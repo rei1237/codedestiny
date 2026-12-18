@@ -1,4 +1,5 @@
 import {COMPAT_ART} from '../../../js/saju-compat-art.mjs';
+import {heukwolFeature,sukuyoFeature} from './story-product-keys.mjs';
 import {islandArtwork,islandDocument} from './island-loader.mjs';
 import {secretHouseDocument} from './secret-house-loader.mjs';
 import {extractRpgEngine} from './rpg-loader.mjs';
@@ -92,10 +93,11 @@ export default function serviceCompat(){
  const references=new Set(['/fuctionassets/rune.webp']);
  let privateArt=false;
  const storyAssets=new Map();
- const storySource=src=>privateArt?'/__story-art'+src:'https://code-destiny.com'+src;
+ let offlineArt=false;
+ const storySource=src=>privateArt?'/__story-art'+src:offlineArt?src:'https://code-destiny.com'+src;
  return {name:'canonical-service-runtime',enforce:'pre',
   config(){return {define:{__TOSS_BUILD_ID__:JSON.stringify(tossBuildId())}};},
-  configResolved(config){privateArt=config.mode==='private-simulation';},
+  configResolved(config){privateArt=config.mode==='private-simulation';offlineArt=config.mode==='toss-offline';},
   transform(code,id){
    if(id.includes('node_modules'))return;
    if(id.replaceAll('\\','/').endsWith('/components/fortune/ExternalImageGuide.tsx')){
@@ -159,28 +161,38 @@ export default function serviceCompat(){
      this.addWatchFile(file);
      return import(pathToFileURL(file).href + '?v=' + (await stat(file)).mtimeMs);
     };
-    const [{quickGuideStories, guideGroups}, {homeStories}, {readingComics}, {RECORD_SERVICES}] = await Promise.all([
+    const [{quickGuideStories, guideGroups}, {homeStories}, {readingComics}, {RECORD_SERVICES}, {masterEpisodes}] = await Promise.all([
      canonical('lib/brand/service-guide-webtoon.mjs'), canonical('lib/brand/home-stories.mjs'),
      canonical('lib/brand/reading-comics.mjs'), canonical('lib/records/service-registry.js'),
+     canonical('lib/brand/master-episodes.mjs'),
     ]);
     const artRoot = '/images/story-comics';
     const destinations = Object.fromEntries(homeStories.map(({id}) => [
      id, id === 'heukwol' ? '/heukwol/?consult=1' : RECORD_SERVICES.find(service => service.id === id).href,
     ]));
+    // Only one-price consultations can show a store quote before selecting the reading.
+    const featureKeys = Object.fromEntries(homeStories.filter(({id})=>!['tea','codex'].includes(id)).map(({id}) => [
+     id, id === 'heukwol' ? heukwolFeature : id==='sukuyo-compat' ? sukuyoFeature : RECORD_SERVICES.find(service => service.id === id).featureKey,
+    ]));
+    storyAssets.clear();
     if(privateArt){
-     const ids = new Set([...homeStories.map(s => s.id), ...quickGuideStories.map(s => s.comic)]);
+     const ids = new Set(quickGuideStories.map(s => s.comic).filter(id=>!masterEpisodes[id]));
      for(const id of ids){
       for(const [index] of readingComics[id].panels.entries()){
        const original = artRoot + '/' + id + '/' + (index + 1) + '.webp';
        storyAssets.set(original, {original, width:480});
       }
      }
-     for(const {id} of homeStories){
-      const original = artRoot + '/' + id + '/shelf.webp';
-      storyAssets.set(original, {original, width:160});
+     for(const episode of Object.values(masterEpisodes)){
+      for(const {src} of [episode.cover,...episode.cuts]){
+       if(!/^\/images\/master-episodes\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(src))throw Error('Unexpected webtoon art path '+src);
+       // Only the isolated simulator packages all 204 illustrations. Dialogue stays native text.
+       storyAssets.set(src,{original:src,width:360,quality:66});
+      }
      }
     }
     return 'export const guideGroups='+JSON.stringify(guideGroups)+';export const quickGuideStories='+JSON.stringify(quickGuideStories)+
+     ';export const featureKeys='+JSON.stringify(featureKeys)+';export const episodeOrigin='+JSON.stringify(storySource(''))+
      ';export const destinations='+JSON.stringify(destinations)+';export const artRoot='+JSON.stringify(storySource(artRoot))+';';
    }
    if(id==='\0toss-destiny-island'){
@@ -213,8 +225,8 @@ export default function serviceCompat(){
    try{const bytes=await readFile(path);res.setHeader('Content-Type',mime[extname(path)]);res.end(bytes);}catch{next();}
   });},
   async generateBundle(_options,bundle){
-   for(const [name,{original,width}] of storyAssets){
-    const source=await sharp(resolve(publicRoot,'.'+original)).resize({width,withoutEnlargement:true}).webp({quality:78}).toBuffer();
+   for(const [name,{original,width,quality=78}] of storyAssets){
+    const source=await sharp(resolve(publicRoot,'.'+original)).resize({width,withoutEnlargement:true}).webp({quality}).toBuffer();
     this.emitFile({type:'asset',fileName:'__story-art'+name,source});
    }
    let tea640=false,yeongnyangi640=false;
@@ -232,7 +244,7 @@ export default function serviceCompat(){
     for(const match of source.matchAll(asset)){
      const ref=match[1];
      // The shared web reader streams these images, the simulation emits only its selected stories above.
-     if(ref.startsWith('/images/story-comics'))continue;
+     if(ref.startsWith('/images/story-comics')||ref.startsWith('/images/master-episodes/'))continue;
      if(lotusReader&&ref.startsWith('/assets/profile-pets/'))throw Error('Unscoped web pet art in Toss Moonlit Lotus');
      // The Moonlit Lotus adapter resolves each original to its web or private art URL.
      if(ref.startsWith('/assets/moonlit-lotus/'))continue;

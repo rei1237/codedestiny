@@ -66,7 +66,8 @@ export async function startNativeReport(page,origin,key){
    await page.getByRole('button',{name:/1원.*결과 보기/}).click();
   }else if(key==='heukwol'){
    await page.getByRole('button',{name:'새 프로필 만들기'}).click();const form=page.locator('form').filter({has:page.locator('input[name=name]')});
-   await form.locator('input[name=name]').fill('모의 생시');await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder('08:35').fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
+   await form.locator('input[name=name]').fill('모의 생시');await form.locator('select[name=gender]').selectOption('F');
+   await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder(/14:30/).fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
    const question='이직을 고민하면서 올해 조심할 일을 알고 싶어요.';
    const questionLabel='어떤 일을 겪었고, 무엇이 걱정되나요?';
    await page.getByLabel(questionLabel).fill(question);

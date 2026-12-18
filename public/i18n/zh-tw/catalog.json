@@ -1,0 +1,131 @@
+{
+  "catalog": {
+    "items": {
+      "new-year-2027": {
+        "title": "2027 新年運勢",
+        "hook": "十二個月裡何時行動、何時休息",
+        "world": "新年運勢"
+      },
+      "saju-reading": {
+        "title": "我的八字解讀",
+        "hook": "從天生氣質到今年的走勢",
+        "world": "英喵諮詢"
+      },
+      "saju-question": {
+        "title": "用八字問一個煩惱",
+        "hook": "八字對你當下煩惱的回答",
+        "world": "英喵諮詢"
+      },
+      "tarot-three": {
+        "title": "煩惱塔羅三張(入門)",
+        "hook": "用三張牌看清此刻內心的方向",
+        "world": "命運茶館"
+      },
+      "love-now": {
+        "title": "戀愛運:現在的關係與將來的緣分",
+        "hook": "你們的戀愛走到了哪一步",
+        "world": "戀愛秘策"
+      },
+      "love-pattern": {
+        "title": "解讀反覆出現的戀愛模式",
+        "hook": "換了人,煩惱卻相似的原因",
+        "world": "大師姻緣之書"
+      },
+      "compatibility": {
+        "title": "兩人合盤",
+        "hook": "彼此吸引之處與衝突之處",
+        "world": "八字合盤"
+      },
+      "life-golden-map": {
+        "title": "人生黃金期地圖",
+        "hook": "你人生最閃耀的時期",
+        "world": "人生之書"
+      },
+      "year-caution": {
+        "title": "今年需要小心的時候",
+        "hook": "何時、該小心什麼",
+        "world": "黑月的警告"
+      },
+      "six-arts-fusion": {
+        "title": "六種占術綜合解讀",
+        "hook": "各種運勢說法不同時該聽哪個",
+        "world": "超融合深度解讀"
+      },
+      "neo-direct-strategy": {
+        "title": "現在該做的事:直說策略",
+        "hook": "不繞彎子的下一步",
+        "world": "直言戰略室"
+      },
+      "baby-naming": {
+        "title": "給孩子取名",
+        "hook": "適合八字的名字候選",
+        "world": "專家取名所"
+      },
+      "yeongnyangi-ziwei-reading": {
+        "title": "紫微斗數解讀"
+      },
+      "yeongnyangi-ziwei-question": {
+        "title": "用紫微斗數問一個煩惱"
+      },
+      "yeongnyangi-sukuyo-reading": {
+        "title": "宿曜解讀"
+      },
+      "yeongnyangi-sukuyo-question": {
+        "title": "用宿曜問一個煩惱"
+      },
+      "yeongnyangi-vedic-reading": {
+        "title": "吠陀占星解讀"
+      },
+      "yeongnyangi-vedic-question": {
+        "title": "用吠陀占星問一個煩惱"
+      },
+      "yeongnyangi-astrology-reading": {
+        "title": "西洋占星解讀"
+      },
+      "yeongnyangi-astrology-question": {
+        "title": "用西洋占星問一個煩惱"
+      },
+      "yeongnyangi-tarot-reading": {
+        "title": "英喵塔羅解讀"
+      },
+      "yeongnyangi-tarot-question": {
+        "title": "用塔羅問一個煩惱"
+      },
+      "tea-house-saju": {
+        "title": "茶館八字諮詢"
+      },
+      "tea-house-saju-joint": {
+        "title": "茶館兩人八字諮詢"
+      },
+      "tea-house-saju-compat": {
+        "title": "茶館八字合盤"
+      },
+      "tea-house-sukuyo-compat": {
+        "title": "茶館宿曜合盤"
+      },
+      "yeoni-chat": {
+        "title": "與妍伊對話諮詢"
+      },
+      "love-codex-compat": {
+        "title": "兩人戀愛合盤深度版"
+      },
+      "karma-destiny": {
+        "title": "業力與命運諮詢"
+      },
+      "ziwei-deep-pdf": {
+        "title": "紫微斗數深度PDF"
+      },
+      "neo-email": {
+        "title": "尼奧郵件諮詢"
+      },
+      "sibyl-dominator": {
+        "title": "西比拉主宰"
+      }
+    },
+    "deep": {
+      "sajuDeep": "深度解讀",
+      "tarotFive": "用五張牌看得更深",
+      "compatPremium": "高級合盤"
+    }
+  }
+}

@@ -18,21 +18,26 @@ function screenFixture(file) {
       ? context.factory.createJsxExpression(undefined, context.factory.createNull()) : ts.visitEachChild(node, visit, context);
     return ts.visitNode(root, visit);
   };
-  const compiled = ts.transpileModule(source, { transformers: { before: [stripStyledJsx] }, compilerOptions: {
+  const compile = code => ts.transpileModule(code, { transformers: { before: [stripStyledJsx] }, compilerOptions: {
     jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS,
     target: ts.ScriptTarget.ES2022, esModuleInterop: true,
   } }).outputText;
   const state = { locale: 'ko', seed: {}, requests: [], engineOptIn:true };
   const compiledModule = { exports: {} };
   const leaf = ({ children } = {}) => children || null;
+  // Match usePaidDeliveryScope's useCallback identity. A new function on each render
+  // would repeatedly re-run the foreground lookup whenever its loading state changes.
+  const captureOwner = () => () => true;
+  const captureLocaleScope = () => ({ isCurrent: () => true });
   const forbidden = () => { throw new Error('Paid operation is forbidden in an introduction fixture'); };
   const mocks = {
     '@/constants/loadingMessages': { getCurrentLoadingLocale: () => state.locale, INTL_LOCALE_BY_LOADING_LOCALE: { ko:'ko-KR', en:'en-US', ja:'ja-JP' } },
     '@/app/_lib/ai-prefill-seed': { readAiProfileSeed: () => state.seed },
     '@/app/hooks/useAiProfileSeed': { useAiProfileSeed: () => ({ seed: state.seed, seedVersion: 0, reload() {} }) },
-    '@/app/hooks/usePaidDeliveryScope': { usePaidDeliveryScope: () => () => () => true },
-    '@/app/hooks/useLocaleRequestScope': { useLocaleRequestScope: () => () => ({ isCurrent: () => true }) },
+    '@/app/hooks/usePaidDeliveryScope': { usePaidDeliveryScope: () => captureOwner },
+    '@/app/hooks/useLocaleRequestScope': { useLocaleRequestScope: () => captureLocaleScope },
     '@/app/hooks/usePaidResume': { usePaidResume() {} },
+    '@/app/_lib/login-wall-draft': { takeLoginWallDraft: () => null },
     '@/app/_lib/toss-consultation-copy': { useTossConsultationCopy: () => ({ locale: 'ko', copy: {} }), tossConsultationCopy: () => ({}) },
     '@/app/_lib/auth-client': { authFetch: async (url, init) => {
       state.requests.push({ url, method: init?.method || 'GET' });
@@ -75,19 +80,30 @@ function screenFixture(file) {
       return new Proxy({ __esModule: true, default: leaf }, { get: (target, key) => target[key] || leaf });
     },
   };
-  vm.runInNewContext(compiled, scope);
+  // A ref receives an element on mount and null on detach, so it cannot use the leaf-component stub.
+  // Run the same hash and login-return guards as the screen, with an empty same-tab draft.
+  for (const [name, path] of [
+    ['@/lib/records/delivery-promise', 'js/core/delivery-promise.mjs'],
+    ['@/app/consultations/story-start', 'app/consultations/story-start.ts'],
+    ['@/app/components/purchase-flow/InputLogin', 'app/components/purchase-flow/InputLogin.tsx'],
+  ]) {
+    const exports = {};
+    vm.runInNewContext('(function(exports){' + compile(fs.readFileSync(path, 'utf8')) + '})', scope)(exports);
+    mocks[name] = exports;
+  }
+  vm.runInNewContext(compile(source), scope);
   return { state, scope, Screen: compiledModule.exports.default };
 }
 
 for (const config of [
-  {file:'app/astrology-ai/AstrologyAiClient.tsx', heading:'h1', title:/Astrology/i},
-  {file:'app/vedic-ai/VedicAiClient.tsx', heading:'h2', title:/Vedic/i},
-  {file:'app/karma-destiny-ai/KarmaDestinyAiClient.tsx', heading:'h2', title:/Karma/i},
-  {file:'app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx', heading:'h2'},
-  {file:'app/new-year-ai-consultation/NewYearAiClient.tsx', heading:'h2'},
-  {file:'app/ziwei-ai/ZiweiAiClient.tsx', heading:'h2'},
-  {file:'app/naming-ai/NamingAiClient.tsx', heading:'h2', profileName:false},
-  {file:'app/naming-ai/NamingAiClient.tsx', heading:'h2', profileName:false, engineOptIn:true},
+  {file:'app/astrology-ai/AstrologyAiClient.tsx', anchor:'astrology-ai-form', heading:'h1', title:/Astrology/i},
+  {file:'app/vedic-ai/VedicAiClient.tsx', anchor:'vedic-consultation-form', heading:'h2', title:/Vedic/i},
+  {file:'app/karma-destiny-ai/KarmaDestinyAiClient.tsx', anchor:'karma-destiny-consultation', heading:'h2', title:/Karma/i},
+  {file:'app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx', anchor:'sukuyo-consultation-form', heading:'h2'},
+  {file:'app/new-year-ai-consultation/NewYearAiClient.tsx', anchor:'new-year-form', heading:'h2'},
+  {file:'app/ziwei-ai/ZiweiAiClient.tsx', anchor:'ziwei-consultation-form', heading:'h2'},
+  {file:'app/naming-ai/NamingAiClient.tsx', anchor:'naming-form', heading:'h2', profileName:false},
+  {file:'app/naming-ai/NamingAiClient.tsx', anchor:'naming-form', heading:'h2', profileName:false, engineOptIn:true},
 ]) test(`${config.file}: real introduction hydrates with another language and cached birth profile`, async () => {
   const fixture = screenFixture(config.file);
   const html = renderToString(React.createElement(fixture.Screen));
@@ -95,7 +111,12 @@ for (const config of [
   if (config.heading === 'h1') assert.match(html, /consultation-rooms.yun.webp/);
   assert.doesNotMatch(html, /<form\b|<textarea\b|<input\b/);
   assert.equal(fixture.state.requests.length, 0, 'SSR cannot query private state');
-  const dom = new JSDOM(`<div id="root">${html}</div>`, { url: 'https://example.test/astrology-ai/?lang=en' });
+  const dom = new JSDOM(`<div id="root">${html}</div>`, {
+    url: `https://example.test/${config.file.split('/')[1]}/?lang=en#${config.anchor}`,
+    pretendToBeVisual: true,
+  });
+  const scrolled = [];
+  dom.window.HTMLElement.prototype.scrollIntoView = function() { scrolled.push(this.id); };
   const saved = { window: global.window, document: global.document, act: global.IS_REACT_ACT_ENVIRONMENT };
   global.window = fixture.scope.window = dom.window;
   global.document = fixture.scope.document = dom.window.document;
@@ -115,6 +136,9 @@ for (const config of [
       });
     });
     assert.deepEqual(errors, []);
+    await new Promise(resolve => dom.window.requestAnimationFrame(resolve));
+    assert.equal(dom.window.document.activeElement.id, config.anchor);
+    assert.ok(scrolled.includes(config.anchor));
     assert.ok(dom.window.document.querySelector('input'));
     const values = [...dom.window.document.querySelectorAll('input')].map(input => input.value);
     if (config.profileName !== false) assert.ok(values.includes('Cached owner'));

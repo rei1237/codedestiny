@@ -1,0 +1,131 @@
+{
+  "catalog": {
+    "items": {
+      "new-year-2027": {
+        "title": "2027年 新年運勢",
+        "hook": "12か月のうち動く時と休む時",
+        "world": "新年運勢"
+      },
+      "saju-reading": {
+        "title": "私の四柱推命",
+        "hook": "生まれ持った気質と今年の流れまで",
+        "world": "ヨンニャンイ相談"
+      },
+      "saju-question": {
+        "title": "悩みをひとつ四柱推命で聞く",
+        "hook": "今の悩みに四柱推命が出す答え",
+        "world": "ヨンニャンイ相談"
+      },
+      "tarot-three": {
+        "title": "悩みのタロット3枚(入門)",
+        "hook": "3枚のカードで見る今の心の向き",
+        "world": "運命の茶房"
+      },
+      "love-now": {
+        "title": "恋愛運:今の関係とこれからの縁",
+        "hook": "二人の恋が今どこまで来ているか",
+        "world": "恋愛秘策"
+      },
+      "love-pattern": {
+        "title": "繰り返す恋愛パターンの読み解き",
+        "hook": "相手が変わっても悩みが似ている理由",
+        "world": "マスターの縁の書"
+      },
+      "compatibility": {
+        "title": "ふたりの相性",
+        "hook": "惹かれ合う点とぶつかる点",
+        "world": "四柱推命の相性"
+      },
+      "life-golden-map": {
+        "title": "人生の黄金期マップ",
+        "hook": "人生がいちばん輝く時期",
+        "world": "人生の書"
+      },
+      "year-caution": {
+        "title": "今年気をつける時",
+        "hook": "いつ、何に気をつければよいか",
+        "world": "黒月の警告"
+      },
+      "six-arts-fusion": {
+        "title": "6つの占術の総合読み解き",
+        "hook": "占いごとに言うことが違う時、何に従うか",
+        "world": "超融合ディープリーディング"
+      },
+      "neo-direct-strategy": {
+        "title": "今やるべきこと、ストレートな戦略",
+        "hook": "遠回しにしない次の一手",
+        "world": "ズバリ戦略室"
+      },
+      "baby-naming": {
+        "title": "赤ちゃんの名づけ",
+        "hook": "四柱推命に合う名前の候補",
+        "world": "専門家の命名所"
+      },
+      "yeongnyangi-ziwei-reading": {
+        "title": "紫微斗数の読み解き"
+      },
+      "yeongnyangi-ziwei-question": {
+        "title": "悩みをひとつ紫微斗数で聞く"
+      },
+      "yeongnyangi-sukuyo-reading": {
+        "title": "宿曜の読み解き"
+      },
+      "yeongnyangi-sukuyo-question": {
+        "title": "悩みをひとつ宿曜で聞く"
+      },
+      "yeongnyangi-vedic-reading": {
+        "title": "インド占星術の読み解き"
+      },
+      "yeongnyangi-vedic-question": {
+        "title": "悩みをひとつインド占星術で聞く"
+      },
+      "yeongnyangi-astrology-reading": {
+        "title": "西洋占星術の読み解き"
+      },
+      "yeongnyangi-astrology-question": {
+        "title": "悩みをひとつ西洋占星術で聞く"
+      },
+      "yeongnyangi-tarot-reading": {
+        "title": "ヨンニャンイのタロット"
+      },
+      "yeongnyangi-tarot-question": {
+        "title": "悩みをひとつタロットで聞く"
+      },
+      "tea-house-saju": {
+        "title": "茶房の四柱推命相談"
+      },
+      "tea-house-saju-joint": {
+        "title": "茶房のふたりの四柱推命相談"
+      },
+      "tea-house-saju-compat": {
+        "title": "茶房の四柱推命相性"
+      },
+      "tea-house-sukuyo-compat": {
+        "title": "茶房の宿曜相性"
+      },
+      "yeoni-chat": {
+        "title": "ヨニとの対話相談"
+      },
+      "love-codex-compat": {
+        "title": "ふたりの恋愛相性・詳細版"
+      },
+      "karma-destiny": {
+        "title": "カルマと運命の相談"
+      },
+      "ziwei-deep-pdf": {
+        "title": "紫微斗数 詳細PDF"
+      },
+      "neo-email": {
+        "title": "ネオのメール相談"
+      },
+      "sibyl-dominator": {
+        "title": "シビュラ・ドミネーター"
+      }
+    },
+    "deep": {
+      "sajuDeep": "詳しい読み解き",
+      "tarotFive": "5枚のカードでさらに深く",
+      "compatPremium": "プレミアム相性"
+    }
+  }
+}

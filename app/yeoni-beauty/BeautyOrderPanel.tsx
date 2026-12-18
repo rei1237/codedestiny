@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { focusOrderSection } from '@/app/components/purchase-flow/ExistingOrder';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getAuthState, refreshAuth, useAuthStore } from '@/app/_lib/auth-store';
 import { YEONI_BEAUTY_ORDER_ID } from '@/lib/lifestyle/yeoni-beauty-contract.mjs';
@@ -96,7 +97,7 @@ export default function BeautyOrderPanel() {
   }
 
   const id = record?.orderId || initial?.id;
-  return <section className={styles.panel} aria-labelledby="beauty-owned">
+  return <section ref={initial ? focusOrderSection : undefined} className={styles.panel} aria-labelledby="beauty-owned">
     <h2 id="beauty-owned">내 뷰티 레시피</h2>
     {auth.authReady && !auth.isAuthenticated ? <a className={styles.primary} href={initial ? '/login/?next=' + encodeURIComponent('/yeoni-beauty/?orderId=' + initial.id + (initial.paymentId ? '&paymentId=' + initial.paymentId : '') + '#beauty-owned') : '/login/?next=%2Fyeoni-beauty%2F'}>로그인하고 결과 보기</a>
       : <div className={styles.actions}>

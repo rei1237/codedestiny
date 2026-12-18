@@ -15,17 +15,21 @@ export const preparation = {
   karma: '내 출생 정보로 반복되는 선택을 살펴봐요.',
 };
 
-// 원화에 대사가 이미 포함되어 있다. 고민과 해석, 다음 선택이 이어지는 세 장면을 고른다.
 // sample은 공개 결과 예시의 id, feature는 기존 상품 설명의 키다.
 export const storyEdits = {
-  neo: { cuts: [1, 2, 4], sample: 'neo' },
-  tea: { cuts: [1, 2, 4], sample: 'yeoni' },
-  codex: { cuts: [1, 3, 4], sample: 'codex' },
-  fusion: { cuts: [1, 2, 4], sample: 'fusion' },
-  ziwei: { cuts: [1, 2, 4], feature: 'ziwei-ai' },
-  astrology: { cuts: [1, 2, 4], feature: 'astrology-ai' },
-  vedic: { cuts: [1, 2, 4], feature: 'vedic-ai' },
-  'sukuyo-compat': { cuts: [1, 3, 4], feature: 'sukuyo-compatibility-ai' },
-  'legacy-naming': { cuts: [1, 3, 4], feature: 'naming-ai' },
-  karma: { cuts: [1, 3, 4], feature: 'karma-destiny-ai' },
+  neo: { sample: 'neo' },
+  tea: { sample: 'yeoni' },
+  codex: { sample: 'codex' },
+  fusion: { sample: 'fusion' },
+  ziwei: { feature: 'ziwei-ai' },
+  astrology: { feature: 'astrology-ai' },
+  vedic: { feature: 'vedic-ai' },
+  'sukuyo-compat': { feature: 'sukuyo-compatibility-ai' },
+  'legacy-naming': { feature: 'naming-ai' },
+  karma: { feature: 'karma-destiny-ai' },
 };
+
+// 숙요점은 기록 조회용 ID와 결제 상품 키가 다릅니다. 금액은 PriceBadge에서 조회합니다.
+export function storyPriceKey(slug, featureKey) {
+  return slug === 'sukuyo-compat' ? storyEdits[slug].feature : featureKey;
+}

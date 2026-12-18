@@ -18,6 +18,9 @@ export type WebtoonArt = { src: string; w: number; h: number; alt: string; role:
 export type WebtoonCut = {
   src: string; widths: number[]; fallback: number; w: number; h: number;
   alt: string; kind: string; cover?: boolean; lines: WebtoonLine[];
+  /** A complete WebP URL, with optional chapter link, for the vertical editions. */
+  singleFile?: boolean;
+  anchor?: string;
   /** 컷 그림 대신 쓰는 단일 파일 그림들(화자 패널). src 가 비어 있을 때만 그린다. */
   art?: WebtoonArt[];
   expression?: WebtoonExpression;
@@ -44,13 +47,13 @@ function Line({ line, index }: { line: WebtoonLine; index: number }) {
 export default function CutReader({ cuts, eager = 2, tone = 'paper', label }: { cuts: WebtoonCut[]; eager?: number; tone?: 'paper' | 'night' | 'yehwa' | 'lantern' | 'guided'; label?: string }) {
   return <ol className={`${styles.reader} ${styles[tone]}`} aria-label={label}>
     {/* 키는 위치를 함께 쓴다: 그림 없는 컷이나 같은 문장이 반복돼도 겹치지 않는다. */}
-    {cuts.map((cut, index) => <li key={`${index}-${cut.src}`} className={styles.cut} data-kind={cut.kind} data-cut-index={index}
+    {cuts.map((cut, index) => <li key={`${index}-${cut.src}`} id={cut.anchor} className={styles.cut} data-kind={cut.kind} data-cut-index={index}
       data-expression={cut.expression} data-art={cut.src || cut.art?.length ? undefined : 'pending'}>
       <figure>
         {cut.src && <picture>
-          <source type="image/avif" srcSet={webtoonAvifSrcSet(cut.src, cut.widths, cut.w)} sizes={SIZES} />
+          {!cut.singleFile && <source type="image/avif" srcSet={webtoonAvifSrcSet(cut.src, cut.widths, cut.w)} sizes={SIZES} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${cut.src}-${cut.fallback}.webp`} width={cut.w} height={cut.h} alt={cut.alt}
+          <img src={cut.singleFile ? cut.src : `${cut.src}-${cut.fallback}.webp`} width={cut.w} height={cut.h} alt={cut.alt}
             loading={index < eager ? 'eager' : 'lazy'} decoding="async" {...(index === 0 && eager > 0 ? { fetchPriority: 'high' as const } : {})} />
         </picture>}
         {!cut.src && cut.art && cut.art.length > 0 && <div className={styles.panel} data-art-panel="">

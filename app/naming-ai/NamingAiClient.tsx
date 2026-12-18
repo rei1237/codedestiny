@@ -1,4 +1,7 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
@@ -2050,6 +2053,13 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState(native?.initialDraft?.step || 0);
+  const loginInput = { form, step };
+  const restoredInput = useRef(false);
+  useRestoreInput(!native, FEATURE_KEY, "#naming-form", loginInput, restored => {
+    restoredInput.current = true;
+    setForm(restored.form);
+    setStep([0, 1, 2].includes(restored.step) ? restored.step : 0);
+  });
   const saveDraft=native?.saveDraft;
   useEffect(()=>{saveDraft?.({form,step});},[form,step,saveDraft]);
   const [recommendation, setRecommendation] = useState<{ candidates: DraftNameCandidate[]; moods: string[]; status: string } | null>(null);
@@ -2072,7 +2082,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
 
   // 프로필 카드 자동채움 — 비어 있는 필드만 채운다.
   useEffect(() => {
-    if (!seed) return;
+    if (!seed || restoredInput.current) return;
     setForm((prev) => ({
       ...prev,
       gender: prev.gender || (seed.gender === "male" ? "M" : seed.gender === "female" ? "F" : prev.gender),
@@ -2498,7 +2508,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
         {showGeneratingCard ? (
           <NamingGeneratingCard phase={phase} />
         ) : (
-          (clientReady && (<form data-moonlit-form=""
+          (clientReady && (<form data-moonlit-form="" ref={focusStoryStart} id="naming-form"
             className="grid gap-6 lg:grid-cols-[1.12fr_0.88fr]"
             onSubmit={(event) => {
               event.preventDefault();
@@ -2961,11 +2971,17 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
                 <SummaryRow label={copy.summaryPreferenceLabel} value={stepDone[2] ? copy.summaryEntered : copy.summaryOptional} done={stepDone[2]} optional />
               </dl>
 
+              {!native && locale === "ko" && step === 2 && <PurchaseSummary compact featureKey={FEATURE_KEY}
+                service="작명 상담" readers={[]} receives={["이름 후보별 뜻과 발음, 사주와 어울리는 이유"]}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]} />}
+
               {busy && (
                 <p className="rounded-2xl border border-[color:var(--nm-l-c4b5fd-25)] bg-[color:var(--nm-b-c4b5fd-7)] px-4 py-3 text-sm font-semibold text-[color:var(--nm-t-e6ddfa)]" aria-live="polite">
                   {phase === "checking" ? copy.busyChecking : copy.busyPayment}
                 </p>
               )}
+              {!native && error === errorMessage("LOGIN_REQUIRED", copy) &&
+                <InputLogin featureKey={FEATURE_KEY} value={loginInput} />}
 
               {error && (
                 <p role="alert" className={`rounded-2xl border px-4 py-3 text-sm ${engineOptIn ? "border-[color:var(--nm-alert-line)] bg-[color:var(--nm-alert-fill)] text-[color:var(--nm-alert-ink)]" : "border-rose-300/40 bg-rose-950/30 text-rose-100"}`}>

@@ -24,11 +24,12 @@ test('actual vedic-ai start-screen resume effect resumes an abandoned session on
     removeEventListener: event => handlers.delete(name + event),
   });
   const calls = [];
-  let currentOwner = true;
+  let currentOwner = true, checkingHistory = true;
   const context = {
     window: surface('window:'),
     document: { ...surface('document:'), visibilityState: 'visible' },
     captureOwner: () => () => currentOwner,
+    setCheckingHistory: value => { checkingHistory = value; },
     submitBusyRef: { current: false },
     authFetch: async () => ({ ok: true, json: async () => ({ pendingSessionId: 'abandoned-vedic-session' }) }),
     resumeSavedConsultation: async (cid) => { calls.push(cid); },
@@ -38,6 +39,7 @@ test('actual vedic-ai start-screen resume effect resumes an abandoned session on
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(calls.length, 1, 'mount should resume the abandoned session once');
   assert.equal(calls[0], 'abandoned-vedic-session');
+  assert.equal(checkingHistory, false, 'the lookup indicator clears after existing-order recovery');
 
   for (const key of ['window:pageshow', 'window:focus', 'window:online', 'document:visibilitychange']) {
     assert.equal(typeof handlers.get(key), 'function', `${key} handler must be registered`);

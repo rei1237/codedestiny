@@ -7,33 +7,76 @@ import {readingComics, readingComicPanelSize} from '../../lib/brand/reading-comi
 import {basicFortuneStories} from '../../lib/brand/basic-fortune-stories.mjs';
 import {homeStories} from '../../lib/brand/home-stories.mjs';
 
-test('published comic pages and book covers match the reader dimensions', async () => {
-  const expertIds = new Set(homeStories.map(({id}) => id));
-  for (const [id, comic] of Object.entries(readingComics)) {
-    assert.ok(comic.title && comic.summary, id);
-    assert.equal(comic.panels.length, 4, id);
-    assert.equal(new Set(comic.panels.map(panel => panel.topic)).size, 4, id);
-    const sizes = comic.panels.map((panel, index) => {
-      assert.ok(panel.alt && panel.speaker && panel.text && panel.topic, id);
-      assert.ok(Number.isInteger(panel.speakerX) && panel.speakerX > 0 && panel.speakerX < 100, id);
-      return [(index + 1) + '.webp', readingComicPanelSize.width, readingComicPanelSize.height];
-    });
-    if (id.startsWith('basic-') || ['guide','moonlit'].includes(id)) sizes.push(['cover-320.webp',320,213]);
-    if (expertIds.has(id) || id.startsWith('basic-')) sizes.push(['cover-640.webp',640,427]);
-    if (expertIds.has(id)) sizes.push(['shelf.webp',320,400]);
-    for (const [file,width,height] of sizes) {
-      const meta = await sharp('public/images/story-comics/' + id + '/' + file).metadata();
-      assert.deepEqual([meta.width, meta.height],[width,height],id + '/' + file);
+import {masterEpisodes} from '../../lib/brand/master-episodes.mjs';
+
+const numberOfCuts={
+  heukwol:16, 'love-secret':10, 'new-year':10, 'life-book':10, tea:10, neo:10, codex:10, fusion:10,
+  ziwei:8, astrology:8, vedic:8, 'sukuyo-compat':8, 'legacy-naming':8, karma:8,
+  'basic-saju':6, 'basic-tarot':6, 'basic-ziwei':6, 'basic-astrology':6, 'basic-vedic':6, 'basic-sukuyo':6,
+  'neo-education':6, 'yeoni-beauty':6,
+};
+async function assertSize(path,width,height){
+  const meta=await sharp('public'+path).metadata();
+  assert.deepEqual([meta.width,meta.height],[width,height],path);
+}
+
+test('22 master episodes have 22 covers and 182 panels with their own art, text and matching dimensions',async()=>{
+  assert.deepEqual(Object.keys(masterEpisodes).sort(),Object.keys(numberOfCuts).sort());
+  const expertIds=new Set(homeStories.map(({id})=>id));
+  const files=new Set();
+  for(const [id,episode] of Object.entries(masterEpisodes)){
+    assert.ok(episode.title&&episode.name&&episode.summary,id);
+    assert.equal(episode.cuts.length,numberOfCuts[id],id);
+    for(const frame of [episode.cover,...episode.cuts]){
+      assert.ok(frame.alt.trim()&&frame.src.startsWith('/images/master-episodes/'+id+'/'),id);
+      assert.ok(!files.has(frame.src),frame.src);
+      files.add(frame.src);
+      await assertSize(frame.src,frame.w,frame.h);
+    }
+    for(const frame of episode.cuts){
+      assert.ok(frame.lines.length&&frame.lines.every(line=>typeof line.speaker==='string'&&line.text.trim()),frame.src);
+    }
+    const art='/images/story-comics/'+id+'/';
+    if(id.startsWith('basic-'))await assertSize(art+'cover-320.webp',320,213);
+    if(expertIds.has(id)||id.startsWith('basic-'))await assertSize(art+'cover-640.webp',640,427);
+    if(expertIds.has(id))await assertSize(art+'shelf.webp',320,400);
+  }
+  assert.equal(files.size,22+182);
+});
+
+test('each illustrated guide connects a concrete question and three takeaways to its own artwork',()=>{
+  for(const [id,episode] of Object.entries(masterEpisodes)){
+    assert.match(episode.question, /[?]$/, id);
+    assert.equal(episode.points.length,3,id);
+    assert.equal(new Set(episode.points.map(point=>point.cut)).size,3,id);
+    for(const {cut,title,description} of episode.points){
+      assert.ok(Number.isInteger(cut) && episode.cuts[cut-1], id);
+      assert.ok(title.trim() && description.trim(), id);
     }
   }
 });
 
-test('the new year preview follows the speakers and introduces the yearly reading domains', () => {
-  const panels = readingComics['new-year'].panels;
-  assert.equal(panels[1].speaker, '네오');
-  assert.ok(panels[0].speakerX < 40 && panels[1].speakerX > 50);
-  const copy = panels.map(panel => panel.topic + ' ' + panel.text).join(' ');
-  for (const domain of ['총운','재물','직업','애정','대인관계','건강','12월']) assert.ok(copy.includes(domain), domain);
+test('seven complementary guides keep their existing numbered illustrations',async()=>{
+  assert.deepEqual(Object.keys(readingComics).sort(),['cat','crystals','daily','faq','guide','honey','moonlit']);
+  for(const [id,comic] of Object.entries(readingComics)){
+    assert.ok(comic.title&&comic.summary,id);
+    assert.equal(comic.panels.length,4,id);
+    assert.equal(new Set(comic.panels.map(panel=>panel.topic)).size,comic.panels.length,id);
+    for(const [index,panel] of comic.panels.entries()){
+      assert.ok(panel.alt&&panel.speaker&&panel.text&&panel.topic,id);
+      assert.ok(Number.isInteger(panel.speakerX)&&panel.speakerX>0&&panel.speakerX<100,id);
+      await assertSize('/images/story-comics/'+id+'/'+(index+1)+'.webp',readingComicPanelSize.width,readingComicPanelSize.height);
+    }
+    if(['guide','moonlit'].includes(id))await assertSize('/images/story-comics/'+id+'/cover-320.webp',320,213);
+  }
+});
+
+test('the new year episode explains the yearly domains through a decision with Neo',()=>{
+  const lines=masterEpisodes['new-year'].cuts.flatMap(frame=>frame.lines);
+  assert.equal(lines[0].speaker,'손님');
+  assert.equal(lines[1].speaker,'네오');
+  const copy=lines.map(line=>line.text).join(' ');
+  for(const domain of ['사주','돈','직업','애정','대인관계','건강','1월부터 12월'])assert.ok(copy.includes(domain),domain);
 });
 
 test('home basic contents match the published guides and links', async () => {
