@@ -26,6 +26,10 @@ import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
+import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
+import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
+import koCatalog from '@/public/i18n/ko/catalog.json';
+import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
 type Props={params:Promise<{slug:string}>};
 type StoryEdit={sample?:string;feature?:string};
 const edits:Record<string,StoryEdit>=storyEdits;
@@ -50,9 +54,17 @@ const episodePortraits: Record<string,string> = {
   '윤달': webtoons['life-book'].cover.src,
 };
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
-export function generateStaticParams(){return Object.keys(consultationStories).map(slug=>({slug}));}
+// FLOW_V2 가 켜졌을 때만 홈 카탈로그 상품 화면(/consultations/<catalogId>/)을 함께 만든다. 꺼져 있으면 이야기 슬러그뿐이다.
+const flowV2Item=(slug:string)=>{const item=FLOW_V2?getCatalogItem(slug):null;return item?.homeVisible&&!consultationStories[slug]?item:null;};
+export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[])].map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
+ const catalogItem=flowV2Item(slug);
+ if(catalogItem){
+  const items=(koCatalog as {catalog:{items:Record<string,{title?:string;hook?:string}>}}).catalog.items;
+  const title=items[catalogItem.id]?.title||catalogItem.id,description=items[catalogItem.id]?.hook||undefined;
+  return {title,description,robots:{index:false,follow:false},alternates:{canonical:toCanonicalUrl(`/consultations/${catalogItem.id}/`)}};
+ }
  const service=RECORD_SERVICES.find(item=>item.id===slug),story=consultationStories[slug],webtoon=webtoons[slug];
  if(!service||!story||!webtoon)return {};
  const title=`${service.name} · 상담 이야기`;
@@ -75,6 +87,8 @@ function publicPreview(sample:string,shown:number,blurred:number[]){
 }
 
 export default async function ConsultationStory({params}:Props){
+ const catalogItem=flowV2Item((await params).slug);
+ if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id}/>;
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  const detail=consultationDetails[slug];
