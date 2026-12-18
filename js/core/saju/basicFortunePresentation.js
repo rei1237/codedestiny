@@ -557,6 +557,8 @@
   }
   function ziwei(area, data) {
     if (!setUp('ziwei', area) || !data) return;
+    // 생시 미상이면 엔진이 명반 대신 안내만 그린다(2026-12-19). 격자를 읽는 아래 배치는 건너뛴다.
+    if (area.querySelector('[data-zw-birth-time-unknown-view]')) return;
     var hero = node('section', 'fr-hero');
     hero.appendChild(node('p', 'fr-brand', '紫微斗數 / MY STAR ATLAS'));
     if (window.CodeDestinyConsultationUI) hero.insertAdjacentHTML('beforeend', window.CodeDestinyConsultationUI.guide('ziwei'));

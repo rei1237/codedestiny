@@ -2302,15 +2302,15 @@ function __cdEnsureSajuCoreLoaded() {
     '/js/core/kasi-calendar-service.js?v=build-2004797c0450',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
     '/js/core/saju/manse-shinsal.js',
-    '/js/saju-engine.js?v=build-5a17b07dc285',
+    '/js/saju-engine.js?v=build-ea4cfdf660da',
       '/js/core/saju/extremeTResult.js?v=build-560770995de3',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-cf5cd15db42e',
-    '/js/core/saju/basicFortunePresentation.js?v=build-eb0846102f4c',
-    '/js/core/saju/modalProfileState.js?v=build-280786b27129',
+    '/js/core/saju/basicFortunePresentation.js?v=build-ad305495d316',
+    '/js/core/saju/modalProfileState.js?v=build-616f0203c0aa',
     '/js/core/saju/reportDashboard.js?v=build-9e6713d0595f',
-    '/js/saju-engine-continuation.js?v=build-f4d87e14c1c7',
+    '/js/saju-engine-continuation.js?v=build-a13f7270489a',
     '/js/entertain-engine.js?v=build-13f00f3a0dd9',
     /* 체인은 순차 reduce라 앞에 끼우면 이 파일의 실패가 뒤쪽 전체를 죽인다 — 신규 카드 스크립트는 맨 뒤에 둔다. */
     '/js/core/saju/dopamineResult.js?v=build-29e89ecdad4c',
@@ -9182,7 +9182,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
     '/js/core/saju/natal-core.generated.js?v=build-bb07a3eebbed',
     '/js/compat-llm-prompts.js?v=build-f4b380e036d0',
       '/js/core/saju/manse-shinsal.js',
-      '/js/saju-engine.js?v=build-5a17b07dc285',
+      '/js/saju-engine.js?v=build-ea4cfdf660da',
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-cf5cd15db42e'
   ];
@@ -9201,7 +9201,7 @@ function __cdEnsureBirthModalDepsLoaded() {
   if (__cdBirthModalDepsLoadPromise) return __cdBirthModalDepsLoadPromise;
   var presentationReady = window.BasicFortunePresentation
     ? Promise.resolve()
-    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-eb0846102f4c');
+    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-ad305495d316');
   var tasks = [presentationReady];
   if (
     typeof _ModalProfileState === 'undefined' ||
@@ -9210,7 +9210,7 @@ function __cdEnsureBirthModalDepsLoaded() {
     typeof _renderAstroSection !== 'function'
   ) {
     tasks.push(presentationReady.then(function () {
-      return __cdLoadScriptOnce('/js/core/saju/modalProfileState.js?v=build-280786b27129');
+      return __cdLoadScriptOnce('/js/core/saju/modalProfileState.js?v=build-616f0203c0aa');
     }));
   }
   tasks.push(__cdEnsureSukuyoZiweiCoreLoaded());
