@@ -18682,6 +18682,11 @@ function renderEnergyCoord(natal){
   var lacking=total>0?Math.round((1-(counts[target]||0)/total)*100):80;
   if(lacking>97)lacking=97;
   var targetRatio=total>0?Math.round(((counts[target]||0)/total)*100):0;
+  // 4판부터(ctx.fixedJudgement): '결핍도'(100 − 비율)를 보이지 않는다. 보완 오행이 원국에서 차지하는 실제 비율을 그대로 보인다.
+  // 옛 판은 평균만 있어도 80%가 넘는 '결핍도'가 나와, 모자라지 않은 오행도 크게 모자란 것처럼 읽혔다.
+  var fixedEnergy=ctx.fixedJudgement===true;
+  var lackLabel=fixedEnergy?'원국 비율':'결핍도';
+  var lackValue=(fixedEnergy?targetRatio:lacking)+'%';
   var strongestEl=els.slice().sort(function(a,b){return (counts[b]||0)-(counts[a]||0);})[0];
   var weakestEl=els.slice().sort(function(a,b){return (counts[a]||0)-(counts[b]||0);})[0];
 
@@ -19329,7 +19334,7 @@ function renderEnergyCoord(natal){
     return softCard('오행 에너지 대시보드',
       '<div class="energy-dashboard-grid grid grid-cols-2 gap-2 md:grid-cols-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;">'+
         summaryChip('보충 필요 오행',primaryNeedText)+
-        summaryChip('결핍도',lacking+'%')+
+        summaryChip(lackLabel,lackValue)+
         summaryChip('보완 후보 / 보조 후보',yongText+' · '+heeText)+
         summaryChip('주의 오행 / 주의 오행',giText+' · '+gooText)+
         summaryChip('현재 계절 보완축',seasonModeLabel+' · '+seasonNeedText)+
@@ -19514,12 +19519,12 @@ function renderEnergyCoord(natal){
           '<div style="border:1px solid '+uiPalette.line+';background:linear-gradient(135deg,'+uiPalette.soft+',rgba(255,255,255,.08));color:'+uiPalette.text+';border-radius:16px;padding:10px 12px;min-width:142px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14);">'+
             '<div style="font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;opacity:.82;">핵심 보완 오행</div>'+
             '<div style="font-size:1rem;font-weight:950;margin-top:3px;">'+(EL_E[target]||'')+' '+(EL_K[target]||'')+'</div>'+
-            '<div style="font-size:.75rem;margin-top:2px;color:#e2e8f0;">결핍도 '+lacking+'%</div>'+
+            '<div style="font-size:.75rem;margin-top:2px;color:#e2e8f0;">'+lackLabel+' '+lackValue+'</div>'+
           '</div>'+
         '</div>'+
       '</div>'+
       '<div class="ec-element-badge '+badgeClass+'" style="background:linear-gradient(135deg,'+uiPalette.mid+','+uiPalette.deep+');border:1px solid '+uiPalette.line+';color:'+uiPalette.text+';">'+
-        (EL_E[target]||'')+' 보충 필요: '+(EL_K[target]||'')+' &nbsp;|&nbsp; 결핍도 '+lacking+'%'+
+        (EL_E[target]||'')+' 보충 필요: '+(EL_K[target]||'')+' &nbsp;|&nbsp; '+lackLabel+' '+lackValue+
       '</div>'+
       energySummaryHtml()+
       '<div style="background:rgba(248,250,252,0.94);border:1px solid rgba(148,163,184,0.36);border-radius:10px;padding:13px;margin-bottom:16px;font-size:0.9rem;color:#1f2937;line-height:1.68;">'+
@@ -19529,8 +19534,8 @@ function renderEnergyCoord(natal){
       '</div>'+
       '<div style="background:linear-gradient(135deg,rgba(14,26,48,0.88),rgba(15,23,42,0.8));border:1px solid rgba(125,211,252,0.42);border-radius:10px;padding:14px;margin-bottom:14px;font-size:0.9rem;color:#e2e8f0;line-height:1.72;text-shadow:0 1px 0 rgba(0,0,0,0.35);">'+
         '<div>🧾 <b>읽어낸 흐름:</b> '+analysisBasis+'</div>'+
-        '<div>📊 <b>타고난 기운의 지형:</b> 강한 축은 '+strongestText+', 약한 축은 '+weakestText+'입니다. '+primaryNeedText+'는 지금 몸과 마음에서 약 '+targetRatio+'% 정도만 드러나 있어 더 섬세한 보살핌이 필요합니다.</div>'+
-        '<div>🪫 <b>회복 우선도:</b> '+lacking+' / 100</div>'+
+        '<div>📊 <b>타고난 기운의 지형:</b> 강한 축은 '+strongestText+', 약한 축은 '+weakestText+'입니다. '+(fixedEnergy&&targetRatio>16?primaryNeedText+'는 원국에서 약 '+targetRatio+'%를 차지합니다. 모자라서가 아니라 막힌 흐름을 여는 기운이라 먼저 챙깁니다.':primaryNeedText+'는 지금 몸과 마음에서 약 '+targetRatio+'% 정도만 드러나 있어 더 섬세한 보살핌이 필요합니다.')+'</div>'+
+        (fixedEnergy?'<div>🪫 <b>원국 비율:</b> '+targetRatio+'%</div>':'<div>🪫 <b>회복 우선도:</b> '+lacking+' / 100</div>')+
         '<div>🧬 <b>현재 사주 핵심 보완 오행:</b> '+primaryNeedText+'</div>'+
         '<div>🧭 <b>여행 리듬:</b> 중심 기운을 70%로 두고, 보조 기운 30%를 곁들입니다. 함께 살필 축은 '+(supportElements.map(elText).join(' · ')||'무리 없는 수(水) 회복축')+'입니다.</div>'+
         '<div>✦ <b>좌표를 고를 때 본 것:</b> 나를 살리는 기운은 앞쪽에 두고, 지치기 쉬운 기운과 최근에 자주 만난 장소는 조금 뒤로 물렸습니다.</div>'+
