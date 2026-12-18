@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 1 구현부터 — 새 워크트리(origin/main) 만들고 "확정 사항"·"STEP 1 카탈로그" 표 그대로. STEP 5 결제 파일만 2차 멈춤
+next: STEP 2b — 탭 4개·전체 보기 경로·셸 그리드 해외 로케일은 플래그 on 출시 묶음으로 설계 후 구현, 그다음 STEP 3 계획 보고(네오 승인 필요)
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -112,7 +112,11 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 - [x] STEP 0 진단
 - [x] STEP 1 계획·확정
 - [x] STEP 2 계획·확정
-- [ ] STEP 1 구현 (워크트리 → check:fast → 커밋 → check:pre-push → push → 워크트리 배수)
-- [ ] STEP 2 구현 (+ 실제 화면 모바일 검수, SEO 점검, perf:home)
+- [x] STEP 1 구현 — b7065b598f(main 머지 edba4ea1ed). lib/flow-v2/flags.mjs(FLOW_V2=false), lib/catalog/{product-catalog.mjs,.d.ts,benefit-eligibility.mjs,display-price.mjs}, i18n/authored/catalog-01.json → public/i18n/*/catalog.json(59키×12), __tests__/ui/product-catalog.test.mjs 10/10(테스트는 __tests__/lib 가 node 러너 패턴 밖이라 ui/ 에 둠). 가격 14개 서버 정본과 전부 일치.
+  - 화자 확정(근거는 product-catalog.mjs 머리 주석): 신년=neo, 연애 비책=yeoni(+서한비 host), 궁합·타로=yeoni, 팩폭=neo. 세 캐릭터 밖 마스터는 narrator=null + host: 인연의 서=master, 인생의 책=yun, 흑월=heukwol(해석은 연이·네오), 초융합=fusion-council(5인), 작명소=지정 마스터 없음.
+  - 발견: 무료 프로모 키는 62가 아니라 84개(FREE_FORTUNE_FEATURE_KEYS). Android 콘텐츠 티어가는 현재 웹가와 같다. 토스는 영냥이 사주 4어종+chat_saju 만 승인.
+- [x] STEP 2a 홈 그리드 — 1a35108b2e. lib/catalog/render-flow-v2-home.mjs + js/core/flow-v2-home.js(칩 필터, role=tablist, 좌우 화살표) + templates/home-funnel.html `{{flowV2Home}}{{categorySections}}` 한 줄 + build-home-funnel.mjs vars.flowV2Home. 플래그 off 면 빈 값(셸 diff 는 캐시버스트 스탬프뿐), __tests__/ui/flow-v2-home.test.mjs 2/2. 플래그 임시 on 360px 실측: 12카드, 연애 칩 2카드, visual-checker 통과(대비 제목 15.4:1, 잘림 없음). 미확인: 페이지 단위 가로 스크롤. 의견: 이미지 없는 카드 3장(사주 2·궁합) 옆 빈 공간.
+  - SEO: 플래그 off 라 공개 URL 변화 없음(영향 없음). perf:home 은 플래그 on 출시 묶음에서 측정.
+- [ ] STEP 2b (플래그 on 출시 묶음): 탭 4개(mobile-tabs.ts·index.html 수기 미러·verify:mobile-bottom-nav-sync — 정적 미러는 플래그 분기가 안 되므로 on 전환 커밋에서 함께 바꿈), 전체 보기 `/ggulggul/services/` + 푸터 25링크 이동 + sitemap, 셸 그리드 해외 로케일(셸 런타임은 catalog 네임스페이스를 안 읽음 — 지금 카드는 ko 고정), 카드 href 는 STEP 3 에서 `/consultations/<id>/`. 신뢰 문구 "10년 경력"은 brand-facts 근거 없음(네오=대표 명리학자 박병하 활동명만) → 네오에게 근거 요청. AppChrome 숨김은 /checkout·/yeongnyangi(IMMERSIVE)·/login(AUTH) 이미 적용됨.
 - [ ] STEP 3~8: 네오의 지시서를 받아 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
