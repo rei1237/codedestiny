@@ -5,6 +5,7 @@
 import type { LoadingLocale } from "@/constants/loadingMessages";
 
 export interface ZiweiDeepPdfCopy {
+  birthTimeHint: string;
   reasonText: string;
   focusOptions: {
     overall: string;
@@ -78,6 +79,7 @@ export interface ZiweiDeepPdfCopy {
 }
 
 const ZIWEI_DEEP_PDF_COPY_EN: ZiweiDeepPdfCopy = {
+  birthTimeHint: "Enter your birth time to get this report.",
   reasonText: "Advanced Zi Wei Deep Report",
   focusOptions: {
     overall: "Full chart reading",
@@ -155,6 +157,7 @@ const ZIWEI_DEEP_PDF_COPY_EN: ZiweiDeepPdfCopy = {
 
 const ZIWEI_DEEP_PDF_COPY: Partial<Record<LoadingLocale, ZiweiDeepPdfCopy>> = {
   ko: {
+    birthTimeHint: "태어난 시간을 확인하면 이 보고서를 받을 수 있어요.",
     reasonText: "심화 자미두수 심층 리포트",
     focusOptions: {
       overall: "전체 명반 해석",
@@ -230,6 +233,7 @@ const ZIWEI_DEEP_PDF_COPY: Partial<Record<LoadingLocale, ZiweiDeepPdfCopy>> = {
     gateTitleFailed: "확인 실패",
   },
   ja: {
+    birthTimeHint: "出生時刻を入力すると、このレポートを受け取れます。",
     reasonText: "深化紫微斗数 深層レポート",
     focusOptions: {
       overall: "命盤全体の解釈",
@@ -305,6 +309,7 @@ const ZIWEI_DEEP_PDF_COPY: Partial<Record<LoadingLocale, ZiweiDeepPdfCopy>> = {
     gateTitleFailed: "確認失敗",
   },
   "zh-CN": {
+    birthTimeHint: "输入出生时间后即可获取这份报告。",
     reasonText: "深化紫微斗数深度报告",
     focusOptions: {
       overall: "全盘解读",
@@ -380,6 +385,7 @@ const ZIWEI_DEEP_PDF_COPY: Partial<Record<LoadingLocale, ZiweiDeepPdfCopy>> = {
     gateTitleFailed: "确认失败",
   },
   "zh-TW": {
+    birthTimeHint: "輸入出生時間後即可取得這份報告。",
     reasonText: "深化紫微斗數深度報告",
     focusOptions: {
       overall: "全盤解讀",
