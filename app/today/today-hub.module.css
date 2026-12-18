@@ -25,61 +25,74 @@
 @media(max-width:380px){.resultArt{width:88px;height:88px;margin:18px 18px 10px 12px}.resultBody{padding:20px}.tab img{width:42px;height:42px}.tab>span{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.tab{transition:none}}
 
-/* 두루마리(FortuneScroll) 안 하이라이트 칩: 색은 두루마리가 내려주는 --fscroll-* 를 읽는다. */
-.scrollHighlight {
-  padding: 4px 12px;
-  border: 1px solid var(--fscroll-gold-soft);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--fscroll-ink);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.5;
-  word-break: keep-all;
+/* 오늘과 내일. 한지 표지의 금박 선과 마스터별 색을 공유한다. */
+.page[data-edition]{
+  --day-bg:#191326;--day-card:#302038;--day-line:#705163;--day-muted:#eeded9;
+  --day-ink:#fff8eb;--day-accent:#ffe0a9;--gold:#e8c997;
+  --fscroll-gold:#d2b795;--fscroll-bubble:#fff9ed;--fscroll-accent:#663447;--fscroll-muted:#614a4d;
+  background:radial-gradient(ellipse 540px 450px at 30% 15rem,#55304a77,transparent),
+    linear-gradient(180deg,#241a35,#281a2c 650px,#191326 1050px);
 }
-
-/* 오늘만 쓰는 판본. 내일·주간과 프로필 선택기의 내부 테마는 유지한다. */
-.page[data-edition] {
-  --day-bg:#201423;--day-card:#352339;--day-line:#906d87;
-  --day-muted:#eddae7;--day-accent:#ffdda9;
-  --fscroll-gold:#d2b795;--fscroll-bubble:#fff9ed;
-  --fscroll-accent:#663447;--fscroll-muted:#614a4d;
-  background:linear-gradient(180deg,#321f37 0,var(--day-bg) 740px);
-}
-.page[data-edition=saju]{--day-accent:#bde3d9}
-.page[data-edition=sukuyo]{--day-accent:#ffc6ca}
-.page[data-edition=number]{--day-accent:#e6d0ff}
+.page[data-edition=saju]{--day-accent:#d1f1e5}
+.page[data-edition=sukuyo]{--day-accent:#ffd5d5}
+.page[data-edition=number]{--day-accent:#ead7ff}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mast p{color:var(--gold);font-size:.8125rem;font-variant-numeric:tabular-nums}
+.mast nav button{border:1px solid #d9bfa444;background:transparent;color:var(--day-muted);min-height:44px;font-size:14px}
 .page[data-edition] .hero{
-  margin:12px 0 14px;display:flex;flex-direction:column;align-items:flex-start;
-  justify-content:center;min-height:clamp(98px,24vw,160px);padding:10px 0;
-  isolation:isolate;border:0;
+  isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  min-height:clamp(146px,39vw,232px);margin:12px 0 16px;padding:16px clamp(14px,4.4vw,34px);
+  border:1px solid #cda9768c;border-radius:22px 22px 8px 8px;overflow:hidden;
+  background:linear-gradient(116deg,#291c3a,#412448);box-shadow:0 10px 36px #11081945;
 }
+.page[data-edition] .hero::before{content:"";position:absolute;inset:5px;border:1px solid #ffd59844;border-radius:17px 17px 5px 5px;pointer-events:none}
 .page[data-edition] .hero>img{
-  position:absolute;z-index:-1;inset:0 0 0 auto;height:100%;width:55%;object-fit:cover;
-  mask-image:linear-gradient(90deg,transparent,#000 46%);border-radius:0 20px 20px 0;
+  position:absolute;z-index:-1;inset:0 0 0 auto;height:100%;width:72%;object-fit:cover;object-position:70% 52%;
+  mask-image:linear-gradient(90deg,transparent,#000 40%);
 }
-.page[data-edition] .hero>p{max-width:53%;word-break:keep-all;font-size:.9375rem;line-height:1.5}
-.page[data-edition] .periods{padding:3px;margin-bottom:12px}
-.page[data-edition] .periods button{min-height:44px;padding:6px}
-.page[data-edition] .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.page[data-period=tomorrow] .hero>img{width:60%;object-position:53% center}
+.page[data-edition] .title{color:#fff4d7;font-size:clamp(25px,6.6vw,42px);letter-spacing:-.04em;text-shadow:0 2px 8px #210c2e}
+.page[data-edition] .hero>p{margin:7px 0 0!important;max-width:46%;text-wrap:balance;word-break:keep-all;color:#fff1f0;
+  font:500 clamp(.8125rem,3.45vw,1rem)/1.55 var(--font-body);text-shadow:0 1px 6px #18112a}
+.page[data-edition] .periods{display:flex;background:#160e21a8;padding:4px;border:1px solid #d9bfa447;margin-bottom:0;scroll-margin-top:14px}
+.page[data-edition] .periods button{flex:1;min-height:44px;padding:6px 2px;font:600 1rem/1.4 var(--font-body)}
+.page[data-edition] .periods button[aria-pressed=true]{color:#442438;background:linear-gradient(110deg,#fff5dc,#f7d9cb);box-shadow:inset 0 0 0 1px #f4d6a6,0 2px 6px #06010744}
+.choose,.browse{display:flex;align-items:center;gap:14px;color:var(--gold);margin:20px 0 14px;letter-spacing:.08em;
+  font:500 .9375rem/1.5 var(--font-display);text-align:center}
+.choose::before,.choose::after,.browse::before,.browse::after{content:"";height:1px;background:linear-gradient(90deg,transparent,#c59f7288);flex:1}
+.choose::after,.browse::after{transform:scaleX(-1)}
+.page[data-edition] .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0}
 .page[data-edition] .tab{display:flex;flex-direction:column;gap:0;overflow:hidden;position:relative;
-  border-radius:16px;padding:0;background:var(--day-card);color:var(--day-ink);border:1px solid var(--day-line)}
-.page[data-edition] .tab img{width:100%;height:auto;aspect-ratio:1.85;object-position:50% 42%;border-radius:0}
-.page[data-edition] .tab span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;font-size:1.0625rem}
-.page[data-edition] .tab small{font:500 .875rem var(--font-body)}
-.page[data-edition] .tab[aria-selected=true]{background:var(--day-accent);border-color:var(--day-accent);color:var(--day-bg);box-shadow:0 0 0 1px var(--day-accent)}
-.page[data-edition] .tab[aria-selected=true]::after{content:"";position:absolute;top:9px;right:9px;width:20px;height:20px;border-radius:50%;background:var(--day-accent)}
-.page[data-edition] .tab[aria-selected=true]::before{content:"";position:absolute;z-index:1;top:13px;right:16px;width:6px;height:10px;border:solid var(--day-bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.page[data-edition] .tab:hover{border-color:var(--day-accent)}
-.page[data-edition] .invitation{margin-top:16px;text-align:center}
-.page[data-edition] .invitation button{margin-top:12px;min-width:min(280px,100%);background:#ffdae2;color:#40172c}
-.question{margin:16px 0 0;text-align:center;font-weight:600;font-size:1.0625rem;line-height:1.65;color:var(--day-ink);word-break:keep-all;text-wrap:balance}
-.shortcuts{display:flex;gap:10px;margin:22px 0 0;flex-wrap:wrap}
-.shortcuts :is(button,a){flex:1 0 140px;display:flex;align-items:center;justify-content:center;gap:7px;
-  min-height:56px;color:var(--day-ink);font-size:.9375rem;font-weight:700;word-break:keep-all;
-  border-block:1px solid var(--day-line);text-align:left}
-.shortcuts img{width:44px;height:38px;object-fit:cover;border-radius:8px}
+  border-radius:18px 18px 12px 12px;padding:0;background:#36233e;color:var(--day-ink);border:1px solid #d9b79666;
+  box-shadow:0 5px 16px #0d071c47;transition:background .18s ease,border-color .18s ease}
+.page[data-edition] .tab img{width:100%;height:auto;aspect-ratio:3/2;object-position:center;border-radius:0}
+.page[data-edition] .tab span{display:flex;align-items:baseline;justify-content:center;gap:7px;padding:10px 2px;line-height:1.4;font-size:1.075rem;color:inherit}
+.page[data-edition] .tab small{font:500 .85rem var(--font-body);opacity:.9}
+.page[data-edition] .tab[aria-selected=true]{background:var(--day-accent);border-color:#fff0c5;color:#27172b;box-shadow:0 0 0 2px #d6ae71,0 6px 18px #180c24}
+.page[data-edition] .tab[aria-selected=true]::after{content:"✓";position:absolute;top:8px;right:8px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#38203d;color:#ffeeb8;font:700 .9rem/1 sans-serif;border:1px solid #ffe2a5}
+.page[data-edition] .tab:hover{border-color:#ffe5ad}
+.page[data-edition] .invitation{margin-top:20px;text-align:center}
+.page[data-edition] .invitation button{margin-top:12px;width:min(410px,100%);min-height:54px;font-size:1.0625rem;background:linear-gradient(100deg,#ffe1cc,#ffc7d7);color:#40172c;box-shadow:0 5px 18px #1c0a1e66}
+.question{margin:21px 0 0;text-align:center;font:500 1.0625rem/1.6 var(--font-display);color:var(--day-ink);word-break:keep-all;text-wrap:balance}
+.shortcuts{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));margin:19px auto 26px;max-width:640px}
+.shortcuts :is(button,a){display:flex;align-items:center;gap:10px;padding:8px;background:#fff5db08;border:1px solid #eac69e45;
+  border-radius:16px;min-height:64px;color:var(--day-ink);font:600 .95rem/1.45 var(--font-body);word-break:keep-all;text-align:left}
+.shortcuts img{width:48px;height:48px;object-fit:cover;border-radius:50%;border:1px solid #d7b888}
 .shortcuts :is(button,a):hover{color:var(--day-accent)}
+.otherDay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px auto 28px;padding:18px;
+  width:min(100%,640px);border:1px solid #d7b78e88;border-radius:16px;color:#fff6e7;background:linear-gradient(100deg,#43283c,#30243f);
+  font-size:.9375rem;line-height:1.55;word-break:keep-all;text-align:left;flex-wrap:wrap}
+.otherDay strong{color:var(--gold);font-size:1rem}
+.prepare,.page[data-edition] .readingGuide,.page[data-edition] .profilePicker{background:#fff5e808;border:1px solid #dab7934a;max-width:640px;margin:18px auto 0;border-radius:14px}
+.prepare{padding:20px;line-height:1.8;word-break:keep-all}
+.prepare h2{color:var(--gold)}
+.browse{margin-top:38px}
+.browse+p{font-size:.95rem;text-align:center;line-height:1.65;color:var(--day-muted)}
+.browse+p+div>a{background:#302039;border-color:#d9ba893d}
+.browse+p+div>a span:last-child{font-size:.9rem;line-height:1.65;color:var(--day-muted)}
+@media(min-width:640px){.page[data-edition] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.shortcuts :is(a,button){justify-content:center}}
+@media(max-width:374px){.shortcuts :is(button,a){gap:6px;font-size:.85rem}.shortcuts img{width:34px;height:34px}.page[data-edition] .tabs{gap:10px}.page[data-edition] .tab span{font-size:1rem;gap:4px}.otherDay{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.page[data-edition] .tab{transition:none}}
 .detail{margin:16px auto;max-width:640px;border:1px solid var(--day-line);border-radius:18px;background:var(--day-card);padding:0 16px 4px}
 .detail[open]{padding-bottom:18px}
 .detail summary{padding:14px 0;font-size:1.0625rem;line-height:1.6}
@@ -88,18 +101,6 @@
 .detail>div>section>h3{font-size:1.1875rem;color:var(--day-accent)}
 .detail dd,.detail li{font-size:1.0625rem;line-height:1.8}
 .detail dt,.detail dd span+span{font-size:.9375rem;color:var(--day-muted);line-height:1.7}
-@media(min-width:620px){.page[data-edition] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.page[data-edition] .tab img{aspect-ratio:1.25}.page[data-edition] .tab span{min-height:46px}}
-@media(max-width:375px){.shortcuts :is(button,a){font-size:.875rem}.shortcuts img{width:32px;height:32px}}
-
-.scrollInvite {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--fscroll-accent);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.7;
-}
 .paperBadge {
   display: inline-flex;
   align-items: center;
