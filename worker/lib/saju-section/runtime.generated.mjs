@@ -13472,7 +13472,7 @@ function renderQuantumStrategy(p, natal, bazi){
     var item=p[meta.key]||{};
     var g=item.g||'', j=item.j||'';
     var gEl=(GAN[g]&&GAN[g].e)||'', jEl=(JI[j]&&JI[j].e)||'';
-    return {label:meta.label,gan:g,zhi:j,ganEl:gEl,zhiEl:jEl,ganRole:elType(gEl),zhiRole:elType(jEl),ganTenGod:qTenGodOf(g),zhiTenGod:qTenGodOf(j)};
+    return {key:meta.key,label:meta.label,gan:g,zhi:j,ganEl:gEl,zhiEl:jEl,ganRole:elType(gEl),zhiRole:elType(jEl),ganTenGod:qTenGodOf(g),zhiTenGod:qTenGodOf(j)};
   });
   var pillarMatrixHtml=pillarMatrix.map(function(item){
     return '<div class="qm-pillar-card">'+
@@ -13746,7 +13746,8 @@ function renderQuantumStrategy(p, natal, bazi){
   var neutralElements=qUnique(elementMatrix.filter(function(item){return item.type==='neutral';}).map(function(item){return item.element;}));
   var tenGodCounts={};
   pillarMatrix.forEach(function(item){
-    [item.ganTenGod,item.zhiTenGod].forEach(function(tg){
+    // 4판부터(ctx.fixedJudgement): 일간은 나 자신이라 십성으로 세지 않는다. 옛 판은 일간을 비견 1회로 더해 누구나 비견이 하나 많았다.
+    [ctx.fixedJudgement===true&&item.key==='d'?'':item.ganTenGod,item.zhiTenGod].forEach(function(tg){
       if(!tg)return;
       tenGodCounts[tg]=(tenGodCounts[tg]||0)+1;
     });
