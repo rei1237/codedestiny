@@ -76,6 +76,14 @@
 .primary:disabled, .secondary:disabled { opacity: .6; cursor: progress; }
 .primary:focus-visible, .secondary:focus-visible { outline: 3px solid #ad75aa; outline-offset: 3px; }
 
+/* 궁합 초대 링크 */
+.invite { display: grid; gap: 10px; padding: 16px; border: 1px dashed var(--cd-border, #d9cfdf); border-radius: 16px; }
+.inviteTitle { margin: 0; font-size: 1rem; font-weight: 700; }
+.inviteLead, .inviteNote { margin: 0; font-size: .92rem; line-height: 1.6; }
+.inviteNote { color: var(--cd-text-muted, #6d6273); font-size: .86rem; }
+.invite .secondary:disabled { cursor: not-allowed; }
+.inviteUrl { width: 100%; min-height: 44px; padding: 8px 12px; box-sizing: border-box; border: 1px solid var(--cd-border, #d9cfdf); border-radius: 10px; background: #fffaf3; color: #2b2233; font-size: .85rem; }
+
 /* 결과 */
 .result { display: grid; gap: 20px; }
 .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
