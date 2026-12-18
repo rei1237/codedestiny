@@ -25,11 +25,21 @@ test('flag on renders 12 crawlable gk-card links with server feature keys and a 
   assert.equal(cards.length, home.length);
   assert.deepEqual(cards.map((m) => m[2]), home.map((item) => item.id));
   for (const [, href, id, key] of cards) {
-    assert.match(href, /^\/[a-z0-9/_-]*\/$/, `${id} href`);
+    assert.equal(href, `/consultations/${id}/`, `${id} href goes to the FLOW_V2 product screen`);
     assert.equal(key, home.find((item) => item.id === id).legacy.productId);
   }
   assert.match(html, /role="tablist"/);
   assert.match(html, /data-flow-v2-filter="all" aria-selected="true"/);
   assert.ok(!html.includes('부터'));
   assert.match(html, /<script src="\/js\/core\/flow-v2-home\.js" defer><\/script>/);
+});
+
+test('legacy link mode keeps the existing product page destinations', () => {
+  const html = renderFlowV2Home({ registry, enabled: true, linkTo: 'legacy' });
+  const hrefs = [...html.matchAll(/<a class="gk-card" href="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(hrefs.length, listHomeCatalog().length);
+  for (const href of hrefs) {
+    assert.match(href, /^\/[a-z0-9/_-]*\/$/);
+    assert.ok(!href.startsWith('/consultations/'), href);
+  }
 });

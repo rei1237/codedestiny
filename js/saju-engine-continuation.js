@@ -288,7 +288,9 @@ document.addEventListener('destinyProfileChanged', function(e) {
       minute: (b.minute !== undefined ? b.minute : 0),
       lat: (l.lat !== undefined ? l.lat : 37.6),
       lon: (l.lng !== undefined ? l.lng : 127.0),
-      tz: tzResolved.tzOffsetHours
+      tz: tzResolved.tzOffsetHours,
+      // 생시 미상이면 기본 명반은 정오 명반 대신 안내를 그린다(renderZiwei).
+      unknownHour: b.unknownHour === true || b.timeUnknown === true || b.hour == null || b.hour === ''
     };
 
     /* ② 성별 전역 동기화 */

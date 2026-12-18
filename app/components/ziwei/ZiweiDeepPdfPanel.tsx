@@ -173,9 +173,9 @@ type ApiResult = {
 const TOTAL_CHAPTERS = 15;
 const MAX_BATCHES = 20; // 터미널 가드: 15챕터 / 최소 1챕터 배치 → 무한루프 방지
 
-interface Props { birth: ZiweiDeepBirthInput; disabled?: boolean }
+interface Props { birth: ZiweiDeepBirthInput; disabled?: boolean; /** 화면 위쪽에 생시 미상 안내가 이미 있으면 같은 안내를 되풀이하지 않는다. */ birthTimeGuideShown?: boolean }
 
-export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
+export default function ZiweiDeepPdfPanel({ birth, disabled = false, birthTimeGuideShown = false }: Props) {
   const [locale, setLocale] = useState<LoadingLocale>(() => getCurrentLoadingLocale());
   const copy = getZiweiDeepPdfCopy(locale);
   const ui = getPremiumZiweiCopy(locale);
@@ -530,7 +530,7 @@ export default function ZiweiDeepPdfPanel({ birth, disabled = false }: Props) {
             />
 
             {birth.birthTimeUnknown && !pendingGenerationRef.current
-              ? <ZiweiBirthTimeRequired />
+              ? (birthTimeGuideShown ? <p className="text-sm leading-7 text-amber-100/90">{copy.birthTimeHint}</p> : <ZiweiBirthTimeRequired />)
               : locale === "ko" ? <ZiweiBirthTimeStatement /> : null}
 
             {/* 생시 미상의 새 주문은 구매 단계를 보이지 않는다. 이미 시작한 생성의 복귀와 지난 보고서 열람은 그대로다. */}

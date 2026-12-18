@@ -44,7 +44,9 @@ var _ModalProfileState = window._ModalProfileState || (function () {
       minute: corrM,
       lat: l.lat != null ? l.lat : 37.6,
       lon: l.lng != null ? l.lng : 127.0,
-      tz: l.tzOffset != null ? l.tzOffset : 9
+      tz: l.tzOffset != null ? l.tzOffset : 9,
+      // 생시 미상이면 기본 명반은 정오 명반 대신 안내를 그린다(renderZiwei).
+      unknownHour: b.unknownHour === true || b.timeUnknown === true || b.hour == null || b.hour === ''
     };
 
     if (typeof setGender === 'function') {

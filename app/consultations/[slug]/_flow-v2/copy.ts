@@ -1,0 +1,59 @@
+// FLOW_V2 상품 화면 UI 문구(ko 전용, STEP 3). 상품 제목·후킹·세계관 이름은 catalog 네임스페이스에서 읽는다.
+// 다른 로케일 번역은 이 객체를 i18n 사전으로 옮길 때 함께 한다.
+export const FLOW_V2_COPY = {
+  narratorPrefix: '진행',
+  narrators: {
+    yeoni: '연이', yeongnyangi: '영냥이', neo: '네오',
+  } as Record<string, string>,
+  hosts: {
+    'yeoni+seohanbi': '연이·서한비', master: '마스터', yun: '윤달', heukwol: '흑월', 'fusion-council': '마스터 다섯 명',
+  } as Record<string, string>,
+  deliveryTitle: '이렇게 진행돼요',
+  inputsLine: {
+    me: '내 생년월일로 풀어요',
+    'me+partner': '두 사람의 생년월일로 풀어요',
+    'me+question': '고민 한 줄과 내 정보로 풀어요',
+  } as Record<string, string>,
+  baseLabel: '기본 풀이',
+  recordsLine: '완료된 결과는 내 기록에 남고, 다시 열어도 추가 결제가 없어요',
+  recordsLineYeongnyangi: '완료된 결과는 영냥이 보관함에 남고, 다시 열어도 추가 결제가 없어요',
+  depthLegend: '풀이 깊이',
+  meTitle: '내 정보',
+  partnerTitle: '상대 정보',
+  questionTitle: '지금 고민',
+  questionPlaceholder: '궁금한 것을 한두 문장으로 적어 주세요',
+  questionExamples: '예시로 채우기',
+  name: '이름(선택)',
+  birthDate: '생년월일',
+  calendar: '양력·음력',
+  solar: '양력',
+  lunar: '음력',
+  lunarLeap: '음력 윤달',
+  birthTime: '태어난 시각',
+  timeUnknown: '모름',
+  gender: '성별',
+  female: '여성',
+  male: '남성',
+  savedProfile: '저장한 프로필에서 고르기',
+  ctaSuffix: '다음 단계로',
+  ctaPass: '이용권으로 0원',
+  ctaNote: '결제는 다음 화면에서 입력을 확인한 뒤 진행돼요',
+  ctaBusy: '이동하는 중…',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '이 화면에서 바로 결제되나요?', a: '아니요. 다음 화면(상담 페이지)에서 입력을 확인한 뒤 결제해요. 이 화면에서는 결제가 일어나지 않아요.' },
+    { q: '꿀단지 이용권이 있으면요?', a: '이용권 한도 안의 상담이면 결제 없이 열 수 있어요. 최종 확인은 결제 화면에서 해요.' },
+    { q: '결과를 다시 볼 수 있나요?', a: '완료된 결과는 보관함에서 다시 열 수 있고, 다시 열어도 추가 결제나 차감이 없어요.' },
+  ],
+  refund: '환불 정책 보기',
+  refundHref: '/refund-policy/',
+  terms: '이용약관',
+  termsHref: '/terms/',
+} as const;
+
+/** 질문형 상품의 예시 3개. 확정 예언이 아니라 물음 형태로만 둔다. */
+export const FLOW_V2_QUESTION_EXAMPLES: Record<string, readonly string[]> = {
+  'saju-question': ['올해 이직을 준비해도 괜찮을까요?', '지금 만나는 사람과 계속 가도 될까요?', '돈이 모이는 흐름은 언제쯤일까요?'],
+  'tarot-three': ['그 사람의 지금 마음이 궁금해요', '이번 선택, 해도 될까요?', '요즘 마음이 왜 이렇게 무거울까요?'],
+  'neo-direct-strategy': ['사업을 지금 키워도 될까요?', '연봉 협상은 어떻게 접근할까요?', '부업을 시작할 때일까요?'],
+};

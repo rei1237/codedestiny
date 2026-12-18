@@ -22931,16 +22931,16 @@
   },
   "freePromo": {
     "badge": "3 tháng · Miễn phí cơ bản",
-    "title": "Khu vườn luận giải miễn phí của Yeoni",
+    "title": "Vườn trăng của Yeoni",
     "until": "Đến {date} · Dự kiến tính phí sau đó",
     "note": "Không bao gồm các mục có hiển thị giá như tư vấn AI và luận giải AI, Saju Light và luận giải đại vận, thần hộ mệnh Saju, phân tích hợp tuổi Saju bằng AI.",
-    "cta": "Bắt đầu Manseryeok cơ bản miễn phí",
+    "cta": "Xem Tứ trụ",
     "share": "Báo cho bạn bè khi còn miễn phí",
     "shareText": "Trải nghiệm Manseryeok, Tử Vi và chiêm tinh cơ bản miễn phí đến {date}.",
     "copied": "Đã sao chép liên kết. Hãy dán và gửi cho bạn bè.",
     "copyFailed": "Không thể sao chép liên kết. Hãy sao chép từ thanh địa chỉ.",
     "tileBadge": "Miễn phí 3 tháng",
-    "bubble": "Chọn luận giải miễn phí từ Manseryeok, tarot và các truyền thống thế giới.",
+    "bubble": "Khám phá Tứ trụ, chiêm tinh và tarot.",
     "groupFun": "Nội dung Saju thú vị",
     "groupClassic": "Saju truyền thống",
     "groupMore": "Bói khác",
@@ -22954,7 +22954,7 @@
       "skillTree": "Cây kỹ năng cuộc đời",
       "bias": "Định mệnh idol",
       "animal": "Bói con vật 12 vận",
-      "natal": "Lá số & 12 thần sát",
+      "natal": "Tứ trụ",
       "seasonRhythm": "Nhịp tiết khí",
       "compat": "Hợp tuổi Saju",
       "manse": "Lịch vạn niên",
@@ -22969,7 +22969,7 @@
       "promptHub": "Trình tạo prompt",
       "brain": "My brain map"
     },
-    "all": "Xem tất cả luận giải miễn phí",
+    "all": "Tất cả bài xem",
     "start": "Bắt đầu ngay",
     "desc": {
       "natal": "Đọc tính cách qua Tứ trụ",
@@ -23002,7 +23002,8 @@
       "ziwei": "Xem lá số Tử Vi",
       "sukuyo": "Xem sao bản mệnh",
       "vedic": "Xem bản đồ bầu trời",
-      "astro": "Xem bản đồ sao ngày sinh"
+      "astro": "Xem bản đồ sao ngày sinh",
+      "manse": "Mở lịch"
     },
     "freeBadge": "Free",
     "minutes": "About {n} min"

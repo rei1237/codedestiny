@@ -50,10 +50,19 @@ for(const selector of ['[data-picker-fusion-featured] [data-picker-service-id="f
 const quickSection = home.match(/id="cdQuickServices"[\s\S]*?<\/section>/)?.[0] || "";
 assert.ok(quickSection, "홈 무료 바로 시작 섹션을 찾지 못했습니다");
 const quickCards=[...homeDocument.querySelectorAll('#cdQuickServices > a')];
-assert.deepEqual(quickCards.map(card=>card.dataset.cdFreePromoItem),['natal','tarot','ziwei','sukuyo','vedic','astro']);
+assert.deepEqual(quickCards.map(card=>card.dataset.cdFreePromoItem).sort(),['astro','manse','natal','sukuyo','tarot','vedic','ziwei']);
 assert.equal(homeDocument.querySelector('#cdhFreePromoAll [data-cd-free-promo-item="today"]').getAttribute('href'),'/today/','오늘의 운세는 전체 무료 목록에 유지한다');
 for(const card of quickCards) assert.match(card.querySelector('.cdh-promo__symbol img').getAttribute('src'),/^\/images\/home\/illustrated\/method-/,'진입점에는 얼굴 대신 운세 체계별 상징을 쓴다');
-for(const card of quickCards)assert.ok(card.getAttribute('href').startsWith('/ggulggul/?action=')||card.getAttribute('href')==='/today/');
+const gardenDirectLinks = { manse: '/manse/', ziwei: '/ziwei/chart/' };
+for (const card of quickCards) {
+  const direct = gardenDirectLinks[card.dataset.cdFreePromoItem];
+  if (direct) {
+    assert.equal(card.getAttribute('href'), direct);
+    assert.equal(card.hasAttribute('data-action'), false);
+  } else {
+    assert.ok(card.getAttribute('href').startsWith('/ggulggul/?action='));
+  }
+}
 const heukwol=homeDocument.querySelector('[data-picker-featured] [data-cd-service-id="heukwol"]');
 assert.ok(heukwol&&!heukwol.hidden&&!heukwol.closest('details'));
 assert.equal(heukwol.getAttribute('href'),'/heukwol/');

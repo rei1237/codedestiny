@@ -16,6 +16,15 @@ test('public cards show only public author, pillar and actual purchase/reward fl
  const anonymous=new JSDOM(renderPublicReviewState({status:'ready',...normalize([{...item,authorName:'',dayPillar:'',isVerifiedPurchase:false}])})).window.document;
  assert.match(anonymous.body.textContent,/익명의 운세손님/);assert.doesNotMatch(anonymous.body.textContent,/구매 인증|갑자일주/);
 });
+test('home reviews link the product image and name once, only for a known local product',()=>{
+ const render=productHref=>new JSDOM(renderPublicReviewState({status:'ready',linkFeature:true,...normalize([{...item,productName:'신년운세',productImage:'/images/report.webp',productHref}])})).window.document;
+ const doc=render('/new-year-ai-consultation/');
+ const link=doc.querySelector('.cd-review-feature img').closest('a');
+ assert.equal(link.getAttribute('href'),'/new-year-ai-consultation/');
+ assert.match(link.textContent,/신년운세/);
+ assert.equal(doc.querySelectorAll('a.cd-review-destination').length,1);
+ for(const href of ['', 'https://example.com/']) assert.equal(render(href).querySelector('a'),null);
+});
 // 2026-12-05 결정 2: 공개 후기가 10개 미만이면 개수·평균 줄 없이 본문만, 10개부터 원래 요약으로 돌아간다.
 test('summary line (count and average) appears only from ten public reviews',()=>{
  const ready=total=>new JSDOM(renderPublicReviewState({status:'ready',...normalizePublicReviews({ok:true,total,average:4.9},{ok:true,items:[item]})})).window.document;

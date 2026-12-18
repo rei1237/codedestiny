@@ -3,3 +3,4 @@
 .ziwei-palace span, .ziwei-palace small { font-size: .85rem; }
 .ziwei-center { background: var(--moon-paper); }
 .ziwei-center strong { font: 600 1.25rem var(--toss-serif); }
+.ziwei-time-guide { margin-bottom: 16px; }

@@ -373,10 +373,11 @@ vars.pass = '<script type="module" src="/js/core/pass-duet.js?v=build-0000000000
   <a class="cdh-pass__btn" href="/points/?source=flower-membership" data-cd-trans="home.gardenCopy.passCta">나에게 맞는 이용권 확인하기</a>
 </section>`;
 const template = readFileSync('templates/home-funnel.html', 'utf8');
+vars.fortuneGarden = renderFreePromoShellBanner();
 vars.myFortuneGuide = [
   renderSituationCards(registryWindow.__cdServiceRegistry),
   renderLightSajuAndMasters(),
-  renderFreePromoShellBanner(),
+
   renderCompareSection(),
   renderTrustBar(),
 ].join('');

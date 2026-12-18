@@ -86,7 +86,10 @@ test('the same built shell changes at KST midnight, including a resumed tab and 
     assert.ok(deadlines.length >= 2);
     now = cutoff;
     deadlines.forEach(timer => timer.callback());
-    assert.equal(banner.hidden, true);
+    assert.equal(banner.hidden, false);
+    assert.equal(banner.querySelector('[data-garden-event]').hidden, true);
+    assert.equal(banner.querySelectorAll('#cdQuickServices a').length, 7);
+    assert.equal(banner.querySelector('[data-cd-free-promo-item="ziwei"]').getAttribute('href'), '/ziwei/chart/');
     assert.equal(olympus.dataset.tileLockCost, String(expiredFortuneOffers()['olympus-fc'].cost));
     window.__cdHasAuthToken = () => true;
     window.__cdIsTileLockUnlocked = () => false;

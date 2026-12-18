@@ -2851,8 +2851,11 @@ window.computeProfileForModal = function(profile) {
     corrM = correction.correctedMinute;
   }
 
+  // 생시 미상 표식: 기본 명반은 이 값으로 정오 명반 대신 안내를 그린다(renderZiwei, 2026-12-19).
   window._ziweiBirth = { year: corrYear, month: corrMonth, day: corrDay,
-    hour: corrH, minute: corrM, lat: lat, lon: lng, tz: tzOff };
+    hour: corrH, minute: corrM, lat: lat, lon: lng, tz: tzOff,
+    unknownHour: b.unknownHour === true || b.timeUnknown === true || !hasBirthHour,
+    timeDefault: !hasBirthHour };
   // 자미 명반 상세의 유료 장은 서버(/api/saju/section)가 만든다 — 그 요청 입력(원래 달력 날짜·시각·출생지).
   // 저장 카드로 요청하면 서버는 카드의 생년월일·성별만 쓴다(js/core/saju/section-client.js loadZiwei).
   window.__cdZiweiSectionInput = {
@@ -19056,6 +19059,38 @@ function renderZiwei(p, natal, targetId) {
     }
     return html + '</div>';
   }
+  // 2026-12-19 기본 명반: 생시 미상이면 정오로 짐작한 명반·요약을 그리지 않는다. 판정은 이 명반을 그린
+  // 출생 정보(window._ziweiBirth) 하나로 한다 — 활성 카드와 모달에서 고른 카드가 다를 수 있어서다.
+  var _ZW_CHART_TIME_UNKNOWN_DETAIL = '명궁은 태어난 시간으로 자리가 정해지고, 열두 궁의 별 배치와 10년마다 바뀌는 대한도 모두 명궁을 따라 움직여요. 그래서 시간을 모를 때는 정오로 짐작한 명반을 보여 드리지 않아요.';
+  function _zwChartBirthTimeUnknown() {
+    var birth = window._ziweiBirth || {};
+    return birth.unknownHour === true;
+  }
+  function _zwBirthTimeChartNoticeHtml() {
+    return '<div class="zw-birth-time-notice" role="note" data-zw-birth-time-chart-notice="" style="margin:4px 0 14px;padding:14px 15px;border:1px solid #e3bf6a;border-radius:12px;background:#fff8e8;color:#3d2e17;font-size:0.86rem;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;text-align:left;">'
+      + '<strong style="display:block;color:#2b1d08;font-size:0.95rem;">' + _ZW_BIRTH_TIME_STATEMENT + '</strong>'
+      + '<div style="margin-top:8px;color:#5a4526;">' + _ZW_CHART_TIME_UNKNOWN_DETAIL + '</div>'
+      + '<div style="margin-top:6px;color:#5a4526;">태어난 시간을 확인하면 나의 운명 카드에 시간을 넣고 다시 열어 주세요.</div>'
+      + '<div style="margin-top:8px;color:#5a4526;font-weight:700;">태어난 시간 없이도 볼 수 있는 상담</div>'
+      + '<ul style="margin:4px 0 0;padding-left:18px;">'
+      + '<li><a href="/life-book-ai/" style="color:#8a4f00;font-weight:700;text-decoration:underline;">인생의 책 (사주)</a> · 태어난 시간 없이도 연월일 세 기둥으로 풀어요</li>'
+      + '<li><a href="/astrology-ai/" style="color:#8a4f00;font-weight:700;text-decoration:underline;">점성술 전문가 상담</a> · 시간 없이도 태양과 행성의 별자리로 풀어요</li>'
+      + '</ul></div>';
+  }
+
+  // 생시 미상 화면에 남길 "이미 연 장". 무료 기간(cdIsFreeFortuneFeatureKey)에는 모두에게 열려 있으므로
+  // 그 키는 해금 원장에 기록이 있을 때만 연 것으로 본다.
+  var _ZW_OWNED_CHAPTER_KEYS = ['ziwei_love_deep', 'ziwei_twelve_palaces', 'ziwei_decade_luck', 'ziwei_symbolic_layer', 'ziwei_life_yearly_flow'];
+  function _zwOwnedChapter(featureKey) {
+    var key = String(featureKey || '').trim();
+    if (!key) return false;
+    var promoOpen = false;
+    try { promoOpen = !!(window.cdIsFreeFortuneFeatureKey && window.cdIsFreeFortuneFeatureKey(key)); } catch (_) {}
+    if (!promoOpen) {
+      try { if (typeof window.isTileKeyUnlocked === 'function' && window.isTileKeyUnlocked(key)) return true; } catch (_) {}
+    }
+    try { return !!(window.unlockedFeatureMap && window.unlockedFeatureMap[key] === true); } catch (_) { return false; }
+  }
 
   function _zwBuildPromptChartResult(pd) {
     var birth = window._ziweiBirth || {};
@@ -19723,7 +19758,8 @@ function renderZiwei(p, natal, targetId) {
     });
   } catch(e) { console.error('ChartFactTables 에러:', e); }
   try { html += _zwBuildLifeAnimalCards(palace); } catch(e) { console.error('LifeAnimal 에러:', e); }
-  try { html += _zwBuildDeepAiPromptPanel(); } catch(e) { console.error('DeepAiPrompt 에러:', e); }
+  var zwDeepAiPromptHtml = '';
+  try { zwDeepAiPromptHtml = _zwBuildDeepAiPromptPanel(); html += zwDeepAiPromptHtml; } catch(e) { console.error('DeepAiPrompt 에러:', e); }
 
   html += `
     <div class="zw-detail-panel" id="zwDetailPanel">
@@ -19740,6 +19776,21 @@ function renderZiwei(p, natal, targetId) {
       자미두수 천명 종합 리포트를 불러오는 중입니다.
     </div>
   </div>`;
+
+  // 2026-12-19 생시 미상: 명반 격자·궁 표·명궁 동물·궁 상세는 그리지 않고 안내로 바꾼다.
+  // 질문 AI 칸(저장된 답 다시 보기)과 종합 리포트 자리(이미 연 장·궁합)는 남긴다.
+  var zwChartTimeUnknown = _zwChartBirthTimeUnknown();
+  if (zwChartTimeUnknown) {
+    var zwStyleEnd = html.indexOf('<div class="zw-dashboard"');
+    html = (zwStyleEnd > 0 ? html.slice(0, zwStyleEnd) : '')
+      + '<div class="zw-dashboard" data-zw-birth-time-unknown-view="">'
+      + _zwBirthTimeChartNoticeHtml()
+      + zwDeepAiPromptHtml
+      + '</div>'
+      + '<div class="zw-detail-panel ziwei-report-container report-container" id="zwComprehensiveReport" style="margin-top:16px;">'
+      + '<div class="zw-empty-state"><div class="zw-empty-icon">📜</div>자미두수 천명 종합 리포트를 불러오는 중입니다.</div>'
+      + '</div>';
+  }
 
   var sec = document.getElementById(targetId || 'ziweiSection');
   if(sec) {
@@ -21462,7 +21513,7 @@ function renderZiwei(p, natal, targetId) {
               +'<button type="button" onclick="window._runZwCompatibility()" class="zw-cosmic-btn">궁합 보기</button>'
             +'</div>'
             +'<div id="zwCompatTimeCorrectionInfo" class="fr-report-note">도시 선택 시 진태양시 보정(경도·DST)을 자동 반영합니다.</div>'
-            +_zwBirthTimeNoticeHtml(false)
+            +(_zwChartBirthTimeUnknown() ? '' : _zwBirthTimeNoticeHtml(false))
           +'</div>'
           +'<div id="zwCompatResult" class="fr-compat-output" aria-live="polite">'
             +'아직 상대 정보가 입력되지 않았습니다. 입력 후 <b>궁합 보기</b> 버튼을 눌러 주세요.<br>'
@@ -22233,6 +22284,12 @@ function renderZiwei(p, natal, targetId) {
           +loveTimingRibbon
           +'<div style="position:relative;z-index:1;margin-top:9px;background:rgba(2,6,23,0.34);border:1px solid rgba(251,191,36,0.18);border-radius:9px;padding:9px 10px;color:#fde68a;font-size:0.78rem;line-height:1.6;">'+loveTimingShortText+'</div>'
         +'</div>';
+        // 더 깊이 볼 장은 생시 미상 화면(이미 연 장만 남김)에서도 같은 조각을 쓴다.
+        var zwExtLoveDeep = zwReadingPanel('부부궁 심화 상담', '관계 심화 · 무료', zwBasicPaidGateHtml('ziwei_love_deep', 50, '부부궁 심화 상담', '반복 패턴·공식화 시기·관계 조언을 엽니다.', _cdZwServerSlot('ziwei_love_deep'), '#f9a8d4', 'ziwei.loveDeep'), false, '#f9a8d4', '관계 그림, 반복 패턴, 공식화 시기를 상담형으로 봅니다.');
+        var zwExtTwelvePalaces = zwReadingPanel('12궁 정밀 해설', '궁위 해설 · 무료', zwBasicPaidGateHtml('ziwei_twelve_palaces', 50, '12궁 정밀 해설', '명궁부터 복덕궁까지 세부 근거를 엽니다.', _cdZwServerSlot('ziwei_twelve_palaces'), '#6ee7b7', 'ziwei.twelvePalaces'), false, '#6ee7b7', '세부 궁위를 모두 펼쳐 기본 결론의 근거를 확인합니다.');
+        var zwExtDahan = zwReadingPanel('대한·변곡점 요약', '흐름 장', sec_dahan + sec_pivot, false, '#a78bfa', '시기별 변화와 전환점을 참고용으로 봅니다.');
+        var zwExtSymbolic = zwReadingPanel('상징 보조층', '상징 해설 · 무료', zwBasicPaidGateHtml('ziwei_symbolic_layer', 50, '상징 보조층', '명궁·신궁·사화의 상징 인장을 엽니다.', _cdZwServerSlot('ziwei_symbolic_layer'), '#c084fc', 'ziwei.symbolicLayer'), false, '#c084fc', '정통 명반 해석 뒤에 덧붙이는 선택형 상징 해설입니다.');
+        var zwExtLifeYearly = zwReadingPanel('생애 총론과 연간 흐름', '보조 흐름 · 무료', zwBasicPaidGateHtml('ziwei_life_yearly_flow', 50, '생애 총론과 연간 흐름', '장기 성향과 연간 흐름을 함께 엽니다.', buildZwGrandLifeDeepHtml(pd) + sec_grand + sec_ziwei_flow + buildZwYearlyFlowDeepHtml(pd), '#c084fc', 'ziwei.lifeYearlyFlow'), false, '#c084fc', '장기 성향과 연간 흐름을 기존 방식으로 확인합니다.');
         var ziweiReadingStack = '<section data-cd-marker="ziwei-reading-stack-v20260615-step2" style="margin-bottom:18px;">'
           +'<div style="margin:0 0 9px;color:#fef3c7;font-size:0.84rem;font-weight:900;letter-spacing:0.01em;">기본 해석 3가지</div>'
           +zwReadingPanel('타고난 성향과 현실 작동축', '01 기본 기질 · 명궁/신궁', sec_persona, true, '#fde68a', ziweiPersonaPreview)
@@ -22248,11 +22305,11 @@ function renderZiwei(p, natal, targetId) {
         +'</section>'
         +'<section data-cd-marker="ziwei-extension-stack-v20260615-step2" style="margin-bottom:20px;opacity:0.96;">'
           +'<div style="margin:4px 0 9px;padding:10px 12px;border:1px solid rgba(196,181,253,0.2);border-radius:10px;background:rgba(30,27,75,0.18);color:#ddd6fe;font-size:0.77rem;line-height:1.6;"><b style="color:#f5d0fe;">더 깊이 볼 때</b><br>기본 해석 3장을 읽은 뒤, 더 궁금한 주제를 선택해 보세요. 이용권·월정석·단건 결제의 적용 여부와 금액은 각 장의 안내에서 확인할 수 있어요.</div>'
-          +zwReadingPanel('부부궁 심화 상담', '관계 심화 · 무료', zwBasicPaidGateHtml('ziwei_love_deep', 50, '부부궁 심화 상담', '반복 패턴·공식화 시기·관계 조언을 엽니다.', _cdZwServerSlot('ziwei_love_deep'), '#f9a8d4', 'ziwei.loveDeep'), false, '#f9a8d4', '관계 그림, 반복 패턴, 공식화 시기를 상담형으로 봅니다.')
-          +zwReadingPanel('12궁 정밀 해설', '궁위 해설 · 무료', zwBasicPaidGateHtml('ziwei_twelve_palaces', 50, '12궁 정밀 해설', '명궁부터 복덕궁까지 세부 근거를 엽니다.', _cdZwServerSlot('ziwei_twelve_palaces'), '#6ee7b7', 'ziwei.twelvePalaces'), false, '#6ee7b7', '세부 궁위를 모두 펼쳐 기본 결론의 근거를 확인합니다.')
-          +zwReadingPanel('대한·변곡점 요약', '흐름 장', sec_dahan + sec_pivot, false, '#a78bfa', '시기별 변화와 전환점을 참고용으로 봅니다.')
-          +zwReadingPanel('상징 보조층', '상징 해설 · 무료', zwBasicPaidGateHtml('ziwei_symbolic_layer', 50, '상징 보조층', '명궁·신궁·사화의 상징 인장을 엽니다.', _cdZwServerSlot('ziwei_symbolic_layer'), '#c084fc', 'ziwei.symbolicLayer'), false, '#c084fc', '정통 명반 해석 뒤에 덧붙이는 선택형 상징 해설입니다.')
-          +zwReadingPanel('생애 총론과 연간 흐름', '보조 흐름 · 무료', zwBasicPaidGateHtml('ziwei_life_yearly_flow', 50, '생애 총론과 연간 흐름', '장기 성향과 연간 흐름을 함께 엽니다.', buildZwGrandLifeDeepHtml(pd) + sec_grand + sec_ziwei_flow + buildZwYearlyFlowDeepHtml(pd), '#c084fc', 'ziwei.lifeYearlyFlow'), false, '#c084fc', '장기 성향과 연간 흐름을 기존 방식으로 확인합니다.')
+          +zwExtLoveDeep
+          +zwExtTwelvePalaces
+          +zwExtDahan
+          +zwExtSymbolic
+          +zwExtLifeYearly
         +'</section>';
 
         var contentHtml = '';
@@ -22275,6 +22332,28 @@ function renderZiwei(p, natal, targetId) {
             + secStarLens
             + sec3
             + '</div>';
+        } else if (_zwChartBirthTimeUnknown()) {
+          // 2026-12-19 생시 미상: 명궁에 기대는 기본 해석 3장은 그리지 않는다. 결제 버튼도 내지 않는다(결제 전 게이트).
+          // 이미 연 장은 남긴다 — 본문은 지금처럼 서버(산 때의 판)나 reading-edition 이 고른다. 궁합 칸은 결제 복귀를 받으므로 둔다.
+          var zwOwnedRows = [
+            ['ziwei_love_deep', zwExtLoveDeep],
+            ['ziwei_twelve_palaces', zwExtTwelvePalaces],
+            ['ziwei_decade_luck', zwExtDahan],
+            ['ziwei_symbolic_layer', zwExtSymbolic],
+            ['ziwei_life_yearly_flow', zwExtLifeYearly]
+          ].filter(function(row) { return _zwOwnedChapter(row[0]); });
+          // 안내 문장은 명반 자리(renderZiwei)에 이미 있으므로 여기서 되풀이하지 않는다.
+          contentHtml = '<article class="fr-basic-report" data-zw-birth-time-unknown-report="" data-zw-owned-keys="' + zwOwnedRows.map(function(row) { return row[0]; }).join(',') + '">'
+            + (zwOwnedRows.length
+              ? '<section data-cd-marker="ziwei-owned-chapters-v20261219" style="margin-bottom:18px;">'
+                + '<div style="margin:0 0 9px;color:#fef3c7;font-size:0.84rem;font-weight:900;">이미 열어 둔 장</div>'
+                + zwOwnedRows.map(function(row) { return row[1]; }).join('')
+                + '</section>'
+              : '')
+            + '<section data-cd-marker="ziwei-compat-card-v20260827" style="margin-bottom:18px;">'
+            + sec_compat
+            + '</section>'
+            + '</article>';
         } else {
           contentHtml = '<article class="fr-basic-report">'
             + '<header class="fr-report-header">'
@@ -22751,6 +22830,21 @@ function renderZiwei(p, natal, targetId) {
       window._currentZiweiData,
       { clickOnly: false, targetId: 'zwComprehensiveReport', showClose: true, showRadar: false, scroll: false }
     );
+  }
+  // 생시 미상 리포트는 해금이 늦게 도착하면(결제 복귀·원장 동기화) 이미 연 장을 다시 맞춘다. 목록이 같으면 그대로 둔다.
+  if (!window.__zwOwnedChapterEventsBound) {
+    window.__zwOwnedChapterEventsBound = true;
+    var zwSyncOwnedChapters = function() {
+      var report = document.querySelector('#zwComprehensiveReport [data-zw-birth-time-unknown-report]');
+      var seed = window._zwComprehensiveSeed;
+      if (!report || !seed || typeof window._renderZwPanel !== 'function') return;
+      var owned = _ZW_OWNED_CHAPTER_KEYS.filter(_zwOwnedChapter).join(',');
+      if (owned === report.getAttribute('data-zw-owned-keys')) return;
+      window._renderZwPanel(seed.idx, seed.pName, seed.stars, seed.pd,
+        { clickOnly: false, targetId: 'zwComprehensiveReport', showClose: true, showRadar: false, scroll: false });
+    };
+    window.addEventListener('cd:unlocks-changed', zwSyncOwnedChapters);
+    window.addEventListener('cd:tile-locks-updated', zwSyncOwnedChapters);
   }
 }
 

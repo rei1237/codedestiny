@@ -30,7 +30,7 @@ test('free promo Korean copy, authored i18n and baked shell stay in sync', () =>
   }
   const shell = read('index.html');
   assert.ok(shell.includes(`data-ends="${FREE_PROMO.endsAt}"`), 'index.html banner must carry FREE_PROMO.endsAt');
-  assert.ok(shell.includes('data-cd-trans="freePromo.tileBadge">' + FREE_PROMO_COPY_KO.tileBadge + '<'));
+  assert.ok(shell.includes('data-cd-trans="freePromo.badge">' + FREE_PROMO_COPY_KO.badge + '<'));
 });
 
 test('payment policy stays independent of marketing imports', () => {
@@ -100,7 +100,7 @@ test('campaign entries use existing actions and existing result sections', async
   if(item.target)assert.ok(doc.getElementById(item.target)||dynamic.includes(item.target),'missing section '+item.target);
  }
  assert.equal(FREE_PROMO_GROUPS.flatMap(g=>g.items).length,23);
- assert.equal(FREE_PROMO_FEATURED.length,6);
+ assert.equal(FREE_PROMO_FEATURED.length,7);
  const {freePromoEndDateIso}=await import('../../lib/marketing/free-promo.mjs');
  assert.equal(freePromoEndDateIso('2027-02-12T23:59:59+09:00'),'2027-02-12');
  assert.equal(freePromoEndDateIso('2027-02-12T15:00:00Z'),'2027-02-13');
