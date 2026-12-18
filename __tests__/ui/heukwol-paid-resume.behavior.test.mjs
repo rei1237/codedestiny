@@ -11,7 +11,7 @@ const fixtures={
  picker:'import React from "react";export default ({onSelect})=>React.createElement("button",{onClick:()=>onSelect({}, {profileId:"profile",name:"상담자",birthDate:"1990-01-01",gender:"F",birthTime:"00:00"})},"선택");',
  result:'import React from "react";export default ()=>React.createElement("p",null,"저장된 상담 본문");export const HeukwolV3Partial=()=>null;',
  auth:'export const authFetch=(...args)=>globalThis.__heukwolTest.fetch(...args);',
- account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;export const normalizeDestinyProfileCard=card=>card;export const readCurrentDestinyProfile=()=>null;',
+ account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;export const normalizeDestinyProfileCard=card=>card;export const readCurrentDestinyProfile=()=>null;export const consumeSeoLandingProfile=()=>null;',
  store:'export const useServerPrice=()=>({source:"registry"});',
  summary:'import React from "react";export const PurchaseSummary=({priceLabel,before})=>React.createElement("p",null,priceLabel,before.map(row=>row.value).join(" "));',
  billing:'export const runPaidAccessGate=input=>globalThis.__heukwolTest.gate(input);',

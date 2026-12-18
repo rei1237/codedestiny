@@ -6,7 +6,7 @@ import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import {PurchaseSummary} from '@/app/components/purchase-flow/PurchaseFacts';
 import {useServerPrice} from '@/app/hooks/useServerPrice';
 import {authFetch} from '@/app/_lib/auth-client';
-import {readDestinyProfileAccountId,normalizeDestinyProfileCard,type DestinyProfileCard} from '@/app/_lib/profile-card-storage';
+import {readDestinyProfileAccountId,normalizeDestinyProfileCard,consumeSeoLandingProfile,type DestinyProfileCard} from '@/app/_lib/profile-card-storage';
 import {selectedBirthProfileSeed} from '@/app/_lib/ai-prefill-seed';
 import {clearLoginWallDraft,keepLoginWallDraft,loginHrefForCurrentPage,takeLoginWallDraft,mergeDraftShape} from '@/app/_lib/login-wall-draft';
 import {runPaidAccessGate} from '@/app/_lib/billing-client';
@@ -159,14 +159,30 @@ export default function HeukwolClient(){
   else{
    void loadPrice();
    const draft=takeLoginWallDraft<LoginDraft>(FEATURE);
+   // 상품 화면(FLOW_V2)이 넘긴 한 번짜리 프로필 인계(cd:seo-landing-entry:v1, path·10분·계정 일치). 읽으면 지워진다.
+   // 로그인 벽에서 작성하던 초안이 있으면 그 초안이 우선한다.
+   const handoff=consumeSeoLandingProfile(url.pathname);
+   let restored=false;
    if(draft){
     clearLoginWallDraft(FEATURE);
     if(!draft.account||draft.account===owner.current){
+     restored=true;
      if(Number.isInteger(draft.year)&&draft.year>=firstYear.current&&draft.year<firstYear.current+10)setYear(draft.year);
      if(typeof draft.question==='string')setQuestion(draft.question.slice(0,3000));
      if(draft.profile){setInitialDraft(mergeDraftShape(blankProfile,draft.profile));setEditor('create');}
      setShowForm(true);setMessage('작성하던 내용을 불러왔어요. 상담 정보를 확인해 주세요.');
     }
+   }
+   if(handoff&&!restored){
+    const handed=selectedBirthProfileSeed(handoff);
+    // 저장한 프로필을 골라 왔으면 그 프로필을 선택해 두고, 직접 입력했으면 새 프로필 입력칸에 채워 둔다(흑월은 저장된 프로필로만 상담한다).
+    if(handed.profileId){setProfile(prev=>prev||handoff);setEditor('choose');}
+    else{
+     setInitialDraft(mergeDraftShape(blankProfile,{name:handed.name,gender:handed.gender==='male'?'M':handed.gender==='female'?'F':'',
+      date:handed.birthDate,time:handed.birthTimeUnknown?'':handed.birthTime,calendar:handed.isLeapMonth?'lunar_leap':handed.calendarType==='lunar'?'lunar':'solar',place:''}));
+     setEditor('create');
+    }
+    setShowForm(true);
    }
    // Direct links from service cards bypass the story. Its own CTA still scrolls
    // within the page, so the reader can go back to the previous panel.
