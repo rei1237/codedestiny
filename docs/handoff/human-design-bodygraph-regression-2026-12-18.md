@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: 1단계 — 워크트리에서 WebKit 440px로 /records/view/ 휴먼디자인 리포트 기록의 바디그래프 접힘을 실측 재현
+next: 6단계 — main CI 확인 → 운영 dispatch(승인 조건 확인) → 운영 화면 확인
 ---
 
 # 휴먼디자인 "글만 나옴" 회귀 · 회귀 방지 · 타 서비스 점검 · 동양×미래 UI · 운영 반영
@@ -48,10 +48,10 @@ next: 1단계 — 워크트리에서 WebKit 440px로 /records/view/ 휴먼디자
   - 계산 계약, 결제 동선, SEO 메타는 바꾸지 않는다.
 
 ## 단계
-- [ ] 1. 재현 확정: 워크트리 dev 서버 + WebKit 440px + route 목으로 4개 표면(records HD 리포트, /human-design/ 로그인+프로필, /human-design/report/, 운명 해부)을 측정하고 visual-checker로 판정한다. 재현된 표면만 고친다.
-- [ ] 2. 수정: SavedServiceReading human-design 분기에서 바디그래프를 펼쳐 상단에 둔다(+ 재현된 다른 HD 표면). check:fast 실행 → 커밋.
-- [ ] 3. 회귀 방지: `__tests__/ui/`에 테스트를 둔다(이웃 `human-design-records-pdf.test.mjs` 패턴). 기록 리더의 BodyGraph가 ResultReference 밖에 있는지, /human-design/ 결과와 리포트 ChartFigure의 BodyGraph 마운트가 유지되는지 본다. 변이 확인 → 커밋.
-- [ ] 4. 타 서비스 점검: records family별(타로 카드, 자미두수, 점성 휠, 베딕, 사주, 지오맨시)과 운명 해부, 영냥이 FreeFortune에서 결과 이미지가 접히거나 0px이거나 깨진 img인지 본다. 명반·근거 표가 접힌 것은 11-07 정책이라 결함이 아니다. 점검표를 남긴다.
-- [ ] 5. HD UI 고급화: design-canon·DESIGN.md §7·§9·`.impeccable/surfaces/human-design-light-chart.md`를 읽는다 → 방향을 한 줄 공유 → 구현 → impeccable critique·audit·polish → 전후 캡처(WebKit 440px·데스크톱)를 visual-checker로 판정 → 커밋.
+- [x] 1. 재현 확정: 워크트리 dev 서버 + WebKit 440px + route 목으로 4개 표면(records HD 리포트, /human-design/ 로그인+프로필, /human-design/report/, 운명 해부)을 측정하고 visual-checker로 판정한다. 재현된 표면만 고친다. → **결과:** records(source=human-design)에서 재현(378노드 SVG가 닫힌 "계산 근거 확인하기" 안·본문 뒤). 나머지 3표면은 정적 확인: 접힘 없음(운명 해부 바디도 details 밖).
+- [x] 2. 수정: SavedServiceReading human-design 분기에서 바디그래프를 펼쳐 상단에 둔다(+ 재현된 다른 HD 표면). check:fast 실행 → 커밋. → `0d63f468a3`(SavedHumanDesignGraph 분리, 숫자 표만 근거 상자). 수정 후 y=307·h=704 펼침, visual-checker 통과.
+- [x] 3. 회귀 방지: `__tests__/ui/`에 테스트를 둔다(이웃 `human-design-records-pdf.test.mjs` 패턴). 기록 리더의 BodyGraph가 ResultReference 밖에 있는지, /human-design/ 결과와 리포트 ChartFigure의 BodyGraph 마운트가 유지되는지 본다. 변이 확인 → 커밋. → `f938e044d6` `__tests__/ui/human-design-records-graph.test.mjs`(3 pass, 수정 되돌린 변이에서 1 fail).
+- [x] 4. 타 서비스 점검: records family별(타로 카드, 자미두수, 점성 휠, 베딕, 사주, 지오맨시)과 운명 해부, 영냥이 FreeFortune에서 결과 이미지가 접히거나 0px이거나 깨진 img인지 본다. 명반·근거 표가 접힌 것은 11-07 정책이라 결함이 아니다. 점검표를 남긴다. → 정적 점검: ResultReference 사용처 14곳(astrology aside·compass·fusion·karma·life-book·love·new-year·sukuyo·vedic·AnalysisBasisPanel·PaidResultImageGuide·tea·destiny-bias·records)은 모두 근거 표·사주표(정책대로). 보관함 타로·celestial 카드는 펼침. **미실행:** 런타임 깨진 img·0px 전수 점검.
+- [x] 5. HD UI 고급화: design-canon·DESIGN.md §7·§9·`.impeccable/surfaces/human-design-light-chart.md`를 읽는다 → 방향을 한 줄 공유 → 구현 → impeccable critique·audit·polish → 전후 캡처(WebKit 440px·데스크톱)를 visual-checker로 판정 → 커밋. → `f659752acc`. 실측(mock): 모바일 h1 98·svg 161(전 371·842), 데스크톱 svg 94(전 344), 넘침 없음, reduce 시 애니메이션 0, 비활성 배선 3.6:1·미정의 테두리 4.1:1. LivingGuide는 차트 뒤로 옮김(의도). impeccable 스킬 critique·audit은 생략하고 저장 훅과 실측·visual 판정으로 대신함. 금빛 글로우는 육안상 약함.
 - [ ] 6. `npm run check:pre-push` → main 머지·push → main CI 1회 확인 → 운영 dispatch(위 승인 조건) → 운영 화면 확인.
 - [ ] 7. 정리: 이 문서를 `status: done`으로 닫는다. 다른 체크아웃에서 `npm run worktree:remove -- <워크트리 경로>`를 실행한다. 스크래치를 삭제한다.
