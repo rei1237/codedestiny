@@ -128,6 +128,19 @@ describe("findAIPromptPaidAccessEvidence — pass_payload 환불 정보 캡처",
   });
 });
 
+describe("findAIPromptPaidAccessEvidence — passReplayed (자미 질문 AI 생시 규칙이 결제 뒤 요청을 돌려보내지 않게)", () => {
+  const body = { freeBySubscription: true };
+  test("아직 이 요청으로 이용권을 쓰지 않았으면 passReplayed 는 false", async () => {
+    const evidence = await findAIPromptPaidAccessEvidence({ auth: { userId: USER_ID }, featureKey: FEATURE_KEY, body, requestId: "req-2", cost: COST, consume: false });
+    expect(evidence.record.metadata.passReplayed).toBe(false);
+  });
+  test("이미 이 요청으로 이용권을 썼으면 passReplayed 는 true", async () => {
+    hasConsumedPassFeatureMock.mockResolvedValue(true);
+    const evidence = await findAIPromptPaidAccessEvidence({ auth: { userId: USER_ID }, featureKey: FEATURE_KEY, body, requestId: "req-2", cost: COST, consume: false });
+    expect(evidence.record.metadata.passReplayed).toBe(true);
+  });
+});
+
 describe("buildAIPromptVerifiedConsumePayload — passRefund 최상위 승격", () => {
   test("metadata.passRefund 가 있으면 최상위 passRefund 로 승격한다", () => {
     const payload = buildAIPromptVerifiedConsumePayload({

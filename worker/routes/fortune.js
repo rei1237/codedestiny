@@ -1,4 +1,5 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
+import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON } from "../../lib/ziwei/birth-time-requirement.mjs";
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { appendBasicFortunePersona } from '../lib/expert-character-personas.js';
@@ -2444,6 +2445,8 @@ async function findAIPromptPaidAccessEvidence({ auth, featureKey, body, requestI
             paymentMode: "MEMBERSHIP_PASS",
             passTier: passEntitlement.tier || "",
             passRefund,
+            // 이 요청으로 이미 이용권을 쓴 적이 있는지(재생). 자미 질문 AI 생시 규칙이 결제 뒤 요청을 돌려보내지 않게 읽는다.
+            passReplayed: alreadyConsumed === true,
           },
         },
       };
@@ -5980,6 +5983,11 @@ async function handleZiweiAIPrompt(request, auth, env) {
       `단건 결제가 필요합니다. ${calculateKrwAmountFromCoins(ZIWEI_AI_PROMPT_PRICE).toLocaleString("ko-KR")}원 가치의 상품입니다.`,
       402,
     );
+  }
+  // 2026-12-17 자미 질문 AI는 생시 필수(2-5c, 3-2). 셸 검사를 거치지 않고 이용권으로 바로 부른 요청도 이용권을 쓰기 전이면 돌려보낸다.
+  // 이미 결제한 요청(결제·포인트·월 크레딧 기록)과 이미 이용권을 쓴 요청(재생)은 시작한 대로 끝낸다 — 결제 뒤 새 거절을 두지 않는다.
+  if (chartResult?.user?.unknownHour === true && preflightAccess.source === "pass_payload" && preflightAccess.record?.metadata?.passReplayed !== true) {
+    return buildZiweiAIPromptError(ZIWEI_BIRTH_TIME_REQUIRED_REASON, ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, 422, { reason: ZIWEI_BIRTH_TIME_REQUIRED_REASON });
   }
 
   // 분야별 템플릿 오버라이드는 동기 접근자 안쪽에서 읽히므로 빌드 전에 채워 둔다.
