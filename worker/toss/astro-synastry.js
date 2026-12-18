@@ -23,7 +23,7 @@ export async function tossAstroSynastry(body,env,{handler=handleAstroSynastry,fr
  let partner,celeb;
  if(featureKey==='compat-astro-direct-synastry'){
   const other=moment(body.partner?.birth);
-  partner={name:String(body.partner?.name||'상대방').slice(0,60),gender:body.partner?.birth?.gender||'OTHER',date:other.date,time:other.time,tzOffsetHours:other.timezone,latitude:other.latitude,longitude:other.longitude,cityLabel:String(body.partner?.birth?.location?.label||'').slice(0,80)};
+  partner={name:String(body.partner?.name||'상대방').slice(0,60),gender:body.partner?.birth?.gender||'OTHER',date:other.date,time:other.time,timeKnown:other.timeKnown,tzOffsetHours:other.timezone,latitude:other.latitude,longitude:other.longitude,cityLabel:String(body.partner?.birth?.location?.label||'').slice(0,80)};
  }else celeb={name:String(body.celeb?.name||'').slice(0,80),birth:String(body.celeb?.birth||'').slice(0,10)};
  // Reuse only the explicitly public original branch. Neither saved profile
  // identity nor purchase evidence is accepted from this guest calculator.
