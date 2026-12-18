@@ -24,6 +24,21 @@
     var hwaHit  = branches.filter(function(b){return hwaSet.indexOf(b)>=0;}).length;
     var hwaPct  = Math.min(100, hwaHit*22 + (hwaHit>=2?18:0));
 
+    // 4판부터(ctx.fixedJudgement): 정본 12신살(lib/saju/natal-core/shinsal twelve, 년지·일지 두 기준의 삼합)으로 도화·역마·화개가
+    // 실제로 앉은 기둥만 센다. 옛 판은 子午卯酉·寅申巳亥·辰戌丑未 글자 수에 가점을 더해, 역마가 없는 사람도 역마 55% 같은 값이 나왔다.
+    // 값은 그 신살이 앉은 기둥 수다: 한 기둥 50, 두 기둥 이상 100, 없으면 0. 그 전에 산 사람의 글은 옛 값 그대로 둔다.
+    if (ctx.fixedJudgement === true) {
+      var CHARM_SAMHAP = { '申':0,'子':0,'辰':0,'寅':1,'午':1,'戌':1,'巳':2,'酉':2,'丑':2,'亥':3,'卯':3,'未':3 };
+      var CHARM_SINSAL = { tao:['酉','卯','午','子'], yem:['寅','申','亥','巳'], hwa:['辰','戌','丑','未'] };
+      var charmSeats = function (kind) {
+        var marks = [p.y.j, p.d.j].filter(function (b) { return CHARM_SAMHAP[b] != null; }).map(function (b) { return CHARM_SINSAL[kind][CHARM_SAMHAP[b]]; });
+        return branches.filter(function (b) { return b && marks.indexOf(b) >= 0; }).length;
+      };
+      taoPct = Math.min(100, charmSeats('tao') * 50);
+      yemPct = Math.min(100, charmSeats('yem') * 50);
+      hwaPct = Math.min(100, charmSeats('hwa') * 50);
+    }
+
     // 매력 클래스 결정
     var maxStat = Math.max(taoPct, yemPct, hwaPct);
     var charmAxis = 'balance';
