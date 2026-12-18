@@ -81,3 +81,65 @@ export function ziweiTimeUnknownSection(featureKey, chart) {
   const html = `${notice}${temperament ? ziweiTemperamentHtml({ ...temperament, label: temperament.label }) : ""}`;
   return featureKey === "ziwei_decade_luck" ? { html, decadeHtml: `<div style="${BOX}">${esc(ZIWEI_BIRTH_TIME_STATEMENT)}</div>` } : { html };
 }
+
+// ── 자미두수 궁합(compat-ziwei-compatibility)의 4판 첫 장 "두 사람의 타고난 결"(2026-12-19, 3-2b1) ──
+// 궁합 점수를 말하기 전에 두 사람이 각자 어떤 사람인지부터 짚는다. 대표 성향은 정적 4장과 같은 자미 성향 프로필 2판의 명궁 주성이다.
+// 상대에게는 '…해 보세요' 같은 도움 문장을 쓰지 않는다(읽는 사람은 나다).
+// 생시: 내 생시를 모르면(결제 전 셸이 막지만, 결제 복귀·옛 화면은 그대로 들어온다) 명궁 대신 태어난 해의 사화로 읽는다.
+//       상대 시각이 입력 칸의 기본값 12:00 이면 실제 시각인지 알 수 없어 같은 방식으로 읽는다. 정오 명반으로 성향을 단정하지 않는다.
+
+/**
+ * 궁합 상대의 명반. 셸 궁합 생성기(paid-ziwei.src.js renderZiweiCompatPaid)와 같은 정본 보정 시각(경도·과거 서머타임)을 쓴다.
+ * 보정 시각을 구하지 못하면(생성기가 옛 식으로 대신 계산한 경우) null — 본문과 다른 명반으로 말하지 않는다.
+ * @param {{ bDate: string, bTime: string, city: { name: string, timezone: string, longitude: number, latitude: number } }} partner report.js normalizeZiweiPartner 결과
+ * @param {{ gender: string, clockOf: (partner: object) => object|null, timeUnknown?: boolean }} options
+ */
+export function ziweiCompatPartnerChart(partner, { gender, clockOf, timeUnknown = false }) {
+  try {
+    if (timeUnknown) return calculateZiweiAiChart({ birthDate: partner.bDate, calendarType: "solar", birthTimeUnknown: true, gender: gender === "M" ? "male" : "female" });
+    const clock = clockOf(partner);
+    return clock ? ziweiSectionChart({ clock, gender }) : null;
+  } catch {
+    return null;
+  }
+}
+
+function ziweiPersonHtml(title, chart, { timeUnknown, self }) {
+  const profile = chart ? buildZiweiTraitProfileV2(chart, { timeUnknown }) : null;
+  const head = profile?.headline;
+  if (!head) return "";
+  const first = (list) => (Array.isArray(list) ? list[0] : list) || "";
+  const lines = [first(head.scene), first(head.need), first(head.strength), first(head.weakness), ...(self ? [first(head.help)] : [])].filter(Boolean);
+  return `<h4>${esc(title)} · ${esc(head.label)}</h4>`
+    + `<p class="fr-report-note">해석 근거 · ${esc(head.evidence)}</p>`
+    + `<p>${lines.map(esc).join(" ")}</p>`;
+}
+
+/**
+ * 궁합 본문 앞에 둘 장. 두 사람 모두 성향을 못 구하면 빈 문자열.
+ * @param {{ meChart: object|null, partnerChart: object|null, meTimeUnknown?: boolean, partnerTimeDefaulted?: boolean, userLabel?: string, partnerLabel?: string }} input
+ */
+export function ziweiCompatTemperamentHtml({ meChart, partnerChart, meTimeUnknown = false, partnerTimeDefaulted = false, userLabel = "나", partnerLabel = "상대" }) {
+  const me = ziweiPersonHtml(userLabel || "나", meChart, { timeUnknown: meTimeUnknown, self: true });
+  const partner = ziweiPersonHtml(partnerLabel || "상대", partnerChart, { timeUnknown: partnerTimeDefaulted, self: false });
+  if (!me && !partner) return "";
+  const notes = [];
+  if (meTimeUnknown) notes.push(`${ZIWEI_BIRTH_TIME_STATEMENT} 내 태어난 시간을 몰라 내 성향은 명궁 대신 태어난 해의 사화로 읽었어요. 아래 표의 내 명반은 정오로 둔 임시 배치라 실제 명반과 다를 수 있어요.`);
+  if (partnerTimeDefaulted) notes.push("상대의 태어난 시각이 입력 칸의 기본값인 12:00으로 들어왔어요. 실제 시각인지 알 수 없어 상대의 성향은 명궁 대신 태어난 해의 사화로 읽었어요. 실제 시각을 넣어 다시 보면 상대의 명궁부터 정확해져요.");
+  return '<section class="fr-compat-chapter" id="zwCompatChapter-temperament" data-ziwei-compat-temperament="v4"><h3>두 사람의 타고난 결</h3>'
+    + "<p>궁합을 보기 전에, 두 사람이 각자 어떤 결을 타고났는지부터 짚을게요. 이 결을 알면 아래 궁의 별이 왜 그렇게 맞물리는지 보여요.</p>"
+    + me + partner
+    + notes.map((note) => `<p class="fr-report-note">${esc(note)}</p>`).join("")
+    + "</section>";
+}
+
+/** 궁합 리포트 HTML 의 목차 뒤, 1장 앞에 끼운다. 목차 맨 앞에도 이 장의 링크를 둔다. 자리를 못 찾으면 그대로 돌려준다. */
+export function withZiweiCompatTemperament(html, section) {
+  if (!section || typeof html !== "string") return html;
+  const navOpen = '<nav class="fr-compat-contents" aria-label="궁합 리포트 목차">';
+  const at = html.indexOf("</nav>");
+  if (!html.includes(navOpen) || at < 0) return html;
+  const linked = html.replace(navOpen, `${navOpen}<a href="#zwCompatChapter-temperament">두 사람의 타고난 결</a>`);
+  const end = linked.indexOf("</nav>") + "</nav>".length;
+  return linked.slice(0, end) + section + linked.slice(end);
+}
