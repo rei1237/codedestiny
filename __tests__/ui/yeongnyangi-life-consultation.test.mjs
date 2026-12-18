@@ -7,7 +7,7 @@ import path from 'node:path';
 const Module=createRequire(import.meta.url)('node:module');
 const auditBundle=await build({stdin:{contents:`export {editorialOverlap} from './worker/yeongnyangi/fortune/editorial-review';export {validateReadingLanguage} from './worker/yeongnyangi/fortune/reading-locale';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
 const auditModule=new Module(path.resolve('life-editorial-test.cjs'));auditModule.paths=Module._nodeModulePaths(process.cwd());auditModule._compile(auditBundle.outputFiles[0].text,auditModule.id);
-const bundle=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/life-consultation'; export {products} from './worker/yeongnyangi/payments/catalog'; export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy'; export {consultationBudget,fusionPremiumManifest} from './worker/yeongnyangi/fortune/consultation-budget'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';export {deliverChapter} from './worker/yeongnyangi/providers/delivery'; export {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure} from './worker/yeongnyangi/chapter-delivery-contract'; export {LIFE_TIER_SCOPES} from './worker/yeongnyangi/fortune/life-consultation-contract';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
+const bundle=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/life-consultation'; export {products} from './worker/yeongnyangi/payments/catalog'; export {questionManifest,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy'; export {consultationBudget,fusionPremiumManifest} from './worker/yeongnyangi/fortune/consultation-budget'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';export {deliverChapter} from './worker/yeongnyangi/providers/delivery'; export {CHAPTER_DELIVERY_VERSION,chapterDeliveryFailure} from './worker/yeongnyangi/chapter-delivery-contract'; export {LIFE_TIER_SCOPES,QUESTION_BRANCHES_VERSION,questionBranchesOn} from './worker/yeongnyangi/fortune/life-consultation-contract'; export {withQuestionTier} from './worker/yeongnyangi/fortune/question-tier';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false});
 const loaded=new Module(path.resolve('life-consultation-test.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const m=loaded.exports;
 const decision={version:m.QUESTION_POLICY_VERSION,category:'money',target:'self',horizon:'current',situation:'수입을 늘리고 싶어요',options:'현재 일 또는 부업',period:'올해',constraints:'시간이 부족해요',confirmed:true};
@@ -116,4 +116,45 @@ test('compact tarot preserves every stored position in its answer task',()=>{
   const instructions=rows.flatMap(r=>r.sections).map(s=>s.instruction).join('\n');
   for(const position of spread.positions)assert.ok(instructions.includes(position.label+' ('+position.id+')'));
  }
+});
+
+// 2026-12-18 사용자 선택 "질문 중심 7장", "고등어 먼저": 고등어 단일 체계 질문 상담만 질문 갈래 구성. 장 수·총 분량 그대로.
+test('question branches: a new mackerel question book reads the question in three branch chapters, keeps a short evidence section and gathers the action once',()=>{
+ const relation={...decision,category:'relationships'};
+ for(const p of m.products.filter(p=>p.readingKind==='single'&&p.fishId==='mackerel')){
+  const old=base(p),before=JSON.stringify(old);
+  const rows=m.lifeConsultationManifest(p,old,{decision:relation,question:'동료와 자꾸 신경전이 생겨요',branches:true});
+  const keys=rows.map(r=>r.key);
+  assert.equal(rows.length,counts(p),p.id);
+  assert.deepEqual(keys,['life-nature','life-answer','life-scene','life-hinge','life-moves',...(p.domain==='tarot'?[]:['life-current']),'life-priorities'],p.id);
+  assert.deepEqual(rows.slice(2,5).map(r=>r.title),['부딪힘이 시작되는 순간','나와 상대가 다르게 움직이는 이유','꺼낼 말과 지킬 거리']);
+  assert.ok(rows.every(r=>r.questionBranches===m.QUESTION_BRANCHES_VERSION),p.id);
+  for(const row of rows.slice(0,-1)){
+   const body=row.sections.filter(s=>!s.id.startsWith('position-'));
+   assert.equal(row.sections.length>=2,true,row.key);assert.equal(body[0].title,row.title,row.key);
+   if(!row.sections.some(s=>s.id.startsWith('position-')))assert.equal(body.length,2,row.key);
+   assert.ok(!row.sections.some(s=>s.id==='action'),row.key);
+   if(!row.sections.some(s=>s.id.startsWith('position-')))assert.deepEqual(row.sections.map(s=>s.id),[row.key==='life-nature'?'nature':'meaning','evidence'],row.key);
+  }
+  assert.deepEqual(rows.at(-1).sections.map(s=>s.id),['evidence','action']);
+  for(let i=0;i<2;i++)assert.ok(Math.abs(rows.reduce((sum,r)=>sum+r.targetChars[i],0)-m.consultationBudget(p.fishId).initial[i])<=rows.length);
+  const tiered=m.withQuestionTier(rows,p.fishId,{domain:p.domain,asOf:'2026-12-18'});
+  assert.deepEqual(tiered.find(r=>r.key==='life-scene').baseChapters,['lens'],p.id);
+  assert.equal(JSON.stringify(old),before);
+ }
+});
+test('question branches stay off for bigger fish, fusion, the one-chapter chat and when the switch is off',()=>{
+ for(const p of m.products){
+  const plain=JSON.stringify(m.lifeConsultationManifest(p,base(p),{decision}));
+  if(!(p.readingKind==='single'&&p.fishId==='mackerel'))assert.equal(JSON.stringify(m.lifeConsultationManifest(p,base(p),{decision,branches:true})),plain,p.id);
+  assert.ok(!plain.includes(m.QUESTION_BRANCHES_VERSION),p.id);
+ }
+ const p=m.products.find(p=>p.id==='saju_mackerel');
+ assert.equal(JSON.stringify(m.lifeConsultationManifest(p,base(p),{decision,compact:true,branches:true})),JSON.stringify(m.lifeConsultationManifest(p,base(p),{decision,compact:true})));
+ assert.equal(m.questionBranchesOn('mackerel','mackerel'),true);assert.equal(m.questionBranchesOn('true','salmon'),true);
+ assert.equal(m.questionBranchesOn('','mackerel'),false);assert.equal(m.questionBranchesOn(undefined,'mackerel'),false);assert.equal(m.questionBranchesOn('salmon','mackerel'),false);
+});
+test('tarot opening section takes the chapter title in the branch layout',()=>{
+ const p=m.products.find(p=>p.id==='tarot_mackerel'),rows=m.lifeConsultationManifest(p,base(p),{decision,branches:true});
+ assert.equal(rows[0].sections[0].title,'카드에 비친 지금의 마음과 태도');
 });

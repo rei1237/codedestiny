@@ -2,6 +2,8 @@ import type {ChapterSpec, Theme} from './book-contracts';
 import type {DomainId} from './shared/contracts';
 import type {Product} from '../payments/catalog';
 import type {QuestionDecision} from './ask/question-policy';
+import type {AskCategory} from './ask/contracts';
+import {QUESTION_BRANCHES_VERSION} from './life-consultation-contract';
 import {natureOverview, questionEditorial, focusedQuestionAnswer} from './ask/question-editorial';
 import {consultationBudget} from './consultation-budget';
 import {CONCISE_READING_VERSION, conciseOutputTokens} from './concise-reading';
@@ -50,6 +52,50 @@ const tuna=[
  area('roadmap','앞으로 12개월의 생활 계획','timing','월별 예측과 생활 계획을 구분한다. 월 근거가 없는 달에 길흉을 붙이지 않고, 12개월 동안 순서대로 시험할 일과 점검을 계획으로 제안한다.'),
  area('review','실행 후 돌아보고 다시 고르기','action','해 본 행동의 실제 결과를 돌아볼 질문, 유지·수정·중단을 선택할 기준을 제공한다.'),
 ];
+/**
+ * QUESTION_BRANCHES_VERSION (2026-12-18 사용자 선택 "질문 중심 7장", "고등어 먼저"): 단일 체계 고등어 질문 상담은 일·돈·사랑 장 대신
+ * 질문 종류별 세 갈래 장을 쓴다. ① 이 고민에서 타고난 성향이 작동하는 장면 ② 판단을 가르는 조건(상대·선택의 다른 쪽)
+ * ③ 꺼낼 말과 할 일. 연어 이상의 선택지 비교·대화·신호 장과 겹치지 않도록 ②는 비교표를 만들지 않는다.
+ * 제목에 기본 장 정규식(base-chapters.ts)의 흐름·시기·행동·강점·반복 낱말을 쓰지 않는다: 그 장을 엉뚱한 장이 맡게 된다.
+ */
+const BRANCH_TITLES:Record<AskCategory,[string,string,string]>={
+ self:['망설임이 시작되는 순간','붙잡을 기준과 내려놓아도 될 기준','이번에 해 볼 작은 선택'],
+ love:['마음이 움직이는 방식과 표현의 속도','상대의 반응에서 확인할 것','건넬 말과 기다릴 기준'],
+ reunion:['헤어진 뒤에 남은 마음','연락할 때와 기다릴 때를 가르는 조건','부담을 줄이는 첫 말과 멈출 기준'],
+ marriage:['결혼에서 내가 지키려는 것','함께 맞출 돈·생활·가족의 거리','확인할 대화와 준비 순서'],
+ compatibility:['두 사람이 끌리는 지점','부딪히는 지점과 조율하는 법','함께 합의할 문장'],
+ career:['힘이 살아나는 일의 조건','지치게 하는 자리의 신호','지원과 준비의 순서'],
+ job_change:['지금 자리에서 버티게 하는 것과 지치게 하는 것','남을 때와 옮길 때를 가르는 조건','옮기기 전에 준비할 순서'],
+ business:['사업 감각이 살아나는 자리와 빈틈','유지와 확장을 가르는 조건','먼저 확인할 숫자와 순서'],
+ money:['돈이 새는 습관의 뿌리','모으는 방식과 쓰는 방식의 균형','이번 달 바꿀 돈의 규칙'],
+ study:['내가 잘 익히는 방식','흔들리는 지점과 실수의 모양','시험까지의 준비 순서'],
+ health:['지치는 리듬이 생기는 이유','무리를 알아차리는 신호','회복을 지키는 생활 순서'],
+ relationships:['부딪힘이 시작되는 순간','나와 상대가 다르게 움직이는 이유','꺼낼 말과 지킬 거리'],
+ family:['가족 안에서 내가 맡아 온 역할','기대와 내 몫이 부딪히는 지점','나눌 몫과 건넬 말'],
+ move:['옮기고 싶은 마음의 이유','남을 때와 옮길 때를 가르는 조건','옮기기 전 확인할 순서'],
+ timing:['지금 맡은 과제','다음 단계에서 달라지는 것','준비의 순서'],
+ other:['이번 고민의 중심','판단을 가르는 조건','먼저 할 일과 확인할 신호'],
+};
+const BRANCH_TASKS:[string,string,string]=[
+ '타고난 성향이 이번 고민의 장면에서 어떻게 움직이는지 그린다. 1장의 성향 정의를 다시 설명하지 말고, 그 성향 때문에 이 고민이 이런 모양으로 반복되는 이유와 남들이 오해하는 점을 이번 장면에 붙여 쓴다.',
+ '판단을 가르는 조건을 다룬다. 상대가 있으면 상대의 속마음을 짐작하지 말고 확인된 행동과 이 사람의 성향이 엇갈리는 지점만 쓴다. 선택이 있으면 어느 조건에서 판단이 달라지는지 밝히되 여러 선택지 비교표는 만들지 않는다.',
+ '실제로 꺼낼 말과 할 일을 순서대로 보여 준다. 말은 그대로 써 볼 수 있는 문장으로 주고, 각 행동이 왜 이 사람의 성향에 맞는지 잇는다. 마지막 장의 실천 목록을 미리 쓰지 않는다.',
+];
+const BRANCH_REPLACES=['work','money','relationships'] as const;
+const BRANCH_KEYS=['scene','hinge','moves'] as const;
+const BRANCH_BODY='근거 풀이는 이 장 끝의 짧은 근거 소절에만 둔다. 실천 목록과 근거 정리는 마지막 장이 한 번에 맡는다.';
+// 장마다 출처가 달린 'evidence' 블록이 있어야 전달된다(providers/chapter.ts CHAPTER_EVIDENCE_INCOMPLETE, 근거 가드). 그래서 근거 소절은
+// 장마다 짧게 남기고(결과 화면은 접어 둔다, ReadingBook.tsx), 장마다 되풀이되던 실천 소절만 마지막 장으로 모은다.
+const BRANCH_EVIDENCE={id:'evidence',title:'이 장을 읽은 근거',instruction:'이 장이 기댄 계산 근거 한두 개를 쉬운 뜻으로 짧게 단다. 다른 장에서 풀어 쓴 정의와 해석을 되풀이하지 않는다.'};
+const BRANCH_CLOSING_SECTIONS=[
+ {id:'evidence',title:'이렇게 읽은 근거',instruction:'앞 장들이 기댄 계산 근거를 한 번에 모아 쉬운 뜻과 해석의 한계를 정리한다. 새 해석이나 새 근거를 만들지 않고, 장마다 이미 말한 문장을 옮겨 적지 않는다.'},
+ {id:'action',title:'먼저 할 일과 확인 기준',instruction:'앞 장에서 나온 말과 할 일을 실행 순서로 묶고, 해 본 뒤 무엇을 보고 계속할지 바꿀지 정할 기준을 준다.'},
+];
+const branchAreas=(category:AskCategory):Area[]=>{
+ const titles=BRANCH_TITLES[category]||BRANCH_TITLES.other;
+ const theme=questionEditorial[category]?.theme||'self';
+ return BRANCH_KEYS.map((key,i)=>area(key,titles[i],theme,BRANCH_TASKS[i]));
+};
 const closing=area('priorities','지금의 우선순위와 첫 행동','action','새로운 해석을 만들지 말고 앞 장에서 정한 선택을 실행 순서로 연결한다. 먼저 할 일·줄일 일·확인 기준을 제시하고 설명은 반복하지 않는다.');
 export const LIFE_AREAS={core,salmon,flounder,tuna};
 /**
@@ -106,14 +152,17 @@ function chapterChartSelectors(domain:DomainId, key:string, theme:Theme, compact
  return [];
 }
 
-type Options={accuracy?:boolean;chartReading?:boolean;decision?:QuestionDecision;question?:string;compact?:boolean;spread?:{positions:{id:string;label:string;question:string;role:string;readOrder:number}[]}};
+type Options={branches?:boolean;accuracy?:boolean;chartReading?:boolean;decision?:QuestionDecision;question?:string;compact?:boolean;spread?:{positions:{id:string;label:string;question:string;role:string;readOrder:number}[]}};
 /** Reuses old answer intent and the paid total budget, never the modulo expansion. */
 export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],options:Options={}):ChapterSpec[]{
  if(!previous.length)return previous;
  const {fishId:tier,systems}=product;
  const level=tier==='mackerel'?0:tier==='salmon'?1:tier==='flounder'?2:3;
  const dropped=product.readingKind==='single'&&!options.compact?QUESTION_LIFE_DROPS[product.domain==='tarot'?'tarot':'single'][tier as keyof typeof QUESTION_LIFE_DROPS.single]||[]:[];
- const entries: (Area & {systems?:DomainId[]})[]=[...core,...(level>=1?salmon:[]),...(level>=2?flounder:[]),...(level>=3?tuna:[])].filter(entry=>!dropped.includes(entry.key))
+ const decision=options.decision;
+ // 질문 갈래(QUESTION_BRANCHES_VERSION)는 고등어 단일 체계 질문 상담만. 큰 등급은 선택지·대화·신호 장과 겹치므로 따로 설계한다.
+ const branches=Boolean(options.branches&&decision&&product.readingKind==='single'&&!options.compact&&level===0)?branchAreas(decision!.category):undefined;
+ const entries: (Area & {systems?:DomainId[]})[]=[...(branches?core.map(entry=>{const at=BRANCH_REPLACES.indexOf(entry.key as typeof BRANCH_REPLACES[number]);return at<0?entry:branches[at];}):core),...(level>=1?salmon:[]),...(level>=2?flounder:[]),...(level>=3?tuna:[])].filter(entry=>!dropped.includes(entry.key))
   .map(entry=>entry.key==='recovery'&&dropped.includes('health')?{...entry,task:RECOVERY_ALONE}:entry);
  if(product.readingKind!=='single'){
   for(const domain of systems)entries.push(
@@ -123,7 +172,6 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
   if(tier==='omakase')entries.push(area('disagreement','엇갈리는 해석을 확인하는 방법','cross','체계별 판단이 엇갈리는 이유와 현실에서 구별할 조건을 제시한다. 다수결이나 성공 확률을 만들지 않는다.'),area('integration','삶의 영역을 연결하는 실행 순서','cross','일·돈·관계·회복의 선택이 서로 영향을 주는 순서와 자원 배분을 정한다. 앞 장의 개별 조언 목록을 복사하지 않는다.'));
  }
  entries.push(closing);
- const decision=options.decision;
  const intent=decision?focusedQuestionAnswer({category:decision.category,target:decision.target,domain:product.domain,question:options.question||''}):undefined;
  const total=options.compact?[0,1].map(i=>previous.reduce((sum,r)=>sum+(r.targetChars?.[i]||0),0)):consultationBudget(tier).initial;
  const planned=options.compact?[entries[0]]:entries;
@@ -139,7 +187,9 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
   if(entry.key==='nature')focus.push(...new Set(domains.flatMap(d=>natureOverview(d).split('\n'))),'questionAnswers에는 질문의 짧은 핵심 답을 제공하고 본문은 기질부터 시작한다.');
   if((entry.key==='answer'||options.compact)&&decision)focus.push(questionEditorial[decision.category].focus,intent?.direct||'',intent?.action||'');
   if(decision?.target==='pair')focus.push('두 사람의 실제 자료가 있을 때만 같은 기준으로 비교한다. 상대 자료가 없으면 확인할 대화와 조건만 제시한다.');
-  const sectionRows=options.compact?entries.filter(e=>core.some(c=>c.key===e.key)||e.key===closing.key).map(e=>({id:e.key==='nature'?'nature':e.key==='answer'?'meaning':e.key,title:e.title,instruction:e.task})):[
+  const tarotOpening=entry.key==='nature'&&systems.every(d=>d==='tarot');
+  const chapterTitle=tarotOpening?'카드에 비친 지금의 마음과 태도':entry.title;
+  const sectionRows=branches?(entry.key===closing.key?BRANCH_CLOSING_SECTIONS.map(s=>({...s})):[{id:entry.key==='nature'?'nature':'meaning',title:chapterTitle,instruction:focus[0]+' '+BRANCH_BODY},{...BRANCH_EVIDENCE}]):options.compact?entries.filter(e=>core.some(c=>c.key===e.key)||e.key===closing.key).map(e=>({id:e.key==='nature'?'nature':e.key==='answer'?'meaning':e.key,title:e.title,instruction:e.task})):[
    {id:entry.key==='nature'?'nature':'meaning',title:entry.title,instruction:focus[0]},
    {id:'evidence',title:'근거와 달라지는 조건',instruction:'이번 장에서 새로 쓰는 근거와 쉬운 뜻·해석의 한계를 연결한다. 다른 장에서 풀어 쓴 정의는 반복하지 않는다.'},
    {id:'action',title:'해 보고 확인할 것',instruction:'이 장의 고유한 행동과 확인 기준을 제안한다. 최종 우선순위 장은 각 행동의 설명 대신 순서만 연결한다.'}];
@@ -169,9 +219,10 @@ export function lifeConsultationManifest(product:Product,previous:ChapterSpec[],
    return [d,[...new Set(own)]];
   }));
   return {id:options.compact?previous[0].id:`life-${entry.key}`,key:prevention?'prevention':entry.key==='transition'?'life-decade':`life-${entry.key}`,ordinal,
-   title:entry.key==='nature'&&systems.every(d=>d==='tarot')?'카드에 비친 지금의 마음과 태도':entry.title,part:'질문과 삶을 함께 읽기',theme:entry.theme,
+   title:chapterTitle,part:'질문과 삶을 함께 읽기',theme:entry.theme,
    version:READING_V6_VERSION,consultationLayout:previous[0].consultationLayout||LIFE_CONSULTATION_VERSION,editorialVersion:LIFE_CONSULTATION_VERSION,editorialShape:options.compact?'sections':'chapters',
    ...(decision?{questionPolicy:previous[0].questionPolicy}:{}),
+   ...(branches?{questionBranches:QUESTION_BRANCHES_VERSION,...(entry.key===BRANCH_KEYS[0]?{baseHint:['lens']}:{})}:{}),
    ...(prevention?{preventionVersion:prevention.preventionVersion}:{}),
    layoutRole:entry.systems?'expert':entry.key==='nature'?'foundation':entry.key==='answer'?'answer':entry.key==='priorities'?'synthesis':'life',tier,systems:domains,
    focus:focus.join(' '),factSelectors,excludes:options.compact?[]:entries.filter(other=>other.key!==entry.key).map(other=>other.title),

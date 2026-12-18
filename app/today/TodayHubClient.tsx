@@ -1492,9 +1492,9 @@ export default function TodayHubClient({ children, dailyTarotCards, weeklyConten
         {data && !personalized && (
           <p className="mt-6 break-keep rounded-2xl border border-rose-300/20 bg-rose-400/10 px-4 py-3 text-sm leading-7 text-rose-50">
             {copy.profileNudgePrefix}<strong className="font-bold">{copy.profileNudgeBold}</strong>{copy.profileNudgeSuffix}{" "}
-            <Link href="/ggulggul/#dpMasterCard" className="font-bold text-rose-200 underline underline-offset-2">
+            <a href="/ggulggul/#dpMasterCard" className="font-bold text-rose-200 underline underline-offset-2">
               {copy.profileCreateLink}
-            </Link>
+            </a>
           </p>
         )}
 

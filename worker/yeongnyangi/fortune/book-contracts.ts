@@ -29,6 +29,10 @@ export interface ChapterSpec {
   questionTier?: {version:string;asOf:string;tier:string;layer:string};
   /** 이 장이 맡은 kind별 필수 기본 장(base-chapters.ts) id. */
   baseChapters?: string[];
+  /** 2026-12-18 QUESTION_BRANCHES_VERSION (life-consultation-contract.ts): 새 단일 체계 질문 주문의 장만 갖는다. 저장된 옛 manifest 에는 없다. */
+  questionBranches?: string;
+  /** 이 장이 먼저 맡을 기본 장 id(base-chapters.ts). 질문 갈래 첫 장이 'lens' 를 맡는다. */
+  baseHint?: string[];
   /** 2026-12-15 consultation-voice 2.1b: PRACTICE_PLAN_VERSION on the one closing chapter of a new Korean 영냥이 order (practice-plan.ts). Absent on stored manifests. */
   practiceVersion?: string;
   /** 2.1e: deterministic supplements from stored facts (fortune/reading-supplement.ts); set only on new Korean manifests. */

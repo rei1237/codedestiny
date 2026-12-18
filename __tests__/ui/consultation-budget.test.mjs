@@ -41,7 +41,7 @@ test('the landing chapter table uses the new life manifest: 7 chapters and no fo
  assert.equal(m.FOLLOWUP_LIMITS.mackerel,0);
  const guide=readFileSync('app/yeongnyangi/_components/YeongnyangiGuide.tsx','utf8');
  assert.ok(guide.includes("lifeConsultationManifest(single('saju','mackerel'),questionManifest("));
- assert.ok(guide.includes('현재의 결정과 평소의 생활 패턴을 나누어 살펴봐요'));
+ assert.ok(guide.includes('질문을 세 갈래로 나누어 깊게 살펴본 뒤 근거와 첫 행동을 마지막 장에 모아요'));
  assert.ok(guide.includes('mackerelChapters.map('));
 });
 test('every system opens with nature and current flow, then strengths, then the answer, within the tier budget',()=>{
