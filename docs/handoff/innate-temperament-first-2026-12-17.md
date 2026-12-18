@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: "3-1c 셸 극T·테토/에겐 카드(하위 에이전트): 판 고정(entertain-engine tetogen 1판 해시) 뒤 성향 말을 운명 구조도·공용 요약과 맞추기. results/3-1b.md 남은 일 참고"
+next: "3-2 자미·점성(하위 에이전트): 자미 12궁·심화·궁합, 점성 상담·별의 방·시나스트리, 별자리 운세 실제 해·달 위치. 2-5c 남은 것(정적 자미 4장·셸 기본 명반·무료 /ziwei/chart/·토스 무료 명반 정오 명반, handleZiweiAIPrompt 서버 규칙)도 함께"
 ---
 
 # 타고난 성향 → 공감 → 상담: 전 서비스 적용 (2026-12-17)
@@ -154,7 +154,7 @@ next: "3-1c 셸 극T·테토/에겐 카드(하위 에이전트): 판 고정(ente
 ### 3차 배포 — 고정 문구 결과 전체 (상품마다 계산 → 판 고정 → 성향 먼저)
 - [x] **3-1a.** (main `5fe93a39f3`, 결과 `results/3-1.md`: 공용 성향 요약 `lib/saju/temperament-summary.mjs`, /saju/free 성향 문단, 4판 판 고정(`STATIC_JUDGEMENT_EDITION`) 위 헬스·퀀텀·매력·에너지·동물점 판정 정정, 무료 원국 해석 이름표. 🔴 4판 `startsAt` 은 임시 `2026-12-24T15:00:00+09:00` — 3차 배포 직전에 메인 세션이 배포 완료 뒤 시각으로 정한다)
 - [x] **3-1b.** (main `2dc88d76fb`, 결과 `results/3-1b.md`: 종합 사주 section_summary 판 고정·4판 정정, 수호령 4판 서버 규칙 재작성, 오늘의 사주·인연 장소 성향 한 줄. 🔴 화면 미검증 — 4판 startsAt 확정 뒤 오늘의 사주 개인 카드 "타고난 결"·인연 장소 요약·수호령 인장/흐름 패널 360·390 확인. 범위 밖 보고: TS_DEEP 겁재 "승부욕의 화신", paid-renderers guiinByDom.earth "금融" 오타, tsInfo.desc "!" 뒤 조사, 수호령 월령 카드가 월간 오행을 씀)
-- [ ] **3-1c.** 셸 극T·테토/에겐 카드 성향 말 맞추기(운명 구조도 1위 일치 7%). `js/core/saju/extremeTResult.js`·`reportDashboard.js`·`js/entertain-engine.js`. tetogen 은 1판 해시 고정이라 셸 4판 분기·판 고정부터, sync:public 미러 동반
+- [x] **3-1c.** (main `3920002e81`, 결과 `results/3-1c.md`: 극T·사주 네컷·테토/에겐 무료 카드가 4판부터 대표 성향 먼저, 일치 0→3000/3000. 번들 `js/core/saju/temperament.generated.js` 지연 로드. 🔴 실제 셸 360·390 은 4판 startsAt 확정 뒤 확인. 범위 밖: fortune-ui.css `.t-copy-paragraph`·`.t-info-text` keep-all 없음, 네컷 행운 아이템·희귀 카드 무작위, 레이더 일간 고정표) 셸 극T·테토/에겐 카드 성향 말 맞추기(운명 구조도 1위 일치 7%). `js/core/saju/extremeTResult.js`·`reportDashboard.js`·`js/entertain-engine.js`. tetogen 은 1판 해시 고정이라 셸 4판 분기·판 고정부터, sync:public 미러 동반
 - 원래 3-1b 범위: 종합 사주 `section_summary`(EDITIONED_READINGS 에 넣어 판 고정부터; 주 십성 월지 우선·재물/귀인 오행 용신 기준·정본 신살·조사 오류), 수호령 재작성(브라우저 렌더 → `/api/reading-edition` 4판 규칙), 오늘의 사주·인연 장소 성향 한 줄, 셸 극T·테토/에겐 카드 말 맞추기(운명 구조도 1위 일치 7%)
 - 원래 3-1 범위: 사주: 운명 구조도를 기준으로 셸 카드·`/saju/free`·종합 사주의 말을 맞춘다. 건강 카드·인연 장소·오늘의 사주·매력·퀀텀·에너지 카드는 판정을 고친다. 수호령은 글을 새로 쓰고, 동물점은 공용 성향 요약을 먼저 보인다
 - [ ] **3-2.** 자미 12궁·심화·궁합, 점성 상담·별의 방·시나스트리, 별자리 운세(실제 해·달 위치로)
