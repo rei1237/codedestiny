@@ -1118,7 +1118,10 @@ test.each(PUBLIC_KEYS)('public %s matches the original builder using explicit bi
  const result=await request(input);expect(result.status).toBe(200);
  // 로그인 정보가 없는 요청은 2판 문구를 받는다(규칙이 없는 상품은 1판 그대로).
  const { applyReadingCopy } = await import("../../worker/lib/reading-edition-copy.js");
- const expected=applyReadingCopy(featureKey,buildSajuSectionHtml({...input,profileId:'',requestId:'',birth:CARD_BIRTH}));
+ // 판정을 고친 카드(4판)는 판까지 렌더러에 넘긴다 — 산 적 없는 방문자는 가장 새 판의 계산을 받는다.
+ const { CURRENT_READING_EDITION, FIXED_JUDGEMENT_READINGS } = await import("../../lib/consultation/reading-edition.mjs");
+ const readingEdition=FIXED_JUDGEMENT_READINGS.includes(featureKey)?CURRENT_READING_EDITION:undefined;
+ const expected=applyReadingCopy(featureKey,buildSajuSectionHtml({...input,profileId:'',requestId:'',birth:CARD_BIRTH,readingEdition}));
  for(const key of Object.keys(expected))expect(result.body[key]).toEqual(expected[key]);
  expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();expect(claimRequestBillingEvidence).not.toHaveBeenCalled();
 });

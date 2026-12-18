@@ -8,6 +8,7 @@ import { buildSukuyoFromMoonLongitude } from "../sukuyo-coordinate.js";
 import { buildSecretHouseStep } from "./secret-house.js";
 import { buildAnimalDestinyReading } from "./animal-destiny.js";
 import { approvedDisplaySaju, approvedSajuLabels } from "../saju-authority-consumer.js";
+import { STATIC_JUDGEMENT_EDITION } from "../../../lib/consultation/reading-edition.mjs";
 
 // 사주 종합(section_summary)·대운 풀이(section_daewun)·퀀텀 명리 엔진(rpt_quantumCard)·
 // 극T 관계 회로(sukuyo-extreme-t-relationship)·숙요 인연 도감(sukuyo-relationship-encyclopedia)·숙요 본성 심화 해석(sukuyo-nature-deep-dive)
@@ -281,6 +282,8 @@ function buildAnimalDestinyHtml(input) {
  * @param {{recent?:string[], renderedAt?:string, roulette?:{mode:string, spin:number, recent?:string[]}}} [input.energy]
  *   rpt_energyCoordCard 의 브라우저 저장 목록과 룰렛 회차(mode·몇 번째 돌림·카드를 그린 시각)
  * @param {{stem?:string, branch?:string, history?:string[], finalCharId?:string}} [input.house] rpt_secretHouseEntryCard 의 고른 일간·선택 기록·최종 선택
+ * @param {number} [input.readingEdition] 이 사람의 문구 판(worker/lib/reading-edition.js resolveReadingEdition). STATIC_JUDGEMENT_EDITION 이상이면
+ *   틀렸던 카드 판정을 고친 계산으로 그린다. 없으면 옛 계산(1판과 같은 글)이다 — 산 사람의 글을 바꾸지 않는다.
  * @returns {{html:string, sajuBaseHtml?:string, prescriptionHtml?:string}} 극T 는 관계·연애·현실 패널(html)과 사주 기반 해석·처방전 패널을 따로 돌려준다
  */
 export function buildSajuSectionHtml(input) {
@@ -350,6 +353,7 @@ export function buildSajuSectionHtml(input) {
   const doc = documentShim(neo, captured, quantum, cardDom);
   const rt = createSajuSectionRuntime({
     window, document: doc, localStorage: storage, neo, lang: input.lang || "ko", now,
+    fixedJudgement: Number(input.readingEdition) >= STATIC_JUDGEMENT_EDITION,
     ...(roulette ? { setTimeout: (fn) => { pendingSpin = fn; } } : {}),
   });
 

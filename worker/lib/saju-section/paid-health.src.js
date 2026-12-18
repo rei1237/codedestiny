@@ -312,6 +312,15 @@
   function getElementStatus(score) {
     score = Number(score);
     if (!isFinite(score)) score = 20;
+    // 4판부터(ctx.fixedJudgement, lib/consultation/reading-edition.mjs STATIC_JUDGEMENT_EDITION): 오행 다섯의 평균은 20%다.
+    // 원국 해석과 같은 기준(과다 29% 이상·부족 16% 이하, 아래 getHealthState)으로 읽는다. 옛 기준은 45% 이상이어야 '균형'이라
+    // 거의 모든 사람의 다섯 오행이 '매우 약함·보완 필요'로 나왔다. 그 전에 산 사람의 글은 옛 기준 그대로 둔다.
+    if (ctx.fixedJudgement === true) {
+      if (score <= 0) return 'veryWeak';
+      if (score <= 16) return 'weak';
+      if (score < 29) return 'balanced';
+      return 'excessive';
+    }
     if (score < 30) return 'veryWeak';
     if (score < 45) return 'weak';
     if (score <= 70) return 'balanced';

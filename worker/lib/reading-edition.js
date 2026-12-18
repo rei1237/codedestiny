@@ -118,6 +118,18 @@ export async function editionMansionRule(request, env, featureKey, { auth = null
 }
 
 /**
+ * 계산까지 판으로 가르는 상품. 판을 한 번 정해 render(판)에 넘기고, 한국어면 그 판의 문구도 입힌다.
+ * 조회가 실패하면 판은 1이라 옛 계산·옛 글이다(resolveReadingEdition).
+ * @param {(edition: number) => any} render
+ * @param {{ auth?: { userId?: string } | null, lang?: string }} [options]
+ */
+export async function renderInEdition(request, env, featureKey, render, { auth = null, lang = "ko" } = {}) {
+  const edition = await resolveReadingEdition(request, env, featureKey, { auth });
+  const value = render(edition);
+  return /^ko\b/i.test(lang || "ko") ? readingInEdition(featureKey, value, edition) : value;
+}
+
+/**
  * 렌더러가 만든 글(1판)을 이 사람의 판으로 내보낸다. 한국어가 아니거나 새 문구가 없는 상품은 조회 없이 그대로 돌려준다.
  * @param {{ auth?: { userId?: string } | null, lang?: string }} [options]
  */

@@ -13,7 +13,8 @@ import { SAJU_SECTION_FEATURE_KEYS, SUKUYO_COMPAT_FEATURE_KEYS, ZIWEI_COMPAT_FEA
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { remedyFactsOn, shinsalFactsOn } from "../lib/engine-rollout.js";
-import { editionMansionRule, withReadingEdition } from "../lib/reading-edition.js";
+import { editionMansionRule, renderInEdition, withReadingEdition } from "../lib/reading-edition.js";
+import { FIXED_JUDGEMENT_READINGS } from "../../lib/consultation/reading-edition.mjs";
 import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { SUKUYO_MANSIONS } from "../lib/sukuyo-premium.js";
 import { applyMansionRule } from "../lib/sukuyo-coordinate.js";
@@ -238,9 +239,11 @@ export async function handleSajuSection(request, env = {}) {
       const sukuyo = publicKey === 'sukuyo-nature-deep-dive'
         ? await calculateSukuyoForMoment(env, sukuyoNatureMoment(birth, input.place), { mansionRule: await editionMansionRule(request, env, publicKey) }) : null;
       if (publicKey === ENCYCLOPEDIA_KEY) input.encyclopedia = await encyclopediaInput(request, env, input.encyclopedia);
-      const result = buildSajuSectionHtml({ ...input, featureKey: publicKey, birth, sukuyo, gender: input.gender === "M" ? "M" : "F", mode: input.mode === "neo" ? "neo" : "pig", lang: typeof input.lang === "string" ? input.lang.slice(0, 8) : "ko", authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static") });
-      // 무료 공개 기간에도 예전에 산 사람에게는 산 때의 글(1판)을 준다.
-      const copy = await withReadingEdition(request, env, publicKey, result, { lang: input.lang });
+      const render = (readingEdition) => buildSajuSectionHtml({ ...input, featureKey: publicKey, birth, sukuyo, gender: input.gender === "M" ? "M" : "F", mode: input.mode === "neo" ? "neo" : "pig", lang: typeof input.lang === "string" ? input.lang.slice(0, 8) : "ko", authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static"), readingEdition });
+      // 무료 공개 기간에도 예전에 산 사람에게는 산 때의 글(1판)과 산 때의 판정을 준다.
+      const copy = FIXED_JUDGEMENT_READINGS.includes(publicKey)
+        ? await renderInEdition(request, env, publicKey, render, { lang: input.lang })
+        : await withReadingEdition(request, env, publicKey, render(undefined), { lang: input.lang });
       return json({ ok: true, unlocked: true, accessSource: 'public', featureKey: publicKey, ...copy });
     }
 
@@ -327,16 +330,20 @@ export async function handleSajuSection(request, env = {}) {
         return astronomyFailed();
       }
     }
-    const result = buildSajuSectionHtml({
-      featureKey, birth, gender: gender === "M" ? "M" : "F",
+    const encyclopedia = featureKey === ENCYCLOPEDIA_KEY ? await encyclopediaInput(request, env, body?.encyclopedia, auth) : body?.encyclopedia;
+    const render = (readingEdition) => buildSajuSectionHtml({
+      featureKey, birth, gender: gender === "M" ? "M" : "F", readingEdition,
       name: body?.name, mode: body?.mode === "neo" ? "neo" : "pig", lang: typeof body?.lang === "string" ? body.lang.slice(0, 8) : "ko",
-      place: body?.place, daewun: body?.daewun, encyclopedia: featureKey === ENCYCLOPEDIA_KEY ? await encyclopediaInput(request, env, body?.encyclopedia, auth) : body?.encyclopedia, energy: body?.energy, sukuyo, house: body?.house,
+      place: body?.place, daewun: body?.daewun, encyclopedia, energy: body?.energy, sukuyo, house: body?.house,
       authorityEnabled: sajuAuthorityOn(env), shinsalEnabled: shinsalFactsOn(env, "natal-static"), remedyEnabled: remedyFactsOn(env, "natal-static"),
     });
     // 결제번호(주문번호): 이 계정의 결제 완료 주문이 연 권한일 때만 — 조회 키에 userId 가 들어 있고, 환불·타 계정·주문 아닌 근거는 null 이다.
     const receipt = profileId && SAJU_RECEIPT_FEATURE_KEYS.includes(featureKey)
       ? await readBundleReceipt(auth.userId, access.purchaseEvidence) : null;
-    const copy = await withReadingEdition(request, env, featureKey, result, { auth, lang: body?.lang });
+    // 판정을 고친 카드는 판을 먼저 정해 계산에 넘긴다. 산 사람은 산 때의 판정과 글 그대로다.
+    const copy = FIXED_JUDGEMENT_READINGS.includes(featureKey)
+      ? await renderInEdition(request, env, featureKey, render, { auth, lang: body?.lang })
+      : await withReadingEdition(request, env, featureKey, render(undefined), { auth, lang: body?.lang });
     return json({ ok: true, unlocked: true, featureKey, ...copy, ...(receipt ? { receipt } : {}) });
   } catch (error) {
     if (error instanceof SajuSectionInputError) return json({ ok: false, code: error.code, message: error.message }, { status: 400 });
