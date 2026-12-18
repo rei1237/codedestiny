@@ -558,9 +558,13 @@ var SukuyoTemperament = (() => {
   function shellTraits(profile) {
     if (!profile?.headline) return null;
     const head = profile.headline;
-    const [open, , second] = traitCustomerParagraphs(profile);
-    if (!open) return null;
-    const close = leadFacts(profile)[1]?.place === "close";
+    const [open, balance, second] = traitCustomerParagraphs(profile);
+    if (!open || !balance) return null;
+    const help = head.help.join(" ");
+    const merit2 = balance.endsWith(help) ? balance.slice(0, balance.length - help.length).trim() : balance;
+    const lead = leadFacts(profile);
+    const close = lead[1]?.place === "close";
+    const unused = profile.facts.find((fact) => !lead.includes(fact));
     const topic = (key, part) => String(head.topics[key]?.[part] || "");
     return {
       label: head.label,
@@ -568,14 +572,14 @@ var SukuyoTemperament = (() => {
       evidence: [head.evidence, ...profile.facts.slice(1, 3).map((fact) => fact.evidence)],
       traits: {
         desc: `${head.label}${copula(head.label)}.`,
-        core: [open, ...head.strength, close ? "" : second].filter(Boolean).join(" "),
-        hidden: head.weakness.map(bare).join(" "),
+        core: [open, merit2, close ? "" : second].filter(Boolean).join(" "),
+        hidden: unused ? unused.weakness.map(bare).join(" ") : "",
         karma: topic("love", "help"),
         love: topic("love", "line"),
         social: close && second ? second : "",
         work: [topic("work", "line"), topic("work", "help")].filter(Boolean).join(" "),
         wealth: [topic("money", "line"), topic("money", "help")].filter(Boolean).join(" "),
-        advice: head.help.join(" "),
+        advice: help,
         mantra: ""
       }
     };

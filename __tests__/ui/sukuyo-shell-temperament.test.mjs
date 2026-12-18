@@ -89,13 +89,16 @@ test('the 27 mansions no longer carry the screen misreadings or any sentence of 
   }
 });
 
-test('hidden and karma stay out of the free natal reading body (verify-sukuyo-reading-house rule)', () => {
+test('hidden and karma stay out of the free natal reading body (verify-sukuyo-reading-house rule) while the body names strength and weakness', () => {
   for (let index = 0; index < 27; index += 1) {
     for (const found of [mansionShellTraits(index), natalShellTraits({ rule: 'lunar-table-v1', mansionIdx: index, weekday: 1, lunarTable: { lunarMonth: 7, lunarDay: 15 } })]) {
       const body = BODY.map((key) => found.traits[key]).join('\n');
       for (const key of ['hidden', 'karma', 'mantra']) assert.ok(!found.traits[key] || !body.includes(found.traits[key]), `${HAN[index]} ${key}`);
       assert.ok(found.traits.core.includes('장점') || /복이에요|재주예요|매력이에요|밑천이에요/u.test(found.traits.core), `${HAN[index]} core names a strength`);
-      assert.match(found.traits.hidden, /약점|지쳐|놓쳐|흐려/u, `${HAN[index]} hidden is the weakness`);
+      // 장점과 약점은 성격 칸에 함께 나온다(단점 → 도움 행동은 '오늘의 작은 실천'). hidden 은 본문에 쓰지 않은 숙 분류의 약점이다(칠요를 모르는 도감은 비어 있다).
+      assert.match(found.traits.core, /약점/u, `${HAN[index]} core names the weakness`);
+      assert.ok(found.traits.advice && !found.traits.core.includes(found.traits.advice), `${HAN[index]} advice stands alone`);
+      if (found.evidence.length === 3) assert.ok(found.traits.hidden.length > 10, `${HAN[index]} natal hidden`);
     }
   }
 });
