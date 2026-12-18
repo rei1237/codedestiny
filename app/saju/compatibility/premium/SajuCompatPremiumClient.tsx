@@ -39,6 +39,7 @@ import {
   type RelationType,
   type SessionPayload,
 } from "./_lib/premium-delivery";
+import { buildCompatInviteUrl, takeReceivedCompatInvite } from "./_lib/compat-invite";
 import styles from "./premium.module.css";
 
 type InputPayload = ReturnType<typeof buildInputPayload>;
@@ -88,12 +89,55 @@ export default function SajuCompatPremiumClient() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const lockRef = useRef(false);
+  const [inviteMessage, setInviteMessage] = useState("");
+  const [inviteUrl, setInviteUrl] = useState("");
 
   // 사주 탭 무료 궁합에서 넘어왔으면 두 사람 입력을 채운다. 서버 렌더와 어긋나지 않게 마운트 뒤에 한 번만 읽는다(읽으면 지워진다).
+  // 궁합 초대 링크(?cp=)로 왔으면 보낸 사람의 정보를 '상대' 칸에 채운다. 이미 채워진 상대 값은 덮지 않는다.
   useEffect(() => {
     const prefill = readPremiumPrefill();
-    if (prefill) setInput(prefill);
+    const invite = takeReceivedCompatInvite();
+    if (!prefill && !invite) return;
+    setInput((prev) => {
+      const base = prefill || prev;
+      if (!invite || base.partner.birthDate) return base;
+      return { ...base, partner: invite };
+    });
+    if (invite) setInviteMessage(`${invite.name ? `${invite.name}님` : "초대한 분"}의 정보가 '상대' 칸에 채워졌어요. 내 정보만 입력하면 두 사람의 궁합을 볼 수 있어요.`);
   }, []);
+
+  // 상대의 생년월일을 모를 때: 내 정보를 담은 초대 링크를 보내 상대가 직접 궁합을 보게 한다.
+  async function handleShareInvite() {
+    const url = buildCompatInviteUrl(window.location.origin, input.self);
+    if (!url) {
+      setInviteUrl("");
+      setInviteMessage("'나' 칸에 생년월일을 먼저 입력해 주세요.");
+      return;
+    }
+    const shareData = {
+      title: "사주 고급 궁합 초대",
+      text: "내 사주 정보를 담은 궁합 초대예요. 링크를 열고 본인 정보만 넣으면 우리 둘의 궁합을 볼 수 있어요.",
+      url,
+    };
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share(shareData);
+        setInviteUrl("");
+        setInviteMessage("초대 링크를 보냈어요.");
+        return;
+      } catch (caught) {
+        if (caught instanceof Error && caught.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setInviteUrl("");
+      setInviteMessage("초대 링크를 복사했어요. 메신저에 붙여 넣어 보내 주세요.");
+    } catch {
+      setInviteUrl(url);
+      setInviteMessage("아래 링크를 길게 눌러 복사해 보내 주세요.");
+    }
+  }
   const idempotencyKeyRef = useRef("");
   const captureDeliveryScope = usePaidDeliveryScope(() => {
     lockRef.current = false;
@@ -243,6 +287,18 @@ export default function SajuCompatPremiumClient() {
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <PersonFields legend="나" person={input.self} onChange={(self) => setInput((prev) => ({ ...prev, self }))} />
       <PersonFields legend="상대" person={input.partner} onChange={(partner) => setInput((prev) => ({ ...prev, partner }))} />
+      <section className={styles.invite} aria-labelledby="scp-invite-title">
+        <p id="scp-invite-title" className={styles.inviteTitle}>상대의 생년월일을 모르나요?</p>
+        <p className={styles.inviteLead}>
+          내 정보를 담은 초대 링크를 보내면, 상대가 링크를 열고 본인 정보만 넣어 두 사람의 궁합을 볼 수 있어요. 풀이는 링크를 연 사람의 보관함에 저장돼요.
+        </p>
+        <button type="button" className={styles.secondary} onClick={() => void handleShareInvite()} disabled={!/^\d{4}-\d{2}-\d{2}$/.test(input.self.birthDate)}>
+          궁합 초대 링크 보내기
+        </button>
+        <p className={styles.inviteNote}>링크에는 '나' 칸의 이름·생년월일·태어난 시간·성별이 담겨요. 믿을 수 있는 사람에게만 보내 주세요.</p>
+        {inviteUrl ? <input className={styles.inviteUrl} type="text" readOnly value={inviteUrl} aria-label="궁합 초대 링크" onFocus={(event) => event.currentTarget.select()} /> : null}
+      </section>
+      {inviteMessage ? <p className={styles.notice} role="status">{inviteMessage}</p> : null}
       <label className={styles.field}>
         지금 두 사람의 관계
         <select value={input.relationType} onChange={(event) => setInput((prev) => ({ ...prev, relationType: event.target.value as RelationType }))}>
