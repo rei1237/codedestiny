@@ -5990,7 +5990,10 @@ function _seArchiveAstroSynastry(featureKey, context, result, resultDiv) {
     return overlay[pair[0]] ? pair[1] + ': ' + overlay[pair[0]] : '';
   }).filter(Boolean);
   var shadow = resultDiv && resultDiv.querySelector ? resultDiv.querySelector('.astro-syn-shadow') : null;
+  // 4판부터 본문 앞에 오는 "두 사람의 타고난 결"(서버 worker/lib/astro-section/synastry-temperament.js). 옛 판 결과에는 없어 빈 칸으로 빠진다.
+  var temperament = resultDiv && resultDiv.querySelector ? resultDiv.querySelector('[data-astro-synastry-temperament]') : null;
   var sections = _seCompatArchiveSections([
+    { title: '두 사람의 타고난 결', body: _seCompatArchiveBlockText(temperament, '.astro-syn-data-title') },
     { title: '관계 요약', body: [
       facts.relationType ? '현재 관계 결: ' + facts.relationType : '',
       isFinite(facts.score) ? '시나스트리 점수: ' + facts.score + '/100' : '',
@@ -13115,6 +13118,8 @@ function renderAstroInsightLegacyNeon() {
         date: y + '-' + _astroSynastryTwo(m) + '-' + _astroSynastryTwo(d),
         time: _astroSynastryTwo(Math.floor(Number(h) || 0)) + ':' + _astroSynastryTwo(Math.floor(Number(min) || 0)),
         timeKnown: true,
+        // 계산 시각(h·min)은 그대로 두고, 생시를 모르는지는 따로 알린다 — 서버 4판 글이 정오 상승궁으로 내 방을 정하지 않게 한다.
+        birthTimeKnown: storyTimeKnown,
         timezone: Number(tz),
         latitude: Number(lat),
         longitude: Number(lon)

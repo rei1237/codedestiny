@@ -265,13 +265,33 @@
 
       return { relType: rel, loveDesc: love, busDesc: busi, spiritDesc: spirit };
     }
-    function _syScoreBasis(rows, best, worst){
+    function _syScoreBasis(rows, best, worst, noHouses){
       var good = rows.filter(function(r){ return r.weighted > 0; }).length;
-      return '태양·달·금성·화성을 서로 겹치면 별의 짝이 열여섯 개 나와요. 두 사람은 그중 <b>'+rows.length+'쌍</b>이 각도를 맺었고, 끌어당기는 짝이 <b>'+good+'쌍</b>, 엇갈리는 짝이 <b>'+(rows.length-good)+'쌍</b>이에요. 여기에 서로의 방에 든 별을 더해 점수를 냈어요.<br>'
+      return '태양·달·금성·화성을 서로 겹치면 별의 짝이 열여섯 개 나와요. 두 사람은 그중 <b>'+rows.length+'쌍</b>이 각도를 맺었고, 끌어당기는 짝이 <b>'+good+'쌍</b>, 엇갈리는 짝이 <b>'+(rows.length-good)+'쌍</b>이에요. '+(noHouses ? '두 사람 모두 태어난 시각을 몰라 방은 더하지 않고 이 각도로만 점수를 냈어요.' : '여기에 서로의 방에 든 별을 더해 점수를 냈어요.')+'<br>'
         +'가장 강한 조화: '+best+'<br>가장 강한 긴장: '+worst;
     }
     function _syOverlayLines(list){
       return list.filter(function(item){ return item[2]; }).map(function(item){ return item[0]+' → '+item[1]+' <b>'+item[2]+'번째 방</b> · '+_syRooms[item[2]-1]; }).join('<br>');
+    }
+    // ── 4판(honestHouses) 전용. 옛 판은 이 함수들을 부르지 않거나, 불러도 옛 값 그대로를 돌려준다 ──
+    // 태어난 시각을 모르는 사람의 상승궁은 정오로 둔 값이라 방(하우스)을 정하지 않는다.
+    function _syWithoutAsc(chartObj){ var out = {}; for (var k in chartObj) { if (Object.prototype.hasOwnProperty.call(chartObj, k)) out[k] = chartObj[k]; } out.asc = null; return out; }
+    function _syCelebTimeExact(rec){ return !!(rec && (rec.timeKnown === true || ((rec.hour != null && rec.minute != null) && (rec.hour !== 12 || rec.minute !== 0)))); }
+    function _syOverlayOr(lines, honest){
+      return lines || !honest ? lines : '두 사람 모두 태어난 시각을 몰라 방(하우스)은 정할 수 없어요. 서로의 별이 맺은 위의 각도가 두 사람 사이를 말해 줘요.';
+    }
+    function _syHouseNote(noMine, noTheirs){
+      if (noMine && noTheirs) return '두 사람 모두 태어난 시각을 몰라 하우스는 쓰지 않고, 행성끼리의 각도로만 계산했습니다.';
+      if (noTheirs) return '상대의 태어난 시각이 입력되지 않아(기본값 12:00) 상대의 하우스는 쓰지 않았습니다. 내 하우스는 내 태어난 시각으로 계산했습니다.';
+      if (noMine) return '내 태어난 시각을 몰라 내 하우스는 쓰지 않았습니다. 상대의 하우스는 상대의 태어난 시각으로 계산했습니다.';
+      return '하우스는 두 사람의 태어난 시각으로 계산했습니다.';
+    }
+    function _syTimeMeta(noMine, noTheirs, celeb){
+      var text = noMine && noTheirs ? (celeb ? '태어난 시각이 전해지지 않는 사람이고 내 태어난 시각도 몰라, 서로의 방(하우스)은 읽지 않고 별끼리 맺은 각도로만 읽어요.' : '두 사람 모두 태어난 시각을 몰라 서로의 방(하우스)은 읽지 않고, 별끼리 맺은 각도로만 읽어요.')
+        : noTheirs ? (celeb ? '태어난 시각이 전해지지 않는 사람이에요. 상대의 방은 읽지 않고, 상대의 별이 내 하늘의 방에 들어온 모습으로 읽어요.' : '태어난 시각이 입력되지 않아(기본값 12:00) 상대의 방은 읽지 않았어요. 상대의 별이 내 하늘의 방에 들어온 모습으로 읽어요.')
+          : noMine ? '내 태어난 시각을 몰라 내 하늘의 방은 읽지 않았어요. 내 별이 상대의 방에 들어간 모습으로 읽어요.' : '';
+      // 여러 줄 안내라 짧은 메타용 둥근 알약(.astro-syn-meta)이 아니라 머리 칸 한 줄 전체를 쓰는 글로 둔다.
+      return text ? '<div data-astro-synastry-time-note style="flex:1 1 100%;font-size:13px;line-height:1.6;color:#cbd5e1;word-break:keep-all;overflow-wrap:break-word;">'+text+'</div>' : '';
     }
     var _syOverlayTip = '방은 태어난 순간 동쪽 지평선에서 하나씩 열려요. 태양이 든 방은 함께 활약하는 무대이고, 금성이 든 방은 사랑이 자라는 자리예요.';
     var _syOpening = '두 사람이 태어난 순간의 하늘을 한 장으로 겹쳤어요. 별빛이 모이는 곳과 엇갈리는 곳을 짚어 드릴게요.';
@@ -406,6 +426,7 @@
     // _astroPickCelebCore 본문(차트 계산 줄만 인자로 바뀜). 반환: 화면 HTML + 보관함/상담 프롬프트가 쓰는 결과.
     function _astroSynastryCelebBodies(ctx) {
                 var chart = ctx.chart, celebChart = ctx.celebChart, name = ctx.name, birth = ctx.birth, hour = ctx.hour;
+                var syHonest = ctx.honestHouses === true, syNoMyAsc = syHonest && ctx.myTimeKnown === false;
                 var sunIndex  = (chart.sun  && chart.sun.idx  != null) ? chart.sun.idx  : 0;
                 var ascIndex  = (chart.asc  && chart.asc.idx  != null) ? chart.asc.idx  : 0;
                 var astroLatestCompatibilityResult = null;
@@ -433,7 +454,7 @@
                 var celebVSign    = _sySignName(celebChart, 'Venus');
                 var celebMSign    = _sySignName(celebChart, 'Mars');
 
-                var synRes = _syScore(chart, celebChart);
+                var synRes = _syScore(syNoMyAsc ? _syWithoutAsc(chart) : chart, syHonest && !_syCelebTimeExact(celebRec) ? _syWithoutAsc(celebChart) : celebChart);
                 var aspectRows = synRes.rows;
                 var synScore = synRes.score;
                 var scoreColor = synScore >= 80 ? '#2ed573' : synScore >= 55 ? '#f39c12' : '#ff4757';
@@ -443,13 +464,13 @@
                 var theirElem = _syElementOfSignIdx(celebSunIdx);
                 var shadowInfo = _syElementPair[[myElem, theirElem].sort().join('-')];
 
-                var hasExactTime = !!(celebRec && (celebRec.timeKnown === true || ((celebRec.hour != null && celebRec.minute != null) && (celebRec.hour !== 12 || celebRec.minute !== 0))));
+                var hasExactTime = _syCelebTimeExact(celebRec);
                 var isUnknownTime = !hasExactTime;
                 var flag = (typeof COUNTRY_CONFIG !== 'undefined' && COUNTRY_CONFIG[(celebRec || {}).nationality]) ? COUNTRY_CONFIG[(celebRec || {}).nationality].flag + ' ' : '';
                 var geoMetaText = hasExactGeo
                   ? ('📍 ' + (g.label || '출생도시') + ' 좌표 적용')
                   : ('📍 ' + ((COUNTRY_CONFIG[nat] && COUNTRY_CONFIG[nat].label) ? COUNTRY_CONFIG[nat].label : _sajuEngineText("se_11721_prop_label")) + ' 대표도시 좌표 적용');
-                var myAscIdx = _sySignIdx(chart, 'Sun') != null ? ascIndex : null;
+                var myAscIdx = syNoMyAsc ? null : (_sySignIdx(chart, 'Sun') != null ? ascIndex : null);
                 var celebAscIdx = celebChart.asc && celebChart.asc.idx != null ? celebChart.asc.idx : null;
                 var overlayMySunToTheir = _syWsHouseOf(sunIndex, celebAscIdx);
                 var overlayTheirSunToMy = _syWsHouseOf(celebSunIdx, myAscIdx);
@@ -483,7 +504,7 @@
                   theirSunHouse: overlayTheirSunToMy,
                   theirVenusHouse: overlayTheirVenusToMy,
                   overlayScore: overlayScore,
-                  overlayNorm: isUnknownTime ? null : overlayNorm,
+                  overlayNorm: (isUnknownTime || syNoMyAsc) ? null : overlayNorm,
                   myElem: myElem,
                   theirElem: theirElem
                 });
@@ -522,7 +543,7 @@
                   accuracyNotes: [
                     isUnknownTime ? '상대 출생시간이 알려지지 않아 정오 하늘로 계산했고, 상대의 하우스는 쓰지 않았습니다.' : '상대 출생시간을 반영했습니다.',
                     hasExactGeo ? '상대 출생도시 좌표를 반영했습니다.' : '상대 국적 기준 대표도시 좌표로 계산했습니다.'
-                  ]
+                  ].concat(syNoMyAsc ? ['내 출생시간을 몰라 내 하우스는 쓰지 않았습니다.'] : [])
                 };
 
                 /* ── HTML 렌더 ── */
@@ -534,7 +555,7 @@
                     +'<div class="astro-syn-name">' + flag + name + '</div>'
                     +'<div class="astro-syn-pill">'+ celebSunSign + ' ☀</div>'
                   +'<div class="astro-syn-meta">'+geoMetaText+'</div>'
-                    + (isUnknownTime ? '<div class="astro-syn-meta">태어난 시각이 전해지지 않는 사람이에요. 내 하늘의 방에 들어온 별로 읽어요.</div>' : '')
+                    + (syHonest ? _syTimeMeta(syNoMyAsc, isUnknownTime, true) : (isUnknownTime ? '<div class="astro-syn-meta">태어난 시각이 전해지지 않는 사람이에요. 내 하늘의 방에 들어온 별로 읽어요.</div>' : ''))
                     +'</div>';
 
                 /* 스코어 + 상대 나탈 */
@@ -565,7 +586,7 @@
                 html2 += '<div class="astro-syn-data">'
                   +'<div class="astro-syn-data-title">📊 점수는 이렇게 계산돼요</div>'
                   +'<div class="astro-syn-data-copy">'
-                  +_syScoreBasis(aspectRows, bestSupport, bestChallenge)
+                  +_syScoreBasis(aspectRows, bestSupport, bestChallenge, syNoMyAsc && isUnknownTime)
                   +'</div>'
                   +'</div>';
 
@@ -587,7 +608,7 @@
                 html2 += '<div class="astro-syn-overlay">'
                   +'<div class="astro-syn-overlay-title">🏠 서로의 방에 들어간 별</div>'
                   +'<div class="astro-syn-overlay-copy">'
-                  +_syOverlayLines([].concat(isUnknownTime ? [] : [['내 태양(☀)','상대의',overlayMySunToTheir],['내 달(☽)','상대의',overlayMyMoonToTheir],['내 금성(♀)','상대의',overlayMyVenusToTheir]]).concat([['상대 태양(☀)','내',overlayTheirSunToMy],['상대 달(☽)','내',overlayTheirMoonToMy],['상대 금성(♀)','내',overlayTheirVenusToMy]]))
+                  +_syOverlayOr(_syOverlayLines([].concat(isUnknownTime ? [] : [['내 태양(☀)','상대의',overlayMySunToTheir],['내 달(☽)','상대의',overlayMyMoonToTheir],['내 금성(♀)','상대의',overlayMyVenusToTheir]]).concat([['상대 태양(☀)','내',overlayTheirSunToMy],['상대 달(☽)','내',overlayTheirMoonToMy],['상대 금성(♀)','내',overlayTheirVenusToMy]])), syHonest)
                   +'</div>'
                   +'<div class="astro-syn-overlay-tip">'+_syOverlayTip+'</div>'
                   +'</div>';
@@ -611,6 +632,7 @@
                 var chart = ctx.chart, partnerChart = ctx.partnerChart;
                 var nameVal = ctx.nameVal, dateVal = ctx.dateVal, timeVal = ctx.timeVal, genderVal = ctx.genderVal;
                 var tzVal = ctx.tzVal, latVal = ctx.latVal, lonVal = ctx.lonVal, cityLabelWest = ctx.cityLabelWest;
+                var syHonest = ctx.honestHouses === true, syNoMyAsc = syHonest && ctx.myTimeKnown === false, syNoTheirAsc = syHonest && ctx.partnerTimeKnown === false;
                 var sunIndex  = (chart.sun  && chart.sun.idx  != null) ? chart.sun.idx  : 0;
                 var ascIndex  = (chart.asc  && chart.asc.idx  != null) ? chart.asc.idx  : 0;
                 var astroLatestCompatibilityResult = null;
@@ -623,7 +645,7 @@
                 var pVSign    = _sySignName(partnerChart, 'Venus');
                 var pMSign    = _sySignName(partnerChart, 'Mars');
 
-                var synRes2 = _syScore(chart, partnerChart);
+                var synRes2 = _syScore(syNoMyAsc ? _syWithoutAsc(chart) : chart, syNoTheirAsc ? _syWithoutAsc(partnerChart) : partnerChart);
                 var aspectRows2 = synRes2.rows;
                 var synScore2 = synRes2.score;
                 var scoreColor2 = synScore2 >= 80 ? '#2ed573' : synScore2 >= 55 ? '#f39c12' : '#ff4757';
@@ -632,8 +654,8 @@
                 var theirElem2 = _syElementOfSignIdx(pSunIdx);
                 var shadowInfo2 = _syElementPair[[myElem2, theirElem2].sort().join('-')];
 
-                var myAscIdx2 = ascIndex;
-                var pAscIdx2 = partnerChart.asc && partnerChart.asc.idx != null ? partnerChart.asc.idx : null;
+                var myAscIdx2 = syNoMyAsc ? null : ascIndex;
+                var pAscIdx2 = syNoTheirAsc ? null : (partnerChart.asc && partnerChart.asc.idx != null ? partnerChart.asc.idx : null);
                 var ovMySunToPartner = _syWsHouseOf(sunIndex, pAscIdx2);
                 var ovPartnerSunToMy = _syWsHouseOf(pSunIdx, myAscIdx2);
                 var myMoonIdx2 = _sySignIdx(chart, 'Moon');
@@ -677,7 +699,7 @@
                   theirSunHouse: ovPartnerSunToMy,
                   theirVenusHouse: ovPartnerVenusToMy,
                   overlayScore: overlayScore2,
-                  overlayNorm: overlayNorm2,
+                  overlayNorm: (syNoMyAsc || syNoTheirAsc) ? null : overlayNorm2,
                   myElem: myElem2,
                   theirElem: theirElem2
                 });
@@ -715,7 +737,7 @@
                   },
                   accuracyNotes: [
                     '직접 입력한 상대 출생정보와 선택 도시 좌표를 기준으로 계산했습니다.',
-                    '하우스는 두 사람의 태어난 시각으로 계산했습니다.'
+                    _syHouseNote(syNoMyAsc, syNoTheirAsc)
                   ]
                 };
 
@@ -727,6 +749,7 @@
                   +'<div class="astro-syn-name" style="color:#fde68a;">'+_astroPromptEscapeHtml(nameVal)+'</div>'
                   +'<div class="astro-syn-pill gold">'+ pSunSign + ' ☀</div>'
                   +'<div class="astro-syn-meta">'+(genderVal === 'M' ? '남성' : (genderVal === 'F' ? '여성' : '기타'))+' · UTC+'+tzVal+'</div>'
+                  +_syTimeMeta(syNoMyAsc, syNoTheirAsc)
                     +'</div>';
 
                 h += '<div class="astro-syn-score-row">'
@@ -769,14 +792,14 @@
                 h += '<div class="astro-syn-data" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);">'
                   +'<div class="astro-syn-data-title" style="color:#fbbf24;">📊 점수는 이렇게 계산돼요</div>'
                   +'<div class="astro-syn-data-copy">'
-                  +_syScoreBasis(aspectRows2, bestSupport2, bestChallenge2)
+                  +_syScoreBasis(aspectRows2, bestSupport2, bestChallenge2, syNoMyAsc && syNoTheirAsc)
                   +'</div>'
                   +'</div>';
 
                 h += '<div class="astro-syn-overlay" style="border-color:rgba(245,158,11,.3);">'
                   +'<div class="astro-syn-overlay-title" style="color:#f59e0b;">🏠 서로의 방에 들어간 별</div>'
                   +'<div class="astro-syn-overlay-copy">'
-                  +_syOverlayLines([['내 태양(☀)','상대의',ovMySunToPartner],['내 달(☽)','상대의',ovMyMoonToPartner],['내 금성(♀)','상대의',ovMyVenusToPartner],['상대 태양(☀)','내',ovPartnerSunToMy],['상대 달(☽)','내',ovPartnerMoonToMy],['상대 금성(♀)','내',ovPartnerVenusToMy]])
+                  +_syOverlayOr(_syOverlayLines([['내 태양(☀)','상대의',ovMySunToPartner],['내 달(☽)','상대의',ovMyMoonToPartner],['내 금성(♀)','상대의',ovMyVenusToPartner],['상대 태양(☀)','내',ovPartnerSunToMy],['상대 달(☽)','내',ovPartnerMoonToMy],['상대 금성(♀)','내',ovPartnerVenusToMy]]), syHonest)
                   +'</div>'
                   +'<div class="astro-syn-overlay-tip">'+_syOverlayTip+'</div>'
                   +'</div>';
@@ -864,5 +887,7 @@
                         angleDataConfidencePct: synConfidence2
                       }
                     };
+                if (syHonest) llmPayload.partnerInput.birthTimeKnown = !syNoTheirAsc;
+                if (syNoMyAsc) llmPayload.personA.birthTimeKnown = false;
                 return { html: h, result: astroLatestCompatibilityResult, llmPayload: llmPayload };
     }

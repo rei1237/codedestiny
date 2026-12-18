@@ -37,7 +37,7 @@ jest.unstable_mockModule("../../worker/lib/cms-records.js", () => ({ primeCmsRec
 // 정본 증빙 검사와 증빙 claim. claim 은 증빙 하나를 (userId, requestId) 하나에만 묶는 저장소를 흉내 낸다.
 const verifyPerUsePayment = jest.fn();
 const claimed = new Map();
-const claimRequestBillingEvidence = jest.fn(async (_env, { userId, requestId, evidenceIds }) => {
+const claimEvidence = async (_env, { userId, requestId, evidenceIds }) => {
   for (const id of evidenceIds) {
     const owner = claimed.get(id);
     if (owner && (owner.userId !== userId || owner.requestId !== requestId)) {
@@ -46,7 +46,8 @@ const claimRequestBillingEvidence = jest.fn(async (_env, { userId, requestId, ev
   }
   for (const id of evidenceIds) claimed.set(id, { userId, requestId });
   return { ok: true, claimed: evidenceIds.length };
-});
+};
+const claimRequestBillingEvidence = jest.fn(claimEvidence);
 jest.unstable_mockModule("../../worker/lib/nakshatra-paid-access.js", () => ({ verifyPerUsePayment, logPerUsePaymentProof: jest.fn() }));
 jest.unstable_mockModule("../../worker/lib/billing-evidence-claim.js", () => ({
   claimRequestBillingEvidence,
@@ -175,7 +176,9 @@ test.each([CELEB,DIRECT])('public %s accepts explicit pair and never spends or c
  verifyPerUsePayment.mockRejectedValue(new Error('must not spend'));claimRequestBillingEvidence.mockRejectedValue(new Error('must not claim'));
  const body=featureKey===CELEB?celebBody({profileId:'x1',requestId:''}):directBody({profileId:'x1',requestId:''});
  const result=await request(body);expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
- const expected=featureKey===CELEB?syn.buildAstroCelebSynastry({chart:OTHER_CHART,celebChart:OTHER_CHART,celeb:syn.findAstroSynastryCeleb(HANNI),lang:'ko'}):syn.buildAstroDirectSynastry({chart:OTHER_CHART,partnerChart:OTHER_CHART,partner:PARTNER,lang:'ko'});
+ // 결제 요청 번호가 없는 공개 계산은 새 계산이라 가장 새 판(4판)이다(worker/lib/compat-request-edition.js).
+ const options={temperamentFirst:true,myTimeKnown:true,partnerTimeKnown:true};
+ const expected=featureKey===CELEB?syn.buildAstroCelebSynastry({chart:OTHER_CHART,celebChart:OTHER_CHART,celeb:syn.findAstroSynastryCeleb(HANNI),lang:'ko'},options):syn.buildAstroDirectSynastry({chart:OTHER_CHART,partnerChart:OTHER_CHART,partner:PARTNER,lang:'ko'},options);
  expect(result.body.html).toBe(expected.html);expect(result.body.result).toEqual(expected.result);
  expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:16,hour:3,minute:0});
  expect((await request({...body,requestId:'another-paid-request',partner:featureKey===DIRECT?{...PARTNER,time:'09:11'}:undefined})).status).toBe(200);
@@ -186,3 +189,62 @@ test.each([{date:'invalid'},{timezone:99},{partner:{...PARTNER,time:'25:00'}},{p
 });
 test('unknown celebrity is rejected before calculation',async()=>{expect((await request(celebBody({celeb:{name:'unknown',birth:'2000-01-01'}}))).status).toBe(400);expect(swiss).not.toHaveBeenCalled();});
 test('astronomy failure remains retryable without leaked internals or a charge',async()=>{swiss.mockRejectedValue(new Error('private wasm path'));const result=await request(directBody());expect(result.status).toBe(503);expect(JSON.stringify(result)).not.toContain('private wasm');expect(verifyPerUsePayment).not.toHaveBeenCalled();});
+
+// 판 고정(3-2b1): 결과를 저장하지 않고 같은 requestId 로 다시 그리는 상품이라, 그 결제의 requestId 가 만들어진 때로 판을 정한다.
+describe("edition pinned by the payment request", () => {
+  const stampAt = (iso) => Date.parse(iso).toString(36) + "k2abcd";
+  // 무료 공개 기간(lib/payment/free-fortune-policy.mjs, 2027-02-13 까지)이 끝난 뒤 — 결제·claim 을 거치는 계정 경로를 본다.
+  const AFTER = "2027-03-01T00:00:00+09:00";
+  let nowSpy;
+  beforeEach(() => {
+    nowSpy = jest.spyOn(Date, "now").mockReturnValue(Date.parse(AFTER));
+    // 공개 경로 시험이 claim 을 거절하도록 바꿔 둔 구현을 되돌린다.
+    claimRequestBillingEvidence.mockImplementation(claimEvidence);
+  });
+  afterEach(() => { nowSpy.mockRestore(); });
+
+  test.each([CELEB, DIRECT])("%s: a request minted before edition 4 reopens with the sold copy, a later one with both temperaments first", async (featureKey) => {
+    const body = featureKey === CELEB ? celebBody : directBody;
+    paidBy(`ed-${featureKey}`);
+    const old = await request(body({ requestId: rid(featureKey, stampAt("2026-12-20T10:00:00+09:00")) }));
+    expect(old.status).toBe(200);
+    const sold = featureKey === CELEB
+      ? syn.buildAstroCelebSynastry({ chart: MY_CHART, celebChart: OTHER_CHART, celeb: syn.findAstroSynastryCeleb(HANNI), lang: "ko" })
+      : syn.buildAstroDirectSynastry({ chart: MY_CHART, partnerChart: OTHER_CHART, partner: PARTNER, lang: "ko" });
+    expect(old.body.html).toBe(sold.html);
+    expect(old.body.result).toEqual(sold.result);
+    expect(old.body.html).not.toContain("data-astro-synastry-temperament");
+
+    paidBy(`ed-new-${featureKey}`);
+    const freshId = rid(featureKey, stampAt("2027-01-02T10:00:00+09:00"));
+    const fresh = await request(body({ requestId: freshId }));
+    expect(fresh.status).toBe(200);
+    expect(fresh.body.html).toContain('data-astro-synastry-temperament="v4"');
+    // 같은 결제를 다시 열면 같은 글이다(새로고침·결제 복귀).
+    const again = await request(body({ requestId: freshId }));
+    expect(again.body.html).toBe(fresh.body.html);
+  });
+
+  test("a saved card without a birth hour never sets my houses from noon in edition 4", async () => {
+    paidBy("ed-p2");
+    const result = await request(directBody({ profileId: "p2", requestId: rid(DIRECT, stampAt("2027-01-02T10:00:00+09:00")) }));
+    expect(result.status).toBe(200);
+    expect(result.body.result.accuracyNotes.join(" ")).toContain("내 태어난 시각을 몰라 내 하우스는 쓰지 않았습니다");
+    expect(result.body.result.houseOverlay.partnerSunInMyHouse).toBe("-");
+  });
+
+  test("a partner left at the 12:00 default is read without partner houses; the old copy keeps its sentence", async () => {
+    paidBy("ed-noon");
+    const partner = { ...PARTNER, time: "12:00" };
+    const fresh = await request(directBody({ partner, requestId: rid(DIRECT, stampAt("2027-01-02T10:00:00+09:00")) }));
+    expect(fresh.body.result.accuracyNotes).not.toContain("하우스는 두 사람의 태어난 시각으로 계산했습니다.");
+    expect(fresh.body.result.houseOverlay.mySunInPartnerHouse).toBe("-");
+    paidBy("ed-noon-old");
+    const old = await request(directBody({ partner, requestId: rid(DIRECT, stampAt("2026-12-20T10:00:00+09:00")) }));
+    expect(old.body.result.accuracyNotes).toContain("하우스는 두 사람의 태어난 시각으로 계산했습니다.");
+    // 시각을 안다고 알린 12:00 은 그대로 읽는다.
+    paidBy("ed-noon-known");
+    const told = await request(directBody({ partner: { ...partner, timeKnown: true }, requestId: rid(DIRECT, stampAt("2027-01-02T11:00:00+09:00")) }));
+    expect(told.body.result.accuracyNotes).toContain("하우스는 두 사람의 태어난 시각으로 계산했습니다.");
+  });
+});

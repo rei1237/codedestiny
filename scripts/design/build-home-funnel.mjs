@@ -1,4 +1,5 @@
 import { renderReviewShell } from '../../js/public-reviews.mjs';
+import { renderFlowV2Home } from '../../lib/catalog/render-flow-v2-home.mjs';
 import { consultationStories, storyBenefits } from '../../lib/brand/consultation-stories.mjs';
 import { moonlightVideo } from '../../lib/marketing/moonlight-video.mjs';
 import { renderPassBenefits, passBenefitOffers, passPeriodValue } from '../../lib/marketing/pass-benefits.mjs';
@@ -296,6 +297,8 @@ vars.basicStories = picker.basicStories;
 vars.concernsFold = picker.concerns;
 vars.catalogChips = renderCatalogChips();
 vars.catalogSkeleton = renderCatalogSkeleton();
+// FLOW_V2 STEP 2 홈 상품 그리드. 플래그 off 면 빈 문자열이라 기존 홈과 같다.
+vars.flowV2Home = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry });
 vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES });
 
 // Mark the new comparison copy through the existing native locale contract.

@@ -20,7 +20,7 @@ test('public original synastry normalizes both calendars and never forwards purc
  for(const featureKey of ['compat-astro-synastry','compat-astro-direct-synastry']){
   const response=await read({birth,featureKey,profileId:'other',orderId:'paid',celeb:{name:'원본 목록',birth:'1990-01-01',chart:{}},partner:{name:'상대',birth:{...birth,date:{...birth.date,timeUnknown:true,hour:null,minute:null}}}},{},{handler:async request=>{
    const body=await request.json();assert.equal(body.date,'2023-03-22');assert.equal(body.time,'08:30');assert.equal(body.timezone,9);assert.equal(body.profileId,undefined);assert.equal(body.orderId,undefined);assert.equal(request.headers.get('Authorization'),null);
-   if(body.partner){assert.equal(body.partner.date,'2023-03-22');assert.equal(body.partner.time,'12:00');assert.equal(body.partner.gender,'F');assert.equal(body.partner.tzOffsetHours,9);}else assert.deepEqual(body.celeb,{name:'원본 목록',birth:'1990-01-01'});
+   if(body.partner){assert.equal(body.partner.date,'2023-03-22');assert.equal(body.partner.time,'12:00');assert.equal(body.partner.gender,'F');assert.equal(body.partner.tzOffsetHours,9);assert.equal(body.partner.timeKnown,false);}else assert.deepEqual(body.celeb,{name:'원본 목록',birth:'1990-01-01'});
    return new Response('original');
   }});assert.equal(await response.text(),'original');
  }
