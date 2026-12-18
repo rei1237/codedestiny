@@ -7,7 +7,7 @@ export function extractIfaEngine(html){
   }
   const table=between('const O = [','let busy=false;');
   const interpretation=between('function getInterp(l,r,cat){','async function cast(){');
-  const pattern=between('  const L=bits[0]+bits[1]*2','  buildPatternDisplay(bits);');
+  const pattern=between('  const L=oduIndex(bits.slice(0,4));','  buildPatternDisplay(bits);');
   const source=table+interpretation+pattern;
   if(/\b(?:window|document|globalThis|fetch|localStorage|sessionStorage|eval|Function)\b/u.test(source))throw new Error('The Ifa reading now requires a runtime dependency');
   // getInterp reads the eight marks from its enclosing cast, just as on the web.
