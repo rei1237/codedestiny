@@ -19,6 +19,8 @@ next: 앱인토스 20261218-24 검토 결과를 확인하고 승인 시 그 버�
 
 ## 지금 상태
 
+- 2026-12-18 13:58 KST 재확인(시작점 2c606da31e). 20261218-24는 검토 중으로 출시 버튼이 없고, 20261213-23이 현재 출시본이다. 콘솔은 결과를 영업일 기준 3~7일 내 이메일로 안내한다고 표시했다. 9,999원 관상 소모품만 노출, 다른 5건은 미노출. 운영 Worker 28337a787a와 제출본 4c33f5eb59의 관상 판매 설정·Worker 결제 코드에 차이가 없었다. node --test apps/toss/test/native-mayi.test.mjs apps/toss/test/purchase-recovery.test.mjs 모의 검사 119건 통과. 출시·실결제는 하지 않았다.
+
 - 2026-12-18 최종 운영 SHA 28337a787a0b12df55a83b5fa49120dcc47c1b4f. [추가 운영 배포](https://github.com/rei1237/codedestiny/actions/runs/50224630982)와 [해당 SHA CI](https://github.com/rei1237/codedestiny/actions/runs/50223722924) 성공. /api/version과 /version.json 일치. 390px 실제 운영에서 /physiognomy/ → 관상 테스트 선택하기 → 탐정실 정상 진입. 동물상 무료, 웹 심층 10,000원으로 양방향 전환 성공. 증빙은 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/live-web.png와 review-submitted-24.png이다.
 - 2차 운영에 포함된 커밋은 ca8c8ccc17, 9bd0474299, 6238614761, c057d66154, 13407da0e8, d2324c09aa, af0c34e235, fbf5b3b8c7, 4c33f5eb59, 2b2c95a666, 2eb6f50e36, 03dace935a, 40129466d8, 8d22c61d20, d8536ee855, 28337a787a. 스테이징 배포, 실결제, 별도 푸시, 스크린샷 자동 교체는 안 했다.
 
@@ -39,6 +41,8 @@ next: 앱인토스 20261218-24 검토 결과를 확인하고 승인 시 그 버�
 - 운영과 스테이징에 배포하지 않았다. 상품 등록 후에도 미노출과 신규 판매 차단을 유지했다. 실결제는 하지 않았다.
 
 ## 승인 상태
+
+2026-12-18 사용자 재확인 “앱인토스 20261218-24 검수 결과를 확인하고 승인됐다면 출시해서 심층 관상 9,999원 결제가 가능한지 확인해줘.”
 
 2026-12-18 추가 운영 승인 원문
 
