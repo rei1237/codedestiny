@@ -1,4 +1,8 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
+import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import {tossExpertResultHref} from "@/lib/fortune/toss-expert-result.mjs";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
@@ -1385,6 +1389,8 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
   const [consultation, setConsultation] = useState<Consultation | null>(null);
   const [directRecord,setDirectRecord]=useState(()=>paymentSurface === "toss" && typeof window !== "undefined" && Boolean(new URLSearchParams(window.location.search).get("cid")));
   const [checkingRecord,setCheckingRecord]=useState(directRecord);
+  const [webRecordId,setWebRecordId]=useState("");
+  const [checkingHistory,setCheckingHistory]=useState(paymentSurface !== "toss");
   const [retryRecord,setRetryRecord]=useState<{id:string;key:string;retryable:boolean}|null>(null);
   // 서버가 계산한 두 별의 근거 — 대기 화면이 실제 값을 단계별로 보여 준다.
   const [basis, setBasis] = useState<AnalysisBasis | null>(null);
@@ -1409,6 +1415,11 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
   });
   const { seed: profileSeed, seedVersion } = useAiProfileSeed({enabled:paymentSurface !== "toss"});
   const formTouchedRef = useRef(false);
+  useRestoreInput(paymentSurface !== "toss", FEATURE_KEY, "#sukuyo-consultation-form", { personA, personB }, restored => {
+    formTouchedRef.current = true;
+    setPersonA(restored.personA);
+    setPersonB(restored.personB);
+  });
 
   useEffect(()=>{
     if(paymentSurface !== "toss" || !draftOwner || typeof window === "undefined")return;
@@ -1468,6 +1479,8 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
 
   useEffect(() => {
     let cancelled = false; const ownerCurrent = captureDeliveryScope(), revision = tossCheckRevision.current;
+    const linkedRecord = new URLSearchParams(window.location.search).get("cid");
+    if (paymentSurface !== "toss" && linkedRecord) setWebRecordId(linkedRecord);
     const isCurrent = () => ownerCurrent() && (paymentSurface !== "toss" || revision === tossCheckRevision.current);
     void (async () => {
       if (submitLockRef.current) return;
@@ -1479,7 +1492,8 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
         tossCheckRevision.current++;pendingGenerationRef.current=null;setConsultation(null);setRecentList([]);setResultOpen(false);setRetryRecord(null);setCheckingRecord(false);setError(sukuyoErrorText(denied,"toss"));return;
       }
       if (Array.isArray(data.consultations)) setRecentList(data.consultations);
-      const cid = data.pendingSessionId || new URLSearchParams(window.location.search).get("cid");
+      const cid = paymentSurface === "toss" ? data.pendingSessionId || linkedRecord : linkedRecord || data.pendingSessionId;
+      setCheckingHistory(false);
       if (cid) void loadRecentConsultation(cid);
     })();
     return () => { cancelled = true; };
@@ -1547,6 +1561,7 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
     const isCurrent=()=>ownerCurrent()&&(paymentSurface !== "toss" || revision===tossCheckRevision.current);
     submitLockRef.current = true;
     if(paymentSurface === "toss"){setConsultation(null);setResultOpen(false);setRetryRecord(null);setCheckingRecord(true);setError("");}
+    else { setWebRecordId(id); setCheckingRecord(true); setError(""); }
     try {
       const response = await authFetch(`/api/sukuyo-compatibility-ai/result?id=${encodeURIComponent(id)}`);
       const data = await response.json().catch(() => ({})) as StartResult;
@@ -1563,7 +1578,7 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
       if (data.consultation) { setConsultation(data.consultation); rememberConsultationUrl(id); }
       if (response.status === 202) await startConsultation(data.idempotencyKey || data.consultation?.idempotencyKey || submitKeyRef.current || makeIdempotencyKey(), {}, true, { resumeSessionId: id });
     } catch (error) { if (isCurrent()) { const code=error instanceof Error?error.message:"NETWORK_ERROR";if(paymentSurface === "toss"){setConsultation(null);setResultOpen(false);pendingGenerationRef.current=null;}setError(paymentSurface === "toss"?sukuyoErrorText(code,"toss"):code);setPhase("idle"); } }
-    finally { if (ownerCurrent()) {submitLockRef.current = false;if(paymentSurface === "toss")setCheckingRecord(false);} }
+    finally { if (ownerCurrent()) {submitLockRef.current = false;setCheckingRecord(false);} }
   }
 
   useEffect(() => {
@@ -2011,13 +2026,16 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
           </div>
         </aside>
 
-        {clientReady && <section className={`${styles.workPanel}${!consultation ? ` ${styles.workPanelWithCta}` : ""}`}>
+        {clientReady && <section id="sukuyo-consultation-form" ref={focusStoryStart} className={`${styles.workPanel}${!consultation ? ` ${styles.workPanelWithCta}` : ""}`}>
           {paymentSurface === "toss" && directRecord && !consultation ? (
             <div className={styles.panelHeader}>
               <h2>결제한 상담 확인</h2>
               {checkingRecord||busy?<p role="status">주문과 상담 상태를 확인하고 있어요.</p>:retryRecord?.retryable?<><p>상담 생성이 멈췄어요. 기존 주문으로 다시 이어갈 수 있어요.</p><button type="button" className={styles.primaryButton} onClick={()=>void retrySavedConsultation()}>기존 상담 다시 만들기</button></>:retryRecord?<><p>상담 확인이 필요해요. 추가 결제하지 말고 고객센터에 문의해 주세요.</p><a href="/support/">고객지원 열기</a></>:<><p role="alert">{error||"상담을 확인하지 못했어요. 추가 결제하지 말고 기록 보관함을 확인해 주세요."}</p><button type="button" onClick={()=>{const id=new URLSearchParams(window.location.search).get("cid");if(id)void loadRecentConsultation(id);}}>다시 확인하기</button></>}
               <a href="/records/">기록 보관함 열기</a>
             </div>
+          ) : paymentSurface !== "toss" && !consultation && (webRecordId || retryHold) ? (
+            <ExistingOrder writing={busy} needsAttention={Boolean(error || retryHold)}
+              onRefresh={error && webRecordId && !checkingRecord && !busy && !retryHold ? () => void loadRecentConsultation(webRecordId) : undefined} />
           ) : !consultation ? (
             <>
               <div className={styles.panelHeader}>
@@ -2052,13 +2070,18 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
                 </div>
               </div>
 
+              {checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : <>
+              {paymentSurface !== "toss" && locale === "ko" && <PurchaseSummary compact featureKey={FEATURE_KEY}
+                service="숙요점 궁합" readers={["서한비"]} receives={["두 사람의 본명숙과 관계의 특징, 서로에게 맞는 거리와 대화법"]}
+                before={[{ label: "나", value: birthSummary(personA, false) }, { label: "상대", value: birthSummary(personB, false) }]} />}
               <div className={styles.actions}>
-                {paymentSurface === "toss" ? !recoverPurchase && TossPrice && <TossPrice onPrice={setTossPrice}/> : <PriceBadge featureKey="sukuyo-compatibility-ai" prefix="상담 이용 가격 " className={styles.priceBadgeInline} />}
+                {paymentSurface === "toss" ? !recoverPurchase && TossPrice && <TossPrice onPrice={setTossPrice}/> : locale !== "ko" && <PriceBadge featureKey="sukuyo-compatibility-ai" prefix="상담 이용 가격 " className={styles.priceBadgeInline} />}
                 <button type="button" className={styles.primaryButton} onClick={handleSubmit} disabled={busy || !bothComplete || (paymentSurface === "toss" && !recoverPurchase && !tossPrice && !pendingGenerationRef.current)}>
                   {busy ? <Loader2 size={18} className={styles.spin} /> : <Sparkles size={18} />}
                   {recoverPurchase?"결제한 상담 이어가기":"두 사람의 인연 읽기"}
                 </button>
               </div>
+              </>}
               <p className={styles.ctaNote}>
                 {paymentSurface === "toss" && <span>AI가 작성한 상담 결과예요.</span>}
                 <span>태어난 시간은 필요하지 않습니다.</span>
@@ -2184,6 +2207,12 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
                   onClick={() => {
                     setConsultation(null);
                     setResultOpen(false);
+                    if (paymentSurface !== "toss") {
+                      setWebRecordId("");
+                      const url = new URL(window.location.href);
+                      url.searchParams.delete("cid");
+                      window.history.replaceState(window.history.state, "", url);
+                    }
                     submitKeyRef.current = ""; pendingGenerationRef.current = null;
                   }}
                 >
@@ -2202,6 +2231,8 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
               {phaseText && <span><HeartHandshake size={16} /> {phaseText}</span>}
               {!phaseText && notice && <span>{notice}</span>}
               {error && <span>{error}</span>}
+              {paymentSurface !== "toss" && !webRecordId && error === sukuyoErrorText("LOGIN_REQUIRED", paymentSurface) &&
+                <InputLogin featureKey={FEATURE_KEY} value={{ personA, personB }} />}
             </div>
           )}
           {retryHold && paymentSurface !== "toss" && (

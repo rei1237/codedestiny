@@ -1,4 +1,6 @@
 "use client";
+import { focusStoryStart, isStoryStart } from "@/app/consultations/story-start";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import {hasPlayingSoundtrack,registerSoundtrack} from '@/lib/soundtrack-session';
 import MasterRoomScene from '@/app/components/expert-consulting/MasterRoomScene';
 import {readGuideQuestion} from "@/lib/fortune/guide-handoff";
@@ -91,7 +93,7 @@ import {
 } from "./data/form-copy";
 import type { NeoWarRoomEmotionState } from "./data/sprite-states";
 import styles from "./neo-operation-room.module.css";
-import { ZiweiBirthTimeRequired } from "@/app/components/ziwei/ZiweiBirthTimeNotice";
+import { ZiweiBirthTimeRequired, ZiweiBirthTimeStatement } from "@/app/components/ziwei/ZiweiBirthTimeNotice";
 import MasterProfile from "@/components/fortune/MasterProfile";
 import { masterProfiles } from "@/components/fortune/master-profiles";
 
@@ -1465,25 +1467,24 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
   useEffect(() => {
     const audio = bgmAudioRef.current;
     const releaseSound = audio && registerSoundtrack(audio, () => setBgmEnabled(false));
-    let shouldOpenPrologue = false;
+    const shouldOpenPrologue = new URLSearchParams(window.location.search).get("neoPrologue") === "replay";
     try {
-      const search = new URLSearchParams(window.location.search);
       const savedPrologueSeen = window.localStorage.getItem(NEO_STRATEGY_PROLOGUE_SEEN_KEY) === "true";
-      const forceReplay = search.get("neoPrologue") === "replay";
       setHasSeenPrologue(savedPrologueSeen);
-      shouldOpenPrologue = forceReplay;
     } catch {
-      shouldOpenPrologue = false;
+      setHasSeenPrologue(false);
     }
     setDialogueSeed(Math.floor(Math.random() * 9973));
     setEntryRevision(shouldOpenPrologue ? NEO_OPERATION_ROOM_ENTRY_REVISION : "");
-    const seed = paymentSurface === "toss" ? "" : guideSeed.current || readGuideQuestion();
+    const seed = paymentSurface === "toss" || shouldOpenPrologue ? "" : guideSeed.current || readGuideQuestion();
     guideSeed.current = seed;
-    if (seed) { setQuestion(seed); setEntryRevision(NEO_OPERATION_ROOM_ENTRY_REVISION); }
-    setHasEnteredWarRoom(Boolean(seed) || shouldOpenPrologue);
-    setHasCompletedPrologue(Boolean(seed));
+    const direct = isStoryStart("neo");
+    if (seed) setQuestion(seed);
+    if (seed || direct) setEntryRevision(NEO_OPERATION_ROOM_ENTRY_REVISION);
+    setHasEnteredWarRoom(Boolean(seed) || direct || shouldOpenPrologue);
+    setHasCompletedPrologue(Boolean(seed) || direct);
     setPrologueStep(0);
-    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (!direct) window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     if (audio) audio.volume = NEO_WAR_ROOM_BGM_TRACK.volume;
     try {
       const savedPreference = window.localStorage.getItem(NEO_WAR_ROOM_BGM_STORAGE_KEY);
@@ -2370,7 +2371,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
       {showCommandDeck ? (
       <>
 
-      <form data-moonlit-form="" id="neo-operation-command-deck" className={styles.commandDeck} data-entered="true" onSubmit={handleSubmit}>
+      <form data-moonlit-form="" ref={focusStoryStart} id="neo-operation-command-deck" className={styles.commandDeck} data-entered="true" onSubmit={handleSubmit}>
         <NeoWarRoomAssetImage
           asset={neoWarRoomAssets.decor.asset1}
           alt=""
@@ -2536,6 +2537,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                 <h2 id="neo-profile-title">{formCopy["birthInfo.title"]}</h2>
               </div>
               <p className={styles.sectionCopy}>{formCopy["birthInfo.sectionCopy"]}</p>
+              {method === "ziwei" && !birthState.birth.birthTimeUnknown && <ZiweiBirthTimeStatement className={styles.sectionCopy} />}
               {ProfilePicker && <ProfilePicker calendarMode="lunar" onSelect={seed=>{resetPendingFlow();setLastCommandChoice(null);const birth:NeoWarRoomBirthInput=({name:seed.name || "",gender:seed.gender === "male" || seed.gender === "female" ? seed.gender : "",birthDate:seed.birthDate || "",birthTime:seed.birthTime || "",birthTimeUnknown:Boolean(seed.birthTimeUnknown),calendarType:seed.calendarType || "solar",city:seed.city || "",country:seed.country || "",timezone:seed.timezone || "",latitude:seed.latitude || "",longitude:seed.longitude || ""});historySelection.current = seed.profileId ? {profileId:seed.profileId,birth} : null;setBirthState(previous=>({...previous,profileMode:"manual",hasSavedProfile:true,savedBirth:birth,birth}));}} />}
               <div className={styles.profileModeGrid} role="group" aria-label={formCopy["birthInfo.modeGroupAria"]}>
                 <button
@@ -2631,7 +2633,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                     onChange={(event) => updateBirthInput("timezone", event.target.value)}
                   />
                 </label>
-                <label className={styles.checkField}>
+                {method !== "ziwei" && <label className={styles.checkField}>
                   <input
                     type="checkbox"
                     checked={birthState.birth.birthTimeUnknown}
@@ -2639,9 +2641,9 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                     onChange={(event) => updateBirthInput("birthTimeUnknown", event.target.checked)}
                   />
                   {formCopy["birthInfo.birthTimeUnknown"]}
-                </label>
+                </label>}
               </div>
-              {method === "ziwei" && birthState.birth.birthTimeUnknown ? <ZiweiBirthTimeRequired className={styles.sectionCopy} /> : null}
+              {method === "ziwei" && birthState.birth.birthTimeUnknown ? <ZiweiBirthTimeRequired className={styles.sectionCopy} onUnknownCleared={busy ? undefined : () => updateBirthInput("birthTimeUnknown", false)} /> : null}
               {compatAvailable ? (
                 <div className={styles.partnerBlock}>
                   <strong>{formCopy["partner.title"]}</strong>
@@ -2823,6 +2825,12 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
             ) : null}
 
             {showLaunchConfirm ? (
+            <>
+            {paymentSurface === "web" && dialogueLocale === "ko" && !busy &&
+              <PurchaseSummary compact featureKey={FEATURE_KEY} priceLabel={displayConsultPriceLabel || "가격 확인 중"}
+                service="네오의 팩폭 전략실" readers={["네오"]} receives={["지금의 판세와 실행할 작전, 다시 점검할 기준"]}
+                before={[{ label: "나", value: birthSummary(birthState.birth) },
+                  ...(compatActive ? [{ label: "상대", value: birthSummary(partnerState.birth) }] : [])]} />}
             <div id="neo-operation-launch" className={styles.startRow}>
               <NeoWarRoomAssetImage
                 asset={neoWarRoomAssets.decor.asset1}
@@ -2858,6 +2866,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                 {formCopy["launchConfirm.hint"]}
               </p>}
             </div>
+            </>
             ) : null}
 
             {operationReady ? (

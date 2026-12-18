@@ -1,4 +1,7 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
@@ -2283,9 +2286,14 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
   const latestOpenedResultRef = useRef("");
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== "toss"});
   const formTouchedRef = useRef(false);
+  useRestoreInput(paymentSurface !== "toss", FEATURE_KEY, "#karma-destiny-consultation", form, restored => {
+    formTouchedRef.current = true;
+    setForm(restored);
+  });
 
   // 서버에서 프로필 카드가 뒤늦게 도착해도, 사용자가 입력을 시작하기 전이라면 폼에 반영
   const [recoveryEpoch, setRecoveryEpoch] = useState(0);
+  const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
   const captureOwner = usePaidDeliveryScope(() => { setMessages([]); setSessionId(""); setIntegratedResult(null); setSummaryCards(null); setError(""); setNotice(""); startLockRef.current = false; if(paymentSurface === "toss"){setForm(defaultForm());setTossLeapMonth(false);idempotencyKeyRef.current=createIdempotencyKey();} setRecoveryEpoch(value => value + 1); });
   useEffect(() => {
     if (paymentSurface === "toss") return;
@@ -2297,6 +2305,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
         const pending = await response.json().catch(() => ({}));
         if (isCurrent() && response.ok && pending.sessionId && ["generating", "partial", "delivery_pending"].includes(pending.status)) window.location.replace(`/karma-destiny-ai/result?sessionId=${encodeURIComponent(pending.sessionId)}`);
       } catch { /* The saved report remains available for the next lifecycle event. */ }
+      finally { if (isCurrent()) setCheckingHistory(false); }
     };
     void restore(); window.addEventListener("online", restore); document.addEventListener("visibilitychange", restore);
     window.addEventListener("pageshow", restore); window.addEventListener("focus", restore);
@@ -2668,7 +2677,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
       {clientReady && <>
       {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <div style={{width:"100%",maxWidth:540,margin:"24px auto",position:"relative",zIndex:1,textAlign:"left",color:"#463a31",background:"#eee7dc",borderRadius:12}}><CraftedProductDisclosure featureKey="karma-destiny-ai-consultation" summaryLabel="붉은 실 · 운명의 업 상담 상세 안내" /></div>}
       <section className="kdai-workspace">
-        <form data-moonlit-form="" id="karma-destiny-consultation" className="kdai-form kdai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
+        <form data-moonlit-form="" ref={focusStoryStart} id="karma-destiny-consultation" className="kdai-form kdai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
           <div className="kdai-panel-title kdai-panel-title--split">
             <div>
               <CalendarDays size={18} />
@@ -2774,6 +2783,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
 
           {notice && <p className="kdai-notice">{notice}</p>}
           {error && <p className="kdai-error">{error}</p>}
+          {paymentSurface !== "toss" && error === copy.loginRequiredMessage && <InputLogin featureKey={FEATURE_KEY} value={form} />}
           {/* 프리미엄 상담이 무엇을 사는지 숫자로 밝힌다. 값은 worker/routes/karma-destiny-ai.js 의
               INITIAL_CONSULTATION_MIN_LENGTH·PREMIUM_CHAPTERS·PREMIUM_REINFORCEMENT_MAX_ATTEMPTS
               가 실제로 강제하는 계약이다. */}
@@ -2785,13 +2795,18 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
             valueClassName="kdai-deliverable__value"
             noteClassName="kdai-deliverable__note"
           />}
+          {checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : <>
           <div className="flex items-center justify-end">
-            {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="karma-destiny-ai-consultation" onPrice={price.onPrice}/> : <PriceBadge featureKey="karma-destiny-ai-consultation" prefix={copy.priceLabelPrefix} />}
+            {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="karma-destiny-ai-consultation" onPrice={price.onPrice}/> : locale === "ko" ? (
+              <PurchaseSummary compact featureKey={FEATURE_KEY} service="운명의 업" readers={["서한비", "네오"]}
+                before={[{ label: "상담 대상", value: birthSummary(form) }]} receives={["되풀이하는 선택과 다음에 바꿀 행동"]} />
+            ) : <PriceBadge featureKey="karma-destiny-ai-consultation" prefix={copy.priceLabelPrefix} />}
           </div>
           <button className="kdai-primary" type="submit" disabled={isBusy || !price.canStart}>
             {isBusy ? <Loader2 size={18} className="kdai-spin" /> : <WalletCards size={18} />}
             <span>{isBusy ? copy.submitBusyLabel : copy.submitCta}</span>
           </button>
+          </>}
         </form>
 
         <section className="kdai-result kdai-panel" aria-live="polite">

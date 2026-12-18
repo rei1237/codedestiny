@@ -1,4 +1,5 @@
 "use client";
+import { focusStoryStart } from "@/app/consultations/story-start";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
 import type {TossTeaPriceComponent} from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
@@ -1982,6 +1983,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const formTouchedRef = useRef(false);
   const pendingGenerationRef = useRef<{ payload: Record<string, unknown>; key: string; access: Record<string, unknown> } | null>(null);
   const [discoveryEpoch, setDiscoveryEpoch] = useState(0);
+  const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
   const captureDeliveryScope = usePaidDeliveryScope(() => {
     setResultUrl(""); setResultOpenMessage(""); setPhase("idle");
     pendingGenerationRef.current = null;
@@ -2004,7 +2006,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
       if (["partial", "generating", "delivery_pending"].includes(payload.status || "")) {
         pendingGenerationRef.current = { payload: { resumeSessionId: payload.sessionId }, key: payload.requestId || payload.sessionId, access: {} };
       }
-    }).catch(() => { if (alive && isCurrent() && !startLockRef.current && paymentSurface === "toss") { setResultUrl(""); setResultOpenMessage(""); } });
+    }).catch(() => { if (alive && isCurrent() && !startLockRef.current && paymentSurface === "toss") { setResultUrl(""); setResultOpenMessage(""); } })
+      .finally(() => { if (alive && isCurrent()) setCheckingHistory(false); });
     return () => { alive = false; };
   }, [captureDeliveryScope, discoveryEpoch, paymentSurface]);
 
@@ -2453,7 +2456,12 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         )}
 
         <div className={styles.formLayout}>
-          <form data-moonlit-form="" onSubmit={event=>{if(price.confirm(event,Boolean(pendingGenerationRef.current)))void handleSubmit(event);}} id={FORM_ANCHOR_ID} className={styles.entryForm}>
+          <form data-moonlit-form="" ref={focusStoryStart} onSubmit={event=>{if(price.confirm(event,Boolean(pendingGenerationRef.current)))void handleSubmit(event);}} id={FORM_ANCHOR_ID} className={styles.entryForm}>
+            {!busy && resultUrl && paymentSurface !== "toss" && (
+              <a href={resultUrl} className="mb-3 inline-flex min-h-12 items-center font-semibold underline underline-offset-4">
+                {pendingGenerationRef.current ? "작성 중인 상담 이어보기" : "지난 상담 결과 다시 보기"}
+              </a>
+            )}
             <div
               key={busy ? "busy" : activeStep.id}
               className={busy ? styles.stepEnter : `${styles.stepEnter} rounded-lg border border-[var(--ls-line)] bg-[var(--ls-surface)] p-5 sm:p-7`}
@@ -2600,7 +2608,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                     {copy.nextStepLabel}
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
                   </button>
-                ) : (
+                ) : checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : (
                   <button
                     key="submit-step"
                     type="submit"
@@ -2610,11 +2618,11 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                     {busy
                       ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       : <Heart className="h-4 w-4 fill-current" aria-hidden="true" />}
-                    {busy ? phaseText : copy.submitCta}
+                    {busy ? phaseText : paymentSurface !== "toss" && pendingGenerationRef.current ? "기존 상담 이어서 작성하기" : copy.submitCta}
                   </button>
                 )}
               </div>
-              {step === LAST_STEP && !busy && (
+              {step === LAST_STEP && !busy && !checkingHistory && (paymentSurface === "toss" || !pendingGenerationRef.current) && (
                 <div className="mt-3 flex items-center justify-end border-t border-[var(--ls-line)] pt-3">
                   {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="love-secret-ai-consultation" onPrice={price.onPrice}/> : <PriceBadge
                     featureKey="love-secret-ai-consultation"

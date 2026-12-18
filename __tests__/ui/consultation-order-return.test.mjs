@@ -30,7 +30,9 @@ for (const [entry, prefix, product] of products) {
     const mod = {exports:{}};
     new Function('require','module','exports',bundle.outputFiles[0].text)(require, mod, mod.exports);
     const id = prefix + '-' + 'a'.repeat(32);
-    const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost/'+product+'/?orderId='+id});
+    const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost/'+product+'/?orderId='+id, pretendToBeVisual:true});
+    const scrolled = [];
+    dom.window.HTMLElement.prototype.scrollIntoView = function() { scrolled.push(this); };
     const calls = [];
     globalThis.window = dom.window;
     globalThis.document = dom.window.document;
@@ -44,6 +46,11 @@ for (const [entry, prefix, product] of products) {
     const root=createRoot(document.querySelector('#root'));
     try {
       await React.act(async()=>root.render(React.createElement(mod.exports.default)));
+      await new Promise(resolve => dom.window.requestAnimationFrame(resolve));
+      const panel = document.querySelector(prefix === 'ne' ? '#my-report' : 'section[aria-labelledby="beauty-owned"]');
+      assert.ok(panel);
+      assert.equal(document.activeElement, panel);
+      assert.ok(scrolled.includes(panel));
       assert.deepEqual(calls,[['/api/'+product+'/status',id],['/api/'+product+'/read',id]]);
       assert.ok(document.body.textContent.includes('saved-order-body'));
       if (prefix === 'ne') {

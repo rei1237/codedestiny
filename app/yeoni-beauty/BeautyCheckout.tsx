@@ -1,4 +1,5 @@
 'use client';
+import { focusStoryStart } from "@/app/consultations/story-start";
 import { SAME_DAY_DELIVERY, SAME_DAY_NOTICE } from '@/lib/consultation-delivery.mjs';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -15,7 +16,7 @@ import styles from '../dev/yeoni-beauty/preview.module.css';
 type Terms = NonNullable<ReturnType<typeof resolveYeoniBeautySaleTerms>>;
 type Method = typeof BEAUTY_PAYMENT_METHODS[number];
 type Quote = { amount: number; currency: string; providedWithinMinutes: number | null; deliveryRule?: string; retention: string; version: string; processorNoticeVersion: string; method: Method; monthlyCost: number };
-type Prepared = { id: string; quote: Quote; preferences: string[]; channel?: DirectPayMethodId };
+type Prepared = { id: string; quote: Quote; preferences: string[]; profile: string; channel?: DirectPayMethodId };
 type Profile = { profileId: string; name?: string };
 const methods: Record<Method, string> = { single_purchase: '단건 결제', membership_pass: '이용권', moonlight_stone: '월정석' };
 const owner = () => {
@@ -60,6 +61,15 @@ async function payDirect(prepared: Prepared, isCurrentOwner: () => boolean) {
 }
 
 export default function BeautyCheckout({ terms }: { terms: Terms }) {
+  const [start, setStart] = useState(false);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('orderId') || '';
+    setStart(!YEONI_BEAUTY_ORDER_ID.test(id));
+  }, []);
+  return start ? <BeautyIntake terms={terms} /> : null;
+}
+
+function BeautyIntake({ terms }: { terms: Terms }) {
   const auth = useAuthStore();
   const account = String(auth.user?.id || auth.user?._id || auth.user?.userId || '');
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -116,7 +126,9 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
         && data.quote?.version === terms.policyVersion && data.quote?.retention === terms.retention
         && data.quote?.processorNoticeVersion === terms.processorNoticeVersion && data.quote?.currency === 'KRW'
         && data.quote?.deliveryRule === terms.deliveryRule && data.quote?.providedWithinMinutes === terms.providedWithinMinutes && data.quote?.amount === product.priceKRW) {
-        setPrepared({ id: data.id, quote: data.quote, preferences: describeBeautyPreferences(input), channel });
+        const index = profiles.findIndex(profile => profile.profileId === fields.get('profileId'));
+        const profile = profiles[index]?.name || (index >= 0 ? `프로필 ${index + 1}` : '선택한 사주 프로필');
+        setPrepared({ id: data.id, quote: data.quote, preferences: describeBeautyPreferences(input), profile, channel });
       } else {
         setMessage(data.code?.startsWith('PRODUCT_SALE_') ? '지금은 새 주문을 받지 않아요.' : '오행을 확인할 수 있는 프로필과 주문 내용을 다시 확인해 주세요.');
       }
@@ -144,10 +156,10 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
     } finally { lock.current = false; setBusy(false); }
   }
 
-  return <section id="beauty-order" className={styles.panel} aria-labelledby="beauty-order-title">
+  return <section id="beauty-order" ref={focusStoryStart} className={styles.panel} aria-labelledby="beauty-order-title">
     <h2 id="beauty-order-title">내 취향으로 시작하기</h2>
     {!auth.authReady ? <p role="status">로그인을 확인하고 있어요.</p>
-      : !auth.isAuthenticated ? <a className={styles.primary} href="/login/?next=%2Fyeoni-beauty%2F">로그인하고 시작하기</a>
+      : !auth.isAuthenticated ? <a className={styles.primary} href="/login/?next=%2Fyeoni-beauty%2F%23beauty-order">로그인하고 시작하기</a>
       : !loaded ? <p role="status">저장된 사주 프로필을 불러오고 있어요.</p>
       : profileError ? <p role="alert">프로필을 불러오지 못했어요. 화면을 새로고침해 주세요.</p>
       : profiles.length === 0 ? <p>먼저 <a href="/profile/">사주 프로필을 등록</a>해 주세요.</p>
@@ -174,6 +186,7 @@ export default function BeautyCheckout({ terms }: { terms: Terms }) {
       <h3 ref={review} tabIndex={-1}>주문 내용 확인</h3>
       <dl>
         <div><dt>상품</dt><dd>{product.title}</dd></div>
+        <div><dt>상담 대상</dt><dd>{prepared.profile}</dd></div>
         <div><dt>선택 내용</dt><dd>{prepared.preferences.join(' · ')}</dd></div>
         <div><dt>결제 수단</dt><dd>{prepared.channel && prepared.quote.method === 'single_purchase' ? `단건 결제 · ${checkoutEntry.directPayMethodLabel(prepared.channel)}` : methods[prepared.quote.method]}</dd></div>
         <div><dt>이번 주문</dt><dd>{prepared.quote.method === 'single_purchase' ? `${won.format(prepared.quote.amount)}원`

@@ -1,4 +1,5 @@
 "use client";
+import { focusStoryStart } from "@/app/consultations/story-start";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
@@ -87,6 +88,9 @@ interface CodexBirthGateProps {
   error: string;
   /** 결제 버튼 옆 금액 배지 — 상위가 현재 모드의 PriceBadge 를 넣는다 */
   priceSlot?: React.ReactNode;
+  purchaseSummary?: React.ReactNode;
+  awaitingOrder?: boolean;
+  continuing?: boolean;
   /** 화면 최상단 프리미엄 상품 요약(배지 + 금액) */
   headerSlot?: React.ReactNode;
   /** 모바일 하단 고정 CTA — 상위가 현재 모드로 구성해 넣는다 */
@@ -102,6 +106,9 @@ export default function CodexBirthGate({
   busyLabel,
   error,
   priceSlot,
+  purchaseSummary,
+  awaitingOrder,
+  continuing,
   headerSlot,
   floatingCta,
 }: CodexBirthGateProps) {
@@ -160,7 +167,7 @@ export default function CodexBirthGate({
     // 위쪽이 잘려 아래 결제 버튼까지 스크롤로 닿지 못한다.
     // 오버레이는 자체 스크롤이라 body padding 이 닿지 않는다 — 하단 고정 바(+전역 모바일
     // 네비 --cd-mnav-offset) 높이만큼 직접 비운다. 안 그러면 마지막 입력이 바에 가린다.
-    <section data-moonlit-form=""
+    <section data-moonlit-form="" id="codex-birth" ref={focusStoryStart}
       className="flex min-h-[100svh] flex-col justify-start pt-16"
       style={{ paddingBottom: "calc(var(--cd-mnav-offset, 0px) + 104px)" }}
       aria-label={copy.birthGateAriaLabel}
@@ -458,12 +465,14 @@ export default function CodexBirthGate({
         {/* 결제가 붙은 버튼이다 — 누르기 전에 금액이 버튼 안에서 보여야 한다.
             문구는 "결과 보기" 하나로 유지한다(가격은 priceSlot 이 서버에서 읽어 온다). */}
         <CodexReveal index={4} className="mt-12 flex flex-col items-center gap-5">
-          {promiseKo && !native ? (
+          {awaitingOrder ? <p role="status">{promiseKo ? "기존 주문을 확인하고 있어요." : busyLabel}</p> : <>
+          {!continuing && purchaseSummary}
+          {!continuing && promiseKo && !native ? (
             <p className="max-w-[36ch] text-center leading-7" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>{PAID_DELIVERY_PROMISE}</p>
           ) : null}
           <button type="button" onClick={onSubmit} disabled={busy||Boolean(native&&!native.ready)} className={styles.cta}>
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-            {busy ? busyLabel : (
+            {busy ? busyLabel : continuing ? copy.libraryContinue : (
               <>
                 {priceSlot}
                 <span aria-hidden="true">·</span>
@@ -471,9 +480,10 @@ export default function CodexBirthGate({
               </>
             )}
           </button>
-          <p className={`${styles.numeral} text-[0.75rem]`} style={{ letterSpacing: "0.14em", color: "var(--codex-gold-dim)" }}>
+          {!continuing && <p className={`${styles.numeral} text-[0.75rem]`} style={{ letterSpacing: "0.14em", color: "var(--codex-gold-dim)" }}>
             {native?"토스 단건 결제":copy.paymentDisclosure}
-          </p>
+          </p>}
+          </>}
         </CodexReveal>
       </div>
 

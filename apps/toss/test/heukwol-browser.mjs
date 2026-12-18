@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const origin='http://127.0.0.1:'+Number(process.env.TOSS_TEST_PORT||4329);
+const output=process.env.TOSS_STORY_EVIDENCE;
+if(output)await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:'chrome'});
 const context=await browser.newContext({viewport:{width:360,height:740},isMobile:true,serviceWorkers:'block'});
 context.setDefaultTimeout(90000);
@@ -13,15 +16,62 @@ try{
   await enter(page);
   await page.getByRole('link',{name:'토스로 로그인하기'}).click();
   await page.getByRole('button',{name:'토스로 로그인하기'}).click();
+  await page.getByText(/성별 또는 태어난 시각이 빠져 있어요/).waitFor();
+  assert.equal(await page.getByRole('button',{name:'상담 시작하기'}).count(),0);
   await page.getByRole('button',{name:'새 프로필 만들기'}).click();
   const form=page.locator('form').filter({has:page.locator('input[name=name]')});
+  assert.equal(await form.getByText(/시간 미상|시각 미상|영냥이/).count(),0);
   await form.locator('input[name=name]').fill('모의 생시');
+  await form.locator('select[name=gender]').selectOption('F');
   await form.locator('input[name=date]').fill('19900101');
-  await form.getByPlaceholder('08:35').fill('0835');
+  await form.getByPlaceholder(/14:30/).fill('0835');
+  assert.equal(await form.locator('input[name=time]').inputValue(),'08:35');
+  for(const width of [320,360,390,430,1280]){
+    await page.setViewportSize({width,height:740});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'birth input overflow '+width);
+    if(output)await page.screenshot({path:output+'/toss-birth-'+width+'.png',fullPage:true});
+  }
+  // Simulate the reduced visual viewport while a numeric keyboard is open.
+  await page.setViewportSize({width:320,height:410});
+  const time= form.getByPlaceholder(/14:30/);
+  await time.focus();await time.scrollIntoViewIfNeeded();
+  const box=await time.boundingBox();
+  assert.ok(box&&box.y>=0&&box.y+box.height<=411&&box.x>=0&&box.x+box.width<=321);
+  await page.setViewportSize({width:360,height:740});
   await form.locator('button[type=submit]').click();
   await form.waitFor({state:'hidden'});
+  const summary=page.locator('[data-purchase-summary]');
+  await summary.getByText(/모의 생시.*여성.*양력.*1990-01-01.*08:35/).waitFor();
+  const savedId=await page.getByLabel('상담할 프로필').inputValue();
+  await page.getByRole('button',{name:'출생 정보 수정하기'}).click();
+  await form.getByPlaceholder(/14:30/).fill('1430');
+  await form.locator('button[type=submit]').click();
+  await summary.getByText(/모의 생시.*14:30/).waitFor();
+  assert.equal(await page.getByLabel('상담할 프로필').inputValue(),savedId);
   await page.getByLabel('어떤 일을 겪었고, 무엇이 걱정되나요?').fill('이직을 고민하면서 올해 조심할 일을 알고 싶어요.');
-  await page.getByRole('button',{name:'상담 시작하기'}).click();
+  const order=page.getByRole('button',{name:'상담 시작하기'});
+  await order.scrollIntoViewIfNeeded();
+  if(output)await page.screenshot({path:output+'/toss-confirm-360.png'});
+  // Disconnect just after the simulated store grant. A retry may only verify that same receipt.
+  await page.evaluate(()=>{
+    const mock=window.fetch;
+    let fail=true;
+    window.__reviewPaths=[];
+    window.fetch=(input,init)=>{
+      const url=new URL(input instanceof Request?input.url:input,location.href);
+      if(url.pathname.includes('/native/heukwol/'))window.__reviewPaths.push(url.pathname);
+      if(fail&&url.pathname.includes('/native/heukwol/intents/')){
+        fail=false;return Promise.reject(new TypeError('Offline after mock grant'));
+      }
+      return mock(input,init);
+    };
+  });
+  await order.click();
+  const retry=page.getByRole('button',{name:'같은 주문 다시 확인하기'});
+  await retry.waitFor();
+  assert.equal(await order.count(),0);
+  assert.equal(await page.evaluate(()=>window.__reviewPaths.filter(path=>path.endsWith('/prepare')).length),1);
+  await retry.click();
   await page.waitForURL(/heukwol\/\?result=/);
   const resultUrl=page.url();
   await page.close();
@@ -34,6 +84,15 @@ try{
   assert.equal(reopen.url(),resultUrl);
   await reopen.reload();
   await reopen.getByText(text,{exact:true}).first().waitFor();
+  await reopen.goto(origin+'/heukwol/?consult=1');
+  await reopen.getByRole('link',{name:'지난 상담 다시 보기'}).click();
+  await reopen.getByText(text,{exact:true}).first().waitFor();
+  assert.equal(reopen.url(),resultUrl);
+  assert.equal(await reopen.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).intents[0][1].input.profileId),savedId);
+  await reopen.goto(origin+'/consultations/stories?story=heukwol');
+  const previous=reopen.getByRole('link',{name:'지난 상담 다시 보기'});
+  await previous.waitFor();
+  assert.equal(new URL(await previous.getAttribute('href'),origin).href,resultUrl);
   assert.deepEqual(await reopen.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.length,s.intents[0][1].generationCount];}),[1,1,1]);
   await reopen.goto(origin);
   await reopen.getByRole('button',{name:'설정·고객지원',exact:true}).click();
@@ -45,6 +104,14 @@ try{
   await reopen.getByRole('button',{name:'토스로 로그인하기'}).click();
   await reopen.getByRole('button',{name:'새 프로필 만들기'}).waitFor();
   assert.equal(await reopen.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')).loggedIn),true);
+  await reopen.evaluate(()=>{
+    const key='toss-offline-fixture-2',state=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...state,profiles:[]}));
+  });
+  await reopen.reload();
+  await reopen.locator('form input[name=date]').waitFor();
+  assert.equal(await reopen.getByRole('button',{name:'새 프로필 만들기'}).count(),0);
+  assert.equal(await reopen.getByLabel('어떤 일을 겪었고, 무엇이 걱정되나요?').inputValue(),'');
   await reopen.goto(resultUrl);
   await reopen.getByRole('heading',{name:'구매 기록 확인'}).waitFor();
   await reopen.waitForLoadState('networkidle');

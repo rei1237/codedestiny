@@ -1,4 +1,7 @@
 "use client";
+import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
+import { focusStoryStart } from "@/app/consultations/story-start";
+import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import EntryOrnament from "@/app/components/service-intro/EntryOrnament";
 import MasterRoomScene from '@/app/components/expert-consulting/MasterRoomScene';
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
@@ -2173,6 +2176,8 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const [openedConsultationId, setOpenedConsultationId] = useState("");
   const [readingRequestId, setReadingRequestId] = useState("");
   const [reopeningId, setReopeningId] = useState("");
+  const [viewedRecord, setViewedRecord] = useState("");
+  const [lookupReady, setLookupReady] = useState(false);
   /** PDF 캡처 중에는 접힌 섹션을 전부 펼치고 애니메이션을 끈다(백지 PDF 방지). */
   const [exporting, setExporting] = useState(false);
 
@@ -2440,6 +2445,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     const sameOwner = captureOwner();
     const scope = { ...languageScope, isCurrent: () => languageScope.isCurrent() && sameOwner() };
     setReopeningId(id);
+    setViewedRecord(id);
     setError("");
     try {
       const response = await authFetch(`${apiBase}/api/fusion-fortune/result?id=${encodeURIComponent(id)}`, { credentials: "include" }, { retryOn401: true, apiBase });
@@ -2478,6 +2484,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   useEffect(() => {
     const cid = new URLSearchParams(window.location.search).get("cid") || "";
     if (cid) void openConsultation(cid);
+    setLookupReady(true);
     void loadRecentList();
   }, [openConsultation, loadRecentList, ownerEpoch]);
 
@@ -2985,6 +2992,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   // 사용자는 일반적인 이름의 버튼을 누른 뒤에야 결제창에서 금액을 처음 본다. 재개·로그인·
   // 진행 중 상태는 결제가 아니므로 붙이지 않는다(재개는 추가 결제가 없다).
   const showSubmitPrice = !loading && !isPaying && status.nextAction !== "login" && !pendingPaidRequest;
+  const viewingOrder = paymentSurface !== "toss" && !pendingPaidRequest && Boolean(viewedRecord || (openedConsultationId && result && !failure));
   /**
    * 상시 주문 바의 가시성.
    *
@@ -2996,6 +3004,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   useEffect(() => {
     const hero = heroRef.current;
     const formNode = formRef.current;
+    focusStoryStart(formNode);
     if (!hero || !formNode || typeof IntersectionObserver === "undefined") return;
     const seen = { hero: true, form: false };
     const observer = new IntersectionObserver((entries) => {
@@ -3059,13 +3068,19 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             맥락이 없다. 신뢰 한 줄(10년차 명리학자 설계)을 CTA 바로 위로 올린다. */}
 
         <p className={styles.expertTrust}>{splitTrustLine(expertCopy.trust).map((part, index) => part && <span key={index} className={index === 0 ? styles.expertTrustLabel : undefined}>{part}</span>)}</p>
-        <a className={styles.heroCta} href="#fusion-form">{copy.heroFormCta}</a>
+        {!viewingOrder && <a className={styles.heroCta} href="#fusion-form">{copy.heroFormCta}</a>}
       </div>
     </section>
 
     <FusionRecentList items={recentList} activeId={openedConsultationId} busyId={reopeningId} onOpen={(id) => void openConsultation(id)} />
 
     <section className={styles.panel}>
+      {viewingOrder ? <>
+        <ExistingOrder resultId="fusion-answer" completed={Boolean(openedConsultationId && result && !reopeningId && !error)}
+          needsAttention={Boolean(error)}
+          onRefresh={viewedRecord && !reopeningId && error ? () => void openConsultation(viewedRecord) : undefined} />
+        {error && <p className={styles.error} role="alert">{error}</p>}
+      </> : <>
       <div className={styles.status}>
         <div><span>{copy.statusScopeLabel}</span><strong>{copy.statusScopeValue}</strong><small>{copy.statusScopeNote}</small></div>
         <div><span>{copy.statusMethodLabel}</span><strong>{copy.statusMethodValue}</strong><small>{paymentNotice ?? copy.statusMethodNote}</small></div>
@@ -3124,13 +3139,18 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           <p className={styles.error} role="alert">{error}</p>
           {statusUnavailable && <button type="button" className={styles.profileReload} onClick={() => { setError(""); void refresh(); }}>{copy.statusRetryCta}</button>}
         </div>}
+        {paymentSurface !== "toss" && copy === FUSION_FORTUNE_COPY.ko && showSubmitPrice && !reopeningId &&
+          <PurchaseSummary compact className={styles.wide} featureKey={PAID_FEATURE_KEY} service="초융합 운세"
+            readers={productMasters.fusion.map(master => master.name)} receives={["체계별 해석과 종합 리포트"]}
+            before={[{ label: "상담 대상", value: birthSummary(form) }]} />}
         {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className={`${styles.wide} m-0 text-[0.84rem] leading-relaxed text-[var(--fx-ink-2)]`}>{PAID_DELIVERY_PROMISE}</p>}
         {paymentSurface === "toss" && !pendingPaidRequest && TossPrice && <TossPrice featureKey="fusion-fortune-consultation" onPrice={price.onPrice}/>}
-        {failure?.retryable !== false && <button disabled={loading || isPaying || status.nextAction === "disabled" || (!price.canStart && !pendingPaidRequest && status.nextAction !== "login")} type="submit">
+        {failure?.retryable !== false && <button disabled={!lookupReady || loading || isPaying || status.nextAction === "disabled" || (!price.canStart && !pendingPaidRequest && status.nextAction !== "login")} type="submit" hidden={!lookupReady}>
           <span>{buttonLabel}</span>
           {showSubmitPrice && paymentSurface !== "toss" && <PriceBadge featureKey={PAID_FEATURE_KEY} fallbackLabel={copy.heroPriceFallback} prefix={copy.heroPricePrefix} className={styles.submitPrice} />}
         </button>}
       </form>}
+      </>}
       {/* 예전에는 여기 ExpertStickyCta 와 아래 .orderBar 두 개가 동시에 떠서 화면 하단에
           같은 CTA 가 두 겹으로 쌓였다. .orderBar 쪽만 남긴다 — 가격과 CTA 를 한 줄에 들고
           있고, 히어로·폼이 화면 밖일 때만 뜨는 조건부라 폼 입력을 가리지 않는다.
@@ -3148,6 +3168,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         이벤트에서만 오고, 결과 말풍선의 순차 등장은 진행 흉내가 아니라 등장 연출이다. */}
     {(loading || result || failure || autoRetrying) && <section
       ref={threadRef}
+      id="fusion-answer"
       aria-label={copy.threadAriaLabel}
       className="relative z-[2] mx-auto mb-[26px] w-full max-w-[960px] overflow-clip rounded-[28px] border border-[rgba(200,177,235,0.27)] bg-[linear-gradient(145deg,rgba(24,19,48,0.94),rgba(13,11,29,0.97))] shadow-[0_24px_70px_rgba(0,0,0,0.3)]"
     >
@@ -3331,7 +3352,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
     </section>
 
     {/* 생성 중이거나 결과가 떠 있으면 띄우지 않는다 — 그때 화면 아래는 결과 도킹 바의 자리다. */}
-    {!loading && !result && !failure && <div className={styles.orderBar} data-visible={orderBarVisible ? "true" : "false"}>
+    {!viewingOrder && !loading && !result && !failure && <div className={styles.orderBar} data-visible={orderBarVisible ? "true" : "false"}>
       {paymentSurface !== "toss" && <PriceBadge featureKey={PAID_FEATURE_KEY} fallbackLabel={copy.heroPriceFallback} prefix={copy.heroPricePrefix} className={styles.orderBarPrice} />}
       <a className={styles.orderBarCta} href="#fusion-form">{copy.heroFormCta}</a>
     </div>}

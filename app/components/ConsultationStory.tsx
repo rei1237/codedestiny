@@ -1,5 +1,4 @@
-import ReadingComic from '@/app/components/webtoon/ReadingComic';
-import { readingComics } from '@/lib/brand/reading-comics.mjs';
+import MasterEpisode from '@/app/components/webtoon/MasterEpisode';
 import { NEO_EDUCATION_REPORT_CHAPTERS } from '@/lib/neo-education/report.mjs';
 import { AURA_CHAPTERS } from '@/lib/lifestyle/yeoni-aura-chapters.mjs';
 import styles from './consultation-story.module.css';
@@ -19,15 +18,19 @@ const educationNotes: Record<string, string> = {
   "letter": "네오가 부모님께 남기는 편지를 읽어요."
 };
 
-export default function ConsultationStory({ product }: { product: 'neo-education' | 'yeoni-beauty' }) {
-  const comic = readingComics[product];
+type Props = {
+  product: 'neo-education' | 'yeoni-beauty';
+  price?: string;
+  startHref: string;
+  action?: string;
+};
+
+export default function ConsultationStory({ product, price, startHref, action }: Props) {
   const chapters = product === 'yeoni-beauty' ? AURA_CHAPTERS :
     NEO_EDUCATION_REPORT_CHAPTERS.map(chapter => ({ ...chapter, note: educationNotes[chapter.id] }));
-  return <section id="story" className={styles.story} aria-labelledby="story-title">
-    <h2 id="story-title">{comic.title}</h2><p>{comic.summary}</p>
-    <ReadingComic id={product} />
-    <details><summary>리포트 {chapters.length}개 장 살펴보기</summary>
+  return <MasterEpisode id={product} price={price} startHref={startHref} action={action} primary eager>
+    <details className={styles.chapters}><summary>리포트 {chapters.length}개 장 살펴보기</summary>
       <ol>{chapters.map(chapter => <li key={chapter.id}><strong>{chapter.title}</strong><p>{chapter.note}</p></li>)}</ol>
     </details>
-  </section>;
+  </MasterEpisode>;
 }

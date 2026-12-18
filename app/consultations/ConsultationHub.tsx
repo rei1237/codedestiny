@@ -1,5 +1,5 @@
 "use client";
-import { readingComics } from '@/lib/brand/reading-comics.mjs';
+import { masterEpisodes } from '@/lib/brand/master-episodes.mjs';
 import Image from 'next/image';
 import { expertStoryIds, signatureStoryIds, storyBenefits } from './stories';
 import { Archive, ArrowLeft, ArrowRight, ArrowUpRight, MessageCircleHeart, Moon } from 'lucide-react';
@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { RECORD_SERVICES } from '@/lib/records/service-registry';
 import { useLocale } from '@/lib/i18n/useT';
 import { recordsCopy } from '@/lib/records/copy';
+import { storyPriceKey } from './[slug]/story-edits.mjs';
 import { PriceBadge } from '@/app/components/PriceBadge';
 import { consultationCopy, expertCopy, hubTranslations } from './consultation-copy';
 import styles from './consultations.module.css';
@@ -44,7 +45,7 @@ export default function ConsultationHub({ children }: { children?: ReactNode }) 
     return { service, name, description };
   };
   const prices = (id: string, featureKey: string) => <>
-    <span>{id === 'codex' && `${copy.personal} `}<PriceBadge featureKey={featureKey} className={styles.price} /></span>
+    <span>{id === 'codex' && `${copy.personal} `}<PriceBadge featureKey={storyPriceKey(id, featureKey)} className={styles.price} /></span>
     {id === 'codex' && <span>{copy.compatibility} <PriceBadge featureKey="master-love-codex-compat" className={styles.price} /></span>}
   </>;
   const renderStoryCard = (id: string) => {
@@ -53,7 +54,7 @@ export default function ConsultationHub({ children }: { children?: ReactNode }) 
       <a className={styles.storyPreview} href={'/consultations/'+id+'/'} aria-label={name+' 웹툰으로 알아보기'} style={{aspectRatio:'3 / 2'}}>
         <Image src={'/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
       </a>
-      <h3>{name}</h3><p className={styles.storyConcern}>{readingComics[id as keyof typeof readingComics].summary}</p>
+      <h3>{name}</h3><p className={styles.storyConcern}>{masterEpisodes[id as keyof typeof masterEpisodes].summary}</p>
       <ul className={styles.storyBenefits} aria-label="상담에서 얻는 것">{storyBenefits[id].map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
       <div className={styles.prices}>{prices(id,service.featureKey)}</div>
       <div className={styles.storyActions}>

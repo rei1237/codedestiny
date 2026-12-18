@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react';
+import Image from 'next/image';
+import { masterEpisodes } from '@/lib/brand/master-episodes.mjs';
+import CutReader, { type WebtoonCut } from './CutReader';
+import styles from './master-episode.module.css';
+
+type Scene = Pick<WebtoonCut, 'src' | 'w' | 'h' | 'alt' | 'lines'>;
+type Episode = {
+  name: string; title: string; summary: string;
+  question: string; points: {cut: number; title: string; description: string}[];
+  cover: Omit<Scene, 'lines'>; cuts: Scene[];
+};
+const editions: Record<string, Episode> = masterEpisodes;
+
+// Four bookmarks on the existing basic guides point to story beats, not page numbers.
+const chapters: Record<string, number[]> = {
+  'basic-saju': [1, 2, 3, 5], 'basic-tarot': [1, 3, 4, 5],
+  'basic-ziwei': [1, 4, 5, 6], 'basic-sukuyo': [1, 3, 5, 6],
+  'basic-vedic': [1, 3, 5, 6], 'basic-astrology': [1, 3, 4, 5],
+};
+
+export function EpisodeCuts({ id, chapterLinks, eager }: { id: string; chapterLinks?: boolean; eager?: boolean }) {
+  const episode = editions[id];
+  const cuts = episode.cuts.map((scene, index) => {
+    const anchor = chapterLinks ? chapters[id]?.indexOf(index + 1) : undefined;
+    return { ...scene, singleFile: true, widths: [], fallback: scene.w,
+      kind: scene.lines.some(line => line.speaker) ? 'dialogue' : 'narration',
+      anchor: anchor != null && anchor >= 0 ? 'chapter-' + (anchor + 1) : undefined };
+  });
+  return <div className={styles.strip} data-reading-comic={id}>
+    <CutReader label={episode.title} cuts={cuts} tone="night" eager={eager ? 1 : 0} />
+  </div>;
+}
+
+type Props = {
+  id: string; startHref: string; action?: string; price?: ReactNode; primary?: boolean;
+  prepare?: string; anchor?: string; children?: ReactNode; eager?: boolean;
+};
+
+export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, prepare, anchor = 'story', children, eager }: Props) {
+  const episode = editions[id];
+  const Title = primary ? 'h1' : 'h2';
+  const Subtitle = primary ? 'h2' : 'h3';
+  const { cover } = episode;
+  return <section id={anchor} className={styles.episode} data-episode={id} lang="ko" data-cd-no-trans
+    aria-labelledby={anchor + '-title'}>
+    <header className={styles.cover}>
+      <Image unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
+        loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}/>
+      <div className={styles.caption}>
+        <Title id={anchor + '-title'}>{episode.name}</Title>
+        <p>{episode.summary}</p>
+        {price && <div className={styles.price}>{price}</div>}
+      </div>
+    </header>
+    <div className={styles.prelude}>
+      <Subtitle>{episode.title}</Subtitle>
+      <p className={styles.question}>“{episode.question}”</p>
+      <small>상담을 소개하는 창작 이야기예요.</small>
+    </div>
+    <EpisodeCuts id={id} chapterLinks={anchor === 'story' && id.startsWith('basic-')} />
+    <section className={styles.guide} id="detail-receive" aria-labelledby={anchor + '-guide-title'}>
+      <Subtitle id={anchor + '-guide-title'}>{id.startsWith('basic-') ? '이 풀이로 알 수 있는 것' : '이 상담에서 받는 것'}</Subtitle>
+      {prepare && <p>{prepare}</p>}
+      <ol>
+        {episode.points.map(({cut, title, description}) =>
+          <li key={cut}>
+            <Image unoptimized src={episode.cuts[cut - 1].src} alt="" width={96} height={96} loading="lazy" />
+            <div><strong>{title}</strong><p>{description}</p></div>
+          </li>
+        )}
+      </ol>
+    </section>
+    {children}
+    <div className={styles.dock}>
+      <a href={startHref}>{action}<span aria-hidden="true">→</span></a>
+    </div>
+  </section>;
+}

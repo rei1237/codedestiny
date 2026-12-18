@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { dailyConsultations, isDailyConsultationOnSale } from '../../components/fortune/scroll/daily-consultations.mjs';
 import { RECORD_SERVICES } from '../../lib/records/service-registry.js';
 import { consultationStories } from '../../lib/brand/consultation-stories.mjs';
-import { readingComics } from '../../lib/brand/reading-comics.mjs';
+import { masterEpisodes } from '../../lib/brand/master-episodes.mjs';
 
 test('recommendations use current sale entries and published consultation covers', () => {
   const all = new Map();
@@ -21,7 +21,7 @@ test('recommendations use current sale entries and published consultation covers
     assert.ok(isDailyConsultationOnSale(service.featureKey));
     assert.equal(row.name, service.name);
     assert.equal(row.href, '/consultations/'+id+'/');
-    assert.ok(consultationStories[id] && readingComics[id]);
+    assert.ok(consultationStories[id] && masterEpisodes[id]);
     assert.equal(row.image, '/images/story-comics/'+id+'/cover-640.webp');
     assert.ok(existsSync(new URL('../../public'+row.image, import.meta.url)));
   }

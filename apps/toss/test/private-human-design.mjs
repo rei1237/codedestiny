@@ -12,7 +12,8 @@ export async function verifyHumanDesign(origin,context){
   // Create a time-known owned profile through the existing profile form.
   await directory('흑월의 주의 시기 상담');await page.getByRole('button',{name:'새 프로필 만들기'}).click();
   const form=page.locator('form').filter({has:page.locator('input[name=name]')});
-  await form.locator('input[name=name]').fill('모의 생시');await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder('08:35').fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
+  await form.locator('input[name=name]').fill('모의 생시');await form.locator('select[name=gender]').selectOption('F');
+  await form.locator('input[name=date]').fill('19900101');await form.getByPlaceholder(/14:30/).fill('0835');await form.locator('button[type=submit]').click();await form.waitFor({state:'hidden'});
   await directory('휴먼 디자인');await page.getByRole('button',{name:'내 프로필 확인하기'}).click();
   const profile=page.getByRole('region',{name:'휴먼 디자인 저장 프로필'}).locator('select');await profile.selectOption({index:1});
   assert.equal(await page.getByLabel('태어난 시각',{exact:true}).inputValue(),'08:35');await page.getByRole('button',{name:'차트 살펴보기'}).click();await page.locator('#hd-manual-title').waitFor();
