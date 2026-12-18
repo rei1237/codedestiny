@@ -8,6 +8,7 @@ import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState }
 import { GuidedChoiceList, GuidedFlowShell, GuidedLanding } from "@/app/components/guided-flow/GuidedFlowShell";
 import { type GuidedStep, useGuidedFlow } from "@/app/components/guided-flow/useGuidedFlow";
 import { useGuidedT } from "@/app/components/guided-flow/useGuidedT";
+import { useLocale } from "@/lib/i18n/useT";
 import gf from "@/app/components/guided-flow/guided-flow.module.css";
 import tarot from "@/app/components/guided-flow/guided-tarot.module.css";
 import { computeFreeSaju, preloadFreeSajuEngine } from "@/lib/free-saju/engine";
@@ -64,6 +65,9 @@ export default function FreeSajuGuided() {
   const [birthDate, setBirthDate] = useState(() => String(answers.date || ""));
   const [reading, setReading] = useState<FreeSajuReading | null>(null);
   const [error, setError] = useState("");
+  // 타고난 성향 한 문단(일간 × 태어난 달). LLM 상담·카드와 같은 원고다(lib/saju/temperament-headline.mjs). 한국어 화면만, 계산 뒤에 받는다.
+  const locale = useLocale();
+  const [temperament, setTemperament] = useState<{ label: string; paragraph: string } | null>(null);
   const running = useRef(false);
   const computed = useRef<FreeSajuReading | null>(null); // 결과 단계 진입이 setReading 커밋보다 먼저 올 수 있다
   const stepId = step?.id;
@@ -105,6 +109,16 @@ export default function FreeSajuGuided() {
       controller.goTo("date");
     });
   }, [stepId, reading, controller]);
+
+  useEffect(() => {
+    setTemperament(null);
+    if (!reading || locale !== "ko") return;
+    let alive = true;
+    import("@/lib/saju/temperament-headline.mjs").then(({ buildTemperamentHeadline }) => {
+      if (alive) setTemperament(buildTemperamentHeadline({ dayStem: reading.pillars.day[0], monthBranch: reading.pillars.month[1] }));
+    }).catch(() => { /* 성향 문단 없이 만세력만 보인다 */ });
+    return () => { alive = false; };
+  }, [reading, locale]);
 
   // 날짜를 고치기 시작하면 지난 계산의 오류 문구를 거둔다.
   useEffect(() => { setError(""); }, [answers.date, birthDate]);
@@ -178,6 +192,7 @@ export default function FreeSajuGuided() {
       {reading ? <>
         <YeoniSay domain="saju" sectionKey="pillars" />
         <p className={gf.reading}><b>년주 {reading.pillars.year} · 월주 {reading.pillars.month} · 일주 {reading.pillars.day} · 시주 {reading.pillars.hour || "미상"}</b></p>
+        {temperament ? <p className={gf.reading} data-free-saju-temperament><b>타고난 성향 · {temperament.label}</b><br />{temperament.paragraph}</p> : null}
         <YeoniSay domain="saju" sectionKey="elements" />
         <p className={gf.reading}>{elementBalanceLine(reading.elements)}</p>
         {reading.shinsal ? <p className={gf.reading}>{shinsalSummaryLine(reading.shinsal)}</p> : null}
