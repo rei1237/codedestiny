@@ -79,7 +79,7 @@ export async function fetchAnimalPaidReading(input: AnimalDestinyInput): Promise
   if (res.ok && data.ok === true && data.unlocked === true && data.featureKey === FEATURE_KEY && data.animal) {
     const temperament = data.temperament as AnimalTemperament | undefined;
     const valid = temperament && typeof temperament.label === "string" && Array.isArray(temperament.paragraphs) && temperament.paragraphs.every((line) => typeof line === "string");
-    return { status: "ready", reading: { ...(data.animal as AnimalPaidReading), temperament: valid ? { label: temperament.label, paragraphs: temperament.paragraphs } : null } };
+    return { status: "ready", reading: { ...(data.animal as AnimalPaidReading), ...(valid ? { temperament: { label: temperament.label, paragraphs: temperament.paragraphs } } : {}) } };
   }
   if (res.status === 401) return { status: "login" };
   if (res.status === 402 || res.status === 403 || (res.status === 400 && data.requiresProfile)) {
