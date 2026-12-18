@@ -216,7 +216,7 @@ export default function AnimalResultScreen({
   return (
     <section className="mx-auto w-full max-w-5xl space-y-6 pb-20">
       {reading?.temperament ? (
-        <section data-animal-temperament className="rounded-[30px] border border-[#d9ccab] bg-[linear-gradient(165deg,rgba(255,253,246,0.96),rgba(245,250,255,0.9))] p-5 shadow-[0_12px_34px_rgba(25,46,76,0.12)] sm:p-6">
+        <section data-animal-temperament className="break-keep rounded-[30px] border border-[#d9ccab] bg-[linear-gradient(165deg,rgba(255,253,246,0.96),rgba(245,250,255,0.9))] p-5 shadow-[0_12px_34px_rgba(25,46,76,0.12)] sm:p-6">
           <p className="text-xs font-black text-[#806e2e]">타고난 성향</p>
           <h3 className="mt-1 text-lg font-black text-[#203c5d]">{reading.temperament.label}</h3>
           {reading.temperament.paragraphs.map((text, index) => (
