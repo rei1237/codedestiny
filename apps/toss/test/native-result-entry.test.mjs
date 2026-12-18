@@ -23,11 +23,11 @@ test('Toss never opens or exposes an unpaid pending result; web keeps its existi
 
 test('Toss result discovery exposes only a verified response and clears a denied one',async()=>{
  const effect=find(tree,n=>ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]?.getText(tree).includes('const requestedAttempt'))?.arguments[0];assert.ok(effect);
- let resultUrl='old',message='old',requested='',reply={response:{ok:false,status:403},payload:{ok:true,sessionId:'forged'}};
- const ctx=vm.createContext({paymentSurface:'toss',window:{location:{search:'?attemptId=owned'}},URLSearchParams,encodeURIComponent,captureDeliveryScope:()=>()=>true,startLockRef:{current:false},pendingGenerationRef:{current:{}},getJson:async endpoint=>{requested=endpoint;return reply;},setResultUrl:x=>{resultUrl=x;},setResultOpenMessage:x=>{message=x;},buildResultUrl:({sessionId})=>'/result?sessionId='+sessionId});
+ let checking=true,resultUrl='old',message='old',requested='',reply={response:{ok:false,status:403},payload:{ok:true,sessionId:'forged'}};
+ const ctx=vm.createContext({paymentSurface:'toss',window:{location:{search:'?attemptId=owned'}},URLSearchParams,encodeURIComponent,captureDeliveryScope:()=>()=>true,startLockRef:{current:false},pendingGenerationRef:{current:{}},getJson:async endpoint=>{requested=endpoint;return reply;},setCheckingHistory:x=>{checking=x;},setResultUrl:x=>{resultUrl=x;},setResultOpenMessage:x=>{message=x;},buildResultUrl:({sessionId})=>'/result?sessionId='+sessionId});
  const invoke=vm.runInContext(ts.transpile('('+effect.getText(tree)+')',{target:ts.ScriptTarget.ES2022}),ctx);
- let cleanup=invoke();await flush();assert.equal(requested,'/api/love-secret-ai/result?attemptId=owned');assert.equal(resultUrl,'');assert.equal(message,'');assert.ok(ctx.pendingGenerationRef.current);cleanup();
- reply={response:{ok:true,status:200},payload:{ok:true,sessionId:'verified',status:'completed'}};cleanup=invoke();await flush();assert.equal(resultUrl,'/result?sessionId=verified');cleanup();
+ let cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(requested,'/api/love-secret-ai/result?attemptId=owned');assert.equal(resultUrl,'');assert.equal(message,'');assert.ok(ctx.pendingGenerationRef.current);cleanup();
+ reply={response:{ok:true,status:200},payload:{ok:true,sessionId:'verified',status:'completed'}};checking=true;cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(resultUrl,'/result?sessionId=verified');cleanup();
 });
 
 test('a result-opening link stays inside Toss while web retains a new tab',()=>{

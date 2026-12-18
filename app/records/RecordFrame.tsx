@@ -9,9 +9,11 @@ export const recordButton = styles.button;
 /** 진행 카드의 주 행동(채운 알약)과 보조 행동(밑줄 글자). 두 버튼이 같은 무게로 보이지 않게 한다. */
 export const recordPrimaryAction = styles.recordOpen;
 export const recordQuietAction = styles.recordReview;
-export default function RecordFrame({ title, lead, children, view = 'library', reading = '', cover, paymentSurface = 'web' }: { title: string; lead?: string; children: ReactNode; view?: 'library' | 'hub' | 'result'; reading?: string; cover?: 'garden' | 'neo'; paymentSurface?: 'web' | 'toss' }) {
+export default function RecordFrame({ title, lead, children, view = 'library', reading = '', cover, paymentSurface = 'web' }: { title: string; lead?: string; children: ReactNode; view?: 'library' | 'hub' | 'result'; reading?: string; cover?: 'garden' | 'neo' | 'compatibility'; paymentSurface?: 'web' | 'toss' }) {
   const c = recordsCopy(useLocale());
-  const theme = view === 'library' ? styles.lightFrame : reading === 'tea' ? styles.letterFrame : [neoTheme.savedDocuments, styles.nightFrame].join(' ');
+  const useLetter = reading === 'tea' || cover === 'compatibility';
+  const theme = view === 'library' ? styles.lightFrame : useLetter ? styles.letterFrame : [neoTheme.savedDocuments, styles.nightFrame].join(' ');
+  const coverArt = cover === 'compatibility' ? '/images/yeoni/compatibility.webp' : '/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp';
   return <main className={[styles.page, theme].join(' ')} data-record-view={view} data-reading-family={reading || undefined}>
     <div className={styles.frame}>
       <nav className={styles.navigation} aria-label={title}>
@@ -20,7 +22,7 @@ export default function RecordFrame({ title, lead, children, view = 'library', r
       </nav>
       <header className={styles.heading} data-reading-cover={cover}>
         <div><h1>{title}</h1>{lead && <p>{lead}</p>}</div>
-        {cover && <img className={styles.resultArt} src={cover === 'neo' ? '/images/records/neo-reading-320.webp' : '/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp'} width={cover === 'neo' ? 320 : 640} height={cover === 'neo' ? 320 : 427} alt="" decoding="async" />}
+        {cover && <img className={styles.resultArt} src={cover === 'neo' ? '/images/records/neo-reading-320.webp' : coverArt} width={cover === 'neo' ? 320 : 640} height={cover === 'neo' ? 320 : 427} alt="" decoding="async" />}
         {view === 'library' && <img src="/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp" srcSet="/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp 640w, /images/yeoni/garden/yeoni-library-moonlight-v1-960.webp 960w" sizes="(max-width: 680px) 100vw, 460px" alt="" width="640" height="427" className={styles.libraryArt} />}
         <span className={styles.flower} aria-hidden="true" />
       </header>
