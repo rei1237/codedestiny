@@ -43,6 +43,17 @@ const cards = Array.from({ length: 22 }, (_, id) => ({ id, name: `카드${id}`, 
 
 const flush = async (rounds = 30) => { for (let i = 0; i < rounds; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
 
+// JSDOM은 실제 이미지를 내려받지 않으므로 각 후보의 도착과 실패를 직접 전달한다.
+async function imageEvents(view, events) {
+  const buttons = [...view.w.document.querySelectorAll('button[data-open]')];
+  assert.equal(buttons.length, 3);
+  await act(async () => events.forEach((type, i) => {
+    if (type) buttons[i].querySelector('img').dispatchEvent(new view.w.Event(type));
+  }));
+  await flush(3);
+  return buttons;
+}
+
 async function mount(url = 'http://localhost/today/', storage = {}, Component = DailyTarotGuided) {
   const dom = new JSDOM('<div id="root"></div>', { url });
   const w = dom.window;
@@ -85,12 +96,26 @@ test('랜딩 → 고르기(취소 가능) → 펼치기 → 결과, 원본과 �
   assert.deepEqual(saved.picks, [5, 1, 2]);
   await v.click(v.byText('다음'));
   assert.equal(v.heading(), '세 장을 펼쳐요');
+  assert.equal(v.saved().revealed, 0);
+  const buttons = await imageEvents(v, ['load', 'error', 'error']);
+  assert.ok(buttons.every(button => button.dataset.open === 'false'));
+  assert.equal(buttons[1].querySelector('img').getAttribute('src'), '/i' + saved.deck[1] + '.webp');
+  await imageEvents(v, [null, 'load', 'error']);
+  assert.equal(buttons[2].querySelector('img').getAttribute('src'), '/f' + saved.deck[2] + '.webp');
+  await imageEvents(v, [null, null, 'error']);
+  assert.ok(buttons.every(button => button.dataset.open === 'true'));
+  assert.ok(buttons[2].textContent.includes('카드' + saved.deck[2]));
+  assert.equal(buttons[2].querySelector('img'), null);
   assert.equal(v.saved().revealed, 3, 'reduced-motion 이면 한 번에 열린다');
   await v.click(v.byText('다음'));
   await flush();
   assert.equal(v.heading(), '오늘의 세 장');
   // 4단계(GUIDED_WEBTOON_RESULT_ENABLED): 결과는 연이 화자 웹툰 컷으로 나오고 면책 문장이 한 번 붙는다.
   assert.ok(v.w.document.querySelector('[data-narrator="yeoni"] li[data-kind="card"]'));
+  const panels = [...v.w.document.querySelectorAll('li[data-kind="card"]')];
+  assert.ok(panels[1].querySelector('img[src="/i' + saved.deck[1] + '.webp"]'), '정상 원본을 다시 쓴다');
+  assert.ok(panels[2].textContent.includes('카드' + saved.deck[2]), '그림이 없어도 이름과 해석이 남는다');
+  assert.ok(!panels[2].querySelector('img[src="/t' + saved.deck[2] + '.webp"]'));
   assert.ok(v.w.document.body.textContent.includes('타로는 마음을 돌아보는 도구'));
   const names = globalThis.__events.map(([n]) => n);
   for (const n of ['daily_tarot_start', 'daily_tarot_complete']) assert.ok(names.includes(n), `${n} 누락: ${names}`);
@@ -102,7 +127,7 @@ test('오늘 다 본 카드가 있으면 결과로 바로 열리고 reopen 이�
   const first = await mount();
   await first.click(first.byText('오늘의 세 장 펼치기')); await flush();
   for (const i of [3, 4, 9]) await first.click(first.picks()[i]);
-  await first.click(first.byText('다음')); await first.click(first.byText('다음')); await flush();
+  await first.click(first.byText('다음')); await imageEvents(first, ['load', 'load', 'load']); await first.click(first.byText('다음')); await flush();
   const stored = first.w.localStorage.getItem(KEY);
   await first.close();
   const again = await mount('http://localhost/today/', { [KEY]: stored });

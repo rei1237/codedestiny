@@ -26,6 +26,9 @@ import { markerAttrs } from "@/lib/fortune/i18n-marker";
 import { fortuneLocaleSegment, FORTUNE_COPY, getLocalizedPeriodReading, langBoxText, getLocalizedProfile, periodLabel as localizedPeriodLabel, sajuInsightText, type FortuneLocale } from "@/lib/fortune/localization";
 import YeoniPortrait, { moodForScore } from "../YeoniPortrait";
 import FortuneScroll from "@/components/fortune/scroll/FortuneScroll";
+import DailyStory from "@/components/fortune/scroll/DailyStory";
+import DailyConsultations from "@/components/fortune/scroll/DailyConsultations";
+import todayStyles from "../today-signs.module.css";
 import ScrollActions from "@/components/fortune/scroll/ScrollActions";
 import { practiceFor, swatchFor } from "@/lib/fortune/scroll-lucky.mjs";
 import { yeoniScrollSay } from "@/lib/fortune/yeoni-scroll-say.mjs";
@@ -142,6 +145,7 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
   const prefix = locale === "ko" ? "" : `/${fortuneLocaleSegment(locale)}`;
   const otherPeriods = (["today", "tomorrow", "weekly", "monthly"] as FortunePeriodId[]).filter((p) => p !== period);
   const koTomorrow = locale === "ko" && period === "tomorrow";
+  const koToday = locale === "ko" && period === "today";
   const tomorrowPersonal = koTomorrow ? tomorrowPersonalCopyKo(profile.nameKo, kindLabel) : null;
   const relationPreparation = koTomorrow ? tomorrowRelationPreparation(profile, vm.relation) : null;
   const yearLines = locale === "ko" && profile.kind === "animal" && sourceVm.sky
@@ -152,7 +156,7 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
     <main
       className={`cd-yeoni-surface min-h-screen bg-[linear-gradient(180deg,#fffaf7_0%,#fff3f8_44%,#fffaf7_100%)] pb-24 ${TEXT} dark:bg-[linear-gradient(165deg,#3a0e28_0%,#2e0a20_55%,#24081a_100%)]`}
     >
-      <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12">
+      <div className={`mx-auto max-w-3xl px-4 pt-8 sm:px-6 sm:pt-12 ${koToday ? todayStyles.detail : ""}`}>
         <nav aria-label="위치" className={`flex flex-wrap items-center gap-1.5 text-xs ${MUTED}`}>
           <Link href={`${prefix || ""}/`} className="hover:underline" data-cd-trans="home.nav.home">{copy.home}</Link>
           <span aria-hidden="true">›</span>
@@ -180,7 +184,7 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
               </p>
             ) : null}
           </div>
-          <YeoniPortrait mood={moodForScore(score.overall)} size={104} priority className="mt-1" />
+          {!koToday && <YeoniPortrait mood={moodForScore(score.overall)} size={104} priority className="mt-1" />}
         </header>
 
         {yearLines.length > 0 && (period === "today" || period === "tomorrow") && (
@@ -192,7 +196,7 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
           </nav>
         )}
 
-        {period !== "tomorrow" && (
+        {period !== "tomorrow" && !koToday && (
         <p className={`mt-5 break-keep text-sm leading-7 ${MUTED}`}>{FORTUNE_EDITORIAL_DISCLOSURE[locale]}</p>
         )}
 
@@ -213,19 +217,36 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
         <p className={`mt-5 break-keep text-sm leading-7 ${MUTED}`}>{koTomorrow ? TOMORROW_DISCLOSURE_KO : FORTUNE_EDITORIAL_DISCLOSURE[locale]}</p>
         )}
 
-        {/* 두루마리 결과 카드 — 이미지 저장·공유용(한국어 오늘·내일만). 아래 본문 섹션은 그대로 둔다. */}
-        {locale === "ko" && (period === "today" || period === "tomorrow") && (
+        {koToday && (
+          <section aria-label={`${profile.nameKo} 오늘의 이야기`} className="mt-6">
+            <DailyStory
+              id="fortune-scroll"
+              system={profile.kind}
+              label={profile.nameKo}
+              date={vm.dateKey}
+              title={entry.keyword.kr}
+              score={score.overall}
+              summary={dailyText(entry.sections.overall.kr)}
+              lucky={{ colorKr: entry.lucky.color_kr, swatch: swatchFor(entry.lucky.color_kr), number: entry.lucky.number }}
+              practice={practiceFor({ dateKey: vm.dateKey, key: profile.id })}
+              href={`/fortune/today/${profile.id}/`}
+              detailHref="#score-heading"
+            />
+            <p className={`mt-5 break-keep text-sm leading-7 ${MUTED}`}>{FORTUNE_EDITORIAL_DISCLOSURE.ko}</p>
+          </section>
+        )}
+        {koTomorrow && (
           <section aria-label="공유용 운세 두루마리" className="mt-8">
             <FortuneScroll
               id="fortune-scroll"
-              when={period === "tomorrow" ? "내일" : "오늘"}
+              when="내일"
               eyebrow={`${vm.rangeLabel} · ${profile.nameKo}`}
-              title={`${period === "tomorrow" ? "내일" : "오늘"}의 키워드 · ${entry.keyword.kr}`}
+              title={`내일의 키워드 · ${entry.keyword.kr}`}
               scoreLabel={`총운 ${score.overall}/10`}
               summary={dailyText(entry.sections.overall.kr)}
               lucky={{ colorKr: entry.lucky.color_kr, swatch: swatchFor(entry.lucky.color_kr), number: entry.lucky.number }}
               practice={practiceFor({ dateKey: vm.dateKey, key: profile.id })}
-              say={{ ...yeoniScrollSay({ dateKey: vm.dateKey, key: profile.id, tomorrow: period === "tomorrow", score: score.overall }), mood: moodForScore(score.overall) }}
+              say={{ ...yeoniScrollSay({ dateKey: vm.dateKey, key: profile.id, tomorrow: true, score: score.overall }), mood: moodForScore(score.overall) }}
             />
             <ScrollActions
               targetId="fortune-scroll"
@@ -643,7 +664,8 @@ export default function SignFortuneView({ vm: sourceVm, locale = "ko" }: { vm: S
           </div>
         </nav>
 
-        {locale === "ko" ? (
+        {koToday ? <DailyConsultations system={profile.kind}
+          signals={[entry.keyword.kr, dailyText(entry.sections.overall.kr), dailyText(entry.sections.advice.kr)]} /> : locale === "ko" ? (
           <FusionCrossSell fromPath={`/fortune/${period}/${profile.id}`} tone="yeoni" />
         ) : null}
 

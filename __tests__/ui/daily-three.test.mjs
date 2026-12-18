@@ -3,6 +3,27 @@ import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {DAILY_MEANINGS,kstDay,newDailyReading,restoreDailyReading,pickDailyCard,revealDailyCard,dailySharePath,sharedDailyCards} from '../../lib/tarot/daily-three.mjs';
 import {TAROT_CARDS,buildImageCandidates} from '../../lib/tarot/tarot-cards.mjs';
+import {dailySpread} from '../../lib/tarot/daily-three.mjs';
+
+test('daily readings connect the correct three major cards in all 9,240 ordered spreads',()=>{
+ const majors=TAROT_CARDS.filter(card=>card.arcana==='major');
+ const readings=new Set();
+ assert.equal(new Set(DAILY_MEANINGS.flat()).size,66);
+ for(const a of majors.keys())for(const b of majors.keys())for(const c of majors.keys()){
+  const ids=[a,b,c];
+  if(new Set(ids).size!==3)continue;
+  const {verdict,between,synthesis,close}=dailySpread(ids);
+  const names=Array.from(between.matchAll(/‘([^’]+)’/gu),match=>match[1]);
+  assert.deepEqual(names,ids.map(i=>majors[i].nameKo));
+  for(const line of [verdict,between,synthesis.flow,synthesis.caution,synthesis.action,close]){
+   assert.ok(line.length>12);
+   assert.doesNotMatch(line,/undefined|null|무조건|반드시|100%/u);
+  }
+  readings.add(verdict+' '+synthesis.caution);
+ }
+ assert.equal(readings.size,9240);
+ for(const invalid of [null,[],[0,1],[2,2,3],[0,1,22],[1,2,'3']])assert.deepEqual(dailySpread(invalid),{});
+});
 
 test('KST boundary and saved incomplete reading keep the original day',()=>{
  assert.equal(kstDay(new Date('2026-09-21T14:59:59Z')),'2026-09-21');

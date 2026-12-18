@@ -1,14 +1,14 @@
 ---
 status: in-progress
 updated: 2026-12-18
-next: 토스 20261218-24 실기기 테스트 상태를 확인해 검토 요청하고, 추가 웹 운영 범위 승인과 실제 배포 SHA를 확인한다.
+next: 앱인토스 20261218-24 검토 결과를 확인하고 승인 시 그 버전만 출시해 관상 결제 노출을 확인한다. 웹 운영 배포는 완료됐다.
 ---
 
 # 꽃돼지 탐정 연이와 마의상법 상담
 
 ## 첫 행동
 
-[앱 출시](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/app-build)에서 20261218-24 행만 확인한다. ego-browser 공간 13 p1에 테스트 QR이 있고 p2는 상품 상세다. 콘솔에서 ‘테스트를 먼저 진행한 후 검토를 요청해 주세요.’가 표시되어 제출할 수 없었다. 사용자가 토스 앱에서 기기 테스트를 해야 한다. QR은 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/version24-qr.png 이다. 같은 버전을 재등록하지 않는다. 테스트 후 검토 요청을 제출하고 실제 접수 상태를 확인한다. 승인된 새 버전만 출시하고 가격·노출과 실제 가동 여부를 구분해 보고한다. 실결제 금지.
+[앱 출시](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/app-build)에서 20261218-24 행의 승인 여부를 확인한다. 2026-12-18 콘솔에서 기기 테스트 잠금이 풀린 뒤 해당 버전 검토를 요청했다. 접수 완료 메시지와 재접속 후 ‘검토 중’을 확인했다. 현재 출시본은 20261213-23이다. 사용자에게 QR 테스트를 다시 요청하거나 번들을 중복 등록하지 않는다. 검토 중이면 출시할 수 없다. 반려되면 사유를 먼저 확인하고, 승인되면 20261218-24만 출시해 현재 출시됨 상태, 심층 관상 9,999원 노출과 다른 상품 비노출을 확인한다. 사용자가 승인한 운영 반영에 해당한다. 실결제는 하지 않는다. 웹 재배포는 필요 없다.
 
 2026-12-18 KST에 꿀꿀운세 ai-saju-studio의 [연이의 마의상법 심층 관상](https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.1e361df5.76910b6d05.7555220693)을 등록했다. 기존 5개 상품과 중복이 없는지 먼저 확인했다.
 
@@ -19,13 +19,17 @@ next: 토스 20261218-24 실기기 테스트 상태를 확인해 검토 요청�
 
 ## 지금 상태
 
+- 2026-12-18 13:58 KST 재확인(시작점 2c606da31e). 20261218-24는 검토 중으로 출시 버튼이 없고, 20261213-23이 현재 출시본이다. 콘솔은 결과를 영업일 기준 3~7일 내 이메일로 안내한다고 표시했다. 9,999원 관상 소모품만 노출, 다른 5건은 미노출. 운영 Worker 28337a787a와 제출본 4c33f5eb59의 관상 판매 설정·Worker 결제 코드에 차이가 없었다. node --test apps/toss/test/native-mayi.test.mjs apps/toss/test/purchase-recovery.test.mjs 모의 검사 119건 통과. 출시·실결제는 하지 않았다.
+
+- 2026-12-18 최종 운영 SHA 28337a787a0b12df55a83b5fa49120dcc47c1b4f. [추가 운영 배포](https://github.com/rei1237/codedestiny/actions/runs/50224630982)와 [해당 SHA CI](https://github.com/rei1237/codedestiny/actions/runs/50223722924) 성공. /api/version과 /version.json 일치. 390px 실제 운영에서 /physiognomy/ → 관상 테스트 선택하기 → 탐정실 정상 진입. 동물상 무료, 웹 심층 10,000원으로 양방향 전환 성공. 증빙은 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/live-web.png와 review-submitted-24.png이다.
+- 2차 운영에 포함된 커밋은 ca8c8ccc17, 9bd0474299, 6238614761, c057d66154, 13407da0e8, d2324c09aa, af0c34e235, fbf5b3b8c7, 4c33f5eb59, 2b2c95a666, 2eb6f50e36, 03dace935a, 40129466d8, 8d22c61d20, d8536ee855, 28337a787a. 스테이징 배포, 실결제, 별도 푸시, 스크린샷 자동 교체는 안 했다.
+
 - wt/yeoni-mayi-review-1218 · C:/Users/user/.codex/worktrees/yeoni-mayi-review-1218/code-destiny · 결제 커밋 b53ea89ce6882f6ea15a2dd18f49fc676f44b372
 - 앱인토스 모의 테스트 1,833건 및 타입 검사 통과. 일반 판매 제한을 유지하며 서버와 앱에서 실제 등록 SKU의 9,999원 상품만 허용한다.
 - main에 8d22c61d200378f7f98f75078cbac67825161b82까지 반영했다. 첫 배포 https://github.com/rei1237/codedestiny/actions/runs/50213285091 성공. Pages /version.json과 Worker /api/version에서 모두 b53ea89ce6882f6ea15a2dd18f49fc676f44b372를 확인했다. 운영 포함 내역은 d7fe73f5c7, 96e7ec3468, e545481661, b53ea89ce6이다. 결제 사전 검사와 결제 검사, pre-push 통과. 결제 80건, Node 6,986건과 Jest 9,950건 통과, 각각 1건 건너뜀.
-- 토스 상품 하나만 노출 시작 후 새로고침해 9,999원, 실제 SKU와 노출 상태를 재확인했다. 다른 5개는 미노출. 출시본 20261213-23에는 신규 경로가 없다. 등록한 20261218-24는 SDK 3.7.0, 검토 필요. 콘솔에서 테스트를 요구해 요청 미접수. 푸시 발송 안 함.
+- 토스 상품 하나만 노출 시작 후 새로고침해 9,999원, 실제 SKU와 노출 상태를 재확인했다. 다른 5개는 미노출. 출시본 20261213-23에는 신규 경로가 없다. 등록한 20261218-24는 SDK 3.7.0, 검토 중. [제출본 전체 CI](https://github.com/rei1237/codedestiny/actions/runs/50218843099) 성공.
 - 최초 Linux 제출용 빌드 50213252134는 100,150,139바이트로 실패. 동물 이미지 27개를 같은 해상도로 재압축한 4c33f5eb59에서 50218843099의 번들 검증 및 파일 보관 성공. 앱은 웹 홈 로더 대신 TossFace를 사용한다. 파일 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/build-4c33/ai-saju-studio.ait 의 SHA256은 45AF2998B264E713D94A974DAB31DF62BD1B8B1C6591C548AAC87364E7661F34. 파일 86,396,625바이트, 확장 99,762,524바이트. 새로 빌드할 때는 Windows 경로가 들어간 파일을 제출하지 않는다.
-- 웹 운영 390px에서 /physiognomy/ → 관상 테스트 선택하기가 홈에 멈췄다. 첫 터치 전 js/core/index-inline-runtime.js에서 openPhysiognomyApp 로더가 빠져 있었다. 2eb6f50e36에서 기존 잠금 검사를 유지해 분석 엔진, 관상 UI 순서로 로드한다. node --test __tests__/ui/action-entry-dispatch.static.test.js 11건, npm run check:fast -- --committed-head 통과. 격리 브라우저에 이 로더만 적용한 뒤 두 메뉴 전환과 10,000원 표시 확인. 40129466d8 병합, 8d22c61d20 캐시 키 재동기화 후 진입 11건 및 check:pre-push 통과. 운영 재검증은 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/smoke.cjs https://code-destiny.com/physiognomy/ 를 작업 폴더에서 node로 실행한다. patched 인자는 쓰지 않는다.
-- 추가 승인 2026-12-18 “두 변경 함께 반영하고 검수 진행”은 이미지 압축 4c33f5eb59와 모바일 관상 진입 수정이다. 이후 함께 들어온 영냥이 세션 ca8c8ccc17, 9bd0474299, 6238614761, c057d66154, 13407da0e8, d2324c09aa, af0c34e235, fbf5b3b8c7, 2b2c95a666, 03dace935a는 별도 확인을 요청했다. 운영 전 현재 /api/version과 origin/main 사이 전체 목록 및 사용자의 후속 답변을 확인한다. 다른 미승인 작업이 있으면 CLAUDE.md의 다중 세션 규칙을 따른다. 추가 배포 시 gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production 실행 후 두 SHA 및 실제 진입을 확인한다.
+- 웹 운영 390px에서 /physiognomy/ → 관상 테스트 선택하기가 홈에 멈췄다. 첫 터치 전 js/core/index-inline-runtime.js에서 openPhysiognomyApp 로더가 빠져 있었다. 2eb6f50e36에서 기존 잠금 검사를 유지해 분석 엔진, 관상 UI 순서로 로드한다. node --test __tests__/ui/action-entry-dispatch.static.test.js 11건, npm run check:fast -- --committed-head 통과. 격리 브라우저에 이 로더만 적용한 뒤 두 메뉴 전환과 10,000원 표시 확인. 40129466d8 병합, 8d22c61d20 캐시 키 재동기화 후 진입 11건 및 check:pre-push 통과. 운영 재검증을 반복하려면 C:/Users/user/.codex/visualizations/2026/12/17/01a28541-272a-7c90-9462-fe366dfd992e/mayi-register-1218/smoke.cjs https://code-destiny.com/physiognomy/ 를 작업 폴더에서 node로 실행한다. patched 인자는 쓰지 않는다.
 
 ### 이전 작업 기록
 
@@ -37,6 +41,14 @@ next: 토스 20261218-24 실기기 테스트 상태를 확인해 검토 요청�
 - 운영과 스테이징에 배포하지 않았다. 상품 등록 후에도 미노출과 신규 판매 차단을 유지했다. 실결제는 하지 않았다.
 
 ## 승인 상태
+
+2026-12-18 사용자 재확인 “앱인토스 20261218-24 검수 결과를 확인하고 승인됐다면 출시해서 심층 관상 9,999원 결제가 가능한지 확인해줘.”
+
+2026-12-18 추가 운영 승인 원문
+
+- “두 변경 함께 반영하고 검수 진행”은 동물 그림 압축과 모바일 진입 수정이다.
+- “10건도 함께 웹 운영 반영”은 영냥이 질문 추천, 기질 결과, 질문에서 결제까지의 동선, 관련 병합·동기화·기록이다.
+- “문서 전용 커밋은 함께 포함해 운영 배포”는 휴먼디자인 문서와 배포 직전 추가되는 문서 전용 변경이다.
 
 2026-12-18 사용자 후속 승인으로 이전 운영 보류를 해제했다.
 
@@ -77,6 +89,6 @@ next: 토스 20261218-24 실기기 테스트 상태를 확인해 검토 요청�
 - [x] 미등록 확인 후 추가 요청에 따라 상품 등록 및 SKU 연결 완료. 콘솔에 별도 상품 승인 신청 단계가 없음을 확인했다.
 - [x] 심층 관상 1종만 신규 결제 허용, 1차 운영 배포, 상품 노출 확인
 - [x] 20261218-24 콘솔 등록, 모바일 관상 첫 진입 보완 main 반영
-- [ ] 토스 앱 실기기 테스트 뒤 검토 요청 접수 확인
-- [ ] 웹 운영 추가 반영 및 실제 모바일 진입 재검사
+- [x] 토스 콘솔 검토 요청 활성화 후 20261218-24 검토 요청 접수 확인
+- [x] 웹 운영 추가 반영 및 실제 모바일 진입 재검사
 - [ ] 토스 버전 승인 후 출시·가동 상태 확인 및 문서 종료

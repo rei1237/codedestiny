@@ -44,7 +44,7 @@ try {
    assert.ok(await free.evaluate(node=>{const r=node.getBoundingClientRect();return r.height>=48&&r.bottom<innerHeight;}),'free start visible without scrolling');
    await free.focus();assert.equal(await free.evaluate(node=>node===document.activeElement),true);
    assert.deepEqual(JSON.parse(await page.locator('#cdHomeCategoryMap').textContent()).categories.map(c=>c.id),HOME_CATEGORIES.map(c=>c.id),'category map island lists every category');
-   assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),HOME_CATEGORIES.map(c=>'#services/'+c.id),'one crawlable tile per category');
+   assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),HOME_CATEGORIES.map(c=>c.id==='today'?'/today/':'#services/'+c.id),'one crawlable tile per category');
    assert.equal(await page.locator('.gk-home-cats__all').count(),1);
    assert.deepEqual(await page.locator('#cdhStart a.gk-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.cdServiceId)),HOME_START_IDS);
    for(const id of HOME_START_IDS)assert.ok(catalog.some(item=>item.id===id),`start rail ${id} comes from the registry`);

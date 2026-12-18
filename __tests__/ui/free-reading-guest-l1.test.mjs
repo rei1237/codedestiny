@@ -66,7 +66,7 @@ async function loadToday(flag){
     'i18n/dictionary':'export const detectLocale=()=>"ko";',
     loadingMessages:'export const getCurrentLoadingLocale=()=>"ko";',
     'next/dynamic':'export default ()=>()=>null;',
-    leaf:'export default ()=>null;export const FusionCrossSell=()=>null, FreeQuestionNext=()=>null, ArrowLeft=()=>null, Home=()=>null, moodForScore=()=>"";',
+    leaf:'export default ()=>null;export const FusionCrossSell=()=>null, FreeQuestionNext=()=>null, ArrowLeft=()=>null, Home=()=>null, Download=()=>null, Link2=()=>null, Share2=()=>null, X=()=>null, moodForScore=()=>"";',
     style:'export default {};',
   };
   const out=await build({entryPoints:['app/today/TodayHubClient.tsx'],bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime'],plugins:[{name:'today-fixtures',setup(b){

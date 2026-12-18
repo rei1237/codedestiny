@@ -5,6 +5,7 @@
  * 어디에서도 링크되지 않게 된 것이 색인 이탈의 직접 원인이었다.
  */
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { localeSiblings } from "@/lib/seo/hreflang.mjs";
 import { buildSeoMetadata } from "@/lib/seo";
@@ -29,6 +30,7 @@ import { FusionCrossSell } from "@/app/components/FusionCrossSell";
 import YeoniPortrait from "./YeoniPortrait";
 import { getPeriodReading } from "@/lib/fortune/period-readings";
 import tomorrowStyles from "./tomorrow.module.css";
+import todayStyles from "./today-signs.module.css";
 
 export const dynamicParams = false;
 
@@ -108,7 +110,7 @@ function SignCard({ vm, period }: { vm: ReturnType<typeof buildSignViewModel>; p
     <li>
       <Link
         href={`/fortune/${period}/${profile.id}/`}
-        className={`flex h-full flex-col p-4 transition-colors hover:border-[#b31955]/45 ${CARD}`}
+        className={`flex h-full flex-col p-4 transition-colors hover:border-[#b31955]/45 ${CARD} ${period === "today" ? todayStyles.preview : ""}`}
       >
         <span className="flex items-center gap-2">
           <span aria-hidden="true" className="text-lg">{profile.symbol}</span>
@@ -190,7 +192,7 @@ export default function FortunePeriodHubPage({ params }: { params: { period: str
   return (
     <>
       <main className="cd-yeoni-surface min-h-screen bg-[linear-gradient(180deg,#fffaf7_0%,#fff3f8_44%,#fffaf7_100%)] pb-24 text-[#3c1830] dark:bg-[linear-gradient(165deg,#3a0e28_0%,#2e0a20_55%,#24081a_100%)] dark:text-[#fff1f7]">
-        <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12">
+        <div className={`mx-auto max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12 ${period === "today" ? todayStyles.hub : ""}`}>
           <nav aria-label="위치" className={`flex flex-wrap items-center gap-1.5 text-xs ${MUTED}`}>
             <Link href="/" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:underline" data-cd-trans="home.nav.home">홈</Link>
             <span aria-hidden="true">›</span>
@@ -206,12 +208,21 @@ export default function FortunePeriodHubPage({ params }: { params: { period: str
               <p className={tomorrowStyles.lead}>{copy.tomorrowLead}</p>
               <p className={tomorrowStyles.intro}>{copy.tomorrowIntro}</p>
             </header>
+          ) : period === "today" ? (
+            <header className={todayStyles.intro}>
+              <h1>별자리와 띠로 보는 오늘의 운세</h1>
+              <p><time dateTime={sample.dateKey}>{sample.rangeLabel}</time> · 생일이나 태어난 해로 내 운세를 찾아보세요.</p>
+              <div className={todayStyles.shortcuts}>
+                <a href="#choose-zodiac">별자리로 찾기</a>
+                <a href="#choose-animal">띠로 찾기</a>
+              </div>
+            </header>
           ) : (
           <header className="mt-6 flex items-start gap-4 sm:gap-6">
             <div className="min-w-0 flex-1">
               <p className={`text-xs font-bold tracking-wider ${ACCENT}`}>{sample.rangeLabel}</p>
               <h1 className="mt-3 break-keep text-3xl font-black leading-tight sm:text-4xl">
-                {period === "today" ? "오늘의 운세 — 별자리·띠별 무료 운세" : `${label} 운세`}
+                {`${label} 운세`}
               </h1>
               <p className={`mt-3 max-w-2xl break-keep text-sm leading-7 ${MUTED}`}>
                 {siteSeo.brandName}에서 보는 {label} 운세입니다. 별자리 12종과 띠 12종을 한자리에 모았습니다.{" "}
@@ -225,6 +236,32 @@ export default function FortunePeriodHubPage({ params }: { params: { period: str
             <YeoniPortrait mood="greet" size={104} priority className="mt-1 hidden sm:block" />
           </header>
 
+          )}
+          {period === "today" && (
+            <nav aria-labelledby="choose-sign-heading" className={todayStyles.spread}>
+              <h2 id="choose-sign-heading" className="sr-only">{copy.chooseSign}</h2>
+              {([
+                { kind: "zodiac", title: "별자리 운세", hint: copy.chooseZodiac, models: zodiacModels },
+                { kind: "animal", title: "띠별 운세", hint: copy.chooseAnimal, models: animalModels },
+              ] as const).map(({ kind, title, hint, models }) => (
+                <section key={kind} id={`choose-${kind}`} className={todayStyles[kind]}>
+                  <header>
+                    <div><h3>{title}</h3><p>{hint}</p></div>
+                    <Image src={`/images/today/scenes/${kind}.webp`} alt="" width={432} height={288} sizes="(max-width: 480px) 45vw, 250px" priority={kind === "zodiac"} />
+                  </header>
+                  <ul>
+                    {models.map(({ profile }) => (
+                      <li key={profile.id}>
+                        <Link href={`/fortune/today/${profile.id}/`} data-cd-cross-sell="/fortune/today/" data-cd-cta-placement="primary" data-cd-target-service="zodiac">
+                          <strong>{profile.nameKo}</strong>
+                          <span>{profile.rangeLabel}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </nav>
           )}
           {period === "today" && (
             <section aria-labelledby="today-reading-choice" className={tomorrowStyles.guide}>
@@ -241,7 +278,7 @@ export default function FortunePeriodHubPage({ params }: { params: { period: str
               <p>일반 운세와 개인 질문을 반영한 유료 상담은 별개예요. 먼저 무료 결과의 제공 범위를 확인하고 선택해 주세요.</p>
             </section>
           )}
-          {(
+          {period !== "today" && (
             <nav aria-labelledby="choose-sign-heading" className={tomorrowStyles.selector}>
               <h2 id="choose-sign-heading">{copy.chooseSign}</h2>
               {[{ heading: copy.chooseAnimal, models: animalModels }, { heading: copy.chooseZodiac, models: zodiacModels }].map((group) => (
