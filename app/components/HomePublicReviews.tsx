@@ -10,7 +10,7 @@ export default function HomePublicReviews({ service }: { service: "ggulggul" | "
   // Keep the host markup stable across parent updates. The shared renderer owns its contents.
   const shell = useMemo(() => ({ __html: renderReviewShell(service) }), [service]);
   useEffect(() => {
-    if (host.current) return mountPublicReviews(host.current, { service, apiBase: getApiBaseUrl() || "" });
+    if (host.current) return mountPublicReviews(host.current, { service, apiBase: getApiBaseUrl() || "", linkFeature: true });
   }, [service]);
   return <section ref={host} className="cd-public-reviews" data-service={service}
     aria-labelledby={"public-reviews-" + service} dangerouslySetInnerHTML={shell} />;
