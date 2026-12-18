@@ -1703,9 +1703,18 @@ async function verifyFortuneTeaHouseConsultAccess(request, env, body, consultReq
     const { verifyPerUsePayment } = await loadPerUsePaidAccess();
     const proof = await verifyPerUsePayment(env, { userId: auth.userId, featureKey, requestId: readFortuneTeaRequestId(body, consultRequest), requireExisting: true });
     if (proof.proven === null) return { ok: false, response: buildFortuneTeaAccessDegradedResponse() };
-    if (proof.proven && proof.source !== 'admin') return { ok: true, auth, featureKey, pricing: pricingResult.pricing,
+    // Keep the original claim and merchant UID on prepared payment retries.
+    // Verifying ownership alone would turn a paid order into a "reusable" lock.
+    if (proof.proven && proof.source === 'payment') {
+      if (!proof.paymentRef?.merchantUid || !proof.transactionId || !billingEvidenceAccess?.ok ||
+          billingEvidenceAccess.reason !== 'BILLING_GATE_PAYMENT' ||
+          billingEvidenceAccess.paymentId !== proof.paymentRef.merchantUid ||
+          !billingEvidenceAccess.claimEvidenceIds?.includes(proof.transactionId)) {
+        return { ok: false, response: json({ ok: false, reason: 'PAYMENT_EVIDENCE_MISMATCH' }, { status: 409 }) };
+      }
+    } else if (proof.proven && proof.source !== 'admin') return { ok: true, auth, featureKey, pricing: pricingResult.pricing,
       accessDecision: { allowed: true, reason: 'PER_USE_SETTLED', userId: auth.userId, featureKey, accessSource: proof.source, pricing: pricingResult.pricing }, deferredUsage: false };
-    return { ok: false, response: json({ ok: false, reason: 'PAYMENT_REQUIRED' }, { status: 402 }) };
+    else return { ok: false, response: json({ ok: false, reason: 'PAYMENT_REQUIRED' }, { status: 402 }) };
   }
   if (billingEvidenceAccess?.ok) {
     return {
@@ -4840,7 +4849,9 @@ async function saveTeaCheckpoint(auth, resultId, lockToken, state) {
     try {
         const { results } = honeyCollections();
         const filter = { userId: String(auth.userId), resultId, status: 'generating', 'generationLock.token': lockToken };
-        const written = await results.updateOne(filter, { $set: { generationCheckpoint: structuredClone(state), updatedAt: new Date() } });
+        const snapshot = JSON.parse(JSON.stringify(state));
+        if (state.recoveredAt instanceof Date) snapshot.recoveredAt = state.recoveredAt;
+        const written = await results.updateOne(filter, { $set: { generationCheckpoint: snapshot, updatedAt: new Date() } });
         if (!written?.matchedCount)
             throw Error('missing write');
         const doc = await results.findOne(filter);
@@ -4890,6 +4901,7 @@ function teaPartialOrExhausted(state, resultId) {
 }
 // S16: 완성 전 응답에는 본문을 싣지 않는다 — 진행 수와 식별자만.
 function teaCheckpointProgress(state, resultId) {
+    if (!Array.isArray(state?.groups)) return { ok: true, status: 'generating', retryable: true, resultId };
     const completedSections = state.groups.filter(group => state.parts[group.key]).map(group => ({ key: group.key, title: group.label }));
     return { ok: true, status: 'generating', retryable: teaCheckpointRetryable(state), resultId,
         completedSections, completedCount: completedSections.length, totalSections: state.groups.length,
@@ -4932,10 +4944,10 @@ function teaHistoryReader(env, state, auth, group) {
 async function loadTeaHistory(env,args) {
     return (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env,args);
 }
-async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, lockToken, checkpoint, body, created = false }) {
-    const lifePin = created && !checkpoint && env?.LIFE_CALIBRATION_V1 && request.consultationMode === "saju"
+async function initialTeaCheckpoint(request, fallback, env, { auth, body, created, recovered }) {
+    const lifePin = created && env?.LIFE_CALIBRATION_V1 && request.consultationMode === "saju"
         ? await pinConsultationHistory(env, "tea-house", auth.userId, request.profileId, loadTeaHistory) : null;
-    const state = checkpoint || { ...(lifePin || {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: teaStartVoice(request, env),
+    return { ...(lifePin || {}), ...(recovered ? { recoveredAt: new Date() } : {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: teaStartVoice(request, env),
         // 신살 블록 핀: 사주 단독 상담의 새 checkpoint 에만 남긴다. 옛 checkpoint 는 키가 없어 꺼진 채 끝난다.
         ...(normalizeConsultationMode(request.consultationMode) === 'saju' && selectShinsalFacts(env, 'tea-house') ? { shinsalFacts: selectShinsalFacts(env, 'tea-house') } : {}),
         // 액땜 핀: 같은 새 checkpoint 에만 핀과 케이스를 남긴다. 재시도·재개는 이 저장값만 읽고, 완성 결과의 remedyCases 가 된다.
@@ -4944,6 +4956,10 @@ async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, l
         ...teaSajuTraitMeta(env, request, fallback, buildTeaCheckpointGroups(request, fallback), getAmbientAiLocale() || 'ko'),
         ...teaTarotTraitMeta(env, request, fallback, buildTeaCheckpointGroups(request, fallback), getAmbientAiLocale() || 'ko'),
         requestBody: JSON.parse(JSON.stringify(body, (key, value) => /^(?:premiumAccessToken|_premiumAccessToken|accessToken|token|authorization)$/i.test(key) ? undefined : value)), parts: {}, attempts: {}, repairs: [] };
+}
+
+async function generateTeaCheckpoint(request, fallback, env, { auth, resultId, lockToken, checkpoint, body, created = false }) {
+    const state = checkpoint || await initialTeaCheckpoint(request, fallback, env, { auth, body, created });
     state.repairs ||= [];
     const pickEligible = () => state.groups.filter(group => teaGroupNeedsWork(state, group) && teaGroupHasAttempts(state, group)).slice(0, PAID_LLM_PARTS_PER_REQUEST);
     let eligible = pickEligible();
@@ -5351,6 +5367,9 @@ async function beginFortuneTeaHouseGeneration({ auth, resultId, consultRequest, 
     throw error;
   }
   return { ok: true, lockToken, created: !existing, passRefundedAt: existing?.passRefund?.refundedAt || null,
+    missingCheckpoint: existing?.status === "generating" && !existing.generationCheckpoint && !existing.result &&
+      existing.deliveryRequestId === requestId && existing.generationRequestHash === requestHash && existing.deliveryAccessKey === accessKey &&
+      !existing.refundedAt && !existing.revokedAt && !existing.llmMeta?.retryable,
     checkpoint: existing?.generationCheckpoint, pending: pending ? { result: pending, generationMeta: existing.generationMeta || {} } : null };
 }
 
@@ -5867,7 +5886,11 @@ async function handleFortuneTeaHousePending(request, env) {
         const { results } = honeyCollections();
         // R7: 다시 시도 보류(창 안, 미정산·미요청)도 복귀 화면이 다시 시도 안내를 띄우도록 찾는다.
         const heldBranch = { status: 'generation_failed', 'llmMeta.retryable.refundAt': { $gt: new Date() }, 'llmMeta.retryable.settledAt': { $exists: false }, 'llmMeta.retryable.refundRequestedAt': { $exists: false } };
-        doc = await results.find({ userId: String(auth.userId), serviceScope: FORTUNE_TEA_HOUSE_SCOPE, ...(recoverResultId ? { resultId: recoverResultId } : {}), $or: [{ status: { $in: ['generating', 'delivery_pending'] } }, heldBranch], 'generationCheckpoint.requestBody': { $exists: true } }).sort({ updatedAt: -1 }).limit(1).next();
+        doc = await results.find({ userId: String(auth.userId), serviceScope: FORTUNE_TEA_HOUSE_SCOPE, ...(recoverResultId ? { resultId: recoverResultId } : {}), $or: [
+            { status: 'generating', revokedAt: { $exists: false }, refundedAt: { $exists: false } },
+            { status: { $in: ['partial', 'delivery_pending'] }, 'generationCheckpoint.requestBody': { $exists: true } },
+            { ...heldBranch, 'generationCheckpoint.requestBody': { $exists: true } },
+        ] }).sort({ updatedAt: -1 }).limit(1).next();
     }
     catch {
         return fortuneTeaStorageUnavailable('pending');
@@ -5875,6 +5898,8 @@ async function handleFortuneTeaHousePending(request, env) {
     const retry = doc?.status === 'generation_failed' ? teaRetryState(doc) : null;
     if (!doc || (doc.status === 'generation_failed' && !retry))
         return json({ ok: false, reason: 'RESULT_NOT_FOUND' }, { status: 404 });
+    if (doc.status === 'generating' && !doc.generationCheckpoint?.requestBody)
+        return json({ ok: true, status: 'generating', resultId: doc.resultId }, { status: 202 });
     const state = doc.generationCheckpoint, access = await verifyFortuneTeaHouseConsultAccess(request, env, state.requestBody, state.request);
     if (!access.ok)
         return access.response;
@@ -6890,6 +6915,20 @@ export async function nativeTeaStoredState(env,userId,resultId) {
     {projection:{status:1,userId:1,resultId:1,featureKey:1,generationRequestHash:1,deliveryAccessKey:1,revokedAt:1,refundedAt:1}});
 }
 
+// Queue consumers resume only from persisted input. Never publish a bare generation lock.
+async function deferTeaGeneration(env, access, generation, resultId, consultRequest, fallback, body, recoveryAuth) {
+  if (!env.GGUL_DELIVERY_QUEUE || access.accessType === 'admin' || access.auth.tossNative) return false;
+  if (!generation.checkpoint && !generation.pending) {
+    const checkpoint = await initialTeaCheckpoint(consultRequest, fallback, env, {
+      auth: access.auth, body, created: generation.created,
+      recovered: generation.missingCheckpoint && recoveryAuth?.requireExisting === true,
+    });
+    await saveTeaCheckpoint(access.auth, resultId, generation.lockToken, checkpoint);
+    generation.checkpoint = checkpoint;
+  }
+  return deferStoredGgulDelivery(env, 'fortune-tea-house', access.auth.userId, resultId, access.accessType);
+}
+
 async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
   if (!checkRateLimit(request)) {
     return json(
@@ -7004,6 +7043,8 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
       });
     }
     if (generation.inProgress) {
+      // A competing browser claim has not necessarily saved or enqueued anything yet.
+      if (recoveryAuth?.requireExisting) return fortuneTeaStorageUnavailable(resultId);
       return json({
         ok: true,
         ...(generation.doc?.generationCheckpoint ? teaCheckpointProgress(generation.doc.generationCheckpoint,resultId) : {}),
@@ -7051,9 +7092,19 @@ async function handleConsult(request, env, ctx = null, recoveryAuth = null) {
       if (!settlement.ok) return settlement.response;
     }
   }
-  if (access.auth?.userId && await deferStoredGgulDelivery(env, 'fortune-tea-house', access.auth.userId, resultId, access.accessType)) {
-    await releaseFortuneTeaDelivery({ auth: access.auth, resultId, lockToken: generation.lockToken });
-    return json({ ok: true, ...teaCheckpointProgress(generation.checkpoint || generation.doc?.generationCheckpoint || {}, resultId), status: 'generating', retryable: true, resultId }, { status: 202 });
+  if (access.auth?.userId) {
+    let deferred;
+    try {
+      deferred = await deferTeaGeneration(env, access, generation, resultId, consultRequest, fallback, body, recoveryAuth);
+    } catch (error) {
+      await releaseFortuneTeaDelivery({ auth: access.auth, resultId, lockToken: generation.lockToken });
+      if (error?.code === 'RESULT_STORAGE_UNAVAILABLE') return fortuneTeaStorageUnavailable(resultId);
+      throw error;
+    }
+    if (deferred) {
+      await releaseFortuneTeaDelivery({ auth: access.auth, resultId, lockToken: generation.lockToken });
+      return json({ ok: true, ...teaCheckpointProgress(generation.checkpoint || {}, resultId), status: 'generating', retryable: true, resultId }, { status: 202 });
+    }
   }
   // 생성 결과 보존 → 기존 증빙 apply → 완료 저장 → 리워드 순서로 전달한다.
   const runGeneration = async () => {
