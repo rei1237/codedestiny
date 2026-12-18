@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-19
-next: 5단계 — main 의 verify:profile-card-action-policy 실패(7e28f9956e 가 targetsStaticShellHome 을 lib/navigation/shellHome 으로 옮김)가 고쳐지면 ac594798ba 를 main 에 머지·push. 그 뒤 4단계 토스 빌드(제출은 승인 후)
+next: 없음 — 코드 반영 완료(main 798da00ee7). 토스 앱 제출·검수 요청은 사용자 별도 승인 시(20261218-24 검토 순서 확인 후)
 ---
 
 # 토스 앱 휴먼디자인에 웹 신규 디자인 적용
@@ -63,8 +63,8 @@ next: 5단계 — main 의 verify:profile-card-action-policy 실패(7e28f9956e �
 - [x] 2. 구현: HumanDesignChart.tsx의 마크업 순서와 클래스를 웹에 맞춘다. Toss 전역 클래스 중 톤이 어긋나는 것만 HD 범위 안에서 정리한다. Toss 테스트와 웹 HD 테스트를 돌린 뒤 check:fast → 커밋.
 - [x] 3. 전후 캡처를 visual-checker로 판정한다(360·440px, reduced-motion 포함).
 - [ ] 4. Toss 빌드: Linux 워크플로로 번들을 검증한다. 제출·검수 요청·출시는 사용자 승인 뒤에만 한다. 진행 중인 20261218-24 검토와의 순서도 함께 확인한다.
-- [ ] 5. `check:pre-push` → main push → CI 1회 확인. 웹 공유 CSS가 바뀌었으면 웹 운영 배포 여부를 사용자에게 묻는다.
-- [ ] 6. 정리: 이 문서를 done으로 닫는다. 워크트리를 배수한다. dev 서버(자기 PID만)를 종료하고 `.tmp`를 삭제한다.
+- [x] 5. `check:pre-push` → main push → CI 1회 확인. 웹 공유 CSS가 바뀌었으면 웹 운영 배포 여부를 사용자에게 묻는다.
+- [x] 6. 정리: 이 문서를 done으로 닫는다. 워크트리를 배수한다. dev 서버(자기 PID만)를 종료하고 `.tmp`를 삭제한다.
 
 ## 결과 (2026-12-19)
 - 커밋 `ac594798ba`(워크트리, 미push): HumanDesignChart.tsx 를 웹 `result>chartBoard>coreHead/resultGraph/core(coreGrid)` 구조로, `.muted`→`lede`, 리포트 링크→`jumpChip`(44px), 중복 안내문 제거. 웹 CSS 모듈에 모바일 전용 `chartBoardNoRails`(빈 레일 행 제거, 웹 미사용) 1규칙.
@@ -74,3 +74,4 @@ next: 5단계 — main 의 verify:profile-card-action-policy 실패(7e28f9956e �
 - check:fast: paid-gate-suite 의 `verify:profile-card-action-policy` 1건 실패 — merge-base 에서도 실패(다른 세션 커밋 7e28f9956e 원인). 이 변경과 무관.
 - 범위 밖(보고만): 바디그래프 게이트 원 탭 영역 15px(웹 공용 BodyGraph), 오프라인 셸 바깥 흰 여백.
 - 워크트리 `apps/toss/node_modules` 는 루트 체크아웃으로의 정션이다. 배수 전에 해제.
+- 2026-12-19 사용자 승인 "검증기 고치고 push까지 진행해줘": 검증기는 origin/main(b5fac0ccb2)에서 이미 고쳐져 있어 리베이스만 함. check:fast·check:pre-push 통과 후 main push(798da00ee7, 05ee3dd0a3). 번들 검증은 main PR CI 의 Linux Verify portable Toss bundle 단계. 4단계 중 제출·검수 요청은 미승인이라 하지 않음.
