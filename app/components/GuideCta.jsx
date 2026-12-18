@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 
 /**
  * 기능 가이드 하단의 1차 진입 CTA.
@@ -38,12 +39,12 @@ export default function GuideCta({ target, variant = "full", headingId = "guide-
       {!compact && target.body ? <p className="cd-guide-cta__lede">{target.body}</p> : null}
 
       <div className="cd-guide-cta__actions">
-        <Link href={target.primary.href} className="cd-guide-cta__primary">
+        <Link href={target.primary.href} prefetch={targetsStaticShellHome(target.primary.href) ? false : undefined} className="cd-guide-cta__primary">
           <span>{target.primary.label}</span>
           {target.primary.note ? <em>{target.primary.note}</em> : null}
         </Link>
         {secondary.map((item) => (
-          <Link key={item.href} href={item.href} className="cd-guide-cta__secondary">
+          <Link key={item.href} href={item.href} prefetch={targetsStaticShellHome(item.href) ? false : undefined} className="cd-guide-cta__secondary">
             {item.label}
           </Link>
         ))}
