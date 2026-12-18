@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-18
-next: 6단계 — main CI 확인 → 운영 dispatch(승인 조건 확인) → 운영 화면 확인
+status: done
+updated: 2026-12-19
+next: 없음 — 완료(운영 반영 7324b66d05). 후속 과제는 "남은 일" 절
 ---
 
 # 휴먼디자인 "글만 나옴" 회귀 · 회귀 방지 · 타 서비스 점검 · 동양×미래 UI · 운영 반영
@@ -53,5 +53,12 @@ next: 6단계 — main CI 확인 → 운영 dispatch(승인 조건 확인) → �
 - [x] 3. 회귀 방지: `__tests__/ui/`에 테스트를 둔다(이웃 `human-design-records-pdf.test.mjs` 패턴). 기록 리더의 BodyGraph가 ResultReference 밖에 있는지, /human-design/ 결과와 리포트 ChartFigure의 BodyGraph 마운트가 유지되는지 본다. 변이 확인 → 커밋. → `f938e044d6` `__tests__/ui/human-design-records-graph.test.mjs`(3 pass, 수정 되돌린 변이에서 1 fail).
 - [x] 4. 타 서비스 점검: records family별(타로 카드, 자미두수, 점성 휠, 베딕, 사주, 지오맨시)과 운명 해부, 영냥이 FreeFortune에서 결과 이미지가 접히거나 0px이거나 깨진 img인지 본다. 명반·근거 표가 접힌 것은 11-07 정책이라 결함이 아니다. 점검표를 남긴다. → 정적 점검: ResultReference 사용처 14곳(astrology aside·compass·fusion·karma·life-book·love·new-year·sukuyo·vedic·AnalysisBasisPanel·PaidResultImageGuide·tea·destiny-bias·records)은 모두 근거 표·사주표(정책대로). 보관함 타로·celestial 카드는 펼침. **미실행:** 런타임 깨진 img·0px 전수 점검.
 - [x] 5. HD UI 고급화: design-canon·DESIGN.md §7·§9·`.impeccable/surfaces/human-design-light-chart.md`를 읽는다 → 방향을 한 줄 공유 → 구현 → impeccable critique·audit·polish → 전후 캡처(WebKit 440px·데스크톱)를 visual-checker로 판정 → 커밋. → `f659752acc`. 실측(mock): 모바일 h1 98·svg 161(전 371·842), 데스크톱 svg 94(전 344), 넘침 없음, reduce 시 애니메이션 0, 비활성 배선 3.6:1·미정의 테두리 4.1:1. LivingGuide는 차트 뒤로 옮김(의도). impeccable 스킬 critique·audit은 생략하고 저장 훅과 실측·visual 판정으로 대신함. 금빛 글로우는 육안상 약함.
-- [ ] 6. `npm run check:pre-push` → main 머지·push → main CI 1회 확인 → 운영 dispatch(위 승인 조건) → 운영 화면 확인.
-- [ ] 7. 정리: 이 문서를 `status: done`으로 닫는다. 다른 체크아웃에서 `npm run worktree:remove -- <워크트리 경로>`를 실행한다. 스크래치를 삭제한다.
+- [x] 6. `npm run check:pre-push` → main 머지·push → main CI 1회 확인 → 운영 dispatch(위 승인 조건) → 운영 화면 확인. → main 072ccbce66 push, pre-push PASS, CI 통과. 사용자가 범위 재승인 2회(2026-12-18 "응 포함해서 운영 배포해줘", "응 최신 main으로 운영 배포해줘" = 7324b66d05). 옆 세션이 07:18Z에 7324b66d05를 production으로 릴리스(run 50246968263 성공) — 이 작업 전부 포함, 그래서 따로 dispatch 하지 않음. 운영 CSS에 새 토큰 확인.
+- [x] 7. 정리: 이 문서를 `status: done`으로 닫는다. 다른 체크아웃에서 `npm run worktree:remove -- <워크트리 경로>`를 실행한다. 스크래치를 삭제한다. → dev 서버 종료, .tmp 삭제, 이 문서 done, 워크트리 배수.
+
+## 남은 일 (후속 과제, 이번 범위 밖)
+- 실화면 전수 점검(깨진 img·0px 결과 이미지)은 하지 않았다. 정적 점검만 했다.
+- 금빛 글로우(정의 센터·완성 채널)는 육안상 약하다. 강화할지는 별도 디자인 판단.
+- 보관함 화면 하단 쿠키 배너가 바디그래프 가운데를 가린다(기존 동작).
+- impeccable critique·audit 스킬은 돌리지 않았다(실측·visual 판정으로 대신).
+- Toss 포트(`apps/toss/src/HumanDesign*`)는 이번 디자인이 적용되지 않았다.
