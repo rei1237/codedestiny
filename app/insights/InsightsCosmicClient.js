@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getApiBaseUrl } from "../_lib/api-config";
 import { getInsightTopicLabel, inferInsightTopic } from "./insight-topic";
@@ -753,6 +754,7 @@ export default function InsightsCosmicClient({
                           {serviceLink ? (
                             <Link
                               href={serviceLink}
+                              prefetch={targetsStaticShellHome(serviceLink) ? false : undefined}
                               className="inline-flex items-center justify-center rounded-lg border border-amber-300/40 bg-amber-300/15 px-3 py-2 text-xs text-[var(--cd-text)] hover:bg-amber-300/30"
                             >
                               {ctaLabel}
@@ -844,6 +846,7 @@ export default function InsightsCosmicClient({
                     <Link
                       key={`famous-${item.slug}`}
                       href={href}
+                      prefetch={targetsStaticShellHome(href) ? false : undefined}
                       className="group overflow-hidden rounded-2xl border border-[var(--cd-line-strong)] bg-white/[0.055] transition hover:border-amber-200/45 hover:bg-white/[0.08]"
                     >
                       {image.url ? (

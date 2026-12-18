@@ -4,6 +4,7 @@
    결과 화면의 어느 카드에서 열리는지를 그대로 알려 준다. */
 import { Fragment } from "react";
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { ArrowRight, Check, Compass, Sparkles } from "lucide-react";
 import ContentIntegrityNote from "../ContentIntegrityNote";
 import FortunePromoCopy from "../FortunePromoCopy";
@@ -25,6 +26,7 @@ function StartButton({ detail, placement }: { detail: (typeof FREE_FEATURE_DETAI
   return (
     <Link
       href={detail.entryHref}
+      prefetch={targetsStaticShellHome(detail.entryHref) ? false : undefined}
       data-cd-cross-sell={detail.href}
       data-cd-cta-placement={placement}
       className={PRIMARY_BUTTON}

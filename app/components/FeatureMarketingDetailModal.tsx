@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -575,7 +576,7 @@ export function FeatureMarketingDetailModal({
                 keys={marketingKeys(target)}
                 enabled={open && getCurrentLoadingLocale() === "ko"}
                 onReady={setHasVisualDetail}
-                heroAction={<div className="fortuneAction"><p>{priceText(target, priceState, t)}</p><Link href={target.href} onClick={handleCtaClick} aria-disabled={!priceReady} aria-busy={navPending} tabIndex={priceReady ? undefined : -1}>{navPending ? t("preview.navPending") : copy?.ctaLabel || t("preview.ctaPaid")}</Link></div>}
+                heroAction={<div className="fortuneAction"><p>{priceText(target, priceState, t)}</p><Link href={target.href} prefetch={targetsStaticShellHome(target.href) ? false : undefined} onClick={handleCtaClick} aria-disabled={!priceReady} aria-busy={navPending} tabIndex={priceReady ? undefined : -1}>{navPending ? t("preview.navPending") : copy?.ctaLabel || t("preview.ctaPaid")}</Link></div>}
                 onRequestConversion={() => {
                   conversionRef.current?.scrollIntoView({ block: "nearest" });
                   conversionRef.current?.querySelector("a")?.focus({ preventScroll: true });
@@ -703,6 +704,7 @@ export function FeatureMarketingDetailModal({
             </div>
             <Link
               href={target.href}
+              prefetch={targetsStaticShellHome(target.href) ? false : undefined}
               onClick={handleCtaClick}
               aria-busy={navPending}
               aria-disabled={!priceReady}
@@ -762,6 +764,7 @@ export function FeatureMarketingLink({ target, href, className, children, onClic
     <>
       <Link
         href={finalHref}
+        prefetch={targetsStaticShellHome(finalHref) ? false : undefined}
         className={navigating ? `${className || ""} opacity-70 transition-opacity` : className}
         onClick={handleClick}
         aria-busy={navigating}
