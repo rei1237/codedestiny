@@ -3010,6 +3010,16 @@
     loadRpgStatus(questNode, p);
   };
 
+  // 4판(한국어, 3-1c): 무료 카드 맨 위에 대표 성향(일간 × 태어난 달)을 먼저 둔다 — 운명 구조도·공용 성향 요약과 같은 원고.
+  // 테토/에겐 점수·유형과 상세 리포트(tetogen_deep_report, 산 글·1판 고정)는 건드리지 않는다. 번들이 늦게 오면 받은 뒤 한 번 붙인다.
+  function insertTetogenTemperament(target, p) {
+    if (!target || typeof w.cdSajuTemperamentParts !== 'function') return;
+    var parts = w.cdSajuTemperamentParts(p || {}, 'haeyo', function () { if (target.isConnected) insertTetogenTemperament(target, p); });
+    if (!parts || target.querySelector('[data-saju-temperament]')) return;
+    var html = typeof w.cdSajuTemperamentBlockHtml === 'function' ? w.cdSajuTemperamentBlockHtml(parts) : '';
+    if (html) target.insertAdjacentHTML('afterbegin', html);
+  }
+
   // ③ 테토-에겐 — 원본 테토/에겐 카드 디자인을 유지하고, 상세 리포트 게이트만 이어 붙인다.
   var _origHormone = w.renderHormoneVibe;
   w.renderHormoneVibe = function (p, power) {
@@ -3060,6 +3070,7 @@
     if (!renderedOriginal || !String(target.innerHTML || '').trim()) {
       target.innerHTML = buildTetoEgenResultSection(vibe);
     }
+    insertTetogenTemperament(target, p);
     target.insertAdjacentHTML('beforeend', buildTetogenDeepReportGate(vibe, p || {}, power || {}, hapData));
     bindTetogenDeepReportGate(target, vibe, p || {}, power || {}, hapData);
     _scheduleReveal(target);
