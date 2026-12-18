@@ -6923,8 +6923,17 @@ async function deferTeaGeneration(env, access, generation, resultId, consultRequ
       auth: access.auth, body, created: generation.created,
       recovered: generation.missingCheckpoint && recoveryAuth?.requireExisting === true,
     });
+    // A browser can win the missing-input race, but only the verified prepared
+    // replay may signal recovery to a queue job held for manual review.
+    if (generation.missingCheckpoint && !checkpoint.recoveredAt) checkpoint.awaitingRecoveryProof = true;
     await saveTeaCheckpoint(access.auth, resultId, generation.lockToken, checkpoint);
     generation.checkpoint = checkpoint;
+  } else if (generation.checkpoint?.awaitingRecoveryProof && recoveryAuth?.requireExisting === true &&
+      !generation.pending && !generation.checkpoint.recoveredAt &&
+      !Object.keys(generation.checkpoint.attempts || {}).length && !Object.keys(generation.checkpoint.parts || {}).length) {
+    delete generation.checkpoint.awaitingRecoveryProof;
+    generation.checkpoint.recoveredAt = new Date();
+    await saveTeaCheckpoint(access.auth, resultId, generation.lockToken, generation.checkpoint);
   }
   return deferStoredGgulDelivery(env, 'fortune-tea-house', access.auth.userId, resultId, access.accessType);
 }

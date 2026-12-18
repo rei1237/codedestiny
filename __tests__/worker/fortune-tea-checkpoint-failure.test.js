@@ -221,6 +221,13 @@ describe('paid tea queue admission', () => {
     expect(context.teaCheckpointProgress(state,'tea')).toMatchObject({resultId:'tea',totalSections:1,completedCount:0});
     expect(context.teaCheckpointProgress({},'tea').status).toBe('generating');
     expect(state.attempts).toEqual({});
+    if (missingCheckpoint && !trusted) {
+      await context.deferTeaGeneration(env,{auth},generation,'tea',{}, {},body,{requireExisting:true});
+      const restored=(await read(results)).generationCheckpoint;
+      expect(restored.recoveredAt).toBeTruthy();
+      expect(restored.awaitingRecoveryProof).toBeUndefined();
+      expect(restored.attempts).toEqual({});
+    }
   });
   test('a stale claim cannot enqueue a result without its input', async()=>{
     const {publish,context}=await setup();
