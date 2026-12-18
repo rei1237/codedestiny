@@ -4,20 +4,26 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {build} from 'esbuild';
-import {mayiProduct, MAYI_FEATURE, MAYI_PRICE_KRW, MAYI_SUPPLY_KRW} from '../../../lib/toss-mayi-sale.mjs';
+import {mayiProduct, MAYI_LISTING, MAYI_SALE, isMayiSku, MAYI_FEATURE, MAYI_PRICE_KRW, MAYI_SUPPLY_KRW} from '../../../lib/toss-mayi-sale.mjs';
 import {nativeProduct} from '../../../worker/toss/native-consultation.js';
 import faceReading from '../canonical/face-reading.mjs';
 
-const sku='ait.mock.mayi';
-const config={approved:true,sku,supplyPriceKRW:9090,approvedPriceKRW:9999,
-  priceEvidence:'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId='+sku};
+const config={...MAYI_LISTING,approved:true};
+test('registered Mayi SKU matches console evidence but is not a live sale',()=>{
+  assert.equal(MAYI_LISTING.sku,'ait.0000019957.1e361df5.76910b6d05.7555220693');
+  assert.equal(MAYI_LISTING.priceEvidence,'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.1e361df5.76910b6d05.7555220693');
+  assert.equal(MAYI_SALE,null);
+  assert.equal(isMayiSku(MAYI_LISTING.sku),false);
+});
 test('only console-confirmed Mayi SKU at the approved Toss price qualifies',()=>{
   assert.equal(MAYI_SUPPLY_KRW,9090);
   assert.equal(MAYI_PRICE_KRW,9999);
-  for(const change of [{approved:false},{sku:''},{priceEvidence:''},{approvedPriceKRW:10000},{supplyPriceKRW:9000}]){
+  for(const change of [{approved:false},{sku:''},{priceEvidence:''},{sku:'ait.other.product'},{approvedPriceKRW:10000},{supplyPriceKRW:9000}]){
     assert.equal(mayiProduct({...config,...change}),null);
   }
   const item=mayiProduct(config);
+  assert.equal(item.sku,MAYI_LISTING.sku);
+  assert.equal(item.productId,'native:mayi:'+MAYI_FEATURE);
   assert.equal(nativeProduct(item,{featureKey:MAYI_FEATURE,pricing:{amountKRW:9999}}),item);
   assert.throws(()=>nativeProduct(item,{featureKey:MAYI_FEATURE,pricing:{amountKRW:10000}}));
 });
