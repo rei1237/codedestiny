@@ -262,7 +262,9 @@
       button.setAttribute('aria-label',m.name+'宿 '+m.han); button.append(node('span','sy-house-han',m.han),node('span','',m.name+'宿'));
       button.addEventListener('click',function () {
         grid.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed',String(b===button)); });
-        reader.replaceChildren(node('p','sy-house-reference',labels[19]),heading(m.name+'宿 · '+m.han),syReadingBody(m.traits,labels));
+        // 4판(3-3b3)이면 본명숙 결과와 같은 한 벌 원고(window.cdSukuyoShellTraitsByIndex)로 읽는다. 없으면 옛 칸 그대로다.
+        var v4=typeof window.cdSukuyoShellTraitsByIndex==='function'?window.cdSukuyoShellTraitsByIndex(m.index):null;
+        reader.replaceChildren(node('p','sy-house-reference',labels[19]),heading(m.name+'宿 · '+m.han),syReadingBody(v4||m.traits,labels));
         var back=node('button','',labels[20]); back.type='button'; back.addEventListener('click',function () { syReadingJump(document.getElementById('syHouseNatal')); }); reader.appendChild(back);
         reader.hidden=false; syReadingJump(reader);
       }); grid.appendChild(button);
