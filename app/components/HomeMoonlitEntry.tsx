@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useId} from 'react';
 import {ArrowRight,BookOpen,Flower2} from 'lucide-react';
 import {useLocale} from '@/lib/i18n/useT';
+import {IS_APP_BUILD} from '@/lib/app-build-target';
 import {MOONLIT_ENTRY_COPY} from '../moonlit-lotus/_lib/entry-copy';
 import {MOONLIT_LOTUS_ENABLED} from '../moonlit-lotus/_lib/config';
 import styles from './HomeMoonlitEntry.module.css';
@@ -24,7 +25,9 @@ export default function HomeMoonlitEntry(){
    <span className={styles.eyebrow}><Flower2 size={14} strokeWidth={1.5} aria-hidden="true"/>{invite.eyebrow}</span>
    <strong id={titleId}>{copy.title}</strong>
    <span id={welcomeId} className={styles.welcome}>{invite.welcome}</span>
-   <span className={styles.description}>{invite.description}</span>
+   <span className={styles.description}>{!IS_APP_BUILD && locale==='ko'
+    ? '생각이 많은 밤, 연이와 함께 한 배씩 마음을 내려놓아 보세요. 잠시 눈을 감고 명상만 해도 좋아요.'
+    : invite.description}</span>
    <span className={styles.features}>{invite.features.map(feature=><span key={feature}>{feature}</span>)}</span>
    <b>{invite.action}<ArrowRight size={18} strokeWidth={1.5} aria-hidden="true"/></b>
   </span>

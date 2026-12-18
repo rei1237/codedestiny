@@ -14,7 +14,7 @@ import styles from "./moon-card-draw.module.css";
 export type MoonDrawSide = "ggulggul" | "yeongnyangi";
 export type MoonDrawCard = { side: MoonDrawSide; href: string; artBase: string; artRev: string; price: string };
 
-const ART_SIZES = "(min-width: 900px) 216px, 46vw";
+const ART_SIZES = "(min-width: 761px) and (max-height: 820px) clamp(128px, 20vh, 164px), (min-width: 523px) 188px, 36vw";
 // 화면을 덮는 순간 흩날리는 꽃잎(연이)·별가루(영냥이) 개수.
 const BITS = Array.from({ length: 14 }, (_, index) => index);
 
@@ -90,8 +90,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
-          data-live={t(`home.draw.live.${card.side}`)}
-          aria-label={t(`home.draw.${card.side}.aria`, { price: card.price })}>
+          data-live={t(`home.draw.live.${card.side}`)}>
           <span className={styles.face}>
             <span className={styles.tilt}>
               <span className={styles.flipper}>
@@ -106,7 +105,17 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
               </span>
             </span>
           </span>
-          <span className={styles.label}><strong>{t(`home.draw.${card.side}.label`)}</strong><small>{card.price}</small></span>
+          <span className={styles.label}>
+            <strong>{t(`home.draw.${card.side}.label`)}</strong>
+            <span className={styles.tagline}>{t(`home.draw.${card.side}.tagline`)}</span>
+            <small>{card.price}</small>
+            <span className={styles.action}>
+              {t(`home.draw.${card.side}.action`)}
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 10h13m-5.5-5.5L16 10l-5.5 5.5" />
+              </svg>
+            </span>
+          </span>
         </a>
       </li>)}
     </ul>

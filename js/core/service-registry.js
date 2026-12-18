@@ -431,7 +431,7 @@ window.__cdServiceRegistry = [
     image: "/images/service-introductions/ziwei-320.webp",
     imageAlt: "무성이 열두 궁 명반의 별자리를 금빛 깃털로 짚는 장면",
     id: "ziwei",
-    quickHref: "/?action=cdHomeZiweiEntry",
+    quickHref: "/ziwei/chart/",
     name: "자미두수",
     question: "내 인생 지도는 어떻게 생겼을까?",
     desc: "생일로 별 지도 12칸을 그려 돈·일·사랑을 한눈에 봐요",
@@ -650,6 +650,7 @@ window.__cdServiceRegistry = [
     methods: ["saju"],
     keys: "만세력 달력 절기 음력",
     badge: "만세력",
+    roles: ["quick"],
   },
   {
     image: "/images/service-introductions/famous-saju-320.webp",
