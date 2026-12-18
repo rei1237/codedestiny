@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-18
-next: "3-2a push: 워크트리 ziwei-astro-3-2-20261218-183541 의 로컬 커밋 ae4b5d1ef3 을 origin/main 머지 → check:fast → pre-push → push. 그 뒤 3-2b(하위 에이전트)"
+updated: 2026-12-19
+next: "3-2b1·3-2b2·3-2b3(하위 에이전트, 각자 워크트리) 결과 확인 → 3-3"
 ---
 
 # 타고난 성향 → 공감 → 상담: 전 서비스 적용 (2026-12-17)
@@ -157,8 +157,8 @@ next: "3-2a push: 워크트리 ziwei-astro-3-2-20261218-183541 의 로컬 커밋
 - [x] **3-1c.** (main `3920002e81`, 결과 `results/3-1c.md`: 극T·사주 네컷·테토/에겐 무료 카드가 4판부터 대표 성향 먼저, 일치 0→3000/3000. 번들 `js/core/saju/temperament.generated.js` 지연 로드. 🔴 실제 셸 360·390 은 4판 startsAt 확정 뒤 확인. 범위 밖: fortune-ui.css `.t-copy-paragraph`·`.t-info-text` keep-all 없음, 네컷 행운 아이템·희귀 카드 무작위, 레이더 일간 고정표) 셸 극T·테토/에겐 카드 성향 말 맞추기(운명 구조도 1위 일치 7%). `js/core/saju/extremeTResult.js`·`reportDashboard.js`·`js/entertain-engine.js`. tetogen 은 1판 해시 고정이라 셸 4판 분기·판 고정부터, sync:public 미러 동반
 - 원래 3-1b 범위: 종합 사주 `section_summary`(EDITIONED_READINGS 에 넣어 판 고정부터; 주 십성 월지 우선·재물/귀인 오행 용신 기준·정본 신살·조사 오류), 수호령 재작성(브라우저 렌더 → `/api/reading-edition` 4판 규칙), 오늘의 사주·인연 장소 성향 한 줄, 셸 극T·테토/에겐 카드 말 맞추기(운명 구조도 1위 일치 7%)
 - 원래 3-1 범위: 사주: 운명 구조도를 기준으로 셸 카드·`/saju/free`·종합 사주의 말을 맞춘다. 건강 카드·인연 장소·오늘의 사주·매력·퀀텀·에너지 카드는 판정을 고친다. 수호령은 글을 새로 쓰고, 동물점은 공용 성향 요약을 먼저 보인다
-- [ ] **3-2a.** 🔴 **push 안 됨.** 워크트리 `D:\Development\codedestiny-worktrees\ziwei-astro-3-2-20261218-183541`(브랜치 `wt/ziwei-astro-3-2-20261218-183541`, 기준 1a21e07090), 로컬 커밋 5개 `542a931c0a`(점성 심화·별의 방 4판 Placidus+성향) `93cf844777` `96f180e699`(자미 정적 4장 4판 성향·생시 미상 정오 명반 대신 안내) `0337fb7c50`(handleZiweiAIPrompt 생시 미상 새 요청 결제 전 422) `ae4b5d1ef3`(results/3-2.md). 워크트리는 깨끗하다. 2026-12-18 19:00 인수인계로 하위 에이전트를 멈췄고, 그때 돌던 check:fast 를 끊고 gate.lock 을 지웠다 → **check:fast·pre-push 미실행.** 해야 할 것: 잠금 → origin/main 머지(sitemap-lastmod 충돌은 origin 쪽 + sitemap:generate, 미러 낡으면 sync:public) → `npm run check:fast -- --base=origin/main` → `npm run check:pre-push` → `git push origin HEAD:main` → 배수. 화면: 서버 출력+셸 CSS 시험 페이지 360·390 8장 visual-checker 통과(results/3-2.md)
-- [ ] **3-2b.** results/3-2.md "남은 일": 별자리 운세 실제 해·달 위치(gen-daily mkZodiacs·day-relation, 공개 SEO 페이지), 시나스트리 2종 판 고정 먼저(astro-synastry.js, 상대 생시 12:00 문구), 자미 궁합 두 사람 성향+판 고정, 셸 기본 명반·무료 /ziwei/chart/·토스 무료 명반 생시 미상 정오 명반 제거(산 사람 잠금 패널은 남기고 결제 전 게이트)
+- [x] **3-2a.** main `4f479f141c`(2026-12-19 push, check:fast·pre-push 통과, 결과 `results/3-2.md`). 점성 심화·별의 방 4판 Placidus+성향, 자미 정적 4장 4판 성향·생시 미상 안내, handleZiweiAIPrompt 생시 미상 새 요청 결제 전 422. 🔴 화면은 시험 페이지만 확인 — 4판 startsAt 확정 뒤 실제 셸에서 한 번 더 본다
+- [ ] **3-2b.** (2026-12-19 세 갈래로 나눠 하위 에이전트에 맡김: **3-2b1** 시나스트리 2종·자미 궁합(판 고정 먼저, 두 사람 성향), **3-2b2** 별자리 운세 실제 해·달 위치, **3-2b3** 셸 기본 명반·무료 /ziwei/chart/·토스 무료 명반 생시 미상 정오 명반 제거. 결과 `results/3-2b1.md`·`3-2b2.md`·`3-2b3.md`) results/3-2.md "남은 일": 별자리 운세 실제 해·달 위치(gen-daily mkZodiacs·day-relation, 공개 SEO 페이지), 시나스트리 2종 판 고정 먼저(astro-synastry.js, 상대 생시 12:00 문구), 자미 궁합 두 사람 성향+판 고정, 셸 기본 명반·무료 /ziwei/chart/·토스 무료 명반 생시 미상 정오 명반 제거(산 사람 잠금 패널은 남기고 결제 전 게이트)
 - 원래 3-2 범위: 자미 12궁·심화·궁합, 점성 상담·별의 방·시나스트리, 별자리 운세(실제 해·달 위치로)
 - [ ] **3-3.** 숙요·베다·나크샤트라: 27숙 원고 통합, 궁합은 두 사람 성향 먼저, 계산법 안내 글(`app/sukuyo/*`) 수정
 - [ ] **3-4.** 룬·이파·주역·홍차·이집트·관상: 무늬표·변효·고정값 정정
