@@ -20,6 +20,7 @@ import WishLantern from './WishLantern';
 import RitualBackdrop from './RitualBackdrop';
 import {COURTYARD_STEPS,PROPS,chimeDelay} from './ritual-views';
 import {useAmbientAudio} from '../_audio/use-ambient-audio';
+import {markVisit} from '../_components/VisitLotus';
 import MiniPlayer from '../_audio/MiniPlayer';
 import CompanionStage,{type BreathBeat} from './CompanionStage';
 // 연출(canvas·CSS 등불)은 따로 나눠 불러 첫 화면을 막지 않는다.
@@ -53,9 +54,9 @@ export default function RitualFlow({onBrowse}:{onBrowse:()=>void}){
  // 효과음은 모두 입장 탭 뒤에만 난다(입장 전 단계에는 소리 효과가 없다). 미니 플레이어의 효과음 끔을 따른다.
  useEffect(()=>{
   const completed=bow.session.completed;
-  if(completed>heardBows.current)sfx('mokugyo');
+  if(completed>heardBows.current){sfx('mokugyo');markVisit(profile.scope);}
   heardBows.current=completed;
- },[bow.session.completed,sfx]);
+ },[bow.session.completed,sfx,profile.scope]);
  useEffect(()=>{if(state.lit)sfx('fire');},[state.lit,sfx]);
  useEffect(()=>{if(state.wishSent)sfx('lantern');},[state.wishSent,sfx]);
  useEffect(()=>{if(state.step==='dedication')sfx('bell');},[state.step,sfx]);
@@ -88,11 +89,20 @@ export default function RitualFlow({onBrowse}:{onBrowse:()=>void}){
   const active=document.activeElement;
   if(!active||active===document.body)panel.current?.focus({preventScroll:true});
  },[state.step]);
- const sendWish=useCallback((text:string)=>{
-  dispatch({type:'sendWish',text});
-  const now=Date.now();
-  writeRecord({id:profile.scope+'|prayer|ritual-'+crypto.randomUUID(),scope:profile.scope,kind:'prayer',day:kstTodayYmd(),createdAt:now,updatedAt:now,text:text.trim()})
-   .then(ok=>{if(!ok)setNotice(t('wish.saveFailed'));},()=>setNotice(t('wish.saveFailed')));
+ const activeScope=useRef(profile.scope);
+ useEffect(()=>{activeScope.current=profile.scope;},[profile.scope]);
+ const writing=useRef(false),[savingWish,setSavingWish]=useState(false);
+ const sendWish=useCallback(async(text:string)=>{
+  if(writing.current||!text.trim())return;
+  writing.current=true;setSavingWish(true);setNotice('');
+  try{
+   const now=Date.now();
+   const saved=await writeRecord({id:profile.scope+'|prayer|ritual-'+crypto.randomUUID(),scope:profile.scope,kind:'prayer',source:'ritual',day:kstTodayYmd(),createdAt:now,updatedAt:now,text:text.trim()});
+   if(activeScope.current!==profile.scope)return;
+   if(saved)dispatch({type:'sendWish',text});
+   else setNotice(t('wish.saveFailed'));
+  }catch{if(activeScope.current===profile.scope)setNotice(t('wish.saveFailed'));}
+  finally{writing.current=false;setSavingWish(false);}
  },[profile.scope,t]);
  const kind=profile.character||'yeoni',species=speciesOf(profile.avatar,profile.image);
  const voice:Voice=kind==='cat'||(kind==='custom'&&species==='yeongnyangi')?'cat':kind==='custom'&&species?'neutral':'yeoni';
@@ -134,7 +144,7 @@ export default function RitualFlow({onBrowse}:{onBrowse:()=>void}){
     </button>
     <p className={styles.srOnly} aria-live="polite">{t('bow.cta',{current:state.bows,total:BOW_TARGET})}</p>
    </>}
-   {state.step==='wish'&&<WishLantern sent={state.wishSent} onSend={sendWish} t={t}/>}
+   {state.step==='wish'&&<WishLantern key={profile.scope} saving={savingWish} sent={state.wishSent} onSend={sendWish} t={t}/>}
    {state.step==='dedication'&&<>
     <h2 className={styles.doneTitle}>{t('dedication.title')}</h2>
     <div className={styles.choices}>
@@ -143,7 +153,7 @@ export default function RitualFlow({onBrowse}:{onBrowse:()=>void}){
     </div>
    </>}
    {notice&&<p className={styles.notice} role="status">{notice}</p>}
-   {skippable&&<button type="button" className={styles.quiet} onClick={()=>dispatch({type:'skip'})}>{t('skip')}</button>}
+   {skippable&&<button type="button" disabled={savingWish} className={styles.quiet} onClick={()=>dispatch({type:'skip'})}>{t('skip')}</button>}
   </section>
  </main>;
 }

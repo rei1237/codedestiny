@@ -1,9 +1,10 @@
 import {canClaim,canWrite,LEASE_MS,type StoredSession} from './session-policy';
+import type {WishTopic} from './wishes';
 import type {Session} from '../model-review/bow-session';
-export type PrivateRecord={id:string;scope:string;kind:'bow'|'prayer'|'affirmation';day:string;createdAt:number;updatedAt:number;text:string;completed?:number;target?:number;deleted?:boolean};
+export type PrivateRecord={id:string;scope:string;kind:'bow'|'prayer'|'affirmation';day:string;createdAt:number;updatedAt:number;text:string;completed?:number;target?:number;topic?:WishTopic;source?:"ritual"|"lantern";fulfilledOn?:string;gratitude?:string;deleted?:boolean};
 let opening:Promise<IDBDatabase>|undefined;
 const activeScopes=new Map<string,string|undefined>();
-function scopeWritable(scope:string){
+export function scopeWritable(scope:string){
  if(!scope.startsWith('toss.'))return true;
  const owner=scope.split('.')[1];
  if(!activeScopes.has(owner))return true;
@@ -70,10 +71,11 @@ export function writeRecord(record:PrivateRecord,expectedUpdatedAt?:number){
   r.onsuccess=()=>{
    const previous=r.result as PrivateRecord|undefined;
    if(!scopeWritable(record.scope)){done(false);return;}
+   if(expectedUpdatedAt!==undefined&&!previous){done(false);return;}
    if(previous&&(previous.scope!==record.scope||(expectedUpdatedAt!==undefined&&previous.updatedAt!==expectedUpdatedAt))){done(false);return;}
    const updatedAt=Math.max(Date.now(),(previous?.updatedAt||0)+1);
    // A content-free tombstone prevents a completed session recreating a deleted record.
-   store.put(record.deleted?{id:record.id,scope:record.scope,kind:record.kind,day:'',createdAt:0,updatedAt,text:'',deleted:true}:{...record,text:record.text.slice(0,2000),updatedAt});done(true);
+   store.put(record.deleted?{id:record.id,scope:record.scope,kind:record.kind,day:'',createdAt:0,updatedAt,text:'',deleted:true}:{...record,text:record.text.slice(0,2000),gratitude:record.gratitude?.trim().slice(0,300),updatedAt});done(true);
   };
  });
 }
@@ -89,7 +91,7 @@ export async function clearTossSpaceOwner(owner:string,keepScope?:string){
  const keys:string[]=[];
  for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);
   if(!key)continue;
-  for(const name of ['cd:moonlit:prefs:','cd:moonlit-lotus:yeoni-bow:v1:']){
+  for(const name of ['cd:moonlit:prefs:','cd:moonlit:beads:','cd:moonlit:petals:','cd:moonlit-lotus:yeoni-bow:v1:']){
    if(key.startsWith(name)&&expired(key.slice(name.length)))keys.push(key);
   }
  }

@@ -1925,7 +1925,7 @@ var __cdLazyActionLoaders = {
   },
   openMbtiModal: function() { return __cdLoadScriptOnce('/js/astral-soul.js'); },
   openHwatuModal: function() { return __cdLoadScriptOnce('/HwatuFortune.js?v=haecc3241c877'); },
-  openJuyukModal: function() { return __cdLoadScriptOnce('/js/iching-engine.js?v=build-e9d065c1f7c6').then(function() { return __cdLoadScriptOnce('/js/iching-modal.js?v=build-ceb2b1b1a0eb'); }); },
+  openJuyukModal: function() { return __cdLoadScriptOnce('/js/iching-engine.js?v=build-799198c7e28d').then(function() { return __cdLoadScriptOnce('/js/iching-modal.js?v=build-ceb2b1b1a0eb'); }); },
   openRuneOracle: function() { window.location.assign('/oracle/rune/'); return Promise.resolve(true); },
   openAnimalTotemModal: function() { return __cdLoadScriptOnce('/js/services/animal-totem-content-engine.js?v=build-889b8c7f182e').then(function() { return __cdLoadScriptOnce('/js/animal-totem-experience.js?v=build-44323df5e3dc'); }); },
   openDestinyEggPage: function() { return Promise.resolve(window.location.assign('/ggulggul/#dpMasterCard')); },
@@ -2306,7 +2306,7 @@ function __cdEnsureSajuCoreLoaded() {
       '/js/core/saju/extremeTResult.js?v=build-560770995de3',
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-6f62d13240c8',
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-ec35ab94cfe6',
     '/js/core/saju/basicFortunePresentation.js?v=build-65da0ae29068',
     '/js/core/saju/modalProfileState.js?v=build-616f0203c0aa',
     '/js/core/saju/reportDashboard.js?v=build-9e6713d0595f',
@@ -9184,7 +9184,7 @@ function __cdEnsureSukuyoZiweiCoreLoaded() {
       '/js/core/saju/manse-shinsal.js',
       '/js/saju-engine.js?v=build-e77d9249a774',
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
-      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-6f62d13240c8'
+      '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-ec35ab94cfe6'
   ];
 
   /* 🔴 예전에는 이 체인 앞에 lunar-javascript CDN 대기가 있었고, 그것이 reject 되면 생년월일

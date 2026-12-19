@@ -8991,6 +8991,12 @@ function syCompatOverrideByIndex(index, key) {
   var idx = Number(index);
   if (!Number.isFinite(idx)) return '';
   idx = ((Math.floor(idx) % 27) + 27) % 27;
+  // 4판(한국어) 인연 도감: 서버(worker/lib/saju-section/report.js)가 숙요 성향 원고 한 벌로 만든 칸을 넣어 줄 때만 쓴다(3-3c2).
+  // 이 표의 옛 글(危·昴·胃·軫 오독)은 1~3판을 산 사람의 글이라 그대로 둔다. 셸은 이 함수를 넣지 않는다 — 인연 레이더 1~3판 재열람이 글자까지 같다.
+  if (typeof window !== 'undefined' && typeof window.__cdSukuyoCompatTextV4 === 'function') {
+    var fresh = window.__cdSukuyoCompatTextV4(idx, key);
+    if (fresh) return syEnsureSentenceEnding(String(fresh).trim());
+  }
   // 언어별 번역이 있으면 사용하고, 없으면 ko 원문으로 폴백(미번역 로케일 회귀 없음).
   try {
     var lang = _sajuQuantumCurrentLang();
@@ -10539,7 +10545,7 @@ var SukuyoBondReportEngine = (function() {
           body.push(listSection('서로의 역할 행동', [result.roleActionGuide.meAction, result.roleActionGuide.otherAction, result.roleActionGuide.resetLine].filter(Boolean), true));
         }
       } else {
-        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 끌림과 부딪힘의 구조, 오행의 결, 전생 서사와 미완의 숙제, 반복 패턴, 목적별 리딩, 30일 실행 플랜, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
+        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 관계명·거리·방향 풀이, 전생 서사와 미완의 숙제, 반복 패턴, 관계 리듬 처방과 목적별 리딩, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
       }
       var aiPromptHtml = unlocked ? renderAiPrompt(result) : '';
       return '<div class="sy-past-life-panel" data-relation="' + syCanonicalEsc(result.relationType) + '">'

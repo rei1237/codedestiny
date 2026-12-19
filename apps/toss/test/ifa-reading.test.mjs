@@ -13,17 +13,21 @@ const script=html.match(/<script>\s*(const O = \[[\s\S]*?)<\/script>/)[1];
 const web=runInNewContext(script.slice(0,script.indexOf('/* ── 결제 후 자동 재개'))+
   '\n((values,l,r,c)=>{bits=values;return getInterp(l,r,c);})');
 
+// Traditional leg marks, head first: 0 = single mark (open), 1 = double mark. Ogbe, Oyeku, Iwori … Ofun.
+const MARKS=['0000','1111','1001','0110','0011','1100','0111','1110','0001','1000','1011','1101','0100','0010','0101','1010'];
+const NAMES=['Ogbe','Oyeku','Iwori','Odi','Irosun','Owonrin','Obara','Okanran','Ogunda','Osa','Ika','Oturupon','Otura','Irete','Ose','Ofun'];
+
 test('all 256 Odu preserve their index, marks and full web reading for every category',()=>{
   assert.equal(isFreeFortuneFeatureKey('ifa-oracle',Date.UTC(2026,10,22)),true);
   assert.deepEqual(Object.keys(CATEGORY_META),['total','love','wealth','health']);
   for(let left=0;left<16;left++)for(let right=0;right<16;right++){
-    const bits=[left,right].flatMap(pillar=>[0,1,2,3].map(i=>(pillar>>i)&1));
+    const bits=[...MARKS[left],...MARKS[right]].map(Number);
     for(const category of Object.keys(CATEGORY_META)){
       const actual=readIfaPattern(bits,category);
       assert.equal(actual.num,left*16+right+1);
       assert.equal(actual.text,web(bits,left,right,category));
       assert.deepEqual(actual.bits,bits);
-      assert.equal(actual.name.endsWith(' Meji'),left===right);
+      assert.equal(actual.name,left===right?NAMES[left]+' Meji':NAMES[left]+' '+NAMES[right]);
     }
   }
 });

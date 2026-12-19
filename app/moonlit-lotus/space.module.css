@@ -283,3 +283,96 @@
 .rearLayer { position:absolute; inset:0; background-size:400% 400%; background-repeat:no-repeat; }
 
 .characterRetry { position:absolute; bottom:0; left:50%; transform:translateX(-50%); pointer-events:auto; white-space:nowrap; }
+
+/* The garden keeps its painting visible while activities open in a separate sheet. */
+.page[data-garden] {
+ --ml-paper:#fff8ef; --ml-surface:#fffaf3; --ml-soft:#fcece1; --ml-ink:#48253d; --ml-muted:#705063;
+ --ml-line:#eed6c8; --ml-gold-line:#d3ac8c; --ml-gold:#8e5428; --ml-petal:#f9dfd6;
+ --ml-rose:#893851; --ml-jade:#296858; --ml-accent:#8a3453; --ml-on-accent:#fffaf4;
+ --ml-night-shadow:rgb(83 39 50 / 12%); color-scheme:light; word-break:keep-all;
+}
+.page[data-garden] :is(button,select,summary,.home) { min-height:48px; }
+.page[data-garden] button::before { content:none; }
+.page[data-garden] .header { justify-content:center; gap:6px; min-height:56px; padding-inline:clamp(4px,1vw,24px); }
+.page[data-garden] .header :is(button,a){ border:0; box-shadow:none; background:none; flex-basis:48px; color:var(--ml-ink); }
+.page[data-garden] .header :is(button,a):hover { background:var(--ml-petal); }
+.page[data-garden] .placePicker select { font-size:16px; font-weight:600; color:var(--ml-accent); }
+.page[data-garden] .placePicker { max-width:1120px; }
+.page[data-garden] .worldViewport { position:relative; isolation:isolate; background:#f3d2bb; }
+.page[data-garden] .worldViewport::before { content:''; position:absolute; inset:-30px; background:var(--garden-image) center/cover; filter:blur(24px); opacity:.76; z-index:-1; }
+.page[data-garden] .world { box-shadow:0 0 28px #43142c25; }
+.page[data-garden=night] .scenery { filter:brightness(.87) saturate(.94); }
+.page[data-garden=night] .worldViewport::before { filter:blur(26px) brightness(.62); }
+.page[data-garden=sunset] .scenery { filter:sepia(.14) saturate(1.1); }
+.page[data-garden=morning] .scenery { filter:brightness(1.025); }
+.page[data-garden] .viewControls { grid-area:scene; align-self:center; justify-self:stretch; position:relative; z-index:21; pointer-events:none; padding:0 8px; border:0; justify-content:space-between; }
+.page[data-garden] .viewControls button { pointer-events:auto; border:1px solid #fff7e5ab; min-width:48px; color:#fff; background:#4519338a; }
+.page[data-garden] .viewControls button:hover { background:#521e42d9; }
+.page[data-garden] .viewControls button[data-front] { position:absolute; left:50%; top:auto; bottom:calc(50% + 65px); transform:translateX(-50%); padding:0 16px; }
+.page[data-garden] .hotspots button {
+ width:48px; height:48px; border:0; padding:0; background:transparent; box-shadow:none;
+}
+.page[data-garden] .hotspots button[data-hall=true] { width:25%; height:19%; border-radius:45%; }
+.page[data-garden] .hotspots button[data-hall=true][data-lit=true] span { visibility:visible; bottom:0; }
+.page[data-garden] .hotspots button[data-hall=true][data-lit=true] { align-items:start; }
+.page[data-garden] .hotspots button:is(:focus-visible,:hover,[data-lit=true]) { background:radial-gradient(#ffea9b70,transparent 70%); color:#7c3146; }
+.page[data-garden] .hotspots button[data-lit=true] svg { color:#fff; background:#862f51; border-radius:50%; padding:5px; width:32px; height:32px; animation:spot-light 1.6s ease-in-out infinite; }
+.page[data-garden] .hotspots button span { bottom:100%; font-size:15px; padding:5px 10px; background:#fffaf2; color:#55233e; }
+.page[data-garden] .hotspots .friend { width:16%; height:16%; }
+.page[data-garden] .hotspots button[data-lantern]::after { content:''; position:absolute; inset:0; background:url('/assets/moonlit-lotus/ritual-v1/prop-lantern-lit.webp') center/contain no-repeat; animation:bob 4s ease-in-out infinite; }
+.page[data-garden] .hotspots button[data-lantern]:nth-child(odd)::after { animation-delay:-1.8s; }
+.swipeHint,.petals { position:absolute; z-index:14; pointer-events:none; width:60px; height:60px; top:43%; left:calc(50% - 30px); }
+.swipeHint { color:white; background:#762c4ed6; display:grid; place-items:center; border-radius:50%; animation:swipe-guide 1.9s ease-in-out infinite; }
+.petals { background:url('/assets/moonlit-lotus/lotus-action.webp') center/contain no-repeat; animation:opened 1.4s ease-out both; }
+@keyframes opened { from { opacity:0; transform:scale(.5); } 30% { opacity:1; } to { transform:translateY(-36px); opacity:0; } }
+@keyframes swipe-guide { 0%,100% { transform:translateX(90%); } 75% { transform:translateX(-90%); } }
+@keyframes spot-light { 50% { box-shadow:0 0 0 9px #fff1bc70,0 0 25px #ffe285; } }
+@keyframes bob { 50% { transform:translateY(-8%); } }
+.page[data-garden] .panelBody { padding-bottom:max(18px,env(safe-area-inset-bottom)); }
+.page[data-garden] .panelHead button { min-width:48px; border:0; background:none; box-shadow:none; }
+.page[data-garden] .side { width:clamp(370px,34vw,500px); }
+.page[data-garden] .moreActions :is(button,a),.page[data-garden] .bowControls button { font-size:16px; padding-inline:8px; }
+.lengths { grid-column:1/-1; text-align:center; }
+.lengths p { margin:0 0 6px; font-size:18px; font-weight:600; }
+.lengths>button { width:100%; }
+.lengths>div { display:flex; gap:8px; margin-top:8px; }
+.lengths>div button { flex:1; }
+.page[data-bowing=true] .bowOptions:not([open]) { display:none; }
+.page[data-garden] .panel[data-activity=bow] { --ml-accent:#893851; }
+@media(max-width:900px) and (min-height:601px), (orientation:portrait) and (max-width:900px) {
+ .page[data-garden] .side { width:auto; height:min(66dvh,660px); }
+ .page[data-panel=bow] .side { height:clamp(294px,39dvh,400px); }
+ .page[data-panel=bow][data-in-session=true] .side { height:clamp(225px,30dvh,279px); }
+ .page[data-garden] .panelBody { padding-inline:14px; }
+ .page[data-garden] .viewControls { align-self:end; bottom:16%; }
+ .page[data-garden] .viewControls button[data-front] { bottom:0; }
+}
+@media(max-width:400px) {
+ .page[data-garden] .header { gap:0; }
+ .page[data-garden] .placePicker h1 { font-size:16px; white-space:nowrap; }
+ .page[data-garden] .placePicker h1 svg { display:none; }
+ .page[data-garden] .placePicker select { font-size:14px; max-width:102px; }
+}
+@media(max-width:355px) {
+ .page[data-garden] .placePicker { justify-content:center; }
+ .page[data-garden] .placePicker h1 { font-size:14px; }
+ .page[data-garden] .placePicker select { font-size:13px; max-width:82px; padding-inline:0; }
+}
+@media(orientation:landscape) and (max-height:550px) {
+ .page[data-panel-open=false][data-immersive=false] .experience { grid-template-columns:minmax(0,1fr) 200px; grid-template-areas:'scene dock' 'message dock'; grid-template-rows:minmax(0,1fr) auto; }
+ .page[data-garden] .side { width:min(55vw,390px); }
+ .page[data-panel=bow] .panel { overflow:auto; }
+ .page[data-panel=bow] .panelBody { flex:auto; overflow:visible; }
+}
+.page[data-garden] .panelBody .phase { margin:0; line-height:1.4; font-size:16px; }
+.page[data-garden] .hotspots button[data-edge=left] span { left:0; }
+.page[data-garden] .hotspots button[data-edge=right] span { right:0; }
+@media(max-width:700px) and (orientation:portrait){
+ .page[data-panel-open=false] .world { width:min(100%,calc(100cqh * .74)); }
+ .page[data-panel-open=false] .worldViewport { align-content:center; }
+ .page[data-panel-open=true]:not([data-panel=bow]) .world { width:100%; position:absolute; top:60%; transform:translateY(-70%); }
+}
+@media(max-height:420px) and (orientation:landscape){
+ .page[data-garden] .experience { overflow:auto; }
+ .page[data-garden] .viewControls { align-self:end; bottom:8%; }
+}

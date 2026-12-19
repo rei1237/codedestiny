@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "../..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
@@ -45,12 +46,53 @@ test("ifa odu table is exactly the sixteen principal odu, in order", () => {
   }
 });
 
+// 전통 무늬(머리부터 아래로, Ⅰ = 홑표식, Ⅱ = 겹표식). 엔진 표와 따로 적은 독립 기준이다.
+// 2026-12-19: 예전 엔진은 네 표식을 이진수로 읽어 순번에 바로 댔다. 16개 중 12개가 어긋났고
+// 겹표식 넷(Oyeku)이 Ofun 으로 나왔다. 열린 표식(홑표식)도 반대로 셌다.
+const TRADITIONAL_MARKS = {
+  Ogbe: "Ⅰ Ⅰ Ⅰ Ⅰ", Oyeku: "Ⅱ Ⅱ Ⅱ Ⅱ", Iwori: "Ⅱ Ⅰ Ⅰ Ⅱ", Odi: "Ⅰ Ⅱ Ⅱ Ⅰ",
+  Irosun: "Ⅰ Ⅰ Ⅱ Ⅱ", Owonrin: "Ⅱ Ⅱ Ⅰ Ⅰ", Obara: "Ⅰ Ⅱ Ⅱ Ⅱ", Okanran: "Ⅱ Ⅱ Ⅱ Ⅰ",
+  Ogunda: "Ⅰ Ⅰ Ⅰ Ⅱ", Osa: "Ⅱ Ⅰ Ⅰ Ⅰ", Ika: "Ⅱ Ⅰ Ⅱ Ⅱ", Oturupon: "Ⅱ Ⅱ Ⅰ Ⅱ",
+  Otura: "Ⅰ Ⅱ Ⅰ Ⅰ", Irete: "Ⅰ Ⅰ Ⅱ Ⅰ", Ose: "Ⅰ Ⅱ Ⅰ Ⅱ", Ofun: "Ⅱ Ⅰ Ⅱ Ⅰ",
+};
+// 화면은 0 을 홑표식, 1 을 겹표식으로 그린다(renderBit·buildPatternDisplay).
+const legBits = (name) => TRADITIONAL_MARKS[name].split(" ").map((mark) => (mark === "Ⅰ" ? 0 : 1));
+
+function loadEngine(file) {
+  const source = read(file).replace(/\r\n/g, "\n");
+  const start = source.indexOf("const O = [");
+  const end = source.indexOf("async function cast(){");
+  return vm.runInNewContext(`(()=>{${source.slice(start, end)}
+;return {O,oduIndex,getInterp,setBits:(value)=>{bits=value}};})()`);
+}
+
+test("every leg pattern names the traditional odu, and the count of open marks is the single marks", () => {
+  for (const file of IFA_FILES) {
+    const engine = loadEngine(file);
+    for (const name of CANONICAL_ODU) {
+      assert.equal(engine.O[engine.oduIndex(legBits(name))].n, name, `${file}: ${TRADITIONAL_MARKS[name]} 은 ${name} 이다`);
+    }
+    // 16 무늬가 모두 서로 다른 오두로 간다.
+    const seen = new Set();
+    for (let value = 0; value < 16; value++) seen.add(engine.oduIndex([0, 1, 2, 3].map((i) => (value >> i) & 1)));
+    assert.equal(seen.size, 16, `${file}: 네 표식 16가지가 16 오두에 하나씩 가야 한다`);
+    assert.ok(!seen.has(-1), `${file}: 이름이 없는 무늬가 있다`);
+
+    const ogbe = legBits("Ogbe");
+    engine.setBits([...ogbe, ...ogbe]);
+    assert.match(engine.getInterp(0, 0, "total"), /열린 것이 8개, 닫힌 것이 0개/, `${file}: Ogbe Méjì 는 여덟 표식이 모두 열려 있다`);
+    const oyeku = legBits("Oyeku");
+    engine.setBits([...oyeku, ...oyeku]);
+    assert.match(engine.getInterp(1, 1, "total"), /열린 것이 0개, 닫힌 것이 8개/, `${file}: Oyeku Méjì 는 여덟 표식이 모두 닫혀 있다`);
+  }
+});
+
 test("ifa reading stays a 16 x 16 = 256 table", () => {
   for (const file of IFA_FILES) {
     const source = read(file);
-    // 두 다리를 4비트씩 읽는다.
-    assert.match(source, /const L=bits\[0\]\+bits\[1\]\*2\+bits\[2\]\*4\+bits\[3\]\*8/, `${file}: 왼쪽 다리 계산이 바뀌었다`);
-    assert.match(source, /const R=bits\[4\]\+bits\[5\]\*2\+bits\[6\]\*4\+bits\[7\]\*8/, `${file}: 오른쪽 다리 계산이 바뀌었다`);
+    // 두 다리를 네 표식씩 전통 무늬표로 읽는다.
+    assert.match(source, /const L=oduIndex\(bits\.slice\(0,4\)\)/, `${file}: 왼쪽 다리 계산이 바뀌었다`);
+    assert.match(source, /const R=oduIndex\(bits\.slice\(4,8\)\)/, `${file}: 오른쪽 다리 계산이 바뀌었다`);
     // 번호는 1~256 이어야 한다.
     assert.match(source, /L\*16\+R\+1/, `${file}: 신탁 번호 계산이 16 × 16 표를 벗어났다`);
   }

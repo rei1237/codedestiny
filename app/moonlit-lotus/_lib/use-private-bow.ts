@@ -56,7 +56,7 @@ export function usePrivateBow(scope:string){
   };
   timer=setTimeout(tick,50);return()=>clearTimeout(timer);
  },[session.status,pause,persist,publish]);
- const start=useCallback(async(resetTarget?:number)=>{
+ const start=useCallback(async(resetTarget?:number,runImmediately=false)=>{
   if(!ready||busy)return;setBusy(true);const token=generation.current;
   try{
    await queue.current;
@@ -71,11 +71,18 @@ export function usePrivateBow(scope:string){
     if(claimed.revision!==(row.current?.revision||-1)+1||claimed.session.sessionId!==next.sessionId||claimed.session.completed>next.completed)next=resumeSaved(claimed);
     row.current=claimed;
    }
-   if(resetTarget!==undefined)next=newSession(crypto.randomUUID(),resetTarget);
+   if(resetTarget!==undefined){
+    if(runImmediately&&(next.status==='paused'||next.status==='running')){
+     const pending={...next,status:'paused' as const};
+     setNotice('이어서 절할 수 있는 기록이 있어요.');publish(pending);await persist(pending,true);return;
+    }
+    const fresh=newSession(crypto.randomUUID(),resetTarget);
+    next={...fresh,pendingSpeed:next.pendingSpeed,speed:next.pendingSpeed};
+   }
    else if(next.status==='complete'||next.status==='stopped'){publish(next);await persist(next,true);return;}
-   next={...next,status:resetTarget===undefined?'running':'ready'};
+   next={...next,status:resetTarget===undefined||runImmediately?'running':'ready'};
    publish(next);setNotice(memory.current?'현재 탭에서만 진행하고 있어요. 기록은 저장되지 않아요.':'');
-   await persist(next,resetTarget!==undefined,resetTarget!==undefined?kstTodayYmd():undefined);
+   await persist(next,resetTarget!==undefined&&!runImmediately,resetTarget!==undefined?kstTodayYmd():undefined);
   }catch{if(token===generation.current)setNotice('기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');}
   finally{if(token===generation.current)setBusy(false);}
  },[scope,ready,busy,persist,publish]);
@@ -90,5 +97,5 @@ export function usePrivateBow(scope:string){
   const next={...current.current,status:'stopped' as const,elapsed:0};publish(next);void persist(next,true);
  },[scope,persist,publish]);
  const speed=useCallback((value:number)=>{if(![.75,1,1.25].includes(value))return;const s=current.current;publish({...s,pendingSpeed:value,speed:s.elapsed===0?value:s.speed});},[publish]);
- return{session,ready,busy,notice,start:()=>start(),reset:(target:number)=>start(target),pause,stop,speed};
+ return{session,ready,busy,notice,start:()=>start(),startNew:(target:number)=>start(target,true),reset:(target:number)=>start(target),pause,stop,speed};
 }
