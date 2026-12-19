@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { renderFlowV2Home } from '../../lib/catalog/render-flow-v2-home.mjs';
-import { renderFooterDirectory, renderServicesEntry, renderHomeDirectorySlot, SERVICES_DIRECTORY, SERVICES_PAGE_PATH } from '../../lib/catalog/services-directory.mjs';
+import { renderFooterDirectory, renderServicesEntry, renderHomeDirectorySlot, SERVICES_DIRECTORY, SERVICES_PAGE_PATH, HOME_HUB_HREFS } from '../../lib/catalog/services-directory.mjs';
 
 // FLOW_V2 STEP 2b (2026-12-19 확정): 하단 탭 4개 · 전체 보기 /ggulggul/services/ · 셸 그리드 해외 로케일.
 const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
@@ -27,16 +27,20 @@ test('FLOW_V2 tab set is home · consult · today · library and the renderer fo
   assert.ok(read('index.html').includes('id="cdhAccountBtn"'));
 });
 
-test('footer directory: 25 links, byte-identical home slot while off, single services link while on', () => {
+test('footer directory: 25 links, byte-identical home slot while off, services link plus minimal hub links while on', () => {
   assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 25);
   assert.equal(renderHomeDirectorySlot({ enabled: false }), renderFooterDirectory());
   assert.equal(renderHomeDirectorySlot({ enabled: true }), renderServicesEntry());
   const entry = new JSDOM(renderServicesEntry()).window.document;
-  assert.deepEqual([...entry.querySelectorAll('a')].map((a) => a.getAttribute('href')), [SERVICES_PAGE_PATH]);
+  assert.deepEqual([...entry.querySelectorAll('a')].map((a) => a.getAttribute('href')), [SERVICES_PAGE_PATH, ...HOME_HUB_HREFS]);
+  const directoryHrefs = SERVICES_DIRECTORY.flatMap((group) => group.links.map((link) => link.href));
+  assert.ok(HOME_HUB_HREFS.length <= 9 && HOME_HUB_HREFS.every((href) => directoryHrefs.includes(href)), 'hub links stay a small subset of the directory');
+  for (const a of entry.querySelectorAll('.yh-services-hubs a')) assert.ok(a.getAttribute('data-cd-trans'), a.getAttribute('href') + ' keeps its shell translation key');
   const shell = new JSDOM(read('index.html')).window.document;
   const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
   assert.equal(links.length, FLOW_V2 ? 0 : 25);
   assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]`).length, FLOW_V2 ? 1 : 0);
+  assert.equal(shell.querySelectorAll('.yh-services-hubs a').length, FLOW_V2 ? HOME_HUB_HREFS.length : 0);
 });
 
 test('/ggulggul/services/ is indexable and in the sitemap only while FLOW_V2 is on', () => {

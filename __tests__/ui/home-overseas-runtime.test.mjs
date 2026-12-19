@@ -5,6 +5,8 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const runtime = readFileSync(new URL('../../js/cd-lang-native.js', import.meta.url), 'utf8');
+// FLOW_V2 on: the home grid (#flowV2Home) is localized by its own runtime from /i18n/<locale>/catalog.json.
+const gridRuntime = readFileSync(new URL('../../js/core/flow-v2-home.js', import.meta.url), 'utf8');
 const selectors = '#cdHomeFunnel, #cdMobileBottomNav, .cd-footer-legal';
 const korean = value => /[가-힣]/.test(String(value).replace(/꿀꿀\s?운세/g, ''));
 
@@ -33,6 +35,8 @@ for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de'
   };
   try {
     win.eval(runtime);
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel #flowV2Home a.gk-card').length, 12, 'FLOW_V2 grid ships in the home funnel');
+    win.eval(gridRuntime);
     await win.cdApplyNativeTranslations(locale);
     await new Promise(resolve => win.setTimeout(resolve, 150));
     const leftovers = [];

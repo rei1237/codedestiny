@@ -18,8 +18,8 @@ const lookup = (obj, key) => key.split('.').reduce((node, part) => (node == null
 
 const purchases = (item) => [resolveCatalogPurchase(item, 'base'), item.deep ? resolveCatalogPurchase(item, 'deep') : null].filter(Boolean);
 
-test('FLOW_V2 flag ships off', () => {
-  assert.equal(FLOW_V2, false);
+test('FLOW_V2 flag ships on (2026-12-19 owner: "V2는 ON으로 해서 운영에 반영")', () => {
+  assert.equal(FLOW_V2, true);
 });
 
 test('catalog ids are unique and fields use the fixed enums', () => {

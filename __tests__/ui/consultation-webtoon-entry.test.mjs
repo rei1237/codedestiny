@@ -46,7 +46,11 @@ test('all 13 stories retain an existing service, art, three benefits and a dedic
       assert.equal(link.closest('.cd-picker-card').querySelector('.cd-picker-main').getAttribute('href'), service.href, id);
     }
   }
-  assert.ok(dom.window.document.querySelector('a[href="/ggulggul/#homeStoryTitle"]'));
+  // FLOW_V2 on: the bottom tabs are 홈·상담·오늘의 운세·보관함 (webtoon tab removed). Story pages, /ggulggul/services/ and the
+  // entry screen still link to /ggulggul/#homeStoryTitle, so the shelf heading must remain the landing target.
+  assert.ok(dom.window.document.querySelector('h2#homeStoryTitle, #homeStoryTitle'));
+  assert.ok(dom.window.document.querySelector('.yh-library'));
+  assert.equal(dom.window.document.querySelector('#cdMobileBottomNav [data-nav-key="webtoon"]'),null);
   assert.equal(dom.window.document.querySelectorAll(':is(#cdSignatureConsult, #cdAllFortunesRoot > .yh-more-consults) :is(.cd-picker-main, a.gk-card)[data-cd-service-id][data-cd-popup-copy]').length,8); // 6단계: 피커 카드는 카탈로그 접힘으로 옮겼다
   assert.equal(dom.window.document.querySelectorAll('a a').length,0);
   dom.window.close();

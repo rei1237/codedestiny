@@ -31,6 +31,9 @@ test('all four published shells prerender without duplicate markers or unresolve
   for(const [route,file] of [['en','en'],['ja','ja'],['zh','zh-cn'],['zh-tw','zh-tw']]){
    mkdirSync(join(dir,'dist',route),{recursive:true});
    writeFileSync(join(dir,'public/i18n',file+'.json'),readFileSync('public/i18n/'+file+'.json'));
+   // FLOW_V2 on: the home grid is prerendered from the catalog namespace dictionary.
+   mkdirSync(join(dir,'public/i18n',file),{recursive:true});
+   writeFileSync(join(dir,'public/i18n',file,'catalog.json'),readFileSync('public/i18n/'+file+'/catalog.json'));
    writeFileSync(join(dir,'dist',route,'index.html'),readFileSync('public/'+route+'/index.html'));
   }
   execFileSync(process.execPath,[resolve('scripts/prerender-locale-shell-translations.mjs')],{cwd:dir,stdio:'pipe'});
@@ -39,6 +42,10 @@ test('all four published shells prerender without duplicate markers or unresolve
    const prices=[...html.matchAll(/data-cd-trans="home\.overseasCopy\.(?:krwAmount|passPerLimit|passTotal)"[^>]*>([^<]+)</g)].map(match=>match[1]);
    assert.ok(prices.length>=4,route+': consultation prices remain localized after the home pass comparison is removed');
    for(const price of prices)assert.doesNotMatch(price,/\{amount\}|원/,route+': '+price);
+   const grid=html.match(/<section class="gk-home-band" id="flowV2Home"[\s\S]*?<\/section>/)?.[0]||'';
+   assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,12,route+': FLOW_V2 grid ships');
+   const gridText=grid.replace(/<[^>]*>/g,' ');
+   assert.doesNotMatch(gridText,/[가-힣]/,route+': FLOW_V2 grid text is prerendered in the locale');
   }
  }finally{rmSync(dir,{recursive:true,force:true});}
 });

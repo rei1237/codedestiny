@@ -169,8 +169,8 @@ test('empty draft writes nothing and never throws', () => {
   assert.equal(buildProfileCard({ birthDate: 'nope' }), null);
 });
 
-test('flag off: [slug] static params add catalog ids only behind FLOW_V2 and ids never collide with story slugs', () => {
-  assert.match(read('lib/flow-v2/flags.mjs'), /export const FLOW_V2 = false;/);
+test('flag on: [slug] static params add catalog ids only behind FLOW_V2 and ids never collide with story slugs', () => {
+  assert.match(read('lib/flow-v2/flags.mjs'), /export const FLOW_V2 = true;/);
   const page = read('app/consultations/[slug]/page.tsx');
   const params = page.split('\n').find((line) => line.startsWith('export function generateStaticParams'));
   assert.ok(params, 'generateStaticParams line');
