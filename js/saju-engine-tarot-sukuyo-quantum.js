@@ -8921,6 +8921,58 @@ function syBindSukuyoNatureDeepDiveUnlock(sData, reading, dailyFlow, lunarObj) {
   });
 }
 
+/* ── 숙요 한 벌 원고(4판, 3-3b3) ──────────────────────────────────
+ * 무료 본명숙 결과와 27숙 도감의 성향 글을 LLM 상담·본성 심화 4판과 같은 원고(숙요 성향 프로필 2판)로 바꾼다.
+ * 🔴 calcSukuyoData 의 baseData·professionalSukuyoTraits 표는 고치지 않는다. extract-saju-section-runtime 이 그 표를
+ *    유료 본성 심화 1판에 묶으므로, 고치면 산 사람의 1판 글이 바뀐다(1판 해시 시험이 막는다). 옛 표는 4판 전 화면과 1판 몫이다.
+ * 원고는 lib/sukuyo/temperament-shell.mjs 를 묶은 js/core/sukuyo-temperament.generated.js(전역 SukuyoTemperament)로 지연 로드한다.
+ * 판: 무료 화면은 저장본 없이 매번 다시 그리므로 시각으로 고른다(3-1b·3-1c 와 같은 규칙, 4판 startsAt 뒤에만).
+ * 한국어 화면만 바꾸고, 번들이 없거나 늦거나 실패하면 옛 글 그대로다. */
+var SY_TEMPERAMENT_SRC = '/js/core/sukuyo-temperament.generated.js?v=build-38e8dbc7578a';
+var SY_TEMPERAMENT_WAIT_MS = 3000;
+var _syTemperamentLoad = null;
+var _syTemperamentGaveUp = false;
+function sySukuyoTemperamentWanted() {
+  return _sajuQuantumCurrentLang() === 'ko';
+}
+function syLoadSukuyoTemperament() {
+  if (window.SukuyoTemperament) return Promise.resolve(window.SukuyoTemperament);
+  if (_syTemperamentLoad) return _syTemperamentLoad;
+  _syTemperamentLoad = new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = SY_TEMPERAMENT_SRC;
+    script.async = true;
+    script.onload = function () { if (window.SukuyoTemperament) resolve(window.SukuyoTemperament); else reject(new Error('SukuyoTemperament missing')); };
+    script.onerror = function () { reject(new Error('SukuyoTemperament load failed')); };
+    (document.head || document.documentElement).appendChild(script);
+  }).catch(function (error) { _syTemperamentGaveUp = true; throw error; });
+  return _syTemperamentLoad;
+}
+/** 번들을 받는 중이면 true(그리는 쪽이 잠깐 기다린다). 받았거나, 실패했거나, 기다림을 넘겼거나, 한국어가 아니면 false. */
+function sySukuyoTemperamentPending() {
+  return sySukuyoTemperamentWanted() && !window.SukuyoTemperament && !_syTemperamentGaveUp;
+}
+function sySukuyoTemperamentLive() {
+  var lib = window.SukuyoTemperament;
+  if (!lib || !sySukuyoTemperamentWanted()) return null;
+  try { return lib.temperamentEditionLive(Date.now()) ? lib : null; } catch (_) { return null; }
+}
+/** 본명숙(월숙표) 결과의 4판 원고. null 이면 옛 글. @returns {null|{label:string, evidence:string[], kbVersion:string, traits:object}} */
+function sySukuyoShellTemperament(lunarObj) {
+  var lib = sySukuyoTemperamentLive();
+  if (!lib) return null;
+  try { return lib.natalShellTraits(lunarObj) || null; } catch (_) { return null; }
+}
+/** 27숙 도감(basicFortunePresentation.js)이 숙 번호로 읽는 4판 원고 칸. null 이면 도감은 옛 칸(SukuyoMansionReadings)을 쓴다. */
+window.cdSukuyoShellTraitsByIndex = function (index) {
+  var lib = sySukuyoTemperamentLive();
+  if (!lib) return null;
+  try {
+    var found = lib.mansionShellTraits(Number(index));
+    return found ? found.traits : null;
+  } catch (_) { return null; }
+};
+
 function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile) {
     var area = document.getElementById('sukuyoSection');
     var card = document.getElementById('sukuyoCard');
@@ -8928,6 +8980,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     var renderStarted = performance.now();
     performance.mark('sukuyo:entry');
     var _syRenderSeq = window.__sySukuyoRenderSeq = (window.__sySukuyoRenderSeq || 0) + 1;
+    // 한 벌 원고 번들은 달 황경 계산과 나란히 받아 둔다(한국어 화면만).
+    if (sySukuyoTemperamentWanted()) syLoadSukuyoTemperament().catch(function () { /* 옛 글로 그린다 */ });
 
     // CSS를 document.head에 주입 (모바일 WebKit innerHTML <style> 미적용 버그 방지 + iOS backdrop-filter 화이트스크린 수정)
     if (!document.getElementById('sy-main-style')) {
@@ -9510,7 +9564,30 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         return;
     }
 
+    // 4판(3-3b3): 한 벌 원고 번들이 아직 오는 중이면 잠깐(최대 SY_TEMPERAMENT_WAIT_MS) 기다렸다 같은 입력으로 다시 그린다.
+    // 한 번만 그리게 해서, 해금 본문을 받는 중인 화면을 번들 때문에 다시 그리는 일이 없게 한다. 못 받으면 옛 글로 그린다.
+    if (sySukuyoTemperamentPending()) {
+        var _syTemperamentInput = lunarObj;
+        var _syTemperamentDone = false;
+        var _syAfterTemperament = function () {
+            if (_syTemperamentDone) return;
+            _syTemperamentDone = true;
+            if (!window.SukuyoTemperament) _syTemperamentGaveUp = true;
+            if (_syRenderSeq !== window.__sySukuyoRenderSeq) return; // 그 사이 더 새 렌더가 있었다
+            renderSukuyo(p, natal, bazi, _syTemperamentInput, canonicalPayload, sourceProfile);
+        };
+        setTimeout(_syAfterTemperament, SY_TEMPERAMENT_WAIT_MS);
+        syLoadSukuyoTemperament().then(_syAfterTemperament, _syAfterTemperament);
+        area.innerHTML = '<div class="fr-state fr-state--loading" role="status" aria-live="polite">태어난 날의 숙을 읽고 있어요.</div>';
+        return;
+    }
+
     let sData = calcSukuyoData(lunarObj);
+    // 4판(3-3b3): 성향 칸을 한 벌 원고로 바꾼다. 아이콘·순번 같은 계산 칸은 그대로 두고, 옛 표의 글 칸(health·timing 포함)은 넘기지 않는다.
+    var _syShellTemperament = sData ? sySukuyoShellTemperament(lunarObj) : null;
+    if (_syShellTemperament) {
+        sData.traits = Object.assign({ icon: sData.icon, celebs: sData.celebs, talent: sData.talent }, _syShellTemperament.traits);
+    }
     let dailyFlow = sData ? getDailyKarmicGuidance(lunarObj, sData.mansion) : null;
 
     window._syLastSukuyoBasicResult = sData ? {
@@ -9567,6 +9644,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         ${syHanbiGuide('서한비입니다. 달이 머문 자리에서 당신의 성향을 읽어 드릴게요. 강점과 마음이 지치는 순간을 함께 살펴보겠습니다.')}
         ${_introSymbol ? `<p class="sy-intro-symbol">${syCanonicalEsc(_introSymbol)}</p>` : ''}
         <p class="sy-intro-archetype">${syCanonicalEsc(_introArchetype)}</p>
+        ${_syShellTemperament && _syShellTemperament.evidence.length ? `<p class="sy-intro-evidence" data-sukuyo-temperament="v4" style="margin:6px 0 0;font-size:0.78rem;line-height:1.6;opacity:0.8;word-break:keep-all;overflow-wrap:break-word;">근거: ${_syShellTemperament.evidence.map(syCanonicalEsc).join(' · ')}</p>` : ''}
         </div>
       </div>`;
 

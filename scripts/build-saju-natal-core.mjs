@@ -9,6 +9,8 @@ const bundles=[
   {entry:'lib/saju/speaker/index.mjs',outfile:'js/core/saju/speaker.generated.js',globalName:'CdSajuSpeaker',label:'speaker bundle matches lib/saju/speaker',edit:'lib/saju/speaker/index.mjs'},
   // 대표 성향(일간 × 태어난 달, 3-1c). 극T·테토/에겐·네컷 카드가 4판 시각 뒤 한국어 화면에서만 지연 로드한다(js/core/saju/extremeTResult.js).
   {entry:'lib/saju/temperament-shell.mjs',outfile:'js/core/saju/temperament.generated.js',globalName:'SajuTemperament',label:'temperament bundle matches lib/saju/temperament-shell.mjs',edit:'lib/saju/temperament-shell.mjs or lib/saju/temperament-headline.mjs'},
+  // 숙요 한 벌 원고(3-3b3). 셸 무료 숙요 화면(본명숙 결과·27숙 도감)이 4판 시각 뒤 한국어 화면에서만 지연 로드한다(js/saju-engine-tarot-sukuyo-quantum.js).
+  {entry:'lib/sukuyo/temperament-shell.mjs',outfile:'js/core/sukuyo-temperament.generated.js',globalName:'SukuyoTemperament',label:'sukuyo temperament bundle matches lib/sukuyo/temperament-shell.mjs',edit:'lib/sukuyo/temperament-shell.mjs or worker/lib/trait-profile/kb/sukuyo-mansions.js'},
 ];
 for(const bundle of bundles){
   const result=buildSync({entryPoints:[bundle.entry],bundle:true,format:'iife',globalName:bundle.globalName,platform:'browser',target:'es2020',charset:'utf8',write:false});
