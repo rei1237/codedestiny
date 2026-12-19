@@ -10,10 +10,20 @@ export function bowDrawingAt(descent:readonly Pose[],elapsed:number):Pose{
  const progress=Math.max(0,(t-downMs-400)/(upMs-400-350));
  return descent[Math.max(0,last-Math.floor(progress*last))];
 }
-// One atlas seam: the early kneeling drawings in lower repeat a larger posture.
-// Retracing the same art restores the exact silhouette without up-sheet scale jumps.
+// Both angles share the same contact beats. Use the original session clock, including
+// the 1.2 s forehead hold. Retrace these drawings to avoid a jump in size on rising.
+const beats=[0,600,760,1050,1210,1350,1480,1630,1800,2020,2230,2410,2560,2710,2850,3000,3160,3290,3420,3560,3700,3860,4030,4220,4450];
+export function yeoniBowAt(poses:readonly Pose[],elapsed:number){
+ const t=Number.isFinite(elapsed)?Math.max(0,elapsed):0;
+ const low=downMs-800,rise=downMs+400,stand=downMs+upMs-350;
+ if(t>=stand)return poses[0];
+ // The recovery is shorter than the descent. Keep the knees down until the hands lift.
+ const time=t<rise?t:low-(t-rise)/(stand-rise)*(low-beats[1]);
+ for(let i=beats.length-1;i>0;i--)if(time>=beats[i])return poses[i];
+ return poses[0];
+}
 export const YEONI_FRONT_DOWN:Pose[]=[
- ...Array.from({length:11},(_,frame)=>({sheet:'bow-down',frame})),
- ...Array.from({length:14},(_,index)=>({sheet:'bow-lower',frame:index+2})),
+ ...Array.from({length:12},(_,frame)=>({sheet:'bow-down',frame})),
+ ...Array.from({length:13},(_,index)=>({sheet:'bow-lower',frame:index+3})),
 ];
-export const frontBowPoseAt=(elapsed:number)=>bowDrawingAt(YEONI_FRONT_DOWN,elapsed);
+export const frontBowPoseAt=(elapsed:number)=>yeoniBowAt(YEONI_FRONT_DOWN,elapsed);
