@@ -3,17 +3,27 @@
 // - Edition 4 is the web edition-4 computation, byte for byte (canonical 三九 relation, judgeDayFortune scores, no hash values).
 // - Editions 1–3 are the original reading; edition 3 is byte-identical to what Toss served before this change.
 // The ephemeris is the real engine, the dates are fixed, and nothing here depends on TZ or the clock.
-import test from 'node:test';
+// The Toss route passes its public request URL, so the checked-in ephemeris files are served from a loopback origin (no network).
+import test,{after} from 'node:test';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {basename,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {tossSukuyoYearly,SUKUYO_YEARLY_FEATURE} from '../../worker/toss/sukuyo-yearly.js';
 import {buildSukuyoYearlyFortuneResultV2 as webBuild} from '../../worker/lib/sukuyo-yearly.js';
 import {NATAL_MANSION_META} from '../../worker/lib/natal-mansion.js';
 import {judgeDayFortune} from '../../worker/lib/sukuyo-relation-core.js';
 
+const EPHE=resolve('public/js/vendor/sweph-wasm/ephe');
+const server=createServer(async(req,res)=>{try{res.end(await readFile(resolve(EPHE,basename(new URL(req.url,'http://localhost').pathname))));}catch{res.writeHead(404).end();}});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));
+after(()=>server.close());
+const ENV={SWISS_EPHEMERIS_FILES_BASE_URL:'http://127.0.0.1:'+server.address().port+'/'};
+
 const PEOPLE=[{year:1990,month:5,day:15,hour:9,minute:30,gender:'F'},{year:1985,month:11,day:2,hour:23,minute:10,gender:'M'},{year:2001,month:1,day:1,hour:0,minute:5,gender:'F'}];
 const profileOf=person=>({profileId:'p-'+person.year,name:'지우',gender:person.gender,birth:{...person,calType:'solar'}});
-const toss=(profile,pin,year=2027)=>tossSukuyoYearly({}, {ownerId:'owner-A'},{profileId:profile.profileId,year},{findProfile:async()=>profile,free:()=>true,edition:async()=>pin});
-const web=(profile,extra,year=2027)=>webBuild({auth:{userId:'owner-A'},profile,targetYear:year,env:{},requestUrl:'https://code-destiny.com/api/toss/sukuyo/yearly',...extra});
+const toss=(profile,pin,year=2027)=>tossSukuyoYearly(ENV,{ownerId:'owner-A'},{profileId:profile.profileId,year},{findProfile:async()=>profile,free:()=>true,edition:async()=>pin});
+const web=(profile,extra,year=2027)=>webBuild({auth:{userId:'owner-A'},profile,targetYear:year,env:ENV,requestUrl:'https://code-destiny.com/api/toss/sukuyo/yearly',...extra});
 
 test('the edition lookup gets the owner account and its edition and rule reach the builder',async()=>{
  let looked,built;
