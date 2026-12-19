@@ -10175,6 +10175,45 @@
       "tomorrow": "내일의",
       "weekly": "이번 주",
       "monthly": "이번 달"
+    },
+    "sky": {
+      "angle": {
+        "semisextile": "반육각(30°)",
+        "sextile": "육각(60°)",
+        "square": "사각(90°)",
+        "trine": "삼각(120°)",
+        "quincunx": "퀸컹스(150°)",
+        "opposition": "대립(180°)"
+      },
+      "moon": {
+        "semisextile": "달의 반육각은 이웃 칸의 약한 각이라, 하늘이 크게 밀거나 당기지 않습니다.",
+        "sextile": "달의 육각은 가볍게 열린 문이라, 먼저 움직이는 쪽에 힘이 붙습니다.",
+        "square": "달의 사각은 직각으로 부딪는 각이라, 감정의 마찰이 커지기 쉽습니다.",
+        "trine": "달의 삼각은 같은 원소끼리 잇는 각이라, 감정과 일이 같은 방향으로 흐릅니다.",
+        "quincunx": "달의 퀸컹스는 원소도 박자도 다른 각이라, 작은 어긋남을 맞추는 데 손이 갑니다.",
+        "opposition": "달의 대립은 정반대에서 마주 보는 각이라, 다른 사람의 반응이 하루를 크게 흔듭니다."
+      },
+      "sun": {
+        "semisextile": "태양은 바로 옆 칸이라 생일 시즌 앞뒤의 정돈 흐름이 깔려 있습니다.",
+        "sextile": "태양의 육각은 이 시기 내내 기회의 문을 받쳐 줍니다.",
+        "square": "태양의 사각은 이 시기 내내 책임의 무게를 시험합니다.",
+        "trine": "태양의 삼각은 이 시기 내내 자신감을 받쳐 줍니다.",
+        "quincunx": "태양의 퀸컹스는 이 시기 내내 생활 리듬을 고쳐 맞추라고 요구합니다.",
+        "opposition": "태양의 대립은 이 시기 내내 관계의 저울을 움직입니다."
+      },
+      "moonBadge": {
+        "sextile": "달 육각",
+        "square": "달 사각",
+        "trine": "달 삼각",
+        "opposition": "달 대립"
+      },
+      "sunBadge": {
+        "sextile": "육각",
+        "square": "사각",
+        "trine": "삼각",
+        "opposition": "대립"
+      },
+      "noMajor": "큰 각 없음"
     }
   },
   "fortuneTpl": {
@@ -10188,7 +10227,7 @@
     "animalNeutralBadge": "일진 {branch}",
     "zodiacSunHome": "기준일 태양은 {sign}에 머물러 있습니다. 자기 궁에 태양이 있는 시기라 존재감과 주도권이 올라가고, 시작한 일에 힘이 실립니다. 한 해 중 자기 이야기를 꺼내기 가장 좋은 구간입니다.",
     "zodiacMoonHome": "기준일 달이 {sign}를 지납니다. 달은 약 2~3일마다 궁을 옮기는데, 자기 궁에 달이 든 날은 감정이 선명해지고 직관이 잘 맞습니다. 마음이 기우는 쪽을 신뢰해도 좋은 날입니다.",
-    "zodiacNeutral": "기준일 태양은 {sun}, 달은 {moon}에 있습니다. {sign}에서 보면 달은 {moonAspect}, 태양은 {sunAspect} 자리입니다. {reading}",
+    "zodiacNeutral": "기준일 태양은 {sun}, 달은 {moon}에 있습니다. {sign}에서 보면 달은 {moonAspect}, 태양은 {sunAspect} 자리입니다. {moonReading} {sunReading}",
     "zodiacNeutralNoSun": "{sign}에게 기준일은 외부 기운의 개입이 적은 날입니다. 자기 계획대로 움직이세요.",
     "zodiacSunHomeBadge": "태양이 머무는 자리",
     "zodiacMoonHomeBadge": "달이 머무는 자리",
@@ -10200,7 +10239,8 @@
     "newMoonFact": "{date} 신월 전후 — 새로 벌이는 일에 힘이 붙습니다",
     "fullMoonFact": "{date} 보름 전후 — 결실과 정리에 맞습니다",
     "zodiacElementBadge": "{sign} · {element} 원소 구간",
-    "zodiacOtherBadge": "{sign} · 다른 궁"
+    "zodiacOtherBadge": "{sign} · 다른 궁",
+    "zodiacSunOnly": "기준일 태양은 {sun}에 있습니다. {sign}에서 보면 태양은 {sunAspect} 자리입니다. {sunReading}"
   },
   "masterLoveCodex": {
     "prologueScenes": {

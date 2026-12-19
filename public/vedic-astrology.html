@@ -14,12 +14,12 @@
 <script src="/js/core/free-fortune-policy.js?v=build-a2f83f48898e"></script>
 <script src="/js/core/feature-pricing-store.js"></script>
 <script src="/js/core/fortune-consultation-ui.js?v=build-680c1f3034e0"></script>
-<link rel="stylesheet" href="/styles/saju-reading.css?v=build-42b3e8befc23">
+<link rel="stylesheet" href="/styles/saju-reading.css?v=build-3f1d1a21bc31">
 <script defer src="/js/prompt-hub-honey.js?v=build-1d167c7ef8fd"></script>
 <title>윤달의 베다 점성술 — 별들의 지도</title>
 <script src="/js/core/standalone-ai-locale.js?v=build-f8479810eaec"></script>
 <script src="/js/core/pass-verdict.js?v=build-3d1a865d26b4"></script>
-<script src="/js/core/checkout-entry.js?v=build-19254aa1aa5b"></script>
+<script src="/js/core/checkout-entry.js?v=build-f6068e60fc85"></script>
 <script src="/js/core/payment-service.js?v=build-86f76b083b39"></script>
 <script src="/js/destiny-profile.js?v=build-481358f2a934"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" onerror="this.remove()">
@@ -1341,6 +1341,13 @@ const YOGADAT=[
 const NKGANA={"Ashwini":"Deva","Bharani":"Manushya","Krittika":"Rakshasa","Rohini":"Manushya","Mrigashira":"Deva","Ardra":"Manushya","Punarvasu":"Deva","Pushya":"Deva","Ashlesha":"Rakshasa","Magha":"Rakshasa","Purva Phalguni":"Manushya","Uttara Phalguni":"Manushya","Hasta":"Deva","Chitra":"Rakshasa","Swati":"Deva","Vishakha":"Rakshasa","Anuradha":"Deva","Jyeshtha":"Rakshasa","Mula":"Rakshasa","Purva Ashadha":"Manushya","Uttara Ashadha":"Manushya","Shravana":"Deva","Dhanishtha":"Rakshasa","Shatabhisha":"Rakshasa","Purva Bhadrapada":"Manushya","Uttara Bhadrapada":"Manushya","Revati":"Deva"};
 const NKYONI={"Ashwini":"Horse","Bharani":"Elephant","Krittika":"Goat","Rohini":"Serpent","Mrigashira":"Serpent","Ardra":"Dog","Punarvasu":"Cat","Pushya":"Goat","Ashlesha":"Cat","Magha":"Rat","Purva Phalguni":"Rat","Uttara Phalguni":"Cow","Hasta":"Buffalo","Chitra":"Tiger","Swati":"Buffalo","Vishakha":"Tiger","Anuradha":"Deer","Jyeshtha":"Deer","Mula":"Dog","Purva Ashadha":"Monkey","Uttara Ashadha":"Mongoose","Shravana":"Monkey","Dhanishtha":"Lion","Shatabhisha":"Horse","Purva Bhadrapada":"Lion","Uttara Bhadrapada":"Cow","Revati":"Elephant"};
 const NKNADI={"Ashwini":"Vata","Bharani":"Pitta","Krittika":"Kapha","Rohini":"Vata","Mrigashira":"Pitta","Ardra":"Kapha","Punarvasu":"Vata","Pushya":"Pitta","Ashlesha":"Kapha","Magha":"Vata","Purva Phalguni":"Pitta","Uttara Phalguni":"Kapha","Hasta":"Vata","Chitra":"Pitta","Swati":"Kapha","Vishakha":"Vata","Anuradha":"Pitta","Jyeshtha":"Kapha","Mula":"Vata","Purva Ashadha":"Pitta","Uttara Ashadha":"Kapha","Shravana":"Vata","Dhanishtha":"Pitta","Shatabhisha":"Kapha","Purva Bhadrapada":"Vata","Uttara Bhadrapada":"Pitta","Revati":"Kapha"};
+// 4판(lib/consultation/reading-edition.mjs STATIC_JUDGEMENT_EDITION)부터 나디·친적·요가 판정을 정본으로 센다.
+// 위 옛 표와 아래 PFRIEND·analyze 의 옛 조건은 1~3판 결과를 글자 그대로 다시 그리기 위해 남긴다. 판은 차트(rasi.readingEdition)에 실린다.
+const VEDIC_FIXED_EDITION=4;
+function vedicFixedEdition(edition){return Number(edition)>=VEDIC_FIXED_EDITION;}
+// 정본 constants/nakshatra-attributes.js 의 nadi 와 옛 표가 다른 여덟 곳(__tests__/ui/vedic-basic-edition.test.mjs 가 27개 전부를 대조한다).
+const NKNADI_FIXED={"Rohini":"Kapha","Ardra":"Vata","Magha":"Kapha","Uttara Phalguni":"Vata","Vishakha":"Kapha","Jyeshtha":"Vata","Shravana":"Kapha","Shatabhisha":"Vata"};
+function vedicNadi(name,edition){return(vedicFixedEdition(edition)&&NKNADI_FIXED[name])||NKNADI[name];}
 // ── 보강 데이터: 낙샤트라 신 / 파다 / 동기 ──────────────
 const NAKDEITY_DATA={
   "Ashwini":{deity:"아슈위니 쿠마라(Ashwini Kumara)",role:"쌍둥이 신성 의사 — 빠른 치유와 새벽의 선구력",kw:["치유","속도","새로운 시작"],motive:"Dharma"},
@@ -1493,7 +1500,7 @@ function dignityDetail(rasi,planet){
   if(mt&&mt.si===si&&deg>=mt.from&&deg<mt.to)return mk("Moolatrikona",rashiTerm(si)+' '+mt.from+'~'+mt.to+'도 구간은 '+PKR[planet]+'의 근본 삼각 자리로, 자기 라시보다도 힘이 곧게 섭니다',2);
   if(base==="Own")return mk("Own",rashiTerm(si)+'는 '+PKR[planet]+'이 직접 다스리는 자기 라시입니다',1);
   const lord=SLORDS[si];
-  const rel=(PFRIEND[planet]||{})[lord];
+  const rel=vedicFriendship(planet,lord,rasi.readingEdition);
   if(rel==="Friend")return mk("Friend",rashiTerm(si)+'의 주인 '+PKR[lord]+'이 '+PKR[planet]+'과 우호 관계입니다',1);
   if(rel==="Enemy")return mk("Enemy",rashiTerm(si)+'의 주인 '+PKR[lord]+'이 '+PKR[planet]+'과 적대 관계입니다',-1);
   return mk("Neutral",rashiTerm(si)+'의 주인 '+PKR[lord]+'과 '+PKR[planet]+'은 중립 관계입니다',0);
@@ -1994,6 +2001,9 @@ const PFRIEND={
   Rahu:{Sun:"Enemy",Moon:"Enemy",Mars:"Neutral",Mercury:"Friend",Jupiter:"Enemy",Venus:"Friend",Saturn:"Friend",Ketu:"Neutral"},
   Ketu:{Sun:"Neutral",Moon:"Neutral",Mars:"Friend",Mercury:"Enemy",Jupiter:"Friend",Venus:"Neutral",Saturn:"Neutral",Rahu:"Neutral"}
 };
+// 파라샤라 자연 관계 정본(worker/lib/nakshatra-ashtakuta-v2.js PLANET_FRIENDS)과 옛 표가 다른 여섯 칸. 4판부터 쓴다.
+const PFRIEND_FIXED={Sun:{Mercury:"Neutral"},Moon:{Jupiter:"Neutral"},Mars:{Saturn:"Neutral"},Mercury:{Moon:"Enemy"},Venus:{Moon:"Enemy"},Saturn:{Mercury:"Friend"}};
+function vedicFriendship(planet,lord,edition){return(vedicFixedEdition(edition)&&(PFRIEND_FIXED[planet]||{})[lord])||(PFRIEND[planet]||{})[lord];}
 
 // ─── VIMSHOTTARI DASHA NARRATIVES (global) ────────────────
 const DASHA_NARRATIVE={
@@ -2407,6 +2417,7 @@ function buildChart(f,lonsOverride,natal){
 // ─── ANALYSIS ENGINE ──────────────────────────────────────
 function analyze(chart){
   const{rasi,nak,dashas,maha,anta,d9,d10}=chart;
+  const fixed=vedicFixedEdition(rasi.readingEdition);
   const lagna=rasi.ascSign;const ll=rasi.houses[0].lord;
   const tr=STRN[lagna]||STRN.Aries;
   const nktr=NAKTR[nak.name]||{sym:"⭐",tr:["지혜","인내"],sh:["집착"],pur:"성장"};
@@ -2439,10 +2450,13 @@ function analyze(chart){
   ws=Math.min(100,Math.max(0,ws));
   const wealthYogas=[];
   const h2lh=planetHouse(rasi,h2.lord);const h11lh=planetHouse(rasi,h11.lord);
-  if(h2lh===h11lh)wealthYogas.push(`Dhana Yoga: ${PKR[h2.lord]}와 ${PKR[h11.lord]}가 ${h2lh}바바(Bhava)에서 결합`);
+  // 4판: 2·11바바 주인이 같은 그라하(사자·물병 라그나)면 결합이 아니다.
+  if(h2lh===h11lh&&!(fixed&&h2.lord===h11.lord))wealthYogas.push(`Dhana Yoga: ${PKR[h2.lord]}와 ${PKR[h11.lord]}가 ${h2lh}바바(Bhava)에서 결합`);
   if(rasi.planets.Venus.dignity==="Exalted"||rasi.planets.Venus.dignity==="Own")wealthYogas.push("Lakshmi Yoga: 금성 강세 — 예술·미를 통한 재물 유입");
   const moonH=planetHouse(rasi,"Moon");const jupH=planetHouse(rasi,"Jupiter");
-  if([1,4,7,10].includes(moonH)&&[1,4,7,10].includes(jupH))wealthYogas.push("Gaja Kesari Yoga: 달·목성이 켄드라(Kendra·중심 바바)에 배치 — 명성과 재물");
+  // 4판: 가자케사리는 라그나가 아니라 달에서 센다 — 목성이 달로부터 1·4·7·10번째 자리(팔라디피카 6.1).
+  if(fixed){if(moonH&&jupH&&(jupH-moonH+12)%3===0)wealthYogas.push("Gaja Kesari Yoga: 목성이 달로부터 켄드라(Kendra·1·4·7·10번째 자리)에 배치 — 명성과 재물");}
+  else if([1,4,7,10].includes(moonH)&&[1,4,7,10].includes(jupH))wealthYogas.push("Gaja Kesari Yoga: 달·목성이 켄드라(Kendra·중심 바바)에 배치 — 명성과 재물");
   const jupM=dashas.find(d=>d.p==="Jupiter");const venM=dashas.find(d=>d.p==="Venus");
   const wealthPeak=[];
   if(jupM)wealthPeak.push(`목성 대운 ${jupM.start.getFullYear()}–${jupM.end.getFullYear()}`);
@@ -2455,7 +2469,10 @@ function analyze(chart){
   const h1lh=planetHouse(rasi,rasi.houses[0].lord);const h9lh=planetHouse(rasi,rasi.houses[8].lord);
   if(h1lh===h9lh)carYogas.push(`Raja Yoga: ${PKR[rasi.houses[0].lord]}와 ${PKR[rasi.houses[8].lord]}의 결합 — 탁월한 리더십`);
   if(rasi.planets.Sun.dignity==="Exalted"||rasi.planets.Sun.dignity==="Own")carYogas.push("Surya Yoga: 태양 강세 — 정부·권위·리더십 분야 성공");
-  if(h10.planets.includes("Saturn"))carYogas.push("Shasha Yoga: 토성 10바바(Bhava) — 꾸준한 노력으로 장기 성공");
+  // 4판: 샤샤(판차 마하푸루샤)는 토성이 켄드라에 있으면서 자기 라시(마카라·쿰바)나 고양 라시(툴라)일 때만 선다.
+  const satH=planetHouse(rasi,"Saturn");const satD=rasi.planets.Saturn.dignity;
+  if(fixed){if([1,4,7,10].includes(satH)&&(satD==="Own"||satD==="Exalted"))carYogas.push(`Shasha Yoga: 토성이 ${satH}바바(Kendra)의 ${satD==="Exalted"?"고양":"자기"} 라시 — 꾸준한 노력으로 장기 성공`);}
+  else if(h10.planets.includes("Saturn"))carYogas.push("Shasha Yoga: 토성 10바바(Bhava) — 꾸준한 노력으로 장기 성공");
   const d10TenthSi=(Math.floor(nd(rasi.asc)/30)+9)%12;
   const d10P=Object.entries(d10).filter(([,v])=>v.sign===d10TenthSi).map(([k])=>PKR[k]);
   const bestM=dashas.find(d=>d.p===h10l);
@@ -2617,7 +2634,7 @@ function analyze(chart){
   else if(['Moon'].includes(h2LordName)||['Moon'].includes(h11LordName))wealthType='유산형';
 
   // 도샤 체질 (낙샤트라 기반)
-  const moonDosha=NKNADI[nak.name]||'Vata';
+  const moonDosha=vedicNadi(nak.name,rasi.readingEdition)||'Vata';
   const doshaInfo=DOSHA_FOOD[moonDosha]||DOSHA_FOOD.Vata;
 
   // 해약 처방 (약한 차크라 기반 행성)
@@ -2638,7 +2655,7 @@ function analyze(chart){
   const amKarCar=(amKarDef.car||[]).slice(0,3).join('·');
   const amKarKar=(amKarDef.kar||[]).slice(0,2).join('·');
 
-  return{personality,wealth:{...wealth,wealthType,induScore,induSignKr,induSign,arudhaSignKr,arudhaSign},career:{...career,amatyakaraka,amKarCar,amKarKar},chakra:{...chakra,blkChInfo:CHKINFO[blkCh]||{}},romance:{...romance,upapadaSignKr,upapadaSign,manglikDosha,manglikLevel,karakamsha:{sign:d9[darakaraka].signName,signKr:rashiTerm(d9[darakaraka].sign)}},yoga,remedies:{dosha:doshaInfo,gem:remedyGem,dana:remedyDana,mantra:remedyMantra,weakPlanet,blkCh,blkChKr:(CHKINFO[blkCh]||{kr:blkCh}).kr},ext:{atmakaraka,amatyakaraka,darakaraka,nakDeityInfo,nakPadaSign,nakPadaKw,manglikDosha,manglikLevel,upapadaSign,upapadaSignKr,arudhaSign,arudhaSignKr,induSign,induSignKr,induScore,wealthType,moonDosha}};
+  return{personality,wealth:{...wealth,wealthType,induScore,induSignKr,induSign,arudhaSignKr,arudhaSign},career:{...career,amatyakaraka,amKarCar,amKarKar},chakra:{...chakra,blkChInfo:CHKINFO[blkCh]||{}},romance:{...romance,upapadaSignKr,upapadaSign,manglikDosha,manglikLevel,karakamsha:(function(k){return{sign:d9[k].signName,signKr:rashiTerm(d9[k].sign)};})(fixed?atmakaraka:darakaraka)},yoga,remedies:{dosha:doshaInfo,gem:remedyGem,dana:remedyDana,mantra:remedyMantra,weakPlanet,blkCh,blkChKr:(CHKINFO[blkCh]||{kr:blkCh}).kr},ext:{atmakaraka,amatyakaraka,darakaraka,nakDeityInfo,nakPadaSign,nakPadaKw,manglikDosha,manglikLevel,upapadaSign,upapadaSignKr,arudhaSign,arudhaSignKr,induSign,induSignKr,induScore,wealthType,moonDosha}};
 }
 
 // Ashtakoot Milan (Compatibility)
@@ -4988,6 +5005,12 @@ function vdDrishtiLines(drishti,houseNum,limit){
     return josa(grahaTerm(d.from),'이','가')+' '+bhavaTerm(d.fromHouse)+'에서 '+josa(bhavaTerm(houseNum),'을','를')+' '+d.offset+'번 드리슈티로 응시합니다';
   });
 }
+// 4판에서 조건을 바로잡은 요가의 설명(why). 나머지 칸은 YOGA_PROSE 그대로다.
+const YOGA_PROSE_FIXED_WHY={"Gaja Kesari":"구루(목성)가 찬드라(달)로부터 켄드라(1·4·7·10번째 자리)에 놓일 때 잡힙니다. 마음과 지혜가 서로를 받쳐 주는 배치라, 판단이 감정에 휩쓸려 무너지지 않습니다."};
+function vdYogaProse(key,edition){
+  const base=YOGA_PROSE[key]||YOGA_PROSE.none;
+  return vedicFixedEdition(edition)&&YOGA_PROSE_FIXED_WHY[key]?{...base,why:YOGA_PROSE_FIXED_WHY[key]}:base;
+}
 function vdYogaKey(label){
   const s=String(label||'');
   if(s.indexOf('Gaja Kesari')>=0)return'Gaja Kesari';
@@ -5106,7 +5129,7 @@ function buildVedicSections(chart,report,insights){
   const h2D=dignityDetail(rasi,h2Lord),h11D=dignityDetail(rasi,h11Lord);
   const h2LordH=planetHouse(rasi,h2Lord)||2,h11LordH=planetHouse(rasi,h11Lord)||11;
   const wYogaKey=vdYogaKey((w.yogas||[])[0]);
-  const wYoga=YOGA_PROSE[wYogaKey]||YOGA_PROSE.none;
+  const wYoga=vdYogaProse(wYogaKey,rasi.readingEdition);
   const wealth={
     key:'wealth',icon:'💰',title:'재물과 다나 요가',
     chips:[(w.wealthType||'균형 축적형'),'재물 지수 '+(w.score||50),h2D.short],
@@ -5132,7 +5155,7 @@ function buildVedicSections(chart,report,insights){
   // ── 3. 직업 (10바바 · 아마탸카라카 · 다샴샤) ──────────────
   const h10l=c.h10lord,h10lH=planetHouse(rasi,h10l)||10,h10D=dignityDetail(rasi,h10l);
   const amk=c.amatyakaraka||'Mercury',amkH=planetHouse(rasi,amk)||1,amkD=dignityDetail(rasi,amk);
-  const cYogaKey=vdYogaKey((c.yogas||[])[0]);const cYoga=YOGA_PROSE[cYogaKey]||YOGA_PROSE.none;
+  const cYogaKey=vdYogaKey((c.yogas||[])[0]);const cYoga=vdYogaProse(cYogaKey,rasi.readingEdition);
   const career={
     key:'career',icon:'💼',title:'천직과 카르마 영역',
     chips:[PKR[h10l]+' 10바바 주인','아마탸카라카 '+PKR[amk],h10D.short],
@@ -5187,7 +5210,7 @@ function buildVedicSections(chart,report,insights){
   const domPlanet=CHKMAP[dom]||'Venus';
   const blkH=planetHouse(rasi,blkPlanet)||1,domH=planetHouse(rasi,domPlanet)||1;
   const blkKr=(CHKINFO[blk]||{}).kr||blk,domKr=(CHKINFO[dom]||{}).kr||dom;
-  const nadi=(report.ext&&report.ext.moonDosha)||NKNADI[nak.name]||'Vata';
+  const nadi=(report.ext&&report.ext.moonDosha)||vedicNadi(nak.name,rasi.readingEdition)||'Vata';
   const nadiInfo=DOSHA_FOOD[nadi]||DOSHA_FOOD.Vata;
   const rdana=(report.remedies&&report.remedies.dana)||REMEDY_DANA[blkPlanet]||REMEDY_DANA.Saturn;
   const energy={
@@ -5548,25 +5571,29 @@ function doCalculateFromProfile(profile){
       var chart=buildChart(f,undefined,natal);
       if(natal) chart.natalProviderVersion=natal.providerVersion;
       if(!chart||!chart.f){throw new Error('Chart build failed: invalid chart structure');}
-      var report=analyze(chart);
-      if(!report){throw new Error('Analysis failed: no report generated');}
-      var insights=generateInsights(chart,report);
-      if(!insights){throw new Error('Insights generation failed');}
-      G.chart=chart;G.report=report;G.insights=insights;G.activeTab='overview';
-      try{G.sections=buildVedicSections(chart,report,insights);}catch(secErr){console.error('[vedic] section build failed',secErr);G.sections=null;}
-      try{G.deep=buildVedicDeepDetails(chart,report);}catch(deepErr){console.error('[vedic] deep detail build failed',deepErr);G.deep=null;}
-      vedicAiResetForChart(chart);
-      G.vedicCompatibilityResult=null;
-      G.usedLocalCalc=true;
-      G.usedSwissFallback=!!window.__vedicSwissFallbackUsed;
-      renderResult();
-      showPage('result');
-      // 해금 보유자는 첫 렌더가 잠금 카드로 나갈 수 있다 — 조회가 끝난 뒤 상태가 바뀌었을 때만 다시 그린다.
-      refreshVedicBasicUnlockStatus().then(function(unlocked){ if(unlocked===true) _vedicBasicApplyUnlock(''); });
-    }catch(localErr){
-      console.error('[vedic] local swiss calculation failed', localErr);
-      showLocalSwissError((detail?String(detail)+' | ':'') + String((localErr&&localErr.message)||localErr||'local swiss calculation failed'));
-    }
+      var run=++_vedicBuildRun;
+      var swissFallback=!!window.__vedicSwissFallbackUsed;
+      // 그리기 전에 판을 정한다 — 4판부터 표·판정이 달라지므로 그린 뒤에 바꾸면 산 사람의 글이 바뀐다. 실패는 1판으로 그린다.
+      vedicResolveEdition().then(function(edition){
+        if(run!==_vedicBuildRun) return;
+        try{
+          vedicBuildReading(chart,edition);
+          G.activeTab='overview';
+          vedicAiResetForChart(chart);
+          G.vedicCompatibilityResult=null;
+          G.usedLocalCalc=true;
+          G.usedSwissFallback=swissFallback;
+          renderResult();
+          showPage('result');
+          // 해금 보유자는 첫 렌더가 잠금 카드로 나갈 수 있다 — 조회가 끝난 뒤 상태가 바뀌었을 때만 다시 그린다.
+          refreshVedicBasicUnlockStatus().then(function(unlocked){ if(unlocked===true) _vedicBasicApplyUnlock(''); });
+        }catch(localErr){ vedicLocalCalcFailed(localErr); }
+      });
+    }catch(localErr){ vedicLocalCalcFailed(localErr); }
+  }
+  function vedicLocalCalcFailed(localErr){
+    console.error('[vedic] local swiss calculation failed', localErr);
+    showLocalSwissError((detail?String(detail)+' | ':'') + String((localErr&&localErr.message)||localErr||'local swiss calculation failed'));
   }
 
   function showLocalSwissError(detail){
@@ -7697,7 +7724,7 @@ window.cdHoneyCurrentProfileId=function(){return G.honeyProfileId||'';};
 window.addEventListener('cd:honey-updated',function(event){
   if(event.detail?.featureKey===VEDIC_BASIC_FEATURE_KEY && event.detail.profileId===G.honeyProfileId) _vedicBasicApplyUnlock(G.vedicBasicDetailId||'');
 });
-window.addEventListener('cd:auth-changed',function(){_vedicBasicUnlocked=false;refreshVedicBasicUnlockStatus().then(function(){if(G.chart)renderResult();});});
+window.addEventListener('cd:auth-changed',function(){_vedicBasicUnlocked=false;_vedicEditionAsk=null;refreshVedicBasicUnlockStatus().then(vedicSyncEdition).then(function(){if(G.chart)renderResult();});});
 
 var VEDIC_BASIC_LOCK_LABELS={
   overview:'종합 해석 카드',
@@ -7742,6 +7769,50 @@ function _vedicSay(key, side){
 
 function _vedicBasicGateBody(sectionId, bodyHtml){
   return _vedicBasicIsUnlocked()?bodyHtml:_vedicBasicLockCard(sectionId);
+}
+
+/* 판(2026-12-19, 3-3c1). 4판부터 나디·친적·요가 계산이 달라지므로 그리기 전에 판을 정해 차트에 싣는다.
+   서버(POST /api/reading-edition)가 구매 시각으로 정한 판을 쓰고, 잠겼거나 묻지 못하면 1판(옛 계산)이다. 결과는 막지 않는다. */
+var _vedicBuildRun=0;
+var _vedicEditionAsk=null;
+function vedicResolveEdition(){
+  if(!_vedicBasicIsUnlocked()) return Promise.resolve(1);
+  if(!_vedicEditionAsk) _vedicEditionAsk=import('/js/core/reading-edition.mjs').then(function(module){
+    return typeof module.fetchReadingEdition==='function'?module.fetchReadingEdition(VEDIC_BASIC_FEATURE_KEY):1;
+  }).then(function(edition){
+    if(!(edition>1)) _vedicEditionAsk=null;
+    return edition>1?edition:1;
+  },function(error){
+    console.warn('[vedic] reading edition unavailable, drawing the first edition',error);
+    _vedicEditionAsk=null;
+    return 1;
+  });
+  return _vedicEditionAsk;
+}
+/** 이 판으로 리포트·해석·섹션을 만들어 G 에 싣는다. 계산이 실패하면 차트의 판을 되돌리고 던진다. */
+function vedicBuildReading(chart,edition){
+  var previous=chart.rasi.readingEdition;
+  chart.rasi.readingEdition=edition>1?edition:1;
+  var report,insights;
+  try{
+    report=analyze(chart);
+    if(!report){throw new Error('Analysis failed: no report generated');}
+    insights=generateInsights(chart,report);
+    if(!insights){throw new Error('Insights generation failed');}
+  }catch(error){ chart.rasi.readingEdition=previous; throw error; }
+  G.chart=chart;G.report=report;G.insights=insights;G.vedicEdition=chart.rasi.readingEdition;
+  try{G.sections=buildVedicSections(chart,report,insights);}catch(secErr){console.error('[vedic] section build failed',secErr);G.sections=null;}
+  try{G.deep=buildVedicDeepDetails(chart,report);}catch(deepErr){console.error('[vedic] deep detail build failed',deepErr);G.deep=null;}
+}
+/** 지금 차트를 이 사람의 판으로 맞춘다(판이 바뀌었을 때만 다시 센다). 그리는 일은 부른 쪽이 한다. */
+function vedicSyncEdition(){
+  var chart=G.chart;
+  if(!chart) return Promise.resolve(false);
+  return vedicResolveEdition().then(function(edition){
+    if(chart!==G.chart) return false;
+    if(edition!==G.vedicEdition){ try{ vedicBuildReading(chart,edition); }catch(error){ console.error('[vedic] edition rebuild failed',error); return false; } }
+    return true;
+  });
 }
 
 /** 열린 풀이의 글을 이 사람의 문구 판으로 맞춘다. 실패하면 그려 둔 글 그대로다. */
@@ -7794,11 +7865,14 @@ function buildVedicBasicResumeDescriptor(){
 /** 해금 이후 화면 반영 — 결과 페이지를 다시 그리고, 상세를 보던 중이면 그 상세도 다시 연다. */
 function _vedicBasicApplyUnlock(detailId){
   _vedicBasicUnlocked=true;
-  try{ renderResult(); }catch(_){}
   var target=String(detailId||'');
-  if(target&&target!=='compat'){
-    try{ showDetail(target); }catch(_){}
-  }
+  // 해금으로 판이 달라질 수 있다(잠긴 동안은 1판으로 그렸다) — 판을 맞춘 뒤 다시 그린다.
+  vedicSyncEdition().then(function(){
+    try{ renderResult(); }catch(_){}
+    if(target&&target!=='compat'){
+      try{ showDetail(target); }catch(_){}
+    }
+  });
 }
 
 async function openVedicBasicUnlock(){

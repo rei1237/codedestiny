@@ -29,6 +29,8 @@ const highStructurePatterns = [
   /^worker\//i,
   /(^|\/)wrangler\.(toml|jsonc?)$/i, /(^|\/)\.env/i, /^\.github\/workflows\//i,
   /(^|\/)package-lock\.json$/i, /(^|\/)scripts\/deploy/i,
+  // FLOW_V2 결제 시트와 카탈로그(2026-12-19) — 경로에 결제 키워드가 없어 medium 으로 떨어지던 자리.
+  /^app\/consultations\/[^/]+\/_flow-v2\//i, /^lib\/catalog\//i,
 ];
 
 /**
@@ -127,6 +129,11 @@ const deepVerificationRules = [
   //    목록에서 거른다). paid-flow-gates.yml 트리거에는 처음부터 있었는데 이 목록에는 없어서
   //    이 훅만 고친 PR 은 deepRequired 가 아니었다 — access-state.js 와 같은 모양의 구멍이다.
   [/^app\/hooks\/usePaidResume\.ts$/i, "React 결제 후 재개 배선 훅"],
+  // 🔴 FLOW_V2 결제 시트(2026-12-19 정책 개정). 네 번째 결제창 렌더러 변형이 여기 살고, lib/catalog/** 가
+  //    표시가·혜택 자동 선택·결제 진입 대상을 정한다. 경로에 결제 키워드가 없어 level 도 medium 으로 떨어지므로
+  //    highStructurePatterns 에도 함께 넣는다. paid-flow-gates.yml 트리거와 짝이다(원칙 10).
+  [/^app\/consultations\/[^/]+\/_flow-v2\//i, "FLOW_V2 결제 시트·상담 상세 결제 진입"],
+  [/^lib\/catalog\//i, "FLOW_V2 상품 카탈로그·가격·결제 어댑터"],
   // 🔴 영냥이 결제 축이 이 목록에도 paid-flow-gates.yml 트리거에도 0건이었다(2026-10-03 실측).
   //    service-packs 는 이용권 팩 견적(quote)·구매 클라이언트, Consultation 은 생선 단계 결제창·합계,
   //    worker/yeongnyangi/payments 는 상품 가격 카탈로그다 — 여기만 고친 커밋은 결제 게이트가 안 돌았다.
@@ -287,6 +294,9 @@ export function selfTest() {
     ["app/feedback/_components/LoginGate.tsx", "high"],
     // 구조 패턴은 키워드 경계와 무관하게 그대로다.
     ["worker/lib/monthly-credit-store.js", "high"],
+    // FLOW_V2 결제 시트·카탈로그(2026-12-19). 키워드가 없어 이 두 줄이 없으면 medium 으로 조용히 내려간다.
+    ["app/consultations/[slug]/_flow-v2/PaymentSheet.tsx", "high"],
+    ["lib/catalog/product-catalog.mjs", "high"],
     // 🔴 `migrations` 는 `migration` 뒤에 s 가 붙어 키워드 축에서 빠진다. 그래도 CI·배포는
     //    critical 이다 — deepVerificationRules 의 ^scripts/migrations/ 가 잡는다(아래 deepCases).
     //    두 축이 독립이라 이렇게 나뉘고, check-changed.mjs 도 그 축을 함께 본다.
@@ -310,6 +320,10 @@ export function selfTest() {
     ["lib/payment/portone.ts", true],
     ["app/hooks/useCoinGate.ts", true],
     ["js/core/pass-verdict.js", true],
+    ["app/consultations/[slug]/_flow-v2/PaymentSheet.tsx", true],
+    ["app/consultations/[slug]/_flow-v2/startCheckout.ts", true],
+    ["lib/catalog/checkout-adapters.mjs", true],
+    ["app/consultations/[slug]/page.tsx", false],
     ["worker/lib/models.js", true],
     ["scripts/migrations/20260805-add-fortune-chat-indexes.mjs", true],
     [".github/workflows/cloudflare-pages-deploy.yml", true],

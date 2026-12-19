@@ -1,0 +1,96 @@
+.book {
+  --ml-paper:#fff9ef; --ml-soft:#fceddf; --ml-ink:#49273e; --ml-muted:#69485c;
+  --ml-accent:#803756; --ml-line:#ecd2bf; --ml-gold-line:#b68d70; --ml-petal:#f7e2df;
+  color-scheme:light; display:grid; grid-template-columns:minmax(0,1fr); gap:12px;
+  min-width:0; color:var(--ml-ink); background:var(--ml-paper); padding:12px;
+  border-radius:16px; font-size:16px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere;
+  caret-color:var(--ml-accent);
+}
+.book h3 { margin:0; font:400 1.28rem/1.5 var(--ml-display); text-align:center; }
+.book h3:focus { outline:none; }
+.book p { margin:0; color:var(--ml-ink); }
+.book .note { color:var(--ml-muted); font-size:.93rem; }
+.book label { display:grid; gap:6px; min-width:0; }
+.book :is(textarea,input,select) {
+  display:block; min-width:0; width:100%; min-height:48px; padding:10px 12px; line-height:1.55;
+  background:#fffcf6; border:1px solid var(--ml-gold-line); color:var(--ml-ink); border-radius:12px;
+  scroll-margin-block:12px;
+}
+.book textarea { resize:vertical; min-height:105px; }
+.book textarea::placeholder { color:var(--ml-muted); opacity:1; }
+.book button {
+  display:inline-flex; justify-content:center; align-items:center; gap:6px;
+  min-height:48px; padding:9px; min-width:0; font-size:16px; white-space:normal;
+  box-shadow:0 2px 5px rgb(92 32 64 / 9%);
+}
+.book button.primary { background:var(--ml-accent); color:#fff8ed; border-color:var(--ml-accent); }
+.book button.primary:hover { background:var(--ml-ink); color:#fff8ed; }
+.book button:is(.link,.summary) {
+  color:var(--ml-accent); background:transparent; border:0; box-shadow:none; padding-inline:2px;
+}
+.book button:is(.link,.summary)::before { display:none; }
+.book button.link:hover { text-decoration:underline; text-underline-offset:4px; }
+.book [role=alert] { color:#962c3d; }
+.topics { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr)); }
+.book .topics button { justify-content:flex-start; gap:8px; border-radius:14px; padding-inline:12px; }
+.actions,.filters { display:flex; gap:8px; flex-wrap:wrap; }
+.actions>* { flex:1 1 auto; }
+.filters label { flex:1 1 124px; }
+.filters label:first-child { flex-basis:148px; }
+.scene {
+  position:relative; overflow:hidden; height:clamp(92px,16dvh,160px); border-radius:12px;
+  background:#f6dedc url('/assets/moonlit-lotus/views-v1/pond-left-wide-768.webp') center 42% / cover;
+}
+.lantern {
+  position:absolute; left:50%; top:0; transform:translateX(-50%); height:100%; aspect-ratio:1;
+  cursor:grab; touch-action:none; user-select:none;
+}
+.lantern img { position:absolute; width:100%; inset:0; pointer-events:none; }
+.lantern img+img { opacity:0; transition:opacity 360ms ease; }
+.lantern svg {
+  position:absolute; left:50%; top:40%; width:27%; height:27%; transform:translate(-50%,-50%);
+  padding:3%; background:#ffe6b8; border:1px solid #bd7942; border-radius:50%;
+  pointer-events:none;
+}
+.book[data-writing=true] {
+  grid-template-columns:76px minmax(0,1fr); gap:6px 12px; align-items:center;
+  padding-block:6px;
+}
+.book[data-writing=true]>h3 { grid-area:1/2; text-align:left; align-self:end; }
+.book[data-writing=true]>.scene { grid-area:1/1/3/2; height:76px; background:none; }
+.book[data-writing=true]>label { grid-area:2/2; align-self:start; margin:0; }
+.book[data-writing=true]>:is(textarea,.actions,p,button) { grid-column:1 / -1; }
+.book[data-writing=true]>textarea { min-height:90px; margin:4px 0; }
+.book[data-writing=true] .actions button { padding-inline:0; }
+.scene[data-sent=true] .lantern img+img { opacity:1; }
+.scene[data-sent=true] .lantern svg { background:transparent; border-color:transparent; }
+.scene[data-sent=true] .lantern { cursor:default; animation:rise 2.6s ease-in-out both; }
+@keyframes rise {
+  0% { transform:translate(-50%,19%) scale(1.05); }
+  25% { transform:translate(-50%,10%); }
+  100% { transform:translate(-35%,-14%) scale(.73); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .scene[data-sent=true] .lantern { animation:none; }
+  .lantern img+img { transition:none; }
+}
+.book .blessing {
+  text-align:center; white-space:pre-line; font:400 1.12rem/1.7 var(--ml-display);
+  padding-block:4px;
+}
+.records { list-style:none; margin:0; padding:0; }
+.records li { border-top:1px solid var(--ml-line); }
+.book button.summary {
+  display:flex; flex-wrap:wrap; justify-content:space-between; width:100%; border-radius:8px;
+  text-align:left; padding-block:14px; scroll-margin:10px;
+}
+.book button.summary:hover { background:var(--ml-soft); }
+.summary span:first-child { display:flex; gap:6px; align-items:center; }
+.summary time { color:var(--ml-muted); font-weight:400; font-variant-numeric:tabular-nums; }
+.summary strong { display:block; flex-basis:100%; color:#28645c; }
+.excerpt { flex-basis:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--ml-ink); font-weight:400; }
+.detail,.card { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+.detail { padding-bottom:12px; }
+.detail>p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.book .thanks { color:#28645c; }
+.card canvas { width:min(100%,310px); height:auto; justify-self:center; border-radius:10px; }

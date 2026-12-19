@@ -242,6 +242,7 @@
 /public/js/core/snu-reading-flow.mjs
 /public/js/core/standalone-ai-locale.js
 /public/js/core/sukuyo-astronomy.js
+/public/js/core/sukuyo-temperament.generated.js
 /public/js/core/tarot/master-reading-data.mjs
 /public/js/core/tarot/master-reading.mjs
 /public/js/core/uiBindings.js

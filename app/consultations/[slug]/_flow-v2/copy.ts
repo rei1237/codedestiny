@@ -14,6 +14,17 @@ export const FLOW_V2_COPY = {
     'me+partner': '두 사람의 생년월일로 풀어요',
     'me+question': '고민 한 줄과 내 정보로 풀어요',
   } as Record<string, string>,
+  /** 상품별로 입력 주인이 본인이 아닐 때(작명: 이름을 지을 사람). */
+  inputsLineFor: {
+    'baby-naming': '이름을 지을 사람의 생년월일로 풀어요',
+  } as Record<string, string>,
+  meTitleFor: {
+    'baby-naming': '이름을 지을 사람의 정보',
+  } as Record<string, string>,
+  meHintFor: {
+    'baby-naming': '이름을 받을 사람(아기·본인·가족)의 프로필을 입력하거나 저장한 프로필에서 골라 주세요',
+    'year-caution': '흑월 상담은 태어난 시각과 성별이 있어야 열두 달을 볼 수 있어요',
+  } as Record<string, string>,
   baseLabel: '기본 풀이',
   recordsLine: '완료된 결과는 내 기록에 남고, 다시 열어도 추가 결제가 없어요',
   recordsLineYeongnyangi: '완료된 결과는 영냥이 보관함에 남고, 다시 열어도 추가 결제가 없어요',
@@ -21,6 +32,8 @@ export const FLOW_V2_COPY = {
   meTitle: '내 정보',
   partnerTitle: '상대 정보',
   questionTitle: '지금 고민',
+  teaCupTitle: '고민 주제(찻잔) 고르기',
+  teaCupHint: '고른 찻잔으로 연이가 찻집에서 바로 이어서 봐 드려요',
   questionPlaceholder: '궁금한 것을 한두 문장으로 적어 주세요',
   questionExamples: '예시로 채우기',
   name: '이름(선택)',
@@ -39,6 +52,12 @@ export const FLOW_V2_COPY = {
   ctaPass: '이용권으로 0원',
   ctaNote: '결제는 다음 화면에서 입력을 확인한 뒤 진행돼요',
   ctaBusy: '이동하는 중…',
+  ctaNeedTeaCup: '고민 주제(찻잔)를 먼저 골라 주세요',
+  // STEP 4 결제 직전 로그인
+  authRetry: '로그인 상태를 확인하지 못했어요. 연결을 확인하고 한 번 더 눌러 주세요. 입력한 내용은 그대로 있어요.',
+  resumeTitle: '입력한 내용을 확인하고 계속해요',
+  resumeBody: '로그인 전에 적은 내용을 그대로 불러왔어요. 확인한 뒤 아래 버튼을 눌러 주세요.',
+  resumeExpired: '로그인 전 입력을 불러오지 못했어요(30분이 지났거나 다른 창이에요). 입력을 확인하고 다시 이어 가려면 한 번 더 눌러 주세요.',
   faqTitle: '자주 묻는 질문',
   faq: [
     { q: '이 화면에서 바로 결제되나요?', a: '아니요. 다음 화면(상담 페이지)에서 입력을 확인한 뒤 결제해요. 이 화면에서는 결제가 일어나지 않아요.' },
@@ -57,3 +76,35 @@ export const FLOW_V2_QUESTION_EXAMPLES: Record<string, readonly string[]> = {
   'tarot-three': ['그 사람의 지금 마음이 궁금해요', '이번 선택, 해도 될까요?', '요즘 마음이 왜 이렇게 무거울까요?'],
   'neo-direct-strategy': ['사업을 지금 키워도 될까요?', '연봉 협상은 어떻게 접근할까요?', '부업을 시작할 때일까요?'],
 };
+
+// FLOW_V2 한 장 결제 시트(STEP 5a) 문구. 환불 동의 본문은 기존 사전 키(payment.directModal.legal.refundConsent)를 쓴다.
+export const FLOW_V2_SHEET_COPY = {
+  title: '결제 확인',
+  close: '결제 창 닫기',
+  listPrice: '상품 금액',
+  benefit: '혜택',
+  noBenefit: '적용할 혜택 없음',
+  change: '변경',
+  optionsLegend: '결제 방법 고르기',
+  optionPass: '이용권으로 구매',
+  optionDirect: '단건 결제',
+  optionMonthly: '월정석',
+  optionPassCheck: '이용권 확인',
+  passUsableNote: '보유한 이용권으로 바로 열어요',
+  passUnavailableNote: '지금 적용할 수 있는 이용권이 없어요',
+  passShop: '꿀단지 보기',
+  directNote: '이번 상담 한 번만 결제해요',
+  monthlyFullNote: '보유 월정석으로 전액 결제해요',
+  monthlyDiscountNote: (count: number, amount: string) => `월정석 ${count.toLocaleString('ko-KR')}개로 ${amount} 할인돼요`,
+  monthlyUnavailableNote: '사용할 수 있는 월정석이 부족해요',
+  passCheckNote: '이용권이 있는데 보이지 않으면 서버에서 다시 확인해요',
+  finalAmount: '최종 결제 금액',
+  finalByServer: '이용권 확인 후 결정',
+  methodsLegend: '결제 수단',
+  methodRequired: '결제 수단을 골라 주세요.',
+  refundLink: '환불 안내',
+  playPrice: 'Google Play에서 금액 확인',
+  iosPrice: '앱 결제 화면에서 금액 확인',
+  iosBlocked: '이 앱에서는 아직 단건 결제를 준비 중이에요. 이용권이나 월정석으로 열 수 있어요.',
+  paying: '결제를 준비하고 있어요',
+} as const;

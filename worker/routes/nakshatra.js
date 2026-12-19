@@ -18,6 +18,8 @@ import { assembleNatalCodex, assembleTodayMoon } from "../lib/nakshatra-codex.js
 import { selectNatalMansionRule } from "../lib/natal-mansion.js";
 import { assembleNakshatraCompat } from "../lib/nakshatra-compat.js";
 import { deliverNakshatraCompat } from "../lib/nakshatra-compat-delivery.js";
+import { nakshatraPairTemperaments, nakshatraTraitProfile } from "../lib/nakshatra-temperament.js";
+import { CURRENT_READING_EDITION, STATIC_JUDGEMENT_EDITION, decideReadingEdition } from "../../lib/consultation/reading-edition.mjs";
 
 // 레지스트리(worker/lib/paid-feature-registry.js) 등록값과 일치해야 한다.
 
@@ -48,7 +50,8 @@ async function resolvePersonMoonAndSukuyo(env, input, requestUrl) {
   const moonLon = Number(swiss?.planets?.Moon);
   if (!Number.isFinite(moonLon)) return null;
   const evidence = await buildNakshatraBirthEvidence(env, input, swiss, requestUrl);
-  return { moonLon, sukuyo: evidence.japaneseSukuyo, gender: input.gender, uncertainty: evidence.uncertainty };
+  return { moonLon, sukuyo: evidence.japaneseSukuyo, gender: input.gender, uncertainty: evidence.uncertainty,
+    traits: nakshatraTraitProfile(swiss, { timeUnknown: input.timeUnknown, moonRange: evidence.moonRange }) };
 }
 
 // 동서 통합 궁합(유료 nakshatra-compat) — 프론트 useCoinGate 결제 후 호출. requireAuth로 보호.
@@ -67,7 +70,11 @@ export async function resolveCompat(env, body, options) {
     return json({ ok: false, code: "SWISS_MOON_UNAVAILABLE", message: "달의 위치 계산에 실패했습니다." }, { status: 502 });
   }
   const compat = assembleNakshatraCompat(personA, personB);
-  return json({ ok: true, ...compat });
+  // 4판(3-3b): 두 사람의 타고난 결(베다 성향 프로필 2판)을 첫 장으로 싣는다. 저장된 결과는 저장본을 열므로 바뀌지 않는다.
+  // 판은 이 결과를 만드는 시각으로 정한다(options.edition). 결제와 묶이지 않은 무료 계산은 가장 새 판이다.
+  const edition = Number.isFinite(options?.edition) ? options.edition : CURRENT_READING_EDITION;
+  const temperaments = edition >= STATIC_JUDGEMENT_EDITION ? nakshatraPairTemperaments(personA.traits, personB.traits) : null;
+  return json({ ok: true, ...compat, ...(temperaments ? { temperaments } : {}) });
 }
 
 function isValidBirth(input) {
@@ -165,7 +172,8 @@ export async function handleNakshatraRoutes(request, env) {
       // Existing saved results retain the authenticated owner-scoped delivery path.
       // A new calculation uses explicit a/b inputs and creates no paid execution or payment claim.
       if (!body.resumeResultId && isFreeFortuneFeatureKey('nakshatra-compat')) return await resolveCompat(env, body, { requestUrl: request.url });
-      return await deliverNakshatraCompat(env, auth, body, () => resolveCompat(env, body, { requestUrl: request.url }));
+      // 저장형: 처음 만드는 순간의 판으로 굳혀 저장한다. 다시 열면 저장본 그대로다.
+      return await deliverNakshatraCompat(env, auth, body, () => resolveCompat(env, body, { requestUrl: request.url, edition: decideReadingEdition([Date.now()]) }));
     }
     return notFound(); // /api/nakshatra/* 하위 미해당 경로.
   } catch (error) {

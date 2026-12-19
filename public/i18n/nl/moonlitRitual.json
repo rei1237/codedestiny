@@ -43,7 +43,8 @@
       "send": "Release the lantern",
       "swipe": "You can also swipe the lantern upward.",
       "lantern": "Wish lantern",
-      "saveFailed": "Your wish could not be saved, but the lantern was released."
+      "saveFailed": "Je wens kon niet worden opgeslagen. Je tekst staat er nog. Probeer het opnieuw.",
+      "storage": "Alleen privé opgeslagen in deze browser."
     },
     "dedication": {
       "title": "Today’s visit is complete"

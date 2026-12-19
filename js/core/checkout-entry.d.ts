@@ -297,6 +297,12 @@ declare const checkoutEntry: {
    */
   refundConsentAgreed(): boolean;
   /**
+   * 단건 환불 동의를 기록한다(TTL 은 `refundConsentAgreed` 와 같다). 세 렌더러는 `bindRefundConsentGate` 가
+   * 대신 부르므로 직접 쓰지 않는다 — 체크박스 배선 없이 자기 동의 줄을 그리는 FLOW_V2 결제 시트 전용이다.
+   * 시트는 [결제하기] 직전에 `true` 로, 시트를 닫을 때 `false` 로 부른다. 반환값은 기록된 동의 상태다.
+   */
+  setRefundConsentAgreed(agreed: boolean): boolean;
+  /**
    * 결제창의 추천 선택지와 카드 순서. 순수 함수이며 서버를 부르지 않는다 —
    * 표시 우선순위일 뿐 접근 권한 판정이 아니다(이용권 판정은 카드 클릭 시 서버가 한다).
    */

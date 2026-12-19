@@ -8397,6 +8397,12 @@ function syCompatOverrideByIndex(index, key) {
   var idx = Number(index);
   if (!Number.isFinite(idx)) return '';
   idx = ((Math.floor(idx) % 27) + 27) % 27;
+  // 4판(한국어) 인연 도감: 서버(worker/lib/saju-section/report.js)가 숙요 성향 원고 한 벌로 만든 칸을 넣어 줄 때만 쓴다(3-3c2).
+  // 이 표의 옛 글(危·昴·胃·軫 오독)은 1~3판을 산 사람의 글이라 그대로 둔다. 셸은 이 함수를 넣지 않는다 — 인연 레이더 1~3판 재열람이 글자까지 같다.
+  if (typeof window !== 'undefined' && typeof window.__cdSukuyoCompatTextV4 === 'function') {
+    var fresh = window.__cdSukuyoCompatTextV4(idx, key);
+    if (fresh) return syEnsureSentenceEnding(String(fresh).trim());
+  }
   // 언어별 번역이 있으면 사용하고, 없으면 ko 원문으로 폴백(미번역 로케일 회귀 없음).
   try {
     var lang = _sajuQuantumCurrentLang();
@@ -8921,6 +8927,58 @@ function syBindSukuyoNatureDeepDiveUnlock(sData, reading, dailyFlow, lunarObj) {
   });
 }
 
+/* ── 숙요 한 벌 원고(4판, 3-3b3) ──────────────────────────────────
+ * 무료 본명숙 결과와 27숙 도감의 성향 글을 LLM 상담·본성 심화 4판과 같은 원고(숙요 성향 프로필 2판)로 바꾼다.
+ * 🔴 calcSukuyoData 의 baseData·professionalSukuyoTraits 표는 고치지 않는다. extract-saju-section-runtime 이 그 표를
+ *    유료 본성 심화 1판에 묶으므로, 고치면 산 사람의 1판 글이 바뀐다(1판 해시 시험이 막는다). 옛 표는 4판 전 화면과 1판 몫이다.
+ * 원고는 lib/sukuyo/temperament-shell.mjs 를 묶은 js/core/sukuyo-temperament.generated.js(전역 SukuyoTemperament)로 지연 로드한다.
+ * 판: 무료 화면은 저장본 없이 매번 다시 그리므로 시각으로 고른다(3-1b·3-1c 와 같은 규칙, 4판 startsAt 뒤에만).
+ * 한국어 화면만 바꾸고, 번들이 없거나 늦거나 실패하면 옛 글 그대로다. */
+var SY_TEMPERAMENT_SRC = '/js/core/sukuyo-temperament.generated.js?v=build-38e8dbc7578a';
+var SY_TEMPERAMENT_WAIT_MS = 3000;
+var _syTemperamentLoad = null;
+var _syTemperamentGaveUp = false;
+function sySukuyoTemperamentWanted() {
+  return _sajuQuantumCurrentLang() === 'ko';
+}
+function syLoadSukuyoTemperament() {
+  if (window.SukuyoTemperament) return Promise.resolve(window.SukuyoTemperament);
+  if (_syTemperamentLoad) return _syTemperamentLoad;
+  _syTemperamentLoad = new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = SY_TEMPERAMENT_SRC;
+    script.async = true;
+    script.onload = function () { if (window.SukuyoTemperament) resolve(window.SukuyoTemperament); else reject(new Error('SukuyoTemperament missing')); };
+    script.onerror = function () { reject(new Error('SukuyoTemperament load failed')); };
+    (document.head || document.documentElement).appendChild(script);
+  }).catch(function (error) { _syTemperamentGaveUp = true; throw error; });
+  return _syTemperamentLoad;
+}
+/** 번들을 받는 중이면 true(그리는 쪽이 잠깐 기다린다). 받았거나, 실패했거나, 기다림을 넘겼거나, 한국어가 아니면 false. */
+function sySukuyoTemperamentPending() {
+  return sySukuyoTemperamentWanted() && !window.SukuyoTemperament && !_syTemperamentGaveUp;
+}
+function sySukuyoTemperamentLive() {
+  var lib = window.SukuyoTemperament;
+  if (!lib || !sySukuyoTemperamentWanted()) return null;
+  try { return lib.temperamentEditionLive(Date.now()) ? lib : null; } catch (_) { return null; }
+}
+/** 본명숙(월숙표) 결과의 4판 원고. null 이면 옛 글. @returns {null|{label:string, evidence:string[], kbVersion:string, traits:object}} */
+function sySukuyoShellTemperament(lunarObj) {
+  var lib = sySukuyoTemperamentLive();
+  if (!lib) return null;
+  try { return lib.natalShellTraits(lunarObj) || null; } catch (_) { return null; }
+}
+/** 27숙 도감(basicFortunePresentation.js)이 숙 번호로 읽는 4판 원고 칸. null 이면 도감은 옛 칸(SukuyoMansionReadings)을 쓴다. */
+window.cdSukuyoShellTraitsByIndex = function (index) {
+  var lib = sySukuyoTemperamentLive();
+  if (!lib) return null;
+  try {
+    var found = lib.mansionShellTraits(Number(index));
+    return found ? found.traits : null;
+  } catch (_) { return null; }
+};
+
 function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile) {
     var area = document.getElementById('sukuyoSection');
     var card = document.getElementById('sukuyoCard');
@@ -8928,6 +8986,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     var renderStarted = performance.now();
     performance.mark('sukuyo:entry');
     var _syRenderSeq = window.__sySukuyoRenderSeq = (window.__sySukuyoRenderSeq || 0) + 1;
+    // 한 벌 원고 번들은 달 황경 계산과 나란히 받아 둔다(한국어 화면만).
+    if (sySukuyoTemperamentWanted()) syLoadSukuyoTemperament().catch(function () { /* 옛 글로 그린다 */ });
 
     // CSS를 document.head에 주입 (모바일 WebKit innerHTML <style> 미적용 버그 방지 + iOS backdrop-filter 화이트스크린 수정)
     if (!document.getElementById('sy-main-style')) {
@@ -9510,7 +9570,30 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         return;
     }
 
+    // 4판(3-3b3): 한 벌 원고 번들이 아직 오는 중이면 잠깐(최대 SY_TEMPERAMENT_WAIT_MS) 기다렸다 같은 입력으로 다시 그린다.
+    // 한 번만 그리게 해서, 해금 본문을 받는 중인 화면을 번들 때문에 다시 그리는 일이 없게 한다. 못 받으면 옛 글로 그린다.
+    if (sySukuyoTemperamentPending()) {
+        var _syTemperamentInput = lunarObj;
+        var _syTemperamentDone = false;
+        var _syAfterTemperament = function () {
+            if (_syTemperamentDone) return;
+            _syTemperamentDone = true;
+            if (!window.SukuyoTemperament) _syTemperamentGaveUp = true;
+            if (_syRenderSeq !== window.__sySukuyoRenderSeq) return; // 그 사이 더 새 렌더가 있었다
+            renderSukuyo(p, natal, bazi, _syTemperamentInput, canonicalPayload, sourceProfile);
+        };
+        setTimeout(_syAfterTemperament, SY_TEMPERAMENT_WAIT_MS);
+        syLoadSukuyoTemperament().then(_syAfterTemperament, _syAfterTemperament);
+        area.innerHTML = '<div class="fr-state fr-state--loading" role="status" aria-live="polite">태어난 날의 숙을 읽고 있어요.</div>';
+        return;
+    }
+
     let sData = calcSukuyoData(lunarObj);
+    // 4판(3-3b3): 성향 칸을 한 벌 원고로 바꾼다. 아이콘·순번 같은 계산 칸은 그대로 두고, 옛 표의 글 칸(health·timing 포함)은 넘기지 않는다.
+    var _syShellTemperament = sData ? sySukuyoShellTemperament(lunarObj) : null;
+    if (_syShellTemperament) {
+        sData.traits = Object.assign({ icon: sData.icon, celebs: sData.celebs, talent: sData.talent }, _syShellTemperament.traits);
+    }
     let dailyFlow = sData ? getDailyKarmicGuidance(lunarObj, sData.mansion) : null;
 
     window._syLastSukuyoBasicResult = sData ? {
@@ -9567,6 +9650,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         ${syHanbiGuide('서한비입니다. 달이 머문 자리에서 당신의 성향을 읽어 드릴게요. 강점과 마음이 지치는 순간을 함께 살펴보겠습니다.')}
         ${_introSymbol ? `<p class="sy-intro-symbol">${syCanonicalEsc(_introSymbol)}</p>` : ''}
         <p class="sy-intro-archetype">${syCanonicalEsc(_introArchetype)}</p>
+        ${_syShellTemperament && _syShellTemperament.evidence.length ? `<p class="sy-intro-evidence" data-sukuyo-temperament="v4" style="margin:6px 0 0;font-size:0.78rem;line-height:1.6;opacity:0.8;word-break:keep-all;overflow-wrap:break-word;">근거: ${_syShellTemperament.evidence.map(syCanonicalEsc).join(' · ')}</p>` : ''}
         </div>
       </div>`;
 
@@ -11537,7 +11621,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
           body.push(listSection('서로의 역할 행동', [result.roleActionGuide.meAction, result.roleActionGuide.otherAction, result.roleActionGuide.resetLine].filter(Boolean), true));
         }
       } else {
-        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 끌림과 부딪힘의 구조, 오행의 결, 전생 서사와 미완의 숙제, 반복 패턴, 목적별 리딩, 30일 실행 플랜, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
+        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 관계명·거리·방향 풀이, 전생 서사와 미완의 숙제, 반복 패턴, 관계 리듬 처방과 목적별 리딩, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
       }
       var aiPromptHtml = unlocked ? renderAiPrompt(result) : '';
       return '<div class="sy-past-life-panel" data-relation="' + syCanonicalEsc(result.relationType) + '">'
@@ -11547,7 +11631,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
         + '<p>' + syCanonicalEsc(result.title) + ' · ' + syCanonicalEsc(result.karmicTheme) + '</p>'
         + '</div>'
         + '<div class="sy-past-life-body">'
-        + '<div class="sy-radar-chart-row"><div class="sy-radar-svg-wrap">' + chartHtml + '</div><div class="sy-past-life-score-grid">' + scoreHtml + '</div></div>'
+        + (unlocked ? '<div class="sy-radar-chart-row"><div class="sy-radar-svg-wrap">' + chartHtml + '</div><div class="sy-past-life-score-grid">' + scoreHtml + '</div></div>' : '')
         + '<div class="sy-past-life-section-grid">' + body.join('') + '</div>'
         + '<div class="sy-past-life-one-line">오늘의 한 문장 · ' + syCanonicalEsc(result.oneLine) + '</div>'
         + aiPromptHtml
@@ -11557,6 +11641,87 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
 
     return { build: build, render: render, logicVersion: LOGIC_VERSION };
   })();
+
+  /* 숙요 인연 레이더 4판(2026-12-19, docs/handoff/innate-temperament-first-2026-12-17.md 3-3b).
+     서버(worker/routes/sukuyo.js buildSukuyoPastLifeResult)가 판을 정해 4판이면 readingEdition:4 와 두 사람의 타고난 결을 싣고,
+     해시로 흔들던 지수는 싣지 않는다. 그 결과만 그대로 그린다 — 숙·관계도 서버가 정한 값이다.
+     1~3판 결과(표식 없음)는 지금처럼 SukuyoBondReportEngine.render 가 그린다. */
+  var SY_BOND_PURPOSE_LABELS_V4 = { love: '연애', reunion: '재회', marriage: '결혼', crush: '짝사랑', friend: '친구', family: '가족', business: '동업/비즈니스', work: '직장/상사/동료', general: '전체 분석' };
+
+  function syIsSukuyoBondEdition4(data) {
+    return !!(data && typeof data === 'object' && Number(data.readingEdition) >= 4);
+  }
+
+  function syRenderSukuyoBondEdition4(data) {
+    var esc = syCanonicalEsc;
+    function text(value) { return String(value == null ? '' : value).trim(); }
+    function section(title, body, wide) {
+      if (!text(body)) return '';
+      return '<article class="sy-past-life-section' + (wide ? ' sy-past-life-section--wide' : '') + '"><h6>' + esc(title) + '</h6><p>' + esc(body) + '</p></article>';
+    }
+    function listSection(title, items, wide) {
+      var list = Array.isArray(items) ? items.filter(function(item) { return text(item); }) : [];
+      if (!list.length) return '';
+      return '<article class="sy-past-life-section' + (wide ? ' sy-past-life-section--wide' : '') + '"><h6>' + esc(title) + '</h6><ul>' + list.map(function(item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ul></article>';
+    }
+    var temperaments = data.temperaments && Array.isArray(data.temperaments.people) ? data.temperaments : null;
+    var temperamentHtml = temperaments
+      ? '<article class="sy-past-life-section sy-past-life-section--wide" data-sy-past-life-temperament="v4"><h6>두 사람의 타고난 결</h6><p>' + esc(temperaments.intro) + '</p></article>'
+        + temperaments.people.map(function(person) {
+          var paragraphs = Array.isArray(person.paragraphs) ? person.paragraphs : [];
+          var evidence = Array.isArray(person.evidence) ? person.evidence.filter(Boolean) : [];
+          return '<article class="sy-past-life-section sy-past-life-section--wide" data-sy-past-life-person="v4"><h6>' + esc(text(person.title) + ' · ' + text(person.label)) + '</h6>'
+            + paragraphs.map(function(line) { return '<p>' + esc(line) + '</p>'; }).join('')
+            + (evidence.length ? '<p style="margin-top:6px;color:#cbd5e1;font-size:0.74rem;line-height:1.6;">근거 · ' + esc(evidence.join(' · ')) + '</p>' : '')
+            + '</article>';
+        }).join('')
+      : '';
+    var body = [
+      section('핵심 판정', data.summary, true),
+      section('처음부터 낯설지 않았던 이유', data.firstImpression, true),
+      section('관계명으로 보는 두 사람', data.relationNameReading || data.karmicTheme, true),
+      section('거리의 결', data.distanceReading),
+      section('방향의 결', data.directionReading),
+      section('전생 서사로 본 이 관계', data.pastLifeStory, true),
+      section('이번 생에 반복되는 감정 패턴', data.repeatPattern),
+      section('이 관계의 미완의 숙제', data.unfinishedTask),
+      section('상대가 건드리는 감정 버튼', data.emotionalTrigger),
+      section('이번 생에서 풀어야 할 관계 과제', data.currentLifeLesson),
+      section('관계 리듬 처방', data.relationshipRhythm || data.relationshipAdvice, true),
+      section('관계 목적별 리딩', data.purposeReading, true),
+      listSection('위험 신호', data.warningSigns),
+      listSection('치유 행동', data.healingActions),
+      listSection('실제로 건넬 수 있는 말', data.conversationScript, true)
+    ].join('');
+    var promptText = text(data.aiFollowupPrompt);
+    var aiPromptHtml = promptText
+      ? '<section class="sy-past-life-ai" data-sy-past-life-ai>'
+        + '<div class="sy-past-life-ai-head"><div><p class="sy-past-life-ai-kicker">달빛 질문문</p><h6 class="sy-past-life-ai-title">AI에게 이어 묻는 숙요 인연 질문</h6></div><span class="sy-paid-status is-unlocked">리포트 포함</span></div>'
+        + '<p class="sy-past-life-ai-copy">방금 열린 두 사람의 숙요 결을 그대로 담았습니다. 필요한 AI에게 옮기면 관계의 매듭과 다음 대화를 더 깊게 이어 볼 수 있습니다.</p>'
+        + '<textarea class="sy-past-life-ai-output" data-sy-past-life-ai-output readonly aria-label="' + _sajuQuantumText("sq_10378_attr_aria_label") + '">' + esc(promptText) + '</textarea>'
+        + '<div class="sy-past-life-ai-actions"><button type="button" class="sy-past-life-ai-btn" data-sy-past-life-ai-copy>프롬프트 복사</button>' + SY_AI_TARGETS.map(function(t){return '<button type="button" class="sy-past-life-ai-btn sy-past-life-ai-btn--open" data-sy-past-life-ai-open data-ai-url="'+t.url+'">'+t.label+'</button>';}).join('') + '<span class="sy-past-life-ai-status" data-sy-past-life-ai-status aria-live="polite">이 달빛 질문문은 인연 레이더 리포트 안에 함께 열렸습니다.</span></div>'
+        + '</section>'
+      : '';
+    var badges = [
+      '내 숙 ' + text(data['user宿']),
+      '상대 숙 ' + text(data['partner宿']),
+      text(data.relationType) + (text(data.distance) && text(data.distance) !== '해당없음' ? ' · ' + text(data.distance) : ''),
+      text(data.direction) !== '해당없음' ? text(data.direction) : '',
+      SY_BOND_PURPOSE_LABELS_V4[data.purpose] || SY_BOND_PURPOSE_LABELS_V4.general
+    ].filter(Boolean);
+    return '<div class="sy-past-life-panel" data-relation="' + esc(data.relationType) + '" data-sy-past-life-edition="4">'
+      + '<div class="sy-past-life-head">'
+      + '<div class="sy-past-life-badges">' + badges.map(function(badge) { return '<span>' + esc(badge) + '</span>'; }).join('') + '</div>'
+      + '<h5>' + esc(data.userName) + '님과 ' + esc(data.partnerName) + '님의 숙요 인연 레이더</h5>'
+      + '<p>' + esc(data.title) + (text(data.karmicTheme) ? ' · ' + esc(data.karmicTheme) : '') + '</p>'
+      + '</div>'
+      + '<div class="sy-past-life-body">'
+      + '<div class="sy-past-life-section-grid">' + temperamentHtml + body + '</div>'
+      + (text(data.oneLine) ? '<div class="sy-past-life-one-line">오늘의 한 문장 · ' + esc(data.oneLine) + '</div>' : '')
+      + aiPromptHtml
+      + '<div class="sy-past-life-disclaimer">' + esc(data.disclaimer) + '</div>'
+      + '</div></div>';
+  }
 
   function syBindSukuyoPastLifeAiPrompt(rootEl) {
     var root = rootEl || document;
@@ -11773,9 +11938,11 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
               wheelHost.outerHTML = syRenderWheelCard(wheelState, window._syLastCompat);
             }
           } catch (_wheelErr) {}
-          var reveal = function(unlocked) {
+          var reveal = function(unlocked, serverData) {
             if (resultHost) {
-              resultHost.innerHTML = SukuyoBondReportEngine.render(result, unlocked);
+              resultHost.innerHTML = unlocked && syIsSukuyoBondEdition4(serverData)
+                ? syRenderSukuyoBondEdition4(serverData)
+                : SukuyoBondReportEngine.render(result, unlocked);
               if (unlocked) syBindSukuyoPastLifeAiPrompt(resultHost);
             }
             if (status) status.textContent = unlocked ? '숙요 인연 레이더가 열렸습니다.' : '무료 미리보기가 열렸습니다. 전체 리포트는 결제 후 이어집니다.';
@@ -11784,14 +11951,15 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
           if (status) status.textContent = '이미 열어 본 인연인지 확인하고 있습니다...';
           var archived = await syLookupSukuyoBondArchive(inputPayload);
           if (archived) {
-            reveal(true);
+            reveal(true, archived);
             return;
           }
           reveal(false);
           var unlockBondReport = async function(gateResult) {
+            var serverData = null;
             try {
               if (status) status.textContent = '인연 레이더 리포트를 저장하고 있습니다...';
-              await syRequestSukuyoPastLifeReading(inputPayload, gateResult);
+              serverData = await syRequestSukuyoPastLifeReading(inputPayload, gateResult);
             } catch (serverError) {
               // 🔴 2026-10-16: 서버가 결제를 거절(4xx)하면 전체 리포트를 열지 않는다 — 예전에는 실패해도
               // reveal(true) 라서, 복귀 경로(skipGate)를 증빙 없이 타기만 하면 결제 없이 열렸다.
@@ -11804,7 +11972,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
               }
               if (status) status.textContent = '서버 저장은 잠시 지연되고 있습니다. 리포트는 이 자리에서 열립니다.';
             }
-            reveal(true);
+            reveal(true, serverData);
           };
           if (opts.skipGate === true) {
             /* 🔴 결제가 이미 끝난 복귀 경로다 — 여기서 게이트를 다시 타면 같은 리딩에 두 번 과금된다.
@@ -12423,7 +12591,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
     var months = Array.isArray(item.keyMonths) ? item.keyMonths : [];
     return '<article>'
       + '<strong>' + syCanonicalEsc(item.title || title) + '</strong>'
-      + '<span>' + syCanonicalEsc(item.score || '') + '점</span>'
+      // 4판 연간운(3-3b)은 근거 없는 분야 점수를 싣지 않는다(score: null). 1~3판은 숫자라 예전 그대로 그린다.
+      + (item.score === null ? '' : '<span>' + syCanonicalEsc(item.score || '') + '점</span>')
       + '<p>' + syCanonicalEsc(item.text || '') + '</p>'
       + '<p>' + syCanonicalEsc(item.advice || '') + '</p>'
       + syRenderSukuyoEvidenceList(evidence.concat(months))

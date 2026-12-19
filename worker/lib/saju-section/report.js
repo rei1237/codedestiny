@@ -11,7 +11,7 @@ import { buildAnimalDestinyReading } from "./animal-destiny.js";
 import { approvedDisplaySaju, approvedSajuLabels } from "../saju-authority-consumer.js";
 import { STATIC_JUDGEMENT_EDITION } from "../../../lib/consultation/reading-edition.mjs";
 import { buildTemperamentSummary } from "../../../lib/saju/temperament-summary.mjs";
-import { sukuyoMansionByIndex, sukuyoMansionFromResult, sukuyoNatureDeepDiveHtml, sukuyoPairTemperamentHtml, sukuyoTemperament, sukuyoTemperamentHtml } from "./sukuyo-temperament.js";
+import { sukuyoCompatPartnerText, sukuyoMansionByIndex, sukuyoMansionFromResult, sukuyoNatureDeepDiveHtml, sukuyoPairTemperamentHtml, sukuyoTemperament, sukuyoTemperamentHtml } from "./sukuyo-temperament.js";
 
 // 사주 종합(section_summary)·대운 풀이(section_daewun)·퀀텀 명리 엔진(rpt_quantumCard)·
 // 극T 관계 회로(sukuyo-extreme-t-relationship)·숙요 인연 도감(sukuyo-relationship-encyclopedia)·숙요 본성 심화 해석(sukuyo-nature-deep-dive)
@@ -106,6 +106,15 @@ function buildEncyclopediaHtml(input) {
   if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx > 26) throw new SajuSectionInputError("본명숙을 확인해 주세요.", "SAJU_INVALID_MANSION");
   const lang = input.lang || "ko";
   const window = { location: { search: "", pathname: "/", hostname: "" }, localStorage: memoryStorage(), cdGetCurrentLanguage: () => lang };
+  // 4판(한국어)부터 27숙 상대가 "관계에서 어떤 사람인가"(성격·사랑·부딪힘·속마음) 칸도 같은 원고 한 벌로 쓴다(3-3c2).
+  // 옛 손필사 표의 오독(危 "위기 앞 용기"·昴 "돌보는 눈" 등)은 그 전 판에만 남는다. 원고가 없으면 옛 칸이다.
+  if (sukuyoFirst(input)) {
+    const partnerText = new Map();
+    window.__cdSukuyoCompatTextV4 = (index, key) => {
+      if (!partnerText.has(index)) partnerText.set(index, sukuyoCompatPartnerText(index));
+      return partnerText.get(index)?.[key] || "";
+    };
+  }
   const rt = createSajuSectionRuntime({ window, document: documentShim(false, { innerHTML: "" }, { area: { innerHTML: "" }, card: { style: {} } }, { css: "", byId: {} }), localStorage: window.localStorage, neo: false, lang, now: input.now instanceof Date ? input.now : new Date() });
   // 4판(한국어)부터 27숙과의 관계 앞에 내 타고난 결(숙요 성향 원고 한 벌)을 먼저 둔다(3-3). 그 전 판은 산 때 그대로다.
   const lead = sukuyoFirst(input) ? sukuyoTemperamentHtml(sukuyoTemperament(sukuyoMansionByIndex(idx), { compact: true }), { title: "나의 타고난 결" }) : "";

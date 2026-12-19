@@ -7,13 +7,13 @@ import { CURRENT_READING_EDITION, EDITIONED_READINGS, STATIC_JUDGEMENT_EDITION }
 import { compatRequestEdition } from '../../worker/lib/compat-request-edition.js';
 import { NATAL_MANSION_META, natalMansionFromBirth } from '../../worker/lib/natal-mansion.js';
 import { buildSajuSectionHtml } from '../../worker/lib/saju-section/report.js';
-import { sukuyoMansionByIndex, sukuyoPairTemperamentHtml, sukuyoTemperament } from '../../worker/lib/saju-section/sukuyo-temperament.js';
+import { sukuyoCompatPartnerText, sukuyoMansionByIndex, sukuyoPairTemperamentHtml, sukuyoTemperament } from '../../worker/lib/saju-section/sukuyo-temperament.js';
 import { applyMansionRule, buildSukuyoFromMoonLongitude } from '../../worker/lib/sukuyo-coordinate.js';
 import { MANSION_CELLS } from '../../worker/lib/trait-profile/kb/sukuyo-mansions.js';
 
 const NOW = new Date('2026-12-19T03:00:00Z');
 const V4 = STATIC_JUDGEMENT_EDITION;
-const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
 
 // 날짜만으로 정해지는 월숙표 결과(달 황경은 숙에 쓰이지 않는다).
 function sukuyoOn(date, hour = 10) {
@@ -97,8 +97,10 @@ test('relationship encyclopedia v4 opens with my own temperament', () => {
     const input = { featureKey: 'sukuyo-relationship-encyclopedia', lang: 'ko', now: NOW, encyclopedia: { userName: '지우', userMansionIdx: index, userMansion: '' } };
     const fresh = buildSajuSectionHtml({ ...input, readingEdition: V4 }).html;
     const old = buildSajuSectionHtml(input).html;
-    assert.ok(fresh.endsWith(old));
-    assert.match(text(fresh.slice(0, fresh.length - old.length)), new RegExp(`나의 타고난 결 · ${MANSION_CELLS[index][0]}`));
+    // 내 결이 맨 앞에 오고, 그 뒤 도감은 상대 숙 칸만 새 원고로 바뀐다(3-3c2). 옛 판 세 개는 판 없이 부른 글과 같다.
+    assert.ok(fresh.startsWith('<div data-sukuyo-temperament="v4"'));
+    assert.match(text(fresh.slice(0, fresh.indexOf('</div></div>') + 12)), new RegExp(`나의 타고난 결 · ${MANSION_CELLS[index][0]}`));
+    for (const edition of [1, 2, 3]) assert.equal(buildSajuSectionHtml({ ...input, readingEdition: edition }).html, old);
     assert.equal(buildSajuSectionHtml({ ...input, lang: 'ja', readingEdition: V4 }).html, buildSajuSectionHtml({ ...input, lang: 'ja' }).html);
   }
   const one = sukuyoTemperament(sukuyoMansionByIndex(0), { compact: true });
@@ -125,4 +127,33 @@ test('a sukuyo compat payment keeps the edition of the moment it started', () =>
   assert.equal(compatRequestEdition('sukuyo-paid:compat-sukuyo-compatibility|card1', { now }), 1, 'the old fixed id has no time');
   assert.equal(compatRequestEdition('sukuyo-paid:compat-sukuyo-compatibility|card1|zz', { now }), 1);
   assert.equal(compatRequestEdition('', { now }), CURRENT_READING_EDITION, 'a public calculation without a payment');
+});
+
+test('relationship encyclopedia v4 reads each partner mansion from the one manuscript, not the misread table (3-3c2)', () => {
+  // 옛 표(SY_MANSION_COMPAT_OVERRIDES)의 오독: 危 "위기 앞에서 판을 바꾸는 용기", 胃 "자원을 관리하고 준비", 昴 "세심히 관찰하고 돌보는 눈", 軫 "매듭을 짓고".
+  const misread = [/위기 앞에서 판을 바꾸는/, /자원을 관리하고 준비/, /관찰하고 돌보는 눈/, /매듭을 짓고 다음으로/, /위기를 함께 넘기는/, /함께 매듭을 지어야/];
+  for (const index of [0, 10, 16, 26]) {
+    const input = { featureKey: 'sukuyo-relationship-encyclopedia', lang: 'ko', now: NOW, encyclopedia: { userName: '지우', userMansionIdx: index, userMansion: '' } };
+    const fresh = text(buildSajuSectionHtml({ ...input, readingEdition: V4 }).html);
+    const old = text(buildSajuSectionHtml(input).html);
+    for (const pattern of misread) assert.doesNotMatch(fresh, pattern, `v4 ${index} ${pattern}`);
+    assert.ok(misread.every((pattern) => pattern.test(old)), `old edition keeps its text ${index}`);
+    for (let target = 0; target < 27; target += 1) {
+      assert.ok(fresh.includes(sukuyoCompatPartnerText(target).relationalNature), `target ${target}`);
+    }
+    assert.doesNotMatch(fresh, /undefined|NaN|null/);
+    assert.equal(buildSajuSectionHtml({ ...input, lang: 'en', readingEdition: V4 }).html, buildSajuSectionHtml({ ...input, lang: 'en' }).html);
+  }
+});
+
+test('partner text names the manuscript label, speaks of the other person and never comes back empty', () => {
+  for (let target = 0; target < 27; target += 1) {
+    const row = sukuyoCompatPartnerText(target);
+    assert.ok(row.relationalNature.startsWith(`'${MANSION_CELLS[target][0]}'`), `${target}`);
+    for (const value of Object.values(row)) assert.ok(value && !/undefined|NaN/.test(value), `${target}`);
+    assert.doesNotMatch(row.relationalNature + row.loveAsPartner + row.conflictStyle, /(^|\s)내 /);
+    assert.match(row.bondAdvice, /^속으로는 “.+” 하는 마음이 커요\.$/);
+  }
+  assert.equal(sukuyoCompatPartnerText(27), null);
+  assert.equal(sukuyoCompatPartnerText(-1), null);
 });

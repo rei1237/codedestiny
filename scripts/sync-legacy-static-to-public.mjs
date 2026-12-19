@@ -470,6 +470,8 @@ const MODULE_IMPORT_CACHE_KEY_FILES = [
   ["js", "core", "saju", "manse-view.js"],
   // 극T 빌더가 대표 성향 번들(temperament.generated.js)을 지연 로드한다(3-1c).
   ["js", "core", "saju", "extremeTResult.js"],
+  // 숙요 무료 화면이 한 벌 원고 번들(sukuyo-temperament.generated.js)을 지연 로드한다(3-3b3).
+  ["js", "saju-engine-tarot-sukuyo-quantum.js"],
 ];
 
 /** 다른 자산을 `?v=` 로 싣는 루트 로더 파일. 셸은 이 파일들의 내용 해시를 키로 문다. */

@@ -104,7 +104,7 @@ test('흑월의 입력 링크와 앱 간편 진입은 직접 입력으로 가고
   const values = [], location = {href:'https://test.invalid/heukwol/'};
   const visit = entry('app/heukwol/HeukwolClient.tsx', 'mounted.current=true;owner.current', {
     mounted:{}, owner:{}, readDestinyProfileAccountId:()=>'', location, window:{addEventListener(){}},
-    setReady(){}, takeLoginWallDraft:()=>null, FEATURE:'mock', setResultView(){},
+    setReady(){}, takeLoginWallDraft:()=>null, consumeSeoLandingProfile:()=>null, FEATURE:'mock', setResultView(){},
     loadPrice(){}, setShowForm:()=>values.push('form'), follow:id=>values.push(id),
   });
   for (const [suffix, expected] of [['#heukwol-profile',['form']],['?consult=1',['form']],

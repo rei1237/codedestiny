@@ -18,6 +18,8 @@ import MoonstoneDiscountBalance from './MoonstoneDiscountBalance';
 import {resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
 import styles from './yeongnyangi-checkout.module.css';
+import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
+import PaymentSheet,{type PaymentSheetGateArgs} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
 
 const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요. 상담 내용은 그대로 남아 있어요.';
 
@@ -82,6 +84,26 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
  const remainingCoin=passRemainingCoin(passSnapshot);
  const shopContext=readConsultationContext(new URLSearchParams({context:'yeongnyangi',featureKey:draft.product.cdFeatureKey,lang:'ko'}));
  const stones=Boolean(eligible?.monthly.canUse&&!pricing?.monthlyExcluded);
+ // FLOW_V2(STEP 5a 파일럿): 이용 방법 목록 대신 한 장 결제 시트. 상담 준비·요청 id·재개는 아래 pay() 와 같은 계약이다.
+ const [sheetOpen,setSheetOpen]=useState(false),sheetReturn=useRef('');
+ async function prepareSheet(paymentMode:string):Promise<PaymentSheetGateArgs|null>{
+  if(!pricing||!draft.ready)return null;
+  const startedOwner=owner;
+  const row=await draft.onPrepare();if(!row)return null;
+  if(account.current!==startedOwner)throw new Error('로그인 계정이 변경됐어요. 상담 내용을 다시 확인해 주세요.');
+  const returnTo=resultPath(row.id,'ko');
+  if(row.paid||row.state==='AWAITING_DRAW'){window.location.replace(returnTo);return null;}
+  if(native&&paymentMode==='DIRECT_KRW'){window.location.assign(checkoutPath(row,'ko'));return null;}
+  if(row.product.cdFeatureKey!==pricing.featureKey)throw new Error('상담 상품이 변경됐어요. 내용을 다시 확인해 주세요.');
+  sheetReturn.current=returnTo;
+  return {featureKey:pricing.featureKey,reason:draft.product.name,requestId:`yn-${row.id}`,cost:pricing.cost,amountKRW:pricing.amountKRW,membershipCreditCost:pricing.membershipCreditCost,resume:buildResume({returnTo})};
+ }
+ function sheetResult(result:Awaited<ReturnType<typeof runPaidAccessGate>>):'done'|string{
+  const code=String(result.error?.code||'');
+  if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(sheetReturn.current);return 'done';}
+  if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return 'done';}
+  return ['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?CHECKOUT_CANCELLED_MESSAGE:String(result.error?.message||result.message||'');
+ }
  const selectedPack=method.startsWith('pack:')?packs.find(pack=>pack.entitlementId===method.slice(5)):undefined;
  function choose(next:CheckoutMethod){setMethod(next);setMessage('');try{sessionStorage.setItem('yeongnyangi:checkout-method',JSON.stringify({owner,key:draft.product.cdFeatureKey,method:next,at:Date.now()}));}catch{/* Optional display preference. */}}
  const selectedValid=method==='direct'&&validDiscount||method==='pass'&&passUsable||method==='stones'&&stones||Boolean(selectedPack?.available&&selectedPack.remainingUses>0);
@@ -138,6 +160,10 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
      {passTier&&!ios&&<div><dt>이용권</dt><dd>{passTier} 이상 이용권이 있으면 남은 한도 안에서 차감돼요</dd></div>}
      <div><dt>결과 보관</dt><dd>영냥이 보관함에 남아요. 다시 열어도 추가 결제가 없어요.<a href="/yeongnyangi/library/">보관함 보기</a></dd></div>
     </dl>
+    {FLOW_V2?<>
+     <div className={styles.action} data-flow-v2-checkout=""><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':'결제 방법과 혜택은 다음 화면에서 확인해요.'}</p><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!pricing)} onClick={()=>{if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}setSheetOpen(true);}}>{checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':'결제 진행하기'}</button></div>
+     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} prepare={prepareSheet} onGateResult={sheetResult}/>}
+    </>:<>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>
       {current?.error&&<p role="alert">보유 혜택을 모두 확인하지 못했어요. <button type="button" onClick={()=>setRevision(value=>value+1)}>다시 확인하기</button></p>}
@@ -151,6 +177,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
      {method==='direct'&&!native&&pricing&&!pricing.monthlyExcluded&&pricing.monthlyCreditMultiplier===1&&<details><summary>월정석으로 일부 할인받기</summary><MoonstoneDiscountBalance signedIn={signedIn} userId={owner} maxDiscountStones={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} selected={quantity} onUse={setDiscount}/><label>사용할 월정석<input type="number" min={0} step={1} max={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} value={discount} onChange={event=>setDiscount(event.target.value)}/></label><p>단건 결제 잔액은 1,000원 이상이어야 해요.</p></details>}
     </fieldset>
     <div className={styles.action}><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':deduction}</p><div className={styles.total}><span>추가 결제 금액</span><strong>{checking?'확인 중':method==='direct'?(native?'Google Play':validDiscount?won(amount):'수량 확인 필요'):won(0)}</strong></div><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!selectedValid)} onClick={()=>void pay()}>{busy?'상담 준비 중':checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':method==='direct'?'결제하고 상담 시작하기':'상담 시작하기'}</button></div>
+    </>}
     <p className={styles.legal}>결제 전 필요한 정보를 모두 확인해요.</p>
     <p className={styles.legal}><a href={policyHrefs.terms}>이용약관</a> · <a href={policyHrefs.refund}>환불 안내</a> · <a href={policyHrefs.support}>문의하기</a></p>
     <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">{message}</p>

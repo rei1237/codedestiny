@@ -5,8 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { consultationStories } from '../../lib/brand/consultation-stories.mjs';
 import {
-  buildCheckoutPlan, buildProfileCard,
-  SEO_LANDING_ENTRY_KEY, COMPAT_PREMIUM_PREFILL_KEY, TEA_QUESTION_DRAFT_KEY, YEONGNYANGI_DRAFT_KEY, TEA_DEFAULT_CUP_ID,
+  buildCheckoutPlan, buildProfileCard, needsTeaCup, teaCupId,
+  SEO_LANDING_ENTRY_KEY, COMPAT_PREMIUM_PREFILL_KEY, TEA_QUESTION_DRAFT_KEY, YEONGNYANGI_DRAFT_KEY, TEA_CUP_TOPICS,
 } from '../../lib/catalog/checkout-adapters.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -15,7 +15,8 @@ const NOW = 1_800_000_000_000;
 const ME = { name: '가상인', birthDate: '1994-03-07', birthTime: '08:30', timeUnknown: false, calendarType: 'solar', gender: 'female' };
 const PARTNER = { name: '상대', birthDate: '1992-11-20', timeUnknown: true, calendarType: 'lunar_leap', gender: 'male' };
 const QUESTION = '이번 선택, 해도 될까요?';
-const DRAFT = { me: ME, partner: PARTNER, question: QUESTION };
+const CUP = 'lotus-moon';
+const DRAFT = { me: ME, partner: PARTNER, question: QUESTION, cupId: CUP };
 const PERSONAL = [ME.name, ME.birthDate, '19940307', PARTNER.name, PARTNER.birthDate, QUESTION, 'female', 'male'];
 
 function routeExists(href) {
@@ -40,7 +41,8 @@ const SHAPES = {
   [TEA_QUESTION_DRAFT_KEY]: (value) => {
     assert.equal(value.owner, 'guest');
     assert.equal(value.at, NOW);
-    assert.equal(value.cupId, TEA_DEFAULT_CUP_ID);
+    assert.equal(value.cupId, CUP);
+    assert.equal(value.input.concernTopic, TEA_CUP_TOPICS[CUP]);
     assert.equal(value.input.consultationMode, 'tarot');
     assert.equal(value.input.question, QUESTION);
     assert.ok(['three', 'five'].includes(value.input.tarotSpread));
@@ -54,8 +56,56 @@ const SHAPES = {
   },
 };
 
-test('tea house cup id used by the adapter exists', () => {
-  assert.match(read('src/features/fortune-tea-house/data/teaCups.ts'), new RegExp(`id: "${TEA_DEFAULT_CUP_ID}"`));
+test('tea cup mirror matches teaHouseCups id and topic one to one', () => {
+  const source = read('src/features/fortune-tea-house/data/teaCups.ts');
+  const pairs = Object.fromEntries([...source.matchAll(/\n    id: "([^"]+)",\n    name: "[^"]+",\n    topic: "([^"]+)",/g)].map((m) => [m[1], m[2]]));
+  assert.ok(Object.keys(pairs).length >= 6, 'parsed teaHouseCups');
+  assert.deepEqual({ ...TEA_CUP_TOPICS }, pairs);
+  assert.equal(teaCupId('nope'), '');
+  assert.equal(teaCupId('toString'), '');
+});
+
+test('tarot items require a cup: without one the adapter writes nothing and records a gap', () => {
+  const tarot = listHomeCatalog().find((row) => row.id === 'tarot-three');
+  assert.equal(needsTeaCup(tarot, 'base'), true);
+  assert.equal(needsTeaCup(tarot, 'deep'), true);
+  for (const item of listHomeCatalog()) if (item.id !== 'tarot-three') assert.equal(needsTeaCup(item, 'base'), false, item.id);
+  const plan = buildCheckoutPlan(tarot, 'base', { me: ME, question: QUESTION }, { now: NOW });
+  assert.deepEqual(plan.writes, []);
+  assert.deepEqual(plan.gaps.map((gap) => gap.channel), ['self']);
+  const picked = buildCheckoutPlan(tarot, 'deep', { me: ME, question: QUESTION, cupId: 'gold-cinnamon' }, { now: NOW });
+  assert.equal(picked.writes[0].value.cupId, 'gold-cinnamon');
+  assert.equal(picked.writes[0].value.input.tarotSpread, 'five');
+});
+
+test('product screen requires a tea cup before the CTA and reads cups from the tea house data', () => {
+  const screen = read('app/consultations/[slug]/_flow-v2/FlowV2ProductScreen.tsx');
+  assert.match(screen, /from '@\/src\/features\/fortune-tea-house\/data\/teaCups'/);
+  assert.match(screen, /disabled=\{busy \|\| Boolean\(blocked\)\}/);
+  // STEP 4: CTA 는 로그인 판정 뒤 같은 인계 객체(찻잔 포함)로 startCheckout 을 부른다.
+  assert.match(screen, /const handoff = \{[^}]*cupId \};/);
+  assert.match(screen, /startCheckout\(item, depth, handoff\)/);
+});
+
+test('heukwol consumes the one-shot profile handoff on mount', () => {
+  const client = read('app/heukwol/HeukwolClient.tsx');
+  assert.match(client, /consumeSeoLandingProfile\(url\.pathname\)/);
+  assert.match(client, /if\(handoff&&!restored\)/);
+  const item = listHomeCatalog().find((row) => row.id === 'year-caution');
+  const plan = buildCheckoutPlan(item, 'base', { me: ME }, { now: NOW });
+  assert.equal(plan.href, '/heukwol/');
+  assert.equal(plan.writes[0].key, SEO_LANDING_ENTRY_KEY);
+  assert.equal(plan.writes[0].value.path, '/heukwol/');
+});
+
+test('baby naming takes one profile: the person the name is for', () => {
+  const item = listHomeCatalog().find((row) => row.id === 'baby-naming');
+  assert.equal(item.inputs, 'me');
+  const plan = buildCheckoutPlan(item, 'base', { me: ME }, { now: NOW });
+  assert.equal(plan.href, '/naming-ai/');
+  assert.equal(plan.writes[0].value.path, '/naming-ai/');
+  assert.match(read('app/naming-ai/NamingAiClient.tsx'), /useAiProfileSeed\(/);
+  assert.match(read('app/consultations/[slug]/_flow-v2/copy.ts'), /'baby-naming': '이름을 지을 사람의 정보'/);
 });
 
 test('reader keys the adapter writes match the source readers', () => {
@@ -98,8 +148,8 @@ test('gap table matches the documented channels', () => {
     'tarot-three:base': '', 'tarot-three:deep': '',
     'love-now:base': '', 'love-pattern:base': '',
     'compatibility:base': 'partner,self', 'compatibility:deep': '',
-    'life-golden-map:base': '', 'year-caution:base': 'self', 'six-arts-fusion:base': '',
-    'neo-direct-strategy:base': 'question,self', 'baby-naming:base': 'partner',
+    'life-golden-map:base': '', 'year-caution:base': '', 'six-arts-fusion:base': '',
+    'neo-direct-strategy:base': 'question,self', 'baby-naming:base': '',
   });
 });
 

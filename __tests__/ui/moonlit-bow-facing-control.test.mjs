@@ -41,10 +41,10 @@ test('bow-facing choices are real accessible toggle buttons driven only by prese
   Object.assign(globalThis,prior);
  }
 });
-test('the facing toggle stays outside collapsed settings and preserves the bow session clock',()=>{
+test('the facing toggle stays inside collapsed settings and preserves the bow session clock',()=>{
  const page=read('app/moonlit-lotus/Space.tsx');
  const bow=page.indexOf('<BowFacingControl '),settings=page.indexOf('<details className={styles.bowOptions}>');
- assert.ok(bow>=0&&settings>bow);
+ assert.ok(settings>=0&&bow>settings);
  const change=page.match(/const changeBowFacing=.*?;\r?\n/)?.[0];
  assert.ok(change?.includes('setRearView(rear)'));
  assert.doesNotMatch(change,/bow\.(start|stop|pause|reset|speed)|setScene|setView/);

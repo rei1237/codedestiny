@@ -7,24 +7,42 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{
   const url=new URL(r.url());
-  if(url.pathname.startsWith('/__lotus-art/')&&r.status()>=400)missing.push(r.url());
+  if((url.pathname.startsWith('/__lotus-art/')||url.pathname.startsWith('/images/story-comics/moonlit/'))&&r.status()>=400)missing.push(r.url());
   if(url.pathname==='/__room-art/sound.wav'&&r.ok())sounds.add(url.searchParams.get('lotus'));
  });
  const button=name=>page.getByRole('button',{name,exact:true});
- const feature=id=>page.locator('[data-moonlit-feature="'+id+'"]').click();
+ const closePanel=async()=>{if(await button('활동 패널 닫기').isVisible())await button('활동 패널 닫기').click();};
+ const extra=async name=>{
+  if(!await page.locator('#moonlit-more').isVisible())await button('더보기').click();
+  await page.locator('#moonlit-more').getByRole('button',{name,exact:true}).click();
+ };
+ const feature=async id=>{
+  await closePanel();
+  await page.locator('[data-moonlit-feature="'+id+'"]').click();
+  await page.locator('section[data-activity="'+id+'"]').waitFor();
+ };
+ const empty=()=>page.getByText(/^아직 기록이 없어요\./).waitFor();
  const ritual=step=>page.locator('main[data-step="'+step+'"]');
  const seeStep=async step=>{
   const main=ritual(step);
   await main.waitFor();
   await main.locator('picture[data-step="'+step+'"] img').evaluate(img=>img.decode());
  };
- const enter=async()=>{
+ const enter=async(first=false)=>{
   await page.goto(origin);await page.locator('.world-entry-ggulggul').click();
   await page.getByRole('searchbox').fill('달빛 연화당');await page.locator('.directory-list button').filter({hasText:'달빛 연화당'}).click();
-  await seeStep('enter');
+  await page.locator('main[data-scene-name="courtyard"]').waitFor();
+  if(first)await button('건너뛰기').click();
+  await page.locator('[data-moonlit-feature="prayer"]').waitFor();
  };
  const browse=async()=>{await button('연화당 둘러보기').first().click();await page.locator('[data-scene]').waitFor();};
- const pray=async text=>{await feature('prayer');await page.getByLabel('오늘의 기도').fill(text);await button('기도를 마음에 담기').click();await page.getByText('나의 기록에 조용히 담았어요.',{exact:true}).waitFor();};
+ const pray=async text=>{
+  await feature('prayer');await button('재물운').click();
+  await page.locator('#moonlit-wish').fill(text);await button('연등 띄우기').click();
+  await page.getByRole('heading',{name:'소원 연등을 띄웠어요'}).waitFor();
+  await button('나의 기록 보기').click();
+  await page.getByText(text,{exact:true}).waitFor();
+ };
  const signIn=async()=>{
   await page.goto(origin);
   await button('설정·고객지원').click();
@@ -33,9 +51,13 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
   if(await login.isVisible()){await login.click();await button('토스로 로그인하기').click();}
   await logout.waitFor();
  };
- const switchAccount=async id=>{await Promise.all([page.waitForEvent('load'),page.getByLabel('모의 계정',{exact:true}).selectOption(id)]);await signIn();await enter();await browse();await feature('records');};
+ const switchAccount=async (id,first=false)=>{await Promise.all([page.waitForEvent('load'),page.getByLabel('모의 계정',{exact:true}).selectOption(id)]);await signIn();await enter(first);await feature('records');};
  try{
-  await enter();await button('빠르게 진행').click();await button('참배 시작하기').click();
+  await enter(true);
+  await feature('beads');await button('한 알 넘기기').click();
+  await page.locator('output').getByText('1',{exact:true}).waitFor();
+  await extra('이용 방법');await page.getByRole('link',{name:'호흡부터 시작하는 참배'}).click();
+  await seeStep('enter');await button('빠르게 진행').click();await button('참배 시작하기').click();
   await seeStep('breathe');await button('건너뛰기').click();
   await seeStep('incense');
   await ritual('incense').locator('img[alt][src$="/prop-incense-burner.webp"]:not([alt=""])').evaluate(img=>img.decode());
@@ -55,29 +77,29 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
     await img.waitFor();await img.evaluate(node=>node.decode());
    }
   }
-  await feature('custom');const choices=page.locator('[data-companion-choice]');await choices.first().waitFor();assert.equal(await choices.count(),15);
+  await extra('캐릭터 꾸미기');const choices=page.locator('[data-companion-choice]');await choices.first().waitFor();assert.equal(await choices.count(),15);
   for(const choice of await choices.all()){await choice.click();assert.equal(await choice.getAttribute('aria-pressed'),'true');await choice.locator('img').evaluate(img=>img.decode());}
   await feature('bow');await page.locator('section[data-activity="bow"]').waitFor();
-  await pray('게스트 연화당의 기도');await feature('records');await page.getByText('게스트 연화당의 기도',{exact:true}).waitFor();
+  await pray('게스트 연화당의 기도');
   await page.reload();await page.getByText('게스트 연화당의 기도',{exact:true}).waitFor();
-  await button('공간 메뉴 열기').click();await button('인증샷 꾸미기').click();
+  await extra('인증샷 꾸미기');
   const dialog=page.getByRole('dialog');await dialog.waitFor();await dialog.locator('canvas').waitFor();
   if(privateAccounts){await button('PNG로 저장하기').click();await page.waitForFunction(()=>Number(JSON.parse(sessionStorage.getItem('private-lotus-save'))?.width)>0);}
-  await button('사진 꾸미기 닫기').click();await feature('info');await page.getByRole('link',{name:/연이가 쉬어가는 이야기/}).click();
-  const cuts=page.locator('figure[data-chapter] img');await cuts.first().waitFor();assert.equal(await cuts.count(),15);
+  await button('사진 꾸미기 닫기').click();await extra('이용 방법');await page.getByRole('link',{name:/연이가 쉬어가는 이야기/}).click();
+  const cuts=page.locator('[data-reading-comic="moonlit"] figure img');await cuts.first().waitFor();assert.equal(await cuts.count(),4);
   for(const cut of await cuts.all()){await cut.scrollIntoViewIfNeeded();await cut.evaluate(img=>img.decode());}
   if(privateAccounts){
-   await signIn();await enter();await browse();await feature('records');await page.getByRole('heading',{name:'마음을 담을 빈 페이지'}).waitFor();
-   await pray('A 연화당 기도');await switchAccount('B');await page.getByRole('heading',{name:'마음을 담을 빈 페이지'}).waitFor();await pray('B 연화당 기도');
+   await signIn();await enter();await feature('records');await empty();
+   await pray('A 연화당 기도');await switchAccount('B',true);await empty();await pray('B 연화당 기도');
    await switchAccount('A');await page.getByText('A 연화당 기도',{exact:true}).waitFor();assert.equal(await page.getByText('B 연화당 기도',{exact:true}).count(),0);
    await page.goto(origin);await button('설정·고객지원').click();await button('연결 해제와 탈퇴').click();await button('토스 연결 해제').click();
-   await page.getByText('토스 연결을 해제했어요.',{exact:true}).waitFor();await signIn();await enter();await browse();await feature('records');await page.getByRole('heading',{name:'마음을 담을 빈 페이지'}).waitFor();
+   await page.getByText('토스 연결을 해제했어요.',{exact:true}).waitFor();await signIn();await enter();await feature('records');await empty();
    await switchAccount('B');await page.getByText('B 연화당 기도',{exact:true}).waitFor();
   }
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
   for(const effect of ['windchime','ignite','mokugyo','lantern','bell'])assert.ok(sounds.has(effect),'ritual sound '+effect);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('consultations')||'{}').orders?.length||0),0);
-  console.log('Moonlit Lotus',privateAccounts?'private A/B unlink and local PNG':'offline guest','6 ritual steps, 3 scenes × 5 views, 15 companions, prayer reopen, 15 story cuts, 0 orders');
+  console.log('Moonlit Lotus',privateAccounts?'private A/B unlink and local PNG':'offline guest','courtyard and beads, 6 ritual steps, 3 scenes × 5 views, 15 companions, lantern reopen, 4 story cuts, 0 orders');
  }catch(error){console.error('Moonlit',page.url(),errors,missing,(await page.locator('body').innerText()).slice(-1100));throw error;}
  finally{await page.close();}
 }

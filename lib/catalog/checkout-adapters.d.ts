@@ -16,6 +16,8 @@ export interface FlowV2Draft {
   me?: FlowV2Person;
   partner?: FlowV2Person;
   question?: string;
+  /** 찻집 찻잔 id(teaHouseCups). 찻집으로 이어지는 상품만 쓴다. */
+  cupId?: string;
 }
 
 export interface CheckoutWrite {
@@ -40,8 +42,9 @@ export const SEO_LANDING_ENTRY_KEY: string;
 export const COMPAT_PREMIUM_PREFILL_KEY: string;
 export const TEA_QUESTION_DRAFT_KEY: string;
 export const YEONGNYANGI_DRAFT_KEY: string;
-export const TEA_DEFAULT_CUP_ID: string;
 export const TEA_CUP_TOPICS: Readonly<Record<string, string>>;
+export function teaCupId(value: unknown): string;
+export function needsTeaCup(item: CatalogItem, depth?: CatalogDepth): boolean;
 export function normalizePerson(raw: unknown): Required<FlowV2Person> | null;
 export function buildProfileCard(person: FlowV2Person | null | undefined): Record<string, unknown> | null;
 export function buildCheckoutPlan(

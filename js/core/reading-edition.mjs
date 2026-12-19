@@ -22,6 +22,25 @@ async function request(body) {
   return response.ok ? response.json() : null;
 }
 
+/**
+ * 그리기 전에 이 사람의 판 번호만 묻는다 — 판으로 계산(표·판정)까지 갈리는 브라우저 상품용(베다 기본 풀이). 언어와 무관하다.
+ * 라우트가 글 한 칸 이상을 요구하므로 한글 없는 자리표시 한 칸을 보낸다. 실패·시간 초과는 1판(옛 계산)이다.
+ * @param {string} featureKey @param {{ timeoutMs?: number }} [options] @returns {Promise<number>}
+ */
+export async function fetchReadingEdition(featureKey, { timeoutMs = 4000 } = {}) {
+  let timer;
+  try {
+    const result = await Promise.race([request({ featureKey, texts: ['-'] }), new Promise((resolve) => { timer = setTimeout(() => resolve(null), timeoutMs); })]);
+    const edition = Number(result?.edition);
+    return result?.ok && Number.isInteger(edition) && edition >= 1 ? edition : 1;
+  } catch (error) {
+    console.warn('[reading-edition] edition unavailable, using the first', error?.message || error);
+    return 1;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** @param {string} featureKey @param {Element|null} root 유료 풀이가 그려진 칸 @returns {Promise<boolean>} 글을 바꿨는가 */
 export async function applyReadingEdition(featureKey, root) {
   if (!root || !/^ko\b/i.test(language())) return false;

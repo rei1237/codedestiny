@@ -118,6 +118,17 @@ export async function editionMansionRule(request, env, featureKey, { auth = null
 }
 
 /**
+ * 판과 본명숙 산출법을 한 번의 조회로 함께 정한다. 판으로 계산까지 가르는 숙요 상품(전생 리딩·연간운 4판)이
+ * 같은 판으로 숙을 세고 글을 고르게 한다. 산출법 규칙은 editionMansionRule 과 같다.
+ * @returns {Promise<{ edition: number, mansionRule: string|null }>}
+ */
+export async function editionWithMansionRule(request, env, featureKey, { auth = null } = {}) {
+  const edition = await resolveReadingEdition(request, env, featureKey, { auth });
+  const rule = selectNatalMansionRule(env, featureKey);
+  return { edition, mansionRule: rule && edition >= LUNAR_MANSION_EDITION ? rule : null };
+}
+
+/**
  * 계산까지 판으로 가르는 상품. 판을 한 번 정해 render(판)에 넘기고, 한국어면 그 판의 문구도 입힌다.
  * 조회가 실패하면 판은 1이라 옛 계산·옛 글이다(resolveReadingEdition).
  * @param {(edition: number) => any} render

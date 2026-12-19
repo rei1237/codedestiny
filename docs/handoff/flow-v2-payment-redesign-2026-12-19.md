@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 4 지시서 계획 보고부터(로그인 직전 이동·제자리 복귀) — STEP 3 결정 대기 3건(찻잔 주제, 작명 입력 의미, 흑월 초안)도 함께 묻기
+next: STEP 5b — 결제 시트를 꿀꿀 상품 상세(/consultations/<id>/) 11개에 상품별로 붙이기. 먼저 상품마다 /prepare 사전 등록(assertGgulDeliveryPrepared) 순서를 확인하고, 시트 소비처 허용 목록 가드를 추가한다
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -27,6 +27,8 @@ next: STEP 4 지시서 계획 보고부터(로그인 직전 이동·제자리 �
 - 2026-12-19 STEP 7 질문 답 "One list, read-layer merge (Recommended)": 컬렉션·소유 조건·persona 필터는 그대로, 읽기 층에서만 합쳐 최신순 한 목록 + 구 경로 리다이렉트. 10-06 보관함 분리 정책(library-preservation.md·CLAUDE.md 보관함 절)을 이 날짜로 개정한다.
 - 2026-12-19 STEP 8 질문 답 "3 days or 100 payments / -15% (Recommended)": 단계마다 3일 또는 결제 100건 중 먼저 오는 쪽 관찰, 즉시 롤백 = 전환율 v1 대비 -15% 이상 · 결제 오류율 상승 · 결과 미도달 1건.
 - 2026-12-19 "위 내용들을 다 고려해서 동선을 완전히 최적화 후 운영에 배포까지 진행해줘": STEP 1~8 구현과 운영 배포(`gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`, verify:release 선행) 승인. 승인 뒤 main 에 다른 세션 커밋이 오르면 범위 재확인.
+- 2026-12-19 "권장안대로 STEP 5 진행해줘": 설계 A(시트는 runPaidAccessGate 호출만, 동결 파일 무수정)와 조건 3개(서버 이용권 확인 항목 · 단건 PG 는 결제 버튼에서만 · 공유 게이트 호출만), 정책 개정·checkout-entry export 초안 적용 승인.
+- 2026-12-19 "영냥이 사주부터 권장안대로 진행해줘": 시트 첫 소비처 = 영냥이 `/checkout/`(YeongnyangiCheckout, requestId = 상담 행 유지).
 - 승인되지 않은 것(그대로 멈춤): STEP 5 결제 실행·동결 파일 수정은 diff 초안 보고 후 네오의 "결제 파일 승인" 답이 있어야 한다. 실결제·과금 LLM 실호출·운영 DB 쓰기 금지(검증은 mock).
 - 계획 전문: `C:\Users\user\.claude\plans\misty-spinning-tome-of-c0d561b7-7519-4233-926f-b727da863451.md` (로컬; 이 문서가 정본).
 
@@ -138,5 +140,21 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 
   - 네오 결정 필요: ① 찻집 찻잔(주제) 선택을 새 화면에 둘지(지금은 기본 star-black-tea) ② 작명 카탈로그 inputs=me+partner 인데 작명 페이지는 시드를 아이 출생 칸에 채움 — 의미 정리 ③ 흑월 login-wall-draft 재사용 여부(지금 navigate-only). 새 UI 문구는 ko 전용.
   - 기존 모순(보고만): `/consultations/<slug>/` 13개는 noindex 인데 generate-sitemap.mjs:104 가 sitemap 에 넣는다.
-- [ ] STEP 4~8: 지시서별 계획 보고부터
+- [x] STEP 3b 결정 반영 (2026-12-19 네오: "찻집은 주제를 선택하도록하고 작명은 볼 사람의 프로필을 입력해서 진행하도록해줘 흑월의 경고도 프로필을 입력하거나 기존 프로필로 볼 수 있도록해주고") — 02777abf2f(흑월 인계 소비, 플래그와 무관하게 라이브: 인계가 있을 때만 동작), 5a2dbd51b9(찻잔 칩 6개·미선택 시 CTA 차단·cupId 인계 / 작명 inputs=me "이름을 지을 사람의 정보" / 흑월 seo-landing 인계 경로 /heukwol/). node 115 pass, tsc 0, check:fast exit 0, 브라우저에서 세 상품 모두 다음 페이지 입력 채움 DOM 확인.
+  - 남은 점: 흑월은 직접 입력한 프로필을 "새 프로필" 칸에 채우기만 한다(저장 한 번 필요, 비로그인이면 로그인). 저장 프로필을 골라 오면 바로 선택된 상태.
+- [x] STEP 4 구현 (2026-12-19 네오 "STEP 4 계획대로 진행해줘") — de3b8614dc(AuthShell.startSocial → app/_lib/social-login-start.ts 공용 헬퍼, 동작 동일, 플래그 무관 라이브; verify-app-no-portone [2-e] 가 헬퍼를 검사), bacfe623f2(FLOW_V2: LoginSheet·login-resume-draft(토큰 22자, session+local, 30분, 1회용)·checkout-auth-gate(guest/expired→login, temporarilyOffline/error/모름→retry)). 테스트 77 pass, tsc 0, check:fast exit 0.
+  - 브라우저(dev, /api/auth 스텁): 시트 순서 카카오→네이버→구글→이메일, next 에 ?lw= 만, Esc 닫기→포커스 복귀·초안 삭제, 새 탭 복귀에서 local 폴백 복원·lw 제거·확인 패널·이동 없음, 무효 토큰 안내, 503 → 재시도(시트 없음). 신규 소셜 가입 finish 경유 ?lw= 보존은 코드 추적으로 확인.
+  - 미검증: Android 커스텀탭 실복귀·Safari·실 OAuth 왕복, 복귀 후 CTA→인계. 네이버 버튼 흰 글자 2.25:1(AuthShell 과 같은 브랜드색 — 유지 여부 네오 결정). paid-flow-gates.yml:211 이 AuthShell 을 감시.
+- [x] (아래는 STEP 4 계획 원문)
+  - 판정: useAuthStore(auth-store.ts:1142). 로그인 시트는 authReady && !isAuthenticated && status∈{guest,expired} 때만. temporarilyOffline·error 는 "다시 시도"(503 비로그아웃 처리 auth-store.ts:815-825,918-931 보존).
+  - 초안: 새 `app/_lib/login-resume-draft.ts` — feature-session-draft 패턴, 30분 TTL, 무작위 토큰 키에 {catalogId, depth, draft, autoOpen}. 개인정보는 sessionStorage(+같은 TTL localStorage 폴백 — Android WebView 복귀 대비), URL 에는 `?lw=<토큰>` 만. `resume` 쿼리는 story-start.ts:21·InputLogin 과 충돌해 쓰지 않는다. cd_checkout_return_v1·usePaidResume 재사용 안 함.
+  - 시트: 새 `app/components/auth/LoginSheet.tsx`("{상품명} 이어서 볼게요"/"결과를 보관함에 저장하려면 로그인이 필요해요", 카카오→네이버→구글(→애플 조건부)→이메일). AuthShell.startSocial(:578-603, CodeDestinyNative.openAuth 포함)을 공용 헬퍼로 추출해 같이 쓴다. 이메일은 `/login/?next=` 로.
+  - 복귀: next=`/consultations/<id>/?lw=<토큰>` 은 auth-return.js:5-28·서버 sanitize 통과, Android 딥링크도 경로·쿼리 보존(app-native-bridge.js:884-922, auth.js:1277). 상품 화면이 토큰으로 초안 복원 → URL 에서 토큰 제거(replaceState) → CTA 확인 단계를 자동으로 연다(PG·이동은 사용자 탭 뒤에만).
+  - 약관: 이미 한 화면(AuthShell.tsx:707,:727, 선택 마케팅 :731) — 변경 없음. 프로필 저장 질문은 결제 뒤(STEP 6). 토스 미니앱은 이 화면에 오지 않음 — 변경 없음. 동결 파일 무관.
+  - 검증: 비로그인 → 시트 → (mock) 로그인 → 같은 화면·초안 복원, 토큰 만료(30분+) 시 빈 화면이 아니라 입력 유지 안내, 503 때 시트 대신 재시도, next 오픈 리다이렉트 거부 테스트. 미확인: 앱 신규 소셜 가입 finish 단계 경유 시 next 보존.
+- [x] STEP 5a 영냥이 사주 결제 시트 파일럿(FLOW_V2 뒤) — 커밋 5e9b39a867(정책 예외·게이트 트리거·change-risk) · 9806354456(setRefundConsentAgreed export·핀·미러) · b55d6e76eb(PaymentSheet.tsx·payment-sheet-state.mjs·YeongnyangiCheckout 분기·가드 3종 시트 단언·테스트 13·사이트맵), 머지 push 51abb8409c. check:fast critical exit 0(jest 9986 pass, 1차는 verify:sitemap-drift 로 실패 → generate-sitemap 재생성), 변이 4건 잡힘, mock 브라우저: 게이트 POST 1건·PG 0건, visual-checker 통과(라디오 빈 원·비활성 점선·쿠키 배너 비겹침).
+  - 켜기 전 결정: 영냥이 팩(pack:*) 이 시트 선택지에 없음 · 실패 시 공용 "결제 취소" 오버레이가 시트 위에 뜸(머리말 "오류"/본문 "취소했어요"/버튼 "보관함에서 확인하기" 불일치 — 공용 UI, 손대지 않음) · 시트 라벨 ko 전용 · 시트 소비처 허용 목록 가드 없음(정책 문서에만 적음).
+  - 미검증: 실 PG·스테이징, 앱 런타임 Play 가격, 부분 이용권 차감(범위 밖).
+- [ ] STEP 5b: 나머지 11개 상품 시트(상품별 /prepare 사전 등록 확인)
+- [ ] STEP 6~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done

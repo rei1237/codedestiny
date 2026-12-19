@@ -2,7 +2,8 @@
 // 무게 순서: 본명숙 → 숙 일곱 분류 → 태어난 날의 칠요.
 // 🔴 달의 황경으로 낸 옛 본명숙(sukuyo-coordinate.js)을 넣지 않는다. rule 이 월숙표가 아니면 null 을 준다(상품끼리 숙이 갈리지 않게).
 // 🔴 베다 낙샤트라 사실을 섞지 않는다. 두 체계를 함께 볼 때도 한 근거로 센다(cross-agreement.js).
-import { NATAL_MANSION_META } from '../natal-mansion.js';
+// NATAL_MANSION_META(natal-mansion.js)와 같은 값이다. 셸 번들(lib/sukuyo/temperament-shell.mjs)이 natal-mansion.js 의 음양력 코드까지 끌어오지 않게 상수만 읽는다.
+import { LUNAR_TABLE_RULE as NATAL_MANSION_META } from '../sukuyo-lunar-table.js';
 import { assembleTraitProfile, fromPlaceCell, traitFact } from './frame.js';
 import { CLASS_CELLS, LUMINARY_CELLS, MANSION_CELLS, MANSION_TOPICS } from './kb/sukuyo-mansions.js';
 

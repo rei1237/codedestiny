@@ -33,5 +33,10 @@ export function useRitualBow(scope:string,speed:number){
    .then(ok=>setSave(ok?'saved':'failed'),()=>setSave('failed'));
  },[session.status,session.sessionId,session.completed,session.target,scope]);
  const tap=useCallback(()=>publish(tapRitualBow(current.current)),[publish]);
- return {session,tap,save};
+ const restart=useCallback(()=>{
+  written.current=false;setSave('idle');
+  publish(tapRitualBow(createRitualBow(crypto.randomUUID(),current.current.pendingSpeed)));
+ },[publish]);
+ const changeSpeed=useCallback((value:number)=>publish(ritualBowSpeed(current.current,value)),[publish]);
+ return {session,tap,save,restart,speed:changeSpeed};
 }

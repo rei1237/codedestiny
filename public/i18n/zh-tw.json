@@ -21714,6 +21714,45 @@
       "tomorrow": "明天的",
       "weekly": "本週的",
       "monthly": "本月的"
+    },
+    "sky": {
+      "angle": {
+        "semisextile": "半六分相（30°）",
+        "sextile": "六分相（60°）",
+        "square": "四分相（90°）",
+        "trine": "三分相（120°）",
+        "quincunx": "梅花相（150°）",
+        "opposition": "對分相（180°）"
+      },
+      "moon": {
+        "semisextile": "月亮的影響較輕，可以慢慢找到今天的節奏。",
+        "sextile": "月亮的相位提醒你，主動踏出一步或許會帶來機會。",
+        "square": "月亮的相位提醒你，情緒容易起伏，回應前不妨稍停片刻。",
+        "trine": "月亮的相位讓心情和行動更容易合拍。",
+        "quincunx": "月亮的相位提醒你，稍微調整步調有助於減少摩擦。",
+        "opposition": "月亮的相位提醒你，別人的反應可能更容易影響你的心情。"
+      },
+      "sun": {
+        "semisextile": "太陽的相位提醒你，生日前後適合整理未完的事。",
+        "sextile": "這段時間，太陽的相位有助於把握新機會。",
+        "square": "太陽的相位讓責任成為焦點，先看看自己能承擔多少。",
+        "trine": "這段時間，太陽的相位有助於增強信心。",
+        "quincunx": "太陽的相位提醒你，可以重新調整日常作息。",
+        "opposition": "太陽的相位提醒你，留意自己與他人的需求是否平衡。"
+      },
+      "moonBadge": {
+        "sextile": "月亮六分相",
+        "square": "月亮四分相",
+        "trine": "月亮三分相",
+        "opposition": "月亮對分相"
+      },
+      "sunBadge": {
+        "sextile": "六分相",
+        "square": "四分相",
+        "trine": "三分相",
+        "opposition": "對分相"
+      },
+      "noMajor": "無主要相位"
     }
   },
   "fortuneTpl": {
@@ -21727,11 +21766,11 @@
     "animalNeutralBadge": "日辰 {branch}",
     "zodiacSunHome": "今天太陽停在{sign}。太陽在自己的宮位，存在感與主導權都會上來，開了頭的事也更有力。這是一年裡最適合把自己的話說出來的一段。",
     "zodiacMoonHome": "今天月亮經過{sign}。月亮大約每兩三天換一宮，而它進到自己宮位的那天，情緒會變清晰，直覺也準。這是可以相信心往哪邊傾的日子。",
-    "zodiacNeutral": "今天太陽停在{sun}，月亮經過{moon}。對{sign}來說，這是外面的氣沒有強拉的一段，所以照自己的計畫推進，比順流而走的結果更好。",
+    "zodiacNeutral": "太陽位於{sun}，月亮位於{moon}。相對於{sign}，月亮呈{moonAspect}，太陽呈{sunAspect}。{moonReading}{sunReading}",
     "zodiacNeutralNoSun": "對{sign}來說，今天外面的氣介入得少。照自己的計畫走就好。",
     "zodiacSunHomeBadge": "太陽停留之位",
     "zodiacMoonHomeBadge": "月亮停留之位",
-    "zodiacSunBadge": "太陽 {sun} 區間",
+    "zodiacSunBadge": "太陽在{sun} · {aspect}",
     "zodiacSkyBadge": "今天的天空",
     "dailyNarrative": "{period}日辰是{ilchin}，月亮經過{moon}。下面的分數是這些值與{sign}的氣質相遇之處算出來的，算法依據也一併寫上。",
     "weeklyNarrative": "本週七天的日辰依次是{ganji}。對{sign}來說，這個排布裡有{up}天助氣、{down}天相撞。即便同一週，各生肖與星座的這張地圖也完全不同，所以按下面的逐日表來安排行程會更好。",
@@ -21739,7 +21778,8 @@
     "newMoonFact": "{date} 新月前後——新開的事會得力",
     "fullMoonFact": "{date} 滿月前後——適合收成與收拾",
     "zodiacElementBadge": "{sign} · {element}元素區間",
-    "zodiacOtherBadge": "{sign} · 別的宮"
+    "zodiacOtherBadge": "{sign} · 別的宮",
+    "zodiacSunOnly": "太陽位於{sun}，與{sign}呈{sunAspect}。{sunReading}"
   },
   "masterLoveCodex": {
     "prologueScenes": {
