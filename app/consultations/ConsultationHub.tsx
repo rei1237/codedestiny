@@ -35,7 +35,8 @@ const artwork: Record<string, string> = {
   karma: 'karma-destiny-ai', fusion: 'fusion-fortune',
 };
 
-export default function ConsultationHub({ children }: { children?: ReactNode }) {
+// intro: FLOW_V2 상담 탭의 질문형 상품 목록처럼 제목 바로 아래 먼저 보여 줄 묶음(없으면 기존 화면 그대로).
+export default function ConsultationHub({ children, intro }: { children?: ReactNode; intro?: ReactNode }) {
   const locale = useLocale(), c = recordsCopy(locale), copy = consultationCopy(locale);
   const describe = (id: string) => {
     const service = RECORD_SERVICES.find(item => item.id === id)!;
@@ -112,6 +113,7 @@ export default function ConsultationHub({ children }: { children?: ReactNode }) 
         <h1>{copy.title}</h1><p>{copy.lead}</p>
         <Moon className={styles.moon} size={44} strokeWidth={1} aria-hidden="true" />
       </header>
+      {intro}
       <nav className={styles.categories} aria-label={copy.navigation}>
         {(['signature', 'others'] as const).map(id => <a key={id} href={`#${id}`}>{copy[id]}<ArrowUpRight size={14} aria-hidden="true" /></a>)}
       </nav>

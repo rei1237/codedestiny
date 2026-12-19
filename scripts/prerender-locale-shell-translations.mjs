@@ -121,6 +121,41 @@ function translateShell(html, dictionary) {
   return { output, textReplaced, attrReplaced };
 }
 
+// FLOW_V2 홈 그리드(lib/catalog/render-flow-v2-home.mjs)는 catalog 네임스페이스 사전을 쓴다. 셸 코어 사전에
+// 없는 키라 data-cd-trans 대신 data-catalog-key / data-catalog-won / data-catalog-attr 로 표시돼 있고,
+// 런타임은 js/core/flow-v2-home.js 가 같은 키로 바꾼다. 원문은 data-catalog-ko 에 남겨 한국어 복원이 된다.
+const CATALOG_KEY_ELEMENT = /<([a-z][a-z0-9]*)((?:[^<>]*?)\sdata-catalog-key="([^"]+)"(?:[^<>]*?))>([^<]*)<\/\1>/gi;
+const CATALOG_WON_ELEMENT = /<([a-z][a-z0-9]*)((?:[^<>]*?)\sdata-catalog-won="(\d+)"(?:[^<>]*?))>([^<]*)<\/\1>/gi;
+const decodeHtmlText = (value) => String(value).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+
+function translateCatalogMarkers(html, dictionary) {
+  let replaced = 0;
+  let output = html.replace(CATALOG_KEY_ELEMENT, (match, tag, attrs, key, text) => {
+    const translated = dictionary[key];
+    if (typeof translated !== "string" || !translated || /\sdata-catalog-ko=/.test(attrs)) return match;
+    replaced += 1;
+    return `<${tag}${attrs} data-catalog-ko="${escapeAttribute(decodeHtmlText(text))}">${escapeHtmlText(translated)}</${tag}>`;
+  });
+  const won = dictionary["catalog.sheet.won"];
+  if (typeof won === "string" && won) {
+    output = output.replace(CATALOG_WON_ELEMENT, (match, tag, attrs, amount, text) => {
+      if (/\sdata-catalog-ko=/.test(attrs)) return match;
+      replaced += 1;
+      const value = won.replace("{amount}", Number(amount).toLocaleString("en-US"));
+      return `<${tag}${attrs} data-catalog-ko="${escapeAttribute(decodeHtmlText(text))}">${escapeHtmlText(value)}</${tag}>`;
+    });
+  }
+  output = output.replace(/<([a-z][a-z0-9]*)((?:[^<>]*?)\sdata-catalog-attr="([^":]+):([^"]+)"(?:[^<>]*?))>/gi, (match, tag, attrs, attrName, key) => {
+    const translated = dictionary[key];
+    const originName = `data-catalog-ko-${attrName.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+    const current = new RegExp(`\\s${attrName}="([^"]*)"`).exec(attrs);
+    if (typeof translated !== "string" || !translated || !current || new RegExp(`\\s${originName}=`).test(attrs)) return match;
+    replaced += 1;
+    return `<${tag}${attrs.replace(current[0], ` ${attrName}="${escapeAttribute(translated)}"`)} ${originName}="${current[1]}">`;
+  });
+  return { output, replaced };
+}
+
 let touched = 0;
 for (const baseDir of ["dist", "out", ".open-next/assets"]) {
   for (const [locale, dictionaryName] of Object.entries(LOCALE_DICTIONARIES)) {
@@ -163,10 +198,28 @@ for (const baseDir of ["dist", "out", ".open-next/assets"]) {
         throw new Error(`[locale-prerender] ${locale}: missing required translation ${match[1]}`);
       }
     }
-    const { output, textReplaced, attrReplaced } = translateShell(html, dictionary);
+    const { output: translated, textReplaced, attrReplaced } = translateShell(html, dictionary);
+    // FLOW_V2 홈 그리드가 셸에 있으면 catalog 사전이 반드시 있어야 한다(fail-closed). 중첩 마크업이 생기면
+    // 정규식이 조용히 건너뛰므로 마커 수와 맞지 않을 때도 멈춘다.
+    let output = translated;
+    let catalogReplaced = 0;
+    const catalogMarkers = (markupOnly.match(/\sdata-catalog-(?:key|won)="/g) || []).length;
+    if (catalogMarkers > 0) {
+      const catalogPath = resolve(rootDir, "public", "i18n", dictionaryName, "catalog.json");
+      if (!existsSync(catalogPath)) {
+        console.error(`[locale-prerender] missing catalog dictionary: ${catalogPath}`);
+        process.exit(1);
+      }
+      const simpleCatalog = [...markupOnly.matchAll(CATALOG_KEY_ELEMENT)].length + [...markupOnly.matchAll(CATALOG_WON_ELEMENT)].length;
+      if (simpleCatalog < catalogMarkers) {
+        console.error(`[locale-prerender] ${baseDir}/${locale}: ${catalogMarkers - simpleCatalog} data-catalog element(s) contain nested markup.`);
+        process.exit(1);
+      }
+      ({ output, replaced: catalogReplaced } = translateCatalogMarkers(translated, flattenDictionary(JSON.parse(readFileSync(catalogPath, "utf8")))));
+    }
     writeFileSync(shellPath, output, "utf8");
     touched += 1;
-    console.log(`[locale-prerender] ${baseDir}/${locale}: text ${textReplaced}, attr ${attrReplaced}`);
+    console.log(`[locale-prerender] ${baseDir}/${locale}: text ${textReplaced}, attr ${attrReplaced}, catalog ${catalogReplaced}`);
   }
 }
 

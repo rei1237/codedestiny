@@ -178,6 +178,32 @@
   cursor: pointer;
 }
 
+/* FLOW_V2 모바일 계정 아이콘. 데스크톱은 .controls 의 AuthWidget 이 같은 역할을 한다. */
+.accountLink {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: inherit;
+}
+
+.accountLink svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.65;
+}
+
+.accountLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .menuButton svg {
   width: 17px;
   fill: none;
@@ -218,6 +244,14 @@
 
   .menuButton {
     display: inline-flex;
+  }
+
+  .accountLink {
+    display: inline-flex;
+  }
+
+  .accountLink + .menuButton {
+    margin-left: 4px;
   }
 
   .mobilePanel {

@@ -6,10 +6,15 @@
  *   - 정적 셸: index.html 의 #cdMobileBottomNav 마크업 (수기 미러)
  * 두 벌의 정합성은 scripts/verify-mobile-bottom-nav-sync.mjs 가 강제한다.
  * 라벨·href·순서를 바꾸면 반드시 index.html 도 함께 고치고 npm run sync:public 을 돌린다.
+ *
+ * FLOW_V2(lib/flow-v2/flags.mjs)가 켜지면 React 는 FLOW_V2_MOBILE_TABS 를 쓴다. 정적 셸은 플래그로
+ * 분기할 수 없으므로 켜기 커밋에서 index.html 탭 마크업을 같은 4개로 바꾼다 — 검사기는 플래그 값을
+ * 읽어 활성 배열과 셸을 맞춰 본다.
  */
 import { stripLocalePrefix } from "./localePath";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 
-export type MobileTabKey = "home" | "fortunes" | "consult" | "webtoon" | "library" | "my";
+export type MobileTabKey = "home" | "fortunes" | "consult" | "today" | "webtoon" | "library" | "my";
 
 export interface MobileTab {
   key: MobileTabKey;
@@ -97,7 +102,38 @@ export const MOBILE_TABS: readonly MobileTab[] = [
   },
 ] as const;
 
-const TAB_KEYS: readonly MobileTabKey[] = MOBILE_TABS.map((tab) => tab.key);
+/**
+ * FLOW_V2 하단 탭 4개 (2026-12-19 확정): 홈 · 상담 · 오늘의 운세 · 보관함.
+ * 마이는 상단 계정 아이콘(셸 #cdhAccountBtn, React GlobalHeader)으로, 웹툰은 전체 보기(/ggulggul/services/)로 옮긴다.
+ * 상담 탭은 기존 상담 목록 라우트(/consultations/)를 쓰고, FLOW_V2 에서는 그 화면이 질문형(me+question) 상품을 먼저 보여 준다.
+ */
+export const FLOW_V2_MOBILE_TABS: readonly MobileTab[] = [
+  { key: "home", label: "홈", href: "/ggulggul/", ariaLabel: "홈", glyph: "⌂", transKey: "home.nav.home", ariaTransKey: "home.nav.home" },
+  {
+    key: "consult", label: "상담", href: "/consultations/", ariaLabel: "상담 고르기", glyph: "✦",
+    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2",
+    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel",
+  },
+  {
+    key: "today", label: "오늘의 운세", href: "/today/", ariaLabel: "오늘의 운세 보기", glyph: "☼",
+    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.today",
+    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel",
+  },
+  {
+    key: "library",
+    label: "보관함",
+    href: "/records/",
+    ariaLabel: "내 보관함",
+    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.library",
+    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.libraryTab.ariaLabel",
+    glyph: "▤",
+  },
+] as const;
+
+/** 지금 렌더할 탭 묶음. 렌더러·활성 판정은 이 값만 본다. */
+export const ACTIVE_MOBILE_TABS: readonly MobileTab[] = FLOW_V2 ? FLOW_V2_MOBILE_TABS : MOBILE_TABS;
+
+const TAB_KEYS: readonly MobileTabKey[] = ACTIVE_MOBILE_TABS.map((tab) => tab.key);
 
 /** pathname prefix → 탭 key. 위에서부터 먼저 맞는 것을 쓴다(구체적인 것이 앞). */
 const PATH_RULES: ReadonlyArray<{ prefix: string; key: MobileTabKey }> = [
@@ -114,6 +150,16 @@ const PATH_RULES: ReadonlyArray<{ prefix: string; key: MobileTabKey }> = [
   { prefix: "/saju", key: "fortunes" },
   { prefix: "/music", key: "home" },
   { prefix: "/today", key: "home" },
+];
+
+/** FLOW_V2 4탭 판정. 사라진 탭(모든 운세·웹툰·마이)을 가리키던 경로는 활성 표시 없이 둔다. */
+const FLOW_V2_PATH_RULES: ReadonlyArray<{ prefix: string; key: MobileTabKey }> = [
+  { prefix: "/consultations", key: "consult" },
+  { prefix: "/fortune-chat", key: "consult" },
+  { prefix: "/records", key: "library" },
+  { prefix: "/yeongnyangi/library", key: "library" },
+  { prefix: "/today", key: "today" },
+  { prefix: "/music", key: "home" },
 ];
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
@@ -140,6 +186,14 @@ export function resolveActiveTabKey(pathname: string, search = ""): MobileTabKey
 
   // 모든 운세·보관함·마이 탭은 홈(/)과 pathname 이 같으므로 ?action= 으로만 구분된다.
   const action = readActionParam(search);
+  if (FLOW_V2) {
+    if (action === LIBRARY_SHEET_ACTION) return "library";
+    if (path === "/" || path === "/ggulggul") return action ? null : "home";
+    for (const rule of FLOW_V2_PATH_RULES) {
+      if (matchesPrefix(path, rule.prefix)) return rule.key;
+    }
+    return null;
+  }
   if (action === SAJU_TAB_ACTION || action === "cdSajuTabEntry") return "fortunes";
   if (new URLSearchParams(search).get("view") === "consultations") return "fortunes";
   if (action === ALL_FORTUNES_ACTION) return "fortunes";

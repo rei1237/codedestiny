@@ -173,6 +173,25 @@
       "buttonPassCheck": "Check my pass and view",
       "buttonPlay": "Pay with Google Play",
       "buttonPay": "Pay {amount}"
+    },
+    "home": {
+      "title": "Pick the reading you want right now",
+      "chipsLabel": "Reading categories",
+      "seeAll": "See all"
+    },
+    "categories": {
+      "all": "All",
+      "today": "Today",
+      "love": "Love",
+      "money-work": "Money & work",
+      "life-flow": "Life flow",
+      "tarot": "Tarot",
+      "compatibility": "Compatibility"
+    },
+    "consultTab": {
+      "title": "Ask your question and get a reading",
+      "lead": "Write your question in one line and the reading follows it. You see the price before you start.",
+      "seeAll": "See everything"
     }
   }
 }

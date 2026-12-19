@@ -8477,7 +8477,15 @@
         "libraryTab": {
           "ariaLabel": "मेरा संग्रह"
         },
-        "consult": "मुख्य"
+        "consult": "मुख्य",
+        "today": "आज",
+        "todayTab": {
+          "ariaLabel": "आज का भाग्यफल देखें"
+        },
+        "consultV2": "परामर्श",
+        "consultV2Tab": {
+          "ariaLabel": "परामर्श चुनें"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "टैरो",

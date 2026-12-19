@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "Simpanan saya"
         },
-        "consult": "Utama"
+        "consult": "Utama",
+        "today": "Hari ini",
+        "todayTab": {
+          "ariaLabel": "Lihat ramalan hari ini"
+        },
+        "consultV2": "Konsultasi",
+        "consultV2Tab": {
+          "ariaLabel": "Pilih konsultasi"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",
