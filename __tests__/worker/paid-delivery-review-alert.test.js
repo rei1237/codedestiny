@@ -232,6 +232,45 @@ test('휴먼 디자인: 완료·관리자·7일 이내 문서는 알리지 않�
   expect(notify).not.toHaveBeenCalled();
 });
 
+// 2026-12-20 FLOW_V2 STEP 6-5: 연애 비책·네오 상담실은 정체 정산이 실패하면 7일이 지나도 아무 알림에 들지 않았다.
+// 두 상품의 id 는 userId 끝 8자를 품으므로(lsai_·neoop_) 알림에는 문서 _id 만 쓴다.
+const sessionDoc = (id, over = {}) => consult({ _id: '6760bb22cc33dd44ee55ff66', id, status: 'generating', createdAt: new Date(NOW - 9 * DAY),
+  updatedAt: new Date(NOW - 8 * DAY), accessType: 'paid', paymentId: 'pay-private-1',
+  llmMeta: { delivery: { resumeBody: { question: 'private love question' } } }, ...over });
+
+for (const [service, prefix] of [['love-secret-ai', 'lsai'], ['neo-operation-room', 'neoop']]) {
+  test(`${service}: 7일이 지난 미정산 생성 문서는 기본 감시 대상이고 한 번만 알린다`, async () => {
+    const models = await import('../../worker/lib/models.js');
+    expect(watchedModels[service]).toBe(service === 'love-secret-ai' ? models.LoveSecretAiConsultation : models.NeoOperationRoomConsultation);
+    const doc = sessionDoc(`${prefix}_${UID.slice(-8)}_mabc123_tok`), original = structuredClone(doc), model = store([doc]);
+    const notify = jest.fn(async () => ({ delivered: true }));
+    const run = () => alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { [service]: model } });
+    expect(await run()).toEqual({ alerted: 1 });
+    const { text } = notify.mock.calls[0][0];
+    expect(text).toContain(`${service} 6760bb22cc33 DELIVERY_WINDOW_EXPIRED_UNSETTLED`);
+    for (const secret of [UID.slice(-8), prefix + '_', 'private love question', 'pay-private-1']) expect(text).not.toContain(secret);
+    const { operatorAlertedAt, operatorReviewVersion, ...meta } = doc.llmMeta;
+    expect(operatorAlertedAt).toEqual(new Date(NOW));
+    expect({ ...doc, llmMeta: meta }).toEqual(original);
+    expect(await run()).toEqual({ alerted: 0 });
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  test(`${service}: 완료·환불 대상·다시 시도 보류·관리자·7일 이내·살아 있는 잠금은 알리지 않는다`, async () => {
+    const model = store([
+      sessionDoc('a', { _id: 'b1', status: 'completed' }),
+      sessionDoc('b', { _id: 'b2', status: 'generation_failed', llmMeta: { retryable: { refundAt: new Date(NOW + DAY) } } }),
+      sessionDoc('c', { _id: 'b3', status: 'generation_failed', llmMeta: { refundEligibleAt: new Date(NOW - DAY).toISOString() } }),
+      sessionDoc('d', { _id: 'b4', accessType: 'admin' }),
+      sessionDoc('e', { _id: 'b5', createdAt: new Date(NOW - 6 * DAY) }),
+      sessionDoc('f', { _id: 'b6', llmMeta: { lockedAt: new Date(NOW - 60000) } }),
+    ]);
+    const notify = jest.fn();
+    expect(await alertReviews({}, { notify, now: NOW, executionModel: store([]), consultationModels: { [service]: model } })).toEqual({ alerted: 0 });
+    expect(notify).not.toHaveBeenCalled();
+  });
+}
+
 // 결제 전 접수(v2) 표식이 없는 질문 상품 원장은 7일 정산 조건 밖이라 스윕이 매일 다시 보류만 했다(운영 1건).
 const legacyQuestion = (over = {}) => narrative({ _id: 'exec-legacy-q-0001', featureKey: 'vedic_ai_prompt_generator', reportType: 'featureQuestionConsultation',
   reasonCode: 'PAID_NARRATIVE_REVIEW_REQUIRED', createdAt: new Date(NOW - 9 * DAY), updatedAt: new Date(NOW - DAY), ...over });

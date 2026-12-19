@@ -14,13 +14,19 @@
 import { createHash } from "node:crypto";
 import { connectDb, withMongoRetry } from "./db.js";
 import { ServiceExecutionTransaction, NewYearAiConsultation, LifeBookAiConsultation, SajuCompatPremiumConsultation,
-  FusionFortuneConsultation, HumanDesignReport } from "./models.js";
+  FusionFortuneConsultation, HumanDesignReport, LoveSecretAiConsultation, NeoOperationRoomConsultation } from "./models.js";
 import { RECOVERY_WINDOW_MS } from "./paid-delivery-stuck.js";
 import { PAID_NARRATIVE_RETRYABLE_CODES, PREPARED_QUESTION_RETRY_FEATURES } from "../routes/paid-narrative-retry.js";
 
 const HUMAN_DESIGN = "human-design-report";
 export const CONSULTATION_MODELS = Object.freeze({ "new-year-ai": NewYearAiConsultation, "life-book-ai": LifeBookAiConsultation,
-  "saju-compat-premium": SajuCompatPremiumConsultation, "fusion-fortune": FusionFortuneConsultation, [HUMAN_DESIGN]: HumanDesignReport });
+  "saju-compat-premium": SajuCompatPremiumConsultation, "fusion-fortune": FusionFortuneConsultation, [HUMAN_DESIGN]: HumanDesignReport,
+  // 2026-12-20 FLOW_V2 STEP 6-5: 연애 비책·네오 상담실도 같은 상담 문서 모양(id·userId·status·accessType·llmMeta)이다.
+  // 7일 넘게 멈춘 미정산 문서를 같은 알림으로 잡는다. 두 상품은 llmMeta.deliveryRefund 를 쓰지 않아 첫 절(토스·수동 검토)에는 들지 않는다.
+  "love-secret-ai": LoveSecretAiConsultation, "neo-operation-room": NeoOperationRoomConsultation });
+// 이 상품들의 id 앞부분에는 상품명이나 userId 끝자리가 들어간다(human-design-report:<userId>:…, lsai_<userId 끝 8자>_…,
+// neoop_<userId 끝 8자>_…). 알림에는 문서 _id 를 쓴다.
+const REF_BY_DOCUMENT_ID = new Set([HUMAN_DESIGN, "love-secret-ai", "neo-operation-room"]);
 
 const short = value => String(value ?? "").slice(0, 12);
 const code = value => String(value ?? "").replace(/[^A-Za-z0-9_:-]/g, "").slice(0, 60) || "-";
@@ -73,7 +79,7 @@ function narrativeLine(doc) {
 }
 function consultationLine(service, doc) {
   // 휴먼 디자인의 id 는 "human-design-report:<userId>:…" 라 앞 12자가 상품명뿐이다. 문서 _id 를 쓴다.
-  const ref = short(service === HUMAN_DESIGN ? doc._id : doc.id);
+  const ref = short(REF_BY_DOCUMENT_ID.has(service) ? doc._id : doc.id);
   if (["partial", "generating", "delivery_pending"].includes(doc.status)) {
     return `- 상담 ${service} ${ref} DELIVERY_WINDOW_EXPIRED_UNSETTLED 생성 ${day(doc.createdAt)} → 구매 증빙·저장 결과 대조 후 선별 복구 검토(자동 재생성·환불 없음)`;
   }
