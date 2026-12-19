@@ -1448,7 +1448,7 @@ html:not([lang="ko"]) #cdHomeFunnel .gk-rail--feature > [data-yeoni-beauty-entry
   margin: calc(var(--cd-sp-xs) * -1) 0 calc(var(--cd-sp-sm) * -1);
   color: var(--gk-ink-body);
   font-family: var(--font-body);
-  font-size: max(14px, var(--cd-t-body));
+  font-size: var(--cd-t-body);
   line-height: 1.5;
   word-break: keep-all;
 }
