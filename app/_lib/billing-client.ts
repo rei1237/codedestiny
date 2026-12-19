@@ -33,6 +33,7 @@ import checkoutEntry, { type PaidResumeDescriptor } from "@/js/core/checkout-ent
 import bundledPaymentService from "@/js/core/payment-service.js";
 import { openTransientBackSurface } from "@/lib/navigation/transientBack";
 import { iosPurchasePreparationMessage } from "@/app/app/_lib/native-billing";
+import { classifyKnownPaymentFailureStage, type PaymentFailureStage } from "./payment-failure-stage";
 
 // 🔴 payment-service.js 는 classic script(window.CodeDestinyPaymentService)와 webpack import 두 경로로
 // 로드돼 **인스턴스가 둘**이다. 각 인스턴스는 자기만의 paymentWindowRenderer / commandInFlight 클로저를
@@ -371,6 +372,7 @@ type PaidFeatureGateRuntimeDetail = {
   passTier?: string;
   subscriptionTier?: string;
   startedAt?: number;
+  paymentStage?: PaymentFailureStage | null;
 };
 
 type BillingCoinGateData = {
@@ -471,7 +473,7 @@ const BILLING_FETCH_DEFAULT_TIMEOUT_MS = 20000;
 const BILLING_FETCH_CHECKOUT_TIMEOUT_MS = 40000;
 const BILLING_FETCH_CONFIRM_TIMEOUT_MS = 60000;
 const PAYMENT_CHOICE_IN_FLIGHT_TTL_MS = 45000;
-export const PAID_SERVICE_RUNTIME_SRC = "/js/destiny-profile.js?v=build-a6b12ff359a9";
+export const PAID_SERVICE_RUNTIME_SRC = "/js/destiny-profile.js?v=build-cc6b7cbc2b7f";
 // 🔴 이용권 스냅샷의 상수·읽기·쓰기·판정은 전부 js/core/pass-verdict.js 가 소유한다.
 // 셸(index.html)·독립 정적(js/destiny-profile.js)과 **같은 localStorage 키**를 공유하므로 값이 갈리면
 // 같은 사용자가 어느 런타임에서 클릭했느냐에 따라 판정이 달라지고, 한쪽이 만료로 보고 지운 캐시가
@@ -3232,8 +3234,31 @@ async function withSuppressedRuntimePaymentFetchOverlay<T>(task: () => Promise<T
   }
 }
 
+// 2026-12-19: 결제 실패 단계를 요청별로 기억한다. 페이지가 failPaidFeatureGateCheck 를 단계 없이 불러도
+// 직전 결제 시도의 단계(취소·거절·확인 필요)를 이어 써서 "이용권 확인 실패"로 덮지 않게 한다.
+const lastPaymentStageByRequest = new Map<string, PaymentFailureStage>();
+
+function rememberPaymentStage(action: "open" | "update" | "close", detail: PaidFeatureGateRuntimeDetail) {
+  const requestId = toText(detail.requestId);
+  if (!requestId) return;
+  if (action === "open") lastPaymentStageByRequest.delete(requestId);
+  if (detail.paymentStage) lastPaymentStageByRequest.set(requestId, detail.paymentStage);
+  else if (detail.paymentStage === null) lastPaymentStageByRequest.delete(requestId);
+  if (lastPaymentStageByRequest.size > 50) {
+    const oldest = lastPaymentStageByRequest.keys().next().value;
+    if (oldest !== undefined) lastPaymentStageByRequest.delete(oldest);
+  }
+}
+
+/** 같은 요청의 직전 결제 실패 단계(없으면 null). 결제 시트·영냥이 결제 화면이 문구를 고를 때만 읽는다. */
+export function rememberedPaymentStage(requestId: unknown): PaymentFailureStage | null {
+  const key = toText(requestId);
+  return key ? lastPaymentStageByRequest.get(key) || null : null;
+}
+
 function emitPaidFeatureGate(action: "open" | "update" | "close", detail: PaidFeatureGateRuntimeDetail) {
   if (typeof window === "undefined") return;
+  rememberPaymentStage(action, detail);
   const featureId = toText(detail.featureId || detail.featureKey) || "paid-feature";
   const payload: PaidFeatureGateRuntimeDetail = {
     ...detail,
@@ -3438,6 +3463,7 @@ export function updatePaidFeatureGate(input: {
   paymentMode?: string;
   reason?: string;
   accessType?: string;
+  paymentStage?: PaymentFailureStage | null;
 }) {
   const featureId = toText(input.featureKey || input.subFeatureKey || input.categoryKey || "paid-feature");
   emitPaidFeatureGate("update", {
@@ -3451,6 +3477,7 @@ export function updatePaidFeatureGate(input: {
     paymentMode: input.paymentMode,
     reason: input.reason,
     accessType: input.accessType,
+    paymentStage: input.paymentStage,
   });
 }
 
@@ -3488,6 +3515,8 @@ type PaidFeatureGateCheckInput = {
   message?: string;
   paymentMode?: string;
   accessType?: string;
+  // 2026-12-19: 결제가 끝나지 않은 이유. 있으면 오버레이가 단계 문구를 쓴다(취소를 "이용권 확인 실패"로 보이지 않게).
+  paymentStage?: PaymentFailureStage | null;
 };
 
 export function beginPaidFeatureGateCheck(input: PaidFeatureGateCheckInput) {
@@ -3512,9 +3541,16 @@ export function failPaidFeatureGateCheck(input: PaidFeatureGateCheckInput & { ca
   const message = input.message || (input.cancelled
     ? "결제가 취소되었습니다. 필요할 때 다시 진행할 수 있습니다."
     : "이용권 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-  const cancelled = input.cancelled === true || /PAYMENT_CANCELLED|취소|cancel/i.test(message);
+  // 단계가 실려 오면 단계가 정본이다 — PG 거절 사유에 "취소"가 섞여도(예: "카드 취소 이력") 취소로 바꾸지 않는다.
+  // 페이지가 단계를 넘기지 않으면 같은 요청의 직전 결제 단계를 쓴다.
+  const rememberedStage = input.requestId ? lastPaymentStageByRequest.get(toText(input.requestId)) : undefined;
+  const paymentStage = input.paymentStage !== undefined ? input.paymentStage : rememberedStage || null;
+  const cancelled = paymentStage
+    ? paymentStage === "cancelled"
+    : input.cancelled === true || /PAYMENT_CANCELLED|취소|cancel/i.test(message);
   updatePaidFeatureGate({
     ...input,
+    paymentStage,
     status: cancelled ? "cancelled" : "error",
     paymentMode: input.paymentMode || "MEMBERSHIP_PASS",
     message,
@@ -4570,6 +4606,7 @@ async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<
             message: parsed.error?.message || parsed.message || "결제가 완료되지 않았습니다.",
             cost: knownCoinCost,
             reason: input.reason,
+            paymentStage: classifyKnownPaymentFailureStage({ code: runtimeCode, message: parsed.error?.message || parsed.message }),
           });
         }
         return parsed;
@@ -4963,6 +5000,7 @@ async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<
               message: parsedRuntimePaymentResult.error?.message || parsedRuntimePaymentResult.message || "결제가 완료되지 않았습니다.",
               cost: knownCoinCost,
               reason: input.reason,
+              paymentStage: classifyKnownPaymentFailureStage({ code: runtimeCode, message: parsedRuntimePaymentResult.error?.message || parsedRuntimePaymentResult.message }),
             });
           }
           return parsedRuntimePaymentResult;
@@ -4977,6 +5015,14 @@ async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<
         message: status === "readyToPay"
           ? "결제 가능한 상품을 확인해 주세요."
           : (parsed.error?.message || parsed.message || "이용권 확인에 실패했습니다."),
+        // "이용권 조회를 못 했다"(PASS_CHECK_UNAVAILABLE, 지금은 dp 클라이언트만 낸다)일 때만 1단계(아직 결제 안 됨)로 안내한다.
+        // 그 밖의 5xx·시간 초과는 차감 POST 였을 수 있어 6단계(결과 모름, 다시 결제하기 전에 확인)로 둔다.
+        // 이용권 확인(MEMBERSHIP_PASS)은 돈이 나가는 요청이 아니므로 4xx 가 아닌 실패도 1단계로 둔다.
+        // 4xx 업무 거절(로그인·프로필 등)은 서버 문구를 그대로 둔다.
+        paymentStage: status !== "error" ? null
+          : code === "PASS_CHECK_UNAVAILABLE" ? "passCheck"
+          : explicitPassMode && !(Number(parsed.status) >= 400 && Number(parsed.status) < 500) ? "passCheck"
+          : !(Number(parsed.status) >= 400 && Number(parsed.status) < 500) ? "unknown" : null,
       });
     }
 

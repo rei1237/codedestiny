@@ -56,7 +56,7 @@
 .checkout button.pay {width:100%;min-height:54px;justify-content:center;background:var(--yn-gold);color:var(--yn-deep);border:1px solid var(--yn-gold-hover);border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;box-shadow:0 6px 16px color-mix(in srgb,var(--yn-deep) 25%,transparent)}
 .checkout button.pay:disabled {background:var(--yn-raised);border-color:var(--yn-line);color:var(--yn-muted);cursor:not-allowed;box-shadow:none}
 .checkout button.pay:not([aria-pressed]):hover:not(:disabled) {background:var(--yn-gold-hover);transform:translateY(-1px)}
-.feedback {line-height:1.7;font-size:.95rem;scroll-margin-bottom:160px}
+.feedback {line-height:1.7;font-size:.95rem;scroll-margin-bottom:160px;white-space:pre-line}
 .feedback:empty {margin:0}
 .libraryLink {display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .legal {font-size:.8rem;margin:14px 0 0;color:var(--yn-muted);line-height:1.7}

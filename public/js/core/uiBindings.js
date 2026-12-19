@@ -113,7 +113,7 @@ const __lazyActionLoaders = {
 };
 
 function __ensureSajuCoreScripts() {
-  return __loadScriptOnce('/js/destiny-profile.js?v=build-481358f2a934')
+  return __loadScriptOnce('/js/destiny-profile.js?v=build-3a8b2c3eeefe')
     .then(() => __loadScriptOnce('/js/services/sajuService.js'))
     .then(() => __loadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-65da0ae29068'))
     .then(() => __loadScriptOnce('/js/core/saju/modalProfileState.js'))

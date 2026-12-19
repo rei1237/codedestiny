@@ -24676,7 +24676,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (typeof window.cdTrackConfirmedPurchase === 'function') window.cdTrackConfirmedPurchase(confirmRes.payload);
     var _cdConfirmPendingCode = String((confirmRes.payload && (confirmRes.payload.code || (confirmRes.payload.error && confirmRes.payload.error.code))) || '').toUpperCase();
     if ((_cdCheckoutEntry() && typeof _cdCheckoutEntry().isPaymentConfirmationPending === 'function' && _cdCheckoutEntry().isPaymentConfirmationPending(confirmRes)) || Number(confirmRes.status) === 202 || _cdConfirmPendingCode === 'PENDING_CONFIRMATION' || _cdConfirmPendingCode === 'GRANT_PENDING' || (confirmRes.payload && confirmRes.payload.recoveryRequired === true)) {
-      if (window.__cdDirectOrderPollHook) window.__cdDirectOrderPollHook.start(merchantUid);
+      if (window.__cdDirectOrderPollHook) window.__cdDirectOrderPollHook.start(order.merchantUid);
       var _cdConfirmPendingError = new Error(String((confirmRes.payload && confirmRes.payload.message) || '결제는 완료됐어요. 콘텐츠 준비가 끝나는 대로 자동으로 열립니다. 다시 결제하지 말아 주세요.'));
       _cdConfirmPendingError.code = 'PENDING_CONFIRMATION';
       _cdConfirmPendingError.status = Number(confirmRes.status || 202);
@@ -24881,7 +24881,13 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     return String(error.code || '').toUpperCase() === 'MONTHLY_NOT_ALLOWED';
   }
   function _cdIsAbortedPaymentError(error) {
-    return !!(error && (error.__cdPaymentAborted === true || String(error.code || '').toUpperCase() === 'PAYMENT_CANCELLED'));
+    if (!error) return false;
+    if (error.__cdPaymentAborted === true || String(error.code || '').toUpperCase() === 'PAYMENT_CANCELLED') return true;
+    // 🔴 2026-12-19: 결제창 닫기·취소는 PortOne 이 코드가 아니라 문구로 알린다. 동결 구간(_cdRunDirectKrwCheckout)이
+    //    __cdPortOneCode/__cdPortOneMessage 를 실어 던지므로 여기서 그 둘로 다시 가린다 — 안 하면 취소가
+    //    '결제 확인 실패 / 이용권 확인에 실패했습니다.' 오버레이로 떨어진다.
+    return !!(error.__cdPortOneCode || error.__cdPortOneMessage)
+      && _cdIsPortOneUserCancelCode(error.__cdPortOneCode, error.__cdPortOneMessage);
   }
 
   // PortOne V2 가 "사용자가 직접 닫았다"에 쓰는 코드만 취소로 본다. 그 외 코드(요청 검증 실패,
@@ -24900,16 +24906,63 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
       || haystack.indexOf('이미') >= 0 && (haystack.indexOf('결제') >= 0 || haystack.indexOf('주문') >= 0);
   }
 
-  function _cdIsPortOneUserCancelCode(code) {
+  // dp _dpIsPortOneUserCancelCode · app/_lib/payment-failure-stage.ts 와 같은 판정이다. 코드가 서버값이라
+  // 취소는 message("사용자가 결제를 취소하였습니다.", "[CANCEL] 사용자가 프로세스를 중단하였습니다.")로도 가린다.
+  function _cdIsPortOneUserCancelCode(code, message) {
+    if (/사용자가?\s*(?:결제를?\s*)?(?:취소|중단)|프로세스를?\s*중단|user[\s_-]*cancel|cancel(?:l)?ed by (?:the )?user/i.test(String(message || ''))) return true;
     var normalized = String(code || '').trim().toUpperCase();
     if (!normalized) return false;
     return normalized === 'PAYMENT_CANCELLED'
+      || normalized === 'PG_PAYMENT_CANCELLED'
       || normalized === 'CANCELLED'
       || normalized === 'CANCEL'
       || normalized === 'USER_CANCEL'
       || normalized === 'USER_CANCELLED'
       || normalized.indexOf('CANCEL') === 0
       || normalized.indexOf('USER_CANCEL') === 0;
+  }
+
+  // 2026-12-19: 결제가 끝나지 않은 이유를 단계로 나눈다(app/_lib/payment-failure-stage.ts 와 같은 축,
+  // 문구는 public/i18n/*.json payment.stage.*). 판정·금액은 건드리지 않고 어떤 문구를 보일지만 정한다.
+  // 모르는 업무 거절(로그인·프로필 등 서버 문구)은 null 로 두어 기존 문구를 유지한다.
+  var CD_PAYMENT_STAGE_FALLBACK = {
+    passCheck: { title: '아직 결제되지 않았어요', message: '이용권 상태를 잠시 확인하지 못했어요. 돈은 빠져나가지 않았어요.\n잠시 후 다시 눌러 주세요.', action: '다시 시도하기' },
+    cancelled: { title: '결제를 취소했어요', message: '돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요.', action: '다시 결제하기' },
+    declined: { title: '결제가 승인되지 않았어요', message: '돈은 빠져나가지 않았어요.\n다른 결제 수단으로 다시 시도해 주세요.', action: '다시 결제하기' },
+    paidPending: { title: '결제는 완료됐어요', message: '이용 권한 반영이 늦어지고 있어요. 다시 결제하지 마세요.\n잠시 뒤 보관함에서 확인할 수 있어요.', action: '보관함에서 확인하기' },
+    unknown: { title: '결제 결과를 아직 몰라요', message: '결제 결과를 확인하지 못했어요.\n다시 결제하기 전에 보관함을 먼저 확인해 주세요.', action: '보관함에서 확인하기' }
+  };
+  function _cdPaymentFailureStage(error) {
+    if (!error) return null;
+    if (_cdIsAbortedPaymentError(error)) return 'cancelled';
+    var code = String(error.code || '').trim().toUpperCase();
+    if (/^(GRANT_PENDING|PENDING_CONFIRMATION)$/.test(code)) return 'paidPending';
+    // 결제창이 응답을 돌려줬는데 코드가 없으면 결과를 모른다(6단계), 코드가 있으면 PG 거절(3단계).
+    if (Object.prototype.hasOwnProperty.call(error, '__cdPortOneCode')) return String(error.__cdPortOneCode || '').trim() ? 'declined' : 'unknown';
+    if (/^(PG_DECLINED|PG_PAYMENT_FAILED|PG_PROVIDER_ERROR|PORTONE_ERROR|PAYMENT_DECLINED)$/.test(code)) return 'declined';
+    if (/^(PASS_CHECK_UNAVAILABLE|PASS_CHECK_FAILED)$/.test(code)) return 'passCheck';
+    if (/^(PG_PAYMENT_NOT_PAID|PG_UNAVAILABLE|BILLING_REQUEST_TIMEOUT|PAYMENT_RESULT_UNKNOWN|DB_)|^(PAYMENT_PENDING|RECOVERY_REQUIRED|RECOVERY_IN_PROGRESS)$/.test(code)) return 'unknown';
+    return null;
+  }
+  function _cdPaymentStageForbidsRepay(stage) {
+    return stage === 'paidPending' || stage === 'unknown';
+  }
+  function _cdPaymentStageCopy(stage, error) {
+    var fallback = CD_PAYMENT_STAGE_FALLBACK[stage] || CD_PAYMENT_STAGE_FALLBACK.unknown;
+    var key = 'payment.stage.' + (CD_PAYMENT_STAGE_FALLBACK[stage] ? stage : 'unknown');
+    var copy = {
+      title: _cdPaymentI18n(key + '.title', fallback.title),
+      message: _cdPaymentI18n(key + '.message', fallback.message),
+      action: _cdPaymentI18n(key + '.action', fallback.action)
+    };
+    // 3단계: PG 가 준 거절 사유가 있으면 쉬운 말 그대로 덧붙인다("[F113] 한도초과" → "한도초과").
+    if (stage === 'declined' && error) {
+      var lang = '';
+      try { lang = String((typeof window.cdGetCurrentLanguage === 'function' && window.cdGetCurrentLanguage()) || 'ko').toLowerCase(); } catch (_) { lang = 'ko'; }
+      var reason = String(error.__cdPortOneMessage || '').replace(/^\s*\[[^\]]*\]\s*/, '').trim();
+      if (lang.indexOf('ko') === 0 && reason && /[가-힣]/.test(reason)) copy.message += '\n(' + reason.slice(0, 80) + ')';
+    }
+    return copy;
   }
 
 ﻿
@@ -25250,7 +25303,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
           : await (window._cdRunDirectKrwCheckout || _cdRunDirectKrwCheckout)(Object.assign({}, opts, { title: title, coinPrice: coinPrice, cost: coinPrice, amountKrw: amountKrw, featureKey: featureKey || undefined, contentKey: opts.contentKey || undefined, requestId: requestId, idempotencyKey: _cdAttemptIdempotencyKey, skipPassProbe: true, forceDirectPayment: true, internalMainGate: true, __cdPaymentGateAuthorized: true, __cdDirectPaymentChoiceConfirmed: true }));
       } catch (_cdLeafError) {
         if (_cdIsAbortedPaymentError(_cdLeafError)) {
-          endSharedPaidGate('noEntitlement', '결제를 취소했습니다.');
+          endSharedPaidGate('noEntitlement', _cdPaymentStageCopy('cancelled').message, { paymentStage: 'cancelled' });
           if (typeof opts.onCancel === 'function') opts.onCancel();
           return { status: 'cancelled', reason: 'payment_aborted' };
         }
@@ -25299,7 +25352,9 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
       throw (_cdLastRecoverableError || new Error('결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.'));
     } catch (error) {
       _cdClearPaidPrecheckCache('paid-gate-error');
-      if (paidGateToken) endSharedPaidGate('error', String((error && error.message) || '\uC774\uC6A9\uAD8C \uD655\uC778\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4.'));
+      // 2026-12-19: \uAC70\uC808\u00B7\uACB0\uACFC \uBAA8\uB984\u00B7\uBC18\uC601 \uC9C0\uC5F0\uC740 "\uC774\uC6A9\uAD8C \uD655\uC778 \uC2E4\uD328"\uAC00 \uC544\uB2C8\uB77C \uADF8 \uB2E8\uACC4 \uBB38\uAD6C\uB85C \uC54C\uB9B0\uB2E4.
+      var _cdFailStage = _cdPaymentFailureStage(error);
+      if (paidGateToken) endSharedPaidGate('error', _cdFailStage ? _cdPaymentStageCopy(_cdFailStage, error).message : String((error && error.message) || '\uC774\uC6A9\uAD8C \uD655\uC778\uC5D0 \uC2E4\uD328\uD588\uC2B5\uB2C8\uB2E4.'), _cdFailStage ? { paymentStage: _cdFailStage } : undefined);
       else if (typeof _cdSetCoinGateOverlay === 'function') _cdSetCoinGateOverlay(false);
       throw error;
     }
@@ -27034,6 +27089,11 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
 
   function _cdResolvePaymentWaitCopy(status, message, detail) {
     var text = _cdCleanPaymentStageMessage(message);
+    // 2026-12-19: 결제가 끝나지 않은 단계가 실려 오면 그 단계 제목을 쓴다("결제 확인 실패" 대신).
+    if (detail && detail.paymentStage && /^(error|paymentFailed|noEntitlement)$/.test(String(status || ''))) {
+      var stageCopy = _cdPaymentStageCopy(String(detail.paymentStage));
+      return { title: stageCopy.title, message: text || stageCopy.message, mode: 'payment-stage' };
+    }
     var kind = _cdResolvePaymentWaitKind(Object.assign({ status: status, message: text }, detail || {}));
     var paymentType;
     var copy;
@@ -27182,6 +27242,12 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     var payBtn = document.getElementById('cdPaidGatePay');
     if (closeBtn) closeBtn.addEventListener('click', function(){ _cdClosePaidFeatureGate(); });
     if (payBtn) payBtn.addEventListener('click', function(){
+      var gateStage = _cdPaidFeatureGateState.paymentStage;
+      if (gateStage) {
+        if (_cdPaymentStageForbidsRepay(gateStage)) { window.location.href = '/records/'; return; }
+        _cdClosePaidFeatureGate();
+        return;
+      }
       var feature = encodeURIComponent(_cdPaidFeatureGateState.featureId || 'paid-feature');
       window.location.href = '/points?feature=' + feature;
     });
@@ -27366,6 +27432,17 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (spriteEl) spriteEl.style.transform = _cdPaidGateSpriteTransform(status);
     gate.dataset.skeleton = /opening|checkingEntitlement|generationPreparing|loadingProducts|paymentPreparing|paymentWindowOpen|paymentProcessing|savingUnlock|processing|deliveryProcessing|refund_pending/.test(status) ? '1' : '0';
     gate.dataset.readyPay = /readyToPay|noEntitlement|paymentFailed/.test(status) ? '1' : '0';
+    // 2026-12-19: 단계가 있으면 버튼 하나만 단계 행동으로 바꾼다 — 취소·거절은 닫고 원래 버튼으로 다시 결제,
+    // 반영 지연·결과 모름은 다시 결제하지 않게 보관함으로 보낸다(클릭 처리는 _cdEnsurePaidFeatureGateShell).
+    var gateStage = (/^(error|paymentFailed|noEntitlement)$/.test(status) && opts.paymentStage) ? String(opts.paymentStage) : '';
+    _cdPaidFeatureGateState.paymentStage = gateStage;
+    var gatePayEl = document.getElementById('cdPaidGatePay');
+    if (gateStage) {
+      gate.dataset.readyPay = '1';
+      if (gatePayEl) gatePayEl.textContent = _cdPaymentStageCopy(gateStage).action;
+    } else if (gatePayEl) {
+      gatePayEl.textContent = _cdPaymentI18n('payment.directModal.title', '결제 방식 선택');
+    }
     if (_cdPaidGateOverlayOwnsStatus(status)) {
       if (gate) gate.classList.remove('is-open');
       _cdSetCoinGateOverlay(true, copy.message, _cdPaidGateOverlayMode(status, copy.message, opts));

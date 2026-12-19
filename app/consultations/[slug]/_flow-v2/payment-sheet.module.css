@@ -54,6 +54,8 @@
 .blocked{margin:12px 0 0;font-size:14px;font-weight:700}
 .message{margin:10px 0 0;font-size:14px;font-weight:700;color:#a3262f;white-space:pre-line}
 .message:empty{display:none}
+.stageLink{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-size:15px;font-weight:800;color:var(--ps-ink);text-decoration:underline;text-underline-offset:3px}
+.stageLink:focus-visible{outline:3px solid var(--ps-ink);outline-offset:2px}
 .footer{position:sticky;bottom:0;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:var(--ps-card);border-top:1px solid var(--ps-line)}
 .pay{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ps-accent);color:var(--ps-on-accent);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .pay:disabled{opacity:.6;cursor:progress}

@@ -3687,6 +3687,33 @@
     },
     "passCard": {
       "startingPrice": "Passes from {price} · No pass yet? Pick one in the pass shop"
+    },
+    "stage": {
+      "passCheck": {
+        "title": "You haven't paid yet",
+        "message": "We couldn't check your pass just now. You haven't been charged.\nPlease tap again in a moment.",
+        "action": "Try again"
+      },
+      "cancelled": {
+        "title": "Payment cancelled",
+        "message": "You haven't been charged.\nYou can pay again whenever you like.",
+        "action": "Pay again"
+      },
+      "declined": {
+        "title": "Payment wasn't approved",
+        "message": "You haven't been charged.\nPlease try again with another payment method.",
+        "action": "Pay again"
+      },
+      "paidPending": {
+        "title": "Your payment went through",
+        "message": "Your access is taking longer than usual. Please don't pay again.\nCheck your library in a moment.",
+        "action": "Check your library"
+      },
+      "unknown": {
+        "title": "We don't know the result yet",
+        "message": "We couldn't confirm the result.\nBefore paying again, please check your library first.",
+        "action": "Check your library"
+      }
     }
   },
   "auth": {

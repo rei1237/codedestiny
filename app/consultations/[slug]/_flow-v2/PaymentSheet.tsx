@@ -15,8 +15,9 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { createPortal } from 'react-dom';
 import checkoutEntry from '@/js/core/checkout-entry.js';
 import {
-  isIosAppRuntime, isMobileAppRuntime, resolveSnapshotPassVerdict, runPaidAccessGate, type BillingCoinGateInput, type PaymentEligibility,
+  isIosAppRuntime, isMobileAppRuntime, rememberedPaymentStage, resolveSnapshotPassVerdict, runPaidAccessGate, type BillingCoinGateInput, type PaymentEligibility,
 } from '@/app/_lib/billing-client';
+import { isPortOneUserCancel, paymentFailureStageCopy, paymentStageForbidsRepay, readPaymentFailureStage, type PaymentFailureStage } from '@/app/_lib/payment-failure-stage';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
 import { interpolate } from '@/lib/i18n/dictionary';
@@ -93,6 +94,8 @@ export type PaymentSheetProps = {
   packs?: PaymentSheetPacks;
   signedIn: boolean;
   shopHref?: string;
+  /** 결제 결과를 모를 때(5·6단계) 먼저 확인할 보관함. 기본은 꿀꿀운세 보관함. */
+  libraryHref?: string;
   /** 결제 직전 준비(상담 레코드 확인 등). null 이면 호출부가 이미 이동했거나 멈춘 것이다. */
   prepare: (paymentMode: string) => Promise<PaymentSheetGateArgs | null>;
   /** 게이트 결과 처리. 'done' 이면 호출부가 이동 중이고, 아니면 시트에 보일 추가 안내(빈 문자열 가능). */
@@ -144,6 +147,9 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   const [selection, setSelection] = useState<SheetSelection>(model.auto);
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('');
+  // 2026-12-19: 결제가 끝나지 않은 이유(취소·거절·확인 필요). 있으면 일반 실패 문구 대신 단계 문구를 쓴다.
+  const locale = useLocale();
+  const [stage, setStage] = useState<PaymentFailureStage | null>(null);
   const methods = useMemo(() => resolvePayMethods({
     order: checkoutEntry.DIRECT_PAY_METHOD_ORDER, isEnabled: (id) => checkoutEntry.isDirectPayMethodEnabled(id),
     recent: open ? readRecentPayMethod() : null, fallback: checkoutEntry.DEFAULT_DIRECT_PAY_METHOD,
@@ -155,7 +161,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   useEffect(() => {
     if (!open) return;
     void executeSheetPlan(planSheetOpen(), {});
-    setSelection(model.auto); setChanging(false); setMessage(''); setMethodId(methods.selected);
+    setSelection(model.auto); setChanging(false); setMessage(''); setStage(null); setMethodId(methods.selected);
     title.current?.focus({ preventScroll: true });
   }, [open, model.auto, methods.selected]);
   // 열린 시트가 닫히거나(호출부가 open=false — 결제 성공 뒤 포함) 사라지면(이동·언마운트) 동의를 지운다.
@@ -173,11 +179,20 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   function choose(optionId: SheetOptionId) {
     const next = selectionForOption(model, optionId);
     if (!next) return;
-    setSelection(next); setMessage('');
+    setSelection(next);
+    // 5·6단계(결제됐거나 결과를 모름)는 옵션을 바꿔도 안내를 지우지 않는다 — 다시 결제하지 않게.
+    if (!paymentStageForbidsRepay(stage)) { setMessage(''); setStage(null); }
+  }
+  function showStage(next: PaymentFailureStage, reason = '') {
+    const copy = paymentFailureStageCopy(next, locale);
+    // 3단계는 PG 사유가 있으면 쉬운 말로 덧붙인다(한국어 화면에서 한국어 사유일 때만).
+    const pgReason = next === 'declined' ? (reason.match(/\(([^()]{1,80})\)\s*$/) || [])[1] || '' : '';
+    const extra = pgReason && /[가-힣]/.test(pgReason) && String(locale || 'ko').startsWith('ko') ? `\n(${pgReason})` : '';
+    setStage(next); setMessage(`${copy.title}\n${copy.message}${extra}`);
   }
   async function pay() {
-    if (lock.current || busy || quote.blocked) return;
-    lock.current = true; setBusy(true); setMessage('');
+    if (lock.current || busy || quote.blocked || paymentStageForbidsRepay(stage)) return;
+    lock.current = true; setBusy(true); setMessage(''); setStage(null);
     let gateRequestId = '';
     try {
       const gate = await props.prepare(quote.paymentMode);
@@ -197,9 +212,15 @@ export default function PaymentSheet(props: PaymentSheetProps) {
       const outcome = quote.packId ? String(run.result ?? '') : props.onGateResult(run.result as GateResult);
       if (outcome === 'done') return;
       failSheet(gateRequestId);
+      const gateResult = quote.packId ? null : run.result as GateResult;
+      const failedStage = quote.packId ? null : rememberedPaymentStage(gate.requestId)
+        || (isPortOneUserCancel({ code: gateResult?.error?.code, message: gateResult?.error?.message }) ? 'cancelled' : null);
+      if (failedStage) { showStage(failedStage, String(gateResult?.error?.message || '')); return; }
       setMessage(outcome ? `${failure}\n${outcome}` : failure);
     } catch (error) {
       failSheet(gateRequestId);
+      const failedStage = readPaymentFailureStage(error) || rememberedPaymentStage(gateRequestId);
+      if (failedStage) { showStage(failedStage); return; }
       setMessage(error instanceof Error && /[가-힣]/.test(error.message) ? error.message : failure);
     } finally {
       lock.current = false; setBusy(false);
@@ -271,10 +292,11 @@ export default function PaymentSheet(props: PaymentSheetProps) {
           {' '}<a href="/refund-policy/">{t('refundLink')}</a>
         </p>}
         {quote.blocked && <p className={styles.blocked} role="alert">{t('iosBlocked')}</p>}
-        <p className={styles.message} role="status" aria-live="polite">{message}</p>
+        <p className={styles.message} role="status" aria-live="polite" data-payment-stage={stage || undefined}>{message}</p>
+        {paymentStageForbidsRepay(stage) && <a className={styles.stageLink} href={props.libraryHref || '/records/'}>{paymentFailureStageCopy(stage as PaymentFailureStage, locale).action}</a>}
       </div>
       {!quote.blocked && <div className={styles.footer}>
-        <button type="button" className={styles.pay} onClick={() => void pay()} disabled={busy} data-flow-v2-pay="">
+        <button type="button" className={styles.pay} onClick={() => void pay()} disabled={busy || paymentStageForbidsRepay(stage)} data-flow-v2-pay="">
           {busy ? t('paying') : quote.button ? sheetText(t, quote.button) : ''}
         </button>
       </div>}

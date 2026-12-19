@@ -16,6 +16,7 @@ import type { LoadingLocale } from "@/constants/loadingMessages";
 import type { Locale } from "@/lib/i18n/locales";
 import { getLocalizedPublicHref } from "@/lib/i18n/routes";
 import {nativeCheckoutCopy} from './checkout-locales';
+import {isPortOneUserCancel,paymentFailureStageCopy,type PaymentFailureStage} from '@/app/_lib/payment-failure-stage';
 
 export type CheckoutCopy = {
   navAria: string;
@@ -74,7 +75,7 @@ const EN: CheckoutCopy = {
   payReturning: "Returning to Yeongnyangi's room",
   payAction: () => "Choose a payment option",
   methodNote: "Choose your payment method on the next screen.",
-  cancelled: "The payment was cancelled. Tap again when you're ready.",
+  cancelled: "Payment cancelled. You haven't been charged.\nYou can pay again whenever you like.",
   reselect: "Pick another fish",
   legalTerms: "Terms of service",
   legalRefund: "Refund policy",
@@ -110,7 +111,7 @@ const CHECKOUT_COPY: Partial<Record<LoadingLocale, CheckoutCopy>> = {
     payReturning: "영냥이 방으로 돌아가는 중",
     payAction: () => "결제 방식 선택하기",
     methodNote: "결제수단은 다음 화면에서 선택해 주세요.",
-    cancelled: "결제를 취소했어요. 준비되면 다시 눌러 주세요.",
+    cancelled: "결제를 취소했어요. 돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요.",
     reselect: "생선 다시 고르기",
     legalTerms: "이용약관",
     legalRefund: "환불 정책",
@@ -143,7 +144,7 @@ const CHECKOUT_COPY: Partial<Record<LoadingLocale, CheckoutCopy>> = {
     payReturning: "ヨンニャンイの部屋に戻っています",
     payAction: () => "支払い方法を選ぶ",
     methodNote: "お支払い方法は次の画面で選んでください。",
-    cancelled: "決済をキャンセルしました。準備ができたらもう一度押してください。",
+    cancelled: "決済をキャンセルしました。料金は発生していません。\n必要なときにまた決済できます。",
     reselect: "魚を選び直す",
     legalTerms: "利用規約",
     legalRefund: "返金ポリシー",
@@ -176,7 +177,7 @@ const CHECKOUT_COPY: Partial<Record<LoadingLocale, CheckoutCopy>> = {
     payReturning: "正在返回灵猫的房间",
     payAction: () => "选择支付方式",
     methodNote: "请在下一个页面选择支付方式。",
-    cancelled: "已取消支付。准备好后请再次点击。",
+    cancelled: "已取消付款。没有产生扣款。\n需要时可以再次付款。",
     reselect: "重新挑选鱼",
     legalTerms: "服务条款",
     legalRefund: "退款政策",
@@ -209,7 +210,7 @@ const CHECKOUT_COPY: Partial<Record<LoadingLocale, CheckoutCopy>> = {
     payReturning: "正在返回靈貓的房間",
     payAction: () => "選擇付款方式",
     methodNote: "請在下一個頁面選擇付款方式。",
-    cancelled: "已取消付款。準備好後請再次點擊。",
+    cancelled: "已取消付款。沒有產生扣款。\n需要時可以再次付款。",
     reselect: "重新挑選魚",
     legalTerms: "服務條款",
     legalRefund: "退款政策",
@@ -252,4 +253,18 @@ export function resolveCheckoutPolicyHrefs(lang: LoadingLocale) {
     refund: `${getLocalizedPublicHref("/refund-policy", target)}/`,
     support: `${supportPath}/#payment-help`,
   };
+}
+
+// 2026-12-19: 결제가 끝나지 않은 단계 안내(취소·거절·결제됨 확인 중·결과 모름). 보관함은 영냥이 보관함이다.
+export function checkoutFailureStage(remembered: PaymentFailureStage | null, error: { code?: unknown; message?: unknown } | null | undefined): PaymentFailureStage | null {
+  return remembered || (isPortOneUserCancel({ code: error?.code, message: error?.message }) ? "cancelled" : null);
+}
+
+export function checkoutPaymentStageText(stage: PaymentFailureStage, lang: string, reason = ""): string {
+  const copy = paymentFailureStageCopy(stage, lang);
+  const ko = String(lang || "ko").toLowerCase().startsWith("ko");
+  const body = ko ? copy.message.replace("보관함", "영냥이 보관함") : copy.message;
+  // 3단계: PG 거절 사유가 "(한도초과)" 꼴로 끝에 붙어 오면 한국어 화면에서만 덧붙인다.
+  const pgReason = stage === "declined" ? (reason.match(/\(([^()]{1,80})\)\s*$/) || [])[1] || "" : "";
+  return `${copy.title}\n${body}${ko && pgReason && /[가-힣]/.test(pgReason) ? `\n(${pgReason})` : ""}`;
 }

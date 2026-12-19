@@ -20,6 +20,11 @@ import LoadingProgressMotion, {
 } from "./common/LoadingProgressMotion";
 import { PaymentPigVisual } from "./common/PaymentPigVisual";
 import { isPaymentReturnDocument } from "../_lib/payment-return-document";
+import {
+  paymentFailureStageCopy,
+  paymentStageForbidsRepay,
+  type PaymentFailureStage,
+} from "../_lib/payment-failure-stage";
 
 type PaymentLoadingVariant = NonNullable<PaymentLoadingProps["variant"]>;
 type LoadingStage = "pg_processing" | "result_loading" | "access_check";
@@ -156,6 +161,9 @@ type PaidFeatureGateDetail = {
   accessMethod?: string;
   paymentMethod?: string;
   startedAt?: number;
+  // 2026-12-19: 결제가 끝나지 않은 이유(취소·거절·결제 후 지연·결과 모름·결제 전 확인 실패). 있으면
+  // 호출부 제목·문구 대신 단계 문구를 쓴다 — 취소가 "이용권 확인 실패"로 보이지 않게.
+  paymentStage?: PaymentFailureStage | null;
 };
 
 type PaidFeatureGateState = Required<Pick<PaidFeatureGateDetail, "featureId" | "requestId" | "title" | "message">> & {
@@ -164,6 +172,7 @@ type PaidFeatureGateState = Required<Pick<PaidFeatureGateDetail, "featureId" | "
   cost: number | null;
   seq: number;
   startedAt: number;
+  paymentStage?: PaymentFailureStage | null;
 };
 
 type PaidFeatureGateContextValue = {
@@ -212,7 +221,7 @@ const PAID_GATE_COPY: Record<PaidFeatureGateStatus, PaidGateCopy> = {
   paymentWindowOpen: { label: "결제 진행", title: "단건 결제 준비 중", message: "주문 정보와 인증 흐름이 조용히 맞춰지고 있어요\n창을 닫지 말아 주세요" },
   savingUnlock: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
   unlockSaving: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
-  cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "결제를 진행하지 않았어요. 필요할 때 다시 진행해 주세요." },
+  cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요." },
 };
 
 const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Record<PaidFeatureGateStatus, PaidGateCopy>>> = {
@@ -232,7 +241,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "In progress", title: "Preparing your payment", message: "Setting up your order and verification.\nPlease don't close this window." },
     savingUnlock: { label: "Saving", title: "Saving your access", message: "Saving your access so we can show your result." },
     unlockSaving: { label: "Saving", title: "Saving your access", message: "Saving your access so we can show your result." },
-    cancelled: { label: "Cancelled", title: "Payment selection cancelled", message: "You can try again whenever needed." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   ja: {
     idle: { label: "待機中", title: "決済・利用券の確認", message: "利用券を確認しています。" },
@@ -250,7 +259,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "決済進行中", title: "決済を準備しています", message: "注文情報と認証を確認しています。\nウィンドウを閉じないでください。" },
     savingUnlock: { label: "保存中", title: "利用権限を保存しています", message: "結果画面に進めるよう、利用権限を保存しています。" },
     unlockSaving: { label: "保存中", title: "利用権限を保存しています", message: "結果画面に進めるよう、利用権限を保存しています。" },
-    cancelled: { label: "キャンセル", title: "決済選択をキャンセルしました", message: "必要なときにもう一度進められます。" },
+    cancelled: { label: "キャンセル", title: "決済をキャンセルしました", message: "料金は発生していません。\n必要なときにまた決済できます。" },
   },
   "zh-CN": {
     idle: { label: "等待", title: "支付/通行券确认", message: "正在确认通行券。" },
@@ -268,7 +277,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "支付进行中", title: "正在准备支付", message: "正在核对订单信息和验证流程。\n请勿关闭窗口。" },
     savingUnlock: { label: "保存中", title: "正在保存使用权限", message: "正在保存使用权限，以便跳转到结果页面。" },
     unlockSaving: { label: "保存中", title: "正在保存使用权限", message: "正在保存使用权限，以便跳转到结果页面。" },
-    cancelled: { label: "已取消", title: "已取消支付选择", message: "需要时可以再次继续。" },
+    cancelled: { label: "已取消", title: "已取消付款", message: "没有产生扣款。\n需要时可以再次付款。" },
   },
   "zh-TW": {
     idle: { label: "等待", title: "付款/通行券確認", message: "正在確認通行券。" },
@@ -286,7 +295,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "付款進行中", title: "正在準備付款", message: "正在核對訂單資訊與驗證流程。\n請勿關閉視窗。" },
     savingUnlock: { label: "儲存中", title: "正在儲存使用權限", message: "正在儲存使用權限，以便前往結果畫面。" },
     unlockSaving: { label: "儲存中", title: "正在儲存使用權限", message: "正在儲存使用權限，以便前往結果畫面。" },
-    cancelled: { label: "已取消", title: "已取消付款選擇", message: "需要時可以再次繼續。" },
+    cancelled: { label: "已取消", title: "已取消付款", message: "沒有產生扣款。\n需要時可以再次付款。" },
   },
   vi: {
     idle: { label: "Đang chờ", title: "Kiểm tra thanh toán/vé", message: "Đang kiểm tra vé sử dụng." },
@@ -304,7 +313,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Đang thanh toán", title: "Đang chuẩn bị thanh toán", message: "Đang chuẩn bị thông tin đơn hàng và xác thực.\nVui lòng không đóng cửa sổ này." },
     savingUnlock: { label: "Đang lưu", title: "Đang lưu quyền sử dụng", message: "Đang lưu quyền sử dụng để chuyển sang màn hình kết quả." },
     unlockSaving: { label: "Đang lưu", title: "Đang lưu quyền sử dụng", message: "Đang lưu quyền sử dụng để chuyển sang màn hình kết quả." },
-    cancelled: { label: "Đã hủy", title: "Đã hủy lựa chọn thanh toán", message: "Bạn có thể thực hiện lại khi cần." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   hi: {
     idle: { label: "प्रतीक्षा", title: "भुगतान/पास जाँच", message: "आपका पास जाँचा जा रहा है." },
@@ -322,7 +331,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "भुगतान जारी", title: "भुगतान तैयार किया जा रहा है", message: "ऑर्डर जानकारी और सत्यापन तैयार किया जा रहा है.\nकृपया यह विंडो बंद न करें." },
     savingUnlock: { label: "सहेजा जा रहा", title: "पहुँच अधिकार सहेजे जा रहे हैं", message: "परिणाम स्क्रीन पर जाने के लिए पहुँच अधिकार सहेजे जा रहे हैं." },
     unlockSaving: { label: "सहेजा जा रहा", title: "पहुँच अधिकार सहेजे जा रहे हैं", message: "परिणाम स्क्रीन पर जाने के लिए पहुँच अधिकार सहेजे जा रहे हैं." },
-    cancelled: { label: "रद्द", title: "भुगतान चयन रद्द हुआ", message: "ज़रूरत पड़ने पर फिर से आगे बढ़ सकते हैं." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   es: {
     idle: { label: "En espera", title: "Comprobación de pago/pase", message: "Comprobando tu pase." },
@@ -340,7 +349,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Pago en curso", title: "Preparando tu pago", message: "Configurando tu pedido y verificación.\nNo cierres esta ventana." },
     savingUnlock: { label: "Guardando", title: "Guardando tu acceso", message: "Guardando tu acceso para mostrar el resultado." },
     unlockSaving: { label: "Guardando", title: "Guardando tu acceso", message: "Guardando tu acceso para mostrar el resultado." },
-    cancelled: { label: "Cancelado", title: "Selección de pago cancelada", message: "Puedes intentarlo de nuevo cuando lo necesites." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   fr: {
     idle: { label: "En attente", title: "Vérification paiement/pass", message: "Vérification de votre pass." },
@@ -358,7 +367,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Paiement en cours", title: "Préparation de votre paiement", message: "Configuration de votre commande et de la vérification.\nVeuillez ne pas fermer cette fenêtre." },
     savingUnlock: { label: "Enregistrement", title: "Enregistrement de votre accès", message: "Enregistrement de votre accès pour afficher le résultat." },
     unlockSaving: { label: "Enregistrement", title: "Enregistrement de votre accès", message: "Enregistrement de votre accès pour afficher le résultat." },
-    cancelled: { label: "Annulé", title: "Sélection du paiement annulée", message: "Vous pourrez réessayer quand vous le souhaitez." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   de: {
     idle: { label: "Warten", title: "Zahlung/Pass wird geprüft", message: "Dein Pass wird geprüft." },
@@ -376,7 +385,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Zahlung läuft", title: "Deine Zahlung wird vorbereitet", message: "Bestellung und Verifizierung werden eingerichtet.\nBitte schließe dieses Fenster nicht." },
     savingUnlock: { label: "Wird gespeichert", title: "Zugriff wird gespeichert", message: "Dein Zugriff wird gespeichert, damit dein Ergebnis angezeigt werden kann." },
     unlockSaving: { label: "Wird gespeichert", title: "Zugriff wird gespeichert", message: "Dein Zugriff wird gespeichert, damit dein Ergebnis angezeigt werden kann." },
-    cancelled: { label: "Abgebrochen", title: "Zahlungsauswahl abgebrochen", message: "Du kannst es bei Bedarf erneut versuchen." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   nl: {
     idle: { label: "Wachten", title: "Betaling/pas controleren", message: "Je pas wordt gecontroleerd." },
@@ -394,7 +403,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Betaling bezig", title: "Je betaling wordt voorbereid", message: "Bestelling en verificatie worden ingesteld.\nSluit dit venster niet." },
     savingUnlock: { label: "Opslaan", title: "Toegang wordt opgeslagen", message: "Je toegang wordt opgeslagen zodat je resultaat kan worden getoond." },
     unlockSaving: { label: "Opslaan", title: "Toegang wordt opgeslagen", message: "Je toegang wordt opgeslagen zodat je resultaat kan worden getoond." },
-    cancelled: { label: "Geannuleerd", title: "Betaalkeuze geannuleerd", message: "Je kunt het opnieuw proberen wanneer dat nodig is." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
   ms: {
     idle: { label: "Menunggu", title: "Semakan bayaran/pas", message: "Menyemak pas anda." },
@@ -412,7 +421,7 @@ const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Rec
     paymentWindowOpen: { label: "Bayaran sedang berjalan", title: "Menyediakan bayaran anda", message: "Maklumat pesanan dan pengesahan sedang disediakan.\nSila jangan tutup tetingkap ini." },
     savingUnlock: { label: "Menyimpan", title: "Menyimpan akses anda", message: "Akses anda sedang disimpan supaya hasil dapat dipaparkan." },
     unlockSaving: { label: "Menyimpan", title: "Menyimpan akses anda", message: "Akses anda sedang disimpan supaya hasil dapat dipaparkan." },
-    cancelled: { label: "Dibatalkan", title: "Pilihan bayaran dibatalkan", message: "Anda boleh cuba semula apabila perlu." },
+    cancelled: { label: "Cancelled", title: "Payment cancelled", message: "You haven't been charged.\nYou can pay again whenever you like." },
   },
 };
 
@@ -748,6 +757,11 @@ function resolvePaidGateCopy(state: PaidFeatureGateState, locale: LoadingLocale)
   const fallback = PAID_GATE_COPY[state.status] || PAID_GATE_COPY.checkingEntitlement;
   const localized = resolvePaidGateLocalizedCopy(state.status, locale);
   if (state.status === "cancelled") return localized;
+  // 단계가 실려 오면 호출부 제목(예: "이용권 확인 실패")을 쓰지 않는다 — 사용자가 겪은 일에 맞는 단계 문구가 정본이다.
+  if (state.paymentStage && (state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement")) {
+    const stageCopy = paymentFailureStageCopy(state.paymentStage, locale);
+    return { label: stageCopy.label, title: stageCopy.title, message: stageCopy.message };
+  }
   return {
     label: localized.label,
     title: resolvePaidGateDisplayText(state.title, localized.title || fallback.title, locale),
@@ -851,6 +865,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
           title: detail.title || prev.title || copy.title,
           message: detail.message || copy.message,
           cost: Number.isFinite(Number(detail.cost)) ? Number(detail.cost) : prev.cost,
+          paymentStage: detail.paymentStage || null,
         };
       }
       return {
@@ -863,6 +878,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
         cost: Number.isFinite(Number(detail.cost)) ? Number(detail.cost) : null,
         seq,
         startedAt,
+        paymentStage: detail.paymentStage || null,
       };
     });
 
@@ -961,6 +977,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
           cost: Number.isFinite(Number(detail.cost)) ? Number(detail.cost) : null,
           seq: prev.seq + 1,
           startedAt: nowForPaidGate(),
+          paymentStage: detail.paymentStage || null,
         };
       }
       return {
@@ -970,6 +987,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
         title: detail.title || prev.title || copy.title,
         message: detail.message || copy.message,
         cost: Number.isFinite(Number(detail.cost)) ? Number(detail.cost) : prev.cost,
+        paymentStage: detail.paymentStage || null,
       };
     });
     emitCoinGateOverlay(false);
@@ -1076,7 +1094,13 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
       : state.status === "hasEntitlement" || state.status === "paymentSuccess" || state.status === "savingUnlock" || state.status === "unlockSaving"
         ? "result"
         : "pass";
-  const showPayAction = state.status === "readyToPay" || state.status === "noEntitlement" || state.status === "paymentFailed";
+  // 🔴 단계가 있는 실패(취소·거절·결제 전 확인 실패)는 이 자리에서 다시 결제하게 한다 — 오버레이를 닫으면
+  //    원래 결제 버튼으로 돌아간다(/points 로 보내지 않는다). 결제됐거나 결과를 모르는 단계(5·6)는
+  //    결제 버튼을 내지 않고 보관함만 보여 준다(이중결제 방지).
+  const showPayAction = (state.status === "readyToPay" || state.status === "noEntitlement" || state.status === "paymentFailed") && !state.paymentStage;
+  const showStageRetry = state.status === "cancelled" || ((state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement") && !!state.paymentStage && !paymentStageForbidsRepay(state.paymentStage));
+  const showStageLibrary = state.status !== "cancelled" && !!state.paymentStage && paymentStageForbidsRepay(state.paymentStage) && (state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement");
+  const stageActionLabel = paymentFailureStageCopy(state.status === "cancelled" ? "cancelled" : state.paymentStage || "declined", locale).action;
   const libraryLabel: Record<LoadingLocale, string> = { ko: "보관함에서 확인하기", en: "Check your library", ja: "ライブラリで確認する", "zh-CN": "在记录库中查看", "zh-TW": "在紀錄庫中查看", vi: "Kiểm tra thư viện", hi: "अपनी लाइब्रेरी देखें", es: "Ver tu biblioteca", fr: "Consulter la bibliothèque", de: "Bibliothek öffnen", nl: "Bekijk je bibliotheek", ms: "Semak pustaka anda" };
 
   return (
@@ -1124,7 +1148,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 labels={gateUiCopy.progressSteps}
               />
             ) : null}
-            {state.cost !== null && state.status !== "cancelled" ? (
+            {state.cost !== null && state.status !== "cancelled" && !(state.paymentStage && paymentStageForbidsRepay(state.paymentStage)) ? (
               <p className="mt-3 inline-flex rounded-full border border-amber-200/30 bg-amber-300/10 px-3 py-1 text-xs font-extrabold text-amber-100">
                 {gateUiCopy.costPrefix} {formatPaidGateCost(state.cost, locale)}
               </p>
@@ -1136,8 +1160,23 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 <span className="h-3 w-[64%] animate-pulse rounded-full bg-white/10" />
               </div>
             ) : null}
+            {showStageRetry ? (
+              <button
+                type="button"
+                data-paid-gate-stage-retry
+                onClick={() => close(state.requestId)}
+                className="mt-5 min-h-12 w-full rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950"
+              >
+                {stageActionLabel}
+              </button>
+            ) : null}
             {state.status === "cancelled" ? (
-              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
+              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-[8px] border border-white/20 px-4 text-sm font-bold text-white/85">
+                {libraryLabel[locale]}
+              </a>
+            ) : null}
+            {showStageLibrary ? (
+              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} data-paid-gate-stage-library className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
                 {libraryLabel[locale]}
               </a>
             ) : null}

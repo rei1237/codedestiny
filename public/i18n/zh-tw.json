@@ -3687,6 +3687,33 @@
     },
     "passCard": {
       "startingPrice": "通行證{price}起 · 還沒有的話可在通行證商店選購"
+    },
+    "stage": {
+      "passCheck": {
+        "title": "尚未付款",
+        "message": "暫時無法確認使用券狀態，沒有產生扣款。\n請稍後再點一次。",
+        "action": "再試一次"
+      },
+      "cancelled": {
+        "title": "已取消付款",
+        "message": "沒有產生扣款。\n需要時可以再次付款。",
+        "action": "重新付款"
+      },
+      "declined": {
+        "title": "付款未獲核准",
+        "message": "沒有產生扣款。\n請換一種付款方式再試。",
+        "action": "重新付款"
+      },
+      "paidPending": {
+        "title": "付款已完成",
+        "message": "使用權限到帳較慢，請不要重複付款。\n稍後可在紀錄庫中查看。",
+        "action": "在紀錄庫中查看"
+      },
+      "unknown": {
+        "title": "暫時無法確認付款結果",
+        "message": "未能確認付款結果。\n再次付款前，請先查看紀錄庫。",
+        "action": "在紀錄庫中查看"
+      }
     }
   },
   "auth": {

@@ -87,6 +87,8 @@ on:
       - "worker/routes/access-state.js"
       - "worker/routes/profile.js"
       - "app/_lib/billing-client.ts"
+      # 결제 실패 단계(취소·거절·결제됨·결과 모름) 분류와 문구. billing-client 가 import 한다.
+      - "app/_lib/payment-failure-stage.ts"
       - "app/hooks/useCoinGate.ts"
       # 🔴 가격 배지 26곳이 공유하는 훅. verify:overseas-payment-notice 가 이 파일을 열어
       #    참고 개산가(formatReferenceAmount)가 결제 필드로 새지 않는지 단언한다 — 등재하지
