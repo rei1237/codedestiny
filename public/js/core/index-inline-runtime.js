@@ -1925,7 +1925,7 @@ var __cdLazyActionLoaders = {
   },
   openMbtiModal: function() { return __cdLoadScriptOnce('/js/astral-soul.js'); },
   openHwatuModal: function() { return __cdLoadScriptOnce('/HwatuFortune.js?v=haecc3241c877'); },
-  openJuyukModal: function() { return __cdLoadScriptOnce('/js/iching-engine.js?v=build-e9d065c1f7c6').then(function() { return __cdLoadScriptOnce('/js/iching-modal.js?v=build-ceb2b1b1a0eb'); }); },
+  openJuyukModal: function() { return __cdLoadScriptOnce('/js/iching-engine.js?v=build-799198c7e28d').then(function() { return __cdLoadScriptOnce('/js/iching-modal.js?v=build-ceb2b1b1a0eb'); }); },
   openRuneOracle: function() { window.location.assign('/oracle/rune/'); return Promise.resolve(true); },
   openAnimalTotemModal: function() { return __cdLoadScriptOnce('/js/services/animal-totem-content-engine.js?v=build-889b8c7f182e').then(function() { return __cdLoadScriptOnce('/js/animal-totem-experience.js?v=build-44323df5e3dc'); }); },
   openDestinyEggPage: function() { return Promise.resolve(window.location.assign('/ggulggul/#dpMasterCard')); },

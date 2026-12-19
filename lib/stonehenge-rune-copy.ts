@@ -137,7 +137,7 @@ const STONEHENGE_RUNE_COPY: Partial<Record<LoadingLocale, StonehengeRuneCopy>> =
     spreadName3: "3-룬 · 노른의 예언",
     spreadDesc3: "과거 · 현재 · 미래",
     spreadName5: "5-룬 · 심층 해석",
-    spreadDesc5: "성향 + 주의 포인트 포함",
+    spreadDesc5: "꺼내 쓸 힘 + 주의 포인트 포함",
     spreadName12: "12-룬 · 연간 대점",
     spreadDesc12: "1년 종합 흐름",
     drawButtonPaying: "결제를 확인하는 중...",

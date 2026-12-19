@@ -19,7 +19,7 @@
   var HEXAGRAM_NAMES = [
     '중천건','중지곤','수뢰둔','산수몽','수천수','천수송','지수사','수지비',
     '풍천소축','천택리','지천태','천지비','천화동인','화천대유','지산겸','뇌지예',
-    '택뢰수','산풍고','지림','풍지관','화뢰서합','산화비','산지박','지뢰복',
+    '택뢰수','산풍고','지택림','풍지관','화뢰서합','산화비','산지박','지뢰복',
     '천뢰무망','산천대축','산뢰이','택풍대과','감위수','리위화','택산함','뇌풍항',
     '천산둔','뇌천대장','화지진','지화명이','풍화가인','화택규','수산건','뇌수해',
     '산택손','풍뢰익','택천쾌','천풍구','택지췌','지풍승','택수곤','수풍정',
@@ -59,7 +59,7 @@
     '뇌지예': {summary:'기쁨과 열정이 넘치는 운입니다. 사람들을 즐겁게 이끄는 카리스마가 있습니다.', advice:'즉흥적인 흥에 치우쳐 본질을 잃지 마십시오.'},
     '택뢰수': {summary:'상황에 따라 유연하게 변화에 따르는 운입니다. 강한 것보다 부드러운 것이 이깁니다.', advice:'고집을 버리고 순리에 따르십시오.'},
     '산풍고': {summary:'오래된 폐단을 개혁하고 새롭게 시작할 때입니다.', advice:'과거의 잘못을 솔직히 인정하고 새 출발을 하십시오.'},
-    '지림': {summary:'적극적으로 나아갈 때입니다. 좋은 기세를 타고 전진하면 성과가 따라옵니다.', advice:'기세가 오른 지금 일의 순서를 먼저 적고 첫 번째부터 밀고 가십시오.'},
+    '지택림': {summary:'적극적으로 나아갈 때입니다. 좋은 기세를 타고 전진하면 성과가 따라옵니다.', advice:'기세가 오른 지금 일의 순서를 먼저 적고 첫 번째부터 밀고 가십시오.'},
     '풍지관': {summary:'멀리 내다보고 관찰하는 시기입니다. 서두르지 말고 상황을 정확히 분석하십시오.', advice:'사소한 것에 집착하지 말고 큰 그림을 보십시오.'},
     '화뢰서합': {summary:'가로막힌 것을 깨부수고 출구를 찾는 운입니다. 결단이 필요한 시기입니다.', advice:'우물쭈물하지 말고 과감하게 결단을 내리십시오.'},
     '산화비': {summary:'아름다운 문채(文彩)로 빛나는 운입니다. 겉모습보다 내실을 갖추면 진정한 빛을 발합니다.', advice:'꾸밈보다 본질에 집중하십시오.'},
@@ -84,7 +84,7 @@
     '산택손': {summary:'자신을 줄여 타인에게 덕을 베풀면 결국 자신에게 돌아오는 운입니다.', advice:'지금은 줄이고 덜어낼 때입니다. 욕심을 비우면 더 큰 것이 옵니다.'},
     '풍뢰익': {summary:'이익을 나누고 베푸는 운입니다. 윗사람이 희생하면 아랫사람이 득을 봅니다.', advice:'도움이 필요한 곳에 손을 내미십시오.'},
     '택천쾌': {summary:'소인의 세력을 몰아내는 결단의 운입니다. 악습과 구태를 과감하게 끊어낼 때입니다.', advice:'결단에 앞서 도덕적 명분을 먼저 세우십시오.'},
-    '천풍구': {summary:'아래에서 뻗어오르는 새로운 기운과의 만남의 운입니다. 뜻밖의 인연이나 기회가 찾아옵니다.', advice:'첫 만남의 인연을 가벼이 여기지 마십시오.'},
+    '천풍구': {summary:'아래에서 음 하나가 올라와 다섯 양을 만나는 괘입니다. 작게 들어온 하나가 판을 흔듭니다.', advice:'끌려도 바로 손잡지 마십시오. 먼저 그 사람과 그 제안이 무엇을 바라는지 보십시오.'},
     '택지췌': {summary:'사람과 물자가 한 곳으로 모이는 운입니다. 결집하고 뭉칠 때입니다.', advice:'모임의 중심에서 공정하고 중립적인 역할을 하십시오.'},
     '지풍승': {summary:'씨앗이 땅속을 뚫고 올라오듯 서서히 상승하는 운입니다.', advice:'조급함을 버리고 한 걸음씩 꾸준히 나아가십시오.'},
     '택수곤': {summary:'연못의 물이 땅 아래로 새어 나간 운입니다. 비었음을 인정하는 사람이 가장 먼저 새 물길을 찾습니다.', advice:'하던 일 하나를 덜어낼 수 있는지 살펴보고, 혼자 맡기 어려운 몫은 구체적으로 도움을 청하세요.'},
@@ -157,32 +157,80 @@
   }
 
   /* ── 질문 분석 → 맞춤 동양 지혜 ── */
-  function _analyzeQuestion(qStr) {
+  /* ── 괘마다 나아감·멈춤 (2026-12-19) ──
+     예전에는 상괘 하나로 정해서 '물러날 때'인 천산둔(遯)이 '나아감'이 됐다. 괘사(卦辭)를 기준으로 가른다.
+     利有攸往·利涉大川·元亨처럼 길을 나서라는 말이 중심이면 나아감, 勿用有攸往·不利有攸往·止·需(기다림)·困·蹇처럼
+     나서지 말라는 말이 중심이면 멈춤이다. 아래는 멈춤 괘의 문왕 번호다. */
+  var HOLD_HEXAGRAMS = [2, 3, 4, 5, 6, 9, 12, 15, 20, 23, 25, 27, 29, 33, 36, 37, 38, 39, 44, 47, 48, 52, 54, 56, 60, 62, 63, 64];
+  function _hexAdvances(no) { return HOLD_HEXAGRAMS.indexOf(no) < 0; }
+
+  /* ── 효(爻): 아래에서 위로 여섯 자리 ── */
+  var LINE_PLACE = ['첫째 효', '둘째 효', '셋째 효', '넷째 효', '다섯째 효', '맨 위 효'];
+  var LINE_ROLE = [
+    '일이 막 싹트는 맨 아래 자리',
+    '안에서 중심을 잡는 자리',
+    '아래 괘의 끝, 문턱에 선 위태로운 자리',
+    '윗자리 가까이에서 조심스럽게 움직이는 자리',
+    '판을 이끄는 주인의 자리',
+    '일이 끝에 닿아 지나치기 쉬운 자리'
+  ];
+  // TRIGRAMS 순서(건·태·리·진·손·감·간·곤)의 세 효, 아래부터. 1 = 양효, 0 = 음효.
+  function _trigramLines(idx) { var v = 7 - idx; return [(v >> 2) & 1, (v >> 1) & 1, v & 1]; }
+  function _trigramIndex(lines) { return 7 - (lines[0] * 4 + lines[1] * 2 + lines[2]); }
+
+  function _tcJosa(word, withBatchim, withoutBatchim) {
+    var code = String(word || '').slice(-1).charCodeAt(0);
+    var last = code >= 0xAC00 && code <= 0xD7A3 ? (code - 0xAC00) % 28 : 0;
+    if (withBatchim === '으로' && last === 8) return withoutBatchim;
+    return last ? withBatchim : withoutBatchim;
+  }
+
+  // 주희(朱熹)의 변효 읽는 법: 변효가 셋 이하면 본괘, 넷 이상이면 지괘가 점의 중심이다.
+  function _governingHex(cast, hexName) {
+    return cast.moving.length >= 4 ? { name: cast.toName, no: cast.toNo, isTo: true } : { name: hexName, no: cast.no, isTo: false };
+  }
+
+  /* ── 질문 분석 → 뽑은 괘로 답하기 ──
+     예전에는 주제마다 정해 둔 괘(연애는 늘 함괘)로 답해서 뽑은 괘와 무관했다. 이제 주제만 가르고 답은 뽑은 괘가 한다.
+     '일' 한 글자는 '내일'에도 걸려서 뺐다. */
+  var QUESTION_TOPICS = [
+    { pat: /연애|사랑|남자|여자|이성|결혼|헤어|관계|재회|고백|짝사랑/, keyword: '💕 연애·관계', label: '마음의',
+      go: '마음을 한 문장으로 먼저 전하고, 답은 재촉하지 말고 다음 만남 약속까지만 잡으십시오.',
+      hold: '이번 주에는 결론을 내지 말고, 상대의 말과 행동이 같은지 한 가지만 지켜보십시오.' },
+    { pat: /직장|취업|이직|회사|업무|사업|커리어|직업|일자리|승진|프로젝트/, keyword: '💼 진로·커리어', label: '일의',
+      go: '옮기거나 맡고 싶은 자리 하나를 정해 이번 주 안에 지원서나 제안서를 내십시오.',
+      hold: '지금 자리에서 끝낼 일 하나를 마무리하고, 움직일 날짜는 그 뒤에 정하십시오.' },
+    { pat: /돈|투자|재물|수입|빚|부동산|주식|재테크/, keyword: '💰 재물·돈', label: '재물의',
+      go: '들어갈 돈의 상한을 먼저 적고 그 안에서만 움직이십시오.',
+      hold: '이번 달에는 새로 들이지 말고 새는 지출 하나부터 막으십시오.' },
+    { pat: /건강|병|아프|몸|다이어트|운동/, keyword: '⚕️ 몸과 마음', label: '몸의',
+      go: '미뤄 둔 검진이나 운동 하나를 오늘 날짜로 잡으십시오.',
+      hold: '무리한 계획을 세우지 말고 오늘은 잠과 끼니부터 제때 챙기십시오.' },
+    { pat: /시험|합격|공부|성적|대학|고시|자격증|수능/, keyword: '📚 학업·시험', label: '시험의',
+      go: '시험 날짜까지 남은 범위를 주 단위로 나누고 오늘 첫 칸을 채우십시오.',
+      hold: '새 문제집을 늘리지 말고 틀린 문제 다섯 개만 다시 푸십시오.' },
+    { pat: /이사|여행|이민|이동|해외|유학/, keyword: '✈️ 이동·변화', label: '떠남의',
+      go: '갈 곳과 날짜를 정하고 꼭 필요한 짐만 챙기십시오.',
+      hold: '떠나는 날을 서두르지 말고 머물 곳과 드는 돈부터 확인하십시오.' }
+  ];
+
+  function _analyzeQuestion(qStr, cast, hexName) {
     if (!qStr) return null;
     var q = qStr.toLowerCase();
-    var keyword = null;
-    var advice = '';
-    if (/연애|사랑|남자|여자|이성|결혼|헤어|관계/.test(q)) {
-      keyword = '💕 연애·관계';
-      advice = '함(咸)괘는 산 위에 연못이 놓여 두 기운이 서로 스미는 모습입니다. 마음은 밀어붙일 때가 아니라 <strong>먼저 비워 둔 자리로</strong> 들어옵니다. 상대의 속을 짐작으로 채울수록 길이 좁아집니다. 이렇게 하면 도움이 됩니다. 오늘 상대에게 묻고 싶은 것 하나를 골라 짧게 묻고, 답이 올 때까지 다른 말을 덧붙이지 마십시오.';
-    } else if (/직장|취업|이직|회사|업무|사업|커리어|일|직업/.test(q)) {
-      keyword = '💼 진로·커리어';
-      advice = '건(乾)괘의 첫 자리에는 물에 잠긴 용이 있습니다. 힘이 없어서가 아니라 <strong>뛰어오를 물길을 고르는 중</strong>입니다. 자리가 열리지 않는 동안 남의 속도를 따라가면 힘이 흩어집니다. 이렇게 하면 도움이 됩니다. 가고 싶은 자리가 요구하는 일 세 가지를 적고, 그중 빠진 것 하나를 이번 주에 채우십시오.';
-    } else if (/돈|투자|재물|수입|빚|부동산|주식/.test(q)) {
-      keyword = '💰 재물·돈';
-      advice = '곤(坤)괘는 두터운 땅이 만물을 싣는 모습입니다. 재물은 좇는 발걸음보다 <strong>담을 그릇이 넓은 쪽</strong>으로 모입니다. 급히 불리려는 마음이 앞서면 그릇에 금이 갑니다. 이렇게 하면 도움이 됩니다. 이번 달에 나간 돈을 꼭 쓸 돈과 새어 나간 돈 둘로 나누어 적고, 새는 구멍 하나를 막으십시오.';
-    } else if (/건강|병|아프|몸|다이어트|운동/.test(q)) {
-      keyword = '⚕️ 몸과 마음';
-      advice = '이(頤)괘는 위턱과 아래턱이 맞물려 먹고 말하는 모습입니다. <strong>무엇을 들이고 무엇을 내보내는가</strong>가 몸의 길을 정합니다. 이렇게 하면 도움이 됩니다. 오늘 한 끼는 천천히 먹고, 잠들기 한 시간 전에는 화면을 끄십시오. 아픈 곳이 있으면 병원에서 먼저 살피십시오.';
-    } else if (/시험|합격|공부|성적|대학|고시/.test(q)) {
-      keyword = '📚 학업·시험';
-      advice = '몽(蒙)괘는 산 아래에서 처음 솟는 샘입니다. 샘은 길을 몰라 헤매도 <strong>멈추지 않아서</strong> 강이 됩니다. 모르는 것을 덮어 두면 그 자리에서 물이 고입니다. 이렇게 하면 도움이 됩니다. 틀린 문제 다섯 개만 골라 왜 틀렸는지 한 줄씩 적고, 막힌 것은 오늘 안에 물으십시오.';
-    } else if (/이사|여행|이민|이동|해외/.test(q)) {
-      keyword = '✈️ 이동·변화';
-      advice = '려(旅)괘는 산 위의 불이 옮겨 붙듯 길 위에 선 나그네입니다. 낯선 땅에서는 <strong>가볍게 들고 바르게 처신하는 사람</strong>이 환영받습니다. 짐을 다 안고 가려 하면 길이 무거워집니다. 이렇게 하면 도움이 됩니다. 가져갈 것과 두고 갈 것을 먼저 나누고, 도착해서 처음 도움을 청할 사람 한 명을 정하십시오.';
+    var topic = null;
+    for (var ti = 0; ti < QUESTION_TOPICS.length; ti++) {
+      if (QUESTION_TOPICS[ti].pat.test(q)) { topic = QUESTION_TOPICS[ti]; break; }
     }
-    if (!keyword) return null;
-    return {keyword: keyword, advice: advice};
+    if (!topic) return null;
+    var gov = _governingHex(cast, hexName);
+    var go = _hexAdvances(gov.no);
+    var govWisdom = HEXAGRAM_WISDOM[gov.name];
+    var advice = '<strong>' + gov.name + '</strong>' + _tcJosa(gov.name, '은', '는') + ' 이 ' + topic.label + ' 물음에 <strong>'
+      + (go ? '나아가라' : '멈춰 지키라') + '</strong>고 답합니다. '
+      // 본괘의 조언은 대성괘 칸에 이미 있다. 지괘가 중심일 때만 그 조언을 잇는다.
+      + (gov.isTo && govWisdom ? govWisdom.advice + ' ' : '')
+      + '이렇게 하면 도움이 됩니다. ' + (go ? topic.go : topic.hold);
+    return {keyword: topic.keyword, advice: advice};
   }
 
   /* ── Canvas 균열 알고리즘 ── */
@@ -605,10 +653,18 @@
       advice: '음양(陰陽)의 균형을 잃지 않는 것이 지혜입니다.'
     };
 
-    var qAnalysis = _analyzeQuestion(qStr);
+    // 여섯 효(아래→위)와 변효. 효마다 노양·노음(변효)이 될 확률은 1/4 이다. 세 동전 법과 같아서 본괘는 64괘가 고르게 나온다.
+    var hexLines = _trigramLines(dnIdx).concat(_trigramLines(upIdx));
+    var moving = [];
+    for (var li = 0; li < 6; li++) { if (rng2() < 0.25) moving.push(li); }
+    var toLines = hexLines.map(function(v, i) { return moving.indexOf(i) > -1 ? 1 - v : v; });
+    var toIdx = HEXAGRAM_NUMBERS[_trigramIndex(toLines.slice(3))][_trigramIndex(toLines.slice(0, 3))] - 1;
+    var cast = { no: hexIdx + 1, lines: hexLines, moving: moving, toNo: toIdx + 1, toName: HEXAGRAM_NAMES[toIdx], toChar: String.fromCharCode(0x4DC0 + toIdx) };
+
+    var qAnalysis = _analyzeQuestion(qStr, cast, hexName);
 
     setTimeout(function() {
-      _renderResult(upper, lower, hexChar, hexName, wisdom, qStr, qAnalysis);
+      _renderResult(upper, lower, hexChar, hexName, wisdom, qStr, qAnalysis, cast);
     }, 600);
   }
 
@@ -629,7 +685,7 @@
     });
   }
 
-  function _renderResult(upper, lower, hexChar, hexName, wisdom, qStr, qAnalysis) {
+  function _renderResult(upper, lower, hexChar, hexName, wisdom, qStr, qAnalysis, cast) {
     var resultEl = _tcEl('tcResult');
     if (!resultEl) return;
 
@@ -653,13 +709,16 @@
     }
     var echoText = '<strong style="color:#f5d060;">\'' + (qStr || echoHit.word) + '\'</strong> — ' + echoHit.image;
 
-    // ── Section 3: 나아감/멈춤 방향 판별 ──
-    var advanceElems = ['하늘','우레','불','연못'];
-    var isAdvance = advanceElems.indexOf(upper.elem) > -1;
+    // ── Section 3: 나아감/멈춤 방향 판별 — 괘사 기준(HOLD_HEXAGRAMS) ──
+    var gov = _governingHex(cast, hexName);
+    var isAdvance = _hexAdvances(gov.no);
+    var govStrong = '<strong style="color:' + (isAdvance ? '#f5d060' : '#82ccdd') + ';">' + gov.name + '</strong>';
+    var govLead = (gov.isTo ? '변효가 넷 이상이라 이 점은 지괘 ' + govStrong + _tcJosa(gov.name, '으로', '로') + ' 읽습니다. ' : '')
+      + govStrong + _tcJosa(gov.name, '은', '는');
     var biStrategy = isAdvance
-      ? '겉에 선 <strong style="color:#f5d060;">' + upper.elem + '</strong>의 기운은 <strong style="color:#f5d060;">나아감</strong>입니다. 당신은 벌써 한 발을 내디뎠습니다. 이 힘은 앞에서 받은 괘의 가르침을 따라 쓸 때 온전히 당신 것이 됩니다.'
-      : '겉에 선 <strong style="color:#82ccdd;">' + upper.elem + '</strong>의 기운은 <strong style="color:#82ccdd;">멈춤</strong>입니다. 멈춤은 물러남이 아니라 힘을 모으는 일입니다. 지금 고른 한 자리가 다음 걸음의 발판이 됩니다.';
-    // 아래에서 받치는 하괘마다 오늘 할 일 하나. 동효(변효)는 뽑지 않으므로 변효라고 부르지 않는다.
+      ? govLead + ' <strong style="color:#f5d060;">나아감</strong>의 괘입니다. 괘의 말이 길을 나서라고 합니다. 이 힘은 앞에서 받은 괘의 가르침을 따라 쓸 때 온전히 당신 것이 됩니다.'
+      : govLead + ' <strong style="color:#82ccdd;">멈춤</strong>의 괘입니다. 괘의 말이 지금은 크게 벌이지 말라고 합니다. 멈춤은 물러남이 아니라 힘을 모으는 일입니다. 지금 고른 한 자리가 다음 걸음의 발판이 됩니다.';
+    // 아래에서 받치는 하괘마다 오늘 할 일 하나.
     var lowerAction = {
       '하늘': '끝낼 날짜를 먼저 적고 첫 단추 하나를 오늘 끼우십시오.',
       '연못': '고마웠던 사람 한 명에게 오늘 먼저 말을 거십시오.',
@@ -670,7 +729,20 @@
       '산': '새로 들어온 일 하나를 거절하고 하던 일을 끝내십시오.',
       '땅': '곁에서 묵묵히 도운 사람의 몫을 먼저 챙기십시오.'
     }[lower.elem];
-    var changingNote = '<strong>안에서 받치는 힘:</strong> 하괘의 <span style="color:#e2b14e;">' + lower.elem + '</span> — ' + lower.nat + '. 이 힘이 아래에서 당신을 받치고 있습니다. 이렇게 하면 도움이 됩니다. ' + lowerAction;
+    // 움직이는 효(변효)와 넘어가는 괘(지괘). 효사 원문은 싣지 않고 효의 자리와 지괘의 뜻으로 읽는다.
+    var movingNote;
+    if (!cast.moving.length) {
+      movingNote = '<strong>움직이는 효:</strong> 여섯 효가 모두 고요합니다. 다른 괘로 넘어가지 않으니 ' + hexName + '의 뜻이 그대로 답입니다.';
+    } else {
+      var toWisdom = HEXAGRAM_WISDOM[cast.toName];
+      var focusLine = cast.moving.length <= 2 ? cast.moving[cast.moving.length - 1] : -1;
+      movingNote = '<strong>움직이는 효:</strong> ' + cast.moving.map(function(i) { return LINE_PLACE[i]; }).join('·') + '가 움직여 <strong>'
+        + cast.toName + '</strong>' + _tcJosa(cast.toName, '으로', '로') + ' 넘어갑니다. '
+        + (focusLine > -1 ? LINE_PLACE[focusLine] + '는 ' + LINE_ROLE[focusLine] + '입니다. 일은 그 자리에서 갈립니다. ' : '')
+        + (cast.moving.length >= 4 ? '변효가 많아 넘어간 괘가 중심이고, 본괘는 지나가는 지금입니다. ' : '본괘가 중심이고, 넘어가는 괘는 일이 닿을 끝입니다. ')
+        + (toWisdom ? cast.toName + ': ' + toWisdom.summary : '');
+    }
+    var changingNote = movingNote + ' <br><br>' + '<strong>안에서 받치는 힘:</strong> 하괘의 <span style="color:#e2b14e;">' + lower.elem + '</span> — ' + lower.nat + '. 이 힘이 아래에서 당신을 받치고 있습니다. 이렇게 하면 도움이 됩니다. ' + lowerAction;
 
     // ── Section 4: 격언 (괘 이름 기반 결정론적 선택) ──
     var aphorisms = [
@@ -716,6 +788,7 @@
       '대성괘: ' + hexName,
       '상괘(현재의 표면): ' + upper.name + ' ' + upper.sym + ' — ' + upper.nat + ' / ' + upper.elem,
       '하괘(내면의 뿌리): ' + lower.name + ' ' + lower.sym + ' — ' + lower.nat + ' / ' + lower.elem,
+      '변효: ' + (cast.moving.length ? cast.moving.map(function(i) { return LINE_PLACE[i]; }).join('·') + ' → 지괘 ' + cast.toName : '없음(본괘 그대로)'),
       '괘의 핵심: ' + wisdom.summary,
       '전해진 조언: ' + wisdom.advice,
       '',

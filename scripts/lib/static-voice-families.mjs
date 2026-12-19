@@ -281,8 +281,9 @@ const bracketChapters = (text, intro, roles = {}) => String(text).split(/\n(?=\[
 });
 
 function ifa({ left = 4, right = 9, category = 'love' } = {}) {
-  const engine = runSlice('public/ifa-oracle.html', ['const O = [', 'async function cast(){'], ['getInterp', 'CATEGORY_META', 'setBits:(value)=>{bits=value}']);
-  engine.setBits([left, right].flatMap((pillar) => [0, 1, 2, 3].map((i) => (pillar >> i) & 1)));
+  const engine = runSlice('public/ifa-oracle.html', ['const O = [', 'async function cast(){'], ['getInterp', 'CATEGORY_META', 'ODU_MARKS', 'setBits:(value)=>{bits=value}']);
+  // 두 다리의 표식은 그 오두의 전통 무늬다(0 = 홑표식, 1 = 겹표식).
+  engine.setBits([...engine.ODU_MARKS[left], ...engine.ODU_MARKS[right]].map(Number));
   return { question: '이 사람과의 관계는 어디로 가나요?', chapters: bracketChapters(engine.getInterp(left, right, category), '이파의 신탁') };
 }
 

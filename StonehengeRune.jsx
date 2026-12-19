@@ -22,7 +22,7 @@ const RUNES_DATA = [
   { id: "nauthiz", name: "Nauthiz", symbol: "ᚾ", meaning_upright: "필요, 결핍, 제약. 지금의 부족함이 미래의 강함을 만듭니다. 인내의 시간입니다.", meaning_reversed: "강박, 불안, 외부 압박. 욕망을 좇지 말고 진정으로 필요한 것을 분별하세요.", isSymmetric: false },
   { id: "isa", name: "Isa", symbol: "ᛁ", meaning_upright: "얼음, 정체, 내면 집중. 모든 것이 멈춘 듯 느껴집니다. 지금은 행동보다 성찰의 시간입니다.", meaning_reversed: null, isSymmetric: true },
   { id: "jera", name: "Jera", symbol: "ᛃ", meaning_upright: "수확, 순환, 정당한 보상. 심은 대로 거두는 시간입니다. 그동안의 노력이 결실을 맺습니다.", meaning_reversed: null, isSymmetric: true },
-  { id: "eihwaz", name: "Eihwaz", symbol: "ᛇ", meaning_upright: "주목나무, 죽음과 재생, 인내. 끝과 시작의 경계에 서 있습니다. 변화를 두려워 말고 통과하세요.", meaning_reversed: "혼란, 약함, 방해. 현재의 장애물은 더 큰 성장을 위한 관문입니다.", isSymmetric: false },
+  { id: "eihwaz", name: "Eihwaz", symbol: "ᛇ", meaning_upright: "주목나무, 죽음과 재생, 인내. 끝과 시작의 경계에 서 있습니다. 변화를 두려워 말고 통과하세요.", meaning_reversed: null, isSymmetric: true },
   { id: "perthro", name: "Perthro", symbol: "ᛈ", meaning_upright: "신비, 운명의 컵, 잠재성. 운명의 주사위가 던져졌습니다. 감춰 둔 비밀이 밝혀집니다.", meaning_reversed: "불확실성, 중독, 집착. 운명에 지나치게 의존하지 말고 스스로의 선택을 신뢰하세요.", isSymmetric: false },
   { id: "algiz", name: "Algiz", symbol: "ᛉ", meaning_upright: "보호, 사슴뿔, 신성한 방패. 강력한 수호 에너지가 주변을 감쌉니다. 직관을 믿으세요.", meaning_reversed: "무방비, 취약성. 지금은 경계가 필요합니다. 에너지 흡혈귀를 조심하세요.", isSymmetric: false },
   { id: "sowilo", name: "Sowilo", symbol: "ᛊ", meaning_upright: "태양, 승리, 생명력. 찬란한 태양 에너지가 당신 편입니다. 목표를 향해 당당히 나아가세요.", meaning_reversed: null, isSymmetric: true },
@@ -85,13 +85,14 @@ function useRuneDraw() {
 const SPREAD_OPTIONS = [
   { count: 1, rune: "ᚢ", name: "1-룬", desc: "오늘의 조언", costCoins: 10 },
   { count: 3, rune: "ᚦ", name: "3-룬 · 노른의 예언", desc: "과거 · 현재 · 미래", costCoins: 10 },
-  { count: 5, rune: "ᛃ", name: "5-룬 · 심층 해석", desc: "성향 + 주의 포인트 포함", costCoins: 10 },
+  { count: 5, rune: "ᛃ", name: "5-룬 · 심층 해석", desc: "꺼내 쓸 힘 + 주의 포인트 포함", costCoins: 10 },
   { count: 12, rune: "ᛞ", name: "12-룬 · 연간 대점", desc: "1년 종합 흐름", costCoins: 10 },
 ];
 
 const SPREAD_LABELS = {
   3: ["과거 · Urd", "현재 · Verdandi", "미래 · Skuld"],
-  5: ["과거의 흐름", "현재의 상태", "다가올 미래", "타고난 성향", "조심해야 할 부분"],
+  // 넷째 자리는 무작위로 뽑은 돌이라 타고난 천성을 단정하지 않는다. 지금 손에 쥔 힘을 읽는다(2026-12-19).
+  5: ["과거의 흐름", "현재의 상태", "다가올 미래", "지금 꺼내 쓸 힘", "조심해야 할 부분"],
   12: [
     "1월", "2월", "3월", "4월", "5월", "6월",
     "7월", "8월", "9월", "10월", "11월", "12월",
@@ -529,11 +530,34 @@ function isRuneReversed(rune) {
   return Boolean(rune.isReversed && !rune.isSymmetric);
 }
 
+// 정방향이어도 판을 멈추게 하는 돌. 이사(얼음)·하갈라즈(우박)는 뒤집히지 않고, 나우티즈(결핍)는 바로 서도 제약이다.
+// 예전에는 정·역만 보아서 이 돌들이 늘 "크게 움직일 달"·"문이 열리는 달"이 됐다(2026-12-19 정정).
+const STILL_RUNES = Object.freeze({
+  isa: { month: "얼어붙는 달입니다.", line: "새로 벌이지 말고 하던 일만 지키세요." },
+  hagalaz: { month: "막을 수 없는 일이 판을 깨는 달입니다.", line: "걷어낼 것부터 고르세요." },
+  nauthiz: { month: "모자람이 드러나는 달입니다.", line: "꼭 필요한 것 하나만 남기고 나머지는 미루세요." },
+});
+
+// 돌 하나의 자세: open(밖으로 펼침) · still(멈춰 지킴) · mend(뒤집혀 손볼 곳).
+function runeStance(rune) {
+  if (isRuneReversed(rune)) return "mend";
+  return Object.hasOwn(STILL_RUNES, rune.id) ? "still" : "open";
+}
+
 // 같은 룬도 놓인 자리마다 답이 다르다. 자리 이름과 뽑힌 방향만으로 그 자리의 결론을 먼저 말한다.
 function readRunePosition(rune, positionLabel) {
   const label = String(positionLabel || "");
   const { axis, actionUpright, actionReversed } = getRuneGuide(rune.id);
   const reversed = isRuneReversed(rune);
+  const still = runeStance(rune) === "still" ? STILL_RUNES[rune.id] : null;
+  if (still) {
+    if (/과거/.test(label)) return `지나온 길에서 '${axis}'의 돌이 한 번 판을 멈춰 세웠습니다. 그때 멈춘 자리가 지금 일의 바탕입니다.`;
+    if (/미래/.test(label)) return `앞길에 '${axis}'의 돌이 놓였습니다. 밀고 나갈 때가 아닙니다. ${still.line}`;
+    if (/꺼내 쓸 힘/.test(label)) return `지금 꺼내 쓸 힘은 '${axis}'입니다. 밀어붙이는 힘이 아니라 버티고 가려내는 힘이니, 서두르지 않는 쪽에 쓰세요.`;
+    if (/조심/.test(label)) return `조심할 곳은 '${axis}'입니다. 이 자리에서 속도를 올리면 판이 깨집니다. 이렇게 하면 도움이 됩니다. ${still.line}`;
+    if (/월$/.test(label)) return `${still.month} ${still.line}`;
+    return `지금 판은 '${axis}'에 걸려 있습니다. ${still.line}`;
+  }
   if (/과거/.test(label)) {
     return reversed
       ? `지나온 길에서 '${axis}'의 자리가 한 번 꺾였고, 그때 매듭짓지 못한 일이 지금까지 따라왔습니다.`
@@ -544,10 +568,10 @@ function readRunePosition(rune, positionLabel) {
       ? `다음 문턱은 '${axis}'에서 나타납니다. 지금 미리 손보면 그 문턱은 낮아집니다.`
       : `앞길은 '${axis}' 쪽으로 열립니다. 문이 열릴 때 바로 들어설 준비를 지금 시작하세요.`;
   }
-  if (/성향/.test(label)) {
+  if (/꺼내 쓸 힘/.test(label)) {
     return reversed
-      ? `당신은 '${runeJosa(axis, "'을", "'를")} 안에 품고 겉으로 잘 드러내지 않는 사람입니다. 꺼내 쓰는 연습이 곧 당신의 성장입니다.`
-      : `당신은 '${runeJosa(axis, "'을", "'를")} 타고난 사람입니다. 애쓰지 않아도 주변이 먼저 알아봅니다.`;
+      ? `'${axis}'의 힘이 지금 안으로 접혀 있습니다. 쥐고만 있으면 쓰이지 않으니, 작은 일 하나에 먼저 꺼내 쓰세요.`
+      : `지금 꺼내 쓸 힘은 '${axis}'입니다. 이미 손에 잡혀 있으니 이번 일에 바로 쓰세요.`;
   }
   if (/조심/.test(label)) {
     return reversed
@@ -571,6 +595,8 @@ function getDetailedReading(rune, positionLabel, copy) {
   const directionLabel = getRuneDirectionLabel(rune);
   const intro = rune.isSymmetric
     ? `${rune.name} 룬은 뒤집혀도 모양이 같습니다. 그래서 '${guide.axis}'의 뜻이 흐려지지 않고 곧게 전해집니다.`
+    : runeStance(rune) === "still"
+    ? `${directionLabel}으로 나온 ${rune.name} 룬은 '${guide.axis}'의 돌입니다. 밀고 나갈 길보다 멈춰 가려낼 곳을 가리킵니다.`
     : `${directionLabel}으로 나온 ${rune.name} 룬은 '${guide.axis}'의 힘을 ${isReversed ? "안으로 접어, 먼저 손볼 곳을 가리킵니다" : "밖으로 펼쳐, 나아갈 길을 비춥니다"}.`;
 
   return {
@@ -602,10 +628,30 @@ function getQuarterTone(score) {
 }
 
 // 뽑힌 룬들의 정·역 비율을 한 문단의 흐름 서사로 옮긴다(산술 카운트 → 사람 말투).
-function summarizeRuneBalance(uprightCount, reversedCount) {
+// stillNames: 정방향이어도 멈춤을 뜻하는 돌의 이름(STILL_RUNES). 순풍 판정에서 뺀다.
+function summarizeRuneBalance(uprightCount, reversedCount, stillNames = []) {
   const total = uprightCount + reversedCount;
   if (total === 0) return "";
-  if (total === 1) return reversedCount ? "오늘은 벌이는 날이 아니라 바로잡는 날입니다." : "당신이 물은 일의 답은 이 돌 안에 있습니다.";
+  const stillCount = stillNames.length;
+  if (total === 1) {
+    if (stillCount) return "오늘은 벌이는 날이 아니라 멈춰 지키는 날입니다.";
+    return reversedCount ? "오늘은 벌이는 날이 아니라 바로잡는 날입니다." : "당신이 물은 일의 답은 이 돌 안에 있습니다.";
+  }
+  if (stillCount) {
+    const openCount = uprightCount - stillCount;
+    const stillNote = `${stillNames.join("·")}의 자리만큼은 밀지 말고 지키세요.`;
+    if (openCount === 0) {
+      return "펼쳐진 돌이 모두 멈춤과 정비를 가리킵니다. 새로 벌이기보다 가진 것을 지키고 어긋난 곳부터 손보세요.";
+    }
+    const heldRatio = (reversedCount + stillCount) / total;
+    if (heldRatio >= 0.6) {
+      return `멈춤과 역방향의 돌이 우세합니다. 확장보다 정비가 필요한 국면이니, 전진 욕심을 잠시 내려놓으세요. ${stillNote}`;
+    }
+    if (heldRatio <= 0.4) {
+      return `곧게 선 돌이 우세합니다. 준비된 일은 미루지 말고 이 기세를 활용하세요. 다만 ${stillNote}`;
+    }
+    return `밀 곳과 멈출 곳이 맞물려 있습니다. 한 가지 태도로 밀어붙이기보다 자리마다 다르게 움직이세요. ${stillNote}`;
+  }
   if (reversedCount === 0) {
     return "펼쳐진 룬이 모두 정방향으로 곧게 섰습니다. 물길이 당신 쪽으로 흐르는 때이니 밀고 나가세요. 지금은 실행이 곧 성과입니다.";
   }
@@ -647,25 +693,26 @@ function summarizeRuneAxes(drawnRunes) {
 // 순서가 있는 배열(과거→현재→미래 등)에서 인접 자리의 정·역 전환을 읽어 회복/점검의 결을 잡아준다.
 function summarizeRuneTransitions(drawnRunes, labels) {
   if (drawnRunes.length === 12) {
-    const months = (reversed) => drawnRunes.map((rune, idx) => (isRuneReversed(rune) === reversed ? labels[idx] : "")).filter(Boolean);
-    const open = months(false);
-    const mend = months(true);
-    if (!open.length || !mend.length) return [];
+    const months = (stance) => drawnRunes.map((rune, idx) => (runeStance(rune) === stance ? labels[idx] : "")).filter(Boolean);
+    const open = months("open");
+    const still = months("still");
+    const mend = months("mend");
+    if ([open, still, mend].filter((group) => group.length).length < 2) return [];
     return [
-      `크게 움직일 달은 ${open.join(", ")}입니다.`,
-      `어긋난 곳을 손볼 달은 ${mend.join(", ")}입니다.`,
-    ];
+      open.length ? `크게 움직일 달은 ${open.join(", ")}입니다.` : "",
+      still.length ? `멈춰 지킬 달은 ${still.join(", ")}입니다.` : "",
+      mend.length ? `어긋난 곳을 손볼 달은 ${mend.join(", ")}입니다.` : "",
+    ].filter(Boolean);
   }
   const notes = [];
   for (let i = 1; i < drawnRunes.length; i += 1) {
-    const prev = drawnRunes[i - 1];
-    const cur = drawnRunes[i];
-    const prevRev = prev.isReversed && !prev.isSymmetric;
-    const curRev = cur.isReversed && !cur.isSymmetric;
+    const prevStance = runeStance(drawnRunes[i - 1]);
+    const prevRev = prevStance !== "open";
+    const curRev = runeStance(drawnRunes[i]) !== "open";
     const prevLabel = labels[i - 1] || `${i}번째`;
     const curLabel = labels[i] || `${i + 1}번째`;
     if (prevRev && !curRev) {
-      notes.push(`${prevLabel} 자리에서 어긋난 것이 ${curLabel} 자리에서 풀립니다.`);
+      notes.push(`${prevLabel} 자리에서 ${prevStance === "still" ? "멈춘" : "어긋난"} 것이 ${curLabel} 자리에서 풀립니다.`);
     } else if (!prevRev && curRev) {
       notes.push(`${prevLabel} 자리의 순풍이 ${curLabel} 자리에서 한 번 잦아드니, 그 앞에서 속도를 줄이세요.`);
     }
@@ -681,9 +728,10 @@ function buildSpreadNarrative(drawnRunes) {
   const labels = SPREAD_LABELS[drawnRunes.length] || [];
   const transitions = summarizeRuneTransitions(drawnRunes, labels);
 
+  const stillNames = drawnRunes.filter((rune) => runeStance(rune) === "still").map((rune) => rune.name);
   const paragraphs = [
     summarizeRuneAxes(drawnRunes),
-    summarizeRuneBalance(uprightCount, reversedCount),
+    summarizeRuneBalance(uprightCount, reversedCount, stillNames),
   ];
   if (transitions.length) paragraphs.push(transitions.join(" "));
   return paragraphs.filter(Boolean);
@@ -751,9 +799,17 @@ function buildRuneAiQuestionPrompt({ drawnRunes, spread, spreadInsight }) {
 
 // 분기의 세 돌 가운데 어느 달이 바로 섰고 어느 달이 누웠는지를 그대로 말한다.
 function readRuneQuarter(chunk, startMonth) {
-  const months = (reversed) => chunk.map((rune, idx) => (isRuneReversed(rune) === reversed ? `${startMonth + idx}월` : "")).filter(Boolean);
-  const open = months(false);
-  const mend = months(true);
+  const months = (test) => chunk.map((rune, idx) => (test(runeStance(rune)) ? `${startMonth + idx}월` : "")).filter(Boolean);
+  const open = months((stance) => stance === "open");
+  const mend = months((stance) => stance === "mend");
+  const held = months((stance) => stance !== "open");
+  if (held.length > mend.length) {
+    // 멈춤의 돌이 섞인 분기. 바로 선 돌로 치지 않는다.
+    if (!open.length) return `${held.join(", ")}의 돌이 멈춤과 정비를 가리킵니다. 이 분기에는 새로 벌이지 말고 지출과 약속을 줄이세요.`;
+    return open.length > held.length
+      ? `${open.join(", ")}의 돌이 바로 섰습니다. 꾸준히 나아가되 ${held[0]}은 멈춰 지키는 데 쓰세요.`
+      : `${held.join(", ")}의 돌이 멈춤과 정비를 가리킵니다. 큰 결정은 문이 열린 ${open[0]}에 하세요.`;
+  }
   if (!mend.length) return `세 달의 돌이 모두 바로 섰습니다. 큰 일은 ${open[0]}부터 여세요.`;
   if (!open.length) return `세 달의 돌이 모두 누웠습니다. ${mend[0]}부터 지출과 약속을 줄이고 힘을 모으세요.`;
   return open.length > mend.length
@@ -789,7 +845,7 @@ function buildSpreadInsight(drawnRunes, spread) {
   if (spread === 12) {
     const quarters = [0, 1, 2, 3].map((idx) => {
       const chunk = drawnRunes.slice(idx * 3, idx * 3 + 3);
-      const score = chunk.reduce((acc, rune) => acc + (isRuneReversed(rune) ? -1 : 1), 0);
+      const score = chunk.reduce((acc, rune) => acc + (runeStance(rune) === "open" ? 1 : -1), 0);
       return `${idx + 1}분기: ${getQuarterTone(score)} · ${readRuneQuarter(chunk, idx * 3 + 1)}`;
     });
     return {
