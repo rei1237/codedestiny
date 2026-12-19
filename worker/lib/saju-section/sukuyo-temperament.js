@@ -96,3 +96,33 @@ export function sukuyoPairTemperamentHtml(mine, partner, { myTitle = "나의 타
     + sukuyoTemperamentHtml(a, { title: same ? "두 사람의 타고난 결" : myTitle })
     + (same ? "" : sukuyoTemperamentHtml(b, { title: partnerTitle })) + "</div>";
 }
+
+// 원고의 약점 문장은 장점 뒤에 이어 읽도록 이음말로 시작하기도 한다. 따로 한 문장으로 쓸 때는 떼어 낸다.
+const bare = (line) => String(line || "").replace(/^(?:대신|하지만|그런데|다만|그러면서도) /u, "");
+const copula = (word) => {
+  const code = String(word).charCodeAt(String(word).length - 1) - 0xac00;
+  return code >= 0 && code <= 11171 && code % 28 ? "이에요" : "예요";
+};
+
+/**
+ * 인연 도감 4판에서 상대 숙(target)이 "관계에서 어떤 사람인가"를 말하는 네 칸(3-3c2).
+ * 옛 손필사 표(js/saju-engine-tarot-sukuyo-quantum.js SY_MANSION_COMPAT_OVERRIDES)는 危 "위기 앞 용기"·昴 "돌보는 눈"·
+ * 胃 "자원 관리"·軫 "매듭" 같은 오독을 담고 있었고, 1~3판을 산 사람의 글이라 고치지 않는다. 4판은 같은 칸을 숙요 성향 원고 한 벌에서 채운다.
+ *  - relationalNature: 대표 성향 이름과 장면, loveAsPartner: 사랑의 주제 문장, conflictStyle: 약점, bondAdvice: 속마음(바라는 것).
+ * 원고가 없으면 null 이고, 도감은 옛 칸으로 그린다(거부하지 않는다).
+ * @returns {null | { relationalNature: string, loveAsPartner: string, conflictStyle: string, bondAdvice: string }}
+ */
+export function sukuyoCompatPartnerText(index) {
+  const mansion = sukuyoMansionByIndex(index);
+  const head = mansion ? profileOf(mansion)?.headline : null;
+  if (!head?.label) return null;
+  const need = String(head.need?.[0] || "").replace(/[.。]$/u, "");
+  // 상대를 말하는 칸이라 원고의 "내 ~"는 "자기 ~"로 읽는다(따옴표 안 속마음은 그대로 둔다).
+  const third = (line) => String(line || "").replace(/(^|\s)내 /gu, "$1자기 ");
+  return {
+    relationalNature: [`'${head.label}'${copula(head.label)}.`, third(head.scene?.[0])].filter(Boolean).join(" "),
+    loveAsPartner: third(head.topics?.love?.line),
+    conflictStyle: third(bare(head.weakness?.[0])),
+    bondAdvice: need ? `속으로는 “${need}” 하는 마음이 커요.` : "",
+  };
+}

@@ -8397,6 +8397,12 @@ function syCompatOverrideByIndex(index, key) {
   var idx = Number(index);
   if (!Number.isFinite(idx)) return '';
   idx = ((Math.floor(idx) % 27) + 27) % 27;
+  // 4판(한국어) 인연 도감: 서버(worker/lib/saju-section/report.js)가 숙요 성향 원고 한 벌로 만든 칸을 넣어 줄 때만 쓴다(3-3c2).
+  // 이 표의 옛 글(危·昴·胃·軫 오독)은 1~3판을 산 사람의 글이라 그대로 둔다. 셸은 이 함수를 넣지 않는다 — 인연 레이더 1~3판 재열람이 글자까지 같다.
+  if (typeof window !== 'undefined' && typeof window.__cdSukuyoCompatTextV4 === 'function') {
+    var fresh = window.__cdSukuyoCompatTextV4(idx, key);
+    if (fresh) return syEnsureSentenceEnding(String(fresh).trim());
+  }
   // 언어별 번역이 있으면 사용하고, 없으면 ko 원문으로 폴백(미번역 로케일 회귀 없음).
   try {
     var lang = _sajuQuantumCurrentLang();
