@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-19
-next: FLOW_V2 켜기 전 정리 — 융합 시트 경로에 useCoinGate 의 결제 전 refreshAuth(4초)·환영 오버레이·일시 장애 문구 맞추기, 결제 버튼 미확인 4상품(고급 궁합·인생의 책·연애 비책·인연의 서) mock 확인, 네오 전략실 prepare 누락 조사. 그다음 STEP 6 계획 보고
+updated: 2026-12-20
+next: STEP 6(결제 성공 = 결과 화면 도착) 계획 보고부터. FLOW_V2 는 켜져 운영 배포됨(6f62196347)
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -13,7 +13,9 @@ next: FLOW_V2 켜기 전 정리 — 융합 시트 경로에 useCoinGate 의 결�
 
 ## 지금 상태
 - 같은 세션에서 끝낸 별건: 사주 고급 궁합 초대 링크(`?cp=`) — `app/saju/compatibility/premium/_lib/compat-invite.ts`, `SajuCompatPremiumClient.tsx`, `premium.module.css`, `__tests__/ui/saju-compat-premium-invite.test.mjs`, `config/sitemap-lastmod.json`. 커밋·push SHA 는 git log 의 `feat(saju-compat): invite` 커밋.
-- FLOW_V2 관련 코드는 **아직 한 줄도 없다.** STEP 0 진단·STEP 1/2 계획만 끝났다.
+- 2026-12-20: STEP 1~5 와 STEP 2b 를 마치고 **FLOW_V2 = true** 로 운영 배포했다(run 50539885758, 6f62196347, 성공). 운영 확인: `/ggulggul/` 그리드 12카드, `/ggulggul/services/`·`/consultations/saju-reading/` 200.
+- 롤백: `git revert 50eb7fb9db`(플래그 켜기 커밋) 후 운영 배포. 네오 전략실 사전 등록 수정(c9ec43efe4)은 플래그와 무관하게 유지한다.
+- 워크트리는 배수했다. 남은 것은 STEP 6~8.
 
 ## 승인 상태 (원문·날짜)
 - 2026-12-19 "권장안대로 가줘": STEP 0 충돌 6건 권장안 확정.
@@ -29,6 +31,7 @@ next: FLOW_V2 켜기 전 정리 — 융합 시트 경로에 useCoinGate 의 결�
 - 2026-12-19 "위 내용들을 다 고려해서 동선을 완전히 최적화 후 운영에 배포까지 진행해줘": STEP 1~8 구현과 운영 배포(`gh workflow run cloudflare-pages-deploy.yml --ref main -f mode=production`, verify:release 선행) 승인. 승인 뒤 main 에 다른 세션 커밋이 오르면 범위 재확인.
 - 2026-12-19 "권장안대로 STEP 5 진행해줘": 설계 A(시트는 runPaidAccessGate 호출만, 동결 파일 무수정)와 조건 3개(서버 이용권 확인 항목 · 단건 PG 는 결제 버튼에서만 · 공유 게이트 호출만), 정책 개정·checkout-entry export 초안 적용 승인.
 - 2026-12-19 "영냥이 사주부터 권장안대로 진행해줘": 시트 첫 소비처 = 영냥이 `/checkout/`(YeongnyangiCheckout, requestId = 상담 행 유지).
+- 2026-12-19 "완전히 다 수정 후에 운영 배포해줘", "모든 변경사항 커밋 포함해서 운영에 배포해": 켜기 전 빈틈을 모두 고친 뒤 FLOW_V2 를 켜고, 다른 세션 커밋(cd4f52178f·845d1e6798·c2eb59b145·04ced2f3d2·350cdf1f51·b4c2b9920c)까지 포함해 운영 배포.
 - 승인되지 않은 것(그대로 멈춤): STEP 5 결제 실행·동결 파일 수정은 diff 초안 보고 후 네오의 "결제 파일 승인" 답이 있어야 한다. 실결제·과금 LLM 실호출·운영 DB 쓰기 금지(검증은 mock).
 - 계획 전문: `C:\Users\user\.claude\plans\misty-spinning-tome-of-c0d561b7-7519-4233-926f-b727da863451.md` (로컬; 이 문서가 정본).
 
@@ -160,5 +163,10 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
   - 기존 결제창 유지: 사주 라이트 궁합(정적 셸 js/saju-engine.js — React 시트 마운트 불가), 네오 전략실(🔴 클라가 prepare/ensure-access 를 안 부름 — PREPARED_PRODUCTS 에 있어 운영 카드 결제가 INVALID_REQUEST 로 막힐 가능성, 조사 필요).
   - 권장안 결정(2026-12-19): 영냥이 팩은 시트 [변경]에 포함(기존 quote→consume 경로), 시트 소비처는 가드로 강제, 꿀꿀 페이지 진입 시 서버 이용권 조회 금지(로컬 스냅샷만), 네이버 버튼 브랜드색 유지, "10년 경력" 문구 쓰지 않음, 공용 결제 취소 오버레이는 현 코드로 문제 조합 재현 안 돼 수정 안 함.
   - 켜기 전 남은 것: 융합 useCoinGate 동등성(위 next), 결제 버튼 미확인 4상품, 비ko·앱·PG 복귀(PreparedCheckoutClient)는 시트 없음, 팩 혜택 줄 "1회" 한 단어 줄바꿈, 실 PG·실기기 미검증.
+- [x] 켜기 전 빈틈 정리 — c9ec43efe4: 네오 전략실이 게이트 전에 `/api/neo-operation-room/ensure-access` 를 같은 멱등 키로 호출(🔴 운영 결함: 1e4858b7b5 가 사전 호출을 지운 뒤 b2d375871b 가 PREPARED_PRODUCTS 에 넣어, GGUL_DELIVERY_QUEUE 가 묶인 운영에서 assertGgulDeliveryPrepared 가 INVALID_REQUEST 로 거절), 이 상품을 시트로 옮김; 융합 useCoinGate 동등성(`_flow-v2/coin-gate-parity.mjs`); 실패 시 failSheet 가 같은 requestId 의 공용 오버레이를 닫음; 팩 줄 구절 단위 줄바꿈. mock 결제 버튼 확인: 고급 궁합·인생의 책·연애 비책·인연의 서·네오(게이트 POST 1·PG 0).
+- [x] STEP 2b — 5f440af0a4: 탭바 FLOW_V2_MOBILE_TABS(마이는 헤더 계정 아이콘), `/ggulggul/services/` 전체 서비스 목록, `/consultations/` 질문 목록, 셸 로케일.
+- [x] 켜기 — 076ec618f7(흑월: 시트가 열린 동안 주문 진행 상태 유지), 5998b50942(그리드 카드는 상품 화면으로, 홈에서 허브 9개 한 단계 링크, 서비스 목록 설명 길이), 50eb7fb9db(플래그 true, 셸 탭 패치, 미러·사이트맵: `/ggulggul/services/` 색인, `/consultations/<catalogId>/` noindex). check:fast critical exit 0(jest 9986), pre-push 0, dist 의 internal-link-depth·sitemap-canonical·seo-heading-integrity 0.
+- [x] 운영 배포 2026-12-20 run 50539885758(6f62196347) 성공.
+  - 남은 위험(보고만): 네오 전략실 비로그인은 한 번 다시 시도해야 할 수 있음(결제는 안 됨) · `/en/` 셸의 그리드 밖 한국어(기존) · js/prompt-hub-honey.js 상품 없을 때 TypeError(기존) · 영어 카드 부제 2줄 잘림 · `/consultations/` 탭바 밝은 테마 · 사주 라이트 궁합·비ko·앱·PG 복귀는 기존 결제창 · 실 PG·실기기 미검증.
 - [ ] STEP 6~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
