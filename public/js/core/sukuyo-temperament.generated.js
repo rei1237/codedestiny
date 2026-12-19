@@ -34,7 +34,7 @@ var SukuyoTemperament = (() => {
     Object.freeze({ edition: 3, startsAt: "2026-12-18T15:00:00+09:00" }),
     // 4판 = 3차 배포(고정 문구 결과)의 판정 정정(2026-12-18, docs/handoff/innate-temperament-first-2026-12-17.md 3-1).
     // 🔴 임시 시각이다. 3차 배포 직전에 메인 세션이 배포가 끝나는 시각 뒤로 정한다(앞서면 그 사이에 산 사람의 글이 바뀐다).
-    Object.freeze({ edition: 4, startsAt: "2026-12-24T15:00:00+09:00" })
+    Object.freeze({ edition: 4, startsAt: "2026-12-19T19:00:00+09:00" })
   ]);
   var CURRENT_READING_EDITION = READING_EDITIONS[READING_EDITIONS.length - 1].edition;
   var STATIC_JUDGEMENT_EDITION = 4;

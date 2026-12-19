@@ -8934,7 +8934,7 @@ function syBindSukuyoNatureDeepDiveUnlock(sData, reading, dailyFlow, lunarObj) {
  * 원고는 lib/sukuyo/temperament-shell.mjs 를 묶은 js/core/sukuyo-temperament.generated.js(전역 SukuyoTemperament)로 지연 로드한다.
  * 판: 무료 화면은 저장본 없이 매번 다시 그리므로 시각으로 고른다(3-1b·3-1c 와 같은 규칙, 4판 startsAt 뒤에만).
  * 한국어 화면만 바꾸고, 번들이 없거나 늦거나 실패하면 옛 글 그대로다. */
-var SY_TEMPERAMENT_SRC = '/js/core/sukuyo-temperament.generated.js?v=build-38e8dbc7578a';
+var SY_TEMPERAMENT_SRC = '/js/core/sukuyo-temperament.generated.js?v=build-68551207dec2';
 var SY_TEMPERAMENT_WAIT_MS = 3000;
 var _syTemperamentLoad = null;
 var _syTemperamentGaveUp = false;
