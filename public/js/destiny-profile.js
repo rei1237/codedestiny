@@ -4391,10 +4391,44 @@
   }
 
   // PortOne V2 는 실패를 reject 하지 않고 {code, message} 로 resolve 한다. 사용자 취소만 취소로 분류한다.
-  function _dpIsPortOneUserCancelCode(code) {
+  // 🔴 2026-12-19: SDK 는 창 닫기·취소에 고정 코드를 주지 않는다 — 코드는 서버값이고 취소는 문구
+  //    ("사용자가 결제를 취소하였습니다.", "[01] 사용자가 결제를 취소 하였습니다", "[CANCEL] 사용자가
+  //    프로세스를 중단하였습니다.")로만 드러난다. 코드만 보면 취소가 "이용권 확인 실패"로 떨어졌다.
+  //    셸 _cdIsPortOneUserCancelCode · app/_lib/payment-failure-stage.ts 와 같은 판정이다.
+  function _dpIsPortOneUserCancelCode(code, message) {
     var normalized = String(code || '').trim().toUpperCase();
-    if (!normalized) return false;
-    return normalized.indexOf('CANCEL') === 0 || normalized.indexOf('USER_CANCEL') === 0 || normalized === 'PAYMENT_CANCELLED';
+    if (normalized && (normalized.indexOf('CANCEL') === 0 || normalized.indexOf('USER_CANCEL') === 0
+      || normalized === 'PAYMENT_CANCELLED' || normalized === 'PG_PAYMENT_CANCELLED')) return true;
+    return /사용자가?\s*(?:결제를?\s*)?(?:취소|중단)|프로세스를?\s*중단|user[\s_-]*cancel|cancel(?:l)?ed by (?:the )?user/i
+      .test(String(message || ''));
+  }
+
+  // PortOne 실패 응답을 단계 코드가 붙은 오류로 바꾼다. 코드 없는 Error 는 React 게이트에서
+  // PAYMENT_RUNTIME_ERROR 로 접혀 "이용권 확인 실패"가 됐다(2026-12-19 실사고).
+  function _dpPortOneFailureError(rsp) {
+    var code = String((rsp && rsp.code) || '').trim();
+    var message = String((rsp && rsp.message) || '').trim();
+    var error;
+    if (code && _dpIsPortOneUserCancelCode(code, message)) {
+      error = new Error('결제를 취소했어요. 돈은 빠져나가지 않았어요.');
+      error.code = 'PAYMENT_CANCELLED';
+      error.status = 402;
+      error.__cdPaymentAborted = true;
+    } else if (code) {
+      // PG 원문은 "[F113] 한도초과" 꼴이다 — 대괄호 코드는 떼고, 한국어 사유일 때만 덧붙인다.
+      var reason = message.replace(/^\s*\[[^\]]*\]\s*/, '').trim();
+      error = new Error('결제가 승인되지 않았어요. 돈은 빠져나가지 않았어요.'
+        + (reason && /[가-힣]/.test(reason) ? ' (' + reason.slice(0, 80) + ')' : ''));
+      error.code = 'PG_DECLINED';
+      error.status = 422;
+    } else {
+      error = new Error('결제 결과를 확인하지 못했어요. 다시 결제하기 전에 보관함을 먼저 확인해 주세요.');
+      error.code = 'PAYMENT_RESULT_UNKNOWN';
+      error.status = 409;
+    }
+    error.__cdPortOneCode = code;
+    error.__cdPortOneMessage = message;
+    return error;
   }
 
   // 셸의 _cdIsPortOneDuplicatePaymentCode 와 같은 판정이다 — PG 가 "그 paymentId 는 이미 쓰였다"고
@@ -5130,7 +5164,7 @@
       _dpStripDirectResumeQuery();
       // 취소 코드는 숨기고, 실패 코드는 문의 단서로만 남긴다. PG 원문은 보고·콘솔에서 보존한다.
       // 🔴 오버레이 'payment-failed' 로 바꾸지 않는다 — 셸 meta 가 "청구됐다면 자동 환불"이라 PG 거절엔 맞지 않는다.
-      var userCancelled = _dpIsPortOneUserCancelCode(failCode);
+      var userCancelled = _dpIsPortOneUserCancelCode(failCode, failMessage);
       _dpShowDirectStatusCard(
         _dpText(userCancelled ? 'directStatusCancelledTitle' : 'directStatusPaymentFailedTitle'),
         userCancelled ? _dpText('directStatusCancelledDesc') : _dpDirectResumeText('directResumeFailed', resumeMethod),
@@ -6305,7 +6339,7 @@
           // 승인 자체가 나지 않았으니 복귀 티켓은 의미가 없다 — 여기서만 회수한다.
           _dpClearDirectResumeTicket();
         }
-        if (!_dpIsPortOneUserCancelCode(dpRspCode)) {
+        if (!_dpIsPortOneUserCancelCode(dpRspCode, rsp && rsp.message)) {
           try {
             console.error('[dp-direct-checkout] PortOne requestPayment failed', {
               code: dpRspCode,
@@ -6318,14 +6352,17 @@
           } catch (_dpLogErr) {}
         }
         if (!dpDuplicateConfirm) {
-          throw new Error(String((rsp && rsp.message) || dpRspCode || '결제가 완료되지 않았습니다.'));
+          throw _dpPortOneFailureError(rsp);
         }
         // 서버 검증 조건이 paymentId === orderId 라(worker/payments/pg.js) 주문 id 를 그대로 넘긴다.
         // 결제창은 다시 열지 않고 아래 confirm 으로 흘려보낸다.
         paymentId = String(merchantUid || '').trim();
       }
 
-      _dpSetPaymentPending(true, '\uB2E8\uAC74 \uACB0\uC81C \uC2B9\uC778\uACFC \uCF58\uD150\uCE20 \uC774\uC6A9 \uAD8C\uD55C\uC744 \uD655\uC778\uD558\uACE0 \uC788\uC2B5\uB2C8\uB2E4.', 'confirm');
+      // 중복 결제 코드로 넘어온 확정은 결제 여부가 아직 확실하지 않다 — "결제됐어요"라고 단정하지 않는다.
+      _dpSetPaymentPending(true, dpDuplicateConfirm
+        ? '\uACB0\uC81C\uB97C \uD655\uC778\uD558\uACE0 \uC788\uC5B4\uC694. \uCC3D\uC744 \uB2EB\uC9C0 \uB9D0\uC544 \uC8FC\uC138\uC694.'
+        : '\uACB0\uC81C\uB410\uC5B4\uC694. \uC774\uC6A9 \uAD8C\uD55C\uC744 \uD655\uC778\uD558\uACE0 \uC788\uC5B4\uC694. \uCC3D\uC744 \uB2EB\uC9C0 \uB9D0\uC544 \uC8FC\uC138\uC694.', 'confirm');
 
       // 🔴 복귀 티켓은 confirm 이 성공한 뒤에 지운다. 예전에는 requestPayment 반환 직후 지워서,
       // 카드 승인은 났는데 confirm 이 5xx 로 죽으면 복구 수단이 통째로 사라졌다(돈은 나가고 지급은 안 됨).

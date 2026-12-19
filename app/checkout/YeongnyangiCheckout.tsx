@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import Image from 'next/image';
 import {refreshAuth,useAuthStore} from '@/app/_lib/auth-store';
-import {fetchPaymentEligibility,readSubscriptionSnapshotForUser,runPaidAccessGate,isMobileAppRuntime,isIosAppRuntime,type PaymentEligibility} from '@/app/_lib/billing-client';
+import {fetchPaymentEligibility,readSubscriptionSnapshotForUser,runPaidAccessGate,isMobileAppRuntime,isIosAppRuntime,rememberedPaymentStage,type PaymentEligibility} from '@/app/_lib/billing-client';
 import {usePaidResume} from '@/app/hooks/usePaidResume';
 import {resolveServerFeaturePricing} from '@/lib/payment/server-feature-pricing';
 import {consultationPriceFacts} from '@/lib/payment/consultation-price-facts';
@@ -15,13 +15,18 @@ import {consumeServicePack,quoteServicePack,readPackWallet,ServicePackError,type
 import {loginForCurrentPage,resultPath,checkoutPath,type FortuneRecord} from '../yeongnyangi/_lib/api';
 import {openYeongnyangiResultFromResume,YEONGNYANGI_RESULT_RESUME_KIND} from '../yeongnyangi/_lib/result-resume';
 import MoonstoneDiscountBalance from './MoonstoneDiscountBalance';
-import {resolveCheckoutPolicyHrefs} from './checkout-copy';
+import {checkoutFailureStage,checkoutPaymentStageText,resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
 import styles from './yeongnyangi-checkout.module.css';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import PaymentSheet,{type PaymentSheetGateArgs,type PaymentSheetPacks} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
+import {paymentFailureStageCopy,type PaymentFailureStage} from '@/app/_lib/payment-failure-stage';
 
 const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요. 상담 내용은 그대로 남아 있어요.';
+// 2026-12-19: 결제가 끝나지 않은 단계별 안내. 취소는 상담 내용이 남는다는 말을, 5·6단계는 영냥이 보관함을 가리킨다.
+function checkoutStageMessage(stage:PaymentFailureStage,reason=''):string{
+ return stage==='cancelled'?`${CHECKOUT_CANCELLED_MESSAGE}\n${paymentFailureStageCopy('cancelled','ko').message}`:checkoutPaymentStageText(stage,'ko',reason);
+}
 
 export type ConsultationCheckoutDraft={product:Product;question:string;chapters:number;children:ReactNode;ready:boolean;hint?:string;onLogin?:()=>void;onPrepare:()=>Promise<FortuneRecord|undefined>};
 const won=(value:number)=>value.toLocaleString('ko-KR')+'원';
@@ -153,7 +158,8 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
    const code=String(result.error?.code||'');
    if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(returnTo);return;}
    if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return;}
-   setMessage(['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?CHECKOUT_CANCELLED_MESSAGE:result.error?.message||result.message||'결제 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.');
+   const stage=checkoutFailureStage(rememberedPaymentStage(requestId),result.error);
+   setMessage(stage?checkoutStageMessage(stage,String(result.error?.message||'')):result.error?.message||result.message||'결제 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.');
   }catch(error){if(error instanceof ServicePackError&&error.status===401){loginForCurrentPage();return;}setMessage(error instanceof ServicePackError?'이용권 적용 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.':error instanceof Error?error.message:'상담 준비 중 문제가 생겼어요. 다시 시도해 주세요.');}
   finally{lock.current=false;setBusy(false);}
  }
@@ -176,7 +182,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     </dl>
     {FLOW_V2?<>
      <div className={styles.action} data-flow-v2-checkout=""><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':'결제 방법과 혜택은 다음 화면에서 확인해요.'}</p><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!pricing)} onClick={()=>{if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}setSheetOpen(true);}}>{checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':'결제 진행하기'}</button></div>
-     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} prepare={prepareSheet} onGateResult={sheetResult}/>}
+     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} libraryHref="/yeongnyangi/library/" prepare={prepareSheet} onGateResult={sheetResult}/>}
     </>:<>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>

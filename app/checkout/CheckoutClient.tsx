@@ -26,7 +26,8 @@ import {FOLLOWUP_LIMITS} from '@/worker/yeongnyangi/fortune/ask/question-policy'
 import type {FishId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { refreshAuth, useAuthStore } from "@/app/_lib/auth-store";
-import { fetchPaymentEligibility, isIosAppRuntime, isMobileAppRuntime, loadPaidServiceRuntimeGate, runPaidAccessGate } from "@/app/_lib/billing-client";
+import { fetchPaymentEligibility, isIosAppRuntime, isMobileAppRuntime, loadPaidServiceRuntimeGate, rememberedPaymentStage, runPaidAccessGate } from "@/app/_lib/billing-client";
+import { checkoutFailureStage, checkoutPaymentStageText } from "./checkout-copy";
 import { authFetch } from "@/app/_lib/auth-client";
 import { queryAppProducts } from "@/app/app/_lib/native-billing";
 import { sanitizeAuthReturnPath } from "@/app/_lib/auth-return";
@@ -328,14 +329,19 @@ function PreparedCheckoutClient() {
         setGate({ phase: "paid" });window.location.replace(params.returnTo);return;
       }
       if (code === "AUTH_REQUIRED" || code === "UNAUTHORIZED" || result.status === 401) {redirectToLogin();return;}
-      if (code === "PAYMENT_CANCELLED" || code === "PG_PAYMENT_CANCELLED") {setGate({ phase: "cancelled" });return;}
-      if (["PG_PAYMENT_NOT_PAID","PG_UNAVAILABLE","GRANT_PENDING","PENDING_CONFIRMATION"].includes(code)) {
-        setGate({phase:"confirming",message:checkoutErrorText(String(result.error?.message || result.message || ""),copy.errPaymentUnknown,lang)});return;
+      // 2026-12-19: 결제가 끝나지 않은 단계(취소·거절·결제됨 확인 중·결과 모름)마다 맞는 안내를 쓴다.
+      const stage = checkoutFailureStage(rememberedPaymentStage(requestId), result.error);
+      if (stage === "cancelled" || code === "PAYMENT_CANCELLED" || code === "PG_PAYMENT_CANCELLED") {setGate({ phase: "cancelled" });return;}
+      if (stage === "paidPending" || stage === "unknown" || ["PG_PAYMENT_NOT_PAID","PG_UNAVAILABLE","GRANT_PENDING","PENDING_CONFIRMATION"].includes(code)) {
+        const pending = stage === "paidPending" || ["GRANT_PENDING","PENDING_CONFIRMATION"].includes(code);
+        setGate({phase:"confirming",message:checkoutPaymentStageText(pending ? "paidPending" : "unknown",lang)});return;
       }
+      if (stage) {setGate({phase:"error",message:checkoutPaymentStageText(stage,lang,String(result.error?.message || ""))});return;}
       setGate({phase:"error",message:checkoutErrorText(String(result.error?.message || result.message || ""),copy.errPaymentFailed,lang)});
     } catch(error) {
       if(error instanceof FortuneApiError && error.status===401){redirectToLogin();return;}
-      setGate({phase:'error',message:checkoutErrorText(error,copy.errPaymentUnknown,lang)});
+      // 연결이 끊겨 결과를 모르면 6단계(다시 결제하기 전에 보관함 확인) 안내로 둔다.
+      setGate({phase:'error',message:checkoutErrorText(error,checkoutPaymentStageText("unknown",lang),lang)});
     } finally { paymentLock.current=false; }
   }, [pricing, available, buildResume, params, copy, lang, productName, moonstoneInput]);
 
@@ -410,9 +416,9 @@ function PreparedCheckoutClient() {
 
               <p className={styles.security}>{copy.methodNote}</p>
               <div aria-live="polite" className={styles.feedback}>
-                {gate.phase === "cancelled" ? <p>{copy.cancelled}</p> : null}
-                {gate.phase === "error" ? <p role="alert">{gate.message}</p> : null}
-                {gate.phase === "confirming" ? <p role="status">{gate.message}</p> : null}
+                {gate.phase === "cancelled" ? <p style={{ whiteSpace: "pre-line" }}>{copy.cancelled}</p> : null}
+                {gate.phase === "error" ? <p role="alert" style={{ whiteSpace: "pre-line" }}>{gate.message}</p> : null}
+                {gate.phase === "confirming" ? <p role="status" style={{ whiteSpace: "pre-line" }}>{gate.message}</p> : null}
               </div>
               <a href={chooseHref} className={styles.back} onClick={()=>{
                 saveQuestionEdit(reading);

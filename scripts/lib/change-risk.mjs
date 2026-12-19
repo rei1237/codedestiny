@@ -121,6 +121,8 @@ const deepVerificationRules = [
   [/^worker\/lib\/(portone|billing-policy|paid-feature-registry|billing-feature-registry|content-unlocks|nakshatra-paid-access|profile-card-mutation-policy|deferred-billing-proof|moonstone-spend-proof)\.js$/i, "결제 정책 정본"],
   [/^lib\/payment\//i, "결제 클라이언트"],
   [/^app\/_lib\/billing-client\.ts$/i, "React 결제 게이트"],
+  // 결제 실패 단계(취소·거절·결제됨·결과 모름) 분류와 문구. billing-client·결제 시트·결제 화면이 함께 읽는다.
+  [/^app\/_lib\/payment-failure-stage\.ts$/i, "결제 실패 단계 문구"],
   [/^app\/hooks\/useCoinGate\.ts$/i, "단건 결제 훅"],
   // 🔴 worker/payments/** 는 paid-flow-gates.yml 트리거에는 처음부터 있었는데 여기에는 없었다
   //    (2026-08-31 실측). PortOne 확정·PG 웹훅·크론 정산의 캐시 무효화 청크포인트가 전부 이 아래인데
