@@ -491,25 +491,31 @@ const ACCEPTED_BUDGET = new Map([]);
 
 function checkTabLabelBudgets() {
   const source = read("app/_lib/mobile-tabs.ts");
-  const block = source.match(/export const MOBILE_TABS[^=]*=\s*\[([\s\S]*?)\n\] as const;/);
-  if (!block) {
-    fail(
-      "app/_lib/mobile-tabs.ts",
-      "MOBILE_TABS 배열을 찾을 수 없다 — 탭 라벨 폭 예산이 통째로 미검사로 남는다. " +
-        "탭 정의 구조가 바뀌었다면 이 가드의 추출 패턴을 함께 고치세요.",
-    );
-    return;
-  }
-  const keys = [...block[1].matchAll(/\btransKey:\s*"([^"]+)"/g)].map((m) => m[1]);
-  // 탭 하나가 transKey 를 잃으면 그 라벨만 조용히 미검사로 남는다 — 개수로 짝을 맞춘다.
-  const tabCount = [...block[1].matchAll(/\bkey:\s*"[^"]+"/g)].length;
-  if (!keys.length || keys.length !== tabCount) {
-    fail(
-      "app/_lib/mobile-tabs.ts",
-      `탭 ${tabCount}개 중 transKey 가 ${keys.length}개뿐이다 — 나머지 라벨은 폭 예산 검사를 ` +
-        "받지 못한다. 모든 탭에 transKey 를 주거나 이 가드의 추출 패턴을 함께 고치세요.",
-    );
-    return;
+  // 기본 5탭(MOBILE_TABS)과 FLOW_V2 4탭(FLOW_V2_MOBILE_TABS)을 둘 다 본다. 4탭은 칸이 넓지만
+  // 같은 예산으로 재서 켜기 전에 넘치는 라벨을 잡는다.
+  const keys = [];
+  for (const arrayName of ["MOBILE_TABS", "FLOW_V2_MOBILE_TABS"]) {
+    const block = source.match(new RegExp(`export const ${arrayName}\\b[^=]*=\\s*\\[([\\s\\S]*?)\\n\\] as const;`));
+    if (!block) {
+      fail(
+        "app/_lib/mobile-tabs.ts",
+        `${arrayName} 배열을 찾을 수 없다 — 탭 라벨 폭 예산이 통째로 미검사로 남는다. ` +
+          "탭 정의 구조가 바뀌었다면 이 가드의 추출 패턴을 함께 고치세요.",
+      );
+      return;
+    }
+    const arrayKeys = [...block[1].matchAll(/\btransKey:\s*"([^"]+)"/g)].map((m) => m[1]);
+    // 탭 하나가 transKey 를 잃으면 그 라벨만 조용히 미검사로 남는다 — 개수로 짝을 맞춘다.
+    const tabCount = [...block[1].matchAll(/\bkey:\s*"[^"]+"/g)].length;
+    if (!arrayKeys.length || arrayKeys.length !== tabCount) {
+      fail(
+        "app/_lib/mobile-tabs.ts",
+        `${arrayName} 탭 ${tabCount}개 중 transKey 가 ${arrayKeys.length}개뿐이다 — 나머지 라벨은 폭 예산 검사를 ` +
+          "받지 못한다. 모든 탭에 transKey 를 주거나 이 가드의 추출 패턴을 함께 고치세요.",
+      );
+      return;
+    }
+    keys.push(...arrayKeys);
   }
   const over = new Map();
   for (const key of new Set(keys)) {

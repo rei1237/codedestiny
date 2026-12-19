@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "My library"
         },
-        "consult": "Signature"
+        "consult": "Signature",
+        "today": "Today",
+        "todayTab": {
+          "ariaLabel": "See today’s fortune"
+        },
+        "consultV2": "Consult",
+        "consultV2Tab": {
+          "ariaLabel": "Choose a reading"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",

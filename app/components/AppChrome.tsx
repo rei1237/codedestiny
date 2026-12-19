@@ -12,6 +12,7 @@ import DisclaimerBanner from "./DisclaimerBanner";
 import { SHELL_HOME_PATH, hardNavigateToShellHome } from "@/lib/navigation/shellHome";
 // 함수만 가져온다 — 번역 테이블이 아니라 프리픽스 판정 로직이라 클라이언트 번들 비용이 사실상 없다.
 import { localeFromPathname } from "@/lib/i18n/locales";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 
 // Immersive screens do not render these surfaces. Keep their code separate;
 // ordinary pages still render the same navigation and footer in server HTML.
@@ -258,6 +259,9 @@ export default function AppChrome({ children }: { children: ReactNode }) {
   const isAuthRoute = AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
   const isRecordsSurface = pathname === '/consultations' || pathname.startsWith('/consultations/') || pathname === '/records' || pathname.startsWith('/records/');
   const showRecordsTabs = isRecordsSurface && !pathname.startsWith('/records/view') && !pathname.startsWith('/consultations/');
+  // FLOW_V2 하단 탭(홈·상담·오늘의 운세·보관함)의 목적지 화면에서도 탭바를 유지한다. 상담 목록(/consultations/)은
+  // 끝 슬래시 경로라 위 조건에서 빠지고, /today 는 자체 상단바를 쓰는 크롬리스 화면이다 — 플래그가 꺼져 있으면 그대로다.
+  const showFlowV2Tabs = FLOW_V2 && ['/consultations', '/consultations/', '/today', '/today/'].includes(pathname);
   const hideChrome = pathname === "/" || isRecordsSurface || isAuthRoute || isImmersiveFortuneRoute || CHROMELESS_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
   const selfManagedNav = isRecordsSurface || FEATURE_NAV_SELF_MANAGED_ROUTES.some((r) => pathname === r || pathname.startsWith(r + "/"));
   const showFeatureNav = !isAuthRoute && !isImmersiveFortuneRoute && pathname !== ROOT_LANDING_PATH && !selfManagedNav && (
@@ -284,7 +288,7 @@ export default function AppChrome({ children }: { children: ReactNode }) {
           and the rest of CHROMELESS_ROUTES) owns its own in-page exit control instead —
           same boundary as the header/footer/banner above (hideChrome). */}
         {!isAppShellRoute && !hideChrome && <MobileBottomNav />}
-        {!isAppShellRoute && hideChrome && showRecordsTabs && <MobileBottomNav />}
+        {!isAppShellRoute && hideChrome && (showRecordsTabs || showFlowV2Tabs) && <MobileBottomNav />}
     </LazyMotion>
   );
 }

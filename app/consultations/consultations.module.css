@@ -84,6 +84,8 @@
 .row { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: 'art body' 'art link'; column-gap: 14px; padding-block: 14px 6px; border-bottom: 1px solid var(--hub-line); }
 .row img { grid-area: art; display: block; width: 56px; height: 56px; object-fit: cover; border-radius: var(--cd-r-md, 14px); background: var(--hub-surface); }
 .rowBody { grid-area: body; min-width: 0; }
+/* FLOW_V2 질문형 상품 행(FlowV2QuestionList): 그림 없이 글과 링크만 둔다. */
+.row.rowText { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'body' 'link'; }
 .row h3 { font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.45; font-weight: 700; }
 .description { color: var(--hub-ink); font-size: .875rem; margin-top: 2px !important; word-break: keep-all; }
 .row .prices { margin-top: 4px !important; }
@@ -107,6 +109,7 @@
   .tarotLine { display: block; }
   .row { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: 'art body link'; align-items: center; padding-block: 16px; }
   .row img { width: 64px; height: 64px; }
+  .row.rowText { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'body link'; }
 }
 @media (min-width: 960px) {
   .heading { padding: 28px 80px 28px 28px; }

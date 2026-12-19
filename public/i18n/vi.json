@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "Kho lưu của tôi"
         },
-        "consult": "Tiêu biểu"
+        "consult": "Tiêu biểu",
+        "today": "Hôm nay",
+        "todayTab": {
+          "ariaLabel": "Xem vận mệnh hôm nay"
+        },
+        "consultV2": "Tư vấn",
+        "consultV2Tab": {
+          "ariaLabel": "Chọn buổi tư vấn"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",

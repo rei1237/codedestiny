@@ -9,7 +9,11 @@ export const MOBILE_NAV_SSR_COPY: Record<string, Record<string, string>> = {
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.library": "保管箱",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.libraryTab.ariaLabel": "マイ保管箱",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.kwp0s": "マイ",
-    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "マイページ"
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "マイページ",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": "相談",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel": "相談を選ぶ",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.today": "今日の運勢",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel": "今日の運勢を見る"
   },
   "en": {
     "shell.cdMobileBottomNav.k13uxius.ariaLabel": "Collapse/expand bottom menu",
@@ -20,7 +24,11 @@ export const MOBILE_NAV_SSR_COPY: Record<string, Record<string, string>> = {
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.library": "Library",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.libraryTab.ariaLabel": "My library",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.kwp0s": "My",
-    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "My page"
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "My page",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": "Consult",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel": "Choose a reading",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.today": "Today",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel": "See today’s fortune"
   },
   "zh": {
     "shell.cdMobileBottomNav.k13uxius.ariaLabel": "折叠/展开底部菜单",
@@ -31,7 +39,11 @@ export const MOBILE_NAV_SSR_COPY: Record<string, Record<string, string>> = {
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.library": "收藏夹",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.libraryTab.ariaLabel": "我的收藏夹",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.kwp0s": "我的",
-    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "我的页面"
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "我的页面",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": "咨询",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel": "选择咨询",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.today": "今日运势",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel": "查看今日运势"
   },
   "zh-TW": {
     "shell.cdMobileBottomNav.k13uxius.ariaLabel": "摺疊/展開底部選單",
@@ -42,6 +54,10 @@ export const MOBILE_NAV_SSR_COPY: Record<string, Record<string, string>> = {
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.library": "收藏夾",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.libraryTab.ariaLabel": "我的收藏夾",
     "shell.cdMobileBottomNav.cdMobileBottomNavMain.kwp0s": "我的",
-    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "我的頁面"
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.k164wabc.ariaLabel": "我的頁面",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": "諮詢",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel": "選擇諮詢",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.today": "今日運勢",
+    "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel": "查看今日運勢"
   }
 };

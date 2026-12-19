@@ -4993,7 +4993,15 @@
         "libraryTab": {
           "ariaLabel": "내 보관함"
         },
-        "consult": "대표 상담"
+        "consult": "대표 상담",
+        "today": "오늘의 운세",
+        "todayTab": {
+          "ariaLabel": "오늘의 운세 보기"
+        },
+        "consultV2": "상담",
+        "consultV2Tab": {
+          "ariaLabel": "상담 고르기"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "타로",

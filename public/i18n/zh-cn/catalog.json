@@ -173,6 +173,25 @@
       "buttonPassCheck": "确认通行证后查看",
       "buttonPlay": "通过Google Play付款",
       "buttonPay": "支付{amount}"
+    },
+    "home": {
+      "title": "选一个你现在想看的运势",
+      "chipsLabel": "运势分类",
+      "seeAll": "查看全部"
+    },
+    "categories": {
+      "all": "全部",
+      "today": "今日",
+      "love": "恋爱",
+      "money-work": "金钱·工作",
+      "life-flow": "人生走向",
+      "tarot": "塔罗",
+      "compatibility": "合盘"
+    },
+    "consultTab": {
+      "title": "直接提问来咨询",
+      "lead": "把想问的写成一句话，就会针对这个问题为你解读。开始前会先显示价格。",
+      "seeAll": "查看全部"
     }
   }
 }

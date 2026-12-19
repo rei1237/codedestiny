@@ -1,4 +1,6 @@
 // FLOW_V2 홈 칩 필터 (STEP 2). 필터만 한다: 카드 숨김/표시, 선택 상태. 결제·이동 로직 없음.
+// STEP 2b: 해외 로케일 문구. 셸 번역기(js/cd-lang-native.js)는 코어 사전만 읽으므로 카드·칩·제목의
+// data-catalog-key 는 여기서 /i18n/<locale>/catalog.json 으로 바꾼다. 한국어로 돌아오면 원문을 되돌린다.
 (function () {
   var root = document.getElementById('flowV2Home');
   if (!root || root.getAttribute('data-flow-v2-ready')) return;
@@ -25,4 +27,66 @@
     select(next);
     event.preventDefault();
   });
+
+  var FILE_BY_LANG = { en: 'en', ja: 'ja', 'zh-CN': 'zh-cn', 'zh-TW': 'zh-tw', vi: 'vi', hi: 'hi', es: 'es', fr: 'fr', de: 'de', nl: 'nl', ms: 'ms' };
+  var dictionaries = {};
+  function currentLang() {
+    try { return typeof window.cdGetCurrentLanguage === 'function' ? String(window.cdGetCurrentLanguage() || 'ko') : 'ko'; } catch (_) { return 'ko'; }
+  }
+  function lookup(dictionary, key) {
+    return String(key || '').split('.').reduce(function (node, part) { return node == null ? undefined : node[part]; }, dictionary);
+  }
+  function load(file) {
+    if (!dictionaries[file]) {
+      dictionaries[file] = fetch('/i18n/' + file + '/catalog.json', { credentials: 'same-origin' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .catch(function () { delete dictionaries[file]; return null; });
+    }
+    return dictionaries[file];
+  }
+  // 원문은 data-catalog-ko 에 한 번만 보관한다(로케일 셸은 프리렌더가 미리 넣어 둔다). 다른 런타임
+  // (앱의 Play 가격 표시 등)이 바꾼 글자는 덮지 않는다 — 원문이거나 여기서 쓴 값일 때만 바꾼다.
+  function write(el, next) {
+    var original = el.getAttribute('data-catalog-ko');
+    if (original === null) { original = el.textContent; el.setAttribute('data-catalog-ko', original); }
+    var last = el.getAttribute('data-catalog-last');
+    if (el.textContent !== original && el.textContent !== last) return;
+    var value = next || original;
+    if (el.textContent !== value) el.textContent = value;
+    el.setAttribute('data-catalog-last', value);
+  }
+  function apply(dictionary) {
+    var keyed = root.querySelectorAll('[data-catalog-key]');
+    for (var i = 0; i < keyed.length; i += 1) {
+      var text = dictionary && lookup(dictionary, keyed[i].getAttribute('data-catalog-key'));
+      write(keyed[i], typeof text === 'string' ? text : '');
+    }
+    var prices = root.querySelectorAll('[data-catalog-won]');
+    var template = dictionary && lookup(dictionary, 'catalog.sheet.won');
+    for (var j = 0; j < prices.length; j += 1) {
+      var amount = Number(prices[j].getAttribute('data-catalog-won'));
+      write(prices[j], typeof template === 'string' && amount > 0 ? template.replace('{amount}', amount.toLocaleString('en-US')) : '');
+    }
+    var attrs = root.querySelectorAll('[data-catalog-attr]');
+    for (var k = 0; k < attrs.length; k += 1) {
+      var spec = String(attrs[k].getAttribute('data-catalog-attr') || '').split(':');
+      var name = spec.shift();
+      var key = spec.join(':');
+      if (!name || !key) continue;
+      var originName = 'data-catalog-ko-' + name.replace(/[^a-zA-Z0-9_-]/g, '-');
+      var original = attrs[k].getAttribute(originName);
+      if (original === null) { original = attrs[k].getAttribute(name) || ''; attrs[k].setAttribute(originName, original); }
+      var translated = dictionary && lookup(dictionary, key);
+      attrs[k].setAttribute(name, typeof translated === 'string' && translated ? translated : original);
+    }
+  }
+  function localize() {
+    var lang = currentLang();
+    var file = FILE_BY_LANG[lang];
+    if (!file) { apply(null); return; }
+    load(file).then(function (dictionary) { if (currentLang() === lang) apply(dictionary); });
+  }
+  localize();
+  window.addEventListener('cd:locale-ready', function () { window.setTimeout(localize, 0); });
+  if (document.readyState !== 'complete') window.addEventListener('load', localize, { once: true });
 })();

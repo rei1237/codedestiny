@@ -173,6 +173,25 @@
       "buttonPassCheck": "이용권 확인하고 보기",
       "buttonPlay": "Google Play로 결제하기",
       "buttonPay": "{amount} 결제하기"
+    },
+    "home": {
+      "title": "지금 보고 싶은 운세를 골라요",
+      "chipsLabel": "상품 분류",
+      "seeAll": "전체 보기"
+    },
+    "categories": {
+      "all": "전체",
+      "today": "오늘",
+      "love": "연애",
+      "money-work": "돈·일",
+      "life-flow": "인생 흐름",
+      "tarot": "타로",
+      "compatibility": "궁합"
+    },
+    "consultTab": {
+      "title": "질문으로 바로 상담해요",
+      "lead": "궁금한 것을 한 줄로 적으면 그 질문에 맞춰 풀어 드려요. 금액은 시작하기 전에 먼저 보여 드려요.",
+      "seeAll": "전체 보기"
     }
   }
 }

@@ -10,6 +10,7 @@
  */
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const rootDir = process.cwd();
 
@@ -31,8 +32,11 @@ function fail(message) {
   failures.push(message);
 }
 
-/** app/_lib/mobile-tabs.ts 의 MOBILE_TABS 리터럴을 정규식으로 읽는다(빌드 없이 검사하기 위함). */
-function readCanonicalTabs() {
+/**
+ * app/_lib/mobile-tabs.ts 의 탭 배열 리터럴을 정규식으로 읽는다(빌드 없이 검사하기 위함).
+ * 기본 묶음은 MOBILE_TABS(5개), FLOW_V2 가 켜지면 FLOW_V2_MOBILE_TABS(4개)가 렌더된다.
+ */
+function readCanonicalTabs(arrayName = "MOBILE_TABS") {
   const source = readFileSync(resolve(rootDir, "app/_lib/mobile-tabs.ts"), "utf8");
 
   const constants = {};
@@ -44,8 +48,8 @@ function readCanonicalTabs() {
     constants[name] = found[1];
   }
 
-  const block = source.match(/export const MOBILE_TABS[^=]*=\s*\[([\s\S]*?)\n\] as const;/);
-  if (!block) throw new Error("app/_lib/mobile-tabs.ts 에서 MOBILE_TABS 배열을 찾지 못했습니다.");
+  const block = source.match(new RegExp(`export const ${arrayName}\\b[^=]*=\\s*\\[([\\s\\S]*?)\\n\\] as const;`));
+  if (!block) throw new Error(`app/_lib/mobile-tabs.ts 에서 ${arrayName} 배열을 찾지 못했습니다.`);
 
   // 상수 참조를 먼저 펼친다. 템플릿 보간(`${SAJU_TAB_ACTION}`)을 남겨두면 항목 분해가
   // `}` 에서 끊기고, 맨 식별자 참조(shellAction: SAJU_TAB_ACTION)는 값이 빈 문자열로 읽힌다.
@@ -100,10 +104,26 @@ function readShellTabs(html) {
   return tabs;
 }
 
-const canonical = readCanonicalTabs();
+// FLOW_V2 플래그 값으로 활성 묶음을 고른다. 플래그를 못 읽으면 통과시키지 않는다(fail-closed).
+const { FLOW_V2 } = await import(pathToFileURL(resolve(rootDir, "lib/flow-v2/flags.mjs")).href);
+if (typeof FLOW_V2 !== "boolean") {
+  throw new Error("lib/flow-v2/flags.mjs 의 FLOW_V2 가 boolean 이 아닙니다.");
+}
+const tabsSource = readFileSync(resolve(rootDir, "app/_lib/mobile-tabs.ts"), "utf8");
+if (!/export const ACTIVE_MOBILE_TABS[^=]*=\s*FLOW_V2 \? FLOW_V2_MOBILE_TABS : MOBILE_TABS;/.test(tabsSource)) {
+  fail("app/_lib/mobile-tabs.ts: ACTIVE_MOBILE_TABS 가 FLOW_V2 ? FLOW_V2_MOBILE_TABS : MOBILE_TABS 가 아닙니다 — 이 검사의 활성 묶음 판정과 렌더러가 어긋납니다.");
+}
+const activeArray = FLOW_V2 ? "FLOW_V2_MOBILE_TABS" : "MOBILE_TABS";
+const expectedCount = FLOW_V2 ? 4 : 5;
+const canonical = readCanonicalTabs(activeArray);
 
-if (canonical.length !== 5) {
-  fail(`MOBILE_TABS 는 5개여야 합니다 (현재 ${canonical.length}개).`);
+if (canonical.length !== expectedCount) {
+  fail(`${activeArray} 는 ${expectedCount}개여야 합니다 (현재 ${canonical.length}개).`);
+}
+// 꺼진 쪽 묶음도 파싱이 돼야 켜기/끄기 커밋에서 검사가 갑자기 깨지지 않는다.
+const inactive = readCanonicalTabs(FLOW_V2 ? "MOBILE_TABS" : "FLOW_V2_MOBILE_TABS");
+if (inactive.length !== (FLOW_V2 ? 5 : 4)) {
+  fail(`${FLOW_V2 ? "MOBILE_TABS" : "FLOW_V2_MOBILE_TABS"} 개수가 예상과 다릅니다 (현재 ${inactive.length}개).`);
 }
 
 for (const relativePath of SHELL_FILES) {
@@ -124,8 +144,12 @@ for (const relativePath of SHELL_FILES) {
     continue;
   }
 
+  // 로케일 셸(public/<locale>/index.html)은 sync:public 의 localizeHubLinks 가 그 로케일 허브가 있는
+  // 경로를 /<locale>/… 로 바꾼다(예: zh-tw 의 /today/ → /zh-tw/today/). 같은 로케일 접두사만 허용한다.
+  const localePrefix = (relativePath.match(/^public\/(en|ja|zh|zh-tw)\/index\.html$/) || [])[1];
   canonical.forEach((tab, index) => {
     const shellTab = shellTabs[index];
+    if (localePrefix && shellTab.href === `/${localePrefix}${tab.href}`) shellTab.href = tab.href;
     // shellAction 은 셸에서 이동 대신 실행할 전역 액션이다. 어긋나면 탭이 이동해버리거나
     // 반대로 아무 일도 일어나지 않는다.
     for (const field of ["key", "label", "href", "glyph", "shellAction"]) {
@@ -192,6 +216,7 @@ if (failures.length > 0) {
 }
 
 console.log("Mobile bottom nav sync OK");
+console.log(`- FLOW_V2=${FLOW_V2} → ${activeArray}`);
 console.log(`- Tabs: ${canonical.map((tab) => `${tab.key}(${tab.label})`).join(", ")}`);
 console.log(`- Shells checked: ${SHELL_FILES.length}`);
 console.log(`- Locale labels checked: ${labelsChecked} (${dictionaryFiles.length} dictionaries, max ${LABEL_MAX_CHARS} chars)`);

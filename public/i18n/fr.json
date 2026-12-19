@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "Mes archives"
         },
-        "consult": "Phares"
+        "consult": "Phares",
+        "today": "Aujourd’hui",
+        "todayTab": {
+          "ariaLabel": "Voir l’horoscope du jour"
+        },
+        "consultV2": "Consulter",
+        "consultV2Tab": {
+          "ariaLabel": "Choisir une consultation"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",

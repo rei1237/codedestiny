@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "Mi archivo"
         },
-        "consult": "Destacadas"
+        "consult": "Destacadas",
+        "today": "Hoy",
+        "todayTab": {
+          "ariaLabel": "Ver la fortuna de hoy"
+        },
+        "consultV2": "Consulta",
+        "consultV2Tab": {
+          "ariaLabel": "Elegir una consulta"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",

@@ -7959,7 +7959,15 @@
         "libraryTab": {
           "ariaLabel": "我的收藏夹"
         },
-        "consult": "代表咨询"
+        "consult": "代表咨询",
+        "today": "今日运势",
+        "todayTab": {
+          "ariaLabel": "查看今日运势"
+        },
+        "consultV2": "咨询",
+        "consultV2Tab": {
+          "ariaLabel": "选择咨询"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "塔罗",
