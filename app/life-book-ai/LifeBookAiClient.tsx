@@ -1554,8 +1554,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
 
   // 🔴 결과는 같은 탭에서 연다. 팝업(window.open)은 별도 document 라 게이트 오버레이·세션 캐시가
   //    인계되지 않았고, 차단돼도 결제/생성이 그대로 진행돼 사용자가 빈 화면에 남았다.
-  const goToResult = useCallback((attemptId: string) => {
-    const finalUrl = buildResultUrl(attemptId);
+  const goToResult = useCallback((attemptId: string, pending = false) => {
+    const finalUrl = buildResultUrl(attemptId, pending);
     setResultUrl(finalUrl);
     setStatus("navigating");
     router.push(finalUrl);
@@ -1608,6 +1608,14 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       }
       if (outcome.progress) setWaveProgress(outcome.progress);
       setNotice("");
+      // FLOW_V2 STEP 6: 첫 응답으로 상담이 만들어지면 완성을 기다리지 않고 결과 화면으로 간다(웹만).
+      // 결과 화면이 이어쓰기(partial·delivery_pending → resumeSessionId 로 generate 재호출)와 폴링을 맡고,
+      // 창을 닫아도 서버 복구 크론(consultation-recovery-task 의 life-book-ai)이 마저 쓴다.
+      if (FLOW_V2 && paymentSurface !== "toss" && resumeSessionId) {
+        reportPaidResumeOutcome(RESUME_KIND, "retrying", idempotencyKey);
+        goToResult(idempotencyKey, true);
+        return false;
+      }
       // 다른 웨이브가 락을 쥐고 있으면 잠깐 기다렸다 이어받는다.
       if (outcome.httpStatus === 409) {
         await new Promise((resolve) => setTimeout(resolve, WAVE_LOCK_RETRY_DELAY_MS));
@@ -1617,7 +1625,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
     reportPaidResumeOutcome(RESUME_KIND, "retrying", idempotencyKey);
     goToResult(idempotencyKey);
     return false;
-  }, [goToResult, captureDeliveryScope, paymentNotice]);
+  }, [goToResult, captureDeliveryScope, paymentNotice, paymentSurface]);
 
   // 모바일 PortOne 리다이렉트로 submit 의 await 가 죽은 뒤, 복귀한 새 문서에서 생성을 이어받는다.
   // 🔴 게이트를 다시 타지 않고 게이트 없는 코어(runGeneration)를 원래 requestId 로 부른다.

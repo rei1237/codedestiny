@@ -484,6 +484,8 @@ test('실제 클라이언트 생성 루프는 재개 ID를 재사용하고 완�
   const requests = [], moves = [], retryRef = { current: { receipt: 'saved' } };
   const ctx = vm.createContext({ document: { hidden: false }, captureDeliveryScope: () => () => true,
     MAX_GENERATE_WAVES: 12, setStatus() {}, releasePaidFeatureGate() {}, setNotice() {}, setError() {}, setWaveProgress() {},
+    // 완성까지 도는 루프는 토스 표면(또는 FLOW_V2 off)의 계약이다. 웹 FLOW_V2 의 첫 응답 뒤 이동은 아래 테스트가 본다.
+    FLOW_V2: false, paymentSurface: 'toss',
     retryRef, goToResult: id => moves.push(id), FAILURE_COPY: {},
     runGenerateWave: async (payload, key, access) => {
       assert.ok(retryRef.current);
@@ -496,6 +498,30 @@ test('실제 클라이언트 생성 루프는 재개 ID를 재사용하고 완�
   assert.equal(requests.length, 4);
   for (const row of requests.slice(1)) { assert.equal(row.payload.resumeSessionId, 'server-session'); assert.equal(row.key, 'original-paid-request'); assert.deepEqual(Object.keys(row.access), []); }
   assert.equal(retryRef.current, null); assert.deepEqual(moves, ['original-paid-request']);
+});
+
+test('FLOW_V2 웹: 첫 응답으로 상담이 만들어지면 완성을 기다리지 않고 결과 화면(pending)으로 가고 결제 복구 정보는 남긴다', async () => {
+  const file = 'app/life-book-ai/LifeBookAiClient.tsx';
+  const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let callback;
+  function visit(node) { if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'runGeneration') callback = node.initializer.arguments[0]; ts.forEachChild(node, visit); }
+  visit(ast); assert.ok(callback);
+  const requests = [], moves = [], outcomes = [], retryRef = { current: { receipt: 'saved' } };
+  const ctx = vm.createContext({ document: { hidden: false }, captureDeliveryScope: () => () => true,
+    MAX_GENERATE_WAVES: 12, setStatus() {}, releasePaidFeatureGate() {}, setNotice() {}, setError() {}, setWaveProgress() {},
+    FLOW_V2: true, paymentSurface: 'web', RESUME_KIND: 'life-book', reportPaidResumeOutcome: (...args) => outcomes.push(args),
+    retryRef, goToResult: (id, pending) => moves.push([id, pending]), FAILURE_COPY: {},
+    runGenerateWave: async (payload, key, access) => {
+      requests.push({ payload, key, access });
+      return { status: 'generating', httpStatus: 202, data: { sessionId: 'server-session' } };
+    },
+  });
+  vm.runInContext(ts.transpileModule(`globalThis.run = ${callback.getText(ast)}`, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText, ctx);
+  assert.equal(await ctx.run({ birth: 'original' }, 'original-paid-request', { receipt: 'paid' }), false);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(moves, [['original-paid-request', true]]);
+  assert.deepEqual(outcomes, [['life-book', 'retrying', 'original-paid-request']]);
+  assert.deepEqual(retryRef.current, { receipt: 'saved' });
 });
 
 // 8행(인생 총운) 고유 분기: 위 테스트들은 전부 isLifeFortuneInput 을 false 로 고정 스텁해 이 게이트를 한 번도 타지 않는다.
