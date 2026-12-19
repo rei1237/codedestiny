@@ -17,7 +17,7 @@ const won=(amount:number)=>`${amount.toLocaleString('ko-KR')}원`;
 const groups=CATALOG_CATEGORIES.map(category=>({category,list:listCatalogByCategory(category)})).filter(group=>group.list.length>0);
 export const metadata:Metadata={
  title:'꿀꿀 운세 전체 보기 | 상담·운세 방식·주제별 운세 한곳에',
- description:'꿀꿀 운세의 상담과 운세를 한곳에서 찾아보세요. 연애·돈과 일·인생 흐름·타로·궁합 상담, 사주·타로·자미두수 같은 운세 방식, 꿈해몽·띠 운세 같은 주제별 운세로 바로 이어져요.',
+ description:'꿀꿀 운세의 상담과 운세를 한곳에서 찾아보세요. 연애·돈과 일·인생 흐름·타로·궁합 상담, 사주·자미두수 같은 운세 방식, 꿈해몽·띠 운세로 이어져요.',
  alternates:{canonical:url},
  robots:FLOW_V2?undefined:{index:false,follow:true},
  openGraph:{...pageOpenGraph(url),title:'꿀꿀 운세 전체 보기',description:'상담과 운세 방식, 주제별 운세를 한곳에서 찾아보세요.'},
