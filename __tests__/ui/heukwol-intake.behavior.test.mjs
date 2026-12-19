@@ -16,6 +16,8 @@ const mocks={
  'PurchaseFacts':'import React from "react";export const PurchaseSummary=({before,priceLabel})=>React.createElement("output",null,before.map(row=>row.value).join(" "), priceLabel);',
  'api':'export const loginForCurrentPage=()=>{throw Error("Unexpected login");};',
  'empty':'export default ()=>null;export const HeukwolV3Partial=()=>null;',
+ // FLOW_V2 on: the CTA opens the one-page sheet; its [결제하기] is the only gate caller (prepare → gate → onGateResult).
+ 'PaymentSheet':'import React from "react";export default function PaymentSheet(props){if(!props.open)return null;return React.createElement("button",{type:"button","data-flow-v2-sheet":"",onClick:()=>{globalThis.__intake.sheetPay=(async()=>{const args=await props.prepare();if(!args)return;const result=await globalThis.__intake.gate(args);props.onGateResult(result);})();}},"결제하기");}',
  'css':'export default {};',
 };
 const bundle=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,format:'cjs',platform:'node',jsx:'automatic',
@@ -23,7 +25,7 @@ const bundle=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:t
   b.onResolve({filter:/.*/},({path})=>{
    const name=path.split('/').at(-1);
    if(path.endsWith('.css'))return {path:'css',namespace:'mock'};
-   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields','PaymentSheet'].includes(name))return {path:'empty',namespace:'mock'};
+   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields'].includes(name))return {path:'empty',namespace:'mock'};
    if(mocks[name])return {path:name,namespace:'mock'};
   });
   b.onLoad({filter:/.*/,namespace:'mock'},({path})=>({contents:mocks[path],loader:'js'}));
@@ -40,6 +42,12 @@ const submit=()=>act(async()=>Simulate.submit(document.querySelector('form')));
 const field=name=>document.querySelector('[name="'+name+'"]');
 const timeInput=()=>document.querySelector('[data-cd-birth-time] input[type="text"]');
 const user='member';
+// FLOW_V2 on: "이용 조건 확인하기" opens the sheet, then the user taps [결제하기] (the sheet's gate call).
+const checkout=async()=>{
+ await act(async()=>button('이용 조건 확인하기').click());
+ const pay=document.querySelector('[data-flow-v2-sheet]');assert.ok(pay,'FLOW_V2 sheet opens after prepare');
+ await act(async()=>{pay.click();await globalThis.__intake.sheetPay;});
+};
 const loginDraftKey='cd:feature-draft:v1:heukwol-warning-consultation:login-wall:%2Fheukwol%2F';
 
 async function mount(t,{profiles=[],cachedProfiles=profiles,guest=false,draft=null,suffix=''}={}){
@@ -106,7 +114,7 @@ test('a just-saved card remains available after temporarily choosing a different
  assert.ok([...picker().options].some(option=>option.value===saved.profileId));
  await change(picker(),saved.profileId);await change(document.querySelector('textarea'),question);
  assert.match(document.querySelector('output').textContent,/별 · 여성 · 양력 · 1997-07-12 · 23:00/);
- await act(async()=>button('이용 조건 확인하기').click());
+ await checkout();
  assert.equal(gates[0].profileId,saved.profileId);
 });
 
@@ -134,7 +142,7 @@ test('new saved card immediately matches the visible selection, order quote and 
  assert.match(document.querySelector('output').textContent,/구름 · 남성 · 음력 윤달 · 2017-05-01 · 14:30/);
  assert.ok(document.querySelector('output').textContent.includes(price.displayPrice));
  assert.equal(document.querySelector('form'),null);
- await act(async()=>button('이용 조건 확인하기').click());
+ await checkout();
  assert.equal(gates.length,1);assert.equal(gates[0].profileId,saved.profileId);
  assert.equal(requests.at(-1).body.profileId,saved.profileId);assert.equal(requests.at(-1).body.question,question);
 });

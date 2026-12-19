@@ -74,7 +74,7 @@ export default function HeukwolClient(){
  const priceReady=!!pricing&&(!usesStore||!!storePrice.label);
  // 결제가 확인된 뒤 첫 장이 저장되기 전까지 보이는 생성 화면. 질문 입력 폼으로 돌아가지 않게 한다.
  const [paid,setPaid]=useState(false);
- const operation=useRef(0),mounted=useRef(true),pending=useRef<Input|null>(null),owner=useRef(''),flight=useRef(false),authEpoch=useRef(0);
+ const operation=useRef(0),mounted=useRef(true),pending=useRef<Input|null>(null),owner=useRef(''),flight=useRef(false),authEpoch=useRef(0),sheetOpen=useRef(false);
  // latest: 화면에 보인 마지막 상태. looping/following: 이어쓰기 루프와 그 직전 상태 조회가 하나만 돌게 하는 가드.
  const latest=useRef<HeukwolState|null>(null),looping=useRef(0),following=useRef(false);
  const delivery=useRef<{requestId:string;account:string;epoch:number;promise:Promise<boolean>}|null>(null);
@@ -228,7 +228,8 @@ export default function HeukwolClient(){
   const handler=async(descriptor:{args?:Record<string,unknown>})=>{
    const raw=descriptor.args?.payload;if(typeof raw!=='string')return false;
    let input:Input;try{input=JSON.parse(raw) as Input;}catch{return false;}
-   if(!input?.requestId||flight.current&&pending.current?.requestId!==input.requestId)return false;
+   // FLOW_V2: 시트가 열린 동안(게이트 진행 포함)은 start() 가 flight 를 풀었어도 진행 중인 주문이다 — 다른 주문의 복귀가 끼어들지 못한다.
+   if(!input?.requestId||(flight.current||sheetOpen.current)&&pending.current?.requestId!==input.requestId)return false;
    return runPaid(input);
   };
   checkoutEntry.registerPaidResumeHandler('heukwol',handler);
@@ -252,6 +253,7 @@ export default function HeukwolClient(){
  // 시트의 [결제하기]가 아래 start() 와 같은 게이트 인자 + 사용자가 고른 결제 모드로 runPaidAccessGate 를 부르고,
  // 성공하면 결제 복귀·다시 시도와 같은 runPaid(input) 로 이어 간다.
  const [sheet,setSheet]=useState<{input:Input;price:Pricing;passCanUse:boolean}|null>(null);
+ useEffect(()=>{sheetOpen.current=Boolean(sheet);},[sheet]);
  async function prepareSheet():Promise<PaymentSheetGateArgs|null>{
   const input=sheet?.input;if(!sheet||!input||pending.current?.requestId!==input.requestId||!validOwner()){setSheet(null);return null;}
   return {featureKey:FEATURE,requireRecordedPass:true,profileId:input.profileId,reason:'흑월의 경고',requestId:input.requestId,cost:sheet.price.cost,amountKRW:sheet.price.amountKRW,

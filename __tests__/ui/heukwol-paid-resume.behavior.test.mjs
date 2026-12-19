@@ -8,6 +8,8 @@ const {act}=React,{Simulate}=require('react-dom/test-utils'),{createRoot}=requir
 const fixtures={
  css:'export default new Proxy({},{get:(_,key)=>key});',
  empty:'export default ()=>null;',
+ // FLOW_V2 on: the CTA opens the one-page sheet; its [결제하기] is the only gate caller (prepare → gate → onGateResult).
+ sheet:'import React from "react";export default function PaymentSheet(props){if(!props.open)return null;return React.createElement("button",{type:"button","data-flow-v2-sheet":"",onClick:()=>{globalThis.__heukwolTest.sheetPay=(async()=>{const args=await props.prepare();if(!args)return;const result=await globalThis.__heukwolTest.gate(args);props.onGateResult(result);})();}},"결제하기");}',
  picker:'import React from "react";export default ({onSelect})=>React.createElement("button",{onClick:()=>onSelect({}, {profileId:"profile",name:"상담자",birthDate:"1990-01-01",gender:"F",birthTime:"00:00"})},"선택");',
  result:'import React from "react";export default ()=>React.createElement("p",null,"저장된 상담 본문");export const HeukwolV3Partial=()=>null;',
  auth:'export const authFetch=(...args)=>globalThis.__heukwolTest.fetch(...args);',
@@ -20,7 +22,7 @@ const fixtures={
 const bundled=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,jsx:'automatic',format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'heukwol-fixtures',setup(b){
  b.onResolve({filter:/useServerPrice$/},()=>({path:'store',namespace:'fixture'}));
  b.onResolve({filter:/PurchaseFacts$/},()=>({path:'summary',namespace:'fixture'}));
- for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$|_flow-v2\/PaymentSheet$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
+ for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/_flow-v2\/PaymentSheet$/,'sheet'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'js',contents:fixtures[path]}));
 }}]});
 const compiled={exports:{}};new Function('require','module','exports',bundled.outputFiles[0].text)(require,compiled,compiled.exports);
@@ -48,6 +50,8 @@ async function fixture({url='https://mock.test/heukwol/',respond=null,hidden=fal
   await act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent==='선택').click());
   await act(async()=>Simulate.change(document.querySelector('textarea'),{target:{value:'결제 후 상담을 이어서 받을 수 있는지 확인합니다.'}}));
   await act(async()=>[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('이용 조건 확인하기')).click());
+  const pay=document.querySelector('[data-flow-v2-sheet]');assert.ok(pay,'FLOW_V2 sheet opens after prepare');
+  await act(async()=>pay.click());
   assert.ok(runtime.input?.resume);
  },async close(){await act(async()=>{root.unmount();gate.resolve({ok:true});start.resolve(completed);});dom.window.close();delete globalThis.__heukwolTest;}};
 }
