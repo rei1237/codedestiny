@@ -31,6 +31,9 @@ const highStructurePatterns = [
   /(^|\/)package-lock\.json$/i, /(^|\/)scripts\/deploy/i,
   // FLOW_V2 결제 시트와 카탈로그(2026-12-19) — 경로에 결제 키워드가 없어 medium 으로 떨어지던 자리.
   /^app\/consultations\/[^/]+\/_flow-v2\//i, /^lib\/catalog\//i,
+  // FLOW_V2 결제 시트 소비처(STEP 5b, scripts/lib/flow-v2-sheet.mjs FLOW_V2_SHEET_CONSUMERS) — 시트를 열고 게이트 인자를 만든다.
+  //    배치 B 대상(찻집·고급 궁합)도 미리 둔다. paid-flow-gates.yml 트리거와 짝이다(원칙 10).
+  /^app\/checkout\/YeongnyangiCheckout\.tsx$/i, /^app\/heukwol\//i, /^src\/features\/fortune-tea-house\//i, /^app\/saju\/compatibility\/premium\//i,
 ];
 
 /**
@@ -134,6 +137,11 @@ const deepVerificationRules = [
   //    highStructurePatterns 에도 함께 넣는다. paid-flow-gates.yml 트리거와 짝이다(원칙 10).
   [/^app\/consultations\/[^/]+\/_flow-v2\//i, "FLOW_V2 결제 시트·상담 상세 결제 진입"],
   [/^lib\/catalog\//i, "FLOW_V2 상품 카탈로그·가격·결제 어댑터"],
+  // FLOW_V2 결제 시트 소비처(STEP 5b). 시트를 여는 화면이 게이트 인자(요청 id·가격·재개)와 결과 처리를 쥔다.
+  [/^app\/checkout\/YeongnyangiCheckout\.tsx$/i, "FLOW_V2 결제 시트 소비처(영냥이 결제창)"],
+  [/^app\/heukwol\//i, "FLOW_V2 결제 시트 소비처(흑월의 경고)"],
+  [/^src\/features\/fortune-tea-house\//i, "FLOW_V2 결제 시트 소비처(찻집, 배치 B)"],
+  [/^app\/saju\/compatibility\/premium\//i, "FLOW_V2 결제 시트 소비처(고급 궁합, 배치 B)"],
   // 🔴 영냥이 결제 축이 이 목록에도 paid-flow-gates.yml 트리거에도 0건이었다(2026-10-03 실측).
   //    service-packs 는 이용권 팩 견적(quote)·구매 클라이언트, Consultation 은 생선 단계 결제창·합계,
   //    worker/yeongnyangi/payments 는 상품 가격 카탈로그다 — 여기만 고친 커밋은 결제 게이트가 안 돌았다.
@@ -297,6 +305,11 @@ export function selfTest() {
     // FLOW_V2 결제 시트·카탈로그(2026-12-19). 키워드가 없어 이 두 줄이 없으면 medium 으로 조용히 내려간다.
     ["app/consultations/[slug]/_flow-v2/PaymentSheet.tsx", "high"],
     ["lib/catalog/product-catalog.mjs", "high"],
+    // 시트 소비처(STEP 5b) — 키워드가 없어 medium 으로 떨어지던 자리.
+    ["app/checkout/YeongnyangiCheckout.tsx", "high"],
+    ["app/heukwol/HeukwolClient.tsx", "high"],
+    ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", "high"],
+    ["app/saju/compatibility/premium/SajuCompatPremiumClient.tsx", "high"],
     // 🔴 `migrations` 는 `migration` 뒤에 s 가 붙어 키워드 축에서 빠진다. 그래도 CI·배포는
     //    critical 이다 — deepVerificationRules 의 ^scripts/migrations/ 가 잡는다(아래 deepCases).
     //    두 축이 독립이라 이렇게 나뉘고, check-changed.mjs 도 그 축을 함께 본다.
@@ -323,6 +336,11 @@ export function selfTest() {
     ["app/consultations/[slug]/_flow-v2/PaymentSheet.tsx", true],
     ["app/consultations/[slug]/_flow-v2/startCheckout.ts", true],
     ["lib/catalog/checkout-adapters.mjs", true],
+    ["app/checkout/YeongnyangiCheckout.tsx", true],
+    ["app/heukwol/HeukwolClient.tsx", true],
+    ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", true],
+    ["app/saju/compatibility/premium/page.tsx", true],
+    ["app/checkout/checkout-copy.ts", false],
     ["app/consultations/[slug]/page.tsx", false],
     ["worker/lib/models.js", true],
     ["scripts/migrations/20260805-add-fortune-chat-indexes.mjs", true],

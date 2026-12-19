@@ -3,6 +3,8 @@
 //   verify:paid-gate-ui          → assertSheetGateUi (정적: runPaidAccessGate 호출만, PG·잔량·/points 직접 경로 0)
 //   verify:checkout-pass-card    → runSheetBehaviorChecks (실행: 순수 상태 모듈로 열기·결제·닫기·앱/iOS)
 // 🔴 fail-closed: FLOW_V2_SHEET_REQUIRED 인데 파일이 없거나, _flow-v2 아래 목록 밖 파일이 결제 함수를 부르면 실패.
+// 🔴 소비처 허용 목록(STEP 5b): FLOW_V2_SHEET_CONSUMERS 밖 app/**·src/** 파일이 PaymentSheet 를 import 하거나,
+//    목록의 파일이 import 하지 않으면 실패(assertSheetConsumers, verify:payment-choice-parity 가 호출).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -15,6 +17,16 @@ export const FLOW_V2_SHEET_STATE = `${FLOW_V2_SHEET_DIR}/payment-sheet-state.mjs
 export const FLOW_V2_SHEET_FILES = [FLOW_V2_SHEET_COMPONENT, FLOW_V2_SHEET_STATE];
 // 시트 커밋에서 true. 되돌리려면 정책 개정(payment-gating.md FLOW_V2 예외 절) 롤백과 같은 커밋에서.
 export const FLOW_V2_SHEET_REQUIRED = true;
+/**
+ * 시트를 여는 화면의 정본 목록(2026-12-19 승인 "계속 진행해줘"·"남은 결정 사항은 권장안으로 진행해주면돼").
+ * 영냥이 /checkout/ + 꿀꿀 상품 페이지(배치별로 추가). 새 소비처는 여기와 paid-flow-gates.yml·change-risk.mjs 를 함께 올린다.
+ */
+export const FLOW_V2_SHEET_CONSUMERS = Object.freeze([
+  "app/checkout/YeongnyangiCheckout.tsx",
+  "app/heukwol/HeukwolClient.tsx",
+]);
+/** PaymentSheet 모듈을 가리키는 import·동적 import·re-export(별칭 경로·상대 경로 모두). */
+export const SHEET_IMPORT_PATTERN = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"][^'"]*\/PaymentSheet(?:\.tsx?)?['"]/;
 const SHEET_MARKER = "data-flow-v2-sheet";
 const PAYMENT_CALLS = /\b(runPaidAccessGate|setSelectedDirectPayMethod|setRefundConsentAgreed)\b/;
 
@@ -39,6 +51,21 @@ export function loadSheetSources(root) {
     .filter((rel) => PAYMENT_CALLS.test(readFileSync(resolve(root, rel), "utf8")));
   assert.deepEqual(strays, [], `_flow-v2 아래 목록 밖 파일이 결제 함수를 부릅니다(미분류 결제 코드): ${strays.join(", ")}`);
   return { component: sources[FLOW_V2_SHEET_COMPONENT], state: sources[FLOW_V2_SHEET_STATE] };
+}
+
+/** app/**·src/** 에서 PaymentSheet 를 import 하는 파일(시트 디렉터리 안은 제외). */
+export function findSheetImporters(root) {
+  return gitLsFiles(root, "app/", "src/")
+    .filter((rel) => /\.(m?[jt]sx?)$/.test(rel) && !rel.startsWith(`${FLOW_V2_SHEET_DIR}/`))
+    .filter((rel) => existsSync(resolve(root, rel)) && SHEET_IMPORT_PATTERN.test(readFileSync(resolve(root, rel), "utf8")));
+}
+
+/** 순수 판정: 목록 밖 import 0, 목록의 파일은 모두 import(죽은 목록 항목 금지). */
+export function assertSheetConsumers(importers, consumers = FLOW_V2_SHEET_CONSUMERS) {
+  const strays = importers.filter((rel) => !consumers.includes(rel));
+  assert.deepEqual(strays, [], `FLOW_V2 결제 시트 소비처 목록(FLOW_V2_SHEET_CONSUMERS) 밖에서 PaymentSheet 를 import 합니다: ${strays.join(", ")}`);
+  const missing = consumers.filter((rel) => !importers.includes(rel));
+  assert.deepEqual(missing, [], `FLOW_V2_SHEET_CONSUMERS 의 파일이 PaymentSheet 를 import 하지 않습니다(목록과 코드 불일치): ${missing.join(", ")}`);
 }
 
 /** 시트 마커가 _flow-v2 밖 app/** 에 생기면 실패(네 번째 변형 복제 금지). */
@@ -163,6 +190,19 @@ export async function runSheetBehaviorChecks(root, check, { directPayMethodOrder
     const { calls, impl } = spies();
     await sheet.executeSheetPlan(sheet.planSheetClose(), impl);
     assert.deepEqual(calls, [["setRefundConsentAgreed", false]]);
+  });
+  await check("시트 ⑦ 영냥이 팩: 자동 선택 우선, 실행은 redeemServicePack 1회·게이트 0 / 주입 없으면 중단", async () => {
+    const model = sheet.resolveSheetModel({ ...base, packs: [{ id: "ent-1", label: "팩", remainingUses: 1, available: true }], eligibility: { passCanUse: true } });
+    assert.equal(model.auto, `${sheet.SHEET_PACK_PREFIX}ent-1`, "팩이 이용권보다 먼저 자동 선택되지 않았다(defaultCheckoutMethod 와 다름)");
+    const plan = sheet.planSheetPay({ quote: sheet.quoteSelection(model, model.auto), methodId: "CARD", gate });
+    const { calls, impl } = spies();
+    impl.redeemServicePack = async (_gate, id) => { calls.push(["redeemServicePack", id]); return "done"; };
+    await sheet.executeSheetPlan(plan.steps, impl);
+    assert.deepEqual(calls, [["redeemServicePack", "ent-1"]], "팩 선택인데 게이트·수단·동의가 불렸다");
+    const second = spies();
+    const run = await sheet.executeSheetPlan(plan.steps, second.impl);
+    assert.equal(run.ok, false);
+    assert.deepEqual(second.calls, [], "팩 redeem 미주입인데 다른 결제 함수로 새었다");
   });
   await check("시트 ⑥ 최근 수단: 표에 없거나 비활성이면 무시", () => {
     const order = directPayMethodOrder || ["CARD", "TRANSFER", "KAKAOPAY", "MOBILE"];

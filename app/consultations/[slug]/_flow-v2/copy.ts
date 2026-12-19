@@ -77,34 +77,5 @@ export const FLOW_V2_QUESTION_EXAMPLES: Record<string, readonly string[]> = {
   'neo-direct-strategy': ['사업을 지금 키워도 될까요?', '연봉 협상은 어떻게 접근할까요?', '부업을 시작할 때일까요?'],
 };
 
-// FLOW_V2 한 장 결제 시트(STEP 5a) 문구. 환불 동의 본문은 기존 사전 키(payment.directModal.legal.refundConsent)를 쓴다.
-export const FLOW_V2_SHEET_COPY = {
-  title: '결제 확인',
-  close: '결제 창 닫기',
-  listPrice: '상품 금액',
-  benefit: '혜택',
-  noBenefit: '적용할 혜택 없음',
-  change: '변경',
-  optionsLegend: '결제 방법 고르기',
-  optionPass: '이용권으로 구매',
-  optionDirect: '단건 결제',
-  optionMonthly: '월정석',
-  optionPassCheck: '이용권 확인',
-  passUsableNote: '보유한 이용권으로 바로 열어요',
-  passUnavailableNote: '지금 적용할 수 있는 이용권이 없어요',
-  passShop: '꿀단지 보기',
-  directNote: '이번 상담 한 번만 결제해요',
-  monthlyFullNote: '보유 월정석으로 전액 결제해요',
-  monthlyDiscountNote: (count: number, amount: string) => `월정석 ${count.toLocaleString('ko-KR')}개로 ${amount} 할인돼요`,
-  monthlyUnavailableNote: '사용할 수 있는 월정석이 부족해요',
-  passCheckNote: '이용권이 있는데 보이지 않으면 서버에서 다시 확인해요',
-  finalAmount: '최종 결제 금액',
-  finalByServer: '이용권 확인 후 결정',
-  methodsLegend: '결제 수단',
-  methodRequired: '결제 수단을 골라 주세요.',
-  refundLink: '환불 안내',
-  playPrice: 'Google Play에서 금액 확인',
-  iosPrice: '앱 결제 화면에서 금액 확인',
-  iosBlocked: '이 앱에서는 아직 단건 결제를 준비 중이에요. 이용권이나 월정석으로 열 수 있어요.',
-  paying: '결제를 준비하고 있어요',
-} as const;
+// FLOW_V2 한 장 결제 시트 문구는 catalog 사전(catalog.sheet.*, 저작 i18n/authored/catalog-01.json)으로 옮겼다(STEP 5b).
+// 환불 동의 본문은 기존 사전 키(payment.directModal.legal.refundConsent)를 쓴다.

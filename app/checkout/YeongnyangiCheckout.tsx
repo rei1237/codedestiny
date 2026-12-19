@@ -19,7 +19,7 @@ import {resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
 import styles from './yeongnyangi-checkout.module.css';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
-import PaymentSheet,{type PaymentSheetGateArgs} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
+import PaymentSheet,{type PaymentSheetGateArgs,type PaymentSheetPacks} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
 
 const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요. 상담 내용은 그대로 남아 있어요.';
 
@@ -98,6 +98,20 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   sheetReturn.current=returnTo;
   return {featureKey:pricing.featureKey,reason:draft.product.name,requestId:`yn-${row.id}`,cost:pricing.cost,amountKRW:pricing.amountKRW,membershipCreditCost:pricing.membershipCreditCost,resume:buildResume({returnTo})};
  }
+ // FLOW_V2 팩(STEP 5b): 아래 pay() 의 팩 분기와 같은 기존 경로(quoteServicePack → consumeServicePack → 결과 이동). 게이트는 부르지 않는다.
+ async function redeemSheetPack(gate:PaymentSheetGateArgs,entitlementId:string):Promise<'done'|string>{
+  try{
+   const quote=await quoteServicePack(gate.requestId,gate.featureKey);
+   if(['paid','used'].includes(quote.status)){window.location.replace(sheetReturn.current);return 'done';}
+   if(quote.status!=='available'||!quote.candidates.some(pack=>pack.entitlementId===entitlementId&&pack.available))throw new Error('이용권 상태가 변경됐어요. 보유 혜택을 다시 확인해 주세요.');
+   await consumeServicePack(gate.requestId,entitlementId);window.location.replace(sheetReturn.current);return 'done';
+  }catch(error){
+   if(error instanceof ServicePackError&&error.status===401){loginForCurrentPage();return 'done';}
+   if(error instanceof ServicePackError)return '이용권 적용 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.';
+   throw error;
+  }
+ }
+ const sheetPacks:PaymentSheetPacks={items:packs.map(pack=>({id:pack.entitlementId,label:pack.label,remainingUses:pack.remainingUses,available:pack.available})),redeem:redeemSheetPack};
  function sheetResult(result:Awaited<ReturnType<typeof runPaidAccessGate>>):'done'|string{
   const code=String(result.error?.code||'');
   if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(sheetReturn.current);return 'done';}
@@ -162,7 +176,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     </dl>
     {FLOW_V2?<>
      <div className={styles.action} data-flow-v2-checkout=""><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':'결제 방법과 혜택은 다음 화면에서 확인해요.'}</p><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!pricing)} onClick={()=>{if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}setSheetOpen(true);}}>{checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':'결제 진행하기'}</button></div>
-     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} prepare={prepareSheet} onGateResult={sheetResult}/>}
+     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} prepare={prepareSheet} onGateResult={sheetResult}/>}
     </>:<>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>

@@ -9,7 +9,10 @@ import {authFetch} from '@/app/_lib/auth-client';
 import {readDestinyProfileAccountId,normalizeDestinyProfileCard,consumeSeoLandingProfile,type DestinyProfileCard} from '@/app/_lib/profile-card-storage';
 import {selectedBirthProfileSeed} from '@/app/_lib/ai-prefill-seed';
 import {clearLoginWallDraft,keepLoginWallDraft,loginHrefForCurrentPage,takeLoginWallDraft,mergeDraftShape} from '@/app/_lib/login-wall-draft';
-import {runPaidAccessGate} from '@/app/_lib/billing-client';
+import {runPaidAccessGate,resolveSnapshotPassVerdict} from '@/app/_lib/billing-client';
+import {resolveServerFeaturePricing} from '@/lib/payment/server-feature-pricing';
+import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
+import PaymentSheet,{type PaymentSheetGateArgs} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
 import checkoutEntry from '@/js/core/checkout-entry.js';
 import HeukwolResult from './HeukwolResult';
 import GenerationProgress from '@/components/fortune/GenerationProgress';
@@ -245,6 +248,22 @@ export default function HeukwolClient(){
  function chooseProfile(card:DestinyProfileCard|null){
   setProfile(normalizeDestinyProfileCard(card));setInitialDraft(undefined);setEditor(card?'choose':'create');setMessage('');
  }
+ // FLOW_V2(STEP 5b): prepare 성공 뒤 게이트 대신 한 장 결제 시트를 연다. 시트 혜택은 로컬 스냅샷만 본다(진입 서버 조회 금지 ②).
+ // 시트의 [결제하기]가 아래 start() 와 같은 게이트 인자 + 사용자가 고른 결제 모드로 runPaidAccessGate 를 부르고,
+ // 성공하면 결제 복귀·다시 시도와 같은 runPaid(input) 로 이어 간다.
+ const [sheet,setSheet]=useState<{input:Input;price:Pricing;passCanUse:boolean}|null>(null);
+ async function prepareSheet():Promise<PaymentSheetGateArgs|null>{
+  const input=sheet?.input;if(!sheet||!input||pending.current?.requestId!==input.requestId||!validOwner()){setSheet(null);return null;}
+  return {featureKey:FEATURE,requireRecordedPass:true,profileId:input.profileId,reason:'흑월의 경고',requestId:input.requestId,cost:sheet.price.cost,amountKRW:sheet.price.amountKRW,
+   resume:{kind:'heukwol',action:'start',args:{payload:JSON.stringify(input)}}};
+ }
+ function sheetResult(gate:Awaited<ReturnType<typeof runPaidAccessGate>>):'done'|string{
+  const input=sheet?.input;
+  if(!input||pending.current?.requestId!==input.requestId||!validOwner()){setSheet(null);return 'done';}
+  if(!gate.ok)return gate.error?.message||'결제가 완료되지 않았어요.';
+  setSheet(null);void runPaid(input);return 'done';
+ }
+ const sheetPricing=sheet?(()=>{const base=resolveServerFeaturePricing({featureKey:FEATURE});return base?{...base,cost:sheet.price.cost,amountKRW:sheet.price.amountKRW}:null;})():null;
  async function start(){
   if(flight.current||adding||!complete||!priceReady||state||paid||resultView||!validOwner())return;
   flight.current=true;owner.current=readDestinyProfileAccountId();const current=capture();setBusy(true);setMessage('');
@@ -257,6 +276,7 @@ export default function HeukwolClient(){
    if(!current())return;
    if(prepared.id){await receive(prepared);return;}
    const price=prepared.pricing as Pricing;setPricing(price);
+   if(FLOW_V2){setSheet({input,price,passCanUse:resolveSnapshotPassVerdict({featureKey:FEATURE,cost:price.cost,amountKRW:price.amountKRW}).coversNow});return;}
    const gate=await runPaidAccessGate({featureKey:FEATURE,requireRecordedPass:true,profileId,reason:'흑월의 경고',requestId:input.requestId,cost:price.cost,amountKRW:price.amountKRW,
     resume:{kind:'heukwol',action:'start',args:{payload:JSON.stringify(input)}}});
    if(!current()||pending.current?.requestId!==input.requestId)return;if(!gate.ok)throw new Error(gate.error?.message||'결제가 완료되지 않았어요.');
@@ -374,6 +394,8 @@ export default function HeukwolClient(){
     </>:<p role="status">상담 정보를 확인하고 있어요.</p>}
     {message&&<p role="status">{message}</p>}
    </section>
+   {FLOW_V2&&sheet&&sheetPricing&&<PaymentSheet open onClose={()=>setSheet(null)} productName="흑월의 경고" tierName={sheet.input.year+'년'} pricing={sheetPricing}
+    eligibility={null} snapshotEligibility={{passCanUse:sheet.passCanUse}} signedIn={Boolean(owner.current)} prepare={prepareSheet} onGateResult={sheetResult}/>}
   </>}
  </main>;
 }

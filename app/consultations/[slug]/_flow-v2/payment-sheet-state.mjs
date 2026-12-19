@@ -11,6 +11,15 @@ export const SHEET_FAILURE_MESSAGE = '결제가 완료되지 않았어요. 다�
 /** [변경] 목록의 선택지. pass-store=이용권으로 구매, direct=단건 결제, monthly=월정석, pass-check=서버 이용권 확인. */
 export const SHEET_OPTION_IDS = Object.freeze(['pass-store', 'direct', 'monthly', 'pass-check']);
 
+/**
+ * 영냥이 이용권 팩(STEP 5b, 2026-12-19). 팩 항목 id 는 `pack:<entitlementId>` 이고, 팩 선택은 게이트를 부르지 않고
+ * 호출부가 주입한 기존 service-pack 경로(quoteServicePack → consumeServicePack)만 부른다(payment-gating.md 조건 ③ 예외).
+ * 꿀꿀 상품은 팩을 넘기지 않는다.
+ */
+export const SHEET_PACK_PREFIX = 'pack:';
+export const SHEET_PACK_MODE = 'SERVICE_PACK';
+const isPackSelection = (value) => typeof value === 'string' && value.startsWith(SHEET_PACK_PREFIX) && value.length > SHEET_PACK_PREFIX.length;
+
 const won = (value) => `${Math.max(0, Math.round(Number(value) || 0)).toLocaleString('ko-KR')}원`;
 export const formatSheetWon = won;
 
@@ -36,9 +45,12 @@ export function quoteMoonstoneDiscount({ listPriceKRW, membershipCreditCost, bal
  * @param {{
  *   listPriceKRW: number, membershipCreditCost: number,
  *   policy: { directOnly?: boolean, passExcluded?: boolean, monthlyExcluded?: boolean, discountAllowed?: boolean },
- *   eligibility?: { passHasActive?: boolean, passCanUse?: boolean, monthlyCanUse?: boolean, monthlyBalance?: number } | null,
+ *   eligibility?: { passHasActive?: boolean, passCanUse?: boolean, monthlyCanUse?: boolean, monthlyBalance?: number, monthlyKnown?: boolean } | null,
+ *   packs?: { id: string, label: string, remainingUses: number, available: boolean }[] | null,
  *   signedIn?: boolean, native?: boolean, ios?: boolean,
  * }} input
+ * eligibility.monthlyKnown=false 는 월정석 잔량을 모르는 화면(꿀꿀 상품 — 진입 시 서버 조회 금지)이다.
+ * 그때 월정석 항목은 고를 수 있고 잔량·차감은 [결제하기] 뒤 게이트(서버)가 판정한다. 자동 선택·부분 할인은 없다.
  */
 export function resolveSheetModel(input) {
   const policy = input.policy || {};
@@ -46,24 +58,38 @@ export function resolveSheetModel(input) {
   const passAllowed = !policy.directOnly && !policy.passExcluded;
   const monthlyAllowed = !policy.directOnly && !policy.monthlyExcluded;
   const passUsable = passAllowed && eligibility.passCanUse === true;
-  const monthlyFull = monthlyAllowed && eligibility.monthlyCanUse === true;
-  const discount = monthlyAllowed && policy.discountAllowed && !input.native
+  const monthlyUnknown = monthlyAllowed && eligibility.monthlyKnown === false;
+  const monthlyFull = monthlyAllowed && !monthlyUnknown && eligibility.monthlyCanUse === true;
+  const discount = monthlyAllowed && !monthlyUnknown && policy.discountAllowed && !input.native
     ? quoteMoonstoneDiscount({ listPriceKRW: input.listPriceKRW, membershipCreditCost: input.membershipCreditCost, balance: eligibility.monthlyBalance })
     : null;
+  // 팩: 기존 결제창과 같이 보유 팩을 모두 보이고, 남은 횟수가 있고 사용 가능한 것만 고를 수 있다.
+  const packs = (Array.isArray(input.packs) ? input.packs : [])
+    .filter((pack) => pack && typeof pack.id === 'string' && pack.id)
+    .map((pack) => ({
+      id: pack.id, label: String(pack.label || ''), remainingUses: Math.max(0, Math.floor(Number(pack.remainingUses) || 0)),
+      usable: pack.available === true && Number(pack.remainingUses) > 0,
+    }));
   const options = [
+    ...packs.map((pack) => ({ id: `${SHEET_PACK_PREFIX}${pack.id}`, allowed: true, enabled: pack.usable })),
     { id: 'pass-store', allowed: passAllowed, enabled: passUsable },
     { id: 'direct', allowed: true, enabled: true },
-    { id: 'monthly', allowed: monthlyAllowed, enabled: monthlyFull || Boolean(discount) },
+    { id: 'monthly', allowed: monthlyAllowed, enabled: monthlyUnknown || monthlyFull || Boolean(discount) },
     // 로컬 스냅샷이 없는 보유자를 카드로 밀지 않도록 서버 판정 항목을 늘 둔다(이용권이 허용된 상품만).
     { id: 'pass-check', allowed: passAllowed && input.signedIn !== false, enabled: passAllowed && input.signedIn !== false },
   ].filter((option) => option.allowed);
-  const auto = passUsable ? 'pass-store' : discount ? 'monthly-discount' : 'direct';
-  return { options, auto, discount, monthlyFull, passUsable, native: Boolean(input.native), ios: Boolean(input.ios), listPriceKRW: Number(input.listPriceKRW) || 0 };
+  // 자동 선택 우선순위: 팩(만료가 있으므로 먼저, checkout-method-order.ts defaultCheckoutMethod 와 같음) → 이용권 → 월정석 할인 → 단건.
+  const firstPack = packs.find((pack) => pack.usable);
+  const auto = firstPack ? `${SHEET_PACK_PREFIX}${firstPack.id}` : passUsable ? 'pass-store' : discount ? 'monthly-discount' : 'direct';
+  return {
+    options, auto, discount, monthlyFull, monthlyUnknown, passUsable, packs,
+    native: Boolean(input.native), ios: Boolean(input.ios), listPriceKRW: Number(input.listPriceKRW) || 0,
+  };
 }
 
 /** [변경] 목록의 '월정석' 라디오가 가리키는 실제 선택(전액 가능하면 전액, 아니면 부분 할인). */
 export function monthlySelectionFor(model) {
-  return model.monthlyFull ? 'monthly' : model.discount ? 'monthly-discount' : '';
+  return model.monthlyFull || model.monthlyUnknown ? 'monthly' : model.discount ? 'monthly-discount' : '';
 }
 
 /** 라디오 id → 선택. 비활성 옵션이면 빈 문자열. */
@@ -87,7 +113,14 @@ export function quoteSelection(model, selection) {
   const price = model.listPriceKRW;
   const base = { selection, moonstoneQuantity: 0, benefit: null, disablePassFirst: true };
   let quote;
-  if (selection === 'pass-store') {
+  const pack = isPackSelection(selection) ? (model.packs || []).find((item) => `${SHEET_PACK_PREFIX}${item.id}` === selection && item.usable) : null;
+  if (pack) {
+    quote = { ...base, paymentMode: SHEET_PACK_MODE, allowedPaymentModes: [], finalKRW: 0, packId: pack.id,
+      benefit: { kind: 'pack', label: `${pack.label} 1회 사용 · 사용 후 ${pack.remainingUses - 1}회`, amountKRW: price } };
+  } else if (selection === 'monthly' && model.monthlyUnknown) {
+    quote = { ...base, paymentMode: 'MOONLIGHT_STONE', allowedPaymentModes: ['monthly'], finalKRW: null,
+      benefit: { kind: 'monthly', label: '월정석 사용(잔액은 결제 단계에서 확인해요)', amountKRW: 0 } };
+  } else if (selection === 'pass-store') {
     quote = { ...base, paymentMode: 'MEMBERSHIP_PASS', allowedPaymentModes: ['pass'], disablePassFirst: false, finalKRW: 0,
       benefit: { kind: 'pass', label: `보유 이용권 사용 −${won(price)}`, amountKRW: price } };
   } else if (selection === 'pass-check') {
@@ -109,7 +142,7 @@ export function quoteSelection(model, selection) {
   quote.showConsent = isDirect && !model.native && quote.finalKRW > 0;
   quote.blocked = model.ios && isDirect;
   quote.buttonLabel = quote.blocked ? '' : quote.finalKRW === 0 ? '바로 보기'
-    : quote.finalKRW === null ? '이용권 확인하고 보기'
+    : quote.finalKRW === null ? (quote.paymentMode === 'MOONLIGHT_STONE' ? '월정석으로 보기' : '이용권 확인하고 보기')
       : model.native ? 'Google Play로 결제하기' : `${won(quote.finalKRW)} 결제하기`;
   return quote;
 }
@@ -145,6 +178,11 @@ export function planSheetClose() {
  */
 export function planSheetPay({ quote, methodId, gate }) {
   if (!quote || quote.blocked) return { blocked: true, steps: [] };
+  // 팩: 게이트·수단·동의 없이 호출부가 주입한 기존 service-pack 경로 하나만 부른다.
+  if (quote.paymentMode === SHEET_PACK_MODE) {
+    if (!quote.packId) return { blocked: true, steps: [] };
+    return { blocked: false, steps: [{ call: 'redeemServicePack', args: [gate, quote.packId] }] };
+  }
   const args = {
     ...gate,
     paymentMode: quote.paymentMode,
