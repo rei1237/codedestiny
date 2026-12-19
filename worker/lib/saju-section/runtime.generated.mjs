@@ -10545,7 +10545,7 @@ var SukuyoBondReportEngine = (function() {
           body.push(listSection('서로의 역할 행동', [result.roleActionGuide.meAction, result.roleActionGuide.otherAction, result.roleActionGuide.resetLine].filter(Boolean), true));
         }
       } else {
-        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 끌림과 부딪힘의 구조, 오행의 결, 전생 서사와 미완의 숙제, 반복 패턴, 목적별 리딩, 30일 실행 플랜, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
+        body.push(section('잠긴 심층 리딩', '나와 상대의 본명숙 해설, 관계명·거리·방향 풀이, 전생 서사와 미완의 숙제, 반복 패턴, 관계 리듬 처방과 목적별 리딩, 위험 신호와 치유 행동, 건넬 수 있는 말까지 결제 후 이어집니다.', true));
       }
       var aiPromptHtml = unlocked ? renderAiPrompt(result) : '';
       return '<div class="sy-past-life-panel" data-relation="' + syCanonicalEsc(result.relationType) + '">'
