@@ -2,6 +2,7 @@
 // 참배 길동무. 상태기계(companion-machine)가 정한 상태를 연이는 포즈 교체로, 다른 캐릭터는 기존 Character + transform 으로 보여 준다.
 import {useCallback,useEffect,useReducer,useRef,useState} from 'react';
 import Character from '../_components/Character';
+import {rearBase,rearCharacterId} from '../_lib/companion-rear';
 import AtlasSprite from '../_components/AtlasSprite';
 import {ASSET_BASE} from '../model-review/sprite-clips';
 import type {Character as CharacterKind} from '../_lib/session-policy';
@@ -49,23 +50,27 @@ export default function CompanionStage({kind,look,image,portrait,scene,elapsed,b
   return()=>clearTimeout(timer);
  },[yeoni,reduced,state]);
  const tap=useCallback(()=>{
+  if(step==='bow')return;
   dispatch({type:'tap',now:now()});
   if(!reduced)bounce.current?.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-5%) scale(1.02,.98)'},{transform:'translateY(0) scale(1)'}],{duration:420,easing:'ease-out'});
- },[reduced]);
+ },[reduced,step]);
  const since=Math.max(0,clock-stateSince(machine,clock));
  const breathProgress=breath.ms>0?(clock-breath.at)/breath.ms:0;
  const label=speaker+' · '+t('companion.'+state);
  let sprite;
- if(yeoni){
+ if(step==='bow'){
+  // 참배 중에는 한 방향을 유지한다. 마지막 합장 때에도 정면으로 갑자기 돌아서지 않는다.
+  sprite=<Character kind={kind} activity="bow" rearId={rearCharacterId(kind,look,image)} elapsed={elapsed} reduced={reduced} look={look} image={image} portrait={portrait} onFailure={onFailure}/>;
+ }else if(yeoni){
   const pose=yeoniPose(state,{since,elapsed,breath:breath.phase,breathProgress,blink});
-  const later=step!=='enter'&&step!=='breathe';
-  const preload=['expressions','rest',...(later?['bow-down','bow-lower','bow-up']:[])].map(name=>ASSET_BASE+'/'+name+'.webp');
+  const preload=['expressions','rest'].map(name=>ASSET_BASE+'/'+name+'.webp');
+  if(step==='incense')preload.push(...['down','lower'].map(name=>rearBase('yeoni')+'/'+name+'.webp'));
   sprite=<AtlasSprite className={space.characterDrawing} identity={'yeoni-ritual-'+state} drawing={{url:ASSET_BASE+'/'+pose.sheet+'.webp',frame:pose.frame}} label={label} fallback={ASSET_BASE+'/still.webp'} preload={preload} frozen={reduced} onFailure={onFailure}/>;
  }else{
   sprite=<div role="group" aria-label={label}><Character kind={kind} activity={tierOneActivity(state)} elapsed={elapsed} reduced={reduced} look={look} image={image} portrait={portrait} onFailure={onFailure}/></div>;
  }
  const breathing=state==='breathe'&&breath.phase!=='ready';
- return <div className={styles.companion} data-state={state} data-tier={yeoni?2:1} data-look={machine.lookUp?'up':undefined} data-companion-state={state} onPointerDown={tap}>
+ return <div className={styles.companion} data-state={step==='bow'?'bow':state} data-tier={yeoni?2:1} data-look={machine.lookUp?'up':undefined} data-companion-state={state} onPointerDown={tap}>
   <span className={styles.pool} aria-hidden="true"/>
   <span className={styles.halo} aria-hidden="true"/>
   <div className={styles.look}>

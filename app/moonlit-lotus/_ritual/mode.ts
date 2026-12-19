@@ -4,7 +4,9 @@ export const SPACE_PARAMS=['scene','activity','view'] as const;
 export function moonlitMode(search:string):MoonlitMode{
  const params=new URLSearchParams(search);
  if(params.get('stay')==='1')return 'space';
- return SPACE_PARAMS.some(name=>params.has(name))?'space':'ritual';
+ if(SPACE_PARAMS.some(name=>params.has(name)))return 'space';
+ const lang=params.get('lang');
+ return params.get('ritual')==='1'||(lang&&lang!=='ko')?'ritual':'space';
 }
 /** 둘러보기로 넘어갈 때의 주소. 다른 파라미터(lang 등)는 그대로 둔다. */
 export function stayUrl(search:string){

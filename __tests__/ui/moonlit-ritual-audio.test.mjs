@@ -167,3 +167,51 @@ test('every audio string is a moonlitRitual key in ko and en; no hard-coded Kore
  const tracks=read('app/moonlit-lotus/_audio/tracks.ts');
  for(const [,mood] of tracks.matchAll(/':'(\w+)'/g))assert(ko.has('audio.mood.'+mood),'mood '+mood);
 });
+
+test('one player survives ritual, courtyard and direct entry, including blocked autoplay',async()=>{
+ const React=await import('react'),{createRoot}=await import('react-dom/client'),{JSDOM}=await import('jsdom');
+ const {runInNewContext}=await import('node:vm');
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/',pretendToBeVisual:true});
+ const {window}=dom,{document}=window,globals={};
+ for(const [key,value] of Object.entries({window,document,IS_REACT_ACT_ENVIRONMENT:true})){globals[key]=globalThis[key];globalThis[key]=value;}
+ const host=document.querySelector('#root'),root=createRoot(host),{act,createElement:h}=React;
+ const {engine,bgm,policy}=rig();policy.mode='block';
+ const tracks=[A,B,C],ids=tracks.map(t=>t.id);
+ let audio,instances=0,ended;
+ const modules={
+  react:React,'./music-preference':pref,
+  './audio-engine':{createAudioEngine:()=>{instances++;return engine;},defaultEngineDeps:callback=>{ended=callback;}},
+  './tracks':{RITUAL_TRACKS:tracks,TRACK_IDS:ids,DEFAULT_TRACK_ID:A.id,trackIndex:id=>ids.indexOf(id)},
+ };
+ const source=ts.transpileModule(read('app/moonlit-lotus/_audio/use-ambient-audio.ts'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const exports={};
+ runInNewContext(source,{window,document,Element:window.Element,KeyboardEvent:window.KeyboardEvent,exports,require:id=>modules[id],setTimeout,clearTimeout,queueMicrotask});
+ const {AmbientAudioProvider,useAmbientAudio}=exports;
+ function Scene({place}){
+  audio=useAmbientAudio();
+  return h('main',{'data-scene-name':place==='ritual'?undefined:place},h('button',null,'enter'));
+ }
+ const render=place=>act(async()=>root.render(h(AmbientAudioProvider,null,h(Scene,{place,key:place}))));
+ try{
+  await render('courtyard');
+  assert.equal(audio.playback,'blocked');policy.mode='allow';
+  const button=host.querySelector('button');
+  button.setAttribute('data-bgm','');
+  await act(async()=>button.click());
+  assert.equal(bgm()[0].plays,1,'the sound button owns its own click');
+  button.removeAttribute('data-bgm');
+  await act(async()=>button.click());
+  assert.equal(audio.playback,'playing');assert.equal(bgm()[0].plays,2);
+  await act(async()=>{audio.setVolume(.45);audio.setSfx(false);audio.setRepeat(true);audio.setMinutes(5);});
+  await render('ritual');await act(async()=>audio.begin());await render('hall');
+  assert.equal(instances,1);assert.equal(bgm()[0].plays,2);assert.equal(audio.volume,.45);
+  assert.equal(audio.sfxOn,false);assert.equal(audio.minutes,5);assert.equal(audio.repeat,true);
+  await act(async()=>ended());assert.equal(audio.selected,A.id);assert.equal(bgm()[0].plays,3);
+  await act(async()=>audio.toggle());await render('courtyard');await act(async()=>audio.begin());
+  assert.equal(audio.playback,'paused');assert.equal(bgm()[0].plays,3);
+ }finally{
+  await act(async()=>root.unmount());dom.window.close();
+  for(const [key,value] of Object.entries(globals))globalThis[key]=value;
+ }
+ assert.equal(bgm()[0].getAttribute('src'),null);
+});

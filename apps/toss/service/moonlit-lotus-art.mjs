@@ -1,6 +1,7 @@
 import {readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
+import {readingComics} from '../../../lib/brand/reading-comics.mjs';
 
 const root=new URL('../../../public/assets/moonlit-lotus/',import.meta.url);
 const prefix='/__lotus-art/';
@@ -11,7 +12,7 @@ const localTracks='\0toss-lotus-preview-tracks';
 const directories=['companions-rear-v1','companions-v2','zodiac-v1','unique-v1','photo-v1','views-v1','space-v1','ritual-v1','stickers-v1','story-v1','yeoni/2d-v1','yeoni/2d-v2','yeoni/rear-v3'];
 
 export async function listLotusArt(){
- const files=[];
+ const files=['lotus-action.webp','bow-action.webp','beads-action.webp','records-action.webp'];
  const walk=async dir=>{for(const entry of await readdir(new URL(dir+'/',root),{withFileTypes:true})){
   const name=dir+'/'+entry.name;
   if(entry.isDirectory())await walk(name);
@@ -51,6 +52,10 @@ export default function moonlitLotusArt(){
     code=code.replace(webPetFactory,"const petArtUrl=()=>{throw Error('WEB_PET_OWNER_UNAVAILABLE');};");
    }
    if(id.replaceAll('\\','/').endsWith('/_lib/private-store.ts'))code=code.replace("'cd-moonlit-private-v1'",JSON.stringify(offline?'toss-moonlit-private-mock-v1':'toss-moonlit-private-v1'));
+   // Keep the shared four-cut reader on the same image origin as other Toss stories.
+   if(!offline&&id.replaceAll('\\','/').endsWith('/moonlit-lotus/story/page.tsx')){
+    code=code.replace('<ReadingComic id="moonlit"', '<ReadingComic artRoot="https://code-destiny.com/images/story-comics" id="moonlit"');
+   }
    if(offline){
     code=code.replaceAll(prefix+'audio-v2/moktak-chant.mp3','/__room-art/sound.wav?lotus=moktak');
     code=code.replace(/\/__lotus-art\/audio-v(?:1|3)\/(mokugyo|bell|windchime|ignite|lantern)\.mp3/g,'/__room-art/sound.wav?lotus=$1');
@@ -72,6 +77,11 @@ export default function moonlitLotusArt(){
   },
   async generateBundle(){
    if(!offline)return;
+   for(const index of readingComics.moonlit.panels.keys()){
+    const fileName='images/story-comics/moonlit/'+(index+1)+'.webp';
+    const source=await sharp(fileURLToPath(new URL('../../'+fileName,root))).resize({width:480,withoutEnlargement:true}).webp({quality:78}).toBuffer();
+    this.emitFile({type:'asset',fileName,source});
+   }
    for(const file of await files)this.emitFile({type:'asset',fileName:prefix.slice(1)+file,source:await bytes(file)});
   },
  };
