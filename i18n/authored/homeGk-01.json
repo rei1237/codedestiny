@@ -378,6 +378,20 @@
     "nl": "Learn six readings through webtoons",
     "ms": "Learn six readings through webtoons"
   },
+  "home.gk.webtoonDesc": {
+    "ko": "여섯 운세는 저마다 다른 것을 봐요. 알면 더 좋게 바꿀 수 있어요.",
+    "en": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "ja": "6つの占いはそれぞれ違うものを見ます。知れば、もっと良い方へ変えられます。",
+    "zh-CN": "六种占卜各自看的东西不同。了解之后，就能往更好的方向改变。",
+    "zh-TW": "六種占卜各自看的東西不同。了解之後，就能往更好的方向改變。",
+    "vi": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "hi": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "es": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "fr": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "de": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "nl": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+    "ms": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
+  },
   "home.gk.trustLabel": {
     "ko": "후기와 이용 안내",
     "en": "Reviews and help",

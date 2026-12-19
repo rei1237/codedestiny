@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Luận giải Tứ trụ cơ bản",
-      "sajuIntro": "Tìm hiểu tính cách và thói quen trong công việc, các mối quan hệ qua ngày sinh, mùa sinh và ngũ hành.",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "Theo phương pháp",
       "byConcern": "Theo mối bận tâm",
       "direct_saju": "Xem Tứ trụ",
       "direct_ziwei": "Xem Tử vi Đẩu số",
-      "saju": "Tìm hiểu tính cách và thói quen trong công việc, các mối quan hệ qua ngày sinh, mùa sinh và ngũ hành.",
-      "tarot": "Chọn câu hỏi về tình yêu, công việc hoặc tiền bạc. Ba lá bài gợi mở chuyện đã qua, tình hình hiện tại và lựa chọn tiếp theo.",
-      "ziwei": "Khám phá tính cách, sự nghiệp, tiền bạc, nhân duyên và các giai đoạn cuộc đời qua mười hai cung.",
-      "sukuyo": "Vị trí Mặt Trăng lúc sinh gợi mở tính cách và cách bạn ứng xử trong tình yêu, các mối quan hệ, công việc và tiền bạc.",
-      "vedic": "Cung mọc và Mặt Trăng gợi mở tính cách. Các thời kỳ hành tinh giúp bạn nhìn lại công việc, tiền bạc và các mối quan hệ.",
-      "astrology": "Khám phá tính cách, cảm xúc và ấn tượng ban đầu qua lá số, rồi xem vị trí hành tinh hiện tại và xu hướng mười hai tháng tới.",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "Tạm dừng tự động chuyển",
       "play": "Bắt đầu tự động chuyển",
       "starlight": "Tứ trụ bẩm sinh và tính khí của con",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."

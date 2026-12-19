@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Lecture de Saju",
-      "sajuIntro": "Le jour, la saison de naissance et les cinq éléments éclairent les habitudes au travail et dans les relations.",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "Par méthode",
       "byConcern": "Par question",
       "direct_saju": "Ouvrir le Saju",
       "direct_ziwei": "Ouvrir le Zi Wei Dou Shu",
-      "saju": "Le jour, la saison de naissance et les cinq éléments éclairent les habitudes au travail et dans les relations.",
-      "tarot": "Choisissez une question de cœur, de travail ou d’argent. Trois cartes éclairent le chemin parcouru, le présent et votre prochain choix.",
-      "ziwei": "Les douze palais proposent une lecture du caractère, du travail, de l’argent et des liens aux différentes étapes de la vie.",
-      "sukuyo": "La demeure de la Lune à la naissance aide à explorer le tempérament et son expression en amour, dans les relations, le travail et le rapport à l’argent.",
-      "vedic": "L’ascendant et la Lune éclairent le tempérament. Les périodes planétaires situent le travail, l’argent et les relations dans le temps.",
-      "astrology": "Découvrez le caractère, les émotions et la première impression dans le thème natal, puis les positions planétaires actuelles et les douze prochains mois.",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "Suspendre le défilement",
       "play": "Lancer le défilement",
       "starlight": "Son saju et son tempérament inné",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."

@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Saju-Grunddeutung",
-      "sajuIntro": "Geburtstag, Jahreszeit und die fünf Elemente geben Hinweise auf Gewohnheiten im Beruf und im Umgang mit anderen.",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "Nach Methode",
       "byConcern": "Nach Anliegen",
       "direct_saju": "Saju öffnen",
       "direct_ziwei": "Zi Wei Dou Shu öffnen",
-      "saju": "Geburtstag, Jahreszeit und die fünf Elemente geben Hinweise auf Gewohnheiten im Beruf und im Umgang mit anderen.",
-      "tarot": "Wähle eine Frage zu Liebe, Beruf oder Geld. Drei Karten beleuchten Vorgeschichte, Gegenwart und die nächste Entscheidung.",
-      "ziwei": "Die zwölf Paläste zeigen Facetten von Persönlichkeit, Beruf, Geld und Beziehungen sowie Themen verschiedener Lebensphasen.",
-      "sukuyo": "Die Mondstation bei der Geburt gibt Hinweise auf Temperament, Liebe und Beziehungen sowie den Umgang mit Arbeit und Geld.",
-      "vedic": "Aszendent und Mond beschreiben das Temperament. Die planetaren Perioden ordnen Beruf, Geld und Beziehungen zeitlich ein.",
-      "astrology": "Entdecke Persönlichkeit, Gefühle und ersten Eindruck im Geburtshoroskop und betrachte die aktuellen Planetenstände sowie die nächsten zwölf Monate.",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "Automatischen Wechsel anhalten",
       "play": "Automatischen Wechsel starten",
       "starlight": "Saju und angeborenes Temperament",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."

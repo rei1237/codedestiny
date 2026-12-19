@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Birth chart reading",
-      "sajuIntro": "Explore how your birth day, season and five elements relate to habits at work and in relationships.",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "By tradition",
       "byConcern": "By concern",
       "direct_saju": "Open Saju",
       "direct_ziwei": "Open Zi Wei Dou Shu",
-      "saju": "Explore how your birth day, season and five elements relate to habits at work and in relationships.",
-      "tarot": "Choose a question about love, work or money. Three cards explore what led here, the present and your next choice.",
-      "ziwei": "Musung reads the twelve palaces for personality, career, money and relationships, then looks at the pattern of each life stage.",
-      "sukuyo": "Your lunar mansion at birth offers a reading of temperament, relationships, work and money.",
-      "vedic": "The ascendant and Moon describe temperament. The sequence of planetary periods puts work, money and relationships in context.",
-      "astrology": "Explore character, feelings and first impressions in the birth chart, then read current planetary positions and the year ahead.",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "Pause slideshow",
       "play": "Play slideshow",
       "starlight": "Their saju and inborn temperament",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."

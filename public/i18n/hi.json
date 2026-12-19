@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "मूल साजू अध्ययन",
-      "sajuIntro": "जन्म के दिन, ऋतु और पाँच तत्वों से स्वभाव और काम तथा रिश्तों में दिखने वाली आदतों को समझें।",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "विद्या के अनुसार",
       "byConcern": "सवाल के अनुसार",
       "direct_saju": "साजू देखें",
       "direct_ziwei": "ज़ी वेई डौ शू देखें",
-      "saju": "जन्म के दिन, ऋतु और पाँच तत्वों से स्वभाव और काम तथा रिश्तों में दिखने वाली आदतों को समझें।",
-      "tarot": "प्रेम, काम या धन से जुड़ा सवाल चुनें। तीन कार्ड बीती घटनाओं, मौजूदा हालात और अगले चुनाव को समझने में मदद करते हैं।",
-      "ziwei": "बारह भावों से व्यक्तित्व, काम, धन और रिश्तों को देखें और जानें कि उम्र के अलग-अलग पड़ावों पर किन बातों पर ध्यान जाता है।",
-      "sukuyo": "जन्म के समय चंद्रमा के स्थान से स्वभाव और प्रेम, रिश्तों, काम तथा धन से जुड़ी आदतों को समझें।",
-      "vedic": "लग्न और चंद्रमा से स्वभाव को समझें। ग्रहों की दशाओं के साथ काम, धन और रिश्तों के दौर को देखें।",
-      "astrology": "जन्म कुंडली से स्वभाव, भावनाएँ और पहली छाप देखें। फिर मौजूदा ग्रह स्थितियों और अगले बारह महीनों पर नज़र डालें।",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "स्लाइड रोकें",
       "play": "स्लाइड चलाएँ",
       "starlight": "साजू और जन्मजात स्वभाव",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."
