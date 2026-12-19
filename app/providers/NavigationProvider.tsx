@@ -254,7 +254,10 @@ export default function NavigationProvider({ children }: { children: React.React
       fallbackHistoryBack(pathKey, policy);
     };
 
-    const onPopState = () => {
+    const onPopState = (event: PopStateEvent) => {
+      // 같은 페이지 앵커(href="#start" 등)를 누르면 브라우저가 상태 없는 popstate 를 낸다.
+      // 이를 뒤로가기로 읽으면 대체 경로로 router.replace 해 버튼이 엉뚱한 화면으로 간다(2026-12-19 /saju/career-style/).
+      if (event.state == null && window.location.hash && toPathKey(window.location.pathname) === toPathKey(pathRef.current || "/")) return;
       const pathKey = toPathKey(pathRef.current || "/");
       const activeHandler = pickActiveBackHandler(handlersRef.current);
       const policy = activeHandler && activeHandler.scope !== "analysis"
