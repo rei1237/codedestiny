@@ -1,31 +1,39 @@
-export type SheetOptionId = 'pass-store' | 'direct' | 'monthly' | 'pass-check';
+export type SheetPackOptionId = `pack:${string}`;
+export type SheetOptionId = 'pass-store' | 'direct' | 'monthly' | 'pass-check' | SheetPackOptionId;
 export type SheetSelection = SheetOptionId | 'monthly-discount';
-export type SheetPaymentMode = 'MEMBERSHIP_PASS' | 'DIRECT_KRW' | 'MOONLIGHT_STONE';
+export type SheetPaymentMode = 'MEMBERSHIP_PASS' | 'DIRECT_KRW' | 'MOONLIGHT_STONE' | 'SERVICE_PACK';
+export type SheetPackInput = { id: string; label: string; remainingUses: number; available: boolean };
+export type SheetPack = { id: string; label: string; remainingUses: number; usable: boolean };
 export type SheetOption = { id: SheetOptionId; allowed: boolean; enabled: boolean };
 export type SheetDiscount = { quantity: number; discountKRW: number; payableKRW: number };
 export type SheetModel = {
-  options: SheetOption[]; auto: SheetSelection; discount: SheetDiscount | null; monthlyFull: boolean; passUsable: boolean;
+  options: SheetOption[]; auto: SheetSelection; discount: SheetDiscount | null; monthlyFull: boolean; monthlyUnknown: boolean;
+  passUsable: boolean; packs: SheetPack[];
   native: boolean; ios: boolean; listPriceKRW: number;
 };
-export type SheetBenefit = { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount'; label: string; amountKRW: number };
+/** 문구 키(catalog.sheet.<key>)와 치환값. amount 는 원 단위 숫자, 나머지는 그대로 넣는다. */
+export type SheetCopyRef = { key: string; vars: Record<string, string | number> };
+export type SheetBenefit = SheetCopyRef & { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount' | 'pack'; amountKRW: number };
 export type SheetQuote = {
   selection: SheetSelection; paymentMode: SheetPaymentMode; allowedPaymentModes: string[]; moonstoneQuantity: number;
-  disablePassFirst: boolean; finalKRW: number | null; benefit: SheetBenefit | null;
-  showMethods: boolean; showConsent: boolean; blocked: boolean; buttonLabel: string;
+  disablePassFirst: boolean; finalKRW: number | null; benefit: SheetBenefit | null; packId?: string;
+  showMethods: boolean; showConsent: boolean; blocked: boolean; button: SheetCopyRef | null;
 };
-export type SheetStep = { call: 'setSelectedDirectPayMethod' | 'setRefundConsentAgreed' | 'runPaidAccessGate'; args: unknown[] };
+export type SheetStep = { call: 'setSelectedDirectPayMethod' | 'setRefundConsentAgreed' | 'runPaidAccessGate' | 'redeemServicePack'; args: unknown[] };
 
 export const RECENT_PAY_METHOD_KEY: string;
 export const MAX_VISIBLE_PAY_METHODS: number;
 export const MIN_DIRECT_PAYABLE_KRW: number;
-export const SHEET_FAILURE_MESSAGE: string;
+export const SHEET_FAILURE_KEY: 'failure';
 export const SHEET_OPTION_IDS: readonly SheetOptionId[];
-export function formatSheetWon(value: number): string;
+export const SHEET_PACK_PREFIX: 'pack:';
+export const SHEET_PACK_MODE: 'SERVICE_PACK';
 export function quoteMoonstoneDiscount(input: { listPriceKRW: number; membershipCreditCost: number; balance?: number }): SheetDiscount | null;
 export function resolveSheetModel(input: {
   listPriceKRW: number; membershipCreditCost: number;
   policy: { directOnly?: boolean; passExcluded?: boolean; monthlyExcluded?: boolean; discountAllowed?: boolean };
-  eligibility?: { passHasActive?: boolean; passCanUse?: boolean; monthlyCanUse?: boolean; monthlyBalance?: number } | null;
+  eligibility?: { passHasActive?: boolean; passCanUse?: boolean; monthlyCanUse?: boolean; monthlyBalance?: number; monthlyKnown?: boolean } | null;
+  packs?: SheetPackInput[] | null;
   signedIn?: boolean; native?: boolean; ios?: boolean;
 }): SheetModel;
 export function monthlySelectionFor(model: SheetModel): SheetSelection | '';

@@ -43,6 +43,8 @@ import {
   pickHoneyDropMessage,
 } from "./lib/honeyDrops";
 import styles from "./styles/fortune-tea-house.module.css";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import {
   usePaidResume,
   packPaidResumeArg,
@@ -65,6 +67,8 @@ const teaRoomTrack = {
 const FORTUNE_TEA_BGM_STORAGE_KEY = "code-destiny-fortune-tea-house-bgm";
 const FORTUNE_TEA_ENTRY_PROLOGUE_SEEN_STORAGE_KEY = "code-destiny-fortune-tea-house-entry-prologue-seen:v1";
 type FortuneTeaBillingGateInput = Parameters<RunBillingCoinGate>[0];
+/** FLOW_V2 결제 시트(usePaymentSheetGate().openPaymentSheet). 넘기면 기존 게이트 자리에서 시트가 열린다. */
+type OpenFortuneTeaPaymentSheet = (input: FortuneTeaBillingGateInput & { featureKey: string; reason: string; requestId: string }) => ReturnType<RunBillingCoinGate>;
 type FortuneTeaBillingGateResult = Awaited<ReturnType<RunBillingCoinGate>>;
 type FortuneTeaBillingGateData = NonNullable<FortuneTeaBillingGateResult["data"]>;
 
@@ -331,12 +335,16 @@ async function runFortuneTeaBillingGate(
   source: FortuneTeaFeatureKeySource,
   attemptId: string,
   resume: PaidResumeDescriptor,
+  openPaymentSheet?: OpenFortuneTeaPaymentSheet,
 ) {
   // 🔴 모바일 PortOne 은 상위 프레임을 리다이렉트해 아래 await 가 문서와 함께 죽는다.
   //    서술자를 결제 **전에** 실어야 복귀한 문서가 상담을 스스로 이어 간다.
   const billingInput = { ...buildFortuneTeaBillingGateInput(payload, source, attemptId), resume };
   const { runBillingCoinGate } = await import("@/app/_lib/billing-client");
-  const gate = await runBillingCoinGate(billingInput);
+  // FLOW_V2: 시트가 같은 인자 + 사용자가 고른 결제 모드로 게이트를 부르고 결과를 그대로 돌려준다(아래 후속 처리 공용).
+  const gate = openPaymentSheet
+    ? await openPaymentSheet({ ...billingInput, featureKey: toText(billingInput.featureKey), reason: toText(billingInput.reason), requestId: attemptId })
+    : await runBillingCoinGate(billingInput);
   if (!gate.ok || !gate.data) {
     const code = toText(gate.error?.code).toUpperCase();
     const message = code === "AUTH_REQUIRED" || code === "LOGIN_REQUIRED"
@@ -543,6 +551,8 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
   const authState = useAuthStore();
   const recoveryOwner = toText(authState.user?.id || authState.user?.userId || authState.user?._id || authState.user?.uid);
   const [stage, setStage] = useState<TeaHouseStage>("landing");
+  // FLOW_V2(STEP 5b): 웹 찻집의 모든 상담(featureKey)이 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다. 토스는 그대로.
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const [teaGreetingDismissed, setTeaGreetingDismissed] = useState(false);
   const [notice, setNotice] = useState("");
   const [isEnteringTeaHouse, setIsEnteringTeaHouse] = useState(false);
@@ -1256,7 +1266,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
             questionInput: packPaidResumeArg(nextQuestionInput),
             requestPayload: packPaidResumeArg(requestPayloadWithAttempt),
             selectedCup: packPaidResumeArg(activeCup),
-          }));
+          }), FLOW_V2 && paymentSurface !== "toss" ? openPaymentSheet : undefined);
           if (consultRunRef.current !== consultRunId) return;
           const billingGate = asRecord(billing.data);
           logSubmitStep("billing gate success", { featureKey: billing.featureKey });
@@ -1759,6 +1769,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
           </m.div>
         </AnimatePresence>
       </div>
+      {paymentSheet}
     </FortuneTeaHouseImmersiveShell>
   );
 }

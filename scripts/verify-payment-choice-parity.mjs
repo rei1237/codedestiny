@@ -25,7 +25,10 @@ import { sliceFunction } from "./lib/js-source-slice.mjs";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 import { assertGlobSelfTest, gateCovers as gateCoversAny, readGatePatterns } from "./lib/gate-trigger-coverage.mjs";
 import { createRequire } from "node:module";
-import { FLOW_V2_SHEET_FILES, assertSheetMarkerContained, assertSheetParity, loadSheetSources } from "./lib/flow-v2-sheet.mjs";
+import {
+  FLOW_V2_SHEET_CONSUMERS, FLOW_V2_SHEET_FILES, SHEET_IMPORT_PATTERN, assertSheetConsumers, assertSheetMarkerContained, assertSheetParity,
+  findSheetImporters, loadSheetSources,
+} from "./lib/flow-v2-sheet.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
@@ -926,6 +929,8 @@ const GATED_PATHS = [
   "app/consultations/[slug]/_flow-v2/PaymentSheet.tsx",
   "lib/catalog/product-catalog.mjs",
   "lib/catalog/checkout-adapters.mjs",
+  // 시트를 여는 화면(소비처 허용 목록 정본 scripts/lib/flow-v2-sheet.mjs). 목록에 올리면 트리거에도 있어야 한다.
+  ...FLOW_V2_SHEET_CONSUMERS,
 ];
 for (const rel of GATED_PATHS) {
   assert.ok(
@@ -941,6 +946,8 @@ const sheetSources = loadSheetSources(root);
 if (sheetSources) {
   assertSheetParity(sheetSources, { bannedMarkers: BANNED_BALANCE_MARKERS });
   assertSheetMarkerContained(root);
+  // 소비처 허용 목록(STEP 5b): 목록 밖 import·목록의 죽은 항목 둘 다 실패.
+  assertSheetConsumers(findSheetImporters(root));
 }
 for (const rel of FLOW_V2_SHEET_FILES) {
   assert.ok(gateCovers(rel), `${GATE_WORKFLOW}: 트리거 경로에 FLOW_V2 시트 ${rel} 이(가) 없습니다.`);
@@ -1002,10 +1009,19 @@ if (process.argv.includes("--self-test")) {
   shouldThrow("시트 폐기 마커", () => assertSheetParity({ ...sheetSources, component: sheetSources.component + "\n<i data-monthly-current/>" }, { bannedMarkers: BANNED_BALANCE_MARKERS }));
   shouldThrow("시트 환불 동의 리터럴", () => assertSheetParity({ ...sheetSources, component: sheetSources.component.split("checkoutEntry.text('payment.directModal.legal.refundConsent'").join("(() => '동의')('x'") }));
   assertSheetParity(sheetSources, { bannedMarkers: BANNED_BALANCE_MARKERS });
+  // 시트 소비처: 목록 밖 import, 목록 항목의 import 누락, import 패턴 무력화는 실패해야 한다.
+  shouldThrow("시트 소비처 목록 밖 import", () => assertSheetConsumers([...FLOW_V2_SHEET_CONSUMERS, "app/rogue/RoguePage.tsx"]));
+  shouldThrow("시트 소비처 import 누락", () => assertSheetConsumers(FLOW_V2_SHEET_CONSUMERS.slice(1)));
+  for (const line of [
+    "import PaymentSheet, { type PaymentSheetGateArgs } from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';",
+    "const P = dynamic(() => import('../consultations/[slug]/_flow-v2/PaymentSheet'));",
+    "export { default } from './_flow-v2/PaymentSheet.tsx';",
+  ]) assert.ok(SHEET_IMPORT_PATTERN.test(line), `self-test: 시트 import 패턴이 이 형태를 못 잡습니다: ${line}`);
+  assertSheetConsumers([...FLOW_V2_SHEET_CONSUMERS]);
   // 정상 입력은 통과해야 한다(가드가 무조건 던지면 그것도 가드가 아니다).
   assertMarkersPresent("fixture", renderedSkeleton, BUILDER_MARKERS, "h");
   assertNoBannedMarkers("fixture", "<div>clean</div>");
-  console.log(`[verify-payment-choice-parity] self-test OK — ${11 + BANNED_BALANCE_MARKERS.length}개 음성 케이스 + 정상 3건`);
+  console.log(`[verify-payment-choice-parity] self-test OK — ${13 + BANNED_BALANCE_MARKERS.length}개 음성 케이스 + 정상 4건 + import 형태 3건`);
 }
 
 // 🔴 마커 개수를 요약에 찍는다. 검사가 죽었는지 알아채는 신호는 이 줄뿐이다 — 옛

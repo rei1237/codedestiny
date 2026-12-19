@@ -12,6 +12,8 @@ import {
   primePaymentEligibility,
   runBillingCoinGate,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
@@ -87,6 +89,8 @@ function validate(input: PremiumInput): string {
 export default function SajuCompatPremiumClient() {
   const [input, setInput] = useState<PremiumInput>(() => ({ self: emptyPerson(), partner: emptyPerson(), relationType: "dating" }));
   const [status, setStatus] = useState<Status>("idle");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(같은 게이트 인자·같은 후속 처리).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const lockRef = useRef(false);
@@ -261,10 +265,13 @@ export default function SajuCompatPremiumClient() {
         paymentAttempted = true;
         setStatus("payment");
         setNotice("이용권 또는 결제 확인이 필요해요. 결제창에서 결제 방법을 골라 주세요.");
-        const gate = await runBillingCoinGate({
+        const billingInput = {
           ...buildBillingGateInput(asRecord(access.paymentPayload), idempotencyKey),
           resume: buildResume({ idempotencyKey, payload: packPaidResumeArg(payload) }),
-        });
+        };
+        const gate = FLOW_V2
+          ? await openPaymentSheet(billingInput, { productName: FEATURE_REASON })
+          : await runBillingCoinGate(billingInput);
         if (!gate.ok || !gate.data) {
           const code = String(gate.error?.code || "").toUpperCase();
           if (code === "AUTH_REQUIRED" || code === "LOGIN_REQUIRED") throw new Error(LOGIN_REQUIRED_MESSAGE);
@@ -347,6 +354,7 @@ export default function SajuCompatPremiumClient() {
           {status === "starting" ? "두 사람의 궁합을 읽는 중…" : status === "payment" ? "결제 확인 중…" : busy ? "이용권 확인 중…" : "고급 궁합 보기"}
         </button>
       </section>
+      {paymentSheet}
     </form>
   );
 }

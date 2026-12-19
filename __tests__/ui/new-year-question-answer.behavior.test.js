@@ -79,6 +79,8 @@ async function submit({ failAccessOnce = false, generationError = false, denied 
     setError: value => calls.errors.push(value), setNotice: () => {}, setStatus: () => {},
     PAYMENT_REQUIRED_MESSAGE: 'payment required', asRecord: value => value || {}, packPaidResumeArg: value => value, buildResume: () => ({}),
     runBillingCoinGate: async () => ({ ok: true, data: { receipt: 'paid' } }),
+    // FLOW_V2 결제 시트는 꺼진 경로(기존 게이트)를 검사한다.
+    FLOW_V2: false, openPaymentSheet: async () => { throw new Error('FLOW_V2 off: sheet must not open'); },
     friendlyErrorMessage: load('app/_lib/friendly-error').friendlyErrorMessage,
     beginPaidFeatureGateCheck: () => {}, completePaidFeatureGateCheck: () => {},
     keepLoginWallDraft: (key, value) => calls.kept.push([key, value]), clearLoginWallDraft: () => { calls.cleared += 1; },

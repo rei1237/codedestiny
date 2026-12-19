@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-19
-next: STEP 5b — 결제 시트를 꿀꿀 상품 상세(/consultations/<id>/) 11개에 상품별로 붙이기. 먼저 상품마다 /prepare 사전 등록(assertGgulDeliveryPrepared) 순서를 확인하고, 시트 소비처 허용 목록 가드를 추가한다
+next: FLOW_V2 켜기 전 정리 — 융합 시트 경로에 useCoinGate 의 결제 전 refreshAuth(4초)·환영 오버레이·일시 장애 문구 맞추기, 결제 버튼 미확인 4상품(고급 궁합·인생의 책·연애 비책·인연의 서) mock 확인, 네오 전략실 prepare 누락 조사. 그다음 STEP 6 계획 보고
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -155,6 +155,10 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 - [x] STEP 5a 영냥이 사주 결제 시트 파일럿(FLOW_V2 뒤) — 커밋 5e9b39a867(정책 예외·게이트 트리거·change-risk) · 9806354456(setRefundConsentAgreed export·핀·미러) · b55d6e76eb(PaymentSheet.tsx·payment-sheet-state.mjs·YeongnyangiCheckout 분기·가드 3종 시트 단언·테스트 13·사이트맵), 머지 push 51abb8409c. check:fast critical exit 0(jest 9986 pass, 1차는 verify:sitemap-drift 로 실패 → generate-sitemap 재생성), 변이 4건 잡힘, mock 브라우저: 게이트 POST 1건·PG 0건, visual-checker 통과(라디오 빈 원·비활성 점선·쿠키 배너 비겹침).
   - 켜기 전 결정: 영냥이 팩(pack:*) 이 시트 선택지에 없음 · 실패 시 공용 "결제 취소" 오버레이가 시트 위에 뜸(머리말 "오류"/본문 "취소했어요"/버튼 "보관함에서 확인하기" 불일치 — 공용 UI, 손대지 않음) · 시트 라벨 ko 전용 · 시트 소비처 허용 목록 가드 없음(정책 문서에만 적음).
   - 미검증: 실 PG·스테이징, 앱 런타임 Play 가격, 부분 이용권 차감(범위 밖).
-- [ ] STEP 5b: 나머지 11개 상품 시트(상품별 /prepare 사전 등록 확인)
+- [x] STEP 5b 꿀꿀 상품 시트(FLOW_V2 뒤) — 04a223b042(소비처 허용 목록 가드 FLOW_V2_SHEET_CONSUMERS·영냥이 팩 시트 지원·시트 문구 catalog 사전·흑월 첫 적용·CI 트리거/change-risk) · 0ea512dccb(신년·찻집 타로·연애 비책·인연의 서·고급 궁합·인생의 책·융합·작명 8페이지, 가격/resume 가드가 시트 소비처 인자 검사), 머지 push 9d270152df. 승인 원문: "계속 진행해줘", "남은 결정 사항은 권장안으로 진행해주면돼"(2026-12-19).
+  - 검증: check:fast critical exit 0(jest 9986), paid-gate-suite 93/0, 변이(소비처 목록·가격·resume·통과 전달) 전부 잡힘, mock 브라우저 8페이지 시트 열림 POST 0·PG 0, 결제 POST 확인 4(신년·타로·융합·작명), 타로 5,000원 월정석 숨김, visual-checker 통과.
+  - 기존 결제창 유지: 사주 라이트 궁합(정적 셸 js/saju-engine.js — React 시트 마운트 불가), 네오 전략실(🔴 클라가 prepare/ensure-access 를 안 부름 — PREPARED_PRODUCTS 에 있어 운영 카드 결제가 INVALID_REQUEST 로 막힐 가능성, 조사 필요).
+  - 권장안 결정(2026-12-19): 영냥이 팩은 시트 [변경]에 포함(기존 quote→consume 경로), 시트 소비처는 가드로 강제, 꿀꿀 페이지 진입 시 서버 이용권 조회 금지(로컬 스냅샷만), 네이버 버튼 브랜드색 유지, "10년 경력" 문구 쓰지 않음, 공용 결제 취소 오버레이는 현 코드로 문제 조합 재현 안 돼 수정 안 함.
+  - 켜기 전 남은 것: 융합 useCoinGate 동등성(위 next), 결제 버튼 미확인 4상품, 비ko·앱·PG 복귀(PreparedCheckoutClient)는 시트 없음, 팩 혜택 줄 "1회" 한 단어 줄바꿈, 실 PG·실기기 미검증.
 - [ ] STEP 6~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done

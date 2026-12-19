@@ -40,6 +40,8 @@ import {
   runBillingCoinGate,
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume, type PaidResumeDescriptor } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
@@ -1932,9 +1934,12 @@ function extractPayment(result: unknown, fallbackRequestId: string) {
   };
 }
 
-async function runLoveSecretPaymentGate(paymentPayload: BillingPaymentPayload, idempotencyKey: string, copy: LoveSecretClientCopy, resume?: PaidResumeDescriptor, tossPayment = false) {
+/** FLOW_V2 결제 시트(usePaymentSheetGate().openPaymentSheet). 넘기면 기존 게이트 자리에서 시트가 열린다. */
+type OpenLoveSecretPaymentSheet = (input: Parameters<typeof runBillingCoinGate>[0] & { featureKey: string; reason: string; requestId: string }) => ReturnType<typeof runBillingCoinGate>;
+
+async function runLoveSecretPaymentGate(paymentPayload: BillingPaymentPayload, idempotencyKey: string, copy: LoveSecretClientCopy, resume?: PaidResumeDescriptor, tossPayment = false, openPaymentSheet?: OpenLoveSecretPaymentSheet) {
   const runtimeGate = asRecord(paymentPayload.runtimeGate);
-  const gateResult = await runBillingCoinGate({
+  const billingInput = {
     resume,
     categoryKey: toText(runtimeGate.categoryKey) || "premium-consultation",
     subFeatureKey: SERVICE_TYPE,
@@ -1949,7 +1954,9 @@ async function runLoveSecretPaymentGate(paymentPayload: BillingPaymentPayload, i
     productId: toText(runtimeGate.productId) || "love-secret-ai",
     productType: toText(runtimeGate.productType) || "love-secret-ai",
     serviceType: toText(runtimeGate.serviceType) || "love-secret-ai",
-  });
+  };
+  // FLOW_V2: 시트가 같은 인자 + 사용자가 고른 결제 모드로 게이트를 부르고 결과를 그대로 돌려준다(아래 후속 처리 공용).
+  const gateResult = openPaymentSheet ? await openPaymentSheet(billingInput) : await runBillingCoinGate(billingInput);
   if (!isPaymentGranted(gateResult)) {
     const code = String(gateResult.error?.code || "").toUpperCase();
     if (tossPayment && (gateResult.status === 403 || ['RECOVERY_IN_PROGRESS','RECOVERY_REQUIRED','IAP_NOT_SUPPORTED','UNSUPPORTED_APP_VERSION','TOSS_RELEASE_PENDING'].includes(code)) && gateResult.error?.message) throw new Error(gateResult.error.message);
@@ -1969,6 +1976,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const [form, setForm] = useState<ConsultationForm>(() => buildInitialForm());
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(웹만, 토스는 그대로).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const loveSecretWebKo = paymentSurface !== "toss" && copy === LOVE_SECRET_CLIENT_COPY.ko && phase === "generating";
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -2379,7 +2388,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         const payment = await runLoveSecretPaymentGate(gatePayload, idempotencyKey, copy, buildResume({
           idempotencyKey,
           payload: packPaidResumeArg(payload),
-        }), Boolean(paymentNotice));
+        }), Boolean(paymentNotice), FLOW_V2 && paymentSurface !== "toss" && !paymentNotice ? openPaymentSheet : undefined);
         if (!isCurrent()) return;
         clearLoginWallDraft(SERVICE_TYPE);
         await startConsultation(buildPayload(form, idempotencyKey), idempotencyKey, payment);
@@ -2666,6 +2675,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         title="연애 비책을 함께 쓰는 두 마스터"
         lead="연이가 당신의 마음과 다가가는 방법을, 서한비가 상대와 두 사람 사이의 거리·갈등·시기를 맡아 일곱 부를 나눠 씁니다."
         profiles={LOVE_MASTERS} />}
+      {paymentSheet}
     </main>
   );
 }

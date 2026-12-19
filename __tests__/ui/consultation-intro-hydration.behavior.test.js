@@ -48,6 +48,9 @@ function screenFixture(file) {
       return { canStart: true, onPrice: forbidden, confirm: forbidden };
     } },
     '@/app/_lib/billing-client': new Proxy({}, { get: () => forbidden }),
+    // FLOW_V2 결제 시트(꺼짐). 소개 화면 하이드레이션만 보므로 시트는 열리지 않는다.
+    '@/lib/flow-v2/flags.mjs': { FLOW_V2: false },
+    '@/app/consultations/[slug]/_flow-v2/PaymentSheet': { default: leaf, usePaymentSheetGate: () => ({ openPaymentSheet: forbidden, paymentSheet: null }) },
     '@/lib/birthDateInputProps': { birthDateTextInputProps: value => ({ value, readOnly: true }) },
     '@/components/fortune/master-profiles': { masterProfiles: { yun: {}, hanbi: {}, neoNewYear: {} }, productMasters: { newYear: [] } },
     './KarmaRelationshipGuide': { emptyRelationshipContext: () => ({}), KarmaRelationshipGuide: leaf, KarmaRelationshipFields: leaf },

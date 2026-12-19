@@ -33,11 +33,15 @@ import { clearFusionPaidRequest, readFusionPaidRequest, writeFusionPaidRequest }
 import Image from "next/image";
 import { FormEvent, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { authFetch } from "../_lib/auth-client";
-import { getAuthState, refreshAuth, useAuthStore } from "../_lib/auth-store";
+import { getAuthState, handleSessionInvalidated, refreshAuth, useAuthStore } from "../_lib/auth-store";
 import { usePaidDeliveryScope } from "../hooks/usePaidDeliveryScope";
 import { getApiBaseUrl } from "../_lib/api-config";
 import { useAiProfileSeed } from "../hooks/useAiProfileSeed";
 import { useCoinGate } from "../hooks/useCoinGate";
+import { refreshUserAccessAfterPayment } from "../_lib/user-session-cache";
+import checkoutEntry from "@/js/core/checkout-entry.js";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "../hooks/usePaidResume";
 import { PriceBadge } from "../components/PriceBadge";
 import { ExpertValueCards } from "../components/expert-consulting/ExpertConsultationFrame";
@@ -2081,7 +2085,45 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const sharedCopy = useFusionSharedCopy();
   const fusionStages = useMemo(() => buildFusionStages(sharedCopy), [sharedCopy]);
   const apiBase = getApiBaseUrl();
-  const { ensurePaidAccess, isPaying } = useCoinGate();
+  const { ensurePaidAccess, isPaying: coinGatePaying } = useCoinGate();
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 useCoinGate 대신 한 장 결제 시트를 연다(웹만, 토스는 그대로).
+  // 시트가 runPaidAccessGate 를 직접 부르므로 useCoinGate 가 하던 일(진행 중 표시·결과 코드 정규화·영수증 단축·
+  // 결제 뒤 인증/이용권 새로고침)은 아래 ensurePaidAccessViaSheet 가 같은 규칙으로 맞춘다. FLOW_V2 꺼짐이면 sheetPaying 은 늘 false.
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
+  const [sheetPaying, setSheetPaying] = useState(false);
+  const sheetPayingRef = useRef(false);
+  const isPaying = coinGatePaying || sheetPaying;
+  const ensurePaidAccessViaSheet = async (input: { featureKey: string; coinPrice: number; amountKRW: number; reason: string; requestId: string; resume: Parameters<typeof ensurePaidAccess>[0]["resume"] }) => {
+    // useCoinGate 와 같은 중복 진입 차단.
+    if (sheetPayingRef.current) return { ok: false, code: "PAYMENT_IN_PROGRESS", message: "" };
+    sheetPayingRef.current = true;
+    setSheetPaying(true);
+    try {
+      // useCoinGate 와 같은 리다이렉트 복귀 영수증 단축(로컬 저장소 판정, 서버 왕복 0, 1회 소비).
+      if (checkoutEntry.consumePaidGrantReceipt({ featureKey: input.featureKey })) return { ok: true, code: "OK", message: "" };
+      const charge = await openPaymentSheet({
+        featureKey: input.featureKey, reason: input.reason, requestId: input.requestId,
+        coinPrice: input.coinPrice, amountKRW: input.amountKRW, resume: input.resume,
+      });
+      if (!charge.ok || !charge.data) {
+        // useCoinGate 의 결과 코드 정규화와 같다: 401·인증 코드 → AUTH_REQUIRED(세션 정리), 402·PAYMENT_REQUIRED → PAYMENT_CANCELLED.
+        const code = String(charge.error?.code || "SERVER_ERROR").trim().toUpperCase() || "SERVER_ERROR";
+        const message = String(charge.error?.message || charge.message || "").trim();
+        if (charge.status === 401 || code === "AUTH_REQUIRED" || code === "LOGIN_REQUIRED" || code === "UNAUTHORIZED") {
+          handleSessionInvalidated({ redirect: true });
+          return { ok: false, code: "AUTH_REQUIRED", message };
+        }
+        if (charge.status === 402 || code === "PAYMENT_REQUIRED") return { ok: false, code: "PAYMENT_CANCELLED", message };
+        return { ok: false, code, message };
+      }
+      refreshAuth({ silent: true }).catch(() => {});
+      refreshUserAccessAfterPayment().catch(() => {});
+      return { ok: true, code: "OK", message: "" };
+    } finally {
+      sheetPayingRef.current = false;
+      setSheetPaying(false);
+    }
+  };
   const [status, setStatus] = useState<Status>(EMPTY_STATUS);
   const [loading, setLoading] = useState(false);
   const [result, setResultState] = useState<Result | null>(null);
@@ -2636,14 +2678,15 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
           return;
         }
       }
-      const gate = await ensurePaidAccess({
+      const gateInput = {
         featureKey: PAID_FEATURE_KEY,
         coinPrice: PAID_COIN_PRICE,
         amountKRW: PAID_AMOUNT_KRW,
         reason: copy.paymentReason,
         requestId,
         resume: buildResume({ requestId, body: packPaidResumeArg(formRequestBody) }),
-      });
+      };
+      const gate = FLOW_V2 && paymentSurface !== "toss" ? await ensurePaidAccessViaSheet(gateInput) : await ensurePaidAccess(gateInput);
       if (!sameOwner()) return;
       if (!gate.ok) {
         if (gate.code === "AUTH_REQUIRED") { goToLoginKeepingDraft(PAID_FEATURE_KEY, { form, questionDetails }, 0); return; }
@@ -3364,6 +3407,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       <p className={styles.dialogNote}>{copy.dialogNote}</p>
     </dialog>
     {seoContent}
+    {paymentSheet}
   </main>;
 }
 

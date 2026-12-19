@@ -9,7 +9,7 @@ const {act}=React,{Simulate}=require('react-dom/test-utils'),{createRoot}=requir
 // Real profile form, picker, date/time inputs and session draft. Never call login or a payment provider.
 const mocks={
  'auth-client':'export const authFetch=(...args)=>globalThis.__intake.fetch(...args);',
- 'billing-client':'export const runPaidAccessGate=input=>globalThis.__intake.gate(input);',
+ 'billing-client':'export const runPaidAccessGate=input=>globalThis.__intake.gate(input);export const resolveSnapshotPassVerdict=()=>({coversNow:false});',
  'user-session-cache':'export const invalidateProfileCache=()=>{};',
  'checkout-entry.js':'export default {registerPaidResumeHandler(){},unregisterPaidResumeHandler(){}};',
  'useServerPrice':'export const useServerPrice=()=>({source:"registry"});',
@@ -23,7 +23,7 @@ const bundle=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:t
   b.onResolve({filter:/.*/},({path})=>{
    const name=path.split('/').at(-1);
    if(path.endsWith('.css'))return {path:'css',namespace:'mock'};
-   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields'].includes(name))return {path:'empty',namespace:'mock'};
+   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields','PaymentSheet'].includes(name))return {path:'empty',namespace:'mock'};
    if(mocks[name])return {path:name,namespace:'mock'};
   });
   b.onLoad({filter:/.*/,namespace:'mock'},({path})=>({contents:mocks[path],loader:'js'}));

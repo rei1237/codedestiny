@@ -30,6 +30,8 @@ import {
   runBillingCoinGate,
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { authFetch } from "@/app/_lib/auth-client";
@@ -1667,6 +1669,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const [form, setForm] = useState<ConsultationForm>(() => paymentSurface === 'toss' ? defaultForm() : applyProfileSeedWithTimeUnknown(buildInitialForm(), readAiProfileSeed()));
   const [birthDateInvalid, setBirthDateInvalid] = useState(false);
   const [status, setStatus] = useState<FlowStatus>("idle");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(같은 게이트 인자·같은 후속 처리).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [accessType, setAccessType] = useState<AccessType | "">("");
@@ -2288,7 +2292,10 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           ...buildBillingGateInput(asRecord(paymentPayload), idempotencyKey),
           resume: buildResume({ idempotencyKey, payload: packPaidResumeArg(payload) }),
         };
-        const gate = await runBillingCoinGate(billingInput);
+        // FLOW_V2: ensure-access 가 이용권으로 덮으면 위에서 바로 열리고, 시트는 결제가 필요할 때만 뜬다.
+        const gate = FLOW_V2
+          ? await openPaymentSheet(billingInput, { productName: FEATURE_REASON, tierName: `${form.targetYear}년` })
+          : await runBillingCoinGate(billingInput);
         if (!gate.ok || !gate.data) {
           const code = String(gate.error?.code || "").toUpperCase();
           if (code === "AUTH_REQUIRED" || code === "LOGIN_REQUIRED") throw new Error(LOGIN_REQUIRED_MESSAGE);
@@ -3949,6 +3956,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           }
         }
       `}</style>
+      {paymentSheet}
     </main>
   );
 }

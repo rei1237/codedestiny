@@ -14,13 +14,13 @@ const fixtures={
  account:'export const readDestinyProfileAccountId=()=>globalThis.__heukwolTest.account;export const normalizeDestinyProfileCard=card=>card;export const readCurrentDestinyProfile=()=>null;export const consumeSeoLandingProfile=()=>null;',
  store:'export const useServerPrice=()=>({source:"registry"});',
  summary:'import React from "react";export const PurchaseSummary=({priceLabel,before})=>React.createElement("p",null,priceLabel,before.map(row=>row.value).join(" "));',
- billing:'export const runPaidAccessGate=input=>globalThis.__heukwolTest.gate(input);',
+ billing:'export const runPaidAccessGate=input=>globalThis.__heukwolTest.gate(input);export const resolveSnapshotPassVerdict=()=>({coversNow:false});',
  checkout:'export default {registerPaidResumeHandler:(_,handler)=>globalThis.__heukwolTest.handler=handler,unregisterPaidResumeHandler:()=>{globalThis.__heukwolTest.handler=null;}};',
 };
 const bundled=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,jsx:'automatic',format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'heukwol-fixtures',setup(b){
  b.onResolve({filter:/useServerPrice$/},()=>({path:'store',namespace:'fixture'}));
  b.onResolve({filter:/PurchaseFacts$/},()=>({path:'summary',namespace:'fixture'}));
- for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
+ for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$|_flow-v2\/PaymentSheet$/,'empty'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'js',contents:fixtures[path]}));
 }}]});
 const compiled={exports:{}};new Function('require','module','exports',bundled.outputFiles[0].text)(require,compiled,compiled.exports);

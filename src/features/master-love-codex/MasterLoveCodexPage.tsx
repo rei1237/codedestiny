@@ -31,6 +31,8 @@ import {
   runBillingCoinGate,
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { PriceBadge } from "@/app/components/PriceBadge";
 import CodexAmbience from "./components/CodexAmbience";
 import CodexLanding from "./components/CodexLanding";
@@ -131,7 +133,8 @@ function extractPayment(result: unknown, fallbackRequestId: string) {
 
 /**
  * 서버가 준 paymentPayload 를 공용 게이트 입력으로 바꾼다.
- * paymentMode 를 절대 강제하지 않는다 — 결제수단 판정은 게이트가 서버 결정으로 스스로 한다.
+ * 페이지는 paymentMode 를 정하지 않는다 — 결제수단 판정은 게이트가 서버 결정으로 스스로 한다.
+ * FLOW_V2 결제 시트에서는 사용자가 시트에서 고른 값만 시트가 게이트에 전달한다(이 입력에는 넣지 않는다).
  */
 function buildBillingGateInput(
   paymentPayload: Record<string, unknown>,
@@ -177,6 +180,8 @@ export default function MasterLoveCodexPage() {
   const copy = getMasterLoveCodexCopy(locale);
   const errorText = copy.errorText;
   const [phase, setPhase] = useState<Phase>(() => isStoryStart("codex") ? "birth" : "landing");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(같은 게이트 인자·같은 후속 처리).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const [prologueStage, setPrologueStage] = useState<CodexPrologueStage>(codexPrologueStageOrder[0]);
   const [hasSeenPrologue, setHasSeenPrologue] = useState(false);
   const [prologueChoice, setPrologueChoice] = useState<CodexPrologueChoiceKey | "">("");
@@ -633,10 +638,13 @@ export default function MasterLoveCodexPage() {
         });
       } else if (ensure.data?.reason === "PAYMENT_REQUIRED") {
         setPhase("payment");
-        const gate = await runBillingCoinGate({
+        const billingInput = {
           ...buildBillingGateInput(asRecord(ensure.data.paymentPayload), idempotencyKey, gateBilling),
           resume: buildResume({ idempotencyKey, payload: packPaidResumeArg(payload) }),
-        });
+        };
+        const gate = FLOW_V2
+          ? await openPaymentSheet(billingInput, { productName: gateBilling.title })
+          : await runBillingCoinGate(billingInput);
         if (!isCurrent()) return;
         if (!isPaymentGranted(gate)) {
           const code = String((gate as { error?: { code?: string } })?.error?.code || "").toUpperCase();
@@ -838,6 +846,7 @@ export default function MasterLoveCodexPage() {
           )}
         />
       </CodexShell>
+      {paymentSheet}
     </>
   );
 }

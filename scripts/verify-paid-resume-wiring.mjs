@@ -33,6 +33,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { SHEET_GATE_WRAPPER, assertSheetPassThroughRecognizer, isSheetPassThroughGateCall } from "./lib/flow-v2-sheet.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
@@ -51,6 +52,9 @@ const REACT_GATES = new Map([
   ["runPaidAccessGate", [0]],
   ["runBillingCoinGate", [0]],
   ["purchaseFeature", [0]],
+  // FLOW_V2 결제 시트 — 시트 안의 runPaidAccessGate(gate) 는 소비처 인자를 그대로 넘기는 통과 전달이라
+  // (scripts/lib/flow-v2-sheet.mjs isSheetPassThroughGateCall) 서술자는 소비처의 openPaymentSheet(...) 인자에서 본다.
+  [SHEET_GATE_WRAPPER, [0]],
 ]);
 
 /**
@@ -374,6 +378,7 @@ const staticUnits = staticFiles.flatMap(analyze);
    3. 게이트 호출부 발견 + resume 판정
    ──────────────────────────────────────────────────────────────────────────── */
 
+const sheetPassThroughSites = [];
 function collectCallSites(units, gates) {
   const sites = [];
   for (const unit of units) {
@@ -382,7 +387,9 @@ function collectCallSites(units, gates) {
       if (ts.isCallExpression(node)) {
         const callee = calleeName(node);
         const positions = gates.get(callee);
-        if (positions) {
+        if (positions && isSheetPassThroughGateCall(ts, unit.rel, node)) {
+          sheetPassThroughSites.push(`${unit.rel}:${unit.line(node)} ${callee}()`);
+        } else if (positions) {
           const enclosing = enclosingFunctionName(node);
           if (!FORWARDER_FUNCTIONS.has(enclosing) && enclosing !== callee) {
             let hasResume = false;
@@ -415,7 +422,14 @@ function collectCallSites(units, gates) {
   return sites;
 }
 
+// 통과 전달 판정이 정본 모양만 인정하고 음성 케이스는 거부하는지 먼저 확인한다.
+assertSheetPassThroughRecognizer(ts);
 const reactSites = collectCallSites(reactUnits, REACT_GATES);
+// 통과 전달이 있으면 서술자를 대신 싣는 소비처 호출부가 반드시 있어야 한다(fail-closed).
+assert.ok(
+  sheetPassThroughSites.length === 0 || reactSites.some((site) => site.callee === SHEET_GATE_WRAPPER),
+  `시트 통과 전달(${sheetPassThroughSites.join(", ")})의 서술자를 실을 ${SHEET_GATE_WRAPPER}(...) 호출부를 하나도 찾지 못했습니다.`,
+);
 const staticSites = collectCallSites(staticUnits, STATIC_GATES);
 
 // ① fail-closed: 축 하나라도 0개면 발견 로직이 죽은 것이다.

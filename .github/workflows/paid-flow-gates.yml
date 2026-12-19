@@ -167,6 +167,13 @@ on:
       #    (scripts/lib/gate-trigger-coverage.mjs 의 `*` 와 같은 계약 — 두 쪽 판정이 어긋나지 않는다).
       - "app/consultations/*/_flow-v2/**"
       - "lib/catalog/**"
+      - "scripts/lib/flow-v2-sheet.mjs"
+      # FLOW_V2 결제 시트 소비처(STEP 5b — 정본 scripts/lib/flow-v2-sheet.mjs FLOW_V2_SHEET_CONSUMERS,
+      #    verify:payment-choice-parity 가 목록 전부가 이 트리거에 걸리는지 확인한다). 배치 B 대상도 미리 둔다.
+      - "app/checkout/YeongnyangiCheckout.tsx"
+      - "app/heukwol/**"
+      - "src/features/fortune-tea-house/**"
+      - "app/saju/compatibility/premium/**"
       - "js/saju-engine-tarot-sukuyo-quantum.js"
       - "js/entertain-engine.js"
       - "js/sibyl-system.js"
