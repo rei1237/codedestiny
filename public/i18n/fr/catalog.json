@@ -159,7 +159,20 @@
       "playPrice": "See the price on Google Play",
       "iosPrice": "See the price on the in-app payment screen",
       "iosBlocked": "One-time payment is not ready in this app yet. You can open it with a pass or Moonstones.",
-      "paying": "Preparing your payment"
+      "paying": "Preparing your payment",
+      "won": "₩{amount}",
+      "failure": "The payment didn’t go through. Please try again",
+      "benefitPass": "Your pass covers it −{amount}",
+      "benefitPassCheck": "We’ll check your pass on our server",
+      "benefitMonthly": "Pay with Moonstones −{amount}",
+      "benefitMonthlyServer": "Pay with Moonstones (balance is checked at payment)",
+      "benefitMonthlyDiscount": "Moonstone discount −{amount}",
+      "benefitPack": "Use 1 from {label} · {remaining} left after",
+      "buttonFree": "View now",
+      "buttonMonthlyServer": "View with Moonstones",
+      "buttonPassCheck": "Check my pass and view",
+      "buttonPlay": "Pay with Google Play",
+      "buttonPay": "Pay {amount}"
     }
   }
 }

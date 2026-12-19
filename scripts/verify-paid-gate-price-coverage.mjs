@@ -30,6 +30,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { getBillingFeaturePricing } from "../worker/lib/billing-feature-registry.js";
 import { PASS_EXCLUDED_FEATURE_KEYS } from "../worker/payments/catalog.js";
+import { SHEET_GATE_WRAPPER, assertSheetPassThroughRecognizer, isSheetPassThroughGateCall } from "./lib/flow-v2-sheet.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
@@ -40,7 +41,9 @@ const SKIP_DIRS = new Set([".git", ".next", "node_modules", "public", "reports",
 const SOURCE_EXT = /\.(?:tsx?|jsx?)$/i;
 
 /** 유료 게이트 진입 함수. 이름이 바뀌면 ④ 가 걸린다. */
-const GATE_CALLEES = new Set(["runPaidAccessGate", "runBillingCoinGate", "ensurePaidAccess", "purchaseFeature"]);
+// FLOW_V2 결제 시트(openPaymentSheet)도 게이트로 센다 — 시트 안의 runPaidAccessGate(gate) 는 소비처 인자를 그대로
+// 넘기는 통과 전달이라(scripts/lib/flow-v2-sheet.mjs isSheetPassThroughGateCall), 가격 근거는 소비처 호출부에서 본다.
+const GATE_CALLEES = new Set(["runPaidAccessGate", "runBillingCoinGate", "ensurePaidAccess", "purchaseFeature", SHEET_GATE_WRAPPER]);
 
 /** 게이트 구현 자체(정본). 자기 자신을 검사 대상으로 삼지 않는다. */
 const IMPLEMENTATION_FILES = new Set(["app/_lib/billing-client.ts"]);
@@ -228,7 +231,11 @@ function lineOf(sourceFile, node) {
   return sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
 }
 
+// 통과 전달 판정이 정본 모양만 인정하고 음성 케이스는 거부하는지 먼저 확인한다(판정이 넓어지면 0원 결제창이 숨는다).
+assertSheetPassThroughRecognizer(ts);
+
 const callSites = [];
+const sheetPassThroughSites = [];
 for (const scanRoot of SCAN_ROOTS) {
   for (const absolute of walk(join(root, scanRoot))) {
     const rel = toPosix(relative(root, absolute));
@@ -245,7 +252,9 @@ for (const scanRoot of SCAN_ROOTS) {
         const callee = ts.isIdentifier(node.expression)
           ? node.expression.text
           : (ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.name) ? node.expression.name.text : "");
-        if (GATE_CALLEES.has(callee) && node.arguments.length > 0) {
+        if (GATE_CALLEES.has(callee) && node.arguments.length > 0 && isSheetPassThroughGateCall(ts, rel, node)) {
+          sheetPassThroughSites.push(`${rel}:${lineOf(sourceFile, node)} ${callee}()`);
+        } else if (GATE_CALLEES.has(callee) && node.arguments.length > 0) {
           const objects = resolveArgObjects(node.arguments[0], consts, funcs);
           for (const objectLiteral of objects) {
             callSites.push({
@@ -401,6 +410,14 @@ for (const site of callSites) {
   );
 }
 
+// 통과 전달이 있으면 그 가격을 대신 보장하는 소비처 호출부(openPaymentSheet(...))가 반드시 있어야 한다 — 0개면
+// 시트 경로 가격을 아무도 보지 않는 상태다(fail-closed).
+const sheetWrapperSites = callSites.filter((site) => site.callee === SHEET_GATE_WRAPPER);
+assert.ok(
+  sheetPassThroughSites.length === 0 || sheetWrapperSites.length > 0,
+  `시트 통과 전달(${sheetPassThroughSites.join(", ")})의 가격 근거가 될 ${SHEET_GATE_WRAPPER}(...) 호출부를 하나도 찾지 못했습니다.`,
+);
+
 // ① 미분류 실패
 assert.deepEqual(failures, [], `\n${failures.join("\n")}\n`);
 
@@ -435,6 +452,6 @@ assert.deepEqual(
 }
 
 const outsideTrigger = new Set(callSites.map((site) => site.file)).size;
-console.log(`[verify-paid-gate-price-coverage] PASS — 게이트 호출부 ${callSites.length}개(파일 ${outsideTrigger}개) 전부 가격이 풀립니다.`);
+console.log(`[verify-paid-gate-price-coverage] PASS — 게이트 호출부 ${callSites.length}개(파일 ${outsideTrigger}개, 시트 소비처 ${sheetWrapperSites.length}개 포함) 전부 가격이 풀립니다. 시트 통과 전달 ${sheetPassThroughSites.length}개는 소비처 인자로 판정.`);
 console.log("  ⚠️ 호출부 대부분은 paid-flow-gates.yml 트리거 paths 밖(app/**·src/**)이다. 유료 화면만 고친 PR 은");
 console.log("     이 가드를 PR 시점에 깨우지 못하고, push:main 건강 신호가 머지 직후에 잡는다(트리거 확대는 사용자 승인 사항).");

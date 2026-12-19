@@ -53,7 +53,9 @@ test('the route-owned landing is selected only after a new landing URL is resolv
 });
 
 test('compatibility chat does not download the unused tea controller in its initial graph',async()=>{
-  const {metafile}=await build({entryPoints:['app/fortune-chat/FortuneChatCompatibility.tsx'],bundle:true,splitting:true,outdir:'.tmp/tea-entry-payload-test',platform:'browser',format:'esm',packages:'external',write:false,metafile:true,jsx:'automatic',loader:{'.css':'empty','.module.css':'empty'},logLevel:'silent'});
+  const {metafile}=await build({entryPoints:['app/fortune-chat/FortuneChatCompatibility.tsx'],bundle:true,splitting:true,outdir:'.tmp/tea-entry-payload-test',platform:'browser',format:'esm',packages:'external',write:false,metafile:true,jsx:'automatic',
+    // 확장자 없는 .mjs import(결제 시트 상태 모듈)도 Next 와 같게 푼다.
+    resolveExtensions:['.tsx','.ts','.jsx','.js','.mjs','.css','.json'],loader:{'.css':'empty','.module.css':'empty'},logLevel:'silent'});
   const outputs=metafile.outputs,visited=new Set(),inputs=new Set();
   function visit(file){if(visited.has(file))return;visited.add(file);const output=outputs[file];assert.ok(output);Object.keys(output.inputs).forEach(input=>inputs.add(input));for(const dependency of output.imports)if(!dependency.external&&dependency.kind!=='dynamic-import')visit(dependency.path);}
   visit(Object.keys(outputs).find(file=>outputs[file].entryPoint==='app/fortune-chat/FortuneChatCompatibility.tsx'));

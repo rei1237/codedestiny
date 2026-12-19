@@ -159,7 +159,20 @@
       "playPrice": "Google Play에서 금액 확인",
       "iosPrice": "앱 결제 화면에서 금액 확인",
       "iosBlocked": "이 앱에서는 아직 단건 결제를 준비 중이에요. 이용권이나 월정석으로 열 수 있어요.",
-      "paying": "결제를 준비하고 있어요"
+      "paying": "결제를 준비하고 있어요",
+      "won": "{amount}원",
+      "failure": "결제가 완료되지 않았어요. 다시 시도해 주세요",
+      "benefitPass": "보유 이용권 사용 −{amount}",
+      "benefitPassCheck": "보유 이용권을 서버에서 확인해요",
+      "benefitMonthly": "월정석 사용 −{amount}",
+      "benefitMonthlyServer": "월정석 사용(잔액은 결제 단계에서 확인해요)",
+      "benefitMonthlyDiscount": "월정석 할인 −{amount}",
+      "benefitPack": "{label} 1회 사용 · 사용 후 {remaining}회",
+      "buttonFree": "바로 보기",
+      "buttonMonthlyServer": "월정석으로 보기",
+      "buttonPassCheck": "이용권 확인하고 보기",
+      "buttonPlay": "Google Play로 결제하기",
+      "buttonPay": "{amount} 결제하기"
     }
   }
 }

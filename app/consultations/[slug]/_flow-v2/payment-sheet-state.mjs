@@ -6,7 +6,9 @@
 export const RECENT_PAY_METHOD_KEY = 'cd:flowv2:recent-pay-method';
 export const MAX_VISIBLE_PAY_METHODS = 4;
 export const MIN_DIRECT_PAYABLE_KRW = 1000;
-export const SHEET_FAILURE_MESSAGE = '결제가 완료되지 않았어요. 다시 시도해 주세요';
+// 사용자에게 보이는 문구는 이 모듈에 두지 않는다(STEP 5b). 문구 키(catalog.sheet.*)와 치환값만 돌려주고 컴포넌트가 번역한다.
+// 금액 치환값(amount)은 원 단위 숫자이고, 컴포넌트가 catalog.sheet.won 으로 표시한다.
+export const SHEET_FAILURE_KEY = 'failure';
 
 /** [변경] 목록의 선택지. pass-store=이용권으로 구매, direct=단건 결제, monthly=월정석, pass-check=서버 이용권 확인. */
 export const SHEET_OPTION_IDS = Object.freeze(['pass-store', 'direct', 'monthly', 'pass-check']);
@@ -20,8 +22,7 @@ export const SHEET_PACK_PREFIX = 'pack:';
 export const SHEET_PACK_MODE = 'SERVICE_PACK';
 const isPackSelection = (value) => typeof value === 'string' && value.startsWith(SHEET_PACK_PREFIX) && value.length > SHEET_PACK_PREFIX.length;
 
-const won = (value) => `${Math.max(0, Math.round(Number(value) || 0)).toLocaleString('ko-KR')}원`;
-export const formatSheetWon = won;
+const krw = (value) => Math.max(0, Math.round(Number(value) || 0));
 
 /**
  * 월정석 부분 할인 견적. 서버 calculateMoonstoneDiscount 와 같은 식(단가 = 정가/전액 월정석 수, 잔액 ≥ 1,000원).
@@ -116,23 +117,23 @@ export function quoteSelection(model, selection) {
   const pack = isPackSelection(selection) ? (model.packs || []).find((item) => `${SHEET_PACK_PREFIX}${item.id}` === selection && item.usable) : null;
   if (pack) {
     quote = { ...base, paymentMode: SHEET_PACK_MODE, allowedPaymentModes: [], finalKRW: 0, packId: pack.id,
-      benefit: { kind: 'pack', label: `${pack.label} 1회 사용 · 사용 후 ${pack.remainingUses - 1}회`, amountKRW: price } };
+      benefit: { kind: 'pack', key: 'benefitPack', vars: { label: pack.label, remaining: pack.remainingUses - 1 }, amountKRW: price } };
   } else if (selection === 'monthly' && model.monthlyUnknown) {
     quote = { ...base, paymentMode: 'MOONLIGHT_STONE', allowedPaymentModes: ['monthly'], finalKRW: null,
-      benefit: { kind: 'monthly', label: '월정석 사용(잔액은 결제 단계에서 확인해요)', amountKRW: 0 } };
+      benefit: { kind: 'monthly', key: 'benefitMonthlyServer', vars: {}, amountKRW: 0 } };
   } else if (selection === 'pass-store') {
     quote = { ...base, paymentMode: 'MEMBERSHIP_PASS', allowedPaymentModes: ['pass'], disablePassFirst: false, finalKRW: 0,
-      benefit: { kind: 'pass', label: `보유 이용권 사용 −${won(price)}`, amountKRW: price } };
+      benefit: { kind: 'pass', key: 'benefitPass', vars: { amount: krw(price) }, amountKRW: price } };
   } else if (selection === 'pass-check') {
     quote = { ...base, paymentMode: 'MEMBERSHIP_PASS', allowedPaymentModes: ['pass'], disablePassFirst: false, finalKRW: null,
-      benefit: { kind: 'pass-check', label: '보유 이용권을 서버에서 확인해요', amountKRW: 0 } };
+      benefit: { kind: 'pass-check', key: 'benefitPassCheck', vars: {}, amountKRW: 0 } };
   } else if (selection === 'monthly') {
     quote = { ...base, paymentMode: 'MOONLIGHT_STONE', allowedPaymentModes: ['monthly'], finalKRW: 0,
-      benefit: { kind: 'monthly', label: `월정석 사용 −${won(price)}`, amountKRW: price } };
+      benefit: { kind: 'monthly', key: 'benefitMonthly', vars: { amount: krw(price) }, amountKRW: price } };
   } else if (selection === 'monthly-discount' && model.discount) {
     quote = { ...base, paymentMode: 'DIRECT_KRW', allowedPaymentModes: ['direct'], moonstoneQuantity: model.discount.quantity,
       finalKRW: model.discount.payableKRW,
-      benefit: { kind: 'monthly-discount', label: `월정석 할인 −${won(model.discount.discountKRW)}`, amountKRW: model.discount.discountKRW } };
+      benefit: { kind: 'monthly-discount', key: 'benefitMonthlyDiscount', vars: { amount: krw(model.discount.discountKRW) }, amountKRW: model.discount.discountKRW } };
   } else {
     quote = { ...base, selection: 'direct', paymentMode: 'DIRECT_KRW', allowedPaymentModes: ['direct'], finalKRW: price };
   }
@@ -141,9 +142,10 @@ export function quoteSelection(model, selection) {
   quote.showMethods = isDirect && !model.native && quote.finalKRW > 0;
   quote.showConsent = isDirect && !model.native && quote.finalKRW > 0;
   quote.blocked = model.ios && isDirect;
-  quote.buttonLabel = quote.blocked ? '' : quote.finalKRW === 0 ? '바로 보기'
-    : quote.finalKRW === null ? (quote.paymentMode === 'MOONLIGHT_STONE' ? '월정석으로 보기' : '이용권 확인하고 보기')
-      : model.native ? 'Google Play로 결제하기' : `${won(quote.finalKRW)} 결제하기`;
+  // 버튼 문구: 키 + 치환값. iOS 단건 차단이면 null(버튼 없음).
+  quote.button = quote.blocked ? null : quote.finalKRW === 0 ? { key: 'buttonFree', vars: {} }
+    : quote.finalKRW === null ? { key: quote.paymentMode === 'MOONLIGHT_STONE' ? 'buttonMonthlyServer' : 'buttonPassCheck', vars: {} }
+      : model.native ? { key: 'buttonPlay', vars: {} } : { key: 'buttonPay', vars: { amount: krw(quote.finalKRW) } };
   return quote;
 }
 

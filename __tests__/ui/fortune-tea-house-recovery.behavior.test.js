@@ -90,6 +90,8 @@ function harness({ window = { localStorage: store(), sessionStorage: store() }, 
   const state = {
     ...api, Error, AbortController, URLSearchParams, console, isSubmitting: false,
     paymentSurface: "web", ...tossAccessApi(),
+    // FLOW_V2 결제 시트는 꺼진 경로(기존 게이트)를 검사한다.
+    FLOW_V2: false, openPaymentSheet: async () => { throw new Error("FLOW_V2 off: sheet must not open"); },
     trackEvent(_name, properties) { assert.ok(Object.keys(properties).every(key => ["method", "code"].includes(key)), "analytics must not include personal input"); },
     submitLockRef: { current: false }, submitSucceededRef: { current: false },
     consultRunRef: { current: 0 }, unusedPaidAttemptRef: { current: saved },

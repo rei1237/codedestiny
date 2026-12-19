@@ -44,6 +44,8 @@ import {
   releasePaidFeatureGate,
   runBillingCoinGate,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
@@ -1469,6 +1471,8 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
   const canStart = paymentSurface !== "toss" || recoveringOrder || tossPrice?.featureKey === MODE_FEATURE_KEY[form.mode];
   useProductView(MODE_FEATURE_KEY[form.mode], 'consultation');
   const [status, setStatus] = useState<FlowStatus>("idle");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(웹만, 토스는 그대로).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const lifeBookWaitKo = status === "generating" && paymentSurface !== "toss" && copy === LIFE_BOOK_CLIENT_COPY.ko;
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -1760,7 +1764,10 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
           resume: buildResume({ requestId, payload: packPaidResumeArg(payload) }),
         };
         if (paymentSurface === "toss") rememberTossTeaPrice(tossPrice);
-        const gate = await runBillingCoinGate(billingInput);
+        // FLOW_V2: 시트 가격도 위 billingInput 값(장애 시 대체 가격 포함)을 그대로 쓴다.
+        const gate = FLOW_V2 && paymentSurface !== "toss" && !paymentNotice
+          ? await openPaymentSheet(billingInput)
+          : await runBillingCoinGate(billingInput);
         if (!gate.ok || !gate.data) {
           const code = String(gate.error?.code || "").toUpperCase();
           if (paymentNotice && (gate.status === 403 || ['RECOVERY_IN_PROGRESS','RECOVERY_REQUIRED','IAP_NOT_SUPPORTED','UNSUPPORTED_APP_VERSION','TOSS_RELEASE_PENDING'].includes(code)) && gate.error?.message) throw new Error(gate.error.message);
@@ -2190,6 +2197,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
       </section>
       {/* 소개용 마스터 프로필 — 상담 진행·결과 안내 중에는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {copy === LIFE_BOOK_CLIENT_COPY.ko && !isBusy && !resultUrl && <MasterProfile id="life-book-master" palette="page" profile={masterProfiles.yunLifeBook} />}
+      {paymentSheet}
     </main>
   );
 }

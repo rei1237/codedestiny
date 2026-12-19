@@ -3,10 +3,20 @@
 .backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,24,.62)}
 .sheet{
   --ps-card:#ffffff;--ps-ink:#1f1b2b;--ps-muted:#5d566b;--ps-line:#e3deea;--ps-accent:#3d4fb8;--ps-on-accent:#ffffff;--ps-soft:#eef0fb;
+  /* 글꼴 고정(STEP 5b): 꿀꿀 상품 페이지의 세리프·--font-body 덮어쓰기를 물려받지 않게, 영냥이 결제창에서 시트가 쓰는
+     :root 본문 스택(styles/brand-typography.css --font-body)을 그대로 적는다. */
+  --ps-font:"CodeDestinyHan","CodeDestinyBody","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;width:100%;max-width:520px;max-height:min(92vh,760px);display:flex;flex-direction:column;border-radius:20px 20px 0 0;
-  background:var(--ps-card);color:var(--ps-ink);font:400 16px/1.55 var(--font-body,system-ui,sans-serif);word-break:keep-all;
+  background:var(--ps-card);color:var(--ps-ink);font:400 16px/1.55 var(--ps-font);word-break:keep-all;
   box-shadow:0 -12px 40px rgba(0,0,0,.28);overflow:hidden
 }
+/* 페이지의 h2·버튼 글꼴 규칙(요소 선택자 포함)보다 우선하도록 클래스를 두 번 쓴다. */
+.sheet.sheet :is(h2,p,dl,dt,dd,legend,label,strong,small,span,a,button,input){font-family:var(--ps-font)}
+/* 소비처 페이지의 h2·button 규칙(예: heukwol .page h2 28px/700, .page button{font:inherit})이 시트를 덮지 않게 우선순위를 올린다 */
+.sheet.sheet .head h2{font-size:19px;font-weight:800}
+.sheet.sheet .change{font-size:14px;font-weight:700}
+.sheet.sheet .pay{font-size:17px;font-weight:800}
+.sheet.sheet .close{font-size:26px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 8px}
 .head h2{margin:0;font-size:19px;font-weight:800;outline:none}
 .close{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--ps-muted);font-size:26px;line-height:1;cursor:pointer}

@@ -159,7 +159,20 @@
       "playPrice": "金額はGoogle Playで確認",
       "iosPrice": "金額はアプリの決済画面で確認",
       "iosBlocked": "このアプリでは単品決済を準備中です。利用券か月精石で開けます。",
-      "paying": "お支払いを準備しています"
+      "paying": "お支払いを準備しています",
+      "won": "{amount}ウォン",
+      "failure": "決済が完了しませんでした。もう一度お試しください",
+      "benefitPass": "お持ちの利用券を使用 −{amount}",
+      "benefitPassCheck": "お持ちの利用券をサーバーで確認します",
+      "benefitMonthly": "月精石を使用 −{amount}",
+      "benefitMonthlyServer": "月精石を使用(残高は決済時に確認します)",
+      "benefitMonthlyDiscount": "月精石割引 −{amount}",
+      "benefitPack": "{label}を1回使用 · 使用後 残り{remaining}回",
+      "buttonFree": "すぐに見る",
+      "buttonMonthlyServer": "月精石で見る",
+      "buttonPassCheck": "利用券を確認して見る",
+      "buttonPlay": "Google Playで決済する",
+      "buttonPay": "{amount}を決済する"
     }
   }
 }

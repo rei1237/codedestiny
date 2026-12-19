@@ -11,22 +11,23 @@ export type SheetModel = {
   passUsable: boolean; packs: SheetPack[];
   native: boolean; ios: boolean; listPriceKRW: number;
 };
-export type SheetBenefit = { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount' | 'pack'; label: string; amountKRW: number };
+/** 문구 키(catalog.sheet.<key>)와 치환값. amount 는 원 단위 숫자, 나머지는 그대로 넣는다. */
+export type SheetCopyRef = { key: string; vars: Record<string, string | number> };
+export type SheetBenefit = SheetCopyRef & { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount' | 'pack'; amountKRW: number };
 export type SheetQuote = {
   selection: SheetSelection; paymentMode: SheetPaymentMode; allowedPaymentModes: string[]; moonstoneQuantity: number;
   disablePassFirst: boolean; finalKRW: number | null; benefit: SheetBenefit | null; packId?: string;
-  showMethods: boolean; showConsent: boolean; blocked: boolean; buttonLabel: string;
+  showMethods: boolean; showConsent: boolean; blocked: boolean; button: SheetCopyRef | null;
 };
 export type SheetStep = { call: 'setSelectedDirectPayMethod' | 'setRefundConsentAgreed' | 'runPaidAccessGate' | 'redeemServicePack'; args: unknown[] };
 
 export const RECENT_PAY_METHOD_KEY: string;
 export const MAX_VISIBLE_PAY_METHODS: number;
 export const MIN_DIRECT_PAYABLE_KRW: number;
-export const SHEET_FAILURE_MESSAGE: string;
+export const SHEET_FAILURE_KEY: 'failure';
 export const SHEET_OPTION_IDS: readonly SheetOptionId[];
 export const SHEET_PACK_PREFIX: 'pack:';
 export const SHEET_PACK_MODE: 'SERVICE_PACK';
-export function formatSheetWon(value: number): string;
 export function quoteMoonstoneDiscount(input: { listPriceKRW: number; membershipCreditCost: number; balance?: number }): SheetDiscount | null;
 export function resolveSheetModel(input: {
   listPriceKRW: number; membershipCreditCost: number;

@@ -17,6 +17,8 @@ import {
   failPaidFeatureGateCheck,
   runBillingCoinGate,
 } from "@/app/_lib/billing-client";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import type {AiPrefillSeed} from "@/app/_lib/ai-prefill-seed";
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
@@ -2050,6 +2052,8 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
   const [engineOptIn] = useState(readNamingEngineOptIn);
   const defaultBirthPlaceRef = useRef(form.birthPlace);
   const [phase, setPhase] = useState<Phase>("idle");
+  // FLOW_V2(STEP 5b): 결제가 필요할 때 기존 게이트 대신 한 장 결제 시트를 연다(웹만 — 앱은 위 native.start 그대로).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState(native?.initialDraft?.step || 0);
@@ -2404,7 +2408,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
       });
       gateStarted = true;
 
-      const gate = await runBillingCoinGate({
+      const billingInput = {
         featureKey: FEATURE_KEY,
         subFeatureKey: FEATURE_KEY,
         productId: "naming-prompt",
@@ -2420,7 +2424,8 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
         contentKey: inputHash,
         sessionId: String(checkoutPayload?.sessionId || requestId),
         resume: buildResume({ inputHash, input: packPaidResumeArg(input) }),
-      });
+      };
+      const gate = FLOW_V2 ? await openPaymentSheet(billingInput) : await runBillingCoinGate(billingInput);
 
       if (!active()) return;
       if (!isPaymentGranted(gate)) {
@@ -3018,6 +3023,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
           </form>))
         )}
       </div>
+      {paymentSheet}
     </main>
   );
 }

@@ -34,6 +34,10 @@ const highStructurePatterns = [
   // FLOW_V2 결제 시트 소비처(STEP 5b, scripts/lib/flow-v2-sheet.mjs FLOW_V2_SHEET_CONSUMERS) — 시트를 열고 게이트 인자를 만든다.
   //    배치 B 대상(찻집·고급 궁합)도 미리 둔다. paid-flow-gates.yml 트리거와 짝이다(원칙 10).
   /^app\/checkout\/YeongnyangiCheckout\.tsx$/i, /^app\/heukwol\//i, /^src\/features\/fortune-tea-house\//i, /^app\/saju\/compatibility\/premium\//i,
+  // 배치 B 소비처(시트 import 파일 하나씩 — 같은 폴더의 다른 화면은 기존 분류 그대로).
+  /^app\/new-year-ai-consultation\/NewYearAiClient\.tsx$/i, /^app\/love-secret-ai\/LoveSecretAiClient\.tsx$/i,
+  /^src\/features\/master-love-codex\/MasterLoveCodexPage\.tsx$/i, /^app\/life-book-ai\/LifeBookAiClient\.tsx$/i,
+  /^app\/fusion-fortune\/FusionFortuneClient\.tsx$/i, /^app\/naming-ai\/NamingAiClient\.tsx$/i,
 ];
 
 /**
@@ -142,6 +146,12 @@ const deepVerificationRules = [
   [/^app\/heukwol\//i, "FLOW_V2 결제 시트 소비처(흑월의 경고)"],
   [/^src\/features\/fortune-tea-house\//i, "FLOW_V2 결제 시트 소비처(찻집, 배치 B)"],
   [/^app\/saju\/compatibility\/premium\//i, "FLOW_V2 결제 시트 소비처(고급 궁합, 배치 B)"],
+  [/^app\/new-year-ai-consultation\/NewYearAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(신년운세)"],
+  [/^app\/love-secret-ai\/LoveSecretAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(연애 비책)"],
+  [/^src\/features\/master-love-codex\/MasterLoveCodexPage\.tsx$/i, "FLOW_V2 결제 시트 소비처(연애 패턴)"],
+  [/^app\/life-book-ai\/LifeBookAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(인생의 책)"],
+  [/^app\/naming-ai\/NamingAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(작명)"],
+  // 융합운세(app/fusion-fortune/FusionFortuneClient.tsx)는 아래 ^app/fusion-fortune/ 규칙이 이미 deep 으로 잡는다.
   // 🔴 영냥이 결제 축이 이 목록에도 paid-flow-gates.yml 트리거에도 0건이었다(2026-10-03 실측).
   //    service-packs 는 이용권 팩 견적(quote)·구매 클라이언트, Consultation 은 생선 단계 결제창·합계,
   //    worker/yeongnyangi/payments 는 상품 가격 카탈로그다 — 여기만 고친 커밋은 결제 게이트가 안 돌았다.
@@ -310,6 +320,12 @@ export function selfTest() {
     ["app/heukwol/HeukwolClient.tsx", "high"],
     ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", "high"],
     ["app/saju/compatibility/premium/SajuCompatPremiumClient.tsx", "high"],
+    ["app/new-year-ai-consultation/NewYearAiClient.tsx", "high"],
+    ["app/love-secret-ai/LoveSecretAiClient.tsx", "high"],
+    ["src/features/master-love-codex/MasterLoveCodexPage.tsx", "high"],
+    ["app/life-book-ai/LifeBookAiClient.tsx", "high"],
+    ["app/fusion-fortune/FusionFortuneClient.tsx", "high"],
+    ["app/naming-ai/NamingAiClient.tsx", "high"],
     // 🔴 `migrations` 는 `migration` 뒤에 s 가 붙어 키워드 축에서 빠진다. 그래도 CI·배포는
     //    critical 이다 — deepVerificationRules 의 ^scripts/migrations/ 가 잡는다(아래 deepCases).
     //    두 축이 독립이라 이렇게 나뉘고, check-changed.mjs 도 그 축을 함께 본다.
@@ -340,6 +356,12 @@ export function selfTest() {
     ["app/heukwol/HeukwolClient.tsx", true],
     ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", true],
     ["app/saju/compatibility/premium/page.tsx", true],
+    ["app/new-year-ai-consultation/NewYearAiClient.tsx", true],
+    ["app/love-secret-ai/LoveSecretAiClient.tsx", true],
+    ["src/features/master-love-codex/MasterLoveCodexPage.tsx", true],
+    ["app/life-book-ai/LifeBookAiClient.tsx", true],
+    ["app/fusion-fortune/FusionFortuneClient.tsx", true],
+    ["app/naming-ai/NamingAiClient.tsx", true],
     ["app/checkout/checkout-copy.ts", false],
     ["app/consultations/[slug]/page.tsx", false],
     ["worker/lib/models.js", true],

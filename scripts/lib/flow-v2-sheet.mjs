@@ -24,9 +24,95 @@ export const FLOW_V2_SHEET_REQUIRED = true;
 export const FLOW_V2_SHEET_CONSUMERS = Object.freeze([
   "app/checkout/YeongnyangiCheckout.tsx",
   "app/heukwol/HeukwolClient.tsx",
+  // STEP 5b 배치 B — 꿀꿀 상품 8개(usePaymentSheetGate 로 기존 게이트 자리에서 시트를 연다, FLOW_V2 켜짐 때만).
+  "app/new-year-ai-consultation/NewYearAiClient.tsx",
+  "src/features/fortune-tea-house/FortuneTeaHousePage.tsx",
+  "app/love-secret-ai/LoveSecretAiClient.tsx",
+  "src/features/master-love-codex/MasterLoveCodexPage.tsx",
+  "app/saju/compatibility/premium/SajuCompatPremiumClient.tsx",
+  "app/life-book-ai/LifeBookAiClient.tsx",
+  "app/fusion-fortune/FusionFortuneClient.tsx",
+  "app/naming-ai/NamingAiClient.tsx",
 ]);
 /** PaymentSheet 모듈을 가리키는 import·동적 import·re-export(별칭 경로·상대 경로 모두). */
 export const SHEET_IMPORT_PATTERN = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"][^'"]*\/PaymentSheet(?:\.tsx?)?['"]/;
+/**
+ * 시트 훅의 "통과 전달" 게이트 호출(STEP 5b). usePaymentSheetGate().openPaymentSheet(gate) 는 서버 가격표에 없는
+ * 기능일 때 소비처가 넘긴 gate 를 **그대로** runPaidAccessGate(gate) 로 넘긴다. 이 호출의 가격·resume 근거는
+ * 소비처의 openPaymentSheet(...) 인자뿐이므로, verify:paid-gate-price-coverage · verify:paid-resume-wiring 은
+ * 이 호출을 건너뛰는 대신 SHEET_GATE_WRAPPER 를 게이트 이름으로 추가해 **소비처 호출부 인자**를 같은 규칙으로 검사한다.
+ * 🔴 좁게 인정한다 — 아래가 전부 맞을 때만 통과 전달이다. 하나라도 어긋나면 일반 호출부로 판정(fail-closed):
+ *    시트 컴포넌트 파일 · 인자 1개 = 가장 가까운 함수의 첫 매개변수 식별자 그대로 · 그 함수가
+ *    `const openPaymentSheet = useCallback(fn, …)` (또는 직접 초기화식) · 본문에서 그 매개변수 재선언·대입·속성 대입·
+ *    Object.assign·delete 없음.
+ */
+export const SHEET_GATE_WRAPPER = "openPaymentSheet";
+
+export function isSheetPassThroughGateCall(ts, rel, callNode) {
+  if (rel !== FLOW_V2_SHEET_COMPONENT) return false;
+  const arg = callNode.arguments[0];
+  if (callNode.arguments.length !== 1 || !arg || !ts.isIdentifier(arg)) return false;
+  let fn = callNode.parent;
+  while (fn && !ts.isArrowFunction(fn) && !ts.isFunctionExpression(fn) && !ts.isFunctionDeclaration(fn) && !ts.isMethodDeclaration(fn)) fn = fn.parent;
+  if (!fn || !(ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) return false;
+  const param = fn.parameters[0];
+  if (!param || !ts.isIdentifier(param.name) || param.name.text !== arg.text) return false;
+  let holder = fn.parent;
+  if (holder && ts.isCallExpression(holder) && ts.isIdentifier(holder.expression) && holder.expression.text === "useCallback"
+    && holder.arguments[0] === fn) holder = holder.parent;
+  if (!holder || !ts.isVariableDeclaration(holder) || !ts.isIdentifier(holder.name) || holder.name.text !== SHEET_GATE_WRAPPER) return false;
+  const name = arg.text;
+  const rootIs = (node) => {
+    let target = node;
+    while (target && (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target) || ts.isParenthesizedExpression(target))) target = target.expression;
+    return Boolean(target) && ts.isIdentifier(target) && target.text === name;
+  };
+  let tainted = false;
+  const visit = (node) => {
+    if (tainted) return;
+    if ((ts.isVariableDeclaration(node) || ts.isParameter(node)) && node !== param && ts.isIdentifier(node.name) && node.name.text === name) tainted = true;
+    else if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment
+      && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment && rootIs(node.left)) tainted = true;
+    else if ((ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) && rootIs(node.operand)) tainted = true;
+    else if (ts.isDeleteExpression(node) && rootIs(node.expression)) tainted = true;
+    else if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "assign"
+      && node.arguments[0] && rootIs(node.arguments[0])) tainted = true;
+    if (!tainted) ts.forEachChild(node, visit);
+  };
+  if (fn.body) visit(fn.body);
+  return !tainted;
+}
+
+/** 위 판정이 실제로 무는지 합성 입력으로 찔러 본다(양성 1 · 음성 9). 가드 시작 때 부른다. */
+export function assertSheetPassThroughRecognizer(ts) {
+  const verdict = (body, rel = FLOW_V2_SHEET_COMPONENT, wrapper = SHEET_GATE_WRAPPER, hook = "useCallback") => {
+    const text = `const ${wrapper} = ${hook}((gate, display) => { ${body} }, []);`;
+    const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const hits = [];
+    const walk = (node) => {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "runPaidAccessGate") hits.push(isSheetPassThroughGateCall(ts, rel, node));
+      ts.forEachChild(node, walk);
+    };
+    walk(sf);
+    assert.equal(hits.length, 1, "합성 입력에서 게이트 호출을 찾지 못했습니다");
+    return hits[0];
+  };
+  const pass = "if (!base) return runPaidAccessGate(gate);";
+  assert.equal(verdict(pass), true, "통과 전달 판정이 정본 모양(openPaymentSheet → runPaidAccessGate(gate))을 인정하지 않습니다");
+  const negatives = [
+    ["다른 파일", verdict(pass, "app/other/Page.tsx")],
+    ["다른 감싼 함수", verdict(pass, FLOW_V2_SHEET_COMPONENT, "openSomethingElse")],
+    ["useCallback 아닌 래퍼", verdict(pass, FLOW_V2_SHEET_COMPONENT, SHEET_GATE_WRAPPER, "useMemo")],
+    ["스프레드로 덮기", verdict("return runPaidAccessGate({ ...gate, cost: 0 });")],
+    ["매개변수 재대입", verdict("gate = { featureKey: 'x' }; return runPaidAccessGate(gate);")],
+    ["속성 대입", verdict("gate.cost = 0; return runPaidAccessGate(gate);")],
+    ["Object.assign", verdict("Object.assign(gate, { amountKRW: 0 }); return runPaidAccessGate(gate);")],
+    ["재선언(가림)", verdict("{ const gate = {}; return runPaidAccessGate(gate); }")],
+    ["두 번째 매개변수", verdict("return runPaidAccessGate(display);")],
+  ].filter(([, accepted]) => accepted).map(([label]) => label);
+  assert.deepEqual(negatives, [], `통과 전달 판정이 너무 넓습니다(음성 케이스를 인정함): ${negatives.join(", ")}`);
+}
+
 const SHEET_MARKER = "data-flow-v2-sheet";
 const PAYMENT_CALLS = /\b(runPaidAccessGate|setSelectedDirectPayMethod|setRefundConsentAgreed)\b/;
 
@@ -183,7 +269,7 @@ export async function runSheetBehaviorChecks(root, check, { directPayMethodOrder
     assert.ok(!calls.some(([name]) => name === "setSelectedDirectPayMethod"), "앱에서 웹 결제수단을 기록했다");
     const ios = sheet.quoteSelection(sheet.resolveSheetModel({ ...base, native: true, ios: true, eligibility: {} }), "direct");
     assert.equal(ios.blocked, true);
-    assert.equal(ios.buttonLabel, "");
+    assert.equal(ios.button, null, "iOS 단건인데 결제 버튼 문구가 있다");
     assert.deepEqual(sheet.planSheetPay({ quote: ios, gate }).steps, []);
   });
   await check("시트 ⑤ 닫기 → setRefundConsentAgreed(false)", async () => {

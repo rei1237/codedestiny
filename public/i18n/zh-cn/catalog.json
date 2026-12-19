@@ -159,7 +159,20 @@
       "playPrice": "在Google Play查看金额",
       "iosPrice": "在应用付款页面查看金额",
       "iosBlocked": "此应用的单次支付尚在准备中。可以用通行证或月精石打开。",
-      "paying": "正在准备付款"
+      "paying": "正在准备付款",
+      "won": "{amount}韩元",
+      "failure": "付款未完成，请重试",
+      "benefitPass": "使用已有通行证 −{amount}",
+      "benefitPassCheck": "将在服务器确认您的通行证",
+      "benefitMonthly": "使用月精石 −{amount}",
+      "benefitMonthlyServer": "使用月精石(余额在付款时确认)",
+      "benefitMonthlyDiscount": "月精石优惠 −{amount}",
+      "benefitPack": "使用{label} 1次 · 使用后剩余{remaining}次",
+      "buttonFree": "立即查看",
+      "buttonMonthlyServer": "用月精石查看",
+      "buttonPassCheck": "确认通行证后查看",
+      "buttonPlay": "通过Google Play付款",
+      "buttonPay": "支付{amount}"
     }
   }
 }
