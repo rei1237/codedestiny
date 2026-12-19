@@ -36,7 +36,7 @@ function provider(pathname, {standalone=false}={}) {
   effects.forEach(fn=>{const cleanup=fn();if(cleanup)cleanups.push(cleanup);});
   clock+=500;
   return {window,calls,api,
-    paid:()=>{paid=true;},
+    paid:()=>{paid=true;},tick:()=>{clock+=5000;},
     native:(scope='screen')=>{const e=new window.CustomEvent('cd:app-back',{cancelable:true,detail:{scope}});window.dispatchEvent(e);return e.defaultPrevented;},
     pop:()=>{clock+=500;window.history.replaceState({...window.history.state,__cdBackGuardV1:false},'');window.dispatchEvent(new window.PopStateEvent('popstate'));},
     close:()=>{cleanups.reverse().forEach(fn=>fn());window.close();},
@@ -70,6 +70,13 @@ test('HTML dialog uses cancel on browser back; cleanup removes native listener',
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(app.window.history.length,2);app.pop();assert.equal(cancelled,1);
   app.close();assert.equal(app.native(),false);
+});
+
+test('same-page anchor popstate is not read as back (career-style #start)',()=>{
+  const app=provider('/saju/career-style/');app.tick();
+  app.window.history.pushState(null,'','#start');app.window.dispatchEvent(new app.window.PopStateEvent('popstate',{state:null}));
+  assert.deepEqual(app.calls,[]);
+  app.window.history.pushState(null,'','/saju/career-style/');app.window.dispatchEvent(new app.window.PopStateEvent('popstate',{state:null}));assert.notDeepEqual(app.calls,[]);app.close();
 });
 
 function shell(standalone) {

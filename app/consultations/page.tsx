@@ -1,8 +1,10 @@
 import ConsultationHub from './ConsultationHub';
+import FlowV2QuestionList from './FlowV2QuestionList';
+import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import styles from './consultations.module.css';
 export const metadata = { title: '상담 고르기 | 꿀꿀 운세', description: '고민에 맞는 운명 찻집, 팩폭 전략실, 초융합 운세와 마스터 인연의 서를 비교해 보세요.', robots: {index:false, follow:false} };
 export default function Page() {
-  return <ConsultationHub>
+  return <ConsultationHub intro={FLOW_V2 ? <FlowV2QuestionList /> : undefined}>
     <section id="report-guide" className={styles.guide} aria-labelledby="report-guide-title">
       <h2 id="report-guide-title">상담을 고르기 전에</h2>
       <p>지금 해결하고 싶은 질문과 결과에서 확인할 내용을 먼저 살펴보세요. 선택한 상담의 시작 화면에서 필요한 정보와 이용 조건을 확인할 수 있어요.</p>

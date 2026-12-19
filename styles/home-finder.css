@@ -101,7 +101,7 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
   .yh-home .yh-entry-scene .yh-space-swap { grid-area:swap; justify-self:center; margin-top:2px; }
 }
 @media(max-width:22em) { .yh-home .yh-entry-scene { grid-template-areas:"rule" "title" "note" "art" "cta" "swap"; } }
-.yh-more-consults>summary,.yh-footer-directory>summary,.yh-shelf-more>summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:50px; padding:10px 16px; cursor:pointer; list-style:none; font-weight:700; }
+.yh-more-consults>summary,.yh-footer-directory>summary,.yh-footer-directory>.yh-services-entry,.yh-shelf-more>summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:50px; padding:10px 16px; cursor:pointer; list-style:none; font-weight:700; }
 .yh-more-consults>summary::-webkit-details-marker,.yh-footer-directory>summary::-webkit-details-marker,.yh-shelf-more>summary::-webkit-details-marker { display:none; }
 .yh-more-consults>summary { color:#fff8ec; background:#413145; border:1px solid #bb9972; border-radius:15px; }
 .yh-more-chevron { font:24px/1 sans-serif; color:#e8c890; }
@@ -181,6 +181,10 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
 #cdHomeFunnel .yh-footer-directory summary strong { color:inherit; font:inherit; }
 .yh-directory-toggle { flex:none; margin:0 3px 4px auto; width:10px; height:10px; border-right:1.5px solid var(--cdh-gold); border-bottom:1.5px solid var(--cdh-gold); transform:rotate(45deg); transition:transform .2s ease; }
 .yh-footer-directory[open] .yh-directory-toggle { transform:rotate(225deg); }
+/* FLOW_V2: 디렉터리가 /ggulggul/services/ 로 옮겨 가면 홈에는 같은 모양의 링크 하나만 남는다(lib/catalog/services-directory.mjs). */
+#cdHomeFunnel .yh-footer-directory>.yh-services-entry { color:inherit; text-decoration:none; }
+#cdHomeFunnel .yh-footer-directory>.yh-services-entry:focus-visible { outline:3px solid var(--cdh-accent); outline-offset:4px; }
+.yh-services-entry .yh-directory-toggle { transform:rotate(-45deg); }
 #cdHomeFunnel .yh-footer-directory .cdh-directory { width:auto; max-width:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:16px 0 0; padding:14px 18px 19px; gap:16px; justify-content:stretch; border:1px solid #b79a79; border-radius:20px; background:var(--cd-surface); box-shadow:0 6px 22px -17px #644554; }
 #cdHomeFunnel .yh-footer-directory .cdh-directory h3 { margin:0 0 6px; font:650 16px/1.5 var(--font-body); color:var(--cd-text); }
 .yh-footer-directory .cdh-directory>div>div { display:flex; align-items:flex-start; flex-wrap:wrap; gap:2px 7px; }

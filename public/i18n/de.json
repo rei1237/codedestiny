@@ -7986,7 +7986,15 @@
         "libraryTab": {
           "ariaLabel": "Mein Archiv"
         },
-        "consult": "Signature"
+        "consult": "Signature",
+        "today": "Heute",
+        "todayTab": {
+          "ariaLabel": "Heutiges Horoskop ansehen"
+        },
+        "consultV2": "Beratung",
+        "consultV2Tab": {
+          "ariaLabel": "Beratung wählen"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",

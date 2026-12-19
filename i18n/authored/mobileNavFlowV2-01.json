@@ -1,0 +1,59 @@
+{
+  "_comment": "FLOW_V2 하단 탭 4개(홈·상담·오늘의 운세·보관함, 2026-12-19 확정)의 새 라벨. 상담 탭 라벨은 기존 kxro3 가 fr 에서 칸 예산(56px)을 넘어 짧은 전용 키를 둔다. 탭 칸 폭 때문에 라벨은 12자 이하.",
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": {
+    "ko": "상담",
+    "en": "Consult",
+    "ja": "相談",
+    "zh-CN": "咨询",
+    "zh-TW": "諮詢",
+    "vi": "Tư vấn",
+    "hi": "परामर्श",
+    "es": "Consulta",
+    "fr": "Consulter",
+    "de": "Beratung",
+    "nl": "Consult",
+    "ms": "Konsultasi"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel": {
+    "ko": "상담 고르기",
+    "en": "Choose a reading",
+    "ja": "相談を選ぶ",
+    "zh-CN": "选择咨询",
+    "zh-TW": "選擇諮詢",
+    "vi": "Chọn buổi tư vấn",
+    "hi": "परामर्श चुनें",
+    "es": "Elegir una consulta",
+    "fr": "Choisir une consultation",
+    "de": "Beratung wählen",
+    "nl": "Kies een consult",
+    "ms": "Pilih konsultasi"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.today": {
+    "ko": "오늘의 운세",
+    "en": "Today",
+    "ja": "今日の運勢",
+    "zh-CN": "今日运势",
+    "zh-TW": "今日運勢",
+    "vi": "Hôm nay",
+    "hi": "आज",
+    "es": "Hoy",
+    "fr": "Aujourd’hui",
+    "de": "Heute",
+    "nl": "Vandaag",
+    "ms": "Hari ini"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel": {
+    "ko": "오늘의 운세 보기",
+    "en": "See today’s fortune",
+    "ja": "今日の運勢を見る",
+    "zh-CN": "查看今日运势",
+    "zh-TW": "查看今日運勢",
+    "vi": "Xem vận mệnh hôm nay",
+    "hi": "आज का भाग्यफल देखें",
+    "es": "Ver la fortuna de hoy",
+    "fr": "Voir l’horoscope du jour",
+    "de": "Heutiges Horoskop ansehen",
+    "nl": "Bekijk de voorspelling van vandaag",
+    "ms": "Lihat ramalan hari ini"
+  }
+}

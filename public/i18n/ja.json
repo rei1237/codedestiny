@@ -7986,7 +7986,15 @@
         "libraryTab": {
           "ariaLabel": "マイ保管箱"
         },
-        "consult": "代表相談"
+        "consult": "代表相談",
+        "today": "今日の運勢",
+        "todayTab": {
+          "ariaLabel": "今日の運勢を見る"
+        },
+        "consultV2": "相談",
+        "consultV2Tab": {
+          "ariaLabel": "相談を選ぶ"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "タロット",

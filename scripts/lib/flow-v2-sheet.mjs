@@ -33,6 +33,8 @@ export const FLOW_V2_SHEET_CONSUMERS = Object.freeze([
   "app/life-book-ai/LifeBookAiClient.tsx",
   "app/fusion-fortune/FusionFortuneClient.tsx",
   "app/naming-ai/NamingAiClient.tsx",
+  // 네오 전략실(2026-12-19 C3): 결제 전 ensure-access 로 입력을 맡긴 뒤(PREPARED_PRODUCTS) 기존 게이트 자리에서 시트를 연다.
+  "src/features/neo-war-room/NeoOperationRoomPage.tsx",
 ]);
 /** PaymentSheet 모듈을 가리키는 import·동적 import·re-export(별칭 경로·상대 경로 모두). */
 export const SHEET_IMPORT_PATTERN = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"][^'"]*\/PaymentSheet(?:\.tsx?)?['"]/;
@@ -204,7 +206,17 @@ export function assertSheetGateUi({ component, state }) {
   assert.ok(/runPaidAccessGate,\n\s*\}\);/.test(component) && /executeSheetPlan\(plan\.steps/.test(component),
     "시트 결제가 상태 모듈 실행 계획(executeSheetPlan)을 거치지 않습니다");
   const payFn = component.slice(component.indexOf("async function pay()"), component.indexOf("const priceText"));
-  assert.ok(payFn.length > 0 && /closeConsent\(\)/.test(payFn), "시트 실패 경로가 환불 동의를 지우지 않습니다");
+  // 실패 경로는 closeConsent() 또는 failSheet(id)(2026-12-19: 동의 지우기 + 같은 요청의 공용 오버레이 닫기)로 동의를 지운다.
+  //    failSheet 을 쓰면 그 함수가 planSheetFailure 계획을 setRefundConsentAgreed 와 함께 실행해야 하고, 상태 모듈의
+  //    planSheetFailure 는 planSheetClose(동의 false)를 포함해야 한다 — 하나라도 어긋나면 실패(fail-closed).
+  const usesFailSheet = /failSheet\(/.test(payFn);
+  assert.ok(payFn.length > 0 && (/closeConsent\(\)/.test(payFn) || usesFailSheet), "시트 실패 경로가 환불 동의를 지우지 않습니다");
+  if (usesFailSheet) {
+    assert.ok(/function failSheet\([^)]*\) \{\s*void executeSheetPlan\(planSheetFailure\([^)]*\), \{\s*setRefundConsentAgreed: checkoutEntry\.setRefundConsentAgreed,/.test(component),
+      "시트 failSheet 가 planSheetFailure 계획을 환불 동의 해제와 함께 실행하지 않습니다");
+    assert.ok(/export function planSheetFailure\([^)]*\) \{[\s\S]{0,120}return \[\.\.\.planSheetClose\(\),/.test(state),
+      "planSheetFailure 가 planSheetClose(환불 동의 해제)를 포함하지 않습니다");
+  }
   assert.ok(/function close\(\) \{[\s\S]{0,80}closeConsent\(\)/.test(component), "시트 닫기가 환불 동의를 지우지 않습니다");
 }
 

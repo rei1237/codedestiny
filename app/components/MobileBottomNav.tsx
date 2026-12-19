@@ -4,9 +4,9 @@ import Link from "next/link";
 import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { usePathname } from "next/navigation";
 import { memo, useCallback, useEffect, useState, type MouseEvent } from "react";
-import { BookOpen, Archive, MessageCircleHeart, Sparkles, UserCircle } from "lucide-react";
+import { BookOpen, Archive, MessageCircleHeart, Sparkles, Sun, UserCircle } from "lucide-react";
 import {
-  MOBILE_TABS,
+  ACTIVE_MOBILE_TABS,
   MNAV_TOGGLE_LABEL_KO,
   MNAV_TOGGLE_TRANS_KEY,
   resolveActiveTabKey,
@@ -57,6 +57,8 @@ function TabIcon({ tabKey }: { tabKey: MobileTabKey }) {
       return <BookOpen className={ICON_CLASS} strokeWidth={1.9} aria-hidden="true" />;
     case "consult":
       return <MessageCircleHeart className={ICON_CLASS} strokeWidth={1.9} aria-hidden="true" />;
+    case "today":
+      return <Sun className={ICON_CLASS} strokeWidth={1.9} aria-hidden="true" />;
     case "library":
       return <Archive className={ICON_CLASS} strokeWidth={1.9} aria-hidden="true" />;
     default:
@@ -161,7 +163,7 @@ function MobileBottomNav() {
         <span className="cd-mnav__chevron" aria-hidden="true" />
       </button>
       <ul className="cd-mnav__list" id="cd-mnav-list">
-        {MOBILE_TABS.map((tab) => {
+        {ACTIVE_MOBILE_TABS.map((tab) => {
           const isActive = activeKey === tab.key;
           const loading = pendingKey === tab.key;
           return (

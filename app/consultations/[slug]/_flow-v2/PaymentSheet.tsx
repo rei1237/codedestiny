@@ -11,7 +11,7 @@
 // 🔴 이 컴포넌트를 import 하는 화면은 scripts/lib/flow-v2-sheet.mjs FLOW_V2_SHEET_CONSUMERS 에만 둔다(가드가 강제).
 // 팩(영냥이 전용, STEP 5b): packs.redeem 으로 주입된 기존 service-pack 경로만 부른다. 시트는 팩 API 를 모른다.
 // 문구는 catalog 사전(catalog.sheet.*)에서 읽는다. ko 는 번들된 ko 사전, 다른 로케일은 useT('catalog').
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import checkoutEntry from '@/js/core/checkout-entry.js';
 import {
@@ -24,7 +24,7 @@ import { interpolate } from '@/lib/i18n/dictionary';
 import { resolveServerFeaturePricing, type ServerFeaturePricing } from '@/lib/payment/server-feature-pricing';
 import { getPaidFeaturePaymentPolicy } from '@/worker/lib/paid-feature-registry.js';
 import {
-  RECENT_PAY_METHOD_KEY, SHEET_FAILURE_KEY, executeSheetPlan, optionForSelection, planSheetClose,
+  RECENT_PAY_METHOD_KEY, SHEET_FAILURE_KEY, executeSheetPlan, optionForSelection, planSheetClose, planSheetFailure,
   planSheetOpen, planSheetPay, quoteSelection, resolvePayMethods, resolveSheetModel, selectionForOption,
   SHEET_PACK_PREFIX, type SheetCopyRef, type SheetOptionId, type SheetPackInput, type SheetSelection,
 } from './payment-sheet-state';
@@ -68,6 +68,15 @@ function sheetText(t: SheetT, ref: SheetCopyRef) {
   }
   return t(ref.key as SheetCopyKey, vars);
 }
+/**
+ * " · " 로 이어진 혜택 문구를 구절 단위로 묶는다. 각 구절은 inline-block 이라 좁은 화면(360px)에서
+ * 줄이 바뀌어도 "사용 후 1회"의 "1회"처럼 한 단어만 다음 줄로 떨어지지 않고 구절째 넘어간다. 글자는 그대로다.
+ */
+function keepPhrases(text: string) {
+  const parts = text.split(' · ');
+  if (parts.length < 2) return text;
+  return parts.map((part, index) => <Fragment key={index}>{index > 0 ? ' ' : ''}<span className={styles.phrase}>{index < parts.length - 1 ? `${part} ·` : part}</span></Fragment>);
+}
 
 export type PaymentSheetProps = {
   open: boolean;
@@ -105,6 +114,12 @@ function saveRecentPayMethod(id: string) {
 }
 function closeConsent() {
   void executeSheetPlan(planSheetClose(), { setRefundConsentAgreed: checkoutEntry.setRefundConsentAgreed });
+}
+/** 시트 안 결제 실패·취소: 동의를 지우고 같은 요청의 공용 결제 확인 오버레이를 닫아 시트만 남긴다(planSheetFailure). */
+function failSheet(requestId: string) {
+  void executeSheetPlan(planSheetFailure(requestId), {
+    setRefundConsentAgreed: checkoutEntry.setRefundConsentAgreed, closeGateOverlay: closeGateCheckOverlay,
+  });
 }
 
 export default function PaymentSheet(props: PaymentSheetProps) {
@@ -193,17 +208,17 @@ export default function PaymentSheet(props: PaymentSheetProps) {
         ...(packRedeem ? { redeemServicePack: (args: PaymentSheetGateArgs, id: string) => packRedeem(args, id) } : {}),
         runPaidAccessGate,
       });
-      if (!run.ok) { closeConsent(); setMessage(failure); return; }
+      if (!run.ok) { failSheet(gateRequestId); setMessage(failure); return; }
       const outcome = quote.packId ? String(run.result ?? '') : props.onGateResult(run.result as GateResult);
       if (outcome === 'done') return;
-      closeConsent();
+      failSheet(gateRequestId);
       const gateResult = quote.packId ? null : run.result as GateResult;
       const failedStage = quote.packId ? null : rememberedPaymentStage(gate.requestId)
         || (isPortOneUserCancel({ code: gateResult?.error?.code, message: gateResult?.error?.message }) ? 'cancelled' : null);
       if (failedStage) { showStage(failedStage, String(gateResult?.error?.message || '')); return; }
       setMessage(outcome ? `${failure}\n${outcome}` : failure);
     } catch (error) {
-      closeConsent();
+      failSheet(gateRequestId);
       const failedStage = readPaymentFailureStage(error) || rememberedPaymentStage(gateRequestId);
       if (failedStage) { showStage(failedStage); return; }
       setMessage(error instanceof Error && /[가-힣]/.test(error.message) ? error.message : failure);
@@ -245,7 +260,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
           <div><dt>{t('listPrice')}</dt><dd>{priceText}</dd></div>
           <div className={styles.benefit}>
             <dt>{t('benefit')}</dt>
-            <dd data-flow-v2-benefit={quote.benefit?.kind || 'none'}>{quote.benefit ? sheetText(t, quote.benefit) : t('noBenefit')}</dd>
+            <dd data-flow-v2-benefit={quote.benefit?.kind || 'none'}>{quote.benefit ? keepPhrases(sheetText(t, quote.benefit)) : t('noBenefit')}</dd>
             <button type="button" className={styles.change} aria-expanded={changing} aria-controls="fv-sheet-options"
               onClick={() => setChanging(value => !value)} disabled={busy}>{t('change')}</button>
           </div>

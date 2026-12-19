@@ -7986,7 +7986,15 @@
         "libraryTab": {
           "ariaLabel": "我的收藏夾"
         },
-        "consult": "代表諮詢"
+        "consult": "代表諮詢",
+        "today": "今日運勢",
+        "todayTab": {
+          "ariaLabel": "查看今日運勢"
+        },
+        "consultV2": "諮詢",
+        "consultV2Tab": {
+          "ariaLabel": "選擇諮詢"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "塔羅",

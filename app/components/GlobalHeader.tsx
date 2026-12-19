@@ -4,7 +4,8 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useLocale } from "@/lib/i18n/useT";
+import { useLocale, useTPick } from "@/lib/i18n/useT";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 import { getLocalizedPublicHref } from "@/lib/i18n/routes";
 import type { Locale } from "@/lib/i18n/locales";
 import styles from "./GlobalHeader.module.css";
@@ -198,6 +199,9 @@ export default function GlobalHeader() {
   // 표가 12개 로케일을 다 갖췄고 useLocale 이 그중 하나로 수렴하므로 fallback 이 필요 없다.
   const copy = GLOBAL_HEADER_COPY[locale];
   const publicRouteLocale = toPublicRouteLocale(locale);
+  // FLOW_V2: 하단 마이 탭이 빠지므로 모바일 상단에 계정 아이콘을 둔다(셸 #cdhAccountBtn 과 같은 계정 시트).
+  const pick = useTPick();
+  const accountLabel = pick("home.funnelCopy.account", "내 계정") || "내 계정";
 
   return (
     <>
@@ -240,6 +244,14 @@ export default function GlobalHeader() {
               </>
             ) : null}
           </div>
+
+          {FLOW_V2 ? (
+            /* 계정 시트는 정적 셸에 있다 — 옛 마이 탭과 같은 주소로 문서 이동한다. */
+            /* eslint-disable-next-line @next/next/no-html-link-for-pages */
+            <a href="/ggulggul/#cdAccountSheetTitle" className={styles.accountLink} aria-label={accountLabel} title={accountLabel}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.1" /><path d="M5.6 19a6.5 6.5 0 0 1 12.8 0" /></svg>
+            </a>
+          ) : null}
 
           <button
             type="button"

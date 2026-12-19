@@ -19,7 +19,7 @@ export type SheetQuote = {
   disablePassFirst: boolean; finalKRW: number | null; benefit: SheetBenefit | null; packId?: string;
   showMethods: boolean; showConsent: boolean; blocked: boolean; button: SheetCopyRef | null;
 };
-export type SheetStep = { call: 'setSelectedDirectPayMethod' | 'setRefundConsentAgreed' | 'runPaidAccessGate' | 'redeemServicePack'; args: unknown[] };
+export type SheetStep = { call: 'setSelectedDirectPayMethod' | 'setRefundConsentAgreed' | 'runPaidAccessGate' | 'redeemServicePack' | 'closeGateOverlay'; args: unknown[] };
 
 export const RECENT_PAY_METHOD_KEY: string;
 export const MAX_VISIBLE_PAY_METHODS: number;
@@ -45,6 +45,7 @@ export function resolvePayMethods(input: {
 }): { visible: string[]; selected: string };
 export function planSheetOpen(): SheetStep[];
 export function planSheetClose(): SheetStep[];
+export function planSheetFailure(requestId: string | null | undefined): SheetStep[];
 export function planSheetPay(input: { quote: SheetQuote | null; methodId?: string; gate: Record<string, unknown> }): { blocked: boolean; steps: SheetStep[] };
 export function executeSheetPlan(
   steps: SheetStep[],

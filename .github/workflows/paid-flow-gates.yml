@@ -175,6 +175,7 @@ on:
       - "app/checkout/YeongnyangiCheckout.tsx"
       - "app/heukwol/**"
       - "src/features/fortune-tea-house/**"
+      - "src/features/neo-war-room/NeoOperationRoomPage.tsx"
       - "app/saju/compatibility/premium/**"
       - "js/saju-engine-tarot-sukuyo-quantum.js"
       - "js/entertain-engine.js"

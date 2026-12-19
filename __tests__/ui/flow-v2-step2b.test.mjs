@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { JSDOM } from 'jsdom';
+
+import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
+import { renderFlowV2Home } from '../../lib/catalog/render-flow-v2-home.mjs';
+import { renderFooterDirectory, renderServicesEntry, renderHomeDirectorySlot, SERVICES_DIRECTORY, SERVICES_PAGE_PATH } from '../../lib/catalog/services-directory.mjs';
+
+// FLOW_V2 STEP 2b (2026-12-19 확정): 하단 탭 4개 · 전체 보기 /ggulggul/services/ · 셸 그리드 해외 로케일.
+const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
+const registryWindow = {};
+runInNewContext(read('js/core/service-registry.js'), { window: registryWindow });
+
+test('FLOW_V2 tab set is home · consult · today · library and the renderer follows the flag', () => {
+  const source = read('app/_lib/mobile-tabs.ts');
+  const block = source.match(/export const FLOW_V2_MOBILE_TABS\b[^=]*=\s*\[([\s\S]*?)\n\] as const;/);
+  assert.ok(block, 'FLOW_V2_MOBILE_TABS literal');
+  const tabs = [...block[1].matchAll(/key: "([^"]+)"[\s\S]*?href: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(tabs, [['home', '/ggulggul/'], ['consult', '/consultations/'], ['today', '/today/'], ['library', '/records/']]);
+  assert.match(source, /export const ACTIVE_MOBILE_TABS[^=]*= FLOW_V2 \? FLOW_V2_MOBILE_TABS : MOBILE_TABS;/);
+  const nav = read('app/components/MobileBottomNav.tsx');
+  assert.ok(nav.includes('{ACTIVE_MOBILE_TABS.map((tab) => {'));
+  // 마이는 상단 계정 아이콘으로 옮긴다(셸은 #cdhAccountBtn 이 이미 있다).
+  assert.match(read('app/components/GlobalHeader.tsx'), /FLOW_V2 \? \([\s\S]*?href="\/ggulggul\/#cdAccountSheetTitle"/);
+  assert.ok(read('index.html').includes('id="cdhAccountBtn"'));
+});
+
+test('footer directory: 25 links, byte-identical home slot while off, single services link while on', () => {
+  assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 25);
+  assert.equal(renderHomeDirectorySlot({ enabled: false }), renderFooterDirectory());
+  assert.equal(renderHomeDirectorySlot({ enabled: true }), renderServicesEntry());
+  const entry = new JSDOM(renderServicesEntry()).window.document;
+  assert.deepEqual([...entry.querySelectorAll('a')].map((a) => a.getAttribute('href')), [SERVICES_PAGE_PATH]);
+  const shell = new JSDOM(read('index.html')).window.document;
+  const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
+  assert.equal(links.length, FLOW_V2 ? 0 : 25);
+  assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]`).length, FLOW_V2 ? 1 : 0);
+});
+
+test('/ggulggul/services/ is indexable and in the sitemap only while FLOW_V2 is on', () => {
+  const page = read('app/ggulggul/services/page.tsx');
+  assert.ok(page.includes("const url='https://code-destiny.com/ggulggul/services/'"));
+  assert.ok(page.includes('alternates:{canonical:url}'));
+  assert.ok(page.includes('robots:FLOW_V2?undefined:{index:false,follow:true}'));
+  assert.ok(page.includes('<h1>꿀꿀 운세 전체 보기</h1>'));
+  for (const name of ['listCatalogByCategory', 'SERVICES_DIRECTORY']) assert.ok(page.includes(name), name);
+  assert.ok(read('scripts/generate-sitemap.mjs').includes('...(FLOW_V2 ? [{ path: "/ggulggul/services"'));
+  for (const file of ['sitemap.xml', 'public/sitemap.xml']) {
+    assert.equal(read(file).includes('<loc>https://code-destiny.com/ggulggul/services/</loc>'), FLOW_V2, file);
+  }
+});
+
+test('home grid text is keyed to the catalog namespace so locale shells can translate it', () => {
+  const html = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry, enabled: true });
+  const doc = new JSDOM(`<body>${html}</body>`).window.document;
+  const section = doc.getElementById('flowV2Home');
+  assert.ok(section.hasAttribute('data-cd-no-trans'), 'shell Korean repair must skip the grid');
+  // 화면에 보이는 한국어 글자는 전부 data-catalog-key 또는 data-catalog-won 요소 안에 있다.
+  const walker = doc.createTreeWalker(section, 4);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!/[가-힣]/.test(node.textContent) || node.parentElement.closest('script')) continue;
+    assert.ok(node.parentElement.closest('[data-catalog-key],[data-catalog-won]'), `unkeyed text: ${node.textContent}`);
+  }
+  const keys = [...section.querySelectorAll('[data-catalog-key]')].map((el) => el.getAttribute('data-catalog-key'));
+  keys.push(...[...section.querySelectorAll('[data-catalog-attr]')].map((el) => el.getAttribute('data-catalog-attr').split(':').slice(1).join(':')));
+  for (const file of ['en', 'ja', 'zh-cn', 'zh-tw']) {
+    const dictionary = JSON.parse(read(`public/i18n/${file}/catalog.json`));
+    for (const key of keys) {
+      const value = key.split('.').reduce((node, part) => node?.[part], dictionary);
+      assert.ok(typeof value === 'string' && value && !/[가-힣]/.test(value), `${file} ${key}`);
+    }
+    assert.match(dictionary.catalog.sheet.won, /\{amount\}/);
+  }
+  const runtime = read('js/core/flow-v2-home.js');
+  assert.ok(runtime.includes("'/i18n/' + file + '/catalog.json'"));
+  assert.ok(read('scripts/prerender-locale-shell-translations.mjs').includes('translateCatalogMarkers('));
+});

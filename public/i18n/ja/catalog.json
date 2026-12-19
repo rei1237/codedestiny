@@ -173,6 +173,25 @@
       "buttonPassCheck": "利用券を確認して見る",
       "buttonPlay": "Google Playで決済する",
       "buttonPay": "{amount}を決済する"
+    },
+    "home": {
+      "title": "いま見たい占いを選んでください",
+      "chipsLabel": "占いの分類",
+      "seeAll": "すべて見る"
+    },
+    "categories": {
+      "all": "すべて",
+      "today": "今日",
+      "love": "恋愛",
+      "money-work": "お金・仕事",
+      "life-flow": "人生の流れ",
+      "tarot": "タロット",
+      "compatibility": "相性"
+    },
+    "consultTab": {
+      "title": "質問してすぐに相談",
+      "lead": "気になることを一行で書くと、その質問に合わせて読み解きます。料金は始める前にお見せします。",
+      "seeAll": "すべて見る"
     }
   }
 }

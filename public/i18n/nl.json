@@ -7986,7 +7986,15 @@
         "libraryTab": {
           "ariaLabel": "Mijn archief"
         },
-        "consult": "Uitgelicht"
+        "consult": "Uitgelicht",
+        "today": "Vandaag",
+        "todayTab": {
+          "ariaLabel": "Bekijk de voorspelling van vandaag"
+        },
+        "consultV2": "Consult",
+        "consultV2Tab": {
+          "ariaLabel": "Kies een consult"
+        }
       },
       "cdMobileBottomNavQuick": {
         "k10ios": "Tarot",
