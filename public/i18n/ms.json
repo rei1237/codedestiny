@@ -2810,17 +2810,17 @@
     },
     "consultationShelf": {
       "sajuTitle": "Bacaan asas Saju",
-      "sajuIntro": "Hari, musim kelahiran dan lima unsur membantu anda memahami perangai serta kebiasaan dalam kerja dan hubungan.",
+      "sajuIntro": "Find the roots of your destiny",
       "byFortune": "Mengikut kaedah",
       "byConcern": "Mengikut persoalan",
       "direct_saju": "Lihat Saju",
       "direct_ziwei": "Lihat Zi Wei Dou Shu",
-      "saju": "Hari, musim kelahiran dan lima unsur membantu anda memahami perangai serta kebiasaan dalam kerja dan hubungan.",
-      "tarot": "Pilih satu soalan tentang cinta, kerja atau wang. Tiga kad menelusuri kisah lalu, keadaan kini dan pilihan seterusnya.",
-      "ziwei": "Dua belas istana memberi gambaran tentang peribadi, kerjaya, wang dan hubungan pada pelbagai peringkat kehidupan.",
-      "sukuyo": "Kedudukan bulan ketika lahir membantu anda memahami perangai dalam cinta, pergaulan, kerja dan urusan wang.",
-      "vedic": "Lagna dan bulan menggambarkan peribadi. Tempoh planet membantu anda meneliti fasa kerja, wang dan hubungan.",
-      "astrology": "Terokai peribadi, perasaan dan tanggapan pertama dalam carta kelahiran, kemudian kedudukan planet semasa dan dua belas bulan akan datang.",
+      "saju": "Find the roots of your destiny",
+      "tarot": "A mirror for your heart right now",
+      "ziwei": "A star map of your life",
+      "sukuyo": "The moon reads the distance between you",
+      "vedic": "Indian astrology for life’s timing",
+      "astrology": "A photo of the sky at your birth",
       "pause": "Jeda pertukaran automatik",
       "play": "Mulakan pertukaran automatik",
       "starlight": "Saju dan perangai semula jadi anak",
@@ -2918,7 +2918,8 @@
         "sukuyoNakshatra": "Sukuyo & Nakshatra Combined Reading",
         "celestialHarmony": "Celestial Harmony"
       },
-      "featuredChaptersShort": "Contents"
+      "featuredChaptersShort": "Contents",
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."

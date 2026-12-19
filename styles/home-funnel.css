@@ -1437,12 +1437,20 @@ html:not([lang="ko"]) #cdHomeFunnel .gk-rail--feature > [data-yeoni-beauty-entry
 #cdHomeFunnel .gk-home-stories__chapters small { color: var(--gk-ink-muted); font-variant-numeric: tabular-nums; }
 #cdHomeFunnel .gk-home-stories__chapters :focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
 #cdHomeFunnel .gk-home-stories__sub {
-  margin: 0 0 calc(var(--cd-sp-sm) * -1);
+  margin: 0;
   color: var(--gk-ink-title);
   font-family: var(--font-body);
   font-size: var(--cd-t-body);
   font-weight: 800;
   line-height: 1.4;
+}
+#cdHomeFunnel .gk-home-stories__lead {
+  margin: calc(var(--cd-sp-xs) * -1) 0 calc(var(--cd-sp-sm) * -1);
+  color: var(--gk-ink-body);
+  font-family: var(--font-body);
+  font-size: max(14px, var(--cd-t-body));
+  line-height: 1.5;
+  word-break: keep-all;
 }
 
 /* 6 대표 상담 카드 아래 챕터·웹툰 버튼: 키트 글자색 세 단계(본문·보조·강조)만 쓴다.
