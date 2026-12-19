@@ -161,6 +161,12 @@ on:
       - "js/core/index-inline-runtime.js"
       - "js/saju-engine.js"
       - "app/hooks/usePaidResume.ts"
+      # 🔴 FLOW_V2 결제 시트(2026-12-19 정책 개정 — payment-gating.md 의 2026-12-19 절)와 그 가격·결제 어댑터.
+      #    시트는 네 번째 결제창 렌더러 변형이고, lib/catalog/** 가 표시가·혜택 자동 선택·결제 진입 대상을 정한다.
+      #    `[slug]` 의 대괄호는 GitHub 글롭에서 문자 클래스라 리터럴로 쓰지 않고 `*` 한 세그먼트로 덮는다
+      #    (scripts/lib/gate-trigger-coverage.mjs 의 `*` 와 같은 계약 — 두 쪽 판정이 어긋나지 않는다).
+      - "app/consultations/*/_flow-v2/**"
+      - "lib/catalog/**"
       - "js/saju-engine-tarot-sukuyo-quantum.js"
       - "js/entertain-engine.js"
       - "js/sibyl-system.js"
