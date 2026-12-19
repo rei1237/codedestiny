@@ -206,7 +206,7 @@ describe("edition pinned by the payment request", () => {
   test.each([CELEB, DIRECT])("%s: a request minted before edition 4 reopens with the sold copy, a later one with both temperaments first", async (featureKey) => {
     const body = featureKey === CELEB ? celebBody : directBody;
     paidBy(`ed-${featureKey}`);
-    const old = await request(body({ requestId: rid(featureKey, stampAt("2026-12-20T10:00:00+09:00")) }));
+    const old = await request(body({ requestId: rid(featureKey, stampAt("2026-12-19T10:00:00+09:00")) }));
     expect(old.status).toBe(200);
     const sold = featureKey === CELEB
       ? syn.buildAstroCelebSynastry({ chart: MY_CHART, celebChart: OTHER_CHART, celeb: syn.findAstroSynastryCeleb(HANNI), lang: "ko" })
@@ -240,7 +240,7 @@ describe("edition pinned by the payment request", () => {
     expect(fresh.body.result.accuracyNotes).not.toContain("하우스는 두 사람의 태어난 시각으로 계산했습니다.");
     expect(fresh.body.result.houseOverlay.mySunInPartnerHouse).toBe("-");
     paidBy("ed-noon-old");
-    const old = await request(directBody({ partner, requestId: rid(DIRECT, stampAt("2026-12-20T10:00:00+09:00")) }));
+    const old = await request(directBody({ partner, requestId: rid(DIRECT, stampAt("2026-12-19T10:00:00+09:00")) }));
     expect(old.body.result.accuracyNotes).toContain("하우스는 두 사람의 태어난 시각으로 계산했습니다.");
     // 시각을 안다고 알린 12:00 은 그대로 읽는다.
     paidBy("ed-noon-known");

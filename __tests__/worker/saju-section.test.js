@@ -661,7 +661,7 @@ describe("ziwei compatibility (per use)", () => {
       const stampAt = (iso) => rid(Date.parse(iso).toString(36) + "k2abcd");
       const body = (requestId) => ({ featureKey: KEY, requestId, partner: PARTNER, name: "테스트", lang: "ko", gender: "M", birth: { date: "1990-05-15", calType: "solar", hour: 14, minute: 30, timeKnown: true } });
       const sold = expected();
-      const old = await request(body(stampAt("2026-12-20T10:00:00+09:00")));
+      const old = await request(body(stampAt("2026-12-19T10:00:00+09:00")));
       expect(old.status).toBe(200);
       expect(old.body.html).toBe(sold.html);
       expect(old.body.html).not.toContain("data-ziwei-compat-temperament");
