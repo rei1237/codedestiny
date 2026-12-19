@@ -42,6 +42,10 @@ import { refreshUserAccessAfterPayment } from "../_lib/user-session-cache";
 import checkoutEntry from "@/js/core/checkout-entry.js";
 import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
+import { AUTH_HYDRATE_TIMEOUT_MS, classifyGateSuccess, coinGateParityText, isDefinitelySignedOut, normalizeGateFailure, paidWelcomeKey } from "@/app/consultations/[slug]/_flow-v2/coin-gate-parity.mjs";
+import { usePayment } from "../hooks/usePayment";
+import { hasClientAuthSessionHint } from "../_lib/billing-client";
+import { logPaidAttemptEvent } from "../_lib/paid-attempt-session";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "../hooks/usePaidResume";
 import { PriceBadge } from "../components/PriceBadge";
 import { ExpertValueCards } from "../components/expert-consulting/ExpertConsultationFrame";
@@ -2093,33 +2097,63 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
   const [sheetPaying, setSheetPaying] = useState(false);
   const sheetPayingRef = useRef(false);
   const isPaying = coinGatePaying || sheetPaying;
+  const { startPayment, endPayment, setPaymentMessage } = usePayment();
+  const welcomeSeenRef = useRef(new Set<string>());
+  // useCoinGate showConfirmedAccess 와 같다: 요청당 1회(세션 저장소 + 메모리), 영냥이·/checkout 경로 제외.
+  const showSheetConfirmedAccess = (requestId: string, pass: boolean, monthly = false) => {
+    const key = typeof window === "undefined" ? "" : paidWelcomeKey(requestId, window.location.pathname);
+    if (!key || welcomeSeenRef.current.has(key)) return;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* 메모리로도 중복을 막는다. */ }
+    welcomeSeenRef.current.add(key);
+    startPayment(monthly ? "월정석이 적용됐어요." : undefined, pass ? "pass-applied" : "payment-complete");
+  };
   const ensurePaidAccessViaSheet = async (input: { featureKey: string; coinPrice: number; amountKRW: number; reason: string; requestId: string; resume: Parameters<typeof ensurePaidAccess>[0]["resume"] }) => {
+    const locale = getCurrentLoadingLocale();
     // useCoinGate 와 같은 중복 진입 차단.
-    if (sheetPayingRef.current) return { ok: false, code: "PAYMENT_IN_PROGRESS", message: "" };
+    if (sheetPayingRef.current) return { ok: false, code: "PAYMENT_IN_PROGRESS", message: coinGateParityText(locale, "paymentInProgress") };
     sheetPayingRef.current = true;
     setSheetPaying(true);
     try {
-      // useCoinGate 와 같은 리다이렉트 복귀 영수증 단축(로컬 저장소 판정, 서버 왕복 0, 1회 소비).
-      if (checkoutEntry.consumePaidGrantReceipt({ featureKey: input.featureKey })) return { ok: true, code: "OK", message: "" };
+      // useCoinGate 와 같은 결제 전 클라 인증 확인: 아직 로그인 상태가 아니면 4초 상한으로 한 번 새로고침하고,
+      // 확실히 비로그인(세션 흔적도 없음)이면 시트를 열지 않고 AUTH_REQUIRED.
+      if (!getAuthState().isAuthenticated) {
+        logPaidAttemptEvent("PaidAttempt.AuthHydrating", { reason: "ensure_paid_access_refresh_auth" });
+        try {
+          await Promise.race([
+            refreshAuth({ force: true, silent: true }),
+            new Promise<void>((resolve) => { window.setTimeout(resolve, AUTH_HYDRATE_TIMEOUT_MS); }),
+          ]);
+        } catch { /* 아래 판정이 최종 상태로 결정한다. */ }
+      }
+      if (isDefinitelySignedOut(getAuthState(), hasClientAuthSessionHint())) {
+        return { ok: false, code: "AUTH_REQUIRED", message: coinGateParityText(locale, "loginRequired") };
+      }
+      // useCoinGate 와 같은 리다이렉트 복귀 영수증 단축(로컬 저장소 판정, 서버 왕복 0, 1회 소비) + 확인 오버레이.
+      const receipt = checkoutEntry.consumePaidGrantReceipt({ featureKey: input.featureKey });
+      if (receipt) {
+        setPaymentMessage(coinGateParityText(locale, "generatingResult"));
+        showSheetConfirmedAccess(String(input.requestId || receipt.merchantUid || receipt.requestId || ""), false);
+        return { ok: true, code: "OK", message: coinGateParityText(locale, "paymentComplete") };
+      }
       const charge = await openPaymentSheet({
         featureKey: input.featureKey, reason: input.reason, requestId: input.requestId,
         coinPrice: input.coinPrice, amountKRW: input.amountKRW, resume: input.resume,
       });
       if (!charge.ok || !charge.data) {
-        // useCoinGate 의 결과 코드 정규화와 같다: 401·인증 코드 → AUTH_REQUIRED(세션 정리), 402·PAYMENT_REQUIRED → PAYMENT_CANCELLED.
-        const code = String(charge.error?.code || "SERVER_ERROR").trim().toUpperCase() || "SERVER_ERROR";
-        const message = String(charge.error?.message || charge.message || "").trim();
-        if (charge.status === 401 || code === "AUTH_REQUIRED" || code === "LOGIN_REQUIRED" || code === "UNAUTHORIZED") {
-          handleSessionInvalidated({ redirect: true });
-          return { ok: false, code: "AUTH_REQUIRED", message };
-        }
-        if (charge.status === 402 || code === "PAYMENT_REQUIRED") return { ok: false, code: "PAYMENT_CANCELLED", message };
-        return { ok: false, code, message };
+        // useCoinGate 의 결과 코드 정규화와 같다(coin-gate-parity.mjs normalizeGateFailure).
+        const failure = normalizeGateFailure(charge, locale);
+        if (failure.loginRequired) handleSessionInvalidated({ redirect: true });
+        return { ok: false, code: failure.code, message: failure.message };
       }
+      const granted = classifyGateSuccess(charge.data, input.requestId, locale);
+      setPaymentMessage(coinGateParityText(locale, "generatingResult"));
+      if (granted.welcome) showSheetConfirmedAccess(granted.welcomeId, granted.pass, granted.monthly);
       refreshAuth({ silent: true }).catch(() => {});
       refreshUserAccessAfterPayment().catch(() => {});
-      return { ok: true, code: "OK", message: "" };
+      return { ok: true, code: granted.code, message: granted.message };
     } finally {
+      // useCoinGate 와 같이 진행 표시를 닫고 버튼 라벨을 되돌린다.
+      endPayment();
       sheetPayingRef.current = false;
       setSheetPaying(false);
     }

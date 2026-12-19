@@ -27,6 +27,8 @@ import {
   runBillingCoinGate,
 } from "@/app/_lib/billing-client";
 import { useServerPrice } from "@/app/hooks/useServerPrice";
+import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
+import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { tossConsultationCopy } from "@/app/_lib/toss-consultation-copy";
 import { rememberTossTeaPrice, type TossTeaPriceComponent, type TossTeaPriceSelection } from "@/src/features/fortune-tea-house/lib/tossPriceSelection";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
@@ -1018,6 +1020,9 @@ function extractPaymentContext(result: unknown, fallbackRequestId: string) {
   };
 }
 
+/** ensure-access 응답 중 결제 없이 바로 시작할 수 있는 경우(완료·생성 중·관리자·재사용 가능한 권한). */
+type NeoEnsureAccessGrant = { ok: true; accessToken: string; accessType?: string };
+
 async function postJson<T>(path: string, body: Record<string, unknown>, idempotencyKey: string) {
   const response = await authFetch(path, {
     method: "POST",
@@ -1254,6 +1259,8 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
   // 같은 금액을 빌드타임 레지스트리(worker/lib/paid-feature-registry.js)에서 네트워크 0으로 얻을 수 있다.
   // 표시 가격은 정본 레지스트리에서, 결제 금액과 권한은 공용 결제 게이트에서 확인한다.
   const registryConsultPrice = useServerPrice({ featureKey: FEATURE_KEY });
+  // FLOW_V2(STEP 5b): 웹 결제가 필요할 때 기존 게이트 자리에서 한 장 결제 시트를 연다(토스는 그대로).
+  const { openPaymentSheet, paymentSheet } = usePaymentSheetGate();
   const displayConsultPriceLabel = paymentSurface === "toss" ? "" : registryConsultPrice.label;
   const tossCopy = tossConsultationCopy(dialogueLocale);
   const lastChoiceDialogue = useMemo(() => {
@@ -2037,7 +2044,23 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
       // 공용 게이트가 로컬 이용권 스냅샷과 결제창을 소유한다.
       // 서버 선확인으로 로그인/결제창 진입을 막지 않는다. /start가 최종 증빙을 검증한다.
       if (paymentSurface === "toss" && !hasRecoveryOrder) rememberTossTeaPrice(tossPrice);
-      const gate = await runBillingCoinGate({
+      // 🔴 웹은 결제 전에 ensure-access 로 상담 입력을 서버에 맡긴다(registerPreparedGgulDelivery). 운영 워커는
+      //    GGUL_DELIVERY_QUEUE 가 묶여 있어 이 기록이 없으면 카드·이용권·월정석 차감 모두 assertGgulDeliveryPrepared 가
+      //    막는다(worker/payments/ggul-delivery.js). 응답이 실패·비로그인·일시 장애여도 결제창 진입은 막지 않는다 —
+      //    서버가 차감 전에 다시 확인한다. 이미 권한이 있으면(완료·생성 중·관리자) 결제 없이 그 토큰으로 시작한다.
+      if (paymentSurface === "web") {
+        let granted: NeoEnsureAccessGrant | null = null;
+        try {
+          const { data } = await postJson<NeoEnsureAccessGrant | { ok: false }>(API_ENDPOINTS.ensureAccess, { ...payload }, idempotencyKey);
+          if (data?.ok === true && toText(data.accessToken)) granted = data;
+        } catch { /* 결제 게이트와 서버 차감 전 검사가 최종 판정을 한다. */ }
+        if (!isCurrent()) return;
+        if (granted) {
+          await startBriefing(idempotencyKey, payload, { accessToken: granted.accessToken, accessType: toText(granted.accessType) });
+          return;
+        }
+      }
+      const billingInput = {
         featureKey: FEATURE_KEY,
         categoryKey: "premium-consultation",
         subFeatureKey: FEATURE_KEY,
@@ -2052,7 +2075,10 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
           inputFingerprint,
           payload: packPaidResumeArg(payload),
         }),
-      });
+      };
+      const gate = FLOW_V2 && paymentSurface !== "toss"
+        ? await openPaymentSheet(billingInput, { productName: FEATURE_TITLE })
+        : await runBillingCoinGate(billingInput);
       if (!isCurrent()) return;
       if (!gate.ok || !gate.data) {
         const code = toText(gate.error?.code || (gate.status === 401 ? "LOGIN_REQUIRED" : "PAYMENT_VERIFY_FAILED")).toUpperCase();
@@ -3403,6 +3429,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
       <ExpertStickyCta theme="neo" targetId="neo-operation-command-deck" label={formCopy["launchConfirm.ctaStart"]} price={<span>{paymentSurface === "toss" ? tossCopy.priceLabel : displayConsultPriceLabel || "상담 이용 가격 확인"}</span>} />
       </>
       ) : null}
+      {paymentSheet}
     </main>
   );
 }

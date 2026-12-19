@@ -1,5 +1,7 @@
 /* FLOW_V2 한 장 결제 시트(STEP 5a). 360px 기준, 하단 시트 + sticky 결제 버튼(safe-area). 영냥이 밤 결제창 위에 뜬다. */
-/* 쿠키 배너 등 전역 띠보다 위, 게이트 결제 상태 오버레이(2147483002)보다 아래. */
+/* 쿠키 배너 등 전역 띠보다 위, 게이트 결제 상태 오버레이(2147483002)보다 아래 — 결제 진행·성공·결과 생성 중 오버레이는 시트 위에 뜬다.
+   시트 안 결제가 실패·취소되면 시트가 같은 요청의 오버레이를 닫는다(PaymentSheet failSheet → planSheetFailure).
+   실패 안내·다시 시도·닫기(×)는 시트 하나가 보여 준다. */
 .backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,24,.62)}
 .sheet{
   --ps-card:#ffffff;--ps-ink:#1f1b2b;--ps-muted:#5d566b;--ps-line:#e3deea;--ps-accent:#3d4fb8;--ps-on-accent:#ffffff;--ps-soft:#eef0fb;
@@ -27,6 +29,8 @@
 .lines dt{color:var(--ps-muted)}
 .lines dd{margin:0;font-weight:700}
 .benefit dd{flex:1;text-align:right;color:var(--ps-accent)}
+/* 혜택 구절(" · " 단위)은 한 덩어리로 줄바꿈한다 — 360px 에서 마지막 한 단어("1회")만 떨어지던 문제(2026-12-19 C4). */
+.phrase{display:inline-block}
 .change{min-height:44px;min-width:56px;padding:6px 12px;border:1.5px solid var(--ps-line);border-radius:999px;background:var(--ps-card);color:var(--ps-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .options,.methods{margin:12px 0 0;padding:0;border:0;min-width:0}
 .options legend,.methods legend{padding:0;margin:0 0 6px;font-size:14px;font-weight:800}

@@ -38,6 +38,7 @@ const highStructurePatterns = [
   /^app\/new-year-ai-consultation\/NewYearAiClient\.tsx$/i, /^app\/love-secret-ai\/LoveSecretAiClient\.tsx$/i,
   /^src\/features\/master-love-codex\/MasterLoveCodexPage\.tsx$/i, /^app\/life-book-ai\/LifeBookAiClient\.tsx$/i,
   /^app\/fusion-fortune\/FusionFortuneClient\.tsx$/i, /^app\/naming-ai\/NamingAiClient\.tsx$/i,
+  /^src\/features\/neo-war-room\/NeoOperationRoomPage\.tsx$/i,
 ];
 
 /**
@@ -151,6 +152,7 @@ const deepVerificationRules = [
   [/^src\/features\/master-love-codex\/MasterLoveCodexPage\.tsx$/i, "FLOW_V2 결제 시트 소비처(연애 패턴)"],
   [/^app\/life-book-ai\/LifeBookAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(인생의 책)"],
   [/^app\/naming-ai\/NamingAiClient\.tsx$/i, "FLOW_V2 결제 시트 소비처(작명)"],
+  [/^src\/features\/neo-war-room\/NeoOperationRoomPage\.tsx$/i, "FLOW_V2 결제 시트 소비처(네오 전략실, 결제 전 ensure-access)"],
   // 융합운세(app/fusion-fortune/FusionFortuneClient.tsx)는 아래 ^app/fusion-fortune/ 규칙이 이미 deep 으로 잡는다.
   // 🔴 영냥이 결제 축이 이 목록에도 paid-flow-gates.yml 트리거에도 0건이었다(2026-10-03 실측).
   //    service-packs 는 이용권 팩 견적(quote)·구매 클라이언트, Consultation 은 생선 단계 결제창·합계,
@@ -326,6 +328,7 @@ export function selfTest() {
     ["app/life-book-ai/LifeBookAiClient.tsx", "high"],
     ["app/fusion-fortune/FusionFortuneClient.tsx", "high"],
     ["app/naming-ai/NamingAiClient.tsx", "high"],
+    ["src/features/neo-war-room/NeoOperationRoomPage.tsx", "high"],
     // 🔴 `migrations` 는 `migration` 뒤에 s 가 붙어 키워드 축에서 빠진다. 그래도 CI·배포는
     //    critical 이다 — deepVerificationRules 의 ^scripts/migrations/ 가 잡는다(아래 deepCases).
     //    두 축이 독립이라 이렇게 나뉘고, check-changed.mjs 도 그 축을 함께 본다.
@@ -362,6 +365,7 @@ export function selfTest() {
     ["app/life-book-ai/LifeBookAiClient.tsx", true],
     ["app/fusion-fortune/FusionFortuneClient.tsx", true],
     ["app/naming-ai/NamingAiClient.tsx", true],
+    ["src/features/neo-war-room/NeoOperationRoomPage.tsx", true],
     ["app/checkout/checkout-copy.ts", false],
     ["app/consultations/[slug]/page.tsx", false],
     ["worker/lib/models.js", true],

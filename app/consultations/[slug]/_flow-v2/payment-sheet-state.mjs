@@ -173,6 +173,16 @@ export function planSheetClose() {
 }
 
 /**
+ * 시트 안 결제 실패·취소(2026-12-19): 동의를 지우고, 게이트가 같은 요청 id 로 띄운 공용 결제 확인 오버레이
+ * (PaymentProcessingContext, z 2147483002)의 실패 상태를 닫는다 — 실패 안내·다시 시도·닫기는 시트 하나가 맡는다.
+ * 요청 id 가 없으면 오버레이는 건드리지 않는다(다른 결제의 오버레이를 닫지 않게). 성공·로그인 이동은 이 계획을 쓰지 않는다.
+ */
+export function planSheetFailure(requestId) {
+  const id = String(requestId || '').trim();
+  return [...planSheetClose(), ...(id ? [{ call: 'closeGateOverlay', args: [id] }] : [])];
+}
+
+/**
  * [결제하기] 한 번의 실행 계획. gate 는 기존 호출부가 넘기던 runPaidAccessGate 인자(요청 id·가격·재개)다.
  * 단건(웹): setSelectedDirectPayMethod(id) → setRefundConsentAgreed(true) → runPaidAccessGate(DIRECT_KRW).
  * 이용권·이용권 확인: runPaidAccessGate(MEMBERSHIP_PASS). 월정석: runPaidAccessGate(MOONLIGHT_STONE).

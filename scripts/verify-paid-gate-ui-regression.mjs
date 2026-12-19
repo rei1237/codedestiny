@@ -559,8 +559,16 @@ const neoSubmitSource = section(
   "} catch (caught) {",
   "neo operation room submit flow"
 );
-assertBefore(neoSubmitSource, "await runBillingCoinGate({", "await startBriefing(", "neo operation room resolves shared checkout before generation");
-assert.ok(!neoSubmitSource.includes("API_ENDPOINTS.ensureAccess"), "neo checkout must not wait for an access preflight");
+// 2026-12-19: 운영 워커는 neo 를 PREPARED_PRODUCTS 로 보고 차감 전에 ensure-access 가 맡긴 입력을 확인한다
+// (worker/payments/ggul-delivery.js assertGgulDeliveryPrepared). 웹은 결제 전에 ensure-access 를 부르되 실패가
+// 결제창 진입을 막지 않고(2026-10-05 계약), 결제 없이 시작하는 경우는 서버가 준 액세스 토큰이 있을 때뿐이다.
+assertBefore(neoSubmitSource, "API_ENDPOINTS.ensureAccess", "await runBillingCoinGate(billingInput)", "neo registers its consultation input before checkout");
+assertContains(neoSubmitSource, "} catch { /* 결제 게이트와 서버 차감 전 검사가 최종 판정을 한다. */ }", "neo preflight failure never blocks checkout");
+assertContains(neoSubmitSource, "if (data?.ok === true && toText(data.accessToken)) granted = data;", "neo skips checkout only with a server access token");
+assertBefore(neoSubmitSource, "if (granted) {", "await startBriefing(idempotencyKey, payload, { accessToken: granted.accessToken", "neo pre-checkout start is guarded by the server grant");
+assertBefore(neoSubmitSource, "await runBillingCoinGate(billingInput)", "await startBriefing(idempotencyKey, payload, extractPaymentContext(gate, idempotencyKey))", "neo operation room resolves shared checkout before generation");
+assertBefore(neoSubmitSource, "await openPaymentSheet(billingInput", "await startBriefing(idempotencyKey, payload, extractPaymentContext(gate, idempotencyKey))", "neo FLOW_V2 sheet resolves before generation");
+assert.equal(neoSubmitSource.split("await startBriefing(").length - 1, 2, "neo starts generation only after the server grant or the shared gate");
 assertContains(neoSubmitSource, "if (!gate.ok || !gate.data)", "neo requires a successful shared gate before generation");
 assertContains(neoSubmitSource, "submitLockRef.current", "neo blocks duplicate submissions before checkout");
 assertContains(neoOperationRoomSource, "failPaidFeatureGateCheck({", "neo operation room shows paid gate failure");
