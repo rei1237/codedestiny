@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-20
-next: STEP 6(결제 성공 = 결과 화면 도착) 계획 보고부터. FLOW_V2 는 켜져 운영 배포됨(6f62196347)
+next: STEP 7(보관함 하나 + 공유) 계획 보고부터. STEP 6 은 main 에 push(b0102f250e), 운영 미배포
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -168,5 +168,7 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 - [x] 켜기 — 076ec618f7(흑월: 시트가 열린 동안 주문 진행 상태 유지), 5998b50942(그리드 카드는 상품 화면으로, 홈에서 허브 9개 한 단계 링크, 서비스 목록 설명 길이), 50eb7fb9db(플래그 true, 셸 탭 패치, 미러·사이트맵: `/ggulggul/services/` 색인, `/consultations/<catalogId>/` noindex). check:fast critical exit 0(jest 9986), pre-push 0, dist 의 internal-link-depth·sitemap-canonical·seo-heading-integrity 0.
 - [x] 운영 배포 2026-12-20 run 50539885758(6f62196347) 성공.
   - 남은 위험(보고만): 네오 전략실 비로그인은 한 번 다시 시도해야 할 수 있음(결제는 안 됨) · `/en/` 셸의 그리드 밖 한국어(기존) · js/prompt-hub-honey.js 상품 없을 때 TypeError(기존) · 영어 카드 부제 2줄 잘림 · `/consultations/` 탭바 밝은 테마 · 사주 라이트 궁합·비ko·앱·PG 복귀는 기존 결제창 · 실 PG·실기기 미검증.
-- [ ] STEP 6~8: 지시서별 계획 보고부터
+- [x] STEP 6 (2026-12-20 승인 "응 진행해"): 568cc70e0b 운영자 알림(love-secret·neo 7일 정체, paid-delivery-review-alert), 7c8f6bccc2 인생의 책 첫 응답 뒤 결과 화면 즉시 이동(웹·FLOW_V2), 157cfa112b 재구매 버튼 제거(life-book·love-secret·찻집 웹)·생성 중 "닫아도 보관함" 상시(융합 2단계·네오·life-book 결과)·공용 ResultNextSteps(추천 1개 + 첫 결과 프로필 저장 한 줄, /api/yeongnyangi/profiles). check:fast jest 9990 pass, push b0102f250e. 운영 미배포.
+  - 남은 것: 작명·코덱스·찻집 알림 미연결(저장 구조 불일치), love-secret·neo 환불 실패가 DB 에 안 남음(데이터 변경 필요, 별도 RED). 토스 신년·찻집 "새 상담" 버튼 유지(미니앱에 상품 화면 없음). 영냥이 2종·라이트 궁합에는 추천 카드 없음(ResultBridge 중복·정적 셸). 화면 캡처는 life-book·love-secret 만, 프로필 저장 API 실호출·결제 E2E 미검증. 기존 결함 보고만: life-book 결과 "100%" 배지가 첫 문장 덮음, 떠 있는 버튼이 독 PDF 버튼 가림.
+- [ ] STEP 7~8: 지시서별 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
