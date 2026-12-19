@@ -1,11 +1,13 @@
 # 달빛 연화당 참배 흐름 (moonlit lotus ritual)
 
-`/moonlit-lotus/` 첫 화면을 "공간 탐색"에서 "한 번의 참배"로 바꾼 설계·운영 메모다. 계획 원문은 2026-11-22 승인 계획, 단계별 기록은 `docs/handoff/moonlit-ritual-2026-11-22.md`.
+한국어 기본 진입은 마당에서 시작한다. 처음에는 법당 이동, 시점 전환, 삼배, 소원과 기록을 직접 해 본다. 전체 의식은 더보기 → 이용 방법 → 호흡부터 시작하는 참배에서 열 수 있다.
 
 ## 진입과 모드
 - `app/moonlit-lotus/page.tsx` → `_ritual/MoonlitEntry.tsx` 가 마운트 뒤 모드를 고른다(`_ritual/mode.ts`).
   - `scene`·`activity`·`view` 파라미터나 `stay=1` 이 있으면 기존 Space(`Space.tsx`). 옛 딥링크·앱 오프라인 허용 목록(`?activity=bow` 등)이 그대로 동작한다.
-  - 그 밖에는 RitualFlow. "둘러보기"는 `?stay=1` 로 Space 에 들어간다.
+- `?ritual=1` 또는 한국어 이외의 명시적 언어 링크는 RitualFlow를 연다. 공간 딥링크가 우선한다. "둘러보기"는 `?stay=1`로 Space에 들어간다.
+- 첫 안내는 완료하거나 건너뛰면 이 브라우저의 `cd:moonlit:tour-v1`에 표시한다. 이용 방법에서 다시 볼 수 있다.
+- 마당의 수채화 아이콘 4종은 이 화면을 위해 생성한 투명 원화를 128px WebP로 분리했다. 앱인토스의 에셋 목록에도 같은 경로를 사용한다.
 - 전체 비활성: `_lib/config.ts` 의 `MOONLIT_LOTUS_ENABLED`. 참배만 되돌리려면 `MoonlitEntry` 분기를 Space 고정으로 바꾼다.
 
 ## 상태기계
@@ -39,7 +41,13 @@
 - 가로 화면 회향에서는 범종각 계단이 오른쪽(x56–76%)이라 길동무를 왼쪽으로 옮긴다(`.figure` translate).
 - 예산 가드: `__tests__/ui/moonlit-ritual-views.test.mjs` (새 장면 768 ≤220KB·1536 ≤350KB, 재사용 ≤300/500KB, 소품 ≤80KB, manifest bytes 일치).
 
-## 저장
+## 마당과 참배가 공유하는 기능
+- `MoonlitEntry`의 `AmbientAudioProvider`가 음악 재생기 하나를 유지한다. 참배 도중 마당에 들어가거나 음악 패널을 닫아도 재생 위치는 유지된다.
+- 삼배는 별도 메모리 세션으로 진행한다. 9·27·108배는 기존 이어하기 기록을 사용한다. 연이의 정면과 후면 동작은 같은 25개 자세의 시점을 따르고 바닥에서 1.2초 머문다.
+- 염주 진행과 연꽃은 기기 안에서 프로필별로 보관한다. 하루 첫 절 또는 염주 한 알이 꽃잎 한 장이 된다. 한국 날짜로 서로 다른 일곱 날을 모으면 만개한다.
+- 소원은 저장에 성공한 뒤에만 연등을 띄운다. 기원 카드에는 선택한 주제의 그림과 덕담만 사용하고 작성한 본문과 프로필은 전달하지 않는다.
+
+## 전체 의식의 저장
 - IndexedDB `cd-moonlit-private-v1` 의 `records` 에만 쓴다: 삼배 1건(`kind:'bow', completed:3, target:3`), 소원 1건(`kind:'prayer'`). 범위는 Space 와 같은 `profile.scope`.
 - `sessions`(108배 진행 세션)는 읽지도 쓰지도 않는다. `bow-session.ts` 는 수정 금지.
 - 기존 기록은 Space "기도 수첩"(`?activity=records`)에 그대로 보인다. 서버 전송·LLM·운세 엔진 호출 없음.

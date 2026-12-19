@@ -27,11 +27,11 @@ export default memo(function Character({kind,activity,elapsed,reduced,look,image
  const bow=poseAt(elapsed),sequence=PREVIEW_CLIPS[activity==='meditation'?'meditation':activity==='greeting'?'greeting':'idle'];
  const frame=activity==='bow'?frontBowPoseAt(elapsed):activity==='prayer'?{sheet:'bow-down',frame:2}:activity==='affirmation'?{sheet:'expressions',frame:14}:sequence[step%sequence.length];
  let drawing:SpriteDrawing=hanbi?catFrame(activity,elapsed,step,HANBI_ART):zodiac?{url:activity==='bow'?zodiacBow(zodiac):zodiacSheet(zodiac),frame:zodiacFrame(activity,elapsed/CYCLE_MS,step)}:kind==='cat'?catFrame(activity,elapsed,step):{url:ASSET_BASE+'/'+frame.sheet+'.webp',frame:frame.frame};
- let preload=kind==='yeoni'&&activity==='bow'?['bow-down','bow-lower','bow-up'].map(name=>ASSET_BASE+'/'+name+'.webp'):[drawing.url];
+ let preload=kind==='yeoni'&&activity==='bow'?['bow-down','bow-lower'].map(name=>ASSET_BASE+'/'+name+'.webp'):[drawing.url];
  let fallback=hanbi?HANBI_ART+'-still.webp':zodiac?zodiacStill(zodiac):kind==='cat'?COMPANION_ART+'/cat-still.webp':ASSET_BASE+'/still.webp';
  if(rearId){
   const base=rearBase(rearId),pose=activity==='bow'?companionRearPoseAt(rearId,elapsed):{sheet:'down',frame:0};
-  drawing={url:base+'/'+pose.sheet+'.webp',frame:pose.frame};preload=['down','lower','up'].map(name=>base+'/'+name+'.webp');fallback=base+'/still.webp';
+  drawing={url:base+'/'+pose.sheet+'.webp',frame:pose.frame};preload=(rearId==='yeoni'?['down','lower']:['down','lower','up']).map(name=>base+'/'+name+'.webp');fallback=base+'/still.webp';
  }
  if(walking)drawing=walking;
  useEffect(()=>{

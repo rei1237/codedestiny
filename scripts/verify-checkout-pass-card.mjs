@@ -25,6 +25,8 @@ import { PASS_LIMITS } from "../worker/lib/profile-limits.js";
 // 🔴 서버 정책을 문자열로 흉내 내지 않고 **실제로 실행한다** — 결제창 표가 만든 orderMethod 를
 //    그대로 넣어 이용권 구매가 통과하는지, 월정석 계열은 여전히 막히는지를 ⑭ 가 확인한다.
 import { normalizePurchasePaymentMethod, validatePurchasePolicy } from "../worker/lib/entitlement-policy.js";
+import { createRequire } from "node:module";
+import { loadSheetSources, runSheetBehaviorChecks } from "./lib/flow-v2-sheet.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // 🔴 payment-service.js 가 맨 앞이어야 한다 — 실제 독립 정적 페이지의 로드 순서가 그렇고
@@ -1152,6 +1154,29 @@ console.log("\n[14] 이용권 결제수단 — 결제창 표와 서버 정책의
       "전용 채널키가 비었을 때 기본 채널키로 폴백하고 있다",
     );
   });
+}
+
+// ── FLOW_V2 한 장 결제 시트(STEP 5a): 순수 상태 모듈을 실행해 열기·결제·닫기·앱/iOS 를 고정 ─────────
+console.log("\n[flow-v2] 한 장 결제 시트 실행 검사");
+{
+  async function checkAsync(label, fn) {
+    try {
+      await fn();
+      console.log(`  ✓ ${label}`);
+    } catch (error) {
+      failures.push(`${label} — ${error.message}`);
+      console.log(`  ✗ ${label} — ${error.message}`);
+    }
+  }
+  let present = false;
+  await checkAsync("시트 파일 존재(FLOW_V2_SHEET_REQUIRED)", () => { present = Boolean(loadSheetSources(ROOT)); });
+  if (present) {
+    const core = createRequire(import.meta.url)(path.join(ROOT, "js/core/checkout-entry.js"));
+    await runSheetBehaviorChecks(ROOT, checkAsync, {
+      directPayMethodOrder: core.DIRECT_PAY_METHOD_ORDER,
+      isDirectPayMethodEnabled: (id) => core.isDirectPayMethodEnabled(id),
+    });
+  }
 }
 
 if (failures.length) {

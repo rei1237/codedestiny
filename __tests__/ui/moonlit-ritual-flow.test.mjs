@@ -56,9 +56,9 @@ test('ritual bow never touches the shared 108-bow sessions store and records one
  assert(hook.includes("kind:'bow'"));assert(hook.includes("id:scope+'|bow|'+session.sessionId"));assert(hook.includes('written.current'));
  assert(flow.includes("kind:'prayer'"));assert(!/fetch\(|XMLHttpRequest/.test(hook+flow));
 });
-test('existing space deep links keep the old Space; plain visits get the ritual',()=>{
- for(const search of ['?scene=hall','?activity=bow','?scene=hall&activity=bow','?view=left','?activity=meditation&lang=ja','?stay=1','?lang=ja&stay=1'])assert.equal(moonlitMode(search),'space',search);
- for(const search of ['','?','?lang=ja','?stay=0','?utm_source=home'])assert.equal(moonlitMode(search),'ritual',search);
+test('existing space deep links keep the old Space; plain visits use the interactive garden and full ritual stays available',()=>{
+ for(const search of ['','?','?stay=0','?utm_source=home','?scene=hall','?activity=bow','?scene=hall&activity=bow','?view=left','?activity=meditation&lang=ja','?stay=1','?lang=ja&stay=1'])assert.equal(moonlitMode(search),'space',search);
+ for(const search of ['?lang=ja','?ritual=1'])assert.equal(moonlitMode(search),'ritual',search);
  assert.equal(stayUrl('?lang=ja'),'?lang=ja&stay=1');assert.equal(moonlitMode(stayUrl('')),'space');
  const page=read('app/moonlit-lotus/page.tsx'),entry=read('app/moonlit-lotus/_ritual/MoonlitEntry.tsx');
  assert(page.includes('<MoonlitEntry/>'));assert(page.includes('index:false'));

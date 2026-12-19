@@ -29,13 +29,14 @@
 1. **로컬 스냅샷 판정** — 구독 스냅샷(`cd_subscription_snapshot_v2`, 판정 정본 `js/core/pass-verdict.js`)이 **커버를 확답하면 서버 왕복 없이 즉시 무료 통과**(낙관 grant, 서버 기록은 백그라운드). **미커버를 확답해도** 곧바로 결제창. **확답하지 못하면 기다리지 않고 결제창**을 연다 — 진입 경로에 서버 왕복은 없다.
 2. **결제창에서 이용권 확인** — 결제창의 첫 카드가 **[이용권으로 구매]**(`data-mode="pass-store"`)이고, 이것이 이용권 검사 지점이다. 누르면 그 자리에서 서버에 물어 **커버되면 결제 없이 무료로 열고**, 아니면 이용권 상점으로 인계한다(`/points?plan=…` → 상점 화면에서 해당 플랜 강조, 결제 확인 모달은 사용자가 연다, 결제 후 원래 화면 복귀).
 3. **서버 최종 판정** — `MEMBERSHIP_PASS` 요청만 이용권 커버를 검사해 `accessMethod:"PASS"` / `charged:0`을 반환한다. `DIRECT_KRW`는 이미 영구 해금된 콘텐츠의 중복 결제만 막고, 그 외에는 PortOne 주문·결제·confirm을 각각 한 번 거친다.
-4. **결제창 3옵션** — **[이용권으로 구매]** · **단건결제(KRW, PortOne)** · **월정석**이 항상 함께 보인다. 단건/월정석은 동등 우선순위(`equalPriorityMethods: ["DIRECT_KRW", "MOONLIGHT_STONE"]`, `paymentPriority: "USER_CHOICE_EQUAL"`). 월정석 버튼은 **잔액 부족이 확인됐을 때만** 비활성(회색)이고, 잔액을 모르면 활성으로 둔다 — 결제창은 **열릴 때** 잔량을 조회하지 않으므로 평소에는 미확정 상태로 열린다. 잔량이 궁금하면 월정석 카드 아래 **[보유 월정석 확인]** 버튼을 눌러 그 자리에서 확인한다(아래 참고). **월정석은 자동 차감 단계가 아니라 결제창 안의 선택지다.** 🔴 **예외(2026-11-26): 서버 정책상 월정석 제외 상품은 월정석 카드를 숨긴다** — 정가(할인 전) 10,000원 미만(`MOONSTONE_MIN_PRODUCT_KRW`), 서버 `paymentOptions.hiddenMethods`에 `MOONLIGHT_STONE`, `allowedPaymentMethods`에 월정석 없음, 정가를 모름(fail-closed) 중 하나면 숨긴다. 판정 정본은 `js/core/checkout-entry.js` `isMonthlyChoiceExcluded` 하나(셸·독립 폴백이 호출, React는 서버 `monthlyExcluded`). **잔량 부족은 지금처럼 회색 유지**다. 그래도 서버가 402 `MONTHLY_NOT_ALLOWED`로 거절하면 셸은 월정석을 숨긴 결제창을 짧은 안내(`payment.directModal.note.monthlyNotAllowed`)와 함께 **한 번만** 다시 연다(단건 자동 전환 없음·[이용권으로 구매] 유지).
+4. **결제창 3옵션** — **[이용권으로 구매]** · **단건결제(KRW, PortOne)** · **월정석**이 항상 함께 보인다(FLOW_V2 결제 시트는 혜택 한 줄 + `[변경]` 에서 세 옵션 — 아래 노출 규칙의 2026-12-19 예외). 단건/월정석은 동등 우선순위(`equalPriorityMethods: ["DIRECT_KRW", "MOONLIGHT_STONE"]`, `paymentPriority: "USER_CHOICE_EQUAL"`). 월정석 버튼은 **잔액 부족이 확인됐을 때만** 비활성(회색)이고, 잔액을 모르면 활성으로 둔다 — 결제창은 **열릴 때** 잔량을 조회하지 않으므로 평소에는 미확정 상태로 열린다. 잔량이 궁금하면 월정석 카드 아래 **[보유 월정석 확인]** 버튼을 눌러 그 자리에서 확인한다(아래 참고). **월정석은 자동 차감 단계가 아니라 결제창 안의 선택지다.** 🔴 **예외(2026-11-26): 서버 정책상 월정석 제외 상품은 월정석 카드를 숨긴다** — 정가(할인 전) 10,000원 미만(`MOONSTONE_MIN_PRODUCT_KRW`), 서버 `paymentOptions.hiddenMethods`에 `MOONLIGHT_STONE`, `allowedPaymentMethods`에 월정석 없음, 정가를 모름(fail-closed) 중 하나면 숨긴다. 판정 정본은 `js/core/checkout-entry.js` `isMonthlyChoiceExcluded` 하나(셸·독립 폴백이 호출, React는 서버 `monthlyExcluded`). **잔량 부족은 지금처럼 회색 유지**다. 그래도 서버가 402 `MONTHLY_NOT_ALLOWED`로 거절하면 셸은 월정석을 숨긴 결제창을 짧은 안내(`payment.directModal.note.monthlyNotAllowed`)와 함께 **한 번만** 다시 연다(단건 자동 전환 없음·[이용권으로 구매] 유지).
 5. **코인은 결제창 옵션이 아님** — 코인은 내부 계산 단위일 뿐 사용자에게 결제 수단으로 노출하지 않는다([1부 코인 표시 규칙](payment-policy-overview.md#2-코인레거시-내부-단위-표시-규칙)과 동일).
 
 ### 결제창 노출 규칙 (공통)
 
 - 🔴 **유일한 예외 — `paymentScope:"direct_only"`(2026-09-15, 현재 영냥이 `yeongnyangi-*` 만).** 세계관상 "다른 차원"이라 이용권도 월정석도 통하지 않고 **단건 결제(카드·카카오페이)만** 받는다. 정본은 등록소 필드와 `isDirectOnlyPaidFeatureKey` 하나이며 서버는 v2 `/coin-gate/moonstone`·`/moonstone/spend` 를 402 `DIRECT_ONLY_PAYMENT_REQUIRED`, `/coin-gate/pass-check` 를 402 `MEMBERSHIP_PASS_NOT_ALLOWED` 로 막는다. 결제창은 `/checkout/` 호스트 페이지(`allowedPaymentModes:["direct"]`)로만 연다. 상세: [payment-gating](context/payment-gating.md).
 - 모든 유료 서비스(A 잠금·B 회당 공통)에 적용된다. **결제창에는 이용권/단건/월정석 세 옵션이 항상 함께 보여야 하며, [이용권으로 구매] 카드를 없애거나 단순 상점 링크로 되돌리는 구현 금지** — 그 카드가 사라지면 스냅샷 없는 이용권 보유자가 이용권을 확인할 방법 자체를 잃는다.
+- 🔴 **예외 — FLOW_V2 결제 시트(2026-12-19 개정, 소유자 승인 "권장안대로 STEP 5 진행해줘")**. `app/consultations/[slug]/_flow-v2/` 의 결제 시트는 네 번째 렌더러 변형으로, 첫 화면에 자동 선택된 혜택 **한 줄** + `[변경]` 만 보이고 `[변경]` 에서 **[이용권으로 구매] · 단건 결제 · 월정석 세 옵션이 모두** 보인다. 조건: ①`[변경]` 목록에 서버 판정 **`이용권 확인`** 항목을 항상 둔다(스냅샷 없는 보유자를 카드로 밀지 않는다) ②단건 PG 는 결제수단 행과 환불 동의 한 줄이 보인 뒤 `{최종금액}원 결제하기` 를 눌렀을 때만 연다 ③결제는 `runPaidAccessGate` 호출만 한다(`DIRECT_KRW` / `MEMBERSHIP_PASS` / `MOONLIGHT_STONE`). 앱은 Play 가격·결제수단 행 숨김, iOS 차단. 미리보기 id·부분 결제·금액 쿠폰·서버 변경은 범위 밖. 상세: [payment-gating](context/payment-gating.md) 의 2026-12-19 절.
 - **진입 시 이용권 서버 선검사를 되살리지 말 것** — 셸·React·독립 정적 모두 스냅샷 판정만 쓴다. 되살리면 유료 클릭마다 왕복(구 셸 6초 예산 + 재시도 2회, React 15초 프로브)이 결제창 앞에 다시 붙는다. 가드: `verify:portone-single-payment`(`CD_PASS_FIRST_BUDGET_MS`/`CD_PASS_SLOW_NOTE` 부활 금지, `snapshotVerdictOnly` 존재 강제).
 - **결제수단 자동 전환 금지** — `DIRECT_KRW`를 이용권 무료 접근으로 바꾸거나 `MEMBERSHIP_PASS`를 PortOne 주문으로 바꾸지 않는다. 가드: `verify:billing-pass-policy`, `smoke:core`.
 - **checkout 사전발급 금지** — 결제수단 모달을 열 때 `/api/billing/checkout`을 POST하지 않는다. SDK와 `/api/payments/config` GET만 미리 로드하고, checkout POST는 단건 버튼 클릭에만 한 번 실행한다.
@@ -47,7 +48,7 @@
   - 실패는 문구로만 알린다. **월정석 카드의 `disabled` 상태는 어느 경로에서도 건드리지 않는다**(미확정 ≠ 부족).
   - 문구 키: `payment.directModal.monthlyBalance.{checkButton,recheckButton,checking,error,signedOut}` + 값 라벨 `payment.directModal.currentMonthly`(12로케일).
   - 가드: `verify:payment-choice-parity`(자동 조회 잔여바 마커 부활 금지 + 확인 버튼 구조·문구 3렌더러 동일) · `verify:paid-gate-ui`(각 렌더러의 잔량 조회 호출이 **정확히 1곳**이고 그 위치가 확인 버튼 마크업보다 뒤 = 핸들러 안인지 확인).
-- 🔴 **단건결제는 2단계다**(2026-08-24). 결제창 1단계는 이용권/단건/월정석 3옵션 동등 노출로 **불변**이고, `[단건 결제]` 를 누르면 **같은 창 안에서** 결제수단 6종 + `[뒤로]` 로 바뀐다: 신용카드·간편결제(`CARD`) / 실시간 계좌이체(`TRANSFER`) / 휴대폰 소액결제(`MOBILE`) / 컬쳐랜드 문화상품권 · 도서문화상품권 · 스마트문상(셋 다 `GIFT_CERTIFICATE`). 이니시스 계약이 끝난 수단만 활성이고 나머지는 `준비 중` 으로 잠긴다 — 2026-08-29 현재 `MOBILE` 하나만 잠겨 있다(이니시스 재신청 중).
+- 🔴 **단건결제는 2단계다**(2026-08-24). 결제창 1단계는 이용권/단건/월정석 3옵션 동등 노출로 **불변**이고(FLOW_V2 결제 시트는 결제수단 행이 시트 본문에 함께 있어 이 2단계 전환이 없다 — 위 예외), `[단건 결제]` 를 누르면 **같은 창 안에서** 결제수단 6종 + `[뒤로]` 로 바뀐다: 신용카드·간편결제(`CARD`) / 실시간 계좌이체(`TRANSFER`) / 휴대폰 소액결제(`MOBILE`) / 컬쳐랜드 문화상품권 · 도서문화상품권 · 스마트문상(셋 다 `GIFT_CERTIFICATE`). 이니시스 계약이 끝난 수단만 활성이고 나머지는 `준비 중` 으로 잠긴다 — 2026-08-29 현재 `MOBILE` 하나만 잠겨 있다(이니시스 재신청 중).
   - **활성 여부의 정본은 `js/core/checkout-entry.js` 의 `DIRECT_PAY_METHODS` 표 하나다** — 이미 있는 수단이면 PG 승인 후 그 표의 `enabled` 한 줄만 true 로 바꾼다. 🔴 등록 전에 켜면 PG 가 결제창을 그리기 전에 거절해 "그 수단만 결제창이 아예 안 뜬다" 가 된다.
   - 🔴 **표의 키는 카드 id 이고 PortOne 의 `payMethod` 는 항목 안에 있다**(2026-08-29). 상품권 3종이 같은 `payMethod` 를 공유하면서 종전의 "키 = enum" 1:1 이 깨졌다 — PortOne V2 는 상품권에 `giftCertificate.giftCertificateType` 을 **필수**로 요구하고 그 값을 창을 열기 전에 정해야 하므로 상품권은 종류 수만큼 카드가 필요하다. 카드 id 를 그대로 PG 로 보내면 거절당하며, 요청 조립부는 반드시 `resolveDirectPayFields()` 를 거친다.
   - 🔴 **KG이니시스가 PortOne V2 경로로 받는 상품권은 `CULTURELAND`·`BOOKNLIFE`·`SMART_MUNSANG` 3종뿐이다.** 해피머니·`CULTURE_GIFT` 는 이니시스 상점에 등록돼 있어도 이 경로에 대응 값이 없어 넣을 수 없다.
@@ -78,6 +79,8 @@
       │      └─ 활성 수단 선택 → checkout 1회 → PortOne 1회 → 서버 confirm 1회
       └─ [월정석]          → 월정석 차감 (코인은 내부 단위, 최종 청구는 원화)
 ```
+FLOW_V2 결제 시트(2026-12-19)는 같은 분기를 혜택 한 줄 + `[변경]` 으로 보여 준다: `[변경]` → [이용권으로 구매] · 단건 결제 · 월정석 + 서버 `이용권 확인`, 단건은 결제수단 행과 환불 동의 한 줄이 보인 뒤 `{최종금액}원 결제하기` → `runPaidAccessGate`.
+
 이용권 보유자는 결제 선택창에서만 서버 상태를 확인하며, 메인 진입 시에는 월정석·레거시 잔액을 예열하지 않는다.
 
 ### 이용권 상품 자체의 구매 흐름
@@ -114,6 +117,7 @@
 
 | 날짜 | 변경 내용 |
 |---|---|
+| 2026-12-19 | **FLOW_V2 결제 시트를 네 번째 렌더러 변형으로 허용**(소유자 승인 "권장안대로 STEP 5 진행해줘", 설계 A). 첫 화면은 혜택 한 줄 + `[변경]`, `[변경]` 에서 세 옵션 + 서버 `이용권 확인`. 단건 PG 는 결제수단·환불 동의가 보인 뒤 명시적 결제 버튼에서만. 결제는 `runPaidAccessGate` 호출만. 세 기존 렌더러와 서버는 바꾸지 않는다. |
 | 2026-10-16 | **유료 접근 무결성 원칙 3가지 명문화**(증빙 1건 = 요청 1건 · 이용권 허용 = 실제 차감 · 유료 본문은 서버만 생성). 본문 `_userDoc` 신뢰 제거, 낙샤트라 회당 결제 강제, 13개 AI 라우트와 프리미엄 리포트의 증빙 claim, 이용권·라이선스·월구독 무차감 허용 제거. 위 "유료 접근 무결성 원칙" 절이 정본이다. |
 | 2026-09-15 | **영냥이(SoulCat) 상품 28종을 `paymentScope:"direct_only"` 로 등록.** 세 번째 결제 범위 상태 — 이용권·월정석 모두 불가, 단건 결제만. 카탈로그 `directOnly`(passExcluded 포함) 정본 하나로 v2 pass-check·coin-gate/moonstone·moonstone/spend 와 v1 billing.js 판정(`equalPriorityMethods:["DIRECT_KRW"]`, `hiddenMethods` 에 월정석·이용권)을 fail-closed 로 막았다. `verify:billing-pass-policy` 가 세 번째 상태를 단언하고 리뷰 카탈로그는 이 키를 명시 제외한다. 결제창 호스트 `/checkout/` 와 홈 밴드 안내는 같은 1단계의 후속 커밋. |
 | 2026-08-29 | **결제창 2단계에 실시간 계좌이체·상품권 3종 활성화.** KG이니시스가 계좌이체·상품권 지불수단 추가를 처리완료(2026-08-24)해 `TRANSFER` 와 상품권을 열었다. 상품권은 PortOne V2 가 `giftCertificate.giftCertificateType` 을 필수로 요구해 종류별 카드가 필요하므로 정본 표의 **키를 카드 id 로 승격**하고(`GIFT_CULTURELAND`·`GIFT_BOOKNLIFE`·`GIFT_SMART_MUNSANG`) 항목이 `payMethod` 를 들게 했다. 요청 조립부 2곳(셸·독립 정적)은 `resolveDirectPayFields()` 가 준 묶음을 얹는다. `MOBILE` 은 이니시스에서 처리불가(결제경로 미발송) 후 재신청 중이라 계속 잠금. 해피머니·`CULTURE_GIFT` 는 PortOne V2 이니시스 경로에 대응 값이 없어 제외. |

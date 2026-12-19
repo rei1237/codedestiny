@@ -1,0 +1,46 @@
+/* FLOW_V2 한 장 결제 시트(STEP 5a). 360px 기준, 하단 시트 + sticky 결제 버튼(safe-area). 영냥이 밤 결제창 위에 뜬다. */
+/* 쿠키 배너 등 전역 띠보다 위, 게이트 결제 상태 오버레이(2147483002)보다 아래. */
+.backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,10,24,.62)}
+.sheet{
+  --ps-card:#ffffff;--ps-ink:#1f1b2b;--ps-muted:#5d566b;--ps-line:#e3deea;--ps-accent:#3d4fb8;--ps-on-accent:#ffffff;--ps-soft:#eef0fb;
+  color-scheme:light;width:100%;max-width:520px;max-height:min(92vh,760px);display:flex;flex-direction:column;border-radius:20px 20px 0 0;
+  background:var(--ps-card);color:var(--ps-ink);font:400 16px/1.55 var(--font-body,system-ui,sans-serif);word-break:keep-all;
+  box-shadow:0 -12px 40px rgba(0,0,0,.28);overflow:hidden
+}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 8px}
+.head h2{margin:0;font-size:19px;font-weight:800;outline:none}
+.close{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--ps-muted);font-size:26px;line-height:1;cursor:pointer}
+.body{flex:1;overflow:auto;padding:0 16px 12px}
+.order{margin:0 0 12px;font-size:15px;font-weight:700}
+.lines{margin:0;display:grid;gap:8px}
+.lines>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;font-size:15px}
+.lines dt{color:var(--ps-muted)}
+.lines dd{margin:0;font-weight:700}
+.benefit dd{flex:1;text-align:right;color:var(--ps-accent)}
+.change{min-height:44px;min-width:56px;padding:6px 12px;border:1.5px solid var(--ps-line);border-radius:999px;background:var(--ps-card);color:var(--ps-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.options,.methods{margin:12px 0 0;padding:0;border:0;min-width:0}
+.options legend,.methods legend{padding:0;margin:0 0 6px;font-size:14px;font-weight:800}
+.option{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--ps-line);border-radius:12px;margin:0 0 6px;cursor:pointer}
+.option:has(input:checked){border-color:var(--ps-accent);background:var(--ps-soft)}
+.option:has(input:disabled){cursor:not-allowed;background:#f6f5f8;border-style:dashed}
+.option:has(input:disabled) strong{color:var(--ps-muted)}
+.option input,.method input{appearance:auto;-webkit-appearance:radio;width:20px;height:20px;margin:2px 0 0;padding:0;border:0;background:none;box-shadow:none;accent-color:var(--ps-accent);flex:none}
+.option span{display:grid;gap:2px}
+.option strong{font-size:15px}
+.option small{font-size:13px;color:var(--ps-muted)}
+.option a{font-size:13px;font-weight:700;color:var(--ps-accent);text-decoration:underline}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--ps-line)}
+.total span{font-weight:700}
+.total strong{font-size:22px;font-weight:800}
+.methodRow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.method{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border:1.5px solid var(--ps-line);border-radius:12px;font-size:14px;cursor:pointer}
+.method:has(input:checked){border-color:var(--ps-accent);background:var(--ps-soft);font-weight:700}
+.consent{margin:12px 0 0;font-size:13px;color:var(--ps-muted)}
+.consent a{color:var(--ps-accent);font-weight:700}
+.blocked{margin:12px 0 0;font-size:14px;font-weight:700}
+.message{margin:10px 0 0;font-size:14px;font-weight:700;color:#a3262f;white-space:pre-line}
+.message:empty{display:none}
+.footer{position:sticky;bottom:0;padding:10px 16px max(12px,env(safe-area-inset-bottom));background:var(--ps-card);border-top:1px solid var(--ps-line)}
+.pay{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ps-accent);color:var(--ps-on-accent);font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.pay:disabled{opacity:.6;cursor:progress}
+.close:focus-visible,.change:focus-visible,.pay:focus-visible,.option:focus-within,.method:focus-within{outline:3px solid var(--ps-ink);outline-offset:2px}

@@ -8,7 +8,7 @@ const data=s=>'data:text/javascript;base64,'+Buffer.from(s).toString('base64');
 const clips=data(compile(readFileSync('app/moonlit-lotus/model-review/sprite-clips.ts','utf8')));
 const {BOW_CLIP}=await import(clips);
 const motion=data(compile(readFileSync('app/moonlit-lotus/_lib/bow-drawing.ts','utf8')).replace("'../model-review/sprite-clips'",JSON.stringify(clips)));
-const {bowDrawingAt,YEONI_FRONT_DOWN}=await import(motion);
+const {frontBowPoseAt,YEONI_FRONT_DOWN}=await import(motion);
 const source=compile(readFileSync('app/moonlit-lotus/_lib/yeoni-rear.ts','utf8')).replace("'./bow-drawing'",JSON.stringify(motion));
 const {rearPoseAt,REAR_DOWN,REAR_UP}=await import(data(source));
 test('registered silhouettes never rise during descent or drop during recovery',()=>{
@@ -41,8 +41,24 @@ test('painted rear assets have alpha, 48 registered cells, valid sizes and real 
 test('presentation holds and front atlas seam preserve the existing session duration',()=>{
  const down=BOW_CLIP.filter(p=>p.sheet==='bow-down').slice(0,-1).reduce((s,p)=>s+p.ms,0)+BOW_CLIP.filter(p=>p.sheet==='bow-lower').reduce((s,p)=>s+p.ms,0);
  const cycle=BOW_CLIP.reduce((s,p)=>s+p.ms,0);
- for(const t of [0,599,cycle-1,cycle,cycle+100])assert.deepEqual(bowDrawingAt(YEONI_FRONT_DOWN,t),YEONI_FRONT_DOWN[0]);
- for(const t of [down-800,down,down+399])assert.deepEqual(bowDrawingAt(YEONI_FRONT_DOWN,t),YEONI_FRONT_DOWN.at(-1));
+ for(const t of [0,599,cycle-1,cycle,cycle+100])assert.deepEqual(frontBowPoseAt(t),YEONI_FRONT_DOWN[0]);
+ for(const t of [down-800,down,down+399])assert.deepEqual(frontBowPoseAt(t),YEONI_FRONT_DOWN.at(-1));
  assert.equal(YEONI_FRONT_DOWN.filter((p,i)=>i&&p.sheet!==YEONI_FRONT_DOWN[i-1].sheet).length,1);
- assert.deepEqual(YEONI_FRONT_DOWN[10],{sheet:'bow-down',frame:10});assert.deepEqual(YEONI_FRONT_DOWN[11],{sheet:'bow-lower',frame:2});
+ assert.deepEqual(YEONI_FRONT_DOWN[10],{sheet:'bow-down',frame:10});assert.deepEqual(YEONI_FRONT_DOWN[11],{sheet:'bow-down',frame:11});
+ assert.deepEqual(YEONI_FRONT_DOWN[12],{sheet:'bow-lower',frame:3});
+});
+
+test('the same beats support both hands, pause deeply and stand in both angles',()=>{
+ const compositor=readFileSync('app/moonlit-lotus/_lib/sprite-compositor.ts','utf8');
+ return import(data(compile(compositor))).then(({yeoniRegistration})=>{
+  for(const [poses,at,dir] of [[YEONI_FRONT_DOWN,frontBowPoseAt,'2d-v2'],[REAR_DOWN,rearPoseAt,'rear-v3']]){
+   assert.equal(poses.length,25);
+   for(const [ms,index] of [[0,0],[1800,8],[2410,11],[3000,15],[4450,24],[5649,24],[7890,0]])assert.deepEqual(at(ms),poses[index]);
+   for(const {sheet,frame} of poses){
+    const transform=yeoniRegistration('/assets/moonlit-lotus/yeoni/'+dir+'/'+sheet+'.webp',frame);
+    assert.ok(Math.abs(transform.x)<25&&Math.abs(transform.y)<25);
+   }
+  }
+  assert.equal(yeoniRegistration('/assets/moonlit-lotus/companions-rear-v1/cat/down.webp',1),null);
+ });
 });

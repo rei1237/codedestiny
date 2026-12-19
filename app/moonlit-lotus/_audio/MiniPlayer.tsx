@@ -33,11 +33,11 @@ export default function MiniPlayer({audio,t}:{audio:AmbientAudio;t:RitualT}){
   return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);};
  },[open]);
  const status=playing?t('audio.status.playing'):pending?t('audio.status.loading'):audio.playback==='error'?t('audio.status.error'):t('audio.status.paused');
- return <div ref={root} className={styles.root} data-playback={audio.playback}>
+ return <div ref={root} className={styles.root} data-moonlit-player data-playback={audio.playback}>
   {blocked&&!open
    ?<button type="button" className={styles.soundOn} onClick={audio.toggle}><LotusGlyph/>{t('audio.soundOn')}</button>
    :<button type="button" className={styles.orb} data-playing={playing} aria-expanded={open} aria-controls={sheetId} aria-label={t('audio.open')} title={t('audio.open')} onClick={()=>setOpen(value=>!value)}><LotusGlyph/></button>}
-  {open&&host&&createPortal(<section ref={sheet} id={sheetId} className={styles.sheet} role="dialog" aria-modal="false" aria-label={t('audio.title')}>
+  {open&&host&&createPortal(<section data-moonlit-player ref={sheet} id={sheetId} className={styles.sheet} role="dialog" aria-modal="false" aria-label={t('audio.title')}>
    <header className={styles.head}>
     <h2 className={styles.title}>{t('audio.title')}</h2>
     <button ref={closeButton} type="button" className={styles.icon} aria-label={t('audio.close')} title={t('audio.close')} onClick={()=>setOpen(false)}><X size={18} aria-hidden="true"/></button>
