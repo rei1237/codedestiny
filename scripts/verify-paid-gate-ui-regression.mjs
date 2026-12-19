@@ -1,5 +1,6 @@
 import { isFreeFortuneFeatureKey } from '../lib/payment/free-fortune-policy.mjs';
 import assert from "node:assert/strict";
+import { assertSheetGateUi, loadSheetSources } from "./lib/flow-v2-sheet.mjs";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -701,6 +702,12 @@ assert.ok(
   assertContains(src, "var monthlyPolicyExcluded = opts.monthlyExcludedReason === 'not_allowed';", "choice sheet hides moonlight on not_allowed");
   assertContains(src, "payment.directModal.note.monthlyNotAllowed", "re-offered sheet explains why moonlight disappeared");
   assertContains(src, "for (var _cdGateAttempt = 0; _cdGateAttempt < 4; _cdGateAttempt += 1) {", "gate re-offer loop stays bounded");
+}
+
+// FLOW_V2 한 장 결제 시트(STEP 5a): runPaidAccessGate 호출만, PG·결제 API·잔량·/points 직접 경로 0, paymentMode 리터럴 0.
+{
+  const sheetSources = loadSheetSources(root);
+  if (sheetSources) assertSheetGateUi(sheetSources);
 }
 
 console.log("[verify-paid-gate-ui-regression] PASS");

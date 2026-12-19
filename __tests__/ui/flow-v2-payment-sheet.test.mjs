@@ -1,0 +1,146 @@
+// FLOW_V2 한 장 결제 시트(STEP 5a) 순수 상태 모듈 테스트. node --test 로 실행한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  RECENT_PAY_METHOD_KEY, SHEET_FAILURE_MESSAGE, executeSheetPlan, planSheetClose, planSheetOpen, planSheetPay,
+  quoteMoonstoneDiscount, quoteSelection, resolvePayMethods, resolveSheetModel, selectionForOption,
+} from '../../app/consultations/[slug]/_flow-v2/payment-sheet-state.mjs';
+
+const base = { listPriceKRW: 9900, membershipCreditCost: 99, policy: { discountAllowed: true }, signedIn: true };
+const gate = { featureKey: 'yeongnyangi-saju-mackerel', reason: '사주', requestId: 'yn-abc', cost: 99, amountKRW: 9900, membershipCreditCost: 99 };
+
+test('이용권이 전액을 덮으면 혜택은 보유 이용권 사용, 최종 0원, 버튼은 바로 보기', () => {
+  const model = resolveSheetModel({ ...base, eligibility: { passCanUse: true, monthlyBalance: 500 } });
+  assert.equal(model.auto, 'pass-store');
+  const quote = quoteSelection(model, model.auto);
+  assert.equal(quote.paymentMode, 'MEMBERSHIP_PASS');
+  assert.equal(quote.finalKRW, 0);
+  assert.equal(quote.benefit.label, '보유 이용권 사용 −9,900원');
+  assert.equal(quote.showMethods, false);
+  assert.equal(quote.buttonLabel, '바로 보기');
+});
+
+test('이용권이 없고 월정석이 있으면 월정석 할인 한 줄(잔액 1,000원 이상 유지)', () => {
+  const model = resolveSheetModel({ ...base, eligibility: { passCanUse: false, monthlyBalance: 500 } });
+  assert.equal(model.auto, 'monthly-discount');
+  const quote = quoteSelection(model, model.auto);
+  assert.equal(quote.paymentMode, 'DIRECT_KRW');
+  assert.equal(quote.moonstoneQuantity, 89);
+  assert.equal(quote.finalKRW, 1000);
+  assert.equal(quote.benefit.label, '월정석 할인 −8,900원');
+  assert.equal(quote.buttonLabel, '1,000원 결제하기');
+});
+
+test('혜택이 없으면 정가 단건, 수단 행과 동의 줄을 보인다', () => {
+  const model = resolveSheetModel({ ...base, eligibility: { monthlyBalance: 0 } });
+  const quote = quoteSelection(model, model.auto);
+  assert.equal(model.auto, 'direct');
+  assert.equal(quote.benefit, null);
+  assert.equal(quote.finalKRW, 9900);
+  assert.ok(quote.showMethods && quote.showConsent);
+  assert.equal(quote.buttonLabel, '9,900원 결제하기');
+});
+
+test('[변경] 목록: 세 옵션 + 이용권 확인, 정책 제외를 따른다', () => {
+  const all = resolveSheetModel({ ...base, eligibility: {} });
+  assert.deepEqual(all.options.map((o) => o.id), ['pass-store', 'direct', 'monthly', 'pass-check']);
+  const directOnly = resolveSheetModel({ ...base, policy: { directOnly: true }, eligibility: { passCanUse: true, monthlyCanUse: true } });
+  assert.deepEqual(directOnly.options.map((o) => o.id), ['direct']);
+  const noMonthly = resolveSheetModel({ ...base, policy: { monthlyExcluded: true }, eligibility: { monthlyBalance: 999 } });
+  assert.deepEqual(noMonthly.options.map((o) => o.id), ['pass-store', 'direct', 'pass-check']);
+  assert.equal(noMonthly.discount, null);
+  const passExcluded = resolveSheetModel({ ...base, policy: { passExcluded: true }, eligibility: { passCanUse: true } });
+  assert.ok(!passExcluded.options.some((o) => o.id === 'pass-store' || o.id === 'pass-check'));
+  assert.equal(passExcluded.auto, 'direct');
+});
+
+test('이용권 확인은 서버 판정(MEMBERSHIP_PASS)이고 최종 금액을 미리 말하지 않는다', () => {
+  const model = resolveSheetModel({ ...base, eligibility: { passCanUse: false } });
+  assert.equal(selectionForOption(model, 'pass-check'), 'pass-check');
+  const quote = quoteSelection(model, 'pass-check');
+  assert.equal(quote.paymentMode, 'MEMBERSHIP_PASS');
+  assert.equal(quote.finalKRW, null);
+  assert.equal(quote.showMethods, false);
+  const plan = planSheetPay({ quote, gate });
+  assert.deepEqual(plan.steps.map((s) => s.call), ['runPaidAccessGate']);
+  assert.equal(plan.steps[0].args[0].paymentMode, 'MEMBERSHIP_PASS');
+});
+
+test('월정석 라디오: 전액 가능하면 MOONLIGHT_STONE, 아니면 부분 할인', () => {
+  const full = resolveSheetModel({ ...base, eligibility: { monthlyCanUse: true, monthlyBalance: 120 } });
+  assert.equal(selectionForOption(full, 'monthly'), 'monthly');
+  const q = quoteSelection(full, 'monthly');
+  assert.equal(q.paymentMode, 'MOONLIGHT_STONE');
+  assert.equal(q.moonstoneQuantity, 0);
+  assert.equal(q.buttonLabel, '바로 보기');
+  const partial = resolveSheetModel({ ...base, eligibility: { monthlyCanUse: false, monthlyBalance: 10 } });
+  assert.equal(selectionForOption(partial, 'monthly'), 'monthly-discount');
+  const none = resolveSheetModel({ ...base, eligibility: { monthlyBalance: 0 } });
+  assert.equal(selectionForOption(none, 'monthly'), '');
+});
+
+test('여는 것만으로는 실행 단계가 없다', () => {
+  assert.deepEqual(planSheetOpen(), []);
+});
+
+test('단건 실행 순서: 수단 기록 → 동의 true → 게이트(DIRECT_KRW)', async () => {
+  const model = resolveSheetModel({ ...base, eligibility: {} });
+  const quote = quoteSelection(model, 'direct');
+  const plan = planSheetPay({ quote, methodId: 'KAKAOPAY', gate });
+  const calls = [];
+  const run = await executeSheetPlan(plan.steps, {
+    setSelectedDirectPayMethod: (id) => { calls.push(['method', id]); return id; },
+    setRefundConsentAgreed: (v) => { calls.push(['consent', v]); return v; },
+    runPaidAccessGate: async (args) => { calls.push(['gate', args.paymentMode, args.requestId]); return { ok: true }; },
+  });
+  assert.equal(run.ok, true);
+  assert.deepEqual(calls, [['method', 'KAKAOPAY'], ['consent', true], ['gate', 'DIRECT_KRW', 'yn-abc']]);
+});
+
+test('수단이 거절되면 게이트를 부르지 않는다', async () => {
+  const quote = quoteSelection(resolveSheetModel({ ...base, eligibility: {} }), 'direct');
+  const plan = planSheetPay({ quote, methodId: 'MOBILE', gate });
+  let gateCalls = 0;
+  const run = await executeSheetPlan(plan.steps, {
+    setSelectedDirectPayMethod: () => '', setRefundConsentAgreed: () => true, runPaidAccessGate: async () => { gateCalls += 1; },
+  });
+  assert.equal(run.ok, false);
+  assert.equal(gateCalls, 0);
+  assert.equal(planSheetPay({ quote, methodId: '', gate }).blocked, true);
+});
+
+test('닫기는 동의를 false 로 지운다', async () => {
+  const calls = [];
+  await executeSheetPlan(planSheetClose(), { setRefundConsentAgreed: (v) => calls.push(v) });
+  assert.deepEqual(calls, [false]);
+  assert.match(SHEET_FAILURE_MESSAGE, /결제가 완료되지 않았어요/);
+});
+
+test('앱: 수단 행 없음·수단 기록 없음, iOS 단건은 막힌다', () => {
+  const app = resolveSheetModel({ ...base, native: true, eligibility: { monthlyBalance: 500 } });
+  assert.equal(app.discount, null, '앱에서는 월정석 부분 할인을 걸지 않는다');
+  const quote = quoteSelection(app, 'direct');
+  assert.equal(quote.showMethods, false);
+  assert.equal(quote.buttonLabel, 'Google Play로 결제하기');
+  assert.deepEqual(planSheetPay({ quote, gate }).steps.map((s) => s.call), ['runPaidAccessGate']);
+  const ios = resolveSheetModel({ ...base, native: true, ios: true, eligibility: {} });
+  const iq = quoteSelection(ios, 'direct');
+  assert.equal(iq.blocked, true);
+  assert.equal(iq.buttonLabel, '');
+  assert.deepEqual(planSheetPay({ quote: iq, gate }), { blocked: true, steps: [] });
+});
+
+test('최근 수단: 표에 있고 활성일 때만, 최대 4개 안에 보이게', () => {
+  const order = ['CARD', 'TRANSFER', 'KAKAOPAY', 'PAYPAL', 'MOBILE', 'GIFT_CULTURELAND'];
+  const enabled = (id) => id !== 'MOBILE';
+  assert.equal(RECENT_PAY_METHOD_KEY, 'cd:flowv2:recent-pay-method');
+  assert.deepEqual(resolvePayMethods({ order, isEnabled: enabled, recent: null, fallback: 'CARD' }), { visible: ['CARD', 'TRANSFER', 'KAKAOPAY', 'PAYPAL'], selected: 'CARD' });
+  assert.deepEqual(resolvePayMethods({ order, isEnabled: enabled, recent: 'gift_cultureland', fallback: 'CARD' }).visible, ['CARD', 'TRANSFER', 'KAKAOPAY', 'GIFT_CULTURELAND']);
+  assert.equal(resolvePayMethods({ order, isEnabled: enabled, recent: 'MOBILE', fallback: 'CARD' }).selected, 'CARD');
+  assert.equal(resolvePayMethods({ order, isEnabled: enabled, recent: 'BOGUS', fallback: 'CARD' }).selected, 'CARD');
+});
+
+test('월정석 할인 견적은 서버 식과 같다(정수·잔액 1,000원 이상)', () => {
+  assert.deepEqual(quoteMoonstoneDiscount({ listPriceKRW: 9900, membershipCreditCost: 99, balance: 10 }), { quantity: 10, discountKRW: 1000, payableKRW: 8900 });
+  assert.equal(quoteMoonstoneDiscount({ listPriceKRW: 9900, membershipCreditCost: 99, balance: 0 }), null);
+});

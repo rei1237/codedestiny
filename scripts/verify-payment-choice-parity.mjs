@@ -25,6 +25,7 @@ import { sliceFunction } from "./lib/js-source-slice.mjs";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 import { assertGlobSelfTest, gateCovers as gateCoversAny, readGatePatterns } from "./lib/gate-trigger-coverage.mjs";
 import { createRequire } from "node:module";
+import { FLOW_V2_SHEET_FILES, assertSheetMarkerContained, assertSheetParity, loadSheetSources } from "./lib/flow-v2-sheet.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const read = (rel) => readFileSync(resolve(root, rel), "utf8");
@@ -920,12 +921,29 @@ const GATED_PATHS = [
   // 핀이 낡은 채로 머지된다 — 위 핀 검사가 정확히 그 사고를 막으려는 것이다.
   ...PIN_GROUPS.flatMap((group) => group.assets),
   ...I18N_LOCALES.map((locale) => `public/i18n/${locale}.json`),
+  // FLOW_V2 결제 시트(네 번째 렌더러 변형, 2026-12-19)와 그 가격·결제 어댑터. 시트 파일이 생기기 전에도
+  // 트리거부터 고정한다 — 시트만 고친 커밋에서 이 게이트가 안 깨어나는 구멍을 미리 막는다.
+  "app/consultations/[slug]/_flow-v2/PaymentSheet.tsx",
+  "lib/catalog/product-catalog.mjs",
+  "lib/catalog/checkout-adapters.mjs",
 ];
 for (const rel of GATED_PATHS) {
   assert.ok(
     gateCovers(rel),
     `${GATE_WORKFLOW}: 트리거 경로에 ${rel} 이(가) 없습니다 — 이 파일만 바뀐 PR 에서는 결제창 검증이 아예 돌지 않습니다. paths 에 추가하세요.`,
   );
+}
+
+// ── FLOW_V2 한 장 결제 시트(STEP 5a, 2026-12-19) ─────────────────────────────────────────
+// 시트는 CSS 모듈이라 cd-direct-payment-* CSS 동일성 검사 대상이 아니다(/points 와 같은 이유). 대신 세 옵션·
+// 이용권 확인·사전 키·금지 마커를 본다. 파일이 없으면 FLOW_V2_SHEET_REQUIRED 로 실패한다(fail-closed).
+const sheetSources = loadSheetSources(root);
+if (sheetSources) {
+  assertSheetParity(sheetSources, { bannedMarkers: BANNED_BALANCE_MARKERS });
+  assertSheetMarkerContained(root);
+}
+for (const rel of FLOW_V2_SHEET_FILES) {
+  assert.ok(gateCovers(rel), `${GATE_WORKFLOW}: 트리거 경로에 FLOW_V2 시트 ${rel} 이(가) 없습니다.`);
 }
 
 // ── 자기검사 ────────────────────────────────────────────────────────────────────────
@@ -979,10 +997,15 @@ if (process.argv.includes("--self-test")) {
     const source = read(REACT_CLIENT).split("const noteWithPassText = canShowMonthly").join("const noteWithPassText = true");
     assertMonthlyNoteWiring("fixture", source, MONTHLY_NOTE_RENDERERS[MONTHLY_NOTE_RENDERERS.length - 1].guard);
   });
+  // FLOW_V2 시트: 이용권 확인이 빠지거나, 폐기 마커가 붙거나, 환불 동의가 사전 키를 안 쓰면 실패해야 한다.
+  shouldThrow("시트 이용권 확인 누락", () => assertSheetParity({ ...sheetSources, state: sheetSources.state.split("{ id: 'pass-check', allowed: passAllowed").join("{ id: 'pass-check', allowed: false") }));
+  shouldThrow("시트 폐기 마커", () => assertSheetParity({ ...sheetSources, component: sheetSources.component + "\n<i data-monthly-current/>" }, { bannedMarkers: BANNED_BALANCE_MARKERS }));
+  shouldThrow("시트 환불 동의 리터럴", () => assertSheetParity({ ...sheetSources, component: sheetSources.component.split("checkoutEntry.text('payment.directModal.legal.refundConsent'").join("(() => '동의')('x'") }));
+  assertSheetParity(sheetSources, { bannedMarkers: BANNED_BALANCE_MARKERS });
   // 정상 입력은 통과해야 한다(가드가 무조건 던지면 그것도 가드가 아니다).
   assertMarkersPresent("fixture", renderedSkeleton, BUILDER_MARKERS, "h");
   assertNoBannedMarkers("fixture", "<div>clean</div>");
-  console.log(`[verify-payment-choice-parity] self-test OK — ${8 + BANNED_BALANCE_MARKERS.length}개 음성 케이스 + 정상 2건`);
+  console.log(`[verify-payment-choice-parity] self-test OK — ${11 + BANNED_BALANCE_MARKERS.length}개 음성 케이스 + 정상 3건`);
 }
 
 // 🔴 마커 개수를 요약에 찍는다. 검사가 죽었는지 알아채는 신호는 이 줄뿐이다 — 옛
@@ -990,5 +1013,5 @@ if (process.argv.includes("--self-test")) {
 console.log(
   `[verify-payment-choice-parity] PASS (${RENDERERS.length} renderers, ${CANONICAL_RULES.length} css rules, `
   + `${BUILDER_MARKERS.length} builder + ${RENDERER_MARKERS.length} renderer markers, ${BANNED_BALANCE_MARKERS.length} banned, `
-  + `${REQUIRED_I18N_KEYS.length} copy keys x ${I18N_LOCALES.length} locales, ${GATED_PATHS.length} gate-triggered paths)`,
+  + `${REQUIRED_I18N_KEYS.length} copy keys x ${I18N_LOCALES.length} locales, ${GATED_PATHS.length} gate-triggered paths, flow-v2 sheet ${sheetSources ? "checked" : "absent"})`,
 );
