@@ -2348,6 +2348,8 @@
     buildRefundConsentCheckboxHtml: buildRefundConsentCheckboxHtml,
     bindRefundConsentGate: bindRefundConsentGate,
     refundConsentAgreed: refundConsentAgreed,
+    // FLOW_V2 결제 시트(app/consultations/[slug]/_flow-v2)가 자기 동의 줄을 같은 window 슬롯에 기록한다(2026-12-19).
+    setRefundConsentAgreed: setRefundConsentAgreed,
     mintPaymentAttemptScope: mintPaymentAttemptScope,
     resolveCheckoutRecommendation: resolveCheckoutRecommendation,
     MOONSTONE_MIN_PRODUCT_KRW: MOONSTONE_MIN_PRODUCT_KRW,
