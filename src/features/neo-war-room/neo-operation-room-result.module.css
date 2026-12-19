@@ -1205,3 +1205,22 @@
     width: 100%;
   }
 }
+
+/* 생성 중 "닫아도 보관함에서 이어져요" 줄과 보관함 링크(FLOW_V2 STEP 6). */
+.stateCard p.stateLeave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.88rem;
+}
+
+.stateLeave a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

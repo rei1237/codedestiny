@@ -2,6 +2,8 @@
 
 import { neoAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
+import ResultNextSteps from "@/components/fortune/ResultNextSteps";
+import { GENERATION_ARCHIVE_LABEL, GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -847,6 +849,14 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
           <p>{selectedMethod
             ? getNeoResultGeneratingBody(methodLabel(selectedMethod, dialogueLocale), dialogueLocale)
             : resultCopy.generatingBodyDefault}</p>
+          {/* 1차 브리핑을 쓰는 동안 닫아도 된다는 줄과 보관함 링크(공용 문구). 서버 복구 크론이 이 상품을 마저 쓴다.
+              수정 라운드·토스·한국어 밖에는 같은 약속을 확인하지 않아 내지 않는다. */}
+          {paymentSurface !== "toss" && dialogueLocale === "ko" && session?.refinementStatus !== "generating" ? (
+            <p className={styles.stateLeave}>
+              <span>{GENERATION_TIME_VARIES}</span>
+              <a href="/records/">{GENERATION_ARCHIVE_LABEL}</a>
+            </p>
+          ) : null}
           {selectedMethod ? (
             <NeoWarRoomAssetImage
               asset={selectedMethodDefinition.coverAsset}
@@ -982,6 +992,7 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
             {session.refinementAllowance&&<p>현실 점검 질문 {session.refinementAllowance.remaining} / {session.refinementAllowance.limit}회 남음</p>}
             {session.refinementHistory?.slice(0,session.refinementStatus==='generating'?undefined:-1).map((entry,index)=><details key={index}><summary>이전 현실 점검 {index+1} · {entry.realityCheck?.freeform}</summary><RefinedOrderDocument refined={entry.order} badgeIndex={0} viewAll={true} onViewAllChange={()=>{}} expandForExport={false} locale={dialogueLocale}/></details>)}
             <CtaDeck remaining={session.refinementAllowance?.remaining} attemptId={isLocalPreview ? "" : session.sessionId || attemptId} onOpenReality={() => { if (!isGenerating) setShowRealityForm(true); }} hasRefined={Boolean(refined)} locale={dialogueLocale} />
+            {!isGenerating && !isFailed && !isLocalPreview && paymentSurface !== "toss" && <ResultNextSteps catalogId="neo-direct-strategy" />}
             {!isGenerating && !isFailed && !isLocalPreview && <RecommendationResult service="neo-operation-room-consultation" brand="neo" locale={dialogueLocale} practiceTags={neoAdviceTopics(briefing, refined)}/>}
             {!isGenerating && !isFailed ? (
               <ConsultationShare key={`${session.id || session.sessionId}-${Boolean(session.refinedOrder)}`} brand="neo" choices={neoShareChoices(session)} />

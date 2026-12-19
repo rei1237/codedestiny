@@ -20,6 +20,8 @@ import { readLifeBookRetryOffer, requestLifeBookRefund, requestLifeBookRetry, ty
 import { useTypewriter } from "./useTypewriter";
 import BookOpenCover from "./_components/BookOpenCover";
 import ResultActionDock from "./_components/ResultActionDock";
+import ResultNextSteps, { profileDraftFromBirthInfo } from "@/components/fortune/ResultNextSteps";
+import { GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
 import PremiumResultShare from "@/components/fortune/PremiumResultShare";
 import { isRetriableResultPollFailure } from "@/app/_lib/consultationResultPolling";
 import { readDevPreviewState, buildDevPreviewResponse } from "@/lib/dev-preview/core";
@@ -1853,6 +1855,8 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
           <div className="mt-5 h-3 overflow-hidden rounded-full bg-black/30">
             <div className="h-full w-[72%] animate-pulse rounded-full bg-gradient-to-r from-[#b47b25] via-[#f2d07a] to-[#fff3b0]" />
           </div>
+          {/* FLOW_V2 STEP 6: 결제 직후 이 화면으로 바로 오므로 닫아도 보관함에서 이어진다는 약속을 웹·한국어에서 늘 보인다. */}
+          {paymentSurface !== "toss" && copy === LIFE_BOOK_RESULT_COPY.ko ? <p className="mt-4 text-xs leading-6 text-[#eadbb9]">{GENERATION_TIME_VARIES}</p> : null}
         </div>
       </main>
     );
@@ -2201,6 +2205,8 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
         )}
 
         {result?.status === "completed" && <RecommendationResult service="life-book-ai" practiceTags={chapterAdviceTopics(report.chapters)}/>}
+        {/* 새 결제로 가던 "다시" 버튼 대신, 완료된 책 아래에 이어 볼 상담 한 장(FLOW_V2 STEP 6). 토스 화면은 앱 밖 링크를 두지 않는다. */}
+        {result?.status === "completed" && paymentSurface !== "toss" && <ResultNextSteps catalogId="life-golden-map" profileDraft={profileDraftFromBirthInfo(result.birthInfo)}/>}
         <ResultActionDock
           pdfLoading={pdfLoading}
           onDownloadPdf={() => void handlePdfDownload()}
@@ -2212,7 +2218,6 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
           shareReady={Boolean(attemptId && result?.status === "completed" && (report.coreSummary?.oneLine || report.coreSummary?.lifeTheme || report.chapters.some(chapter => chapter.summary?.trim())))}
           bookmarked={bookmarks.has(chapterPage)}
           onToggleBookmark={toggleBookmark}
-          onRegenerate={() => { window.location.href = "/life-book-ai"; }}
         />
       </section>
     </main>

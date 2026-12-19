@@ -16,6 +16,7 @@ import PaymentSheet,{type PaymentSheetGateArgs} from '@/app/consultations/[slug]
 import checkoutEntry from '@/js/core/checkout-entry.js';
 import HeukwolResult from './HeukwolResult';
 import GenerationProgress from '@/components/fortune/GenerationProgress';
+import ResultNextSteps from '@/components/fortune/ResultNextSteps';
 import { HeukwolV3Partial } from './v3/HeukwolV3Result';
 import type {HeukwolState} from './types';
 import styles from './heukwol.module.css';
@@ -313,7 +314,7 @@ export default function HeukwolClient(){
    <a href="/ggulggul/">꿀꿀 운세 홈</a>
    <a href="/records/">내 보관함</a>
   </nav>
-  {state?.report?<HeukwolResult report={state.report} isCurrent={validOwner}/>:<>
+  {state?.report?<><HeukwolResult report={state.report} isCurrent={validOwner}/><ResultNextSteps catalogId="year-caution"/></>:<>
    {!showForm&&<FateWarningEpisode priceLabel={priceLabel} />}
    <section id="heukwol-profile" tabIndex={-1} className={styles.form}>
     {showForm&&<h1>흑월의 경고</h1>}

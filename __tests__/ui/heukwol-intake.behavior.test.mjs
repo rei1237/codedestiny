@@ -25,7 +25,7 @@ const bundle=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:t
   b.onResolve({filter:/.*/},({path})=>{
    const name=path.split('/').at(-1);
    if(path.endsWith('.css'))return {path:'css',namespace:'mock'};
-   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields'].includes(name))return {path:'empty',namespace:'mock'};
+   if(['FateWarningEpisode','HeukwolResult','HeukwolV3Result','GenerationProgress','CurrentLocationButton','ProfileChatFields','ResultNextSteps'].includes(name))return {path:'empty',namespace:'mock'};
    if(mocks[name])return {path:name,namespace:'mock'};
   });
   b.onLoad({filter:/.*/,namespace:'mock'},({path})=>({contents:mocks[path],loader:'js'}));

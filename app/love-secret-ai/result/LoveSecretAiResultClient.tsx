@@ -1,12 +1,12 @@
 "use client";
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
+import ResultNextSteps, { profileDraftFromBirthInfo } from "@/components/fortune/ResultNextSteps";
 import { adviceTopics } from "@/js/recommendations-context.mjs";
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   AlertCircle,
-  ArrowLeft,
   BookOpen,
   CalendarDays,
   ChevronDown,
@@ -63,8 +63,6 @@ type LoveSecretResultCopy = {
   oneLineFallback: string;
   pdfSaveError: string;
   shareImageError: string;
-  backToInputAria: string;
-  retryConsultLabel: string;
   shareCardAria: string;
   shareCardDrawing: string;
   shareCardCta: string;
@@ -85,7 +83,6 @@ type LoveSecretResultCopy = {
   yeoniSignature: string;
   /** 섹션 화자 칩의 이름. 표기가 정해진 언어에만 둔다 — 없으면 칩을 그리지 않는다. */
   speakerNames?: Record<LoveSpeaker, string>;
-  newQuestionLabel: string;
   collapseLabel: string;
   expandLabel: string;
   partnerRoleLabel: string;
@@ -106,8 +103,6 @@ const LOVE_SECRET_RESULT_EN: LoveSecretResultCopy = {
   oneLineFallback: "We've calmly read the current temperature of your relationship.",
   pdfSaveError: "Couldn't save the reading as a PDF. Please try again shortly.",
   shareImageError: "Couldn't create the share image. Please try again shortly.",
-  backToInputAria: "Back to the input screen",
-  retryConsultLabel: "Start a new reading",
   shareCardAria: "Save or share the summary card as an image",
   shareCardDrawing: "Drawing the card",
   shareCardCta: "Share the card",
@@ -127,7 +122,6 @@ const LOVE_SECRET_RESULT_EN: LoveSecretResultCopy = {
   finalWordLabel: "💌 One Last Word",
   yeoniSignature: "With love, Yeoni & Seo Hanbi",
   speakerNames: { yeoni: "Yeoni", hanbi: "Seo Hanbi" },
-  newQuestionLabel: "Ask a new question",
   collapseLabel: "Collapse",
   expandLabel: "Expand",
   partnerRoleLabel: "Partner",
@@ -149,8 +143,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "지금의 관계 온도를 차분히 읽었습니다.",
     pdfSaveError: "상담 리포트를 PDF로 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     shareImageError: "공유 이미지를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
-    backToInputAria: "입력 화면으로 돌아가기",
-    retryConsultLabel: "다시 상담하기",
     shareCardAria: "요약 카드를 이미지로 저장하거나 공유",
     shareCardDrawing: "카드를 그리는 중",
     shareCardCta: "카드 공유하기",
@@ -170,7 +162,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     finalWordLabel: "💌 마지막 한마디",
     yeoniSignature: "연이 · 서한비 드림",
     speakerNames: { yeoni: "연이", hanbi: "서한비" },
-    newQuestionLabel: "새로운 질문으로 다시 상담하기",
     collapseLabel: "접기",
     expandLabel: "펼치기",
     partnerRoleLabel: "상대",
@@ -191,8 +182,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "今の関係の温度を静かに読み取りました。",
     pdfSaveError: "鑑定レポートをPDFとして保存できませんでした。しばらくしてからもう一度お試しください。",
     shareImageError: "共有用の画像を作成できませんでした。しばらくしてからもう一度お試しください。",
-    backToInputAria: "入力画面に戻る",
-    retryConsultLabel: "もう一度相談する",
     shareCardAria: "要約カードを画像として保存または共有",
     shareCardDrawing: "カードを作成中",
     shareCardCta: "カードを共有する",
@@ -212,7 +201,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     finalWordLabel: "💌 最後のひとこと",
     yeoniSignature: "ヨニとソ・ハンビより",
     speakerNames: { yeoni: "ヨニ", hanbi: "ソ・ハンビ" },
-    newQuestionLabel: "新しい質問でもう一度相談する",
     collapseLabel: "閉じる",
     expandLabel: "開く",
     partnerRoleLabel: "相手",
@@ -232,8 +220,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "已冷静地解读了当前关系的温度。",
     pdfSaveError: "无法将咨询报告保存为PDF，请稍后重试。",
     shareImageError: "无法生成分享图片，请稍后重试。",
-    backToInputAria: "返回输入界面",
-    retryConsultLabel: "重新咨询",
     shareCardAria: "将摘要卡保存为图片或分享",
     shareCardDrawing: "正在生成卡片",
     shareCardCta: "分享卡片",
@@ -253,7 +239,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     finalWordLabel: "💌 最后一句话",
     yeoniSignature: "妍伊・徐寒菲 敬上",
     speakerNames: { yeoni: "妍伊", hanbi: "徐寒菲" },
-    newQuestionLabel: "用新问题重新咨询",
     collapseLabel: "收起",
     expandLabel: "展开",
     partnerRoleLabel: "对方",
@@ -273,8 +258,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "已冷靜地解讀了目前關係的溫度。",
     pdfSaveError: "無法將諮詢報告儲存為PDF，請稍後重試。",
     shareImageError: "無法產生分享圖片，請稍後重試。",
-    backToInputAria: "返回輸入畫面",
-    retryConsultLabel: "重新諮詢",
     shareCardAria: "將摘要卡儲存為圖片或分享",
     shareCardDrawing: "正在產生卡片",
     shareCardCta: "分享卡片",
@@ -294,7 +277,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     finalWordLabel: "💌 最後一句話",
     yeoniSignature: "妍伊・徐寒菲 敬上",
     speakerNames: { yeoni: "妍伊", hanbi: "徐寒菲" },
-    newQuestionLabel: "用新問題重新諮詢",
     collapseLabel: "收合",
     expandLabel: "展開",
     partnerRoleLabel: "對方",
@@ -314,8 +296,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "Đã đọc một cách bình tĩnh nhiệt độ hiện tại của mối quan hệ.",
     pdfSaveError: "Không thể lưu báo cáo tư vấn dưới dạng PDF. Vui lòng thử lại sau.",
     shareImageError: "Không thể tạo ảnh chia sẻ. Vui lòng thử lại sau.",
-    backToInputAria: "Quay lại màn hình nhập",
-    retryConsultLabel: "Tư vấn lại",
     shareCardAria: "Lưu hoặc chia sẻ thẻ tóm tắt dưới dạng hình ảnh",
     shareCardDrawing: "Đang vẽ thẻ",
     shareCardCta: "Chia sẻ thẻ",
@@ -334,7 +314,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Kết quả tư vấn bí quyết tình yêu",
     finalWordLabel: "💌 Lời cuối cùng",
     yeoniSignature: "Thân mến, Yeoni",
-    newQuestionLabel: "Tư vấn lại với câu hỏi mới",
     collapseLabel: "Thu gọn",
     expandLabel: "Mở rộng",
     partnerRoleLabel: "Đối phương",
@@ -354,8 +333,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "हमने आपके रिश्ते के मौजूदा तापमान को शांति से पढ़ा है।",
     pdfSaveError: "परामर्श रिपोर्ट को PDF के रूप में सहेजा नहीं जा सका। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
     shareImageError: "साझा करने के लिए छवि नहीं बनाई जा सकी। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
-    backToInputAria: "इनपुट स्क्रीन पर वापस जाएं",
-    retryConsultLabel: "फिर से परामर्श करें",
     shareCardAria: "सारांश कार्ड को छवि के रूप में सहेजें या साझा करें",
     shareCardDrawing: "कार्ड बनाया जा रहा है",
     shareCardCta: "कार्ड साझा करें",
@@ -374,7 +351,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "प्रेम रणनीति परामर्श परिणाम",
     finalWordLabel: "💌 आखिरी बात",
     yeoniSignature: "स्नेह सहित, योनी",
-    newQuestionLabel: "नए प्रश्न के साथ फिर से परामर्श करें",
     collapseLabel: "समेटें",
     expandLabel: "विस्तृत करें",
     partnerRoleLabel: "साथी",
@@ -394,8 +370,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "Hemos leído con calma la temperatura actual de tu relación.",
     pdfSaveError: "No se pudo guardar el informe como PDF. Inténtalo de nuevo en unos momentos.",
     shareImageError: "No se pudo crear la imagen para compartir. Inténtalo de nuevo en unos momentos.",
-    backToInputAria: "Volver a la pantalla de entrada",
-    retryConsultLabel: "Iniciar una nueva consulta",
     shareCardAria: "Guardar o compartir la tarjeta resumen como imagen",
     shareCardDrawing: "Dibujando la tarjeta",
     shareCardCta: "Compartir la tarjeta",
@@ -414,7 +388,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Resultado de la consulta de estrategia amorosa",
     finalWordLabel: "💌 Una última palabra",
     yeoniSignature: "Con cariño, Yeoni",
-    newQuestionLabel: "Consultar de nuevo con una pregunta nueva",
     collapseLabel: "Contraer",
     expandLabel: "Expandir",
     partnerRoleLabel: "Pareja",
@@ -434,8 +407,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "Nous avons lu calmement la température actuelle de votre relation.",
     pdfSaveError: "Impossible d'enregistrer le rapport en PDF. Veuillez réessayer dans un instant.",
     shareImageError: "Impossible de créer l'image à partager. Veuillez réessayer dans un instant.",
-    backToInputAria: "Retour à l'écran de saisie",
-    retryConsultLabel: "Démarrer une nouvelle consultation",
     shareCardAria: "Enregistrer ou partager la carte résumé en image",
     shareCardDrawing: "Création de la carte en cours",
     shareCardCta: "Partager la carte",
@@ -454,7 +425,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Résultat de la consultation stratégie amoureuse",
     finalWordLabel: "💌 Un dernier mot",
     yeoniSignature: "Avec amour, Yeoni",
-    newQuestionLabel: "Consulter à nouveau avec une nouvelle question",
     collapseLabel: "Réduire",
     expandLabel: "Développer",
     partnerRoleLabel: "Partenaire",
@@ -474,8 +444,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "Wir haben die aktuelle Temperatur Ihrer Beziehung ruhig gelesen.",
     pdfSaveError: "Der Beratungsbericht konnte nicht als PDF gespeichert werden. Bitte versuchen Sie es später erneut.",
     shareImageError: "Das Freigabebild konnte nicht erstellt werden. Bitte versuchen Sie es später erneut.",
-    backToInputAria: "Zurück zum Eingabebildschirm",
-    retryConsultLabel: "Neue Beratung starten",
     shareCardAria: "Zusammenfassungskarte als Bild speichern oder teilen",
     shareCardDrawing: "Karte wird erstellt",
     shareCardCta: "Karte teilen",
@@ -494,7 +462,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Ergebnis der Liebesstrategie-Beratung",
     finalWordLabel: "💌 Ein letztes Wort",
     yeoniSignature: "Mit Liebe, Yeoni",
-    newQuestionLabel: "Mit einer neuen Frage erneut beraten",
     collapseLabel: "Einklappen",
     expandLabel: "Ausklappen",
     partnerRoleLabel: "Partner",
@@ -514,8 +481,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "We hebben de huidige temperatuur van je relatie rustig gelezen.",
     pdfSaveError: "Het rapport kon niet als PDF worden opgeslagen. Probeer het later opnieuw.",
     shareImageError: "De deelafbeelding kon niet worden gemaakt. Probeer het later opnieuw.",
-    backToInputAria: "Terug naar het invoerscherm",
-    retryConsultLabel: "Nieuw consult starten",
     shareCardAria: "Samenvattingskaart opslaan of delen als afbeelding",
     shareCardDrawing: "Kaart wordt getekend",
     shareCardCta: "Kaart delen",
@@ -534,7 +499,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Resultaat liefdesstrategie-consult",
     finalWordLabel: "💌 Een laatste woord",
     yeoniSignature: "Met liefde, Yeoni",
-    newQuestionLabel: "Opnieuw consulteren met een nieuwe vraag",
     collapseLabel: "Inklappen",
     expandLabel: "Uitklappen",
     partnerRoleLabel: "Partner",
@@ -554,8 +518,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     oneLineFallback: "Kami telah membaca suhu semasa hubungan anda dengan tenang.",
     pdfSaveError: "Tidak dapat menyimpan laporan sebagai PDF. Sila cuba lagi sebentar lagi.",
     shareImageError: "Tidak dapat mencipta imej perkongsian. Sila cuba lagi sebentar lagi.",
-    backToInputAria: "Kembali ke skrin input",
-    retryConsultLabel: "Mulakan perundingan baharu",
     shareCardAria: "Simpan atau kongsi kad ringkasan sebagai imej",
     shareCardDrawing: "Sedang melukis kad",
     shareCardCta: "Kongsi kad",
@@ -574,7 +536,6 @@ const LOVE_SECRET_RESULT_COPY: Partial<Record<LoadingLocale, LoveSecretResultCop
     deckLabel: "Hasil Perundingan Strategi Cinta",
     finalWordLabel: "💌 Kata Akhir",
     yeoniSignature: "Dengan kasih, Yeoni",
-    newQuestionLabel: "Berunding semula dengan soalan baharu",
     collapseLabel: "Lipat",
     expandLabel: "Kembang",
     partnerRoleLabel: "Pasangan",
@@ -1177,14 +1138,6 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
 
       <section className={styles.readingShell}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          {!retryOffer && <a
-            href="/love-secret-ai/"
-            aria-label={copy.backToInputAria}
-            className={`${theme.focusRing} inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--ls-line-control)] bg-[var(--ls-surface)] px-4 text-sm font-bold text-[var(--ls-text)] transition hover:bg-[var(--ls-surface-sunken)]`}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {copy.retryConsultLabel}
-          </a>}
           {consultation && (
             <div className="flex flex-wrap items-center gap-2">
               {paymentSurface !== "toss" && (
@@ -1315,6 +1268,8 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
           />
         )}
 
+        {/* 새 결제로 가던 "다시 상담하기" 버튼 대신 이어 볼 상담 한 장(FLOW_V2 STEP 6). 토스 화면은 앱 밖 링크를 두지 않는다. */}
+        {isShareReady && paymentSurface !== "toss" && <ResultNextSteps catalogId="love-now" profileDraft={profileDraftFromBirthInfo(consultation?.myInfo)}/>}
         {isShareReady && <RecommendationResult service="love-secret-ai" practiceTags={adviceTopics([...(consultation?.reading?.actionSecrets || []).slice(0,8).map(item => parseActionSecret(item).action), ...(consultation?.reading?.sevenDayGuide || []).slice(0,7)])}/>}
       </section>
     </main>
@@ -1583,17 +1538,6 @@ function LoveSecretResultPageContent({
         {ANSWER_FIRST_LAYOUT_V1 && consultation.sajuSummary?.myChart && (
           <LoveSecretSajuSummary summary={consultation.sajuSummary} myName={myName} partnerName={partnerName} />
         )}
-
-        <div className="mt-8 flex justify-center">
-          <a
-            href="/love-secret-ai/"
-            aria-label={copy.newQuestionLabel}
-            className={`${theme.focusRing} inline-flex min-h-12 items-center gap-2 rounded-full bg-[image:var(--ls-cta)] px-6 text-sm font-black text-[var(--ls-cta-ink)] transition hover:-translate-y-0.5`}
-          >
-            <Heart className="h-4 w-4 fill-current" aria-hidden="true" />
-            {copy.newQuestionLabel}
-          </a>
-        </div>
 
         {actionError && (
           <div role="alert" className="mt-5 rounded-2xl border border-[var(--ls-accent)] bg-[var(--ls-surface)] p-4 text-sm leading-7 text-[var(--ls-text-muted)]">

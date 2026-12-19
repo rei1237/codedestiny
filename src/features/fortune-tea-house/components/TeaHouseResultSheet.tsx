@@ -2,6 +2,7 @@
 import { getFortuneTeaHouseConsultFeatureKey } from "../data/consultPricing";
 import { teaAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
+import ResultNextSteps from "@/components/fortune/ResultNextSteps";
 import TeaResultCompanion from "./TeaResultCompanion";
 
 import type { CSSProperties } from "react";
@@ -1119,7 +1120,8 @@ export default function TeaHouseResultSheet({
         <SavedRecordLink source="tea" id={rawResult.resultId || ''} />
 
         <div className={`${styles.resultActions} `}>
-          <TeaHouseButton onClick={onRestart}>{copy.kp3udmzq}</TeaHouseButton>
+          {/* 웹은 새 결제로 가던 "다시 상담하기" 대신 아래 이어 볼 상담 카드(FLOW_V2 STEP 6). 토스 미니앱엔 상품 화면이 없어 그대로 둔다. */}
+          {paymentSurface === "toss" ? <TeaHouseButton onClick={onRestart}>{copy.kp3udmzq}</TeaHouseButton> : null}
           <TeaHouseButton variant="secondary" onClick={saveResultAsTextFile}>
             
             {copy.khvyisuj}
@@ -1131,6 +1133,7 @@ export default function TeaHouseResultSheet({
             </TeaHouseButton>
           )}
         </div>
+        {paymentSurface === "toss" ? null : <ResultNextSteps catalogId={isTarotMode ? "tarot-three" : "tea-house-saju"} />}
         <RecommendationResult service={getFortuneTeaHouseConsultFeatureKey(consultationMode, result.tarotSpread)} brand="yeoni" practiceTags={teaAdviceTopics(result)}/>
         {saveStatus ? <strong className={styles.honeyLetterStatus} aria-live="polite">{saveStatus}</strong> : null}
       </article>

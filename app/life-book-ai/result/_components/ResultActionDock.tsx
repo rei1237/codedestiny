@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, Download, ImageDown, Loader2, RefreshCw, Share2 } from "lucide-react";
+import { Bookmark, Download, ImageDown, Loader2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import styles from "./result-action-dock.module.css";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
@@ -15,8 +15,6 @@ type ResultActionDockCopy = {
   bookmarkLabel: string;
   bookmarkRemoveAria: string;
   bookmarkAddAria: string;
-  regenerateLabel: string;
-  regenerateAria: string;
   saveImageSuccess: string;
   saveImageError: string;
   shareTitle: string;
@@ -36,8 +34,6 @@ const RESULT_ACTION_DOCK_EN: ResultActionDockCopy = {
   bookmarkLabel: "Bookmark",
   bookmarkRemoveAria: "Remove bookmark from this chapter",
   bookmarkAddAria: "Bookmark this chapter",
-  regenerateLabel: "Retry",
-  regenerateAria: "Create a new Life Book",
   saveImageSuccess: "Saved the cover as an image.",
   saveImageError: "Couldn't save the image. Please try again shortly.",
   shareTitle: "My Life Book",
@@ -58,8 +54,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "책갈피",
     bookmarkRemoveAria: "이 장의 책갈피 빼기",
     bookmarkAddAria: "이 장에 책갈피 꽂기",
-    regenerateLabel: "다시",
-    regenerateAria: "새로운 인생의 책 만들기",
     saveImageSuccess: "표지를 이미지로 간직했습니다.",
     saveImageError: "이미지로 담지 못했습니다. 잠시 후 다시 시도해 주세요.",
     shareTitle: "인생의 책",
@@ -79,8 +73,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "しおり",
     bookmarkRemoveAria: "この章のしおりを外す",
     bookmarkAddAria: "この章にしおりを挟む",
-    regenerateLabel: "もう一度",
-    regenerateAria: "新しい人生の本を作る",
     saveImageSuccess: "表紙を画像として保存しました。",
     saveImageError: "画像として保存できませんでした。しばらくしてからもう一度お試しください。",
     shareTitle: "人生の本",
@@ -99,8 +91,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "书签",
     bookmarkRemoveAria: "移除本章书签",
     bookmarkAddAria: "为本章添加书签",
-    regenerateLabel: "重新生成",
-    regenerateAria: "制作新的人生之书",
     saveImageSuccess: "已将封面保存为图片。",
     saveImageError: "无法保存为图片，请稍后重试。",
     shareTitle: "人生之书",
@@ -119,8 +109,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "書籤",
     bookmarkRemoveAria: "移除本章書籤",
     bookmarkAddAria: "為本章新增書籤",
-    regenerateLabel: "重新生成",
-    regenerateAria: "製作新的人生之書",
     saveImageSuccess: "已將封面保存為圖片。",
     saveImageError: "無法保存為圖片，請稍後重試。",
     shareTitle: "人生之書",
@@ -139,8 +127,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Đánh dấu trang",
     bookmarkRemoveAria: "Bỏ đánh dấu trang này",
     bookmarkAddAria: "Đánh dấu trang này",
-    regenerateLabel: "Thử lại",
-    regenerateAria: "Tạo Cuốn Sách Cuộc Đời mới",
     saveImageSuccess: "Đã lưu bìa sách dưới dạng hình ảnh.",
     saveImageError: "Không thể lưu hình ảnh. Vui lòng thử lại sau.",
     shareTitle: "Cuốn Sách Cuộc Đời của tôi",
@@ -159,8 +145,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "बुकमार्क",
     bookmarkRemoveAria: "इस अध्याय से बुकमार्क हटाएं",
     bookmarkAddAria: "इस अध्याय पर बुकमार्क लगाएं",
-    regenerateLabel: "फिर से बनाएं",
-    regenerateAria: "नई जीवन की पुस्तक बनाएं",
     saveImageSuccess: "कवर को छवि के रूप में सहेजा गया।",
     saveImageError: "छवि सहेजी नहीं जा सकी। कृपया थोड़ी देर बाद पुनः प्रयास करें।",
     shareTitle: "मेरी जीवन की पुस्तक",
@@ -179,8 +163,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Marcador",
     bookmarkRemoveAria: "Quitar el marcador de este capítulo",
     bookmarkAddAria: "Marcar este capítulo",
-    regenerateLabel: "Reintentar",
-    regenerateAria: "Crear un nuevo Libro de la Vida",
     saveImageSuccess: "Portada guardada como imagen.",
     saveImageError: "No se pudo guardar la imagen. Inténtalo de nuevo en unos momentos.",
     shareTitle: "Mi Libro de la Vida",
@@ -199,8 +181,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Signet",
     bookmarkRemoveAria: "Retirer le signet de ce chapitre",
     bookmarkAddAria: "Ajouter un signet à ce chapitre",
-    regenerateLabel: "Réessayer",
-    regenerateAria: "Créer un nouveau Livre de Vie",
     saveImageSuccess: "Couverture enregistrée en image.",
     saveImageError: "Impossible d'enregistrer l'image. Veuillez réessayer dans un instant.",
     shareTitle: "Mon Livre de Vie",
@@ -219,8 +199,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Lesezeichen",
     bookmarkRemoveAria: "Lesezeichen für dieses Kapitel entfernen",
     bookmarkAddAria: "Lesezeichen für dieses Kapitel setzen",
-    regenerateLabel: "Erneut versuchen",
-    regenerateAria: "Neues Lebensbuch erstellen",
     saveImageSuccess: "Cover als Bild gespeichert.",
     saveImageError: "Bild konnte nicht gespeichert werden. Bitte versuchen Sie es später erneut.",
     shareTitle: "Mein Lebensbuch",
@@ -239,8 +217,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Bladwijzer",
     bookmarkRemoveAria: "Bladwijzer voor dit hoofdstuk verwijderen",
     bookmarkAddAria: "Bladwijzer voor dit hoofdstuk toevoegen",
-    regenerateLabel: "Opnieuw proberen",
-    regenerateAria: "Nieuw levensboek maken",
     saveImageSuccess: "Omslag opgeslagen als afbeelding.",
     saveImageError: "Kon de afbeelding niet opslaan. Probeer het later opnieuw.",
     shareTitle: "Mijn levensboek",
@@ -259,8 +235,6 @@ const RESULT_ACTION_DOCK_COPY: Partial<Record<LoadingLocale, ResultActionDockCop
     bookmarkLabel: "Penanda buku",
     bookmarkRemoveAria: "Alih keluar penanda buku bab ini",
     bookmarkAddAria: "Tambah penanda buku pada bab ini",
-    regenerateLabel: "Cuba lagi",
-    regenerateAria: "Cipta Buku Kehidupan baharu",
     saveImageSuccess: "Kulit disimpan sebagai imej.",
     saveImageError: "Tidak dapat menyimpan imej. Sila cuba lagi sebentar lagi.",
     shareTitle: "Buku Kehidupan saya",
@@ -297,7 +271,6 @@ type ResultActionDockProps = {
   showShareActions?: boolean;
   bookmarked: boolean;
   onToggleBookmark: () => void;
-  onRegenerate: () => void;
 };
 
 export default function ResultActionDock({
@@ -308,7 +281,6 @@ export default function ResultActionDock({
   showShareActions = true,
   bookmarked,
   onToggleBookmark,
-  onRegenerate,
 }: ResultActionDockProps) {
   const copy = useResultActionDockCopy();
   return (
@@ -339,10 +311,6 @@ export default function ResultActionDock({
         >
           <Bookmark className="h-5 w-5" aria-hidden="true" fill={bookmarked ? "currentColor" : "none"} />
           <span className={styles.label}>{copy.bookmarkLabel}</span>
-        </button>
-        <button type="button" onClick={onRegenerate} aria-label={copy.regenerateAria} className={styles.action}>
-          <RefreshCw className="h-5 w-5" aria-hidden="true" />
-          <span className={styles.label}>{copy.regenerateLabel}</span>
         </button>
       </div>
     </>

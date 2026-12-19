@@ -22,6 +22,7 @@ import CodexAmbience from "@/src/features/master-love-codex/components/CodexAmbi
 import CodexReader, { type CodexChapter, type CodexLoveDna } from "@/src/features/master-love-codex/components/CodexReader";
 import CodexShell from "@/src/features/master-love-codex/components/CodexShell";
 import CodexGenerating from "@/src/features/master-love-codex/components/CodexGenerating";
+import ResultNextSteps, { profileDraftFromBirthInfo } from "@/components/fortune/ResultNextSteps";
 import { masterLoveCodexBgmTracks } from "@/src/features/master-love-codex/data/assets";
 import { type CodexOutlineEntry } from "@/src/features/master-love-codex/data/acts";
 import { codexStepLabel, getMasterLoveCodexCopy, useMasterLoveCodexLocale, type MasterLoveCodexCopy } from "@/src/features/master-love-codex/_lib/copy";
@@ -460,6 +461,7 @@ export default function MasterLoveCodexResultClient() {
         mode={session.mode === "compat" ? "compat" : "solo"}
         accessType={session.accessType || ""}
       />
+      {session.status === "completed" && <ResultNextSteps catalogId="love-pattern" profileDraft={profileDraftFromBirthInfo(session.birthInfo)}/>}
       {session.status === "completed" && <RecommendationResult service="master-love-codex" practiceTags={chapterAdviceTopics(session.chapters)}/>}
     </>
   );

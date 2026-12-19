@@ -70,6 +70,7 @@ import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loading
 import ChapterReaderDock from "@/components/fortune/reader/ChapterReaderDock";
 import RemedyCaseCards from "@/components/fortune/remedy/RemedyCaseCards";
 import { FLAGSHIP_CHAPTER_READER_ENABLED } from "@/lib/flagship-premium/flags.mjs";
+import ResultNextSteps, { profileDraftFromBirthInfo } from "@/components/fortune/ResultNextSteps";
 
 // 접근성 속성(aria-label/title)만 다국어화한다 — 이 파일의 본문 표시 텍스트 전체 번역은
 // 훨씬 큰 별도 작업이라 이번 범위 밖이다(docs/handoff/global-i18n-audit-remaining.md 참고).
@@ -2794,6 +2795,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <div style={{ width: "100%", maxWidth: 1180, margin: "0 auto" }}><ReviewProof brand="ggulggul" productId="new-year" sampleHref="#service-samples-new-year" /></div>}
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ReviewRewardBanner afterResult reviewProductId="new-year"/>}
+      {/* 완료된 답장 아래 이어 볼 상담 한 장(FLOW_V2 STEP 6). 지난 주문을 다시 볼 때는 폼이 그 주문의 정보가 아닐 수 있어 저장 줄을 내지 않는다. */}
+      {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ResultNextSteps catalogId="new-year-2027" profileDraft={viewedSession ? null : profileDraftFromBirthInfo({ name: form.userName, gender: form.gender, birthDate: form.birthDate, birthTime: form.birthTime, birthTimeUnknown: form.birthTimeUnknown, calendarType: form.calendarType })}/>}
       {/* 소개용 마스터 프로필 — 상담 진행·결과 화면에서는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <MasterProfile id="new-year-master" palette="page" profile={masterProfiles.neoNewYear} />}
       <style>{NYAI_SEASON_CSS}</style>

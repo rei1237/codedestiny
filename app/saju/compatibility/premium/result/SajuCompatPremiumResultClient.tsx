@@ -29,6 +29,7 @@ import {
   type SessionPayload,
 } from "../_lib/premium-delivery";
 import styles from "../premium.module.css";
+import ResultNextSteps from "@/components/fortune/ResultNextSteps";
 
 type View =
   | { kind: "loading" }
@@ -359,7 +360,7 @@ export default function SajuCompatPremiumResultClient() {
     }
   }
 
-  if (view.kind === "completed") return <SajuCompatPremiumReading result={view.result} />;
+  if (view.kind === "completed") return <><SajuCompatPremiumReading result={view.result} /><ResultNextSteps catalogId="compatibility" /></>;
 
   if (view.kind === "loading" || view.kind === "generating") {
     const completed = view.kind === "generating" ? view.completed : 0;

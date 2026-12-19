@@ -17,6 +17,7 @@ import { currentNamingResultCopy } from "./resultCopy";
 import PagedResultViewer, { usePagedViewerMode } from "@/components/fortune/PagedResultViewer";
 import AiResultProse from "@/components/fortune/AiResultProse";
 import ConsultationShare from "@/components/fortune/ConsultationShare";
+import ResultNextSteps from "@/components/fortune/ResultNextSteps";
 import { namingShareChoices } from "@/lib/consultation-sharing";
 import { withCharacterBreaks, yeoniBreaks } from "@/components/fortune/result-character-breaks";
 import dynamic from "next/dynamic";
@@ -704,6 +705,7 @@ export default function NamingAiResultClient({nativeRead}:{nativeRead?:NamingNat
         {!loading && !pending && !error && result && (
           <ConsultationShare brand="naming" reviewProductId="naming" choices={namingShareChoices(result, executionId)} />
         )}
+        {!loading && !pending && !error && result && <ResultNextSteps catalogId="baby-naming" />}
       </section>
     </main>
   );

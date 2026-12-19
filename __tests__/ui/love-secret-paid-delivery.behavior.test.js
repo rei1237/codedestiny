@@ -336,7 +336,8 @@ test('연애 결과 화면의 다시 시도·환불 요청 버튼은 상담 id �
     assert.ok(body.includes('paymentSurface === "toss"'), name);
     assert.doesNotMatch(body, /\/points|coin|checkout|requestPayment|PaymentGate|location\.(href|assign|replace)/i, name);
   }
-  assert.match(source, /\{!retryOffer && <a\s+href="\/love-secret-ai\/"/);
+  // FLOW_V2 STEP 6: 새 결제로 가는 "다시 상담하기" 링크는 결과 화면에서 뺐다(완료 시 이어 볼 상담 카드가 대신한다).
+  assert.doesNotMatch(source, /<a\s+href="\/love-secret-ai\/"/);
   assert.match(source, /paymentSurface !== "toss" && retryOffer \?/);
 });
 test('연애 화면은 안전 상한까지 부분 상태면 결과 페이지로 넘기고 지연 안내로 끝낸다(일반 서버 오류 아님)', async () => {

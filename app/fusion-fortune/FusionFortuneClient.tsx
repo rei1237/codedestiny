@@ -16,6 +16,7 @@ import { clearLoginWallDraft, goToLoginKeepingDraft, keepLoginWallDraft, mergeDr
 
 import { fusionAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
+import ResultNextSteps from "@/components/fortune/ResultNextSteps";
 import ReviewRewardBanner from "@/app/components/ReviewRewardBanner";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import { FUSION_PREMIUM_V2 } from "@/lib/fusion-premium-report";
@@ -3268,7 +3269,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
                   : fusionStages.find((stage) => stageStates[stage.key] === "active")?.message || copy.threadSubIdle}
           </p>
           {/* 지금 무슨 일 → 얼마나 → 닫아도 되는지 → 어디서 다시 보는지. 근거 있는 소요 시간이 없어 숫자는 쓰지 않는다. */}
-          {!result && (loading || failure) && paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 text-[0.82rem] leading-relaxed text-[var(--fx-ink-3)]">
+          {(loading || (!result && failure)) && paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <p className="m-0 mt-2 flex flex-wrap items-center gap-x-3 text-[0.82rem] leading-relaxed text-[var(--fx-ink-3)]">
             {loading && <span>{GENERATION_TIME_VARIES}</span>}
             <a className="inline-flex min-h-11 items-center font-semibold text-[var(--fx-ink-1)] underline underline-offset-4" href="/records/">{loading ? GENERATION_ARCHIVE_LABEL : GENERATION_ARCHIVE_STATUS_LABEL}</a>
           </p>}
@@ -3363,6 +3364,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
             </div>
           </>}
       </footer>}
+      {result && !loading && !stageTwoFailed && result.expertMeta?.complete !== false && paymentSurface !== "toss" && <ResultNextSteps catalogId="six-arts-fusion"/>}
       {result && !loading && !stageTwoFailed && result.expertMeta?.complete !== false && <RecommendationResult service="fusion-fortune-consultation" practiceTags={fusionAdviceTopics(result)} brand="neo"/>}
     </section>}
 

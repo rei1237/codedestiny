@@ -1,0 +1,118 @@
+/*
+ * 완료된 결과 아래의 다음 단계(공용). 🔴 --cd-* 를 다시 선언하지 않고 새 색값을 만들지 않는다.
+ * 결과 화면마다 바탕이 달라(밝은 종이·밤하늘) 카드는 스스로 종이 바탕을 가진다. 대비는 AA 이상.
+ */
+
+.root {
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin: 24px auto;
+  /* 좌우 여백은 결과 화면 컨테이너의 것을 따른다(위 카드와 가장자리를 맞춘다). */
+  color: var(--cd-samples-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 바탕이 밤하늘이어도 읽히게 제목 줄도 종이 바탕 알약으로 둔다. */
+.kicker {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  justify-self: start;
+  border-radius: 999px;
+  border: 1px solid var(--cd-samples-line);
+  background: var(--cd-samples-paper);
+  color: var(--cd-samples-muted);
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  min-height: 44px;
+  padding: 16px;
+  border: 1px solid var(--cd-samples-line);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-samples-paper);
+  color: var(--cd-samples-ink);
+  text-decoration: none;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--cd-samples-rose);
+  outline-offset: 2px;
+}
+
+.title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.hook {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--cd-samples-muted);
+}
+
+.cta {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--cd-samples-rose);
+}
+
+.saveLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--cd-samples-line);
+  border-radius: var(--cd-r-sm, 8px);
+  background: var(--cd-samples-paper);
+  color: var(--cd-samples-ink);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.saveLine > span {
+  flex: 1 1 12em;
+}
+
+.saveButton,
+.laterButton {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--cd-r-sm, 8px);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saveButton {
+  border: 1px solid var(--cd-samples-rose);
+  background: var(--cd-samples-rose);
+  color: var(--cd-samples-paper);
+}
+
+.saveButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.laterButton {
+  border: 1px solid var(--cd-samples-line);
+  background: transparent;
+  color: var(--cd-samples-muted);
+}
+
+.saveButton:focus-visible,
+.laterButton:focus-visible {
+  outline: 2px solid var(--cd-samples-rose);
+  outline-offset: 2px;
+}

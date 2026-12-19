@@ -22,7 +22,7 @@ const fixtures={
 const bundled=await build({entryPoints:['app/heukwol/HeukwolClient.tsx'],bundle:true,write:false,jsx:'automatic',format:'cjs',platform:'node',external:['react','react/jsx-runtime'],plugins:[{name:'heukwol-fixtures',setup(b){
  b.onResolve({filter:/useServerPrice$/},()=>({path:'store',namespace:'fixture'}));
  b.onResolve({filter:/PurchaseFacts$/},()=>({path:'summary',namespace:'fixture'}));
- for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|^next\/image$/,'empty'],[/_flow-v2\/PaymentSheet$/,'sheet'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
+ for(const [filter,path] of [[/\.module\.css$/,'css'],[/FateWarningEpisode$|ProfileForm$|ResultNextSteps$|^next\/image$/,'empty'],[/_flow-v2\/PaymentSheet$/,'sheet'],[/SavedBirthProfilePicker$/,'picker'],[/Heukwol(V3)?Result$/,'result'],[/auth-client$/,'auth'],[/profile-card-storage$/,'account'],[/billing-client$/,'billing'],[/checkout-entry\.js$/,'checkout']])b.onResolve({filter},()=>({path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'js',contents:fixtures[path]}));
 }}]});
 const compiled={exports:{}};new Function('require','module','exports',bundled.outputFiles[0].text)(require,compiled,compiled.exports);
