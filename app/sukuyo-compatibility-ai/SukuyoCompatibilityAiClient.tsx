@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -2043,6 +2044,7 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
                 <h2>두 사람의 생년월일</h2>
                 <span>생년월일만 있으면 시작할 수 있어요. 성별과 달력 기준은 몰라도 괜찮아요. 본명숙은 음력 생일로 정하며, 달의 위치로 정하던 예전 결과와는 숙이 다를 수 있어요.</span>
               </div>
+              <MasterInputGuide service="sukuyo"/>
               <div className={`${styles.duoGrid}${bothComplete ? ` ${styles.duoGridLinked}` : ""}`}>
                 <div className={`${styles.duoCard}${personAComplete ? ` ${styles.duoCardComplete}` : ""}`}>
                   <header className={styles.duoCardHead}>

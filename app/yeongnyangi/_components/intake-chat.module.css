@@ -73,7 +73,32 @@
 .chat .chipSend { display: flex; justify-content: flex-end; }
 .chat .error { margin: 0 4px 8px; color: #ffe5e0; font-size: 14px; }
 .chat .profileChat { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--yn-line); }
-.chat .profileChat > .cat { margin-bottom: 4px; }
+.chat .profileChat > .cat { margin-bottom: 14px; }
+.chat .profileChat .chips {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-inline-end: 5px;
+  mask-image: none;
+}
+.chat .profileChat .chips button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 14px;
+}
+.chat .profileChat .chips button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px var(--yn-gold);
+  font-weight: 700;
+}
+.chat .profileChat .chips button[aria-pressed=true]::before { content: '✓ '; }
+.chat .profileChat .inputLabel input:is([name='date'],[name='time']) {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  font-weight: 600;
+}
 .chat .help p { margin: 4px 0; max-width: none; }
 .chat .locate > div { margin: 0; }
 .chat .locate button { min-height: 44px; margin: 0 8px 0 0; padding: 0 16px; border: 1px solid var(--yn-line); border-radius: 999px; background: var(--yn-surface); color: var(--yn-ivory); font-size: 14px; font-weight: 400; text-decoration: none; }

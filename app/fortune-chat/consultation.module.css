@@ -136,16 +136,27 @@
 .history small { color: var(--muted); font-size: .76rem; }
 
 /* 결과: 핵심 답변 → 요약 카드 → 근거 → 흐름 → 시기 → 행동 → 마무리 */
-.result { display: grid; gap: 14px; min-width: 0; word-break: keep-all; overflow-wrap: anywhere; }
+.result {
+  display: grid;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  gap: 20px;
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.result .sectionTitle { font-size: clamp(1.2rem, 3vw, 1.4rem); font-weight: 700; line-height: 1.45; text-wrap: balance; }
+.result .chapter > h4 { color: var(--rose); font-size: 1.125rem; font-weight: 700; line-height: 1.55; }
+.result .chapter > p, .result .block > p { font-size: 1.0625rem; line-height: 1.88; }
 .result > section {
   display: grid;
-  gap: 10px;
+  gap: 16px;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--bubble);
-  padding: 16px;
-  line-height: 1.75;
+  padding: clamp(18px, 3vw, 28px);
+  line-height: 1.8;
 }
 .result p { margin: 0; }
 .core { background: linear-gradient(135deg, var(--bubble), color-mix(in srgb, var(--rose-soft) 22%, var(--bubble))) !important; }
@@ -158,13 +169,13 @@
   font-size: .84rem;
 }
 
-.summaryCards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.summaryCards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .summaryCards li { border-radius: 14px; background: color-mix(in srgb, var(--rose-soft) 14%, var(--bubble)); padding: 10px 12px; }
-.summaryCards strong { display: block; margin-bottom: 3px; font-size: .86rem; color: var(--rose); }
-.summaryCards p { font-size: .9rem; color: var(--ink); }
+.summaryCards strong { display: block; margin-bottom: 6px; font-size: 1rem; font-weight: 700; color: var(--rose); }
+.summaryCards p { font-size: 1rem; color: var(--ink); }
 
 .highlights { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
-.charts summary { color: var(--rose); font-size: .84rem; font-weight: 900; cursor: pointer; }
+.charts summary { min-height: 44px; padding-block: 9px; color: var(--rose); font-size: .9375rem; font-weight: 700; cursor: pointer; }
 .charts[open] summary { margin-bottom: 10px; }
 /* 영냥이 차트 스타일은 `.book` 아래에서만 버튼을 세로로 쌓는다. 상담실에는 `.book` 이 없어 자리와 카드 이름이 붙어 보였다(6C 타로). */
 .charts section header h3 { color: var(--rose); }
@@ -172,10 +183,10 @@
 .charts [role="group"] button span { display: block; font-size: .8rem; color: var(--muted); }
 .charts [role="group"] picture { display: block; width: 100%; }
 
-.chapter { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.chapter { display: grid; gap: 14px; border-top: 1px solid var(--line); padding-top: 22px; }
 .chapter:first-of-type { border-top: 0; padding-top: 0; }
 .chapter h4, .block h4 { margin: 0; font-size: .92rem; color: var(--ink); }
-.block { display: grid; gap: 6px; }
+.block { display: grid; gap: 10px; }
 .example { color: var(--muted); font-size: .9rem; }
 .callout {
   border-radius: 14px;

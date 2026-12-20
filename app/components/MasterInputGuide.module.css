@@ -1,0 +1,31 @@
+.guide {
+  --guide-color: #714b9d;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 14px 16px;
+  margin-block: 0 16px;
+  border-radius: 18px 18px 18px 4px;
+  background: linear-gradient(110deg,#fff4ea,#f5effe);
+  color: #31243f;
+  font: 500 1rem/1.55 var(--font-body,system-ui,sans-serif);
+  letter-spacing: -.025em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.guide[data-master-guide^="love"],.guide[data-master-guide="tarot-three"] { --guide-color:#944663; background:linear-gradient(110deg,#fff4e7,#fff0f4); }
+.guide:is([data-master-guide^="neo"],[data-master-guide="new-year-2027"],[data-master-guide="year-caution"]) { --guide-color:#4c5086; background:linear-gradient(110deg,#eef1ff,#f2edf9); }
+.guide > div { flex:1 1 9.5rem; min-width:0; }
+.guide strong { display:block; font-weight:750; font-size:.875rem; margin-bottom:2px; color:var(--guide-color); }
+.faces { display:inline-flex; align-items:center; flex:none; }
+.faces img { width:48px; height:48px; border:2px solid white; background:#f9e4e5; border-radius:50%; object-fit:cover; }
+.faces img + img { margin-left:-14px; }
+.faces[data-group=true] img { width:38px; height:38px; }
+@media(max-width:420px){ .faces[data-group=true] { flex-basis:100%; } }
+
+.guide .prompts { display:flex; flex:1 0 100%; flex-wrap:wrap; gap:6px; }
+.guide .prompts span { font-size:.83rem; font-weight:600; color:var(--guide-color); border-radius:16px; padding:5px 10px; background:#ffffffc9; }
+:global(html:not(:lang(ko))) .guide { display:none; }

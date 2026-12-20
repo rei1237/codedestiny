@@ -1,6 +1,6 @@
 .reader { min-width: 0; max-width: 100%; color: inherit; }
 .chapters { min-width: 0; }
-.chapter { max-width: 72ch; margin: 0 auto; padding: 28px 0; border-bottom: 1px solid var(--cd-border); scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
+.chapter { max-width: 72ch; margin: 0 auto; padding: clamp(24px, 4vw, 40px) 0; border-bottom: 1px solid var(--cd-border); scroll-margin-top: calc(76px + env(safe-area-inset-top)); }
 /* 액땜 카드 칸: 본문 장(.chapter)과 같은 폭·리듬. 카드가 없으면(옛 기록) :empty 로 접힌다. */
 .remedySlot { max-width: 72ch; margin: 0 auto; padding-top: 28px; }
 .remedySlot:empty { display: none; }
@@ -9,8 +9,10 @@
 .planTable { max-width: 72ch; margin: 0 auto; }
 .planTable > section { --ap-ink: var(--nr-text); --ap-muted: var(--nr-muted); --ap-line: var(--nr-border); --ap-paper: var(--nr-surface); --ap-track: var(--nr-border); --ap-strength: var(--nr-accent); --ap-improve: var(--nr-gold); --ap-head: var(--nr-accent); --ap-shade: var(--ap-paper); }
 .book .planTable > section { --ap-ink: #302d26; --ap-muted: #5c4630; --ap-line: #d7d0bf; --ap-paper: #faf7ef; --ap-track: #d7d0bf; --ap-strength: var(--book-reading-accent); --ap-improve: #5c4630; --ap-head: var(--book-reading-accent); --ap-shade: var(--ap-ink); }
-.chapter h2 { margin-bottom: 18px; font-family: 'CodeDestinyDisplay', var(--font-body); font-weight: 500; font-size: 1.4rem; line-height: 1.55; }
-.chapter p { font-size:clamp(1rem, 2vw, 1.125rem); line-height:1.78; word-break:keep-all; overflow-wrap:anywhere; }
+.chapter h2 { margin-bottom: 18px; font-family: 'CodeDestinyDisplay', var(--font-body); font-weight: 600; font-size: clamp(1.35rem, 3vw, 1.65rem); line-height: 1.48; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.chapter p { font-size: clamp(1.0625rem, 2vw, 1.125rem); line-height: 1.88; word-break: keep-all; overflow-wrap: anywhere; }
+.chapter > [data-reading-prose] { --cd-prose-paragraph-gap: 1.2em; }
+.chapter > [data-reading-prose] > h3 { margin-top: .6em; text-wrap: balance; }
 .chapter :is(h2,h3,h4) { scroll-margin-top:calc(80px + env(safe-area-inset-top)); }
 .chapter :is(table,pre) { display:block; max-width:100%; overflow-x:auto; }
 .chapter table th { white-space:nowrap; }
@@ -19,36 +21,68 @@
 .html p { margin-block: 1em; }
 .html img { max-width: 100%; }
 .html td, .html th { padding: 10px; border-bottom: 1px solid var(--cd-border); }
-.outline { margin: 24px auto; max-width: 72ch; padding-block: 16px; border-block: 1px solid var(--cd-yehwa-line); }
+.outline {
+  max-width: 72ch;
+  margin: 16px auto 4px;
+  padding: 5px clamp(12px, 3vw, 20px);
+  border: 1px solid var(--cd-border);
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
 .outline summary { min-height: 44px; cursor: pointer; font-weight: 600; display: flex; align-items: center; }
-.outline summary { gap: 6px; }
+.outline summary { gap: 8px; }
+.outline summary span { font-variant-numeric: tabular-nums; }
 .outline summary::-webkit-details-marker { display: none; }
-.outline summary svg { margin-inline-start: auto; }
-.outline[open] summary svg { transform: rotate(180deg); }
-.outline nav { display: grid; gap: 4px; }
-.outline nav a { gap: 8px; overflow-wrap: anywhere; }
-.outline nav a span { font-variant-numeric: tabular-nums; }
+.outline summary svg { flex-shrink: 0; }
+.outline summary svg:last-child { margin-inline-start: auto; }
+.outline[open] summary svg:last-child { transform: rotate(180deg); }
+.outline nav { display: grid; padding-block: 4px; border-top: 1px solid var(--cd-border); }
+.outline nav a { gap: 10px; padding: 8px 4px; border-radius: 8px; overflow-wrap: anywhere; line-height: 1.55; }
+.outline nav a span { flex: 0 0 1.6em; text-align: end; font-variant-numeric: tabular-nums; font-weight: 600; }
+.outline nav a:focus, .chapterEnd button:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
+@media (hover: hover) {
+  .outline nav a:hover, .chapterEnd button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+}
 .chapterEnd {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 20px;
+  flex-wrap: wrap;
+  margin-top: 24px;
   font-size: .9375rem;
   font-variant-numeric: tabular-nums;
 }
+.chapterPosition { display: flex; align-items: center; gap: 12px; flex: 1 1 7rem; min-width: 0; }
+.chapterPosition span { flex-shrink: 0; }
+.chapterPosition progress {
+  min-width: 0;
+  width: min(45%, 7rem);
+  height: 5px;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+}
+.chapterPosition progress::-webkit-progress-bar { background: transparent; }
+.chapterPosition progress::-webkit-progress-value { border-radius: 999px; background: currentColor; }
+.chapterPosition progress::-moz-progress-bar { border-radius: 999px; background: currentColor; }
 .chapterEnd button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding-inline: 8px;
+  padding-inline: 14px;
+  border: 1px solid var(--cd-border);
+  border-radius: 999px;
   color: inherit;
   font-weight: 600;
 }
 .chapterEnd button:focus-visible, .outline :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media print { .chapterEnd { display: none; } }
-.outline a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+.outline a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .notice { padding: 20px 0; line-height: 1.8; color: inherit; }
 .chart { max-width: 700px; margin: 24px auto 32px; padding: 20px; border: 1px solid var(--cd-border); border-radius: var(--cd-r-section); }
 .chart h2 { font-family: 'CodeDestinyDisplay',var(--font-body); font-size: 1.3rem; margin-bottom: 20px; }

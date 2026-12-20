@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -3608,6 +3609,7 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
             onRefresh={!busy ? () => setResumeEpoch(value => value + 1) : undefined} />
         ) :
         <form data-moonlit-form="" ref={focusStoryStart} id="vedic-consultation-form" className={styles.formPanel} onSubmit={(event) => { event.preventDefault(); if(price.confirm(event))void (paymentSurface === "toss" ? handleTossSubmit() : handleSubmit()); }}>
+          <MasterInputGuide service="vedic"/>
           {paymentSurface !== "toss" && !consultation && detectLocale() === "ko" && <CraftedProductDisclosure featureKey="vedic-ai-consultation" />}
           {paymentSurface === "toss" && <p>{tossCopy.ai}</p>}
           <div className={`${styles.panelHeader} flex-wrap`}>

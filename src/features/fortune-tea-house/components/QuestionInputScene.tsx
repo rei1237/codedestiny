@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 import BirthPlaceInput from "@/app/components/BirthPlaceInput";
@@ -853,6 +854,7 @@ export default function QuestionInputScene({ paymentSurface = "web", TossPrice, 
         </div>
       </div>
       <form data-moonlit-form="" id="tea-question-form" className={`${styles.questionPanel}`} onSubmit={handleSubmit}>
+        <MasterInputGuide service="tea" topicId="fortune-tea-house"/>
         <p className={styles.sceneEyebrow}>{copy.stepLabel}</p>
         <p className={styles.sceneDescription}>{copy.questionGuide}</p>
         <section className={`${styles.questionFormSection}`} aria-labelledby="consultModeSectionTitle">

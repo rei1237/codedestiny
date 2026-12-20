@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
@@ -2500,6 +2501,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
       <section className="nyai-workspace">
         {clientReady && (<form data-moonlit-form="" ref={focusStoryStart} id="new-year-form" className="nyai-form nyai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
+          <MasterInputGuide service="new-year-2027" topicId="new-year-ai"/>
           {viewingOrder ? (
             <ExistingOrder completed={status === "ready"} writing={status === "reading"} resultId="new-year-answer"
               needsAttention={Boolean(error || retryOffer)}

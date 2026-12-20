@@ -83,7 +83,10 @@ export default function SavedRecordClient() {
   const complete = Boolean(detail && isCompleteRecord(detail.record));
   const freeFeature = detail && locale === 'ko' ? savedRecordFreeFeature(detail.record) : null;
   const premiumCompat = source === 'saju-compat-premium' || detail?.record.serviceId === 'saju-compat-premium';
-  const cover = premiumCompat ? 'compatibility' : detail?.record.character === 'neo' || source === 'neo' ? 'neo' : 'garden';
+  const cover = premiumCompat ? 'compatibility'
+    : detail?.record.character === 'neo' || source === 'neo' ? 'neo'
+    : detail?.record.character === 'yeongnyangi' || source === 'yeongnyangi' ? 'yeongnyangi'
+    : 'garden';
   return <RecordFrame title={detail?.record.title || c.result} lead={detail?.record.serviceName} view="result" cover={detail && !error ? cover : undefined} reading={readingView(source, detail?.record.serviceId || "").family}>
     {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <section role="alert" className="space-y-3"><h2 className="text-xl font-semibold">{c.error}</h2><button className={recordButton} onClick={() => void refreshAuth({silent:true}).catch(() => {})}>{c.retry}</button></section> : auth.authReady && !auth.isAuthenticated ? <section className="space-y-3"><h2 className="text-xl font-semibold">{c.loginTitle}</h2><p>{c.loginLead}</p><a className={recordButton} href={`/login/?next=${encodeURIComponent(`/records/view/?source=${encodeURIComponent(source)}&id=${encodeURIComponent(id)}`)}`}>{c.login}</a></section> : <>
       {loading && <p role="status">{c.loading}</p>}

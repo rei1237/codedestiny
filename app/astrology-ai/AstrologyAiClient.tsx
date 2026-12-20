@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -2102,6 +2103,7 @@ export default function AstrologyAiClient({paymentSurface = "web", ProfilePicker
             {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <CraftedProductDisclosure featureKey="astrology-ai-consultation" />}
             <ExpertValueCards theme={yunOn ? "yun" : "astrology"} points={[yunOn ? { title: "생시부터 묻는 이유", description: "태어난 분까지 알면 상승궁과 열두 하우스가 또렷해지고, 태양·달과 함께 기질의 중심을 정확히 잡습니다." } : { title: "차트의 중심", description: "태양·달·상승궁이 보여주는 기질과 감정의 리듬을 정리합니다." }, { title: "지금의 하늘", description: "행성과 하우스의 흐름을 현재의 질문과 맞물려 읽습니다." }, { title: "선택의 타이밍", description: "변화를 밀어붙일 때와 숨을 고를 때를 구체적으로 나눠 봅니다." }]} />
             <form data-moonlit-form="" ref={focusStoryStart} id="astrology-ai-form" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}} className="space-y-5">
+              <MasterInputGuide service="astrology"/>
               <section className={PANEL_CLASS}>
                 <div className="mb-5 flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-[#f5d487]/30 bg-[#f5d487]/10">

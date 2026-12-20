@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -1419,6 +1420,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
               resultId="ziwei-saved-result" needsAttention={Boolean(error || retryHold || lookupFailed)}
               onRefresh={viewedRecord && !busy && !retryHold && (error || lookupFailed) ? () => void resumeSavedConsultation(viewedRecord) : undefined} />
           ) : <>
+          <MasterInputGuide service="ziwei"/>
           <div className="formHeader flex-wrap">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <Sparkles size={20} />

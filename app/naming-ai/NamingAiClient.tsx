@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -2521,6 +2522,7 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
             }}
           >
             <div className="flex flex-col gap-5">
+              <MasterInputGuide service="baby-naming" topicId="naming-ai"/>
               {/* 준비 단계 칩 — 실제 순서가 있는 흐름이라 번호를 쓴다 */}
               <nav aria-label={copy.stepsAriaLabel} className="flex flex-wrap gap-2">
                 {copy.stepLabels.map((label, index) => {

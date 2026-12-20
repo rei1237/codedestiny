@@ -21,16 +21,17 @@ export function SavedChapters({ value, omit = [], fields = [], chapterClass = ''
   const outline = useRef<HTMLDetailsElement>(null);
   const chapters = readingSections(value,{locale,omit,fields,labels});
   if (!chapters.length) return showEmpty ? <p className={styles.notice}>{c.noBody}</p> : null;
+  const titledByNumber = chapters.some((chapter, index) => chapter.title.startsWith(`${index + 1}장`));
   return <div className={styles.chapters}>
     {chapters.length > 2 && <MoonOrnament />}
     {chapters.length > 2 && <details ref={outline} className={styles.outline}>
       <summary>
-        {reader.reportContents} <span>({chapters.length})</span>
+        <List size={18} aria-hidden="true" />{reader.reportContents} <span>({chapters.length})</span>
         <ChevronDown size={18} aria-hidden="true" />
       </summary>
       <nav aria-label={reader.contentsLabel}>
         {chapters.map((chapter,index) => <a key={index} href={'#'+id+'-'+index}>
-          <span>{index + 1}.</span> {chapter.title}
+          {!titledByNumber && <span>{index + 1}.</span>}{chapter.title}
         </a>)}
       </nav>
     </details>}
@@ -39,7 +40,10 @@ export function SavedChapters({ value, omit = [], fields = [], chapterClass = ''
       {chapterCredit?.(chapter.title)}
       <SavedText text={chapter.body} />
       {chapters.length > 2 && <div className={styles.chapterEnd}>
-        <span>{index + 1} / {chapters.length}</span>
+        <span className={styles.chapterPosition}>
+          <span>{index + 1} / {chapters.length}</span>
+          <progress aria-hidden="true" value={index + 1} max={chapters.length} />
+        </span>
         <button type="button" onClick={() => {
           const menu = outline.current;
           if (!menu) return;

@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -2678,6 +2679,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
       {paymentSurface !== "toss" && getCurrentLoadingLocale() === "ko" && <div style={{width:"100%",maxWidth:540,margin:"24px auto",position:"relative",zIndex:1,textAlign:"left",color:"#463a31",background:"#eee7dc",borderRadius:12}}><CraftedProductDisclosure featureKey="karma-destiny-ai-consultation" summaryLabel="붉은 실 · 운명의 업 상담 상세 안내" /></div>}
       <section className="kdai-workspace">
         <form data-moonlit-form="" ref={focusStoryStart} id="karma-destiny-consultation" className="kdai-form kdai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
+          <MasterInputGuide service="karma" topicId="karma-destiny-ai"/>
           <div className="kdai-panel-title kdai-panel-title--split">
             <div>
               <CalendarDays size={18} />

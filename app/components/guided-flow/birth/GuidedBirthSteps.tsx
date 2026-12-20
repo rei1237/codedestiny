@@ -9,6 +9,7 @@ import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import { GuidedChoiceList } from '../GuidedFlowShell';
 import type { GuidedFlow, GuidedStep } from '../useGuidedFlow';
 import { useGuidedT } from '../useGuidedT';
+import { useLocale } from '@/lib/i18n/useT';
 import { formatBirthTime, maskBirthTimeInput, normalizeBirthTime } from '@/lib/birthTimeInput';
 import {
   BIRTH_CONFIRM, type BirthField, type BirthProfileSeed, type BirthStepsConfig, type DateParts, SIJIN,
@@ -56,6 +57,35 @@ export function guidedBirthCtaLabels(t: T): Record<string, string> {
 
 type StepProps = { flow: GuidedFlow; step: GuidedStep; options: GuidedBirthOptions };
 
+// 독립 입력창의 담당자만 표시한다. 소개 화면·저장된 프로필·계산 값에는 관여하지 않는다.
+// lib/fortune-landings.mjs의 담당자와 lib/cms/live-registry.mjs의 초상을 맞춘다. 사주·별빛 편지는 꽃돼지 연이.
+const birthGuides: Record<string, { name: string; image: string; date: string }> = {
+  'free-saju': { name: '연이', image: 'yeoni', date: '태어난 날에 담긴 오행의 흐름을 함께 살펴봐요.' },
+  'star-hug': { name: '연이', image: 'yeoni', date: '생일을 알려 주시면 별자리 이야기도 담을게요. 비워 두셔도 돼요.' },
+  astro: { name: '윤달', image: 'yun', date: '태어난 날의 하늘에서 별의 위치를 살펴볼게요.' },
+  vedic: { name: '윤달', image: 'yun', date: '태어난 날을 기준으로 인도식 별자리를 살펴볼게요.' },
+  sukuyo: { name: '서한비', image: 'hanbi', date: '태어난 날 달이 머문 자리를 찾아볼게요.' },
+  ziwei: { name: '무성', image: 'musung', date: '태어난 날을 바탕으로 열두 궁에 놓인 별을 살펴볼게요.' },
+};
+
+function BirthGuide({ prefix, field }: { prefix: string; field: string }) {
+  const locale = useLocale();
+  const guide = birthGuides[prefix];
+  if (locale !== 'ko' || (field !== 'date' && field !== 'gender')) return null;
+  const animal = prefix === 'animal-destiny';
+  if (!guide && !animal) return null;
+  const image = animal ? '/feature-details/assets/animal-destiny-catalog-320.webp'
+    : guide.image === 'yeoni' ? '/images/home/illustrated/yeoni-book-240.webp'
+    : `/images/master-profiles/avatars/${guide.image}.webp`;
+  const dateHint = animal ? '태어난 날을 바탕으로 나의 수호 동물을 찾아봐요.' : guide.date;
+  return <div className={styles.guide}>
+    <img src={image} width={52} height={52} alt="" />
+    <p><strong>{animal ? '운명의 동물 도감' : guide.name}</strong>
+      {field === 'date' ? dateHint : '마지막 확인 화면에서 다시 고를 수 있어요.'}
+    </p>
+  </div>;
+}
+
 /** 출생 단계면 그 화면, 아니면 null. */
 export function GuidedBirthStep({ flow, step, options }: StepProps) {
   const t = useGuidedT();
@@ -79,7 +109,10 @@ export function GuidedBirthStep({ flow, step, options }: StepProps) {
   else if (id === 'time') body = <TimeStep flow={flow} options={options} t={t} />;
   else if (id === 'place') body = options.placeMode === 'record' ? <PlaceRecordStep flow={flow} options={options} t={t} /> : <PlaceStep flow={flow} options={options} t={t} />;
   else body = <ConfirmStep flow={flow} options={options} t={t} />;
-  return <div className={styles.step}>{picker}{body}</div>;
+  return <div className={styles.step} data-birth-field={id}>
+    <BirthGuide prefix={options.idPrefix} field={id} />
+    {picker}{body}
+  </div>;
 }
 
 function ProfilePicker({ flow, options }: { flow: GuidedFlow; options: GuidedBirthOptions }) {

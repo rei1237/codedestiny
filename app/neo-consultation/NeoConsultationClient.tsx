@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
@@ -244,6 +245,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
           </>}
           {step === 1 && <>
             <label htmlFor="neo-email">회신 이메일</label><input id="neo-email" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required />
+            <MasterInputGuide service="neo-direct-strategy" topicId="neo-consultation"/>
             <fieldset data-moonlit-form=""><legend>나의 출생정보 <span>필수</span></legend><p id="neo-birth-help" className={styles.small}>풀이에 필요한 생년월일과 출생시간을 정확하게 입력해 주세요. 모든 질문에 같은 출생정보를 사용합니다.</p>
               <ProfilePicker disabled={busy} onSelect={seed=>{setDate(seed.birthDate || "");setTime(seed.birthTime || "");setCalendar(seed.calendarType || "solar");setLeapMonth(Boolean(seed.isLeapMonth));}} />
               <label htmlFor="neo-birth">생년월일</label><input id="neo-birth" type="text" inputMode="numeric" placeholder="YYYY-MM-DD" maxLength={10} value={date} onChange={e => setDate(maskBirthDateInput(e.target.value))} required aria-describedby="neo-birth-help" />

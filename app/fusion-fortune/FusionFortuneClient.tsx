@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
@@ -3165,6 +3166,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         <button className={styles.coreButton} type="button" onClick={() => coreDialogRef.current?.showModal()} aria-haspopup="dialog">{copy.coreButtonLabel}</button>
       </div>
       {<form data-moonlit-form="" id="fusion-form" ref={formRef} className={styles.form} onSubmit={event=>{if(price.confirm(event,pendingPaidRequest || status.nextAction === "login"))void submit(event);}} onInputCapture={() => { profileTouchedRef.current = true; }}>
+        <MasterInputGuide service="six-arts-fusion" topicId="fusion-fortune"/>
         <div className={styles.formIntro}>
           <h2>{copy.formIntroHeading}</h2>
           <p>{copy.formIntroDesc}</p>

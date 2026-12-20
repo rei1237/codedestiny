@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { focusStoryStart } from "@/app/consultations/story-start";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import {useTossExpertPrice} from "@/app/_lib/use-toss-expert-price";
@@ -2466,6 +2467,7 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
 
         <div className={styles.formLayout}>
           <form data-moonlit-form="" ref={focusStoryStart} onSubmit={event=>{if(price.confirm(event,Boolean(pendingGenerationRef.current)))void handleSubmit(event);}} id={FORM_ANCHOR_ID} className={styles.entryForm}>
+            <MasterInputGuide service="love-now" topicId="love-secret-ai"/>
             {!busy && resultUrl && paymentSurface !== "toss" && (
               <a href={resultUrl} className="mb-3 inline-flex min-h-12 items-center font-semibold underline underline-offset-4">
                 {pendingGenerationRef.current ? "작성 중인 상담 이어보기" : "지난 상담 결과 다시 보기"}

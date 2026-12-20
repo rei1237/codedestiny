@@ -9,15 +9,55 @@
 .nav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fv-accent);font-size:15px;font-weight:700}
 .nav a:first-child{margin-inline-end:auto}
 .nav a:focus-visible,.faq summary:focus-visible,.links a:focus-visible{outline:3px solid var(--fv-accent);outline-offset:2px}
-.header{display:flow-root;padding:20px 0}
-.cover{float:right;width:clamp(88px,27vw,120px);height:auto;aspect-ratio:1;object-fit:cover;margin:0 0 8px 12px;border-radius:16px}
+.header {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:24px 18px 18px;
+  margin:16px 0;
+  border-radius:24px;
+  background:linear-gradient(125deg,#2c203e,#41305a);
+  color:white;
+}
+.header .world {color:#f6d8b4;}
+.header .title {color:#fff;font-size:clamp(1.38rem,6vw,1.83rem);letter-spacing:-.045em;text-wrap:balance;}
+.header .hook {color:#fff4ed;font-size:.98rem;}
+.header .narrator {color:#eadcf6;font-weight:600;}
+.header :is(.world,.title,.hook,.narrator) {max-width:60%;text-shadow:0 1px 4px #23193566;}
+.themes {display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}
+.themes li {border:1px solid #ffffff4a;background:#261b3bde;color:#fff5ea;border-radius:18px;font-size:.825rem;font-weight:600;line-height:1.4;padding:6px 10px;letter-spacing:-.025em}
+@media(max-width:350px) {
+  .header {padding:18px 14px 14px;}
+  .header .title {font-size:1.29rem;}
+}
+.header .cover {
+  position:absolute;inset:0 0 0 auto;z-index:-1;width:55%;height:100%;
+  object-fit:cover;object-position:54% center;
+  mask-image:linear-gradient(to right,transparent,#0004 22%,black 55%);
+}
 .world{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--fv-accent)}
 .title{margin:4px 0 0;font-size:26px;line-height:1.35;font-weight:800}
 .hook{margin:8px 0 0;font-size:16px;color:var(--fv-ink)}
 .narrator{margin:10px 0 0;font-size:14px;color:var(--fv-muted)}
 .card{margin:0 0 12px;padding:16px;border:1px solid var(--fv-line);border-radius:16px;background:var(--fv-card)}
 .blockTitle{display:block;margin:0 0 10px;padding:0;font-size:16px;font-weight:800;color:var(--fv-ink)}
-.summary{margin:0 0 12px;padding:0 0 0 18px;display:grid;gap:4px;font-size:15px}
+.summary{margin:0 0 16px;padding:0;display:grid;gap:10px;font-size:15px;list-style:none;counter-reset:steps}
+.summary li {display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:baseline;counter-increment:steps}
+.summary li::before {content:counter(steps);background:var(--fv-soft);color:#593889;border-radius:50%;text-align:center;font-size:13px;line-height:24px;font-weight:750}
+.summary li:nth-child(2){font-weight:750}
+.page .card {border-color:#eae1ed;border-radius:20px;margin-bottom:16px;padding:clamp(14px,4vw,22px)}
+.page .blockTitle {font-size:1.12rem;letter-spacing:-.035em}
+.page .segmentSmall button {flex:1 1 4rem;border-radius:14px;min-height:50px;padding:8px 6px;font-weight:650}
+.page .segmentSmall button[aria-checked=true] {box-shadow:inset 0 0 0 1px var(--fv-accent);color:#563281;}
+.page .field {color:var(--fv-ink);font-size:.94rem;gap:7px;margin-bottom:16px}
+.page .field input,.page .question textarea {border-radius:14px;background:#fdfbff;border-color:#c3b9d0;min-height:52px}
+.page .person {margin-top:14px}
+.page .person + .person {margin-top:30px}
+.page .startBar {background:#faf9f7f7;box-shadow:0 -6px 24px #2b1a3b0a;}
+.page .startButton {background:linear-gradient(105deg,#6946a3,#593883);border-radius:16px;box-shadow:0 4px 12px #59388322;}
+.page .startButton:active {filter:brightness(.9)}
+.page .ctaNote a {color:#57358c;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.page :global(#flowv2-tea-cup) {scroll-margin-top:36px}
 .segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .segment button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:10px 12px;border:1.5px solid var(--fv-control);border-radius:12px;background:var(--fv-card);color:var(--fv-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .segment button strong{font-size:17px}

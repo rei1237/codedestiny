@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { focusStoryStart, isStoryStart } from "@/app/consultations/story-start";
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import {hasPlayingSoundtrack,registerSoundtrack} from '@/lib/soundtrack-session';
@@ -2398,6 +2399,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
       <>
 
       <form data-moonlit-form="" ref={focusStoryStart} id="neo-operation-command-deck" className={styles.commandDeck} data-entered="true" onSubmit={handleSubmit}>
+        <MasterInputGuide service="neo-direct-strategy" topicId="neo-operation-room"/>
         <NeoWarRoomAssetImage
           asset={neoWarRoomAssets.decor.asset1}
           alt=""

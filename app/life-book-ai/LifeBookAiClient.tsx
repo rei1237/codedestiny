@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { focusStoryStart } from "@/app/consultations/story-start";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
@@ -1952,6 +1953,7 @@ export default function LifeBookAiClient({ paymentNotice, paymentSurface = "web"
               <ExpertValueCards theme="lifeBook" points={[{ title: "타고난 기질", description: "생년월일과 질문을 바탕으로 반복되는 선택의 결을 정리합니다." }, { title: "삶의 장면", description: "일·관계·회복의 흐름을 한 권의 목차처럼 연결해 봅니다." }, { title: "다음 장면", description: "지금 할 수 있는 작고 현실적인 다음 선택을 남깁니다." }]} />
             </div>
             <form data-moonlit-form="" ref={focusStoryStart} id="life-book-form" onSubmit={submit} className={intro.bookForm}>
+              <MasterInputGuide service="life-golden-map" topicId="life-book-ai"/>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 basis-full">
                   <h2 className="mt-1 text-2xl font-normal text-[color:var(--cd-yun-moon-ink)]">{copy.formHeading}</h2>

@@ -7,6 +7,8 @@
 // 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import MasterInputGuide from '@/app/components/MasterInputGuide';
+import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
 import type { ProductGuide } from './product-guide';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
@@ -112,7 +114,7 @@ function PersonFields({ title, hint, person, onChange, withPicker }: {
       <label className={styles.check}><input type="checkbox" checked={Boolean(person.timeUnknown)}
         onChange={(e) => set({ timeUnknown: e.target.checked, ...(e.target.checked ? { birthTime: '' } : {}) })}/>{C.timeUnknown}</label>
     </div>
-    <p className={styles.groupLabel} id={`${id}-gender`}>{C.gender}</p>
+    <p className={styles.groupLabel} id={`${id}-gender`}>{C.gender} · {title}</p>
     <div role="radiogroup" aria-labelledby={`${id}-gender`} className={styles.segmentSmall}>
       {([['female', C.female], ['male', C.male]] as const).map(([value, label]) =>
         <button key={value} type="button" role="radio" aria-checked={person.gender === value} onClick={() => set({ gender: value })}>{label}</button>)}
@@ -139,6 +141,7 @@ export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: s
   const questionId = useId();
   const narrator = item.narrator ? C.narrators[item.narrator] : item.host ? C.hosts[item.host] : '';
   const examples = FLOW_V2_QUESTION_EXAMPLES[item.id] || [];
+  const themes = (exploreTopics as Record<string, string[]>)[item.id] || [];
   const depthLabel = depth === 'deep' && item.deep ? t(item.deep.labelKey) : C.baseLabel;
   const teaCup = needsTeaCup(item, depth);
   const cupId = teaCupId(draft.cupId);
@@ -202,13 +205,16 @@ export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: s
       <h1 className={styles.title}>{t(item.titleKey)}</h1>
       {t(item.hookKey) && <p className={styles.hook}>{t(item.hookKey)}</p>}
       {narrator && <p className={styles.narrator}>{C.narratorPrefix} · {narrator}</p>}
+      {themes.length > 0 && <ul className={styles.themes} aria-label="풀이 주제">
+        {themes.map(topic => <li key={topic}>{topic}</li>)}
+      </ul>}
     </header>
 
     <section className={styles.card} aria-labelledby="flowv2-delivery">
       <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>
       <ul className={styles.summary}>
         <li>{inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
-        <li>{depthLabel} · {won(price)}</li>
+        <li aria-live="polite">{depthLabel} · {won(price)}</li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
       {guide.topics?.length ? <details className={styles.faq}>
@@ -236,7 +242,9 @@ export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: s
       </div>
     </section>}
 
-    {!inputAtDestination && <section className={styles.card}>
+    {inputAtDestination && <MasterInputGuide service={item.id} image={guide.image}/>}
+    {!inputAtDestination && <section className={styles.card} aria-label="상담 정보">
+      <MasterInputGuide service={item.id} image={guide.image}/>
       {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>
         <p className={styles.groupLabel}>{C.teaCupHint}</p>
@@ -274,7 +282,9 @@ export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: s
         <strong>{C.resumeTitle}</strong><p>{C.resumeBody}</p></div>}
       {resume === 'expired' && <p className={styles.resume} role="status" data-flow-v2-resume="expired">{C.resumeExpired}</p>}
       {authNotice && <p className={styles.authNotice} role="alert" data-flow-v2-auth-retry>{authNotice}</p>}
-      <p className={styles.ctaNote} id="flowv2-cta-note" role={blocked ? 'status' : undefined}>{blocked || C.ctaNote}</p>
+      <p className={styles.ctaNote} id="flowv2-cta-note" role={blocked ? 'status' : undefined}>
+        {blocked ? <a href="#flowv2-tea-cup">{blocked}</a> : C.ctaNote}
+      </p>
       <button ref={ctaRef} type="button" className={styles.startButton} disabled={busy || Boolean(blocked)} aria-describedby="flowv2-cta-note"
         onClick={() => { void onStart(); }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>
     </div>

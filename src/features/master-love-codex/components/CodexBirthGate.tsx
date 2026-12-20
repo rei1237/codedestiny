@@ -1,4 +1,5 @@
 "use client";
+import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { focusStoryStart } from "@/app/consultations/story-start";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
@@ -179,6 +180,7 @@ export default function CodexBirthGate({
           <p className={`${styles.numeral} text-[0.6875rem]`} style={{ letterSpacing: "0.28em", color: "var(--codex-gold-dim)" }}>
             THE FIRST PAGE
           </p>
+          <MasterInputGuide service="love-pattern" topicId="master-love-codex"/>
           <h2 className={`${styles.chapterTitle} mt-4`}>{copy.birthGateTitle}</h2>
           <p className="mt-5 max-w-[38ch] leading-8" style={{ fontSize: "var(--codex-caption)", color: "var(--codex-ink-text-muted)" }}>
             {copy.birthGateDesc}
