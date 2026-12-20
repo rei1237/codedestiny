@@ -43,12 +43,12 @@ test('the first visit and return menu both offer meditation, music and the origi
  const {renderToStaticMarkup}=await import('react-dom/server');
  const {createRequire}=await import('node:module');
  const require=createRequire(import.meta.url);
- const module={exports:{}};
+ const menuExports={};
  const source=read('app/moonlit-lotus/_components/FeatureMenu.tsx');
  const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
- new Function('require','exports',outputText)(id=>id.endsWith('.css')?{default:{}}:require(id),module.exports);
+ new Function('require','exports',outputText)(id=>id.endsWith('.css')?{default:{}}:require(id),menuExports);
  for(const tour of ['enter',null]){
-  const html=renderToStaticMarkup(createElement(module.exports.default,{tour,greeting:'마당'}));
+  const html=renderToStaticMarkup(createElement(menuExports.default,{tour,greeting:'마당'}));
   for(const id of ['meditation','music','prayer','bow','beads','records'])assert.ok(html.includes('data-moonlit-feature="'+id+'"'));
  }
 });
