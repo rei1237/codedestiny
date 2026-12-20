@@ -33,10 +33,16 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
       $or:[...['paymentId','passEvidenceId','moonstoneLedgerId','packEntitlementId'].map(key=>({[key]:{$exists:true,$nin:[null,'']}})),
         {accessMethod:'TOSS_IAP',paymentClaimOrderId:{$type:'string',$ne:''}},
         {accessMethod:'PER_USE',perUseSource:{$in:['payment','point','ledger']},perUseEvidenceId:{$type:'string',$ne:''}}] };
-    const finalField = {'new-year':'llmMeta.sections.0.text','life-book':'llmMeta.reportJson.chapters.0.content',codex:'chapters.0',fusion:'result.finalVerdict'}[p.id];
+    const finalField = {'life-book':'llmMeta.reportJson.chapters.0.content',codex:'chapters.0',fusion:'result.finalVerdict'}[p.id];
     const variant = p.id === 'life-book' ? {featureKey:{$in:[null,'life-book-ai-consultation']},consultationType:{$ne:'lifeFortune'},'llmMeta.input.consultationType':{$ne:'lifeFortune'}} :
       p.id === 'fusion' ? {stage:{$ne:1}, 'result.expertMeta.complete':{$ne:false}} : {};
-    return { ...common, ...variant, [finalField]:{$ne:null}, status:'completed', id:{$type:'string',$ne:''}, refundStatus:{$nin:['refunded','pending']},
+    // The customer reader accepts the final structured sections and older
+    // completed reports stored as a single assistant answer.
+    const finalBody = p.id==='new-year' ? {$or:[
+      {'llmMeta.sections':{$elemMatch:{text:{$type:'string',$ne:''}}}},
+      {messages:{$elemMatch:{role:'assistant',content:{$type:'string',$ne:''}}}}
+    ]} : {[finalField]:{$ne:null}};
+    return { ...common, ...variant, ...finalBody, status:'completed', id:{$type:'string',$ne:''}, refundStatus:{$nin:['refunded','pending']},
       'billingRefund.refundedAt':null, 'passRefund.refundedAt':null,
       accessType:{$in:['paid','pass','monthly_credit','membership_credit','subscription','toss']},
       'llmMeta.deliveryRefund':null, $and:[sourceCondition(recordService(p.id))] };
@@ -60,10 +66,17 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const yn = p.brand === 'yn';
     const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters','chapterAttempts'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
+    if (p.id==='new-year') paths.push('messages.role','messages.content');
     if (!yn) paths.push('deliveryMeta.locale','llmMeta.resumeBody.locale','llmMeta.input.locale');
     if (p.id === 'new-year' || p.id === 'life-book') paths.push('llmMeta.model');
     const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)},...(owner ? [{userId:owner}] : []),...(version ? [{updatedAt:version}] : [])]},{projection:fields(...paths,...privateReviewPaths),maxTimeMS:5000});
     if (!row) return null;
+    if (p.id==='new-year' && Array.isArray(row.messages)) {
+      // User input is available exclusively to the masking checks.
+      const questions=row.messages.filter(m=>m?.role==='user').map(m=>m.content);
+      if (questions.some(text=>typeof text!=='string')) return null;
+      row.consultation={...row.consultation,questions:[...(row.consultation?.questions || []),...questions]};
+    }
     if (!yn) {
       const feature = row.featureKey || (p.id === 'codex' && row.mode === 'compat' ? 'master-love-codex-compat' : recordService(p.id).featureKey);
       if (await revoked(row.userId,feature,row)) return null;

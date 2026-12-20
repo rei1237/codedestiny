@@ -498,3 +498,70 @@ test('delivery click is evidence of an opening request only after this buyer’s
   assert.equal(denied.timeline.some(e=>e.action.includes('결과 열기 요청')),false);
   assert.equal(conn.writes.length,0);
 });
+
+test('new-year purchase detail reads final structured and legacy reports through the real store and masks the same buyer',async()=>{
+  const {reviewStore}=await import('../../worker/lib/result-review-store.js');
+  const raw={...row,_id:new mongoose.Types.ObjectId(row._id),birthInfo:{name:'가상회원'},topic:'올해 운세'};
+  const answer='가상회원의 올해 운세를 확인해요.';
+  const replies=[{role:'user',content:raw.topic},{role:'assistant',content:answer}];
+  async function inspect(fields,mask=null,overrides={}) {
+    const record={...raw,...fields};
+    const conn=repairDb(record);
+    const db=conn.db;
+    const source=models.NewYearAiConsultation.collection.collectionName;
+    const realCollection=db.collection;
+    db.collection=name=>{
+      const col=realCollection(name);
+      const original=col.findOne;
+      col.findOne=async(q,options)=>{
+        if (name==='result_review_masks') return mask;
+        if (name===source && q.$and?.[0]?.createdAt?.$type==='date') {
+          // sift calls the Mongo date constructor "timestamp".
+          q.$and[0].createdAt.$type='timestamp';
+          assert.equal(options.projection['messages.content'],1);
+          assert.equal(options.projection['llmMeta.sections'],1);
+          assert.equal(options.projection['llmMeta.savedSections'],undefined);
+          assert.equal(options.projection['birthInfo.name'],1);
+          assert.equal(options.projection.topic,1);
+          const found=await original(q);
+          return found ? {...found} : null;
+        }
+        return original(q);
+      };
+      return col;
+    };
+    const deps={open:async()=>({db}),audit:async()=>{},findPurchase:async()=>{
+      const m=await findPurchase(db,payment.id);
+      return {...m,row:{...m.row,...overrides}};
+    },revoked:async()=>false,reviewStore:()=>reviewStore(db,async()=>false)};
+    const res=await runReview(request('purchase?id='+payment.id),env,actor,deps);
+    assert.equal(res.status,200);
+    assert.equal(conn.writes.length,0);
+    return res.json();
+  }
+  for (const fields of [
+    {llmMeta:{sections:[{key:'overview',label:'첫 장',text:answer}]},messages:replies},
+    {llmMeta:{sections:[{key:'overview',text:answer}]}},
+    {llmMeta:{sections:[]},messages:replies},
+    {messages:replies},
+    {llmMeta:{sections:[{text:''}],savedSections:[{text:'미완성 초안'}]},messages:replies}
+  ]) {
+    const result=await inspect(fields);
+    assert.equal(result.access,'열람 가능');
+    assert.equal(result.reason,null);
+    assert.equal(result.chapters[0].paragraphs[0],'[가림]의 [가림]를 확인해요.');
+    assert.doesNotMatch(JSON.stringify(result),/가상회원|미완성 초안/);
+  }
+  const hidden=await inspect({messages:[{role:'user',content:'친구와 함께 이사했어요.'},replies[1]]});
+  assert.equal(hidden.reason,'privacy');
+  assert.equal(hidden.chapters,null);
+  for (const decision of [{approved:false},{approved:true,version:1,digest:'outdated',masks:[]}]){
+    assert.equal((await inspect({messages:replies},decision)).reason,'privacy');
+  }
+  for (const change of [{userId:actor.userId},{updatedAt:new Date(+at+1)}]){
+    const denied=await inspect({messages:replies},null,change);
+    assert.equal(denied.reason,'unavailable');
+    assert.equal(denied.chapters,null);
+  }
+  assert.equal((await inspect({messages:[replies[0]],llmMeta:{savedSections:[{text:'진행 중'}]}})).chapters,null);
+});

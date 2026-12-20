@@ -21,7 +21,17 @@ export function reviewChapters(product, row) {
       if (typeof row.snapshot.product?.name === 'string') entries.unshift({title:row.snapshot.product.name,paragraphs:[]});
       return entries;
     }
-    if (product.id === 'new-year') return row.llmMeta.sections.map(s => chapter(s.label, s.text));
+    if (product.id === 'new-year') {
+      const stored = Array.isArray(row.llmMeta?.sections) ? row.llmMeta.sections : [];
+      const valid = stored.filter(s=>typeof s?.text==='string' && s.text.trim() && s.ok!==false && !s.truncated);
+      if (valid.length && valid.length===stored.length) return valid.map(s=>chapter(typeof s.label==='string' ? s.label : '',s.text));
+      // Never expose savedSections, intermediate generations, questions, or a
+      // partially extracted report. Only the final customer answer is allowed.
+      const answers = (row.messages || []).filter(m=>m?.role==='assistant');
+      const text = answers.length===1 && answers[0].content;
+      if (typeof text!=='string' || !text.trim() || /^\s*[{[]/.test(text)) return null;
+      return [chapter('',text)];
+    }
     if (product.id === 'codex') return [...row.chapters].sort((a,b) => a.order - b.order).map(c => chapter(c.title, c.body || c.content));
     if (product.id === 'life-book') {
       const report = row.llmMeta.reportJson, core = report.coreSummary;

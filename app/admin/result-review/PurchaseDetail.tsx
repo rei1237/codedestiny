@@ -11,9 +11,17 @@ const tabs = ["고객 화면으로 보기","전체 상담 내용","챕터별 검
 const statuses = ["미검수","검수 중","검수 완료","추가 확인 필요","내용 누락","결과 품질 문제","고객 열람 문제","복구 필요","복구 완료"];
 type Change = {type:"recover"|"notify"; label:string; impact:string; action?:string};
 
+function readingNotice(row:Statement) {
+  if (row.reason==="privacy") return "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다. 별도 마스킹 검토가 필요합니다.";
+  if (row.access==="열람 가능" && row.storage==="저장 완료") {
+    return "고객 열람 권한과 결과 저장은 확인했습니다. 검수함에서 본문을 표시할 수 없습니다. 이 안내만으로 결과를 다시 생성하지 마세요.";
+  }
+  return "검수할 본문을 확인하지 못했습니다. 생성 상태와 처리 이력을 확인해 주세요.";
+}
+
 function Reading({row,preview}:{row:Statement;preview:boolean}) {
   if (row.reason || !row.chapters?.length) return <p role="status">
-    {row.reason==="privacy" ? "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "안전하게 열람할 수 있는 저장 본문이 없습니다. 생성 상태를 확인해 주세요."}
+    {readingNotice(row)}
   </p>;
   return <>
     <p className="text-sm text-[var(--cd-adm-ink-quiet)]">
@@ -148,7 +156,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
     return <AdminRequestError status={expired ?? 401} retry={reload} review mutation={failure!=null}/>;
   }
   if (row && (row.id!==id || !row.version)) return <AdminRequestError status={502} retry={reload} review/>;
-  return <main data-private data-clarity-mask="true" className="cd-review mx-auto max-w-6xl flex flex-col gap-5 p-4 md:p-7">
+  return <main lang="ko" translate="no" data-private data-clarity-mask="true" className="cd-review mx-auto max-w-6xl flex flex-col gap-5 p-4 md:p-7">
     <div className="flex flex-wrap justify-between gap-2">
       <button className={adminButton()} disabled={busy} onClick={close}>구매 목록으로</button>
       <button className={adminButton()} disabled={busy} onClick={reload}>복구 상태 다시 확인</button>
@@ -203,8 +211,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
               <p className="text-sm">고객 열람 기록 · {row.viewed || "열람 여부 미확인"}</p>
               {!row.reason && row.chapters?.length ? <button className={adminButton("primary")}
                 onClick={()=>select(0)}>저장된 결과 다시 읽기</button> :
-                <p>{row.reason==="privacy" ? "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." :
-                  "열람할 수 있는 본문이 없습니다. 처리 이력을 확인한 뒤 복구 상태를 다시 확인하세요."}</p>}
+                <p>{readingNotice(row)}</p>}
             </div>}
             {review && <button className={adminButton()} onClick={()=>select(5)}>검수 상태와 메모 남기기</button>}
             {recovery && failure==null && !busy && <CustomerNotice row={row} ask={ask}/>}

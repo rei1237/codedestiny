@@ -242,7 +242,14 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await page.getByText(/고객용 열람 경로를 확인할 수 없어/).waitFor();
         assert.equal(await page.getByRole("button",{name:"안내 이메일 발송"}).count(),0);
         await click("고객 화면으로 보기");
-        await page.getByText(/개인정보를 안전하게 가릴 수 없어/).waitFor();
+        await page.getByText(/개인정보를 안전하게 가릴 수 없어.*별도 마스킹 검토/).waitFor();
+        assert.equal(await page.locator('main.cd-review[translate=no][lang=ko]').count(),1);
+        detail.reason="unavailable";
+        detail.access="열람 가능";
+        detail.storage="저장 완료";
+        await click("복구 상태 다시 확인");
+        await click("고객 화면으로 보기");
+        await page.getByText(/고객 열람 권한과 결과 저장은 확인했습니다/).waitFor();
         assert.equal(page.frames().filter(f=>f.url()==="about:srcdoc").length,0);
         await click("구매 목록으로");
         await page.getByRole("button",{name:/상세보기/}).waitFor();

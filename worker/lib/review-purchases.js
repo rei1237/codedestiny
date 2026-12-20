@@ -93,6 +93,12 @@ const bodyBySource = {
 function shape(source) {
   const manifest = ['yn','chat-consultation'].includes(source.id) ? 'snapshot.manifest' : 'chapterManifest';
   const assistant = ['astrology','vedic','ziwei','sukuyo-compat'].includes(source.id);
+  const hasAnswer = {$gt:[{$size:{$filter:{input:{$cond:[{$isArray:'$messages'},'$messages',[]]},as:'reply',
+    cond:{$and:[{$eq:['$$reply.role','assistant']},{$eq:[{$type:'$$reply.content'},'string']},{$ne:['$$reply.content','']}]}}}},0]};
+  const hasNewYearBody = {$or:[hasAnswer,{$gt:[{$size:{$filter:{
+    input:{$cond:[{$isArray:'$llmMeta.sections'},'$llmMeta.sections',[]]},as:'part',
+    cond:{$and:[{$eq:[{$type:'$$part.text'},'string']},{$ne:['$$part.text','']},{$ne:['$$part.ok',false]},{$ne:['$$part.truncated',true]}]}
+  }}},0]}]};
   const body = bodyBySource[source.id] || ['result','llmMeta.sections','llmMeta.reportJson','sections','chapters','report','resultText'];
   return {...keys([...paths,'userId','featureId','featureKey','state','status','premiumStatus','llmMeta.completedAt','generatedAt','generationError.code','generationError.at','llmMeta.retryable.settledAt','llmMeta.retryable.refundRequestedAt','generationStatus','deliveryStatus',
     'stage','mode','accessMethod','perUseSource','accessType','accessSource','persona','createdAt','updatedAt','completedAt','deletedAt','revokedAt','refundedAt','refundLock','refundRequestedAt','removedAt','erasedAt','archivedAt','anonymizedAt','withdrawnAt',
@@ -103,8 +109,7 @@ function shape(source) {
     actual:size(source.id === 'saju-compat-premium' ? 'result.chapters' : 'chapters'),
     incomplete:{$or:[{$eq:['$result.expertMeta.complete',false]},{$eq:['$storageStatus','failed']}]},
     storageFailed:{$eq:['$storageStatus','failed']},
-    hasBody:assistant ? {$gt:[{$size:{$filter:{input:{$cond:[{$isArray:'$messages'},'$messages',[]]},as:'reply',
-      cond:{$and:[{$eq:['$$reply.role','assistant']},{$eq:[{$type:'$$reply.content'},'string']},{$ne:['$$reply.content','']}]}}}},0]} :
+    hasBody:source.id==='new-year' ? hasNewYearBody : assistant ? hasAnswer :
       {$or:body.map(p=>({$cond:[{$isArray:'$'+p},{$gt:[size(p),0]},{$and:[has(p),{$ne:['$'+p,'']},{$ne:['$'+p,{}]}]}]}))}};
 }
 const read = (db,name,query,projection,limit=500) => db.collection(name).find(query,{projection,maxTimeMS:4000}).limit(limit).toArray();
