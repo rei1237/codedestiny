@@ -83,7 +83,10 @@ try {
     await openComparison();
     await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
     await expect(page.locator('[data-yh-concern]')).toHaveCount(HOME_CATEGORIES.length + 1);
-    await expect(page.locator('a[href="/ggulggul/#homeStoryTitle"]')).toHaveCount(1);
+    const stories=page.locator('a.yh-story-door[href="#homeStoryTitle"]');
+    await expect(stories).toHaveCount(1);
+    await expect(page.locator('#homeStoryTitle')).toHaveCount(1);
+    assert.equal(await stories.evaluate(a => new URL(a.href).pathname), '/ggulggul/');
     const signatureCards = page.locator(':is(#cdSignatureConsult, #cdAllFortunesRoot .yh-more-consults) :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
     await expect(signatureCards).toHaveCount(6);
     const signatureDestinations = await signatureCards.evaluateAll(cards => cards.map(card => ({
