@@ -1,0 +1,73 @@
+---
+status: in-progress
+updated: 2026-12-20
+next: 아래 "남은 작업" 1번 그림 다듬기부터 한다(숙요 화풍은 사용자에게 먼저 묻는다)
+---
+
+# 기본 운세 웹툰 6편 v2 — 남은 다듬기
+
+## 왜
+
+2026-12-20 사용자 요청 「이야기 › 웹툰으로 배우는 여섯 가지 운세」 개편(카드 태그라인, 썸네일 6장, 웹툰 6편 8컷)은 끝나 운영에 나갔다.
+사용자 지시 원문: "남은 문제도 새 세션에 인수인계해서 수정하도록해줘". 이 문서는 개편 때 검수에서 통과는 했지만 경미하다고 적어 둔 결함과, 미리 있던 UI 결함을 고치는 일이다.
+
+## 지금 상태
+
+- main 반영과 운영 배포 완료: 31531d355f(썸네일), cf1b340513(콘티), 6599dd47d9(웹툰), 249ecba607(sitemap). 운영 배포는 0db71d857b(다른 세션의 통합 배포)에 실렸고, code-destiny.com/saju/guide/ 에서 새 편을 확인했다.
+- 콘티 정본: `docs/design/basic-fortune-webtoon-v2.md`. 데이터: `lib/brand/episodes/basic-{id}.mjs`. 컷: `public/images/master-episodes/basic-{id}/{01..08,cover}.webp`.
+- 생성 원본 PNG 57장과 스크립트는 `D:/CodeDestiny-Build/webtoon-v2-gen/` 에 있다. `png/{id}-{NN|cover}.png` 이고, 옛 컷과 표지는 git 이력에 있다.
+
+## 남은 작업
+
+1. [ ] 그림 다듬기 8건. 모두 visual-checker 가 "경미, 통과"로 판정한 것이다. 고칠 가치를 먼저 판단하고, 고치는 것만 다시 생성한다.
+   - ziwei-07: 위쪽 약 87px 가 거의 단색 띠다. 가방 색이 시트와 다르다.
+   - vedic-01: 위쪽 약 110px 가 비슷한 단색 띠다. → 두 건 모두 다시 생성하지 말고 원본 PNG 를 크롭해 다시 인코딩하는 것으로 충분할 수 있다.
+   - vedic-03: 아홉 행성 구슬 중 토성에 현대 천문식 고리가 있다.
+   - saju-06: 가지치기 장면인데 잘라야 할 가지가 여럿 남아 있다.
+   - saju-cover: 위쪽이 약간 붐빈다.
+   - tarot-01: 휴대폰 뒷면 카메라 모듈이 도드라진다.
+   - tarot-08: 프레임 밖 사람 손이 보인다.
+   - astrology-01: 훅 컷인데 '어색함'이 약하게 읽힌다.
+2. [ ] 숙요점 편 화풍 결정. 서한비 시트를 따라 어두운 고딕 반실사로 나왔고, 다른 5편의 부드러운 웹툰체와 다르다. 🔴 유지할지 다시 그릴지 사용자에게 묻는다.
+3. [ ] 홈 "이야기" 카드 줄의 미리 있던 결함 3건(Phase 1 화면 검수에서 발견):
+   - 360px 에서 가로로 넘길 수 있다는 신호가 없다.
+   - CTA '웹툰으로 알아보기' 가 두 줄로 꺾인다.
+   - 960px 에서 6장을 한 화면에 다 볼 수 없다.
+   위치: 생성기 `lib/marketing/home-consultation-picker.mjs`(basicStories), CSS `public/styles/home-funnel.css` 카드 줄, `public/styles/ggulggul-kit.css` `.gk-card__desc`. 생성물은 `node scripts/design/build-home-funnel.mjs` → `npm run sync:public`.
+4. [ ] 빈 폴더 `D:\Development\codedestiny-worktrees\story-webtoon-20261220-063107` 를 지운다(편집기가 잡고 있어 못 지웠다. 브랜치는 이미 지웠다).
+
+"됐다"의 판정 기준:
+- 고친 컷은 visual-checker 에 레퍼런스 시트와 함께 보내 PASS 를 받는다.
+- 홈 카드는 360·390·960px 캡처로 판정한다.
+- 가이드 6개에서 컷 이미지 로드 실패가 0이다. 닫힌 details 안의 moon-stories 이미지가 로드되지 않은 것은 정상이다.
+
+## 정본 예시
+
+- 컷 데이터 형식: `lib/brand/episodes/basic-saju.mjs`
+- 장 앵커: `app/components/webtoon/MasterEpisode.tsx:15-20`
+
+## 함정
+
+- 이미지 생성은 codex-image(gpt-image-2)로 한다. Higgsfield 는 쓰지 않는다(사용자 결정).
+- 생성 스크립트는 `D:/CodeDestiny-Build/webtoon-v2-gen/lib.sh` 다. `c <id> "<프롬프트>" <레퍼런스…>` 는 컷(1:1), `cv` 는 표지(2:3)다. 원본 png 가 이미 있으면 건너뛰므로, 다시 만들려면 먼저 옮겨 둔다.
+- `codex exec` 를 쓸 때 세 가지를 지킨다.
+  - `-m gpt-6-luna` 로 고정한다. 사용자 config 기본값 gpt-6.3-astra 는 model_not_found 다.
+  - 백그라운드에서는 `</dev/null` 이 없으면 stdin 을 기다리며 무한정 멈춘다.
+  - 병렬로 돌리면 결과 경로가 출력되지 않는 일이 잦다. 순차로 돌리고, 결과는 로그의 `session id` 로 `~/.codex/generated_images/<id>/*.png` 에서 회수한다.
+- WebP 변환은 `node D:/CodeDestiny-Build/webtoon-v2-gen/towebp.cjs <체크아웃> <id>` 로 한다. 해당 편 9장을 모두 다시 쓴다. 컷은 600² ≤60KB, 표지는 960×1440 ≤140KB 다.
+- 연이는 분홍 꽃돼지(인간형·한복 금지), 영냥이는 둥근 치비 고양이(인간형 금지)다. 손님 시트는 `D:/CodeDestiny-Build/손님 프로필 시트.png` 다.
+- 컷 수를 바꾸면 `__tests__/ui/reading-comics.test.mjs`·`scripts/verify-consultation-story-edits.mjs`(합계 194)와 장 앵커를 함께 고친다.
+- app/** 를 편집하면 `npm run sitemap:generate` 가 필요하다(sitemap drift).
+
+## 검증
+
+```
+npm run check:fast
+node --test __tests__/ui/reading-comics.test.mjs
+node scripts/verify-consultation-story-edits.mjs
+```
+
+## 모르는 것
+
+- 숙요 화풍(2번)은 사용자 결정 사항이다.
+- 3번의 카드 줄 개선 방향(넘김 신호 형태, 960 배치)은 정해진 기준이 없다. 큰 화면 개편이면 방향과 성공 기준을 먼저 공유한다.
