@@ -1409,6 +1409,15 @@ html:not([lang="ko"]) #cdHomeFunnel .gk-rail--feature > [data-yeoni-beauty-entry
 /* 9 이야기 카드 아래 '볼 수 있는 풀이': 가이드 장별 링크를 접힌 목록으로 둔다(카드 안에 링크를 겹치지 않는다) */
 /* 카드 줄(1행)과 목록 줄(2행)을 나눈다: 한 카드의 목록을 펼쳐도 옆 카드는 늘어나지 않고, 카드 높이는 서로 맞춘다 */
 #cdHomeFunnel .gk-home-stories .gk-rail { grid-template-rows: auto auto; align-items: start; }
+/* 모바일: 카드를 줄 너비의 60%로 키워 둘째 카드가 가장자리에서 잘려 보이게 한다(옆으로 넘길 수 있다는 신호). 9.5rem 아래로 줄면 CTA 가 두 줄로 꺾인다 */
+#cdHomeFunnel .gk-home-stories .gk-rail { grid-auto-columns: max(9.5rem, 60%); } /* minmax 의 % 상한은 넘치는 줄에서 남는 폭이 없어 늘어나지 않는다 */
+/* 넓은 화면: 여섯 장이 한 줄에 들어갈 폭(1180px)이 되기 전까지는 3장×2줄로 넘김 없이 다 보여 준다 */
+@media (min-width: 768px) {
+  #cdHomeFunnel .gk-home-stories .gk-rail { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+}
+@media (min-width: 1180px) {
+  #cdHomeFunnel .gk-home-stories .gk-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 #cdHomeFunnel .gk-home-stories .gk-rail > .gk-home-stories__item { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: var(--cd-sp-xs); }
 #cdHomeFunnel .gk-home-stories .gk-rail > .gk-home-stories__item > .gk-card { align-self: stretch; }
 #cdHomeFunnel .gk-home-stories .gk-card__action { word-break: keep-all; } /* 좁은 카드에서 '알아보/기'처럼 한 글자만 넘어가지 않게 낱말 단위로 줄을 바꾼다 */
