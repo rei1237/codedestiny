@@ -254,7 +254,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
               <label htmlFor="neo-time">출생시간</label><BirthTimeInput id="neo-time"  value={time} onChange={e => setTime(e.target.value)} required aria-describedby="neo-time-help" /><p id="neo-time-help" className={styles.small}>오전·오후와 시·분을 확인해 주세요. 출생시간을 입력해야 결제할 수 있어요.</p>
             </fieldset>
             <label className={styles.check}><input type="checkbox" checked={partnerEnabled} onChange={e => setPartnerEnabled(e.target.checked)} />상대방의 사주·궁합을 함께 살펴볼게요</label>
-            {partnerEnabled && <fieldset><legend>상대방 출생정보</legend><p className={styles.small}>제공할 권한이 있는 정보만 입력해 주세요. 출생시간을 모르면 그에 따라 달라지는 해석은 제한됩니다.</p>
+            {partnerEnabled && <fieldset data-moonlit-form=""><legend>상대방 출생정보</legend><p className={styles.small}>제공할 권한이 있는 정보만 입력해 주세요. 출생시간을 모르면 그에 따라 달라지는 해석은 제한됩니다.</p>
               <label htmlFor="neo-partner-birth">상대방 생년월일</label><input id="neo-partner-birth" inputMode="numeric" placeholder="YYYY-MM-DD" maxLength={10} value={partnerDate} onChange={e => setPartnerDate(maskBirthDateInput(e.target.value))} />
               <label htmlFor="neo-partner-calendar">달력 구분</label><select id="neo-partner-calendar" value={partnerCalendar} onChange={e => setPartnerCalendar(e.target.value)}><option value="solar">양력</option><option value="lunar">음력</option></select>
               {partnerCalendar === "lunar" && <label className={styles.check}><input type="checkbox" checked={partnerLeap} onChange={e => setPartnerLeap(e.target.checked)} />윤달이에요</label>}

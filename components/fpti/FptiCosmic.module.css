@@ -166,6 +166,20 @@
   box-shadow: 0 0 0 1px rgba(125, 211, 252, 0.22), 0 0 18px rgba(56, 189, 248, 0.18);
 }
 
+.optionCard:focus-visible {
+  outline: 2px solid #e9d5ff;
+  outline-offset: 3px;
+}
+
+.choiceMark {
+  margin-inline-end: 4px;
+  color: #f9df99;
+}
+
+.inputShell[type="time"] {
+  color-scheme: dark;
+}
+
 .optionCardActive {
   border-color: rgba(246, 211, 101, 0.72);
   background: rgba(19, 32, 69, 0.82);

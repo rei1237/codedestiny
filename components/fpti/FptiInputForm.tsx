@@ -8,16 +8,16 @@ import styles from "./FptiCosmic.module.css";
 
 const FPTI_INPUT_FORM_TEXT_TRANSLATIONS = {
   ko: {
-    title: "출생 정보 입력",
-    subtitle: "입력이 완료되면 별자리 성향 관측이 자동으로 시작됩니다.",
-    autoMode: "입력 감지 자동 모드",
-    statusRunning: "성향 관측 진행 중",
-    statusReady: "자동 관측 준비 완료",
-    statusWaiting: "필수 입력 대기 중",
-    nameLabel: "이름 또는 닉네임",
+    title: "내 사주에 담긴 매력은?",
+    subtitle: "생년월일과 시간 정보를 채우면 성향 분석이 자동으로 시작돼요.",
+    autoMode: "사주 FPTI",
+    statusRunning: "성향을 읽는 중",
+    statusReady: "입력 완료",
+    statusWaiting: "출생 정보 입력",
+    nameLabel: "이름 또는 닉네임 (선택)",
     namePlaceholder: "예: 홍길동",
     genderLabel: "성별 (선택)",
-    genderOther: "선택 안함",
+    genderOther: "미선택",
     genderMale: "남성",
     genderFemale: "여성",
     birthDateLabel: "생년월일",
@@ -28,8 +28,8 @@ const FPTI_INPUT_FORM_TEXT_TRANSLATIONS = {
     birthTimeLabel: "태어난 시간",
     birthRegionLabel: "태어난 지역 (선택)",
     birthRegionPlaceholder: "예: 서울",
-    timeUnknownLabel: "태어난 시간을 모름 (시주 제외)",
-    timeUnknownNotice: "태어난 시간을 모르면 일부 분석은 간략화되며, 결과의 세부 해석 폭이 줄어들 수 있습니다.",
+    timeUnknownLabel: "태어난 시간을 몰라요",
+    timeUnknownNotice: "태어난 시간은 빼고 생년월일로 읽어요. 시간에 따라 달라지는 해석은 간략해져요.",
     submitBusy: "관측 중...",
     submitIdle: "운명 성향 분석 시작",
     footerHelp: "기본 결과 후 심층 리포트에서 챕터별 상세 해석을 확인할 수 있습니다.",
@@ -167,7 +167,7 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
     onChange({ ...value, [key]: next });
   };
 
-  const fieldClass = `${styles.inputShell} h-12 w-full rounded-2xl px-4 text-[15px]`;
+  const fieldClass = `${styles.inputShell} h-12 w-full rounded-2xl px-4 text-base`;
   const genderOptions = [
     { value: "OTHER", label: copy.genderOther },
     { value: "M", label: copy.genderMale },
@@ -191,13 +191,13 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
       <div className={`${styles.starLayerSoft} absolute inset-0`} aria-hidden />
 
       <div className="relative mb-4">
-        <h2 className="text-xl font-semibold text-[#f8fbff]">{copy.title}</h2>
-        <p className="mt-1 text-sm text-[#d8d5ff]">{copy.subtitle}</p>
+        <h2 className="text-xl font-semibold text-[#f8fbff] [text-wrap:balance] [word-break:keep-all]">{copy.title}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#d8d5ff]">{copy.subtitle}</p>
       </div>
 
       <div className="relative mb-4 flex flex-wrap gap-2 text-xs">
         <span className={`${styles.autoBadge} rounded-full px-3 py-1 text-violet-100`}>{copy.autoMode}</span>
-        <span className="rounded-full border border-indigo-200/35 bg-indigo-500/20 px-3 py-1 text-indigo-100">
+        <span role="status" className="rounded-full border border-indigo-200/35 bg-indigo-500/20 px-3 py-1 text-indigo-100">
           {autoRunning ? copy.statusRunning : autoReady ? copy.statusReady : copy.statusWaiting}
         </span>
       </div>
@@ -214,7 +214,7 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
           />
         </label>
 
-        <div className="text-sm">
+        <div className="text-sm" role="group" aria-label={copy.genderLabel}>
           <span className="mb-1 block text-[#dbe5ff]">{copy.genderLabel}</span>
           <div className={`${styles.touchSafeChoice} grid grid-cols-3 gap-2`}>
             {genderOptions.map((option) => {
@@ -223,10 +223,11 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
                 <button
                   key={option.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => update("gender", option.value as FptiFormInput["gender"])}
-                  className={`${styles.optionCard} ${active ? styles.optionCardActive : ""} min-h-12 rounded-2xl px-3 py-2 text-xs font-semibold`}
+                  className={`${styles.optionCard} ${active ? styles.optionCardActive : ""} min-h-12 rounded-2xl px-1 py-2 text-sm font-semibold`}
                 >
-                  {option.label}
+                  {active && <span aria-hidden="true" className={styles.choiceMark}>✓</span>}{option.label}
                 </button>
               );
             })}
@@ -247,7 +248,7 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
           />
         </label>
 
-        <div className="text-sm">
+        <div className="text-sm" role="group" aria-label={copy.calendarLabel}>
           <span className="mb-1 block text-[#dbe5ff]">{copy.calendarLabel}</span>
           <div className={`${styles.touchSafeChoice} grid grid-cols-3 gap-2`}>
             {calendarOptions.map((option) => {
@@ -256,10 +257,11 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
                 <button
                   key={option.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => update("calendarType", option.value as FptiFormInput["calendarType"])}
-                  className={`${styles.optionCard} ${active ? styles.optionCardActive : ""} min-h-12 rounded-2xl px-3 py-2 text-xs font-semibold`}
+                  className={`${styles.optionCard} ${active ? styles.optionCardActive : ""} min-h-12 rounded-2xl px-1 py-2 text-sm font-semibold`}
                 >
-                  {option.label}
+                  {active && <span aria-hidden="true" className={styles.choiceMark}>✓</span>}{option.label}
                 </button>
               );
             })}
@@ -289,12 +291,12 @@ export default function FptiInputForm({ value, onChange, onSubmit, busy, autoRea
         </label>
       </div>
 
-      <label className="relative mt-3 flex items-center gap-2 text-sm text-[#dbe5ff]">
+      <label className="relative mt-3 flex min-h-12 items-center gap-3 text-sm text-[#dbe5ff]">
         <input
           type="checkbox"
           checked={value.timeUnknown}
           onChange={(e) => update("timeUnknown", e.target.checked)}
-          className="h-4 w-4"
+          className="h-5 w-5 shrink-0"
         />
         {copy.timeUnknownLabel}
       </label>
