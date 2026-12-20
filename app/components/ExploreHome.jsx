@@ -13,7 +13,7 @@ import ExploreNav from './ExploreNav';
 import s from './ExploreHome.module.css';
 
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
-const shortcuts = [['daily-fortune','오늘 운세'],['saju','무료 사주'],['nakshatra-compat','궁합'],['tarot','타로'],['ask','질문하기']];
+const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['ask','질문하기']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
 const featured = ['year-caution','six-arts-fusion','new-year-2027','love-now'];
 function Copy({ name }) {

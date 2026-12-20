@@ -115,6 +115,7 @@ test('서버 실패 시 로컬 폴백으로 새지 않는다', () => {
   const body = page.slice(at, page.indexOf('\n}\n', at));
   assert.ok(!/createLocal|JOB_CHANGE_READING_BY_POSITION/.test(body), 'getReading 이 로컬 생성으로 폴백한다');
   assert.ok(/추가 결제 없이/.test(body), '실패 안내가 재결제 불필요를 알리지 않는다');
+  assert.doesNotMatch(body, /결제는 이미 완료/, '무료로 시작한 경우에도 결제된 것으로 안내하면 안 된다');
 });
 
 test('라우트가 회당 결제를 확인하고 미결제에 402 를 낸다', () => {

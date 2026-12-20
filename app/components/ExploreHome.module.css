@@ -39,6 +39,11 @@
 .heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
 .heading button { display:flex; align-items:center; color:var(--muted); font-size:.875rem; white-space:nowrap; }
 .section { margin-top:26px; margin-bottom:30px; }
+@media(max-width:659px) and (max-height:760px) {
+ .quick { margin-top:14px; }
+ .quick + .section { margin-top:16px; }
+ .quick + .section .heading { margin-bottom:8px; }
+}
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.1rem,calc(50% - 6px))),1fr)); gap:24px 12px; }
 .wrap .more { display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid #e9e3ed; color:var(--ink); min-height:56px; font-weight:650; width:100%; }
 .search { padding-inline:12px 2px; display:flex; align-items:center; gap:8px; border:1px solid #9585ac; border-radius:14px; background:white; margin-bottom:8px; }

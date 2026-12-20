@@ -23,5 +23,10 @@
 .desc { color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .price { margin-top: auto; padding-top: 3px; color: var(--ink); font-size: .9375rem; font-weight: 700; }
 .price[data-free=true] { color: var(--accent); }
+/* Keep the first price beside its title when mobile browser controls reduce the viewport. */
+@media (max-width: 659px) and (max-height: 760px) {
+  .card[data-cd-card] .desc { order: 1; }
+  .card[data-cd-card] .price { margin-top: 0; padding-top: 0; }
+}
 .card:active .art { opacity: .82; }
 @media (hover:hover) { .card:hover strong { text-decoration: underline; } }

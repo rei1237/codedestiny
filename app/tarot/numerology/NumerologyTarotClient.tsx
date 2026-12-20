@@ -523,7 +523,7 @@ const READING_RECOVERY_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 const SPREAD_CARD_COUNT = 5;
 const DECK_SLOT_COUNT = 22;
 
-const STEP_LABELS = ["정보 입력", "기초 리딩 · 무료", "카드 뽑기 · 무료", "심층 상담 · 유료"];
+const STEP_LABELS = ["정보 입력", "기초 리딩 · 무료", "카드 뽑기 · 무료", "심층 상담"];
 
 
 const TAROT_IMAGE_MAP: Record<number, string> = {
@@ -1561,7 +1561,7 @@ export default function NumerologyTarotClient() {
               {STEP_LABELS.map((label, idx) => (
                 <li key={label} className={`${styles.stepItem} ${activeStep >= idx ? styles.stepActive : ""}`}>
                   <span className={styles.stepIndex}>{idx + 1}</span>
-                  {label}
+                  {idx === STEP_LABELS.length - 1 ? label + " · " + deepPriceLabel : label}
                 </li>
               ))}
             </ol>
