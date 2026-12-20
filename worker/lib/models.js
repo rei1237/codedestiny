@@ -1911,17 +1911,21 @@ const guardianFortuneGenerationAttemptSchema = new mongoose.Schema({
 
 guardianFortuneGenerationAttemptSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
+// 유료 결과 공유(FLOW_V2 STEP 7c)도 같은 gf_ 컬렉션에 kind:"paid_result" 로 들어간다. 가디언 본문 필드는
+// guardian 일 때만 필수다. ownerUserId 는 소유자 해제(revoke) 판정용이며 공개 읽기로는 내보내지 않는다.
+function isGuardianShareKind() { return (this.kind || "guardian") === "guardian"; }
 const guardianFortuneSharedSnapshotSchema = new mongoose.Schema({
   shareId: { type: String, required: true, unique: true, trim: true, maxlength: 96, index: true },
-  mode: { type: String, enum: ["yeoni", "neo"], required: true },
-  topic: { type: String, enum: ["daily", "love", "money_work", "relationship", "mind", "decision"], required: true },
+  kind: { type: String, enum: ["guardian", "paid_result"], default: "guardian" },
+  mode: { type: String, enum: ["yeoni", "neo"], required: isGuardianShareKind },
+  topic: { type: String, enum: ["daily", "love", "money_work", "relationship", "mind", "decision"], required: isGuardianShareKind },
   title: { type: String, required: true, trim: true, maxlength: 160 },
-  openingLine: { type: String, required: true, maxlength: 1200 },
-  innerState: { type: String, required: true, maxlength: 2400 },
-  coreReading: { type: String, required: true, maxlength: 3200 },
-  topicAdvice: { type: String, required: true, maxlength: 3200 },
-  cautionPattern: { type: String, required: true, maxlength: 1800 },
-  luckyAction: { type: String, required: true, maxlength: 1400 },
+  openingLine: { type: String, required: isGuardianShareKind, maxlength: 1200 },
+  innerState: { type: String, required: isGuardianShareKind, maxlength: 2400 },
+  coreReading: { type: String, required: isGuardianShareKind, maxlength: 3200 },
+  topicAdvice: { type: String, required: isGuardianShareKind, maxlength: 3200 },
+  cautionPattern: { type: String, required: isGuardianShareKind, maxlength: 1800 },
+  luckyAction: { type: String, required: isGuardianShareKind, maxlength: 1400 },
   premiumCta: {
     ctaKey: { type: String, trim: true, maxlength: 120 },
     label: { type: String, trim: true, maxlength: 120 },
@@ -1930,7 +1934,14 @@ const guardianFortuneSharedSnapshotSchema = new mongoose.Schema({
   },
   shareText: { type: String, required: true, trim: true, maxlength: 320 },
   locale: { type: String, required: true, trim: true, maxlength: 20, default: "ko-KR" },
-  status: { type: String, enum: ["active", "deleted", "expired"], default: "active" },
+  status: { type: String, enum: ["active", "deleted", "expired", "revoked"], default: "active" },
+  revokedAt: { type: Date },
+  ownerUserId: { type: String, trim: true, maxlength: 64 },
+  catalogId: { type: String, trim: true, maxlength: 64 },
+  productName: { type: String, trim: true, maxlength: 80 },
+  summary: { type: String, trim: true, maxlength: 200 },
+  excerptHeading: { type: String, trim: true, maxlength: 60 },
+  excerptBody: { type: String, trim: true, maxlength: 400 },
   sourceRequestId: { type: String, trim: true, maxlength: 120, sparse: true, unique: true },
   createdAt: { type: Date, required: true, default: Date.now },
   // expiresAt 는 아래 TTL 인덱스로만 색인한다(idempotency_keys 와 동일한 충돌 회피).

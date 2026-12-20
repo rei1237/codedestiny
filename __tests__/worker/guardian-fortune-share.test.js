@@ -4,6 +4,10 @@ import { describe, expect, it } from "@jest/globals";
 import {
   GUARDIAN_FORTUNE_SHARE_TTL_MS,
   createGuardianFortuneShareDraftToken,
+  createPaidResultShareSnapshot,
+  isRevokedGuardianFortuneShare,
+  projectPaidResultShare,
+  revokeGuardianFortuneShare,
   createGuardianFortuneShareId,
   createGuardianFortuneShareSnapshot,
   findPublicGuardianFortuneSnapshot,
@@ -39,6 +43,14 @@ function createMemorySnapshotModel() {
       return {
         lean: async () => records.find((record) => Object.entries(query).every(([key, value]) => record[key] === value)) || null,
       };
+    },
+    async updateOne(query, update) {
+      const matched = records.filter((record) => Object.entries(query).every(([key, value]) => record[key] === value));
+      for (const record of matched) {
+        Object.assign(record, update.$set || {});
+        for (const key of Object.keys(update.$unset || {})) delete record[key];
+      }
+      return { matchedCount: matched.length };
     },
     async create(record) {
       if (records.some((item) => item.shareId === record.shareId || (record.sourceRequestId && item.sourceRequestId === record.sourceRequestId))) {
@@ -127,5 +139,80 @@ describe("Guardian Fortune Stage 10 share contract", () => {
   it("does not issue a token when the share flag or secret is absent", async () => {
     await expect(createGuardianFortuneShareDraftToken({ env: {}, requestId: "request", mode: "yeoni", topic: "daily", result, now: NOW })).resolves.toBeUndefined();
     await expect(createGuardianFortuneShareDraftToken({ env: { ENABLE_GUARDIAN_FORTUNE_SHARE: "true" }, requestId: "request", mode: "yeoni", topic: "daily", result, now: NOW })).resolves.toBeUndefined();
+  });
+});
+
+describe("Paid result share (FLOW_V2 STEP 7c)", () => {
+  const OWNER = "64f0a1b2c3d4e5f678901234";
+  const OTHER = "64f0a1b2c3d4e5f678909999";
+  const input = {
+    catalogId: "love-now",
+    productName: "조작된 상품명",
+    summary: "김하늘님과 이준호님은 1995년 4월 12일 오후 3시 20분생의 흐름대로 천천히 가까워지는 관계예요.",
+    excerpt: { heading: "김하늘님의 연애 전략", body: "이준호님에게 먼저 짧은 안부를 건네 보세요. ".repeat(20) },
+    redactTerms: ["김하늘", "이준호", "나"],
+    birthDate: "1995-04-12",
+    partnerName: "이준호",
+    question: "그 사람이 나를 좋아하나요?",
+  };
+
+  it("creates a share, and the recipient view hides names, birth data and the owner", async () => {
+    const model = createMemorySnapshotModel();
+    const created = await createPaidResultShareSnapshot({ userId: OWNER, input, requestUrl: "https://code-destiny.com/api/fortune/result-share", env: ENV, now: NOW, model });
+    expect(created.shareUrl).toContain("/fortune/share/?shareId=gf_");
+    expect(model.records[0]).toMatchObject({ kind: "paid_result", ownerUserId: OWNER, status: "active" });
+    // 로그인하지 않은 수신자도 같은 공개 읽기로 본다(사용자 인자 없음).
+    const view = await findPublicGuardianFortuneSnapshot({ shareId: created.snapshot.shareId, now: NOW, model });
+    expect(view).toMatchObject({ kind: "paid_result", catalogId: "love-now", productName: "연애운: 지금 관계와 다가올 인연", title: "연애운: 지금 관계와 다가올 인연" });
+    const text = JSON.stringify(view);
+    expect(text).not.toMatch(/김하늘|이준호|1995|4월 12일|3시 20분|조작된|그 사람이|ownerUserId|sourceRequestId|64f0a1b2/);
+    expect(Array.from(view.summary).length).toBeLessThanOrEqual(160);
+    expect(Array.from(view.excerpt.body).length).toBeLessThanOrEqual(300);
+    const again = await createPaidResultShareSnapshot({ userId: OWNER, input, requestUrl: "https://code-destiny.com/x", env: ENV, now: NOW, model });
+    expect(again).toMatchObject({ reused: true, snapshot: { shareId: created.snapshot.shareId } });
+  });
+
+  it("rejects unknown products, empty summaries and sensitive text", () => {
+    expect(projectPaidResultShare({ ...input, catalogId: "not-a-product" })).toBeNull();
+    expect(projectPaidResultShare({ ...input, summary: "  " })).toBeNull();
+    expect(projectPaidResultShare({ ...input, summary: "연락은 010-1234-5678 로 주세요" })).toBeNull();
+    expect(projectPaidResultShare({ ...input, summary: "자세한 건 https://example.com 에서" })).toBeNull();
+    expect(projectPaidResultShare({ ...input, excerpt: { heading: "첫 장", body: "bit.ly 로 들어와" } })).toBeNull();
+    expect(projectPaidResultShare(input)).not.toBeNull();
+  });
+
+  it("lets only the owner revoke, and a revoked share is no longer served", async () => {
+    const model = createMemorySnapshotModel();
+    const { snapshot } = await createPaidResultShareSnapshot({ userId: OWNER, input, requestUrl: "https://code-destiny.com/x", env: ENV, now: NOW, model });
+    expect(await revokeGuardianFortuneShare({ shareId: snapshot.shareId, userId: OTHER, model })).toBe(false);
+    expect(await findPublicGuardianFortuneSnapshot({ shareId: snapshot.shareId, now: NOW, model })).not.toBeNull();
+    expect(await revokeGuardianFortuneShare({ shareId: snapshot.shareId, userId: OWNER, now: NOW, model })).toBe(true);
+    expect(await findPublicGuardianFortuneSnapshot({ shareId: snapshot.shareId, now: NOW, model })).toBeNull();
+    expect(await isRevokedGuardianFortuneShare({ shareId: snapshot.shareId, model })).toBe(true);
+    expect(model.records[0]).not.toHaveProperty("sourceRequestId");
+    // 해제 뒤 다시 공유하면 새 링크가 생긴다.
+    const reshared = await createPaidResultShareSnapshot({ userId: OWNER, input, requestUrl: "https://code-destiny.com/x", env: ENV, now: NOW, model });
+    expect(reshared.reused).toBe(false);
+    expect(reshared.snapshot.shareId).not.toBe(snapshot.shareId);
+  });
+
+  it("guardian shares without an owner cannot be revoked by anyone", async () => {
+    const model = createMemorySnapshotModel();
+    const token = await createGuardianFortuneShareDraftToken({ env: ENV, requestId: "guardian-request-share-9", mode: "yeoni", topic: "daily", result, now: NOW });
+    const verified = await verifyGuardianFortuneShareDraftToken(token, { env: ENV, now: NOW });
+    const { snapshot } = await createGuardianFortuneShareSnapshot({ draft: verified.payload, requestUrl: "https://code-destiny.com/x", env: ENV, now: NOW, model });
+    expect(await revokeGuardianFortuneShare({ shareId: snapshot.shareId, userId: OWNER, model })).toBe(false);
+  });
+
+  it("requires login to create or revoke a paid share", async () => {
+    const env = { ...ENV, ENABLE_GUARDIAN_FORTUNE_API: "true" };
+    const create = await handleFortuneRoutes(new Request("https://example.test/api/fortune/result-share", {
+      method: "POST", body: JSON.stringify(input), headers: { "content-type": "application/json" },
+    }), env);
+    expect(create.status).toBe(401);
+    const revoke = await handleFortuneRoutes(new Request("https://example.test/api/fortune/result-share/gf_abcdefghijklmnopqrstuvwx/revoke", { method: "POST" }), env);
+    expect(revoke.status).toBe(401);
+    const disabled = await handleFortuneRoutes(new Request("https://example.test/api/fortune/result-share", { method: "POST", body: "{}" }), { ENABLE_GUARDIAN_FORTUNE_API: "true" });
+    expect(disabled.status).toBe(404);
   });
 });

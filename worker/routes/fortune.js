@@ -40,8 +40,13 @@ import {
 import { logPerUsePaymentProof, verifyPerUsePayment } from "../lib/nakshatra-paid-access.js";
 import {
   createGuardianFortuneShareSnapshot,
+  createPaidResultShareSnapshot,
   findPublicGuardianFortuneSnapshot,
   isGuardianFortuneShareEnabled,
+  isRevokedGuardianFortuneShare,
+  isValidGuardianFortuneShareId,
+  PAID_RESULT_SHARE_KIND,
+  revokeGuardianFortuneShare,
   verifyGuardianFortuneShareDraftToken,
 } from "../lib/guardian-fortune-share.js";
 import {
@@ -7240,8 +7245,51 @@ async function handleGuardianFortuneShareReadRoute(request, env, trace, shareId)
   await connectDb(env);
   trace.dbConnected = true;
   const snapshot = await findPublicGuardianFortuneSnapshot({ shareId: snapshotId, model: GuardianFortuneSharedSnapshot });
-  if (!snapshot) return notFound();
-  return json(snapshot, { headers: { "Cache-Control": "public, max-age=60, s-maxage=300" } });
+  if (!snapshot) {
+    // 해제된 링크는 본문 없이 410 — 공개 화면이 "공유가 해제됐어요"를 그린다(fail-closed).
+    if (await isRevokedGuardianFortuneShare({ shareId: snapshotId, model: GuardianFortuneSharedSnapshot })) {
+      return json({ ok: false, error: "GUARDIAN_FORTUNE_SHARE_REVOKED", message: "공유가 해제됐어요." }, { status: 410, headers: { "Cache-Control": "no-store" } });
+    }
+    return notFound();
+  }
+  // 유료 결과 공유는 소유자가 해제할 수 있어 캐시하지 않는다(해제 직후 바로 막히게).
+  const cacheControl = snapshot.kind === PAID_RESULT_SHARE_KIND ? "no-store" : "public, max-age=60, s-maxage=300";
+  return json(snapshot, { headers: { "Cache-Control": cacheControl } });
+}
+
+/** 유료 결과 공유 만들기(FLOW_V2 STEP 7c). 로그인한 생성자만. 보상 없음. */
+async function handlePaidResultShareCreateRoute(request, env, trace) {
+  if (!isGuardianFortuneApiEnabled(env) || !isGuardianFortuneShareEnabled(env)) {
+    return json({ ok: false, error: "GUARDIAN_FORTUNE_SHARE_DISABLED", message: "공유 기능을 찾을 수 없습니다." }, { status: 404 });
+  }
+  const auth = await requireUserFromRequest(request, env, { allowDbFallback: true });
+  trace.authVerified = true;
+  const identity = { isLoggedIn: true, userId: String(auth.userId), guestIdHash: "" };
+  const rateLimitResponse = await enforceGuardianFortuneShareRateLimit({ env, identity });
+  if (rateLimitResponse) return json(rateLimitResponse, { status: 429, headers: { "Cache-Control": "no-store" } });
+  const body = await readJson(request);
+  await connectDb(env);
+  trace.dbConnected = true;
+  let created;
+  try {
+    created = await createPaidResultShareSnapshot({ userId: auth.userId, input: body, requestUrl: request.url, env, model: GuardianFortuneSharedSnapshot });
+  } catch (error) {
+    if (error?.message !== "PAID_RESULT_SHARE_INVALID") throw error;
+    return json({ ok: false, error: "PAID_RESULT_SHARE_INVALID", message: "공유할 수 없는 내용이 있어요. 개인정보가 들어 있는지 확인해 주세요." }, { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  return json({ ok: true, shareId: created.snapshot.shareId, shareUrl: created.shareUrl, title: created.snapshot.title, shareText: created.snapshot.shareText, reused: created.reused }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
+
+/** 공유 해제: 생성자 본인만. 다른 사람·없는 링크는 같은 404. */
+async function handleGuardianFortuneShareRevokeRoute(request, env, trace, shareId) {
+  if (!isGuardianFortuneApiEnabled(env) || !isGuardianFortuneShareEnabled(env) || !isValidGuardianFortuneShareId(shareId)) return notFound();
+  const auth = await requireUserFromRequest(request, env, { allowDbFallback: true });
+  trace.authVerified = true;
+  await connectDb(env);
+  trace.dbConnected = true;
+  const revoked = await revokeGuardianFortuneShare({ shareId, userId: auth.userId, model: GuardianFortuneSharedSnapshot });
+  if (!revoked) return notFound();
+  return json({ ok: true, revoked: true }, { headers: { "Cache-Control": "no-store" } });
 }
 
 /**
@@ -7341,6 +7389,15 @@ export async function handleFortuneRoutes(request, env, ctx = null) {
 
     if (method === "POST" && path === "/guardian/share") {
       return await handleGuardianFortuneShareCreateRoute(request, env, trace);
+    }
+
+    if (method === "POST" && path === "/result-share") {
+      return await handlePaidResultShareCreateRoute(request, env, trace);
+    }
+
+    const shareRevokeMatch = method === "POST" ? path.match(/^\/result-share\/([^/]+)\/revoke$/) : null;
+    if (shareRevokeMatch) {
+      return await handleGuardianFortuneShareRevokeRoute(request, env, trace, shareRevokeMatch[1]);
     }
 
     if (method === "GET" && path.startsWith("/guardian/share/")) {

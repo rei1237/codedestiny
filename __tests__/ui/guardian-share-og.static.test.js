@@ -28,10 +28,10 @@ assert.ok(end > start, "public/_worker.js 에서 순수부의 끝을 찾지 못�
 const sandbox = { module: {}, URLSearchParams };
 vm.createContext(sandbox);
 vm.runInContext(
-  `${workerSource.slice(start, end)}\nmodule.exports = { guardianShareIdFromUrl, buildGuardianShareOgMeta, guardianShareSnapshotScript };`,
+  `${workerSource.slice(start, end)}\nmodule.exports = { guardianShareIdFromUrl, buildGuardianShareOgMeta, guardianShareSnapshotScript, isCacheableShareSnapshot };`,
   sandbox,
 );
-const { guardianShareIdFromUrl, buildGuardianShareOgMeta, guardianShareSnapshotScript } = sandbox.module.exports;
+const { guardianShareIdFromUrl, buildGuardianShareOgMeta, guardianShareSnapshotScript, isCacheableShareSnapshot } = sandbox.module.exports;
 
 const SHARE_ID = "gf_abcdefghijklmnopqrstuvwx";
 const ORIGIN = "https://code-destiny.com";
@@ -83,4 +83,13 @@ test("주입 JSON 은 </script> 로 태그를 끊지 못한다", () => {
   // 닫는 태그는 맨 끝 하나뿐이어야 한다 — 본문의 </script> 가 살아 있으면 여기서 걸린다.
   assert.equal(script.indexOf("</script>"), script.length - "</script>".length);
   assert.ok(script.includes("\\u003c/script>"));
+});
+
+test("해제할 수 있는 유료 결과 공유 카드는 엣지에 굳히지 않는다", () => {
+  assert.equal(isCacheableShareSnapshot({ title: "오늘의 귀인", shareText: "설명" }), true);
+  assert.equal(isCacheableShareSnapshot({ kind: "paid_result", title: "연애운", shareText: "요약" }), false);
+  assert.equal(isCacheableShareSnapshot(null), false);
+  // 해제된 링크는 API 가 410 을 준다 — 카드 함수는 응답이 ok 가 아니면 null 로 기본 자산에 떨어진다.
+  assert.match(workerSource, /if \(!snapshotResponse\.ok\) return null;/);
+  assert.match(workerSource, /if \(cacheable && cache && ctx/);
 });
