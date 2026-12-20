@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { sourceLiterals } from './result-review-privacy.js';
+import { sourceLiterals, hideIdentifiers } from './result-review-privacy.js';
 import { FUSION_DOMAIN_KEYS, FUSION_DEPTH_KEYS, isDomainFusion } from '../../lib/fusion-premium-report.js';
 
 // Only customer-facing narrative fields. No recursive object flattening.
@@ -78,10 +78,9 @@ export function maskedChapters(chapters, decision, row = {}) {
       text += line.slice(pos,start) + '[가림]';
       pos = end;
     }
-    let visible = text + line.slice(pos);
-    for (const literal of literals) visible = visible.split(literal).join('[가림]');
+    const visible = text + line.slice(pos);
     if (/@|https?:|\d{3}[-.\s]?\d{3,4}[-.\s]?\d{4}|\d{4}\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}/i.test(visible)) return null;
-    masked.push(visible);
+    masked.push(hideIdentifiers(visible,literals));
   }
   let i = 0;
   return chapters.map(c => ({ title: masked[i++], paragraphs: c.paragraphs.map(() => masked[i++]) }));

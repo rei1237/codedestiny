@@ -5,8 +5,8 @@ import { scopeConnection } from '../lib/db-scope-connection.js';
 import { allowedWrite, permissionsFor } from '../lib/operator-access.js';
 import { reviewProducts } from '../../lib/records/review-products.mjs';
 import { reviewStore, validReviewId } from '../lib/result-review-store.js';
-import { maskedChapters, reviewChapters } from '../lib/result-review-body.js';
-import { automaticReviewChapters } from '../lib/result-review-privacy.js';
+import { reviewChapters } from '../lib/result-review-body.js';
+import { reviewReading } from '../lib/review-reading.js';
 import { extendedFormat, readStoredSections, addFormatChecks } from '../lib/review-stored-sections.js';
 import { isStoredPaidResultRevoked } from '../lib/paid-result-revocation.js';
 import { checkChapters, reject, queryOptions, reviewStates } from '../lib/review-assessment.js';
@@ -49,7 +49,7 @@ async function audit(db,actor,action,outcome,order,result) {
   });
 }
 
-export async function readReviewBody(m,store,db) {
+export async function readReviewBody(m,store,db,requested=false) {
   const product = reviewProducts.find(p=>p.id === m.product);
   const id = m.item.resultId;
   const empty = {chapters:null,reason:'unavailable',checks:[]};
@@ -61,17 +61,17 @@ export async function readReviewBody(m,store,db) {
   const chapters = product ? reviewChapters(product,found.row) : found.chapters;
   if (!chapters?.length) return empty;
   const decision = await store.decision(product?.id || m.source.id,id);
-  const safe = decision == null ? automaticReviewChapters(chapters,found.row,product?.id || m.source.id) :
-    decision.approved === true ? maskedChapters(chapters,decision,found.row) : null;
-  if (!safe) return {...empty,reason:'privacy'};
-  return {chapters:safe,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe,found.emptySubsections)};
+  const reading = reviewReading(chapters,found.row,product?.id || m.source.id,decision,requested);
+  const safe = reading.chapters;
+  if (!safe) return {...empty,...reading,reason:'privacy'};
+  return {...reading,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe,found.emptySubsections)};
 }
 
 function closingPermissions(m,inspected) {
   const canMarkReviewed=!!(m.user && !m.user.withdrawnAt && !m.conflict && m.settled && m.completed && m.library &&
     m.accessEvidence && !m.revoked && m.item.access==='열람 가능' &&
     m.item.issues.every(issue=>issue==='검수 후 결과 또는 이용 상태 변경') &&
-    inspected?.chapters?.length && inspected.checks?.length && inspected.checks.every(c=>c.status!=='오류'));
+    inspected?.maskReview!=='partial' && inspected?.chapters?.length && inspected.checks?.length && inspected.checks.every(c=>c.status!=='오류'));
   return {canMarkReviewed,canMarkRecovered:canMarkReviewed && !!m.review?.recovery && m.review.recovery.resultId===m.item.resultId};
 }
 
@@ -155,7 +155,10 @@ export async function runReview(request,env,actor,deps=dependencies) {
       }
       if (action !== 'purchase' && body.version !== reviewVersion(m)) reject(409);
       if (action === 'purchase') {
-        const detail = await readReviewBody(m,deps.reviewStore(db),db);
+        const requested = url.searchParams.get('maskReview')==='1';
+        if (requested && !permissions.includes('results.review')) reject(403);
+        const detail = await readReviewBody(m,deps.reviewStore(db),db,requested);
+        if (requested) await deps.audit(db,actor,'mask-'+(detail.maskReview || 'standard'),'granted',order,result);
         data = detailView(m,detail,permissions.includes('results.recover'),!!env.GGUL_DELIVERY_QUEUE);
       } else if (action === 'review') {
         const inspected = ['검수 완료','복구 완료'].includes(body.status || m.item.review)

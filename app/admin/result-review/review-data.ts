@@ -1,3 +1,4 @@
+import type {MaskState} from "./MaskReview";
 import { useEffect, useState } from "react";
 import {operatorRequest, statusOf} from "../_components/AdminSession";
 
@@ -13,7 +14,7 @@ export type SearchPage = {
   items:Purchase[]; next:string|null; counts:Record<string,number>;
   services:string[]; masters:string[]; truncated:boolean;
 };
-export type Statement = Purchase & {
+export type Statement = Purchase & MaskState & {
   version:string; canMarkReviewed:boolean; canMarkRecovered:boolean;
   chapters:Chapter[]|null; reason?:string;
   checks:{title:string;status:string;issues:string[]}[];

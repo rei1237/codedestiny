@@ -188,7 +188,8 @@ test('browser reads, filters and opens masked chapters without generating, billi
   const {default:tailwind} = await import('tailwindcss');
   const {css} = await postcss([tailwind({content:['app/admin/result-review/page.tsx']})])
     .process('@tailwind base; @tailwind utilities;',{from:undefined});
-  const {run,audits} = fixture();
+  const {run,audits,records} = fixture();
+  records[19]={...records[19],chapters:[{analysis:['일간(日干)을 살펴보세요. 친구 John Doe와 대화하세요.']} ]};
   const browser = await chromium.launch();
   const unexpected = [], outbound = [];
   const originalFetch = globalThis.fetch;
@@ -224,6 +225,18 @@ test('browser reads, filters and opens masked chapters without generating, billi
       assert.ok((await frame.locator('p').textContent()).includes('[가림]'));
       assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
       await page.getByRole('button',{name:'목록으로'}).click();
+      await page.getByRole('button',{name:/영냥이 · 사주/}).nth(1).click();
+      const inspect=page.getByRole('button',{name:'문장별로 다시 검토하기'});
+      await inspect.waitFor({timeout:4000});
+      assert.equal(page.frames().filter(f=>f.url()==='about:srcdoc').length,0);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await inspect.click();
+      await page.getByText(/가린 문장 1개/).waitFor({timeout:4000});
+      if(!page.frames().some(f=>f.url()==='about:srcdoc')) await page.waitForEvent('framenavigated',{predicate:f=>f.url()==='about:srcdoc',timeout:4000});
+      const shown=await page.frames().find(f=>f.url()==='about:srcdoc').locator('p').first().textContent();
+      assert.match(shown,/日干.*문장 가림/);
+      assert.doesNotMatch(shown,/John|친구/);
+      assert.ok(audits.some(a=>a.meta.maskReview==='partial'));
       await page.close();
     }
     assert.ok(audits.some(a=>a.meta.id));

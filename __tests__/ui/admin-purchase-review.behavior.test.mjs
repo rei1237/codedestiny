@@ -75,7 +75,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
               return route.fulfill({json:{items:[row],services:[row.service],masters:[row.master],
                 counts:{paid:1,completed:1,available:1,failed:0,missing:0,reviewed:0,pending:1,generating:0,delayed:0,recover:1}}});
             }
-            if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") return route.fulfill({json:detail});
+            if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") return route.fulfill({json:detail.maskReview==="available" && url.searchParams.get("maskReview")==="1" ? {...detail,reason:null,maskReview:"partial",hiddenSentences:2,canMarkReviewed:false,canMarkRecovered:false} : detail});
             if(["review","recover","notify"].includes(action))assert.equal(body?.version,detail.version);
             if(action==="review" && body?.id===row.id){
               if(body.note==="다른 검수자가 변경") {
@@ -244,6 +244,15 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await click("고객 화면으로 보기");
         await page.getByText(/개인정보를 안전하게 가릴 수 없어.*별도 마스킹 검토/).waitFor();
         assert.equal(await page.locator('main.cd-review[translate=no][lang=ko]').count(),1);
+        detail.maskReview="available";
+        await click("복구 상태 다시 확인");
+        await page.getByRole("button",{name:"문장별로 다시 검토하기"}).waitFor();
+        assert.equal(page.frames().filter(f=>f.url()==="about:srcdoc").length,0);
+        await click("문장별로 다시 검토하기");
+        await page.getByText(/가린 문장 2개/).waitFor();
+        if (!page.frames().some(f=>f.url()==="about:srcdoc")) await page.waitForEvent("framenavigated",{predicate:f=>f.url()==="about:srcdoc"});
+        await page.frames().find(f=>f.url()==="about:srcdoc").getByText(/약속을 잡고/).first().waitFor();
+        delete detail.maskReview;
         detail.reason="unavailable";
         detail.access="열람 가능";
         detail.storage="저장 완료";

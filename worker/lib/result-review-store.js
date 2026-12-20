@@ -1,3 +1,4 @@
+import { correctedFortune } from '../yeongnyangi/reading-correction.js';
 import mongoose from 'mongoose';
 import * as models from './models.js';
 import { scopeConnection } from './db-scope-connection.js';
@@ -71,6 +72,10 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const yn = p.brand === 'yn';
     const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters','chapterAttempts'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
+    if (yn) paths.push('state','profileId','fingerprint','correction.version','correction.status',
+      'correction.requestId','correction.profileId','correction.fingerprint','correction.chapters',
+      'correction.analysis.contexts','correction.analysis.question','correction.analysis.consultation.question',
+      'correction.analysis.consultation.questions.text','correction.analysis.consultation.relationship.participants');
     if (p.id==='new-year') paths.push('year','messages.role','messages.content');
     if (!yn) paths.push('deliveryMeta.locale','llmMeta.resumeBody.locale','llmMeta.input.locale');
     if (p.id === 'new-year' || p.id === 'life-book') paths.push('llmMeta.model');
@@ -90,7 +95,9 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
       service:data[p.id][0],recordId:row.id,userId:String(row.userId),status:'completed'
     },{projection:fields('mail.sentAt'),maxTimeMS:3000});
     // Yeongnyangi's timestamp is acquired before sending and is not a send receipt.
-    return {row, mailed:job?.mail?.sentAt instanceof Date};
+    const presented = yn ? correctedFortune(row) : row;
+    if (presented!==row) presented.previousReviewInput = row.snapshot.analysis;
+    return {row:presented, mailed:job?.mail?.sentAt instanceof Date};
   }
   return {page, detail,
     decision:(product,id) => db.collection('result_review_masks').findOne({product,id},{projection:fields('approved','version','digest','masks'),maxTimeMS:3000}),

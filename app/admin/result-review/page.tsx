@@ -6,11 +6,12 @@ import { useReadingIdentityReset } from "@/app/_lib/use-reading-identity-reset";
 import {AdminRequestError} from "../_components/AdminSession";
 import {useReviewData} from "./review-data";
 import PurchaseReview from "./PurchaseReview";
+import MaskReview, {type MaskState} from "./MaskReview";
 import PrivateReading from "./PrivateReading";
 
 type Item = {product:string; id:string; date:string};
 type Page = {items:Item[]; next:string|null};
-type Detail = {chapters:{title:string; paragraphs:string[]}[]|null; reason:string|null; language:string|null;
+type Detail = MaskState & {chapters:{title:string; paragraphs:string[]}[]|null; reason:string|null; language:string|null;
   promptVersion:string|null; model:string|null; chapterRetries:number|null;
   evidence:{saved:boolean; library:boolean; mail:boolean; viewed:boolean}};
 const brandName = (brand:string) => brand === "yn" ? "영냥이" : "꿀꿀운세";
@@ -18,7 +19,8 @@ const catalog = (id:string) => reviewProducts.find(p => p.id === id);
 
 const field = "block w-full rounded border border-current/30 bg-transparent px-3 py-2";
 function Reader({item,close}:{item:Item;close:()=>void}) {
-  const read = useReviewData<Detail>("/detail?"+new URLSearchParams({product:item.product,id:item.id}));
+  const [inspect,setInspect] = useState(false);
+  const read = useReviewData<Detail>("/detail?"+new URLSearchParams({product:item.product,id:item.id,...(inspect ? {maskReview:"1"} : {})}));
   const value = read.data;
   return <section aria-label="검수 본문" className="space-y-4" data-clarity-mask="true" data-private>
     <button className={field} onClick={close}>목록으로</button>
@@ -28,7 +30,8 @@ function Reader({item,close}:{item:Item;close:()=>void}) {
       {value.model && <p className="break-words">결과에 기록된 모델 {value.model}</p>}
       {value.chapterRetries != null && <p>기록된 챕터 재시도 {value.chapterRetries}회</p>}
       <p>{[value.evidence.saved && "저장 완료",value.evidence.library && "고객 보관함 제공",value.evidence.mail && "안내 메일 발송 확인",value.evidence.viewed && "고객 열람 확인"].filter(Boolean).join(" · ")}</p>
-      {!value.reason && value.chapters?.length ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
+      <MaskReview record={value} inspect={()=>setInspect(true)}/>
+      {value.reason==="privacy" && value.maskReview ? null : !value.reason && value.chapters?.length ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
     </>}
   </section>;
 }
@@ -57,7 +60,7 @@ function ReviewWorkspace() {
   return <main className="mx-auto max-w-5xl space-y-5 p-4 md:p-7">
     <button className="cd-adm-btn cd-adm-btn--ghost" onClick={()=>location.assign("/admin/result-review/")}>구매 기준으로 보기</button>
     <h1 className="text-2xl font-bold">보관함 제공 기록</h1>
-    {item ? <Reader item={item} close={()=>select(null)}/> : <>
+    {item ? <Reader key={item.id} item={item} close={()=>select(null)}/> : <>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label>브랜드<select aria-label="브랜드" className={field} value={brand} onChange={e=>{setBrand(e.target.value);setProduct("");reset();}}>
           <option value="">전체 브랜드</option><option value="ggul">꿀꿀운세</option><option value="yn">영냥이</option></select></label>

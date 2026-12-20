@@ -5,6 +5,7 @@ import {AdminRequestError,operatorRequest,statusOf,useAdminSession} from "../_co
 import {adminButton,ADMIN_INPUT} from "../_components/ui";
 import {cost, formatDate, scrollReviewToTop, serviceTitle, reviewApi, useReviewData, type Statement} from "./review-data";
 import {PurchaseState} from "./PurchaseState";
+import MaskReview from "./MaskReview";
 import PrivateReading from "./PrivateReading";
 
 const tabs = ["고객 화면으로 보기","전체 상담 내용","챕터별 검수","생성 상태","처리 이력","관리자 메모"];
@@ -20,6 +21,7 @@ function readingNotice(row:Statement) {
 }
 
 function Reading({row,preview}:{row:Statement;preview:boolean}) {
+  if (row.reason==="privacy" && row.maskReview) return null;
   if (row.reason || !row.chapters?.length) return <p role="status">
     {readingNotice(row)}
   </p>;
@@ -93,7 +95,8 @@ function ChapterReading({chapter}:{chapter:NonNullable<Statement["chapters"]>[nu
 }
 
 export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=>void;showIssue:boolean}) {
-  const {data:row,error,retry} = useReviewData<Statement>("/purchase?"+new URLSearchParams({id}));
+  const [inspect,setInspect] = useState("");
+  const {data:row,error,retry} = useReviewData<Statement>("/purchase?"+new URLSearchParams({id,...(inspect===id ? {maskReview:"1"} : {})}));
   const [tab,setTab] = useState(showIssue ? 3 : 0);
   const navigation = useRef<HTMLElement>(null);
   function select(index:number) {
@@ -182,6 +185,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
             <p>결과 번호 · {row.resultId || "미확인"}</p>
           </details>
         </header>
+        <MaskReview record={row} inspect={()=>{setTab(0);setInspect(id);}}/>
         <nav ref={navigation} className="scroll-mt-20 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:flex-wrap" aria-label="검수 항목">
           {tabs.map((label,i)=><button key={label} className={adminButton(i===tab ? "primary" : "neutral")}
             onClick={()=>select(i)} aria-pressed={i===tab}>{label}</button>)}

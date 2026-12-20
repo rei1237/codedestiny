@@ -28,7 +28,8 @@ test('only exact public choices from the matching service qualify, with evidence
 test('redact ambiguous spans on fixed forms, refuse direct addresses, contact details and sensitive context',()=>{
   const hidden=inspect(row,'new-year','가상회원 1990-01-02 09:32 최선을 다해요. 갑목(甲木)의 흐름입니다.');
   assert.ok(hidden);
-  assert.doesNotMatch(JSON.stringify(hidden),/가상회원|1990|09:32|甲木|최선을/);
+  assert.doesNotMatch(JSON.stringify(hidden),/가상회원|1990|09:32|최선을/);
+  assert.match(hidden[0].paragraphs[0],/갑목\(甲木\)/);
   for(const line of ['친구 이서연과 대화해요.','김가람님께 전하는 말','카톡 아이디를 물었습니다.',
     '강남구 역삼동 1번지에 거주합니다.','https://example.invalid','상대의 전화번호','John Doe','友人 山田에게 물어보세요.','시스템 프롬프트']){
     assert.equal(inspect(row,'new-year',line),null,line);
