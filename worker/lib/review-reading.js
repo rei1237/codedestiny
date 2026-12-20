@@ -1,4 +1,5 @@
-import { automaticReviewChapters, hideIdentifiers, sourceLiterals, privateQuestions, structuredQuestion } from './result-review-privacy.js';
+import { adviceGuard } from './review-advice-guard.js';
+import { automaticReviewChapters, hideIdentifiers, maskReviewLine, sourceLiterals, privateQuestions, structuredQuestion } from './result-review-privacy.js';
 import { maskedChapters } from './result-review-body.js';
 import { withoutDomainTerms } from './review-domain-terms.js';
 
@@ -20,16 +21,21 @@ function eligibleInput(chapters,row,product) {
   if (locale && locale!=='ko') return null;
   const inputs=privateQuestions(row);
   if (inputs.some(value=>typeof value!=='string' || value.length>4096)) return null;
-  // A private narrative needs an independent human decision. The masked second
-  // pass can handle a structured reading with a suspicious sentence.
-  if (inputs.some(value=>!structuredQuestion(product,row,value))) return null;
+  const privateInput=inputs.filter(value=>!structuredQuestion(product,row,value));
   const evidence = [row.birthInfo,row.generationSnapshot?.input,row.snapshot?.natalInput?.personA,
     row.llmMeta?.input,row.llmMeta?.resumeBody].some(v=>v?.name || v?.birthDate);
-  if (!evidence && !row.snapshot?.analysis?.consultation?.relationship?.participants) return null;
-  return literals;
+  const yn=product.startsWith('yn-') && row.snapshot?.product?.domain===product.slice(3) &&
+    row.snapshot.product.readingKind==='single' && row.snapshot?.manifest?.length>0;
+  const submitted=yn && inputs.some(q=>q.trim().length>=2);
+  if (!evidence && !row.snapshot?.analysis?.consultation?.relationship?.participants && !submitted) return null;
+  const restrict=privateInput.length>0 || (!evidence && submitted);
+  if (restrict && !(submitted || (product==='codex' && row.consultation?.questions?.length && evidence) ||
+      (product==='life-book' && row.topic && evidence) || (product==='new-year' && row.topic && evidence) ||
+      (product==='fusion' && row.generationSnapshot?.input?.birthDate))) return null;
+  return {literals,advice:restrict ? adviceGuard(inputs) : null};
 }
 
-function inspect(chapters,row,product,literals) {
+function inspect(chapters,row,product,{literals,advice}) {
   const tokens=literals.map(words).filter(v=>v.length>=2);
   let volume=0, segments=0, removed=0, retained=0;
   function part(input,body) {
@@ -40,8 +46,10 @@ function inspect(chapters,row,product,literals) {
     const flat=words(clean);
     // Independent context and literal scan, then re-run the strict reader on
     // the original fragment with its original input and check the final text.
-    if (!unsafeContext.test(clean) && !tokens.some(token=>flat.includes(token))) {
-      const safe=automaticReviewChapters([{title:'',paragraphs:[input]}],row,product)?.[0]?.paragraphs[0];
+    if ((!advice || (body && advice(masked))) && !unsafeContext.test(clean) && !tokens.some(token=>flat.includes(token))) {
+      let safe;
+      try { safe=advice ? maskReviewLine(input,literals) : automaticReviewChapters([{title:'',paragraphs:[input]}],row,product)?.[0]?.paragraphs[0]; }
+      catch { safe=null; }
       if (safe && !unsafeContext.test(safe) && !/\p{L}/u.test(withoutDomainTerms(safe.replace(/\[가림\](?:님|씨)?/gu,' ')).replace(/[가-힣]/gu,''))) {
         if (body && han.test(clean) && flat.length>=6) retained++;
         return safe;
@@ -52,11 +60,14 @@ function inspect(chapters,row,product,literals) {
   }
   function line(value,body) {
     if (typeof value!=='string' || (volume+=value.length)>250000) throw Error();
-    return value.split(/(?<=[.!?。！？])(?=\s)|(?<=\n)/u).map(s=>part(s,body)).join('');
+    return value.split(/(?<=[.!?。！？])(?=\s)|(?<=\n)/u).map(s=>part(s,body)).join('').replace(/(?:\[문장 가림\]\s*){2,}/gu,omitted+' ');
   }
-  const safe=chapters.map(chapter=>({title:line(chapter.title,false),
-    paragraphs:chapter.paragraphs.map(value=>line(value,true))}));
-  if (!retained || !removed) return null;
+  const safe=chapters.map((chapter,index)=>{
+    const title=line(chapter.title,false);
+    const paragraphs=chapter.paragraphs.map(value=>line(value,true));
+    return {title:advice || title.trim()===omitted ? String(index+1)+'장' : title,paragraphs};
+  });
+  if (!retained || (!advice && !removed)) return null;
   return {chapters:safe,maskReview:'partial',hiddenSentences:removed};
 }
 
@@ -70,9 +81,9 @@ export function reviewReading(chapters,row,product,decision,requested=false) {
   const strict=automaticReviewChapters(chapters,row,product);
   if (strict) return {chapters:strict};
   try {
-    const literals=eligibleInput(chapters,row,product);
-    if (!literals) return blocked;
+    const basis=eligibleInput(chapters,row,product);
+    if (!basis) return blocked;
     if (!requested) return {chapters:null,maskReview:'available'};
-    return inspect(chapters,row,product,literals) || blocked;
+    return inspect(chapters,row,product,basis) || blocked;
   } catch { return blocked; }
 }

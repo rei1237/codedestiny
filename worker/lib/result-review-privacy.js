@@ -137,27 +137,29 @@ export function automaticReviewChapters(chapters,row,product='') {
        product==='fusion' && !!row.generationSnapshot?.input?.birthDate ||
        product==='human-design' && !!row.birthInfo?.birthDate);
 
-    function redact(line) {
-      if (line.normalize('NFKC') !== line && /[\uFF01-\uFFEF\u1100-\u11FF]/u.test(line)) throw Error();
-      let visible = hideIdentifiers(line,literals);
-      if (fixedInput) {
-        // A short surname-like word in an impersonal report is still masked.
-        // Never release uncertain words, addresses, foreign names or direct forms of address.
-        if (privateContext.test(visible) || personalAddress.test(visible.replace(genericHonorific,'')) ||
-            /(?:이라는 사람|라는 사람|친구|동료|상사)\s*[가-힣]{2,4}(?:에게|한테|씨|님|와|과)/u.test(visible)) throw Error();
-        visible = visible.replace(/(^|[\s("'“‘])(?:김|박|최|윤|권|황|송|류|홍|백|허|남궁|황보|제갈)[가-힣]{2}(?:은|는|의|이|가)?(?=[\s,.:!?…”’)]|$)/gu, '$1'+mask)
-          .replace(/(^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2})(?=(?:과|와)(?:서|는|도)?[\s,.!?)])/gu,'$1'+mask);
-      }
-      const residual = visible.replace(genericHonorific,'').replace(/\[가림\](?:님|씨)?/gu,' ');
-      const possiblePersonalName = /(?:^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2}(?=(?:과|와|한테|에게)(?:서|는|도)?[\s,.!?)]|이라는\s*사람)|[가-힣]{2,4}(?=이라는\s*사람))/u;
-      const birthOrLocation = /(?:\d{2,4}|[가-힣]{2,8})년생|\d{1,2}\s*월\s*\d{1,2}\s*일.{0,8}(?:생일|태어|출생)|\d{1,3}\.\d{4,}|[가-힣]+(?:특별자치도|특별자치시|구청|번길)|\d+\s*동\s*\d+\s*호/u;
-      if (confidential.test(residual) || birthOrLocation.test(residual) || privateContext.test(residual) || personalAddress.test(residual) || possiblePersonalName.test(residual) ||
-          unknownName.test(residual)) throw Error();
-      // Mixed-language names, handles or external instructions cannot be certified by the Korean rules.
-      const letters = withoutDomainTerms(residual).match(/\p{L}/gu) || [];
-      if (letters.some(letter => !/^[가-힣]$/.test(letter))) throw Error();
-      return visible;
-    }
+    const redact=line=>maskReviewLine(line,literals,fixedInput);
     return chapters.map(chapter=>({title:redact(chapter.title),paragraphs:chapter.paragraphs.map(redact)}));
   } catch { return null; }
+}
+
+export function maskReviewLine(line,literals,fixedInput=false) {
+  if (line.normalize('NFKC') !== line && /[\uFF01-\uFFEF\u1100-\u11FF]/u.test(line)) throw Error();
+  let visible = hideIdentifiers(line,literals);
+  if (fixedInput) {
+    // A short surname-like word in an impersonal report is still masked.
+    // Never release uncertain words, addresses, foreign names or direct forms of address.
+    if (privateContext.test(visible) || personalAddress.test(visible.replace(genericHonorific,'')) ||
+        /(?:이라는 사람|라는 사람|친구|동료|상사)\s*[가-힣]{2,4}(?:에게|한테|씨|님|와|과)/u.test(visible)) throw Error();
+    visible = visible.replace(/(^|[\s("'“‘])(?:김|박|최|윤|권|황|송|류|홍|백|허|남궁|황보|제갈)[가-힣]{2}(?:은|는|의|이|가)?(?=[\s,.:!?…”’)]|$)/gu, '$1'+mask)
+      .replace(/(^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2})(?=(?:과|와)(?:서|는|도)?[\s,.!?)])/gu,'$1'+mask);
+  }
+  const residual = visible.replace(genericHonorific,'').replace(/\[가림\](?:님|씨)?/gu,' ');
+  const possiblePersonalName = /(?:^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2}(?=(?:과|와|한테|에게)(?:서|는|도)?[\s,.!?)]|이라는\s*사람)|[가-힣]{2,4}(?=이라는\s*사람))/u;
+  const birthOrLocation = /(?:\d{2,4}|[가-힣]{2,8})년생|\d{1,2}\s*월\s*\d{1,2}\s*일.{0,8}(?:생일|태어|출생)|\d{1,3}\.\d{4,}|[가-힣]+(?:특별자치도|특별자치시|구청|번길)|\d+\s*동\s*\d+\s*호/u;
+  if (confidential.test(residual) || birthOrLocation.test(residual) || privateContext.test(residual) || personalAddress.test(residual) || possiblePersonalName.test(residual) ||
+      unknownName.test(residual)) throw Error();
+  // Mixed-language names, handles or external instructions cannot be certified by the Korean rules.
+  const letters = withoutDomainTerms(residual).match(/\p{L}/gu) || [];
+  if (letters.some(letter => !/^[가-힣]$/.test(letter))) throw Error();
+  return visible;
 }

@@ -200,8 +200,8 @@ test('browser reads, filters and opens masked chapters without generating, billi
       await page.route('**/*',async route=>{
         const req = route.request(),url = new URL(req.url());
         if(url.origin!=='http://localhost' || req.method()!=='GET') {unexpected.push(url.pathname);return route.abort();}
-        if(url.pathname==='/admin/result-review/') return route.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width"><div id="app"></div><script src="/bundle.js"></script>'});
-        if(url.pathname==='/bundle.js') return route.fulfill({contentType:'application/javascript',body:bundle.outputFiles[0].text});
+        if(url.pathname==='/admin/result-review/') return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><div id="app"></div><script src="/bundle.js"></script>'});
+        if(url.pathname==='/bundle.js') return route.fulfill({contentType:'application/javascript; charset=utf-8',body:bundle.outputFiles[0].text});
         if(!url.pathname.startsWith(list)) {unexpected.push(url.pathname);return route.abort();}
         const response = await run(url.pathname+url.search);
         return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
@@ -234,6 +234,7 @@ test('browser reads, filters and opens masked chapters without generating, billi
       await page.getByText(/가린 문장 1개/).waitFor({timeout:4000});
       if(!page.frames().some(f=>f.url()==='about:srcdoc')) await page.waitForEvent('framenavigated',{predicate:f=>f.url()==='about:srcdoc',timeout:4000});
       const shown=await page.frames().find(f=>f.url()==='about:srcdoc').locator('p').first().textContent();
+      await page.getByText('검수 본문 표시 · 1개 장',{exact:true}).waitFor({timeout:4000});
       assert.match(shown,/日干.*문장 가림/);
       assert.doesNotMatch(shown,/John|친구/);
       assert.ok(audits.some(a=>a.meta.maskReview==='partial'));

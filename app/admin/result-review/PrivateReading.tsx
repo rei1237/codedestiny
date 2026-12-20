@@ -41,6 +41,7 @@ function readingStyle(product:string) {
 
 // Keep the script-free reading outside the page DOM scanned by analytics.
 export default function PrivateReading({chapters,product="",title=""}:{chapters:Chapter[];product?:string;title?:string}) {
+  const [loaded,setLoaded] = useState<{source:Chapter[]; count:number}>();
   const host = useRef<HTMLDivElement>(null);
   const root = useRef<ShadowRoot|null>(null);
   const kind = Object.hasOwn(kinds,product) ? kinds[product as keyof typeof kinds] : null;
@@ -134,6 +135,7 @@ export default function PrivateReading({chapters,product="",title=""}:{chapters:
       css.textContent += "body{background:#101b2c;color:#f3eee5;--yn-line:#52677e;--gold:#e5c58e;--type-reading-size:17px;--type-reading-leading:1.85;--font-reading:serif;--font-premium:serif}h1{font-size:1.4rem;overflow-wrap:anywhere}img{max-width:100%;height:auto}body>img{object-fit:cover;border-radius:50%;margin-inline-end:6px}";
     }
     doc.head.append(css);
+    let readable=0;
     for (const [number,chapter] of chapters.entries()) {
       const article = doc.createElement("article");
       article.className=articleStyle || "";
@@ -147,6 +149,8 @@ export default function PrivateReading({chapters,product="",title=""}:{chapters:
         article.append(el);
       }
       if (prose) article.append(doc.importNode(prose,true));
+      const body=prose ? prose.textContent : Array.from(article.querySelectorAll('p'),p=>p.textContent).join(' ');
+      if (/\p{Script=Hangul}{2}/u.test((body || '').replace(/\[(?:문장 )?가림\]/gu,''))) readable++;
       doc.body.append(article);
     }
     const frame = document.createElement("iframe");
@@ -155,10 +159,12 @@ export default function PrivateReading({chapters,product="",title=""}:{chapters:
     frame.referrerPolicy = "no-referrer";
     frame.style.cssText = "width:100%;height:65vh;border:1px solid #aaa;border-radius:6px;box-sizing:border-box";
     frame.srcdoc = "<!doctype html>"+doc.documentElement.outerHTML;
+    frame.addEventListener("load",()=>{ if (frame.isConnected) setLoaded({source:chapters,count:readable}); },{once:true});
     root.current.replaceChildren(frame);
     return () => frame.remove();
   },[chapters,product,title,stage,kind,ConsultationReading]);
   return <>
+    {loaded?.source===chapters && <p role="status" className="text-sm" aria-live="polite">{loaded.count ? '검수 본문 표시 · '+loaded.count+'개 장' : '확인 가능한 본문이 없습니다.'}</p>}
     <div ref={host}/>
     {kind && ConsultationReading===undefined && <p role="status">고객 화면을 준비하고 있습니다.</p>}
     {stage && kind && ConsultationReading && createPortal(chapters.map((chapter,i)=><div key={i}>

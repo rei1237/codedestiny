@@ -70,7 +70,7 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
   }
   async function detail(p,id,owner = null,version = null) {
     const yn = p.brand === 'yn';
-    const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters','chapterAttempts'] :
+    const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.product.domain','snapshot.product.readingKind','snapshot.locale','chapters','chapterAttempts'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
     if (yn) paths.push('state','profileId','fingerprint','correction.version','correction.status',
       'correction.requestId','correction.profileId','correction.fingerprint','correction.chapters',

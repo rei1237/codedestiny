@@ -56,3 +56,31 @@ test('approved corrections must match the exact request, profile, fingerprint an
   correction.fingerprint='different';
   assert.equal((await read()).row.chapters[0].title,'원래');
 });
+
+test('question-based products show only distinct neutral guidance after an explicit second review',()=>{
+  const question='도담 연구소에서 정규직으로 일하고 싶어요.';
+  const advice='대화의 속도를 천천히 맞춰 보세요.';
+  const cases=[
+    ...reviewProducts.filter(p=>p.brand==='yn').map(p=>[p.id,{snapshot:{
+      manifest:[{title:'개인 질문'}],locale:'ko',product:{domain:p.domain,readingKind:'single'},
+      analysis:{question,consultation:{questions:[{text:question}]}}}}]),
+    ['codex',{...row,consultation:{situation:question,questions:[{text:question}]}}],
+    ['life-book',{...row,topic:question}],
+  ];
+  const privateText=['서울 강남구 집에서 계획을 천천히 정리해 보세요.',
+    '연구소에서 정규직으로 일하는 흐름입니다.','도담의 계획을 살펴보세요.',
+    '학교에서 친한 사람과 대화해 보세요.','출생 시각은 04:00입니다.',
+    '김영수와 대화를 잠시 미루세요.', '친구 민지의 기운을 살펴보세요.',
+    '치료를 받는 동안 약물 반응에 주의해 보세요.', '상대가 보낸 계약금은 오백만원입니다.',
+    'John과 관계를 정리해 보세요.',question];
+  for (const [product,source] of cases) {
+    const input=[{title:question,paragraphs:[...privateText,advice]}];
+    assert.equal(reviewReading(input,source,product,null).maskReview,'available',product);
+    const result=reviewReading(input,source,product,null,true);
+    assert.equal(result.maskReview,'partial',product);
+    assert.equal(result.chapters[0].title,'1장');
+    assert.deepEqual(result.chapters[0].paragraphs.filter(t=>t!=='[문장 가림]'),[advice],product);
+    assert.equal(reviewReading(chapter(privateText[0]),source,product,null,true).chapters,null);
+    assert.equal(reviewReading(input,source,product,{approved:false},true).chapters,null);
+  }
+});
