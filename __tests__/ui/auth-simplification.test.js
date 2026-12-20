@@ -28,6 +28,25 @@ test("auth return path blocks external and auth-loop targets when actually run",
   assert.equal(resolveAuthReturnPath(new URLSearchParams({ returnTo: "https://evil.com", next: "/login", redirect: "/\\evil" })), "/");
 });
 
+test("only a validated same-origin Yeongnyangi PG return requires a fresh document", async () => {
+  const { isYeongnyangiCheckoutReturn } = await import(pathToFileURL(path.join(root, "app/_lib/auth-return.js")).href);
+  const params = new URLSearchParams({ featureKey: "yeongnyangi-saju-mackerel", requestId: "a".repeat(64), portone_redirect: "1", paymentId: "fixture-payment" });
+  const target = "/checkout/?" + params;
+  assert.equal(isYeongnyangiCheckoutReturn(target), true);
+  for (const path of ["/", "/checkout/", "/checkout/other", "/login", "/admin/", "/points/", "//example.invalid/checkout/", "https://example.invalid/checkout/", "/\\example.invalid/checkout/"]) {
+    assert.equal(isYeongnyangiCheckoutReturn(path === "/checkout/" ? path : path + "?" + params), false);
+  }
+  for (const key of params.keys()) {
+    const partial = new URLSearchParams(params);
+    partial.delete(key);
+    assert.equal(isYeongnyangiCheckoutReturn("/checkout/?" + partial), false);
+    assert.equal(isYeongnyangiCheckoutReturn(target + "&" + key + "=" + params.get(key)), false);
+  }
+  assert.equal(isYeongnyangiCheckoutReturn(target.replace("yeongnyangi-", "other-")), false);
+  assert.equal(isYeongnyangiCheckoutReturn(target.replace("a".repeat(64), "invalid")), false);
+  assert.equal(isYeongnyangiCheckoutReturn(target.replace("fixture-payment", "")), false);
+});
+
 test("shared auth shell keeps email and social login in one mobile-first surface", () => {
   const shell = read("app/components/auth/AuthShell.tsx");
   assert.match(shell, /type=\"email\"/);

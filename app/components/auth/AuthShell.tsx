@@ -19,7 +19,7 @@ import {
   persistMobileAppRefreshToken,
 } from "../../_lib/auth-client";
 import { formatKoreanPhoneInput, normalizeKoreanPhoneNumber } from "../../_lib/korean-phone";
-import { resolveAuthReturnPath, sanitizeAuthReturnPath } from "../../_lib/auth-return";
+import { isYeongnyangiCheckoutReturn, resolveAuthReturnPath, sanitizeAuthReturnPath } from "../../_lib/auth-return";
 import { startSocialLogin, type SocialProvider } from "../../_lib/social-login-start";
 import { hydrateAuthSuccessUser, login } from "../../_lib/auth-store";
 import { AUTH_INPUT, AUTH_LABEL } from "./styles";
@@ -565,6 +565,7 @@ export default function AuthShell({ initialMode }: { initialMode: AuthMode }) {
     const target = sanitizeAuthReturnPath(raw) || nextPath();
     if (role === "admin" && target === "/") router.replace("/admin");
     else if (target === "/" || target === "/index.html") window.location.replace(SHELL_HOME_PATH);
+    else if (isYeongnyangiCheckoutReturn(target)) window.location.replace(target);
     else router.replace(target);
   };
   const completeClientLogin = (payload: { accessToken?: string; refreshToken?: string; user?: AuthUser }) => {

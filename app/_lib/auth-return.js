@@ -19,6 +19,25 @@ export function sanitizeAuthReturnPath(rawValue) {
   }
 }
 
+/**
+ * A PG return can reach login with the resumable order still in storage.
+ * The checkout runtime runs once per document, so an SPA transition would
+ * reuse the signed-out document that already tried to confirm this order.
+ * This selects navigation only. The server still verifies order and owner.
+ * @param {string | null | undefined} target
+ */
+export function isYeongnyangiCheckoutReturn(target) {
+  const safe = sanitizeAuthReturnPath(target);
+  if (!safe || !safe.startsWith("/checkout/?")) return false;
+  const params = new URL(safe, "https://code-destiny.invalid").searchParams;
+  /** @param {string} key */
+  const single = key => params.getAll(key).length === 1 ? params.get(key) || "" : "";
+  return single("portone_redirect") === "1"
+    && /^yeongnyangi-[a-z0-9-]+$/.test(single("featureKey"))
+    && /^[a-f0-9]{64}$/.test(single("requestId"))
+    && Boolean(single("paymentId").trim());
+}
+
 /** @param {URLSearchParams} params */
 export function resolveAuthReturnPath(params) {
   return sanitizeAuthReturnPath(params.get("returnTo"))

@@ -333,6 +333,42 @@ export async function settleApiFixture(f){
  catch(error){error.message+=`: document=${origin}; `+pending().map(([r])=>`${r.method()} ${new URL(r.url()).pathname}`).join(', ');throw error;}
 }
 
+async function resumeAfterLogin(f,base){
+ const {page,state,row}=f;
+ await page.waitForURL(url=>url.origin===base && /^\/login\/?$/.test(url.pathname));
+ // A slow lazy login chunk may finish after the document's load event.
+ await page.locator('#auth-email').fill(user.email);
+ await page.locator('#auth-password').fill('fixture-only-password');
+ const next=new URL(page.url()).searchParams.get('next');
+ assert.ok(next?.startsWith('/checkout/?'));
+ const target=new URL(next,base);
+ assert.equal(target.origin,base);
+ assert.equal(target.searchParams.get('requestId'),row.id);
+ assert.equal(target.searchParams.get('featureKey'),row.product.cdFeatureKey);
+ assert.equal(target.searchParams.get('paymentId'),state.sdk.at(-1).paymentId);
+ assert.equal(state.auth,false);
+ await settleApiFixture(f);
+ const visits=state.visited.length;
+ const from=state.http.length;
+ // Submit the actual AuthShell. Only the HTTP backend is a fixture. A same-document
+ // router replace is insufficient: the login document has already tried to
+ // resume the pending order with an expired session.
+ const [login,documentRequest]=await Promise.all([
+  page.waitForResponse(r=>new URL(r.url()).pathname==='/api/auth/login' && r.request().method()==='POST'),
+  page.waitForRequest(r=>r.isNavigationRequest()&&r.frame()===page.mainFrame()&&r.url()===target.href),
+  page.waitForURL(url=>url.href===target.href,{waitUntil:'commit'}),
+  page.locator('form:has(#auth-email) button[type=submit]').click()
+ ]);
+ assert.equal(login.status(),200);
+ const loginBody=login.request().postDataJSON();
+ assert.equal(loginBody.email,user.email);
+ assert.equal(loginBody.nextPath,next);
+ assert.equal(documentRequest.method(),'GET');
+ assert.equal(state.auth,true);
+ await waitFixture(()=>state.http.slice(from).some(h=>h.path==='/api/auth/me'&&h.method==='GET'&&h.status===200));
+ assert.ok(!state.visited.slice(visits).some(path=>/^\/login\/?$/.test(path)),'Login must not re-open after authentication');
+}
+
 async function waitResult(f){
  await f.page.waitForURL('**/yeongnyangi/result/**',{waitUntil:'domcontentloaded',timeout:15000});
  assert.equal(new URL(f.page.url()).searchParams.get('id'),f.row.id);
@@ -716,18 +752,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
        if(scenario==='expired-login'){f.state.auth=false;f.state.loginAssetDelay=750;}
        await redirectBack(f,{noStorage:scenario==='handler-delay'||scenario==='idle-return'});
       }
-      if(scenario==='expired-login'){
-       await f.page.waitForURL('**/login**');
-       // URL/load alone can precede LoginRouteClient's dynamic import. A real
-       // customer cannot authenticate before the form is usable; neither should QA.
-       await f.page.locator('#auth-email').waitFor({state:'visible'});
-       await f.page.locator('#auth-password').fill('fixture-only-password');
-       const next=new URL(f.page.url()).searchParams.get('next');
-       assert.ok(next.includes(`/checkout/?`)&&next.includes(f.row.id));
-       // Simulate reauthentication at its HTTP boundary; login UI is outside this payment test.
-       await f.page.evaluate(()=>fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}));
-       await f.page.goto(base+next);
-      }
+      if(scenario==='expired-login')await resumeAfterLogin(f,base);
       if(scenario==='pending-webhook'){
        await waitFixture(()=>f.state.confirm>0);
        assert.equal(new URL(f.page.url()).pathname,'/checkout/');assert.equal(f.row.paid,false);assert.equal(f.state.generates,0);
@@ -789,6 +814,13 @@ export async function verifyMobilePayments({base,products,systemNames}){
        assert.equal(f.state.orders.size,1);assert.equal(f.state.sdk.length,1);await second.close();
       }
       await complete(f,{resume:scenario==='generation-failure'});
+      if(scenario==='expired-login'){
+       assert.equal(f.state.http.filter(h=>h.path==='/api/auth/login'&&h.method==='POST').length,1);
+       assert.equal(f.state.http.filter(h=>h.path==='/api/billing/confirm'&&h.status===200).length,1);
+       assert.equal(f.state.monthlyDeductions,0);assert.deepEqual(f.state.monthlyRequests,[]);
+       assert.equal(f.row.paid,true);assert.equal(f.row.state,'COMPLETED');
+       assert.equal(new URL(f.page.url()).searchParams.get('id'),f.row.id);
+      }
       if(['double-click','concurrent-tabs','concurrent-pending-tabs'].includes(scenario)){
        assert.equal(f.state.generates,f.row.manifest.length,'Duplicate payment entry must not duplicate chapter generation');
       }
