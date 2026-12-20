@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-20
-next: STEP 7(보관함 하나 + 공유) 계획 보고부터. STEP 6 은 main 에 push(b0102f250e), 운영 미배포
+next: STEP 7c(결과 공유) 세부안 보고·별도 승인부터. STEP 6·7a·7b 는 main 에 push, 운영 미배포
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -170,5 +170,9 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
   - 남은 위험(보고만): 네오 전략실 비로그인은 한 번 다시 시도해야 할 수 있음(결제는 안 됨) · `/en/` 셸의 그리드 밖 한국어(기존) · js/prompt-hub-honey.js 상품 없을 때 TypeError(기존) · 영어 카드 부제 2줄 잘림 · `/consultations/` 탭바 밝은 테마 · 사주 라이트 궁합·비ko·앱·PG 복귀는 기존 결제창 · 실 PG·실기기 미검증.
 - [x] STEP 6 (2026-12-20 승인 "응 진행해"): 568cc70e0b 운영자 알림(love-secret·neo 7일 정체, paid-delivery-review-alert), 7c8f6bccc2 인생의 책 첫 응답 뒤 결과 화면 즉시 이동(웹·FLOW_V2), 157cfa112b 재구매 버튼 제거(life-book·love-secret·찻집 웹)·생성 중 "닫아도 보관함" 상시(융합 2단계·네오·life-book 결과)·공용 ResultNextSteps(추천 1개 + 첫 결과 프로필 저장 한 줄, /api/yeongnyangi/profiles). check:fast jest 9990 pass, push b0102f250e. 운영 미배포.
   - 남은 것: 작명·코덱스·찻집 알림 미연결(저장 구조 불일치), love-secret·neo 환불 실패가 DB 에 안 남음(데이터 변경 필요, 별도 RED). 토스 신년·찻집 "새 상담" 버튼 유지(미니앱에 상품 화면 없음). 영냥이 2종·라이트 궁합에는 추천 카드 없음(ResultBridge 중복·정적 셸). 화면 캡처는 life-book·love-secret 만, 프로필 저장 API 실호출·결제 E2E 미검증. 기존 결함 보고만: life-book 결과 "100%" 배지가 첫 문장 덮음, 떠 있는 버튼이 독 PDF 버튼 가림.
-- [ ] STEP 7~8: 지시서별 계획 보고부터
+- [x] STEP 7a·7b (2026-12-20 승인 "응 구현시켜"): 31785488ab 보관함 혜택 요약(이용권 한도·월정석·꿀방울·/points), b438654c58 영냥이 기록을 /records/ 한 목록으로(읽기 층 병합, worker/yeongnyangi/library-visibility.js 로 미결제 30분 숨김 공유), /records/?source=yeongnyangi 필터, /yeongnyangi/library/ 클라 리다이렉트(_redirects 미사용), 내부 링크 36곳. check:fast jest 9991 pass.
+  - 함정: js/destiny-profile.js 를 고치면 독립 정적 페이지·동결 billing-client.ts 의 캐시 핀이 낡아 payment-choice-parity·freeze 가 막힌다 → 그 링크는 되돌리고 리다이렉트에 맡김.
+  - 남은 것: 메일·FAQ·SEO 본문의 옛 경로는 리다이렉트에 맡김. /records/ 는 ?lang 을 안 읽음. 로그인 사용자에게 주문번호 찾기가 덜 보임. 행 단위 다시 시도·이미지 리포트는 결과 화면에서만. 전체 목록이 영냥이 결제 조회로 최대 4초 늦을 수 있음. e2e 하니스(yeongnyangi-mobile-payment, relationship-browser)는 옛 화면 전제라 미실행. 운영 DB 인덱스 미확인.
+- [ ] STEP 7c 공유: guardian-fortune-share 스냅샷 재사용 + 소유자 해제(DB 새 기록 → 별도 승인)
+- [ ] STEP 8: 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
