@@ -23,6 +23,11 @@ export type Statement = Purchase & {
   options:string[]; input:string[];
 };
 
+export function scrollReviewToTop() {
+  document.querySelector(".cd-adm-operations .cd-adm-content")?.scrollTo(0,0);
+  window.scrollTo(0,0);
+}
+
 export function formatDate(value:string|null) {
   if (!value || !Number.isFinite(Date.parse(value))) return "기록 없음";
   return new Date(value).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",dateStyle:"medium",timeStyle:"short"});

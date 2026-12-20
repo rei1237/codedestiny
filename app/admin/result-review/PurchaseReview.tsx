@@ -5,7 +5,7 @@ import {AlertTriangle, ChevronDown, ChevronUp} from "lucide-react";
 import {PurchaseState} from "./PurchaseState";
 import {AdminRequestError} from "../_components/AdminSession";
 import {adminButton, ADMIN_INPUT} from "../_components/ui";
-import {cost, formatDate, serviceTitle, useReviewData, type SearchPage} from "./review-data";
+import {cost, formatDate, scrollReviewToTop, serviceTitle, useReviewData, type SearchPage} from "./review-data";
 import PurchaseDetail from "./PurchaseDetail";
 
 const urgent = {recover:"복구 필요",failed:"생성 실패",missing:"결과 누락 의심",delayed:"생성 지연"};
@@ -69,7 +69,7 @@ export default function PurchaseReview({recovery=false}:{recovery?:boolean}) {
     returnTo.current=id;
     setShowIssue(issue);
     select(id);
-    window.scrollTo(0,0);
+    scrollReviewToTop();
   }
   function countButton([key,label]:[string,string]) {
     const count = data?.counts?.[key];

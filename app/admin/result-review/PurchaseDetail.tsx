@@ -3,7 +3,7 @@
 import {useEffect, useRef, useState} from "react";
 import {AdminRequestError,operatorRequest,statusOf,useAdminSession} from "../_components/AdminSession";
 import {adminButton,ADMIN_INPUT} from "../_components/ui";
-import {cost, formatDate, serviceTitle, reviewApi, useReviewData, type Statement} from "./review-data";
+import {cost, formatDate, scrollReviewToTop, serviceTitle, reviewApi, useReviewData, type Statement} from "./review-data";
 import {PurchaseState} from "./PurchaseState";
 import PrivateReading from "./PrivateReading";
 
@@ -130,14 +130,14 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
       setMessage(change ? change.label+" 요청을 처리했습니다. 아래에서 최신 상태를 확인하세요." : "검수 내용을 저장했습니다.");
       if (!change) setNote("");
       setStatus("");
-      window.scrollTo(0,0);
+      scrollReviewToTop();
       retry();
     } catch (e) {
       const code = statusOf(e);
       if (code===400 && !change) {showNoteHint(true);return;}
       if (code===401 || code===403) {setNote("");setStatus("");}
       setFailure(code);
-      window.scrollTo(0,0);
+      scrollReviewToTop();
     }
     finally {lock.current=false;setBusy(false);}
   }
@@ -200,7 +200,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
             {recovery && !row.actions?.length && <p>현재 실행할 수 있는 복구 작업이 없습니다.</p>}
             {recovery && <div className="rounded-lg border border-white/20 p-3 space-y-2">
               <p className="font-semibold">고객 열람 상태 · {row.access}</p>
-              <p className="text-sm">실제 열람 기록 · {row.viewed}</p>
+              <p className="text-sm">고객 열람 기록 · {row.viewed || "열람 여부 미확인"}</p>
               {!row.reason && row.chapters?.length ? <button className={adminButton("primary")}
                 onClick={()=>select(0)}>저장된 결과 다시 읽기</button> :
                 <p>{row.reason==="privacy" ? "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." :

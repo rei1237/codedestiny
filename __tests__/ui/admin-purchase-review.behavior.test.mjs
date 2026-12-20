@@ -14,10 +14,12 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
     stdin:{contents:`import React from 'react';
       import {createRoot} from 'react-dom/client';
       import Page from './app/admin/result-review/page';
+      import Recovery from './app/admin/result-review/recovery/page';
+      import Audit from './app/admin/audit/page';
       import Login from './app/admin/login/page';
       import Settings from './app/admin/settings/page';
       import Shell from './app/admin/_components/AdminShell';
-      const View=location.pathname==='/admin/login/' ? Login : location.pathname==='/admin/settings/' ? Settings : Page;
+      const View=location.pathname==="/admin/result-review/recovery/" ? Recovery : location.pathname==="/admin/audit/" ? Audit : location.pathname==='/admin/login/' ? Login : location.pathname==='/admin/settings/' ? Settings : Page;
       createRoot(document.getElementById('app')).render(<Shell><View/></Shell>);`,resolveDir:process.cwd(),loader:"jsx"},
     bundle:true,write:false,outdir:"out",jsx:"automatic",external:["/assets/*","/fonts/*","/images/*"],
     define:{"process.env.NODE_ENV":'"production"',"process.env.NEXT_PUBLIC_EFFECTIVE_API_BASE_URL":'"http://localhost"',
@@ -27,7 +29,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
       ctx.onLoad({filter:/.*/,namespace:"test"},()=>({contents:"export const usePathname=()=>location.pathname;export default 'a';"}));
     }}],
   });
-  const {css}=await postcss([tailwind({content:["app/admin/result-review/*.tsx","app/admin/_components/*.tsx","app/admin/login/page.tsx","app/admin/settings/page.tsx"]})])
+  const {css}=await postcss([tailwind({content:["app/admin/result-review/*.tsx","app/admin/audit/page.tsx","app/admin/_components/*.tsx","app/admin/login/page.tsx","app/admin/settings/page.tsx"]})])
     .process("@tailwind base; @tailwind utilities;",{from:undefined});
   const styles=[css,fs.readFileSync("app/admin/admin-yehwa.css","utf8"),bundle.outputFiles.find(f=>f.path.endsWith(".css")).text].join("\n");
   const browser=await chromium.launch();
@@ -50,7 +52,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         const req=route.request(), url=new URL(req.url());
         const {pathname}=url;
         if(url.origin==="http://localhost"){
-          if(["/admin/result-review/","/admin/login/","/admin/settings/"].includes(pathname)) return route.fulfill({contentType:"text/html",body:
+          if(["/admin/result-review/","/admin/audit/","/admin/result-review/recovery/","/admin/login/","/admin/settings/"].includes(pathname)) return route.fulfill({contentType:"text/html",body:
             '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body><div id="app"></div><script src="/bundle.js"></script></body></html>'});
           if(/^\/images\/(?:service-introductions|master-profiles\/avatars|home\/illustrated)\/[a-z0-9-]+\.webp$/.test(pathname)) return route.fulfill({
             contentType:"image/webp",body:fs.readFileSync("public"+pathname)});
@@ -59,6 +61,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
             return route.fulfill({json:{adminToken:"x".repeat(20)+"."+"a".repeat(64)}});
           }
           if(pathname==="/bundle.js") return route.fulfill({contentType:"text/javascript; charset=utf-8",body:bundle.outputFiles.find(f=>f.path.endsWith(".js")).text});
+          if(pathname==="/api/admin/session/audit")return route.fulfill({json:{items:[]}});
           if(pathname==="/api/admin/session") return access===401 ? route.fulfill({status:401,json:{}}) :
             route.fulfill({json:{ok:true,userId:"demo",permissions:access===403 ? ["admin.access"] :
               ["admin.access","results.read","results.review","results.recover","audit.read","orders.read","content.read","content.edit","content.publish","content.rollback"]}});
@@ -100,6 +103,14 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
       const click=name=>page.getByRole("button",{name,exact:typeof name==="string"}).click();
       const capture=async name=>{
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+" overflow");
+        if (width<1024 && name!=="login") {
+          assert.ok(await page.evaluate(()=>{
+            const main=document.querySelector(".cd-adm-content");
+            const bar=document.querySelector(".cd-adm-ops-tabs");
+            return main.scrollWidth<=main.clientWidth && (!bar.offsetHeight || (bar.getBoundingClientRect().top>=main.getBoundingClientRect().bottom &&
+              [...bar.children].every(a=>a.offsetHeight>=44 && a.offsetWidth>=44)));
+          }),name+" mobile bar overlaps content");
+        }
         if (["confirmation","notify"].includes(name)) {
           const bounds=await page.getByRole("dialog").boundingBox();
           assert.ok(bounds && bounds.y>=0 && bounds.y+bounds.height<=930,name+" clipped");
@@ -121,7 +132,17 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await click("다시 시도");
         await page.getByRole("button",{name:/상세보기/}).waitFor();
         await page.evaluate(()=>window.scrollTo(0,0));
+        await page.getByText("고객 열람 기록",{exact:true}).waitFor();
         await capture("purchases");
+        const tools=page.getByRole("navigation",{name:"운영 바로가기"});
+        if(width<1024) {
+          assert.deepEqual(await tools.getByRole("link").allTextContents(),["홈","화면 편집","검수함","복구"]);
+          assert.equal(await tools.locator('[aria-current="page"]').textContent(),"검수함");
+          assert.equal(await tools.getByRole("link",{name:"화면 편집"}).getAttribute("href"),"/?edit=1");
+          await click("메뉴 열기");
+          await page.getByRole("navigation",{name:"관리자 메뉴"}).getByText("퀘스트 게시판").first().waitFor();
+          await click("메뉴 닫기");
+        } else assert.equal(await tools.count(),0);
         await click("원인과 복구 방법 보기");
         await page.getByRole("button",{name:"결과 연결 복구",exact:true}).waitFor();
         await click("구매 목록으로");
@@ -178,6 +199,13 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         assert.ok(await page.getByRole("option",{name:"검수 완료",exact:true}).evaluate(el=>el.disabled));
         await page.getByLabel("검수 상태").selectOption("추가 확인 필요");
         await page.getByRole("textbox").fill("입력 거부 예시");
+        if (width<1024) {
+          assert.equal(await tools.isVisible(),false);
+          await page.keyboard.press("Tab");
+          const button=await page.getByRole("button",{name:"검수 내용 저장"}).boundingBox();
+          const bottom=await tools.boundingBox();
+          assert.ok(button.y+button.height<=bottom.y);
+        }
         await click("검수 내용 저장");
         await page.getByText(/메모에서 개인정보와 링크/).waitFor();
         assert.equal(await page.getByRole("textbox").inputValue(),"입력 거부 예시");
@@ -228,6 +256,19 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await click("다시 시도");
         await page.getByRole("button",{name:/상세보기/}).waitFor();
         assert.equal(await page.getByRole("searchbox").inputValue(),"");
+        if (width<1024) {
+          await tools.getByText("복구").click();
+          await page.waitForURL(url=>url.pathname==="/admin/result-review/recovery/");
+          await page.addStyleTag({content:styles});
+          await page.getByRole("button",{name:/상세보기/}).waitFor();
+          assert.equal(await tools.locator('[aria-current="page"]').textContent(),"복구");
+          await capture("recovery-list");
+          await page.goto("http://localhost/admin/audit/");
+          await page.addStyleTag({content:styles});
+          await tools.waitFor();
+          assert.equal(await tools.locator('[aria-current="page"]').count(),0);
+          await capture("audit");
+        }
         for (const name of ["settings","login"]) {
           if(name==="settings") await page.goto("http://localhost/admin/settings/");
           else {

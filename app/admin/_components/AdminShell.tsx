@@ -27,6 +27,9 @@ import {
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
+  PencilLine,
+  ClipboardCheck,
+  RotateCcw,
   Radar,
   Receipt,
   ScrollText,
@@ -37,7 +40,7 @@ import {
 
 import { normalizeAppPathname } from "@/app/app/_lib/app-route";
 import { useReadingIdentityReset } from "@/app/_lib/use-reading-identity-reset";
-import { AdminRequestError, AdminSessionContext, operatorRequest, statusOf, type Session } from "./AdminSession";
+import { AdminRequestError, AdminSessionContext, operatorRequest, statusOf, useAdminSession, type Session } from "./AdminSession";
 import { redirectToAdminLogin } from "../_lib/admin-api";
 import { AdminUiModeProvider, useAdminUiMode } from "../_hq/ui-mode";
 import { adminButton } from "./ui";
@@ -111,6 +114,28 @@ const MOBILE_TABS: { href: string; label: string; Icon: typeof FileText; match: 
   { href: "/admin/manage", label: "관리", Icon: LayoutGrid, match: [] },
 ];
 
+const OPS_TABS = [
+  { href:"/admin", label:"홈", Icon:Home, permission:"admin.access" },
+  { href:"/?edit=1", label:"화면 편집", Icon:PencilLine, permission:"content.edit" },
+  { href:"/admin/result-review", label:"검수함", Icon:ClipboardCheck, permission:"results.read" },
+  { href:"/admin/result-review/recovery", label:"복구", Icon:RotateCcw, permission:"results.read" },
+];
+
+function OperationsTabs({pathname}:{pathname:string}) {
+  const session = useAdminSession();
+  const tabs = OPS_TABS.filter(tab=>session?.permissions.includes(tab.permission));
+  if (tabs.length<2) return null;
+  return <nav aria-label="운영 바로가기" className="cd-adm-tabbar cd-adm-ops-tabs">
+    {tabs.map(({href,label,Icon})=>{
+      const Navigation = href.startsWith("/?") ? "a" : Link;
+      return <Navigation key={href} href={href.startsWith("/?") ? href : href+"/"} className="cd-adm-tab"
+        aria-current={isActive(pathname,href) ? "page" : undefined}>
+        <Icon size={19} aria-hidden="true"/><span>{label}</span>
+      </Navigation>;
+    })}
+  </nav>;
+}
+
 /** 셸을 씌우지 않는 경로. 로그인 화면은 네비가 있으면 안 된다. */
 const BARE_ROUTES = new Set(["/admin/login"]);
 
@@ -157,6 +182,7 @@ const HQ_PADDED_ROUTES = new Set(["/admin", "/admin/threads", "/admin/wordpress"
 function ShellFrame({ pathname, children }: { pathname: string; children: React.ReactNode }) {
   const { mode, localClassic, serverDisabled, setLocalClassic } = useAdminUiMode();
   const hq = mode === "hq";
+  const operations = hq && (["/admin","/admin/settings","/admin/audit"].includes(pathname) || pathname.startsWith("/admin/result-review"));
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
@@ -231,7 +257,7 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
   };
 
   return (
-    <div className={`cd-admin min-h-screen${hq ? " cd-admin--hq" : ""}`}>
+    <div className={`cd-admin min-h-screen${hq ? " cd-admin--hq" : ""}${operations ? " cd-adm-operations" : ""}`}>
       {/* 모바일 상단바 */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[var(--cd-adm-line)] bg-[var(--cd-adm-nav)] px-4 py-2.5 lg:hidden">
         <button
@@ -250,7 +276,7 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
         </span>
       </header>
 
-      <div className={railCollapsed ? "lg:grid lg:grid-cols-[72px_1fr]" : "lg:grid lg:grid-cols-[248px_1fr]"}>
+      <div className={railCollapsed ? "cd-adm-workspace lg:grid lg:grid-cols-[72px_1fr]" : "cd-adm-workspace lg:grid lg:grid-cols-[248px_1fr]"}>
         {/* relative 는 cd-adm-nav::after(금빛 가장자리 실선)의 기준이다. CSS 쪽에서 position 을
             정하면 lg:sticky 와 특이도가 같아 로드 순서에 따라 데스크톱 sticky 가 죽는다. */}
         <nav
@@ -319,15 +345,15 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
           </div>
         </nav>
 
-        <div className={`min-w-0${HQ_PADDED_ROUTES.has(pathname) ? " px-4 pt-4 lg:px-6 lg:pt-6" : ""}${hq ? " pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
-          {hq && !["/admin","/admin/settings","/admin/audit"].includes(pathname) && !pathname.startsWith("/admin/result-review") ? (
+        <div className={`min-w-0 cd-adm-content${HQ_PADDED_ROUTES.has(pathname) ? " px-4 pt-4 lg:px-6 lg:pt-6" : ""}${hq && !operations ? " pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
+          {hq && !operations ? (
             <div className={HQ_PADDED_ROUTES.has(pathname) ? "" : "px-4 pt-4 lg:px-6 lg:pt-6"}><AdminTaskReminder /></div>
           ) : null}
           {children}
         </div>
       </div>
 
-      {hq ? (
+      {operations ? <OperationsTabs pathname={pathname}/> : hq ? (
         <nav className="cd-adm-tabbar lg:hidden" aria-label="운영본부 하단 탭">
           {MOBILE_TABS.map((tab) => {
             const active = isMobileTabActive(pathname, tab);
