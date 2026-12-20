@@ -51,17 +51,26 @@ const own=(o,k)=>Object.hasOwn(o,k);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export async function openEditor(api) {
-  const url=new URL(location.href);
+  const url=new URL(api.entry||location.href);
   const path='/api/admin/cms/live';
-  const {locale,storage,sessionKey,keyFor}=api;
-  const localKey='cd-unsaved:'+locale;
+  const {locale,storage,sessionKey,keyFor,qa}=api;
+  if (Boolean(qa)!==(url.pathname==='/admin/screen-qa/')) throw Error('연습 화면 주소를 확인해 주세요.');
+  const localKey=(qa?'cd-unsaved-qa:':'cd-unsaved:')+locale;
   async function request(action='',body) {
     const target=new URL(path+action,location.origin);target.searchParams.set('locale',locale);
+    if (qa) {
+      if (body instanceof FormData) throw Error('연습 화면에서는 문구만 수정할 수 있어요.');
+      target.searchParams.set('scope','qa');
+      target.searchParams.set('page',url.pathname);
+      if(body)body={qa:body};
+    }
     const opts={cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer'};
     if(body)Object.assign(opts,{method:'POST',headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
     const r=await fetch(target,opts);
     if(!r.ok)throw Object.assign(new Error(r.status===409?'다른 탭에서 저장한 내용이 있어요.':r.status===400?'문구 길이와 링크, 가격 관련 표현을 확인해 주세요.':r.status===401?'다시 로그인해 주세요.':r.status===403?'이 작업을 할 권한이 없습니다.':'저장하지 못했습니다. 다시 시도해 주세요.'),{status:r.status});
-    return r.json();
+    const data=await r.json();
+    if ((data.scope==='qa')!==Boolean(qa)) throw Error('발행 대상이 달라 작업을 중단했어요.');
+    return data;
   }
   let state=await request();
   const registry=state.registry;
@@ -87,7 +96,7 @@ export async function openEditor(api) {
   status.id='status';status.setAttribute('role','status');cover.id='cover';outline.id='focus';tip.id='tip';outline.append(tip);
   cover.hidden=aside.hidden=outline.hidden=true;
   shadow.append(make('style',styles),nav,outline,aside,cover);
-  const say=text=>{status.textContent=(Object.keys(draft).length?'수정한 항목 '+Object.keys(draft).length+'개 · ':'')+text;};
+  const say=text=>{status.textContent=(qa?'연습 전용 · ':'')+(Object.keys(draft).length?'수정한 항목 '+Object.keys(draft).length+'개 · ':'')+text;};
   const blocked=()=>say('편집 종료 후 이용할 수 있어요.');
   const base=key=>registry[key].base;
   const read=key=>own(draft,key)?draft[key]:state.published[key];
@@ -211,7 +220,7 @@ export async function openEditor(api) {
     const format=make('details');format.open=!matchMedia('(max-width:740px)').matches;
     format.append(make('summary','글자 모양과 링크 설정'),tools);
     aside.append(area,count,format);
-    if(!el?.closest('button,a,[role=button]')) {
+    if(!qa && !el?.closest('button,a,[role=button]')) {
       const link=make('input');link.placeholder='내부 링크 예) /features/';link.value=value().link||'';
       link.onchange=()=>change({[key]:{...value(),link:link.value.trim()}});format.append(link);
     }
@@ -366,7 +375,7 @@ export async function openEditor(api) {
         for (let i=0;i<pages.length;i+=5) await Promise.all(pages.slice(i,i+5).map(async p=>{
           const r=await fetch(api.endpoint(p),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(2500)});
           const data=await r.json();
-          if(!r.ok || data.release!==version)throw Error();
+          if(!r.ok || data.release!==version || (data.scope==='qa')!==Boolean(qa))throw Error();
           for(const k of keys.filter(k=>[registry[k].page,...(registry[k].pages||[])].includes(p))) {
             if(!same(data.entries[k],state.published[k]))throw Error();
           }
@@ -378,16 +387,18 @@ export async function openEditor(api) {
         const template=document.createElement('template');
         template.innerHTML=await response.text();
         const delivered=JSON.parse(template.content.querySelector('#cd-screen-data')?.textContent||'null');
-        if(delivered?.release!==version)throw Error();
+        if(delivered?.release!==version || (delivered.scope==='qa')!==Boolean(qa))throw Error();
+        if(qa && (new URL(response.url).pathname!==url.pathname || !response.headers.get('X-Robots-Tag')?.includes('noindex')))throw Error();
         for(const k of keys) {
           const el=template.content.querySelector('[data-cd-copy="'+CSS.escape(k)+'"]');
           const text=state.published[k]?.text;
+          if(qa && (!el || el.textContent!==(text??base(k))))throw Error();
           if(locale==='ko' && el && text!==undefined && el.textContent!==text)throw Error();
         }
-        say('운영 반영 완료 · '+version+'판');return;
+        say((qa?'연습 화면 반영 완료 · ':'운영 반영 완료 · ')+version+'판');return;
       } catch {await wait(500);}
     }
-    say('운영 반영 확인 중 · 발행 기록에서 다시 확인하세요.');
+    say((qa?'연습 화면':'운영')+' 반영 확인 중 · 발행 기록에서 다시 확인하세요.');
   }
   async function changes(version) {
     if(!await save())return;
@@ -397,7 +408,8 @@ export async function openEditor(api) {
       catch(e){say(e.message);return;}
     }
     const keys=snapshot?[...new Set([...Object.keys(snapshot),...Object.keys(state.published)])].filter(k=>!same(snapshot[k],state.published[k])):Object.keys(draft);
-    const box=dialog(snapshot?'이전 버전으로 복원':'수정한 내용을 운영 서비스에 반영하시겠어요?');
+    const box=dialog(snapshot?'이전 버전으로 복원':qa?'수정한 내용을 연습 화면에 반영하시겠어요?':'수정한 내용을 운영 서비스에 반영하시겠어요?');
+    if(qa)box.append(make('p','연습 화면에만 적용됩니다. 고객 화면은 그대로 유지됩니다.'));
     if(!keys.length){box.append(make('p','변경사항 없음'));return;}
     const chosen=new Set(keys),summary=make('strong'),list=make('div'),note=make('input');
     note.placeholder='발행 메모 (선택)';note.maxLength=300;
@@ -424,7 +436,7 @@ export async function openEditor(api) {
       try {
         state=await request(snapshot?'/restore':'/publish',{revision:state.revision,version,keys:selectedKeys,note:note.value,requestId:uid()});
         draft={...state.draft};undo=[];redo=[];dismiss();
-        say('운영 반영 확인 중');await verify(state.release,selectedKeys);
+        say(qa?'연습 화면 반영 확인 중':'운영 반영 확인 중');await verify(state.release,selectedKeys);
       }catch(e){say(e.message);if(e.status===409)conflict();}
       finally {publish.disabled=false;publishing=false;}
     },'primary');
@@ -436,7 +448,7 @@ export async function openEditor(api) {
     for (const item of [...state.history,{release:0,keys:[],note:'코드 기본값'}]){
       const row=make('div','','box');
       row.append(make('strong',item.release+'판 · '+item.keys.length+'개 수정'),make('small',item.at?new Date(item.at).toLocaleString('ko-KR')+' · '+item.updatedBy:'기본 버전'),make('p',item.note));
-      if(item.release===state.release)row.append(button('운영 반영 다시 확인',()=>verify(item.release,item.keys.filter(k=>registry[k]))));
+      if(item.release===state.release)row.append(button(qa?'연습 화면 반영 다시 확인':'운영 반영 다시 확인',()=>verify(item.release,item.keys.filter(k=>registry[k]))));
       else row.append(button('현재 버전과 비교·복원',()=>changes(item.release)));
       row.append(button('이 버전 미리보기',async()=>{
         try {const data=await request('/version?version='+item.release);dismiss();historyView=data.published;render();say(item.release+'판 미리보기 · ESC로 돌아가기');}
@@ -446,7 +458,7 @@ export async function openEditor(api) {
     }
   }
   const mode=button('',()=>{edit=!edit;storage.save(sessionKey,edit?'edit':'browse');closePanel();dismiss();refreshMode();});
-  function refreshMode(){mode.textContent=edit?'탐색 모드로':'편집 모드로';say(edit?'수정할 글이나 그림을 선택하세요.':'메뉴를 열고 편집 모드로 돌아오세요.');mode.setAttribute('aria-pressed',String(edit));}
+  function refreshMode(){mode.textContent=qa?'연습 전용':edit?'탐색 모드로':'편집 모드로';if(qa)mode.disabled=true;say(edit?'수정할 글이나 그림을 선택하세요.':'메뉴를 열고 편집 모드로 돌아오세요.');mode.setAttribute('aria-pressed',String(edit));}
   refreshMode();
   const widths=select([['','실제 화면'],['360','모바일 360'],['390','모바일 390'],['412','모바일 412'],['768','태블릿 768'],['1024','PC 1024'],['1440','PC 1440'],['custom','직접 입력']],w=>{
     if(!w){dismiss();return;}

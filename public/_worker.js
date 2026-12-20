@@ -190,8 +190,17 @@ const HOME_GUIDE_KEY = /^(utm_.+|gclid|gbraid|wbraid|fbclid|msclkid|ref|question
 // crawlers and overseas visitors included. App inputs (payment and OAuth returns, ref, lang,
 // question guides) still move on; only an explicit ?lang= or cd_locale choice picks a locale home.
 // Returns null to serve `/`.
+function screenOperatorHint(request) {
+  return /(?:^|;\s*)flower_admin_token=[^;]+/.test(request.headers.get('cookie')||'');
+}
+
 function brandHomeRedirect(request, url, visitorLocale) {
   const keys = [...url.searchParams.keys()];
+  // This hint only selects a public HTML asset. Editor permissions still come from the API.
+  if (url.pathname==='/' && ['GET','HEAD'].includes(request.method) &&
+      (['1','history'].includes(url.searchParams.get('edit')) || url.searchParams.get('cd-preview')==='1') &&
+      keys.every(k=>HOME_CAMPAIGN_KEY.test(k) || ['edit','cd-key','cd-preview'].includes(k)) &&
+      screenOperatorHint(request)) return null;
   const target = new URL(url);
   target.pathname = keys.every(key => HOME_GUIDE_KEY.test(key)) && url.searchParams.get("question")
     ? "/yeongnyangi/"
@@ -759,16 +768,28 @@ async function serveGuardianShareCard(request, env, ctx, url, shareId) {
 
 // Page content contains public display values only. The API request never inherits visitor credentials.
 async function screenContent(request,env,response,url) {
-  if (request.method!=='GET' || !response.ok || !/^text\/html\b/i.test(response.headers.get('content-type')||'')) return response;
   const page=url.pathname;
-  if (/^\/(?:[a-z-]+\/)?admin(?:\/|$)/i.test(page)) {
+  const qa=page==='/admin/screen-qa/';
+  if (qa) {
+    const headers={'X-Robots-Tag':'noindex, nofollow, noarchive','Cache-Control':'private, no-store'};
+    if (request.method!=='GET' || typeof HTMLRewriter==='undefined') return new Response(null,{status:404,headers});
+    // Render the exported home with its own CSS, without account, analytics or checkout scripts.
+    const asset=await env.ASSETS.fetch(new Request(new URL('/',url)));
+    if (asset.status!==200 || !/^text\/html\b/i.test(asset.headers.get('content-type')||'')) return new Response(null,{status:503,headers});
+    response=hardenResponse(request.url,asset);
+    for (const [name,value] of Object.entries(headers)) response.headers.set(name,value);
+    response.headers.set('Referrer-Policy','no-referrer');
+    response.headers.append('Content-Security-Policy',"script-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'self'; base-uri 'none'");
+  }
+  if (request.method!=='GET' || !response.ok || !/^text\/html\b/i.test(response.headers.get('content-type')||'')) return response;
+  if (!qa && /^\/(?:[a-z-]+\/)?admin(?:\/|$)/i.test(page)) {
     response.headers.set('X-Robots-Tag','noindex, nofollow');
     response.headers.set('Cache-Control','private, no-store');
     return response;
   }
   if (/^\/(?:[a-z-]+\/)?(?:privacy(?:-policy)?|terms|payment|checkout|auth)(?:\/|$)/i.test(page) || typeof HTMLRewriter==='undefined') return response;
   const locale=/^\/zh(?:\/|$)/i.test(page)?'zh-cn':(page.match(/^\/(ko|en|zh-cn|zh-tw|ja|hi|nl|vi|de|fr|ms|es)(?:\/|$)/i)?.[1] || 'ko').toLowerCase();
-  const owner=/(?:^|;\s*)flower_admin_token=/.test(request.headers.get('cookie')||'');
+  const owner=screenOperatorHint(request);
   let data=null;
   try {
     const origin=resolveApiWorkerOrigin(env);
@@ -776,17 +797,29 @@ async function screenContent(request,env,response,url) {
       const endpoint=new URL('/api/cms/live',origin);
       endpoint.searchParams.set('locale',locale);
       endpoint.searchParams.set('page',page);
+      if (qa) endpoint.searchParams.set('scope','qa');
       const api=await fetch(endpoint,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(850)});
-      if (api.ok) data=await api.json();
+      if (api.ok) {
+        const result=await api.json();
+        if ((result?.scope==='qa')===qa) data=result;
+      }
     }
   } catch { /* Retain the exported HTML. The browser can recover independently. */ }
   const packed=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
-  const script='<script id="cd-screen-data" type="application/json">'+packed+'</script><script src="/cd-screen.js?v=1" data-locale="'+locale+'" data-operator="'+(owner?'1':'0')+'"></script>';
-  response.headers.set('Cache-Control',owner?'private, no-store':'no-cache');
+  const script='<script id="cd-screen-data" type="application/json">'+packed+'</script><script src="/cd-screen.js?v=2" '+(qa?'data-screen-qa="1" ':'')+'data-locale="'+locale+'" data-operator="'+(owner?'1':'0')+'"></script>';
+  response.headers.set('Cache-Control',owner||qa?'private, no-store':'no-cache');
   response.headers.delete('etag');
   response.headers.delete('last-modified');
   response.headers.delete('content-length');
-  return new HTMLRewriter()
+  const rewrite=new HTMLRewriter();
+  if (qa) {
+    const remove={element(el){el.remove();}};
+    for (const selector of ['script','noscript','iframe','link[as="script"]','link[rel="canonical"]','meta[name="robots"]']) rewrite.on(selector,remove);
+    rewrite.on('a',{element(el){el.removeAttribute('href');}})
+      .on('title',{element(el){el.setInnerContent('화면 발행 연습 | 꿀꿀운세');}})
+      .on('body',{element(el){el.prepend('<div role="note" style="position:fixed;bottom:10px;left:10px;z-index:2147483638;padding:9px 14px;border-radius:16px;background:#202b46;color:#f3dfb2;font:600 14px system-ui;pointer-events:none">발행 연습 전용 · 고객 화면과 분리됨</div>',{html:true});}});
+  }
+  return rewrite
     .on('head',{element(el){el.append(script,{html:true});}})
     .on('[data-cd-copy]',{element(el){
       const key=el.getAttribute('data-cd-copy');

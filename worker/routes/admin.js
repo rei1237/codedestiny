@@ -4995,6 +4995,7 @@ async function handleOperatorRoutes(path, request, env) {
       actorUserId:actor.userId, actorLabel:'operator',mode:actor.mode === 'owner' ? 'flower' : 'jwt', outcome:'attempted'
     });
     if (path === '/cms/live/image') {
+      if (new URL(request.url).searchParams.has('scope')) return result(400);
       if (request.method !== 'POST') return result(405);
       const response = await handleInsightsUploadImage(request,env);
       if (!response.ok) return response;

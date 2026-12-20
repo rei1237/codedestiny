@@ -6,6 +6,11 @@ import { RUNTIME_LOCALES } from '../../lib/i18n/locale-normalize.js';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
 
 const namespace = 'screen-editor';
+// Keep QA under the private editor namespace but give it a separate CAS row and revision chain.
+const qaPage='/admin/screen-qa/';
+const qaFields=Object.fromEntries(['home.hero.title','home.hero.body'].map(key=>
+  [key,{...liveFields[key],page:qaPage,pages:[qaPage]}]));
+const qaOnly=key=>typeof key==='string' && Object.hasOwn(qaFields,key);
 const locales = RUNTIME_LOCALES.map(l=>l.toLowerCase());
 const respond = (status, data={}) => Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const has = (key) => Object.hasOwn(liveFields,key);
@@ -78,7 +83,14 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
     const url=new URL(request.url);
     const locale=(url.searchParams.get('locale')||'ko').toLowerCase();
     if (!locales.includes(locale)) return respond(400);
-    const query={namespace,key:'screen',locale};
+    const scopes=url.searchParams.getAll('scope'), qa=scopes[0]==='qa';
+    const page=url.searchParams.get('page')||'/';
+    if (scopes.length && (!qa || scopes.length!==1 || locale!=='ko' ||
+        page!==qaPage || url.searchParams.getAll('page').length!==1 ||
+        url.searchParams.getAll('locale').length>1 || action==='/media')) return respond(400);
+    if (!qa && page===qaPage) return respond(400);
+    const query={namespace,key:qa?'screen-qa':'screen',locale};
+    const success=data=>respond(200,qa?{...data,scope:'qa'}:data);
     const isPublic=action==='/public';
     const get=request.method==='GET';
     if (isPublic ? !get : !actor?.userId) return respond(403);
@@ -88,17 +100,16 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       return row || {};
     };
     const head=isPublic && db.CmsEntry===CmsEntry
-      ? (await readCmsThroughCache({key:'screen-content:v1:'+locale,ttlSeconds:2,staleTtlSeconds:86400,load})).value
+      ? (await readCmsThroughCache({key:'screen-content:v1:'+(qa?'qa:':'')+locale,ttlSeconds:2,staleTtlSeconds:86400,load})).value
       : await load();
     const fields=head?.fields||{};
     const published=unpack(fields.published);
     const release=fields.release||0;
     if (isPublic) {
-      const path=url.searchParams.get('page')||'/';
-      if (!path.startsWith('/') || path.length>500) return respond(400);
-      const entries=byPage(published,path);
+      if (!page.startsWith('/') || page.length>500) return respond(400);
+      const entries=qa ? Object.fromEntries(Object.entries(published).filter(([k])=>qaOnly(k))) : byPage(published,page);
       const defaults=Object.fromEntries(Object.keys(entries).filter(k=>liveFields[k].type==='text').map(k=>[k,liveFields[k].base]));
-      return respond(200,{release,entries,defaults});
+      return success({release,entries,defaults});
     }
     const draft=unpack(fields.draft), revision=head?.version||0;
     const history=fields.history||[];
@@ -111,10 +122,10 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       if (!doc) fail(404);
       return unpack(doc.fields.published);
     };
-    if (get && action==='') return respond(200,{...state,registry:liveFields,history});
+    if (get && action==='') return success({...state,registry:qa?qaFields:liveFields,history});
     if (get && action==='/version') {
       const version=Number(url.searchParams.get('version'));
-      return respond(200,{published:await revisionFor(version)});
+      return success({published:await revisionFor(version)});
     }
     if (get && action==='/media') {
       const media = await db.CmsEntry.find({namespace,key:/^media-/}).sort({updatedAt:-1}).limit(100).select('fields').lean();
@@ -125,8 +136,16 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
     if (raw.length>500000) return respond(413);
     let input;
     try { input=JSON.parse(raw); } catch { return respond(400); }
-    if (!input || !/^[a-z0-9-]{12,80}$/i.test(input.requestId)) return respond(400);
-    if (fields.requestId===input.requestId || history.some(h=>h.requestId===input.requestId)) return respond(200,{...state,history});
+    // No top-level requestId in QA. Losing the query or routing to a pre-QA
+    // Worker must reject the message before any write to the public head.
+    if (qa) {
+      if (!input?.qa || Object.keys(input).length!==1) return respond(400);
+      input=input.qa;
+    } else if (input && Object.hasOwn(input,'qa')) return respond(400);
+    if (typeof input?.requestId!=='string' || !/^[a-z0-9-]{12,80}$/i.test(input.requestId)) return respond(400);
+    if (qa && (![input.discard,input.keys].every(list=>list==null || (Array.isArray(list) && list.every(qaOnly))) ||
+        Object.entries(input.changes||{}).some(([k,v])=>!qaOnly(k) || v?.link))) return respond(400);
+    if (fields.requestId===input.requestId || history.some(h=>h.requestId===input.requestId)) return success({...state,history});
     if (input.revision!==revision) return respond(409,{...state,history});
     const saved=action==='/restore' ? await revisionFor(input.version) : null;
     const change=prepareChanges(state,action,input,saved);
@@ -145,7 +164,7 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       {$set:{fields:next,version:revision+1,updatedBy,status:'draft',channel:'runtime'}},
       {upsert:!head.version,new:true,setDefaultsOnInsert:false}).lean();
     if (!updated) return respond(409);
-    return respond(200,{published:change.published,draft:change.draft,revision:updated.version,release:next.release,history:next.history});
+    return success({published:change.published,draft:change.draft,revision:updated.version,release:next.release,history:next.history});
   } catch(e) {
     return respond(e.code===11000 ? 409 : [400,404,413].includes(e.status) ? e.status : 503);
   }

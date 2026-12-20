@@ -5,15 +5,27 @@
   const node = document.getElementById('cd-screen-data');
   const locale = (script?.dataset.locale || document.documentElement.lang || 'ko').toLowerCase();
   const page = location.pathname;
-  const endpoint = p => '/api/cms/live?' + new URLSearchParams({locale,page:p});
+  const qa=page==='/admin/screen-qa/';
+  if (qa!==(script?.dataset.screenQa==='1')) return;
+  const scoped=p=>qa ? {locale,page,scope:'qa'} : {locale,page:p};
+  const endpoint=p=>'/api/cms/live?'+new URLSearchParams(scoped(p));
   const cacheKey = 'cd-screen:v1:' + locale + page;
   const storage = {
     read(key) {try {return sessionStorage.getItem(key);} catch {return null;}},
     save(key, value) {try {if (value===null) sessionStorage.removeItem(key); else sessionStorage.setItem(key,value);} catch { /* optional */ }}
   };
   const query = new URLSearchParams(location.search);
+  // Keep editor commands out of the legacy app-return router during hydration.
+  // Preserve campaign parameters and the original URL for the editor itself.
+  const entry=location.href;
+  if (page==='/' && script?.dataset.operator==='1' && (query.has('edit')||query.has('cd-preview'))) {
+    const visible=new URL(entry);
+    for(const name of ['edit','cd-key','cd-preview']) visible.searchParams.delete(name);
+    history.replaceState(history.state,'',visible);
+  }
   let data;
   try {data=JSON.parse(node?.textContent||'null');} catch { /* retry below */ }
+  if ((data?.scope==='qa')!==qa) data=null;
   let values=data?.entries || {};
   if (!data) try { values=JSON.parse(localStorage.getItem(cacheKey)||'{}'); } catch { /* use defaults */ }
   const original = new WeakMap();
@@ -99,17 +111,19 @@
       const r=await fetch(endpoint(location.pathname),{credentials:'omit',cache:'no-store'});
       if (!r.ok || editing) return;
       const next=await r.json();
-      if (!editing && next.entries && next.release>=(data?.release||0)) {data=next;values=next.entries;remember();render();}
+      if (!editing && (next.scope==='qa')===qa && next.entries && next.release>=(data?.release||0)) {data=next;values=next.entries;remember();render();}
     } catch { /* keep last good state */ }
   }
   const preview=window.parent!==window && query.has('cd-preview');
-  const sessionKey='cd-screen-editing';
+  const sessionKey=qa?'cd-screen-qa-editing':'cd-screen-editing';
   // Guard before application handlers and keep it in navigation mode.
   const blockedPath=/\/(?:checkout|payment[s]?|purchase|consume|redeem|generate|reward|unlock|subscribe)(?:[/?#]|$)/i;
   const shouldGuard=()=>editing || preview || navigating;
   const allowed=(raw,method)=>{
     const u=new URL(raw,location.href);
     if (/^(GET|HEAD)$/i.test(method) && !blockedPath.test(u.pathname)) return true;
+    if (qa && (u.searchParams.get('scope')!=='qa' || u.searchParams.get('page')!==page ||
+        !/^\/api\/admin\/cms\/live\/(draft|publish|restore)$/.test(u.pathname))) return false;
     return u.origin===location.origin && u.pathname.startsWith('/api/admin/cms/live/');
   };
   function guard() {
@@ -137,7 +151,7 @@
     },true);
   }
   if (preview || storage.read(sessionKey)) {navigating=true;guard();}
-  const api=window.cdScreen={selector,keyFor,originals,locale,endpoint,storage,sessionKey,
+  const api=window.cdScreen={selector,keyFor,originals,locale,endpoint,storage,sessionKey,qa,entry,
     update(next) {values=next;render();},
     setDefault(key,text) {for(const el of document.querySelectorAll('[data-cd-copy]')) if(keyFor(el)===key && original.has(el)) original.get(el).text=text;},
     finish(){storage.save(sessionKey,null);const u=new URL(location.href);u.searchParams.delete('edit');u.searchParams.delete('cd-key');location.replace(u);}};
@@ -167,7 +181,7 @@
       btn.onclick=async()=>{
         btn.disabled=true;guard();editing=true;
         try {
-          const mod=await import('/cd-screen-editor.mjs?v=1');
+          const mod=await import('/cd-screen-editor.mjs?v=2');
           editor=await mod.openEditor(api);btn.remove();
         } catch {editing=false;btn.textContent='편집기 다시 열기';btn.disabled=false;}
       };

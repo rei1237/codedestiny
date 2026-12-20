@@ -31,7 +31,23 @@ test('anonymous Pages HTML and private administrator paths stay separate', {skip
     assert.match(admin.headers.get('cache-control'),/no-store/);
     assert.match(admin.headers.get('x-robots-tag'),/noindex/);
     assert(!(await admin.text()).includes('cd-screen.js'));
-    assert.equal(requests.length,2);
+    // New home editor commands must not override payment, auth or consultation redirects.
+    const cookie='flower_admin_token=test-hint';
+    for(const query of ['edit=1','edit=history','cd-preview=1','edit=1&cd-key=home.hero.title&utm_source=qa']) {
+      const response=await mf.dispatchFetch(root+'/?'+query,{headers:{cookie}});
+      assert.equal(response.status,200,query);
+      assert.match(await response.text(),/data-operator="1"/);
+    }
+    for(const [query,headers,target] of [
+      ['edit=1',{},'ggulggul'],['edit=1&paymentId=example',{cookie},'ggulggul'],
+      ['code=a&state=b',{cookie},'ggulggul'],['question=career',{cookie},'yeongnyangi'],
+      ['action=checkout&cd-preview=1',{cookie},'ggulggul']
+    ]){
+      const response=await mf.dispatchFetch(root+'/?'+query,{headers,redirect:'manual'});
+      assert.equal(response.status,302,query);
+      assert.equal(response.headers.get('Location'),root+'/'+target+'/?'+query);
+    }
+    assert.equal(requests.length,6);
     for(const r of requests)assert.deepEqual(r,['/api/cms/live','/',false,false]);
   }finally{await mf.dispose();}
 });

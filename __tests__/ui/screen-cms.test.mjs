@@ -15,19 +15,149 @@ const root='http://127.0.0.1:4001';
 function fixture(){
   const heads=new Map(),revisions=new Map();
   const lean=value=>({lean:async()=>structuredClone(value)});
+  const id=({namespace,key,locale})=>[namespace,key,locale].join(':');
   const db={connectDb:async()=>{},CmsEntry:{
-    findOne:({locale})=>lean(heads.get(locale)),
-    findOneAndUpdate:({locale,version},{$set})=>{
-      if((heads.get(locale)?.version||0)!==version)return lean(null);
-      heads.set(locale,structuredClone($set));return lean($set);
+    findOne:q=>lean(heads.get(id(q))),
+    findOneAndUpdate:(q,{$set})=>{
+      if((heads.get(id(q))?.version||0)!==q.version)return lean(null);
+      heads.set(id(q),structuredClone($set));return lean($set);
     }
   },CmsRevision:{
     create:async row=>{const id=randomUUID();revisions.set(id,row);return {_id:id};},
-    findOne:({_id})=>lean(revisions.get(_id))
+    findOne:q=>{const row=revisions.get(q._id);return lean(row&&id(row)===id(q)&&row.version===q.version?row:null);}
   }};
-  const run=(action,obj,query='')=>liveCms(new Request(root+'/api/admin/cms/live'+action+'?'+query,obj?{method:'POST',body:JSON.stringify({requestId:randomUUID(),...obj})}:{}),env,action==='/public'?null:actor,action,db);
+  const run=(action,obj,query='')=>liveCms(new Request(root+'/api/admin/cms/live'+action+'?'+query,obj?{method:'POST',body:JSON.stringify(obj.qa?obj:{requestId:randomUUID(),...obj})}:{}),env,action==='/public'?null:actor,action,db);
   return {db,run};
 }
+const qaPath='/admin/screen-qa/';
+const qaQuery='locale=ko&scope=qa&page='+qaPath;
+test('QA uses isolated drafts, revisions and anonymous responses, including dropped or duplicated parameters',async()=>{
+  const {run}=fixture();
+  const write=(action,data,query=qaQuery)=>run(action,{qa:{requestId:randomUUID(),...data}},query);
+  const draft={revision:0,changes:{[key]:{text:'연습 제목'}}};
+  for(const q of ['', 'page='+qaPath,'scope=qa&page=/','scope=other&page=/',
+    qaQuery+'&scope=qa',qaQuery+'&locale=en',qaQuery+'&page=/','locale=en&scope=qa&page='+qaPath]) {
+    assert.equal((await write('/draft',draft,q)).status,400,q);
+  }
+  assert.equal((await run('/draft',draft,qaQuery)).status,400);
+  assert.equal((await run('/media',null,qaQuery)).status,400);
+  assert.equal((await write('/draft',{revision:0,changes:{'yn.hero.intro':{text:'연습'}}})).status,400);
+  assert.equal((await write('/draft',{revision:0,changes:{[key]:{text:'연습',link:'/features/'}}})).status,400);
+  assert.equal((await write('/draft',draft)).status,200);
+  const get=async(action='',q=qaQuery)=>(await run(action,null,q)).json();
+  assert.deepEqual(Object.keys((await get()).registry).sort(),['home.hero.body',key]);
+  assert.deepEqual((await get('/public')).entries,{});
+  assert.deepEqual((await get('','')).draft,{});
+  assert.equal((await run('/draft',{revision:0,changes:{[key]:{text:'원본'}}})).status,200);
+  assert.equal((await run('/publish',{revision:1,keys:[key]})).status,200);
+  assert.equal((await write('/publish',{revision:1,keys:[key]})).status,200);
+  const qa=await get('/public');
+  assert.equal(qa.scope,'qa');
+  assert.equal(qa.entries[key].text,'연습 제목');
+  assert.deepEqual(Object.keys(qa).sort(),['defaults','entries','release','scope']);
+  assert.equal((await get('/public','page=/')).entries[key].text,'원본');
+  assert.equal((await write('/restore',{revision:2,version:0})).status,200);
+  assert.deepEqual((await get('/public')).entries,{});
+  assert.equal((await write('/restore',{revision:3,version:1})).status,200);
+  assert.equal((await get('/public')).entries[key].text,'연습 제목');
+  const initial=await get('','');
+  assert.equal(initial.published[key].text,'원본');
+  assert.equal(initial.history.length,1);
+  assert.equal(initial.revision,2);
+});
+test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rollback', {
+  skip:process.env.SCREEN_QA!=='1',timeout:100000
+},async()=>{
+  const {Miniflare}=await import('miniflare');
+  const {chromium}=await import('playwright');
+  const {db,run}=fixture();
+  const source=await readFile('dist/index.html','utf8');
+  const writes=[];
+  const origin='https://code-destiny.com';
+  const mf=new Miniflare({modules:true,script:await readFile('public/_worker.js','utf8'),
+    compatibilityDate:'2025-06-01',bindings:{API_WORKER_ORIGIN:'https://api.example.test'},
+    serviceBindings:{ASSETS:req=>new URL(req.url).pathname==='/' ?
+      new Response(source,{headers:{'content-type':'text/html; charset=utf-8'}}):new Response(null,{status:404})},
+    outboundService:async req=>{
+      const {pathname,searchParams}=new URL(req.url);
+      if(pathname==='/api/cms/live')return liveCms(req,env,null,'/public',db);
+      if(pathname.startsWith('/api/admin/cms/live')){
+        const action=pathname.slice('/api/admin/cms/live'.length);
+        if(req.method==='POST')writes.push([action,searchParams.get('scope'),searchParams.get('page')]);
+        return liveCms(req,env,actor,action,db);
+      }
+      return new Response(null,{status:404});
+    }});
+  let browser;
+  try {
+    browser=await chromium.launch({headless:true});
+    const visit=async owner=>{
+      const ctx=await browser.newContext({viewport:{width:owner?1440:390,height:900},serviceWorkers:'block'});
+      const page=await ctx.newPage();page.setDefaultTimeout(10000);
+      await ctx.route('**/*',async route=>{
+        const req=route.request(),url=new URL(req.url()),p=url.pathname;
+        if(url.origin!==origin)return route.abort();
+        if(p==='/api/admin/session')return route.fulfill({json:{permissions:owner?['content.edit']:[]}});
+        if(p.startsWith('/api/admin/')&&!owner)return route.fulfill({status:401});
+        if(p==='/' || p===qaPath || p.startsWith('/api/')){
+          const headers=req.headers();
+          if(p==='/'&&owner)headers.cookie='flower_admin_token=test-hint';
+          const r=await mf.dispatchFetch(req.url(),{headers,method:req.method(),body:req.postData()??undefined});
+          return route.fulfill({status:r.status,headers:Object.fromEntries(r.headers),body:await r.text()});
+        }
+        if(p==='/cd-screen.js'||p==='/cd-screen-editor.mjs')return route.fulfill({path:resolve('public','.'+p),contentType:'text/javascript'});
+        if(p.startsWith('/_next/')&&/\.(js|css)$/.test(p))return route.fulfill({path:resolve('dist','.'+p),contentType:p.endsWith('.css')?'text/css':'text/javascript'});
+        return route.fulfill({status:404});
+      });
+      const r=await page.goto(origin+qaPath+(owner?'?edit=1':''),{waitUntil:'domcontentloaded'});
+      assert.equal(r.status(),200);
+      assert.match(r.headers()['x-robots-tag'],/noindex/);
+      assert.match(r.headers()['cache-control'],/no-store/);
+      assert.equal(await page.locator('script[src]').count(),1);
+      await page.getByText('발행 연습 전용',{exact:false}).waitFor();
+      return page;
+    };
+    const editor=await visit(true),guest=await visit(false);
+    const host=editor.locator('#cd-editor-host');
+    const title='[data-cd-copy="home.hero.title"]';
+    const click=name=>host.getByRole('button',{name,exact:true}).click();
+    const check=async version=>{
+      await host.getByText('연습 화면 반영 완료 · '+version+'판',{exact:false}).waitFor();
+      assert.equal(await guest.locator('#cd-edit-screen').count(),0);
+      const r=await mf.dispatchFetch(origin+'/');
+      assert.equal(r.status,200);
+      const html=await r.text();
+      assert(!html.includes('발행 연습 전용') && !html.includes('연습 제목'));
+      assert(html.includes(liveFields[key].base));
+      assert.equal((await (await run('')).json()).revision,0);
+      await guest.reload({waitUntil:'domcontentloaded'});
+    };
+    await host.locator('nav').waitFor();
+    await editor.locator(title).click();
+    await host.getByLabel('바로 수정').fill('연습 제목');
+    await click('적용');
+    assert.equal(await guest.locator(title).textContent(),liveFields[key].base);
+    await click('발행하기');
+    await click('선택 항목 발행하기');
+    await check(1);
+    assert.equal(await guest.locator(title).textContent(),'연습 제목');
+    await click('발행 기록');
+    await click('현재 버전과 비교·복원');
+    await click('선택 항목 복원');
+    await check(2);
+    assert.equal(await guest.locator(title).textContent(),liveFields[key].base);
+    assert.deepEqual(writes,['/draft','/publish','/restore'].map(path=>[path,'qa',qaPath]));
+    await editor.goto(origin+'/?edit=history&utm_source=qa',{waitUntil:'domcontentloaded'});
+    await host.getByRole('heading',{name:'발행 기록',exact:true}).waitFor();
+    await editor.waitForFunction(sel=>Object.keys(document.querySelector(sel)||{}).some(k=>k.startsWith('__reactFiber')),title);
+    assert.equal(editor.url(),origin+'/?utm_source=qa');
+    await host.locator('#cover').getByRole('button',{name:'닫기'}).click();
+    await host.getByLabel('미리보기 너비').selectOption('390');
+    await host.frameLocator('iframe').locator(title).waitFor();
+    assert.equal(await host.frameLocator('iframe').locator(title).innerText(),liveFields[key].base);
+    assert.equal((await (await run('')).json()).revision,0);
+  }finally{await browser?.close();await mf.dispose();}
+});
 test('operator grants are pinned and never inferred from a password flag or a shared session',async()=>{
   assert(permissionsFor(env,actor).includes('results.recover'));
   for(const a of [{...actor,userId:'b'.repeat(24)},{...actor,isAdmin:false},{...actor,mode:'flower'},null]) {
