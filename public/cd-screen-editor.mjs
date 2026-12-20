@@ -69,6 +69,19 @@ export async function openEditor(api) {
   let edit=storage.read(sessionKey)!=='browse',historyView=null,redo=[],undo=[];
   storage.save(sessionKey,edit?'edit':'browse');
   const host=make('div');host.id='cd-editor-host';
+  // Native modal dialogs make all siblings inert. Keep the controls in
+  // the open dialog while editing, including the first-visit guide.
+  function mountControls() {
+    const dialogs=document.querySelectorAll('dialog[open]');
+    const target=[...dialogs].reverse().find(el=>el.matches(':modal'))||document.body;
+    if(host.parentNode!==target)target.append(host);
+  }
+  mountControls();
+  const modalObserver=new MutationObserver(records=>{
+    if(!host.isConnected || records.some(record=>record.target.nodeName==='DIALOG' ||
+        [...record.addedNodes].some(n=>n.nodeName==='DIALOG')))mountControls();
+  });
+  modalObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
   const shadow=host.attachShadow({mode:'open'});document.body.append(host);
   const nav=make('nav'),status=make('span'),aside=make('aside'),cover=make('div'),outline=make('div'),tip=make('span');
   status.id='status';status.setAttribute('role','status');cover.id='cover';outline.id='focus';tip.id='tip';outline.append(tip);
@@ -475,7 +488,7 @@ export async function openEditor(api) {
   },true);
   window.addEventListener('keydown',e=>{
     if(e.isComposing||composing)return;
-    if(e.key==='Escape'){if(extra.classList.contains('open')){hideTools();return;}if(!cover.hidden||historyView){dismiss();widths.value='';say('편집 모드');}else {const cancel=[...aside.querySelectorAll('button')].find(b=>b.textContent==='변경 취소');if(cancel)cancel.click();else closePanel();}return;}
+    if(e.key==='Escape'){if(selected||!cover.hidden||extra.classList.contains('open'))e.preventDefault();if(extra.classList.contains('open')){hideTools();return;}if(!cover.hidden||historyView){dismiss();widths.value='';say('편집 모드');}else {const cancel=[...aside.querySelectorAll('button')].find(b=>b.textContent==='변경 취소');if(cancel)cancel.click();else closePanel();}return;}
     if(!e.ctrlKey&&!e.metaKey)return;
     const k=e.key.toLowerCase();
     if(k==='s'||k==='z'){e.preventDefault();e.stopImmediatePropagation();if(k==='s')void save();else if(e.shiftKey)move(redo,undo);else move(undo,redo);}

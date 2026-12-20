@@ -85,11 +85,14 @@ test('free promo cards name the result instead of a uniform start label', () => 
   assert.deepEqual(labels, { natal: '내 명식 보기', manse: '만세력 열기', tarot: '카드 뽑기', ziwei: '내 명반 보기', sukuyo: '본명숙 보기', vedic: '하늘 지도 보기', astro: '출생 차트 보기' });
   const authored = JSON.parse(read('i18n/authored/freePromo-01.json'));
   const shell = read('index.html');
+  const {document}=new JSDOM(shell).window;
   for (const item of FREE_PROMO_FEATURED) {
     const entry = authored['freePromo.action.' + item.id];
     assert.equal(entry?.ko, item.cta);
     assert.equal(Object.keys(entry).length, 12);
-    assert.ok(shell.includes(`data-cd-trans="freePromo.action.${item.id}">${item.cta}<`));
+    const action=document.querySelector('[data-cd-trans="freePromo.action.'+item.id+'"]');
+    assert.equal(action?.textContent,item.cta);
+    assert.equal(action?.dataset.cdCopy,'garden.freePromo.action.'+item.id);
   }
   assert.ok(!shell.includes('data-cd-trans="freePromo.start"'));
   assert.match(read('app/components/FreePromoBanner.tsx'), /pick\(`freePromo\.action\.\$\{item\.id\}`,item\.cta\)/);

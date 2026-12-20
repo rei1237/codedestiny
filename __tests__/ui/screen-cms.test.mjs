@@ -78,7 +78,7 @@ test('legacy language roots and static mirrors deliver the garden page without o
     assert.equal(response.defaults[key],liveFields[key].base);
   }
 });
-test('real Ggulggul shell and public browser use separate draft and release paths',{skip:process.env.SCREEN_BROWSER!=='1',timeout:100000},async()=>{
+test('real Ggulggul shell and public browser use separate draft and release paths',{skip:process.env.SCREEN_BROWSER!=='1',timeout:150000},async()=>{
   const {chromium}=await import('playwright');
   const {run}=fixture();
   const browser=await chromium.launch({headless:true});
@@ -88,7 +88,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
     const replacement='/api/insights/images/insights/body/2026/12/screen.webp';
     const visit=async(owner,width=1280)=>{
       const ctx=await browser.newContext({viewport:{width,height:860}});
-      const page=await ctx.newPage();page.setDefaultTimeout(7000);
+      const page=await ctx.newPage();page.setDefaultTimeout(14000);
       page.on('pageerror',e=>errors.push(e.stack?.slice(0,240)||e.message));
       await ctx.addInitScript(()=>sessionStorage.setItem('privacyAgreed','true'));
       await ctx.route('**/*',async route=>{
@@ -107,6 +107,13 @@ test('real Ggulggul shell and public browser use separate draft and release path
         }
         if(p==='/api/auth/me')return route.fulfill({json:{ok:false,user:null},status:401});
         if(p.startsWith('/api/'))return route.fulfill({json:{ok:true,profiles:[],unlocks:[],products:[],items:[]}});
+        if(p==='/yeongnyangi/'){
+          const html=await readFile('out/yeongnyangi/index.html','utf8');
+          return route.fulfill({contentType:'text/html',body:html.replace('</head>','<script src="/cd-screen.js" data-operator="'+Number(owner)+'" data-locale="ko"></script></head>')});
+        }
+        if(p.startsWith('/_next/')){
+          return route.fulfill({path:resolve('out','.'+p)}).catch(()=>route.abort());
+        }
         if(p==='/ggulggul/'){
           const html=await readFile('index.html','utf8');assert(html.includes('garden.home.gk.heroLead'));
           const publicData=await (await run('/public',null,'page=/ggulggul/')).json();
@@ -199,10 +206,42 @@ test('real Ggulggul shell and public browser use separate draft and release path
     await click('적용');await click('도구');await click('발행 기록');await click('현재 버전과 비교·복원');await click('선택 항목 복원');
     await host.getByText(/운영 반영 완료/).waitFor();
     await guest.reload({waitUntil:'domcontentloaded'});assert.equal(await guest.locator(field).innerText(),original);
+    if(process.env.SCREEN_EXPORT==='1'){
+      await admin.goto(root+'/yeongnyangi/',{waitUntil:'domcontentloaded'});
+      await host.locator('nav').waitFor();
+      const intro=admin.locator('[data-cd-copy="yn.hero.intro"]').first();
+      await intro.click();
+      await host.locator('textarea').fill('궁금한 일을 하나 골라 주세요.');
+      await click('적용');
+      await click('탐색 모드로');
+      const essential=admin.getByRole('button',{name:'필수만 사용'});
+      if(await essential.isVisible())await essential.click();
+      const firstGuide=admin.locator('[data-cd-copy="yn.home.new"]');
+      await firstGuide.click();
+      const replay=admin.locator('section:has(> dialog[aria-labelledby="yn-first-title"]) > div > button').first();
+      await replay.click();
+      await admin.locator('dialog[open]').waitFor();
+      await click('편집 모드로');
+      await admin.locator('[data-cd-copy="yn.welcome.title"]').click();
+      await host.locator('textarea').fill('영냥이와 처음 만나는 날');
+      await click('적용');
+      assert.equal(await admin.locator('[data-cd-copy="yn.welcome.title"]').innerText(),'영냥이와 처음 만나는 날');
+      await admin.screenshot({path:path+'/welcome.png'});
+      await admin.goto(root+'/ggulggul/',{waitUntil:'domcontentloaded'});
+      await host.locator('nav').waitFor();
+      await admin.goto(root+'/yeongnyangi/',{waitUntil:'domcontentloaded'});
+      await host.locator('nav').waitFor();
+      assert.equal(await intro.textContent(),'궁금한 일을 하나 골라 주세요.');
+      await click('탐색 모드로');
+      await firstGuide.click();
+      await replay.click();
+      await admin.locator('dialog[open]').waitFor();
+      assert.equal(await admin.locator('[data-cd-copy="yn.welcome.title"]').textContent(),'영냥이와 처음 만나는 날');
+    }
     assert.deepEqual(errors.filter(s=>/cdScreen|cd-screen/.test(s)),[]);
   }catch(e){
     console.log('page errors',errors.slice(0,3));console.log(await browser.contexts()[0].pages()[0].evaluate(()=>[!!window.cdScreen,document.querySelector('script[src*=cd-screen]')?.outerHTML,window.location.pathname,document.readyState]));
     const p=browser.contexts()[0]?.pages()[0];if(p)await p.screenshot({path:path+'/fail.png'}).catch(()=>{});
-    throw e;
+    console.log(e.message.slice(0,600));throw e;
   }finally{await browser.close();}
 });
