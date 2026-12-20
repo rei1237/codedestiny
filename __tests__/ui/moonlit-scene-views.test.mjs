@@ -54,7 +54,7 @@ test('view URLs retain locale and activity; missing/invalid views select the fro
  assert.equal(query.get('lang'),'ja');assert.equal(query.get('activity'),'bow');assert.equal(query.get('view'),'left');
  assert(!new URLSearchParams(config.sceneUrl('hall',null,'front',query.toString())).has('view'));
  assert.equal(config.nextSceneView('left-wide',-1),'left-wide');assert.equal(config.nextSceneView('right-wide',1),'right-wide');
- assert.equal(config.viewImage('hall','front',false),'/assets/moonlit-lotus/space-v1/hall-1536.webp');
+ assert.equal(config.viewImage('hall','front',false),'/assets/moonlit-lotus/panorama-v1/hall.webp');
 });
 test('swipe rejects vertical scrolling, small movement and system back edges',()=>{
  assert.equal(config.swipeDirection(-80,5,180,390),1);assert.equal(config.swipeDirection(80,5,180,390),-1);
@@ -66,7 +66,8 @@ test('all 15 views provide complete portrait/landscape art within mobile budgets
  assert(manifest.assets.reduce((n,a)=>n+a.bytes,0)<=12*1024*1024);
  for(const scene of Object.keys(config.SCENES))for(const view of config.VIEWS)for(const portrait of [false,true]){
   const file=readFileSync('public'+config.viewImage(scene,view,portrait)),meta=await sharp(file).metadata();
-  assert.equal(meta.width,portrait?768:1536);assert.equal(meta.height,portrait?1152:1024);
+  const wide=!portrait&&view==='front';
+  assert.equal(meta.width,portrait?768:wide?2172:1536);assert.equal(meta.height,portrait?1152:wide?724:1024);
   assert(file.length<=(portrait?300:500)*1024);
  }
 });
@@ -82,6 +83,10 @@ test('decoding failure and stale responses preserve current view and mounted cha
  const host=dom.window.document.getElementById('root'),root=createRoot(host);
  try{
   await act(async()=>root.render(React.createElement(Harness)));const canvas=host.querySelector('canvas');
+  const picture=host.querySelector('picture');
+  assert.equal(picture.querySelector('source').media,config.PORTRAIT_MEDIA);
+  assert.equal(picture.querySelector('source').getAttribute('srcset'),config.viewImage('hall','front',true));
+  assert.equal(picture.querySelector('img').getAttribute('src'),config.viewImage('hall','front',false));
   await act(async()=>{void state.request('left');});assert.equal(host.querySelector('[data-view]').dataset.view,'front');
   await act(async()=>requests.get(config.viewImage('hall','left',false)).reject(Error('offline')));
   assert(state.error);assert.equal(host.querySelector('canvas'),canvas);assert.equal(changes.length,0);

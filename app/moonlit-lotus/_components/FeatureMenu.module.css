@@ -34,6 +34,23 @@
 .lesson[data-intro=true] button.start { flex:none; width:auto; font-size:16px; min-height:48px; color:var(--ml-rose); background:none; border:none; box-shadow:none; }
 .lesson[data-intro=true] button:hover { text-decoration:underline; }
 @media(max-height:670px){.menu .item svg {height:29px;}}
+/* Keep all six actions within reach. The greeting sits over the lower edge
+   of the artwork and never intercepts a tap on the garden. */
+@media (max-width:900px) and (orientation:portrait) {
+ .menu { position:relative; padding:6px 10px max(5px,env(safe-area-inset-bottom)); gap:3px 6px; }
+ .menu[data-actions=true] p {
+  position:absolute; bottom:100%; left:50%; transform:translateX(-50%);
+  width:100vw; padding:18px 12px 6px; margin:0;
+  background:linear-gradient(transparent,#fff8efe6 55%,var(--ml-paper));
+  pointer-events:none; font-size:16px; line-height:1.35; text-wrap:balance;
+ }
+ .menu button.start { min-height:48px; border-radius:16px; font-size:18px; }
+ .menu button span { width:32px; height:32px; }
+ .menu button.item { min-height:52px; padding:2px 0; font-size:16px; line-height:1.25; }
+ .menu button.item span,.menu button.item svg { width:28px; height:28px; }
+ .lesson[data-intro=true] { gap:4px; border-top:1px solid var(--ml-line); }
+ .lesson[data-intro=true] button.start,.lesson[data-intro=true] button.skip { padding:0 10px; }
+}
 @media(orientation:landscape) and (max-height:600px){
  .menu { grid-template-columns:1fr 1fr; max-height:100%; overflow:auto; padding:6px; align-self:center; }
  .menu button.item { padding:0; }

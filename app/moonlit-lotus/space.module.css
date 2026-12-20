@@ -45,7 +45,7 @@
 .sceneSection { grid-area:scene; min-width:0; min-height:0; }
 .sceneTools summary,.bowOptions summary { min-height:44px; cursor:pointer; padding:10px 0; color:var(--ml-gold); }
 .sceneTools>div { display:flex; flex-wrap:wrap; gap:8px; }
-.page .worldViewport[tabindex] { height:100%; width:100%; overflow:clip; display:grid; place-items:center; background:var(--ml-soft); container-type:size; touch-action:pan-y pinch-zoom; }
+.page .worldViewport[tabindex] { height:100%; width:100%; overflow:clip; display:grid; grid-template:100% / 100%; place-items:center; background:var(--ml-soft); container-type:size; touch-action:pan-y pinch-zoom; }
 .world { position:relative; width:min(100%,150cqh); aspect-ratio:3/2; isolation:isolate; overflow:hidden; background:var(--ml-soft); }
 .sceneryPicture { position:absolute; inset:0; animation:scene-arrive 820ms cubic-bezier(.18,.72,.3,1); }
 .world[data-reduced=true] .sceneryPicture { animation:none; }
@@ -269,7 +269,7 @@
  .placePicker { gap:4px; }
  .placePicker select { max-width:110px; padding-inline:4px; }
 }
-@media(max-width:700px) and (orientation:portrait) {
+@media(max-width:900px) and (orientation:portrait) {
  .world { width:min(100%,calc(100cqh * 2 / 3)); aspect-ratio:2/3; }
 }
 @media(orientation:landscape) and (max-height:600px) {
@@ -302,10 +302,18 @@
 .page[data-garden] .placePicker select { font-size:16px; font-weight:600; color:var(--ml-accent); }
 .page[data-garden] .placePicker { max-width:1120px; }
 .page[data-garden] .worldViewport { position:relative; isolation:isolate; background:#f3d2bb; }
-.page[data-garden] .worldViewport::before { content:''; position:absolute; inset:-30px; background:var(--garden-image) center/cover; filter:blur(24px); opacity:.76; z-index:-1; }
-.page[data-garden] .world { box-shadow:0 0 28px #43142c25; }
+/* Keep the original 3:2 interaction plane. Each panorama has 1086px of
+   playable artwork, with the left edge at 464, 495 or 543 of 2172px. */
+@media (orientation:landscape), (min-width:901px) {
+ .world { height:100%; aspect-ratio:auto; width:min(100%,max(150cqh,55cqw)); overflow:visible; background:none; }
+ .world[data-view=front] .sceneryPicture { left:-50%; right:auto; width:200%; }
+ .world[data-view=front][data-scene=courtyard] .sceneryPicture { left:-42.73%; }
+ .world[data-view=front][data-scene=hall] .sceneryPicture { left:-45.58%; }
+ .world[data-view=front] .scenery { object-fit:fill; }
+ .world:not([data-view=front]) .sceneryPicture { width:100cqw; left:50%; margin-left:-50cqw; }
+ .world:not([data-view=front]) .scenery { object-fit:cover; object-position:50% 42%; }
+}
 .page[data-garden=night] .scenery { filter:brightness(.87) saturate(.94); }
-.page[data-garden=night] .worldViewport::before { filter:blur(26px) brightness(.62); }
 .page[data-garden=sunset] .scenery { filter:sepia(.14) saturate(1.1); }
 .page[data-garden=morning] .scenery { filter:brightness(1.025); }
 .page[data-garden] .viewControls { grid-area:scene; align-self:center; justify-self:stretch; position:relative; z-index:21; pointer-events:none; padding:0 8px; border:0; justify-content:space-between; }
@@ -370,9 +378,9 @@
 .page[data-garden] .panelBody .phase { margin:0; line-height:1.4; font-size:16px; }
 .page[data-garden] .hotspots button[data-edge=left] span { left:0; }
 .page[data-garden] .hotspots button[data-edge=right] span { right:0; }
-@media(max-width:700px) and (orientation:portrait){
- .page[data-panel-open=false] .world { width:min(100%,calc(100cqh * .74)); }
- .page[data-panel-open=false] .worldViewport { align-content:center; }
+@media(max-width:900px) and (orientation:portrait){
+ .page[data-panel-open=false] .world { width:clamp(100%,66.67cqh,106%); height:max(100cqh,122cqw); align-self:start; }
+ .page[data-panel-open=false] .scenery { object-fit:fill; }
  .page[data-panel-open=true]:not([data-panel=bow]) .world { width:100%; position:absolute; top:60%; transform:translateY(-70%); }
 }
 @media(max-height:420px) and (orientation:landscape){
@@ -395,8 +403,8 @@
  28% { opacity:1; }
  100% { opacity:0; transform:translateY(-132%) scale(1.16); }
 }
-@media(max-width:700px) and (orientation:portrait) {
- .page[data-panel=bow] .world[data-scene=hall][data-view=front] {
+@media(max-width:900px) and (orientation:portrait) {
+ .page[data-panel-open=true][data-panel=bow] .world[data-scene=hall][data-view=front] {
   position:absolute; width:min(114%,106cqh); top:0; left:50%; transform:translateX(-50%);
  }
  .petals[data-offering=true] { top:39%; width:12%; left:44%; }

@@ -3,11 +3,12 @@ export type Scene = keyof typeof SCENES;
 export const VIEWS = ['left-wide','left','front','right','right-wide'] as const;
 export type SceneView = typeof VIEWS[number];
 export const VIEW_LABELS:Record<SceneView,string> = {'left-wide':'왼편 넓게',left:'왼편 사선',front:'정면',right:'오른편 사선','right-wide':'오른편 넓게'};
+export const PORTRAIT_MEDIA='(max-width:900px) and (orientation:portrait)';
 const BASE='/assets/moonlit-lotus/views-v1';
 export function parseSceneView(value:string|null):SceneView{return VIEWS.includes(value as SceneView)?value as SceneView:'front';}
 export function nextSceneView(view:SceneView,direction:number):SceneView{return VIEWS[Math.max(0,Math.min(VIEWS.length-1,VIEWS.indexOf(view)+direction))];}
 export function viewImage(scene:Scene,view:SceneView,portrait:boolean){
- return !portrait&&view==='front'?`/assets/moonlit-lotus/space-v1/${scene}-1536.webp`:`${BASE}/${scene}-${view}-${portrait?'768':'1536'}.webp`;
+ return !portrait&&view==='front'?`/assets/moonlit-lotus/panorama-v1/${scene}.webp`:`${BASE}/${scene}-${view}-${portrait?'768':'1536'}.webp`;
 }
 /** Positions are percentages of the artwork, never of the surrounding UI. */
 export function viewPlacement(scene:Scene,view:SceneView,portrait:boolean){

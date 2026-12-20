@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {nextSceneView,viewImage,type Scene,type SceneView} from './scene-views';
+import {PORTRAIT_MEDIA,nextSceneView,viewImage,type Scene,type SceneView} from './scene-views';
 
 /** Only the selected scene and its neighbours are warmed; no atlas-sized image pool. */
 export function useSceneView(scene:Scene,view:SceneView,onChange:(view:SceneView)=>void,light:boolean){
@@ -16,7 +16,7 @@ export function useSceneView(scene:Scene,view:SceneView,onChange:(view:SceneView
   catch(error){if(images.current.get(url)===image)images.current.delete(url);throw error;}
  },[]);
  useEffect(()=>{
-  const media=matchMedia('(max-width:700px) and (orientation:portrait)'),sync=()=>setPortrait(media.matches);sync();media.addEventListener('change',sync);
+  const media=matchMedia(PORTRAIT_MEDIA),sync=()=>setPortrait(media.matches);sync();media.addEventListener('change',sync);
   alive.current=true;return()=>{alive.current=false;generation.current++;images.current.clear();media.removeEventListener('change',sync);};
  },[]);
  useEffect(()=>{generation.current++;setLoading(false);setError('');images.current.clear();},[scene,portrait]);

@@ -52,19 +52,19 @@ const HOTSPOTS:Record<Scene,Spot[]>={
   {label:'염주 굴리기',x:72,y:64,mobile:[79,50],panel:'beads'},
   {label:'연못으로',x:87,y:51,mobile:[91,39],scene:'pond'},
   {label:'황금 물고기 · 오늘의 운세',x:86,y:71,mobile:[90,56],panel:'fortune'},
-  {label:'연꽃 앞에서 명상',x:10,y:90,mobile:[11,91],panel:'meditation'}],
+  {label:'연꽃 앞에서 명상',x:17,y:91,mobile:[11,91],panel:'meditation'}],
  hall:[
   {label:'불상 앞에서 절하기',x:50,y:43,mobile:[50,37],panel:'bow'},
   {label:'음악함 열기',x:20,y:63,mobile:[15,50],panel:'music'},
-  {label:'목탁 두드리기',x:77,y:62,mobile:[78,48],strike:true},
+  {label:'목탁 두드리기',x:77,y:60,mobile:[78,48],strike:true},
   {label:'염주 굴리기',x:85,y:74,mobile:[88,56],panel:'beads'},
   {label:'기도 수첩',x:23,y:83,mobile:[20,58],panel:'records'}],
  pond:[
   {label:'법당으로',x:28,y:27,mobile:[30,25],scene:'hall'},
   {label:'음악함 열기',x:14,y:51,mobile:[13,41],panel:'music'},
   {label:'운세책 펼치기',x:22,y:67,mobile:[26,46],panel:'fortune'},
-  {label:'연꽃 앞에서 명상',x:72,y:56,mobile:[91,43],panel:'meditation'},
-  {label:'소원 연등 띄우기',x:84,y:75,mobile:[85,57],panel:'prayer'}],
+  {label:'연꽃 앞에서 명상',x:72,y:61,mobile:[91,43],panel:'meditation'},
+  {label:'소원 연등 띄우기',x:82,y:69,mobile:[85,57],panel:'prayer'}],
 };
 export default function Space(){
  const profile=useSpaceProfile();

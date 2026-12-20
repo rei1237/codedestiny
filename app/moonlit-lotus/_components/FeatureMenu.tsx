@@ -19,7 +19,7 @@ export default function FeatureMenu({tour,hidden,travelling,greeting,onOpen,onNe
  tour:Tour;hidden:boolean;travelling:boolean;greeting:string;onOpen:(feature:MoonlitFeature)=>void;onNext:()=>void;onSkip:()=>void
 }){
  if(hidden)return null;
- return <nav className={styles.menu} aria-label="연화당 활동" data-moonlit-feature-menu>
+ return <nav className={styles.menu} aria-label="연화당 활동" data-moonlit-feature-menu data-actions={!tour||tour==='enter'}>
   <p aria-live="polite">{travelling?'연이와 함께 걸어가요.':tour?guide[tour]:greeting}</p>
   {(!tour||tour==='enter')&&actions.map(([id,label,icon])=><button key={id} type="button" disabled={travelling} data-moonlit-feature={id} data-activity={id} onClick={()=>onOpen(id)} className={id==='prayer'||id==='meditation'?styles.start:styles.item}>
    {icon==='music'?<Music2 aria-hidden="true" size={33} strokeWidth={1.65}/>:<span aria-hidden="true" style={{backgroundImage:'url(/assets/moonlit-lotus/'+icon+'.webp)'}}/>}{label}
