@@ -464,3 +464,37 @@ test('new-year retry checks the actual saved sections again before resuming',asy
   assert.deepEqual(conn.writes[0].fields['llmMeta.savedSections'][0],kept);
   assert.deepEqual(conn.writes[0].fields['llmMeta.attempts'],{'overview:1':1});
 });
+
+test('delivery click is evidence of an opening request only after this buyer’s completed result',async()=>{
+  const conn=repairDb({...row});
+  const opened=new Date(+at+2000);
+  const job=conn.tables.ggul_delivery_jobs[0];
+  Object.assign(job,{completedAt:new Date(+at+1000),lastViewedAt:opened});
+  const {db}=conn;
+  const m=await findPurchase(db,payment.id);
+  assert.equal(m.item.viewed,'결과 열기 요청 확인 · 본문 열람 미확인');
+  assert.equal(+m.openRequestedAt,+opened);
+  const state=changes=>assess(m.purchase,{...m,...changes},+at+3000);
+  for (const change of [
+    {job:null},{job:{...job,lastViewedAt:null}},{job:{...job,lastViewedAt:at}},
+    {job:{...job,lastViewedAt:new Date(+at+9999)}},{job:{...job,lastViewedAt:new Date(NaN)}},
+    {job:{...job,completedAt:null}},{job:{...job,status:'pending'}},{job:{...job,userId:actor.userId}},
+    {job:{...job,service:'other'}},{job:{...job,recordId:'other'}},{job:{...job,_id:'other'}},
+    {prepared:null},{prepared:{...m.prepared,resultRecordId:null}},{library:false},{accessEvidence:false},
+    {row:{...row,completedAt:new Date(+opened+1)}},{row:{...row,userId:actor.userId}},
+    {row:{...row,deletedAt:at}},{row:{...row,hasBody:false}},{row:{...row,revokedAt:at}},
+    {review:{recovery:{at:new Date(+opened+1)}}},{conflict:'결과 불일치'}]) {
+    assert.equal(state(change).item.viewed,'열람 여부 미확인');
+    assert.equal(state(change).openRequestedAt,null);
+  }
+  const deps={open:async()=>({db}),audit:async()=>{},findPurchase:async()=>findPurchase(db,payment.id),
+    revoked:async()=>false,reviewStore:()=>({detail:async()=>null})};
+  const get=async()=> (await runReview(request('purchase?id='+payment.id),env,actor,deps)).json();
+  const detail=await get();
+  assert.ok(detail.timeline.some(e=>e.at===opened.toISOString() && e.action.includes('결과 열기 요청')));
+  deps.revoked=async()=>true;
+  const denied=await get();
+  assert.equal(denied.viewed,'열람 여부 미확인');
+  assert.equal(denied.timeline.some(e=>e.action.includes('결과 열기 요청')),false);
+  assert.equal(conn.writes.length,0);
+});

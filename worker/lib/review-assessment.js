@@ -1,3 +1,6 @@
+import { ggulDeliveryLink } from './ggul-delivery-status.js';
+import { savedRecordPath } from '../../lib/records/service-registry.js';
+
 // Read-only judgement. A payment, a stored response and a customer view are separate events.
 export const reviewStates = ['미검수','검수 중','검수 완료','추가 확인 필요','내용 누락','결과 품질 문제','고객 열람 문제','복구 필요','복구 완료'];
 export const filters = ['paid','completed','generating','delayed','failed','missing','available','pending','reviewed','recover','partial','blocked','refunded','recovered'];
@@ -28,6 +31,29 @@ export function checkChapters(chapters, expected = null) {
     if (/[,，:…(\[]$/.test(text)) issues.push('문장 중단 의심');
     return {title:chapter?.title || String(i + 1) + '장', status:confirmed ? '오류' : issues.length ? '확인 필요' : '정상', issues};
   });
+}
+
+// DeliveryProgress sends this signal on a click, before navigation. It does
+// not establish that the viewer rendered the result or that anyone read it.
+function confirmedOpenRequest(p,m,now) {
+  const {job,row,user,source,recordId,prepared}=m;
+  if (!(job?.lastViewedAt instanceof Date) || !(job.completedAt instanceof Date) ||
+      job.status!=='completed' || !m.jobId || job._id!==m.jobId || !p.delivery || p.delivery!==job.service ||
+      job.userId!==p.userId || String(user?._id)!==p.userId || user.status!=='active' || user.withdrawnAt ||
+      String(row?.userId)!==p.userId || !recordId || job.recordId!==recordId || String(row[source.idField])!==recordId ||
+      p.source.id!==source.id || ggulDeliveryLink(job).href!==savedRecordPath(source.id,recordId) ||
+      m.conflict || m.missingGrant || row.storageFailed || !p.date) return null;
+  if ((p.preparedId || prepared) && (prepared?.state!=='admitted' || prepared._id!==p.preparedId ||
+      prepared.resultRecordId!==recordId || prepared.service!==p.delivery || prepared.userId!==p.userId ||
+      prepared.featureKey!==p.featureKey || prepared.requestId!==p.requestId)) return null;
+  const opened=+job.lastViewedAt;
+  const milestones=[p.date,job.createdAt,job.completedAt,row.createdAt,row.completedAt,
+    row.llmMeta?.completedAt,row.generatedAt,m.review?.recovery?.at].filter(value=>value!=null);
+  if (!Number.isFinite(opened) || opened>now || !milestones.every(value=>{
+    const at=+new Date(value);
+    return Number.isFinite(at) && at>0 && at<=opened;
+  })) return null;
+  return job.lastViewedAt;
 }
 
 export function assess(purchase, matched, now = Date.now()) {
@@ -62,6 +88,7 @@ export function assess(purchase, matched, now = Date.now()) {
   if (completed && prepared && !prepared.resultRecordId) issues.push('결과 연결 누락');
   if (completed && job && job.status !== 'completed') issues.push('생성 작업 상태 불일치');
   const available = !!(settled && !revoked && completed && matched.library && user && matched.accessEvidence);
+  const openRequestedAt=available ? confirmedOpenRequest(purchase,matched,now) : null;
   const status = review?.status || '미검수';
   const generation = conflict ? '확인 필요' : completed ? '생성 완료' : failed ? '생성 실패' : partial ? '일부 생성' :
     !row && !job && !prepared ? '생성 요청 전' : !row || ['queued','paid','pending','created'].includes(stage) ? '생성 대기' : '생성 중';
@@ -81,10 +108,10 @@ export function assess(purchase, matched, now = Date.now()) {
     id:purchase.id, orderId:purchase.orderId, customer:'회원 · ' + purchase.userId.slice(-4).padStart(4,'*'),
     service:purchase.service, featureKey:purchase.featureKey, master:purchase.master, paidAt:purchase.date,
     amount:purchase.amount, method:purchase.method, payment:purchase.payment, generation, storage, access,
-    viewed:'열람 여부 미확인', review:status, issues,
+    viewed:openRequestedAt ? '결과 열기 요청 확인 · 본문 열람 미확인' : '열람 여부 미확인', review:status, issues,
     resultId:safeKey(row?._id) || null, product:matched.product || null, source:source?.id || null
   };
-  return {item,flags,revoked,stored,completed,settled};
+  return {item,flags,revoked,stored,completed,settled,openRequestedAt};
 }
 
 export function queryOptions(body, now=Date.now()) {

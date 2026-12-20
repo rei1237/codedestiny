@@ -85,6 +85,7 @@ export function detailView(m,body,canRecover,queueReady) {
     {at:row?.createdAt,action:'상담 기록 생성'},
     {at:row?.completedAt || job?.completedAt || row?.llmMeta?.completedAt || row?.generatedAt,action:'생성 완료 기록'},
     {at:row?.generationError?.at,action:'본문 생성 실패'},
+    {at:m.openRequestedAt,action:'고객이 결과 열기 요청 · 본문 표시 여부 미확인'},
     {at:job?.status === 'review_required' && job.updatedAt,action:'생성 작업 중단 · 확인 필요'},
     {at:job?.mail?.sentAt,action:'완료 메일 발송 확인'},
     ...events.map(({at,action})=>({at,action}))
@@ -148,6 +149,8 @@ export async function runReview(request,env,actor,deps=dependencies) {
       if (m.row && !m.revoked && await deps.revoked(m.purchase.userId,m.purchase.featureKey,m.row)) {
         m.revoked = true;
         m.item.access = '열람 불가';
+        m.openRequestedAt = null;
+        m.item.viewed = '열람 여부 미확인';
         m.item.issues.push('이용 권한 회수 확인');
       }
       if (action !== 'purchase' && body.version !== reviewVersion(m)) reject(409);

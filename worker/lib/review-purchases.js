@@ -181,7 +181,7 @@ async function enrich(db, purchases, detail) {
     matches.push(...(await Promise.all(batches.slice(i,i+3).map(group=>loadRecords(db,group,linked)))).flat());
   }
   const jobs = byId(await read(db,'ggul_delivery_jobs',{_id:{$in:values(matches.map(m=>m.jobId))}},
-    keys('service userId recordId status code stalls mail.sentAt mail.skipped mail.leaseUntil leaseUntil queuedUntil updatedAt createdAt lastProgressAt completedAt expiresAt')));
+    keys('service userId recordId status code stalls mail.sentAt mail.skipped mail.leaseUntil leaseUntil queuedUntil updatedAt createdAt lastProgressAt completedAt lastViewedAt expiresAt')));
   const orderIds=purchases.filter(p=>p.kind==='pay').map(p=>p.orderId);
   const rights = await read(db,'payment_entitlements',{$or:[{orderId:{$in:orderIds}},{_id:{$in:orderIds.map(grantKey)}}]},grantProjection,501);
   if (rights.length>500) reject(409);
