@@ -85,6 +85,6 @@ export default function QuestionSkyConsultation({mode,paymentSurface="web",loadT
       </div>
     </form>
     {reading&&<div><h2>{extra.freeDone}</h2>{reading.basis.map(item=><p key={item.label}>{item.label}: {item.value}</p>)}<FreePromptContinuation prompt={reading.prompt} locale={locale}/></div>}
-    <nav className={styles.spiritLinks} aria-label={copy.navigation}><a href={`/yeongnyangi/library/?lang=${siteLocale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?lang=${siteLocale}`}>{copy.other}</a></nav>
+    <nav className={styles.spiritLinks} aria-label={copy.navigation}><a href={`/records/?source=yeongnyangi&lang=${siteLocale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?lang=${siteLocale}`}>{copy.other}</a></nav>
   </section>;
 }

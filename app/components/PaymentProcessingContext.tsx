@@ -1171,12 +1171,12 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
               </button>
             ) : null}
             {state.status === "cancelled" ? (
-              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-[8px] border border-white/20 px-4 text-sm font-bold text-white/85">
+              <a href={isYeongnyangi ? "/records/?source=yeongnyangi" : "/records/"} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-[8px] border border-white/20 px-4 text-sm font-bold text-white/85">
                 {libraryLabel[locale]}
               </a>
             ) : null}
             {showStageLibrary ? (
-              <a href={isYeongnyangi ? "/yeongnyangi/library/" : "/records/"} data-paid-gate-stage-library className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
+              <a href={isYeongnyangi ? "/records/?source=yeongnyangi" : "/records/"} data-paid-gate-stage-library className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
                 {libraryLabel[locale]}
               </a>
             ) : null}

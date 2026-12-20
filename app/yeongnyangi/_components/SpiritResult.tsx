@@ -61,6 +61,6 @@ export default function SpiritResult({row,onRow,paymentSurface,onFollowupStart,o
       {isTwoStage&&row.followup?.used&&row.state==='COMPLETED'&&<p role="status">{copy.followupUsed}</p>}
       {row.state==='COMPLETED'&&<section className={styles.chapter}><h2>{copy.finalTitle}</h2><p>{row.chapters.at(-1)?.persona}</p>{paymentSurface !== "toss" && <button onClick={()=>void share()}>{copy.share}</button>}{message&&<p role="status">{message}</p>}</section>}
     </>}
-    <p>{questionSkyCopyFor(locale).input.notice}</p><nav className={styles.spiritLinks} aria-label={copy.noticeNavigation}><a href={`/yeongnyangi/library/?lang=${locale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?mode=spirit&lang=${locale}`}>{copy.newReading}</a></nav>
+    <p>{questionSkyCopyFor(locale).input.notice}</p><nav className={styles.spiritLinks} aria-label={copy.noticeNavigation}><a href={`/records/?source=yeongnyangi&lang=${locale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?mode=spirit&lang=${locale}`}>{copy.newReading}</a></nav>
   </div>;
 }

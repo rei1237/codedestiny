@@ -74,9 +74,9 @@ try {
    await page.locator('[data-yh-start]').click();await page.keyboard.press('Escape');
    assert.equal(await page.locator('[data-yh-guide]').isVisible(),false);
    await page.locator('[data-yh-start]').click();await page.locator('[data-yh-skip]').click();
-   // 서비스별 보관함은 두 곳으로 나뉜 채 셸 메뉴에서 닿는다(꿀꿀운세 /records/, 영냥이 /yeongnyangi/library/).
+   // 보관함은 한 목록을 읽기만 합쳐 보여 주고, 셸 메뉴에 꿀꿀운세 전체와 영냥이만 보기 입구를 함께 둔다(2026-12-19).
    assert.ok(await page.locator('a[href^="/records/"]').count()>0);
-   assert.ok(await page.locator('a[href*="/yeongnyangi/library/"]').count()>0);
+   assert.ok(await page.locator('a[href="/records/?source=yeongnyangi"]').count()>0);
    await page.keyboard.press('Escape');
    await fold.waitFor({state:'hidden'});
   }

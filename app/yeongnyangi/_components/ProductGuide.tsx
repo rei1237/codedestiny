@@ -79,7 +79,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
    <Heading>결제부터 결과까지</Heading>
    <p>결과는 웹에서 읽고 영냥이 보관함에서 다시 열어요. 생성 시간은 분량과 대기 상태에 따라 달라져요. 지연되면 같은 주문의 진행 상황을 확인하고, 재결제 전에 기존 결과를 확인해 주세요.</p>
    <p className={styles.note}>{YEONGNYANGI_DELIVERY_PROMISE}</p>
-   <a href="/yeongnyangi/library/">이미 구매한 상담 확인하기 →</a>
+   <a href="/records/?source=yeongnyangi">이미 구매한 상담 확인하기 →</a>
   </section>
   {domain==='saju'&&<><section className={styles.testimonial} aria-label="영냥이 참치 사주 분석 이용자 후기">
    <Heading>이런 편지가 도착했어요</Heading><p className={styles.note}>{testimonial.source}</p>

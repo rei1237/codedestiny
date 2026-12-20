@@ -7,8 +7,10 @@ require('../../scripts/lib/mock-network-guard.cjs');
 const {retentionIndexPlan,auditLibraryRetention}=await import('../../scripts/audit-library-retention.mjs');
 const read=path=>readFile(new URL('../../'+path,import.meta.url),'utf8');
 
-test('permanent split keeps Yeongnyangi and Ggulggul entry points distinct',async()=>{
- assert.match(await read('app/yeongnyangi/_home/FortuneHome.tsx'),/href="\/yeongnyangi\/library\/"/);
+// 2026-12-19 사용자 결정: 목록은 읽기 단계에서만 합친다. 영냥이 입구는 보관함의 '영냥이만 보기'로 열리고, 컬렉션·소유 조건은 그대로다.
+test('Yeongnyangi and Ggulggul entry points stay distinct while sharing one read-only archive',async()=>{
+ assert.match(await read('app/yeongnyangi/_home/FortuneHome.tsx'),/href="\/records\/\?source=yeongnyangi"/);
+ assert.match(await read('app/yeongnyangi/library/LibraryRedirect.tsx'),/location\.replace\(recordsHrefFrom\(window\.location\.search\)/);
  assert.match(await read('js/core/shell-sheet.js'),/cdOpenLibrary = function \(\) \{ window.location.assign\('\/records\/'\)/);
  assert.match(await read('app/yeongnyangi/_lib/reading-copy.ts'),/library:'영냥이 보관함'/);
  assert.match(await read('lib/records/copy.ts'),/title: '꿀꿀운세 보관함'/);

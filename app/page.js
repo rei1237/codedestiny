@@ -196,7 +196,7 @@ export default function HomePage() {
             {!IS_APP_BUILD && <h2>내 기록과 이용 안내</h2>}
             <Link prefetch={IS_APP_BUILD ? false : undefined} href="/faq/"><NativeHomeText>이용 안내</NativeHomeText></Link>
             <Link prefetch={IS_APP_BUILD ? false : undefined} href="/records/"><NativeHomeText>꿀꿀 운세 기록</NativeHomeText></Link>
-            <Link prefetch={IS_APP_BUILD ? false : undefined} href="/yeongnyangi/library/"><NativeHomeText>영냥이 상담 기록</NativeHomeText></Link>
+            <Link prefetch={IS_APP_BUILD ? false : undefined} href="/records/?source=yeongnyangi"><NativeHomeText>영냥이 상담 기록</NativeHomeText></Link>
             <p className={styles.entryNote}>{IS_APP_BUILD ? <NativeHomeText>이용권과 상담 기록은 서비스별로 확인해 주세요.</NativeHomeText>
               : <a href="/points/#moonlight-plans">꿀단지 이용권 살펴보기</a>}</p>
           </nav>

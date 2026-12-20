@@ -20,7 +20,7 @@ export default function Page() {
       <details>
         <summary>이미 받은 상담은 어디서 다시 보나요?</summary>
         <p>저장된 유료 상담 결과는 새로 생성하지 않고 원본을 다시 열어요. 꿀꿀운세와 영냥이의 상담 기록은 각각의 보관함에서 확인할 수 있어요.</p>
-        <nav aria-label="상담 기록"><a href="/records/">꿀꿀운세 기록</a><a href="/yeongnyangi/library/">영냥이 상담 기록</a></nav>
+        <nav aria-label="상담 기록"><a href="/records/">꿀꿀운세 기록</a><a href="/records/?source=yeongnyangi">영냥이 상담 기록</a></nav>
       </details>
       <p>결과가 보이지 않거나 입력·결제 내역 확인이 필요하다면 <a href="/contact/">고객센터</a>로 문의해 주세요. 취소·환불 조건은 <a href="/refund-policy/">환불 정책</a>에서 확인할 수 있어요.</p>
     </section>

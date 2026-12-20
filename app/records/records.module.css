@@ -392,3 +392,13 @@
 }
 .readingNext { display: grid; gap: 12px; margin-top: 20px; color: var(--cd-text-muted, inherit); }
 .readingNext p { margin: 0; line-height: 1.6; }
+/* FLOW_V2 STEP 7: 영냥이만 보기 안내와 보관함 위 '내 혜택' 요약. 둘 다 목록보다 작게, 한 줄 안내로 둔다. */
+.sourceBanner { display: grid; gap: 0; margin-bottom: 16px; padding: 12px 16px; border: 1px solid var(--cd-border); border-radius: var(--cd-r-card); font-size: .875rem; line-height: 1.6; color: var(--record-muted, var(--cd-text-muted)); }
+.sourceBanner a, .benefits a { display: inline-flex; min-height: 44px; align-items: center; color: var(--record-text, var(--cd-text)); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.sourceBanner p:first-child a { margin-left: 8px; }
+.benefits { margin-bottom: 20px; padding: 14px 16px 4px; border: 1px solid var(--cd-border); border-radius: var(--cd-r-card); background: var(--cd-surface); }
+.benefits h2 { font-size: .9375rem; font-weight: 600; }
+.benefits dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px 16px; margin-top: 8px; }
+.benefits dt { font-size: .8125rem; color: var(--record-muted, var(--cd-text-muted)); }
+.benefits dd { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.benefits p { display: flex; flex-wrap: wrap; gap: 0 20px; font-size: .875rem; }

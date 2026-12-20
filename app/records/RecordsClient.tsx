@@ -9,6 +9,7 @@ import RecordFrame, { recordButton } from './RecordFrame';
 import { recordService } from '@/lib/records/service-registry';
 import styles from './records.module.css';
 import DeliveryProgress from './DeliveryProgress';
+import RecordsBenefits from './RecordsBenefits';
 import { reviewWriteHref } from '@/app/components/review/review-ui';
 import AccountStateCard, { accountLoginHref } from '@/app/components/account/AccountStateCard';
 
@@ -24,6 +25,8 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   const [items, setItems] = useState<SavedRecord[]>([]), [failures, setFailures] = useState<Page['failures']>([]);
   const [cursor, setCursor] = useState<string | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState<'denied' | 'unavailable' | ''>(''), [retry, setRetry] = useState(0);
   const [readyUser, setReadyUser] = useState('');
+  // ?source=yeongnyangi 로 들어오면 영냥이 상담만 모아 본다(옛 /yeongnyangi/library/ 가 이리로 온다). 허용한 값 말고는 무시한다.
+  const [sourceFilter, setSourceFilter] = useState<'' | 'yeongnyangi'>(''), [allHref, setAllHref] = useState('/records/');
   const epoch = useRef(0), restore = useRef({ y: 0, pages: 1 }), pages = useRef(0);
   const pendingScroll = useRef(0);
   const key = `records:preferences:${userKey}`;
@@ -34,7 +37,9 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     try { saved = JSON.parse(sessionStorage.getItem(key) || '{}'); } catch { /* Preferences are optional. */ }
     composing.current = false;
     setDraft(saved.search || '');
-    setSearch(saved.search || ''); setGroup(['all','report','chat','chart'].includes(saved.group || '') ? saved.group! : 'all');
+    const params = new URLSearchParams(window.location.search), only = params.get('source') === 'yeongnyangi' ? 'yeongnyangi' : '';
+    params.delete('source'); setAllHref(`/records/${params.toString() ? `?${params}` : ''}`); setSourceFilter(only);
+    setSearch(saved.search || ''); setGroup(!only && ['all','report','chat','chart'].includes(saved.group || '') ? saved.group! : 'all');
     restore.current = { y: Math.max(0, Number(saved.y) || 0), pages: Math.max(1, Number(saved.pages) || 1) };
     pages.current = 0; setReadyUser(userKey);
   }, [userKey, key]);
@@ -63,7 +68,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     setSearch(value);
   }
   async function requestPage(next: string | null, signal?: AbortSignal): Promise<Page> {
-    const query = new URLSearchParams({ q: search.trim(), group }); if (next) query.set('cursor', next);
+    const query = new URLSearchParams({ q: search.trim(), group }); if (sourceFilter) query.set('source', sourceFilter); if (next) query.set('cursor', next);
     const response = await authFetch(`/api/records?${query}`, { cache: 'no-store', signal });
     const data = await response.json().catch(() => null) as (Page & { code?: string; error?: { code?: string } }) | null;
     if (!response.ok || !data?.ok) throw Object.assign(new Error('RECORD_QUERY_FAILED'), { status: response.status, code: data?.code || data?.error?.code });
@@ -104,7 +109,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     return () => { disposed = true; window.clearTimeout(timeout); window.clearTimeout(limit); controller.abort(); };
     // requestPage intentionally captures the current search and filter for this epoch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [auth.authReady, auth.isAuthenticated, readyUser, userKey, search, group, retry, refreshKey, paymentSurface]);
+  }, [auth.authReady, auth.isAuthenticated, readyUser, userKey, search, group, sourceFilter, retry, refreshKey, paymentSurface]);
   useEffect(() => {
     if (loading || !items.length || !pendingScroll.current) return;
     const y = pendingScroll.current; pendingScroll.current = 0;
@@ -124,16 +129,22 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   // 첫 조회가 실패해 보여 줄 기록이 하나도 없으면 검색·필터도 쓸 데가 없다 — 오류 카드 한 장만 남긴다.
   const bareError = Boolean(error) && !items.length && !failures.length && !search && group === 'all';
   return <RecordFrame title={c.title} lead={c.lead} paymentSurface={paymentSurface}>
-    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <AccountStateCard state="error" tone="garden" message={c.errorState} action={{ label: c.retry, onClick: () => void refreshAuth({ silent: true }).catch(() => {}) }} /> : auth.authReady && !auth.isAuthenticated ? <AccountStateCard state="logged-out" tone="garden" message={c.loginLead} action={{ label: c.login, href: accountLoginHref('/records/') }} /> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status">{c.loading}</p> : <>
+    {sourceFilter === 'yeongnyangi' && <section className={styles.sourceBanner} aria-label={c.onlyYeongnyangi}>
+      <p>{c.onlyYeongnyangi} <a href={allHref}>{c.showAll}</a></p>
+      {/* 주문번호 찾기는 따로 된 주소가 없다 — 영냥이 고객센터(FAQ)에서 멈춘 결제 상담 찾기·주문번호 열기를 함께 안내한다. */}
+      <p><a href="/yeongnyangi/faq/#yn-support-title">{c.supportDesk} · {c.orderLookup}</a></p>
+    </section>}
+    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <AccountStateCard state="error" tone="garden" message={c.errorState} action={{ label: c.retry, onClick: () => void refreshAuth({ silent: true }).catch(() => {}) }} /> : auth.authReady && !auth.isAuthenticated ? <AccountStateCard state="logged-out" tone="garden" message={c.loginLead} action={{ label: c.login, href: accountLoginHref(sourceFilter ? '/records/?source=yeongnyangi' : '/records/') }} /> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status">{c.loading}</p> : <>
       {error ? <AccountStateCard state="error" tone="garden" message={error === 'denied' ? '구매 내역에 접근할 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.' : c.errorState} action={{ label: c.retry, onClick: () => cursor ? void loadMore() : setRetry(old => old + 1), disabled: loading }} /> : bareEmpty ? <AccountStateCard state="empty" tone="garden" message={c.emptyState} action={{ label: c.hub, href: paymentSurface === 'toss' ? '/' : '/consultations/' }} /> : null}
-      {showWebReception && locale === 'ko' && <p className={styles.neoRecords}><a href="/neo-consultation/#neo-records">네오 작전 결정서 접수 내역 확인하기</a> · 답변은 받으신 이메일에서 확인해 주세요.</p>}
+      {showWebReception && !sourceFilter && locale === 'ko' && <p className={styles.neoRecords}><a href="/neo-consultation/#neo-records">네오 작전 결정서 접수 내역 확인하기</a> · 답변은 받으신 이메일에서 확인해 주세요.</p>}
+      {paymentSurface === 'web' && userKey && <RecordsBenefits userKey={userKey} locale={locale} />}
       {paymentSurface === 'web' && locale === 'ko' && userKey && <DeliveryProgress userId={userKey} quietError={Boolean(error)} />}
       {!bareEmpty && !bareError && <div className={styles.tools}>
         <label className={styles.search}><Search size={20} aria-hidden /><span className="sr-only">{c.search}</span><input type="search" value={draft}
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={event => { composing.current = false; changeSearch(event.currentTarget.value); }}
           onChange={event => changeSearch(event.currentTarget.value)} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
-        <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }}>{c[value]}</button>)}</div>
+        {!sourceFilter && <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }}>{c[value]}</button>)}</div>}
         <p className={styles.sortLabel}>{c.latest}</p>
       </div>}
       {!!failures.length && !error && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
@@ -142,7 +153,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
         return <article key={item.key} className={styles.record}>
           {service?.image ? <img className={styles.recordArt} src={service.image} alt="" width="76" height="100" loading="lazy" /> : <span className={styles.recordSymbol} aria-hidden="true">{item.group === 'chat' ? <MessageCircleHeart size={26} /> : <BookOpen size={26} />}</span>}
           <div className={styles.recordBody}>
-            <div className={styles.recordMeta}><strong>{item.serviceName}</strong><span>{statusLabel(item.status)}</span>{item.character && <span>{item.character === 'neo' ? '네오' : '연이'}</span>}</div>
+            <div className={styles.recordMeta}><strong>{item.serviceName}</strong><span>{statusLabel(item.status)}</span>{item.character && <span>{item.character === 'neo' ? '네오' : item.character === 'yeongnyangi' ? '영냥이' : '연이'}</span>}</div>
             {/* 제목도 결과로 가는 길이다 — 행이 길어 "다시 보기"가 하단 내비 아래로 밀려도 첫 화면에서 1탭으로 연다. */}
             <h2 className="line-clamp-2"><a className={styles.recordTitleLink} href={item.href}>{item.title}</a></h2>{item.question && <p className={`${styles.recordQuestion} line-clamp-1 sm:line-clamp-2`}>{item.question}</p>}
             <div className={styles.recordFooter}>

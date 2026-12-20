@@ -87,7 +87,7 @@ test("마이에서 일상과 상담 기록을 기존 서비스 주소로 연다"
       [".my-daily-cards", "/ggulggul/?action=dpOpenList&petEntry=my"],
       [".my-daily-cards", "/diary/"],
       [".my-archive", "/records/"],
-      [".my-archive", "/yeongnyangi/library/"],
+      [".my-archive", "/records/?source=yeongnyangi"],
       [".my-archive", "/fortune-chat/"],
       [".my-fortune-guide", "#cdhFreePromo"],
     ];

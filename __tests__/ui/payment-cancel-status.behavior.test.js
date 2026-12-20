@@ -40,6 +40,6 @@ test('취소 안내는 12개 언어에서 이전 제목·PG 메시지·실패 �
 test('취소 시트는 결제상품 CTA와 가격 대신 서비스별 보관함을 제공한다', () => {
   const showPayAction = extract('showPayAction');
   assert.equal(vm.runInNewContext(showPayAction + '\nshowPayAction', { state: { status: 'cancelled' } }), false);
-  assert.match(source, /state\.status === "cancelled" \? \(\s*<a href=\{isYeongnyangi \? "\/yeongnyangi\/library\/" : "\/records\/"\}/);
+  assert.match(source, /state\.status === "cancelled" \? \(\s*<a href=\{isYeongnyangi \? "\/records\/\?source=yeongnyangi" : "\/records\/"\}/);
   assert.match(source, /state\.cost !== null && state\.status !== "cancelled"/);
 });

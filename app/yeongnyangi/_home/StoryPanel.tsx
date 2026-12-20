@@ -75,7 +75,7 @@ export default function StoryPanel({onClose,onDaily,inRoom=false,soundControls,o
     <div className={styles.rail}>
       <header className={styles.toolbar}>
         <button onClick={close}>닫기</button><span>{String(position).padStart(2,'0')} / {main.length}</span>
-        <a href="/yeongnyangi/library/" onClick={rememberPrologue}>보관함</a>
+        <a href="/records/?source=yeongnyangi" onClick={rememberPrologue}>보관함</a>
         <button autoFocus onClick={close}>건너뛰기</button>
         <details className={styles.music}><summary>음향</summary>{soundControls??<StoryMusic mood={mood}/>}</details>
       </header>
@@ -90,7 +90,7 @@ export default function StoryPanel({onClose,onDaily,inRoom=false,soundControls,o
         {main.slice(mirror+1).map((s,i)=><Frame sourceLinks={sourceLinks} key={s.id} scene={s} index={mirror+i+1}/>)}
         <footer className={styles.ending}><h2>이번엔 네 이야기야.</h2>
           <a href="/yeongnyangi/fortune/?flow=question" onClick={rememberPrologue}>내 고민 건네기</a>
-          <a href="/yeongnyangi/library/" onClick={rememberPrologue}>내 상담 이어보기</a>
+          <a href="/records/?source=yeongnyangi" onClick={rememberPrologue}>내 상담 이어보기</a>
           {onDaily?<button onClick={()=>{close();onDaily();}}>멸치로 오늘의 운세 보기</button>:<a href="/yeongnyangi/room/#daily" onClick={rememberPrologue}>멸치로 오늘의 운세 보기</a>}
           {inRoom?<button onClick={close}>영냥이 곁에 머물기</button>:<a href="/yeongnyangi/room/" onClick={rememberPrologue}>영냥이 곁에 머물기</a>}
         </footer>

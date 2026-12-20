@@ -63,6 +63,6 @@ export default function SpiritConsultation(){
         {error&&<p role="alert">{error}</p>}
       </div>
     </div>
-    <nav className={styles.spiritLinks} aria-label={copy.navigation}><a href={`/yeongnyangi/library/?lang=${siteLocale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?lang=${siteLocale}`}>{copy.other}</a></nav>
+    <nav className={styles.spiritLinks} aria-label={copy.navigation}><a href={`/records/?source=yeongnyangi&lang=${siteLocale}`}>{copy.library}</a><a href={`/yeongnyangi/fortune/?lang=${siteLocale}`}>{copy.other}</a></nav>
   </section>;
 }

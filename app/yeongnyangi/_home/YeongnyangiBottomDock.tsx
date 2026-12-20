@@ -11,7 +11,7 @@ const destinations = [
   { id: "home", text: "홈", href: "/yeongnyangi/", icon: House },
   { id: "room", text: "영냥이의 방", href: "/yeongnyangi/room/", icon: MoonStar },
   { id: "questions", text: "상담하기", href: "/yeongnyangi/#questions" },
-  { id: "library", text: "내 상담", href: "/yeongnyangi/library/", icon: Bookmark },
+  { id: "library", text: "내 상담", href: "/records/?source=yeongnyangi", icon: Bookmark },
 ] as const;
 
 export default function YeongnyangiBottomDock({ active, onSection }: DockProps) {

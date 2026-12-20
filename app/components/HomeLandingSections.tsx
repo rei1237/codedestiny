@@ -81,7 +81,7 @@ function FortuneIcon({ method }: { method: "astrology" | "zodiac-v1" | "saju" | 
 
 const ARCHIVE = {
   records: { href: "/records/", label: "꿀꿀 운세 기록" },
-  library: { href: "/yeongnyangi/library/", label: "영냥이 상담 기록" },
+  library: { href: "/records/?source=yeongnyangi", label: "영냥이 상담 기록" },
 };
 
 function ReportExample({ item }: { item: Sample }) {

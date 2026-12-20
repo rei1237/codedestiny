@@ -136,7 +136,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
           <nav className="desktop-nav" aria-label="주 메뉴">
             <a href="#questions"><Image src="/assets/yeongnyangi/ui/nav-readings.webp" width={28} height={28} alt=""/><span>질문 고르기</span></a>
             <a href="#yn-prices"><Image src="/assets/yeongnyangi/ui/nav-recommendations.webp" width={28} height={28} alt=""/><span>상담 가격</span></a>
-            <a href="/yeongnyangi/library/"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span>내 상담</span></a>
+            <a href="/records/?source=yeongnyangi"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span>내 상담</span></a>
           </nav>
           <div className="header-actions">
             <a href="/contact/" className={homeStyle.supportLink}><CircleHelp size={17} aria-hidden="true" />고객센터</a>

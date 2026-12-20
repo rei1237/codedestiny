@@ -193,7 +193,7 @@ export default function Page(){
     <li><strong>프로필 고르기</strong> CODE DESTINY 계정으로 로그인한 뒤 생년월일이 담긴 프로필을 골라요. 타로는 이 단계가 없어요.</li>
     <li><strong>상담 종류 확인하기</strong> 선택한 상담의 목차를 확인해요. 무엇이든 물어보기와 타로에서는 궁금한 질문을 남겨요.</li>
     <li><strong>이용 내용 확인</strong> 결제창에서 적용할 수단과 {PRICE} 금액을 확인한 뒤, 꿀단지 이용권·월정석 또는 카드·카카오페이 등의 단건 결제를 선택해요.</li>
-    <li><strong>상담 읽기</strong> 결제가 끝나면 상담 결과 화면으로 돌아와요. 이후에는 <a href="/yeongnyangi/library/">내 상담</a>에서 다시 열 수 있어요.</li>
+    <li><strong>상담 읽기</strong> 결제가 끝나면 상담 결과 화면으로 돌아와요. 이후에는 <a href="/records/?source=yeongnyangi">내 상담</a>에서 다시 열 수 있어요.</li>
    </ol>
   </section>
 

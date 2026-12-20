@@ -29,7 +29,7 @@ export function QuestionOffer({q,source,domain}:{q:QuestionGuide;source:string;d
   <p className={styles.note}>로그인 후 이용권·월정석 적용 여부와 단건 결제 총액을 확인해요. 생성 중인 상담과 저장된 결과는 내 상담 기록에서 다시 확인할 수 있어요.</p>
   <a className={styles.primary} href={questionCheckoutHref(q,domain)} onClick={()=>record('question_offer_click',source,q,domain)}>이 질문으로 상담 준비하기</a>
   {hasExample&&<a className={styles.example} href="#yn-example">예시 먼저 보기</a>}
-  <a className={styles.library} href="/yeongnyangi/library/">이미 구매했다면 내 상담 기록 보기</a>
+  <a className={styles.library} href="/records/?source=yeongnyangi">이미 구매했다면 내 상담 기록 보기</a>
  </section>;
 }
 export default function QuestionJourney({source='home'}:{source?:string}){

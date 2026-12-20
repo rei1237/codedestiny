@@ -13,6 +13,7 @@ import { touchViewed } from '../yeongnyangi/view-heartbeat.js';
 import { activateFortune, drawTarotSpread, experienceCheckFortune, jongCheckFortune, prepareFortune, presentFortune, providerReady, submitQuestionSkyFollowup } from '../yeongnyangi/service.ts';
 import { ownerId, YeongnyangiRequest, userCanRetry } from '../yeongnyangi/repository.js';
 import { hasRequestAccess } from '../yeongnyangi/access-methods.js';
+import {LIBRARY_BASE_WHERE,UNATTACHED_ORDER_LIMIT,keptRequestIds,unattachedPaidOrderFilter,unpaidVisibilityCondition} from '../yeongnyangi/library-visibility.js';
 import {attendanceStatus,attend,unlockToday,getFreeReading,prepareFreeReading} from '../yeongnyangi/free-service.ts';
 
 const messages={
@@ -83,11 +84,7 @@ const messages={
 // 멈춤·보류된 결제 상담은 서버가 이어서 완성한다. 목록에서도 '이어보기' 대신 복구 중임을 보여 준다.
 const libraryRecovering=row=>hasRequestAccess(row)&&!['COMPLETED','REFUNDED'].includes(row.state)
   &&['GENERATION_REVIEW_REQUIRED','ASK_LIMITED_REVIEW_REQUIRED','AUTOMATIC_RECOVERY_STOPPED'].includes(row.errorCode);
-// 결제창에서 취소·이탈한 상담(접근권 없는 CREATED)은 기록 목록에서만 뺀다. 문서는 지우지 않는다.
-// 유예는 미결제 주문 만료(worker/payments/reconcile.js PENDING_EXPIRY_MS)와 같은 30분이다.
-// 결제는 됐지만 아직 요청에 안 붙은 주문(웹훅 지연·복구 크론 보류)은 요청이 CREATED 로 보이므로 그 요청은 숨기지 않는다.
-const UNPAID_HIDE_AFTER_MS=30*60*1000;
-const staleUnpaid=(cutoff,keep)=>({state:'CREATED',paymentId:null,passEvidenceId:null,moonstoneLedgerId:null,packEntitlementId:null,accessMethod:null,createdAt:{$lt:cutoff},...(keep.length?{_id:{$nin:keep}}:{})});
+// 미결제 상담 숨김·일반 영냥이 조건은 꿀꿀운세 보관함(/records/?source=yeongnyangi)과 같은 규칙을 쓴다(worker/yeongnyangi/library-visibility.js).
 
 export async function handleYeongnyangiRoutes(request, env) {
   try {
@@ -178,14 +175,13 @@ export async function handleYeongnyangiRoutes(request, env) {
       }
       const queryStart=performance.now();
       const readOptions={retries:1,retryOnOperationTimeout:true,retryAdmissionOnOverload:true};
-      const cutoff=new Date(Date.now()-UNPAID_HIDE_AFTER_MS);
+      const now=Date.now();
       // 카드를 고르기 전 타로 주문(AWAITING_DRAW)은 결제가 붙을 수 없으므로 항상 숨긴다.
       // keep=null 이면 숨기지 않는다(결제 주문 조회 실패 — 결제한 상담이 사라져 보이는 쪽보다 취소 건이 보이는 쪽이 안전하다).
-      const listPage=keep=>withMongoRetry(env,()=>YeongnyangiRequest.find({userId:ownerId(auth.userId),persona:null,state:{$ne:'AWAITING_DRAW'},...before,...(keep?{$nor:[staleUnpaid(cutoff,keep)]}:{})})
+      const listPage=keep=>withMongoRetry(env,()=>YeongnyangiRequest.find({userId:ownerId(auth.userId),...LIBRARY_BASE_WHERE,...before,...unpaidVisibilityCondition(keep,now)})
         .select('_id productId state paymentId accessMethod passEvidenceId moonstoneLedgerId packEntitlementId createdAt completedAt snapshot.product snapshot.manifest.id snapshot.locale snapshot.analysis.consultation.consultationKind snapshot.analysis.consultation.kindLabel snapshot.analysis.consultation.relationship.participants completedChapters errorCode manualRecoveryGrants systemRecoveryGrants hold').sort({createdAt:-1,_id:-1}).limit(31).maxTimeMS(4000).lean(),readOptions);
-      const [firstRows,unattached]=await Promise.all([listPage([]),withMongoRetry(env,()=>Payment.find({userId:ownerId(auth.userId),requestId:/^yn-[a-f0-9]{64}$/,
-        paymentType:'digital_content',status:{$in:['paid','success','fulfilled']},'metadata.consumedBy':{$in:[null,'']}}).select('requestId').limit(50).maxTimeMS(4000).lean(),readOptions).catch(()=>null)]);
-      const keep=unattached?.map(order=>order.requestId.slice(3));
+      const [firstRows,unattached]=await Promise.all([listPage([]),withMongoRetry(env,()=>Payment.find(unattachedPaidOrderFilter(ownerId(auth.userId))).select('requestId').limit(UNATTACHED_ORDER_LIMIT).maxTimeMS(4000).lean(),readOptions).catch(()=>null)]);
+      const keep=keptRequestIds(unattached);
       const rows=!keep?await listPage(null):keep.length?await listPage(keep):firstRows;
       const page=rows.slice(0,30),last=page.at(-1);
       return json({ok:true,nextCursor:rows.length>30?`${new Date(last.createdAt).toISOString()}_${last._id}`:null,

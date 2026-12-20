@@ -76,7 +76,7 @@ export function YeongnyangiBeforeGuide(){
     <h2>자주 묻는 질문</h2>
     <YeongnyangiFaqToon items={YEONGNYANGI_FAQS}/>
     <details className={styles.craftedOverview}><summary>상담 방식과 전체 구성 자세히 보기</summary><CraftedProductDetail detail={craftedOverview}/><PublicRecordLink/></details>
-    <p className={styles.note}>함께 보기: <a href="/ggulggul/">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/yeongnyangi/library/">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
+    <p className={styles.note}>함께 보기: <a href="/ggulggul/">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/records/?source=yeongnyangi">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
    </div>
   </section>
  </article>;

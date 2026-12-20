@@ -403,7 +403,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
    {catalogError&&<p role="alert">{siteLocale==='ko'?catalogError:inputCopy.unavailable}</p>}
    {ready&&!catalogError&&!available.some(p=>p.id===productId)&&<p>{inputCopy.unavailable}</p>}
    {error&&<p role="alert">{error}</p>}
-   <a className={styles.libraryLink} href={`/yeongnyangi/library/?lang=${siteLocale}`}>{ui.library}</a>
+   <a className={styles.libraryLink} href={`/records/?source=yeongnyangi&lang=${siteLocale}`}>{ui.library}</a>
    </div>
    </div>
   </div>

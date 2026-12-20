@@ -10,6 +10,8 @@ import { createHttpError } from './http.js';
 import { getMasterLoveCodexPlan, MASTER_LOVE_CODEX_CHAPTERS_V2 } from './master-love-codex-prompt.mjs';
 import { getMasterLoveCodexCompatPlan } from './master-love-codex-compat-prompt.mjs';
 import { codexDedupedChapterFloor } from './master-love-codex-quality.js';
+import { hasRequestAccess } from '../yeongnyangi/access-methods.js';
+import { UNATTACHED_ORDER_LIMIT, keptRequestIds, unattachedPaidOrderFilter, unpaidVisibilityCondition } from '../yeongnyangi/library-visibility.js';
 
 export const RECORD_METADATA_PROJECTION = Object.freeze({
   _id: 1, id: 1, sessionId: 1, resultId: 1, executionKey: 1, createdAt: 1,
@@ -62,6 +64,11 @@ export function recordStatus(doc, source, now = Date.now()) {
     if (['queued', 'validating', 'persisted'].includes(doc.status)) return 'generating';
   }
   if (source.id === 'saju-bundle') return doc.status === 'ACTIVE' ? 'saved' : 'revoked';
+  // 영냥이 상담: 결제 전 주문은 결제 대기, 장이 일부 저장됐거나 추가 질문을 기다리면 일부 저장이다. 나머지는 아래 공통 판정(환불·완료·생성 중·실패)을 따른다.
+  if (source.id === 'yeongnyangi' && doc.refundStatus !== 'pending') {
+    if (doc.state === 'CREATED' && !hasRequestAccess(doc)) return 'awaiting_payment';
+    if (doc.state === 'AWAITING_FOLLOWUP' || (['PAID', 'GENERATING'].includes(doc.state) && doc.completedChapters > 0)) return 'partial';
+  }
   const refund = doc.llmMeta?.deliveryRefund?.status;
   if (refund === 'refunded') return 'revoked';
   if (['pending', 'manual_review'].includes(refund)) return 'refund_pending';
@@ -110,11 +117,12 @@ export function recordMetadata(source, doc) {
   return { id, source: source.id, key: `${source.id}:${id}`, serviceId: featureKey || source.id, serviceName: name,
     // 후기 작성 링크(/reviews/?write=1&product=…)가 쓰는 카탈로그 slug. 콘텐츠 ID 가 아니다.
     reviewProductId: product?.productId || '',
-    title: source.id === 'neo-education' ? `${clean(doc.subject?.nickname, 30) || '아이'}의 성장 기록` : titleFields.map(field => clean(readRecordField(doc, field), 200)).find(Boolean) || bundleTitle || name,
+    title: source.id === 'yeongnyangi' ? clean(doc.snapshot?.analysis?.consultation?.kindLabel, 200) || clean(doc.snapshot?.product?.name, 200) || name : source.id === 'neo-education' ?`${clean(doc.subject?.nickname, 30) || '아이'}의 성장 기록` : titleFields.map(field => clean(readRecordField(doc, field), 200)).find(Boolean) || bundleTitle || name,
     question: bundleTitle ? '' : questionFields.map(field => clean(readRecordField(doc, field))).find(Boolean) || clean(doc.questionExcerpt) || clean(doc.summaryExcerpt) || (clean(doc.profileName, 80) ? `${clean(doc.profileName, 80)} 프로필` : ''),
     createdAt: doc.createdAt && Number.isFinite(Date.parse(doc.createdAt)) ? new Date(doc.createdAt).toISOString() : null,
     status, group: source.dynamic ? variant?.group || source.group : source.group, character: clean(doc.persona || doc.characterId || source.character, 30),
-    href: reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: variant?.href || product?.href || source.href,
+    // 영냥이 상담은 보관함 사본이 아니라 원래 결과 화면에서 다시 연다(장 읽기·이미지 리포트·다시 시도가 그 화면에 있다).
+    href: source.id === 'yeongnyangi' ? `${source.resultPath}${encodeURIComponent(id)}&source=library` : reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: variant?.href || product?.href || source.href,
     recoveryHref: featureKey === 'heukwol-warning-consultation' ? `/heukwol/?result=${encodeURIComponent(id)}` : featureKey === 'premium-sibyl-dominator' ? savedRecordPath(source.id,id) : featureKey === 'premium-naming-prompt' && doc.executionId ? `/naming-ai/result?executionId=${encodeURIComponent(doc.executionId)}` : source.id === 'chat-consultation' ? source.resultPath + encodeURIComponent(id): source.id === 'tea' ? `/fortune-tea-house/?recoverResultId=${encodeURIComponent(id)}` : source.resultPath && source.group !== 'chat' ? source.resultPath + encodeURIComponent(id) : '/points/history/',
     nativeHref: source.reopenHref && status === 'saved' ? reopenHref(source, doc) : status === 'completed' && featureKey === 'nakshatra-compat' && doc.metadata?.nakshatraCompat ? '/nakshatra/compat/?resultId=' + encodeURIComponent(id) : status === 'completed' && source.resultPath && doc[source.idField] ? source.resultPath + encodeURIComponent(id) : '',
   };
@@ -191,6 +199,17 @@ export function recordPageQuery(source, userId, cursor, search) {
   }
   return { $and: conditions };
 }
+// 출처별로 요청마다 다시 계산하는 노출 조건. 영냥이는 영냥이 내 상담과 같은 미결제 숨김을 쓴다 —
+// 아직 요청에 붙지 않은 결제 완료 주문은 숨기지 않고, 그 주문 조회가 실패하면 아무것도 숨기지 않는다(결제한 상담이 사라져 보이지 않게).
+const SOURCE_VISIBILITY = Object.freeze({
+  yeongnyangi: async userId => {
+    const orders = await collectionFor({ model: 'Payment' }).find(unattachedPaidOrderFilter(ownerQuery(userId).userId), { projection: { requestId: 1 }, limit: UNATTACHED_ORDER_LIMIT, maxTimeMS: 4000 }).toArray().catch(() => null);
+    return unpaidVisibilityCondition(keptRequestIds(orders));
+  },
+});
+async function recordVisibility(userId) {
+  return Object.fromEntries(await Promise.all(Object.entries(SOURCE_VISIBILITY).map(async ([id, build]) => [id, await build(userId)])));
+}
 // Per-store keyset positions advance ONLY for emitted rows. Failed stores keep their
 // position, including on the last page, so retries never skip their unread records.
 export async function listRecords(userId, params, readPage = async (source, query, limit) => {
@@ -202,6 +221,7 @@ export async function listRecords(userId, params, readPage = async (source, quer
     ...(source.id === 'chat-consultation' ? { refundStatus:'$generationCheckpoint.deliveryRefund.status',manifestCount: { $size: { $ifNull: ['$snapshot.manifest', []] } } } : {}),
     ...(source.id === 'executions' ? { partCount: { $size: { $objectToArray: { $ifNull: ['$metadata.paidNarrative.parts', {}] } } } } : {}),
     ...(source.id === 'saju-bundle' ? { profileName: 1, profileCardId: 1 } : {}),
+    ...(source.id === 'yeongnyangi' ? { passEvidenceId: 1, moonstoneLedgerId: 1, packEntitlementId: 1, accessMethod: 1, 'snapshot.product.name': 1, 'snapshot.analysis.consultation.kindLabel': 1, refundStatus: '$generationCheckpoint.deliveryRefund.status' } : {}),
     ...(source.id === 'neo-education' ? { 'subject.nickname': 1 } : {}),
     ...(source.id === 'tea' ? { partCount: { $size: { $objectToArray: { $ifNull: ['$generationCheckpoint.parts', {}] } } } } : {}),
   };
@@ -234,11 +254,13 @@ export async function listRecords(userId, params, readPage = async (source, quer
   if (sourceId && !RECORD_SERVICES.some(source => source.id === sourceId)) throw cursorError();
   const cursor = decodeRecordCursor(params.get('cursor'), userId, `${group}:${search}${sourceId ? ':source=' + sourceId : ''}`);
   const sources = RECORD_SERVICES.filter(source => (!sourceId || source.id === sourceId) && (group === 'all' || source.group === group || source.dynamic) && !cursor.done.includes(source.id));
+  const visibility = sources.some(source => SOURCE_VISIBILITY[source.id]) ? await recordVisibility(userId) : {};
   const pages = [];
   for (let offset = 0; offset < sources.length; offset += 4) {
     pages.push(...await Promise.all(sources.slice(offset, offset + 4).map(async source => {
       try {
         const query = recordPageQuery(source, userId, cursor, search);
+        if (visibility[source.id]) query.$and.push(visibility[source.id]);
         if (source.dynamic && group !== 'all') query.$and.push(group === 'chat' ? { featureKey: { $in: CHAT_FEATURE_KEYS } } : group === 'chart' ? { _id: null } : { featureKey: { $nin: CHAT_FEATURE_KEYS } });
         return { source, rows: await readPage(source, query, size + 1) };
       }
@@ -267,10 +289,18 @@ export async function readRecord(userId, sourceId, id, env, { getCollection = co
   const source = RECORD_SERVICES.find(item => item.id === sourceId);
   if (!source || !id || id.length > 240) return null;
   let recordId = id;
-  if (source.idField === '_id' && source.id !== 'chat-consultation' && mongoose.Types.ObjectId.isValid(id)) recordId = new mongoose.Types.ObjectId(id);
+  if (source.idField === '_id' && !['chat-consultation', 'yeongnyangi'].includes(source.id) && mongoose.Types.ObjectId.isValid(id)) recordId = new mongoose.Types.ObjectId(id);
   const identity = source.idField !== '_id' && mongoose.Types.ObjectId.isValid(id) ? { $or: [{ [source.idField]: id }, { _id: new mongoose.Types.ObjectId(id) }] } : { [source.idField]: recordId };
-  const doc = await getCollection(source).findOne({ $and: [ownerQuery(userId), sourceCondition(source), identity] });
+  const visibility = SOURCE_VISIBILITY[source.id] ? (await recordVisibility(userId))[source.id] : {};
+  const doc = await getCollection(source).findOne({ $and: [ownerQuery(userId), sourceCondition(source), identity, visibility] });
   if (!doc) return null;
+  // 영냥이 상담 본문은 원래 결과 화면이 맡는다. 여기서는 내 기록인지와 여는 길만 알려 주고 본문은 내보내지 않는다.
+  if (source.id === 'yeongnyangi') {
+    doc.refundStatus = doc.generationCheckpoint?.deliveryRefund?.status;
+    const record = recordMetadata(source, doc);
+    record.nativeHref = record.status === 'revoked' ? '' : record.href;
+    return { record, content: {} };
+  }
   if (source.id === 'chat-consultation') doc.manifestCount = doc.snapshot?.manifest?.length || 0;
   doc.partCount = Object.keys(doc.metadata?.paidNarrative?.parts || doc.generationCheckpoint?.parts || {}).length;
   if (source.id === 'saju-bundle' && bundleProfileRef(doc)) {

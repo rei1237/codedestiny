@@ -23,7 +23,7 @@ export default function LocalizedFortuneHome({locale,offers}:{locale:ReadingLoca
  return <main className={styles.page} lang={locale}>
   <nav className={styles.nav} aria-label={copy.home}>
    <a href={`/?lang=${locale}`}>꿀꿀운세 · Yeongnyangi</a>
-   <a href={`/yeongnyangi/library/?lang=${locale}`}>{copy.library}</a>
+   <a href={`/records/?source=yeongnyangi&lang=${locale}`}>{copy.library}</a>
    <a href={supportHref} className={heroStyles.supportLink}><CircleHelp size={17} aria-hidden="true" />{chromeCopy(locale).contact}</a>
    <SessionControls compact/><LocaleSwitcher preservePath locale={locale}/>
   </nav>

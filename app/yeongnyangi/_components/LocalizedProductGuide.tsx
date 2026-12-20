@@ -28,7 +28,7 @@ export default function LocalizedProductGuide({domain,offers,locale,surface}:{do
   {offers.some(p=>p.fish==='flounder')&&offers.some(p=>p.fish==='tuna')&&(()=>{const c=tierComparison(locale,FOLLOWUP_LIMITS);return <table className={styles.comparison} data-tier-comparison><caption>{c.title}</caption><thead><tr><th scope="col"></th><th scope="col">{localizedTier('flounder',locale)}</th><th scope="col">{localizedTier('tuna',locale)}</th></tr></thead><tbody>{c.rows.map(row=><tr key={row.label}><th scope="row">{row.label}</th><td>{row.flounder}</td><td>{row.tuna}</td></tr>)}</tbody></table>;})()}
   <p>{copy.payment}. {copy.priceHint}</p>
   <p>{copy.afterPayment}</p><p>{copy.languageHint}</p>
-  <a href={`/yeongnyangi/library/?lang=${locale}`}>{copy.library}</a>
+  <a href={`/records/?source=yeongnyangi&lang=${locale}`}>{copy.library}</a>
   <div className={styles.notice}><p>{copy.about}</p><p>{copy.limits}</p></div>
   <div className={styles.closing}>{start}</div>
  </div>;

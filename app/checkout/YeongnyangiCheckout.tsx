@@ -178,11 +178,11 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     <dl className={styles.facts} data-yn-checkout-facts="">
      <div><dt>가격</dt><dd className={styles.factAmount}>{native?(ios?'앱 결제 화면에서 금액 확인':'Google Play에서 금액 확인'):won(pricing?.amountKRW||draft.product.priceKRW)}</dd></div>
      {passTier&&!ios&&<div><dt>이용권</dt><dd>{passTier} 이상 이용권이 있으면 남은 한도 안에서 차감돼요</dd></div>}
-     <div><dt>결과 보관</dt><dd>영냥이 보관함에 남아요. 다시 열어도 추가 결제가 없어요.<a href="/yeongnyangi/library/">보관함 보기</a></dd></div>
+     <div><dt>결과 보관</dt><dd>영냥이 보관함에 남아요. 다시 열어도 추가 결제가 없어요.<a href="/records/?source=yeongnyangi">보관함 보기</a></dd></div>
     </dl>
     {FLOW_V2?<>
      <div className={styles.action} data-flow-v2-checkout=""><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':'결제 방법과 혜택은 다음 화면에서 확인해요.'}</p><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!pricing)} onClick={()=>{if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}setSheetOpen(true);}}>{checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':'결제 진행하기'}</button></div>
-     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} libraryHref="/yeongnyangi/library/" prepare={prepareSheet} onGateResult={sheetResult}/>}
+     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} libraryHref="/records/?source=yeongnyangi" prepare={prepareSheet} onGateResult={sheetResult}/>}
     </>:<>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>
@@ -202,7 +202,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     <p className={styles.legal}><a href={policyHrefs.terms}>이용약관</a> · <a href={policyHrefs.refund}>환불 안내</a> · <a href={policyHrefs.support}>문의하기</a></p>
     <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">{message}</p>
     {/* 취소한 상담도 영냥이 보관함에 결제 대기로 남는다 — 다시 볼 곳을 한 줄로 둔다. 게이트 호출은 그대로. */}
-    {message===CHECKOUT_CANCELLED_MESSAGE&&<a className={styles.libraryLink} href="/yeongnyangi/library/">영냥이 보관함에서 다시 보기</a>}
+    {message===CHECKOUT_CANCELLED_MESSAGE&&<a className={styles.libraryLink} href="/records/?source=yeongnyangi">영냥이 보관함에서 다시 보기</a>}
     {message&&!busy&&signedIn&&<button type="button" onClick={()=>setRevision(value=>value+1)}>보유 혜택 다시 확인하기</button>}
    </aside>
   </div>

@@ -32,7 +32,7 @@ test('concern pages show catalog prices, the question-mode tier and a fixed star
   assert.deepEqual([...html.matchAll(/data-fish="(\w+)" data-recommended="true"/g)].map(m=>m[1]),want.recommended);
   assert.equal(html.split(`href="${want.href.replace('&','&amp;')}"`).length-1,2);
   assert.match(html,/가상의 편집 예시/);
-  assert.match(html,/href="\/yeongnyangi\/library\/"/);
+  assert.match(html,/href="\/records\/\?source=yeongnyangi"/);
   assert.equal((await generateMetadata({params:Promise.resolve({concern})})).robots.index,false);
  }
  await assert.rejects(render('love'),/NOT_FOUND/);

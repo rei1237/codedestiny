@@ -36,7 +36,7 @@ export default function HomeAccountEntry() {
       <summary><NativeHomeDictionaryText translationKey="home.funnelCopy.account">내 계정</NativeHomeDictionaryText></summary>
       <div className={styles.accountMenu}>
         <Link prefetch={false} href="/records/"><NativeHomeText>꿀꿀 운세 기록</NativeHomeText></Link>
-        <Link prefetch={false} href="/yeongnyangi/library/"><NativeHomeText>영냥이 상담 기록</NativeHomeText></Link>
+        <Link prefetch={false} href="/records/?source=yeongnyangi"><NativeHomeText>영냥이 상담 기록</NativeHomeText></Link>
       </div>
     </details>;
   }

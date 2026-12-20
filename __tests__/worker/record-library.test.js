@@ -10,6 +10,7 @@ function matches(doc, filter) {
   return Object.entries(filter).every(([key, test]) => {
     if (key === '$and') return test.every(item => matches(doc,item));
     if (key === '$or') return test.some(item => matches(doc,item));
+    if (key === '$nor') return !test.some(item => matches(doc,item));
     const actual = path(doc,key);
     if (test && typeof test === 'object' && !(test instanceof Date) && !test.toHexString) {
       return Object.entries(test).every(([op, value]) => {
@@ -30,6 +31,7 @@ function matches(doc, filter) {
 }
 const collection = name => ({
   findOne: jest.fn(async filter => (stores[name] || []).find(doc => matches(doc,filter)) || null),
+  find: jest.fn(filter => ({ toArray: async () => { if (failures.has(name)) throw new Error('Storage unavailable'); return (stores[name] || []).filter(doc => matches(doc,filter)); } })),
   aggregate: jest.fn(pipeline => ({ toArray: async () => {
     if (failures.has(name)) throw new Error('Storage unavailable');
     let rows = (stores[name] || []).filter(doc => matches(doc,pipeline[0].$match));
@@ -78,13 +80,42 @@ afterEach(()=>{for(const value of collections.values()){expect(value.insertOne).
 const request = (path='',method='GET')=>new Request(`https://test.invalid/api/records${path}`,{method});
 const seed = (id, day, extra={})=>({_id:new mongoose.Types.ObjectId(id.padStart(24,'0')),id:`record-${id}`,userId:owner,createdAt:new Date(`2026-10-${day}T01:00:00Z`),status:'completed',topic:'비식별 질문',...extra});
 
-test('Ggulggul archive excludes ordinary Yeongnyangi even when storage is shared',async()=>{
- stores.yeongnyangi_requests=[seed('1','01',{_id:'a'.repeat(64),state:'COMPLETED',snapshot:{product:{id:'saju_mackerel'}}}),
+test('ordinary Yeongnyangi readings join the archive as their own read-only source, never as Yeoni/Neo rooms',async()=>{
+ stores.yeongnyangi_requests=[seed('1','01',{_id:'a'.repeat(64),state:'COMPLETED',paymentId:'pay-1',snapshot:{product:{id:'saju_mackerel',name:'사주 고등어'},analysis:{consultation:{kindLabel:'사주 상담'}}}}),
   seed('2','02',{_id:'b'.repeat(64),state:'COMPLETED',featureKey:'fortune-chat-consultation',persona:'yeoni'})];
  const body=await(await route(request(),{})).json();
- expect(body.items.map(item=>item.id)).toEqual(['b'.repeat(64)]);
- expect(body.items[0].source).toBe('chat-consultation');
+ expect(body.items.map(item=>[item.source,item.id])).toEqual([['chat-consultation','b'.repeat(64)],['yeongnyangi','a'.repeat(64)]]);
+ expect(body.items[1]).toMatchObject({title:'사주 상담',status:'completed',character:'yeongnyangi',href:`/yeongnyangi/result/?id=${'a'.repeat(64)}&source=library`});
+ const only=await(await route(request('?source=yeongnyangi'),{})).json();
+ expect(only.items.map(item=>item.id)).toEqual(['a'.repeat(64)]);
  expect((await route(request('/detail?source=chat-consultation&id='+ 'a'.repeat(64)),{})).status).toBe(404);
+ const detail=await(await route(request('/detail?source=yeongnyangi&id='+'a'.repeat(64)),{})).json();
+ expect(detail.content).toEqual({});expect(detail.record.nativeHref).toBe(detail.record.href);
+ expect((await route(request('/detail?source=yeongnyangi&id='+'b'.repeat(64)),{})).status).toBe(404);
+ user=foreign;expect((await(await route(request('?source=yeongnyangi'),{})).json()).items).toEqual([]);
+ expect((await route(request('/detail?source=yeongnyangi&id='+'a'.repeat(64)),{})).status).toBe(404);
+});
+test('Yeongnyangi archive hides the same stale unpaid orders as the Yeongnyangi library, and hides nothing when orders cannot be read',async()=>{
+ const visibility=await import('../../worker/yeongnyangi/library-visibility.js');
+ const {RECORD_SERVICES}=await import('../../lib/records/service-registry.js');
+ expect(RECORD_SERVICES.find(source=>source.id==='yeongnyangi').where).toEqual(visibility.LIBRARY_BASE_WHERE);
+ const id=letter=>letter.repeat(64),recent=new Date(Date.now()-5*60*1000);
+ stores.yeongnyangi_requests=[
+  seed('1','01',{_id:id('a'),state:'CREATED',paymentId:null}),
+  seed('2','02',{_id:id('b'),state:'CREATED',paymentId:null}),
+  seed('3','03',{_id:id('c'),state:'CREATED',paymentId:null,createdAt:recent}),
+  seed('4','04',{_id:id('d'),state:'CREATED',paymentId:null,moonstoneLedgerId:'ledger'}),
+  seed('5','05',{_id:id('e'),state:'AWAITING_DRAW',paymentId:null}),
+  seed('6','06',{_id:id('f'),state:'GENERATING',paymentId:'pay',completedChapters:2}),
+ ];
+ stores.payments=[{userId:owner,requestId:'yn-'+id('b'),paymentType:'digital_content',status:'paid',metadata:{consumedBy:null}},
+  {userId:foreign,requestId:'yn-'+id('a'),paymentType:'digital_content',status:'paid',metadata:{consumedBy:null}}];
+ const listed=async()=>Object.fromEntries((await(await route(request('?source=yeongnyangi'),{})).json()).items.map(item=>[item.id[0],item.status]));
+ // a: 30분이 지난 미결제(숨김) · b: 결제는 됐지만 아직 안 붙은 주문(보임) · c: 30분 안(결제 전) · d: 월정석 결제 · e: 카드 고르기 전(항상 숨김)
+ expect(await listed()).toEqual({b:'awaiting_payment',c:'awaiting_payment',d:'generating',f:'partial'});
+ expect((await route(request('/detail?source=yeongnyangi&id='+id('a')),{})).status).toBe(404);
+ failures.add('payments');
+ expect(await listed()).toEqual({a:'awaiting_payment',b:'awaiting_payment',c:'awaiting_payment',d:'generating',f:'partial'});
 });
 test('Neo source selection pages only owned Neo records and isolates its cursor', async()=>{
   stores.neoOperationRoomConsultations=[seed('1','01'),seed('2','02'),seed('3','03',{userId:foreign})];

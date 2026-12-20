@@ -28,7 +28,7 @@ test('service home owns discovery, passes, saved results, help and the open film
   assert.equal(doc.querySelectorAll('#cdHomeFunnel .gk-cta').length, 1, 'one gold primary action on the home');
   assert.equal(doc.querySelectorAll('.gk-home-cats__tile[href^="#services/"]').length, 6, 'six catalog shortcuts');
   for (const card of doc.querySelectorAll('.gk-home-cat .gk-card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'category cards are crawlable links');
-  for (const href of ['/records/','/yeongnyangi/library/']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
+  for (const href of ['/records/','/records/?source=yeongnyangi']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
   assert.ok(doc.querySelector('#cdAllFortunesSearch'));
   assert.ok(doc.querySelector('[data-yh-guide] img[data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp"]:not([src])'));
 });
