@@ -67,6 +67,14 @@ export async function readReviewBody(m,store,db) {
   return {chapters:safe,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe)};
 }
 
+function closingPermissions(m,inspected) {
+  const canMarkReviewed=!!(m.user && !m.user.withdrawnAt && !m.conflict && m.settled && m.completed && m.library &&
+    m.accessEvidence && !m.revoked && m.item.access==='열람 가능' &&
+    m.item.issues.every(issue=>issue==='검수 후 결과 또는 이용 상태 변경') &&
+    inspected?.chapters?.length && inspected.checks?.length && inspected.checks.every(c=>c.status!=='오류'));
+  return {canMarkReviewed,canMarkRecovered:canMarkReviewed && !!m.review?.recovery && m.review.recovery.resultId===m.item.resultId};
+}
+
 export function detailView(m,body,canRecover,queueReady) {
   const {item,purchase:p,review,prepared,job,row} = m;
   const events = review?.events || [];
@@ -94,7 +102,8 @@ export function detailView(m,body,canRecover,queueReady) {
   if (prepared) input.push('구매 당시 상담 신청 저장됨');
   if (row?.expected) input.push('예정된 장 '+row.expected+'개 · 저장된 장 '+row.actual+'개');
   if (job?.stalls > 0) input.push('진행 정체 '+job.stalls+'회');
-  return {...item,version:reviewVersion(m),...body,checks,timeline,notes,actions,options,input,...contact,sendAllowed:canRecover && contact.sendAllowed};
+  if (m.chapterPlan) input.push('저장된 진행 기록 '+m.chapterPlan.total+'개 중 '+m.chapterPlan.missing+'개 보완 필요');
+  return {...item,...closingPermissions(m,body),version:reviewVersion(m),...body,checks,timeline,notes,actions,options,input,...contact,sendAllowed:canRecover && contact.sendAllowed};
 }
 
 export async function updateReview(db,actor,m,body,inspected=null) {
@@ -105,10 +114,8 @@ export async function updateReview(db,actor,m,body,inspected=null) {
       note.length > 1000 || /(?:password|token|authorization|cookie|비밀번호|비밀키|주민번호|연락처|전화번호|생년월일|[A-Za-z0-9_-]{28,}|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f])/i.test(note) || (!note && status === m.item.review) ||
       /[<>@]|\d{6}[- ]?\d{7}|01\d[- .]?\d{3,4}[- .]?\d{4}|\d{4}[-./년]\s*\d{1,2}[-./월]\s*\d{1,2}|https?:|bearer\s/i.test(note)) reject();
   const closing = ['검수 완료','복구 완료'].includes(status);
-  if (closing && (!m.settled || !m.completed || !m.library || !m.accessEvidence || m.revoked ||
-      m.item.access !== '열람 가능' || m.item.issues.some(issue=>issue !== '검수 후 결과 또는 이용 상태 변경') ||
-      !inspected?.chapters?.length || !inspected?.checks?.length || inspected.checks.some(c=>c.status === '오류'))) reject(409);
-  if (status === '복구 완료' && (!m.review?.recovery || m.review.recovery.resultId !== m.item.resultId)) reject(409);
+  const {canMarkReviewed,canMarkRecovered}=closingPermissions(m,inspected);
+  if (closing && !canMarkReviewed || status==='복구 완료' && !canMarkRecovered) reject(409);
   const at = new Date();
   const event = caseEvent(actor,status === m.item.review ? '관리자 메모 추가' : status,note,at);
   const result = await db.collection('result_review_cases').updateOne({_id:m.purchase.id,status:m.review?.status || null,revision:m.review?.revision ?? {$exists:false},updatedAt:m.review?.updatedAt || null},

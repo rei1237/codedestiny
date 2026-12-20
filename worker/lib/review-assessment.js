@@ -37,7 +37,8 @@ export function assess(purchase, matched, now = Date.now()) {
   const cancelled = ['취소','부분 취소','환불'].includes(purchase.payment);
   const stage = String(row?.state || row?.premiumStatus || row?.generationStatus || row?.status || '').toLowerCase();
   const refund = row?.refundStatus || row?.llmMeta?.deliveryRefund?.status || row?.generationCheckpoint?.deliveryRefund?.status;
-  const revoked = cancelled || !!(row?.revokedAt || row?.deletedAt || user?.withdrawnAt || row?.passRefund?.refundedAt || row?.billingRefund?.refundedAt ||
+  const revoked = cancelled || purchase.removed || !!(row?.anonymizedAt || row?.erasedAt || row?.archivedAt || row?.removedAt ||
+    row?.refundedAt || row?.withdrawnAt || row?.refundRequestedAt || row?.refundLock || row?.revokedAt || row?.deletedAt || user?.withdrawnAt || row?.passRefund?.refundedAt || row?.billingRefund?.refundedAt ||
     job?.status === 'cancelled' || ['refunded','cancelled','revoked','refund_pending','refund_review'].includes(stage) ||
     (refund && !['none','not_requested'].includes(refund)));
   const partial = stage === 'partial' || row?.stage === 1 || (row?.expected > 0 && row.actual < row.expected && (row.actual > 0 || stage === 'completed')) || row?.incomplete;
@@ -55,7 +56,8 @@ export function assess(purchase, matched, now = Date.now()) {
   if (missing) issues.push(row ? '결과 본문 저장 확인 필요' : '구매에 연결된 결과 없음');
   if (failed) issues.push(!row ? '상담 접수 실패' : job?.status === 'review_required' ? '생성 작업 중단' : '상담 생성 실패');
   if (delayed) issues.push('1시간 이상 진행 기록 없음');
-  if (completed && !matched.accessEvidence) issues.push('고객 열람 권한 확인 필요');
+  if (matched.missingGrant && settled && !revoked) issues.push('단건 구매 열람 권한 기록 누락');
+  else if (completed && !matched.accessEvidence) issues.push('고객 열람 권한 확인 필요');
   if (completed && !matched.library) issues.push('보관함 연결 확인 필요');
   if (completed && prepared && !prepared.resultRecordId) issues.push('결과 연결 누락');
   if (completed && job && job.status !== 'completed') issues.push('생성 작업 상태 불일치');

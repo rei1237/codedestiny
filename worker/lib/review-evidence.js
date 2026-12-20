@@ -27,7 +27,10 @@ export function fundingEvidence(p,row,prepared) {
   if (proof.length && !same(proof,directIds)) return null;
   if (!payment && direct.length && !same(direct,all([...directIds,p.orderId]))) return null;
   const preparedId = prepared?.resultRecordId;
-  if (preparedId && String(row[p.source.idField]) !== preparedId) return null;
+  if (preparedId && String(row[p.source.idField]) !== preparedId && !(
+    !row.id && p.source.idField==='id' && p.kind==='pay' && prepared.state==='admitted' &&
+    p.merchantUid && row.paymentId===p.merchantUid && same(requests,requestKeys)
+  )) return null;
   const receipt = payment ? same(direct,directIds) || same(orders,orderIds) || !!row.paymentClaimOrderId || same(proof,directIds)
     : same(proof,directIds) || same(direct,[p.receiptId]);
   const request = same(requests,requestKeys);
@@ -38,7 +41,7 @@ export function fundingEvidence(p,row,prepared) {
 
 export function accessProof(m, right, now=Date.now()) {
   const p = m.purchase, row = m.row;
-  if (!row || !m.user || m.user.withdrawnAt || m.user.status !== 'active' || m.conflict || m.revoked ||
+  if (!row || m.missingGrant || !m.user || m.user.withdrawnAt || m.user.status !== 'active' || m.conflict || m.revoked ||
     p.payment !== '결제 완료' || ['free','free_trial','admin'].includes(row.accessType) ||
     ['ACCOUNT_FREE_TRIAL'].includes(row.accessMethod) || ['admin','honey'].includes(row.perUseSource)) return false;
   const link = fundingEvidence(p,row,m.prepared);
@@ -106,5 +109,5 @@ export function resultIdentity(m) {
 export function reviewVersion(m) {
   return createHash('sha256').update(JSON.stringify([resultIdentity(m),m.user?.email,m.review?.updatedAt,m.review?.status,
     m.review?.revision,m.review?.mail?.state,m.review?.recovery?.key,m.job?.updatedAt,m.job?.status,m.prepared?.updatedAt,
-    m.prepared?.resultRecordId,m.item.issues])).digest('hex');
+    m.prepared?.resultRecordId,m.missingGrant,m.right?.updatedAt,m.purchase.originalGrantAt,m.chapterPlan?.signature,m.item.issues])).digest('hex');
 }

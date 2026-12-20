@@ -1,3 +1,4 @@
+import { grantKey, grantProjection, activeGrant, previousGrant, missingChapterPlan } from './review-repairs.js';
 import { fundingEvidence, accessProof, revokedBatch, resultIdentity } from './review-evidence.js';
 import {createHash} from 'node:crypto';
 import mongoose from 'mongoose';
@@ -21,7 +22,7 @@ const receipts = {
   moon:{model:'MonthlyCreditLedger',where:{type:'MONTHLY_CREDIT_SPEND',settledAt:{$type:'date'},sourceId:{$not:/^order-discount:/}},date:'createdAt'},
   toss:{name:'toss_purchases',where:{environment:'DEFAULT'},date:'verifiedAt'}
 };
-const receiptProjection = keys('_id merchantUid impUid userId ownerId featureKey serviceKey productId serviceId paymentType paymentMethod pricingSnapshot.productName pricingSnapshot.fulfillmentType pricingSnapshot.unlockRevoked consultationDispatch.state purchaseType paymentAmount approvedPriceKRW orderState status requestId sourceId metadata.requestId metadata.orderId metadata.accessMethod metadata.refundedForServiceExecution metadata.monthlyCreditRefundedForServiceExecution metadata.unlockRevoked paidAt verifiedAt createdAt reportId sessionId executionId');
+export const receiptProjection = keys('_id pricingSnapshot.billingType pricingSnapshot.priceKRW metadata.purchaseGrantVersion metadata.reviewGrantRestoredAt entitlementGrantedAt accessType refundedAt refundStatus refundLock refundRequestedAt deletedAt revokedAt removedAt erasedAt archivedAt anonymizedAt withdrawnAt merchantUid impUid userId ownerId featureKey serviceKey productId serviceId paymentType paymentMethod pricingSnapshot.productName pricingSnapshot.fulfillmentType pricingSnapshot.unlockRevoked consultationDispatch.state purchaseType paymentAmount approvedPriceKRW orderState status requestId sourceId metadata.requestId metadata.orderId metadata.accessMethod metadata.refundedForServiceExecution metadata.monthlyCreditRefundedForServiceExecution metadata.unlockRevoked paidAt verifiedAt createdAt reportId sessionId executionId');
 const yn = {id:'yn',name:'영냥이',collection:'yeongnyangi_requests',idField:'_id'};
 const related = {
   'sukuyo-compatibility-ai':'sukuyo-compat','palm-reading-general':'executions','compat-saju-compatibility':'executions',
@@ -62,6 +63,10 @@ export function normalizePurchase(kind, r) {
   const derivedKey = !requestId ? null : channel === 'narrative' ? 'paid-narrative:'+hash([userId,canonicalPaidIntentFeatureKey(key),requestId])
     : key === 'palm-reading-general' ? 'palm-analysis:'+hash([userId,requestId]) : null;
   return {kind,id,source,orderId,service,featureKey:key,userId,master,method,payment,requestId,delivery,
+    productId:r.productId, originalGrantAt:kind==='pay' ? previousGrant(r) : null,
+    expectsGrant:kind==='pay' && r.paymentType==='digital_content' && r.pricingSnapshot?.billingType==='per_use',
+    removed:!!(r.refundedAt || r.refundLock || r.refundRequestedAt || r.deletedAt || r.revokedAt || r.removedAt ||
+      r.erasedAt || r.archivedAt || r.anonymizedAt || r.withdrawnAt),
     receiptId:String(r._id),merchantUid:r.merchantUid,transactionId:r.impUid,executionId:r.executionId,derivedKey,
     date:r.paidAt || r.verifiedAt || r.createdAt, dispatch:r.consultationDispatch?.state,
     amount:Number.isFinite(amount) ? amount : null,
@@ -90,9 +95,9 @@ function shape(source) {
   const assistant = ['astrology','vedic','ziwei','sukuyo-compat'].includes(source.id);
   const body = bodyBySource[source.id] || ['result','llmMeta.sections','llmMeta.reportJson','sections','chapters','report','resultText'];
   return {...keys([...paths,'userId','featureId','featureKey','state','status','premiumStatus','llmMeta.completedAt','generatedAt','generationError.code','generationError.at','llmMeta.retryable.settledAt','llmMeta.retryable.refundRequestedAt','generationStatus','deliveryStatus',
-    'stage','mode','accessMethod','perUseSource','accessType','accessSource','persona','createdAt','updatedAt','completedAt','deletedAt','revokedAt',
+    'stage','mode','accessMethod','perUseSource','accessType','accessSource','persona','createdAt','updatedAt','completedAt','deletedAt','revokedAt','refundedAt','refundLock','refundRequestedAt','removedAt','erasedAt','archivedAt','anonymizedAt','withdrawnAt',
     'refundStatus','llmMeta.deliveryRefund.status','generationCheckpoint.deliveryRefund.status','billingRefund.refundedAt','passRefund.refundedAt',
-    'llmMeta.deferredUsage','llmMeta.billingCleanupPending','llmMeta.retryable.refundAt','llmMeta.refundEligibleAt','snapshot.product.domain','snapshot.product.readingKind','completionMailSentAt',
+    'llmMeta.deferredUsage','llmMeta.supportRecovery.active','llmMeta.billingCleanupPending','llmMeta.retryable.refundAt','llmMeta.refundEligibleAt','snapshot.product.domain','snapshot.product.readingKind','completionMailSentAt',
     'metadata.accessEntitlementId','consultationType','llmMeta.input.consultationType'].join(' ')),
     expected:source.id === 'saju-compat-premium' ? {$literal:SAJU_COMPAT_PREMIUM_GROUPS.length} : size(manifest),
     actual:size(source.id === 'saju-compat-premium' ? 'result.chapters' : 'chapters'),
@@ -115,7 +120,6 @@ export function matchRow(p, rows, prepared) {
   }));
   const valid = candidates.filter(row=> fundingEvidence(p,row,prepared) &&
     (!(row.featureKey || row.featureId) || canonicalPaidIntentFeatureKey(row.featureKey || row.featureId) === canonicalPaidIntentFeatureKey(p.featureKey)) &&
-    (!strong || String(row[p.source.idField]) === strong) &&
     (p.source.id !== 'yn' || !row.persona) &&
     (p.source.id !== 'codex' || (row.mode === 'compat') === (p.featureKey === 'master-love-codex-compat')) &&
     (p.source.id !== 'life-book' || (row.consultationType === 'lifeFortune' || row.llmMeta?.input?.consultationType === 'lifeFortune') === (p.featureKey === 'life-fortune-ai-consultation')));
@@ -146,9 +150,11 @@ async function loadRecords(db, group, prepared) {
     if (row?.persona === 'yeoni' || row?.persona === 'neo') p.master = row.persona === 'yeoni' ? '연이' : '네오';
     const recordId = safeKey(row?.[source.id === 'paid-results' ? 'executionId' : source.idField] || prep?.resultRecordId);
     const jobId = p.delivery && recordId ? hash([p.delivery,p.userId,recordId]) : null;
-    const library = source.id === 'yn' ? !!(row?.snapshot?.product?.readingKind === 'single' && !row?.persona && row?.state === 'COMPLETED') :
+    const eligibleSource = source.id === 'yn' ? !!(row?.snapshot?.product?.readingKind === 'single' && !row?.persona && row?.state === 'COMPLETED') :
       allowed.has(String(row?._id));
-    return {purchase:p,source,prepared:prep,product,recordId,jobId,library,...match};
+    const library = eligibleSource && (source.id==='yn' || (row.createdAt == null ||
+      row.createdAt instanceof Date && +row.createdAt<=Date.now()) && !(source.idField==='id' && prep?.resultRecordId && !row.id));
+    return {purchase:p,source,prepared:prep,product,recordId,jobId,eligibleSource,library,...match};
   });
 }
 
@@ -159,7 +165,7 @@ async function enrich(db, purchases, detail) {
   const preparedIds = values(purchases.map(p=>p.preparedId));
   const users = byId(await read(db,collection('User'),{_id:{$in:userIds}},detail ? {_id:1,status:1,withdrawnAt:1,email:1} : {_id:1,status:1,withdrawnAt:1}));
   const review = byId(await read(db,'result_review_cases',{_id:{$in:purchases.map(p=>p.id)}},
-    detail ? keys('status events mail recovery revision updatedAt reviewedIdentity') : keys('status recovery.resultId reviewedIdentity')));
+    detail ? keys('status events mail recovery retryAt accessRestoredAt libraryRestoredAt revision updatedAt reviewedIdentity') : keys('status recovery.resultId reviewedIdentity')));
   const prep = preparedIds.length ? byId(await read(db,'ggul_prepared_deliveries',{_id:{$in:preparedIds}},
     keys('userId featureKey requestId state service resultRecordId createdAt updatedAt admittedAt'))) : new Map();
   const linked = new Map(), groups = new Map();
@@ -176,20 +182,24 @@ async function enrich(db, purchases, detail) {
   }
   const jobs = byId(await read(db,'ggul_delivery_jobs',{_id:{$in:values(matches.map(m=>m.jobId))}},
     keys('service userId recordId status code stalls mail.sentAt mail.skipped mail.leaseUntil leaseUntil queuedUntil updatedAt createdAt lastProgressAt completedAt expiresAt')));
-  const rights = await read(db,'payment_entitlements',{orderId:{$in:purchases.filter(p=>p.kind==='pay').map(p=>p.orderId)}},
-    keys('userId featureKey orderId status expiresAt'));
+  const orderIds=purchases.filter(p=>p.kind==='pay').map(p=>p.orderId);
+  const rights = await read(db,'payment_entitlements',{$or:[{orderId:{$in:orderIds}},{_id:{$in:orderIds.map(grantKey)}}]},grantProjection,501);
+  if (rights.length>500) reject(409);
   const blocked = await revokedBatch(db,matches);
   return matches.map(m=>{
     const p = m.purchase;
     const job = jobs.get(m.jobId);
     if (job && job.userId === p.userId && job.service === p.delivery && job.recordId === m.recordId) m.job = job;
-    const grants = rights.filter(r=>r.orderId === p.orderId);
+    const grantId = p.kind==='pay' && String(grantKey(p.orderId));
+    const grants = grantId ? rights.filter(r=>r.orderId === p.orderId || String(r._id)===grantId) : [];
     const right = grants.find(r=>String(r.userId) === p.userId && r.featureKey === p.featureKey);
-    if (p.kind === 'pay' && grants.length && (grants.length !== 1 || !right)) m.conflict = '이용 권한 소유자·서비스 확인 필요';
+    if (p.kind === 'pay' && grants.length && (grants.length !== 1 || !right || p.expectsGrant && !activeGrant(p,right))) m.conflict = '이용 권한 소유자·서비스 확인 필요';
     if (blocked.has(p.id)) m.conflict = '구매 취소 또는 이용 권한 회수 확인';
     m.user = users.get(p.userId);
     if (m.user?.status && m.user.status !== 'active') m.user = null;
     m.review = review.get(p.id);
+    m.right=right;
+    m.missingGrant=!!p.expectsGrant && !grants.length;
     m.accessEvidence = accessProof(m,right);
     if (right?.status === 'refunded') m.conflict = '이용 권한 환불 확인';
     if (m.review?.recovery?.resultId && m.review.recovery.resultId !== String(m.row?._id)) m.conflict = '복구 대상 변경 확인';
@@ -216,6 +226,19 @@ export async function findPurchase(db,id) {
   const p = row && normalizePurchase(kind,row);
   if (!p || p.id !== id) reject(404);
   const [detail] = await enrich(db,[p],true);
+  if (detail.job?.status==='review_required' && detail.row?.status==='generation_failed' &&
+      detail.accessEvidence && !detail.revoked && !detail.conflict && p.kind==='pay' &&
+      ['saju-compat-premium','life-book','new-year'].includes(detail.source.id)) {
+    const finalGuard=detail.source.id==='life-book' ? {'llmMeta.reportJson':null} :
+      detail.source.id==='new-year' ? {'llmMeta.quality.ok':{$ne:true}} : {result:null};
+    const checkpoint=detail.source.id==='new-year' ? 'llmMeta.savedSections' :
+      detail.source.id==='life-book' ? 'llmMeta.plan llmMeta.sections' : 'llmMeta.groups';
+    const progress=await getSource(db,detail.source).findOne({_id:detail.row._id,userId:detail.row.userId,
+      updatedAt:detail.row.updatedAt,status:'generation_failed','llmMeta.resumeBody':{$type:'object'},...finalGuard},
+      {projection:keys(checkpoint),maxTimeMS:3000});
+    if (progress) detail.chapterPlan=missingChapterPlan(detail.source,{...detail.row,
+      llmMeta:{...detail.row.llmMeta,...progress.llmMeta,resumeBody:true}});
+  }
   return detail;
 }
 

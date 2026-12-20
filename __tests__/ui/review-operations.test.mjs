@@ -312,3 +312,155 @@ test('all changes require the current detail version; review state and note use 
   }
   assert.equal(writes,1);
 });
+
+const repairOrder={...order,_id:new mongoose.Types.ObjectId(order._id),userId:new mongoose.Types.ObjectId(userId),
+  impUid:'pg-receipt',productId:order.featureKey,orderState:'PAID_VERIFIED',paymentType:'digital_content',
+  pricingSnapshot:{billingType:'per_use',priceKRW:order.paymentAmount},accessType:'single_purchase',
+  entitlementGrantedAt:at,metadata:{purchaseGrantVersion:1}};
+function repairDb(record,receipt=order) {
+  const purchase=normalizePurchase('pay',receipt);
+  const hash=parts=>createHash('sha256').update(JSON.stringify(parts)).digest('hex');
+  const writes=[];
+  const tables={
+    [models.Payment.collection.collectionName]:[{...receipt,_id:new mongoose.Types.ObjectId(order._id),
+      userId:new mongoose.Types.ObjectId(userId)}],
+    [models.User.collection.collectionName]:[{_id:new mongoose.Types.ObjectId(userId),status:'active'}],
+    [models[purchase.source.model].collection.collectionName]:[record],
+    payment_entitlements:[],result_review_cases:[],
+    ggul_delivery_jobs:[{_id:hash([purchase.delivery,userId,row.id]),recordId:row.id,service:purchase.delivery,userId,
+      updatedAt:at,status:record.status==='completed' ? 'completed':'review_required'}],
+    ggul_prepared_deliveries:[{_id:purchase.preparedId,service:purchase.delivery,featureKey:purchase.featureKey,
+      requestId:purchase.requestId,resultRecordId:row.id,userId,updatedAt:at,state:'admitted'}]
+  };
+  const session={withTransaction:async execute=>execute(),endSession:async()=>{}};
+  return {tables,writes,startSession:async()=>session,db:{collection:name=>{
+    const entries=tables[name] || [];
+    return {
+      find:q=>({limit(){return this;},toArray:async()=>entries.filter(sift(q))}),
+      aggregate:pipe=>({toArray:async()=>entries.filter(sift(pipe[0].$match))}),
+      findOne:async q=>{
+        // sift uses the JS constructor for the Mongo object type.
+        if(q['llmMeta.resumeBody']?.$type==='object') q={...q,'llmMeta.resumeBody':{$type:Object}};
+        return entries.find(sift(q));
+      },
+      insertOne:async doc=>{writes.push({name,doc}); entries.push(doc);},
+      updateOne:async(q,u,opts)=>{
+        let target=entries.find(sift(q));
+        if (!target && opts.upsert) {target={_id:q._id}; entries.push(target);}
+        if (!target) return {modifiedCount:0};
+        writes.push({name,fields:u.$set});
+        Object.assign(target,u.$set);
+        return {modifiedCount:1};
+      }
+    };
+  }}};
+}
+
+test('D02 rebuilds only a proven missing native ID or BSON date and rechecks library membership',async()=>{
+  for (const damage of [{id:null},{createdAt:at.toISOString()}]) {
+    const record={...row,...damage};
+    const conn=repairDb(record);
+    const m=await findPurchase(conn.db,payment.id);
+    assert.equal(m.library,false);
+    assert.deepEqual(recoveryActions(m,true).map(a=>a.id),['library']);
+    await recover(conn,env,actor,m,'library');
+    const after=await findPurchase(conn.db,payment.id);
+    assert.equal(after.item.access,'열람 가능');
+    assert.equal(record.id,row.id);
+    assert.equal(+record.createdAt,+at);
+    assert.deepEqual(Object.keys(conn.writes[0].fields).sort(),[...Object.keys(damage),'updatedAt'].sort());
+    assert.deepEqual(recoveryActions(after,true),[]);
+  }
+  for (const damage of [{id:'wrong'},{id:null,deletedAt:at},{createdAt:'unknown'},{id:null,paymentId:'wrong'}]) {
+    const conn=repairDb({...row,...damage});
+    assert.deepEqual(recoveryActions(await findPurchase(conn.db,payment.id),true),[]);
+  }
+});
+
+test('D03 reconstructs a missing, previously granted single purchase with the original deterministic key once',async()=>{
+  const conn=repairDb({...row},repairOrder);
+  const m=await findPurchase(conn.db,payment.id);
+  assert.equal(m.accessEvidence,false);
+  assert.deepEqual(recoveryActions(m,true).map(a=>a.id),['access']);
+  await recover(conn,env,actor,m,'access');
+  assert.deepEqual(conn.writes.map(w=>w.name),[models.Payment.collection.collectionName,'payment_entitlements','result_review_cases']);
+  assert.deepEqual(Object.keys(conn.writes[0].fields),['metadata.reviewGrantRestoredAt']);
+  const grant=conn.tables.payment_entitlements[0];
+  assert.equal(grant.entitlementId,'purchase:'+order.merchantUid);
+  assert.equal(grant.type,'service_run');
+  assert.equal(+grant.grantedAt,+at);
+  assert.equal(grant.userId,userId);
+  const after=await findPurchase(conn.db,payment.id);
+  assert.equal(after.item.access,'열람 가능');
+  assert.deepEqual(recoveryActions(after,true),[]);
+  await assert.rejects(recover(conn,env,actor,m,'access'));
+  assert.equal(conn.tables.payment_entitlements.length,1);
+});
+
+test('D03 rejects revoked, duplicate, deleted, stale or unproven grants',async()=>{
+  for (const change of [{metadata:{}},{metadata:{purchaseGrantVersion:1,reviewGrantRestoredAt:at}},
+    {refundLock:at},{deletedAt:at},{paymentAmount:0},{impUid:null},{entitlementGrantedAt:null},{productId:'other'}]) {
+    const conn=repairDb({...row},{...repairOrder,...change});
+    assert.deepEqual(recoveryActions(await findPurchase(conn.db,payment.id),true),[]);
+  }
+  const conn=repairDb({...row},repairOrder);
+  const m=await findPurchase(conn.db,payment.id);
+  conn.tables.payment_entitlements.push({orderId:payment.orderId,userId,featureKey:payment.featureKey,status:'refunded'});
+  await assert.rejects(recover(conn,env,actor,m,'access'));
+  assert.deepEqual(recoveryActions(await findPurchase(conn.db,payment.id),true),[]);
+  assert.equal(conn.writes.length,0);
+});
+
+test('chapter retry resumes only incomplete life-book work, holding finished text and the refund deadline',async()=>{
+  const paid={...order,featureKey:'life-book-ai-consultation'};
+  const done={ok:true,body:'저장된 정상 내용',attempts:2};
+  const deadline=new Date(Date.now()+600000);
+  const record={...row,status:'generation_failed',hasBody:false,llmMeta:{
+    plan:[{id:'one'},{id:'two'}],sections:{one:done,two:{ok:false,attempts:3}},resumeBody:{},retryable:{refundAt:deadline}}};
+  const conn=repairDb(record,paid);
+  const m=await findPurchase(conn.db,payment.id);
+  assert.equal(m.chapterPlan?.missing,1);
+  assert.deepEqual(recoveryActions(m,true).map(a=>a.id),['chapters']);
+  await assert.rejects(recover(conn,env,actor,m,'retry'));
+  await recover(conn,env,actor,m,'chapters');
+  assert.deepEqual(conn.writes[0].fields['llmMeta.sections'].one,done);
+  assert.equal(conn.writes[0].fields['llmMeta.sections'].two.attempts,0);
+  assert.equal(conn.writes[1].fields['mail.skipped'],'operator_recovery');
+  assert.equal(+conn.writes[1].fields.expiresAt,+deadline);
+  assert.equal(conn.writes.length,3);
+  assert.equal(conn.writes[2].fields.recovery.missing,1);
+  await assert.rejects(recover(conn,env,actor,m,'chapters'));
+});
+
+
+test('premium compatibility reuses the service chapter validator and preserves only healthy groups',async()=>{
+  const {SAJU_COMPAT_PREMIUM_GROUPS:groups}=await import('../../worker/lib/saju-compat-premium-prompt.js');
+  const group=groups[0];
+  const accepted={key:group.key,ok:true,sections:group.sections.map(s=>({title:s.title,body:'오래 보관한 정상 내용입니다.'}))};
+  const meta={groups:{[group.key]:accepted,[groups[1].key]:{ok:false}},resumeBody:{},
+    attempts:{[group.key]:1,[groups[1].key]:3},retryable:{refundAt:new Date(Date.now()+600000)}};
+  const conn=repairDb({...row,status:'generation_failed',hasBody:false,llmMeta:meta},{...order,featureKey:'saju-compat-premium'});
+  const m=await findPurchase(conn.db,payment.id);
+  assert.equal(m.chapterPlan?.missing,groups.length-1);
+  assert.deepEqual(recoveryActions(m,true).map(a=>a.id),['chapters']);
+  await recover(conn,env,actor,m,'chapters');
+  assert.deepEqual(conn.writes[0].fields['llmMeta.groups'],{[group.key]:accepted});
+  assert.deepEqual(conn.writes[0].fields['llmMeta.attempts'],{[group.key]:1});
+});
+
+test('new-year retry checks the actual saved sections again before resuming',async()=>{
+  const kept={key:'overview',ok:true,text:'처음 저장한 장'};
+  const meta={savedSections:[kept,{key:'health',ok:false,failure:'interrupted'}],resumeBody:{},
+    attempts:{'overview:1':1,'health:1':2},retryable:{refundAt:new Date(Date.now()+600000)}};
+  const conn=repairDb({...row,status:'generation_failed',hasBody:true,llmMeta:meta});
+  const m=await findPurchase(conn.db,payment.id);
+  assert.equal(m.chapterPlan?.missing,1);
+  assert.deepEqual(recoveryActions(m,true).map(a=>a.id),['chapters']);
+  kept.text='다른 탭에서 바뀐 장';
+  await assert.rejects(recover(conn,env,actor,m,'chapters'));
+  assert.equal(conn.writes.length,0);
+  const updated=await findPurchase(conn.db,payment.id);
+  await recover(conn,env,actor,updated,'chapters');
+  assert.deepEqual(conn.writes[0].fields['llmMeta.savedSections'][0],kept);
+  assert.deepEqual(conn.writes[0].fields['llmMeta.attempts'],{'overview:1':1});
+});
