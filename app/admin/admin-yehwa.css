@@ -576,3 +576,42 @@ textarea.cd-adm-input {
 
   .cd-hq-skeleton { animation: none; }
 }
+
+/* 구매자 정보와 긴 주문번호도 좁은 화면에서 카드 안에 둔다. */
+.cd-review { overflow-wrap: anywhere; }
+.cd-review :is(label, input, select, textarea) { min-width: 0; }
+.cd-review :is(button, .cd-adm-input, .cd-adm-btn) { min-height: 44px; }
+.cd-review .cd-adm-btn { max-width: 100%; white-space: normal; }
+.cd-review :is(input, select, textarea) { margin-top: 4px; }
+.cd-review [aria-pressed="true"] { outline: 2px solid var(--cd-adm-accent); outline-offset: -2px; }
+.cd-review button:focus-visible { outline: 3px solid var(--cd-adm-ink); outline-offset: 2px; }
+@media(max-width: 479px) {
+  .cd-review input[type="date"] { padding: 6px 3px; }
+}
+.cd-review input[type="date"] { color-scheme: dark; }
+@media (max-width: 1023px) {
+  .cd-admin .cd-adm-nav-item, .cd-admin > header .cd-adm-btn { min-height: 44px; }
+}
+.cd-review dialog.cd-adm-card {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 32rem);
+  max-height: 85dvh;
+  overflow: auto;
+  color: var(--cd-adm-ink);
+}
+@media (max-width: 639px) {
+  .cd-review .cd-review-metric {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 8px;
+  }
+  .cd-review .cd-review-metric strong { font-size: 1rem; }
+  .cd-review .cd-review-metric span { font-size: .8125rem; }
+  .cd-review .cd-adm-input { font-size: 16px; }
+  .cd-review input[type="date"] { font-size: 14px; }
+}
+.cd-review dialog::backdrop { background: rgb(4 9 22 / 72%); }

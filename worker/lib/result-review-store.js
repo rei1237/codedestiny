@@ -56,13 +56,13 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const sorted = rows.flat().sort(sort);
     return {items:sorted.slice(0,pageSize), next:sorted.length>pageSize ? sorted[pageSize-1] : null};
   }
-  async function detail(p,id) {
+  async function detail(p,id,owner = null,version = null) {
     const yn = p.brand === 'yn';
     const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters','chapterAttempts'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
     if (!yn) paths.push('deliveryMeta.locale','llmMeta.resumeBody.locale','llmMeta.input.locale');
     if (p.id === 'new-year' || p.id === 'life-book') paths.push('llmMeta.model');
-    const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)}]},{projection:fields(...paths,...privateReviewPaths),maxTimeMS:5000});
+    const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)},...(owner ? [{userId:owner}] : []),...(version ? [{updatedAt:version}] : [])]},{projection:fields(...paths,...privateReviewPaths),maxTimeMS:5000});
     if (!row) return null;
     if (!yn) {
       const feature = row.featureKey || (p.id === 'codex' && row.mode === 'compat' ? 'master-love-codex-compat' : recordService(p.id).featureKey);

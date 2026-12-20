@@ -4,6 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ADMIN_NAV } from "./_components/AdminShell";
 import AdminErrorState from "./_components/AdminErrorState";
 import { adminFetch } from "./_lib/admin-api";
 import { LevelUpBurst, LoadingBlock } from "./_hq/components";
@@ -15,6 +16,22 @@ import type { HqSummary } from "./_hq/types";
 const RANGE_IDS = new Set<string>(HOME_RANGES.map((item) => item.id));
 
 export default function AdminHqHomePage() {
+  const { mode } = useAdminUiMode();
+  return <>
+    {mode === "hq" && <nav aria-label="운영 바로가기" className="mb-5">
+      <h1 className="mb-3 text-xl font-semibold">운영 대시보드</h1>
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
+        {ADMIN_NAV.filter(item => item.group === "operations" && item.href !== "/admin").map(({ href, label, Icon }) =>
+          <a key={href} href={href} className="cd-adm-card flex min-h-14 items-center gap-2 rounded-lg p-3 text-sm hover:underline">
+            <Icon aria-hidden size={18} className="shrink-0"/>{label}
+          </a>)}
+      </div>
+    </nav>}
+    <HqSummaryView/>
+  </>;
+}
+
+function HqSummaryView() {
   const router = useRouter();
   const { mode } = useAdminUiMode();
   const [range, setRange] = useState<string | null>(null);

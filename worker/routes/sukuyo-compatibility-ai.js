@@ -2078,7 +2078,7 @@ function sukuyoRetryPayload(request, doc) {
   return state ? { message: MESSAGES.llmRetry, sessionId, refunded: false, retry: { available: true, refundAt: state.refundAt, sessionId } } : {};
 }
 // 본문 없이 실패한 건만 보류되므로(본문이 있으면 partial 로 이어 쓴다) 시도 기록을 모두 새로 연다 — 토스 다시 시도와 같은 처리.
-const sukuyoRetryReset = () => ({ "llmMeta.attempts": {} });
+export const sukuyoRetryReset = () => ({ "llmMeta.attempts": {} });
 async function sukuyoRetryOwner(request, env) {
   let auth;
   try { auth = await requireAuth(request, env, { userProjection: PAID_FEATURE_ACCESS_USER_PROJECTION }); }

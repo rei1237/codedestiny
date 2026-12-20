@@ -183,7 +183,7 @@ test('browser reads, filters and opens masked chapters without generating, billi
   const {chromium} = await import('playwright');
   const {build} = await import('esbuild');
   const bundle = await build({stdin:{contents:"import React from 'react';import {createRoot} from 'react-dom/client';import Page from './app/admin/result-review/page'; createRoot(document.getElementById('app')).render(React.createElement(Page));",resolveDir:process.cwd()},
-    bundle:true,write:false,jsx:'automatic',define:{'process.env.NODE_ENV':'"development"','process.env.NEXT_PUBLIC_EFFECTIVE_API_BASE_URL':'""'}});
+    bundle:true,write:false,outdir:'out',external:['/assets/*','/fonts/*','/images/*'],jsx:'automatic',define:{'process.env.NODE_ENV':'"development"','process.env.NEXT_PUBLIC_EFFECTIVE_API_BASE_URL':'""'}});
   const {default:postcss} = await import('postcss');
   const {default:tailwind} = await import('tailwindcss');
   const {css} = await postcss([tailwind({content:['app/admin/result-review/page.tsx']})])
@@ -205,7 +205,7 @@ test('browser reads, filters and opens masked chapters without generating, billi
         const response = await run(url.pathname+url.search);
         return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
       });
-      await page.goto('http://localhost/admin/result-review/');
+      await page.goto('http://localhost/admin/result-review/?view=saved');
       await page.addStyleTag({content:css});
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.getByRole('button',{name:'다음 페이지'}).click();

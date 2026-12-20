@@ -33,7 +33,7 @@ export async function resultReview(request, env, authorize, open = async () => {
     if (env.RESULT_REVIEW_ENABLED !== '1') return respond(403);
     const actor = await authorize(request,env);
     const grants = String(env.RESULT_REVIEW_ADMIN_IDS || '').split(',').map(id => id.trim());
-    if (actor.mode !== 'jwt' || !actor.isAdmin || !/^[0-9a-f]{24}$/.test(actor.userId) || !grants.includes(actor.userId)) return respond(403);
+    if (!['jwt','owner'].includes(actor.mode) || !actor.isAdmin || !/^[0-9a-f]{24}$/.test(actor.userId) || !grants.includes(actor.userId)) return respond(403);
     const url = new URL(request.url), q = url.searchParams;
     const pathname = url.pathname.replace(/\/$/,'');
     if (pathname === '/api/admin/result-review/detail') {

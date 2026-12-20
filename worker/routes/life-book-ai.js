@@ -2966,7 +2966,7 @@ function lifeBookRepairTargets(issues, plan, sections) {
 
 // 다시 시도는 빠진 장만 다시 쓴다: 통과한 장은 그대로, 실패·보수 대기 장만 시도 수를 새로 연다. 웨이브 예산도 새로 연다.
 // 다시 쓸 장이 하나도 없으면(예전 품질 실패 보류 건) 실패 사유의 결손 책임 장을 보수 대기로 연다.
-function lifeBookRetryReset(fresh) {
+export function lifeBookRetryReset(fresh) {
   const stored = fresh?.llmMeta?.sections && typeof fresh.llmMeta.sections === "object" ? fresh.llmMeta.sections : {};
   const sections = {};
   for (const [id, row] of Object.entries(stored)) {

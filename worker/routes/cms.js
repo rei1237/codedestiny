@@ -200,7 +200,7 @@ async function handleEntryList(path, request, env) {
   const statusFilter = String(url.searchParams.get("status") || "").trim().toLowerCase();
   const keyword = String(url.searchParams.get("q") || "").trim().slice(0, 120);
 
-  const query = { locale };
+  const query = { locale, namespace: { $ne: "screen-editor" } };
   if (ns) {
     if (!getCmsNamespace(ns)) throw createHttpError(400, "알 수 없는 콘텐츠 그룹입니다.", { code: "VALIDATION_ERROR" });
     query.namespace = ns;
@@ -418,9 +418,9 @@ function purgeEntryCaches(ns, locale) {
       keys.push(`cms-entries:${ns}:${locale}:${status}`);
       keys.push(`cms-entries:all:${locale}:${status}`);
     }
-    keys.push(`cms-bundle:${ns}:${locale}`);
+    keys.push(`cms-bundle:${ns}:${locale}`, `cms-bundle:public-v2:${ns}:${locale}`);
   }
-  keys.push(`cms-bundle:runtime:${locale}`);
+  keys.push(`cms-bundle:runtime:${locale}`, `cms-bundle:public-v2:runtime:${locale}`);
   return purgeCmsCache(keys);
 }
 
@@ -450,7 +450,7 @@ async function handlePublicBundle(request, env) {
   const locale = normalizeLocale(url.searchParams.get("locale"));
   const nsParam = String(url.searchParams.get("ns") || "").trim();
 
-  const runtimeNamespaces = listRuntimeNamespaceIds();
+  const runtimeNamespaces = listRuntimeNamespaceIds().filter(ns => getCmsNamespace(ns)?.group === "fortune");
   const requested = nsParam
     ? nsParam.split(",").map((value) => value.trim()).filter((value) => runtimeNamespaces.includes(value))
     : runtimeNamespaces;
@@ -459,7 +459,7 @@ async function handlePublicBundle(request, env) {
     return jsonCacheable({ ok: true, locale, entries: {} });
   }
 
-  const cacheKey = `cms-bundle:${requested.length === runtimeNamespaces.length ? "runtime" : requested.join("+")}:${locale}`;
+  const cacheKey = `cms-bundle:public-v2:${requested.length === runtimeNamespaces.length ? "runtime" : requested.join("+")}:${locale}`;
 
   const { value: entries, stale } = await readCmsThroughCache({
     key: cacheKey,
@@ -552,6 +552,11 @@ export async function handleCmsRoutes(request, env) {
     const method = request.method.toUpperCase();
     const path = getRoutePath(request, "/api/cms");
 
+    if (path === "/live") {
+      if (method !== "GET") return methodNotAllowed();
+      const {liveCms} = await import("./live-cms.js");
+      return await liveCms(request,env,null,"/public");
+    }
     if (path === "/build-bundle" || path === "/build-bundle/") {
       if (method === "GET") return await handleBuildBundle(request, env);
       return methodNotAllowed();
