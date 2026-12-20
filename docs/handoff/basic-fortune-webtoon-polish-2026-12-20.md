@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-20
-next: 남은 작업 2(숙요 화풍 사용자 답)·3(홈 카드 줄 결함)부터 한다. 1번과 캐시 사고 수정은 main e3815e05f2 에 있다
+status: done
+updated: 2026-12-21
+next: 없음(완료). 남은 것은 아래 후속 메모뿐이다
 ---
 
 # 기본 운세 웹툰 6편 v2 — 남은 다듬기
@@ -34,13 +34,13 @@ next: 남은 작업 2(숙요 화풍 사용자 답)·3(홈 카드 줄 결함)부�
    - tarot-01: 휴대폰 뒷면 카메라 모듈이 도드라진다.
    - tarot-08: 프레임 밖 사람 손이 보인다.
    - astrology-01: 훅 컷인데 '어색함'이 약하게 읽힌다.
-2. [ ] 숙요점 편 화풍 결정. 서한비 시트를 따라 어두운 고딕 반실사로 나왔고, 다른 5편의 부드러운 웹툰체와 다르다. 🔴 유지할지 다시 그릴지 사용자에게 묻는다.
-3. [ ] 홈 "이야기" 카드 줄의 미리 있던 결함 3건(Phase 1 화면 검수에서 발견):
+2. [x] (8144ac6d38/1745c16533 계열, 사용자 답 "다시 그리기") 9장 전부 부드러운 웹툰체·목까지 가린 긴 드레스로 다시 그렸다(visual PASS, 04 는 실이 끊겨 한 번 더 생성). 홈 썸네일은 새 표지 3:2 크롭. basicEpisodeArtRevision 20261221a. 원래 메모: 숙요점 편 화풍 결정. 서한비 시트를 따라 어두운 고딕 반실사로 나왔고, 다른 5편의 부드러운 웹툰체와 다르다. 🔴 유지할지 다시 그릴지 사용자에게 묻는다.
+3. [x] (ddf1451a0d) 정본은 루트 styles/home-funnel.css(public 은 미러). 모바일 카드 max(9.5rem, 60%) — minmax 의 % 상한은 넘치는 줄에서 늘지 않는다. 768px 부터 3×2, 1180px 부터 6장 한 줄. 360·390·960·1280 실측·visual PASS. 원래 메모: 홈 "이야기" 카드 줄의 미리 있던 결함 3건(Phase 1 화면 검수에서 발견):
    - 360px 에서 가로로 넘길 수 있다는 신호가 없다.
    - CTA '웹툰으로 알아보기' 가 두 줄로 꺾인다.
    - 960px 에서 6장을 한 화면에 다 볼 수 없다.
    위치: 생성기 `lib/marketing/home-consultation-picker.mjs`(basicStories), CSS `public/styles/home-funnel.css` 카드 줄, `public/styles/ggulggul-kit.css` `.gk-card__desc`. 생성물은 `node scripts/design/build-home-funnel.mjs` → `npm run sync:public`.
-4. [ ] 빈 폴더 `D:\Development\codedestiny-worktrees\story-webtoon-20261220-063107` 를 지운다(편집기가 잡고 있어 못 지웠다. 브랜치는 이미 지웠다).
+4. [ ] (2026-12-21 재시도도 "다른 프로세스가 사용 중"으로 실패, 안은 비어 있음. 편집기를 닫은 뒤 지우면 된다) 빈 폴더 `D:\Development\codedestiny-worktrees\story-webtoon-20261220-063107` 를 지운다(편집기가 잡고 있어 못 지웠다. 브랜치는 이미 지웠다).
 
 "됐다"의 판정 기준:
 - 고친 컷은 visual-checker 에 레퍼런스 시트와 함께 보내 PASS 를 받는다.
