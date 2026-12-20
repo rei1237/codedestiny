@@ -145,9 +145,9 @@ export default function AppHomeClient() {
               target={feature}
               className="cd-app-surface cd-app-enter cd-app-press grid overflow-hidden text-left no-underline"
             >
-              <Image src={feature.image} alt="" width={768} height={512} className="h-40 w-full object-cover object-[center_30%]" />
-              <span className="cd-app-heading px-4 pt-3 text-lg">{feature.title}</span>
-              <span className="cd-app-body px-4 pb-4 pt-1">{feature.description}</span>
+              <Image data-cd-image={locale === "ko" ? `app.spotlight.${feature.slug}.image` : undefined} src={feature.image} alt="" width={768} height={512} className="h-40 w-full object-cover object-[center_30%]" />
+              <span suppressHydrationWarning data-cd-copy={locale === "ko" ? `app.spotlight.${feature.slug}.title` : undefined} className="cd-app-heading px-4 pt-3 text-lg">{feature.title}</span>
+              <span suppressHydrationWarning data-cd-copy={locale === "ko" ? `app.spotlight.${feature.slug}.description` : undefined} className="cd-app-body px-4 pb-4 pt-1">{feature.description}</span>
             </FeatureMarketingLink>
           ))}
         </div>

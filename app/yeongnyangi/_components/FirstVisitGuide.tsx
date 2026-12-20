@@ -11,7 +11,7 @@ import {loginForCurrentPage} from '../_lib/api';
 import {firstVisitEvent,firstVisitLogin,writeFirstVisit,readFirstVisit,readYeongnyangiGuideHidden,hideYeongnyangiGuide,clearYeongnyangiGuideHidden,type FirstVisitState} from '@/js/first-visit-state.mjs';
 import styles from './first-visit.module.css';
 function GuideArt({step=0}:{step?:number}){
- return <span key={step} className={styles.portrait} aria-hidden="true"><Image src="/assets/novel/atelier/neo_cat.webp" alt="" width={1280} height={384} unoptimized/></span>;
+ return <span key={step} className={styles.portrait} aria-hidden="true"><Image data-cd-image="yn.welcome.portrait" src="/assets/novel/atelier/neo_cat.webp" alt="" width={1280} height={384} unoptimized/></span>;
 }
 // 안내는 사용자가 버튼을 눌렀을 때만 연다(design-canon "자동 튜토리얼 금지", 2026-12-16 데스크톱 자동 열림 제거).
 export default function FirstVisitGuide(){
@@ -57,7 +57,7 @@ export default function FirstVisitGuide(){
  }
  const active=state?.status==='active'&&!hidden;
  return <section className={styles.guide} aria-label={t('guideLabel')} ref={panel} tabIndex={-1}>
-  <div className={styles.bar}><button ref={replay} type="button" onClick={show} aria-label={t('open')}>{t('how')}</button></div>
+  <div className={styles.bar}><button ref={replay} type="button" onClick={show} aria-label={t('open')} suppressHydrationWarning data-cd-copy="yn.welcome.how">{t('how')}</button></div>
   <dialog ref={dialog} className={styles.welcome} aria-labelledby="yn-first-title" aria-describedby="yn-first-description" onCancel={event=>{event.preventDefault();dismiss();}}>
    <button className={styles.close} type="button" aria-label={t('close')} onClick={dismiss}><X size={20}/></button>
    <h2 id="yn-first-title" suppressHydrationWarning data-cd-copy="yn.welcome.title">{t('title')}</h2>
@@ -66,25 +66,25 @@ export default function FirstVisitGuide(){
    <nav className={styles.sceneNav} aria-label={t('scenesLabel')}>{scenes.map((item,index)=><button type="button" key={item.id} aria-pressed={scene===index} onClick={()=>setScene(index)}><span>{index+1}</span>{item.label}</button>)}</nav>
    <div className={styles.scene}>
     <GuideArt step={scene}/>
-    <div className={styles.speech} aria-live="polite"><span className={styles.speaker}>{t('title')}</span><h3 suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Title`}>{scenes[scene].title}</h3><p suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Speech`}>{scenes[scene].speech}</p><button type="button" className={styles.nextScene} onClick={()=>setScene((scene+1)%scenes.length)}>{t(scene===2?'restart':'next')} <ArrowRight size={16}/></button></div>
+    <div className={styles.speech} aria-live="polite"><span className={styles.speaker} suppressHydrationWarning data-cd-copy="yn.welcome.title">{t('title')}</span><h3 key={scenes[scene].id+'Title'} suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Title`}>{scenes[scene].title}</h3><p key={scenes[scene].id+'Speech'} suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Speech`}>{scenes[scene].speech}</p><button type="button" className={styles.nextScene} onClick={()=>setScene((scene+1)%scenes.length)}><span key={scene===2?'restart':'next'} suppressHydrationWarning data-cd-copy={scene===2?'yn.welcome.restart':'yn.welcome.next'}>{t(scene===2?'restart':'next')}</span> <ArrowRight size={16}/></button></div>
    </div>
   </div>
 
   {active&&<div className={styles.body}>
    <ol className={styles.steps} aria-label={t('stepsLabel')}><li aria-current={state.step===1?'step':undefined}>1. {t('profileLabel')}</li><li aria-current={state.step>=2?'step':undefined}>2. {t('concernLabel')}</li><li>3. {t('priceLabel')}</li></ol>
-   <h2>{t(selected?'profileReady':'profileQuestion')}</h2>
+   <h2 key={selected?'ready':'question'} suppressHydrationWarning data-cd-copy={selected?'yn.welcome.profileReady':'yn.welcome.profileQuestion'}>{t(selected?'profileReady':'profileQuestion')}</h2>
    <p suppressHydrationWarning data-cd-copy="yn.welcome.profileHelp">{t('profileHelp')}</p>
    <ProfilePicker state={profiles} locale={locale} onLogin={()=>{firstVisitLogin('yeongnyangi');loginForCurrentPage();}}/>
    <p className={styles.note}>{t('profileFree')}</p>
-   <a className={styles.primary} href="#questions" onClick={()=>{writeFirstVisit('yeongnyangi','active',2);firstVisitEvent('yeongnyangi','step',2);close();}}>{t('chooseConcern')} <ArrowRight size={18}/></a>
+   <a className={styles.primary} href="#questions" onClick={()=>{writeFirstVisit('yeongnyangi','active',2);firstVisitEvent('yeongnyangi','step',2);close();}}><span suppressHydrationWarning data-cd-copy="yn.welcome.chooseConcern">{t('chooseConcern')}</span> <ArrowRight size={18}/></a>
    <p className={styles.note}>{t('priceHelp')}</p>
-   <a href="/yeongnyangi/room/#daily">{t('dailyLink')}</a>
+   <a href="/yeongnyangi/room/#daily" suppressHydrationWarning data-cd-copy="yn.welcome.dailyLink">{t('dailyLink')}</a>
    <p className={styles.note}>{t('dailyHelp')}</p>
-   <button className={styles.textButton} type="button" onClick={dismiss}>{t('dismiss')}</button>
+   <button className={styles.textButton} type="button" onClick={dismiss} suppressHydrationWarning data-cd-copy="yn.welcome.dismiss">{t('dismiss')}</button>
   </div>}
 
-   {!active&&<button className={styles.primary} type="button" onClick={start}>{t('start')} <ArrowRight size={18}/></button>}
-   <button className={styles.textButton} type="button" onClick={dismiss}>{t('later')}</button>
+   {!active&&<button className={styles.primary} type="button" onClick={start}><span suppressHydrationWarning data-cd-copy="yn.welcome.start">{t('start')}</span> <ArrowRight size={18}/></button>}
+   <button className={styles.textButton} type="button" onClick={dismiss} suppressHydrationWarning data-cd-copy="yn.welcome.later">{t('later')}</button>
    <button className={styles.textButton} type="button" onClick={hideToday}>{t('hideToday')}</button>
   </dialog>
  </section>;

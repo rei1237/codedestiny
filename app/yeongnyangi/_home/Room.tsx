@@ -70,7 +70,7 @@ export default function Room() {
     <main className={`yeongnyang-room ${styles.room}`}>
       <header className={styles.header}>
         <a className={styles.back} href={activity ? '#room-menu' : '/yeongnyangi/'} aria-label={activity ? '방 둘러보기' : '영냥이 홈으로'}>
-          <ArrowLeft size={19} aria-hidden="true"/><span>{activity ? '방 둘러보기' : '영냥이 홈'}</span>
+          <ArrowLeft size={19} aria-hidden="true"/><span key={activity?'activity':'room'} suppressHydrationWarning data-cd-copy={activity?'yn.room.browse':undefined}>{activity ? '방 둘러보기' : '영냥이 홈'}</span>
         </a>
         <h1 suppressHydrationWarning data-cd-copy="yn.room.title">영냥이의 방</h1>
         <RoomSoundControls sound={sound}/>
@@ -97,7 +97,7 @@ export default function Room() {
 
       <div className={styles.content} hidden={!activity} ref={panelStart} role="region" aria-label={activity?.label} tabIndex={-1}>
         {activities.map(({id, Panel}) => visited.has(id) && <div key={id} hidden={view !== id}><Panel/></div>)}
-        <a className={styles.returnLink} href="#room-menu"><ArrowLeft size={17} aria-hidden="true"/>방 둘러보기</a>
+        <a className={styles.returnLink} href="#room-menu"><ArrowLeft size={17} aria-hidden="true"/><span suppressHydrationWarning data-cd-copy="yn.room.browse">방 둘러보기</span></a>
       </div>
       {view === 'story' && <StoryPanel inRoom onClose={closeStory} onDaily={() => {location.hash = 'daily';}} onMood={setStoryMood} soundControls={<RoomSoundControls sound={sound}/>}/>}
     </main>

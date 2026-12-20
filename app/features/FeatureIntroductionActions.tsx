@@ -17,6 +17,9 @@ export default function FeatureIntroductionActions({ detail, panel }: { detail: 
   const offer = fortuneReturnOffer(listed);
   const currentlyFree = isFreeFortuneFeatureKey(detail.featureKey);
   const cta = listed && (promo === null || !currentlyFree) ? detail.ctaLabel.replace(/^무료로\s+/, "") : detail.ctaLabel;
+  // A promotion may remove the free-access prefix. The underlying policy text stays protected.
+  const liveCta = !/무료|이용권|결제|월정석|[0-9]원/.test(detail.ctaLabel);
+  const ctaCopy = liveCta ? `service.${detail.slug}.cta` : undefined;
   const label = listed && promo === null ? "이용 조건 확인 중"
     : currentlyFree || (!listed && detail.accessType === "free") ? "무료"
     : offer?.kind === "bundle" ? "라이트 사주 풀이에 포함"
@@ -47,12 +50,13 @@ export default function FeatureIntroductionActions({ detail, panel }: { detail: 
     return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, [detail.href, promo]);
   return <>
-    {panel && (promo === null
-      ? <p>{panel.description}</p>
-      : <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels({ ...panel, ctaLabel: cta }, { liveCopy: true, headingLevel: 2, startPriceLabel: label }) }} />)}
+    {panel && <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(
+      { ...panel, ctaLabel: cta },
+      { liveCopy: true, liveCta, introOnly: promo === null, headingLevel: 2, startPriceLabel: label }
+    ) }} />}
     <section ref={bottom} aria-label="기능 시작하기" className="featureIntroductionActions fortuneAction">
-      <p role="status">{label}</p><a suppressHydrationWarning data-cd-copy={/무료|이용권|결제|월정석|[0-9]원/.test(detail.ctaLabel) ? undefined : `service.${detail.slug}.cta`} href={detail.href}>{cta}</a>
+      <p role="status">{label}</p><a suppressHydrationWarning data-cd-copy={ctaCopy} href={detail.href}>{cta}</a>
     </section>
-    <div className="fortuneSticky fortuneAction" hidden={!sticky}><div><p>{label}</p><a suppressHydrationWarning data-cd-copy={/무료|이용권|결제|월정석|[0-9]원/.test(detail.ctaLabel) ? undefined : `service.${detail.slug}.cta`} href={detail.href}>{cta}</a></div></div>
+    <div className="fortuneSticky fortuneAction" hidden={!sticky}><div><p>{label}</p><a suppressHydrationWarning data-cd-copy={ctaCopy} href={detail.href}>{cta}</a></div></div>
   </>;
 }

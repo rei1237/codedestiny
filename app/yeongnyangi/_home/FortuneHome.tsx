@@ -163,6 +163,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
             <section className="ggulggul-bridge" aria-labelledby="ggulggul-title">
               <div className="ggulggul-bridge__art">
                 <img
+                  data-cd-image="yn.home.bridgeImage"
                   src="/images/home/yeoni-pass-mascot-480.webp"
                   srcSet="/images/home/yeoni-pass-mascot-240.webp 240w, /images/home/yeoni-pass-mascot-480.webp 480w"
                   sizes="(max-width: 560px) 148px, 168px"
@@ -179,7 +180,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
                 <div className="ggulggul-bridge__actions">
                   <a href="/ggulggul/#homeStoryTitle" suppressHydrationWarning data-cd-copy="yn.home.webtoon">연이의 꽃정원 웹툰 서가</a>
                   <a className="ggulggul-bridge__entry" href={ggulggulFortuneHref("/yeongnyangi/fortune/")}>
-                    연이의 꽃정원 둘러보기 <ArrowRight size={17} aria-hidden="true" />
+                    <span suppressHydrationWarning data-cd-copy="yn.home.garden">연이의 꽃정원 둘러보기</span> <ArrowRight size={17} aria-hidden="true" />
                   </a>
                   <a className="text-link" href="/points/">
                     이용권 알아보기 <ChevronRight size={15} aria-hidden="true" />

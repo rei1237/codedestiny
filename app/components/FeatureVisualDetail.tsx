@@ -12,7 +12,7 @@ export default function FeatureVisualDetail({ keys, enabled, onReady, onRequestC
   const [attempt, setAttempt] = useState(0);
   const identity = JSON.stringify(keys);
   const conversionPrompt = Boolean(onRequestConversion);
-  const markup = useMemo(() => ({ __html: detail ? renderFeatureDetailPanels(detail, { conversionPrompt }) : "" }), [detail, conversionPrompt]);
+  const markup = useMemo(() => ({ __html: detail ? renderFeatureDetailPanels(detail, { conversionPrompt, liveCopy: true }) : "" }), [detail, conversionPrompt]);
   const hostRef = useRef<HTMLDivElement>(null);
   const [actionSlot, setActionSlot] = useState<Element | null>(null);
   useEffect(() => { setActionSlot(hostRef.current?.querySelector('[data-fortune-hero-action]') || null); onReady?.(Boolean(detail)); }, [detail, onReady]);

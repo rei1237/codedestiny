@@ -10,6 +10,7 @@
 | 꽃정원 | `scripts/design/build-home-funnel.mjs`에서 생성하는 홈, index.html의 기존 셸 | `garden.home.gk.heroLead`, `garden.featured.heukwol` |
 | 영냥이 | NightHero, FirstVisitGuide, YeongnyangiBottomDock, Room, Library, ReadingLoading | `yn.greeting.pat`, `yn.welcome.concernSpeech`, `yn.room.sorting-hat` |
 | 서비스 소개 | 검증된 feature-visual-details 카탈로그, FeatureIntroductionCatalog, renderFeatureDetailPanels | `service.tarot.headline`, `catalog.tarot.image` |
+| 앱 홈 | AppHomeClient, FeatureMarketingDetailModal, FeatureVisualDetail | `app.spotlight.neo-operation-room.title`, `service.neo-operation-room.headline` |
 | 상담 서가와 웹툰 | ConsultationHub, MasterEpisode, ServiceGuide | `episode.love-secret.summary`, `consult.card.tea` |
 | 점술 랜딩 | FortuneLandingHero와 fortuneLandings | `landing.vedic.description` |
 | 공통 안내 | 보관함, 공유, 검색, 후기 작성과 상담 준비 | `records.emptySearch`, `yn.share.title` |
@@ -21,6 +22,12 @@
 3. 텍스트는 자식 컴포넌트가 없는 요소에 `data-cd-copy`, 교체할 그림에는 `data-cd-image`, 같은 부모 안에서만 이동하는 카드에는 `data-cd-card`를 붙인다. React에서 서버 치환을 받는 문구는 해당 텍스트 요소에만 `suppressHydrationWarning`을 설정한다. 링크·가격·아이콘이 붙어 있다면 수정할 글만 분리한다. 공유 위치는 `pages`에 반영 경로를 명시한다.
 4. 꽃정원의 생성 영역에는 `scripts/design/mark-live-garden.mjs`가 빌드 때 기존 번역 ID, 카드의 서비스 ID와 등록된 역할을 조합해 키를 붙인다. 원본 문자열이나 화면 순서는 조회 기준으로 쓰지 않는다. 전체 HTML을 다시 직렬화하지 않아 인라인 코드와 공백을 유지한다. 생성 영역 밖의 기존 index.html과 공개 미러도 동일하게 유지한다.
 5. 옵션 변경과 구매를 일으키는 속성, 로그인·결제·보상·환불 문구, 약관, 필수 고지, 개인화 정보에는 표시 키를 붙이지 않는다. 금액이 들어간 버튼도 원래 렌더러가 처리한다. 상품 카탈로그 ID와 상담 본문을 편집 객체에 넣지 않는다. 그림 속 대사는 문자가 분리된 경우에만 직접 편집한다.
+
+## 동적 소개와 첫 이용 안내
+
+- 상세 소개는 이용 조건을 확인하는 동안에도 동일한 `renderFeatureDetailPanels`의 `introOnly` 설정으로 제목·설명·그림을 출력한다. 시작 버튼 편집 대상은 할인·기간 정책을 반영하기 전의 원본 문구를 기준으로 판정한다. 기존 JS 원본과 공개 미러의 구현 및 타입 선언을 함께 맞춘다.
+- 앱 홈의 한국어 대표 카드와 네오 소개 모달은 카드용 문구와 그림을 공유한다. 상세 본문은 검증된 서비스의 기존 키를 쓴다. 앱 홈과 카탈로그에서 같은 서비스를 다르게 소개할 때 카드 고유의 설명이 유지된다.
+- 영냥이의 첫 방문 안내 버튼과 프로필 준비 안내는 `public/i18n/ko/firstVisitGuide.json`을 기준으로 대조한다. 인사말과 대화 장면이 바뀔 때는 React의 요소 키도 바꾼다. 한 장면에 적용된 문구가 다음 장면의 원래 대사를 덮는 것을 방지한다. 가격, 이용 혜택, ‘하루 동안 보지 않기’의 기간과 고객 프로필 값은 계속 제외한다.
 
 ## 확인
 

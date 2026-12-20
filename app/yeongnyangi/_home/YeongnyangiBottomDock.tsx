@@ -18,7 +18,7 @@ export default function YeongnyangiBottomDock({ active, onSection }: DockProps) 
   return <nav className={styles.dock} aria-label="영냥이 하단 메뉴">
     {destinations.map(item => {
       const figure = item.id === "questions"
-        ? <span className={styles.mascot} aria-hidden="true"><img src="/assets/yeongnyangi/original/avatar.webp" width="39" height="33" alt="" /></span>
+        ? <span className={styles.mascot} aria-hidden="true"><img data-cd-image="yn.nav.mascot" src="/assets/yeongnyangi/original/avatar.webp" width="39" height="33" alt="" /></span>
         : <item.icon size={21} aria-hidden="true" />;
       const section = item.id === "home" || item.id === "questions" ? item.id : null;
       return <a

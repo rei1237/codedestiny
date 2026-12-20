@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { liveFields } from "../../lib/cms/live-registry.mjs";
+import { normalizeFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
 import { masterEpisodes } from "../../lib/brand/master-episodes.mjs";
 import { renderFeatureDetailPanels } from "../../js/feature-detail-panels.mjs";
 import { markLiveGarden } from "../../scripts/design/mark-live-garden.mjs";
@@ -80,6 +81,54 @@ test("검증된 서비스 상세와 요약이 같은 키를 사용하며 기존 
     for (const [, , key] of markers(output + summary)) assert.ok(liveFields[key], key);
   }
   assert.equal(source("js/feature-detail-panels.mjs"), source("public/js/feature-detail-panels.mjs"));
+});
+
+test("시작 조건 확인 중인 소개는 제목·설명·그림만 제공하고, 정책성 CTA는 문구가 바뀌어도 보호한다", () => {
+  const gated = Object.values(catalog.items).filter(item => item.verification === "verified" && normalizeFreeFortuneFeatureKey(item.featureKey));
+  assert.ok(gated.length > 0);
+  const seen = new Set();
+  for (const item of gated) {
+    const prefix = "service." + item.slug + ".";
+    const intro = renderFeatureDetailPanels(item, {
+      introOnly: true, liveCopy: true, headingLevel: 2, conversionPrompt: true, startPriceLabel: "확인 중"
+    });
+    assert.doesNotMatch(intro, /<a |<button |fortunePriceOptions|fortuneAction|data-feature-conversion-request/);
+    for (const k of ["image","description","headline"]) {
+      assert.ok(intro.includes('="' + prefix + k + '"'),prefix + k);
+      assert.equal(liveFields[prefix + k].base,item[k]);
+      seen.add(prefix + k);
+    }
+    const protectedLabel = renderFeatureDetailPanels({ ...item, ctaLabel: "시작하기" }, {
+      liveCopy: true, liveCta: false, startPriceLabel: "가격 확인 중"
+    });
+    assert.ok(!protectedLabel.includes(prefix + "cta"));
+  }
+  assert.equal(seen.size, gated.length * 3);
+  assert.equal(source("js/feature-detail-panels.d.mts"),source("public/js/feature-detail-panels.d.mts"));
+  console.log("이용 조건 확인 중인 상세 " + gated.length + "개 · 소개 표시 " + seen.size + "개");
+});
+
+test("영냥이 안내와 앱 대표 상담은 원본 번역과 이미지를 사용한다", () => {
+  const guide = JSON.parse(source("public/i18n/ko/firstVisitGuide.json")).firstVisitGuide;
+  for (const k of keys.filter(k=>k.startsWith("yn.welcome.") && liveFields[k].type==="text")) {
+    assert.equal(liveFields[k].base,guide[k.slice("yn.welcome.".length)],k);
+  }
+  for (const k of ["yn.welcome.portrait","yn.special.spiritImage","yn.home.bridgeImage","yn.nav.mascot"]) {
+    assert.ok(sourceBytes("public"+liveFields[k].base)>0,k);
+  }
+  function sourceBytes(path) { return readFileSync(new URL("../../" + path, import.meta.url)).byteLength; }
+  const app = source("app/app/_lib/copy.ts");
+  for(const id of ["fortune-tea-house","neo-operation-room"]) {
+    const prefix = "app.spotlight." + id + ".";
+    for (const k of ["title","description"]) assert.ok(app.includes(liveFields[prefix+k].base));
+    assert.ok(sourceBytes("public"+liveFields[prefix+"image"].base)>0);
+  }
+  assert.ok(liveFields["service.neo-operation-room.description"].pages.includes("/app/"));
+  for(const file of ["_components/FirstVisitGuide","_components/NightHero","_home/FortuneHome","_home/Room","_home/YeongnyangiBottomDock"]) {
+    for (const [,type,k] of markers(source("app/yeongnyangi/"+file+".tsx"))) {
+      assert.equal(liveFields[k]?.type,type==="copy"?"text":type,k);
+    }
+  }
 });
 
 test("웹툰 소개 원본과 화면 기본값이 일치한다", () => {

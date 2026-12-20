@@ -454,6 +454,7 @@ export function FeatureMarketingDetailModal({
     if (!open) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || (event.target instanceof HTMLElement && event.target.id === "cd-editor-host")) return;
       if (event.key === "Escape") onClose();
       if (event.key !== "Tab") return;
       const overlay = overlayRef.current;
@@ -478,7 +479,7 @@ export function FeatureMarketingDetailModal({
     const overlay = overlayRef.current;
     if (overlay) {
       for (const child of Array.from(document.body.children)) {
-        if (child === overlay) continue;
+        if (child === overlay || child.id === "cd-editor-host") continue;
         const element = child as HTMLElement & { inert?: boolean };
         inerted.push({ element, inert: Boolean(element.inert), ariaHidden: element.getAttribute("aria-hidden") });
         element.inert = true;
@@ -539,6 +540,7 @@ export function FeatureMarketingDetailModal({
 
   if (!open) return null;
 
+  const appCopy = target.slug === "neo-operation-room" && getCurrentLoadingLocale() === "ko";
   const modal = (
     <div ref={overlayRef} className="cd-detail-overlay" data-cd-detail-overlay="open" role="presentation">
       <div className="cd-detail-backdrop" aria-hidden="true" onClick={closeFromBackdrop} />
@@ -553,7 +555,7 @@ export function FeatureMarketingDetailModal({
       >
         {target.image ? (
           <div className="cd-detail-visual" data-cd-detail-visual>
-            <img src={target.image} alt="" loading="eager" decoding="async" />
+            <img data-cd-image={appCopy ? "app.spotlight.neo-operation-room.image" : undefined} src={target.image} alt="" loading="eager" decoding="async" />
           </div>
         ) : null}
         <div className="cd-detail-column">
@@ -565,7 +567,7 @@ export function FeatureMarketingDetailModal({
                     {copy?.category && <span className="cd-detail-eyebrow">{copy.category}</span>}
                     {copy?.badge && <span className="cd-detail-badge">{copy.badge}</span>}
                   </div>
-                  <h2 id="featureMarketingTitle" className="cd-detail-title">{target.title}</h2>
+                  <h2 id="featureMarketingTitle" suppressHydrationWarning data-cd-copy={appCopy ? "app.spotlight.neo-operation-room.title" : undefined} className="cd-detail-title">{target.title}</h2>
                 </div>
                 <button ref={closeRef} type="button" onClick={onClose} className="cd-detail-close" aria-label={t("common.close")}>
                   ×
