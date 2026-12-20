@@ -10,7 +10,7 @@ import styles from "../styles/tea-album.module.css";
 
 export default function TeaHouseAlbumInvitation({ honeyDrops, onOpen }: {
   honeyDrops: FortuneTeaHouseHoneyDropsState | null;
-  onOpen: () => void;
+  onOpen: React.MouseEventHandler<HTMLButtonElement>;
 }) {
   const copy = useTeaHouseCopy("albumVisit", albumVisitCopy);
   const count = honeyDrops?.currentHoneyDrops ?? 0;

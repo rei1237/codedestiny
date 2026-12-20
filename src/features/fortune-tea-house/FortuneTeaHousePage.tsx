@@ -15,6 +15,7 @@ import roomStyles from "./styles/tea-room.module.css";
 import "@/components/fortune/ConsultationShare.module.css";
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useDialogReturnFocus } from "@/app/_lib/use-dialog-return-focus";
 import { trackEvent } from "@/lib/analytics";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
@@ -607,6 +608,11 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
   const [consultResult, setConsultResult] = useState<FortuneTeaHouseConsultResponse | null>(null);
   const [honeyDrops, setHoneyDrops] = useState<FortuneTeaHouseHoneyDropsState | null>(null);
   const [isTarotAlbumOpen, setIsTarotAlbumOpen] = useState(false);
+  const albumOpener = useDialogReturnFocus(isTarotAlbumOpen);
+  const openTarotAlbum: React.MouseEventHandler<HTMLButtonElement> = (event) => {
+    albumOpener.current = event.currentTarget;
+    setIsTarotAlbumOpen(true);
+  };
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   useEffect(() => {
     if (stage === "result" || stage === "tarotReveal") setIsHistoryOpen(false);
@@ -1563,7 +1569,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
           onEnter={enterTeaHouse}
           onChooseCup={() => goToStage("teaSelect")}
           honeyDrops={honeyDrops}
-          onOpenAlbum={() => setIsTarotAlbumOpen(true)}
+          onOpenAlbum={openTarotAlbum}
           onReplayPrologue={() => replayEntryPrologue()}
           onResumePrologue={() => replayEntryPrologue(true)}
           onShowHistory={() => setIsHistoryOpen(true)}
@@ -1692,7 +1698,7 @@ export default function FortuneTeaHousePage({paymentSurface = "web",TossPrice}: 
           burstKey={honeyRewardBurstKey}
           message={honeyRewardMessage}
           onRequestRefresh={refreshHoneyDrops}
-          onOpenTarotAlbum={() => setIsTarotAlbumOpen(true)}
+          onOpenTarotAlbum={openTarotAlbum}
         />
       ) : null}
 

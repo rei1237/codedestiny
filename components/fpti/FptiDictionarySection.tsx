@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, Search, Sparkles, X } from "lucide-react";
+import { useDialogReturnFocus } from "@/app/_lib/use-dialog-return-focus";
 import styles from "./FptiCosmic.module.css";
 import { useFptiSharedCopy } from "./_lib/copy";
 import {
@@ -66,6 +67,7 @@ export default function FptiDictionarySection({ currentCode }: Props) {
   const [selectedItem, setSelectedItem] = useState<FptiDictionaryItem | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const detailOpener = useDialogReturnFocus(Boolean(selectedItem));
 
   const currentDictionaryCode = normalizeFptiDictionaryCode(currentCode);
   const currentItem = useMemo(() => findFptiDictionaryItem(currentCode), [currentCode]);
@@ -315,7 +317,10 @@ export default function FptiDictionarySection({ currentCode }: Props) {
 
                   <button
                     type="button"
-                    onClick={() => setSelectedItem(item)}
+                    onClick={(event) => {
+                      detailOpener.current = event.currentTarget;
+                      setSelectedItem(item);
+                    }}
                     className={`${styles.softButton} mt-auto inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-100/80`}
                     aria-haspopup="dialog"
                     aria-expanded={selectedItem?.code === item.code}

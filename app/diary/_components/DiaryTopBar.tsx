@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useDialogReturnFocus } from "@/app/_lib/use-dialog-return-focus";
 import { ArrowLeft, Search, House } from "lucide-react";
 
 import DiarySearchOverlay from "./DiarySearchOverlay";
@@ -38,6 +39,7 @@ interface DiaryTopBarProps {
 export default function DiaryTopBar({ subtitle, embedded = false, returnToProfile = false }: DiaryTopBarProps) {
   const router = useRouter();
   const [search, setSearch] = useState(false);
+  const searchOpener = useDialogReturnFocus(search);
 
   const goBack = () => {
     if (returnToProfile) { router.push('/ggulggul/?action=dpOpenList'); return; }
@@ -63,7 +65,10 @@ export default function DiaryTopBar({ subtitle, embedded = false, returnToProfil
         <button
           type="button"
           className={styles.iconButton}
-          onClick={() => setSearch(true)}
+          onClick={(event) => {
+            searchOpener.current = event.currentTarget;
+            setSearch(true);
+          }}
           aria-expanded={search}
           aria-label={copy.search}
         >
@@ -78,7 +83,10 @@ export default function DiaryTopBar({ subtitle, embedded = false, returnToProfil
           <House size={21} strokeWidth={1.6} aria-hidden="true" />
         </button>}
       </header>
-      {search ? <DiarySearchOverlay onClose={() => setSearch(false)} /> : null}
+      {search ? <DiarySearchOverlay onClose={(restoreFocus) => {
+        if (!restoreFocus) searchOpener.current = null;
+        setSearch(false);
+      }} /> : null}
     </>
   );
 }

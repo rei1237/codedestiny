@@ -62,7 +62,7 @@
 @media(min-width:900px) {
  .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
  .wrap .banner { background:linear-gradient(120deg,#111739,#393a6e); min-height:min(29vw,308px); padding-left:9%; gap:22px; }
- .banner img { mask-image:linear-gradient(to right,transparent 27%,black 50%); }
+ .banner img { left:auto; width:auto; max-width:100%; mask-image:linear-gradient(to right,transparent,black 37%); }
  .wrap :is(h1,h2) { font-size:1.55rem; }
 }
 @media(prefers-reduced-motion:no-preference) { .quick a:hover img { transform:translateY(-2px); } }
@@ -87,3 +87,18 @@
   }
 }
 .banner img[hidden] { display:none; }
+
+@media (min-width:900px) and (max-height:950px) {
+  .wrap .banner { min-height:clamp(180px,calc(46vh - 151px),292px); gap:14px; }
+  .wrap .banner h1 { font-size:clamp(1.875rem,4vh,2.375rem); }
+  .quick { margin:20px auto 0; }
+  .quick img { width:56px; }
+  .quick + .section { margin-top:18px; }
+  .quick + .section .heading { margin-bottom:8px; }
+}
+@media (min-width:900px) and (max-height:750px) {
+  .quick { margin-top:14px; }
+  .quick img { width:48px; }
+  .quick + .section { margin-top:10px; }
+  .wrap .banner h1 { font-size:1.75rem; }
+}

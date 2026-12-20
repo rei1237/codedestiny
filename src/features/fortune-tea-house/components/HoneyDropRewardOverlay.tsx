@@ -13,7 +13,7 @@ type HoneyDropRewardOverlayProps = {
   honeyDrops: FortuneTeaHouseHoneyDropsState | null;
   burstKey: number;
   message: string;
-  onOpenTarotAlbum: () => void;
+  onOpenTarotAlbum: React.MouseEventHandler<HTMLButtonElement>;
   onRequestRefresh?: () => void;
 };
 
@@ -325,11 +325,11 @@ export default function HoneyDropRewardOverlay({ honeyDrops, burstKey, message, 
           className={styles.honeyAlbumButton}
           data-unlocked={tarotAlbumUnlocked ? "true" : "false"}
           style={albumProgressStyle}
-          onClick={() => {
+          onClick={(event) => {
             setShowInfo(false);
             setHoneyModeActive(false);
             onRequestRefresh?.();
-            onOpenTarotAlbum();
+            onOpenTarotAlbum(event);
           }}
           aria-label={tarotAlbumUnlocked ? copy.albumAriaUnlocked : copy.albumAriaLocked.replace("{progress}", String(albumProgress))}
         >

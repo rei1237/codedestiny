@@ -65,7 +65,7 @@ const copy = DIARY_SEARCH_TEXT.ko;
 
 const SCOPES: DiarySearchScope[] = ["all", "note", "plan", "tag"];
 
-export default function DiarySearchOverlay({ onClose }: { onClose: () => void }) {
+export default function DiarySearchOverlay({ onClose }: { onClose: (restoreFocus: boolean) => void }) {
   const router = useRouter();
   const { store, ext } = useDiaryToday();
   const [query, setQuery] = useState("");
@@ -82,8 +82,8 @@ export default function DiarySearchOverlay({ onClose }: { onClose: () => void })
   useEffect(() => {
     window.history.pushState({ cdDiarySearch: true }, "");
     const onPop = () => {
-      closeRef.current();
       const href = pendingHref.current;
+      closeRef.current(!href);
       pendingHref.current = null;
       if (href) router.push(href);
     };

@@ -43,7 +43,7 @@ const KO = {
 };
 const modes=["saju","tarot","sukuyo"] as const;
 const questionModes:FortuneTeaHouseConsultMode[]=["sukuyo","tarot","saju","saju","tarot","tarot"];
-type Props={owner?:string;paymentSurface?:"web"|"toss";honeyDrops?:FortuneTeaHouseHoneyDropsState|null;soundControl?:ReactNode;hasSeenPrologue:boolean;onEnter:(mode?:FortuneTeaHouseConsultMode,question?:string)=>void;onReplayPrologue:()=>void;onResumePrologue?:()=>void;onShowHistory:()=>void;onChooseCup?:()=>void;onOpenAlbum?:()=>void};
+type Props={owner?:string;paymentSurface?:"web"|"toss";honeyDrops?:FortuneTeaHouseHoneyDropsState|null;soundControl?:ReactNode;hasSeenPrologue:boolean;onEnter:(mode?:FortuneTeaHouseConsultMode,question?:string)=>void;onReplayPrologue:()=>void;onResumePrologue?:()=>void;onShowHistory:()=>void;onChooseCup?:()=>void;onOpenAlbum?:React.MouseEventHandler<HTMLButtonElement>};
 export default function FortuneTeaHouseLanding({owner,paymentSurface="web",onEnter,onReplayPrologue,onShowHistory,onChooseCup,onOpenAlbum,soundControl,onResumePrologue,honeyDrops=null}:Props){
  const copy=useTeaHouseCopy("homeV2",KO);
  const locale=useLocale();
