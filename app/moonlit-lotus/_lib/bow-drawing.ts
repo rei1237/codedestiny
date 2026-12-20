@@ -3,24 +3,32 @@ type Pose={sheet:string;frame:number};
 const downMs=BOW_CLIP.filter(p=>p.sheet==='bow-down').slice(0,-1).reduce((sum,p)=>sum+p.ms,0)+BOW_CLIP.filter(p=>p.sheet==='bow-lower').reduce((sum,p)=>sum+p.ms,0);
 const upMs=BOW_CLIP.filter(p=>p.sheet==='bow-up').reduce((sum,p)=>sum+p.ms,0);
 /** Read session time only. Keep its initial, lowest and final authored holds. */
-export function bowDrawingAt(descent:readonly Pose[],elapsed:number):Pose{
+export function bowDrawingAt<T>(descent:readonly T[],elapsed:number):T{
  const t=Number.isFinite(elapsed)?Math.max(0,elapsed):0,last=descent.length-1;
- if(t<600||t>=downMs+upMs-350)return descent[0];
- if(t<=downMs){const progress=Math.min(1,(t-600)/(downMs-600-800));return descent[Math.min(last,Math.floor(progress*last))];}
- const progress=Math.max(0,(t-downMs-400)/(upMs-400-350));
- return descent[Math.max(0,last-Math.floor(progress*last))];
+ const low=downMs-800,rise=downMs+400,stand=downMs+upMs-350;
+ if(t<600||t>=stand)return descent[0];
+ if(t>=low&&t<rise)return descent[last];
+ // Ease into the cushion and slow again just before meeting the palms.
+ const u=t<low?(t-600)/(low-600):1-(t-rise)/(stand-rise);
+ const progress=u*(.5+u*(1.5-u));
+ return descent[1+Math.round(progress*(last-2))];
 }
 // Both angles share the same contact beats. Use the original session clock, including
 // the 1.2 s forehead hold. Retrace these drawings to avoid a jump in size on rising.
-const beats=[0,600,760,1050,1210,1350,1480,1630,1800,2020,2230,2410,2560,2710,2850,3000,3160,3290,3420,3560,3700,3860,4030,4220,4450];
-export function yeoniBowAt(poses:readonly Pose[],elapsed:number){
+// Let the eyes close before bending. Settle at the knees, move through the
+// near-identical hand-contact frames quickly, then slow into the final bow.
+const beats=[0,600,740,1080,1230,1360,1490,1630,1800,2040,2230,2410,2510,2640,2810,3000,3190,3350,3490,3620,3750,3890,4050,4230,4450];
+export function yeoniBowIndex(elapsed:number){
  const t=Number.isFinite(elapsed)?Math.max(0,elapsed):0;
  const low=downMs-800,rise=downMs+400,stand=downMs+upMs-350;
- if(t>=stand)return poses[0];
+ if(t>=stand)return 0;
  // The recovery is shorter than the descent. Keep the knees down until the hands lift.
  const time=t<rise?t:low-(t-rise)/(stand-rise)*(low-beats[1]);
- for(let i=beats.length-1;i>0;i--)if(time>=beats[i])return poses[i];
- return poses[0];
+ for(let i=beats.length-1;i>0;i--)if(time>=beats[i])return i;
+ return 0;
+}
+export function yeoniBowAt(poses:readonly Pose[],elapsed:number){
+ return poses[yeoniBowIndex(elapsed)];
 }
 export const YEONI_FRONT_DOWN:Pose[]=[
  ...Array.from({length:12},(_,frame)=>({sheet:'bow-down',frame})),

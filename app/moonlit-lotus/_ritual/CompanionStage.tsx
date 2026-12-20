@@ -2,7 +2,8 @@
 // 참배 길동무. 상태기계(companion-machine)가 정한 상태를 연이는 포즈 교체로, 다른 캐릭터는 기존 Character + transform 으로 보여 준다.
 import {useCallback,useEffect,useReducer,useRef,useState} from 'react';
 import Character from '../_components/Character';
-import {rearBase,rearCharacterId} from '../_lib/companion-rear';
+import {yeoniBowDrawing} from '../_lib/bow-atlas';
+import {rearCharacterId} from '../_lib/companion-rear';
 import AtlasSprite from '../_components/AtlasSprite';
 import {ASSET_BASE} from '../model-review/sprite-clips';
 import type {Character as CharacterKind} from '../_lib/session-policy';
@@ -64,7 +65,7 @@ export default function CompanionStage({kind,look,image,portrait,scene,elapsed,b
  }else if(yeoni){
   const pose=yeoniPose(state,{since,elapsed,breath:breath.phase,breathProgress,blink});
   const preload=['expressions','rest'].map(name=>ASSET_BASE+'/'+name+'.webp');
-  if(step==='incense')preload.push(...['down','lower'].map(name=>rearBase('yeoni')+'/'+name+'.webp'));
+  if(step==='incense')preload.push(yeoniBowDrawing(true,0).url);
   sprite=<AtlasSprite className={space.characterDrawing} identity={'yeoni-ritual-'+state} drawing={{url:ASSET_BASE+'/'+pose.sheet+'.webp',frame:pose.frame}} label={label} fallback={ASSET_BASE+'/still.webp'} preload={preload} frozen={reduced} onFailure={onFailure}/>;
  }else{
   sprite=<div role="group" aria-label={label}><Character kind={kind} activity={tierOneActivity(state)} elapsed={elapsed} reduced={reduced} look={look} image={image} portrait={portrait} onFailure={onFailure}/></div>;

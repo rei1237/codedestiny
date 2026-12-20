@@ -27,6 +27,8 @@ export function yeoniRegistration(src:string,frame:number){
  const anchors=registration[sheet],scale=anchors.scale?.[frame]??1;
  return {x:192-anchors.x[frame]*scale,y:352-anchors.y[frame]*scale,scale};
 }
+// Layout in the original 384 px coordinate space, independent of preview resolution.
+export const bowCell={front:{width:336,height:336},rear:{width:256,height:308}};
 /** One decoded drawing per paint. Presentation never owns session time or completion. */
 export function createSpriteCompositor(canvas: HTMLCanvasElement, size = 384) {
  const context = canvas.getContext('2d');
@@ -42,6 +44,14 @@ export function createSpriteCompositor(canvas: HTMLCanvasElement, size = 384) {
   // clear + draw run in one task. The browser never presents the cleared surface.
   // Blending distinct silhouettes causes ghost edges even with complementary alpha.
   context.clearRect(0,0,size,size);
+  // Native-resolution cells were cropped around x=192 with eight pixels below the feet.
+  if(image.src?.includes('/yeoni/bow-v1/')){
+   const ratio=size/384,cell=image.src.includes("/bow-v1/rear.")?bowCell.rear:bowCell.front;
+   context.drawImage(image,frame%columns*width,Math.floor(frame/columns)*height,width,height,
+    (192-cell.width/2)*ratio,(360-cell.height)*ratio,cell.width*ratio,cell.height*ratio);
+   displayed=latest;
+   return;
+  }
   const anchor=yeoniRegistration(image.src,frame);
   const x=(anchor?.x??0)*size/384,y=(anchor?.y??0)*size/384,extent=(anchor?.scale??1)*size;
   const draw=()=>context.drawImage(image,frame%columns*width,Math.floor(frame/columns)*height,width,height,x,y,extent,extent);

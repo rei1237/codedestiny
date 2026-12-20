@@ -62,3 +62,39 @@ test('the same beats support both hands, pause deeply and stand in both angles',
   assert.equal(yeoniRegistration('/assets/moonlit-lotus/companions-rear-v1/cat/down.webp',1),null);
  });
 });
+
+const atlas=await import(data(compile(readFileSync('app/moonlit-lotus/_lib/bow-atlas.ts','utf8')).replace("'./bow-drawing'",JSON.stringify(motion))));
+test('packed cells keep both angles on the cushion without rising, clipping or a second atlas',async()=>{
+ for(const rear of [false,true]){
+  const {url,columns,rows}=atlas.yeoniBowDrawing(rear,0);
+  const {data:pixels,info}=await sharp('public'+url).extractChannel('alpha').raw().toBuffer({resolveWithObject:true});
+  const width=info.width/columns,height=info.height/rows;
+  assert.equal(columns*rows,25);
+  assert(info.width*info.height<3_000_000);
+  let previous=height;
+  for(let i=0;i<25;i++){
+   let top=height,bottom=0;
+   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const a=pixels[(Math.floor(i/columns)*height+y)*info.width+(i%columns)*width+x];
+    if(a<=128)continue;
+    if(x===0||x===width-1)assert.fail('clipped at frame '+i);
+    top=Math.min(top,y);bottom=Math.max(bottom,y);
+   }
+   assert(top>0&&bottom>=height-10&&bottom<=height-8);
+   assert(bottom-top<=previous,'jump at frame '+i);
+   previous=bottom-top;
+  }
+ }
+});
+test('all fourteen front companions hold the low pose and return along the same path',()=>{
+ const ids=Object.keys(JSON.parse(readFileSync('app/moonlit-lotus/_lib/companion-rear-timelines.json','utf8')));
+ for(const id of ids){
+  const pose=ms=>atlas.companionBowFrame(id,ms);
+  const low=id==='cat'?9:id==='snake'?7:8;
+  assert.equal(pose(599),0);assert.equal(pose(4450),low);assert.equal(pose(5649),low);assert.equal(pose(7890),0);
+  const frames=(from,to)=>[...new Set(Array.from({length:(to-from)/10+1},(_,n)=>pose(from+10*n)))];
+  const down=frames(0,4450);
+  assert.ok(down.length>=7);
+  assert.deepEqual(frames(5650,7890),down.slice(0,-1).reverse(),id);
+ }
+});

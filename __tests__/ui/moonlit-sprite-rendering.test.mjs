@@ -76,10 +76,33 @@ test('front/rear, activity and walk drawing changes keep the actual Character ca
  const t=setup();try{
   const base={kind:'yeoni',activity:'prayer',elapsed:0,reduced:false,look:{},image:'',portrait:'',onFailure:()=>{}};
   const render=async props=>act(async()=>t.reactRoot.render(React.createElement(t.Transition,null,React.createElement(t.Character,{...base,...props}))));
-  await render({});await t.decode('/assets/moonlit-lotus/yeoni/2d-v2/bow-down.webp');const canvas=t.host.querySelector('canvas');
+  await render({});await t.decode('/assets/moonlit-lotus/yeoni/bow-v1/front.webp');const canvas=t.host.querySelector('canvas');
+  assert.equal(canvas.dataset.paintedFrame,'2');
   await render({rearId:'cat'});await t.decode('/assets/moonlit-lotus/companions-rear-v1/cat/down.webp');
   await render({activity:'meditation',walking:{url:'/walk',frame:3}});await t.decode('/walk');
   await render({activity:'affirmation',kind:'cat'});await t.decode('/assets/moonlit-lotus/companions-v2/cat-motion.webp');
   assert.equal(t.host.querySelector('canvas'),canvas);assert.equal(t.host.querySelectorAll('canvas').length,1);assert.equal(canvas.dataset.paintedFrame,'14');
+ }finally{await t.cleanup();}
+});
+test('both bow angles use a single packed atlas, paint once and recover on the same clock',async()=>{
+ const t=setup();try{
+  const render=async (rearId,elapsed)=>act(async()=>t.reactRoot.render(React.createElement(t.Character,{kind:'yeoni',activity:'bow',elapsed,look:{},image:'',rearId})));
+  for(const rear of [true,false]){
+   const id=rear?'yeoni':undefined,url='/assets/moonlit-lotus/yeoni/bow-v1/'+(rear?'rear':'front')+'.webp';
+   await render(id,0);
+   // The offline preview has lower resolution, but the character occupies the same area.
+   Object.assign(t.requests.get(url).image,{naturalWidth:rear?320:420,naturalHeight:rear?385:420});
+   await t.decode(url);
+   const canvas=t.host.querySelector('canvas'),standing=canvas.style.backgroundImage,old=t.draws.length;
+   await render(id,4450);await render(id,5649);
+   assert.equal(canvas.dataset.paintedFrame,'24');
+   assert.notEqual(canvas.style.backgroundImage,standing);
+   assert.equal(t.draws.length,old+1);
+   assert.deepEqual(t.draws.at(-1).args.slice(1),rear?[256,308,64,77,64,52,256,308]:[336,336,84,84,24,24,336,336]);
+   await render(id,7890);
+   assert.equal(canvas.dataset.paintedFrame,'0');
+   assert.equal(canvas.style.backgroundImage,standing);
+  }
+  assert.equal(t.requests.size,2);
  }finally{await t.cleanup();}
 });
