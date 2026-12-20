@@ -1,5 +1,5 @@
 // 기존 CmsEntry의 언어별 한 행을 교체한다. 이력은 활성 행에서 참조된 것만 읽는다.
-import { readCmsThroughCache } from '../lib/cms-cache.js';
+import { purgeCmsCache, readCmsThroughCache } from '../lib/cms-cache.js';
 import { connectDb } from '../lib/db.js';
 import { CmsEntry, CmsRevision } from '../lib/models.js';
 import { RUNTIME_LOCALES } from '../../lib/i18n/locale-normalize.js';
@@ -99,8 +99,9 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       const row=await db.CmsEntry.findOne(query,isPublic ? {'fields.published':1,'fields.release':1} : {}).lean();
       return row || {};
     };
+    const publicCacheKey='screen-content:v1:'+(qa?'qa:':'')+locale;
     const head=isPublic && db.CmsEntry===CmsEntry
-      ? (await readCmsThroughCache({key:'screen-content:v1:'+(qa?'qa:':'')+locale,ttlSeconds:2,staleTtlSeconds:86400,load})).value
+      ? (await readCmsThroughCache({key:publicCacheKey,ttlSeconds:2,staleTtlSeconds:86400,load})).value
       : await load();
     const fields=head?.fields||{};
     const published=unpack(fields.published);
@@ -164,6 +165,8 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       {$set:{fields:next,version:revision+1,updatedBy,status:'draft',channel:'runtime'}},
       {upsert:!head.version,new:true,setDefaultsOnInsert:false}).lean();
     if (!updated) return respond(409);
+    // Expire only this locale and scope after a successful atomic switch.
+    if (change.keys) await purgeCmsCache([publicCacheKey]);
     return success({published:change.published,draft:change.draft,revision:updated.version,release:next.release,history:next.history});
   } catch(e) {
     return respond(e.code===11000 ? 409 : [400,404,413].includes(e.status) ? e.status : 503);

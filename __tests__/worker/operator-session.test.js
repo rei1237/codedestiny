@@ -106,3 +106,50 @@ test('activity feed has an indexed upper bound, is private and excludes event me
     expect(read).toHaveBeenCalledTimes(1);
   } finally {read.mockRestore();}
 },30000);
+
+test('one signed login can practice, publish and restore without changing a warmed anonymous homepage',async()=>{
+  const {CmsEntry,CmsRevision}=await import('../../worker/lib/models.js');
+  const {handleCmsRoutes}=await import('../../worker/routes/cms.js');
+  const heads=new Map(), versions=new Map();
+  const query=value=>({lean:async()=>structuredClone(value)});
+  const spies=[
+    jest.spyOn(CmsEntry,'findOne').mockImplementation(q=>query(heads.get(q.key))),
+    jest.spyOn(CmsEntry,'findOneAndUpdate').mockImplementation((q,{$set})=>{
+      if((heads.get(q.key)?.version??0)!==q.version)return query(null);
+      heads.set(q.key,structuredClone($set));return query($set);
+    }),
+    jest.spyOn(CmsRevision,'create').mockImplementation(async r=>{
+      const _id=randomUUID();versions.set(_id,structuredClone(r));return {_id};
+    }),
+    jest.spyOn(CmsRevision,'findOne').mockImplementation(q=>query(versions.get(q._id)))
+  ];
+  try {
+    const config={ADMIN_OWNER_EMAIL:env.ADMIN_OWNER_EMAIL,RESULT_REVIEW_ADMIN_IDS:id,RESULT_REVIEW_ENABLED:'1'};
+    const ctx={...env,ADMIN_OPERATOR_CONFIG:JSON.stringify(config)};
+    const login=await call('entry/password','',{password},ctx);
+    expect(login.status).toBe(200);
+    const cookie=login.headers.get('set-cookie').split(';')[0];
+    const qa='?scope=qa&locale=ko&page=/admin/screen-qa/';
+    const publicView=async (search=qa)=>{
+      const res=await handleCmsRoutes(new Request(origin+'/api/cms/live'+search),ctx);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toContain('no-store');
+      return res.json();
+    };
+    const write=(step,values)=>call('cms/live/'+step+qa,cookie,{qa:{...values,requestId:randomUUID()}},ctx);
+    const key='home.hero.title';
+    const before=await publicView('?locale=ko&page=/');
+    expect((await call('cms/live'+qa,cookie,null,ctx)).status).toBe(200);
+    expect((await write('draft',{revision:0,changes:{[key]:{text:'연습 문구'}}})).status).toBe(200);
+    expect(await publicView()).toEqual({scope:'qa',defaults:{},entries:{},release:0});
+    expect((await write('publish',{revision:1,keys:[key]})).status).toBe(200);
+    expect((await publicView()).entries[key].text).toBe('연습 문구');
+    expect((await write('restore',{revision:2,version:0,keys:[key]})).status).toBe(200);
+    expect(await publicView()).toEqual({scope:'qa',defaults:{},entries:{},release:2});
+    expect(await publicView('?locale=ko&page=/')).toEqual(before);
+    expect([...heads.keys()]).toEqual(['screen-qa']);
+    expect(versions.size).toBe(2);
+    await call('session/logout',cookie,{},ctx);
+    expect((await write('draft',{revision:3,changes:{[key]:null}})).status).toBe(401);
+  } finally { for(const spy of spies)spy.mockRestore(); }
+},30000);
