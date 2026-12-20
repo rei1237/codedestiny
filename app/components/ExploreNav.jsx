@@ -36,7 +36,7 @@ export function ExploreItems({ active = "", id = "" }) {
           onClick={event => selectList(event, key, active)}>
           {Icon ? <Icon size={22} strokeWidth={1.85} aria-hidden="true" /> :
             <span className={styles.cat} aria-hidden="true">
-              <img src="/assets/yeongnyangi/original/hero-800.webp" width="38" height="38" alt="" />
+              <img src="/assets/yeongnyangi/original/avatar.webp" width="38" height="38" alt="" />
             </span>}
           <span>{label}</span>
         </a>

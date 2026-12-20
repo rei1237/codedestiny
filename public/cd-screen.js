@@ -155,7 +155,13 @@
     update(next) {values=next;render();},
     setDefault(key,text) {for(const el of document.querySelectorAll('[data-cd-copy]')) if(keyFor(el)===key && original.has(el)) original.get(el).text=text;},
     finish(){storage.save(sessionKey,null);const u=new URL(location.href);u.searchParams.delete('edit');u.searchParams.delete('cd-key');location.replace(u);}};
+  function revealHomeCopy() {
+    // The original home fields remain editable inside the optional character guide.
+    const guide=document.querySelector('[data-cd-copy="home.hero.title"]')?.closest('details');
+    if (guide) guide.open=true;
+  }
   async function start() {
+    if (qa || preview) revealHomeCopy();
     if (data) remember(); else if (!preview && !navigating) void refresh(true);
     render();
     const observer=new MutationObserver(records=>{
@@ -180,6 +186,7 @@
       btn.style.cssText='position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:2147483639;background:#283958;color:white;font:600 15px system-ui;border:1px solid #b38a48;border-radius:24px;padding:12px 20px;min-height:46px;cursor:pointer';
       btn.onclick=async()=>{
         btn.disabled=true;guard();editing=true;
+        revealHomeCopy();
         try {
           const mod=await import('/cd-screen-editor.mjs?v=2');
           editor=await mod.openEditor(api);btn.remove();

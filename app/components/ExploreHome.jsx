@@ -129,7 +129,7 @@ export default function ExploreHome({ children }) {
         </a>
         <div className={s.quick}>{shortcuts.map(([id,label])=>
           <a key={id} href={id==='ask'?ASK_HREF:byId(id).href}>
-            <img alt="" width="52" height="52" src={id==='ask'?'/assets/yeongnyangi/original/hero-800.webp':byId(id).image}/>{label}
+            <img alt="" width="52" height="52" src={id==='ask'?'/assets/yeongnyangi/original/avatar.webp':byId(id).image}/>{label}
           </a>)}</div>
         <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.hash='search';}}/>
         <Section title="무료 운세" items={pick(['dream','tarot-reunion','career-style','animal-destiny']).filter(i=>i.free)} more={()=>choose('free')}/>
