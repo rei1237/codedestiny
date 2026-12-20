@@ -13,7 +13,7 @@ export const SFX_SOURCES:Record<SfxName,string|null>={
  bell:'/assets/moonlit-lotus/audio-v3/bell.mp3',
  windChime:'/assets/moonlit-lotus/audio-v3/windchime.mp3',
  fire:'/assets/moonlit-lotus/audio-v3/ignite.mp3',
- lantern:'/assets/moonlit-lotus/audio-v3/lantern.mp3',
+ lantern:'/assets/moonlit-lotus/audio-v3/moonwish.mp3',
 };
 export const CROSSFADE_MS=1500,RESUME_FADE_MS=600,DUCK_LEVEL=.4,DUCK_IN_MS=150,DUCK_HOLD_MS=800,DUCK_OUT_MS=600,SFX_VOLUME=.7,SFX_POOL=3,TICK_MS=40;
 export const GAIN_ORIGINS=['https://code-destiny.com'];

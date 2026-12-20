@@ -18,7 +18,7 @@ const OUT_DIR = path.join(ROOT, 'public', 'assets', 'moonlit-lotus', 'audio-v3')
 const SR = 44100;
 const BITRATE = 96;
 const PEAK_DBFS = -3;
-const GENERATED = '2026-11-22';
+const GENERATED = '2026-12-20';
 
 // ---------- 공용 DSP ----------
 function mulberry32(seed) {
@@ -162,46 +162,37 @@ function ignite() {
   return finish(out, { fadeIn: 0.004, fadeOut: 0.35 });
 }
 
-// 연등 떠오름: 위로 천천히 미끄러지는 공기 같은 패드 + 오르는 반짝임.
+// 소원 연등. 뒤이어 울리는 범종(96 Hz)과 어울리도록 열린 5도와 9도를 쌓는다.
 function lantern() {
-  const dur = 2.7;
-  const out = buf(dur);
+  const dry = buf(3.2);
   const rnd = mulberry32(0x1a77);
-  const chord = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
-  const glide = (t) => 2 ** ((3 / 12) * (t / dur)); // 3반음 상승
-  for (let k = 0; k < chord.length; k++) {
-    let ph = rnd() * TAU;
-    const amp = [0.32, 0.22, 0.2, 0.1][k];
-    for (let i = 0; i < out.length; i++) {
-      const t = i / SR;
-      const vib = 1 + 0.003 * Math.sin(TAU * 4.6 * t + k);
-      ph += (TAU * chord[k] * glide(t) * vib) / SR;
-      const env = Math.min(t / 0.45, 1) ** 2 * (0.75 + 0.25 * Math.cos(TAU * 0.4 * t));
-      out[i] += amp * env * (Math.sin(ph) + 0.18 * Math.sin(2 * ph));
+  // 넓게 퍼지는 낮은 공명 위에 유리 종이 한 번씩 멀어지며 울린다.
+  partial(dry, { f: 192, amp: 0.65, attack: 0.28, decay: 0.88, det: 0.32 });
+  partial(dry, { f: 288, amp: 0.39, attack: 0.49, decay: 1, det: 0.28 });
+  for (const [start, hz, level] of [[0, 384, 0.8], [0.11, 576, 0.46], [0.54, 864, 0.21], [0.83, 1152, 0.09]]) {
+    for (const [ratio, amp, decay, det] of [[1, 1, 0.78, 0.48], [2.01, 0.27, 0.43, 1.2], [2.73, 0.11, 0.22, 1.8]]) {
+      partial(dry, { f: hz * ratio, amp: level * amp, decay, det, start, attack: 0.042, phase: rnd() * TAU });
     }
   }
-  // 공기감: 고역 잡음 숨결
-  const air = buf(dur);
-  for (let i = 0; i < air.length; i++) air[i] = rnd() * 2 - 1;
-  const airF = biquad(biquad(air, 'hp', 3500), 'lp', (t) => 6000 + 3000 * (t / dur));
-  for (let i = 0; i < airF.length; i++) {
-    const t = i / SR;
-    out[i] += airF[i] * 0.05 * Math.sin(Math.PI * Math.min(t / dur, 1));
+  // 연등 불빛이 퍼지는 동안 부드럽게 부풀었다가 잦아드는 배음.
+  for (const hz of [384, 576, 768, 864]) {
+    partial(dry, { f: hz, amp: 0.21, start: 0.08, attack: 0.81, decay: 0.74, det: 1.35, phase: rnd() * TAU });
   }
-  // 반짝임: 오음음계로 오르는 작은 핑
-  const penta = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32, 2637.02];
-  for (let k = 0; k < penta.length; k++) {
-    const start = 0.25 + k * 0.24 + rnd() * 0.06;
-    partial(out, { f: penta[k], amp: 0.16 + rnd() * 0.06, decay: 0.28, start, attack: 0.006, det: 2.5, phase: rnd() * TAU });
+  // 불규칙하게 흩어진 반사음. 다음 장면으로 넘어가는 1.8초에는 잔향만 남긴다.
+  const out = dry.slice();
+  const reflected = biquad(dry, 'lp', 1700);
+  for (let i = 0; i < 32; i++) {
+    const delay = 0.05 + (i + rnd()) * 0.028;
+    mixInto(out, reflected, 0.15 * Math.exp(-delay / 0.38), Math.round(delay * SR));
   }
-  return finish(out, { fadeIn: 0.01, fadeOut: 0.8 });
+  return finish(out, { fadeIn: 0.008, fadeOut: 1.1 });
 }
 
 const SOUNDS = [
   { name: 'bell', title: '범종', fn: bell, description: 'Deep temple bell strike: inharmonic partials from 48 Hz hum, detuned-pair beating, soft wooden-beam thump, long fade.' },
   { name: 'windchime', title: '풍경', fn: windchime, description: 'Small eave wind-bell: three light metallic strikes at seeded times and pitches.' },
   { name: 'ignite', title: '향 불붙기', fn: ignite, description: 'Soft incense ignition: sparse band-passed crackle and a warm low-passed whoosh.' },
-  { name: 'lantern', title: '연등 떠오름', fn: lantern, description: 'Lantern rising: airy C-major pad gliding up three semitones with ascending pentatonic sparkles.' },
+  { name: 'lantern', file: 'moonwish.mp3', title: '연등 떠오름', fn: lantern, description: 'Moonlit wish: soft glass bells over warm open fifths with a fading halo of reflections.' },
 ];
 
 // ---------- 입출력 ----------
@@ -246,14 +237,15 @@ for (const s of SOUNDS) {
   console.log(`[wav] ${s.name}: ${(pcm.length / SR).toFixed(3)}s first=${head} last=${tail}`);
   if (!ffmpeg) continue;
   mkdirSync(OUT_DIR, { recursive: true });
-  const mp3Path = path.join(OUT_DIR, `${s.name}.mp3`);
+  const file = s.file ?? `${s.name}.mp3`;
+  const mp3Path = path.join(OUT_DIR, file);
   const enc = spawnSync(ffmpeg, ['-v', 'error', '-y', '-i', wavPath, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
     '-codec:a', 'libmp3lame', '-b:a', `${BITRATE}k`, '-ac', '1', '-ar', String(SR), mp3Path], { encoding: 'utf8' });
   if (enc.status !== 0) throw new Error(`encode failed: ${s.name}\n${enc.stderr}`);
   const bytes = readFileSync(mp3Path);
   const st = decodeStats(ffmpeg, mp3Path);
   console.log(`[mp3] ${s.name}: ${bytes.length}B ${st.durationSec}s peak=${st.peakDbfs}dBFS first=${st.first} last=${st.last}`);
-  entries.push({ name: s.name, title: s.title, file: `${s.name}.mp3`, description: s.description, durationSec: st.durationSec, peakDbfs: st.peakDbfs,
+  entries.push({ name: s.name, title: s.title, file, description: s.description, durationSec: st.durationSec, peakDbfs: st.peakDbfs,
     bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
 }
 if (ffmpeg) {

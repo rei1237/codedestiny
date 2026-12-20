@@ -4,7 +4,7 @@
   "generator": "scripts/synth-moonlit-sfx.mjs",
   "license": "CC0-1.0 (self-synthesized by scripts/synth-moonlit-sfx.mjs)",
   "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-  "generated": "2026-11-22",
+  "generated": "2026-12-20",
   "description": "Original sound effects synthesized from pure JS DSP (no external recordings, no paid APIs). Deterministic seeds.",
   "format": {
     "codec": "MP3",
@@ -46,12 +46,12 @@
     {
       "name": "lantern",
       "title": "연등 떠오름",
-      "file": "lantern.mp3",
-      "description": "Lantern rising: airy C-major pad gliding up three semitones with ascending pentatonic sparkles.",
-      "durationSec": 2.7,
-      "peakDbfs": -3.39,
-      "bytes": 33247,
-      "sha256": "9aabf3584c6586b4760812abfed5452d421a204585292559bc4a18821f69d3d7"
+      "file": "moonwish.mp3",
+      "description": "Moonlit wish: soft glass bells over warm open fifths with a fading halo of reflections.",
+      "durationSec": 3.2,
+      "peakDbfs": -3.45,
+      "bytes": 39203,
+      "sha256": "054bd0ad48c51848a9542daf53a8bf8543263ecfcb1aff12eb1cda0366446c3f"
     }
   ]
 }
