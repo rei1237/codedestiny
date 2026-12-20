@@ -8,6 +8,7 @@ import { brandCopy } from "../lib/seo/brand-copy.mjs";
 import { BRAND_FACTS } from "../lib/brand/brand-facts.mjs";
 import { FOOTER_BYLINE, FOOTER_LINKS, FOOTER_NOTICE, FOOTER_TRUST_LINKS } from "../lib/brand/site-footer";
 import { BUSINESS_IDENTITY } from "../lib/site-policy-config";
+import BrandFriends from './components/BrandFriends';
 import LegacyHomeEntry from "./components/LegacyHomeEntry";
 import { HOME_QUICK_LINKS } from "../lib/seo/home-discovery.mjs";
 import HomeAccountEntry from "./components/HomeAccountEntry";
@@ -186,8 +187,9 @@ export default function HomePage() {
 
       {/* 2026-12-15 웹 푸터: 누가 만드는지(브랜드·대표) → 세 묶음 링크(세로 목록) → 사업자 정보 표 → 고지. 앱 순서는 그대로다. */}
       <footer className={`${styles.footer}${IS_APP_BUILD ? "" : ` ${styles.webFooter}`}`}>
+        {IS_APP_BUILD && <p className={styles.appBrand}><BrandFriends />{service.name}</p>}
         {!IS_APP_BUILD && <div className={styles.footBrand}>
-          <p className={styles.footName}><span className={styles.footSeals} aria-hidden="true"><span>蓮</span><span>月</span></span>{service.name}</p>
+          <p className={styles.footName}><BrandFriends />{service.name}</p>
           <p className={styles.footSpaces} suppressHydrationWarning data-cd-copy="home.footer.worlds">연이의 꽃정원 · 영냥이의 점술방</p>
           <p className={styles.byline}><Link prefetch={false} href="/about/#author">{FOOTER_BYLINE}</Link></p>
         </div>}

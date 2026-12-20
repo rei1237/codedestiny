@@ -439,9 +439,13 @@
 .webFooter::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); border-top: 1px solid var(--wf-line); background: var(--hm-night); }
 .footBrand { display: grid; gap: 4px; padding-block: 32px 22px; border-bottom: 1px solid var(--wf-line); }
 .footName { display: flex; align-items: center; gap: 12px; font: 400 1.5rem/1.3 var(--font-display); color: var(--wf-ink); }
-.footSeals { display: inline-flex; gap: 4px; }
-.footSeals span { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--wf-rose); border-radius: 50%; color: var(--wf-rose); font: 400 14px/1 var(--font-display); }
-.footSeals span + span { border-color: var(--wf-gold); color: var(--wf-gold); }
+.appBrand { display:flex; gap:12px; align-items:center; justify-content:center; font-size:1.25rem; font-weight:750; }
+.footBrand .footName { --friend-size:56px; letter-spacing:-.03em; }
+.footBrand .footSpaces { margin-top:6px; }
+@media(max-width:659px) {
+  .footBrand { text-align:center; justify-items:center; }
+  .footBrand .footName { flex-direction:column; gap:8px; }
+}
 .footSpaces { color: var(--wf-muted); font-size: .9375rem; }
 .webFooter .byline { margin: 6px 0 0 !important; font-size: .9375rem; color: var(--wf-gold); }
 .webFooter .byline a { min-height: 44px; text-decoration: underline; text-decoration-color: var(--wf-line); text-underline-offset: .3em; }
@@ -498,6 +502,8 @@
 }
 
 .page.discovery {
+  /* Use the platform UI font for dense catalog text. Keep the illustrated title face. */
+  --font-body: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --hm-gutter: clamp(16px,4vw,28px);
   padding-bottom: calc(84px + 2rem + env(safe-area-inset-bottom,0px));
 }

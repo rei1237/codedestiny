@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BrandFriends from "./BrandFriends";
 import HelpDesk from "./HelpDesk";
 import styles from "./SiteFooterHub.module.css";
 import { BUSINESS_IDENTITY } from "../../lib/site-policy-config";
@@ -161,7 +161,7 @@ export default function SiteFooterHub() {
       <div className={styles.sfhShell}>
         <p className={styles.sfhByline}>
           <a href="/about/#author">
-            <Image src="/icons/moonlight-garden-v1-512.webp" alt="" width={512} height={512} sizes="28px" />
+            <BrandFriends yeoni="/icons/moonlight-garden-v1-512.webp" />
             <span><strong>꿀꿀 운세</strong> — <span data-cd-trans="footer.byline">{FOOTER_BYLINE}</span></span>
           </a>
         </p>

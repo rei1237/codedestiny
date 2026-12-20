@@ -1,4 +1,4 @@
-import Image from "next/image";
+import BrandFriends from "./BrandFriends";
 import { INTRO_LOCALES, INTRO_TOPICS, FEATURE_INTRODUCTIONS } from "../../lib/i18n/feature-introductions.mjs";
 import { getLocalizedPublicHref } from "../../lib/i18n/routes";
 import styles from "./SiteFooterHub.module.css";
@@ -89,7 +89,7 @@ export default function LocaleFooterHub({ locale }) {
       <div className={styles.sfhShell}>
         <p className={styles.sfhByline}>
           <a href={getLocalizedPublicHref("/about/", locale)}>
-            <Image src="/icons/moonlight-garden-v1-512.webp" alt="" width={512} height={512} sizes="28px" />
+            <BrandFriends yeoni="/icons/moonlight-garden-v1-512.webp" />
             <span><strong>꿀꿀 운세</strong> — {copy.byline}</span>
           </a>
         </p>

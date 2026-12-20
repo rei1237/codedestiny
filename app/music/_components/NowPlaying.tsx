@@ -1,10 +1,10 @@
 "use client";
 
-import { forwardRef, memo, useEffect, useRef, useState } from "react";
+import { forwardRef, memo, useRef } from "react";
 import type { Track } from "../_data/musicManifest";
 import type { MusicPlayerStatus, RepeatMode } from "../_hooks/useMusicPlayer";
 import type { MusicCopy } from "../_lib/musicCopy";
-import { buildCoverSrc } from "../_lib/musicFormat";
+import { MusicCover } from "./MusicCover";
 import styles from "../music-lounge.module.css";
 import {
   ChevronDownIcon,
@@ -55,35 +55,9 @@ export type NowPlayingProps = {
   onDownload: () => void;
 };
 
-// 커버 슬롯은 항상 같은 크기(CLS 0). 리사이즈 URL 실패 → 원본 → 글리프 순으로 물러난다.
-function Cover({ coverUrl, onOpen, openLabel }: { coverUrl: string; onOpen: () => void; openLabel: string }) {
-  const [stage, setStage] = useState<0 | 1 | 2>(0);
-  useEffect(() => { setStage(0); }, [coverUrl]);
-
-  const src = stage === 0 ? buildCoverSrc(coverUrl) : stage === 1 ? coverUrl : "";
-  if (!src) {
-    return <span className={styles.cover} data-empty="true" aria-hidden="true">🌙</span>;
-  }
-  return (
-    <button type="button" className={styles.coverButton} onClick={onOpen} aria-label={openLabel} aria-haspopup="dialog">
-      <img
-        className={styles.cover}
-        src={src}
-        alt=""
-        width={144}
-        height={144}
-        decoding="async"
-        fetchPriority="high"
-        onError={() => setStage((current) => (current === 0 ? 1 : 2))}
-      />
-    </button>
-  );
-}
-
 export const NowPlaying = memo(forwardRef<HTMLElement, NowPlayingProps>(function NowPlaying(props, ref) {
   const { copy, track } = props;
   const coverDialogRef = useRef<HTMLDialogElement>(null);
-  const [fullCoverStage, setFullCoverStage] = useState<0 | 1>(0);
   const isLockedPreview = Boolean(track) && !props.hasFullAccess && track?.accessTier === "locked_preview";
   const statusLabel = props.status === "loading"
     ? copy.statusLoading
@@ -96,14 +70,13 @@ export const NowPlaying = memo(forwardRef<HTMLElement, NowPlayingProps>(function
   return (
     <section ref={ref} className={styles.now} aria-label={copy.playerAria}>
       <div className={styles.nowTop}>
-        <Cover
-          coverUrl={props.coverUrl}
-          openLabel={copy.viewCover(track?.title || "")}
-          onOpen={() => {
-            setFullCoverStage(0);
-            coverDialogRef.current?.showModal();
-          }}
-        />
+        {track && props.coverUrl ? (
+          <button type="button" className={styles.coverButton} onClick={() => coverDialogRef.current?.showModal()}
+            aria-label={copy.viewCover(track.title)} aria-haspopup="dialog">
+            <MusicCover className={styles.cover} coverUrl={props.coverUrl} localCover={track.coverUrl}
+              alt="" width={144} height={144} fetchPriority="high" />
+          </button>
+        ) : <span className={styles.cover} data-empty="true" aria-hidden="true">🌙</span>}
         <div className={styles.nowMeta}>
           <p className={styles.nowTitle}>{track?.title || "—"}</p>
           <p className={styles.nowArtist}>{track?.artistName || ""}</p>
@@ -122,12 +95,13 @@ export const NowPlaying = memo(forwardRef<HTMLElement, NowPlayingProps>(function
               {copy.close}
             </button>
           </div>
-          <img
+          <MusicCover
             className={styles.coverLarge}
-            src={fullCoverStage === 0 ? buildCoverSrc(props.coverUrl, 720) : props.coverUrl}
+            coverUrl={props.coverUrl}
+            localCover={track.coverUrl}
+            resizeWidth={720}
+            loading="lazy"
             alt={`${track.title} — ${track.artistName}`}
-            decoding="async"
-            onError={() => setFullCoverStage(1)}
           />
         </dialog>
       ) : null}

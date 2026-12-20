@@ -8,6 +8,7 @@ import copy from '@/public/i18n/ko/catalog.json';
 import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '../_lib/auth-store';
+import ExploreArtwork from './ExploreArtwork';
 import FortuneCard from './FortuneCard';
 import ExploreNav from './ExploreNav';
 import s from './ExploreHome.module.css';
@@ -20,14 +21,14 @@ function Copy({ name }) {
   const id = 'home.explore.' + name;
   return <span data-cd-copy={id} suppressHydrationWarning>{homeDrawText(id)}</span>;
 }
-function Tiles({ items, recommended = false }) {
-  return <div className={s.grid}>{items.map(item => <FortuneCard key={item.id} item={item} recommended={recommended}/>)}</div>;
+function Tiles({ items, recommended = false, onHome = false }) {
+  return <div className={s.grid}>{items.map(item => <FortuneCard key={item.id} item={item} onHome={onHome} recommended={recommended}/>)}</div>;
 }
 function Section({ title, items, more, recommended }) {
   if (!items.length) return null;
   return <section className={s.section}>
     <div className={s.heading}><h2>{title}</h2>{more && <button type="button" onClick={more}>전체 보기 <ChevronRight size={16}/></button>}</div>
-    <Tiles items={items} recommended={recommended}/>
+    <Tiles items={items} recommended={recommended} onHome/>
   </section>;
 }
 
@@ -123,13 +124,22 @@ export default function ExploreHome({ children }) {
       {all && <>
         {owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
         <a className={s.banner} aria-label="오늘의 운세 무료로 보기" href={byId('daily-fortune').href}>
-          <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src="/images/home/illustrated/moon-book.webp" fetchPriority="high" alt="" onError={e=>{e.currentTarget.hidden=true;}} onLoad={e=>{e.currentTarget.hidden=false;}}/>
+          <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src="/images/home/illustrated/moon-book.webp"
+            srcSet="/images/home/explore-v1/moon-book.webp 828w, /images/home/illustrated/moon-book.webp 1440w"
+            sizes="(max-width: 899px) 92vw, 740px" fetchPriority="high" alt="" onError={e=>{
+              const img=e.currentTarget;
+              const original='/images/home/illustrated/moon-book.webp';
+              if (img.hasAttribute('srcset') || img.getAttribute('src')!==original) {
+                img.removeAttribute('srcset');
+                img.src=original;
+              } else img.hidden=true;
+            }} onLoad={e=>{e.currentTarget.hidden=false;}}/>
           <h1><Copy name="title"/></h1>
           <span><Copy name="start"/> <ChevronRight size={15}/></span>
         </a>
         <div className={s.quick}>{shortcuts.map(([id,label])=>
           <a key={id} href={id==='ask'?ASK_HREF:byId(id).href}>
-            <img alt="" width="52" height="52" src={id==='ask'?'/assets/yeongnyangi/original/avatar.webp':byId(id).image}/>{label}
+            <ExploreArtwork width="52" height="52" decoding="async" src={id==='ask'?'/assets/yeongnyangi/original/avatar.webp':byId(id).image}/>{label}
           </a>)}</div>
         <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.hash='search';}}/>
         <Section title="무료 운세" items={pick(['dream','tarot-reunion','career-style','animal-destiny']).filter(i=>i.free)} more={()=>choose('free')}/>
