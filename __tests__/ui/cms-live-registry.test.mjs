@@ -135,6 +135,7 @@ test("웹툰 소개 원본과 화면 기본값이 일치한다", () => {
   for (const [id, row] of Object.entries(masterEpisodes)) {
     const key = "episode." + id + ".";
     for (const name of ["title","name","summary"]) assert.equal(liveFields[key + name].base, row[name]);
+    assert.equal(liveFields[key + "question"].base, "“" + row.question + "”");
     assert.equal(liveFields[key + "cover"].base, row.cover.src);
   }
   const files = ["live-registry", "live-pages", "live-catalog"].map(n => source("lib/cms/" + n + ".mjs"));

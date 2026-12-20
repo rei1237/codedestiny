@@ -39,7 +39,7 @@ for (const mode of ['production','private-simulation','toss-offline']) test('web
  }
 });
 
-test('22 master episodes have 182 independent cuts and 22 covers with accessible text',()=>{
+test('22 master episodes have 194 independent cuts and 22 covers with accessible text',()=>{
  const ids=[...homeStories.map(s=>s.id),'basic-saju','basic-tarot','basic-ziwei','basic-sukuyo','basic-astrology','basic-vedic','neo-education','yeoni-beauty'];
  assert.equal(ids.length,22);
  assert.deepEqual(Object.keys(masterEpisodes).sort(),ids.sort());
@@ -47,6 +47,7 @@ test('22 master episodes have 182 independent cuts and 22 covers with accessible
  for(const [id,story] of Object.entries(masterEpisodes)){
   assert.ok(story.name && story.title && story.summary,id);
   assert.ok(story.cuts.length>=6,id);
+  if(id.startsWith('basic-'))assert.equal(story.cuts.length,8,id);
   if(id==='heukwol')assert.equal(story.cuts.length,16);
   for(const [index,art] of [story.cover,...story.cuts].entries()){
    assert.equal(art.src,'/images/master-episodes/'+id+'/'+(index?String(index).padStart(2,'0'):'cover')+'.webp');
@@ -55,7 +56,7 @@ test('22 master episodes have 182 independent cuts and 22 covers with accessible
    if(index)for(const line of art.lines)assert.ok(typeof line.speaker==='string'&&line.text.trim(),art.src);
   }
  }
- assert.equal(paths.size,22+182);
+ assert.equal(paths.size,22+194);
 });
 
 test('every master episode image is present for release and offline simulation',async()=>{
