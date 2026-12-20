@@ -51,5 +51,5 @@ export async function closeOperatorSession(env, payload) {
 }
 export async function operatorHistory(env) {
   await connectDb(env);
-  return AdminAuditLog.find({}).sort({createdAt:-1}).limit(100).select('action createdAt outcome actorUserId -_id').lean();
+  return AdminAuditLog.find({createdAt:{$lte:new Date()}}).sort({createdAt:-1}).limit(100).select('action createdAt outcome actorUserId -_id').lean();
 }

@@ -82,3 +82,27 @@ test('single secret grants survive reauthentication, never an expired cookie or 
   expect((await call('result-review',fresh,null,{...bundled,RESULT_REVIEW_ENABLED:'0'})).status).toBe(403);
   expect((await call('session/logout',fresh,{},bundled)).status).toBe(200);
 },30000);
+
+test('activity feed has an indexed upper bound, is private and excludes event metadata',async()=>{
+  const {AdminAuditLog}=await import('../../worker/lib/models.js');
+  const query={sort:jest.fn().mockReturnThis(),limit:jest.fn().mockReturnThis(),select:jest.fn().mockReturnThis(),lean:async()=>[]};
+  const read=jest.spyOn(AdminAuditLog,'find').mockReturnValue(query);
+  try {
+    const login=await call('entry/password','',{password});
+    const cookie=login.headers.get('set-cookie');
+    const res=await call('session/audit',cookie);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect(read).toHaveBeenCalledWith({createdAt:{$lte:expect.any(Date)}});
+    expect(query.sort).toHaveBeenCalledWith({createdAt:-1});
+    expect(query.limit).toHaveBeenCalledWith(100);
+    expect(query.select).toHaveBeenCalledWith('action createdAt outcome actorUserId -_id');
+    expect((await call('session/audit',cookie,null,{...env,RESULT_REVIEW_ADMIN_IDS:''})).status).toBe(403);
+    await call('session/logout',cookie,{});
+    const unbound=await call('entry/password','',{password},{...env,ADMIN_OWNER_EMAIL:''});
+    expect(unbound.status).toBe(200);
+    // A legacy cookie carries no named identity. The audit route requires a new login.
+    expect((await call('session/audit',unbound.headers.get('set-cookie'))).status).toBe(401);
+    expect(read).toHaveBeenCalledTimes(1);
+  } finally {read.mockRestore();}
+},30000);
