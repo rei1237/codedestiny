@@ -27,17 +27,29 @@ test('타로와 꿈해몽 딥링크는 터치 전에 해당 서비스 스타일�
   }
 });
 
-test('가디언 바로가기는 원래 상품 안내만 한 번 연다', () => {
+for (const action of ['openSajuGuardianPage','openOlympusOracleModal']) {
+test(action + ' 바로가기는 원래 상품 안내만 한 번 연다', () => {
   const tile = {};
   let listener;
   let calls = 0;
-  const document = {querySelector:()=>tile, addEventListener:(name, cb)=>{listener=cb;}};
+  const document = {
+    querySelector:selector=>{
+      assert.equal(selector,'button[data-action="'+action+'"]');
+      return tile;
+    },
+    addEventListener:(name, cb)=>{listener=cb;},
+  };
   const window = { _cdOpenTilePreview(node) { assert.equal(node,tile); calls++; return true; } };
-  runInNewContext(inline('guardian-entry-preview'), {window, document, URLSearchParams, location:{search:'?action=openSajuGuardianPage'}});
+  runInNewContext(inline('guardian-entry-preview'), {window, document, URLSearchParams, location:{search:'?action='+action}});
   listener();
   listener();
   assert.equal(calls,1);
-  assert.equal(window.__cdRouteActionHandled,'openSajuGuardianPage');
+  assert.equal(window.__cdRouteActionHandled,action);
+});
+}
+
+test('다른 action은 상품 안내로 가로채지 않는다', () => {
+  runInNewContext(inline('guardian-entry-preview'), {URLSearchParams,location:{search:'?action=other'}});
 });
 
 test('무료 열람은 완료 알림 없이 닫고 실제 구매와 다른 요청의 상태를 보존한다', () => {
