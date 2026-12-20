@@ -366,3 +366,4 @@ html.neo-mode .saju-entry-card--fusion .cd-concern__fusion a {
   #dreamInputScreen .dream-card-count-control { gap:4px; }
   #kemetSearchBox { padding-inline:12px; }
 }
+#dreamModalOverlay .dream-ledger-hero :is(.dream-ledger-kicker,h2) { padding-inline:48px; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }

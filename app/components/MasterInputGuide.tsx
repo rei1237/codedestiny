@@ -29,7 +29,6 @@ const guides: Record<string, [string, string, ...Face[]]> = {
   vedic: ['윤달', '태어난 시각과 장소를 알려주시면 인도 점성술로 시기를 짚어볼게요.', 'yun'],
   ziwei: ['무성', '명반을 펼치기 전에 태어난 날짜와 시각을 확인해 주세요.', 'musung'],
   karma: ['네오 · 서한비', '비슷한 선택을 반복하게 되는 이유, 함께 짚어볼까요?', 'neo','hanbi'],
-  sukuyo: ['서한비', '두 사람의 생일로 서로 편안한 거리를 살펴볼게요.', 'hanbi'],
 };
 
 export default function MasterInputGuide({ service, image, topicId }: { service: string; image?: string; topicId?: keyof typeof exploreTopics }) {

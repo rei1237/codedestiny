@@ -1985,6 +1985,21 @@
 
 /* ── 두 카드 대비 입력 구조 ─────────────────────────────── */
 
+.screen[data-character="hanbi"] .panelHeader:has(+ .duoGrid) h2 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  line-height:1.45;
+  text-wrap:balance;
+}
+.screen[data-character="hanbi"] .panelHeader:has(+ .duoGrid) h2::before {
+  content:"";
+  flex:0 0 52px;
+  height:52px;
+  border-radius:50%;
+  background:#f6e3db url('/images/master-profiles/avatars/hanbi.webp') center/cover;
+  box-shadow:0 0 0 2px #fff0df,0 5px 12px #563a711c;
+}
 .duoGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
