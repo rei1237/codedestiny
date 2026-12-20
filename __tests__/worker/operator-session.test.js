@@ -28,7 +28,7 @@ const {User,AdminAuditLog}=await import('../../worker/lib/models.js');
   jest.spyOn(User,'findOne').mockImplementation(filter=>({select:()=>({lean:async()=>
     active && filter.email==='owner@example.test' && filter.status==='active' && filter.withdrawnAt===null?{_id:id}:null})}));
   jest.spyOn(AdminAuditLog,'create').mockResolvedValue({});
-});
+},60000);
 afterAll(()=>{jest.restoreAllMocks();db.mongoose.connection.db=undefined;});
 test('password login, server identity, recheck after reload, revoked grant, session expiration and logout',async()=>{
   const login=await call('entry/password','',{password});

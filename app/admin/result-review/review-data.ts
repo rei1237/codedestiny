@@ -14,6 +14,7 @@ export type SearchPage = {
   services:string[]; masters:string[]; truncated:boolean;
 };
 export type Statement = Purchase & {
+  version:string;
   chapters:Chapter[]|null; reason?:string;
   checks:{title:string;status:string;issues:string[]}[];
   timeline:{at:string;action:string}[]; notes:{at:string;text:string}[];

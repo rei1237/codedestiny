@@ -49,9 +49,9 @@ function CustomerNotice({row,ask}:{row:Statement;ask:(change:Change)=>void}) {
   </section>;
 }
 
-export default function PurchaseDetail({id,close}:{id:string;close:()=>void}) {
+export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=>void;showIssue:boolean}) {
   const {data:row,error,retry} = useReviewData<Statement>("/purchase?"+new URLSearchParams({id}));
-  const [tab,select] = useState(0);
+  const [tab,select] = useState(showIssue ? 3 : 0);
   const session = useAdminSession();
   const review = session?.permissions.includes("results.review");
   const recovery = session?.permissions.includes("results.recover");
@@ -77,7 +77,7 @@ export default function PurchaseDetail({id,close}:{id:string;close:()=>void}) {
     const action = change?.type || "review";
     const body = change ? {id,action:change.action,confirm:true} : {id,status:status || row.review,note:note.trim()};
     try {
-      const response = await operatorRequest<{ok:boolean}>(reviewApi+"/"+action,undefined,body);
+      const response = await operatorRequest<{ok:boolean}>(reviewApi+"/"+action,undefined,{...body,version:row.version});
       if (!response.ok) {setFailure(500);return;}
       setMessage(change ? change.label+" 요청이 처리되었습니다. 처리 이력을 확인해 주세요." : "검수 내용을 저장했습니다.");
       if (!change) {setNote("");setStatus("");}
@@ -101,6 +101,10 @@ export default function PurchaseDetail({id,close}:{id:string;close:()=>void}) {
           <p>{formatDate(row.paidAt)} · {cost(row)} · {row.customer}</p>
           <p className="text-sm">주문번호 {row.orderId || "기록 없음"}</p>
           <PurchaseState row={row}/>
+          {tab!==3 && row.issues?.length>0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-400/5 p-3">
+            <p className="text-sm text-[var(--cd-adm-warn-ink)]">{row.issues.join(" · ")}</p>
+            <button className={adminButton()} onClick={()=>select(3)}>원인과 복구 방법 보기</button>
+          </div>}
           <details>
             <summary className="cursor-pointer py-3">상담 신청 정보와 구매 옵션</summary>
             <p>담당 마스터 · {row.master || "미확인"}</p>
@@ -116,6 +120,7 @@ export default function PurchaseDetail({id,close}:{id:string;close:()=>void}) {
         <section aria-label={tabs[tab]} className="space-y-4">
           {tab<2 && <Reading row={row} preview={tab===0}/>}
           {tab===2 && (row.checks?.length ? <>
+            {review && <button className={adminButton()} onClick={()=>select(5)}>검수 상태와 메모 남기기</button>}
             <p>전체 {row.checks.length}개 항목 중 {row.checks.filter(c=>c.status==="정상").length}개 정상</p>
             <ol className="divide-y divide-white/10">{row.checks.map((check,i)=><li key={i} className="py-3">
               <strong>{i+1}. {check.title} · {check.status}</strong>
@@ -123,13 +128,15 @@ export default function PurchaseDetail({id,close}:{id:string;close:()=>void}) {
             </li>)}</ol>
           </> : <p>확인 가능한 챕터 구성이 없습니다.</p>)}
           {tab===3 && <>
-            <h2 className="font-semibold">생성 및 제공 상태</h2>
-            <ul>{row.issues?.map((item,i)=><li key={i}>{item}</li>)}</ul>
+            <h2 className="text-lg font-semibold">생성 및 제공 상태</h2>
+            {row.issues?.length>0 && <ul className="rounded-lg bg-amber-400/5 p-3 text-[var(--cd-adm-warn-ink)]">{row.issues.map((item,i)=><li key={i}>{item}</li>)}</ul>}
+            {recovery && row.actions?.length>0 && <p>구매자와 주문번호가 맞는지 먼저 확인하세요. 아래 작업을 선택하면 변경 내용을 미리 볼 수 있습니다.</p>}
             {recovery && <div className="flex flex-wrap gap-2">
               {row.actions?.map(action=><button className={adminButton("warn")} disabled={busy || failure!=null}
                 key={action.id} onClick={()=>ask({type:"recover",action:action.id,label:action.label,impact:action.impact})}>{action.label}</button>)}
             </div>}
             {recovery && !row.actions?.length && <p>현재 실행할 수 있는 복구 작업이 없습니다.</p>}
+            {review && <button className={adminButton()} onClick={()=>select(5)}>검수 상태와 메모 남기기</button>}
             {recovery && failure==null && !busy && <CustomerNotice row={row} ask={ask}/>}
           </>}
           {tab===4 && (row.timeline?.length ? <ol className="divide-y divide-white/10">

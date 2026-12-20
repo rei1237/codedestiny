@@ -1,3 +1,4 @@
+import { fundingEvidence, accessProof, revokedBatch, resultIdentity } from './review-evidence.js';
 import {createHash} from 'node:crypto';
 import mongoose from 'mongoose';
 import * as models from './models.js';
@@ -58,20 +59,22 @@ export function normalizePurchase(kind, r) {
   const id = kind+':'+r._id;
   const orderId = safeKey(r.merchantUid || r.metadata?.orderId || r._id);
   const amount = kind === 'pay' ? r.paymentAmount : kind === 'toss' ? r.approvedPriceKRW : null;
+  const derivedKey = !requestId ? null : channel === 'narrative' ? 'paid-narrative:'+hash([userId,canonicalPaidIntentFeatureKey(key),requestId])
+    : key === 'palm-reading-general' ? 'palm-analysis:'+hash([userId,requestId]) : null;
   return {kind,id,source,orderId,service,featureKey:key,userId,master,method,payment,requestId,delivery,
+    receiptId:String(r._id),merchantUid:r.merchantUid,transactionId:r.impUid,executionId:r.executionId,derivedKey,
     date:r.paidAt || r.verifiedAt || r.createdAt, dispatch:r.consultationDispatch?.state,
     amount:Number.isFinite(amount) ? amount : null,
     preparedId:channel === 'prepared' && requestId ? hash([userId,key,requestId]) : null,
     evidence:[r._id,r.merchantUid,r.impUid,requestId,r.reportId,r.sessionId,r.executionId,
       ...(/^(yn|fc)-[a-f0-9]{64}$/.test(requestId) ? [requestId.slice(3)] : []),
-      ...(channel === 'narrative' && requestId ? ['paid-narrative:'+hash([userId,canonicalPaidIntentFeatureKey(key),requestId])] : []),
-      ...(key === 'palm-reading-general' && requestId ? ['palm-analysis:'+hash([userId,requestId])] : [])
+      derivedKey
     ].filter(Boolean).map(String)};
 }
 
 const paths = ['_id','id','idempotencyKey','requestId','orderId','paymentId','merchantUid','resultId','executionId','executionKey','sessionId',
   'billingRequestId','transactionId','deliveryRequestId','sourceTransactionId','passEvidenceId','moonstoneLedgerId','paymentClaimOrderId',
-  'perUseEvidenceId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access.purchaseId','llmMeta.access.evidenceId','payment.requestId','payment.paymentId'];
+  'perUseEvidenceId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access.purchaseId','llmMeta.access.evidenceId','llmMeta.access.paymentId','attemptId','reportId','purchaseId','payment.requestId','payment.paymentId'];
 const field = (r,path) => path.split('.').reduce((a,k)=>a?.[k],r);
 const size = path => ({$cond:[{$isArray:'$'+path},{$size:'$'+path},0]});
 const has = path => ({$not:[{$in:[{$type:'$'+path},['missing','null']]}]});
@@ -106,23 +109,18 @@ const ids = strings => [...strings,...strings.map(oid).filter(Boolean)];
 
 export function matchRow(p, rows, prepared) {
   const strong = prepared?.resultRecordId;
-  const provesOrder = row => {
-    if (p.kind === 'pay' && row.paymentId && !p.evidence.includes(String(row.paymentId))) return false;
-    if (p.kind === 'toss' && row.paymentClaimOrderId && row.paymentClaimOrderId !== p.orderId) return false;
-    if (p.kind === 'pass' && row.passEvidenceId && !p.evidence.includes(String(row.passEvidenceId))) return false;
-    if (p.kind === 'moon' && row.moonstoneLedgerId && !p.evidence.includes(String(row.moonstoneLedgerId))) return false;
-    return true;
-  };
   const candidates = rows.filter(row=>paths.some(k=>{
     const token = String(field(row,k) || '');
     return token && (p.evidence.includes(token) || strong && k === p.source.idField && token === strong);
   }));
-  const valid = candidates.filter(row=> provesOrder(row) && String(row.userId) === p.userId &&
+  const valid = candidates.filter(row=> fundingEvidence(p,row,prepared) &&
     (!(row.featureKey || row.featureId) || canonicalPaidIntentFeatureKey(row.featureKey || row.featureId) === canonicalPaidIntentFeatureKey(p.featureKey)) &&
     (!strong || String(row[p.source.idField]) === strong) &&
     (p.source.id !== 'yn' || !row.persona) &&
     (p.source.id !== 'codex' || (row.mode === 'compat') === (p.featureKey === 'master-love-codex-compat')) &&
     (p.source.id !== 'life-book' || (row.consultationType === 'lifeFortune' || row.llmMeta?.input?.consultationType === 'lifeFortune') === (p.featureKey === 'life-fortune-ai-consultation')));
+  if (valid.length && candidates.some(row=>row !== valid[0] && String(row.userId) === p.userId &&
+      (p.requestId && [row.requestId,row.idempotencyKey].includes(p.requestId) || p.orderId === row.orderId))) return {conflict:'동일 구매에 결과 여러 건 연결'};
   if (valid.length > 1) return {conflict:'동일 구매에 결과 여러 건 연결'};
   if (!valid.length && candidates.length) return {conflict:'소유자·서비스·결과 연결 불일치 의심'};
   return {row:valid[0]};
@@ -161,7 +159,7 @@ async function enrich(db, purchases, detail) {
   const preparedIds = values(purchases.map(p=>p.preparedId));
   const users = byId(await read(db,collection('User'),{_id:{$in:userIds}},detail ? {_id:1,status:1,withdrawnAt:1,email:1} : {_id:1,status:1,withdrawnAt:1}));
   const review = byId(await read(db,'result_review_cases',{_id:{$in:purchases.map(p=>p.id)}},
-    detail ? keys('status events mail recovery') : keys('status')));
+    detail ? keys('status events mail recovery revision updatedAt reviewedIdentity') : keys('status recovery.resultId reviewedIdentity')));
   const prep = preparedIds.length ? byId(await read(db,'ggul_prepared_deliveries',{_id:{$in:preparedIds}},
     keys('userId featureKey requestId state service resultRecordId createdAt updatedAt admittedAt'))) : new Map();
   const linked = new Map(), groups = new Map();
@@ -179,26 +177,30 @@ async function enrich(db, purchases, detail) {
   const jobs = byId(await read(db,'ggul_delivery_jobs',{_id:{$in:values(matches.map(m=>m.jobId))}},
     keys('service userId recordId status code stalls mail.sentAt mail.skipped mail.leaseUntil leaseUntil queuedUntil updatedAt createdAt lastProgressAt completedAt expiresAt')));
   const rights = await read(db,'payment_entitlements',{orderId:{$in:purchases.filter(p=>p.kind==='pay').map(p=>p.orderId)}},
-    keys('userId featureKey orderId status'));
+    keys('userId featureKey orderId status expiresAt'));
+  const blocked = await revokedBatch(db,matches);
   return matches.map(m=>{
     const p = m.purchase;
     const job = jobs.get(m.jobId);
     if (job && job.userId === p.userId && job.service === p.delivery && job.recordId === m.recordId) m.job = job;
-    const right = rights.find(r=>r.orderId === p.orderId && r.userId === p.userId && r.featureKey === p.featureKey);
+    const grants = rights.filter(r=>r.orderId === p.orderId);
+    const right = grants.find(r=>String(r.userId) === p.userId && r.featureKey === p.featureKey);
+    if (p.kind === 'pay' && grants.length && (grants.length !== 1 || !right)) m.conflict = '이용 권한 소유자·서비스 확인 필요';
+    if (blocked.has(p.id)) m.conflict = '구매 취소 또는 이용 권한 회수 확인';
     m.user = users.get(p.userId);
     if (m.user?.status && m.user.status !== 'active') m.user = null;
     m.review = review.get(p.id);
-    m.accessEvidence = !!(m.row && right?.status !== 'refunded' &&
-      (right?.status === 'granted' || m.source.id === 'yn' && m.row.state === 'COMPLETED' ||
-        ['paid','pass','monthly_credit','membership_credit','subscription','toss'].includes(m.row.accessType)));
-    if (m.source.id === 'yn') {
-      m.accessEvidence = !!(m.row && !['ACCOUNT_FREE_TRIAL'].includes(m.row.accessMethod) &&
-        !['admin','honey'].includes(m.row.perUseSource) && ['paymentId','paymentClaimOrderId','passEvidenceId','perUseEvidenceId','moonstoneLedgerId']
-          .some(key=>m.row[key] && p.evidence.includes(String(m.row[key]))));
-    }
+    m.accessEvidence = accessProof(m,right);
     if (right?.status === 'refunded') m.conflict = '이용 권한 환불 확인';
     if (m.review?.recovery?.resultId && m.review.recovery.resultId !== String(m.row?._id)) m.conflict = '복구 대상 변경 확인';
-    return {...m,...assess(p,m)};
+    const result = {...m,...assess(p,m)};
+    if (['검수 완료','복구 완료'].includes(result.item.review) && m.review?.reviewedIdentity !== resultIdentity(result)) {
+      result.item.review = '추가 확인 필요';
+      result.item.issues.push('검수 후 결과 또는 이용 상태 변경');
+      result.flags.reviewed = result.flags.recovered = false;
+      result.flags.pending = true;
+    }
+    return result;
   });
 }
 

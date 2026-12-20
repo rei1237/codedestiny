@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import * as models from './models.js';
 import { mongoTransactionOptions } from './db.js';
 import { publicRetryState, reopenRetryableConsultation } from './paid-delivery-stuck.js';
+import { fundingEvidence, resultIdentity, revokedBatch, accessProof } from './review-evidence.js';
 import { reject } from './review-assessment.js';
 import { sendEmail } from './resend.js';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
@@ -28,7 +29,7 @@ export const pushEvent = event => ({events:{$each:[event],$slice:-200}});
 
 export function recoveryActions(m, queueReady, now=Date.now()) {
   const {user,row,job,purchase:p,source,prepared,review} = m;
-  if (!m.settled || m.revoked || m.conflict || !user || !row || !m.recordId ||
+  if (!m.settled || m.revoked || m.conflict || !user || !row || !m.recordId || !fundingEvidence(p,row,prepared)?.request ||
       !idle(job,now) || p.kind !== 'pay' || !row.updatedAt || !p.requestId || !source.model ||
       row.accessSource === 'toss' || row.llmMeta?.refundEligibleAt || row.llmMeta?.billingCleanupPending ||
       row.llmMeta?.deferredUsage || row.accessType !== 'paid' || !m.accessEvidence) return [];
@@ -56,7 +57,8 @@ export function communication(m) {
   if (!ready || !id) return {customerUrl:'',mailPreview:'',sendAllowed:false};
   const path = source.id === 'yn' ? '/yeongnyangi/result/?id='+encodeURIComponent(id) : savedRecordPath(source.id,id);
   const url = new URL(path,BRAND_FACTS.service.siteUrl).href;
-  const sendAllowed = !!(m.review?.status === '복구 완료' && m.review?.recovery && !m.review.mail &&
+  const sendAllowed = !!(m.item.review === '복구 완료' && m.review?.reviewedIdentity === resultIdentity(m) &&
+    m.review?.recovery?.resultId === m.item.resultId && !m.item.issues.length && !m.review.mail &&
     m.user?.email && !m.row.completionMailSentAt && !m.job?.mail?.sentAt && idle(m.job, Date.now()) &&
     (!m.job || m.job.mail?.skipped === 'operator_recovery'));
   return {customerUrl:url,mailPreview:'상담 결과를 다시 확인하실 수 있어요. 구매하신 계정으로 로그인한 뒤 아래 링크를 열어 주세요.\n\n'+url,sendAllowed};
@@ -77,18 +79,25 @@ export async function recover(connection,env,actor,m,action) {
       const uid = new mongoose.Types.ObjectId(p.userId);
       const valid = await db.collection(models.Payment.collection.collectionName).findOne({
         _id:new mongoose.Types.ObjectId(p.id.slice(4)),userId:uid,featureKey:p.featureKey,requestId:p.requestId,
+        merchantUid:p.merchantUid || null,purchaseType:{$ne:'GIFT'},'pricingSnapshot.fulfillmentType':{$ne:'service_pack'},
         status:{$in:['paid','success','fulfilled']},orderState:{$nin:['CANCELLED','PARTIAL_CANCELLED']},
         'pricingSnapshot.unlockRevoked':{$ne:true},'metadata.unlockRevoked':{$ne:true}
       },{projection:{_id:1},session});
       if (!valid || !await db.collection(models.User.collection.collectionName).findOne({_id:uid,status:'active',withdrawnAt:null},{projection:{_id:1},session})) reject(409);
       const col = db.collection(models[source.model].collection.collectionName);
       const identity = {_id:row._id,userId:row.userId,updatedAt:row.updatedAt,status:row.status,deletedAt:null,revokedAt:null};
-      const fresh = await col.findOne(identity,{session,...(reset ? {} : {projection:{_id:1}})});
-      if (!fresh) reject(409);
+      const fresh = await col.findOne(identity,{session,...(reset ? {} : {projection:{userId:1,accessType:1,paymentId:1,idempotencyKey:1,requestId:1,orderId:1,
+        merchantUid:1,[source.idField]:1,'llmMeta.requestId':1,'llmMeta.access.paymentId':1,'metadata.accessEntitlementId':1}})});
+      if (!fresh || !fundingEvidence(p,fresh,prepared)?.request || fresh.accessType !== 'paid') reject(409);
+      const rights = await db.collection('payment_entitlements').find({orderId:p.orderId},
+        {session,projection:{userId:1,featureKey:1,status:1,expiresAt:1}}).limit(2).toArray();
+      if (rights.length > 1 || rights.some(r=>String(r.userId)!==p.userId || r.featureKey!==p.featureKey) ||
+          !accessProof({...m,row:fresh},rights[0]) || (await revokedBatch(db,[m],session)).has(p.id)) reject(409);
       const evt = caseEvent(actor,selected.label,'',now);
       const recovery = {action,key,resultId:String(row._id),at:now};
       const cases = db.collection('result_review_cases');
-      const previous = await cases.findOne({_id:p.id},{session,projection:{recovery:1}});
+      const previous = await cases.findOne({_id:p.id},{session,projection:{recovery:1,revision:1,updatedAt:1}});
+      if (previous?.revision !== m.review?.revision || String(previous?.updatedAt) !== String(m.review?.updatedAt)) reject(409);
       if (previous?.recovery?.key === key || action === 'retry' && previous?.recovery?.action === 'retry') reject(409);
 
       if (action === 'link') {
@@ -114,7 +123,7 @@ export async function recover(connection,env,actor,m,action) {
         },{$set:{...state,code:'',updatedAt:now,'mail.skipped':'operator_recovery'}},{session});
         if (changed.modifiedCount !== 1) reject(409);
       }
-      await cases.updateOne({_id:p.id},{$set:{status:reset ? '검수 중' : '추가 확인 필요',recovery,updatedAt:now},$push:pushEvent(evt)},{session,upsert:true});
+      await cases.updateOne({_id:p.id},{$set:{status:reset ? '검수 중' : '추가 확인 필요',recovery,reviewedIdentity:null,updatedAt:now},$inc:{revision:1},$push:pushEvent(evt)},{session,upsert:true});
     },mongoTransactionOptions(env));
   } finally { await session.endSession(); }
 }
@@ -124,8 +133,9 @@ export async function notify(db,env,actor,m,send=sendEmail) {
   if (!sendAllowed) reject(409);
   const key = digest(['review-notice',m.purchase.id]);
   const cases = db.collection('result_review_cases');
-  const claim = await cases.updateOne({_id:m.purchase.id,status:'복구 완료','recovery.key':m.review.recovery.key,mail:null},
-    {$set:{mail:{key,state:'pending',at:new Date()}}});
+  const claim = await cases.updateOne({_id:m.purchase.id,status:'복구 완료','recovery.key':m.review.recovery.key,mail:null,
+    reviewedIdentity:resultIdentity(m),revision:m.review.revision ?? {$exists:false}},
+    {$set:{mail:{key,state:'pending',at:new Date()}},$inc:{revision:1}});
   if (claim.modifiedCount !== 1) reject(409);
   let sent = false;
   try {

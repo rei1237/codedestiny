@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ADMIN_NAV } from "./_components/AdminShell";
+import { ArrowUpRight, FileSearch, Wrench, PencilLine } from "lucide-react";
 import AdminErrorState from "./_components/AdminErrorState";
 import { adminFetch } from "./_lib/admin-api";
 import { LevelUpBurst, LoadingBlock } from "./_hq/components";
@@ -20,10 +20,19 @@ export default function AdminHqHomePage() {
   return <>
     {mode === "hq" && <nav aria-label="운영 바로가기" className="mb-5">
       <h1 className="mb-3 text-xl font-semibold">운영 대시보드</h1>
-      <div className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-        {ADMIN_NAV.filter(item => item.group === "operations" && item.href !== "/admin").map(({ href, label, Icon }) =>
-          <a key={href} href={href} className="cd-adm-card flex min-h-14 items-center gap-2 rounded-lg p-3 text-sm hover:underline">
-            <Icon aria-hidden size={18} className="shrink-0"/>{label}
+      <div className="grid gap-3 md:grid-cols-3">
+        {[
+          {href:"/admin/result-review/",label:"구매 결과 확인",hint:"주문번호로 상담과 열람 상태 찾기",Icon:FileSearch},
+          {href:"/admin/result-review/recovery/",label:"문제가 있는 구매",hint:"생성 실패와 결과 누락 확인하기",Icon:Wrench},
+          {href:"/?edit=1",label:"화면 편집",hint:"홈페이지에서 문구와 이미지 바꾸기",Icon:PencilLine},
+        ].map(({href,label,hint,Icon})=>
+          <a key={href} href={href} className="cd-adm-card group flex min-h-16 items-center gap-3 rounded-xl p-4 hover:border-[var(--cd-adm-accent)] focus-visible:outline">
+            <Icon aria-hidden size={20} className="shrink-0 text-[var(--cd-adm-accent-ink)]"/>
+            <span className="min-w-0 grow">
+              <strong className="block font-semibold group-hover:underline">{label}</strong>
+              <span className="block text-sm text-[var(--cd-adm-ink-quiet)]">{hint}</span>
+            </span>
+            <ArrowUpRight size={16} aria-hidden className="shrink-0"/>
           </a>)}
       </div>
     </nav>}

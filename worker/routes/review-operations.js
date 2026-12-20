@@ -1,3 +1,4 @@
+import { resultIdentity, reviewVersion } from '../lib/review-evidence.js';
 import mongoose from 'mongoose';
 import { connectDb } from '../lib/db.js';
 import { scopeConnection } from '../lib/db-scope-connection.js';
@@ -52,7 +53,7 @@ export async function readReviewBody(m,store,db) {
   const product = reviewProducts.find(p=>p.id === m.product);
   const id = m.item.resultId;
   const empty = {chapters:null,reason:'unavailable',checks:[]};
-  if (!id || m.conflict || m.revoked || !m.user || !m.settled || !m.library || !m.completed) return empty;
+  if (!id || !m.accessEvidence || m.item.access !== '열람 가능' || m.conflict || m.revoked || !m.user || !m.settled || !m.library || !m.completed) return empty;
   if (product && !validReviewId(product,id)) return empty;
   if (!product && (!db || !extendedFormat(m.source.id))) return empty;
   const found = product ? await store.detail(product,id,m.row.userId,m.row.updatedAt) : await readStoredSections(db,m);
@@ -93,21 +94,25 @@ export function detailView(m,body,canRecover,queueReady) {
   if (prepared) input.push('구매 당시 상담 신청 저장됨');
   if (row?.expected) input.push('예정된 장 '+row.expected+'개 · 저장된 장 '+row.actual+'개');
   if (job?.stalls > 0) input.push('진행 정체 '+job.stalls+'회');
-  return {...item,...body,checks,timeline,notes,actions,options,input,...contact,sendAllowed:canRecover && contact.sendAllowed};
+  return {...item,version:reviewVersion(m),...body,checks,timeline,notes,actions,options,input,...contact,sendAllowed:canRecover && contact.sendAllowed};
 }
 
-export async function updateReview(db,actor,m,body) {
+export async function updateReview(db,actor,m,body,inspected=null) {
   const status = body.status || m.item.review;
+  if (m.user?.withdrawnAt || !m.user || m.row?.deletedAt || m.row?.revokedAt || m.conflict) reject(409);
   const note = typeof body.note === 'string' ? body.note.trim() : '';
   if (!reviewStates.includes(status) || (body.note != null && typeof body.note !== 'string') ||
-      note.length > 1000 || (!note && status === m.item.review) ||
+      note.length > 1000 || /(?:password|token|authorization|cookie|비밀번호|비밀키|주민번호|연락처|전화번호|생년월일|[A-Za-z0-9_-]{28,}|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f])/i.test(note) || (!note && status === m.item.review) ||
       /[<>@]|\d{6}[- ]?\d{7}|01\d[- .]?\d{3,4}[- .]?\d{4}|\d{4}[-./년]\s*\d{1,2}[-./월]\s*\d{1,2}|https?:|bearer\s/i.test(note)) reject();
-  if (status === '복구 완료' && (!m.review?.recovery || m.item.access !== '열람 가능' || !m.completed || m.item.issues.length)) reject(409);
-  if (status === '검수 완료' && (!m.completed || !m.user || m.revoked || m.conflict)) reject(409);
+  const closing = ['검수 완료','복구 완료'].includes(status);
+  if (closing && (!m.settled || !m.completed || !m.library || !m.accessEvidence || m.revoked ||
+      m.item.access !== '열람 가능' || m.item.issues.some(issue=>issue !== '검수 후 결과 또는 이용 상태 변경') ||
+      !inspected?.chapters?.length || !inspected?.checks?.length || inspected.checks.some(c=>c.status === '오류'))) reject(409);
+  if (status === '복구 완료' && (!m.review?.recovery || m.review.recovery.resultId !== m.item.resultId)) reject(409);
   const at = new Date();
   const event = caseEvent(actor,status === m.item.review ? '관리자 메모 추가' : status,note,at);
-  const result = await db.collection('result_review_cases').updateOne({_id:m.purchase.id,status:m.review?.status || null},
-    {$set:{status,updatedAt:at},$push:pushEvent(event)},{upsert:!m.review});
+  const result = await db.collection('result_review_cases').updateOne({_id:m.purchase.id,status:m.review?.status || null,revision:m.review?.revision ?? {$exists:false},updatedAt:m.review?.updatedAt || null},
+    {$set:{status,updatedAt:at,reviewedIdentity:closing ? resultIdentity(m) : null},$inc:{revision:1},$push:pushEvent(event)},{upsert:!m.review});
   if (!result.modifiedCount && !result.upsertedCount) reject(409);
 }
 
@@ -138,11 +143,15 @@ export async function runReview(request,env,actor,deps=dependencies) {
         m.item.access = '열람 불가';
         m.item.issues.push('이용 권한 회수 확인');
       }
+      if (action !== 'purchase' && body.version !== reviewVersion(m)) reject(409);
       if (action === 'purchase') {
         const detail = await readReviewBody(m,deps.reviewStore(db),db);
         data = detailView(m,detail,permissions.includes('results.recover'),!!env.GGUL_DELIVERY_QUEUE);
-      } else if (action === 'review') await updateReview(db,actor,m,body);
-      else {
+      } else if (action === 'review') {
+        const inspected = ['검수 완료','복구 완료'].includes(body.status || m.item.review)
+          ? await readReviewBody(m,deps.reviewStore(db),db) : null;
+        await updateReview(db,actor,m,body,inspected);
+      } else {
         if (body.confirm !== true || m.revoked || m.conflict || !m.user) reject(409);
         if (action === 'notify') await deps.notify(db,env,actor,m);
         else await deps.recover(connection,env,actor,m,body.action);

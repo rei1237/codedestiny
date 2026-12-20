@@ -1,3 +1,4 @@
+import { accessProof, revokedBatch, resultIdentity, reviewVersion } from '../../worker/lib/review-evidence.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -15,9 +16,9 @@ const userId='c'.repeat(24);
 const at=new Date('2026-12-19T15:01:00Z');
 const order={_id:'b'.repeat(24),userId,merchantUid:'order-23',featureKey:'new-year-ai-consultation',requestId:'request-42',status:'paid',createdAt:at,paidAt:at,paymentAmount:19000};
 const payment=normalizePurchase('pay',order);
-const row={_id:'d'.repeat(24),userId,id:'reading-123',idempotencyKey:order.requestId,status:'completed',accessType:'paid',hasBody:true,completedAt:at,createdAt:at,updatedAt:at};
+const row={_id:'d'.repeat(24),userId,id:'reading-123',paymentId:order.merchantUid,idempotencyKey:order.requestId,status:'completed',accessType:'paid',hasBody:true,completedAt:at,createdAt:at,updatedAt:at};
 function fixture(overrides={}) {
-  const m={purchase:payment,row,source:payment.source,user:{email:'fixture@example.invalid'},library:true,product:'new-year',accessEvidence:true,recordId:row.id,...overrides};
+  const m={purchase:payment,row,source:payment.source,user:{status:'active',email:'fixture@example.invalid'},library:true,product:'new-year',accessEvidence:true,recordId:row.id,...overrides};
   return {...m,...assess(m.purchase,m,+at+86400)};
 }
 const request=(name,body,origin='https://code-destiny.com')=>new Request('https://code-destiny.com/api/admin/result-review/'+name,{
@@ -58,6 +59,8 @@ test('payment-first lookup, email search, no result, no body or user details in 
   const result=await searchPurchases(db,queryOptions({q:'fixture@example.invalid',from:'2026-12-20',to:'2026-12-20'}));
   assert.equal(result.items.length,1);
   assert.equal(result.counts.missing,1);
+  const direct=await searchPurchases(db,queryOptions({q:order.merchantUid,from:'2026-12-20',to:'2026-12-20'}));
+  assert.equal(direct.items[0].orderId,order.merchantUid);
   assert.equal(result.items[0].payment,'결제 완료');
   assert.equal(result.items[0].generation,'생성 요청 전');
   assert.doesNotMatch(JSON.stringify(result),/fixture|가상회원|cccccccc/);
@@ -74,6 +77,13 @@ test('KST, server paging and status separation',()=>{
   assert.equal(fixture({row:{...row,status:'generation_failed'}}).flags.failed,true);
   assert.equal(fixture({row:{...row,deletedAt:at}}).flags.available,false);
   assert.equal(fixture({purchase:{...payment,payment:'환불'}}).flags.refunded,true);
+  assert.equal(normalizePurchase('pay',{...order,status:'cancelled'}).payment,'취소');
+  assert.equal(normalizePurchase('pay',{...order,status:'refunded'}).payment,'환불');
+  assert.equal(fixture({library:false}).flags.available,false);
+  assert.equal(fixture({accessEvidence:false}).flags.available,false);
+  assert.equal(m.flags.available,true);
+  assert.equal(page([m],queryOptions({service:m.item.service}),false).items.length,1);
+  assert.equal(page([m],queryOptions({service:'다른 상담'}),false).items.length,0);
   const rows=Array.from({length:24},(_,i)=>({...m,item:{...m.item,id:'pay:'+i}}));
   const first=page(rows,queryOptions({}),false);
   assert.equal(first.items.length,20);
@@ -118,7 +128,7 @@ test('chapter checks separate definite errors, suspicious copies and missing sec
 test('operator notes avoid personal identifiers and cannot mark missing work complete',async()=>{
   const changes=[];
   const db={collection:name=>({updateOne:async(q,update)=>{changes.push({name,update});return {upsertedCount:1};}})};
-  await updateReview(db,actor,fixture(),{status:'검수 완료',note:'목차 확인'});
+  await updateReview(db,actor,fixture(),{status:'검수 완료',note:'목차 확인'},{chapters:[{}],checks:[{status:'정상'}]});
   assert.equal(changes[0].name,'result_review_cases');
   assert.equal(changes[0].update.$push.events.$each[0].note,'목차 확인');
   await assert.rejects(updateReview(db,actor,fixture({row:null}),{status:'검수 완료'}));
@@ -137,7 +147,7 @@ test('only verified retries are offered, retry does not replace completed books 
   const writes=[];
   const session={withTransaction:async fn=>fn(),endSession:async()=>{}};
   const connection={startSession:async()=>session,db:{collection:name=>({
-    findOne:async()=>name==='result_review_cases' ? null : failure,
+    find:()=>({limit:()=>({toArray:async()=>[]})}),findOne:async()=>name==='result_review_cases' ? null : failure,
     updateOne:async(q,u)=>{writes.push({name,fields:u.$set});return {modifiedCount:1};}
   })}};
   await recover(connection,env,actor,m,'retry');
@@ -149,7 +159,8 @@ test('only verified retries are offered, retry does not replace completed books 
 });
 
 test('explicit notice claimed once, ambiguous result cannot be retried, no live provider',async()=>{
-  const m=fixture({review:{status:'복구 완료',recovery:{key:'abc'}}});
+  const m=fixture({review:{status:'복구 완료',recovery:{key:'abc',resultId:row._id}}});
+  m.review.reviewedIdentity=resultIdentity(m);
   let count=0, mailed=false;
   const db={collection:()=>({updateOne:async query=>{
     if (query.mail === null && mailed) return {modifiedCount:0};
@@ -159,7 +170,7 @@ test('explicit notice claimed once, ambiguous result cannot be retried, no live 
   await assert.rejects(notify(db,env,actor,m,send));
   await assert.rejects(notify(db,env,actor,m,send));
   assert.equal(count,1);
-  assert.equal((await runReview(request('notify',{id:payment.id}),env,actor,{
+  assert.equal((await runReview(request('notify',{id:payment.id,version:reviewVersion(m)}),env,actor,{
     open:async()=>({db}),audit:async()=>{},findPurchase:async()=>m,revoked:async()=>false
   })).status,409);
 });
@@ -220,7 +231,7 @@ test('recovered delivery preserves saved result and commits no write on stale id
   for(const [action,target] of [['link','ggul_prepared_deliveries'],['delivery','ggul_delivery_jobs']]) {
     const writes=[];
     const connection={startSession:async()=>session,db:{collection:name=>({
-      findOne:async()=>name==='result_review_cases' ? null : row,
+      find:()=>({limit:()=>({toArray:async()=>[]})}),findOne:async()=>name==='result_review_cases' ? null : row,
       updateOne:async(q,u)=>{writes.push({name,u});return {modifiedCount:1};}
     })}};
     await recover(connection,env,actor,m,action);
@@ -230,4 +241,74 @@ test('recovered delivery preserves saved result and commits no write on stale id
     connection.db.collection=()=>({findOne:async()=>null});
     await assert.rejects(recover(connection,env,actor,m,action));
   }
+});
+
+test('a reused session or report cannot attach another order, even for the same owner and service',()=>{
+  const p=normalizePurchase('pay',{...order,sessionId:'shared',reportId:'historical'});
+  const shared={...row,id:'shared',paymentId:null,idempotencyKey:null};
+  for(const candidate of [shared,{...shared,orderId:'different'},{...shared,idempotencyKey:'other'},
+    {...row,orderId:'other'},{...row,paymentId:'historical'},{...row,idempotencyKey:'other'},{...row,passEvidenceId:'different'}]) {
+    assert.ok(matchRow(p,[candidate]).conflict);
+    const m=fixture({purchase:p,row:candidate,job:{status:'review_required'}});
+    assert.deepEqual(recoveryActions(m,true),[]);
+  }
+  assert.equal(matchRow(p,[row]).row,row);
+  assert.equal(matchRow(p,[shared],{resultRecordId:'shared'}).row,shared);
+  assert.equal(accessProof(fixture({row:{...row,paymentId:null}})),false);
+  assert.equal(accessProof(fixture(),{status:'refunded'}),false);
+  assert.equal(accessProof(fixture(),{status:'granted',expiresAt:new Date(0)}),false);
+  assert.equal(accessProof(fixture({user:{status:'withdrawn'}})),false);
+  assert.equal(accessProof(fixture()),true);
+});
+
+test('list checks revocation records with owner, product and transaction scope',async()=>{
+  const m=fixture();
+  const dbFor = marker=>({collection:name=>({find:()=>({limit:()=>({toArray:async()=>name===models.Payment.collection.collectionName ? [marker] : []})})})});
+  const marker={userId,featureKey:order.featureKey,requestId:order.requestId};
+  for(const wrong of [{userId:actor.userId},{featureKey:'other'},{requestId:'other'}]) {
+    assert.equal((await revokedBatch(dbFor({...marker,...wrong}),[m])).size,0);
+  }
+  assert.ok((await revokedBatch(dbFor(marker),[m])).has(payment.id));
+});
+
+test('review completion requires a valid bill, current accessible source and readable, checked chapters',async()=>{
+  const checked={chapters:[{}],checks:[{status:'정상'}]};
+  for (const overrides of [{purchase:{...payment,payment:'미결제'}},{purchase:{...payment,payment:'환불'}},
+    {library:false},{accessEvidence:false},{row:{...row,deletedAt:at}},{conflict:'소유자 불일치'}]) {
+    await assert.rejects(updateReview({},actor,fixture(overrides),{status:'검수 완료'},checked),{reviewStatus:409});
+  }
+  for (const invalid of [null,{chapters:null,reason:'privacy'},{...checked,checks:[{status:'오류'}]}]) {
+    await assert.rejects(updateReview({},actor,fixture(),{status:'검수 완료'},invalid),{reviewStatus:409});
+  }
+  await assert.rejects(updateReview({},actor,fixture(),{note:'비밀번호를 메모하지 않기'}),{reviewStatus:400});
+  await assert.rejects(updateReview({},actor,fixture({user:null}),{note:'개인정보'}),{reviewStatus:409});
+});
+
+test('all changes require the current detail version; review state and note use compare-and-set',async()=>{
+  let current=fixture({review:{revision:2,status:'검수 중',updatedAt:at}});
+  let writes=0;
+  const audits=[];
+  const db={collection:name=>({updateOne:async(filter,update)=>{
+    assert.equal(name,'result_review_cases');
+    assert.equal(filter.revision,2);
+    assert.equal(update.$inc.revision,1);
+    writes++;
+    return {modifiedCount:1};
+  }})};
+  const deps={open:async()=>({db}),audit:async(_db,_actor,action,outcome,id,result)=>audits.push({action,outcome,id,result}),
+    findPurchase:async()=>current,revoked:async()=>false,reviewStore:()=>({detail:async()=>null})};
+  const response=await runReview(request('purchase?id='+payment.id),env,actor,deps);
+  const {version}=await response.json();
+  assert.match(version,/^[a-f0-9]{64}$/);
+  assert.ok(audits.some(e=>e.action==='purchase' && e.outcome==='granted' && e.id===payment.id && e.result===row._id));
+  for(const method of ['review','notify','recover']) {
+    assert.equal((await runReview(request(method,{id:payment.id,confirm:true}),env,actor,deps)).status,409);
+  }
+  const payload={id:payment.id,note:'추가 확인',version};
+  assert.equal((await runReview(request('review',payload),env,actor,deps)).status,200);
+  current={...current,review:{...current.review,revision:3}};
+  for(const method of ['review','notify','recover']) {
+    assert.equal((await runReview(request(method,{...payload,confirm:true}),env,actor,deps)).status,409);
+  }
+  assert.equal(writes,1);
 });

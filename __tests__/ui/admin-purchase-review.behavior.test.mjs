@@ -37,7 +37,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
       page.setDefaultTimeout(6500);
       const unexpected=[],requests=[],errors=[];
       let access=401, failed=0;
-      const row={id:"pay:demo",customer:"회원 · 0000",orderId:"DEMO-0001",master:"윤달",service:"인생의 책",
+      const row={version:"isolated-v1",id:"pay:demo",customer:"회원 · 0000",orderId:"DEMO-0001",master:"윤달",service:"인생의 책",
         paidAt:"2026-12-20T03:00:00.000Z",amount:null,method:"단건 결제",payment:"결제 완료",generation:"생성 완료",
         storage:"저장 완료",access:"열람 가능",viewed:"열람 여부 미확인",review:"미검수",issues:["결과 연결 누락"],
         resultId:"demo",product:"life-book"};
@@ -73,6 +73,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
                 counts:{paid:1,completed:1,available:1,failed:0,missing:0,reviewed:0,pending:1,generating:0,delayed:0,recover:1}}});
             }
             if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") return route.fulfill({json:detail});
+            if(["review","recover","notify"].includes(action))assert.equal(body?.version,row.version);
             if(action==="review" && body?.id===row.id){
               detail.review=body.status;
               detail.notes.push({at:row.paidAt,text:body.note});
@@ -112,7 +113,10 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await page.getByRole("button",{name:/상세보기/}).waitFor();
         await page.evaluate(()=>window.scrollTo(0,0));
         await capture("purchases");
-        if(width<640) await click(/기간·서비스·상태 선택/);
+        await click("원인과 복구 방법 보기");
+        await page.getByRole("button",{name:"결과 연결 복구",exact:true}).waitFor();
+        await click("구매 목록으로");
+        await click(/기간·서비스·상태 선택/);
         await page.getByLabel("서비스",{exact:true}).selectOption(row.service);
         await page.getByRole("searchbox").fill("demo@example.invalid");
         await click("검색하기");
@@ -136,7 +140,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await capture("reading");
         await click("챕터별 검수");
         await page.getByText("전체 1개 항목 중 1개 정상").waitFor();
-        await click("관리자 메모");
+        await click("검수 상태와 메모 남기기");
         await capture("notes");
         await page.getByLabel("검수 상태").selectOption("추가 확인 필요");
         await page.getByRole("textbox").fill("보관함 연결 확인");
