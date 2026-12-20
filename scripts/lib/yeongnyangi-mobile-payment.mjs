@@ -16,7 +16,7 @@ export const QA_API_ORIGIN='https://yeongnyangi-qa.example.invalid';
 const user={id:'507f1f77bcf86cd799439011',_id:'507f1f77bcf86cd799439011',name:'QA 고객',email:'qa@example.invalid',phoneNumber:'01012345678',role:'user'};
 const config={configured:true,serverVerificationConfigured:true,inicisConfigured:true,kakaopayConfigured:true,pg:'kg-inicis',storeId:'fixture-existing-store',channelKey:'fixture-existing-inicis',kakaopayChannelKey:'fixture-existing-kakaopay',currency:'CURRENCY_KRW',payMethod:'CARD'};
 // New consultation checkout and the retained PG-return checkout expose different actions.
-const checkoutPayName=/원 결제하기|결제 방식 선택하기|결제하고 상담 시작하기/;
+const checkoutPayName=/원 결제하기|결제 방식 선택하기|결제하고 상담 시작하기|^결제 진행하기$/;
 const resultPath=id=>`/yeongnyangi/result/?id=${id}`;
 const checkoutPath=row=>`/checkout/?featureKey=${row.product.cdFeatureKey}&requestId=${row.id}&returnTo=${encodeURIComponent(resultPath(row.id))}`;
 
@@ -240,17 +240,54 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
  return {context,page,state,row};
 }
 
+async function tapCheckout(control,repeated){
+ if(!repeated)return control.click();
+ await control.click({trial:true});await control.evaluate(b=>{b.click();b.click();b.click();});
+}
+
+async function openPaymentChoice(f){
+ const entry=f.page.getByRole('button',{name:checkoutPayName});
+ await entry.waitFor();
+ const sheetEntry=await f.page.locator('[data-flow-v2-checkout]').isVisible();
+ const before=[f.state.creates,f.state.orders.size,f.state.sdk.length];
+ await tapCheckout(entry,f.state.doubleClicks);
+ if(!sheetEntry){
+  await f.page.locator('[data-refund-consent-input]').waitFor();
+  return null;
+ }
+ // FLOW_V2 only prepares the request on final confirmation. Opening the
+ // sheet must leave both the consultation and payment ledgers untouched.
+ const sheet=f.page.locator('[data-flow-v2-sheet][role="dialog"]');
+ const notice=sheet.locator('[data-flow-v2-consent]');
+ await notice.waitFor();
+ assert.match(await notice.innerText(),/환불/);
+ assert.deepEqual([f.state.creates,f.state.orders.size,f.state.sdk.length],before);
+ return sheet;
+}
+
+async function submitCheckout(f,sheet,method){
+ // Use the actual choice UI in both versions. The billing fixture also
+ // asserts refundConsent, a stable order identity and the original resume URL.
+ const sdkBefore=f.state.sdk.length;
+ if(sheet){
+  const radio=sheet.locator(`[data-flow-v2-pay-method="${method}"] input[type="radio"]`);
+  await radio.check();assert.equal(await radio.isChecked(),true);
+  const pay=sheet.locator('[data-flow-v2-pay]');
+  assert.equal(await pay.isEnabled(),true);
+  await tapCheckout(pay,f.state.doubleClicks);
+ }else{
+  const consent=f.page.locator('[data-refund-consent-input]'),direct=f.page.locator('[data-mode="direct"]');
+  await consent.check();assert.equal(await direct.isEnabled(),true,'Refund consent must unlock direct payment');await direct.click();
+  await tapCheckout(f.page.locator(`[data-pay-method="${method}"]`),f.state.doubleClicks);
+ }
+ await f.page.waitForFunction(()=>!!window.__fixtureSdkCalled);
+ await waitFixture(()=>f.state.sdk.length>sdkBefore);
+ assert.equal(f.state.sdk.length,sdkBefore+1);
+}
+
 async function openCheckout(f,base,method='CARD'){
  await f.page.goto(f.checkoutUrl||base+checkoutPath(f.row),{waitUntil:'domcontentloaded'});
- await f.page.getByRole('button',{name:checkoutPayName}).waitFor();
- const pay=f.page.getByRole('button',{name:checkoutPayName});
- if(f.state.doubleClicks){await pay.click({trial:true});await pay.evaluate(b=>{b.click();b.click();b.click();});}else await pay.click();
- // The real payment choice UI must open; never call its runner from a test.
- const consent=f.page.locator('[data-refund-consent-input]'),direct=f.page.locator('[data-mode="direct"]');
- await consent.check();assert.equal(await direct.isEnabled(),true,'Refund consent must unlock direct payment');await direct.click();
- const tile=f.page.locator(`[data-pay-method="${method}"]`);
- if(f.state.doubleClicks){await tile.click({trial:true});await tile.evaluate(b=>{b.click();b.click();b.click();});}else await tile.click();
- await f.page.waitForFunction(()=>!!window.__fixtureSdkCalled);
+ await submitCheckout(f,await openPaymentChoice(f),method);
  const sdk=f.state.sdk.at(-1);
  assert.equal(sdk.storeId,config.storeId);
  assert.equal(sdk.channelKey,method==='KAKAOPAY'?config.kakaopayChannelKey:config.channelKey);
@@ -453,12 +490,14 @@ export async function verifyMobilePayments({base,products,systemNames}){
      await f.page.getByRole('heading',{name:'마음을 맡길 준비',exact:true}).waitFor();
      assert.equal(f.state.creates,0,'Opening checkout must not prepare or charge a request');
      assert.equal(f.state.sdk.length,0);assert.equal(f.state.orders.size,0);
-     await f.page.getByRole('button',{name:'결제하고 상담 시작하기',exact:true}).click();
-     await f.page.locator('[data-refund-consent-input]').waitFor();
+     const sheet=await openPaymentChoice(f);
+     if(sheet)await submitCheckout(f,sheet,'CARD');
      assert.equal(f.state.requestInput.question,question);
      assert.equal(f.state.requestInput.questionDecision.version,'question-consultation-20261007');
      assert.equal(f.state.requestInput.questionDecision.confirmed,true);assert.equal(f.state.requestInput.questionDecision.category,'self');
-     assert.equal(f.state.requestInput.productId,'saju_mackerel');assert.equal(f.state.creates,1);assert.equal(f.state.sdk.length,0);
+     assert.equal(f.state.requestInput.productId,'saju_mackerel');assert.equal(f.state.creates,1);
+     assert.equal(f.state.sdk.length,sheet?1:0);assert.equal(f.state.orders.size,sheet?1:0);
+     assert.equal(f.row.paid,false);assert.equal(f.state.generates,0);
     });
     await check(browser,`${engine.name()}-home-profile-catalog`,products[0],390,async f=>{
      f.state.profiles=[];
@@ -555,7 +594,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
          await f.page.getByText(`1 / ${f.row.manifest.length}개 챕터 저장됨`,{exact:true}).waitFor();
          assert.equal(await f.page.getByText('네 이야기를 모두 펼쳐두었어. 천천히 읽어봐.',{exact:true}).count(),0);
         }
-        assert.equal(await f.page.getByRole('button',{name:/기존 상담 복구하기|상담 시작하기|상담 이어가기|원 결제하기|결제 방식 선택하기|결제 상태 다시 확인하기/}).count(),0);
+        assert.equal(await f.page.getByRole('button',{name:/기존 상담 복구하기|상담 시작하기|상담 이어가기|원 결제하기|결제 방식 선택하기|결제 진행하기|결제 상태 다시 확인하기/}).count(),0);
         assert.equal(await f.page.locator('a[href*="/checkout/"]').count(),0);
         await f.page.waitForLoadState('load');await settleApiFixture(f);
         assert.equal(JSON.stringify(f.row.chapters),persisted,'Readonly reopening must preserve the stored partial chapter');
@@ -639,16 +678,22 @@ export async function verifyMobilePayments({base,products,systemNames}){
       if(scenario==='concurrent-pending-tabs'){
        f.state.duplicateAttempt=true;f.state.expectedSdk=2;
        const second=await f.context.newPage();await openCheckout({...f,page:second},base);
-       await second.getByRole('button',{name:'결제하고 상담 시작하기',exact:true}).waitFor();
+       if(await second.locator('[data-flow-v2-sheet]').isVisible())await second.locator('[data-flow-v2-pay]').waitFor();
+       else await second.getByRole('button',{name:checkoutPayName}).waitFor();
        await second.getByRole('status').filter({hasText:/동일|결제|확인/}).waitFor();assert.equal(f.state.orders.size,1);
        assert.equal(new Set(f.state.sdk.map(call=>call.paymentId)).size,1);assert.equal(f.row.paid,false);
        await second.close();
       }
       if(scenario==='inline-cancel'||scenario==='inline-failure'){
-       // Dismiss the shared payment outcome dialog before checking the checkout's live region.
-       await f.page.getByRole('button',{name:'닫기',exact:true}).click();
+       const sheet=f.page.locator('[data-flow-v2-sheet]');
+       const inline=await sheet.isVisible();
+       if(inline){
+        const stage=scenario==='inline-cancel'?'cancelled':'declined';
+        await sheet.locator(`[role="status"][data-payment-stage="${stage}"]`).waitFor();
+       }else await f.page.getByRole('button',{name:'닫기',exact:true}).click();
        await f.page.getByRole('status').filter({hasText:scenario==='inline-cancel'?/QA 취소|결제를 취소했어요/:/QA PG 실패/}).waitFor();
-       assert.equal(await f.page.getByRole('button',{name:checkoutPayName}).isEnabled(),true);
+       const retry=inline?sheet.locator('[data-flow-v2-pay]'):f.page.getByRole('button',{name:checkoutPayName});
+       assert.equal(await retry.isEnabled(),true);
        await waitFixture(()=>f.state.sdk.length===1);
        assert.equal(f.state.confirm,0);assert.equal(f.row.paid,false);assert.equal(f.state.generates,0);return;
       }
