@@ -83,7 +83,9 @@ try {
     await openComparison();
     await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
     await expect(page.locator('[data-yh-concern]')).toHaveCount(HOME_CATEGORIES.length + 1);
-    await expect(page.locator('a[href="/ggulggul/#homeStoryTitle"]')).toHaveCount(1);
+    // FLOW_V2(50eb7fb9db)가 하단 탭의 웹툰 링크를 상담·오늘의 운세·보관함 탭으로 바꿨다. 홈 진입 화면·상담 상세·
+    // 영냥이 등은 여전히 /ggulggul/#homeStoryTitle 로 들어오므로, 그 도착점인 웹툰 서가 제목이 한 번만 있어야 한다.
+    await expect(page.locator('#homeStoryTitle')).toHaveCount(1);
     const signatureCards = page.locator(':is(#cdSignatureConsult, #cdAllFortunesRoot .yh-more-consults) :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
     await expect(signatureCards).toHaveCount(6);
     const signatureDestinations = await signatureCards.evaluateAll(cards => cards.map(card => ({
