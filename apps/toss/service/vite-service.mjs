@@ -1,3 +1,12 @@
+// Browser URLs retain the revision. Vite and sharp need the canonical disk path.
+export function episodeAssetPath(src,revision){
+ const match=/^\/images\/master-episodes\/([a-z0-9-]+)\/[a-z0-9-]+\.webp(\?v=[a-z0-9]+)?$/.exec(src);
+ if(!match || match[0]!==src || (match[2]||'')!==(match[1].startsWith('basic-')?'?v='+revision:'')){
+  throw Error('Unexpected webtoon art path '+src);
+ }
+ return src.split('?')[0];
+}
+
 import {COMPAT_ART} from '../../../js/saju-compat-art.mjs';
 import {heukwolFeature,sukuyoFeature} from './story-product-keys.mjs';
 import {islandArtwork,islandDocument} from './island-loader.mjs';
@@ -161,7 +170,7 @@ export default function serviceCompat(){
      this.addWatchFile(file);
      return import(pathToFileURL(file).href + '?v=' + (await stat(file)).mtimeMs);
     };
-    const [{quickGuideStories, guideGroups}, {homeStories}, {readingComics}, {RECORD_SERVICES}, {masterEpisodes}] = await Promise.all([
+    const [{quickGuideStories, guideGroups}, {homeStories}, {readingComics}, {RECORD_SERVICES}, {masterEpisodes,basicEpisodeArtRevision}] = await Promise.all([
      canonical('lib/brand/service-guide-webtoon.mjs'), canonical('lib/brand/home-stories.mjs'),
      canonical('lib/brand/reading-comics.mjs'), canonical('lib/records/service-registry.js'),
      canonical('lib/brand/master-episodes.mjs'),
@@ -185,9 +194,8 @@ export default function serviceCompat(){
      }
      for(const episode of Object.values(masterEpisodes)){
       for(const {src} of [episode.cover,...episode.cuts]){
-       if(!/^\/images\/master-episodes\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/.test(src))throw Error('Unexpected webtoon art path '+src);
-       // Only the isolated simulator packages all 204 illustrations. Dialogue stays native text.
-       storyAssets.set(src,{original:src,width:360,quality:66});
+       const original=episodeAssetPath(src,basicEpisodeArtRevision);
+       storyAssets.set(original,{original,width:360,quality:66});
       }
      }
     }

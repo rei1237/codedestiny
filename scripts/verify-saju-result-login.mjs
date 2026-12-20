@@ -1,5 +1,6 @@
 import './lib/mock-network-guard.cjs';
 import { openFreeSajuForm } from './lib/open-free-saju-form.mjs';
+import { HONEY_UNLOCK_PRODUCTS } from '../worker/lib/honey-unlock-catalog.js';
 import {chromium} from '@playwright/test';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -17,7 +18,7 @@ const server=createServer(async(req,res)=>{
  const pathname=['/','/ggulggul/'].includes(url.pathname)?'/index.html':url.pathname;
  const file=resolve(root,'.'+pathname);
  if(!file.startsWith(root+'\\')&&!file.startsWith(root+'/')){res.writeHead(403);res.end();return;}
- try{const data=await readFile(file);res.setHeader('content-type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream');res.end(data);}catch{res.writeHead(404);res.end();}
+ try{const data=await readFile(file);res.setHeader('content-type',({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(file)]||'application/octet-stream');res.end(data);}catch{res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin=`http://127.0.0.1:${server.address().port}`,browser=await chromium.launch();
@@ -28,6 +29,10 @@ async function openContext(width,guestFlag){
  await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.pathname.startsWith('/api/')){
+   // Match the summary browser fixture. A success payload without products throws
+   // inside every asynchronous refreshLabels() call while the result is mounting.
+   if(url.pathname==='/api/honey/catalog')return route.fulfill({json:{ok:true,products:HONEY_UNLOCK_PRODUCTS,otherUses:[]}});
+   if(url.pathname==='/api/honey/attendance')return route.fulfill({json:{ok:true,balance:0,attended:false}});
    if(url.pathname==='/api/auth/me'){state.authCalls++;await route.fulfill({status:state.signedIn?200:401,json:state.signedIn?{ok:true,authenticated:true,user:{id:'mock-result-user',name:'검증'}}:{ok:false,error:'unauthorized'}});return;}
    await route.fulfill({status:200,json:{ok:true,profiles:[],unlocks:[],data:{}}});return;
   }
@@ -44,13 +49,22 @@ async function openContext(width,guestFlag){
  const page=await context.newPage();page.on('dialog',d=>d.dismiss());
  return {context,page,state};
 }
+async function enterBirthData(page,origin,guestFlag,name){
+ await openFreeSajuForm(page,origin);
+ // The shell can reveal the form before the calculation and session scripts are ready.
+ await page.waitForFunction(flag=>window.FREE_RESULT_GUEST_ENABLED===flag
+   && typeof window.checkPrivacyAndCalculate==='function'
+   && typeof window.__dpVerifyResultSession==='function',guestFlag);
+ await page.locator('#birthDate').fill('19900515');
+ await page.locator('#nameInput').fill(name);
+ assert.equal((await page.locator('#birthDate').inputValue()).replaceAll('-',''),'19900515');
+ assert.equal(await page.locator('#nameInput').inputValue(),name);
+}
 try{
  // 플래그 끔: 이전 계약(로그인 벽) 그대로.
  for(const width of [360,390,430,1280]){
   const {context,page,state}=await openContext(width,false);
-  await openFreeSajuForm(page,origin);
-  await page.locator('#birthDate').fill('19900515');
-  await page.locator('#nameInput').fill('입력복원검증');
+  await enterBirthData(page,origin,false,'입력복원검증');
   await page.locator('#run-btn').click();
   await page.locator('#cdLoginRequiredModal.is-open').waitFor();
   assert.equal(await page.locator('#resultPage').isVisible(),false);
@@ -87,9 +101,7 @@ try{
  // 플래그 켬: 비회원이 동의 뒤 로그인 없이 무료 결과를 보고, 상세 풀이·저장의 로그인 뒤 같은 결과로 돌아온다.
  for(const width of [360,960]){
   const {context,page,state}=await openContext(width,true);
-  await openFreeSajuForm(page,origin);
-  await page.locator('#birthDate').fill('19900515');
-  await page.locator('#nameInput').fill('비회원결과검증');
+  await enterBirthData(page,origin,true,'비회원결과검증');
   await page.locator('#run-btn').click();
   await page.locator('#resultPage').waitFor({state:'visible',timeout:60000});
   await page.waitForFunction(()=>!(document.getElementById('sajuFormStatus')?.textContent||'').trim()&&!document.getElementById('sajuCalcLoadingOverlay')?.classList.contains('saju-calc-loading-overlay--visible'),null,{timeout:60000});

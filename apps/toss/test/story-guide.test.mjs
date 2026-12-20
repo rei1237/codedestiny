@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
-import serviceCompat from '../service/vite-service.mjs';
+import serviceCompat,{episodeAssetPath} from '../service/vite-service.mjs';
 import {quickGuideStories, guideGroups} from '../../../lib/brand/service-guide-webtoon.mjs';
 import {homeStories} from '../../../lib/brand/home-stories.mjs';
 import {readingComics} from '../../../lib/brand/reading-comics.mjs';
-import {masterEpisodes} from '../../../lib/brand/master-episodes.mjs';
+import {masterEpisodes,basicEpisodeArtRevision} from '../../../lib/brand/master-episodes.mjs';
 import {RECORD_SERVICES} from '../../../lib/records/service-registry.js';
 
 for (const mode of ['production','private-simulation','toss-offline']) test('webtoon guide uses canonical stories and resolves original art: '+mode,async()=>{
@@ -50,9 +50,11 @@ test('22 master episodes have 194 independent cuts and 22 covers with accessible
   if(id.startsWith('basic-'))assert.equal(story.cuts.length,8,id);
   if(id==='heukwol')assert.equal(story.cuts.length,16);
   for(const [index,art] of [story.cover,...story.cuts].entries()){
-   assert.equal(art.src,'/images/master-episodes/'+id+'/'+(index?String(index).padStart(2,'0'):'cover')+'.webp');
+   const original='/images/master-episodes/'+id+'/'+(index?String(index).padStart(2,'0'):'cover')+'.webp';
+   assert.equal(art.src,original+(id.startsWith('basic-')?'?v='+basicEpisodeArtRevision:''));
+   assert.equal(episodeAssetPath(art.src,basicEpisodeArtRevision),original);
    assert.ok(art.w>0&&art.h>0&&art.alt,art.src);
-   paths.add(art.src);
+   paths.add(original);
    if(index)for(const line of art.lines)assert.ok(typeof line.speaker==='string'&&line.text.trim(),art.src);
   }
  }
@@ -68,4 +70,10 @@ test('every master episode image is present for release and offline simulation',
   assert.deepEqual([format,width,height],['webp',w,h],src);
  }
  assert.equal(missing.length,0,'Missing '+missing.length+' assets, first '+missing[0]);
+});
+
+test('episode packaging rejects unexpected paths and stale revisions',()=>{
+ for(const file of ['basic-saju/cover.webp?v=stale','basic-saju/../cover.webp','neo/01.webp?x=1','neo/01.webp?v='+basicEpisodeArtRevision,'basic-saju/01.webp?v='+basicEpisodeArtRevision+'&extra=1']){
+  assert.throws(()=>episodeAssetPath('/images/master-episodes/'+file,basicEpisodeArtRevision),/Unexpected webtoon art path/);
+ }
 });
