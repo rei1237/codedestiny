@@ -2601,13 +2601,8 @@ async function handleInsightsUploadImage(request, env) {
   const height = normalizeUploadDimension(formData.get("height"));
 
   if (new URL(request.url).pathname.endsWith('/cms/live/image')) {
-    // Accept only the editor's RIFF WebP output. Check the container and the first image chunk.
-    const view = new DataView(fileBytes.buffer,fileBytes.byteOffset,fileBytes.byteLength);
-    const bytes = new Uint8Array(fileBytes);
-    const tag = String.fromCharCode(...bytes.slice(12,16));
-    if (sniffedMime !== 'image/webp' || rawSize < 30 || claimedMime !== sniffedMime ||
-        view.getUint32(4,true)+8 !== rawSize || !['VP8 ', 'VP8X', 'VP8L'].includes(tag) ||
-        !width || !height || width>2560 || height>2560 || view.getUint32(16,true)>rawSize-20)
+    const {isScreenWebp} = await import('../lib/screen-image.js');
+    if (sniffedMime !== 'image/webp' || claimedMime !== sniffedMime || !isScreenWebp(fileBytes,width,height))
       throw createHttpError(400,'이미지를 다시 확인해 주세요.');
   }
   const key = buildUploadImageKey(file.name, sniffedMime, usage);
