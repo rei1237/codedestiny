@@ -1,5 +1,40 @@
 # 관리자 통합 배포 확인 · 2026-12-20
 
+## 실제 운영 배포 · 2026-12-20 한국 시간
+
+**배포 완료, 비로그인 공개 화면 검증 통과**. 개인 운영자 로그인 및 해당 세션을 이용한 검증은 아래에서 별도로 구분한다.
+
+| 항목 | 확인한 값 |
+| --- | --- |
+| main과 실제 서비스 커밋 | [c24749d6e3a040ea7cc45c9c10f70fafcdf6001c](https://github.com/rei1237/codedestiny/commit/c24749d6e3a040ea7cc45c9c10f70fafcdf6001c) |
+| GitHub 검사 | [통합 CI](https://github.com/rei1237/codedestiny/actions/runs/50590662633), [결제](https://github.com/rei1237/codedestiny/actions/runs/50590662417), [영냥이 브라우저](https://github.com/rei1237/codedestiny/actions/runs/50590662392) 및 나머지 3개 성공 |
+| 빌드 | 정적 페이지 1,986개, 산출물 규칙 위반과 경고 0건, Worker gzip 7,533.17 KiB |
+| 공식 운영 워크플로 | [Release Cloudflare Pages and Worker](https://github.com/rei1237/codedestiny/actions/runs/50593040702) 성공 |
+| Pages 배포 | e9523e7f-6db5-40eb-8a23-f870c9073fa9 |
+| 배포 직후 Worker | e9c03623-329a-42fb-88b6-9502b0a7631c |
+| 지정 계정 연결 후 Worker | 91f103de-bb04-432a-8f35-18934597e9c5 · 트래픽 100% |
+| 공개 증거 | [Pages](https://code-destiny.com/version.json) 및 [Worker](https://code-destiny.com/api/version) 모두 배포 커밋과 동일. verify:deployed-sha 성공. verify:deployed-assets가 참조 276개 모두 HTTP 200 확인 |
+| 설정 | 단독 회원 1명 활성 확인 후 ADMIN_OPERATOR_CONFIG 서버 비밀값 등록. 기존 비밀번호 해시 바인딩 유지. 운영자 비밀값·식별자는 기록하지 않음 |
+| 승인 범위 | 승인한 12건과 관리자 구현, 이후 같은 회귀 검사의 수정 3건 b849a14fc7, 123da5e44a, 9b35521a8d 포함. 배포 직전 양쪽 운영 버전과 main 재대조 |
+| 비로그인 접근 | 세션·결과 검수·관리 CMS API 모두 401 및 no-store. 검수 화면은 개인 정보 없이 재로그인 안내를 표시했고 로그인 폼으로 이동 |
+| 고객 화면 | 1440px 홈, 390px 꽃정원·영냥이와 연습용 홈에서 가로 넘침 없음. 익명 편집 도구와 전용 번들 요청 0건. 프롬프트 네임스페이스를 요청해도 공개 항목 0개 |
+
+영냥이 WebKit의 세션 만료 후 결제 복귀를 재현했다. 로그인 뒤 이전 문서에 남아 있던 재개 상태를 재사용하지 않도록 유효한 영냥이 결제 반환 주소만 새 문서에서 연다. 실제 로그인 폼을 제출하는 검사를 포함해 최종 CI에서 114개 시나리오가 한 실행에서 통과했다. 실결제사와 유료 모델 호출, 해당 테스트의 운영 DB 쓰기는 모두 0건이다.
+
+[대표 경로별 운영 대조](editable-content-coverage.md)에서 134개 모두 HTTP 200, 최초 HTML에 1,922개, 조건부 화면에서 추가 35개, 표시 미확인 38개를 확인했다.
+
+### 운영 화면 캡처
+
+| 관리자 로그인 | 로그아웃 후 검수함 | 발행 연습 전용 화면 |
+| --- | --- | --- |
+| ![운영 로그인](images/live-admin-login.webp) | ![재로그인 안내](images/live-review-guest.webp) | ![연습 화면](images/live-admin-screen-qa.webp) |
+
+[실제 운영 홈](images/live-home.webp) · [모바일 꽃정원](images/live-ggulggul.webp) · [모바일 영냥이](images/live-yeongnyangi.webp)
+
+### 확인이 남은 단계
+
+해당 운영자의 비밀번호 입력이 필요하다. 로그인 후 실제 홈에서 편집 모드를 열고, 분리된 연습 화면에서 저장·발행·익명 확인·복원을 진행한다. 검수함은 읽기 전용으로만 확인한다. 실고객의 기존 구매·상담·권리는 변경하지 않는다.
+
 ## 운영 기준선
 
 - 최초 확인한 Pages /version.json 및 Worker /api/version은 6f62196347d0680f5a8493fbd4b17aade618754f다. 활성 Worker는 d292c3b6-09eb-455f-833a-fc8f9b46074b였다. 신규 코드 배포 증거와 구분한다.
@@ -13,7 +48,7 @@
 2. 배포 직전 Pages 배포 ID와 Worker 활성 버전을 모두 기록한다. 기존 설정 값은 보안 저장소에서만 취급한다. Worker의 ADMIN_OWNER_EMAIL과 RESULT_REVIEW_ADMIN_IDS는 단독 운영자와 동일한 활성 회원 한 명이어야 한다. RESULT_REVIEW_ENABLED는 1이다. 지정된 이름과 ID가 일치하지 않으면 민감 권한 없이 동작한다.
 3. 개인정보와 사용자 세션을 로그에 남기지 않는다. 기존 Cloudflare Pages 공식 통합 배포 워크플로에서 production으로 실행한다. 로컬 직접 배포는 사용하지 않는다. 기존 CMS 발행 번들을 건너뛰지 않는다.
 4. verify:deployed-sha에 배포 대상으로 승인한 커밋을 넣고 verify:deployed-assets로 실제 자산을 확인한다. 두 서비스 버전, 기존 프롬프트 번들 제외, 익명 관리자 접근 차단, 로그인과 새로고침, 검수함과 편집 버튼을 확인한다.
-5. 격리된 테스트 콘텐츠에서만 저장·발행·이전 버전 복원을 검증한다. 다른 브라우저의 일반 고객과 앱 화면을 확인한다. 고객의 실구매·상담은 읽기 전용으로만 확인한다. [운영자 안내서](admin-user-guide-ko.md)의 화면은 모두 개인정보가 없는 로컬 검증 화면이다.
+5. 격리된 테스트 콘텐츠에서만 저장·발행·이전 버전 복원을 검증한다. 다른 브라우저의 일반 고객과 앱 화면을 확인한다. 고객의 실구매·상담은 읽기 전용으로만 확인한다. [운영자 안내서](admin-user-guide-ko.md)의 연습 예시는 개인정보가 없는 로컬 검증 화면이다.
 
 ## 장애 시 복원
 
