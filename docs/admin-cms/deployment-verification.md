@@ -1,12 +1,12 @@
 # 관리자 통합 배포 확인 · 2026-12-20
 
-## 실제 운영 배포 · 2026-12-20 한국 시간
+## 첫 운영 배포 · 2026-12-20 한국 시간
 
 **배포 완료, 비로그인 공개 화면 검증 통과**. 개인 운영자 로그인 및 해당 세션을 이용한 검증은 아래에서 별도로 구분한다.
 
 | 항목 | 확인한 값 |
 | --- | --- |
-| main과 실제 서비스 커밋 | [c24749d6e3a040ea7cc45c9c10f70fafcdf6001c](https://github.com/rei1237/codedestiny/commit/c24749d6e3a040ea7cc45c9c10f70fafcdf6001c) |
+| 첫 배포 커밋 | [c24749d6e3a040ea7cc45c9c10f70fafcdf6001c](https://github.com/rei1237/codedestiny/commit/c24749d6e3a040ea7cc45c9c10f70fafcdf6001c) |
 | GitHub 검사 | [통합 CI](https://github.com/rei1237/codedestiny/actions/runs/50590662633), [결제](https://github.com/rei1237/codedestiny/actions/runs/50590662417), [영냥이 브라우저](https://github.com/rei1237/codedestiny/actions/runs/50590662392) 및 나머지 3개 성공 |
 | 빌드 | 정적 페이지 1,986개, 산출물 규칙 위반과 경고 0건, Worker gzip 7,533.17 KiB |
 | 공식 운영 워크플로 | [Release Cloudflare Pages and Worker](https://github.com/rei1237/codedestiny/actions/runs/50593040702) 성공 |
@@ -31,9 +31,19 @@
 
 [실제 운영 홈](images/live-home.webp) · [모바일 꽃정원](images/live-ggulggul.webp) · [모바일 영냥이](images/live-yeongnyangi.webp)
 
-### 확인이 남은 단계
+### 로그인 후 실제 검증
 
-해당 운영자의 비밀번호 입력이 필요하다. 로그인 후 실제 홈에서 편집 모드를 열고, 분리된 연습 화면에서 저장·발행·익명 확인·복원을 진행한다. 검수함은 읽기 전용으로만 확인한다. 실고객의 기존 구매·상담·권리는 변경하지 않는다.
+[후속 운영 배포](https://github.com/rei1237/codedestiny/actions/runs/50597979224)에서 Pages와 Worker 모두 0db71d857b를 확인했다. 이때 Pages는 aeca183e-5550-4826-bd32-cf2fb1fb7c30, Worker는 bdd5357b-26c3-4dd6-8400-0a7e0bca97f9였다.
+
+- 운영자가 로그인한 브라우저에서 새 탭·새로고침 후 권한 10개 유지, 실제 홈 제목 선택과 바로 수정 창을 확인한 뒤 취소했다.
+- /admin/screen-qa/에서 0판 확인 → 제목 1개 입력 → 자동 저장 → 새로고침 복원 → 1판 발행 → 0판 내용을 2판으로 복원했다. 발행과 복원 모두 편집기에서 공개 반영을 확인했다. 독립된 비로그인 Chrome 390px과 공개 HTML에서도 각 판의 제목을 확인했다. 실제 고객 홈 제목은 그대로였고 편집 도구는 없었다. 5초 이내 전파 시간은 별도 계측하지 않았다.
+- 운영 검수함에서 구매 목록, 상세 탭 6개, 세 건의 접근 시도·허용 감사 기록을 확인했다. 신년운세 두 건은 7장씩 저장돼 있었으나 기존 조건으로 본문을 찾지 못했다. 다른 한 건은 개인정보 보호로 차단됐다. 주문 정보·원문·인증 정보·검수 화면 캡처는 기록하지 않았다.
+
+운영 비로그인 검사를 다시 실행했다. 세션·검수함·관리 CMS API 모두 401과 no-store, 공개 프롬프트 0건, 홈·꽃정원·영냥이·연습 화면에서 편집기 요청 0건을 확인했다.
+
+### 신년운세 검수 수정
+
+[fd527d747b](https://github.com/rei1237/codedestiny/commit/fd527d747bcf173080ae184c2f4add2f7bb51588)에서 조회 조건, 검수 안내, 격리 회귀 검사를 수정했다. [통합 검사](https://github.com/rei1237/codedestiny/actions/runs/50606818228)에서 타입·린트, 정적 검사, 핵심 테스트, Pages와 Worker 빌드가 모두 통과했다. 언어 검사, 비밀정보 검사, main 변경 감시도 성공했다. 이 수정본은 운영 배포 전이다. 0db71d857b 이후 추가된 다른 커밋은 6d40cae0ad와 004a4dd680으로 두 건 모두 인수인계 문서만 수정했다.
 
 ## 운영 기준선
 
