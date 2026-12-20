@@ -64,7 +64,7 @@ export async function readReviewBody(m,store,db) {
   const safe = decision == null ? automaticReviewChapters(chapters,found.row,product?.id || m.source.id) :
     decision.approved === true ? maskedChapters(chapters,decision,found.row) : null;
   if (!safe) return {...empty,reason:'privacy'};
-  return {chapters:safe,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe)};
+  return {chapters:safe,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe,found.emptySubsections)};
 }
 
 function closingPermissions(m,inspected) {

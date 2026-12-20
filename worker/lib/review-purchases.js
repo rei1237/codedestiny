@@ -5,10 +5,14 @@ import mongoose from 'mongoose';
 import * as models from './models.js';
 import { RECORD_SERVICES, recordService } from '../../lib/records/service-registry.js';
 import { reviewProducts } from '../../lib/records/review-products.mjs';
+import { HD_REPORT_SECTIONS, HD_REPORT_VERSION } from './human-design-report-contract.js';
 import { SAJU_COMPAT_PREMIUM_GROUPS } from './saju-compat-premium-prompt.js';
 import { isChatFeatureKey } from '../../lib/fortune/chat-products.js';
 import { PREPARED_PRODUCTS, consultationChannel, canonicalPaidIntentFeatureKey } from '../payments/consultation-products.js';
 import { resolveProduct } from '../payments/catalog.js';
+import { getMasterLoveCodexPlan, MASTER_LOVE_CODEX_CHAPTERS_V2 } from './master-love-codex-prompt.mjs';
+import { getMasterLoveCodexCompatPlan } from './master-love-codex-compat-prompt.mjs';
+import { codexDedupedChapterFloor } from './master-love-codex-quality.js';
 import { sourceCondition } from './record-library.js';
 import { safeKey, reject, assess, page } from './review-assessment.js';
 
@@ -90,6 +94,62 @@ const bodyBySource = {
   yn:['chapters'],'chat-consultation':['chapters'], executions:['metadata.result','metadata.archive','metadata.palmResult','metadata.paidNarrative.parts'],
   'paid-results':['result.report','result.namingPrompt','result.result','result.content','result.text','result.sajuAi']
 };
+// chapterManifest is computed by record-library, not stored on a codex session.
+// Project lengths and stable chapter IDs only; a list query must not fetch the book.
+const codexMetadata = {
+  chapterPlanVersion:'$deliveryMeta.chapterPlanVersion',
+  chapterIds:'$deliveryMeta.manifest.chapterIds',
+  lengthPolicy:'$deliveryMeta.lengthPolicy',
+  chapterManifest:{$map:{
+    input:{$cond:[{$isArray:'$chapters'},'$chapters',[]]},as:'chapter',
+    in:{id:'$$chapter.id',ok:'$$chapter.ok',chars:{$strLenCP:{$trim:{input:{$let:{
+      vars:{text:{$ifNull:['$$chapter.body','$$chapter.content']}},
+      in:{$cond:[{$eq:[{$type:'$$text'},'string']},'$$text','']}
+    }}}}}}
+  }}
+};
+const soloPlan=getMasterLoveCodexPlan().chapters;
+const compatPlan=getMasterLoveCodexCompatPlan().chapters;
+function countCodexChapters({chapterPlanVersion,chapterIds,lengthPolicy,chapterManifest,...row}) {
+  const compact = row.mode!=='compat' && Number(chapterPlanVersion)===2;
+  const plan = row.mode==='compat' ? compatPlan : compact ? MASTER_LOVE_CODEX_CHAPTERS_V2 : soloPlan;
+  // A valid purchase-time manifest can be shorter than today's catalogue.
+  const pinned = new Set(Array.isArray(chapterIds) ? chapterIds : []);
+  const selected = plan.filter(spec=>pinned.has(spec.id));
+  const expected = selected.length && selected.length===pinned.size ? selected : plan;
+  const lengths = new Map();
+  for (const chapter of chapterManifest || []) {
+    if (chapter.ok!==false && chapter.chars>0)
+      lengths.set(chapter.id,Math.max(lengths.get(chapter.id) || 0,chapter.chars));
+  }
+  const shortAllowed = compact || lengthPolicy==='bounded-repair-v1';
+  const actual = expected.filter(spec=>(lengths.get(spec.id) || 0) >= (shortAllowed ? 1 : codexDedupedChapterFloor(spec))).length;
+  return {...row,expected:expected.length,actual,hasBody:lengths.size>0};
+}
+
+// A new report has 18 placeholders before the first body is saved. Return
+// only verified section keys and the contract version in purchase queries.
+const humanDesignMetadata = {
+  contractVersion:1,
+  readyKeys:{$map:{
+    input:{$filter:{
+      input:{$cond:[{$isArray:'$sections'},'$sections',[]]},as:'part',
+      cond:{$and:[
+        {$in:['$$part.status',['ok','degraded']]},
+        {$ne:[{$trim:{input:{$cond:[{$eq:[{$type:'$$part.body'},'string']},'$$part.body','']}}},'']}
+      ]}
+    }},
+    as:'part',in:'$$part.key'
+  }}
+};
+export function countHumanDesignSections({contractVersion,readyKeys,...row}) {
+  const present=new Set(readyKeys || []);
+  const actual=HD_REPORT_SECTIONS.filter(spec=>present.has(spec.key)).length;
+  const known=contractVersion===HD_REPORT_VERSION;
+  return {...row,expected:known ? HD_REPORT_SECTIONS.length : 0,actual,
+    hasBody:known ? actual>0 : present.size>0,incomplete:row.incomplete || !known};
+}
+
 function shape(source) {
   const manifest = ['yn','chat-consultation'].includes(source.id) ? 'snapshot.manifest' : 'chapterManifest';
   const assistant = ['astrology','vedic','ziwei','sukuyo-compat'].includes(source.id);
@@ -105,8 +165,10 @@ function shape(source) {
     'refundStatus','llmMeta.deliveryRefund.status','generationCheckpoint.deliveryRefund.status','billingRefund.refundedAt','passRefund.refundedAt',
     'llmMeta.deferredUsage','llmMeta.supportRecovery.active','llmMeta.billingCleanupPending','llmMeta.retryable.refundAt','llmMeta.refundEligibleAt','snapshot.product.domain','snapshot.product.readingKind','completionMailSentAt',
     'metadata.accessEntitlementId','consultationType','llmMeta.input.consultationType'].join(' ')),
-    expected:source.id === 'saju-compat-premium' ? {$literal:SAJU_COMPAT_PREMIUM_GROUPS.length} : size(manifest),
-    actual:size(source.id === 'saju-compat-premium' ? 'result.chapters' : 'chapters'),
+    ...(source.id==='codex' ? codexMetadata : source.id==='human-design' ? humanDesignMetadata : {
+      expected:source.id === 'saju-compat-premium' ? {$literal:SAJU_COMPAT_PREMIUM_GROUPS.length} : size(manifest),
+      actual:size(source.id === 'saju-compat-premium' ? 'result.chapters' : 'chapters')
+    }),
     incomplete:{$or:[{$eq:['$result.expertMeta.complete',false]},{$eq:['$storageStatus','failed']}]},
     storageFailed:{$eq:['$storageStatus','failed']},
     hasBody:source.id==='new-year' ? hasNewYearBody : assistant ? hasAnswer :
@@ -141,8 +203,10 @@ async function loadRecords(db, group, prepared) {
   const owners = ids(values(group.map(p=>p.userId)));
   const query = {$and:[{userId:{$in:owners}},{$or:paths.map(key=>({[key]:{$in:tokens}}))}]};
   const col = getSource(db,source);
-  const rows = await col.aggregate([{$match:query},{$limit:group.length*3+1},{$project:shape(source)}],{maxTimeMS:5000}).toArray();
-  if (rows.length > group.length*3) reject(409);
+  const projected = await col.aggregate([{$match:query},{$limit:group.length*3+1},{$project:shape(source)}],{maxTimeMS:5000}).toArray();
+  if (projected.length > group.length*3) reject(409);
+  const rows = source.id==='codex' ? projected.map(countCodexChapters) :
+    source.id==='human-design' ? projected.map(countHumanDesignSections) : projected;
   const visible = source.id !== 'yn' && rows.length ? await col.find({$and:[{_id:{$in:rows.map(r=>r._id)}},sourceCondition(source)]},
     {projection:{_id:1},maxTimeMS:3000}).toArray() : [];
   const allowed = new Set(visible.map(r=>String(r._id)));

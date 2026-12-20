@@ -1,11 +1,40 @@
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import * as models from './models.js';
+import { isMoonstoneSpendRefunded } from './moonstone-spend-proof.js';
+import { calculatePaidFeatureMembershipCreditCost } from './paid-feature-registry.js';
+import { paidExecutionDocumentId } from '../payments/executions.js';
+import { activeOrderFilter } from '../payments/service-packs.js';
+import { passUsageEvidenceId } from '../payments/passes.js';
 
 const all = list => [...new Set(list.filter(Boolean).map(String))];
 const get = (r,path) => path.split('.').reduce((value,key)=>value?.[key],r);
 const values = (r,paths) => all(paths.map(key=>get(r,key)));
 const same = (actual,expected) => actual.length > 0 && actual.every(v=>expected.includes(v));
+
+// A claim reserves the payment method. It is never a receipt by itself.
+// Keep the direct, alliance and Toss namespaces separate, even for one owner.
+function matchesClaim(p,row) {
+  const key=row.paymentClaimOrderId;
+  if (p.source.id!=='yn') return p.kind==='toss' && key===p.orderId;
+  if (typeof key!=='string' || typeof row._id!=='string' || !/^[a-f0-9]{64}$/.test(row._id) || row.persona ||
+      (row.packEntitlementId && row.accessMethod!=='SERVICE_PACK') ||
+      row.featureKey!==p.featureKey || row.perUseEvidenceId || row.perUseSource) return false;
+  if (p.kind==='toss') return row.accessMethod==='TOSS_IAP' && key===p.orderId &&
+    p.requestId===row._id && !row.paymentId && !row.passEvidenceId && !row.moonstoneLedgerId;
+  if (!p.featureKey?.startsWith('yeongnyangi-') || p.requestId!=='yn-'+row._id ||
+      !/^[a-f0-9]{24}$/.test(p.receiptId) || p.id!==p.kind+':'+p.receiptId) return false;
+  if (p.kind==='pay') return row.accessMethod==='DIRECT_KRW' && key===p.merchantUid && key===p.orderId &&
+    String(row.paymentId)===p.receiptId && !row.passEvidenceId && !row.moonstoneLedgerId;
+  if (row.paymentId) return false;
+  if (p.kind==='moon') return row.accessMethod==='MOONLIGHT_STONE' && !row.passEvidenceId &&
+    key==='alliance:MOONLIGHT_STONE:'+p.requestId && String(row.moonstoneLedgerId)===p.receiptId;
+  if (p.kind!=='pass' || row.moonstoneLedgerId || String(row.passEvidenceId)!==p.receiptId) return false;
+  if (row.accessMethod==='FAMILY') return key==='alliance:PASS:'+p.requestId &&
+    String(passUsageEvidenceId(p.userId,p.featureKey,p.requestId))===p.receiptId;
+  return row.accessMethod==='SERVICE_PACK' && key==='alliance:SERVICE_PACK:'+p.requestId &&
+    String(paidExecutionDocumentId('service-pack-use:'+p.userId+':'+p.requestId))===p.receiptId;
+}
 
 // The same string in a session/report ID is not evidence of this payment.
 // Each populated funding identifier must agree with its own source namespace.
@@ -22,7 +51,7 @@ export function fundingEvidence(p,row,prepared) {
   if (payment && direct.length && !same(direct,directIds)) return null;
   if (orders.length && !same(orders,orderIds)) return null;
   if (requestKeys.length && requests.length && !same(requests,requestKeys)) return null;
-  if (row.paymentClaimOrderId && (p.kind !== 'toss' || String(row.paymentClaimOrderId) !== p.orderId)) return null;
+  if (row.paymentClaimOrderId && !matchesClaim(p,row)) return null;
   if (row.passEvidenceId && p.kind !== 'pass' || row.moonstoneLedgerId && p.kind !== 'moon') return null;
   if (proof.length && !same(proof,directIds)) return null;
   if (!payment && direct.length && !same(direct,all([...directIds,p.orderId]))) return null;
@@ -63,10 +92,92 @@ const ledgerFields = ['sourceId','metadata.requestId','metadata.idempotencyKey',
 const flags = {$or:markers.map(k=>({['metadata.'+k]:true}))};
 const objectIds = list=>list.filter(v=>/^[0-9a-f]{24}$/i.test(v)).map(v=>new mongoose.Types.ObjectId(v));
 
+// The purchase list deliberately omits private payment metadata. Recheck only
+// claimed Yeongnyangi receipts by indexed IDs, without reading any answer text.
+// Missing, reversed and inconsistent proofs all fail closed.
+async function checkYnClaims(db,active,blocked,session) {
+  const claims=active.filter(m=>m.purchase.source?.id==='yn' && m.purchase.kind!=='toss' && m.row.paymentClaimOrderId);
+  if (!claims.length) return;
+  const fetchRows=async (name,filter,fields)=>{
+    const projection=Object.fromEntries(fields.split(' ').map(key=>[key,1]));
+    return db.collection(name).find(filter,{projection,session,maxTimeMS:3000}).limit(claims.length+1).toArray();
+  };
+  const byId=rows=>new Map(rows.map(r=>[String(r._id),r]));
+  const requests=byId(await fetchRows('yeongnyangi_requests',{_id:{$in:claims.map(m=>m.row._id)}},
+    'userId featureKey deletedAt revokedAt productId snapshot.product.id snapshot.product.cdFeatureKey snapshot.product.domain snapshot.product.readingKind amountKRW state accessMethod paymentClaimOrderId paymentId passEvidenceId moonstoneLedgerId packEntitlementId perUseSource perUseEvidenceId persona updatedAt'));
+  const receipts={};
+  const specs={
+    pay:['Payment','merchantUid impUid paymentType paymentAmount status orderState purchaseType metadata.consumedBy metadata.yeongnyangiCompletionCommit metadata.yeongnyangiRefundPending metadata.duplicatePaymentReviewRequired metadata.cancellationReviewRequired pricingSnapshot.cancellationReviewRequired metadata.unlockRevoked pricingSnapshot.unlockRevoked'],
+    pass:['PointHistory','kind metadata.requestId metadata.accessMethod metadata.packEntitlementId metadata.orderId metadata.yeongnyangiCommit'],
+    moon:['MonthlyCreditLedger','type settledAt amount serviceKey sourceId metadata.requestId metadata.yeongnyangiRequestId metadata.yeongnyangiCommit metadata.refundedForLoveSecretAiFailure']
+  };
+  const shared='userId featureKey requestId refundedAt refundLock refundRequestedAt deletedAt revokedAt metadata.refundedAt '+markers.map(k=>'metadata.'+k).join(' ');
+  for (const [kind,[model,fields]] of Object.entries(specs)) {
+    const ids=objectIds(claims.filter(m=>m.purchase.kind===kind).map(m=>m.purchase.receiptId));
+    if (ids.length) receipts[kind]=byId(await fetchRows(models[model].collection.collectionName,{_id:{$in:ids}},shared+' '+fields));
+  }
+  const packs=[];
+  for (const {purchase:p,row} of claims) {
+    const request=requests.get(row._id), receipt=receipts[p.kind]?.get(p.receiptId);
+    const meta=receipt?.metadata;
+    const complete=row.state==='COMPLETED';
+    let ok=request && receipt && meta && !p.removed && !receipt.refundedAt && !receipt.refundLock &&
+      !receipt.refundRequestedAt && !receipt.deletedAt && !receipt.revokedAt && !meta.refundedAt &&
+      !markers.some(k=>meta[k]) && String(request.userId)===p.userId && String(receipt.userId)===p.userId &&
+      !request.deletedAt && !request.revokedAt &&
+      request.updatedAt instanceof Date && +request.updatedAt===+row.updatedAt && request.state===row.state && matchesClaim(p,request) &&
+      typeof request.productId==='string' && 'yeongnyangi-'+request.productId.replaceAll('_','-')===p.featureKey &&
+      (!request.snapshot?.product?.id || request.snapshot.product.id===request.productId) &&
+      (!request.snapshot?.product?.cdFeatureKey || request.snapshot.product.cdFeatureKey===p.featureKey) &&
+      (request.snapshot?.product?.readingKind!=='single' || p.featureKey.startsWith('yeongnyangi-'+request.snapshot.product.domain+'-')) &&
+      request.accessMethod===row.accessMethod && !['REFUNDED','CANCELLED'].includes(row.state);
+    if (ok && p.kind==='pay') {
+      ok=receipt.featureKey===p.featureKey && receipt.requestId===p.requestId && receipt.merchantUid===p.merchantUid &&
+        receipt.impUid===p.transactionId && receipt.paymentType==='digital_content' && receipt.purchaseType!=='GIFT' &&
+        receipt.paymentAmount===p.amount && p.amount>0 && ['paid','fulfilled','success'].includes(receipt.status) &&
+        !['CANCELLED','PARTIAL_CANCELLED'].includes(receipt.orderState) && !meta.duplicatePaymentReviewRequired &&
+        !meta.unlockRevoked && !receipt.pricingSnapshot?.unlockRevoked && !meta.yeongnyangiRefundPending &&
+        !meta.cancellationReviewRequired && !receipt.pricingSnapshot?.cancellationReviewRequired &&
+        meta.consumedBy===row._id && (!complete || meta.yeongnyangiCompletionCommit===row._id);
+    } else if (ok && p.kind==='moon') {
+      ok=receipt.type==='MONTHLY_CREDIT_SPEND' && receipt.serviceKey===p.featureKey && receipt.sourceId===p.requestId &&
+        receipt.settledAt instanceof Date && Number.isFinite(+receipt.settledAt) && !isMoonstoneSpendRefunded(receipt) &&
+        (!meta.requestId || meta.requestId===p.requestId) && request.amountKRW>0 && receipt.amount>0 &&
+        receipt.amount>=calculatePaidFeatureMembershipCreditCost(p.featureKey,request.amountKRW/100) &&
+        (!meta.yeongnyangiRequestId || meta.yeongnyangiRequestId===row._id) &&
+        (!complete || meta.yeongnyangiRequestId===row._id && meta.yeongnyangiCommit==='complete:'+row._id);
+    } else if (ok && p.kind==='pass') {
+      ok=receipt.kind==='deduct' && receipt.featureKey===p.featureKey && meta.requestId===p.requestId &&
+        (!complete || meta.yeongnyangiCommit==='complete:'+row._id);
+      if (row.accessMethod==='SERVICE_PACK') {
+        ok=ok && meta.accessMethod==='SERVICE_PACK' && meta.orderId===p.orderId &&
+          /^[a-f0-9]{24}$/.test(meta.packEntitlementId) && String(request.packEntitlementId)===meta.packEntitlementId;
+        if (ok) packs.push({p,id:meta.packEntitlementId});
+      } else ok=ok && ['FAMILY','PASS'].includes(meta.accessMethod) && !meta.packEntitlementId && !request.packEntitlementId;
+    }
+    if (!ok) blocked.add(p.id);
+  }
+  if (!packs.length) return;
+  // The buyer's own pack requires both the original paid order and the live
+  // grant. Gift funding has a different ownership chain and is not inferred.
+  const rights=byId(await fetchRows('payment_entitlements',{_id:{$in:objectIds(packs.map(r=>r.id))}},
+    'userId orderId status type giftId revokedAt deletedAt refundedAt'));
+  const orders=await fetchRows(models.Payment.collection.collectionName,
+    {$or:packs.map(({p})=>activeOrderFilter(p.userId,p.orderId))},'userId merchantUid refundedAt deletedAt pricingSnapshot.unlockRevoked');
+  for (const {p,id} of packs) {
+    const right=rights.get(id);
+    const paid=orders.filter(o=>o.merchantUid===p.orderId && String(o.userId)===p.userId);
+    if (!right || right.userId!==p.userId || right.orderId!==p.orderId || right.status!=='granted' ||
+        right.type!=='service_pack' || right.giftId || right.revokedAt || right.deletedAt || right.refundedAt ||
+        paid.length!==1 || paid[0].refundedAt || paid[0].deletedAt || paid[0].pricingSnapshot?.unlockRevoked) blocked.add(p.id);
+  }
+}
+
 export async function revokedBatch(db,matches,session) {
   const active = matches.filter(m=>m.row && m.purchase.payment === '결제 완료');
   const blocked = new Set();
   if (!active.length) return blocked;
+  await checkYnClaims(db,active,blocked,session);
   const users = all(active.map(m=>m.purchase.userId));
   const features = all(active.map(m=>m.purchase.featureKey));
   const byOwner = new Map(active.map(m=>[m.purchase.id,new Set(all([...m.purchase.evidence,

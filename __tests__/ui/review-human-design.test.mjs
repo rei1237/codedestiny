@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildHumanDesignReportPlan} from '../../lib/human-design/report-plan.js';
 import {readStoredSections} from '../../worker/lib/review-stored-sections.js';
+import {countHumanDesignSections} from '../../worker/lib/review-purchases.js';
 import {readReviewBody} from '../../worker/routes/review-operations.js';
 
 const original=JSON.parse(readFileSync(new URL('../fixtures/human-design/report-sample.ko.json',import.meta.url)));
@@ -97,4 +98,33 @@ test('자유 서술·고객 질문·거부 결정은 기존 개인정보 검사�
   assert.match(result.checks.at(-1).issues[0],/18개 장.*17개/);
   assert.match(JSON.stringify(result),/가림/);
   assert.doesNotMatch(JSON.stringify(result),/공개되지 않은 임시 본문|1990-03-21|08:20/);
+});
+
+test('중복 제거로 비워진 하위 설명은 고객 화면과 같이 생략하고 검수에 표시한다',async()=>{
+  const report=fixture();
+  const sub=report.sections[6].subsections[0];
+  sub.title='생략된 하위 제목';
+  sub.body='  ';
+  const result=await inspect(report);
+  assert.equal(result.reason,null);
+  assert.equal(result.chapters.length,18);
+  assert.doesNotMatch(JSON.stringify(result),/생략된 하위 제목/);
+  assert.equal(result.checks.at(-1).status,'확인 필요');
+  assert.match(result.checks.at(-1).issues[0],/하위 설명이 1개/);
+  assert.equal((await inspect(report,{approved:false})).reason,'privacy');
+  sub.body=null;
+  assert.equal((await inspect(report)).reason,'unavailable');
+  sub.body='';
+  sub.id='center:UNKNOWN';
+  assert.equal((await inspect(report)).reason,'unavailable');
+});
+
+test('휴먼디자인 생성 자리와 중복 장은 저장된 장으로 중복 집계하지 않는다',()=>{
+  const {sections,contractVersion}=fixture();
+  const keys=sections.map(s=>s.key);
+  const count=readyKeys=>countHumanDesignSections({contractVersion,readyKeys,incomplete:false,hasBody:true});
+  assert.deepEqual(count([]),{expected:18,actual:0,incomplete:false,hasBody:false});
+  assert.deepEqual(count(keys),{expected:18,actual:18,incomplete:false,hasBody:true});
+  assert.equal(count([...keys.slice(1),keys[1],'unknown']).actual,17);
+  assert.equal(countHumanDesignSections({contractVersion:'unknown',readyKeys:keys}).incomplete,true);
 });

@@ -577,12 +577,16 @@ test('life-book and codex list and purchase readers match final text in array el
   for(const [productId,key,fields,expectedPath] of [
     ['life-book','life-book-ai-consultation',lifeBook(chapters),'llmMeta.reportJson.chapters'],
     ['life-book','life-book-ai-consultation',lifeBook([{title:'머리말',summary:'먼저 읽어 주세요.'},...chapters]),'llmMeta.reportJson.chapters'],
-    ['codex','master-love-codex',{mode:'solo',chapters:[{order:1,title,body:answer,content:{body:answer}}]},'chapters'],
-    ['codex','master-love-codex-compat',{mode:'compat',chapters:[{order:1,title,content:answer}]},'chapters']
+    ['codex','master-love-codex',{mode:'solo',chapters:[{id:'gate',order:1,title,body:answer,content:{body:answer}}]},'chapters'],
+    ['codex','master-love-codex-compat',{mode:'compat',chapters:[{id:'facing',order:1,title,content:answer}]},'chapters']
   ]) {
     const product=reviewProducts.find(p=>p.id===productId);
     const record={...row,_id:new mongoose.Types.ObjectId(row._id),birthInfo:{name:'가상회원'},...fields};
-    const conn=repairDb(record,{...order,featureKey:key});
+    // This in-memory DB returns projected rows directly. Model a one-chapter pinned edition.
+    const projected=productId==='codex' ? {...record,lengthPolicy:'bounded-repair-v1',
+      chapterIds:record.chapters.map(c=>c.id),
+      chapterManifest:record.chapters.map(c=>({id:c.id,ok:true,chars:(c.body || c.content).length}))} : record;
+    const conn=repairDb(projected,{...order,featureKey:key});
     const m=await findPurchase(conn.db,payment.id);
     assert.equal(m.item.access,'열람 가능');
     assert.equal(m.product,productId);

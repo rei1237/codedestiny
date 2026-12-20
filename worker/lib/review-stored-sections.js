@@ -62,12 +62,14 @@ function humanDesignChapters(row) {
     const title = row.locale==='ko' && spec.key==='conditioningShadow' && section.title==='조건화와 그림자 패턴'
       ? '조건화 · 그림자 패턴' : section.title;
     const subsections = (section.subsections ?? []).map(sub=>{
-      if (!text(sub.id) || !text(sub.body) || (sub.title!=null && typeof sub.title!=='string')) throw Error();
+      if (!text(sub.id) || typeof sub.body!=='string' || (sub.title!=null && typeof sub.title!=='string')) throw Error();
       const topic = sub.id.startsWith('topic:') ? sub.id.slice(6) : '';
       if (!fixedTopic(spec,sub.id) && !validId(sub.id)) throw Error();
+      // Deduplication can leave a blank body. The customer reader skips it, including its title.
+      if (!text(sub.body)) return null;
       if (row.locale!=='ko' || (sub.title && sub.title!==sub.id)) return sub;
       return {...sub,title:topic ? topicLabels[topic] : sub.id==='center:G' ? '지 센터' : sub.title};
-    });
+    }).filter(Boolean);
     return {...section,title,subsections};
   });
   if (!chapters.length) return null;
@@ -133,7 +135,11 @@ export function storedSections(key,row) {
   } catch { return null; }
 }
 
-export function addFormatChecks(source,checks,chapters) {
+export function addFormatChecks(source,checks,chapters,emptySubsections=0) {
+  if (source?.id==='human-design' && emptySubsections>0) {
+    checks = [...checks,{title:'하위 설명',status:'확인 필요',
+      issues:['고객 화면에서 본문이 비어 생략된 하위 설명이 '+emptySubsections+'개 있습니다.']}];
+  }
   if (source?.id==='human-design' && chapters.length<HD_REPORT_SECTIONS.length) {
     return [...checks,{title:'상담 구성',status:'확인 필요',
       issues:[HD_REPORT_SECTIONS.length+'개 장 중 고객에게 표시되는 본문은 '+chapters.length+'개입니다.']}];
@@ -173,6 +179,9 @@ export async function readStoredSections(db,m) {
         (stored.birthInfo?.birthTime && stored.birthInfo.birthTime!==birthTime)) return null;
     stored.birthInfo = {...stored.birthInfo,birthDate,birthTime};
     delete stored.basis;
+    const emptySubsections = stored.sections.filter(section=>['ok','degraded'].includes(section.status))
+      .reduce((n,section)=>n+(section.subsections || []).filter(sub=>!sub.body.trim()).length,0);
+    return {row:stored,chapters,emptySubsections};
   }
   return {row:stored,chapters};
 }
