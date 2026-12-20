@@ -9,9 +9,9 @@ import { createRoot } from 'react-dom/client';
 
 const source = readFileSync(new URL('../../app/_lib/use-dialog-return-focus.ts', import.meta.url), 'utf8');
 const output = transformSync(source, { loader: 'ts', format: 'cjs' });
-const module = { exports: {} };
-new Function('module', 'require', output.code)(module, createRequire(import.meta.url));
-const { useDialogReturnFocus } = module.exports;
+const hookModule = { exports: {} };
+new Function('module', 'require', output.code)(hookModule, createRequire(import.meta.url));
+const { useDialogReturnFocus } = hookModule.exports;
 
 function setup(t) {
   const dom = new JSDOM('<main></main><button id="other">Other</button>');
