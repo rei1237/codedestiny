@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import { authFetch, clearClientAuthState } from "../../_lib/auth-client";
 import { getAuthState, refreshAuth, useAuthStore } from "../../_lib/auth-store";
+import { useDialogReturnFocus } from "../../_lib/use-dialog-return-focus";
 import { useUserAccess } from "../../_lib/user-session-cache";
 import { getApiBaseUrl } from "../../_lib/api-config";
 import { normalizeMonthlyStoneBalance, resolveMonthlyStoneBalance } from "../../_lib/monthly-stone";
@@ -635,6 +636,7 @@ export default function PointHistoryPage() {
   const [payments, setPayments] = useState<PaymentHistoryItem[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>("all");
   const [selectedOrder, setSelectedOrder] = useState<OrderDetailViewModel | null>(null);
+  const orderOpener = useDialogReturnFocus(Boolean(selectedOrder));
   const [orderDetailLoading, setOrderDetailLoading] = useState(false);
   const [orderDetailError, setOrderDetailError] = useState<string | null>(null);
 
@@ -1144,7 +1146,10 @@ export default function PointHistoryPage() {
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => { void loadOrderDetail(p); }}
+                    onClick={(event) => {
+                      orderOpener.current = event.currentTarget;
+                      void loadOrderDetail(p);
+                    }}
                     className={styles.paymentRow}
                     aria-label={`${order.title} ${order.statusLabel}`}
                   >

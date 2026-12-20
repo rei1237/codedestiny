@@ -99,7 +99,7 @@ export function tossBuildId(sha=process.env.GITHUB_SHA,now=Date.now()){
  return (short||'unknown')+' · '+new Date(now+9*3600e3).toISOString().slice(0,10);
 }
 export default function serviceCompat(){
- const references=new Set(['/fuctionassets/rune.webp']);
+ const references=new Set(['/fuctionassets/rune.webp','/js/birth-place-groups.js']);
  let privateArt=false;
  const storyAssets=new Map();
  let offlineArt=false;

@@ -19,7 +19,8 @@ const paymentsV2Orders = fs.readFileSync(path.join(root, "worker/payments/orders
 test("history list uses summary view and opens detail only after an order click", () => {
   assert.match(historyClient, /\/api\/payments\/me\?view=history/);
   assert.match(historyClient, /\/api\/payments\/orders\/\$\{encodeURIComponent\(order\.id\)\}/);
-  assert.match(historyClient, /onClick=\{\(\) => \{ void loadOrderDetail\(p\); \}\}/);
+  assert.match(historyClient, /const orderOpener = useDialogReturnFocus\(Boolean\(selectedOrder\)\)/);
+  assert.match(historyClient, /onClick=\{\(event\) => \{\s*orderOpener\.current = event\.currentTarget;\s*void loadOrderDetail\(p\);\s*\}\}/);
   assert.match(historyClient, /OrderDetailModal/);
 });
 
