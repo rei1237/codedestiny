@@ -30,7 +30,7 @@
     if (!original.has(el)) {
       if (card && !originalOrder.has(el.parentElement)) originalOrder.set(el.parentElement,Array.from(el.parentElement.children));
       const img=image ? (el.matches('img')?el:el.querySelector('img')) : null;
-      const base={text:el.textContent,style:el.getAttribute('style'),hidden:el.hidden,img,
+      const base={text:locale==='ko'?(data?.defaults?.[key]??el.textContent):el.textContent,style:el.getAttribute('style'),hidden:el.hidden,img,
         src:img?.getAttribute('src'),srcset:img?.getAttribute('srcset'),alt:img?.getAttribute('alt'),
         sources:Array.from(img?.closest('picture')?.querySelectorAll('source') || [],s=>[s,s.getAttribute('srcset')])};
       original.set(el,base);

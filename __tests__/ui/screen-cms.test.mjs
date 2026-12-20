@@ -68,6 +68,16 @@ test('private drafts, page and locale isolation, subset release, duplicate submi
   const restored=await (await run('/restore',{version:1,revision:3})).json();
   assert.equal(restored.published[key].text,'여름');assert.equal(restored.history.length,3);
 });
+test('legacy language roots and static mirrors deliver the garden page without other page contents',async()=>{
+  for(const [page,locale] of [['/static/index.html','ko'],['/ggulggul/index.html','ko'],['/en/','en'],['/ja/','ja'],['/zh/','zh-cn'],['/zh-tw/','zh-tw']]){
+    const {run}=fixture(),key='garden.home.gk.heroLead';
+    assert.equal((await run('/draft',{revision:0,changes:{[key]:{text:'Test'}}},'locale='+locale)).status,200);
+    assert.equal((await run('/publish',{revision:1,keys:[key]},'locale='+locale)).status,200);
+    const response=await (await run('/public',null,'locale='+locale+'&page='+page)).json();
+    assert.equal(response.entries[key]?.text,'Test',page);
+    assert.equal(response.defaults[key],liveFields[key].base);
+  }
+});
 test('real Ggulggul shell and public browser use separate draft and release paths',{skip:process.env.SCREEN_BROWSER!=='1',timeout:100000},async()=>{
   const {chromium}=await import('playwright');
   const {run}=fixture();
@@ -75,6 +85,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
   const path=resolve('.tmp/screen-qa');await mkdir(path,{recursive:true});
   const errors=[];
   try {
+    const replacement='/api/insights/images/insights/body/2026/12/screen.webp';
     const visit=async(owner,width=1280)=>{
       const ctx=await browser.newContext({viewport:{width,height:860}});
       const page=await ctx.newPage();page.setDefaultTimeout(7000);
@@ -82,8 +93,13 @@ test('real Ggulggul shell and public browser use separate draft and release path
       await ctx.addInitScript(()=>sessionStorage.setItem('privacyAgreed','true'));
       await ctx.route('**/*',async route=>{
         const req=route.request(),url=new URL(req.url()),p=url.pathname;
-        if(/cd-screen|admin\/session|cms\/live/.test(p))console.log('request',owner,p,url.origin);if(url.origin!==root)return route.abort();
+        if(url.origin!==root)return route.abort();
         if(p==='/api/admin/session')return route.fulfill({json:{permissions:owner?['content.edit']:[]}});
+        if(p==='/api/admin/cms/live/image'){
+          assert(owner && req.postDataBuffer().includes(Buffer.from('WEBP')));
+          return route.fulfill({json:{src:replacement},status:201});
+        }
+        if(p===replacement)return route.fulfill({path:resolve('docs/admin-cms/images/operator-settings.webp'),contentType:'image/webp'});
         if(p.startsWith('/api/admin/cms/live')||p==='/api/cms/live'){
           if(!owner&&p.startsWith('/api/admin'))throw Error('visitor requested administrator data');
           const r=await run(p==='/api/cms/live'?'/public':p.slice('/api/admin/cms/live'.length),req.postDataJSON(),url.search.slice(1));
@@ -93,7 +109,10 @@ test('real Ggulggul shell and public browser use separate draft and release path
         if(p.startsWith('/api/'))return route.fulfill({json:{ok:true,profiles:[],unlocks:[],products:[],items:[]}});
         if(p==='/ggulggul/'){
           const html=await readFile('index.html','utf8');assert(html.includes('garden.home.gk.heroLead'));
-          return route.fulfill({contentType:'text/html',body:html.replace('</head>','<script src="/cd-screen.js" data-operator="'+Number(owner)+'" data-locale="ko"></script></head>')});
+          const publicData=await (await run('/public',null,'page=/ggulggul/')).json();
+          const value=publicData.entries['garden.home.gk.heroLead'];
+          const rendered=value?html.replace(/(data-cd-copy="garden.home.gk.heroLead">)[^<]+/,'$1'+value.text):html;
+          return route.fulfill({contentType:'text/html',body:rendered.replace('</head>','<script id="cd-screen-data" type="application/json">'+JSON.stringify(publicData)+'</script><script src="/cd-screen.js" data-operator="'+Number(owner)+'" data-locale="ko"></script></head>')});
         }
         try {
           const file=resolve('public','.'+p);
@@ -112,6 +131,55 @@ test('real Ggulggul shell and public browser use separate draft and release path
     assert.equal(await guest.locator('#cd-edit-screen').count(),0);
     const original=await guest.locator(field).innerText();
     await admin.locator('#cd-edit-screen').click();await host.locator('nav').waitFor();
+    for(const path of ['/api/payment/prepare','/api/consult/generate','/api/reward']){
+      assert.equal(await admin.evaluate(p=>fetch(p,{method:'POST'}).then(r=>r.status),path),403);
+    }
+    const title=admin.locator('[data-cd-copy="garden.home.yehwa.titleA"]');
+    const oldTitle=await title.innerText();
+    await title.click();
+    const input=host.getByLabel('바로 수정');
+    await input.dispatchEvent('compositionstart');
+    await input.fill('오늘 풀어 볼 이야기');
+    assert.equal(await title.innerText(),oldTitle);
+    await input.dispatchEvent('compositionend');
+    assert.equal(await title.innerText(),'오늘 풀어 볼 이야기');
+    await click('변경 취소');
+    assert.equal(await title.innerText(),oldTitle);
+    const greeting=admin.locator('[data-cd-copy="garden.home.shelf.greet"]').first();
+    await greeting.click();
+    await input.fill('연이에게 말 걸기');
+    assert.equal(await greeting.textContent(),'연이에게 말 걸기');
+    await click('변경 취소');
+    await admin.locator(field).click();
+    await host.locator('textarea').fill('새로운 이야기\n함께 읽어요.');
+    assert.equal(await admin.locator(field).textContent(),'새로운 이야기\n함께 읽어요.');
+    await click('변경 취소');
+    const widths=host.getByLabel('미리보기 너비');
+    for (const width of [390,1440]) {
+      await widths.selectOption(String(width));
+      const view=host.frameLocator('iframe').locator(field);
+      await view.waitFor();
+      assert.equal(await view.evaluate(el=>el.ownerDocument.defaultView.innerWidth),width);
+      assert.equal(await view.innerText(),original);
+      await widths.selectOption('');
+    }
+    const cards=admin.locator('.yh-featured-grid [data-cd-card]');
+    const firstCard=await cards.first().getAttribute('data-cd-card');
+    const secondCard=await cards.nth(1).getAttribute('data-cd-card');
+    await cards.first().locator('[data-cd-image]').first().click();
+    await host.getByRole('button',{name:'이미지 보관함'}).waitFor();
+    await host.locator('input[type=file]').setInputFiles(resolve('docs/admin-cms/images/operator-settings.webp'));
+    await cards.first().locator('img[src="'+replacement+'"]').waitFor();
+    await host.getByPlaceholder('이미지 대체 텍스트').fill('관리자 화면 예시');
+    await click('변경 취소');
+    assert.notEqual(await cards.first().locator('[data-cd-image]').first().getAttribute('src'),replacement);
+    await cards.first().locator('[data-cd-image]').first().click();
+    await click('카드 순서와 노출 설정');
+    await host.getByRole('button',{name:'아래로',exact:true}).first().click();
+    assert.equal(await cards.first().getAttribute('data-cd-card'),secondCard);
+    await click('변경 취소');
+    assert.equal(await cards.first().getAttribute('data-cd-card'),firstCard);
+    await admin.evaluate(()=>window.scrollTo(0,0));
     await admin.locator(field).click();
     const text='오늘의 흐름을 연이와 함께 읽어 보세요.';
     await host.locator('textarea').fill(text);
@@ -128,7 +196,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
     await guest.reload({waitUntil:'domcontentloaded'});await guest.getByText(text,{exact:true}).waitFor();
     await admin.setViewportSize({width:390,height:844});await admin.locator(field).click();await admin.screenshot({path:path+'/mobile.png'});
     assert(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await click('적용');await click('발행 기록');await click('현재 버전과 비교·복원');await click('선택 항목 복원');
+    await click('적용');await click('도구');await click('발행 기록');await click('현재 버전과 비교·복원');await click('선택 항목 복원');
     await host.getByText(/운영 반영 완료/).waitFor();
     await guest.reload({waitUntil:'domcontentloaded'});assert.equal(await guest.locator(field).innerText(),original);
     assert.deepEqual(errors.filter(s=>/cdScreen|cd-screen/.test(s)),[]);

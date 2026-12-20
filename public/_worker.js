@@ -760,7 +760,7 @@ async function screenContent(request,env,response,url) {
     return response;
   }
   if (/^\/(?:[a-z-]+\/)?(?:privacy(?:-policy)?|terms|payment|checkout|auth)(?:\/|$)/i.test(page) || typeof HTMLRewriter==='undefined') return response;
-  const locale=(page.match(/^\/(ko|en|zh-cn|zh-tw|ja|hi|nl|vi|de|fr|ms|es)(?:\/|$)/i)?.[1] || 'ko').toLowerCase();
+  const locale=/^\/zh(?:\/|$)/i.test(page)?'zh-cn':(page.match(/^\/(ko|en|zh-cn|zh-tw|ja|hi|nl|vi|de|fr|ms|es)(?:\/|$)/i)?.[1] || 'ko').toLowerCase();
   const owner=/(?:^|;\s*)flower_admin_token=/.test(request.headers.get('cookie')||'');
   let data=null;
   try {
@@ -784,7 +784,7 @@ async function screenContent(request,env,response,url) {
     .on('[data-cd-copy]',{element(el){
       const key=el.getAttribute('data-cd-copy');
       const content=data?.entries?.[key];
-      if (typeof content?.text==='string') el.setInnerContent(content.text);
+      if (locale==='ko' && typeof content?.text==='string') el.setInnerContent(content.text);
     }}).transform(response);
 }
 

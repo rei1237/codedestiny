@@ -12,7 +12,7 @@ const has = (key) => Object.hasOwn(liveFields,key);
 const validKey = key => typeof key === 'string' && has(key);
 const fail = (status=400) => {throw Object.assign(new Error('invalid screen revision'),{status});};
 const limited = (s,n) => typeof s === 'string' && s.length <= n && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/.test(s);
-const pathFor = p => String(p||'/').split(/[?#]/)[0].replace(/^\/(ko|en|ja|zh-cn|zh-tw|es|fr|vi|de|hi|ms|nl)(?=\/|$)/i,'').replace(/\/+$/,'') || '/';
+const pathFor = p => String(p||'/').split(/[?#]/)[0].replace(/^\/(ko|en|ja|zh|zh-cn|zh-tw|es|fr|vi|de|hi|ms|nl)(?=\/|$)/i,'').replace(/\/index\.html$/i,'').replace(/\/+$/,'') || '/';
 const pairs = obj => Object.entries(obj).map(([key,value])=>({key,value}));
 const unpack = rows => Object.fromEntries((rows||[]).filter(row=>validKey(row.key)).map(row=>[row.key,row.value]));
 const pick = (candidate, values, fallback) => values.includes(candidate) ? candidate : fallback;
@@ -27,7 +27,7 @@ export function cleanField(key,value) {
     return {order:value.order,hidden:value.hidden===true,featured:value.featured===true};
   }
   if (field.type==='image') {
-    if (!imageUrl.test(value.src) || !limited(value.alt,240)) fail();
+    if (typeof value.src!=='string' || (!imageUrl.test(value.src) && value.src!==field.base) || !limited(value.alt,240)) fail();
     return {src:value.src,alt:value.alt,position:pick(value.position,['top','center','bottom'],'center')};
   }
   if (!limited(value.text,field.max || 2000) || !value.text.trim() ||
@@ -66,9 +66,11 @@ export function prepareChanges(state, action, input, saved) {
   return {published,draft,keys};
 }
 function byPage(entries,page) {
+  const paths=new Set([pathFor(page)]);
+  if(paths.has('/static') || /^\/(?:en|ja|zh|zh-tw)(?:\/(?:index\.html)?)?$/i.test(page))paths.add('/ggulggul');
   return Object.fromEntries(Object.entries(entries).filter(([key])=>{
     const def=liveFields[key];
-    return def && (def.page==='*' || [def.page,...(def.pages||[])].some(p=>pathFor(p)===pathFor(page)));
+    return def && (def.page==='*' || [def.page,...(def.pages||[])].some(p=>paths.has(pathFor(p))));
   }));
 }
 export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,connectDb}) {
@@ -94,7 +96,9 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
     if (isPublic) {
       const path=url.searchParams.get('page')||'/';
       if (!path.startsWith('/') || path.length>500) return respond(400);
-      return respond(200,{release,entries:byPage(published,path)});
+      const entries=byPage(published,path);
+      const defaults=Object.fromEntries(Object.keys(entries).filter(k=>liveFields[k].type==='text').map(k=>[k,liveFields[k].base]));
+      return respond(200,{release,entries,defaults});
     }
     const draft=unpack(fields.draft), revision=head?.version||0;
     const history=fields.history||[];
