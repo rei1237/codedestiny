@@ -134,8 +134,8 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
       {/* 주문번호 찾기는 따로 된 주소가 없다 — 영냥이 고객센터(FAQ)에서 멈춘 결제 상담 찾기·주문번호 열기를 함께 안내한다. */}
       <p><a href="/yeongnyangi/faq/#yn-support-title">{c.supportDesk} · {c.orderLookup}</a></p>
     </section>}
-    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <AccountStateCard state="error" tone="garden" message={c.errorState} action={{ label: c.retry, onClick: () => void refreshAuth({ silent: true }).catch(() => {}) }} /> : auth.authReady && !auth.isAuthenticated ? <AccountStateCard state="logged-out" tone="garden" message={c.loginLead} action={{ label: c.login, href: accountLoginHref(sourceFilter ? '/records/?source=yeongnyangi' : '/records/') }} /> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status">{c.loading}</p> : <>
-      {error ? <AccountStateCard state="error" tone="garden" message={error === 'denied' ? '구매 내역에 접근할 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.' : c.errorState} action={{ label: c.retry, onClick: () => cursor ? void loadMore() : setRetry(old => old + 1), disabled: loading }} /> : bareEmpty ? <AccountStateCard state="empty" tone="garden" message={c.emptyState} action={{ label: c.hub, href: paymentSurface === 'toss' ? '/' : '/consultations/' }} /> : null}
+    {auth.status === 'error' || auth.status === 'temporarilyOffline' ? <AccountStateCard state="error" tone="garden" message={c.errorState} action={{ label: c.retry, onClick: () => void refreshAuth({ silent: true }).catch(() => {}) }} /> : auth.authReady && !auth.isAuthenticated ? <AccountStateCard state="logged-out" tone="garden" message={c.loginLead} action={{ label: c.login, href: accountLoginHref(sourceFilter ? '/records/?source=yeongnyangi' : '/records/') }} /> : paymentSurface === 'toss' && auth.authReady && auth.isAuthenticated && !userKey ? <section role="alert"><p>로그인 계정을 확인하지 못했어요. 다시 시도해 주세요.</p><button className={recordButton} onClick={() => void refreshAuth({ silent: true }).catch(() => {})}>{c.retry}</button></section> : !auth.authReady || readyUser !== userKey ? <p role="status" suppressHydrationWarning data-cd-copy="records.loading">{c.loading}</p> : <>
+      {error ? <AccountStateCard state="error" tone="garden" message={error === 'denied' ? '구매 내역에 접근할 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.' : c.errorState} action={{ label: c.retry, onClick: () => cursor ? void loadMore() : setRetry(old => old + 1), disabled: loading }} /> : bareEmpty ? <AccountStateCard state="empty" tone="garden" emptyCopyKey="records.emptyState" message={c.emptyState} action={{ label: c.hub, href: paymentSurface === 'toss' ? '/' : '/consultations/' }} /> : null}
       {showWebReception && !sourceFilter && locale === 'ko' && <p className={styles.neoRecords}><a href="/neo-consultation/#neo-records">네오 작전 결정서 접수 내역 확인하기</a> · 답변은 받으신 이메일에서 확인해 주세요.</p>}
       {paymentSurface === 'web' && userKey && <RecordsBenefits userKey={userKey} locale={locale} />}
       {paymentSurface === 'web' && locale === 'ko' && userKey && <DeliveryProgress userId={userKey} quietError={Boolean(error)} />}
@@ -144,8 +144,8 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
           onCompositionStart={() => { composing.current = true; }}
           onCompositionEnd={event => { composing.current = false; changeSearch(event.currentTarget.value); }}
           onChange={event => changeSearch(event.currentTarget.value)} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
-        {!sourceFilter && <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }}>{c[value]}</button>)}</div>}
-        <p className={styles.sortLabel}>{c.latest}</p>
+        {!sourceFilter && <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }} suppressHydrationWarning data-cd-copy={`records.${value}`}>{c[value]}</button>)}</div>}
+        <p className={styles.sortLabel} suppressHydrationWarning data-cd-copy="records.latest">{c.latest}</p>
       </div>}
       {!!failures.length && !error && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
       <div className={styles.shelf}>{items.map(item => {
@@ -159,7 +159,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
             <div className={styles.recordFooter}>
               {item.createdAt && <time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time>}
               <div className={styles.recordActions}>
-                {['completed', 'conversation', 'saved'].includes(item.status) && locale === 'ko' && <a className={styles.recordReview} href={reviewWriteHref(item.reviewProductId)}>후기 쓰기</a>}
+                {['completed', 'conversation', 'saved'].includes(item.status) && locale === 'ko' && <a className={styles.recordReview} href={reviewWriteHref(item.reviewProductId)} suppressHydrationWarning data-cd-copy="records.review">후기 쓰기</a>}
                 {item.status === 'retry_available' && item.recoveryHref && <a className={styles.recordReview} href={item.recoveryHref}>{c.retryAction}<ArrowUpRight size={16} aria-hidden /></a>}
                 <a className={styles.recordOpen} href={item.href}>{['completed', 'conversation', 'saved'].includes(item.status) ? c.open : c.result}<ArrowUpRight size={16} aria-hidden /></a>
               </div>
@@ -168,13 +168,13 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
         </article>;
       })}</div>
       {loading && <div role="status" className="my-5 space-y-3"><p className="text-sm">{c.loading}</p>{!items.length && [1,2,3].map(id => <div key={id} aria-hidden className="h-36 animate-pulse rounded-[var(--cd-r-card)] bg-[var(--cd-surface)]" />)}</div>}
-      {!loading && !error && !failures.length && !items.length && cursor && <p role="status">일치하는 기록을 더 확인할 수 있어요.</p>}
+      {!loading && !error && !failures.length && !items.length && cursor && <p role="status" suppressHydrationWarning data-cd-copy="records.more">일치하는 기록을 더 확인할 수 있어요.</p>}
       {!loading && !error && !failures.length && !items.length && !cursor && !bareEmpty && <section className={styles.emptyState}>
-        <img src="/images/yeoni/garden/yeoni-garden-library-empty-v1-320.webp" width="160" height="160" alt="" />
-        <h2 className="text-xl font-semibold">{c.emptySearch}</h2>
+        <img data-cd-image="records.art" src="/images/yeoni/garden/yeoni-garden-library-empty-v1-320.webp" width="160" height="160" alt="" />
+        <h2 className="text-xl font-semibold" suppressHydrationWarning data-cd-copy="records.emptySearch">{c.emptySearch}</h2>
         <button className={recordButton} onClick={() => { setGroup('all'); changeSearch(''); }}>{c.back}</button>
       </section>}
-      {cursor && !loading && !failures.length && !error && <button className={`${recordButton} mt-5 w-full`} onClick={() => void loadMore()}>{c.more}</button>}
+      {cursor && !loading && !failures.length && !error && <button className={`${recordButton} mt-5 w-full`} onClick={() => void loadMore()} suppressHydrationWarning data-cd-copy="records.loadMore">{c.more}</button>}
     </>}
   </RecordFrame>;
 }

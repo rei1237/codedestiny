@@ -85,8 +85,8 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
 
   return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle">
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
-      {cards.map((card, index) => <li key={card.side} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
-        <p className={styles.bubble} aria-hidden="true">{t(`home.draw.${card.side}.line`)}</p>
+      {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
+        <p className={styles.bubble} aria-hidden="true" suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.line`}>{t(`home.draw.${card.side}.line`)}</p>
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
@@ -98,7 +98,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                   <picture>
                     <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" fetchPriority="high" />
+                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" fetchPriority="high" />
                   </picture>
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>
@@ -106,11 +106,11 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
             </span>
           </span>
           <span className={styles.label}>
-            <strong>{t(`home.draw.${card.side}.label`)}</strong>
-            <span className={styles.tagline}>{t(`home.draw.${card.side}.tagline`)}</span>
+            <strong suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.label`}>{t(`home.draw.${card.side}.label`)}</strong>
+            <span className={styles.tagline} suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.tagline`}>{t(`home.draw.${card.side}.tagline`)}</span>
             <small>{card.price}</small>
             <span className={styles.action}>
-              {t(`home.draw.${card.side}.action`)}
+              <span suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.action`}>{t(`home.draw.${card.side}.action`)}</span>
               <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 10h13m-5.5-5.5L16 10l-5.5 5.5" />
               </svg>
@@ -121,7 +121,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
     </ul>
     <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l1.4 2.4c1.2 1.8 2.6 2.8 4.8 2.8H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.2M21 7h-3.5c-1.4 0-2.5.4-3.4 1.2M21 7l-3-3m3 3-3 3" /></svg>
-      {t("home.draw.random")}
+      <span suppressHydrationWarning data-cd-copy="home.draw.random">{t("home.draw.random")}</span>
     </button>
     {/* 「카드 속으로」 층: 고른 카드 그림이 화면을 덮고, 도착 화면 색으로 이어진다. 평소에는 보이지 않는다. */}
     {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true">

@@ -114,7 +114,7 @@ export default function HomePage() {
         {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS} />}
         {/* 웹: 끝까지 내려온 사람의 재진입은 카드를 다시 그리지 않고 첫 화면 카드(#home-cards)로 올려 보내는 글자 링크 하나다.
             그 아래 순서(카드 다시 고르기 → 연화당 → TOP5)는 __tests__/ui/home-moonlit-entry-card.test.mjs 가 지킨다. */}
-        {!IS_APP_BUILD && <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> {homeDrawText("home.draw.backToCards")}</a></p>}
+        {!IS_APP_BUILD && <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>}
         {IS_APP_BUILD && <div className={styles.nativeSpread}>
         <div className={styles.head}>
           <h1 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h1>
@@ -182,23 +182,23 @@ export default function HomePage() {
       <footer className={`${styles.footer}${IS_APP_BUILD ? "" : ` ${styles.webFooter}`}`}>
         {!IS_APP_BUILD && <div className={styles.footBrand}>
           <p className={styles.footName}><span className={styles.footSeals} aria-hidden="true"><span>蓮</span><span>月</span></span>{service.name}</p>
-          <p className={styles.footSpaces}>연이의 꽃정원 · 영냥이의 점술방</p>
+          <p className={styles.footSpaces} suppressHydrationWarning data-cd-copy="home.footer.worlds">연이의 꽃정원 · 영냥이의 점술방</p>
           <p className={styles.byline}><Link prefetch={false} href="/about/#author">{FOOTER_BYLINE}</Link></p>
         </div>}
         <div className={styles.footerGroups}>
           {!IS_APP_BUILD && <nav className={styles.entryHelp} aria-label="주요 운세 바로가기">
-            <h2>운세 바로가기</h2>
+            <h2 suppressHydrationWarning data-cd-copy="home.footer.guide">운세 바로가기</h2>
             {HOME_QUICK_LINKS.map(({ key, href, title }) => (
               <Link key={key} href={href} prefetch={false} {...discoveryTracking(key)}>{title}</Link>
             ))}
           </nav>}
           <nav className={styles.entryHelp} aria-label="서비스 이용 도움말">
-            {!IS_APP_BUILD && <h2>내 기록과 이용 안내</h2>}
+            {!IS_APP_BUILD && <h2 suppressHydrationWarning data-cd-copy="home.footer.records">내 기록과 이용 안내</h2>}
             <Link prefetch={IS_APP_BUILD ? false : undefined} href="/faq/"><NativeHomeText>이용 안내</NativeHomeText></Link>
             <Link prefetch={IS_APP_BUILD ? false : undefined} href="/records/"><NativeHomeText>꿀꿀 운세 기록</NativeHomeText></Link>
             <Link prefetch={IS_APP_BUILD ? false : undefined} href="/records/?source=yeongnyangi"><NativeHomeText>영냥이 상담 기록</NativeHomeText></Link>
             <p className={styles.entryNote}>{IS_APP_BUILD ? <NativeHomeText>이용권과 상담 기록은 서비스별로 확인해 주세요.</NativeHomeText>
-              : <a href="/points/#moonlight-plans">꿀단지 이용권 살펴보기</a>}</p>
+              : <a href="/points/#moonlight-plans" suppressHydrationWarning data-cd-copy="home.footer.pass">꿀단지 이용권 살펴보기</a>}</p>
           </nav>
           <div className={styles.policyGroup}>
             {!IS_APP_BUILD && <h2>정책과 문의</h2>}

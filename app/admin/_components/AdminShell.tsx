@@ -36,12 +36,14 @@ import {
 } from "lucide-react";
 
 import { normalizeAppPathname } from "@/app/app/_lib/app-route";
-import { getFlowerAdminToken, redirectToAdminLogin } from "../_lib/admin-api";
+import { useReadingIdentityReset } from "@/app/_lib/use-reading-identity-reset";
+import { AdminRequestError, AdminSessionContext, operatorRequest, statusOf, type Session } from "./AdminSession";
+import { redirectToAdminLogin } from "../_lib/admin-api";
 import { AdminUiModeProvider, useAdminUiMode } from "../_hq/ui-mode";
 import { adminButton } from "./ui";
 import AdminTaskReminder from "./AdminTaskReminder";
 
-export type AdminNavGroup = "hq" | "vault" | "library" | "parlor" | "workshop" | "control";
+export type AdminNavGroup = "operations" | "hq" | "vault" | "library" | "parlor" | "workshop" | "control";
 
 export interface AdminNavItem {
   href: string;
@@ -60,6 +62,7 @@ export interface AdminNavItem {
 
 /** 그룹 머리말 — 게임식 이름 · 실제 기능 묶음. 순서가 곧 사이드바의 그룹 순서다. */
 export const ADMIN_NAV_GROUPS: { id: AdminNavGroup; game: string; label: string; keeper: string }[] = [
+  { id: "operations", game: "달빛", label: "운영 메뉴", keeper: "연이" },
   { id: "hq", game: "별빛 운영본부", label: "운영 현황", keeper: "영냥이" },
   { id: "vault", game: "별빛 금고", label: "주문과 결제", keeper: "네오" },
   { id: "library", game: "연이의 서재", label: "콘텐츠 관리", keeper: "연이" },
@@ -70,12 +73,19 @@ export const ADMIN_NAV_GROUPS: { id: AdminNavGroup; game: string; label: string;
 
 /** 좌측 네비의 단일 정본. 기존 11개 항목은 예전 순서 그대로 두어 롤백 시 그 순서가 돌아온다. */
 export const ADMIN_NAV: AdminNavItem[] = [
-  { href: "/admin/result-review", label: "결과 검수함", Icon: FileText, hint: "상품별 고객 제공 결과 읽기", group: "library" },
+  { href: "/admin", label: "운영 대시보드", Icon: Compass, hint: "오늘의 할 일과 운영 지표", group: "operations", hqOnly: true },
+  { href: "/?edit=1", label: "실시간 화면 편집", Icon: LayoutGrid, hint: "홈페이지에서 직접 수정", group: "operations" },
+  { href: "/admin/cms", label: "콘텐츠 관리", Icon: LayoutList, hint: "문구와 해설 찾기", group: "operations" },
+  { href: "/admin/orders", label: "구매 및 결제 관리", Icon: Receipt, hint: "주문 조회와 환불", group: "operations" },
+  { href: "/admin/result-review", label: "상담 결과 검수함", Icon: FileText, hint: "구매별 상담 제공 상태와 실제 결과", group: "operations" },
+  { href: "/admin/result-review/recovery", label: "생성 실패 및 복구 관리", Icon: Activity, hint: "문제 구매 확인과 복구", group: "operations" },
+  { href: "/?edit=history", label: "발행 기록", Icon: ScrollText, hint: "이전 버전 비교 및 복원", group: "operations" },
+  { href: "/admin/audit", label: "운영 활동 기록", Icon: Radar, hint: "관리자 작업과 처리 결과", group: "operations" },
+  { href: "/admin/settings", label: "관리자 설정", Icon: LayoutList, hint: "현재 권한과 화면 설정", group: "operations" },
   ...(['staging','production-test'].includes(process.env.NEXT_PUBLIC_EDITION_WORKSHOP || '') || (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_EDITION_WORKSHOP === '1')
     ? [{href:'/admin/editions',label:'한정판 공방',Icon:Gem,hint:'굿즈 한도 확정과 발행 기록',group:'workshop' as const}] : []),
   { href: "/admin/threads", label: "Threads 작업실", game: "연이의 대화 원정", Icon: FileText, hint: "짧은 원고·검토·발행 기록", group: "hq", hqOnly: true },
   { href: "/admin/wordpress", label: "WordPress 작업실", game: "연이의 편집 원정", Icon: FileText, hint: "원고 검토·검색 점검·초안 편집", group: "hq", hqOnly: true },
-  { href: "/admin", label: "운영 홈", game: "별빛 운영본부", Icon: Compass, hint: "오늘의 퀘스트·알림·지표", group: "hq", hqOnly: true },
   { href: "/admin/quests", label: "퀘스트 게시판", game: "별빛 퀘스트", Icon: ScrollText, hint: "WordPress·관측·운영 작업과 완료 증빙", group: "hq", hqOnly: true },
   { href: "/admin/growth", label: "성과와 XP", game: "성장 기록", Icon: TrendingUp, hint: "운영 XP·레벨·업적·지표", group: "hq", hqOnly: true },
   { href: "/admin/manage", label: "전체 관리 메뉴", game: "관리 허브", Icon: LayoutGrid, hint: "기존 관리 기능 모음", group: "hq", hqOnly: true, navHidden: true },
@@ -84,8 +94,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin/email-marketing", label: "광고 이메일", Icon: Mail, hint: "주간 발송 켜기·상한·발송 현황", group: "workshop" },
   { href: "/admin/content", label: "글 편집", Icon: FileText, hint: "블로그·인사이트 작성과 발행", group: "library" },
   { href: "/admin/prompts", label: "프롬프트 랩", Icon: Sparkles, hint: "운세별 프롬프트를 결제 없이 확인", group: "library" },
-  { href: "/admin/cms", label: "콘텐츠 관리", Icon: LayoutList, hint: "AI 프롬프트·운세 해설·문구 편집", group: "library" },
-  { href: "/admin/orders", label: "주문 · 환불", Icon: Receipt, hint: "결제 조회와 환불", group: "vault" },
   { href: "/admin/neo-consultations", label: "네오 이메일 상담", Icon: Mail, hint: "질문별 답변 검수·통합 이메일", group: "parlor" },
   { href: "/admin/reviews", label: "리뷰", Icon: MessageSquare, hint: "리뷰 승인과 관리", group: "parlor" },
   { href: "/admin/feedback", label: "버그 제보", Icon: MessageSquare, hint: "제보 확인과 보상 지급", group: "parlor" },
@@ -111,7 +119,7 @@ const COLLAPSE_KEY = "cd_admin_nav_collapsed";
 function isActive(pathname: string, href: string): boolean {
   if (pathname === href) return true;
   // "/admin" 은 모든 관리자 경로의 접두어라 정확히 일치할 때만 활성이다.
-  if (href === "/admin") return false;
+  if (href === "/admin" || href === "/admin/result-review") return false;
   return pathname.startsWith(`${href}/`);
 }
 
@@ -123,8 +131,9 @@ function isMobileTabActive(pathname: string, tab: (typeof MOBILE_TABS)[number]):
 }
 
 function NavLink({ item, active, collapsed }: { item: AdminNavItem; active: boolean; collapsed: boolean }) {
+  const Navigation = item.href.startsWith("/?") ? "a" : Link;
   return (
-    <Link
+    <Navigation
       href={item.href}
       aria-current={active ? "page" : undefined}
       title={collapsed ? `${item.game ? `${item.game} · ` : ""}${item.label} — ${item.hint}` : item.hint}
@@ -138,7 +147,7 @@ function NavLink({ item, active, collapsed }: { item: AdminNavItem; active: bool
           {item.game ? <span className="cd-adm-nav-game">{item.game}</span> : null}
         </span>
       )}
-    </Link>
+    </Navigation>
   );
 }
 
@@ -166,7 +175,13 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
     });
   }, []);
 
-  const logout = useCallback(() => { redirectToAdminLogin(); }, []);
+  const [logoutFailed, setLogoutFailed] = useState(false);
+  const logout = useCallback(async () => {
+    try {
+      await operatorRequest("/api/admin/session/logout", undefined, {});
+      redirectToAdminLogin();
+    } catch { setLogoutFailed(true); }
+  }, []);
 
   const items = ADMIN_NAV.filter((item) => hq || !item.hqOnly);
   const current = items.find((item) => isActive(pathname, item.href));
@@ -269,15 +284,15 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
           </div>
 
           <div className="px-3 pt-3">
-            <a
-              href="/"
+            <button
+              type="button" onClick={()=>window.location.assign("/")}
               className={`cd-adm-nav-item cd-adm-nav-item--quiet mb-1${railCollapsed ? " lg:justify-center" : ""}`}
               aria-label="서비스 홈으로 돌아가기"
               title="서비스 홈으로 돌아가기"
             >
               <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className={railCollapsed ? "lg:sr-only" : ""}>서비스 홈으로 돌아가기</span>
-            </a>
+            </button>
           </div>
 
           {/* 모바일 서랍은 항상 펼친 목록, 데스크톱 레일은 접힘 상태를 따른다. */}
@@ -300,11 +315,12 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className={railCollapsed ? "lg:sr-only" : ""}>로그아웃</span>
             </button>
+            {logoutFailed && <p role="alert">로그아웃하지 못했습니다. 다시 시도해 주세요.</p>}
           </div>
         </nav>
 
         <div className={`min-w-0${HQ_PADDED_ROUTES.has(pathname) ? " px-4 pt-4 lg:px-6 lg:pt-6" : ""}${hq ? " pb-[calc(64px+env(safe-area-inset-bottom))] lg:pb-0" : ""}`}>
-          {hq && pathname !== "/admin" ? (
+          {hq && !["/admin","/admin/settings","/admin/audit"].includes(pathname) && !pathname.startsWith("/admin/result-review") ? (
             <div className={HQ_PADDED_ROUTES.has(pathname) ? "" : "px-4 pt-4 lg:px-6 lg:pt-6"}><AdminTaskReminder /></div>
           ) : null}
           {children}
@@ -333,37 +349,75 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   //    "/admin/login/" 이고, BARE_ROUTES 는 슬래시 없는 형태다. 정규화를 빼면 로그인 화면이
   //    자기 인증 게이트에 걸려 무한 리다이렉트가 된다(2026-08-13 회귀 → 08-30 수정).
   const pathname = normalizeAppPathname(usePathname() || "");
-  // 토큰이 없으면 화면을 그리기 전에 로그인으로 보낸다. 예전에는 레이아웃이 아무것도 막지 않아
-  // 각 페이지가 첫 요청에서 401 을 받을 때까지 빈 관리자 화면이 그대로 노출됐다.
-  const [checked, setChecked] = useState(false);
-
   const bare = BARE_ROUTES.has(pathname);
-  const namedReview = pathname === "/admin/result-review";
+  const [version, setVersion] = useState(0);
+  const [state, setState] = useState<{ key: string; session?: Session; status?: number }>();
+  const key = pathname + ":" + version;
+  const retry = useCallback(() => setVersion(v => v + 1), []);
+  useReadingIdentityReset(retry, { resetOnHistory: false });
 
   useEffect(() => {
-    if (bare) {
-      setChecked(true);
-      return;
-    }
-    if (!getFlowerAdminToken() && !namedReview) {
-      redirectToAdminLogin();
-      return;
-    }
-    setChecked(true);
-  }, [bare, namedReview, pathname]);
+    if (bare) {setState(undefined);return;}
+    const controller = new AbortController();
+    const { signal } = controller;
+    operatorRequest<Session>("/api/admin/session", signal).then(session => {
+      if (signal.aborted) return;
+      if (!session.ok || !session.permissions?.includes("admin.access")) {
+        setState({ key, status: 403 });
+      } else {
+        setState({ key, session });
+      }
+    }).catch(error => {
+      if (signal.aborted) return;
+      if (statusOf(error) === 401 && !pathname.startsWith("/admin/result-review")) {
+        redirectToAdminLogin();
+        return;
+      }
+      setState({ key, status: statusOf(error) });
+    });
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) retry(); };
+    window.addEventListener("pageshow", restore);
+    return () => {
+      controller.abort();
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [bare, key, pathname, retry]);
 
-  if (bare || (checked && namedReview && !getFlowerAdminToken())) return <>{children}</>;
-  if (!checked) {
-    return (
-      <div className="cd-admin flex min-h-screen items-center justify-center text-sm text-[var(--cd-adm-ink-quiet)]">
-        확인 중...
-      </div>
-    );
-  }
+  // On resuming a private view, invalidate the tree if the session or grants changed.
+  useEffect(() => {
+    const session = state?.session;
+    if (!session || state?.key !== key || bare || (!pathname.startsWith("/admin/result-review") && pathname !== "/admin/audit")) return;
+    let controller: AbortController | undefined;
+    const verify = () => {
+      if (document.hidden) return;
+      controller?.abort();
+      controller = new AbortController();
+      const {signal} = controller;
+      operatorRequest<Session>("/api/admin/session",signal).then(next => {
+        if (!signal.aborted && (!next.ok || next.userId !== session.userId ||
+          next.permissions.join() !== session.permissions.join())) retry();
+      }).catch(e => {
+        if (!signal.aborted) setState({key,status:statusOf(e)});
+      });
+    };
+    document.addEventListener("visibilitychange",verify);
+    return () => {controller?.abort();document.removeEventListener("visibilitychange",verify);};
+  }, [state, bare, key, pathname, retry]);
 
-  return (
-    <AdminUiModeProvider active={checked}>
-      <ShellFrame pathname={pathname}>{children}</ShellFrame>
+  if (bare) return <>{children}</>;
+  const ready = state?.key === key ? state : undefined;
+  const review = pathname.startsWith("/admin/result-review");
+  if (!ready?.session) return <div className="cd-admin flex min-h-screen items-center justify-center p-4">
+    {ready?.status != null ? <AdminRequestError status={ready.status} retry={retry} review={review}/> :
+      <p role="status">관리자 권한 확인 중</p>}
+  </div>;
+  const permission = review ? "results.read" : pathname === "/admin/audit" ? "audit.read" : null;
+  const blocked = permission && !ready.session.permissions.includes(permission);
+  return <AdminSessionContext.Provider value={ready.session}>
+    <AdminUiModeProvider active={!blocked}>
+      <ShellFrame pathname={pathname}>{blocked ?
+        <AdminRequestError status={403} retry={retry} review={review}/> : children}
+      </ShellFrame>
     </AdminUiModeProvider>
-  );
+  </AdminSessionContext.Provider>;
 }

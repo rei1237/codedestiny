@@ -25,7 +25,7 @@ export default function DiaryHomePage() {
       <DiaryFlowCard />
       <DiaryLifeTimeline />
       <details className={styles.moreToday}>
-        <summary>작은 실천과 나를 위한 시간</summary>
+        <summary suppressHydrationWarning data-cd-copy="guide.diary.intro">작은 실천과 나를 위한 시간</summary>
         <DiaryFortuneDraw />
         <DiaryDailyQuest />
         <DiarySelfCard />

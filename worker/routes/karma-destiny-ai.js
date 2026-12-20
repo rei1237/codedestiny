@@ -3409,7 +3409,7 @@ async function holdKarmaFailure(request, filter, error, current = null) {
   return json({ ok: false, reason: "LLM_ERROR", message: LLM_ERROR_MESSAGE, ...karmaRetryPayload(request, held) }, { status: 503 });
 }
 // 다시 시도는 상한(3)을 다 쓰고도 본문이 없는 장만 시도 수와 잘림 표지를 새로 연다. 받아들인 장·다듬은 장은 그대로 둔다.
-function karmaRetryReset(fresh) {
+export function karmaRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.attempts || {}) };
   const written = new Set(safeArray(fresh?.chapters).filter(row => clean(row?.content)).map(row => clean(row.id, 40)));
   for (const [key, value] of Object.entries(attempts)) {

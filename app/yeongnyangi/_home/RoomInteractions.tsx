@@ -42,8 +42,8 @@ export default function RoomInteractions(){
  const [line,aside]=current&&scene?current.lines[scene.turn%current.lines.length]:['어서 와. 방석은 거기. …금방 갈 건 아니지?','영냥이가 모자를 바로 쓰고 네 자리를 살핀다.'];
  const portrait=!current?'/assets/yeongnyangi/moods/shy.webp':current.portrait==='fish'?'/assets/yeongnyangi/original/neo-fish-curse.webp':`/assets/yeongnyangi/moods/${current.portrait}.webp`;
  return <section id="room-chat" tabIndex={-1} className="room-companion" aria-labelledby="companion-title">
-  <h2 id="companion-title">영냥이와 잠깐 잡담</h2>
-  <p className="room-companion-intro">차 한 잔 할래? 굳이 운세 보러 온 게 아니어도 돼.</p>
+  <h2 id="companion-title" suppressHydrationWarning data-cd-copy="yn.chat.title">영냥이와 잠깐 잡담</h2>
+  <p className="room-companion-intro" suppressHydrationWarning data-cd-copy="yn.chat.lead">차 한 잔 할래? 굳이 운세 보러 온 게 아니어도 돼.</p>
   <div className="room-objects" role="group" aria-label="영냥이에게 말 걸기">
    {momentKeys.map(key=>{const {label,icon:Icon}=moments[key];return <button key={key} type="button" aria-pressed={scene?.key===key} onClick={()=>talk(key)}><Icon size={18} aria-hidden="true"/>{label}</button>;})}
   </div>
@@ -54,9 +54,9 @@ export default function RoomInteractions(){
   <p className="room-play-note">잡담에는 멸치를 쓰지 않아. 마음껏 말 걸어도 돼.</p>
   <details className="room-note-drawer">
    <summary><ScrollText size={18} aria-hidden="true"/>네오의 운세 쪽지</summary>
-   <p>지금 마음에 맞는 쪽지를 골라 봐. 오늘 실천할 작은 힌트야.</p>
+   <p suppressHydrationWarning data-cd-copy="yn.chat.choose">지금 마음에 맞는 쪽지를 골라 봐. 오늘 실천할 작은 힌트야.</p>
    <div className="room-note-options">{notes.map((item,index)=><button key={item.label} type="button" aria-pressed={note===index} onClick={()=>{setNote(index);setDone(false);}}>{item.label}</button>)}</div>
-   {note!==null&&<div className="room-note-result" aria-live="polite"><h4>{notes[note].title}</h4><p>{notes[note].text}</p><button type="button" aria-pressed={done} onClick={()=>setDone(value=>!value)}>{done?'오늘의 작은 실천, 해냈어':notes[note].action}<PawPrint size={16} aria-hidden="true"/></button>{done&&<p className="room-note-praise">“좋아. 오늘은 그만큼 움직인 네 편을 들어줘.”</p>}</div>}
+   {note!==null&&<div className="room-note-result" aria-live="polite"><h4>{notes[note].title}</h4><p>{notes[note].text}</p><button type="button" aria-pressed={done} onClick={()=>setDone(value=>!value)}>{done?'오늘의 작은 실천, 해냈어':notes[note].action}<PawPrint size={16} aria-hidden="true"/></button>{done&&<p className="room-note-praise" suppressHydrationWarning data-cd-copy="yn.chat.end">“좋아. 오늘은 그만큼 움직인 네 편을 들어줘.”</p>}</div>}
    <small>쪽지는 마음을 정리하는 이야기야. 개인 운세 해석은 아래에서 확인해.</small>
    <a href="#daily">오늘의 운세 보기<ArrowRight size={16} aria-hidden="true"/></a>
   </details>

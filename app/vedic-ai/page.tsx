@@ -104,43 +104,43 @@ export default function VedicAiPage() {
       />
             <VedicAiRouteClient />
             <ServiceIntroSection label="베다 점성술 상담 안내">
-        <h1>윤달의 베다점 전문가 상담 — 나크샤트라와 다샤의 흐름</h1>
-        <p>
+        <h1 suppressHydrationWarning data-cd-copy="intro.vedic-ai.title">윤달의 베다점 전문가 상담 — 나크샤트라와 다샤의 흐름</h1>
+        <p suppressHydrationWarning data-cd-copy="intro.vedic-ai.lead">
           윤달이 안내하는 베다점 전문가 상담은 인도 조티쉬 전통을 따라 사이더리얼 황도대 위에 라시 차트를 세우고,
           달이 머문 나크샤트라의 결, 행성들의 배치, 지금 지나는 다샤의 주기를 함께 읽습니다.
           관계와 일, 마음의 방향처럼 오래 머문 질문을 시기의 흐름 위에서 비춰 드립니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.vedic-ai.birth">
           태어난 시간을 알면 라그나까지 정밀해지지만, 몰라도 나크샤트라 중심의 해석으로 시작할 수
           있습니다. 별의 언어는 단정이 아니라 리듬입니다 — 지금의 다샤가 어떤 계절인지 알면
           선택의 무게가 한결 가벼워집니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.vedic-ai.jyotish">
           조티쉬는 수천 년 동안 이어져 온 인도의 전통 점성 체계로, 사이더리얼 황도대와 나크샤트라,
           다샤라는 고유한 시기 언어를 갖고 있습니다. 서양 점성술을 이미 접해 본 분이라도 새로운
           관점에서 같은 질문을 다시 비춰 볼 수 있습니다.
         </p>
-        <h2>이런 순간에 특히 도움이 됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.vedic-ai.recommended">이런 순간에 특히 도움이 됩니다</h2>
         <ul>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.compare">
             같은 질문을 서양 점성술로 이미 봤지만, 사이더리얼 황도대를 쓰는 다른 관점에서도
             한 번 더 확인해 보고 싶을 때
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.period">
             지금 지나는 시기가 다샤상 어떤 흐름인지, 언제쯤 분위기가 바뀔지 궁금해 미리
             마음의 준비를 하고 싶을 때
           </li>
-          <li>두 사람의 나크샤트라 궁합을 참고해 관계에서 반복되는 결을 살펴보고 싶을 때</li>
-          <li>진로나 이직처럼 시기 선택 자체가 중요한 결정을 앞두고 있을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.match">두 사람의 나크샤트라 궁합을 참고해 관계에서 반복되는 결을 살펴보고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.career">진로나 이직처럼 시기 선택 자체가 중요한 결정을 앞두고 있을 때</li>
         </ul>
-        <h2>상담은 이렇게 진행됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.vedic-ai.steps">상담은 이렇게 진행됩니다</h2>
         <ol>
-          <li>생년월일과 가능하면 태어난 시간·장소를 입력해 사이더리얼 기준의 라시 차트를 세웁니다.</li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.input">생년월일과 가능하면 태어난 시간·장소를 입력해 사이더리얼 기준의 라시 차트를 세웁니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.moon">
             달이 머문 나크샤트라와 주요 행성의 배치, 지금 지나는 다샤 주기를 함께
             확인합니다.
           </li>
-          <li>지금 궁금한 질문을 시기의 흐름 위에 겹쳐 읽기 쉬운 상담 문장으로 정리해 드립니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.vedic-ai.question">지금 궁금한 질문을 시기의 흐름 위에 겹쳐 읽기 쉬운 상담 문장으로 정리해 드립니다.</li>
           <li>
             결과는 본인 계정에서 다시 열람할 수 있고, 다음 다샤로 넘어가는 시점에 다시 확인해
             보시길 권합니다.
@@ -150,7 +150,7 @@ export default function VedicAiPage() {
           베다 점성술은 인생 전체를 미리 정해진 대본처럼 보여주지 않습니다. 오히려 지금이 어떤
           계절인지 알려줘, 서두를 때와 기다릴 때를 스스로 가늠할 수 있게 돕는 데 더 가깝습니다.
         </p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.vedic-ai.faq">자주 묻는 질문</h2>
         {vedicAiFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

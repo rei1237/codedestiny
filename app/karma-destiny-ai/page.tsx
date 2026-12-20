@@ -112,44 +112,44 @@ export default function KarmaDestinyAiPage() {
       />
             <KarmaDestinyAiRouteClient />
             <ServiceIntroSection label="운명의 업 상담 안내">
-        <h1>네오와 서한비의 붉은 실 — 운명의 업 상담</h1>
-        <p>
+        <h1 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.title">네오와 서한비의 붉은 실 — 운명의 업 상담</h1>
+        <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.lead">
           네오와 서한비의 붉은 실은 삶에서 되풀이되는 문양을 읽는 운명의 업 상담입니다. 다섯 개의 운세를 각각
           보여 드리는 것이 아니라, 하나의 운명을 다섯 개의 렌즈로 바라봅니다. 사주 명식에서 힘이
           몰린 십성의 자리가 기질과 결정 구조를 세우고, 자미두수의 명궁과 12궁이 그 구조가 펼쳐지는
           무대를 지정하며, 숙요 27수가 사람과 사람 사이에서 서게 되는 자리를 알려 줍니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.astrology">
           여기에 서양 점성술이 그 선택을 붙드는 무의식의 이유를, 베다 다샤가 지금 시기가 요구하는
           성장의 방향을 덧댑니다. 다섯 관점은 같은 말을 반복하지 않습니다. 앞선 관점이 답할 수
           없었던 질문에만 다음 관점이 답하도록 상담문이 설계되어 있습니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.karma">
           카르마는 벌이나 낙인이 아니라 쌓여 온 관성입니다. 관성의 방향을 알면 같은 자리로
           돌아가던 걸음을 다른 길로 옮길 수 있습니다. 오래 이어진 고민일수록 이 상담의 결과
           잘 맞습니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.pattern">
           단순히 성향을 설명하는 데 그치지 않고, 다섯 관점이 겹치는 지점을 찾아 지금 삶에서 가장
           힘이 쏠린 주제를 짚어 드립니다. 각 장에는 그 결론이 어떤 계산값에서 나왔는지 확인할 수
           있는 근거를 함께 두었고, 계산되지 않은 항목은 추측하지 않고 없는 대로 밝힙니다. 여러
           관점이 같은 방향을 가리킬 때 그 반복은 우연이 아니라 지금 다뤄야 할 과제일 가능성이 높습니다.
         </p>
-        <h2>이런 고민에 특히 도움이 됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.recommended">이런 고민에 특히 도움이 됩니다</h2>
         <ul>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.dating">
             연애든 일이든 비슷한 유형의 상대나 상황을 계속 다시 만나는 것 같아 스스로도 이유가
             궁금할 때
           </li>
-          <li>노력해도 늘 같은 지점에서 일이 어긋나는 패턴이 반복되어 원인을 짚고 싶을 때</li>
-          <li>지금의 어려움이 그저 우연인지, 아니면 오래 다뤄야 할 과제인지 구분하고 싶을 때</li>
-          <li>단발성 조언보다 삶 전체를 관통하는 큰 흐름을 짚어 보고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.work">노력해도 늘 같은 지점에서 일이 어긋나는 패턴이 반복되어 원인을 짚고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.change">지금의 어려움이 그저 우연인지, 아니면 오래 다뤄야 할 과제인지 구분하고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.advice">단발성 조언보다 삶 전체를 관통하는 큰 흐름을 짚어 보고 싶을 때</li>
         </ul>
-        <h2>상담은 이렇게 진행됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.steps">상담은 이렇게 진행됩니다</h2>
         <ol>
-          <li>생년월일과 태어난 시간을 입력해 사주 명식·자미두수 명반·숙요 본명숙·점성술 차트를 함께 세웁니다.</li>
-          <li>십성의 강한 자리, 명궁과 12궁의 배치, 27수의 관계축, 노스노드·새턴의 축, 베다 다샤의 흐름이 겹치는 지점을 찾습니다.</li>
-          <li>각 장을 담당 관점의 언어로 나눠 쓰고, 마지막에 다섯 관점을 하나의 결론으로 모읍니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.birth">생년월일과 태어난 시간을 입력해 사주 명식·자미두수 명반·숙요 본명숙·점성술 차트를 함께 세웁니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.analyze">십성의 강한 자리, 명궁과 12궁의 배치, 27수의 관계축, 노스노드·새턴의 축, 베다 다샤의 흐름이 겹치는 지점을 찾습니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.read">각 장을 담당 관점의 언어로 나눠 쓰고, 마지막에 다섯 관점을 하나의 결론으로 모읍니다.</li>
           <li>결과는 본인 계정에서 다시 열람하며 시간을 두고 곱씹어 볼 수 있습니다.</li>
         </ol>
         <p>
@@ -157,7 +157,7 @@ export default function KarmaDestinyAiPage() {
           우연이 아니라 이름을 붙일 수 있는 흐름이라는 것을 아는 것만으로도, 다음번 같은 상황이
           왔을 때 한 박자 멈춰 다른 길을 고민해 볼 여지가 생깁니다.
         </p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.faq">자주 묻는 질문</h2>
         {karmaFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

@@ -2600,6 +2600,16 @@ async function handleInsightsUploadImage(request, env) {
   const width = normalizeUploadDimension(formData.get("width"));
   const height = normalizeUploadDimension(formData.get("height"));
 
+  if (new URL(request.url).pathname.endsWith('/cms/live/image')) {
+    // Accept only the editor's RIFF WebP output. Check the container and the first image chunk.
+    const view = new DataView(fileBytes.buffer,fileBytes.byteOffset,fileBytes.byteLength);
+    const bytes = new Uint8Array(fileBytes);
+    const tag = String.fromCharCode(...bytes.slice(12,16));
+    if (sniffedMime !== 'image/webp' || rawSize < 30 || claimedMime !== sniffedMime ||
+        view.getUint32(4,true)+8 !== rawSize || !['VP8 ', 'VP8X', 'VP8L'].includes(tag) ||
+        !width || !height || width>2560 || height>2560 || view.getUint32(16,true)>rawSize-20)
+      throw createHttpError(400,'이미지를 다시 확인해 주세요.');
+  }
   const key = buildUploadImageKey(file.name, sniffedMime, usage);
 
   await bucket.put(key, fileBytes, {
@@ -2817,6 +2827,7 @@ async function authorizeAdminRequest(request, env, { namedAccount = false } = {}
     };
   }
 
+  if (namedAccount && authError && ![401,403].includes(authError.status)) throw createHttpError(503, "인증 확인에 실패했습니다.");
   if (authError && Number(authError?.status || 0) === 401) {
     throw createHttpError(401, "로그인이 필요합니다.", { code: "UNAUTHORIZED" });
   }
@@ -4096,13 +4107,13 @@ function describeAdminEntryHashProblem(env) {
   return null;
 }
 
-async function issueFlowerAdminToken(env) {
+async function issueFlowerAdminToken(env, owner = {}) {
   const now = Math.floor(Date.now() / 1000);
   // jti: 발급 세션 식별자. 진입 비밀번호는 공유 자격증명이라 "누구인지"는 알 수 없지만,
   // 이것만 있어도 감사 기록에서 "어느 세션이 무엇을 바꿨는지"는 갈라낼 수 있다.
   // 예전에는 모든 관리자 행위가 'flower-admin' 한 문자열로 뭉개져 사후 추적이 불가능했다.
   const jti = bytesToHex(crypto.getRandomValues(new Uint8Array(8)));
-  const payload = JSON.stringify({ v: 1, jti, issued: now, exp: now + FLOWER_TOKEN_TTL_SEC });
+  const payload = JSON.stringify({ v: 1, jti, ...owner, issued: now, exp: now + FLOWER_TOKEN_TTL_SEC });
   const payloadB64 = base64urlEncode(payload);
   const secret = resolveFlowerAdminSecret(env);
   const signature = await hmacSha256Hex(payloadB64, secret);
@@ -4174,11 +4185,14 @@ async function handleEntryPassword(request, env) {
     return json({ message: "Not found" }, { status: 404 });
   }
 
+  const {newOperatorSession} = await import('../lib/operator-access.js');
+  const owner = await newOperatorSession(env,FLOWER_TOKEN_TTL_SEC);
   const adminToken = await issueFlowerAdminToken(env);
+  const browserToken = owner.uid ? await issueFlowerAdminToken(env,owner) : adminToken;
   await writeAdminAuditLog(request, env, {
     actorLabel: "flower-admin",
-    actorUserId: null,
-    mode: "anonymous",
+    actorUserId: owner.uid || null,
+    mode: "flower",
     outcome: "granted",
     meta: { reason: "entry_password_ok" },
   });
@@ -4190,7 +4204,7 @@ async function handleEntryPassword(request, env) {
     nextUrl: expectedHash ? `/${expectedHash}/login` : "/admin",
   }, { status: 200 });
 
-  setFlowerAdminCookie(response, adminToken, request);
+  setFlowerAdminCookie(response, browserToken, request);
   return response;
 }
 
@@ -4954,13 +4968,70 @@ async function dispatchSiteRelease(env, mode) {
   return json({ ok: true, repo, workflow, mode, triggeredAt: new Date().toISOString() });
 }
 
+async function handleOperatorRoutes(path, request, env) {
+  const result = (status, body = {}) => Response.json(body, {status, headers:{'Cache-Control':'private, no-store','X-Robots-Tag':'noindex'}});
+  try {
+    const access = await import('../lib/operator-access.js');
+    if (!access.allowedWrite(request, path === '/cms/live/image')) return result(403);
+    // The owner grant is carried only by the HttpOnly browser session.
+    const cookieRequest = new Request(request.url,{headers:{cookie: request.headers.get('cookie') || ''}});
+    const payload = await verifyFlowerAdminToken(cookieRequest,env);
+    if (path === '/session/logout' && request.method === 'POST') {
+      await access.closeOperatorSession(env, payload);
+      const response = result(200,{ok:true});
+      response.headers.append('Set-Cookie','flower_admin_token=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax; Secure');
+      return response;
+    }
+    const actor = payload?.uid ? await access.requireOperator(env, payload)
+      : payload && path === '/session' ? {isAdmin:true,mode:'flower'}
+      : await authorizeAdminRequest(request, env, {namedAccount:true});
+    const permissions = access.permissionsFor(env, actor);
+    if (path === '/session') return request.method === 'GET'
+      ? result(200,{ok:true,userId:actor.userId || null,permissions}) : result(405);
+    const permission = path === '/session/audit' ? 'audit.read'
+      : path === '/cms/live/restore' ? 'content.rollback'
+      : path === '/cms/live/publish' ? 'content.publish'
+      : path.startsWith('/cms/live') ? (request.method === 'GET' ? 'content.read' : 'content.edit')
+      : path === '/result-review/review' ? 'results.review'
+      : ['/result-review/recover','/result-review/notify'].includes(path) ? 'results.recover' : 'results.read';
+    if (!permissions.includes(permission)) return result(403);
+    if (path === '/session/audit') return request.method === 'GET' ? result(200,{items:await access.operatorHistory(env)}) : result(405);
+    if (request.method !== 'GET') await writeAdminAuditLog(request,env,{
+      actorUserId:actor.userId, actorLabel:'operator',mode:actor.mode === 'owner' ? 'flower' : 'jwt', outcome:'attempted'
+    });
+    if (path === '/cms/live/image') {
+      if (request.method !== 'POST') return result(405);
+      const response = await handleInsightsUploadImage(request,env);
+      if (!response.ok) return response;
+      const {item} = await response.json();
+      const {CmsEntry} = await import('../lib/models.js');
+      const image = {src:'/api/insights/images/'+item.key,alt:item.alt,width:item.width,height:item.height};
+      await CmsEntry.create({namespace:'screen-editor',key:'media-'+crypto.randomUUID(),locale:'ko',fields:image,channel:'runtime',status:'draft',updatedBy:actor.userId});
+      return result(201,image);
+    }
+    if (path.startsWith('/cms/live')) {
+      const {liveCms} = await import('./live-cms.js');
+      return await liveCms(request,env,actor,path.slice('/cms/live'.length));
+    }
+    if (path === '/result-review' || path === '/result-review/detail') {
+      const {resultReview} = await import('./result-review.js');
+      return await resultReview(request,env,async()=>actor);
+    }
+    if (!['search','purchase','review','recover','notify'].includes(path.slice('/result-review/'.length))) return result(404);
+    const {reviewOperations} = await import('./review-operations.js');
+    return await reviewOperations(request,env,actor);
+  } catch (e) {
+    return result([400,401,403,404,405,409,413,415,422,429,503].includes(e?.status) ? e.status : 500);
+  }
+}
+
 export async function handleAdminRoutes(request, env) {
   try {
     const method = request.method.toUpperCase();
     const path = getRoutePath(request, "/api/admin");
-    if (path === '/result-review' || path.startsWith('/result-review/')) {
-      const { resultReview } = await import('./result-review.js');
-      return resultReview(request, env, (req, context) => authorizeAdminRequest(req, context, { namedAccount: true }));
+    if (['/session','/session/audit','/session/logout','/result-review','/cms/live'].includes(path) ||
+        path.startsWith('/result-review/') || path.startsWith('/cms/live/')) {
+      return await handleOperatorRoutes(path,request,env);
     }
     if (path === '/neo-education/operations') {
       await authorizeAdminRequest(request, env);

@@ -3031,7 +3031,7 @@ function newYearRetryPayload(doc) {
 }
 
 // 다시 시도는 빠진 분야만 다시 쓴다: 통과한 분야는 그대로, 실패·미완성 분야만 저장된 오류를 지우고 시도 수를 새로 연다.
-function newYearRetryReset(fresh) {
+export function newYearRetryReset(fresh) {
   const rows = Array.isArray(fresh?.llmMeta?.savedSections) ? fresh.llmMeta.savedSections : [];
   const reopen = new Set();
   const savedSections = rows.map(row => {

@@ -170,11 +170,11 @@ export const productMasters = {
   ],
   // 초융합 v2 — 체계 장과 영역별 장을 나눠 맡는 다섯 화자(lib/fusion-premium-report.js FUSION_NARRATOR_BY_KEY).
   fusion: [
-    { name: "네오", role: "사주 · 재물 · 일", avatar: masterAvatars.neo, line: "돈이랑 일은 흐름부터 본다. 무리수는 내가 먼저 말릴게." },
-    { name: "연이", role: "타로 · 연애", avatar: masterAvatars.yeoni, line: "마음이 먼저 움직이는 자리부터 같이 볼게요." },
-    { name: "서한비", role: "숙요 · 결혼 · 인간관계", avatar: masterAvatars.hanbi, line: "사람 사이에 쌓이는 것과 갚는 법을 차분히 짚어 드리겠습니다.", motion: masterMotionArt("hanbi", "avatar") },
-    { name: "윤달", role: "베다 · 점성술 · 시기 · 생활 리듬", avatar: masterAvatars.yun, line: "별길이 바뀌는 계절을 같이 짚어 볼게요.", motion: masterMotionArt("yun", "avatar") },
-    { name: "무성", role: "자미두수 · 타고난 성향", avatar: masterAvatars.musung, line: "명반이 말하는 대로 판결합니다. 꾸미지 않을게요.", motion: masterMotionArt("musung", "avatar") },
+    { cmsId: "neo", name: "네오", role: "사주 · 재물 · 일", avatar: masterAvatars.neo, line: "돈이랑 일은 흐름부터 본다. 무리수는 내가 먼저 말릴게." },
+    { cmsId: "yeoni", name: "연이", role: "타로 · 연애", avatar: masterAvatars.yeoni, line: "마음이 먼저 움직이는 자리부터 같이 볼게요." },
+    { cmsId: "hanbi", name: "서한비", role: "숙요 · 결혼 · 인간관계", avatar: masterAvatars.hanbi, line: "사람 사이에 쌓이는 것과 갚는 법을 차분히 짚어 드리겠습니다.", motion: masterMotionArt("hanbi", "avatar") },
+    { cmsId: "yun", name: "윤달", role: "베다 · 점성술 · 시기 · 생활 리듬", avatar: masterAvatars.yun, line: "별길이 바뀌는 계절을 같이 짚어 볼게요.", motion: masterMotionArt("yun", "avatar") },
+    { cmsId: "musung", name: "무성", role: "자미두수 · 타고난 성향", avatar: masterAvatars.musung, line: "명반이 말하는 대로 판결합니다. 꾸미지 않을게요.", motion: masterMotionArt("musung", "avatar") },
   ],
 } satisfies Record<string, ProductMaster[]>;
 

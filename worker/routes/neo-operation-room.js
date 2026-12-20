@@ -1536,7 +1536,7 @@ function neoRetryPayload(request, doc) {
   return state ? { sessionId, refunded: false, retry: { available: true, refundAt: state.refundAt, sessionId } } : {};
 }
 // 다시 시도는 상한(8회)을 다 쓴 장만 시도 수를 새로 연다. 통과한 장·진행 중인 장의 기록은 그대로 둔다.
-function neoRetryReset(fresh) {
+export function neoRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.attempts || {}) }, unbilled = { ...(fresh?.llmMeta?.unbilledFailures || {}) };
   for (const [key, value] of Object.entries(attempts)) {
     if (key.includes(":") || Number(value || 0) < NEO_SECTION_MAX_ATTEMPTS) continue;

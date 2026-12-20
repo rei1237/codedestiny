@@ -36,16 +36,16 @@ export default function YeongnyangiGuide(){
   </section>
 
   <section id="yn-example" aria-labelledby="yn-example-title">
-   <h2 id="yn-example-title">이런 상담을 받아요 · 미리 보기</h2>
+   <h2 id="yn-example-title" suppressHydrationWarning data-cd-copy="yn.guide.title">이런 상담을 받아요 · 미리 보기</h2>
    <YeongnyangiSampleMenu samples={readingSamples} tarotFeature={single('tarot','salmon').cdFeatureKey}/>
   </section>
 
   <section id="yn-faq-teaser" className={styles.teaser} aria-labelledby="yn-faq-teaser-title">
-   <img src="/assets/yeongnyangi/expressions/curious.webp" width={128} height={128} alt="" loading="lazy" decoding="async"/>
+   <img data-cd-image="yn.home.faqImage" src="/assets/yeongnyangi/expressions/curious.webp" width={128} height={128} alt="" loading="lazy" decoding="async"/>
    <div>
     <h2 id="yn-faq-teaser-title">결제 전에 궁금한 거 있냥?</h2>
     <p className={styles.teaserBubble}>가격, 상담 구성, 결과 보는 곳까지 영냥이가 컷으로 설명해 줄게냥.</p>
-    <p><a className={styles.teaserLink} href="/yeongnyangi/faq/">영냥이에게 물어보기</a></p>
+    <p><a className={styles.teaserLink} href="/yeongnyangi/faq/" suppressHydrationWarning data-cd-copy="yn.guide.ask">영냥이에게 물어보기</a></p>
    </div>
   </section>
  </article>;
@@ -55,8 +55,8 @@ export default function YeongnyangiGuide(){
 export function YeongnyangiBeforeGuide(){
  return <article className={styles.guide} aria-labelledby="yn-faq-title">
   <section id="yn-faq-hero" aria-labelledby="yn-faq-title" className={styles.faqHero}>
-   <img src="/assets/yeongnyangi/expressions/welcome.webp" width={128} height={128} alt="" decoding="async"/>
-   <div><h1 id="yn-faq-title">운세보는 영냥이 자주 묻는 질문</h1><p className={styles.teaserBubble}>궁금한 건 여기 다 모아뒀다냥! 질문을 눌러 보라냥.</p></div>
+   <img data-cd-image="yn.faq.image" src="/assets/yeongnyangi/expressions/welcome.webp" width={128} height={128} alt="" decoding="async"/>
+   <div><h1 id="yn-faq-title" suppressHydrationWarning data-cd-copy="yn.guide.faq">운세보는 영냥이 자주 묻는 질문</h1><p className={styles.teaserBubble} suppressHydrationWarning data-cd-copy="yn.guide.hint">궁금한 건 여기 다 모아뒀다냥! 질문을 눌러 보라냥.</p></div>
   </section>
   <section id="yn-before" aria-labelledby="yn-guide-title">
    <h2 id="yn-guide-title">결제 전에 알아두기</h2>
@@ -64,19 +64,19 @@ export function YeongnyangiBeforeGuide(){
     <p>사주 고등어 상담에 아래 질문을 남겼을 때의 장 제목이에요.</p>
     <p className={styles.note}>가상 질문: “{EXAMPLE_QUESTION}” · 타고난 성향을 먼저 읽고, 질문을 세 갈래로 나누어 깊게 살펴본 뒤 근거와 첫 행동을 마지막 장에 모아요. 타로는 타고난 기질 대신 카드에 비친 현재 태도를 읽어요.</p>
     <ol className={styles.chapters}>{mackerelChapters.map(row=><li key={row.key}>{row.title}</li>)}</ol>
-    <p><a href={fishRows[0].href}>사주 고등어 상담 시작하기</a></p>
+    <p><a href={fishRows[0].href} suppressHydrationWarning data-cd-copy="yn.guide.start">사주 고등어 상담 시작하기</a></p>
    </details>
-   <details id="yn-receive" className={styles.panel}><summary>한 가지 질문에서, 차분히 읽는 한 권까지</summary>
-    <p>궁금한 점의 답부터 읽고, 그 판단의 근거와 반복되는 패턴, 지금 해볼 행동을 챕터별로 살펴보세요. 사주·자미두수·숙요점·베다점·점성술·타로 가운데 원하는 방식으로 시작할 수 있어요.</p>
-    <p>여러 관점으로 깊이 읽고 싶다면 <a href="/yeongnyangi/fortune/?product=fusion_all">생선 오마카세 상담</a>에서 여섯 체계의 독립 해석과 인생 전반, 실행·점검 계획을 이어 읽어요.</p>
+   <details id="yn-receive" className={styles.panel}><summary suppressHydrationWarning data-cd-copy="yn.guide.example">한 가지 질문에서, 차분히 읽는 한 권까지</summary>
+    <p suppressHydrationWarning data-cd-copy="yn.guide.answer">궁금한 점의 답부터 읽고, 그 판단의 근거와 반복되는 패턴, 지금 해볼 행동을 챕터별로 살펴보세요. 사주·자미두수·숙요점·베다점·점성술·타로 가운데 원하는 방식으로 시작할 수 있어요.</p>
+    <p>여러 관점으로 깊이 읽고 싶다면 <a href="/yeongnyangi/fortune/?product=fusion_all" suppressHydrationWarning data-cd-copy="yn.guide.fusion">생선 오마카세 상담</a>에서 여섯 체계의 독립 해석과 인생 전반, 실행·점검 계획을 이어 읽어요.</p>
     <p className={styles.volume}><strong>{FUSION_BOOK_CHAPTERS.omakase}개 챕터</strong><span>여섯 체계의 해석부터 생활 분야 상담과 실행 노트까지</span></p>
     <p className={styles.note}>오마카세 기준이며 챕터 구성은 상담마다 달라요. 선택한 상담의 구성과 가격은 결제 전에 확인해요.</p>
    </details>
    <div id="yn-faq" className={styles.faqBlock}>
-    <h2>자주 묻는 질문</h2>
+    <h2 suppressHydrationWarning data-cd-copy="yn.guide.faqTitle">자주 묻는 질문</h2>
     <YeongnyangiFaqToon items={YEONGNYANGI_FAQS}/>
-    <details className={styles.craftedOverview}><summary>상담 방식과 전체 구성 자세히 보기</summary><CraftedProductDetail detail={craftedOverview}/><PublicRecordLink/></details>
-    <p className={styles.note}>함께 보기: <a href="/ggulggul/">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/records/?source=yeongnyangi">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
+    <details className={styles.craftedOverview}><summary suppressHydrationWarning data-cd-copy="yn.guide.method">상담 방식과 전체 구성 자세히 보기</summary><CraftedProductDetail detail={craftedOverview}/><PublicRecordLink/></details>
+    <p className={styles.note}>함께 보기: <a href="/ggulggul/" suppressHydrationWarning data-cd-copy="yn.guide.home">꿀꿀운세 홈</a> · <a href="/yeongnyangi/1000-won-fortune/">천원 사주 리포트</a> · <a href="/records/?source=yeongnyangi" suppressHydrationWarning data-cd-copy="yn.guide.library">내 상담</a> · <a href="/privacy/">개인정보 처리방침</a></p>
    </div>
   </section>
  </article>;

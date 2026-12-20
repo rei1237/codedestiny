@@ -2193,7 +2193,7 @@ function loveSecretRetryPayload(request, doc) {
   return state ? { sessionId, refunded: false, retry: { available: true, refundAt: state.refundAt, sessionId } } : {};
 }
 // 다시 시도는 상한을 다 쓴 묶음만 시도 수를 새로 연다. 완성된 묶음·분량 보완 기록(length:*)은 그대로 둔다.
-function loveSecretRetryReset(fresh) {
+export function loveSecretRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.delivery?.attempts || {}) };
   for (const [key, value] of Object.entries(attempts)) {
     if (key.includes(":") || Number(value || 0) < LOVE_SECRET_AI_GROUP_HARD_CAP) continue;

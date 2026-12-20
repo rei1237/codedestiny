@@ -41,6 +41,6 @@ export default function FreeListPage(){return <main className={styles.page}>
    <p>사주 계열 항목은 생년월일시를 한 번 입력하면 같은 결과 화면에서 이어서 볼 수 있어요. 결과를 보관함에 저장하려면 로그인이 필요해요.</p>
   </section>
   {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- legacy shell navigation */}
-  <footer className={styles.bottom}><a href="/saju/free/">무료 만세력 기본 풀이 시작하기</a><a href="/today/">오늘의 운세 보기</a><a href="/ggulggul/">꿀꿀 운세 메인으로</a></footer>
+  <footer className={styles.bottom}><a href="/saju/free/">무료 만세력 기본 풀이 시작하기</a><a href="/today/" suppressHydrationWarning data-cd-copy="guide.free.today">오늘의 운세 보기</a><a href="/ggulggul/" suppressHydrationWarning data-cd-copy="guide.free.home">꿀꿀 운세 메인으로</a></footer>
  </div>
 </main>}

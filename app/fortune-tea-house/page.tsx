@@ -69,51 +69,51 @@ export default function Page() {
     <FortuneTeaHouseClient landing={<TeaHouseExperience />}>
       <link rel="preload" as="image" href="/images/service-introductions/fortune-tea-house-960.webp" imageSrcSet="/images/service-introductions/fortune-tea-house-320.webp 320w, /images/service-introductions/fortune-tea-house-480.webp 480w, /images/service-introductions/fortune-tea-house-640.webp 640w, /images/service-introductions/fortune-tea-house-960.webp 960w" imageSizes="(max-width:700px) 100vw,60vw" fetchPriority="high" />
       <div className={roomStyles.publicGuide}><ResultSamples ids={['yeoni']}/><ServiceIntroSection label="운명의 찻집 안내" tone="yeoni">
-        <h2>연이의 운명 찻집 이용 안내</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.title">연이의 운명 찻집 이용 안내</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.lead">
           운명의 찻집은 달빛이 머무는 자리에 놓인 작은 상담소입니다. 문을 열면 꽃돼지 연이가 손님을
           맞이하고, 오늘 어떤 마음으로 왔는지 먼저 묻습니다. 질문을 먼저 적고 나에게 맞는 상담 방식을 선택합니다. 찻잔과 프롤로그는 원하는 때에 둘러볼 수 있습니다. 화면에 도표를 늘어놓는 대신, 계산은 뒤에서
           조용히 하고 앞에서는 사람이 건네는 말투로 이야기합니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.basis">
           해석의 근거는 실제 이론 체계입니다. 사주는 명리학의 명식 계산 위에서, 숙요점은 스물일곱
           별자리(이십칠수)의 배치 위에서, 타로는 스프레드별 카드 위치의 의미 위에서 읽습니다. 계산·카드 데이터와 해석을 구분하고, 확인되지 않은 미래나 상대의 마음을 사실로 단정하지 않습니다.
         </p>
-        <h2>네 가지 상담 방식</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.methods">네 가지 상담 방식</h2>
         <ul>
           <li>
-            <strong>타로</strong> — 지금 이 순간의 마음과 눈앞의 선택지를 카드로 비춥니다. 생년월일 없이
+            <strong suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.tarot">타로</strong> — 지금 이 순간의 마음과 눈앞의 선택지를 카드로 비춥니다. 생년월일 없이
             질문만으로 진행할 수 있어 처음 오신 분께 가장 가볍습니다.
           </li>
           <li>
-            <strong>사주</strong> — 태어난 순간의 명식으로 타고난 결의 특징과 지금 지나는 시기의 흐름을 봅니다.
+            <strong suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.saju">사주</strong> — 태어난 순간의 명식으로 타고난 결의 특징과 지금 지나는 시기의 흐름을 봅니다.
             일간과 오행의 균형, 십성의 분포가 해석의 축이 됩니다.
           </li>
           <li>
-            <strong>사주 궁합</strong> — 두 사람의 명식을 나란히 놓고 서로를 살리는 자리와 부딪히는
+            <strong suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.match">사주 궁합</strong> — 두 사람의 명식을 나란히 놓고 서로를 살리는 자리와 부딪히는
             자리를 찾습니다. 좋고 나쁨의 점수가 아니라 관계 운영법으로 풀어 드립니다.
           </li>
           <li>
-            <strong>숙요점</strong> — 스물일곱 별자리로 두 사람 사이의 거리감과 인연의 결을 읽습니다.
+            <strong suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.sukuyo">숙요점</strong> — 스물일곱 별자리로 두 사람 사이의 거리감과 인연의 결을 읽습니다.
             동양 별자리 체계 특유의 관계 분류가 드러납니다.
           </li>
         </ul>
-        <h2>이런 순간에 찾아오시면 좋습니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.recommended">이런 순간에 찾아오시면 좋습니다</h2>
         <ul>
-          <li>답이 필요한 게 아니라 마음을 한 번 정리하고 싶을 때</li>
-          <li>같은 고민을 오래 붙잡고 있어 스스로 정리가 안 될 때</li>
-          <li>상대의 마음보다 내 마음이 먼저 헷갈릴 때</li>
-          <li>결정을 앞두고 흔들리는 이유를 이름 붙이고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.comfort">답이 필요한 게 아니라 마음을 한 번 정리하고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.doubt">같은 고민을 오래 붙잡고 있어 스스로 정리가 안 될 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.self">상대의 마음보다 내 마음이 먼저 헷갈릴 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.decision">결정을 앞두고 흔들리는 이유를 이름 붙이고 싶을 때</li>
         </ul>
-        <h2>이용 순서</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.steps">이용 순서</h2>
         <ol>
           <li>찻집에 들어서면 연이가 맞이합니다. 프롤로그는 무료이며 언제든 건너뛸 수 있습니다.</li>
-          <li>고민을 고르거나 직접 질문을 적고, 추천된 상담 방식을 확인합니다. 상담 방식은 바꿀 수 있습니다.</li>
-          <li>지금 묻고 싶은 것을 적습니다. 짧아도 되고 길어도 됩니다.</li>
-          <li>필요한 경우 생년 정보를 확인한 뒤, 연이가 찻잎이 가라앉는 동안 답을 정리합니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.select">고민을 고르거나 직접 질문을 적고, 추천된 상담 방식을 확인합니다. 상담 방식은 바꿀 수 있습니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.ask">지금 묻고 싶은 것을 적습니다. 짧아도 되고 길어도 됩니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.birth">필요한 경우 생년 정보를 확인한 뒤, 연이가 찻잎이 가라앉는 동안 답을 정리합니다.</li>
           <li>결과는 기록으로 남아 나중에 다시 열어 볼 수 있습니다.</li>
         </ol>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.faq">자주 묻는 질문</h2>
         {teaHouseFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

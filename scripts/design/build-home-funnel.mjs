@@ -1,3 +1,4 @@
+import { markLiveGarden } from "./mark-live-garden.mjs";
 import { renderReviewShell } from '../../js/public-reviews.mjs';
 import { renderFlowV2Home } from '../../lib/catalog/render-flow-v2-home.mjs';
 import { renderHomeDirectorySlot } from '../../lib/catalog/services-directory.mjs';
@@ -460,6 +461,8 @@ homeHtml = homeHtml.replace(/<[a-z][^>]*>/g, open => {
     ? open.replace(/(data-cd-trans-attr=")([^"]*)"/, (_all, start, attrs) => start + attrs + ',' + entries.join(',') + '"')
     : open.slice(0, -1) + ' data-cd-trans-attr="' + entries.join(',') + '">';
 }).replaceAll(' lang="ko"', '');
+
+homeHtml = markLiveGarden(homeHtml);
 
 let cleaned = original;
 

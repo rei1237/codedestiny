@@ -34,11 +34,11 @@ const ADMIN_LOGIN_COPY: Record<LoadingLocale, AdminLoginCopy> = {
     title: "관리자 로그인",
     password: "비밀번호",
     placeholder: "관리자 비밀번호 입력",
-    submit: "입장",
+    submit: "로그인",
     loading: "확인 중...",
     required: "비밀번호를 입력하세요.",
     invalid: "비밀번호가 올바르지 않습니다.",
-    tokenMissing: "관리자 토큰을 받지 못했습니다. 다시 로그인해 주세요.",
+    tokenMissing: "로그인 정보를 확인하지 못했습니다. 다시 로그인해 주세요.",
     networkError: "네트워크 오류가 발생했습니다.",
     configPrefix: "관리자 키 설정이 올바르지 않습니다.",
     configFallback: "관리자 키 설정이 올바르지 않습니다. Worker 비밀키를 확인해주세요.",
@@ -162,7 +162,7 @@ export default function AdminLoginPage() {
         credentials: "include",
       });
       let data: Record<string, unknown> = {};
-      try { data = await res.json(); } catch (e) {}
+      try { data = await res.json(); } catch {}
       if (!res.ok) {
         if (data?.error === "config_key_mismatch") {
           const missingKeys = Array.isArray(data?.missingKeys)
@@ -201,12 +201,12 @@ export default function AdminLoginPage() {
         return;
       }
 
-      try { sessionStorage.setItem("flower_admin_token", adminToken); } catch (e) {}
-      try { sessionStorage.setItem("flower_admin_password_ok", "1"); } catch (e) {}
+      try { sessionStorage.setItem("flower_admin_token", adminToken); } catch {}
+      try { sessionStorage.setItem("flower_admin_password_ok", "1"); } catch {}
 
-      const nextUrl = new URLSearchParams(window.location.search).get("next") || "/admin/content";
-      window.location.assign(nextUrl.startsWith("/admin/") ? nextUrl : "/admin/content");
-    } catch (e) {
+      const nextUrl = new URLSearchParams(window.location.search).get("next") || "/admin/";
+      window.location.assign(nextUrl.startsWith("/admin/") ? nextUrl : "/admin/");
+    } catch {
       setError(copy.networkError);
     } finally {
       setLoading(false);
@@ -220,7 +220,7 @@ export default function AdminLoginPage() {
         <div className="text-center mb-8">
           <div className="text-4xl mb-2">🌸</div>
           <h1 className="text-xl font-bold text-white">CODE DESTINY</h1>
-          <p className="text-sm text-slate-500 mt-1">{copy.console}</p>
+          <p className="text-sm text-slate-300 mt-1">{copy.console}</p>
         </div>
 
         {/* Card */}
@@ -229,20 +229,20 @@ export default function AdminLoginPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">{copy.password}</label>
+              <label htmlFor="admin-password" className="block text-sm text-slate-300 mb-1">{copy.password}</label>
               <input
-                type="password"
+                id="admin-password" type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 placeholder={copy.placeholder}
                 autoFocus
-                className="w-full bg-[#1e1e2e] border border-[#313145] rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-violet-500 transition-colors"
+                className="w-full bg-[#1e1e2e] border border-[#313145] rounded-lg px-3 py-2.5 min-h-11 text-base text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 transition-colors"
               />
             </div>
 
             {error && (
-              <div className="bg-red-900/30 border border-red-700 rounded-lg px-3 py-2 text-xs text-red-300">
+              <div role="alert" className="bg-red-900/30 border border-red-700 rounded-lg px-3 py-2 text-xs text-red-300">
                 {error}
               </div>
             )}
@@ -257,7 +257,7 @@ export default function AdminLoginPage() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-slate-600 mt-4">
+        <p className="text-center text-xs text-slate-400 mt-4">
           {copy.permission}
         </p>
       </div>

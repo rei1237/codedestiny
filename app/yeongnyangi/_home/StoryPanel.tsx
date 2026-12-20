@@ -26,7 +26,7 @@ function Frame({scene,index,sourceLinks}:{scene:typeof scenes[number];index:numb
       {scene.id==='05'&&<figcaption className={styles.sources}>
         <a href={sourceLinks?"https://blog.naver.com/neosaju/223444062729":undefined} target="_blank" rel="noopener noreferrer">2024년 5월 12일 분석 원문 ↗</a>
         <a href={sourceLinks?"https://www.ccourt.go.kr/site/kor/ex/bbs/View.do?bcIdx=4253958&cbIdx=1106":undefined} target="_blank" rel="noopener noreferrer">2025년 4월 4일 헌법재판소 결정 ↗</a>
-        <p>네오와 연이의 대화는 공개 분석을 바탕으로 재구성했습니다.</p>
+        <p suppressHydrationWarning data-cd-copy="yn.story.talk">네오와 연이의 대화는 공개 분석을 바탕으로 재구성했습니다.</p>
       </figcaption>}
     </figure>
   </Fragment>;
@@ -74,23 +74,23 @@ export default function StoryPanel({onClose,onDaily,inRoom=false,soundControls,o
     onCancel={e=>{e.preventDefault();close();}}>
     <div className={styles.rail}>
       <header className={styles.toolbar}>
-        <button onClick={close}>닫기</button><span>{String(position).padStart(2,'0')} / {main.length}</span>
-        <a href="/records/?source=yeongnyangi" onClick={rememberPrologue}>보관함</a>
-        <button autoFocus onClick={close}>건너뛰기</button>
-        <details className={styles.music}><summary>음향</summary>{soundControls??<StoryMusic mood={mood}/>}</details>
+        <button onClick={close} suppressHydrationWarning data-cd-copy="yn.story.close">닫기</button><span>{String(position).padStart(2,'0')} / {main.length}</span>
+        <a href="/records/?source=yeongnyangi" onClick={rememberPrologue} suppressHydrationWarning data-cd-copy="yn.story.archive">보관함</a>
+        <button autoFocus onClick={close} suppressHydrationWarning data-cd-copy="yn.story.skip">건너뛰기</button>
+        <details className={styles.music}><summary suppressHydrationWarning data-cd-copy="yn.story.sound">음향</summary>{soundControls??<StoryMusic mood={mood}/>}</details>
       </header>
-      <div className={styles.cover}><small>영냥이의 프롤로그</small><h2>내 이름이<br/>네오였던 밤</h2></div>
+      <div className={styles.cover}><small suppressHydrationWarning data-cd-copy="yn.story.prologue">영냥이의 프롤로그</small><h2>내 이름이<br/>네오였던 밤</h2></div>
       {main.slice(0,mirror+1).map((s,i)=><Frame sourceLinks={sourceLinks} key={s.id} scene={s} index={i}/>)}
-      <section className={styles.choice}><h2>거울 앞의 네오에게</h2>
-        <button aria-pressed={choice==='a'} onClick={()=>setChoice('a')}>말없이 곁에 앉는다</button>
-        <button aria-pressed={choice==='b'} onClick={()=>setChoice('b')}>네오라고 불러준다</button>
+      <section className={styles.choice}><h2 suppressHydrationWarning data-cd-copy="yn.story.mirror">거울 앞의 네오에게</h2>
+        <button aria-pressed={choice==='a'} onClick={()=>setChoice('a')} suppressHydrationWarning data-cd-copy="yn.story.stay">말없이 곁에 앉는다</button>
+        <button aria-pressed={choice==='b'} onClick={()=>setChoice('b')} suppressHydrationWarning data-cd-copy="yn.story.name">네오라고 불러준다</button>
       </section>
       {reaction&&<>
         <div ref={response} tabIndex={-1} className={styles.reaction}><Frame sourceLinks={sourceLinks} scene={reaction} index={mirror}/></div>
         {main.slice(mirror+1).map((s,i)=><Frame sourceLinks={sourceLinks} key={s.id} scene={s} index={mirror+i+1}/>)}
-        <footer className={styles.ending}><h2>이번엔 네 이야기야.</h2>
-          <a href="/yeongnyangi/fortune/?flow=question" onClick={rememberPrologue}>내 고민 건네기</a>
-          <a href="/records/?source=yeongnyangi" onClick={rememberPrologue}>내 상담 이어보기</a>
+        <footer className={styles.ending}><h2 suppressHydrationWarning data-cd-copy="yn.story.ending">이번엔 네 이야기야.</h2>
+          <a href="/yeongnyangi/fortune/?flow=question" onClick={rememberPrologue} suppressHydrationWarning data-cd-copy="yn.story.ask">내 고민 건네기</a>
+          <a href="/records/?source=yeongnyangi" onClick={rememberPrologue} suppressHydrationWarning data-cd-copy="yn.story.library">내 상담 이어보기</a>
           {onDaily?<button onClick={()=>{close();onDaily();}}>멸치로 오늘의 운세 보기</button>:<a href="/yeongnyangi/room/#daily" onClick={rememberPrologue}>멸치로 오늘의 운세 보기</a>}
           {inRoom?<button onClick={close}>영냥이 곁에 머물기</button>:<a href="/yeongnyangi/room/" onClick={rememberPrologue}>영냥이 곁에 머물기</a>}
         </footer>

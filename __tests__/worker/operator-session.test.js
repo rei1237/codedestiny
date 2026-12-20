@@ -1,0 +1,59 @@
+/** @jest-environment node */
+import {jest} from '@jest/globals';
+import {randomUUID} from 'node:crypto';
+import {hashPassword} from '../../worker/lib/password.js';
+let db,handleAdminRoutes;
+const id='0123456789ab0123456789ab';
+const sessions=new Map();
+const collection={
+  insertOne:async row=>sessions.set(row._id,row),
+  findOne:async q=>sessions.get(q._id)?.uid===q.uid && sessions.get(q._id).expiresAt>q.expiresAt.$gt?{_id:q._id}:null,
+  deleteOne:async q=>sessions.delete(q._id)
+};
+const origin='https://code-destiny.com';
+const password=randomUUID();
+const env={SECURITY_GUARD_MODE:'off',ADMIN_ENTRY_PASSWORD_HASH:null,
+  FLOWER_ADMIN_SECRET:randomUUID(),RESULT_REVIEW_ADMIN_IDS:id,ADMIN_OWNER_EMAIL:'  OWNER@EXAMPLE.TEST ',RESULT_REVIEW_ENABLED:'1'};
+let active=true;
+const call=(path,cookie='',post=null,ctx=env)=>handleAdminRoutes(new Request(origin+'/api/admin/'+path,{
+  headers:{cookie,origin,'content-type':'application/json'},method:post?'POST':'GET',body:post?JSON.stringify(post):undefined
+}),ctx);
+beforeAll(async()=>{
+db=await import('../../worker/lib/db.js');
+jest.unstable_mockModule('../../worker/lib/db.js',()=>({...db,connectDb:async()=>db.mongoose.connection}));
+const {User,AdminAuditLog}=await import('../../worker/lib/models.js');
+({handleAdminRoutes}=await import('../../worker/routes/admin.js'));
+  env.ADMIN_ENTRY_PASSWORD_HASH=await hashPassword(password);
+  db.mongoose.connection.db={collection:()=>collection};
+  jest.spyOn(User,'findOne').mockImplementation(filter=>({select:()=>({lean:async()=>
+    active && filter.email==='owner@example.test' && filter.status==='active' && filter.withdrawnAt===null?{_id:id}:null})}));
+  jest.spyOn(AdminAuditLog,'create').mockResolvedValue({});
+});
+afterAll(()=>{jest.restoreAllMocks();db.mongoose.connection.db=undefined;});
+test('password login, server identity, recheck after reload, revoked grant, session expiration and logout',async()=>{
+  const login=await call('entry/password','',{password});
+  expect(login.status).toBe(200);
+  const cookie=login.headers.get('set-cookie');
+  expect(cookie).not.toContain((await login.json()).adminToken);
+  expect(cookie).toMatch(/HttpOnly/);expect(cookie).toMatch(/Secure/);expect(cookie).toMatch(/SameSite=Lax/);
+  for(let i=0;i<2;i++) {
+    const response=await call('session',cookie);
+    expect(response.status).toBe(200);
+    const state=await response.json();
+    expect(state.userId).toBe(id);expect(state.permissions).toContain('results.read');
+    expect(state.permissions).toContain('content.publish');
+  }
+  expect((await call('result-review/detail?product=bogus&id=bad',cookie)).status).toBe(404);
+  expect((await call('result-review',cookie,null,{...env,RESULT_REVIEW_ENABLED:'0'})).status).toBe(403);
+  active=false;expect((await call('session',cookie)).status).toBe(403);active=true;
+  const row=[...sessions.values()].at(-1);
+  const expires=row.expiresAt;row.expiresAt=new Date(0);
+  expect((await call('session',cookie)).status).toBe(401);row.expiresAt=expires;
+  expect((await call('session/logout',cookie,{})).status).toBe(200);
+  expect((await call('session',cookie)).status).toBe(401);
+});
+test('old unbound session cannot acquire sensitive permissions after configuration changes',async()=>{
+  const r=await call('entry/password','',{password},{...env,ADMIN_OWNER_EMAIL:''});
+  const info=await (await call('session',r.headers.get('set-cookie'))).json();
+  expect(info.permissions).toEqual(['admin.access']);
+});

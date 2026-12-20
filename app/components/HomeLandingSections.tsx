@@ -104,10 +104,10 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
     </summary>
     <div className={styles.reportBody}>
       <div>
-        <h4>목차</h4>
+        <h4 suppressHydrationWarning data-cd-copy="home.landing.report.contents">목차</h4>
         <ol className={styles.reportToc}>{outline.map((title) => <li key={title}>{title}</li>)}</ol>
       </div>
-      {charts && <div><h4>결과 화면의 표·차트</h4><p>{charts}</p></div>}
+      {charts && <div><h4 suppressHydrationWarning data-cd-copy="home.landing.report.chart">결과 화면의 표·차트</h4><p>{charts}</p></div>}
       <ReportExample item={item} />
       <p className={styles.reportLinks}>
         <a href={item.href}>구성 자세히 보기 <span aria-hidden="true">→</span></a>
@@ -132,8 +132,8 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
             <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
               {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
             </Link>
-            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle}>{homeDrawText("home.hero.title")}</h1>
-            <p className={styles.heroBody}>{homeDrawText("home.hero.body")}</p>
+            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
+            <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
           </div>
           <div id="home-cards" className={styles.heroDraw}>
             <MoonCardDraw cards={drawCards} />
@@ -155,14 +155,14 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
     <div className={styles.worlds} data-cd-cross-sell="/">
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">
         <div className={styles.worldInner}>
-          <h2 id="homeWideTitle" className={styles.worldTitle}>연이의 꽃정원</h2>
-          <p className={styles.worldLead}>{homeDrawText("home.draw.ggulggul.description")}</p>
-          <p className={styles.worldExample}>초융합 운세에서는 다섯 마스터가 각자의 관점으로 내 이야기를 풀어드려요.</p>
+          <h2 id="homeWideTitle" className={styles.worldTitle} suppressHydrationWarning data-cd-copy="home.landing.yeoni.title">연이의 꽃정원</h2>
+          <p className={styles.worldLead} suppressHydrationWarning data-cd-copy="home.draw.ggulggul.description">{homeDrawText("home.draw.ggulggul.description")}</p>
+          <p className={styles.worldExample} suppressHydrationWarning data-cd-copy="home.landing.yeoni.example">초융합 운세에서는 다섯 마스터가 각자의 관점으로 내 이야기를 풀어드려요.</p>
           <ul className={styles.masterRow} aria-label="초융합 운세를 맡는 다섯 마스터">
-            {productMasters.fusion.map(({ name, role, avatar }) => <li key={name}>
+            {productMasters.fusion.map(({ cmsId, name, role, avatar }) => <li key={name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={avatar} width={56} height={56} alt="" loading="lazy" decoding="async" />
-              <strong>{name}</strong><small>{role}</small>
+              <img data-cd-image={`home.master.${cmsId}.image`} src={avatar} width={56} height={56} alt="" loading="lazy" decoding="async" />
+              <strong>{name}</strong><small suppressHydrationWarning data-cd-copy={`home.master.${cmsId}.role`}>{role}</small>
             </li>)}
           </ul>
           <a className={styles.more} href="/fusion-fortune/">초융합 운세 구성 보기 <span aria-hidden="true">→</span></a>
@@ -170,9 +170,9 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       </section>
       <section className={`${styles.world} ${styles.worldNight}`} aria-labelledby="homeDeepTitle">
         <div className={styles.worldInner}>
-          <h2 id="homeDeepTitle" className={styles.worldTitle}>영냥이의 점술방</h2>
-          <p className={styles.worldLead}>{homeDrawText("home.draw.yeongnyangi.description")}</p>
-          <p className={styles.worldExample}>“지금 이직해도 될까요?”라고 물으면, 남을 때와 옮길 때의 득실부터 움직이기 좋은 시기까지 짚어봐요.</p>
+          <h2 id="homeDeepTitle" className={styles.worldTitle} suppressHydrationWarning data-cd-copy="home.landing.yn.title">영냥이의 점술방</h2>
+          <p className={styles.worldLead} suppressHydrationWarning data-cd-copy="home.draw.yeongnyangi.description">{homeDrawText("home.draw.yeongnyangi.description")}</p>
+          <p className={styles.worldExample} suppressHydrationWarning data-cd-copy="home.landing.yn.example">“지금 이직해도 될까요?”라고 물으면, 남을 때와 옮길 때의 득실부터 움직이기 좋은 시기까지 짚어봐요.</p>
           <dl className={styles.tiers}>
             {FISH.map((fish) => <div key={fish}><dt>{packages[fish].name}</dt><dd>{tierNames[fish]}</dd></div>)}
           </dl>
@@ -185,8 +185,8 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         값은 모두 정본(systemNames·packages·productMasters·카드 가격)에서 읽는다. 좁은 화면은 행 머리를 위로 올린 두 칸 격자라 표 역할을 명시한다. */}
     <section className={styles.compare} data-home-compare="" aria-labelledby="homeCompareTitle">
       <div className={styles.compareSheet}>
-        <h2 id="homeCompareTitle" className={styles.compareTitle}>어떤 상담이 나에게 더 잘 맞을까요?</h2>
-        <p className={styles.compareLead}>궁금한 주제가 여럿이라면 연이에게, 한 가지 고민이 마음에 남는다면 영냥이에게 물어보세요.</p>
+        <h2 id="homeCompareTitle" className={styles.compareTitle} suppressHydrationWarning data-cd-copy="home.landing.compare.title">어떤 상담이 나에게 더 잘 맞을까요?</h2>
+        <p className={styles.compareLead} suppressHydrationWarning data-cd-copy="home.landing.compare.lead">궁금한 주제가 여럿이라면 연이에게, 한 가지 고민이 마음에 남는다면 영냥이에게 물어보세요.</p>
         <table className={styles.compareTable} role="table" aria-labelledby="homeCompareTitle">
           <thead role="rowgroup">
             <tr role="row">
@@ -194,14 +194,14 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
               <th role="columnheader" scope="col" className={styles.colDawn}>
                 <span className={styles.colHead}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/home/illustrated/yeoni-book-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
+                  <img data-cd-image="home.compare.yeoni.image" src="/images/home/illustrated/yeoni-book-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
                   {homeDrawText("home.draw.ggulggul.label")}
                 </span>
               </th>
               <th role="columnheader" scope="col" className={styles.colNight}>
                 <span className={styles.colHead}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/images/home/illustrated/yn-wave-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
+                  <img data-cd-image="home.compare.yn.image" src="/images/home/illustrated/yn-wave-240.webp" width={80} height={80} alt="" loading="lazy" decoding="async" />
                   {homeDrawText("home.draw.yeongnyangi.label")}
                 </span>
               </th>
@@ -209,27 +209,27 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
           </thead>
           <tbody role="rowgroup">
             <tr role="row">
-              <th role="rowheader" scope="row">이런 고민이라면</th>
-              <td role="cell" className={styles.cellDawn}>“올해 연애와 돈, 일은 어떻게 풀릴까요?”</td>
-              <td role="cell" className={styles.cellNight}>“지금 회사를 옮겨도 될까요? 제 상황에 맞는 답이 궁금해요.”</td>
+              <th role="rowheader" scope="row" suppressHydrationWarning data-cd-copy="home.landing.compare.question">이런 고민이라면</th>
+              <td role="cell" className={styles.cellDawn} suppressHydrationWarning data-cd-copy="home.landing.compare.yeoni">“올해 연애와 돈, 일은 어떻게 풀릴까요?”</td>
+              <td role="cell" className={styles.cellNight} suppressHydrationWarning data-cd-copy="home.landing.compare.yn">“지금 회사를 옮겨도 될까요? 제 상황에 맞는 답이 궁금해요.”</td>
             </tr>
             <tr role="row">
-              <th role="rowheader" scope="row">상담 방식</th>
-              <td role="cell" className={styles.cellDawn}>다양한 주제의 리포트로 <strong>내 삶의 흐름을 넓게</strong> 살펴봐요.</td>
-              <td role="cell" className={styles.cellNight}>직접 남긴 <strong>질문과 상황을 깊이</strong> 분석해요.</td>
+              <th role="rowheader" scope="row" suppressHydrationWarning data-cd-copy="home.landing.compare.method">상담 방식</th>
+              <td role="cell" className={styles.cellDawn}>다양한 주제의 리포트로 <strong suppressHydrationWarning data-cd-copy="home.landing.compare.width">내 삶의 흐름을 넓게</strong> 살펴봐요.</td>
+              <td role="cell" className={styles.cellNight}>직접 남긴 <strong suppressHydrationWarning data-cd-copy="home.landing.compare.depth">질문과 상황을 깊이</strong> 분석해요.</td>
             </tr>
             <tr role="row">
-              <th role="rowheader" scope="row">받는 결과</th>
-              <td role="cell" className={styles.cellDawn}>선택한 주제에 맞춘 <strong>한 권의 운세 리포트</strong><small>대표 상담은 PDF로도 저장할 수 있어요.</small></td>
-              <td role="cell" className={styles.cellNight}><strong>질문에 대한 심층 분석과 장별 풀이</strong><small>점술과 상담 등급에 따라 목차가 달라져요.</small></td>
+              <th role="rowheader" scope="row" suppressHydrationWarning data-cd-copy="home.landing.compare.result">받는 결과</th>
+              <td role="cell" className={styles.cellDawn}>선택한 주제에 맞춘 <strong suppressHydrationWarning data-cd-copy="home.landing.compare.book">한 권의 운세 리포트</strong><small>대표 상담은 PDF로도 저장할 수 있어요.</small></td>
+              <td role="cell" className={styles.cellNight}><strong suppressHydrationWarning data-cd-copy="home.landing.compare.answer">질문에 대한 심층 분석과 장별 풀이</strong><small>점술과 상담 등급에 따라 목차가 달라져요.</small></td>
             </tr>
             <tr role="row">
-              <th role="rowheader" scope="row">자세히 보는 내용</th>
-              <td role="cell" className={styles.cellDawn}>연애 비책, 신년운세, 인생의 책, 초융합 운세 등</td>
-              <td role="cell" className={styles.cellNight}>타고난 성향, 반복되는 패턴, 선택할 때 따져 볼 점과 실천 방법 등</td>
+              <th role="rowheader" scope="row" suppressHydrationWarning data-cd-copy="home.landing.compare.detail">자세히 보는 내용</th>
+              <td role="cell" className={styles.cellDawn} suppressHydrationWarning data-cd-copy="home.landing.compare.life">연애 비책, 신년운세, 인생의 책, 초융합 운세 등</td>
+              <td role="cell" className={styles.cellNight} suppressHydrationWarning data-cd-copy="home.landing.compare.pattern">타고난 성향, 반복되는 패턴, 선택할 때 따져 볼 점과 실천 방법 등</td>
             </tr>
             <tr role="row">
-              <th role="rowheader" scope="row">다루는 점술</th>
+              <th role="rowheader" scope="row" suppressHydrationWarning data-cd-copy="home.landing.compare.systems">다루는 점술</th>
               <td role="cell" colSpan={2}>
                 <ul className={styles.systems}>
                   {SYSTEMS.map(({ key, name, icon }) => <li key={key}>
@@ -261,7 +261,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
           <p className={styles.kicker}>만든 사람</p>
           <h2 id="homeFounderTitle" className={styles.h2}>운세를 읽어 온 10년,<br />그 경험으로 꿀꿀운세를 만들었습니다.</h2>
           <p className={styles.lead}>명리학자 박병하(네오)가 현장에서 수많은 고민을 마주하며 쌓아 온 상담 경험을 풀이 방식에 담았습니다.</p>
-          <p className={styles.lead}>같은 이직 고민도 사람마다 망설이는 이유가 달라요. 어떤 일을 할 때 힘이 나는지, 선택의 순간에 어떤 습관이 반복되는지부터 짚어드립니다.</p>
+          <p className={styles.lead} suppressHydrationWarning data-cd-copy="home.landing.about.example">같은 이직 고민도 사람마다 망설이는 이유가 달라요. 어떤 일을 할 때 힘이 나는지, 선택의 순간에 어떤 습관이 반복되는지부터 짚어드립니다.</p>
           <ul className={styles.facts}>
             <li><strong>{trustRecordCopy.full}</strong> {trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
             <li>{founder.detailTrust}</li>
@@ -297,13 +297,13 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
     <section className={`${styles.band} ${styles.paper} ${styles.reviews}`} aria-labelledby="homeReviewsTitle">
       <div className={styles.wrap}>
         <div className={styles.sectionHead}>
-          <p className={styles.kicker}>이용자 후기</p>
+          <p className={styles.kicker} suppressHydrationWarning data-cd-copy="home.landing.reviews.title">이용자 후기</p>
           <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
           <p className={styles.lead}>공개에 동의한 후기만 원문 그대로 소개해요. 궁금한 상담의 사진이나 이름을 누르면 자세한 구성을 볼 수 있어요.</p>
         </div>
         <div className={styles.reviewCols}>
-          <div><p className={styles.colLabel}>연이의 꽃정원</p><HomePublicReviews service="ggulggul" /></div>
-          <div data-yn-night=""><p className={styles.colLabel}>영냥이의 점술방</p><HomePublicReviews service="yeongnyangi" /></div>
+          <div><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yeoni">연이의 꽃정원</p><HomePublicReviews service="ggulggul" /></div>
+          <div data-yn-night=""><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yn">영냥이의 점술방</p><HomePublicReviews service="yeongnyangi" /></div>
         </div>
       </div>
     </section>
@@ -312,35 +312,35 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
     <section className={`${styles.band} ${styles.paper}`} aria-labelledby="homeReportsTitle" data-cd-cross-sell="/">
       <div className={styles.wrap}>
         <div className={styles.sectionHead}>
-          <p className={styles.kicker}>운세별 리포트</p>
+          <p className={styles.kicker} suppressHydrationWarning data-cd-copy="home.landing.reports.title">운세별 리포트</p>
           <h2 id="homeReportsTitle" className={styles.h2}>결제 전에 리포트 속을<br />먼저 펼쳐보세요.</h2>
-          <p className={styles.lead}>“올해 이직해도 될까요?” 같은 고민도 어떤 상담을 고르느냐에 따라 살펴보는 근거와 조언이 달라져요.</p>
+          <p className={styles.lead} suppressHydrationWarning data-cd-copy="home.landing.reports.lead">“올해 이직해도 될까요?” 같은 고민도 어떤 상담을 고르느냐에 따라 살펴보는 근거와 조언이 달라져요.</p>
         </div>
         <table className={styles.reportGuide}>
-          <caption>운세 서비스를 고를 때, 결과에서 어디까지 확인할 수 있는지 비교해 보세요.</caption>
-          <thead><tr><th scope="col">확인할 점</th><th scope="col">꿀꿀운세 리포트에서 보는 내용</th></tr></thead>
+          <caption suppressHydrationWarning data-cd-copy="home.landing.reports.caption">운세 서비스를 고를 때, 결과에서 어디까지 확인할 수 있는지 비교해 보세요.</caption>
+          <thead><tr><th scope="col" suppressHydrationWarning data-cd-copy="home.landing.reports.check">확인할 점</th><th scope="col" suppressHydrationWarning data-cd-copy="home.landing.reports.guide">꿀꿀운세 리포트에서 보는 내용</th></tr></thead>
           <tbody>
             <tr>
               <th scope="row">여러 풀이가<br />일치할까요?</th>
               <td><a href={sample("fusion").href}>{sample("fusion").title} <span aria-hidden="true">↗</span></a>
-                <p>여섯 점술의 해석을 나란히 비교해요. 마스터 회의가 담긴 결과에서는 의견이 모이는 부분과 갈리는 부분을 합의표로 볼 수 있어요.</p></td>
+                <p suppressHydrationWarning data-cd-copy="home.landing.reports.fusion">여섯 점술의 해석을 나란히 비교해요. 마스터 회의가 담긴 결과에서는 의견이 모이는 부분과 갈리는 부분을 합의표로 볼 수 있어요.</p></td>
             </tr>
             <tr>
               <th scope="row">언제 움직이면<br />좋을까요?</th>
               <td><a href={sample("new-year").href}>{sample("new-year").title} <span aria-hidden="true">↗</span></a>
-                <p>한 해의 직업운을 1월부터 12월까지 달력으로 살펴보며, 준비에 힘쓸 달과 기회를 살필 달을 구분해 보세요.</p></td>
+                <p suppressHydrationWarning data-cd-copy="home.landing.reports.annual">한 해의 직업운을 1월부터 12월까지 달력으로 살펴보며, 준비에 힘쓸 달과 기회를 살필 달을 구분해 보세요.</p></td>
             </tr>
             <tr>
               <th scope="row">내게 맞는<br />선택은 뭘까요?</th>
               <td><a href={sample("yn-saju").href}>{sample("yn-saju").title} <span aria-hidden="true">↗</span></a>
-                <p>남을 때와 옮길 때의 득실을 질문에 맞춰 짚어요. 상담별 목차에 따라 내 성향과 반복되는 선택 습관도 장마다 풀어드려요.</p></td>
+                <p suppressHydrationWarning data-cd-copy="home.landing.reports.move">남을 때와 옮길 때의 득실을 질문에 맞춰 짚어요. 상담별 목차에 따라 내 성향과 반복되는 선택 습관도 장마다 풀어드려요.</p></td>
             </tr>
           </tbody>
         </table>
-        <p className={styles.note}>아래에서 상담 이름을 누르면 목차와 풀이 예시를 볼 수 있어요. 표와 차트는 상담 종류와 결과에 따라 달라져요.</p>
+        <p className={styles.note} suppressHydrationWarning data-cd-copy="home.landing.reports.hint">아래에서 상담 이름을 누르면 목차와 풀이 예시를 볼 수 있어요. 표와 차트는 상담 종류와 결과에 따라 달라져요.</p>
         <div className={styles.reportGroups}>
           <div>
-            <h3 className={styles.groupTitle}>연이의 꽃정원 대표 상담</h3>
+            <h3 className={styles.groupTitle} suppressHydrationWarning data-cd-copy="home.landing.reports.yeoni">연이의 꽃정원 대표 상담</h3>
             <div className={styles.reportList}>
               {REPORTS.map(({ id, charts, archive }) => {
                 const item = sample(id);
@@ -349,7 +349,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
             </div>
           </div>
           <div>
-            <h3 className={styles.groupTitle}>영냥이 상담</h3>
+            <h3 className={styles.groupTitle} suppressHydrationWarning data-cd-copy="home.landing.reports.yn">영냥이 상담</h3>
             <div className={styles.reportList}>
               {YN_REPORTS.map(({ id, charts }) => {
                 const item = sample(id);
@@ -359,7 +359,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
           </div>
         </div>
         <div className={styles.archive}>
-          <h3 className={styles.h3}>다시 읽고 싶은 날엔 보관함에서 만나요</h3>
+          <h3 className={styles.h3} suppressHydrationWarning data-cd-copy="home.landing.records.title">다시 읽고 싶은 날엔 보관함에서 만나요</h3>
           <p>구매한 결과는 기간이 지나거나 이용권이 끝나도 추가 결제 없이 다시 열 수 있어요. 대표 상담은 PDF로도 저장할 수 있어요. 회원 탈퇴나 환불 때는 정책에 따라 달라요.</p>
           <p className={styles.archiveLinks}>
             <Link href={ARCHIVE.records.href} prefetch={false}>{ARCHIVE.records.label} <span aria-hidden="true">→</span></Link>
@@ -382,19 +382,19 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         </div>
         <div>
           <ul className={styles.free}>
-            <li><Link href="/today/" prefetch={false}><span><strong>오늘의 운세</strong><small>사주부터 수비학까지, 네 가지 풀이로 만나는 오늘</small></span><FortuneIcon method="today" /><span aria-hidden="true">→</span></Link></li>
-            <li><Link href="/fortune/weekly/" prefetch={false}><span><strong>이번 주 운세</strong><small>내 띠나 별자리로 한 주의 흐름 살펴보기</small></span><FortuneIcon method="astrology" /><span aria-hidden="true">→</span></Link></li>
-            <li><Link href="/compatibility/tti/" prefetch={false}><span><strong>띠궁합</strong><small>우리 두 사람의 띠는 어떻게 어울릴까요?</small></span><FortuneIcon method="zodiac-v1" /><span aria-hidden="true">→</span></Link></li>
-            <li><Link href="/manse/" prefetch={false}><span><strong>만세력</strong><small>태어난 날과 시간으로 내 사주 여덟 글자 보기</small></span><FortuneIcon method="saju" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/today/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.daily.title">오늘의 운세</strong><small suppressHydrationWarning data-cd-copy="home.landing.daily.body">사주부터 수비학까지, 네 가지 풀이로 만나는 오늘</small></span><FortuneIcon method="today" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/fortune/weekly/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.weekly.title">이번 주 운세</strong><small suppressHydrationWarning data-cd-copy="home.landing.weekly.body">내 띠나 별자리로 한 주의 흐름 살펴보기</small></span><FortuneIcon method="astrology" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/compatibility/tti/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.zodiac.title">띠궁합</strong><small suppressHydrationWarning data-cd-copy="home.landing.zodiac.body">우리 두 사람의 띠는 어떻게 어울릴까요?</small></span><FortuneIcon method="zodiac-v1" /><span aria-hidden="true">→</span></Link></li>
+            <li><Link href="/manse/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.manse.title">만세력</strong><small suppressHydrationWarning data-cd-copy="home.landing.manse.body">태어난 날과 시간으로 내 사주 여덟 글자 보기</small></span><FortuneIcon method="saju" /><span aria-hidden="true">→</span></Link></li>
           </ul>
           <details className={styles.moreFree}>
-            <summary>운세와 차트 <span>5가지 더 보기</span><span>접기</span></summary>
+            <summary>운세와 차트 <span>5가지 더 보기</span><span suppressHydrationWarning data-cd-copy="home.landing.collapse">접기</span></summary>
             <ul className={styles.free}>
-              <li><Link href="/fortune/monthly/" prefetch={false}><span><strong>이번 달 운세</strong><small>내 띠나 별자리로 한 달의 흐름 읽기</small></span><span aria-hidden="true">→</span></Link></li>
-              <li><Link href="/fortune/son-eomneun-nal/" prefetch={false}><span><strong>손 없는 날 달력</strong><small>이사 날짜를 고를 때 참고하는 날 살펴보기</small></span><span aria-hidden="true">→</span></Link></li>
-              <li><Link href="/fortune/samjae/" prefetch={false}><span><strong>삼재띠 계산표</strong><small>전통에서 삼재로 보는 세 해 확인하기</small></span><span aria-hidden="true">→</span></Link></li>
-              <li><Link href="/ziwei/chart/" prefetch={false}><span><strong>자미두수 명반</strong><small>삶의 열두 영역에 놓인 별의 배치 보기</small></span><span aria-hidden="true">→</span></Link></li>
-              <li><Link href="/human-design/" prefetch={false}><span><strong>휴먼 디자인</strong><small>내 에너지 흐름을 나타내는 바디그래프 보기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/fortune/monthly/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.monthly.title">이번 달 운세</strong><small suppressHydrationWarning data-cd-copy="home.landing.monthly.body">내 띠나 별자리로 한 달의 흐름 읽기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/fortune/son-eomneun-nal/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.calendar.title">손 없는 날 달력</strong><small suppressHydrationWarning data-cd-copy="home.landing.calendar.body">이사 날짜를 고를 때 참고하는 날 살펴보기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/fortune/samjae/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.samjae.title">삼재띠 계산표</strong><small suppressHydrationWarning data-cd-copy="home.landing.samjae.body">전통에서 삼재로 보는 세 해 확인하기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/ziwei/chart/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.ziwei.title">자미두수 명반</strong><small suppressHydrationWarning data-cd-copy="home.landing.ziwei.body">삶의 열두 영역에 놓인 별의 배치 보기</small></span><span aria-hidden="true">→</span></Link></li>
+              <li><Link href="/human-design/" prefetch={false}><span><strong suppressHydrationWarning data-cd-copy="home.landing.design.title">휴먼 디자인</strong><small suppressHydrationWarning data-cd-copy="home.landing.design.body">내 에너지 흐름을 나타내는 바디그래프 보기</small></span><span aria-hidden="true">→</span></Link></li>
             </ul>
           </details>
         </div>

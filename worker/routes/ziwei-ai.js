@@ -3234,7 +3234,7 @@ function ziweiRetryPayload(request, doc) {
 }
 // 다시 시도는 상한(2)을 다 쓰고도 쓸 수 있는 본문이 없는 묶음만 시도 수와 건너뜀·구제 표지를 새로 연다.
 // 받아들인 묶음·분량 보완 기록(key:lengthRepair)·메타 시도는 그대로 둔다.
-function ziweiRetryReset(fresh) {
+export function ziweiRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.attempts || {}) };
   const groups = fresh?.llmMeta?.groups || {};
   const usable = value => Object.values(value || {}).some(row => typeof row?.body === "string" && countPaidReportBodyChars(row.body) >= 40)

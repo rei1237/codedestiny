@@ -51,16 +51,16 @@ export default function ConsultationHub({ children, intro }: { children?: ReactN
   </>;
   const renderStoryCard = (id: string) => {
     const {service,name}=describe(id);
-    return <article className={styles.storyCard} key={id} data-service={id}>
+    return <article className={styles.storyCard} key={id} data-service={id} data-cd-card={`consult.card.${id}`}>
       <a className={styles.storyPreview} href={'/consultations/'+id+'/'} aria-label={name+' 웹툰으로 알아보기'} style={{aspectRatio:'3 / 2'}}>
-        <Image src={'/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
+        <Image data-cd-image={`consult.card.${id}.image`} src={'/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
       </a>
-      <h3>{name}</h3><p className={styles.storyConcern}>{masterEpisodes[id as keyof typeof masterEpisodes].summary}</p>
+      <h3 suppressHydrationWarning data-cd-copy={`consult.card.${id}.name`}>{name}</h3><p className={styles.storyConcern} suppressHydrationWarning data-cd-copy={`episode.${id}.summary`}>{masterEpisodes[id as keyof typeof masterEpisodes].summary}</p>
       <ul className={styles.storyBenefits} aria-label="상담에서 얻는 것">{storyBenefits[id].map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
       <div className={styles.prices}>{prices(id,service.featureKey)}</div>
       <div className={styles.storyActions}>
-        <a className={styles.storyExplore} href={'/consultations/'+id+'/'}>웹툰으로 알아보기</a>
-        <a className={styles.storyStart} href={service.href}>상담 시작하기<ArrowRight size={16} aria-hidden="true" /></a>
+        <a className={styles.storyExplore} href={'/consultations/'+id+'/'} suppressHydrationWarning data-cd-copy="consult.card.explore">웹툰으로 알아보기</a>
+        <a className={styles.storyStart} href={service.href}><span suppressHydrationWarning data-cd-copy={`consult.card.${id}.action`}>상담 시작하기</span><ArrowRight size={16} aria-hidden="true" /></a>
       </div>
     </article>;
   };
@@ -110,7 +110,7 @@ export default function ConsultationHub({ children, intro }: { children?: ReactN
         <a href="/records/"><Archive size={17} aria-hidden="true" />{c.title}</a>
       </nav>
       <header className={styles.heading}>
-        <h1>{copy.title}</h1><p>{copy.lead}</p>
+        <h1 suppressHydrationWarning data-cd-copy="consult.title">{copy.title}</h1><p suppressHydrationWarning data-cd-copy="consult.lead">{copy.lead}</p>
         <Moon className={styles.moon} size={44} strokeWidth={1} aria-hidden="true" />
       </header>
       {intro}
@@ -118,11 +118,11 @@ export default function ConsultationHub({ children, intro }: { children?: ReactN
         {(['signature', 'others'] as const).map(id => <a key={id} href={`#${id}`}>{copy[id]}<ArrowUpRight size={14} aria-hidden="true" /></a>)}
       </nav>
       <section id="signature" className={styles.section} aria-labelledby="signature-title">
-        <div className={styles.sectionHeading}><h2 id="signature-title">{copy.signatureTitle}</h2><p>{copy.signatureLead}</p></div>
-        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt}><img src="/images/story-comics/heukwol/shelf.webp" alt="흑월의 월별 상담 이야기" width="320" height="400" loading="lazy"/></span><div className={styles.tarotBody}><h3>흑월의 경고</h3><span className={styles.tarotLine}>선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
+        <div className={styles.sectionHeading}><h2 id="signature-title" suppressHydrationWarning data-cd-copy="consult.signatureTitle">{copy.signatureTitle}</h2><p suppressHydrationWarning data-cd-copy="consult.signatureLead">{copy.signatureLead}</p></div>
+        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol" data-cd-card="consult.card.heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt}><img data-cd-image="consult.card.heukwol.image" src="/images/story-comics/heukwol/shelf.webp" alt="흑월의 월별 상담 이야기" width="320" height="400" loading="lazy"/></span><div className={styles.tarotBody}><h3 suppressHydrationWarning data-cd-copy="consult.card.warning">흑월의 경고</h3><span className={styles.tarotLine} suppressHydrationWarning data-cd-copy="consult.card.warningBody">선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
       </section>
       <section id="others" className={styles.section} aria-labelledby="others-title">
-        <div className={styles.sectionHeading}><h2 id="others-title">{copy.othersTitle}</h2><p>{copy.othersLead}</p></div>
+        <div className={styles.sectionHeading}><h2 id="others-title" suppressHydrationWarning data-cd-copy="consult.othersTitle">{copy.othersTitle}</h2><p suppressHydrationWarning data-cd-copy="consult.othersLead">{copy.othersLead}</p></div>
         {/* #experts: 예전 "전문가 상담" 앵커로 들어온 링크가 이 목록에 닿도록 남긴다. */}
         <div id="experts" className={styles.rows}>{groups.others.map(renderRow)}</div>
         <div className={styles.chat}>

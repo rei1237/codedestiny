@@ -128,20 +128,20 @@ export default function Page(){
      <p>{item.desc}</p>
     </section>)}
    </div>
-   <p className={styles.actions} data-cd-cross-sell="thousand_won_fun"><a className={styles.primary} href={FUN_ENTRY_HREF}>만세력에서 재미 사주 보기</a><a href="#example">영냥이 상담 예시 보기</a></p>
+   <p className={styles.actions} data-cd-cross-sell="thousand_won_fun"><a className={styles.primary} href={FUN_ENTRY_HREF}>만세력에서 재미 사주 보기</a><a href="#example" suppressHydrationWarning data-cd-copy="yn.cheap.example">영냥이 상담 예시 보기</a></p>
   </section>
 
   <section id="example" className={styles.sample} aria-labelledby="example-title">
-   <h2 id="example-title">내 질문에는 어떤 답이 올까요?</h2>
+   <h2 id="example-title" suppressHydrationWarning data-cd-copy="yn.cheap.question">내 질문에는 어떤 답이 올까요?</h2>
    <p>가상 입력으로 만든 짧은 편집 예시예요. 실제 고객 데이터나 AI가 생성한 상담 원문이 아니며, 새 질문으로 시작하는 상담의 전체 {EXPANDED_CHAPTERS.mackerel}개 챕터 중 답변의 형태를 보여드려요.</p>
    <dl className={styles.sampleReading}>
-    <dt>질문 예시</dt><dd>헤어진 뒤 연락이 없어요. 제가 먼저 연락해도 될까요?</dd>
-    <dt>답변 예시</dt><dd>연락하고 싶은 마음과 다시 거절당할까 두려운 마음이 함께 들 수 있어. 가령 명식에서 관계를 오래 붙드는 성향이 읽힌다면, 이번 연락으로 무엇을 확인하고 싶은지 먼저 적어보자. 상대가 거리를 요청했다면 그 뜻을 존중하고, 그렇지 않다면 답을 재촉하지 않는 짧은 안부부터 생각해볼 수 있어. 재회를 약속하는 해석은 아니야.</dd>
-    <dt>계산 근거와 해석의 한계</dt><dd>{SEO_READING_EXAMPLES['/saju'].fact} {SEO_READING_EXAMPLES['/saju'].interpretation}</dd>
-    <dt>오늘 해볼 행동</dt><dd>{SEO_READING_EXAMPLES['/saju'].action} 확인할 항목 하나와 결정할 기한을 정해 보세요.</dd>
+    <dt suppressHydrationWarning data-cd-copy="yn.cheap.ask">질문 예시</dt><dd>헤어진 뒤 연락이 없어요. 제가 먼저 연락해도 될까요?</dd>
+    <dt suppressHydrationWarning data-cd-copy="yn.cheap.answer">답변 예시</dt><dd>연락하고 싶은 마음과 다시 거절당할까 두려운 마음이 함께 들 수 있어. 가령 명식에서 관계를 오래 붙드는 성향이 읽힌다면, 이번 연락으로 무엇을 확인하고 싶은지 먼저 적어보자. 상대가 거리를 요청했다면 그 뜻을 존중하고, 그렇지 않다면 답을 재촉하지 않는 짧은 안부부터 생각해볼 수 있어. 재회를 약속하는 해석은 아니야.</dd>
+    <dt suppressHydrationWarning data-cd-copy="yn.cheap.basis">계산 근거와 해석의 한계</dt><dd>{SEO_READING_EXAMPLES['/saju'].fact} {SEO_READING_EXAMPLES['/saju'].interpretation}</dd>
+    <dt suppressHydrationWarning data-cd-copy="yn.cheap.action">오늘 해볼 행동</dt><dd>{SEO_READING_EXAMPLES['/saju'].action} 확인할 항목 하나와 결정할 기한을 정해 보세요.</dd>
    </dl>
-   <details><summary>가상 입력과 계산 기준 보기</summary><p>{SEO_READING_EXAMPLES['/saju'].input}</p><a href="/methodology/">계산과 해석 기준</a></details>
-   <p className={styles.actions} data-cd-cross-sell="thousand_won_example"><a className={styles.primary} href={QUESTION_HREF}>내 질문으로 {PRICE} 상담 준비하기</a><a href="#systems">다른 운세와 필요한 정보 보기</a></p>
+   <details><summary>가상 입력과 계산 기준 보기</summary><p>{SEO_READING_EXAMPLES['/saju'].input}</p><a href="/methodology/" suppressHydrationWarning data-cd-copy="yn.cheap.method">계산과 해석 기준</a></details>
+   <p className={styles.actions} data-cd-cross-sell="thousand_won_example"><a className={styles.primary} href={QUESTION_HREF}>내 질문으로 {PRICE} 상담 준비하기</a><a href="#systems" suppressHydrationWarning data-cd-copy="yn.cheap.compare">다른 운세와 필요한 정보 보기</a></p>
    <SampleExposure targetId="example" itemId={mackerels[0].cdFeatureKey} contentId="mackerel-question-v1"/>
   </section>
 

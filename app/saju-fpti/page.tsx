@@ -58,15 +58,15 @@ export default function SajuFptiPage() {
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
       <ServiceIntroSection label="사주 FPTI 테스트 안내">
-        <h2>사주 FPTI — 오행과 십성으로 읽는 네 개의 성향 축</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.saju-fpti.title">사주 FPTI — 오행과 십성으로 읽는 네 개의 성향 축</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.saju-fpti.lead">
           FPTI는 사주 명식에 담긴 오행(목·화·토·금·수)의 균형과 십성(비견·겁재·식신·상관·편재·정재·편관·정관·편인·정인)의
           분포를 네 개의 축으로 정리해 네 글자 코드로 보여 주는 성향 지표입니다. 사주를 처음 보는 사람이 가장 자주
           막히는 지점은 용어가 아니라 “그래서 나는 어떤 사람인가”로 이어지는 다리가 없다는 것입니다. 네 축은 그 다리를
           맡습니다. 명식을 새로 해석하는 것이 아니라, 이미 계산된 오행 강약과 십성 배치를 사람이 읽을 수 있는 방향으로
           옮겨 놓는 단계입니다.
         </p>
-        <h3>네 개의 축이 각각 무엇을 보는가</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-fpti.axes">네 개의 축이 각각 무엇을 보는가</h3>
         <ul>
           <li>
             에너지축 — 기운을 밖으로 쓰는지 안에 모으는지를 봅니다. 외향 발산형(A)은 사람과 사건 속에서 힘이 붙고,
@@ -89,14 +89,14 @@ export default function SajuFptiPage() {
           네 축에서 한 글자씩 골라 나온 조합이 당신의 FPTI 코드이며, 가능한 조합은 모두 16가지입니다. 각 코드에는
           핵심 성향 한 줄, 강점과 주의할 점, 관계·일·재물 감각, 어울리는 루틴과 성장 방향이 도감 형태로 붙어 있습니다.
         </p>
-        <h3>결과를 읽는 법</h3>
-        <p>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-fpti.guide">결과를 읽는 법</h3>
+        <p suppressHydrationWarning data-cd-copy="intro.saju-fpti.balance">
           여덟 글자 중 어느 쪽도 좋고 나쁨이 아닙니다. 축은 능력의 높낮이가 아니라 힘이 흘러가는 방향을 가리키므로,
           같은 코드라도 어떤 환경에 놓이느냐에 따라 강점으로도 부담으로도 나타납니다. 출생 시간을 함께 넣으면 시주까지
           계산에 들어가 정밀 분석으로 잡히고, 시간을 모르면 연주·월주·일주 중심의 부분 분석이나 기본 패턴 분석으로
           표시됩니다. 결과 화면의 정확도 가이드가 지금 어느 단계로 계산됐는지 알려 줍니다.
         </p>
-        <h3>계산에 실제로 쓰이는 것</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-fpti.calculation">계산에 실제로 쓰이는 것</h3>
         <p>
           네 축은 성격 설문이 아니라 명식에서 나옵니다. 생년월일시를 만세력으로 옮겨 연주·월주·일주·시주를 세우고,
           여덟 글자에 담긴 오행이 서로를 살리는지(상생) 누르는지(상극)를 세어 어느 기운이 강하고 어느 기운이
@@ -108,13 +108,13 @@ export default function SajuFptiPage() {
           멀어도 같은 코드로 묶입니다. 코드가 같다고 삶이 같다는 뜻은 아니며, 같은 출발선에서 무엇을 쓰기 쉬운지가
           닮았다는 정도로 읽는 편이 정확합니다.
         </p>
-        <h3>자주 묻는 것</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-fpti.faq">자주 묻는 것</h3>
         <ul>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.saju-fpti.compare">
             MBTI와 같은 것인가요 — 아닙니다. 심리 검사 문항으로 답을 모으는 방식이 아니라, 생년월일시에서 뽑은 사주
             흐름을 네 축으로 정리한 코드입니다. 네 글자라는 형식이 닮았을 뿐 근거가 다릅니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.saju-fpti.change">
             결과가 평생 고정인가요 — 기본 성향은 출생 정보에서 계산되지만, 실제 삶에서 그 성향이 드러나는 방식은
             환경과 선택에 따라 달라집니다. 코드는 출발점이지 결론이 아닙니다.
           </li>

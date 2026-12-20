@@ -2154,7 +2154,7 @@ function astrologyRetryPayload(request, doc) {
   return state ? { sessionId, refunded: false, retry: { available: true, refundAt: state.refundAt, sessionId } } : {};
 }
 // 다시 시도는 상한(2)을 다 쓰고도 본문이 없는 섹션만 시도 수를 새로 연다. 받아들인 섹션·분량 보완 기록(key:lengthRepair)은 그대로 둔다.
-function astrologyRetryReset(fresh) {
+export function astrologyRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.attempts || {}) };
   const sections = fresh?.llmMeta?.sections || {};
   for (const [key, value] of Object.entries(attempts)) {

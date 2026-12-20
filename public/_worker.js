@@ -418,6 +418,7 @@ function copyRequestHeaders(request) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
+  if (new URL(request.url).pathname.startsWith("/api/admin/") && request.headers.has("Origin")) headers.set("Origin",request.headers.get("Origin"));
   headers.set("X-Code-Destiny-Proxy", "pages");
   return headers;
 }
@@ -748,6 +749,45 @@ async function serveGuardianShareCard(request, env, ctx, url, shareId) {
   }
 }
 
+
+// Page content contains public display values only. The API request never inherits visitor credentials.
+async function screenContent(request,env,response,url) {
+  if (request.method!=='GET' || !response.ok || !/^text\/html\b/i.test(response.headers.get('content-type')||'')) return response;
+  const page=url.pathname;
+  if (/^\/(?:[a-z-]+\/)?admin(?:\/|$)/i.test(page)) {
+    response.headers.set('X-Robots-Tag','noindex, nofollow');
+    response.headers.set('Cache-Control','private, no-store');
+    return response;
+  }
+  if (/^\/(?:[a-z-]+\/)?(?:privacy(?:-policy)?|terms|payment|checkout|auth)(?:\/|$)/i.test(page) || typeof HTMLRewriter==='undefined') return response;
+  const locale=(page.match(/^\/(ko|en|zh-cn|zh-tw|ja|hi|nl|vi|de|fr|ms|es)(?:\/|$)/i)?.[1] || 'ko').toLowerCase();
+  const owner=/(?:^|;\s*)flower_admin_token=/.test(request.headers.get('cookie')||'');
+  let data=null;
+  try {
+    const origin=resolveApiWorkerOrigin(env);
+    if (origin) {
+      const endpoint=new URL('/api/cms/live',origin);
+      endpoint.searchParams.set('locale',locale);
+      endpoint.searchParams.set('page',page);
+      const api=await fetch(endpoint,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(850)});
+      if (api.ok) data=await api.json();
+    }
+  } catch { /* Retain the exported HTML. The browser can recover independently. */ }
+  const packed=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
+  const script='<script id="cd-screen-data" type="application/json">'+packed+'</script><script src="/cd-screen.js?v=1" data-locale="'+locale+'" data-operator="'+(owner?'1':'0')+'"></script>';
+  response.headers.set('Cache-Control',owner?'private, no-store':'no-cache');
+  response.headers.delete('etag');
+  response.headers.delete('last-modified');
+  response.headers.delete('content-length');
+  return new HTMLRewriter()
+    .on('head',{element(el){el.append(script,{html:true});}})
+    .on('[data-cd-copy]',{element(el){
+      const key=el.getAttribute('data-cd-copy');
+      const content=data?.entries?.[key];
+      if (typeof content?.text==='string') el.setInnerContent(content.text);
+    }}).transform(response);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -861,6 +901,6 @@ export default {
     if (visitorLocale && response.ok && /^text\/html\b/i.test(response.headers.get("Content-Type") || "")) {
       visitorLocaleHeaders(response.headers, visitorLocale, privateCacheControl(response.headers.get("Cache-Control"), url.pathname));
     }
-    return response;
+    return screenContent(request,env,response,url);
   },
 };

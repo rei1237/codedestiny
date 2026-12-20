@@ -43,9 +43,9 @@ export default async function FeatureIntroduction({ params }: { params: Promise<
         <a href="/features/">기능 소개 목록</a>
         <a href="/">홈으로</a>
       </nav>
-      <h1 className="featureIntroductionTitle">{detail.title}</h1>
-      {!normalizeFreeFortuneFeatureKey(detail.featureKey) && <div dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(detail, { headingLevel: 2, startPriceLabel: priceLabel }) }} />}
-      <FeatureIntroductionActions panel={normalizeFreeFortuneFeatureKey(detail.featureKey) ? detail : undefined} detail={{ featureKey: detail.featureKey, featureKeyTo: detail.featureKeyTo, priceFrom: detail.priceFrom, accessType: detail.accessType, href: detail.href, ctaLabel: detail.ctaLabel }} />
+      <h1 className="featureIntroductionTitle" suppressHydrationWarning data-cd-copy={`service.${detail.slug}.title`}>{detail.title}</h1>
+      {!normalizeFreeFortuneFeatureKey(detail.featureKey) && <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(detail, { liveCopy: true, headingLevel: 2, startPriceLabel: priceLabel }) }} />}
+      <FeatureIntroductionActions panel={normalizeFreeFortuneFeatureKey(detail.featureKey) ? detail : undefined} detail={{ slug: detail.slug, featureKey: detail.featureKey, featureKeyTo: detail.featureKeyTo, priceFrom: detail.priceFrom, accessType: detail.accessType, href: detail.href, ctaLabel: detail.ctaLabel }} />
       <DeferredShareWidget title={detail.title} description={detail.description} path={`/features/${detail.slug}/`} image={detail.ogImage || detail.image || undefined} contentType="software" />
     </div>
   </main>;

@@ -113,45 +113,45 @@ export default function NamingAiPage() {
       />
             <div id="naming-start"><NamingAiRouteClient /></div>
             <ServiceIntroSection label="훈민정음 작명소 안내">
-        <h1>이름 추천과 사주 작명 — 훈민정음 작명소</h1>
+        <h1 suppressHydrationWarning data-cd-copy="intro.naming-ai.title">이름 추천과 사주 작명 — 훈민정음 작명소</h1>
         <p>
           훈민정음 작명소는 출생 정보와 원하는 조건을 바탕으로 이름 후보와 작명 해설을 제공하는
           서비스입니다. 먼저 무료 초안으로 이름의 소리와 분위기를 살펴보세요. 별도 유료 작명에서
           한자 작명 조건을 충족하면 성씨 한자와 이름의 획수, 소리오행, 자원오행, 수리 4격을
           비교하는 작명서를 읽을 수 있습니다. 완성된 결과 화면에서는 PDF 저장도 지원합니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.naming-ai.nickname">
           이름은 오래 듣고 부를 말입니다. 마음에 둔 후보가 있다면 원하는 뜻과 분위기, 돌림자처럼
           중요한 조건을 함께 적어 주세요. 사주와 작명 학파의 해석은 비교를 위한 참고로 삼고,
           가족이 담고 싶은 의미와 자연스럽게 부를 수 있는 소리를 함께 살펴보세요.
         </p>
-        <h2>이런 상황에 도움이 됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.recommended">이런 상황에 도움이 됩니다</h2>
         <ul>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.baby">
             아기 이름의 후보를 좁히고 싶을 때 — 먼저 원하는 뜻과 소리로 초안을 고르고,
             출생정보가 확정되면 상세 작명에서 사주와 한자 조합을 함께 검토할 수 있습니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.candidate">
             이미 후보 이름 몇 개를 추려두었지만 어느 쪽이 더 나은지 판단이 서지 않을 때 — 각 후보를
             사주 보완도·수리 길흉·현대적 사용성 기준으로 비교해 드립니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.rename">
             개명을 고민 중이지만 한자나 수리를 어떻게 확인해야 할지 막막할 때 — 원형이정 4격 계산과
             인명용 한자 여부까지 함께 짚어 드립니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.family">
             형제자매 이름과의 조화나 돌림자를 지키면서도 사주에 맞는 이름을 찾고 싶을 때 도움이
             됩니다.
           </li>
         </ul>
-        <h2>이용 순서</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.steps">이용 순서</h2>
         <ol>
-          <li>성별, 생년월일(양력/음력), 출생시간(모르면 미상으로 진행 가능), 성씨를 입력합니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.birth">성별, 생년월일(양력/음력), 출생시간(모르면 미상으로 진행 가능), 성씨를 입력합니다.</li>
           <li>
             성씨와 원하는 분위기만 입력해도 무료 초안 추천에서 이름 후보와 분위기 키워드를 먼저
             확인할 수 있습니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.naming-ai.options">
             원하는 이름 글자 수, 후보 이름, 사용하고 싶은 음절, 피하고 싶은 글자 등 세부 조건을
             선택적으로 정리합니다.
           </li>
@@ -166,8 +166,8 @@ export default function NamingAiPage() {
           성씨와 이어 부를 때의 자연스러움을 함께 살펴보세요. 최종 한자 이름은 등록 전에
           인명용 한자 여부를 확인하세요.
         </p>
-        <h2>작명이 보는 네 가지 층</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.principles">작명이 보는 네 가지 층</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.naming-ai.sound">
           좋은 이름은 어감만으로 정해지지 않습니다. 훈민정음 작명소는 네 개의 층을 차례로 겹쳐
           후보를 좁힙니다.
         </p>
@@ -192,20 +192,20 @@ export default function NamingAiPage() {
             인명용 한자 범위 안에서 뜻이 어긋나지 않는 조합만 남깁니다.
           </li>
         </ul>
-        <h2>어떤 이름을 짓느냐에 따라 보는 곳이 다릅니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.purpose">어떤 이름을 짓느냐에 따라 보는 곳이 다릅니다</h2>
         <p>
-          <strong>신생아 이름</strong>은 출생 시각까지 확보되는 경우가 많아 네 층을 모두 정밀하게
+          <strong suppressHydrationWarning data-cd-copy="intro.naming-ai.newborn">신생아 이름</strong>은 출생 시각까지 확보되는 경우가 많아 네 층을 모두 정밀하게
           맞출 수 있습니다. 형제자매가 있으면 돌림자와 소리의 균형을 함께 봅니다.{" "}
-          <strong>개명</strong>은 현재 이름에서 아쉬웠던 뜻과 발음, 새 이름에 담고 싶은 방향을
+          <strong suppressHydrationWarning data-cd-copy="intro.naming-ai.change">개명</strong>은 현재 이름에서 아쉬웠던 뜻과 발음, 새 이름에 담고 싶은 방향을
           먼저 정리합니다. 기존 이름이 삶의 어려움을 만들었다고 단정하지 않고,
           실제로 오래 사용할 때의 편안함을 함께 비교합니다.
         </p>
         <p>
-          <strong>영문 이름</strong>은 한자 획수 대신 발음의 오행과 모국어 이름과의 어울림을 봅니다.{" "}
-          <strong>상호·브랜드명</strong>은 대표자의 사주보다 업종의 성격과 소리의 인상이 우선입니다.
+          <strong suppressHydrationWarning data-cd-copy="intro.naming-ai.foreign">영문 이름</strong>은 한자 획수 대신 발음의 오행과 모국어 이름과의 어울림을 봅니다.{" "}
+          <strong suppressHydrationWarning data-cd-copy="intro.naming-ai.brand">상호·브랜드명</strong>은 대표자의 사주보다 업종의 성격과 소리의 인상이 우선입니다.
           같은 작명이라도 목적이 다르면 기준의 순서가 달라집니다.
         </p>
-        <h2>이름을 고를 때 자주 놓치는 것</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.tips">이름을 고를 때 자주 놓치는 것</h2>
         <p>
           획수만 맞추면 된다고 생각해 부르기 어려운 이름을 고르는 경우가 많습니다. 이름은 평생 소리로
           불리므로, 발음이 뭉개지거나 별명으로 변형되기 쉬운 조합은 수리가 좋아도 권하지 않습니다.
@@ -214,7 +214,7 @@ export default function NamingAiPage() {
           함께 반영하는 것이 좋습니다.
         </p>
         <p><a href="#naming-start" data-cd-cross-sell={PAGE_PATH} data-cd-cta-placement="next_step" data-cd-target-service="naming" className="inline-flex min-h-12 items-center underline underline-offset-4">성씨와 조건을 입력하고 이름 초안 보기</a></p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.naming-ai.faq">자주 묻는 질문</h2>
         {namingAiFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

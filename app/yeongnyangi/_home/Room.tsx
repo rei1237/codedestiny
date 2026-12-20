@@ -72,23 +72,23 @@ export default function Room() {
         <a className={styles.back} href={activity ? '#room-menu' : '/yeongnyangi/'} aria-label={activity ? '방 둘러보기' : '영냥이 홈으로'}>
           <ArrowLeft size={19} aria-hidden="true"/><span>{activity ? '방 둘러보기' : '영냥이 홈'}</span>
         </a>
-        <h1>영냥이의 방</h1>
+        <h1 suppressHydrationWarning data-cd-copy="yn.room.title">영냥이의 방</h1>
         <RoomSoundControls sound={sound}/>
       </header>
 
       <div id="room-menu" className={styles.overview} hidden={Boolean(activity)}>
         <RoomPresence/>
         <div className={styles.directory}>
-          <h2>방 둘러보기</h2>
+          <h2 suppressHydrationWarning data-cd-copy="yn.room.browse">방 둘러보기</h2>
           <nav className={styles.shelf} aria-label="영냥이의 방 콘텐츠">
             {activities.map(({id, label, detail, icon: Icon}) =>
-              <a key={id} id={`choose-${id}`} href={`#${id}`} className={styles.tile} aria-label={label}>
-                <Icon aria-hidden="true"/><span><strong>{label}</strong><small>{detail}</small></span>
+              <a key={id} data-cd-card={`yn.room.${id}`} id={`choose-${id}`} href={`#${id}`} className={styles.tile} aria-label={label}>
+                <Icon aria-hidden="true"/><span><strong suppressHydrationWarning data-cd-copy={id === "daily" ? undefined : `yn.room.${id}.label`}>{label}</strong><small suppressHydrationWarning data-cd-copy={id === "daily" ? undefined : `yn.room.${id}.detail`}>{detail}</small></span>
                 <ChevronRight className={styles.arrow} aria-hidden="true"/>
               </a>
             )}
             <a id="choose-story" className={styles.tile} href="#story" aria-haspopup="dialog">
-              <BookOpen aria-hidden="true"/><span><strong>프롤로그</strong><small>내 이름이 네오였던 밤</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
+              <BookOpen aria-hidden="true"/><span><strong suppressHydrationWarning data-cd-copy="yn.room.prologue">프롤로그</strong><small suppressHydrationWarning data-cd-copy="yn.room.opening">내 이름이 네오였던 밤</small></span><ChevronRight className={styles.arrow} aria-hidden="true"/>
             </a>
           </nav>
           <p className={styles.reward}>로그인 후 출석으로 모은 멸치 3마리로 오늘의 운세와 타로를 함께 열어요.</p>

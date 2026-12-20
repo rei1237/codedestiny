@@ -2007,7 +2007,7 @@ function vedicRetryPayload(request, doc) {
   return state ? { sessionId, refunded: false, retry: { available: true, refundAt: state.refundAt, sessionId } } : {};
 }
 // 다시 시도는 상한(2)을 다 쓴 묶음만 시도 수를 새로 연다. 완성된 묶음·분량 보완·잘림 기록(group:*)은 그대로 둔다.
-function vedicRetryReset(fresh) {
+export function vedicRetryReset(fresh) {
   const attempts = { ...(fresh?.llmMeta?.attempts || {}) };
   for (const [key, value] of Object.entries(attempts)) {
     if (key.includes(":") || Number(value || 0) < 2) continue;

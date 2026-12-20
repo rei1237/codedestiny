@@ -17,7 +17,7 @@ import QuestionConversation,{QuestionConversationEntry} from './QuestionConversa
 import ReadingIdentity from './ReadingIdentity';
 import QuestionMemo from './QuestionMemo';
 import {questionMemoCopy} from '../_lib/question-memo-copy';
-const SpiritResult = dynamic(() => import('./SpiritResult'), { ssr: false, loading: () => <p className={styles.spiritPending} role="status">상담 풀이를 준비하고 있어요.</p> });
+const SpiritResult = dynamic(() => import('./SpiritResult'), { ssr: false, loading: () => <p className={styles.spiritPending} role="status" suppressHydrationWarning data-cd-copy="yn.reading.loading">상담 풀이를 준비하고 있어요.</p> });
 import ReportIllustration from './ReportIllustration';
 import ReviewRewardBanner from '@/app/components/ReviewRewardBanner';
 import ResultBenefits from '@/app/components/activation/ResultBenefits';
@@ -279,7 +279,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
     {row.completedAt && !Number.isNaN(Date.parse(row.completedAt)) && <time dateTime={row.completedAt}>{new Date(row.completedAt).toLocaleDateString(locale)}</time>}
     {row.consultation?.relationship?.participants?.self && <p>{row.consultation.relationship.participants.self}</p>}
     {row.consultation?.question && <p>{row.consultation.question}</p>}
-    {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={styles.primaryAction} href={`#chapter-${row.manifest[0].id}`}>첫 장 읽기</a>}</>}
+    {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={styles.primaryAction} href={`#chapter-${row.manifest[0].id}`} suppressHydrationWarning data-cd-copy="yn.reading.open">첫 장 읽기</a>}</>}
   </header>}
   {/* While the paid reading is being written the waiting card leads; the order number moves below it (2026-12-06). */}
   {row&&row.state!=='COMPLETED'&&!(row.paid&&loading)&&<OrderReference id={row.id} locale={row.locale}/>}

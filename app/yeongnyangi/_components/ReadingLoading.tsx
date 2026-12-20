@@ -50,7 +50,7 @@ export default function ReadingLoading({stage='fetching',saved=0,total=0,product
   </div>}
   <div className={styles.copy}>
    {/* 2-7 (Korean): the chapters already saved can be read while the rest are written. */}
-   {arrived&&stage!=='fetching'&&<div className={styles.arrived}><p className={styles.arrivedTitle}>{arrived.saved}장까지 먼저 도착했어 · 1장 {arrived.title}</p>{arrived.summary&&<p className={styles.arrivedSummary}>{arrived.summary}</p>}<a href={arrived.href}>지금 1장 읽기</a></div>}
+   {arrived&&stage!=='fetching'&&<div className={styles.arrived}><p className={styles.arrivedTitle}>{arrived.saved}장까지 먼저 도착했어 · 1장 {arrived.title}</p>{arrived.summary&&<p className={styles.arrivedSummary}>{arrived.summary}</p>}<a href={arrived.href} suppressHydrationWarning data-cd-copy="yn.wait.start">지금 1장 읽기</a></div>}
    <div role="status" aria-live="polite" aria-atomic="true"><p className={styles.title}>{title}</p>{writing>0?<p className={styles.count}>{wait.writing(writing,total)}</p>:counted&&<p className={styles.detail}>{stateCopy.saved(saved,total)}</p>}{chapterTitle&&<p className={styles.chapterTitle}>{chapterTitle}</p>}</div>
    {counted&&stage!=='fetching'&&<ol className={styles.graph} aria-hidden="true">{Array.from({length:total},(_,index)=><li key={index} data-yn-segment={index<saved?'done':stage==='generating'&&index===saved?'current':'pending'}/>)}</ol>}
    {!counted&&stage!=='fetching'&&<span className={styles.flow} aria-hidden="true"/>}
