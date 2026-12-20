@@ -210,3 +210,43 @@
   font: 600 clamp(17px,4.6vw,21px)/1.48 var(--font-body,sans-serif);
   color: var(--ink);
 }
+
+/* 상품 상세에서만 표지 다음에 가격과 상담 구성을 잇는다. 기본 운세의 장별 책갈피는 그대로 둔다. */
+.episode[data-product-cover] .cover { display:block; min-height:0; }
+.episode[data-product-cover] .cover::after { display:none; }
+.episode[data-product-cover] .cover > img {
+  position:static;
+  display:block;
+  height:auto; aspect-ratio:1.4;
+  object-position:50% 24%;
+}
+.episode[data-product-cover][data-episode="heukwol"] .cover > img { object-position:50% 21%; }
+.episode[data-product-cover]:is([data-episode="fusion"],[data-episode="astrology"],[data-episode="karma"]) .cover > img { object-position:50% 13%; }
+.episode[data-product-cover][data-episode="love-secret"] .cover > img { object-position:50% 33%; }
+.episode[data-product-cover][data-episode="tea"] .cover > img { object-position:50% 41%; }
+.episode[data-product-cover][data-episode="yeoni-beauty"] .cover > img { object-position:50% 55%; }
+.episode[data-product-cover][data-episode="legacy-naming"] .cover > img { object-position:50% 46%; }
+.episode[data-product-cover] .caption {
+  position:relative;
+  margin-top:-32px;
+  padding:42px 20px 0;
+  background:linear-gradient(transparent,var(--ground) 32px);
+  overflow-wrap:anywhere;
+}
+.episode[data-product-cover] .caption h1 { font-size:clamp(25px,6.4vw,32px); margin-bottom:8px; }
+.episode[data-product-cover] .caption p { font-size:16px; }
+.episode[data-product-cover] .price { font-size:17px; margin-top:12px; }
+.episode[data-product-cover] .guide { padding-block:28px 12px; }
+.episode[data-product-cover] .guide h2 { font-size:21px; margin-bottom:8px; }
+.episode[data-product-cover] .guide li { padding:16px 0; }
+.episode .readStory { max-width:600px; margin:0 auto; padding:0 16px 20px; }
+.episode .readStory summary {
+  cursor:pointer;
+  padding:15px 12px;
+  border-block:1px solid color-mix(in srgb,var(--gold) 32%,transparent);
+  font:700 16px/1.6 var(--font-body,sans-serif);
+  color:var(--gold);
+  overflow-wrap:anywhere;
+}
+.episode .readStory summary span { display:block; font-size:15px; font-weight:400; color:var(--ink); }
+.episode .readStory summary:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }

@@ -11,6 +11,7 @@ import { BUSINESS_IDENTITY } from "../lib/site-policy-config";
 import LegacyHomeEntry from "./components/LegacyHomeEntry";
 import { HOME_QUICK_LINKS } from "../lib/seo/home-discovery.mjs";
 import HomeAccountEntry from "./components/HomeAccountEntry";
+import ExploreHome from "./components/ExploreHome";
 import HomeDailyEntry from "./components/HomeDailyEntry";
 import HomeMoonlitEntry from "./components/HomeMoonlitEntry";
 import HomeLandingSections from "./components/HomeLandingSections";
@@ -30,7 +31,7 @@ import { alternatesFor, HOME_HREFLANG_ROUTES, toNextLanguages } from "../lib/seo
 
 // `/` 는 꿀꿀 운세의 공식 대표 홈이다(2026-10-15). 상담 앱 입구는 /ggulggul/ 이고,
 // 기능 쿼리가 붙은 `/` 요청은 워커가 앱으로 보낸다(public/_worker.js 루트 분기).
-// 두 서비스 선택은 이 화면에서, 상담 탐색과 이용 안내는 각 서비스 홈에서 제공한다.
+// 탐색은 루트에서 바로 시작하고 기존 카드 뽑기는 선택해서 펼친다.
 const { service, characters } = BRAND_FACTS;
 const YEONGNYANGI = characters.find((character) => character.key === "yeongnyangi");
 // 영냥이 카드의 시작 가격은 결제 카탈로그(서버 가격표)의 고등어 질문 상담에서 읽는다. 숫자를 여기 적지 않는다.
@@ -101,23 +102,26 @@ export default function HomePage() {
   return <>
     <LegacyHomeEntry />
     {/* This public Korean entry stays visible regardless of a saved reading language. */}
-    <NativeHomeRoot className={IS_APP_BUILD ? styles.page : `${styles.page} ${styles.webNight}`}>
+    <NativeHomeRoot className={`${styles.page} ${IS_APP_BUILD ? "" : styles.webNight} ${styles.discovery}`}>
       <header className={styles.brandRow}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.brandMark} src={IS_APP_BUILD ? "/fuctionassets/%EC%97%B0%EC%9D%B4.webp" : "/images/home/illustrated/yeoni-joy-160.webp"} width={96} height={96} alt="" decoding="async" />
         <span className={styles.wordmark}>{service.name}</span>
+        <a href="/points/#moonlight-plans" className={styles.passes}>이용권</a>
         <HomeAccountEntry />
       </header>
 
       <main className={styles.stage}>
-        {/* 웹 랜딩(2026-12-14 「두 세계의 문」): 첫 화면 두 장 카드 → 두 세계 → 만든 사람 → 후기 → 리포트 → 무료. H1(#webServiceTitle)은 랜딩 첫 화면에 있다. */}
+        <ExploreHome>
+        <details className={styles.meet}>
+          <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
         {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS} />}
         {/* 웹: 끝까지 내려온 사람의 재진입은 카드를 다시 그리지 않고 첫 화면 카드(#home-cards)로 올려 보내는 글자 링크 하나다.
             그 아래 순서(카드 다시 고르기 → 연화당 → TOP5)는 __tests__/ui/home-moonlit-entry-card.test.mjs 가 지킨다. */}
         {!IS_APP_BUILD && <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>}
         {IS_APP_BUILD && <div className={styles.nativeSpread}>
         <div className={styles.head}>
-          <h1 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h1>
+          <h2 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h2>
           <p className={styles.lead}><NativeHomeText>마음이 향하는 상담 공간을 골라보세요.</NativeHomeText></p>
         </div>
         {/* 앱: 카드 제목(h2)의 링크를 카드 크기로 늘려 카드 전체가 한 링크다. 설명 두 줄은 aria-describedby 로 읽힌다. */}
@@ -150,7 +154,7 @@ export default function HomePage() {
           })}
         </ul>}
         </div>}
-        {!IS_APP_BUILD && <div id="home-consent-slot" className={styles.consentSlot} />}
+        </details>
         {IS_APP_BUILD && <section className={styles.nativeMasters} aria-labelledby="nativeMastersTitle">
           <Image src="/images/home/fusion-signature-masters-600.webp" alt="" width={600} height={400} />
           <div className={styles.nativeMastersCopy}>
@@ -176,6 +180,8 @@ export default function HomePage() {
         {!IS_APP_BUILD && POPULAR_TOP5_ENABLED && POPULAR_TOP5_HOME_BODY_ENABLED && <PopularTop5 />}
         {IS_APP_BUILD && <><HomeMoonlitEntry /><HomeDailyEntry /></>}
         <a className={styles.widgetEntry} href={IS_APP_BUILD ? "/app/home-widget/index.html" : "/app/home-widget/"} data-cd-home-widget-entry><img src="/images/home/illustrated/yeoni-hanbok-240.webp" alt="" width="48" height="64" loading="lazy" /><span><strong><NativeHomeText>홈 화면 꾸미기</NativeHomeText></strong><small><NativeHomeText>연이의 한마디, 꽃말, 오늘의 운세와 부적을 골라 보세요.</NativeHomeText></small></span><span aria-hidden="true">→</span></a>
+        </ExploreHome>
+        {!IS_APP_BUILD && <div id="home-consent-slot" className={styles.consentSlot} />}
       </main>
 
       {/* 2026-12-15 웹 푸터: 누가 만드는지(브랜드·대표) → 세 묶음 링크(세로 목록) → 사업자 정보 표 → 고지. 앱 순서는 그대로다. */}

@@ -30,3 +30,10 @@
 .gets li[data-first]{background:var(--yn-gold);color:var(--yn-deep);font-weight:700}
 .optionalHint{display:block;color:var(--yn-muted);font-size:.82rem;font-weight:400}
 .optionalNote{margin:4px 0 0;color:var(--yn-muted);font-size:.88rem}
+
+.entry .yeoni { display:inline-flex; align-items:center; min-height:44px; margin-top:8px; color:var(--yn-muted); text-underline-offset:4px; }
+.entry .entryFilm { max-width:260px; }
+.entry .entryExamples { display:grid; justify-content:stretch; }
+.entryExamples button { text-align:left; line-height:1.45; }
+.entry .entryLead { text-wrap:pretty; word-break:keep-all; }
+@media (max-height:640px) { .entry .entryFilm { display:none; } }

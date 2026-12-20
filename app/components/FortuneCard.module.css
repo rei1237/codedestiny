@@ -1,0 +1,27 @@
+.card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-decoration: none;
+  text-align: left;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.art {
+  display: block;
+  aspect-ratio: 1.58;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #efe7f3;
+  margin-bottom: 5px;
+}
+.art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 44%); display:block; }
+.card strong { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.035em; }
+.desc { color: var(--muted); font-size: .9rem; line-height: 1.55; }
+.price { margin-top: auto; padding-top: 3px; color: var(--ink); font-size: .9375rem; font-weight: 700; }
+.price[data-free=true] { color: var(--accent); }
+.card:active .art { opacity: .82; }
+@media (hover:hover) { .card:hover strong { text-decoration: underline; } }

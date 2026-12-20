@@ -496,3 +496,41 @@
   color: var(--hm-night);
   text-decoration: underline;
 }
+
+.page.discovery {
+  --hm-gutter: clamp(16px,4vw,28px);
+  padding-bottom: calc(84px + 2rem + env(safe-area-inset-bottom,0px));
+}
+.discovery::before { display:none; }
+.discovery .stage { gap:0; padding-top:0; }
+.discovery .brandRow {
+  --cd-text:#24212c;
+  --cd-cta-primary-bg:#efe9fa;
+  --cd-cta-primary-ink:#593991;
+  --cd-cta-hairline:transparent;
+  --cd-surface:white;
+  width:100%; max-width:1060px;
+  color:#24212c;
+  padding-block:7px;
+  gap:6px;
+  z-index:10;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+}
+.discovery .brandRow::before { display:none; }
+.discovery .wordmark { color:#352744; font-size:1.125rem; }
+.discovery .passes { display:grid; place-items:center; min-height:44px; min-width:44px; margin-inline-start:auto; color:#624299; font-size:.875rem; font-weight:700; text-decoration:none; }
+.discovery .accountEntry { margin-inline-start:0; }
+.discovery .accountEntry a { padding-inline:8px; }
+.discovery .accountEntry > a:last-child { border-radius:14px; }
+.page.discovery { background:#faf9f7; }
+.discovery .meet { width:100%; text-align:center; }
+.discovery .meet summary { color:#533780; cursor:pointer; padding:16px; font-weight:700; }
+.discovery .meet[open] { display:grid; justify-items:center; background:var(--cd-bg); }
+.discovery .meet[open] summary { background:#faf9f7; width:100%; }
+.discovery.webNight :is(.entryTrust,.entryTrust a) {color:#574861;}
+.discovery.webNight .footer { background:var(--hm-night); }
+@media(max-width:375px) {
+  .discovery .accountEntry > a:last-child { display:none; }
+  .discovery .brandMark { width:30px; height:30px; }
+}

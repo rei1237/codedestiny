@@ -27,19 +27,28 @@ export default function Experience({view}:{view:'fortune'|'result'|'library'}){
   const params=new URLSearchParams(window.location.search);
   setMode(params.get('mode')||'');
   // Explicit products, language variants and saved/resume drafts keep their existing flow.
-  try{setQuickEntry(!window.location.hash&&[...params.keys()].every(key=>key==='lang'||key==='flow'&&params.get(key)==='question')&&!sessionStorage.getItem(CONSULTATION_DRAFT_KEY));}catch{/* Existing flow handles unavailable storage. */}
+  const plain = !window.location.hash && [...params.keys()].every(key=>key==='lang'||key==='flow'&&params.get(key)==='question');
+  if(plain) {
+   try {
+    const draft=JSON.parse(sessionStorage.getItem(CONSULTATION_DRAFT_KEY)||'null');
+    const sameEntry=draft?.entryOnly && draft.path===location.pathname+location.search &&
+     draft.accountId===readDestinyProfileAccountId() && Date.now()-draft.savedAt<3600000;
+    if(sameEntry && typeof draft.question==='string') setQuestion(draft.question.slice(0,1000));
+    setQuickEntry(!draft || draft.entryOnly===true);
+   } catch { setQuickEntry(true); }
+  }
   let account=readDestinyProfileAccountId();
-  const changed=()=>{const next=readDestinyProfileAccountId();if(next)setStoryOpen(false);if(account&&next!==account){setQuestion('');setSubmitted(false);setQuickEntry(false);}account=next;};
+  const changed=()=>{const next=readDestinyProfileAccountId();if(next)setStoryOpen(false);if(next!==account){setQuestion('');setSubmitted(false);setQuickEntry(false);}account=next;};
   window.addEventListener('cd:auth-changed',changed);
   return()=>window.removeEventListener('cd:auth-changed',changed);
  },[]);
 
  useEffect(()=>{
-  if(view==='fortune' && quickEntry && siteLocale==='ko' && offerPrologue())setStoryOpen(true);
+  if(new URLSearchParams(location.search).get('flow')!=='question' && view==='fortune' && quickEntry && siteLocale==='ko' && offerPrologue())setStoryOpen(true);
  },[view,quickEntry,siteLocale]);
  const changeQuestion=(value:string)=>{
   setQuestion(value);
-  try{sessionStorage.setItem(CONSULTATION_DRAFT_KEY,JSON.stringify({accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale:'ko',question:value,chatStep:'question',savedAt:Date.now()}));}catch{/* Input remains usable without draft storage. */}
+  try{sessionStorage.setItem(CONSULTATION_DRAFT_KEY,JSON.stringify({entryOnly:true,accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale:'ko',question:value,chatStep:'question',savedAt:Date.now()}));}catch{/* Input remains usable without draft storage. */}
  };
  const content=view==='fortune'?(mode===null?<ConsultationLoading/>:['spirit','prashna','horary'].includes(mode)?<QuestionSkyConsultation key={mode} mode={mode==='horary'?'horary-v1':'prashna-v1'}/>:quickEntry&&siteLocale==='ko'&&!submitted?<QuestionEntry question={question} onQuestion={changeQuestion} onOpen={()=>setSubmitted(true)} domain="fusion"/>:<Consultation initialQuestion={quickEntry&&submitted?question:undefined} loadProfilePetArt={loadProfilePetArt}/>):view==='result'?<Result/>:<Library/>;
  return <div className={styles.experience}>{content}{storyOpen&&view==='fortune'&&siteLocale==='ko'&&<StoryPanel onClose={()=>{

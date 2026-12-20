@@ -1,0 +1,88 @@
+.dock {
+  position: fixed;
+  z-index: 960;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: #faf9f7;
+  border-top: 1px solid #e9e3ed;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-inline: auto;
+  max-width: 640px;
+  align-items: stretch;
+}
+
+/* Preserve the existing fold handle, sheet visibility and safe area in AppChrome. */
+:global(body.cd-mnav-collapsed) .items[id="cd-mnav-list"] { display: none; }
+:global(.cd-mnav) > .items {
+  background: #faf9f7;
+  border-radius: 16px;
+  pointer-events: auto;
+}
+:global(body.cd-mobile-nav-hidden) .items { pointer-events: none; }
+:global(body.cd-mnav-mounted:not(.cd-mnav-collapsed)):has(.items) {
+  --cd-mnav-bar-h: calc(96px + 1.7rem);
+  --cd-mnav-offset: calc(var(--cd-mnav-bar-h) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 768px) {
+  :global(.cd-mnav):has(> .items) {
+    --cd-nav-bg: #faf9f7;
+    --cd-nav-muted: #696573;
+    padding-inline: 2px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+.items .item {
+  box-sizing: border-box;
+  min-height: 64px;
+  min-width: 0;
+  padding: 5px 1px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  color: #696573;
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  touch-action: manipulation;
+  border-radius: 12px;
+}
+
+.item svg { margin-block: auto 0; flex-shrink: 0; }
+.items .item[aria-current] { color: #65429f; font-weight: 800; }
+.item[aria-current] svg { stroke-width: 2.4; }
+.items .item:active { background: #eee8f8; }
+.items .item:focus-visible { outline: 2px solid #7052aa; outline-offset: -3px; }
+.cat {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #eee6f8;
+}
+.cat img { display: block; width: 38px; height: 38px; object-fit: contain; }
+.item[aria-current] .cat { box-shadow: 0 0 0 2px #7052aa; }
+@media (max-width: 360px) {
+  .items { grid-template-columns: .84fr 1fr 1.32fr .84fr 1fr; }
+}
+@media (hover: hover) {
+  .items .item:hover { color: #65429f; background: #f1ecf7; }
+}
+@media (min-width: 768px) {
+  .items .item { font-size: .875rem; }
+}

@@ -28,19 +28,13 @@ export default function AnalyticsConsent() {
   const inPage = snuPage || Boolean(inPageHost);
 
   useEffect(() => {
-    const homeSlot = pathname === "/" ? document.getElementById("home-consent-slot") : null;
+    const homeSlot = document.getElementById(pathname === "/" ? "home-consent-slot" : "service-consent-slot");
     if (!homeSlot) {
       setInPageHost(snuPage ? document.getElementById("snu-consent-slot") : null);
       return;
     }
-    const desktop = window.matchMedia("(min-width: 769px)");
-    const placeBanner = () => {
-      focusedBeforeMove.current = Boolean(panel.current?.contains(document.activeElement));
-      setInPageHost(desktop.matches ? homeSlot : null);
-    };
-    placeBanner();
-    desktop.addEventListener("change", placeBanner);
-    return () => desktop.removeEventListener("change", placeBanner);
+    focusedBeforeMove.current = Boolean(panel.current?.contains(document.activeElement));
+    setInPageHost(homeSlot);
   }, [pathname, snuPage]);
 
   useEffect(() => {

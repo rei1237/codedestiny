@@ -190,3 +190,5 @@
 .banner.inPage[data-entry] > p:not(.error) { font-size: 15px; color: var(--ac-muted); }
 .banner.inPage[data-entry] .actions { gap: 12px; }
 .banner.inPage[data-entry] .actions button { min-height: 50px; font-size: 15px; }
+
+:global(#service-consent-slot) .banner.inPage { width:min(92%, 38rem); margin-block:24px calc(112px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box; }

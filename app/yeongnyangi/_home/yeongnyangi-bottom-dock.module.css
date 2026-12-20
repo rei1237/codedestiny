@@ -77,3 +77,28 @@
   .mascot { width: 32px; height: 30px; margin-top: 0; }
   .mascot img { width: 30px; height: 26px; }
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1rem;
+  margin: 1rem auto;
+}
+.shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--yn-gold-hover);
+  text-underline-offset: 4px;
+}
+.dock.explore {
+  display: block;
+  width: min(100%, 640px);
+  padding-block: 2px calc(2px + env(safe-area-inset-bottom, 0px));
+  background: #faf9f7;
+  box-shadow: none;
+}
+@media (max-width: 899px) {
+  .shortcuts { padding-bottom: calc(var(--yn-bottom-dock-height) + 1rem); }
+}

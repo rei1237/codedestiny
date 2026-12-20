@@ -6,7 +6,7 @@ import { recordPrimaryAction, recordQuietAction } from './RecordFrame';
 type Delivery = { id: string; serviceName: string; status: 'pending' | 'completed' | 'review_required'; href: string };
 
 // quietError: 보관함이 이미 오류 카드를 띄운 상태면 진행 상태의 오류 문장은 접는다(오류 두 번 방지). 진행 항목은 그대로 보인다.
-export default function DeliveryProgress({ userId, quietError = false }: { userId: string; quietError?: boolean }) {
+export default function DeliveryProgress({ userId, quietError = false, summary = false }: { userId: string; quietError?: boolean; summary?: boolean }) {
   const [snapshot, setSnapshot] = useState<{ owner: string; items: Delivery[]; error: boolean }>({ owner: '', items: [], error: false });
   const [revision, setRevision] = useState(0);
   useEffect(() => {
@@ -35,8 +35,19 @@ export default function DeliveryProgress({ userId, quietError = false }: { userI
     document.addEventListener('visibilitychange', wake); window.addEventListener('online', wake);
     return () => { disposed = true; controller?.abort(); clearTimeout(timer); document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); };
   }, [userId, revision]);
-  const current = snapshot.owner === userId ? snapshot : { items: [], error: false };
+  const current: {items:Delivery[]; error:boolean} = snapshot.owner === userId ? snapshot : { items: [], error: false };
   const viewed = (id: string) => { void authFetch('/api/records/delivery/viewed', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }), keepalive: true }).catch(() => {}); };
+  if (summary) {
+    const item = current.items.find(row => row.status !== 'completed') || current.items[0];
+    if (!item) return null;
+    const review = item.status === 'review_required';
+    const ready = item.status === 'completed';
+    return <a data-home-delivery="" href={review ? '/points/history/' : item.href}
+      onClick={() => { if (ready) viewed(item.id); }}>
+      <span>{item.serviceName} · {ready ? '완료' : review ? '확인 필요' : '분석 중'}</span>
+      <strong>{ready ? '내 결과 보기' : review ? '결제 내역 확인하기' : '진행 상황 보기'}</strong>
+    </a>;
+  }
   if (!current.items.length && (!current.error || quietError)) return null;
   return <section aria-labelledby="delivery-progress-title" className="mb-6 space-y-3 border-b border-[var(--cd-border)] pb-6">
     <h2 id="delivery-progress-title" className="text-lg font-semibold">상담 진행 상태</h2>

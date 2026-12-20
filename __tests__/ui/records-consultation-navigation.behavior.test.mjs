@@ -54,7 +54,7 @@ test('보관함은 스크롤 도중 쓰기를 합치고 페이지 이탈 시 최
   };
   const effect = records((node, ast) => ts.isArrowFunction(node) && node.parent?.expression?.getText(ast) === 'useEffect'
     && node.getText(ast).includes('scheduleSave'), {
-    userKey: 'mock', readyUser: 'mock', window, key: 'mock', search: '', group: 'all', pages: { current: 2 },
+    userKey: 'mock', readyUser: 'mock', window, key: 'mock', search: '', group: 'all', stage: 'active', pages: { current: 2 },
     sessionStorage: { setItem: (_key, value) => saved.push(JSON.parse(value)) },
   });
   const cleanup = effect();
@@ -62,7 +62,7 @@ test('보관함은 스크롤 도중 쓰기를 합치고 페이지 이탈 시 최
   assert.equal(saved.length, 0);
   assert.equal(timers.size, 1);
   listeners.get('pagehide')();
-  assert.deepEqual(saved, [{ search: '', group: 'all', y: 221, pages: 2 }]);
+  assert.deepEqual(saved, [{ search: '', group: 'all', stage: 'active', y: 221, pages: 2 }]);
   cleanup();
   assert.equal(timers.size, 0);
   assert.equal(listeners.size, 0);

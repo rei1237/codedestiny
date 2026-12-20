@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ExploreItems } from "./ExploreNav";
 import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
 import { usePathname } from "next/navigation";
 import { memo, useCallback, useEffect, useState, type MouseEvent } from "react";
@@ -162,7 +163,9 @@ function MobileBottomNav() {
       >
         <span className="cd-mnav__chevron" aria-hidden="true" />
       </button>
-      <ul className="cd-mnav__list" id="cd-mnav-list">
+      {locale === "ko" && !pathLocale ? (
+        <ExploreItems id="cd-mnav-list" active={/^\/records\/?$/.test(pathname) ? "library" : ""} />
+      ) : <ul className="cd-mnav__list" id="cd-mnav-list">
         {ACTIVE_MOBILE_TABS.map((tab) => {
           const isActive = activeKey === tab.key;
           const loading = pendingKey === tab.key;
@@ -189,7 +192,7 @@ function MobileBottomNav() {
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </nav>
   );
 }

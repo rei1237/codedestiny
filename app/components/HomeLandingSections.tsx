@@ -132,7 +132,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
             <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
               {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
             </Link>
-            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
+            <h2 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h2>
             <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
           </div>
           <div id="home-cards" className={styles.heroDraw}>

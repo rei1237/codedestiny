@@ -6,6 +6,8 @@
 // STEP 4: 비로그인이면 CTA 가 초안을 30분 맡기고(URL 엔 ?lw=<토큰>만) 로그인 시트를 연다. 로그인 뒤 이 화면으로
 // 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import type { ProductGuide } from './product-guide';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
 import { getCatalogItem, type CatalogDepth, type CatalogItem } from '@/lib/catalog/product-catalog';
@@ -118,7 +120,7 @@ function PersonFields({ title, hint, person, onChange, withPicker }: {
   </fieldset>;
 }
 
-export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }) {
+export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: string; guide: ProductGuide }) {
   const item = getCatalogItem(catalogId) as CatalogItem;
   const t = useCatalogT();
   const { draft, update, ready } = useCatalogDraft(catalogId);
@@ -130,6 +132,10 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
   const depth: CatalogDepth = draft.depth === 'deep' && item.deep ? 'deep' : 'base';
   const price = priceOf(item, depth);
   const passCovers = usePassCovers(item, depth);
+  // 기존 인계 경로가 받을 수 있는 정보만 한 번 묻는다. 기본 궁합과 네오는 자체 입력 화면을 쓴다.
+  const inputAtDestination = item.id === 'neo-direct-strategy' ? C.neoIntake
+    : item.id === 'compatibility' && depth === 'base' ? C.compatIntake : '';
+  const savedProfileOnly = item.id === 'saju-reading' || item.id === 'saju-question';
   const questionId = useId();
   const narrator = item.narrator ? C.narrators[item.narrator] : item.host ? C.hosts[item.host] : '';
   const examples = FLOW_V2_QUESTION_EXAMPLES[item.id] || [];
@@ -185,7 +191,13 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
   };
 
   return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-cd-no-trans>
+    <nav className={styles.nav} aria-label="상담 둘러보기">
+      <a href="/">운세 홈</a>
+      <a href="#flowv2-faq">이용 안내</a>
+      <a href={item.narrator === 'yeongnyangi' ? '/yeongnyangi/library/' : '/records/'}>보관함</a>
+    </nav>
     <header className={styles.header}>
+      {guide.image && <Image className={styles.cover} src={guide.image} unoptimized alt="" width={120} height={120} priority/>}
       {t(item.worldNameKey) && <p className={styles.world}>{t(item.worldNameKey)}</p>}
       <h1 className={styles.title}>{t(item.titleKey)}</h1>
       {t(item.hookKey) && <p className={styles.hook}>{t(item.hookKey)}</p>}
@@ -195,10 +207,22 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
     <section className={styles.card} aria-labelledby="flowv2-delivery">
       <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>
       <ul className={styles.summary}>
-        <li>{C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
+        <li>{inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
         <li>{depthLabel} · {won(price)}</li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
+      {guide.topics?.length ? <details className={styles.faq}>
+        <summary>풀이에서 다루는 내용</summary>
+        <ol className={styles.outline}>{guide.topics.map(topic => <li key={topic}>{topic}</li>)}</ol>
+      </details> : null}
+      {guide.sample && <details className={styles.faq}>
+        <summary>결과 예시 읽기</summary>
+        <figure className={styles.example}>
+          <figcaption>예시 · {guide.sample.title}</figcaption>
+          <p>{guide.sample.text}</p>
+          {guide.sample.action && <p>{guide.sample.action}</p>}
+        </figure>
+      </details>}
     </section>
 
     {item.deep && <section className={styles.card} aria-labelledby="flowv2-depth">
@@ -212,7 +236,7 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
       </div>
     </section>}
 
-    <section className={styles.card}>
+    {!inputAtDestination && <section className={styles.card}>
       {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>
         <p className={styles.groupLabel}>{C.teaCupHint}</p>
@@ -226,14 +250,18 @@ export default function FlowV2ProductScreen({ catalogId }: { catalogId: string }
         <label className={styles.blockTitle} htmlFor={questionId}>{C.questionTitle}</label>
         <textarea id={questionId} rows={3} maxLength={1000} placeholder={C.questionPlaceholder} value={draft.question || ''}
           onChange={(e) => update({ question: e.target.value })}/>
-        {examples.length > 0 && <div className={styles.chips} role="group" aria-label={C.questionExamples}>
-          {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => update({ question: text })}>{text}</button>)}
+        {examples.length > 0 && !draft.question?.trim() && <div className={styles.chips} role="group" aria-label={C.questionExamples}>
+          {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => { update({ question: text }); document.getElementById(questionId)?.focus(); }}>{text}</button>)}
         </div>}
       </div>}
-      <PersonFields title={C.meTitleFor[item.id] || C.meTitle} hint={C.meHintFor[item.id]} person={draft.me || {}} withPicker
-        onChange={(me) => update({ me })}/>
+      {savedProfileOnly ? <>
+        <p className={styles.groupLabel}>{C.savedProfileOnly}</p>
+        <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
+          onClear={() => update({ me: {} })} onSelect={(seed, card) => update({ me: seedToPerson(seed, card) })}/>
+      </> : <PersonFields title={C.meTitleFor[item.id] || C.meTitle} hint={teaCup ? C.teaIntake : C.meHintFor[item.id]} person={draft.me || {}} withPicker
+        onChange={(me) => update({ me })}/>}
       {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} onChange={(partner) => update({ partner })}/>}
-    </section>
+    </section>}
 
     <section className={styles.below} aria-labelledby="flowv2-faq">
       <h2 id="flowv2-faq" className={styles.blockTitle}>{C.faqTitle}</h2>

@@ -278,6 +278,7 @@ export default function AppChrome({ children }: { children: ReactNode }) {
       {!hideChrome && <GlobalHeader />}
       {showFeatureNav && <FeatureBackHomeNav />}
       {children}
+      {!isAuthRoute && !isLocaleRoute && !isAppShellRoute && pathname !== ROOT_LANDING_PATH && !/^\/(admin|gift|ggulggul|snu|checkout)(\/|$)/.test(pathname) && <div id="service-consent-slot" />}
       {!hideChrome && <DisclaimerBanner />}
       {/* 푸터는 서버 렌더한다. 과거 IntersectionObserver 로 지연시키고 그동안 영문 플레이스홀더를
           보여 줬는데, 정적 HTML 에 남는 것이 그 영문 문구뿐이라 전 페이지가 동일 보일러플레이트를

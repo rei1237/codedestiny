@@ -33,16 +33,24 @@ export function EpisodeCuts({ id, chapterLinks, eager }: { id: string; chapterLi
 }
 
 type Props = {
-  id: string; startHref: string; action?: string; price?: ReactNode; primary?: boolean;
+  id: string; startHref: string; action?: string; price?: ReactNode; primary?: boolean; showAction?: boolean;
   prepare?: string; anchor?: string; children?: ReactNode; eager?: boolean;
 };
 
-export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, prepare, anchor = 'story', children, eager }: Props) {
+export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager }: Props) {
   const episode = editions[id];
   const Title = primary ? 'h1' : 'h2';
   const Subtitle = primary ? 'h2' : 'h3';
   const { cover } = episode;
-  return <section id={anchor} className={styles.episode} data-episode={id} lang="ko" data-cd-no-trans
+  const story = <>
+    <div className={styles.prelude}>
+      <Subtitle suppressHydrationWarning data-cd-copy={`episode.${id}.title`}>{episode.title}</Subtitle>
+      <p className={styles.question} suppressHydrationWarning data-cd-copy={`episode.${id}.question`}>“{episode.question}”</p>
+      <small>상담을 소개하는 창작 이야기예요.</small>
+    </div>
+    <EpisodeCuts id={id} chapterLinks={anchor === 'story' && id.startsWith('basic-')} />
+  </>;
+  return <section id={anchor} className={styles.episode} data-product-cover={primary || undefined} data-episode={id} lang="ko" data-cd-no-trans
     aria-labelledby={anchor + '-title'}>
     <header className={styles.cover}>
       <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
@@ -53,12 +61,7 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
         {price && <div className={styles.price}>{price}</div>}
       </div>
     </header>
-    <div className={styles.prelude}>
-      <Subtitle suppressHydrationWarning data-cd-copy={`episode.${id}.title`}>{episode.title}</Subtitle>
-      <p className={styles.question} suppressHydrationWarning data-cd-copy={`episode.${id}.question`}>“{episode.question}”</p>
-      <small>상담을 소개하는 창작 이야기예요.</small>
-    </div>
-    <EpisodeCuts id={id} chapterLinks={anchor === 'story' && id.startsWith('basic-')} />
+    {!primary && story}
     <section className={styles.guide} id="detail-receive" aria-labelledby={anchor + '-guide-title'}>
       <Subtitle id={anchor + '-guide-title'}>{id.startsWith('basic-') ? '이 풀이로 알 수 있는 것' : '이 상담에서 받는 것'}</Subtitle>
       {prepare && <p>{prepare}</p>}
@@ -72,8 +75,12 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
       </ol>
     </section>
     {children}
-    <div className={styles.dock}>
+    {primary && <details className={styles.readStory}>
+      <summary>소개 웹툰 <span>{episode.title}</span></summary>
+      {story}
+    </details>}
+    {showAction && <div className={styles.dock}>
       <a href={startHref}>{action}<span aria-hidden="true">→</span></a>
-    </div>
+    </div>}
   </section>;
 }

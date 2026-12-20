@@ -21,8 +21,8 @@ type Detail = { ok: boolean; record: SavedRecord; content: unknown };
 export default function SavedRecordClient() {
   const params = useSearchParams(), auth = useAuthStore(), locale = useLocale(), c = recordsCopy(locale);
   const source = params?.get('source') || '', id = params?.get('id') || '';
-  const user = String(auth.user?.id || auth.user?.userId || '');
-  const [detail, setDetail] = useState<Detail | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [missing, setMissing] = useState(false), [retry, setRetry] = useState(0);
+  const user = String(auth.user?.id || auth.user?.userId || auth.user?._id || auth.user?.uid || '');
+  const [loaded, setDetail] = useState<(Detail & { owner:string }) | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [missing, setMissing] = useState(false), [retry, setRetry] = useState(0);
   useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
   useEffect(() => {
     setDetail(null); setError(''); setMissing(false);
@@ -48,12 +48,28 @@ export default function SavedRecordClient() {
         }
         // 전용 리더는 소유권을 확인한 기존 결과 URL로 연다. 새 결제·생성은 시작하지 않는다.
         if (['saju-bundle', 'neo-education'].includes(source) && data.record.nativeHref) { window.location.replace(data.record.nativeHref); return; }
-        setDetail(data);
+        setDetail({ ...data, owner:user });
       } catch { if (!disposed) setError(c.error); }
       finally { window.clearTimeout(limit); if (!disposed) setLoading(false); }
     })();
     return () => { disposed = true; window.clearTimeout(limit); controller.abort(); };
   }, [auth.authReady, auth.isAuthenticated, user, source, id, retry, c.error, c.revoked, c.notFound]);
+  const detail = auth.isAuthenticated && loaded?.owner === user && loaded.record.source === source && loaded.record.id === id ? loaded : null;
+  const version = detail?.content && typeof detail.content === 'object' && 'version' in detail.content
+    ? (detail.content as {version?:unknown}).version : undefined;
+  const readingKey = detail && user && isCompleteRecord(detail.record)
+    ? JSON.stringify(['reading-position',user,source,id,typeof version === 'number' || typeof version === 'string' ? version : detail.record.createdAt]) : '';
+  useEffect(() => {
+    if (!readingKey) return;
+    let y = 0;
+    try { y = Number(sessionStorage.getItem(readingKey)); } catch { return; }
+    const frame = requestAnimationFrame(() => {
+      if (!location.hash && y > 0 && Number.isFinite(y)) window.scrollTo({ top:y, behavior:'instant' });
+    });
+    const save = () => { try { sessionStorage.setItem(readingKey,String(window.scrollY)); } catch { /* Storage is optional. */ } };
+    window.addEventListener('pagehide',save);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('pagehide',save); save(); };
+  }, [readingKey]);
   const recommendation = !loading && !error && detail?.record.source === source && detail.record.id === id ? savedRecommendation(detail.record, detail.content) : null;
   // 열람 1회당 fortune_result_view 1건. 기록 메타데이터만 싣고 본문·질문·기록 ID 는 보내지 않는다.
   const viewed = useRef('');

@@ -4,6 +4,7 @@ import {readFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
+import {listHomeCatalog} from '../../lib/catalog/product-catalog.mjs';
 import {masterEpisodes} from '../../lib/brand/master-episodes.mjs';
 import {storyPriceKey} from '../../app/consultations/[slug]/story-edits.mjs';
 import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../../lib/brand/consultation-stories.mjs';
@@ -41,6 +42,9 @@ test('each master episode delivers its cover, labelled panels, HTML dialogue and
    assert.equal(cover.alt,episode.cover.alt);
    const reader=root.querySelector('[data-reading-comic="'+id+'"] ol');
    assert.equal(reader.getAttribute('aria-label'),episode.title);
+   const intro=reader.closest('details');
+   assert.ok(intro && !intro.open,id+' introduction is optional');
+   assert.ok(root.querySelector('#detail-receive').compareDocumentPosition(intro) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING,id+' outline before comic');
    const cuts=[...reader.querySelectorAll('figure')];
    assert.equal(cuts.length,episode.cuts.length,id);
    for(const [index,frame] of cuts.entries()){
@@ -152,5 +156,25 @@ test('FAQ border mixes the strong line token and keeps 3:1 against sheet and pap
   const border=strong.map((c,i)=>c*share/100+sheet[i]*(1-share/100));
   assert.ok(ratio(border,sheet)>=3,`${id} border vs sheet ${ratio(border,sheet).toFixed(2)}`);
   assert.ok(ratio(border,paper)>=3,`${id} border vs paper ${ratio(border,paper).toFixed(2)}`);
+ }
+});
+
+test('product guides carry only public examples and matching topics, leaving checkout data to the catalog',async()=>{
+ const bundle=await build({
+  entryPoints:['app/consultations/[slug]/_flow-v2/product-guide.ts'],bundle:true,platform:'node',format:'cjs',write:false,
+ });
+ const mod={exports:{}};
+ new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
+ const {productGuide}=mod.exports;
+ const {items}=JSON.parse(readFileSync('lib/marketing/feature-visual-details.generated.json','utf8'));
+ for(const item of listHomeCatalog()){
+  const guide=productGuide(item);
+  assert.ok(guide.image && existsSync('public'+guide.image),item.id+' cover');
+  assert.ok(Object.keys(guide).every(k=>['image','topics','sample'].includes(k)),item.id);
+  const source=Object.values(items).find(entry=>entry.verification==='verified'&&entry.featureKey===item.legacy.productId);
+  if(source?.sample)assert.equal(guide.sample?.text,source.sample.text,item.id);
+  if(guide.topics)assert.equal(new Set(guide.topics).size,guide.topics.length,item.id);
+  if(item.id==='compatibility'||item.id==='tarot-three')assert.equal(guide.topics,undefined,item.id);
+  if(item.id==='year-caution')assert.deepEqual(guide.topics,masterEpisodes.heukwol.points.map(p=>p.title));
  }
 });

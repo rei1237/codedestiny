@@ -10,7 +10,11 @@
 .planTable > section { --ap-ink: var(--nr-text); --ap-muted: var(--nr-muted); --ap-line: var(--nr-border); --ap-paper: var(--nr-surface); --ap-track: var(--nr-border); --ap-strength: var(--nr-accent); --ap-improve: var(--nr-gold); --ap-head: var(--nr-accent); --ap-shade: var(--ap-paper); }
 .book .planTable > section { --ap-ink: #302d26; --ap-muted: #5c4630; --ap-line: #d7d0bf; --ap-paper: #faf7ef; --ap-track: #d7d0bf; --ap-strength: var(--book-reading-accent); --ap-improve: #5c4630; --ap-head: var(--book-reading-accent); --ap-shade: var(--ap-ink); }
 .chapter h2 { margin-bottom: 18px; font-family: 'CodeDestinyDisplay', var(--font-body); font-weight: 500; font-size: 1.4rem; line-height: 1.55; }
-.chapter p { line-height: 1.85; }
+.chapter p { font-size:clamp(1rem, 2vw, 1.125rem); line-height:1.78; word-break:keep-all; overflow-wrap:anywhere; }
+.chapter :is(h2,h3,h4) { scroll-margin-top:calc(80px + env(safe-area-inset-top)); }
+.chapter :is(table,pre) { display:block; max-width:100%; overflow-x:auto; }
+.chapter table th { white-space:nowrap; }
+.chapter td { min-width:5em; }
 .html { overflow-x: auto; overflow-wrap: anywhere; line-height: 1.85; }
 .html p { margin-block: 1em; }
 .html img { max-width: 100%; }

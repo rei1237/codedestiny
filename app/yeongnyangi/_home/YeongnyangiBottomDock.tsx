@@ -1,5 +1,6 @@
 import { Bookmark, House, MoonStar } from "lucide-react";
 import styles from "./yeongnyangi-bottom-dock.module.css";
+import { ExploreItems } from "../../components/ExploreNav";
 
 type HomeSection = "home" | "questions";
 type DockProps = {
@@ -15,6 +16,21 @@ const destinations = [
 ] as const;
 
 export default function YeongnyangiBottomDock({ active, onSection }: DockProps) {
+  // The standalone landing shares the main tabs. The interactive room keeps its own controls.
+  if (active !== "room") return <>
+    <nav className={styles.shortcuts} aria-label="영냥이 바로가기">
+      <a href="#questions" onClick={event => {
+        if (!onSection || event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        onSection("questions");
+      }}>질문 고르기</a>
+      <a href="/yeongnyangi/room/">영냥이의 방</a>
+      <a href="/records/?source=yeongnyangi">내 상담</a>
+    </nav>
+    <nav className={`${styles.dock} ${styles.explore}`} aria-label="주요 화면">
+      <ExploreItems active="ask" />
+    </nav>
+  </>;
   return <nav className={styles.dock} aria-label="영냥이 하단 메뉴">
     {destinations.map(item => {
       const figure = item.id === "questions"
@@ -25,7 +41,7 @@ export default function YeongnyangiBottomDock({ active, onSection }: DockProps) 
         key={item.id}
         href={section && onSection ? `#${section}` : item.href}
         className={styles.item}
-        aria-current={active === item.id ? (item.id === "questions" ? "location" : "page") : undefined}
+        aria-current={active === item.id ? "page" : undefined}
         onClick={section && onSection ? event => {
           if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
           event.preventDefault();

@@ -131,7 +131,7 @@ test('actual Next consent UI: regional default, reject/accept/revoke, persistenc
   }
 });
 
-test('desktop home uses its inline consent slot, restores the settings button and releases mobile clearance', async () => {
+test('home keeps inline consent and focus at mobile and desktop widths without covering navigation', async () => {
   const dom = new JSDOM('<div id="root"></div><div id="home-consent-slot"></div><button data-cd-cookie-settings>쿠키 설정</button>', { url: 'https://code-destiny.com/' });
   const w = dom.window;
   const desktop = new w.EventTarget();
@@ -154,9 +154,10 @@ test('desktop home uses its inline consent slot, restores the settings button an
     assert.equal(w.document.activeElement, settings);
     await act(async () => settings.click());
     await act(async () => { desktop.matches = false; desktop.dispatchEvent(new w.Event('change')); });
-    assert.equal(slot.childElementCount, 0);
-    assert.equal(w.document.activeElement, w.document.querySelector('#root section'));
-    assert.ok(w.document.documentElement.classList.contains('cd-consent-open'));
+    assert.equal(slot.childElementCount, 1);
+    assert.equal(w.document.activeElement, slot.querySelector('section'));
+    assert.equal(w.document.querySelector('#root section'), null);
+    assert.equal(w.document.documentElement.classList.contains('cd-consent-open'), false);
     await act(async () => { desktop.matches = true; desktop.dispatchEvent(new w.Event('change')); });
     assert.equal(w.document.activeElement, slot.querySelector('section'));
     assert.equal(w.document.body.style.paddingBottom, '');

@@ -159,7 +159,7 @@ export default function DevPaymentTester() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 left-4 z-[2147482000] inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-amber-200/40 bg-slate-950/90 text-amber-100 shadow-xl backdrop-blur"
+        className="fixed bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] left-4 z-[2147482000] inline-flex h-11 w-11 items-center justify-center rounded-[8px] border border-amber-200/40 bg-slate-950/90 text-amber-100 shadow-xl backdrop-blur"
         aria-label={copy.testerTitle}
         title={copy.testerTitle}
       >

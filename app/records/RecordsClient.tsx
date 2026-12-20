@@ -8,6 +8,7 @@ import { recordsCopy } from '@/lib/records/copy';
 import RecordFrame, { recordButton } from './RecordFrame';
 import { recordService } from '@/lib/records/service-registry';
 import styles from './records.module.css';
+import { isCompleteRecord } from '@/lib/records/saved-record-next.mjs';
 import DeliveryProgress from './DeliveryProgress';
 import RecordsBenefits from './RecordsBenefits';
 import { reviewWriteHref } from '@/app/components/review/review-ui';
@@ -18,6 +19,7 @@ type Page = { ok: boolean; items: SavedRecord[]; failures: { source: string; nam
 export default function RecordsClient({ showWebReception = true, refreshKey = 0, paymentSurface = 'web' }: { showWebReception?: boolean; refreshKey?: number; paymentSurface?: 'web' | 'toss' } = {}) {
   const auth = useAuthStore(), locale = useLocale(), c = recordsCopy(locale);
   const userKey = String(auth.user?.id || auth.user?.userId || auth.user?._id || auth.user?.uid || '').trim();
+  const [stage, setStage] = useState('all');
   const [search, setSearch] = useState(''), [group, setGroup] = useState('all');
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }), [locale]);
   const [draft, setDraft] = useState('');
@@ -33,20 +35,21 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
   useEffect(() => {
     epoch.current++; setItems([]); setFailures([]); setCursor(null); setError('');
-    let saved: { search?: string; group?: string; y?: number; pages?: number } = {};
+    let saved: { search?: string; group?: string; stage?: string; y?: number; pages?: number } = {};
     try { saved = JSON.parse(sessionStorage.getItem(key) || '{}'); } catch { /* Preferences are optional. */ }
     composing.current = false;
+    setStage(locale === 'ko' && paymentSurface === 'web' && ['active','done','check'].includes(saved.stage || '') ? saved.stage! : 'all');
     setDraft(saved.search || '');
     const params = new URLSearchParams(window.location.search), only = params.get('source') === 'yeongnyangi' ? 'yeongnyangi' : '';
     params.delete('source'); setAllHref(`/records/${params.toString() ? `?${params}` : ''}`); setSourceFilter(only);
     setSearch(saved.search || ''); setGroup(!only && ['all','report','chat','chart'].includes(saved.group || '') ? saved.group! : 'all');
     restore.current = { y: Math.max(0, Number(saved.y) || 0), pages: Math.max(1, Number(saved.pages) || 1) };
     pages.current = 0; setReadyUser(userKey);
-  }, [userKey, key]);
+  }, [userKey, key, locale, paymentSurface]);
   useEffect(() => {
     if (!userKey || userKey !== readyUser) return;
     let timer = 0;
-    const save = () => { try { sessionStorage.setItem(key, JSON.stringify({ search, group, y: window.scrollY, pages: pages.current })); } catch { /* No result content is cached. */ } };
+    const save = () => { try { sessionStorage.setItem(key, JSON.stringify({ search, group, stage, y: window.scrollY, pages: pages.current })); } catch { /* No result content is cached. */ } };
     const scheduleSave = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(save, 180);
@@ -59,7 +62,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
       window.removeEventListener('pagehide', save);
       window.removeEventListener('scroll', scheduleSave);
     };
-  }, [search, group, key, userKey, readyUser]);
+  }, [search, group, stage, key, userKey, readyUser]);
   function changeSearch(value: string) {
     setDraft(value);
     if (composing.current || search === value) return;
@@ -125,6 +128,13 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   }
   const statusLabel = (status: string) => (c as Record<string, string>)[status] || c.saved;
   // 검색·필터 없이 0건이면 도구(검색·칩·정렬)를 숨기고 제목 아래 카드 한 장만 남긴다.
+  // The records endpoint paginates by type. Never infer a free purchase from the chart type.
+  const stageFilter = locale === 'ko' && paymentSurface === 'web' ? stage : 'all';
+  const displayed = items.filter(item => {
+    if (stageFilter === 'all') return true;
+    if (isCompleteRecord(item)) return stageFilter === 'done';
+    return ['generating','partial'].includes(item.status) ? stageFilter === 'active' : stageFilter === 'check';
+  });
   const bareEmpty = !loading && !error && !failures.length && !items.length && !cursor && !search && group === 'all';
   // 첫 조회가 실패해 보여 줄 기록이 하나도 없으면 검색·필터도 쓸 데가 없다 — 오류 카드 한 장만 남긴다.
   const bareError = Boolean(error) && !items.length && !failures.length && !search && group === 'all';
@@ -145,10 +155,15 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
           onCompositionEnd={event => { composing.current = false; changeSearch(event.currentTarget.value); }}
           onChange={event => changeSearch(event.currentTarget.value)} placeholder={c.search} className="min-w-0 flex-1 bg-transparent py-3 text-base outline-none" /></label>
         {!sourceFilter && <div className={styles.filters} aria-label={c.title}>{(['all','report','chat','chart'] as const).map(value => <button key={value} type="button" className={recordButton} aria-pressed={group === value} onClick={() => { restore.current = { y: 0, pages: 1 }; setGroup(value); }} suppressHydrationWarning data-cd-copy={`records.${value}`}>{c[value]}</button>)}</div>}
+        {locale === 'ko' && paymentSurface === 'web' && <div className={styles.filters} role="group" aria-label="불러온 기록의 진행 상태">
+          {Object.entries({all:'모든 상태',active:'분석 중',done:'완료',check:'확인 필요'}).map(([value,label]) =>
+            <button key={value} type="button" className={recordButton} aria-pressed={stage===value} onClick={()=>setStage(value)}>{label}</button>)}
+        </div>}
         <p className={styles.sortLabel} suppressHydrationWarning data-cd-copy="records.latest">{c.latest}</p>
       </div>}
       {!!failures.length && !error && <section role="status" className="mb-5 rounded-[var(--cd-r-card)] border border-[var(--cd-border)] p-4"><p className="font-semibold">{c.partialError}</p><p className="my-2 text-sm">{failures.map(item => item.name).join(' · ')}</p><button className={recordButton} onClick={() => void loadMore()} disabled={loading}>{c.retry}</button></section>}
-      <div className={styles.shelf}>{items.map(item => {
+      {!loading && items.length > 0 && !displayed.length && <p role="status">불러온 기록 중 이 상태의 상담이 없어요. {cursor ? '이전 기록을 더 불러올 수 있어요.' : '다른 상태를 선택해 보세요.'}</p>}
+      <div className={styles.shelf}>{displayed.map(item => {
         const service = recordService(item.source);
         return <article key={item.key} className={styles.record}>
           {service?.image ? <img className={styles.recordArt} src={service.image} alt="" width="76" height="100" loading="lazy" /> : <span className={styles.recordSymbol} aria-hidden="true">{item.group === 'chat' ? <MessageCircleHeart size={26} /> : <BookOpen size={26} />}</span>}

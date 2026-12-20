@@ -32,6 +32,8 @@ export default function ShellHomeHardNavGuard() {
       // The hydrated tarot deck performs its own hard navigation after drawing
       // the card, and also owns cancelled touch gestures. Do not race it.
       if (anchor.closest("[data-home-card-motion] [data-home-card]")) return;
+      // The five exploration tabs target the public home, including its own hash routes.
+      if (anchor.closest("[data-explore-nav]")) return;
       if (anchor.hasAttribute("download")) return;
       const anchorTarget = anchor.getAttribute("target");
       if (anchorTarget && anchorTarget !== "_self") return;

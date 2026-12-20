@@ -29,6 +29,7 @@ import {keepDotRuns} from '@/app/components/keep-dot-runs';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
 import koCatalog from '@/public/i18n/ko/catalog.json';
+import { productGuide } from './_flow-v2/product-guide';
 import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
 type Props={params:Promise<{slug:string}>};
 type StoryEdit={sample?:string;feature?:string};
@@ -88,7 +89,7 @@ function publicPreview(sample:string,shown:number,blurred:number[]){
 
 export default async function ConsultationStory({params}:Props){
  const catalogItem=flowV2Item((await params).slug);
- if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id}/>;
+ if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)}/>;
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  const detail=consultationDetails[slug];
@@ -121,12 +122,13 @@ export default async function ConsultationStory({params}:Props){
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   {themeCanvas&&<style>{themeCanvas}</style>}
   <nav className={styles.nav} aria-label="상담 미리보기">
-    <a href="/ggulggul/#homeStoryTitle">웹툰 서가</a>
+    <a href="/">운세 홈</a>
     <a href="#detail-receive">상담 구성</a>
     {preview&&<a href="#detail-preview">결과 예시</a>}
     <a href="#detail-start">이용 안내</a>
+    <a href="/records/">보관함</a>
   </nav>
-  <MasterEpisode id={slug} primary eager prepare={(preparation as Record<string,string>)[slug]} startHref={startHref} action={ctaLabel} price={<>
+  <MasterEpisode id={slug} primary eager showAction={false} prepare={(preparation as Record<string,string>)[slug]} startHref={startHref} action={ctaLabel} price={<>
     {slug==='new-year'&&<span><TargetYear initial={defaultNewYearTargetYear()}/>년</span>}
     {slug==='tea'?<TeaPriceRange/>:<>
       <PriceBadge className={styles.coverPrice} featureKey={priceKey} prefix={slug==='codex'?'개인판 · ':''}/>
@@ -181,10 +183,10 @@ export default async function ConsultationStory({params}:Props){
      <h2 className={styles.srOnly}>자주 묻는 질문</h2>
      {faq.map(item=><details key={item.q}><summary>{item.q}</summary><p>{fill(item.a)}{item.link&&<> <a href={item.link.href}>{item.link.label}</a></>}</p></details>)}
     </div>}
-    <p className={styles.others}><a href="/consultations/">다른 상담 둘러보기</a></p>
+    <p className={styles.others}><a href="/refund-policy/">환불 정책</a><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/consultations/">다른 상담 둘러보기</a></p>
    </section>
-   <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}>{ctaLabel}</a></div>
   </div>
  </div>
+  <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}>{ctaLabel}</a></div>
  </main>;
 }

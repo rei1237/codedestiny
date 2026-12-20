@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { catalogEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
+import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
+import { liveFields } from '../../lib/cms/live-registry.mjs';
+
+const read = path => readFileSync(new URL('../../'+path, import.meta.url), 'utf8');
+const registry = JSON.parse(read('lib/marketing/yehwa-home.generated.json'));
+const copy = JSON.parse(read('public/i18n/ko/catalog.json'));
+const catalog = catalogEntries(registry, copy, Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT)-1);
+
+test('모든 공개 상품 ID와 직접 진입을 보존하고 별도 액션은 연이 셸에 전달한다', () => {
+  const window = {};
+  runInNewContext(read('js/core/service-registry.js'), { window });
+  assert.deepEqual(JSON.parse(JSON.stringify(window.__cdServiceRegistry)), registry);
+  const products = FLOW_V2 ? listHomeCatalog() : [];
+  assert.equal(new Set(catalog.map(row=>row.id)).size, registry.length+products.length);
+  for (const item of catalog) assert.match(item.href, /^\/(?!\/)/);
+  for (const row of registry.filter(row=>!row.href)) {
+    assert.equal(catalog.find(x=>x.id===row.id).href,'/ggulggul/?action='+row.action);
+  }
+  for (const product of products) {
+    const entry = catalog.find(x=>x.id===product.id);
+    assert.equal(entry.won,product.price);
+    assert.equal(entry.href,'/consultations/'+product.id+'/');
+  }
+});
+
+test('무료 필터는 무료 시작과 행사 종료를 구분한다', () => {
+  assert.equal(catalog.find(item=>item.id==='tarot').free,false);
+  assert.ok(catalog.filter(item=>inGroup(item,'free')).every(item=>item.price==='무료'));
+  const promo = registry.find(row=>row.id==='tarot-reunion');
+  assert.equal(displayService(promo,FREE_FORTUNE_PROMO_EXPIRES_AT).free,false);
+  assert.ok(searchCatalog(catalog,'무료').every(item=>item.free));
+});
+
+test('주제·초성·띄어쓰기 검색과 검색 결과 없음', () => {
+  for (const term of ['헤어진 사람','돈','시험','조심할 때','ㅅㅈ','연예운']) assert.ok(searchCatalog(catalog,term).length,term);
+  assert.equal(searchCatalog(catalog,'흑 월 의 경 고')[0].id,'heukwol');
+  for (const term of ['constructor','__proto__']) assert.deepEqual(searchCatalog(catalog,term),[]);
+  assert.equal(searchCatalog(catalog,'없는주제'.repeat(30)).length,0);
+});
+
+test('홈 CMS는 실제 추천 카드 ID를 사용하고 가격은 편집하지 않는다', () => {
+  const rows = Object.entries(liveFields).filter(([key])=>key.startsWith('home.explore.'));
+  assert.ok(rows.some(([,field])=>field.type==='image'));
+  for (const [key,field] of rows) {
+    assert.doesNotMatch(key,/price|amount|authority/i);
+    if (field.type==='card') assert.ok(listHomeCatalog().some(item=>item.id===field.serviceId));
+  }
+});
