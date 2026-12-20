@@ -173,7 +173,7 @@ export default async function ConsultationStory({params}:Props){
      <p className={styles.priceLine}><strong>{facts.price}</strong><span>상담 1회 · 완성된 상담지는 보관함에 계속 남아요</span></p>
      {facts.passTier&&<p className={styles.passLine}>{facts.passTier} 이상 이용권으로도 열 수 있어요</p>}
     </div>:<div className={styles.invitation}>
-     <p className={styles.caption}>상담 이용 안내</p><h2 id="detail-start-title">{story.invitation}</h2><p>{keepDotRuns(story.basis)}</p>
+     <p className={styles.caption}>상담 이용 안내</p><h2 id="detail-start-title" suppressHydrationWarning data-cd-copy={`episode.${slug}.invitation`}>{story.invitation}</h2><p>{keepDotRuns(story.basis)}</p>
      <div className={styles.price}>{slug==='codex'?'개인판 · ':''}{slug==='tea'?<TeaPriceRange/>:<PriceBadge className={styles.priceBadge} featureKey={priceKey}/>}{slug==='codex'&&<p>궁합판 · <PriceBadge featureKey="master-love-codex-compat"/></p>}</div>
      <p className={styles.caption}>상담 화면에서 저장한 프로필을 선택하거나 새로 만들 수 있어요. 이용 조건을 확인한 뒤 상담을 시작합니다.</p>
     </div>}

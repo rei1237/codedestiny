@@ -2,7 +2,7 @@ import MasterMotion, { type MasterMotionArt } from "./master-motion/MasterMotion
 import styles from "./product-master-strip.module.css";
 
 /** motion: 후속 대기 루프 그림(W4, docs/design/master-motion-assets.md). 없으면 CSS 숨쉬기·꽃잎. */
-export type ProductMaster = { name: string; role: string; avatar: string; line: string; motion?: MasterMotionArt };
+export type ProductMaster = { cmsId?: string; name: string; role: string; avatar: string; line: string; motion?: MasterMotionArt };
 
 /**
  * 대표 상담 히어로의 마스터 띠 — 아바타·이름·역할과 캐릭터 말투 한 줄.

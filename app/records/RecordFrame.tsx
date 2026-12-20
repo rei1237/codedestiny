@@ -21,7 +21,7 @@ export default function RecordFrame({ title, lead, children, view = 'library', r
         {paymentSurface === 'toss' ? view === 'result' && <a className={styles.back} href="/"><ArrowLeft size={18} aria-hidden />{c.home}</a> : <a className={styles.back} href={view === 'hub' ? '/records/' : '/consultations/'}>{view === 'hub' ? <Archive size={18} aria-hidden /> : <MessageCircleHeart size={18} aria-hidden />}{view === 'hub' ? c.title : c.hub}</a>}
       </nav>
       <header className={styles.heading} data-reading-cover={cover}>
-        <div><h1>{title}</h1>{lead && <p>{lead}</p>}</div>
+        <div><h1 suppressHydrationWarning={view === "library"} data-cd-copy={view === "library" ? "records.title" : undefined}>{title}</h1>{lead && <p suppressHydrationWarning={view === "library"} data-cd-copy={view === "library" ? "records.lead" : undefined}>{lead}</p>}</div>
         {cover && <img className={styles.resultArt} src={cover === 'neo' ? '/images/records/neo-reading-320.webp' : coverArt} width={cover === 'neo' ? 320 : 640} height={cover === 'neo' ? 320 : 427} alt="" decoding="async" />}
         {view === 'library' && <img src="/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp" srcSet="/images/yeoni/garden/yeoni-library-moonlight-v1-640.webp 640w, /images/yeoni/garden/yeoni-library-moonlight-v1-960.webp 960w" sizes="(max-width: 680px) 100vw, 460px" alt="" width="640" height="427" className={styles.libraryArt} />}
         <span className={styles.flower} aria-hidden="true" />

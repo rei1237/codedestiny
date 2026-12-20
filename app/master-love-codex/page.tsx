@@ -161,21 +161,21 @@ export default function MasterLoveCodexPageRoute() {
       <MasterLoveCodexRouteClient />
       <ResultSamples ids={["codex"]}/>
       <ServiceIntroSection label="마스터 인연의 서 안내">
-        <h1><span>사주와 자미두수로 읽는 연애 리포트</span>사람은 바뀌는데, 연애의 고민은 왜 비슷할까?</h1>
-        <p>
+        <h1><span suppressHydrationWarning data-cd-copy="intro.master-love-codex.title">사주와 자미두수로 읽는 연애 리포트</span>사람은 바뀌는데, 연애의 고민은 왜 비슷할까?</h1>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.lead">
           마스터 인연의 서는 Code Destiny가 제공하는 최상위 프리미엄 상담입니다. 사주 명식(일간과
           십성, 오행의 균형과 조후, 대운과 세운의 흐름)과 자미두수 명반(명궁·부부궁·복덕궁을 비롯한
           열두 궁과 생년사화, 삼방사정)을 한자리에 펼쳐 두고, 두 체계를 서로 맞춰 가며 당신이 사랑에서
           반복하는 방식을 스무 장에 걸쳐 읽어 내려갑니다. 짧은 요약이나 몇 줄의 총평이 아니라,
           한 권의 책처럼 이어지는 상담입니다. 타고난 연애 기질을 먼저 짚고, 끌림과 갈등이 되풀이되는 자리와 관계가 움직이는 시기, 지금 해 볼 선택까지 20개 챕터에 차례로 담습니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.masters">
           이야기를 들려주는 사람은 연애 고수 서한비입니다. 신비의 도서관에서 당신을 맞이한 뒤, 아직 아무도
           읽지 않은 당신의 책을 한 장씩 펼쳐 보여 줍니다. 결과 화면을 훑는 것이 아니라 누군가가 곁에서
           읽어 주는 흐름이라, 처음부터 끝까지 하나의 이야기로 이어집니다.
         </p>
-        <h2>왜 사주와 자미두수를 함께 보나요</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.why">왜 사주와 자미두수를 함께 보나요</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.method">
           두 체계는 서로 다른 언어로 같은 사람을 설명합니다. 사주는 태어난 순간의 기운의 배합으로
           기질과 시기의 흐름을 읽고, 자미두수는 열두 궁에 별을 앉혀 삶의 영역별 형세를 봅니다. 한쪽만
           보면 놓치는 자리가 생깁니다. 예를 들어 사주에서는 표현이 적은 기질로 읽히는데 명반의 부부궁이
@@ -183,8 +183,8 @@ export default function MasterLoveCodexPageRoute() {
           성장 환경과 현재 지나는 운의 흐름으로 함께 설명합니다. 제17장 교차검증은 이 대조를 위해
           따로 마련한 장입니다.
         </p>
-        <h2>스무 장의 구성</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.chapters">스무 장의 구성</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.structure">
           이 책은 타고난 기질에서 시작해 끌림, 관계의 전개, 갈등과 회복, 이별과 재회, 결혼과 장기 동행을
           지나 마지막 편지로 닫힙니다. 각 장은 근거를 먼저 밝히고, 그 근거가 실제 관계에서 어떤 장면으로
           나타나는지 보여 준 뒤, 오늘부터 해 볼 수 있는 조언으로 마무리합니다.
@@ -194,7 +194,7 @@ export default function MasterLoveCodexPageRoute() {
             <li key={chapter}>{chapter}</li>
           ))}
         </ul>
-        <h2>혼자 읽는 스무 장, 둘을 읽는 스무 장</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.versions">혼자 읽는 스무 장, 둘을 읽는 스무 장</h2>
         <p>
           마스터 인연의 서는 두 가지로 펼칠 수 있습니다. 상대의 생년월일을 넣지 않으면 위의 개인판
           스무 장으로 당신의 연애를 읽습니다. 상대의 생년월일을 넣으면 두 사람의 명식과 명반 네 장을
@@ -202,7 +202,7 @@ export default function MasterLoveCodexPageRoute() {
           지우는 즉시 결제 금액이 함께 바뀌어 표시되므로, 모르는 채 다른 상품으로 넘어가는 일은
           없습니다. 상대의 출생 시각은 몰라도 되며, 그 경우 상대의 명반은 정오 기준으로 세웁니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.match">
           궁합판은 사주 쪽에서 두 일간의 상생상극과 천간합·충, 십성이 서로에게 맡기는 역할, 서로의
           보완 축(용신)을 채워 주는지, 네 기둥 지지가 어디에서 육합·반합으로 묶이고 어디에서
           충·형·파·해로 부딪치는지를 봅니다. 자미두수 쪽에서는 상대의 명궁이 내 명반의 어느 궁에
@@ -211,52 +211,52 @@ export default function MasterLoveCodexPageRoute() {
           결론으로 모이는 지점(합치점)과 다르게 읽히는 지점(차이점)을 한쪽으로 덮지 않고 나란히
           보여 드립니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.approach">
           궁합판은 상대를 심판하는 책이 아닙니다. 이 책을 읽는 사람은 당신 한 명이므로, 상대의 결을
           설명한 뒤에는 늘 당신이 취할 수 있는 행동으로 옮겨 씁니다. 불리하게 읽히는 지점이 나와도
           헤어짐을 권하거나 관계의 결말을 단정하지 않고, 어떤 조건에서 그 지점이 문제가 되고 어떤
           대응으로 덜 수 있는지를 함께 적습니다.
         </p>
-        <h3>궁합판 스무 장의 구성</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.master-love-codex.contents">궁합판 스무 장의 구성</h3>
         <ul>
           {compatChapterOutline.map((chapter) => (
             <li key={chapter}>{chapter}</li>
           ))}
         </ul>
-        <h2>이런 순간에 특히 도움이 됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.recommended">이런 순간에 특히 도움이 됩니다</h2>
         <ul>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.patterns">
             사람은 바뀌는데 관계의 결말이 늘 비슷하게 흘러갈 때 — 반복되는 자리가 어디인지 명식과
             명반의 근거로 짚어 드립니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.love">
             상대의 마음보다 내 마음이 먼저 헷갈릴 때 — 확인하고 싶은 마음과 물러서고 싶은 마음이
             언제 켜지는지 살펴봅니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.conflict">
             매번 같은 지점에서 다투고 같은 방식으로 풀리지 않을 때 — 표면의 주제가 아니라 그 아래에
             깔린 진짜 쟁점을 드러냅니다.
           </li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.wedding">
             결혼이나 장기적인 동행을 앞두고 스스로가 감당할 수 있는 관계의 모양을 확인하고 싶을 때
             도움이 됩니다.
           </li>
         </ul>
-        <h2>진행 방식</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.steps">진행 방식</h2>
         <ol>
           <li>도서관에 입장해 프롤로그를 읽습니다. 프롤로그는 무료이며 언제든 건너뛸 수 있습니다.</li>
-          <li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.birth">
             생년월일과 태어난 시각을 입력합니다. 프로필 카드가 있으면 자동으로 채워집니다.
             상대와의 궁합으로 읽고 싶으시면 이 화면에서 상대의 생년월일을 함께 넣습니다(선택).
           </li>
-          <li>입력한 정보로 사주 명식과 자미두수 명반을 세운 뒤, 스무 장을 순서대로 씁니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.master-love-codex.analyze">입력한 정보로 사주 명식과 자미두수 명반을 세운 뒤, 스무 장을 순서대로 씁니다.</li>
           <li>완성된 인연의 서는 계정에 보관되며, 언제든 다시 열람하거나 PDF로 내려받을 수 있습니다.</li>
         </ol>
         <p>
           책이 쓰이는 동안 창을 닫아도 괜찮습니다. 완성된 장은 남아 있고, 다시 들어오면 남은 장부터
           이어 씁니다. 한 번에 다 읽지 않아도 되니, 목차에서 원하는 장으로 바로 건너뛰어 보세요.
         </p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.master-love-codex.faq">자주 묻는 질문</h2>
         {masterLoveCodexFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

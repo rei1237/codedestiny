@@ -140,7 +140,7 @@ export default function EntryWebtoon() {
     <EntryTracker />
     <StickyCta label={ENTRY_WEBTOON.stickyLabel} href={entryHref} watchId={watchId} />
     <header className={styles.hero}>
-      <a href="/ggulggul/#homeStoryTitle">꿀꿀운세 웹툰 서가로</a>
+      <a href="/ggulggul/#homeStoryTitle" suppressHydrationWarning data-cd-copy="webtoon.shelf.open">꿀꿀운세 웹툰 서가로</a>
       <h1 id="homeCardTitle" className={styles.title}>{SERVICE_GUIDE_LABEL}</h1>
       <p className={styles.byline}>성격과 일, 돈, 인연 중 무엇이 궁금하세요?<br/>사주 명식과 카드, 상담서에서 어떻게 풀어 가는지 먼저 읽어 보세요.</p>
       <p className={styles.byline}>{founder.byline}</p>

@@ -7,10 +7,10 @@ export default function FeatureIntroductions() {
   const items = [...new Map(catalog.index.filter(item => item.verification === "verified").map(item => [item.slug, item])).values()];
   return <main className="featureCatalogPage">
     <div className="featureCatalogShell">
-      <a href="/" className="featureCatalogHome">홈으로</a>
+      <a href="/" className="featureCatalogHome" suppressHydrationWarning data-cd-copy="catalog.back">홈으로</a>
       <header className="featureCatalogHeader">
-        <h1>지금의 고민에서 시작해요</h1>
-        <p>마음에 닿는 서비스를 골라 바로 시작하세요. 준비할 정보와 결과 예시는 이용 방법에서 살펴볼 수 있어요.</p>
+        <h1 suppressHydrationWarning data-cd-copy="catalog.title">지금의 고민에서 시작해요</h1>
+        <p suppressHydrationWarning data-cd-copy="catalog.lead">마음에 닿는 서비스를 골라 바로 시작하세요. 준비할 정보와 결과 예시는 이용 방법에서 살펴볼 수 있어요.</p>
       </header>
       <FeatureIntroductionCatalog items={items} />
     </div>

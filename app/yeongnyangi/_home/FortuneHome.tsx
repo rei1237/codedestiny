@@ -134,9 +134,9 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
             </span>
           </a>
           <nav className="desktop-nav" aria-label="주 메뉴">
-            <a href="#questions"><Image src="/assets/yeongnyangi/ui/nav-readings.webp" width={28} height={28} alt=""/><span>질문 고르기</span></a>
+            <a href="#questions"><Image src="/assets/yeongnyangi/ui/nav-readings.webp" width={28} height={28} alt=""/><span suppressHydrationWarning data-cd-copy="yn.home.questions">질문 고르기</span></a>
             <a href="#yn-prices"><Image src="/assets/yeongnyangi/ui/nav-recommendations.webp" width={28} height={28} alt=""/><span>상담 가격</span></a>
-            <a href="/yeongnyangi/library/"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span>내 상담</span></a>
+            <a href="/yeongnyangi/library/"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span suppressHydrationWarning data-cd-copy="yn.home.library">내 상담</span></a>
           </nav>
           <div className="header-actions">
             <a href="/contact/" className={homeStyle.supportLink}><CircleHelp size={17} aria-hidden="true" />고객센터</a>
@@ -151,7 +151,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
           {valueTable}
           {desktopHome ? <><HeavenLightCinema/><FirstVisitGuide/></> : <div className={homeStyle.shortcuts}>
             <details onToggle={event => setFirstVisitOpen(event.currentTarget.open)}>
-              <summary>처음 방문했어요</summary>
+              <summary suppressHydrationWarning data-cd-copy="yn.home.new">처음 방문했어요</summary>
               {firstVisitOpen && <><FirstVisitGuide/><HeavenLightCinema/></>}
             </details>
           </div>}
@@ -174,10 +174,10 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
                 />
               </div>
               <div className="ggulggul-bridge__copy">
-                <h2 id="ggulggul-title">달빛 따라, <span>연이의 꽃정원으로.</span></h2>
-                <p>한 해 전체나 인생 전체를 한 권으로 읽고 싶다면, 주제별 리포트가 있는 연이의 꽃정원이 맞아요.</p>
+                <h2 id="ggulggul-title">달빛 따라, <span suppressHydrationWarning data-cd-copy="yn.home.yeoni">연이의 꽃정원으로.</span></h2>
+                <p suppressHydrationWarning data-cd-copy="yn.home.bridge">한 해 전체나 인생 전체를 한 권으로 읽고 싶다면, 주제별 리포트가 있는 연이의 꽃정원이 맞아요.</p>
                 <div className="ggulggul-bridge__actions">
-                  <a href="/ggulggul/#homeStoryTitle">연이의 꽃정원 웹툰 서가</a>
+                  <a href="/ggulggul/#homeStoryTitle" suppressHydrationWarning data-cd-copy="yn.home.webtoon">연이의 꽃정원 웹툰 서가</a>
                   <a className="ggulggul-bridge__entry" href={ggulggulFortuneHref("/yeongnyangi/fortune/")}>
                     연이의 꽃정원 둘러보기 <ArrowRight size={17} aria-hidden="true" />
                   </a>

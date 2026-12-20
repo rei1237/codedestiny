@@ -113,12 +113,12 @@ export default function SajuCrystalsLandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
 
       <header className={styles.hero}>
-        <p className={styles.eyebrow}>사주 원석 추천 · 연이의 원석 큐레이션</p>
+        <p className={styles.eyebrow} suppressHydrationWarning data-cd-copy="guide.crystals.title">사주 원석 추천 · 연이의 원석 큐레이션</p>
         <h1>{H1}</h1>
         <p className={styles.lead}>{DESCRIPTION}.</p>
         <div className={styles.core}>
-          <strong>사주에 없는 오행이 반드시 필요한 오행은 아니에요</strong>
-          <p>
+          <strong suppressHydrationWarning data-cd-copy="guide.crystals.intro">사주에 없는 오행이 반드시 필요한 오행은 아니에요</strong>
+          <p suppressHydrationWarning data-cd-copy="guide.crystals.criteria">
             꿀꿀운세는 사주 전체의 흐름과 실제로 좋았던 시기, 힘들었던 시기를 함께 살펴 나에게 도움이 되는 기운과 어울리는 원석을 제안해요.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function SajuCrystalsLandingPage() {
       </header>
 
       <section className={styles.section} aria-labelledby="crystal-steps">
-        <h2 id="crystal-steps">세 단계로 살펴봐요</h2>
+        <h2 id="crystal-steps" suppressHydrationWarning data-cd-copy="guide.crystals.steps">세 단계로 살펴봐요</h2>
         <ol className={styles.steps}>
           {STEPS.map((step, i) => (
             <li key={step.title}>
@@ -174,8 +174,8 @@ export default function SajuCrystalsLandingPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="crystal-elements">
-        <h2 id="crystal-elements">오행 원석, 기운별로 살펴보기</h2>
-        <p className={styles.lead}>
+        <h2 id="crystal-elements" suppressHydrationWarning data-cd-copy="guide.crystals.stone">오행 원석, 기운별로 살펴보기</h2>
+        <p className={styles.lead} suppressHydrationWarning data-cd-copy="guide.crystals.hues">
           페리도트의 초록빛부터 청금석의 군청빛까지, 천연석을 오행별로 비교해 보세요. 색을 오행에 잇는 전통적 관점에 따라 분류하고, 각 색에서 떠올릴 수 있는 상징을 함께 적었어요. 나에게 맞는 원석은 도움이 되는 기운을 먼저 살핀 뒤에 골라요.
         </p>
         {CRYSTAL_ELEMENTS.map((el) => (
@@ -198,7 +198,7 @@ export default function SajuCrystalsLandingPage() {
         </h2>
         <div className={styles.preview}>
           <p>
-            <strong>함께 살펴볼 기운</strong>
+            <strong suppressHydrationWarning data-cd-copy="guide.crystals.balance">함께 살펴볼 기운</strong>
           </p>
           <div className={styles.chipRow}>
             <ElementChip element={PREVIEW.primary} label={`우선 · ${CRYSTAL_ELEMENT_KO[PREVIEW.primary]}`} size="lg" />
@@ -224,7 +224,7 @@ export default function SajuCrystalsLandingPage() {
       </section>
 
       <section className={styles.section} aria-labelledby="crystal-faq">
-        <h2 id="crystal-faq">자주 묻는 질문</h2>
+        <h2 id="crystal-faq" suppressHydrationWarning data-cd-copy="guide.crystals.faq">자주 묻는 질문</h2>
         <div className={styles.faq}>
           {FAQ.map((item) => (
             <details key={item.q}>
@@ -236,8 +236,8 @@ export default function SajuCrystalsLandingPage() {
       </section>
 
       <section className={styles.final}>
-        <h2>좋았던 해부터 이야기해 볼까요?</h2>
-        <p>기억나는 해가 없어도 괜찮아요. 사주 전체의 흐름으로 먼저 살펴봐요.</p>
+        <h2 suppressHydrationWarning data-cd-copy="guide.crystals.begin">좋았던 해부터 이야기해 볼까요?</h2>
+        <p suppressHydrationWarning data-cd-copy="guide.crystals.hint">기억나는 해가 없어도 괜찮아요. 사주 전체의 흐름으로 먼저 살펴봐요.</p>
         <div className={styles.ctaRow} style={{ justifyContent: "center" }}>
           <CrystalCta from="landing_final" />
         </div>

@@ -58,7 +58,7 @@ export default function ResultSharing({row,reading}:{row:FortuneRecord;reading?:
   <summary><Share2 size={20} aria-hidden="true"/> {copyText.summary}</summary>
   {open&&<div className={styles.shareEditor}>
    <div className={styles.shareForm}>
-    <h2>{copyText.heading}</h2><p>{row?copyText.paidHint:copyText.freeHint}</p>
+    <h2 suppressHydrationWarning data-cd-copy="yn.share.title">{copyText.heading}</h2><p>{row?copyText.paidHint:copyText.freeHint}</p>
     <label htmlFor="share-story">{copyText.story}</label><select id="share-story" value={choice} onChange={e=>{setChoice(e.target.value);setIncludeQuestion(false);setText(shorten(choices.find(c=>c.id===e.target.value)?.text||'',shareLimit));setNotice('');}}>{choices.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select>
     <label htmlFor="share-message">{copyText.message}</label><textarea id="share-message" value={text} maxLength={shareLimit} rows={4} onChange={e=>setText(e.target.value)}/>
     <small>{Array.from(text).length} / {shareLimit} · {copyText.privacy}</small>

@@ -104,34 +104,34 @@ export default function ZiweiAiPage() {
       />
             <ZiweiAiRouteClient />
             <ServiceIntroSection label="자미두수 상담 안내">
-        <h1>자미두수 전문가 상담 — 명궁·사화·대운 풀이</h1>
-        <p>
+        <h1 suppressHydrationWarning data-cd-copy="intro.ziwei-ai.title">자미두수 전문가 상담 — 명궁·사화·대운 풀이</h1>
+        <p suppressHydrationWarning data-cd-copy="intro.ziwei-ai.lead">
           자미두수 전문가 상담은 생년월일과 태어난 시간으로 12궁 명반을 세우고, 명궁과 신궁의 별자리
           배치, 사화의 흐름, 지금 지나는 대운과 유년의 결을 함께 읽습니다. 직업과 진로는 관록궁,
           재물은 재백궁, 인연은 부처궁 — 고민이 머무는 궁을 짚어 상담 문장으로 풀어 드립니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.ziwei-ai.chart">
           명반을 몰라도 괜찮습니다. 입력한 정보로 명반 작성부터 해석까지 이어지며, 화기가 얽힌
           자리는 과제로, 화록이 닿는 자리는 열리는 문으로 균형 있게 비춰 드립니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.ziwei-ai.method">
           자미두수는 명궁을 중심으로 12개 궁이 삶의 각 영역을 나누어 보여주는 체계입니다. 하나의
           운명 전체를 뭉뚱그려 말하기보다, 지금 궁금한 주제가 머무는 궁을 짚어 그 자리의 별과
           사화를 읽는 방식으로 접근합니다. 사주가 오행이라는 하나의 언어로 기질을 말한다면,
           자미두수는 궁위라는 지도 위에서 삶의 영역을 나눠 보여주는 점이 다릅니다.
         </p>
-        <h2>이런 순간에 특히 도움이 됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.ziwei-ai.recommended">이런 순간에 특히 도움이 됩니다</h2>
         <ul>
-          <li>진로나 이직처럼 관록궁의 흐름이 중요한 결정을 앞두고 판단이 필요할 때</li>
-          <li>연애나 결혼처럼 부처궁의 흐름이 궁금한 관계의 갈림길에 서 있을 때</li>
-          <li>대운이 바뀌는 시점이라 앞으로 10년의 큰 흐름을 미리 가늠하고 싶을 때</li>
-          <li>사주로는 이미 상담을 받았지만 다른 체계로도 같은 고민을 겹쳐 확인하고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.job">진로나 이직처럼 관록궁의 흐름이 중요한 결정을 앞두고 판단이 필요할 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.love">연애나 결혼처럼 부처궁의 흐름이 궁금한 관계의 갈림길에 서 있을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.periods">대운이 바뀌는 시점이라 앞으로 10년의 큰 흐름을 미리 가늠하고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.compare">사주로는 이미 상담을 받았지만 다른 체계로도 같은 고민을 겹쳐 확인하고 싶을 때</li>
         </ul>
-        <h2>상담은 이렇게 진행됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.ziwei-ai.steps">상담은 이렇게 진행됩니다</h2>
         <ol>
-          <li>생년월일과 태어난 시간을 입력해 12궁 명반을 자동으로 세웁니다.</li>
-          <li>명궁·재백궁·관록궁·부처궁 등 지금 궁금한 주제가 머무는 궁을 확인합니다.</li>
-          <li>사화의 흐름과 지금 지나는 대운·유년을 겹쳐 상담 문장으로 정리해 드립니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.birth">생년월일과 태어난 시간을 입력해 12궁 명반을 자동으로 세웁니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.houses">명궁·재백궁·관록궁·부처궁 등 지금 궁금한 주제가 머무는 궁을 확인합니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.ziwei-ai.time">사화의 흐름과 지금 지나는 대운·유년을 겹쳐 상담 문장으로 정리해 드립니다.</li>
           <li>결과는 본인 계정에서 다시 열람하며 대운이 바뀔 때 다시 확인할 수 있습니다.</li>
         </ol>
         <p>
@@ -139,7 +139,7 @@ export default function ZiweiAiPage() {
           한 번의 상담으로 끝내기보다, 대운이 바뀌는 시점마다 다시 확인하면 지금 흐름에 맞는
           방향을 더 촘촘히 잡을 수 있습니다.
         </p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.ziwei-ai.faq">자주 묻는 질문</h2>
         {ziweiAiFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

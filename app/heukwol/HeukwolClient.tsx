@@ -311,13 +311,13 @@ export default function HeukwolClient(){
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   {viewingOrder&&<meta name="robots" content="noindex, nofollow"/>}
   <nav className={styles.nav} aria-label="상담 이동">
-   <a href="/ggulggul/">꿀꿀 운세 홈</a>
-   <a href="/records/">내 보관함</a>
+   <a href="/ggulggul/" suppressHydrationWarning data-cd-copy="guide.heukwol.home">꿀꿀 운세 홈</a>
+   <a href="/records/" suppressHydrationWarning data-cd-copy="guide.heukwol.archive">내 보관함</a>
   </nav>
   {state?.report?<><HeukwolResult report={state.report} isCurrent={validOwner}/><ResultNextSteps catalogId="year-caution"/></>:<>
    {!showForm&&<FateWarningEpisode priceLabel={priceLabel} />}
    <section id="heukwol-profile" tabIndex={-1} className={styles.form}>
-    {showForm&&<h1>흑월의 경고</h1>}
+    {showForm&&<h1 suppressHydrationWarning data-cd-copy="guide.heukwol.title">흑월의 경고</h1>}
     {state?.status==='generating'?<>
      <GenerationProgress title="당신의 대응 상담서를 쓰고 있어요" status="다 쓴 장부터 하나씩 저장하고 있어요." description="장을 다 쓰는 대로 아래에 차례로 보여 드려요." completed={state.completedChapters} total={state.totalChapters} countUnit="장 저장" roomMaster="heukwol" progressLabel="흑월 상담서 작성 진행" leaveNotice={LEAVE_NOTICE} timing/>
      <button className={styles.primary} onClick={resume} disabled={busy}>{busy?'작성 중':'이어서 작성하기'}</button>
@@ -346,7 +346,7 @@ export default function HeukwolClient(){
      <a href="/records/">보관함에서 확인하기</a>
     </>:ready?<>
      <header className={styles.formHeading}>
-      <h2>누구의 한 해를 볼까요?</h2>
+      <h2 suppressHydrationWarning data-cd-copy="guide.heukwol.question">누구의 한 해를 볼까요?</h2>
       <p>사주와 자미두수로 열두 달을 살피려면 태어난 시각과 성별이 필요해요.</p>
       <p className={styles.price} aria-live="polite">{priceLabel} · 27장 · 월별 리포트와 PDF</p>
       {priceFailed&&!pricing&&<button type="button" className={styles.secondary} onClick={loadPrice}>가격 다시 확인하기</button>}
@@ -385,7 +385,7 @@ export default function HeukwolClient(){
        minLength={12} maxLength={3000} placeholder="예를 들어, 일이 몰리면 가까운 사람과 자주 다퉈요. 올해는 언제부터 무엇을 준비하면 좋을까요?"/>
      </label>
      <p className={styles.inputHint} id="heukwol-question-help">12~3,000자 · 현재 {questionLength}자</p>
-     <p className={styles.methodNote}>사주는 절기가 바뀌는 때를, 자미두수는 음력의 달을 기준으로 살펴요. 주의 지표는 실제 사고나 손실의 발생 확률이 아니에요.</p>
+     <p className={styles.methodNote} suppressHydrationWarning data-cd-copy="guide.heukwol.explanation">사주는 절기가 바뀌는 때를, 자미두수는 음력의 달을 기준으로 살펴요. 주의 지표는 실제 사고나 손실의 발생 확률이 아니에요.</p>
      {complete&&!adding&&<PurchaseSummary featureKey={FEATURE} className={styles.orderSummary} priceLabel={priceLabel}
       service="흑월의 경고" readers={['흑월','연이','네오']}
       before={[{label:'상담 대상',value:profileLabel},{label:'살펴볼 해',value:year+'년'}]}
@@ -394,7 +394,7 @@ export default function HeukwolClient(){
      <button className={styles.primary} disabled={busy||!priceReady||!!nextHint} onClick={start} aria-describedby={nextHint?'heukwol-next':undefined}>
       {busy?'상담 준비 중':`이용 조건 확인하기 · ${priceLabel}`}
      </button>
-    </>:<p role="status">상담 정보를 확인하고 있어요.</p>}
+    </>:<p role="status" suppressHydrationWarning data-cd-copy="guide.heukwol.waiting">상담 정보를 확인하고 있어요.</p>}
     {message&&<p role="status">{message}</p>}
    </section>
    {FLOW_V2&&sheet&&sheetPricing&&<PaymentSheet open onClose={()=>setSheet(null)} productName="흑월의 경고" tierName={sheet.input.year+'년'} pricing={sheetPricing}

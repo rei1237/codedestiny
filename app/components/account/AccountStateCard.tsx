@@ -29,12 +29,14 @@ export default function AccountStateCard({
   message,
   action,
   tone,
+  emptyCopyKey,
   className = "",
 }: {
   state: AccountState;
   message: string;
   action: Action;
   tone: AccountStateTone;
+  emptyCopyKey?: string;
   className?: string;
 }) {
   return (
@@ -44,7 +46,7 @@ export default function AccountStateCard({
       data-tone={tone}
       role={state === "error" ? "alert" : "status"}
     >
-      <p className={styles.message}>{message}</p>
+      <p className={styles.message} suppressHydrationWarning={state === "empty" && !!emptyCopyKey} data-cd-copy={state === "empty" ? emptyCopyKey : undefined}>{message}</p>
       {action.href ? (
         <a className={styles.action} href={action.href}>{action.label}</a>
       ) : (

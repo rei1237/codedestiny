@@ -138,7 +138,7 @@ export default function NewYearAiConsultationPage() {
           겹쳐 읽습니다. {SEASON_YEAR}년 정미년이라면 丁화와 未토가 내 일간과 어떤 관계를 맺는지부터 계산합니다. 한 해의 재물운과 관계운, 일과 커리어의 결이 어느 달에 열리는지,
           어느 시기에 무리하지 않고 숨을 고르는 편이 좋은지 월별 체크포인트로 정리해 드립니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.title">
           새해 운세는 한 해를 단정하는 예언이 아니라, 계절의 흐름을 미리 아는 달력에 가깝습니다.
           연초가 아니어도 남은 달의 방향을 잡거나 다가올 해를 미리 살피는 데 언제든 활용할 수 있습니다.
         </p>
@@ -148,32 +148,32 @@ export default function NewYearAiConsultationPage() {
           <Link href="/fortune/2027">{SEASON_YEAR}년 띠별 운세</Link>에서 12띠와 정미년의 합·충 관계, 삼재, 절기별 월건을 무료로
           확인할 수 있습니다. 이 상담은 띠가 아니라 생년월일시 전체 명식에 세운을 겹쳐 봅니다.
         </p>
-        <p>
+        <p suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.lead">
           같은 해라도 사람마다 사주 명식이 다르기 때문에 세운이 만드는 결도 저마다 다릅니다.
           막연히 좋다·나쁘다로 나누기보다, 어느 달에 무리하지 않는 편이 좋고 어느 달에 움직임을
           시작하면 좋은지 구체적인 체크포인트로 정리해 드립니다. 재물, 관계, 커리어처럼 영역별로
           나누어 살피면 같은 해라도 시기에 따라 다르게 대응할 부분이 또렷해집니다.
         </p>
-        <h2>이런 분께 추천합니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.recommended">이런 분께 추천합니다</h2>
         <ul>
-          <li>새해를 앞두고 한 해 전체의 큰 흐름을 미리 가늠해 마음의 준비를 하고 싶을 때</li>
-          <li>이직, 이사, 창업처럼 시기 선택 자체가 중요한 계획을 앞두고 있을 때</li>
-          <li>재물이나 관계에서 특히 조심해야 할 달이 언제인지 미리 알아두고 싶을 때</li>
-          <li>연중에 지나온 반년을 되짚어 보고 남은 달의 방향을 다시 잡고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.plans">새해를 앞두고 한 해 전체의 큰 흐름을 미리 가늠해 마음의 준비를 하고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.change">이직, 이사, 창업처럼 시기 선택 자체가 중요한 계획을 앞두고 있을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.money">재물이나 관계에서 특히 조심해야 할 달이 언제인지 미리 알아두고 싶을 때</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.halfway">연중에 지나온 반년을 되짚어 보고 남은 달의 방향을 다시 잡고 싶을 때</li>
         </ul>
-        <h2>상담은 이렇게 진행됩니다</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.steps">상담은 이렇게 진행됩니다</h2>
         <ol>
-          <li>생년월일을 입력해 사주 명식과 해당 연도의 세운을 함께 세웁니다.</li>
-          <li>재물·관계·커리어별로 한 해 동안의 흐름을 월별 체크포인트로 나눠 확인합니다.</li>
-          <li>지금 가장 궁금한 주제를 중심으로 상담 문장을 정리해 보여 드립니다.</li>
-          <li>필요하면 월별 가이드를 담은 신년 리포트 PDF로도 정리해 볼 수 있습니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.birth">생년월일을 입력해 사주 명식과 해당 연도의 세운을 함께 세웁니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.topics">재물·관계·커리어별로 한 해 동안의 흐름을 월별 체크포인트로 나눠 확인합니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.ask">지금 가장 궁금한 주제를 중심으로 상담 문장을 정리해 보여 드립니다.</li>
+          <li suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.months">필요하면 월별 가이드를 담은 신년 리포트 PDF로도 정리해 볼 수 있습니다.</li>
         </ol>
         <p>
           한 해의 흐름을 미리 안다고 해서 노력 없이 결과가 정해지는 것은 아닙니다. 다만 어느 달에
           힘을 모으고 어느 달에 숨을 고를지 미리 알아두면, 같은 노력도 더 순조로운 시점에 쓸 수
           있습니다.
         </p>
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.new-year-ai-consultation.faq">자주 묻는 질문</h2>
         {newYearFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

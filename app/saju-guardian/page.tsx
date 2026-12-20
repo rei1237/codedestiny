@@ -14,13 +14,13 @@ export default function SajuGuardianPage() {
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
       <ServiceIntroSection label="사주 가디언 소환진 안내">
-        <h2>사주 가디언 소환진 — 일주·월지·시지로 여는 수호 인장</h2>
-        <p>
+        <h2 suppressHydrationWarning data-cd-copy="intro.saju-guardian.title">사주 가디언 소환진 — 일주·월지·시지로 여는 수호 인장</h2>
+        <p suppressHydrationWarning data-cd-copy="intro.saju-guardian.lead">
           사주를 본다는 것은 대개 좋고 나쁨을 듣는 일이 되기 쉽습니다. 사주 가디언은 그 방향을 뒤집어,
           명식에서 나를 지키는 쪽으로 작동하는 힘을 먼저 세웁니다. 생년월일과 생시를 입력하면 일주와 월지,
           시지 세 좌표를 잡고 그 위에 오행의 생극을 얹어 수호 인장 하나를 엽니다.
         </p>
-        <h3>세 좌표가 각각 맡는 자리</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-guardian.coordinates">세 좌표가 각각 맡는 자리</h3>
         <ul>
           <li>
             일주 — 나를 대표하는 축입니다. 천간과 지지가 중심을 지키는 결로 드러나고, 여기에서 수호 인장의
@@ -35,7 +35,7 @@ export default function SajuGuardianPage() {
             가리키므로, 생시를 넣으면 행동 타이밍까지 함께 열립니다.
           </li>
         </ul>
-        <h3>오행 다섯 가지가 수호로 번역되는 방식</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-guardian.elements">오행 다섯 가지가 수호로 번역되는 방식</h3>
         <ul>
           <li>목 — 뻗어 오르는 생장력입니다. 막힌 흐름에 길을 내는 쪽으로 작동하고, 가지를 치듯 우선순위를 줄이는 일이 수호의 핵심이 됩니다.</li>
           <li>화 — 드러남과 설득의 기운입니다. 사람들 앞에서 자기 목소리를 잃지 않게 하되, 중요한 결정은 하룻밤 식힌 뒤 확정하도록 돕습니다.</li>
@@ -43,7 +43,7 @@ export default function SajuGuardianPage() {
           <li>금 — 분별과 완성의 기운입니다. 흐릿한 상황에 선을 긋는 힘을 세우되, 기준이 평가처럼 들리지 않게 순서를 다듬는 것이 함께 필요합니다.</li>
           <li>수 — 통찰과 흐름의 기운입니다. 불안 속에서도 본질을 듣게 하지만, 감이 왔다면 작은 실험으로 물꼬를 터야 행동이 늦어지지 않습니다.</li>
         </ul>
-        <h3>열두 월지가 인장에 실어 주는 배경</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-guardian.months">열두 월지가 인장에 실어 주는 배경</h3>
         <p>
           월지는 태어난 달의 지지입니다. 같은 일주라도 어느 달의 땅 위에 서 있느냐에 따라 인장이 힘을 얻는
           방식이 달라지므로, 리딩은 열두 갈래의 배경을 각각 다른 문장으로 읽습니다.
@@ -62,7 +62,7 @@ export default function SajuGuardianPage() {
           <li>자월 — 수기가 가장 깊어 통찰과 집중이 강합니다. 생각이 깊어질수록 작은 실행으로 물꼬를 텁니다.</li>
           <li>축월 — 겨울의 끝을 저장해 인내와 축적의 힘이 있습니다. 기반을 다질수록 오래 갑니다.</li>
         </ul>
-        <h3>리딩이 닫히는 자리</h3>
+        <h3 suppressHydrationWarning data-cd-copy="intro.saju-guardian.finish">리딩이 닫히는 자리</h3>
         <p>
           명리 리딩은 읽는 순간보다 실행하는 순간에 힘이 생깁니다. 그래서 결과의 마지막은 해석이 아니라
           오늘의 개운 의식입니다. 가까이 둘 색, 정리할 기준, 소리 내어 말할 문장처럼 크기가 작고 경계가

@@ -29,8 +29,8 @@ export default function ServiceNavigation() {
         <img src="/assets/yeongnyangi/original/avatar.webp" width="54" height="44" alt="" loading="lazy" decoding="async" />
       </span>
       <div>
-        <strong>운세보는 고양이 영냥이</strong>
-        <p>달빛 점술방의 안내와 권리 정보를 한곳에 정리했어요.</p>
+        <strong suppressHydrationWarning data-cd-copy="yn.menu.title">운세보는 고양이 영냥이</strong>
+        <p suppressHydrationWarning data-cd-copy="yn.menu.intro">달빛 점술방의 안내와 권리 정보를 한곳에 정리했어요.</p>
       </div>
     </div>
 
@@ -51,7 +51,7 @@ export default function ServiceNavigation() {
 
     <div className="service-navigation__partner">
       <img src="/assets/yeongnyangi/original/ggulggul-fortune.webp" width="512" height="512" alt="" loading="lazy" decoding="async" />
-      <p><strong>꿀꿀운세</strong>와 연결해 둘러볼 수 있지만, 영냥이 상담의 결제와 이용 권리는 별도 기준으로 운영해요.</p>
+      <p><strong suppressHydrationWarning data-cd-copy="yn.menu.brand">꿀꿀운세</strong>와 연결해 둘러볼 수 있지만, 영냥이 상담의 결제와 이용 권리는 별도 기준으로 운영해요.</p>
     </div>
 
     <dl className="service-navigation__business" aria-label="사업자 정보">

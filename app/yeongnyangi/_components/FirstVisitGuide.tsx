@@ -60,20 +60,20 @@ export default function FirstVisitGuide(){
   <div className={styles.bar}><button ref={replay} type="button" onClick={show} aria-label={t('open')}>{t('how')}</button></div>
   <dialog ref={dialog} className={styles.welcome} aria-labelledby="yn-first-title" aria-describedby="yn-first-description" onCancel={event=>{event.preventDefault();dismiss();}}>
    <button className={styles.close} type="button" aria-label={t('close')} onClick={dismiss}><X size={20}/></button>
-   <h2 id="yn-first-title">{t('title')}</h2>
-   <p id="yn-first-description">{t('intro')}</p>
+   <h2 id="yn-first-title" suppressHydrationWarning data-cd-copy="yn.welcome.title">{t('title')}</h2>
+   <p id="yn-first-description" suppressHydrationWarning data-cd-copy="yn.welcome.intro">{t('intro')}</p>
   <div className={styles.story}>
    <nav className={styles.sceneNav} aria-label={t('scenesLabel')}>{scenes.map((item,index)=><button type="button" key={item.id} aria-pressed={scene===index} onClick={()=>setScene(index)}><span>{index+1}</span>{item.label}</button>)}</nav>
    <div className={styles.scene}>
     <GuideArt step={scene}/>
-    <div className={styles.speech} aria-live="polite"><span className={styles.speaker}>{t('title')}</span><h3>{scenes[scene].title}</h3><p>{scenes[scene].speech}</p><button type="button" className={styles.nextScene} onClick={()=>setScene((scene+1)%scenes.length)}>{t(scene===2?'restart':'next')} <ArrowRight size={16}/></button></div>
+    <div className={styles.speech} aria-live="polite"><span className={styles.speaker}>{t('title')}</span><h3 suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Title`}>{scenes[scene].title}</h3><p suppressHydrationWarning data-cd-copy={`yn.welcome.${scenes[scene].id}Speech`}>{scenes[scene].speech}</p><button type="button" className={styles.nextScene} onClick={()=>setScene((scene+1)%scenes.length)}>{t(scene===2?'restart':'next')} <ArrowRight size={16}/></button></div>
    </div>
   </div>
 
   {active&&<div className={styles.body}>
    <ol className={styles.steps} aria-label={t('stepsLabel')}><li aria-current={state.step===1?'step':undefined}>1. {t('profileLabel')}</li><li aria-current={state.step>=2?'step':undefined}>2. {t('concernLabel')}</li><li>3. {t('priceLabel')}</li></ol>
    <h2>{t(selected?'profileReady':'profileQuestion')}</h2>
-   <p>{t('profileHelp')}</p>
+   <p suppressHydrationWarning data-cd-copy="yn.welcome.profileHelp">{t('profileHelp')}</p>
    <ProfilePicker state={profiles} locale={locale} onLogin={()=>{firstVisitLogin('yeongnyangi');loginForCurrentPage();}}/>
    <p className={styles.note}>{t('profileFree')}</p>
    <a className={styles.primary} href="#questions" onClick={()=>{writeFirstVisit('yeongnyangi','active',2);firstVisitEvent('yeongnyangi','step',2);close();}}>{t('chooseConcern')} <ArrowRight size={18}/></a>

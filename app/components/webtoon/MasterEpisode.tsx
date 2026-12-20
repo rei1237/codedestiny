@@ -45,17 +45,17 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
   return <section id={anchor} className={styles.episode} data-episode={id} lang="ko" data-cd-no-trans
     aria-labelledby={anchor + '-title'}>
     <header className={styles.cover}>
-      <Image unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
+      <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
         loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}/>
       <div className={styles.caption}>
-        <Title id={anchor + '-title'}>{episode.name}</Title>
-        <p>{episode.summary}</p>
+        <Title id={anchor + '-title'} suppressHydrationWarning data-cd-copy={`episode.${id}.name`}>{episode.name}</Title>
+        <p suppressHydrationWarning data-cd-copy={`episode.${id}.summary`}>{episode.summary}</p>
         {price && <div className={styles.price}>{price}</div>}
       </div>
     </header>
     <div className={styles.prelude}>
-      <Subtitle>{episode.title}</Subtitle>
-      <p className={styles.question}>“{episode.question}”</p>
+      <Subtitle suppressHydrationWarning data-cd-copy={`episode.${id}.title`}>{episode.title}</Subtitle>
+      <p className={styles.question} suppressHydrationWarning data-cd-copy={`episode.${id}.question`}>“{episode.question}”</p>
       <small>상담을 소개하는 창작 이야기예요.</small>
     </div>
     <EpisodeCuts id={id} chapterLinks={anchor === 'story' && id.startsWith('basic-')} />

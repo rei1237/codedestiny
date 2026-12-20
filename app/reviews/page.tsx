@@ -88,7 +88,7 @@ export default function ReviewsPage() {
       />
       <ReviewsRouteClient />
       <ServiceIntroSection label="사용자 리뷰 정책 안내">
-        <h1>실시간 사용자 리뷰 — 구매 인증 후기 모음</h1>
+        <h1 suppressHydrationWarning data-cd-copy="intro.reviews.title">실시간 사용자 리뷰 — 구매 인증 후기 모음</h1>
         <p>
           이 페이지는 코드데스티니에서 실제로 상담이나 리포트를 이용한 분들이 남긴 후기를 모아 둔
           곳입니다. 운세 서비스는 결과를 받아 보기 전까지 무엇이 나올지 알기 어렵기 때문에, 먼저
@@ -123,7 +123,7 @@ export default function ReviewsPage() {
           등록하는 순간에도 서버가 기록을 다시 확인합니다.
         </p>
 
-        <h2>후기가 공개되기까지</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.reviews.steps">후기가 공개되기까지</h2>
         <ol>
           <li>상품을 결제하거나 이용권으로 이용해 결과를 확인합니다.</li>
           <li>이 페이지의 &quot;리뷰 쓰기&quot;에서 이용한 상품을 고르고 별점과 후기를 남깁니다.</li>
@@ -138,7 +138,7 @@ export default function ReviewsPage() {
           낮은 평점의 후기도 그대로 공개합니다.
         </p>
 
-        <h2>평점을 읽는 법</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.reviews.ratings">평점을 읽는 법</h2>
         <p>
           평균 평점은 공개 승인된 후기만으로 계산합니다. 검수 대기 중이거나 반려된 후기는 평균에도,
           총 개수에도 반영되지 않습니다. 상품별 평점을 볼 때는 평균값과 함께 후기 개수를 같이 보시길
@@ -150,7 +150,7 @@ export default function ReviewsPage() {
           추천합니다. 어떤 점이 기대와 달랐는지가 가장 먼저 보이기 때문입니다.
         </p>
 
-        <h2>자주 묻는 질문</h2>
+        <h2 suppressHydrationWarning data-cd-copy="intro.reviews.faq">자주 묻는 질문</h2>
         {reviewsFaqItems.map((item) => (
           <div key={item.question}>
             <h3>{item.question}</h3>

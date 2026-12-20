@@ -31,7 +31,7 @@ export default function YeongnyangiBottomDock({ active, onSection }: DockProps) 
           event.preventDefault();
           onSection(section);
         } : undefined}
-      >{figure}<span>{item.text}</span></a>;
+      >{figure}<span suppressHydrationWarning data-cd-copy={`yn.nav.${item.id}`}>{item.text}</span></a>;
     })}
   </nav>;
 }
