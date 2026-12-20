@@ -35,5 +35,20 @@ test('slow pace takes 210 seconds and scales every cue and quiet interval withou
  let s={...initialGuide(),status:'running'};for(let n=0;n<839;n++)s=advanceGuide(s,250,'slow');
  assert.equal(s.status,'running');assert.equal(s.elapsed,209750);s=advanceGuide(s,250,'slow');assert.deepEqual(s,{status:'complete',elapsed:210000});
  for(const start of GUIDE_CUE_STARTS){assert.equal(guideCueAt(start*1.4,'slow').quiet,false);assert.equal(guideCueAt((start+12000)*1.4,'slow').quiet,true);}
- const source=read('app/moonlit-lotus/_components/MeditationGuide.tsx');assert.equal((source.match(/setInterval\(/g)||[]).length,1);assert.ok(source.includes("disabled={running||state.status==='paused'}"));
+ const source=read('app/moonlit-lotus/_components/MeditationGuide.tsx');assert.equal((source.match(/setInterval\(/g)||[]).length,1);assert.ok(source.includes('!hidden&&!inProgress&&'));
+});
+
+test('the first visit and return menu both offer meditation, music and the original garden actions',async()=>{
+ const {createElement}=await import('react');
+ const {renderToStaticMarkup}=await import('react-dom/server');
+ const {createRequire}=await import('node:module');
+ const require=createRequire(import.meta.url);
+ const module={exports:{}};
+ const source=read('app/moonlit-lotus/_components/FeatureMenu.tsx');
+ const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}});
+ new Function('require','exports',outputText)(id=>id.endsWith('.css')?{default:{}}:require(id),module.exports);
+ for(const tour of ['enter',null]){
+  const html=renderToStaticMarkup(createElement(module.exports.default,{tour,greeting:'마당'}));
+  for(const id of ['meditation','music','prayer','bow','beads','records'])assert.ok(html.includes('data-moonlit-feature="'+id+'"'));
+ }
 });

@@ -1,11 +1,11 @@
 .menu {
- grid-area:dock; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center;
+ grid-area:dock; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center;
  padding:8px 14px max(12px,env(safe-area-inset-bottom)); gap:6px; margin:auto; width:min(100%,470px); text-align:center;
 }
 .menu p { grid-column:1/-1; margin:0 0 4px; font:500 18px/1.45 var(--ml-display); color:var(--ml-ink); word-break:keep-all; }
 .menu button:is(.item,.start,.skip) { display:flex; align-items:center; justify-content:center; gap:5px; min-height:50px; font-size:16px; padding:4px; letter-spacing:-.03em; border:0; box-shadow:none; background:none; color:var(--ml-ink); }
 .menu button::before { content:none; }
-.menu button.start { grid-column:1/-1; color:white; font-size:19px; font-weight:700; background:linear-gradient(110deg,#8a3453,#a54259); border:1px solid #862c4e; box-shadow:0 3px 8px #75294226; min-height:56px; border-radius:20px; }
+.menu button.start { grid-column:span 2; color:white; font-size:19px; font-weight:700; background:linear-gradient(110deg,#8a3453,#a54259); border:1px solid #862c4e; box-shadow:0 3px 8px #75294226; min-height:56px; border-radius:20px; }
 .menu button.start:hover { background:#702644; color:white; }
 .menu button span { display:block; width:40px; height:40px; background:center/contain no-repeat; flex-shrink:0; }
 .menu button.item { flex-direction:column; gap:0; border-radius:15px; }
@@ -14,9 +14,9 @@
 .lesson .start { flex:1; }
 .menu button.skip { font-size:15px; color:#754557; }
 @media(min-width:960px) {
- .menu { width:min(100%,730px); grid-template-columns:1.35fr 1fr 1.1fr 1fr; padding:12px 16px 16px; }
+ .menu { width:min(100%,900px); grid-template-columns:1.4fr 1.4fr repeat(4,1fr); padding:12px 16px 16px; }
  .menu button.start { grid-column:auto; }
- .menu button.item { flex-direction:row; gap:6px; }
+ .menu button.item { flex-direction:column; gap:2px; }
  .lesson { width:min(100%,420px); margin:auto; }
 }
 @media(max-height:670px) {
@@ -25,9 +25,19 @@
  .menu button span { width:29px; height:29px; }
  .menu p { font-size:16px; margin:0; }
 }
-@media(orientation:landscape) and (max-height:550px) {
- .menu { grid-template-columns:1fr; padding:6px; align-self:center; }
- .menu button.item { flex-direction:row; }
- .lesson { flex-direction:column; gap:0; }
- .lesson button.start { width:100%; font-size:16px; }
+
+
+.menu button[data-activity=meditation] { background:linear-gradient(110deg,#21594e,#377564); border-color:#286353; box-shadow:0 3px 8px #15463825; }
+.menu button[data-activity=meditation]:hover { background:#164b42; }
+.menu .item svg { color:#91435f; height:40px; }
+.lesson[data-intro=true] { justify-content:center; gap:12px; }
+.lesson[data-intro=true] button.start { flex:none; width:auto; font-size:16px; min-height:48px; color:var(--ml-rose); background:none; border:none; box-shadow:none; }
+.lesson[data-intro=true] button:hover { text-decoration:underline; }
+@media(max-height:670px){.menu .item svg {height:29px;}}
+@media(orientation:landscape) and (max-height:600px){
+ .menu { grid-template-columns:1fr 1fr; max-height:100%; overflow:auto; padding:6px; align-self:center; }
+ .menu button.item { padding:0; }
+ .menu button.item span,.menu button.item svg { display:none; }
+ .lesson { flex-wrap:wrap; gap:0; justify-content:center; }
+ .lesson button.start { min-width:100%; font-size:16px; }
 }

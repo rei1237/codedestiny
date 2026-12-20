@@ -54,6 +54,16 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
  const switchAccount=async (id,first=false)=>{await Promise.all([page.waitForEvent('load'),page.getByLabel('모의 계정',{exact:true}).selectOption(id)]);await signIn();await enter(first);await feature('records');};
  try{
   await enter(true);
+  await feature('meditation');
+  await button('명상 시작').click();
+  await button('일시정지').click();
+  const guide=page.locator('[data-guide-status="paused"] progress');
+  const elapsed=await guide.getAttribute('value');
+  const music=page.locator('summary').filter({hasText:'명상 음악 고르기'});
+  await music.click();await button('다음 곡').click();await music.click();
+  assert.equal(await guide.getAttribute('value'),elapsed);
+  await button('이어서 하기').click();await button('여기까지').click();
+  await button('명상 마치기').click();
   await feature('beads');await button('한 알 넘기기').click();
   await page.locator('output').getByText('1',{exact:true}).waitFor();
   await extra('이용 방법');await page.getByRole('link',{name:'호흡부터 시작하는 참배'}).click();

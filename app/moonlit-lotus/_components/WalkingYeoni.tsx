@@ -28,8 +28,8 @@ export default function WalkingYeoni({journey,x,y,onCross,onDone,kind,look,image
   return()=>{alive=false;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',visibility);};
  },[WALK,token]);
  const moving=!!journey&&motion.token===token,progress=motion.progress,entering=progress>=.5,t=entering?(progress-.5)*2:progress*2;
- const distance=t*t*(3-2*t),fromX=journey?.from==='hall'?50:46,fromY=journey?.from==='hall'?86:82,toX=journey?.to==='hall'?50:46,toY=journey?.to==='hall'?86:82;
- const left=moving?entering?78+(toX-78)*distance:fromX+(78-fromX)*distance:x,top=moving?fromY+(toY-fromY)*(progress*progress*(3-2*progress)):y;
+ const distance=t*t*(3-2*t),fromX=50,fromY=journey?.from==='hall'?86:82,toX=50,toY=y;
+ const left=moving?entering?78+(toX-78)*distance:fromX+(78-fromX)*distance:x,top=moving?(entering?fromY+(toY-fromY)*distance:fromY):y;
  const frame=drawing.offset+Math.floor(distance*drawing.frames*2)%drawing.frames;
- return <div className={styles.character} data-photo-character data-walking={moving||undefined} style={{left:left+'%',top:top+'%'}}>{children(moving?{url:WALK,frame,rows:drawing.rows}:null)}</div>;
+ return <div className={styles.character} data-photo-character data-walking={moving||undefined} style={{left:left+'%',top:top+'%',opacity:moving?Math.min(1,Math.abs(progress-.5)*10):1}}>{children(moving?{url:WALK,frame,rows:drawing.rows}:null)}</div>;
 }

@@ -16,6 +16,7 @@ function Koi(){
 
 function AltarLights(){
  return <>
+  <i className={styles.halo}/><i className={styles.reflection}/>
   <i className={styles.flame}/><i className={styles.flameRight}/>
   <svg className={styles.incense} viewBox="0 0 24 80" focusable="false">
    <path d="M12 80V65" stroke="#865446" strokeWidth="1.6"/>

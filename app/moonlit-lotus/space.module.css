@@ -46,10 +46,10 @@
 .sceneTools summary,.bowOptions summary { min-height:44px; cursor:pointer; padding:10px 0; color:var(--ml-gold); }
 .sceneTools>div { display:flex; flex-wrap:wrap; gap:8px; }
 .page .worldViewport[tabindex] { height:100%; width:100%; overflow:clip; display:grid; place-items:center; background:var(--ml-soft); container-type:size; touch-action:pan-y pinch-zoom; }
-.world { position:relative; width:min(100%,150cqh); aspect-ratio:3/2; isolation:isolate; background:var(--ml-soft); }
-.sceneryPicture { position:absolute; inset:0; animation:scene-arrive 180ms ease-out; }
+.world { position:relative; width:min(100%,150cqh); aspect-ratio:3/2; isolation:isolate; overflow:hidden; background:var(--ml-soft); }
+.sceneryPicture { position:absolute; inset:0; animation:scene-arrive 820ms cubic-bezier(.18,.72,.3,1); }
 .world[data-reduced=true] .sceneryPicture { animation:none; }
-@keyframes scene-arrive { from { filter:brightness(.94); } to { filter:brightness(1); } }
+@keyframes scene-arrive { from { opacity:.55; transform:scale(1.035); } to { opacity:1; transform:scale(1); } }
 .scenery { display:block; width:100%; height:100%; object-fit:contain; user-select:none; }
 .character { position:absolute; width:var(--ml-character-width,27%); aspect-ratio:1; transform:translate(-50%,-92.1875%); z-index:10; pointer-events:none; }
 
@@ -188,10 +188,13 @@
 .welcome { margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--ml-line); }
 .invitation { padding:22px 0; }
 .invitation button { display:block; margin-top:12px; width:100%; }
-.breath { width:176px; height:176px; max-width:100%; margin:30px auto; border-radius:50% 50% 46% 46%; display:grid; place-content:center; justify-items:center; gap:8px; text-align:center; font:400 1.2rem/1.6 var(--ml-display); background:var(--ml-paper); border:2px solid var(--ml-accent); box-shadow:inset 0 0 0 8px var(--ml-soft),0 8px 28px var(--ml-night-shadow); }
-.breath svg { color:var(--ml-accent); }
-.breath[data-moving=true] { animation:breathe 6s ease-in-out infinite; }
-@keyframes breathe { 50% { transform:scale(1.07); } }
+.guideMusic { margin-top:14px; border-block:1px solid var(--ml-line); }
+.guideMusic summary { display:flex; align-items:center; gap:10px; color:var(--ml-jade); font-weight:600; cursor:pointer; list-style:none; }
+.guideMusic summary::-webkit-details-marker { display:none; }
+.guideMusic summary svg:last-child { margin-left:auto; }
+.guideMusic[open] summary svg:last-child { transform:rotate(90deg); }
+.guideMusic .music { padding-inline:0; }
+.panel[data-activity=meditation] .row button { font-size:16px; padding-inline:8px; }
 .musicPanel { display:flex; flex-direction:column; border:1px solid var(--ml-gold-line); border-radius:20px; background:var(--ml-surface); overflow:hidden; }
 .musicPanel .panel { height:auto; flex-shrink:0; border:0; border-radius:0; }
 .musicPanel .panelBody { display:none; }
@@ -337,12 +340,12 @@
 .lengths>button { width:100%; }
 .lengths>div { display:flex; gap:8px; margin-top:8px; }
 .lengths>div button { flex:1; }
-.page[data-bowing=true] .bowOptions:not([open]) { display:none; }
+
 .page[data-garden] .panel[data-activity=bow] { --ml-accent:#893851; }
 @media(max-width:900px) and (min-height:601px), (orientation:portrait) and (max-width:900px) {
  .page[data-garden] .side { width:auto; height:min(66dvh,660px); }
  .page[data-panel=bow] .side { height:clamp(294px,39dvh,400px); }
- .page[data-panel=bow][data-in-session=true] .side { height:clamp(225px,30dvh,279px); }
+ .page[data-panel=bow][data-in-session=true] .side { height:clamp(238px,31dvh,279px); }
  .page[data-garden] .panelBody { padding-inline:14px; }
  .page[data-garden] .viewControls { align-self:end; bottom:16%; }
  .page[data-garden] .viewControls button[data-front] { bottom:0; }
@@ -358,7 +361,7 @@
  .page[data-garden] .placePicker h1 { font-size:14px; }
  .page[data-garden] .placePicker select { font-size:13px; max-width:82px; padding-inline:0; }
 }
-@media(orientation:landscape) and (max-height:550px) {
+@media(orientation:landscape) and (max-height:600px) {
  .page[data-panel-open=false][data-immersive=false] .experience { grid-template-columns:minmax(0,1fr) 200px; grid-template-areas:'scene dock' 'message dock'; grid-template-rows:minmax(0,1fr) auto; }
  .page[data-garden] .side { width:min(55vw,390px); }
  .page[data-panel=bow] .panel { overflow:auto; }
@@ -375,4 +378,26 @@
 @media(max-height:420px) and (orientation:landscape){
  .page[data-garden] .experience { overflow:auto; }
  .page[data-garden] .viewControls { align-self:end; bottom:8%; }
+}
+
+/* Keep the altar and kneeling cushion in the same frame. */
+.page[data-panel=bow] .world[data-scene=hall][data-view=front]::after {
+ content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
+ background:radial-gradient(ellipse at 50% 42%,transparent 33%,#4b1a3824 76%,#2f112d60);
+}
+.petals[data-offering=true] {
+ width:9%; height:auto; aspect-ratio:1; left:45.5%; top:52%;
+ background:radial-gradient(closest-side,#fff3b5c9,transparent),url('/assets/moonlit-lotus/lotus-action.webp') center/contain no-repeat;
+ animation:offering 2.1s ease-out both;
+}
+@keyframes offering {
+ 0% { opacity:0; transform:translateY(32%) scale(.6); }
+ 28% { opacity:1; }
+ 100% { opacity:0; transform:translateY(-132%) scale(1.16); }
+}
+@media(max-width:700px) and (orientation:portrait) {
+ .page[data-panel=bow] .world[data-scene=hall][data-view=front] {
+  position:absolute; width:min(114%,106cqh); top:0; left:50%; transform:translateX(-50%);
+ }
+ .petals[data-offering=true] { top:39%; width:12%; left:44%; }
 }

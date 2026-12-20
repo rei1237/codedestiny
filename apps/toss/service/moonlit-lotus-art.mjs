@@ -9,7 +9,7 @@ const sourcePrefix='/assets/moonlit-lotus/';
 const web='https://code-destiny.com'+sourcePrefix;
 const originalTracks=fileURLToPath(new URL('../../../app/diary/_lib/meditation-tracks.ts',import.meta.url)).replaceAll('\\','/');
 const localTracks='\0toss-lotus-preview-tracks';
-const directories=['companions-rear-v1','companions-v2','zodiac-v1','unique-v1','photo-v1','views-v1','space-v1','ritual-v1','stickers-v1','story-v1','yeoni/2d-v1','yeoni/2d-v2','yeoni/rear-v3'];
+const directories=['companions-rear-v1','companions-v2','zodiac-v1','unique-v1','photo-v1','views-v1','space-v1','ritual-v1','stickers-v1','story-v1','yeoni/2d-v1','yeoni/2d-v2','yeoni/rear-v3','yeoni/bow-v1'];
 
 export async function listLotusArt(){
  const files=['lotus-action.webp','bow-action.webp','beads-action.webp','records-action.webp'];
@@ -29,7 +29,7 @@ export async function lotusPreviewBytes(name){
  const scene=/^(views-v1|space-v1|story-v1)\//.test(name)||/^ritual-v1\/(gate|bell)-/.test(name);
  const single=name.startsWith('photo-v1/')||name.includes('still');
  // Preserve sheet proportions and frame coordinates for each original drawing.
- const width=scene?352:single?120:224;
+ const width=name.startsWith('yeoni/bow-v1/')?320:scene?352:single?120:224;
  return sharp(path).resize({width,withoutEnlargement:true}).webp({quality:45,alphaQuality:65,effort:4}).toBuffer();
 }
 export default function moonlitLotusArt(){
@@ -57,6 +57,7 @@ export default function moonlitLotusArt(){
     code=code.replace('<ReadingComic id="moonlit"', '<ReadingComic artRoot="https://code-destiny.com/images/story-comics" id="moonlit"');
    }
    if(offline){
+    code=code.replaceAll(prefix+'audio-v3/moonwish.mp3','/__room-art/sound.wav?lotus=lantern');
     code=code.replaceAll(prefix+'audio-v2/moktak-chant.mp3','/__room-art/sound.wav?lotus=moktak');
     code=code.replace(/\/__lotus-art\/audio-v(?:1|3)\/(mokugyo|bell|windchime|ignite|lantern)\.mp3/g,'/__room-art/sound.wav?lotus=$1');
     if(id.replaceAll('\\','/').includes('/story/'))code=code.replaceAll('-1024.webp','-640.webp');
