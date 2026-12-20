@@ -34,17 +34,17 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
   try {
     for (const width of [360,390,768,1440]) {
       const page=await browser.newPage({viewport:{width,height:930}});
-      page.setDefaultTimeout(6500);
+      page.setDefaultTimeout(12000);
       const unexpected=[],requests=[],errors=[];
       let access=401, failed=0;
       const row={version:"isolated-v1",id:"pay:demo",customer:"회원 · 0000",orderId:"DEMO-0001",master:"윤달",service:"인생의 책",
         paidAt:"2026-12-20T03:00:00.000Z",amount:null,method:"단건 결제",payment:"결제 완료",generation:"생성 완료",
         storage:"저장 완료",access:"열람 가능",viewed:"열람 여부 미확인",review:"미검수",issues:["결과 연결 누락"],
-        resultId:"demo",product:"life-book"};
-      const detail={...row,input:[],options:[],notes:[],timeline:[],checks:[{title:"첫 장",status:"정상",issues:[]}],
-        chapters:[{title:"첫 장",paragraphs:["[가림]님의 상담을 시작합니다.","약속을 잡고 나서 그날의 일정을 한 번 더 확인하는 편인가요? 계획을 세밀하게 다듬을수록 마음이 편안해질 수 있어요. 이번 주에는 일정 사이에 잠깐의 여유도 남겨 보세요."]}],
+        resultId:"demo",product:"life-book",source:"life-book"};
+      const detail={...row,canMarkReviewed:false,canMarkRecovered:false,input:[],options:[],notes:[],timeline:[],checks:[{title:"첫 장",status:"정상",issues:[]}],
+        chapters:[{title:"첫 장",paragraphs:["[가림]님의 상담을 시작합니다.","약속을 잡고 나서 그날의 일정을 한 번 더 확인하는 편인가요? 계획을 세밀하게 다듬을수록 마음이 편안해질 수 있어요. 이번 주에는 일정 사이에 **잠깐의 여유**도 남겨 보세요."]}],
         actions:[{id:"link",label:"결과 연결 복구",impact:"구매 당시 상담 신청에 같은 계정의 저장 결과 번호를 연결합니다. 본문과 결제 내역은 유지됩니다."}],
-        customerUrl:"https://example.invalid/reading",mailPreview:"상담 결과를 다시 확인하실 수 있어요. 구매하신 계정으로 로그인한 뒤 아래 링크를 열어 주세요.\n\nhttps://example.invalid/reading",sendAllowed:false};
+        customerUrl:"https://code-destiny.com/records/view/?source=life-book&id=demo",mailPreview:"상담 결과를 다시 확인하실 수 있어요. 구매하신 계정으로 로그인한 뒤 아래 링크를 열어 주세요.\n\nhttps://code-destiny.com/records/view/?source=life-book&id=demo",sendAllowed:false};
       page.on("pageerror",e=>errors.push(e.message));
       await page.route("**/*",route=>{
         const req=route.request(), url=new URL(req.url());
@@ -52,8 +52,8 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         if(url.origin==="http://localhost"){
           if(["/admin/result-review/","/admin/login/","/admin/settings/"].includes(pathname)) return route.fulfill({contentType:"text/html",body:
             '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body><div id="app"></div><script src="/bundle.js"></script></body></html>'});
-          if(pathname==="/images/master-profiles/avatars/yun-life-book.webp") return route.fulfill({
-            contentType:"image/webp",body:fs.readFileSync("public/images/master-profiles/avatars/yun-life-book.webp")});
+          if(/^\/images\/(?:service-introductions|master-profiles\/avatars|home\/illustrated)\/[a-z0-9-]+\.webp$/.test(pathname)) return route.fulfill({
+            contentType:"image/webp",body:fs.readFileSync("public"+pathname)});
           if(pathname==="/api/admin/entry/password" && req.method()==="POST") {
             access=200;
             return route.fulfill({json:{adminToken:"x".repeat(20)+"."+"a".repeat(64)}});
@@ -73,14 +73,23 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
                 counts:{paid:1,completed:1,available:1,failed:0,missing:0,reviewed:0,pending:1,generating:0,delayed:0,recover:1}}});
             }
             if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") return route.fulfill({json:detail});
-            if(["review","recover","notify"].includes(action))assert.equal(body?.version,row.version);
+            if(["review","recover","notify"].includes(action))assert.equal(body?.version,detail.version);
             if(action==="review" && body?.id===row.id){
+              if(body.note==="다른 검수자가 변경") {
+                detail.version+="-newer";
+                return route.fulfill({status:409,json:{}});
+              }
+              if(body.note==="입력 거부 예시") return route.fulfill({status:400,json:{}});
               detail.review=body.status;
+              detail.version+="-review";
+              detail.sendAllowed=body.status==="복구 완료" && detail.canMarkRecovered;
               detail.notes.push({at:row.paidAt,text:body.note});
               return route.fulfill({json:{ok:true}});
             }
             if(action==="recover" && body?.confirm && body.action==="link"){
-              detail.actions=[];detail.sendAllowed=true;detail.issues=[];detail.review="복구 완료";
+              detail.version+="-recovered";
+              detail.actions=[];detail.issues=[];detail.review="추가 확인 필요";
+              detail.canMarkReviewed=true; detail.canMarkRecovered=true;
               return route.fulfill({json:{ok:true}});
             }
           }
@@ -137,11 +146,46 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         assert.ok(frame);
         await frame.getByText("[가림]님의 상담을 시작합니다.").waitFor();
         assert.ok(!await page.evaluate(()=>document.body.innerText.includes("상담을 시작합니다.")));
+        await frame.locator('[data-reading-appearance="lifeBook"] strong').waitFor();
+        assert.equal(await frame.locator("script,a,form").count(),0);
+        assert.equal(await frame.locator('[data-consultation-illustration="lifeBook"]').count(),1);
+        assert.ok(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         await capture("reading");
+        if (width===390) {
+          const formats={"love-secret":"love","new-year":"newYear",karma:"karma",astrology:"astrology",vedic:"vedic",ziwei:"ziwei","sukuyo-compat":"sukuyo"};
+          for (const [source,appearance] of Object.entries(formats)) {
+            detail.product=null;
+            detail.source=source;
+            const wait=page.waitForEvent("framenavigated",{predicate:f=>f.url()==="about:srcdoc"});
+            await click("복구 상태 다시 확인");
+            const rendered=await wait;
+            assert.equal(await rendered.locator("[data-reading-appearance] strong").textContent(),"잠깐의 여유");
+            assert.equal(await rendered.locator("[data-reading-appearance]").getAttribute("data-reading-appearance"),appearance);
+            assert.equal(await rendered.locator("script,a,form").count(),0);
+            assert.ok(await rendered.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),source);
+          }
+          detail.product=row.product;
+          detail.source=row.source;
+        }
         await click("챕터별 검수");
         await page.getByText("전체 1개 항목 중 1개 정상").waitFor();
+        const chapter=page.waitForEvent("framenavigated",{predicate:f=>f.url()==="about:srcdoc"});
+        await page.getByText("이 장 읽기").click();
+        assert.equal(await (await chapter).locator("h2").textContent(),"첫 장");
         await click("검수 상태와 메모 남기기");
         await capture("notes");
+        assert.ok(await page.getByRole("option",{name:"복구 완료",exact:true}).evaluate(el=>el.disabled));
+        assert.ok(await page.getByRole("option",{name:"검수 완료",exact:true}).evaluate(el=>el.disabled));
+        await page.getByLabel("검수 상태").selectOption("추가 확인 필요");
+        await page.getByRole("textbox").fill("입력 거부 예시");
+        await click("검수 내용 저장");
+        await page.getByText(/메모에서 개인정보와 링크/).waitFor();
+        assert.equal(await page.getByRole("textbox").inputValue(),"입력 거부 예시");
+        await page.getByRole("textbox").fill("다른 검수자가 변경");
+        await click("검수 내용 저장");
+        await page.getByText(/처리 상태가 변경되었습니다/).waitFor();
+        assert.ok(await page.getByRole("button",{name:"검수 내용 저장"}).isDisabled());
+        await click("상태 다시 확인");
         await page.getByLabel("검수 상태").selectOption("추가 확인 필요");
         await page.getByRole("textbox").fill("보관함 연결 확인");
         await click("검수 내용 저장");
@@ -153,16 +197,47 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await capture("confirmation");
         await click("결과 연결 복구 확인");
         await page.getByText("현재 실행할 수 있는 복구 작업이 없습니다.").waitFor();
+        assert.equal(await page.getByRole("button",{name:"안내 이메일 발송"}).count(),0);
+        await click("저장된 결과 다시 읽기");
+        await page.getByText(/고객에게 제공된 장/).waitFor();
+        await click("관리자 메모");
+        await page.getByLabel("검수 상태").selectOption("복구 완료");
+        await click("검수 내용 저장");
+        await click("고객 안내 확인");
         await capture("notice");
         await click("안내 이메일 발송");
         await capture("notify");
         await click("취소");
+        detail.customerUrl="https://code-destiny.com/admin/result-review/";
+        detail.reason="privacy";
+        await click("복구 상태 다시 확인");
+        await page.getByText(/고객용 열람 경로를 확인할 수 없어/).waitFor();
+        assert.equal(await page.getByRole("button",{name:"안내 이메일 발송"}).count(),0);
+        await click("고객 화면으로 보기");
+        await page.getByText(/개인정보를 안전하게 가릴 수 없어/).waitFor();
+        assert.equal(page.frames().filter(f=>f.url()==="about:srcdoc").length,0);
         await click("구매 목록으로");
         await page.getByRole("button",{name:/상세보기/}).waitFor();
         assert.ok(await page.getByRole("button",{name:/상세보기/}).evaluate(el=>el===document.activeElement));
-        assert.deepEqual(requests.filter(r=>!["search","purchase"].includes(r.action)).map(r=>r.action),["review","recover"]);
+        assert.deepEqual(requests.filter(r=>!["search","purchase"].includes(r.action)).map(r=>r.action),["review","review","review","recover","review"]);
+        failed=401;
+        await click("검색하기");
+        await page.getByText("로그인 시간이 만료되었습니다. 다시 로그인해 주세요.").waitFor();
+        assert.equal(await page.getByRole("searchbox").count(),0);
+        failed=0;
+        await click("다시 시도");
+        await page.getByRole("button",{name:/상세보기/}).waitFor();
+        assert.equal(await page.getByRole("searchbox").inputValue(),"");
         for (const name of ["settings","login"]) {
-          await page.goto("http://localhost/admin/"+name+"/"+(name==="login" ? "?next=/admin/result-review/" : ""));
+          if(name==="settings") await page.goto("http://localhost/admin/settings/");
+          else {
+            access=401;
+            await page.goto("http://localhost/admin/result-review/?id=synthetic-private-id");
+            await click("다시 로그인");
+            await page.waitForURL(url=>url.pathname==="/admin/login/");
+            assert.equal(new URL(page.url()).searchParams.get("next"),"/admin/result-review/");
+            assert.ok(!page.url().includes("synthetic-private-id"));
+          }
           await page.addStyleTag({content:styles});
           await page.getByRole("heading",{name:name==="settings" ? "관리자 설정" : "관리자 로그인"}).waitFor();
           await capture(name);

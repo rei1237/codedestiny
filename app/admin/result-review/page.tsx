@@ -28,7 +28,7 @@ function Reader({item,close}:{item:Item;close:()=>void}) {
       {value.model && <p className="break-words">결과에 기록된 모델 {value.model}</p>}
       {value.chapterRetries != null && <p>기록된 챕터 재시도 {value.chapterRetries}회</p>}
       <p>{[value.evidence.saved && "저장 완료",value.evidence.library && "고객 보관함 제공",value.evidence.mail && "안내 메일 발송 확인",value.evidence.viewed && "고객 열람 확인"].filter(Boolean).join(" · ")}</p>
-      {value.chapters ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
+      {!value.reason && value.chapters?.length ? <PrivateReading chapters={value.chapters}/> : <p role="status">{value.reason === "privacy" ? "이 기록은 식별정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "검수할 수 있는 형식의 최종 본문이 보관되어 있지 않습니다."}</p>}
     </>}
   </section>;
 }

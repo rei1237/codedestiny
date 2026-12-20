@@ -7,14 +7,14 @@ export type Purchase = {
   id:string; orderId:string; customer:string; service:string; featureKey:string;
   master:string; paidAt:string|null; amount:number|null; method:string;
   payment:string; generation:string; storage:string; access:string; viewed:string;
-  review:string; issues:string[]; resultId:string|null; product:string|null;
+  review:string; issues:string[]; resultId:string|null; product:string|null; source?:string|null;
 };
 export type SearchPage = {
   items:Purchase[]; next:string|null; counts:Record<string,number>;
   services:string[]; masters:string[]; truncated:boolean;
 };
 export type Statement = Purchase & {
-  version:string;
+  version:string; canMarkReviewed:boolean; canMarkRecovered:boolean;
   chapters:Chapter[]|null; reason?:string;
   checks:{title:string;status:string;issues:string[]}[];
   timeline:{at:string;action:string}[]; notes:{at:string;text:string}[];

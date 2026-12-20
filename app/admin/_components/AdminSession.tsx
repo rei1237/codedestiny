@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
-import { AdminApiError, adminFetchResponse, redirectToAdminLogin } from "../_lib/admin-api";
+import { AdminApiError, adminFetchResponse, clearAdminToken, redirectToAdminLogin } from "../_lib/admin-api";
 import { adminButton } from "./ui";
 
 export type Session = { ok: true; userId: string | null; permissions: string[] };
@@ -38,6 +38,15 @@ export function AdminRequestError({ status, retry, review = false, mutation = fa
     409: "처리 상태가 변경되었습니다. 최신 상태를 확인해 주세요.",
     429: "요청이 많습니다. 잠시 후 다시 시도해 주세요.",
   };
+  function signIn() {
+    if (!review) return redirectToAdminLogin();
+    // Never forward an order, result identifier or search term in the login URL.
+    clearAdminToken();
+    const page = "/admin/result-review/";
+    const next = location.pathname.replace(/\/$/,"") === page+"recovery"
+      ? page+"recovery/" : page+(new URLSearchParams(location.search).get("view")==="saved" ? "?view=saved" : "");
+    location.assign("/admin/login/?next="+encodeURIComponent(next));
+  }
   async function copyInfo() {
     try {
       await navigator.clipboard.writeText(JSON.stringify({
@@ -51,7 +60,7 @@ export function AdminRequestError({ status, retry, review = false, mutation = fa
     {status === 403 && <p>이전 로그인 정보가 남아 있다면 관리자 계정으로 다시 로그인해 주세요.</p>}
     {mutation && <p>중복 처리를 막으려면 먼저 처리 이력을 확인해 주세요.</p>}
     <div className="flex flex-wrap gap-2">
-      {[401,403].includes(status) && <button className={adminButton("primary")} onClick={redirectToAdminLogin}>다시 로그인</button>}
+      {[401,403].includes(status) && <button className={adminButton("primary")} onClick={signIn}>다시 로그인</button>}
       <button className={adminButton()} onClick={retry}>{mutation ? "상태 다시 확인" : "다시 시도"}</button>
       <button className={adminButton()} onClick={()=>location.assign("/admin/")}>관리자 홈으로 이동</button>
       <button className={adminButton()} onClick={copyInfo}>오류 정보 복사</button>

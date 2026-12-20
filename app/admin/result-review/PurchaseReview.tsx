@@ -87,6 +87,7 @@ export default function PurchaseReview({recovery=false}:{recovery?:boolean}) {
     </button>;
   }
   if (selected) return <PurchaseDetail showIssue={showIssue} key={selected} id={selected} close={()=>{select("");retry();}}/>;
+  if (error===401 || error===403) return <AdminRequestError status={error} review retry={()=>apply(initial)}/>;
   return <main className="cd-review mx-auto max-w-7xl space-y-5 p-4 md:p-7" data-private data-clarity-mask="true">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold">{recovery ? "생성 실패 및 복구 관리" : "상담 결과 검수함"}</h1>

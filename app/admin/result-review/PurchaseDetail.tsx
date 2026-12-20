@@ -12,7 +12,7 @@ const statuses = ["미검수","검수 중","검수 완료","추가 확인 필요
 type Change = {type:"recover"|"notify"; label:string; impact:string; action?:string};
 
 function Reading({row,preview}:{row:Statement;preview:boolean}) {
-  if (!row.chapters?.length) return <p role="status">
+  if (row.reason || !row.chapters?.length) return <p role="status">
     {row.reason==="privacy" ? "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." : "안전하게 열람할 수 있는 저장 본문이 없습니다. 생성 상태를 확인해 주세요."}
   </p>;
   return <>
@@ -20,14 +20,38 @@ function Reading({row,preview}:{row:Statement;preview:boolean}) {
       {preview ? "고객에게 제공된 장 순서와 본문을 표시합니다. 개인정보는 가리고, 저장된 본문에 없는 도표와 이미지는 생략합니다." :
         "개인정보를 가린 저장 본문입니다."}
     </p>
-    <PrivateReading key={String(preview)} chapters={row.chapters} product={preview ? row.product || "" : ""}
+    <PrivateReading key={String(preview)} chapters={row.chapters} product={preview ? row.product || row.source || "" : ""}
       title={preview ? serviceTitle(row) : ""}/>
   </>;
+}
+
+// Only the two authenticated customer readers may be copied or sent. Never link to an admin detail.
+function safeNotice(row:Statement) {
+  if (row.access!=="열람 가능" || !row.customerUrl) return false;
+  try {
+    const url = new URL(row.customerUrl);
+    const yn = row.source==="yn" || row.product?.startsWith("yn-");
+    if (url.origin!=="https://code-destiny.com" || url.username || url.password || url.hash ||
+        url.pathname!==(yn ? "/yeongnyangi/result/" : "/records/view/") || !url.searchParams.get("id") ||
+        [...url.searchParams].length!==(yn ? 1 : 2) || (!yn && (!row.source || url.searchParams.get("source")!==row.source))) return false;
+    const links = row.mailPreview?.match(/https?:\/\/\S+/gi) || [];
+    return !row.mailPreview || (links.length===1 && links[0]===url.href && !/\/admin\b/i.test(row.mailPreview));
+  } catch { return false; }
+}
+
+function allowed(row:Statement,status:string) {
+  if (!row.version || !statuses.includes(status)) return false;
+  if (status==="검수 완료" || status==="복구 완료") {
+    return !row.reason && !!row.chapters?.length && row.access==="열람 가능" &&
+      (status==="복구 완료" ? row.canMarkRecovered : row.canMarkReviewed);
+  }
+  return true;
 }
 
 function CustomerNotice({row,ask}:{row:Statement;ask:(change:Change)=>void}) {
   const [copy,setCopy] = useState("");
   if (!row.customerUrl && !row.mailPreview) return null;
+  if (!safeNotice(row)) return <p role="alert">고객용 열람 경로를 확인할 수 없어 안내를 보류했습니다.</p>;
   const preview = row.mailPreview;
   return <section className="cd-adm-card space-y-3 rounded-xl p-4">
     <h3 className="font-semibold">고객 안내</h3>
@@ -44,14 +68,33 @@ function CustomerNotice({row,ask}:{row:Statement;ask:(change:Change)=>void}) {
           안내 이메일 발송
         </button>}
       </div>
+      {!row.sendAllowed && <p className="text-sm">{row.canMarkRecovered && row.review!=="복구 완료"
+        ? "본문을 확인하고 복구 완료로 저장한 뒤 발송 가능 여부를 확인하세요."
+        : "발송 이력과 고객 계정 등 발송 조건을 모두 확인할 수 있을 때만 이메일을 보낼 수 있습니다."}</p>}
       <p role="status">{copy}</p>
     </>}
   </section>;
 }
 
+function ChapterReading({chapter}:{chapter:NonNullable<Statement["chapters"]>[number]}) {
+  const [open,setOpen] = useState(false);
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary className="cursor-pointer py-3">이 장 읽기</summary>
+    {open && <PrivateReading chapters={[chapter]}/>}
+  </details>;
+}
+
 export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=>void;showIssue:boolean}) {
   const {data:row,error,retry} = useReviewData<Statement>("/purchase?"+new URLSearchParams({id}));
-  const [tab,select] = useState(showIssue ? 3 : 0);
+  const [tab,setTab] = useState(showIssue ? 3 : 0);
+  const navigation = useRef<HTMLElement>(null);
+  function select(index:number) {
+    setTab(index);
+    setMessage("");
+    requestAnimationFrame(()=>{
+      if (window.innerWidth<768) navigation.current?.scrollIntoView({block:"start"});
+    });
+  }
   const session = useAdminSession();
   const review = session?.permissions.includes("results.review");
   const recovery = session?.permissions.includes("results.recover");
@@ -60,6 +103,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
   const [confirmation,ask] = useState<Change>();
   const [busy,setBusy] = useState(false);
   const [failure,setFailure] = useState<number>();
+  const [invalidNote,showNoteHint] = useState(false);
   const [message,setMessage] = useState("");
   const lock = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -68,7 +112,11 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
   useEffect(()=>{ if (confirmation) dialog.current?.showModal(); },[confirmation]);
 
   async function submit(change?:Change) {
-    if (!row || lock.current) return;
+    if (!row || row.id!==id || !row.version || lock.current || failure!=null) return;
+    if (change ? !recovery : (!review || !allowed(row,status || row.review))) return;
+    if (change?.type==="notify" && (!row.sendAllowed || !safeNotice(row))) return;
+    if (change?.type==="recover" && !row.actions.some(item=>item.id===change.action)) return;
+    showNoteHint(false);
     lock.current=true;
     setBusy(true);
     setMessage("");
@@ -79,23 +127,36 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
     try {
       const response = await operatorRequest<{ok:boolean}>(reviewApi+"/"+action,undefined,{...body,version:row.version});
       if (!response.ok) {setFailure(500);return;}
-      setMessage(change ? change.label+" 요청이 처리되었습니다. 처리 이력을 확인해 주세요." : "검수 내용을 저장했습니다.");
-      if (!change) {setNote("");setStatus("");}
+      setMessage(change ? change.label+" 요청을 처리했습니다. 아래에서 최신 상태를 확인하세요." : "검수 내용을 저장했습니다.");
+      if (!change) setNote("");
+      setStatus("");
+      window.scrollTo(0,0);
       retry();
-    } catch (e) {setFailure(statusOf(e));window.scrollTo(0,0);}
+    } catch (e) {
+      const code = statusOf(e);
+      if (code===400 && !change) {showNoteHint(true);return;}
+      if (code===401 || code===403) {setNote("");setStatus("");}
+      setFailure(code);
+      window.scrollTo(0,0);
+    }
     finally {lock.current=false;setBusy(false);}
   }
 
-  const reload = () => {setMessage(""); setFailure(undefined);setStatus("");retry();};
+  const reload = () => {showNoteHint(false);setMessage(""); setFailure(undefined);setStatus("");retry();};
+  if (failure===401 || failure===403 || error===401 || error===403) {
+    const expired = failure===401 || failure===403 ? failure : error;
+    return <AdminRequestError status={expired ?? 401} retry={reload} review mutation={failure!=null}/>;
+  }
+  if (row && (row.id!==id || !row.version)) return <AdminRequestError status={502} retry={reload} review/>;
   return <main data-private data-clarity-mask="true" className="cd-review mx-auto max-w-6xl flex flex-col gap-5 p-4 md:p-7">
     <div className="flex flex-wrap justify-between gap-2">
       <button className={adminButton()} disabled={busy} onClick={close}>구매 목록으로</button>
       <button className={adminButton()} disabled={busy} onClick={reload}>복구 상태 다시 확인</button>
     </div>
     {failure != null && <AdminRequestError status={failure} retry={reload} mutation review/>}
-    {message && <p role="status">{message}</p>}
+    {message && row && <p role="status" className="rounded-lg border border-white/20 p-3">{message}</p>}
     {error != null ? <AdminRequestError status={error} retry={retry} review/> : !row ? <p role="status">구매 정보 확인 중</p> :
-      failure===401 || failure===403 ? null : <>
+      <>
         <header className="space-y-2">
           <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold">{serviceTitle(row)}</h1>
           <p>{formatDate(row.paidAt)} · {cost(row)} · {row.customer}</p>
@@ -113,9 +174,9 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
             <p>결과 번호 · {row.resultId || "미확인"}</p>
           </details>
         </header>
-        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:flex-wrap" aria-label="검수 항목">
+        <nav ref={navigation} className="scroll-mt-20 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:flex xl:flex-wrap" aria-label="검수 항목">
           {tabs.map((label,i)=><button key={label} className={adminButton(i===tab ? "primary" : "neutral")}
-            onClick={()=>{setMessage("");select(i);}} aria-pressed={i===tab}>{label}</button>)}
+            onClick={()=>select(i)} aria-pressed={i===tab}>{label}</button>)}
         </nav>
         <section aria-label={tabs[tab]} className="space-y-4">
           {tab<2 && <Reading row={row} preview={tab===0}/>}
@@ -123,8 +184,9 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
             {review && <button className={adminButton()} onClick={()=>select(5)}>검수 상태와 메모 남기기</button>}
             <p>전체 {row.checks.length}개 항목 중 {row.checks.filter(c=>c.status==="정상").length}개 정상</p>
             <ol className="divide-y divide-white/10">{row.checks.map((check,i)=><li key={i} className="py-3">
-              <strong>{i+1}. {check.title} · {check.status}</strong>
+              <strong>{i+1}. {row.reason==="privacy" ? "상담 본문 비공개" : check.title} · {check.status}</strong>
               <p>{check.issues.join(" · ")}</p>
+              {!row.reason && row.chapters?.[i]?.title===check.title && <ChapterReading chapter={row.chapters[i]}/>}
             </li>)}</ol>
           </> : <p>확인 가능한 챕터 구성이 없습니다.</p>)}
           {tab===3 && <>
@@ -136,6 +198,14 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
                 key={action.id} onClick={()=>ask({type:"recover",action:action.id,label:action.label,impact:action.impact})}>{action.label}</button>)}
             </div>}
             {recovery && !row.actions?.length && <p>현재 실행할 수 있는 복구 작업이 없습니다.</p>}
+            {recovery && <div className="rounded-lg border border-white/20 p-3 space-y-2">
+              <p className="font-semibold">고객 열람 상태 · {row.access}</p>
+              <p className="text-sm">실제 열람 기록 · {row.viewed}</p>
+              {!row.reason && row.chapters?.length ? <button className={adminButton("primary")}
+                onClick={()=>select(0)}>저장된 결과 다시 읽기</button> :
+                <p>{row.reason==="privacy" ? "개인정보를 안전하게 가릴 수 없어 본문을 숨겼습니다." :
+                  "열람할 수 있는 본문이 없습니다. 처리 이력을 확인한 뒤 복구 상태를 다시 확인하세요."}</p>}
+            </div>}
             {review && <button className={adminButton()} onClick={()=>select(5)}>검수 상태와 메모 남기기</button>}
             {recovery && failure==null && !busy && <CustomerNotice row={row} ask={ask}/>}
           </>}
@@ -145,18 +215,23 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
           {tab===5 && <>
             {review && <form className="space-y-4" onSubmit={e=>{e.preventDefault();void submit();}}>
               <label className="block max-w-xs">검수 상태
-                <select className={ADMIN_INPUT} value={status || row.review} onChange={e=>setStatus(e.target.value)}>
-                  {statuses.map(name=><option key={name}>{name}</option>)}
+                <select disabled={busy} className={ADMIN_INPUT} value={status || row.review} onChange={e=>{showNoteHint(false);setStatus(e.target.value);}}>
+                  {statuses.map(name=><option key={name} disabled={!allowed(row,name)}>{name}</option>)}
                 </select>
               </label>
+              {!allowed(row,"검수 완료") ? <p className="text-sm">본문과 고객 열람 상태를 확인할 수 있어야 검수를 완료할 수 있습니다.</p> :
+                !allowed(row,"복구 완료") && <p className="text-sm">이 결과에 대한 복구 기록이 확인되면 복구 완료를 선택할 수 있습니다.</p>}
               <label className="block">관리자 메모
-                <textarea className={ADMIN_INPUT} value={note} rows={4} maxLength={500}
-                  placeholder="고객에게 보이지 않습니다. 개인정보와 상담 원문은 적지 마세요." onChange={e=>setNote(e.target.value)}/>
+                <textarea disabled={busy} aria-invalid={invalidNote} className={ADMIN_INPUT} value={note} rows={4} maxLength={500}
+                  placeholder="고객에게 보이지 않습니다. 개인정보와 상담 원문은 적지 마세요." onChange={e=>{showNoteHint(false);setNote(e.target.value);}}/>
               </label>
-              <button className={adminButton("primary")} disabled={busy || failure!=null || (!note.trim() && (!status || row.review===status))}>
+              {invalidNote && <p role="alert">검수 상태를 확인하고 메모에서 개인정보와 링크를 지운 뒤 다시 저장해 주세요.</p>}
+              <button className={adminButton("primary")} disabled={busy || invalidNote || !allowed(row,status || row.review) || failure!=null || (!note.trim() && (!status || row.review===status))}>
                 {busy ? "저장 중" : "검수 내용 저장"}
               </button>
             </form>}
+            {recovery && row.review==="복구 완료" && row.customerUrl &&
+              <button className={adminButton()} onClick={()=>select(3)}>고객 안내 확인</button>}
             {row.notes?.length ? <ol className="divide-y divide-white/10">
               {row.notes.map((item,i)=><li key={i} className="whitespace-pre-wrap py-3">{formatDate(item.at)} · {item.text}</li>)}
             </ol> : <p>등록된 메모가 없습니다.</p>}
@@ -166,6 +241,7 @@ export default function PurchaseDetail({id,close,showIssue}:{id:string;close:()=
           aria-labelledby="confirm-heading" className="cd-adm-card space-y-4 rounded-xl p-5">
           <h2 id="confirm-heading" className="text-lg font-semibold">{confirmation.label} 전 확인</h2>
           <p>{row.service} · {row.orderId}</p>
+          {confirmation.type==="recover" && <p>현재 고객 열람 상태 · {row.access}<br/>처리 후 상태를 다시 확인하고 저장된 결과를 열어 보세요.</p>}
           {confirmation.type==="notify" && <p className="rounded-lg border border-white/20 p-3 text-sm whitespace-pre-wrap">{row.mailPreview}</p>}
           <p>{confirmation.impact}</p>
           <div className="flex flex-wrap gap-2">
