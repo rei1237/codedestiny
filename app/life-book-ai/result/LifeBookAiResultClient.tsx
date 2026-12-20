@@ -2206,7 +2206,10 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
 
         {result?.status === "completed" && <RecommendationResult service="life-book-ai" practiceTags={chapterAdviceTopics(report.chapters)}/>}
         {/* 새 결제로 가던 "다시" 버튼 대신, 완료된 책 아래에 이어 볼 상담 한 장(FLOW_V2 STEP 6). 토스 화면은 앱 밖 링크를 두지 않는다. */}
-        {result?.status === "completed" && paymentSurface !== "toss" && <ResultNextSteps catalogId="life-golden-map" profileDraft={profileDraftFromBirthInfo(result.birthInfo)}/>}
+        {result?.status === "completed" && paymentSurface !== "toss" && <ResultNextSteps catalogId="life-golden-map" profileDraft={profileDraftFromBirthInfo(result.birthInfo)} shareContent={(() => {
+          const chapter = report.chapters.find(item => item.summary?.trim());
+          return { summary: report.coreSummary?.oneLine || report.coreSummary?.lifeTheme || "", excerpt: chapter ? { heading: chapter.title, body: chapter.summary } : null, redactTerms: [toText(result.birthInfo?.name)] };
+        })()}/>}
         <ResultActionDock
           pdfLoading={pdfLoading}
           onDownloadPdf={() => void handlePdfDownload()}

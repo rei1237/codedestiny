@@ -2796,7 +2796,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <div style={{ width: "100%", maxWidth: 1180, margin: "24px auto" }}><CraftedProductDisclosure featureKey={FEATURE_KEY} /></div>}
       {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ReviewRewardBanner afterResult reviewProductId="new-year"/>}
       {/* 완료된 답장 아래 이어 볼 상담 한 장(FLOW_V2 STEP 6). 지난 주문을 다시 볼 때는 폼이 그 주문의 정보가 아닐 수 있어 저장 줄을 내지 않는다. */}
-      {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ResultNextSteps catalogId="new-year-2027" profileDraft={viewedSession ? null : profileDraftFromBirthInfo({ name: form.userName, gender: form.gender, birthDate: form.birthDate, birthTime: form.birthTime, birthTimeUnknown: form.birthTimeUnknown, calendarType: form.calendarType })}/>}
+      {paymentSurface!=='toss' && status === "ready" && assistantMessages.length > 0 && <ResultNextSteps catalogId="new-year-2027" profileDraft={viewedSession ? null : profileDraftFromBirthInfo({ name: form.userName, gender: form.gender, birthDate: form.birthDate, birthTime: form.birthTime, birthTimeUnknown: form.birthTimeUnknown, calendarType: form.calendarType })} shareContent={{
+        // 첫 답변의 앞 두 줄(마크다운 기호 제거). 서버가 160자로 자르고 이름·생년월일을 한 번 더 지운다.
+        summary: (assistantMessages[0]?.content || "").split("\n").map((line) => line.replace(/[#*_>`|-]+/g, " ").trim()).filter(Boolean).slice(0, 2).join(" "),
+        redactTerms: [form.userName],
+      }}/>}
       {/* 소개용 마스터 프로필 — 상담 진행·결과 화면에서는 내리고, 사전이 없는 다른 로케일에는 띄우지 않는다. */}
       {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && !isBusy && messages.length === 0 && <MasterProfile id="new-year-master" palette="page" profile={masterProfiles.neoNewYear} />}
       <style>{NYAI_SEASON_CSS}</style>

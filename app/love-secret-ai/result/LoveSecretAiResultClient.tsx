@@ -1269,7 +1269,12 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
         )}
 
         {/* 새 결제로 가던 "다시 상담하기" 버튼 대신 이어 볼 상담 한 장(FLOW_V2 STEP 6). 토스 화면은 앱 밖 링크를 두지 않는다. */}
-        {isShareReady && paymentSurface !== "toss" && <ResultNextSteps catalogId="love-now" profileDraft={profileDraftFromBirthInfo(consultation?.myInfo)}/>}
+        {isShareReady && paymentSurface !== "toss" && <ResultNextSteps catalogId="love-now" profileDraft={profileDraftFromBirthInfo(consultation?.myInfo)} shareContent={{
+          summary: consultation?.reading?.oneLineDiagnosis || consultation?.strategy || "",
+          excerpt: sections[0] ? { heading: sections[0].title, body: sections[0].body } : null,
+          // 상대 이름까지 지운다. 대체 문구("상대방")는 본문 단어라 넣지 않는다.
+          redactTerms: [toText(consultation?.myInfo?.name), toText(consultation?.partnerInfo?.name)],
+        }}/>}
         {isShareReady && <RecommendationResult service="love-secret-ai" practiceTags={adviceTopics([...(consultation?.reading?.actionSecrets || []).slice(0,8).map(item => parseActionSecret(item).action), ...(consultation?.reading?.sevenDayGuide || []).slice(0,7)])}/>}
       </section>
     </main>

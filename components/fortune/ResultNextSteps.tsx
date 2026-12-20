@@ -5,6 +5,9 @@
 // (b) 저장된 프로필이 하나도 없는 로그인 사용자에게만 "이 정보를 프로필로 저장할까요?" 한 줄.
 //     저장은 기존 프로필 저장 경로(ProfileForm 과 같은 POST /api/yeongnyangi/profiles)를 그대로 쓴다.
 //     새 저장소·스키마를 만들지 않는다. 결과 화면이 출생 정보를 넘길 때만 보인다.
+// (c) "결과 공유"(FLOW_V2 STEP 7c) — 결과 화면이 shareContent(요약 한 줄 + 발췌 하나)를 넘길 때만 보인다.
+//     누를 때만 링크를 만든다(POST /api/fortune/result-share, 로그인 필요). 이름·생년월일은 서버가 한 번 더
+//     지운다. 만든 사람은 "공유 해제"로 링크를 닫을 수 있다. 🔴 공유 보상은 주지 않는다(의도적으로 꺼 둠).
 // 🔴 진행 중·실패 화면에는 올리지 않는다(호출하는 쪽이 완료 상태에서만 렌더한다).
 // 🔴 색은 --cd-* 토큰만 쓴다. 360px 에서 넘치지 않게 한 줄 레이아웃은 줄바꿈을 허용한다.
 
@@ -16,6 +19,123 @@ import { useSavedBirthProfiles } from "@/app/hooks/useSavedBirthProfiles";
 import { catalogItemHref, pickNextCatalogItem } from "@/lib/catalog/result-next-step.mjs";
 import koCatalog from "@/public/i18n/ko/catalog.json";
 import styles from "./ResultNextSteps.module.css";
+
+/** 공유할 결과 조각. 요약은 결과의 한 줄 요약·첫 줄, 발췌는 한 장의 일부. 이름 등은 redactTerms 로 지운다. */
+export type ResultShareContent = {
+  summary?: string | null;
+  excerpt?: { heading?: string | null; body?: string | null } | null;
+  /** 결과 본문에서 지울 이름(내 이름·상대 이름). 서버가 ○○ 로 바꾼다. */
+  redactTerms?: Array<string | null | undefined>;
+};
+
+type CreatedShare = { shareId: string; shareUrl: string; title: string; shareText: string };
+type KakaoSdk = { isInitialized?: () => boolean; Share?: { sendDefault: (data: object) => void } };
+
+/** GiftSharing·PremiumResultShare 와 같은 순서: 카카오 → 기기 공유 창 → 링크 복사. */
+async function deliverShare(share: CreatedShare): Promise<string> {
+  const text = `${share.title} — ${share.shareText}`;
+  const kakao = (window as unknown as { Kakao?: KakaoSdk }).Kakao;
+  if (kakao?.isInitialized?.() && kakao.Share?.sendDefault) {
+    try {
+      kakao.Share.sendDefault({ objectType: "text", text, link: { mobileWebUrl: share.shareUrl, webUrl: share.shareUrl }, buttonTitle: "결과 보기" });
+      return "카카오톡 공유 창을 열었어요.";
+    } catch { /* 아래 방법으로 넘어간다 */ }
+  }
+  if (typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: share.title, text, url: share.shareUrl });
+      return "공유 창에서 보낼 곳을 골랐어요.";
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return "보내기를 취소했어요. 링크는 그대로 있어요.";
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${text}\n${share.shareUrl}`);
+    return "링크를 복사했어요. 보낼 곳에 붙여 넣어 주세요.";
+  } catch {
+    return "아래 링크를 길게 눌러 복사해 주세요.";
+  }
+}
+
+function ResultShareLine({ catalogId, content, ownerName }: { catalogId: string; content: ResultShareContent; ownerName?: string }) {
+  const [state, setState] = useState<"idle" | "creating" | "shared" | "revoking" | "revoked" | "failed" | "login">("idle");
+  const [share, setShare] = useState<CreatedShare | null>(null);
+  const [notice, setNotice] = useState("");
+
+  async function create() {
+    if (state === "creating") return;
+    setState("creating"); setNotice("");
+    try {
+      const excerptBody = String(content.excerpt?.body || "").trim();
+      const response = await authFetch("/api/fortune/result-share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          catalogId,
+          summary: String(content.summary || "").trim(),
+          excerpt: excerptBody ? { heading: String(content.excerpt?.heading || "").trim(), body: excerptBody } : null,
+          redactTerms: [ownerName, ...(content.redactTerms || [])].map((term) => String(term || "").trim()).filter(Boolean),
+        }),
+      });
+      if (response.status === 401) { setState("login"); return; }
+      const payload = await response.json().catch(() => null) as (CreatedShare & { ok?: boolean; message?: string }) | null;
+      if (!response.ok || !payload?.shareUrl) {
+        setNotice(payload?.message || "공유 링크를 만들지 못했어요. 잠시 후 다시 눌러 주세요.");
+        setState("failed");
+        return;
+      }
+      const created = { shareId: payload.shareId, shareUrl: payload.shareUrl, title: payload.title, shareText: payload.shareText };
+      setShare(created);
+      setState("shared");
+      setNotice(await deliverShare(created));
+    } catch {
+      setNotice("공유 링크를 만들지 못했어요. 잠시 후 다시 눌러 주세요.");
+      setState("failed");
+    }
+  }
+
+  async function revoke() {
+    if (!share || state === "revoking") return;
+    setState("revoking");
+    try {
+      const response = await authFetch(`/api/fortune/result-share/${encodeURIComponent(share.shareId)}/revoke`, { method: "POST" });
+      if (!response.ok) throw new Error("revoke-failed");
+      setShare(null);
+      setState("revoked");
+      setNotice("");
+    } catch {
+      setState("shared");
+      setNotice("공유를 해제하지 못했어요. 다시 눌러 주세요.");
+    }
+  }
+
+  if (state === "login") {
+    return <p className={styles.saveLine} role="status">로그인한 뒤 결과를 공유할 수 있어요.</p>;
+  }
+  if ((state === "shared" || state === "revoking") && share) {
+    return (
+      <div className={styles.saveLine} data-result-share="shared">
+        <span role="status" aria-live="polite">{notice || "공유 링크를 만들었어요."} <a href={share.shareUrl} target="_blank" rel="noopener noreferrer">{share.shareUrl.replace(/^https?:\/\//, "")}</a></span>
+        <button type="button" className={styles.saveButton} onClick={() => void deliverShare(share).then(setNotice)}>다시 보내기</button>
+        <button type="button" className={styles.laterButton} onClick={() => void revoke()} disabled={state === "revoking"}>
+          {state === "revoking" ? "해제 중" : "공유 해제"}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <p className={styles.saveLine} data-result-share={state}>
+      <span role="status" aria-live="polite">
+        {state === "revoked" ? "공유를 해제했어요. 링크를 열어도 내용이 보이지 않아요."
+          : state === "failed" ? notice
+            : "이름·생년월일은 빼고 요약 한 줄과 일부만 보여 줘요."}
+      </span>
+      <button type="button" className={styles.saveButton} onClick={() => void create()} disabled={state === "creating"}>
+        {state === "creating" ? "링크 만드는 중" : "결과 공유"}
+      </button>
+    </p>
+  );
+}
 
 /** 결과 화면이 이미 가진 출생 정보. 프로필 저장 API 의 profile 모양과 같다. */
 export type ResultProfileDraft = {
@@ -113,26 +233,34 @@ function ProfileSaveLine({ draft }: { draft: ResultProfileDraft }) {
   );
 }
 
-export default function ResultNextSteps({ catalogId, profileDraft, className }: {
+export default function ResultNextSteps({ catalogId, profileDraft, shareContent, className }: {
   /** 지금 결과의 상품(lib/catalog/product-catalog.mjs 의 id). 추천에서 뺀다. */
   catalogId: string;
   /** 결과 화면이 가진 출생 정보. 없으면 저장 줄을 보이지 않는다. */
   profileDraft?: ResultProfileDraft | null;
+  /** 결과 공유에 쓸 요약·발췌. 요약이 없으면 "결과 공유" 줄을 보이지 않는다. */
+  shareContent?: ResultShareContent | null;
   className?: string;
 }) {
   const next = pickNextCatalogItem(catalogId);
-  if (!next) return null;
-  const copy = ITEMS[next.id] || {};
-  const title = copy.title || next.id;
+  const shareable = Boolean(String(shareContent?.summary || "").trim());
+  if (!next && !shareable) return null;
+  const copy = next ? ITEMS[next.id] || {} : {};
+  const title = next ? copy.title || next.id : "";
   return (
     <section className={[styles.root, className].filter(Boolean).join(" ")} aria-label="다음에 볼 만한 상담" lang="ko" data-cd-no-trans data-result-next-steps={catalogId}>
+      {shareable && shareContent ? <ResultShareLine catalogId={catalogId} content={shareContent} ownerName={profileDraft?.name} /> : null}
       {validDraft(profileDraft) ? <ProfileSaveLine draft={profileDraft} /> : null}
-      <p className={styles.kicker}>이어서 보면 좋은 상담</p>
-      <a className={styles.card} href={catalogItemHref(next)} data-cd-catalog-id={next.id}>
-        <span className={styles.title}>{title}</span>
-        {copy.hook ? <span className={styles.hook}>{copy.hook}</span> : null}
-        <span className={styles.cta}>자세히 보기</span>
-      </a>
+      {next ? (
+        <>
+          <p className={styles.kicker}>이어서 보면 좋은 상담</p>
+          <a className={styles.card} href={catalogItemHref(next)} data-cd-catalog-id={next.id}>
+            <span className={styles.title}>{title}</span>
+            {copy.hook ? <span className={styles.hook}>{copy.hook}</span> : null}
+            <span className={styles.cta}>자세히 보기</span>
+          </a>
+        </>
+      ) : null}
     </section>
   );
 }

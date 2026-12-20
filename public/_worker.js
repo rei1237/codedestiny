@@ -677,6 +677,12 @@ function guardianShareSnapshotScript(snapshot) {
   return `<script type="application/json" id="cd-share-snapshot">${json}</script>`;
 }
 
+// 유료 결과 공유(kind "paid_result")는 소유자가 해제할 수 있다. 엣지에 10분 굳히면 해제 뒤에도 카드와
+// 주입 본문이 남으므로 캐시하지 않는다. 해제된 링크는 API 가 410 을 주고 위에서 null → 기본 자산으로 떨어진다.
+function isCacheableShareSnapshot(snapshot) {
+  return Boolean(snapshot) && snapshot.kind !== "paid_result";
+}
+
 function transformGuardianShareHtml(assetResponse, meta, snapshot) {
   const replaceContent = (value) => ({
     element(element) {
@@ -733,14 +739,15 @@ async function serveGuardianShareCard(request, env, ctx, url, shareId) {
     if (!assetResponse.ok) return null;
 
     const transformed = transformGuardianShareHtml(assetResponse, meta, snapshot);
+    const cacheable = isCacheableShareSnapshot(snapshot);
     const headers = new Headers(transformed.headers);
-    headers.set("Cache-Control", `public, max-age=60, s-maxage=${GUARDIAN_SHARE_CACHE_TTL_SECONDS}`);
+    headers.set("Cache-Control", cacheable ? `public, max-age=60, s-maxage=${GUARDIAN_SHARE_CACHE_TTL_SECONDS}` : "no-store");
     headers.set("X-Code-Destiny-Share-Card", "rendered");
     const response = hardenResponse(
       request.url,
       new Response(transformed.body, { status: assetResponse.status, headers }),
     );
-    if (cache && ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    if (cacheable && cache && ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(cache.put(cacheKey, response.clone()));
     return response;
   } catch (error) {
     console.error("[share-card] 카드 생성 실패 — 원본 자산으로 폴백:", (error && error.message) || error);

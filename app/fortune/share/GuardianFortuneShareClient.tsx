@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import styles from "./GuardianFortuneShareClient.module.css";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
+import PaidResultShareView, { type PaidResultSnapshot } from "./PaidResultShareView";
 
 type GuardianShareCopy = {
   modeAltYeoni: string;
@@ -164,6 +165,7 @@ type ShareTopic = "daily" | "love" | "money_work" | "relationship" | "mind" | "d
 
 type PublicSnapshot = {
   shareId: string;
+  kind?: undefined;
   mode: ShareMode;
   topic: ShareTopic;
   title: string;
@@ -213,12 +215,12 @@ function isInternalPath(value: unknown): value is string {
  * 로딩 문구다. 엣지에서 이미 읽어 온 값이 있으면 그대로 그린다. 없으면(구 캐시·직접 방문)
  * 아래의 기존 fetch 경로로 내려간다.
  */
-function readInjectedSnapshot(shareId: string): PublicSnapshot | null {
+function readInjectedSnapshot(shareId: string): PublicSnapshot | PaidResultSnapshot | null {
   if (typeof document === "undefined") return null;
   const node = document.getElementById("cd-share-snapshot");
   if (!node?.textContent) return null;
   try {
-    const parsed = JSON.parse(node.textContent) as PublicSnapshot;
+    const parsed = JSON.parse(node.textContent) as PublicSnapshot | PaidResultSnapshot;
     return parsed?.shareId === shareId ? parsed : null;
   } catch {
     return null;
@@ -245,8 +247,8 @@ export default function GuardianFortuneShareClient() {
     const value = searchParams?.get("shareId") || "";
     return SHARE_ID_PATTERN.test(value) ? value : "";
   }, [searchParams]);
-  const [snapshot, setSnapshot] = useState<PublicSnapshot | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [snapshot, setSnapshot] = useState<PublicSnapshot | PaidResultSnapshot | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "revoked">("loading");
 
   useEffect(() => {
     let cancelled = false;
@@ -268,22 +270,36 @@ export default function GuardianFortuneShareClient() {
     })
       .then(async (response) => {
         const payload = await response.json().catch(() => null);
+        if (response.status === 410) throw new Error("GUARDIAN_FORTUNE_SHARE_REVOKED");
         if (!response.ok || !payload || payload.ok === false) throw new Error("GUARDIAN_FORTUNE_SHARE_NOT_FOUND");
-        return payload as PublicSnapshot;
+        return payload as PublicSnapshot | PaidResultSnapshot;
       })
       .then((payload) => {
         if (cancelled) return;
         setSnapshot(payload);
         setStatus("ready");
       })
-      .catch(() => {
-        if (!cancelled) setStatus("error");
+      .catch((error: unknown) => {
+        if (!cancelled) setStatus(error instanceof Error && error.message === "GUARDIAN_FORTUNE_SHARE_REVOKED" ? "revoked" : "error");
       });
     return () => { cancelled = true; };
   }, [shareId]);
 
   if (status === "loading") {
     return <main className={styles.page} aria-busy="true"><div className={styles.loading}>공유된 운세를 불러오는 중이에요.</div></main>;
+  }
+
+  if (status === "revoked") {
+    return (
+      <main className={styles.page}>
+        <section className={styles.errorCard} role="alert" data-share-state="revoked">
+          <p className={styles.kicker}>꿀꿀운세</p>
+          <h1>공유가 해제됐어요.</h1>
+          <p>공유한 사람이 이 링크를 닫았어요. 내 운세는 직접 확인해 보세요.</p>
+          <a className={styles.primaryButton} href="/">꿀꿀운세 둘러보기</a>
+        </section>
+      </main>
+    );
   }
 
   if (status === "error" || !snapshot) {
@@ -298,6 +314,8 @@ export default function GuardianFortuneShareClient() {
       </main>
     );
   }
+
+  if (snapshot.kind === "paid_result") return <PaidResultShareView snapshot={snapshot} />;
 
   const modeCopy = MODE_COPY[snapshot.mode];
   const topicLabel = TOPIC_LABELS[snapshot.topic];
