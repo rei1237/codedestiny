@@ -45,7 +45,7 @@ export function sourceLiterals(row) {
 const contact = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:\+82[- .]?(?:\(0\))?[- .]?(?:10|2|[3-6]\d)|0(?:1[016789]|2|[3-6]\d))[- .]?\d{3,4}[- .]?\d{4}\b/gi;
 const preciseDate = /(?:19|20)\d{2}\s*(?:년\s*|[-./]\s*)\d{1,2}\s*(?:월\s*|[-./]\s*)\d{1,2}(?:\s*일)?/g;
 const preciseTime = /(?:(?:오전|오후|새벽|아침|저녁|밤)\s*)?\d{1,2}(?:\s*:\s*\d{2}(?::\d{2})?|\s*시\s*\d{1,2}\s*분)|(?:오전|오후|새벽|아침|저녁|밤)\s*\d{1,2}\s*시/g;
-const confidential = /[\p{Cf}\p{Co}]|[\u1100-\u11ff\u3131-\u318e]|https?:|www\.|@|(?:\d[\s().+-]*){7}|위도|경도|주민등록|계좌번호|(?:연락처|전화번호|카톡|카카오톡|인스타|아이디|상세주소|거주지|번지|우편번호)|(?:아파트|오피스텔|학교|병원|주식회사)\s*[\d가-힣]+(?:동|호|지점)|[가-힣]+(?:대로|로|길)\s*\d|(?:시스템\s*프롬프트|system\s*prompt|user\s*input)|[<>]/iu;
+const confidential = /[\p{Cf}\p{Co}]|[\u1100-\u11ff\u3131-\u318e]|https?:|www\.|@|(?:\d[\s().+-]*){7}|위도|경도|주민등록|계좌번호|(?:연락처|전화번호|카톡|카카오톡|인스타|아이디(?!어(?:를|가|는|와|도|에|의|로|에서|입니다|만|들의|처럼|하고|보다|까지|부터|인)?(?:[\s,.!?]|$))|상세주소|거주지|번지|우편번호)|(?:아파트|오피스텔|학교|병원|주식회사)\s*[\d가-힣]+(?:동|호|지점)|[가-힣]+(?:대로|로|길)\s*\d|(?:시스템\s*프롬프트|system\s*prompt|user\s*input)|[<>]/iu;
 const unknownName = /(?:^|[\s("'“‘])(?:김|박|최|윤|권|황|송|류|홍|백|허|남궁|황보|제갈)[가-힣]{2}(?:에게|한테|씨|님|이가|이와|이랑|은|는|의|과|와|이|가)?(?=[\s,.:!?…”’)]|$)/u;
 const privateContext = /(?:[가-힣]{2,}(?:대학교|초등학교|중학교|고등학교|병원|주식회사|상사|아파트|특별시|광역시)|[가-힣]{2,}[시군구]\s+[가-힣]{2,}[동읍면리]|[가-힣]{2,}동\s*\d|혈액형|환자번호|주민번호|[가-힣]{2,}(?:팀장|과장|부장|대리)\s*님|(?:출생|태어난|생년월일|생시).{0,16}\d)/u;
 const genericHonorific = /(?:고객|회원|내담자|상담자|부모|선생|부처|하느|하나|상대방?)님/g;
@@ -78,7 +78,29 @@ function genericQuestion(text) {
   const words = text.replace(/[?.!？。！,]/gu,' ').trim().split(/\s+/);
   return words.every(word => genericWords.has(word) || genericWords.has(word.replace(/(?:에서는|에서|에는|으로|이|가|은|는|의|을|를|와|과|에)$/u,'')));
 }
-export function automaticReviewChapters(chapters,row) {
+// Frozen public choices, not a client-supplied "custom question" flag. Keep
+// historical choices here if the UI copy changes. Only exact matches qualify.
+const newYearChoices = new Set([
+  '올해 제 명식에서 가장 먼저 붙잡아야 할 흐름과, 무리하지 않아야 할 시기를 함께 짚어주세요.',
+  '올해 인연이 열리는 결, 다시 다가오는 마음, 관계에서 서두르지 말아야 할 때를 깊게 봐주세요.',
+  '올해 돈이 모이는 방식과 새는 자리, 수입을 키우기 좋은 달과 조심할 달을 짚어주세요.',
+  '올해 일의 방향, 이직과 전환의 타이밍, 제 명식에 맞는 선택 기준을 봐주세요.',
+  '올해 몸과 마음의 기운이 흔들리기 쉬운 시기와 회복을 도울 생활 리듬을 살펴주세요.',
+  '올해 가족과 가까운 사람들 사이에서 풀리는 흐름과 조심해야 할 말의 결을 봐주세요.',
+  '올해 공부, 자격, 성장운에서 힘을 써야 할 방향과 집중이 잘 열리는 시기를 봐주세요.',
+]);
+const lifeChoices = new Set(['전체 인생 흐름','사랑과 관계의 흐름','재물과 안정의 흐름','일과 커리어의 방향',
+  '인간관계의 반복 장면','가족과 인연의 장','삶의 목적과 사명','전환점과 기회의 장']);
+const fusionChoices = new Set(['삶의 전반적인 흐름','연애와 관계','일과 돈','마음과 회복']);
+function publicChoice(product,row,text) {
+  if (product==='life-book') return lifeChoices.has(text);
+  if (product==='fusion') return fusionChoices.has(text);
+  if (product!=='new-year' || typeof text!=='string' || text!==row.topic) return false;
+  if (newYearChoices.has(text)) return true;
+  return Number.isInteger(row.year) && row.year>=1900 && row.year<=2100 &&
+    ['전체운','연애운','재물운','일과 직업운','건강운','인간관계','학업운'].some(label=>text===label+' 중심의 '+row.year+'년 신년운세');
+}
+export function automaticReviewChapters(chapters,row,product='') {
   if (!chapters?.length || !row) return null;
   const locale = row.snapshot?.locale || row.result?.expertMeta?.locale || row.deliveryMeta?.locale ||
     row.locale || row.llmMeta?.locale || row.llmMeta?.resumeBody?.locale || row.llmMeta?.input?.locale;
@@ -87,12 +109,29 @@ export function automaticReviewChapters(chapters,row) {
     const literals = sourceLiterals(row);
     // A legacy projection with no original input cannot establish which names or questions were supplied.
     if (!literals.length) return null;
-    if (!privateQuestions(row).every(genericQuestion)) return null;
+    const questions=privateQuestions(row);
+    if (!questions.every(text=>genericQuestion(text) || publicChoice(product,row,text))) return null;
+    // A menu choice alone is insufficient evidence for redacting a person's name.
+    if (questions.some(text=>!genericQuestion(text)) && ![row.birthInfo,row.generationSnapshot?.input].some(p=>p?.birthDate || p?.name)) return null;
+    const fixedInput = questions.every(text=>publicChoice(product,row,text)) &&
+      (product==='new-year' && publicChoice(product,row,row.topic) && !!row.birthInfo?.birthDate ||
+       product==='fusion' && !!row.generationSnapshot?.input?.birthDate ||
+       product==='human-design' && !!row.birthInfo?.birthDate);
+
     function redact(line) {
       if (line.normalize('NFKC') !== line && /[\uFF01-\uFFEF\u1100-\u11FF]/u.test(line)) throw Error();
       let visible = line;
       for (const value of literals) visible = visible.split(value).join(mask);
       visible = visible.replace(contact,mask).replace(preciseDate,mask).replace(preciseTime,mask);
+      if (fixedInput) {
+        // A short surname-like word in an impersonal report is still masked.
+        // Never release uncertain words, addresses, foreign names or direct forms of address.
+        if (privateContext.test(visible) || personalAddress.test(visible.replace(genericHonorific,'')) ||
+            /(?:이라는 사람|라는 사람|친구|동료|상사)\s*[가-힣]{2,4}(?:에게|한테|씨|님|와|과)/u.test(visible)) throw Error();
+        visible = visible.replace(/(^|[\s("'“‘])(?:김|박|최|윤|권|황|송|류|홍|백|허|남궁|황보|제갈)[가-힣]{2}(?:은|는|의|이|가)?(?=[\s,.:!?…”’)]|$)/gu, '$1'+mask)
+          .replace(/(^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2})(?=(?:과|와)(?:서|는|도)?[\s,.!?)])/gu,'$1'+mask)
+          .replace(/[（(][甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥金木水火土陰陽年柱月日時正偏財官印星比肩劫食神傷大運殺合沖刑害破]{1,6}[）)]/gu,mask);
+      }
       const residual = visible.replace(genericHonorific,'').replaceAll(mask,'');
       const possiblePersonalName = /(?:^|[\s"'“‘(])(?:[이정강조장임한신서안전고문양손배][가-힣]{2}(?=(?:과|와|한테|에게)(?:서|는|도)?[\s,.!?)]|이라는\s*사람)|[가-힣]{2,4}(?=이라는\s*사람))/u;
       const birthOrLocation = /(?:\d{2,4}|[가-힣]{2,8})년생|\d{1,2}\s*월\s*\d{1,2}\s*일.{0,8}(?:생일|태어|출생)|\d{1,3}\.\d{4,}|[가-힣]+(?:특별자치도|특별자치시|구청|번길)|\d+\s*동\s*\d+\s*호/u;

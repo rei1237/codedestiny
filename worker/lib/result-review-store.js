@@ -33,15 +33,20 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
       $or:[...['paymentId','passEvidenceId','moonstoneLedgerId','packEntitlementId'].map(key=>({[key]:{$exists:true,$nin:[null,'']}})),
         {accessMethod:'TOSS_IAP',paymentClaimOrderId:{$type:'string',$ne:''}},
         {accessMethod:'PER_USE',perUseSource:{$in:['payment','point','ledger']},perUseEvidenceId:{$type:'string',$ne:''}}] };
-    const finalField = {'life-book':'llmMeta.reportJson.chapters.0.content',codex:'chapters.0',fusion:'result.finalVerdict'}[p.id];
     const variant = p.id === 'life-book' ? {featureKey:{$in:[null,'life-book-ai-consultation']},consultationType:{$ne:'lifeFortune'},'llmMeta.input.consultationType':{$ne:'lifeFortune'}} :
       p.id === 'fusion' ? {stage:{$ne:1}, 'result.expertMeta.complete':{$ne:false}} : {};
-    // The customer reader accepts the final structured sections and older
-    // completed reports stored as a single assistant answer.
-    const finalBody = p.id==='new-year' ? {$or:[
-      {'llmMeta.sections':{$elemMatch:{text:{$type:'string',$ne:''}}}},
-      {messages:{$elemMatch:{role:'assistant',content:{$type:'string',$ne:''}}}}
-    ]} : {[finalField]:{$ne:null}};
+    // Match the reader's final fields on an actual array element. Numeric
+    // dotted paths with $ne:null do not establish that a chapter contains text.
+    const text = {$type:'string',$ne:''};
+    const finalBody = {
+      'new-year':{$or:[
+        {'llmMeta.sections':{$elemMatch:{text}}},
+        {messages:{$elemMatch:{role:'assistant',content:text}}}
+      ]},
+      'life-book':{'llmMeta.reportJson.chapters':{$elemMatch:{content:text}}},
+      codex:{chapters:{$elemMatch:{$or:[{body:text},{content:text}]}}},
+      fusion:{'result.finalVerdict':{$ne:null}}
+    }[p.id];
     return { ...common, ...variant, ...finalBody, status:'completed', id:{$type:'string',$ne:''}, refundStatus:{$nin:['refunded','pending']},
       'billingRefund.refundedAt':null, 'passRefund.refundedAt':null,
       accessType:{$in:['paid','pass','monthly_credit','membership_credit','subscription','toss']},
@@ -66,7 +71,7 @@ export function reviewStore(db = (scopeConnection() || mongoose.connection).db, 
     const yn = p.brand === 'yn';
     const paths = yn ? ['snapshot.manifest.title','snapshot.manifest.titleKey','snapshot.product.name','snapshot.locale','chapters','chapterAttempts'] :
       [data[p.id][1],'llmMeta.locale','locale','llmMeta.promptVersion','id','userId','mode','featureKey','idempotencyKey','requestId','paymentId','orderId','attemptId','transactionId','executionId','billingRequestId','purchaseId','sessionId','reportId','llmMeta.requestId','llmMeta.transactionId','llmMeta.access','metadata.accessEntitlementId'];
-    if (p.id==='new-year') paths.push('messages.role','messages.content');
+    if (p.id==='new-year') paths.push('year','messages.role','messages.content');
     if (!yn) paths.push('deliveryMeta.locale','llmMeta.resumeBody.locale','llmMeta.input.locale');
     if (p.id === 'new-year' || p.id === 'life-book') paths.push('llmMeta.model');
     const row = await source(p).findOne({$and:[eligible(p),{_id:toId(p,id)},...(owner ? [{userId:owner}] : []),...(version ? [{updatedAt:version}] : [])]},{projection:fields(...paths,...privateReviewPaths),maxTimeMS:5000});

@@ -1,3 +1,5 @@
+import { buildHumanDesignReportPlan, describeChartId } from '../../lib/human-design/report-plan.js';
+import { HD_REPORT_SECTIONS, HD_REPORT_VERSION } from './human-design-report-contract.js';
 import { sourceCondition } from './record-library.js';
 import * as models from './models.js';
 import { privateReviewPaths } from './result-review-privacy.js';
@@ -13,7 +15,9 @@ const formats = {
   karma:['chapters','finalLetter'],
   'ziwei-deep':['chapters'],
   nakshatra:['sections'],
-  'human-design':['sections'],
+  'human-design':['contractVersion','basis.chart.birthInput.birthDate','basis.chart.birthInput.birthTime',
+    'basis.allowed.all',...['key','order','status','title','body','subsections.id','subsections.title','subsections.body',
+      'keyPoints','evidence','ok','truncated','provider'].map(key=>'sections.'+key)],
   compass:['sections'],
   relationship:['sections','finalMessage'],
   tea:['result.sections','result.honeyLetter'],
@@ -34,8 +38,63 @@ function sections(rows) {
   });
 }
 
+// Same narrative order as the customer web/PDF reader, without the private chart, tables or prompts.
+// Only contract identifiers are translated here. Free prose still passes through the usual privacy gate.
+const topicLabels = {love:'연애',communication:'소통',social:'사회생활',career:'직업',money:'돈',growth:'성장',decision:'의사결정'};
+function humanDesignChapters(row) {
+  const birth = row.basis?.chart?.birthInput;
+  if (row.contractVersion!==HD_REPORT_VERSION || !row.locale || !Array.isArray(row.sections) ||
+      !Array.isArray(row.basis?.allowed?.all) || !/^\d{4}-\d{2}-\d{2}$/.test(birth?.birthDate) ||
+      !/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(birth?.birthTime)) return null;
+  if (typeof birth.birthDate!=='string' || typeof birth.birthTime!=='string' || !row.basis.allowed.all.length) return null;
+  const allowed = new Set(row.basis.allowed.all);
+  const seen = new Set();
+  const text = value => typeof value==='string' && value.trim().length>0;
+  const fixedTopic = (spec,id) => typeof id==='string' && id.startsWith('topic:') && spec.fixedSubsections?.includes(id.slice(6));
+  const validId = id => typeof id==='string' && allowed.has(id) &&
+    /^(?:center:[A-Z_]+|planet:[A-Za-z]+:(?:personality|design)|gate:[1-9]\d?|channel:[1-9]\d?-[1-9]\d?)$/.test(id);
+  const chapters = row.sections.filter(section=>['ok','degraded'].includes(section.status)).map(section=>{
+    const spec = HD_REPORT_SECTIONS.find(s=>s.key===section.key);
+    if (!spec || spec.order!==section.order || seen.has(section.key) || section.ok===false || section.truncated ||
+        section.provider==='fallback' || !text(section.title) || !text(section.body) ||
+        !(section.keyPoints ?? []).every(text) || !(section.evidence ?? []).every(id=>validId(id) || fixedTopic(spec,id))) throw Error();
+    seen.add(section.key);
+    const title = row.locale==='ko' && spec.key==='conditioningShadow' && section.title==='조건화와 그림자 패턴'
+      ? '조건화 · 그림자 패턴' : section.title;
+    const subsections = (section.subsections ?? []).map(sub=>{
+      if (!text(sub.id) || !text(sub.body) || (sub.title!=null && typeof sub.title!=='string')) throw Error();
+      const topic = sub.id.startsWith('topic:') ? sub.id.slice(6) : '';
+      if (!fixedTopic(spec,sub.id) && !validId(sub.id)) throw Error();
+      if (row.locale!=='ko' || (sub.title && sub.title!==sub.id)) return sub;
+      return {...sub,title:topic ? topicLabels[topic] : sub.id==='center:G' ? '지 센터' : sub.title};
+    });
+    return {...section,title,subsections};
+  });
+  if (!chapters.length) return null;
+  const plan = buildHumanDesignReportPlan({locale:row.locale,sections:chapters},{});
+  return plan.chapters.map(c=>{
+    const lines = [];
+    for (const block of c.blocks) {
+      if (['lead','paragraph','quote','heading'].includes(block.kind)) lines.push(block.text);
+      if (['insight','steps','summary'].includes(block.kind))
+        lines.push(block.title,...block.items.map(item=>block.kind==='steps' ? item.text : item));
+      if (block.kind==='bullets') {
+        const section = chapters.find(s=>s.key===c.key);
+        lines.push(block.title,...block.items.map((label,i)=>{
+          const id = section.evidence[i];
+          if (row.locale!=='ko' || label!==describeChartId(id,'ko')) return label;
+          if (id==='center:G') return '지 센터';
+          return id.startsWith('topic:') ? topicLabels[id.slice(6)] : label;
+        }));
+      }
+    }
+    return chapter(c.title,lines);
+  });
+}
+
 export function storedSections(key,row) {
   try {
+    if (key==='human-design') return humanDesignChapters(row);
     if (answers.includes(key)) {
       const replies = row.messages.filter(r=>r.role === 'assistant');
       return replies.flatMap(r=>{
@@ -75,6 +134,10 @@ export function storedSections(key,row) {
 }
 
 export function addFormatChecks(source,checks,chapters) {
+  if (source?.id==='human-design' && chapters.length<HD_REPORT_SECTIONS.length) {
+    return [...checks,{title:'상담 구성',status:'확인 필요',
+      issues:[HD_REPORT_SECTIONS.length+'개 장 중 고객에게 표시되는 본문은 '+chapters.length+'개입니다.']}];
+  }
   if (source?.id !== 'saju-compat-premium') return checks;
   return checks.map((check,i)=>{
     const length = chapters[i]?.paragraphs.join('').replace(/\s/g,'').length || 0;
@@ -88,11 +151,13 @@ export function addFormatChecks(source,checks,chapters) {
 export async function readStoredSections(db,m) {
   const {source,row} = m;
   if (!extendedFormat(source.id) || !row?.updatedAt) return null;
+  const humanDesign = source.id==='human-design';
+  if (humanDesign && (!row._id || !row.id || !row.userId)) return null;
   const col = db.collection(source.collection || models[source.model].collection.collectionName);
   const people = ['myInfo','personA','personB','self','partner','partnerBirthInfo','targetInfo'];
   const profile = people.flatMap(root=>['name','nickname','birthDate','birthTime','birthPlace.name','phone','email'].map(k=>root+'.'+k));
   const paths = [...privateReviewPaths,...profile,...formats[source.id],'question','userQuestion','locale','llmMeta.locale','llmMeta.input.locale'];
-  const stored = await col.findOne({$and:[sourceCondition(source),{_id:row._id,userId:row.userId,updatedAt:row.updatedAt,
+  const stored = await col.findOne({$and:[sourceCondition(source),{_id:row._id,userId:row.userId,updatedAt:row.updatedAt,...(humanDesign ? {id:row.id} : {}),
     status:'completed',deletedAt:null,revokedAt:null,refundStatus:{$nin:['refunded','pending']},'llmMeta.deliveryRefund':null}]},
     {projection:Object.fromEntries(paths.map(path=>[path,1])),maxTimeMS:3500});
   if (!stored) return null;
@@ -100,5 +165,14 @@ export async function readStoredSections(db,m) {
   stored.partnerInfo ||= stored.personB || stored.partner || stored.partnerBirthInfo;
   const questions = [stored.userQuestion,stored.question,...(stored.messages || []).filter(r=>r.role==='user').map(r=>r.content)].filter(Boolean);
   stored.consultation = {...stored.consultation,questions:[...(stored.consultation?.questions || []),...questions]};
-  return {row:stored,chapters:storedSections(source.id,stored)};
+  const chapters=storedSections(source.id,stored);
+  if (humanDesign) {
+    if (!chapters) return null;
+    const {birthDate,birthTime} = stored.basis.chart.birthInput;
+    if ((stored.birthInfo?.birthDate && stored.birthInfo.birthDate!==birthDate) ||
+        (stored.birthInfo?.birthTime && stored.birthInfo.birthTime!==birthTime)) return null;
+    stored.birthInfo = {...stored.birthInfo,birthDate,birthTime};
+    delete stored.basis;
+  }
+  return {row:stored,chapters};
 }

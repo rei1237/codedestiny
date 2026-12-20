@@ -518,6 +518,7 @@ test('new-year purchase detail reads final structured and legacy reports through
         if (name===source && q.$and?.[0]?.createdAt?.$type==='date') {
           // sift calls the Mongo date constructor "timestamp".
           q.$and[0].createdAt.$type='timestamp';
+          assert.equal(options.projection.year,1);
           assert.equal(options.projection['messages.content'],1);
           assert.equal(options.projection['llmMeta.sections'],1);
           assert.equal(options.projection['llmMeta.savedSections'],undefined);
@@ -564,4 +565,65 @@ test('new-year purchase detail reads final structured and legacy reports through
     assert.equal(denied.chapters,null);
   }
   assert.equal((await inspect({messages:[replies[0]],llmMeta:{savedSections:[{text:'진행 중'}]}})).chapters,null);
+});
+
+test('life-book and codex list and purchase readers match final text in array elements under the same access checks',async()=>{
+  const {reviewStore}=await import('../../worker/lib/result-review-store.js');
+  const {reviewProducts}=await import('../../lib/records/review-products.mjs');
+  const answer='가상회원에게 도움이 되는 흐름입니다.';
+  const chapters=[{title:'첫 장',summary:'처음의 흐름',content:answer,advice:['지금부터 살펴보세요.']}];
+  const title='인연의 시작';
+  const lifeBook=parts=>({llmMeta:{reportJson:{chapters:parts}}});
+  for(const [productId,key,fields,expectedPath] of [
+    ['life-book','life-book-ai-consultation',lifeBook(chapters),'llmMeta.reportJson.chapters'],
+    ['life-book','life-book-ai-consultation',lifeBook([{title:'머리말',summary:'먼저 읽어 주세요.'},...chapters]),'llmMeta.reportJson.chapters'],
+    ['codex','master-love-codex',{mode:'solo',chapters:[{order:1,title,body:answer,content:{body:answer}}]},'chapters'],
+    ['codex','master-love-codex-compat',{mode:'compat',chapters:[{order:1,title,content:answer}]},'chapters']
+  ]) {
+    const product=reviewProducts.find(p=>p.id===productId);
+    const record={...row,_id:new mongoose.Types.ObjectId(row._id),birthInfo:{name:'가상회원'},...fields};
+    const conn=repairDb(record,{...order,featureKey:key});
+    const m=await findPurchase(conn.db,payment.id);
+    assert.equal(m.item.access,'열람 가능');
+    assert.equal(m.product,productId);
+    const collection=models[m.source.model].collection.collectionName;
+    const captured=[];
+    function eligible(q) {
+      const filter=q.$and[0];
+      assert.ok(filter[expectedPath]?.$elemMatch);
+      assert.doesNotMatch(JSON.stringify(filter),/chapters\.0/);
+      // sift aliases the BSON date test as timestamp.
+      assert.equal(filter.createdAt.$type,'date');
+      filter.createdAt.$type='timestamp';
+      captured.push(q);
+      return sift(q)(record);
+    }
+    const db={collection:name=>name===collection ? {
+      find:q=>({sort(){return this;},limit(){return this;},toArray:async()=>eligible(q) ? [record] : []}),
+      findOne:async q=>eligible(q) ? record : null
+    } : conn.db.collection(name)};
+    const store=reviewStore(db,async()=>false);
+    const page=await store.page([product],{$gte:new Date(+at-1000)},null);
+    assert.deepEqual(page.items.map(v=>v.id),[row._id]);
+    const body=await readReviewBody(m,store,db);
+    assert.equal(body.reason,null);
+    assert.match(JSON.stringify(body.chapters),/\[가림\]에게 도움이 되는 흐름/);
+    assert.doesNotMatch(JSON.stringify(body),/가상회원/);
+    assert.equal(captured.length,2);
+    assert.equal(await store.detail(product,row._id,actor.userId,at),null);
+    assert.equal(await store.detail(product,row._id,userId,new Date(+at+1)),null);
+    assert.equal(await reviewStore(db,async()=>true).detail(product,row._id,userId,at),null);
+    const invalid=productId==='life-book' ?
+      [lifeBook([]),lifeBook([{title,content:''}]),lifeBook([{title,content:{body:answer}}]),
+        {consultationType:'lifeFortune'},{featureKey:'life-fortune-ai-consultation'}] :
+      [{chapters:[]},{chapters:[{title,body:''}]},{chapters:[{title,content:{body:answer}}]}];
+    for (const damage of [...invalid,{deletedAt:at},{revokedAt:at},{status:'partial'},{accessType:'admin'},
+        {billingRefund:{refundedAt:at}},{passRefund:{refundedAt:at}}]) {
+      assert.equal(sift(captured[0])({...record,...damage}),false);
+      assert.equal(sift(captured[1])({...record,...damage}),false);
+    }
+    const hide={...store,decision:async()=>({approved:false})};
+    assert.equal((await readReviewBody(m,hide,db)).reason,'privacy');
+    assert.deepEqual(conn.writes,[]);
+  }
 });

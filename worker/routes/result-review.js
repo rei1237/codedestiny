@@ -46,7 +46,7 @@ export async function resultReview(request, env, authorize, open = async () => {
       const chapters = reviewChapters(p,found.row);
       const row = found.row;
       const decision = chapters?.length ? await store.decision(p.id,id) : null;
-      const safe = decision == null ? automaticReviewChapters(chapters,row) :
+      const safe = decision == null ? automaticReviewChapters(chapters,row,p.id) :
         decision.approved === true ? maskedChapters(chapters,decision,row) : null;
       const locale = row.snapshot?.locale || row.result?.expertMeta?.locale || row.deliveryMeta?.locale ||
         row.locale || row.llmMeta?.locale || row.llmMeta?.resumeBody?.locale || row.llmMeta?.input?.locale;

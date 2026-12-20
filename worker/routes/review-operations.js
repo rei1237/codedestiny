@@ -61,7 +61,7 @@ export async function readReviewBody(m,store,db) {
   const chapters = product ? reviewChapters(product,found.row) : found.chapters;
   if (!chapters?.length) return empty;
   const decision = await store.decision(product?.id || m.source.id,id);
-  const safe = decision == null ? automaticReviewChapters(chapters,found.row) :
+  const safe = decision == null ? automaticReviewChapters(chapters,found.row,product?.id || m.source.id) :
     decision.approved === true ? maskedChapters(chapters,decision,found.row) : null;
   if (!safe) return {...empty,reason:'privacy'};
   return {chapters:safe,reason:null,checks:addFormatChecks(m.source,checkChapters(safe),safe)};
