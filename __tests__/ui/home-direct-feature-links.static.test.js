@@ -105,7 +105,8 @@ const registryEntries = JSON.parse(read("lib/marketing/yehwa-home.generated.json
 const basicIds = ["saju", "ziwei", "tarot", "sukuyo", "vedic", "astrology"];
 const covers = [...basic.querySelectorAll("a.gk-card[data-deck-basic]")];
 assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => "/" + id + "/guide/#story"));
-assert.deepEqual(covers.map(a => a.querySelector("img").getAttribute("src")), basicIds.map(id => "/images/story-comics/basic-" + id + "/cover-320.webp"));
+// 같은 경로 덮어쓰기는 엣지 캐시에 막히므로 표지는 버전 쿼리(sync:public 이 내용 해시로 찍음)를 달고 나가야 한다.
+covers.forEach((a, i) => assert.match(a.querySelector("img").getAttribute("src"), new RegExp("^/images/story-comics/basic-" + basicIds[i] + "/cover-320\\.webp\\?v=build-[0-9a-f]{12}$")));
 // 각 체계의 시작 입구는 4번 '무료로 바로 시작' 레일이 레지스트리 액션 그대로 연다.
 assert.deepEqual(basicIds.map(id => homeDocument.querySelector('#cdhStart a[data-cd-service-id="' + id + '"]')).map(a => [a.getAttribute("href"), a.dataset.action]),
   basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href, row.action];}));

@@ -16,7 +16,7 @@ const numberOfCuts={
   'neo-education':6, 'yeoni-beauty':6,
 };
 async function assertSize(path,width,height){
-  const meta=await sharp('public'+path).metadata();
+  const meta=await sharp('public'+path.split('?')[0]).metadata();
   assert.deepEqual([meta.width,meta.height],[width,height],path);
 }
 
