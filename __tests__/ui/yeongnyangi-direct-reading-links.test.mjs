@@ -16,7 +16,7 @@ test('Korean landing has one inline chooser; localized home preserves its explic
  assert.equal((hero.match(/className=\{styles\.primary\}/g)||[]).length,1,'one gold-filled action in the hero');
  const actions=hero.slice(hero.indexOf('className={styles.actions}'),hero.indexOf('</div>',hero.indexOf('className={styles.actions}')));
  assert.equal((actions.match(/<a /g)||[]).length,2,'the hero actions are the primary button and one text link');
- assert.match(actions,/className=\{styles\.example\} href="#yn-example">상담 예시 먼저 보기</);
+ assert.match(actions,/className=\{styles\.example\} href="#yn-example" suppressHydrationWarning data-cd-copy="yn\.hero\.example">상담 예시 먼저 보기</);
  assert.doesNotMatch(home,/<DirectReadingLinks/);
  const localized=read(root+'_components/LocalizedFortuneHome.tsx');
  assert.match(localized,/<\/section>\s*<DirectReadingLinks locale=\{locale\}/);
