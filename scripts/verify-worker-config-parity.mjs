@@ -335,6 +335,14 @@ export function compareConfigs(productionText, stagingText) {
   const failures = [];
   const production = flatten(productionText);
   const staging = flatten(stagingText);
+  // Production uses the existing DB driver default, staging keeps its own
+  // explicit profiler label. Compare the effective value, including the default.
+  if (staging.has('vars.MONGO_APP_NAME') && !production.has('vars.MONGO_APP_NAME')) {
+    const source = readFileSync(join(REPO_ROOT,'worker/lib/db.js'),'utf8');
+    const fallback = source.match(/appName:\s*String\(getEnv\(env,\s*"MONGO_APP_NAME",\s*"([^"]+)"\)/)?.[1];
+    if (fallback !== 'code-destiny-worker') failures.push('Production database profiler default changed');
+    else production.set('vars.MONGO_APP_NAME',fallback);
+  }
   failures.push(...checkOriginInvariants("프로덕션", production));
   failures.push(...checkOriginInvariants("스테이징", staging));
   const allKeys = new Set([...production.keys(), ...staging.keys(), ...STAGING_ONLY_KEYS]);

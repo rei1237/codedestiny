@@ -210,7 +210,7 @@ MONGO_WAIT_QUEUE_TIMEOUT_MS = "4000"
 MONGO_PAYMENT_CONNECT_RETRIES = "1"
 MONGO_PAYMENT_CONNECT_GUARD_MS = "9000"
 # Atlas Query Profiler 에서 부하 주체를 가르는 라벨. 둘을 다르게 유지할 것.
-MONGO_APP_NAME = "code-destiny-worker"
+# MONGO_APP_NAME uses the identical code-destiny-worker default in worker/lib/db.js.
 MONGO_PAYMENT_APP_NAME = "code-destiny-payments"
 # ── op 예산 (2026-08-14) ────────────────────────────────────────────────────
 # 여기 있는 값은 전부 worker/lib/db.js 의 코드 기본값과 **같다**. 동작을 바꾸려고 올린 것이 아니라,

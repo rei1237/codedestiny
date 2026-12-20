@@ -1,3 +1,4 @@
+import {operatorPolicy} from './operator-policy.js';
 import { scopeConnection } from "./db-scope-connection.js";
 import mongoose from "mongoose";
 import { AdminAuditLog, User } from './models.js';
@@ -10,8 +11,8 @@ export function permissionsFor(env, actor) {
   if (!actor?.isAdmin) return [];
   const id = String(actor.userId || '');
   if (!['owner','jwt'].includes(actor.mode) || !/^[a-f0-9]{24}$/.test(id)
-      || !String(env.RESULT_REVIEW_ADMIN_IDS || '').split(',').some(value => value.trim() === id)) return ['admin.access'];
-  return env.RESULT_REVIEW_ENABLED === '1' ? [...core,...review] : [...core];
+      || !operatorPolicy(env).ids.includes(id)) return ['admin.access'];
+  return operatorPolicy(env).enabled ? [...core,...review] : [...core];
 }
 export function allowedWrite(request, upload = false) {
   if (request.method === 'GET') return true;
@@ -21,8 +22,7 @@ export function allowedWrite(request, upload = false) {
   return request.method === 'POST' && mime === (upload ? 'multipart/form-data' : 'application/json');
 }
 export async function findOperator(env) {
-  const email = String(env.ADMIN_OWNER_EMAIL || '').trim().toLowerCase();
-  const ids = String(env.RESULT_REVIEW_ADMIN_IDS || '').split(',').map(id=>id.trim()).filter(id=>/^[a-f0-9]{24}$/.test(id));
+  const {email,ids} = operatorPolicy(env);
   if (!email || !ids.length) return null;
   await connectDb(env);
   // The existing users.email unique index stores normalized addresses.

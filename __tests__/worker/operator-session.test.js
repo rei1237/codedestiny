@@ -57,3 +57,28 @@ test('old unbound session cannot acquire sensitive permissions after configurati
   const info=await (await call('session',r.headers.get('set-cookie'))).json();
   expect(info.permissions).toEqual(['admin.access']);
 });
+
+test('single secret grants survive reauthentication, never an expired cookie or a malformed grant',async()=>{
+  const config={ADMIN_OWNER_EMAIL:env.ADMIN_OWNER_EMAIL,RESULT_REVIEW_ADMIN_IDS:id,RESULT_REVIEW_ENABLED:'1'};
+  const bundled={...env,ADMIN_OWNER_EMAIL:undefined,RESULT_REVIEW_ADMIN_IDS:undefined,RESULT_REVIEW_ENABLED:undefined,ADMIN_OPERATOR_CONFIG:JSON.stringify(config)};
+  const login=async()=> {
+    const response=await call('entry/password','',{password},bundled);
+    expect(response.status).toBe(200);
+    return response.headers.get('set-cookie');
+  };
+  const previous=await login();
+  const record=[...sessions.values()].at(-1);
+  record.expiresAt=new Date(0);
+  expect((await call('session',previous,null,bundled)).status).toBe(401);
+  const fresh=await login();
+  expect(fresh).not.toBe(previous);
+  const state=await (await call('session',fresh,null,bundled)).json();
+  expect(state.permissions).toContain('results.read');
+  expect(state.permissions).toContain('results.recover');
+  expect((await call('result-review/detail?product=bad&id=invalid',fresh,null,bundled)).status).toBe(404);
+  expect((await call('session',previous,null,bundled)).status).toBe(401);
+  expect((await call('session',fresh,null,{...env,ADMIN_OPERATOR_CONFIG:'{}'})).status).toBe(403);
+  expect((await call('session',fresh,null,{...env,ADMIN_OPERATOR_CONFIG:'{'})).status).toBe(403);
+  expect((await call('result-review',fresh,null,{...bundled,RESULT_REVIEW_ENABLED:'0'})).status).toBe(403);
+  expect((await call('session/logout',fresh,{},bundled)).status).toBe(200);
+},30000);

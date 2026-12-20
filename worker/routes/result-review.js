@@ -1,3 +1,4 @@
+import {operatorPolicy} from '../lib/operator-policy.js';
 import { reviewProducts } from '../../lib/records/review-products.mjs';
 import { RUNTIME_LOCALES as allowedLocales } from '../../lib/i18n/locale-normalize.js';
 import { GEMINI_TARIFFS, normalizeGeminiModel } from '../../lib/gemini-tariffs.mjs';
@@ -30,9 +31,9 @@ function recordedChapterRetries(product, row) {
 export async function resultReview(request, env, authorize, open = async () => {await connectDb(env); return reviewStore();}) {
   try {
     if (request.method !== 'GET') return respond(405);
-    if (env.RESULT_REVIEW_ENABLED !== '1') return respond(403);
+    const {enabled,ids:grants}=operatorPolicy(env);
+    if (!enabled) return respond(403);
     const actor = await authorize(request,env);
-    const grants = String(env.RESULT_REVIEW_ADMIN_IDS || '').split(',').map(id => id.trim());
     if (!['jwt','owner'].includes(actor.mode) || !actor.isAdmin || !/^[0-9a-f]{24}$/.test(actor.userId) || !grants.includes(actor.userId)) return respond(403);
     const url = new URL(request.url), q = url.searchParams;
     const pathname = url.pathname.replace(/\/$/,'');
