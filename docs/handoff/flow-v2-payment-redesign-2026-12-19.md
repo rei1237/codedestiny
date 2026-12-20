@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-20
-next: STEP 7c(결과 공유) 세부안 보고·별도 승인부터. STEP 6·7a·7b 는 main 에 push, 운영 미배포
+next: 운영 배포는 admin-cms 세션의 통합 배포(docs/handoff/admin-cms-2026-12-20.md)에 실려 나간다. 배포 뒤 STEP 6·7 운영 확인, 그다음 STEP 8 계획 보고
 ---
 
 # 결제 동선 개편(FLOW_V2) 인수인계
@@ -173,6 +173,9 @@ STEP 1 파일: `lib/flow-v2/flags.mjs`(FLOW_V2=false), `lib/catalog/product-cata
 - [x] STEP 7a·7b (2026-12-20 승인 "응 구현시켜"): 31785488ab 보관함 혜택 요약(이용권 한도·월정석·꿀방울·/points), b438654c58 영냥이 기록을 /records/ 한 목록으로(읽기 층 병합, worker/yeongnyangi/library-visibility.js 로 미결제 30분 숨김 공유), /records/?source=yeongnyangi 필터, /yeongnyangi/library/ 클라 리다이렉트(_redirects 미사용), 내부 링크 36곳. check:fast jest 9991 pass.
   - 함정: js/destiny-profile.js 를 고치면 독립 정적 페이지·동결 billing-client.ts 의 캐시 핀이 낡아 payment-choice-parity·freeze 가 막힌다 → 그 링크는 되돌리고 리다이렉트에 맡김.
   - 남은 것: 메일·FAQ·SEO 본문의 옛 경로는 리다이렉트에 맡김. /records/ 는 ?lang 을 안 읽음. 로그인 사용자에게 주문번호 찾기가 덜 보임. 행 단위 다시 시도·이미지 리포트는 결과 화면에서만. 전체 목록이 영냥이 결제 조회로 최대 4초 늦을 수 있음. e2e 하니스(yeongnyangi-mobile-payment, relationship-browser)는 옛 화면 전제라 미실행. 운영 DB 인덱스 미확인.
-- [ ] STEP 7c 공유: guardian-fortune-share 스냅샷 재사용 + 소유자 해제(DB 새 기록 → 별도 승인)
+- [x] STEP 7c (2026-12-20 승인 "결과 공유 세부안도 권장으로 해서 운영에 모든 변경 반영해줘"): 679d8cb22b POST /api/fortune/result-share·/:id/revoke(만든 사람만, 해제 뒤 410), gf_ 스냅샷에 kind·ownerUserId·catalogId·summary·excerpt*·revokedAt, 이름·생년월일 제거·링크·연락처 거부, 받는 화면 CTA catalogItemHref, 보상 없음. 연결: life-book·love-secret·new-year(나머지 7곳 미연결). 구매 여부는 검증하지 않음(로그인+글자 수·링크 거부로 제한).
+- [x] CI 복구: 123da5e44a 토스 records 하네스에 RecordsBenefits 가짜 모듈·saju 검증이 사라진 마이 탭 대신 계정 시트 열기, 9b35521a8d detail-first 검증이 웹툰 탭 대신 #homeStoryTitle 확인(셋 다 FLOW_V2 on/7a 원인). 9b35521a8d main CI 녹색.
+- [ ] 운영 배포: 2026-12-20 승인 뒤 admin-cms 세션 커밋 27개가 main 에 올라와 범위 재확인 → 사용자 결정 "권장안대로 진행해" = 그 세션 CI 녹색·출시 확인 뒤 함께 배포. 그 세션이 통합 배포 창구(다른 세션 변경 포함 승인 보유)라 이쪽은 dispatch 하지 않는다. 마지막 운영 배포는 여전히 6f62196347.
+- [ ] 후속(발견): FLOW_V2 뒤 모바일 비로그인에 마이 계정 시트를 여는 보이는 버튼이 없음(scripts/lib/open-free-saju-form.mjs 가 cdOpenAccount 폴백). 작명·코덱스·찻집 운영자 알림 미연결, love-secret·neo 환불 실패 미기록.
 - [ ] STEP 8: 계획 보고부터
 - [ ] 끝나면 이 문서 status: done
