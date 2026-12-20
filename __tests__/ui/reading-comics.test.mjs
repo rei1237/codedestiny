@@ -12,7 +12,7 @@ import {masterEpisodes} from '../../lib/brand/master-episodes.mjs';
 const numberOfCuts={
   heukwol:16, 'love-secret':10, 'new-year':10, 'life-book':10, tea:10, neo:10, codex:10, fusion:10,
   ziwei:8, astrology:8, vedic:8, 'sukuyo-compat':8, 'legacy-naming':8, karma:8,
-  'basic-saju':6, 'basic-tarot':6, 'basic-ziwei':6, 'basic-astrology':6, 'basic-vedic':6, 'basic-sukuyo':6,
+  'basic-saju':8, 'basic-tarot':8, 'basic-ziwei':8, 'basic-astrology':8, 'basic-vedic':8, 'basic-sukuyo':8,
   'neo-education':6, 'yeoni-beauty':6,
 };
 async function assertSize(path,width,height){
@@ -20,7 +20,7 @@ async function assertSize(path,width,height){
   assert.deepEqual([meta.width,meta.height],[width,height],path);
 }
 
-test('22 master episodes have 22 covers and 182 panels with their own art, text and matching dimensions',async()=>{
+test('22 master episodes have 22 covers and 194 panels with their own art, text and matching dimensions',async()=>{
   assert.deepEqual(Object.keys(masterEpisodes).sort(),Object.keys(numberOfCuts).sort());
   const expertIds=new Set(homeStories.map(({id})=>id));
   const files=new Set();
@@ -41,7 +41,7 @@ test('22 master episodes have 22 covers and 182 panels with their own art, text 
     if(expertIds.has(id)||id.startsWith('basic-'))await assertSize(art+'cover-640.webp',640,427);
     if(expertIds.has(id))await assertSize(art+'shelf.webp',320,400);
   }
-  assert.equal(files.size,22+182);
+  assert.equal(files.size,22+194);
 });
 
 test('each illustrated guide connects a concrete question and three takeaways to its own artwork',()=>{

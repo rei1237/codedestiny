@@ -15,8 +15,8 @@ const editions: Record<string, Episode> = masterEpisodes;
 // Four bookmarks on the existing basic guides point to story beats, not page numbers.
 const chapters: Record<string, number[]> = {
   'basic-saju': [1, 2, 3, 5], 'basic-tarot': [1, 3, 4, 5],
-  'basic-ziwei': [1, 4, 5, 6], 'basic-sukuyo': [1, 3, 5, 6],
-  'basic-vedic': [1, 3, 5, 6], 'basic-astrology': [1, 3, 4, 5],
+  'basic-ziwei': [3, 4, 5, 7], 'basic-sukuyo': [2, 3, 4, 6],
+  'basic-vedic': [2, 3, 4, 6], 'basic-astrology': [3, 4, 5, 8],
 };
 
 export function EpisodeCuts({ id, chapterLinks, eager }: { id: string; chapterLinks?: boolean; eager?: boolean }) {

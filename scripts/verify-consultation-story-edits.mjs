@@ -39,7 +39,7 @@ for (const [id, episode] of revisions) {
   const { title, summary, cover, cuts } = episode;
   const expected = id === 'heukwol' ? 16 :
     ['love-secret','life-book','new-year','tea','neo','codex','fusion'].includes(id) ? 10 :
-    slugs.includes(id) ? 8 : 6;
+    slugs.includes(id) || id.startsWith('basic-') ? 8 : 6;
   assert.equal(cuts.length, expected, id);
   assert.ok(title.trim() && summary.trim(), id);
   panels += cuts.length;
@@ -61,5 +61,5 @@ for (const [id, episode] of revisions) {
     }
   }
 }
-assert.equal(panels, 182);
+assert.equal(panels, 194);
 console.log(`${revisions.length} covers · ${panels} illustrated scenes · ${slugs.length} verified consultation examples`);
