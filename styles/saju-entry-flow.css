@@ -195,3 +195,174 @@ html.neo-mode .saju-entry-card--fusion .cd-concern__fusion a {
    머리의 예화 구분선(.cd-yehwa-divider, 문구 없음)만 얹고 카드 간격은 기존 .fg-group 이 맡는다. */
 .cd-result-more--open { margin: 0 0 var(--cd-sp-md, 16px); }
 .cd-result-more--open > .cd-yehwa-divider { margin: 4px auto var(--cd-sp-md, 16px); }
+
+/* 서비스 입력 화면에만 적용한다. 결과와 결제 모달은 각 화면의 스타일을 유지한다. */
+#dreamModalOverlay .dream-ledger-wizard,
+#psychoDreamModalOverlay .ps-dialog .ps-wizard {
+  display:grid;
+  grid-template-columns:clamp(68px,21vw,92px) minmax(0,1fr);
+  gap:12px;
+  align-items:center;
+  padding:12px;
+  margin:12px 0 16px;
+  border:1px solid #ffffff26;
+  border-radius:16px;
+  background:#ffffff0b;
+  overflow-wrap:anywhere;
+}
+#dreamModalOverlay .dream-wizard-avatar,
+#psychoDreamModalOverlay .ps-wizard .ps-wizard-medallion {
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  border-radius:16px;
+  overflow:hidden;
+  animation:none;
+}
+#dreamModalOverlay .dream-wizard-avatar img,
+#psychoDreamModalOverlay .ps-wizard-medallion img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+#psychoDreamModalOverlay .ps-wizard-medallion img { object-position:50% 12%; }
+#dreamModalOverlay #dreamWizardLine,
+#psychoDreamModalOverlay .ps-wizard #psychoDreamWizardLine {
+  display:block;
+  margin:0;
+  padding:0;
+  background:none;
+  border:0;
+  border-radius:0;
+  color:#ffe3ac;
+  font-size:15px;
+  line-height:1.5;
+  font-weight:700;
+}
+#dreamModalOverlay #dreamEntrancePrompt,
+#psychoDreamModalOverlay .ps-wizard #psychoDreamEntrancePrompt {
+  margin:6px 0 0;
+  font-size:14px;
+  line-height:1.55;
+  font-weight:400;
+  color:#f7f2fb;
+}
+#dreamInputScreen .dream-ledger-label { display:block; height:auto; min-height:0; padding:0; line-height:1.5; }
+#dreamInputScreen .dream-ledger-label,
+#dreamInputScreen .dream-card-count-control legend {
+  font-size:15px;
+  font-weight:700;
+  color:#f9efff;
+  margin-bottom:8px;
+}
+#dreamInputScreen #dreamInput,
+#psychoDreamInputScreen #psychoDreamInput {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-height:clamp(132px,22dvh,200px);
+  padding:14px;
+  font:400 16px/1.65 var(--font-body,system-ui,sans-serif);
+  overflow-wrap:anywhere;
+  scroll-margin-block:16px;
+  resize:vertical;
+}
+#dreamInputScreen #dreamInput {
+  color:#fff;
+  border:1px solid #ab95ce;
+  border-radius:14px;
+  background:#201937;
+}
+#dreamInputScreen #dreamInput::placeholder { color:#cec1df; opacity:1; }
+#psychoDreamInputScreen #psychoDreamInput::placeholder { color:#645749; opacity:1; }
+#psychoDreamInputScreen .ps-journal-paper:focus-within { outline:3px solid #e7bf78; outline-offset:3px; }
+#dreamInputScreen #dreamInput:focus { outline:3px solid #d7b4ff; outline-offset:2px; }
+#dreamInputScreen .dream-card-count-control { gap:6px; min-inline-size:0; margin-block:16px; }
+#dreamInputScreen .dream-card-count-control label { min-width:0; min-height:46px; height:auto; }
+#dreamInputScreen .dream-card-count-control span {
+  box-sizing:border-box;
+  min-height:46px;
+  padding:6px 2px;
+  font-size:14px;
+  line-height:1.35;
+  color:#f2e9ff;
+  background:#2b2243;
+  border:1px solid #8e78af;
+  overflow-wrap:anywhere;
+}
+#dreamInputScreen .dream-card-count-control input:checked + span {
+  background:#e4d2ff;
+  border-color:#fff;
+  color:#372251;
+  box-shadow:inset 0 0 0 2px #b69ee1;
+}
+#dreamInputScreen .dream-card-count-control input:focus-visible + span { outline:2px solid white; outline-offset:2px; }
+#dreamInputScreen .dream-ledger-btn--primary,
+#psychoDreamInputScreen #psychoDreamAnalyzeBtn {
+  box-sizing:border-box;
+  width:100%;
+  min-height:50px;
+  padding:12px;
+  border-radius:13px;
+  font-size:16px;
+  line-height:1.45;
+  white-space:normal;
+}
+#dreamInputScreen .dream-ledger-btn--primary { background:#e3ccff; color:#35214d; border-color:#f4eaff; }
+#juyukModalSheet .tc-header .tc-header-note { color:#d7c294; font-size:13px; line-height:1.5; }
+#juyukModalSheet .tc-question-row { gap:12px; margin-bottom:16px; }
+#juyukModalSheet .tc-question-label {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:#ffe6b2;
+  font-size:15px;
+  line-height:1.5;
+  letter-spacing:normal;
+  cursor:text;
+}
+#juyukModalSheet .tc-question-label img { width:76px; height:58px; object-fit:cover; object-position:30% center; border-radius:12px; flex:none; }
+#juyukModalSheet #ichingQuestion,
+#kemetSearchBox :is(#kemetSource,#kemetWorry) {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  margin:0;
+  background:#fff9ed !important;
+  color:#33263e !important;
+  border:1px solid #d2b67b !important;
+  border-radius:13px !important;
+  padding:12px 14px !important;
+  font-size:16px !important;
+  line-height:1.45;
+  scroll-margin-block:20px;
+  box-shadow:none;
+}
+#juyukModalSheet #ichingQuestion::placeholder,
+#kemetSearchBox #kemetWorry::placeholder { color:#6c5e69 !important; opacity:1; }
+#juyukModalSheet #ichingQuestion:focus,
+#kemetSearchBox :is(#kemetSource,#kemetWorry):focus { outline:3px solid #ffce74; outline-offset:3px; }
+#kemetOracleSection .kemet-hero { padding:18px 12px; }
+#kemetOracleSection .kemet-hero .kemet-eye-of-horus {
+  width:min(100%,320px);
+  height:clamp(104px,18dvh,164px);
+  margin:0 auto 12px;
+  border-radius:15px;
+  overflow:hidden;
+}
+#kemetOracleSection .kemet-eye-of-horus img { width:100%; height:100%; object-fit:cover; }
+#kemetOracleSection .kemet-title { font-size:clamp(18px,5.4vw,25px); letter-spacing:.06em; line-height:1.35; overflow-wrap:anywhere; }
+#kemetOracleSection .kemet-subtitle { letter-spacing:normal; font-size:14px; line-height:1.55; }
+#kemetSearchBox { padding:16px; }
+#kemetSearchBox .kemet-input-group { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+#kemetSearchBox .kemet-question-label { display:flex; align-items:center; height:auto; min-height:0; padding:0; color:#ffe6b2; margin:12px 0 0; line-height:1.5; font-size:15px; font-weight:700; }
+#kemetSearchBox #kemetSource { text-overflow:ellipsis; }
+#kemetSearchBox .kemet-btn { width:100%; padding:14px; min-height:50px; border-radius:13px; background:#efcf8b; color:#241e34; font-size:16px; letter-spacing:normal; white-space:normal; }
+@media(max-width:360px) {
+  #dreamModalOverlay .dream-ledger-wizard,
+  #psychoDreamModalOverlay .ps-dialog .ps-wizard { grid-template-columns:58px minmax(0,1fr); gap:9px; padding:10px; }
+  #dreamInputScreen .dream-card-count-control { gap:4px; }
+  #kemetSearchBox { padding-inline:12px; }
+}
