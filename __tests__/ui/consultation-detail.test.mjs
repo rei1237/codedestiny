@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
 import {listHomeCatalog} from '../../lib/catalog/product-catalog.mjs';
@@ -167,9 +168,13 @@ test('product guides carry only public examples and matching topics, leaving che
  new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
  const {productGuide}=mod.exports;
  const {items}=JSON.parse(readFileSync('lib/marketing/feature-visual-details.generated.json','utf8'));
+ const coverOwners=new Map();
  for(const item of listHomeCatalog()){
   const guide=productGuide(item);
   assert.ok(guide.image && existsSync('public'+guide.image),item.id+' cover');
+  const digest=createHash('sha256').update(readFileSync('public'+guide.image)).digest('hex');
+  assert.ok(!coverOwners.has(digest),item.id+' shares a cover with '+coverOwners.get(digest));
+  coverOwners.set(digest,item.id);
   assert.ok(Object.keys(guide).every(k=>['image','topics','sample'].includes(k)),item.id);
   const source=Object.values(items).find(entry=>entry.verification==='verified'&&entry.featureKey===item.legacy.productId);
   if(source?.sample)assert.equal(guide.sample?.text,source.sample.text,item.id);

@@ -35,6 +35,9 @@
   object-fit:cover;object-position:54% center;
   mask-image:linear-gradient(to right,transparent,#0004 22%,black 55%);
 }
+/* The envelope portrait is right-weighted. Keep both eyes visible on narrow covers. */
+.page[data-flow-v2-product="saju-question"] .cover { object-position:86% center; }
+.page:is([data-flow-v2-product="saju-question"],[data-flow-v2-product="saju-reading"]) .hook { text-wrap:balance; }
 .world{margin:0;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--fv-accent)}
 .title{margin:4px 0 0;font-size:26px;line-height:1.35;font-weight:800}
 .hook{margin:8px 0 0;font-size:16px;color:var(--fv-ink)}

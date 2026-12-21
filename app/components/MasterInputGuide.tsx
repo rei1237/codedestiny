@@ -5,7 +5,8 @@ import s from './MasterInputGuide.module.css';
 const faces = {
   ...masterAvatars,
   flower: '/images/home/illustrated/yeoni-joy-160.webp',
-  cat: '/assets/yeongnyangi/original/avatar.webp',
+  catReading: '/assets/yeongnyangi/expressions/calm.webp',
+  catQuestion: '/assets/yeongnyangi/expressions/welcome.webp',
   heukwol: '/images/service-introductions/heukwol-320.webp',
 };
 type Face = keyof typeof faces;
@@ -13,8 +14,8 @@ type Face = keyof typeof faces;
 // Questions describe the existing input. They do not alter the required fields.
 const guides: Record<string, [string, string, ...Face[]]> = {
   'new-year-2027': ['네오', '올해 작전을 짜기 전에, 태어난 날부터 확인하자.', 'neoNewYear'],
-  'saju-reading': ['영냥이', '누구의 사주를 펼쳐 볼까냥?', 'cat'],
-  'saju-question': ['영냥이', '지금 가장 궁금한 한 가지는 뭐야?', 'cat'],
+  'saju-reading': ['영냥이', '누구의 사주를 펼쳐 볼까냥?', 'catReading'],
+  'saju-question': ['영냥이', '지금 가장 궁금한 한 가지는 뭐야?', 'catQuestion'],
   'love-now': ['연이 · 서한비', '지금 마음에 둔 사람이 있나요? 내 이야기부터 들려주세요.', 'yeoniLove', 'hanbiLove'],
   'love-pattern': ['마스터', '사랑할 때 반복되는 마음을 읽어볼게요. 언제 태어났나요?', 'master'],
   'tarot-three': ['연이', '오늘은 어떤 마음으로 찻집을 찾았나요?', 'flower'],

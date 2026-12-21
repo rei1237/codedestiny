@@ -29,7 +29,11 @@ export function productGuide(item: CatalogItem): ProductGuide {
   }
   if (item.id === 'saju-reading' || item.id === 'saju-question') {
     const example = samples.find(entry => entry.id === 'yn-saju');
-    return { image: example?.visual,
+    // The readings share an excerpt, but each consultation has its own cover.
+    return {
+      image: item.id === 'saju-reading'
+        ? '/images/home/explore-v1/yn-saju-reading-cover.webp'
+        : '/images/home/explore-v1/yn-saju-question-cover.webp',
       sample: example?.excerpts?.length ? { title: '영냥이의 사주 풀이', text: example.excerpts.join(' ') } : undefined };
   }
   const match = (Object.values(details.items) as Detail[]).find(entry =>
