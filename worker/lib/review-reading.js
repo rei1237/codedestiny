@@ -39,7 +39,7 @@ function eligibleInput(chapters,row,product) {
 function inspect(chapters,row,product,{literals,advice,questions}) {
   const tokens=literals.map(words).filter(v=>v.length>=2);
   // Calculate the 5a6eff4ca4 comparison in memory on exactly the same input.
-  // Only aggregate counts from this path can leave the Worker.
+  // A strict structured result still has to pass the independent context checks.
   function previous(input,body) {
     const masked=hideIdentifiers(input,literals);
     const clean=masked.replace(/\[가림\](?:님|씨)?/gu,' ');
@@ -65,7 +65,7 @@ function inspect(chapters,row,product,{literals,advice,questions}) {
     if (!input.trim()) return input;
     if (++segments>3000) throw Error();
     const before=previous(input,body);
-    const after=protect(input,body);
+    const after=protect(input,body,advice ? null : before);
     if (body) {
       bodySentences++;
       characters+=count(input);

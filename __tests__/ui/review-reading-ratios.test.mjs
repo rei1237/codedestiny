@@ -35,3 +35,22 @@ test('separate names, quoted situations and ambiguous numeric continuations are 
   }
   assert.equal(read(['개인 정보는 010 00\n00 0000입니다.'],{birthInfo}).chapters,null);
 });
+
+test('keep domain prose and isolate uncertain terms without ever returning an unknown name',()=>{
+  const common=['본명숙(本命宿)의 관계를 천천히 살펴보세요.', '현재의 정체성과 방향성을 확인하세요.',
+    '상승궁의 흐름을 읽고 차분한 마음을 유지하세요.', '지 센터에서 방향을 잡는 연습을 합니다.',
+    '강인한 추진력의 이면에 일간(日干)의 힘이 있습니다.'];
+  const result=read([...common,'명궁(未詳語)의 흐름을 천천히 살펴보세요.',
+    '정체성(Confidential)의 방향을 생각해 보세요.', '이름은 정체성(Confidential)입니다.',
+    '본명은 김가람이에요.','친구 이서연과 대화를 해 보세요.']);
+  assert.deepEqual(result.chapters[0].paragraphs,[...common,'명궁([가림])의 흐름을 천천히 살펴보세요.',
+    '정체성([가림])의 방향을 생각해 보세요.','[문장 가림]','[문장 가림]','[문장 가림]']);
+});
+test('generic structured advice remains readable while identifying context stays held',()=>{
+  for(const [product,input] of [['fusion',{generationSnapshot:{input:birthInfo}}],['new-year',{birthInfo}],['human-design',{birthInfo}]]){
+    const plain=['마음의 중심을 잡으며 천천히 행동하세요.','스스로에게 질문을 건네 보세요.','긍정적인 방향으로 힘을 모으세요.'];
+    const result=reviewReading([{title:'올해의 선택',paragraphs:[...plain,'이서연 이야기를 들어 보세요.', '별빛연구소에서 계약직으로 근무하고 있습니다.','010 00\n00 0000입니다.']}],input,product,null,true);
+    assert.deepEqual(result.chapters[0].paragraphs.slice(0,3),plain);
+    assert.doesNotMatch(JSON.stringify(result.chapters),/이서연|별빛|계약직|010|0000/u);
+  }
+});
