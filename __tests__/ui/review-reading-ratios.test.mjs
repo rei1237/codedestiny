@@ -107,3 +107,81 @@ test('explain natal chart mechanics without disclosing an actual birth detail',(
   const out=read([...safe,...unsafe]);
   assert.deepEqual(out.chapters[0].paragraphs,[...safe,...unsafe.map(()=>'[문장 가림]')]);
 });
+
+test('isolate repeated question subjects in general guidance, preserve holds for accounts and names',()=>{
+  const input={...row,consultation:{questions:['병원 선택을 고민해요. 부원장 역할과 새봄길, 푸른뜰 중 무엇이 좋을까요?']}};
+  const safe=[
+    '다른 병원에서는 카드의 흐름을 천천히 살펴보세요.',
+    '부원장의 역할을 생각할 때는 명궁의 흐름을 함께 살펴보세요.',
+    '새봄길을 생각할 때도 푸른뜰을 떠올릴 때도 선택의 기준을 천천히 정해 보세요.',
+  ];
+  const unsafe=[
+    '가람 병원에서 치료를 받은 뒤 카드의 흐름을 보세요.',
+    '부원장 이서연과 함께 선택의 기준을 정해 보세요.',
+    '부원장 민지에게 먼저 대화의 속도를 맞춰 보세요.',
+    '부원장이었던 시절을 생각하며 마음을 천천히 살펴보세요.',
+    '병원에서 근무하는 가족의 건강을 먼저 생각해 보세요.',
+    '새봄길과 푸른뜰의 관계를 차분하게 살펴보세요.',
+    '새 봄 길을 떠올리고 푸른뜰을 보며 마음을 정리하세요.',
+    '새봄길 푸른뜰 이야기로 마음을 들여다보세요.',
+    '병원 선택을 고민해요.','부원장 민지의 이야기를 천천히 생각해 보세요.',
+  ];
+  const out=read([...safe,...unsafe],input);
+  assert.deepEqual(out.chapters[0].paragraphs,[
+    '다른 [가림]에서는 카드의 흐름을 천천히 살펴보세요.',
+    '[가림]의 역할을 생각할 때는 명궁의 흐름을 함께 살펴보세요.',
+    '[가림] 생각할 때도 [가림] 떠올릴 때도 선택의 기준을 천천히 정해 보세요.',
+    ...unsafe.map(()=>'[문장 가림]')]);
+});
+
+test('keep the explanation around a detached foreign gloss, never disclose an unverified label',()=>{
+  const lines=['명궁 (Unknown Label)의 흐름을 차분하게 살펴보세요.',
+    '감정의 흐름(Unknown / Label)을 살펴보고 천천히 결정하세요.'];
+  assert.deepEqual(read([neutral,...lines]).chapters[0].paragraphs.slice(1),[
+    '명궁 ([가림])의 흐름을 차분하게 살펴보세요.',
+    '감정의 흐름([가림])을 살펴보고 천천히 결정하세요.']);
+});
+
+
+test('a complete recommendation survives a held condition, never a fragment of an identity',()=>{
+  const tail='천천히 마음을 정리하고 대화의 속도를 맞춰 보세요.';
+  const held=['이름은 김가, 람에게 마음을 열고 대화의 속도를 맞춰 보세요.',
+    '주소는 서울 강남구, 새봄길 근처에서 마음을 열고 대화의 속도를 맞춰 보세요.',
+    '친구 이름은, 민지와 함께 마음을 열고 대화의 속도를 맞춰 보세요.',
+    '그분은 “어제 일을 쉬었어요”라고 하셨고, '+tail,
+    '연락처 010 00, 00 0000을 확인한 다음 마음을 정리하세요.'];
+  const r=read([neutral,'근무지가 정해지지 않았다면, '+tail,...held]);
+  assert.deepEqual(r.chapters[0].paragraphs,[neutral,'[가림], '+tail,...held.map(()=>'[문장 가림]')]);
+});
+
+test('a bounded quote is removed before rechecking its explanation, direct accounts remain closed',()=>{
+  const good='“먼저 마음을 열고 천천히 기다리는 시간”은 카드가 보여 주는 관계의 흐름을 뜻합니다.';
+  const bad=['“다음 달에 이직을 하려고 합니다”라고 하신 상황을 카드로 살펴보세요.',
+    '“가람과 함께 서울에서 살고 있어요”라는 이야기에서 마음의 흐름을 살펴보세요.',
+    '질문하신 “다음 달에 이직을 하려고 합니다”의 의미를 천천히 살펴보세요.'];
+  const r=read([neutral,good,...bad]);
+  assert.deepEqual(r.chapters[0].paragraphs,[neutral,'“[가림]”은 카드가 보여 주는 관계의 흐름을 뜻합니다.',...bad.map(()=>'[문장 가림]')]);
+});
+
+test('identifiers crossing a subject or comma boundary do not leak',()=>{
+  const input={...row,consultation:{questions:['병원 선택과 부원장 역할에 대해 알려 주세요.']}};
+  const bad=['부원장 민지와 대화의 속도를 천천히 맞춰 보세요.',
+    '의사 김가람 부원장과 대화의 속도를 천천히 맞춰 보세요.',
+    '병원 민지의 마음을 천천히 살펴보고 대화하세요.',
+    '병원 선택과 부원장 역할에 대해 카드의 흐름을 살펴보세요.',
+    '근무지인 서울, 김가람과 대화의 속도를 천천히 맞춰 보세요.'];
+  assert.deepEqual(read([neutral,...bad],input).chapters[0].paragraphs,[neutral,...bad.map(()=>'[문장 가림]')]);
+});
+
+test('never recover a detached given name, ambiguous parenthetical name or multiword institution',()=>{
+  const input={...row,consultation:{questions:['병원 선택과 부원장 역할에 대해 알려 주세요.']}};
+  const bad=['병원에서 민지는 대화의 속도를 천천히 맞춰 보세요.',
+    '근무지가 정해졌다면, 먼저 민지와 대화의 속도를 천천히 맞춰 보세요.',
+    '민지 (Minji)의 마음을 먼저 살펴보고 대화하세요.',
+    '가람 새봄 병원에서 진로를 고민하고 선택의 기준을 정해 보세요.',
+    '병원에서 도담은 대화의 속도를 천천히 맞춰 보세요.',
+    '근무지를 정하면, 행복약국에서 대화의 속도를 천천히 맞춰 보세요.',
+    '근무지를 정하면, 먼저 은하랑 대화의 속도를 천천히 맞춰 보세요.',
+    '근무지가 정해졌다면, 먼저 하늘과 대화의 속도를 천천히 맞춰 보세요.'];
+  assert.deepEqual(read([neutral,...bad],input).chapters[0].paragraphs,[neutral,...bad.map(()=>'[문장 가림]')]);
+});

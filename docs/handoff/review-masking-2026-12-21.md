@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-21
-next: 기존 동일 표본에서 타로 48개와 자미두수 90개 완전 가림을 규칙별로 익명 집계하고 오탐을 재현한 뒤 개선한다.
+next: 검증한 마스킹 변경을 main에 전달하고 공식 배포 후 11종 12건의 운영 검수함 통계를 대조한다.
 ---
 
 # 타로·자미두수 중심 검수 가림 개선
@@ -14,7 +14,7 @@ next: 기존 동일 표본에서 타로 48개와 자미두수 90개 완전 가�
 ## 지금 상태
 
 - 원격 main 문서 기준 cd04cfcf07af5125f25b75c17869a53178d84791, Pages와 Worker 5b232f4a00ac2835ab51e36a233d6e2c06dfa406 확인. 직전 [공식 배포](https://github.com/rei1237/codedestiny/actions/runs/50762256573) Pages 54ace62d-aa2d-4bfa-b67b-ecbf25e9ed13, Worker c811caf3-d09a-4b57-ab20-ae0c7df4f89f. 후속 배포 직전 버전 재확인, 장애 시 직전 두 버전 함께 복원.
-- 직전 운영 11종 12건 5992구간, 완전 가림 983, 부분 1579, 숨긴 제목 22, 본문 남은 장 170. 타로 61.9% (175구간 중 완전 48, 부분 22), 자미두수 66.4% (394 중 완전 90, 부분 120). 이번 추가 수정은 미착수. 기존 개선은 관계어·질문 중복·호칭 공백·출생 차트. 표본 전체를 전수로 표현하지 말 것.
+- 직전 운영 11종 12건 5992구간, 완전 가림 983, 부분 1579, 숨긴 제목 22, 본문 남은 장 170. 타로 61.9% (175구간 중 완전 48, 부분 22), 자미두수 66.4% (394 중 완전 90, 부분 120). 추가 수정의 동일 표본 계산 결과는 5,992구간 중 완전 916, 부분 1,646, 숨긴 제목 22, 본문 남은 장 170. 타로 73.8%, 자미두수 68.5%. 기존 개선은 관계어·질문 중복·호칭 공백·출생 차트. 표본 전체를 전수로 표현하지 말 것.
 - 실제 표본 대조 기준은 2026-12-21 UTC 09:11:10~09:12:54 adminauditlogs의 granted, 운영자 있는 result-review + meta.maskReview=partial 10건, result-review/mask-partial 4건 중 휴먼디자인 2건이다. 다른 2건은 사주·신년운세 구매 경로 교차 확인이다. 집계 내부에서만 meta.id 대조. Chrome 로그인 재확인, 만료 시 사용자에게 로그인만 요청. https://code-destiny.com/admin/result-review/?view=saved 상품별 첫 건 10종, 구매 목록에서 휴먼디자인 열람 가능 2건. 문장별로 다시 검토하기 → 이전 표시와 비교. 자동 번역된 상품명 주의. 화면에서 비율과 건수만 수집. 대상이 바뀌면 동일 표본으로 보고하지 말 것.
 
 ## 승인 상태
@@ -38,7 +38,7 @@ worker/lib/review-reading.js → worker/lib/review-preserve-prose.js의 proseFil
 ## 단계
 
 - [x] 5b232 기준 확인 및 인수인계
-- [ ] 원인별 통계, 재현, 보호 사례 테스트와 구현, 11종 동일 표본 전후 회귀 검증
+- [x] 원인별 통계, 재현, 보호 사례 테스트와 구현, 11종 동일 표본 전후 회귀 검증
 - [ ] check:fast -- --plan 및 check:fast, 관련 node --test와 브라우저, ESLint, typecheck, test:worker:auth-payments, check:pre-push, 커밋과 일반 푸시 및 main CI
 - [ ] 공식 Actions 배포, verify:deployed-sha, verify:deployed-assets, 비로그인 차단 및 관리자 운영 UI 12건 재검증
 - [ ] 최초 수치와 이번 기준 구분, 완전·부분·숨긴 제목·표시된 장 및 남은 사유 보고. 문서 갱신과 status done, 후속 문서 CI 확인

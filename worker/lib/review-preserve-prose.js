@@ -26,7 +26,7 @@ const skipUnsafe=/[\p{Cf}\p{Co}\p{Cs}\u1100-\u11ff\u3131-\u318e]|https?:|www\.|(
 // The same topic or grammatical ending can occur in thousands of readings.
 // Never exempt a direct question, input name, or a long quotation on this basis.
 const topics=new Set((
-  '친구 동료 연인 결혼 재회 연애운 인간관계 애정 남자 여자 배우자 우정 대인관계 사이 직업 직업운 직장운 '+
+  '역할 친구 동료 연인 결혼 재회 연애운 인간관계 애정 남자 여자 배우자 우정 대인관계 사이 직업 직업운 직장운 '+
   '재물운 이직운 건강운 적성 진로 재정 자산 커리어 시험운 합격운 사업운 전반 전체 종합 총운 전반적 '+
   '전체적 관련 중심 위주 구체적 가장 어떤 어떻게 언제 어디 무엇 대한 대해 궁금합니다 알려주세요 '+
   '싶습니다 있을까요 있나요 있는 하는 하고 같은 되는 계속 싶은 싶은데 자세히 우리 나는 제가 '+
@@ -37,9 +37,65 @@ const topics=new Set((
 ).split(/\s+/u));
 const topicWord=word=>neutral.test(word) || topics.has(word) || ordinary.test(word);
 
+// Only recover guidance with distinct, bounded subjects. A direct account,
+// named party or a quotation still needs review even if a subject is known.
+const guidance=/(?:흐름|기운|성향|경향|기질|마음|조언|선택|속도|대화|감정|관계|에너지|카드|명궁|보세요|필요|가능성|신호|기준|방향|준비|결정|중요|유리|주의|확인|경계|생각|균형|변화|도움|조율|정리|판단|의미|성장|기회|시기|살펴|집중|현실|행동|고민|표현|안정|반복|이야기|핵심|미래|현재|상대|예상|연락|차분|상황|문제|드러|보여|보입니다)/u;
+const account=/(?:했|하셨|였|이었|셨|겪|다니|만났|근무|직장|직원|의사|재직|출근|입사|퇴사|이직|취업|계약|치료|진료|환자|진단|수술|입원|의료|복용|결혼|이혼|거주|살고|살았|가족|이름|성함|사연|주소|연락처|말씀|저는|제가|저희|우리집|에게|한테|이라는사람|라는사람|씨|[0-9])/u;
+function generalGuidance(text) {
+  const clean=text.replace(maskedSpan,' ')
+    .replace(/(?:상대방?|사람들?|자신|스스로|서로|누구|모두|타인|당신|본인|여러분|연인|나)에게/gu,'')
+    .replace(/(^|\s)\d{1,2}(?:개월|주간|하우스|번째|번 카드|가지|주일|일간|년간|년 후|달 후)/gu,'$1');
+  return guidance.test(clean) && !account.test(fold(clean)) && !clean.includes('님') && !/[“”‘’「」『』"']/u.test(text);
+}
+
+// Removing a title or a prefix must not turn a short name into a
+// grammatical subject, or separate a person's Korean and Latin names.
+function redactAmbiguousNouns(text) {
+  return text.replace(/(^|[\s,])([가-힣]{2,6}?)(이랑|랑|와|과|의|에서|은|는|이|가)(?=[\s,.!?]|$)/gu,(hit,left,word,suffix)=>{
+    if (topicWord(word) || grammar.test(word) || grammar.test(word+suffix) || topicWord(word+suffix)) return hit;
+    return left+'[가림]'+suffix;
+  });
+}
+function possibleParty(text) {
+  if (/[가-힣]+(?:약국|마을|상가|읍|동|지점|센터|은행|본점)(?:에서|에|로|으로)/u.test(text)) return true;
+  for (const [,word] of text.matchAll(/(?:^|[\s,])([가-힣]{2,4})(?:에게|한테|이랑|랑|와|과|의|씨|님|에서)(?=[\s,.!?]|$)/gu)) {
+    if (!topicWord(word) && !grammar.test(word)) return true;
+  }
+  return false;
+}
+
+// A compact workplace match can join an ordinary modifier to a topic.
+// Redact the whole noun phrase, including an ambiguous modifier. Never
+// detach an unclassified name from a bare title or exempt an arbitrary place.
+const subject=/(^|\s)(?:([가-힣]{1,10})\s+)?(병원|[가-힣]{1,6}원장)(에서는|에서도|에서|으로|이라면|처럼|보다|은|는|이|가|를|을|의|에|로|도|만)?(?=\s|[,.!?]|$)/gu;
+const modifier=/^(?:이|그|저|다른|새로운|해당|어떤|큰|두|한|작은|새|기존|같은|어느|현재|지금|좋은|가까운|여러|특정|첫|각)$/u;
+function hideQuestionSubject(text,questions) {
+  if (!/(?:병원|원장)/u.test(text) || !generalGuidance(text)) return text;
+  const result=text.replace(subject,(hit,left,prior,word,ending='',offset)=>{
+    if (prior && (probableName.test(prior) || organization.test(prior) || highRisk(prior))) return hit;
+    if (suspected.test(fold(text)) || associated.test(text)) return hit;
+    if (!questions.some(q=>q.includes(word))) return hit;
+    const next=text.slice(offset+hit.length).trimStart().split(/[\s,.!?]/u)[0];
+    if (/^[가-힣]{2,4}(?:은|는|이|가)$/u.test(next) && !topicWord(next.replace(particle,'')) && !grammar.test(next)) return hit;
+    if (!ending &&
+        !topicWord(next.replace(particle,'')) && !/^(?:입장|자리|책임|태도|관점|자질|리더십|분야|방식|문제|일|운|준비|과정|관련|업무|직책|진출|자격|제안|직위|목표|방향|경로|시기|활동|후보|정도)(?:은|는|이|가|의|와|과|을|를|에|에서|에는|로|으로|도|만)?$/u.test(next)) return hit;
+    if (/^[가-힣]{2,4}(?:와|과|의|에게|한테|이랑|씨|님)$/u.test(next) && !topicWord(next.replace(particle,''))) return hit;
+    const keep=prior && (modifier.test(prior) || topicWord(prior.replace(particle,'')));
+    if (prior && !keep && offset>0) {
+      const before=text.slice(0,offset).trimEnd().split(/\s/u).at(-1);
+      if (before && !/[,.:!?]$/u.test(before) && !topicWord(before.replace(particle,'')) &&
+          !grammar.test(before) && !/^(?:\[가림\]님?(?:의|이|은|과|께서)?|[가-힣]+(?:에서|하면|해도|보다|때는|으로|처럼|지만|하는|되는|있는|없는))$/u.test(before)) return hit;
+    }
+
+    const prefix=keep ? hit.slice(0,hit.length-word.length-ending.length) : left;
+    return prefix+'[가림]'+ending;
+  });
+  return result===text ? text : redactAmbiguousNouns(result);
+}
+
 // A hit spanning separators might be an intentionally split identifier.
-// Suppress those and quoted/named narratives. An isolated ambiguous word in a
-// long explanation can instead be removed in full, including its particles.
+// Hold those and named narratives. Remove separated ambiguous words in full
+// only when the remaining explanation passes the same contextual checks.
 function questionFilter(questions) {
   const parts=new Set(), quotes=new Set();
   for (const input of questions) {
@@ -50,21 +106,35 @@ function questionFilter(questions) {
       if (root.length>=2 && root.length<=8 && !topicWord(word) && !topicWord(root)) parts.add(root);
     }
   }
-  return (flat,masked)=>{
-    for(let i=0;i+7<=flat.length;i++) if(quotes.has(flat.slice(i,i+7))) return null;
+  return (flat,masked,body,originalKey)=>{
+    for(let i=0;i+7<=originalKey.length;i++) if(quotes.has(originalKey.slice(i,i+7))) return null;
     const hits=[...parts].filter(part=>flat.includes(part));
     if (!hits.length) return masked;
-    if (hits.length>1 || /[“”「」『』"']/u.test(masked)) return null;
-    const token=hits[0];
-    let removed=0, named=false;
-    const candidate=masked.replace(/\[가림\]|[가-힣]+/gu,word=>{
-      if (word==='[가림]' || !word.includes(token)) return word;
-      if (word.startsWith(token) && /^(?:의|이와|이는|이가|이랑|님|씨|께서|에게|한테|라는|이라고|와|과)/u.test(word.slice(token.length))) named=true;
+    if (/[“”「」『』"']/u.test(masked)) return null;
+    const multiple=hits.length>1;
+    if (multiple && (hits.length>6 || !body || !generalGuidance(masked))) return null;
+    let removed=0, named=false, end=-1;
+    const covered=new Set();
+    let candidate=masked.replace(/\[가림\]|[가-힣]+/gu,(word,offset)=>{
+      if (word==='[가림]') return word;
+      const matches=hits.filter(token=>word.includes(token));
+      if (!matches.length) return word;
+      for (const token of matches) {
+        covered.add(token);
+        if (word.startsWith(token) && /^(?:의|이와|이는|이가|이랑|님|씨|께서|에게|한테|라는|이라고|와|과)/u.test(word.slice(token.length))) named=true;
+      }
+      if (end>=0 && !/[가-힣]/u.test(masked.slice(end,offset))) named=true;
+      end=offset+word.length;
       removed++;
       return '[가림]';
     });
-    const rest=fold(candidate.replace(maskedSpan,' '));
-    return named || removed!==1 || rest.length<12 || rest.includes(token) ? null : candidate;
+    if (multiple) candidate=redactAmbiguousNouns(candidate);
+    const residual=candidate.replace(maskedSpan,' ');
+    if (multiple && possibleParty(residual)) return null;
+    const rest=fold(residual);
+    if (named || covered.size!==hits.length || hits.some(token=>rest.includes(token))) return null;
+    if (multiple) return removed<=5 && rest.length>=16 && guidance.test(residual) && !uncertain(contextCopy(mechanics(residual)),true) ? candidate : null;
+    return removed===1 && rest.length>=12 ? candidate : null;
   };
 }
 
@@ -84,7 +154,7 @@ function maskAmbiguities(line) {
 // A gloss in brackets is separable from its Korean explanation. Only the
 // dictionary may release foreign text. Mask unrecognised annotations, never
 // a name in direct address, a handle, or an arbitrary foreign sentence.
-const annotation=/([가-힣])[(（]([\p{Script=Han}]{1,12}|[a-zA-Z][a-zA-Z -]{0,44})[)）]/gu;
+const annotation=/([가-힣][ \t]?)[(（]([\p{Script=Han}]{1,12}|[a-zA-Z][a-zA-Z /-]{0,44})[)）]/gu;
 function hideUnknownGloss(text) {
   return text.replace(annotation,(hit,ko,foreign)=>{
     if (ko && !/\p{L}/u.test(withoutDomainTerms(foreign))) return hit;
@@ -150,22 +220,50 @@ export function sensitiveContext(text) {
   return hazardous.test(text) || unresolvedAddress(text) || probableName.test(text) || splitName.test(context) || organization.test(workplaceKey(context)) || highRisk(fold(context)) || explicitQuote.test(text);
 }
 
+// Only recover a complete recommendation following a grammatical condition.
+// A comma inside a name, address, number or quotation is not a safe boundary.
+function adviceTail(original,inspect) {
+  if (original.length>4096 || !original.includes(', ') || /[\n\r“”‘’「」『』"'()[\]<>@0-9]/u.test(original) ||
+      skipUnsafe.test(original) || splitName.test(contextCopy(original)) || hazardous.test(original) ||
+      highRisk(fold(original)) || /이름|주소|성함|연락처|닉네임|계정|아이디|전화|메일/u.test(original)) return null;
+  const at=original.lastIndexOf(', ');
+  if (!/(?:면|지만|때는|경우|때문에|으므로|따라|하니|하고|거나|는데|는데도|있어|아도|어도|이고|되고|해서)$/u.test(original.slice(0,at))) return null;
+  const tail=original.slice(at+2);
+  if (possibleParty(tail)) return null;
+  if (fold(tail).length<16 || !generalGuidance(tail) ||
+      !/(?:세요|해요|니다|있어요|좋아요|거예요|보여요|보여줘요|이에요|예요)[.!]\s*$/u.test(tail)) return null;
+  const safe=inspect(tail,true,null);
+  return safe && guidance.test(safe) ? '[가림], '+safe : null;
+}
+
+// Preserve the punctuation around a single balanced emphasis. An attributed
+// quotation, user narrative or unmatched delimiter remains a sentence hold.
+const emphasis=/“[^“”\n]{12,160}”|「[^「」\n]{12,160}」|『[^『』\n]{12,160}』|"[^"\n]{12,160}"|'[^'\n]{12,160}'/u;
+function hideEmphasis(text) {
+  const match=emphasis.exec(text);
+  if (!match || !generalGuidance(text.replace(emphasis,' ')) ||
+      !generalGuidance(match[0].slice(1,-1)) || highRisk(fold(text)) || uncertain(contextCopy(text),true)) return text;
+  return text.replace(emphasis,hit=>hit[0]+'[가림]'+hit.at(-1));
+}
+
 export function proseFilter(literals,questions,restricted) {
   const protectQuestion=questionFilter(questions);
   const ids=literals.map(fold).filter(v=>v.length>=2);
   let previous='';
-  return (original,body,structured)=>{
-    const prior=previous;
-    previous=original;
+  function inspect(original,body,structured,prior='') {
     if (boundary.test(original) && /(?:\d[ .()-]*){4,}\s*$/u.test(original) || boundary.test(prior) && continuation.test(original) || hazardous.test(original) ||
         explicitQuote.test(original) || splitName.test(contextCopy(original)) || original.length>4096) return null;
     const supplied=hideIdentifiers(original,literals);
-    const masked=concealAddress(supplied);
+    const addressed=concealAddress(supplied);
+    const masked=body && restricted ? hideQuestionSubject(hideEmphasis(addressed),questions) : addressed;
     const clean=masked.replace(maskedSpan,' · ');
     const key=fold(clean);
+    const originalKey=masked===addressed ? key : fold(addressed.replace(maskedSpan,' '));
     if (unresolvedAddress(clean)) return null;
     const context=contextCopy(mechanics(clean));
-    if (supplied!==masked) {
+    if (masked!==addressed && (key.length<16 || !guidance.test(clean) || highRisk(fold(addressed)) ||
+        probableName.test(addressed) || ids.some(token=>originalKey.includes(token)))) return null;
+    if (supplied!==addressed) {
       const beforeAddress=contextCopy(supplied);
       if (associated.test(beforeAddress) || bareIdentity.test(beforeAddress) || suspected.test(fold(supplied))) return null;
     }
@@ -187,7 +285,7 @@ export function proseFilter(literals,questions,restricted) {
     try {
       // Keep identifiers masked. Only disambiguate bounded Korean
       // expressions on the validation copy, never on the returned text.
-      const filtered=protectQuestion(key,masked);
+      const filtered=protectQuestion(key,masked,body,originalKey);
       if (!filtered) return null;
       const candidate=maskAmbiguities(filtered);
       const check=mechanics(candidate.replace(maskedSpan,' · ')).replace(nameLike,(hit,name,suffix)=>/^(?:과|와)$/u.test(suffix) && (ordinary.test(name) || neutral.test(name)) ? hit.replace(name,'흐름') : hit)
@@ -198,6 +296,9 @@ export function proseFilter(literals,questions,restricted) {
       try {
         if (maskReviewLine(check,[])!==check) return null;
       } catch {
+        for (const [,label] of check.matchAll(/(?:^|\s)([가-힣]{1,10})[ \t]+[(（][a-zA-Z\p{Script=Han}]/gu)) {
+          if (!topicWord(label) && !/^(?:흐름|명궁|일간|부부궁|재백궁|관록궁|센터|유형|게이트|채널|권위|프로필|정의|전략|활성화|에너지|십성|일주|월주|년주|시주)$/u.test(label)) return null;
+        }
         const revised=hideUnknownGloss(check);
         if (revised===check || maskReviewLine(revised,[])!==revised) return null;
         safe=hideUnknownGloss(candidate);
@@ -205,5 +306,12 @@ export function proseFilter(literals,questions,restricted) {
       if (safe.includes('[가림]') && (!body || fold(safe.replace(maskedSpan,'')).length<6)) return null;
       return safe;
     } catch { return null; }
+  }
+  return (original,body,structured)=>{
+    const prior=previous;
+    previous=original;
+    const result=inspect(original,body,structured,prior);
+    if (result || !body || boundary.test(prior)) return result;
+    return adviceTail(original,inspect);
   };
 }
