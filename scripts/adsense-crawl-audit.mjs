@@ -9,6 +9,8 @@
  * 4) robots.txt allow status for Mediapartners-Google
  */
 
+import { robotsAllows } from "./lib/robots-groups.mjs";
+
 const startUrl = process.argv[2] || "https://code-destiny.com";
 const maxPages = Number(process.argv[3] || 250);
 
@@ -74,40 +76,6 @@ function htmlToText(html) {
 
 function textLengthNoSpace(text) {
   return text.replace(/\s/g, "").length;
-}
-
-function parseMediapartnersAllow(robotsText) {
-  const lines = robotsText.split(/\r?\n/).map((line) => line.trim());
-  let inTargetBlock = false;
-  let hasAllowAll = false;
-  let hasDisallowAll = false;
-
-  for (const line of lines) {
-    if (!line || line.startsWith("#")) continue;
-
-    const uaMatch = line.match(/^User-agent:\s*(.+)$/i);
-    if (uaMatch) {
-      const ua = uaMatch[1].trim().toLowerCase();
-      inTargetBlock = ua === "mediapartners-google";
-      continue;
-    }
-
-    if (!inTargetBlock) continue;
-
-    const allowMatch = line.match(/^Allow:\s*(.*)$/i);
-    if (allowMatch && allowMatch[1].trim() === "/") {
-      hasAllowAll = true;
-    }
-
-    const disallowMatch = line.match(/^Disallow:\s*(.*)$/i);
-    if (disallowMatch && disallowMatch[1].trim() === "/") {
-      hasDisallowAll = true;
-    }
-  }
-
-  if (hasDisallowAll) return false;
-  if (hasAllowAll) return true;
-  return null;
 }
 
 async function fetchText(url) {
@@ -192,17 +160,18 @@ async function crawl() {
 
   try {
     const { res, body } = await fetchText(`${origin}/robots.txt`);
+    const allowed = res.ok && body.trim() ? robotsAllows(body, "/", "mediapartners-google") : null;
     robots = {
       ...robots,
       fetched: true,
       status: res.status,
-      allowsMediapartnersGoogle: parseMediapartnersAllow(body),
+      allowsMediapartnersGoogle: allowed,
       note:
-        parseMediapartnersAllow(body) === true
-          ? "Mediapartners-Google 허용 확인"
-          : parseMediapartnersAllow(body) === false
+        allowed === true
+          ? "Mediapartners-Google 홈 접근 허용"
+          : allowed === false
             ? "Mediapartners-Google 차단 가능성 있음"
-            : "명시 규칙 없음(기본 규칙 해석 필요)",
+            : "robots.txt 응답 확인 필요",
     };
   } catch (error) {
     robots = {

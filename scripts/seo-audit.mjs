@@ -189,9 +189,25 @@ async function readArtifact(url) {
   return { response: { status: 404 }, text: "" };
 }
 
+// Pace only the public full crawl. A rate limit invalidates the sample, not the page.
+const pacedCrawl = source === "http" && crawlSitemap;
+let rateLimitError;
+let nextRequestAt = 0;
+
 async function fetchText(url) {
   if (source === "out") return readArtifact(url);
+  if (pacedCrawl) {
+    if (rateLimitError) throw rateLimitError;
+    const delay = nextRequestAt - Date.now();
+    if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
+    nextRequestAt = Date.now() + 1000;
+  }
   const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(15000) });
+  if (pacedCrawl && response.status === 429) {
+    await response.body?.cancel().catch(() => {});
+    rateLimitError = new Error(`SEO crawl incomplete: HTTP 429 at ${url}, Retry-After=${response.headers.get("retry-after") ?? "unknown"}`);
+    throw rateLimitError;
+  }
   const text = await response.text().catch(() => "");
   return { response, text };
 }
@@ -743,16 +759,21 @@ function buildMarkdown(report) {
 // 사이트맵은 **항상** 읽는다(요청 1회). 색인 판정의 정본이기 때문이다.
 // `--crawl-sitemap` 은 "사이트맵의 URL 을 전부 감사할 것인가"만 정한다(현재 329개 = 그만큼 요청).
 const sitemapPaths = await readSitemapPaths();
+if (rateLimitError) throw rateLimitError;
 const sitemapIndexablePaths = new Set(sitemapPaths);
 const pathsToAudit = [...new Set([...seedPathsToAudit, ...(crawlSitemap ? sitemapPaths : [])])];
 
 // Bound public GET traffic while keeping the report in deterministic route order.
 const routes = new Array(pathsToAudit.length);
 let nextPath = 0;
-await Promise.all(Array.from({ length: source === "out" ? 1 : 4 }, async () => {
+await Promise.all(Array.from({ length: source === "out" || pacedCrawl ? 1 : 4 }, async () => {
   while (nextPath < pathsToAudit.length) {
     const index = nextPath++;
     routes[index] = await auditPath(pathsToAudit[index], sitemapIndexablePaths);
+    if (rateLimitError) {
+      console.error(`Completed ${index} routes, ${pathsToAudit.length - index} unverified`);
+      throw rateLimitError;
+    }
   }
 }));
 
@@ -761,6 +782,7 @@ const duplicates = {
   descriptions: duplicateMap(routes.filter((row) => row.shouldBeIndexed), "metaDescription"),
 };
 const support = await auditSitemapAndRobots(routes);
+if (rateLimitError) throw rateLimitError;
 // out 모드에서만 산출물 전수 스윕을 돌린다(HTTP 모드에는 읽을 파일이 없다).
 const artifacts = source === "out" ? await auditArtifacts(sitemapIndexablePaths) : null;
 const report = {
