@@ -20,7 +20,7 @@ const groups = {
   others: expertStoryIds,
 } as const;
 const numerals = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ'];
-// 대표 카드는 홈 덱(templates/home-funnel.html)과 같은 그림을 쓴다.
+// 대표 카드는 모든 언어에서 홈 덱(templates/home-funnel.html)과 같은 반실사 그림을 쓴다. CMS 기본값(lib/cms/live-pages.mjs)도 같은 경로다.
 const deckArt: Record<string, [string, string?]> = {
   neo: ['/images/service-introductions/neo-operation-room-640.webp'],
   tea: ['/images/service-introductions/fortune-tea-house-640.webp'],
@@ -53,7 +53,7 @@ export default function ConsultationHub({ children, intro }: { children?: ReactN
     const {service,name}=describe(id);
     return <article className={styles.storyCard} key={id} data-service={id} data-cd-card={`consult.card.${id}`}>
       <a className={styles.storyPreview} href={'/consultations/'+id+'/'} aria-label={name+' 웹툰으로 알아보기'} style={{aspectRatio:'3 / 2'}}>
-        <Image data-cd-image={`consult.card.${id}.image`} src={'/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
+        <Image data-cd-image={`consult.card.${id}.image`} src={deckArt[id]?.[0] ?? '/images/story-comics/'+id+'/cover-640.webp'} width={720} height={480} alt="" loading="lazy"/>
       </a>
       <h3 suppressHydrationWarning data-cd-copy={`consult.card.${id}.name`}>{name}</h3><p className={styles.storyConcern} suppressHydrationWarning data-cd-copy={`episode.${id}.summary`}>{masterEpisodes[id as keyof typeof masterEpisodes].summary}</p>
       <ul className={styles.storyBenefits} aria-label="상담에서 얻는 것">{storyBenefits[id].map(benefit=><li key={benefit}>{benefit}</li>)}</ul>
@@ -119,7 +119,7 @@ export default function ConsultationHub({ children, intro }: { children?: ReactN
       </nav>
       <section id="signature" className={styles.section} aria-labelledby="signature-title">
         <div className={styles.sectionHeading}><h2 id="signature-title" suppressHydrationWarning data-cd-copy="consult.signatureTitle">{copy.signatureTitle}</h2><p suppressHydrationWarning data-cd-copy="consult.signatureLead">{copy.signatureLead}</p></div>
-        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol" data-cd-card="consult.card.heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt}><img data-cd-image="consult.card.heukwol.image" src="/images/story-comics/heukwol/shelf.webp" alt="흑월의 월별 상담 이야기" width="320" height="400" loading="lazy"/></span><div className={styles.tarotBody}><h3 suppressHydrationWarning data-cd-copy="consult.card.warning">흑월의 경고</h3><span className={styles.tarotLine} suppressHydrationWarning data-cd-copy="consult.card.warningBody">선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
+        <div className={styles.deck}>{groups.signature.map(renderCard)}<article className={styles.tarot} data-service="heukwol" data-cd-card="consult.card.heukwol"><a href="/heukwol/"><span className={styles.tarotTop} aria-hidden="true"><b>Ⅶ</b></span><span className={styles.tarotArt} style={locale==='ko'?{aspectRatio:'3 / 2'}:undefined}><img data-cd-image="consult.card.heukwol.image" src="/images/story-comics/heukwol/shelf-art-640.webp" alt="흑월의 월별 상담 이야기" width="640" height="427" style={{objectPosition:'center 20%'}} loading="lazy"/></span><div className={styles.tarotBody}><h3 suppressHydrationWarning data-cd-copy="consult.card.warning">흑월의 경고</h3><span className={styles.tarotLine} suppressHydrationWarning data-cd-copy="consult.card.warningBody">선택한 해의 열두 달, 주의할 조건과 대응할 방법</span><span className={styles.prices}><PriceBadge featureKey="heukwol-warning-consultation" className={styles.price}/></span><span className={styles.tertiary}>이야기 펼치기<ArrowUpRight size={15} aria-hidden="true"/></span></div></a></article></div>
       </section>
       <section id="others" className={styles.section} aria-labelledby="others-title">
         <div className={styles.sectionHeading}><h2 id="others-title" suppressHydrationWarning data-cd-copy="consult.othersTitle">{copy.othersTitle}</h2><p suppressHydrationWarning data-cd-copy="consult.othersLead">{copy.othersLead}</p></div>
