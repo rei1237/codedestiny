@@ -54,3 +54,36 @@ test('generic structured advice remains readable while identifying context stays
     assert.doesNotMatch(JSON.stringify(result.chapters),/이서연|별빛|계약직|010|0000/u);
   }
 });
+
+test('self-contained guidance survives shared interests, generic relationships and branch homonyms',()=>{
+  const input={...row,consultation:{questions:['앞으로 연애운이 어떤지 궁금합니다. 친구와의 관계도 알고 싶어요.']}};
+  const plain=['친구와의 관계는 서로 기대하는 지점에서 차이가 나요.',
+    '동료에게는 한 번 더 천천히 설명해 보세요.', '친구처럼 편안한 사이도 존중이 필요합니다.',
+    '연애운이 좋은지 궁금할 때는 대화의 흐름을 보세요.', '기본적인 성향을 파악할 때 한 번 더 생각해 보세요.',
+    '친구가 먼저 다가올 때는 마음을 열어 보세요.'];
+  const out=read([...plain,'솔님은 친구에게 먼저 가볍게 인사를 건네 보세요.',
+    '햇살님과 좋은 관계를 이어 가세요.', '친구 민지의 이야기를 들어보세요.',
+    '친구인 민지가 말한 내용입니다.', '지점은 서울 강남구에 있어요.',
+    '새봄지점에서 근무 중에 연락하세요.', '동료와 헤어졌다고 하셨습니다.'],input);
+  assert.deepEqual(out.chapters[0].paragraphs,[...plain,'[가림]님은 친구에게 먼저 가볍게 인사를 건네 보세요.',
+    '[가림]님과 좋은 관계를 이어 가세요.',...Array(5).fill('[문장 가림]')]);
+});
+
+test('mask one repeated ambiguous word, hold quotes, separated names and multiple clues',()=>{
+  const input={...row,consultation:{questions:['별무리에서 하늘숲과 오래 지내며 일자리를 구합니다.']}};
+  const output=read([neutral,'별무리를 떠올리며 자신의 속도를 천천히 살펴보세요.',
+    '별무리에서 하늘숲과 오래 지내며 만났어요.', '별 무 리에서 천천히 살펴보세요.',
+    '하늘숲과 대화의 속도를 천천히 맞춰 보세요.', '별무리 하늘숲 이야기로 마음을 들여다보세요.'],input);
+  assert.deepEqual(output.chapters[0].paragraphs,[neutral,'[가림] 떠올리며 자신의 속도를 천천히 살펴보세요.',...Array(4).fill('[문장 가림]')]);
+  assert.doesNotMatch(JSON.stringify(output),/별무리|하늘숲/);
+});
+
+test('short personal forms of address never survive strict or secondary checks',()=>{
+  for(const product of ['new-year','human-design','codex']){
+    const book=[{title:'진로',paragraphs:[neutral,'솔님은 충분한 여유를 가지고 결정하세요.', '솔님께서도 작은 습관을 바꿔 보세요.', '솔님으로부터 메시지가 도착했어요.']}];
+    assert.equal(reviewReading(book,{birthInfo},product,null).maskReview,'available');
+    const result=reviewReading(book,{birthInfo},product,null,true);
+    assert.equal(result.chapters[0].paragraphs[1],'[가림]님은 충분한 여유를 가지고 결정하세요.');
+    assert.doesNotMatch(JSON.stringify(result),/솔님/u);
+  }
+});
