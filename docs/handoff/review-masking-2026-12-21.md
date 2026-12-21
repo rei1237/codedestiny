@@ -1,5 +1,5 @@
 ---
-status: in_progress
+status: in-progress
 updated: 2026-12-21
 next: 기존 동일 표본에서 타로 48개와 자미두수 90개 완전 가림을 규칙별로 익명 집계하고 오탐을 재현한 뒤 개선한다.
 ---
