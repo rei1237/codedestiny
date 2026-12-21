@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {FREE_FORTUNE_PROMO_EXPIRES_AT} from '../../../lib/payment/free-fortune-policy.mjs';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
@@ -19,7 +20,7 @@ test('every original free card has a distinct, policy-checked Toss destination',
 });
 
 test('expired campaign destinations close while basic free tools stay available',()=>{
- const end=Date.parse('2027-02-13T00:00:00+09:00');
+ const end=Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
  const items=FREE_PROMO_GROUPS.flatMap(group=>group.items);
  const compat=items.find(item=>item.id==='compat');
  const basic=items.find(item=>item.id==='manse');

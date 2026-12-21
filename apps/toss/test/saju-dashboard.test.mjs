@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {buildSajuSectionHtml} from '../../../worker/lib/saju-section/report.js';
 import {JSDOM} from 'jsdom';
-import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
+import {FREE_FORTUNE_PROMO_EXPIRES_AT,isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
 import * as KoreanCalendar from '../../../lib/korean-calendar/index.js';
 import * as SajuNatalCore from '../../../lib/saju/natal-core/index.mjs';
 import {readBrainLayers} from '../src/brain-layers.mjs';
@@ -121,7 +121,7 @@ for(const known of [true,false])test('public web dashboard renders personal resu
     const reopened=prepare(chart,document,{share(){},save(){}});
     reopened.lotto({...birth,storageKey:'mock-account-b'});
     assert.equal(document.querySelector('#lottoSaved button'),null);
-    accessTime=Date.parse('2027-02-13T00:00:00+09:00');
+    accessTime=Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
     reopened.extreme();
     assert.match(document.getElementById('tTestResult').textContent,/무료 이용 기간이 끝났어요/);
     assert.equal(document.querySelector('[data-sy-extreme-t-slot="main"]'),null);

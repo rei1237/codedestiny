@@ -1,5 +1,6 @@
 import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';
+import {FREE_FORTUNE_PROMO_EXPIRES_AT} from '../../../lib/payment/free-fortune-policy.mjs';
 import assert from 'node:assert/strict';
 import {handleSajuSection} from '../../../worker/routes/saju-section.js';
 import {readTossPublicSection} from '../../../worker/toss/public-section.js';
@@ -34,6 +35,6 @@ test('the guest adapter cannot forward paid sections or request saved profiles',
  assert.equal(invalid.ok,false);
 });
 test('the promotion end closes the Toss route for the bundle reading without offering a new Toss sale', t=>{
- t.mock.timers.enable({apis:['Date'],now:new Date('2027-02-13T00:00:00+09:00')});
+ t.mock.timers.enable({apis:['Date'],now:new Date(FREE_FORTUNE_PROMO_EXPIRES_AT)});
  assert.throws(()=>readTossPublicSection({featureKey:'rpt_quantumCard'},{}),{code:'SECTION_NOT_PUBLIC'});
 });
