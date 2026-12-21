@@ -158,8 +158,14 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
 @media(max-width:32em) { .yh-home .yh-serial { grid-template-columns:minmax(72px,.6fr) minmax(0,1.2fr); gap:8px 14px; } .yh-serial>div { display:contents; } .yh-serial .yh-serial-cover { grid-column:1; grid-row:1/4; } .yh-library .yh-serial :is(h3,p,small) { grid-column:2; margin:0; } .yh-library .yh-serial p { line-height:1.5; } .yh-library .yh-serial nav { grid-column:1/-1; } .yh-library .yh-serial .yh-season-link { grid-column:1/-1; min-height:44px; } }
 
 .yh-library .yh-book-cover { background:#352735; isolation:isolate; border-radius:13px; }
-.yh-library .yh-book-cover::after { position:absolute; content:""; inset:0; background:linear-gradient(0deg,#19121ce6,rgba(27,18,31,.55) 22%,transparent 63%); pointer-events:none; }
-.yh-library .yh-book-cover>strong { position:absolute; z-index:1; bottom:8%; left:7%; right:5%; color:#fffaf0; text-shadow:0 1px 4px #201321; font:700 clamp(19px,2.4vw,30px)/1.2 "Noto Serif KR","Batang",serif; letter-spacing:-.035em; word-break:keep-all; }
+/* 제목 뒤 어둠은 제목 상자에 붙인다: 두 줄로 늘어도 글자 전체가 .7 이상 어두운 면 위에 놓여 흰 그림에서도 4.5:1 을 넘는다. */
+.yh-library .yh-book-cover>strong { position:absolute; z-index:1; inset:auto 0 0; padding:1.5em 5% 5% 7%; background:linear-gradient(0deg,#19121ce6,rgba(25,18,28,.7) calc(100% - 1.5em),transparent); pointer-events:none; color:#fffaf0; text-shadow:0 1px 4px #201321; font:700 clamp(19px,2.4vw,30px)/1.2 "Noto Serif KR","Batang",serif; letter-spacing:-.035em; word-break:keep-all; }
+/* 모바일 카드는 그림이 약 126×84px 라 제목을 얹으면 얼굴이 덮인다 — 제목을 그림 아래로 내린다. */
+@media(max-width:620px) {
+  .yh-library .yh-book-cover { aspect-ratio:auto; overflow:visible; background:none; border-radius:0; }
+  .yh-library .yh-book-cover>img { position:static; height:auto; aspect-ratio:3/2; border-radius:13px; }
+  .yh-library .yh-book .yh-book-cover>strong { display:block; position:static; padding:6px 1px 0; background:none; color:var(--shelf-ink); text-shadow:none; }
+}
 .yh-library .yh-book .yh-book-lead { margin:4px 1px 0; font-family:var(--font-body); font-weight:400; font-size:16px; line-height:1.55; letter-spacing:-.015em; word-break:keep-all; overflow-wrap:anywhere; }
 
 @media(max-width:699px) { #cdHomeFunnel.cdh--focused::before { content:none; } }
