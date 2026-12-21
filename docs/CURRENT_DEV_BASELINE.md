@@ -1,6 +1,6 @@
 # Current Dev Baseline
 
-Last curated: `2026-12-06`
+Last curated: `2026-12-21`
 
 ## Curation Rules
 
@@ -22,6 +22,12 @@ Last curated: `2026-12-06`
 - Risk and platform references: `docs/PAYMENT_AND_ACCESS.md`, `docs/LLM_AND_AI_POLICY.md`, `docs/DEPLOYMENT_AND_INFRA.md`, `docs/DEBUGGING_GUIDE.md`
 
 ## Current Focus
+
+### 관리자 상담 결과 검수 · 2026-12-21
+
+- [검수 지침](context/result-review.md)과 [검수함 운영 안내](admin-cms/admin-user-guide-ko.md)를 함께 참조한다. 구매 상세와 저장 결과는 `worker/lib/review-reading.js`의 같은 판단을 사용한다. 전문용어를 추가할 때는 식별정보와 겹치는 사례를 포함해 `__tests__/ui/review-domain-terms.test.mjs`와 `__tests__/ui/review-second-pass.test.mjs`를 실행한다.
+- [운영 검증](admin-cms/deployment-verification.md)에서 11종의 저장 결과가 2차 가림 후 부분 표시됐다. 보류 중이거나 판본이 일치하지 않는 수동 검토 기록은 계속 비공개다. 부분 본문 표시만으로 검수·복구 완료를 처리하지 않는다. 고객 화면 대조와 격리 구매 복구는 [회귀 검사표](admin-cms/regression-test-report.md)의 미검증 항목을 따른다.
+- 아래 12월 6일 미완료 작업 분류는 당시 조사 결과다. 고객 주문이나 발행 상태를 처리하기 전에 최신 코드와 운영 이력을 대조한다.
 
 ### Open handoff triage — 2026-12-06
 
