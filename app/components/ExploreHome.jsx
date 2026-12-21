@@ -6,6 +6,7 @@ import { homeDrawText } from '@/lib/marketing/home-draw-copy.mjs';
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import copy from '@/public/i18n/ko/catalog.json';
 import { useFortunePromoActive } from '../hooks/useFortunePromo';
+import { FREE_PROMO, FREE_PROMO_COPY_KO, freePromoEndDateIso } from '@/lib/marketing/free-promo.mjs';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
 import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
 import dynamic from 'next/dynamic';
@@ -19,6 +20,8 @@ const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { 
 const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['cards','달빛 카드']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
 const featured = ['saju-question','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
+const campaignEnd = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+const endNotice = FREE_PROMO_COPY_KO.until.replace('{date}', freePromoEndDateIso(FREE_PROMO.endsAt));
 const bannerSmall = '/images/home/explore-v1/moon-book.webp';
 const bannerLarge = '/images/home/illustrated/moon-book.webp?v=21';
 
@@ -69,7 +72,7 @@ export default function ExploreHome({ children }) {
   const [query,setQuery] = useState('');
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
-    promo === null ? null : Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - Number(promo)), [promo]);
+    promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
   const [typed,setTyped] = useState('');
   const composing = useRef(false);
   const input = useRef(null);
@@ -169,6 +172,7 @@ export default function ExploreHome({ children }) {
           <p>라이트 운세는 사용 가능한 꿀단지 이용권으로 열면 한도가 줄지 않아요. 일반 상담은 건당 상한과 남은 한도에 따라 이용할 수 있어요.</p>
           <p>이용권, 월정석, 단건 결제 중 가능한 방법은 상품마다 달라요.</p>
         </details>
+        {promo && <p className={s.count}>{endNotice}</p>}
         <Section title="무료 운세" items={pick(['dream','tarot-reunion','career-style','animal-destiny']).filter(i=>i.free)} more={()=>choose('free')}/>
         <Section title="연애와 인연" items={pick(['compatibility','love-pattern','tarot-love-relationship','tarot-mindscan'])} more={()=>choose('love')}/>
         <Section title="재물과 일" items={pick(['tarot-ijik','neo-direct-strategy','life-golden-map','saju-sibyl'])} more={()=>choose('work')}/>
@@ -187,6 +191,7 @@ export default function ExploreHome({ children }) {
         </nav>
         <Section title="오늘의 즐길 거리" items={pick(playIds)}/>
       </> : !all && <>
+        {promo && selected === 'free' && <p className={s.count}>{endNotice}</p>}
         <p className={s.count} role="status">{results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
         {!results.length && <button className={s.more} onClick={()=>{choose('all');apply('');}}>검색어와 필터 지우기</button>}
         {tab==='search' && (!query || !results.length) && <div className={s.suggestions} aria-label="검색 추천">

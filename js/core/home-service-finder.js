@@ -609,7 +609,7 @@
       if (!isFullFree(item)) return translate("preview.priceUnknown", "가격 확인 필요");
       const cutoff = window.cdFreeFortunePromoExpiresAt;
       if (item.featureKey && cutoff && !window.cdIsFreeFortuneFeatureKey(item.featureKey, cutoff)) {
-        return translate("freePromo.tileBadge", "3개월 한정 무료");
+        return translate("freePromo.tileBadge", "기간 한정 무료");
       }
       return translate("home.gardenCopy.allPriceFree", "무료");
     }

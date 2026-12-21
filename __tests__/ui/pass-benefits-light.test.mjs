@@ -28,7 +28,7 @@ test('generated value equals registry sum', () => {
   assert.deepEqual([...data.keys].sort(), [...onSale].sort());
   assert.equal(data.count, onSale.length);
   assert.equal(data.valueKRW, onSale.reduce((sum, key) => sum + resolveProduct({ featureKey: key }).priceKRW, 0));
-  const cutoff = Date.parse('2027-02-13T00:00:00+09:00');
+  const cutoff = Date.parse('2027-01-01T00:00:00+09:00');
   for (const [now, summary] of [[cutoff - 1, data], [cutoff, data.afterPromo]]) {
     const paid = onSale.filter((key) => !isFreeFortuneFeatureKey(key, now));
     assert.equal(summary.freeCount, onSale.length - paid.length);

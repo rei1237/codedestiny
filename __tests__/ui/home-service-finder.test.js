@@ -921,7 +921,7 @@ test('세계관 표시가 무료·유료 진입 계약이나 가격을 바꾸지
     assert.ok(card, item.id);
     const expected = item.price === '무료 시작' ? '무료 시작 · 심화는 별도'
       : item.price === '무료' && item.featureKey && !window.cdIsFreeFortuneFeatureKey(item.featureKey, window.cdFreeFortunePromoExpiresAt)
-        ? '3개월 한정 무료' : item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '';
+        ? '기간 한정 무료' : item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '';
     assert.equal(card.querySelector('.gk-card__price').textContent, expected, item.id);
     assert.equal(card.hasAttribute('data-coin-cost'), false);
     assert.equal(card.hasAttribute('data-per-use-price'), false);
@@ -1019,7 +1019,7 @@ test("무료 검색과 필터에는 전체 무료만 남고 행사 종료 시 �
   assert.deepEqual(ids(), expected);
   const price = id => panel.querySelector('[data-cd-service-id="' + id + '"] .gk-card__price');
   assert.equal(price("dream").textContent, "무료");
-  assert.equal(price("tarot-reunion").textContent, "3개월 한정 무료");
+  assert.equal(price("tarot-reunion").textContent, "기간 한정 무료");
 
   doc.body.insertAdjacentHTML("beforeend", sliceById(shell, "cd-promo-expired-offers"));
   window.Date.now = () => Date.parse(window.cdFreeFortunePromoExpiresAt);

@@ -8,15 +8,15 @@ const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), '
 
 test('free promo countdown follows the KST calendar through the last millisecond', () => {
   const end = FREE_PROMO.endsAt;
-  assert.equal(end, '2027-02-12T23:59:59.999+09:00');
-  assert.equal(freePromoDaysLeft(end, Date.parse('2026-11-12T09:00:00+09:00')), 92);
-  assert.equal(freePromoDayLabel(92), 'D-92');
+  assert.equal(end, '2026-12-31T23:59:59.999+09:00');
+  assert.equal(freePromoDaysLeft(end, Date.parse('2026-11-12T09:00:00+09:00')), 49);
+  assert.equal(freePromoDayLabel(49), 'D-49');
   // Late on the eve and early on the final day of the promotion.
-  assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-11T23:59:00+09:00')), 1);
-  assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-12T00:01:00+09:00')), 0);
+  assert.equal(freePromoDaysLeft(end, Date.parse('2026-12-30T23:59:00+09:00')), 1);
+  assert.equal(freePromoDaysLeft(end, Date.parse('2026-12-31T00:01:00+09:00')), 0);
   assert.equal(freePromoDayLabel(0), 'D-DAY');
-  assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-12T23:59:59.999+09:00')), 0);
-  assert.equal(freePromoDaysLeft(end, Date.parse('2027-02-13T00:00:00+09:00')), null);
+  assert.equal(freePromoDaysLeft(end, Date.parse('2026-12-31T23:59:59.999+09:00')), 0);
+  assert.equal(freePromoDaysLeft(end, Date.parse('2027-01-01T00:00:00+09:00')), null);
   assert.equal(freePromoDayLabel(null), '');
 });
 
@@ -71,7 +71,7 @@ test('free promo list shows only features that are already free and reachable', 
       assert.ok(!seen.has(item.id), 'duplicate item ' + item.id);
       seen.add(item.id);
       if (item.policyKey) {
-        assert.ok(isFreeFortuneFeatureKey(item.policyKey), item.id + ': ' + item.policyKey + ' is not free in policy');
+        assert.ok(isFreeFortuneFeatureKey(item.policyKey, FREE_PROMO.endsAt), item.id + ': ' + item.policyKey + ' is not free in policy');
       } else {
         const entry = registry.find(e => e.id === item.freeStart);
         assert.ok(entry && ['무료 시작', '무료', '차트 공개'].includes(entry.price), item.id + ' must be a free-start service');
@@ -102,8 +102,8 @@ test('campaign entries use existing actions and existing result sections', async
  assert.equal(FREE_PROMO_GROUPS.flatMap(g=>g.items).length,23);
  assert.equal(FREE_PROMO_FEATURED.length,7);
  const {freePromoEndDateIso}=await import('../../lib/marketing/free-promo.mjs');
- assert.equal(freePromoEndDateIso('2027-02-12T23:59:59+09:00'),'2027-02-12');
- assert.equal(freePromoEndDateIso('2027-02-12T15:00:00Z'),'2027-02-13');
+ assert.equal(freePromoEndDateIso('2026-12-31T23:59:59+09:00'),'2026-12-31');
+ assert.equal(freePromoEndDateIso('2026-12-31T15:00:00Z'),'2027-01-01');
  for(const item of FREE_PROMO_FEATURED){
   const card=doc.querySelector('#cdQuickServices [data-cd-service-id="'+item.serviceId+'"]');
   assert.ok(card,'missing catalog identity '+item.serviceId);

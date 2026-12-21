@@ -185,7 +185,7 @@ test('a statically exported /free/ only promises lasting entries before hydratio
     assert.equal(mount.querySelectorAll('[data-cd-free-promo-item]').length, lasting);
     assert.equal(mount.querySelector('[data-cd-free-promo-item="bias"]'), null);
     assert.equal(mount.querySelector('[data-cd-free-promo-item="manse"]').getAttribute('href'), '/manse/');
-    assert.ok(!mount.textContent.includes('3개월 한정'));
+    assert.ok(!mount.textContent.includes('기간 한정'));
   } finally {
     await act(async () => { root.unmount(); });
     [globalThis.window, globalThis.document, globalThis.IS_REACT_ACT_ENVIRONMENT] = prior;

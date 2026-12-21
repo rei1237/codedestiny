@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 const require=createRequire(import.meta.url), React=require('react'), {act}=React,{createRoot}=require('react-dom/client');
 const read=p=>fs.readFileSync(p,'utf8');
-const before = Date.parse('2027-02-12T23:59:59.999+09:00');
+const before = Date.parse('2026-12-31T23:59:59.999+09:00');
 const after = before + 1;
 const kinds={kindA:{direction:'career',stance:'move'},kindB:{direction:'career',stance:'stay'}};
 const field={primary:{score:70,key:'north'},sources:['saju'],raw:{},now:{momentum:70,weather:'clear'},timeline:Object.fromEntries(['d30','d90','y1','y3'].map(k=>[k,{momentum:70,weather:'clear'}]))};

@@ -88,7 +88,7 @@ describe("KRW 주문 생성은 판매 종료 키를 닫는다", () => {
     const before = await post(db, '/orders', { featureKey: key, profileId: 'p1', idempotencyKey: 'before-promo-end' });
     expect(before.payload.code).toBe('FEATURE_NOW_FREE');
     expect(orderRows(db)).toHaveLength(0);
-    jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+    jest.setSystemTime(new Date('2027-01-01T00:00:00+09:00'));
     const after = await post(db, '/orders', { featureKey: key, profileId: 'p1', idempotencyKey: 'after-promo-end', amountKRW: 0, now: '2026-12-04' });
     expect(after.response.status).toBe(200);
     expect(after.payload.amountKRW).toBe(originalPrice);

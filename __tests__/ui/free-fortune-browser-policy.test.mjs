@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {FREE_FORTUNE_FEATURE_KEYS,FREE_FORTUNE_PROMO_EXPIRES_AT,isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
-const firstPaidMs = Date.parse('2027-02-13T00:00:00+09:00');
+const firstPaidMs = Date.parse('2027-01-01T00:00:00+09:00');
 const read=path=>fs.readFileSync(path,'utf8');
 test('generated browser allowlist matches Worker policy, with paid exceptions closed',()=>{
   const context={window:{}};vm.runInNewContext(read('js/core/free-fortune-policy.js'),context);

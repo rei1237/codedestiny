@@ -656,7 +656,7 @@ describe("ziwei compatibility (per use)", () => {
   // 판 고정(3-2b1): 저장본 없이 같은 requestId 로 다시 그리므로, 그 결제의 requestId 가 만들어진 때로 판을 정한다.
   // 무료 공개 기간에는 공개 경로가 본문의 requestId 를 지우고 들어오지만, 판은 원래 requestId 로 정한다.
   test("the public report keeps the edition of the payment request that opened it", async () => {
-    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-05T00:00:00+09:00"));
+    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(Date.parse("2026-12-31T23:59:59.999+09:00"));
     try {
       const stampAt = (iso) => rid(Date.parse(iso).toString(36) + "k2abcd");
       const body = (requestId) => ({ featureKey: KEY, requestId, partner: PARTNER, name: "테스트", lang: "ko", gender: "M", birth: { date: "1990-05-15", calType: "solar", hour: 14, minute: 30, timeKnown: true } });
@@ -665,12 +665,23 @@ describe("ziwei compatibility (per use)", () => {
       expect(old.status).toBe(200);
       expect(old.body.html).toBe(sold.html);
       expect(old.body.html).not.toContain("data-ziwei-compat-temperament");
-      const freshId = stampAt("2027-01-02T10:00:00+09:00");
+      const freshId = stampAt("2026-12-22T10:00:00+09:00");
       const fresh = await request(body(freshId));
       expect(fresh.body.html).toContain('data-ziwei-compat-temperament="v4"');
       expect(fresh.body.archive).toEqual(sold.archive);
       expect((await request(body(freshId))).body.html).toBe(fresh.body.html);
       expect((await request(body(""))).body.html).toBe(fresh.body.html);
+      expect(verifyPerUsePayment).not.toHaveBeenCalled();
+
+      // 행사 종료 후에는 요청 시각만으로 열리지 않는다. 기존 결제 증빙이 있으면 같은 판을 연다.
+      nowSpy.mockReturnValue(Date.parse("2027-01-01T00:00:00+09:00"));
+      expect((await request(body(freshId))).status).toBe(402);
+      paidBy("compat-before-edition-four");
+      const reopened = await request(body(stampAt("2026-12-19T10:00:00+09:00")));
+      expect(reopened.status).toBe(200);
+      expect(reopened.body.html).toBe(old.body.html);
+      paidBy("compat-after-edition-four");
+      expect((await request(body(freshId))).body.html).toBe(fresh.body.html);
     } finally {
       nowSpy.mockRestore();
     }
@@ -1162,7 +1173,7 @@ test('public natal parts equal the old bundle builder but do not include light o
 test.each(['saju_natal_reading','rpt_quantumCard'])('public %s requires explicit valid birth even with a saved profile',async featureKey=>{jest.useFakeTimers({now:new Date('2026-11-11T00:00:00Z')});expect((await request({...INPUT,featureKey})).status).toBe(400);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
 
 test('마감 후 묶음 카드는 원래 묶음 금액을 안내하고 같은 출생의 기존 권리로 열린다', async () => {
-  jest.useFakeTimers({ now: new Date('2027-02-13T00:00:00+09:00') });
+  jest.useFakeTimers({ now: new Date('2027-01-01T00:00:00+09:00') });
   const bundleFeatureKey = 'saju_lifetime_bundle';
   const { pricing } = getBillingFeaturePricing({ featureKey: bundleFeatureKey });
   for (const featureKey of ['animal-destiny-unlock', 'rpt_quantumCard']) {

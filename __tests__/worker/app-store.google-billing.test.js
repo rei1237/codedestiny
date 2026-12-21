@@ -1229,10 +1229,10 @@ test('행사 마감 뒤 Play는 등록된 SKU만 제시하고 무료 지급·개
   const price = billingRegistry.getBillingFeaturePricing({ featureKey }).pricing;
   const tier = appPricing.resolveAppContentTier(price.cost);
   await assertPublicNewAcquisition(featureKey);
-  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+  jest.setSystemTime(new Date('2027-01-01T00:00:00+09:00'));
   const product = await callRoute(new Request('https://code-destiny.com/api/app-store/products?featureKey=' + featureKey));
   expect(product.payload.data.product).toMatchObject({ featureKey, freeInApp: false, productId: tier.productId, amountKRW: tier.amountKRW });
-  const grant = await callRoute(postJson('/free-grant', { featureKey, now: '2027-02-12' }));
+  const grant = await callRoute(postJson('/free-grant', { featureKey, now: '2026-12-31' }));
   expect(grant.status).toBe(400);
   expect(grant.payload.code).toBe('APP_STORE_PRODUCT_NOT_FREE');
   const bundle = await callRoute(postJson('/google/intent', { featureKey: 'rpt_quantumCard', profileId: 'me' }));

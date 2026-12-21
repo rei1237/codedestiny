@@ -20,8 +20,8 @@ test('foreign profile cannot be used even with an old result signature',async()=
 test('mismatched birth is rejected before calculation',async()=>{const r=await handleFptiRoutes(req({...body,birthInput:{...body.birthInput,calendarType:'lunar'}}),{});expect(r.status).toBe(409);expect((await r.json()).code).toBe('PROFILE_INPUT_MISMATCH');expect(analyze).not.toHaveBeenCalled();expect(forbidden).not.toHaveBeenCalled();});
 
 test('the public FPTI endpoint closes at midnight before reading any profile or calculating again',async()=>{
-  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
-  const r=await handleFptiRoutes(req({...body,now:'2027-02-12T23:59:59.999+09:00'}),{});
+  jest.setSystemTime(new Date('2027-01-01T00:00:00+09:00'));
+  const r=await handleFptiRoutes(req({...body,now:'2026-12-31T23:59:59.999+09:00'}),{});
   expect(r.status).toBe(403);
   expect((await r.json()).code).toBe('FEATURE_NOT_PUBLIC');
   expect(profile).not.toHaveBeenCalled();

@@ -193,7 +193,7 @@ test('astronomy failure remains retryable without leaked internals or a charge',
 // 판 고정(3-2b1): 결과를 저장하지 않고 같은 requestId 로 다시 그리는 상품이라, 그 결제의 requestId 가 만들어진 때로 판을 정한다.
 describe("edition pinned by the payment request", () => {
   const stampAt = (iso) => Date.parse(iso).toString(36) + "k2abcd";
-  // 무료 공개 기간(lib/payment/free-fortune-policy.mjs, 2027-02-13 까지)이 끝난 뒤 — 결제·claim 을 거치는 계정 경로를 본다.
+  // 무료 공개 기간(lib/payment/free-fortune-policy.mjs, 2027-01-01 0시 종료)이 끝난 뒤 — 결제·claim 을 거치는 계정 경로를 본다.
   const AFTER = "2027-03-01T00:00:00+09:00";
   let nowSpy;
   beforeEach(() => {

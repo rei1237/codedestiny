@@ -1,18 +1,18 @@
 {
   "_comment": "2026-11-12 approved free-period promotion banner and tile badge. Display copy only: the end date is a planned change, never an access decision. Light Saju, ten-year cycle and AI consultations stay paid.",
   "freePromo.badge": {
-    "ko": "3개월 한정 · 기본 운세 무료",
-    "en": "3 months only · Free basic readings",
-    "ja": "3か月限定 · 基本鑑定無料",
-    "zh-CN": "限时3个月 · 基础解读免费",
-    "zh-TW": "限時3個月 · 基礎解讀免費",
-    "vi": "3 tháng · Miễn phí cơ bản",
-    "hi": "3 महीने · मूल पाठ मुफ़्त",
-    "es": "3 meses · Lecturas básicas gratis",
-    "fr": "3 mois · Lectures de base gratuites",
-    "de": "3 Monate · Kostenlose Basisdeutungen",
-    "nl": "3 maanden · Gratis basislezingen",
-    "ms": "3 bulan · Bacaan asas percuma"
+    "ko": "기간 한정 · 기본 운세 무료",
+    "en": "Limited time · Free basic readings",
+    "ja": "期間限定 · 基本鑑定無料",
+    "zh-CN": "限时优惠 · 基础解读免费",
+    "zh-TW": "限時優惠 · 基礎解讀免費",
+    "vi": "Ưu đãi có thời hạn · Xem tử vi cơ bản miễn phí",
+    "hi": "सीमित समय के लिए · सामान्य भविष्यफल मुफ़्त",
+    "es": "Por tiempo limitado · Lecturas básicas gratis",
+    "fr": "Offre limitée · Lectures de base gratuites",
+    "de": "Zeitlich begrenzt · Kostenlose Basisdeutungen",
+    "nl": "Tijdelijke actie · Gratis basislezingen",
+    "ms": "Untuk masa terhad · Bacaan asas percuma"
   },
   "freePromo.title": {
     "ko": "연이의 달빛 운세 정원",
@@ -29,18 +29,18 @@
     "ms": "Taman bulan Yeoni"
   },
   "freePromo.until": {
-    "ko": "{date}까지 · 종료 후 유료 전환 예정",
-    "en": "Until {date} · Paid access planned afterwards",
-    "ja": "{date}まで · 終了後は有料化予定",
-    "zh-CN": "截至{date} · 结束后计划转为付费",
-    "zh-TW": "截至{date} · 結束後計畫轉為付費",
-    "vi": "Đến {date} · Dự kiến tính phí sau đó",
-    "hi": "{date} तक · बाद में सशुल्क करने की योजना",
-    "es": "Hasta {date} · Después se prevé acceso de pago",
-    "fr": "Jusqu’au {date} · Accès payant prévu ensuite",
-    "de": "Bis {date} · Danach kostenpflichtig geplant",
-    "nl": "Tot {date} · Daarna betaald gepland",
-    "ms": "Hingga {date} · Akses berbayar dirancang selepas itu"
+    "ko": "종료일 변경 · {date}까지 무료 (한국 시간). 이후 일부 운세는 유료로 전환됩니다.",
+    "en": "New end date · Free through {date} (KST). Some readings then become paid.",
+    "ja": "終了日変更 · {date}（韓国時間）まで無料。以降、一部の鑑定は有料になります。",
+    "zh-CN": "结束日期调整 · 免费至 {date}（韩国时间），之后部分解读将收费。",
+    "zh-TW": "結束日期調整 · 免費至 {date}（韓國時間），之後部分解讀將收費。",
+    "vi": "Đổi ngày kết thúc · Miễn phí đến hết {date} (giờ Hàn Quốc). Sau đó, một số mục sẽ tính phí.",
+    "hi": "नई अंतिम तिथि · {date} तक मुफ़्त (कोरियाई समय)। इसके बाद कुछ रीडिंग सशुल्क होंगी।",
+    "es": "Nueva fecha de fin · Gratis hasta el {date} (hora de Corea). Después, algunas lecturas serán de pago.",
+    "fr": "Nouvelle date de fin · Gratuit jusqu’au {date} inclus (heure de Corée). Certaines lectures deviendront ensuite payantes.",
+    "de": "Neues Enddatum · Kostenlos bis einschließlich {date} (koreanische Zeit). Danach werden einige Deutungen kostenpflichtig.",
+    "nl": "Nieuwe einddatum · Gratis tot en met {date} (Koreaanse tijd). Daarna moet je voor sommige duidingen betalen.",
+    "ms": "Tarikh tamat baharu · Percuma hingga akhir {date} (waktu Korea). Selepas itu, sesetengah bacaan akan dikenakan bayaran."
   },
   "freePromo.note": {
     "ko": "AI 상담·AI 풀이, 라이트 사주·대운 풀이, 사주 수호신, AI 사주 궁합 분석 등 가격이 표시된 항목은 무료에서 제외돼요.",
@@ -127,18 +127,18 @@
     "ms": "Pautan tidak dapat disalin. Sila salin dari bar alamat."
   },
   "freePromo.tileBadge": {
-    "ko": "3개월 한정 무료",
-    "en": "Free for 3 months",
-    "ja": "3か月限定無料",
-    "zh-CN": "限时3个月免费",
-    "zh-TW": "限時3個月免費",
-    "vi": "Miễn phí 3 tháng",
-    "hi": "3 महीने मुफ़्त",
-    "es": "Gratis 3 meses",
-    "fr": "Gratuit 3 mois",
-    "de": "3 Monate gratis",
-    "nl": "3 maanden gratis",
-    "ms": "Percuma 3 bulan"
+    "ko": "기간 한정 무료",
+    "en": "Free for a limited time",
+    "ja": "期間限定無料",
+    "zh-CN": "限时免费",
+    "zh-TW": "限時免費",
+    "vi": "Miễn phí có thời hạn",
+    "hi": "सीमित समय के लिए मुफ़्त",
+    "es": "Gratis por tiempo limitado",
+    "fr": "Gratuit pour une durée limitée",
+    "de": "Befristet kostenlos",
+    "nl": "Tijdelijk gratis",
+    "ms": "Percuma untuk masa terhad"
   },
   "freePromo.bubble": {
     "ko": "내게 어울리는 일은 뭘까요? 사주와 별자리, 타로로 마음에 걸린 질문을 풀어보세요.",

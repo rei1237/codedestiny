@@ -36,7 +36,7 @@ import { isFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs"
 const FREE_KEY = "rpt_quantumCard";
 const ROUTE_KEY = "destiny_meeting_place";
 const PAID_KEY = "yoga-guru-per-use";
-const campaignFixtureTime = Date.parse('2027-02-12T12:00:00+09:00');
+const campaignFixtureTime = Date.parse('2026-12-31T12:00:00+09:00');
 const freeInFixture = key => isFreeFortuneFeatureKey(key, campaignFixtureTime);
 // Fail before browser startup if a fixture drifts from the canonical policy.
 if (!freeInFixture(FREE_KEY) || !freeInFixture(ROUTE_KEY) || freeInFixture(PAID_KEY)

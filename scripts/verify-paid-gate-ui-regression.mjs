@@ -365,8 +365,8 @@ for (const [key, file, entryStart, entryEnd, resumeMarker, resetMarker] of [
   ['destiny_meeting_place', 'app/saju/destiny-meeting-place/components/DestinyMeetingPlacePage.tsx', 'const handleAnalyze =', 'const handleReset =', 'usePaidResume(FEATURE_KEY', 'setResult(null)'],
   ['love-code', 'app/saju/love-simulation/_components/LoveSimulationEngine.tsx', 'const startWithCharacter =', 'const startSimulationScene =', 'usePaidResume(LOVE_CODE_FEATURE_KEY', 'setCoupleCompatibility(null)'],
 ]) {
-  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-12T23:59:59.999+09:00')), true, key + ' promotional access');
-  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-13T00:00:00+09:00')), false, key + ' original paid access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2026-12-31T23:59:59.999+09:00')), true, key + ' promotional access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-01-01T00:00:00+09:00')), false, key + ' original paid access');
   const source = readFileSync(resolve(root, file), 'utf8');
   const entry = section(source, entryStart, entryEnd, key + ' free entry');
   const accessCall = key === 'love-code' ? 'await webAccess.start(' : 'await startReading(';
@@ -393,8 +393,8 @@ for (const [key, file] of [
   ['destiny-bias-analyze', 'app/saju/destiny-bias/DestinyBiasClient.tsx'],
   ['daily-fortune-reading', 'app/today/TodayHubClient.tsx'],
 ]) {
-  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-12T23:59:59.999+09:00')), true, key + ' promotional access');
-  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-02-13T00:00:00+09:00')), false, key + ' original paid access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2026-12-31T23:59:59.999+09:00')), true, key + ' promotional access');
+  assert.equal(isFreeFortuneFeatureKey(key, Date.parse('2027-01-01T00:00:00+09:00')), false, key + ' original paid access');
   const source = readFileSync(resolve(root, file), 'utf8');
   assertContains(source, 'useReadingAccess(', key + ' uses date-aware public or paid access');
   assertBefore(source, 'await startReading(', 'if (!request.valid()) return;', key + ' checks the result before revealing');

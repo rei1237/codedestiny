@@ -92,7 +92,7 @@ test('/today/ guest flag and campaign clock govern the actual start, paid return
     assert.match(url,/^\/api\/fortune\/today-hub\?/);
     assert.equal(init.credentials,'omit');assert.ok(init.signal);assert.equal(init.method||'GET','GET');
     fetches.push(url);
-    return {ok:true,json:async()=>({ok:true,systems:{},date:'2027-02-12',personalized:false})};
+    return {ok:true,json:async()=>({ok:true,systems:{},date:'2026-12-31',personalized:false})};
   });
   for(const flag of [false,true]){
     clock=cutoff-1;

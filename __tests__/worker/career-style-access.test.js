@@ -68,13 +68,13 @@ test('마감 뒤 무료 열람만 한 프로필은 권리가 없고, 기존 구�
   const f = fixture();
   f.own(false);
   expect((await f.run()).saved).toBe(false);
-  jest.setSystemTime(new Date('2027-02-13T00:00:00+09:00'));
+  jest.setSystemTime(new Date('2027-01-01T00:00:00+09:00'));
   const { getBillingFeaturePricing } = await import('../../worker/lib/billing-feature-registry.js');
   const bundleFeatureKey = 'saju_lifetime_bundle';
   const priceKRW = getBillingFeaturePricing({ featureKey: bundleFeatureKey }).pricing.amountKRW;
   const offer = { unlocked:false, featureKey:'saju-career-style', bundleFeatureKey, priceKRW };
   expect(await f.run({statusOnly:true})).toMatchObject(offer);
-  await expect(f.run({ freeViewed: true, unlocked: true, now: '2027-02-12' })).rejects.toMatchObject({ status: 402, payload:offer });
+  await expect(f.run({ freeViewed: true, unlocked: true, now: '2026-12-31' })).rejects.toMatchObject({ status: 402, payload:offer });
   expect(f.store.saveResult).not.toHaveBeenCalled();
   f.own(true);
   const original = { sections: [{ title: '보관된 원문' }] };
