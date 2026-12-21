@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-21
-next: 관리자 재로그인 후 기존 11종 12건의 운영 검수함 화면 집계만 대조한다.
+next: 완료. 회귀가 의심될 때 배포 검증 문서의 11종 12건 비교표를 기준으로 확인한다.
 ---
 
 # 타로·자미두수 중심 검수 가림 개선
@@ -13,10 +13,10 @@ next: 관리자 재로그인 후 기존 11종 12건의 운영 검수함 화면 �
 
 ## 지금 상태
 
-- 2026-12-21 20시 31분 한국 시간 Pages와 Worker `9f3685cf0231fc9eed19dad0a00ada44e1555e0c` 일치, 자산 273개 확인. [CI](https://github.com/rei1237/codedestiny/actions/runs/50785544324), [공식 배포](https://github.com/rei1237/codedestiny/actions/runs/50785584634) 통과. 운영 읽기 전용 12건 재검사 수치 모두 일치. 검수함의 기존 브라우저 세션 403, 재로그인 필요. 홈·가격 표기와 행사 조정은 별도 작업으로 진행하며 이 배포에 포함하지 않았다.
+- 2026-12-21 20시 31분 한국 시간 Pages와 Worker `9f3685cf0231fc9eed19dad0a00ada44e1555e0c` 일치, 자산 273개 확인. [CI](https://github.com/rei1237/codedestiny/actions/runs/50785544324), [공식 배포](https://github.com/rei1237/codedestiny/actions/runs/50785584634) 통과. 운영 읽기 전용 12건 재검사 수치 모두 일치. 재로그인 후 실제 화면에서도 11종 12건 72개 항목이 모두 일치했다. 감사 이력에서 저장 10건과 구매 2건이 동일 표본임을 확인했다. 홈·가격 표기와 행사 조정은 별도 배포했다.
 - 변경 전 원격 main 문서 기준 cd04cfcf07af5125f25b75c17869a53178d84791, Pages와 Worker 5b232f4a00ac2835ab51e36a233d6e2c06dfa406 확인. 직전 [공식 배포](https://github.com/rei1237/codedestiny/actions/runs/50762256573) Pages 54ace62d-aa2d-4bfa-b67b-ecbf25e9ed13, Worker c811caf3-d09a-4b57-ab20-ae0c7df4f89f. 이 버전은 마스킹 배포 직전의 기록이다. 후속 배포 시에는 직전 버전을 새로 확인한다.
 - 직전 운영 11종 12건 5992구간, 완전 가림 983, 부분 1579, 숨긴 제목 22, 본문 남은 장 170. 타로 61.9% (175구간 중 완전 48, 부분 22), 자미두수 66.4% (394 중 완전 90, 부분 120). 추가 수정의 동일 표본 계산 결과는 5,992구간 중 완전 916, 부분 1,646, 숨긴 제목 22, 본문 남은 장 170. 타로 73.8%, 자미두수 68.5%. 기존 개선은 관계어·질문 중복·호칭 공백·출생 차트. 표본 전체를 전수로 표현하지 말 것.
-- 실제 표본 대조 기준은 2026-12-21 UTC 09:11:10~09:12:54 adminauditlogs의 granted, 운영자 있는 result-review + meta.maskReview=partial 10건, result-review/mask-partial 4건 중 휴먼디자인 2건이다. 다른 2건은 사주·신년운세 구매 경로 교차 확인이다. 집계 내부에서만 meta.id 대조. Chrome 로그인 재확인, 만료 시 사용자에게 로그인만 요청. https://code-destiny.com/admin/result-review/?view=saved 상품별 첫 건 10종, 구매 목록에서 휴먼디자인 열람 가능 2건. 문장별로 다시 검토하기 → 이전 표시와 비교. 자동 번역된 상품명 주의. 화면에서 비율과 건수만 수집. 대상이 바뀌면 동일 표본으로 보고하지 말 것.
+- 실제 표본 대조 기준은 2026-12-21 UTC 09:11:10~09:12:54 adminauditlogs의 granted, 운영자 있는 result-review + meta.maskReview=partial 10건, result-review/mask-partial 4건 중 휴먼디자인 2건이다. 다른 2건은 사주·신년운세 구매 경로 교차 확인이다. 집계 내부에서만 meta.id 대조. Chrome 로그인 재확인, 만료 시 사용자에게 로그인만 요청. https://code-destiny.com/admin/result-review/?view=saved 최초 검수 시각 이전의 상품별 첫 건 10종, 구매 목록에서 휴먼디자인 열람 가능 2건. 문장별로 다시 검토하기 → 이전 표시와 비교. 자동 번역된 상품명 주의. 화면에서 비율과 건수만 수집. 대상이 바뀌면 동일 표본으로 보고하지 말 것.
 
 ## 승인 상태
 
@@ -42,5 +42,5 @@ worker/lib/review-reading.js → worker/lib/review-preserve-prose.js의 proseFil
 - [x] 원인별 통계, 재현, 보호 사례 테스트와 구현, 11종 동일 표본 전후 회귀 검증
 - [x] check:fast -- --plan 및 check:fast, 관련 node --test와 브라우저, ESLint, typecheck, test:worker:auth-payments, check:pre-push, 커밋과 일반 푸시 및 main CI
 - [x] 공식 Actions 배포, verify:deployed-sha, verify:deployed-assets, 비로그인 차단 및 11종 12건 운영 표본 재검사
-- [ ] 관리자 재로그인 후 검수함에서 12건 표시 수치 확인
-- [ ] 최초 수치와 이번 기준 구분, 완전·부분·숨긴 제목·표시된 장 및 남은 사유 보고. 문서 갱신과 status done, 후속 문서 CI 확인
+- [x] 관리자 재로그인 후 검수함에서 12건 표시 수치 확인
+- [x] 최초·직전·수정 수치와 가림 사유를 배포 검증 문서에 기록하고 검수 완료 처리
