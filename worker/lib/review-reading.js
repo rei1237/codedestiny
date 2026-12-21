@@ -1,3 +1,4 @@
+import { proseFilter, sensitiveContext } from './review-preserve-prose.js';
 import { adviceGuard } from './review-advice-guard.js';
 import { automaticReviewChapters, hideIdentifiers, maskReviewLine, sourceLiterals, privateQuestions, structuredQuestion } from './result-review-privacy.js';
 import { maskedChapters } from './result-review-body.js';
@@ -32,15 +33,14 @@ function eligibleInput(chapters,row,product) {
   if (restrict && !(submitted || (product==='codex' && row.consultation?.questions?.length && evidence) ||
       (product==='life-book' && row.topic && evidence) || (product==='new-year' && row.topic && evidence) ||
       (product==='fusion' && row.generationSnapshot?.input?.birthDate))) return null;
-  return {literals,advice:restrict ? adviceGuard(inputs) : null};
+  return {literals,questions:privateInput,advice:restrict ? adviceGuard(inputs) : null};
 }
 
-function inspect(chapters,row,product,{literals,advice}) {
+function inspect(chapters,row,product,{literals,advice,questions}) {
   const tokens=literals.map(words).filter(v=>v.length>=2);
-  let volume=0, segments=0, removed=0, retained=0;
-  function part(input,body) {
-    if (!input.trim()) return input;
-    if (++segments>3000) throw Error();
+  // Calculate the 5a6eff4ca4 comparison in memory on exactly the same input.
+  // Only aggregate counts from this path can leave the Worker.
+  function previous(input,body) {
     const masked=hideIdentifiers(input,literals);
     const clean=masked.replace(/\[가림\](?:님|씨)?/gu,' ');
     const flat=words(clean);
@@ -51,12 +51,34 @@ function inspect(chapters,row,product,{literals,advice}) {
       try { safe=advice ? maskReviewLine(input,literals) : automaticReviewChapters([{title:'',paragraphs:[input]}],row,product)?.[0]?.paragraphs[0]; }
       catch { safe=null; }
       if (safe && !unsafeContext.test(safe) && !/\p{L}/u.test(withoutDomainTerms(safe.replace(/\[가림\](?:님|씨)?/gu,' ')).replace(/[가-힣]/gu,''))) {
-        if (body && han.test(clean) && flat.length>=6) retained++;
         return safe;
       }
     }
-    removed++;
-    return omitted;
+    return null;
+  }
+  const protect=proseFilter(literals,questions,!!advice);
+  const count=value=>Array.from(value.replace(/\[가림\]|\s/gu,'')).length;
+  let volume=0, segments=0, retained=0, characters=0, visible=0, previousVisible=0;
+  let bodySentences=0, hiddenSentences=0, maskedSentences=0, hiddenTitles=0;
+  let previousHiddenSentences=0, previousHiddenTitles=0;
+  function part(input,body) {
+    if (!input.trim()) return input;
+    if (++segments>3000) throw Error();
+    const before=previous(input,body);
+    const after=protect(input,body);
+    if (body) {
+      bodySentences++;
+      characters+=count(input);
+      if (before) previousVisible+=count(before);
+      else previousHiddenSentences++;
+      if (!after) hiddenSentences++;
+      else {
+        visible+=count(after);
+        if (after.includes('[가림]')) maskedSentences++;
+        if (han.test(after) && count(after)>=6) retained++;
+      }
+    } else if (!before) previousHiddenTitles++;
+    return after || omitted;
   }
   function line(value,body) {
     if (typeof value!=='string' || (volume+=value.length)>250000) throw Error();
@@ -64,11 +86,16 @@ function inspect(chapters,row,product,{literals,advice}) {
   }
   const safe=chapters.map((chapter,index)=>{
     const title=line(chapter.title,false);
+    const hideTitle=title.includes(omitted);
+    if (hideTitle) hiddenTitles++;
     const paragraphs=chapter.paragraphs.map(value=>line(value,true));
-    return {title:advice || title.trim()===omitted ? String(index+1)+'장' : title,paragraphs};
+    return {title:hideTitle ? String(index+1)+'장' : title,paragraphs};
   });
-  if (!retained || (!advice && !removed)) return null;
-  return {chapters:safe,maskReview:'partial',hiddenSentences:removed};
+  if (!retained || !characters) return null;
+  const ratio=n=>Math.min(100,Math.round(n*1000/characters)/10);
+  return {chapters:safe,maskReview:'partial',hiddenSentences,
+    maskStats:{bodyVisiblePercent:ratio(visible),hiddenSentences,maskedSentences,bodySentences,hiddenTitles,
+      previousVisiblePercent:ratio(previousVisible),previousHiddenSentences,previousHiddenTitles}};
 }
 
 export function reviewReading(chapters,row,product,decision,requested=false) {
@@ -79,7 +106,7 @@ export function reviewReading(chapters,row,product,decision,requested=false) {
     return approved ? {chapters:approved,maskReview:'approved'} : blocked;
   }
   const strict=automaticReviewChapters(chapters,row,product);
-  if (strict) return {chapters:strict};
+  if (strict && !strict.some(c=>[c.title,...c.paragraphs].some(sensitiveContext))) return {chapters:strict};
   try {
     const basis=eligibleInput(chapters,row,product);
     if (!basis) return blocked;

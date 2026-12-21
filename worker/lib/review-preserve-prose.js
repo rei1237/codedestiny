@@ -1,0 +1,102 @@
+import { hideIdentifiers, maskReviewLine } from './result-review-privacy.js';
+
+
+// Work on one original sentence at a time. A redaction is either an exact
+// substitution, or a hold for the whole sentence. Never generate replacement prose.
+
+const fold=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const organization=/(?:주식회사|㈜|[가-힣]{2,18}(?:주식회사|대학교|고등학교|중학교|초등학교|연구소|병원|의원|성당|교회|법인|초교|중고교|빌딩|아파트|오피스텔|지점|영업팀|물류센터|학원|공단|시청|구청|본부|유치원)|[가-힣]{2,18}(?:기업|회사|상사|재단|(?<!정의된)센터|그룹|식당|은행|공사)(?:에서|에다니|에입사|직원|근무)|재직중|다니는회사|다니는학교|근무지|직장명)/u;
+const personal=/(?:주민등록|여권번호|아이디는|카카오톡|카톡|계좌|통장번호|카드번호|우편번호|실명|본명|닉네임|별명|성함|상호명|학번|환자번호|정확한주소|집주소|상세주소|동호수|생년월일|본적|태어난곳|태어난시|거주지|거주중|군번|면허증|소셜계정|기숙사|재학중|장애등급|혈액형|가족력|치료를받|치료중|진단받|진단을|수술을|복용중|복용하|의료기록|처방받|입원중|임신중|성관계|불륜|외도|가정폭력|성폭력|학대|자살|자해|암투병|송금|고소장|피고인|형사사건|파산신청|전과기록|종교는|지지정당|잘려서|해고됐|해고되|해고당|대출금|전세금|계약금|연봉은|월급은|채무액|[일이삼사오육칠팔구십백천만억]{2,}원)/u;
+const places=/(?:서울|인천|부산|울산|대전|광주|대구|세종|수원|강남구|강북구|송파구|제주|경기도|강원도|충청[남북]도|경상[남북]도|전라[남북]도|특별시|광역시|특별자치|[가-힣]{2,18}(?:시|군|구)[가-힣]{2,18}(?:동|읍|면|리)(?:에살|에서|번지|\d)|[가-힣]+(?:번길|대로)\d|\d동\d+호|출신지|고향은|사는곳|살고있는곳)/u;
+const numberRisk=/(?:\d{5,}|\d{2,4}년생|\d+살(?:에|인|이|의|입니다)|\d+세(?:인|이신|입니다)|\d+(?:만원|억원|천원|원짜리|번지|호실|학번|학년)|(?:생일|생시|출생|태어난|생년|생신).{0,14}\d|\d+월\d+일(?:출생|태어|생일)|\d{1,3}[.]\d{4,})/u;
+const story=/(?:사연에서|말씀하신|말씀해주신|적어주신|보내주신|질문하신|질문자|고객님의질문|여쭤보신|알려주신|고민하신|언급하신|물어보신|전해주신|다고하셨|셨다니|셨군요|셨잖|셨던|주셨던|라고하신|에서일하|이혼했|재혼했|임신했|결혼했|졸업했|입사했|퇴사했|재직하|헤어졌|만나셨|사귀고있|퇴사를했|동거중|동거를|이혼소송|재혼중|파견직|입사한|임신한|사귀는사이)/u;
+const kin=/(?:남편|아내|아들|따님|딸이|아버지|어머니|부모님|여자친구|남자친구|형제|자녀|애인|남친|여친|교수님|팀장님|직장상사|동료분|친구분|그녀가|그분이)/u;
+const neutral=/^(?:자신|사람|상대|상대방|관계|운세|올해|내년|오늘|중요|정리|안정|강점|시간|변화|지금|하루|기운|에너지|나중|가능성|감정|상황|시작|조금|마음|쪽으로|생각|결정|선택|재성|성향|인연|운명|속도|기회|기준|기질|흐름|표현|대화|중심|여유|행동|조율|신뢰|사주|오행|명식|재물|일간|직장|대운|목표|생활|금전|금전운|일상|가족|건강|일정|사업|학업|연애|올해의|기본|원국|궁합|경향|준비|확인|타로|정보|기억|반복|과정|조언|안내|부담|방향|스스로|행운|자연|속마음|궁금|앞으로|조심|필요|있어요|습니다|알려줘|주세요|보세요|이번|궁금해요|싶어요|당신|자기|계획|결과|현실|대상|자미두수|숙요점|베다점|별자리|행성|카드|별빛|해석|하우스|좋아요|도움|승부|성장|전환|주변|달빛|상담|첫째|둘째|자신감|연락|습관|사랑|경제|자연스럽게|성격|경험|방식|운동|의견|방법|해결|내면|중요한|필요한|편안한|계절|기본적|시기|정도|약속|유지|주의|업무|공간|영향|잠시|성공|운영|일주|지지|천간|일지|월지|감각|매력|감정적|노력|요즘|서로|생활비|일단|기분|균형|장점|단점|안정감|최선|장기적|이동|이성|자신만|작은|앞선|그대로|상대에게|가까운|소통|본인|목소리|첫인상|선생님|고객|회원|내담자|상담자)$/u;
+const particle=/(?:에게서|이랑|에게|한테|께서|에서는|에서|으로|와|과|이|가|은|는|의|을|를|께|님|씨|에)$/u;
+const address=/(?:^|[^\p{L}])([가-힣]{2,5})\s*(?:님|씨|군|양)(?:께서|에게|과|와|께|은|는|의|이|가|을|를)?(?=\s|[.!?,]|$)/gu;
+const associated=/(?:친구|동료|상사|동생|남친|여친|대리|과장|파트너|배우자|학생|연인|교사|후배|선배)\s*[가-힣]{2,5}(?:에게|한테|씨|님|와|과|의|이랑|라는|이라고)(?=\s|[,.!?]|$)/u;
+const nameLike=/(?:^|[\s("'“‘])([이정강조장임한신서안전고문양손배오유차우민하지진심노성주공나백권김박최윤송홍황류허남도변곽][가-힣]{2})(에게|한테|과|와|이랑|씨|님|께서|의|은|는|이|가|을|를)?(?=[\s,.:!?…”’)]|$)/gu;
+const suspected=/(?:[가-힣]{2,4}(?:이라는사람|라는사람|이란사람)|[가-힣]{2,4}(?:팀장|과장|부장|대리)님)/u;
+const probableName=/(?:^|[\s"'(])(?:[가-힣](?:서연|가람|민수|지훈|지민|서준|서윤|민준|수빈|현우|지은|지영|하윤|지우|예진|도현|수진|유진|지현|주원|지원|은지|지수|은영|현진|수현|민지|현수|준호|영수|재훈|서진|예원|재민|태희|도윤))(?:이랑|에게|한테|씨|님|이|가|과|와|의|은|는|을|를)?(?=[\s,.:!?)]|$)/u;
+const splitName=/(?:^|[\s"'(])(?:[가-힣]\s+){2,}[가-힣](?:과|와|은|는|의|씨|님|에게)?(?=[\s.!?,]|$)/u;
+const skipUnsafe=/[\p{Cf}\p{Co}\p{Cs}\u1100-\u11ff\u3131-\u318e]|https?:|www\.|(?:system\s*prompt|user\s*input)|[<>@]|(?:\d[\s().+-]*){7}/iu;
+
+// Per-record fragments, never shared across users. Short generic topic words
+// are not evidence of a quote. Keep possible proper nouns and long matches.
+function questionRisk(questions) {
+  const parts=new Set(), quotes=new Set();
+  for (const input of questions) {
+    const q=fold(input);
+    for(let i=0;i+7<=q.length;i++) quotes.add(q.slice(i,i+7));
+    for(const word of input.match(/[가-힣]{2,}/gu)||[]) {
+      const root=word.replace(particle,'');
+      if (root.length>=2 && root.length<=8 && !neutral.test(root)) parts.add(root);
+    }
+  }
+  return flat=>{
+    for(let i=0;i+7<=flat.length;i++) if(quotes.has(flat.slice(i,i+7))) return true;
+    for (const part of parts) if (flat.includes(part)) return true;
+
+    return false;
+  };
+}
+
+function uncertain(text,privateInput) {
+  const compact=fold(text);
+  if (skipUnsafe.test(text) || splitName.test(text) || organization.test(compact) || places.test(compact) ||
+      personal.test(compact) || numberRisk.test(compact) || story.test(compact) || suspected.test(compact) ||
+      associated.test(text) || /(?:^|[\s(])[가-힣]{2,5}\s*(?:에게|한테|이랑)\s/u.test(text.replace(/(?:상대방?|사람들|자신|스스로|고객|서로|누구|모두|타인|당신|아이|가족|나)에게/gu,''))) return true;
+  if (privateInput && (kin.test(compact) || /친구|동료|직장명|학교|병원|치료|수술|약물|계약금|남편|아내|성함|사연|상대의이름|만났|사는동네|연구소|정규직|계약직|살고있|근무하|근무중|동거|출생|상대방의사연/u.test(compact))) return true;
+  for (const hit of text.matchAll(address)) if (!neutral.test(hit[1]) && !/^(?:부모|선생|상대방?)$/.test(hit[1])) return true;
+  for (const hit of text.matchAll(nameLike)) {
+    const [,name,suffix]=hit;
+    if (neutral.test(name) || neutral.test(name.replace(particle,''))) continue;
+    if ((suffix || probableName.test(name)) && !/(?:적인|하는|되는|스런|하게|라는|부터|처럼|에서|으로|까지|한다|하면|다가|있는|적인|에게|스럽|세요|느낌|하는|관계|하기|하지|하고|되어|정리|동안|운세|됩니다|움직임|리듬|체크)$/u.test(name)) return true;
+  }
+  return false;
+}
+
+// Identifiers can straddle a line break. Do not make a harmless-looking tail
+// public merely because a line or a paragraph ends in the middle of a number.
+const boundary=/[0-9]{2,}\s*$|[a-z0-9_.+-]+@\s*$|(?:주소|전화번호|연락처|이름|성함|거주지|계좌번호)\s*[:：]\s*$/iu;
+const continuation=/^\s*(?:[0-9][\s.()-]*){3,}|^\s*[\w.+-]+\.[a-z]{2,}\b/iu;
+const hazardous=/(?:[가-힣]+(?:대로|번길|길|로)\s*\d+(?:번길|길|번지|동|호)|\d{2,}\s*(?:동|호실)|\d{2,}\s*길\s*\d+|[0-9]{2,}\s*[.]?\s*년\s*생|[공영일이삼사오육칠팔구]{7,})/iu;
+const splitContact=/(?:\d[\s.()+-]*){7,}|(?:\d[\s-]*){3,}(?:입니다|이에요|예요|입니다만)/u;
+const bareIdentity=/(?:친구|동료|상사|파트너|원장|선생|이름은|이름이|본명|성함|별명)\s*[가-힣]{2,4}(?=님|씨|에게|한테|[이가은는와과의]|[,.!\s]|$)/u;
+const explicitQuote=/[“「『"'][^”」』"'\n]{5,}[”」』"']\s*(?:라며|라고|라는|이라며|이라고|이라고는|라고는|한다며|하셨)/u;
+const highRisk=text=>organization.test(text) || personal.test(text) || places.test(text) || story.test(text);
+export function sensitiveContext(text) {
+  return hazardous.test(text) || probableName.test(text) || splitName.test(text) || highRisk(fold(text)) || explicitQuote.test(text);
+}
+
+export function proseFilter(literals,questions,restricted) {
+  const overlaps=questionRisk(questions);
+  const ids=literals.map(fold).filter(v=>v.length>=2);
+  let previous='';
+  return (original,body)=>{
+    const prior=previous;
+    previous=original;
+    if (boundary.test(original) && /(?:\d[ .()-]*){4,}\s*$/u.test(original) || boundary.test(prior) && continuation.test(original) || hazardous.test(original) ||
+        explicitQuote.test(original) || splitName.test(original) || original.length>4096) return null;
+    const masked=hideIdentifiers(original,literals);
+    const clean=masked.replace(/\[가림\](?:님|씨)?/gu,' ');
+    const key=fold(clean);
+    if (!key || !/[가-힣]/u.test(clean) || splitContact.test(clean) || uncertain(clean,restricted) ||
+        (restricted && (bareIdentity.test(clean) || overlaps(key))) ||
+        ids.some(token=>key.includes(token))) return null;
+    if (!body && (original!==masked || /질문|사연|문의|신청자|고객명|상담자|[?？]/u.test(clean))) return null;
+    // No standalone fragments of a person's details or an incomplete quote.
+    if (body && restricted && (key.length<4 || /(?:^|\s)(?:제|저희|제가|저는|저의|우리집)\s/u.test(clean) ||
+        /(?:상대|남자|여자|가족|친구)\s*(?:이름|실명)|[“「『"'][^”」』"'\n]{12,}[”」』"']/u.test(clean))) return null;
+    try {
+      // Keep identifiers masked. Only disambiguate two bounded Korean
+      // expressions on the validation copy, never on the returned text.
+      const check=masked.replace(/(^|\s)앞으로(?=\s+\d{1,2}(?:개월|일|주|년|번)(?:간|에|은|이|을)?(?:\s|[,.!?]|$))/gu,'$1향후')
+        .replace(/(^|\s)최선을(?=\s+다(?:해|하|했|할|한|합))/gu,'$1노력을');
+      if (maskReviewLine(check,[])!==check) return null;
+      const safe=masked;
+      if (safe.includes('[가림]') && key.length<6) return null;
+      return safe;
+    } catch { return null; }
+  };
+}

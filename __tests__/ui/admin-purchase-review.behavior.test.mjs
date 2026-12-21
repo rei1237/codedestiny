@@ -39,6 +39,8 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
       page.setDefaultTimeout(12000);
       const unexpected=[],requests=[],errors=[];
       let access=401, failed=0;
+      let maskStats={bodyVisiblePercent:94.5,bodySentences:27,hiddenSentences:2,maskedSentences:1,hiddenTitles:3,
+        previousVisiblePercent:12.3,previousHiddenSentences:12,previousHiddenTitles:2};
       const row={version:"isolated-v1",id:"pay:demo",customer:"회원 · 0000",orderId:"DEMO-0001",master:"윤달",service:"인생의 책",
         paidAt:"2026-12-20T03:00:00.000Z",amount:null,method:"단건 결제",payment:"결제 완료",generation:"생성 완료",
         storage:"저장 완료",access:"열람 가능",viewed:"열람 여부 미확인",review:"미검수",issues:["결과 연결 누락"],
@@ -75,7 +77,13 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
               return route.fulfill({json:{items:[row],services:[row.service],masters:[row.master],
                 counts:{paid:1,completed:1,available:1,failed:0,missing:0,reviewed:0,pending:1,generating:0,delayed:0,recover:1}}});
             }
-            if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") return route.fulfill({json:detail.maskReview==="available" && url.searchParams.get("maskReview")==="1" ? {...detail,reason:null,maskReview:"partial",hiddenSentences:2,canMarkReviewed:false,canMarkRecovered:false} : detail});
+            if(action==="purchase" && url.searchParams.get("id")===row.id && req.method()==="GET") {
+              if(detail.maskReview==="available" && url.searchParams.get("maskReview")==="1") {
+                return route.fulfill({json:{...detail,reason:null,maskReview:"partial",hiddenSentences:5,maskStats,
+                  canMarkReviewed:false,canMarkRecovered:false}});
+              }
+              return route.fulfill({json:detail.reason ? {...detail,chapters:null} : detail});
+            }
             if(["review","recover","notify"].includes(action))assert.equal(body?.version,detail.version);
             if(action==="review" && body?.id===row.id){
               if(body.note==="다른 검수자가 변경") {
@@ -249,9 +257,46 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await page.getByRole("button",{name:"문장별로 다시 검토하기"}).waitFor();
         assert.equal(page.frames().filter(f=>f.url()==="about:srcdoc").length,0);
         await click("문장별로 다시 검토하기");
-        await page.getByText(/가린 문장 2개/).waitFor();
+        const privacy=page.getByLabel("개인정보 보호",{exact:true});
+        await privacy.getByText("본문 표시 94.5%").waitFor();
+        await privacy.getByText("전체 본문 27문장").waitFor();
+        assert.deepEqual(await privacy.getByRole("listitem").allTextContents(),
+          ["완전히 가린 문장 2개","일부만 가린 문장 1개","숨긴 제목 3개"]);
+        const compare=privacy.getByText("이전 표시와 비교",{exact:true});
+        const proportion=privacy.getByText("이전 표시 12.3% · 현재 표시 94.5%");
+        assert.equal(await proportion.isVisible(),false);
+        await compare.click();
+        await proportion.waitFor();
+        await privacy.getByText("이전 가림 본문 12개 · 제목 2개").waitFor();
+        await capture("mask-comparison");
         if (!page.frames().some(f=>f.url()==="about:srcdoc")) await page.waitForEvent("framenavigated",{predicate:f=>f.url()==="about:srcdoc"});
         await page.frames().find(f=>f.url()==="about:srcdoc").getByText(/약속을 잡고/).first().waitFor();
+        const checkCompletionBlocked=async()=>{
+          await click("관리자 메모");
+          for(const name of ["검수 완료","복구 완료"]) {
+            assert.ok(await page.getByRole("option",{name,exact:true}).evaluate(el=>el.disabled));
+          }
+          await click("고객 화면으로 보기");
+        };
+        await checkCompletionBlocked();
+        maskStats={...maskStats,bodyVisiblePercent:92,previousVisiblePercent:0,previousHiddenSentences:0,previousHiddenTitles:0};
+        await click("복구 상태 다시 확인");
+        await privacy.getByText("본문 표시 92.0%").waitFor();
+        await compare.click();
+        await privacy.getByText("이전 표시 0.0% · 현재 표시 92.0%").waitFor();
+        await privacy.getByText("이전 가림 본문 0개 · 제목 0개").waitFor();
+        maskStats=undefined;
+        await click("복구 상태 다시 확인");
+        await privacy.getByText(/가린 문장 5개/).waitFor();
+        assert.doesNotMatch(await privacy.textContent(),/%|undefined|NaN/);
+        assert.equal(await compare.count(),0);
+        await checkCompletionBlocked();
+        detail.maskReview="held";
+        await click("복구 상태 다시 확인");
+        await privacy.getByText(/개인정보 담당자의 별도 검토/).waitFor();
+        assert.equal(await privacy.locator("button,details").count(),0);
+        assert.equal(page.frames().filter(f=>f.url()==="about:srcdoc").length,0);
+        await checkCompletionBlocked();
         delete detail.maskReview;
         detail.reason="unavailable";
         detail.access="열람 가능";

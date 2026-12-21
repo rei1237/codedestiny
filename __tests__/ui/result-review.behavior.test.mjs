@@ -231,7 +231,9 @@ test('browser reads, filters and opens masked chapters without generating, billi
       assert.equal(page.frames().filter(f=>f.url()==='about:srcdoc').length,0);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await inspect.click();
-      await page.getByText(/가린 문장 1개/).waitFor({timeout:4000});
+      await page.getByText(/완전히 가린 문장/).waitFor({timeout:4000});
+      await page.getByText('이전 표시와 비교').click();
+      await page.getByText(/이전 표시 [0-9.]+% · 현재 표시/).waitFor({timeout:4000});
       if(!page.frames().some(f=>f.url()==='about:srcdoc')) await page.waitForEvent('framenavigated',{predicate:f=>f.url()==='about:srcdoc',timeout:4000});
       const shown=await page.frames().find(f=>f.url()==='about:srcdoc').locator('p').first().textContent();
       await page.getByText('검수 본문 표시 · 1개 장',{exact:true}).waitFor({timeout:4000});
