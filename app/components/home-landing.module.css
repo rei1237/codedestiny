@@ -11,8 +11,9 @@
   --hl-rule: #e8d8c5;
   --hl-pad: 48px;
   background: var(--hl-pearl);
-  justify-self: stretch;
-  margin: -20px calc(var(--hm-gutter, 20px) * -1) -24px;
+  width: min(100%,1060px);
+  border-radius: 22px;
+  overflow: clip;
   color: var(--hl-ink);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -24,7 +25,7 @@
 .band { position: relative; padding-block: var(--hl-pad); overflow: hidden; }
 .paper { color: var(--hl-ink); }
 .paper > .wrap { max-width: 1104px; }
-.landing > .band + .band::before {
+.meet > .band + .band::before {
   content: "";
   position: absolute;
   inset: 0 max(var(--hm-gutter), (100% - 1040px) / 2) auto;
@@ -55,7 +56,7 @@
 .landing .more:hover span { transform: translateX(4px); }
 
 /* 1. 기기별로 따로 그린 달빛 정원. 달과 양쪽 꽃을 자르지 않는다. */
-.hero { padding-block: 0 24px; }
+.hero { padding-block: 0 24px; scroll-margin-top: 12px; }
 .garden {
   --garden-scene: image-set(url("/images/home/illustrated/moon-garden-wide-v1.avif") type("image/avif"), url("/images/home/illustrated/moon-garden-wide-v1.webp") type("image/webp"));
   --moon-x: 82%;
@@ -97,7 +98,7 @@
   align-items: center;
   min-height: 44px;
   gap: 5px;
-  color: #fff5dc;
+  color: var(--hl-rose);
   font-size: .875rem;
   text-decoration: underline;
   text-decoration-color: var(--hl-gold);
@@ -116,7 +117,14 @@
   color: #f0f6ff;
   text-wrap: balance;
 }
-.heroDraw { width: 100%; scroll-margin-top: 12px; }
+.heroDraw { width: 100%; }
+.evidence { text-align:center; color:var(--hl-ink); }
+.meet { text-align:center; }
+.meet > summary {
+  cursor:pointer; padding:15px; background:#f5edf6;
+  font-weight:700; color:#533780; border:1px solid #dfd0e5; border-radius:16px;
+}
+.meet > summary:focus-visible { outline-offset:-3px; }
 .landing .disclaimer { max-width: 34em; text-align: center; font-size: .875rem; line-height: 1.65; color: var(--hl-muted); text-wrap: balance; }
 .concerns {
   display: grid;
@@ -322,9 +330,6 @@
 .moreFree:not([open]) summary span:last-child, .moreFree[open] summary span:first-child { display: none; }
 .moreFree summary:hover { text-decoration: underline; text-underline-offset: .25em; }
 
-@media (min-width: 641px) {
-  .landing { margin-top: -32px; margin-bottom: -32px; }
-}
 @media (min-width: 900px) {
   .landing { --hl-pad: 76px; }
   .lead { font-size: 1.125rem; }

@@ -25,6 +25,7 @@ import { products as yeongnyangiProducts } from "../worker/yeongnyangi/payments/
 import { NativeHomeRoot, NativeHomeNav, NativeHomeText, NativeHomeCardLink, NativeHomeDictionaryText } from "./components/NativeHomeCopy";
 import "./yeongnyangi/night-tokens.css";
 import "./yeongnyangi/yehwa-night.generated.css";
+import { CharacterGreeting } from "./components/MoonCardDraw";
 import styles from "./home-main.module.css";
 import { IS_APP_BUILD } from "../lib/app-build-target";
 import { ROBOTS_META } from "../lib/seo/index-policy.mjs";
@@ -114,16 +115,17 @@ export default function HomePage() {
 
       <main className={styles.stage}>
         <ExploreHome>
-        <details className={styles.meet}>
-          <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
-        {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS} />}
-        {/* 웹: 끝까지 내려온 사람의 재진입은 카드를 다시 그리지 않고 첫 화면 카드(#home-cards)로 올려 보내는 글자 링크 하나다.
-            그 아래 순서(카드 다시 고르기 → 연화당 → TOP5)는 __tests__/ui/home-moonlit-entry-card.test.mjs 가 지킨다. */}
-        {!IS_APP_BUILD && <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>}
-        {IS_APP_BUILD && <div className={styles.nativeSpread}>
+        {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS}>
+          <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>
+        </HomeLandingSections>}
+        {IS_APP_BUILD && <div id="home-cards" className={styles.nativeSpread}>
         <div className={styles.head}>
           <h2 id="homeCardTitle" className={styles.title}><NativeHomeText>꿀꿀 운세에서 어떤 운세를 만나볼까요?</NativeHomeText></h2>
           <p className={styles.lead}><NativeHomeText>마음이 향하는 상담 공간을 골라보세요.</NativeHomeText></p>
+        </div>
+        <div className={styles.greetings}>
+          <CharacterGreeting side="ggulggul" />
+          <CharacterGreeting side="yeongnyangi" />
         </div>
         {/* 앱: 카드 제목(h2)의 링크를 카드 크기로 늘려 카드 전체가 한 링크다. 설명 두 줄은 aria-describedby 로 읽힌다. */}
         {IS_APP_BUILD && <ul className={styles.deck} aria-labelledby={IS_APP_BUILD ? "homeCardTitle" : "homeCardsTitle"}>
@@ -155,7 +157,6 @@ export default function HomePage() {
           })}
         </ul>}
         </div>}
-        </details>
         {IS_APP_BUILD && <section className={styles.nativeMasters} aria-labelledby="nativeMastersTitle">
           <Image src="/images/home/fusion-signature-masters-600.webp" alt="" width={600} height={400} />
           <div className={styles.nativeMastersCopy}>

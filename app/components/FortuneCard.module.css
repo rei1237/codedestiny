@@ -12,11 +12,17 @@
 }
 .art {
   display: block;
+  position: relative;
   aspect-ratio: 1.58;
   border-radius: 16px;
   overflow: hidden;
   background: #efe7f3;
   margin-bottom: 5px;
+}
+.art::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #52301d24; pointer-events:none; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .art img { transition:transform .24s ease; }
+  .card:hover img { transform:scale(1.04); }
 }
 .art img[hidden] { display:none; }
 .art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 44%); display:block; }
@@ -30,7 +36,7 @@
   .card[data-cd-card] .price { margin-top: 0; padding-top: 0; }
 }
 .topics {display:flex;flex-wrap:wrap;gap:4px;margin:2px 0;align-items:center;}
-.topics span {font-size:.79rem;line-height:1.5;padding:3px 8px;font-weight:600;color:#604080;background:#f1eaf7;border-radius:10px;letter-spacing:-.02em;}
+.topics span {font-size:.79rem;line-height:1.5;padding:3px 8px;font-weight:600;color:#654377;background:#f3ecf5;border-radius:10px;letter-spacing:-.02em;}
 .card:active .art { opacity: .82; }
 @media (min-width:900px) and (max-height:800px) {
   .card[data-cd-card] .art { aspect-ratio:2; }

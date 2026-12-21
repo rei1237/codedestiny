@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { catalogEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
@@ -51,5 +52,24 @@ test('홈 CMS는 실제 추천 카드 ID를 사용하고 가격은 편집하지 
   for (const [key,field] of rows) {
     assert.doesNotMatch(key,/price|amount|authority/i);
     if (field.type==='card') assert.ok(listHomeCatalog().some(item=>item.id===field.serviceId));
+  }
+});
+
+test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장면을 쓴다', () => {
+  const variants = JSON.parse(read('app/components/explore-images.json'));
+  const scenes = new Map();
+  for (const item of catalog) {
+    assert.ok(item.image, item.id);
+    const file = path => readFileSync(new URL('../../public'+path, import.meta.url));
+    const original = file(item.image);
+    const thumb = variants[item.image] ? file(variants[item.image]) : original;
+    for (const bytes of [original,thumb]) {
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      assert.equal(scenes.get(hash) || item.id, item.id, item.id);
+      scenes.set(hash,item.id);
+    }
+    if (['music','novel'].includes(item.id)) {
+      assert.equal(item.image, '/feature-details/assets/'+item.id+'-320.webp');
+    }
   }
 });

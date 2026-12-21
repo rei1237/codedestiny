@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { ChevronRight, Search, X, MoonStar } from 'lucide-react';
 import { homeDrawText } from '@/lib/marketing/home-draw-copy.mjs';
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import copy from '@/public/i18n/ko/catalog.json';
-import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
+import { catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '../_lib/auth-store';
 import ExploreArtwork from './ExploreArtwork';
@@ -14,9 +14,35 @@ import ExploreNav from './ExploreNav';
 import s from './ExploreHome.module.css';
 
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
-const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['ask','질문하기']];
+const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['cards','달빛 카드']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
 const featured = ['year-caution','six-arts-fusion','new-year-2027','love-now'];
+const bannerSmall = '/images/home/explore-v1/moon-book.webp';
+const bannerLarge = '/images/home/illustrated/moon-book.webp?v=21';
+
+// A high-DPR screen can pick a cached 404 before hydration. Try the other
+// density once and leave the daily reading link usable even if both fail.
+function recoverBanner(img) {
+  if (!img?.complete || img.naturalWidth) return;
+  const current = img.currentSrc || img.src;
+  const next = current.endsWith(bannerSmall) ? bannerLarge : bannerSmall;
+  if (img.dataset.retry === current || img.dataset.retry === img.src) {
+    img.hidden = true;
+    return;
+  }
+  img.removeAttribute('srcset');
+  img.src = next;
+  img.dataset.retry = img.src;
+}
+
+function JourneyLink({ href, art, title, detail }) {
+  return <a className={s.journey} href={href}>
+    <ExploreArtwork src={art} width="72" height="72" loading="lazy" decoding="async"/>
+    <span><strong>{title}</strong><small>{detail}</small></span>
+    <ChevronRight size={20} aria-hidden="true"/>
+  </a>;
+}
+
 function Copy({ name }) {
   const id = 'home.explore.' + name;
   return <span data-cd-copy={id} suppressHydrationWarning>{homeDrawText(id)}</span>;
@@ -27,7 +53,7 @@ function Tiles({ items, recommended = false, onHome = false }) {
 function Section({ title, items, more, recommended }) {
   if (!items.length) return null;
   return <section className={s.section}>
-    <div className={s.heading}><h2>{title}</h2>{more && <button type="button" onClick={more}>전체 보기 <ChevronRight size={16}/></button>}</div>
+    <div className={s.heading}><h2><MoonStar size={19} aria-hidden="true"/>{title}</h2>{more && <button type="button" onClick={more}>전체 보기 <ChevronRight size={16}/></button>}</div>
     <Tiles items={items} recommended={recommended} onHome/>
   </section>;
 }
@@ -124,36 +150,35 @@ export default function ExploreHome({ children }) {
       {all && <>
         {owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
         <a className={s.banner} aria-label="오늘의 운세 무료로 보기" href={byId('daily-fortune').href}>
-          <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src="/images/home/illustrated/moon-book.webp"
-            srcSet="/images/home/explore-v1/moon-book.webp 828w, /images/home/illustrated/moon-book.webp 1440w"
-            sizes="(max-width: 899px) 92vw, 740px" fetchPriority="high" alt="" onError={e=>{
-              const img=e.currentTarget;
-              const original='/images/home/illustrated/moon-book.webp';
-              if (img.hasAttribute('srcset') || img.getAttribute('src')!==original) {
-                img.removeAttribute('srcset');
-                img.src=original;
-              } else img.hidden=true;
-            }} onLoad={e=>{e.currentTarget.hidden=false;}}/>
+          <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src={bannerLarge}
+            srcSet={`${bannerSmall} 828w, ${bannerLarge} 1440w`}
+            sizes="(max-width: 899px) 92vw, 740px" fetchPriority="high" alt=""
+            ref={recoverBanner} onError={e=>recoverBanner(e.currentTarget)}
+            onLoad={e=>{e.currentTarget.hidden=false;}}/>
           <h1><Copy name="title"/></h1>
           <span><Copy name="start"/> <ChevronRight size={15}/></span>
         </a>
         <div className={s.quick}>{shortcuts.map(([id,label])=>
-          <a key={id} href={id==='ask'?ASK_HREF:byId(id).href}>
-            <ExploreArtwork width="52" height="52" decoding="async" src={id==='ask'?'/assets/yeongnyangi/original/avatar.webp':byId(id).image}/>{label}
+          <a key={id} href={id==='cards'?'#home-cards':byId(id).href}>
+            <ExploreArtwork width="52" height="52" decoding="async" src={id==='cards'?'/assets/yeongnyangi/expressions/curious.webp':byId(id).image}/>{label}
           </a>)}</div>
         <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.hash='search';}}/>
         <Section title="무료 운세" items={pick(['dream','tarot-reunion','career-style','animal-destiny']).filter(i=>i.free)} more={()=>choose('free')}/>
         <Section title="연애와 인연" items={pick(['compatibility','love-pattern','tarot-love-relationship','tarot-mindscan'])} more={()=>choose('love')}/>
         <Section title="재물과 일" items={pick(['tarot-ijik','neo-direct-strategy','life-golden-map','saju-sibyl'])} more={()=>choose('work')}/>
         <Section title={<Copy name="reports"/>} items={pick(['saju-reading','saju-question','fortune-chat','neo-consultation'])}/>
-        <a className={s.more} href="#play">놀이터에서 가볍게 즐기기 <ChevronRight size={18}/></a>
-        <a className={s.more} href="/ggulggul/">연이의 꽃정원 전체 메뉴 <ChevronRight size={18}/></a>
-        <a className={s.more} href="/yeongnyangi/">영냥이의 점술방 <ChevronRight size={18}/></a>
+        <JourneyLink href="#play" art="/images/home/illustrated/root-duo-dusk-mobile-480.webp"
+          title="놀이터에서 가볍게 즐기기" detail="웹툰부터 미니게임, 달빛 음악까지"/>
       </>}
       {tab==='play' ? <>
-        <a className={s.more} href="/entry-webtoon/">연이와 영냥이의 운세 웹툰 <ChevronRight size={18}/></a>
-        <a className={s.more} href="/mini-games/">미니게임 <ChevronRight size={18}/></a>
-        <a className={s.more} href="/recipes/">오행 레시피 <ChevronRight size={18}/></a>
+        <nav aria-label="놀이터 바로가기" className={s.playLinks}>
+          <JourneyLink href="/entry-webtoon/" art="/images/home/illustrated/moonlit-webtoon-shelf-144.webp"
+            title="운세 웹툰" detail="연이와 영냥이의 이야기 읽기"/>
+          <JourneyLink href="/mini-games/" art="/images/mini-games/destiny-island-320.webp"
+            title="미니게임" detail="오늘 해 볼 게임 고르기"/>
+          <JourneyLink href="/recipes/" art="/images/five-elements/recipe-entry-640.webp"
+            title="오행 레시피" detail="내 기운에 어울리는 요리 찾기"/>
+        </nav>
         <Section title="오늘의 즐길 거리" items={pick(playIds)}/>
       </> : !all && <>
         <p className={s.count} role="status">{results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
@@ -165,6 +190,6 @@ export default function ExploreHome({ children }) {
       </>}
     </div>
     <ExploreNav active={tab}/>
-    <div className={s.extra} hidden={tab!=='home'}>{children}</div>
+    <div className={s.extra} hidden={!all}>{children}</div>
   </>;
 }

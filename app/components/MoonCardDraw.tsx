@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Hand } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
@@ -55,6 +56,18 @@ function Ornament({ side }: { side: MoonDrawSide }) {
   </svg>;
 }
 
+export function CharacterGreeting({ side }: { side: MoonDrawSide }) {
+  const [greeted, setGreeted] = useState(false);
+  return <button type="button" className={`${styles.bubble} ${side === "ggulggul" ? styles.yeoni : styles.yn}`} aria-pressed={greeted}
+    aria-label={t(`home.draw.${side}.greet`)}
+    onClick={() => setGreeted(prev => !prev)}>
+    <span hidden={greeted}><Hand size={16} aria-hidden="true"/> {t(`home.draw.${side}.greet`)}</span>
+    <span aria-live="polite" aria-atomic="true">
+      <span hidden={!greeted} suppressHydrationWarning data-cd-copy={`home.draw.${side}.line`}>{t(`home.draw.${side}.line`)}</span>
+    </span>
+  </button>;
+}
+
 export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -86,7 +99,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle">
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
       {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
-        <p className={styles.bubble} aria-hidden="true" suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.line`}>{t(`home.draw.${card.side}.line`)}</p>
+        <CharacterGreeting side={card.side} />
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
@@ -98,7 +111,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                   <picture>
                     <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" fetchPriority="high" />
+                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" loading="lazy" fetchPriority="low" />
                   </picture>
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>

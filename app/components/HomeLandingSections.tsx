@@ -117,31 +117,33 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
   </details>;
 }
 
-export default function HomeLandingSections({ drawCards }: { drawCards: MoonDrawCard[] }) {
+export default function HomeLandingSections({ drawCards, children }: { drawCards: MoonDrawCard[]; children?: React.ReactNode }) {
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
   return <div className={styles.landing}>
     {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
-    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle">
+    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle" id="home-cards">
       <div className={styles.garden}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.intro}>
             <MoonOrnament />
-            <p className={styles.record}>{RECORD_LEAD}</p>
-            <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
-              {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
-            </Link>
             <h2 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h2>
             <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
           </div>
-          <div id="home-cards" className={styles.heroDraw}>
+          <div className={styles.heroDraw}>
             <MoonCardDraw cards={drawCards} />
           </div>
         </div>
       </div>
       <div className={`${styles.wrap} ${styles.shortcuts}`}>
-        <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+        <div className={styles.evidence}>
+          <p className={styles.record}>{RECORD_LEAD}</p>
+          <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
+            {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
+          </Link>
+          <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+        </div>
         <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
           {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
@@ -151,6 +153,8 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
       </div>
     </section>
 
+    <details className={styles.meet}>
+      <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
     {/* 2. 두 세계 한눈에(2026-12-14): 왼쪽 연이의 꽃정원(넓게) · 오른쪽 영냥이의 점술방(깊게). 역할·체계·등급은 정본에서 읽는다. */}
     <div className={styles.worlds} data-cd-cross-sell="/">
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">
@@ -400,5 +404,7 @@ export default function HomeLandingSections({ drawCards }: { drawCards: MoonDraw
         </div>
       </div>
     </section>
+      {children}
+    </details>
   </div>;
 }
