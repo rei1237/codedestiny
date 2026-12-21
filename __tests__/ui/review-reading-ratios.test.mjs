@@ -87,3 +87,23 @@ test('short personal forms of address never survive strict or secondary checks',
     assert.doesNotMatch(JSON.stringify(result),/솔님/u);
   }
 });
+
+test('an already masked address does not turn the preceding noun into a new name',()=>{
+  const lines=['따뜻한 말투로 김해솔 님에게 마음을 전해 보세요.',
+    '때로는 김해솔 님과 대화의 속도를 맞춰 보세요.',
+    '주변에서는 김해솔 님의 차분함에 편안함을 느낍니다.',
+    '선택을 앞두고 김해솔 씨가 기준을 정하는 것이 중요합니다.'];
+  const out=read([neutral,...lines,'친구 박도원 씨와 시간을 보내세요.']);
+  assert.deepEqual(out.chapters[0].paragraphs,[neutral,...lines.map(t=>t.replace('김해솔','[가림]')),'[문장 가림]']);
+  assert.equal(out.maskStats.maskedSentences,lines.length);
+});
+
+test('explain natal chart mechanics without disclosing an actual birth detail',()=>{
+  const safe=['출생 차트의 7하우스는 관계의 방식을 보여 줍니다.',
+    '출생차트에서 달(Moon)의 위치를 확인하세요.', '출생 시간에 따라 해석이 달라질 수 있습니다.',
+    '출생 시간이 정확하지 않으면 상승궁을 확정하기 어렵습니다.'];
+  const unsafe=['출생 차트는 1994년 4월로 보입니다.', '출생 시각은 04:00입니다.','출생 시간은 새벽 두 시로 알려져 있습니다.',
+    '출생지는 서울 강남구입니다.','출생 차트는 1994년생을 위한 분석입니다.'];
+  const out=read([...safe,...unsafe]);
+  assert.deepEqual(out.chapters[0].paragraphs,[...safe,...unsafe.map(()=>'[문장 가림]')]);
+});

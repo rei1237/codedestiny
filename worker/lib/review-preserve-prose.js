@@ -63,7 +63,7 @@ function questionFilter(questions) {
       removed++;
       return '[가림]';
     });
-    const rest=fold(candidate.replace(/\[가림\](?:님|씨)?/gu,' '));
+    const rest=fold(candidate.replace(maskedSpan,' '));
     return named || removed!==1 || rest.length<12 || rest.includes(token) ? null : candidate;
   };
 }
@@ -103,6 +103,18 @@ function concealAddress(text) {
       ? hit : left+'[가림]님');
 }
 
+// The noun before a removed address must not attach to the leftover 님 or
+// particle. Preserve spacing in the displayed text. A separator exists only
+// on the copy used for name recognition.
+const maskedSpan=/\[가림\](?:[ \t]*(?:님|씨))?/gu;
+function mechanics(text) {
+  if (/(?:생년|년생|출생지|태어난|\d{2,4}\s*년|\d+\s*(?:월|시|분)|오전|오후|생시|새벽|거주)/u.test(text)) return text;
+  // Narrow method labels only. No birth values, place or time statements.
+  return text
+    .replace(/(^|[\s(])출생[ \t]*차트(?=(?:의|에서|는|와|가|를|에|도|로|라는)?(?:\s|[).,!?:]|$))/gu,'$1차트')
+    .replace(/(^|[\s(])출생[ \t]*시간(?=(?:에 따라|이 정확하지 않|이 불확실하|을 모를 때|에 따른|을 모르면|이 달라지면))/gu,'$1시각');
+}
+
 // Do not infer an identifying relationship from an ordinary grammatical
 // subject. Direct references, third-party names and personal accounts stay held.
 function contextCopy(text) {
@@ -132,7 +144,7 @@ const splitContact=/(?:\d[\s.()+-]*){7,}|(?:\d[\s-]*){3,}(?:입니다|이에요|
 const bareIdentity=/(?:친구|동료|상사|파트너|원장|선생|이름은|이름이|본명(?!숙)|성함|별명)\s*[가-힣]{2,4}(?=님|씨|에게|한테|[이가은는와과의]|[,.!\s]|$)/u;
 const explicitQuote=/[“「『"'][^”」』"'\n]{5,}[”」』"']\s*(?:라며|라고|라는|이라며|이라고|이라고는|라고는|한다며|하셨)/u;
 const unresolvedAddress=text=>[...text.matchAll(/([가-힣]+)님/gu)].some(([,word])=>!genericAddress.test(word));
-const highRisk=text=> personal.test(text) || places.test(text) || story.test(text);
+const highRisk=text=>personal.test(text) || places.test(text) || story.test(text);
 export function sensitiveContext(text) {
   const context=contextCopy(text);
   return hazardous.test(text) || unresolvedAddress(text) || probableName.test(text) || splitName.test(context) || organization.test(workplaceKey(context)) || highRisk(fold(context)) || explicitQuote.test(text);
@@ -149,10 +161,10 @@ export function proseFilter(literals,questions,restricted) {
         explicitQuote.test(original) || splitName.test(contextCopy(original)) || original.length>4096) return null;
     const supplied=hideIdentifiers(original,literals);
     const masked=concealAddress(supplied);
-    const clean=masked.replace(/\[가림\](?:님|씨)?/gu,' ');
+    const clean=masked.replace(maskedSpan,' · ');
     const key=fold(clean);
     if (unresolvedAddress(clean)) return null;
-    const context=contextCopy(clean);
+    const context=contextCopy(mechanics(clean));
     if (supplied!==masked) {
       const beforeAddress=contextCopy(supplied);
       if (associated.test(beforeAddress) || bareIdentity.test(beforeAddress) || suspected.test(fold(supplied))) return null;
@@ -178,7 +190,7 @@ export function proseFilter(literals,questions,restricted) {
       const filtered=protectQuestion(key,masked);
       if (!filtered) return null;
       const candidate=maskAmbiguities(filtered);
-      const check=candidate.replace(nameLike,(hit,name,suffix)=>/^(?:과|와)$/u.test(suffix) && (ordinary.test(name) || neutral.test(name)) ? hit.replace(name,'흐름') : hit)
+      const check=mechanics(candidate.replace(maskedSpan,' · ')).replace(nameLike,(hit,name,suffix)=>/^(?:과|와)$/u.test(suffix) && (ordinary.test(name) || neutral.test(name)) ? hit.replace(name,'흐름') : hit)
         .replace(/(^|[\s(“‘])본명숙(?=[(의이가은를을과에도\s,.!?]|$)/gu,'$1숙요점')
         .replace(/(^|\s)앞으로(?=\s+\d{1,2}(?:개월|일|주|년|번)(?:간|에|은|이|을)?(?:\s|[,.!?]|$))/gu,'$1향후')
         .replace(/(^|\s)최선을(?=\s+다(?:해|하|했|할|한|합))/gu,'$1노력을');
@@ -190,7 +202,7 @@ export function proseFilter(literals,questions,restricted) {
         if (revised===check || maskReviewLine(revised,[])!==revised) return null;
         safe=hideUnknownGloss(candidate);
       }
-      if (safe.includes('[가림]') && (!body || fold(safe.replace(/\[가림\](?:님|씨)?/gu,'')).length<6)) return null;
+      if (safe.includes('[가림]') && (!body || fold(safe.replace(maskedSpan,'')).length<6)) return null;
       return safe;
     } catch { return null; }
   };
