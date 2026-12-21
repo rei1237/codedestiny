@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-21
-next: 1단계 — 상담 페이지 서가 그림(shelf.webp)을 shelf-art(반실사 3:2)로 교체
+next: 없음 — 운영 배포는 사용자 승인 때만
 ---
 
 # 웹툰 썸네일 후속 3건 (2026-12-21)
@@ -33,16 +33,22 @@ next: 1단계 — 상담 페이지 서가 그림(shelf.webp)을 shelf-art(반실
 - 이미지 생성은 codex-image(`D:/CodeDestiny-Build/webtoon-v2-gen/lib.sh`, WebP 변환 `towebp.cjs`). 메모리 codex-image-pitfalls 참고.
 
 ## 단계
-- [ ] 1. 상담 페이지 서가를 반실사 화풍으로
+- [x] 1. 상담 페이지 서가를 반실사 화풍으로
   - app/consultations/ConsultationHub.tsx:122 흑월 카드 img `heukwol/shelf.webp`(320×400) → shelf-art 사용 검토(상자 비율 확인 필요).
   - app/consultations/StoryDiscovery.tsx:16 `${directory}/shelf.webp` srcSet — 대표 4종은 shelf-art 로.
   - lib/cms/live-pages.mjs:1121 CMS 기본값도 같은 경로로 맞춘다.
   - apps/toss: 소스에 shelf.webp 직접 참조는 없음(grep 실측). 패키징 스크립트가 복사하는지 code-locator 로 확인 후 해당 시에만 수정.
   - 검증: 상담 페이지 360/1280 캡처 → visual-checker.
-- [ ] 2. 사주·자미두수 썸네일 식별성 (public/images/story-comics/basic-saju|basic-ziwei/cover-{320,640}.webp)
+- [x] 2. 사주·자미두수 썸네일 식별성 (public/images/story-comics/basic-saju|basic-ziwei/cover-{320,640}.webp)
   - 상징 사물(사주=만세력 표·천간지지 기둥, 자미=별 배치 명반)이 한눈에 보이도록 기존 에피소드 컷(public/images/master-episodes/basic-*/) 중 크롭 후보부터 visual-checker 로 고른다. 없을 때만 재생성.
   - 교체 시 live-pages.mjs cover base `?v=` 갱신.
-- [ ] 3. 모바일 썸네일 제목 대비
+- [x] 3. 모바일 썸네일 제목 대비
   - styles/home-funnel.css `.gk-home-stories` 카드 제목. 그림 위 글자면 하단 그라데이션 또는 제목을 그림 밖으로. 360px 대비 4.5:1 이상(sharp 픽셀 측정, 메모리 perf-and-visual-measurement-pitfalls).
-- [ ] 4. check:fast → 커밋(항목별) → check:pre-push → push → CI 1회 확인 → 운영 배포 여부 질문
-- [ ] 5. 이 문서 status: done, 워크트리 배수, 임시 파일 삭제
+- [x] 4. check:fast → 커밋(항목별) → check:pre-push → push → CI 1회 확인 → 운영 배포 여부 질문
+- [x] 5. 이 문서 status: done, 워크트리 배수, 임시 파일 삭제
+
+## 결과 (2026-12-21)
+- 1: 48bf24777f — 대표 6종은 service-introductions 반실사 그림, 흑월은 shelf-art-640. CMS 기본값도 같은 경로. StoryDiscovery.tsx 는 import 하는 곳이 없어 고치지 않았다. apps/toss 는 shelf.webp 참조가 없어 변경 없음.
+- 2: 1eaa0d4ece — 사주는 여덟 글자 판(庚辰 庚午 丙寅 甲子)을 넣은 새 그림, 자미두수는 기존 3컷 크롭. 교체한 것은 story-comics 표지라 live-pages 의 master-episodes 표지 ?v= 는 그대로 두었다.
+- 3: c66ffe7377 — 대비가 낮은 곳은 home-funnel.css 가 아니라 home-finder.css 책장이었다. PC 책장 제목 최소 대비 2.45 → 5.24, 모바일(620px 이하)은 제목을 그림 아래로 내렸다(변경 전 최소 1.27).
+- 남은 관찰(범위 밖): 흑월 허브 카드만 옛 타로 구조라 빈 공간이 있음, 허브의 "30,000원궁합판" 붙어 보임, 책장의 점성술·운명의 업·초융합 그림은 얼굴 위쪽이 잘린 구도.
