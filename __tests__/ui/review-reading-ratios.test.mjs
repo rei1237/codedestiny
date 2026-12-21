@@ -48,9 +48,9 @@ test('keep domain prose and isolate uncertain terms without ever returning an un
 });
 test('generic structured advice remains readable while identifying context stays held',()=>{
   for(const [product,input] of [['fusion',{generationSnapshot:{input:birthInfo}}],['new-year',{birthInfo}],['human-design',{birthInfo}]]){
-    const plain=['마음의 중심을 잡으며 천천히 행동하세요.','스스로에게 질문을 건네 보세요.','긍정적인 방향으로 힘을 모으세요.'];
+    const plain=['현재의 정체성과 방향성을 확인하세요.','마음의 중심을 잡으며 천천히 행동하세요.','스스로에게 질문을 건네 보세요.','긍정적인 방향으로 힘을 모으세요.'];
     const result=reviewReading([{title:'올해의 선택',paragraphs:[...plain,'이서연 이야기를 들어 보세요.', '별빛연구소에서 계약직으로 근무하고 있습니다.','010 00\n00 0000입니다.']}],input,product,null,true);
-    assert.deepEqual(result.chapters[0].paragraphs.slice(0,3),plain);
+    assert.deepEqual(result.chapters[0].paragraphs.slice(0,plain.length),plain);
     assert.doesNotMatch(JSON.stringify(result.chapters),/이서연|별빛|계약직|010|0000/u);
   }
 });

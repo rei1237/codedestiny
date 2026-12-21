@@ -107,7 +107,7 @@ export function proseFilter(literals,questions,restricted) {
     // Fixed questionnaires already passed the product's strict parser. Do
     // not apply guesses about free-text questions to their generic vocabulary.
     // The same independent safety checks still apply to each visible span.
-    if (!restricted && structured && !sensitiveContext(clean) && !splitContact.test(clean) &&
+    if (!restricted && structured===masked && !sensitiveContext(clean) && !splitContact.test(clean) &&
         !numberRisk.test(key) && !associated.test(clean) && !suspected.test(key) && !skipUnsafe.test(clean)) {
       const verified=maskAmbiguities(structured);
       if (verified===structured || (body && fold(verified.replace(/\[가림\]/gu,'')).length>=6)) return verified;
