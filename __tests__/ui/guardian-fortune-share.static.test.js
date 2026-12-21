@@ -17,6 +17,9 @@ test('static public page uses query shareId, text nodes, and no raw HTML renderi
   assert.doesNotMatch(pageCss, /neoLionSprite|DestinyWar/);
   assert.doesNotMatch(page, /dangerouslySetInnerHTML/);
   assert.match(page, /찾을 수 없어요/);
+  assert.doesNotMatch(page, /첫 1회를 무료|guardianMode=/);
+  assert.ok(page.includes('href="/yeongnyangi/fortune/?flow=question"'));
+  assert.match(page, /새 상담은 유료/);
   const routePage = read('app/fortune/share/page.tsx');
   assert.match(routePage, /index: false/);
   assert.match(routePage, /follow: false/);

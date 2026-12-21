@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { renderServiceCard } from '../../lib/marketing/yehwa-home.mjs';
+import { FREE_PROMO_COPY_KO } from '../../lib/marketing/free-promo.mjs';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY } from '../../worker/lib/paid-feature-registry.js';
 
@@ -77,5 +79,38 @@ test('unknown keys never become free from a matching prefix or missing price', (
   assert.equal(node.hasAttribute('data-cd-price-free'), false);
   for (const product of [undefined, { amountKRW: 0 }, { amountKRW: -1 }, { amountKRW: 5000.5 }]) {
     assert.throws(() => render([fixture(key)], { [key]: product }, {}), /Missing light fortune price: flower-fc-new-ai/);
+  }
+});
+
+const registry = JSON.parse(readFileSync(new URL('../../lib/marketing/yehwa-home.generated.json', import.meta.url), 'utf8'));
+const cardFor = item => JSDOM.fragment(renderServiceCard(item)).querySelector('a');
+
+test('기본 무료 진입은 심화 별도를 표시하고 가격 재조회로 덮어쓰지 않는다', () => {
+  for (const item of registry.filter(entry => entry.price === '무료 시작')) {
+    const card = cardFor(item);
+    assert.equal(card.querySelector('.gk-card__meta').textContent, '무료 시작 · 심화는 별도', item.id);
+    assert.equal(card.dataset.cdPriceFree, 'true');
+    assert.equal(card.dataset.cdPromoKey, undefined);
+    assert.equal(card.querySelector('[data-cd-play-price]'), null);
+    assert.equal(card.dataset.pvwPaid, undefined);
+  }
+});
+
+test('기간 한정 무료만 종료 후 가격 복원 표식을 가지며 상시 무료와 구분된다', () => {
+  for (const item of registry.filter(entry => entry.price === '무료')) {
+    const limited = item.featureKey && !isFreeFortuneFeatureKey(item.featureKey, FREE_FORTUNE_PROMO_EXPIRES_AT);
+    const card = cardFor(item);
+    assert.equal(card.querySelector('.gk-card__badge--free').textContent, limited ? FREE_PROMO_COPY_KO.tileBadge : '무료', item.id);
+    assert.equal(card.dataset.cdPromoKey, limited ? item.featureKey : undefined);
+  }
+  assert.throws(() => cardFor({ ...fixture('unknown'), price:'무료', featureKey:'unknown' }), /Unrecognized free feature/);
+});
+
+test('기능 키가 없는 상점·읽을거리 등의 안내는 무료로 치환하지 않는다', () => {
+  for (const item of registry.filter(entry => !entry.featureKey && !entry.price.startsWith('무료'))) {
+    const card = cardFor(item);
+    assert.equal(card.querySelector('.gk-card__meta').textContent, item.price, item.id);
+    assert.equal(card.dataset.cdPriceFree, undefined);
+    assert.equal(card.dataset.pvwPaid, undefined);
   }
 });

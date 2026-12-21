@@ -598,6 +598,24 @@
     return catalogue;
   }
 
+  // 진입이 무료여도 심화나 다운로드에 별도 비용이 들면 무료 목록에는 넣지 않는다.
+  function isFullFree(item) {
+    return item.price === "무료" && (!item.featureKey || window.cdIsFreeFortuneFeatureKey?.(item.featureKey));
+  }
+
+  function servicePriceLabel(item) {
+    if (item.price === "무료 시작") return translate("home.followup.free", "무료 시작 · 심화는 별도");
+    if (item.price === "무료") {
+      if (!isFullFree(item)) return translate("preview.priceUnknown", "가격 확인 필요");
+      const cutoff = window.cdFreeFortunePromoExpiresAt;
+      if (item.featureKey && cutoff && !window.cdIsFreeFortuneFeatureKey(item.featureKey, cutoff)) {
+        return translate("freePromo.tileBadge", "3개월 한정 무료");
+      }
+      return translate("home.gardenCopy.allPriceFree", "무료");
+    }
+    return item.priceFrom ? translate("home.simple.priceFrom", "{amount}원부터", { amount: item.price.split("원")[0] }) : item.price;
+  }
+
   /* ── 필터 ───────────────────────────────────────────────────── */
   function filterServices(state) {
     var query = norm(state.query);
@@ -623,7 +641,8 @@
       if (methods.length && item.tagged && !methods.some(function (m) { return item.methods.indexOf(m) !== -1; })) return false;
       /* 항목이 걸치는 버킷 중 하나라도 선택된 칩과 겹치면 통과한다 — 범위 가격이
          시작가 버킷에만 갇히지 않게 하는 지점이다. */
-      if (buckets.length && !item.buckets.some(function (b) { return buckets.indexOf(b) !== -1; })) return false;
+      if (buckets.length && !item.buckets.some(function (b) { return buckets.indexOf(b) !== -1 && (b !== "free" || isFullFree(item)); })) return false;
+      if (query === "무료" && !isFullFree(item)) return false;
       if (query && !variants.some(function (v) { return item.hay.indexOf(v) !== -1; })
         && !terms.every(function (words) { return words.some(function (word) { return item.hay.indexOf(word) !== -1; }); })) return false;
       return true;
@@ -907,8 +926,8 @@
         meta.appendChild(badge);
       }
       var price = document.createElement("span");
-      price.className = item.buckets[0] === "free" ? "gk-card__price gk-card__badge gk-card__badge--free" : "gk-card__price";
-      price.textContent = item.priceFrom ? translate("home.simple.priceFrom", "{amount}원부터", { amount: item.price.split("원")[0] }) : item.price;
+      price.className = isFullFree(item) ? "gk-card__price gk-card__badge gk-card__badge--free" : "gk-card__price";
+      price.textContent = servicePriceLabel(item);
       meta.appendChild(price);
       body.appendChild(meta);
       node.appendChild(body);
@@ -996,7 +1015,7 @@
       foot.className = "fortune-gateway__rec-foot";
       var price = document.createElement("i");
       price.className = "fortune-gateway__rec-price";
-      price.textContent = item.priceFrom ? translate("home.simple.priceFrom", "{amount}원부터", { amount: item.price.split("원")[0] }) : item.price;
+      price.textContent = servicePriceLabel(item);
       var go = document.createElement("em");
       go.className = "fortune-gateway__rec-go";
       go.setAttribute("data-cd-trans", "");

@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "f6bf43a92b458eb8",
+      "signature": "b3cfb4868265077b",
       "lastmod": "2026-12-21"
     },
     "/about/": {
@@ -91,8 +91,8 @@
       "lastmod": "2026-12-17"
     },
     "/en/": {
-      "signature": "ac8f8ff84367154f",
-      "lastmod": "2026-12-20"
+      "signature": "2d5911b4e2a0e9ae",
+      "lastmod": "2026-12-21"
     },
     "/en/about/": {
       "signature": "db080b09cddd342a",
@@ -767,8 +767,8 @@
       "lastmod": "2026-12-21"
     },
     "/fortune/prompt-hub/": {
-      "signature": "026d5b62bdaafea0",
-      "lastmod": "2026-12-20"
+      "signature": "d0ca5cdf06b2f317",
+      "lastmod": "2026-12-21"
     },
     "/fortune/samjae/": {
       "signature": "a7422dfa179bf8dd",
@@ -1087,8 +1087,8 @@
       "lastmod": "2026-12-20"
     },
     "/ggulggul/": {
-      "signature": "52fdb1b0a0bd4271",
-      "lastmod": "2026-12-20"
+      "signature": "95b342c5b4e11ee4",
+      "lastmod": "2026-12-21"
     },
     "/ggulggul/services/": {
       "signature": "14be83a56c9842a5",
@@ -1167,8 +1167,8 @@
       "lastmod": "2026-12-17"
     },
     "/ja/": {
-      "signature": "ac8f8ff84367154f",
-      "lastmod": "2026-12-20"
+      "signature": "2d5911b4e2a0e9ae",
+      "lastmod": "2026-12-21"
     },
     "/ja/about/": {
       "signature": "db080b09cddd342a",
@@ -2595,8 +2595,8 @@
       "lastmod": "2026-12-20"
     },
     "/zh-tw/": {
-      "signature": "ac8f8ff84367154f",
-      "lastmod": "2026-12-20"
+      "signature": "2d5911b4e2a0e9ae",
+      "lastmod": "2026-12-21"
     },
     "/zh-tw/astrology/": {
       "signature": "f2d9bc073e08726f",
@@ -3071,8 +3071,8 @@
       "lastmod": "2026-12-03"
     },
     "/zh/": {
-      "signature": "ac8f8ff84367154f",
-      "lastmod": "2026-12-20"
+      "signature": "2d5911b4e2a0e9ae",
+      "lastmod": "2026-12-21"
     },
     "/zh/about/": {
       "signature": "db080b09cddd342a",

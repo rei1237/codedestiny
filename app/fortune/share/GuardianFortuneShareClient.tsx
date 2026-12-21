@@ -227,10 +227,6 @@ function readInjectedSnapshot(shareId: string): PublicSnapshot | PaidResultSnaps
   }
 }
 
-function getModeLink(mode: ShareMode, topic: ShareTopic) {
-  return `/?guardianMode=${encodeURIComponent(mode)}&guardianTopic=${encodeURIComponent(topic)}`;
-}
-
 function ResultSection({ title, children, wide = false, action = false }: { title: string; children: string; wide?: boolean; action?: boolean }) {
   return (
     <section className={`${styles.card} ${wide ? styles.cardWide : ""} ${action ? styles.cardAction : ""}`}>
@@ -319,7 +315,6 @@ export default function GuardianFortuneShareClient() {
 
   const modeCopy = MODE_COPY[snapshot.mode];
   const topicLabel = TOPIC_LABELS[snapshot.topic];
-  const modeLink = getModeLink(snapshot.mode, snapshot.topic);
 
   return (
     <main className={`${styles.page} ${snapshot.mode === "neo" ? styles.neo : styles.yeoni}`}>
@@ -364,12 +359,12 @@ export default function GuardianFortuneShareClient() {
         ) : null}
 
         <section className={styles.cta} aria-labelledby="guardianShareCtaTitle">
-          <h2 id="guardianShareCtaTitle">내 생년월일로 다시 보면 더 구체적으로 볼 수 있어요.</h2>
-          <p>로그인하면 첫 1회를 무료로 확인할 수 있어요.</p>
+          <h2 id="guardianShareCtaTitle">지금 내 고민도 물어볼까요?</h2>
+          <p>새 상담은 유료예요. 상담을 고르면 가격과 이용 방법을 확인할 수 있어요.</p>
           <div className={styles.ctaGrid}>
-            <a className={styles.primaryButton} href={modeLink}>내 생년월일로 다시 보기</a>
-            <a className={styles.secondaryButton} href={getModeLink("yeoni", snapshot.topic)}>나도 연이에게 물어보기</a>
-            <a className={styles.secondaryButton} href={getModeLink("neo", snapshot.topic)}>나도 네오에게 물어보기</a>
+            <a className={styles.primaryButton} href="/yeongnyangi/fortune/?flow=question">영냥이에게 물어보기</a>
+            <a className={styles.secondaryButton} href="/fortune-chat/">연이와 대화하기</a>
+            <a className={styles.secondaryButton} href="/neo-consultation/">네오에게 물어보기</a>
           </div>
         </section>
 

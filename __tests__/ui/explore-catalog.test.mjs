@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { catalogEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
-import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+import { fortuneReturnOffer } from '../../lib/marketing/fortune-return-offer.mjs';
+import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
@@ -37,6 +38,41 @@ test('무료 필터는 무료 시작과 행사 종료를 구분한다', () => {
   const promo = registry.find(row=>row.id==='tarot-reunion');
   assert.equal(displayService(promo,FREE_FORTUNE_PROMO_EXPIRES_AT).free,false);
   assert.ok(searchCatalog(catalog,'무료').every(item=>item.free));
+});
+
+test('영냥이 상담은 유료 추천을 유지하고 무료 시작은 부분 이용을 알린다', () => {
+  if (FLOW_V2) {
+    const matches = searchCatalog(catalog, '영냥이');
+    for (const id of ['saju-question','saju-reading']) {
+      assert.ok(matches.some(item => item.id === id && item.purchasable && !item.free));
+      assert.equal(liveFields['home.explore.pick.'+id].serviceId, id);
+    }
+  }
+  for (const { id } of registry.filter(row => row.price === '무료 시작')) {
+    const entry = catalog.find(item => item.id === id);
+    assert.match(entry.price, /무료 시작.*심화 별도/);
+    assert.ok(!entry.purchasable && !entry.free);
+  }
+});
+
+test('행사 전용 가격은 한국 시간 경계에서 사라지고 판매·묶음·기존 구매 안내가 분리된다', () => {
+  const end = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  const promo = registry.find(row => row.id === 'tarot-reunion');
+  assert.match(displayService(promo, end-1).priceLabel, /까지 무료$/);
+  assert.equal(displayService(promo, null).price, '이용 조건 확인 중');
+  assert.equal(displayService(promo, end).price, fortuneReturnOffer(promo.featureKey).amountKRW.toLocaleString('ko-KR')+'원');
+  assert.equal(displayService(registry.find(row => row.id === 'dream'), end).free, true);
+  for (const featureKey of FREE_FORTUNE_FEATURE_KEYS) {
+    const offer = fortuneReturnOffer(featureKey);
+    const entry = displayService({...promo,featureKey}, end);
+    if (!offer) assert.ok(entry.free && !entry.priceLabel);
+    else {
+      assert.ok(!entry.free && !entry.price.includes('무료'));
+      assert.equal(Boolean(entry.purchasable), offer.kind === 'sale');
+      if (offer.kind === 'bundle') assert.match(entry.price, /포함/);
+      if (offer.kind === 'owned') assert.match(entry.price, /기존 구매/);
+    }
+  }
 });
 
 test('주제·초성·띄어쓰기 검색과 검색 결과 없음', () => {

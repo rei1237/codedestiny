@@ -1,4 +1,5 @@
 import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
+import lightFortunes from '@/lib/payment/light-fortunes.generated.json';
 import ExploreArtwork from './ExploreArtwork';
 import styles from './FortuneCard.module.css';
 
@@ -13,7 +14,9 @@ export default function FortuneCard({ item, recommended, onHome }) {
       {exploreTopics[item.id].slice(0,2).map(topic => <span key={topic}>{topic}</span>)}
     </span>}
     <span className={styles.price} data-free={item.free}
-      data-cd-play-price={item.featureKey && !item.free ? '' : undefined}
-      data-cd-play-feature={item.featureKey} data-catalog-won={item.won}>{item.price}</span>
+      data-cd-play-price={item.purchasable ? '' : undefined}
+      data-cd-play-feature={item.featureKey} data-catalog-won={item.won}>{item.priceLabel || item.price}</span>
+    {item.purchasable && lightFortunes.keys.includes(item.featureKey) &&
+      <span className={styles.desc}>이용권 이용 시 한도 차감 없음</span>}
   </a>;
 }

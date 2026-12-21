@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Search, X, MoonStar } from 'lucide-react';
 import { homeDrawText } from '@/lib/marketing/home-draw-copy.mjs';
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import copy from '@/public/i18n/ko/catalog.json';
-import { catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
+import { useFortunePromoActive } from '../hooks/useFortunePromo';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
+import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '../_lib/auth-store';
 import ExploreArtwork from './ExploreArtwork';
@@ -16,12 +18,12 @@ import s from './ExploreHome.module.css';
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
 const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['cards','달빛 카드']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
-const featured = ['year-caution','six-arts-fusion','new-year-2027','love-now'];
+const featured = ['saju-question','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
 const bannerSmall = '/images/home/explore-v1/moon-book.webp';
 const bannerLarge = '/images/home/illustrated/moon-book.webp?v=21';
 
 // A high-DPR screen can pick a cached 404 before hydration. Try the other
-// density once and leave the daily reading link usable even if both fail.
+// density once and leave the consultation link usable even if both fail.
 function recoverBanner(img) {
   if (!img?.complete || img.naturalWidth) return;
   const current = img.currentSrc || img.src;
@@ -65,7 +67,9 @@ export default function ExploreHome({ children }) {
   const [tab,setTab] = useState('home');
   const [selected,setSelected] = useState('all');
   const [query,setQuery] = useState('');
-  const [catalog,setCatalog] = useState(() => catalogEntries(registry, copy));
+  const promo = useFortunePromoActive();
+  const catalog = useMemo(() => catalogEntries(registry, copy,
+    promo === null ? null : Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - Number(promo)), [promo]);
   const [typed,setTyped] = useState('');
   const composing = useRef(false);
   const input = useRef(null);
@@ -74,8 +78,6 @@ export default function ExploreHome({ children }) {
   const group = useRef('all');
   const previous = useRef('home');
   useEffect(() => {
-    const refresh = () => setCatalog(catalogEntries(registry,copy,Date.now()));
-    refresh();
     const change = () => {
       const key = location.hash.slice(1);
       const next = ['search','play'].includes(key) ? key : 'home';
@@ -112,13 +114,11 @@ export default function ExploreHome({ children }) {
     window.addEventListener('hashchange',change);
     window.addEventListener('scroll',save,{passive:true});
     window.addEventListener('pagehide',leave);
-    window.addEventListener('pageshow',refresh);
     return () => {
       window.removeEventListener('cd:auth-changed',clear);
       window.removeEventListener('hashchange',change);
       window.removeEventListener('scroll',save);
       window.removeEventListener('pagehide',leave);
-      window.removeEventListener('pageshow',refresh);
     };
   },[]);
   const byId = id => catalog.find(item => item.id === id);
@@ -149,24 +149,30 @@ export default function ExploreHome({ children }) {
       {tab === 'home' && !all && <h1 className={s.visuallyHidden}>주제별 운세</h1>}
       {all && <>
         {owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
-        <a className={s.banner} aria-label="오늘의 운세 무료로 보기" href={byId('daily-fortune').href}>
+        <a className={s.banner} href={ASK_HREF}>
           <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src={bannerLarge}
             srcSet={`${bannerSmall} 828w, ${bannerLarge} 1440w`}
             sizes="(max-width: 899px) 92vw, 740px" fetchPriority="high" alt=""
             ref={recoverBanner} onError={e=>recoverBanner(e.currentTarget)}
             onLoad={e=>{e.currentTarget.hidden=false;}}/>
-          <h1><Copy name="title"/></h1>
-          <span><Copy name="start"/> <ChevronRight size={15}/></span>
+          <h1><Copy name="askTitle"/></h1>
+          <span>유료 상담 보기 <ChevronRight size={15}/></span>
         </a>
         <div className={s.quick}>{shortcuts.map(([id,label])=>
           <a key={id} href={id==='cards'?'#home-cards':byId(id).href}>
             <ExploreArtwork width="52" height="52" decoding="async" src={id==='cards'?'/assets/yeongnyangi/expressions/curious.webp':byId(id).image}/>{label}
           </a>)}</div>
         <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.hash='search';}}/>
+        <details className={s.access}>
+          <summary>무료 범위와 이용권 혜택</summary>
+          <p>‘무료 시작’은 기본 풀이까지 무료예요. 심화 풀이를 선택할 때 이용 조건을 확인해 주세요.</p>
+          <p>라이트 운세는 사용 가능한 꿀단지 이용권으로 열면 한도가 줄지 않아요. 일반 상담은 건당 상한과 남은 한도에 따라 이용할 수 있어요.</p>
+          <p>이용권, 월정석, 단건 결제 중 가능한 방법은 상품마다 달라요.</p>
+        </details>
         <Section title="무료 운세" items={pick(['dream','tarot-reunion','career-style','animal-destiny']).filter(i=>i.free)} more={()=>choose('free')}/>
         <Section title="연애와 인연" items={pick(['compatibility','love-pattern','tarot-love-relationship','tarot-mindscan'])} more={()=>choose('love')}/>
         <Section title="재물과 일" items={pick(['tarot-ijik','neo-direct-strategy','life-golden-map','saju-sibyl'])} more={()=>choose('work')}/>
-        <Section title={<Copy name="reports"/>} items={pick(['saju-reading','saju-question','fortune-chat','neo-consultation'])}/>
+        <Section title={<Copy name="reports"/>} items={pick(['fortune-chat','neo-consultation'])}/>
         <JourneyLink href="#play" art="/images/home/illustrated/root-duo-dusk-mobile-480.webp"
           title="놀이터에서 가볍게 즐기기" detail="웹툰부터 미니게임, 달빛 음악까지"/>
       </>}

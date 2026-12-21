@@ -66,7 +66,7 @@ export default function PromptHubPage() {
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ead089]/75 bg-[#fff8dc] px-3.5 py-1.5 text-xs font-black tracking-wide text-[#8a5a1e] dark:border-[#ead089]/55 dark:bg-[#ead089]/15 dark:text-[#ead089]">
             <span aria-hidden className="text-[#c99a2e] dark:text-[#ead089]">✦</span>
-            1회 무료 체험 · 가입하면 무제한
+            로그인 후 무료 생성
           </span>
           <h1
             className="mt-4 text-balance text-[clamp(1.9rem,5.6vw,2.85rem)] font-bold leading-[1.14] tracking-[-0.02em] text-[#3c1830] [font-family:var(--font-display)] dark:text-[#fff1f7]"
@@ -75,7 +75,7 @@ export default function PromptHubPage() {
           </h1>
           <p className="mt-3 max-w-[46ch] text-[15px] font-semibold leading-7 text-[#70445c] dark:text-[rgba(255,214,232,0.86)]">
             사주·타로·점성술 등 16가지 도구로 나만의 상담 프롬프트를 만들어 보세요. 생년월일·태어난 시간만 넣으면 바로 시작합니다.
-            첫 프롬프트는 로그인 없이 만들어 볼 수 있고, 이어서 사용하려면 무료 회원가입만 하면 됩니다.
+            내용을 입력한 뒤 로그인하면 작성하던 질문을 이어서 만들 수 있어요.
           </p>
           <p className="mt-2 max-w-[46ch] text-[13px] font-semibold leading-6 text-[#8a5a1e] dark:text-[#ead089]">
             {/* 전역 번역 레이어가 짧고 고립된 한글 텍스트 노드를 사전 매칭해 바꾼다. 이 문장을
@@ -187,9 +187,8 @@ export default function PromptHubPage() {
             어느 기기에서나 나중에 다시 열어볼 수 있습니다.
           </li>
           <li>
-            <strong className="text-rose-600 dark:text-[#ffc4de]">이용 조건</strong> — 무료 허브는 결제가 필요 없고,
-            로그인 없이 한 번 체험해 보실 수 있습니다. 이어서 사용하시려면 무료 회원가입만 하면 되며 카드 등록이나
-            결제 단계는 없습니다. 유료 상담은 이용권·월정석·단건 결제 가운데 하나로 이용합니다.
+            <strong className="text-rose-600 dark:text-[#ffc4de]">이용 조건</strong> — 로그인하면 프롬프트를 무료로 만들 수 있습니다.
+            유료 상담은 상품에 따라 이용권·월정석·단건 결제로 이용합니다.
           </li>
         </ul>
         <p className="mt-4 text-sm leading-7 text-slate-700 dark:text-[rgba(255,214,232,0.86)]">
@@ -296,12 +295,10 @@ export default function PromptHubPage() {
             </p>
           </div>
           <div>
-            <h3 className="font-bold text-slate-950 dark:text-[#fff1f7]">왜 두 번째부터 로그인이 필요한가요?</h3>
+            <h3 className="font-bold text-slate-950 dark:text-[#fff1f7]">프롬프트를 만들 때 로그인이 필요한가요?</h3>
             <p className="mt-1">
-              첫 프롬프트는 로그인 없이 만들어 보실 수 있습니다. 품질을 직접 확인하신 뒤 이어서 사용하실 때만 무료
-              회원가입이 필요하며, 결제나 카드 등록 단계는 없습니다. 가입하시면 프롬프트를 제한 없이 만들 수 있고,
-              만든 프롬프트를 보관함에 저장해 다시 불러올 수 있습니다. 로그인하러 이동해도 작성하시던 입력은 그대로
-              남아 있다가 돌아오면 이어서 생성됩니다.
+              네. 첫 프롬프트부터 로그인이 필요합니다. 카드 등록이나 결제 없이 만들 수 있고,
+              이 기기의 보관함에 저장한 프롬프트는 다시 불러올 수 있습니다.
             </p>
           </div>
           <div>

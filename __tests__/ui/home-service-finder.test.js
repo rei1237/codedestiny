@@ -61,6 +61,8 @@ async function boot(extraTiles = [], { home = false } = {}) {
     runScripts: "outside-only",
   });
   const { window } = dom;
+  window.eval(fs.readFileSync(path.join(root, "js/core/free-fortune-policy.js"), "utf8"));
+  window.Date.now = () => Date.parse(window.cdFreeFortunePromoExpiresAt) - 1;
   window.eval(fs.readFileSync(path.join(root, "js/core/service-registry.js"), "utf8"));
   window.eval(fs.readFileSync(path.join(root, "js/core/home-service-finder.js"), "utf8"));
   if (window.document.readyState === "loading") {
@@ -502,7 +504,12 @@ test("추천 카드는 결제 게이트를 무장하지 않고 결제 여부 표
   assert.equal(points.getAttribute("data-pvw-paid"), null, "이용권 상점이 유료로 분류됐다 — /points 앵커가 가로채인다");
   assert.equal(points.getAttribute("data-feature-key"), null, "이용권 상점에 featureKey 가 실렸다");
 
-  const hd = byPrice("free", "휴먼 디자인");
+  assert.equal(byPrice("free", "휴먼 디자인"), undefined);
+  input.value = "휴먼 디자인";
+  input.dispatchEvent(new doc.defaultView.Event("input"));
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const hd = panel.querySelector('[data-cd-service-id="human-design"]');
+  assert.equal(hd?.querySelector(".fortune-gateway__rec-price").textContent, "무료 시작 · 심화는 별도");
   assert.ok(hd, "휴먼 디자인 카드를 못 찾았다 — 경계 대조가 공회전한다(fail-open)");
   assert.equal(hd.getAttribute("data-pvw-paid"), null, "'무료 시작'인 휴먼 디자인이 유료로 분류됐다");
   assert.equal(hd.getAttribute("data-pvw-free"), "1", "'무료 시작'인 휴먼 디자인에 무료 표식이 없다");
@@ -912,7 +919,10 @@ test('세계관 표시가 무료·유료 진입 계약이나 가격을 바꾸지
   for (const item of window.__cdServiceRegistry) {
     const card = [...panel.querySelectorAll('.gk-af-card')].find(node => node.querySelector('[data-pvw-title]').textContent===item.name);
     assert.ok(card, item.id);
-    assert.equal(card.querySelector('.gk-card__price').textContent, item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '');
+    const expected = item.price === '무료 시작' ? '무료 시작 · 심화는 별도'
+      : item.price === '무료' && item.featureKey && !window.cdIsFreeFortuneFeatureKey(item.featureKey, window.cdFreeFortunePromoExpiresAt)
+        ? '3개월 한정 무료' : item.priceFrom ? item.price.split('~')[0] + '부터' : item.price || '';
+    assert.equal(card.querySelector('.gk-card__price').textContent, expected, item.id);
     assert.equal(card.hasAttribute('data-coin-cost'), false);
     assert.equal(card.hasAttribute('data-per-use-price'), false);
     if(item.action) assert.equal(card.getAttribute('data-action'), item.action);
@@ -993,6 +1003,36 @@ test("모든 운세에서 접힌 항목도 검색으로 찾고, 초기화하면 
   doc.querySelector("#cdAllFortunesRoot [data-cd-finder-reset]").click();
   assert.ok(panel.querySelector(".cd-af__more--all"), "초기화 뒤 기본 보기로 접히지 않았다");
   assert.equal(doc.getElementById("cdAllFortunesRoot").hasAttribute("data-cd-af-expanded"), false);
+});
+
+test("무료 검색과 필터에는 전체 무료만 남고 행사 종료 시 판매 가격과 유료 진입으로 바뀐다", async () => {
+  const { window, doc, panel, search } = await bootAllFortunes();
+  const ids = () => {
+    expandAll(panel);
+    return [...panel.querySelectorAll(".gk-af-card")].map(node => node.dataset.cdServiceId).sort();
+  };
+  const expected = Array.from(window.__cdServiceRegistry).filter(item => item.price === "무료").map(item => item.id).sort();
+  await search("무료");
+  assert.deepEqual(ids(), expected);
+  await search("");
+  doc.querySelector('#cdAllFortunesRoot [data-price="free"]').click();
+  assert.deepEqual(ids(), expected);
+  const price = id => panel.querySelector('[data-cd-service-id="' + id + '"] .gk-card__price');
+  assert.equal(price("dream").textContent, "무료");
+  assert.equal(price("tarot-reunion").textContent, "3개월 한정 무료");
+
+  doc.body.insertAdjacentHTML("beforeend", sliceById(shell, "cd-promo-expired-offers"));
+  window.Date.now = () => Date.parse(window.cdFreeFortunePromoExpiresAt);
+  window.eval(fs.readFileSync(path.join(root, "js/core/feature-pricing-store.js"), "utf8"));
+  assert.equal(price("tarot-reunion"), null);
+  assert.equal(price("dream").textContent, "무료");
+  doc.querySelector('#cdAllFortunesRoot [data-price="free"]').click();
+  expandAll(panel);
+  const store = window.CodeDestinyFeaturePricingStore;
+  const offer = store.expiredOffer("tarot-reunion-reading");
+  assert.equal(offer.kind, "sale");
+  assert.equal(price("tarot-reunion").textContent, store.offerLabel(offer));
+  assert.equal(price("tarot-reunion").closest(".gk-af-card").getAttribute("data-pvw-paid"), "1");
 });
 
 test("모든 운세 가격 칩은 방식 칩과 함께 AND 로 좁히고, 방식을 바꿔도 가격이 남는다", async () => {
