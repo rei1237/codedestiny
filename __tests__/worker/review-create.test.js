@@ -17,6 +17,7 @@ const aggregate = jest.fn(async (pipeline) => {
 let authenticated = true;
 const usage = jest.fn(async () => ({ featureKey: "tarot-year-fortune", sources: ["payment"] }));
 let handleReviewRoutes;
+const notifyOperators = jest.fn(async () => ({ ok: true, results: [] }));
 beforeAll(async () => {
   await jest.unstable_mockModule("../../worker/lib/db.js", () => ({
     connectDb: async () => {}, withMongoRetry: async (_env, operation) => operation(),
@@ -36,6 +37,7 @@ beforeAll(async () => {
     findUsedReviewProduct: usage, listReviewableProducts: async () => [],
     resolveUsageVerification: () => ({ isVerifiedPurchase: true, usageSource: "purchase" }),
   }));
+  await jest.unstable_mockModule("../../worker/lib/feedback-notify.js", () => ({ notifyOperators }));
   ({ handleReviewRoutes } = await import("../../worker/routes/reviews.js"));
 });
 beforeEach(() => {
@@ -118,4 +120,32 @@ test("요약 verifiedOnly=1 은 운영진 등록 후기(isVerifiedPurchase:false
 test("공개 상품 API의 보상 조건은 기존 승인 보상 상수에서 나온다", async () => {
   const response = await handleReviewRoutes(new Request("https://mock.local/api/reviews/products"), {});
   expect((await response.json()).rewardPolicy).toEqual({ amount: 100, valueKRW: 1000, social: { amount: 3000, valueKRW: 30000 }, currency: "moonstone", trigger: "approved" });
+});
+
+describe("승인 대기 후기 운영자 알림 (2026-12-22)", () => {
+  test("접수되면 한 번 알리고 본문·이름은 싣지 않는다", async () => {
+    const response = await handleReviewRoutes(request(), { PUBLIC_SITE_URL: "https://site.example" });
+    expect(response.status).toBe(201);
+    expect(notifyOperators).toHaveBeenCalledTimes(1);
+    const [, notice] = notifyOperators.mock.calls[0];
+    expect(notice.subject).toMatch(/^\[후기\] 승인 대기 · .+ ★4$/);
+    expect(notice.idempotencyKey).toBe("review-new:507f1f77bcf86cd799439099");
+    expect(notice.text).toContain("https://site.example/admin/reviews/");
+    expect(notice.text).not.toContain("카드 설명이 구체적이라");
+    expect(notice.text).not.toContain("mock");
+  });
+  test("알림이 실패해도 접수는 201 로 끝난다", async () => {
+    notifyOperators.mockRejectedValueOnce(new Error("resend down"));
+    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
+    expect((await handleReviewRoutes(request(), {})).status).toBe(201);
+    expect(create).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+  test("ctx 가 있으면 응답 뒤로 미룬다", async () => {
+    const waitUntil = jest.fn();
+    expect((await handleReviewRoutes(request(), {}, { waitUntil })).status).toBe(201);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+    await waitUntil.mock.calls[0][0];
+    expect(notifyOperators).toHaveBeenCalledTimes(1);
+  });
 });

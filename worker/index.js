@@ -1301,8 +1301,9 @@ const app = {
         return withCorsHeaders(request, env, await handlePopularServicesRoutes(request, env));
       }
 
+      // ctx: 승인 대기 후기 운영자 알림을 응답 뒤 백그라운드로 보낸다(routes/reviews.js).
       if (url.pathname === "/api/reviews" || url.pathname.startsWith("/api/reviews/")) {
-        return withCorsHeaders(request, env, await handleReviewRoutes(request, env));
+        return withCorsHeaders(request, env, await handleReviewRoutes(request, env, ctx));
       }
 
       if (url.pathname.startsWith('/api/activation-rewards/')) {

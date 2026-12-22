@@ -38,6 +38,50 @@ import { REVIEW_REWARD_POLICY } from "../lib/review-reward-policy.js";
 
 import { normalizeReviewSocialProof } from "../../js/review-sharing.mjs";
 
+// 운영자 알림: 승인 대기 후기가 새로 생기거나 다시 대기로 돌아가면 관리자 메일·웹훅으로 알린다
+// (2026-12-22 사용자 요청 "후기가 들어오면 메일이 오도록 … 내가 승인을 하니까").
+// 🔴 후기 본문·작성자 이름·이메일·생년월일은 넣지 않는다. 같은 본문이 웹훅에도 나간다(PRIV-006).
+// 🔴 알림 실패가 접수를 실패시키지 않는다: 이 함수는 throw 하지 않고, ctx 가 있으면 응답 뒤로 미룬다.
+export function buildReviewOperatorNotice(env, review, kind = "new") {
+  const id = String(review?.id || "");
+  const rating = Math.max(1, Math.min(5, Number(review?.rating) || 0));
+  const product = String(review?.productName || review?.productId || "상품").slice(0, 60);
+  const flags = Array.isArray(review?.flags) ? review.flags.map((flag) => String(flag).slice(0, 40)) : [];
+  const origin = String(env?.PUBLIC_SITE_URL || env?.SITE_URL || "").trim().replace(/\/+$/, "");
+  const label = kind === "edit" ? "[후기 수정] 다시 승인 대기" : "[후기] 승인 대기";
+  return {
+    subject: `${label} · ${product} ★${rating}`,
+    text: [
+      `${label}`,
+      `상품: ${product}`,
+      `별점: ★${rating}`,
+      `후기 번호: ${id.slice(0, 12)}`,
+      `공개 동의: ${review?.publicConsent ? "예" : "아니오"}`,
+      `개인정보 보류: ${review?.privacyHold ? "예" : "아니오"}`,
+      `자동 표시: ${flags.length ? flags.join(", ") : "없음"}`,
+      `승인 화면: ${origin}/admin/reviews/`,
+    ].join("\n"),
+    idempotencyKey: kind === "edit"
+      ? `review-edit:${id}:${Math.floor(Date.now() / 60000)}`
+      : `review-new:${id}`,
+  };
+}
+
+async function scheduleReviewOperatorNotice(env, ctx, review, kind) {
+  const task = (async () => {
+    try {
+      const { notifyOperators } = await import("../lib/feedback-notify.js");
+      const result = await notifyOperators(env, buildReviewOperatorNotice(env, review, kind));
+      if (!result?.ok && result?.error !== "unconfigured") console.error("[reviews] operator notice not delivered:", String(result?.error || ""));
+    } catch (error) {
+      console.error("[reviews] operator notice failed:", String(error?.message || error));
+    }
+  })();
+  // ctx 가 없는 경로(직접 import·테스트)에서는 응답 전에 끝내야 Workers 가 취소하지 않는다.
+  if (typeof ctx?.waitUntil === "function") ctx.waitUntil(task);
+  else await task;
+}
+
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 const PUBLIC_CACHE_HEADERS = Object.freeze({ "Cache-Control": "no-store", "X-CD-Cache": "bypass" });
@@ -252,7 +296,7 @@ async function handleMine(request, env) {
   return json({ ok: true, items: (Array.isArray(items) ? items : []).map(toOwnReview) });
 }
 
-async function handleCreate(request, env) {
+async function handleCreate(request, env, ctx) {
   const auth = await resolveAuth(request, env);
   await connectDb(env);
 
@@ -336,6 +380,16 @@ async function handleCreate(request, env) {
       displayedAt: new Date(),
     });
 
+    await scheduleReviewOperatorNotice(env, ctx, {
+      id: String(doc?._id || submissionId || ""),
+      productId: product.productId,
+      productName: product.name,
+      rating,
+      publicConsent,
+      privacyHold,
+      flags: screening.flags,
+    }, "new");
+
     return json({
       ok: true,
       status: "pending",
@@ -364,7 +418,7 @@ function reviewIdFromPath(path) {
   return matched ? matched[1] : "";
 }
 
-async function handleOwnUpdate(path, request, env) {
+async function handleOwnUpdate(path, request, env, ctx) {
   const auth = await resolveAuth(request, env);
   await connectDb(env);
   const id = reviewIdFromPath(path);
@@ -425,6 +479,13 @@ async function handleOwnUpdate(path, request, env) {
   }
   if (!Object.keys(update).length) throw createHttpError(400, "수정할 내용이 없습니다.", { code: "NO_CHANGES" });
   const doc = await withMongoRetry(env, () => Review.findOneAndUpdate({ _id: id, userId: String(auth.userId) }, { $set: update }, { new: true }).lean());
+  // 공개된 후기가 고쳐져 다시 대기로 돌아갔을 때만 알린다. 이미 대기 중이던 후기는 첫 알림으로 충분하다.
+  if (update.status === "pending" && current.status !== "pending" && doc) {
+    await scheduleReviewOperatorNotice(env, ctx, {
+      id, productId: doc.productId, productName: doc.productName, rating: doc.rating,
+      publicConsent: doc.publicConsent, privacyHold: doc.privacyHold, flags: doc.autoFlagReasons,
+    }, "edit");
+  }
   return json({ ok: true, item: toOwnReview(doc), privacyHold: Boolean(doc?.privacyHold) });
 }
 
@@ -443,14 +504,14 @@ async function handleOwnDelete(path, request, env) {
   return json({ ok: true, item: toOwnReview(doc) });
 }
 
-export async function handleReviewRoutes(request, env) {
+export async function handleReviewRoutes(request, env, ctx) {
   try {
     const method = request.method.toUpperCase();
     const path = getRoutePath(request, "/api/reviews");
 
     if (path === "/") {
       if (method === "GET") return await handleList(request, env);
-      if (method === "POST") return await handleCreate(request, env);
+      if (method === "POST") return await handleCreate(request, env, ctx);
       return methodNotAllowed();
     }
 
@@ -475,7 +536,7 @@ export async function handleReviewRoutes(request, env) {
     }
 
     if (reviewIdFromPath(path)) {
-      if (method === "PATCH") return await handleOwnUpdate(path, request, env);
+      if (method === "PATCH") return await handleOwnUpdate(path, request, env, ctx);
       if (method === "DELETE") return await handleOwnDelete(path, request, env);
       return methodNotAllowed();
     }
