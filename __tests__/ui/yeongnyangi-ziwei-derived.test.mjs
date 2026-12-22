@@ -68,6 +68,13 @@ test('배선: 실제 명반 context 에 두 근거가 실리고 참치 사업운
  const engine=m.domains.ziwei;
  const stored=engine.buildContext(await engine.calculate(engine.validateInput({personA,question:'사업을 시작해도 될까요?',readingMode:'personal'}),{asOf}));
  const fact=l=>stored.facts.find(f=>f.label===l)?.value;
+ const prompt=engine.buildPrompt({personA,question:'상가 매각과 계약서는 어떻게 봐야 할까요?'},stored,'salmon');
+ assert.match(prompt.domainRules,/매도는 매수자와 조건 접점, 계약은 문구 합의/);
+ const property=prompt.calculatedData.facts.find(f=>f.label==='palaces').value.find(p=>p.name==='전택궁');
+ assert.equal(property.facing.palace,'자녀궁');
+ assert.deepEqual(property.trines.map(p=>p.palace).sort(),['형제궁','질액궁'].sort());
+ assert.ok(prompt.calculatedData.facts.find(f=>f.label==='yearlyLuck').value.annualTransformations.length);
+ assert.equal(fact('yearlyLuck').annualTransformations,undefined);
  assert.equal(fact('businessBasis')?.version,m.ZIWEI_DERIVED_VERSION);
  assert.equal(fact('healthBasis')?.disclaimer,m.ZIWEI_HEALTH_DISCLAIMER);
  for(const fish of ['salmon','flounder','tuna']){

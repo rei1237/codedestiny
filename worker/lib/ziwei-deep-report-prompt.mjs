@@ -24,6 +24,7 @@ import { buildZiweiBusinessBasis, formatZiweiBusinessLines } from "./ziwei-deriv
 import { expertPersonaText } from "./expert-character-persona-text.js";
 import { TRAIT_PACK_VOICE, traitPackLines, traitPackOf } from "./consultation-trait-lines.js";
 import { appendAnswerVoice } from "./consultation-answer-contract.js";
+import { ziweiPropertyLines } from "./ziwei-property-evidence.js";
 import { ziweiTimeFacts, ziweiTimeLines } from "./ziwei-time-facts.js";
 
 export const ZIWEI_DEEP_PDF_META = Object.freeze({
@@ -354,6 +355,10 @@ export function buildZiweiDeepChapterPrompt(chart, birthInfo, chapter, consultat
     "[명반 데이터]",
     chartText,
     ...buildBusinessBasisLines(chart, chapter),
+    ...(v2 && (opening || (pack && chapter.id === 'property')) ? ziweiPropertyLines(chart, {
+      question: opening ? consultation?.question : '', focus: chapter.id,
+      gender: birthInfo?.gender, knownTime: birthInfo?.birthTimeUnknown !== true, allowAnnual: opening,
+    }) : []),
     ...traitLines,
     "",
     `[이번 장] ${chapter.title}`,

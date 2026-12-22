@@ -1,6 +1,7 @@
 "use client";
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
+import BirthPlaceSelect, { type BirthPlace } from "@/app/fortune-chat/BirthPlaceSelect";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
 
@@ -14,7 +15,7 @@ import { PUBLIC_RECORD_PATH } from "@/lib/seo/public-record-copy.mjs";
 import { maskBirthDateInput } from "@/lib/birthDateInput";
 import { neoCall as webNeoCall } from "./api";
 import { openNeoCheckout } from "./checkout";
-import { NEO_POLICY } from "@/lib/neo-consultation/policy";
+import { NEO_POLICY, NEO_POLICY_VERSION } from "@/lib/neo-consultation/policy";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site-policy-config";
 import { useLocale, useT } from "@/lib/i18n/useT";
 import { AI_LOCALE_LABEL, toAiLocale } from "@/lib/i18n/ai-locale";
@@ -64,6 +65,8 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
   const [calendar, setCalendar] = useState("solar");
   const [leapMonth, setLeapMonth] = useState(false);
   const [time, setTime] = useState("");
+  const [gender, setGender] = useState<"male" | "female">();
+  const [place, setPlace] = useState<BirthPlace>();
   const [consent, setConsent] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState("");
   const [partnerEnabled, setPartnerEnabled] = useState(false);
@@ -119,7 +122,10 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
     document.addEventListener("visibilitychange", refresh);
     return () => { active = false; window.removeEventListener("pageshow", refresh); window.removeEventListener("popstate", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [canSubmit, signedIn, ownerKey]);
-  const input = (): NeoInput => ({ locale, questions, context, goodPeriod, difficultPeriod, email, consent, birth: date ? { date, calendar, leapMonth, timeUnknown: false, time } : null, partnerBirth: partnerEnabled ? { date: partnerDate, calendar: partnerCalendar, leapMonth: partnerLeap, timeUnknown: partnerUnknown, time: partnerUnknown ? null : partnerTime } : null });
+  const input = (): NeoInput => ({ locale, questions, context, goodPeriod, difficultPeriod, email, consent, birth: date ? {
+    date, calendar, leapMonth, timeUnknown: false, time, gender,
+    birthPlace: place && { name: place.city, latitude: place.latitude, longitude: place.longitude, timezone: place.timezone },
+  } : null, partnerBirth: partnerEnabled ? { date: partnerDate, calendar: partnerCalendar, leapMonth: partnerLeap, timeUnknown: partnerUnknown, time: partnerUnknown ? null : partnerTime } : null });
   const run = async (task: () => Promise<void>) => {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -178,11 +184,11 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
     <header className={styles.hero}>
       <picture className={styles.heroArt} aria-hidden="true"><source media="(max-width:760px)" srcSet="/images/service-introductions/neo-consultation-640.webp" /><Image src="/images/service-introductions/neo-consultation.webp" width={1536} height={1024} alt="" loading="eager" /></picture>
       <m.div className={styles.heroCopy} initial={{ y: reducedMotion ? 0 : 16 }} animate={{ y: 0 }} transition={{ duration: .85, ease: [.16,1,.3,1] }}>
-        <h1>그 사람은 왜<br /><span>그렇게 행동할까?</span></h1>
-        <p className={styles.lead}>1회 30만원 1:1 상담으로 사주를 풀던 네오가,<br />당신의 질문을 직접 읽고 검수합니다.</p>
-        <p className={styles.heroDescription}>상대의 사주와 두 사람의 궁합, 관계의 판세와 다음 선택까지. 대통령 두 사람의 2025년 흐름을 공개 글에서 짚은 명리학자 네오가 작전 결정서로 정리해 이메일로 전합니다.</p>
+        <h1>지금 내 상황에서<br /><span>어떤 선택을 할까?</span></h1>
+        <p className={styles.lead}>사주와 자미두수로 내 성향을 짚고,<br />지금 할 일을 정하는 네오의 작전 결정서</p>
+        <p className={styles.heroDescription}>고민 하나를 적어 주세요. AI가 질문에 대한 답과 앞으로의 삶에 도움이 될 조언을 작성합니다. 네오가 최종 검수하고 승인한 전략 브리핑 PDF를 이메일로 보내 드립니다.</p>
         <ul className={styles.trust} aria-label="네오 작전 결정서의 약속"><li>네오 직접 검수</li><li>보통 24시간 안에 이메일</li><li>발송 전 전액 환불</li></ul>
-        <div className={styles.heroAction}><a className={styles.primary} href="#neo-form">내 질문 보내기 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></a><p>사주 질문당 {priceLabel(neoUnitPrice())}부터</p></div>
+        <div className={styles.heroAction}><a className={styles.primary} href="#neo-form">내 질문 보내기 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg></a><p>기본 질문당 {priceLabel(neoUnitPrice())}부터</p></div>
         <p className={styles.notice}>{native ? (native.simulated ? '로컬 모의 접수 · 실제 결제와 이메일 발송이 없습니다.' : '토스 판매 준비 중 · 표시한 금액은 웹 기준이며 토스 판매가는 아직 정해지지 않았어요.') : mock ? "MOCK 미리보기 · 실제 결제와 이메일 발송이 없습니다." : canSubmit ? NEO_POLICY.delivery : saleChecking ? "판매 정보를 확인하고 있어요 · 질문 작성 화면을 먼저 살펴보세요." : "판매 준비 중 · 질문 작성 화면을 먼저 살펴보세요."}</p>
       </m.div>
       <m.figure className={styles.portrait} initial={{ y: reducedMotion ? 0 : 24 }} animate={{ y: 0 }} transition={{ duration: 1.1, ease: [.16,1,.3,1] }}>
@@ -191,13 +197,13 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
       </m.figure>
     </header>
     <section className={styles.craft} aria-labelledby="neo-craft-title">
-      <h2 id="neo-craft-title">네오가 직접 하는 일</h2>
+      <h2 id="neo-craft-title">결정서에 담기는 내용</h2>
       <ol>
-        <li><strong>사연을 한 줄씩 읽습니다</strong><p>결정할 일, 이미 확인한 사실, 마음에 걸리는 사정을 먼저 읽습니다.</p></li>
-        <li><strong>사주(＋자미두수) 근거를 확인합니다</strong><p>선택한 풀이의 근거를 맞춰 보고, 출생시간을 몰라 확인할 수 없는 부분은 구분해 적습니다.</p></li>
-        <li><strong>문장마다 검수하고 서명해 보냅니다</strong><p>보내기 전 모든 문장을 네오가 확인하고, 작전 결정서를 이메일로 전합니다.</p></li>
+        <li><strong>나의 기질과 선택 습관</strong><p>사주로 강점과 반복되는 습관을 짚습니다. 자미두수에서는 타고난 성향을 보는 명궁과 행동 방식을 살피는 신궁을 함께 풀이합니다.</p></li>
+        <li><strong>질문에 대한 답과 인생 조언</strong><p>사연 속에서 결정을 어렵게 만드는 조건을 짚고, 당장 해 볼 일과 앞으로 지킬 기준을 나눠 드립니다.</p></li>
+        <li><strong>더 깊게 보고 싶다면</strong><p>심층 풀이를 선택하면 자미두수의 12궁, 곧 일·재물·관계 등 삶의 열두 영역까지 질문과 연결해 살펴봅니다.</p></li>
       </ol>
-      <p className={styles.small}>네오 작전 결정서 · 사주 질문당 {priceLabel(neoUnitPrice())} · 사주 + 자미두수 {priceLabel(neoUnitPrice() + neoZiweiAddonPrice())} · 단건 결제</p>
+      <p className={styles.small}>네오 작전 결정서 · 기본 질문당 {priceLabel(neoUnitPrice())} · 12궁 심층 포함 {priceLabel(neoUnitPrice() + neoZiweiAddonPrice())} · 단건 결제</p>
     </section>
     <section className={styles.evidence} aria-labelledby="neo-sample-title"><h2 id="neo-sample-title">그 사람과 나, 결정서에서 이렇게 살펴봅니다</h2><p>아래는 이해를 돕기 위한 가상 예시이며 실제 고객 결과나 사주 풀이가 아닙니다.</p><blockquote className={styles.letter}><p className={styles.letterTo}>○○님께</p><strong>네오의 한 줄 판세</strong><p>마음의 크기보다 표현하는 속도가 다른 관계입니다.</p><strong>상대방의 연애 성향</strong><p>마음을 바로 표현하기보다 상황을 확인한 뒤 움직이는 성향으로 볼 수 있습니다. 연락이 느리다는 사실만으로 마음의 유무를 단정할 수는 없습니다.</p><strong>두 사람의 궁합과 갈등 지점</strong><p>안정감을 바라는 공통점이 있지만 대화하고 싶은 속도가 다를 수 있습니다. 같은 침묵을 다르게 받아들이는 순간을 살펴보세요.</p><strong>네오가 권하는 다음 행동</strong><p>부담 없는 한 문장으로 대화를 시작하고 상대가 답할 시간을 주세요. 반복해서 반응이 없다면 나의 경계도 살피세요.</p><footer className={styles.signature}><span>검수</span>네오 박병하</footer></blockquote></section>
     <section className={styles.evidence} aria-labelledby="neo-evidence">
@@ -209,7 +215,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
     </section>
     <section className={styles.evidence} aria-labelledby="neo-question-guide">
       <h2 id="neo-question-guide">답이 필요한 선택과, 쉽게 설명되지 않는 사정까지</h2>
-      <p>계속할지 그만둘지, 먼저 말을 꺼낼지 기다릴지. 이미 찾아본 답과 달랐던 현실을 함께 적어 주세요. 네오가 질문과 상황을 읽고, 선택한 사주·자미두수의 근거를 살펴 답변을 작성·검수합니다.</p>
+      <p>계속할지 그만둘지, 먼저 말을 꺼낼지 기다릴지. 이미 찾아본 답과 달랐던 현실을 함께 적어 주세요. AI가 작성한 답변을 네오가 읽고 사연과 풀이 근거가 맞는지 확인합니다.</p>
       <details><summary>질문은 이렇게 정리해 보세요</summary>
         <p>질문 작성 예시 · 실제 고객 사연이나 상담 결과가 아닙니다.</p>
         <blockquote>이직 제안을 받았지만 업무 범위가 아직 불분명해요. 현재 직장의 안정성과 새 역할에서의 성장 중 무엇을 기준으로 판단하면 좋을까요?</blockquote>
@@ -223,7 +229,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
       <div><h2 id="neo-letter-title">충분히 읽고,<br />한 통의 답변으로.</h2><p>네오가 당신의 질문과 상황을 살피고, 보내는 문장을 하나씩 검수합니다.</p><p>대화를 이어가는 직접 상담 대신, 차분히 다시 읽을 수 있는 이메일 답변을 전합니다.</p></div>
     </section>
     <section className={styles.formSection} id="neo-form" aria-labelledby="neo-form-title">
-      <div className={styles.formIntro}><p className={styles.letterMark}>NEO · PRIVATE CORRESPONDENCE</p><h2 id="neo-form-title" ref={heading} tabIndex={-1}>{["질문을 하나씩 적어 주세요","답변받을 정보를 알려 주세요","질문과 금액을 확인해 주세요"][step]}</h2><p>사주 질문당 {priceLabel(neoUnitPrice())}<br />자미두수 추가 시 +{priceLabel(neoZiweiAddonPrice())}<br />사주 + 자미두수 질문당 {priceLabel(neoUnitPrice() + neoZiweiAddonPrice())} · 단건 결제<br />한 가지 선택이나 고민을 질문 하나에 담아 주세요.</p><ol className={styles.steps}>{["질문 작성","정보 입력","최종 확인"].map((s,i) => <li key={s} aria-current={step === i ? "step" : undefined}>{s}</li>)}</ol></div>
+      <div className={styles.formIntro}><p className={styles.letterMark}>NEO · PRIVATE CORRESPONDENCE</p><h2 id="neo-form-title" ref={heading} tabIndex={-1}>{["질문을 하나씩 적어 주세요","회신 정보와 출생정보","질문과 금액을 확인해 주세요"][step]}</h2><p>기본 질문당 {priceLabel(neoUnitPrice())} · 단건 결제<br />12궁 심층 풀이 선택 시 +{priceLabel(neoZiweiAddonPrice())}</p><ol className={styles.steps}>{["질문 작성","정보 입력","최종 확인"].map((s,i) => <li key={s} aria-current={step === i ? "step" : undefined}>{s}</li>)}</ol></div>
       <div className={styles.form} aria-busy={busy}>
         {native && !signedIn && <p><a href={'/login/?next='+encodeURIComponent(location.pathname+location.search)}>토스로 로그인하기</a></p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
@@ -238,7 +244,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
             {questions.map((q,i) => <div className={styles.question} key={i}>
               <div className={styles.questionHeading}><label htmlFor={"neo-q-" + i}>질문 {i+1}</label><span>{priceLabel(neoQuestionPrice(q))}</span>{questions.length > 1 && <button type="button" aria-label={"질문 " + (i+1) + " 삭제"} onClick={() => setQuestions(questions.filter((_,n) => n !== i))}>삭제</button>}</div>
               <textarea id={"neo-q-" + i} value={q.text} maxLength={NEO_LIMITS.question} rows={3} onChange={e => setQuestions(questions.map((item,n) => n === i ? {...item, text: e.target.value} : item))} aria-describedby={"neo-q-hint-" + i} placeholder="예: 지금 직장을 옮기는 선택에서 무엇을 먼저 살펴봐야 할까요?" />
-              <fieldset className={styles.readingOptions}><legend>질문 {i+1} 풀이 구성</legend><p className={styles.readingBase}><span>사주 풀이 · 기본 포함</span><strong>{priceLabel(neoUnitPrice())}</strong></p><label className={styles.readingOption}><input type="checkbox" checked={q.readingMode === "saju_ziwei"} onChange={e => setQuestions(questions.map((item,n) => n === i ? {...item, readingMode: e.target.checked ? "saju_ziwei" : "saju"} : item))} /><span>자미두수 추가<strong>+{priceLabel(neoZiweiAddonPrice())}</strong></span></label></fieldset>
+              <fieldset className={styles.readingOptions}><legend>질문 {i+1} 풀이 구성</legend><p className={styles.readingBase}><span>기본 풀이</span><strong>{priceLabel(neoUnitPrice())}</strong></p><p className={styles.small}>사주와 자미두수 명궁·신궁으로 본 성향, 질문에 대한 답과 인생 조언을 담습니다.</p><label className={styles.readingOption}><input type="checkbox" checked={q.readingMode === "saju_ziwei"} onChange={e => setQuestions(questions.map((item,n) => n === i ? {...item, readingMode: e.target.checked ? "saju_ziwei" : "saju"} : item))} /><span>자미두수 12궁 심층 풀이 추가<strong>+{priceLabel(neoZiweiAddonPrice())}</strong></span></label></fieldset>
               <p id={"neo-q-hint-" + i} className={hasMultipleQuestions(q.text) ? styles.error : styles.small}>{hasMultipleQuestions(q.text) ? "여러 질문은 질문 추가 버튼으로 나눠 주세요." : q.text.length + " / 1,000자 · 한 질문란에는 한 가지 주제"}</p>
             </div>)}
             <button className={styles.secondary} disabled={questions.length >= NEO_LIMITS.questions} onClick={() => { setQuestions([...questions,{text: "", readingMode: "saju", chartReading: false}]); requestAnimationFrame(() => document.getElementById("neo-q-" + questions.length)?.focus()); }}>질문 추가하기 · +{priceLabel(neoUnitPrice())}</button>
@@ -246,12 +252,22 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
           {step === 1 && <>
             <label htmlFor="neo-email">회신 이메일</label><input id="neo-email" type="email" autoComplete="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)} required />
             <MasterInputGuide service="neo-direct-strategy" topicId="neo-consultation"/>
-            <fieldset data-moonlit-form=""><legend>나의 출생정보 <span>필수</span></legend><p id="neo-birth-help" className={styles.small}>풀이에 필요한 생년월일과 출생시간을 정확하게 입력해 주세요. 모든 질문에 같은 출생정보를 사용합니다.</p>
-              <ProfilePicker disabled={busy} onSelect={seed=>{setDate(seed.birthDate || "");setTime(seed.birthTime || "");setCalendar(seed.calendarType || "solar");setLeapMonth(Boolean(seed.isLeapMonth));}} />
+            <fieldset data-moonlit-form=""><legend>나의 출생정보 <span>필수</span></legend><p id="neo-birth-help" className={styles.small}>성별과 생년월일, 태어난 시간을 확인해 주세요. 모든 질문에 같은 출생정보를 사용합니다.</p>
+              <ProfilePicker disabled={busy} onSelect={seed=>{setDate(seed.birthDate || "");setTime(seed.birthTime || "");setCalendar(seed.calendarType || "solar");setLeapMonth(Boolean(seed.isLeapMonth));
+                setGender(seed.gender === "male" || seed.gender === "female" ? seed.gender : undefined);
+                setPlace(seed.city && seed.latitude?.trim() && seed.longitude?.trim() && seed.timezone
+                  ? { city: seed.city, latitude: Number(seed.latitude), longitude: Number(seed.longitude), timezone: seed.timezone }
+                  : undefined);
+              }} />
+              <label htmlFor="neo-gender">성별</label>
+              <select id="neo-gender" required value={gender || ""} onChange={e => { setGender(e.target.value === "male" || e.target.value === "female" ? e.target.value : undefined); setError(""); }}>
+                <option value="">선택해 주세요</option><option value="female">여성</option><option value="male">남성</option>
+              </select>
               <label htmlFor="neo-birth">생년월일</label><input id="neo-birth" type="text" inputMode="numeric" placeholder="YYYY-MM-DD" maxLength={10} value={date} onChange={e => setDate(maskBirthDateInput(e.target.value))} required aria-describedby="neo-birth-help" />
               <label htmlFor="neo-calendar">달력 구분</label><select id="neo-calendar" value={calendar} onChange={e => setCalendar(e.target.value)}><option value="solar">양력</option><option value="lunar">음력</option></select>
               {calendar === "lunar" && <label className={styles.check}><input type="checkbox" checked={leapMonth} onChange={e => setLeapMonth(e.target.checked)} />윤달이에요</label>}
               <label htmlFor="neo-time">출생시간</label><BirthTimeInput id="neo-time"  value={time} onChange={e => setTime(e.target.value)} required aria-describedby="neo-time-help" /><p id="neo-time-help" className={styles.small}>오전·오후와 시·분을 확인해 주세요. 출생시간을 입력해야 결제할 수 있어요.</p>
+              <BirthPlaceSelect id="neo-birth-place" value={place} onChange={setPlace} hint="선택한 도시의 위치와 시간대로 출생 시각을 확인합니다." />
             </fieldset>
             <label className={styles.check}><input type="checkbox" checked={partnerEnabled} onChange={e => setPartnerEnabled(e.target.checked)} />상대방의 사주·궁합을 함께 살펴볼게요</label>
             {partnerEnabled && <fieldset data-moonlit-form=""><legend>상대방 출생정보</legend><p className={styles.small}>제공할 권한이 있는 정보만 입력해 주세요. 출생시간을 모르면 그에 따라 달라지는 해석은 제한됩니다.</p>
@@ -269,7 +285,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
             <label className={styles.check}><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />답변 기한·취소 및 환불 안내를 확인하고, 상담과 회신을 위한 개인정보 수집·이용에 동의합니다.</label>
             <p className={styles.small}><Link href="/privacy/">개인정보처리방침</Link> · <a href={SUPPORT_MAILTO}>취소·환불 및 미수신 문의</a></p>
           </>}
-          {step === 2 && <>{goodPeriod && <p className={styles.periodSummary}>특별히 좋았던 시기: {goodPeriod}</p>}{difficultPeriod && <p className={styles.periodSummary}>힘들었던 시기: {difficultPeriod}</p>}<ol className={styles.summary}>{questions.map((q,i) => <li key={i}><p>{q.text}</p><span>{neoReadingLabel(q)} · {priceLabel(neoQuestionPrice(q))}</span></li>)}</ol><p>나의 출생정보: {neoBirthLabel(input().birth)}</p>{partnerEnabled && <p>상대방 출생정보: {neoBirthLabel(input().partnerBirth)}</p>}<p>회신 이메일: {email}</p><p>{replyLanguage(locale)}</p><p className={styles.small}>결제가 확인되면 자동으로 상담이 접수됩니다.</p><p>{NEO_POLICY.service} 답변 본문은 서비스 서버에 저장하지 않으니 이메일에서 확인해 주세요.</p><p className={styles.small}>한 질문에 여러 독립 질문이 포함되면 정정을 요청할 수 있습니다. 추가 과금은 자동으로 진행하지 않습니다.</p></>}
+          {step === 2 && <>{goodPeriod && <p className={styles.periodSummary}>특별히 좋았던 시기: {goodPeriod}</p>}{difficultPeriod && <p className={styles.periodSummary}>힘들었던 시기: {difficultPeriod}</p>}<ol className={styles.summary}>{questions.map((q,i) => <li key={i}><p>{q.text}</p><span>{neoReadingLabel(q, NEO_POLICY_VERSION)} · {priceLabel(neoQuestionPrice(q))}</span></li>)}</ol><p>나의 출생정보: {neoBirthLabel(input().birth)}</p>{partnerEnabled && <p>상대방 출생정보: {neoBirthLabel(input().partnerBirth)}</p>}<p>회신 이메일: {email}</p><p>{replyLanguage(locale)}</p><p className={styles.small}>결제가 확인되면 자동으로 상담이 접수됩니다.</p><p>{NEO_POLICY.service} 답변 본문은 서비스 서버에 저장하지 않으니 이메일에서 확인해 주세요.</p><p className={styles.small}>한 질문에 여러 독립 질문이 포함되면 정정을 요청할 수 있습니다. 추가 과금은 자동으로 진행하지 않습니다.</p></>}
           <div className={styles.total} aria-live="polite"><span>질문 {questions.length}개</span><strong>{priceLabel(neoTotal(questions))}</strong></div>
           <div className={styles.actions}>{step > 0 && <button className={styles.secondary} disabled={busy} onClick={() => setStep(step-1)}>이전</button>}{step < 2 ? <button className={styles.primary} onClick={next}>다음</button> : <button className={styles.primary} disabled={busy || !canSubmit || !signedIn} onClick={prepare}>{busy ? "주문 확인 중" : native?.simulated || mock ? "모의 결제로 상담 신청하기" : canSubmit ? `총 ${priceLabel(neoTotal(questions))} 결제하고 상담 신청하기` : saleChecking ? "판매 정보 확인 중" : "판매 준비 중"}</button>}</div>
           {!native && !signedIn && step === 2 && <p>상담 신청에는 <Link href="/login?next=%2Fneo-consultation%2F">로그인</Link>이 필요합니다.</p>}
@@ -282,8 +298,8 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
           {["cancelled","refunded"].includes(order.state) && <p role="status">이 주문의 결제는 종료됐어요. 추가 결제나 답변 발송은 진행하지 않습니다.</p>}
           {["draft","preparing","pending","payment_failed"].includes(order.state) && <button className={styles.primary} disabled={busy || !canSubmit} onClick={resume}>같은 주문 이어서 확인하기</button>}
           <button disabled={busy} className={styles.secondary} onClick={() => run(async () => setOrder((await neoCall("/" + order.id)).order))}>접수 상태 확인하기</button>
-          {native && !order.contentDeletedAt && <section><h4>접수한 질문</h4>{order.questions.map(q => <p key={q.id}>{q.text} · {neoReadingLabel(q)}</p>)}</section>}
-          {order.deliveryMode === "manual_email" && <p>{order.manualDelivery ? "답변 이메일 발송이 기록됐어요. 받으신 이메일에서 확인해 주세요." : "결제가 확인되고 취소되지 않은 주문은 네오가 내용을 직접 읽고 답변을 작성·검수해 이메일로 전합니다."} 답변 본문은 서비스 서버에 저장하지 않습니다.</p>}
+          {native && !order.contentDeletedAt && <section><h4>접수한 질문</h4>{order.questions.map(q => <p key={q.id}>{q.text} · {neoReadingLabel(q, order.policyVersion)}</p>)}</section>}
+          {order.deliveryMode === "manual_email" && <p>{order.manualDelivery ? "답변 이메일 발송이 기록됐어요. 받으신 이메일에서 확인해 주세요." : order.policyVersion === NEO_POLICY_VERSION ? "결제가 확인되고 취소되지 않은 주문은 AI가 작성한 답변을 네오가 최종 검수하고 승인한 뒤 PDF로 보내 드립니다." : "결제가 확인되고 취소되지 않은 주문은 네오가 내용을 직접 읽고 답변을 작성·검수해 이메일로 전합니다."} 답변 본문은 서비스 서버에 저장하지 않습니다.</p>}
           {order.contentDeletedAt && <p>{order.deliveryMode === "manual_email" ? "접수 정보" : "상담 본문"}의 보관 기간이 끝났습니다. 답변을 받으셨다면 이메일에서 확인해 주세요.</p>}
           {order.payment?.status === 'paid' && !order.cancellationRequestedAt && !order.deliveries.length && !order.manualDelivery && <button className={styles.secondary} disabled={busy} onClick={() => run(async () => setOrder((await neoCall('/'+order.id+'/cancel',{version:order.version})).order))}>취소·전액 환불 요청하기</button>}
           {order.cancellationRequestedAt && <p role="status">취소·환불 요청이 접수되어 답변 발송을 중지했습니다. 담당자가 결제 상태를 확인해 환불을 처리합니다. <a href={SUPPORT_MAILTO}>문의하기</a></p>}

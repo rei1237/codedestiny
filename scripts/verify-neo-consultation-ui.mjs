@@ -39,7 +39,8 @@ const server = createServer(async(req,res)=>{
   try {
     const origin='http://127.0.0.1:'+server.address().port;
     const path=new URL(req.url,origin).pathname;
-    if(path==="/images/consultation-rooms/neo-decision.webp" || /^\/assets\/yeongnyangi\/scenes\/(love|work-400|wealth-400|self-400)\.webp$/.test(path) || /^\/images\/home-questions\/(marriage|reunion)-400\.webp$/.test(path) || /^\/images\/neo-consultation\/moonlit-letter-(640|1280)\.webp$/.test(path) || path===NEO_EMAIL_PORTRAIT || /^\/images\/service-introductions\/neo-consultation(?:-(?:320|640|960))?\.webp$/.test(path)){res.setHeader('content-type','image/webp');res.end(await readFile(resolve(root,'public',path.slice(1))));return;}
+    if(path==='/js/birth-place-groups.js'){res.setHeader('content-type','text/javascript');res.end(await readFile(resolve(root,'public',path.slice(1))));return;}
+    if(path==="/images/home/illustrated/neo-human-240.webp" || path==="/images/consultation-rooms/neo-decision.webp" || /^\/assets\/yeongnyangi\/scenes\/(love|work-400|wealth-400|self-400)\.webp$/.test(path) || /^\/images\/home-questions\/(marriage|reunion)-400\.webp$/.test(path) || /^\/images\/neo-consultation\/moonlit-letter-(640|1280)\.webp$/.test(path) || path===NEO_EMAIL_PORTRAIT || /^\/images\/service-introductions\/neo-consultation(?:-(?:320|640|960))?\.webp$/.test(path)){res.setHeader('content-type','image/webp');res.end(await readFile(resolve(root,'public',path.slice(1))));return;}
     if(path==='/images/home/illustrated/moon-floral-light-480.webp'){
       res.setHeader('content-type','image/webp');res.end(await readFile(resolve(root,'public',path.slice(1))));return;
     }
@@ -108,14 +109,14 @@ try {
     await page.getByLabel('질문 1',{exact:true}).fill('직장을 옮기기 전에 고려할 점은 무엇인가요?');
     await page.getByRole('button',{name:'질문 추가하기',exact:false}).click();
     await page.getByLabel('질문 2',{exact:true}).fill('관계에서 반복되는 패턴을 어떻게 바꾸면 좋을까요?');
-    await page.getByRole('group',{name:'질문 2 풀이 구성'}).getByRole('checkbox',{name:/자미두수 추가/}).check();
+    await page.getByRole('group',{name:'질문 2 풀이 구성'}).getByRole('checkbox',{name:/자미두수 12궁 심층 풀이 추가/}).check();
     assert.ok(await page.getByText('80,000원',{exact:true}).isVisible());
     if(width===360){const capture=resolve(out,'options-360.png');await page.locator('#neo-form').screenshot({path:capture});captures.push(capture);}
     await page.getByRole('button',{name:'질문 2 삭제'}).click();
     assert.equal(await page.locator('textarea[id^="neo-q-"]').count(),1);
     await page.getByRole('button',{name:'질문 추가하기',exact:false}).click();
     await page.getByLabel('질문 2',{exact:true}).fill('관계에서 반복되는 패턴을 어떻게 바꾸면 좋을까요?');
-    await page.getByRole('group',{name:'질문 2 풀이 구성'}).getByRole('checkbox',{name:/자미두수 추가/}).check();
+    await page.getByRole('group',{name:'질문 2 풀이 구성'}).getByRole('checkbox',{name:/자미두수 12궁 심층 풀이 추가/}).check();
     await page.getByRole('button',{name:'다음',exact:true}).click();
     await page.getByLabel('회신 이메일').fill('browser@example.invalid');
     await page.getByLabel('상대방의 사주·궁합을 함께 살펴볼게요').check();
@@ -126,13 +127,20 @@ try {
     await page.getByLabel('생년월일',{exact:true}).fill('19900420');
     await page.getByRole('textbox',{name:'태어난 시간',exact:true}).fill('1230');
     assert.equal(await page.locator('#neo-time').inputValue(),'12:30');
-    if(width===360){const capture=resolve(out,'birth-360.png');await page.locator('#neo-form').screenshot({path:capture});captures.push(capture);}
     await page.getByLabel('상담과 회신을 위한').check();
+    await page.getByRole('button',{name:'다음',exact:true}).click();
+    await expect(page.getByRole('alert')).toContainText('본인의 성별');
+    await page.locator('#neo-gender').selectOption('female');
+    await page.locator('#neo-birth-place').selectOption('대한민국 · 부산');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    if(width===360){const capture=resolve(out,'birth-360.png');await page.locator('#neo-form').screenshot({path:capture});captures.push(capture);}
     await page.getByRole('button',{name:'이전',exact:true}).click();
     assert.match(await page.getByLabel('질문 1',{exact:true}).inputValue(),/직장/);
     await page.getByRole('button',{name:'다음',exact:true}).click();
     assert.equal(await page.getByLabel('회신 이메일').inputValue(),'browser@example.invalid');
     await page.getByRole('button',{name:'다음',exact:true}).click();
+    await expect(page.getByText('여성 · 대한민국 · 부산',{exact:false})).toBeVisible();
+    await expect(page.getByText('사주 + 자미두수 명궁·신궁 성향',{exact:false})).toBeVisible();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
     const path=resolve(out,'customer-'+width+'.png');await page.screenshot({path,fullPage:true});captures.push(path);
     if(width===390) {
@@ -178,6 +186,11 @@ try {
   await page.getByRole('button',{name:'예약 메일 전달하기',exact:true}).click();
   await expect(page.getByRole('button',{name:'예약 메일 전달하기',exact:true})).toHaveCount(0);
   assert.match(mock.mails[0].message.text,/1990-04-20/);
+  assert.match(mock.mails[0].message.text,/여성 · 대한민국 · 부산/);
+  assert.match(mock.mails[0].message.text,/35.1796 · 129.0756 · Asia\/Seoul/);
+  assert.match(mock.mails[0].message.text,/명궁·신궁 성향/);
+  assert.match(mock.mails[0].message.text,/12궁 심층 풀이/);
+  assert.match(mock.mails[0].message.text,/전략 브리핑 PDF/);
   assert.match(mock.mails[0].message.text,/12:30/);
   assert.match(mock.mails[0].message.text,/상대방 출생정보: 1992-02-20/);
   assert.match(mock.mails[0].message.text,/2022년 봄/);
@@ -224,7 +237,7 @@ try {
     await expect(details).toHaveJSProperty('open',false);
   }
   await page.getByRole('link',{name:'네오에게 질문하기'}).click();
-  await page.getByRole('heading',{name:/그 사람은 왜.*그렇게 행동할까/}).waitFor();
+  await page.getByRole('heading',{name:/지금 내 상황에서.*어떤 선택을 할까/}).waitFor();
   await page.setViewportSize({width:390,height:380});
   await page.getByLabel('질문 1',{exact:true}).fill('작은 화면에서도 질문이 보존되나요?');
   await page.getByLabel('질문 1',{exact:true}).focus();

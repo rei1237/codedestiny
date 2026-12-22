@@ -1,3 +1,4 @@
+import { isZiweiPropertyQuestion } from "./ziwei-property-evidence.js";
 import { applyPromptTemplateOverride } from "./cms-prompt-template-store.js";
 
 // 각 도메인의 primaryPalaces/readingChain/mustCheckStars/avoid 는 초기 상담(routes/ziwei-ai.js)이
@@ -641,12 +642,14 @@ export function classifyQuestionToZiweiDomain(question) {
     health: ["건강", "멘탈", "스트레스", "불안", "회복"],
     study: ["학업", "시험", "공부", "수능", "자격증", "합격", "유학", "진학", "대학원"],
     children: ["자녀", "임신", "출산", "육아", "양육"],
-    property: ["부동산", "집값", "주택", "전세", "매매", "청약", "아파트", "이사"],
+    property: ["부동산", "집값", "주택", "전세", "매매", "청약", "아파트", "이사", "매각", "문서운", "전택궁", "등기이전", "임대차", "오피스텔"],
     move: ["이민", "이주", "해외", "전근", "파견", "귀국"],
     family: ["부모", "어머니", "아버지", "엄마", "아빠", "시부모", "장인"],
     life_direction: ["인생", "방향", "미래", "운명", "전환"],
   };
 
+  // '상가가 안 팔려 불안하다'의 불안은 건강 상담 주제가 아니다. 명시적인 분쟁은 법률 경계를 우선한다.
+  if (isZiweiPropertyQuestion(text) && !map.lawsuit.some(word => text.includes(word))) return 'property';
   for (const [domain, keywords] of Object.entries(map)) {
     if (keywords.some((keyword) => text.includes(keyword))) return domain;
   }

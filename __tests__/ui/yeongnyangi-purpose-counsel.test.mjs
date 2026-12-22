@@ -75,6 +75,16 @@ test('new expert packets carry every cycle; legacy, lower tiers and unknown time
     assert.ok(!p.facts.some(t=>t.label==='advancedFactors'));
   }
 });
+test('문서 상담은 허용된 해당 대운만 보며 일반 질문과 하위 등급에 새 주기를 노출하지 않는다',()=>{
+  const c=api.createConsultation('올해 부동산 매매 시기는?\n올해 직장운은?','general',{asOf:date,timezone:'Asia/Seoul'},chapters,true);
+  c.counselVersion=api.COUNSEL_VERSION;
+  const guide=api.buildAskFirstChapterPrompt(c,api.ruleAnalysis(c),packet());
+  const majors=(g,i)=>g.evidence.timing.filter(t=>g.questions[i].timingIds.includes(t.id)&&t.label.startsWith('majorLuck.'));
+  assert.match(guide.questions[0].purpose,/인성 동시 출현/);
+  assert.deepEqual(majors(guide,0).map(t=>t.value.index),[2]);
+  assert.equal(majors(guide,1).length,0);
+  assert.equal(majors(api.buildAskFirstChapterPrompt(c,api.ruleAnalysis(c),packet('salmon')),0).length,0);
+});
 test('mixed questions preserve lifetime, current, named-cycle and year scopes independently',()=>{
   const c=api.createConsultation('대운 전체를 알려줘?\n올해 연애운은?\n다음 대운은?','general',{asOf:date,timezone:'Asia/Seoul'},chapters,true);
   c.counselVersion=api.COUNSEL_VERSION;

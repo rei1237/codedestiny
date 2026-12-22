@@ -3,7 +3,7 @@ import NeoConsultationClient from "./NeoConsultationClient";
 
 export const metadata: Metadata = {
   title: "네오에게 물어봐 | 꿀꿀운세",
-  description: "네오가 접수 내용을 읽고 내부 시스템으로 작성·검수해 전하는 이메일 해석 서비스입니다. 실시간·대면 상담은 제공하지 않습니다.",
+  description: "AI가 사주와 자미두수를 바탕으로 작성한 답변을 네오가 최종 검수하고 승인한 뒤 전략 브리핑 PDF로 보내 드립니다. 실시간·대면 상담은 제공하지 않습니다.",
   robots: { index: false, follow: false },
 };
 export default function NeoConsultationPage() { return <NeoConsultationClient />; }

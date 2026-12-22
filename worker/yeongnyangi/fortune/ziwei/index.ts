@@ -1,3 +1,4 @@
+import { isZiweiPropertyQuestion, ziweiPropertyGuide } from "../../../lib/ziwei-property-evidence.js";
 import { calculateZiweiConsumerChart } from "../../../lib/ziwei-consumer-chart.js";
 import { context, domain } from "../shared/domain";
 import {koreanCivilProfile} from '../shared/korean-time';
@@ -54,5 +55,7 @@ ${ZIWEI_READING_FRAME}`,
 export const ziwei: FortuneDomain = { ...base, buildPrompt: (i, c, f) => {
   // Validate the saved calculation before applying the existing reading-only enrichment.
   const prompt = base.buildPrompt(i, c, f);
-  return { ...prompt, calculatedData: explanationFacts(enrichZiweiContext(c)) as DomainContext };
+  const domainRules = isZiweiPropertyQuestion(prompt.userQuestion)
+    ? prompt.domainRules + '\n' + ziweiPropertyGuide(prompt.userQuestion) : prompt.domainRules;
+  return { ...prompt, domainRules, calculatedData: explanationFacts(enrichZiweiContext(c)) as DomainContext };
 } };

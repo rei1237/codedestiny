@@ -59,6 +59,7 @@ import {
   REASONING_SECTION_SPECS,
 } from "../lib/fortune-reasoning-contract.js";
 import { applyZiweiHanjaToStructuredText, stripEmptyParens } from "../lib/ziwei-hanja.js";
+import { ziweiPropertyLines } from "../lib/ziwei-property-evidence.js";
 import { buildZiweiDomainBriefLines, getZiweiPromptTemplate, resolveZiweiDomainFromFocus } from "../lib/ziwei-ai-prompt-templates.mjs";
 import { buildZiweiPersonalityContextLines } from "../lib/ziwei-personality-context.js";
 import { ZIWEI_CHART_EDITION } from "../lib/chart-edition.js";
@@ -1595,6 +1596,10 @@ function buildSectionGroupPrompt(input, chart, group, plan = null, { remedyFacts
     ...buildConsultationHeaderLines(input, chart, promptOptions),
     "",
     ...buildBusinessBasisLines(chart, sectionKeys),
+    ...(plan && group.questionOwner ? ziweiPropertyLines(chart, {
+      question: input.userQuestion, focus: resolveZiweiDomainFromFocus(input.focusArea, input.userQuestion),
+      gender: birth.gender, knownTime: birth.birthTimeUnknown !== true, allowAnnual: true,
+    }) : []),
     "",
     group.focus ? `[이번에 쓸 부분] ${traitLines && group.questionOwner ? ZIWEI_TRAIT_FOCUS : group.focus}` : "",
     "",

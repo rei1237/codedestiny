@@ -8,7 +8,7 @@ test('private email uses original manual policy, authenticated owner, correction
  const base='/native/neo-email';assert.equal((await request(api,base,'')).status,401);
  const token=(await (await request(api,'/login','',{authorizationCode:'private-simulation-person-A'})).json()).token;
  const order=async(path,body)=>{const response=await request(api,base+path,token,body);assert.equal(response.status,200);return (await response.json()).order;};
- const attempt=crypto.randomUUID(),input={questions:[{text:'직장에서 어떤 일을 먼저 살펴볼까요?',readingMode:'saju_ziwei',chartReading:false}],email:'fixture@example.invalid',birth:{date:'1990-01-01',time:'08:30',calendar:'solar',leapMonth:false,timeUnknown:false},consent:true};
+ const attempt=crypto.randomUUID(),input={questions:[{text:'직장에서 어떤 일을 먼저 살펴볼까요?',readingMode:'saju_ziwei',chartReading:false}],email:'fixture@example.invalid',birth:{gender:'female',date:'1990-01-01',time:'08:30',calendar:'solar',leapMonth:false,timeUnknown:false},consent:true};
  const draft=await order('/create',{attempt,input});assert.equal((await order('/create',{attempt,input})).id,draft.id);
  const path='/'+draft.id,quote=await order(path+'/quote',{version:draft.version});await order(path+'/prepare',{quoteId:quote.quote.id});
  let received=await order(path+'/mock-pay',{});assert.equal(received.state,'received');assert.deepEqual(received.deliveries,[]);

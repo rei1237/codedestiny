@@ -12,7 +12,7 @@ import { renderNeoEmailHomeEntry } from '../../lib/brand/neo-email-home-entry.mj
 import { AI_OUTPUT_LOCALES, AI_LOCALE_LABEL, AI_LOCALE_HEADER } from '../../lib/i18n/ai-locale.js';
 
 const admin = { id: 'neo-test-admin' }, user = 'test-owner';
-const input = (count = 1) => ({ questions: Array.from({length:count},(_,i) => '이번 선택에서 고려할 점 ' + (i+1)), context: '현재 상황', email: 'customer@example.invalid', consent: true, birth: {date:'1990-04-20',calendar:'solar',leapMonth:false,timeUnknown:false,time:'12:30'} });
+const input = (count = 1) => ({ questions: Array.from({length:count},(_,i) => '이번 선택에서 고려할 점 ' + (i+1)), context: '현재 상황', email: 'customer@example.invalid', consent: true, birth: {gender:'female',date:'1990-04-20',calendar:'solar',leapMonth:false,timeUnknown:false,time:'12:30'} });
 // 기존 저장형 주문의 호환성 검사는 과거 주문 형태를 명시적으로 재현한다.
 async function legacyOrder(mock, row) {
   const stored = await mock.repository.get(row.id);
@@ -186,9 +186,38 @@ test('복수·빈·초과 질문, 동의·헤더 삽입 거절; 음력 윤달 �
   for (const questions of [[],[''],Array(11).fill('질문'),['a'.repeat(1001)],['1. 이직\n2. 연애'],['이직? 연애?']]) assert.throws(() => validateNeoInput({...input(),questions}));
   assert.throws(() => validateNeoInput({...input(),consent:false}));
   assert.throws(() => validateNeoInput({...input(),email:'a@example.com\r\nBcc:evil@example.com'}));
-  const b = { date:'1990-04-20',calendar:'lunar',leapMonth:true,timeUnknown:false,time:'12:00' };
+  const b = { gender:'male',date:'1990-04-20',calendar:'lunar',leapMonth:true,timeUnknown:false,time:'12:00' };
   assert.deepEqual(validateNeoInput({...input(),birth:b}).birth,b);
   for (const birth of [null, {...b,timeUnknown:true}, {...b,time:''}, {...b,time:'24:00'}, {...b,date:'1990-13-01'}, {...b,calendar:'solar',date:'1990-02-30'}]) assert.throws(() => validateNeoInput({...input(),birth}));
+});
+test('신규 신청은 본인 성별 필수, 출생지는 선택 사항으로 필요한 정보만 보존한다', async () => {
+  const m = createNeoMock();
+  for (const gender of [undefined, null, '', 'other']) {
+    await rejects(m.service.create(user,{...input(), policyVersion:'neo-decision-20261028-manual', birth:{...input().birth, gender}}),'GENDER_REQUIRED');
+  }
+  const place = {name:'대한민국 · 부산', latitude:35.1796, longitude:129.0756, timezone:'Asia/Seoul'};
+  const withPlace = birthPlace => ({ ...input(), birth:{...input().birth, birthPlace} });
+  for (const change of [{latitude:91},{longitude:-181},{latitude:'35'},{name:' '},{name:'서울\n주소'},{timezone:'Asia/Unknown'}]) {
+    await rejects(m.service.create(user,withPlace({...place,...change})),'BIRTH_PLACE_INVALID');
+  }
+  const created = await m.service.create(user,withPlace({...place,name:' 대한민국 · 부산 ',extra:'discard'}));
+  assert.deepEqual(created.birth.birthPlace, place);
+  assert.equal(created.birth.gender, 'female');
+  assert.equal(validateNeoInput(input()).birth.birthPlace,undefined);
+});
+test('성별 입력 도입 전 v4 주문의 동의·견적·결제 재개를 유지한다', async () => {
+  const m = createNeoMock();
+  const old = await m.service.create(user,input());
+  const stored = await m.repository.get(old.id);
+  delete stored.birth.gender;
+  stored.policyVersion = 'neo-decision-20261028-manual';
+  await m.repository.compareAndSwap(old.id,stored.version,stored);
+  const quote = await m.service.quote(user,old.id,stored.version);
+  const prepared = await m.service.prepare(user,old.id,quote.quote.id);
+  assert.equal(prepared.policyVersion,stored.policyVersion);
+  assert.deepEqual(prepared.birth,stored.birth);
+  assert.equal(prepared.quote.totalKRW,30000);
+  assert.equal((await m.service.prepare(user,old.id,quote.quote.id)).payment.id,prepared.payment.id);
 });
 test('수량·가격·소유자·견적 스냅샷 변조는 거절', async () => {
   const m = createNeoMock(); const row = await pending(m,2);

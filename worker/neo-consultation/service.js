@@ -1,3 +1,4 @@
+import { NEO_POLICY_VERSION } from '../../lib/neo-consultation/policy.js';
 import { NEO_EMAIL_FEATURE, NEO_LIMITS, NEO_PRICING_VERSION, neoError, neoUnitPrice, neoTotal, neoQuoteItems, neoQuestionPrice, neoReadingMode, neoChartReading, neoCombinedMode, neoReviewReady, validateNeoInput } from '../../lib/neo-consultation/contract.js';
 import { buildNeoEmail } from './mail.js';
 
@@ -100,7 +101,7 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
       const row = await own(orderId, userId);
       assertVersion(row, version);
       if (row.state !== 'draft') fail('ORDER_LOCKED', '이미 준비한 주문입니다. 현재 주문을 확인해 주세요.');
-      validateNeoInput(row);
+      validateNeoInput(row, { requireGender: row.policyVersion === NEO_POLICY_VERSION });
       const quantity = row.questions.length;
       const quote = { id: id(), pricingVersion: NEO_PRICING_VERSION, unitKRW: row.questions.every(q => neoQuestionPrice(q) === neoUnitPrice()) ? neoUnitPrice() : null, items: neoQuoteItems(row.questions), quantity, totalKRW: neoTotal(row.questions), questions: copy(row.questions), createdAt: now() };
       return publicRow(await save({ ...row, quote }, row.version));

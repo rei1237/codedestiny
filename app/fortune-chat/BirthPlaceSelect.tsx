@@ -9,7 +9,7 @@ type Group = NonNullable<Window["BIRTH_PLACE_GROUPS"]>[number];
  * 점성 상담의 출생지. 초융합·베다와 같은 도시 목록(/js/birth-place-groups.js)을 쓴다.
  * 고르지 않으면 비운 채로 보낸다 — 서울 같은 값을 대신 넣지 않는다.
  */
-export default function BirthPlaceSelect({ value, onChange }: { value?: BirthPlace; onChange: (place?: BirthPlace) => void }) {
+export default function BirthPlaceSelect({ value, onChange, id, hint }: { id?: string; hint?: string; value?: BirthPlace; onChange: (place?: BirthPlace) => void }) {
   const [groups, setGroups] = useState<Group[]>([]);
 
   useEffect(() => {
@@ -31,11 +31,11 @@ export default function BirthPlaceSelect({ value, onChange }: { value?: BirthPla
   };
 
   return <label>태어난 곳 <em>(모르면 비워두세요)</em>
-    <select value={value?.city || ""} onChange={(event) => select(event.target.value)}>
+    <select id={id} value={value?.city || ""} onChange={(event) => select(event.target.value)}>
       <option value="">선택 안 함</option>
-      {value && !groups.length && <option value={value.city}>{value.city}</option>}
+      {value && !groups.some(group => group.places?.some(place => place.label === value.city)) && <option value={value.city}>{value.city}</option>}
       {groups.map((group) => <optgroup key={group.label} label={group.label}>{group.places?.map((place) => <option key={place.label} value={place.label}>{place.label}</option>)}</optgroup>)}
     </select>
-    <em>{value ? "태어난 시각까지 알면 상승궁도 읽어드려요." : "비워두면 태양과 행성의 자리로 읽어드려요."}</em>
+    <em>{hint ?? (value ? "태어난 시각까지 알면 상승궁도 읽어드려요." : "비워두면 태양과 행성의 자리로 읽어드려요.")}</em>
   </label>;
 }

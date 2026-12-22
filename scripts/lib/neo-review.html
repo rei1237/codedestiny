@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네오의 전략실 · 상담 검수</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#1b323e;font:15px/1.7 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:#132f3b;color:#fffaf0;border-bottom:3px solid #bd9965}
+header>div,main{max-width:1130px;margin:auto;padding:22px 28px}
+header>div,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:54px;height:54px;border-radius:50%;border:1px solid #b58b58;object-fit:cover}
+small{color:#8c5a24;font-weight:bold;letter-spacing:.04em}
+header small{color:#ebd2a4}h1,h2,h3,p{margin:0}h1{font:600 23px "Noto Serif KR",serif}h2{font-size:21px;margin:6px 0 18px}h3{font-size:16px;margin:18px 0 6px}
+main{display:grid;grid-template-columns:265px minmax(0,1fr);gap:26px;padding-top:30px}
+nav{align-self:start}section{background:white;border:1px solid #d8dcda;border-radius:9px;padding:26px}
+button,textarea{font:inherit;color:inherit;border:1px solid #bdcacc;background:#fff;border-radius:6px;padding:9px 14px}
+button{cursor:pointer;min-height:44px;font-size:14px;font-weight:600}button:hover{border-color:#20605d;background:#e6f2ef;color:#153734}button:disabled{opacity:.6;cursor:wait}
+header button{margin-left:auto;color:#f4e8d2;background:transparent;border-color:#72878b}
+nav button{display:block;width:100%;text-align:left;margin:9px 0;padding:12px}
+nav button[aria-pressed=true]{border-color:#23635c;box-shadow:inset 4px 0 #23635c;background:#ecf5f1}
+nav span{display:block;font-weight:400;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+strong{color:#275951}.primary{background:#174e47;border-color:#174e47;color:white}
+p,.letter{white-space:pre-wrap}details{border-block-start:1px solid #e0e3e0;padding:10px 0}summary{cursor:pointer;font-weight:600}
+blockquote{margin:12px 0;padding:15px;background:#f6f5ee;border-left:3px solid #bda16c}
+textarea{width:100%;margin:6px 0;resize:vertical;min-height:95px}
+.warn{color:#8e381f;background:#fff2e8;padding:10px;margin:8px 0}
+.foot{color:#586770;font-size:13px;margin:12px 0}
+#alert:not(:empty){padding:12px;text-align:center;color:#922b1c;background:#fff1e0}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:14px}.diff p{font-size:14px;padding:12px;background:#f3f5f5}
+@media(max-width:730px){main{display:block}header>div,main{padding:15px}header img{width:38px;height:38px}h1{font-size:18px}h2{font-size:18px}section{padding:16px}.diff{grid-template-columns:1fr}nav{margin-bottom:20px}.tools{gap:8px}header button{padding:6px 10px}}
+</style>
+<header><div><img src="/portrait" alt=""><div><small>네오의 전략실</small><h1>상담 검수</h1></div><button id="refresh">새로고침</button></div></header>
+<div id="alert" role="alert"></div><main><nav aria-label="상담 목록"></nav><section aria-live="polite">접수 목록을 확인하고 있습니다.</section></main>
+<script type="module">
+const token=location.hash.slice(1);
+history.replaceState(null,'','/');
+const pane=document.querySelector('section'),nav=document.querySelector('nav'),warning=document.querySelector('#alert');
+let selected='',busy=false,last='',jobs=[];
+const edits=new Map();
+const states={generating:'AI 작성·검수 중',ready:'승인 대기',issues:'수정 필요',hold:'보류',failed:'생성 실패',sending:'발송 중',recording:'발송 확인 중',sent:'발송 완료',stale:'주문 변경',unknown:'발송 여부 확인 필요',confirm:'발송 확인·기록 대기',conflict:'발송 이력 확인 필요'};
+const el=(tag,text,cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
+const button=(name,fn,cls)=>{const b=el('button',name,cls);b.onclick=fn;return b};
+async function call(route,data={}){
+  const r=await fetch('/'+route,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
+  if(!r.ok)throw Error();
+  return route==='pdf'?r.blob():r.json();
+}
+async function update(route='list',data={}){
+  if(busy)return;
+  busy=true;
+  const interactive=route!=='list';
+  if(interactive){
+    document.querySelectorAll('button').forEach(b=>b.disabled=true);
+    warning.textContent=data.action==='revise'?'수정 내용을 검수하고 있습니다.':'처리 중입니다.';
+  }
+  try{
+    const result=await call(route,data);
+    if(data.action==='revise')edits.delete(data.id);
+    warning.textContent=result.syncError?'접수 내역을 불러오지 못했습니다. 관리자 연결을 확인해 주세요.':'';
+    jobs=result.jobs;
+    for(const id of edits.keys())if(!jobs.some(j=>j.id===id&&j.state!=='sent'))edits.delete(id);
+    const key=JSON.stringify(jobs.map(j=>[j.id,j.revision]));
+    if(interactive||last!==key)draw();
+    last=key;
+  }catch{
+    warning.textContent='요청을 확인할 수 없습니다. 새로고침 후 상태를 확인하세요. 연결이 끊겼다면 전용 주소를 다시 여세요.';
+    if(interactive)last='';
+  }finally{
+    busy=false;
+    document.querySelectorAll('button').forEach(b=>b.disabled=false);
+  }
+}
+function draw(){
+  const j=jobs.find(x=>x.id===selected)||jobs[0];selected=j?.id;
+  nav.replaceChildren(el('strong','접수 목록　'+jobs.length+'건'));
+  for(const job of jobs){
+    const b=button(states[job.state],()=>{selected=job.id;draw()});
+    b.append(el('span',job.to||'완료된 상담'));b.setAttribute('aria-pressed',job===j);nav.append(b);
+  }
+  if(!j){pane.replaceChildren(el('p','검수할 상담이 없습니다.'));return;}
+  const {state,draft,id,revision}=j;
+  const act=(action,instructions)=>update('action',{action,instructions,id,revision});
+  pane.replaceChildren(el('small',states[state]+'　·　'+j.number+'차 검수본'),el('h2',j.to||'이메일 발송과 기록을 마쳤습니다.'));
+  if(state==='sent')return;
+  for(const [i,q] of j.questions.entries())pane.append(el('strong','질문 '+(i+1)+'　'+(q.mode==='saju_ziwei'?'심층 분석':'기본 상담')),el('p',q.text));
+  if(['unknown','conflict','confirm'].includes(state))pane.append(el('p','재발송하지 마세요. 발송 제공자의 기록과 관리자 상태를 확인하세요.','warn'));
+  if(state==='stale')pane.append(el('p','주문이 변경되었습니다. 접수 목록을 다시 확인하세요.','warn'));
+  if(state==='failed')pane.append(el('p','생성 또는 검수가 끝나지 않았습니다. 입력 자료와 연결을 확인하고 다시 시도하세요. 기존 검수본은 발송할 수 없습니다.','warn'));
+  const tools=el('div','','tools');
+  if(draft){
+    const pdf=button('PDF 열기',async()=>{
+      try{
+        const url=URL.createObjectURL(await call('pdf',{id,revision}));
+        const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),120000);
+      }catch{warning.textContent='현재 버전의 PDF를 다시 확인하세요.';}
+    });
+    pane.append(el('blockquote',draft.pages[0].paragraphs.slice(0,2).join('\n\n')),pdf,el('h3','이메일 전문'),el('strong',draft.subject),el('p',draft.email,'letter'));
+    if(j.changes.length)pane.append(el('h3','수정 지시 반영 내역'));
+    for(const c of j.changes)pane.append(el('p',c.instruction+' · '+c.detail,c.applied?'':'warn'));
+    for(const issue of j.issues)pane.append(el('p',issue,'warn'));
+    for(const d of j.diff){
+      const det=el('details',''),cols=el('div','','diff');
+      cols.append(el('p','수정 전\n'+d.before),el('p','수정 후\n'+d.after));
+      det.append(el('summary',d.title+' 변경 전후'),cols);pane.append(det);
+    }
+    if(['ready','issues','failed'].includes(state)){
+      const box=el('textarea','');box.id='changes';box.value=edits.get(id)??j.pending.join('\n');box.maxLength=4000;
+      box.oninput=()=>edits.set(id,box.value);
+      box.placeholder='예) 3장에 오행의 강점과 주의점을 한 가지씩 더 써 주세요.';
+      const label=el('label','수정 지시 · 한 줄에 한 가지씩');label.htmlFor=box.id;
+      pane.append(el('h3','수정 요청'),label,box);
+      tools.append(button('수정 후 다시 검수',()=>{
+        if(box.value.trim())act('revise',box.value);else box.focus();
+      }));
+      if(state==='ready')tools.prepend(button('승인하고 이메일 보내기',()=>{
+        if(box.value.trim()){warning.textContent='입력한 수정 지시를 먼저 반영하거나 지워 주세요.';return;}
+        if(confirm(j.to+'에 '+j.number+'차 메일과 PDF 한 개를 보낼까요?'))act('approve');
+      },'primary'));
+    }
+  }
+  if(state==='failed')tools.append(button('다시 생성하기',()=>act('retry')));
+  if(state==='hold')tools.append(button('검수 재개',()=>act('resume')));
+  if(['ready','issues','failed'].includes(state))tools.append(button('보류',()=>act('hold')));
+  if(state==='confirm')tools.append(button('발송 확인과 완료 기록만 재시도',()=>act('record')));
+  pane.append(tools,el('p','검수본은 이 프로그램이 실행되는 동안만 유지됩니다. 승인 전에는 메일이 발송되지 않습니다.','foot'));
+}
+document.querySelector('#refresh').onclick=()=>update('refresh');
+update();setInterval(()=>update(),4500);
+</script></html>

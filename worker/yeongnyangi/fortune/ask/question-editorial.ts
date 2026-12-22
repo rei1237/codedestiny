@@ -2,6 +2,7 @@ import type {AskCategory} from './contracts';
 import type {Theme} from '../book-contracts';
 import type {DomainId} from '../shared/contracts';
 import {buildInnateTemperamentPromptLines} from '../../../lib/innate-temperament-prompt.js';
+import {documentLuckGuidance} from '../../../lib/saju-document-luck.js';
 
 // Editorial guidance only: eligibility, scope and pricing remain in question-policy.
 export const questionEditorial:Record<AskCategory,{theme:Theme;answer:string;focus:string}>={
@@ -27,6 +28,12 @@ type FocusContext={category:AskCategory;target:'self'|'pair';domain:DomainId;que
 
 export function focusedQuestionAnswer({category,target,domain,question}:FocusContext){
  const text=question.replace(/\s+/g,' ').trim();
+ const documentGuide=domain==='saju'&&target==='self'&&documentLuckGuidance(text);
+ if(documentGuide)return {
+  title:'문서를 검토할 때와 확인할 조건',
+  direct:documentGuide,
+  action:'제안과 계약 확정을 구별하고 확인할 자료와 상대에게 물을 조건을 하나씩 제시한다.',
+ };
  const income=category==='money'&&/(?:수입|소득|연봉|월급|급여).{0,17}(?:더\s*(?:벌|늘|받)|늘리|늘릴|높이|높일|올리|올릴|인상)|돈.{0,8}(?:(?:더|잘|많이)\s*){0,2}벌|더\s*(?:(?:잘|많이)\s*)?벌|수입원|부업/.test(text);
  if(income)return {
   title:'수입을 늘릴 수 있는 현실적인 선택',

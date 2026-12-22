@@ -9,8 +9,8 @@ async function open(p){await p.goto(origin);await p.locator('.world-entry-ggulgg
 async function login(p){await p.getByRole('link',{name:'토스로 로그인하기'}).click();await p.getByRole('button',{name:'토스로 로그인하기'}).click();}
 try{
  const p=await context.newPage();p.on('pageerror',e=>console.error(e.message));await open(p);await login(p);
- await p.getByRole('button',{name:'직장과 상사'}).click();await p.locator('#neo-q-0').fill(question);await p.getByLabel(/자미두수 추가/).check();await p.waitForFunction(q=>Object.entries(localStorage).some(([k,v])=>k.startsWith('toss:neo-email-questions:')&&v.includes(q)),question);await p.reload();assert.equal(await p.locator('#neo-q-0').inputValue(),question);
- await p.getByRole('button',{name:'다음',exact:true}).click();await p.locator('#neo-birth').fill('19900101');await p.locator('#neo-time').fill('0830');
+ await p.getByRole('button',{name:'직장과 상사'}).click();await p.locator('#neo-q-0').fill(question);await p.getByLabel(/자미두수 12궁 심층 풀이 추가/).check();await p.waitForFunction(q=>Object.entries(localStorage).some(([k,v])=>k.startsWith('toss:neo-email-questions:')&&v.includes(q)),question);await p.reload();assert.equal(await p.locator('#neo-q-0').inputValue(),question);
+ await p.getByRole('button',{name:'다음',exact:true}).click();await p.locator('#neo-gender').selectOption('male');await p.locator('#neo-birth').fill('19900101');await p.locator('#neo-time').fill('0830');
  await p.locator('#neo-email').fill('fixture@example.invalid');await p.getByRole('checkbox',{name:/개인정보 수집/}).check();await p.getByRole('button',{name:'다음',exact:true}).click();
  await p.getByRole('button',{name:'모의 결제로 상담 신청하기'}).click();await p.getByRole('heading',{name:'접수 완료'}).waitFor();
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

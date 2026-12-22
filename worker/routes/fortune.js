@@ -1,5 +1,6 @@
 import { registerPreparedGgulDelivery, assertPreparedGgulInput, preparedGgulRequest } from '../lib/ggul-prepared-delivery.js';
 import { ZIWEI_BIRTH_TIME_REQUIRED_MESSAGE, ZIWEI_BIRTH_TIME_REQUIRED_REASON } from "../../lib/ziwei/birth-time-requirement.mjs";
+import { documentLuckGuidance } from "../lib/saju-document-luck.js";
 import { deferStoredGgulDelivery, ggulNativeBudgetMs } from '../lib/ggul-native-delivery.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { appendBasicFortunePersona } from '../lib/expert-character-personas.js';
@@ -359,7 +360,7 @@ function selectSajuAIDeliveryPlan(env, sajuAuthority) {
 /** 3판 지시문을 붙인다. 해시·다이제스트·기록 선점 뒤에 부른다. 근거를 못 만들면 2판 글로 쓴다. */
 function attachSajuAICounselPlan(builtPrompt, { question, sajuResult, readingYear }) {
   try {
-    const facts = buildSajuCounselFacts({ factSnapshot: builtPrompt.factSnapshot, sajuResult, readingYear });
+    const facts = buildSajuCounselFacts({ factSnapshot: builtPrompt.factSnapshot, sajuResult, readingYear, question });
     if (!facts.lines.length) return builtPrompt;
     const rubric = resolveSajuAIResultRubric(builtPrompt);
     return {
@@ -523,6 +524,7 @@ function buildSajuAISectionPromptPrefix(builtPrompt) {
       ? "사용자가 적은 과거 경험과 그 대조 결과는 별도 목차를 만들지 말고 맡은 챕터 산문에 자연스럽게 녹이세요. 맞은 경험과 어긋난 경험을 모두 그대로 다루세요."
       : "",
     formatSajuAIResultRubric(categoryRubric),
+    builtPrompt?.documentGuide,
     factCard && !internalPrompt.includes(factCard) ? "내부 명식 사실 카드:" : "",
     internalPrompt.includes(factCard) ? "" : factCard,
     // 신살 사실 블록(핀 있는 기록만, attachSajuAIShinsalBlock). 비면 filter 로 빠져 이전과 바이트가 같다.
@@ -5313,6 +5315,8 @@ async function handleSajuAIPrompt(request, auth, env, ctx = null, prepareOnly = 
   if (Number(existingExecution ? existingExecution.result?.deliveryPlanVersion : deliveryPlan) === SAJU_COUNSEL_PLAN_VERSION) {
     builtPrompt = attachSajuAICounselPlan(builtPrompt, { question, sajuResult, readingYear });
   }
+  // Include the reading hint only after request hashes are frozen.
+  if (!builtPrompt.counsel) builtPrompt = { ...builtPrompt, documentGuide: documentLuckGuidance(question) };
   builtPrompt = await attachSajuAIShinsalBlock(builtPrompt, { env, existingExecution, sajuResult });
 
   logSajuAIPromptStage("LLM_JOB_STARTED", {

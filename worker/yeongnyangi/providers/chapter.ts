@@ -69,6 +69,7 @@ import {supplementTarotPositions,supplementTemperamentFacts} from '../fortune/re
 import {TAROT_POSITION_RULE,TAROT_TIMING_RULE,TAROT_VERDICT_RULE,correctTarotChapter,tarotCardListing,tarotChapterDiscipline,validateTarotDiscipline} from '../fortune/tarot/chapter-discipline';
 import {correctNatalClaims} from '../fortune/saju/natal-claims';
 import {gyeokgukClaimFact,gyeokgukPromptRules} from '../../../lib/saju/gyeokguk-claim-guard.mjs';
+import {isZiweiPropertyQuestion,ziweiPropertyGuide} from '../../lib/ziwei-property-evidence.js';
 import {correctZiweiClaims} from '../fortune/ziwei/claims';
 import {ASTROLOGY_ASPECT_CONTRACT,aspectPromptRows,correctAstrologyClaims,correctOpenPeriods} from '../fortune/astrology/claims';
 import {correctLatinTerms} from '../fortune/latin-terms';
@@ -712,6 +713,11 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
       ...(askPrompt?.evidence.timing || []).map(period=>period.source.factId),
       ...(monthlyEvidence?.months || []).flatMap(month=>month.evidence.map(item=>item.source.factId))])];
     const questionCount=assignedQuestions.length;
+    // 질문마다 이미 선택된 근거만 쓴다. 다른 장·등급의 사화나 시기 행을 새로 가져오지 않는다.
+    const propertyQuestion = input.analysis.contexts.ziwei && !sky && !spirit
+      ? assignedQuestions.find(q=>isZiweiPropertyQuestion(q.text))?.text
+        || (input.chapter.questionPolicy && !questionCount && isZiweiPropertyQuestion(input.analysis.question) ? input.analysis.question : '')
+      : '';
     // 2-7: a pinned Korean order's question chapter may suggest 0-3 follow-up questions (optional field, never required).
     const suggestFollowUps=input.followUpSuggest===FOLLOWUP_SUGGEST_VERSION&&questionCount>0&&locale==='ko'&&!sky&&!spirit;
     const withSuggestTokens=(tokens:number|undefined)=>suggestFollowUps?(tokens||0)+FOLLOWUP_SUGGEST_TOKENS:tokens;
@@ -802,6 +808,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(input.chapter.questionPolicy&&input.analysis.contexts.saju?{sajuCombinationContract:'천간합의 element는 전통적인 연결 오행을 뜻하며 합화 성립을 계산한 값이 아니다. 병신합이 있다고 수 기운이 만들어졌다거나 오행 개수가 늘었다고 쓰지 않는다. 합의 연결 가능성과 합화 성립의 미확정을 구분한다. 원국·대운에 丑이 없고 해당 시기에도 丑이 제공되지 않으면 未·戌 두 글자만으로 삼형을 성립시키지 않고 계산된 미술파로 설명한다.'}:{}),
         // The 격국 is the engine's (advancedFactors.gyeokguk); correctNatalClaims enforces the same template sentence.
         ...(input.analysis.contexts.saju&&!spirit?{sajuGyeokgukContract:gyeokgukPromptRules(gyeokgukClaimFact((input.analysis.contexts.saju.facts.find(f=>f.label==='advancedFactors')?.value as any)?.gyeokguk)).join(' ')}:{}),
+        ...(propertyQuestion ? {ziweiProperty:ziweiPropertyGuide(propertyQuestion)} : {}),
         ...(input.chapter.questionPolicy&&input.analysis.contexts.ziwei?{ziweiFrameContract:'fourTransformations와 palaces.transformations는 생년 사화다. yearlyLuck·yearlyTimeline의 annualTransformations는 그 해 천간의 유년 사화다. 두 표가 같은 별에 다른 사화를 주더라도 서로 상쇄하거나 바꾸지 않는다. 올해 보너스 장에서도 생년·유년을 명시해서 구분한다.'}:{}),
         ...(input.chapter.questionPolicy&&input.analysis.contexts.astrology?{astrologyPeriodContract:'트랜짓 등 시기 계산이 제공되지 않으면 올해 보너스 장도 사건 예측으로 쓰지 않는다. 요청한 기간은 질문 또는 준비·점검 기간이며 그 기간에 전환점이나 새로운 기회가 찾아온다는 근거가 아니다. 특정 시기의 좋고 나쁨 대신 출생 기질에 맞는 선택 조건과 확인할 현실 신호를 설명한다.'}:{}),
         // 2.1g: the aspect list is the whole list, and a birth chart calculates no period (fortune/astrology/claims.ts).

@@ -1,3 +1,4 @@
+import { NEO_POLICY_VERSION } from '../../lib/neo-consultation/policy.js';
 import { NEO_EMAIL_FEATURE, neoError, neoUnitPrice, neoTotal, neoQuoteItems, neoReadingMode, validateNeoInput } from '../../lib/neo-consultation/contract.js';
 import { KRW_PER_COIN } from '../lib/billing-policy.js';
 
@@ -8,7 +9,7 @@ export function priceNeoOrder(product, row, userId, quoteId) {
   if (!row || row.userId !== String(userId) || !quote || quote.id !== quoteId || row.cancellationRequestedAt || !['draft','preparing','pending'].includes(row.state)) throw neoError('NEO_QUOTE_INVALID', '상담 질문과 가격을 다시 확인해 주세요.', 409);
   // v2는 레거시 자미두수 방식, v3는 사주 기본 방식을 같은 항목 비교로 재검증한다.
   const modern = [2, 3, 4].includes(quote.pricingVersion);
-  if (modern) validateNeoInput(row, { allowLegacyModes: quote.pricingVersion === 2, allowChartReading: quote.pricingVersion < 4 });
+  if (modern) validateNeoInput(row, { requireGender: row.policyVersion === NEO_POLICY_VERSION, allowLegacyModes: quote.pricingVersion === 2, allowChartReading: quote.pricingVersion < 4 });
   const validPrice = modern
     ? quote.totalKRW === neoTotal(row.questions, quote.pricingVersion) && JSON.stringify(quote.items) === JSON.stringify(neoQuoteItems(row.questions, quote.pricingVersion))
     : row.questions.every(q => neoReadingMode(q) === 'ziwei') && quote.unitKRW === 10000 && quote.totalKRW === quote.quantity * quote.unitKRW;

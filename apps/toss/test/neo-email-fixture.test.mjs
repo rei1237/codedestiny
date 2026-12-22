@@ -8,7 +8,7 @@ test('receipts stay in the original manually delivered service with owner-bound 
   const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
   const owner=neoEmailFixture(storage,'owner'),other=neoEmailFixture(storage,'second');
   const attempt=crypto.randomUUID(),question={text:'직장에서 어떤 일을 먼저 살펴볼까요?',readingMode:'saju_ziwei',chartReading:false};
-  const input={questions:[question],email:'fixture@example.invalid',birth:{date:'1990-01-01',time:'08:30',calendar:'solar',leapMonth:false,timeUnknown:false},consent:true};
+  const input={questions:[question],email:'fixture@example.invalid',birth:{gender:'male',date:'1990-01-01',time:'08:30',calendar:'solar',leapMonth:false,timeUnknown:false},consent:true};
   const call=(api,p,b)=>api.handle(new Request('http://localhost/test',{method:b?'POST':'GET',...(b?{body:JSON.stringify(b)}:{})}),'/native/neo-email'+p);
   const order=async(p,b)=>{const r=await call(owner,p,b);assert.equal(r.status,200);return (await r.json()).order;};
   const draft=await order('/create',{attempt,input});await order('/create',{attempt,input});

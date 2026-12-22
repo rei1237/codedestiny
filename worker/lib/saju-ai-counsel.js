@@ -14,6 +14,7 @@ import { gyeokgukClaimFact } from '../../lib/saju/gyeokguk-claim-guard.mjs';
 import { buildSajuTemperamentProfile } from './saju-temperament.js';
 import { buildLuckNatalInteractions } from './life-book-ai-saju.js';
 import { questionFitBlock } from './question-fit.js';
+import { documentLuckGuidance, documentLuckMatches } from './saju-document-luck.js';
 
 export const SAJU_COUNSEL_PLAN_VERSION = 3;
 export const SAJU_COUNSEL_PROMPT_VERSION = 'saju-myeongsik-ai-v20-master-counsel';
@@ -92,7 +93,7 @@ function luckRelations(row, natal) {
  * everyTrait 은 겉에 드러난 십성의 성향을 모두 싣는다(대표 상담). 사주 전문가 상담은 기본값(앞자리 셋까지)을 쓴다.
  * @returns {{ lines: string[], luckRows: object[], year: number, current: object|null, helps: string[] }}
  */
-export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0, yearCount = 2, everyTrait = false } = {}) {
+export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, readingYear = 0, yearCount = 2, everyTrait = false, question = '' } = {}) {
   const pillars = factSnapshot.pillars || {};
   const rows = Object.entries(POSITION_KO).map(([position, label]) => ({ position, label, stem: pillars[position]?.stem || '', branch: pillars[position]?.branch || '' }))
     .filter((row) => STEMS.includes(row.stem || '-') && BRANCHES.includes(row.branch || '-'));
@@ -154,6 +155,14 @@ export function buildSajuCounselFacts({ factSnapshot = {}, sajuResult = {}, read
     for (const row of daewoon.slice(at + 1, at + 3)) lines.push(`- ${row === daewoon[at + 1] ? '다음' : '그다음'} 대운: ${name(row)}`);
   }
   const years = year ? Array.from({ length: Math.max(0, yearCount) }, (_, index) => sajuYearPillar(year + index)) : [];
+  if (documentLuckGuidance(question)) {
+    const matches = documentLuckMatches({
+      pillars:Object.fromEntries(rows.map(r=>[r.position,r.stem+r.branch])),
+      majorLuck:current ? [{...current,pillar:current.stem+current.branch}] : [],
+      yearlyLuck:years.map(r=>({year:r.year,pillar:r.stem+r.branch})),
+    });
+    if (matches) lines.push('- 문서와 관련해 살필 합: '+matches);
+  }
   years.forEach((row, index) => {
     lines.push(`- ${['올해', '다음 해'][index] || '그 뒤'}: ${row.year}년 ${ko(row.stem, row.branch)} — ${read(row)}`);
   });
@@ -194,6 +203,7 @@ export function buildSajuCounselPromptPrefix({ facts, question, domainLabel = ''
     String(shinsalBlock || '').trim(),
     String(lifeHistoryBlock || '').trim(),
     questionFitBlock({ service: 'fortune', question, owner: 'answer_core' }),
+    documentLuckGuidance(question),
     [
       '[쓰는 방법]',
       '- 장마다 새 이야기를 합니다. 같은 해석, 같은 조언, 같은 그림은 상담 전체에서 가장 어울리는 자리에 한 번만 씁니다.',

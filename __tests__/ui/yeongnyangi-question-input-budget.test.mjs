@@ -43,10 +43,10 @@ const loaded=new Module(path.resolve('question-input-budget-tests.cjs'));loaded.
 const m=loaded.exports;
 const env={GEMINIF_API_KEY:'mock-never-sent',LLM_DRY_RUN:'false'};
 const QUESTION_PERIOD='앞으로 5년';
-const prepareQuestion=async(productId,horizon)=>{globalThis.__invariance.rows=new Map();
+const prepareQuestion=async(productId,horizon,question='앞으로 5년 일의 흐름과 이직 시기가 궁금해요')=>{globalThis.__invariance.rows=new Map();
  return m.prepareFortune(env,'owner',{productId,profileId:'self',timezone:'Asia/Seoul',topicId:'general',consultationKind:'personal',
   questionDecision:{version:m.QUESTION_POLICY_VERSION,category:'timing',target:'self',horizon,situation:'일의 방향을 바꾸려 해요',options:'',period:QUESTION_PERIOD,constraints:'',confirmed:true},
-  question:'앞으로 5년 일의 흐름과 이직 시기가 궁금해요'});};
+  question});};
 const fact=(facts,label)=>facts.find(f=>f.label===label)?.value;
 async function capture(row,chapter){
  let sent;
@@ -54,6 +54,21 @@ async function capture(row,chapter){
   .generateChapter({deliveryContract:'chapter-delivery-v1',locale:'ko',chapter,analysis:row.snapshot.analysis,previous:[]}).catch(error=>{if(error.message!=='captured')throw error;});
  return sent;
 }
+for(const horizon of ['current','transition'])test('자미두수 전택·문서 질문 '+horizon+'의 실제 유료 장 요청은 근거와 입력 한도를 지킨다',async()=>{
+ const row=await prepareQuestion('ziwei_tuna',horizon,'상가 매도와 계약 조건을 언제 다시 살펴볼까요?');
+ let guided=0;
+ for(const chapter of row.snapshot.manifest){
+  const request=await capture(row,chapter);
+  assert.ok(request && m.estimateRequestTokens(request)<=m.CHAPTER_INPUT_TOKEN_TARGET,chapter.key);
+  const guide=JSON.parse(request.domainRules).ziweiProperty;
+  if(!guide) continue;
+  guided++;
+  assert.match(guide,/대궁 자녀궁→삼합 형제궁·질액궁/);
+  assert.match(guide,/매도는 매수자와 조건 접점, 계약은 문구 합의/);
+  assert.ok(request.outputSchema);
+ }
+ assert.ok(guided>0);
+});
 const IDENTITY=['index','pillar','startYear','endYear','label','startDate','endDate','isCurrent'];
 const pick=(c,keys)=>Object.fromEntries(keys.filter(k=>c?.[k]!==undefined).map(k=>[k,c[k]]));
 

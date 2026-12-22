@@ -8,6 +8,7 @@ import { yearGanji } from '../consultation';
 import { periodOverlaps } from './window';
 import { ASK_PERIOD_RESOLVER } from './period';
 import {hasPurposeCounsel,isMajorQuestion,questionCycles,purposeGuide} from '../counsel-purpose';
+import {documentLuckGuidance,documentLuckMatches} from '../../../lib/saju-document-luck.js';
 
 // Where a period sits against the consultation date, so '올해' is never read off the first listed year.
 const relation = (from: string, to: string, asOf: string) =>
@@ -33,6 +34,7 @@ export function buildAskFirstChapterPrompt(consultation: Consultation, analysis:
     const selected = sliceEvidencePacket(packet, item.category);
     const text=consultation.questions.find(q=>q.id===item.questionId)!.text;
     const majorQuestion=hasPurposeCounsel(consultation)&&isMajorQuestion(text);
+    const documentGuide=hasPurposeCounsel(consultation)&&selected.facts.some(f=>f.source.system==='saju')&&documentLuckGuidance(text);
     const cycles=majorQuestion?questionCycles(text,consultation.asOf,selected.timing.filter(t=>t.label.startsWith('majorLuck.')).map(t=>t.value as any)):[];
     const cycleIds=new Set(cycles.map(c=>c.index));
     // A 월운 starts at its 절입 instant and runs to the next one, so the pillar already running when the request
@@ -42,16 +44,26 @@ export function buildAskFirstChapterPrompt(consultation: Consultation, analysis:
       .sort((a, b) => a.from.localeCompare(b.from)).at(-1) : undefined;
     if (running) inEffect.add(running.id);
     selected.timing = selected.timing.filter(period => period.label.startsWith('majorLuck.')
-      ? majorQuestion&&cycleIds.has((period.value as any).index)
+      ? majorQuestion ? cycleIds.has((period.value as any).index)
+        : !!documentGuide && period.source.system==='saju' && periodOverlaps(period.from,period.to,{from:start||consultation.asOf,to:end||consultation.asOf})
       : majorQuestion?cycles.some(c=>periodOverlaps(period.from,period.to,{from:String(c.startYear),to:String(c.endYear)}))
         : inRequest(period) || period.id === running?.id);
     for (const fact of selected.facts) facts.set(fact.id, fact);
     // A resolved period is the whole consultation's subject, so any in-period evidence is offered to every question.
-    const needsTiming = majorQuestion || item.needsTiming || (periodContract && consultation.period.kind === 'requested' && selected.timing.length > 0);
+    const needsTiming = majorQuestion || item.needsTiming || (!!documentGuide && selected.timing.some(p=>p.label.startsWith('majorLuck.'))) ||
+      (periodContract && consultation.period.kind === 'requested' && selected.timing.length > 0);
     if (needsTiming) for (const period of selected.timing) timing.set(period.id, period);
+    let purpose=documentGuide||purposeGuide('',item.category);
+    if(documentGuide&&needsTiming) {
+      const own=selected.timing.filter(t=>t.source.system==='saju'&&t.subject==='self');
+      const rows=(label:string)=>own.filter(t=>t.label.startsWith(label+'.')).map(t=>t.value);
+      const pillars=selected.facts.find(f=>f.source.system==='saju'&&f.subject==='self'&&f.label==='pillars')?.value;
+      const matches=pillars&&documentLuckMatches({pillars,majorLuck:rows('majorLuck'),yearlyLuck:rows('yearlyLuck'),monthlyLuck:rows('monthlyLuck')});
+      if(matches)purpose+=' '+matches;
+    }
     return {
       questionId: item.questionId, category: item.category, needsTiming,
-      ...(hasPurposeCounsel(consultation)?{purpose:purposeGuide('',item.category),majorQuestion}:{}),
+      ...(hasPurposeCounsel(consultation)?{purpose,majorQuestion}:{}),
       factIds: selected.facts.map(fact => fact.id),
       timingIds: needsTiming ? selected.timing.map(period => period.id) : [],
     };

@@ -27,7 +27,7 @@ test('entry teaches both workflows without duplicating the primary destinations'
   }
   assert.equal(doc.querySelectorAll('.consultation-tutorial__flow ol > li').length, 3);
   assert.match(doc.querySelector('.consultation-tutorial__notes').textContent, /이용권·월정석·단건 결제/);
-  assert.match(doc.querySelector('.consultation-tutorial__notes').textContent, /네오가 직접 읽고 작성·검수해 이메일/);
+  assert.match(doc.querySelector('.consultation-tutorial__notes').textContent, /AI가 작성하고 네오가 최종 검수·승인한 PDF를 이메일/);
 });
 
 test('full guide preserves three destinations and the shared reading disclosures', () => {
