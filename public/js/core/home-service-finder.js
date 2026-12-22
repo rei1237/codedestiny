@@ -1923,6 +1923,17 @@
     return true;
   }
 
+  /* 진입 관문(/)의 "꽃정원에서 모든 운세 보기"(/ggulggul/?q=<검색어>#homeFinder, 2026-12-22)가 넘긴 검색어로 거른다.
+     홈 검색 제출([data-home-search])과 같은 상태(전체 영역·고민 없음)로 둔다. */
+  function afQuery(query) {
+    var text = typeof query === "string" ? query.trim().slice(0, 90) : "";
+    var af = text ? ensureAllFortunes() : null;
+    if (!af) return false;
+    afApplySaved(af.root, { query: text, purposes: [], region: "all" });
+    af.api.render();
+    return true;
+  }
+
   function bootAllFortunes() {
     var search = document.querySelector('[data-home-search]');
     if (search) search.addEventListener('submit', function (event) {
@@ -1977,6 +1988,7 @@
     keyOf: catalogueKey,
     categoryOf: categoryOfItem,
     select: afSelect,
+    query: afQuery,
     ownsHistoryEntry: afOwnsHistoryEntry,
     consumeHashNav: afConsumeHashNav,
     isQuestionSentence: isQuestionSentence,
@@ -1996,6 +2008,11 @@
       var pendingSelect = window.__cdAllFortunesPendingSelect;
       window.__cdAllFortunesPendingSelect = "";
       afSelect(pendingSelect);
+    }
+    if (window.__cdAllFortunesPendingQuery) {
+      var pendingQuery = window.__cdAllFortunesPendingQuery;
+      window.__cdAllFortunesPendingQuery = "";
+      afQuery(pendingQuery);
     }
     var sourceRoot = document.getElementById('inputPage');
     if (sourceRoot) {

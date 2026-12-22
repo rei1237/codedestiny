@@ -780,6 +780,16 @@ test("모든 운세는 sessionStorage 에 남긴 검색어·칩을 다시 열 �
   assert.equal(saved.query, "타로");
 });
 
+test("진입 관문이 넘긴 검색어(/ggulggul/?q=)는 이전 칩 세션을 풀고 같은 검색어로 거른다", async () => {
+  const { window, doc, panel, input } = await bootAllFortunes({ category: "love" });
+  assert.equal(window.CodeDestinyAllFortunes.query("  재회 "), true);
+  assert.equal(input.value, "재회");
+  assert.equal(doc.querySelector('#cdAllFortunesRoot [data-category="all"]').getAttribute("aria-pressed"), "true");
+  const hits = names(panel);
+  assert.ok(hits.length > 0 && hits.length < window.__cdServiceRegistry.length, `검색어로 좁히지 못했다: ${hits.length}`);
+  assert.equal(window.CodeDestinyAllFortunes.query("   "), false);
+});
+
 test('세계관 지역은 검색 아래에 있고 상품명·설명·담당자·가격 순서로 읽는다', async () => {
   const { doc, panel } = await bootAllFortunes();
   const root = doc.getElementById('cdAllFortunesRoot');

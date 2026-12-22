@@ -333,9 +333,10 @@
   // 칩 해석(#services/<x>)은 카탈로그 런타임(home-service-finder.js CodeDestinyAllFortunes.select)이 한다:
   // 카테고리 id → 그 칩, 옛 purpose → legacyPurposes 카테고리, tarot → 체계 칩. 데스크톱 시트·모바일 개요 둘 다 같은 블록이다.
   // target 은 카탈로그 안으로 옮긴 앵커(#homeConcerns·#cdConcernPick 등)다 — 접힘을 열고 그 자리로 간다.
-  function openAllFortunes(filter, target) {
+  // query 는 진입 관문(/)의 검색어(/ggulggul/?q=<검색어>#homeFinder, 2026-12-22)다 — 같은 검색어로 목록을 걸러 둔다.
+  function openAllFortunes(filter, target, query) {
     if (typeof window.cdOpenAllFortunes !== 'function') {
-      if (document.readyState !== 'complete') window.addEventListener('load', function () { openAllFortunes(filter, target); }, { once: true });
+      if (document.readyState !== 'complete') window.addEventListener('load', function () { openAllFortunes(filter, target, query); }, { once: true });
       return;
     }
     // 해시·카테고리 바로가기는 칩이 보이는 개요로 연다. 인자 없이 부르면 모바일은 마지막으로 본 컬렉션을 다시 열어 칩이 가려진다.
@@ -344,6 +345,10 @@
     if (filter) {
       if (catalog && typeof catalog.select === 'function') catalog.select(filter);
       else window.__cdAllFortunesPendingSelect = filter;
+    }
+    if (query) {
+      if (catalog && typeof catalog.query === 'function') catalog.query(query);
+      else window.__cdAllFortunesPendingQuery = query;
     }
     if (!target) return;
     for (var fold = target.closest('details'); fold; fold = fold.parentElement && fold.parentElement.closest('details')) fold.open = true;
@@ -382,7 +387,7 @@
     if (isFinder) {
       doc.classList.remove('cdh-input-open');
       history.replaceState(null, '', location.pathname + location.search);
-      openAllFortunes(hash.split('/')[1] || '', hash === 'homeFinder' ? null : catalogTarget);
+      openAllFortunes(hash.split('/')[1] || '', hash === 'homeFinder' ? null : catalogTarget, new URLSearchParams(location.search).get('q') || '');
     } else if (hash === 'home') {
       doc.classList.remove('cdh-input-open');
       window.scrollTo(0, 0);
