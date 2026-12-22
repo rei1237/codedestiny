@@ -1,0 +1,15 @@
+.review { max-width: 47rem; margin: 0 auto; line-height: 1.65; color: var(--cd-adm-ink); word-break: keep-all; overflow-wrap: anywhere; }
+.review h1 { font-size: 1.4rem; font-weight: 700; margin-bottom: .6rem; }
+.review h2 { font-size: .88rem; font-weight: 600; color: var(--cd-adm-accent-ink); margin-top: 1rem; }
+.review small { font-size: .88rem; display: block; margin-top: .6rem; color: var(--cd-adm-ink-quiet); }
+.review button, .review select { background: transparent; color: inherit; min-height: 44px; max-width: 100%; padding: .55rem .85rem; border: 1px solid var(--cd-adm-line-strong); border-radius: .6rem; }
+.review button:disabled { opacity: .52; cursor: default; }
+.review select { background-color: var(--cd-adm-surface, white); }
+.review button.primary { background: var(--cd-adm-accent); border-color: var(--cd-adm-accent); color: var(--cd-adm-nav); font-weight: 600; }
+.item, .summary { margin: 1rem 0; padding: clamp(.85rem, 3vw, 1.3rem); border: 1px solid var(--cd-adm-line); border-radius: .85rem; background: var(--cd-adm-surface); }
+.item p { white-space: pre-line; }
+.item header, .bar, .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.bar, .actions, .item select { margin-top: 1rem; }
+.actions { justify-content: flex-end; }
+.item header span { color: var(--cd-adm-accent-ink); font-weight: 600; }
+.summary { background: var(--cd-adm-panel-2); }

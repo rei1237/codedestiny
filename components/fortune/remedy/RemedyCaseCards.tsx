@@ -171,20 +171,27 @@ export default function RemedyCaseCards({
   headingLevel?: HeadingLevel;
   className?: string;
 }) {
+  type Published = Record<string, {text?: string}>;
+  const [entries, setEntries] = useState<Published>();
   const [isKo, setIsKo] = useState(false);
   useEffect(() => {
-    const sync = () => setIsKo(getCurrentLoadingLocale() === "ko");
+    const sync = () => {
+      setIsKo(getCurrentLoadingLocale() === "ko");
+      setEntries((window as Window & {cdScreen?: {entries?: Published}}).cdScreen?.entries);
+    };
+    window.addEventListener("cd-copy-change", sync);
     sync();
     window.addEventListener("languagechange", sync);
     window.addEventListener("cd:locale-ready", sync);
     return () => {
+      window.removeEventListener("cd-copy-change", sync);
       window.removeEventListener("languagechange", sync);
       window.removeEventListener("cd:locale-ready", sync);
     };
   }, []);
   const model = useMemo(
-    () => buildRemedyCardModel(remedyCases as never, { narrator, tone }) as unknown as RemedyCardModel | null,
-    [remedyCases, narrator, tone],
+    () => buildRemedyCardModel(remedyCases as never, { narrator, tone, entries }) as unknown as RemedyCardModel | null,
+    [remedyCases, narrator, tone, entries],
   );
   if (!isKo || !model) return null;
   return (

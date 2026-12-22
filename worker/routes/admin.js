@@ -4985,7 +4985,7 @@ async function handleOperatorRoutes(path, request, env) {
       ? result(200,{ok:true,userId:actor.userId || null,permissions}) : result(405);
     const permission = path === '/session/audit' ? 'audit.read'
       : path === '/cms/live/restore' ? 'content.rollback'
-      : path === '/cms/live/publish' ? 'content.publish'
+      : (path === '/cms/live/publish' || (path === '/cms/live/copy-review' && request.method === 'POST')) ? 'content.publish'
       : path.startsWith('/cms/live') ? (request.method === 'GET' ? 'content.read' : 'content.edit')
       : path === '/result-review/review' ? 'results.review'
       : ['/result-review/recover','/result-review/notify'].includes(path) ? 'results.recover' : 'results.read';
@@ -4994,6 +4994,11 @@ async function handleOperatorRoutes(path, request, env) {
     if (request.method !== 'GET') await writeAdminAuditLog(request,env,{
       actorUserId:actor.userId, actorLabel:'operator',mode:actor.mode === 'owner' ? 'flower' : 'jwt', outcome:'attempted'
     });
+    if (path === '/cms/live/copy-review') {
+      if (!permissions.includes('content.edit') || new URL(request.url).searchParams.has('scope')) return result(403);
+      const {archiveCopyReview}=await import('./archive-copy-review.js');
+      return archiveCopyReview(request,env,actor);
+    }
     if (path === '/cms/live/image') {
       if (new URL(request.url).searchParams.has('scope')) return result(400);
       if (request.method !== 'POST') return result(405);

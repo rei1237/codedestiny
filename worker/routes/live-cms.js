@@ -3,7 +3,7 @@ import { purgeCmsCache, readCmsThroughCache } from '../lib/cms-cache.js';
 import { connectDb } from '../lib/db.js';
 import { CmsEntry, CmsRevision } from '../lib/models.js';
 import { RUNTIME_LOCALES } from '../../lib/i18n/locale-normalize.js';
-import { liveFields } from '../../lib/cms/live-registry.mjs';
+import {screenFields as liveFields,fieldPage,catalog} from '../../lib/cms/screen-fields.mjs';
 
 const namespace = 'screen-editor';
 // Keep QA under the private editor namespace but give it a separate CAS row and revision chain.
@@ -17,12 +17,25 @@ const has = (key) => Object.hasOwn(liveFields,key);
 const validKey = key => typeof key === 'string' && has(key);
 const fail = (status=400) => {throw Object.assign(new Error('invalid screen revision'),{status});};
 const limited = (s,n) => typeof s === 'string' && s.length <= n && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f<>]/.test(s);
-const pathFor = p => String(p||'/').split(/[?#]/)[0].replace(/^\/(ko|en|ja|zh|zh-cn|zh-tw|es|fr|vi|de|hi|ms|nl)(?=\/|$)/i,'').replace(/\/index\.html$/i,'').replace(/\/+$/,'') || '/';
 const pairs = obj => Object.entries(obj).map(([key,value])=>({key,value}));
 const unpack = rows => Object.fromEntries((rows||[]).filter(row=>validKey(row.key)).map(row=>[row.key,row.value]));
 const pick = (candidate, values, fallback) => values.includes(candidate) ? candidate : fallback;
 const imageUrl = /^\/api\/insights\/images\/insights\/(?:body|featured)\/\d{4}\/\d{2}\/[a-zA-Z0-9._%-]+\.(?:jpe?g|png|webp)$/i;
+const slots=text=>(text.match(/\{[^{}]*\}|%[sd]|\d[\d,.]*\s*(?:원(?!소)|월정석|개월권|회권|% 할인)/g)||[]).sort().join('\n');
 export function cleanField(key,value) {
+  const clean=cleanValue(key,value);
+  if(!clean||(!value.perPage&&!value.inherit))return clean;
+  const field=liveFields[key];
+  if(field.type!=='text'||!(field.pages?.length>1)||!value.perPage||typeof value.perPage!=='object'||Array.isArray(value.perPage))fail();
+  const perPage={};
+  for(const [page,v] of Object.entries(value.perPage)){
+    if(!field.pages.includes(page)||!v||v.perPage||v.inherit)fail();
+    perPage[page]=cleanValue(key,v);
+  }
+  if(!Object.keys(perPage).length)fail();
+  return {...clean,perPage,...(value.inherit===true?{inherit:true}:{})};
+}
+function cleanValue(key,value) {
   if (!validKey(key)) fail();
   if (value === null) return null; // clear the override, keep the original code default
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail();
@@ -36,7 +49,13 @@ export function cleanField(key,value) {
     return {src:value.src,alt:value.alt,position:pick(value.position,['top','center','bottom'],'center')};
   }
   if (!limited(value.text,field.max || 2000) || !value.text.trim() ||
-      /(?:\d[\d,.]*\s*(?:원|월정석|개월권|회권|% 할인)|(?:₩|\$)\s*\d|무제한 제공|평생 이용|자동 지급)/.test(value.text)) fail();
+      /(?:\d[\d,.]*\s*(?:원(?!소)|월정석|개월권|회권|% 할인)|(?:₩|\$)\s*\d|무제한 제공|평생 이용|자동 지급)/.test(value.text)) fail();
+  if (slots(value.text)!==slots(field.base)) fail();
+  if (key.startsWith('editorial.webtoon.') && /적중|1위|최고|100%|1년 전/.test(value.text)) fail();
+  if (field.literal || field.archiveOnly || key.startsWith('remedy.')) {
+    if(value.link)fail();
+    return {text:value.text};
+  }
   let link='';
   if (value.link) {
     if (!limited(value.link,300) || !/^\/(?!\/)[a-z0-9가-힣/_-]*\/?(?:#[a-z0-9_-]+)?$/i.test(value.link) ||
@@ -70,14 +89,30 @@ export function prepareChanges(state, action, input, saved) {
   }
   return {published,draft,keys};
 }
-function byPage(entries,page) {
-  const paths=new Set([pathFor(page)]);
-  if(paths.has('/static') || /^\/(?:en|ja|zh|zh-tw)(?:\/(?:index\.html)?)?$/i.test(page))paths.add('/ggulggul');
-  return Object.fromEntries(Object.entries(entries).filter(([key])=>{
-    const def=liveFields[key];
-    return def && (def.page==='*' || [def.page,...(def.pages||[])].some(p=>paths.has(pathFor(p))));
-  }));
+export function byPage(entries,page,includePrivate=false) {
+  const result={};
+  for(const [key,value] of Object.entries(entries)){
+    const field=liveFields[key];
+    if(!field||(!includePrivate&&field.archiveOnly))continue;
+    const path=page==='*'&&includePrivate?field.page:fieldPage(field,page);
+    if(!path)continue;
+    const {perPage,inherit,...common}=value;
+    const scoped=page==='*'?null:perPage?.[path];
+    if(scoped||!inherit)result[key]=scoped||common;
+  }
+  return result;
 }
+
+export async function readPublishedCopy(env,page,locale='ko'){
+  const query={namespace,key:'screen',locale};
+  const load=async()=>{
+    await connectDb(env);
+    return await CmsEntry.findOne(query,{'fields.published':1,'fields.release':1}).lean()||{};
+  };
+  const head=(await readCmsThroughCache({key:'screen-content:v1:'+locale,ttlSeconds:2,staleTtlSeconds:86400,load})).value;
+  return byPage(unpack(head?.fields?.published),page,true);
+}
+
 export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,connectDb}) {
   try {
     const url=new URL(request.url);
@@ -110,7 +145,8 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       if (!page.startsWith('/') || page.length>500) return respond(400);
       const entries=qa ? Object.fromEntries(Object.entries(published).filter(([k])=>qaOnly(k))) : byPage(published,page);
       const defaults=Object.fromEntries(Object.keys(entries).filter(k=>liveFields[k].type==='text').map(k=>[k,liveFields[k].base]));
-      return success({release,entries,defaults});
+      const literals=Object.fromEntries(Object.keys(entries).filter(k=>liveFields[k].literal).map(k=>[k,{base:defaults[k],attr:liveFields[k].attr||'',fragment:liveFields[k].fragment}]));
+      return success({release,entries,defaults,...(Object.keys(literals).length?{literals}:{})});
     }
     const draft=unpack(fields.draft), revision=head?.version||0;
     const history=fields.history||[];
@@ -123,10 +159,17 @@ export async function liveCms(request,env,actor,action,db={CmsEntry,CmsRevision,
       if (!doc) fail(404);
       return unpack(doc.fields.published);
     };
-    if (get && action==='') return success({...state,registry:qa?qaFields:liveFields,history});
+    if(get && !qa && action==='/catalog')return success(catalog(url.searchParams,state));
+    if (get && action==='') {
+      const targetKey=url.searchParams.get('key');
+      const registry=qa?qaFields:Object.fromEntries(Object.entries(liveFields).filter(([key,field])=>
+        Object.hasOwn(draft,key)||Object.hasOwn(published,key)||fieldPage(field,page)||key===targetKey));
+      return success({...state,registry,history});
+    }
     if (get && action==='/version') {
       const version=Number(url.searchParams.get('version'));
-      return success({published:await revisionFor(version)});
+      const snapshot=await revisionFor(version);
+      return success({published:snapshot,registry:Object.fromEntries(Object.keys(snapshot).map(k=>[k,liveFields[k]]))});
     }
     if (get && action==='/media') {
       const media = await db.CmsEntry.find({namespace,key:/^media-/}).sort({updatedAt:-1}).limit(100).select('fields').lean();

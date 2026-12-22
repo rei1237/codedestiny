@@ -66,6 +66,26 @@ test('결과가 없거나 틀리거나 ko 가 아니면 아무것도 그리지 �
   }
 });
 
+test('문구 발행 뒤 저장된 카드의 제목만 갱신하고 원본과 카드 순서를 보존한다', async () => {
+  const original = plain(FIVE);
+  const view = await render({ remedyCases: FIVE, narrator: 'neo' });
+  try {
+    const before = cardsIn(view.root).map(card => card.dataset.remedyCase);
+    const key = 'remedy.case.' + before[0] + '.title';
+    const initial = cardsIn(view.root)[0].querySelector('h3').textContent;
+    view.win.cdScreen = { entries: { [key]: { text: '마음을 챙기는 날' } } };
+    view.win.dispatchEvent(new view.win.Event('cd-copy-change'));
+    await view.settle();
+    assert.equal(cardsIn(view.root)[0].querySelector('h3').textContent, '마음을 챙기는 날');
+    assert.deepEqual(cardsIn(view.root).map(card => card.dataset.remedyCase), before);
+    view.win.cdScreen.entries = {};
+    view.win.dispatchEvent(new view.win.Event('cd-copy-change'));
+    await view.settle();
+    assert.equal(cardsIn(view.root)[0].querySelector('h3').textContent, initial);
+    assert.deepEqual(FIVE, original);
+  } finally { view.close(); }
+});
+
 test('3장을 넘으면 앞 3장만 펼치고 나머지는 aria-expanded 버튼 뒤에 접는다', async () => {
   const view = await render({ remedyCases: FIVE, narrator: 'neo', theme: 'dark' });
   try {

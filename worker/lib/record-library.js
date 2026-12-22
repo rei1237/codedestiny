@@ -366,6 +366,10 @@ export async function readRecord(userId, sourceId, id, env, { getCollection = co
     if (content.sections.length && record.status === 'generating') record.status = 'partial';
   }
   if (source.id === 'executions') {
+    if (content === doc.metadata?.archive) {
+      const { readArchivePresentation } = await import('./archive-copy.js');
+      content = await readArchivePresentation(content, env);
+    }
     const saved = doc.metadata?.paidNarrative;
     const original = saved?.body || {};
     content = { ...content,
