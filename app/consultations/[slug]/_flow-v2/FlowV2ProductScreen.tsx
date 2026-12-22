@@ -30,6 +30,7 @@ import { decideCheckoutAuth } from '@/lib/catalog/checkout-auth-gate';
 import { buildResumeNextPath, LOGIN_RESUME_QUERY, saveLoginResumeDraft, takeLoginResumeDraft } from '@/app/_lib/login-resume-draft';
 import LoginSheet from '@/app/components/auth/LoginSheet';
 import styles from './flow-v2.module.css';
+import ConsultationCardSpread, { type SpreadPick } from '../../ConsultationCardSpread';
 
 function lookup(source: unknown, key: string | null): string {
   if (!key) return '';
@@ -122,7 +123,7 @@ function PersonFields({ title, hint, person, onChange, withPicker }: {
   </fieldset>;
 }
 
-export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: string; guide: ProductGuide }) {
+export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { catalogId: string; guide: ProductGuide; picks?: SpreadPick[] }) {
   const item = getCatalogItem(catalogId) as CatalogItem;
   const t = useCatalogT();
   const { draft, update, ready } = useCatalogDraft(catalogId);
@@ -276,6 +277,8 @@ export default function FlowV2ProductScreen({ catalogId, guide }: { catalogId: s
       {C.faq.map((row) => <details key={row.q} className={styles.faq}><summary>{row.q}</summary><p>{row.a}</p></details>)}
       <p className={styles.links}><a href={C.refundHref}>{C.refund}</a><a href={C.termsHref}>{C.terms}</a></p>
     </section>
+
+    <ConsultationCardSpread picks={picks} from={`/consultations/${item.id}/`}/>
 
     <div className={styles.startBar} data-flow-v2-cta>
       {resume === 'restored' && <div className={styles.resume} role="status" data-flow-v2-resume="restored">

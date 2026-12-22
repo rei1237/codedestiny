@@ -31,6 +31,10 @@ import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { productGuide } from './_flow-v2/product-guide';
 import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
+import homeRegistry from '@/lib/marketing/yehwa-home.generated.json';
+import {catalogEntries} from '@/lib/marketing/explore-catalog.mjs';
+import {pickConsultations} from '@/lib/catalog/consultation-picks.mjs';
+import ConsultationCardSpread from '../ConsultationCardSpread';
 type Props={params:Promise<{slug:string}>};
 type StoryEdit={sample?:string;feature?:string};
 const edits:Record<string,StoryEdit>=storyEdits;
@@ -87,9 +91,12 @@ function publicPreview(sample:string,shown:number,blurred:number[]){
  return {title:main.title,lead:lead.replace(main.title+':','').trim(),hidden:[...rest.map(text=>text.trim()),...blurred.map(i=>examples[i]?.text||'')].filter(Boolean)};
 }
 
+// 하단 「다음 상담, 카드 한 장」 덱 후보. 서버에서만 계산하고 화면에는 이름·한 줄·그림·가격·주소만 보낸다.
+const consultationPicks=(currentId:string,featureKey='')=>pickConsultations(catalogEntries(homeRegistry,koCatalog),{currentId,featureKey});
+
 export default async function ConsultationStory({params}:Props){
  const catalogItem=flowV2Item((await params).slug);
- if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)}/>;
+ if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)} picks={consultationPicks(catalogItem.id)}/>;
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  const detail=consultationDetails[slug];
@@ -183,8 +190,9 @@ export default async function ConsultationStory({params}:Props){
      <h2 className={styles.srOnly}>자주 묻는 질문</h2>
      {faq.map(item=><details key={item.q}><summary>{item.q}</summary><p>{fill(item.a)}{item.link&&<> <a href={item.link.href}>{item.link.label}</a></>}</p></details>)}
     </div>}
-    <p className={styles.others}><a href="/refund-policy/">환불 정책</a><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a><a href="/consultations/">다른 상담 둘러보기</a></p>
+    <p className={styles.others}><a href="/refund-policy/">환불 정책</a><a href="/ggulggul/#homeStoryTitle">웹툰 서가</a></p>
    </section>
+   <ConsultationCardSpread picks={consultationPicks(slug,priceKey)} from={`/consultations/${slug}/`}/>
   </div>
  </div>
   <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}>{ctaLabel}</a></div>
