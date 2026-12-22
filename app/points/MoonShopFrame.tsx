@@ -76,10 +76,10 @@ export function MoonlightShopHero() {
       <div className="relative z-10">
         <div className="flex min-w-0 flex-1 flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
           <img
-            src="/images/home/honey-pot-duo-480.webp"
-            srcSet="/images/home/honey-pot-duo-480.webp 480w, /images/home/honey-pot-duo-960.webp 960w"
+            src="/images/home/pass-duo-v2-480.webp"
+            srcSet="/images/home/pass-duo-v2-480.webp 480w, /images/home/pass-duo-v2-960.webp 960w"
             sizes="(min-width: 640px) 208px, 224px"
-            alt="꿀단지 하나를 함께 든 꽃돼지 연이와 영냥이"
+            alt="꿀단지 선반 앞에 나란히 앉은 꽃돼지 연이와 영냥이"
             width={960}
             height={960}
             loading="eager"
@@ -88,10 +88,10 @@ export function MoonlightShopHero() {
           />
           <div className="min-w-0 max-w-2xl">
             <h1 className="mt-2 break-keep text-3xl font-black leading-tight text-white sm:text-4xl">연이의 꿀단지 이용권 상점</h1>
-            <p className="mt-3 text-sm font-semibold leading-6 text-[color:var(--moon-silver)] sm:text-base">
-              꿀단지 이용권 상품과 원화 결제 조건을 한 화면에서 확인하세요.
+            <p className="mt-3 break-keep text-sm font-semibold leading-6 text-[color:var(--moon-silver)] sm:text-base">
+              구독처럼 한 번 담아 두고 상담마다 꺼내 쓰는 이용권이에요. 자동 갱신 없음 · 기간 제한 없음.
             </p>
-            <p className="mt-2 text-sm font-black leading-6 text-[color:var(--moon-gold)]">
+            <p className="mt-2 break-keep text-sm font-black leading-6 text-[color:var(--moon-gold)]">
               이용권은 원화 단건 결제로만 구매할 수 있습니다. 월정석으로는 이용권을 구매할 수 없습니다.
             </p>
           </div>

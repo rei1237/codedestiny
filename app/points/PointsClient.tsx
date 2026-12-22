@@ -63,6 +63,15 @@ type PaymentLoadingVariant = NonNullable<PaymentLoadingProps["variant"]>;
 
 const GIFT_PROMO_LINE = "소중한 사람에게 선물해보세요";
 
+// 이용권 안내(2026-12-22 사용자 요청: 구독처럼 쓰는 이용권을 연이·영냥이가 권한다).
+// 실제 조건은 원화 단건 결제 · 자동 갱신 없음 · 기간 제한 없음이다. 무제한·자동 결제·해지권으로 읽히는 말은 쓰지 않는다.
+const PASS_PITCH_VOICES = [
+  { name: "연이", image: "/assets/yeoni/honey-passes/pitch-yeoni-v2-192.webp", line: "상담을 여러 번 보실 거라면 꿀단지에 한 번 담아 두세요. 볼 때마다 결제하지 않고 한도 안에서 꺼내 쓰시면 돼요." },
+  { name: "영냥이", image: "/assets/yeoni/honey-passes/pitch-yn-v2-192.webp", line: "등급에 따라 영냥이 상담도 이용권으로 열 수 있다냥. 기간 걱정 없이 천천히 꺼내 쓰라냥." },
+] as const;
+const PASS_PITCH_STEPS = ["이용권 고르기", "원화로 한 번 결제", "상담마다 꺼내 쓰기"] as const;
+const PASS_PITCH_FOR = ["상담을 여러 번 보실 분", "고민을 나눠 차근차근 묻고 싶은 분", "매번 결제하기 번거로운 분"] as const;
+
 /* ══════════════════════════════════════════════════════════════════
    타입 정의
 ══════════════════════════════════════════════════════════════════ */
@@ -2528,6 +2537,37 @@ function MoonlightShopPlans({
         ) : null}
       </div>
 
+      {lang === "ko" ? (
+        <div data-pass-pitch className="mb-6 rounded-[20px] border border-[color:var(--moon-rim)] p-4 sm:p-5">
+          <p className="text-lg font-black leading-snug text-white [word-break:keep-all]">구독처럼 한 번 담아 두고 상담마다 꺼내 쓰기</p>
+          <p className="mt-1 text-sm font-black text-[color:var(--moon-gold)]">{openEndedPassLabel(lang)}</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {PASS_PITCH_VOICES.map((voice) => (
+              <li key={voice.name} className="flex items-start gap-3" data-pass-pitch-voice>
+                <Image src={voice.image} alt="" width={192} height={192} sizes="56px" loading="lazy" className="h-14 w-14 flex-shrink-0 rounded-2xl" />
+                <p className="min-w-0 text-sm leading-relaxed text-[color:var(--moon-silver)] [word-break:keep-all]">
+                  <strong className="block font-black text-white">{voice.name}</strong>
+                  {voice.line}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <ol className="mt-4 grid grid-cols-3 gap-2" data-pass-steps>
+            {PASS_PITCH_STEPS.map((step, index) => (
+              <li key={step} className="rounded-xl border border-[color:var(--moon-rim)] px-2 py-2 text-center text-xs font-bold leading-snug text-[color:var(--moon-silver)] [word-break:keep-all]">
+                <span className="block text-sm font-black text-[color:var(--moon-gold)]">{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 text-xs font-black text-[color:var(--moon-gold)]">이런 분께 권해요</p>
+          <ul className="mt-1 grid gap-1 text-sm font-bold text-white [word-break:keep-all]">
+            {PASS_PITCH_FOR.map((who) => (
+              <li key={who} className="flex gap-2"><span aria-hidden="true" className="text-[color:var(--moon-gold)]">·</span>{who}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <h3 className="text-lg font-black leading-snug text-white [word-break:keep-all]" data-pass-group>{copy.passGroupTitle}</h3>
       <p className="mb-4 mt-1 text-sm font-black leading-relaxed text-[color:var(--moon-gold)] [word-break:keep-all]" data-pass-common>{copy.passCommonLine(lightFortunes.count)}</p>
       {saleStatus === "error" ? (
@@ -2550,6 +2590,9 @@ function MoonlightShopPlans({
             .filter((feature) => !feature.startsWith("under"))
             .map((feature) => formatSalePlanFeature(plan.tier, feature, copy, formatLocale));
           const coverage = passFishCoverage(plan.tier);
+          // 절약률은 자세히 보기의 "단건 결제 기준 이용 가치"(라이트 운세 각 1회 + 상담 한도)와 같은 값에서 계산한다.
+          const singleValue = comparison.paidValueKRW + (currentPassPlan(plan.tier)?.monthlyLimitCoin || 0) * 100;
+          const savePercent = promoActive !== null && singleValue > plan.wonPrice ? Math.floor((1 - plan.wonPrice / singleValue) * 100) : 0;
           const reachable = coverage.fish.filter((fish) => fish.usable);
           const reach = coverage.fusion
             ? copy.passReachFusion(localizedTier("assorted", lang), localizedTier("omakase", lang))
@@ -2580,6 +2623,9 @@ function MoonlightShopPlans({
                 </div>
               </div>
               <p className="mt-3 text-2xl font-bold text-[color:var(--moon-gold)]">{formatWon(plan.wonPrice, copy, formatLocale)}</p>
+              {lang === "ko" && savePercent > 0 ? (
+                <p className="mt-1 w-fit rounded-full bg-[rgba(94,234,212,0.14)] px-2.5 py-0.5 text-xs font-black text-[color:var(--moon-teal)]" data-pass-save>단건 결제 기준 최대 {savePercent}% 절약</p>
+              ) : null}
               {overseasCharge?.approx(plan.wonPrice) ? (
                 <p className="text-xs font-bold text-[color:var(--moon-mist)]">{overseasCharge.approx(plan.wonPrice)}</p>
               ) : null}
@@ -2603,11 +2649,11 @@ function MoonlightShopPlans({
                   type="button"
                   onClick={() => onSubscribe(plan)}
                   disabled={ctaDisabled}
-                  className={`${plan.badge === "recommended" ? "btn-moonlight" : "btn-moonlight-ghost"} inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-black disabled:cursor-not-allowed disabled:opacity-75`}
+                  className={`${plan.badge === "recommended" ? "btn-moonlight" : "btn-moonlight-ghost !border-[color:var(--moon-silver)]"} inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-black disabled:cursor-not-allowed disabled:opacity-75`}
                 >
                   {saleStatus === "loading" ? "판매 정보 확인 중" : saleStatus === "error" ? "판매 정보 확인 필요" : saleReady[plan.tier] === undefined ? "판매 정보 확인 필요" : !saleReady[plan.tier] ? "판매 준비 중" : isCurrentActive ? (consultationExhausted ? "다시 구매하기 →" : "연장하기 →") : lowerTierBlocked ? copy.lowerTierBlocked : "구매하기 →"}
                 </button>
-                <button type="button" onClick={() => onGift(plan)} disabled={isProcessing || !saleReady[plan.tier]} className="mt-2 min-h-11 w-full rounded-xl border border-current px-3 py-2 text-sm font-bold disabled:opacity-50">🎁 선물하기</button>
+                <button type="button" onClick={() => onGift(plan)} disabled={isProcessing || !saleReady[plan.tier]} className="mt-2 min-h-11 w-full rounded-xl border border-[color:var(--moon-rim)] px-3 py-2 text-sm font-bold disabled:opacity-50">🎁 선물하기</button>
                 <p className="mt-1 flex items-center justify-center gap-1 text-center text-[11px] font-bold text-[color:var(--moon-mist)]">
                   <ShopPigImage className="h-4 w-4 object-contain" />
                   {GIFT_PROMO_LINE}

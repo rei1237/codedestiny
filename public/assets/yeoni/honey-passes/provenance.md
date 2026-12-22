@@ -38,3 +38,21 @@ FAMILY: a welcoming broad woven cream picnic gift basket lined in soft mint clot
 
 - `recommend-badge-v1.webp`: generated with codex image_gen (gpt-image, 1024², high quality). Subject: Yeoni the pink piglet with a flower accessory proudly holding up a glowing golden moonlight pass card, cheerful recommending expression. No text. Chroma background keyed out, sharp trim + 8% transparent padding, 360×360 webp q84. Decorative overlay on the /points Premium card.
 - `applied-stamp-v1.webp`: generated with codex image_gen (gpt-image, 1024², high quality). Subject: round honey-amber and blush-pink wax-seal emblem centered on Yeoni's rosy pig face with a pink lotus accessory, small crescent moon and honey drop, lotus embossing on the scalloped rim. No text. #00FF00 chroma background keyed out with green despill, sharp trim + 8% transparent padding, 360×360 webp q84. Decorative "pass applied" stamp next to the active flower-pig pass in /points and /checkout; the applied wording is HTML text.
+
+## 2026-12-22 v2 (pass shop renewal)
+
+Generated with codex image_gen (gpt-image, 1024², sequential runs) against the user style reference `D:/CodeDestiny-Build/posters/reference/user-style-2026-12-22.png` and the official Yeoni / Yeongnyangi reference sheets. Sources live outside the repo in `D:/CodeDestiny-Build/pass-renewal-20261222/png/`; the repo keeps only sharp cover-resized WebP (q82). Every image passed a visual check (faces match the sheets, paw and hand counts, no text, readable at 96px). The first Yeongnyangi pitch on a navy background was rejected and regenerated on cream.
+
+| File | Source | Subject |
+|---|---|---|
+| standard-honey-pass-v2.webp | tier-standard.png | One small round honey jar, cream cloth lid, thin rose ribbon |
+| premium-honey-pass-v2.webp | tier-premium.png | Medium honey jar, cream cloth lid, rose ribbon, small pink flower |
+| vvip-honey-pass-v2.webp | tier-vvip.png | Large elegant honey jar, gold ribbon, pink flower sprig, wooden dipper |
+| family-honey-pass-v2.webp | tier-family.png | Three honey jars (large, medium, small) on a small wooden tray |
+| pitch-yeoni-v2-192.webp | pass-yeoni.png | Yeoni offering a honey jar with both hands, cream background |
+| pitch-yn-v2-192.webp | pass-yn.png | Yeongnyangi beside a honey jar, paw on the lid, cream background |
+| ../../../images/home/pass-duo-v2-{480,960}.webp | pass-duo.png | Yeoni and Yeongnyangi on a wooden shelf of five honey jars; Yeoni hugs a jar, Yeongnyangi holds a blank golden ticket |
+
+Shared style line: minimal pastel illustration, thin clean line art, soft flat pastel colours, gentle cel shading, plain cream background, generous empty space, no glossy shine, absolutely no text, letters, numbers, labels, logos or watermark (jar labels blank).
+
+Tier tiles were then re-cropped from the source PNGs so each jar fills about 76% of the tile's longer side (square extract around the trimmed content box, threshold 18, no upscaling beyond the source; WebP q82). The 96/192 variants for the static shell stay in D:/CodeDestiny-Build/pass-renewal-20261222/out/ until that shell switches to v2.
