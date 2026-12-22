@@ -9,20 +9,33 @@ import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
+import { FOLDED_SERVICES, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
 
 const read = path => readFileSync(new URL('../../'+path, import.meta.url), 'utf8');
 const registry = JSON.parse(read('lib/marketing/yehwa-home.generated.json'));
 const copy = JSON.parse(read('public/i18n/ko/catalog.json'));
 const catalog = catalogEntries(registry, copy, Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT)-1);
 
-test('모든 공개 상품 ID와 직접 진입을 보존하고 별도 액션은 연이 셸에 전달한다', () => {
+test('같은 상품은 대표 카드 하나로 보이고, 옛 진입과 별도 액션은 보존한다', () => {
   const window = {};
   runInNewContext(read('js/core/service-registry.js'), { window });
   assert.deepEqual(JSON.parse(JSON.stringify(window.__cdServiceRegistry)), registry);
   const products = FLOW_V2 ? listHomeCatalog() : [];
-  assert.equal(new Set(catalog.map(row=>row.id)).size, registry.length+products.length);
+  // 2026-12-22 지시: 같은 featureKey 의 옛 카드는 목록·검색에서 대표 카드 하나로 보인다(옛 주소·결제·기록은 유지).
+  const represented = new Set(catalog.flatMap(row=>row.represents || []));
+  const folded = Object.keys(FOLDED_SERVICES);
+  assert.equal(new Set(catalog.map(row=>row.id)).size, catalog.length);
+  assert.equal(catalog.length, registry.length-represented.size-folded.length+products.length+FREE_TOOLS.length);
+  for (const row of registry) {
+    const shown = catalog.some(x=>x.id===row.id);
+    assert.equal(shown, !represented.has(row.id) && !folded.includes(row.id), row.id);
+    if (!shown && represented.has(row.id)) assert.ok(catalog.some(x=>x.represents?.includes(row.id) && x.featureKey===row.featureKey), row.id);
+  }
+  // 대표 카드와 같은 featureKey 의 옛 카드가 나란히 보이지 않는다(FLOW 상품끼리는 보고서·질문처럼 다른 상품일 수 있다).
+  const productKeys = new Set(catalog.filter(row=>row.represents).map(row=>row.featureKey));
+  for (const row of registry.filter(row=>catalog.some(x=>x.id===row.id))) assert.ok(!productKeys.has(row.featureKey), row.id);
   for (const item of catalog) assert.match(item.href, /^\/(?!\/)/);
-  for (const row of registry.filter(row=>!row.href)) {
+  for (const row of registry.filter(row=>!row.href && catalog.some(x=>x.id===row.id))) {
     assert.equal(catalog.find(x=>x.id===row.id).href,'/ggulggul/?action='+row.action);
   }
   for (const product of products) {
@@ -77,7 +90,7 @@ test('행사 전용 가격은 한국 시간 경계에서 사라지고 판매·�
 
 test('주제·초성·띄어쓰기 검색과 검색 결과 없음', () => {
   for (const term of ['헤어진 사람','돈','시험','조심할 때','ㅅㅈ','연예운']) assert.ok(searchCatalog(catalog,term).length,term);
-  assert.equal(searchCatalog(catalog,'흑 월 의 경 고')[0].id,'heukwol');
+  assert.equal(searchCatalog(catalog,'흑 월 의 경 고')[0].id, FLOW_V2 ? 'year-caution' : 'heukwol');
   for (const term of ['constructor','__proto__']) assert.deepEqual(searchCatalog(catalog,term),[]);
   assert.equal(searchCatalog(catalog,'없는주제'.repeat(30)).length,0);
 });
