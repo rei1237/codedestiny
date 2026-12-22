@@ -8,20 +8,22 @@
 | --- | --- |
 | /admin/login/ | 기존 관리자 비밀번호 확인과 운영 세션 발급 |
 | /admin/ | 운영 대시보드와 기존 메뉴 |
-| /?edit=1 | 현재 홈페이지 편집 |
-| /admin/screen-qa/?edit=1 | 별도 연습용 홈 제목과 설명 발행·복원 |
+| 관리자 메뉴 → 화면 편집 | 관리자 작업창에서 화면을 보며 수정 |
+| 관리자 메뉴 → 전체 문구 | 서비스·분류·원문으로 검색 후 수정 |
+| /admin/copy-review/ | 기존 보관함 해설의 연결 승인·보류·취소 |
+| 관리자 메뉴 → 발행 연습 | 별도 연습용 홈 제목과 설명 발행·복원 |
 | /admin/cms/ | 기존 콘텐츠 관리와 빌드형 콘텐츠 |
 | /admin/orders/ | 구매 및 취소 관리 |
 | /admin/result-review/ | 구매 기준 검수, 완료 기록 조회 |
 | /admin/result-review/recovery/ | 문제가 있는 구매 집중 확인 |
-| /?edit=history | 발행 이력과 복원 |
+| 관리자 메뉴 → 발행 기록 | 발행 이력과 복원 |
 | /admin/audit/ 및 /admin/settings/ | 운영 기록 및 현재 권한 |
 
 ## 변경의 경계
 
 실시간 편집기는 기존 CMS에 screen-editor 네임스페이스를 추가한다. 기존 빌드형 콘텐츠를 자동으로 덮어쓰지 않는다. 기존 예약 발행·만료와 프롬프트는 원래 처리 경로에 남는다. 같은 위치에 운영자가 화면 변경을 발행한 경우 그 값이 우선한다. 기본값 복원은 해당 덮어쓰기를 제거한다.
 
-[콘텐츠 등록](content-registry.md)과 [범위](editable-content-coverage.md), [발행 경로](publishing-and-cache.md)를 함께 읽는다. 구매 결과는 [검수 시스템](result-review-system.md)의 구매 증빙으로 조회하며 화면 편집 대상으로 등록하지 않는다.
+[콘텐츠 등록](content-registry.md)과 [범위](editable-content-coverage.md), [발행 경로](publishing-and-cache.md)를 함께 읽는다. 구매 결과 원본은 [검수 시스템](result-review-system.md)의 구매 증빙으로 보존한다. 다시 열 때 고정 해설만 발행 버전에 맞춰 표시한다. 일반 화면은 운영자 로그인, 과거 편집 주소나 탭 상태만으로 편집 모드에 들어가지 않는다.
 
 ## 배포와 복원
 

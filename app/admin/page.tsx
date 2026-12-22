@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, FileSearch, Wrench, PencilLine } from "lucide-react";
+import { ScreenEditorButton, isScreenAction } from "./_components/ScreenEditor";
 import AdminErrorState from "./_components/AdminErrorState";
 import { adminFetch } from "./_lib/admin-api";
 import { LevelUpBurst, LoadingBlock } from "./_hq/components";
@@ -24,16 +25,18 @@ export default function AdminHqHomePage() {
         {[
           {href:"/admin/result-review/",label:"구매 결과 확인",hint:"주문번호로 상담과 열람 상태 찾기",Icon:FileSearch},
           {href:"/admin/result-review/recovery/",label:"문제가 있는 구매",hint:"생성 실패와 결과 누락 확인하기",Icon:Wrench},
-          {href:"/?edit=1",label:"화면 편집",hint:"홈페이지에서 문구와 이미지 바꾸기",Icon:PencilLine},
-        ].map(({href,label,hint,Icon})=>
-          <a key={href} href={href} className="cd-adm-card group flex min-h-16 items-center gap-3 rounded-xl p-4 hover:border-[var(--cd-adm-accent)] focus-visible:outline">
+          {href:"#screen-edit",label:"화면 편집",hint:"화면에서 문구와 이미지 바꾸기",Icon:PencilLine},
+          {href:"#screen-catalog",label:"전체 문구",hint:"서비스별 안내와 결과 해설 찾기",Icon:FileSearch},
+        ].map(({href,label,hint,Icon})=>{
+          const Action = isScreenAction(href) ? ScreenEditorButton : "a";
+          return <Action key={href} href={href} className="cd-adm-card group flex min-h-16 items-center gap-3 rounded-xl p-4 hover:border-[var(--cd-adm-accent)] focus-visible:outline">
             <Icon aria-hidden size={20} className="shrink-0 text-[var(--cd-adm-accent-ink)]"/>
             <span className="min-w-0 grow">
               <strong className="block font-semibold group-hover:underline">{label}</strong>
               <span className="block text-sm text-[var(--cd-adm-ink-quiet)]">{hint}</span>
             </span>
             <ArrowUpRight size={16} aria-hidden className="shrink-0"/>
-          </a>)}
+          </Action>;})}
       </div>
     </nav>}
     <HqSummaryView/>

@@ -806,7 +806,7 @@ async function screenContent(request,env,response,url) {
     }
   } catch { /* Retain the exported HTML. The browser can recover independently. */ }
   const packed=JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
-  const script='<script id="cd-screen-data" type="application/json">'+packed+'</script><script src="/cd-screen.js?v=2" '+(qa?'data-screen-qa="1" ':'')+'data-locale="'+locale+'" data-operator="'+(owner?'1':'0')+'"></script>';
+  const script='<script id="cd-screen-data" type="application/json">'+packed+'</script><script src="/cd-screen.js?v=3" '+(qa?'data-screen-qa="1" ':'')+'data-locale="'+locale+'" data-operator="'+(owner?'1':'0')+'"></script>';
   response.headers.set('Cache-Control',owner||qa?'private, no-store':'no-cache');
   response.headers.delete('etag');
   response.headers.delete('last-modified');

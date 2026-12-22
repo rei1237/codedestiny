@@ -44,6 +44,7 @@ import { AdminRequestError, AdminSessionContext, operatorRequest, statusOf, useA
 import { redirectToAdminLogin } from "../_lib/admin-api";
 import { AdminUiModeProvider, useAdminUiMode } from "../_hq/ui-mode";
 import { adminButton } from "./ui";
+import { ScreenEditorButton, isScreenAction, canSeeContentMenu } from "./ScreenEditor";
 import AdminTaskReminder from "./AdminTaskReminder";
 
 export type AdminNavGroup = "operations" | "hq" | "vault" | "library" | "parlor" | "workshop" | "control";
@@ -77,12 +78,15 @@ export const ADMIN_NAV_GROUPS: { id: AdminNavGroup; game: string; label: string;
 /** 좌측 네비의 단일 정본. 기존 11개 항목은 예전 순서 그대로 두어 롤백 시 그 순서가 돌아온다. */
 export const ADMIN_NAV: AdminNavItem[] = [
   { href: "/admin", label: "운영 대시보드", Icon: Compass, hint: "오늘의 할 일과 운영 지표", group: "operations", hqOnly: true },
-  { href: "/?edit=1", label: "실시간 화면 편집", Icon: LayoutGrid, hint: "홈페이지에서 직접 수정", group: "operations" },
-  { href: "/admin/cms", label: "콘텐츠 관리", Icon: LayoutList, hint: "문구와 해설 찾기", group: "operations" },
+  { href: "#screen-edit", label: "실시간 화면 편집", Icon: LayoutGrid, hint: "홈페이지에서 직접 수정", group: "operations" },
+  { href: "#screen-catalog", label: "전체 문구", Icon: LayoutList, hint: "서비스별 문구와 결과 해설 검색", group: "operations" },
+  { href: "/admin/cms", label: "콘텐츠 관리", Icon: LayoutList, hint: "기존 콘텐츠와 발행 설정 관리", group: "operations" },
   { href: "/admin/orders", label: "구매 및 결제 관리", Icon: Receipt, hint: "주문 조회와 환불", group: "operations" },
   { href: "/admin/result-review", label: "상담 결과 검수함", Icon: FileText, hint: "구매별 상담 제공 상태와 실제 결과", group: "operations" },
   { href: "/admin/result-review/recovery", label: "생성 실패 및 복구 관리", Icon: Activity, hint: "문제 구매 확인과 복구", group: "operations" },
-  { href: "/?edit=history", label: "발행 기록", Icon: ScrollText, hint: "이전 버전 비교 및 복원", group: "operations" },
+  { href: "/admin/copy-review", label: "기존 결과 문구 검수", Icon: FileText, hint: "보관된 해설의 변경 내용 확인", group: "operations" },
+  { href: "#screen-qa", label: "발행 연습", Icon: PencilLine, hint: "고객 화면과 분리해 발행과 복원 연습", group: "operations" },
+  { href: "#screen-history", label: "발행 기록", Icon: ScrollText, hint: "이전 버전 비교 및 복원", group: "operations" },
   { href: "/admin/audit", label: "운영 활동 기록", Icon: Radar, hint: "관리자 작업과 처리 결과", group: "operations" },
   { href: "/admin/settings", label: "관리자 설정", Icon: LayoutList, hint: "현재 권한과 화면 설정", group: "operations" },
   ...(['staging','production-test'].includes(process.env.NEXT_PUBLIC_EDITION_WORKSHOP || '') || (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_EDITION_WORKSHOP === '1')
@@ -116,7 +120,7 @@ const MOBILE_TABS: { href: string; label: string; Icon: typeof FileText; match: 
 
 const OPS_TABS = [
   { href:"/admin", label:"홈", Icon:Home, permission:"admin.access" },
-  { href:"/?edit=1", label:"화면 편집", Icon:PencilLine, permission:"content.edit" },
+  { href:"#screen-edit", label:"화면 편집", Icon:PencilLine, permission:"content.edit" },
   { href:"/admin/result-review", label:"검수함", Icon:ClipboardCheck, permission:"results.read" },
   { href:"/admin/result-review/recovery", label:"복구", Icon:RotateCcw, permission:"results.read" },
 ];
@@ -127,8 +131,8 @@ function OperationsTabs({pathname}:{pathname:string}) {
   if (tabs.length<2) return null;
   return <nav aria-label="운영 바로가기" className="cd-adm-tabbar cd-adm-ops-tabs">
     {tabs.map(({href,label,Icon})=>{
-      const Navigation = href.startsWith("/?") ? "a" : Link;
-      return <Navigation key={href} href={href.startsWith("/?") ? href : href+"/"} className="cd-adm-tab"
+      const Navigation = isScreenAction(href) ? ScreenEditorButton : Link;
+      return <Navigation key={href} href={isScreenAction(href) ? href : href+"/"} className="cd-adm-tab"
         aria-current={isActive(pathname,href) ? "page" : undefined}>
         <Icon size={19} aria-hidden="true"/><span>{label}</span>
       </Navigation>;
@@ -156,7 +160,7 @@ function isMobileTabActive(pathname: string, tab: (typeof MOBILE_TABS)[number]):
 }
 
 function NavLink({ item, active, collapsed }: { item: AdminNavItem; active: boolean; collapsed: boolean }) {
-  const Navigation = item.href.startsWith("/?") ? "a" : Link;
+  const Navigation = isScreenAction(item.href) ? ScreenEditorButton : Link;
   return (
     <Navigation
       href={item.href}
@@ -205,11 +209,13 @@ function ShellFrame({ pathname, children }: { pathname: string; children: React.
   const logout = useCallback(async () => {
     try {
       await operatorRequest("/api/admin/session/logout", undefined, {});
+      try { localStorage.setItem("cd-operator-logout", String(Date.now())); } catch { /* offline storage unavailable */ }
       redirectToAdminLogin();
     } catch { setLogoutFailed(true); }
   }, []);
 
-  const items = ADMIN_NAV.filter((item) => hq || !item.hqOnly);
+  const session = useAdminSession();
+  const items = ADMIN_NAV.filter((item) => (hq || !item.hqOnly) && canSeeContentMenu(item.href,session));
   const current = items.find((item) => isActive(pathname, item.href));
   // 서랍(모바일)에서는 접힘 상태를 무시한다 — 아이콘만 남은 서랍은 쓸 수 없다.
   const railCollapsed = hq && collapsed;
@@ -412,7 +418,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   // On resuming a private view, invalidate the tree if the session or grants changed.
   useEffect(() => {
     const session = state?.session;
-    if (!session || state?.key !== key || bare || (!pathname.startsWith("/admin/result-review") && pathname !== "/admin/audit")) return;
+    if (!session || state?.key !== key || bare || (!pathname.startsWith("/admin/result-review") && pathname !== "/admin/audit" && pathname !== "/admin/copy-review")) return;
     let controller: AbortController | undefined;
     const verify = () => {
       if (document.hidden) return;
@@ -437,7 +443,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     {ready?.status != null ? <AdminRequestError status={ready.status} retry={retry} review={review}/> :
       <p role="status">관리자 권한 확인 중</p>}
   </div>;
-  const permission = review ? "results.read" : pathname === "/admin/audit" ? "audit.read" : null;
+  const permission = review ? "results.read" : pathname === "/admin/audit" ? "audit.read" : pathname === "/admin/copy-review" ? "content.edit" : null;
   const blocked = permission && !ready.session.permissions.includes(permission);
   return <AdminSessionContext.Provider value={ready.session}>
     <AdminUiModeProvider active={!blocked}>

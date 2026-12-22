@@ -38,7 +38,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
       const page=await browser.newPage({viewport:{width,height:930}});
       page.setDefaultTimeout(12000);
       const unexpected=[],requests=[],errors=[];
-      let access=401, failed=0;
+      let access=401, failed=0, operator="demo";
       let maskStats={bodyVisiblePercent:94.5,bodySentences:27,hiddenSentences:2,maskedSentences:1,hiddenTitles:3,
         previousVisiblePercent:12.3,previousHiddenSentences:12,previousHiddenTitles:2};
       const row={version:"isolated-v1",id:"pay:demo",customer:"회원 · 0000",orderId:"DEMO-0001",master:"윤달",service:"인생의 책",
@@ -63,9 +63,15 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
             return route.fulfill({json:{adminToken:"x".repeat(20)+"."+"a".repeat(64)}});
           }
           if(pathname==="/bundle.js") return route.fulfill({contentType:"text/javascript; charset=utf-8",body:bundle.outputFiles.find(f=>f.path.endsWith(".js")).text});
+          if(pathname==="/") return route.fulfill({contentType:"text/html",body:
+            '<!doctype html><meta name="viewport" content="width=device-width"><script src="/cd-screen.js" data-operator="1"></script><h1 style="margin-top:180px" data-cd-copy="home.hero.title">오늘의 운세</h1>'});
+          if(["/cd-screen.js","/cd-screen-editor.mjs"].includes(pathname)) return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("public"+pathname)});
+          if(pathname==="/api/admin/cms/live/draft" && req.method()==="POST") return route.fulfill({json:{release:0,revision:1,published:{},draft:{},history:[]}});
+          if(pathname==="/api/admin/cms/live") return route.fulfill({json:{registry:{"home.hero.title":{type:"text",base:"오늘의 운세",label:"제목",page:"/"}},release:0,revision:0,published:{},draft:{},history:[]}});
+          if(pathname==="/api/cms/live") return route.fulfill({json:{release:0,entries:{}}});
           if(pathname==="/api/admin/session/audit")return route.fulfill({json:{items:[]}});
           if(pathname==="/api/admin/session") return access===401 ? route.fulfill({status:401,json:{}}) :
-            route.fulfill({json:{ok:true,userId:"demo",permissions:access===403 ? ["admin.access"] :
+            route.fulfill({json:{ok:true,userId:operator,permissions:access===403 ? ["admin.access"] :
               ["admin.access","results.read","results.review","results.recover","audit.read","orders.read","content.read","content.edit","content.publish","content.rollback"]}});
           if(pathname==="/api/admin/hq/ui-mode") return route.fulfill({json:{uiEnabled:true}});
           if(pathname.startsWith("/api/admin/result-review/")){
@@ -133,6 +139,7 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await click("다시 시도");
         await page.getByText("현재 계정에는 상담 결과를 열람할 권한이 없습니다.").waitFor();
         assert.equal(requests.length,0);
+        assert.equal(await page.getByRole("button",{name:/화면 편집/}).count(),0);
         access=200; failed=500;
         await click("다시 시도");
         await page.getByText("결과를 불러오는 중 문제가 발생했습니다.").waitFor();
@@ -144,13 +151,39 @@ test("구매 검수함은 서버 권한 확인 후 마스킹된 결과만 열고
         await capture("purchases");
         const tools=page.getByRole("navigation",{name:"운영 바로가기"});
         if(width<1024) {
-          assert.deepEqual(await tools.getByRole("link").allTextContents(),["홈","화면 편집","검수함","복구"]);
+          assert.deepEqual(await tools.locator("a,button").allTextContents(),["홈","화면 편집","검수함","복구"]);
           assert.equal(await tools.locator('[aria-current="page"]').textContent(),"검수함");
-          assert.equal(await tools.getByRole("link",{name:"화면 편집"}).getAttribute("href"),"/?edit=1");
+          assert.equal(await tools.getByRole("button",{name:"화면 편집"}).count(),1);
           await click("메뉴 열기");
           await page.getByRole("navigation",{name:"관리자 메뉴"}).getByText("퀘스트 게시판").first().waitFor();
           await click("메뉴 닫기");
         } else assert.equal(await tools.count(),0);
+        if (width===390 || width===1440) {
+          const open=async()=>{
+            await page.getByRole("button",{name:width===390?"화면 편집":"실시간 화면 편집",exact:true}).click();
+            const editor=page.frameLocator('iframe[data-cd-workspace]');
+            await editor.locator('#cd-editor-host nav').waitFor();
+            assert.equal(await page.locator('iframe[data-cd-workspace]').evaluate(el=>el.clientWidth),width);
+            return editor;
+          };
+          const editor=await open();
+          await editor.locator("h1").click();
+          await editor.locator("#cd-editor-host textarea").fill("확인할 문구");
+          await editor.getByRole("button",{name:"변경 취소",exact:true}).click();
+          const exit=editor.getByRole("button",{name:"편집 종료",exact:true});
+          if(!await exit.isVisible()) await editor.getByRole("button",{name:"도구",exact:true}).click();
+          await exit.click();
+          const closed=()=>page.locator('iframe[data-cd-workspace]').waitFor({state:'detached'});
+          await closed();
+          await open();
+          await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'cd-operator-logout'})));
+          await closed();
+          await open();
+          operator="other";
+          await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+          await closed();
+          operator="demo";
+        }
         await click("원인과 복구 방법 보기");
         await page.getByRole("button",{name:"결과 연결 복구",exact:true}).waitFor();
         await click("구매 목록으로");

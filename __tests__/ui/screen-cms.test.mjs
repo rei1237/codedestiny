@@ -29,6 +29,20 @@ function fixture(){
   const run=(action,obj,query='')=>liveCms(new Request(root+'/api/admin/cms/live'+action+'?'+query,obj?{method:'POST',body:JSON.stringify(obj.qa?obj:{requestId:randomUUID(),...obj})}:{}),env,action==='/public'?null:actor,action,db);
   return {db,run};
 }
+// Only a top-level admin document with an explicit workspace can mount the editor.
+async function workspace(page,origin,entry){
+  await page.route(origin+'/admin/',r=>r.fulfill({contentType:'text/html',body:
+    '<!doctype html><meta name="viewport" content="width=device-width"><style>dialog,iframe{width:100%;height:100%;padding:0;border:0;max-width:none;max-height:none;margin:0}</style><dialog open></dialog>'}));
+  await page.goto(origin+'/admin/');
+  await page.evaluate(({entry,userId})=>{
+    const f=document.createElement('iframe');
+    f.dataset.cdWorkspace=crypto.randomUUID();f.dataset.operatorId=userId;f.src=entry;
+    f.sandbox='allow-scripts allow-same-origin allow-modals';document.querySelector('dialog').append(f);
+  },{entry,userId:actor.userId});
+  const frame=await (await page.locator('iframe').elementHandle()).contentFrame();
+  await frame.locator('#cd-editor-host').waitFor({state:'attached'});
+  return frame;
+}
 const qaPath='/admin/screen-qa/';
 const qaQuery='locale=ko&scope=qa&page='+qaPath;
 test('QA uses isolated drafts, revisions and anonymous responses, including dropped or duplicated parameters',async()=>{
@@ -97,7 +111,7 @@ test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rol
       await ctx.route('**/*',async route=>{
         const req=route.request(),url=new URL(req.url()),p=url.pathname;
         if(url.origin!==origin)return route.abort();
-        if(p==='/api/admin/session')return route.fulfill({json:{permissions:owner?['content.edit']:[]}});
+        if(p==='/api/admin/session')return route.fulfill({json:{ok:true,userId:actor.userId,permissions:owner?['content.edit']:[]}});
         if(p.startsWith('/api/admin/')&&!owner)return route.fulfill({status:401});
         if(p==='/' || p===qaPath || p.startsWith('/api/')){
           const headers=req.headers();
@@ -115,7 +129,8 @@ test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rol
       assert.match(r.headers()['cache-control'],/no-store/);
       assert.equal(await page.locator('script[src]').count(),1);
       await page.getByText('발행 연습 전용',{exact:false}).waitFor();
-      return page;
+      assert.equal(await page.locator('#cd-editor-host').count(),0);
+      return owner ? workspace(page,origin,qaPath+'?edit=1') : page;
     };
     const editor=await visit(true),guest=await visit(false);
     const host=editor.locator('#cd-editor-host');
@@ -147,14 +162,15 @@ test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rol
     await check(2);
     assert.equal(await guest.locator(title).textContent(),liveFields[key].base);
     assert.deepEqual(writes,['/draft','/publish','/restore'].map(path=>[path,'qa',qaPath]));
-    await editor.goto(origin+'/?edit=history&utm_source=qa',{waitUntil:'domcontentloaded'});
-    await host.getByRole('heading',{name:'발행 기록',exact:true}).waitFor();
-    await editor.waitForFunction(sel=>Object.keys(document.querySelector(sel)||{}).some(k=>k.startsWith('__reactFiber')),title);
-    assert.equal(editor.url(),origin+'/?utm_source=qa');
-    await host.locator('#cover').getByRole('button',{name:'닫기'}).click();
-    await host.getByLabel('미리보기 너비').selectOption('390');
-    await host.frameLocator('iframe').locator(title).waitFor();
-    assert.equal(await host.frameLocator('iframe').locator(title).innerText(),liveFields[key].base);
+    const historyFrame=await workspace(editor.page(),origin,'/?edit=history&utm_source=qa');
+    const historyHost=historyFrame.locator('#cd-editor-host');
+    await historyHost.getByRole('heading',{name:'발행 기록',exact:true}).waitFor();
+    await historyFrame.waitForFunction(sel=>Object.keys(document.querySelector(sel)||{}).some(k=>k.startsWith('__reactFiber')),title);
+    assert.equal(historyFrame.url(),origin+'/?utm_source=qa');
+    await historyHost.locator('#cover').getByRole('button',{name:'닫기'}).click();
+    await historyHost.getByLabel('미리보기 너비').selectOption('390');
+    await historyHost.frameLocator('iframe').locator(title).waitFor();
+    assert.equal(await historyHost.frameLocator('iframe').locator(title).innerText(),liveFields[key].base);
     assert.equal((await (await run('')).json()).revision,0);
   }finally{await browser?.close();await mf.dispose();}
 });
@@ -208,6 +224,36 @@ test('legacy language roots and static mirrors deliver the garden page without o
     assert.equal(response.defaults[key],liveFields[key].base);
   }
 });
+test('public browsing ignores editor links, stale tabs and operator hints', {skip:process.env.SCREEN_BROWSER!=='1'}, async()=>{
+  const {chromium}=await import('playwright');
+  const browser=await chromium.launch({headless:true});
+  try {
+    for (const width of [390,1280]) {
+      const page=await browser.newPage({viewport:{width,height:840}});
+      const admin=[];
+      await page.route('**/*',route=>{
+        const p=new URL(route.request().url()).pathname;
+        if(p==='/cd-screen.js')return route.fulfill({path:resolve('public/cd-screen.js'),contentType:'text/javascript'});
+        if(p==='/')return route.fulfill({contentType:'text/html',body:
+          '<!doctype html><script>sessionStorage.setItem("cd-screen-editing","edit");sessionStorage.setItem("flower_admin_token","old")</script>'+
+          '<script id="cd-screen-data" type="application/json">{"release":0,"entries":{}}</script>'+
+          '<script src="/cd-screen.js" data-operator="1"></script><button data-cd-copy="home.hero.title" onclick="this.textContent=123">결제하기</button>'});
+        if(p.startsWith('/api/admin/') || p==='/cd-screen-editor.mjs')admin.push(p);
+        return route.fulfill({json:{ok:true}});
+      });
+      for(const url of ['/','/?edit=1','/?edit=history','/?cd-preview=1']){
+        await page.goto(root+url);
+        await page.getByRole('button').click();
+        assert.equal(await page.locator('button').innerText(),'123');
+        assert.equal(await page.evaluate(()=>fetch('/api/payment/prepare',{method:'POST'}).then(r=>r.status)),200);
+        assert.equal(await page.locator('#cd-edit-screen,#cd-editor-host').count(),0);
+      }
+      assert.deepEqual(admin,[]);
+      await page.close();
+    }
+  }finally{await browser.close();}
+});
+
 test('real Ggulggul shell and public browser use separate draft and release paths',{skip:process.env.SCREEN_BROWSER!=='1',timeout:150000},async()=>{
   const {chromium}=await import('playwright');
   const {run}=fixture();
@@ -224,7 +270,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
       await ctx.route('**/*',async route=>{
         const req=route.request(),url=new URL(req.url()),p=url.pathname;
         if(url.origin!==root)return route.abort();
-        if(p==='/api/admin/session')return route.fulfill({json:{permissions:owner?['content.edit']:[]}});
+        if(p==='/api/admin/session')return route.fulfill({json:{ok:true,userId:actor.userId,permissions:owner?['content.edit']:[]}});
         if(p==='/api/admin/cms/live/image'){
           assert(owner && req.postDataBuffer().includes(Buffer.from('WEBP')));
           return route.fulfill({json:{src:replacement},status:201});
@@ -259,7 +305,8 @@ test('real Ggulggul shell and public browser use separate draft and release path
         }catch{return route.fulfill({status:404});}
       });
       await page.goto(root+'/ggulggul/',{waitUntil:'domcontentloaded'});
-      return page;
+      assert.equal(await page.locator('#cd-edit-screen,#cd-editor-host').count(),0);
+      return owner ? workspace(page,root,'/ggulggul/') : page;
     };
     const admin=await visit(true),guest=await visit(false,390);
     const host=admin.locator('#cd-editor-host');
@@ -267,7 +314,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
     const click=name=>host.getByRole('button',{name,exact:true}).click();
     assert.equal(await guest.locator('#cd-edit-screen').count(),0);
     const original=await guest.locator(field).innerText();
-    await admin.locator('#cd-edit-screen').click();await host.locator('nav').waitFor();
+    await host.locator('nav').waitFor();
     for(const path of ['/api/payment/prepare','/api/consult/generate','/api/reward']){
       assert.equal(await admin.evaluate(p=>fetch(p,{method:'POST'}).then(r=>r.status),path),403);
     }
@@ -325,13 +372,13 @@ test('real Ggulggul shell and public browser use separate draft and release path
     await click('다시 실행');await click('임시 저장');
     await host.getByText(/임시 저장 완료/).waitFor();
     await guest.reload({waitUntil:'domcontentloaded'});assert.equal(await guest.locator(field).innerText(),original);
-    await admin.reload({waitUntil:'domcontentloaded'});await host.locator('nav').waitFor();
+    await admin.goto(admin.url(),{waitUntil:'domcontentloaded'});await host.locator('nav').waitFor();
     assert.equal(await admin.locator(field).textContent(),text);
-    await admin.locator(field).click();await admin.screenshot({path:path+'/edit.png'});
-    await click('적용');await click('발행하기');await admin.screenshot({path:path+'/publish.png'});
+    await admin.locator(field).click();await admin.page().screenshot({path:path+'/edit.png'});
+    await click('적용');await click('발행하기');await admin.page().screenshot({path:path+'/publish.png'});
     await click('선택 항목 발행하기');await host.getByText(/운영 반영 완료/).waitFor();
     await guest.reload({waitUntil:'domcontentloaded'});await guest.getByText(text,{exact:true}).waitFor();
-    await admin.setViewportSize({width:390,height:844});await admin.locator(field).click();await admin.screenshot({path:path+'/mobile.png'});
+    await admin.page().setViewportSize({width:390,height:844});await admin.locator(field).click();await admin.page().screenshot({path:path+'/mobile.png'});
     assert(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await click('적용');await click('도구');await click('발행 기록');await click('현재 버전과 비교·복원');await click('선택 항목 복원');
     await host.getByText(/운영 반영 완료/).waitFor();
@@ -356,7 +403,7 @@ test('real Ggulggul shell and public browser use separate draft and release path
       await host.locator('textarea').fill('영냥이와 처음 만나는 날');
       await click('적용');
       assert.equal(await admin.locator('[data-cd-copy="yn.welcome.title"]').innerText(),'영냥이와 처음 만나는 날');
-      await admin.screenshot({path:path+'/welcome.png'});
+      await admin.page().screenshot({path:path+'/welcome.png'});
       await admin.goto(root+'/ggulggul/',{waitUntil:'domcontentloaded'});
       await host.locator('nav').waitFor();
       await admin.goto(root+'/yeongnyangi/',{waitUntil:'domcontentloaded'});
@@ -374,4 +421,84 @@ test('real Ggulggul shell and public browser use separate draft and release path
     const p=browser.contexts()[0]?.pages()[0];if(p)await p.screenshot({path:path+'/fail.png'}).catch(()=>{});
     console.log(e.message.slice(0,600));throw e;
   }finally{await browser.close();}
+});
+
+test('catalogue is restricted, paginated and page exceptions are revisioned with the shared copy',async()=>{
+  const {run}=fixture();
+  assert.equal((await liveCms(new Request(root+'/api/admin/cms/live/catalog'),env,null,'/catalog')).status,403);
+  assert.equal((await run('/catalog',null,qaQuery)).status,405);
+  const catalog=await (await run('/catalog',null,'group=results')).json();
+  assert.equal(Object.keys(catalog.registry).length,50);
+  assert(catalog.count>5000);
+  const k='service.tarot.title', page='/features/tarot/', second='/features/';
+  const shared={text:'함께 보는 타로'};
+  const scoped={...shared,perPage:{[page]:{text:'나의 타로'}}};
+  const publicPage=async page=>(await (await run('/public',null,'page='+page)).json());
+  assert.throws(()=>cleanField(k,{...shared,perPage:{'/admin/':shared}}));
+  assert.throws(()=>cleanField(k,{...shared,perPage:{[page]:{text:'100원'}}}));
+  assert.equal((await run('/draft',{revision:0,changes:{[k]:scoped}})).status,200);
+  assert.equal((await publicPage(page)).entries[k],undefined);
+  await run('/publish',{revision:1,keys:[k]});
+  assert.equal((await publicPage(page)).entries[k].text,'나의 타로');
+  assert.equal((await publicPage(second)).entries[k].text,shared.text);
+  assert.equal((await publicPage(second)).entries[k].perPage,undefined);
+  await run('/draft',{revision:2,changes:{[k]:{text:'전체 수정'}}});
+  await run('/publish',{revision:3,keys:[k]});
+  assert.equal((await publicPage(page)).entries[k].text,'전체 수정');
+  await run('/restore',{revision:4,version:1,keys:[k]});
+  assert.equal((await publicPage(page)).entries[k].text,'나의 타로');
+  const privateKey=Object.keys(catalog.registry).find(key=>key.startsWith('archive.'));
+  assert(privateKey);
+  await run('/draft',{revision:5,changes:{[privateKey]:{text:'고정 문구 검수'}}});
+  await run('/publish',{revision:6,keys:[privateKey]});
+  assert.equal((await (await run('/version',null,'version=4')).json()).published[privateKey].text,'고정 문구 검수');
+  assert.equal((await publicPage('/records/view/')).entries[privateKey],undefined);
+});
+
+test('operator edits a composed passage, searches hidden results and previews a page exception',{skip:process.env.SCREEN_BROWSER!=='1',timeout:45000},async()=>{
+  const {run}=fixture();
+  const {chromium}=await import('playwright');
+  const browser=await chromium.launch({headless:true});
+  try {
+    const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(7000);
+    const entry='/saju/animal-destiny/', phrase='자기 기준, 독립성, 경쟁심이 직접 드러난다.';
+    const getCopy=async p=>(await (await run('/public',null,'page='+p)).json());
+    await ctx.route('**/*',async route=>{
+      const req=route.request(),u=new URL(req.url()),p=u.pathname;
+      if(u.origin!==root)return route.abort();
+      if(p==='/api/admin/session')return route.fulfill({json:{ok:true,userId:actor.userId,permissions:['content.edit']}});
+      if(p.startsWith('/api/admin/cms/live')||p==='/api/cms/live'){
+        const r=await run(p==='/api/cms/live'?'/public':p.slice('/api/admin/cms/live'.length),req.postDataJSON(),u.search.slice(1));
+        return route.fulfill({status:r.status,json:await r.json()});
+      }
+      if(['/cd-screen.js','/cd-screen-editor.mjs'].includes(p))return route.fulfill({path:resolve('public','.'+p),contentType:'text/javascript'});
+      const data=await getCopy(p);
+      return route.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><script id="cd-screen-data" type="application/json">'+JSON.stringify(data)+'</script><script src="/cd-screen.js"></script><main style="padding:170px 20px"><p id="copy">비견 해석. '+phrase+' 다음 문장.</p><div data-user-content>'+phrase+'</div><input value="'+phrase+'"></main>'});
+    });
+    const frame=await workspace(page,root,entry);
+    const host=frame.locator('#cd-editor-host');
+    const click=name=>host.getByRole('button',{name,exact:true}).click();
+    await frame.locator('#copy').click();
+    assert.equal(await host.getByLabel('적용 범위').inputValue(),entry);
+    await host.getByLabel('수정할 문구').fill('내 기준으로 결정하는 힘이 있어요.');
+    assert.equal(await frame.locator('#copy').innerText(),'비견 해석. 내 기준으로 결정하는 힘이 있어요. 다음 문장.');
+    assert.equal(await frame.locator('[data-user-content]').innerText(),phrase);
+    assert.equal(await frame.locator('main input').inputValue(),phrase);
+    await click('적용');await click('발행하기');
+    await click('선택 항목 발행하기');
+    await host.getByText(/운영 반영 완료/).waitFor();
+    const guest=await ctx.newPage();
+    await guest.goto(root+entry);
+    assert.match(await guest.locator('#copy').innerText(),/내 기준으로/);
+    await click('전체 문구');
+    await host.getByLabel('문구 검색').fill('사주 라이트 궁합');
+    await host.locator('#cover .box').filter({hasText:'사주 라이트 궁합'}).first().waitFor();
+    assert.equal(await frame.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await mkdir('.tmp/screen-qa',{recursive:true});
+    await page.screenshot({path:'.tmp/screen-qa/all-copy.png'});
+    await host.locator('#cover .box button').first().click();
+    await host.getByText('보관함에서 다시 열 때 적용됩니다.').waitFor();
+  } finally {await browser.close();}
 });

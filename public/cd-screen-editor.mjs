@@ -21,6 +21,11 @@ input[type=checkbox]{min-height:22px;width:21px}
 #more{display:none}
 #extra{display:contents}
 #extra button,#extra select{min-height:44px}
+.filters{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:8px}
+.filters select{min-width:0;width:100%;text-overflow:ellipsis}
+#cover .box button{word-break:keep-all;overflow-wrap:anywhere;white-space:normal;text-align:left}
+#cover .box small{overflow-wrap:anywhere;margin-bottom:4px}
+#cover input[aria-label],#cover select{margin-bottom:8px}
 #hint{font-size:13px;color:#55627b}
 #focus{position:fixed;border:2px solid #b38a48;border-radius:6px;pointer-events:none}
 #tip{position:absolute;left:0;top:100%;background:#263557;color:white;font-size:13px;border-radius:8px;padding:5px 9px;width:max-content;max-width:min(80vw,370px)}
@@ -55,9 +60,13 @@ export async function openEditor(api) {
   const path='/api/admin/cms/live';
   const {locale,storage,sessionKey,keyFor,qa}=api;
   if (Boolean(qa)!==(url.pathname==='/admin/screen-qa/')) throw Error('연습 화면 주소를 확인해 주세요.');
-  const localKey=(qa?'cd-unsaved-qa:':'cd-unsaved:')+locale;
+  const localKey=(qa?'cd-unsaved-qa:':'cd-unsaved:')+api.operatorId+':'+locale;
   async function request(action='',body) {
     const target=new URL(path+action,location.origin);target.searchParams.set('locale',locale);
+    if(!qa && !action){
+      target.searchParams.set('page',url.pathname);
+      if(url.searchParams.has('cd-key'))target.searchParams.set('key',url.searchParams.get('cd-key'));
+    }
     if (qa) {
       if (body instanceof FormData) throw Error('연습 화면에서는 문구만 수정할 수 있어요.');
       target.searchParams.set('scope','qa');
@@ -67,6 +76,7 @@ export async function openEditor(api) {
     const opts={cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer'};
     if(body)Object.assign(opts,{method:'POST',headers:body instanceof FormData?{}:{'Content-Type':'application/json'},body:body instanceof FormData?body:JSON.stringify(body)});
     const r=await fetch(target,opts);
+    if(r.status===401||r.status===403)api.finish();
     if(!r.ok)throw Object.assign(new Error(r.status===409?'다른 탭에서 저장한 내용이 있어요.':r.status===400?'문구 길이와 링크, 가격 관련 표현을 확인해 주세요.':r.status===401?'다시 로그인해 주세요.':r.status===403?'이 작업을 할 권한이 없습니다.':'저장하지 못했습니다. 다시 시도해 주세요.'),{status:r.status});
     const data=await r.json();
     if ((data.scope==='qa')!==Boolean(qa)) throw Error('발행 대상이 달라 작업을 중단했어요.');
@@ -74,6 +84,14 @@ export async function openEditor(api) {
   }
   let state=await request();
   const registry=state.registry;
+  const pagePath=p=>p.replace(/^\/(?:ko|en|ja|zh|zh-cn|zh-tw|es|fr|vi|de|hi|ms|nl)(?=\/|$)/i,'').replace(/\/index\.html$/i,'').replace(/\/+$/,'')||'/';
+  const pageFor=f=>(f.pages||[f.page]).find(p=>p==='*'||pagePath(p)===pagePath(url.pathname)||
+    (pagePath(p)==='/ggulggul'&&pagePath(url.pathname)==='/static'));
+  const effective=(value,path)=>{
+    if(!value)return undefined;
+    const {perPage,inherit,...common}=value;
+    return perPage?.[path] || (inherit?undefined:common);
+  };
   let draft={...state.draft},dirty=false,saving=null,publishing=false,composing=false,timeout,selected,inline,frame;
   let edit=storage.read(sessionKey)!=='browse',historyView=null,redo=[],undo=[];
   storage.save(sessionKey,edit?'edit':'browse');
@@ -103,10 +121,18 @@ export async function openEditor(api) {
   const display=(key,v)=>v?.text??v?.src??(registry[key]?.type==='card' && v ? (v.hidden?'숨김':v.featured?'대표 상담':'노출')+' · 순서 '+(v.order+1) : base(key));
   const fields=()=>Object.fromEntries(Object.entries({...state.published,...draft}).filter(([,v])=>v!==null));
   function render(){
-    const next=historyView||fields();
+    const next={},literals={};
+    const source=historyView||fields();
+    for(const [key,info] of Object.entries(registry)){
+      const path=pageFor(info);
+      if(!path||info.archiveOnly)continue;
+      const value=effective(source[key],path);
+      if(value)next[key]=value;
+      if(info.literal)literals[key]={base:info.base,attr:info.attr,fragment:info.fragment};
+    }
     for(const key of Object.keys(state.published)) if(!next[key] && registry[key]?.type==='text')api.setDefault(key,base(key));
-    api.update(next);
-    if(frame)frame.contentWindow?.postMessage({type:'cd-preview',values:next},location.origin);
+    api.update(next,literals);
+    if(frame)frame.contentWindow?.postMessage({type:'cd-preview',values:next,literals},location.origin);
   }
   function closePanel() {
     inline?.remove();inline=null;selected=null;aside.hidden=outline.hidden=true;aside.replaceChildren();
@@ -143,6 +169,7 @@ export async function openEditor(api) {
     const box=dialog('다른 탭에서 저장한 내용이 있어요');
     box.append(make('p','두 내용을 비교하고 이어서 수정할 초안을 선택해 주세요.'));
     request().then(latest=>{
+      Object.assign(registry,latest.registry);
       const choices={};
       for(const key of new Set([...Object.keys(draft),...Object.keys(latest.draft),...Object.keys(state.draft)])) {
         if(!registry[key])continue;
@@ -179,12 +206,12 @@ export async function openEditor(api) {
       }).finally(()=>{saving=null;});
     return saving;
   }
-  function find(key) {return [...document.querySelectorAll(api.selector)].find(el=>keyFor(el)===key && el.getClientRects().length);}
-  function focus(el) {
+  function find(key) {return api.literalElement?.(key)||[...document.querySelectorAll(api.selector)].find(el=>keyFor(el)===key && el.getClientRects().length);}
+  function focus(el,key) {
     if(!el || !el.isConnected){outline.hidden=true;return;}
     const r=el.getBoundingClientRect();outline.hidden=false;
     Object.assign(outline.style,{top:r.top-3+'px',left:r.left-3+'px',width:r.width+6+'px',height:r.height+6+'px'});
-    tip.textContent='✎ '+registry[keyFor(el)]?.label;
+    tip.textContent='✎ '+registry[key||keyFor(el)]?.label;
   }
   function preview(width) {
     closePanel();dismiss();cover.hidden=false;
@@ -193,17 +220,23 @@ export async function openEditor(api) {
     frame.setAttribute('sandbox','allow-same-origin allow-scripts');frame.src=target.href;cover.append(frame);
   }
   window.addEventListener('message',e=>{if(e.origin===location.origin && e.source===frame?.contentWindow && e.data?.type==='cd-preview-ready')render();});
-  function textControls(key,el) {
+  function textControls(key,el,scope) {
     const info=registry[key];
     const area=make('textarea'),count=make('small'),tools=make('div','','row');
-    const value=()=>read(key) || {text:base(key)};
+    const value=()=>effective(read(key),scope)||{text:base(key)};
+    const editValue=(patch,coalesce=false)=>{
+      const next={...value(),...patch};
+      if(!scope)return change({[key]:next},coalesce);
+      const original=read(key)||{text:base(key),inherit:true};
+      change({[key]:{...original,perPage:{...original.perPage,[scope]:next}}},coalesce);
+    };
     area.value=value().text;area.maxLength=info.max||2000;area.setAttribute('aria-label','수정할 문구');
     let last=0;
     const update=source=>{
       const now=Date.now();if(inline && source!==inline)inline.value=source.value;
       if(source!==area)area.value=source.value;
       count.textContent=area.value.length+' / '+area.maxLength+'자';
-      change({[key]:{...value(),text:source.value}},now-last<700);last=now;
+      editValue({text:source.value},now-last<700);last=now;
     };
     const bind=input=>{
       input.addEventListener('compositionstart',()=>{composing=true;clearTimeout(timeout);});
@@ -212,17 +245,19 @@ export async function openEditor(api) {
     };
     bind(area);count.textContent=area.value.length+' / '+area.maxLength+'자';
     for (const [prop,label] of [['bold','굵게'],['accent','강조색']]) {
-      const b=button(label,()=>{change({[key]:{...value(),[prop]:!value()[prop]}});b.setAttribute('aria-pressed',String(!!value()[prop]));});
+      const b=button(label,()=>{editValue({[prop]:!value()[prop]});b.setAttribute('aria-pressed',String(!!value()[prop]));});
       b.setAttribute('aria-pressed',String(!!value()[prop]));tools.append(b);
     }
-    tools.append(select([['','기본 크기'],['small','작게'],['large','크게']],size=>change({[key]:{...value(),size}}),value().size),
-      select([['','기본 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']],align=>change({[key]:{...value(),align}}),value().align));
+    tools.append(select([['','기본 크기'],['small','작게'],['large','크게']],size=>editValue({size}),value().size),
+      select([['','기본 정렬'],['left','왼쪽'],['center','가운데'],['right','오른쪽']],align=>editValue({align}),value().align));
     const format=make('details');format.open=!matchMedia('(max-width:740px)').matches;
     format.append(make('summary','글자 모양과 링크 설정'),tools);
-    aside.append(area,count,format);
+    aside.append(area,count);
+    if(!info.literal&&!info.archiveOnly&&!key.startsWith('remedy.'))aside.append(format);
+    if(info.base.includes('{'))aside.append(make('small','중괄호 안의 자동 입력 항목은 그대로 두세요.'));
     if(!qa && !el?.closest('button,a,[role=button]')) {
       const link=make('input');link.placeholder='내부 링크 예) /features/';link.value=value().link||'';
-      link.onchange=()=>change({[key]:{...value(),link:link.value.trim()}});format.append(link);
+      link.onchange=()=>editValue({link:link.value.trim()});format.append(link);
     }
     if(el && !matchMedia('(max-width:740px)').matches && area.value.length<=56 && !area.value.includes('\n')) {
       const r=el.getBoundingClientRect();inline=make('input');inline.id='floating';inline.value=area.value;
@@ -297,7 +332,7 @@ export async function openEditor(api) {
     }
     draw();aside.append(make('p','끌어서 순서를 바꿀 수 있어요. 숨긴 카드도 기존 구매자의 보관함에 남아요.'),list);
   }
-  function choose(key,el=find(key)) {
+  function choose(key,el=find(key),scope,before=draft) {
     if (!registry[key])return;
     closePanel();selected=key;
     if(el && matchMedia('(max-width:740px)').matches) {
@@ -306,10 +341,24 @@ export async function openEditor(api) {
       const safeBottom=innerHeight*.53-30;
       if(r.bottom>safeBottom || r.top<safeTop)window.scrollBy({top:r.top-(safeTop+safeBottom-r.height)/2,behavior:'instant'});
     }
-    const info=registry[key],before=draft;
+    const info=registry[key];
     aside.hidden=false;aside.scrollTop=0;
+    const shared=info.type==='text'&&info.pages?.length>1;
+    if(shared&&scope===undefined)scope=pageFor(info)||info.page;
+    const reset=()=>{
+      if(!scope){api.setDefault(key,base(key));change({[key]:null});}
+      else {
+        const value=read(key);
+        if(value?.perPage?.[scope]){
+          const {perPage,...common}=value;
+          const rest={...perPage};delete rest[scope];
+          change({[key]:Object.keys(rest).length?{...common,perPage:rest}:common.inherit?null:common});
+        }
+      }
+      choose(key,el,scope);
+    };
     const actions=make('div','','row sticky');
-    actions.append(button('기본값 복원',()=>{api.setDefault(key,base(key));change({[key]:null});choose(key);}),
+    actions.append(button(scope?'공통값 사용':'기본값 복원',reset),
       button('변경 취소',()=>{draft=before;closePanel();mark();}),button('적용',async()=>{if(await save())closePanel();},'primary'));
     const heading=make('div','','row');
     heading.style.justifyContent='space-between';
@@ -317,69 +366,152 @@ export async function openEditor(api) {
     heading.append(caption,button('닫기',closePanel));
     aside.append(heading,make('small',info.pages?.length>1?'여러 화면에서 함께 사용하는 문구입니다.':info.type==='text'?'고치면 화면에서 바로 확인할 수 있어요.':''));
     if(matchMedia('(max-width:740px)').matches)heading.style.marginTop='0';
-    if(el)focus(el);
+    if(el)focus(el,key);
+    if(shared){
+      const options=info.pages.map(p=>[p,(p===pageFor(info)?'이 화면만 · ':'한 화면만 · ')+p]);
+      options.push(['','연결된 모든 화면 ('+info.pages.length+'곳)']);
+      const scopePicker=select(options,p=>{
+        // Moving the same unsaved edit between scopes must not leave a second edit behind.
+        const next=read(key);
+        const changed=!same(next,own(before,key)?before[key]:state.published[key]);
+        const typed=effective(next,scope);
+        if(changed&&typed){
+          draft=before;
+          const common=read(key)||{text:base(key),inherit:true};
+          change({[key]:p?{...common,perPage:{...common.perPage,[p]:typed}}:typed});
+        }
+        choose(key,el,p,before);
+      },scope);
+      scopePicker.setAttribute('aria-label','적용 범위');
+      aside.append(make('strong','적용 범위'),scopePicker);
+      if(!scope)aside.append(make('small','수정하면 개별 설정도 이 문구로 통일됩니다. '+info.pages.join(' · ')));
+    }
+    if(info.literal||info.archiveOnly)aside.append(make('small',info.archiveOnly?'보관함에서 다시 열 때 적용됩니다.':info.page));
     if(info.type==='text'){
       const current=make('details');current.open=!matchMedia('(max-width:740px)').matches;
-      current.append(make('summary','현재 발행 문구'),make('p',display(key,state.published[key])));
-      aside.append(current,make('strong','수정할 문구'));textControls(key,el);
+      current.append(make('summary','현재 발행 문구'),make('p',display(key,effective(state.published[key],scope))));
+      aside.append(current,make('strong','수정할 문구'));textControls(key,scope&&scope!==pageFor(info)?null:el,scope);
     } else if(info.type==='image') imageControls(key);else cardControls(key,el);
     const parent=el?.closest('[data-cd-card]');
     if(parent && parent!==el)aside.append(button('카드 순서와 노출 설정',()=>choose(keyFor(parent),parent)));
+    if(!el&&!qa&&!info.archiveOnly&&info.page!=='*'&&!pageFor(info)){
+      aside.append(button('해당 화면 열기',async()=>{
+        if(!await save())return;
+        const dest=new URL(scope||info.page,location.origin);
+        if(dest.origin!==location.origin)return;
+        dest.searchParams.set('cd-key',key);
+        location.assign(dest);
+      }));
+    }
     const panelBody=make('div','','panel-scroll');
     panelBody.append(...aside.childNodes);aside.append(panelBody,actions);
     const apply=actions.lastElementChild;
     apply.textContent='적용';
-    if(!el && info.type!=='card')say('이 항목이 표시되는 화면에서 미리보기를 확인하세요.');
+    if(!el && info.type!=='card')say('화면에 없는 문구도 여기에서 수정할 수 있어요.');
   }
   async function go(key) {
     const el=find(key);
     if(el){dismiss();el.scrollIntoView({block:'center'});choose(key,el);return;}
     const info=registry[key];
-    if (info.page===location.pathname || info.page==='*') {dismiss();choose(key);say('화면에서 내용을 열어 위치를 확인해 주세요.');return;}
+    if (info.type==='text' || pageFor(info)) {dismiss();choose(key);return;}
     if(!await save())return;
     const target=new URL(info.page,location.origin);
     if(target.origin!==location.origin)return;
     target.searchParams.set('edit','1');target.searchParams.set('cd-key',key);
     location.href=target;
   }
-  function search() {
-    const box=dialog('문구와 이미지 찾기'),input=make('input'),list=make('div');
-    input.placeholder='서비스명 또는 문구 검색';
-    box.append(input,list);input.focus();
-    function populate() {
-      list.replaceChildren();
-      const q=input.value.trim().toLowerCase();
-      const items=Object.entries(registry).filter(([k,info])=>
-        q?[info.label,info.serviceId,info.base,display(k,read(k)),info.page].join(' ').toLowerCase().includes(q)
-          : [info.page,...(info.pages||[])].includes(location.pathname));
-      list.append(make('small',items.length+'개 항목'));
-      let start=0;
-      function more(){
-        const batch=items.slice(start,start+40);start+=batch.length;
-        for(const [k,info] of batch){
-          const item=make('div','','box');
-          item.append(button(info.label,()=>go(k)),make('small',info.page+' · '+String(display(k,read(k))).slice(0,100)));list.append(item);
-        }
-        if(start<items.length){const b=button('더 보기',()=>{b.remove();more();});list.append(b);}
-      }
-      more();
+  // Diagnose visible gaps locally. Do not send unknown DOM text (it may be
+  // a personal result or a customer name) to the catalogue or to the server.
+  function inspectPage(){
+    const box=dialog('현재 화면의 미연결 문구');
+    const nodes=[];
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+      const el=walker.currentNode.parentElement;
+      if(!el||el.closest('#cd-editor-host,script,style,textarea,select,option,svg,code,pre,[contenteditable],[data-cd-copy],[data-cd-image],[data-user-content],[data-private],[data-price]'))continue;
+      if(!/[가-힣]{2}/.test(walker.currentNode.nodeValue)||api.literalKeys(el).length||!el.getClientRects().length)continue;
+      if(!nodes.includes(el))nodes.push(el);
     }
-    input.oninput=populate;populate();
+    box.append(make('p','편집 항목과 연결되지 않은 위치 '+nodes.length+'곳'),
+      make('small','개인별 결과와 가격 등 보호되는 항목이 포함될 수 있어요. 문구를 저장하지 않고 화면에서 위치만 보여 드려요.'));
+    nodes.forEach((el,i)=>{
+      const name=el.closest('button')?'버튼':el.closest('a')?'링크':el.closest('h1,h2,h3,h4')?'제목':'본문';
+      box.append(button((i+1)+'. '+name+' 위치 보기',()=>{
+        dismiss();el.scrollIntoView({block:'center'});focus(el);tip.textContent='미연결 · '+name;
+        el.animate([{outline:'3px solid #aa6818'},{outline:'3px solid transparent'}],{duration:2200});
+      }));
+    });
+  }
+  function search() {
+    const box=dialog('전체 문구'),input=make('input'),list=make('div');
+    input.placeholder='서비스명, 원문, 수정 문구 검색';
+    input.setAttribute('aria-label','문구 검색');
+    const group=select([['','전체 분류'],['here','현재 화면'],['results','결과 해석'],['ui','화면 문구'],['shared','공통 문구'],['pending','발행 대기']],()=>populate());
+    group.setAttribute('aria-label','문구 분류');
+    const service=select([['','전체 서비스']],()=>populate());
+    service.setAttribute('aria-label','서비스 선택');
+    const filters=make('div','','filters');
+    filters.append(service,group);
+    if(!qa)box.append(filters);
+    box.append(input);
+    if(!qa)box.append(button('현재 화면 미연결 문구 확인',inspectPage));
+    box.append(list);input.focus();
+    let seq=0,timer;
+    async function populate(offset=0){
+      const token=++seq;
+      if(!offset)list.replaceChildren(make('small','문구를 찾고 있어요.'));
+      const q=input.value.trim();
+      try{
+        const result=qa?{registry:Object.fromEntries(Object.entries(registry).filter(([k,f])=>
+          [f.label,f.base,read(k)?.text].some(v=>v?.includes(q))))}:
+          await request('/catalog?'+new URLSearchParams({q,group:group.value,service:service.value,page:url.pathname,offset}));
+        if(token!==seq||!box.isConnected)return;
+        if(result.services&&service.options.length===1){
+          for(const {id,label,count} of result.services)service.add(new Option(label+' · '+id+' ('+count+')',id));
+        }
+        const rows=Object.entries(result.registry);
+        Object.assign(registry,result.registry);
+        const count=result.count??rows.length;
+        if(!offset)list.replaceChildren(make('small',count?count.toLocaleString('ko-KR')+'개 항목':'검색 결과가 없어요. 분류를 바꾸거나 단어를 줄여 보세요.'));
+        for(const [key,info] of rows){
+          const item=make('div','','box');
+          const where=info.archiveOnly?'보관함':info.page==='*'?'공통':info.page;
+          const target=pageFor(info)||info.page;
+          item.append(make('small',info.label+' · '+where+(info.pages?.length>1?' 외 '+(info.pages.length-1)+'곳':'')),
+            button(String(display(key,effective(read(key),target))).slice(0,130),()=>go(key)));
+          list.append(item);
+        }
+        if(offset+rows.length<count){
+          const next=button('더 보기',()=>{next.remove();void populate(offset+rows.length);});
+          list.append(next);
+        }
+      }catch(e){if(token===seq)list.replaceChildren(make('p',e.message),button('다시 찾기',()=>populate()));}
+    }
+    input.oninput=()=>{seq++;list.replaceChildren(make('small','문구를 찾고 있어요.'));clearTimeout(timer);timer=setTimeout(()=>populate(),200);};
+    void populate();
+  }
+  function changedPages(k,before,after){
+    const f=registry[k];
+    return (f.pages||[f.page]).filter(p=>!same(effective(before,p),effective(after,p)));
   }
   async function verify(version,keys) {
-    const pages=[...new Set(keys.flatMap(k=>registry[k].pages||[registry[k].page]))].filter(p=>p!=='*');
+    const pages=[...new Set(keys.filter(k=>!registry[k].archiveOnly).flatMap(k=>registry[k].pages||[registry[k].page]))].filter(p=>p!=='*');
     if(!pages.length)pages.push(location.pathname);
-    const end=Date.now()+5000;
+    const end=Date.now()+Math.min(30000,5000+pages.length*250);
     while(Date.now()<end) {
       try {
         for (let i=0;i<pages.length;i+=5) await Promise.all(pages.slice(i,i+5).map(async p=>{
           const r=await fetch(api.endpoint(p),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(2500)});
           const data=await r.json();
           if(!r.ok || data.release!==version || (data.scope==='qa')!==Boolean(qa))throw Error();
-          for(const k of keys.filter(k=>[registry[k].page,...(registry[k].pages||[])].includes(p))) {
-            if(!same(data.entries[k],state.published[k]))throw Error();
+          for(const k of keys.filter(k=>!registry[k].archiveOnly&&(registry[k].page==='*'||[registry[k].page,...(registry[k].pages||[])].includes(p)))) {
+            if(!same(data.entries[k],effective(state.published[k],p)))throw Error();
           }
         }));
+        if(keys.some(k=>registry[k].archiveOnly)){
+          const snapshot=await request('/version?version='+version);
+          for(const k of keys.filter(k=>registry[k].archiveOnly))if(!same(snapshot.published[k],state.published[k]))throw Error();
+        }
         // Check the anonymous Pages response as well as the Worker API.
         const target=locale==='ko'?pages[0]:'/'+(locale==='zh-cn'?'zh':locale)+pages[0];
         const response=await fetch(target,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(3200)});
@@ -391,7 +523,10 @@ export async function openEditor(api) {
         if(qa && (new URL(response.url).pathname!==url.pathname || !response.headers.get('X-Robots-Tag')?.includes('noindex')))throw Error();
         for(const k of keys) {
           const el=template.content.querySelector('[data-cd-copy="'+CSS.escape(k)+'"]');
-          const text=state.published[k]?.text;
+          const expected=effective(state.published[k],pages[0]);
+          const text=expected?.text;
+          const f=registry[k];
+          if(!f.archiveOnly&&(f.pages||[f.page]).includes(pages[0])&&!same(delivered.entries?.[k],expected))throw Error();
           if(qa && (!el || el.textContent!==(text??base(k))))throw Error();
           if(locale==='ko' && el && text!==undefined && el.textContent!==text)throw Error();
         }
@@ -404,7 +539,7 @@ export async function openEditor(api) {
     if(!await save())return;
     let snapshot;
     if(version!==undefined) {
-      try { snapshot=(await request('/version?version='+version)).published; }
+      try { const old=await request('/version?version='+version);Object.assign(registry,old.registry);snapshot=old.published; }
       catch(e){say(e.message);return;}
     }
     const keys=snapshot?[...new Set([...Object.keys(snapshot),...Object.keys(state.published)])].filter(k=>!same(snapshot[k],state.published[k])):Object.keys(draft);
@@ -414,7 +549,7 @@ export async function openEditor(api) {
     const chosen=new Set(keys),summary=make('strong'),list=make('div'),note=make('input');
     note.placeholder='발행 메모 (선택)';note.maxLength=300;
     function describe(){
-      const pages=new Set([...chosen].flatMap(k=>registry[k].pages||[registry[k].page]));
+      const pages=new Set([...chosen].flatMap(k=>changedPages(k,state.published[k],(snapshot||draft)[k])));
       summary.textContent='선택한 항목 '+chosen.size+'개 · 영향받는 페이지 '+pages.size+'개';
     }
     describe();box.append(summary,list);
@@ -424,7 +559,12 @@ export async function openEditor(api) {
       check.onchange=()=>{if(check.checked)chosen.add(k);else chosen.delete(k);describe();};
       const info=registry[k],v=snapshot?snapshot[k]:draft[k];
       label.append(check,make('strong',info.label+(info.pages?.length>1?' · 공통 문구':'')));
-      row.append(label,make('small',[info.serviceId,info.page].filter(Boolean).join(' · ')),make('del',display(k,state.published[k])),make('ins',display(k,v)));
+      row.append(label);
+      const affected=changedPages(k,state.published[k],v);
+      for(const p of affected){
+        row.append(make('small',info.archiveOnly?'기존 보관함 결과':p),make('del',display(k,effective(state.published[k],p))),make('ins',display(k,effective(v,p))));
+      }
+      if(!affected.length)row.append(make('small','적용 범위 설정 변경'));
       if(v?.text?.length>Math.min(36,info.max*.85))row.append(make('small','모바일 줄바꿈을 확인해 주세요.'));
       if(v?.src){const img=make('img');img.src=v.src;img.alt=v.alt;row.append(img);}
       list.append(row);
@@ -451,7 +591,7 @@ export async function openEditor(api) {
       if(item.release===state.release)row.append(button(qa?'연습 화면 반영 다시 확인':'운영 반영 다시 확인',()=>verify(item.release,item.keys.filter(k=>registry[k]))));
       else row.append(button('현재 버전과 비교·복원',()=>changes(item.release)));
       row.append(button('이 버전 미리보기',async()=>{
-        try {const data=await request('/version?version='+item.release);dismiss();historyView=data.published;render();say(item.release+'판 미리보기 · ESC로 돌아가기');}
+        try {const data=await request('/version?version='+item.release);Object.assign(registry,data.registry);dismiss();historyView=data.published;render();say(item.release+'판 미리보기 · ESC로 돌아가기');}
         catch(e){say(e.message);}
       }));
       box.append(row);
@@ -466,25 +606,28 @@ export async function openEditor(api) {
     if(width>=320&&width<=1920)preview(width);else widths.value='';
   });
   widths.setAttribute('aria-label','미리보기 너비');
-  const exit=async()=>{if(await save())api.finish();};
+  const exit=async()=>{
+    if(publishing)return;
+    if(await save() || confirm('저장하지 못한 변경이 있어요. 그래도 편집을 종료할까요?'))api.finish();
+  };
   const extra=make('div');extra.id='extra';
   const more=button('도구',()=>{extra.classList.toggle('open');more.setAttribute('aria-expanded',String(extra.classList.contains('open')));});
   more.id='more';more.setAttribute('aria-expanded','false');
   function hideTools(){extra.classList.remove('open');more.setAttribute('aria-expanded','false');}
-  extra.append(widths,button('실행 취소',()=>move(undo,redo)),button('다시 실행',()=>move(redo,undo)),button('검색',search),button('변경 내역',()=>changes()),button('발행 기록',historyList),
-    button('미리보기',()=>{if(frame){dismiss();widths.value='';}else preview(innerWidth);}),button('편집 종료',exit));
+  extra.append(widths,button('실행 취소',()=>move(undo,redo)),button('다시 실행',()=>move(redo,undo)),button('임시 저장',async()=>{if(await save())say('임시 저장 완료');}),button('변경 내역',()=>changes()),button('발행 기록',historyList),
+    button('미리보기',()=>{if(frame){dismiss();widths.value='';}else preview(innerWidth);}));
   extra.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')hideTools();});
   extra.addEventListener('change',hideTools);
   shadow.addEventListener('pointerdown',e=>{if(!extra.contains(e.target)&&e.target!==more)hideTools();});
-  nav.append(mode,extra,status,button('임시 저장',async()=>{if(await save())say('임시 저장 완료');}),button('발행하기',()=>changes(),'primary'),more);
+  nav.append(mode,button('전체 문구',search),extra,status,button('발행하기',()=>changes(),'primary'),more,button('편집 종료',exit));
   new ResizeObserver(()=>{host.style.setProperty('--bar',nav.offsetHeight+'px');document.documentElement.style.scrollPaddingTop=nav.offsetHeight+16+'px';}).observe(nav);
   visualViewport?.addEventListener('resize',()=>host.style.setProperty('--keyboard',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px'));
   const outside=e=>e.target!==host && !e.composedPath().includes(host);
   const editable=e=>e.target.closest?.(api.selector);
   window.addEventListener('pointerover',e=>{
-    if(edit && outside(e) && !selected) {const el=editable(e);focus(registry[el && keyFor(el)]?el:null);}
+    if(edit && outside(e) && !selected) {const el=editable(e),literal=api.literalKeys?.(e.target)?.[0];focus(literal?e.target:registry[el && keyFor(el)]?el:null,literal);}
   },true);
-  window.addEventListener('scroll',()=>{if(selected){const el=find(selected);focus(el);if(inline && el){const r=el.getBoundingClientRect();inline.style.top=r.top+'px';inline.hidden=r.top<nav.offsetHeight;}}else outline.hidden=true;},true);
+  window.addEventListener('scroll',()=>{if(selected){const el=find(selected);focus(el,selected);if(inline && el){const r=el.getBoundingClientRect();inline.style.top=r.top+'px';inline.hidden=r.top<nav.offsetHeight;}}else outline.hidden=true;},true);
   window.addEventListener('click',e=>{
     if(!outside(e))return;hideTools();
     const el=editable(e);
@@ -496,7 +639,15 @@ export async function openEditor(api) {
       return;
     }
     e.preventDefault();e.stopImmediatePropagation();
-    if(el && registry[keyFor(el)])choose(keyFor(el),el);else closePanel();
+    const hits=api.literalKeys?.(e.target)||[];
+    if(el && registry[keyFor(el)] && !el.dataset.cdCard)choose(keyFor(el),el);
+    else if(hits.length===1)choose(hits[0],e.target);
+    else if(hits.length>1){
+      const box=dialog('수정할 문구 선택');
+      for(const k of hits)box.append(button(registry[k].label+' · '+base(k).slice(0,60),()=>{dismiss();choose(k,e.target);}));
+    }
+    else if(el && registry[keyFor(el)])choose(keyFor(el),el);
+    else {closePanel();say('선택할 수 없는 영역이에요. 전체 문구에서 찾아보세요.');}
   },true);
   window.addEventListener('keydown',e=>{
     if(e.isComposing||composing)return;
@@ -508,11 +659,17 @@ export async function openEditor(api) {
   window.addEventListener('beforeunload',e=>{if(dirty||saving||publishing){e.preventDefault();e.returnValue='';}});
   try {
     const pending=JSON.parse(storage.read(localKey));
-    if(pending){draft=pending.draft;dirty=true;if(pending.revision===state.revision)mark();else conflict();}
+    if(pending){
+      for(const key of Object.keys(pending.draft))if(!registry[key]&&!qa){
+        const result=await request('/catalog?'+new URLSearchParams({q:key}));
+        if(result.registry[key])registry[key]=result.registry[key];
+      }
+      draft=Object.fromEntries(Object.entries(pending.draft).filter(([key])=>own(registry,key)));dirty=true;if(pending.revision===state.revision)mark();else conflict();}
   } catch {storage.save(localKey,null);}
   render();say(dirty?'저장 중':Object.keys(draft).length?'임시 저장 완료':edit?'수정할 글이나 그림을 선택하세요.':'메뉴를 열고 편집 모드로 돌아오세요.');
   const target=url.searchParams.get('cd-key');
   if(url.searchParams.get('edit')==='history')historyList();
+  if(!qa&&url.searchParams.get('edit')==='catalog')search();
   if(target && registry[target])setTimeout(()=>{const el=find(target);if(el)el.scrollIntoView({block:'center'});choose(target,el);},350);
   return {blocked};
 }
