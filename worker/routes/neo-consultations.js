@@ -1,12 +1,13 @@
 import { NEO_EMAIL_SALE_ENABLED, neoUnitPrice } from '../../lib/neo-consultation/contract.js';
 
 import { AI_LOCALE_HEADER } from '../../lib/i18n/ai-locale.js';
+import { readBoundedText } from '../lib/request-body.js';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 export const neoUnavailable = () => json({ code: 'PRODUCT_SALE_DISABLED', message: '상담을 준비하고 있어요. 아직 결제와 접수는 진행되지 않아요.' }, 503);
 
 // service/userId/admin은 서버에서만 주입한다. URL·body·환경값으로 mock을 켜지 않는다.
-export async function handleNeoConsultations(request, { service, userId, admin, checkout, confirm } = {}) {
+export async function handleNeoConsultations(request, { service, userId, admin, checkout, confirm, review } = {}) {
   const url = new URL(request.url);
   const adminRoute = url.pathname.startsWith('/api/admin/neo-consultations');
   const prefix = adminRoute ? '/api/admin/neo-consultations' : '/api/neo-consultations';
@@ -14,14 +15,18 @@ export async function handleNeoConsultations(request, { service, userId, admin, 
   if (!adminRoute && request.method === 'GET' && parts[0] === 'status') return json({ enabled: NEO_EMAIL_SALE_ENABLED, unitKRW: neoUnitPrice() });
   if (!service) return neoUnavailable();
   if (adminRoute ? !admin?.id : !userId) return json({ code: 'UNAUTHORIZED', message: '로그인이 필요합니다.' }, 401);
+  const [id, action] = parts;
+  const approved = adminRoute && parts.length === 2 && request.method === 'POST' &&
+    ['send-approved-pdf','confirm-approved-pdf'].includes(action);
   try {
     let body = {};
     if (request.method !== 'GET') {
-      const text = await request.text();
-      if (text.length > 350000) return json({ code: 'BODY_TOO_LARGE', message: '입력 내용이 너무 깁니다.' }, 413);
+      // 20 MiB PDF after base64 plus message. All other routes retain the original cap.
+      const upload = approved && action === 'send-approved-pdf';
+      const text = upload ? await readBoundedText(request, 28 * 1024 * 1024) : await request.text();
+      if (!upload && text.length > 350000) return json({ code: 'BODY_TOO_LARGE', message: '입력 내용이 너무 깁니다.' }, 413);
       try { body = JSON.parse(text || '{}'); } catch { return json({ code: 'INVALID_JSON', message: '입력 내용을 확인해 주세요.' }, 400); }
     }
-    const [id, action] = parts;
     let order;
     if (request.method === 'GET') {
       if (!id) return json({ orders: adminRoute ? await service.adminList(admin) : await service.list(userId) });
@@ -29,7 +34,12 @@ export async function handleNeoConsultations(request, { service, userId, admin, 
     }
     if (request.method !== 'POST') return json({ code: 'METHOD_NOT_ALLOWED' }, 405);
     if (adminRoute) {
-      if (action === 'complete-manual-delivery') order = await service.completeManualDelivery(admin,id,body.version,body.confirmed === true);
+      if (review && parts.length === 2 && ['prepare-review','write-review','audit-review'].includes(action)) {
+        return json(await review(await service.adminGet(admin,id),action,body));
+      }
+      if (approved && action === 'send-approved-pdf') order = await service.sendApprovedPdf(admin,id,body);
+      else if (approved && action === 'confirm-approved-pdf') order = await service.confirmApprovedPdf(admin,id);
+      else if (action === 'complete-manual-delivery') order = await service.completeManualDelivery(admin,id,body.version,body.confirmed === true);
       else if (action === 'answer') order = await service.editAnswer(admin,id,body.questionId,body.answer,body.version);
       else if (action === 'review') order = await service.review(admin,id,body.questionId,body.version,body.combinedReadingConfirmed === true,body.chartReadingConfirmed === true);
       else if (action === 'correction') order = await service.requestCorrection(admin,id,body.questionId,body.message,body.version);
@@ -50,6 +60,10 @@ export async function handleNeoConsultations(request, { service, userId, admin, 
     }
     return json({ order });
   } catch (error) {
+    if (approved) {
+      if (error?.code === 'REQUEST_BODY_TOO_LARGE') return json({code:'BODY_TOO_LARGE',message:'PDF 용량은 20MB 이내여야 합니다.'},413);
+      if (!error?.safeDeliveryError) return json({code:'CHECK_DELIVERY',message:'발송 상태를 확인하지 못했습니다. 재발송하지 말고 최신 주문과 메일 내역을 확인해 주세요.'},503);
+    }
     return json({ code: error.code || 'NEO_REQUEST_FAILED', message: error.code ? error.message : '처리하지 못했어요. 같은 주문에서 다시 확인해 주세요.' }, error.status || 500);
   }
 }
@@ -89,6 +103,14 @@ export async function handleNeoRuntimeRequest(request, env, admin) {
   }
   const {service,repository,paymentCall} = createNeoRuntime(env,request);
   return handleNeoConsultations(request,{service,userId,admin,
+    review:async (order,action,body) => {
+      const {reviewRequest}=await import('../neo-consultation/review.js');
+      const {prepare}=await import('../neo-consultation/prepare-briefing.js');
+      return reviewRequest(order,action,body,{prepare,complete:async (prompt,options)=>{
+        const {callGeminiText}=await import('../lib/gemini.js');
+        return callGeminiText(env,prompt,options);
+      }});
+    },
     checkout:async (owner,id) => {
       const order = await service.get(owner,id);
       if (!['pending','payment_failed'].includes(order.state) || order.payment?.blocked || order.cancellationRequestedAt) throw Object.assign(new Error('현재 주문은 결제할 수 없습니다.'),{code:'ORDER_LOCKED',status:409});

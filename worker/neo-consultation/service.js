@@ -1,6 +1,7 @@
 import { NEO_POLICY_VERSION } from '../../lib/neo-consultation/policy.js';
 import { NEO_EMAIL_FEATURE, NEO_LIMITS, NEO_PRICING_VERSION, neoError, neoUnitPrice, neoTotal, neoQuoteItems, neoQuestionPrice, neoReadingMode, neoChartReading, neoCombinedMode, neoReviewReady, validateNeoInput } from '../../lib/neo-consultation/contract.js';
 import { buildNeoEmail } from './mail.js';
+import { approvedPdfMethods, pendingPdf } from './approved-delivery.js';
 
 const copy = value => structuredClone(value);
 const fail = (code, message, status = 409) => { throw neoError(code, message, status); };
@@ -14,6 +15,7 @@ const publicRow = row => {
   const result = copy(row);
   delete result.userId;
   delete result.mailJobs;
+  delete result.deliveryAttempt;
   delete result.checkout;
   result.deliveryStatus = Object.fromEntries(['receipt','answer'].map(kind => [kind, row.mailJobs.filter(job => job.kind === kind).at(-1)?.state || 'none']));
   result.questions = result.questions.map(q => ({ id: q.id, text: q.text, readingMode: neoReadingMode(q), chartReading: neoChartReading(q), correction: q.correction || '', state: q.correction ? 'correction' : q.review ? 'reviewed' : 'received' }));
@@ -25,7 +27,7 @@ const publicRow = row => {
 };
 
 /** 외부 효과는 어댑터로 주입하고 결제 확정과 메일 발송을 분리한다. */
-export function createNeoService({ repository, payments, sendMail, operatorEmail, reserveCapacity = async () => {}, now = () => new Date().toISOString(), id = () => crypto.randomUUID(), sendTimeoutMs = 8000 }) {
+export function createNeoService({ repository, payments, sendMail, operatorEmail, approvedTransport, reserveCapacity = async () => {}, now = () => new Date().toISOString(), id = () => crypto.randomUUID(), sendTimeoutMs = 8000 }) {
   async function read(orderId) {
     const row = await repository.get(orderId);
     if (!row) fail('NOT_FOUND', '상담을 찾지 못했어요.', 404);
@@ -64,9 +66,12 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
     return row;
   }
   return {
+    ...approvedPdfMethods({read,save,payments,now,transport:approvedTransport}),
     async maintenance(orderId) {
       const row=await syncPayment(await read(orderId));
-      return save({...row,maintenanceAt:now()},row.version);
+      const at=now();
+      await repository.touchMaintenance?.(row.id,row.version,at);
+      return {...row,maintenanceAt:at};
     },
     async purgeExpiredContent(orderId) {
       const row = await read(orderId);
@@ -78,6 +83,7 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
       row.questions=row.questions.map(q => ({id:q.id,text:'',readingMode:neoReadingMode(q),chartReading:neoChartReading(q),answerVersion:q.answerVersion,review:q.review}));
       if (row.quote) row.quote.questions=row.quote.questions.map(q=>({id:q.id}));
       row.deliveries=[];
+      delete row.deliveryAttempt;
       row.mailJobs=row.mailJobs.map(({snapshot,...job})=>({...job,state:['pending','retry'].includes(job.state)?'expired':job.state}));
       row.contentDeletedAt=now();
       await save(row,row.version);
@@ -149,6 +155,7 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
       if (row.cancellationRequestedAt) return publicRow(row);
       requirePaid(row);
       if (row.manualDelivery) fail('DELIVERY_CHECK_REQUIRED', '답변 이메일 발송이 기록된 주문입니다. 회사 이메일로 문의해 주세요.');
+      if (pendingPdf(row)) fail('DELIVERY_CHECK_REQUIRED','발송 여부 확인이 필요합니다. 회사 이메일로 취소·환불을 요청해 주세요.');
       if (row.mailJobs.some(j => j.kind === 'answer' && ['sending','unknown','sent'].includes(j.state)))
         fail('DELIVERY_CHECK_REQUIRED','발송 여부 확인이 필요합니다. 회사 이메일로 취소·환불을 요청해 주세요.');
       row.cancellationRequestedAt = now();
@@ -169,6 +176,9 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
       if (row.deliveryMode !== 'manual_email') fail('LEGACY_DELIVERY', '기존 주문의 발송 절차를 이용해 주세요.');
       if (row.manualDelivery) return row;
       if (confirmed !== true || row.questions.some(q => q.correction)) fail('DELIVERY_CONFIRMATION_REQUIRED', '질문 정정을 마치고, 모든 선택 풀이의 검수와 실제 이메일 발송을 확인해 주세요.');
+      if (row.deliveryAttempt?.state === 'sending' && Date.parse(now())-Date.parse(row.deliveryAttempt.startedAt)<15*60000)
+        fail('DELIVERY_IN_PROGRESS','메일 전송 중입니다. 완료 후 확인해 주세요.');
+      if (row.deliveryAttempt) row.deliveryAttempt.state='sent';
       row.manualDelivery = { by: admin.id, sentAt: now() };
       row.state = 'sent';
       row.contentDeleteAfter = new Date(Date.parse(now()) + 7 * 86400000).toISOString();
@@ -191,6 +201,7 @@ export function createNeoService({ repository, payments, sendMail, operatorEmail
       const row = await syncPayment(await read(orderId));
       requirePaid(row); assertVersion(row, version);
       if (row.manualDelivery) fail('ORDER_LOCKED', '이메일 전달을 완료한 주문의 질문은 변경할 수 없어요.');
+      if (pendingPdf(row)) fail('DELIVERY_PENDING','발송 결과를 먼저 확인해 주세요.');
       if (row.mailJobs.some(j => j.kind === 'answer' && ['pending','retry','sending','unknown'].includes(j.state))) fail('DELIVERY_PENDING', '발송 결과를 먼저 확인해 주세요.');
       if (!String(message || '').trim() || message.length > 1000) fail('CORRECTION_REQUIRED', '정정할 내용을 1,000자 이내로 알려 주세요.');
       const q = question(row, questionId);

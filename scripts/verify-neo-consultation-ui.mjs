@@ -12,6 +12,54 @@ import { NEO_EMAIL_PORTRAIT } from '../lib/neo-consultation/contract.js';
 const root = process.cwd(), out = resolve(root,'build-cache/neo-consultation-ui');
 await mkdir(out,{recursive:true});
 const mock = createNeoMock();
+const approved = process.argv.includes('--approved');
+const instruction = '메일 본문만 마지막에 일정 확인을 권해 주세요.';
+const original = '가상 주문을 위한 AI 상담 안내입니다.';
+const revised = original+' 결정 전, 일정을 다시 확인해 주세요.';
+const sent = [];
+let confirmations = 0, audits = 0, writes = 0;
+const admin = {id:'mock-neo-admin'};
+const service = {...mock.service};
+let review;
+if (approved) {
+  const { prepare } = await import('./neo-briefing.mjs');
+  const { reviewRequest } = await import('../worker/neo-consultation/review.js');
+  const { createNeoService } = await import('../worker/neo-consultation/service.js');
+  const { approvedPdfTransport } = await import('../worker/neo-consultation/approved-delivery.js');
+  // Keep the real claim, provider response validation and completion paths.
+  // Inject only the provider boundaries and use the same in-memory order and payment.
+  const transport = approvedPdfTransport({RESEND_API_KEY:'mock-key'},async (_,message)=>{
+    sent.push(message);
+    return {ok:true,data:{id:'mock-confirmed'}};
+  },async (url,options)=>{
+    confirmations++;
+    assert.equal(options.method,'GET');
+    assert.ok(url.endsWith('/mock-confirmed'));
+    return Response.json({id:'mock-confirmed',to:['browser@example.invalid'],last_event:'sent'});
+  });
+  const delivery = createNeoService({repository:mock.repository,payments:mock.payments,approvedTransport:transport});
+  service.sendApprovedPdf = delivery.sendApprovedPdf;
+  service.confirmApprovedPdf = delivery.confirmApprovedPdf;
+  review = (order,action,body)=>reviewRequest(order,action,body,{prepare,complete:async prompt=>{
+    const data=JSON.parse(prompt);
+    const changed=data.instructions.includes(instruction);
+    const output={issues:[],changes:changed?[{instruction,applied:true,detail:'메일 끝에 일정 확인을 권했습니다.'}]:[]};
+    if (data.candidate) {
+      audits++;
+      assert.equal(data.candidate.email,changed?revised:original);
+    } else {
+      writes++;
+      if (changed) assert.equal(data.previous.email,original);
+      output.draft={pillars:data.facts.pillars,subject:'가상 주문의 전략 편지',email:changed?revised:original,
+        pages:data.sections.map((section,i)=>({
+          title:'어떤 조건이라면 마음을 정하시겠어요?',
+          paragraphs:Array.from({length:5},(_,n)=>section+' 모의 원고 '+(data.chapterStart+i)+'-'+n+' '+
+            '계약 조건이 바뀔 수 있으니 실제 일정을 확인하세요. '.repeat(data.chapterStart+i===1?2:5)),
+        }))};
+    }
+    return {ok:true,text:JSON.stringify(output)};
+  }});
+}
 let createRequests = 0;
 const tokens = await readFile(resolve(root,'styles/theme-tokens.css'),'utf8');
 const shims = {
@@ -21,7 +69,8 @@ const shims = {
   '@/app/_lib/auth-client': 'export const authFetch=(path,options)=>fetch(path,options);',
   './checkout': 'export const openNeoCheckout=()=>{throw new Error("REAL_CHECKOUT_BLOCKED_IN_MOCK")};',
   '@/lib/site-policy-config': 'export const SUPPORT_EMAIL="operator@example.invalid";export const SUPPORT_MAILTO="mailto:operator@example.invalid";',
-  '../_lib/admin-api': 'export async function adminFetch(path,options){const r=await fetch(path,options);const b=await r.json();if(!r.ok)throw new Error(b.message);return b}',
+  // Keep the real adminFetch serializer and pin its endpoint to the local mock.
+  '../../_lib/api-config': 'export const getApiBaseUrl=()=>location.origin;',
 };
 await build({
   stdin:{ contents:'import React from "react";import{createRoot}from"react-dom/client";import Customer from "./app/neo-consultation/NeoConsultationClient";import Admin from "./app/admin/neo-consultations/page";createRoot(document.getElementById("root")).render(location.pathname.startsWith("/admin")?<Admin/>:<Customer/>);', resolveDir:root, loader:'tsx'},
@@ -39,6 +88,10 @@ const server = createServer(async(req,res)=>{
   try {
     const origin='http://127.0.0.1:'+server.address().port;
     const path=new URL(req.url,origin).pathname;
+    if(path==='/images/master-profiles/neo-strategy-portrait.webp'||path==='/assets/fonts/heukwol/NotoSansKR-report.ttf'){
+      res.setHeader('content-type',path.endsWith('.ttf')?'font/ttf':'image/webp');
+      res.end(await readFile(resolve(root,'public',path.slice(1))));return;
+    }
     if(path==='/js/birth-place-groups.js'){res.setHeader('content-type','text/javascript');res.end(await readFile(resolve(root,'public',path.slice(1))));return;}
     if(path==="/images/home/illustrated/neo-human-240.webp" || path==="/images/consultation-rooms/neo-decision.webp" || /^\/assets\/yeongnyangi\/scenes\/(love|work-400|wealth-400|self-400)\.webp$/.test(path) || /^\/images\/home-questions\/(marriage|reunion)-400\.webp$/.test(path) || /^\/images\/neo-consultation\/moonlit-letter-(640|1280)\.webp$/.test(path) || path===NEO_EMAIL_PORTRAIT || /^\/images\/service-introductions\/neo-consultation(?:-(?:320|640|960))?\.webp$/.test(path)){res.setHeader('content-type','image/webp');res.end(await readFile(resolve(root,'public',path.slice(1))));return;}
     if(path==='/images/home/illustrated/moon-floral-light-480.webp'){
@@ -56,7 +109,8 @@ const server = createServer(async(req,res)=>{
       if(path==='/api/neo-consultations' && req.method==='POST') createRequests++;
       const chunks=[];for await(const chunk of req)chunks.push(chunk);
       const response=await handleNeoConsultations(new Request(origin+req.url,{method:req.method,...(req.method!=='GET'?{body:Buffer.concat(chunks).toString()}: {})}),
-        {service:mock.service,userId:'mock-browser-owner',admin:path.startsWith('/api/admin/')?{id:'mock-neo-admin'}:undefined});
+        {service,review,userId:'mock-browser-owner',admin:path.startsWith('/api/admin/')?admin:undefined});
+      if(approved && !response.ok)console.error('[neo-ui]',path,response.status,(await response.clone().json()).code);
       res.statusCode=response.status;res.setHeader('content-type','application/json');res.end(await response.text());return;
     }
     if(path==='/app.js'||path==='/app.css'){res.setHeader('content-type',path.endsWith('css')?'text/css':'text/javascript');res.end(await readFile(resolve(out,path.slice(1))));return;}
@@ -196,8 +250,80 @@ try {
   assert.match(mock.mails[0].message.text,/2022년 봄/);
   assert.match(mock.mails[0].message.text,/서른 살 무렵/);
   assert.match(mock.mails[0].message.text,/사주 \+ 자미두수/);
-  await page.getByRole('checkbox',{name:/모든 질문과 선택한/}).check();
-  await page.getByRole('button',{name:'이메일 발송 완료 기록하기'}).click();
+  if(approved){
+    const panel=page.getByRole('region',{name:'네오 상담 검수'});
+    const button=name=>panel.getByRole('button',{name,exact:true});
+    const approve=button('승인하고 이메일 보내기');
+    const link=panel.getByRole('link',{name:/전략 브리핑 PDF 열기/});
+    const noSavedContent=async()=>{
+      const [row]=await mock.repository.list();
+      const stored=JSON.stringify(row);
+      for(const marker of [original,instruction,'가상 주문의 전략 편지','모의 원고','JVBERi0'])assert.ok(!stored.includes(marker));
+      assert.ok(row.questions.every(q=>!q.answer));
+      return row;
+    };
+    await expect(panel.getByText(original,{exact:true})).toBeVisible({timeout:100000});
+    await expect(approve).toBeEnabled();
+    await expect(link).toHaveAttribute('href',/^blob:/);
+    const initial=await link.getAttribute('href');
+    await button('보류').click();
+    await expect(approve).toHaveCount(0);
+    await expect(panel.getByLabel(/수정 지시/)).toBeDisabled();
+    assert.equal(sent.length,0);
+    await button('검수 재개').click();
+    await panel.getByLabel(/수정 지시/).fill(instruction);
+    await expect(approve).toBeDisabled();
+    const initialAudits=audits, initialWrites=writes;
+    await button('수정 후 다시 검수').click();
+    await expect(panel.getByText(revised,{exact:true}).first()).toBeVisible({timeout:100000});
+    await expect(panel.getByText(/반영 · 메일 본문만/)).toBeVisible();
+    await expect(panel.getByText('메일 본문 변경 전후')).toBeVisible();
+    await expect(link).not.toHaveAttribute('href',initial);
+    assert.ok(initialAudits>0&&initialWrites>0&&audits>initialAudits&&writes>initialWrites);
+    for(const width of [390,1280]){
+      await page.setViewportSize({width,height:900});
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      const path=resolve(out,'review-'+width+'.png');await panel.screenshot({path});captures.push(path);
+    }
+    const before=await noSavedContent();
+    assert.equal(before.state,'received');
+    page.once('dialog',d=>d.dismiss());
+    await approve.click();
+    await expect(approve).toBeEnabled();
+    assert.equal(sent.length,0);
+    page.once('dialog',d=>d.accept());
+    await approve.click();
+    await page.getByRole('heading',{name:'답변 발송 완료',exact:true}).waitFor();
+    await expect(approve).toHaveCount(0);
+    const after=await noSavedContent();
+    assert.equal(after.state,'sent');
+    assert.equal(after.manualDelivery.by,admin.id);
+    assert.equal(after.deliveryAttempt.state,'sent');
+    assert.equal(confirmations,1);
+    assert.equal(sent.length,1);
+    const [mail]=sent;
+    assert.equal(mail.to,before.email);
+    assert.equal(mail.text,revised);
+    assert.equal(mail.attachments.length,1);
+    const pdf=mail.attachments[0].content;
+    assert.ok(pdf.startsWith('JVBERi0'));
+    const replay=await handleNeoConsultations(new Request(base+'/api/admin/neo-consultations/'+before.id+'/send-approved-pdf',{
+      method:'POST',body:JSON.stringify({version:before.version,confirmed:true,subject:mail.subject,email:mail.text,pdf}),
+    }),{service,admin});
+    assert.equal(replay.status,409);
+    assert.equal((await replay.json()).code,'CHECK_DELIVERY');
+    assert.equal(sent.length,1);
+    console.log({approved:true,writes,audits,confirmations,customerMails:sent.length,pdfBytes:Buffer.byteLength(pdf,'base64')});
+  }else{
+    await page.getByRole('checkbox',{name:/모든 질문과 선택한/}).check();
+    const completion = page.waitForRequest(req=>req.method()==='POST' && req.url().endsWith('/complete-manual-delivery'));
+    await page.getByRole('button',{name:'이메일 발송 완료 기록하기'}).click();
+    const request = await completion;
+    assert.equal(request.headers()['content-type'],'application/json');
+    const body = request.postDataJSON();
+    assert.ok(Number.isSafeInteger(body.version) && body.version>0);
+    assert.deepEqual(body,{confirmed:true,version:body.version});
+  }
   await page.getByRole('heading',{name:'답변 발송 완료',exact:true}).waitFor();
   for(const width of [390,1280]){
     await page.setViewportSize({width,height:900});
@@ -251,6 +377,9 @@ try {
   assert.ok(await page.getByRole('button',{name:'다음',exact:true}).evaluate(el=>el===document.activeElement && parseFloat(getComputedStyle(el).minHeight)>=48));
   assert.equal(mock.paymentRows.size,1);assert.equal(mock.mails.length,1);
   assert.deepEqual(errors,[]);
-  await writeFile(resolve(out,'result.json'),JSON.stringify({passed:true,captures,externalRequestsAllowed:false,paymentCount:mock.paymentRows.size,mailCount:mock.mails.length},null,2));
-  console.log(JSON.stringify({passed:true,captures,paymentCount:mock.paymentRows.size,mailCount:mock.mails.length},null,2));
+  const result={passed:true,captures,externalRequestsAllowed:false,paymentCount:mock.paymentRows.size,
+    mailCount:mock.mails.length+sent.length,receiptCount:mock.mails.length,customerMailCount:sent.length,
+    approved,writes,audits,confirmations};
+  await writeFile(resolve(out,approved?'result-approved.json':'result.json'),JSON.stringify(result,null,2));
+  console.log(JSON.stringify(result,null,2));
 } finally { await browser.close(); await new Promise(resolveClose=>server.close(resolveClose)); }

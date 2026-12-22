@@ -6,6 +6,7 @@ import { adminFetch } from "../_lib/admin-api";
 import { NEO_EMAIL_SALE_ENABLED, NEO_STATUS_LABELS, neoMoney, neoBirthLabel, neoChartLabel, neoChartReading, neoCombinedMode, neoReadingLabel, neoReviewReady } from "@/lib/neo-consultation/contract";
 import { AI_LOCALE_LABEL, toAiLocale } from "@/lib/i18n/ai-locale";
 import type { NeoOrder } from "@/app/neo-consultation/types";
+import ReviewPanel from "./ReviewPanel";
 import styles from "./review.module.css";
 
 const label = (state: string) => (NEO_STATUS_LABELS as Record<string,string>)[state] || state;
@@ -37,8 +38,8 @@ export default function NeoConsultationAdmin() {
     if (!order) return;
     setBusy(true); setError("");
     try {
-      const result = await adminFetch<{ order: NeoOrder }>("/api/admin/neo-consultations/" + order.id + "/" + name, { method: "POST", body: JSON.stringify({ ...data, version: order.version }) });
-      setOrder(result.order); await load();
+      const result = await adminFetch<{ order: NeoOrder }>("/api/admin/neo-consultations/" + order.id + "/" + name, { method: "POST", body: { ...data, version: order.version } });
+      setOrder(result.order); setManualConfirmed(false); await load();
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
   const paid = order?.payment?.status === "paid" && !order?.cancellationRequestedAt && !order?.contentDeletedAt;
@@ -80,7 +81,8 @@ export default function NeoConsultationAdmin() {
         </section>)}
         {!manual && <><section className={styles.preview}><h3>통합 이메일 미리보기</h3>{order.questions.map((q,i) => <div key={q.id}><h4>질문 {i+1}. {q.text}</h4><p>{neoReadingLabel(q)}</p><p>{q.answer || "아직 저장된 답변이 없습니다."}</p></div>)}</section>
         <div className={styles.actions}><button disabled={busy || !ready} onClick={() => action("send", {})}>검수한 답변 발송 예약</button><button disabled={busy || !ready || !order.deliveries.length} onClick={() => action("send", { resend: true })}>같은 답변 재발송 예약</button></div></>}
-        {manual && <section><h3>직접 이메일 전달</h3><p>발송 직전에 접수 목록을 새로고침해 결제·취소 상태와 회신 이메일을 확인하세요. 이메일 발송은 외부에서 직접 진행하며, 아래 버튼은 발송 이력만 기록합니다.</p>{order.manualDelivery ? <p role="status">발송 완료 기록 · {order.manualDelivery.sentAt}</p> : <><label className={styles.combinedCheck}><input type="checkbox" checked={manualConfirmed} disabled={busy || !paid} onChange={e => setManualConfirmed(e.target.checked)} />모든 질문과 선택한 사주·자미두수·원국·명반 풀이를 요청한 답변 언어로 검수하고, 회신 이메일로 실제 발송했습니다.</label><button disabled={busy || !paid || !manualConfirmed || order.questions.some(q => q.correction)} onClick={() => action("complete-manual-delivery", { confirmed: manualConfirmed })}>이메일 발송 완료 기록하기</button></>}</section>}
+        {manual && paid && !order.manualDelivery && order.locale==="ko" && <ReviewPanel key={order.id+":"+order.version} order={order} busy={busy} action={action}/>}
+        {manual && <section><h3>별도로 발송한 메일 기록</h3><p>이미 직접 발송한 경우에만 사용하세요. 아래 버튼은 메일을 보내지 않고 완료 이력만 기록합니다.</p>{order.manualDelivery ? <p role="status">발송 완료 기록 · {order.manualDelivery.sentAt}</p> : <><label className={styles.combinedCheck}><input type="checkbox" checked={manualConfirmed} disabled={busy || !paid} onChange={e => setManualConfirmed(e.target.checked)} />모든 질문과 선택한 사주·자미두수·원국·명반 풀이를 요청한 답변 언어로 검수하고, 회신 이메일로 실제 발송했습니다.</label><button disabled={busy || !paid || !manualConfirmed || order.questions.some(q => q.correction)} onClick={() => action("complete-manual-delivery", { confirmed: manualConfirmed })}>이메일 발송 완료 기록하기</button></>}</section>}
         <h3>메일 전달 상태</h3>{order.mailJobs?.map(job => <div className={styles.mail} key={job.key}><p>{job.kind === "receipt" ? "운영자 접수 메일" : job.kind === "cancellation" ? "운영자 취소 요청 메일" : "고객 답변"} · {mailLabel(job.state)} · 시도 {job.attempt}회</p>{["pending","retry"].includes(job.state) && <button disabled={busy || !paid} onClick={() => action("deliver", { jobKey: job.key })}>예약 메일 전달하기</button>}{["sending","unknown"].includes(job.state) && <><p>메일 제공자의 전달 기록을 확인한 후에만 결과를 지정하세요.</p><button disabled={busy || !paid} onClick={() => action("resolve-delivery", { jobKey: job.key, resolution: "sent" })}>전달 완료 확인</button><button disabled={busy || !paid} onClick={() => action("resolve-delivery", { jobKey: job.key, resolution: "not_sent" })}>미전달 확인 · 재시도 허용</button></>}</div>)}
       </article>}
     </div>

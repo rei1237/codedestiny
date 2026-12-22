@@ -14,6 +14,12 @@ export async function runNeoConsultationTasks(env) {
       await service.maintenance(document._id);
       await service.purgeExpiredContent(document._id);
       const row = await service.adminGet({id:'neo-outbox'},document._id);
+      // A closed admin tab must not prevent a delayed provider confirmation.
+      // Only inspect recent accepted submissions. Never enqueue the PDF or resend it.
+      if (row.deliveryAttempt?.state==='confirm' && !row.manualDelivery &&
+          Date.now()-Date.parse(row.deliveryAttempt.startedAt)<86400000) {
+        await service.confirmApprovedPdf({id:'neo-outbox'},row.id);
+      }
       for (const job of row.mailJobs.filter(j => ['pending','retry'].includes(j.state) && j.attempt<5)) {
         if (job.lastAttemptAt && Date.now()-Date.parse(job.lastAttemptAt)<600000) continue;
         await service.deliver(row.id,job.key);

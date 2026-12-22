@@ -38,6 +38,20 @@ function fixture(count=24) {
   return {packet,draft,compose,render,writes,audits,renders};
 }
 
+test('시간·분량 제한으로 끊긴 묶음만 나눠 순서대로 이어 쓴다',async()=>{
+  const f=fixture(15);
+  const calls=[];
+  const result=await generateReview({...f,compose:async req=>{
+    const {chapterStart,sections}=req.packet;
+    if(chapterStart) calls.push([chapterStart,sections.length]);
+    if(chapterStart===6 && sections.length===5) throw Object.assign(Error(),{code:'REVIEW_SPLIT'});
+    return f.compose(req);
+  }});
+  assert.deepEqual(calls,[[1,5],[6,5],[6,3],[9,2],[11,5]]);
+  assert.deepEqual(result.draft,f.draft);
+  assert.equal(f.audits.length,1);
+});
+
 test('긴 원고는 4~5장씩 순서대로 쓰고 합본 한 번만 독립 검수한다',async()=>{
   for(const size of [16,21,24,29,81]) {
     const f=fixture(size);

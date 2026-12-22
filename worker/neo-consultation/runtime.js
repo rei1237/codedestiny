@@ -4,6 +4,7 @@ import { handlePaymentsContext } from '../payments/index.js';
 import { createNeoRepository } from './repository.js';
 import { createNeoService } from './service.js';
 import { neoMailAdapter } from './mail.js';
+import { approvedPdfTransport } from './approved-delivery.js';
 import { sendEmail } from '../lib/resend.js';
 import { BUSINESS_IDENTITY } from '../../lib/site-policy-config.js';
 import { NEO_EMAIL_FEATURE, neoError } from '../../lib/neo-consultation/contract.js';
@@ -12,7 +13,7 @@ import { reserveNeoCapacity } from './capacity.js';
 // DB 작업만 재시도한다. PG·메일 I/O를 DB 재시도 콜백 안에서 실행하지 않는다.
 export function createNeoRuntime(env, request) {
   const dbCall = fn => withPaymentDb(env, createPaymentContext({ route: 'neo-consultation' }), fn);
-  const repository = Object.fromEntries(['get','list','insert','compareAndSwap'].map(method =>
+  const repository = Object.fromEntries(['get','list','insert','compareAndSwap','touchMaintenance'].map(method =>
     [method, (...args) => dbCall(db => createNeoRepository(db)[method](...args))]));
   async function paymentCall(path, body) {
     if (!request) throw neoError('REQUEST_REQUIRED', '고객 요청에서만 결제를 준비할 수 있습니다.');
@@ -51,6 +52,7 @@ export function createNeoRuntime(env, request) {
     },
   };
   const service = createNeoService({repository,payments,operatorEmail:BUSINESS_IDENTITY.email,sendMail:neoMailAdapter(sendEmail,env),
+    approvedTransport:approvedPdfTransport(env,sendEmail),
     reserveCapacity:row => dbCall(db => reserveNeoCapacity(db,row))});
   return { service, repository, payments, paymentCall };
 }

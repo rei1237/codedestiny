@@ -8,7 +8,7 @@ const hash = x=>createHash('sha256').update(x).digest('hex');
 const fail = code=>{throw Error(code);};
 const eligible = o => o && o.state==='received' && o.deliveryMode==='manual_email' &&
   o.payment?.status==='paid' && !o.payment.blocked && !o.cancellationRequestedAt && !o.contentDeletedAt &&
-  !o.manualDelivery && !o.deliveries?.length && !o.mailJobs?.some(j=>j.kind==='answer') &&
+  (!o.deliveryAttempt || o.deliveryAttempt.state==='failed') && !o.manualDelivery && !o.deliveries?.length && !o.mailJobs?.some(j=>j.kind==='answer') &&
   o.questions?.length && !o.questions.some(q=>q.correction) && /^[^\s@,;<>]+@[^\s@,;<>]+$/.test(o.email);
 const stamp = o=>hash(JSON.stringify([o.id,o.version,o.email,o.birth,o.partnerBirth,o.questions,o.locale,o.context,o.goodPeriod,o.difficultPeriod,o.quote]));
 const today = ()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());

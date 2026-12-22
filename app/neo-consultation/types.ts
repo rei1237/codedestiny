@@ -9,7 +9,8 @@ export type NeoOrder = {
   id: string; version: number; policyVersion?: string; locale?: string; state: string; email: string; context: string; goodPeriod?: string; difficultPeriod?: string; birth: NeoInput['birth']; partnerBirth?: NeoBirth | null; consent: boolean;
   questions: NeoQuestion[];
   quote: null | { id: string; quantity: number; unitKRW: number | null; totalKRW: number; pricingVersion?: number; items?: { questionId: string; readingMode: NeoReadingMode; chartReading?: boolean; unitKRW: number }[] };
-  payment: null | { id: string; status: string };
+  payment: null | { id: string; status: string; blocked?: boolean };
+  deliveryAttempt?: { state: 'sending' | 'unknown' | 'confirm' | 'failed' | 'sent' };
   deliveryStatus?: { receipt: string; answer: string };
   cancellationRequestedAt?: string;
   deliveryMode?: 'manual_email';
