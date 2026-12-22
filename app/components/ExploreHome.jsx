@@ -64,7 +64,7 @@ function Section({ title, items, more, recommended }) {
   </section>;
 }
 
-export default function ExploreHome({ children }) {
+export default function ExploreHome({ children, gate = false }) {
   const auth = useAuthStore();
   const user = auth.authReady && auth.isAuthenticated && auth.user;
   const owner = user && String(user.id || user.userId || user._id || user.uid || '').trim();
@@ -134,7 +134,9 @@ export default function ExploreHome({ children }) {
     window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(() => topics.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'}));
   };
-  const all = tab === 'home' && selected === 'all';
+  // gate(웹 `/`, 2026-12-22 "진입화면과 꿀꿀운세가 너무 겹친다"): 홈 탭은 브랜드 관문(children)만 보여 준다.
+  // 주제 필터와 목록은 검색 탭에만 두어, 홈에서 필터·전체 보기를 눌러 화면이 통째로 바뀌는 일이 없다.
+  const all = tab === 'home' && (gate || selected === 'all');
   const asked = tab==='search' && concern;
   const results = asked ? pick(concern.items) : searchCatalog(catalog.filter(i => inGroup(i,selected)),tab==='search' ? query : '');
   // 결과가 없을 때 비슷한 운세는 "이런 운세는 어때요"로 따로 보여 주고, 찾은 결과처럼 세지 않는다.
@@ -152,12 +154,12 @@ export default function ExploreHome({ children }) {
           onChange={e=>{setConcern(null);setTyped(e.target.value);if(!composing.current)setQuery(e.target.value);}}/>
         {(query || concern) && <button aria-label="검색어 지우기" onClick={()=>apply('')}><X size={20}/></button>}
       </div>}
-      {tab !== 'play' && <div ref={topics} className={s.filters} role="group" aria-label="운세 주제">
+      {tab !== 'play' && !(gate && tab === 'home') && <div ref={topics} className={s.filters} role="group" aria-label="운세 주제">
         {filters.filter(([key])=>catalog.some(i=>inGroup(i,key))).map(([key,label])=><button key={key} value={key} type="button" aria-pressed={key===selected} onClick={()=>choose(key)}>{label}</button>)}
       </div>}
       {tab === 'home' && !all && <h1 className={s.visuallyHidden}>주제별 운세</h1>}
-      {all && <>
-        {owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
+      {all && owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
+      {all && !gate && <>
         <a className={s.banner} href={ASK_HREF}>
           <img width="1440" height="600" data-cd-image="home.explore.image" suppressHydrationWarning src={bannerLarge}
             srcSet={`${bannerSmall} 828w, ${bannerLarge} 1440w`}

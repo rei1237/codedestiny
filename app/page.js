@@ -33,7 +33,8 @@ import { alternatesFor, HOME_HREFLANG_ROUTES, toNextLanguages } from "../lib/seo
 
 // `/` 는 꿀꿀 운세의 공식 대표 홈이다(2026-10-15). 상담 앱 입구는 /ggulggul/ 이고,
 // 기능 쿼리가 붙은 `/` 요청은 워커가 앱으로 보낸다(public/_worker.js 루트 분기).
-// 탐색은 루트에서 바로 시작하고 기존 카드 뽑기는 선택해서 펼친다.
+// 웹 `/` 는 브랜드 관문이다(2026-12-22 사용자 요청 "진입화면과 꿀꿀운세가 너무 겹친다"): 명리학자 기록 한 줄 → 두 공간 카드 →
+// 검색 한 칸 → 실제 후기·만든 사람. 주제 필터·전체 목록은 꽃정원(/ggulggul/)과 검색 탭(/#search)에만 둔다. 앱 빌드는 그대로다.
 const { service, characters } = BRAND_FACTS;
 const YEONGNYANGI = characters.find((character) => character.key === "yeongnyangi");
 // 영냥이 카드의 시작 가격은 결제 카탈로그(서버 가격표)의 고등어 질문 상담에서 읽는다. 숫자를 여기 적지 않는다.
@@ -114,7 +115,7 @@ export default function HomePage() {
       </header>
 
       <main className={styles.stage}>
-        <ExploreHome>
+        <ExploreHome gate={!IS_APP_BUILD}>
         {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS}>
           <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>
         </HomeLandingSections>}

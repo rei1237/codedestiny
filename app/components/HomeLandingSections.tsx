@@ -12,6 +12,7 @@ import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
 import MoonOrnament from "./MoonOrnament";
+import HomeGateSearch from "./HomeGateSearch";
 
 // 공용 웹 홈. 상담 카드와 후기 이외의 안내는 서버에서 렌더링한다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
@@ -128,7 +129,15 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.intro}>
             <MoonOrnament />
-            <h2 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h2>
+            {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에, 고지와 함께. */}
+            <div className={styles.evidence}>
+              <p className={styles.record}>{RECORD_LEAD}</p>
+              <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
+                {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
+              </Link>
+              <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+            </div>
+            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
             <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
           </div>
           <div className={styles.heroDraw}>
@@ -136,14 +145,67 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
           </div>
         </div>
       </div>
-      <div className={`${styles.wrap} ${styles.shortcuts}`}>
-        <div className={styles.evidence}>
-          <p className={styles.record}>{RECORD_LEAD}</p>
-          <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
-            {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
-          </Link>
-          <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
+      {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
+      <div className={styles.gateSearch}><HomeGateSearch /></div>
+    </section>
+
+    {/* 4. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}
+    <section className={`${styles.band} ${styles.paper} ${styles.reviews}`} aria-labelledby="homeReviewsTitle">
+      <div className={styles.wrap}>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker} suppressHydrationWarning data-cd-copy="home.landing.reviews.title">이용자 후기</p>
+          <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
+          <p className={styles.lead}>공개에 동의한 후기만 원문 그대로 소개해요. 궁금한 상담의 사진이나 이름을 누르면 자세한 구성을 볼 수 있어요.</p>
         </div>
+        <div className={styles.reviewCols}>
+          <div><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yeoni">연이의 꽃정원</p><HomePublicReviews service="ggulggul" /></div>
+          <div data-yn-night=""><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yn">영냥이의 점술방</p><HomePublicReviews service="yeongnyangi" /></div>
+        </div>
+      </div>
+    </section>
+
+    {/* 3. 만든 사람. 사람 1:1 상담 후기와 지금의 AI 해설이 다르다는 고지를 함께 둔다. */}
+    <section className={`${styles.band} ${styles.paper} ${styles.founder}`} aria-labelledby="homeFounderTitle">
+      <div className={`${styles.wrap} ${styles.split}`}>
+        <div className={styles.sectionHead}>
+          <p className={styles.kicker}>만든 사람</p>
+          <h2 id="homeFounderTitle" className={styles.h2}>운세를 읽어 온 10년,<br />그 경험으로 꿀꿀운세를 만들었습니다.</h2>
+          <p className={styles.lead}>명리학자 박병하(네오)가 현장에서 수많은 고민을 마주하며 쌓아 온 상담 경험을 풀이 방식에 담았습니다.</p>
+          <p className={styles.lead} suppressHydrationWarning data-cd-copy="home.landing.about.example">같은 이직 고민도 사람마다 망설이는 이유가 달라요. 어떤 일을 할 때 힘이 나는지, 선택의 순간에 어떤 습관이 반복되는지부터 짚어드립니다.</p>
+          <ul className={styles.facts}>
+            <li><strong>{trustRecordCopy.full}</strong> {trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
+            <li>{founder.detailTrust}</li>
+          </ul>
+        </div>
+        <div>
+          <div className={styles.neoHead}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/home/illustrated/neo-human-240.webp" width={68} height={68} alt="" loading="lazy" decoding="async" />
+            <div>
+              <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
+              <Link href="/about/#author" prefetch={false}>명리학자 박병하 소개 보기 <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+          {NEO_REVIEWS.map(({ review, text }, index) => {
+            const quote = <>
+              {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
+              <p className={styles.bubble}>{text}</p>
+              <p className={styles.meta}>실제 이용자 후기 · 원문 발췌 · 게시 동의 · <time dateTime={review.postedAt}>{postedMonth(review)} 블로그 게시</time></p>
+            </>;
+            return index === 0 ? <blockquote key={review.id} className={styles.neoQuote}>{quote}</blockquote>
+              : <details className={styles.neoQuote} key={review.id}>
+                <summary>{review.highlight || `${postedMonth(review)} 상담 후기`}</summary>
+                {quote}
+              </details>;
+          })}
+          <p className={styles.note}>위 후기는 사람이 직접 진행한 네오 1:1 상담에 대한 것이에요. 지금의 마스터 상담은 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다. 개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <details className={styles.meet}>
+      <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
+      <div className={`${styles.wrap} ${styles.shortcuts}`}>
         <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
           {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
@@ -151,10 +213,6 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
           </a>)}
         </nav>
       </div>
-    </section>
-
-    <details className={styles.meet}>
-      <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
     {/* 2. 두 세계 한눈에(2026-12-14): 왼쪽 연이의 꽃정원(넓게) · 오른쪽 영냥이의 점술방(깊게). 역할·체계·등급은 정본에서 읽는다. */}
     <div className={styles.worlds} data-cd-cross-sell="/">
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">
@@ -255,60 +313,6 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
             </tr>
           </tbody>
         </table>
-      </div>
-    </section>
-
-    {/* 3. 만든 사람. 사람 1:1 상담 후기와 지금의 AI 해설이 다르다는 고지를 함께 둔다. */}
-    <section className={`${styles.band} ${styles.paper} ${styles.founder}`} aria-labelledby="homeFounderTitle">
-      <div className={`${styles.wrap} ${styles.split}`}>
-        <div className={styles.sectionHead}>
-          <p className={styles.kicker}>만든 사람</p>
-          <h2 id="homeFounderTitle" className={styles.h2}>운세를 읽어 온 10년,<br />그 경험으로 꿀꿀운세를 만들었습니다.</h2>
-          <p className={styles.lead}>명리학자 박병하(네오)가 현장에서 수많은 고민을 마주하며 쌓아 온 상담 경험을 풀이 방식에 담았습니다.</p>
-          <p className={styles.lead} suppressHydrationWarning data-cd-copy="home.landing.about.example">같은 이직 고민도 사람마다 망설이는 이유가 달라요. 어떤 일을 할 때 힘이 나는지, 선택의 순간에 어떤 습관이 반복되는지부터 짚어드립니다.</p>
-          <ul className={styles.facts}>
-            <li><strong>{trustRecordCopy.full}</strong> {trustStoriesCopy.fine} <Link href={trustRecordCopy.href} prefetch={false}>{trustRecordCopy.link}</Link></li>
-            <li>{founder.detailTrust}</li>
-          </ul>
-        </div>
-        <div>
-          <div className={styles.neoHead}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/home/illustrated/neo-human-240.webp" width={68} height={68} alt="" loading="lazy" decoding="async" />
-            <div>
-              <h3 className={styles.h3}>네오 1:1 상담 이용자 후기</h3>
-              <Link href="/about/#author" prefetch={false}>명리학자 박병하 소개 보기 <span aria-hidden="true">→</span></Link>
-            </div>
-          </div>
-          {NEO_REVIEWS.map(({ review, text }, index) => {
-            const quote = <>
-              {review.highlight && <p className={styles.pull} aria-hidden="true">{review.highlight}</p>}
-              <p className={styles.bubble}>{text}</p>
-              <p className={styles.meta}>실제 이용자 후기 · 원문 발췌 · 게시 동의 · <time dateTime={review.postedAt}>{postedMonth(review)} 블로그 게시</time></p>
-            </>;
-            return index === 0 ? <blockquote key={review.id} className={styles.neoQuote}>{quote}</blockquote>
-              : <details className={styles.neoQuote} key={review.id}>
-                <summary>{review.highlight || `${postedMonth(review)} 상담 후기`}</summary>
-                {quote}
-              </details>;
-          })}
-          <p className={styles.note}>위 후기는 사람이 직접 진행한 네오 1:1 상담에 대한 것이에요. 지금의 마스터 상담은 계산 결과를 바탕으로 AI가 해설하며, 상담사가 결과마다 직접 답하는 방식은 아닙니다. 개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p>
-        </div>
-      </div>
-    </section>
-
-    {/* 4. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}
-    <section className={`${styles.band} ${styles.paper} ${styles.reviews}`} aria-labelledby="homeReviewsTitle">
-      <div className={styles.wrap}>
-        <div className={styles.sectionHead}>
-          <p className={styles.kicker} suppressHydrationWarning data-cd-copy="home.landing.reviews.title">이용자 후기</p>
-          <h2 id="homeReviewsTitle" className={styles.h2}>먼저 받아 본 분들이<br />남긴 이야기예요.</h2>
-          <p className={styles.lead}>공개에 동의한 후기만 원문 그대로 소개해요. 궁금한 상담의 사진이나 이름을 누르면 자세한 구성을 볼 수 있어요.</p>
-        </div>
-        <div className={styles.reviewCols}>
-          <div><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yeoni">연이의 꽃정원</p><HomePublicReviews service="ggulggul" /></div>
-          <div data-yn-night=""><p className={styles.colLabel} suppressHydrationWarning data-cd-copy="home.landing.reviews.yn">영냥이의 점술방</p><HomePublicReviews service="yeongnyangi" /></div>
-        </div>
       </div>
     </section>
 

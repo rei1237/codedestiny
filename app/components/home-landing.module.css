@@ -49,42 +49,37 @@
 .kicker { display: flex; align-items: center; gap: 12px; margin-bottom: 20px !important; font-size: .875rem; font-weight: 700; line-height: 1.5; letter-spacing: .08em; color: var(--hl-muted); }
 .kicker::before { content: ""; flex: none; width: 32px; border-top: 1px solid var(--hl-gold-deep); }
 .lead { max-width: 36em; margin-top: 20px !important; font-size: 1.0625rem; line-height: 1.75; color: var(--hl-muted); text-wrap: pretty; }
-.note { max-width: 46em; margin-top: 32px !important; font-size: .875rem; line-height: 1.75; color: var(--hl-muted); }
+.note { max-width: 46em; margin-top: 32px !important; font-size: .875rem; line-height: 1.75; color: var(--hl-muted); text-wrap: pretty; }
 .note a { font-weight: 700; color: var(--hl-ink); }
 .landing .more { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; font-weight: 700; color: var(--hl-ink); text-decoration: underline; text-decoration-color: var(--hl-gold-deep); }
 .landing .more span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 .landing .more:hover span { transform: translateX(4px); }
 
-/* 1. 기기별로 따로 그린 달빛 정원. 달과 양쪽 꽃을 자르지 않는다. */
-.hero { padding-block: 0 24px; scroll-margin-top: 12px; }
+/* 1. 기기별로 따로 그린 달빛 정원. 늘이지 않고 한 장으로 덮는다(cover). 달이 오른쪽에 남도록 가로 72% 기준으로 자른다.
+   예전의 달 보정 겹그림(::before)은 Chrome 이 radial-gradient 크기의 max()를 거부해 마스크 없이 통째로 겹쳐져 이음매를 만들었다(2026-12-22 실측). */
+.hero { padding-block: 0; scroll-margin-top: 12px; }
 .garden {
   --garden-scene: image-set(url("/images/home/illustrated/moon-garden-wide-v1.avif") type("image/avif"), url("/images/home/illustrated/moon-garden-wide-v1.webp") type("image/webp"));
-  --moon-x: 82%;
-  --moon-y: 16.5%;
   position: relative;
   isolation: isolate;
-  background-color: #06215a;
-  background-image: var(--garden-scene);
-  background-position: center top;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
+  background: #06215a var(--garden-scene) 72% 40% / cover no-repeat;
   padding-block: clamp(20px, 2vw, 32px) 22px;
   color: #fffbf1;
 }
-/* 화면 비율이 달라도 하늘의 달은 원형으로, 연못과 꽃은 아래쪽에 유지한다. */
-.garden::before {
+/* 정원 아래쪽을 검색 띠의 밤색으로 풀어 경계선이 보이지 않게 한다. */
+.garden::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
+  height: clamp(64px, 10vw, 112px);
   z-index: -1;
   pointer-events: none;
-  background: var(--garden-scene) center var(--moon-y) / 100% auto no-repeat;
-  mask-image: radial-gradient(ellipse 9% max(14%, 8vw) at var(--moon-x) var(--moon-y), black 68%, transparent);
+  background: linear-gradient(rgb(6 33 90 / 0), #06215a);
 }
 .shortcuts { display: grid; justify-items: center; gap: 18px; padding-top: 22px; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 16px; }
 .intro { text-align: center; color: #ffebc2; text-shadow: 0 2px 5px #041c49; }
-.intro > svg { width: 132px; height: 26px; color: #f5d192; }
+.intro > svg { width: 132px; height: 26px; color: #f0f6ff; opacity: .72; }
 .landing .record {
   margin-inline: auto;
   max-width: 23em;
@@ -107,6 +102,7 @@
   color: #fffaf0;
   font: 750 clamp(1.25rem, 5.8vw, 2.625rem)/1.32 var(--font-body);
   letter-spacing: -.035em;
+  white-space: pre-line;
   text-wrap: balance;
 }
 .landing .heroBody {
@@ -118,7 +114,12 @@
   text-wrap: balance;
 }
 .heroDraw { width: 100%; }
-.evidence { text-align:center; color:var(--hl-ink); }
+/* 관문 맨 위 기록 한 줄(2026-12-22 "명리학자 박병하의 기록 부각"): 밤하늘 위 금빛 글씨, 금빛 선은 이 한 줄만. */
+.evidence { margin: 2px auto 14px; padding-bottom: 12px; max-width: 26em; text-align: center; color: #f5d192; border-bottom: 1px solid var(--hl-gold); }
+.landing .evidence .proof { min-height: 36px; color: #fffaf0; font-size: .8125rem; }
+.landing .evidence .disclaimer { margin-inline: auto; font-size: .75rem; line-height: 1.55; color: #f0f6ff; opacity: .8; }
+/* 검색 띠: 정원 그림과 같은 밤색으로 이어 붙인다. */
+.gateSearch { display: flow-root; background: #06215a; padding-top: 6px; border-radius: 0 0 22px 22px; }
 .meet { text-align:center; }
 .meet > summary {
   cursor:pointer; padding:15px; background:#f5edf6;
@@ -159,8 +160,6 @@
 @media (max-width: 760px) {
   .garden {
     --garden-scene: image-set(url("/images/home/illustrated/moon-garden-mobile-v1.avif") type("image/avif"), url("/images/home/illustrated/moon-garden-mobile-v1.webp") type("image/webp"));
-    --moon-x: 89.2%;
-    --moon-y: 4.8%;
     padding-block: 14px 16px;
   }
   .heroGrid { padding-inline: clamp(14px, 5.5vw, 40px); max-width: 590px; }
@@ -168,7 +167,6 @@
   .landing .heroTitle { font-size: clamp(1.1875rem, 5.6vw, 2rem); }
   .landing .heroBody { letter-spacing: -.02em; }
   .intro > svg { width: 104px; height: 20px; }
-  .garden::before { mask-image: radial-gradient(ellipse 6% max(3%, 6vw) at var(--moon-x) var(--moon-y), black 70%, transparent); }
 }
 @media (min-width: 761px) and (max-height: 820px) {
   .garden { padding-block: 12px; }
