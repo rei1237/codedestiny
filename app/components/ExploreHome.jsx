@@ -9,6 +9,7 @@ import { useFortunePromoActive } from '../hooks/useFortunePromo';
 import { FREE_PROMO, FREE_PROMO_COPY_KO, freePromoEndDateIso } from '@/lib/marketing/free-promo.mjs';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
 import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
+import { CONCERNS, FALLBACK_SUGGESTIONS, SUGGESTED_QUERIES } from '@/lib/catalog/service-discovery.mjs';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '../_lib/auth-store';
 import ExploreArtwork from './ExploreArtwork';
@@ -17,7 +18,7 @@ import ExploreNav from './ExploreNav';
 import s from './ExploreHome.module.css';
 
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
-const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['nakshatra-compat','궁합'],['tarot','타로'],['cards','달빛 카드']];
+const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['compatibility','궁합'],['tarot','타로'],['cards','달빛 카드']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
 const featured = ['saju-question','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
 const campaignEnd = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
@@ -70,6 +71,7 @@ export default function ExploreHome({ children }) {
   const [tab,setTab] = useState('home');
   const [selected,setSelected] = useState('all');
   const [query,setQuery] = useState('');
+  const [concern,setConcern] = useState(null);
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
     promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
@@ -133,8 +135,12 @@ export default function ExploreHome({ children }) {
     requestAnimationFrame(() => topics.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'}));
   };
   const all = tab === 'home' && selected === 'all';
-  const results = searchCatalog(catalog.filter(i => inGroup(i,selected)),tab==='search' ? query : '');
-  const apply = term => { setTyped(term); setQuery(term); input.current?.focus(); };
+  const asked = tab==='search' && concern;
+  const results = asked ? pick(concern.items) : searchCatalog(catalog.filter(i => inGroup(i,selected)),tab==='search' ? query : '');
+  // 결과가 없을 때 비슷한 운세는 "이런 운세는 어때요"로 따로 보여 주고, 찾은 결과처럼 세지 않는다.
+  const nearby = tab==='search' && query && !results.length ? pick(FALLBACK_SUGGESTIONS) : [];
+  const apply = term => { setConcern(null); setTyped(term); setQuery(term); input.current?.focus(); };
+  const ask = item => { choose('all'); setTyped(''); setQuery(''); setConcern(item); };
   return <>
     <div className={s.wrap} data-explore={tab}>
       <span id="search" hidden/><span id="play" hidden/>
@@ -143,8 +149,8 @@ export default function ExploreHome({ children }) {
         <Search size={20}/><input ref={input} type="search" aria-label="운세 검색" placeholder="재회, 이직, 올해 운세" maxLength={90} value={typed} autoComplete="off"
           onCompositionStart={()=>{composing.current=true;}}
           onCompositionEnd={e=>{composing.current=false; setQuery(e.currentTarget.value);}}
-          onChange={e=>{setTyped(e.target.value);if(!composing.current)setQuery(e.target.value);}}/>
-        {query && <button aria-label="검색어 지우기" onClick={()=>apply('')}><X size={20}/></button>}
+          onChange={e=>{setConcern(null);setTyped(e.target.value);if(!composing.current)setQuery(e.target.value);}}/>
+        {(query || concern) && <button aria-label="검색어 지우기" onClick={()=>apply('')}><X size={20}/></button>}
       </div>}
       {tab !== 'play' && <div ref={topics} className={s.filters} role="group" aria-label="운세 주제">
         {filters.filter(([key])=>catalog.some(i=>inGroup(i,key))).map(([key,label])=><button key={key} value={key} type="button" aria-pressed={key===selected} onClick={()=>choose(key)}>{label}</button>)}
@@ -192,12 +198,20 @@ export default function ExploreHome({ children }) {
         <Section title="오늘의 즐길 거리" items={pick(playIds)}/>
       </> : !all && <>
         {promo && selected === 'free' && <p className={s.count}>{endNotice}</p>}
-        <p className={s.count} role="status">{results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
+        <p className={s.count} role="status">{asked ? '‘'+concern.label+'’ 고민에 맞는 운세 '+results.length+'개'
+          : results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
         {!results.length && <button className={s.more} onClick={()=>{choose('all');apply('');}}>검색어와 필터 지우기</button>}
-        {tab==='search' && (!query || !results.length) && <div className={s.suggestions} aria-label="검색 추천">
-          {['재회','돈','이직','시험','조심할 때'].map(term=><button key={term} onClick={()=>{choose('all');apply(term);}}>{term}</button>)}
+        {tab==='search' && !query && !concern && <div className={s.suggestions} aria-label="추천 검색어">
+          {SUGGESTED_QUERIES.map(term=><button key={term} onClick={()=>{choose('all');apply(term);}}>{term}</button>)}
+        </div>}
+        {tab==='search' && (!query || !results.length) && <div className={s.suggestions} role="group" aria-label="고민으로 찾기">
+          {CONCERNS.map(item=><button key={item.id} aria-pressed={concern?.id===item.id} onClick={()=>ask(item)}>{item.label}</button>)}
         </div>}
         <Tiles items={results}/>
+        {nearby.length > 0 && <section className={s.section} aria-label="이런 운세는 어때요">
+          <div className={s.heading}><h2><MoonStar size={19} aria-hidden="true"/>이런 운세는 어때요</h2></div>
+          <Tiles items={nearby}/>
+        </section>}
       </>}
     </div>
     <ExploreNav active={tab}/>
