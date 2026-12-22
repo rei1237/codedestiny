@@ -26,6 +26,8 @@
 }
 .art img[hidden] { display:none; }
 .art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 44%); display:block; }
+/* 3:4 포스터는 위쪽에 대상이 있어 가로 칸에서는 윗부분을 보여 준다(포스터 카드 도입 전 임시 초점). */
+.art img[src*="/images/posters/"] { object-position:50% 28%; }
 .card strong { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.035em; }
 .desc { color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .price { margin-top: auto; padding-top: 3px; color: var(--ink); font-size: .9375rem; font-weight: 700; }
