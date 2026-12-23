@@ -15,8 +15,8 @@ test('tea dialogue keeps the web link on web and removes it on Toss',async()=>{
  dom.window.HTMLElement.prototype.scrollIntoView=()=>{};
  const entry=path.resolve(import.meta.dirname,'../../../src/features/fortune-tea-house/components/HoneyDropRewardOverlay.tsx');
  const bundle=await build({entryPoints:[entry],bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react/jsx-runtime'],plugins:[{name:'tea-dialogue-boundaries',setup(b){
-  b.onResolve({filter:/.*/},a=>a.kind==='entry-point'?null:/^react(?:\/jsx-runtime)?$/.test(a.path)?{path:a.path,external:true}:{path:a.path,namespace:'mock'});
-  b.onLoad({filter:/.*/,namespace:'mock'},({path:p})=>({contents:p.endsWith('.css')?'export default {};':p==='../data/assets'?`export const fortuneTeaHouseAssets={rewards:{flowerPigHoneyHug:''}};`:p==='../lib/teaHouseCopy'?`export const useTeaHouseCopy=(_key,copy)=>({...copy,greeting:'안녕 code-destiny.com'});`:p==='lucide-react'?`import React from 'react';export const BookOpen=()=>React.createElement('span'),Send=()=>React.createElement('span');`:'export default {};'}));
+  b.onResolve({filter:/.*/},a=>a.kind==='entry-point'||a.path==='../lib/honeyDrops'?null:/^react(?:\/jsx-runtime)?$/.test(a.path)?{path:a.path,external:true}:{path:a.path,namespace:'mock'});
+  b.onLoad({filter:/.*/,namespace:'mock'},({path:p})=>({contents:p.endsWith('.css')?'export default {};':p==='@/lib/i18n/useT'?`export const useLocale=()=>'ko';`:p==='../data/assets'?`export const fortuneTeaHouseAssets={rewards:{flowerPigHoneyHug:''}};`:p==='../lib/teaHouseCopy'?`export const useTeaHouseCopy=(_key,copy)=>({...copy,greeting:'안녕 code-destiny.com'});`:p==='lucide-react'?`import React from 'react';export const BookOpen=()=>React.createElement('span'),Send=()=>React.createElement('span');`:'export default {};'}));
  }}]});
  const loaded=new Module(entry+'.cjs');loaded.paths=Module._nodeModulePaths(path.resolve(import.meta.dirname,'..'));loaded._compile(bundle.outputFiles[0].text,loaded.id);
  let root;
