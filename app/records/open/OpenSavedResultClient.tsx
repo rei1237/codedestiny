@@ -17,10 +17,11 @@ const NOTICE: Record<string, [string, string]> = {
 export default function OpenSavedResultClient() {
   const token = useSearchParams()?.get('t') || '', auth = useAuthStore();
   const [code, setCode] = useState(''), [retry, setRetry] = useState(0);
+  const valid = /^[a-f0-9]{96}$/.test(token);
   useEffect(() => { if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {}); }, []);
   useEffect(() => {
+    if (!valid) { setCode('LINK_UNAVAILABLE'); return; }
     if (!auth.authReady || !auth.isAuthenticated) return;
-    if (!/^[a-f0-9]{96}$/.test(token)) { setCode('LINK_UNAVAILABLE'); return; }
     let cancelled = false; setCode('');
     authFetch(`/api/kakao-delivery/resolve?t=${token}`, { cache: 'no-store' }).then(async response => {
       const data = await response.json().catch(() => ({}));
@@ -29,10 +30,10 @@ export default function OpenSavedResultClient() {
       else setCode(NOTICE[data.code] ? data.code : 'ERROR');
     }).catch(() => { if (!cancelled) setCode('ERROR'); });
     return () => { cancelled = true; };
-  }, [auth.authReady, auth.isAuthenticated, token, retry]);
+  }, [auth.authReady, auth.isAuthenticated, token, valid, retry]);
   const notice = NOTICE[code];
   return <RecordFrame title="저장해 둔 결과" view="result">
-    {auth.authReady && !auth.isAuthenticated ? <section className="space-y-3"><h2 className="text-xl font-semibold">로그인하면 바로 열어 드려요</h2><p>결과를 받은 계정으로 로그인해 주세요. 본인 확인 뒤 전체 내용이 열려요.</p><a className={recordButton} href={`/login/?next=${encodeURIComponent(`/records/open/?t=${/^[a-f0-9]{96}$/.test(token) ? token : ''}`)}`}>로그인하기</a></section>
+    {valid && auth.authReady && !auth.isAuthenticated ? <section className="space-y-3"><h2 className="text-xl font-semibold">로그인하면 바로 열어 드려요</h2><p>결과를 받은 계정으로 로그인해 주세요. 본인 확인 뒤 전체 내용이 열려요.</p><a className={recordButton} href={`/login/?next=${encodeURIComponent(`/records/open/?t=${token}`)}`}>로그인하기</a></section>
       : notice ? <section role="alert" className="space-y-3"><h2 className="text-xl font-semibold">{notice[0]}</h2><p>{notice[1]}</p><div className="flex flex-wrap gap-2"><a className={recordButton} href="/records/">보관함으로 가기</a>{code === 'ERROR' && <button type="button" className={recordButton} onClick={() => setRetry(old => old + 1)}>다시 시도하기</button>}</div></section>
       : <p role="status">본인 확인 중이에요…</p>}
   </RecordFrame>;
