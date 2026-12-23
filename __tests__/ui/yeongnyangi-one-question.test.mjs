@@ -44,3 +44,16 @@ test('기존 고등어 질문 상담의 장 구성은 그대로다',()=>{
  assert.ok(!base.some(chapter=>chapter.id==='question-detail-6'));
  assert.ok(!/오늘 바로 할 수 있는 행동 하나와 멈출 조건/.test(JSON.stringify(base)));
 });
+test('웹 질문 상담의 등급 선택은 고른 뒤에만 주문 상품을 바꾸고 재고·설문은 기본 상품을 쓴다',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=readFileSync('app/yeongnyangi/_components/Consultation.tsx','utf8');
+ assert.match(source,/const \[questionPlans,setQuestionPlans\]=useState<OneQuestionRow\[\]>\(\[\]\),\[questionPlan,setQuestionPlan\]=useState<OneQuestionPlan\|''>\(''\)/,'기본값은 기존 상담');
+ assert.match(source,/const oneQuestionChoices=paymentSurface==='web'&&questionActive&&product\.readingKind==='single'&&product\.fishId==='mackerel'&&!recommendQuestion\(product\.domain,decision!,question\)\.unsupported\?/);
+ assert.match(source,/item\.id===row\.id&&item\.priceKRW===row\.priceKRW&&chapters\.length===row\.chapters/,'서버 목록과 화면 상품 정의가 다르면 숨긴다');
+ assert.match(source,/\.\.\.\(oneQuestion\?\{productId:oneQuestion\.product\.id\}:\{\}\)\}\);/,'등급을 고른 주문만 oneq 상품 id 를 보낸다');
+ assert.match(source,/draft=\{\{product:orderProduct,question,chapters:oneQuestion\?oneQuestion\.chapters\.length:previewCount,/);
+ assert.match(source,/available\.some\(p=>p\.id===productId\)/,'재고 확인은 기본 상품');
+ assert.match(source,/fortuneApi<\{rows:ExperienceRow\[\]\}>\('saju\/experience-check',\{productId,|fortuneApi[^\n]{0,80}'saju\/experience-check',\{productId,/,'사전 설문은 기본 상품');
+ assert.match(source,/\{oneQuestionChoices\.length>0&&<fieldset className=\{styles\.questionPlans\}>/);
+ assert.ok(!/paymentMode/.test(source.slice(source.indexOf('const oneQuestionChoices'),source.indexOf('const orderProduct'))));
+});
