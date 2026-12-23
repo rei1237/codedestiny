@@ -1,0 +1,77 @@
+{
+  "concept": {
+    "nineCharm": {
+      "name": "九尾の魅力占い",
+      "question": "私の命式に隠れた魅力は？",
+      "lead": "人はあなたのどこに惹かれるのでしょう。九つの魅力のうち、あなたのもの二つを命式から読み解きます。",
+      "c1": {
+        "title": "初めて会った人が私に感じる雰囲気"
+      },
+      "c2": {
+        "title": "九つの尾のうち、私の尾"
+      },
+      "c3": {
+        "title": "自分では気づかない私の魅力"
+      },
+      "c4": {
+        "title": "魅力が消える瞬間と習慣"
+      },
+      "c5": {
+        "title": "私に惹かれる人のタイプ"
+      },
+      "c6": {
+        "title": "魅力がいちばん強くなる時期"
+      },
+      "c7": {
+        "title": "今日から始める三つのこと"
+      },
+      "seo": {
+        "title": "九尾の魅力占い — 命式に隠れた魅力",
+        "description": "九つの魅力タイプからあなたの二つを命式で読み解く七章の鑑定。第一印象、魅力を消す習慣、いちばん輝く月まで。"
+      },
+      "diff": "「私の魅力タイプ」は魅力を数値カードで見せます。こちらは七章かけて言葉で読み解く鑑定です。",
+      "relatedTitle": "恋愛のヒント",
+      "relatedLine": "この魅力が恋愛でどう生きるか知りたいなら",
+      "share": "私の尾は{main}、隠れた尾は{sub}。",
+      "shareSolo": "私の尾は{main}。",
+      "loading": "ソ・ハンビが七章を書いています"
+    },
+    "ui": {
+      "learnTitle": "この鑑定でわかること",
+      "countLine": "全{chapters}章 · 追加の質問{followUps}回",
+      "priceTitle": "料金",
+      "inputTitle": "どなたの命式を見ますか",
+      "previewTitle": "まずは命式から一行",
+      "previewLogin": "ログインすると、まず日干をお見せします。",
+      "previewNeedInput": "生年月日と性別を入れると、まず日干をお見せします。",
+      "previewLoading": "命式を立てています",
+      "previewError": "いまは先にお見せできませんでした。鑑定はそのまま受けられます。",
+      "factDayMaster": "日干 — 生まれた日の文字、あなた自身",
+      "cta": "支払って鑑定を受ける",
+      "ctaPass": "パスで鑑定を受ける",
+      "ctaBusy": "準備しています",
+      "needBirth": "先に生年月日を入れてください。",
+      "needGender": "性別を選んでください。",
+      "authRetry": "ログイン状態を確認できませんでした。もう一度押してください。",
+      "payStopped": "支払いが完了しませんでした。もう一度押してください。",
+      "relatedHeading": "続けて見るとよい鑑定",
+      "errorTitle": "鑑定を読み込めませんでした",
+      "errorDescription": "もう一度試すと、途中から続けます。",
+      "retry": "もう一度試す",
+      "goneTitle": "この鑑定は今は開けません",
+      "goneDescription": "保管箱で鑑定の一覧を確認してください。",
+      "archive": "保管箱からもう一度見る",
+      "shareTitle": "一行カード",
+      "shareCopy": "文をコピー",
+      "shareCopied": "コピーしました",
+      "followTitle": "続けて質問する",
+      "followLeft": "残りの質問 {count}回",
+      "followLabel": "結果でもっと知りたいこと",
+      "followSend": "質問を送る",
+      "followPending": "答えを書いています",
+      "followShort": "二文字以上で書いてください。",
+      "followError": "質問を送れませんでした。もう一度送ってください。",
+      "followAsked": "私の質問"
+    }
+  }
+}

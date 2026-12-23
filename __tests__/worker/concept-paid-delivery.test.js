@@ -163,6 +163,17 @@ test('입력이 틀리면 결제 확인 전에 멈춘다', async () => {
   expect(provider).not.toHaveBeenCalled();
 });
 
+test('맛보기는 정의가 고른 사실만 돌려주고 결제 확인·LLM·저장이 없다', async () => {
+  products = [{ ...PRODUCT, preview: { facts: ['dayMaster'], chapters: 0 } }];
+  const response = await post({ profile }, on(), 'test-saju/preview');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, facts: [{ id: 'dayMaster', label: '일간', value: '경금' }] });
+  expect((await post({ profile }, {}, 'test-saju/preview')).status).toBe(404);
+  expect(accessCalls).toHaveLength(0);
+  expect(provider).not.toHaveBeenCalled();
+  expect(docs).toHaveLength(0);
+});
+
 test('같은 requestId 로 두 번 요청해도 한 번만 생성한다', async () => {
   const first = await drive();
   expect(first.status).toBe(200);

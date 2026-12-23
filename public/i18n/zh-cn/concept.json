@@ -1,0 +1,77 @@
+{
+  "concept": {
+    "nineCharm": {
+      "name": "九尾魅力命盘",
+      "question": "我的命盘里藏着什么魅力？",
+      "lead": "人们会被你的哪一点吸引？九种魅力之中，我会从你的命盘里指出属于你的两种。",
+      "c1": {
+        "title": "别人第一眼看到我时感受到的气质"
+      },
+      "c2": {
+        "title": "九条尾巴里属于我的那一条"
+      },
+      "c3": {
+        "title": "我自己不知道的魅力"
+      },
+      "c4": {
+        "title": "让魅力打折的时刻与习惯"
+      },
+      "c5": {
+        "title": "会被我吸引的人"
+      },
+      "c6": {
+        "title": "魅力最强的时期"
+      },
+      "c7": {
+        "title": "从今天开始做的三件事"
+      },
+      "seo": {
+        "title": "九尾魅力命盘 — 藏在命盘里的魅力",
+        "description": "从命盘里指出九种魅力类型中属于你的两种，共七章：第一印象、让魅力打折的习惯，以及最闪耀的月份。"
+      },
+      "diff": "“我的魅力类型”用数值卡片展示魅力，这里则用七章文字为你细细解读。",
+      "relatedTitle": "恋爱秘策",
+      "relatedLine": "想知道这份魅力在恋爱里怎么发挥",
+      "share": "我的尾巴是{main}，隐藏的尾巴是{sub}。",
+      "shareSolo": "我的尾巴是{main}。",
+      "loading": "Seo Hanbi 正在为你写七章"
+    },
+    "ui": {
+      "learnTitle": "你会了解到什么",
+      "countLine": "共{chapters}章 · 可追问{followUps}次",
+      "priceTitle": "价格",
+      "inputTitle": "要看谁的命盘？",
+      "previewTitle": "先看命盘里的一句",
+      "previewLogin": "登录后先为你显示日主。",
+      "previewNeedInput": "填写生日和性别后，先为你显示日主。",
+      "previewLoading": "正在排盘",
+      "previewError": "暂时无法预览，仍然可以直接开始。",
+      "factDayMaster": "日主 — 出生那天的字，代表你自己",
+      "cta": "付款并开始",
+      "ctaPass": "使用通行证开始",
+      "ctaBusy": "准备中",
+      "needBirth": "请先填写生日。",
+      "needGender": "请选择性别。",
+      "authRetry": "未能确认登录状态，请再点一次。",
+      "payStopped": "付款未完成，请再点一次。",
+      "relatedHeading": "接下来可以看",
+      "errorTitle": "未能载入结果",
+      "errorDescription": "重试后会从中断的地方继续。",
+      "retry": "重试",
+      "goneTitle": "此结果目前无法打开",
+      "goneDescription": "请到保管箱查看你的记录。",
+      "archive": "在保管箱中再次查看",
+      "shareTitle": "一句卡片",
+      "shareCopy": "复制这句话",
+      "shareCopied": "已复制",
+      "followTitle": "继续提问",
+      "followLeft": "剩余提问{count}次",
+      "followLabel": "还想从结果里了解什么",
+      "followSend": "发送提问",
+      "followPending": "正在写回答",
+      "followShort": "请至少写两个字。",
+      "followError": "提问未能发送，请再发一次。",
+      "followAsked": "我的提问"
+    }
+  }
+}

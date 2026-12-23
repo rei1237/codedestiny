@@ -30,6 +30,8 @@ export interface CatalogItem {
   legacy: CatalogLegacy;
   homeVisible: boolean;
   sortOrder: number;
+  /** 컨셉 상담(lib/concept-consult) 에서 펼친 항목. */
+  concept?: boolean;
 }
 
 export const CATALOG_NARRATORS: readonly CatalogNarrator[];
@@ -39,6 +41,7 @@ export const HOME_VISIBLE_LIMIT: number;
 export const PRODUCT_CATALOG: readonly CatalogItem[];
 export function getCatalogItem(id: string): CatalogItem | null;
 export function listHomeCatalog(): CatalogItem[];
+export function listConceptCatalog(): CatalogItem[];
 export function listCatalogByCategory(category: CatalogCategory): CatalogItem[];
 export function resolveCatalogPurchase(
   item: CatalogItem | null,

@@ -22,6 +22,7 @@ import { NEW_YEAR_SEASON, NEW_YEAR_SIGNS } from "../lib/fortune/new-year-registr
 import { FREE_FEATURE_DETAILS } from "../lib/marketing/free-feature-details.mjs";
 import { FREE_LIST_PAGE_ENABLED } from "../lib/guided-flow/flags.mjs";
 import { FLOW_V2 } from "../lib/flow-v2/flags.mjs";
+import { conceptSitemapPaths } from "../lib/concept-consult/catalog.mjs";
 const requireJson = createRequire(import.meta.url);
 const STORY_EPISODE_SLUGS = requireJson("../lib/stories/vn/episodes.generated.json").episodes.map((e) => e.slug);
 
@@ -103,6 +104,8 @@ const staticCanonicalRouteEntries = STATIC_CANONICAL_ROUTES.map((route) => ({
 const coreRoutes = [
   { path: "/heukwol", changefreq: "monthly", priority: 0.8 },
   ...["love-secret","new-year","life-book","neo","tea","codex","ziwei","astrology","vedic","sukuyo-compat","legacy-naming","karma","fusion"].map(slug => ({path:`/consultations/${slug}`,changefreq:"monthly",priority:0.7})),
+  // 컨셉 상담: 화면 스위치가 켜져 있고 상품 정의가 seo.indexable 인 것만 싣는다(lib/concept-consult/catalog.mjs).
+  ...conceptSitemapPaths().map((path) => ({ path, changefreq: "monthly", priority: 0.7 })),
   { path: "/saju/career-style", changefreq: "monthly", priority: 0.8 },
   { path: "/saju/free", changefreq: "weekly", priority: 0.85 },
   // R1 무료 목록 단독 페이지(app/free/). 플래그를 끄면 페이지가 noindex 라 함께 뺀다.

@@ -157,13 +157,23 @@ async function handleFollowup(request, env, product) {
   });
 }
 
+// 맛보기: 로그인한 사람에게 정의의 preview.facts 만 계산해 준다. 결제·LLM·저장이 없다.
+async function handlePreview(request, env, product) {
+  if (request.method !== "POST") return methodNotAllowed();
+  await requireAuth(request, env);
+  const { conceptEvidence } = await seedConceptConsult(product, await readJson(request));
+  const ids = new Set(product.preview?.facts || []);
+  return json({ ok: true, facts: conceptEvidence.facts.filter((fact) => ids.has(fact.id)).map(({ id, label, value }) => ({ id, label, value })) });
+}
+
 export async function handleConceptConsultRoutes(request, env = {}) {
   try {
     if (!isConceptConsultEnabled(env)) return notFound();
-    const match = getRoutePath(request, ROUTE_PREFIX).match(/^\/([a-z][a-z0-9-]{0,63})(\/followup)?\/?$/);
+    const match = getRoutePath(request, ROUTE_PREFIX).match(/^\/([a-z][a-z0-9-]{0,63})(\/followup|\/preview)?\/?$/);
     const product = match ? getConceptProduct(match[1]) : null;
     if (!product) return notFound();
     if (!["POST", "GET"].includes(request.method)) return methodNotAllowed();
+    if (match[2] === "/preview") return await handlePreview(request, env, product);
     return match[2] ? await handleFollowup(request, env, product) : await handleGenerate(request, env, product);
   } catch (error) {
     if (error.code === "RESULT_STORAGE_UNAVAILABLE") return json({ ok: false, retryable: true, reason: error.code, resultId: error.resultId }, { status: 503 });

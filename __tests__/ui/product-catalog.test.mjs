@@ -13,7 +13,10 @@ import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 
 const LOCALE_FILES = ['ko', 'en', 'ja', 'zh-cn', 'zh-tw', 'vi', 'hi', 'es', 'fr', 'de', 'nl', 'ms'];
 const ENGLISH_COPY = ['vi', 'hi', 'es', 'fr', 'de', 'nl', 'ms'];
-const dict = (lang) => JSON.parse(readFileSync(new URL(`../../public/i18n/${lang}/catalog.json`, import.meta.url), 'utf8'));
+const dictFile = (lang, name) => JSON.parse(readFileSync(new URL(`../../public/i18n/${lang}/${name}.json`, import.meta.url), 'utf8'));
+// 컨셉 상담 항목(화면 스위치가 켜졌을 때만 카탈로그에 있다)의 키는 concept.json 에 있다.
+const dict = (lang) => dictFile(lang, 'catalog');
+const keyDict = (lang) => ({ ...dict(lang), ...dictFile(lang, 'concept') });
 const lookup = (obj, key) => key.split('.').reduce((node, part) => (node == null ? undefined : node[part]), obj);
 
 const purchases = (item) => [resolveCatalogPurchase(item, 'base'), item.deep ? resolveCatalogPurchase(item, 'deep') : null].filter(Boolean);
@@ -60,9 +63,9 @@ test('home shows at most 12 items, each with at most one deep option, in sort or
 });
 
 test('every referenced i18n key exists in all 12 locales; copied locales mirror English', () => {
-  const en = dict('en');
+  const en = keyDict('en');
   for (const lang of LOCALE_FILES) {
-    const d = dict(lang);
+    const d = keyDict(lang);
     for (const item of PRODUCT_CATALOG) {
       for (const key of [item.titleKey, item.hookKey, item.worldNameKey, item.deep?.labelKey].filter(Boolean)) {
         const value = lookup(d, key);
