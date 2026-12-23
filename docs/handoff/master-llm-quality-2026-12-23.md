@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-23
-next: "인계 브랜치와 3단계 반영 여부를 확인한 다음 14초 영상의 마지막 3초를 환영과 서비스 소개로 개편한다. 이어서 4단계 화면, 5단계 LLM, 6단계 문구, 7단계 통합 검증과 전달까지 중간 승인 없이 진행한다."
+next: "main CI 가 초록으로 돌아오면 이 워크트리에서 origin/main 을 다시 머지하고 check:pre-push 뒤 git push origin HEAD:main, 이어서 워크트리 배수."
 ---
 
 # Claude Code 인수인계 · 오프닝 엔딩과 마스터 4~7단계
@@ -113,14 +113,35 @@ npm run check:fast
 
 - [x] Claude 전용 워크트리, 담당 경계, 변경 전 근거와 회귀 기준 준비
 - [x] 4~7단계 및 엔딩까지 Claude 담당으로 변경, 기존 제작 원본과 미적용 초안 구분
-- [ ] 14초 환영 엔딩 수정, 무음·음향·모바일·홈 연결 확인
-- [ ] 4단계 입력·대기·결과·탐색 동선과 타 세션의 중복 범위 대조, 구현과 검증
-- [ ] 실제 질문 경로 재현과 분야별 격차·근거표
-- [ ] 고정 평가 세트와 실패 재현 테스트
-- [ ] 근거 있는 해석·챕터·프롬프트 보강과 관련 언어 검증
-- [ ] 동일 세트 전후 평가, 불변 영역과 결과 전달·회귀 검사
-- [ ] 6단계 화면별 문구 적용, 69개 질문·결과 대응표와 예외 관리
-- [ ] 7단계 웹·앱·성능·회귀·안전 영역 통합 검증 보고
-- [ ] 검증한 범위별 커밋, 결과 표와 통합에 필요한 정보 전달
+- [x] 14초 환영 엔딩 수정, 무음·음향·모바일·홈 연결 확인
+- [x] 4단계 입력·대기·결과·탐색 동선과 타 세션의 중복 범위 대조, 구현과 검증
+- [x] 실제 질문 경로 재현과 분야별 격차·근거표
+- [x] 고정 평가 세트와 실패 재현 테스트
+- [x] 근거 있는 해석·챕터·프롬프트 보강과 관련 언어 검증
+- [x] 동일 세트 전후 평가, 불변 영역과 결과 전달·회귀 검사
+- [x] 6단계 화면별 문구 적용, 69개 질문·결과 대응표와 예외 관리
+- [x] 7단계 웹·앱·성능·회귀·안전 영역 통합 검증 보고
+- [x] 검증한 범위별 커밋, 결과 표와 통합에 필요한 정보 전달
 
 롤백은 해당 변경 커밋 단위로 한다. 2026-12-23 추가 점검. 기준 main `95203061fa`의 최근 변경은 별도 진단 문서다. 3단계를 통합하기 전 같은 코드 기준에서 `npm run verify:business-identity`는 `lib/cms/screen-inventory.generated.json`의 사업자 표기 2건, `node scripts/audit-ai-locale-calls.mjs --check`는 LLM 호출 목록 불일치로 실패했다. `npm run verify:ai-locale-pipeline`은 14개 조건을 통과했다. 기존 변경을 새 코드의 회귀로 기록하지 않는다. 생성 파일을 수동으로 편집하거나 목록을 무검토 갱신하지 않는다. 이 두 실패가 남아 있으면 프로젝트의 전달 지침에 따라 푸시는 보류하되 별도의 작업과 로컬 검증을 계속한다. 통합 결과 전달 전 [전달 규칙](../context/delivery-and-ci.md)을 다시 확인한다.
+
+## 결과 (2026-12-23 Claude)
+
+| 범위 | 커밋 | 검증 |
+|---|---|---|
+| 14초 엔딩: 환영 컷(연이 방석 권유·영냥이 징검돌 길)과 2줄 자막 "어서 와요. / 운이 안 풀리는 날, 다음 한 수를 함께 찾아요." | `6b60169085` | moonrise 테스트 4/4, 5폭 자막·겹침·재생 전 요청 0·소리·Esc 포커스·reduced motion |
+| 4단계 출생 시각 안내·장 간 이어 읽기 | `fa8d8f2bff` | 관련 테스트 28/28, check:fast |
+| 5단계 질문 분류·답변 형태(v3 신규 상담만) | `72ecfdb413` | 의도 평가 30문항 25→30, ask 138·consultation 31·Neo 50·불변 20/20, 모의 평가 fusion·life.rows 전후 동일 |
+| 6단계 홈 검색 결과 한 줄 설명 | `b72e902e97` | home-search-copy 2/2, 360·390·768·1440·844×390 섹션 밖 요소 0·가로 넘침 0·썸네일 로드 |
+| origin/main 통합 | `63caa034ab` | check:pre-push 통과, 사이트맵 원장 충돌은 재생성으로 해소 |
+
+- 분석 문서: [llm-quality-ask-2026-12-23](../analysis/llm-quality-ask-2026-12-23.md)
+- 검수 영상(자막·소리): `C:\Users\user\Documents\ChatGPT\꿀꿀운세\달빛-오프닝-엔딩-v2\검수\달이-뜨면-문이-열립니다-자막-소리-v2.mp4`. 웹 파일은 `public/assets/moonrise/moonrise-v2.mp4`(648×864, 14초, 4,230,744바이트), v1은 보존.
+- 미검증: perf:home 전후(측정기는 dist 가 없으면 루트 정적 셸을 재며 이번 변경은 그 셸을 건드리지 않음, 로컬 dist 빌드는 --skip-build 계약상 하지 않음), 실기기·앱·토스, 실모델 응답 품질(과금 1회 승인 필요, 약 90회), 클릭률·완독률·이해도(측정 안 함, 추정치 없음).
+- 보류: 6단계 원장 070~197행(숨김·상세·하위·보관함)과 브랜드 게이트 첫 줄 초안은 미적용. validate.ts 연도 없는 월 검출, ASK_MONTHLY_GUIDE 고정, romanceTiming 전 질문 부착, includeSajuJudgement 버전 게이트. 홈 검색은 아파트 같은 부동산 어휘에 결과가 없다(검색 문구 원장 범위).
+
+### 전달 보류 (2026-12-23)
+
+- 작업은 끝났고 `wt/master-llm-20261223-171605` 에 통합 커밋 `63caa034ab` 까지 있다. push 는 하지 않았다.
+- 이유: origin/main `18bbf5cb9f` 의 PR CI 가 이미 실패 중이다. Build 단계 adsense-readiness 가 고아 URL 3건(/animal/totem, /oracle/geomancy, /oracle/kemet)으로 막혔고(다른 세션 `2f6db363bf feat(seo): give 12 action-only services real URLs` 추정), Critical checks(Toss·오프라인 계약)도 실패다. 규칙상 빨간 main 위에 올리지 않는다.
+- 재개: main 이 초록이 되면 `git fetch && git merge origin/main` → 사이트맵 원장 충돌 시 `npm run sitemap:generate` → `npm run check:pre-push` → `git push origin HEAD:main` → 다른 체크아웃에서 `npm run worktree:remove -- D:\Development\codedestiny-worktrees\master-llm-20261223-171605` → 이 문서 status: done.
