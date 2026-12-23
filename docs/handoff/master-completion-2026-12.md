@@ -1,5 +1,5 @@
 ---
-status: awaiting-approval
+status: in-progress
 updated: 2026-12-23
 next: "0단계 보고 검토 후 1단계 문구 조사 승인. 구현과 배포는 별도."
 ---
