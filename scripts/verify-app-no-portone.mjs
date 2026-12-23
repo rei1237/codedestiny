@@ -490,7 +490,7 @@ if (DIST) {
 
     // 웹 배포 전용 산출물 — build-mobile-app.mjs 의 removeWebOnlyArtifacts 가 지웠어야 한다.
     // 목록을 일부러 공유하지 않는다: 빌드 쪽 목록이 줄어도 이 단언이 독립적으로 문다(fail-closed).
-    for (const name of ["_worker.js", "_routes.json", "_headers", "sitemap.xml", "robots.txt", "og", "404", "500", "admin"]) {
+    for (const name of ["_worker.js", "_routes.json", "_headers", "sitemap.xml", "robots.txt", "og", "404", "500", "admin", "assets/moonrise"]) {
       check(`웹 전용 산출물 제거됨: /${name}`, !(await exists(path.join(DIST, name))));
     }
 
