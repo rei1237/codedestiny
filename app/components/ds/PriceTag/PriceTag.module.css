@@ -1,0 +1,16 @@
+/* 기준: app/components/PriceBadge.tsx. 가격은 글자일 뿐이고 따로 눌리는 요소가 아니다. */
+.tag {
+  display: inline-block;
+  color: var(--cd-text);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-heavy);
+  line-height: var(--cd-lh-tight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sm { font-size: var(--cd-fs-sm); }
+/* 금액이 아닌 상태는 굵기와 문구로 구분한다(색만으로 구분하지 않는다). */
+.tag[data-state="loading"],
+.tag[data-state="unknown"] { color: var(--cd-text-muted); font-weight: var(--cd-fw-medium); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

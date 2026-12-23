@@ -8,6 +8,12 @@ export const FLOW_V2_COPY = {
   hosts: {
     'yeoni+seohanbi': '연이·서한비', master: '마스터', yun: '윤달', heukwol: '흑월', 'fusion-council': '마스터 다섯 명',
   } as Record<string, string>,
+  storyTitle: '소개 웹툰',
+  storyNote: '상담을 소개하는 창작 이야기예요.',
+  sampleTitle: '결과는 이렇게 받아요',
+  sampleBadge: '예시',
+  sampleNote: '상담 방식을 보여 주는 예문이에요. 질문과 입력한 정보에 따라 결과가 달라져요.',
+  receiveTitle: '이 상담에서 받는 것',
   deliveryTitle: '이렇게 진행돼요',
   inputsLine: {
     me: '내 생년월일로 풀어요',

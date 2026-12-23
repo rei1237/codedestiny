@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-23
-next: 사용자 답 대기 — L 네오 파일럿 승인 / stage 3 운영 배포 재승인 / M·stage 4 를 이 문서와 master-completion 중 어디서 할지
+next: stage 4 — 포스터 52장 연결 → H 고유 주소·href → E 상세 웹툰·후기 → 운영 → 5 → 6·7
 ---
 
 # 탐색·이미지·상세 웹툰·모션·후기·혜택 개선 (2026-12)
@@ -11,13 +11,14 @@ next: 사용자 답 대기 — L 네오 파일럿 승인 / stage 3 운영 배포
 
 ## 지금 상태
 - 2026-12-23(오후): stage 3 구현과 L 파일럿을 main 에 올렸다(아래 단계 SHA). 워크트리는 배수했다. 이어 갈 때 `scripts/create-safe-worktree.ps1 -Slug discovery-ux -Base origin/main` 으로 새로 만든다.
-- stage 3 은 아직 운영에 없다. 운영은 d585e5d89e 그대로다.
-- 🔴 계획 충돌: [master-completion-2026-12](master-completion-2026-12.md)(12-23, 옆 세션)가 사용자 답 "Q1은 통합해주면 좋겠고"를 받아 이 문서의 남은 작업(포스터·모션·후기·혜택·상세·네오 웹툰 파일럿·고유 주소)을 그 계획 B·C 단계로 흡수했다. 그 문서는 "이전 세션의 배포·제출 승인을 승계하지 않는다"고 적었다. 그래서 stage 3 운영 배포, M, stage 4 이후는 사용자 확인 전까지 멈춘다.
+- 2026-12-23: stage 3 운영 반영 완료(8b4a2818, production run 51286967712, /api/version 확인). L 확장 04b8c6fcf7·M e27b3d700c 는 main 에 올림(운영은 stage 4 와 함께).
+- 계획 충돌 해소(12-23 사용자 답 "나머지도 모두 승인할테니까 진행시켜줘"): stage 3 운영·M·stage 4~7 은 이 문서에서 진행한다. master-completion 의 B·C 해당 항목은 이 문서가 맡는다.
 - 운영 반영 완료: main d585e5d89e = 운영(Pages·Worker, run 51232477458). stage 2·K·G2·F 는 12605cdffa 운영, J+J2 는 d585e5d89e 운영.
 - 단계마다 main 에 직접 머지 → `sync:public` 재실행 → `check:pre-push` → push. PR 없음.
 - 루트 체크아웃(`d:\Development\code-destiny`)의 미커밋 5개는 네오 것이다. 건드리지 않는다.
 
 ## 승인 상태
+- 2026-12-23 사용자 답 "나머지도 모두 승인할테니까 진행시켜줘": L 네오 파일럿 승인, stage 3 운영 배포 재승인, M·stage 4~7 을 이 문서에서 진행. master-completion 의 B·C 해당 항목은 이 문서가 맡는다. 6-1 과금 LLM 실호출은 여전히 미승인(정확한 1회 승인 필요).
 - 지시서(2026-12-22)가 승인한 것: UI·이미지·문구·검색·상세·모션 변경, 커밋·push, 스테이징, 6장 게이트 통과 뒤 웹 운영 배포, Android·토스 빌드와 테스트 트랙(QR) 업로드.
 - 사용자 답(2026-12-22):
   - 후기 이미지 = "Bigger product posters (Recommended)". 고객 사진 업로드 없음.
@@ -60,17 +61,17 @@ next: 사용자 답 대기 — L 네오 파일럿 승인 / stage 3 운영 배포
 - [x] K 후기 접수 운영자 메일(63555e6684) — 🔲 실메일 확인은 사용자: 스테이징 로그인 → 후기 1건 → 메일 도착 → /admin/reviews/ 에서 거절
 - [x] G2 상담 하단 타로 카드 추천(f4b4b56517) · F 이용권 상점(12605cdffa)
 - [x] J 진입 관문·꽃정원 ?q=(a480c3bc35·6cca0c0527·c09b34a0f7) · J2 카테고리 그 자리 펼침(627d090446·f62ac60c39)
-- [~] 3 나머지 — 구현·push 완료, 운영 배포는 재승인 대기
+- [x] 3 나머지 — 운영 반영(8b4a2818)
   - G 후기 포스터 크게 + 보상 띠(deb84a535a). 105장이 모두 3:2(320×213)라 3:4 크롭 대신 3:2 를 크게 보여 준다(계획 G 와 다름). 홈 390 폭 80→121px, /reviews/ 316px.
   - 포스터 #4 son-eomneun-nal 재생성(98d5eb1b73), v1 보존.
   - F 진입 카드 숨쉬기 모션(adc2b78c91). 부팅 게이트 뒤·idle·saveData/deviceMemory 조건에서만 돈다. 기존 "무한 애니 금지"(12-14) 가드와 겹쳐 게이트 아래만 허용하도록 테스트와 CONTEXT_AUDIT 를 고쳤다.
   - 머지 ba13bd79f2 push. main CI 성공.
-- [~] L 네오 웹툰 파일럿 — 플래그 off 로 push, 사용자 승인 대기
+- [x] L 네오 웹툰 파일럿 → 12-23 승인, 다섯 마스터 확장(04b8c6fcf7): MasterKeyCut(★컷 1장+대사, PDF 제외)을 신년·작전실(네오), 연애 비책(연이), 숙요 궁합(서한비), 인생의 책(윤달), 자미두수(무성) 결과에 붙이고 MASTER_WEBTOON_V2 다섯 개 on. src/features/expert-characters/neo.ts 는 추가하지 않았다(플래그는 master-webtoon 자체, Record 확장 영향 회피)
   - af1627833d: narrator.mjs 에 neo 추가, NarratorWebtoon union, `lib/brand/master-webtoon.mjs`(MASTER_WEBTOON_V2.neo=false, 키컷 720×1080), 12개 로케일 webtoon.neo, 초상 7장 400² + key-cut.webp, 테스트 1건.
   - 9c9f20c0f8: ko 대사 두 줄 다듬기.
   - 데모: `/dev/webtoon-result/?narrator=neo`(dev 전용, noindex, sitemap 밖).
   - 승인 뒤 할 일: `src/features/expert-characters/neo.ts`(EXPERT_CHARACTERS Record 확장 영향 확인), 실제 결과 화면 연결, 플래그 on.
-- [ ] M 말투·페르소나(플래그 off, mock) — master-completion 1단계 "말투 기준"과 겹친다. 어느 계획에서 할지 사용자 결정 대기.
+- [x] M 마스터 말투(e27b3d700c): lib/brand/master-personas.mjs, MASTER_PERSONA_V1_<MASTER> 기본 off, 꺼짐=옛 프롬프트 바이트 동일 테스트. 운영에서 켜려면 마스터별 과금 실호출 1회 승인이 먼저다.
 - [ ] 4 나머지 포스터·상세·웹툰·SEO 라우트 → 운영 배포
 - [ ] 5 Android·토스 빌드
 - [ ] 6 게이트 전체
@@ -90,7 +91,8 @@ next: 사용자 답 대기 — L 네오 파일럿 승인 / stage 3 운영 배포
 ## 배포 전 커밋(롤백 지점)
 - J2 되돌리기: `git revert d585e5d89e f62ac60c39 2b6dae48a7 dc22582121 627d090446` 후 sitemap:generate·운영 재배포. 직전 운영 SHA 936f6dddce 이전은 12605cdffa.
 - stage 3 되돌리기: `git revert adc2b78c91 98d5eb1b73 deb84a535a` 후 sitemap:generate. 아직 운영 전이라 재배포는 필요 없다.
-- L 되돌리기: `git revert 9c9f20c0f8 af1627833d` 후 sitemap:generate. 플래그가 off 라 사용자 화면 영향은 없다.
+- L 되돌리기: `git revert 04b8c6fcf7 9c9f20c0f8 af1627833d` 후 sitemap:generate. 급하면 lib/brand/master-webtoon.mjs 의 MASTER_WEBTOON_V2 값만 false.
+- M 되돌리기: `git revert e27b3d700c`(플래그 off 라 운영 영향 없음).
 
 ## 보류 목록
 - 결제·가격·엔진 등 승인 밖 항목은 이번 stage 3·L 에서 만나지 않았다.
@@ -98,4 +100,4 @@ next: 사용자 답 대기 — L 네오 파일럿 승인 / stage 3 운영 배포
 - 보고만(L 파일럿 화면): 보라 패널 본문 좌우 여백 0(공용 CutReader), 떠 있는 카드 버튼이 줄 시작을 가림, 달 말풍선 폭이 좁음, 츤데레 마무리 뒤에 내레이션·면책이 옴, 키컷에 칸이 그려져 있지 않아 "한 칸 뒤로"가 글자 그대로는 안 보임, 깃 단추 색이 컷마다 조금 다름.
 
 ## 다음에 할 일 한 줄
-사용자 답 3개(L 승인 / stage 3 운영 배포 / M·stage 4 소속)를 받은 뒤 진행한다. 6-1 과금 검증은 미승인.
+stage 3 운영 배포 → L 확장 → M → stage 4~7 순서로 진행한다. 6-1 과금 검증은 미승인.

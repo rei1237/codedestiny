@@ -176,7 +176,7 @@ test('마지막 시도는 토큰 상한에서 끊긴 응답도 버리지 않고 
   const parses = [];
   const ctx = vm.createContext({ ...require('../../worker/lib/love-secret-counsel.js'), ...require('../../worker/lib/signature-counsel.js'), Date, Promise, Math, Number, String, Array, setTimeout,
     LOVE_SECRET_AI_V2_GROUP_MAX_OUTPUT_TOKENS: 12000, LOVE_SECRET_AI_GROUP_MAX_OUTPUT_TOKENS: 10000, LOVE_SECRET_AI_GROUP_MIN_CHARS: 4000,
-    LOVE_SPEAKER_BY_GROUP: {}, resolveExpertPersona: async () => null, appendAnswerVoice: value => value,
+    LOVE_SPEAKER_BY_GROUP: {}, resolveExpertPersona: async () => null, applyMasterPersona: (_env, _key, value) => value, appendAnswerVoice: value => value,
     buildLoveSecretGroupPrompt: () => 'prompt', buildLoveSecretGroupSystemPrompt: () => 'system', buildLoveSecretGroupResponseSchema: () => ({}),
     clampSyncLlmTimeoutMs: value => value, isStagingLlmMockEnabled: () => false, logLoveSecretAi() {},
     hanbiLoveRegisterDrift: () => [], yeoniLoveRegisterDrift: () => [],

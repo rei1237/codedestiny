@@ -27,23 +27,23 @@ typography:
     fontSize: "clamp(1.5rem, 3vw, 2.05rem)"
     fontWeight: 400
     letterSpacing: "-0.01em"
-    note: "fontSize 는 --cd-t-display(styles/theme-tokens.css:361). 아래 section/card/caption 과 함께 §7 의 타입 스케일 5단을 이룬다 — 새 화면은 리터럴 대신 이 토큰을 참조한다."
+    note: "fontSize 는 --cd-t-display(styles/theme-tokens.css:432). 아래 section/card/caption 과 함께 §7 의 타입 스케일 5단을 이룬다 — 새 화면은 리터럴 대신 이 토큰을 참조한다."
   section:
     fontSize: "clamp(1.24rem, 2.6vw, 1.7rem)"
-    note: "--cd-t-section(styles/theme-tokens.css:362). 섹션 제목 h2 단."
+    note: "--cd-t-section(styles/theme-tokens.css:433). 섹션 제목 h2 단."
   card:
     fontSize: "1.1rem"
-    note: "--cd-t-card(styles/theme-tokens.css:363). 카드 제목 h3 단."
+    note: "--cd-t-card(styles/theme-tokens.css:434). 카드 제목 h3 단."
   body:
     fontFamily: "'CodeDestinyBody', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.75
     letterSpacing: "-0.01em"
-    note: "16px 는 문서 기준값(styles/globals.css:104 의 body). 카드·가이드 표면 안의 본문 단은 이것과 다른 --cd-t-body: 0.9rem(styles/theme-tokens.css:364)이다 — 두 값은 층이 달라 어느 한쪽이 드리프트가 아니다."
+    note: "16px 는 문서 기준값(styles/globals.css:104 의 body). 카드·가이드 표면 안의 본문 단은 이것과 다른 --cd-t-body: 0.9rem(styles/theme-tokens.css:435)이다 — 두 값은 층이 달라 어느 한쪽이 드리프트가 아니다."
   caption:
     fontSize: "0.76rem"
-    note: "--cd-t-caption(styles/theme-tokens.css:365). 보조 설명·메타 줄."
+    note: "--cd-t-caption(styles/theme-tokens.css:436). 보조 설명·메타 줄."
   premium:
     fontFamily: "var(--font-body)"
     lineHeight: 1.75
@@ -331,18 +331,21 @@ Glow 는 **상태 변화**의 언어다. 그런데 평상시 표면도 종이 �
 
 | 축 | 토큰 | 값 | 정의 위치 |
 |---|---|---|---|
-| 간격 | `--cd-sp-xs` / `sm` / `md` / `lg` / `xl` | 6 / 10 / 16 / 24 / 36px | `theme-tokens.css:353-357` |
-| 반경 | `--cd-r-sm` / `md` / `pill` | 8 / 16 / 999px | `theme-tokens.css:176-178` |
-| 반경 | `--cd-r-control` / `card` / `section` | 12 / 20 / 26px | `theme-tokens.css:348-350` |
-| 타이포 | `--cd-t-display` | `clamp(1.5rem, 3vw, 2.05rem)` | `theme-tokens.css:361` |
-| 타이포 | `--cd-t-section` | `clamp(1.24rem, 2.6vw, 1.7rem)` | `theme-tokens.css:362` |
-| 타이포 | `--cd-t-card` / `body` / `caption` | 1.1 / 0.9 / 0.76rem | `theme-tokens.css:363-365` |
-| 모션 | `--cd-dur-fast` / `base` / `emph` | 120 / 220 / 380ms | `theme-tokens.css:116-118` |
-| 모션 | 〃 (`prefers-reduced-motion`) | 전부 0.01ms | `theme-tokens.css:250-252` |
-| z축 | `--cd-z-space` … `--cd-z-ui` | 0 / 1 / 2 / 3 / 4 / 5 | `theme-tokens.css:302-307` |
-| 폭 | `--cd-w-prose` / `grid` / `wide` | 760 / 1280 / 1440px | `theme-tokens.css:35-37` |
-| 버튼 | `--cd-btn-h` / `--cd-btn-pad` | 48px / `12px 24px` | `theme-tokens.css:201-202` |
-| 버튼 | `--cd-btn-h-lg` / `--cd-btn-pad-lg` | 56px / `16px 38px` | `theme-tokens.css:203-204` |
+| 간격 | `--cd-sp-xs` / `sm` / `md` / `lg` / `xl` | 6 / 10 / 16 / 24 / 36px (이관 전 화면용) | `theme-tokens.css:424-428` |
+| 간격 (새 화면, 2026-12-23) | `--cd-space-1` … `6` / `8` / `10` / `12` / `16` | 4px 격자: 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64px | `styles/ds/tokens.css` |
+| 반경 | `--cd-r-sm` / `md` / `pill` | 8 / 16 / 999px | `theme-tokens.css:247-249` |
+| 반경 | `--cd-r-control` / `card` / `section` | 12 / 20 / 26px | `theme-tokens.css:419-421` |
+| 타이포 | `--cd-t-display` | `clamp(1.5rem, 3vw, 2.05rem)` | `theme-tokens.css:432` |
+| 타이포 | `--cd-t-section` | `clamp(1.24rem, 2.6vw, 1.7rem)` | `theme-tokens.css:433` |
+| 타이포 | `--cd-t-card` / `body` / `caption` | 1.1 / 0.9 / 0.76rem | `theme-tokens.css:434-436` |
+| 모션 | `--cd-dur-fast` / `base` / `emph` | 120 / 220 / 380ms | `theme-tokens.css:187-189` |
+| 모션 | 〃 (`prefers-reduced-motion`) | 전부 0.01ms | `theme-tokens.css:319-326` |
+| z축 | `--cd-z-space` … `--cd-z-ui` | 0 / 1 / 2 / 3 / 4 / 5 (지도 무대 전용) | `theme-tokens.css:373-378` |
+| z축 (전역, 2026-12-23) | `--cd-layer-base` / `raised` / `sticky` / `nav` / `sheet` / `toast` / `system` | 0 / 1 / 20 / 40 / 60 / 80 / 100 | `styles/ds/tokens.css` |
+| 타이포 (새 화면, 2026-12-23) | `--cd-fs-caption` / `label` / `sm` / `body` / `card`, `--cd-fw-*`, `--cd-lh-*` | 12 / 13 / 14 / 16px / 1.1rem, 400·600·700·800, 1.3·1.5·1.7 | `styles/ds/tokens.css` |
+| 폭 | `--cd-w-prose` / `grid` / `wide` | 760 / 1280 / 1440px | `theme-tokens.css:106-108` |
+| 버튼 | `--cd-btn-h` / `--cd-btn-pad` | 48px / `12px 24px` | `theme-tokens.css:272-273` |
+| 버튼 | `--cd-btn-h-lg` / `--cd-btn-pad-lg` | 56px / `16px 38px` | `theme-tokens.css:274-275` |
 | 버튼 등급 | `.cd-btn` + `--brand` / `--primary` / `--secondary` / `--tertiary` / `--block` | §5 Button Tiers | `theme-tokens.css` `cd-btn-v20261016` |
 | 영냥이 버튼·타이포 | `--yn-btn-h` / `-sm`, `--yn-t-display` … `--yn-t-caption` | 52 / 44px, 캡션 0.78rem | `app/yeongnyangi/night-tokens.css` |
 
@@ -383,7 +386,7 @@ App Router 에는 표면 계열이 셋 있고, 서로 대체재가 아니다. �
 
 | 축 | 스위치 | 범위 | 상태 |
 |---|---|---|---|
-| **1. 페르소나(정본)** | `localStorage['fortuneThemeModeStateV1']` = `pig`\|`neo` → 셸은 `body.neo-mode`, Next 는 `html[data-cd-theme="neo"]` (`theme-tokens.css:54-56`) | 정적 셸 + `--cd-*` 를 참조하는 App Router 표면 | **이것이 정본이다** |
+| **1. 페르소나(정본)** | `localStorage['fortuneThemeModeStateV1']` = `pig`\|`neo` → 셸은 `body.neo-mode`, Next 는 `html[data-cd-theme="neo"]` (`theme-tokens.css:125-127`) | 정적 셸 + `--cd-*` 를 참조하는 App Router 표면 | **이것이 정본이다** |
 | **2. App Router 본문** | 없음 — `styles/globals.css:93-118` 이 `background-color: #0a0818` 로 **다크 고정**, `--cd-bg` 미참조 | App Router 전 페이지 | 축1 의 연이(라이트)가 여기까지 오지 않는다 |
 | **3. 안드로이드 앱 셸** | `@media (prefers-color-scheme: light)` (`styles/app-shell.css:63`, `:195`), 독립 토큰 `--cd-app-*` 28종 | `app/app/_components/AppShell.tsx` 하나 | 축1 과 완전 분리 |
 | **4. Tailwind `dark:`** | `tailwind.config.js` 에 `darkMode` 키가 **없어** 기본값 `media`(OS 설정) | `dark:` 374건 / 30개 파일 | 축1~3 어느 쪽과도 연동 안 됨. `styles/mobile-bottom-nav.css:344-349` 가 이 불일치를 `body:has(...)` 로 우회 중 |
@@ -429,6 +432,7 @@ App Router 에는 표면 계열이 셋 있고, 서로 대체재가 아니다. �
 
 - 새 버튼·안내·카드를 만들거나 수정할 때 기존 달빛 예화 컴포넌트와 실제 화면을 먼저 참조한다. 사용자가 매번 요청해야 적용되는 선택 장식이 아니다. 최신 명시적 사용자 지시가 우선한다.
 - 꿀꿀 운세는 꽃빛 정원: 크림·로즈·샴페인 골드, 연꽃 속 연이, 가는 이중 테두리와 모서리 꽃가지. 영냥이는 밤의 점술방: 전용 밤색·아이보리·금빛 토큰과 도도한 흰 고양이. 영냥이를 분홍색으로 통일하지 않는다. 네오의 별도 정체성은 보존한다.
+- 토큰 이름은 `--cd-*` 하나로 통일하고 브랜드별 값은 `data-cd-theme` 테마(없음=연이, `neo`, `night`=영냥이 밤, `toss`=앱인토스)가 정한다(2026-12-23 사용자 결정, 정본 `styles/ds/tokens.css`). 통일하는 것은 이름이지 색이 아니다. 새 공통 컴포넌트는 `app/components/ds/` 에 두고 `--cd-*` 만 쓴다. 기존 `--yn-*`·`--moon-*` 화면은 이관 전까지 그대로 둔다.
 - 제목·서비스명은 기존 명조, 조작·설명은 기존 본문 서체. 읽기 본문은 모바일 14~16px 수준, 충분한 행간. 주 행동은 48px 이상, 얇은 장식 테두리·역할에 맞는 문양·분명한 포커스·빠른 눌림 반응을 함께 설계한다. 장식은 얼굴·본문·터치를 가리지 않는다.
 - 긴 보조 안내는 하나의 달빛 메모(옅은 종이 표면, 이중 테두리, 여백의 꽃 장식, 연꽃 인장)에 소제목별로 정리한다. 영냥이에서는 같은 구조를 밤빛 토큰으로 표현한다. 사실·가격·정책의 의미는 바꾸지 않는다.
 - 꽃 아이콘만 덧붙인 일반 버튼, 장문을 그대로 쌓은 안내, 모든 행동을 똑같이 강하게 칠한 UI는 완성으로 인정하지 않는다. 반복 반짝임·자동 튜토리얼·등장 대기로 핵심 조작을 늦추지 않는다.

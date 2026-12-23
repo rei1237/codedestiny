@@ -1,4 +1,5 @@
 "use client";
+import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 
 import { neoAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
@@ -913,6 +914,7 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
               locale={dialogueLocale}
               badgeIndex={badgeAward.currentBadgeIndex}
             />
+            {!exportExpand && <MasterKeyCut master="neo" locale={dialogueLocale} />}
             <nav className={styles.readerNav} aria-label={resultCopy.actionBarAria}>
               <a href="#neo-result-details">{getNeoVisualCopy(dialogueLocale).details}</a>
               <Link href="/neo-operation-room/strategy-books/"><BookOpen size={17} aria-hidden />{getNeoBookCopy(dialogueLocale).title}</Link>

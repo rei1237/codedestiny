@@ -103,8 +103,8 @@
       "aliases": [
         "tarot-love-relationship",
         "openTarotLoveModal",
-        "/index.html?action=openTarotLoveModal",
-        "/index.html?action=openTarotLoveModal/"
+        "/tarot/love/",
+        "/tarot/love"
       ],
       "catalogImage": "/feature-details/assets/tarot-love-relationship-catalog-320.webp",
       "category": "타로·신탁",
@@ -123,8 +123,8 @@
         "tarot-reunion-reading",
         "openTarotReunionModal",
         "tarot-reunion",
-        "/index.html?action=openTarotReunionModal",
-        "/index.html?action=openTarotReunionModal/"
+        "/tarot/reunion/",
+        "/tarot/reunion"
       ],
       "catalogImage": "/feature-details/assets/tarot-reunion-catalog-320.webp",
       "category": "타로·신탁",
@@ -303,7 +303,7 @@
     {
       "slug": "saju-guardian",
       "title": "사주 가디언 소환진",
-      "href": "/index.html?action=openSajuGuardianPage",
+      "href": "/saju-guardian/",
       "featureKey": "saju-guardian-unlock",
       "accessType": "unknown",
       "image": "/feature-details/assets/saju-guardian-960.webp",
@@ -363,15 +363,15 @@
     {
       "slug": "tarot-year-fortune",
       "title": "십이지신 천운 타로",
-      "href": "/index.html?action=openTarotYearFortuneModal",
+      "href": "/tarot/year/",
       "featureKey": "tarot-year-fortune",
       "accessType": "free",
       "image": "/feature-details/assets/tarot-year-fortune-960.webp",
       "aliases": [
         "tarot-year-fortune",
         "openTarotYearFortuneModal",
-        "/index.html?action=openTarotYearFortuneModal",
-        "/index.html?action=openTarotYearFortuneModal/"
+        "/tarot/year/",
+        "/tarot/year"
       ],
       "catalogImage": "/feature-details/assets/tarot-year-fortune-catalog-320.webp",
       "category": "타로·신탁",
@@ -790,15 +790,15 @@
     {
       "slug": "kemet-oracle",
       "title": "이집트 신탁",
-      "href": "/index.html?action=openKemetModal",
+      "href": "/oracle/kemet/",
       "featureKey": "openKemetModal",
       "accessType": "free",
       "image": "/feature-details/assets/kemet-oracle-960.webp",
       "aliases": [
         "openKemetModal",
         "kemet-oracle",
-        "/index.html?action=openKemetModal",
-        "/index.html?action=openKemetModal/"
+        "/oracle/kemet/",
+        "/oracle/kemet"
       ],
       "catalogImage": "/feature-details/assets/kemet-oracle-catalog-320.webp",
       "category": "타로·신탁",
@@ -828,15 +828,15 @@
     {
       "slug": "juyuk-turtle",
       "title": "주역 거북점",
-      "href": "/ggulggul/?action=openJuyukModal",
+      "href": "/oracle/juyuk/",
       "featureKey": "openJuyukModal",
       "accessType": "free",
       "image": "/feature-details/assets/juyuk-turtle-960.webp",
       "aliases": [
         "openJuyukModal",
         "juyuk-turtle",
-        "/ggulggul/?action=openJuyukModal",
-        "/ggulggul/?action=openJuyukModal/"
+        "/oracle/juyuk/",
+        "/oracle/juyuk"
       ],
       "catalogImage": "/feature-details/assets/juyuk-turtle-catalog-320.webp",
       "category": "타로·신탁",
@@ -905,15 +905,15 @@
     {
       "slug": "dream-psycho-analysis",
       "title": "정신분석 해몽",
-      "href": "/index.html?action=openPsychoDreamModal",
+      "href": "/dream/psycho/",
       "featureKey": "dream-psycho-analysis",
       "accessType": "unknown",
       "image": "/feature-details/assets/dream-psycho-analysis-960.webp",
       "aliases": [
         "dream-psycho-analysis",
         "openPsychoDreamModal",
-        "/index.html?action=openPsychoDreamModal",
-        "/index.html?action=openPsychoDreamModal/"
+        "/dream/psycho/",
+        "/dream/psycho"
       ],
       "catalogImage": "/feature-details/assets/dream-psycho-analysis-catalog-320.webp",
       "category": "상징·마음",
@@ -924,7 +924,7 @@
     {
       "slug": "animal-totem",
       "title": "애니멀 토템",
-      "href": "/index.html?action=openAnimalTotemModal",
+      "href": "/animal/totem/",
       "featureKey": "animal-totem-basic",
       "accessType": "unknown",
       "image": "/feature-details/assets/animal-totem-960.webp",
@@ -932,8 +932,8 @@
         "animal-totem-basic",
         "openAnimalTotemModal",
         "animal-totem",
-        "/index.html?action=openAnimalTotemModal",
-        "/index.html?action=openAnimalTotemModal/"
+        "/animal/totem/",
+        "/animal/totem"
       ],
       "catalogImage": "/feature-details/assets/animal-totem-catalog-320.webp",
       "category": "상징·마음",
@@ -944,15 +944,15 @@
     {
       "slug": "mbti-animal-compat",
       "title": "MBTI 동물 궁합",
-      "href": "/index.html?action=openMbtiModal",
+      "href": "/animal/mbti/",
       "featureKey": "mbti-animal-compat",
       "accessType": "free",
       "image": "/feature-details/assets/mbti-animal-compat-960.webp",
       "aliases": [
         "mbti-animal-compat",
         "openMbtiModal",
-        "/index.html?action=openMbtiModal",
-        "/index.html?action=openMbtiModal/"
+        "/animal/mbti/",
+        "/animal/mbti"
       ],
       "catalogImage": "/feature-details/assets/mbti-animal-compat-catalog-320.webp",
       "category": "관계·궁합",
@@ -982,15 +982,15 @@
     {
       "slug": "royal-tea-oracle",
       "title": "영국 홍차점",
-      "href": "/index.html?action=openRoyalTeaOracle",
+      "href": "/oracle/royal-tea/",
       "featureKey": "royal-tea-oracle",
       "accessType": "free",
       "image": "/feature-details/assets/royal-tea-oracle-v3-960.webp",
       "aliases": [
         "royal-tea-oracle",
         "openRoyalTeaOracle",
-        "/index.html?action=openRoyalTeaOracle",
-        "/index.html?action=openRoyalTeaOracle/"
+        "/oracle/royal-tea/",
+        "/oracle/royal-tea"
       ],
       "catalogImage": "/feature-details/assets/royal-tea-oracle-v3-catalog-320.webp",
       "category": "타로·신탁",
@@ -1001,15 +1001,15 @@
     {
       "slug": "geomancy-oracle",
       "title": "지오맨시 흙점",
-      "href": "/index.html?action=openGeomancyOracle",
+      "href": "/oracle/geomancy/",
       "featureKey": "openGeomancyOracle",
       "accessType": "unknown",
       "image": "/feature-details/assets/geomancy-oracle-960.webp",
       "aliases": [
         "openGeomancyOracle",
         "geomancy-oracle",
-        "/index.html?action=openGeomancyOracle",
-        "/index.html?action=openGeomancyOracle/"
+        "/oracle/geomancy/",
+        "/oracle/geomancy"
       ],
       "catalogImage": "/feature-details/assets/geomancy-oracle-catalog-320.webp",
       "category": "타로·신탁",
@@ -1020,7 +1020,7 @@
     {
       "slug": "stonehenge-runes",
       "title": "스톤헨지 룬",
-      "href": "/index.html?action=openRuneOracle",
+      "href": "/oracle/rune/",
       "featureKey": "stonehenge-runes-single",
       "accessType": "free",
       "image": "/feature-details/assets/stonehenge-runes-960.webp",
@@ -1028,8 +1028,8 @@
         "stonehenge-runes-single",
         "openRuneOracle",
         "stonehenge-runes",
-        "/index.html?action=openRuneOracle",
-        "/index.html?action=openRuneOracle/"
+        "/oracle/rune/",
+        "/oracle/rune"
       ],
       "catalogImage": "/feature-details/assets/stonehenge-runes-catalog-320.webp",
       "category": "타로·신탁",
@@ -1302,23 +1302,6 @@
       "catalogImage": "/images/service-introductions/love-code-320.webp",
       "category": "관계·궁합",
       "description": "이 사람과 있으면 왜 유독 긴장이 올라갈까요?",
-      "verification": "source-inventory-only"
-    },
-    {
-      "slug": "saju-animal",
-      "title": "사주 가디언 아트",
-      "href": "/saju-guardian",
-      "featureKey": "",
-      "accessType": "free",
-      "image": "/images/service-introductions/saju-animal.webp",
-      "aliases": [
-        "saju-animal",
-        "/saju-guardian",
-        "/saju-guardian/"
-      ],
-      "catalogImage": "/images/service-introductions/saju-animal-320.webp",
-      "category": "상징·마음",
-      "description": "십이운성 동물점이 아닌, 생년월일의 일주와 오행 기운으로 지금 나를 지키는 가디언 상징을 카드형으로 안내합니다.",
       "verification": "source-inventory-only"
     },
     {
@@ -3895,8 +3878,8 @@
       "aliases": [
         "tarot-love-relationship",
         "openTarotLoveModal",
-        "/index.html?action=openTarotLoveModal",
-        "/index.html?action=openTarotLoveModal/"
+        "/tarot/love/",
+        "/tarot/love"
       ],
       "category": "타로·신탁",
       "headline": "우리는 같은 온도로 사랑하고 있을까요?",
@@ -3978,8 +3961,8 @@
         "tarot-reunion-reading",
         "openTarotReunionModal",
         "tarot-reunion",
-        "/index.html?action=openTarotReunionModal",
-        "/index.html?action=openTarotReunionModal/"
+        "/tarot/reunion/",
+        "/tarot/reunion"
       ],
       "category": "타로·신탁",
       "headline": "다시 연락하기 전에, 무엇부터 돌아볼까요?",
@@ -5878,7 +5861,7 @@
     "saju-guardian": {
       "slug": "saju-guardian",
       "title": "사주 가디언 소환진",
-      "href": "/index.html?action=openSajuGuardianPage",
+      "href": "/saju-guardian/",
       "featureKey": "saju-guardian-unlock",
       "featureKeyTo": "",
       "accessType": "unknown",
@@ -5897,7 +5880,7 @@
       "panels": [],
       "ctaLabel": "수호 가디언 소환하기",
       "evidence": [
-        "index.html",
+        "app/saju-guardian/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -6408,7 +6391,7 @@
     "tarot-year-fortune": {
       "slug": "tarot-year-fortune",
       "title": "십이지신 천운 타로",
-      "href": "/index.html?action=openTarotYearFortuneModal",
+      "href": "/tarot/year/",
       "featureKey": "tarot-year-fortune",
       "featureKeyTo": "",
       "accessType": "free",
@@ -6416,8 +6399,8 @@
       "aliases": [
         "tarot-year-fortune",
         "openTarotYearFortuneModal",
-        "/index.html?action=openTarotYearFortuneModal",
-        "/index.html?action=openTarotYearFortuneModal/"
+        "/tarot/year/",
+        "/tarot/year"
       ],
       "category": "타로·신탁",
       "headline": "한 해의 열두 장면, 어디에서 달라질까요?",
@@ -6425,7 +6408,7 @@
       "panels": [],
       "ctaLabel": "연간 리딩 시작하기",
       "evidence": [
-        "index.html",
+        "app/tarot/year/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -8242,7 +8225,7 @@
     "kemet-oracle": {
       "slug": "kemet-oracle",
       "title": "이집트 신탁",
-      "href": "/index.html?action=openKemetModal",
+      "href": "/oracle/kemet/",
       "featureKey": "openKemetModal",
       "featureKeyTo": "",
       "accessType": "free",
@@ -8250,8 +8233,8 @@
       "aliases": [
         "openKemetModal",
         "kemet-oracle",
-        "/index.html?action=openKemetModal",
-        "/index.html?action=openKemetModal/"
+        "/oracle/kemet/",
+        "/oracle/kemet"
       ],
       "category": "타로·신탁",
       "headline": "고대의 상징이 지금 내 질문을 비춘다면",
@@ -8259,7 +8242,7 @@
       "panels": [],
       "ctaLabel": "세 신에게 묻기",
       "evidence": [
-        "index.html",
+        "app/oracle/kemet/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -8424,7 +8407,7 @@
     "juyuk-turtle": {
       "slug": "juyuk-turtle",
       "title": "주역 거북점",
-      "href": "/ggulggul/?action=openJuyukModal",
+      "href": "/oracle/juyuk/",
       "featureKey": "openJuyukModal",
       "featureKeyTo": "",
       "accessType": "free",
@@ -8432,8 +8415,8 @@
       "aliases": [
         "openJuyukModal",
         "juyuk-turtle",
-        "/ggulggul/?action=openJuyukModal",
-        "/ggulggul/?action=openJuyukModal/"
+        "/oracle/juyuk/",
+        "/oracle/juyuk"
       ],
       "category": "타로·신탁",
       "headline": "변화의 문턱에서, 지금은 어떤 때일까요?",
@@ -8788,7 +8771,7 @@
     "dream-psycho-analysis": {
       "slug": "dream-psycho-analysis",
       "title": "정신분석 해몽",
-      "href": "/index.html?action=openPsychoDreamModal",
+      "href": "/dream/psycho/",
       "featureKey": "dream-psycho-analysis",
       "featureKeyTo": "",
       "accessType": "unknown",
@@ -8796,8 +8779,8 @@
       "aliases": [
         "dream-psycho-analysis",
         "openPsychoDreamModal",
-        "/index.html?action=openPsychoDreamModal",
-        "/index.html?action=openPsychoDreamModal/"
+        "/dream/psycho/",
+        "/dream/psycho"
       ],
       "category": "상징·마음",
       "headline": "그 꿈이 자꾸 돌아오는 이유가 궁금하다면",
@@ -8805,7 +8788,7 @@
       "panels": [],
       "ctaLabel": "해몽 리딩 열람하기",
       "evidence": [
-        "index.html",
+        "app/dream/psycho/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -8870,7 +8853,7 @@
     "animal-totem": {
       "slug": "animal-totem",
       "title": "애니멀 토템",
-      "href": "/index.html?action=openAnimalTotemModal",
+      "href": "/animal/totem/",
       "featureKey": "animal-totem-basic",
       "featureKeyTo": "",
       "accessType": "unknown",
@@ -8879,8 +8862,8 @@
         "animal-totem-basic",
         "openAnimalTotemModal",
         "animal-totem",
-        "/index.html?action=openAnimalTotemModal",
-        "/index.html?action=openAnimalTotemModal/"
+        "/animal/totem/",
+        "/animal/totem"
       ],
       "category": "상징·마음",
       "headline": "지금 내 곁에 필요한 동물은 누구일까요?",
@@ -8888,7 +8871,7 @@
       "panels": [],
       "ctaLabel": "수호 동물 만나기",
       "evidence": [
-        "index.html",
+        "app/animal/totem/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -9241,7 +9224,7 @@
     "mbti-animal-compat": {
       "slug": "mbti-animal-compat",
       "title": "MBTI 동물 궁합",
-      "href": "/index.html?action=openMbtiModal",
+      "href": "/animal/mbti/",
       "featureKey": "mbti-animal-compat",
       "featureKeyTo": "",
       "accessType": "free",
@@ -9249,8 +9232,8 @@
       "aliases": [
         "mbti-animal-compat",
         "openMbtiModal",
-        "/index.html?action=openMbtiModal",
-        "/index.html?action=openMbtiModal/"
+        "/animal/mbti/",
+        "/animal/mbti"
       ],
       "category": "관계·궁합",
       "headline": "닮은 우리, 다른 우리 — 어떤 동물의 만남일까요?",
@@ -9258,7 +9241,7 @@
       "panels": [],
       "ctaLabel": "MBTI 동물 궁합 보기",
       "evidence": [
-        "index.html",
+        "app/animal/mbti/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -9398,7 +9381,7 @@
     "royal-tea-oracle": {
       "slug": "royal-tea-oracle",
       "title": "영국 홍차점",
-      "href": "/index.html?action=openRoyalTeaOracle",
+      "href": "/oracle/royal-tea/",
       "featureKey": "royal-tea-oracle",
       "featureKeyTo": "",
       "accessType": "free",
@@ -9406,8 +9389,8 @@
       "aliases": [
         "royal-tea-oracle",
         "openRoyalTeaOracle",
-        "/index.html?action=openRoyalTeaOracle",
-        "/index.html?action=openRoyalTeaOracle/"
+        "/oracle/royal-tea/",
+        "/oracle/royal-tea"
       ],
       "category": "타로·신탁",
       "headline": "찻잎 세 자리에 적힌 오늘의 이야기",
@@ -9415,7 +9398,7 @@
       "panels": [],
       "ctaLabel": "오늘의 잔 열기",
       "evidence": [
-        "index.html",
+        "app/oracle/royal-tea/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -9487,7 +9470,7 @@
     "geomancy-oracle": {
       "slug": "geomancy-oracle",
       "title": "지오맨시 흙점",
-      "href": "/index.html?action=openGeomancyOracle",
+      "href": "/oracle/geomancy/",
       "featureKey": "openGeomancyOracle",
       "featureKeyTo": "",
       "accessType": "unknown",
@@ -9495,8 +9478,8 @@
       "aliases": [
         "openGeomancyOracle",
         "geomancy-oracle",
-        "/index.html?action=openGeomancyOracle",
-        "/index.html?action=openGeomancyOracle/"
+        "/oracle/geomancy/",
+        "/oracle/geomancy"
       ],
       "category": "타로·신탁",
       "headline": "흩어진 점이 하나의 길이 된다면",
@@ -9504,7 +9487,7 @@
       "panels": [],
       "ctaLabel": "방패 차트 세우기",
       "evidence": [
-        "index.html",
+        "app/oracle/geomancy/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -9578,7 +9561,7 @@
     "stonehenge-runes": {
       "slug": "stonehenge-runes",
       "title": "스톤헨지 룬",
-      "href": "/index.html?action=openRuneOracle",
+      "href": "/oracle/rune/",
       "featureKey": "stonehenge-runes-single",
       "featureKeyTo": "",
       "accessType": "free",
@@ -9587,8 +9570,8 @@
         "stonehenge-runes-single",
         "openRuneOracle",
         "stonehenge-runes",
-        "/index.html?action=openRuneOracle",
-        "/index.html?action=openRuneOracle/"
+        "/oracle/rune/",
+        "/oracle/rune"
       ],
       "category": "타로·신탁",
       "headline": "지나온 길과 앞으로의 길 사이에서",
@@ -9596,7 +9579,7 @@
       "panels": [],
       "ctaLabel": "룬 세 개 열기",
       "evidence": [
-        "index.html",
+        "app/oracle/rune/page.tsx",
         "index.html",
         "js/core/service-registry.js"
       ],
@@ -10726,41 +10709,6 @@
             "a": "캐릭터 16명이 준비돼 있고, 인물마다 장면 20개가 따로 있습니다."
           }
         ]
-      }
-    },
-    "saju-animal": {
-      "slug": "saju-animal",
-      "title": "사주 가디언 아트",
-      "href": "/saju-guardian",
-      "featureKey": "",
-      "featureKeyTo": "",
-      "accessType": "free",
-      "image": "/images/service-introductions/saju-animal.webp",
-      "aliases": [
-        "saju-animal",
-        "/saju-guardian",
-        "/saju-guardian/"
-      ],
-      "category": "상징·마음",
-      "headline": "사주 가디언 아트",
-      "description": "십이운성 동물점이 아닌, 생년월일의 일주와 오행 기운으로 지금 나를 지키는 가디언 상징을 카드형으로 안내합니다.",
-      "panels": [],
-      "ctaLabel": "이 기능 시작하기",
-      "evidence": [
-        "js/core/service-registry.js"
-      ],
-      "verification": "source-inventory-only",
-      "imageAlt": "사주 가디언 아트의 핵심 도구와 이용 장면을 담은 일러스트",
-      "catalogImage": "/images/service-introductions/saju-animal-320.webp",
-      "benefits": [],
-      "contents": [],
-      "theme": "emerald",
-      "journey": {
-        "questions": [],
-        "trustNotes": [
-          "운세 결과는 참고용이며, 중요한 선택은 현실적인 판단과 함께 확인해 주세요."
-        ],
-        "faq": []
       }
     },
     "destiny-meeting-place": {

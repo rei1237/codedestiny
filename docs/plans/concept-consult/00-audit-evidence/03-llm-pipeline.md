@@ -161,7 +161,7 @@
 | `verify:worker-size`(10 MiB), `verify:worker-no-undef` | 워커 크기·미정의 심볼 | 새 상품이 워커를 키운다 |
 | mock 정본 `__tests__/__mocks__/llm-client.js`, `scripts/lib/mock-network-guard.cjs` | 테스트 중 실호출 | - |
 
-새 유료 LLM 상품 1개를 넣을 때 손대는 곳은 약 17군데다(라우트 등록 `worker/index.js:398, :434-455, :1745` → 공용 클라이언트 → 인벤토리 갱신 → leak-guard → 레지스트리 3종 → retry-first → 전달 인벤토리 → 큐 등록 → 카탈로그·가격). 서술형 엔진을 써도 하드코딩 목록이 남는다: `worker/lib/paid-narrative-retry.js:31-35`, `paid-narrative-adapters.js:6-20, :37-113`, `checkpoint-refund-guard.js:34`, `consultation-recovery-registry.js`.
+새 유료 LLM 상품 1개를 넣을 때 손대는 곳은 약 17군데다(라우트 등록 `worker/index.js:398, :434-455, :1745` → 공용 클라이언트 → 인벤토리 갱신 → leak-guard → 레지스트리 3종 → retry-first → 전달 인벤토리 → 큐 등록 → 카탈로그·가격). 서술형 엔진을 써도 하드코딩 목록이 남는다: `worker/routes/paid-narrative-retry.js:31-35`, `paid-narrative-adapters.js:6-20, :37-113`, `checkpoint-refund-guard.js:34`, `consultation-recovery-registry.js`.
 
 ## 8. Phase 2 결론
 

@@ -1,0 +1,58 @@
+/* 기준: styles/theme-tokens.css 의 .cd-btn 4등급. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cd-space-2);
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: var(--cd-btn-h);
+  max-width: 100%;
+  padding: var(--cd-btn-pad);
+  border: 1px solid transparent;
+  border-radius: var(--cd-r-control);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-heavy);
+  line-height: var(--cd-lh-tight);
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.lg { min-height: var(--cd-btn-h-lg); padding: var(--cd-btn-pad-lg); }
+.block { display: flex; width: 100%; }
+.brand { border-radius: var(--cd-r-pill); background: var(--cd-cta); color: var(--cd-cta-text); box-shadow: var(--cd-shade-2); }
+.primary { background: var(--cd-primary); color: var(--cd-primary-ink); box-shadow: var(--cd-shade-3); }
+.secondary { background: var(--cd-surface); color: var(--cd-text); border-color: var(--cd-line-strong); box-shadow: var(--cd-shade-1); }
+.tertiary {
+  min-height: 44px;
+  padding: var(--cd-space-2) var(--cd-space-1);
+  background: none;
+  color: var(--cd-text);
+  font-weight: var(--cd-fw-bold);
+  text-decoration: underline;
+  text-decoration-color: var(--cd-line-strong);
+  text-underline-offset: 5px;
+}
+.btn:focus-visible { outline: 2px solid var(--cd-focus-ring); outline-offset: 3px; }
+.btn:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+.btn[data-loading] { opacity: 1; cursor: progress; }
+.spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--cd-r-pill);
+}
+@media (hover: hover) {
+  .primary:not(:disabled):hover { background: var(--cd-primary-hover); box-shadow: var(--cd-shade-2); }
+  .secondary:not(:disabled):hover { border-color: var(--cd-primary); }
+  .tertiary:hover { text-decoration-color: currentColor; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background-color var(--cd-dur-fast) var(--cd-ease-out), border-color var(--cd-dur-fast) var(--cd-ease-out), box-shadow var(--cd-dur-fast) var(--cd-ease-out); }
+  .spinner { animation: spin 0.8s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }

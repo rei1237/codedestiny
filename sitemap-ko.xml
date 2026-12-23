@@ -36,9 +36,15 @@
   </url>
   <url>
     <loc>https://code-destiny.com/animal/mbti/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.87</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/animal/totem/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
   </url>
   <url>
     <loc>https://code-destiny.com/astrology/</loc>
@@ -57,7 +63,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/astrology/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -171,13 +177,13 @@
   </url>
   <url>
     <loc>https://code-destiny.com/dream/psycho/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://code-destiny.com/dream/tarot/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
   </url>
@@ -3550,16 +3556,34 @@
     <priority>0.86</priority>
   </url>
   <url>
+    <loc>https://code-destiny.com/oracle/geomancy/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
     <loc>https://code-destiny.com/oracle/hwatu-life/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
   </url>
   <url>
     <loc>https://code-destiny.com/oracle/ifa/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/oracle/juyuk/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.90</priority>
+  </url>
+  <url>
+    <loc>https://code-destiny.com/oracle/kemet/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
   </url>
   <url>
     <loc>https://code-destiny.com/oracle/rune/</loc>
@@ -4020,7 +4044,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/saju/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -4110,7 +4134,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/saju/sibyl/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -4639,7 +4663,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/sukuyo/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -4660,7 +4684,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/tarot/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -4672,7 +4696,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/tarot/love/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -4714,7 +4738,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/tarot/year/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -4771,7 +4795,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/vedic/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
@@ -4849,7 +4873,7 @@
   </url>
   <url>
     <loc>https://code-destiny.com/ziwei/guide/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>

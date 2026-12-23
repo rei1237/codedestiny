@@ -28,7 +28,7 @@ import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { callGeminiJsonWithRetry } from "../lib/structured-consultation.js";
 import { createLlmCacheStore } from "../lib/llm-cache-store.js";
 import { cmsPromptText } from "../lib/cms-prompts.js";
-import { appendExpertPersona, hanbiLoveRegisterDrift, resolveExpertPersona, yeoniLoveRegisterDrift } from "../lib/expert-character-personas.js";
+import { appendExpertPersona, applyMasterPersona, hanbiLoveRegisterDrift, resolveExpertPersona, yeoniLoveRegisterDrift } from "../lib/expert-character-personas.js";
 import { appendAnswerVoice, pinAnswerVoice } from "../lib/consultation-answer-contract.js";
 import { pinTraitFirst, selectTraitFirst, traitFirstShadowCheck } from "../lib/trait-profile/index.js";
 import { calculateLoveSecretAiSaju, normalizeLoveSecretAiInput } from "../lib/love-secret-ai-calculation.js";
@@ -844,9 +844,10 @@ async function generateLoveSecretGroup(env, {
     });
     // 공동 마스터 — 이 그룹의 화자 페르소나만 붙인다. CMS 오버라이드는 메모 캐시에서 읽으므로 그룹마다 읽어도 싸다.
     const speakerKey = LOVE_SPEAKER_BY_GROUP[group.key] === "hanbi" ? "hanbiLove" : "yeoniLove";
-    const persona = await resolveExpertPersona(env, speakerKey);
+    // 마스터 결(MASTER_PERSONA_V1_YEONI/HANBI, 기본 꺼짐). 마지막 기회 호출은 옛 프롬프트 그대로다.
+    const voiced = applyMasterPersona(env, speakerKey, { base: systemPromptBase, persona: await resolveExpertPersona(env, speakerKey), finalAttempt: finalAttempt === true || lastChance === true });
     const call = callGeminiJsonWithRetry(env, prompt, {
-      systemPrompt: appendAnswerVoice(buildLoveSecretGroupSystemPrompt(systemPromptBase, group, persona), answerVoice, { service:"love-secret-ai", question:input?.userQuestion, owner:"core.relationshipCore", master: speakerKey }),
+      systemPrompt: appendAnswerVoice(buildLoveSecretGroupSystemPrompt(voiced.base, group, voiced.persona), answerVoice, { service:"love-secret-ai", question:input?.userQuestion, owner:"core.relationshipCore", master: speakerKey }),
       responseSchema: buildLoveSecretGroupResponseSchema(group),
       temperature: 0.72,
       // 내부 잘림 재시도는 데드라인을 모른 채 벽시계를 2배로 만든다 — 수리는 wave 2가 예산을 알고 한다.

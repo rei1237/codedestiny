@@ -42,6 +42,7 @@ import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import { normalizeActionPlan } from "@/lib/consultation/action-plan.mjs";
 import LoveSecretChecklist, { type ActionSecret } from "./LoveSecretChecklist";
 import PremiumResultShare from "@/components/fortune/PremiumResultShare";
+import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 import { groupLoveSections, loveChapterKicker, resolveLoveSpeaker, splitLoveSecretAnswerByTitles, LOVE_SECRET_SECTION_TITLES_V1, type LoveCardVariant, type LoveSectionGroup, type LoveSpeaker } from "./love-secret-sections";
 import LoveSecretResultSection, { LoveSpeakerChip } from "./LoveReadingChapter";
 import { LoveReportMasters, LoveReportTiming } from "./LoveReportOverview";
@@ -1415,6 +1416,7 @@ function LoveSecretResultPageContent({
 
           <LoveSecretConnectionCard myName={myName} partnerName={partnerName} topic={topic} generatedAt={generatedAt} />
         </header>
+        {!expandForExport && <MasterKeyCut master="yeoni" locale={locale} />}
 
         {!ANSWER_FIRST_LAYOUT_V1 && consultation.sajuSummary?.myChart && (
           <LoveSecretSajuSummary summary={consultation.sajuSummary} myName={myName} partnerName={partnerName} />

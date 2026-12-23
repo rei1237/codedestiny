@@ -1,0 +1,37 @@
+.page {
+  display: grid;
+  gap: var(--cd-space-10);
+  max-width: 35rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--cd-space-4) var(--cd-space-4) var(--cd-space-16);
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  font-family: var(--font-body);
+}
+
+.bar,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-2);
+  align-items: center;
+}
+
+.block {
+  display: grid;
+  gap: var(--cd-space-4);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cd-space-3);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-regular);
+}
