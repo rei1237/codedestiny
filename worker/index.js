@@ -1269,6 +1269,10 @@ const app = {
         const { handleEmailMarketingRoutes } = await import("./routes/email-marketing.js");
         return withCorsHeaders(request, env, await handleEmailMarketingRoutes(request, env));
       }
+      if (url.pathname.startsWith("/api/kakao-delivery/")) {
+        const { handleKakaoDeliveryRoutes } = await import("./routes/kakao-delivery.js");
+        return withCorsHeaders(request, env, await handleKakaoDeliveryRoutes(request, env));
+      }
       if (url.pathname.startsWith("/api/kakao-crm/")) {
         const { handleKakaoCrmRoutes } = await import("./routes/kakao-crm.js");
         return withCorsHeaders(request, env, await handleKakaoCrmRoutes(request, env));

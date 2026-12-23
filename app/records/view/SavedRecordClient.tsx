@@ -10,6 +10,7 @@ import { reviewWriteHref } from '@/app/components/review/review-ui';
 import type { SavedRecord } from '../RecordsClient';
 import StoredReading from './StoredReading';
 import AiResultReportLink from '@/components/fortune/AiResultReportLink';
+import KakaoSendToMe from '@/app/components/KakaoSendToMe';
 import { RecommendationResult } from '@/app/components/recommendations/RecommendationResult';
 import { savedRecommendation } from '@/lib/records/recommendations.mjs';
 import { readingView } from '@/lib/records/reading-registry';
@@ -97,6 +98,7 @@ export default function SavedRecordClient() {
         <StoredReading recordId={detail.record.id} source={source} serviceId={detail.record.serviceId} status={detail.record.status} value={detail.content} />
         <AiResultReportLink />
         <div className={styles.readingActions}><a className={recordButton} href="/records/">{c.back}</a>{complete && <a className={recordButton} href={reviewWriteHref(detail.record.reviewProductId)}>{c.review}</a>}<a className={recordButton} href={detail.record.startHref}>{c.newConsult}</a></div>
+        {locale === 'ko' && ['completed', 'saved', 'conversation'].includes(detail.record.status) && <KakaoSendToMe key={`${source}:${id}`} source={source} id={id} />}
         {complete && <section className={styles.readingNext} data-cd-cross-sell="/records/view/"><p>{c.reopenNote}</p>{freeFeature && <a className={recordButton} href={freeFeature.href} data-cd-cta-placement="free_result" data-cd-target-service={freeFeature.service} aria-label={`${c.freeNext}: ${freeFeature.label}`}>{freeFeature.label}</a>}</section>}
         {recommendation && <RecommendationResult key={`${source}:${id}`} {...recommendation} />}
       </>}
