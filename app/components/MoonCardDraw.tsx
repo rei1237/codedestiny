@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Hand } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { attachMoonCardDraw } from "@/lib/navigation/moon-card-draw.mjs";
 import { homeDrawText as t } from "@/lib/marketing/home-draw-copy.mjs";
+import { MasterPetals } from "@/app/components/master-motion/MasterMotion";
+import { useSpritePlaybackGate } from "@/src/hooks/useSpritePlaybackGate";
 import styles from "./moon-card-draw.module.css";
 
 // 공용 홈 `/` 첫 화면의 두 장 카드(2026-12-14 「두 세계의 문」). 카드는 각 세계로 들어가는 문이라 그림 면이 위다.
@@ -56,6 +58,58 @@ function Ornament({ side }: { side: MoonDrawSide }) {
   </svg>;
 }
 
+// 첫 화면 모션(F, 2026-12-23): 카드 그림은 정지 포스터로 먼저 그리고(LCP), 쉬는 틈(requestIdleCallback) 뒤에만
+// 숨쉬기·시차(±3px)·꽃잎 3장을 켠다. 화면 밖·숨은 탭·축소 모션·데이터 절약·저사양(deviceMemory≤2)에서는 정지 그림 그대로다.
+// 카드 그림은 초상 시트와 다른 원본이라 눈 깜빡임 시트는 겹치지 않는다(계획 F 의 "정지 장면과 CSS 빛 효과" 대안).
+function useHeroMotion() {
+  const gate = useSpritePlaybackGate<HTMLDivElement>({ rootMargin: "0px" });
+  const [idle, setIdle] = useState(false);
+  const [lowEnd, setLowEnd] = useState(true);
+  useEffect(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    setLowEnd(Boolean(nav.connection?.saveData) || (typeof nav.deviceMemory === "number" && nav.deviceMemory <= 2));
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (win.requestIdleCallback) {
+      const id = win.requestIdleCallback(() => setIdle(true), { timeout: 2500 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(() => setIdle(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const on = gate.canAnimate && idle && !lowEnd;
+  useEffect(() => {
+    const node = gate.ref.current;
+    if (!on || !node) return;
+    let frame = 0;
+    let px = 0;
+    let py = 0;
+    const paint = () => { frame = 0; node.style.setProperty("--md-px", px.toFixed(3)); node.style.setProperty("--md-py", py.toFixed(3)); };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+    const onPointer = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      px = clamp((event.clientX / window.innerWidth) * 2 - 1) * -1;
+      py = clamp((event.clientY / window.innerHeight) * 2 - 1) * -1;
+      queue();
+    };
+    const onScroll = () => {
+      const rect = node.getBoundingClientRect();
+      py = clamp((rect.top + rect.height / 2 - window.innerHeight / 2) / window.innerHeight);
+      queue();
+    };
+    window.addEventListener("pointermove", onPointer, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+      node.style.removeProperty("--md-px");
+      node.style.removeProperty("--md-py");
+    };
+  }, [on, gate.ref]);
+  return { ref: gate.ref, on };
+}
+
 export function CharacterGreeting({ side }: { side: MoonDrawSide }) {
   const [greeted, setGreeted] = useState(false);
   return <button type="button" className={`${styles.bubble} ${side === "ggulggul" ? styles.yeoni : styles.yn}`} aria-pressed={greeted}
@@ -69,7 +123,8 @@ export function CharacterGreeting({ side }: { side: MoonDrawSide }) {
 }
 
 export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
-  const root = useRef<HTMLDivElement>(null);
+  const motion = useHeroMotion();
+  const root = motion.ref;
   const router = useRouter();
   // 덮는 층은 첫 화면 구역(isolation)의 쌓임 맥락을 벗어나 머리 띠·동의 배너까지 덮어야 해서 body 에 그린다.
   const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
@@ -94,9 +149,9 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
         else window.location.assign(href);
       },
     });
-  }, [router]);
+  }, [router, root]);
 
-  return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle">
+  return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}>
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
       {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
         <CharacterGreeting side={card.side} />
@@ -113,6 +168,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" loading="lazy" fetchPriority="low" />
                   </picture>
+                  {motion.on && card.side === "ggulggul" ? <MasterPetals variant="ggulggul" density="sm" /> : null}
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>
               </span>

@@ -140,6 +140,12 @@ test('the hero keeps record, proof link and disclaimer together and draws the tw
   assert.match(draw, /<a href=\{card\.href\}[^>]*\n?[^>]*data-draw-card=""/, 'cards are real links before hydration');
   assert.doesNotMatch(draw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''), /[가-힣]/, 'visible strings come from lib/marketing/home-draw-copy.mjs');
   const css = readFileSync('app/components/moon-card-draw.module.css', 'utf8');
-  assert.doesNotMatch(css, /\binfinite\b/, 'no endlessly repeating motion on the entry cards');
+  // 반복 움직임은 MoonCardDraw 가 게이트(useSpritePlaybackGate·쉬는 틈·저사양 제외) 뒤에 붙이는 data-motion="on" 아래에만 둔다(F, 2026-12-23).
+  const ungated = css.replace(/\.draw\[data-motion="on"\][^{]*\{[^}]*\}/g, '');
+  assert.doesNotMatch(ungated, /\binfinite\b/, 'no ungated endlessly repeating motion on the entry cards');
+  assert.match(css, /\.draw\[data-motion="on"\] \.front img \{[^}]*infinite/, 'breathing lives behind the motion gate');
+  assert.match(css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)')), /\.front picture, \.front img \{ transform: none !important; animation: none !important; \}/, 'reduced motion stops the gated motion');
+  assert.match(draw, /useSpritePlaybackGate/);
+  assert.match(draw, /requestIdleCallback/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });

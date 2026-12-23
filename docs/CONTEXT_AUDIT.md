@@ -543,3 +543,8 @@ PR 생성 후 필수 검사와 최신 base 충돌을 확인하고 에이전트�
 - **적중 문구**: 요청 2의 "대통령 운명 적중"은 2026-12-12 해소(충돌 1)를 따른다. 기록 문구는 `lib/marketing/trust-record.mjs` 승인 정본 그대로 쓰고 위치와 크기로만 부각한다.
 - **타이트사주 참조 범위**: `docs/prompts/2026-12-22-master-ip-charm.md:135` "구조만 배운다". 고민 검색·공간 배지 구조만 가져오고 말투·과장·그림체는 가져오지 않는다.
 - **SEO**: `/` title·description·canonical·hreflang 그대로, H1 문구만 "연이와 영냥이에게 내 고민을 물어보세요"로 바뀌었다(H1 1개 유지). 검색 결과 링크는 `/ggulggul/?q=` 이며 canonical 은 쿼리 없는 `/ggulggul/` 그대로다.
+
+## 2026-12-23 진입 카드 "무한 반복 애니메이션 금지"(2026-12-14) ↔ 메인 모션 F(2026-12-22 승인)
+
+- **충돌**: `app/components/moon-card-draw.module.css` 머리말과 `__tests__/ui/moon-card-draw.test.mjs` 가 진입 카드의 `infinite` 를 전면 금지했는데, discovery-ux 계획 F(2026-12-22 사용자 승인 "UI·이미지·문구·검색·상세·모션 변경")는 숨쉬기·꽃잎·시차를 요구한다.
+- **해소**: 금지의 뜻(늘 도는 움직임 없음)은 유지한다. 반복 숨쉬기는 `MoonCardDraw` 가 `useSpritePlaybackGate`(화면 밖·숨은 탭·축소 모션)·`requestIdleCallback`·saveData·deviceMemory≤2 를 통과했을 때만 붙이는 `.draw[data-motion="on"]` 아래에만 둔다. 테스트는 게이트 밖 `infinite` 를 계속 막고, 축소 모션 해제 규칙과 게이트 사용을 단언한다. 꽃잎은 MasterPetals(sm, 3장)로 연이 카드 안에만.

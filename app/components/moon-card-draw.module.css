@@ -1,5 +1,5 @@
 /* 웹 홈의 두 상담. 푸른 밤 정원 위에 꽃빛과 달빛으로 구분한다.
-   움직임은 transform·opacity 만 쓴다. 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번).
+   움직임은 transform·opacity 만 쓴다. 게이트 밖 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번). 숨쉬기만 data-motion="on" 아래(F, 2026-12-23).
    변환은 요소마다 하나씩 맡는다: slot=첫 등장, card=선택·물러남·셔플, tilt=기울기·들림, flipper=한 바퀴.
    「카드 속으로」: spinning(260ms) → diving(340ms, portal 이 화면을 덮음) → 이동. 꽃정원 도착색 #fff8f0, 점술방 도착색 --yn-deep. */
 .draw {
@@ -115,6 +115,11 @@
 .front { background: var(--md-plum-deep); box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-gold) 80%, transparent), 0 18px 32px -20px rgb(20 8 24 / .55); }
 .yn .front { background: var(--md-navy); }
 .front picture, .front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* 첫 화면 모션(F): MoonCardDraw 가 쉬는 틈 뒤에만 data-motion="on" 을 붙인다. 시차 ±3px, 숨쉬기 1.2%, transform 만. */
+.front picture { transition: transform 700ms var(--md-ease); }
+.draw[data-motion="on"] .front picture { transform: translate3d(calc(var(--md-px, 0) * 3px), calc(var(--md-py, 0) * 3px), 0) scale(1.05); }
+.draw[data-motion="on"] .front img { transform-origin: 50% 100%; animation: md-breathe 6s ease-in-out infinite; }
+.draw[data-motion="on"] .yn .front img { animation-delay: -3s; }
 /* 원화 상단 달의 가장자리와 작은 별 한 점만 밝힌다. */
 .yn .front::before, .yn .front::after { content: ""; position: absolute; pointer-events: none; opacity: 0; }
 .yn .front::before { inset: 0 0 60%; background: linear-gradient(115deg, transparent 36%, #ffefc38c, transparent 64%); }
@@ -214,6 +219,7 @@
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+@keyframes md-breathe { 50% { transform: scale(1.012) translateY(-1px); } }
 @keyframes md-land { from { opacity: .5; transform: translateY(10px); } }
 @keyframes md-moon {
   from { transform: translateX(-70%); }
@@ -269,4 +275,5 @@
   .card[data-dimmed] { transform: none; }
   .draw .card .action svg, .random:hover { transform: none; transition: none; }
   .portal { display: none; }
+  .front picture, .front img { transform: none !important; animation: none !important; }
 }
