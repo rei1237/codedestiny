@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { RECORD_SERVICES } from '../../lib/records/service-registry.js';
 
 function readClient(path) {
   const source = fs.readFileSync(path, 'utf8');
@@ -23,6 +24,21 @@ function readClient(path) {
 const records = readClient('app/records/RecordsClient.tsx');
 const love = readClient('app/love-secret-ai/LoveSecretAiClient.tsx');
 const named = name => node => ts.isFunctionDeclaration(node) && node.name?.text === name;
+
+test('다국어 상담 목록은 각 전문 상담에 등록된 소개 썸네일을 쓴다', () => {
+  const hub = readClient('app/consultations/ConsultationHub.tsx');
+  const initializer = name => node => node.parent?.initializer === node && node.parent.name?.getText() === name;
+  const ids = readClient('app/consultations/stories.ts')(initializer('expertStoryIds'), {});
+  const artwork = hub(initializer('artwork'), {});
+  const art = JSON.parse(fs.readFileSync('lib/marketing/service-introduction-art.json', 'utf8'));
+  assert.ok(ids.includes('fusion'));
+  for (const id of ids) {
+    const service = RECORD_SERVICES.find(item => item.id === id);
+    const image = hub(initializer('image'), { id, service, artwork });
+    assert.equal(image, art[service.href.split('/')[1]].cardImage, id);
+    assert.ok(fs.existsSync('public' + image), image);
+  }
+});
 
 test('보관함은 한글 조합 중 검색을 보류하고 확정 시 이전 복원 위치를 비운다', () => {
   const composing = { current: true }, pendingScroll = { current: 300 };
