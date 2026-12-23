@@ -201,6 +201,28 @@
         "closing2": "Hmph, you read to the end. Keep the one line that stayed.",
         "fallback": "Let's calmly read the scene the cards show.",
         "mindFallback": "See which scene comes to your own mind first."
+      },
+      "neo": {
+        "name": "Neo",
+        "alt": "Neo ({expression})",
+        "opening1": "Your three cards. I'll sort them out for you, conclusion first.",
+        "opening2": "Three cards on the board. Let's read the position, then your next move.",
+        "upright1": "{position}: {card}. There's a move you can use here.",
+        "upright2": "For {position}, {card}. Start with the path that is open now.",
+        "upright3": "This one is {card}. In {position}, it's the side you can trust.",
+        "reversed1": "{card}, reversed in {position}. Step back one square and look again.",
+        "reversed2": "{card} reversed. In {position}, slowing down is the move.",
+        "reversed3": "{card} upside down. Look again at what you missed in {position}.",
+        "caution1": "{card} in {position}. It looks heavy, but it's only a place to check.",
+        "caution2": "{card} in {position}. Don't rush here.",
+        "synthesis1": "Let me connect the three. One line is enough for the conclusion.",
+        "synthesis2": "Let's follow the line between the cards: the flow and what to watch.",
+        "step1": "Your next move is just this one. Make it small, today.",
+        "step2": "No big resolution needed. Make one move and check it tonight.",
+        "closing1": "That's today's board. Not that I was worried about you or anything.",
+        "closing2": "You read to the end. Come back tomorrow, if you like. Not that I'll wait.",
+        "fallback": "Let's calmly read the board the cards are showing.",
+        "mindFallback": "Start with the scene that comes to your own mind first."
       }
     },
     "animalDestiny": {

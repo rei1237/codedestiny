@@ -30,7 +30,7 @@ function advanceFallback(img: HTMLImageElement) {
 }
 
 export default function NarratorWebtoon({ cuts, narrator, flowId, labels }: {
-  cuts: WebtoonCut[]; narrator: 'yeoni' | 'yeongnyangi'; flowId: string; labels: NarratorWebtoonLabels;
+  cuts: WebtoonCut[]; narrator: 'yeoni' | 'yeongnyangi' | 'neo'; flowId: string; labels: NarratorWebtoonLabels;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();

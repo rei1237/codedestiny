@@ -201,6 +201,28 @@
         "closing2": "哼，你讀到最後了。把留下的那一句帶走吧。",
         "fallback": "我們靜靜地讀牌面呈現的場景吧。",
         "mindFallback": "看看你心裡先浮現的是哪個場景。"
+      },
+      "neo": {
+        "name": "尼歐",
+        "alt": "尼歐（{expression}）",
+        "opening1": "今天的三張牌，我來幫你整理。先說結論。",
+        "opening2": "三張牌擺好了。先讀局面，再指出下一步。",
+        "upright1": "{position}是{card}。這裡有你能用的一步棋。",
+        "upright2": "{position}的{card}。先看現在敞開的路。",
+        "upright3": "這一張是{card}。在{position}，這是可以信賴的一邊。",
+        "reversed1": "{position}的{card}，是逆位。退一格再看就好。",
+        "reversed2": "{card}逆位。在{position}，放慢速度就是一步棋。",
+        "reversed3": "倒立的{card}。再看看在{position}錯過的話。",
+        "caution1": "{position}的{card}。看起來沉重，只是需要留意的位置。",
+        "caution2": "{position}是{card}。這裡請別著急。",
+        "synthesis1": "我把三張連起來。結論一句話就夠了。",
+        "synthesis2": "沿著牌之間的線走吧。流向和要留意的地方一起看。",
+        "step1": "下一步就這一件事。今天之內小小地試一下。",
+        "step2": "不需要大決心。走一步，晚上再看看。",
+        "closing1": "今天的局面到此為止。我可不是因為擔心你才看的。",
+        "closing2": "你讀到最後了。明天想來就來吧，我可不會等。",
+        "fallback": "我們冷靜地讀一讀牌展示的局面。",
+        "mindFallback": "先從你心裡最先浮現的場景看起。"
       }
     },
     "animalDestiny": {

@@ -9,9 +9,10 @@ import { useGuidedT } from '@/app/components/guided-flow/useGuidedT';
 import { buildTarotWebtoon } from '@/lib/webtoon-result/narrator.mjs';
 import { buildMasterReading } from '@/js/core/tarot/master-reading.mjs';
 import { DAILY_MEANINGS, DAILY_POSITIONS } from '@/lib/tarot/daily-three.mjs';
+import { MASTER_WEBTOON_KEY_CUTS } from '@/lib/brand/master-webtoon.mjs';
 
 export type DemoCard = { id: number; code: string; name: string; reversed: boolean; sources: string[] };
-type Narrator = 'yeoni' | 'yeongnyangi';
+type Narrator = 'yeoni' | 'yeongnyangi' | 'neo';
 type Master = { verdict: string; positions: { text: string }[]; synthesis: { flow: string; caution: string; action: string }; close: string; arc?: string };
 
 export default function WebtoonResultDemo({ cards }: { cards: DemoCard[] }) {
@@ -19,7 +20,7 @@ export default function WebtoonResultDemo({ cards }: { cards: DemoCard[] }) {
   const [narrator, setNarrator] = useState<Narrator>('yeoni');
   useEffect(() => {
     const value = new URLSearchParams(window.location.search).get('narrator');
-    if (value === 'yeongnyangi') setNarrator(value);
+    if (value === 'yeongnyangi' || value === 'neo') setNarrator(value);
   }, []);
   const webtoon = useMemo(() => {
     const build = buildMasterReading as unknown as (input: unknown) => Master;
@@ -39,7 +40,7 @@ export default function WebtoonResultDemo({ cards }: { cards: DemoCard[] }) {
   }, [cards, narrator, t]);
   return <div style={{ maxWidth: 680, margin: '0 auto', padding: '16px' }}>
     <nav style={{ display: 'flex', gap: 8, marginBottom: 12 }} aria-label="화자">
-      {(['yeoni', 'yeongnyangi'] as const).map((id) => <a key={id} href={`?narrator=${id}`} className="cd-btn cd-btn--secondary"
+      {(['yeoni', 'yeongnyangi', 'neo'] as const).map((id) => <a key={id} href={`?narrator=${id}`} className="cd-btn cd-btn--secondary"
         aria-current={id === narrator ? 'page' : undefined}>{id}</a>)}
     </nav>
     <NarratorWebtoon key={narrator} cuts={webtoon.cuts as WebtoonCut[]} narrator={narrator} flowId="dev-webtoon-result" labels={{
@@ -47,5 +48,9 @@ export default function WebtoonResultDemo({ cards }: { cards: DemoCard[] }) {
       fontBase: t('webtoon.fontBase'), fontLarge: t('webtoon.fontLarge'), progress: t('webtoon.progressLabel'),
       reader: t('webtoon.readerLabel', { name: t(`webtoon.${narrator}.name`) }),
     }} />
+    {narrator === 'neo' ? <figure style={{ margin: '24px 0 0' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 개발 데모: 파일럿 ★컷 원본 확인용 */}
+      <img src={MASTER_WEBTOON_KEY_CUTS.neo.src} width={MASTER_WEBTOON_KEY_CUTS.neo.w} height={MASTER_WEBTOON_KEY_CUTS.neo.h} alt={MASTER_WEBTOON_KEY_CUTS.neo.alt} style={{ width: '100%', height: 'auto', borderRadius: 12 }} />
+    </figure> : null}
   </div>;
 }

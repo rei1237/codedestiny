@@ -72,6 +72,13 @@ test('부정 표정 그림은 없고 매핑된 그림 파일이 모두 있다', 
   }
 });
 
+test('마스터 웹툰 v2 파일럿(네오)은 플래그 off 가 기본이고 ★컷 그림이 있다', async () => {
+  const { MASTER_WEBTOON_V2, MASTER_WEBTOON_KEY_CUTS, isMasterWebtoonEnabled } = await import('../../lib/brand/master-webtoon.mjs');
+  assert.equal(MASTER_WEBTOON_V2.neo, false);
+  assert.equal(isMasterWebtoonEnabled('neo'), false);
+  assert.ok(fs.existsSync(path.join(root, 'public', MASTER_WEBTOON_KEY_CUTS.neo.src)));
+});
+
 test('대사 교정: 이모지·의성어 제거, 금지어 치환, 상대 마음 단정은 거부, 길이 자르기', () => {
   assert.equal(correctLine('좋아요ㅋㅋㅋ 🙂').text, '좋아요');
   assert.equal(correctLine('반드시 잘 될 거예요.').text, '차분히 잘 될 거예요.');
