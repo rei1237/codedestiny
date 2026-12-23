@@ -29,15 +29,15 @@ export default function ConsultationAccessPanel({
   const fill = balance === null ? 0 : Math.min(100, Math.round((balance / HONEY_COST) * 100));
   const status = balance === null
     ? (honeyLoading ? "꿀방울을 확인하고 있어요." : "꿀방울 잔액을 불러오지 못했어요.")
-    : enough ? `지금 ${balance}개 · 열고 나면 ${balance - HONEY_COST}개가 남아요` : `지금 ${balance}개 · ${short}방울 더 모으면 열 수 있어요`;
+    : enough ? `기존 ${balance}방울 · 열고 나면 ${balance - HONEY_COST}방울이 남아요` : `기존 꿀방울은 ${balance}방울이에요. 이용권이나 단건 결제를 선택해 주세요.`;
 
   return (
     <div className={styles.accessPanel} data-consultation-access>
       <p className={styles.accessLead}>{lead}</p>
       <div className={styles.accessCards}>
-        {showHoney && (
+        {showHoney && balance !== 0 && (
           <section className={`${styles.accessCard} ${styles.honeyCard}`} aria-labelledby="consultation-access-honey" data-consultation-honey-card={enough ? "ready" : "short"}>
-            <p className={styles.accessKicker}>꿀방울로 열기</p>
+            <p className={styles.accessKicker}>기존 꿀방울로 열기</p>
             <h3 id="consultation-access-honey" className={styles.accessTitle}><span className={styles.honeyDrop} aria-hidden="true" />꿀방울 {HONEY_COST}개</h3>
             <div className={styles.honeyMeter} aria-hidden="true"><span style={{ width: `${fill}%` }} /></div>
             <p className={styles.accessNote} role="status">{status}</p>
@@ -47,12 +47,12 @@ export default function ConsultationAccessPanel({
               </button>
             ) : honey && !honey.attended ? (
               <button type="button" className={styles.accessSecondary} data-consultation-attend disabled={busy || honeyLoading} onClick={onAttend}>
-                오늘 출석하고 꿀방울 받기
+                오늘 출석하기
               </button>
             ) : honey?.attended ? (
-              <p className={styles.muted}>오늘 출석을 마쳤어요. 내일도 출석하면 꿀방울을 받아요.</p>
+              <p className={styles.muted}>오늘 출석을 마쳤어요.</p>
             ) : null}
-            <p className={styles.muted}>매일 출석하면 꿀방울이 1개씩, 5일 연속이면 보너스 4개가 더 쌓여요. 답을 받기 전에 상담이 멈추면 30개를 그대로 돌려드려요.</p>
+            <p className={styles.muted}>새로 모은 이벤트 꿀방울은 이 상담에 쓸 수 없어요. 기존 꿀방울로 열고 답을 받기 전에 상담이 멈추면 {HONEY_COST}개를 돌려드려요.</p>
           </section>
         )}
         <section className={`${styles.accessCard} ${styles.payCard}`} aria-labelledby="consultation-access-pay">

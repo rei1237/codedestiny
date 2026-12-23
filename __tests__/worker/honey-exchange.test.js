@@ -50,9 +50,66 @@ test('failure writing the final grant ledger rolls back the debit, credit and re
   expect((await exchange(f, 1)).granted).toBe(100);
 });
 
+const eventExchange = (fixture, requestId = 'event-request') =>
+  exchangeHoneyBundles(owner, { source: 'event', bundles: 1, requestId }, fixture.store);
+const allowEvent = fixture => { fixture.store.getEventConsultations = () => [{ featureKey: 'yeongnyangi-saju-mackerel' }]; };
+
+test('event exchanges isolate both wallets, reject mixed-source replays and recover receipts after closure', async () => {
+  const f = createHoneyExchangeFixture(6, 13, 12);
+  allowEvent(f);
+  const original = f.state();
+  const first = await Promise.all([eventExchange(f), eventExchange(f)]);
+  expect(first.map(x => x.replayed).sort()).toEqual([false, true]);
+  expect(first[0]).toMatchObject({ source: 'event', stoneBalance: 13, eventStoneBalance: 100,
+    honeyBalance: 12, legacyBalance: 6, eventBalance: 6 });
+  expect(f.state().profileSubscription).toEqual(original.profileSubscription);
+  const lots = f.state().honeyEventLots;
+  expect(lots).toHaveLength(1);
+  expect(first[0].eventStoneExpiresAt).toBe(lots[0].expiresAt.toISOString());
+  expect(+lots[0].expiresAt - +lots[0].grantedAt).toBe(honeyExchangeCatalog().ttlMs);
+  expect(f.state().grants[0]).toMatchObject({ serviceKey: 'honey_event_exchange', metadata: { source: 'event' } });
+  await expect(exchange(f, 1, 'event-request')).rejects.toThrow('다른 종류');
+  f.store.getEventConsultations = () => [];
+  await expect(eventExchange(f, 'different-request')).rejects.toThrow('할인 대상');
+  expect(await exchange(f, 1)).toMatchObject({ source: 'legacy', stoneBalance: 113, eventStoneBalance: 100,
+    honeyBalance: 6, legacyBalance: 0, eventBalance: 6 });
+  expect(await eventExchange(f)).toMatchObject({ replayed: true, stoneBalance: 113, eventStoneBalance: 100 });
+  expect(f.state().honeyEventLots).toEqual(lots);
+  expect(f.state().spends).toHaveLength(2);
+});
+
+test('the server does not combine drops, silently downgrade invalid sources or issue an unspendable reward', async () => {
+  const f = createHoneyExchangeFixture(5, 0, 5);
+  const original = f.state();
+  f.store.getEventConsultations = () => [];
+  await expect(eventExchange(f)).rejects.toThrow('할인 대상');
+  allowEvent(f);
+  for (const source of [null, false, 'balance', 'eventBalance', ['event']])
+    await expect(exchangeHoneyBundles(owner, { source, bundles: 1, requestId: 'forged-source' }, f.store)).rejects.toThrow('종류');
+  await expect(eventExchange(f)).rejects.toThrow('부족');
+  await expect(exchange(f, 1)).rejects.toThrow('부족');
+  expect(f.state()).toEqual(original);
+});
+
+test('event grants roll back atomically and never count as legacy drops', async () => {
+  const f = createHoneyExchangeFixture(0, 31, 6);
+  allowEvent(f);
+  const original = f.state();
+  const insert = f.store.creditLedgers.insertOne;
+  f.store.creditLedgers.insertOne = async () => { throw Error('simulated failure'); };
+  await expect(eventExchange(f)).rejects.toThrow('simulated failure');
+  expect(f.state()).toEqual(original);
+  f.store.creditLedgers.insertOne = insert;
+  const attempts = await Promise.allSettled([eventExchange(f), eventExchange(f, 'another-request'), exchange(f, 1)]);
+  expect(attempts.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+  expect(f.state()).toMatchObject({ balance: 0, eventBalance: 0, profileSubscription: original.profileSubscription });
+  expect(f.state().grants).toHaveLength(1);
+});
+
 test('catalog prices, full stone cost and discount example agree', () => {
   const policy = honeyExchangeCatalog();
-  expect(policy).toMatchObject({ drops:6, stones:100, discountKRW:1000 });
+  expect(policy).toMatchObject({ drops:6, stones:100, discountKRW:1000, maxPercent:20 });
+  expect(honeyExchangeCatalog(false).eventConsultations).toEqual([]);
   expect(policy.consultations.length).toBeGreaterThan(0);
   for (const item of policy.consultations) {
     expect(item.price).toBeGreaterThanOrEqual(policy.minimumPrice);

@@ -41,6 +41,7 @@ import styles from "../styles/tea-report.module.css";
 
 import { useTeaHouseCopy } from "../lib/teaHouseCopy";
 import { useLocale } from "@/lib/i18n/useT";
+import { eventHoneyGuide, honeyDropBalances } from "../lib/honeyDrops";
 type TeaHouseResultSheetProps = {
   readOnly?: boolean;
   paymentSurface?: "web" | "toss";
@@ -503,7 +504,7 @@ export default function TeaHouseResultSheet({
   const primaryTenGodId = saju.primaryTenGod?.id || (tenGodSnapshot?.available ? tenGodSnapshot.primaryTenGod : undefined);
   const primaryTenGodMeta = primaryTenGodId ? tenGodMeta[primaryTenGodId] : null;
   const honeyLetter = result.honeyLetter;
-  const honeyBalance = honeyDrops?.currentHoneyDrops ?? honeyDrops?.balance ?? 0;
+  const { legacy: honeyBalance, event: eventHoney, total: totalHoney } = honeyDropBalances(honeyDrops);
   const canRequestHoneyLetter = Boolean(result.resultId && honeyDrops?.authenticated && (honeyBalance >= 10 || result.honeyLetterPending) && !honeyLetter && !honeyLetterLoading);
   const previewKeywords = result.luckyKeywords.slice(0, 3);
   const resultThanksLine = copy.kbjwmh4s;
@@ -1058,13 +1059,13 @@ export default function TeaHouseResultSheet({
               <AssetImage className={styles.honeyLetterMascot} src={result.sajuReportVersion === "saju-specialist-v2" ? "/images/master-profiles/yeoni-teahouse-portrait.webp" : "/images/fortune-tea-house/renewal/pig-cheer.webp"} alt="" />
               <span className={styles.honeyLetterBalance}>
                 <AssetImage className={styles.honeyLetterIcon} src={fortuneTeaHouseAssets.rewards.honeyDrop} fallbackSrc={fortuneTeaHouseAssets.rewards.honeyDrop2} alt="" />
-                {copy.honeyCount.replace("{count}", String(honeyBalance))}
+                {copy.honeyCount.replace("{count}", String(totalHoney))}
               </span>
             </div>
             <div className={styles.honeyLetterContent}>
               <div className={styles.honeyLetterHeader}>
                 <div>
-                  <span>{copy.honeyBalanceLine.replace("{count}", String(honeyBalance))}</span>
+                  <span>{copy.honeyBalanceLine.replace("{count}", String(totalHoney))}</span>
                   <h3 id="honeyLetterTitle">{copy.kykvjtg8}</h3>
                 </div>
               </div>
@@ -1076,7 +1077,7 @@ export default function TeaHouseResultSheet({
                   {/* 편지는 문단 분할 없이 원문 개행 그대로 (white-space: pre-line) */}
                   <p>{honeyLetter.body}</p>
                 </article>
-              ) : !result.honeyLetterPending ? <p>꿀방울은 꿀꿀운세 지정 상품에서 사용할 수 있어요. 이미 받은 꿀편지는 이곳에서 다시 읽을 수 있어요.</p> : readOnly ? null : (
+              ) : !result.honeyLetterPending ? <p>{eventHoney > 0 ? eventHoneyGuide(eventHoney) : "기존 꿀방울 사용처는 출석 화면에서 확인해 주세요."} 이미 받은 꿀편지는 이곳에서 다시 읽을 수 있어요.</p> : readOnly ? null : (
                 <div className={styles.honeyLetterCta}>
                   <p>
                     

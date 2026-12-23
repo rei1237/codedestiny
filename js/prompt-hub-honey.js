@@ -35,7 +35,7 @@
     var item = confirmationItem, dialog = document.getElementById('cdHoneyUnlockSheet');
     if (!item || !dialog) return;
     text(dialog.querySelector('[data-honey-confirm-title]'), itemText(item, 'title'));
-    text(dialog.querySelector('[data-honey-confirm-cost]'), tr('costBalance', '꿀방울 {cost}개 · 현재 보유 {balance}개', { cost: number(item.honeyCost), balance: number(state.balance) }));
+    text(dialog.querySelector('[data-honey-confirm-cost]'), tr('costBalance', '기존 꿀방울 {cost}개 · 현재 보유 {balance}개', { cost: number(item.honeyCost), balance: number(state.legacyBalance) }));
     text(dialog.querySelector('[data-honey-confirm-condition]'), item.billingType === 'per_use' ? tr('perUseCondition', '이번 요청에 꿀방울을 사용해요. 새 궁합이나 새 카드 해석에는 다시 필요해요.') : tr('birthCondition', '선택한 프로필의 출생정보로 이 콘텐츠를 엽니다. 같은 계정·출생정보로 다시 볼 때는 추가로 쓰지 않아요.'));
     text(dialog.querySelector('[data-honey-confirm]'), tr('openCost', '꿀방울 {cost}개로 열기', { cost: number(item.honeyCost) }));
   }
@@ -122,8 +122,7 @@
       : state.nextBonusIn === 1 ? tr('calendar.msgLast', '오늘 출석하면 보너스 꿀방울 +{bonus}개를 받아요!', { bonus: number(bonusAmount) })
       : streak > 0 ? tr('calendar.msgNext', '오늘 출석하면 연속 {days}일째예요. 보너스까지 {left}일 남았어요.', { days: number(streak + 1), left: number(state.nextBonusIn) })
       : tr('calendar.msgFirst', '오늘 첫 도장을 찍어 보세요! {every}일 연속이면 꿀방울 +{bonus}개를 더 드려요.', { every: number(every), bonus: number(bonusAmount) });
-    note.append(icon(bonusDay ? 'flower-pig-cheer.webp' : 'flower-pig-tea.webp', 40), node('p', message));
-    note.firstChild.className = 'cdh-cal__pig';
+    note.append(node('p', message));
 
     var week = node('div', '', 'cdh-cal__week'); week.setAttribute('aria-hidden', 'true');
     for (var w = 0; w < 7; w++) week.append(node('span', new Intl.DateTimeFormat(locale(), { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + w))), w === 0 ? 'is-sun' : ''));
@@ -244,7 +243,7 @@
           overlay.style.background = ''; overlay.style.padding = ''; overlay.style.gap = '';
           text(overlay.querySelector('.cd-section-gate__title'), itemText(item, "title"));
           text(overlay.querySelector('.cd-section-gate__desc'), itemText(item, "description"));
-          text(overlay.querySelector('.cd-section-gate__badge'), tr("choice", "바로 열거나, 출석으로 모아 열어보세요"));
+          text(overlay.querySelector('.cd-section-gate__badge'), tr("choice", "기존 꿀방울로도 열 수 있어요."));
         }
       }
       var card = button.closest('.rpt-v2-block');
@@ -262,7 +261,7 @@
       }
       var honeyButton = options.querySelector('[data-honey-open]');
       honeyButton.hidden = Boolean(owns || button.hidden);
-      if (!honeyButton.dataset.honeyBusy) honeyButton.disabled = Boolean(button.disabled && !owns);
+      if (!honeyButton.dataset.honeyBusy) honeyButton.disabled = Boolean((button.disabled && !owns) || state?.legacyBalance < item.honeyCost);
       honeyButton.setAttribute('aria-label', tr("honeyLabel", "{title} · 꿀방울 {cost}개로 열기", { title: itemText(item, "title"), cost: number(item.honeyCost) }));
       buttonLabel(honeyButton, tr("openHoney", "꿀방울로 열기"), tr("count", "{count}개", { count: number(item.honeyCost) }));
       if (requestedContent === item.featureKey && button.getClientRects().length) {
@@ -283,6 +282,10 @@
       var balanceState = await api('/api/honey/attendance');
       if (revision !== version || pid !== profileId()) return false;
       state = balanceState; render();
+      if (!Number.isSafeInteger(state.legacyBalance) || state.legacyBalance < item.honeyCost) {
+        root.alert(tr("collectHint", "이 운세는 기존 꿀방울로만 열 수 있어요."));
+        return false;
+      }
       if (!await confirmUnlock(item)) return false;
       if (revision !== version || pid !== profileId()) return false;
       var data = await api('/api/honey/unlocks', { productId: item.productId, profileId: pid, requestId: use ? use.requestId : requests.get(key), input: use ? use.input : undefined });
@@ -297,7 +300,7 @@
     } catch (error) {
       if (version === revision) {
         if (error.status === 401) root.location.assign('/login/?next=' + encodeURIComponent(root.location.pathname + root.location.search));
-        else root.alert((locale().startsWith('ko') ? error.message : tr("retryLater", "잠시 후 다시 확인해 주세요.")) + ' ' + (error.status === 402 ? tr("collectHint", "메인의 출석 카드에서 매일 모을 수 있어요.") : tr("retryButtonHint", "같은 버튼으로 다시 확인해 주세요.")));
+        else root.alert((locale().startsWith('ko') ? error.message : tr("retryLater", "잠시 후 다시 확인해 주세요.")) + ' ' + (error.status === 402 ? tr("collectHint", "이 운세는 기존 꿀방울로만 열 수 있어요.") : tr("retryButtonHint", "같은 버튼으로 다시 확인해 주세요.")));
       }
       return false;
     } finally { delete button.dataset.honeyBusy; button.disabled = false; text(button, previous); refreshLabels(); }
@@ -317,9 +320,13 @@
       if (data.exchange) {
         var guide = host.closest('.cd-sheet__body');
         guide?.querySelectorAll('.cd-honey-guide__lead,.cd-honey-guide__tutorial,.cd-honey-guide__steps,.cd-honey-guide__hint,.cd-honey-guide__rules,.cd-honey-guide__title').forEach(function (el) { el.hidden = true; });
-        var exchange = node('a', '내 꿀방울을 월정석으로 교환하기'), comic = node('a', '연이와 영냥이의 교환소 웹툰 보기');
+        var exchange = node('a', '꿀방울 교환소 보기'), comic = node('a', '꿀방울 모으는 방법');
         exchange.href = '/points/#honey-exchange'; comic.href = '/points/#honey-comic';
-        host.append(node('p', '꿀방울 ' + number(data.exchange.drops) + '방울 → 월정석 ' + number(data.exchange.stones) + '개 · 대상 상담 ' + number(data.exchange.discountKRW) + '원 할인'), exchange, node('p', '무료 운세는 꿀방울 없이 볼 수 있어요.'), comic);
+        if (Number.isSafeInteger(state?.legacyBalance)) host.append(node('p', '이벤트 ' + number(state.eventBalance) + '방울 · 기존 ' + number(state.legacyBalance) + '방울'));
+        host.append(node('p', data.exchange.eventConsultations?.length
+          ? '이벤트 ' + number(data.exchange.drops) + '방울 → 월정석 ' + number(data.exchange.stones) + '개 · ' + number(data.exchange.minimumPrice) + '원 이상 대상 상담 최대 ' + number(data.exchange.maxPercent) + '% 할인'
+          : '지금은 할인 가능한 상담이 없어요. 이벤트 꿀방울은 계속 모을 수 있어요.'), exchange, comic);
+        if (data.products.length) host.append(node('h3', '기존 꿀방울로 열 수 있는 운세'));
       }
       var groups = new Map();
       data.products.forEach(function (item) {
@@ -338,7 +345,7 @@
           info.append(node('span', tr("eligible", "꿀방울 사용 가능처"), 'cd-honey-eligible'), node('h4', itemText(item, "title")), node('p', itemText(item, "description")));
           info.append(node('p', unlocked ? tr("unlockedNoExtra", "해금 완료 · 추가 사용 없음") : tr("cost", "꿀방울 {cost}개", { cost: number(item.honeyCost) }), 'cd-honey-use__meta'));
           info.append(node('p', perUse ? tr("perUseShort", "새 궁합·새 카드 해석을 요청할 때마다 사용") : tr("birthShort", "같은 계정·출생정보로 다시 볼 때 추가 사용 없음"), 'cd-honey-use__condition'));
-          if (!unlocked && state && !state.guest && !state.error && Number.isFinite(state.balance) && state.balance < item.honeyCost) info.append(node('p', tr("shortfall", "{count}개 더 모으면 열 수 있어요.", { count: number(item.honeyCost - state.balance) }), 'cd-honey-use__condition'));
+          if (!unlocked && state?.legacyBalance < item.honeyCost) info.append(node('p', tr("shortfall", "기존 꿀방울이 {count}개 부족해요.", { count: number(item.honeyCost - state.legacyBalance) }), 'cd-honey-use__condition'));
           if (ownershipError) info.append(node('p', tr("ownershipError", "해금 상태는 운세 화면에서 다시 확인해 주세요."), 'cd-honey-use__condition'));
           if (item.condition) info.append(node('p', item.condition, 'cd-honey-use__condition'));
           var link = node('a', unlocked ? tr("viewUnlocked", "해금한 해석 보기") : tr("viewGroup", "{group}에서 보기", { group: groupText(group) }));
@@ -392,7 +399,7 @@
   root.addEventListener('storage', function (event) { if (event.key === 'cd:honey-refresh') void refresh(false); });
   root.addEventListener('focus', function () { void refresh(false); });
   root.CdHoney = { unlockUse: async function (button, featureKey, input, requestId) { await getCatalog(); var item = product(featureKey); if (!item || item.serviceScope !== 'GGULGGUL' || item.billingType !== 'per_use') return false; return unlock(button, item, { input: input, requestId: requestId }); }, getCatalog: getCatalog, refresh: refresh, refreshLabels: refreshLabels, getProduct: product };
-  root.CdHoney.getState = function () { return state ? { balance: state.balance, attended: state.attended, guest: state.guest, error: state.error } : null; };
+  root.CdHoney.getState = function () { return state ? { balance: state.balance, legacyBalance: state.legacyBalance, eventBalance: state.eventBalance, attended: state.attended, guest: state.guest, error: state.error } : null; };
   root.CdHoney.getUnlockedFeatureKeys = getUnlockedFeatureKeys;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 })(window);

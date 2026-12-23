@@ -34,7 +34,7 @@ import {
 } from "../../lib/payment/pass-policy.js";
 import { getRequestMeta, json } from "../lib/http.js";
 import { readBoundedText } from "../lib/request-body.js";
-import { peekAccessTokenUserId, resolvePaidRouteAuth } from "../lib/auth.js";
+import { isMobileAppAuthRequest, peekAccessTokenUserId, resolvePaidRouteAuth } from "../lib/auth.js";
 import { CREDENTIAL_CACHE_PREFIXES, purgeCredentialCache } from "../lib/credential-scoped-cache.js";
 // 🔴 leaf 를 import 한다(../lib/access-state.js 가 아니라). 그쪽은 models.js·content-unlocks.js 를
 //    딸고 오므로 models.js 를 부분 모킹한 스위트가 통째로 죽는다(2026-08-31 실측 11개 스위트 109건).
@@ -77,6 +77,7 @@ import {
   reserveLegacyBirthClaim,
 } from "./birth-profile-claim.js";import { settleOrphanSpends, spendMoonstone, reserveOrderMoonstones, releaseOrderMoonstones } from "./moonstone.js";
 import { quoteYeongnyangiMoonstoneDiscount } from '../lib/paid-feature-registry.js';
+import { quoteEventDiscount } from '../lib/honey-event-policy.js';
 import { acceptWebhook, claimReplayableEvents, describeEventFailure, markEventFailed, markEventProcessed } from "./webhook.js";
 import { alertPaymentAnomalies, expireStalePendingOrders, recoverClosedPaidOrders, runPaymentReconcile } from "./reconcile.js";
 import { createOperatorAlertSender } from "./fulfillment-alert.js";
@@ -1540,8 +1541,19 @@ const ROUTES = {
       const paymentMethod = String(body.paymentMethod || body.payMethod || "card_general");
       assertRegionalPaymentMethod(request, paymentMethod);
       let moonstoneDiscount=null;
-      try { moonstoneDiscount=quoteYeongnyangiMoonstoneDiscount(product.featureKey,body.moonstoneQuantity ?? 0); }
-      catch { throw paymentError('INVALID_REQUEST',product.monthlyExcluded ? '이 상품은 월정석 사용 대상이 아닙니다. 다른 결제 방식을 선택해 주세요.' : '사용할 월정석 수량을 확인해 주세요. 단건 결제 잔액은 1,000원 이상이어야 해요.'); }
+      if (body.moonstoneSource === 'event') {
+        if (isMobileAppAuthRequest(request) || preparedPurchaseType === 'GIFT'
+          || !['card_general','transfer','kakaopay','gift_cultureland','gift_booknlife','gift_smart_munsang'].includes(paymentMethod)
+          || !['KRW', 'CURRENCY_KRW'].includes(body.currency ?? 'KRW'))
+          throw paymentError('INVALID_REQUEST','출석 이벤트 월정석은 대상 상담의 웹 원화 단건 결제에서만 쓸 수 있어요.');
+        try { moonstoneDiscount = quoteEventDiscount(product.featureKey, body.moonstoneQuantity, body.expectedPayableKRW); }
+        catch { throw paymentError('INVALID_REQUEST','출석 할인 조건과 최종 결제 금액을 다시 확인해 주세요.'); }
+      } else {
+        if (body.moonstoneSource !== undefined && body.moonstoneSource !== 'regular')
+          throw paymentError('INVALID_REQUEST','사용할 월정석을 한 종류만 선택해 주세요.');
+        try { moonstoneDiscount=quoteYeongnyangiMoonstoneDiscount(product.featureKey,body.moonstoneQuantity ?? 0); }
+        catch { throw paymentError('INVALID_REQUEST',product.monthlyExcluded ? '이 상품은 월정석 사용 대상이 아닙니다. 다른 결제 방식을 선택해 주세요.' : '사용할 월정석 수량을 확인해 주세요. 단건 결제 잔액은 1,000원 이상이어야 해요.'); }
+      }
       if (moonstoneDiscount && (product.priceKRW!==moonstoneDiscount.listPriceKRW || /paypal/i.test(paymentMethod)))
         throw paymentError('INVALID_REQUEST','이 결제에서는 월정석 할인을 사용할 수 없어요.');
       const paypalCharge = await preparePaypalCharge(env, paymentMethod, product.priceKRW);

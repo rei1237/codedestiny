@@ -25,8 +25,8 @@ const HONEY_JAR = "/images/fortune-tea-house/honey-jar-bonus-v1.webp";
 function ExchangeLinks({ balance }: { balance?: number }) {
   return <div className={styles.profileActions}>
     {balance !== undefined && balance < HONEY_EXCHANGE.drops && <span>다음 교환까지 {HONEY_EXCHANGE.drops - balance}방울</span>}
-    <Link className={styles.ghost} href="/points/#honey-exchange" prefetch={false}>월정석으로 교환하기</Link>
-    <Link className={styles.ghost} href="/points/#honey-comic" prefetch={false}>연이와 영냥이의 교환소 웹툰</Link>
+    <Link className={styles.ghost} href="/points/#honey-exchange" prefetch={false}>꿀방울 교환소 보기</Link>
+    <Link className={styles.ghost} href="/points/#honey-comic" prefetch={false}>적립 방법 보기</Link>
   </div>;
 }
 const MAX_GAUGE = 14;
@@ -136,7 +136,22 @@ function HoneyStatus({ journey }: { journey: DailyJourney }) {
   const { honey, status, rules } = journey;
   const total = Math.min(Math.max(1, rules?.streakEvery || 5), MAX_GAUGE);
   const filled = honey ? streakGaugeCount(honey.streak, honey.streakEvery, honey.attended) : 0;
-  return <div className={styles.honey}>
+  const eventBalance = honey?.eventBalance;
+  const { exchange } = journey;
+  const available = exchange?.eventConsultations?.some(offer => offer.maxQuantity > 0);
+  return <section className={styles.reward} aria-label="출석과 꿀방울 혜택">
+    <div className={styles.rewardHero}>
+      <div>
+        {honey && honey.streak > 0 && <b>{honey.streak}일 연속 출석</b>}
+        <h3>{honey?.attended ? honey.awarded ? `오늘 ${honey.rewarded}방울 받았어요` : "오늘 출석을 마쳤어요" : "출석하고 꿀방울을 모아요"}</h3>
+        {rules && <span>{honey?.attended && honey.nextBonusIn === 1 && rules.attendanceEvery === 1
+          ? `내일은 총 ${1 + rules.streakBonus}방울`
+          : `${rules.streakEvery}일마다 보너스 ${rules.streakBonus}방울`}</span>}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/consultation/saju-yeoni-neo-joint-v1-640.webp" width="640" height="427" alt="책을 함께 보는 연이와 네오" loading="lazy" />
+    </div>
+    <div className={styles.honey}>
     <div className={styles.jar}>
       <HoneyIcon size={48} jar />
       <span>내 꿀단지<strong data-daily-balance>{status === "ready" && honey ? `${honey.balance}방울` : status === "guest" ? "로그인 후 확인" : status === "error" ? "확인하지 못했어요" : "확인 중"}</strong></span>
@@ -145,15 +160,34 @@ function HoneyStatus({ journey }: { journey: DailyJourney }) {
       <ol className={styles.gauge} aria-label={honey ? `연속 출석 ${honey.streak}일, 다음 보너스까지 ${honey.nextBonusIn}일` : "연속 출석 게이지"}>
         {Array.from({ length: total }, (_, index) => {
           const isJar = index === total - 1;
+          const today = honey?.attended ? filled - 1 : filled;
           return <li key={index} data-filled={index < filled || undefined} data-jar={isJar || undefined}
             data-just-filled={(honey?.awarded && index === filled - 1) || undefined}>
-            {isJar ? <><HoneyIcon size={26} jar />{rules && <small>+{rules.streakBonus}</small>}</> : <span aria-hidden="true" />}
+            <span>{honey && index === today ? '오늘' : honey && index === today + 1 ? '내일' : `${index + 1}일`}</span>
+            <b>{index < filled ? '✓' : isJar && rules ? `+${rules.streakBonus + (rules.attendanceEvery === 1 ? 1 : 0)}` : '·'}</b>
           </li>;
         })}
       </ol>
-      <small>{honey ? (filled >= total && honey.attended ? `${honey.streakEvery}일 연속 달성! 보너스 ${honey.streakBonus}방울` : `연속 ${honey.streak}일 · 보너스까지 ${honey.nextBonusIn}일`) : rules ? `${rules.streakEvery}일 연속 출석하면 보너스 ${rules.streakBonus}방울` : "연속 출석하면 보너스 꿀방울"}</small>
+      {honey && <small>{filled >= total && honey.attended ? `보너스 ${honey.streakBonus}방울을 받았어요.` : `다음 보너스까지 ${honey.nextBonusIn}일`}</small>}
     </div>
-  </div>;
+    </div>
+    <details>
+      <summary>꿀방울은 어떻게 모으나요?</summary>
+      <p>{attendLine(rules)}. {rules && `${rules.streakEvery}일 연속 출석할 때마다 ${rules.streakBonus}방울을 더 받아요. `}하루를 쉬면 연속 출석은 다시 시작해요.</p>
+      <p>같은 반려동물에게 먹이를 주고 함께 놀면 하루 한 방울을 받아요. 로그인 후 연이 찻집에서 상담 결과를 받을 때도 한 방울씩 쌓여요.</p>
+    </details>
+    <div className={styles.benefit}>
+      {!!honey?.legacyBalance && <p>이벤트 {honey.eventBalance}방울 · 기존 {honey.legacyBalance}방울</p>}
+      <strong>꿀방울 {HONEY_EXCHANGE.drops}방울 → <span>이벤트 월정석 {HONEY_EXCHANGE.stones}개</span></strong>
+      {eventBalance !== undefined && eventBalance < HONEY_EXCHANGE.drops && <p>다음 교환까지 {HONEY_EXCHANGE.drops - eventBalance}방울</p>}
+      {exchange && exchange.maxPercent && <p>{exchange.minimumPrice.toLocaleString("ko-KR")}원 이상 대상 상담 <b>최대 {exchange.maxPercent}% 할인</b></p>}
+      {available && exchange ? <p>영냥이 웹 원화 단건 결제 · 교환일부터 {Math.floor(exchange.ttlMs / 86400000)}일간 사용</p>
+        : exchange === undefined ? <p role="status">대상 상담 확인 중</p>
+        : !exchange ? <p>교환소에서 대상 상담을 다시 확인해 주세요.</p>
+        : <p>지금은 할인 가능한 상담이 없어요. 꿀방울은 그대로 남고 계속 모을 수 있어요.</p>}
+      {(available || !!honey?.legacyBalance || exchange === null) && <Link href="/points/#honey-exchange" prefetch={false}>{available ? "할인 가능한 상담 보기" : "꿀방울 교환소 보기"} <ArrowRight size={16} aria-hidden="true" /></Link>}
+    </div>
+  </section>;
 }
 
 /** 이번 달 출석 달력. 출석한 날은 꿀방울 도장, 연속 보너스를 받은 날은 꿀단지 도장이다. */
@@ -236,11 +270,10 @@ function attendLine(rules: HoneyRules | null) {
 
 /** 비회원 가입 권유. 혜택 숫자는 공개 카탈로그의 지급 규칙(서버 상수)으로만 계산한다 — 가입 보상·현금 가치는 약속하지 않는다. */
 function GuestInvite({ journey }: { journey: DailyJourney }) {
-  const { rules, products, surface } = journey;
+  const { rules, surface } = journey;
   // 연속 주기를 채운 날 하루치 = 평소 1방울 + 보너스. 출석 N번마다 1방울 규칙이면 하루치가 날마다 달라 말하지 않는다.
   const streakDay = rules && rules.attendanceEvery === 1 ? 1 + rules.streakBonus : null;
   const month = streakRunReward(30, rules);
-  const cheapest = products.reduce<number | null>((min, item) => (min === null || item.honeyCost < min ? item.honeyCost : min), null);
   return <aside className={styles.invite} aria-labelledby="daily-invite-title">
     <p className={styles.eyebrow}>가입하면 생기는 것</p>
     <h3 id="daily-invite-title">들를 때마다 꿀방울이 쌓이는<br />나만의 출석부</h3>
@@ -249,11 +282,8 @@ function GuestInvite({ journey }: { journey: DailyJourney }) {
       <li><HoneyIcon size={34} jar /><div><strong>{rules ? `${rules.streakEvery}일 이어 오면 보너스 ${rules.streakBonus}방울` : "닷새 이어 오면 보너스 꿀단지"}</strong>
         <small>{rules && streakDay ? `${rules.streakEvery}일째 되는 날은 그날만 꿀방울 ${streakDay}개.` : "연속 출석이 이어질수록 꿀단지가 채워져요."}</small></div></li>
       <li><span className={styles.perkMark} aria-hidden="true" /><div><strong>내 캐릭터 카드와 레벨</strong><small>메인과 마이에서 같은 친구를 만나요. 출석과 퀘스트로 경험치를 쌓아요.</small></div></li>
-      <li><span className={styles.perkMark} aria-hidden="true" /><div><strong>모은 꿀방울로 상담 할인받기</strong><small>원할 때 월정석으로 바꿔 대상 상담에 쓸 수 있어요. 무료 운세는 그대로 펼쳐 보세요.</small>
-        {rules?.attendanceEvery === 1 && rules.streakEvery + rules.streakBonus >= HONEY_EXCHANGE.drops && <small>빈 꿀단지에서 {rules.streakEvery}일 연속 출석하면 {rules.streakEvery + rules.streakBonus}방울이에요. 월정석 {HONEY_EXCHANGE.stones}개로 한 번 교환해도 {rules.streakEvery + rules.streakBonus - HONEY_EXCHANGE.drops}방울이 남아요.</small>}
-      </div></li>
     </ul>
-    {month !== null && <p className={styles.forecast}><span>30일을 빠짐없이 이으면</span><b>꿀방울 {month}개</b>{cheapest !== null && month >= cheapest && <small>{cheapest}방울 해석 하나를 열고도 남아요</small>}</p>}
+    {month !== null && <p className={styles.forecast}><span>30일을 빠짐없이 이으면</span><b>꿀방울 {month}개</b></p>}
     <a className={styles.joinButton} href={loginHref(surface)} onClick={() => trackEvent("daily_home_card_login", { surface, from: "invite" })}>
       <HoneyIcon size={28} />가입하고 첫 꿀방울 받기<ArrowRight size={18} aria-hidden="true" />
     </a>
@@ -263,16 +293,17 @@ function GuestInvite({ journey }: { journey: DailyJourney }) {
 
 /** 꿀방울 사용처. 접어 두지 않고 상품 이름과 필요 방울 수를 공개 카탈로그 그대로 보여 준다. */
 function HoneyUses({ journey }: { journey: DailyJourney }) {
-  const { products } = journey;
+  const { products, honey } = journey;
+  if (!honey?.legacyBalance || !products.length) return null;
   return <section className={styles.uses} aria-labelledby="daily-uses-title">
     <div className={styles.usesHead}>
-      <h3 id="daily-uses-title">꿀방울은 이렇게 써요</h3>
+      <h3 id="daily-uses-title">기존 꿀방울 사용처</h3>
       <Link href="/fortune/prompt-hub/" prefetch={false}>운세 프롬프트 무료로 보기</Link>
     </div>
     {products.length > 0 && <ul>{products.map(item => <li key={item.productId}>
       <span>{item.group}</span><strong>{item.title}</strong><b><HoneyIcon size={18} />{item.honeyCost}</b>
     </li>)}</ul>}
-    <p>하루 한 번 출석하면 꿀방울을 받아요. 하루를 놓치면 연속 출석은 다시 시작해요. 작은 실천과 한 줄 기록에는 꿀방울이 지급되지 않아요. 사용 가능한 상품과 필요 방울 수는 각 상품에서 확인해 주세요.</p>
+    <p>기존 꿀방울 {honey.legacyBalance}방울만 직접 쓸 수 있어요. 새로 모은 꿀방울은 출석 이벤트 월정석으로 교환해 주세요.</p>
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <a href="/ggulggul/?action=cdOpenAllFortunes">꿀꿀 운세 전체 보기 <ArrowRight size={15} aria-hidden="true" /></a>
   </section>;
@@ -304,8 +335,8 @@ function CompactGarden({ journey }: { journey: DailyJourney }) {
     {failed && <button type="button" className={styles.ghost} onClick={journey.retry}>정원 다시 불러오기</button>}
     {status === "ready" && honey && <p className={styles.gardenBalance} data-daily-balance><HoneyIcon size={20} />내 꿀단지 {honey.balance}방울 · {honey.attended ? "오늘 출석 완료" : "오늘 출석을 기다려요"}</p>}
     <Link className={styles.gardenActivity} href="/diary/#daily-home-title" prefetch={false}>운세 다이어리 · 오운완 퀘스트 <ArrowRight size={16} aria-hidden="true" /></Link>
-    <ExchangeLinks balance={status === "ready" ? honey?.balance : undefined} />
-    <p className={styles.gardenNote}>{attendLine(journey.rules)} · 퀘스트는 경험치.<br />모은 꿀방울은 상담에 쓸 월정석으로 교환할 수 있어요.</p>
+    <ExchangeLinks balance={status === "ready" ? honey?.eventBalance ?? honey?.balance : undefined} />
+    <p className={styles.gardenNote}>{attendLine(journey.rules)} · 퀘스트는 경험치.<br />할인 가능한 상담이 있을 때 출석 이벤트 월정석으로 교환할 수 있어요.</p>
   </div>;
 }
 
@@ -356,15 +387,11 @@ export default function DailyCard({ surface }: { surface: JourneySurface }) {
       {surface === "diary" && <span className={styles.today} aria-label={`오늘 도장 ${hydrated ? stepsDone : 0}개 중 3개`}>오늘 도장 <b>{hydrated ? stepsDone : 0}</b>/3</span>}
     </header>
     {surface === "home" ? <CompactGarden journey={journey} /> : <>
-    <ProfileHeader journey={journey} />
-    <HoneyStatus journey={journey} />
-    <ExchangeLinks balance={status === "ready" ? honey?.balance : undefined} />
-    <AttendanceCalendar honey={honey} ymd={ymd} />
     <div className={styles.attend}>
       <p className={styles.cheer}><b>영냥이</b>{cheer}</p>
       {status === "ready" && honey
-        ? <button type="button" className={styles.stampButton} data-attended={honey.attended || undefined} disabled={busy || honey.attended} onClick={journey.attend}>
-            <HoneyIcon size={28} />{busy ? "도장 찍는 중" : honey.attended ? "오늘 출석 도장 완료" : "출석 도장 찍기"}
+        ? !honey.attended && <button type="button" className={styles.stampButton} disabled={busy} onClick={journey.attend}>
+            <HoneyIcon size={28} />{busy ? "도장 찍는 중" : "출석 도장 찍기"}
           </button>
         : status === "guest"
           ? <GuestInvite journey={journey} />
@@ -374,6 +401,9 @@ export default function DailyCard({ surface }: { surface: JourneySurface }) {
       {message && <p className={styles.notice} role="status">{message}{honey?.awarded && honey.bonus ? ` ${honey.streakEvery}일 연속 보너스 ${honey.bonus}방울이 포함됐어요.` : ""}</p>}
       {saveFailed && <p className={styles.notice} role="status">{DIARY_SAVE_FAILED_TEXT}</p>}
     </div>
+    <HoneyStatus journey={journey} />
+    <AttendanceCalendar honey={honey} ymd={ymd} />
+    <ProfileHeader journey={journey} />
     <TodayQuests journey={journey} />
     <HoneyUses journey={journey} />
     </>}

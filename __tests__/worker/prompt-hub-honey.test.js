@@ -7,7 +7,9 @@ const owner = "507f1f77bcf86cd799439011";
 let wallets, ledgers, transactionTail = Promise.resolve();
 const clone = (value) => (value == null ? value : structuredClone(value));
 const matches = (row, filter) => Object.entries(filter).every(([key, want]) =>
-  want && typeof want === "object" ? Number(row[key]) >= want.$gte : String(row[key]) === String(want));
+  want && typeof want === "object"
+    ? ('$exists' in want ? Object.hasOwn(row, key) === want.$exists : Number(row[key]) >= want.$gte)
+    : String(row[key]) === String(want));
 function collection(source) {
   return {
     findOne: async (filter) => clone(source().find((row) => matches(row, filter)) || null),
@@ -44,6 +46,7 @@ const fakeDb = {
   collection: (name) => collection(() => (name.endsWith("_wallets") ? wallets : ledgers)),
 };
 const mongooseMock = {
+  Types: { ObjectId: class { constructor(id) { this.id = id; } } },
   connection: { db: fakeDb },
   startSession: async () => ({
     endSession: async () => {},
@@ -56,6 +59,8 @@ const mongooseMock = {
     },
   }),
 };
+const readEventUser = jest.fn();
+jest.unstable_mockModule("../../worker/lib/models.js", () => ({ User: { collection: { findOne: readEventUser } } }));
 const verifyPerUsePayment = jest.fn();
 jest.unstable_mockModule("../../worker/lib/db.js", () => ({
   mongoose: mongooseMock,
@@ -91,14 +96,45 @@ beforeEach(() => {
   wallets = [];
   ledgers = [];
   verifyPerUsePayment.mockReset();
+  readEventUser.mockReset();
 });
 
 describe("꿀방울 출석", () => {
+  test("출석 조회는 만료된 할인분을 빼고 가장 가까운 만료일을 보여 준다", async () => {
+    const now = Date.now();
+    const lot = (offset, remaining) => ({ lotId: String(offset), amount: 100, remaining,
+      grantedAt: new Date(now - 86400000), expiresAt: new Date(now + offset) });
+    const next = lot(60000, 75);
+    readEventUser.mockResolvedValueOnce({ honeyEventLots: [lot(120000, 100), lot(-1, 100), next] });
+    const result = await handlePromptHubRoutes(new Request("https://x.test/api/honey/attendance"), {});
+    expect(await result.json()).toMatchObject({ balance: 0, legacyBalance: 0, eventBalance: 0,
+      eventStoneBalance: 175, eventStoneExpiresAt: next.expiresAt.toISOString() });
+    expect(readEventUser).toHaveBeenCalledWith({ _id: { id: owner } }, { projection: { honeyEventLots: 1 } });
+  });
+  test("이벤트 월정석 조회 실패가 출석 적립을 막지 않는다", async () => {
+    readEventUser.mockRejectedValueOnce(new Error("unavailable"));
+    const result = await handlePromptHubRoutes(new Request("https://x.test/api/honey/attendance", { method: "POST" }), {});
+    expect(await result.json()).toMatchObject({ ok: true, balance: 1, eventBalance: 1, legacyBalance: 0,
+      eventStoneUnavailable: true, eventStoneBalance: 0, eventStoneExpiresAt: null });
+  });
+  test("신규분은 연이 운명 상담에 직접 쓸 수 없고 기존 거래는 기존분으로만 복원한다", async () => {
+    const { debitFortuneChatHoney, refundFortuneChatHoney } = await import("../../worker/lib/honey-wallet.js");
+    const wallet = { userId: owner, serviceScope: "FORTUNE_TEA_HOUSE", balance: 29, eventBalance: 45 };
+    wallets.push(wallet);
+    const input = { requestId: "request-1", featureKey: "fortune-chat-consultation" };
+    await expect(debitFortuneChatHoney(owner, input, {})).rejects.toThrow("INSUFFICIENT_HONEY_DROPS");
+    wallet.balance = 30;
+    const { ledgerId } = await debitFortuneChatHoney(owner, input, {});
+    expect(wallet).toMatchObject({ balance: 0, eventBalance: 45 });
+    expect(await refundFortuneChatHoney(owner, ledgerId, {})).toBe(true);
+    expect(await refundFortuneChatHoney(owner, ledgerId, {})).toBe(false);
+    expect(wallet).toMatchObject({ balance: 30, eventBalance: 45 });
+  });
   test("동시 출석과 응답 유실 후 재요청도 당일 1개만 지급한다", async () => {
     const day = new Date("2026-10-12T03:00:00Z");
     await Promise.all(Array.from({ length: 5 }, () => attendHoney({}, owner, day)));
     const retry = await attendHoney({}, owner, day);
-    expect(retry.balance).toBe(1);
+    expect(retry).toMatchObject({ balance: 1, eventBalance: 1, legacyBalance: 0 });
     expect(retry.attendanceCount).toBe(1);
     expect(ledgers.filter(row => row.type === "attendance")).toHaveLength(1);
     expect(retry.rewarded).toBe(0);
@@ -160,7 +196,7 @@ test("당일 구정책 0개만 한 번 보충하고 과거 날짜는 그대로 �
   for (const day of ["2026-10-16", "2026-10-17"]) ledgers.push({ _id: `attendance:${owner}:${day}`, amount: 0 });
   const now = new Date("2026-10-17T03:00:00Z");
   expect((await honeyAttendanceStatus({}, owner, now)).attended).toBe(false);
-  expect((await attendHoney({}, owner, now)).balance).toBe(5);
+  expect(await attendHoney({}, owner, now)).toMatchObject({ balance: 5, eventBalance: 1, legacyBalance: 4 });
   expect((await attendHoney({}, owner, now)).rewarded).toBe(0);
   expect((await honeyAttendanceStatus({}, owner, now)).attended).toBe(true);
   expect(wallets[0].attendanceCount).toBe(2);

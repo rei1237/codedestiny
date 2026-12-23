@@ -44,7 +44,8 @@ async function readPortrait(profile: DestinyProfileCard): Promise<CardPortrait> 
   return { animal: animal.name, ganji: animal.ganji, element: animal.element, pet: saved.data.pet };
 }
 
-export type JourneyHoney = { balance: number; attended: boolean; streak: number; nextBonusIn: number; streakEvery: number; streakBonus: number; attendanceEvery: number; promptCost: number; day?: string; monthDays?: { day: string; bonus?: boolean }[]; awarded?: boolean; rewarded?: number; bonus?: number };
+export type JourneyHoney = { balance: number; legacyBalance: number; eventBalance: number; eventStoneBalance: number; attended: boolean; streak: number; nextBonusIn: number; streakEvery: number; streakBonus: number; attendanceEvery: number; promptCost: number; day?: string; monthDays?: { day: string; bonus?: boolean }[]; awarded?: boolean; rewarded?: number; bonus?: number };
+type ExchangePreview = { minimumPrice: number; maxPercent: number; ttlMs: number; eventConsultations: { maxQuantity: number }[] };
 export type JourneyProgress = { currentLevel: number; currentLevelExp: number; nextLevelExp: number };
 export type JourneyProduct = { productId: string; title: string; group: string; honeyCost: number };
 export type HoneyRules = { attendanceEvery: number; streakEvery: number; streakBonus: number; promptCost: number };
@@ -66,6 +67,7 @@ export function useDailyJourney({ surface, enabled }: { surface: JourneySurface;
   const [progress, setProgress] = useState<JourneyProgress | null | undefined>(undefined);
   const [products, setProducts] = useState<JourneyProduct[]>([]);
   const [catalogRules, setCatalogRules] = useState<HoneyRules | null>(null);
+  const [exchange, setExchange] = useState<ExchangePreview | null | undefined>(undefined);
   const [profile, setProfile] = useState<DestinyProfileCard | null>(null);
   const [profileStatus, setProfileStatus] = useState<"loading" | "ready" | "error">("loading");
   const [profileRevision, setProfileRevision] = useState(0);
@@ -151,11 +153,15 @@ export function useDailyJourney({ surface, enabled }: { surface: JourneySurface;
   useEffect(() => {
     if (!enabled) return;
     void loadHoney();
+    let active = true;
     void fetch(getApiUrl("/api/honey/catalog"), { cache: "no-store" }).then(response => response.ok ? response.json() : null).then(data => {
+      if (!active) return;
+      setExchange(data?.exchange || null);
       // 사용처는 공개 카탈로그(로그인 불필요)에서 분야별로 고른다. 지급 규칙도 같은 응답의 서버 상수다.
       if (Array.isArray(data?.products)) setProducts(pickHoneyUses(data.products));
       if (data?.attendance) setCatalogRules(data.attendance);
-    }).catch(() => {});
+    }).catch(() => { if (active) setExchange(null); });
+    return () => { active = false; };
   }, [enabled, loadHoney]);
   useEffect(() => {
     if (hydrated && ymd) setPicked(pickSmallAction(smallActionsFor(dayGroup), -1));
@@ -249,7 +255,7 @@ export function useDailyJourney({ surface, enabled }: { surface: JourneySurface;
 
   // 로그인하면 출석 응답의 규칙이, 비회원이면 카탈로그의 규칙이 쓰인다(둘 다 같은 서버 상수).
   const rules: HoneyRules | null = honey ? { attendanceEvery: honey.attendanceEvery, streakEvery: honey.streakEvery, streakBonus: honey.streakBonus, promptCost: honey.promptCost } : catalogRules;
-  return { surface, hydrated, ymd, entry, status, honey, rules, progress, products, profile, profileStatus, portrait, portraitFailed, busy, message, quest, picked, savedAction, attended, questDone, hasRecord, stepsDone, attend, retry, selectQuest, rerollQuest, toggleQuest };
+  return { surface, hydrated, ymd, entry, status, honey, rules, exchange, progress, products, profile, profileStatus, portrait, portraitFailed, busy, message, quest, picked, savedAction, attended, questDone, hasRecord, stepsDone, attend, retry, selectQuest, rerollQuest, toggleQuest };
 }
 
 export type DailyJourney = ReturnType<typeof useDailyJourney>;

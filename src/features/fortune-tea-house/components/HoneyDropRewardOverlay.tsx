@@ -1,6 +1,8 @@
 "use client";
 
 import { BookOpen, Send } from "lucide-react";
+import { useLocale } from "@/lib/i18n/useT";
+import { eventHoneyGuide, honeyDropBalances } from "../lib/honeyDrops";
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { FortuneTeaHouseHoneyDropsState } from "../data/consult";
 import { fortuneTeaHouseAssets } from "../data/assets";
@@ -270,10 +272,14 @@ export default function HoneyDropRewardOverlay({ honeyDrops, burstKey, message, 
   const [showInfo, setShowInfo] = useState(false);
   const [honeyModeActive, setHoneyModeActive] = useState(false);
   const honeyDropGradientId = useId();
-  const count = honeyDrops?.currentHoneyDrops ?? 0;
-  const unlocked = count >= 10 || Boolean(honeyDrops?.unlocked);
+  const locale = useLocale();
+  const { legacy, event, total: count } = honeyDropBalances(honeyDrops);
+  const countLabel = copy.countValue.replace("{count}", String(count));
+  const totalLabel = `${copy.honeyLabel} ${countLabel}`;
+  const eventInfo = event > 0 && locale === "ko" ? eventHoneyGuide(event) : null;
+  const unlocked = legacy >= 10 || Boolean(honeyDrops?.unlocked);
   const tarotAlbumUnlocked = Boolean(honeyDrops?.tarotAlbumUnlocked);
-  const albumProgress = Math.min(10, count);
+  const albumProgress = Math.min(10, legacy);
   const albumProgressPercent = `${albumProgress * 10}%`;
   const showBurst = burstKey > 0 && Boolean(honeyDrops?.earnedThisResult);
   const albumStatusLabel = tarotAlbumUnlocked ? copy.albumOpen : `${albumProgress}/10`;
@@ -316,7 +322,7 @@ export default function HoneyDropRewardOverlay({ honeyDrops, burstKey, message, 
           </span>
           <div>
             <span>{copy.honeyLabel}</span>
-            <strong>{copy.countValue.replace("{count}", String(count))}</strong>
+            <strong>{countLabel}</strong>
           </div>
         </button>
 
@@ -363,12 +369,14 @@ export default function HoneyDropRewardOverlay({ honeyDrops, burstKey, message, 
             <span className={styles.honeyInfoPig} style={flowerPigStyle} />
           </span>
           <div>
-            <strong>{tarotAlbumUnlocked ? copy.albumTitleUnlocked : copy.albumTitleLocked}</strong>
-            <p>
-              {tarotAlbumUnlocked
-                ? copy.albumDescUnlocked
-                : copy.albumDescLocked.replace("{count}", String(count))}
-            </p>
+            {tarotAlbumUnlocked && <><strong>{copy.albumTitleUnlocked}</strong><p>{copy.albumDescUnlocked}</p></>}
+            {event > 0 ? <>
+              <strong>{totalLabel}</strong>
+              {eventInfo && <p>{eventInfo}</p>}
+            </> : !tarotAlbumUnlocked && <>
+              <strong>{copy.albumTitleLocked}</strong>
+              <p>{copy.albumDescLocked.replace("{count}", String(count))}</p>
+            </>}
             <button type="button" className={styles.honeyAlbumPanelButton} onClick={onOpenTarotAlbum}>
               {tarotAlbumUnlocked ? copy.albumBtnUnlocked : copy.albumBtnLocked}
             </button>
@@ -402,9 +410,8 @@ export default function HoneyDropRewardOverlay({ honeyDrops, burstKey, message, 
           <div>
             <strong>{message}</strong>
             <p>
-              {unlocked
-                ? copy.burstUnlocked
-                : copy.burstLocked}
+              {event ? totalLabel
+                : unlocked ? copy.burstUnlocked : copy.burstLocked}
             </p>
           </div>
         </div>

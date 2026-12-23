@@ -141,6 +141,8 @@ export async function findMoonstoneSpendEvidence(_env, { userId, featureKeys, to
   const filter = {
     userId: db ? userId : uid,
     type: SPEND,
+    // An event discount is only a partial reservation, never a full service payment.
+    "metadata.source": { $ne: "event" },
     ...refundFilter,
     ...(Number(minimumAmount)>0?{amount:{$gte:Number(minimumAmount)}}:{}),
     $and: [

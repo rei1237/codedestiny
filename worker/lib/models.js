@@ -136,6 +136,18 @@ const userSchema = new mongoose.Schema({
   adminRefreshTokenHash: { type: String, default: "" },
   adminLastActivityAt: { type: Date, default: null },
   passGrantOrderIds: { type: [String], default: [] },
+  // Never included in the general monthly balance or a full-price entitlement.
+  honeyEventLots: {
+    type: [{
+      _id: false,
+      lotId: { type: String, required: true, maxlength: 180 },
+      amount: { type: Number, required: true, min: 1 },
+      remaining: { type: Number, required: true, min: 0 },
+      grantedAt: { type: Date, required: true },
+      expiresAt: { type: Date, required: true },
+    }],
+    default: undefined, select: false,
+  },
   profileSubscription: {
     tier: { type: String, enum: ["free", "standard", "premium", "vvip", "family"], default: "free" },
     source: { type: String, enum: ["coin", "card", "pass", "event"], default: "coin" },
