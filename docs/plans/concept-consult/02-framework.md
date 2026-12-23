@@ -341,3 +341,22 @@ Gate 2 "전부 추천안으로 진행해"에 따라 공통 틀을 구현했다. 
 `__tests__/ui/answer-voice-v6.test.mjs` 의 v1~v5 고정 해시는 서비스 목록 전체를 한 덩어리로 재기 때문에 서비스가 늘면 값이 바뀐다. 해시를 새로 찍지 않고, 고정 뒤에 등록된 서비스(`concept-consult`)를 빼고 재도록 했다 — 기존 문구가 그대로인지를 계속 증명한다.
 
 후속 질문은 자유 입력을 받는다. 질문 정합 계약(`appendQuestionFit`)에는 아직 연결하지 않았다 — Phase 3 에서 첫 상품과 함께 판단한다.
+
+### 15.6 첫 상품 "홀림 사주" 등록과 화면 (2026-12-24, 판매·화면 모두 닫힘)
+
+Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM·배포는 하지 않았고 전부 mock 이다.
+
+| 장치 | 위치 | 닫힌 상태 |
+| --- | --- | --- |
+| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on 이 아니거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` |
+| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS = false` | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
+| 색인 | 상품 정의의 `seo.indexable` | 없으면 화면을 켜도 noindex, 사이트맵 제외 |
+
+- 결제 등록은 동결 파일을 바꾸지 않았다. 웹 결제(`/api/billing/checkout` → `worker/payments/index.js`)와 이용권 판정은 env 를 넘기는 경로만 지난다. 앱 결제(`app-store.js`)는 env 를 넘기지 않아 닫혀 있다(웹만 범위).
+- 화면은 `app/consultations/[slug]/_concept/`. 순서는 질문 → 마스터 한마디 → 알게 되는 것 → 입력 → 맛보기 → 가격 → 결제 버튼 하나. 결과는 같은 주소에 `?resultId=` 를 붙여 열고, 재열람은 저장본 GET 만 쓴다.
+- 맛보기는 `POST /api/concept-consult/<id>/preview` 가 정의의 `preview.facts` 만 계산해 준다. 로그인 필수이고 결제 확인·LLM·저장이 없다.
+- 개발 확인 화면: `/dev/concept-nine-charm/?view=product|loading|done|error`(mock, noindex).
+- 문구는 `i18n/authored/concept-01.json`(네임스페이스 `concept`), 상세 원고는 `content/product-details/nine-charm/`(글만, 게시 연결 없음).
+- 보관함 등록 3곳(`lib/records/service-registry.js`, `lib/records/reading-registry.js`, 픽스처)은 스위치와 무관하게 들어가 있다. 서버 플래그가 꺼져 있어 기록이 생기지 않는다.
+
+실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. 스테이징 검수 전에 `/api/paid-narrative/intent` 가 `worker/index.js` 에서 재시도 라우트에 먼저 걸려 404 가 되는지 확인해야 한다(코드 읽기로만 확인, 다른 작업의 변경).

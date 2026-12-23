@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-23
-next: Gate 3 승인 받음(홀림 사주·새 키 concept-nine-charm 9,900원 플래그 OFF·담당 서한비). nine-charm 을 등록소·결제 등록 지점(02-framework.md 15절)에 넣고 i18n·상세 원고·상품 화면을 만든 뒤 mock 완주 → 스테이징 배포·테스트 결제·실LLM 1회 승인을 따로 묻는다. main CI 가 빨강이면 push 하지 않는다.
+updated: 2026-12-24
+next: 홀림 사주 서버·결제 등록·화면이 main 에 있다(판매 플래그 CONCEPT_CONSULT_V1 OFF, 화면 스위치 CONCEPT_CONSULT_SCREENS=false, 전부 mock). 다음은 사용자 승인 대기 — 스테이징 배포 1회·테스트 결제 1회·실LLM 1회. 그 전에 /api/paid-narrative/intent 404 여부(worker/index.js 라우트 순서)를 풀어야 결제 검수가 된다. 승인 전에는 플래그·스위치를 켜지 않는다. 기록은 02-framework.md 15.6절.
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
