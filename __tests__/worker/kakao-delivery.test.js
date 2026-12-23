@@ -19,6 +19,7 @@ jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: jest.fn()
 jest.unstable_mockModule('../../worker/lib/models.js', () => ({ User: { findById: jest.fn(() => query({ socialAccounts: { kakao: { id: linkedKakaoId } } })) } }));
 jest.unstable_mockModule('../../worker/lib/kakao-delivery-model.js', () => ({ KakaoDeliveryRequest: Model }));
 jest.unstable_mockModule('../../worker/lib/record-library.js', () => ({ readRecord }));
+jest.unstable_mockModule('../../worker/lib/kakao-channel-model.js', () => ({ KakaoChannelHandoff: {}, KakaoCompletionNotice: {} }));
 jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireUserFromRequest: jest.fn(async () => ({ userId: 'user-1' })) }));
 jest.unstable_mockModule('../../worker/lib/security/index.js', () => ({ enforceSensitiveEndpointSecurity: jest.fn(async () => ({ ok: true })) }));
 
