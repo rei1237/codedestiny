@@ -1,7 +1,7 @@
 ---
-status: in-progress
+status: done
 updated: 2026-12-23
-next: "main CI 가 초록으로 돌아오면 이 워크트리에서 origin/main 을 다시 머지하고 check:pre-push 뒤 git push origin HEAD:main, 이어서 워크트리 배수."
+next: "없음 — 9324a280b9 로 main 에 전달 완료, 워크트리 배수."
 ---
 
 # Claude Code 인수인계 · 오프닝 엔딩과 마스터 4~7단계
@@ -145,3 +145,9 @@ npm run check:fast
 - 작업은 끝났고 `wt/master-llm-20261223-171605` 에 통합 커밋 `63caa034ab` 까지 있다. push 는 하지 않았다.
 - 이유: origin/main `18bbf5cb9f` 의 PR CI 가 이미 실패 중이다. Build 단계 adsense-readiness 가 고아 URL 3건(/animal/totem, /oracle/geomancy, /oracle/kemet)으로 막혔고(다른 세션 `2f6db363bf feat(seo): give 12 action-only services real URLs` 추정), Critical checks(Toss·오프라인 계약)도 실패다. 규칙상 빨간 main 위에 올리지 않는다.
 - 재개: main 이 초록이 되면 `git fetch && git merge origin/main` → 사이트맵 원장 충돌 시 `npm run sitemap:generate` → `npm run check:pre-push` → `git push origin HEAD:main` → 다른 체크아웃에서 `npm run worktree:remove -- D:\Development\codedestiny-worktrees\master-llm-20261223-171605` → 이 문서 status: done.
+
+### 전달 완료 (2026-12-23)
+
+- 고아 URL 3건: 꿀꿀 셸 타일(애니멀 토템·이집트 신탁을 button→a, 지오맨시를 /oracle/geomancy/ 로)에 보이는 링크를 달았다 `20d425715d`. 같은 시각 다른 세션이 푸터 허브 링크 `5be710d07e` 로도 고쳤고 둘은 충돌 없이 함께 머지됐다.
+- 병합 의미 충돌: 1~3단계 탐색 변형 검사가 main 의 3:4 포스터(`957d9bb2ec`)를 거부해 테스트를 포스터 허용으로 맞췄다 `1285a590f5`.
+- 사이트맵 원장 `chore(sitemap)` 뒤 check:pre-push 통과, `git push origin HEAD:main` → `9324a280b9`.
