@@ -165,6 +165,14 @@ const ELEMENT_LINE = '여섯 글자에서 불(火)·쇠(金)가 각각 2글자�
   });
 }
 
+// 현재 보이는 도움말 또는 오류만 참조하고, 단계 이동·수정 뒤에는 끊어진 참조가 없어야 한다.
+function description(control) {
+  const id = control.getAttribute('aria-describedby');
+  const target = control.ownerDocument.getElementById(id);
+  assert.ok(target && target.textContent.trim(), control.outerHTML);
+  return target;
+}
+
 // ── W1 공용 출생 입력(GUIDED_BIRTH_FREE_SAJU_ENABLED): 년·월·일 칸 → 달력 → 시진 칩 → 확인 요약, 엔진 입력은 같다 ──
 {
   const FreeSajuGuided = await load('app/saju/free/FreeSajuGuided.tsx', { GUIDED_BIRTH_FREE_SAJU_ENABLED: true, GUIDED_BIRTH_INPUT_V2_ENABLED: false });
@@ -176,14 +184,23 @@ const ELEMENT_LINE = '여섯 글자에서 불(火)·쇠(金)가 각각 2글자�
     assert.equal(heading(v), '생년월일을 알려 주세요');
     const year = v.q('input[name="birth-year"]');
     assert.equal(year.getAttribute('inputmode'), 'numeric');
+    const group = year.closest('[role="group"]');
+    assert.match(description(group).textContent, /연도/);
     await v.setValue(year, '1990');
     assert.equal(v.w.document.activeElement, v.q('input[name="birth-month"]'), '연도 네 자리 뒤 월 칸으로');
     await v.setValue(v.q('input[name="birth-month"]'), '02');
     await v.setValue(v.q('input[name="birth-day"]'), '30');
     assert.ok(v.text().includes('날짜를 다시 확인해 주세요'), '없는 날짜는 바로 알려 준다');
     assert.equal(v.byText('다음').disabled, true);
+    assert.equal(group.hasAttribute('aria-describedby'), false);
+    for (const field of group.querySelectorAll('input')) {
+      assert.equal(field.getAttribute('aria-invalid'), 'true');
+      assert.equal(description(field), v.q('[role="alert"]'));
+    }
     await v.setValue(v.q('input[name="birth-month"]'), '05');
     await v.setValue(v.q('input[name="birth-day"]'), '15');
+    assert.match(description(group).textContent, /연도/);
+    assert.equal(group.querySelector('[aria-invalid="true"]'), null);
     await v.click(v.byText('다음'));
     assert.equal(heading(v), '어떤 달력 기준인가요?');
     await v.click(v.byText('음력 윤달')); await v.click(v.byText('다음'));
@@ -211,6 +228,16 @@ const ELEMENT_LINE = '여섯 글자에서 불(火)·쇠(金)가 각각 2글자�
     await v.setValue(v.q('input[name="birth-year"]'), '19900515');
     await v.click(v.byText('다음'));
     await v.click(v.byText('양력')); await v.click(v.byText('다음'));
+    const time = v.q('input[name="time"]');
+    assert.match(description(v.byText('자시').closest('[role="group"]')).textContent, /23:30.*23:59/);
+    assert.match(description(time).textContent, /시주/);
+    await v.setValue(time, '2460');
+    assert.equal(time.getAttribute('aria-invalid'), 'true');
+    assert.equal(description(time).getAttribute('role'), 'alert');
+    assert.match(description(time).textContent, /14:00/);
+    await v.setValue(time, '2330');
+    assert.equal(time.hasAttribute('aria-invalid'), false);
+    assert.match(description(time).textContent, /시주/);
     await v.setValue(v.q('input[name="time"]'), '0730');
     assert.equal(v.q('input[name="time"]').value, '07:30');
     await v.click(v.byText('다음'));
@@ -236,18 +263,22 @@ const ELEMENT_LINE = '여섯 글자에서 불(火)·쇠(金)가 각각 2글자�
     const date = v.q('input[name="birth-date"]');
     assert.equal(date.getAttribute('inputmode'), 'numeric');
     assert.equal(date.getAttribute('placeholder'), '0000.00.00');
+    assert.match(description(date).textContent, /8자리/);
     await v.setValue(date, '199005');
     assert.equal(date.value, '1990.05', '숫자만 쳐도 점이 들어간다');
     await v.setValue(date, '19900230');
     assert.ok(v.text().includes('날짜를 다시 확인해 주세요'), '없는 날짜는 바로 알려 준다');
     assert.equal(v.byText('다음').disabled, true);
+    assert.equal(description(date).getAttribute('role'), 'alert');
     await v.setValue(date, '18991231');
     assert.equal(v.byText('다음').disabled, true, '1900년 전은 받지 않는다');
     await v.setValue(date, '1990.5.15');
+    assert.match(description(date).textContent, /8자리/);
     assert.equal(date.value, '1990.05.15');
     await v.click(v.byText('다음'));
     await v.click(v.byText('음력 윤달')); await v.click(v.byText('다음'));
     await v.click(v.byText('묘시')); await v.click(v.byText('다음'));
+    assert.match(description(v.q('input[name="birth-place"]')).textContent, /서울 기준/);
     assert.equal(heading(v), '태어난 곳을 알려 주세요');
     assert.ok(v.text().includes('4 / 6 단계'), '장소가 늘어 진행 표시는 6단계');
     assert.ok(v.text().includes('서울 기준 시각으로 계산해요'), '장소가 계산을 바꾸지 않는다고 알린다');
