@@ -11,6 +11,7 @@ import { NARRATIVE_RESPONSE_SCHEMA, narrativePriorDigest, narrativeRepairTask, p
 import { clampSyncLlmTimeoutMs } from "../lib/sync-llm-timeout.js";
 import { buildSajuAdapter } from "../lib/guardian-fortune/adapters/saju.js";
 import { buildSajuConceptEvidence } from "../lib/concept-consult/evidence/saju.js";
+import { CHARM_TAIL_RULE, charmTailRule } from "../lib/concept-consult/rules/charm-tail.js";
 import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
 import { checkConceptChapter, repairBudget } from "../lib/concept-consult/quality.js";
 import { conceptFollowupRoute } from "../lib/concept-consult/followup.js";
@@ -23,8 +24,8 @@ export const CONCEPT_REPORT_TYPE = "conceptConsult";
 // 요청당 LLM 천장과 엣지 응답 한도 안에서 한 장을 만든다(기본 사주 궁합과 같은 값).
 const PROVIDER_TIMEOUT_MS = clampSyncLlmTimeoutMs(75000);
 const MASTER_NAMES = Object.freeze({ yeoni: "연이", neo: "네오", hanbi: "서한비", yun: "윤달", musung: "무성", yeongnyangi: "영냥이" });
-// 결정적 판정 규칙(이름 → 순수 함수). 첫 상품(Phase 3)이 규칙을 더하기 전까지 비어 있다.
-const CONCEPT_RULES = Object.freeze({});
+// 결정적 판정 규칙(이름 → 순수 함수). 결과 id 는 규칙 이름과 같다.
+export const CONCEPT_RULES = Object.freeze({ [CHARM_TAIL_RULE]: charmTailRule });
 const clean = (value) => String(value || "").trim();
 const providerIsLive = (ai) => Boolean(ai?.ok) && !ai.isMock && !/mock/i.test(`${ai.provider || ""} ${ai.model || ""}`);
 const kstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);

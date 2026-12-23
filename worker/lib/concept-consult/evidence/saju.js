@@ -1,6 +1,8 @@
 // 컨셉 상담 사주 근거 추출기. 기존 사주 어댑터(buildSajuAdapter) 결과를 읽기만 하고 다시 계산하지 않는다.
-// 설계: docs/plans/concept-consult/02-framework.md 5절. 어댑터가 주지 않는 값(신살·월운·구조화된 대운)은 내지 않는다.
+// 설계: docs/plans/concept-consult/02-framework.md 5절. 어댑터가 주지 않는 값 가운데 도화·홍염·월운만
+// saju-charm.js 가 정본 신살·절기표로 따로 낸다. 그 밖(다른 신살·구조화된 대운)은 내지 않는다.
 import { engineFactDigest } from "../../engine-fact-snapshot.js";
+import { buildSajuCharmEvidence } from "./saju-charm.js";
 
 export const CONCEPT_EVIDENCE_SCHEMA = "concept-evidence-v1";
 
@@ -8,6 +10,7 @@ export const CONCEPT_EVIDENCE_SCHEMA = "concept-evidence-v1";
 export const CONCEPT_SAJU_EVIDENCE_FIELDS = Object.freeze([
   "dayMaster", "yearPillar", "monthPillar", "dayPillar", "hourPillar",
   "elementBalance", "tenGods", "season", "relation", "luckFlow",
+  "dohwa", "hongyeom", "monthLuck",
 ]);
 
 const PILLARS = Object.freeze([
@@ -34,8 +37,9 @@ function fail(message) {
 /**
  * @param {{ product: object, input: object, adapterResult: object, rules?: Record<string, Function> }} args
  * rules: 판정 규칙 이름 → 순수 함수({ facts, timing, unknown, input }) → { id, version, value, from }.
+ * year: 월운 기준 연도(올해). 없으면 input.targetDate 의 연도를 쓰고, 둘 다 없으면 월운을 내지 않는다(현재 시각을 읽지 않는다).
  */
-export function buildSajuConceptEvidence({ product, input, adapterResult, rules = {} } = {}) {
+export function buildSajuConceptEvidence({ product, input, adapterResult, rules = {}, year } = {}) {
   if (!product?.id || !adapterResult || typeof adapterResult !== "object") fail("상품 또는 어댑터 결과가 없다");
   const flags = new Set(Array.isArray(adapterResult.evidence) ? adapterResult.evidence : []);
   const timeKnown = Boolean(input?.hasBirthTime) && !flags.has("saju.birth_time_unknown");
@@ -60,6 +64,13 @@ export function buildSajuConceptEvidence({ product, input, adapterResult, rules 
     timing.push({ id: "luckFlow", value: flow, from: ["saju.currentFlow"] });
   }
 
+  // 도화·홍염(원국)과 월운(올해·내년). 명식을 읽을 수 없으면 아무것도 붙지 않는다.
+  const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(textOf(input?.targetDate)) ? textOf(input.targetDate) : "";
+  const baseYear = Number.isInteger(year) ? year : (targetDate ? Number(targetDate.slice(0, 4)) : undefined);
+  const charm = buildSajuCharmEvidence({ pillars: adapterResult.pillars, timeKnown, year: baseYear, targetDate: targetDate || undefined });
+  facts.push(...charm.facts);
+  timing.push(...charm.timing);
+
   const unknown = timeKnown ? [] : ["birthTime"];
   const derived = [];
   const names = [...new Set((product.chapters || []).map((chapter) => chapter?.rule).filter(Boolean))];
@@ -67,7 +78,7 @@ export function buildSajuConceptEvidence({ product, input, adapterResult, rules 
     const rule = Object.hasOwn(rules, name) ? rules[name] : null;
     if (typeof rule !== "function") fail(`판정 규칙 ${name} 이 등록되지 않았다`);
     const out = rule({ facts, timing, unknown, input });
-    if (!out?.id || out.value == null) fail(`판정 규칙 ${name} 이 값을 내지 않았다`);
+    if (out?.id !== name || out.value == null) fail(`판정 규칙 ${name} 이 값을 내지 않았다`);
     derived.push({ id: out.id, rule: `${name}@${out.version || 1}`, value: out.value, from: Array.isArray(out.from) ? out.from : [] });
   }
 
