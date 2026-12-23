@@ -1360,6 +1360,39 @@ html:not([lang="ko"]) #cdHomeFunnel .gk-rail--feature > [data-yeoni-beauty-entry
 @media (min-width: 768px) {
   #cdHomeFunnel .gk-home-cat .gk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+#cdHomeFunnel .gk-home-cat__more { margin-top: var(--cd-sp-sm); scroll-margin-top: var(--cd-sp-xl); }
+#cdHomeFunnel .gk-home-cat__more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: var(--gk-tap-min);
+  padding: var(--cd-sp-xs) var(--cd-sp-sm);
+  border: 1px solid var(--gk-line);
+  border-radius: var(--cd-r-sm);
+  color: var(--gk-ink-accent);
+  font-family: var(--font-body);
+  font-size: var(--cd-t-body);
+  font-weight: 700;
+  line-height: 1.2;
+  list-style: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#cdHomeFunnel .gk-home-cat__more > summary::-webkit-details-marker { display: none; }
+#cdHomeFunnel .gk-home-cat__more > summary::after {
+  content: "";
+  width: 0.42em;
+  height: 0.42em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+#cdHomeFunnel .gk-home-cat__more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+#cdHomeFunnel .gk-home-cat__more > summary:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
+#cdHomeFunnel .gk-home-cat__more-count { color: var(--gk-ink-body); font-weight: 600; }
+#cdHomeFunnel .gk-home-cat__more > .gk-grid { margin-top: var(--cd-sp-sm); }
 #cdHomeFunnel .gk-home-cat__questions { margin-top: var(--cd-sp-sm); }
 #cdHomeFunnel .gk-home-cat__questions-title {
   margin: 0 0 2px;

@@ -41,7 +41,7 @@ test('today opens directly from both home pages and keeps the catalog under see 
     assert.equal(link.getAttribute('href'), '/today/', selector);
     assert.equal(link.matches('[data-action],[data-pvw-paid],[data-pvw-free]'), false, selector);
   }
-  assert.equal(doc.querySelector('#cdhCat-today .gk-section-head__link').getAttribute('href'), '#services/today');
+  assert.equal(doc.querySelector('#cdhCat-today .gk-section-head__link').getAttribute('href'), '#cdhCatMore-today');
 });
 test('former root section fragments remain reachable through the unchanged legacy bridge', () => {
   for(const id of ['homeSignature','homeServices','homeConcerns','homeExample','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
