@@ -1,0 +1,177 @@
+yeongnyangi-fusion-all | 70000 |  |  | direct_or_family | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 전체 오마카세 상담 | 영냥이 사주 + 자미두수 + 숙요 + 베다점 + 서양 점성술 + 타로 생선 오마카세 | 공개catalog enabled/available 및기존진입확인 | /yeongnyangi/fortune/?product=fusion_all
+heukwol-warning-consultation | 50000 |  |  |  | LLM:worker/routes/heukwol.js:route-delivery |  |  |  |  |  |  |  |  |
+master-love-codex-compat | 50000 |  |  |  | LLM:worker/routes/master-love-codex.js:chapter-checkpoint |  |  |  | master | 20 | 마스터 인연의 서 · 궁합 | 마스터 인연의 서 · 궁합 | 현재 두 상품 카드 및 각 PriceBadge/시작 버튼 확인 | /master-love-codex/
+fusion-fortune-consultation | 50000 |  |  |  | LLM:worker/routes/fusion-fortune.js:section-checkpoint |  |  |  | neo+yeoni+hanbi+yun+musung | 0 | 초융합 운세 | 초융합 운세 | 판매 진입/가격/결과 계약 확인 | /fusion-fortune/
+yeongnyangi-fusion-saju-ziwei | 50000 |  |  | direct_or_family | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 사주·자미두수 모둠 상담 | 영냥이 사주 + 자미두수 생선 모둠 세트 | 공개catalog enabled/available 및기존진입확인 | /yeongnyangi/fortune/?product=fusion_saju_ziwei
+yeongnyangi-fusion-sukuyo-vedic | 50000 |  |  | direct_or_family | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 숙요·베다 모둠 상담 | 영냥이 숙요 + 베다점 생선 모둠 세트 | 공개catalog enabled/available 및기존진입확인 | /yeongnyangi/fortune/?product=fusion_sukuyo_vedic
+yeongnyangi-fusion-astrology-tarot | 50000 |  |  | direct_or_family | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 서양 점성술·타로 모둠 상담 | 영냥이 서양 점성술 + 타로 생선 모둠 세트 | 공개catalog enabled/available 및기존진입확인 | /yeongnyangi/fortune/?product=fusion_astrology_tarot
+neo-education-career | 30000 |  |  |  | LLM:worker/neo-education/generation.ts:route-delivery |  |  |  |  |  |  |  |  |
+vedic-ai-consultation | 30000 |  |  |  | LLM:worker/routes/vedic-ai.js:route-delivery |  |  |  | yun | 0 | 베다점 상담 | 베다점 전문가 상담 | 전용React페이지 입력·결제진입 확인 | /vedic-ai
+sukuyo-compatibility-ai | 30000 |  |  |  | LLM:worker/routes/sukuyo-compatibility-ai.js:route-delivery |  |  |  | hanbi | 0 | 숙요점 궁합 상담 | 숙요점 궁합 전문가 상담 | React 전용페이지 입력·기존 결제진입 확인 | /sukuyo-compatibility-ai/
+nakshatra-ai-consultation | 30000 |  |  |  | LLM:worker/routes/nakshatra-ai.js:route-delivery |  |  |  |  | 0 | 나크샤트라 전문가 심화 AI 상담 | 숙요·나크샤트라 통합 상담 | 실제 프로필·구매진입 및 결과 대조 | /nakshatra/ai
+life-book-ai-consultation | 30000 |  |  |  | LLM:worker/routes/life-book-ai.js:route-delivery |  |  |  | yunLifeBook | 17 | 인생의 책 | 인생의 책 | 판매 진입 및 결과 계약 확인 | /life-book-ai/
+life-fortune-ai-consultation | 30000 |  |  |  | LLM:worker/routes/life-book-ai.js:route-delivery |  |  |  |  | 0 | 인생 총운 | 인생 총운 전문가 상담 | 판매 진입 및 결과 계약 확인 | /premium-unlock/ ; /life-book-ai/ 내 인생 총운 선택
+astrology-ai-consultation | 30000 |  |  |  | LLM:worker/routes/astrology-ai.js:route-delivery |  |  |  | yun | 0 | 서양 점성술 전문가 AI 상담 | 점성술 전문가 상담 | 별도전문가상담페이지입력/결제/결과진입확인 | /astrology-ai/ ; #astrology-ai-form ; /astrology-ai/result/?id=
+neo-operation-room-consultation | 30000 |  |  |  | LLM:worker/routes/neo-operation-room.js:route-delivery |  |  |  | neo | 12 | 네오의 팩폭 전략실 | 네오의 팩폭 작전실 | 현재진입·가격정본 확인 | /neo-operation-room/ ; /features/neo-operation-room/
+neo-email-consultation | 30000 |  |  | direct_only |  |  |  |  |  |  |  |  |  |
+new-year-ai-consultation | 30000 |  |  |  | LLM:worker/routes/new-year-ai.js:route-delivery |  |  |  | neoNewYear | 19 | 신년운세 | 신년운세 전문가 상담 | 실제전문가페이지 상담폼확인 | /new-year-ai-consultation/
+love-secret-ai-consultation | 30000 |  |  |  | LLM:worker/routes/love-secret-ai.js:route-delivery |  |  |  | yeoniLove+hanbiLove | 30 | 연애 비책 | 연애 비책 | 현재 /love-secret-ai/ 가격 및 상담 시작 확인 | /love-secret-ai/
+master-love-codex | 30000 |  |  |  | LLM:worker/routes/master-love-codex.js:chapter-checkpoint |  |  |  | master | 20 | 마스터 인연의 서 · 개인 | 마스터 인연의 서 · 개인 | 현재 두 상품 카드 및 각 PriceBadge/시작 버튼 확인 | /master-love-codex/
+ziwei-ai-consultation | 30000 |  |  |  | LLM:worker/routes/ziwei-ai.js:route-delivery |  |  |  | musung | 0 | 자미두수 별궁 상담 | 자미두수 별궁 전문가 상담 | 실제 입력/구매 진입과 결과 렌더러 대조 완료 | /ziwei-ai/
+ziwei-deep-pdf | 30000 |  |  |  | LLM:worker/routes/ziwei-deep-report.js:section-checkpoint |  |  |  |  | 0 | 심화 자미두수 PDF 리포트 | 심화 자미두수 PDF 리포트 | 심화명반 결과 PDF영역 실제생성진입 확인 | /ziwei/chart/ → 명반계산 → #ziwei-result-pdf
+karma-destiny-ai-consultation | 30000 |  |  |  | LLM:worker/routes/karma-destiny-ai.js:route-delivery |  |  |  | neo+hanbi | 0 | 운명의 업 상담 | 운명의 업 | 출생정보/주제입력후AI장문상담 | /karma-destiny-ai/
+fortune-chat-question-tuna | 30000 |  |  |  | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  |  |  | 연이·네오 질문 상담 · 참치 | 서버 계약 존재, 현재 상담실 판매 UI 미연결 | worker/routes/fortune-chat-consultations.js status products ; app/fortune-chat/ConsultationRoom.tsx create는fishId/questionDecision없이기존상품
+premium-naming-prompt | 30000 |  |  |  | LLM:worker/routes/naming-prompt.js:route-delivery |  |  |  |  | 0 | 사주 맞춤 작명 | 전문가 작명소 | 현행 /naming-ai/ 이름후보·작명해설;키에만prompt 유지;30000 정본일치 | /naming-ai/
+yeongnyangi-saju-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 사주 참치 상담 | 영냥이 사주 참치 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/saju/ ; /yeongnyangi/fortune/?domain=saju
+yeongnyangi-ziwei-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 자미두수 참치 상담 | 영냥이 자미두수 참치 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/ziwei/ ; /yeongnyangi/fortune/?domain=ziwei ; /yeongnyangi/fortune/?flow=legacy&domain=ziwei&fish=tuna
+yeongnyangi-sukuyo-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 숙요 참치 상담 | 영냥이 숙요 참치 | 공개catalog enabled/available 및지원진입 확인 | /yeongnyangi/readings/sukuyo/
+yeongnyangi-vedic-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 베다점 참치 상담 | 영냥이 베다점 참치 | 공개catalog enabled/available 및 기존 두진입 확인 | /yeongnyangi/readings/vedic/ ; /yeongnyangi/fortune/?domain=vedic
+yeongnyangi-astrology-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 서양 점성술 참치 상담 | 영냥이 서양 점성술 참치 | 공개catalog enabled/available 및지원진입 확인 | /yeongnyangi/readings/astrology/
+yeongnyangi-tarot-tuna | 30000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 타로 참치 상담 | 영냥이 타로 참치 | 공개catalog enabled/available 및기존진입확인 | /yeongnyangi/readings/tarot/ ; /yeongnyangi/fortune/?flow=legacy&domain=tarot&fish=tuna
+fortune-chat-question-flounder | 20000 |  |  |  | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  |  |  | 연이·네오 질문 상담 · 광어 | 서버 계약 존재, 현재 상담실 판매 UI 미연결 | worker/routes/fortune-chat-consultations.js status products ; app/fortune-chat/ConsultationRoom.tsx create는fishId/questionDecision없이기존상품
+premium-sibyl-dominator | 20000 |  |  |  |  |  | lightExcl |  |  | 0 | 시빌라 연간 대비 리포트 | 사이빌 전문가 상담 | 현행 시빌라 기본스캔 후5000원 심층해금 | /saju/sibyl/
+yeongnyangi-saju-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 사주 광어 상담 | 영냥이 사주 광어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/saju/ ; /yeongnyangi/fortune/?domain=saju ; /yeongnyangi/fortune/?flow=legacy&domain=saju&fish=flounder
+yeongnyangi-ziwei-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 자미두수 광어 상담 | 영냥이 자미두수 광어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/ziwei/ ; /yeongnyangi/fortune/?domain=ziwei ; /yeongnyangi/fortune/?flow=legacy&domain=ziwei&fish=flounder
+yeongnyangi-sukuyo-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 숙요 광어 상담 | 영냥이 숙요 광어 | 공개catalog enabled/available 및지원진입 확인 | /yeongnyangi/readings/sukuyo/ ; /yeongnyangi/fortune/?domain=sukuyo
+yeongnyangi-vedic-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 베다점 광어 상담 | 영냥이 베다점 광어 | 공개catalog enabled/available 및 기존 두진입 확인 | /yeongnyangi/readings/vedic/ ; /yeongnyangi/fortune/?domain=vedic
+yeongnyangi-astrology-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 서양 점성술 광어 상담 | 영냥이 서양 점성술 광어 | 공개catalog enabled/available 및 실제 두진입 확인 | /yeongnyangi/readings/astrology/ ; /yeongnyangi/fortune/?domain=astrology
+yeongnyangi-tarot-flounder | 20000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 타로 광어 상담 | 영냥이 타로 광어 | 공개catalog enabled/available 및두진입 확인 | /yeongnyangi/readings/tarot/ ; /yeongnyangi/fortune/?domain=tarot
+fortune-tea-house-saju-joint-consultation | 15000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  |  |  |  |  |  |
+fortune-chat-question-salmon | 15000 |  |  |  | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  |  |  | 연이·네오 질문 상담 · 연어 | 서버 계약 존재, 현재 상담실 판매 UI 미연결 | worker/routes/fortune-chat-consultations.js status products ; app/fortune-chat/ConsultationRoom.tsx create는fishId/questionDecision없이기존상품
+yeongnyangi-saju-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 사주 연어 상담 | 영냥이 사주 연어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/saju/ ; /yeongnyangi/fortune/?domain=saju ; /yeongnyangi/fortune/?flow=legacy&domain=saju&fish=salmon
+yeongnyangi-ziwei-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 자미두수 연어 상담 | 영냥이 자미두수 연어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/ziwei/ ; /yeongnyangi/fortune/?domain=ziwei ; /yeongnyangi/fortune/?flow=legacy&domain=ziwei&fish=salmon
+yeongnyangi-sukuyo-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 숙요 연어 상담 | 영냥이 숙요 연어 | 공개catalog enabled/available 및지원진입 확인 | /yeongnyangi/readings/sukuyo/ ; /yeongnyangi/fortune/?domain=sukuyo
+yeongnyangi-vedic-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 베다점 연어 상담 | 영냥이 베다점 연어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/vedic/ ; /yeongnyangi/fortune/?domain=vedic ; /yeongnyangi/fortune/?flow=legacy&domain=vedic&fish=salmon
+yeongnyangi-astrology-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 서양 점성술 연어 상담 | 영냥이 서양 점성술 연어 | 공개catalog enabled/available 및 실제 두진입 확인 | /yeongnyangi/readings/astrology/ ; /yeongnyangi/fortune/?domain=astrology
+yeongnyangi-tarot-salmon | 15000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 타로 연어 상담 | 영냥이 타로 연어 | 공개catalog enabled/available 및두진입 확인 | /yeongnyangi/readings/tarot/ ; /yeongnyangi/fortune/?domain=tarot
+physiognomy-mayi-deep | 10000 |  |  |  |  |  | lightExcl |  |  |  |  |  |  |
+fortune-tea-house-saju-consultation | 10000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  | yeoni | 11 | 운명의 찻집 · 사주 상담 | 운명 찻집 사주 상담 | 현재 상담모드·가격정본·진입 확인 | /fortune-tea-house/ ; /features/fortune-tea-house/
+fortune-tea-house-saju-compatibility-consultation | 10000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  | yeoni | 12 | 운명의 찻집 · 두 사람 사주 궁합 | 운명 찻집 사주 궁합 상담 | 현재 상담모드·가격정본·진입 확인 | /fortune-tea-house/ ; /features/fortune-tea-house/
+fortune-tea-house-sukuyo-compatibility-consultation | 10000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  | yeoni | 10 | 운명의 찻집 · 숙요 궁합 | 운명 찻집 숙요점 궁합 상담 | 현재 상담모드·가격정본·진입 확인 | /fortune-tea-house/ ; /features/fortune-tea-house/
+human-design-chart | 10000 |  |  |  |  |  | lightExcl |  |  |  |  | 휴먼 디자인 | 현재 무료화·기존 주문용 가격키 보존 | /human-design/
+premiumTarot | 10000 |  |  |  |  |  | lightExcl |  |  |  |  | 프리미엄 타로 리딩 | 가격/서버유산키만존재;현재화면진입검색미발견 |
+palm-reading-ai-consult | 10000 |  |  |  |  |  | lightExcl |  |  |  |  | 손금 전문가 상담 생성 | 현재기본분석통합;과거결제키보존 |
+yeoni-beauty-recipe | 10000 |  |  | direct_or_pass |  |  | lightExcl |  |  |  |  |  |  |
+saju-compat-premium | 10000 |  |  |  | LLM:worker/routes/saju-compat-premium.js:route-delivery |  |  |  |  |  |  |  |  |
+ziwei-island-palace-consult | 10000 |  | saleOff |  |  |  | lightExcl |  |  | 0 | 운명의 섬 한 궁 AI 심층 상담 | 운명의 섬 한 궁 AI 심층 상담 | 실제/island-consult 궁선택후구매진입 확인 | /island-consult/
+fortune-chat-question-mackerel | 10000 |  |  |  | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  |  |  | 연이·네오 질문 상담 · 고등어 | 서버 계약 존재, 현재 상담실 판매 UI 미연결 | worker/routes/fortune-chat-consultations.js status products ; app/fortune-chat/ConsultationRoom.tsx create는fishId/questionDecision없이기존상품
+rpt_quantumCard | 10000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 퀀텀 명리 엔진 | 퀀텀 명리 엔진 영구 해금 | 실제 결과 타일 가격100/10000 확인 |
+yeongnyangi-saju-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 사주 고등어 상담 | 영냥이 사주 고등어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/saju/ ; /yeongnyangi/fortune/?domain=saju ; /yeongnyangi/fortune/?flow=legacy&domain=saju&fish=mackerel
+yeongnyangi-ziwei-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 자미두수 고등어 상담 | 영냥이 자미두수 고등어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/ziwei/ ; /yeongnyangi/fortune/?domain=ziwei ; /yeongnyangi/fortune/?flow=legacy&domain=ziwei&fish=mackerel
+yeongnyangi-sukuyo-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 숙요 고등어 상담 | 영냥이 숙요 고등어 | 공개catalog enabled/available 및지원진입 확인 | /yeongnyangi/readings/sukuyo/ ; /yeongnyangi/fortune/?domain=sukuyo
+yeongnyangi-vedic-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 베다점 고등어 상담 | 영냥이 베다점 고등어 | 공개GET 현재 enabled=true/available=true; 진입과 결과 계약 확인 | /yeongnyangi/readings/vedic/ ; /yeongnyangi/fortune/?domain=vedic ; /yeongnyangi/fortune/?flow=legacy&domain=vedic&fish=mackerel
+yeongnyangi-astrology-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 서양 점성술 고등어 상담 | 영냥이 서양 점성술 고등어 | 공개catalog enabled/available 및 실제 두진입 확인 | /yeongnyangi/readings/astrology/ ; /yeongnyangi/fortune/?domain=astrology
+yeongnyangi-tarot-mackerel | 10000 |  |  | direct_or_pass | LLM:worker/yeongnyangi/service.ts:chapter-checkpoint |  |  |  |  | 0 | 영냥이 타로 고등어 상담 | 영냥이 타로 고등어 | 공개catalog enabled/available 및두진입 확인 | /yeongnyangi/readings/tarot/ ; /yeongnyangi/fortune/?domain=tarot
+fortune-tea-house-tarot-five-consultation | 7000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  | yeoni | 9 | 운명의 찻집 · 타로 5장 | 운명의 찻집 · 타로 5장 | 현재 찻집 선택/확인/가격/결과 계약 확인 | /fortune-tea-house/ → 타로 → 질문 → 상담 확인 → 배열 선택
+animal-destiny-unlock | 7000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 십이운성 동물점 | 십이운성 동물점 해금 | 기존홈카드·결제진입소스확인 | js/core/saju/reportDashboard.js 유료tile해금 ; /saju/animal-destiny/ ; /features/animal-destiny/
+rpt_energyCoordCard | 7000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 사주로 보는 여행지 | 사주로 보는 여행지 영구 해금 | 실제 결과 타일 가격50/5000 확인 |
+physiognomy-compatibility | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 두 사람의 관상 궁합 | 관상 궁합 분석 | 현재 결과화면의 회당구매CTA확인 | PhysiognomyUI.js 결과화면
+physiognomy-pastlife-compatibility | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 전생 관상 궁합 | 전생 관상 궁합 분석 | 현재 결과화면의 회당구매CTA확인 | PastLifeFaceUI.js 결과화면
+physiognomy-ogwan-mole-deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 오관·점 정밀 분석 | 오관·점 정밀 분석 | 현재 결과화면의 회당구매CTA확인 | PhysiognomyUI.js 결과화면
+tarot-year-fortune | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 십이지신 천운 타로 | 십이지신 천운 타로 | 현행모달현재연도유료리딩 | /index.html?action=openTarotYearFortuneModal
+tarot-love-relationship | 5000 |  |  |  | LLM:worker/lib/love-tarot-delivery.js:paid-narrative |  |  |  |  | 0 | 우리는 무슨 사이? | 우리는 무슨 사이? | 현행홈모달6카드공개후유료리딩 | /index.html?action=openTarotLoveModal
+tarot-reunion-reading | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 재회운 타로 | 재회운 타로 | 현행등대모달5카드공개후유료리딩 | /index.html?action=openTarotReunionModal
+tarot-myeongri-three-card | 5000 |  | saleOff |  |  |  | lightExcl |  |  | 0 | 명리학 타로 · 세 장의 흐름 | 명리학 타로 · 세 장의 흐름 | 2026-11-05 신규판매종료·세장무료전환·구매자재개유지 | index.html tarotModalOverlay/setTarotMode three/tarotFinalBtn
+tarot-mindscan | 5000 |  |  |  | LLM:worker/lib/mindscan-delivery.js:paid-narrative |  |  |  |  | 0 | 말과 행동 사이 타로 | 말과 행동 사이 타로 | 실제10장선택·질문입력후유료리딩게이트확인 | /tarot/mindscan/
+tarot-celestial-harmony | 5000 |  |  |  | LLM:worker/lib/celestial-report-delivery.js:route-delivery |  |  |  |  | 0 | 천체의 선율 타로 | 천체의 선율 | 현행카드배치후5000원통합리딩 | /celestial-harmony.html
+tarot-crystal-soul-reading | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 원석 소울 타로 | 원석 소울 타로 | 현행원석선택·문지르기후3000원유료리딩 | /tarot/crystal-soul/
+tarot-numerology-reading | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 수비학 타로 심층 리딩 | 수비학 타로 | 무료 5장 선택 후 심층 리딩 3000원 | /tarot/numerology/
+tarot-prompt-maker | 5000 |  |  |  | LLM:worker/lib/tarot-oracle-delivery.js:paid-narrative |  |  |  |  | 0 | 타로 오라클 · 1~4장 | 타로 오라클 상담 | 1~4장선택시타로AI상담 | /tarot/prompt-maker/
+tarot-prompt-maker-standard | 5000 |  |  |  | LLM:worker/lib/tarot-oracle-delivery.js:paid-narrative |  |  |  |  | 0 | 타로 오라클 · 5~7장 | 타로 오라클 상담 (5~7카드) | 5~7장선택시타로AI상담 | /tarot/prompt-maker/
+tarot-prompt-maker-deep | 5000 |  |  |  | LLM:worker/lib/tarot-oracle-delivery.js:paid-narrative |  |  |  |  | 0 | 타로 오라클 · 8~10장 | 타로 오라클 상담 (8~10카드) | 8~10장선택시타로AI상담 | /tarot/prompt-maker/
+tarot-prompt-maker-master | 5000 |  |  |  | LLM:worker/lib/tarot-oracle-delivery.js:paid-narrative |  |  |  |  | 0 | 타로 오라클 · 11~14장 | 타로 오라클 상담 (11~14카드) | 11~14장선택시타로AI상담 | /tarot/prompt-maker/
+maya-prompt-generator | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 마야점 상담 프롬프트 생성 | 마야점 상담 프롬프트 생성 | 날짜계산후프롬프트카드현재구매진입확인 | /maya/
+tarot-ijik | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 커리어 전환 타로 | 이직 운명의 카드 | 현행 무료7카드 펼침 후3000원 리딩 | /tarot-ijik.html
+neville-meditation | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 네빌 명상 실습 | 네빌 명상 실습 | 로그인후코스선택/회당유료실습 | /neville-meditation.html
+cosmic-soul-meditation | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 코스믹 소울 명상 | 코스믹 소울 명상 | 로그인후의도/코스선택회당실습 | /cosmic-soul-meditation.html
+dream-psycho-analysis | 5000 |  |  |  | LLM:worker/routes/dream.js:paid-narrative |  |  |  |  | 0 | 정신분석 해몽 | 정신분석 해몽 | 꿀꿀사주 정신분석꿈모달실제입력/구매확인 | /ggulggul/?action=openPsychoDreamModal
+yoga-guru-per-use | 5000 |  |  |  | LLM:worker/routes/yoga-guru.js:paid-narrative |  |  |  |  | 0 | Divya Yoga | Divya Yoga | 로그인후상태/시간입력회당AI코스 | /yoga-guru.html
+fortune-tea-house-tarot-consultation | 5000 |  |  |  | LLM:worker/routes/fortune-tea-house.js:route-delivery |  |  |  | yeoni | 9 | 운명의 찻집 · 타로 3장 | 운명의 찻집 · 타로 3장 | 현재 찻집 선택/확인/가격/결과 계약 확인 | /fortune-tea-house/ → 타로 → 질문 → 상담 확인 → 배열 선택
+sukuyo-symbolic-comparison | 5000 |  |  |  |  |  | lightExcl |  |  |  |  | 숙요 인연 레이더 | 과거결제이력호환키;UI미사용명시 |
+sukuyo-extreme-t-relationship | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 극T 관계 확장 | 극T 관계 확장 | 사주 기본결과 극T 카드의 실제 추가 해금 버튼 확인 | #tTestCard [data-extreme-t-lock-button]
+sukuyo-relationship-encyclopedia | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요 인연 도감 | 숙요 인연 도감 | 숙요 결과의 실제 유료 해금 카드·버튼 확인 | [data-sy-dogam-open]
+sukuyo-nature-deep-dive | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요 본성 심화 | 숙요 본성 심화 | 숙요 결과의 실제 유료 해금 카드·버튼 확인 | #syNatureDeepDiveHost [data-sy-nature-deep-dive-unlock]
+sukuyo-past-life-reading | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요 인연 레이더 | 숙요 인연 레이더 | 숙요 결과 인연 레이더 폼과 실제 해금 진입 확인 | [data-sy-bond-card] [data-sy-bond-form]
+sukuyo-monthly-fortune | 5000 |  |  |  |  |  | lightExcl |  |  |  |  | 월별 숙요 운세 확장 | 가격/기존해금상태용 정의만 확인;현재월별카드의판매키는별도 |
+sukyo_yearly_fortune_unlock | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요점 1년운 | 숙요점 1년운 | 숙요 결과의 연도 선택과 실제 해금 버튼 확인 | [data-sy-yearly-fortune-card] ; [data-sy-yearly-view] 펼침 후 [data-sy-yearly-unlock]
+compat-astro-synastry | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 유명인 시나스트리 실험실 | 점성술 셜럭 시나스트리 궁합 | 기본점성술모달별도퍼유즈결제진입확인 | openAstroModal ; #astroSynastrySection #astroSyCelebs
+compat-astro-direct-synastry | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 상대 직접 입력 시나스트리 | 점성술 직접 입력 시나스트리 궁합 | 기본점성술모달별도퍼유즈결제진입확인 | openAstroModal ; .astro-compat-panel--direct
+compat-ziwei-compatibility | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 궁합 | 자미두수 궁합 | 기본명반리포트의실제궁합입력/구매버튼확인 | js/saju-engine.js #zwCompatibility/_runZwCompatibility
+compat-saju-compatibility | 5000 |  | saleOff |  | LLM:worker/routes/saju-compat-basic.js:paid-narrative |  |  |  |  | 0 | 사주 궁합 분석 | 사주 궁합 분석 | 기존사주결과궁합입력/유형별구매버튼확인 | index.html #compatCard/#compatRunBtn ; js/saju-engine.js runCompat/_seSajuCompatLlmEntry
+compat-sukuyo-compatibility | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요 기본 궁합 | 숙요 기본 궁합 | 숙요 실제 입력/결과의 구매 진입 확인 | #sy3AnalyzeBtn
+vedic-compatibility-per-use | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 베다 아쉬타쿠타 궁합 | 베다 아쉬타쿠타 궁합 | 별도 상대입력·회당 계산 결제진입 확인 | vedic-astrology.html showDetail compat
+nakshatra-compat | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 동서 통합 궁합 | 동서 통합 궁합 | 실판매진입·결과대조 | /nakshatra/compat/
+nakshatra-muhurta | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 나크샤트라 택일 · 무후르타 | 택일 무후르타 | 실제 프로필·구매진입 및 결과 대조 | /nakshatra/muhurta/
+nakshatra-vvip-codex | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 나크샤트라 VVIP 통합서 | 나크샤트라 VVIP 코덱스 | 실제 프로필·구매진입 및 결과 대조 | /nakshatra/vvip
+human-design-report | 5000 |  |  |  | LLM:worker/routes/human-design-report.js:route-delivery |  |  |  |  | 0 | 휴먼 디자인 프리미엄 리포트 | 휴먼 디자인 프리미엄 리포트 | 무료차트후 잠금화면 구매버튼·서버가격 확인 | /human-design/report/
+destiny-compass-crossroads | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 운명의 갈림길 · 기운 비교 | 운명의 갈림길 기운 비교 | 실제 나침반 결과 후 별도 유료 진입 확인 | /destiny-compass/
+destiny-compass-life-voyage | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 삶의 항로 · 네 구간 | 운명의 나침반 | 실제 나침반 결과 후 별도 유료 진입 확인 | /destiny-compass/
+destiny-compass-future-sim | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 미래 시뮬레이션 · 시간 지도 | 미래 시뮬레이션 안내 | 실제 나침반 결과 후 별도 유료 진입 확인 | /destiny-compass/
+destiny-compass-deep-report | 5000 |  |  |  | LLM:worker/routes/destiny-compass-ai.js:route-delivery |  |  |  |  | 0 | 운명의 지도 심층 리포트 | 운명의 지도 심층 리포트 | 실제 지도 무료 결과 내 유료 잠금 확인 | /destiny-compass/
+pet-saju-ai-consultation | 5000 |  |  |  | LLM:worker/routes/pet-saju-ai.js:paid-narrative |  |  |  |  | 0 | 반려동물 사주 AI 심층 리포트 | 반려동물 사주 AI 심층 리포트 | pet-saju.html 기본결과 기존구매카드확인 | /pet-saju.html
+pet-compatibility-ai | 5000 |  |  |  | LLM:worker/routes/pet-saju-ai.js:paid-narrative |  |  |  |  | 0 | 반려동물 궁합 분석 | 반려동물 궁합 분석 | pet-saju.html 기본결과 기존구매카드확인 | /pet-saju.html
+openGeomancyOracle | 5000 |  |  |  |  |  |  |  |  | 0 | 지오맨시 흙점 AI 해석 | 지오맨시 흙점 AI 해석 | 질문입력/현행게이트와서버전달확인 | /geomancy-oracle-v4.html
+love-code | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 러브 코드 · 사주 연애 시뮬레이션 | LOVE CODE 연애 시뮬레이션 | 실제 구매시작·결과대조 | /saju/love-simulation/
+egyptian_oracle_ai_prompt | 5000 |  |  |  |  |  | lightExcl |  |  |  |  | 이집트 신탁 AI 질문 프롬프트 생성 | 현행 독립 유료 진입 없음 |
+geomancy | 5000 |  |  |  | LLM:worker/routes/oracle.js:paid-narrative |  |  |  |  | 0 | 지오맨시 흙점 AI 해석 | 지오맨시 오라클 리딩 | 현행서버결제키;openGeomancyOracle동일제공물 | /geomancy-oracle-v4.html
+stonehenge-runes-ai-prompt | 5000 |  |  |  |  |  | lightExcl |  |  |  |  | 스톤헨지 룬 AI 질문문 생성 | 현재리딩결과에서로컬질문문생성·복사;별도과금호출없음 | StonehengeRune.jsx handleGenerateAiPrompt
+animal-totem-basic | 5000 |  |  |  | LLM:worker/routes/animal-totem.js:paid-narrative |  |  |  |  | 0 | 애니멀 토템 · 달빛 한 장과 숲의 세 길 | 애니멀 토템 | 기존홈카드·결제진입소스확인 | index.html openAnimalTotemModal → 질문 → 의식선택 ; /features/animal-totem/
+animal-totem-deep | 5000 |  |  |  | LLM:worker/routes/animal-totem.js:paid-narrative |  |  |  |  | 0 | 애니멀 토템 · 별자리 다섯 동물 | 애니멀 토템 심화 리딩 | 기존홈카드·결제진입소스확인 | index.html openAnimalTotemModal → 질문 → 의식선택 ; /features/animal-totem/
+destiny-bias-analyze | 5000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+destiny_meeting_place | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 운명의 인연 장소 | 사주로 보는 인연의 장소 | 사주입력후규칙형인연장소분석 | /saju/destiny-meeting-place/
+palm-reading-general | 5000 |  |  |  | LLM:worker/routes/palm.js:route-delivery |  |  |  |  | 0 | 손금 정밀 판독과 심층 해석 | 손금 | 현재 사진업로드·주사용손·단일분석게이트 확인 | /palm-reading/
+saju_ai_question_prompt | 5000 |  |  |  | LLM:worker/routes/fortune.js:section-checkpoint |  |  |  |  | 0 | 명식이 답하는 사주 AI 상담 | 명식이 답하는 사주 AI 상담 | 기존사주결과 내 상담진입 확인 | /ggulggul/
+ziwei_ai_prompt_generator | 5000 |  |  |  | LLM:worker/lib/feature-question-delivery.js:paid-narrative |  |  |  |  | 0 | 자미두수 질문 AI 상담 | 자미두수 질문 AI 상담 | 실제 입력/구매 진입과 결과 렌더러 대조 완료 | js/saju-engine.js _zwBuildDeepAiPromptPanel/_zwInitDeepAiPromptPanel
+astrology_ai_prompt_generator | 5000 |  |  |  | LLM:worker/lib/feature-question-delivery.js:paid-narrative |  |  |  |  | 0 | 점성술 질문 AI 상담 | 점성술 AI 질문 프롬프트 생성 | 기본점성술모달질문상담실제생성진입확인;내부키프롬프트명칭과실제AI본문구분 | openAstroModal ; #astroAiPromptSection ; #astroAiPromptGenerateBtn
+vedic_ai_prompt_generator | 5000 |  |  |  | LLM:worker/lib/feature-question-delivery.js:paid-narrative |  |  |  |  | 0 | 베다 질문 AI 상담 | 베다 질문 AI 상담 | 출생차트 결과 화면의 질문 상담·결제 진입 확인 | vedic-astrology.html #vedicConsultation
+sukuyo_ai_prompt_generator | 5000 |  |  |  | LLM:worker/lib/feature-question-delivery.js:paid-narrative |  |  |  |  | 0 | 숙요 질문 AI 상담 | 숙요 질문 AI 상담 | 개인 숙요·궁합 결과의 동일 질문상담 진입 확인 | #sySoloAiConsultCard ; #syCompatAiPromptCard
+vedic_prashna_prompt | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 베다 프라슈나 프롬프트 | 프라슈나 프롬프트 | 현재결제진입점기준연결 | vedic-astrology.html renderVedicPrashnaSection
+vedic_basic_reading | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 베다 기본 해석 | 베다 점성술 기본 해석 해금 | 출생차트 결과 7탭 잠금·8상세 해금카드 확인 | vedic-astrology.html 결과·상세
+astro_career_talent_deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 점성술 커리어·재능 정밀 분석 | 점성술 커리어·재능 정밀 분석 | 기존 대체 렌더 경로에서만 유료해금 노출; 정상 화면의 stellar 상품과 별도 | openAstroModal ; renderAstroInsightCounselV20260613 legacy renderer 실패/부재 분기
+astro_talent_attraction_deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 점성술 재능·매력 개별 해석 | 점성술 재능과 끌림 심화 분석 | legacy renderer 실패시 대체화면 전용 개별해금;정상별의방과별도 | openAstroModal ; #astroPaidGate_astro_talent_attraction_deep
+astro_relationship_deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 점성술 관계·궁합 개별 해석 | 점성술 관계·끌림 심화 분석 | legacy renderer 실패시 대체화면 전용 개별해금;정상별의방과별도 | openAstroModal ; #astroPaidGate_astro_relationship_deep
+astro_growth_shadow_deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 점성술 과제와 변화 심화 리딩 | 점성술 과제와 변화 심화 리딩 | 기존 대체 렌더 경로에서만 유료해금 노출; 정상 화면의 stellar 상품과 별도 | openAstroModal ; renderAstroInsightCounselV20260613 legacy renderer 실패/부재 분기
+astro_basic_deep_pack | 5000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 점성술 기본 차트 심층 패키지 | 점성술 기본 차트 심층 패키지 | 일반 점성술 모달의 서버권한확인형 상세해석 진입확인 | openAstroModal ; data-astro-server-detail
+astro_stellar_career_room | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 봉인된 별의 방 · 일과 역할 | 점성술 봉인된 별의 방 일과 역할 | 일반 점성술 모달 봉인된 별의 방 정상 렌더러 개별 해금 진입 확인 | openAstroModal ; _astroCounselDeepLockedHtml ; #astroPaidGate_astro_stellar_career_room
+astro_stellar_talent_room | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 봉인된 별의 방 · 재능과 끌림 | 점성술 봉인된 별의 방 재능과 끌림 | 일반 점성술 모달 정상 렌더러의 별의방 개별해금 | openAstroModal ; #astroPaidGate_astro_stellar_talent_room
+astro_stellar_relationship_room | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 봉인된 별의 방 · 관계의 문 | 점성술 봉인된 별의 방 관계의 문 | 일반 점성술 모달 봉인된 별의 방 정상 렌더러 개별 해금 진입 확인 | openAstroModal ; _astroCounselDeepLockedHtml ; #astroPaidGate_astro_stellar_relationship_room
+astro_stellar_growth_room | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 봉인된 별의 방 · 과제와 변화 | 점성술 봉인된 별의 방 과제와 변화 | 일반 점성술 모달 봉인된 별의 방 정상 렌더러 개별 해금 진입 확인 | openAstroModal ; _astroCounselDeepLockedHtml ; #astroPaidGate_astro_stellar_growth_room
+astro_monthly_transit | 5000 |  |  |  |  |  | lightExcl |  |  |  |  | 점성술 월간 트랜짓 운세 | 가격키존재;현재판매진입미발견 |
+astro_yearly_transit | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 점성술 앞으로 12개월 흐름 | 점성술 앞으로 12개월 흐름 | 일반점성술모달asYear유료본문진입확인 | openAstroModal ; #asYear ; #astroPaidGate_astro_yearly_transit
+relationship-boundary-test | 5000 |  |  |  | LLM:worker/routes/relationship-boundary-test.js:route-delivery |  |  |  |  | 0 | 그 사람의 바람기는? · 관계 경계 리포트 | 그 사람의 바람끼 테스트 1회 | 현행 독립/꿀꿀 iframe 관계성향 리포트;5000 정본일치 |
+ziwei-island-deep-report | 5000 |  | saleOff |  |  |  | lightExcl | promoFree |  | 0 | 운명의 섬 12궁 전체 심층 리포트 | 운명의 섬 12궁 전체 심층 리포트 | 실제/island-consult 궁선택후구매진입 확인 | /island-consult/
+fortune-chat-consultation | 5000 |  |  |  | LLM:worker/routes/fortune-chat.js:route-delivery |  |  |  | yeoni | 0 | 연이와 나누는 대화형 운명 상담 | 대화형 운명 상담 · 연이/네오 | 구 엔진 fallback 상세 유지; 운영 활성화 시 새 엔진 상세 사용 | /fortune-chat/ ; /features/fortune-chat/
+ziwei_decade_luck | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 대한 흐름 | 자미두수 대한 흐름 | 기본명반 종합리포트 실제구매진입 확인 | js/saju-engine.js #zwBasicPaidGate_ziwei_decade_luck
+ziwei_love_deep | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 부부궁 심화 해설 | 자미두수 부부궁 심화 해설 | 기본명반 종합리포트 실제구매진입 확인 | js/saju-engine.js #zwBasicPaidGate_ziwei_love_deep
+ziwei_twelve_palaces | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 12궁 정밀 해설 | 자미두수 12궁 정밀 해설 | 실제 입력/구매 진입과 결과 렌더러 대조 완료 | 기본명반 종합리포트 #zwBasicPaidGate_ziwei_twelve_palaces
+ziwei_symbolic_layer | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 상징 보조층 | 자미두수 상징 보조층 | 기본명반 실제상징해금진입 확인 | js/saju-engine.js #zwBasicPaidGate_ziwei_symbolic_layer
+ziwei_life_yearly_flow | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 자미두수 생애 총론과 연간 흐름 | 자미두수 생애 총론과 연간 흐름 | 기본명반 종합리포트 실제구매진입 확인 | js/saju-engine.js #zwBasicPaidGate_ziwei_life_yearly_flow
+premium-fpti-report | 5000 |  |  |  |  | light |  | promoFree |  | 0 | FPTI 심층 리포트 | FPTI 프리미엄 리포트 생성 | 현행 기본FPTI 후 심층해금;10000 정본일치 |
+tetogen_deep_report | 5000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 테토·에겐 상세 리포트 | 테토 에겐 상세 리포트 해금 | 무료사주매력결과안의상세해금 | 무료사주 결과 > 테토·에겐 > 상세 리포트
+premium-sukuyo-compat-extra | 5000 |  |  |  |  | light |  | promoFree |  | 0 | 숙요 정밀 궁합 확장 | 숙요 정밀 궁합 확장 | 숙요 실제 입력/결과의 구매 진입 확인 | #syCompatPrecisionGate [data-sy-precision-unlock]
+rpt_healthReportCard | 5000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 명리 헬스 리포트 | 명리 헬스 리포트 | 사주 결과 타일 10월정석/1000원·서버가격 확인 | js/core/saju/reportDashboard.js healthReportCard ; index.html FEATURE_VISUAL_DETAILS health-rhythm
+rpt_villainCard | 5000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 빌런 블랙리스트 · 관계의 경계 | 빌런 블랙리스트 영구 해금 | 실제 결과 타일 가격10/1000 확인 |
+rpt_secretHouseEntryCard | 5000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 시크릿 하우스 | 시크릿 하우스 | 사주 결과 타일·서버1000원 확인 | js/core/saju/reportDashboard.js secretHouseEntryCard → openSecretHouseRoute ; /secret-house_real.html
+royal-tea-oracle | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 영국 홍차점 · 찻잎 감정서 | 영국 홍차점 | 현재 주제 선택·시계 버튼·결제게이트 확인 | /royal-tea-oracle.html
+ifa-oracle | 3000 |  |  |  |  | light |  | promoFree |  | 0 | IFÀ 오라클 리딩 | IFÀ 오라클 | 현재결제진입점기준연결 | /ifa-oracle.html ; public/ifa-oracle.html
+openJuyukModal | 3000 |  |  |  |  | light |  | promoFree |  |  |  | 주역 거북점 | 현행유료진입확인;계산불일치확인필요 | js/iching-engine.js _TC_FEATURE_KEY=openJuyukModal ; js/core/service-registry.js juyuk-turtle
+openKemetModal | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 이집트 신탁 · 케멧 오라클 | 이집트 신탁 | 기존홈 카드·질문·3장선택·현재구매진입 확인 | /ggulggul/?action=openKemetModal
+turtleIChing | 3000 |  |  |  |  |  | lightExcl |  |  |  |  | 주역 거북점 리딩 | 기존별칭;현행openJuyukModal로대조 | js/iching-engine.js _TC_FEATURE_KEY=openJuyukModal ; js/core/service-registry.js juyuk-turtle
+egyptOracle | 3000 |  |  |  |  |  | lightExcl |  |  |  |  | 이집트 신탁 리딩 | 현행 독립 유료 진입 없음 |
+stonehengeRunes | 3000 |  |  |  |  |  | lightExcl |  |  |  |  | 스톤헨지 룬 리딩 | 기존서비스소개별칭;실제4배열로이동 | app/_lib/serviceFeatureRegistry.ts stonehenge-rune ; js/core/index-inline-runtime.js openRuneOracle→/oracle/rune/
+stonehenge-runes-single | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 스톤헨지 1-룬 리딩 | 스톤헨지 1-룬 리딩 | 현재4배열선택·ensurePaidAccess확인 | /oracle/rune/ 1룬선택
+stonehenge-runes-triad | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 스톤헨지 3-룬 노른의 흐름 | 스톤헨지 3-룬 노른의 흐름 | 현재4배열선택·ensurePaidAccess확인 | /oracle/rune/ 3룬선택
+stonehenge-runes-deep | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 스톤헨지 5-룬 심층 리딩 | 스톤헨지 5-룬 심층 리딩 | 현재4배열선택·ensurePaidAccess확인 | /oracle/rune/ 5룬선택
+stonehenge-runes-yearly | 3000 |  |  |  |  | light |  | promoFree |  | 0 | 스톤헨지 12-룬 연간 리딩 | 스톤헨지 12-룬 연간 리딩 | 현재4배열선택·ensurePaidAccess확인 | /oracle/rune/ 12룬선택
+saju-guardian-unlock | 3000 |  |  |  |  | light |  |  |  | 0 | 사주 가디언 소환진 | 사주 가디언 소환진 | 현행잠금화면5000원해금링크확인 | /saju-guardian/ ; /index.html?action=openSajuGuardianPage
+daily-fortune-reading | 3000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+fortune-prompt-hub-generate | 3000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+dream-prompt-generator | 3000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+psychotest-reading | 3000 |  |  |  |  |  | lightExcl |  |  |  |  |  |  |
+mbti-animal-compat | 3000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+nakshatra-basic-reading | 3000 |  |  |  |  | light |  | promoFree |  |  |  |  |  |
+saju-compat-light | 3000 |  |  |  |  | light |  |  |  |  |  |  |  |
+profile-card-manage | 1000 |  |  |  |  |  | lightExcl |  |  |  |  | 프로필 카드 추가/수정/삭제 | 현재프로필추가수정삭제 무료화;가격키는과거결제호환 | js/destiny-profile.js save/delete
+rpt_specialCharmCard | 1000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 나의 매력 클래스 | 나의 매력 클래스 영구 해금 | 실제 사주 결과 타일 가격10/1000 확인 |
+rpt_skillTreeCard | 1000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 인생 스킬 트리 · 사주 RPG | 인생 스킬 트리 영구 해금 | 실제사주결과타일 lockKey와가격10 확인 | /ggulggul/ 사주결과 인생스킬트리 타일
+fun.quantumLotto.ritualReport | 1000 |  |  |  |  |  | lightExcl | promoFree |  | 0 | 달빛 럭키 리추얼 | 달빛 럭키 리추얼 리포트 1회 | 현행 무료번호 후 별도리포트;1000 정본일치 |
