@@ -81,6 +81,9 @@ test('a period request offers the 월운 already running at its start, not earli
   // The requested week makes every question with in-period evidence timing-dependent; one without any stays as analysed.
   assert.deepEqual(guide.questions.map(q=>[q.questionId,q.needsTiming,q.timingIds]),[['q1',true,['T001','T003']],['q2',false,[]]]);
   assert.equal(buildAskFirstChapterPrompt({...weekly,period:{kind:'requested',label:'2027년'}},analysis,packet).version,'ask-first-chapter-v2');
+  // v3 carries each category's answer shape and forbidden claims; stored v2 purchases keep the old question objects.
+  for(const q of guide.questions)assert.ok(q.answerGuide?.shape&&q.answerGuide.avoid&&q.answerGuide.timing,q.questionId);
+  assert.ok(buildAskFirstChapterPrompt({...weekly,period:{kind:'requested',label:'2027년'}},analysis,packet).questions.every(q=>!('answerGuide' in q)));
 });
 test('a week answer may cite the running 월운 and restate its range, but year evidence never dates a day',()=>{
   const ok=validateAskChapter(weekBody(),weekly,analysis,weekPacket);
