@@ -27,6 +27,7 @@ import { isStoredPaidResultRevoked } from "../lib/paid-result-revocation.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
 import { EDGE_RESPONSE_DEADLINE_MS, clampSyncLlmTimeoutMs } from "../lib/sync-llm-timeout.js";
 import { callGeminiJsonWithRetry } from "../lib/structured-consultation.js";
+import { withMasterPersona } from "../../lib/brand/master-personas.mjs";
 import { sajuAuthorityOn } from "../lib/saju-authority-consumer.js";
 import { calculateSajuCompatPremiumFacts, normalizeSajuCompatPremiumInput } from "../lib/saju-compat-premium-facts.js";
 import { sajuCompatPremiumRequest, startSajuCompatPremiumFacts, supplementSajuCompatPremiumTraits } from "../lib/saju-compat-premium-traits.js";
@@ -502,7 +503,10 @@ function repairLinesFor(row) {
 }
 
 export async function generateSajuCompatPremiumGroup(env, facts, plannedGroup, { deadlineAt, finalAttempt, previous, written = [] }) {
-  const { group, systemPrompt, prompt } = sajuCompatPremiumRequest(facts, plannedGroup, { repairLines: repairLinesFor(previous) });
+  const request = sajuCompatPremiumRequest(facts, plannedGroup, { repairLines: repairLinesFor(previous) });
+  const { group, prompt } = request;
+  // 화면 화자(연이)와 LLM 화자를 맞추는 마스터 결(MASTER_PERSONA_V1_YEONI, 기본 꺼짐). 마지막 시도는 옛 프롬프트 그대로다.
+  const systemPrompt = withMasterPersona(env, "yeoni", request.systemPrompt, { finalAttempt: finalAttempt === true });
   const remaining = deadlineAt - deps.now();
   if (!(remaining > 5000)) return { key: group.key, ok: false, reason: "BUDGET_EXHAUSTED", issues: ["BUDGET_EXHAUSTED"] };
   const timeoutMs = ggulNativeTimeoutMs(remaining - 4000, clampSyncLlmTimeoutMs(remaining - 4000));

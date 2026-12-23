@@ -548,3 +548,9 @@ PR 생성 후 필수 검사와 최신 base 충돌을 확인하고 에이전트�
 
 - **충돌**: `app/components/moon-card-draw.module.css` 머리말과 `__tests__/ui/moon-card-draw.test.mjs` 가 진입 카드의 `infinite` 를 전면 금지했는데, discovery-ux 계획 F(2026-12-22 사용자 승인 "UI·이미지·문구·검색·상세·모션 변경")는 숨쉬기·꽃잎·시차를 요구한다.
 - **해소**: 금지의 뜻(늘 도는 움직임 없음)은 유지한다. 반복 숨쉬기는 `MoonCardDraw` 가 `useSpritePlaybackGate`(화면 밖·숨은 탭·축소 모션)·`requestIdleCallback`·saveData·deviceMemory≤2 를 통과했을 때만 붙이는 `.draw[data-motion="on"]` 아래에만 둔다. 테스트는 게이트 밖 `infinite` 를 계속 막고, 축소 모션 해제 규칙과 게이트 사용을 단언한다. 꽃잎은 MasterPetals(sm, 3장)로 연이 카드 안에만.
+
+## 2026-12-23 상담 목소리 규칙 2·10 "모든 마스터 같은 흐름" ↔ 마스터별 흐름(2026-12-22 사용자 결정)
+
+- **충돌**: `docs/context/consultation-voice.md` 규칙 2(흐름)·10(확신과 신비로움)은 모든 마스터에 같은 흐름과 분위기 줄(`presence()`)을 두었는데, 2026-12-22 사용자 결정은 "안전규칙은 공통, 흐름은 마스터별"이고 네오는 "존댓말+끝 한 줄 츤데레"다. 2026-12-23 사용자 승인: "나머지도 모두 승인할테니까 진행시켜줘". 유료 실검증은 승인되지 않았다.
+- **해소**: 안전선·성향 먼저 공감·결과 면책 금지·실천 표는 공통으로 두고, 첫 문장·장 안의 전개 순서·상징만 마스터별로 `lib/brand/master-personas.mjs` 에서 정한다. 마스터별 플래그 `MASTER_PERSONA_V1_<MASTER>` 는 기본 꺼짐이고, 꺼지면 프롬프트가 바이트 단위로 같다(`__tests__/worker/master-personas.test.js`). 유료 실검증 전에는 운영에서 켜지 않는다.
+- **남은 충돌(보고만)**: 신년운세 네오(`NEO_NEW_YEAR_PERSONA_KO`·`new-year-counsel.js` register 'haera')와 작전실 네오(`neoRegisterDrift` 완결성 검사)는 해라체로 고정돼 있어 마스터 결을 입히지 않았다. 존댓말 전환은 검사기 변경을 포함한 별도 작업이다. 무성 원작어 목록 `MUSUNG_LORE` 에 "깃털"이 있어, 무성의 마지막 걸음은 낱말 없이 "가볍게 들 수 있는 실천 하나"로만 적는다.
