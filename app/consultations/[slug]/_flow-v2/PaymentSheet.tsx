@@ -26,13 +26,13 @@ import { getPaidFeaturePaymentPolicy } from '@/worker/lib/paid-feature-registry.
 import {
   RECENT_PAY_METHOD_KEY, SHEET_FAILURE_KEY, executeSheetPlan, optionForSelection, planSheetClose, planSheetFailure,
   planSheetOpen, planSheetPay, quoteSelection, resolvePayMethods, resolveSheetModel, selectionForOption,
-  SHEET_PACK_PREFIX, type SheetCopyRef, type SheetOptionId, type SheetPackInput, type SheetSelection,
+  SHEET_PACK_PREFIX, type EventMoonstones, type SheetCopyRef, type SheetOptionId, type SheetPackInput, type SheetSelection,
 } from './payment-sheet-state';
 import styles from './payment-sheet.module.css';
 
 type GateResult = Awaited<ReturnType<typeof runPaidAccessGate>>;
-/** 시트가 사용자의 선택으로 정하는 게이트 인자. 페이지는 이 넷을 넘기지 못한다(타입에서 뺀다). */
-type SheetDecidedGateKeys = 'paymentMode' | 'allowedPaymentModes' | 'moonstoneQuantity' | 'disablePassFirst';
+/** 시트가 사용자의 선택으로 정하는 게이트 인자. 페이지는 이 값을 넘기지 못한다(타입에서 뺀다). */
+type SheetDecidedGateKeys = 'paymentMode' | 'allowedPaymentModes' | 'moonstoneQuantity' | 'moonstoneSource' | 'expectedPayableKRW' | 'disablePassFirst';
 /**
  * 기존 호출부가 runPaidAccessGate 에 넘기던 인자 그대로(요청 id·가격·재개·categoryKey·productId·requireRecordedPass 등).
  * 결제 모드 관련 값만 시트가 정한다.
@@ -92,6 +92,8 @@ export type PaymentSheetProps = {
   snapshotEligibility?: { passCanUse: boolean } | null;
   /** 영냥이 이용권 팩. 꿀꿀 상품은 넘기지 않는다. */
   packs?: PaymentSheetPacks;
+  /** 영냥이 웹 원화 주문 전용. 읽기 조회는 결제 시트 밖의 기존 영냥이 결제 화면에서 한다. */
+  eventMoonstones?: EventMoonstones | null;
   signedIn: boolean;
   shopHref?: string;
   /** 결제 결과를 모를 때(5·6단계) 먼저 확인할 보관함. 기본은 꿀꿀운세 보관함. */
@@ -102,8 +104,8 @@ export type PaymentSheetProps = {
   onGateResult: (result: GateResult) => 'done' | string;
 };
 
-const OPTION_LABEL_KEY: Record<'pass-store' | 'direct' | 'monthly' | 'pass-check', SheetCopyKey> = {
-  'pass-store': 'optionPass', direct: 'optionDirect', monthly: 'optionMonthly', 'pass-check': 'optionPassCheck',
+const OPTION_LABEL_KEY: Record<'pass-store' | 'direct' | 'monthly' | 'event-discount' | 'pass-check', SheetCopyKey> = {
+  'pass-store': 'optionPass', direct: 'optionDirect', monthly: 'optionMonthly', 'event-discount': 'optionEvent', 'pass-check': 'optionPassCheck',
 };
 
 function readRecentPayMethod() {
@@ -129,6 +131,11 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   const [native, setNative] = useState(false), [ios, setIos] = useState(false);
   useEffect(() => { const app = isMobileAppRuntime(); setNative(app); setIos(app && isIosAppRuntime()); }, []);
   const policy = getPaidFeaturePaymentPolicy(pricing.featureKey);
+  const methods = useMemo(() => resolvePayMethods({
+    order: checkoutEntry.DIRECT_PAY_METHOD_ORDER, isEnabled: (id) => checkoutEntry.isDirectPayMethodEnabled(id),
+    recent: open ? readRecentPayMethod() : null, fallback: checkoutEntry.DEFAULT_DIRECT_PAY_METHOD,
+  }), [open]);
+  const krwMethod = methods.visible.find(id => id !== 'PAYPAL');
   const model = useMemo(() => resolveSheetModel({
     listPriceKRW: pricing.amountKRW,
     membershipCreditCost: pricing.membershipCreditCost,
@@ -142,18 +149,15 @@ export default function PaymentSheet(props: PaymentSheetProps) {
         monthlyCanUse: eligibility.monthly.canUse, monthlyBalance: eligibility.monthly.balance,
       } : null,
     packs: packItems || null,
+    eventMoonstones: krwMethod ? props.eventMoonstones : null,
     signedIn, native, ios,
-  }), [pricing, policy.directOnly, eligibility, snapshotEligibility, packItems, signedIn, native, ios]);
+  }), [pricing, policy.directOnly, eligibility, snapshotEligibility, packItems, signedIn, native, ios, krwMethod, props.eventMoonstones]);
   const [selection, setSelection] = useState<SheetSelection>(model.auto);
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('');
   // 2026-12-19: 결제가 끝나지 않은 이유(취소·거절·확인 필요). 있으면 일반 실패 문구 대신 단계 문구를 쓴다.
   const locale = useLocale();
   const [stage, setStage] = useState<PaymentFailureStage | null>(null);
-  const methods = useMemo(() => resolvePayMethods({
-    order: checkoutEntry.DIRECT_PAY_METHOD_ORDER, isEnabled: (id) => checkoutEntry.isDirectPayMethodEnabled(id),
-    recent: open ? readRecentPayMethod() : null, fallback: checkoutEntry.DEFAULT_DIRECT_PAY_METHOD,
-  }), [open]);
   const [methodId, setMethodId] = useState(methods.selected);
   const lock = useRef(false), title = useRef<HTMLHeadingElement>(null);
 
@@ -170,6 +174,9 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   if (!open) return null;
   const quote = quoteSelection(model, selection);
   const failure = t(SHEET_FAILURE_KEY);
+  const event = model.eventMoonstones;
+  const usingEvent = selection === 'event-discount';
+  const visibleMethods = usingEvent ? methods.visible.filter(id => id !== 'PAYPAL') : methods.visible;
 
   function close() {
     if (busy) return;
@@ -180,6 +187,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
     const next = selectionForOption(model, optionId);
     if (!next) return;
     setSelection(next);
+    if (next === 'event-discount' && methodId === 'PAYPAL') setMethodId(krwMethod || '');
     // 5·6단계(결제됐거나 결과를 모름)는 옵션을 바꿔도 안내를 지우지 않는다 — 다시 결제하지 않게.
     if (!paymentStageForbidsRepay(stage)) { setMessage(''); setStage(null); }
   }
@@ -192,6 +200,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   }
   async function pay() {
     if (lock.current || busy || quote.blocked || paymentStageForbidsRepay(stage)) return;
+    if (usingEvent && !(Date.parse(event?.expiresAt || '') > Date.now())) { setMessage(t('eventUnavailable')); return; }
     lock.current = true; setBusy(true); setMessage(''); setStage(null);
     let gateRequestId = '';
     try {
@@ -241,6 +250,9 @@ export default function PaymentSheet(props: PaymentSheetProps) {
     }
     if (id === 'pass-store') return enabled ? t('passUsableNote') : t('passUnavailableNote');
     if (id === 'direct') return t('directNote');
+    if (id === 'event-discount' && event) return event.discount
+      ? t('eventNote', { balance: event.balance.toLocaleString('ko-KR'), count: event.discount.quantity.toLocaleString('ko-KR'), amount: sheetWon(t, event.discount.discountKRW) })
+      : t('eventUnavailable');
     if (id === 'monthly') return model.monthlyUnknown ? t('monthlyServerNote') : model.monthlyFull ? t('monthlyFullNote') : model.discount
       ? t('monthlyDiscountNote', { count: model.discount.quantity.toLocaleString('ko-KR'), amount: sheetWon(t, model.discount.discountKRW) })
       : t('monthlyUnavailableNote');
@@ -265,23 +277,24 @@ export default function PaymentSheet(props: PaymentSheetProps) {
               onClick={() => setChanging(value => !value)} disabled={busy}>{t('change')}</button>
           </div>
         </dl>
+        {event?.discount && !changing && !usingEvent && <p className={styles.consent}>{t('eventHint', { amount: sheetWon(t, event.discount.discountKRW) })}</p>}
         {changing && <fieldset id="fv-sheet-options" className={styles.options} disabled={busy}>
           <legend>{t('optionsLegend')}</legend>
           {model.options.map(option => <label key={option.id} className={styles.option} data-flow-v2-option={option.id}>
             <input type="radio" name="fv-sheet-option" checked={currentOption === option.id} disabled={!option.enabled}
               onChange={() => choose(option.id)} />
             <span>
-              <strong>{optionLabel(option.id)}</strong>
+              <strong>{optionLabel(option.id)}{option.id === 'monthly' && event && eligibility ? t('balanceSuffix', { count: eligibility.monthly.balance.toLocaleString('ko-KR') }) : ''}</strong>
               <small>{optionNote(option.id, option.enabled)}</small>
               {option.id === 'pass-store' && !option.enabled && props.shopHref && <a href={props.shopHref}>{t('passShop')}</a>}
             </span>
           </label>)}
         </fieldset>}
-        <div className={styles.total}><span>{t('finalAmount')}</span><strong data-flow-v2-final="">{finalText}</strong></div>
+        <div className={styles.total}><span>{t('finalAmount')}</span><strong data-flow-v2-final="" aria-live="polite">{finalText}</strong></div>
         {quote.showMethods && <fieldset className={styles.methods} disabled={busy}>
           <legend>{t('methodsLegend')}</legend>
           <div className={styles.methodRow}>
-            {methods.visible.map(id => <label key={id} className={styles.method} data-flow-v2-pay-method={id}>
+            {visibleMethods.map(id => <label key={id} className={styles.method} data-flow-v2-pay-method={id}>
               <input type="radio" name="fv-sheet-method" checked={methodId === id} onChange={() => setMethodId(id)} />
               <span>{checkoutEntry.directPayMethodLabel(id) || id}</span>
             </label>)}
@@ -291,7 +304,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
           {checkoutEntry.text('payment.directModal.legal.refundConsent', '단건 결제한 콘텐츠는 결제 완료 즉시 열리며, 열람이 시작된 뒤에는 환불·청약철회가 제한될 수 있음을 확인했습니다.')}
           {' '}<a href="/refund-policy/">{t('refundLink')}</a>
         </p>}
-        {quote.blocked && <p className={styles.blocked} role="alert">{t('iosBlocked')}</p>}
+        {quote.blocked && <p className={styles.blocked} role="alert">{usingEvent ? t('eventUnavailable') : t('iosBlocked')}</p>}
         <p className={styles.message} role="status" aria-live="polite" data-payment-stage={stage || undefined}>{message}</p>
         {paymentStageForbidsRepay(stage) && <a className={styles.stageLink} href={props.libraryHref || '/records/'}>{paymentFailureStageCopy(stage as PaymentFailureStage, locale).action}</a>}
       </div>

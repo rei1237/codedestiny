@@ -42,7 +42,7 @@ export function createMockApiServer() {
   // Process-local storage: restart clears sessions and profiles, never touches Mongo.
   const profiles = new Map();
   const teaMock = createTeaMock();
-  const honey = createHoneyExchangeFixture();
+  const honey = createHoneyExchangeFixture(12, 0, 4);
   const recommendationMock = createRecommendationMock();
   const yeoniBeautyMock = createYeoniBeautyMockHandler();
   const neoEducationMock = createNeoEducationMock();
@@ -121,8 +121,9 @@ export function createMockApiServer() {
       }
       if (route === 'GET /api/honey/attendance') {
         if (!loggedIn) return send(401, { ok:false, reason:'LOGIN_REQUIRED' });
-        const { HONEY_ATTENDANCE_EVERY, HONEY_STREAK_EVERY, HONEY_STREAK_BONUS, PROMPT_HUB_HONEY_COST, kstDay } = await import('../worker/lib/honey-wallet.js');
-        return send(200, { ok:true, balance:honey.state().balance, attended:false, streak:2, day:kstDay(), nextBonusIn:HONEY_STREAK_EVERY-2, monthDays:[], attendanceEvery:HONEY_ATTENDANCE_EVERY, streakEvery:HONEY_STREAK_EVERY, streakBonus:HONEY_STREAK_BONUS, promptCost:PROMPT_HUB_HONEY_COST });
+        const { HONEY_ATTENDANCE_EVERY, HONEY_STREAK_EVERY, HONEY_STREAK_BONUS, PROMPT_HUB_HONEY_COST, eventStoneStatus, honeyBalances, kstDay } = await import('../worker/lib/honey-wallet.js');
+        const wallet = honey.state();
+        return send(200, { ok:true, ...honeyBalances(wallet), ...eventStoneStatus(wallet.honeyEventLots), attended:false, streak:2, day:kstDay(), nextBonusIn:HONEY_STREAK_EVERY-2, monthDays:[], attendanceEvery:HONEY_ATTENDANCE_EVERY, streakEvery:HONEY_STREAK_EVERY, streakBonus:HONEY_STREAK_BONUS, promptCost:PROMPT_HUB_HONEY_COST });
       }
       if (route === 'POST /api/honey/exchange') {
         if (!loggedIn) return send(401, { ok:false, code:'UNAUTHORIZED' });

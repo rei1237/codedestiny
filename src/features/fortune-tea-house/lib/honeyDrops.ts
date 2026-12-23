@@ -42,15 +42,28 @@ export function createFortuneTeaAttemptId(request: FortuneTeaHouseConsultRequest
   return `ftea_${hashText(seed)}_${Date.now().toString(36)}`;
 }
 
+// Report totals separately from the balance that can satisfy a legacy action.
+export function honeyDropBalances(source?: Partial<FortuneTeaHouseHoneyDropsState> | null) {
+  const legacy = clampCount(source?.legacyBalance ?? source?.balance ?? source?.fortuneTeaHouseHoneyDrops ?? source?.currentHoneyDrops);
+  const event = clampCount(source?.eventBalance);
+  return { legacy, event, total: legacy + event };
+}
+
+export function eventHoneyGuide(count: number) {
+  return `이 중 이벤트 꿀방울은 ${count}개예요. 출석 화면에서 월정석 교환 가능 여부와 할인 대상을 확인해 주세요.`;
+}
+
 export function normalizeHoneyDropsState(value: unknown): FortuneTeaHouseHoneyDropsState | null {
   if (!value || typeof value !== "object") return null;
   const source = value as Partial<FortuneTeaHouseHoneyDropsState>;
-  const balance = clampCount(source.balance ?? source.fortuneTeaHouseHoneyDrops ?? source.currentHoneyDrops);
+  const { legacy: balance, event: eventBalance } = honeyDropBalances(source);
   const totalEarned = clampCount(source.totalEarned ?? source.totalHoneyDrops);
   const totalSpent = clampCount(source.totalSpent);
   return {
     serviceScope: source.serviceScope === "FORTUNE_TEA_HOUSE" ? "FORTUNE_TEA_HOUSE" : undefined,
     balance,
+    legacyBalance: balance,
+    eventBalance,
     fortuneTeaHouseHoneyDrops: balance,
     currentHoneyDrops: balance,
     totalHoneyDrops: totalEarned,
@@ -70,6 +83,7 @@ export function normalizeHoneyDropsState(value: unknown): FortuneTeaHouseHoneyDr
 }
 
 export function pickHoneyDropMessage(honeyDrops: FortuneTeaHouseHoneyDropsState | null) {
+  if (honeyDrops?.earnedThisResult && honeyDrops.eventBalance) return "이벤트 꿀방울 1개를 받았어요.";
   const count = honeyDrops?.currentHoneyDrops || 0;
   if (count >= 10 && honeyDrops?.earnedThisResult) {
     const unlockedMessages = [

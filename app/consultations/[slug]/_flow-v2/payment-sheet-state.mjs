@@ -40,6 +40,28 @@ export function quoteMoonstoneDiscount({ listPriceKRW, membershipCreditCost, bal
   return { quantity, discountKRW, payableKRW };
 }
 
+/** A missing or stale catalog entry must never silently turn into regular credit. */
+export function eventMoonstonesFor({ pricing, wallet, exchange, now = Date.now() }) {
+  const balance = wallet?.eventStoneBalance;
+  if (!pricing || pricing.monthlyExcluded || pricing.monthlyCreditMultiplier !== 1
+      || wallet?.eventStoneUnavailable || !Number.isSafeInteger(balance) || balance < 1) return null;
+  const expiresAt = wallet.eventStoneExpiresAt;
+  const offer = Array.isArray(exchange?.eventConsultations)
+    ? exchange.eventConsultations.find((row) => row?.featureKey === pricing.featureKey) : null;
+  const unavailable = { balance, expiresAt, discount: null };
+  if (!offer || !Number.isSafeInteger(exchange.minimumPrice) || offer.price < exchange.minimumPrice
+      || offer.price !== pricing.amountKRW || offer.stoneCost !== pricing.membershipCreditCost
+      || !Number.isSafeInteger(offer.maxQuantity) || offer.maxQuantity < 1
+      || !Number.isSafeInteger(offer.maxDiscountKRW) || offer.maxDiscountKRW !== offer.maxQuantity * (offer.price / offer.stoneCost)
+      || !Number.isSafeInteger(exchange.maxPercent) || exchange.maxPercent <= 0 || exchange.maxPercent >= 100
+      || offer.maxDiscountKRW > Math.floor(offer.price * exchange.maxPercent / 100)
+      || !(Date.parse(expiresAt) > now)) return unavailable;
+  const discount = quoteMoonstoneDiscount({
+    listPriceKRW: offer.price, membershipCreditCost: offer.stoneCost, balance: Math.min(balance, offer.maxQuantity),
+  });
+  return { balance, expiresAt, discount };
+}
+
 /**
  * 시트 모델. 정책(getPaidFeaturePaymentPolicy·서버 가격의 passExcluded/monthlyExcluded)과 서버 적격성으로
  * 옵션 목록과 자동 선택 하나를 정한다.
@@ -47,6 +69,7 @@ export function quoteMoonstoneDiscount({ listPriceKRW, membershipCreditCost, bal
  *   listPriceKRW: number, membershipCreditCost: number,
  *   policy: { directOnly?: boolean, passExcluded?: boolean, monthlyExcluded?: boolean, discountAllowed?: boolean },
  *   eligibility?: { passHasActive?: boolean, passCanUse?: boolean, monthlyCanUse?: boolean, monthlyBalance?: number, monthlyKnown?: boolean } | null,
+ *   eventMoonstones?: { balance: number, expiresAt: string, discount: ReturnType<typeof quoteMoonstoneDiscount> } | null,
  *   packs?: { id: string, label: string, remainingUses: number, available: boolean }[] | null,
  *   signedIn?: boolean, native?: boolean, ios?: boolean,
  * }} input
@@ -64,6 +87,8 @@ export function resolveSheetModel(input) {
   const discount = monthlyAllowed && !monthlyUnknown && policy.discountAllowed && !input.native
     ? quoteMoonstoneDiscount({ listPriceKRW: input.listPriceKRW, membershipCreditCost: input.membershipCreditCost, balance: eligibility.monthlyBalance })
     : null;
+  const eventMoonstones = monthlyAllowed && !monthlyUnknown && policy.discountAllowed && !input.native && input.signedIn
+    ? input.eventMoonstones : null;
   // 팩: 기존 결제창과 같이 보유 팩을 모두 보이고, 남은 횟수가 있고 사용 가능한 것만 고를 수 있다.
   const packs = (Array.isArray(input.packs) ? input.packs : [])
     .filter((pack) => pack && typeof pack.id === 'string' && pack.id)
@@ -76,6 +101,7 @@ export function resolveSheetModel(input) {
     { id: 'pass-store', allowed: passAllowed, enabled: passUsable },
     { id: 'direct', allowed: true, enabled: true },
     { id: 'monthly', allowed: monthlyAllowed, enabled: monthlyUnknown || monthlyFull || Boolean(discount) },
+    { id: 'event-discount', allowed: Boolean(eventMoonstones), enabled: Boolean(eventMoonstones?.discount) },
     // 로컬 스냅샷이 없는 보유자를 카드로 밀지 않도록 서버 판정 항목을 늘 둔다(이용권이 허용된 상품만).
     { id: 'pass-check', allowed: passAllowed && input.signedIn !== false, enabled: passAllowed && input.signedIn !== false },
   ].filter((option) => option.allowed);
@@ -83,7 +109,7 @@ export function resolveSheetModel(input) {
   const firstPack = packs.find((pack) => pack.usable);
   const auto = firstPack ? `${SHEET_PACK_PREFIX}${firstPack.id}` : passUsable ? 'pass-store' : discount ? 'monthly-discount' : 'direct';
   return {
-    options, auto, discount, monthlyFull, monthlyUnknown, passUsable, packs,
+    options, auto, discount, eventMoonstones, monthlyFull, monthlyUnknown, passUsable, packs,
     native: Boolean(input.native), ios: Boolean(input.ios), listPriceKRW: Number(input.listPriceKRW) || 0,
   };
 }
@@ -130,6 +156,12 @@ export function quoteSelection(model, selection) {
   } else if (selection === 'monthly') {
     quote = { ...base, paymentMode: 'MOONLIGHT_STONE', allowedPaymentModes: ['monthly'], finalKRW: 0,
       benefit: { kind: 'monthly', key: 'benefitMonthly', vars: { amount: krw(price) }, amountKRW: price } };
+  } else if (selection === 'event-discount') {
+    const discount = model.eventMoonstones?.discount;
+    // A lost event quote cannot authorize a full-price order.
+    quote = { ...base, paymentMode: 'DIRECT_KRW', allowedPaymentModes: ['direct'],
+      moonstoneQuantity: discount?.quantity ?? 0, finalKRW: discount?.payableKRW ?? null,
+      benefit: discount ? { kind: 'event-discount', key: 'benefitEvent', vars: { amount: discount.discountKRW }, amountKRW: discount.discountKRW } : null };
   } else if (selection === 'monthly-discount' && model.discount) {
     quote = { ...base, paymentMode: 'DIRECT_KRW', allowedPaymentModes: ['direct'], moonstoneQuantity: model.discount.quantity,
       finalKRW: model.discount.payableKRW,
@@ -141,7 +173,7 @@ export function quoteSelection(model, selection) {
   // 수단 행: 웹 단건(최종 > 0)에서만. 앱은 Play 결제라 수단을 고르지 않는다.
   quote.showMethods = isDirect && !model.native && quote.finalKRW > 0;
   quote.showConsent = isDirect && !model.native && quote.finalKRW > 0;
-  quote.blocked = model.ios && isDirect;
+  quote.blocked = (model.ios && isDirect) || (selection === 'event-discount' && !model.eventMoonstones?.discount);
   // 버튼 문구: 키 + 치환값. iOS 단건 차단이면 null(버튼 없음).
   quote.button = quote.blocked ? null : quote.finalKRW === 0 ? { key: 'buttonFree', vars: {} }
     : quote.finalKRW === null ? { key: quote.paymentMode === 'MOONLIGHT_STONE' ? 'buttonMonthlyServer' : 'buttonPassCheck', vars: {} }
@@ -195,8 +227,12 @@ export function planSheetPay({ quote, methodId, gate }) {
     if (!quote.packId) return { blocked: true, steps: [] };
     return { blocked: false, steps: [{ call: 'redeemServicePack', args: [gate, quote.packId] }] };
   }
+  const event = quote.selection === 'event-discount';
+  if (event && (!quote.moonstoneQuantity || !quote.finalKRW || /^paypal$/i.test(methodId))) return { blocked: true, steps: [] };
+  const { moonstoneSource: _source, expectedPayableKRW: _expected, ...prepared } = gate;
   const args = {
-    ...gate,
+    ...prepared,
+    ...(event ? { moonstoneSource: 'event', expectedPayableKRW: quote.finalKRW } : {}),
     paymentMode: quote.paymentMode,
     allowedPaymentModes: quote.allowedPaymentModes,
     moonstoneQuantity: quote.moonstoneQuantity,

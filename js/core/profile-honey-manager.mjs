@@ -29,7 +29,7 @@ export function mountHoneySuggestions(host, signal) {
   const win = doc.defaultView;
   const section = doc.createElement('section');
   section.className = 'pc-honey-suggestions';
-  section.setAttribute('aria-label', '꿀방울로 보는 운세');
+  section.setAttribute('aria-label', '기존 꿀방울로 보는 운세');
   host.append(section);
   let catalog, failed = false, signature = '', owned = new Set(), ownershipFailed = false;
   const make = (tag, text, className) => {
@@ -40,7 +40,7 @@ export function mountHoneySuggestions(host, signal) {
   };
   const navigation = make('nav', '', 'pg-honey-manager');
   navigation.setAttribute('aria-label', '꿀방울 교환소');
-  for (const [href, label] of [['/points/#honey-exchange', '월정석으로 교환하기'], ['/points/#honey-comic', '연이와 영냥이의 교환소 웹툰']]) {
+  for (const [href, label] of [['/points/#honey-exchange', '꿀방울 교환소 보기'], ['/points/#honey-comic', '꿀방울 모으는 방법']]) {
     const link = make('a', label, 'pc-honey-suggestion');
     link.href = href;
     navigation.append(link);
@@ -62,17 +62,22 @@ export function mountHoneySuggestions(host, signal) {
       }
       return;
     }
-    const balance = state && !state.guest && !state.error && Number.isFinite(state.balance) ? state.balance : null;
+    const balance = state && !state.guest && !state.error && Number.isSafeInteger(state.legacyBalance) ? state.legacyBalance : null;
+    if (balance !== null && Number.isSafeInteger(state.eventBalance)) section.append(make('p', `이벤트 ${state.eventBalance.toLocaleString('ko-KR')}방울 · 기존 ${balance.toLocaleString('ko-KR')}방울`));
+    const exchange = catalog.exchange;
+    if (exchange) section.append(make('p', exchange.eventConsultations?.length
+      ? `이벤트 ${exchange.drops}방울을 월정석 ${exchange.stones}개로 바꿔 ${exchange.minimumPrice.toLocaleString('ko-KR')}원 이상 대상 상담에서 최대 ${exchange.maxPercent}% 할인받아요.`
+      : '지금은 할인 가능한 상담이 없어요. 이벤트 꿀방울은 계속 모을 수 있어요.'));
     const selected = products.map((item, index) => ({ item, index, owned: owned.has(item.featureKey) }))
       .sort((a, b) => Number(b.owned) - Number(a.owned) || a.item.honeyCost - b.item.honeyCost || a.index - b.index).slice(0, 3);
-    if (!selected.length) section.append(make('p', '무료 운세는 바로 펼쳐 보세요. 꿀방울로 할 수 있는 일은 전체 사용처에서 확인해요.'));
+    if (selected.length) section.append(make('p', '다음 운세는 기존 꿀방울로만 열 수 있어요.'));
     const list = make('ul');
     for (const { item, owned } of selected) {
       const row = make('li'), link = make('a', '', 'pc-honey-suggestion');
       link.href = item.href || '/ggulggul/?action=' + encodeURIComponent(item.action) + '&honeyContent=' + encodeURIComponent(item.featureKey);
       link.append(make('strong', item.title));
       link.append(make('span', owned ? '열어 둔 운세 · 다시 보기' : `꿀방울 ${item.honeyCost.toLocaleString('ko-KR')}개`));
-      if (!owned && balance !== null) link.append(make('small', balance >= item.honeyCost ? '지금 사용할 수 있어요' : `${(item.honeyCost - balance).toLocaleString('ko-KR')}개 더 모으면 열 수 있어요`));
+      if (!owned && balance !== null) link.append(make('small', balance >= item.honeyCost ? '지금 사용할 수 있어요' : '기존 꿀방울이 부족해요'));
       row.append(link); list.append(row);
     }
     section.append(list);

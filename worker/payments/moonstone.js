@@ -40,6 +40,7 @@ import { MonthlyCreditLedger, User, Payment } from "../lib/models.js";
 import { consumeMonthlyCreditLotsWithDb, restoreMonthlyCreditLotWithDb } from "../lib/monthly-credit-store.js";
 import { paymentError } from "./errors.js";
 import { toObjectId } from "./db.js";
+import { reserveEventLots, restoreEventLots } from './event-moonstones.js';
 
 const SPEND = "MONTHLY_CREDIT_SPEND";
 
@@ -48,16 +49,18 @@ const SPEND = "MONTHLY_CREDIT_SPEND";
 export async function reserveOrderMoonstones(tx, order) {
   const discount = order.pricingSnapshot?.moonstoneDiscount;
   if (!discount?.quantity) return order;
+  const event = discount.source === 'event';
   const sourceId = `order-discount:${order.merchantUid}`;
   const filter = {userId:order.userId,type:SPEND,sourceId};
   const existing = await tx.findOne(MonthlyCreditLedger,filter);
   if (existing) {
     if (!existing.settledAt || isMoonstoneSpendRefunded(existing)
+      || (existing.metadata?.source === 'event') !== event
       || existing.amount !== discount.quantity || existing.serviceKey !== order.featureKey)
       throw paymentError('IDEMPOTENCY_CONFLICT','이 주문의 월정석 사용 내역을 확인해 주세요.');
     return order;
   }
-  const consumed = await consumeMonthlyCreditLotsWithDb(tx,{
+  const consumed = event ? await reserveEventLots(tx,order.userId,discount.quantity) : await consumeMonthlyCreditLotsWithDb(tx,{
     userId:order.userId,amount:discount.quantity,pushRequestId:sourceId,incrementUsed:true,
   });
   if (!consumed.ok) throw paymentError(consumed.reason==='INSUFFICIENT'?'INSUFFICIENT_MOONSTONE':'MOONSTONE_IN_PROGRESS',
@@ -67,7 +70,8 @@ export async function reserveOrderMoonstones(tx, order) {
   await tx.insertOne(MonthlyCreditLedger,{...filter,amount:discount.quantity,
     beforeBalance:consumed.balance+discount.quantity,afterBalance:consumed.balance,
     serviceKey:order.featureKey,reason:'영냥이 단건 결제 월정석 할인',
-    metadata:{orderId:order.merchantUid,discountKRW:discount.discountKRW},
+    metadata:{orderId:order.merchantUid,discountKRW:discount.discountKRW,
+      ...(event ? {source:'event',eventAllocation:consumed.eventAllocation} : {})},
     createdAt:now,updatedAt:now,settledAt:now});
   await tx.updateOne(Payment,{merchantUid:order.merchantUid},{$set:{'metadata.moonstoneDiscountReserved':true}});
   return {...order,metadata:{...order.metadata,moonstoneDiscountReserved:true}};
@@ -86,14 +90,18 @@ export async function releaseOrderMoonstones(db, orderId) {
     const spend=await tx.findOne(MonthlyCreditLedger,{userId:current.userId,type:SPEND,sourceId});
     if (!spend?.settledAt || spend.amount!==quantity) throw paymentError('MOONSTONE_IN_PROGRESS','월정석 사용 내역을 확인 중이에요.');
     if (isMoonstoneSpendRefunded(spend)) return true;
-    const restored=await restoreMonthlyCreditLotWithDb(tx,{userId:current.userId,
+    const event=current.pricingSnapshot.moonstoneDiscount.source==='event';
+    if (event !== (spend.metadata?.source==='event'))
+      throw paymentError('IDEMPOTENCY_CONFLICT','주문과 월정석 사용 내역이 일치하지 않아요.');
+    const restored=event ? await restoreEventLots(tx,spend) : await restoreMonthlyCreditLotWithDb(tx,{userId:current.userId,
       lotId:`refund:${sourceId}`,amount:quantity,returnDetails:true});
     if (!restored?.added) throw paymentError('MOONSTONE_IN_PROGRESS','월정석 복원을 확인 중이에요.');
     const now=new Date();
     await tx.insertOne(MonthlyCreditLedger,{userId:current.userId,type:'MONTHLY_CREDIT_GRANT',
       sourceId:`refund:${sourceId}`,amount:quantity,serviceKey:current.featureKey,
       beforeBalance:restored.beforeBalance,afterBalance:restored.afterBalance,
-      reason:'영냥이 단건 결제 취소 월정석 복원',metadata:{orderId,originalLedgerId:String(spend._id)},
+      reason:'영냥이 단건 결제 취소 월정석 복원',metadata:{orderId,originalLedgerId:String(spend._id),
+        ...(event ? {source:'event',expired:restored.expired} : {})},
       createdAt:now,updatedAt:now,settledAt:now});
     await tx.updateOne(MonthlyCreditLedger,{_id:spend._id},{$set:{
       'metadata.refundedForServiceExecution':true,'metadata.refundedAt':now}});

@@ -197,7 +197,7 @@ test('use guide groups catalog products and labels costs, eligibility and per-re
 
 
 test('per-use confirmation explains each request and cancellation never unlocks', async()=>{
- const app=await setup();
+ const app=await setup('ok', {payload: {balance: 80, legacyBalance: 60, eventBalance: 20}});
  try {
   const item=HONEY_UNLOCK_PRODUCTS.find(p=>p.billingType==='per_use');
   const doc=app.win.document;
@@ -208,13 +208,26 @@ test('per-use confirmation explains each request and cancellation never unlocks'
   const pending=app.win.CdHoney.unlockUse(doc.querySelector('#useHoney'),item.featureKey,{},'mock-request');
   await tick();
   assert.match(doc.querySelector('[data-honey-confirm-condition]').textContent,/이번 요청/);
-  assert.match(doc.querySelector('[data-honey-confirm-cost]').textContent,/개/);
+  assert.match(doc.querySelector('[data-honey-confirm-cost]').textContent,/현재 보유 60개/);
   doc.querySelector('dialog').dispatchEvent(new app.win.Event('cancel'));
   assert.equal(await pending,false);
   assert.equal(app.calls(),before+1); // Only the read-only balance refresh.
  } finally { app.close(); }
 });
 
+test('event drops never count toward legacy per-use openings', async () => {
+  const app = await setup('ok', {payload: {balance: 80, legacyBalance: 0, eventBalance: 80}});
+  try {
+    const item = HONEY_UNLOCK_PRODUCTS.find(p => p.billingType === 'per_use');
+    let hint;
+    app.win.alert = message => { hint = message; };
+    const button = app.win.document.createElement('button');
+    assert.equal(await app.win.CdHoney.unlockUse(button, item.featureKey, {}, 'test-event-only'), false);
+    assert.match(hint, /기존 꿀방울/);
+    assert.equal(app.win.CdHoney.getState().legacyBalance, 0);
+    assert.ok(app.requests.every(request => request.method === 'GET'));
+  } finally { app.close(); }
+});
 test('reduced motion still announces credit; no credit and failed requests never claim a reward', async () => {
   for (const [mode, options, credited] of [['ok', { reducedMotion: true }, true], ['ok', { noCredit: true }, false], ['error', {}, false]]) {
     const app = await setup(mode, options);
@@ -228,7 +241,7 @@ test('reduced motion still announces credit; no credit and failed requests never
 
 for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de', 'nl', 'ms']) {
   test(locale + ': all 18 products, prices, controls and a cancelled confirmation use the locale', async () => {
-    const app = await setup('ok', { locale });
+    const app = await setup('ok', { locale, payload: { legacyBalance: 60, eventBalance: 20, balance: 80 } });
     try {
       const { win } = app, doc = win.document;
       doc.body.insertAdjacentHTML('beforeend', '<button data-cd-sheet-open="cdHoneySheet">open</button><dialog id="cdHoneySheet" open><p data-cd-honey-sheet-state></p><div data-cd-honey-uses></div></dialog><button id="useHoney"></button><dialog id="cdHoneyUnlockSheet"><h3 data-honey-confirm-title></h3><p data-honey-confirm-cost></p><p data-honey-confirm-condition></p><button data-honey-confirm></button></dialog>');

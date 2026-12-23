@@ -158,9 +158,9 @@ test('같은 캐릭터의 먹이·놀이 완료에만 계정 하루 +1개, 최�
   expect((await care('feed')).pet.affection).toBe(5);
   expect((await care('feed', 'one', 'repeat-feed')).pet.affection).toBe(5);
   expect((await care('play', 'two')).rewarded).toBe(0);
-  expect((await care('play')).rewarded).toBe(1);
+  expect(await care('play')).toMatchObject({ rewarded: 1, balance: 21, legacyBalance: 20, eventBalance: 1 });
   expect((await care('feed', 'two')).rewarded).toBe(0);
-  expect(db.fortune_tea_house_honey_wallets[0].balance).toBe(21);
+  expect(db.fortune_tea_house_honey_wallets[0]).toMatchObject({ balance: 20, eventBalance: 1 });
   expect(db.fortune_tea_house_honey_ledgers).toHaveLength(1);
   expect(db.profile_pets.every(row => row.affection === 10)).toBe(true);
 });
@@ -172,7 +172,7 @@ test('여러 프로필·동시 요청에서도 보상은 계정당 한 번이다
   await hatch(); await hatch('two');
   const results = await Promise.all(Array.from({ length: 12 }, (_, index) => care(index < 6 ? 'feed' : 'play', index % 2 ? 'one' : 'two', 'race-request-' + index)));
   expect(results.reduce((total, result) => total + result.rewarded, 0)).toBe(1);
-  expect(db.fortune_tea_house_honey_wallets[0].balance).toBe(21);
+  expect(db.fortune_tea_house_honey_wallets[0]).toMatchObject({ balance: 20, eventBalance: 1 });
   expect(db.profile_pets.every(row => row.affection === 10)).toBe(true);
 });
 test.each(['profile_pet_actions', 'fortune_tea_house_honey_ledgers', 'fortune_tea_house_honey_wallets'])('실패 시 돌봄·친밀도·지갑·원장을 함께 롤백한다: %s', async name => {
@@ -191,7 +191,7 @@ test('KST 자정에 돌봄은 초기화하되 이전 요청 재시도는 다음�
   expect(replay.day).toBe('2026-11-10'); expect(replay.pet.played).toBe(false); expect(replay.rewarded).toBe(0);
   await care('feed', 'one', 'nextday-feed', after);
   expect((await care('play', 'one', 'nextday-play', after)).rewarded).toBe(1);
-  expect(db.fortune_tea_house_honey_wallets[0].balance).toBe(22);
+  expect(db.fortune_tea_house_honey_wallets[0]).toMatchObject({ balance: 20, eventBalance: 2 });
 });
 test('다른 프로필·행동으로 요청 키 재사용은 거절한다', async () => {
   await hatch(); await hatch('two'); await care('feed');

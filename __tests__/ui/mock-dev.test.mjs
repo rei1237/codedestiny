@@ -111,9 +111,12 @@ test('profile review and honey exchange use local fixtures and purchases stay un
     await post('/api/auth/login');
     const attendance=await(await fetch(base+'/api/honey/attendance')).json();
     assert.equal(attendance.mock,true);assert.equal(attendance.balance,16);
+    assert.equal(attendance.legacyBalance,12);assert.equal(attendance.eventBalance,4);
+    assert.equal(attendance.eventStoneBalance,0);assert.equal(attendance.eventStoneExpiresAt,null);
     const intent = {bundles:2,requestId:'fixture-exchange'};
     const receipt = await (await post('/api/honey/exchange',intent)).json();
     assert.equal(receipt.mock,true);assert.equal(receipt.honeyBalance,4);assert.equal(receipt.stoneBalance,200);
+    assert.equal(receipt.source,'legacy');assert.equal(receipt.legacyBalance,0);assert.equal(receipt.eventBalance,4);
     assert.equal((await (await post('/api/honey/exchange',intent)).json()).replayed,true);
     const preview=await(await post('/api/rpg/character-preview',{birthDate:'1990-01-15',birthTimeUnknown:true,gender:'male',calendarType:'solar'})).json();
     assert.equal(preview.ok,true);assert.ok(preview.character.ganji);assert.ok(preview.character.element);

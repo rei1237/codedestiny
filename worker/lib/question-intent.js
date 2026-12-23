@@ -35,9 +35,9 @@ export const QUESTION_INTENT_DICTIONARY = Object.freeze({
   career: ['취업|진로|적성|승진|면접|\\bcareer\\b|\\bjob\\b', '직업|직장|커리어|상사|업무', '회사|(?<![가-힣])일(?=\\s|[은을이도만]|$)'],
   study: ['시험|합격|수능|고시|자격증|입시', '공부|성적|대학원|유학', '학교'],
   business: ['사업|창업|개업|동업|폐업|카페\\s*차', '가게|매장|확장|매출|거래처', '장사'],
-  money: ['재물|재테크|금전운|투자|주식|코인', '돈|수입|지출|저축|대출|빚|월급|연봉|부동산|\\bmoney\\b|\\bincome\\b', '전세|월세'],
+  money: ['재물|재테크|금전운|투자|주식|코인', '돈|수입|지출|저축|대출|빚|월급|연봉|부동산|아파트|집값|청약|매매|임대차|등기|\\bmoney\\b|\\bincome\\b', '전세|월세'],
   move: ['이사|이민|이주|해외\\s*정착', '해외|집\\s*구하|이동|유학', '동네'],
-  health: ['건강|번아웃|수면|불면|\\bhealth\\b', '피로|지쳐|지침|지치|컨디션|스트레스|체력', '몸|잠'],
+  health: ['건강|번아웃|수면|불면|\\bhealth\\b', '피로|지쳐|지침|지치|컨디션|스트레스|체력|생활\\s*리듬|루틴', '몸|잠'],
   family: ['가족|부모|엄마|아빠|시댁|처가|\\bfamily\\b', '형제|자매|자녀|아이|남편|아내', '집안'],
   relationships: ['인간관계|대인관계|친구|동료', '사람들|모임|선후배', '사이'],
   timing: ['대운|대한|다샤|총운|올해\\s*운|신년운', '흐름|전환점|앞으로\\s*\\d+\\s*년', '운세'],
@@ -71,6 +71,8 @@ export function analyzeQuestionIntent(input, {defaultCategory='timing'}={}) {
   // A completed event describes the other person, not the customer's proposed decision.
   if (isOtherEventContext(text)) {
     for (const [category,re] of [['job_change',/이직한/],['career',/취업한/],['marriage',/결혼한/],['study',/합격한|시험을 (?:마친|끝낸)/],['reunion',/헤어진/]]) {
+      // '헤어진 사람/상대와 재회' is the customer's own ex, not someone else's breakup.
+      if (category==='reunion' && /재회|다시\s*만[나날]|다시\s*연락|돌아올|붙잡/.test(text)) continue;
       if (re.test(text)) {scores[category]=1;suppressed.add(category);}
     }
     if (/연락|대화|말|표현|축하/.test(text)) add(/언니|동생|가족/.test(text)?'family':'relationships',2,'context.relationship-action');

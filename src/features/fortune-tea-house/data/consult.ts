@@ -110,6 +110,8 @@ export type FortuneTeaHouseQuestionInput = {
 export type FortuneTeaHouseHoneyDropsState = {
   serviceScope?: FortuneTeaHouseServiceScope;
   balance?: number;
+  legacyBalance?: number;
+  eventBalance?: number;
   fortuneTeaHouseHoneyDrops?: number;
   currentHoneyDrops: number;
   totalHoneyDrops: number;

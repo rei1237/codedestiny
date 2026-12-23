@@ -5693,6 +5693,8 @@ function honeyStatePayload(doc, extra = {}) {
   return {
     serviceScope: FORTUNE_TEA_HOUSE_SCOPE,
     balance,
+    legacyBalance: balance,
+    eventBalance: Math.max(0, Math.floor(Number(doc?.eventBalance) || 0)),
     fortuneTeaHouseHoneyDrops: balance,
     currentHoneyDrops: balance,
     totalHoneyDrops: totalEarned,
@@ -5965,6 +5967,7 @@ async function grantHoneyDropReward(auth, resultId, consultationMode) {
       type: "earn",
       amount: 1,
       reason: "TEA_HOUSE_CONSULTATION_REWARD",
+      source: "event",
       serviceScope: FORTUNE_TEA_HOUSE_SCOPE,
       relatedResultId: resultId,
       relatedConsultationMode: cleanText(consultationMode, 20),
@@ -5981,7 +5984,7 @@ async function grantHoneyDropReward(auth, resultId, consultationMode) {
     await wallets.updateOne(
       { userId, serviceScope: FORTUNE_TEA_HOUSE_SCOPE },
       {
-        $inc: { balance: 1, totalEarned: 1 },
+        $inc: { eventBalance: 1, totalEarned: 1 },
         $set: { lastEarnedAt: now, updatedAt: now },
         $setOnInsert: { createdAt: now },
       },

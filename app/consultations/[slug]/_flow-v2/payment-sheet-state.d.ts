@@ -1,19 +1,25 @@
 export type SheetPackOptionId = `pack:${string}`;
-export type SheetOptionId = 'pass-store' | 'direct' | 'monthly' | 'pass-check' | SheetPackOptionId;
+export type SheetOptionId = 'pass-store' | 'direct' | 'monthly' | 'event-discount' | 'pass-check' | SheetPackOptionId;
 export type SheetSelection = SheetOptionId | 'monthly-discount';
 export type SheetPaymentMode = 'MEMBERSHIP_PASS' | 'DIRECT_KRW' | 'MOONLIGHT_STONE' | 'SERVICE_PACK';
 export type SheetPackInput = { id: string; label: string; remainingUses: number; available: boolean };
 export type SheetPack = { id: string; label: string; remainingUses: number; usable: boolean };
 export type SheetOption = { id: SheetOptionId; allowed: boolean; enabled: boolean };
 export type SheetDiscount = { quantity: number; discountKRW: number; payableKRW: number };
+export type EventMoonstones = { balance: number; expiresAt: string; discount: SheetDiscount | null };
+export function eventMoonstonesFor(input: {
+  pricing: {featureKey: string; amountKRW: number; membershipCreditCost: number; monthlyExcluded: boolean; monthlyCreditMultiplier: number};
+  wallet: unknown; exchange: unknown; now?: number;
+}): EventMoonstones | null;
 export type SheetModel = {
+  eventMoonstones?: EventMoonstones | null;
   options: SheetOption[]; auto: SheetSelection; discount: SheetDiscount | null; monthlyFull: boolean; monthlyUnknown: boolean;
   passUsable: boolean; packs: SheetPack[];
   native: boolean; ios: boolean; listPriceKRW: number;
 };
 /** 문구 키(catalog.sheet.<key>)와 치환값. amount 는 원 단위 숫자, 나머지는 그대로 넣는다. */
 export type SheetCopyRef = { key: string; vars: Record<string, string | number> };
-export type SheetBenefit = SheetCopyRef & { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount' | 'pack'; amountKRW: number };
+export type SheetBenefit = SheetCopyRef & { kind: 'pass' | 'pass-check' | 'monthly' | 'monthly-discount' | 'event-discount' | 'pack'; amountKRW: number };
 export type SheetQuote = {
   selection: SheetSelection; paymentMode: SheetPaymentMode; allowedPaymentModes: string[]; moonstoneQuantity: number;
   disablePassFirst: boolean; finalKRW: number | null; benefit: SheetBenefit | null; packId?: string;
@@ -34,6 +40,7 @@ export function resolveSheetModel(input: {
   policy: { directOnly?: boolean; passExcluded?: boolean; monthlyExcluded?: boolean; discountAllowed?: boolean };
   eligibility?: { passHasActive?: boolean; passCanUse?: boolean; monthlyCanUse?: boolean; monthlyBalance?: number; monthlyKnown?: boolean } | null;
   packs?: SheetPackInput[] | null;
+  eventMoonstones?: EventMoonstones | null;
   signedIn?: boolean; native?: boolean; ios?: boolean;
 }): SheetModel;
 export function monthlySelectionFor(model: SheetModel): SheetSelection | '';

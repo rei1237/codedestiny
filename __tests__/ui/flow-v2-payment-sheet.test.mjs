@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   RECENT_PAY_METHOD_KEY, SHEET_FAILURE_KEY, executeSheetPlan, planSheetClose, planSheetOpen, planSheetPay,
-  quoteMoonstoneDiscount, quoteSelection, resolvePayMethods, resolveSheetModel, selectionForOption,
+  eventMoonstonesFor, quoteMoonstoneDiscount, quoteSelection, resolvePayMethods, resolveSheetModel, selectionForOption,
   SHEET_PACK_MODE, SHEET_PACK_PREFIX,
 } from '../../app/consultations/[slug]/_flow-v2/payment-sheet-state.mjs';
 import { readFileSync } from 'node:fs';
@@ -237,5 +237,62 @@ test('상태 모듈에는 사용자 문구 리터럴이 없고, 낼 수 있는 �
   for (const locale of ['ko', 'en', 'ja', 'zh-cn', 'zh-tw', 'vi', 'hi', 'es', 'fr', 'de', 'nl', 'ms']) {
     const sheet = JSON.parse(readFileSync(new URL(`../../public/i18n/${locale}/catalog.json`, import.meta.url), 'utf8')).catalog.sheet;
     for (const key of [...keys, 'won', SHEET_FAILURE_KEY]) assert.ok(sheet[key], `${locale} 사전에 catalog.sheet.${key} 없음`);
+  }
+});
+
+const eventPricing = { featureKey: gate.featureKey, amountKRW: 10000, membershipCreditCost: 1000, monthlyExcluded: false, monthlyCreditMultiplier: 1 };
+const eventWallet = { eventStoneBalance: 250, eventStoneExpiresAt: '2027-01-01T00:00:00Z' };
+const eventOffer = { featureKey: gate.featureKey, price: 10000, stoneCost: 1000, maxQuantity: 150, maxDiscountKRW: 1500 };
+const eventInput = {
+  pricing: eventPricing, wallet: eventWallet,
+  exchange: { maxPercent: 20, minimumPrice: 10000, eventConsultations: [eventOffer] },
+  now: Date.parse('2026-12-23T00:00:00Z'),
+};
+const eventBase = {
+  ...base, listPriceKRW: eventOffer.price, membershipCreditCost: eventOffer.stoneCost,
+  eventMoonstones: eventMoonstonesFor(eventInput), eligibility: { monthlyBalance: 300 },
+};
+test('출석 할인을 고를 때만 별도 잔액과 상품 한도가 적용되고 게이트가 실제 결제액을 받는다', () => {
+  const model = resolveSheetModel(eventBase);
+  assert.equal(model.auto, 'monthly-discount');
+  const event = quoteSelection(model, selectionForOption(model, 'event-discount'));
+  assert.equal(event.paymentMode, 'DIRECT_KRW');
+  assert.equal(event.moonstoneQuantity, 150);
+  assert.equal(event.finalKRW, 8500);
+  assert.equal(ko(event.benefit),'출석 할인 −1,500원');
+  assert.equal(ko(event.button),'8,500원 결제하기');
+  assert.equal(planSheetPay({quote:event,methodId:'PAYPAL',gate}).blocked,true);
+  const eventArgs = planSheetPay({ quote:event,methodId:'CARD',gate }).steps.at(-1).args[0];
+  assert.equal(eventArgs.expectedPayableKRW,8500);
+  assert.equal(eventArgs.moonstoneSource,'event');
+  assert.equal(eventArgs.moonstoneQuantity,150);
+  for (const selection of ['monthly-discount','direct','monthly','pass-check']) {
+    const regular = quoteSelection(model,selection);
+    const regularArgs = planSheetPay({ quote:regular,methodId:'CARD',gate:eventArgs }).steps.at(-1).args[0];
+    assert.equal(regularArgs.moonstoneSource,undefined);
+    assert.equal(regularArgs.expectedPayableKRW,undefined);
+    assert.equal(regularArgs.moonstoneQuantity,selection==='monthly-discount'?300:0);
+  }
+});
+test('출석 잔액보다 많이 차감하지 않고, 상품·가격·기한·할인 한도 확인에 실패하면 정가로 넘어가지 않는다', () => {
+  const small=eventMoonstonesFor({...eventInput,wallet:{...eventWallet,eventStoneBalance:50}});
+  assert.equal(small.discount.quantity,50);
+  assert.equal(small.discount.payableKRW,9500);
+  const unknown=[{}, {featureKey:'other'}, {price:12000}, {stoneCost:500},
+    {maxQuantity:201,maxDiscountKRW:2010}, {maxQuantity:120,maxDiscountKRW:1500}];
+  const blocked = [
+    ...unknown.map(change=>({eventMoonstones:eventMoonstonesFor({...eventInput,
+      exchange:{...eventInput.exchange,eventConsultations:Object.keys(change).length?[{...eventOffer,...change}]:[]}})})),
+    {eventMoonstones:eventMoonstonesFor({...eventInput,now:Date.parse(eventWallet.eventStoneExpiresAt)})},
+    {eventMoonstones:eventMoonstonesFor({...eventInput,wallet:{...eventWallet,eventStoneUnavailable:true}})},
+    {native:true},{signedIn:false},{policy:{...eventBase.policy,monthlyExcluded:true}},
+    {eligibility:{monthlyKnown:false}},
+  ];
+  for(const input of blocked) {
+    const model=resolveSheetModel({...eventBase,...input});
+    assert.equal(selectionForOption(model,'event-discount'),'');
+    const stale=quoteSelection(model,'event-discount');
+    assert.equal(stale.blocked,true);
+    assert.deepEqual(planSheetPay({quote:stale,methodId:'CARD',gate}).steps,[]);
   }
 });
