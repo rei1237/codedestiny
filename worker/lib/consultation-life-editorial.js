@@ -25,7 +25,7 @@ export const CONSULTATION_SERVICE_SCOPES = Object.freeze({
   'neo-education':'learning','fortune-chat-question':'life','tarot-oracle':'symbolic','love-tarot':'relationship',
   mindscan:'relationship',dream:'symbolic','yoga-guru':'practice','saju-compat-basic':'relationship',
   'pet-saju-ai':'care','geomancy-oracle':'symbolic','animal-totem':'symbolic','guardian-fortune':'life',
-  'toss-native':'life',palm:'life',
+  'toss-native':'life',palm:'life','concept-consult':'life',
 });
 
 /**

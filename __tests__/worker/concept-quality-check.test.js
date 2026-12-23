@@ -1,0 +1,94 @@
+/** @jest-environment node */
+// 컨셉 상담 장 단위 품질 검사 — 분량·근거 인용·입력 모순은 issues, 금지 표현은 결정적 교정. LLM 을 부르지 않는다.
+import { checkConceptChapter, dropBannedConceptSentences, repairBudget } from "../../worker/lib/concept-consult/quality.js";
+
+const chapter = { id: "first", purpose: "첫인상", evidence: ["dayMaster", "dohwa", "tailType"] };
+const evidence = {
+  schema: "concept-evidence-v1", product: "fake-charm",
+  facts: [
+    { id: "dayMaster", label: "일간", value: "갑목", exclusive: ["을목", "병화"] },
+    { id: "dohwa", label: "도화", value: "월지 1" },
+    { id: "wealth", label: "재성", value: "편재" },
+  ],
+  derived: [{ id: "tailType", rule: "fakeTail@1", value: { main: "달빛 꼬리", sub: "바람 꼬리" } }],
+  timing: [],
+  unknown: ["birthTime"],
+};
+const good = [
+  "일간이 갑목이라 처음 만난 자리에서도 곧게 선 나무 같은 인상을 줍니다. 말수가 적어도 자세와 눈빛에서 중심이 느껴져요.",
+  "도화가 월지 1 자리에 있어서 가까운 무리 안에서 먼저 눈길을 받습니다. 그래서 모임이 끝난 뒤 따로 연락이 오는 일이 잦아요.",
+].join("\n\n");
+const check = (body, extra = {}) => checkConceptChapter({ body, chapter, budget: { minChars: 40 }, evidence, ...extra });
+const kinds = (result) => result.issues.map((issue) => issue.kind);
+
+describe("checkConceptChapter", () => {
+  test("분량·근거·모순이 모두 맞으면 통과하고 본문은 그대로다", () => {
+    const result = check(good);
+    expect(result).toEqual({ ok: true, issues: [], body: good });
+  });
+
+  test("장 하한에 못 미치면 length 를 낸다 — 글자 수 세는 함수는 바꿔 끼울 수 있다", () => {
+    const short = check(good, { budget: { minChars: 5000 } });
+    expect(kinds(short)).toEqual(["length"]);
+    expect(short.issues[0].detail).toMatch(/^\d+\/5000$/);
+    expect(check(good, { budget: { minChars: 5000 }, measure: () => 5000 }).ok).toBe(true);
+    expect(check(good, { measure: () => 39 }).issues[0]).toEqual({ kind: "length", detail: "39/40" });
+  });
+
+  test("그 장의 근거를 2개 이상 짚지 않으면 evidence 를 낸다", () => {
+    const one = check("일간이 갑목이라 곧게 선 나무 같은 인상을 줍니다. 말수가 적어도 자세와 눈빛에서 중심이 느껴지고, 그 점이 사람을 편하게 해요.");
+    expect(kinds(one)).toEqual(["evidence"]);
+    expect(one.issues[0].detail).toContain("1/2");
+    // 다른 장의 근거(재성)는 세지 않는다.
+    const other = check("재성이 편재라 돈의 흐름을 빨리 읽습니다. 일간 이야기는 이 사람의 중심을 보여 주고, 그 중심이 첫인상을 만들어요. 그래서 오래 기억됩니다.");
+    expect(kinds(other)).toEqual(["evidence"]);
+    // derived 의 값(유형 이름)도 인용으로 센다. 띄어쓰기는 보지 않는다.
+    const derived = check("달빛꼬리 유형답게 은은하게 스며드는 매력이 있습니다. 도화가 그 매력을 가까운 사람에게 먼저 전하고, 시간이 지날수록 더 깊게 남아요.");
+    expect(derived.ok).toBe(true);
+  });
+
+  test("label 뒤에 exclusive 후보 값이 오면 contradiction 을 낸다", () => {
+    const wrong = check(`${good}\n\n일간이 을목이라 부드럽게 휘는 면도 있습니다.`);
+    expect(kinds(wrong)).toEqual(["contradiction"]);
+    expect(wrong.issues[0].detail).toBe("dayMaster: 일간 을목");
+    // 후보 값이 label 과 떨어져 나오거나 근거와 같은 값이면 모순이 아니다.
+    expect(check(`${good}\n\n을목인 사람과 잘 어울립니다.`).ok).toBe(true);
+  });
+
+  test("면책·유보 문장은 지우고 통과시킨다(교정은 issues 에 넣지 않는다)", () => {
+    const result = check(good.replace("중심이 느껴져요.", "중심이 느껴져요. 이 풀이는 참고용으로만 봐 주세요."));
+    expect(result.ok).toBe(true);
+    expect(result.body).not.toContain("참고용");
+    expect(result.body).toBe(good);
+  });
+
+  test("글자 수 언급과 불행 단정 예언은 문장째 지운다", () => {
+    const dirty = good
+      .replace("중심이 느껴져요.", "중심이 느껴져요. 이 장은 공백 제외 1,200자 분량으로 썼습니다.")
+      .replace("잦아요.", "잦아요. 이대로 가면 반드시 헤어진다는 점을 기억하세요.");
+    const result = check(dirty);
+    expect(result.ok).toBe(true);
+    expect(result.body).toBe(good);
+    expect(dropBannedConceptSentences("올해는 크게 다친다. 그래도 봄에는 걸음을 늦추면 됩니다.")).toBe("그래도 봄에는 걸음을 늦추면 됩니다.");
+    // 숫자 뒤 "자리" 같은 낱말은 글자 수 언급이 아니다. 금지 문장뿐인 본문은 비우지 않고 그대로 둔다.
+    expect(dropBannedConceptSentences("2027년 자리 이동이 있습니다.")).toBe("2027년 자리 이동이 있습니다.");
+    expect(dropBannedConceptSentences("반드시 헤어진다.")).toBe("반드시 헤어진다.");
+  });
+
+  test("교정으로 줄어든 본문을 기준으로 분량을 잰다", () => {
+    const padded = `${good}\n\n이 풀이는 재미로 보는 것이니 가볍게 참고해 주세요.`;
+    const seen = [];
+    check(padded, { measure: (text) => { seen.push(text); return 999; } });
+    expect(seen).toEqual([good]);
+  });
+});
+
+describe("repairBudget", () => {
+  test("보강 횟수는 장 수의 절반(내림)이다", () => {
+    const chapters = (count) => ({ chapters: Array.from({ length: count }, (_, index) => ({ id: `c${index}` })) });
+    expect(repairBudget(chapters(4))).toBe(2);
+    expect(repairBudget(chapters(7))).toBe(3);
+    expect(repairBudget(chapters(1))).toBe(0);
+    expect(repairBudget({})).toBe(0);
+  });
+});

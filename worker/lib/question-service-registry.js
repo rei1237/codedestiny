@@ -40,5 +40,6 @@ export const QUESTION_SERVICE_REGISTRY=Object.freeze({
   'animal-totem':row(['question'],'question_answer','worker/routes/animal-totem.js','seedAnimalTotemNarrative','1 narrative, 6 JSON fields'),
   'guardian-fortune':row(['concern'],'openingLine (brief); topicAdvice (detail)','worker/lib/guardian-fortune-prompt.js','buildGuardianFortunePrompt','1 report, existing result fields',true),
   'toss-native':row(['input.question','input.userQuestion','input.userPrompt'],'delegated subtype answer owner','worker/toss','shared subtype seed builders','delegated subtype plan'),
+  'concept-consult':excluded('worker/routes/concept-consult.js','question is fixed per product in the concept registry; no free customer text in the report request','tier chapter plan'),
   palm:excluded('worker/lib/palm-vision.js','image-only input; no free question','existing stored vision report'),
 });

@@ -28,7 +28,9 @@ const BEFORE = {
 };
 
 test('v1 to v5 stay byte for byte for every master, locale, service, scope and system', () => {
-  const places = [{}, ...Object.keys(CONSULTATION_SERVICE_SCOPES).map((service) => ({ service })), ...Object.keys(CONSULTATION_LIFE_SCOPES).map((scope) => ({ scope }))];
+  // 고정 해시는 이 값을 잰 뒤에 등록된 서비스를 빼고 잰다. 새 서비스가 늘어도 기존 문구가 그대로인지를 본다.
+  const addedAfterPin = new Set(['concept-consult']);
+  const places = [{}, ...Object.keys(CONSULTATION_SERVICE_SCOPES).filter((service) => !addedAfterPin.has(service)).map((service) => ({ service })), ...Object.keys(CONSULTATION_LIFE_SCOPES).map((scope) => ({ scope }))];
   for (const [version, expected] of Object.entries(BEFORE)) {
     const hash = createHash('sha256');
     for (const master of ['yeoni', 'neo', 'yun', 'musung', 'hanbi', 'yeongnyangi', 'master', 'neutral', 'hanbiLove', 'unknown']) {
