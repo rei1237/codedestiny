@@ -205,7 +205,7 @@ export async function removeLocaleMirrors(dist = DIST) {
 // admin/ 은 2026-09-03 사용자 결정으로 앱에서 제외한다 — 관리자 진입은 웹에서만 한다.
 // 셸의 유일한 진입점(#cdAdminFlowerWrap)은 아래 stripAppOnlyBlocks 가 같은 빌드에서 걷어내므로
 // 앱에 도달 경로가 남지 않는다. 둘 중 하나만 하면 "눌렀는데 404" 가 된다 — 함께 유지할 것.
-const WEB_ONLY_ARTIFACTS = ["_worker.js", "_routes.json", "_headers", "sitemap.xml", "robots.txt", "og", "404", "500", "admin"];
+const WEB_ONLY_ARTIFACTS = ["_worker.js", "_routes.json", "_headers", "sitemap.xml", "robots.txt", "og", "404", "500", "admin", "assets/moonrise"];
 
 async function removeWebOnlyArtifacts() {
   const removed = [];

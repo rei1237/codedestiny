@@ -112,6 +112,13 @@ test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장
     const file = path => readFileSync(new URL('../../public'+path, import.meta.url));
     const original = file(item.image);
     const thumb = variants[item.image] ? file(variants[item.image]) : original;
+    // 현재 웹 홈에서 보여 주는 69개 서비스의 새 축소본과 기존 대체 경로를 함께 검증한다.
+    if (FLOW_V2) {
+      // 3:4 탐색 포스터(957d9bb2ec)는 그 자체가 축소본이라 변형 없이 그대로 보인다.
+      assert.ok(variants[item.image] || item.image.startsWith('/images/posters/'), item.id);
+      assert.ok(thumb.length <= 40000, item.id + ' thumbnail exceeds 40 kB');
+      assert.equal(thumb.toString('ascii', 8, 12), 'WEBP', item.id);
+    }
     for (const bytes of [original,thumb]) {
       const hash = createHash('sha256').update(bytes).digest('hex');
       assert.equal(scenes.get(hash) || item.id, item.id, item.id);
@@ -120,5 +127,22 @@ test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장
     if (['music','novel'].includes(item.id)) {
       assert.equal(item.image, '/feature-details/assets/'+item.id+'-320.webp');
     }
+  }
+});
+
+test('넓은 인물 카드의 고밀도 그림은 같은 화면의 두 배 해상도이고 120kB 이하다', async () => {
+  const { default: sharp } = await import('sharp');
+  const variants = JSON.parse(read('app/components/explore-images.json'));
+  const large = JSON.parse(read('app/components/explore-images-large.json'));
+  assert.ok(Object.keys(large).length > 0);
+  for (const [src, url] of Object.entries(large)) {
+    const small = variants[src];
+    assert.equal(url, small.replace('-320.webp', '-640.webp'));
+    const thumbnail = await sharp(readFileSync(new URL('../../public' + small, import.meta.url))).metadata();
+    const bytes = readFileSync(new URL('../../public' + url, import.meta.url));
+    const card = await sharp(bytes).metadata();
+    assert.deepEqual([thumbnail.width, thumbnail.height], [320, 213], src);
+    assert.deepEqual([card.width, card.height], [640, 426], src);
+    assert.ok(bytes.length <= 120000, src);
   }
 });

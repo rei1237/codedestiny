@@ -162,14 +162,14 @@ test('new ask first chapter binds classifier IDs to category evidence and escape
   ['questionId','answer','reason','timing','action','factIds','timingIds','evidenceStatus','review']);
  assert.equal(guide.version,'ask-first-chapter-v3');
  assert.match(rules.askPeriodContract,/월요일~일요일/);assert.match(rules.askPeriodContract,/유년사화/);assert.match(rules.askPeriodContract,/능범기간/);
- assert.match(rules.askEvidenceContract,/질문에 대한 답을 먼저/);assert.match(rules.answerLength,/review는/);
+ assert.match(rules.askEvidenceContract,/질문에 대한 답을 먼저/); assert.match(rules.askEvidenceContract,/월운\(monthlyLuck\) 근거가 없으면 계약·이사·연락·고백 같은 일의 달을 특정하지 않/);assert.match(rules.askEvidenceContract,/birth_time_known이 false이면 시주/);assert.match(rules.answerLength,/review는/);
  const periodTokens=prompt.maxOutputTokens;
  // A stored consultation from before the resolver keeps the v2 contract, schema and budget unchanged.
  const {resolver:_r,...legacyPeriod}=c.period;
  await provider.generateChapter({chapter,analysis:{...analysis,consultation:{...c,period:legacyPeriod}},previous:[],ask:{analysis:classification,evidence:packet}});
  const legacy=JSON.parse(prompt.domainRules);
  assert.equal(legacy.askFirstChapter.version,'ask-first-chapter-v2');assert.equal(legacy.askPeriodContract,undefined);
- assert.doesNotMatch(legacy.askEvidenceContract,/영냥이 상담 원칙/);
+ assert.doesNotMatch(legacy.askEvidenceContract,/영냥이 상담 원칙/); assert.doesNotMatch(legacy.askEvidenceContract,/answerGuide/);
  assert.deepEqual(prompt.outputSchema.properties.questionAnswers.items.required,
   ['questionId','answer','reason','timing','action','factIds','timingIds','evidenceStatus']);
  assert.ok(periodTokens>=prompt.maxOutputTokens);
