@@ -6,8 +6,9 @@
 // STEP 4: 비로그인이면 CTA 가 초안을 30분 맡기고(URL 엔 ?lw=<토큰>만) 로그인 시트를 연다. 로그인 뒤 이 화면으로
 // 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import MasterInputGuide from '@/app/components/MasterInputGuide';
+import ReviewProof from '@/app/components/ReviewProof';
+import CutReader from '@/app/components/webtoon/CutReader';
 import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
 import type { ProductGuide } from './product-guide';
 import koCatalog from '@/public/i18n/ko/catalog.json';
@@ -201,7 +202,9 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       <a href={item.narrator === 'yeongnyangi' ? '/yeongnyangi/library/' : '/records/'}>보관함</a>
     </nav>
     <header className={styles.header}>
-      {guide.image && <Image className={styles.cover} src={guide.image} unoptimized alt="" width={120} height={120} priority/>}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {guide.image && <img className={styles.cover} src={guide.image} srcSet={guide.imageSrcSet} sizes={guide.imageSrcSet ? '(max-width:560px) 55vw, 290px' : undefined}
+        alt="" width={120} height={120} loading="eager" fetchPriority="high" decoding="async"/>}
       {t(item.worldNameKey) && <p className={styles.world}>{t(item.worldNameKey)}</p>}
       <h1 className={styles.title}>{t(item.titleKey)}</h1>
       {t(item.hookKey) && <p className={styles.hook}>{t(item.hookKey)}</p>}
@@ -211,26 +214,41 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       </ul>}
     </header>
 
+    {/* 상세 순서(stage 4 E): 첫 장면 → 소개 웹툰 → 결과 예시 → 받는 것·진행 → 구매 인증 후기 → 깊이·입력·결제(그대로). */}
+    {guide.episode && <section className={styles.story} aria-labelledby="flowv2-story" data-flow-v2-episode={guide.episode.id}>
+      <div className={styles.storyHead}>
+        <h2 id="flowv2-story">{C.storyTitle} <span>{guide.episode.title}</span></h2>
+        <p>{C.storyNote}</p>
+      </div>
+      <CutReader label={guide.episode.title} cuts={guide.episode.cuts} tone="night" eager={0}/>
+    </section>}
+
+    {guide.sample && <section className={styles.card} aria-labelledby="flowv2-sample" data-flow-v2-sample>
+      <h2 id="flowv2-sample" className={styles.blockTitle}>{C.sampleTitle} <span className={styles.badge}>{C.sampleBadge}</span></h2>
+      <figure className={styles.example}>
+        <figcaption>{guide.sample.title}</figcaption>
+        <p>{guide.sample.text}</p>
+        {guide.sample.action && <p>{guide.sample.action}</p>}
+      </figure>
+      <p className={styles.groupLabel}>{C.sampleNote}</p>
+    </section>}
+
     <section className={styles.card} aria-labelledby="flowv2-delivery">
-      <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>
+      {guide.topics?.length ? <>
+        <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.receiveTitle}</h2>
+        <ol className={styles.outline}>{guide.topics.map(topic => <li key={topic}>{topic}</li>)}</ol>
+        <h3 className={styles.blockTitle}>{C.deliveryTitle}</h3>
+      </> : <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>}
       <ul className={styles.summary}>
         <li>{inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
         <li aria-live="polite">{depthLabel} · {won(price)}</li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
-      {guide.topics?.length ? <details className={styles.faq}>
-        <summary>풀이에서 다루는 내용</summary>
-        <ol className={styles.outline}>{guide.topics.map(topic => <li key={topic}>{topic}</li>)}</ol>
-      </details> : null}
-      {guide.sample && <details className={styles.faq}>
-        <summary>결과 예시 읽기</summary>
-        <figure className={styles.example}>
-          <figcaption>예시 · {guide.sample.title}</figcaption>
-          <p>{guide.sample.text}</p>
-          {guide.sample.action && <p>{guide.sample.action}</p>}
-        </figure>
-      </details>}
     </section>
+
+    {/* 구매 인증 후기가 있을 때만 보인다(0건·불러오는 중·실패는 그리지 않음). */}
+    {guide.reviewProductId && <ReviewProof brand={item.narrator === 'yeongnyangi' ? 'yeongnyangi' : 'ggulggul'} productId={guide.reviewProductId}
+      headingLevel={2} factsFallback={false}/>}
 
     {item.deep && <section className={styles.card} aria-labelledby="flowv2-depth">
       <h2 id="flowv2-depth" className={styles.blockTitle}>{C.depthLegend}</h2>

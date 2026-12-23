@@ -188,6 +188,11 @@ const coreRoutes = [
   { path: "/fortune", changefreq: "daily", priority: 0.9, alternates: alternatesFor(localeSiblings("/fortune"), { origin: siteBaseUrl }) },
   { path: "/fortune/prompt-hub", changefreq: "monthly", priority: 0.7 },
   { path: "/oracle/rune", changefreq: "weekly", priority: 0.86 },
+  // 2026-12-23: 꿀꿀 메인 ?action= 으로만 열리던 셋에 app 랜딩을 세워 고유 주소로 등재한다.
+  //   /oracle/juyuk 은 정적 canonical 목록(static-canonical-route-map.mjs)에 이미 있어 여기 다시 적지 않는다.
+  { path: "/oracle/kemet", changefreq: "weekly", priority: 0.86 },
+  { path: "/animal/totem", changefreq: "weekly", priority: 0.86 },
+  { path: "/oracle/geomancy", changefreq: "weekly", priority: 0.86 },
   { path: "/love-secret-ai", changefreq: "monthly", priority: 0.86 },
   { path: "/master-love-codex", changefreq: "monthly", priority: 0.9 },
   { path: "/naming-ai", changefreq: "monthly", priority: 0.86 },

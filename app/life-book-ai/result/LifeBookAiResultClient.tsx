@@ -19,6 +19,7 @@ import { FAILURE_COPY, reasonCopy } from "../lifeBookCopy";
 import { readLifeBookRetryOffer, requestLifeBookRefund, requestLifeBookRetry, type LifeBookRetryOffer } from "../lifeBookApi";
 import { useTypewriter } from "./useTypewriter";
 import BookOpenCover from "./_components/BookOpenCover";
+import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 import ResultActionDock from "./_components/ResultActionDock";
 import ResultNextSteps, { profileDraftFromBirthInfo } from "@/components/fortune/ResultNextSteps";
 import { GENERATION_TIME_VARIES } from "@/components/fortune/GenerationProgress";
@@ -2000,6 +2001,7 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
             </dl>
             </div>
           </header>
+          {result?.status === "completed" && <MasterKeyCut master="yun" tone="night" locale={getCurrentLoadingLocale()} />}
 
           {FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && !exportExpand && (
             <ChapterReaderDock

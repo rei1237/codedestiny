@@ -1,5 +1,6 @@
 "use client";
 import MasterInputGuide from '@/app/components/MasterInputGuide';
+import MasterKeyCut from '@/app/components/webtoon/MasterKeyCut';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -1612,6 +1613,7 @@ export default function ZiweiAiPage({paymentSurface="web",ProfilePicker,TossPric
                     className="musungCoverStage"
                   />
                 </section>
+                {musungCompleted && <MasterKeyCut master="musung" tone="night" locale={getCurrentLoadingLocale()} />}
 
                 {planV2 && readingSections.length > 1 && (
                   <nav className="zwToc" aria-label="상담 차례">

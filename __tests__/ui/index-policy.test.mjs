@@ -27,7 +27,7 @@ const SITE_SEO_NOINDEX_PREFIXES_BEFORE = [
   "/login", "/signup", "/profile", "/payment", "/payments", "/checkout", "/success", "/fail", "/debug", "/test",
   "/dev-status", "/me", "/my", "/points", "/account/delete", "/premium-unlock", "/result", "/results",
   "/report/progress", "/diary", "/animal/physio", "/maya", "/oracle/royal-tea", "/oracle/sikojen-povailu",
-  "/palm-reading", "/pdf", "/premium", "/premium-reports", "/oracle/juyuk", "/oracle/hwatu", "/blog",
+  "/palm-reading", "/pdf", "/premium", "/premium-reports", "/oracle/hwatu", "/blog",
   "/fortune/sikojen-povailu", "/guides/category",
 ];
 
@@ -45,7 +45,7 @@ const SITEMAP_NOINDEX_PREFIXES_BEFORE = [
   "/saju/compatibility/premium", // 2026-11-20
   "/neo-operation-room/strategy-books", "/records", "/business/api/dashboard", "/consultations", "/animal/physio", "/diary", "/maya",
   "/oracle/royal-tea", "/oracle/sikojen-povailu", "/palm-reading", "/pdf", "/premium", "/premium-reports",
-  "/oracle/juyuk", "/oracle/hwatu", "/blog", "/fortune/sikojen-povailu", "/guides/category", "/flower",
+  "/oracle/hwatu", "/blog", "/fortune/sikojen-povailu", "/guides/category", "/flower",
 ];
 const SITEMAP_PRIVATE_PATTERNS_BEFORE = [
   /^\/yeoni-beauty(?:\/|$)/,

@@ -16,8 +16,10 @@ import {
   YUN_PERSONA_KO,
   YUN_VEDIC_PERSONA_KO,
   BASIC_FORTUNE_PERSONA_KEYS,
+  getDefaultExpertPersona,
   isKoreanLocale,
 } from "./expert-character-persona-text.js";
+import { masterPersonaTail, masterPresenceLine, withoutCareerClaim } from "../../lib/brand/master-personas.mjs";
 
 export * from "./expert-character-persona-text.js";
 
@@ -45,13 +47,36 @@ export async function resolveExpertPersona(env, key, { locale = "ko" } = {}) {
   return (await PERSONA_RESOLVERS[key](env)) || "";
 }
 
+// 마스터 결(lib/brand/master-personas.mjs, MASTER_PERSONA_V1_<MASTER>, 기본 꺼짐)을 입힐 페르소나 키.
+// 신년운세 네오(neoNewYear)는 해라체 고정(마무리 검사 register:'haera')이라 넣지 않는다 — 존댓말 전환은 별도 작업.
+const PERSONA_KEY_MASTER = Object.freeze({ yun: "yun", yunVedic: "yun", yunLifeBook: "yun", musung: "musung", hanbi: "hanbi", hanbiLove: "hanbi", yeoni: "yeoni", yeoniLove: "yeoni" });
+
+/**
+ * base·persona 에 마스터 결을 입힌다: '- 분위기:' 줄을 마스터 결로 바꾸고 블록을 페르소나 뒤에 붙이며, base 의 지어낸 경력 주장을 걷는다.
+ * 플래그 꺼짐·마지막 기회 호출(finalAttempt)·CMS 오버라이드 페르소나·비한국어·오류면 입력을 그대로 돌려준다.
+ * 🔴 마스터 결의 실패는 생성 실패가 아니다 — 예외를 밖으로 던지지 않는다.
+ */
+export function applyMasterPersona(env, key, { base = "", persona = "", locale = "ko", finalAttempt = false } = {}) {
+  try {
+    const master = PERSONA_KEY_MASTER[key];
+    if (!master || !persona || persona !== getDefaultExpertPersona(key)) return { base, persona };
+    const tail = masterPersonaTail(env, master, { locale, finalAttempt });
+    if (!tail) return { base, persona };
+    const voiced = persona.replace(/^- 분위기: .*$/m, (line) => masterPresenceLine(master, line));
+    return { base: withoutCareerClaim(base), persona: `${voiced}${tail}` };
+  } catch {
+    return { base, persona };
+  }
+}
+
 /**
  * base 시스템 프롬프트 뒤에 캐릭터 페르소나를 붙이고, CONSULTATION_ANSWER_VOICE_V1 이 켜져 있으면
  * 질문 직답 계약과 조언 렌즈를 이어 붙인다. answerVoice 를 주면(저장된 생성 스냅샷 값) 그 값을 따른다.
  */
-export async function appendExpertPersona(env, key, base, { locale = "ko", answerVoice, service, scope, domains } = {}) {
-  const persona = await resolveExpertPersona(env, key, { locale });
-  const withPersona = persona ? `${base}\n\n${persona}` : base;
+export async function appendExpertPersona(env, key, base, { locale = "ko", answerVoice, service, scope, domains, finalAttempt = false } = {}) {
+  const resolved = await resolveExpertPersona(env, key, { locale });
+  const { base: body, persona } = applyMasterPersona(env, key, { base, persona: resolved, locale, finalAttempt });
+  const withPersona = persona ? `${body}\n\n${persona}` : body;
   const voice = answerVoice === undefined ? selectAnswerVoice(env) : answerVoice;
   return appendAnswerVoice(withPersona, voice, { master: key, locale, service, scope, domains });
 }

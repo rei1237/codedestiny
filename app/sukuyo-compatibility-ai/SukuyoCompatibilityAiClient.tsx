@@ -11,6 +11,7 @@ import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure"
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
 import { sukuyoCompatAdviceTopics } from "@/js/recommendations-context.mjs";
 import ReviewRewardBanner from "@/app/components/ReviewRewardBanner";
+import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1202,6 +1203,7 @@ function CompatResultModal({ result, onClose, onDownloadError, basis = null, com
         {result.insight && (
           <SukuyoReveal><InsightSection insight={result.insight} /></SukuyoReveal>
         )}
+        {completed && <MasterKeyCut master="hanbi" tone="night" locale={locale} />}
         <section className={styles.detailDisclosure} aria-label={copy.detailDisclosureAria}>
           <button
             type="button"

@@ -72,11 +72,16 @@ test('부정 표정 그림은 없고 매핑된 그림 파일이 모두 있다', 
   }
 });
 
-test('마스터 웹툰 v2 파일럿(네오)은 플래그 off 가 기본이고 ★컷 그림이 있다', async () => {
+test('마스터 웹툰 v2 다섯 마스터는 2026-12-23 승인으로 켜져 있고 ★컷 그림이 있다', async () => {
   const { MASTER_WEBTOON_V2, MASTER_WEBTOON_KEY_CUTS, isMasterWebtoonEnabled } = await import('../../lib/brand/master-webtoon.mjs');
-  assert.equal(MASTER_WEBTOON_V2.neo, false);
-  assert.equal(isMasterWebtoonEnabled('neo'), false);
-  assert.ok(fs.existsSync(path.join(root, 'public', MASTER_WEBTOON_KEY_CUTS.neo.src)));
+  assert.equal(MASTER_WEBTOON_V2.neo, true);
+  assert.equal(isMasterWebtoonEnabled('neo'), true);
+  assert.equal(isMasterWebtoonEnabled('neo', false), false);
+  assert.equal(isMasterWebtoonEnabled('yeongnyangi'), false);
+  for (const master of ['neo', 'yeoni', 'hanbi', 'yun', 'musung']) {
+    assert.equal(isMasterWebtoonEnabled(master), true, master);
+    assert.ok(fs.existsSync(path.join(root, 'public', MASTER_WEBTOON_KEY_CUTS[master].src)), master);
+  }
 });
 
 test('대사 교정: 이모지·의성어 제거, 금지어 치환, 상대 마음 단정은 거부, 길이 자르기', () => {

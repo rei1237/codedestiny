@@ -166,7 +166,8 @@ test('product guides carry only public examples and matching topics, leaving che
  });
  const mod={exports:{}};
  new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
- const {productGuide}=mod.exports;
+ const {productGuide,FLOW_V2_EPISODES,previewCutNumbers}=mod.exports;
+ const {resolveReviewProductByFeatureKey}=await import('../../worker/lib/review-product-catalog.js');
  const {items}=JSON.parse(readFileSync('lib/marketing/feature-visual-details.generated.json','utf8'));
  const coverOwners=new Map();
  for(const item of listHomeCatalog()){
@@ -175,11 +176,28 @@ test('product guides carry only public examples and matching topics, leaving che
   const digest=createHash('sha256').update(readFileSync('public'+guide.image)).digest('hex');
   assert.ok(!coverOwners.has(digest),item.id+' shares a cover with '+coverOwners.get(digest));
   coverOwners.set(digest,item.id);
-  assert.ok(Object.keys(guide).every(k=>['image','topics','sample'].includes(k)),item.id);
+  assert.ok(Object.keys(guide).every(k=>['image','imageSrcSet','topics','sample','episode','reviewProductId'].includes(k)),item.id);
+  for(const row of (guide.imageSrcSet||'').split(',').filter(Boolean)){const [src,w]=row.trim().split(' ');assert.ok(existsSync('public'+src)&&/^\d+w$/.test(w),item.id+' srcset '+row);}
+  // 후기 상품은 워커 판정과 같아야 한다(값으로 둔 표가 어긋나면 다른 상품 후기를 보여 준다).
+  assert.equal(guide.reviewProductId,resolveReviewProductByFeatureKey(item.legacy.productId)?.productId,item.id+' review product');
+  const episodeId=FLOW_V2_EPISODES[item.id];
+  if(episodeId){
+   assert.equal(guide.episode?.id,episodeId,item.id);
+   const episode=masterEpisodes[episodeId];
+   assert.ok(guide.episode.cuts.length>=4&&guide.episode.cuts.length<=6,item.id+' shows 4-6 cuts');
+   assert.equal(guide.episode.cuts[0].src,episode.cuts[0].src,'starts at the first cut');
+   assert.equal(guide.episode.cuts.at(-1).src,episode.cuts.at(-1).src,'ends at the last cut');
+   for(const cut of guide.episode.cuts)assert.ok(existsSync('public'+cut.src.split('?')[0])&&cut.lines.length,item.id+' '+cut.src);
+  }else assert.equal(guide.episode,undefined,item.id);
+
   const source=Object.values(items).find(entry=>entry.verification==='verified'&&entry.featureKey===item.legacy.productId);
   if(source?.sample)assert.equal(guide.sample?.text,source.sample.text,item.id);
   if(guide.topics)assert.equal(new Set(guide.topics).size,guide.topics.length,item.id);
   if(item.id==='compatibility'||item.id==='tarot-three')assert.equal(guide.topics,undefined,item.id);
   if(item.id==='year-caution')assert.deepEqual(guide.topics,masterEpisodes.heukwol.points.map(p=>p.title));
  }
+ for(const id of Object.keys(FLOW_V2_EPISODES))assert.ok(listHomeCatalog().some(item=>item.id===id),id+' is a home product');
+ assert.deepEqual(previewCutNumbers(10,[1,5,10]),[1,5,7,10]);
+ assert.deepEqual(previewCutNumbers(16,[5,8,12]),[1,5,8,12,16]);
+ assert.deepEqual(previewCutNumbers(12,[2,3,4,5,6,7,8]),[1,2,3,4,5,12]);
 });

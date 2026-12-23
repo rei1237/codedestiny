@@ -48,6 +48,7 @@ import { createGeminiContextCache, deleteGeminiContextCache, pickGeminiKeys } fr
 import { callGeminiJsonWithRetry } from "./structured-consultation.js";
 import { TAROT_CARDS } from "../../lib/tarot/tarot-cards.mjs";
 import { TossError } from "../toss/policy.js";
+import { masterPersonaTail } from "../../lib/brand/master-personas.mjs";
 
 // 초융합 운세는 표준 회당 결제(B유형)다. 가격 정본은 worker/lib/paid-feature-registry.js 이며
 // 300코인(30,000원)이라 이용권 커버는 family 등급만 통과한다(PASS_LIMITS 참고).
@@ -1527,6 +1528,14 @@ export async function generateFusionFortuneWithRealLLM({
     //    수리 호출은 이미 유효한 초안이 있으니 구제하지 않는다(덜 좋은 수리본은 버리면 된다).
     //    장 단위 구제 호출(rescue)도 마지막 기회라 같은 구제를 받는다.
     const finalAttempt = plan2 && !lengthRepair && (rescue || Number(attemptCounts[group.id] || 0) >= attemptLimit);
+    // 마스터 결(MASTER_PERSONA_V1_<MASTER>, 기본 꺼짐) — 그룹 userPrompt 꼬리에만 붙인다(앞머리·시스템 프롬프트는 그대로라 캐시 접두가 유지된다).
+    // 마지막 기회 호출(장 구제·시도 한도)은 옛 프롬프트 그대로다. 네오는 존댓말인 v3 회의에서만 입힌다(v2 네오는 해라체).
+    if (!(rescue || Number(attemptCounts[group.id] || 0) >= attemptLimit)) {
+      try {
+        const { narrator } = fusionGroupNarration(group, context);
+        if (narrator && (narrator !== "neo" || isFusionCouncilV3(context))) groupPrompt.userPrompt += masterPersonaTail(env, narrator, { locale: context?.locale || "ko" });
+      } catch { /* 마스터 결 실패는 생성 실패가 아니다 */ }
+    }
     // Paid requests do not persist why the last attempt failed. A retry that still has no valid draft is
     // almost always a cut-off answer (salvage drops the cut key), so it gets twice the room; the base stays the cost plan.
     const plannedTokens = fusionGroupTokens(group, env, context);

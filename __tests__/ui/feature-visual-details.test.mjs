@@ -14,7 +14,9 @@ const shell = fs.readFileSync('index.html', 'utf8');
 const introductionArt = JSON.parse(fs.readFileSync('lib/marketing/service-introduction-art.json','utf8'));
 // Registry discovery is not editorial publication. Keep this explicit so newly
 // discovered services cannot silently become verified product introductions.
-const inventoryOnlySlugs = ['career-style', 'heukwol', 'love-code', 'neo-consultation', 'points', 'saju-animal', 'saju-compatibility', 'saju-fpti'];
+// 2026-12-23: saju-animal(React 레지스트리, launchRoute /saju-guardian)은 사주 가디언 카드가 고유 주소 /saju-guardian/ 을 얻으면서
+// 같은 목적지로 합쳐졌다 — 목록에서 뺐다.
+const inventoryOnlySlugs = ['career-style', 'heukwol', 'love-code', 'neo-consultation', 'points', 'saju-compatibility', 'saju-fpti'];
 const inventoryOnlyPaidRoutes = {
   '/heukwol/': { slug: 'heukwol', featureKey: 'heukwol-warning-consultation', source: 'app/heukwol/page.tsx' },
   // 2026-11-20: 셸 소개(featureId)는 레거시 회당 궁합 그대로이고, 레지스트리 레코드는 고급 궁합(saju-compat-premium) 진입으로 바뀌었다.

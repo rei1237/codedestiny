@@ -115,6 +115,7 @@ const SLUG_CFG: Record<string, SlugCfg> = {
   "/oracle/hwatu-life": { icon:"🀄", badge:"HWATU LIFE",     tag:"7문항 화투 인생 패 테스트", particles:["🀄","🌸","🍁","🌊","🎴"] },
   "/oracle/sikojen-povailu": { icon:"🐷", badge:"TIN ORACLE", tag:"핀란드 주석 납점 오라클",  particles:["🐷","✦","❄️","🌊","⭐"] },
   "/oracle/royal-tea":  { icon:"🍵", badge:"TEA ORACLE",     tag:"타세오그래피 찻잎 리딩",   particles:["🍵","🌿","✦","☕","🌸"] },
+  "/oracle/geomancy":   { icon:"🪨", badge:"GEOMANCY",       tag:"16형상 흙점 방패 차트",    particles:["🪨","✦","🌙","⭐","✦"] },
 };
 
 /* ═══════════════════════════════════════════
@@ -264,6 +265,8 @@ const SLUG_THEME_OVERRIDE: Partial<Record<string, Partial<Theme>>> = {
 };
 
 /* Action map */
+// 실행 버튼이 /index.html?action → 워커 302 를 거치지 않고 /ggulggul/?action= 으로 바로 가는 랜딩.
+const GGULGGUL_DIRECT_LANDINGS = new Set(["/oracle/kemet", "/oracle/juyuk", "/animal/totem", "/oracle/geomancy"]);
 const ACTION_MAP: Record<string, string> = {
   "/animal/physio":"openPhysiognomyApp", "/animal/mbti":"openMbtiModal",
   "/animal/totem":"openAnimalTotemModal", "/animal/saju-guardian":"openSajuAnimalPage",
@@ -286,6 +289,7 @@ const ACTION_MAP: Record<string, string> = {
   "/oracle/ifa":"openIfaOracle",
   "/oracle/rune":"openRuneOracle",
   "/oracle/royal-tea":"openRoyalTeaOracle",
+  "/oracle/geomancy":"openGeomancyOracle",
   "/yoga-guru":"openYogaGuru",
 };
 
@@ -307,6 +311,8 @@ const PAID_SLUG_META: Record<string, { featureKey: string }> = {
   "/animal/mbti": { featureKey: "mbti-animal-compat" },
   "/oracle/kemet": { featureKey: "openKemetModal" },
   "/oracle/juyuk": { featureKey: "openJuyukModal" },
+  "/animal/totem": { featureKey: "animal-totem-basic" },
+  "/oracle/geomancy": { featureKey: "openGeomancyOracle" },
   "/yoga-guru": { featureKey: "yoga-guru-per-use" },
 };
 
@@ -646,6 +652,10 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
     ? "/ifa-oracle"
     : basePath === "/ziwei/chart"
     ? "/ziwei/chart"
+    // 2026-12-23 고유 주소를 새로 만든 네 랜딩(이집트 신탁·주역 거북점·애니멀 토템·지오맨시)도
+    // 302 를 한 번 덜 거치도록 꿀꿀 메인으로 바로 보낸다. 다른 기능의 경로는 그대로 둔다.
+    : action && GGULGGUL_DIRECT_LANDINGS.has(basePath)
+    ? `/ggulggul/?action=${encodeURIComponent(action)}`
     // 타로 랜딩은 워커의 /index.html?action → /ggulggul/ 302 를 거치지 않고 바로 꿀꿀 메인으로
     // 보낸다(R4-1, 2026-11-21 승인). 다른 기능은 기존 경로를 유지한다.
     : action && basePath.startsWith("/tarot/")
