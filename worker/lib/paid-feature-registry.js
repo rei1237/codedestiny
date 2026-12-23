@@ -238,6 +238,13 @@ const CHAT_QUESTION_PRICES = Object.fromEntries(CHAT_QUESTION_FISH.map(fish => {
   // Retain fortune-chat PASS/MONTHLY policy rather than copying Yeongnyangi rights.
   return [chatQuestionFeatureKey(fish), {cost:amountKRW/100, amountKRW, reason:'연이·네오 질문 상담 · '+name}];
 }));
+// 2026-12-23 개발 등록 · 한 질문 상담(PAYMENT_POLICY.md). 운영 가격·권한을 확정할 때까지 세 등급 모두 판매를 끈다.
+// 장 수와 이어 묻기 횟수의 정본은 worker/yeongnyangi/fortune/ask/one-question.ts 이고, 여기 금액과 다르면 상품 조회가 실패한다.
+const ONE_QUESTION_PRICES = Object.freeze({
+  "yeongnyangi-one-question-core": { saleEnabled: false, cost: 30, amountKRW: 3000, reason: "한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-flow": { saleEnabled: false, cost: 50, amountKRW: 5000, reason: "한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-deep": { saleEnabled: false, cost: 100, amountKRW: 10000, reason: "한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
+});
 // 2026-10-07 사용자 승인: 확인된 정적 저가 상품의 신규 결제는 1,000원. 과거 주문 스냅샷은 유지.
 const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   [NEO_EDUCATION_PRODUCT.key]: { cost: NEO_EDUCATION_SETTINGS.priceKRW / 100, amountKRW: NEO_EDUCATION_SETTINGS.priceKRW, reason: NEO_EDUCATION_PRODUCT.title, saleEnabled: canStartNeoEducationPurchase(), pricingStatus: 'configured' },
@@ -400,6 +407,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   // 전용 "대화권" 재화를 폐지하고 표준 회당 결제로 옮긴 자리다(2026-08-07).
   "fortune-chat-consultation": { cost: 50, amountKRW: 5000, reason: "연이 운명 상담 1회" },
   ...CHAT_QUESTION_PRICES,
+  ...ONE_QUESTION_PRICES,
   // 초융합 운세 — 여섯 체계 6장 + 영역별 8장을 다섯 마스터가 엮는 장편 리딩. 500코인이라 건당 상한
   // (PASS_LIMITS: standard 50 · premium 100 · vvip 200)을 넘어 **family 등급만** 커버한다.
   // family 는 건당 상한이 없고 월 누적 한도(MONTHLY_PASS_LIMITS.family = 5,000코인 = 500,000원)
@@ -717,6 +725,7 @@ const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
   "karma-destiny-ai-consultation",
   "fortune-chat-consultation",
   ...CHAT_QUESTION_FISH.map(chatQuestionFeatureKey),
+  ...Object.keys(ONE_QUESTION_PRICES),
   "fusion-fortune-consultation",
   "ziwei-ai-consultation",
   "ziwei-island-palace-consult",

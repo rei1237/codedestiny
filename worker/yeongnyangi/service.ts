@@ -13,6 +13,7 @@ import {conversationView} from './fortune/ask/conversation';
 import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
+import {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION,oneQuestionManifest} from './fortune/ask/one-question';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
 import {QUESTION_BRANCHES_FLAG,questionBranchesOn} from './fortune/life-consultation-contract';
 import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
@@ -58,7 +59,7 @@ import { connectDb, withMongoRetry } from '../lib/db.js';
 import { getEnv } from '../lib/env.js';
 import { resolveChargeAmountKRW } from '../lib/portone.js';
 import { domains } from './fortune';
-import { getProduct, getChatProduct, resolveStoredProduct, chatTarotKinds } from './payments/catalog';
+import { getProduct, getChatProduct, getOrderProduct, oneQuestionSaleOpen, resolveStoredProduct, chatTarotKinds } from './payments/catalog';
 import { analyze } from './fortune/analysis';
 import { readingManifest, questionFactSelectors } from './fortune/reading-manifest';
 import { withPracticePlan } from './fortune/practice-plan';
@@ -150,7 +151,12 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // Symbolic modes validate native headings against stable section and evidence IDs.
   const attempt=consultationAttempt(body);
   if(persona&&body.questionDecision!==undefined&&!['mackerel','salmon','flounder','tuna'].includes(body.fishId))throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
-  const product=persona?getChatProduct(body.domain,body.questionDecision!==undefined?body.fishId:undefined):getProduct(body.productId);
+  const product=persona?getChatProduct(body.domain,body.questionDecision!==undefined?body.fishId:undefined):getOrderProduct(body.productId);
+  if(product.questionPlan){
+    // 한 질문 상담: 질문 판정이 있는 새 주문만, 결제 등록소가 판매를 연 등급만 받는다.
+    if(body.mode||body.questionDecision===undefined)throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
+    if(!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
+  }
   const amountKRW=checkoutAmountKRW===undefined?product.priceKRW:checkoutAmountKRW;
   if(!Number.isSafeInteger(amountKRW)||amountKRW<=0)throw new FortuneError('PRODUCT_PRICE_UNAVAILABLE',503);
   const decision=body.questionDecision!==undefined&&!body.mode?questionDecision(body.questionDecision):undefined;
@@ -337,12 +343,13 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
 
   if(locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')manifest=allocateConsultationBudget(manifest,product.fishId);
   if(decision){
-    manifest=questionManifest(product.domain,product.fishId as QuestionFish,decision,tarotOrder?.spread,body.question||'',!persona&&!body.mode);
+    manifest=product.questionPlan?oneQuestionManifest(product.domain,product.questionPlan,decision,tarotOrder?.spread,body.question||'')
+      :questionManifest(product.domain,product.fishId as QuestionFish,decision,tarotOrder?.spread,body.question||'',!persona&&!body.mode);
     product.manifestVersion=READING_V6_VERSION;product.chapterCount=manifest.length;
   }
   // New preparation only. The generator and recovery always use the saved
   // manifest, so earlier paid books keep their chapter identities and budgets.
-  const lifePlan=!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
+  const lifePlan=!product.questionPlan&&!spiritInput&&!body.mode&&(Boolean(decision)||product.readingKind!=='single');
   if(lifePlan){
     manifest=lifeConsultationManifest(product,manifest,{branches:locale==='ko'&&questionBranchesOn(getEnv(env,QUESTION_BRANCHES_FLAG),product.fishId),accuracy:lifeAccuracyEnabled(env),chartReading:isChartReadingVoice(selectAnswerVoice(env)),decision,question:body.question||'',compact:Boolean(persona),spread:tarotOrder?.spread});
     product.chapterCount=manifest.length;product.manifestVersion=READING_V6_VERSION;
@@ -408,6 +415,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(locale==='ko'&&!spiritInput&&!body.mode)manifest=withReadingSupplement(manifest);
   // 2.1g: the same books plan paragraphs per section, join a weakness to its help and name the calculated timing (reading-depth.ts).
   if(locale==='ko'&&!spiritInput&&!body.mode)manifest=withReadingDepth(manifest);
+  // 한 질문 상담은 결제한 장 수를 그대로 지킨다. 뒤의 변환이 장을 늘리거나 줄이면 주문을 만들지 않는다.
+  if(product.questionPlan&&manifest.length!==ONE_QUESTION_PLANS[product.questionPlan].chapters)throw new FortuneError('ONE_QUESTION_MANIFEST_MISMATCH',500);
   sealPreparedAnalysis(analysis,v7Timing);
   // 2026-12-17 타고난 성향 먼저: the products switched on in TRAIT_PROFILE_V2 pin their trait lines with the order (fortune/trait-reading.ts).
   // Without a profile the order simply keeps the earlier reading. A spread has no cards yet, so drawTarotSpread fills it in.
@@ -427,7 +436,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
-    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:consultationBudget(product.fishId).followups,...(hasQuestionTier(manifest)?{questionTier:QUESTION_TIER_VERSION}:{}),...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(answerVoice?{answerVoice}:{}),...(inputBudget?{inputBudget}:{}),...(followUpSuggest?{followUpSuggest}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
+    growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:product.questionPlan?ONE_QUESTION_PLANS[product.questionPlan].followups:consultationBudget(product.fishId).followups,...(product.questionPlan?{oneQuestion:{version:ONE_QUESTION_VERSION,plan:product.questionPlan,chapters:ONE_QUESTION_PLANS[product.questionPlan].chapters}}:{}),...(hasQuestionTier(manifest)?{questionTier:QUESTION_TIER_VERSION}:{}),...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(answerVoice?{answerVoice}:{}),...(inputBudget?{inputBudget}:{}),...(followUpSuggest?{followUpSuggest}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
 }
 
 /** Tuna self-review: one rewrite of a chapter whose local audit finds a problem, inside the remaining lease.
