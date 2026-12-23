@@ -136,9 +136,9 @@ function NameStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
   return <>
     <label className={styles.label} htmlFor={inputId}>{t('birth.nameLabel')}</label>
     <input id={inputId} name="name" className={styles.field} maxLength={max} autoComplete="nickname" enterKeyHint="next"
-      placeholder={t('birth.namePlaceholder')} value={String(flow.state.answers.name || '')}
+      placeholder={t('birth.namePlaceholder')} aria-describedby={`${inputId}-hint`} value={String(flow.state.answers.name || '')}
       onChange={(event) => flow.controller.setAnswer(event.target.value.slice(0, max))} onKeyDown={advanceOnEnter(flow)} />
-    <p className={styles.hint}>{t('birth.nameHint')}</p>
+    <p className={styles.hint} id={`${inputId}-hint`}>{t('birth.nameHint')}</p>
   </>;
 }
 
@@ -150,6 +150,7 @@ function DateStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
   const [parts, setParts] = useState<DateParts>(() => splitBirthDate(answer));
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const groupId = useId();
+  const hintId = `${options.idPrefix}-date-hint`;
   const errorId = `${options.idPrefix}-date-error`;
   // 바깥(저장 프로필)에서 답이 바뀌면 칸을 다시 채운다. 입력 중 미완성 칸은 답이 ''라 건드리지 않는다.
   useEffect(() => {
@@ -188,7 +189,8 @@ function DateStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
 
   return <>
     <p className={styles.label} id={groupId}>{t('birth.dateLabel')}</p>
-    <div className={styles.segments} role="group" aria-labelledby={groupId}>
+    {/* 자동으로 칸이 바뀔 때 같은 안내를 반복하지 않도록 묶음에 한 번만 연결한다. */}
+    <div className={styles.segments} role="group" aria-labelledby={groupId} aria-describedby={verdict.invalid ? undefined : hintId}>
       {SEGMENTS.map(({ key, size }, index) => (
         <label key={key} className={styles.segment} data-size={size}>
           <input
@@ -217,7 +219,7 @@ function DateStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
     </div>
     {verdict.invalid
       ? <p className={styles.error} id={errorId} role="alert">{t('birth.dateInvalid')}</p>
-      : <p className={styles.hint}>{t('birth.dateHint')}</p>}
+      : <p className={styles.hint} id={hintId}>{t('birth.dateHint')}</p>}
   </>;
 }
 
@@ -248,16 +250,27 @@ function DateSingleStep({ flow, options, t }: { flow: GuidedFlow; options: Guide
 }
 
 /* ── 태어난 시각: 12지 시진 칩 + 직접 입력 + '시간을 몰라요' ── */
+// 시각을 쓰는 방식은 풀이마다 다르다. 각 서비스의 기존 안내를 사용한다.
+const timeHints: Record<string, string> = {
+  'free-saju': 'freeSaju.guide3Body',
+  astro: 'astro.guide2Body',
+  vedic: 'vedic.guide2Body',
+  sukuyo: 'sukuyo.guide3Body',
+  ziwei: 'ziwei.guide3Body',
+};
+
 function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirthOptions; t: T }) {
   const answer = String(flow.state.answers.time || '');
   const chip = sijinForValue(answer);
   const [text, setText] = useState(() => (chip ? '' : formatBirthTime(answer)));
   const inputId = `${options.idPrefix}-time`;
-  const errorId = `${options.idPrefix}-time-error`;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
+  const sijinHintId = `${inputId}-sijin-hint`;
   const invalid = Boolean(text) && !normalizeBirthTime(text);
   return <>
     <p className={styles.label}>{t('birth.sijinLabel')}</p>
-    <div className={styles.sijin} role="group" aria-label={t('birth.sijinLabel')}>
+    <div className={styles.sijin} role="group" aria-label={t('birth.sijinLabel')} aria-describedby={sijinHintId}>
       {SIJIN.map((item) => (
         <button key={item.key} type="button" className={styles.chip} aria-pressed={chip?.key === item.key}
           onClick={() => { setText(''); flow.controller.setAnswer(chip?.key === item.key ? '' : item.value); }}>
@@ -266,14 +279,16 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
         </button>
       ))}
     </div>
-    <p className={styles.hint}>{t('birth.sijinLateHint')}</p>
+    <p className={styles.hint} id={sijinHintId}>{t('birth.sijinLateHint')}</p>
     <label className={styles.label} htmlFor={inputId}>{t('birth.timeLabel')}</label>
     <input id={inputId} name="time" className={styles.field} type="text" inputMode="numeric" autoComplete="off" enterKeyHint="next"
       maxLength={5} placeholder={t('birth.timePlaceholder')} value={text}
-      aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
+      aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : hintId}
       onChange={(event) => { const masked = maskBirthTimeInput(event.target.value); setText(masked); flow.controller.setAnswer(normalizeBirthTime(masked)); }}
       onKeyDown={advanceOnEnter(flow)} />
-    {invalid ? <p className={styles.error} id={errorId} role="alert">{t('birth.timeInvalid')}</p> : <p className={styles.hint}>{t('birth.timeHint')}</p>}
+    {invalid
+      ? <p className={styles.error} id={errorId} role="alert">{t('birth.timeInvalid')}</p>
+      : <p className={styles.hint} id={hintId}>{t(timeHints[options.idPrefix] ?? 'birth.timeHint')}</p>}
     <button type="button" className={styles.unknown} onClick={() => { setText(''); flow.controller.setAnswer(''); flow.controller.next('cta'); }}>
       {t('birth.timeUnknown')}
     </button>
@@ -309,9 +324,9 @@ function PlaceRecordStep({ flow, options, t }: { flow: GuidedFlow; options: Guid
   return <>
     <label className={styles.label} htmlFor={inputId}>{t('birth.placeLabel')}</label>
     <input id={inputId} name="birth-place" className={styles.field} type="text" maxLength={PLACE_MAX} autoComplete="off" enterKeyHint="next"
-      placeholder={t('birth.placePlaceholder')} value={current.placeText}
+      placeholder={t('birth.placePlaceholder')} aria-describedby={`${inputId}-hint`} value={current.placeText}
       onChange={(event) => flow.controller.setAnswer(placeAnswer(event.target.value.slice(0, PLACE_MAX), null))} onKeyDown={advanceOnEnter(flow)} />
-    <p className={styles.hint}>{t('birth.placeRecordHint')}</p>
+    <p className={styles.hint} id={`${inputId}-hint`}>{t('birth.placeRecordHint')}</p>
     <button type="button" className={styles.unknown} onClick={() => { flow.controller.setAnswer([]); flow.controller.next('cta'); }}>
       {t('birth.placeSkip')}
     </button>

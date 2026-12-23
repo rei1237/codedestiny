@@ -103,10 +103,11 @@ export const SEO_LINK_GROUPS = [
       { href: "/oracle/ifa/", text: "IFA 오라클" },
       { href: "/oracle/royal-tea/", text: "로열 티 오라클" },
       { href: "/oracle/rune/", text: "스톤헨지 룬 오라클" },
-      { href: "/oracle/kemet/", text: "이집트 신탁 케멧 오라클" },
-      { href: "/oracle/geomancy/", text: "지오맨시 흙점" },
-      { href: "/animal/totem/", text: "애니멀 토템 카드 리딩" },
       { href: "/oracle/sikojen-povailu/", text: "핀란드 주석점" },
+      // 2026-12-23: 고유 주소를 새로 단 소개 랜딩 3개. 여기 말고는 들어오는 링크가 없다.
+      { href: "/oracle/kemet/", text: "이집트 케메트 오라클" },
+      { href: "/oracle/geomancy/", text: "지오맨시 흙점" },
+      { href: "/animal/totem/", text: "애니멀 토템" },
       { href: "/guides/", text: "하이밸류 아카이브" },
       // 아래 4개는 2026-08-16 실측에서 사이트맵에 있으면서 내부 링크가 0이던 고아 라우트다.
       // 새 링크는 처음부터 후행 슬래시를 단다(trailingSlash:true 이므로 슬래시가 없으면 308 을 한 번 탄다).

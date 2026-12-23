@@ -208,6 +208,8 @@ test('저장 프로필을 고르면 원본 매핑으로 스토어를 채우고 �
     const v = await mount();
     await v.click(v.byText('동물 찾기 시작'));
     assert.equal(v.heading(), '결과 카드에 어떤 이름을 쓸까요?');
+    const hint = input => input.ownerDocument.getElementById(input.getAttribute('aria-describedby')).textContent;
+    assert.match(hint(v.q('input[name="name"]')), /비워/);
     await v.setValue(v.q('input[name="name"]'), '호랑');
     await v.click(v.byText('다음'));
     assert.equal(v.heading(), '성별을 골라 주세요');
@@ -219,6 +221,9 @@ test('저장 프로필을 고르면 원본 매핑으로 스토어를 채우고 �
     await v.click(v.byText('다음'));
     await v.click(v.byText('음력 윤달')); await v.click(v.byText('다음'));
     assert.equal(v.heading(), '태어난 시각을 아세요?');
+    const timeHint = hint(v.q('input[name="time"]'));
+    assert.match(timeHint, /모르면/);
+    assert.doesNotMatch(timeHint, /시주/, '사주 전용 설명을 다른 기능에 덧붙이지 않는다');
     await v.setValue(v.q('input[name="time"]'), '07:30');
     await v.click(v.byText('다음'));
     assert.equal(v.heading(), '입력한 정보가 맞나요?');

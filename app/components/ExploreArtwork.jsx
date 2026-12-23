@@ -1,6 +1,7 @@
 "use client";
 
 import variants from './explore-images.json';
+import largeCards from './explore-images-large.json';
 
 const mascot = '/images/home/illustrated/yeoni-joy-160.webp';
 
@@ -8,7 +9,14 @@ const mascot = '/images/home/illustrated/yeoni-joy-160.webp';
 // Retry the existing illustration before using a small shared character.
 export default function ExploreArtwork({ src, ...props }) {
   const preferred = variants[src] || src || mascot;
+  // 검색 목록의 52~72px 칸은 작은 파일 하나로 충분하다. 가로 카드만 2배 원화를 쓴다.
+  const large = Number(props.width) >= 320 && largeCards[src];
   function recover(img) {
+    if (large && img.hasAttribute('srcset')) {
+      img.removeAttribute('srcset');
+      img.src = preferred;
+      return;
+    }
     const current = img.getAttribute('src');
     if (current === mascot) {
       img.hidden = true;
@@ -18,6 +26,7 @@ export default function ExploreArtwork({ src, ...props }) {
     img.src = current === preferred && src && src !== preferred ? src : mascot;
   }
   return <img {...props} key={preferred} src={preferred} alt=""
+    srcSet={large ? `${preferred} 1x, ${large} 2x` : undefined}
     ref={img => { if (img?.complete && !img.naturalWidth) recover(img); }}
     onError={event => recover(event.currentTarget)}
     onLoad={event => { event.currentTarget.hidden = false; }}/>;

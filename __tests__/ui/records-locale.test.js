@@ -91,3 +91,86 @@ test('saved chart captions use Japanese without modifying stored chart values',(
  const cards=renderToStaticMarkup(React.createElement(charts.SavedCards,{value:[{orientation:'reversed',name:'Stored card',reading:'Original text'}],variant:'tarot'}));
  assert.ok(cards.includes('逆位置'));assert.ok(cards.includes('Original text'));assert.ok(cards.includes('カード'));
 });
+
+function savedChapters(locale) {
+ return compile('app/records/view/SavedReadingParts.tsx',{
+  '@/lib/i18n/useT':{useLocale:()=>locale}, '@/lib/records/reader-copy':reader,
+  '@/lib/records/copy':{recordsCopy}, '@/lib/records/reading-content':content,
+  '@/components/fortune/AiResultProse':{default:({value})=>React.createElement('p',null,value)},
+  '@/app/insights/_lib/sanitizePublicHtml':{}, '@/app/components/MoonOrnament':{default:()=>null},
+  'lucide-react':{List:()=>null,ChevronDown:()=>null,ChevronRight:()=>null},
+ }).SavedChapters;
+}
+
+test('saved reading links use the following saved title and stop at the last chapter in each locale',()=>{
+ const chapters=['First','Second','Third'].map(title=>({title,body:title+' body'}));
+ const before=JSON.stringify(chapters);
+ for(const locale of ['ko','ja','en']) {
+  const Component=savedChapters(locale);
+  const markup=items=>renderToStaticMarkup(React.createElement(Component,{value:{chapters:items}}));
+  const dom=new JSDOM(markup(chapters));
+  const doc=dom.window.document;
+  const sections=[...doc.querySelectorAll('section')];
+  assert.equal(sections.length,3);
+  for(const [index,section] of sections.entries()){
+   const next=section.querySelector('a');
+   assert.equal(section.querySelector('p').textContent,chapters[index].body);
+   assert.equal(section.querySelector('progress').value,index+1);
+   assert.equal(doc.getElementById(section.getAttribute('aria-labelledby')).textContent,chapters[index].title);
+   assert.equal(section.querySelector('button').getAttribute('aria-controls'),doc.querySelector('details').id);
+   if(index===2) assert.equal(next,null);
+   else {
+    assert.equal(next.getAttribute('href'),'#'+sections[index+1].id);
+    assert.equal(next.querySelector('span').textContent,reader.recordReaderCopy(locale).nextChapter);
+    assert.equal(next.querySelector('strong').textContent,chapters[index+1].title);
+   }
+  }
+  assert.doesNotMatch(markup(chapters.slice(0,2)),/<(?:details|progress|button|a)\b/);
+  dom.window.close();
+ }
+ assert.equal(JSON.stringify(chapters),before);
+});
+
+test('a reader can return to the current contents entry, cancel, or follow a link with focus',t=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.invalid/records/view/'});
+ const {document}=dom.window;
+ const previous={window:globalThis.window,document:globalThis.document,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};
+ t.after(()=>{
+  dom.window.close();
+  for(const [key,value] of Object.entries(previous)){
+   if(value===undefined)delete globalThis[key]; else globalThis[key]=value;
+  }
+ });
+ Object.assign(globalThis,{window:dom.window,document,IS_REACT_ACT_ENVIRONMENT:true});
+ const {createRoot}=require('react-dom/client');
+ const mount=createRoot(document.getElementById('root'));
+ let scrolled;
+ dom.window.HTMLElement.prototype.scrollIntoView=function(){
+  // eslint-disable-next-line @typescript-eslint/no-this-alias
+  scrolled=this;
+ };
+ try {
+  const chapters=Array.from({length:12},(_,i)=>({title:'주제 '+(i+1),body:'내용 '+(i+1)}));
+  React.act(()=>mount.render(React.createElement(savedChapters('ko'),{value:{chapters}})));
+  const menu=document.querySelector('details'), links=menu.querySelectorAll('nav a');
+  const sections=document.querySelectorAll('section');
+  const trigger=sections[9].querySelector('button');
+  React.act(()=>trigger.click());
+  assert.equal(menu.open,true);
+  assert.equal(document.activeElement,links[9]);
+  assert.equal(scrolled,links[9]);
+  assert.equal(menu.querySelector('[aria-current="location"]'),links[9]);
+  React.act(()=>links[9].dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+  assert.equal(menu.open,false);
+  assert.equal(document.activeElement,trigger);
+  React.act(()=>trigger.click());
+  React.act(()=>links[1].click());
+  assert.equal(menu.open,false);
+  assert.equal(document.activeElement,sections[1]);
+  React.act(()=>sections[1].querySelector('a').click());
+  assert.equal(document.activeElement,sections[2]);
+  assert.deepEqual([...menu.querySelectorAll('[aria-current]')],[links[2]]);
+ } finally {
+  React.act(()=>mount.unmount());
+ }
+});
