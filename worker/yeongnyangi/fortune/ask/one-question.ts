@@ -30,10 +30,12 @@ export function oneQuestionManifest(domain:DomainId,plan:OneQuestionPlan,...rest
  const role=(name:string)=>base.filter(chapter=>chapter.layoutRole===name);
  const [nature,habit]=role('foundation'),[why,shift]=role('question'),[answer]=role('answer'),[sequence]=role('synthesis');
  if(!nature||!habit||!why||!shift||!answer||!sequence)throw new Error('ONE_QUESTION_BASE_MISMATCH');
- const direct:Chapter={...answer,sections:answer.sections.map(section=>section.id==='meaning'?{...section,instruction:section.instruction+FIRST_STEP}:section)};
- const evidence=why.sections.find(section=>section.id==='evidence');
+ const answerSections=answer.sections,whySections=why.sections,whyFocus=why.focus,whyChars=why.targetChars;
+ if(!answerSections||!whySections||!whyFocus||!whyChars)throw new Error('ONE_QUESTION_BASE_MISMATCH');
+ const direct:Chapter={...answer,sections:answerSections.map(section=>section.id==='meaning'?{...section,instruction:section.instruction+FIRST_STEP}:section)};
+ const evidence=whySections.find(section=>section.id==='evidence');
  if(!evidence)throw new Error('ONE_QUESTION_BASE_MISMATCH');
- const compare:Chapter={...why,id:'question-detail-6',key:'question-6',title:COMPARE_TITLE,focus:COMPARE_TITLE+why.focus.slice(why.title.length),
-  sections:[{...evidence,id:'compare',title:'두 선택의 차이',instruction:COMPARE,targetChars:split(why.targetChars,.65)},{...evidence,targetChars:split(why.targetChars,.35)}]};
+ const compare:Chapter={...why,id:'question-detail-6',key:'question-6',title:COMPARE_TITLE,focus:COMPARE_TITLE+whyFocus.slice(why.title.length),
+  sections:[{...evidence,id:'compare',title:'두 선택의 차이',instruction:COMPARE,targetChars:split(whyChars,.65)},{...evidence,targetChars:split(whyChars,.35)}]};
  return [nature,why,direct,habit,shift,compare,sequence].slice(0,ONE_QUESTION_PLANS[plan].chapters).map((chapter,ordinal)=>({...chapter,ordinal}));
 }
