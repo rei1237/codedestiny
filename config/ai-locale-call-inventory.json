@@ -1030,6 +1030,16 @@
     ]
   },
   {
+    "file": "worker/routes/neo-consultations.js",
+    "matches": [
+      {
+        "line": 111,
+        "kind": "call",
+        "symbol": "callGeminiText"
+      }
+    ]
+  },
+  {
     "file": "worker/routes/neo-operation-room.js",
     "matches": [
       {
