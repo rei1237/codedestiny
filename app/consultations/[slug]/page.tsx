@@ -31,6 +31,11 @@ import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { productGuide } from './_flow-v2/product-guide';
 import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
+import {listConceptCatalog} from '@/lib/catalog/product-catalog';
+import {getConceptProduct} from '@/lib/concept-consult/registry.mjs';
+import koConcept from '@/public/i18n/ko/concept.json';
+import ConceptProductScreen from './_concept/ConceptProductScreen';
+import {conceptLookup} from './_concept/concept-lookup';
 import homeRegistry from '@/lib/marketing/yehwa-home.generated.json';
 import {catalogEntries} from '@/lib/marketing/explore-catalog.mjs';
 import {pickConsultations} from '@/lib/catalog/consultation-picks.mjs';
@@ -61,9 +66,16 @@ const episodePortraits: Record<string,string> = {
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
 // FLOW_V2 가 켜졌을 때만 홈 카탈로그 상품 화면(/consultations/<catalogId>/)을 함께 만든다. 꺼져 있으면 이야기 슬러그뿐이다.
 const flowV2Item=(slug:string)=>{const item=FLOW_V2?getCatalogItem(slug):null;return item?.homeVisible&&!consultationStories[slug]?item:null;};
-export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[])].map(slug=>({slug}));}
+// 컨셉 상담 화면 스위치(lib/concept-consult/flags.mjs)가 꺼져 있으면 listConceptCatalog() 가 비어 경로가 생기지 않는다.
+const conceptItem=(slug:string)=>(!consultationStories[slug]&&listConceptCatalog().find(item=>item.id===slug))||null;
+export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[]),...listConceptCatalog().map(item=>item.id).filter(id=>!consultationStories[id])].map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
+ if(conceptItem(slug)){
+  // 제목·설명은 상품 정의의 seo 키에서만 나온다. 정의가 indexable 을 켜지 않으면 색인하지 않는다.
+  const {seo}=getConceptProduct(slug) as {seo:{titleKey:string;descriptionKey:string;indexable?:boolean}};
+  return {title:conceptLookup(koConcept,seo.titleKey),description:conceptLookup(koConcept,seo.descriptionKey),...(seo.indexable===true?{}:{robots:{index:false,follow:false}}),alternates:{canonical:toCanonicalUrl(`/consultations/${slug}/`)}};
+ }
  const catalogItem=flowV2Item(slug);
  if(catalogItem){
   const items=(koCatalog as {catalog:{items:Record<string,{title?:string;hook?:string}>}}).catalog.items;
@@ -95,6 +107,7 @@ function publicPreview(sample:string,shown:number,blurred:number[]){
 const consultationPicks=(currentId:string,featureKey='')=>pickConsultations(catalogEntries(homeRegistry,koCatalog),{currentId,featureKey});
 
 export default async function ConsultationStory({params}:Props){
+ if(conceptItem((await params).slug))return <ConceptProductScreen productId={(await params).slug}/>;
  const catalogItem=flowV2Item((await params).slug);
  if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)} picks={consultationPicks(catalogItem.id)}/>;
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];

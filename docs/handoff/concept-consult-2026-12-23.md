@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-23
-next: Phase 2 공통 틀(플래그 CONCEPT_CONSULT_V1 OFF, mock 검증)을 마무리하고 Gate 2 완료 보고를 한다. 스테이징 배포·테스트 결제·실LLM 1회는 따로 승인받는다.
+updated: 2026-12-24
+next: 홀림 사주 서버·결제 등록·화면이 main 에 있다(판매 플래그 CONCEPT_CONSULT_V1 OFF, 화면 스위치 CONCEPT_CONSULT_SCREENS=false, 전부 mock). 다음은 사용자 승인 대기 — 스테이징 배포 1회·테스트 결제 1회·실LLM 1회. 그 전에 /api/paid-narrative/intent 404 여부(worker/index.js 라우트 순서)를 풀어야 결제 검수가 된다. 승인 전에는 플래그·스위치를 켜지 않는다. 기록은 02-framework.md 15.6절.
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
@@ -14,10 +14,10 @@ next: Phase 2 공통 틀(플래그 CONCEPT_CONSULT_V1 OFF, mock 검증)을 마�
 
 ## 지금 상태
 
-- 단계: Phase 0·1 완료(토큰 `styles/ds/tokens.css`, 공통 컴포넌트 14종 `app/components/ds/`, 확인 화면 `/dev/ds/`), Phase 2 설계 문서 완료, Gate 2 결정 수령, **Phase 2 구현 중**(상품 0개, 가격 등록 없음).
+- 단계: Phase 0·1 완료, **Phase 2 공통 틀 구현 완료**(커밋 `485d041232`, 플래그 `CONCEPT_CONSULT_V1` 기본 OFF, 상품 0개라 모든 요청 404, 가격 등록 없음). mock 검증만 했다. 구현 기록과 Phase 3 선결 과제는 `02-framework.md` 15절.
 - 산출물: `docs/plans/concept-consult/master-prompt.md`(지시서 원문), `00-audit.md`, `00-audit-evidence/`(섹션 9개 + 키별 원자료), `01-design-system.md`(Phase 1 설계안).
 - 기준 커밋: origin/main `95203061fa`(Phase 0 문서 커밋). 코드 수정 없음.
-- 멈춘 이유: 지시서가 Phase 2 를 설계 문서 승인 뒤 구현하라고 정했다. 가격 등록·이용권 범위·앱 판매·검증 방식(★G2-1~G2-4)은 사용자 답이 있어야 한다.
+- 멈춘 이유: 지시서의 Phase 2 검증 기준(구미호 사주가 스테이징에서 테스트 결제로 끝까지 통과)은 가격·상품 등록과 스테이징 배포·테스트 결제·실LLM 호출이 필요하고, 이는 따로 승인받기로 했다(G2-1·G2-4).
 
 ## 승인 상태
 
@@ -49,5 +49,7 @@ next: Phase 2 공통 틀(플래그 CONCEPT_CONSULT_V1 OFF, mock 검증)을 마�
 - [x] Gate 1 — "전부 추천안으로 진행해"(2026-12-23)
 - [x] Phase 1 구현(토큰·컴포넌트 14종·확인 화면, 새 경로만) + `02-framework.md`
 - [x] Gate 2 — "전부 추천안으로 진행해"(2026-12-23)
-- [ ] Phase 2 구현(플래그 `CONCEPT_CONSULT_V1` OFF) → mock 검증
+- [x] Phase 2 공통 틀 구현(플래그 `CONCEPT_CONSULT_V1` OFF) → mock 검증
+- [ ] Phase 2 검증 기준(스테이징 테스트 결제 완주) — 승인 대기
+- [ ] Phase 3 구미호 사주 — 도화·홍염·월운 근거 추가가 선결(`02-framework.md` 15절)
 - [ ] 이후 Phase 는 지시서 순서와 Gate 0 결정에 따른다

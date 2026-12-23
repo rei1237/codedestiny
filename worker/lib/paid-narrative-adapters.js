@@ -3,7 +3,10 @@
 // feature keys. Pairs not listed here return null and the recovery task skips
 // them (fail-closed), so a new paid narrative product stays browser-only until
 // it is added here with its adapter.
+import { conceptFeatureKey, listConceptProducts } from "../../lib/concept-consult/registry.mjs";
+
 const SERVER_RESUME_PRODUCTS = Object.freeze({
+  conceptConsult: listConceptProducts().map(product => conceptFeatureKey(product.id)),
   expertFollowUp: ["karma-destiny-ai-consultation", "love-secret-ai-consultation"],
   featureQuestionConsultation: ["astrology_ai_prompt_generator", "ziwei_ai_prompt_generator", "sukuyo_ai_prompt_generator", "vedic_ai_prompt_generator"],
   guardianPaidTurn: ["fortune-chat-consultation"],
@@ -40,6 +43,10 @@ export async function loadPaidNarrativeAdapter(env, featureKey, reportType, user
       const route = featureKey === "karma-destiny-ai-consultation"
         ? await import('../routes/karma-destiny-ai.js') : await import('../routes/love-secret-ai.js');
       return route.serverExpertFollowUpAdapter(env);
+    }
+    case "conceptConsult": {
+      const { conceptNarrativeAdapter } = await import("../routes/concept-consult.js");
+      return conceptNarrativeAdapter(env);
     }
     case "featureQuestionConsultation": {
       const { featureQuestionNarrativeAdapter } = await import("./feature-question-delivery.js");

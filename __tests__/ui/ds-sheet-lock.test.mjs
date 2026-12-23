@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lockBodyScroll, scrollLockCount, trapTabTarget } from "../../app/components/ds/Sheet/sheet-lock.mjs";
+import { lockBodyScroll, scrollLockCount, trapTabTarget, hideGlobalNav } from "../../app/components/ds/Sheet/sheet-lock.mjs";
 
 const fakeDocument = (overflow) => ({ body: { style: { overflow } } });
 
@@ -42,4 +42,17 @@ test("Tab 은 양 끝에서만 돌려보내고, 범위 밖 포커스는 안으�
   assert.equal(trapTabTarget(items, "panel", false), "a");
   assert.equal(trapTabTarget(items, "panel", true), "c");
   assert.equal(trapTabTarget([], "panel", false), null);
+});
+
+test("전역 내비 숨김은 마지막 해제에서만 풀린다", () => {
+  const names = new Set();
+  const doc = { body: { classList: { add: (name) => names.add(name), remove: (name) => names.delete(name) } } };
+  const first = hideGlobalNav(doc);
+  const second = hideGlobalNav(doc);
+  assert.equal(names.has("cd-mobile-nav-hidden"), true);
+  first();
+  first();
+  assert.equal(names.has("cd-mobile-nav-hidden"), true);
+  second();
+  assert.equal(names.has("cd-mobile-nav-hidden"), false);
 });

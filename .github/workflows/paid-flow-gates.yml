@@ -511,6 +511,9 @@ on:
       - "worker/routes/dream.js"
       - "worker/routes/yoga-guru.js"
       - "worker/routes/saju-compat-basic.js"
+      - "worker/routes/concept-consult.js"
+      - "worker/lib/concept-consult/**"
+      - "lib/concept-consult/**"
       - "worker/routes/oracle.js"
       - "worker/routes/animal-totem.js"
       # 손금(저장 후 결제)

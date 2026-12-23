@@ -30,6 +30,7 @@
     "compat-saju-compatibility": {"status":"excluded","reason":"판매 종료(registry saleEnabled:false) — 저장 원본 재열람만 유지"},
     "compat-sukuyo-compatibility": {"status":"enforced","narrator":"서한비","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-sukuyo-compat.json"}]},
     "compat-ziwei-compatibility": {"status":"enforced","narrator":"무성","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-ziwei-compat.json"}]},
+    "concept-nine-charm": {"status":"pending","round":"concept-1","note":"홀림 사주(서한비) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
     "cosmic-soul-meditation": {"status":"pending","round":"2.4-6"},
     "daily-fortune-reading": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-today-hub.json"}]},
     "destiny-bias-analyze": {"status":"pending","round":"2.4-6"},

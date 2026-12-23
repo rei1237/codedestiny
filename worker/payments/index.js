@@ -1445,7 +1445,7 @@ const ROUTES = {
         ctx.productId = unitProduct.productId;
         return json(alreadyOwnedSaleClosedBody(unitProduct));
       }
-      const availability = assertFeatureEnabled(unitProduct);
+      const availability = assertFeatureEnabled(unitProduct, env);
       if (!availability.ok) throw paymentError(availability.code, availability.message);
       const product = withChargeAmount(env, unitProduct);
       await (await import('./ggul-delivery.js')).assertGgulDeliveryPrepared(env, { userId, featureKey: product.featureKey, requestId: body.requestId || body.idempotencyKey }, { cardCheckout: true });
@@ -1497,13 +1497,13 @@ const ROUTES = {
       // 🔴 가격 해석은 구 정본(billing-feature-registry) 체인을 그대로 탄다(legacy-pricing.js).
       // 첫 배선은 catalog(resolveProduct)를 썼는데, mode/reportMode/categoryKey 변형 가격을 잃어
       // 해당 기능의 단건 결제가 400(금액 불일치)으로 막히는 라이브 결함이었다(2026-08-12 수정).
-      let listedProduct = preparedProduct || businessCheckoutProduct(body,env) || resolveLegacyProduct(body);
+      let listedProduct = preparedProduct || businessCheckoutProduct(body,env) || resolveLegacyProduct(body, env);
       // 묶음 포함·판매 종료 키: 보유자는 "이미 보유"(주문 키 없음 — 클라이언트는 결제창을 열지 않는다), 미보유자는 금액 대조·PayPal 환율 조회·주문 생성보다 먼저 409.
       if (await guardSaleClosedEntry({ env, ctx, userId, product: listedProduct, body, withDb })) {
         ctx.productId = listedProduct.productId;
         return json(alreadyOwnedSaleClosedBody(listedProduct));
       }
-      const availability = assertFeatureEnabled(listedProduct);
+      const availability = assertFeatureEnabled(listedProduct, env);
       if (!availability.ok) throw paymentError(availability.code, availability.message);
       if (listedProduct.featureKey === 'neo-email-consultation') {
         if (neoPreparation !== true) throw paymentError('INVALID_REQUEST','상담 화면에서 질문과 금액을 확인한 뒤 결제해 주세요.');
@@ -1756,7 +1756,7 @@ const ROUTES = {
     async handle({ request, env, ctx, userId, body, withDb }) {
       const requestId = String(body.requestId || body.purchaseId || "").trim();
       if (!requestId) throw paymentError("IDEMPOTENCY_KEY_REQUIRED", "requestId 가 필요합니다.");
-      const product = resolveLegacyProduct(body);
+      const product = resolveLegacyProduct(body, env);
       // Dedicated consent/child/price binding must exist before any debit.
       if (product.featureKey === 'neo-education-career') throw paymentError('INVALID_REQUEST', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
       ctx.productId = product.productId;
@@ -1901,7 +1901,7 @@ const ROUTES = {
     auth: "required",
     activeUser: true,
     async handle({ request, env, ctx, userId, body, withDb }) {
-      const product = resolveLegacyProduct(body);
+      const product = resolveLegacyProduct(body, env);
       // Dedicated consent/child/price binding must exist before any debit.
       if (product.featureKey === 'neo-education-career') throw paymentError('INVALID_REQUEST', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
       ctx.productId = product.productId;

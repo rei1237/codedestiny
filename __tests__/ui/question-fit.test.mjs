@@ -8,8 +8,8 @@ import {PAID_LLM_DELIVERY_CONTRACT} from '../../worker/lib/consultation-recovery
 import {appendQuestionFit,conceptFit} from '../../worker/lib/question-fit.js';
 import {questionOutlines,questionChecklist} from '../../worker/yeongnyangi/fortune/consultation-layout.ts';
 
-test('all 38 paid services explicitly classify real free input or document exclusion',()=>{
- assert.equal(Object.keys(QUESTION_SERVICE_REGISTRY).length,38);
+test('all 39 paid services explicitly classify real free input or document exclusion',()=>{
+ assert.equal(Object.keys(QUESTION_SERVICE_REGISTRY).length,39);
  assert.deepEqual(Object.keys(QUESTION_SERVICE_REGISTRY).sort(),PAID_LLM_DELIVERY_CONTRACT.map(r=>r.service).sort());
  for(const [service,row] of Object.entries(QUESTION_SERVICE_REGISTRY)){
   assert.ok(row.chapters,service);
