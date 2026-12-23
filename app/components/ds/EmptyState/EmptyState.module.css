@@ -1,0 +1,31 @@
+/* 기준: app/components/account/AccountStateCard. */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cd-space-2);
+  padding: var(--cd-space-8) var(--cd-space-5);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-card);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  font-family: var(--font-body);
+  text-align: center;
+}
+.art { display: flex; justify-content: center; margin-bottom: var(--cd-space-2); }
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--cd-fs-card);
+  font-weight: var(--cd-fw-regular);
+  line-height: var(--cd-lh-tight);
+  word-break: keep-all;
+}
+.description {
+  margin: 0;
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  word-break: keep-all;
+}
+.action { margin-top: var(--cd-space-3); }

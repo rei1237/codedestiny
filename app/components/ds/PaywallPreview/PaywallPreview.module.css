@@ -1,0 +1,40 @@
+/* 기준 구현 없음(가장 가까운 것: ReportLockedPanel). 잠긴 장은 제목과 자물쇠만 보인다. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-4);
+  color: var(--cd-text);
+  font-family: var(--font-body);
+}
+.facts,
+.locked { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.facts { gap: var(--cd-space-2); }
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-1);
+  padding: var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-md);
+  background: var(--cd-surface);
+  box-shadow: var(--cd-shade-1);
+}
+.factTitle { font-size: var(--cd-fs-sm); font-weight: var(--cd-fw-bold); line-height: var(--cd-lh-tight); }
+.factLine { font-size: var(--cd-fs-body); line-height: var(--cd-lh-body); word-break: keep-all; overflow-wrap: anywhere; }
+
+.locked { border: 1px dashed var(--cd-line-strong); border-radius: var(--cd-r-md); background: var(--cd-surface-quiet); }
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: var(--cd-space-2);
+  min-height: 44px;
+  padding: var(--cd-space-2) var(--cd-space-4);
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+  word-break: keep-all;
+}
+.chapter + .chapter { border-top: 1px solid var(--cd-line); }
+.lock { flex: none; }
+.cta { display: flex; flex-direction: column; gap: var(--cd-space-2); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

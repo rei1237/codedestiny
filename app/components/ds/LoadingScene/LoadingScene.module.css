@@ -1,0 +1,75 @@
+/* 기준: components/fortune/GenerationProgress.module.css. 막대는 실제 완성 수가 있을 때만 채운다. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-4);
+  min-width: 0;
+  padding: var(--cd-space-6) var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-section);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-ui);
+  word-break: keep-all;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-regular);
+  line-height: var(--cd-lh-tight);
+}
+.track {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--cd-r-pill);
+  background: var(--cd-line);
+}
+.fill,
+.sweep {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--cd-r-pill);
+  background: var(--cd-primary);
+}
+.fill { transform-origin: left center; }
+/* 움직임을 줄인 환경에서는 옅게 칠한 막대로 둔다 — 일부만 칠하면 진행률처럼 읽힌다. */
+.sweep { opacity: 0.4; }
+.live { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cd-space-2) var(--cd-space-3); }
+.live:empty { display: none; }
+.live p { margin: 0; }
+.count { font-weight: var(--cd-fw-bold); font-variant-numeric: tabular-nums; }
+.slow { color: var(--cd-text-muted); font-size: var(--cd-fs-sm); }
+.steps {
+  display: grid;
+  gap: var(--cd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+}
+.step { display: flex; align-items: baseline; gap: var(--cd-space-2); }
+.step[data-state="done"] { color: var(--cd-text); }
+.step[data-state="current"] { color: var(--cd-text); font-weight: var(--cd-fw-bold); }
+.marker { flex: none; width: 1em; text-align: center; }
+.leave {
+  padding-top: var(--cd-space-4);
+  border-top: 1px solid var(--cd-line);
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+}
+.leave p { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .fill { transition: transform var(--cd-dur-emph) var(--cd-ease-out); }
+  .sweep { width: 40%; opacity: 1; animation: sweep calc(var(--cd-dur-emph) * 4) var(--cd-ease-out) infinite; }
+}
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
