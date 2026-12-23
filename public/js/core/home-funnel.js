@@ -627,8 +627,24 @@
       requestAnimationFrame(tick);
     })();
   }
+  // 펼침 목록의 카드는 <template> 에 두었다가 처음 열 때 넣는다. 셸의 딥링크 러너(__cdFindRouteActionElement)는 보이는 타일이 없으면
+  // 문서 순서상 첫 [data-action] 을 쓰는데, 접힌 목록의 카드가 문서에 있으면 coin·lock 표식이 있는 기존 타일 대신 그 카드를 집었다
+  // (2026-12-23 실측: ?action=openSajuGuardianPage 등 9개). 열기 전 문서는 펼침 목록이 없던 때와 같다.
+  function fillCategoryMore(details) {
+    var cards = details && details.querySelector('template[data-cd-cat-more-cards]');
+    if (!cards) return;
+    details.appendChild(document.importNode(cards.content, true));
+    cards.remove();
+  }
+  home.addEventListener('toggle', function (event) {
+    var details = event.target;
+    if (details instanceof Element && details.matches('details.gk-home-cat__more') && details.open) fillCategoryMore(details);
+  }, true);
   function revealCategory(target, details, far) {
-    if (details) details.open = true;
+    if (details) {
+      fillCategoryMore(details);
+      details.open = true;
+    }
     // 먼 섹션(바로가기)은 바로 이동한다: 사이 섹션이 content-visibility:auto 라 부드러운 스크롤이 지나가며 높이가 바뀌어 도착점이 어긋난다
     // (2026-12-23 실측 390px: 목표 섹션이 화면 아래 921px 에 멈춤). 도착 뒤에도 위 섹션이 그려지며 자라므로(960px: 120ms 뒤 53px)
     // 1초 동안 위치가 어긋날 때마다 다시 맞춘다. 사용자가 먼저 스크롤·터치·키를 누르면 그만둔다.
@@ -655,7 +671,10 @@
   });
   if (/^#cdhCatMore-[a-z]+$/.test(location.hash)) {
     var linkedMore = document.getElementById(location.hash.slice(1));
-    if (linkedMore && linkedMore.tagName === 'DETAILS') linkedMore.open = true;
+    if (linkedMore && linkedMore.tagName === 'DETAILS') {
+      fillCategoryMore(linkedMore);
+      linkedMore.open = true;
+    }
   }
   // 모바일 뒤로가기 런타임(js/mobile-backstack-navigation.js)은 같은 문서 해시 이동의 popstate 를 '뒤로가기'로 받아
   // 곧바로 history.back() 한다 — 카테고리 바로가기(<a href="#services/<id>">)를 누르면 해시가 되돌아가 카탈로그가 열리지 않았다

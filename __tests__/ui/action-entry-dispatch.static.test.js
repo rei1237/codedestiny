@@ -208,11 +208,14 @@ test("런타임 타일 탐색은 모바일 컬렉션 가상화로 떼어 둔 카
   assert.match(shell, /collection\.__cdLazyCards = collectionCards\(grid\)/, `${SHELL_REL}: 모바일 가상화가 __cdLazyCards 를 더 이상 채우지 않는다 — 런타임 탐색도 함께 고칠 것`);
 });
 
+// <template> 안의 마크업은 문서에 붙지 않는다(꽃정원 펼침 목록은 처음 열 때 넣는다). 런타임처럼 빼고 읽는다.
+const liveShell = shell.replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, "");
+
 /** 셸 타일의 `data-action` -> 그 타일이 물고 있는 유료 키. 없으면 null. */
 function shellTileFeatureKey(action) {
-  const at = shell.indexOf(`data-action="${action}"`);
+  const at = liveShell.indexOf(`data-action="${action}"`);
   if (at < 0) return null;
-  const window_ = shell.slice(at, at + 700);
+  const window_ = liveShell.slice(at, at + 700);
   const lockKey = /data-tile-lock-key="([^"]+)"/.exec(window_);
   const featureKey = /data-feature-key="([^"]+)"/.exec(window_);
   return (lockKey && lockKey[1]) || (featureKey && featureKey[1]) || null;

@@ -12,7 +12,8 @@ const dashboard = read('js/core/saju/reportDashboard.js');
 const shell = read('index.html');
 const fixture = source.slice(source.indexOf('async function installFixture('), source.indexOf('\nasync function clickTileAndRead('));
 async function install(options, paidMarkup = true) {
-  const paid = shell.match(/<a\b[^>]*data-feature-key="yoga-guru-per-use"[^>]*>[\s\S]*?<\/a>/)?.[0];
+  // <template> 안의 카드는 문서에 붙지 않으므로(querySelector 와 같게) 빼고 찾는다.
+  const paid = shell.replace(/<template\b[^>]*>[\s\S]*?<\/template>/g, "").match(/<a\b[^>]*data-feature-key="yoga-guru-per-use"[^>]*>[\s\S]*?<\/a>/)?.[0];
   assert.ok(paid, 'paid control exists in the production shell');
   const dom = new JSDOM(paidMarkup ? paid : '', { runScripts: 'dangerously', url: 'http://localhost/index.html' });
   dom.window.scrollTo = () => {};
