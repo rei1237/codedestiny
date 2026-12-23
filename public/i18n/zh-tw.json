@@ -2923,6 +2923,26 @@
     },
     "install": {
       "iosNote": "在 iPhone 與部分 App 內建瀏覽器中，可能無法透過按鈕直接加入。請在 Safari 點按分享 →「加入主畫面」。"
+    },
+    "svcName": {
+      "nakshatra-muhurta": "穆胡爾塔擇日",
+      "geomancy-oracle": "土占神諭",
+      "juyuk-turtle": "易經龜占",
+      "dream-psycho-analysis": "精神分析解夢",
+      "kemet-oracle": "埃及神諭",
+      "famous-saju": "名人八字",
+      "animal-totem": "動物圖騰",
+      "palm-reading": "手相",
+      "saju-compatibility": "八字高級合盤",
+      "saju-guardian": "八字守護召喚陣",
+      "neville-meditation": "內維爾冥想練習",
+      "nakshatra-vvip-codex": "納克沙特拉VVIP典籍",
+      "mbti-animal-compat": "MBTI動物合盤",
+      "ifa-oracle": "IFÀ神諭"
+    },
+    "svcLabel": {
+      "chartOpen": "查看命盤",
+      "reading": "閱讀"
     }
   },
   "terms": {

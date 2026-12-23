@@ -2923,6 +2923,26 @@
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."
+    },
+    "svcName": {
+      "nakshatra-muhurta": "Muhurta Date Picker",
+      "geomancy-oracle": "Geomancy Earth Oracle",
+      "juyuk-turtle": "I Ching Turtle Oracle",
+      "dream-psycho-analysis": "Psychoanalytic Dream Reading",
+      "kemet-oracle": "Egyptian Oracle",
+      "famous-saju": "Celebrity Saju",
+      "animal-totem": "Animal Totem",
+      "palm-reading": "Palm Reading",
+      "saju-compatibility": "Advanced Saju Compatibility",
+      "saju-guardian": "Saju Guardian Seal",
+      "neville-meditation": "Neville Meditation Practice",
+      "nakshatra-vvip-codex": "Nakshatra VVIP Codex",
+      "mbti-animal-compat": "MBTI Animal Compatibility",
+      "ifa-oracle": "IFÀ Oracle"
+    },
+    "svcLabel": {
+      "chartOpen": "Chart view",
+      "reading": "Reading"
     }
   },
   "terms": {

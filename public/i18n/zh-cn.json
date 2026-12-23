@@ -2923,6 +2923,26 @@
     },
     "install": {
       "iosNote": "在 iPhone 和部分应用内浏览器中，可能无法通过按钮直接添加。请在 Safari 中点按分享 →“添加到主屏幕”。"
+    },
+    "svcName": {
+      "nakshatra-muhurta": "穆胡尔塔择日",
+      "geomancy-oracle": "土占神谕",
+      "juyuk-turtle": "易经龟占",
+      "dream-psycho-analysis": "精神分析解梦",
+      "kemet-oracle": "埃及神谕",
+      "famous-saju": "名人八字",
+      "animal-totem": "动物图腾",
+      "palm-reading": "手相",
+      "saju-compatibility": "八字高级合盘",
+      "saju-guardian": "八字守护召唤阵",
+      "neville-meditation": "内维尔冥想练习",
+      "nakshatra-vvip-codex": "纳克沙特拉VVIP典籍",
+      "mbti-animal-compat": "MBTI动物合盘",
+      "ifa-oracle": "IFÀ神谕"
+    },
+    "svcLabel": {
+      "chartOpen": "查看命盘",
+      "reading": "阅读"
     }
   },
   "terms": {

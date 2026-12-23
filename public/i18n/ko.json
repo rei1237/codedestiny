@@ -2772,6 +2772,26 @@
     },
     "install": {
       "iosNote": "iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요."
+    },
+    "svcName": {
+      "nakshatra-muhurta": "택일 무후르타",
+      "geomancy-oracle": "지오맨시 흙점",
+      "juyuk-turtle": "주역 거북점",
+      "dream-psycho-analysis": "정신분석 해몽",
+      "kemet-oracle": "이집트 신탁",
+      "famous-saju": "유명인 사주",
+      "animal-totem": "애니멀 토템",
+      "palm-reading": "손금",
+      "saju-compatibility": "사주 고급 궁합",
+      "saju-guardian": "사주 가디언 소환진",
+      "neville-meditation": "네빌 명상 실습",
+      "nakshatra-vvip-codex": "나크샤트라 VVIP 코덱스",
+      "mbti-animal-compat": "MBTI 동물 궁합",
+      "ifa-oracle": "IFÀ 오라클"
+    },
+    "svcLabel": {
+      "chartOpen": "차트 공개",
+      "reading": "읽을거리"
     }
   },
   "footer": {

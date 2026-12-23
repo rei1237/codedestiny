@@ -2923,6 +2923,26 @@
     },
     "install": {
       "iosNote": "iPhoneや一部のアプリ内ブラウザでは、ボタンから直接追加できない場合があります。Safariの共有ボタン → 「ホーム画面に追加」で追加してください。"
+    },
+    "svcName": {
+      "nakshatra-muhurta": "ムフルタ択日",
+      "geomancy-oracle": "ジオマンシー土占い",
+      "juyuk-turtle": "易経亀占い",
+      "dream-psycho-analysis": "精神分析夢占い",
+      "kemet-oracle": "エジプト神託",
+      "famous-saju": "有名人の四柱推命",
+      "animal-totem": "アニマルトーテム",
+      "palm-reading": "手相",
+      "saju-compatibility": "四柱推命の詳しい相性",
+      "saju-guardian": "四柱ガーディアン召喚陣",
+      "neville-meditation": "ネヴィル瞑想の実践",
+      "nakshatra-vvip-codex": "ナクシャトラVVIPコーデックス",
+      "mbti-animal-compat": "MBTI動物相性",
+      "ifa-oracle": "IFÀオラクル"
+    },
+    "svcLabel": {
+      "chartOpen": "命式を表示",
+      "reading": "読みもの"
     }
   },
   "terms": {
