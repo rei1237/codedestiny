@@ -33,14 +33,15 @@
   --cd-lh-ui: 1.5;
   --cd-lh-body: 1.7;
 
-  /* 쌓임 순서 — 지도 무대용 --cd-z-* 0~5 와 이름이 겹치지 않게 layer 를 쓴다. */
+  /* 쌓임 순서 — 지도 무대용 --cd-z-* 0~5 와 이름이 겹치지 않게 layer 를 쓴다.
+     전역 하단 내비(.cd-mnav, z-index 960)가 기준이다: 시트·토스트는 그 위, 붙박이 막대는 그 아래. */
   --cd-layer-base: 0;
   --cd-layer-raised: 1;
   --cd-layer-sticky: 20;
-  --cd-layer-nav: 40;
-  --cd-layer-sheet: 60;
-  --cd-layer-toast: 80;
-  --cd-layer-system: 100;
+  --cd-layer-nav: 960;
+  --cd-layer-sheet: 1000;
+  --cd-layer-toast: 1100;
+  --cd-layer-system: 1200;
 
   /* 시트 뒤 가림막. 테마와 무관하게 어둡다. */
   --cd-scrim: rgba(20, 8, 16, 0.56);

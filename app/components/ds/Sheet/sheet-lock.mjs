@@ -28,6 +28,26 @@ export function lockBodyScroll(doc = document) {
   };
 }
 
+let navHideCount = 0;
+
+/**
+ * 전역 하단 내비를 숨기고(기존 body.cd-mobile-nav-hidden 계약), 되돌리는 함수를 돌려준다.
+ * 화면 하단을 차지하는 막대(ChapterNav)가 내비와 겹치지 않게 한다. 참조 계수라 여럿이 써도 마지막에만 풀린다.
+ * @param {{ body: { classList: { add(name: string): void, remove(name: string): void } } }} [doc]
+ * @returns {() => void}
+ */
+export function hideGlobalNav(doc = document) {
+  if (navHideCount === 0) doc.body.classList.add("cd-mobile-nav-hidden");
+  navHideCount += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    navHideCount -= 1;
+    if (navHideCount === 0) doc.body.classList.remove("cd-mobile-nav-hidden");
+  };
+}
+
 /** @returns {number} 지금 걸려 있는 잠금 수. */
 export function scrollLockCount() {
   return lockCount;
