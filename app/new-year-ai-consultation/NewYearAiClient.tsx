@@ -1,5 +1,6 @@
 "use client";
 import MasterInputGuide from '@/app/components/MasterInputGuide';
+import MasterKeyCut from '@/app/components/webtoon/MasterKeyCut';
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { ExistingOrder } from "@/app/components/purchase-flow/ExistingOrder";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
@@ -2777,6 +2778,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
                   )}
 
                   {index === 0 && <ConsultationIllustration kind="newYear" />}
+                  {index === 0 && <MasterKeyCut master="neo" tone="night" locale={getCurrentLoadingLocale()} />}
                   {/* 분야 카드가 없으면(파싱 실패) 열두 달 흐름은 장 밖에 예전처럼 따로 보인다. */}
                   {index === 0 && !hasDomainCards && monthlyBlock}
                   {/* 분야 카드가 하나도 만들어지지 않은 예외 상황(파싱 실패)에서만 원문 편지를 그대로 보인다 — 결제한 본문을 잃지 않는다. */}
