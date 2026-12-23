@@ -92,6 +92,7 @@
   letter-spacing: .015em;
   word-break: keep-all;
 }
+.caption .sub { font-size: .72em; font-weight: 600; line-height: 1.5; color: #e9e4d6; }
 .timeline {
   gap: 12px;
   color: #bcbbc3;

@@ -11,7 +11,7 @@ import { captionAt, opening, story } from "@/lib/marketing/moonrise-copy.mjs";
 import "@/styles/fonts-yeongnyangi.css";
 import styles from "./moonrise.module.css";
 
-const movie = "/assets/moonrise/moonrise-v1.mp4";
+const movie = "/assets/moonrise/moonrise-v2.mp4";
 const motion = "(prefers-reduced-motion: reduce)";
 
 export function canOpen(own?: HTMLDialogElement) {
@@ -152,7 +152,9 @@ export default function MoonrisePlayer({ onExit }: { onExit: () => void }) {
           {!showStory && waiting && <span role="status" className={styles.waiting}>{opening.loading}</span>}
         </div>
         <footer>
-          <div className={styles.caption} aria-hidden="true">{!showStory && caption}</div>
+          <div className={styles.caption} aria-hidden="true">
+            {!showStory && caption.split("\n").map((line, index) => <span key={line} className={index ? styles.sub : undefined}>{line}</span>)}
+          </div>
           {!failed && <div ref={progress} className={styles.timeline} aria-hidden="true">
             <span>0:{String(elapsed).padStart(2, "0")}</span>
             <div className={styles.track}><i /></div>
