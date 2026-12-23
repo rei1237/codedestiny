@@ -27,6 +27,7 @@ export const INTENT_PRODUCTS = Object.freeze({
   "tarot-prompt-maker-master": "tarotOracleConsultation",
   "pet-saju-ai-consultation": "petSajuReport",
   "pet-compatibility-ai": "petCompatReport",
+  "concept-nine-charm": "conceptConsult",
   "animal-totem-basic": "animal-totem",
   "animal-totem-deep": "animal-totem",
   "dream-psycho-analysis": "dreamPsychoAnalysis",

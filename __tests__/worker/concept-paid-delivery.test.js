@@ -2,8 +2,8 @@
 import { jest } from '@jest/globals';
 
 // 컨셉 상담 공통 라우트(paid-narrative 엔진) — 실제 LLM·DB·결제·사주 엔진은 쓰지 않는다.
-// 실제 상품은 0개라 가짜 상품을 등록소 모형으로 주입한다.
-let route, docs, provider, mode, accessCalls, products, flag;
+// 틀 자체는 가짜 상품을 등록소 모형으로 주입해 보고, 마지막 테스트만 실제 등록 상품(nine-charm)으로 돈다.
+let route, docs, provider, mode, accessCalls, products, flag, intents, proof, registered;
 const owner = '64b7f2a1c3d4e5f601234567';
 const clone = (value) => structuredClone(value);
 const get = (doc, key) => key.split('.').reduce((value, part) => value?.[part], doc);
@@ -48,7 +48,15 @@ const model = {
     if (doc) patch(doc, update.$set || {});
     return query(doc || null);
   },
-  updateOne: async (filter, update) => { const doc = docs.find((item) => matches(item, filter)); if (doc) patch(doc, update.$set || {}); return { modifiedCount: doc ? 1 : 0 }; },
+  updateOne: async (filter, update, options = {}) => {
+    let doc = docs.find((item) => matches(item, filter));
+    if (!doc && options.upsert) { doc = { ...clone(update.$setOnInsert), _id: `record-${docs.length + 1}` }; docs.push(doc); }
+    if (doc) patch(doc, update.$set || {});
+    return { modifiedCount: doc ? 1 : 0 };
+  },
+  exists: async (filter) => docs.some((doc) => matches(doc, filter)),
+  countDocuments: async (filter) => docs.filter((doc) => matches(doc, filter)).length,
+  deleteOne: async (filter) => { const index = docs.findIndex((doc) => matches(doc, filter)); if (index >= 0) docs.splice(index, 1); return { deletedCount: index >= 0 ? 1 : 0 }; },
 };
 
 const PRODUCT = {
@@ -69,6 +77,7 @@ beforeAll(async () => {
   const models = await import('../../worker/lib/models.js');
   const registry = await import('../../lib/concept-consult/registry.mjs');
   flag = registry.CONCEPT_CONSULT_FLAG;
+  registered = registry.listConceptProducts();
   jest.unstable_mockModule('../../worker/lib/db.js', () => ({ ...db, connectDb: async () => {}, withMongoRetry: async (_env, fn) => fn() }));
   jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ ...auth, requireAuth: async () => ({ userId: owner }) }));
   jest.unstable_mockModule('../../worker/lib/access-control.js', () => ({
@@ -87,7 +96,11 @@ beforeAll(async () => {
     getConceptProduct: (id) => products.find((item) => item.id === id) || null,
     listConceptProducts: () => products,
   }));
+  // 결제 증빙 조회(결제 확인)만 모형이다. 소비·차감은 하지 않는다.
+  jest.unstable_mockModule('../../worker/lib/nakshatra-paid-access.js', () => ({ verifyPerUsePayment: async (_env, query) => ({ ...proof, query }) }));
+  jest.unstable_mockModule('../../worker/lib/paid-result-revocation.js', () => ({ isPaidResultRevoked: async () => false, isStoredPaidResultRevoked: async () => false }));
   ({ handleConceptConsultRoutes: route } = await import('../../worker/routes/concept-consult.js'));
+  intents = await import('../../worker/lib/paid-narrative-intent.js');
 });
 
 const profile = { birthDate: '1990-05-17', birthTime: '08:30', calendarType: 'solar', gender: 'female' };
@@ -109,7 +122,7 @@ const chapterBody = (seed) => Array.from({ length: 14 }, (_, p) => Array.from({ 
 }).join(' ')).join('\n\n');
 
 beforeEach(() => {
-  docs = []; mode = 'pass'; accessCalls = []; products = [PRODUCT];
+  docs = []; mode = 'pass'; accessCalls = []; products = [PRODUCT]; proof = { proven: false };
   provider = jest.fn(async (_env, prompt, options) => {
     expect(options).toMatchObject({ taskType: 'concept-consult', fallbackToWorkersAI: false, responseMimeType: 'application/json', thinkingBudget: 0 });
     expect(prompt).toContain('경금');
@@ -168,4 +181,48 @@ test('같은 requestId 로 두 번 요청해도 한 번만 생성한다', async 
   expect(replay.chapters).toEqual(result.chapters);
   expect(provider).toHaveBeenCalledTimes(4);
   expect(docs).toHaveLength(1);
+});
+
+test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
+  products = registered;
+  expect(products.map((item) => item.id)).toEqual(['nine-charm']);
+  const featureKey = 'concept-nine-charm';
+  const body = original();
+
+  // 플래그 OFF: 결제 전 의도부터 받지 않는다(저장 0건).
+  expect(await intents.registerPaidNarrativeIntent({}, { userId: owner, featureKey, body })).toMatchObject({ status: 400, body: { reason: 'INVALID_INPUT' } });
+  expect(docs).toHaveLength(0);
+
+  // 플래그 ON: 의도가 결제 대기로 저장되고, 결제 증빙이 없으면 승격되지 않는다.
+  expect(await intents.registerPaidNarrativeIntent(on(), { userId: owner, featureKey, body })).toMatchObject({ status: 200, body: { ok: true, registered: true } });
+  expect(docs).toHaveLength(1);
+  expect(docs[0]).toMatchObject({ featureKey, status: 'awaiting_payment' });
+  expect((await intents.promotePaidIntentForPurchase(on(), { userId: owner, featureKey, requestId: body.requestId })).outcome).toBe('unpaid');
+  expect(provider).not.toHaveBeenCalled();
+
+  // 결제 확인(모형 증빙) 뒤에만 실행 기록으로 승격된다.
+  proof = { proven: true, source: 'payment', transactionId: 'paid-tx-1' };
+  expect((await intents.promotePaidIntentForPurchase(on(), { userId: owner, featureKey, requestId: body.requestId })).outcome).toBe('promoted');
+  expect(docs).toHaveLength(1);
+  expect(docs[0]).toMatchObject({ featureKey, reportType: 'conceptConsult', status: 'pending' });
+  const tasks = docs[0].metadata.paidNarrative.tasks;
+  expect(tasks.map((task) => task.id)).toEqual(registered[0].chapters.map((chapter) => chapter.id));
+
+  // 장별 생성(모형 LLM): 그 장의 근거 값을 본문에 짚는다.
+  const values = [...docs[0].metadata.paidNarrative.conceptEvidence.facts, ...docs[0].metadata.paidNarrative.conceptEvidence.timing,
+    ...docs[0].metadata.paidNarrative.conceptEvidence.derived].flatMap((item) => [item.label, typeof item.value === 'string' ? item.value : JSON.stringify(item.value)]).join(' ');
+  provider = jest.fn(async () => ({ ok: true, provider: 'gemini', model: 'gemini-2.5-flash',
+    text: JSON.stringify({ body: `${chapterBody(provider.mock.calls.length)}\n\n${values}` }) }));
+  let response = await post({ resumeResultId: docs[0].executionKey }, on(), 'nine-charm');
+  for (let i = 0; i < 20 && response.status === 202; i += 1) response = await post({ resumeResultId: docs[0].executionKey }, on(), 'nine-charm');
+  expect(response.status).toBe(200);
+  const result = await response.json();
+  expect(result).toMatchObject({ ok: true, status: 'completed', schema: 'concept-result-v1', product: { id: 'nine-charm', tier: 'basic' }, followUps: { limit: 1 } });
+  expect(result.chapters.map((chapter) => chapter.id)).toEqual(tasks.map((task) => task.id));
+  expect(docs[0].metadata.paidNarrative.conceptIssues || {}).toEqual({});
+  expect(provider).toHaveBeenCalledTimes(7);
+  expect(docs).toHaveLength(1);
+  expect(docs[0]).toMatchObject({ status: 'success', featureKey });
+  // 플래그를 끄면 저장된 결과가 있어도 이 라우트는 닫힌다.
+  expect((await post({ resumeResultId: docs[0].executionKey }, {}, 'nine-charm')).status).toBe(404);
 });

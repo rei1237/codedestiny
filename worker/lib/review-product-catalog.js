@@ -436,6 +436,8 @@ export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   "neo-email-consultation",
   // 비공개 주문용. 출시 전에는 공개 후기 모음이나 후기 작성과 연결하지 않는다.
   YEONI_BEAUTY_PRODUCT.key,
+  // 컨셉 상담 첫 상품(홀림 사주). 플래그 CONCEPT_CONSULT_V1 OFF 이고 상품 화면이 아직 없어 후기 수집과 연결하지 않는다. 화면을 열 때 리뷰 상품으로 옮긴다.
+  "concept-nine-charm",
   // 레거시 호환 전용 — Fortune Planner가 이 키를 읽거나 과금하지 않는다(paid-feature-registry.js 주석).
   "sajuDiary",
   // 프로필 카드 추가/수정/삭제라는 UI 조작 과금이라 "상담·리포트 후기" 성격과 맞지 않는다.

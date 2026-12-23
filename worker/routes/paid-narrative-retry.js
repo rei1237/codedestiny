@@ -29,7 +29,7 @@ const TASK_ID = /^[A-Za-z0-9_-]{1,80}$/;
 export const PAID_NARRATIVE_RETRY_FEATURES = Object.freeze(["tarot-prompt-maker", "tarot-prompt-maker-standard", "tarot-prompt-maker-deep",
   "tarot-prompt-maker-master", "tarot-love-relationship", "tarot-mindscan", "dream-psycho-analysis", "yoga-guru-per-use",
   "compat-saju-compatibility", "pet-saju-ai-consultation", "pet-compatibility-ai", "openGeomancyOracle", "geomancy",
-  "animal-totem-basic", "animal-totem-deep", "fortune-chat-consultation"]);
+  "animal-totem-basic", "animal-totem-deep", "fortune-chat-consultation", "concept-nine-charm"]);
 // Only the new pre-checkout admission owns the durable refund proof for these
 // products. Historical question records keep their original refund contract.
 export const PREPARED_QUESTION_RETRY_FEATURES = Object.freeze(['astrology_ai_prompt_generator', 'ziwei_ai_prompt_generator', 'sukuyo_ai_prompt_generator', 'vedic_ai_prompt_generator']);

@@ -389,8 +389,11 @@ export function getBillingFeaturePricing(input = {}) {
   };
 }
 
-export function assertFeatureEnabled(pricing) {
-  if (FEATURE_KEY_PRICE_TABLE[normalizePaidFeatureKey(pricing?.featureKey || pricing?.productId)]?.saleEnabled === false) {
+// saleFlag 가 붙은 가격 행은 그 env 플래그가 "1"·"true"·"on" 인 요청에서만 팔린다. env 를 넘기지 않으면 닫힌다(fail-closed).
+export function assertFeatureEnabled(pricing, env) {
+  const row = FEATURE_KEY_PRICE_TABLE[normalizePaidFeatureKey(pricing?.featureKey || pricing?.productId)];
+  if (row?.saleEnabled === false
+    || (row?.saleFlag && !["1", "true", "on"].includes(String(env?.[row.saleFlag] ?? "").trim().toLowerCase()))) {
     return { ok: false, code: "PRODUCT_SALE_DISABLED", message: "상담을 준비하고 있어요. 아직 결제는 진행되지 않아요." };
   }
   if (!pricing) {

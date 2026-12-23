@@ -363,6 +363,19 @@ export function buildAlternativePaymentRules(reportType, requestBody = {}) {
     ];
   }
 
+  // 컨셉 상담: 가격 행이 등록된 concept-<id> 키만 규칙을 낸다. 미등록 키는 규칙이 없어 ACCESS_POLICY_MISSING 으로 닫힌다.
+  if (reportType === "conceptConsult") {
+    const featureKey = normalizePaidFeatureKey(requestBody?.featureKey);
+    const pricing = /^concept-[a-z][a-z0-9-]*$/.test(featureKey) && Object.hasOwn(FEATURE_KEY_PRICE_TABLE, featureKey) ? FEATURE_KEY_PRICE_TABLE[featureKey] : null;
+    if (!pricing) return [];
+    return [featureKey, "coin-gate-per-use"].map((key) => ({
+      featureKey: key,
+      reason: pricing.reason,
+      minCost: pricing.cost,
+      windowMinutes: 120,
+    }));
+  }
+
   if (reportType === "petCompatReport") {
     return [
       {
@@ -1234,7 +1247,7 @@ export async function requirePremiumReportAccess(env, userId, reportType, reques
     });
   }
 
-  if (["celestialHarmony", "geomancyOracle", "yogaGuruCourse", "sajuCompatBasic", "petSajuReport", "petCompatReport", "destinyCompassDeepReport"].includes(normalizedReportType) && alternativeRules.length) {
+  if (["celestialHarmony", "geomancyOracle", "yogaGuruCourse", "sajuCompatBasic", "petSajuReport", "petCompatReport", "conceptConsult", "destinyCompassDeepReport"].includes(normalizedReportType) && alternativeRules.length) {
     for (let i = 0; i < alternativeRules.length; i += 1) {
       // 창 안의 차감이 이미 다른 요청에 쓰였으면 다음(더 오래된) 차감을 본다 — 최대 5건.
       const tried = [];
