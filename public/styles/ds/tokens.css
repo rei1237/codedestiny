@@ -1,0 +1,119 @@
+/* 디자인 시스템 토큰 (2026-12-23, docs/plans/concept-consult/01-design-system.md).
+   이름은 --cd-* 하나, 값은 테마가 정한다. 연이(:root)·네오 값은 styles/theme-tokens.css 가 들고 있고
+   이 파일은 (1) 새 스케일 이름, (2) 영냥이 밤·앱인토스 테마, (3) 마스터 액센트만 더한다.
+   night·toss 는 html 이 아니라 감싸는 요소에 붙인다. 이 속성을 쓰는 기존 화면은 없다. */
+:root {
+  /* 간격 — 4px 격자. 숫자는 4px 의 배수. 옛 --cd-sp-* 는 이관 전 화면용으로 남는다. */
+  --cd-space-1: 4px;
+  --cd-space-2: 8px;
+  --cd-space-3: 12px;
+  --cd-space-4: 16px;
+  --cd-space-5: 20px;
+  --cd-space-6: 24px;
+  --cd-space-8: 32px;
+  --cd-space-10: 40px;
+  --cd-space-12: 48px;
+  --cd-space-16: 64px;
+
+  /* 글자 크기 — 캡션 하한 12px, 설명 글 하한 14px, 본문·입력 16px. */
+  --cd-fs-caption: 0.75rem;
+  --cd-fs-label: 0.8125rem;
+  --cd-fs-sm: 0.875rem;
+  --cd-fs-body: 1rem;
+  --cd-fs-card: 1.1rem;
+  --cd-fs-section: clamp(1.24rem, 2.6vw, 1.7rem);
+  --cd-fs-display: clamp(1.5rem, 3vw, 2.05rem);
+
+  --cd-fw-regular: 400;
+  --cd-fw-medium: 600;
+  --cd-fw-bold: 700;
+  --cd-fw-heavy: 800;
+
+  --cd-lh-tight: 1.3;
+  --cd-lh-ui: 1.5;
+  --cd-lh-body: 1.7;
+
+  /* 쌓임 순서 — 지도 무대용 --cd-z-* 0~5 와 이름이 겹치지 않게 layer 를 쓴다. */
+  --cd-layer-base: 0;
+  --cd-layer-raised: 1;
+  --cd-layer-sticky: 20;
+  --cd-layer-nav: 40;
+  --cd-layer-sheet: 60;
+  --cd-layer-toast: 80;
+  --cd-layer-system: 100;
+
+  /* 시트 뒤 가림막. 테마와 무관하게 어둡다. */
+  --cd-scrim: rgba(20, 8, 16, 0.56);
+}
+
+/* 영냥이 밤 — app/yeongnyangi/night-tokens.css 의 --yn-* 값을 --cd-* 이름에 싣는다. 포인트는 금색이다. */
+[data-cd-theme="night"] {
+  --cd-bg: #0b1220;
+  --cd-surface: #18263a;
+  --cd-surface-2: #23344b;
+  --cd-surface-quiet: #101b2c;
+  --cd-text: #f3eee5;
+  --cd-text-muted: #bac9da;
+  --cd-accent: #e5c58e;
+  --cd-accent-soft: #665087;
+  --cd-gold: #e5c58e;
+  --cd-border: #52677e;
+  --cd-line: rgba(82, 103, 126, 0.5);
+  --cd-line-strong: #52677e;
+  --cd-primary: #e5c58e;
+  --cd-primary-hover: #f4d9ab;
+  --cd-primary-ink: #0b1220;
+  --cd-cta: #e5c58e;
+  --cd-cta-text: #0b1220;
+  --cd-focus-ring: #e5c58e;
+  --cd-shade-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px -8px rgba(0, 0, 0, 0.45);
+  --cd-shade-2: 0 2px 6px rgba(0, 0, 0, 0.34), 0 12px 26px -12px rgba(0, 0, 0, 0.55);
+  --cd-shade-3: 0 6px 18px -8px rgba(229, 197, 142, 0.36);
+  --cd-btn-h: 52px;
+  --cd-fs-display: clamp(1.7rem, 3.6vw, 3.3rem);
+  --cd-scrim: rgba(4, 8, 16, 0.68);
+  background-color: var(--cd-bg);
+  color: var(--cd-text);
+  color-scheme: dark;
+}
+
+/* 앱인토스 — apps/toss/src/moonlight.css 의 --moon-* 값을 --cd-* 이름에 싣는다. */
+[data-cd-theme="toss"] {
+  --cd-bg: #fcf8f0;
+  --cd-surface: #fffdf9;
+  --cd-surface-2: #fffdf9;
+  --cd-surface-quiet: #fcf8f0;
+  --cd-text: #47364f;
+  --cd-text-muted: #776477;
+  --cd-accent: #4b395c;
+  --cd-accent-soft: #eee1c9;
+  --cd-gold: #947344;
+  --cd-border: #d7bf92;
+  --cd-line: #eee1c9;
+  --cd-line-strong: #d7bf92;
+  --cd-primary: #4b395c;
+  --cd-primary-hover: #4b395c;
+  --cd-primary-ink: #fffdf9;
+  --cd-cta: #4b395c;
+  --cd-cta-text: #fffdf9;
+  --cd-focus-ring: #76539a;
+  --cd-shade-1: 0 1px 2px rgba(71, 54, 79, 0.05), 0 4px 14px -8px rgba(71, 54, 79, 0.1);
+  --cd-shade-2: 0 2px 6px rgba(71, 54, 79, 0.07), 0 12px 26px -12px rgba(71, 54, 79, 0.14);
+  --cd-shade-3: 0 6px 18px -8px rgba(75, 57, 92, 0.32);
+  background-color: var(--cd-bg);
+  color: var(--cd-text);
+  color-scheme: light;
+}
+/* 앱인토스는 상담사에 따라 포인트가 바뀐다(moonlight.css 의 main.adviser-*). */
+[data-cd-theme="toss"][data-cd-master="yeongnyangi"] { --cd-primary: #285a87; --cd-primary-hover: #285a87; --cd-cta: #285a87; --cd-focus-ring: #346ea1; }
+[data-cd-theme="toss"][data-cd-master="yeoni"] { --cd-primary: #914663; --cd-primary-hover: #914663; --cd-cta: #914663; --cd-focus-ring: #a34b70; }
+[data-cd-theme="toss"][data-cd-master="neo"] { --cd-primary: #34455d; --cd-primary-hover: #34455d; --cd-cta: #34455d; --cd-focus-ring: #4e6689; }
+
+/* 마스터 액센트 — 말풍선의 왼쪽 선과 이름표 점에만 쓴다. 글자·버튼·제목에는 쓰지 않는다.
+   서한비·무성은 전용 색이 없어 테마의 금색을 쓴다(2026-12-23 결정). */
+[data-cd-master="yeoni"] { --cd-master-accent: #b31955; }
+[data-cd-master="neo"] { --cd-master-accent: #c4b5fd; }
+[data-cd-master="yun"] { --cd-master-accent: #c8dcff; }
+[data-cd-master="yeongnyangi"] { --cd-master-accent: #e5c58e; }
+[data-cd-master="hanbi"],
+[data-cd-master="musung"] { --cd-master-accent: var(--cd-gold); }

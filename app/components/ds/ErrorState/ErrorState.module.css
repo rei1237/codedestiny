@@ -1,0 +1,41 @@
+/* 기준: app/components/SystemNotice(문구를 갖지 않는 안내 골격). */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cd-space-2);
+  padding: var(--cd-space-8) var(--cd-space-5);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-card);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  font-family: var(--font-body);
+  text-align: center;
+}
+.icon { flex: none; }
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--cd-fs-card);
+  font-weight: var(--cd-fw-regular);
+  line-height: var(--cd-lh-tight);
+  word-break: keep-all;
+}
+.description {
+  margin: 0;
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  word-break: keep-all;
+}
+.refund {
+  margin: var(--cd-space-2) 0 0;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border-radius: var(--cd-r-control);
+  background: var(--cd-surface-quiet);
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-ui);
+  word-break: keep-all;
+}
+.action { margin-top: var(--cd-space-3); }

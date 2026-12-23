@@ -1,0 +1,88 @@
+/* 기준: app/components/Toast.tsx. 종류는 색이 아니라 아이콘 모양(✓ · ! 채움 · i)과 이름으로 구분한다. */
+.viewport {
+  position: fixed;
+  top: calc(var(--cd-space-4) + env(safe-area-inset-top));
+  left: var(--cd-space-4);
+  right: var(--cd-space-4);
+  z-index: var(--cd-layer-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.region {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  width: 100%;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--cd-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 24rem;
+  margin-bottom: var(--cd-space-2);
+  padding: var(--cd-space-1) var(--cd-space-1) var(--cd-space-1) var(--cd-space-4);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-md);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  box-shadow: var(--cd-shade-2);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+  pointer-events: auto;
+}
+.icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+  border-radius: var(--cd-r-pill);
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-heavy);
+  line-height: 1;
+}
+.toast[data-type="error"] .icon { background: var(--cd-text); border-color: var(--cd-text); color: var(--cd-bg); }
+.toast[data-type="info"] .icon { border-radius: var(--cd-r-sm); }
+.message {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--cd-space-2) 0;
+  font-weight: var(--cd-fw-medium);
+  overflow-wrap: anywhere;
+}
+.close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cd-r-control);
+  background: none;
+  color: var(--cd-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-card);
+  line-height: 1;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.close:focus-visible { outline: 2px solid var(--cd-focus-ring); outline-offset: -2px; }
+@media (hover: hover) {
+  .close:hover { color: var(--cd-text); }
+}
+@media (min-width: 768px) {
+  .viewport { align-items: flex-end; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: drop var(--cd-dur-base) var(--cd-ease-out); }
+}
+@keyframes drop { from { opacity: 0; transform: translateY(calc(var(--cd-space-3) * -1)); } }

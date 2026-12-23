@@ -1,0 +1,85 @@
+/* 기준: js/core/shell-sheet.js 의 동작. 모바일은 하단 시트, 768px 이상은 가운데 대화상자. */
+/* 테마 속성만 싣는 껍데기 — 상자를 만들지 않아 테마 블록의 배경이 가림막을 덮지 않는다. */
+.root { display: contents; }
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--cd-layer-sheet);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--cd-scrim);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 88dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--cd-r-section) var(--cd-r-section) 0 0;
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  box-shadow: var(--cd-shade-2);
+  font-family: var(--font-body);
+}
+.panel:focus-visible,
+.close:focus-visible { outline: 2px solid var(--cd-focus-ring); outline-offset: -2px; }
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-3);
+  min-height: 44px;
+  padding: var(--cd-space-3) var(--cd-space-3) var(--cd-space-2) var(--cd-space-5);
+}
+.title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--cd-fs-card);
+  font-weight: var(--cd-fw-regular);
+  line-height: var(--cd-lh-tight);
+  overflow-wrap: anywhere;
+}
+.close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cd-r-control);
+  background: none;
+  color: var(--cd-text);
+  font-family: var(--font-body);
+  font-size: var(--cd-fs-section);
+  line-height: 1;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--cd-space-2) var(--cd-space-5) var(--cd-space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+}
+@media (hover: hover) {
+  .close:hover { background: var(--cd-surface-quiet); }
+}
+@media (min-width: 768px) {
+  .layer { align-items: center; padding: var(--cd-space-6); }
+  .panel { max-height: 100%; padding-bottom: 0; border-radius: var(--cd-r-section); }
+  .sm { max-width: 24rem; }
+  .md { max-width: 35rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .layer { animation: fade var(--cd-dur-base) var(--cd-ease-out); }
+  .panel { animation: rise var(--cd-dur-base) var(--cd-ease-out); }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(var(--cd-space-8)); } }
