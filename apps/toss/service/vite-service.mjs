@@ -320,8 +320,8 @@ export default function serviceCompat(){
      const width=ref.endsWith('-print.webp')?1000:780;
      return sharp(path).resize({width,withoutEnlargement:true}).webp({quality:80}).toBuffer();
     }
-    // Keep the tea room sprite coordinates and every animation frame in the offline archive.
-    if(privateArt&&/^images\/fortune-tea-house\/[^/]+\.webp$/.test(ref)){
+    // Preserve original URLs, sprite coordinates and animation frames in both Toss bundles.
+    if(/^images\/fortune-tea-house\/[^/]+\.webp$/.test(ref)){
      const source=await readFile(path);
      const mobile=await sharp(source,{animated:true}).webp({quality:76,alphaQuality:92}).toBuffer();
      return mobile.length<source.length?mobile:source;

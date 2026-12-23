@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import Image from 'next/image';
 import {refreshAuth,useAuthStore} from '@/app/_lib/auth-store';
 import {fetchPaymentEligibility,readSubscriptionSnapshotForUser,runPaidAccessGate,isMobileAppRuntime,isIosAppRuntime,rememberedPaymentStage,type PaymentEligibility} from '@/app/_lib/billing-client';
@@ -14,6 +14,7 @@ import {defaultCheckoutMethod,passMethodNote,passRemainingCoin,readSavedCheckout
 import {consumeServicePack,quoteServicePack,readPackWallet,ServicePackError,type OwnedServicePack} from '@/app/components/service-packs/service-pack-client';
 import {loginForCurrentPage,resultPath,checkoutPath,type FortuneRecord} from '../yeongnyangi/_lib/api';
 import {openYeongnyangiResultFromResume,YEONGNYANGI_RESULT_RESUME_KIND} from '../yeongnyangi/_lib/result-resume';
+import {useEventMoonstones} from './useEventMoonstones';
 import MoonstoneDiscountBalance from './MoonstoneDiscountBalance';
 import {checkoutFailureStage,checkoutPaymentStageText,resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
@@ -48,20 +49,23 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
  const [benefits,setBenefits]=useState<{owner:string;key:string;loading:boolean;eligibility:PaymentEligibility|null;packs:OwnedServicePack[];error:boolean}>({owner:'',key:'',loading:true,eligibility:null,packs:[],error:false});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [discount,setDiscount]=useState('0');
+ const [usingEvent,setUsingEvent]=useState(false);
  const lock=useRef(false),account=useRef(owner);account.current=owner;
  const feedback=useRef<HTMLParagraphElement>(null);
  useEffect(()=>{if(message&&!busy){feedback.current?.focus({preventScroll:true});feedback.current?.scrollIntoView({block:'center'});}},[message,busy]);
- const pricing=resolveServerFeaturePricing({featureKey:draft.product.cdFeatureKey});
+ const pricing=useMemo(()=>resolveServerFeaturePricing({featureKey:draft.product.cdFeatureKey}),[draft.product.cdFeatureKey]);
  // 표시 전용(D5): 이 상담을 열 수 있는 가장 낮은 꿀단지 이름. 실제 이용 가능 여부는 아래 이용 방법과 서버가 판정한다.
  const passTier=consultationPriceFacts(draft.product.cdFeatureKey)?.passTier;
  const policyHrefs=resolveCheckoutPolicyHrefs('ko');
  // iOS 앱은 Google Play 문구를 쓰지 않고(R2), 결제창이 이용권 카드를 숨기므로 차감 안내도 두지 않는다.
  const native=isMobileAppRuntime(),ios=native&&isIosAppRuntime(),quantity=Number(discount);
+ const eventMoonstones=useEventMoonstones(pricing,owner,signedIn&&!native);
+ const maxQuantity=usingEvent?eventMoonstones?.discount?.quantity||0:pricing?Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost)):0;
  const amount=pricing?pricing.amountKRW-quantity*(pricing.amountKRW/pricing.membershipCreditCost):0;
- const validDiscount=Number.isSafeInteger(quantity)&&quantity>=0&&Number.isSafeInteger(amount)&&amount>=1000;
+ const validDiscount=Number.isSafeInteger(quantity)&&quantity>=0&&quantity<=maxQuantity&&Number.isSafeInteger(amount)&&amount>=1000&&(!usingEvent||quantity>0);
  const buildResume=usePaidResume(YEONGNYANGI_RESULT_RESUME_KIND,args=>openYeongnyangiResultFromResume(args));
  useEffect(()=>{
-  let active=true;setMethod('direct');setDiscount('0');setMessage('');
+  let active=true;setMethod('direct');setDiscount('0');setUsingEvent(false);setMessage('');
   setBenefits({owner,key:draft.product.cdFeatureKey,loading:signedIn,eligibility:null,packs:[],error:false});
   if(!signedIn)return;
   void Promise.allSettled([fetchPaymentEligibility({featureKey:draft.product.cdFeatureKey},{revalidate:true}),readCheckoutPacks()]).then(([eligibility,wallet])=>{
@@ -124,7 +128,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   return ['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?CHECKOUT_CANCELLED_MESSAGE:String(result.error?.message||result.message||'');
  }
  const selectedPack=method.startsWith('pack:')?packs.find(pack=>pack.entitlementId===method.slice(5)):undefined;
- function choose(next:CheckoutMethod){setMethod(next);setMessage('');try{sessionStorage.setItem('yeongnyangi:checkout-method',JSON.stringify({owner,key:draft.product.cdFeatureKey,method:next,at:Date.now()}));}catch{/* Optional display preference. */}}
+ function choose(next:CheckoutMethod){setMethod(next);setDiscount('0');setUsingEvent(false);setMessage('');try{sessionStorage.setItem('yeongnyangi:checkout-method',JSON.stringify({owner,key:draft.product.cdFeatureKey,method:next,at:Date.now()}));}catch{/* Optional display preference. */}}
  const selectedValid=method==='direct'&&validDiscount||method==='pass'&&passUsable||method==='stones'&&stones||Boolean(selectedPack?.available&&selectedPack.remainingUses>0);
  const checking=!auth.authReady||auth.isLoading||signedIn&&(!current||current.loading);
  const deduction=method==='pass'?`${eligible?.pass.label||'꿀단지'} 한도에서 ${won(pricing?.amountKRW||0)} 사용`:method==='stones'?`월정석 ${pricing?.membershipCreditCost.toLocaleString('ko-KR')}개 사용`:selectedPack?`${selectedPack.label} 1회 사용 · 사용 후 ${selectedPack.remainingUses-1}회`:'단건 결제';
@@ -132,6 +136,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   if(lock.current||checking)return;
   if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}
   if(!pricing||!selectedValid||checking)return;
+  if(usingEvent&&!(Date.parse(eventMoonstones?.expiresAt||'')>Date.now())){setMessage('출석 월정석 잔액을 다시 확인해 주세요.');return;}
   if(!draft.ready)return;
   lock.current=true;setBusy(true);setMessage('상담 내용을 준비하고 있어요.');
   const startedOwner=owner;
@@ -154,7 +159,8 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
    const result=await runPaidAccessGate({featureKey:pricing.featureKey,reason:draft.product.name,requestId,cost:pricing.cost,amountKRW:pricing.amountKRW,
     paymentMode:method==='pass'?'MEMBERSHIP_PASS':method==='stones'?'MOONLIGHT_STONE':undefined,
     allowedPaymentModes:method==='pass'?['pass']:method==='stones'?['monthly']:['direct'],
-    membershipCreditCost:pricing.membershipCreditCost,moonstoneQuantity:method==='direct'?quantity:0,disablePassFirst:method!=='pass',resume:buildResume({returnTo})});
+    membershipCreditCost:pricing.membershipCreditCost,moonstoneQuantity:method==='direct'?quantity:0,
+    ...(method==='direct'&&usingEvent?{moonstoneSource:'event',expectedPayableKRW:amount}:{}),disablePassFirst:method!=='pass',resume:buildResume({returnTo})});
    const code=String(result.error?.code||'');
    if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(returnTo);return;}
    if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return;}
@@ -182,7 +188,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     </dl>
     {FLOW_V2?<>
      <div className={styles.action} data-flow-v2-checkout=""><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':'결제 방법과 혜택은 다음 화면에서 확인해요.'}</p><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!pricing)} onClick={()=>{if(!signedIn){(draft.onLogin||loginForCurrentPage)();return;}setSheetOpen(true);}}>{checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':'결제 진행하기'}</button></div>
-     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} libraryHref="/records/?source=yeongnyangi" prepare={prepareSheet} onGateResult={sheetResult}/>}
+     {pricing&&<PaymentSheet open={sheetOpen} onClose={()=>setSheetOpen(false)} productName={draft.product.name} tierName={draft.product.fishName} pricing={pricing} eligibility={eligible||null} eventMoonstones={eventMoonstones} signedIn={signedIn} shopHref={!eligible?.pass.hasActivePass&&shopContext?consultationShopPath(shopContext):undefined} packs={sheetPacks} libraryHref="/records/?source=yeongnyangi" prepare={prepareSheet} onGateResult={sheetResult}/>}
     </>:<>
     <fieldset className={styles.methods} disabled={busy||checking}><legend>이용 방법</legend>
      {checking?<p role="status">보유 이용권과 월정석 확인 중</p>:!signedIn?<p>로그인하면 보유 이용권을 확인할 수 있어요.</p>:<>
@@ -194,7 +200,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
      </>}
      <label className={styles.choice} data-yn-method="direct"><input type="radio" name="yn-method" checked={method==='direct'} onChange={()=>choose('direct')}/><span><strong>단건 결제</strong><small>이번 상담 한 번 · {native?'Google Play에서 금액 확인':won(pricing?.amountKRW||draft.product.priceKRW)}</small></span></label>
      {!checking&&eligible&&!eligible.pass.hasActivePass&&shopContext&&<a className={styles.passShop} href={consultationShopPath(shopContext)} data-yn-pass-shop>꿀단지 보기</a>}
-     {method==='direct'&&!native&&pricing&&!pricing.monthlyExcluded&&pricing.monthlyCreditMultiplier===1&&<details><summary>월정석으로 일부 할인받기</summary><MoonstoneDiscountBalance signedIn={signedIn} userId={owner} maxDiscountStones={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} selected={quantity} onUse={setDiscount}/><label>사용할 월정석<input type="number" min={0} step={1} max={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} value={discount} onChange={event=>setDiscount(event.target.value)}/></label><p>단건 결제 잔액은 1,000원 이상이어야 해요.</p></details>}
+     {method==='direct'&&!native&&pricing&&!pricing.monthlyExcluded&&pricing.monthlyCreditMultiplier===1&&<details><summary>월정석으로 일부 할인받기</summary><MoonstoneDiscountBalance signedIn={signedIn} userId={owner} maxDiscountStones={maxQuantity} selected={quantity} onUse={setDiscount} eventMoonstones={eventMoonstones} usingEvent={usingEvent} onSourceChange={setUsingEvent}/><label>사용할 월정석<input type="number" min={0} step={1} max={maxQuantity} value={discount} onChange={event=>setDiscount(event.target.value)}/></label>{usingEvent?!validDiscount&&<p>1개부터 {maxQuantity.toLocaleString('ko-KR')}개까지 입력해 주세요.</p>:<p>단건 결제 잔액은 1,000원 이상이어야 해요.</p>}</details>}
     </fieldset>
     <div className={styles.action}><p>{checking?'보유 이용권을 확인하고 있어요.':signedIn&&!draft.ready?draft.hint||'상담 정보를 먼저 확인해 주세요.':deduction}</p><div className={styles.total}><span>추가 결제 금액</span><strong>{checking?'확인 중':method==='direct'?(native?'Google Play':validDiscount?won(amount):'수량 확인 필요'):won(0)}</strong></div><button type="button" className={styles.pay} disabled={busy||checking||signedIn&&(!draft.ready||!selectedValid)} onClick={()=>void pay()}>{busy?'상담 준비 중':checking?'이용권 확인 중':!signedIn?'로그인하고 이어가기':method==='direct'?'결제하고 상담 시작하기':'상담 시작하기'}</button></div>
     </>}

@@ -13,6 +13,22 @@ function find(predicate) {
 const requestNode = find(n => ts.isVariableDeclaration(n) && n.name.getText(ast) === 'requestHoneyLetter');
 const canRequest = find(n => ts.isVariableDeclaration(n) && n.name.getText(ast) === 'canRequestHoneyLetter');
 const recoveryEffect = find(n => ts.isCallExpression(n) && n.expression.getText(ast) === 'useEffect' && n.arguments[0].getText(ast).includes('honeyResumeRef.current'));
+test('찻집 보유량은 기존분과 이벤트분을 합치고 기존 기능은 신규분으로 열지 않는다', () => {
+  const exports = {};
+  const source = fs.readFileSync('src/features/fortune-tea-house/lib/honeyDrops.ts', 'utf8');
+  vm.runInNewContext(ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText, { exports });
+  const { normalizeHoneyDropsState, honeyDropBalances, pickHoneyDropMessage } = exports;
+  const mixed = normalizeHoneyDropsState({ balance: 12, legacyBalance: 2, eventBalance: 10, earnedThisResult: true });
+  assert.deepEqual({ ...honeyDropBalances(mixed) }, { legacy: 2, event: 10, total: 12 });
+  assert.equal(mixed.unlocked, false);
+  assert.match(pickHoneyDropMessage(mixed), /이벤트 꿀방울 1개/);
+  const old = normalizeHoneyDropsState({ currentHoneyDrops: 12 });
+  assert.equal(old.unlocked, true);
+  assert.deepEqual({ ...honeyDropBalances(old) }, { legacy: 12, event: 0, total: 12 });
+});
+
 function harness(fetcher) {
   const posts = [];
   const state = {

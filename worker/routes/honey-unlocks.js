@@ -1,4 +1,5 @@
-import { requireUserFromRequest } from '../lib/auth.js';
+import { isMobileAppAuthRequest, requireUserFromRequest } from '../lib/auth.js';
+import { paymentRegion } from '../payments/region-policy.js';
 import { connectDb } from '../lib/db.js';
 import { json, readJson, methodNotAllowed, handleRouteError } from '../lib/http.js';
 import { enforceSensitiveEndpointSecurity } from '../lib/security/index.js';
@@ -13,13 +14,14 @@ import { CREDENTIAL_CACHE_PREFIXES, purgeCredentialCache } from '../lib/credenti
 export async function handleHoneyUnlockRoutes(request, env) {
   const url = new URL(request.url);
   const noStore = { headers: { 'Cache-Control': 'no-store' } };
+  const eventAllowed = !isMobileAppAuthRequest(request) && !paymentRegion(request).paypalOnly;
   try {
     if (url.pathname === '/api/honey/catalog') {
       if (request.method !== 'GET') return methodNotAllowed();
       // 비회원 출석부도 실제 지급 규칙을 보여 주도록 규칙 상수만 공개한다(잔액·출석 여부는 로그인 후 /api/honey/attendance).
       const attendance = { attendanceEvery: HONEY_ATTENDANCE_EVERY, streakEvery: HONEY_STREAK_EVERY, streakBonus: HONEY_STREAK_BONUS, promptCost: PROMPT_HUB_HONEY_COST };
       return json({ ok: true, products: HONEY_UNLOCK_PRODUCTS.filter(item => !isFreeFortuneFeatureKey(item.featureKey)),
-        otherUses: [], attendance, exchange: honeyExchangeCatalog() }, noStore);
+        otherUses: [], attendance, exchange: honeyExchangeCatalog(eventAllowed) }, noStore);
     }
     const isExchange = url.pathname === '/api/honey/exchange';
     if (isExchange && request.method !== 'POST') return methodNotAllowed();
@@ -39,7 +41,7 @@ export async function handleHoneyUnlockRoutes(request, env) {
     const body = await readJson(request);
     // Never forward client-supplied price, birth identity, user, or entitlement fields.
     const result = isExchange
-      ? await exchangeHoney(env, auth.userId, { bundles: body?.bundles, requestId: body?.requestId })
+      ? await exchangeHoney(env, auth.userId, { bundles: body?.bundles, requestId: body?.requestId, source: body?.source }, eventAllowed)
       : await spendHoneyUnlock(env, auth.userId, { productId: body?.productId, profileId: body?.profileId, requestId: body?.requestId, input: body?.input });
     await purgeCredentialCache(request, CREDENTIAL_CACHE_PREFIXES);
     return json({ ok: true, ...result }, noStore);

@@ -137,10 +137,11 @@ async function honeyCall(attend: boolean): Promise<HoneyStatus | null> {
       ...(attend ? { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" } : {}),
     });
     const data = await response.json().catch(() => null);
-    if (!response.ok || data?.ok !== true || !Number.isFinite(Number(data.balance))) return null;
+    if (!response.ok || data?.ok !== true || !Number.isSafeInteger(data.legacyBalance)) return null;
     // 다른 화면(프롬프트 허브 등)의 잔액 표시도 새로 읽게 알린다.
     if (attend) { try { localStorage.setItem("cd:honey-refresh", String(Date.now())); } catch { /* 보조 신호다. */ } }
-    return data as HoneyStatus;
+    // 이 상담은 기존 꿀방울로만 직접 열 수 있다.
+    return { ...data, balance: data.legacyBalance } as HoneyStatus;
   } catch {
     return null;
   }

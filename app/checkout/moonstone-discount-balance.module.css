@@ -4,3 +4,5 @@
 .balance button:last-child { color: var(--yn-gold); border-color: var(--yn-gold); }
 .balance button:disabled { opacity: .55; cursor: default; }
 .balance button:focus-visible { outline: 2px solid var(--yn-gold); outline-offset: 3px; }
+.balance select { display:block; width:100%; min-height:44px; margin:6px 0 12px; padding:6px; border:1px solid var(--yn-line); border-radius:8px; background:var(--yn-raised); color:var(--yn-ivory); font:inherit; font-size:16px; }
+.balance select:focus-visible { outline:2px solid var(--yn-gold); outline-offset:3px; }

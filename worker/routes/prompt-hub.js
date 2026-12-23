@@ -5,7 +5,7 @@ import { createHttpError, handleRouteError, json, methodNotAllowed, notFound, re
 import { enforceSensitiveEndpointSecurity } from "../lib/security/index.js";
 import { verifyPerUsePayment } from "../lib/nakshatra-paid-access.js";
 import { FEATURE_KEY_PRICE_TABLE } from "../lib/paid-feature-registry.js";
-import { attendHoney, bindPromptHubPayment, honeyAttendanceStatus, spendPromptHubHoney } from "../lib/honey-wallet.js";
+import { attendHoney, bindPromptHubPayment, honeyAttendanceStatus, readEventStoneStatus, spendPromptHubHoney } from "../lib/honey-wallet.js";
 import { PROMPT_HUB_TOOLS, buildStructuredFortunePrompt } from "../../lib/fortune/prompt-hub-template.js";
 import { isFreeFortuneFeatureKey } from "../../lib/payment/free-fortune-policy.mjs";
 
@@ -102,7 +102,7 @@ export async function handlePromptHubRoutes(request, env) {
 
     if (isAttendance) {
       const state = method === "GET" ? await honeyAttendanceStatus(env, auth.userId) : await attendHoney(env, auth.userId);
-      return json({ ok: true, ...state }, noStore);
+      return json({ ok: true, ...state, ...await readEventStoneStatus(auth.userId) }, noStore);
     }
 
     const input = parseGenerateBody(await readJson(request));

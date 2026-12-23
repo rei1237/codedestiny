@@ -890,7 +890,7 @@ html.neo-mode #cdHomeFunnel .cd-concern__free,body.neo-mode #cdHomeFunnel .cd-co
 #dpMasterCardHost .cdh-honey__actions .cdh-primary{min-width:0;width:100%}
 #dpMasterCardHost .cdh-honey__actions .cdh-primary::after{content:none}
 .cdh-honey__story{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
-.cdh-honey__yeoni{background-color:transparent!important;flex:none;width:56px;height:64px;object-fit:contain}
+.cdh-honey .cdh-honey__yeoni{background-color:transparent!important;flex:none;width:min(38%,144px);height:auto;object-fit:contain}
 .cdh .cdh-honey h2{font-family:inherit;font-size:16px;line-height:1.4;margin:0 0 5px;font-weight:700;letter-spacing:-.02em}
 .cdh-honey__intro{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .cdh-honey__hint{margin:0;color:var(--cdh-muted);font-size:13px;line-height:1.5}

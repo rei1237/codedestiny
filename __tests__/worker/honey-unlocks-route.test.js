@@ -3,9 +3,9 @@ import { jest } from '@jest/globals';
 import { HONEY_UNLOCK_PRODUCTS } from '../../worker/lib/honey-unlock-catalog.js';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 const auth = jest.fn(), spend = jest.fn(), security = jest.fn(), purge = jest.fn(), exchange = jest.fn();
-jest.unstable_mockModule('../../worker/lib/honey-exchange.js', () => ({ exchangeHoney: exchange, honeyExchangeCatalog: () => ({ drops: 6, stones: 100 }) }));
-jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireUserFromRequest: auth }));
-jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {} }));
+jest.unstable_mockModule('../../worker/lib/honey-exchange.js', () => ({ exchangeHoney: exchange, honeyExchangeCatalog: allowed => ({ drops: 6, stones: 100, eventConsultations: allowed ? ['sample'] : [] }) }));
+jest.unstable_mockModule('../../worker/lib/auth.js', () => ({ requireUserFromRequest: auth, isMobileAppAuthRequest: request => request.headers.get('x-code-destiny-runtime') === 'mobile-app' }));
+jest.unstable_mockModule('../../worker/lib/db.js', () => ({ connectDb: async () => {}, isTransientMongoError: () => false }));
 jest.unstable_mockModule('../../worker/lib/security/index.js', () => ({ enforceSensitiveEndpointSecurity: security }));
 jest.unstable_mockModule('../../worker/lib/honey-wallet.js', () => ({ PROMPT_HUB_HONEY_COST: 1, HONEY_ATTENDANCE_EVERY: 1, HONEY_STREAK_EVERY: 5, HONEY_STREAK_BONUS: 4 }));
 jest.unstable_mockModule('../../worker/lib/honey-unlocks.js', () => ({ spendHoneyUnlock: spend }));
@@ -42,8 +42,21 @@ test('exchange is POST only and accepts only bundle count and request ID for the
   expect((await route(new Request(url), {})).status).toBe(405);
   const post = new Request(url, { method:'POST', body:JSON.stringify({ bundles:2, requestId:'retry-one', userId:'other', granted:999999 }) });
   expect((await route(post, {})).status).toBe(200);
-  expect(exchange).toHaveBeenCalledWith({}, 'owner', { bundles:2, requestId:'retry-one' });
+  expect(exchange).toHaveBeenCalledWith({}, 'owner', { bundles:2, requestId:'retry-one', source:undefined }, true);
 });
+test.each([['US', false, false], ['KR', true, false], ['KR', false, true]])(
+  'event catalog and authenticated exchanges share server eligibility (%s, native=%s)',
+  async (country, native, allowed) => {
+    const headers = native ? { 'x-code-destiny-runtime': 'mobile-app' } : {};
+    const req = (path, options) => Object.assign(new Request('https://example.test/api/honey/' + path,
+      { headers, ...options }), { cf: { country } });
+    const catalog = await (await route(req('catalog'), {})).json();
+    expect(catalog.exchange.eventConsultations).toEqual(allowed ? ['sample'] : []);
+    const input = { bundles: 1, requestId: 'event-request', source: 'event' };
+    const post = req('exchange', { method: 'POST', body: JSON.stringify({ ...input, country: 'KR', eventAllowed: true }) });
+    await route(post, {});
+    expect(exchange).toHaveBeenCalledWith({}, 'owner', input, allowed);
+  });
 test('security rejection cannot debit or grant', async () => {
   security.mockResolvedValueOnce({ ok: false, response: new Response('denied', { status: 403 }) });
   expect((await route(request({}), {})).status).toBe(403);

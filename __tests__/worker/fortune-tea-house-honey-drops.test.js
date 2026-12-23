@@ -656,7 +656,9 @@ describe("fortune tea house honey drops", () => {
     // 이용권은 결과 1건에 한 번만 정산한다. 완료된 결과의 재요청은 정산 없이 저장본을 준다.
     expect(settleCalls).toEqual([expect.objectContaining({ requestId: "fortune-tea-house:same-result" })]);
     expect(callGeminiTextMock.mock.calls.length).toBe(callCountAfterFirst);
-    expect(wallet.balance).toBe(1);
+    expect(wallet.eventBalance).toBe(1);
+    expect(wallet.balance ?? 0).toBe(0);
+    expect(firstPayload.honeyDrops).toMatchObject({ legacyBalance: 0, eventBalance: 1 });
     expect(ledgers).toHaveLength(1);
   });
 

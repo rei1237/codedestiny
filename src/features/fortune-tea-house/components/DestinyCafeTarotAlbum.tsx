@@ -50,6 +50,7 @@ import { usePrefersReducedMotion } from "../lib/usePrefersReducedMotion";
 
 import { useTeaHouseCopy } from "../lib/teaHouseCopy";
 import { useLocale } from "@/lib/i18n/useT";
+import { honeyDropBalances } from "../lib/honeyDrops";
 const PDF_PAGE_WIDTH_PX = 794;
 const PDF_PAGE_HEIGHT_PX = 1123;
 
@@ -315,7 +316,7 @@ export default function DestinyCafeTarotAlbum({
     [albumCards, selectedCardIds],
   );
   const selectedCount = selectedCards.length;
-  const currentHoneyDrops = Math.max(0, honeyDrops?.currentHoneyDrops ?? honeyDrops?.balance ?? 0);
+  const currentHoneyDrops = honeyDropBalances(honeyDrops).total;
   const isAlbumUnlocked = Boolean(honeyDrops?.tarotAlbumUnlocked);
   const cardBackUrl = fortuneTeaHouseAssets.premium.tarotCardBack;
   const backgroundDesktopUrl = fortuneTeaHouseAssets.premium.landingDesktop;
