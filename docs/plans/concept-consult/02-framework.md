@@ -1,0 +1,292 @@
+# 02 — 컨셉 상담 공통 틀 설계 (Phase 2)
+
+작성: 2026-12-23 · 상태: **설계만, 구현 전. Gate 2 승인 대기** · 지시 원문: [master-prompt.md](master-prompt.md) 130~146행
+
+이 문서는 "질문 하나로 들어가는 유료 LLM 상담"을 **상품 정의 하나**로 늘려 갈 수 있게 하는 공통 틀의 설계다.
+코드는 한 줄도 바꾸지 않았다. 아래에서 "실측"은 이 세션에서 코드를 직접 읽은 것, "조사"는 하위 조사 결과를 옮긴 것(줄 번호 포함, 구현 전에 다시 확인), "추정"은 확인하지 못한 것이다.
+
+## 1. 한눈에 보기
+
+- 생성·멱등·재개·환불은 **기존 서술 엔진을 그대로 쓴다**: `runPaidNarrativeDelivery`(worker/lib/paid-narrative-delivery.js:115, 실측). 새 파이프라인을 만들지 않는다.
+- 새로 만드는 것은 네 가지다: ① 상품 정의 스키마와 등록소 ② 근거 추출 계층 ③ 공통 프롬프트 조립기와 가벼운 품질 검사 ④ 공통 후속 질문 라우트.
+- 새 상품 한 개에 필요한 것: **정의 파일 1개 + 이미지 + 번역 키**. 단, 레포에는 손으로 등록해야 하는 표가 여럿 있어(4절), "정의 파일 1개만"은 지금 구조로는 불가능하다. 틀이 그 표들을 정의에서 **만들어 내거나, 빠지면 검사에서 막는** 방식으로 메운다.
+- 화면은 Phase 1 공통 컴포넌트(app/components/ds)와 FLOW_V2 상품 화면(app/consultations/[slug])을 쓴다. 모달 전용 상품은 만들지 않는다.
+
+## 2. 지시서와 레포가 다른 곳 (레포를 따른다)
+
+| # | 지시서 | 레포 | 이 설계의 처리 |
+|---|---|---|---|
+| D1 | 실제 분량이 기준의 90% 미만이면 부족 챕터 재생성 | CLAUDE.md 코딩 원칙 17: 하한은 목표의 약 80% 이하, 분량 미달만으로 실패시키지 않는다 | 장 목표 = 단계 분량 ÷ 장 수, 장 하한 = 목표 × 0.8. 미달한 장만 **보강 1회**. 그래도 모자라면 통과시키고 기록만 남긴다(결과가 안 나오는 것이 최악) |
+| D2 | 단계마다 "약 4,000자" 등 분량 | 상담 말투 정본: 글자 수를 약속하지 않는다(docs/context/consultation-voice.md) | 화면·상세에는 **장 수와 후속 질문 횟수만** 적는다. 글자 수는 내부 목표로만 쓴다 |
+| D3 | 스트리밍 표시 | 서술 엔진은 장 단위 저장 + 202 폴링(조사) | "스트리밍" = 장이 완성되는 대로 화면에 붙는 것으로 구현한다. 글자 단위 스트리밍은 넣지 않는다 |
+| D4 | 가격 5,900 / 9,900 / 14,900 / 19,900 / 29,900원 | 웹 단건가에 x,900원은 0건(00-audit-evidence/01-catalog.md:13), Play 티어 표에 59·99·149·199·299 없음, 토스는 승인 5건뿐(09-paid-gate.md) | 웹만 먼저 연다. 앱·토스는 콘솔 등록 전까지 **판매 불가(fail-closed)** 로 둔다. → Gate 2 질문 ★G2-1 |
+| D5 | 이용권 → 월정석 → 코인 차감 순서 | 순서 고정이 아니다. 이용권 판정 뒤 사용자가 수단 하나를 고른다(docs/context/payment-gating.md:23-33) | 기존 게이팅 그대로. 틀은 차감 로직을 갖지 않는다 |
+| D6 | 네오 = 팩트 직설 | 네오 LLM 본문은 존댓말(docs/context/design-canon.md:26), 대사만 반말 | 본문 존댓말 + 직설. 페르소나 원문은 레포 파일을 그대로 붙인다 |
+| D7 | 후속 질문이 근거를 벗어나면 한계를 말함 | 결과에 면책·유보 문장 금지(consultation-voice.md:25) | "이 상담이 본 근거로는 여기까지 보인다"처럼 **범위를 한 문장으로** 말하고, 볼 수 있는 쪽으로 답을 잇는다. 면책 문구는 쓰지 않는다 |
+| D8 | 후속 질문 최대 5회(마스터 단계) | 초융합 상한은 상수 3(worker/lib/fusion-followup.js:13, 실측) | 공통 라우트는 상한을 **상품 정의에서** 읽는다. 초융합 파일은 건드리지 않는다 |
+| D9 | 무성 = 신비롭고 철학적 | 무성은 미성년 설정이라 친밀감·외모 표현 금지(worker/lib/expert-character-persona-text.js:12, 조사) | 공통 금지 규칙에 포함 |
+| D10 | 검증 = 스테이징에서 테스트 결제로 끝까지 | 스테이징 배포는 수동 dispatch, 실LLM은 호출마다 1회 승인, 실결제 금지 | 기본 검증은 mock(8절). 스테이징 배포·1,000원 청구 모드 테스트 결제·실LLM 1회는 **각각 승인을 받은 뒤에만** 한다 → ★G2-4 |
+| D11 | 감사 근거 문서(03-llm-pipeline.md:164)의 `worker/lib/paid-narrative-retry.js` | 그 파일은 없다. 실제는 `worker/routes/paid-narrative-retry.js`(실측) | 00-audit-evidence/03-llm-pipeline.md:164 를 이번 커밋에서 바로잡았다 |
+
+## 3. 상품 정의 스키마
+
+위치: `lib/concept-consult/products/<id>.mjs` (정의), `lib/concept-consult/registry.mjs` (모음·검증), `lib/concept-consult/tiers.mjs` (가격 단계).
+워커와 앱이 같은 파일을 읽는다(순수 데이터, 함수 없음 — 판정 규칙만 이름으로 가리킨다).
+
+```js
+// lib/concept-consult/products/gumiho-saju.mjs
+export default {
+  id: "gumiho-saju",                    // 라우트 /consultations/gumiho-saju/ · featureKey "concept-gumiho-saju"
+  brand: "ggulggul",                    // "ggulggul" | "yeongnyangi" — 보관함 분리 기준
+  nameKey: "concept.gumihoSaju.name",   // 이름·질문·장 제목은 전부 i18n 키
+  questionKey: "concept.gumihoSaju.question",   // 단 하나의 질문: "내 사주에 숨은 매력 포인트는?"
+  master: "hanbi",                      // 페르소나·data-cd-master·말풍선
+  engines: ["saju"],                    // 근거 추출기 이름(5절)
+  inputs: ["birthDate", "birthTime?", "gender", "calendar"],   // ? = 몰라도 진행
+  tier: "basic",                        // tiers.mjs 의 단계 이름
+  chapters: [
+    { id: "first-impression", titleKey: "concept.gumihoSaju.ch1", purpose: "첫인상에서 풍기는 분위기",
+      evidence: ["dayMaster", "elementBalance"], weight: 1 },
+    { id: "nine-tails", titleKey: "concept.gumihoSaju.ch2", purpose: "아홉 꼬리 중 주 1개·부 1개",
+      evidence: ["tailType", "dohwa", "hongyeom"], weight: 1.2, rule: "gumihoTail" },
+    // … ③ 내가 모르는 매력 ④ 매력이 죽는 순간 ⑤ 끌리는 사람 ⑥ 강해지는 시기 ⑦ 오늘부터 할 일 3가지
+  ],
+  preview: { facts: ["dayMaster", "tailType"], chapters: 0 },   // 무료 맛보기: 근거 사실 2개 + 잠긴 장 제목
+  followUps: null,                      // null = 단계 기본값
+  images: { hero: "…", card: "…", og: "…" },   // 크기·alt 는 기존 이미지 원장 규칙
+  seo: { titleKey: "…", descriptionKey: "…", indexable: true },
+  lifeCalibration: true,                // 좋았던/나빴던 연도 반영(LIFE_CALIBRATION_V1 이 켜진 소비자만)
+};
+```
+
+등록소가 불러올 때 검사하는 것(어기면 **빌드·테스트 실패**, 조용히 통과시키지 않는다):
+
+- 장 수가 단계 범위 안인가(`tierFor(product)` 와 `product.tier` 가 다르면 실패, 지시서의 "다르면 경고"보다 엄격하게).
+- 장마다 `evidence` 가 2개 이상이고, 모두 그 상품 엔진의 근거 추출기가 내는 필드인가.
+- `rule` 이름이 등록된 결정적 판정 함수인가.
+- 번역 키가 저작 로케일(ko·en·ja·zh-CN·zh-TW)에 있는가, 이미지 파일이 있는가.
+- `id` 가 기존 카탈로그·featureKey·별칭과 겹치지 않는가.
+
+## 4. 정의 하나로 채워지지 않는 곳
+
+지금 레포에서 유료 상품을 하나 더하려면 손으로 등록하는 표가 최소 9곳이다(00-audit-evidence/09-paid-gate.md "신규 유료 상품 1개 추가 시 건드릴 곳"). 틀의 처리는 이렇다.
+
+| 곳 | 처리 | 동결 |
+|---|---|---|
+| 가격·per_use 목록·별칭 (worker/lib/paid-feature-registry.js) | 등록소가 정의에서 **행을 만들어 펼친다**(한 줄 import). 가격 값은 tiers.mjs 한 곳 | 아니오 — 그래도 가격 등록은 ★G2-1 승인 뒤 |
+| 재개 허용 표 `SERVER_RESUME_PRODUCTS` (worker/lib/paid-narrative-adapters.js:6-20, 실측) | reportType `conceptConsult` 한 줄에 정의의 featureKey 목록을 펼친다 | 아니오 |
+| 환불·복구·전달 계약 표 (consultation-recovery-registry.js, consultation-delivery-refund.js) | 서술 엔진 계열 한 묶음으로 **한 번만** 등록 | 아니오 |
+| 표시 카탈로그 (lib/catalog/product-catalog.mjs) | 정의에서 만들어 펼친다 | 아니오 |
+| 사이트맵 (scripts/generate-sitemap.mjs:105, slug 13개 고정 — 실측) | 정의의 `seo.indexable` 을 읽게 한 줄 바꾼다 | 아니오 |
+| 보관함 (lib/records/service-registry.js) | `brand` 로 `/records/` 와 `/yeongnyangi/library/` 를 가른다. 공용 저장소 행 방식은 **추정** — 구현 첫 단계에서 코드로 확인 | 아니오 |
+| Play 티어·토스 SKU | 만들지 않는다. 미등록 = 판매 불가 | 아니오 |
+| 프론트 게이트 | 기존 훅을 **호출만** 한다(app/hooks/useCoinGate.ts 는 고치지 않는다) | 고치면 예 |
+| CI 배선 (paid-flow-gates.yml, change-risk.mjs) | 새 라우트를 유료 경로로 분류하는 줄 추가 — 메모리 규칙 "CI 게이트는 지시 없이 추가 금지"에 걸린다 → G2-5 | 아니오 |
+
+**결제 실행 파일 변경안**: 이 설계는 동결 파일(app/_lib/billing-client.ts, app/hooks/useCoinGate.ts, lib/payment/portone.ts, worker/routes/billing.js, payments.js, index.html 구간)을 **하나도 고치지 않는다.** 구현 중 고쳐야 하는 일이 생기면 멈추고 변경안을 따로 낸다.
+
+## 5. 근거 추출 계층
+
+위치: `worker/lib/concept-consult/evidence/<engine>.js`. 엔진과 어댑터는 고치지 않고 **결과를 읽기만** 한다.
+
+```
+입력(생년월일 등) → 기존 엔진 어댑터 → 근거 추출기 → 근거 묶음(JSON) → 프롬프트
+```
+
+- 엔진 호출: 사주 `buildSajuAdapter`(worker/lib/guardian-fortune/adapters/, 조사), 자미·타로·숙요·베다·점성 같은 자리. 전 엔진 사실층 `createEngineFactSnapshot`(worker/lib/engine-fact-snapshot.js:25, 조사)의 `digest` 를 근거 묶음의 버전 표시에 쓴다.
+- 성향 근거는 기존 trait-first 조립(`assembleTraitProfile`, docs/context/trait-first.md)을 재사용한다. 새 성향 사전을 만들지 않는다.
+- 근거 묶음 모양:
+
+```json
+{
+  "schema": "concept-evidence-v1",
+  "product": "gumiho-saju",
+  "inputDigest": "…", "engineDigest": "…",
+  "facts": [
+    { "id": "dayMaster", "label": "일간", "value": "갑목", "plain": "곧게 뻗는 나무", "source": "saju.pillars.day.stem" },
+    { "id": "dohwa", "label": "도화", "value": "월지 1", "plain": "사람을 끄는 자리", "source": "saju.shinsal" }
+  ],
+  "derived": [
+    { "id": "tailType", "rule": "gumihoTail@1", "value": { "main": "…", "sub": "…" }, "from": ["dohwa", "hongyeom", "elementBalance", "tenGods"] }
+  ],
+  "timing": [ { "id": "peakMonths", "value": ["2027-03", "2027-08"], "from": ["luckCycle", "monthPillars"] } ],
+  "unknown": ["birthTime"],
+  "lifeHistory": null
+}
+```
+
+- `derived` 는 **결정적 규칙**으로만 만든다(같은 입력 → 같은 결과). 구미호 9유형 판정 표는 Phase 3 에서 상품 문서와 함께 낸다. LLM 은 유형을 고르지 않고 받은 유형을 풀어 쓴다.
+- 모르는 입력은 `unknown` 에 적는다. 프롬프트는 그 항목에 기대는 문장을 금지한다(지어내기 방지).
+- 인생 보정은 기존 함수(`pinConsultationHistory`·`readConsultationHistory`, worker/lib/consultation-life-history.js, 조사)로 600토큰 이내 한 블록만 붙이고 계산값은 바꾸지 않는다.
+
+## 6. 생성 시퀀스
+
+```
+[상품 화면] 질문 선택·입력 확인 ─▶ 무료 맛보기(로그인 뒤): 근거 사실 2개 + 잠긴 장 제목   ← LLM 호출 없음
+     │ 결제 버튼 (기존 게이트 훅: 이용권 판정 → 단건·월정석 선택)
+     ▼
+POST /api/concept-consult/:id { requestId, profile }
+  1 인증 → 상품 정의 로드(없으면 404) → 결제·접근 검증(기존 verify)
+  2 근거 묶음 생성 + 저장(다시 계산하지 않도록 실행 기록에 고정)
+  3 runPaidNarrativeDelivery({ featureKey, reportType: "conceptConsult", seed, verify, produce, … })
+       멱등키 = hash(userId, featureKey, requestId)   ← 기존 방식 그대로
+  4 장마다: 프롬프트 조립 → callLLM(mock 기본) → 품질 검사 → 미달이면 그 장만 보강 1회 → 저장
+  5 응답 202 + Retry-After. 화면은 폴링하며 완성된 장부터 붙인다(LoadingScene: 완료 장 수 / 전체)
+  6 전부 끝나면 보관함에 등록, 화면은 장 내비(ChapterNav)로 전환
+  실패: 기존 복구 cron 과 환불 규칙이 처리(새 규칙 없음). 화면은 ErrorState + 되돌린 내역
+POST /api/concept-consult/:id/followup { resultId, questionId, question }
+  저장된 근거 묶음 + 해당 결과 본문 요약만 보고 답한다. 횟수는 정의·단계에서. 추가 과금 없음
+```
+
+품질 검사(가볍게, 장 단위, LLM 재호출 없이 판정):
+
+| 검사 | 기준 | 미달 시 |
+|---|---|---|
+| 분량 | 장 하한(목표 × 0.8) 이상 | 그 장 보강 1회, 이후 통과 |
+| 근거 인용 | 그 장 `evidence` 의 `label` 또는 `value` 가 본문에 2개 이상 | 보강 1회 |
+| 금지 표현 | 금지어 사전 + 기존 `createHedgeScrubber`(lib/consultation/hedge-scrub.mjs) | **결정적 교정**(문장 정리), 거부하지 않음 |
+| 입력 모순 | 본문의 일간·유형·연도 값이 근거 묶음과 다른가(값 대조) | 보강 1회 |
+
+보강은 장당 1회, 상담 전체로는 장 수의 절반까지만 허용한다. 그 뒤에는 결과를 낸다.
+
+## 7. 공통 시스템 프롬프트 (전문)
+
+조립 순서: ① 공통 규칙 ② 마스터 페르소나(레포 원문을 그대로 붙임) ③ 상품·장 지시 ④ 근거 묶음. 페르소나 원문은 여기 옮겨 적지 않는다 — 정본은 `worker/lib/expert-character-persona-text.js`(윤달·무성·서한비·연이)와 `worker/yeongnyangi/prompts/persona/neo.ts`·`yeoni.ts` 이고, `appendExpertPersona` 로 붙인다.
+
+```text
+당신은 「{{masterName}}」입니다. 아래 [근거 묶음]만 보고 한 사람에게 직접 상담합니다.
+
+[지킬 것]
+1. 근거 묶음에 없는 사실을 만들지 않습니다. 날짜·별·살·숫자는 근거 묶음의 값만 씁니다.
+   unknown 에 적힌 항목(예: 태어난 시간)에 기대는 말은 하지 않습니다.
+2. 장마다 이 장에 배정된 근거 가운데 2개 이상을 이름과 값으로 짚고, 그것이 생활에서 어떤 모습으로 나타나는지 이어서 말합니다.
+3. 순서는 "이 사람의 성향 → 그래서 생기는 강점과 약점 → 약점을 돕는 구체적 행동"입니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
+4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
+5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
+6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 장 요약]에 있는 내용은 한 줄로만 잇습니다.
+7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다.
+8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
+
+[하지 않는 것]
+- 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
+- 건강·임신·수명·법률·투자에 대한 확정 판단. 물으면 살필 방향만 말합니다.
+- 특정인·집단 비방, 외모 평가, 겁을 줘서 결제·추가 구매를 권하는 말.
+- "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.
+- 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.
+
+[말투]
+{{persona}}   ← 레포 페르소나 원문
+보충: 네오는 사실을 돌려 말하지 않되 잘되길 바라는 마음이 보이게, 본문은 존댓말로.
+연이는 따뜻하게, 정해진 운명처럼 말하지 않게. 서한비는 여유 있고 지혜로운 연애 고수로.
+윤달은 가볍게 말하되 핵심을 놓치지 않게. 무성은 고요하고 사유하는 말투로, 친밀감·외모 표현 없이.
+
+[이번 장]
+질문(제목): {{chapterTitle}}
+이 장의 목적: {{purpose}}
+이 장의 근거: {{chapterEvidenceIds}}
+분량: 공백 제외 최소 {{minChars}}자, 목표 {{targetLow}}~{{targetHigh}}자. 반복으로 채우지 않습니다.
+[앞 장 요약] {{priorDigest}}
+
+[근거 묶음]
+{{evidenceJson}}
+
+JSON {"body":"본문"} 하나만 출력합니다.
+```
+
+후속 질문용 추가 지시:
+
+```text
+아래 질문에 [근거 묶음]과 [이미 한 상담 요약] 범위에서 답합니다.
+근거로 답할 수 없는 부분은 "이 상담이 본 근거로는 여기까지 보입니다"라고 한 문장으로 말한 뒤, 근거로 볼 수 있는 쪽을 이어서 답합니다.
+새 계산·새 유형·새 날짜를 만들지 않습니다. 4~6문단.
+질문: {{question}}
+```
+
+## 8. 후속 질문 공통화
+
+- 기준 구현은 초융합(`worker/lib/fusion-followup.js`, 실측·조사): 질문 2~1200자, 질문 id 는 UUID, 답은 결과 문서에 쌓임, 대기 표시를 잡고 큐에 넣은 뒤 202, 원 결제 재검증, 추가 과금 없음. 네오의 정제(8장 재작성)는 성격이 달라 기준으로 삼지 않는다 — 지시서의 "네오 패턴"은 **1차 결과 → 추가 질문이라는 화면 흐름**으로 읽고, 서버 쪽은 초융합 방식을 따른다(내 해석).
+- 새 파일 `worker/lib/concept-consult/followup.js` 가 같은 순서를 쓰되 상한을 정의에서 읽는다. 초융합·네오 파일은 고치지 않는다(같은 코드를 두 번째로 쓰는 것이라 지금은 복사, 세 번째 쓰임이 생기면 그때 합친다).
+- 화면: 결과 끝에 남은 횟수와 입력 칸. 0회 단계(한 입)는 칸을 보이지 않는다.
+
+## 9. 가격 단계
+
+`lib/concept-consult/tiers.mjs` 한 곳에 둔다.
+
+| 단계 | 웹 가격 | 장 수 | 내부 목표(공백 제외) | 장 하한 | 후속 질문 |
+|---|---|---|---|---|---|
+| bite 한 입 | 5,900원 | 4~5 | 4,000자 | 목표÷장수×0.8 | 0 |
+| basic 기본 | 9,900원 | 6~7 | 7,000자 | 〃 | 1 |
+| deep 심화 | 14,900원 | 8~10 | 12,000자 | 〃 | 2 |
+| fine 정밀 | 19,900원 | 11~13 | 18,000자 | 〃 | 3 |
+| master 마스터 | 29,900원 | 14~16 | 26,000자 | 〃 | 5 (엔진 3개 이상) |
+
+```js
+export function tierFor({ chapters, engines }) {
+  const n = chapters.length;
+  if (n >= 14 && engines.length >= 3) return "master";
+  if (n >= 11) return "fine";
+  if (n >= 8) return "deep";
+  if (n >= 6) return "basic";
+  if (n >= 4) return "bite";
+  throw new Error("concept-consult: 장은 4개 이상이어야 한다");
+}
+```
+
+기존 기준과 부딪히는 곳:
+
+- **D1·D2**(2절): 90% 재생성 대신 하한 80% + 보강 1회, 글자 수는 화면에 쓰지 않는다.
+- 서술 엔진은 장마다 `minChars` 를 받고 목표를 `minChars × 1.3~1.5` 로 안내한다(worker/lib/paid-narrative-delivery.js:253, 실측). 그래서 `minChars = 장 목표 × 0.8` 로 넘기면 안내 목표가 장 목표의 104~120%가 되어 단계 분량과 맞는다.
+- 출력 토큰은 장 목표 상한 + 머리말 + thinking 예산 이상으로 잡는다(코딩 원칙 17).
+- 이용권 등급 상한(lib/payment/pass-policy.js:35-39: 50 / 100 / 300코인 / 무제한)과의 관계: 5,900원(59)은 가장 낮은 등급 상한 50을 넘고, 14,900원(149)·19,900원(199)·29,900원(299)은 100을 넘는다. **어느 이용권이 어느 단계를 여는지는 가격 정책 결정**이다 → ★G2-2.
+
+## 10. 화면과 SEO
+
+- 라우트: `/consultations/<id>/`. 기존 `app/consultations/[slug]/page.tsx` 가 slug 를 카탈로그에서 얻으므로(page.tsx:64, 조사) 정의를 카탈로그로 펼치면 정적 경로가 생긴다. 새 라우트 파일은 만들지 않는다.
+- 상품 화면 구성(위→아래): 질문(H1) · 담당 마스터 말풍선 · 무엇을 알게 되는지(장 제목 목록) · 가격표(PriceTag) · 입력(BirthFields, 저장 프로필 자동 채움) · 맛보기(PaywallPreview) · 결제 버튼 하나 · 후기(ReviewList).
+- SEO: title·description·H1 은 정의의 키에서. 검색 의도는 "내 사주 매력" 류의 정보성+상업적 조사(추정 — 상위 노출 페이지는 확인하지 않았다). 결과·결제 화면은 지금처럼 noindex. canonical·hreflang 은 기존 상담 상세 규칙을 그대로 쓴다. 사이트맵은 4절의 한 줄 변경.
+- 상세 원고(`content/product-details/<id>/`)는 필수 파일 5개가 있어야 한다(조사). 가격은 원고에 적지 않는다.
+
+## 11. 테스트 계획 (전부 mock, 과금 호출 없음)
+
+| 대상 | 파일(새로 만듦) | 확인하는 것 |
+|---|---|---|
+| 단계 계산 | `__tests__/lib/concept-consult-tiers.test.js` | 경계값 3·4·5·6·8·11·14장, 엔진 2개인 14장은 fine |
+| 정의 검증 | `__tests__/lib/concept-consult-registry.test.js` | 근거 1개인 장·없는 근거 필드·단계 불일치·겹치는 id 가 **실패하는지**(변이로 확인) |
+| 근거 추출 | `__tests__/worker/concept-evidence-saju.test.js` | 고정 생년월일 3건의 근거 묶음 스냅샷, 시간 모름이면 unknown, 같은 입력 = 같은 유형 |
+| 품질 검사 | `__tests__/worker/concept-quality-check.test.js` | 분량·근거 2개·금지 표현 교정·입력 모순 각각 |
+| 전달 e2e | `__tests__/worker/concept-paid-delivery.test.js` | 결제 검증 실패 시 LLM 미호출 / 같은 requestId 두 번 = 한 번만 생성·차감 / 한 장 실패 시 그 장만 재시도 / 끝까지 실패 시 환불 경로. 선례: `__tests__/worker/neo-paid-delivery.test.js` |
+| 후속 질문 | `__tests__/worker/concept-followup.test.js` | 상한 초과 409, 0회 단계 거부, 추가 과금 없음 |
+| 계약 등록 | 기존 `__tests__/worker/paid-llm-delivery-contract.test.js` 에 등록 | 새 서비스가 전달 계약에 들어 있는지 |
+| 화면 | `__tests__/ui/concept-product-page.test.mjs` | 결제 버튼 1개, 가격이 버튼 앞에 보임, 글자 수 문구 없음 |
+
+실행: `npm run check:fast`(위험 변경이라 자동 승격), 인벤토리 가드(`scripts/audit-ai-locale-calls.mjs --check`, `verify:paid-llm-delivery`). 새 LLM 호출 파일은 `git add -N` 뒤 인벤토리를 돌린다.
+Gate 2 뒤 검증 기준(구미호 사주가 끝까지 통과)은 **mock 으로 먼저** 채우고, 스테이징·테스트 결제·실LLM 1회는 승인 뒤에 한다.
+
+## 12. 구현 때 건드릴 파일
+
+새 파일: `lib/concept-consult/{registry,tiers}.mjs`, `lib/concept-consult/products/gumiho-saju.mjs`(Phase 3), `worker/lib/concept-consult/{evidence/saju,prompt,quality,followup}.js`, `worker/routes/concept-consult.js`, 11절의 테스트.
+기존 파일(한두 줄씩): `worker/index.js`(라우트 마운트), `worker/lib/paid-feature-registry.js`(행 펼침), `worker/lib/paid-narrative-adapters.js`, `worker/lib/consultation-recovery-registry.js`, `worker/lib/consultation-delivery-refund.js`, `lib/catalog/product-catalog.mjs`, `lib/records/service-registry.js`, `scripts/generate-sitemap.mjs`, i18n 저작 파일.
+건드리지 않는 것: 엔진·어댑터, 동결 파일 전부, 초융합·네오 라우트, 기존 상품의 가격과 화면.
+
+## 13. 위험과 되돌리는 방법
+
+| 위험 | 막는 방법 | 되돌리기 |
+|---|---|---|
+| 새 가격 키가 기존 결제 흐름을 흔든다 | 등록소 행 추가만, 동결 파일 무변경, paid-gate 감사 후 커밋 | 해당 커밋 `git revert` — 새 키만 사라진다 |
+| 결과가 안 나온다 | 하한 80%·보강 1회·교정 우선, 실패는 기존 복구·환불 | 플래그 `CONCEPT_CONSULT_V1`(기본 OFF)로 상품 화면을 닫는다 |
+| 지어낸 사실 | LLM 은 근거 묶음만 봄 + 값 대조 검사 | 프롬프트·검사만 고친다(엔진 무관) |
+| 이미 산 결과가 정의 변경으로 달라진다 | 실행 기록에 근거 묶음과 정의 버전을 고정, 재열람은 저장 원본 | 정의는 추가만, 기존 id 의 장을 지우지 않는다 |
+| 앱·토스에서 미등록 가격으로 팔린다 | 미등록 = 판매 불가(기존 fail-closed) | 해당 없음 |
+
+## 14. Gate 2 에서 정할 것
+
+추천안을 먼저 적는다. ★ 는 결제·가격·세계관에 관한 것이라 답이 있어야 진행한다.
+
+- **★G2-1 새 가격 5종을 웹 가격표에 등록** — 추천: 등록한다. 단 Phase 3 의 구미호 사주가 쓰는 9,900원 한 단계만 먼저 넣고, 나머지 넷은 그 단계를 쓰는 상품이 나올 때 넣는다(쓰지 않는 가격 키를 미리 두지 않는다).
+- **★G2-2 이용권으로 어느 단계까지 여는가** — 추천: 기존 등급 상한을 그대로 적용한다(가격이 상한 이하인 단계만 이용권으로 열림). 그러면 9,900원은 중간 등급부터, 14,900원 이상은 큰 등급부터 열린다. 상한을 바꾸지 않는다.
+- **★G2-3 앱·토스 판매** — 추천: 이번에는 웹만. Play 콘솔·토스 승인은 상품이 웹에서 검증된 뒤 따로 신청한다.
+- **★G2-4 검증 방식** — 추천: mock 으로 끝까지 통과시킨 뒤, 구미호 사주가 준비되면 그때 스테이징 배포 1회 + 테스트 결제(1,000원 청구 모드) 1회 + 실LLM 1회를 **한 번에 묶어** 승인 요청한다.
+- G2-5 새 라우트를 유료 흐름 CI 게이트 대상에 넣을지 — 추천: 넣는다(결제 경로라 기존 "결제·로그인·운세 게이트" 범위 안).
+- G2-6 분량 기준 D1·D2 — 추천: 레포 규칙대로(하한 80%·보강 1회·글자 수 비표시).
+- G2-7 후속 질문의 서버 방식은 초융합, 화면 흐름은 네오 — 추천: 그대로.
+- G2-8 기능 플래그 `CONCEPT_CONSULT_V1` 기본 OFF 로 main 에 쌓기 — 추천: 그대로.
