@@ -22,7 +22,8 @@ test('compact illustrations preserve the original, including all work and wealth
   const variants = JSON.parse(read('app/components/explore-images.json'));
   for (const id of ['tarot-ijik','neo-direct-strategy','life-golden-map','saju-sibyl']) {
     const item = catalog.find(entry => entry.id === id);
-    if (item) assert.ok(variants[item.image], id);
+    // 3:4 탐색 포스터(discovery-ux stage 4)는 360px 원본이 곧 작은 그림이라 변형본을 따로 두지 않는다.
+    if (item) assert.ok(variants[item.image] || /^\/images\/posters\/[a-z0-9-]+-360\.webp$/.test(item.image), id);
   }
   for (const [src, variant] of Object.entries(variants)) {
     assert.ok(existsSync('public' + src), src);
