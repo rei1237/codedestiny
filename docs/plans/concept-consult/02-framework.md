@@ -317,7 +317,7 @@ Gate 2 "전부 추천안으로 진행해"에 따라 공통 틀을 구현했다. 
 
 ### 🔴 Phase 3(구미호 사주) 전에 풀어야 할 것
 
-- **도화·홍염·월운이 사주 어댑터 결과에 없다.** 지금 근거 추출이 낼 수 있는 것은 `CONCEPT_SAJU_EVIDENCE_FIELDS` 10개뿐이다. 구미호 사주의 ②아홉 꼬리(도화·홍염 기반)와 ⑥매력이 강해지는 시기(월 단위)는 이 근거가 있어야 한다. 엔진은 고치지 않는 조건이므로, 엔진이 이미 계산하는 값을 다른 경로(신살·월운 계산 함수)에서 읽을 수 있는지 Phase 3 첫 단계에서 조사하고, 없으면 상품 구성을 바꿀지 묻는다.
+- **도화·홍염·월운(해결, 2026-12-23).** 엔진은 고치지 않고 `worker/lib/concept-consult/evidence/saju-charm.js` 가 신살 계산·홍염 표·절입 월건을 읽어 `dohwa`·`hongyeom`·`monthLuck` 근거를 낸다. 근거 필드는 13개가 됐다.
 - **결제 규칙 등록이 없으면 판매되지 않는다(의도한 fail-closed).** `worker/lib/access-control.js` 의 reportType 분기와 `worker/lib/paid-feature-registry.js` 가격 행은 상품과 함께 넣는다. 그 밖의 등록 지점: `checkpoint-refund-guard.js`, `paid-narrative-intent.js`, `consultation-delivery-refund.js`, `scripts/lib/paid-delivery-inventory.mjs`, `scripts/verify-paid-feature-billing-policy.mjs`, `scripts/verify-paid-llm-queue-coverage.mjs`, `review-product-catalog.js`, `review-purchases.js`, `lib/catalog/product-catalog.mjs`, `lib/records/service-registry.js`, `scripts/generate-sitemap.mjs`, `.github/workflows/paid-flow-gates.yml`.
 - **화면이 없다.** 상품 화면·결과 화면·보관함 연결은 상품이 있어야 검증할 수 있어 Phase 3 로 넘겼다.
 

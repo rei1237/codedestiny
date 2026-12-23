@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-23
-next: Gate 2 완료 보고에 대한 사용자 결정을 기다린다 — ① 구미호 사주 9,900원 가격·상품 등록(Phase 3) ② 스테이징 배포 1회 + 테스트 결제 1회 + 실LLM 1회. 둘 다 승인 전에는 하지 않는다.
+next: Gate 3 승인 받음(홀림 사주·새 키 concept-nine-charm 9,900원 플래그 OFF·담당 서한비). nine-charm 을 등록소·결제 등록 지점(02-framework.md 15절)에 넣고 i18n·상세 원고·상품 화면을 만든 뒤 mock 완주 → 스테이징 배포·테스트 결제·실LLM 1회 승인을 따로 묻는다. main CI 가 빨강이면 push 하지 않는다.
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
