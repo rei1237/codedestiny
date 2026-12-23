@@ -179,7 +179,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   <div className={styles.layout}>
    <div className={styles.details}><fieldset disabled={busy} className={styles.inputs}>{draft.children}</fieldset></div>
    <aside className={styles.summary} aria-label="상담과 결제 요약">
-    <div className={styles.product}><img src={`/assets/yeongnyangi/fish/${draft.product.fishId}.webp`} width={120} height={54} alt=""/><div><h2>{draft.product.name} · {draft.product.fishName}</h2><p>{draft.chapters}개 챕터로 살펴보는 나의 이야기</p></div></div>
+    <div className={styles.product}><img src={`/assets/yeongnyangi/fish/${draft.product.fishId}.webp`} width={120} height={54} alt=""/><div><h2>{draft.product.fishName?`${draft.product.name} · ${draft.product.fishName}`:draft.product.name}</h2><p>{draft.chapters}개 챕터로 살펴보는 나의 이야기</p></div></div>
     {/* D5(카피 덱 #20): 이용 방법을 고르기 전에 가격·이용권·결과 보관을 한 번 더 확인한다. */}
     <dl className={styles.facts} data-yn-checkout-facts="">
      <div><dt>가격</dt><dd className={styles.factAmount}>{native?(ios?'앱 결제 화면에서 금액 확인':'Google Play에서 금액 확인'):won(pricing?.amountKRW||draft.product.priceKRW)}</dd></div>
