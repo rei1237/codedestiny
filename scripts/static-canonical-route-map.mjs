@@ -103,10 +103,10 @@ export const STATIC_CANONICAL_ROUTES = [
   {
     canonical: "/oracle/juyuk",
     aliases: [],
-    title: "무료 주역 거북점 — 64괘로 보는 선택의 때",
-    description: "64괘의 상징과 거북점의 결로 지금 내려야 할 선택, 기다려야 할 때, 움직여도 좋은 방향을 조용히 살핍니다.",
-    source: "static-shell",
-    action: "openJuyukModal",
+    title: "주역 거북점 | 64괘로 보는 나아갈 때와 멈출 때",
+    description: "마음에 걸린 질문을 적고 거북 등껍질 의식으로 64괘 가운데 한 괘를 열어요. 괘의 뜻과 상하괘의 체용, 연애·진로·재물·시험·계약 다섯 갈래로 지금의 형세를 읽어요.",
+    // 2026-12-23: 홈 셸 사본에서 app 랜딩(app/oracle/juyuk/page.tsx)으로 바꿨다.
+    source: "app",
   },
   {
     canonical: "/oracle/hwatu",

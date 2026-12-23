@@ -232,8 +232,7 @@ const xRobotsNoindexHeaderPatterns = [
   "/fortune/sikojen-povailu/*",
   // 셸 사본만 존재하는 라우트(app 페이지 없음). 나머지 9개는 2026-08-23 에 app 랜딩을
   // 살려 색인 대상으로 돌렸다 — docs/context/seo-and-adsense.md 참고.
-  "/oracle/juyuk",
-  "/oracle/juyuk/*",
+  // /oracle/juyuk 도 2026-12-23 에 app 랜딩을 세워 색인 대상으로 돌렸다.
   "/oracle/hwatu",
   "/oracle/hwatu/*",
   // 크롤러 가시 텍스트가 124~1,033자뿐인 인터랙티브 게임 화면.

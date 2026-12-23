@@ -234,6 +234,9 @@ export function buildVisualDetails(html, book) {
       visualHref: item.visualHref || item.href,
       featureKey: item.featureKey, featureKeyTo: item.featureKeyTo, priceFrom: item.priceFrom, action: item.action, aliases: item.aliases, accessType: item.price === '무료' ? 'free' : undefined,
       methods: item.methods,
+      // 2026-12-23: 고유 주소(href)를 얻었어도 셸 실행(action)을 그대로 쓰는 항목은 옛 셸 경로도 차지한다.
+      //   그래야 같은 셸 실행을 launchRoute 로 가리키는 React 레지스트리 사본(stonehenge-rune 등)이 전처럼 합쳐진다.
+      shellActionRoute: item.href && item.action ? cleanPath(`/index.html?action=${encodeURIComponent(item.action)}`) : undefined,
     })),
     ...react.map(item => ({ ...item, href: item.launchRoute })),
     ...Object.entries(verified).filter(([,item]) => item.sourceAction).map(([slug,item]) => ({ slug, title:item.title, href:item.href, action:item.sourceAction })),
@@ -247,6 +250,7 @@ export function buildVisualDetails(html, book) {
     const visualRoute = cleanPath(source.visualHref || source.href);
     if (seen.has(visualRoute)) continue;
     seen.add(visualRoute);
+    if (source.shellActionRoute) seen.add(source.shellActionRoute);
     const candidates = [source.featureKey, source.action, source.slug, source.href, route, `${route}/`, ...(source.aliases || [])].filter(Boolean);
     const match = candidates.map(key => book.items[key]).find(Boolean);
     const base = candidates.map(key => legacy[key]).find(Boolean);
