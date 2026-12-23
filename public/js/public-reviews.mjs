@@ -1,5 +1,5 @@
-import { reviewLocalPath, reviewDayPillarLabel, REVIEW_SERVICE_LABELS, REVIEW_SUMMARY_MIN_COUNT } from './review-public-contract.mjs';
-import { reviewCardRewardLabel } from './review-reward-copy.mjs';
+import { reviewImageSrcSet, reviewLocalPath, reviewDayPillarLabel, REVIEW_SERVICE_LABELS, REVIEW_SUMMARY_MIN_COUNT } from './review-public-contract.mjs';
+import { REVIEW_REWARD_STRIP, REVIEW_WRITE_URL, reviewCardRewardLabel } from './review-reward-copy.mjs';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const text = value => typeof value === 'string' ? value.trim() : '';
 export function normalizePublicReviews(summary, list) {
@@ -23,7 +23,7 @@ export async function loadPublicReviews({ service, apiBase = '', signal }) {
 }
 export function renderReviewShell(service, content = '<p class="cd-public-reviews__state" role="status">후기를 한 장씩 펼치고 있어요.</p>') {
   const cat = service === 'yeongnyangi';
-  return '<div class="cd-public-reviews__head"><div><h2 id="public-reviews-' + service + '">' + (cat ? '달빛 점술방에 남긴 이야기' : '상담 끝에 남겨주신 마음') + '</h2><p>먼저 이용한 분들의 경험을 읽고, 나에게 맞는 상담을 찾아보세요.</p></div><img src="' + (cat ? '/assets/yeongnyangi/original/avatar.webp' : '/images/home/yeoni-pass-mascot-240.webp') + '" width="96" height="96" loading="lazy" alt=""></div><div data-review-content aria-live="polite">' + content + '</div><div class="cd-public-reviews__foot"><p>이메일은 일부만 표시하며, 일주는 작성자가 공개에 동의한 경우에만 보여드려요.<br>개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p><a href="/reviews/?service=' + service + '">' + REVIEW_SERVICE_LABELS[service] + ' 후기 전체 보기 <span aria-hidden="true">↗</span></a></div>';
+  return '<div class="cd-public-reviews__head"><div><h2 id="public-reviews-' + service + '">' + (cat ? '달빛 점술방에 남긴 이야기' : '상담 끝에 남겨주신 마음') + '</h2><p>먼저 이용한 분들의 경험을 읽고, 나에게 맞는 상담을 찾아보세요.</p></div><img src="' + (cat ? '/assets/yeongnyangi/original/avatar.webp' : '/images/home/yeoni-pass-mascot-240.webp') + '" width="96" height="96" loading="lazy" alt=""></div><div data-review-content aria-live="polite">' + content + '</div><p class="cd-public-reviews__reward"><span>' + REVIEW_REWARD_STRIP.text + '</span><a href="' + REVIEW_WRITE_URL + '">' + REVIEW_REWARD_STRIP.action + ' <span aria-hidden="true">→</span></a></p><div class="cd-public-reviews__foot"><p>이메일은 일부만 표시하며, 일주는 작성자가 공개에 동의한 경우에만 보여드려요.<br>개인 경험에 따른 후기이며 결과를 보장하지 않습니다.</p><a href="/reviews/?service=' + service + '">' + REVIEW_SERVICE_LABELS[service] + ' 후기 전체 보기 <span aria-hidden="true">↗</span></a></div>';
 }
 function stars(rating) {
   return '<span class="cd-public-reviews__stars" role="img" aria-label="5점 만점에 ' + rating + '점">' + Array.from({length:5}, (_, index) => '<svg width="14" height="14" viewBox="0 0 24 24" fill="' + (index < rating ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3L3 9.6l6.2-.9Z"/></svg>').join('') + '</span>';
@@ -37,7 +37,8 @@ export function renderPublicReviewState(state) {
     const body = item.body || item.quickTags.join(' · ') || '별점으로 마음을 남겨주셨어요.';
     const excerpt = Array.from(body).slice(0, 160).join('');
     const date = /^\d{4}-\d{2}-\d{2}/.test(item.displayedAt) ? item.displayedAt.slice(0, 10).replaceAll('-', '.') : '';
-    const image = (item.productImage ? '<img src="' + escape(item.productImage) + '" width="90" height="60" alt="" loading="lazy" decoding="async">' : '');
+    const srcset = reviewImageSrcSet(item.productImage);
+    const image = (item.productImage ? '<img src="' + escape(item.productImage) + '"' + (srcset ? ' srcset="' + escape(srcset) + '" sizes="(max-width: 760px) 92vw, 320px"' : '') + ' width="320" height="213" alt="" loading="lazy" decoding="async">' : '');
     const name = escape(item.productName || '상담 후기');
     // 웹 홈에서는 사진과 상담 이름을 한 링크로 묶는다. 목적지는 공개 후기 정본에서 검증한 내부 경로만 쓴다.
     const linked = state.linkFeature && item.productHref;

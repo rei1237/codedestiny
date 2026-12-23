@@ -13,6 +13,9 @@ export const reviewRewardCopy = {
   imageAlt: "후기 편지와 월정석을 함께 건네는 꽃돼지 연이와 영냥이",
 };
 
+// 후기 목록 옆 작은 보상 띠. 금액은 서버 정책(/api/reviews/products)이 정본이라 여기 적지 않는다.
+export const REVIEW_REWARD_STRIP = { text: "후기를 남기면 관리자 승인 뒤 월정석을 드려요", action: "후기 남기기" };
+
 export function reviewRewardLabel(policy, locale = 'ko') {
   const ko = locale === 'ko';
   const validTier = tier => Number.isSafeInteger(tier?.amount) && tier.amount > 0

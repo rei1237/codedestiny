@@ -24,6 +24,9 @@
 .cd-public-reviews__badges span+span{border-left:1px solid var(--pr-line);padding-left:12px}
 .cd-public-reviews details{margin-top:6px;width:100%}
 .cd-public-reviews summary{padding-block:10px;min-height:44px;cursor:pointer;font-size:13px;color:var(--pr-accent)}
+.cd-public-reviews .cd-public-reviews__reward{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;margin:16px 0 0;padding:10px 16px;border:1px solid var(--pr-line);border-radius:var(--cd-r-control,12px);background:var(--pr-tint,transparent);font-size:14px;line-height:1.5}
+.cd-public-reviews__reward a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.cd-public-reviews__reward a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .cd-public-reviews__foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
 .cd-public-reviews__foot p{margin:0;color:var(--pr-muted);font-size:12px;line-height:1.8}
 .cd-public-reviews a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--pr-accent);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -36,8 +39,9 @@
 @media(hover:hover){.cd-public-reviews a:hover{text-decoration-thickness:2px}.cd-public-reviews button:hover{border-color:var(--pr-accent)}}
 @media(max-width:760px){.cd-public-reviews{padding:22px 18px;margin-block:36px}.cd-public-reviews .cd-public-reviews__list{grid-template-columns:1fr}.cd-public-reviews__head{gap:12px}.cd-public-reviews__head img{width:68px;height:68px}.cd-public-reviews__head p{font-size:14px}.cd-public-reviews__letter{padding:20px}.cd-public-reviews__head h2{font-size:23px}.cd-public-reviews__foot{align-items:flex-start;flex-direction:column}.cd-public-reviews__summary{gap:8px 12px}.cd-public-reviews__summary span:last-child{font-size:12px}.cd-public-reviews__badges{padding-top:16px}}
 
-.cd-review-feature{display:flex;gap:14px;align-items:center;min-width:0;min-height:60px;margin-bottom:10px;overflow-wrap:anywhere}
-.cd-review-feature img{width:90px;height:60px;flex:none;object-fit:cover;border-radius:8px;background:var(--pr-tint,transparent)}
+.cd-review-feature{display:flex;flex-direction:column;gap:12px;align-items:stretch;align-self:stretch;min-width:0;margin-bottom:10px;overflow-wrap:anywhere}
+.cd-review-feature img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--pr-tint,transparent)}
+.cd-review-feature h3 .cd-review-destination{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:0}
 .cd-public-reviews .cd-review-feature h3{margin:0}
 .cd-review-destination{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-top:8px;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .cd-review-destination:focus-visible{outline:2px solid currentColor;outline-offset:3px}

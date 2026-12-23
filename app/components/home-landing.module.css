@@ -244,8 +244,10 @@
 .reviewCols :global(.cd-public-reviews .cd-public-reviews__letter) { padding: 24px 0; border: 0; border-top: 1px solid var(--pr-line); border-radius: 0; background: transparent; }
 .reviewCols :global(.cd-public-reviews .cd-public-reviews__letter h3) { color: var(--pr-ink); font-size: .9375rem; font-weight: 700; }
 .reviewCols :global(.cd-public-reviews .cd-review-feature) { min-height: 48px; }
-.reviewCols :global(.cd-public-reviews .cd-review-feature img) { width: clamp(80px, 10vw, 120px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.reviewCols :global(.cd-public-reviews .cd-review-feature a) { display: flex; align-items: center; gap: 12px; min-height: 48px; text-decoration: none; }
+/* 두 서비스가 나란히 서는 홈에서는 카드 폭 전체 대신 왼쪽에 크게(이전 80~120px의 약 1.7배) 둔다. */
+.reviewCols :global(.cd-public-reviews .cd-review-feature) { flex-direction: row; align-items: center; }
+.reviewCols :global(.cd-public-reviews .cd-review-feature img) { flex: none; width: min(44%, 200px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.reviewCols :global(.cd-public-reviews .cd-review-feature a) { display: flex; flex-direction: row; align-items: center; gap: 14px; min-height: 48px; text-decoration: none; }
 .reviewCols :global(.cd-public-reviews .cd-review-feature a:hover) { text-decoration: underline; }
 .reviewCols :global(.cd-public-reviews .cd-review-feature small) { display: block; font-size: .875rem; margin-top: 4px; text-decoration: underline; text-underline-offset: .25em; }
 /* 별점은 언제나 가로 한 줄(전역 svg{display:block} 리셋과 무관하게). */

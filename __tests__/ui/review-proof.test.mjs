@@ -59,8 +59,9 @@ test('one or two verified reviews show cards without an average, with reward lab
  assert.equal(text.split('작성 보상(월정석) 지급 후기').length-1,1);
  assert.ok(text.includes('구체적이에요 · 위로가 됐어요'));
  assert.ok(text.includes(DISCLAIMER));
- assert.equal(doc.querySelector('a').getAttribute('href'),'/reviews/?product=love-coach');
- assert.equal(doc.querySelector('a').textContent,'후기 더 보기');
+ assert.equal(doc.querySelector('a[href^="/reviews/?product="]').getAttribute('href'),'/reviews/?product=love-coach');
+ assert.equal(doc.querySelector('a[href^="/reviews/?product="]').textContent,'후기 더 보기');
+ assert.ok(doc.querySelector('a[href="/reviews/?write=1"]'),'reward strip links to writing a review');
 });
 
 test('nine verified reviews stay cards only; ten or more add the average and count',async()=>{
@@ -71,7 +72,7 @@ test('nine verified reviews stay cards only; ten or more add the average and cou
  const doc=await render({brand:'yeongnyangi',productId:'yeongnyangi',state:ready(12,[card('a'),card('b'),card('c')],4.57)});
  assert.ok(doc.body.textContent.includes('평균 별점 4.6점 · 구매 인증 후기 12개'));
  assert.equal(doc.querySelectorAll('li').length,3);
- assert.equal(doc.querySelector('a').getAttribute('href'),'/reviews/?product=yeongnyangi');
+ assert.equal(doc.querySelector('a[href^="/reviews/?product="]').getAttribute('href'),'/reviews/?product=yeongnyangi');
 });
 
 test('loading reserves space without text, and only purchase-verified reviews are requested',async()=>{

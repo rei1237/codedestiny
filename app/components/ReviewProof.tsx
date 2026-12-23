@@ -3,7 +3,7 @@
 import { ReviewBody, ReviewDestination, ReviewFeature, type ReviewFeatureData } from "./review/ReviewFeature";
 import { useEffect, useId, useState } from "react";
 import { getApiBaseUrl } from "@/app/_lib/api-config";
-import { reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
+import { REVIEW_REWARD_STRIP, REVIEW_WRITE_URL, reviewCardRewardLabel } from "@/js/review-reward-copy.mjs";
 import { reviewDayPillarLabel, REVIEW_SUMMARY_MIN_COUNT } from "@/js/review-public-contract.mjs";
 import styles from "./ReviewProof.module.css";
 import { PAID_DELIVERY_PROMISE, YEONGNYANGI_DELIVERY_PROMISE } from "@/lib/records/delivery-promise";
@@ -202,6 +202,7 @@ export function ReviewProofView({ brand, productId, state, sampleHref, onRetry, 
         ))}
       </ul>
       <p className={styles.disclaimer}>{REVIEW_PROOF_DISCLAIMER}</p>
+      <p className={styles.reward}><span>{REVIEW_REWARD_STRIP.text}</span><a className={styles.link} href={REVIEW_WRITE_URL}>{REVIEW_REWARD_STRIP.action} <span aria-hidden="true">→</span></a></p>
       <p className={styles.links}>
         <a className={styles.link} href={`/reviews/?product=${encodeURIComponent(productId)}`}>{REVIEW_PROOF_COPY.more}</a>
       </p>

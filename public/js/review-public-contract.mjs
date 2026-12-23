@@ -47,6 +47,12 @@ export function reviewPublicationState(doc) {
   return doc?.status === "approved" ? "published" : "not_published";
 }
 
+// 후기 카드 상품 그림은 3:2 소개 그림의 -320 변형이다. 같은 이름의 -640 이 있어 크게 보여 줄 때 함께 건넨다.
+export function reviewImageSrcSet(value) {
+  const src = reviewLocalPath(value);
+  return /-320\.webp$/.test(src) ? src + " 320w, " + src.replace(/-320\.webp$/, "-640.webp") + " 640w" : "";
+}
+
 export function reviewLocalPath(value) {
   return typeof value === "string" && /^\/(?!\/)/.test(value) && !/[\\\s\x00-\x1f]/.test(value) ? value : "";
 }
