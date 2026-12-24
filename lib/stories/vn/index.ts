@@ -290,3 +290,6 @@ export const ARC_GUIDE_LINKS: Record<string, { href: string; label: string }> = 
   tarot: { href: "/tarot/guide/", label: "타로 카드 리딩 입문" },
   gyeoljeon: { href: "/sukuyo/guide/", label: "숙요 27숙과 궁합 구조" },
 };
+
+/** 회차 끝에서 가이드 링크 옆에 두는 상담 목록 링크(app/consultations/). */
+export const STORY_CONSULT_LINK = { href: "/consultations/", label: "상담 둘러보기" };

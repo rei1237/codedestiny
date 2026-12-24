@@ -1,11 +1,13 @@
 import Link from "next/link";
 import StoryEdition from "../StoryEdition";
+import StoryReaderTools from "../StoryReaderTools";
 import { notFound } from "next/navigation";
 import StoryIntegrityNote from "../../components/StoryIntegrityNote";
 import { buildSeoMetadata } from "../../../lib/seo";
 import { buildBreadcrumbJsonLd } from "../../../lib/structured-data";
 import {
   ARC_GUIDE_LINKS,
+  STORY_CONSULT_LINK,
   STORY_EPISODES,
   STORY_LOGLINES,
   STORY_SPEAKERS,
@@ -16,6 +18,10 @@ import {
   getEpisodeNeighbors,
   readingMinutes,
 } from "../../../lib/stories/vn";
+
+// 본문 글자 크기. 보통(1)이 기존 크기(text-sm / md:text-base)와 같고, 값은 StoryReaderTools 가 CSS 변수로 바꾼다.
+const BODY_TEXT_SIZE =
+  "text-[length:calc(0.875rem*var(--story-font-scale,1))] md:text-[length:calc(1rem*var(--story-font-scale,1))]";
 
 export const dynamicParams = false;
 
@@ -62,7 +68,7 @@ export default async function StoryEpisodePage({ params }: { params: Promise<{ e
   ]);
 
   return (
-    <StoryEdition episodeId={episode.slug}>
+    <StoryEdition episodeId={episode.slug} tools={<StoryReaderTools episodeId={episode.slug} />}>
     <main className="mx-auto w-full max-w-3xl px-4 py-10 text-slate-100 md:px-6 md:py-14">
       <script
         type="application/ld+json"
@@ -99,13 +105,13 @@ export default async function StoryEpisodePage({ params }: { params: Promise<{ e
                 </p>
               ) : null}
               {speaker ? (
-                <p className="mt-5 break-keep text-sm leading-8 text-slate-200 md:text-base">
+                <p className={`mt-5 break-keep leading-8 text-slate-200 ${BODY_TEXT_SIZE}`}>
                   <strong className="text-amber-100">{speaker}</strong>
                   <span className="mx-1.5 text-slate-500">—</span>
                   {beat.t}
                 </p>
               ) : (
-                <p className="mt-5 break-keep text-sm leading-8 text-slate-300 md:text-base">{beat.t}</p>
+                <p className={`mt-5 break-keep leading-8 text-slate-300 ${BODY_TEXT_SIZE}`}>{beat.t}</p>
               )}
               {beat.choice ? (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2" role="group" aria-label="결말 선택">
@@ -162,6 +168,12 @@ export default async function StoryEpisodePage({ params }: { params: Promise<{ e
             {guide.label}
           </Link>
         ) : null}
+        <Link
+          href={STORY_CONSULT_LINK.href}
+          className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:border-amber-200/40 hover:text-amber-100"
+        >
+          {STORY_CONSULT_LINK.label}
+        </Link>
         <a
           href="/codedestiny-novel.html"
           className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:border-amber-200/40 hover:text-amber-100"

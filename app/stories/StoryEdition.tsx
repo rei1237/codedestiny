@@ -19,7 +19,7 @@ function preferredEdition() {
   return resolveNovelLocale(params.get('novelLang')||saved||nativeLanguage||params.get('lang')||(cookie('cd_locale_explicit')==='1'?cookie('cd_locale'):'')||cookie('cd_locale')||navigator.language);
 }
 
-export default function StoryEdition({ children, episodeId }: { children: ReactNode; episodeId?: string }) {
+export default function StoryEdition({ children, episodeId, tools }: { children: ReactNode; episodeId?: string; tools?: ReactNode }) {
   const [locale,setLocale]=useState('ko');
   const [available,setAvailable]=useState<string[]>(['ko']);
   const [manifest,setManifest]=useState<Manifest|null>(null);
@@ -98,6 +98,7 @@ export default function StoryEdition({ children, episodeId }: { children: ReactN
           {NOVEL_LOCALES.map((value:string)=><option key={value} value={value} disabled={!available.includes(value)}>{NOVEL_LANGUAGE_LABELS[value as keyof typeof NOVEL_LANGUAGE_LABELS]}</option>)}
         </select>
       </label>
+      {tools&&<StoryHubLocaleProvider locale={locale}>{tools}</StoryHubLocaleProvider>}
       {unavailable&&<p role="status" className="mt-3 text-sm">This edition is being prepared. The Korean original is shown.</p>}
       {pending&&<p role="status" className="mt-3 text-sm">{t('여는 중…')}</p>}
       {error&&<div role="alert" className="mt-3"><p>{t(error)}</p><button className="mt-2 min-h-11 underline" onClick={()=>setRetry(value=>value+1)}>{t('불러오기')}</button></div>}
@@ -110,7 +111,7 @@ export default function StoryEdition({ children, episodeId }: { children: ReactN
       {episode?<article className="mt-8">
         {episode.beats?.map(beat=><div key={beat.id}>
           {beat.sceneBreak&&<p aria-hidden="true" className="my-8 text-center">＊ ＊ ＊</p>}
-          <p className="mt-5 whitespace-pre-line break-words text-base leading-8 text-slate-300">{(beat.nm||names[beat.s])&&<><strong className="text-amber-100">{beat.nm||t(names[beat.s])}</strong><span className="mx-2">—</span></>}{beat.t}</p>
+          <p className="mt-5 whitespace-pre-line break-words text-[length:calc(1rem*var(--story-font-scale,1))] leading-8 text-slate-300">{(beat.nm||names[beat.s])&&<><strong className="text-amber-100">{beat.nm||t(names[beat.s])}</strong><span className="mx-2">—</span></>}{beat.t}</p>
           {beat.choice&&<div className="mt-6 grid gap-3 sm:grid-cols-2">{beat.choice.options.map(option=><a className="min-h-11 rounded-xl border border-amber-200/30 px-4 py-3 text-amber-100" key={option.id} href={href(option.target)}>{option.label}</a>)}</div>}
         </div>)}
       </article>:<ol className="mt-8 space-y-2">{manifest.episodes.map(item=><li key={item.id}><a href={href(item.id)} className="block rounded-xl border border-white/10 px-4 py-3 hover:border-amber-200/40"><span className="text-sm text-slate-400">{item.no}</span><p className="mt-1 font-semibold">{item.title}</p></a></li>)}</ol>}
