@@ -37,3 +37,11 @@
 .entryExamples button { text-align:left; line-height:1.45; }
 .entry .entryLead { text-wrap:pretty; word-break:keep-all; }
 @media (max-height:640px) { .entry .entryFilm { display:none; } }
+
+.entry .singleQuestion{display:grid;gap:10px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.entry .singleQuestion :is(h1,p,label){margin:0;text-align:left}
+.entry .singleQuestion label{display:flex;gap:12px;align-items:center;color:var(--yn-ivory)}
+.singleQuestion select{flex:1;min-width:0;min-height:44px;border:1px solid var(--yn-line);border-radius:10px;padding:8px 12px;background:var(--yn-night);color:var(--yn-ivory);font:inherit}
+.singleQuestion strong{font-size:.95rem;color:var(--yn-gold);line-height:1.6}
+
+.entry .shortLink{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:var(--yn-gold);text-decoration:underline;text-underline-offset:4px;text-align:center}

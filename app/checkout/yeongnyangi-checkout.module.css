@@ -88,3 +88,9 @@
 .passShop{display:inline-flex;min-height:44px;align-items:center;font-size:.875rem;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 
 .header::before{content:"";position:absolute;right:0;top:0;width:160px;height:120px;background:var(--yn-gold);mask:var(--yn-yehwa-mask-branch-spray) center/contain no-repeat;opacity:.14;pointer-events:none}
+
+@media(max-width:760px){
+ .checkout[data-one-question] .details{order:0}
+ .checkout[data-one-question] .summary{order:1}
+ .checkout .action[data-flow-v2-checkout] button.pay{grid-column:1/-1}
+}

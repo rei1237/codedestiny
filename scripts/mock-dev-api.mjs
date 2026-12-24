@@ -60,6 +60,14 @@ export function createMockApiServer() {
     try {
       const url = new URL(req.url, 'http://127.0.0.1');
       const path = url.pathname.replace(/\/$/, '');
+      if (req.method === 'GET' && ['/api/yeongnyangi/one-question/products', '/api/yeongnyangi/products'].includes(path)) {
+        const { mockQuestionProducts } = await import('./fixtures/mock-question-products.mjs');
+        const { short, regular } = await mockQuestionProducts();
+        return send(200, { ok: true, products: path.includes('one-question') ? short : regular });
+      }
+      if (req.method === 'GET' && path === '/api/yeongnyangi/profiles') {
+        return send(200, { ok: true, profiles: loggedIn ? [...profiles.values()] : [], currentId: loggedIn ? currentProfileId : '' });
+      }
       if (await yeoniBeautyMock(req, res, url, path)) return;
       const scenario = url.searchParams.get('mockScenario') || req.headers['x-mock-scenario'] || 'normal';
       if (!['normal', 'error', 'delay'].includes(scenario)) return send(400, { ok: false, error: 'INVALID_MOCK_SCENARIO' });

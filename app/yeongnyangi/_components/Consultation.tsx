@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 const CheckoutClient = dynamic(() => import('@/app/checkout/CheckoutClient'), { ssr: false });
 import {fusionIntroductionArt} from '../_lib/introduction-art';
 import QuestionCheckout from './QuestionCheckout';
+import OneQuestionIntro from './OneQuestionIntro';
 import {getQuestionGuide,questionScopeEntry} from "@/lib/fortune/question-journey";
 import {CONSULTATION_DRAFT_KEY as loginDraftKey} from '@/lib/fortune/question-entry';
 import {type PreparationStep} from './QuestionCheckout';
@@ -30,7 +31,7 @@ import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import {authFetch} from '@/app/_lib/auth-client';
 import {ArrowRight,BookOpen,Check,ChevronRight,Compass,Fish,Layers3,MessagesSquare,Moon,Orbit,Sparkles,SquareStack,Sun} from 'lucide-react';
 import {products,systemNames,getOneQuestionProduct,type Product} from '@/worker/yeongnyangi/payments/catalog';
-import {oneQuestionManifest,isOneQuestionPlan,type OneQuestionPlan} from '@/worker/yeongnyangi/fortune/ask/one-question';
+import {oneQuestionManifest,isOneQuestionPlan,ONE_QUESTION_PLANS,ONE_QUESTION_PLAN_IDS,type OneQuestionPlan} from '@/worker/yeongnyangi/fortune/ask/one-question';
 import {depthDescriptions} from '@/worker/yeongnyangi/fortune/reading-policy';
 import {conciseReadingManifest} from '@/worker/yeongnyangi/fortune/concise-reading';
 import {topicCatalog} from '@/worker/yeongnyangi/fortune/topics';
@@ -104,6 +105,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
  const [experienceRows,setExperienceRows]=useState<ExperienceRow[]>([]);
  // 한 질문 상담(2026-12-23): 서버가 판매를 연 등급만 내려 준다. 목록이 비었거나 조회가 실패하면 선택지를 그리지 않는다.
  const [questionPlans,setQuestionPlans]=useState<OneQuestionRow[]>([]),[questionPlan,setQuestionPlan]=useState<OneQuestionPlan|''>('');
+ const [requestedOne,setRequestedOne]=useState(false),[plansLoaded,setPlansLoaded]=useState(false);
  const partnerProfile=profiles.find(p=>profileKey(p)===partnerId);
  const selectedProfile=profiles.find(p=>(p.profileId||p.id)===profileId);
  const lock=useRef(false);
@@ -146,14 +148,26 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
  // 서버(prepareFortune)는 한 질문 상담을 질문 판정이 있는 주문으로만 받고, 지원하지 않는 질문 범위는 거절한다.
  // 주문은 고등어 기준으로 계산되므로(과거 경험 설문 제외, 타로 5장 한도) 기본 상담이 고등어일 때만 고르게 한다.
  // 서버 목록의 가격·장 수가 이 화면의 상품 정의와 다르면 그 등급은 내지 않는다.
- const oneQuestionChoices=paymentSurface==='web'&&questionActive&&product.readingKind==='single'&&product.fishId==='mackerel'&&!recommendQuestion(product.domain,decision!,question).unsupported?questionPlans.flatMap(row=>{
+ // 한 질문 전용 진입에서는 가격·분량·횟수가 서버와 일치하는 항목만 제시한다.
+ const availablePlans=ONE_QUESTION_PLAN_IDS.flatMap(plan=>{
+  const row=questionPlans.find(item=>item.domain===product.domain&&item.plan===plan&&item.available===true);
+  if(!row)return [];
+  try{
+   const item=getOneQuestionProduct(product.domain,plan);
+   return item.id===row.id&&item.priceKRW===row.priceKRW&&item.chapterCount===row.chapters&&ONE_QUESTION_PLANS[plan].followups===row.followups?[{...row,plan}]:[];
+  }catch{return [];}
+ });
+ const dedicated=requestedOne&&availablePlans.length>0;
+ const selectedPlan=questionPlan||(dedicated?availablePlans[0].plan:'');
+ const oneQuestionChoices=paymentSurface==='web'&&questionActive&&product.readingKind==='single'&&product.fishId==='mackerel'&&!recommendQuestion(product.domain,decision!,question).unsupported?availablePlans.flatMap(row=>{
   if(row.domain!==product.domain||!row.available||!isOneQuestionPlan(row.plan))return [];
   try{
    const item=getOneQuestionProduct(row.domain,row.plan),chapters=oneQuestionManifest(item.domain,row.plan,decision!,tarotSpread,question);
    return item.id===row.id&&item.priceKRW===row.priceKRW&&chapters.length===row.chapters?[{plan:row.plan,row,product:item,chapters}]:[];
   }catch{return [];}
  }):[];
- const oneQuestion=oneQuestionChoices.find(item=>item.plan===questionPlan);
+ const oneQuestion=oneQuestionChoices.find(item=>item.plan===selectedPlan);
+ const unavailablePlan=Boolean(selectedPlan&&!oneQuestion&&questionActive);
  const orderProduct=oneQuestion?.product||product;
  // Optional past-experience survey for tiers that keep 대운 evidence. It only tunes 대운·세운 emphasis on the server,
  // never the natal chart, and a failed or pending check never blocks payment: the survey simply does not appear.
@@ -192,6 +206,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
   const params=new URLSearchParams(window.location.search),requested=params.get('domain')||'saju';
   setDomainFixed(sajuOnly||params.has('domain')||params.has('product'));
   const questionEntry=params.get('flow')==='question';
+  setRequestedOne(paymentSurface==='web'&&questionEntry&&params.get('oneQuestion')==='1'&&!params.has('product')&&!params.has('fish')&&!sajuOnly&&requested!=='fusion');
   const reportEntry=!questionEntry&&(params.get('flow')==='legacy'||params.get('flow')==='relationship'||params.has('consultationKind')||params.has('domain')||params.has('product')||params.has('fish'));
   if(reportEntry)setQuestionMode(false);
   if(params.get('flow')==='relationship')setRelationshipStage('question');
@@ -234,6 +249,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
     if(typeof draft.extraPlace==='string')setExtraPlace(draft.extraPlace);
     if(draft.topicId==='general'||Object.hasOwn(topicCatalog,draft.topicId))setTopicId(draft.topicId);
     if(!reportEntry&&draft.questionDecision?.version===QUESTION_POLICY_VERSION){try{if(savedProduct?.readingKind==='single')setQuestionFish(savedProduct.fishId as QuestionFish);if(draft.editScope){setScopeDraft({...questionDecision(draft.questionDecision),confirmed:false});setDecision(undefined);}else setDecision(questionDecision(draft.questionDecision));setQuestionMode(true);}catch{/* Unknown draft contracts are ignored. */}}
+    if(!reportEntry&&paymentSurface==='web'&&isOneQuestionPlan(draft.questionPlan))setQuestionPlan(draft.questionPlan);
     if(typeof draft.chatStep==='string')setChatStep(draft.chatStep);
     if(draft.editScope&&Object.hasOwn(systemNames,draft.intakeDomain))setDomain(draft.intakeDomain);
     if(typeof draft.question==='string')setQuestion(draft.question.slice(0,1000));
@@ -261,14 +277,14 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
  },[ready,paymentSurface,questionMode,domain,tarotPlan,relationship,relationshipStage,relationshipQuestionId,participants,voiceStyle,locale,productId,kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown]);
  useEffect(()=>{
   if(!ready||!questionMode||siteLocale!=='ko'||domain==='fusion')return;
-  try{sessionStorage.setItem(loginDraftKey,JSON.stringify({accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale,productId,consultationKind:kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,voiceStyle,tarotPlan,participants,questionDecision:decision||scopeDraft,editScope:!decision,intakeDomain:domain,chatStep,consultationAttemptId:consultationAttemptId.current,preparationKey:preparationKey.current,savedAt:Date.now()}));}catch{/* Optional draft: unavailable storage does not prevent preparation. */}
- },[ready,questionMode,siteLocale,domain,locale,productId,kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,voiceStyle,tarotPlan,participants,decision,scopeDraft,chatStep]);
+  try{sessionStorage.setItem(loginDraftKey,JSON.stringify({accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale,productId,consultationKind:kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,voiceStyle,tarotPlan,participants,questionPlan:selectedPlan,questionDecision:decision||scopeDraft,editScope:!decision,intakeDomain:domain,chatStep,consultationAttemptId:consultationAttemptId.current,preparationKey:preparationKey.current,savedAt:Date.now()}));}catch{/* Optional draft: unavailable storage does not prevent preparation. */}
+ },[ready,questionMode,siteLocale,domain,locale,productId,kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,voiceStyle,tarotPlan,participants,decision,scopeDraft,chatStep,selectedPlan]);
  function loginWithDraft(){
-  try{sessionStorage.setItem(loginDraftKey,JSON.stringify({accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale,productId,consultationKind:kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,relationshipStage,relationshipQuestionId,participants,voiceStyle,tarotPlan,...(questionMode?{questionDecision:decision||scopeDraft,editScope:!decision,intakeDomain:domain,chatStep}:{}),consultationAttemptId:consultationAttemptId.current,preparationKey:preparationKey.current,savedAt:Date.now()}));}catch{/* Optional pre-login draft only; paid input is stored on the server. */}
+  try{sessionStorage.setItem(loginDraftKey,JSON.stringify({accountId:readDestinyProfileAccountId(),path:window.location.pathname+window.location.search,locale,productId,consultationKind:kind.id,profileId,topicId,question,partnerId,extraTime,extraPlace,timeUnknown,relationshipStage,relationshipQuestionId,participants,voiceStyle,tarotPlan,...(questionMode?{questionPlan:selectedPlan,questionDecision:decision||scopeDraft,editScope:!decision,intakeDomain:domain,chatStep}:{}),consultationAttemptId:consultationAttemptId.current,preparationKey:preparationKey.current,savedAt:Date.now()}));}catch{/* Optional pre-login draft only; paid input is stored on the server. */}
   loginForCurrentPage();
  }
  async function prepare(inline=false){
-  if(lock.current)return;
+  if(lock.current||unavailablePlan)return;
   const notice=inputNotice?.({question,questionDecision:decision||scopeDraft});
   if(notice){setError(notice);return;}
   trackEvent('purchase_attempt',{item_id:orderProduct.cdFeatureKey,value:orderProduct.priceKRW,currency:orderProduct.currency,login_required:guest,service:'yeongnyangi'});
@@ -307,16 +323,19 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
  const questionCheckoutOpen=ready&&questionMode&&siteLocale==='ko'&&domain!=='fusion'&&chatStep==='checkout';
  useBackNavigation({scope:'wizard',enabled:questionCheckoutOpen,isLocked:busy,canGoBack:questionCheckoutOpen,onBack:()=>{setChatStep('question');return true;}});
  useEffect(()=>{
-  if(!questionCheckoutOpen||paymentSurface!=='web')return;
+  if(paymentSurface!=='web'||plansLoaded||(!questionCheckoutOpen&&!requestedOne))return;
   let cancelled=false;
-  fortuneApi<{products:OneQuestionRow[]}>('one-question/products').then(data=>{if(!cancelled)setQuestionPlans(Array.isArray(data.products)?data.products:[]);}).catch(()=>{/* 조회 실패는 선택지를 내지 않는 것으로 끝낸다. */});
+  fortuneApi<{products:OneQuestionRow[]}>('one-question/products',undefined,{timeoutMs:8000})
+   .then(data=>{if(!cancelled)setQuestionPlans(Array.isArray(data.products)?data.products.filter(item=>item&&typeof item==='object'):[]);})
+   .catch(()=>{/* 기존 상담은 목록 조회와 관계없이 이용할 수 있다. */})
+   .finally(()=>{if(!cancelled)setPlansLoaded(true);});
   return ()=>{cancelled=true;};
- },[questionCheckoutOpen,paymentSurface]);
+ },[questionCheckoutOpen,paymentSurface,requestedOne,plansLoaded]);
  useEffect(()=>{
   if(ready&&initialQuestion&&questionMode&&siteLocale==='ko'&&domain!=='fusion'&&!initialOpened.current&&initialOpen.current){initialOpened.current=true;initialOpen.current();}
  },[ready,initialQuestion,siteLocale,questionMode,domain]);
  // Do not expose the legacy selector while the entry and catalog are still loading.
- if(!ready)return <p className={styles.loading} role="status">{inputCopy.catalogLoading}</p>;
+ if(!ready||((requestedOne||questionPlan)&&!plansLoaded&&paymentSurface==='web'&&(requestedOne||questionCheckoutOpen)))return <p className={styles.loading} role="status">{inputCopy.catalogLoading}</p>;
  if(questionMode&&siteLocale==='ko'&&domain!=='fusion'){
   const intake:IntakeValue={domain:domain as DomainId,question,decision:decision||scopeDraft||emptyIntakeDecision(),fish:questionFish,domainFixed};
   const prep:PreparationStep[]=[];
@@ -329,7 +348,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
   }
   else {
    prep.push({id:'tarot',prompt:voiceStyle==='honorific'?'질문에 맞는 카드 배치를 확인해 볼까요?':'질문에 맞는 카드 배치를 함께 골라볼까?',answer:tarotSpreadView?.title||'타로 준비',valid:Boolean(tarotSpread&&tierAllowsSpread(product.fishId,tarotSpread)),content:<><TarotSpreadPlanner panel="spread" locale={siteLocale} question={question} onQuestion={value=>{setQuestion(value);setDecision(undefined);setChatStep('question');}} plan={tarotPlan} onPlan={plan=>{setTarotPlan(plan);setTierNotice('');}} tier={product.fishId} purposeMode={questionActive} disabled={busy} notice={tierNotice}
-    onTier={(fishId,cards)=>{const next=choices.find(item=>item.fishId===fishId);if(next){setQuestionFish(next.fishId as QuestionFish);setProductId(next.id);setTierNotice(tarotSpreadCopy.tierRaised(fishName(fishId,siteLocale),cards));}}}/></>});
+    onTier={(fishId,cards)=>{if(dedicated){setError('한 질문 상담에서는 카드 5장 이내의 배열을 선택해 주세요.');return;}const next=choices.find(item=>item.fishId===fishId);if(next){setQuestionFish(next.fishId as QuestionFish);setProductId(next.id);setTierNotice(tarotSpreadCopy.tierRaised(fishName(fishId,siteLocale),cards));}}}/></>});
    for(const input of (tarotSpread?.requiredInputs||[])){
     if(!['options','period','relationStatus'].includes(input))continue;
     const panel=input as 'options'|'period'|'relationStatus';
@@ -341,21 +360,28 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
   }
   prep.push({id:'language',prompt:voiceStyle==='honorific'?'결과를 어떤 언어로 읽으시겠어요?':'결과는 어떤 언어로 읽고 싶어?',answer:readingLanguageNames[locale],valid:true,content:<ReadingLanguageSelect locale={locale} siteLocale={siteLocale} fallback={fallback} disabled={busy||kind.koOnly} onChange={value=>{setLocale(value);setError('');}}/>});
   const plan=recommendQuestion(intake.domain,intake.decision,question);
-  const confirmIntake=(next:IntakeValue)=>{if(sajuOnly&&next.domain!=='saju')return;const d={...next.decision,confirmed:true};setDecision(d);setScopeDraft(d);const fish=intakeFish(next);if(next.domain!==domain||fish!=='mackerel')setQuestionPlan('');setQuestionFish(fish);setProductId(next.domain+'_'+fish);setDomain(next.domain);setKindId(next.domain==='tarot'?TAROT_SPREAD_KIND:d.target==='pair'?'compatibility':'ask');setTopicId(d.category);setRelationshipStage('');consultationAttemptId.current='';setError('');};
+  const confirmIntake=(next:IntakeValue)=>{if(sajuOnly&&next.domain!=='saju')return;const d={...next.decision,confirmed:true};setDecision(d);setScopeDraft(d);const fish=dedicated?'mackerel':intakeFish(next);if((!dedicated&&next.domain!==domain)||fish!=='mackerel')setQuestionPlan('');setQuestionFish(fish);setProductId(next.domain+'_'+fish);setDomain(next.domain);setKindId(next.domain==='tarot'?TAROT_SPREAD_KIND:d.target==='pair'?'compatibility':'ask');setTopicId(d.category);setRelationshipStage('');consultationAttemptId.current='';setError('');};
   const intakeNotice=inputNotice?.({question,questionDecision:intake.decision});
   const openQuestionCheckout=()=>{if(intakeNotice)return;const category=questionCandidate(question)||intake.decision.category;confirmIntake({...intake,decision:{...intake.decision,category,situation:intake.decision.situation||question.slice(0,600)}});setChatStep('checkout');};
   initialOpen.current=openQuestionCheckout;
   return <>{intakeNotice&&<p role="alert">{intakeNotice}</p>}<QuestionCheckout formatProductPrice={productPrice} allowTypedScope={paymentSurface==='web'&&!sajuOnly} value={intake} open={chatStep==='checkout'} busy={busy||Boolean(intakeNotice)}
-   consultLabel={oneQuestion?`${oneQuestion.product.name} · ${oneQuestion.chapters.length}장`:`${product.name} · ${product.fishName} · ${previewCount}장`} chapters={(oneQuestion?oneQuestion.chapters:preview).map(chapter=>chapter.title)}
-   guidanceReady={!intakeNotice&&!guest&&!catalogError&&!missing.length&&!plan.missing.length&&!plan.unsupported&&available.some(p=>p.id===productId)}
+   dedicated={dedicated}
+   intro={dedicated&&<OneQuestionIntro domain={intake.domain} prices={availablePlans.map(item=>price(item.priceKRW))} busy={busy}
+    onDomain={id=>{chooseDomain(id);setQuestionFish('mackerel');setDecision(undefined);setQuestionPlan('');}}/>}
+   notice={requestedOne&&!dedicated&&<p role="status">현재 이 운세의 한 질문 상담을 이용할 수 없어 기존 상담을 보여드려요. 진행 전 가격과 구성을 확인해 주세요.</p>}
+   plans={<>
+    {oneQuestionChoices.length>0&&<fieldset className={styles.questionPlans}><legend>상담 분량 고르기</legend>
+     {!dedicated&&<label className={styles.questionPlan}><input type="radio" name="yn-question-plan" checked={!oneQuestion} onChange={()=>setQuestionPlan('')}/><span><strong>기존 상담으로 진행</strong><small>{productPrice(product)} · {previewCount}장 · {FOLLOWUP_LIMITS[product.fishId as QuestionFish]>0?`이어 묻기 ${FOLLOWUP_LIMITS[product.fishId as QuestionFish]}회`:'이어 묻기 없음'}</small></span></label>}
+     {oneQuestionChoices.map(item=><label key={item.plan} className={styles.questionPlan}><input type="radio" name="yn-question-plan" checked={oneQuestion?.plan===item.plan} onChange={()=>{setQuestionPlan(item.plan);setError('');}}/><span><strong>{ONE_QUESTION_PLANS[item.plan].name}</strong><small>{item.row.chapters}장 · {price(item.row.priceKRW)} · {item.row.followups>0?`이어 묻기 ${item.row.followups}회`:'이어 묻기 없음'}</small></span></label>)}
+    </fieldset>}
+    {unavailablePlan&&<p role="alert">선택한 상담을 지금 이용할 수 없어요. {dedicated?'상담 방식과 조건을 다시 확인해 주세요.':<button type="button" onClick={()=>setQuestionPlan('')}>기존 상담으로 변경하기</button>}</p>}
+   </>}
+   consultLabel={oneQuestion?`${systemNames[oneQuestion.product.domain]} · ${ONE_QUESTION_PLANS[oneQuestion.plan].name} · ${oneQuestion.chapters.length}장`:`${product.name} · ${product.fishName} · ${previewCount}장`} chapters={(oneQuestion?oneQuestion.chapters:preview).map(chapter=>chapter.title)}
+   guidanceReady={!unavailablePlan&&!intakeNotice&&!guest&&!catalogError&&!missing.length&&!plan.missing.length&&!plan.unsupported&&available.some(p=>p.id===productId)}
    onChange={next=>{setQuestion(next.question);setQuestionFish(next.fish);setScopeDraft(next.decision);if(chatStep==='checkout')confirmIntake(next);else setDecision(undefined);}}
    onOpen={openQuestionCheckout}
    preparation={prep.map(item=>({...item,pending:item.pending||Boolean(restoredDraft.current)}))}
-   checkout={children=><CheckoutClient draft={{product:orderProduct,question,chapters:oneQuestion?oneQuestion.chapters.length:previewCount,hint:[...missing,...plan.missing][0],ready:!intakeNotice&&ready&&!guest&&!missing.length&&!plan.missing.length&&!plan.unsupported&&available.some(p=>p.id===productId)&&!prep.some(item=>!item.valid||item.pending),onLogin:loginWithDraft,onPrepare:()=>prepare(true),children:<>{children}
-    {oneQuestionChoices.length>0&&<fieldset className={styles.questionPlans}><legend>상담 분량 고르기</legend>
-     <label className={styles.questionPlan}><input type="radio" name="yn-question-plan" checked={!oneQuestion} onChange={()=>setQuestionPlan('')}/><span><strong>기존 상담으로 진행</strong><small>{productPrice(product)} · {previewCount}장 · {FOLLOWUP_LIMITS[product.fishId as QuestionFish]>0?`이어 묻기 ${FOLLOWUP_LIMITS[product.fishId as QuestionFish]}회`:'이어 묻기 없음'}</small></span></label>
-     {oneQuestionChoices.map(item=><label key={item.plan} className={styles.questionPlan}><input type="radio" name="yn-question-plan" checked={oneQuestion?.plan===item.plan} onChange={()=>setQuestionPlan(item.plan)}/><span><strong>{item.row.name}</strong><small>{price(item.row.priceKRW)} · {item.row.chapters}장 · {item.row.followups>0?`이어 묻기 ${item.row.followups}회`:'이어 묻기 없음'}</small></span></label>)}
-    </fieldset>}
+   checkout={children=><CheckoutClient draft={{product:orderProduct,question,chapters:oneQuestion?oneQuestion.chapters.length:previewCount,hint:[...missing,...plan.missing][0],ready:!unavailablePlan&&!intakeNotice&&ready&&!guest&&!missing.length&&!plan.missing.length&&!plan.unsupported&&available.some(p=>p.id===productId)&&!prep.some(item=>!item.valid||item.pending),onLogin:loginWithDraft,onPrepare:()=>prepare(true),children:<>{children}
     {(missing.length>0||plan.missing.length>0)&&<ul className={styles.inputHints}>{[...missing,...plan.missing].map(message=><li key={message}>{message}</li>)}</ul>}
     {plan.unsupported&&<p role="alert">{plan.unsupported}</p>}{catalogError&&<p role="alert">{catalogError}</p>}{error&&<p role="alert">{error}</p>}
    </>}}/>}/></>;
