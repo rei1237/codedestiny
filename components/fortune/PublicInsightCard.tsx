@@ -86,9 +86,9 @@ export default function PublicInsightCard({brand,choices,source,day,locale='ko'}
         <p className={styles.hint}>{copy.disclaimer}</p>
         {active&&<img src={insightOgPath(publicDraft)} width={1200} height={630} alt={copy.preview} onError={()=>record('preview_image_failed')}/>}
       </figure>
-      {!active&&<><label><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>{copy.consent}</label>
+      {!active&&<><label className={styles.consent}><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>{copy.consent}</label>
         {text&&!valid&&<p role="status">{copy.invalid}</p>}
-        <button type="button" disabled={busy||!consent||!valid} onClick={()=>void create()}>{copy.create}</button></>}
+        <button className={styles.primary} type="button" disabled={busy||!consent||!valid} onClick={()=>void create()}>{copy.create}</button></>}
       {active&&<div className={styles.actions}><button type="button" disabled={busy} onClick={()=>void send('copy')}>{copy.copy}</button><button type="button" disabled={busy} onClick={()=>void send('native')}>{copy.native}</button></div>}
       <p className={styles.hint}>{copy.expiry}</p><p role="status" aria-live="polite">{notice}</p>
       {valid&&<><label htmlFor={uid+'-format'}>{copy.format}</label>
