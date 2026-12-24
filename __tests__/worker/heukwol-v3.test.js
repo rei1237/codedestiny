@@ -825,6 +825,18 @@ describe('4판 (흑월 직접 상담)', () => {
     expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('장소 배정');
   });
 
+  // 3회차 실호출: doNow 7장이 '잠시 멈춰 서서 …를 떠올리고', 장면 5장이 '멈춰 서요'.
+  test('4판 프롬프트는 앞 장 지금 할 일에 쓴 상투 동작을 금지하고, 장면은 두 번 나온 동작부터 금지한다', () => {
+    const a = v4a(), money = v4Key('money');
+    const prev = [{ key: 'month-3', scene: '3월 2일 아침, 은행 앞에서 멈춰 서요.', strategyPlan: { doNow: '3월 초, 복도에 잠시 멈춰 서서 부탁 하나를 떠올리고 적어 두기.' } },
+      { key: 'month-4', scene: '4월 3일 저녁, 마트 계산대 앞에서 손이 멈춰 서요.', strategyPlan: { doNow: '4월 초, 약국에서 영양제를 하나 고른다.' } }];
+    const p = R.heukwolV3Prompt(a, money, QUESTION, prev, '', { version: 4 });
+    expect(p).toContain(`앞 장 '지금 할 일'에 이미 쓴 동작(이 장에서는 쓰지 말 것): ["멈춰 서기","떠올리기"]`);
+    expect(p).toContain(`앞 장 장면에 여러 번 나온 동작(이 장 장면에서는 쓰지 말 것): ["멈춰 서기"]`);
+    expect(R.heukwolV3Prompt(a, money, QUESTION, [], '', { version: 4 })).not.toMatch(/이미 쓴 동작|여러 번 나온 동작/u);
+    expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('동작(');
+  });
+
   // 3판 앵커의 구간 끝은 다음 구간의 첫날이라 "음력 4월(6월 1일~6월 5일)"이 근거 이름·화면 달력(~4일)과 하루 어긋났고, '유월(流月)'은 6월로 읽혔다.
   test('4판 월 장은 음력 구간과 숨 돌릴 때를 그날까지로 적어 근거 이름과 맞추고, 유월이라는 말을 쓰지 않는다', async () => {
     const a = v4a(), month3 = v4Key('month-3'), g = goodFor(a, month3);
