@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-23
-next: stage 4 — 포스터 52장 연결 → H 고유 주소·href → E 상세 웹툰·후기 → 운영 → 5 → 6·7
+next: stage 4 스테이징 확인(run 51470060112) → 운영 승격(옆 세션 커밋 포함 범위 재확인) → 5 Android 1.0.65·토스 → 6·7
 ---
 
 # 탐색·이미지·상세 웹툰·모션·후기·혜택 개선 (2026-12)
@@ -72,7 +72,12 @@ next: stage 4 — 포스터 52장 연결 → H 고유 주소·href → E 상세 
   - 데모: `/dev/webtoon-result/?narrator=neo`(dev 전용, noindex, sitemap 밖).
   - 승인 뒤 할 일: `src/features/expert-characters/neo.ts`(EXPERT_CHARACTERS Record 확장 영향 확인), 실제 결과 화면 연결, 플래그 on.
 - [x] M 마스터 말투(e27b3d700c): lib/brand/master-personas.mjs, MASTER_PERSONA_V1_<MASTER> 기본 off, 꺼짐=옛 프롬프트 바이트 동일 테스트. 운영에서 켜려면 마스터별 과금 실호출 1회 승인이 먼저다.
-- [ ] 4 나머지 포스터·상세·웹툰·SEO 라우트 → 운영 배포
+- [~] 4 나머지 포스터·상세·웹툰·SEO 라우트 → main 반영(5be710d07e), 스테이징 확인 중
+  - 957d9bb2ec 탐색 포스터 50장 연결(public/images/posters/ 46세트 신규). 360 원본 포스터는 변형본 없이 쓰도록 explore-topics 테스트 완화.
+  - 1337973d4e 상세(E): 표지 → 소개 웹툰(4~6컷) → 결과 예시 → 받는 것 → 후기. 궁합 상세는 목차를 일부러 안 보인다.
+  - 2f6db363bf 고유 주소(H): 카드 12개 href, 새 소개 랜딩 /oracle/kemet·/oracle/juyuk·/animal/totem·/oracle/geomancy, juyuk 색인 전환, sitemap.
+  - 5be710d07e 스테이징 애드센스 점검(고아 URL 3건) 대응: 푸터 허브에 kemet·geomancy·totem 링크(한국어+로케일 5개).
+  - 스테이징 1차(run 51313759300, 18bbf5cb9f) 실패 = 위 고아 URL. 2차 run 51470060112 는 main f4057751(옆 세션 결제·카카오·컨셉 상담 커밋 포함, 플래그 off).
 - [ ] 5 Android·토스 빌드
 - [ ] 6 게이트 전체
 - [ ] 7 최종 운영 확인·보고
@@ -93,9 +98,12 @@ next: stage 4 — 포스터 52장 연결 → H 고유 주소·href → E 상세 
 - stage 3 되돌리기: `git revert adc2b78c91 98d5eb1b73 deb84a535a` 후 sitemap:generate. 아직 운영 전이라 재배포는 필요 없다.
 - L 되돌리기: `git revert 04b8c6fcf7 9c9f20c0f8 af1627833d` 후 sitemap:generate. 급하면 lib/brand/master-webtoon.mjs 의 MASTER_WEBTOON_V2 값만 false.
 - M 되돌리기: `git revert e27b3d700c`(플래그 off 라 운영 영향 없음).
+- stage 4 되돌리기: `git revert 5be710d07e 2f6db363bf 1337973d4e 957d9bb2ec` 후 sitemap:generate·sync:public·운영 재배포.
 
 ## 보류 목록
-- 결제·가격·엔진 등 승인 밖 항목은 이번 stage 3·L 에서 만나지 않았다.
+- 결제·가격·엔진 등 승인 밖 항목은 이번 stage 3·L·4 에서 만나지 않았다.
+- 보고만(stage 4): /oracle/royal-tea 는 noindex 인데 카드가 그곳을 가리킨다. 방법 카드 6개는 quick-role 가드로 그대로 둠. 미사용 파일 HomeServiceSections.tsx·app/_lib/serviceSections.js·serviceMap.js. 토템·지오맨시 문구가 결과 저장 여부에서 엇갈림. 궁합 후기가 love-coach 카탈로그를 씀. 표지 320 은 16:9, 480/960 은 3:2. music·novel 포스터는 만들었지만 쓰지 않음(feature-details 그림을 단언하는 테스트). 포스터 폭 1086px(목표 1200 미만). 소개 랜딩 템플릿: 토템 부제 대비 4.03:1, "기능 바로 실행" 일반 문구, 결제 안내 "표/시" 줄바꿈, kemet H1·태그 거의 같음.
+- 보류(stage 5): 토스 홈 검색을 공유 service-search 로 바꾸는 일. 토스 목적지 매핑이 웹과 달라 웹 결제 링크가 섞일 위험이 있고, 검토 20261218-24 가 끝나지 않았다.
 - 기존 red(내 push 전부터, 보고만): Business Identity Gate(31f7155aa0 이후, cms screen-inventory.generated.json 사업자 표기 수기), AI Locale Gate(8ab84bbdb7 이후, "LLM call inventory changed").
 - 보고만(L 파일럿 화면): 보라 패널 본문 좌우 여백 0(공용 CutReader), 떠 있는 카드 버튼이 줄 시작을 가림, 달 말풍선 폭이 좁음, 츤데레 마무리 뒤에 내레이션·면책이 옴, 키컷에 칸이 그려져 있지 않아 "한 칸 뒤로"가 글자 그대로는 안 보임, 깃 단추 색이 컷마다 조금 다름.
 
