@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-24
-next: "2026-12-24 재개분 절의 '다음 단계'를 위에서부터 진행한다. 결과 상단 요약과 공통 답변 계약 새 버전은 승인 뒤에 시작한다."
+updated: 2026-12-25
+next: "2026-12-25 재개분 절의 '네오 결정 대기'를 받은 뒤 그 항목만 진행한다. 코드 작업은 main 9565de0508 까지 전달됐다."
 ---
 
 # 꿀꿀 운세 마스터 계획 · 0~3단계와 후속 인계
@@ -633,3 +633,43 @@ Chrome에서 360×800, 390×844, 768×1024, 960×720, 1440×900 및 가로 844×
 ### 미확인
 - 실기기·앱·앱인토스 화면, perf:home 전후, 실모델 품질, 클릭률.
 - `__tests__/ui/home-service-separation.test.cjs` 2건은 이번 작업 전부터 실패한다(단언 문자열이 현재 마크업과 다름).
+
+## 2026-12-25 재개분 (트랙 C·D·E·G 마감, main 9565de0508)
+
+### main 에 전달한 것
+| 커밋 | 내용 | 검증 |
+|---|---|---|
+| 726ab21692 | 플랫폼 기능 스위치 한 곳(lib/platform/features.mjs) | platform-features 테스트 |
+| 484740820e | flow-v2 상세: 만든 사람 블록, 받는 것 한 줄 | 360·1280 화면 확인 |
+| 96ce89e44f, 61ca6fa07c | 결과 요약 머리(저장된 값만 그림), 요약 카드와 달 띠 일치 | result-summary 7건, 화면 재확인 |
+| 0bd0d6df5c, 552424aaa0 | /contents/ 콘텐츠 홈과 사이트맵 | contents-home 테스트, sitemap:check |
+| db532c1d2e | 문구 원장 14행(docs/copy-audit/2026-12-23/applied-070-197.md) | free-promo 테스트, /free/ 360 줄바꿈 확인 |
+| 21fe61928e | 이미지 alt 36건 사전 이관(imageAlt 네임스페이스) | i18n 검사, /reviews/·/points/·/en/today/ 확인 |
+| 6db6b0d4fc, aafd0ec613 | 이용 안내 웹툰 4종. 다시 보기 묶음은 /contents/ | tutorial-webtoons 6건, 화면 확인(이동 뒤 재확인은 안 함) |
+| b38e72b890 | answer-voice-v7/v8, ask-first-chapter-v4 — 둘 다 기본 꺼짐 | 불변 핀 20건 포함 79건, jest 1129건(에이전트) |
+| 9565de0508 | b0ea71fc4f 머지에 남은 충돌 표식 제거(yeongnyangi-saju-judgement.test.mjs) | 79건 |
+
+### 결정 기록 (무엇 · 왜 · 되돌리는 법)
+- 다시 보기 묶음은 /contents/ 에 둔다 · 한국어 /faq/ 는 스크립트 없는 정적 미러(next.config.mjs rewrite)라 펼침이 동작하지 않는다 · aafd0ec613 되돌리기. /faq/ 에 클라이언트 묶음을 다시 넣지 않는다.
+- 서비스 한 바퀴 안내는 / 첫 화면에 넣지 않는다 · design-canon 이 / 첫 화면 추가 묶음을 막는다 · 해당 없음.
+- 결제 안내 4번째 컷에 코인을 적지 않는다 · design-canon·payment-gating 이 새 문구의 코인 표기를 막는다. 순서는 이용권 → 월정석 · tutorial-01.json 한 줄.
+- 새 답변 계약과 ask v4 는 옵트인 · 실모델로 문장을 확인하지 못했다 · worker/lib/engine-rollout.js 에 CONSULTATION_DIRECT_ANSWER_V1, YEONGNYANGI_ASK_GUIDE_V4 줄을 넣으면 켜지고 지우면 꺼진다.
+- 문구 원장의 반말 질문 3줄은 해요체로 조정 · brand-voice.md 기준 · applied-070-197.md 표 참조.
+
+### 네오 결정 대기
+1. 권위 문구: 정본은 "미리 짚은"(2026-11-15), 지시서는 "적중한". 현행 유지 중.
+2. 새 답변 계약·ask v4 켜기: 과금 실호출 표본 1회 승인과 config/env.contract.json 등록 여부.
+3. 부동산·학업 전용 상품을 만들지.
+4. "10년 경력" 문구의 출처.
+5. 새 그림이 필요한 안내 웹툰 칸(네오·윤달 진행 컷, 결과 읽는 법 1·3컷, 결제 안내 1·4컷, 상담 고르기 컷).
+6. 반말 질문 3줄 조정이 맞는지.
+
+### 하지 않은 것
+- 과금 LLM 실측(10명식×3질문, 약 90회), 후기 답글·신고·도움순(운영 DB), 이어지는 미니 플레이어, 결제창 권위 줄(결제 실행 파일), 운영 배포, 스토어 제출, R2 삭제, explore-v1 21장 삭제.
+- alt 59건(서버 컴포넌트 27건은 코어 사전 필요), 문구 원장 114행(사유는 applied-070-197.md).
+- 영냥이 밖 성향 상품 약 20곳은 answer-voice-v6 상수라 직답 플래그와 무관하다. scripts/lib/recognition-score.mjs 는 v8 표본을 모른다.
+
+### 화면 확인에서 보고만 한 것
+- 안내 웹툰: 이미 본 사람이 새로고침하면 한 줄이 사라지며 밀림(/contents/ 는 이동으로 해소, 상세·결과는 CLS 0), 닫기 뒤 포커스가 BODY, 깊이 선택 없는 상품에도 깊이 컷.
+- /points/#moonlight-plans 는 비로그인에서 앵커가 없다. ReviewRewardBanner.tsx:71, HelpDesk.jsx:14 alt 하드코딩. /free/ 1280 CLS 0.37(dev 측정, 이번 변경과 무관).
+- 상세 "대통령 사주 공개 원문 보기" 링크 높이 20.8px, 인생의 책 요약 블록이 첫 화면에서 멂.
