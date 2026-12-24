@@ -126,3 +126,13 @@ test('the six legacy narratives mount the shared panel and resume through their 
     for (const pattern of patterns) assert.match(source, pattern, file);
   }
 });
+
+test('the retry route claims only its two paths so the intent endpoint stays reachable', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../../worker/index.js', import.meta.url), 'utf8');
+  const first = source.split(/\r?\n/).findIndex((line) => line.includes('url.pathname') && line.includes('"/api/paid-narrative/intent"') === false && line.includes('startsWith("/api/paid-narrative/")'));
+  const lines = source.split(/\r?\n/);
+  assert.ok(first > 0, 'the worker still routes the /api/paid-narrative/ prefix');
+  assert.match(lines[first + 1], /handlePaidNarrativeIntentRoutes/, 'the first prefix match must be the intent handler');
+  assert.match(source, /url\.pathname === "\/api\/paid-narrative\/retry" \|\| url\.pathname === "\/api\/paid-narrative\/refund-request"/);
+});

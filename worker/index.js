@@ -1799,7 +1799,7 @@ const app = {
       }
 
       // 2026-11-21 C2: shared retry-first endpoints (free retry of missing parts, refund request) for paid narrative results.
-      if (url.pathname.startsWith("/api/paid-narrative/")) {
+      if (url.pathname === "/api/paid-narrative/retry" || url.pathname === "/api/paid-narrative/refund-request") {
         return withCorsHeaders(request, env, await handlePaidNarrativeRetryRoutes(request, env));
       }
 
