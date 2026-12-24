@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { CURRENT_PASS_PLANS, CURRENT_PASS_POLICY_VERSION } from '../../lib/payment/pass-policy.js';
 import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY } from '../../worker/lib/paid-feature-registry.js';
+import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 import { renderNeoEmailHomeEntry } from '../../lib/brand/neo-email-home-entry.mjs';
 import { CONSULTATION_MASTERS } from '../../lib/marketing/consultation-discovery.mjs';
 import { renderConsultationMethodGuide } from '../../lib/brand/consultation-methods.mjs';
@@ -386,7 +387,11 @@ vars.myFortuneGuide = [
   renderTrustBar(),
 ].join('');
 
-vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry);
+// 웹에서 신규 주문을 받는 상담만 비교한다. 전부 닫히면 기존 영냥이 홈으로 연결한다.
+const oneQuestionPrices = Object.entries(FEATURE_KEY_PRICE_TABLE)
+  .filter(([featureKey]) => featureKey.startsWith('yeongnyangi-one-question-') && assertFeatureEnabled({ featureKey }).ok)
+  .map(([, row]) => row.amountKRW);
+vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, { oneQuestionPrice: Math.min(...oneQuestionPrices) });
 vars.popularBody = popularTop5BodyHtml();
 vars.install = "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><span class=\"cd-home-install-entry__icon\"><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"></span><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p><p class=\"cd-home-install-entry__note\">iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>";
 vars.reviews = '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>';

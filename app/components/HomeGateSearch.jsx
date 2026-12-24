@@ -11,6 +11,7 @@ import { FALLBACK_SUGGESTIONS, SUGGESTED_QUERIES } from '@/lib/catalog/service-d
 import { HOME_SEARCH_COPY as words, homeSearchDescription } from '@/lib/marketing/home-search-copy.mjs';
 import ExploreArtwork from './ExploreArtwork';
 import s from './home-gate.module.css';
+import { ONE_QUESTION_HREF, matchesOneQuestion } from '@/lib/marketing/one-question-entry.mjs';
 
 // 브랜드 관문(/) 의 검색 한 칸(2026-12-22 사용자 요청 "진입화면과 꿀꿀운세가 너무 겹친다").
 // 결과는 그 자리에서 다섯 개까지만 보여 주고, 전체 목록은 꽃정원(/ggulggul/?q=…#homeFinder: 모든 운세를 같은 검색어로 연다)에 맡긴다.
@@ -28,7 +29,7 @@ function Result({ item }) {
   </a></li>;
 }
 
-export default function HomeGateSearch() {
+export default function HomeGateSearch({ startPrice }) {
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
     promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
@@ -37,10 +38,20 @@ export default function HomeGateSearch() {
   const composing = useRef(false);
   const input = useRef(null);
   const term = query.trim();
-  const found = term ? searchCatalog(catalog, term) : [];
+  const found = term ? [...searchCatalog(catalog, term)] : [];
+  if (term && matchesOneQuestion(term)) {
+    if (startPrice) found.unshift({ id: 'one-question', name: '한 질문 상담', href: ONE_QUESTION_HREF,
+      image: '/assets/yeongnyangi/original/avatar.webp', desc: '내 성향을 바탕으로 지금 고민에 답해요.' });
+    if (term.includes('카')) found.unshift({ id: 'kakao-results', name: '카카오톡으로 받기', href: '/channel/',
+      desc: '보관함에서 내 운세를 나와의 채팅으로 보내세요.' });
+  }
   const nearby = term && !found.length ? FALLBACK_SUGGESTIONS.map(id => catalog.find(item => item.id === id)).filter(Boolean) : [];
   const apply = next => { setTyped(next); setQuery(next); input.current?.focus(); };
   return <section className={s.search} aria-labelledby="homeGateSearchTitle">
+    {!term && <nav className={s.direct} aria-label="바로 상담하기">
+      {startPrice && <a href={ONE_QUESTION_HREF}>한 질문 상담 · {startPrice.toLocaleString('ko-KR')}원부터</a>}
+      <a href="/channel/">카카오톡으로 받기</a>
+    </nav>}
     <h2 id="homeGateSearchTitle" className={s.searchTitle}>{words.title}</h2>
     <form className={s.field} role="search" action="/ggulggul/#homeFinder" onSubmit={e => { if (!term) e.preventDefault(); }}>
       <Search size={20} aria-hidden="true" />
