@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-24
-next: 홀림 사주 서버·결제 등록·화면이 main 에 있다(판매 플래그 CONCEPT_CONSULT_V1 OFF, 화면 스위치 CONCEPT_CONSULT_SCREENS=false, 전부 mock). 다음은 사용자 승인 대기 — 스테이징 배포 1회·테스트 결제 1회·실LLM 1회. 그 전에 /api/paid-narrative/intent 404 여부(worker/index.js 라우트 순서)를 풀어야 결제 검수가 된다. 승인 전에는 플래그·스위치를 켜지 않는다. 기록은 02-framework.md 15.6절.
+next: 홀림 사주가 스테이징에 열려 있다(e4fda350c3, 화면 스위치는 스테이징 빌드 전용 NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging, 판매 플래그는 worker/wrangler.staging.toml 의 CONCEPT_CONSULT_V1. 운영은 둘 다 닫힘). 의도 등록 404 수정(f60b40b94a)은 운영에도 반영됨. 다음은 사용자 검수 — 스테이징 테스트 결제 1회와 실LLM 1회(승인됨, 미실행. 실LLM 은 docs/context/ai-and-db.md 런북의 시크릿 2개를 사용자가 넣어야 한다). 추가 스테이징 배포·운영에서 켜기·9,900원 외 가격 등록은 새 승인이 필요하다. main PR CI 는 8ee6cb3131(카카오, 다른 세션)의 토스 records-refresh 테스트 mock 누락으로 빨강.
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
