@@ -12,6 +12,8 @@ import { extractReadableTextFromJsonLike, looksLikeRawJson, toDisplayText } from
 import PagedResultViewer, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
 import AiResultProse from "@/components/fortune/AiResultProse";
 import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
+import ResultSummaryHeader from "@/components/fortune/ResultSummaryHeader";
+import { buildResultSummary } from "@/lib/consultation/result-summary.mjs";
 import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
@@ -2002,6 +2004,10 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
             </div>
           </header>
           {result?.status === "completed" && <MasterKeyCut master="yun" tone="night" locale={getCurrentLoadingLocale()} />}
+          {/* 한 줄 결론은 표지가 이미 보여 준다. 여기서는 저장된 실천표의 첫 행(지금 할 일)과 풀이 기준만 둔다. */}
+          {result?.status === "completed" && !exportExpand && (
+            <ResultSummaryHeader basis={paymentSurface !== "toss"} summary={buildResultSummary({ actionPlan: report?.actionPlan })} />
+          )}
 
           {FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && !exportExpand && (
             <ChapterReaderDock

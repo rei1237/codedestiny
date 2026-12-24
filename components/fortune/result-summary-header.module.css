@@ -1,0 +1,208 @@
+/* 결과 맨 위 요약 — 한 줄 결론 · 키워드 · 요약 카드 · 달별 흐름 · 풀이 기준.
+   색은 사설 네임스페이스 --rs-* 로만 쓰고, 값은 테마 토큰에서 받는다(--cd-* 재선언 금지).
+   달의 좋음·주의·무난은 색과 함께 표시 모양(채움·빗금·빈 칸)과 글자로도 구분한다. */
+
+.root {
+  --rs-ink: var(--cd-text);
+  --rs-muted: var(--cd-text-muted);
+  --rs-line: var(--cd-line-strong);
+  --rs-paper: var(--cd-surface-quiet);
+  --rs-chip: var(--cd-surface);
+  --rs-accent: var(--cd-accent);
+  --rs-track: var(--cd-line);
+  --rs-radius: var(--cd-r-card);
+  display: grid;
+  gap: var(--cd-space-4);
+  margin: var(--cd-space-6) 0;
+  padding: var(--cd-space-4);
+  border: 1px solid var(--rs-line);
+  border-radius: var(--rs-radius);
+  background: var(--rs-paper);
+  color: var(--rs-ink);
+  min-width: 0;
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.root[data-tone="night"] {
+  --rs-ink: var(--yn-ivory);
+  --rs-muted: var(--yn-muted);
+  --rs-line: var(--yn-line);
+  --rs-paper: var(--yn-surface);
+  --rs-chip: var(--yn-raised);
+  --rs-accent: var(--yn-gold);
+  --rs-track: var(--yn-raised);
+  --rs-radius: var(--yn-radius);
+}
+
+/* .root 를 앞에 붙여 상위 본문 규칙(결과 화면의 p·li·dd 규칙)보다 우선한다. */
+.root .label,
+.root .row dt,
+.root .basisLabel {
+  margin: 0;
+  font-size: var(--cd-fs-label);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--rs-accent);
+}
+
+.lead {
+  display: grid;
+  gap: var(--cd-space-1);
+}
+
+.root .conclusion {
+  margin: 0;
+  font-size: var(--cd-fs-card);
+  font-weight: 700;
+  line-height: 1.55;
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.root .keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cd-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.root .keywords li {
+  margin: 0;
+  padding: var(--cd-space-1) var(--cd-space-3);
+  border: 1px solid var(--rs-line);
+  border-radius: 999px;
+  background: var(--rs-chip);
+  font-size: var(--cd-fs-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  color: inherit;
+}
+
+.root .card {
+  display: grid;
+  gap: var(--cd-space-3);
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  gap: var(--cd-space-1);
+  min-width: 0;
+}
+
+.root .row dd {
+  margin: 0;
+  font-size: var(--cd-fs-body);
+  line-height: 1.6;
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.period {
+  margin-inline-end: var(--cd-space-2);
+  font-weight: 700;
+}
+
+.timeline {
+  display: grid;
+  gap: var(--cd-space-2);
+}
+
+.root .months {
+  display: grid;
+  gap: var(--cd-space-2) var(--cd-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.root .months[data-wide] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.root .month {
+  display: grid;
+  justify-items: center;
+  gap: var(--cd-space-1);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  font-size: var(--cd-fs-caption);
+  line-height: 1.4;
+  color: var(--rs-muted);
+}
+
+.monthName {
+  font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--rs-track);
+}
+
+.month[data-tone="good"] .mark {
+  background: var(--rs-accent);
+}
+
+.month[data-tone="caution"] .mark {
+  background: repeating-linear-gradient(135deg, var(--rs-muted) 0 3px, var(--rs-track) 3px 6px);
+}
+
+.month[data-tone="good"] .toneName,
+.month[data-tone="caution"] .toneName {
+  font-weight: 700;
+  color: var(--rs-ink);
+}
+
+.root .basis {
+  margin: 0;
+  padding-top: var(--cd-space-3);
+  border-top: 1px solid var(--rs-line);
+  font-size: var(--cd-fs-sm);
+  line-height: 1.65;
+  color: var(--rs-muted);
+  text-wrap: pretty;
+}
+
+/* 요약 조각 없이 기준 한 줄만 있을 때는 윗선이 필요 없다. */
+.root .basis:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.root .basisLabel {
+  display: block;
+}
+
+.root .basisLink {
+  display: inline-block;
+  padding: var(--cd-space-2) 0;
+  color: var(--rs-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .root {
+    padding: var(--cd-space-6);
+  }
+
+  .root .card {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--cd-space-6);
+  }
+
+  .root .months[data-wide] {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}

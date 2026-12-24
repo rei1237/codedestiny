@@ -60,6 +60,8 @@ import {
   type ParsedSection,
 } from "./_lib/answer-sections";
 import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
+import ResultSummaryHeader from "@/components/fortune/ResultSummaryHeader";
+import { buildResultSummary } from "@/lib/consultation/result-summary.mjs";
 import AiResultProse from "@/components/fortune/AiResultProse";
 import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import ConsultationIllustration from "@/components/fortune/ConsultationIllustration";
@@ -2766,6 +2768,14 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
               ) : null;
               return (
                 <div className="nyai-result-bundle" key={`${message.role}-${index}`}>
+                  {/* 맨 위 요약은 저장된 달별 흐름·실천표에서만 뽑는다. 한 줄 결론과 키워드는 이 상품이 저장하지 않아 비운다. */}
+                  {index === 0 && (
+                    <ResultSummaryHeader
+                      tone="night"
+                      basis={paymentSurface !== "toss"}
+                      summary={buildResultSummary({ good: sajuProfile?.monthlyHighlights?.opportunity, caution: sajuProfile?.monthlyHighlights?.caution, months: monthlyFlow, actionPlan })}
+                    />
+                  )}
                   {!counsel && questionCard}
                   <DomainConsultationCards
                     afterLead={counsel ? questionCard : null}
