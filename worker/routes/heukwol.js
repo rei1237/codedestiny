@@ -17,7 +17,7 @@ import { flattenHeukwolStrategy } from '../lib/heukwol-v3-validate.js';
 import { HEUKWOL_FEATURE_KEY, HEUKWOL_CHAPTERS, HEUKWOL_MIN_CHARS, HEUKWOL_DELIVERY_PLAN_VERSION, HEUKWOL_TRANSIENT_ATTEMPTS, heukwolDeliveryV2Enabled, generateHeukwolChapter, isHeukwolTransientError, heukwolRemedyCases,
   HEUKWOL_V3_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V3, heukwolReportV3Enabled, generateHeukwolChapterV3, classifyHeukwolQuestionDomain, heukwolV3ChapterEvidence, heukwolV3MonthAnchor, heukwolV3ChapterTitle,
   HEUKWOL_V4_CHAPTERS, HEUKWOL_DELIVERY_PLAN_VERSION_V4, HEUKWOL_NEW_SESSION_PLAN_VERSION, finishHeukwolV4Chapter } from "../lib/heukwol-report.js";
-import { json, readJson, handleRouteError } from '../lib/http.js';
+import { json, readJson, handleRouteError, HttpError } from '../lib/http.js';
 import { selectTraitFirst, TRAIT_FIRST_META } from '../lib/trait-profile/index.js';
 import { selectShinsalFacts, shinsalFactsPinned, selectRemedyFacts, remedyFactsPinned } from '../lib/engine-rollout.js';
 import { logStuckSettled, retryRefundAt } from '../lib/paid-delivery-stuck.js';
@@ -371,11 +371,20 @@ export async function settleDueHeukwolRetryRefunds(env,{now=Date.now(),limit=5,m
   }
   return outcomes;
 }
-export async function handleHeukwolRoutes(request,env,recoveryAuth=null) {
+// 🔴 세 번째 인자는 라우터의 Workers ctx 다(worker/index.js runAiRouteWithSecurity). 인증으로 읽지 않는다.
+//    2026-11-29~12-24: 이 자리를 recoveryAuth 로 받아 ctx.userId(=undefined)로 조회해 prepare·start·result 가 전부 500 이었다.
+//    결제 뒤 서버 시작(복구)은 startPreparedConsultationOnServer → routeHeukwol 의 내부 인자로만 권한을 넘긴다.
+export async function handleHeukwolRoutes(request,env,_routeContext=null) { return routeHeukwol(request,env,null); }
+function heukwolUserId(auth) {
+  const userId=typeof auth?.userId==='string'?auth.userId.trim():'';
+  if(!userId||userId==='undefined'||userId==='null')throw new HttpError(401,'로그인이 필요해요.',{code:'AUTH_REQUIRED'});
+  return userId;
+}
+async function routeHeukwol(request,env,recoveryAuth) {
   try {
     const path=new URL(request.url).pathname;
     if(path==='/api/heukwol/pricing' && request.method==='GET')return json({ok:true,pricing:getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing});
-    const auth=recoveryAuth || await requireAuth(request,env); const userId=String(auth.userId);
+    const auth=recoveryAuth || await requireAuth(request,env); const userId=heukwolUserId(auth);
     if(path==='/api/heukwol/result' && request.method==='GET') {
       const id=new URL(request.url).searchParams.get('id')||'';
       const doc=await readOwned(env,userId,id);
@@ -451,5 +460,5 @@ export async function resumeConsultationOnServer(env,doc) { return advanceHeukwo
 
 export async function startPreparedConsultationOnServer(env,intent) {
   if(intent?.service!=='heukwol'||!intent.userId)throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
-  return handleHeukwolRoutes(preparedGgulRequest(env,intent,'/api/heukwol/start'),env,{userId:intent.userId,requireExisting:true});
+  return routeHeukwol(preparedGgulRequest(env,intent,'/api/heukwol/start'),env,{userId:String(intent.userId),requireExisting:true});
 }
