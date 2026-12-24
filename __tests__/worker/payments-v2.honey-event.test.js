@@ -26,6 +26,14 @@ test('catalog and order share a rounded-down ceiling, no private cost data in ca
   expect(() => quoteEventDiscount(key, 149, 8501, limited)).toThrow();
 });
 
+test('approved option A floors open all 28 eligible consultations within their cost floors', () => {
+  const offers = getEventConsultations(undefined, Date.parse('2027-01-01T00:00:00Z'));
+  expect(offers).toHaveLength(28);
+  const byPrice = Object.fromEntries(offers.map(o => [o.price, o.maxDiscountKRW]));
+  expect(byPrice).toEqual({ 10000: 2000, 15000: 2260, 20000: 2940, 30000: 2880, 50000: 10000, 70000: 14000 });
+  expect(getEventConsultations(undefined, Date.parse('2027-04-01T00:00:00Z'))).toEqual([]);
+});
+
 test.each([null, {}, { evidence: '' }, { validUntil: '2020-01-01' }, { priceKRW: 5000 },
   { minimumPayableKRW: 0 }, { minimumPayableKRW: 10000 }, { minimumPayableKRW: 9999 },
 ])('missing, stale, changed, or unusable cost review fails closed: %p', overrides => {
