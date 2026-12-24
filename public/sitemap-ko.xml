@@ -144,6 +144,12 @@
     <priority>0.70</priority>
   </url>
   <url>
+    <loc>https://code-destiny.com/contents/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+  </url>
+  <url>
     <loc>https://code-destiny.com/destiny-compass/</loc>
     <xhtml:link rel="alternate" hreflang="ko" href="https://code-destiny.com/destiny-compass/" />
     <xhtml:link rel="alternate" hreflang="ja" href="https://code-destiny.com/ja/destiny-compass/" />
