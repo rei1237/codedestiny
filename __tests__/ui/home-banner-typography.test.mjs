@@ -18,7 +18,10 @@ test('꽃정원은 판매 중인 한 질문 상담의 시작가를 표시하고 
   const link = document.querySelector('.yh-space-swap');
   const expected = prices.length ? ONE_QUESTION_HREF : '/yeongnyangi/';
   assert.equal(link.getAttribute('href'), expected);
-  if (prices.length) assert.equal(link.firstElementChild.textContent, `한 질문 상담 · ${Math.min(...prices).toLocaleString('ko-KR')}원부터`);
+  if (prices.length) {
+    assert.equal(link.firstElementChild.textContent, `한 질문 상담 · ${Math.min(...prices).toLocaleString('ko-KR')}원부터`);
+    assert.equal(link.querySelector('[data-cd-copy="garden.home.shelf.askYeongnyangi"]').textContent, '한 질문 상담');
+  }
   const registry = JSON.parse(readFileSync('lib/marketing/yehwa-home.generated.json', 'utf8'));
   for (const options of [{ paymentSurface: 'toss', oneQuestionPrice: 6789 }, { oneQuestionPrice: Infinity }]) {
     const fallback = renderYehwaHome(registry, options);
