@@ -452,6 +452,8 @@ export async function attachPayment(env, userId, requestId, expectedCharge, opti
   // No funding path may run before the buyer's cards are committed: Family/월정석 would otherwise consume first.
   if(current.state==='AWAITING_DRAW')throw failure(409,'TAROT_DRAW_REQUIRED');
   if(isChatFeatureKey(current.featureKey))return attachChatAccess(env,userId,requestId,current,expectedCharge,options);
+  // 한 질문 상담은 웹 단건 결제 전용이다. 승인 대기 중에는 다른 결제 증빙을 찾지 않는다.
+  if(current.snapshot?.questionContract?.oneQuestion)return attachDirectPayment(env,userId,requestId,expectedCharge);
   try{return await attachDirectPayment(env,userId,requestId,expectedCharge);}
   catch(error){if(error?.code!=='PAYMENT_REQUIRED'&&error?.payload?.code!=='PAYMENT_REQUIRED')throw error;}
   const currentAmountKRW=assertCurrentPrice(current,expectedCharge,options);

@@ -75,7 +75,7 @@ test('honey suggestions use the server catalog and wallet without exposing a spe
   try {
     let balance=16;
     f.window.isTileKeyUnlocked=()=>true; // A temporary free opening is not ownership.
-    f.window.CdHoney.getState=()=>({balance});
+    f.window.CdHoney.getState=()=>({balance:balance+30,legacyBalance:balance,eventBalance:30});
     f.window.CdHoney.getCatalog=async()=>({products:[
       {productId:'expensive',featureKey:'expensive',title:'관계의 흐름',action:'openRelationship',serviceScope:'GGULGGUL',honeyCost:30},
       {productId:'available',featureKey:'available',title:'나의 강점',action:'openStrength',serviceScope:'GGULGGUL',honeyCost:6},
@@ -86,11 +86,13 @@ test('honey suggestions use the server catalog and wallet without exposing a spe
     const uses=f.root.querySelector('.pc-honey-suggestions');
     assert.equal(uses.querySelectorAll('li').length,2);
     assert.match(uses.querySelector('li').textContent,/나의 강점.*꿀방울 6개.*지금 사용할/s);
-    assert.match(uses.textContent,/14개 더 모으면/);
+    assert.match(uses.textContent,/기존 꿀방울이 부족해요/);
+    assert.match(uses.textContent,/이벤트 30방울 · 기존 16방울/);
     assert.equal(uses.querySelector('[data-honey-open]'),null);
     assert.equal(uses.querySelector('a').getAttribute('href'),'/ggulggul/?action=openStrength&honeyContent=available');
     balance=0;f.window.dispatchEvent(new f.window.Event('cd:honey-state'));
-    assert.match(uses.querySelector('li').textContent,/6개 더 모으면/);
+    assert.match(uses.querySelector('li').textContent,/기존 꿀방울이 부족해요/);
+    assert.doesNotMatch(uses.textContent,/더 모으면|지금 사용할 수 있어요/);
   } finally {f.close();}
 });
 
@@ -125,6 +127,6 @@ test('a failed catalog has a recovery action and never invents a price or entitl
     assert.equal(uses.querySelector('a'),null);
     f.window.CdHoney.getCatalog=async()=>({products:[]});
     await uses.querySelector('button').onclick();
-    assert.match(uses.textContent,/전체 사용처/);
+    assert.match(uses.textContent,/꿀방울 사용처 모두 보기/);
   } finally {f.close();}
 });

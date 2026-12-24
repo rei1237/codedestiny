@@ -83,6 +83,14 @@ async function seedIntent(env, featureKey, body, userId) {
       const { seedPetNarrative } = await import("../routes/pet-saju-ai.js");
       return seedPetNarrative(featureKey === "pet-saju-ai-consultation" ? "report" : "compat", body, env);
     }
+    case "conceptConsult": {
+      // 플래그가 꺼져 있거나 등록소에 없는 상품은 결제 전 의도부터 받지 않는다.
+      const { conceptFeatureKey, isConceptConsultEnabled, listConceptProducts } = await import("../../lib/concept-consult/registry.mjs");
+      const product = isConceptConsultEnabled(env) ? listConceptProducts().find(item => conceptFeatureKey(item.id) === featureKey) : null;
+      if (!product) throw invalid("FEATURE_NOT_SUPPORTED");
+      const { seedConceptConsult } = await import("../routes/concept-consult.js");
+      return seedConceptConsult(product, body);
+    }
     case "dreamPsychoAnalysis": {
       const { seedDreamPsychoNarrative } = await import("../routes/dream.js");
       return seedDreamPsychoNarrative(body, env);

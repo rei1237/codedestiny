@@ -56,6 +56,7 @@ beforeAll(async () => {
     jest.unstable_mockModule("../../worker/lib/security/index.js", () => ({ enforceSensitiveEndpointSecurity: async () => ({ ok: true }) })),
     jest.unstable_mockModule("../../worker/lib/honey-wallet.js", () => ({
       honeyAttendanceStatus: async () => ({ balance: 0, attended: false }),
+      readEventStoneStatus: async () => ({ eventStoneBalance: 0, eventStoneExpiresAt: null }),
       attendHoney: async () => { throw new Error("무료 생성은 출석을 건드리지 않는다"); },
       bindPromptHubPayment: async () => { throw new Error("무료 생성은 결제를 묶지 않는다"); },
       spendPromptHubHoney: async () => { throw new Error("무료 생성은 꿀방울을 쓰지 않는다"); },

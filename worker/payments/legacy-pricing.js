@@ -72,7 +72,7 @@ export function resolveLegacyPricingResult(body = {}) {
  * 어댑터 공용 형태로 정규화한다. createOrder/spendMoonstone 이 읽는 필드만 갖는 product 형.
  * @returns {{ productId, featureKey, priceKRW, priceCoins, monthlyCost, label, pricing }}
  */
-export function resolveLegacyProduct(body = {}) {
+export function resolveLegacyProduct(body = {}, env) {
   const result = resolveLegacyPricingResult(body);
   if (!result?.ok || !result.pricing) {
     throw paymentError("PRODUCT_NOT_FOUND", "결제 가능한 상품을 찾지 못했습니다.", {
@@ -80,7 +80,7 @@ export function resolveLegacyProduct(body = {}) {
     });
   }
   const pricing = result.pricing;
-  const enabled = assertFeatureEnabled(pricing);
+  const enabled = assertFeatureEnabled(pricing, env);
   if (!enabled.ok) throw paymentError(enabled.code, enabled.message);
   const priceCoins = Math.max(0, Math.floor(Number(pricing.cost || pricing.coinPrice || 0)));
   const priceKRW = Math.max(0, Math.floor(Number(pricing.amountKRW ?? pricing.cashPrice ?? priceCoins * 100)));

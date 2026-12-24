@@ -2,7 +2,7 @@ import { ProfileCard, User } from './models.js';
 import { mongoose, withMongoRetry } from './db.js';
 import { scopeConnection } from './db-scope-connection.js';
 import { createHttpError } from './http.js';
-import { HONEY_SCOPE, honeyCollections, kstDay, withHoneyTransaction } from './honey-wallet.js';
+import { HONEY_SCOPE, honeyBalances, honeyCollections, kstDay, withHoneyTransaction } from './honey-wallet.js';
 import { profileCharacterPreview } from './profile-character-preview.js';
 import { PET_EGGS, PET_CARE_HONEY, PET_AFFECTION_GAIN, petBirthInput, rollPetTraits, petIdentity } from '../../js/core/profile-pet.mjs';
 import { rollPetAppearance, petAppearanceKey } from '../../js/core/profile-pet-appearance.mjs';
@@ -86,7 +86,7 @@ async function snapshot(uid, profileId, profile, now, session) {
   else result.push(...await Promise.all(reads.map(read => read())));
   const [state, wallet, reward, exclusiveSpecies] = result;
   const preview = previewFor(profile, now);
-  return { ...preview, day, exclusiveSpecies, pet: publicPet(state, preview.character, day, exclusiveSpecies), balance: Math.max(0, Number(wallet?.balance) || 0),
+  return { ...preview, day, exclusiveSpecies, pet: publicPet(state, preview.character, day, exclusiveSpecies), ...honeyBalances(wallet),
     careRewardClaimed: Boolean(reward), careHoney: PET_CARE_HONEY, affectionGain: PET_AFFECTION_GAIN };
 }
 export async function getProfilePet(env, userId, rawProfileId, now = new Date()) {
@@ -156,10 +156,10 @@ export async function careForProfilePet(env, userId, body, now = new Date()) {
     let rewarded = 0;
     if (next.fed && next.played && !await ledgers.findOne({ _id: ledgerId(uid, day) }, { session })) {
       await ledgers.insertOne({ _id: ledgerId(uid, day), userId: uid, profileId, serviceScope: HONEY_SCOPE,
-        type: 'reward', reason: 'PROFILE_PET_CARE', amount: PET_CARE_HONEY, day,
+        type: 'reward', source: 'event', reason: 'PROFILE_PET_CARE', amount: PET_CARE_HONEY, day,
         idempotencyKey: ledgerId(uid, day), requestId: body.requestId, createdAt: now }, { session });
       await wallets.updateOne({ userId: uid, serviceScope: HONEY_SCOPE }, {
-        $inc: { balance: PET_CARE_HONEY, totalEarned: PET_CARE_HONEY },
+        $inc: { eventBalance: PET_CARE_HONEY, totalEarned: PET_CARE_HONEY },
         $set: { updatedAt: now }, $setOnInsert: { userId: uid, serviceScope: HONEY_SCOPE, createdAt: now },
       }, { upsert: true, session });
       rewarded = PET_CARE_HONEY;

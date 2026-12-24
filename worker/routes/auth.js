@@ -17,6 +17,7 @@ import { connectDb, mongoose, requestPoolRecovery, resolveMongoDbName, withMongo
 import { IdempotencyKey, MonthlyCreditLedger, PointHistory, RESTORE_CREDENTIAL_CAP, RefreshTokenSession, User } from "../lib/models.js";
 import { MONTHLY_CREDIT_TTL_MS } from "../lib/monthly-credit-lots.js";
 import { getEnv } from "../lib/env.js";
+import { KAKAO_MEMO_SCOPE, kakaoDeliveryOn } from "../lib/kakao-delivery-flags.js";
 import { isExplicitLocalDevEnv, resolveRequiredAuthSecret } from "../lib/auth-secret.js";
 import { readThroughCredentialCache } from "../lib/credential-scoped-cache.js";
 // 🔴 access-state.js 가 아니라 의존 없는 저장소 모듈에서 가져온다 — 그쪽을 가져오면
@@ -1671,8 +1672,20 @@ function providerVerifiesAge(provider) {
  */
 const PHONE_CONSENT_MODE = "phone-consent";
 
+// 카카오톡 '나에게 보내기' 추가 동의(talk_message). 번호 동의와 같은 뼈대를 쓴다 — 세션을 발급하지 않고,
+// 신원은 start 에서 확인해 state 에 싣고, 콜백은 그 사용자의 요청 한 건만 보낸 뒤 토큰을 버린다.
+const TALK_MEMO_MODE = "talk-memo";
+
 function sanitizeOAuthMode(value) {
-  return String(value || "").trim().toLowerCase() === PHONE_CONSENT_MODE ? PHONE_CONSENT_MODE : "";
+  const mode = String(value || "").trim().toLowerCase();
+  return mode === PHONE_CONSENT_MODE || mode === TALK_MEMO_MODE ? mode : "";
+}
+
+function buildTalkMemoReturn(frontendBase, nextPath, outcome) {
+  const base = String(frontendBase || "").replace(/\/+$/, "");
+  const target = new URL(sanitizeOAuthNextPath(nextPath), `${base}/`);
+  target.searchParams.set("kakaoSend", String(outcome || "failed").replace(/[^a-z_]/g, "").slice(0, 40));
+  return redirect(target.toString());
 }
 
 function phoneScopeSuffix(provider, env) {
@@ -4484,6 +4497,20 @@ async function handleOAuthStart(request, env, provider) {
       }
       phoneConsentUserId = String(consentAuth.userId);
     }
+    let deliveryId = "";
+    if (mode === TALK_MEMO_MODE) {
+      // 최상위 이동으로 들어오므로 실패도 JSON 이 아니라 원래 결과 화면으로 돌려보낸다.
+      const back = (outcome) => buildTalkMemoReturn(getOAuthFrontendBaseUrl(request, env), url.searchParams.get("next") || "", outcome);
+      if (provider !== "kakao" || !kakaoDeliveryOn(env, "KAKAO_MEMO_SEND")) return back("disabled");
+      const memoAuth = await resolvePaidRouteAuth(request, env);
+      if (!memoAuth?.userId) return back("login");
+      deliveryId = String(url.searchParams.get("delivery") || "");
+      await connectDb(env);
+      // 남의 요청 id 로는 시작되지 않는다 — 요청은 만든 계정에만 묶여 있다.
+      const { isPendingKakaoDelivery } = await import("../lib/kakao-delivery.js");
+      if (!(await isPendingKakaoDelivery(env, memoAuth.userId, deliveryId))) return back("expired");
+      phoneConsentUserId = String(memoAuth.userId);
+    }
     const nextPath = sanitizeOAuthNextPath(url.searchParams.get("next") || "");
     const appRedirect = sanitizeAppOAuthRedirect(url.searchParams.get("appRedirect") || "");
     const flow = sanitizeAuthFlow(url.searchParams.get("flow"));
@@ -4508,6 +4535,7 @@ async function handleOAuthStart(request, env, provider) {
       referralShareToken: referralCapture.referralShareToken,
       referralSource: referralCapture.referralSource,
       ...(mode ? { mode, phoneConsentUserId } : {}),
+      ...(deliveryId ? { deliveryId } : {}),
     }, env);
 
     const params = new URLSearchParams({
@@ -4520,7 +4548,9 @@ async function handleOAuthStart(request, env, provider) {
     if (provider === "google") params.set("prompt", "select_account");
     // 🔴 추가 동의에서는 prompt=login 을 붙이지 않는다 — 기존 카카오 세션 위에서 **새 항목만**
     // 물어야 하는데, 재로그인을 강요하면 그 화면이 아니라 로그인 화면이 뜬다.
-    if (provider === "kakao" && mode !== PHONE_CONSENT_MODE) params.set("prompt", "login");
+    if (provider === "kakao" && !mode) params.set("prompt", "login");
+    // 메시지 전송 항목만 묻는다. 로그인 scope 는 다시 싣지 않는다.
+    if (mode === TALK_MEMO_MODE) params.set("scope", KAKAO_MEMO_SCOPE);
     if (mode === PHONE_CONSENT_MODE) {
       // 카카오 "추가 항목 동의 받기" 규격: 추가로 받을 항목만 scope 에 싣는다.
       if (provider === "kakao") params.set("scope", PHONE_SCOPE_BY_PROVIDER.kakao);
@@ -4691,6 +4721,41 @@ async function handlePhoneConsentCallback({ request, env, provider, code, stateR
   });
   if (saved.outcome !== "saved" && saved.outcome !== "already_set") return fail(saved.outcome);
   return buildPhoneConsentResultPage(frontendBase, { ok: true, reason: saved.outcome });
+}
+
+/**
+ * '나에게 보내기' 콜백 — 방금 동의한 카카오 계정이 state 의 사용자에게 연결된 계정일 때만 한 통 보낸다.
+ * 🔴 세션을 발급하지 않고 토큰을 저장하지 않는다. 결과는 코드 하나로만 원래 화면에 돌려준다.
+ */
+async function handleTalkMemoCallback({ request, env, provider, code, stateRaw, statePayload, frontendBase, nextPath }) {
+  const back = (outcome) => buildTalkMemoReturn(frontendBase, nextPath, outcome);
+  const userId = String(statePayload.phoneConsentUserId || "");
+  if (provider !== "kakao" || !mongoose.Types.ObjectId.isValid(userId) || !kakaoDeliveryOn(env, "KAKAO_MEMO_SEND")) return back("failed");
+  // 동의 화면에 머무는 동안 로그아웃했거나 다른 계정으로 바뀌었다면 발송하지 않는다.
+  const current = await resolvePaidRouteAuth(request, env).catch(() => null);
+  if (!current?.userId) return back("login");
+  if (String(current.userId) !== userId) return back("account_mismatch");
+  let accessToken = "";
+  let socialProfile = null;
+  try {
+    accessToken = await exchangeCodeForAccessToken(provider, code, request, env, stateRaw, String(statePayload.redirectUri || ""));
+    socialProfile = await fetchSocialProfile(provider, accessToken, request, env);
+  } catch (error) {
+    logAuthDiagnostic(request, env, "/api/auth/oauth/callback", provider, "talk_memo_exchange_failed", error);
+    return back("provider_error");
+  }
+  try {
+    const { sendKakaoMemoDelivery } = await import("../lib/kakao-delivery.js");
+    return back(await sendKakaoMemoDelivery({
+      env, userId, requestId: String(statePayload.deliveryId || ""), accessToken,
+      kakaoId: String(socialProfile?.providerId || ""), frontendBase,
+      // 재시도하지 않는다 — 응답만 늦은 첫 요청이 이미 전달됐다면 같은 메시지가 두 통 간다.
+      fetchImpl: (url, init) => fetchOAuthProvider(url, init, { retries: 0 }),
+    }));
+  } catch (error) {
+    logAuthDiagnostic(request, env, "/api/auth/oauth/callback", provider, "talk_memo_send_failed", error);
+    return back("failed");
+  }
 }
 
 // ─── Sign in with Apple (웹, Services ID) ─────────────────────────────────────────────
@@ -5187,6 +5252,11 @@ async function handleOAuthCallback(request, env, provider) {
 
     if (oauthError) {
       logExchangeFailed("provider_error");
+      // 동의 화면에서 취소하면 로그인 실패 화면이 아니라 보던 결과로 돌아간다. 서명된 state 의 경로만 쓴다.
+      const cancelled = stateRaw ? await verifySocialState(stateRaw, env).catch(() => null) : null;
+      if (cancelled?.provider === provider && sanitizeOAuthMode(cancelled.mode) === TALK_MEMO_MODE) {
+        return buildTalkMemoReturn(String(cancelled.frontendBase || frontendBase), cancelled.nextPath, "cancelled");
+      }
       return buildOAuthFailureRedirect(frontendBase, provider, oauthError);
     }
     if (!stateRaw || !code) {
@@ -5247,6 +5317,10 @@ async function handleOAuthCallback(request, env, provider) {
         statePayload,
         frontendBase: safeFrontendBase,
       });
+    }
+
+    if (sanitizeOAuthMode(statePayload.mode) === TALK_MEMO_MODE) {
+      return await handleTalkMemoCallback({ request, env, provider, code, stateRaw, statePayload, frontendBase: safeFrontendBase, nextPath });
     }
 
     if (provider !== "kakao") {

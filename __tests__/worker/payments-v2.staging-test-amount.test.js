@@ -11,6 +11,7 @@ jest.unstable_mockModule("../../worker/lib/auth.js", () => ({
   getJwtAudience: jest.fn(() => "test-audience"),
   getJwtIssuer: jest.fn(() => "test-issuer"),
   isAuthDbInfraError: jest.fn(() => false),
+  isMobileAppAuthRequest: jest.fn(() => false),
   peekAccessTokenUserId: jest.fn(async () => "64b000000000000000000001"),
   requireAuth: jest.fn(async () => ({ userId: "64b000000000000000000001", role: "user" })),
   resolvePaidRouteAuth: jest.fn(async () => ({ userId: "64b000000000000000000001", role: "user" })),

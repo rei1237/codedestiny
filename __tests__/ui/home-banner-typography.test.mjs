@@ -4,10 +4,31 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import postcss from 'postcss';
 import { renderYehwaHome } from '../../lib/marketing/yehwa-home.mjs';
+import { ONE_QUESTION_HREF } from '../../lib/marketing/one-question-entry.mjs';
+import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
+import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 
 const html = readFileSync('index.html', 'utf8');
 const hero = html.slice(html.indexOf('<div class="yh-hero yh-entry-scene"'), html.indexOf('<nav class="gk-home-band gk-home-cats"'));
 const document = new JSDOM(hero).window.document;
+test('꽃정원은 판매 중인 한 질문 상담의 시작가를 표시하고 앱인토스와 판매 중지 시 기존 동선을 지킨다', () => {
+  const prices = Object.entries(FEATURE_KEY_PRICE_TABLE)
+    .filter(([featureKey]) => featureKey.startsWith('yeongnyangi-one-question-') && assertFeatureEnabled({ featureKey }).ok)
+    .map(([, row]) => row.amountKRW);
+  const link = document.querySelector('.yh-space-swap');
+  const expected = prices.length ? ONE_QUESTION_HREF : '/yeongnyangi/';
+  assert.equal(link.getAttribute('href'), expected);
+  if (prices.length) {
+    assert.equal(link.firstElementChild.textContent, `한 질문 상담 · ${Math.min(...prices).toLocaleString('ko-KR')}원부터`);
+    assert.equal(link.querySelector('[data-cd-copy="garden.home.shelf.askYeongnyangi"]').textContent, '한 질문 상담');
+  }
+  const registry = JSON.parse(readFileSync('lib/marketing/yehwa-home.generated.json', 'utf8'));
+  for (const options of [{ paymentSurface: 'toss', oneQuestionPrice: 6789 }, { oneQuestionPrice: Infinity }]) {
+    const fallback = renderYehwaHome(registry, options);
+    assert.match(fallback, /class="yh-space-swap" href="\/yeongnyangi\/"/);
+    assert.doesNotMatch(fallback, /oneQuestion=1/);
+  }
+});
 const css = postcss.parse(readFileSync('styles/yehwa-home.css', 'utf8'));
 const declarations = selector => {
   const result = [];

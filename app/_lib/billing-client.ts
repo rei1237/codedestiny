@@ -412,6 +412,8 @@ type BillingCoinGatePromise = Promise<BillingResult<BillingCoinGateData>>;
 
 export type BillingCoinGateInput = {
   moonstoneQuantity?: number;
+  moonstoneSource?: "event";
+  expectedPayableKRW?: number;
   categoryKey?: string;
   subFeatureKey?: string;
   featureKey?: string;
@@ -2619,7 +2621,13 @@ async function runPaidServiceRuntimePayment(input: BillingCoinGateInput, context
       equalPriorityMethods: runtimePaymentOptions.equalPriorityMethods,
       recommendedMethods: runtimePaymentOptions.recommendedMethods,
       allowedPaymentModes: input.allowedPaymentModes,
-      checkoutPayload: input.moonstoneQuantity ? {moonstoneQuantity:input.moonstoneQuantity} : undefined,
+      checkoutPayload: input.moonstoneQuantity ? {
+        moonstoneQuantity: input.moonstoneQuantity,
+        ...(input.moonstoneSource === "event" ? {
+          moonstoneSource: input.moonstoneSource,
+          expectedPayableKRW: input.expectedPayableKRW,
+        } : {}),
+      } : undefined,
       directDiscountKRW: input.moonstoneQuantity ? input.moonstoneQuantity * amountKRW / resolveKnownMembershipCreditCost(input, cost) : 0,
       passStorePlan: input.passStorePlan,
       /* 🔴 결제 전 화면 상태. 여기서 넘기지 않으면 티켓에 안 실리고, 모바일 PG 리다이렉트로 돌아온
@@ -3319,6 +3327,9 @@ function emitPaidFeatureGate(action: "open" | "update" | "close", detail: PaidFe
 }
 
 function resolvePaidFeatureInFlightKey(input: {
+  moonstoneQuantity?: number;
+  moonstoneSource?: "event";
+  expectedPayableKRW?: number;
   categoryKey?: string;
   subFeatureKey?: string;
   featureKey?: string;
@@ -3345,6 +3356,7 @@ function resolvePaidFeatureInFlightKey(input: {
   const featureId = normalizeBillingFeatureKey(input.featureKey || input.subFeatureKey || input.categoryKey || "coin-gate");
   const parts = [
     ["mode", normalizePaymentMode(input.paymentMode)],
+    ["discount", input.moonstoneQuantity ? [input.moonstoneSource || "regular", input.moonstoneQuantity, input.expectedPayableKRW].join(":") : ""],
     ["request", input.requestId],
     ["report", input.reportId],
     ["session", input.sessionId || input.reportSessionId],
@@ -4243,6 +4255,13 @@ function emitUnifiedPaymentSuccess(
 }
 
 async function runBillingCoinGateInternal(input: BillingCoinGateInput): Promise<BillingResult<BillingCoinGateData>> {
+  if (input.moonstoneSource === "event" && (isMobileAppRuntime()
+      || !Number.isSafeInteger(input.moonstoneQuantity) || !(input.moonstoneQuantity! > 0)
+      || !Number.isSafeInteger(input.expectedPayableKRW) || !(input.expectedPayableKRW! > 0)
+      || (input.paymentMode && normalizePaymentMode(input.paymentMode) !== "DIRECT_KRW"))) {
+    const message = "출석 월정석 할인 조건을 다시 확인해 주세요.";
+    return { ok: false, status: 400, data: null, message, error: { code: "INVALID_EVENT_DISCOUNT", message }, raw: {} };
+  }
   const featureId = toText(input.featureKey || input.subFeatureKey || input.categoryKey || "coin-gate");
   const inFlightKey = resolvePaidFeatureInFlightKey(input);
   const now = Date.now();

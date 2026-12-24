@@ -2,6 +2,7 @@ import { isHoneyPromptHubSpend, HONEY_PROMPT_HUB_FEATURE_KEY, HONEY_SCOPE_MESSAG
 import { mongoose, mongoTransactionOptions, withMongoRetry } from "./db.js";
 import { scopeConnection } from "./db-scope-connection.js";
 import { createHttpError } from "./http.js";
+import { resolveNextExpiry, sumActiveBalance } from "./monthly-credit-lots.js";
 
 // 찻집 꿀방울 지갑을 그대로 쓴다 — 같은 컬렉션·같은 scope 라 찻집 꿀편지와 잔액이 하나다.
 // 찻집 라우트(fortune-tea-house.js)는 LLM 의존이 무거워 여기서 import 하지 않고 이름만 맞춘다.
@@ -54,13 +55,36 @@ function liveStreak(wallet, day) {
   return last === day || last === dayBefore(day) ? Math.max(1, count(wallet?.attendanceStreak)) : 0;
 }
 
+// The stored balance is the pre-event wallet. Only it can fund a direct unlock or a legacy refund.
+export function honeyBalances(wallet) {
+  const legacyBalance = count(wallet?.balance);
+  const eventBalance = count(wallet?.eventBalance);
+  return { legacyBalance, eventBalance, balance: legacyBalance + eventBalance };
+}
+
+export function eventStoneStatus(lots, now = new Date()) {
+  return { eventStoneBalance: sumActiveBalance(lots, now), eventStoneExpiresAt: resolveNextExpiry(lots, now) };
+}
+
+// A temporary failure reading the discount wallet must not block check-in.
+export async function readEventStoneStatus(userId, now = new Date()) {
+  try {
+    const { User } = await import('./models.js');
+    const user = await User.collection.findOne({ _id: new mongoose.Types.ObjectId(String(userId)) },
+      { projection: { honeyEventLots: 1 } });
+    return eventStoneStatus(user?.honeyEventLots, now);
+  } catch {
+    return { eventStoneBalance: 0, eventStoneExpiresAt: null, eventStoneUnavailable: true };
+  }
+}
+
 function statePayload(wallet, day, attended, monthDays = []) {
   const attendanceCount = count(wallet?.attendanceCount);
   const streak = liveStreak(wallet, day);
   return {
     serviceScope: HONEY_SCOPE,
     day,
-    balance: count(wallet?.balance),
+    ...honeyBalances(wallet),
     attended: Boolean(attended),
     attendanceCount,
     attendanceEvery: HONEY_ATTENDANCE_EVERY,
@@ -105,11 +129,11 @@ export async function attendHoney(env, userId, now = new Date()) {
       if (existing && count(existing.amount) >= 1) return;
       if (existing) {
         const toppedUp = await ledgers.updateOne({ _id, amount: 0 }, {
-          $set: { amount: 1, reason: 'HONEY_ATTENDANCE_REWARD', toppedUpAt: now },
+          $set: { amount: 1, source: 'event', reason: 'HONEY_ATTENDANCE_REWARD', toppedUpAt: now },
         }, { session });
         if (!toppedUp.modifiedCount) return;
         const credited = await wallets.updateOne({ userId: uid, serviceScope: HONEY_SCOPE }, {
-          $inc: { balance: 1, totalEarned: 1 }, $set: { lastEarnedAt: now, updatedAt: now },
+          $inc: { eventBalance: 1, totalEarned: 1 }, $set: { lastEarnedAt: now, updatedAt: now },
         }, { session });
         if (!credited.modifiedCount) throw failure(409, "HONEY_WALLET_MISSING");
         rewarded = 1; awarded = true;
@@ -130,12 +154,12 @@ export async function attendHoney(env, userId, now = new Date()) {
       if (rewarded) {
         await wallets.updateOne(
           { userId: uid, serviceScope: HONEY_SCOPE },
-          { $inc: { balance: rewarded, totalEarned: rewarded }, $set: { lastEarnedAt: now } },
+          { $inc: { eventBalance: rewarded, totalEarned: rewarded }, $set: { lastEarnedAt: now } },
           { session },
         );
       }
       await ledgers.insertOne({
-        _id, userId: uid, type: "attendance", amount: rewarded,
+        _id, userId: uid, type: "attendance", amount: rewarded, source: "event",
         reason: bonus ? "HONEY_ATTENDANCE_STREAK_BONUS" : rewarded ? "HONEY_ATTENDANCE_REWARD" : "HONEY_ATTENDANCE",
         serviceScope: HONEY_SCOPE, day, attendanceCount, streak, bonus, idempotencyKey: _id, createdAt: now,
         metadata: { source: "honey-attendance" },

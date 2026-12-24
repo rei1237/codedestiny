@@ -1244,3 +1244,26 @@ test('only the accepted draft that actually used history hides its prose from fu
  const completed=await repo.finishChapter({},owner,'id',claim.token,1,last,2);
  expect(completed.generationCheckpoint.historyChapter).toBe(1);expect(completed.chapters).toEqual([clean,last]);
 });
+
+test.each([['core',3000,3],['flow',5000,5],['deep',10000,7]])('한 질문 %s은 단건 승인 후에만 생성하고 저장된 결과를 재사용한다',async(plan,amountKRW,count)=>{
+ const featureKey='yeongnyangi-one-question-'+plan;
+ const manifest=Array.from({length:count},(_,i)=>({id:'chapter-'+i}));
+ const snapshot={manifest,questionContract:{oneQuestion:{plan,chapters:count}}};
+ await repo.createRequest({},owner,'id',{...values,productId:'oneq_saju_'+plan,featureKey,amountKRW,snapshot});
+ await expect(repo.attachPayment({},owner,'id',amountKRW)).rejects.toMatchObject({status:402,code:'PAYMENT_REQUIRED'});
+ expect(consumePass).not.toHaveBeenCalled();
+ expect(requests[0].state).toBe('CREATED');
+ Object.assign(payments[0],{featureKey,paymentAmount:amountKRW,merchantUid:'paid-one-question'});
+ const row=await repo.attachPayment({},owner,'id',amountKRW);
+ expect(row.accessMethod).toBe('DIRECT_KRW');
+ for(let i=0;i<count;i++){
+  const claim=await repo.claimChapter({},owner,'id');
+  await repo.finishChapter({},owner,'id',claim.token,i,{summary:'saved-'+i},count);
+ }
+ const saved=await repo.readRequest({},owner,'id');
+ expect(saved.state).toBe('COMPLETED');
+ expect(saved.chapters).toHaveLength(count);
+ expect((await repo.attachPayment({},owner,'id',amountKRW)).chapters).toEqual(saved.chapters);
+ expect((await repo.claimChapter({},owner,'id')).token).toBeFalsy();
+ expect(payments).toHaveLength(1);
+});

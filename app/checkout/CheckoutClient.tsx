@@ -23,6 +23,7 @@
 
 import {ServicePackCheckout} from "@/app/components/service-packs/ServicePacks";
 import {FOLLOWUP_LIMITS} from '@/worker/yeongnyangi/fortune/ask/question-policy';
+import {ONE_QUESTION_PLANS} from '@/worker/yeongnyangi/fortune/ask/one-question';
 import type {FishId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { refreshAuth, useAuthStore } from "@/app/_lib/auth-store";
@@ -49,6 +50,7 @@ import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
 import { paymentAllianceCopy } from "./payment-alliance-copy";
 import styles from "./checkout.module.css";
 import MoonstoneDiscountBalance from "./MoonstoneDiscountBalance";
+import {useEventMoonstones} from "./useEventMoonstones";
 import YeongnyangiCheckout,{type ConsultationCheckoutDraft} from './YeongnyangiCheckout';
 
 const FEATURE_KEY_PATTERN = /^yeongnyangi-[a-z0-9-]+$/;
@@ -57,6 +59,18 @@ const DEFAULT_RETURN_TO = "/yeongnyangi/";
 const RESUME_KIND = "yeongnyangi-checkout";
 // 결제 화면의 "생선 다시 고르기" 도착지(내 상담 기록의 "새 상담 고르기"와 같은 경로).
 const FISH_CHOOSER_PATH = "/yeongnyangi/fortune/";
+// 한 질문 상담은 가게 목록(products) 밖 상품이다. 상품 정보는 서버가 굳힌 주문 스냅샷에서, 판매 상태는 전용 목록에서 읽는다.
+// 판매가 꺼져 있으면 전용 목록이 비어 이 화면은 결제를 열지 않는다.
+const ONE_QUESTION_KEY = /^yeongnyangi-one-question-[a-z]+$/;
+function orderProduct(featureKey: string, row: FortuneRecord | null) {
+  return products.find(item => item.cdFeatureKey === featureKey)
+    || (ONE_QUESTION_KEY.test(featureKey) && row?.product.questionPlan && row.product.cdFeatureKey === featureKey ? row.product : undefined);
+}
+function readOrderAvailable(featureKey: string): Promise<(row: FortuneRecord) => boolean> {
+  return ONE_QUESTION_KEY.test(featureKey)
+    ? fortuneApi<{products:{id:string;available:boolean}[]}>('one-question/products').then(catalog => row => catalog.products.some(item => item.id === row.productId && item.available))
+    : fortuneApi<{products:{cdFeatureKey:string;available:boolean}[]}>('products').then(catalog => () => catalog.products.some(item => item.cdFeatureKey === featureKey && item.available));
+}
 
 
 type CheckoutParams = {
@@ -128,9 +142,24 @@ function returnToPreviousScreen(event: MouseEvent<HTMLAnchorElement>, paymentRet
   window.history.back();
 }
 
+function questionEditPath(reading: FortuneRecord | null): string {
+  const product=reading?.product;
+  return product?.questionPlan
+    ? FISH_CHOOSER_PATH+'?flow=question&oneQuestion=1&domain='+encodeURIComponent(product.domain)
+    : FISH_CHOOSER_PATH;
+}
+
 function saveQuestionEdit(reading: FortuneRecord | null): void {
   if (!reading?.consultation?.questionDecision) return;
-  try { sessionStorage.setItem('yeongnyangi:consultation-login-draft', JSON.stringify({path:FISH_CHOOSER_PATH,savedAt:Date.now(),productId:reading.productId,profileId:reading.profileId,question:reading.consultation.question,questionDecision:reading.consultation.questionDecision,editScope:true,locale:reading.locale})); }
+  // 한 질문 상품은 일반 목록에 없다. 입력 화면과 같은 기본 상품과 별도 분량을 복원한다.
+  const {product,consultation}=reading;
+  const selection=product?.questionPlan
+    ? {productId:product.domain+'_'+product.fishId,questionPlan:product.questionPlan,intakeDomain:product.domain,consultationKind:consultation.consultationKind}
+    : {productId:reading.productId};
+  try { sessionStorage.setItem('yeongnyangi:consultation-login-draft', JSON.stringify({
+    path:questionEditPath(reading),savedAt:Date.now(),...selection,profileId:reading.profileId,
+    question:consultation.question,questionDecision:consultation.questionDecision,editScope:true,locale:reading.locale,
+  })); }
   catch { /* The question form remains usable without local storage. */ }
 }
 
@@ -151,15 +180,15 @@ export default function CheckoutClient({draft}:{draft?:ConsultationCheckoutDraft
 }
 function SavedConsultationCheckout({requestId,featureKey}:{requestId:string;featureKey:string}){
  const [record,setRecord]=useState<FortuneRecord|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
- useEffect(()=>{let active=true;setError('');void Promise.all([fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`),fortuneApi<{products:{cdFeatureKey:string;available:boolean}[]}>('products')]).then(([{fortune},catalog])=>{
+ useEffect(()=>{let active=true;setError('');void Promise.all([fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`),readOrderAvailable(featureKey)]).then(([{fortune},orderAvailable])=>{
   if(!active)return;if(fortune.product.cdFeatureKey!==featureKey)throw new Error('상담 상품을 확인해 주세요.');
   if(fortune.paid){window.location.replace(resultPath(fortune.id,'ko'));return;}
-  if(!catalog.products.some(product=>product.cdFeatureKey===featureKey&&product.available))throw new Error('현재 이 상담을 준비할 수 없어요. 잠시 후 다시 확인해 주세요.');setRecord(fortune);
+  if(!orderAvailable(fortune))throw new Error('현재 이 상담을 준비할 수 없어요. 잠시 후 다시 확인해 주세요.');setRecord(fortune);
  }).catch(e=>{if(active){if(e instanceof FortuneApiError&&e.status===401)redirectToLogin();else setError(friendlyErrorMessage(e,'주문을 확인하지 못했어요. 잠시 후 다시 확인해 주세요.'));}});return()=>{active=false;};},[requestId,featureKey,revision]);
- const product=products.find(item=>item.cdFeatureKey===featureKey);
+ const product=orderProduct(featureKey,record);
  return <main className={styles.page} data-yn-night><nav className={styles.nav}><a href="/yeongnyangi/" onClick={event=>returnToPreviousScreen(event)}>영냥이로 돌아가기</a><a href="/records/?source=yeongnyangi">영냥이 보관함</a></nav>
   {error?<p role="alert">{error} <button type="button" onClick={()=>setRevision(n=>n+1)}>다시 확인하기</button></p>:record&&product?<YeongnyangiCheckout draft={{product,question:record.consultation?.question||product.name,chapters:record.manifest.length,ready:true,onPrepare:async()=>{const next=await fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`);return next.fortune;},children:<p>준비한 상담 내용으로 이어갑니다. 결제를 취소해도 같은 상담에서 다시 확인할 수 있어요.</p>}}/>:<p role="status">상담 내용을 확인하고 있어요.</p>}
-  {record&&<a href={FISH_CHOOSER_PATH} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
+  {record&&<a href={questionEditPath(record)} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
  </main>;
 }
 function PreparedCheckoutClient() {
@@ -176,6 +205,7 @@ function PreparedCheckoutClient() {
   useEffect(()=>{setIosApp(isIosAppRuntime());},[]);
   const [gate, setGate] = useState<GateState>({ phase: "idle" });
   const [moonstoneInput,setMoonstoneInput]=useState('0');
+  const [usingEvent,setUsingEvent]=useState(false);
   const [lang, setLang] = useState<LoadingLocale>(() => getCurrentLoadingLocale());
   // 표는 모듈 상수라 같은 로케일이면 참조가 그대로다 — 아래 useEffect·useCallback 의존성에 넣어도 안전하다.
   const copy = getCheckoutCopy(lang);
@@ -215,7 +245,10 @@ function PreparedCheckoutClient() {
     return () => { window.removeEventListener("languagechange", sync); window.removeEventListener("cd:locale-ready", sync); };
   }, []);
 
-  const product = products.find(item => item.cdFeatureKey === params.featureKey);
+  const product = orderProduct(params.featureKey, reading);
+  // 한 질문 상담은 단건 결제만 받는다(등록부 direct_only). 이어 묻기 횟수는 생선 등급이 아니라 상담 등급이 정한다.
+  const questionPlan = product?.questionPlan;
+  const followups = questionPlan ? ONE_QUESTION_PLANS[questionPlan].followups : product ? FOLLOWUP_LIMITS[product.fishId as FishId] : 0;
   const productName = product ? `${localizedSystem(product.readingKind === "single" ? product.domain : "fusion",lang)} · ${localizedTier(product.fishId,lang)}` : copy.title;
 
   const pricing = useMemo(() => {
@@ -224,9 +257,8 @@ function PreparedCheckoutClient() {
   }, [params.featureKey]);
 
   const selectedStones = Number(moonstoneInput);
-  const scopeName=reading?.consultation?.questionDecision&&product&&({mackerel:'일상 질문 상담',salmon:'중요한 선택 상담',flounder:'두 사람의 관계 상담',tuna:'장기 흐름 상담'} as Record<string,string>)[product.fishId];
+  const scopeName=questionPlan?'한 질문 상담':reading?.consultation?.questionDecision&&product&&({mackerel:'일상 질문 상담',salmon:'중요한 선택 상담',flounder:'두 사람의 관계 상담',tuna:'장기 흐름 상담'} as Record<string,string>)[product.fishId];
   const discountedAmount = pricing ? pricing.amountKRW - selectedStones * (pricing.amountKRW / pricing.membershipCreditCost) : 0;
-  const validDiscount = Number.isSafeInteger(selectedStones) && selectedStones >= 0 && Number.isSafeInteger(discountedAmount) && discountedAmount >= 1000;
 
   // 모바일 PG 복귀: 문서가 새로 열리므로 결제 전 굳혀 둔 returnTo 로 돌아간다(게이트를 다시 타지 않는다).
   const buildResume = usePaidResume(RESUME_KIND, (args) => {
@@ -269,12 +301,12 @@ function PreparedCheckoutClient() {
   useEffect(()=>{
     if(!signedIn||!params.requestId){setChecked(true);return;}
     let active=true;
-    Promise.all([fortuneApi<{fortune:FortuneRecord}>(`requests/${params.requestId}`),fortuneApi<{products:{cdFeatureKey:string;available:boolean}[]}>('products')]).then(([record,catalog])=>{
+    Promise.all([fortuneApi<{fortune:FortuneRecord}>(`requests/${params.requestId}`),readOrderAvailable(params.featureKey)]).then(([record,orderAvailable])=>{
       if(!active)return;
       if(record.fortune.product.cdFeatureKey!==params.featureKey)throw new Error(copy.errProductMismatch);
       if(record.fortune.paid){window.location.replace(params.returnTo);return;}
       setReading(record.fortune);
-      setAvailable(catalog.products.some(p=>p.cdFeatureKey===params.featureKey&&p.available));
+      setAvailable(orderAvailable(record.fortune));
     }).catch(e=>{if(active)setGate({phase:'error',message:checkoutErrorText(e,copy.errPaymentUnknown,lang,[copy.errProductMismatch])});}).finally(()=>{if(active)setChecked(true);});
     return ()=>{active=false;};
   },[signedIn,params,copy,lang]);
@@ -282,6 +314,11 @@ function PreparedCheckoutClient() {
   // 보유 꿀단지가 이 상담을 지금 덮는지(상품 범위·건당 상한·남은 한도)는 서버 적격성만 쓴다. 덮을 때만 주 버튼 옆에 둔다.
   // 표시 전용 조회다 — 차감은 사용자가 고른 뒤 공용 게이트가 서버에서 다시 판정한다.
   const ownerId=String(auth.user?.id||auth.user?._id||'');
+  const eventMoonstones = useEventMoonstones(pricing,ownerId,signedIn && checked && available && nativePrice===null && lang==='ko' && !isMobileAppRuntime());
+  useEffect(()=>{setMoonstoneInput('0');setUsingEvent(false);},[ownerId,pricing,lang]);
+  const maxQuantity = usingEvent ? eventMoonstones?.discount?.quantity || 0 : pricing ? Math.floor((pricing.amountKRW - 1000)/(pricing.amountKRW/pricing.membershipCreditCost)) : 0;
+  const validDiscount = Number.isSafeInteger(selectedStones) && selectedStones >= 0 && selectedStones <= maxQuantity
+    && Number.isSafeInteger(discountedAmount) && discountedAmount >= 1000 && (!usingEvent || selectedStones > 0);
   const [passChoice,setPassChoice]=useState<{key:string;owner:string;label:string}|null>(null);
   useEffect(()=>{
     if(!pricing||!signedIn||!checked||!available)return;
@@ -298,6 +335,10 @@ function PreparedCheckoutClient() {
   const startPayment = useCallback(async (paymentMode:'DIRECT_KRW'|'MEMBERSHIP_PASS'|'MOONLIGHT_STONE'='DIRECT_KRW') => {
     if (!pricing || !available || paymentLock.current || packLock.current) return;
     const moonstoneQuantity=paymentMode==='DIRECT_KRW'?Number(moonstoneInput):0;
+    const eventDiscount=paymentMode==='DIRECT_KRW'&&usingEvent;
+    if(eventDiscount&&(!validDiscount||!(Date.parse(eventMoonstones?.expiresAt||'')>Date.now()))){
+      setGate({phase:'error',message:'출석 월정석 수량과 사용 기한을 다시 확인해 주세요.'});return;
+    }
     if (!Number.isSafeInteger(moonstoneQuantity) || moonstoneQuantity<0
       || (moonstoneQuantity>0 && (pricing.monthlyCreditMultiplier!==1
         || pricing.amountKRW-moonstoneQuantity*(pricing.amountKRW/pricing.membershipCreditCost)<1000))) {
@@ -318,9 +359,10 @@ function PreparedCheckoutClient() {
         amountKRW: pricing.amountKRW,
         // The shared direct-payment dialog records refund consent and chooses the PG method.
         paymentMode: paymentMode==='DIRECT_KRW'?undefined:paymentMode,
-        allowedPaymentModes: paymentMode==='DIRECT_KRW' ? ["direct"] : pricing.monthlyExcluded ? ["pass", "direct"] : ["pass", "direct", "monthly"],
+        allowedPaymentModes: paymentMode==='DIRECT_KRW' || questionPlan ? ["direct"] : pricing.monthlyExcluded ? ["pass", "direct"] : ["pass", "direct", "monthly"],
         membershipCreditCost: pricing.membershipCreditCost,
         moonstoneQuantity,
+        ...(eventDiscount?{moonstoneSource:'event',expectedPayableKRW:discountedAmount}:{}),
         disablePassFirst: paymentMode!=='MEMBERSHIP_PASS',
         resume: buildResume({ returnTo: params.returnTo }),
       });
@@ -343,11 +385,11 @@ function PreparedCheckoutClient() {
       // 연결이 끊겨 결과를 모르면 6단계(다시 결제하기 전에 보관함 확인) 안내로 둔다.
       setGate({phase:'error',message:checkoutErrorText(error,checkoutPaymentStageText("unknown",lang),lang)});
     } finally { paymentLock.current=false; }
-  }, [pricing, available, buildResume, params, copy, lang, productName, moonstoneInput]);
+  }, [pricing, available, buildResume, params, copy, lang, productName, moonstoneInput, usingEvent, validDiscount, eventMoonstones, discountedAmount]);
 
   // returnTo 는 결제 "성공" 뒤 이동 주소(미결제면 "0 / N개 챕터 저장됨" 결과 화면)라 결제를 그만두고 나가는 링크에 쓰지 않는다.
   const leaveHref = DEFAULT_RETURN_TO;
-  const chooseHref = FISH_CHOOSER_PATH;
+  const chooseHref = questionEditPath(reading);
   const leaveToPreviousScreen = (event: MouseEvent<HTMLAnchorElement>) => {
     returnToPreviousScreen(event, params.paymentReturn);
   };
@@ -374,7 +416,7 @@ function PreparedCheckoutClient() {
                 <img src={lang==='ko'?`/assets/yeongnyangi/fish/${product.fishId}.webp`:product.reactionAsset} alt="" width={240} height={108} />
                 <div><h2>{lang==='ko'?scopeName||`${product.name} · ${product.fishName}`:`${localizedSystem(product.readingKind==='single'?product.domain:'fusion',lang)} · ${localizedTier(product.fishId,lang)}`}</h2><p data-reading-tier-depth={showTierDepth?product.fishId:undefined}>{showTierDepth?readingTierDepth(product.fishId,lang):lang==='ko'?depthDescriptions[product.fishId]:consultationLocaleCopy(lang).method}</p></div>
               </div>
-              {scopeName&&<p className={styles.depthNote}>{lang==='ko'?`${product.name} · ${FOLLOWUP_LIMITS[product.fishId as FishId]>0?`기본 상담과 추가 질문 ${FOLLOWUP_LIMITS[product.fishId as FishId]}회 포함`:'이번 질문에 대한 답과 근거, 실천할 행동을 정리해요.'}`:copy.chapters(reading?.manifest?.length??product.chapterCount)}</p>}
+              {scopeName&&<p className={styles.depthNote}>{lang==='ko'?`${product.name} · ${followups>0?`기본 상담과 추가 질문 ${followups}회 포함`:'이번 질문에 대한 답과 근거, 실천할 행동을 정리해요.'}`:copy.chapters(reading?.manifest?.length??product.chapterCount)}</p>}
               {showTierDepth&&<p className={styles.depthNote} data-reading-depth-note>{readingDepthCopy(lang).sharedTopics}</p>}
               <p data-reading-output-locale={reading?.locale||lang}>{askPhase5Copy(lang).input.language}: <b lang={reading?.locale||lang}>{readingLanguageNames[reading?.locale||lang]}</b></p>
               {/* 2026-10-17 "직관성": 기본 화면은 결제 버튼 하나. 보유 이용권·월정석은 이 접힘 영역 하나에 둔다(결제 로직은 그대로). */}
@@ -386,18 +428,18 @@ function PreparedCheckoutClient() {
                 onBusyChange={busy=>{packLock.current=busy;setPackBusy(busy);}}
                 onPaid={()=>{setGate({phase:"paid"});window.location.replace(params.returnTo);}} />}
 
-                {!passBeside&&<button type="button" disabled={!authSettled||!signedIn||!checked||!available||packBusy||gate.phase==='paying'||gate.phase==='paid'} onClick={()=>void startPayment('MEMBERSHIP_PASS')}>{lang==='ko'?'보유 꿀단지 적용하기':'Use existing Honey Jar'}</button>}
+                {!passBeside&&!questionPlan&&<button type="button" disabled={!authSettled||!signedIn||!checked||!available||packBusy||gate.phase==='paying'||gate.phase==='paid'} onClick={()=>void startPayment('MEMBERSHIP_PASS')}>{lang==='ko'?'보유 꿀단지 적용하기':'Use existing Honey Jar'}</button>}
                 {!pricing.monthlyExcluded&&<button type="button" disabled={!authSettled||!signedIn||!checked||!available||packBusy||gate.phase==='paying'||gate.phase==='paid'} onClick={()=>void startPayment('MOONLIGHT_STONE')}>{lang==='ko'?`보유 월정석 ${pricing.membershipCreditCost.toLocaleString('ko-KR')}개 사용`:alliance.moonstones(pricing.membershipCreditCost.toLocaleString(intlLocale))}</button>}
               {nativePrice===null && lang==='ko' && !pricing.monthlyExcluded && pricing.monthlyCreditMultiplier===1 && <fieldset className={styles.discount} disabled={gate.phase==='paying'||gate.phase==='paid'||packBusy}>
                 <legend>월정석으로 단건 결제 할인받기</legend>
-                <MoonstoneDiscountBalance signedIn={signedIn} userId={String(auth.user?.id||'')} maxDiscountStones={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))} selected={selectedStones} onUse={setMoonstoneInput}/>
+                <MoonstoneDiscountBalance signedIn={signedIn} userId={ownerId} maxDiscountStones={maxQuantity} selected={selectedStones} onUse={setMoonstoneInput} eventMoonstones={eventMoonstones} usingEvent={usingEvent} onSourceChange={setUsingEvent}/>
                 <label htmlFor="moonstone-discount">사용할 월정석 수량</label>
                 <input id="moonstone-discount" type="number" inputMode="numeric" min={0} step={1}
-                  max={Math.floor((pricing.amountKRW-1000)/(pricing.amountKRW/pricing.membershipCreditCost))}
+                  max={maxQuantity}
                   value={moonstoneInput} onChange={event=>setMoonstoneInput(event.target.value)} aria-describedby="moonstone-discount-note" />
-                <p id="moonstone-discount-note">1개당 {formatKrw(pricing.amountKRW/pricing.membershipCreditCost)} 할인돼요. 단건 결제를 선택할 때만 적용돼요. 전액 월정석 사용은 위 버튼에서 선택할 수 있어요.</p>
+                <p id="moonstone-discount-note">1개당 {formatKrw(pricing.amountKRW/pricing.membershipCreditCost)} 할인돼요. {usingEvent?'출석 이벤트 월정석은 원화 단건 결제에서만 쓸 수 있어요.':'단건 결제를 선택할 때만 적용돼요. 일반 월정석으로 전액 결제하려면 위 버튼을 선택하세요.'}</p>
                 {validDiscount && <p aria-live="polite">선택한 월정석 {Number(moonstoneInput).toLocaleString('ko-KR')}개 · 할인 후 단건 결제 <strong>{formatKrw(pricing.amountKRW-Number(moonstoneInput)*(pricing.amountKRW/pricing.membershipCreditCost))}</strong></p>}
-                <p>단건 결제 잔액은 1,000원 이상이어야 해요. 선택한 수량의 사용 가능 여부는 결제 전에 확인해요.</p>
+                {usingEvent?!validDiscount&&<p role="alert">1개부터 {maxQuantity.toLocaleString('ko-KR')}개까지 입력해 주세요.</p>:<p>단건 결제 잔액은 1,000원 이상이어야 해요. 선택한 수량의 사용 가능 여부는 결제 전에 확인해요.</p>}
               </fieldset>}
               </details>
               {/* 2026-11-26 사용자 요청: 보유 꿀단지가 이 상담을 덮으면 주 결제 버튼 옆에 같은 크기의 선택지로 둔다. */}
@@ -406,10 +448,10 @@ function PreparedCheckoutClient() {
                 disabled={!authSettled||!signedIn||!checked||!available||packBusy||gate.phase==='paying'||gate.phase==='paid'}
                 onClick={()=>void startPayment('MEMBERSHIP_PASS')}>{lang==='ko'?'보유 꿀단지 적용하기':'Use existing Honey Jar'}</button>}
               <button type="button" onClick={() => void startPayment()}
-                disabled={!authSettled || !signedIn || !checked || !available || packBusy || gate.phase === "paying" || gate.phase === "paid"}
+                disabled={!authSettled || !signedIn || !checked || !available || packBusy || (usingEvent && !validDiscount) || gate.phase === "paying" || gate.phase === "paid"}
                 className={styles.pay}>
                 {!authSettled ? copy.payAuthChecking : !checked ? copy.payOrderChecking : !available ? copy.payUnavailable : gate.phase === "paying" ? copy.payOpening
-                  : gate.phase === "paid" ? copy.payReturning : gate.phase === "confirming" ? copy.payOrderChecking : lang==='ko'&&nativePrice===null ? `${formatKrw(validDiscount ? discountedAmount : pricing.amountKRW)} 결제하기` : copy.payAction(nativePrice === null ? formatKrw(validDiscount ? discountedAmount : pricing.amountKRW) : nativePrice || (iosApp ? '' : 'Google Play'))}
+                  : gate.phase === "paid" ? copy.payReturning : gate.phase === "confirming" ? copy.payOrderChecking : usingEvent&&!validDiscount ? '할인 수량을 확인해 주세요' : lang==='ko'&&nativePrice===null ? `${formatKrw(validDiscount ? discountedAmount : pricing.amountKRW)} 결제하기` : copy.payAction(nativePrice === null ? formatKrw(validDiscount ? discountedAmount : pricing.amountKRW) : nativePrice || (iosApp ? '' : 'Google Play'))}
               </button>
               </div>
               {passBeside&&<p className={styles.passNote}>{lang==='ko'?`${passChoice?.label||'보유 꿀단지'} 한도에서 이용할 수 있어요 · 추가 결제 없음`:'Your Honey Jar covers this consultation · no extra payment'}</p>}

@@ -32,7 +32,8 @@ const deckArt: Record<string, [string, string?]> = {
 const artwork: Record<string, string> = {
   ziwei: 'ziwei-ai', astrology: 'astrology-ai', vedic: 'vedic-ai',
   'sukuyo-compat': 'sukuyo-compatibility-ai', 'legacy-naming': 'naming-ai',
-  karma: 'karma-destiny-ai', fusion: 'fusion-fortune',
+  karma: 'karma-destiny-ai',
+  // 초융합은 파일명에 버전이 있어 서비스에 등록된 썸네일을 그대로 쓴다.
 };
 
 // intro: FLOW_V2 상담 탭의 질문형 상품 목록처럼 제목 바로 아래 먼저 보여 줄 묶음(없으면 기존 화면 그대로).

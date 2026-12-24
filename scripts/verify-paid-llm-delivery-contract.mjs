@@ -115,6 +115,7 @@ export const RETRY_FIRST_POLICY = Object.freeze({
   "dream": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
   "yoga-guru": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
   "saju-compat-basic": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
+  "concept-consult": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
   "pet-saju-ai": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
   "geomancy-oracle": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },
   "animal-totem": { marker: "retryRefundAt", settle: { symbol: "settleDuePaidNarrativeRetryRefunds", cron: REFUND_CRON } },

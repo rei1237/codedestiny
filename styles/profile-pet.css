@@ -147,7 +147,7 @@
 #dpMasterCard .pg-honey-manager .cdh-honey__balance>span{display:none}
 #dpMasterCard .pg-honey-manager .cdh-honey__balance strong{color:var(--pc-gold);font:700 17px/1.4 var(--font-body);font-variant-numeric:tabular-nums}
 #dpMasterCard .pg-honey-manager .cdh-honey__story{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
-#dpMasterCard .pg-honey-manager .cdh-honey__yeoni{width:42px;height:48px;object-fit:contain;flex-shrink:0}
+#dpMasterCard .pg-honey-manager .cdh-honey__yeoni{width:min(38%,144px);height:auto;object-fit:contain;flex-shrink:0}
 #dpMasterCard .pg-honey-manager .cdh-honey__intro{min-width:0}
 #dpMasterCard .pg-honey-manager .cdh-honey__hint{margin:0;color:var(--pc-muted);font:400 12px/1.7 var(--font-body);word-break:keep-all}
 #dpMasterCard .pg-honey-manager .cdh-cal{max-width:none;margin:0 0 10px;padding:0;border:0;border-radius:0;background:none;overflow:visible}

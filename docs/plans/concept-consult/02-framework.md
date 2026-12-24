@@ -163,7 +163,7 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 3. 순서는 "이 사람의 성향 → 그래서 생기는 강점과 약점 → 약점을 돕는 구체적 행동"입니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
 4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
 5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
-6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 장 요약]에 있는 내용은 한 줄로만 잇습니다.
+6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
 7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다.
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
 
@@ -185,7 +185,7 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 이 장의 목적: {{purpose}}
 이 장의 근거: {{chapterEvidenceIds}}
 분량: 공백 제외 최소 {{minChars}}자, 목표 {{targetLow}}~{{targetHigh}}자. 반복으로 채우지 않습니다.
-[앞 장 요약] {{priorDigest}}
+[앞 부분 요지] {{priorDigest}}
 
 [근거 묶음]
 {{evidenceJson}}
@@ -290,3 +290,73 @@ Gate 2 뒤 검증 기준(구미호 사주가 끝까지 통과)은 **mock 으로 
 - G2-6 분량 기준 D1·D2 — 추천: 레포 규칙대로(하한 80%·보강 1회·글자 수 비표시).
 - G2-7 후속 질문의 서버 방식은 초융합, 화면 흐름은 네오 — 추천: 그대로.
 - G2-8 기능 플래그 `CONCEPT_CONSULT_V1` 기본 OFF 로 main 에 쌓기 — 추천: 그대로.
+
+## 15. 구현 기록 (2026-12-23, 플래그 OFF·상품 0개·mock 검증)
+
+Gate 2 "전부 추천안으로 진행해"에 따라 공통 틀을 구현했다. 설계와 달라진 점과 남은 일을 적는다.
+
+### 만든 것
+
+| 층 | 파일 |
+| --- | --- |
+| 단계·등록소 | `lib/concept-consult/tiers.mjs`, `lib/concept-consult/registry.mjs` |
+| 프롬프트·품질 검사 | `worker/lib/concept-consult/prompt.js`, `worker/lib/concept-consult/quality.js` |
+| 근거 추출(사주) | `worker/lib/concept-consult/evidence/saju.js` |
+| 라우트·후속 질문 | `worker/routes/concept-consult.js`, `worker/lib/concept-consult/followup.js` |
+| 배선 | `worker/index.js`(`/api/concept-consult/`), `worker/lib/paid-narrative-adapters.js`(서버 재개), `worker/lib/consultation-recovery-registry.js`(전달 계약 `concept-*`), `scripts/verify-paid-llm-delivery-contract.mjs`(다시 시도 우선 분류), `config/ai-locale-call-inventory.json` |
+| 테스트 | `__tests__/lib/concept-consult-{tiers,registry}.test.js`, `__tests__/worker/concept-{prompt,quality-check,evidence-saju,paid-delivery,followup}.test.js` |
+
+### 설계와 달라진 점
+
+1. **후속 질문은 같은 요청 안에서 생성해 200 으로 답한다.** 8절의 "큐에 넣고 202"는 큐 소비자 배선이 필요해 이번 범위에서 뺐다. 실패하면 503(다시 시도 가능)이고 횟수는 차감되지 않는다.
+2. **라우트가 LLM 을 직접 부른다.** 품질 검사와 보강을 넣으려고 서술 엔진의 `produce` 를 채웠다. 분량·앞 부분 요지·JSON 지시는 라우트가 붙인다. 재시도 계층은 새로 만들지 않고 엔진의 장당 2회 시도를 쓴다.
+3. **보강은 거부가 아니다.** 1차가 검사에 걸리면 한 번 더 쓰게 하고, 그래도 미달이면 가진 본문 중 나은 것을 낸다. 상담 전체 보강 횟수는 장 수의 절반까지다.
+4. **후속 질문 답은 같은 실행 기록의 `metadata.conceptFollowup` 에 쌓는다.** 새 컬렉션·스키마 변경이 없다.
+5. **네오·영냥이 페르소나 원문은 아직 붙지 않는다.** 원문이 `.ts` 라 순수 모듈에서 불러오지 못했다. 두 마스터 상품을 만들 때 라우트에서 원문을 읽어 넘긴다.
+6. **장 제목은 서버에서 번역하지 않는다.** 결과에는 `titleKey` 만 싣고 화면이 번역한다.
+
+### 🔴 Phase 3(구미호 사주) 전에 풀어야 할 것
+
+- **도화·홍염·월운(해결, 2026-12-23).** 엔진은 고치지 않고 `worker/lib/concept-consult/evidence/saju-charm.js` 가 신살 계산·홍염 표·절입 월건을 읽어 `dohwa`·`hongyeom`·`monthLuck` 근거를 낸다. 근거 필드는 13개가 됐다.
+- **결제 규칙 등록이 없으면 판매되지 않는다(의도한 fail-closed).** `worker/lib/access-control.js` 의 reportType 분기와 `worker/lib/paid-feature-registry.js` 가격 행은 상품과 함께 넣는다. 그 밖의 등록 지점: `checkpoint-refund-guard.js`, `paid-narrative-intent.js`, `consultation-delivery-refund.js`, `scripts/lib/paid-delivery-inventory.mjs`, `scripts/verify-paid-feature-billing-policy.mjs`, `scripts/verify-paid-llm-queue-coverage.mjs`, `review-product-catalog.js`, `review-purchases.js`, `lib/catalog/product-catalog.mjs`, `lib/records/service-registry.js`, `scripts/generate-sitemap.mjs`, `.github/workflows/paid-flow-gates.yml`.
+- **화면이 없다.** 상품 화면·결과 화면·보관함 연결은 상품이 있어야 검증할 수 있어 Phase 3 로 넘겼다.
+
+### 검증하지 못한 것
+
+- 실제 결제 확인 함수·실제 사주 어댑터·실제 환불 판정과의 결합(모두 mock 주입으로만 확인).
+- 품질 보강 경로(1차 미달 뒤 2차)와 검수 필요 경로의 테스트.
+- 스테이징에서의 테스트 결제 완주(지시서의 Phase 2 검증 기준) — 상품·가격 등록과 별도 승인이 필요하다.
+
+### 15.5 검사가 요구해 함께 고친 등록 지점 (2026-12-23)
+
+전달 계약 표에 `concept-consult` 를 올리자 아래 네 곳이 같이 요구됐다. 새 유료 LLM 서비스를 추가할 때마다 반복되는 목록이다.
+
+| 파일 | 넣은 것 | 요구한 검사 |
+|---|---|---|
+| `.github/workflows/paid-flow-gates.yml` | paths 3줄(라우트·`worker/lib/concept-consult/**`·`lib/concept-consult/**`) — G2-5 | `verify:paid-gate-scope` |
+| `worker/lib/consultation-life-editorial.js` | 편집 목적 `life` | `__tests__/ui/consultation-life-editorial.test.mjs` |
+| `worker/lib/question-service-registry.js` | 제외 등록(상품 질문이 고정이라 자유 입력 없음) | `__tests__/ui/question-fit.test.mjs` (38→39) |
+| `lib/admin/prompt-lab-registry.mjs` | 제외 등록(등록 상품 0개). 첫 상품 때 랩 서비스로 옮긴다 | `__tests__/worker/admin-prompt-lab-coverage.test.js` |
+
+`__tests__/ui/answer-voice-v6.test.mjs` 의 v1~v5 고정 해시는 서비스 목록 전체를 한 덩어리로 재기 때문에 서비스가 늘면 값이 바뀐다. 해시를 새로 찍지 않고, 고정 뒤에 등록된 서비스(`concept-consult`)를 빼고 재도록 했다 — 기존 문구가 그대로인지를 계속 증명한다.
+
+후속 질문은 자유 입력을 받는다. 질문 정합 계약(`appendQuestionFit`)에는 아직 연결하지 않았다 — Phase 3 에서 첫 상품과 함께 판단한다.
+
+### 15.6 첫 상품 "홀림 사주" 등록과 화면 (2026-12-24, 판매·화면 모두 닫힘)
+
+Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM·배포는 하지 않았고 전부 mock 이다.
+
+| 장치 | 위치 | 닫힌 상태 |
+| --- | --- | --- |
+| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on 이 아니거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` |
+| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS = false` | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
+| 색인 | 상품 정의의 `seo.indexable` | 없으면 화면을 켜도 noindex, 사이트맵 제외 |
+
+- 결제 등록은 동결 파일을 바꾸지 않았다. 웹 결제(`/api/billing/checkout` → `worker/payments/index.js`)와 이용권 판정은 env 를 넘기는 경로만 지난다. 앱 결제(`app-store.js`)는 env 를 넘기지 않아 닫혀 있다(웹만 범위).
+- 화면은 `app/consultations/[slug]/_concept/`. 순서는 질문 → 마스터 한마디 → 알게 되는 것 → 입력 → 맛보기 → 가격 → 결제 버튼 하나. 결과는 같은 주소에 `?resultId=` 를 붙여 열고, 재열람은 저장본 GET 만 쓴다.
+- 맛보기는 `POST /api/concept-consult/<id>/preview` 가 정의의 `preview.facts` 만 계산해 준다. 로그인 필수이고 결제 확인·LLM·저장이 없다.
+- 개발 확인 화면: `/dev/concept-nine-charm/?view=product|loading|done|error`(mock, noindex).
+- 문구는 `i18n/authored/concept-01.json`(네임스페이스 `concept`), 상세 원고는 `content/product-details/nine-charm/`(글만, 게시 연결 없음).
+- 보관함 등록 3곳(`lib/records/service-registry.js`, `lib/records/reading-registry.js`, 픽스처)은 스위치와 무관하게 들어가 있다. 서버 플래그가 꺼져 있어 기록이 생기지 않는다.
+
+실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. 스테이징 검수 전에 `/api/paid-narrative/intent` 가 `worker/index.js` 에서 재시도 라우트에 먼저 걸려 404 가 되는지 확인해야 한다(코드 읽기로만 확인, 다른 작업의 변경).

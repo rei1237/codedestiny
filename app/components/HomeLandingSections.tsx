@@ -11,8 +11,9 @@ import { tierNames } from "@/app/yeongnyangi/_lib/concern-pages";
 import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
-import MoonOrnament from "./MoonOrnament";
+import MoonriseEntry from "./MoonriseEntry";
 import HomeGateSearch from "./HomeGateSearch";
+import { oneQuestionProducts } from "@/worker/yeongnyangi/payments/catalog";
 
 // 공용 웹 홈. 상담 카드와 후기 이외의 안내는 서버에서 렌더링한다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
@@ -128,7 +129,7 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
       <div className={styles.garden}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.intro}>
-            <MoonOrnament />
+            <MoonriseEntry className={styles.opening} />
             {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에, 고지와 함께. */}
             <div className={styles.evidence}>
               <p className={styles.record}>{RECORD_LEAD}</p>
@@ -146,7 +147,7 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
         </div>
       </div>
       {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
-      <div className={styles.gateSearch}><HomeGateSearch /></div>
+      <div className={styles.gateSearch}><HomeGateSearch startPrice={oneQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW} /></div>
     </section>
 
     {/* 4. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}

@@ -1,0 +1,77 @@
+{
+  "concept": {
+    "nineCharm": {
+      "name": "Nine Tails Charm Reading",
+      "question": "What charm is hidden in my birth chart?",
+      "lead": "What is it about you that draws people in? Out of nine kinds of charm, I will point to the two that are yours, straight from your birth chart.",
+      "c1": {
+        "title": "The mood people feel when they first see me"
+      },
+      "c2": {
+        "title": "My tail among the nine"
+      },
+      "c3": {
+        "title": "The charm I do not know I have"
+      },
+      "c4": {
+        "title": "Moments and habits that dim my charm"
+      },
+      "c5": {
+        "title": "The kind of people drawn to me"
+      },
+      "c6": {
+        "title": "When my charm is at its strongest"
+      },
+      "c7": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Nine Tails Charm Reading — the charm hidden in your birth chart",
+        "description": "A seven-chapter reading that names your two charm types out of nine from your birth chart, from first impressions and habits that dim your charm to the months you shine most."
+      },
+      "diff": "Your charm profile shows your charm as score cards. This reading talks it through with you over seven chapters.",
+      "relatedTitle": "Love Insights",
+      "relatedLine": "If you wonder how this charm plays out in love",
+      "share": "My tail is {main}, and my hidden tail is {sub}.",
+      "shareSolo": "My tail is {main}.",
+      "loading": "Seo Hanbi is writing your seven chapters"
+    },
+    "ui": {
+      "learnTitle": "What you will find out",
+      "countLine": "{chapters} chapters · {followUps} follow-up question",
+      "priceTitle": "Price",
+      "inputTitle": "Whose birth chart shall I read?",
+      "previewTitle": "One line from your chart first",
+      "previewLogin": "Sign in and I will show your Day Master first.",
+      "previewNeedInput": "Enter your birth date and gender to see your Day Master first.",
+      "previewLoading": "Setting up your chart",
+      "previewError": "I could not show the preview just now. You can still get the reading.",
+      "factDayMaster": "Day Master — the sign of the day you were born, meaning you",
+      "cta": "Pay and get the reading",
+      "ctaPass": "Use my pass for this reading",
+      "ctaBusy": "Getting ready",
+      "needBirth": "Please enter your birth date first.",
+      "needGender": "Please choose your gender.",
+      "authRetry": "I could not check your sign-in. Please tap once more.",
+      "payStopped": "The payment did not finish. Please tap again.",
+      "relatedHeading": "A reading to see next",
+      "errorTitle": "I could not load your reading",
+      "errorDescription": "Try again and it continues from where it stopped.",
+      "retry": "Try again",
+      "goneTitle": "This reading cannot be opened now",
+      "goneDescription": "Please check your list in the archive.",
+      "archive": "Open again from the archive",
+      "shareTitle": "One-line card",
+      "shareCopy": "Copy the line",
+      "shareCopied": "Copied",
+      "followTitle": "Ask a follow-up",
+      "followLeft": "{count} question left",
+      "followLabel": "What else do you want to know from this reading?",
+      "followSend": "Send question",
+      "followPending": "Writing your answer",
+      "followShort": "Please write at least two characters.",
+      "followError": "Your question was not sent. Please send it again.",
+      "followAsked": "My question"
+    }
+  }
+}

@@ -21,7 +21,8 @@ jest.unstable_mockModule('../../worker/lib/auth.js',()=>({requireUserFromRequest
 jest.unstable_mockModule('../../worker/lib/db.js',()=>({connectDb:async()=>{},withMongoRetry:async(_env,fn)=>fn()}));
 jest.unstable_mockModule('../../worker/lib/security/index.js',()=>({enforceSensitiveEndpointSecurity:security}));
 jest.unstable_mockModule('../../worker/routes/yeongnyangi-profiles.js',()=>({handleYeongnyangiProfiles:profilesHandler}));
-jest.unstable_mockModule('../../worker/yeongnyangi/payments/catalog.ts',()=>({products:[{id:'saju_mackerel',priceKRW:1000}]}));
+jest.unstable_mockModule('../../worker/yeongnyangi/payments/catalog.ts',()=>({products:[{id:'saju_mackerel',priceKRW:1000}],oneQuestionProducts:()=>[]}));
+jest.unstable_mockModule('../../worker/yeongnyangi/fortune/ask/one-question.ts',()=>({ONE_QUESTION_PLANS:{}}));
 jest.unstable_mockModule('../../worker/yeongnyangi/service.ts',()=>({
   submitQuestionSkyFollowup:jest.fn(),prepareFortune:prepare,jongCheckFortune:jongCheck,experienceCheckFortune:experienceCheck,activateFortune:activate,drawTarotSpread:draw,generateNextChapter:generate,presentFortune:row=>row,
   providerReady:env=>Boolean(env.GEMINIF_API_KEY),

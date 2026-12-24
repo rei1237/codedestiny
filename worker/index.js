@@ -479,6 +479,7 @@ const handleDreamRoutes = createLazyRouteHandler("./routes/dream.js", () => impo
 const handleDebugRoutes = createLazyRouteHandler("./routes/debug.js", () => import("./routes/debug.js"), "handleDebugRoutes");
 const handleYogaGuruRoutes = createLazyRouteHandler("./routes/yoga-guru.js", () => import("./routes/yoga-guru.js"), "handleYogaGuruRoutes");
 const handleSajuCompatBasicRoutes = createLazyRouteHandler("./routes/saju-compat-basic.js", () => import("./routes/saju-compat-basic.js"), "handleSajuCompatBasicRoutes");
+const handleConceptConsultRoutes = createLazyRouteHandler("./routes/concept-consult.js", () => import("./routes/concept-consult.js"), "handleConceptConsultRoutes");
 const handlePaidNarrativeRetryRoutes = createLazyRouteHandler("./routes/paid-narrative-retry.js", () => import("./routes/paid-narrative-retry.js"), "handlePaidNarrativeRetryRoutes");
 const handleDestinyFlowerRoutes = createLazyRouteHandler("./routes/destiny-flower.js", () => import("./routes/destiny-flower.js"), "handleDestinyFlowerRoutes");
 const handleHeukwolRoutes = createLazyRouteHandler("./routes/heukwol.js", () => import("./routes/heukwol.js"), "handleHeukwolRoutes");
@@ -1269,6 +1270,10 @@ const app = {
         const { handleEmailMarketingRoutes } = await import("./routes/email-marketing.js");
         return withCorsHeaders(request, env, await handleEmailMarketingRoutes(request, env));
       }
+      if (url.pathname.startsWith("/api/kakao-delivery/")) {
+        const { handleKakaoDeliveryRoutes } = await import("./routes/kakao-delivery.js");
+        return withCorsHeaders(request, env, await handleKakaoDeliveryRoutes(request, env));
+      }
       if (url.pathname.startsWith("/api/kakao-crm/")) {
         const { handleKakaoCrmRoutes } = await import("./routes/kakao-crm.js");
         return withCorsHeaders(request, env, await handleKakaoCrmRoutes(request, env));
@@ -1789,8 +1794,12 @@ const app = {
         return withCorsHeaders(request, env, await handleSajuCompatBasicRoutes(request, env));
       }
 
+      if (url.pathname.startsWith("/api/concept-consult/")) {
+        return withCorsHeaders(request, env, await handleConceptConsultRoutes(request, env));
+      }
+
       // 2026-11-21 C2: shared retry-first endpoints (free retry of missing parts, refund request) for paid narrative results.
-      if (url.pathname.startsWith("/api/paid-narrative/")) {
+      if (url.pathname === "/api/paid-narrative/retry" || url.pathname === "/api/paid-narrative/refund-request") {
         return withCorsHeaders(request, env, await handlePaidNarrativeRetryRoutes(request, env));
       }
 

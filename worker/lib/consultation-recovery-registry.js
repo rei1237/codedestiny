@@ -71,6 +71,8 @@ export const PAID_LLM_DELIVERY_CONTRACT = Object.freeze([
   { service: 'dream', files: ['worker/routes/dream.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['dream-psycho-analysis'], refunds: narrative },
   { service: 'yoga-guru', files: ['worker/routes/yoga-guru.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['yoga-guru-per-use'], refunds: narrative },
   { service: 'saju-compat-basic', files: ['worker/routes/saju-compat-basic.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['compat-saju-compatibility'], refunds: narrative },
+  // 컨셉 상담 공통 틀. 상품 키는 모두 concept-<id> 꼴이라 접두 패턴 하나로 덮는다(lib/concept-consult/registry.mjs).
+  { service: 'concept-consult', files: ['worker/routes/concept-consult.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['concept-*'], refunds: narrative },
   { service: 'pet-saju-ai', files: ['worker/routes/pet-saju-ai.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['pet-saju-ai-consultation', 'pet-compatibility-ai'], refunds: narrative },
   { service: 'geomancy-oracle', files: ['worker/routes/oracle.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['openGeomancyOracle', 'geomancy'], refunds: narrative },
   { service: 'animal-totem', files: ['worker/routes/animal-totem.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['animal-totem-basic', 'animal-totem-deep'], refunds: narrative },
@@ -121,6 +123,7 @@ export const PAID_LLM_DELIVERY_TESTS = Object.freeze({
   'dream': '__tests__/worker/dream-psycho-analysis.route.test.js',
   'yoga-guru': '__tests__/worker/yoga-paid-delivery.test.js',
   'saju-compat-basic': '__tests__/worker/saju-compat-basic-delivery.test.js',
+  'concept-consult': '__tests__/worker/concept-paid-delivery.test.js',
   'pet-saju-ai': '__tests__/worker/pet-paid-delivery.test.js',
   'geomancy-oracle': '__tests__/worker/geomancy-paid-delivery.test.js',
   'animal-totem': '__tests__/worker/animal-totem-paid-delivery.test.js',

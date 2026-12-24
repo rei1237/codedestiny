@@ -1,0 +1,96 @@
+// 컨셉 상담 장 단위 품질 검사(순수 함수, LLM 재호출 없이 판정). 설계: docs/plans/concept-consult/02-framework.md 6절.
+// 금지 표현은 거부하지 않고 결정적으로 교정한다. issues 는 보강이 필요한 것(분량·근거 인용·입력 모순)만 담는다.
+import { createHedgeScrubber, splitSentences } from "../../../lib/consultation/hedge-scrub.mjs";
+import { countPaidReportBodyChars } from "../paid-report-quality.js";
+
+export const CONCEPT_MIN_CITED_EVIDENCE = 2;
+
+// 글자 수 언급과 불행 단정 예언. 걸린 문장은 통째로 지운다.
+const BANNED_SENTENCE_PATTERNS = Object.freeze([
+  /글자\s*수/u,
+  /(?:\d{1,3}(?:,\d{3})+|\d{3,})\s*자(?![리신유녀식산격동연루기주매본료극세막금원])/u,
+  /반드시\s*(?:헤어|이혼|실패|망하|파산|다치)/u,
+  /크게\s*다(?:친다|칩니다|치게|쳐요)/u,
+  /(?:피할|막을|바꿀)\s*수\s*없는\s*(?:불행|운명|이별|파국)/u,
+  /(?:단명|요절)(?:합니다|한다|할|해요)/u,
+]);
+
+const compact = (text) => String(text ?? "").replace(/\s+/g, "");
+const escapeRegExp = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// 값 하나를 본문에서 찾을 문자열들로 편다(문자열·숫자·배열·객체).
+function valueStrings(value) {
+  if (value == null) return [];
+  if (typeof value === "string" || typeof value === "number") return [String(value)];
+  if (Array.isArray(value)) return value.flatMap(valueStrings);
+  if (typeof value === "object") return Object.values(value).flatMap(valueStrings);
+  return [];
+}
+
+function chapterEvidenceItems(evidence, chapter) {
+  const ids = new Set(chapter?.evidence || []);
+  return [evidence?.facts, evidence?.derived, evidence?.timing]
+    .flatMap((rows) => (Array.isArray(rows) ? rows : []))
+    .filter((row) => ids.has(row?.id));
+}
+
+// 한 근거를 본문에서 알아볼 문자열. 한 글자짜리는 우연히 맞기 쉬워 뺀다.
+const citeTokens = (item) => [item.label, ...valueStrings(item.value)]
+  .map(compact).filter((token) => token.length >= 2);
+
+/** 금지 문장을 지운다. 문단이 비면 문단째 지우고, 본문이 통째로 비면 원문을 그대로 둔다. */
+export function dropBannedConceptSentences(text) {
+  if (typeof text !== "string" || !text.trim()) return text;
+  const pieces = text.split(/(\n[ \t]*\n\s*)/);
+  const kept = [];
+  for (let index = 0; index < pieces.length; index += 2) {
+    const parts = splitSentences(pieces[index])
+      .filter((part) => !BANNED_SENTENCE_PATTERNS.some((pattern) => pattern.test(part.text)));
+    const paragraph = parts.map((part, at) => part.text + (at < parts.length - 1 ? (part.sep || " ") : "")).join("").trim();
+    if (paragraph) kept.push({ text: paragraph, sep: pieces[index + 1] ?? "" });
+  }
+  if (!kept.length) return text;
+  return kept.map((unit, index) => unit.text + (index < kept.length - 1 ? (unit.sep || "\n\n") : "")).join("");
+}
+
+/**
+ * 장 하나를 교정하고 검사한다.
+ * @returns {{ ok: boolean, issues: Array<{kind:"length"|"evidence"|"contradiction", detail:string}>, body: string }}
+ */
+export function checkConceptChapter({ body, chapter, budget, evidence, measure = countPaidReportBodyChars } = {}) {
+  const items = chapterEvidenceItems(evidence, chapter);
+  // 근거 값이 든 문장은 면책 교정에서도 지우지 않는다.
+  const scrubber = createHedgeScrubber({ facts: items.flatMap((item) => [item.label, ...valueStrings(item.value)]).filter(Boolean) });
+  const scrubbed = scrubber.scrub(String(body ?? "")).text;
+  const text = dropBannedConceptSentences(scrubbed);
+  const flat = compact(text);
+  const issues = [];
+
+  const minChars = Number(budget?.minChars) || 0;
+  const chars = measure(text);
+  if (minChars > 0 && chars < minChars) issues.push({ kind: "length", detail: `${chars}/${minChars}` });
+
+  const required = Math.min(CONCEPT_MIN_CITED_EVIDENCE, items.length);
+  const cited = items.filter((item) => citeTokens(item).some((token) => flat.includes(token)));
+  if (cited.length < required) {
+    issues.push({ kind: "evidence", detail: `${cited.length}/${required} (${cited.map((item) => item.id).join(",") || "없음"})` });
+  }
+
+  // facts 의 exclusive(같은 종류의 다른 후보 값)가 "label + 조사 + 후보" 로 나오면 근거와 어긋난 것이다.
+  for (const fact of Array.isArray(evidence?.facts) ? evidence.facts : []) {
+    if (!fact?.label || !Array.isArray(fact.exclusive)) continue;
+    const own = new Set(valueStrings(fact.value).map(compact));
+    for (const other of fact.exclusive.map(compact)) {
+      if (!other || own.has(other)) continue;
+      const pattern = new RegExp(`${escapeRegExp(compact(fact.label))}(?:이|가|은|는|도|의|[:=])?${escapeRegExp(other)}`, "u");
+      if (pattern.test(flat)) issues.push({ kind: "contradiction", detail: `${fact.id}: ${fact.label} ${other}` });
+    }
+  }
+
+  return { ok: issues.length === 0, issues, body: text };
+}
+
+/** 상담 전체에서 허용하는 보강 횟수 = 장 수의 절반(내림). */
+export function repairBudget(product) {
+  return Math.floor((product?.chapters?.length || 0) / 2);
+}

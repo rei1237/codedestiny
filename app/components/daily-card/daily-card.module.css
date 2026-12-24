@@ -99,6 +99,31 @@
 .cardEditor button { justify-self: start; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--dc-panel); color: var(--dc-gold); font: inherit; font-weight: 700; cursor: pointer; }
 
 /* 꿀단지와 연속 출석 */
+.reward {
+  display: grid;
+  gap: 12px;
+  padding: clamp(12px, 3vw, 20px);
+  border-radius: var(--cd-r-card, 20px);
+  background: var(--dc-paper);
+  color: var(--dc-paper-ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: .9375rem;
+}
+.rewardHero { display: grid; grid-template-columns: 1fr 48%; align-items: center; border-bottom: 1px solid var(--dc-paper-line); }
+.rewardHero div { padding-block: .3rem .8rem; }
+.card .rewardHero h3 { color: var(--dc-card-2); margin: .25rem 0; line-height: 1.32; font: 800 clamp(1.07rem, 4.3vw, 1.55rem)/1.32 var(--font-body); text-wrap: balance; }
+.rewardHero span, .rewardHero b { font-size: .85rem; color: var(--dc-rule); }
+.rewardHero img { width: 100%; max-width: 240px; height: auto; justify-self: end; align-self: end; }
+.reward summary { padding-block: .6rem; cursor: pointer; font-weight: 700; min-height: 44px; }
+.reward details p + p { margin-top: .5rem; }
+.benefit { display: grid; gap: 6px; padding: .85rem; background: color-mix(in srgb, var(--dc-rule) 7%, var(--dc-paper)); border-radius: var(--cd-r-md, 16px); }
+.benefit strong { color: var(--dc-card-2); font-size: 1rem; text-wrap: balance; }
+.benefit strong span, .benefit b { white-space: nowrap; }
+.benefit b { color: var(--dc-rule); }
+.benefit a { display: flex; gap: 6px; align-items: center; justify-content: center; margin-top: 6px; padding: .6rem; border-radius: var(--cd-r-control, 12px); min-height: 44px; text-decoration: none; color: var(--dc-paper); background: var(--dc-rule); font-weight: 700; }
+.reward :where(a,summary):focus-visible { outline-color: var(--dc-card); }
 .honey { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--dc-line) 34%, transparent); border-radius: 18px; background: var(--dc-panel); }
 .jar { display: flex; align-items: center; gap: 8px; color: var(--dc-muted); font-size: .75rem; }
 .jar img { flex: none; width: 48px; height: 48px; object-fit: contain; }
@@ -106,14 +131,17 @@
 .streak { display: grid; gap: 6px; min-width: 0; }
 .streak > small { color: var(--dc-muted); font-size: .75rem; line-height: 1.4; }
 .gauge { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.gauge li { position: relative; display: grid; place-items: center; flex: 1; min-width: 0; height: 18px; border-radius: 999px; background: var(--dc-card); box-shadow: inset 0 0 0 1px var(--dc-rule); }
-.gauge li[data-filled] { background: linear-gradient(180deg, var(--dc-honey), var(--dc-honey-deep)); box-shadow: none; }
-.gauge li[data-jar] { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--dc-card); }
-.gauge li[data-jar] img { width: 26px; height: 26px; object-fit: contain; filter: grayscale(.7) brightness(.8); }
-.gauge li[data-jar][data-filled] { background: radial-gradient(circle, color-mix(in srgb, var(--dc-honey) 55%, transparent), var(--dc-card) 72%); }
-.gauge li[data-jar][data-filled] img { filter: none; }
-.gauge li[data-jar] small { position: absolute; right: -4px; bottom: -6px; padding: 0 5px; border-radius: 999px; background: var(--dc-gold); color: var(--dc-card); font-size: .6875rem; font-weight: 800; }
+.gauge { flex-wrap: wrap; }
+.gauge li { display: grid; place-items: center; flex: 1 0 34px; padding: 6px 0; border-radius: 12px; background: var(--dc-paper-line); color: var(--dc-rule); font-size: .8rem; }
+.gauge b { font-size: 1rem; }
+.gauge li[data-filled] { background: color-mix(in srgb, var(--dc-honey) 40%, var(--dc-paper)); color: var(--dc-on-honey); }
+.gauge li[data-jar]:not([data-filled]) { background: var(--dc-paper); outline: 1px dashed var(--dc-line); outline-offset: -1px; }
 .gauge li[data-just-filled] { animation: dcPop .7s ease-out both; }
+.reward .honey { grid-template-columns: minmax(0, 1fr); background: none; padding: 0; border: 0; }
+.reward .jar, .reward .jar strong, .reward .streak > small { color: var(--dc-paper-ink); font-size: .9rem; }
+.reward .jar span { display: flex; flex: 1; justify-content: space-between; align-items: baseline; }
+.reward .jar strong { font-size: 1.12rem; }
+.reward .jar img { width: 34px; height: 34px; }
 
 /* 이번 달 출석 달력 */
 /* 달빛 메모 종이: 불투명 아이보리 + 금빛 이중 가는 테 */

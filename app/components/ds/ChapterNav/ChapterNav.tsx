@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTPick } from "@/lib/i18n/useT";
 import Sheet from "../Sheet/Sheet";
+import { hideGlobalNav } from "../Sheet/sheet-lock.mjs";
 import styles from "./ChapterNav.module.css";
 
 export type ChapterNavChapter = { id: string; title: string };
@@ -28,6 +29,8 @@ export default function ChapterNav({ chapters, current, onSelect, serviceName, f
   const t = (key: string, ko: string) => pick(`ds.chapterNav.${key}`, ko) || ko;
   const [open, setOpen] = useState(false);
   const total = chapters.length;
+  // 하단 막대가 전역 하단 내비와 겹치지 않게, 떠 있는 동안 내비를 숨긴다.
+  useEffect(() => (total ? hideGlobalNav() : undefined), [total]);
   if (!total) return null;
 
   const index = Math.max(0, chapters.findIndex((chapter) => chapter.id === current));

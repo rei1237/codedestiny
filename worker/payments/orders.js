@@ -174,7 +174,7 @@ export async function createOrder(db, {
   // 신규 주문의 최후 방어선(입구는 index.js 라우트). 확정·환불은 createOrder 를 타지 않으므로 이미 만든 주문은 그대로 열린다.
   assertProductSaleOpen(product);
   assertProductSaleNotPaused(product, env);
-  const enabled = assertFeatureEnabled(product);
+  const enabled = assertFeatureEnabled(product, env);
   if (!enabled.ok) throw paymentError(enabled.code, enabled.message);
   if (product.featureKey === 'neo-email-consultation') {
     if (!product.consultationSnapshot) throw paymentError('INVALID_REQUEST','서버 상담 견적이 필요합니다.');
@@ -333,8 +333,12 @@ export async function createOrder(db, {
     throw paymentError('INVALID_REQUEST', '저장한 상담과 주문이 일치하지 않아요. 상담을 다시 확인해 주세요.');
   if ((beautyQuote || neoEducationQuote) && (order.featureKey !== product.featureKey || order.requestId !== requestId || order.paymentMethod !== paymentMethod))
     throw paymentError('IDEMPOTENCY_CONFLICT','이미 발급된 결제 정보를 확인해 주세요.');
-  if (Number(order.pricingSnapshot?.moonstoneDiscount?.quantity || 0) !== Number(moonstoneDiscount?.quantity || 0))
-    throw paymentError('IDEMPOTENCY_CONFLICT','진행 중인 주문의 월정석 수량은 바꿀 수 없어요. 기존 결제 상태를 먼저 확인해 주세요.');
+  const reserved = order.pricingSnapshot?.moonstoneDiscount;
+  if (Number(reserved?.quantity || 0) !== Number(moonstoneDiscount?.quantity || 0)
+      || (reserved?.source ?? 'regular') !== (moonstoneDiscount?.source ?? 'regular')
+      || (reserved?.source === 'event' && (order.featureKey !== product.featureKey
+        || order.paymentAmount !== moonstoneDiscount.payableKRW || reserved.discountKRW !== moonstoneDiscount.discountKRW)))
+    throw paymentError('IDEMPOTENCY_CONFLICT','진행 중인 주문의 월정석 종류와 수량은 바꿀 수 없어요. 기존 결제 상태를 먼저 확인해 주세요.');
   assertPaypalOrderMatches(order, { paymentMethod, priceKRW: product.priceKRW });
   return order;
 }

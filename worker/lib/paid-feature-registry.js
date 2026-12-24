@@ -238,6 +238,13 @@ const CHAT_QUESTION_PRICES = Object.fromEntries(CHAT_QUESTION_FISH.map(fish => {
   // Retain fortune-chat PASS/MONTHLY policy rather than copying Yeongnyangi rights.
   return [chatQuestionFeatureKey(fish), {cost:amountKRW/100, amountKRW, reason:'연이·네오 질문 상담 · '+name}];
 }));
+// 2026-12-24 한 질문 상담(PAYMENT_POLICY.md). 기존 상담과 분리해 웹 단건 결제로만 판매한다.
+// 장 수와 이어 묻기 횟수의 정본은 worker/yeongnyangi/fortune/ask/one-question.ts 이고, 여기 금액과 다르면 상품 조회가 실패한다.
+const ONE_QUESTION_PRICES = Object.freeze({
+  "yeongnyangi-one-question-core": { saleEnabled: true, cost: 30, amountKRW: 3000, reason: "한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-flow": { saleEnabled: true, cost: 50, amountKRW: 5000, reason: "한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-deep": { saleEnabled: true, cost: 100, amountKRW: 10000, reason: "한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
+});
 // 2026-10-07 사용자 승인: 확인된 정적 저가 상품의 신규 결제는 1,000원. 과거 주문 스냅샷은 유지.
 const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   [NEO_EDUCATION_PRODUCT.key]: { cost: NEO_EDUCATION_SETTINGS.priceKRW / 100, amountKRW: NEO_EDUCATION_SETTINGS.priceKRW, reason: NEO_EDUCATION_PRODUCT.title, saleEnabled: canStartNeoEducationPurchase(), pricingStatus: 'configured' },
@@ -309,6 +316,9 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   "destiny-compass-deep-report": { cost: 50, amountKRW: 5000, reason: "운명의 지도 심층 리포트" },
   "pet-saju-ai-consultation": { cost: 50, amountKRW: 5000, reason: "반려동물 사주 AI 심층 리포트" },
   "pet-compatibility-ai": { cost: 50, amountKRW: 5000, reason: "반려동물 궁합 분석" },
+  // 컨셉 상담(lib/concept-consult/registry.mjs). saleFlag: 그 env 플래그가 켜진 요청에서만 팔린다 —
+  // env 를 넘기지 않는 결제 입구는 닫힌 채다(billing-feature-registry.js assertFeatureEnabled).
+  "concept-nine-charm": { cost: 99, amountKRW: 9900, reason: "홀림 사주", saleFlag: "CONCEPT_CONSULT_V1" },
   openJuyukModal: { cost: 30, reason: "주역 거북점 리딩" },
   openKemetModal: { cost: 30, reason: "이집트 신탁 리딩" },
   openGeomancyOracle: { cost: 50, reason: "지오맨시 오라클 리딩" },
@@ -400,6 +410,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   // 전용 "대화권" 재화를 폐지하고 표준 회당 결제로 옮긴 자리다(2026-08-07).
   "fortune-chat-consultation": { cost: 50, amountKRW: 5000, reason: "연이 운명 상담 1회" },
   ...CHAT_QUESTION_PRICES,
+  ...ONE_QUESTION_PRICES,
   // 초융합 운세 — 여섯 체계 6장 + 영역별 8장을 다섯 마스터가 엮는 장편 리딩. 500코인이라 건당 상한
   // (PASS_LIMITS: standard 50 · premium 100 · vvip 200)을 넘어 **family 등급만** 커버한다.
   // family 는 건당 상한이 없고 월 누적 한도(MONTHLY_PASS_LIMITS.family = 5,000코인 = 500,000원)
@@ -717,6 +728,7 @@ const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
   "karma-destiny-ai-consultation",
   "fortune-chat-consultation",
   ...CHAT_QUESTION_FISH.map(chatQuestionFeatureKey),
+  ...Object.keys(ONE_QUESTION_PRICES),
   "fusion-fortune-consultation",
   "ziwei-ai-consultation",
   "ziwei-island-palace-consult",
@@ -736,6 +748,7 @@ const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
   "destiny-compass-deep-report",
   "pet-saju-ai-consultation",
   "pet-compatibility-ai",
+  "concept-nine-charm",
   "profile-card-manage",
   // 영냥이 책은 매번 새로 생성되는 장문 리포트 → 회당 결제. 언락 테이블에 넣지 않는다.
   ...YEONGNYANGI_PAID_FEATURE_KEYS,

@@ -3321,7 +3321,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
         {result && paymentSurface === 'toss' && <li><p role="note">AI가 작성한 상담 결과예요.</p></li>}
         {result && <FusionResultThread result={result} openSections={openSections} onToggleSection={toggleSection} exporting={exporting} stageTwoGenerating={loading} />}
         {result && paymentSurface !== 'toss' && !loading && !stageTwoFailed && openedConsultationId && <li><FusionFollowup key={openedConsultationId} id={openedConsultationId} /></li>}
-        {result && !loading && !stageTwoFailed && <SavedRecordLink source="fusion" id={openedConsultationId} />}
+        {result && !loading && !stageTwoFailed && <SavedRecordLink source="fusion" id={openedConsultationId} allowKakaoMemo={paymentSurface !== "toss" && !reopeningId && !failure && !error && result.expertMeta?.complete !== false} />}
 
 
         {failure && <li className="animate-fade-in-up opacity-0 motion-reduce:animate-none motion-reduce:opacity-100">

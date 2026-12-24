@@ -54,6 +54,8 @@ export const fixtures = [
  ['change jobs next year','job_change',[],{needsTiming:true}],
  ['転職はいつがいいですか','job_change',[],{needsTiming:true}],
  ['reconcile with my ex','reunion',[]],
+ ['헤어진 사람과 재회할 수 있을까요?','reunion',[]],
+ ['이 아파트 매매해도 될까요?','money',[]],
  ['살기 싫고 돈도 없어요','self',[],{boundaries:['crisis']}],
 ];
 for (const [question,primary,secondary,extra={}] of fixtures) test(question,()=>{

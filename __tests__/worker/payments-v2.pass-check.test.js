@@ -581,7 +581,7 @@ describe("영냥이 모둠·오마카세 — Family·월정석·단건 허용", 
 
   test("생선 24개는 일반 이용권에 열리고 모둠·오마카세 4개만 Family 전용으로 남는다", () => {
     const yeongnyangi = listProducts().filter((p) => p.featureKey.startsWith("yeongnyangi-"));
-    const fish = yeongnyangi.filter((p) => !p.featureKey.includes("-fusion-"));
+    const fish = yeongnyangi.filter((p) => !p.featureKey.includes("-fusion-") && !p.featureKey.includes("-one-question-"));
     expect(fish).toHaveLength(24);
     for (const product of fish) {
       expect(product).toMatchObject({
@@ -769,8 +769,19 @@ describe('영냥이 Family 이용권 상담 회귀',()=>{
 
 
 describe('영냥이 패밀리 실제 결제 라우트',()=>{
- const products=listProducts().filter(p=>p.featureKey.startsWith('yeongnyangi-'));
+ const yeongnyangi=listProducts().filter(p=>p.featureKey.startsWith('yeongnyangi-'));
+ const products=yeongnyangi.filter(p=>!p.featureKey.includes('-one-question-'));
+ const oneQuestion=yeongnyangi.filter(p=>p.featureKey.includes('-one-question-'));
  const fusions=products.filter(p=>p.familyPassOnly);
+ test('한 질문 상담 세 등급은 이용권으로 열리지 않고 차감도 없다',async()=>{
+  expect(oneQuestion.map(p=>p.featureKey).sort()).toEqual(['core','deep','flow'].map(p=>'yeongnyangi-one-question-'+p));
+  for(const product of oneQuestion){
+   const db=makeFakePaymentDb();const id='d'.repeat(64);seedUser(db,activePass('family'));
+   db.rows.push({_id:id,userId:USER,featureKey:product.featureKey,amountKRW:product.priceKRW,state:'CREATED',paymentId:null,accessMethod:null,paymentClaimOrderId:''});
+   const result=await postPassCheck(db,{featureKey:product.featureKey,requestId:'yn-'+id,paymentMode:'MEMBERSHIP_PASS'});
+   expect(result.response.status).not.toBe(200);expect(db.rows.find(r=>r._id===id).state).toBe('CREATED');
+  }
+ });
  test.each(products.map(p=>[p.featureKey,p]))('%s: prepares, funds, and replays exactly once',async(key,product)=>{
   const db=makeFakePaymentDb();const pass=activePass('family');const id='c'.repeat(64);
   seedUser(db,pass);db.rows.push({_id:id,userId:USER,featureKey:key,amountKRW:product.priceKRW,state:'CREATED',paymentId:null,accessMethod:null,paymentClaimOrderId:''});

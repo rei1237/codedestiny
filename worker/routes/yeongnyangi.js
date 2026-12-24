@@ -7,7 +7,8 @@ import { connectDb, withMongoRetry } from '../lib/db.js';
 import { Payment } from '../lib/models.js';
 import { json, readJson, createHttpError, handleRouteError, notFound } from '../lib/http.js';
 import { enforceSensitiveEndpointSecurity } from '../lib/security/index.js';
-import { products } from '../yeongnyangi/payments/catalog.ts';
+import { products, oneQuestionProducts } from '../yeongnyangi/payments/catalog.ts';
+import { ONE_QUESTION_PLANS } from '../yeongnyangi/fortune/ask/one-question.ts';
 import { readAndContinueFortune } from '../yeongnyangi/delivery.js';
 import { touchViewed } from '../yeongnyangi/view-heartbeat.js';
 import { activateFortune, drawTarotSpread, experienceCheckFortune, jongCheckFortune, prepareFortune, presentFortune, providerReady, submitQuestionSkyFollowup } from '../yeongnyangi/service.ts';
@@ -95,6 +96,8 @@ export async function handleYeongnyangiRoutes(request, env) {
       const {readReportShare}=await import('../yeongnyangi/report-share.js');
       return readReportShare(env,reportShare[1]);
     }
+    // 한 질문 상담: 판매가 열린 등급만 돌려준다. 꺼져 있으면 빈 목록이라 화면이 선택지를 내지 않는다.
+    if(path==='one-question/products' && method==='GET') return json({ok:true,products:oneQuestionProducts().map(p=>({id:p.id,domain:p.domain,plan:p.questionPlan,name:p.name,priceKRW:p.priceKRW,chapters:p.chapterCount,followups:ONE_QUESTION_PLANS[p.questionPlan].followups,available:providerReady(env)}))});
     if(path==='products' && method==='GET') return json({ok:true,products:products.map(p=>({...p,available:providerReady(env)}))});
     if(['free/horary','location'].includes(path)&&method==='POST'){
       const security=await enforceSensitiveEndpointSecurity({env,request,endpoint:`yeongnyangi:${path}`,allowedMethods:['POST'],requireJson:true,rateLimit:{limit:15,windowSeconds:60},maxPayloadBytes:12000});

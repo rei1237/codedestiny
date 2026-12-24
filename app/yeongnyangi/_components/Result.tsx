@@ -16,6 +16,7 @@ import FusionBookExtras,{FusionBookIntroduction} from './FusionBookExtras';
 import QuestionConversation,{QuestionConversationEntry} from './QuestionConversation';
 import ReadingIdentity from './ReadingIdentity';
 import QuestionMemo from './QuestionMemo';
+import {CONSULTATION_DRAFT_KEY} from '@/lib/fortune/question-entry';
 import {questionMemoCopy} from '../_lib/question-memo-copy';
 const SpiritResult = dynamic(() => import('./SpiritResult'), { ssr: false, loading: () => <p className={styles.spiritPending} role="status" suppressHydrationWarning data-cd-copy="yn.reading.loading">상담 풀이를 준비하고 있어요.</p> });
 import ReportIllustration from './ReportIllustration';
@@ -28,6 +29,7 @@ import {RoomSoundControls,useRoomSoundtrack} from '../_home/RoomSoundtrack';
 import YeongnyangiRoomScene from './YeongnyangiRoomScene';
 import ReadingLoading from './ReadingLoading';
 const ResultSharing = dynamic(() => import('./ResultSharing'), { ssr: false });
+const KakaoSendToMe = dynamic(() => import('@/app/components/KakaoSendToMe'), { ssr: false });
 import {YEONGNYANGI_AI_RESULT_NOTE} from '../_lib/report-promise';
 const ImageReport = dynamic(() => import('./ImageReport'), { ssr: false });
 const SummaryReportView = dynamic(() => import('./SummaryReport'), { ssr: false });
@@ -73,9 +75,17 @@ function resultBridgeCopy(locale?:FortuneRecord['locale']){
  };
 }
 function ResultBridge({row,locale,paymentSurface}:{row:FortuneRecord;locale?:FortuneRecord['locale'];paymentSurface?:'toss'}){
- const copy=resultBridgeCopy(locale);
+ const oneQuestion=row.product.questionPlan&&paymentSurface!=='toss'&&(locale||'ko')==='ko';
+ const copy=oneQuestion?{...resultBridgeCopy(locale),title:'다른 고민도 있으세요?',body:row.conversation?.ready&&!row.conversation.closed&&row.conversation.remaining>0?'이번 상담에서 더 궁금한 점은 위에서 이어 물어보세요. 새 질문은 별도 상담으로 진행해요.':'새 질문은 별도 상담으로 진행해요. 다음 화면에서 상담 방식과 가격을 확인하세요.',related:'새 질문으로 상담하기'}:resultBridgeCopy(locale);
  const domain=row.product.systems.length>1?'fusion':row.product.domain;
- const href=`/yeongnyangi/fortune/?domain=${encodeURIComponent(domain)}&lang=${encodeURIComponent(locale||'ko')}`;
+ const href=oneQuestion?'/yeongnyangi/fortune/?flow=question&oneQuestion=1&domain='+encodeURIComponent(domain):`/yeongnyangi/fortune/?domain=${encodeURIComponent(domain)}&lang=${encodeURIComponent(locale||'ko')}`;
+ function startNewQuestion(){
+  // 직전에 결제한 질문의 입력 초안만 비운다. 다른 상담의 초안과 서버에 보관된 주문은 유지한다.
+  try{
+   const draft=JSON.parse(sessionStorage.getItem(CONSULTATION_DRAFT_KEY)||'null');
+   if(draft?.path===href&&draft.questionPlan===row.product.questionPlan&&draft.question===row.consultation?.question)sessionStorage.removeItem(CONSULTATION_DRAFT_KEY);
+  }catch{/* 저장소가 없어도 새 질문을 열 수 있다. */}
+ }
  // 무료 기능 1개: 한국어 꿀꿀운세 진입점이라 ko 이고 토스 표면이 아닐 때만.
  const free=locale==='ko'&&paymentSurface!=='toss'?freeFeatureForDomain(row.product.domain):null;
  return <section className={styles.resultBridge} aria-labelledby="yn-result-bridge-title" data-cd-cross-sell="yeongnyangi_result_complete">
@@ -84,7 +94,7 @@ function ResultBridge({row,locale,paymentSurface}:{row:FortuneRecord;locale?:For
    <p>{copy.body}</p>
   </div>
   <nav aria-label={copy.title}>
-   <a className={styles.button} href={href}>{copy.related}</a>
+   <a className={styles.button} href={href} onClick={oneQuestion?startNewQuestion:undefined}>{copy.related}</a>
    {free && <span data-cd-cross-sell="/yeongnyangi/result/"><a href={free.href} data-cd-cta-placement="free_result" data-cd-target-service={free.service}>{free.label}</a></span>}
    {paymentSurface !== 'toss' && <a href={`/ggulggul/?lang=${encodeURIComponent(locale||'ko')}`}>{copy.garden}</a>}
   </nav>
@@ -264,7 +274,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
   {loading}
   {soundControl}
   <SpiritResult row={row} onRow={setRow} paymentSurface={paymentSurface} {...(paymentSurface === "toss" ? {onFollowupStart:startTossFollowup,onFollowupResult:finishTossFollowup,onFollowupError:failTossFollowup} : {})}/>
-  {row.state==='COMPLETED'&&<>{row.paid&&<FishReceipt product={row.product} locale={row.locale}/>}{shouldInvitePaidReview(row)&&<ReviewRewardBanner afterResult brand="yeongnyangi" locale={row.locale||'ko'} reviewProductId="yeongnyangi"/>}<ResultBenefits requestId={row.id} locale={row.locale||'ko'}/><ResultBridge row={row} locale={row.locale} paymentSurface={paymentSurface}/><ImageReport key={`report-${row.id}`} row={row}/><ResultSharing key={row.id} row={row}/><RecommendationResult service={row.product.id} locale={row.locale} brand="yeongnyangi" practiceTags={chapterAdviceTopics(row.chapters)}/></>}
+  {row.state==='COMPLETED'&&<>{row.paid&&<FishReceipt product={row.product} locale={row.locale}/>}{shouldInvitePaidReview(row)&&<ReviewRewardBanner afterResult brand="yeongnyangi" locale={row.locale||'ko'} reviewProductId="yeongnyangi"/>}<ResultBenefits requestId={row.id} locale={row.locale||'ko'}/><ResultBridge row={row} locale={row.locale} paymentSurface={paymentSurface}/><ImageReport key={`report-${row.id}`} row={row}/><ResultSharing key={row.id} row={row}/>{row.paid&&(row.locale||'ko')==='ko'&&<KakaoSendToMe key={`kakao-${row.id}`} source="yeongnyangi" id={row.id}/>}<RecommendationResult service={row.product.id} locale={row.locale} brand="yeongnyangi" practiceTags={chapterAdviceTopics(row.chapters)}/></>}
   {row.state==='REFUNDED'?<p>{autoRefundCopy(row.locale,row.errorCode)||stateCopy.refunded}</p>:!row.paid?<><p>{stateCopy.paymentRequired}</p>{payWatching&&<p role="status">{stateCopy.paymentWaiting}</p>}<button onClick={()=>window.location.reload()}>{stateCopy.checkPayment}</button>{!error&&<a className={styles.primaryAction} href={checkoutPath(row,siteLocale)}>{copy.checkout}</a>}</>:!['COMPLETED','AWAITING_FOLLOWUP'].includes(row.state)&&<>
     {row.errorCode==='DELIVERY_REFUND_PENDING'?<p role="status">{deliveryRefundCopy(row.locale)}</p>:row.recovery?.canRetryNow?<><p role="alert">{copy.recoveryStopped}</p><button className={styles.retryButton} disabled={busy} onClick={()=>void generate(row.id)}><PawPrint size={18} aria-hidden="true"/>{copy.recovery}</button></>:['GENERATION_REVIEW_REQUIRED','AUTOMATIC_RECOVERY_STOPPED','ASK_LIMITED_REVIEW_REQUIRED','DELIVERY_REFUND_PENDING'].includes(row.errorCode||'')?<><p role="status">{copy.held}</p>{paymentSurface!=='toss'&&heldRefundable(row)&&<p role="note">{heldRefundHint(row.locale)}</p>}</>:row.errorCode==='PAYMENT_NOT_ACTIVE'?<p role="alert">{copy.support}</p>:<p>{stateCopy.serverResume}</p>}
   </>}
@@ -306,7 +316,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
    {row.conversation&&<QuestionConversation row={row} onRow={setRow}/>}
    {row.state==='COMPLETED'&&<SummaryReportView row={row}/>}
    {row.state==='COMPLETED'&&<ResultBenefits requestId={row.id} locale={row.locale||'ko'}/>}
-   {row.state==='COMPLETED'&&<>{shouldInvitePaidReview(row)&&<ReviewRewardBanner afterResult brand="yeongnyangi" locale={row.locale||'ko'} reviewProductId="yeongnyangi"/>}<ResultBridge row={row} locale={row.locale} paymentSurface={paymentSurface}/><ImageReport key={`report-${row.id}`} row={row}/><ResultSharing key={row.id} row={row}/><RecommendationResult service={row.product.id} locale={row.locale} brand="yeongnyangi" practiceTags={chapterAdviceTopics(row.chapters)}/><OrderReference id={row.id} locale={row.locale}/></>}
+   {row.state==='COMPLETED'&&<>{shouldInvitePaidReview(row)&&<ReviewRewardBanner afterResult brand="yeongnyangi" locale={row.locale||'ko'} reviewProductId="yeongnyangi"/>}<ResultBridge row={row} locale={row.locale} paymentSurface={paymentSurface}/><ImageReport key={`report-${row.id}`} row={row}/><ResultSharing key={row.id} row={row}/>{row.paid&&(row.locale||'ko')==='ko'&&<KakaoSendToMe key={`kakao-${row.id}`} source="yeongnyangi" id={row.id}/>}<RecommendationResult service={row.product.id} locale={row.locale} brand="yeongnyangi" practiceTags={chapterAdviceTopics(row.chapters)}/><OrderReference id={row.id} locale={row.locale}/></>}
    {row.paid&&row.state!=='REFUNDED'&&<><ReadingIdentity product={row.product} locale={row.locale}/><FishReceipt product={row.product} locale={row.locale}/></>}
    </>}
   </>}

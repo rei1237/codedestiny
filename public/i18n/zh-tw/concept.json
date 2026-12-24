@@ -1,0 +1,77 @@
+{
+  "concept": {
+    "nineCharm": {
+      "name": "九尾魅力命盤",
+      "question": "我的命盤裡藏著什麼魅力？",
+      "lead": "人們會被你的哪一點吸引？九種魅力之中，我會從你的命盤裡指出屬於你的兩種。",
+      "c1": {
+        "title": "別人第一眼看到我時感受到的氣質"
+      },
+      "c2": {
+        "title": "九條尾巴裡屬於我的那一條"
+      },
+      "c3": {
+        "title": "我自己不知道的魅力"
+      },
+      "c4": {
+        "title": "讓魅力打折的時刻與習慣"
+      },
+      "c5": {
+        "title": "會被我吸引的人"
+      },
+      "c6": {
+        "title": "魅力最強的時期"
+      },
+      "c7": {
+        "title": "從今天開始做的三件事"
+      },
+      "seo": {
+        "title": "九尾魅力命盤 — 藏在命盤裡的魅力",
+        "description": "從命盤裡指出九種魅力類型中屬於你的兩種，共七章：第一印象、讓魅力打折的習慣，以及最閃耀的月份。"
+      },
+      "diff": "「我的魅力類型」用數值卡片展示魅力，這裡則用七章文字為你細細解讀。",
+      "relatedTitle": "戀愛秘策",
+      "relatedLine": "想知道這份魅力在戀愛裡怎麼發揮",
+      "share": "我的尾巴是{main}，隱藏的尾巴是{sub}。",
+      "shareSolo": "我的尾巴是{main}。",
+      "loading": "Seo Hanbi 正在為你寫七章"
+    },
+    "ui": {
+      "learnTitle": "你會了解到什麼",
+      "countLine": "共{chapters}章 · 可追問{followUps}次",
+      "priceTitle": "價格",
+      "inputTitle": "要看誰的命盤？",
+      "previewTitle": "先看命盤裡的一句",
+      "previewLogin": "登入後先為你顯示日主。",
+      "previewNeedInput": "填寫生日和性別後，先為你顯示日主。",
+      "previewLoading": "正在排盤",
+      "previewError": "暫時無法預覽，仍然可以直接開始。",
+      "factDayMaster": "日主 — 出生那天的字，代表你自己",
+      "cta": "付款並開始",
+      "ctaPass": "使用通行證開始",
+      "ctaBusy": "準備中",
+      "needBirth": "請先填寫生日。",
+      "needGender": "請選擇性別。",
+      "authRetry": "未能確認登入狀態，請再點一次。",
+      "payStopped": "付款未完成，請再點一次。",
+      "relatedHeading": "接下來可以看",
+      "errorTitle": "未能載入結果",
+      "errorDescription": "重試後會從中斷的地方繼續。",
+      "retry": "重試",
+      "goneTitle": "此結果目前無法開啟",
+      "goneDescription": "請到保管箱查看你的記錄。",
+      "archive": "在保管箱中再次查看",
+      "shareTitle": "一句卡片",
+      "shareCopy": "複製這句話",
+      "shareCopied": "已複製",
+      "followTitle": "繼續提問",
+      "followLeft": "剩餘提問{count}次",
+      "followLabel": "還想從結果裡了解什麼",
+      "followSend": "送出提問",
+      "followPending": "正在寫回答",
+      "followShort": "請至少寫兩個字。",
+      "followError": "提問未能送出，請再送一次。",
+      "followAsked": "我的提問"
+    }
+  }
+}

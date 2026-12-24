@@ -2,16 +2,35 @@ import type { Metadata } from 'next';
 import styles from './page.module.css';
 import KakaoChannelInvite from '../components/KakaoChannelInvite';
 import { SIGN_PROFILES } from '@/lib/fortune/sign-profiles';
-import { products } from '@/worker/yeongnyangi/payments/catalog';
+import { oneQuestionProducts } from '@/worker/yeongnyangi/payments/catalog';
+import { ONE_QUESTION_HREF } from '@/lib/marketing/one-question-entry.mjs';
 export const metadata: Metadata = { title: '연이의 이번 주 운세와 채널 소식', description: '꽃돼지 연이와 무료 별자리·띠 주간 운세를 살펴보고, 카카오톡 채널 소식과 광고성 정보 수신 설정을 확인하세요.', robots: { index: false, follow: true } };
-const product = products.find(p => p.id === 'saju_mackerel')!;
+const starter = oneQuestionProducts().find(p => p.questionPlan === 'core');
 export default function ChannelPage() {
   return <main className={styles.page}>
-    <h1>연이의 이번 주 운세</h1><p>어서 와요, 꽃돼지 연이예요. 따뜻한 차 한 잔처럼 오늘과 이번 주의 이야기를 건네드릴게요. 별자리와 띠는 서로 다른 해석 체계예요. 마음에 남는 조언 하나를 가볍게 챙겨가요.</p>
+    <header className={styles.welcome}>
+      <div>
+        <span>꿀꿀운세 · 카카오톡</span>
+        <h1>내 운세를 다시 보고 싶을 때</h1>
+      </div>
+      <img src="/images/home/illustrated/yeoni-character-320.webp" width={104} height={104} alt="" />
+    </header>
+    <section className={styles.continue} aria-labelledby="channel-continue">
+      <h2 id="channel-continue">카카오톡으로 받기</h2>
+      <p>보관함에서 원하는 결과의 <strong>카카오톡으로 받기</strong>를 눌러 주세요. 내 카카오톡의 ‘나와의 채팅’에 다시 보는 링크가 도착해요.</p>
+      <a className={styles.primary} href="/records/">내 상담 이어보기 <span aria-hidden="true">→</span></a>
+      <p className={styles.note}>카카오 계정이 연결된 저장 결과만 보낼 수 있어요. 상담 내용은 로그인한 뒤에만 보여요.</p>
+    </section>
+    {starter && <section className={styles.question}>
+      <h2>먼저 연락할까, 조금 더 기다릴까?</h2>
+      <p>내 사주나 차트에 나타난 성향을 짚고, 지금 할 수 있는 일까지 함께 살펴봐요.</p>
+      <a href={ONE_QUESTION_HREF}>한 질문 상담하기 · {starter.priceKRW.toLocaleString('ko-KR')}원부터 <span aria-hidden="true">→</span></a>
+    </section>}
+    <h2>연이의 이번 주 운세</h2>
     <img src="/assets/kakao-crm/yeoni-weekly.webp" alt="따뜻한 차 한 잔을 건네는 꽃돼지 연이" width={800} height={600} style={{ width: '100%', height: 'auto', borderRadius: 16 }} />
     <a className={styles.primary} href="/today/">연이와 일일·주간 운세 보기</a>
     {(['zodiac', 'animal'] as const).map(kind => <section key={kind}><h2>{kind === 'zodiac' ? '별자리로 보는 이번 주' : '띠로 보는 이번 주'}</h2><nav aria-label={kind === 'zodiac' ? '별자리 운세 선택' : '띠 운세 선택'} style={{ display: 'flex', flexWrap: 'wrap', gap: '.75rem' }}>{SIGN_PROFILES.filter(p => p.kind === kind).map(p => <a key={p.id} href={`/fortune/weekly/${p.id}/`} style={{ padding: '.5rem .8rem', border: '1px solid currentColor', borderRadius: 8, minHeight: 44 }}>{p.nameKo}</a>)}</nav></section>)}
-    <section style={{ marginTop: '2rem' }}><h2>내 질문을 더 깊이 살펴보고 싶다면</h2><p>영냥이에게 궁금한 질문 하나를 남겨보세요. 사주 고등어 상담은 {product.priceKRW.toLocaleString('ko-KR')}원이며 {product.chapterCount}개 챕터로 구성됩니다. 타고난 성향부터 짚고, 질문의 답과 지금 해볼 행동까지 이어서 들려드려요.</p><p>패밀리 꿀단지 이용권 한도 또는 단건 결제를 사용하며, 다른 이용권과 월정석은 적용되지 않아요.</p><a href="/yeongnyangi/1000-won-fortune/">가격·제공 내용 확인하기</a></section>
+    <p><a href="/yeongnyangi/1000-won-fortune/">영냥이 상담 가격과 구성 보기</a></p>
     <KakaoChannelInvite source="preferences" settings />
     <p style={{ textAlign: 'center' }}><a href="/account/notifications/">광고성 정보 이메일 수신 설정</a></p>
   </main>;
