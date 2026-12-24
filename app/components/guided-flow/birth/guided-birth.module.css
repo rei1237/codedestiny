@@ -90,14 +90,17 @@
   color: var(--gf-muted);
   opacity: 1;
 }
+/* 2026-12-24: 글자 칸의 포커스는 칸 안쪽 금빛 2px(테두리 + 안쪽 선)로만 보인다. 바깥 링이 내용 열 밖으로 4px 튀어나와 무거웠다. */
 .field:focus,
 .segmentInput:focus {
   border-color: var(--gf-gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gf-gold) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--gf-gold);
 }
 .field:focus-visible,
-.segmentInput:focus-visible,
-.chip:focus-visible,
+.segmentInput:focus-visible {
+  outline: none;
+}
+.dialItem:focus-visible,
 .unknown:focus-visible,
 .edit:focus-visible {
   outline: 2px solid var(--gf-gold);
@@ -162,54 +165,164 @@
   letter-spacing: 0.12em;
 }
 
-/* ── 시진 칩 ── */
-.sijin {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
-  gap: var(--cd-sp-sm);
+/* ── 시진 다이얼(2026-12-24): 자시가 맨 위, 시계 방향 12칸. 위치는 회전으로만 잡고 글자는 다시 세운다. ── */
+.dialWrap {
+  container-type: inline-size;
 }
-@media (min-width: 480px) {
-  .sijin {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+.dial {
+  --gf-dial: min(100cqi, 21rem);
+  --gf-dial-item: clamp(3rem, 16.5cqi, 3.5rem);
+  --gf-dial-r: calc(var(--gf-dial) / 2 - var(--gf-dial-item) / 2 - 2px);
+  position: relative;
+  width: var(--gf-dial);
+  aspect-ratio: 1;
+  margin: var(--cd-sp-xs) auto 0;
+}
+/* 바깥 고리(칸 중심을 지나는 가는 선) + 안쪽 가는 고리 */
+.dial::before,
+.dial::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dial::before {
+  inset: calc(var(--gf-dial-item) / 2 + 2px);
+  border: 1px solid var(--gf-line-soft);
+}
+.dial::after {
+  inset: calc(var(--gf-dial-item) + 12px);
+  border: 1px solid var(--gf-line);
+}
+.dialRing {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+@container (min-width: 34rem) {
+  .dial {
+    --gf-dial: 24rem;
+    --gf-dial-item: 3.875rem;
+  }
+  .dialItemName,
+  .dialItemGlyph {
+    font-size: .9375rem;
+  }
+  .dialName {
+    font-size: 1.1875rem;
   }
 }
-.chip {
+.dialItem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: var(--gf-dial-item);
+  height: var(--gf-dial-item);
+  margin: calc(var(--gf-dial-item) / -2) 0 0 calc(var(--gf-dial-item) / -2);
+  padding: 0;
+  border: 1px solid var(--gf-line);
+  border-radius: 50%;
+  background: var(--gf-surface);
+  color: var(--gf-ink);
+  font: inherit;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: rotate(calc(var(--i) * 30deg)) translateY(calc(var(--gf-dial-r) * -1)) rotate(calc(var(--i) * -30deg)) scale(var(--gf-dial-scale, 1));
+}
+.dialItem[aria-pressed='true'] {
+  --gf-dial-scale: 1.08;
+  border-color: var(--gf-gold-fill);
+  background: var(--gf-gold-fill);
+  color: var(--gf-on-gold);
+}
+.dialItemGlyph {
+  font-family: "CodeDestinySerifKR", var(--font-display);
+  font-size: .875rem;
+  color: var(--gf-muted);
+}
+.dialItem[aria-pressed='true'] .dialItemGlyph {
+  color: var(--gf-on-gold);
+}
+.dialItemName {
+  font-size: .875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* 바늘: 가운데에서 고른 칸 쪽으로. 짧은 쪽 회전 각은 컴포넌트가 계산한다. */
+.needle {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  z-index: 1;
+  width: 2px;
+  height: calc(var(--gf-dial-r) - var(--gf-dial-item) / 2 - 4px);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--gf-gold-fill);
+  transform-origin: 50% 100%;
+  transform: rotate(var(--gf-needle, 0deg));
+  opacity: 0;
+}
+.needle::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gf-gold-fill);
+}
+.dial[data-selected='true'] .needle {
+  opacity: 1;
+}
+.dialCenter {
+  position: absolute;
+  inset: calc(var(--gf-dial-item) + 30px);
+  z-index: 2;
+  background: var(--gf-raised);
+  box-shadow: 0 0 0 1px var(--gf-line-soft);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: var(--cd-btn-h);
-  padding: var(--cd-sp-xs);
-  border: 1px solid var(--gf-line);
-  border-radius: var(--cd-r-control);
-  background: transparent;
+  border-radius: 50%;
+  text-align: center;
+}
+.dialSel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.dialGlyph {
+  font-family: "CodeDestinySerifKR", var(--font-display);
+  font-size: clamp(2rem, 12cqi, 2.75rem);
+  line-height: 1.1;
+  color: var(--gf-gold);
+}
+.dialName {
+  font-size: 1.0625rem;
+  font-weight: 700;
   color: var(--gf-ink);
-  font: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
 }
-/* 2026-12-24: 고른 시진은 금빛으로 채워 한눈에 보이게 한다(전: 테두리만 조금 밝아 약했다). */
-.chip[aria-pressed='true'] {
-  border-color: var(--gf-gold-fill);
-  background: var(--gf-gold-fill);
-  color: var(--gf-on-gold);
-}
-.chip[aria-pressed='true'] .chipHint {
-  color: var(--gf-on-gold);
-}
-.chipLabel {
-  font-weight: 600;
-}
-.chip[aria-pressed='true'] .chipLabel::before {
-  content: '✓ ';
-  color: var(--gf-on-gold);
-}
-.chipHint {
-  font-size: var(--cd-t-caption);
+.dialRange {
+  font-size: .9375rem;
   color: var(--gf-muted);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+.dialPrompt {
+  max-width: 10em;
+  font-size: .9375rem;
+  line-height: 1.45;
+  color: var(--gf-muted);
 }
 
 .unknown,
@@ -226,7 +339,9 @@
 }
 .unknown {
   justify-self: stretch;
-  font-weight: 600;
+  border-color: var(--gf-line-soft);
+  color: var(--gf-muted);
+  font-weight: 500;
   margin-top: var(--cd-sp-xs);
 }
 
@@ -289,14 +404,60 @@
 }
 
 @media (hover: hover) {
-  .chip:not([aria-pressed='true']):hover,
+  .dialItem:not([aria-pressed='true']):hover,
   .unknown:hover,
   .edit:hover {
     border-color: var(--gf-gold);
   }
 }
+/* 입력이 맞으면 테두리가 금빛으로 바뀐다. */
+.field[data-valid='true'] {
+  border-color: var(--gf-gold);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gf-gold) 55%, transparent);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .chip {
-    transition: background-color var(--cd-dur-fast) var(--cd-ease-out), border-color var(--cd-dur-fast) var(--cd-ease-out);
+  .dialItem {
+    transition: background-color var(--cd-dur-fast) var(--cd-ease-out), border-color var(--cd-dur-fast) var(--cd-ease-out), color var(--cd-dur-fast) var(--cd-ease-out), transform var(--cd-dur-fast) var(--cd-ease-out);
+  }
+  .needle {
+    transition: transform 320ms var(--cd-ease-out), opacity var(--cd-dur-fast) var(--cd-ease-out);
+  }
+  .dialCenter > * {
+    animation: gb-dial-in var(--cd-dur-base) var(--cd-ease-out) both;
+  }
+  .dial {
+    animation: gb-dial-open 280ms var(--cd-ease-out) both;
+  }
+  .field {
+    transition: border-color var(--cd-dur-fast) var(--cd-ease-out), box-shadow var(--cd-dur-fast) var(--cd-ease-out);
+  }
+}
+[data-reduced='true'] .dialItem,
+[data-reduced='true'] .needle,
+[data-reduced='true'] .field {
+  transition: none;
+}
+[data-reduced='true'] .dial,
+[data-reduced='true'] .dialCenter > * {
+  animation: none;
+}
+@keyframes gb-dial-open {
+  from {
+    opacity: 0;
+    transform: scale(.94) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gb-dial-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
