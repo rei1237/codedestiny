@@ -82,7 +82,7 @@ test.each(['nakshatra-ai','sukuyo-compatibility-ai','karma-destiny-ai','relation
   const start = jest.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 202 }));
   const h = handler(file, 'startPreparedConsultationOnServer', {
     preparedGgulRequest: (_env, intent, path) => new Request('https://test.invalid' + path, { method: 'POST', body: JSON.stringify({ ...intent.body, requestId: intent.requestId }) }),
-    handleStart: start, handleGenerate: start, handleReport: start, handleConsult: start, handleHeukwolRoutes: start, handleSajuAIPrompt: start,
+    handleStart: start, handleGenerate: start, handleReport: start, handleConsult: start, handleHeukwolRoutes: start, routeHeukwol: start, handleSajuAIPrompt: start,
     Payment: emptyModel, PAYMENT_SUCCESS_STATUSES: new Set(['paid']),
   });
   await h.invoke({}, { service: file, userId: 'owner', requestId: body.requestId, body });
@@ -93,7 +93,7 @@ test.each(['nakshatra-ai','sukuyo-compatibility-ai','karma-destiny-ai','relation
 
 test('heukwol preparation pins verified profile birth before any access check', async () => {
   const save = jest.fn(async () => ({})), birth = { date: '1990-05-15', time: '14:30', gender: 'female' };
-  const h = handler('heukwol', 'handleHeukwolRoutes', { HEUKWOL_FEATURE_KEY: 'heukwol-warning-consultation',
+  const h = handler('heukwol', 'routeHeukwol', { HEUKWOL_FEATURE_KEY: 'heukwol-warning-consultation', heukwolUserId: auth => auth.userId,
     registerPreparedGgulDelivery: save, connectDb: async () => {}, ServiceExecutionTransaction: emptyModel,
     ProfileCard: { findOne: () => ({ lean: async () => ({ profileId: 'profile' }) }) },
     heukwolProfileBirth: () => birth, buildHeukwolAnalysis: () => ({ year: 2027, method: 'verified' }),

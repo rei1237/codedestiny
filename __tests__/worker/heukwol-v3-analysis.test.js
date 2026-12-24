@@ -224,3 +224,43 @@ test('the birth-time and gender gate still applies', () => {
   expect(() => buildHeukwolV3Analysis(noTime, 2027, now)).toThrow('HEUKWOL_BIRTH_TIME_REQUIRED');
   expect(() => buildHeukwolV3Analysis({ ...PROFILES.customerLike, gender: '' }, 2027, now)).toThrow('HEUKWOL_BIRTH_TIME_REQUIRED');
 });
+
+// 2026-12-24: 월 경보는 등급을 올린 계산 사실(까닭)을 함께 들고, 월 근거 묶음은 그 달의 까닭 항목을 맨 앞에 둔다.
+test('month alerts carry the computed causes that raised them, with cues the text can be checked against', () => {
+  for (const a of Object.values(results)) {
+    const alerts = a.monthsV3.flatMap((m) => m.mainAlerts || []);
+    expect(alerts.length).toBeGreaterThan(0);
+    for (const alert of alerts) {
+      expect(alert.causes.length).toBeGreaterThan(0);
+      for (const c of alert.causes) {
+        expect(typeof c.text).toBe('string');
+        for (const g of c.cueGroups || []) expect(g.every((x) => typeof x === 'string' && x.length > 0)).toBe(true);
+      }
+    }
+    // 두 체계 모두 까닭을 낸다: 사주 관계(충·형·해) 또는 자미두수 화기 낙궁.
+    expect(alerts.some((x) => x.causes.some((c) => /충|형|해/u.test(c.text)))).toBe(true);
+    expect(alerts.some((x) => x.causes.some((c) => /화기/u.test(c.text)))).toBe(true);
+  }
+});
+
+test('each month gets a why item listing its month pillar against natal, year and decade, ahead of the month segments', () => {
+  const a = results.customerLike;
+  const items = buildHeukwolV3EvidenceItems(a);
+  const { packs } = buildHeukwolV3EvidencePacks(a);
+  for (const m of a.monthsV3) {
+    const why = items.find((i) => i.id === `month-${m.month}-why`);
+    expect(why).toMatchObject({ kind: 'month-why', label: `${m.month}월 운이 움직이는 까닭` });
+    for (const f of why.facts.절입구간별월운) expect(f).toEqual(expect.objectContaining({ 월운: expect.any(String), 세운: expect.any(String), 판정: expect.any(String) }));
+    const pack = packs[`month:${m.month}`].map((i) => i.id);
+    expect(pack[0]).toBe(why.id);
+    expect(pack.indexOf('saju-daeun-current')).toBeGreaterThan(pack.findIndex((id) => id.startsWith(`month-${m.month}-`) && id !== why.id));
+  }
+});
+
+test('analyses saved before the why item keep their old month packs', () => {
+  const a = structuredClone(results.customerLike);
+  for (const m of a.monthsV3) { delete m.why; for (const x of m.mainAlerts || []) delete x.causes; }
+  const items = buildHeukwolV3EvidenceItems(a);
+  expect(items.some((i) => i.kind === 'month-why')).toBe(false);
+  expect(buildHeukwolV3EvidencePacks(a).packs['month:1'].map((i) => i.id)).not.toContain('saju-daeun-current');
+});
