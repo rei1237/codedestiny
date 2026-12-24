@@ -345,6 +345,10 @@ export async function settleApiFixture(f){
  const origin=await f.page.evaluate(()=>performance.timeOrigin);
  const pageId=f.state.pageIds.get(f.page);
  const bannerReads=new Set(['/api/activation-rewards/status','/api/activation-rewards/snu/status']);
+ // The Korean paid result loads the Kakao control in a separate chunk. A
+ // momentarily empty queue can precede its GET. Wait for the browser to finish
+ // that read on this document rather than ignoring an access-control error.
+ if(result&&f.row.paid&&f.row.state==='COMPLETED'&&(f.row.locale||'ko')==='ko')bannerReads.add('/api/kakao-delivery/status');
  const ready=()=>!result||[...bannerReads].every(path=>f.state.http.some(r=>r.path===path&&r.method==='GET'&&r.status===200&&r.finished&&r.pageId===pageId&&r.startedAt>=origin));
  // Cached/cloned profile responses can retain a browser body stream after the
  // fixture delivered all bytes. Banner reads still need browser completion:

@@ -72,6 +72,17 @@ test('payment fixture recognises activation reads without granting rights or acc
   f.state.http.push(...paths.map(path=>({path,method:'GET',status:200,finished:true,pageId,startedAt:301})));
   await new Promise(resolve=>setTimeout(resolve,30));assert.equal(settled,false,'Current document requests still block reload');
   f.state.apiInFlight.delete(currentDocument);await drain;assert(f.state.apiInFlight.has(previousDocument),'Old-document requests remain recorded without blocking the current one');assert(f.state.apiInFlight.has(deliveredProfile),'A delivered cached read does not require draining an unused clone');
+  const original={paid:f.row.paid,state:f.row.state};
+  Object.assign(f.row,{paid:true,state:'COMPLETED'});
+  const kakaoRead={path:'/api/kakao-delivery/status',method:'GET',status:200,pageId,startedAt:302,finished:false};
+  f.state.http.push({...kakaoRead,startedAt:100,finished:true},{...kakaoRead,pageId:pageId+1,finished:true},kakaoRead);
+  let paidReady=false;
+  const paidDrain=settleApiFixture(f).then(()=>{paidReady=true;});
+  await new Promise(resolve=>setTimeout(resolve,45));
+  assert.equal(paidReady,false,'An earlier tab or pending Kakao response must not release the paid result reload');
+  kakaoRead.finished=true;
+  await paidDrain;
+  Object.assign(f.row,original);
   const reward=await request('/api/activation-rewards/status');
   assert.equal(reward.status,200);assert.equal(reward.json.tutorial.eligible,false);
   assert.equal(reward.json.policy.review.trigger,'approved');assert.equal(typeof reward.json.policy.review.amount,'number');
