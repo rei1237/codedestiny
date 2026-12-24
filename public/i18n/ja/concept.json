@@ -88,7 +88,8 @@
       "cardPicked": "{position}の位置に{card}のカードを引きました。",
       "cardEmpty": "まだ引いていません",
       "needCards": "カードを三枚すべて引いてください。",
-      "factGuardianDeity": "私の守護神"
+      "factGuardianDeity": "私の守護神",
+      "previewNeedInputTime": "生年月日と性別、生まれた時間を入れると、まず日干をお見せします。"
     },
     "moneyBowl": {
       "name": "お金の器鑑定",
@@ -281,7 +282,12 @@
         "sekhmet": "炎と癒やしの女神",
         "maat": "真実と宇宙の秩序の女神",
         "amun": "隠れたる者、神々の王"
-      }
+      },
+      "inputTitle": "どなたの神託を見ますか",
+      "previewTitle": "まずはあなたの守護神",
+      "previewLogin": "ログインすると、まず守護神をお見せします。",
+      "previewNeedInput": "生年月日を入れると、まず守護神をお見せします。",
+      "previewLoading": "守護神を探しています"
     }
   }
 }

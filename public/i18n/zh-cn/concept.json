@@ -88,7 +88,8 @@
       "cardPicked": "你在“{position}”的位置抽到了{card}。",
       "cardEmpty": "还没有抽",
       "needCards": "请把三张牌都抽完。",
-      "factGuardianDeity": "我的守护神"
+      "factGuardianDeity": "我的守护神",
+      "previewNeedInputTime": "填写生日、性别和出生时间后，先为你显示日主。"
     },
     "moneyBowl": {
       "name": "财富之碗解读",
@@ -281,7 +282,12 @@
         "sekhmet": "火焰与疗愈女神",
         "maat": "真理与宇宙秩序女神",
         "amun": "隐秘者，众神之王"
-      }
+      },
+      "inputTitle": "要看谁的神谕？",
+      "previewTitle": "先看你的守护神",
+      "previewLogin": "登录后先为你显示守护神。",
+      "previewNeedInput": "填写生日后，先为你显示守护神。",
+      "previewLoading": "正在寻找你的守护神"
     }
   }
 }

@@ -88,7 +88,8 @@
       "cardPicked": "You drew {card} for {position}.",
       "cardEmpty": "Not drawn yet",
       "needCards": "Please draw all three cards.",
-      "factGuardianDeity": "My guardian deity"
+      "factGuardianDeity": "My guardian deity",
+      "previewNeedInputTime": "Enter your birth date, gender and birth time to see your Day Master first."
     },
     "moneyBowl": {
       "name": "Money Bowl Reading",
@@ -281,7 +282,12 @@
         "sekhmet": "Goddess of flame and healing",
         "maat": "Goddess of truth and cosmic order",
         "amun": "The Hidden One, king of the gods"
-      }
+      },
+      "inputTitle": "Whose oracle shall I read?",
+      "previewTitle": "Your guardian deity first",
+      "previewLogin": "Sign in and I will show your guardian deity first.",
+      "previewNeedInput": "Enter your birth date to see your guardian deity first.",
+      "previewLoading": "Finding your guardian deity"
     }
   }
 }
