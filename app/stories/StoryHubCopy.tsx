@@ -14,6 +14,11 @@ export function StoryHubLocaleProvider({locale, episodes, children}: {locale:str
   return <HubEdition.Provider value={{locale,titles:Object.fromEntries((episodes||[]).map(episode=>[episode.id,episode.title]))}}>{children}</HubEdition.Provider>;
 }
 
+/** 지금 보고 있는 소설 언어. Provider 밖(한국어 원문)에서는 'ko'. */
+export function useStoryLocale() {
+  return useContext(HubEdition).locale;
+}
+
 export function StoryHubText({children}: {children:string}) {
   const {locale}=useContext(HubEdition);
   if(locale==='ko')return children;

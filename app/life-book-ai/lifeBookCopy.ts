@@ -35,7 +35,7 @@ export const PHASE_COPY: Record<string, string> = {
 
 // 집필 단계는 서버 progress(completed/total)에 맞춰 고른다. 서버 값이 없을 때만 경과 시간으로 대체한다.
 export const WRITING_STAGES = [
-  "✦ 명리학자가 당신의 명식을 펼치고 있습니다...",
+  "✦ 명리학자가 설계한 기준으로 명식을 펼치고 있습니다...",
   "✦ 타고난 오행과 십성의 균형을 살피는 중...",
   "✦ 이야기의 흐름을 엮는 중...",
   "✦ AI가 인생의 책을 집필하고 있습니다...",

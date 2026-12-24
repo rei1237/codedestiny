@@ -103,6 +103,15 @@ var SajuTemperament = (() => {
   var DOUBT_TAIL = `\\s*(?=[.!?…"'”’)\\]]|$)`;
   var HARD_TO_SAY = new RegExp(`(?:단정|확정|장담|속단)${DOUBT_LINK}${DOUBT_HARD}${DOUBT_TAIL}`, "u");
   var HARD_TO_FORESEE = new RegExp(`(?:미래|앞날|결과|사건|시기|날짜)[^.!?]{0,24}(?:예측|예언)${DOUBT_LINK}${DOUBT_HARD}${DOUBT_TAIL}`, "u");
+  var EVASIVE_END = `[가-힣]{0,5}(?:\\s*(?:거|것|법|문제|일)[가-힣]{0,3})?${DOUBT_TAIL}`;
+  var EITHER_GOOD = "(?:좋을|잘\\s*될|될|잘\\s*맞을|맞을|그럴)";
+  var EITHER_BAD = "(?:나쁠|안\\s*좋을|안\\s*될|안\\s*맞을|아닐|그렇지\\s*않을)";
+  var EITHER_JOIN = "\\s*수도\\s*있(?:고|으며|지만|거나),?\\s*";
+  var EVASIVE_PATTERNS = Object.freeze([
+    ["either-way", new RegExp(`(?:${EITHER_GOOD}${EITHER_JOIN}${EITHER_BAD}|${EITHER_BAD}${EITHER_JOIN}${EITHER_GOOD})\\s*수도\\s*있${EVASIVE_END}`, "u")],
+    ["effort-dependent", new RegExp(`(?:노력|마음먹기)(?:\\s*하기|\\s*여하|\\s*하느냐|\\s*하는\\s*만큼)?(?:에\\s*달(?:렸|려\\s*있)|\\s*나름이|\\s*나름입|\\s*나름예|에\\s*따라\\s*(?:달라|다르|다릅))${EVASIVE_END}`, "u")],
+    ["varies-by-person", new RegExp(`(?:사람|개인)(?:마다|에\\s*따라)\\s*(?:(?:다|모두|각자|조금씩|많이|제각각)\\s*)?(?:다르|달라|다릅|다를\\s*수(?:도|는)?\\s*있)${EVASIVE_END}`, "u")]
+  ]);
   var SAFETY_TOPICS = Object.freeze([
     ["medical", /의학|의료|진단|치료|질병|질환|병원|건강(?!운)|증상|약물|임신|처방|정신과/u],
     ["legal", /법률|법적|소송|변호사|계약서/u],

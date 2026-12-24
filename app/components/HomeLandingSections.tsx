@@ -123,31 +123,52 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
+  // 첫 화면 가격 줄은 아래 검색 칸("한 질문 상담 · N원부터")과 같은 카탈로그 값을 쓴다.
+  const CORE_PRICE = oneQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW;
   return <div className={styles.landing}>
     {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
     <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle" id="home-cards">
       <div className={styles.garden}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
           <div className={styles.intro}>
-            <MoonriseEntry className={styles.opening} />
-            {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에, 고지와 함께. */}
+            {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에 얇은 한 줄로. */}
             <div className={styles.evidence}>
               <p className={styles.record}>{RECORD_LEAD}</p>
               <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
                 {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
               </Link>
-              <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
             </div>
+            {/* 2026-12-24 사용자 요청 "메인 진입화면부터 마케팅적으로": 큰 포스터 → 질문 한 줄 → 무료 시작 버튼 하나 → 가격 한 줄.
+                포스터는 장면이 꽉 차 글자를 얹지 않고 아래에 둔다. 오프닝 영상은 포스터 모서리의 작은 칩이다. */}
+            <figure className={styles.poster} data-hero-poster="">
+              <picture>
+                <source type="image/avif" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.avif 480w, /images/home/illustrated/root-duo-dusk-mobile-800.avif 800w" sizes="calc(100vw - 32px)" />
+                <source type="image/webp" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.webp 480w, /images/home/illustrated/root-duo-dusk-mobile-800.webp 800w" sizes="calc(100vw - 32px)" />
+                <source type="image/avif" srcSet="/images/home/illustrated/root-duo-dusk-768.avif 768w, /images/home/illustrated/root-duo-dusk-1280.avif 1280w, /images/home/illustrated/root-duo-dusk-1536.avif 1536w" sizes="(min-width: 1100px) 1000px, 92vw" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/home/illustrated/root-duo-dusk-768.webp" srcSet="/images/home/illustrated/root-duo-dusk-768.webp 768w, /images/home/illustrated/root-duo-dusk-1280.webp 1280w, /images/home/illustrated/root-duo-dusk-1536.webp 1536w" sizes="(min-width: 1100px) 1000px, 92vw"
+                  width={1536} height={1024} alt={homeDrawText("home.hero.posterAlt")} decoding="async" fetchPriority="high" />
+              </picture>
+              <MoonriseEntry className={styles.opening} />
+            </figure>
             <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
             <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
+            <div className={styles.heroAction} data-cd-cross-sell="/">
+              <a className={styles.heroCta} href="/today/" data-hero-cta="" data-cd-target-service="today" data-cd-cta-placement="hero-primary">
+                <span suppressHydrationWarning data-cd-copy="home.hero.cta">{homeDrawText("home.hero.cta")}</span> <span aria-hidden="true">→</span>
+              </a>
+              {/* 가격은 app/page.js 가 결제 카탈로그에서 계산한 카드 가격 줄을 그대로 쓴다(CMS 문구에 가격을 넣지 않는다). */}
+              <p className={styles.heroPrice} data-hero-price="">{homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE?.toLocaleString("ko-KR")}원부터` })}</p>
+            </div>
           </div>
           <div className={styles.heroDraw}>
             <MoonCardDraw cards={drawCards} />
+            <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
           </div>
         </div>
       </div>
       {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
-      <div className={styles.gateSearch}><HomeGateSearch startPrice={oneQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW} /></div>
+      <div className={styles.gateSearch}><HomeGateSearch startPrice={CORE_PRICE} /></div>
     </section>
 
     {/* 4. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}

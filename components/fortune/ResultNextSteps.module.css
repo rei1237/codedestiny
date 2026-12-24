@@ -41,6 +41,37 @@
   text-decoration: none;
 }
 
+/* 카드(링크)와 닫기 버튼을 겹쳐 두는 묶음. 버튼은 링크 밖 형제라 서로의 클릭을 가로채지 않는다. */
+.pick {
+  position: relative;
+}
+
+.pick .card {
+  padding-right: 52px;
+}
+
+.dismiss {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cd-r-sm, 8px);
+  background: transparent;
+  color: var(--cd-samples-muted);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dismiss:focus-visible {
+  outline: 2px solid var(--cd-samples-rose);
+  outline-offset: -2px;
+}
+
 .card:focus-visible {
   outline: 2px solid var(--cd-samples-rose);
   outline-offset: 2px;

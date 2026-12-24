@@ -1,5 +1,6 @@
 import {StoryHubText, StoryHubEpisodeTitle, StoryHubLink as Link} from "./StoryHubCopy";
 import StoryEdition from "./StoryEdition";
+import { StoryContinueLink } from "./StoryReaderTools";
 import StoryIntegrityNote from "../components/StoryIntegrityNote";
 import YehwaCard from "../components/service-intro/YehwaCard";
 import { buildSeoMetadata } from "../../lib/seo";
@@ -42,6 +43,9 @@ const CHARACTERS = [
 
 // 회차 페이지(app/stories/[episode]/page.tsx)와 같은 계층을 허브에서도 내보낸다.
 // 여기가 빠지면 검색 결과의 경로가 회차에서만 그려지고 허브는 맨 URL 로 남는다.
+// 이어 읽기 링크가 저장된 회차 id 를 확인하고 번호를 붙일 때 쓴다(본문은 넘기지 않는다).
+const CONTINUE_EPISODES = STORY_EPISODES.map(({ slug, no }) => ({ slug, no }));
+
 const storiesBreadcrumbJsonLd = buildBreadcrumbJsonLd([
   { name: "홈", path: "/" },
   { name: "연이의 운명 노벨", path: "/stories/" },
@@ -76,6 +80,8 @@ export default function StoriesHubPage() {
           으로도 같은 이야기를 읽을 수 있습니다.
         </StoryHubText></p>
       </YehwaCard>
+
+      <StoryContinueLink episodes={CONTINUE_EPISODES} />
 
       <YehwaCard as="section" id="world" ornament={false} className="mt-8">
         <h2><StoryHubText>세계관 — 명식이 지도가 되는 곳</StoryHubText></h2>

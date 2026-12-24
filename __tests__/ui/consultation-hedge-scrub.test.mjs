@@ -36,6 +36,30 @@ test('hard-to-say sentences are hedges only when the reservation is the whole po
   assert.equal(scrubHedges('편재가 있다고 수입을 단정하기는 어려워요. 대신 지출을 하루에 한 번 적으면 도움이 돼요.').changed, false);
 });
 
+test('evasive non-answers are removed only when the evasion is the whole sentence', () => {
+  const evasive = [
+    ['either-way', ['이직은 좋을 수도 있고 나쁠 수도 있어요.', '올해 재회는 될 수도 있고 안 될 수도 있어.', '그 사람과는 나쁠 수도 있고 좋을 수도 있습니다.', '하지만 결과는 좋을 수도 있고, 나쁠 수도 있어요.']],
+    ['effort-dependent', ['결국 노력하기에 달렸어요.', '모든 건 네가 노력하기에 달려 있어.', '합격은 얼마나 노력하느냐에 달렸습니다.', '결과는 노력 여하에 달려 있습니다.', '성적은 노력하기 나름이에요.', '결국 마음먹기에 달렸어.']],
+    ['varies-by-person', ['이 시기의 체감은 사람마다 달라요.', '효과는 사람마다 다릅니다.', '받아들이는 방식은 사람마다 다 달라.', '결과는 개인에 따라 다를 수 있어요.']],
+  ];
+  for (const [category, sentences] of evasive) {
+    for (const sentence of sentences) assert.deepEqual(classifyHedgeSentence(sentence), { kind: 'generic', category }, sentence);
+  }
+  // 무엇에 달렸는지 답하는 문장, 성향·장면, 뒤에 답이나 행동이 이어지는 문장은 지우지 않는다.
+  for (const sentence of ['돈의 흐름은 큰 승부보다 구조 정리에 달려 있습니다.', '90일의 성패는 의욕이 아니라 월별 재정렬 습관에 달려 있습니다.', '저울에는 네가 미뤄 둔 결정의 무게가 달려 있습니다.',
+    '그때 너는 그 일에 매달려 있었어.', '결과는 노력이 아니라 방향에 달렸어요.', '노력하기에 달렸다는 말에 지친 사람이에요.', '노력에 따라 달라지는 폭이 큰 해라서 3월 안에 계획표를 짜 두세요.',
+    '너는 사람마다 다르게 대하는 편이야.', '너는 친해지는 속도가 사람마다 달라.', '사람마다 다른 얼굴을 보여 주는 사람이에요.', '반응이 사람마다 달라서 한 명씩 따로 물어보는 편이 좋아요.',
+    '좋을 수도 있고 나쁠 수도 있지만 3월 안에 계약하는 쪽이 유리해요.', '3월은 문서운이 들어오지만 좋을 수도 있고 나쁠 수도 있어요.', '작가가 될 수도 있고 교사가 될 수도 있어요.', '좋을 수도 있다는 기대를 먼저 내려놓으세요.', '태어난 절기까지의 거리로 정해지는 값이라 사람마다 다릅니다.']) {
+    assert.equal(classifyHedgeSentence(sentence), null, sentence);
+  }
+  const out = scrubHedges('올해 이직은 가을이 맞는 때예요. 다만 결과는 좋을 수도 있고 나쁠 수도 있어요. 결국 노력하기에 달렸어요. 그러니 9월 첫 주에 이력서를 고쳐 두세요.');
+  assert.equal(out.text, '올해 이직은 가을이 맞는 때예요. 그러니 9월 첫 주에 이력서를 고쳐 두세요.');
+  assert.deepEqual(out.corrections.map((c) => [c.kind, c.category]), [['hedge-removed', 'either-way'], ['hedge-removed', 'effort-dependent']]);
+  // 회피 문장뿐이면 지우지 않는다(빈 결과가 최악). 그 문장에만 있던 엔진 사실도 지킨다.
+  assert.equal(scrubHedges('결국 노력하기에 달렸어요.').changed, false);
+  assert.equal(scrubHedges('2027년 운은 사람마다 달라요. 대신 봄에는 지출을 하루에 한 번 적어 두면 도움이 돼요.').changed, false);
+});
+
 test('safety-line disclaimers are classified by topic, not as generic hedges', () => {
   assert.deepEqual(classifyHedgeSentence('의학적 진단이 아니므로 증상이 있으면 병원에 가세요.'), { kind: 'safety', category: 'medical' });
   assert.deepEqual(classifyHedgeSentence('당첨 예측값이 아닙니다.'), { kind: 'safety', category: 'gambling' });
