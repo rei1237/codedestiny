@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-23
-next: stage 4 스테이징 확인(run 51470060112) → 운영 승격(옆 세션 커밋 포함 범위 재확인) → 5 Android 1.0.65·토스 → 6·7
+next: 운영 승격 재승인(main 이 f4057751 을 지났고 PR CI red) → 7 실도메인 확인 → perf 재측정 → 토스 아티팩트는 검토 20261218-24 뒤
 ---
 
 # 탐색·이미지·상세 웹툰·모션·후기·혜택 개선 (2026-12)
@@ -78,8 +78,16 @@ next: stage 4 스테이징 확인(run 51470060112) → 운영 승격(옆 세션 
   - 2f6db363bf 고유 주소(H): 카드 12개 href, 새 소개 랜딩 /oracle/kemet·/oracle/juyuk·/animal/totem·/oracle/geomancy, juyuk 색인 전환, sitemap.
   - 5be710d07e 스테이징 애드센스 점검(고아 URL 3건) 대응: 푸터 허브에 kemet·geomancy·totem 링크(한국어+로케일 5개).
   - 스테이징 1차(run 51313759300, 18bbf5cb9f) 실패 = 위 고아 URL. 2차 run 51470060112 는 main f4057751(옆 세션 결제·카카오·컨셉 상담 커밋 포함, 플래그 off).
-- [ ] 5 Android·토스 빌드
-- [ ] 6 게이트 전체
+- [~] 5 Android·토스 빌드
+  - Android 1.0.65(versionCode 65, -P 로만 지정, 루트 properties 는 41 유지) bundleRelease 성공. 소스 = 5be710d07e+문서. 산출물 D:/Development/releases/codedestiny/1.0.65/codedestiny-1.0.65-production.aab (374,263,603 B, SHA256 24b5a073287b5f49578458edd44f4888c9f8917507ad93fd6086e7f10a8f25c2, jarsigner verified) + mapping.txt.
+  - 릴리스 노트 apps/mobile/release-notes/1.0.65.txt 2132d65c87. verify:capacitor-plugin-registration·app-store-pricing·app-store-billing-policy 통과.
+  - Play 내부 테스트 업로드는 사용자 몫(콘솔 버튼). 토스 아티팩트 = pr-ci run 51497331934(toss_artifact, @41e6e7e82e, 보존 1일). 업로드·QR 은 검토 20261218-24 종료 뒤.
+- [~] 6 게이트 전체 (스테이징 e4fda350c3 = 옆 세션 run 51503403199, verify:staging PASS)
+  - verify 5종(home-service-registry·mobile-bottom-nav-sync·paid-gate-ui·analytics-events·mobile-detail-render) 통과. 날짜 경계 테스트 node 46·jest 165 통과, 2027-01-01 00:00 KST 배지↔워커 isFreeFortuneFeatureKey 불일치 0(무료 배지 21→1).
+  - 스테이징 6폭(360~1440)×8화면: 가로 넘침 0, 대체 텍스트 누락 0, 키보드 포커스 표시 확인. 카드 href 69개 전부 200.
+  - perf:home 5회 Perf 58·FCP 3915·LCP 8128·TBT 301·CLS 0 (기준 77·1553·6686·54·0). 측정 중 CPU 100%(다른 세션 프로세스)라 비교 불가 — 한가할 때 재측정.
+  - main PR CI red: 토스 records-refresh 테스트 mock 에 KakaoSendToMe 없음(8ee6cb3131, 카카오 세션). 토스 아티팩트도 이 때문에 못 만듦. 보고만.
+  - 결제 흐름: CI Paid Flow Gates 성공(e4fda350c3). 실로그인·보관함·이용권 표시는 스테이징 계정이 없어 미검증.
 - [ ] 7 최종 운영 확인·보고
 
 ## 중복 판정표
