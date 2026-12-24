@@ -35,15 +35,16 @@ test('monthly fifty-pack review exposes mackerel margin limits independently of 
  for(const pack of review.packs){
   assert.ok(pack.discountToDirect>=.2-1e-9);
   assert.equal(pack.regimes.fullRecoveryPerChapterKRW.allocatedMonthlyFixedPerPackKRW,1960);
-  assert.equal(pack.regimes.fullRecoveryPerChapterKRW.targetMetWithoutSignup,false);
+  // Since 2026-12-24 tuna is priced on the prose model and meets the target even with every chapter fully recovered.
+  assert.equal(pack.regimes.fullRecoveryPerChapterKRW.targetMetWithoutSignup,pack.fishId==='tuna');
  }
  const mackerel=review.packs.find(pack=>pack.fishId==='mackerel');
  // The eight-call stress ceiling is not measured cost; the repriced direct sale now leaves a viable margin range.
  assert.equal(mackerel.thirtyPercentMarginPossibleBelowDirectPriceEvenAtInfiniteVolume,true);
  assert.ok(review.costs.filter(row=>row.fishId!=='tuna').every(row=>row.firstAttemptSuccessKRW<row.hypotheticalOneBookRetryKRW&&row.hypotheticalOneBookRetryKRW<row.fullRecoveryPerChapterKRW));
- // The mixed-model book is bounded conservatively using all-Pro pricing, not billed as all-Pro.
+ // Tuna synthesis left Pro on 2026-12-24, so the bound is priced on the prose model.
  const tuna=review.costs.find(row=>row.fishId==='tuna');
- assert.match(tuna.basis,/^Conservative all-Pro upper bound, not the actual mixed-model bill: tunaBookCostRatio on gemini\/gemini-2\.5-pro/);
+ assert.match(tuna.basis,/^Conservative upper bound: tunaBookCostRatio on gemini\/gemini-2\.5-flash/);
  assert.equal(tuna.costCeilingRatio,.2*1.25,'the new prose contract carries a proportional scenario ceiling');
  assert.ok(tuna.costRatioByProduct.every(row=>row.costRatio<=tuna.costCeilingRatio));
  assert.ok(tuna.legacyFlashScenario.fullRecoveryPerChapterKRW>0);

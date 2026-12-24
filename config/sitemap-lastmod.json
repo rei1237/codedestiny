@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "23a83c964c4c5589",
+      "signature": "59c87869bd80cf96",
       "lastmod": "2026-12-24"
     },
     "/about/": {
@@ -595,7 +595,7 @@
       "lastmod": "2026-12-17"
     },
     "/en/yeongnyangi/": {
-      "signature": "5c2bb8f26112d970",
+      "signature": "5aa268bb32d907ec",
       "lastmod": "2026-12-24"
     },
     "/en/ziwei/": {
@@ -611,7 +611,7 @@
       "lastmod": "2026-12-24"
     },
     "/fortune-tea-house/": {
-      "signature": "1e1f71b8ea04a4c0",
+      "signature": "bfe859f2d959251a",
       "lastmod": "2026-12-24"
     },
     "/fortune/": {
@@ -1111,7 +1111,7 @@
       "lastmod": "2026-12-18"
     },
     "/heukwol/": {
-      "signature": "412af8d648a66a3e",
+      "signature": "0526efeba20d9e8f",
       "lastmod": "2026-12-24"
     },
     "/human-design/guide/": {
@@ -1675,7 +1675,7 @@
       "lastmod": "2026-12-17"
     },
     "/ja/yeongnyangi/": {
-      "signature": "5c2bb8f26112d970",
+      "signature": "5aa268bb32d907ec",
       "lastmod": "2026-12-24"
     },
     "/ja/ziwei/": {
@@ -2087,7 +2087,7 @@
       "lastmod": "2026-12-24"
     },
     "/saju/career-style/": {
-      "signature": "c09225dc2884bb7b",
+      "signature": "f5d72108e85e4b2b",
       "lastmod": "2026-12-24"
     },
     "/saju/compatibility/": {
@@ -2599,7 +2599,7 @@
       "lastmod": "2026-12-23"
     },
     "/yeongnyangi/": {
-      "signature": "dd9e8b8d3c5e415c",
+      "signature": "6f5c610dc8882e8f",
       "lastmod": "2026-12-24"
     },
     "/yeongnyangi/1000-won-fortune/": {
@@ -2607,7 +2607,7 @@
       "lastmod": "2026-12-24"
     },
     "/yeongnyangi/faq/": {
-      "signature": "2e3a2a2f6291af31",
+      "signature": "56156d1ddc638bde",
       "lastmod": "2026-12-24"
     },
     "/zh-tw/": {
@@ -3079,7 +3079,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh-tw/yeongnyangi/": {
-      "signature": "5c2bb8f26112d970",
+      "signature": "5aa268bb32d907ec",
       "lastmod": "2026-12-24"
     },
     "/zh-tw/ziwei/": {
@@ -3587,7 +3587,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh/yeongnyangi/": {
-      "signature": "5c2bb8f26112d970",
+      "signature": "5aa268bb32d907ec",
       "lastmod": "2026-12-24"
     },
     "/zh/ziwei/": {

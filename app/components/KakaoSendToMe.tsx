@@ -8,6 +8,9 @@ import { getApiBaseUrl } from '../_lib/api-config';
 import { useAuthStore } from '../_lib/auth-store';
 import styles from './kakao-send-to-me.module.css';
 
+// 카카오톡으로 보낸다는 것을 한눈에 알 수 있게 쓰는 말풍선 심볼(노란 바탕 위 검정, 장식용).
+const KakaoSymbol = () => <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" className={styles.symbol}><path fill="currentColor" d="M12 3C6.48 3 2 6.58 2 11c0 2.84 1.85 5.33 4.63 6.74l-1.07 3.93a.38.38 0 0 0 .58.42l4.7-3.12c.38.04.77.06 1.16.06 5.52 0 10-3.58 10-8.03S17.52 3 12 3z"/></svg>;
+
 export const KAKAO_SEND_PREVIEW = '카카오톡 ‘나와의 채팅’에 결과 링크만 보내요. 30일 동안 보내신 계정으로 로그인해 열 수 있어요.';
 const OUTCOME: Record<string, string> = {
   sent: '카카오톡 ‘나와의 채팅’으로 보냈어요.',
@@ -23,7 +26,7 @@ const OUTCOME: Record<string, string> = {
 const FAILED = '카카오톡으로 보내지 못했어요. 잠시 뒤 다시 시도해 주세요. 결과는 보관함에 그대로 있어요.';
 const REQUEST_ERROR: Record<string, string> = {
   KAKAO_SEND_DISABLED: OUTCOME.disabled,
-  KAKAO_NOT_LINKED: '카카오로 로그인한 계정에서만 보낼 수 있어요.',
+  KAKAO_NOT_LINKED: '카카오 계정이 연결된 계정에서만 보낼 수 있어요.',
   RESULT_NOT_READY: '완성된 결과만 보낼 수 있어요.',
   RESULT_REVOKED: '취소·환불된 결과는 보낼 수 없어요.',
   RECORD_NOT_FOUND: '이 계정에 저장된 결과만 보낼 수 있어요.',
@@ -101,13 +104,13 @@ function SendPanel({ source, id, className = '', availability, state, outcome = 
     } catch { pending.current = false; setError(FAILED); setBusy(false); }
   };
   return <section className={[styles.root, returnToRecords ? styles.reader : '', className].join(' ')} aria-label="카카오톡으로 받기">
-    <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}>카카오톡으로 받기</button>
+    <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}><KakaoSymbol />카카오톡으로 받기</button>
     {open && <div id={panelId} className={styles.panel}>
       <p>{KAKAO_SEND_PREVIEW}</p>
       <div className={styles.card} aria-label="보낼 메시지 미리보기"><strong>꿀꿀운세 · 저장해 둔 결과</strong><span>내 결과 보기</span></div>
       {state.kakaoLinked
-        ? <><p className={styles.small}>처음에는 카카오톡 메시지 전송 동의가 필요해요. 질문과 결과 내용은 메시지에 담지 않아요.</p><button type="button" className={styles.send} disabled={busy} onClick={() => void send()}>{busy ? '카카오톡으로 이동 중…' : '나에게 보내기'}</button></>
-        : <p className={styles.small}>{REQUEST_ERROR.KAKAO_NOT_LINKED} 저장한 결과는 보관함에서 확인해 주세요.</p>}
+        ? <><p className={styles.small}>처음에는 카카오톡 메시지 전송 동의가 필요해요. 질문과 결과 내용은 메시지에 담지 않아요.</p><button type="button" className={styles.send} disabled={busy} onClick={() => void send()}><KakaoSymbol />{busy ? '카카오톡으로 이동 중…' : '나에게 보내기'}</button></>
+        : <p className={styles.small}>{REQUEST_ERROR.KAKAO_NOT_LINKED} 지금 계정과 같은 이메일을 쓰는 카카오 계정으로 로그인하면 자동으로 연결돼요.</p>}
     </div>}
     {message && <p role="status" className={styles.notice}>{message}</p>}
   </section>;
