@@ -1,7 +1,6 @@
 import {readFile,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
-import {readingComics} from '../../../lib/brand/reading-comics.mjs';
 
 const root=new URL('../../../public/assets/moonlit-lotus/',import.meta.url);
 const prefix='/__lotus-art/';
@@ -52,10 +51,6 @@ export default function moonlitLotusArt(){
     code=code.replace(webPetFactory,"const petArtUrl=()=>{throw Error('WEB_PET_OWNER_UNAVAILABLE');};");
    }
    if(id.replaceAll('\\','/').endsWith('/_lib/private-store.ts'))code=code.replace("'cd-moonlit-private-v1'",JSON.stringify(offline?'toss-moonlit-private-mock-v1':'toss-moonlit-private-v1'));
-   // Keep the shared four-cut reader on the same image origin as other Toss stories.
-   if(!offline&&id.replaceAll('\\','/').endsWith('/moonlit-lotus/story/page.tsx')){
-    code=code.replace('<ReadingComic id="moonlit"', '<ReadingComic artRoot="https://code-destiny.com/images/story-comics" id="moonlit"');
-   }
    if(offline){
     code=code.replaceAll(prefix+'audio-v3/moonwish.mp3','/__room-art/sound.wav?lotus=lantern');
     code=code.replaceAll(prefix+'audio-v2/moktak-chant.mp3','/__room-art/sound.wav?lotus=moktak');
@@ -78,11 +73,6 @@ export default function moonlitLotusArt(){
   },
   async generateBundle(){
    if(!offline)return;
-   for(const index of readingComics.moonlit.panels.keys()){
-    const fileName='images/story-comics/moonlit/'+(index+1)+'.webp';
-    const source=await sharp(fileURLToPath(new URL('../../'+fileName,root))).resize({width:480,withoutEnlargement:true}).webp({quality:78}).toBuffer();
-    this.emitFile({type:'asset',fileName,source});
-   }
    for(const file of await files)this.emitFile({type:'asset',fileName:prefix.slice(1)+file,source:await bytes(file)});
   },
  };

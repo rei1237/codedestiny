@@ -102,7 +102,7 @@ function SendPanel({ source, id, className = '', availability, state, outcome = 
     } catch { pending.current = false; setError(FAILED); setBusy(false); }
   };
   return <section className={[styles.root, returnToRecords ? styles.reader : '', className].join(' ')} aria-label="카카오톡으로 받기">
-    <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}><span className={styles.badge}><KakaoMark /></span>카카오톡으로 받기<span className={styles.chevron} aria-hidden /></button>
+    <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}><KakaoMark />카카오톡으로 받기<span className={styles.chevron} aria-hidden /></button>
     {open && <div id={panelId} className={styles.panel}>
       <p className={styles.lead}>{KAKAO_SEND_PREVIEW}</p>
       <div className={styles.card} aria-label="보낼 메시지 미리보기"><em>미리보기</em><strong>꿀꿀운세 · 저장해 둔 결과</strong><span>내 결과 보기</span></div>

@@ -122,7 +122,7 @@ const packScenarios = [[5000,7],[5000,6],[5900,7],[7900,9],[9900,11]].map(([pric
     noVariableReserveSensitivity:{consultationCostKRW:round(noReserveCost),contributionBeforeFixedKRW:round(noReserveContribution),breakEvenMonthlyPacksWithoutSignup:noReserveContribution>0?Math.ceil(fixedMonthly/noReserveContribution):null},
     monthlyScenarios:[50,100,300,1000].flatMap(count=>[0,50,100,300].map(signups=>atVolume(count,signups)))};
 });
-// Conservative upper bound: price every chapter on Pro, although ordinary prose now uses Flash.
+// Upper bound: price every chapter on the tuna reasoning model (the prose model since 2026-12-24, TUNA_SYNTHESIS_ON_PRO=false).
 // Cost them with the runtime ratio and the inputs of __tests__/ui/yeongnyangi-tier-depth.test.mjs, not the flash cap.
 const tunaTariff = JSON.parse(read('config/llm-tariffs-20260921.json'))['gemini/'+runtime.TUNA_REASONING_MODEL];
 const tunaDecision = {version:runtime.QUESTION_POLICY_VERSION,category:'money',target:'self',horizon:'current',period:'내년',situation:'수입을 늘리고 싶어요',options:'현재 일을 발전시키기',constraints:'시간',confirmed:true};
@@ -142,7 +142,7 @@ const fishCosts = ['mackerel','salmon','flounder','tuna'].map(fishId=>{
   // tunaBookCostRatio already carries the retry factor, rewrites and followups, so all three regimes share one cost.
   const pro=runtime.products.filter(product=>product.fishId==='tuna').map(tunaProCost),worst=pro.reduce((left,right)=>left.llmCostKRW>=right.llmCostKRW?left:right);
   const cost=round(worst.llmCostKRW+assumptions['operations-per-consultation-krw']);
-  return {...base,basis:`Conservative all-Pro upper bound, not the actual mixed-model bill: tunaBookCostRatio on gemini/${runtime.TUNA_REASONING_MODEL}: retry factor, ${runtime.TUNA_REVIEW_MAX_REWRITES} self-review rewrites, ${runtime.FOLLOWUP_LIMITS.tuna} followups, plus the operations provision`,
+  return {...base,basis:`Conservative upper bound: tunaBookCostRatio on gemini/${runtime.TUNA_REASONING_MODEL}: retry factor, ${runtime.TUNA_REVIEW_MAX_REWRITES} self-review rewrites, ${runtime.FOLLOWUP_LIMITS.tuna} followups, plus the operations provision`,
     costCeilingRatio:runtime.V7_COST.tunaExpandedMaxCostRatio,costRatioByProduct:pro,fullRecoveryPerChapterKRW:cost,firstAttemptSuccessKRW:cost,hypotheticalOneBookRetryKRW:cost,legacyFlashScenario:flash};
 });
 const fishPackCandidates = [['mackerel',19900,25],['salmon',11900,5],['flounder',19900,5],['tuna',39900,5]].map(([fishId,priceKRW,consultations])=>{

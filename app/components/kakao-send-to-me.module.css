@@ -1,8 +1,7 @@
 .root { display: grid; gap: 12px; max-width: 72ch; margin: 16px auto 0; font-size: 1rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
 .toggle, .send { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; font: inherit; font-weight: 700; letter-spacing: -.01em; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
-.toggle { justify-self: start; padding: 6px 16px 6px 6px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 999px; background: color-mix(in srgb, currentColor 4%, transparent); color: inherit; }
-.toggle:hover { border-color: color-mix(in srgb, currentColor 32%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); }
-.badge { display: inline-grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 50%; background: #fee500; color: #191919; }
+.toggle { justify-self: start; padding: 10px 18px; border: 1px solid #e3cb00; border-radius: 999px; background: #fee500; color: #191919; }
+.toggle:hover { background: #f7dc00; }
 .mark { width: 20px; height: 20px; flex: none; }
 .chevron { width: 8px; height: 8px; margin: -4px 2px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .72; transform: rotate(45deg); transition: transform .16s ease; }
 .toggle[aria-expanded="true"] .chevron { margin-top: 4px; transform: rotate(-135deg); }
@@ -13,7 +12,7 @@
 .send:hover:not(:disabled) { background: #f7dc00; }
 .send:active:not(:disabled) { transform: translateY(1px); }
 .send:disabled { opacity: .65; cursor: default; }
-.toggle:focus-visible, .send:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.toggle:focus-visible, .send:focus-visible { outline: 2px solid #191919; outline-offset: 3px; box-shadow: 0 0 0 5px #fff; }
 .panel { display: grid; gap: 14px; padding: 20px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 18px; background: color-mix(in srgb, currentColor 3%, transparent); }
 .panel p { margin: 0; }
 .lead { font-weight: 600; }

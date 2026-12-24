@@ -3,7 +3,11 @@ import {GEMINI_PRO_MODEL,GEMINI_PROSE_MODEL,PRO_TASK_POLICY,isGeminiProModel,sel
 // Only orders whose snapshot carries TUNA_QUALITY_POLICY get it; orders created before it keep flash and the old flow.
 export const TUNA_QUALITY_POLICY='tuna-quality-20261012';
 export const TUNA_DEFAULT_MODEL=GEMINI_PROSE_MODEL;
-export const TUNA_REASONING_MODEL=GEMINI_PRO_MODEL;
+// 2026-12-24: synthesis stays on the prose model, as fusion did on 2026-12-04. Pro is retired here (404), so every
+// synthesis attempt already ended on Flash after a wasted Pro round-trip; Pro also costs about 4x per token.
+// The flag keeps the Pro route (and its fallback) ready if Pro is reopened deliberately.
+export const TUNA_SYNTHESIS_ON_PRO=false;
+export const TUNA_REASONING_MODEL=TUNA_SYNTHESIS_ON_PRO?GEMINI_PRO_MODEL:GEMINI_PROSE_MODEL;
 /** Followup explanation uses Flash; no extra reasoning budget is reserved. */
 export const TUNA_FOLLOWUP_THINKING_BUDGET=0;
 export const TUNA_FOLLOWUP_TIMEOUT_MS=90000;
@@ -21,7 +25,7 @@ export const tunaProUnavailable=(row:any)=>row?.state!=='REFUNDED'&&Array.isArra
  entry.receipt?.provider==='gemini'&&(Boolean(entry.receipt.modelFallback)||isGeminiProModel(entry.receipt.model)&&proRefused(entry)));
 // A self-review rewrite on Pro needs this much of the lease to be worth starting.
 export const TUNA_PRO_MIN_CALL_MS=PRO_TASK_POLICY['tuna-synthesis'].minCallMs;
-export const tunaReasoningTask=(snapshot:any,chapter:any,proUnavailable=false)=>!proUnavailable&&tunaQualityApplies(snapshot)&&chapter?.layoutRole==='synthesis'&&chapter?.key!=='action'?'tuna-synthesis' as const:undefined;
+export const tunaReasoningTask=(snapshot:any,chapter:any,proUnavailable=false)=>TUNA_SYNTHESIS_ON_PRO&&!proUnavailable&&tunaQualityApplies(snapshot)&&chapter?.layoutRole==='synthesis'&&chapter?.key!=='action'?'tuna-synthesis' as const:undefined;
 export function tunaChapterModel(env:Record<string,unknown>|undefined,snapshot:any,chapter?:any,proUnavailable=false):string|undefined{
   if(!tunaQualityApplies(snapshot))return undefined;
   if(proUnavailable)return GEMINI_PROSE_MODEL;
@@ -90,4 +94,5 @@ export function auditTunaChapter(body:any,input:{chapter:any;analysis:any;previo
   if(own.some(sentence=>GENERIC.test(sentence)))issues.push('TUNA_GENERIC_SENTENCE');
   return issues;
 }
-export const tunaRewritesUsed=(chapters:any[]|undefined)=>(chapters||[]).filter(chapter=>chapter?.selfReview==='rewritten').length;
+/** Review calls already spent: an accepted rewrite and a kept draft both cost one call (2026-12-24, was accepted only). */
+export const tunaRewritesUsed=(chapters:any[]|undefined)=>(chapters||[]).filter(chapter=>chapter?.selfReview==='rewritten'||chapter?.selfReview==='kept').length;

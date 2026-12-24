@@ -62,7 +62,7 @@ for (const [index, panel] of comic.panels.entries()) {
   const cell = await sharp(sheet).extract({
     left: index % 2 * cellWidth + inset, top: Math.floor(index / 2) * cellHeight + inset, width: w, height: h,
   }).png().toBuffer();
-  if (!index && (onShelf || id.startsWith('basic-') || ['guide','moonlit'].includes(id))) {
+  if (!index && (onShelf || id.startsWith('basic-') || id === 'guide')) {
     const covers = id.startsWith('basic-') ? [320,640] : onShelf ? [640] : [320];
     for (const coverWidth of covers) {
       await sharp(cell).resize(coverWidth, Math.round(coverWidth * 2 / 3), {position:'attention'})

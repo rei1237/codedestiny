@@ -195,13 +195,17 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <header className={styles.head}>
         <p className={styles.name}>{t(product.nameKey)}</p>
         <h1 className={styles.question}>{t(product.questionKey)}</h1>
+        {/* 첫 화면에서 얼마에 무엇을 받는지 보인다. 결제 버튼 위 금액은 그대로 둔다. */}
+        <p className={styles.meta}>
+          <PriceTag featureKey={featureKey} passCovers={passCovers} size="sm" />{" "}
+          <span>{t("concept.ui.countLine", { chapters: titles.length, followUps: followUpLimit(product) })}</span>
+        </p>
       </header>
       <MasterBubble master={product.master}>{t(`${prefix}.lead`)}</MasterBubble>
 
       <section className={styles.section} aria-labelledby="concept-learn">
         <h2 id="concept-learn" className={styles.sectionTitle}>{t("concept.ui.learnTitle")}</h2>
         <ol className={styles.learn}>{titles.map((title: string) => <li key={title}>{title}</li>)}</ol>
-        <p className={styles.note}>{t("concept.ui.countLine", { chapters: titles.length, followUps: followUpLimit(product) })}</p>
       </section>
 
       <section id="concept-input" className={styles.section} aria-labelledby="concept-input-title">

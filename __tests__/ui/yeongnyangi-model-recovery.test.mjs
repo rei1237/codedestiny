@@ -21,7 +21,8 @@ async function withProvider(status,run,onRequest=()=>{},onCount=()=>{}){
  };
  try{await run(calls);}finally{globalThis.fetch=original;}
 }
-const synthesis=timeoutMs=>new m.CodeDestinyProvider(env,{}, {},timeoutMs,m.tunaChapterModel(env,snapshot,chapter),m.tunaReasoningTask(snapshot,chapter));
+// Tuna synthesis no longer routes to Pro (TUNA_SYNTHESIS_ON_PRO=false); the transport fallback is still exercised directly.
+const synthesis=timeoutMs=>new m.CodeDestinyProvider(env,{}, {},timeoutMs,'gemini-2.5-pro','tuna-synthesis');
 test('a durable Pro 404 uses Flash on the next attempt with no hidden retry or Pro override',()=>withProvider(404,async calls=>{
  // Too little of the attempt is left for Flash, so the attempt fails with a Pro receipt.
  const first=synthesis(5000);
@@ -54,7 +55,7 @@ test('a withdrawn history block stays out of the Flash retry and calculated fact
  await withProvider(429,async()=>{
    let reads=0;
    const provider=new m.CodeDestinyProvider(env,{}, {historyReader:async()=>{reads++;return !payloads.length?{block:'SELF-HISTORY-CONTEXT',facts:[]}:null;}},
-     240000,m.tunaChapterModel(env,snapshot,chapter),m.tunaReasoningTask(snapshot,chapter));
+     240000,'gemini-2.5-pro','tuna-synthesis');
    await provider.generate({...request,calculatedData:{fact:'ORIGINAL-CALCULATED-FACT'}});
    assert.equal(reads,4);
  },body=>payloads.push(String(body)));

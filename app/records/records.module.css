@@ -27,8 +27,8 @@
 .recordArt { width: 76px; height: 100px; object-fit: cover; border-radius: var(--cd-r-sm); background: var(--cd-surface); }
 .recordSymbol { display: grid; place-items: center; width: 76px; height: 100px; border: 1px solid var(--cd-yehwa-line); border-radius: var(--cd-r-sm); color: var(--cd-accent); background: var(--cd-surface); }
 .recordBody { min-width: 0; }
-.recordBody .kakaoAction { margin: 4px 0 0; max-width: 100%; overflow-wrap: anywhere; }
-.recordBody .kakaoAction > button { justify-self: end; width: auto; color: var(--record-ink, currentColor); font-size: .9375rem; }
+.recordBody .kakaoAction { margin: 10px 0 0; max-width: 100%; overflow-wrap: anywhere; }
+.recordBody .kakaoAction > button { justify-self: end; min-height: 44px; width: auto; padding: 8px 16px; border-radius: 999px; font-size: .9375rem; }
 .kakaoOutcome { position: sticky; top: 12px; z-index: 2; padding: 12px; border-radius: 12px; background: var(--record-ink, #332d28); color: var(--record-paper, #fff); }
 .recordMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: .8125rem; color: var(--record-muted, var(--cd-text-muted)); line-height: 1.7; }
 .recordMeta strong { font-weight: 600; color: var(--cd-accent); }

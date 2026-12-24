@@ -33,3 +33,35 @@
 .saved { padding-left:20px; }
 .saved li { margin:16px 0; }
 .localImage { display:block; width:100%; max-width:440px; height:auto; margin:16px auto; border:1px solid #ddc8ba; box-shadow:0 8px 24px #70445114; }
+/* Yeongnyangi night edition (2026-12-24): the card sits on the dark reader, so it owns its colours and form styles instead of inheriting the host's light-on-dark labels on a cream card. The doubled class outranks the host's .page form rules. */
+.root.root[data-public-insight="yeongnyangi"] { --ink:var(--yn-ivory,#f3eee5); --soft:var(--yn-muted,#bac9da); --gold:var(--yn-gold,#e5c58e); --deep:var(--yn-deep,#0b1220); --edge:color-mix(in srgb,var(--gold) 28%,var(--yn-line,#52677e)); color-scheme:dark; color:var(--ink); background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 60%),linear-gradient(180deg,var(--yn-surface,#18263a),var(--yn-night,#101b2c)); border:1px solid var(--edge); border-radius:20px; padding:18px 22px; box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gold) 16%,transparent),0 18px 40px #02060f40; line-height:1.75; }
+.root.root[data-public-insight="yeongnyangi"] summary { list-style:none; color:var(--ink); font-size:1.05rem; letter-spacing:-.01em; }
+.root.root[data-public-insight="yeongnyangi"] summary::-webkit-details-marker { display:none; }
+.root.root[data-public-insight="yeongnyangi"] > summary svg { margin-left:auto; color:var(--gold); }
+.root.root[data-public-insight="yeongnyangi"][open] > summary { padding-bottom:14px; margin-bottom:6px; border-bottom:1px solid color-mix(in srgb,var(--gold) 18%,transparent); }
+.root.root[data-public-insight="yeongnyangi"] .summaryArt { box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent); }
+.root.root[data-public-insight="yeongnyangi"] p { margin:12px 0 0; color:var(--ink); }
+.root.root[data-public-insight="yeongnyangi"] :is(p,label,summary,.hint,li) { word-break:keep-all; overflow-wrap:anywhere; }
+.root.root[data-public-insight="yeongnyangi"] .hint { display:block; margin-top:8px; color:var(--soft); font-size:14px; line-height:1.7; }
+.root.root[data-public-insight="yeongnyangi"] label { display:block; margin:22px 0 8px; color:var(--ink); font-size:15px; font-weight:650; line-height:1.6; }
+.root.root[data-public-insight="yeongnyangi"] :is(select,textarea,input[type=text]) { display:block; width:100%; min-height:48px; margin:0; padding:12px 14px; border:1px solid var(--yn-line,#52677e); border-radius:12px; background-color:var(--deep); color:var(--ink); font-size:16px; transition:border-color .18s ease; }
+.root.root[data-public-insight="yeongnyangi"] select { appearance:none; padding-right:44px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e5c58e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; cursor:pointer; }
+.root.root[data-public-insight="yeongnyangi"] :is(select,textarea,input[type=text]):is(:hover,:focus) { border-color:var(--gold); }
+.root.root[data-public-insight="yeongnyangi"] :is(select,textarea):disabled { opacity:.7; cursor:not-allowed; }
+.root.root[data-public-insight="yeongnyangi"] .preview { margin:24px 0 0; padding:22px 22px 18px; border-radius:14px; background:linear-gradient(180deg,#f8f2e7,#f0e6d4); color:#2b2232; box-shadow:0 10px 28px #02060f55,inset 0 0 0 1px #d8c4a2; }
+.root.root[data-public-insight="yeongnyangi"] .preview figcaption { color:#7a5a24; font-size:12px; font-weight:650; letter-spacing:.12em; }
+.root.root[data-public-insight="yeongnyangi"] .preview blockquote { margin:14px 0 0; color:#2b2232; font-size:clamp(20px,4.6vw,26px); line-height:1.65; word-break:keep-all; }
+.root.root[data-public-insight="yeongnyangi"] .preview .hint { margin-top:14px; padding-top:12px; border-top:1px solid #d8c4a2; color:#6a5646; font-size:13px; }
+.root.root[data-public-insight="yeongnyangi"] .consent { display:flex; align-items:flex-start; gap:12px; margin:18px 0 0; padding:14px 16px; border:1px solid var(--yn-line,#52677e); border-radius:12px; background:color-mix(in srgb,var(--deep) 70%,transparent); font-weight:500; cursor:pointer; transition:border-color .18s ease; }
+.root.root[data-public-insight="yeongnyangi"] .consent:has(input:checked) { border-color:var(--gold); }
+.root.root[data-public-insight="yeongnyangi"] input[type=checkbox] { appearance:none; flex:none; display:grid; place-content:center; width:20px; height:20px; margin:3px 0 0; border:1.5px solid var(--gold); border-radius:6px; background:transparent; cursor:pointer; }
+.root.root[data-public-insight="yeongnyangi"] input[type=checkbox]:checked { background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230b1220' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat; }
+.root.root[data-public-insight="yeongnyangi"] input[type=checkbox]:disabled { opacity:.6; cursor:not-allowed; }
+@media (forced-colors:active) { .root.root[data-public-insight="yeongnyangi"] input[type=checkbox] { appearance:auto; } }
+.root.root[data-public-insight="yeongnyangi"] button { min-height:48px; padding:12px 18px; border:1px solid var(--yn-line,#52677e); border-radius:12px; background:transparent; color:var(--ink); font-weight:650; }
+.root.root[data-public-insight="yeongnyangi"] button.primary { display:flex; width:100%; justify-content:center; margin:14px 0 0; border-color:var(--gold); background:var(--gold); color:var(--deep); }
+.root.root.root[data-public-insight="yeongnyangi"] button.primary:hover:not(:disabled) { background:var(--yn-gold-hover,#f4d9ab); transform:none; }
+.root.root[data-public-insight="yeongnyangi"] button:disabled { opacity:1; border-color:var(--yn-line,#52677e); background:var(--yn-raised,#23344b); color:var(--soft); }
+.root.root[data-public-insight="yeongnyangi"] > button { margin:12px 8px 0 0; }
+.root.root[data-public-insight="yeongnyangi"] :is(button,a,input,textarea,select,summary):focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+@media (max-width:560px) { .root.root[data-public-insight="yeongnyangi"] { padding:16px; border-radius:18px; } .root.root[data-public-insight="yeongnyangi"] .preview { padding:18px 16px 14px; } }
