@@ -6,6 +6,7 @@ import { scopedModel } from './db-scope-connection.js';
 const schema = new mongoose.Schema({
   _id: String,
   userId: String,
+  recipientHash: String,
   source: String,
   recordId: String,
   status: { type: String, enum: ['pending', 'sending', 'sent', 'failed'], default: 'pending' },

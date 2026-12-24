@@ -11,6 +11,7 @@ import styles from './records.module.css';
 import { isCompleteRecord } from '@/lib/records/saved-record-next.mjs';
 import DeliveryProgress from './DeliveryProgress';
 import RecordsBenefits from './RecordsBenefits';
+import KakaoSendToMe, { useKakaoMemo } from '../components/KakaoSendToMe';
 import { reviewWriteHref } from '@/app/components/review/review-ui';
 import AccountStateCard, { accountLoginHref } from '@/app/components/account/AccountStateCard';
 
@@ -20,6 +21,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   const auth = useAuthStore(), locale = useLocale(), c = recordsCopy(locale);
   const userKey = String(auth.user?.id || auth.user?.userId || auth.user?._id || auth.user?.uid || '').trim();
   const [stage, setStage] = useState('all');
+  const kakao = useKakaoMemo(paymentSurface === 'web' && locale === 'ko' && auth.authReady);
   const [search, setSearch] = useState(''), [group, setGroup] = useState('all');
   const dateFormat = useMemo(() => new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Seoul' }), [locale]);
   const [draft, setDraft] = useState('');
@@ -41,7 +43,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
     setStage(locale === 'ko' && paymentSurface === 'web' && ['active','done','check'].includes(saved.stage || '') ? saved.stage! : 'all');
     setDraft(saved.search || '');
     const params = new URLSearchParams(window.location.search), only = params.get('source') === 'yeongnyangi' ? 'yeongnyangi' : '';
-    params.delete('source'); setAllHref(`/records/${params.toString() ? `?${params}` : ''}`); setSourceFilter(only);
+    params.delete('source'); params.delete('kakaoSend'); setAllHref(`/records/${params.toString() ? `?${params}` : ''}`); setSourceFilter(only);
     setSearch(saved.search || ''); setGroup(!only && ['all','report','chat','chart'].includes(saved.group || '') ? saved.group! : 'all');
     restore.current = { y: Math.max(0, Number(saved.y) || 0), pages: Math.max(1, Number(saved.pages) || 1) };
     pages.current = 0; setReadyUser(userKey);
@@ -139,6 +141,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
   // 첫 조회가 실패해 보여 줄 기록이 하나도 없으면 검색·필터도 쓸 데가 없다 — 오류 카드 한 장만 남긴다.
   const bareError = Boolean(error) && !items.length && !failures.length && !search && group === 'all';
   return <RecordFrame title={c.title} lead={c.lead} paymentSurface={paymentSurface}>
+    {kakao.outcome && <p role="status" className={styles.kakaoOutcome}>{kakao.outcome}</p>}
     {sourceFilter === 'yeongnyangi' && <section className={styles.sourceBanner} aria-label={c.onlyYeongnyangi}>
       <p>{c.onlyYeongnyangi} <a href={allHref}>{c.showAll}</a></p>
       {/* 주문번호 찾기는 따로 된 주소가 없다 — 영냥이 고객센터(FAQ)에서 멈춘 결제 상담 찾기·주문번호 열기를 함께 안내한다. */}
@@ -179,6 +182,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
                 <a className={styles.recordOpen} href={item.href}>{['completed', 'conversation', 'saved'].includes(item.status) ? c.open : c.result}<ArrowUpRight size={16} aria-hidden /></a>
               </div>
             </div>
+            {kakao.state?.memo && item.source !== 'saju-bundle' && isCompleteRecord(item) && <KakaoSendToMe key={userKey} className={styles.kakaoAction} availability={kakao.state} source={item.source} id={item.id} />}
           </div>
         </article>;
       })}</div>

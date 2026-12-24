@@ -31,20 +31,23 @@ beforeAll(async () => {
   ({ handleKakaoDeliveryRoutes: route } = await import('../../worker/routes/kakao-delivery.js'));
 });
 beforeEach(() => { tables.handoff.clear(); tables.notice.clear(); jest.clearAllMocks(); });
-const ON = { KAKAO_CHATBOT_SKILL: 'true', KAKAO_CHANNEL_ADMIN_KEY: 'admin-key' };
+const ON = { KAKAO_CHATBOT_SKILL: 'true', KAKAO_CHATBOT_SKILL_SECRET: 'skill-key' };
 const post = (path, body, headers = {}) => new Request(`https://api.example/api/kakao-delivery${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
-const skill = (env, body, auth = 'KakaoAK admin-key') => route(post('/skill', body, auth ? { Authorization: auth } : {}), env);
+const skill = (env, body, auth = 'Bearer skill-key') => route(post('/skill', body, auth ? { Authorization: auth } : {}), env);
 
 test('스킬은 기본 꺼짐이고, 켜져도 헤더 값이 없거나 틀리면 거부한다', async () => {
   expect((await skill({ KAKAO_CHANNEL_ADMIN_KEY: 'admin-key' }, {})).status).toBe(404);
   expect((await skill({ KAKAO_CHATBOT_SKILL: 'true' }, {})).status).toBe(503);
   expect((await skill(ON, {}, '')).status).toBe(401);
+  expect((await skill(ON, {}, 'KakaoAK admin-key')).status).toBe(401);
   expect((await skill(ON, {}, 'KakaoAK wrong-key')).status).toBe(401);
   expect(tables.handoff.size).toBe(0);
 });
 
 test('네 갈래는 개인 내용 없는 안내와 일회용 링크로 답하고 채팅 사용자를 저장하지 않는다', async () => {
-  const want = { '상담 시작': '/yeongnyangi/', '내 답변': '/records/', '결제 확인': '/records/', '문의': '/contact/' };
+  const want = { '상담 시작': '/yeongnyangi/fortune/?flow=question&oneQuestion=1', '내 답변': '/records/', '결제 확인': '/records/', '문의': '/contact/' };
+  expect(lib.channelIntent('한 질문 상담하기')).toBe('start');
+  expect(lib.channelIntent('내 상담 이어보기')).toBe('answers');
   for (const [utterance, href] of Object.entries(want)) {
     const response = await skill(ON, { userRequest: { utterance, user: { id: 'bot-user-9', properties: { plusfriendUserKey: 'pf-9' } } } });
     expect(response.status).toBe(200);
@@ -90,6 +93,7 @@ test('완료 알림은 신청한 주문에만, 여러 번 불려도 한 통만 �
   const send = jest.fn(async () => true);
   expect(await lib.dispatchCompletionNotice({}, { source: 'fusion', recordId: 'none' }, { send })).toBe('none');
   await lib.requestCompletionNotice({}, 'user-1', 'fusion', 'a');
+  expect(readRecord).toHaveBeenCalledWith('user-1', 'fusion', 'a', {});
   await lib.requestCompletionNotice({}, 'user-1', 'fusion', 'a');
   expect(tables.notice.size).toBe(1);
   expect(await lib.dispatchCompletionNotice({}, { source: 'fusion', recordId: 'a' }, { send })).toBe('sent');

@@ -4731,6 +4731,10 @@ async function handleTalkMemoCallback({ request, env, provider, code, stateRaw, 
   const back = (outcome) => buildTalkMemoReturn(frontendBase, nextPath, outcome);
   const userId = String(statePayload.phoneConsentUserId || "");
   if (provider !== "kakao" || !mongoose.Types.ObjectId.isValid(userId) || !kakaoDeliveryOn(env, "KAKAO_MEMO_SEND")) return back("failed");
+  // 동의 화면에 머무는 동안 로그아웃했거나 다른 계정으로 바뀌었다면 발송하지 않는다.
+  const current = await resolvePaidRouteAuth(request, env).catch(() => null);
+  if (!current?.userId) return back("login");
+  if (String(current.userId) !== userId) return back("account_mismatch");
   let accessToken = "";
   let socialProfile = null;
   try {
