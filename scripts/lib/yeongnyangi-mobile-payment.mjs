@@ -827,7 +827,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
       }
       if(scenario==='generation-interrupted'){
        await waitFixture(()=>f.row.state==='GENERATING');assert.equal(f.row.chapters.length,1);
-       await f.page.goto(base+'/yeongnyangi/library/');f.state.holdGeneration=false;f.row.state='PAID';
+       // The old library URL replaces itself with /records/ after load; finish that move first,
+       // or WebKit interrupts the next goto with the late redirect.
+       await f.page.goto(base+'/yeongnyangi/library/');await f.page.waitForURL(url=>url.pathname==='/records/');
+       f.state.holdGeneration=false;f.row.state='PAID';
        await f.page.goto(base+resultPath(f.row.id));await f.page.getByRole('heading',{name:`${f.row.product.name} · ${f.row.product.fishName}`,exact:true}).waitFor();
       }
       if(scenario==='activate-503')assert.ok(f.state.activates>=2,'Activation failure must recover without another payment');
