@@ -286,10 +286,10 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
   {(row || error) && <header className={row?.state==='COMPLETED' && row.chapters.length ? styles.bookCover : undefined}>
    <h1>{row?(locale==='ko'?`${row.product.name} · ${row.product.fishName}`:`${localizedSystem(row.product.readingKind==='single'?row.product.domain:'fusion',locale)} · ${localizedTier(row.product.fishId,locale)}`):stateCopy.result}</h1>
    {row?.state==='COMPLETED' && row.paid && row.chapters.length>0 && <>
-    {row.completedAt && !Number.isNaN(Date.parse(row.completedAt)) && <time dateTime={row.completedAt}>{new Date(row.completedAt).toLocaleDateString(locale)}</time>}
-    {row.consultation?.relationship?.participants?.self && <p>{row.consultation.relationship.participants.self}</p>}
-    {row.consultation?.question && <p>{row.consultation.question}</p>}
-    {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={styles.primaryAction} href={`#chapter-${row.manifest[0].id}`} suppressHydrationWarning data-cd-copy="yn.reading.open">첫 장 읽기</a>}</>}
+    {row.completedAt && !Number.isNaN(Date.parse(row.completedAt)) && <time className={styles.coverDate} dateTime={row.completedAt}>{new Date(row.completedAt).toLocaleDateString(locale)}</time>}
+    {row.consultation?.relationship?.participants?.self && <p className={styles.coverMeta}>{row.consultation.relationship.participants.self}</p>}
+    {row.consultation?.question && <p className={styles.coverQuestion}>{row.consultation.question}</p>}
+    {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={`${styles.primaryAction} ${styles.coverAction}`} href={`#chapter-${row.manifest[0].id}`} suppressHydrationWarning data-cd-copy="yn.reading.open">첫 장 읽기</a>}</>}
   </header>}
   {/* While the paid reading is being written the waiting card leads; the order number moves below it (2026-12-06). */}
   {row&&row.state!=='COMPLETED'&&!(row.paid&&loading)&&<OrderReference id={row.id} locale={row.locale}/>}

@@ -811,6 +811,19 @@ describe('4판 (흑월 직접 상담)', () => {
     expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('장면 배정');
   });
 
+  // 2026-12-24 실호출 2회차: 장면은 흩어졌지만 '지금 할 일'은 책상·탁자·서랍 14회, 거실 4회에 몰렸다.
+  test('4판 프롬프트는 지금 할 일 장소를 장면과 다른 안 쓴 곳으로 정하고, 앞 장에서 두 번 넘게 나온 자리·물건을 금지한다', () => {
+    const a = v4a(), money = v4Key('money');
+    const prev = ['은행', '마트', '시장'].map((place, i) => ({ key: `month-${i + 3}`, title: '', content: '', scene: `${i + 3}월 ${i + 2}일 아침, 공원에서 걸어요.`,
+      strategyPlan: { doNow: `${i + 3}월 초, ${place} 옆 책상에 앉아 수첩에 ${['영수증', '명세서', '계약서'][i]}를 적어 둔다.` } }));
+    const p = R.heukwolV3Prompt(a, money, QUESTION, prev, '', { version: 4 });
+    const scene = p.match(/장소는 '([^']+)'/u)[1], act = p.match(/지금 할 일'의 장소 배정\(고정\): '([^']+)'/u)[1];
+    expect(['편의점', '식탁']).toContain(act);
+    expect(act).not.toBe(scene);
+    expect(p).toMatch(/여러 번 나온 장소·물건\(이 장에서는 쓰지 말 것\): \[[^\]]*"책상"[^\]]*"수첩"/u);
+    expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('장소 배정');
+  });
+
   // 3판 앵커의 구간 끝은 다음 구간의 첫날이라 "음력 4월(6월 1일~6월 5일)"이 근거 이름·화면 달력(~4일)과 하루 어긋났고, '유월(流月)'은 6월로 읽혔다.
   test('4판 월 장은 음력 구간과 숨 돌릴 때를 그날까지로 적어 근거 이름과 맞추고, 유월이라는 말을 쓰지 않는다', async () => {
     const a = v4a(), month3 = v4Key('month-3'), g = goodFor(a, month3);
