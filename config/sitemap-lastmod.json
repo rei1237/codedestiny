@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "2eccfe0706386a8a",
+      "signature": "347534f103474bd2",
       "lastmod": "2026-12-24"
     },
     "/about/": {
@@ -71,7 +71,7 @@
       "lastmod": "2026-12-17"
     },
     "/destiny-compass/": {
-      "signature": "da0a91edbf9ff967",
+      "signature": "896f8dd6480f6b14",
       "lastmod": "2026-12-24"
     },
     "/disclaimer/": {
@@ -595,7 +595,7 @@
       "lastmod": "2026-12-17"
     },
     "/en/yeongnyangi/": {
-      "signature": "f33df18a9eca9e78",
+      "signature": "fbb57bb4530a4f88",
       "lastmod": "2026-12-24"
     },
     "/en/ziwei/": {
@@ -611,7 +611,7 @@
       "lastmod": "2026-12-24"
     },
     "/fortune-tea-house/": {
-      "signature": "2f372cb78755c627",
+      "signature": "8f75b7aaaf5adb9a",
       "lastmod": "2026-12-24"
     },
     "/fortune/": {
@@ -1095,7 +1095,7 @@
       "lastmod": "2026-12-24"
     },
     "/ggulggul/services/": {
-      "signature": "67529a83fcfde134",
+      "signature": "5373ad9434f99a7b",
       "lastmod": "2026-12-24"
     },
     "/guides/": {
@@ -1111,7 +1111,7 @@
       "lastmod": "2026-12-18"
     },
     "/heukwol/": {
-      "signature": "f1eb2e6a46907ad4",
+      "signature": "64dd981458239a4a",
       "lastmod": "2026-12-24"
     },
     "/human-design/guide/": {
@@ -1675,7 +1675,7 @@
       "lastmod": "2026-12-17"
     },
     "/ja/yeongnyangi/": {
-      "signature": "f33df18a9eca9e78",
+      "signature": "fbb57bb4530a4f88",
       "lastmod": "2026-12-24"
     },
     "/ja/ziwei/": {
@@ -1687,11 +1687,11 @@
       "lastmod": "2026-12-24"
     },
     "/life-book-ai/": {
-      "signature": "702c5bd960958d45",
+      "signature": "0e9e8ad782231ebd",
       "lastmod": "2026-12-24"
     },
     "/love-secret-ai/": {
-      "signature": "f6cd176044c3a41f",
+      "signature": "1080fa30d6c19d50",
       "lastmod": "2026-12-24"
     },
     "/love/": {
@@ -1703,7 +1703,7 @@
       "lastmod": "2026-12-24"
     },
     "/master-love-codex/": {
-      "signature": "7585c27420ae83ea",
+      "signature": "c34501a274cd4fae",
       "lastmod": "2026-12-24"
     },
     "/mayan-calendar/guide/": {
@@ -1831,15 +1831,15 @@
       "lastmod": "2026-12-17"
     },
     "/naming-ai/": {
-      "signature": "6633c9fa6272eb70",
+      "signature": "8cc4ca763357cfed",
       "lastmod": "2026-12-24"
     },
     "/neo-operation-room/": {
-      "signature": "41eca968ebe483b9",
+      "signature": "1540c5076eb8d27d",
       "lastmod": "2026-12-24"
     },
     "/new-year-ai-consultation/": {
-      "signature": "95ed99818245aac4",
+      "signature": "34e2efc1a1d7270e",
       "lastmod": "2026-12-24"
     },
     "/oracle/geomancy/": {
@@ -2575,7 +2575,7 @@
       "lastmod": "2026-12-17"
     },
     "/today/": {
-      "signature": "622c72cadfc95376",
+      "signature": "06c0685fd94a0990",
       "lastmod": "2026-12-24"
     },
     "/vedic-ai/": {
@@ -2599,7 +2599,7 @@
       "lastmod": "2026-12-23"
     },
     "/yeongnyangi/": {
-      "signature": "eb835f5e666651e1",
+      "signature": "1b8d7299d697cf3a",
       "lastmod": "2026-12-24"
     },
     "/yeongnyangi/1000-won-fortune/": {
@@ -2607,7 +2607,7 @@
       "lastmod": "2026-12-24"
     },
     "/yeongnyangi/faq/": {
-      "signature": "2b1069c63b3c4b9b",
+      "signature": "315f032de7b2b8a3",
       "lastmod": "2026-12-24"
     },
     "/zh-tw/": {
@@ -3079,7 +3079,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh-tw/yeongnyangi/": {
-      "signature": "f33df18a9eca9e78",
+      "signature": "fbb57bb4530a4f88",
       "lastmod": "2026-12-24"
     },
     "/zh-tw/ziwei/": {
@@ -3587,7 +3587,7 @@
       "lastmod": "2026-12-17"
     },
     "/zh/yeongnyangi/": {
-      "signature": "f33df18a9eca9e78",
+      "signature": "fbb57bb4530a4f88",
       "lastmod": "2026-12-24"
     },
     "/zh/ziwei/": {
