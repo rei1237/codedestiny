@@ -820,6 +820,7 @@ describe('4판 (흑월 직접 상담)', () => {
     const scene = p.match(/장소는 '([^']+)'/u)[1], act = p.match(/지금 할 일'의 장소 배정\(고정\): '([^']+)'/u)[1];
     expect(['편의점', '식탁']).toContain(act);
     expect(act).not.toBe(scene);
+    expect(p).not.toContain('들른 길에'); // 3회차 실호출: 지시문 문구를 12장이 그대로 옮겼다
     expect(p).toMatch(/여러 번 나온 장소·물건\(이 장에서는 쓰지 말 것\): \[[^\]]*"책상"[^\]]*"수첩"/u);
     expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('장소 배정');
   });

@@ -572,7 +572,8 @@ const V4_SCENE_SLOTS = Object.freeze(['아침', '점심', '오후', '저녁', '�
 const V4_ACTION_WHEN = Object.freeze(['내일 아침', '이번 주말 오전', '점심시간', '퇴근길', '다음 통화를 끊은 직후', '월요일 아침', '수요일 저녁', '다음 약속 전날']);
 const V4_MONTH_WHEN = Object.freeze(['첫 주', '초', '둘째 주', '경계일 전날', '중순']);
 // 4판 '지금 할 일' 자리(2026-12-24 실호출 2회차: 장면은 28곳으로 흩어졌으나 doNow 는 책상·탁자·테이블·서랍 14회, 거실 4회, 메모장·수첩 14회).
-const V4_ACTION_SPOTS = Object.freeze(['책상', '탁자', '테이블', '서랍', '소파', '침대', '메모장', '수첩', '공책', '다이어리', '달력', '형광펜']);
+// 3회차: 장소는 27곳으로 흩어졌으나 지시문의 '들른 길에'를 12장이 그대로 옮기고 수첩 대신 영수증 뒷면이 4회 → 옮겨 쓸 문구를 주지 않는다.
+const V4_ACTION_SPOTS = Object.freeze(['책상', '탁자', '테이블', '서랍', '소파', '침대', '메모장', '수첩', '공책', '다이어리', '달력', '형광펜', '영수증', '가방']);
 const actionSpots = s => [...heukwolScenePlaces(s), ...V4_ACTION_SPOTS.filter(w => String(s || '').includes(w))];
 const eojeols = s => String(s || '').split(/\s+/u).map(w => w.replace(/[.,!?'"“”‘’·]+$/u, '')).filter(Boolean);
 /** 쓰임이 가장 적은 후보. 동률은 장 번호만큼 돌려 고른다(같은 순서로 몰리지 않게). */
@@ -616,7 +617,7 @@ export function heukwolV4SceneAssignment(chapter, anchor, previous = [], questio
   const bannedWords = [...words].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
   return [`이 장의 장면 배정(고정): 장소는 '${place}', 시간대는 '${slot}'. 날짜를 밝힌다면 '${day}일'로 쓰세요(${chapter.month ? `${chapter.month}월 ${day}일` : '앞 장과 다른 날'}).`,
     `이 장 '지금 할 일'의 시점 말: '${when}'. 이 말로 첫 문장을 여세요. 앞 장과 다른 물건·다른 동작으로 이 장 영역의 일을 하게 하세요.`,
-    `이 장 '지금 할 일'의 장소 배정(고정): '${actPlace}'. 책상·탁자 앞이 아니라 '${actPlace}'에서 하거나 그곳에 들른 길에 하는 행동으로 쓰세요.`,
+    `이 장 '지금 할 일'의 장소 배정(고정): '${actPlace}'. 책상·탁자 앞이 아니라 '${actPlace}'에 어울리는 행동으로 쓰되, 장소를 붙이는 말은 앞 장과 다르게 고르세요.`,
     bannedSpots.length ? `앞 장 '지금 할 일'에 여러 번 나온 장소·물건(이 장에서는 쓰지 말 것): ${JSON.stringify(bannedSpots)}` : '',
     bannedOpen.length ? `앞 장 '지금 할 일'에서 되풀이된 첫머리(쓰지 말 것): ${JSON.stringify(bannedOpen)}` : '',
     bannedWords.length ? `앞 장 '지금 할 일'에 자주 나온 말(이 장에서는 피할 것): ${JSON.stringify(bannedWords)}` : ''].filter(Boolean).join('\n');
