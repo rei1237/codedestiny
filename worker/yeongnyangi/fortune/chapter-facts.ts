@@ -223,6 +223,9 @@ export function selectChapterFacts(context:DomainContext,chapter:ChapterSpec,top
 // 2026-12-03 질문 계층 계약(question-tier.ts)의 장만 명리 판단 패킷을 받는다. 계약이 없는 저장 장은 이전과 같다.
 function withSajuJudgement(context:DomainContext,chapter:ChapterSpec,facts:DomainContext['facts'],premium:boolean):DomainContext['facts']{
  if(context.domain!=='saju'||chapter.questionTier?.version!==QUESTION_TIER_VERSION||facts.some(f=>f.label==='sajuJudgement'))return facts;
- const judgement=buildSajuJudgement(context,{premium,today:chapter.questionTier.asOf});
+ // 2026-12-25 참치 토큰: monthRows 고정이 있는 새 주문만 24개월 월별 합충 행(약 7.5k자)을 월운을 고른 장(월별 작전 등)에 싣는다.
+ // 다른 장도 월 판정(luck.months)은 그대로 받는다. 고정이 없는 저장 주문은 이전 입력과 같다.
+ const monthInteractions=chapter.questionTier.monthRows!=='chosen'||facts.some(f=>f.label==='monthlyLuck');
+ const judgement=buildSajuJudgement(context,{premium,today:chapter.questionTier.asOf,monthInteractions});
  return judgement?[...facts,{id:'saju.judgement',label:'sajuJudgement',value:explanationFacts(judgement)} as DomainContext['facts'][number]]:facts;
 }

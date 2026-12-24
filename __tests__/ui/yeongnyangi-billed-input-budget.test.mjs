@@ -31,6 +31,7 @@ const bundle=await build({stdin:{contents:[
   "export {prepareFortune,drawTarotSpread,snapshotAnalysis} from './worker/yeongnyangi/service';",
   "export {StructuredChapterProvider,INPUT_LIMIT_SHRINK} from './worker/yeongnyangi/providers/chapter';",
   "export * from './worker/yeongnyangi/providers/input-budget';",
+  "export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';",
   "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
   "export {CHAPTER_DELIVERY_VERSION} from './worker/yeongnyangi/chapter-delivery-contract.js';",
  ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
@@ -210,4 +211,26 @@ test('an order without the pin and no refusal sends exactly the earlier input',a
  if(process.env.BUDGET_PRINT==='1')console.log('UNPINNED_HASH '+hash);
  // Measured with providers/chapter.ts of origin/main 1b73d0ec38 (before 2-6d) on the same fixed clock and random values.
  assert.equal(hash,'09cd0b3f0011e456');
+});
+
+test('a pinned tuna order sends the month clash rows only to chapters that chose monthly luck (2026-12-25)',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-18T03:00:00Z')});
+ const question='앞으로 5년 일의 흐름과 이직 시기가 궁금해요';
+ const pinned=await prepare(env,'saju_tuna','ask',question);
+ assert.ok(pinned.snapshot.manifest.every(ch=>ch.questionTier?.monthRows==='chosen'));
+ const unpinned=await prepare(unpinnedFlags,'saju_tuna','ask',question);
+ assert.ok(unpinned.snapshot.manifest.every(ch=>ch.questionTier?.monthRows===undefined),'an order without the pin keeps every row');
+ const mackerel=await prepare(env,'saju_mackerel','ask',question);
+ assert.ok(mackerel.snapshot.manifest.every(ch=>ch.questionTier?.monthRows===undefined),'other tiers are unchanged');
+ const ctx=pinned.snapshot.analysis.contexts.saju;
+ const seen={kept:0,dropped:0};
+ for(const chapter of pinned.snapshot.manifest){
+  const facts=m.selectChapterFacts(ctx,chapter,pinned.snapshot.analysis.topicId,pinned.snapshot.answerVoice);
+  const judgement=JSON.stringify(facts.find(f=>f.label==='sajuJudgement')?.value||null);
+  if(judgement==='null')continue;
+  const month=/"layer":"month"/.test(judgement);
+  assert.equal(month,facts.some(f=>f.label==='monthlyLuck'),chapter.id);
+  seen[month?'kept':'dropped']++;
+ }
+ assert.ok(seen.kept>0&&seen.dropped>0,JSON.stringify(seen));
 });

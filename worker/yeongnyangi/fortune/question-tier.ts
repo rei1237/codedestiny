@@ -43,9 +43,10 @@ const LENGTH='질문 계층 항목을 빠짐없이 다루면 목표 분량이 �
 export const questionTierFloor=(target:readonly number[]|undefined)=>Math.floor((target?.[0]||0)*QUESTION_TIER_MINIMUM_RATIO);
 const JUDGEMENT='사주 근거는 sajuJudgement 의 판단(원국·궁위·패턴·합충·운)을 따르고, 근거를 말한 뒤 장면·판단·행동 순서로 풀며 전문 용어는 처음 한 번만 쉬운 말로 푼다. 신살만으로 결론을 내리지 않고, ‘~하는 것이 중요해요’ 같은 양식 문장을 되풀이하지 않는다.';
 
-type Options={domain:DomainId|'fusion';kindId?:string;asOf:string;enabled?:boolean};
+// monthRows (2026-12-25): new tuna orders under the billed input budget pin carry the month clash rows only where a chapter chose monthly luck (chapter-facts.ts).
+type Options={domain:DomainId|'fusion';kindId?:string;asOf:string;enabled?:boolean;monthRows?:boolean};
 /** 새 준비 전용. 플래그가 꺼져 있으면 rows 를 그대로 돌려준다. */
-export function withQuestionTier(rows:ChapterSpec[],tier:PackageId,{domain,kindId,asOf,enabled=QUESTION_TIER_V2_ENABLED}:Options):ChapterSpec[]{
+export function withQuestionTier(rows:ChapterSpec[],tier:PackageId,{domain,kindId,asOf,enabled=QUESTION_TIER_V2_ENABLED,monthRows=false}:Options):ChapterSpec[]{
  if(!enabled||!rows.length)return rows;
  const depth=QUESTION_TIER_DEPTH[tier];
  if(!depth)return rows;
@@ -53,7 +54,7 @@ export function withQuestionTier(rows:ChapterSpec[],tier:PackageId,{domain,kindI
  return assignBaseChapters(rows,domain,kindId).map((row,i)=>{
   const role=i===answerIndex?depth.answer:(row.key&&depth.roles[row.key])||(rows.length>1?REFER:'');
   const saju=row.systems?.includes('saju')||domain==='saju';
-  return {...row,questionTier:{version:QUESTION_TIER_VERSION,asOf,tier,layer:depth.layer},
+  return {...row,questionTier:{version:QUESTION_TIER_VERSION,asOf,tier,layer:depth.layer,...(monthRows&&tier==='tuna'?{monthRows:'chosen' as const}:{})},
    focus:[row.focus,role,saju?JUDGEMENT:'',LENGTH].filter(Boolean).join(' ')};
  });
 }

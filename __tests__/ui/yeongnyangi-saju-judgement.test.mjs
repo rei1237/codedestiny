@@ -117,3 +117,15 @@ test('규칙표는 16개 카테고리를 모두 덮고, 초점은 카테고리 �
  assert.ok(love.patterns.includes('P.gwansal-honjap'));
  assert.ok(love.interactions.every(id=>j.interactions.find(i=>i.id===id).palaces.includes('일주')));
 });
+
+test('월 합충 행만 끄면 월 판정(luck)과 다른 층은 그대로 남는다 (2026-12-25 참치 토큰)', async () => {
+ const ctx=await sample();
+ const full=buildSajuJudgement(ctx,{premium:true,today:TODAY});
+ const lean=buildSajuJudgement(ctx,{premium:true,today:TODAY,monthInteractions:false});
+ assert.ok(full.interactions.some(i=>i.layer==='month'));
+ assert.ok(!lean.interactions.some(i=>i.layer==='month'));
+ assert.deepEqual(lean.interactions,full.interactions.filter(i=>i.layer!=='month'));
+ assert.deepEqual(lean.luck,full.luck);
+ assert.deepEqual({...lean,interactions:null,shinsal:null},{...full,interactions:null,shinsal:null});
+ assert.ok(JSON.stringify(lean).length<JSON.stringify(full).length);
+});
