@@ -9,7 +9,42 @@ export const EVENT_MAX_PERCENT = 20;
 // Server-only. Add a SKU only after the maximum delivery cost, retries, taxes
 // and payment fees are verified. Price changes or overdue reviews close it.
 // [featureKey]: { priceKRW, minimumPayableKRW, evidence, validUntil: ISO timestamp }
-const APPROVED_FLOORS = Object.freeze({});
+// 2026-12-24 user approval (option A): floors from the conservative worst-case cost table in
+// docs/verification/honey-event-floor-economics-20261224.md. Review before validUntil, or sooner if model
+// tariffs, chapter counts or prices change.
+const FLOOR_EVIDENCE = 'docs/verification/honey-event-floor-economics-20261224.md (option A, approved 2026-12-24)';
+const FLOOR_VALID_UNTIL = '2027-03-31T23:59:59+09:00';
+const floor = (priceKRW, minimumPayableKRW) => Object.freeze({ priceKRW, minimumPayableKRW, evidence: FLOOR_EVIDENCE, validUntil: FLOOR_VALID_UNTIL });
+const APPROVED_FLOORS = Object.freeze({
+  'yeongnyangi-saju-mackerel': floor(10000, 8000),
+  'yeongnyangi-saju-salmon': floor(15000, 12740),
+  'yeongnyangi-saju-flounder': floor(20000, 17060),
+  'yeongnyangi-saju-tuna': floor(30000, 27120),
+  'yeongnyangi-ziwei-mackerel': floor(10000, 8000),
+  'yeongnyangi-ziwei-salmon': floor(15000, 12740),
+  'yeongnyangi-ziwei-flounder': floor(20000, 17060),
+  'yeongnyangi-ziwei-tuna': floor(30000, 27120),
+  'yeongnyangi-sukuyo-mackerel': floor(10000, 8000),
+  'yeongnyangi-sukuyo-salmon': floor(15000, 12740),
+  'yeongnyangi-sukuyo-flounder': floor(20000, 17060),
+  'yeongnyangi-sukuyo-tuna': floor(30000, 27120),
+  'yeongnyangi-vedic-mackerel': floor(10000, 8000),
+  'yeongnyangi-vedic-salmon': floor(15000, 12740),
+  'yeongnyangi-vedic-flounder': floor(20000, 17060),
+  'yeongnyangi-vedic-tuna': floor(30000, 27120),
+  'yeongnyangi-astrology-mackerel': floor(10000, 8000),
+  'yeongnyangi-astrology-salmon': floor(15000, 12740),
+  'yeongnyangi-astrology-flounder': floor(20000, 17060),
+  'yeongnyangi-astrology-tuna': floor(30000, 27120),
+  'yeongnyangi-tarot-mackerel': floor(10000, 8000),
+  'yeongnyangi-tarot-salmon': floor(15000, 12740),
+  'yeongnyangi-tarot-flounder': floor(20000, 17060),
+  'yeongnyangi-tarot-tuna': floor(30000, 27120),
+  'yeongnyangi-fusion-saju-ziwei': floor(50000, 40000),
+  'yeongnyangi-fusion-sukuyo-vedic': floor(50000, 40000),
+  'yeongnyangi-fusion-astrology-tarot': floor(50000, 40000),
+  'yeongnyangi-fusion-all': floor(70000, 56000),
+});
 
 function eventOffer(featureKey, floor, now) {
   const spec = FEATURE_KEY_PRICE_TABLE[featureKey];
