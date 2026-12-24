@@ -56,8 +56,8 @@ test('each illustrated guide connects a concrete question and three takeaways to
   }
 });
 
-test('six complementary guides keep their existing numbered illustrations',async()=>{
-  assert.deepEqual(Object.keys(readingComics).sort(),['cat','crystals','daily','faq','guide','honey']);
+test('seven complementary guides keep their existing numbered illustrations',async()=>{
+  assert.deepEqual(Object.keys(readingComics).sort(),['cat','crystals','daily','faq','guide','honey','kakao']);
   for(const [id,comic] of Object.entries(readingComics)){
     assert.ok(comic.title&&comic.summary,id);
     assert.equal(comic.panels.length,4,id);

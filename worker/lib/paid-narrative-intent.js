@@ -89,7 +89,7 @@ async function seedIntent(env, featureKey, body, userId) {
       const product = isConceptConsultEnabled(env) ? listConceptProducts().find(item => conceptFeatureKey(item.id) === featureKey) : null;
       if (!product) throw invalid("FEATURE_NOT_SUPPORTED");
       const { seedConceptConsult } = await import("../routes/concept-consult.js");
-      return seedConceptConsult(product, body);
+      return seedConceptConsult(product, body, { env });
     }
     case "dreamPsychoAnalysis": {
       const { seedDreamPsychoNarrative } = await import("../routes/dream.js");

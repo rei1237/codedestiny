@@ -110,6 +110,7 @@ function SendPanel({ source, id, className = '', availability, state, outcome = 
         ? `처음 한 번만 카카오톡 메시지 전송 동의가 필요해요. ${OPEN_RULE}`
         : `카카오로 가입하지 않았어도 받을 수 있어요. 다음 화면에서 로그인한 카카오톡으로 보내고, 계정은 연결하지 않아요. ${OPEN_RULE}`}</p>
       <button type="button" className={styles.send} disabled={busy} onClick={() => void send()}><KakaoMark />{busy ? '카카오톡으로 이동 중…' : '나에게 보내기'}</button>
+      <a className={styles.guide} href="/channel/#kakao-guide">받는 방법 그림으로 보기</a>
     </div>}
     {message && <p role="status" className={styles.notice}>{message}</p>}
   </section>;

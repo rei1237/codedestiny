@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import styles from './page.module.css';
 import KakaoChannelInvite from '../components/KakaoChannelInvite';
+import ReadingComic from '../components/webtoon/ReadingComic';
+import { readingComics } from '@/lib/brand/reading-comics.mjs';
 import { SIGN_PROFILES } from '@/lib/fortune/sign-profiles';
 import { oneQuestionProducts } from '@/worker/yeongnyangi/payments/catalog';
 import { ONE_QUESTION_HREF } from '@/lib/marketing/one-question-entry.mjs';
@@ -19,7 +21,12 @@ export default function ChannelPage() {
       <h2 id="channel-continue">카카오톡으로 받기</h2>
       <p>보관함에서 원하는 결과의 <strong>카카오톡으로 받기</strong>를 눌러 주세요. 내 카카오톡의 ‘나와의 채팅’에 다시 보는 링크가 도착해요.</p>
       <a className={styles.primary} href="/records/">내 상담 이어보기 <span aria-hidden="true">→</span></a>
-      <p className={styles.note}>카카오 계정이 연결된 저장 결과만 보낼 수 있어요. 상담 내용은 로그인한 뒤에만 보여요.</p>
+      <p className={styles.note}>카카오로 가입하지 않았어도 받을 수 있어요. 상담 내용은 로그인한 뒤에만 보여요.</p>
+    </section>
+    <section id="kakao-guide" aria-labelledby="kakao-guide-title" style={{ scrollMarginTop: '5rem', wordBreak: 'keep-all' }}>
+      <h2 id="kakao-guide-title">{readingComics.kakao.title}</h2>
+      <p>{readingComics.kakao.summary}</p>
+      <div style={{ maxWidth: '27rem', margin: '0 auto' }}><ReadingComic id="kakao" captions /></div>
     </section>
     {starter && <section className={styles.question}>
       <h2>먼저 연락할까, 조금 더 기다릴까?</h2>
