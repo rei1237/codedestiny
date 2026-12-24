@@ -55,10 +55,11 @@ function interactions(source:Row|undefined,layer:'natal'|'decade'|'year'|'month'
  return out;
 }
 
-export type SajuJudgementOptions={premium:boolean;today:string};
+// monthInteractions=false drops only the month-by-month clash/combine rows; the month verdicts in luck.months stay (2026-12-25).
+export type SajuJudgementOptions={premium:boolean;today:string;monthInteractions?:boolean};
 
 /** Deterministic judgement packet for one saju context. Returns null without a day pillar. */
-export function buildSajuJudgement(context:DomainContext,{premium,today}:SajuJudgementOptions):Row|null{
+export function buildSajuJudgement(context:DomainContext,{premium,today,monthInteractions=true}:SajuJudgementOptions):Row|null{
  if(context.domain!=='saju')return null;
  const fact=(label:string)=>context.facts.find(f=>f.label===label)?.value as any;
  const pillars=fact('pillars') as Row|undefined;
@@ -93,7 +94,7 @@ export function buildSajuJudgement(context:DomainContext,{premium,today}:SajuJud
   ...interactions(fact('natalInteractions'),'natal','',timeUnknown),
   ...(premium?[current,next].filter(Boolean).flatMap((c:Row)=>interactions(c.natalInteractions,'decade',`${c.startYear}-${c.endYear}`,timeUnknown)):[]),
   ...yearly.flatMap((r:Row)=>interactions(r.natalInteractions,'year',String(r.year),timeUnknown)),
-  ...monthly.flatMap((r:Row)=>interactions(r.natalInteractions,'month',`${r.start.year}-${String(r.start.month).padStart(2,'0')}`,timeUnknown)),
+  ...(monthInteractions?monthly:[]).flatMap((r:Row)=>interactions(r.natalInteractions,'month',`${r.start.year}-${String(r.start.month).padStart(2,'0')}`,timeUnknown)),
  ];
  // 운의 판정은 기존 luckJudgement를 그대로 쓴다. 대운 층은 프리미엄에서만 남는다(ask 패킷 마스킹과 같은 경계).
  const selected=context.facts.filter(f=>['yearlyLuck','monthlyLuck',...(premium?['majorLuck']:[])].includes(f.label));
