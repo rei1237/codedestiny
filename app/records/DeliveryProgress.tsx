@@ -49,12 +49,12 @@ export default function DeliveryProgress({ userId, quietError = false, summary =
     </a>;
   }
   if (!current.items.length && (!current.error || quietError)) return null;
-  return <section aria-labelledby="delivery-progress-title" className="mb-6 space-y-3 border-b border-[var(--cd-border)] pb-6">
-    <h2 id="delivery-progress-title" className="text-lg font-semibold">상담 진행 상태</h2>
-    <p className="text-sm leading-relaxed">생성 중인 상담은 화면을 닫아도 이어서 준비합니다. 완성된 결과는 이 보관함에서 확인할 수 있어요.</p>
+  return <section aria-labelledby="delivery-progress-title" className="mb-6 space-y-3 break-keep border-b border-[var(--cd-border)] pb-6">
+    <h2 id="delivery-progress-title" className="text-lg font-normal [font-family:var(--font-display)]">지금 준비 중인 상담</h2>
+    <p className="text-sm leading-relaxed">마스터가 풀이를 쓰는 동안 화면을 닫아도 괜찮아요. 다 쓰면 이 보관함에 그대로 담아 둘게요.</p>
     {current.error && !quietError && <p role="status" className="text-sm">진행 상태를 확인하지 못했어요. 잠시 후 다시 확인해 주세요.</p>}
     <ul className="space-y-4">{current.items.map(item => <li key={item.id} className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0"><strong>{item.serviceName}</strong><p className="text-sm">{item.status === 'completed' ? '결과가 준비되었어요.' : item.status === 'review_required' ? '결제 내역과 상담 상태를 확인하고 있어요. 다시 결제하지 않아도 됩니다.' : '상담 결과를 준비하고 있어요.'}</p></div>
+      <div className="min-w-0"><strong>{item.serviceName}</strong><p className="text-sm">{item.status === 'completed' ? '결과가 준비되었어요.' : item.status === 'review_required' ? '결제 내역과 상담 상태를 확인하고 있어요. 다시 결제하지 않아도 돼요.' : '마스터가 풀이를 쓰고 있어요.'}</p></div>
       <a className={recordPrimaryAction} onClick={() => { if (item.status === 'completed') viewed(item.id); }} href={item.status === 'review_required' ? '/points/history/' : item.href}>{item.status === 'completed' ? '결과 확인하기' : item.status === 'review_required' ? '결제 내역 확인하기' : '저장된 내용 확인하기'}</a>
     </li>)}</ul>
     <button className={recordQuietAction} type="button" onClick={() => setRevision(value => value + 1)}>진행 상태 새로고침</button>

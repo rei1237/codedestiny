@@ -328,3 +328,15 @@ describe('free retry before refund',()=>{
   expect(refunds).toBe(1);expect(rows.get('owner:'+id).metadata.retryable).toBeUndefined();
  });
 });
+test('the live router execution context is never read as the signed-in user (2026-12-24 prepare 500)',async()=>{
+ // worker/index.js 는 runAiRouteWithSecurity(..., handleHeukwolRoutes, ctx) 로 Workers ctx 를 세 번째 인자로 넘긴다.
+ // 그 ctx 를 복구용 인증으로 읽으면 userId 가 문자열 "undefined" 가 되어 Mongo CastError → 500 이 된다.
+ const ctx={waitUntil(){},passThroughOnException(){}};
+ const send=(path,body=input)=>handleHeukwolRoutes(new Request(`https://test.invalid/api/heukwol/${path}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),testEnv,ctx);
+ const prepared=await send('prepare');
+ expect(prepared.status).toBe(200);
+ expect((await prepared.json()).pricing).toBeTruthy();
+ const started=await(await send('start')).json();
+ expect(rows.has('owner:'+started.id)).toBe(true);
+ expect([...rows.keys()].some(k=>k.startsWith('undefined:'))).toBe(false);
+});

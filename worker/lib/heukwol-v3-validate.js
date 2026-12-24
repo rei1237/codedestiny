@@ -413,6 +413,12 @@ const STRATEGY_KEYS = ['doNow', 'avoid', 'stopSignal', 'goSignal'];
 const STRATEGY_LABELS = { doNow: '지금 할 일', avoid: '피할 선택', stopSignal: '멈출 신호', goSignal: '갈 신호' };
 export const flattenHeukwolStrategy = plan => STRATEGY_KEYS.filter(k => plan[k]).map(k => `${STRATEGY_LABELS[k]}: ${plan[k]}`).join('\n');
 const citeTokens = label => shortLabel(label).split(/[\s·]+/u).filter(t => t.length >= 2);
+// 까닭 단서: 단서 묶음 하나의 글자가 모두 본문에 있으면 말한 것으로 본다. 띄어쓰기·가운뎃점·괄호는 무시한다(인·사 해 = 인사해).
+const causeNorm = s => String(s || '').replace(/[\s·・()（）]/gu, '');
+export function heukwolCauseMentioned(content, cause) {
+  const text = causeNorm(content);
+  return (cause?.cueGroups || []).some(g => g.length && g.every(x => text.includes(causeNorm(x))));
+}
 export function heukwolEvidenceCited(item, content) {
   const tokens = citeTokens(item.label);
   if (!tokens.length) return false;
@@ -637,6 +643,12 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
       appendInterp(`${split.map(s => `${s.label}(${s.period || `${s.from}~${s.to}`})`).join('과 ')}은 ${ctx.version === 4 ? '별과 궁이 서로' : '유월의 별과 궁이'} 달라서 따로 봐야 해요.`);
       note('lunar-split');
     }
+    // 핵심 경보의 까닭(2026-12-24 새 분석에만): 계산된 까닭이 본문에 하나도 없으면 다시 쓰게 하지 않고 그 사실 한 문장을 붙인다(원칙 17).
+    const causes = (anchor.causes || []).filter(c => c.cueGroups?.length);
+    if (anchor.domainTitle && causes.length && !causes.some(c => heukwolCauseMentioned(all(), c))) {
+      appendInterp(`${chapter.month}월 ${anchor.domainTitle} 경보는 ${causes[0].text}에서 비롯돼요.`);
+      note('month-why');
+    }
   }
   // 11) 빠진 계산 블록은 숨기지 않는다 (항상)
   if (missingLabels.length && !/빠졌|빠져|빠진|계산되지|계산하지 못/u.test(t.interpretation)) {
@@ -686,6 +698,12 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
     if (cited.length < 2) throw soft('HEUKWOL_V3_EVIDENCE_UNCITED');
   }
   for (const i of [...cited, ...items]) { if (evidenceIds.length >= 2) break; if (!evidenceIds.includes(i.id)) { evidenceIds.push(i.id); note('evidence-fill'); } }
+  // 월 장은 그달 고유 근거를 하나 이상 든다(2026-12-24, 까닭 항목이 있는 새 분석에만). 없으면 거절하지 않고 인용된 그달 항목, 없으면 까닭 항목을 더한다.
+  const monthItems = chapter.month ? items.filter(i => i.id.startsWith(`month-${chapter.month}-`)) : [];
+  if (monthItems.some(i => i.kind === 'month-why') && !evidenceIds.some(id => monthItems.some(i => i.id === id))) {
+    evidenceIds.push((cited.find(i => monthItems.includes(i)) || monthItems.find(i => i.kind === 'month-why')).id);
+    note('month-evidence');
+  }
   // 14) 말투가 정규화 뒤에도 남아 있으면 마지막 시도 전까지 다시 쓴다
   if (!finalAttempt) {
     const yeoni = `${t.interpretation} ${t.scene}`;

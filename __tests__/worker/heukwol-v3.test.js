@@ -862,3 +862,37 @@ describe('4판 (흑월 직접 상담)', () => {
     expect(await issueOf(gen4(a, ch, { ...g, practice: { actionPlan: rows.slice(0, 5) } }, {}, months))).toBe('HEUKWOL_V4_PRACTICE');
   });
 });
+
+// 2026-12-24: 월 장은 핵심 경보의 계산된 까닭을 짚는다. 빠지면 다시 쓰게 하지 않고 그 사실 한 문장을 붙이며, 예전 분석은 그대로 둔다.
+describe('월 경보의 까닭', () => {
+  const alertMonth = a => Array.from({ length: 12 }, (_, i) => i + 1).find(n => R.heukwolV3MonthAnchor(a, n).causes?.length);
+  test('앵커는 까닭을 싣고 4판 월 장은 언제→왜→조심→행동 다섯 문단을 받는다. 단서는 프롬프트에 가지 않는다', () => {
+    const a = analysis(), n = alertMonth(a), ch = byKey(`month-${n}`), anchor = R.heukwolV3MonthAnchor(a, n);
+    expect(anchor.causes[0]).toEqual({ text: expect.any(String), cueGroups: expect.any(Array) });
+    const plan = R.heukwolV4Paragraphs(ch, anchor);
+    expect(plan).toHaveLength(5);
+    expect(plan[1]).toContain('핵심 경보의 까닭');
+    expect(R.heukwolV4Paragraphs(ch, { ...anchor, causes: undefined })[1]).toBe('월운 간지가 당신의 기질을 건드리는 지점');
+    const p = R.heukwolV3Prompt(a, ch, QUESTION, [], '', {});
+    expect(p).toContain(anchor.causes[0].text);
+    expect(p).toContain('까닭에 없는 관계는 지어내지 마세요');
+    expect(p).not.toContain('cueGroups');
+  });
+  test('까닭을 빠뜨린 초안에는 첫 까닭 한 문장을 붙이고, 그달 근거 id 가 없으면 더한다. 예전 분석은 건드리지 않는다', async () => {
+    const a = analysis(), n = alertMonth(a), ch = byKey(`month-${n}`), anchor = R.heukwolV3MonthAnchor(a, n);
+    const g = goodFor(a, ch);
+    const { items } = R.heukwolV3ChapterEvidence(a, ch);
+    const yearIds = items.filter(i => !i.id.startsWith(`month-${n}-`)).slice(0, 2).map(i => i.id);
+    const out = await gen(a, ch, { ...g, evidenceIds: yearIds }, { relaxed: true });
+    expect(out.corrections).toEqual(expect.arrayContaining(['month-why', 'month-evidence']));
+    expect(out.content).toContain(`${n}월 ${anchor.domainTitle} 경보는 ${anchor.causes[0].text}에서 비롯돼요.`);
+    expect(out.evidenceIds.some(id => id.startsWith(`month-${n}-`))).toBe(true);
+    const said = await gen(a, ch, { ...g, interpretation: `${g.interpretation} 이번 흐름은 ${anchor.causes[0].text}이 흔들어요.` });
+    expect(said.corrections).not.toContain('month-why');
+    const old = structuredClone(a);
+    for (const m of old.monthsV3) { delete m.why; for (const x of m.mainAlerts || []) delete x.causes; }
+    const kept = await gen(old, ch, goodFor(old, ch));
+    expect(kept.corrections).not.toEqual(expect.arrayContaining(['month-why']));
+    expect(kept.corrections).not.toContain('month-evidence');
+  });
+});
