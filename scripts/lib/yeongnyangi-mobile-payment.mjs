@@ -119,6 +119,10 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
    ...honeyBalances({}),...eventStoneStatus([])});
   if(path==='/api/kakao-delivery/status'&&request.method()==='GET')return send({
    ok:true,memo:false,kakaoLinked:false,completionNotice:false});
+  // /yeongnyangi/library/ now forwards to /records/, which reads the list and delivery progress.
+  // This account has no saved records there; reads only, writes stay unknown.
+  if(path==='/api/records'&&request.method()==='GET')return send({ok:true,items:[],failures:[],nextCursor:null});
+  if(path==='/api/records/delivery'&&request.method()==='GET')return send({ok:true,items:[]});
   // No review usage records are seeded for this payment-only account.
   // Match the authenticated eligibility contract without permitting review writes.
   if(path==='/api/reviews/eligibility'&&request.method()==='GET')return send({ok:true,items:[]});
@@ -827,7 +831,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
       }
       if(scenario==='generation-interrupted'){
        await waitFixture(()=>f.row.state==='GENERATING');assert.equal(f.row.chapters.length,1);
-       await f.page.goto(base+'/yeongnyangi/library/');f.state.holdGeneration=false;f.row.state='PAID';
+       // The old library URL replaces itself with /records/ after load; finish that move first,
+       // or WebKit interrupts the next goto with the late redirect.
+       await f.page.goto(base+'/yeongnyangi/library/');await f.page.waitForURL(url=>url.pathname==='/records/');
+       f.state.holdGeneration=false;f.row.state='PAID';
        await f.page.goto(base+resultPath(f.row.id));await f.page.getByRole('heading',{name:`${f.row.product.name} · ${f.row.product.fishName}`,exact:true}).waitFor();
       }
       if(scenario==='activate-503')assert.ok(f.state.activates>=2,'Activation failure must recover without another payment');

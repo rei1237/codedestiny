@@ -9,7 +9,7 @@
 .back:focus-visible, .button:focus-visible, .page a:focus-visible, .page summary:focus-visible, .page [tabindex]:focus-visible { outline: 2px solid var(--record-focus, var(--cd-focus-ring, var(--cd-accent))); outline-offset: 4px; }
 .heading { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0 28px; margin-bottom: 28px; border-bottom: 1px solid var(--cd-yehwa-line); }
 .heading > div { min-width: 0; }
-.heading h1 { font-family: 'CodeDestinyDisplay', var(--font-body); font-size: clamp(1.65rem, 3.8vw, 2.6rem); font-weight: 500; line-height: 1.45; text-wrap: balance; word-break:keep-all; overflow-wrap:anywhere; }
+.heading h1 { font-family: var(--font-display); font-size: clamp(1.65rem, 3.8vw, 2.6rem); font-weight: 400; line-height: 1.45; text-wrap: balance; word-break:keep-all; overflow-wrap:anywhere; }
 .heading p { margin-top: 12px; max-width: 60ch; line-height: 1.75; color: var(--record-muted, var(--cd-text-muted)); }
 .libraryArt { width: 132px; height: 132px; object-fit: contain; flex-shrink: 0; }
 .flower { position: absolute; right: 4px; bottom: -10px; width: 160px; height: 24px; pointer-events: none; opacity: .6; background: var(--cd-yehwa-line-deep); mask: url('/icons/yehwa-branch.svg') center / contain no-repeat; z-index: -1; }
@@ -32,7 +32,7 @@
 .kakaoOutcome { position: sticky; top: 12px; z-index: 2; padding: 12px; border-radius: 12px; background: var(--record-ink, #332d28); color: var(--record-paper, #fff); }
 .recordMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: .8125rem; color: var(--record-muted, var(--cd-text-muted)); line-height: 1.7; }
 .recordMeta strong { font-weight: 600; color: var(--cd-accent); }
-.record h2 { font-family: 'CodeDestinyDisplay', var(--font-body); margin-top: 8px; font-weight: 500; font-size: 1.25rem; line-height: 1.6; }
+.record h2 { font-family: var(--font-display); margin-top: 8px; font-weight: 400; font-size: 1.25rem; line-height: 1.6; }
 .recordQuestion { margin-top: 6px; font-size: .9375rem; line-height: 1.75; color: var(--record-muted, var(--cd-text-muted)); white-space: pre-wrap; }
 .recordFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
 .recordFooter time { color: var(--record-muted, var(--cd-text-muted)); font-size: .8125rem; font-variant-numeric: tabular-nums; }
@@ -44,7 +44,7 @@
 .consultation[data-service='neo'] .consultArt img { object-fit: contain; padding: 16px; }
 .consultation[data-service='codex'] .consultArt { aspect-ratio: 2 / 1; }
 .consultCopy { padding: 24px; }
-.consultCopy h2 { font-family: 'CodeDestinyDisplay', var(--font-body); font-size: 1.5rem; line-height: 1.5; font-weight: 500; }
+.consultCopy h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.5; font-weight: 400; }
 .consultDescription { margin-top: 12px; font-size: 1rem; line-height: 1.8; }
 .consultFormat { margin-top: 12px; color: var(--record-muted, var(--cd-text-muted)); font-size: .875rem; line-height: 1.75; }
 .consultActions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--cd-border); padding-top: 20px; margin-top: 24px; }
@@ -54,7 +54,7 @@
 .secondary .consultCopy { padding: 0 0 0 20px; flex: 1; min-width: 0; }
 .secondary .consultCopy h2 { font-size: 1.25rem; }
 .characters { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--cd-yehwa-line); }
-.characters h2 { font-family: 'CodeDestinyDisplay', var(--font-body); font-size: 1.5rem; font-weight: 500; }
+.characters h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; }
 .characters p { margin-top: 12px; color: var(--record-muted, var(--cd-text-muted)); line-height: 1.75; }
 .characterLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .characterLinks a { justify-content: flex-start; padding: 16px; }
@@ -116,7 +116,7 @@
 }
 .heading:is([data-reading-cover='neo'], [data-reading-cover='yeongnyangi']) .resultArt { object-fit: contain; }
 .readingQuestion {
-  max-width: 72ch;
+  max-width: var(--type-reading-measure);
   margin: 0 auto 24px;
   padding: 12px 16px;
   border-inline-start: 3px solid var(--cd-accent);
@@ -126,7 +126,7 @@
   word-break: keep-all;
   line-height: 1.8;
 }
-.readingActions, .readingNext { max-width: 72ch; margin-inline: auto; }
+.readingActions, .readingNext { max-width: var(--type-reading-measure); margin-inline: auto; }
 .readingActions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 24px; margin-top: 24px; border-top: 1px solid var(--cd-border); }
 .readingActions .button { flex: 1 1 auto; padding-inline: 12px; }
 .readingActions .button:first-child { color: var(--cd-bg); background: var(--cd-accent); border-color: var(--cd-accent); font-weight: 700; }
@@ -270,7 +270,7 @@
   background: linear-gradient(90deg, var(--record-paper) 10%, var(--record-wash) 42%, transparent 70%);
 }
 .lightFrame .heading > div { position: relative; z-index: 2; max-width: 48%; }
-.lightFrame .heading h1 { font-size: var(--cd-t-display); font-weight: 700; line-height: 1.35; color: var(--record-ink); }
+.lightFrame .heading h1 { font-size: var(--cd-t-display); font-weight: 400; line-height: 1.35; color: var(--record-ink); }
 .lightFrame .heading p { max-width: 32ch; color: var(--record-secondary); }
 .lightFrame .libraryArt {
   position: absolute;
