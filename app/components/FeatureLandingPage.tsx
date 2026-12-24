@@ -863,7 +863,7 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
             margin:"0 0 8px", wordBreak:"keep-all",
           }}>{title}</h1>
           {localizedTag && (
-            <p style={{ fontSize:"0.78rem", color:t.accent, opacity:.68, letterSpacing:"0.1em", margin:0 }}>
+            <p style={{ fontSize:"0.78rem", color:t.accent, opacity:.8, letterSpacing:"0.1em", margin:0 }}>
               {localizedTag}
             </p>
           )}

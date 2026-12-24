@@ -781,6 +781,36 @@ describe('4판 (흑월 직접 상담)', () => {
     expect(await gen4(a, ch, { ...g, scene: `${g.scene} 스마트폰이 울려요.` }, {}, previous)).toMatchObject({ key: 'love' });
   });
 
+  // 2026-12-24 실호출: 완화 시도가 반복 검사를 건너뛰어 21↔22·23↔24·18↔25·26↔27장의 '지금 할 일'이 글자째 같았다.
+  test('4판 완화·마지막 시도는 앞 장을 옮겨 쓴 지금 할 일을 이 장 점검 기준으로 바꾸고, 3판은 그대로 둔다', async () => {
+    const a = v4a(), m9 = v4Key('month-9'), g = goodFor(a, m9);
+    const prev = [{ key: 'month-8', title: '8월', content: '', strategyPlan: { doNow: LIVE2.doNow21 }, scene: '8월 10일 오후, 회의실에서 서류를 봐요.' }];
+    const same = { ...g, strategy: { ...g.strategy, doNow: LIVE2.doNow22 } };
+    for (const opts of [{ relaxed: true }, { relaxed: true, finalAttempt: true }]) {
+      const r = await gen4(a, m9, same, opts, prev);
+      expect(r.strategyPlan.doNow).toMatch(/^9월 첫 주에 .+(?:확인해|둬|봐|내|해)\.$/u);
+      expect(V.heukwolJaccard(r.strategyPlan.doNow, LIVE2.doNow21, 3)).toBeLessThanOrEqual(V.HEUKWOL_V4_ACTION_COPY_CAP);
+      expect(r.content).toContain(r.strategyPlan.doNow);
+    }
+    expect((await gen(analysis(), byKey('month-9'), { ...goodFor(analysis(), byKey('month-9')), strategy: same.strategy }, { relaxed: true, finalAttempt: true }, prev)).strategyPlan.doNow).toBe(LIVE2.doNow22);
+    expect(['지출 내역을 적어 두기', '잔고가 맞는지 확인하기', '명세서를 펼쳐 보기', '구멍을 찾아내기', '마음 편히 쉬기'].map(V.heukwolCheckpointAction))
+      .toEqual(['지출 내역을 적어 둬', '잔고가 맞는지 확인해', '명세서를 펼쳐 봐', '구멍을 찾아내', '']);
+  });
+
+  test('4판 프롬프트는 장마다 앞 장이 안 쓴 장소·날짜와 지금 할 일 시점을 정해 주고, 되풀이된 첫머리를 금지한다', () => {
+    const a = v4a(), money = v4Key('money');
+    const prev = ['love', 'relationships', 'work'].map((key, i) => ({ key, title: key, content: '',
+      scene: `${i + 3}월 14일 밤, ${['은행', '마트', '거실'][i]}에서 당신이 서류를 봐요.`, strategyPlan: { doNow: `오늘 밤 책상 위에 연필로 ${['영수증', '명세서', '계약서'][i]}를 적어 둬.` } }));
+    const p = R.heukwolV3Prompt(a, money, QUESTION, prev, '', { version: 4 });
+    const place = p.match(/장소는 '([^']+)'/u)[1];
+    expect(['시장', '편의점', '식탁']).toContain(place);
+    expect(p).not.toMatch(/날짜를 밝힌다면 '14일'/u);
+    expect(p).toContain('되풀이된 첫머리(쓰지 말 것): ["오늘 밤"]');
+    expect(p).toMatch(/자주 나온 말[^\n]*"연필로"/u);
+    expect(R.heukwolV3Prompt(a, v4Key('month-9'), QUESTION, prev, '', { version: 4 })).toMatch(/시점 말: '9월 [^']+'/u);
+    expect(R.heukwolV3Prompt(analysis(), byKey('money'), QUESTION, prev)).not.toContain('장면 배정');
+  });
+
   // 3판 앵커의 구간 끝은 다음 구간의 첫날이라 "음력 4월(6월 1일~6월 5일)"이 근거 이름·화면 달력(~4일)과 하루 어긋났고, '유월(流月)'은 6월로 읽혔다.
   test('4판 월 장은 음력 구간과 숨 돌릴 때를 그날까지로 적어 근거 이름과 맞추고, 유월이라는 말을 쓰지 않는다', async () => {
     const a = v4a(), month3 = v4Key('month-3'), g = goodFor(a, month3);

@@ -10,7 +10,7 @@ import { buildShinsalFactsBlock } from '../../lib/saju/shinsal-facts-block.mjs';
 import { computeRemedyCases, serializeRemedyForPrompt } from '../../lib/saju/remedy/index.mjs';
 import { workersAiInputTokenUpperBound, WORKERS_AI_INPUT_TOKEN_HARD_LIMIT } from '../../lib/workers-ai-input-token-limit.mjs';
 import { buildHeukwolV3EvidenceItems, buildHeukwolV3EvidencePacks, heukwolV3HumanDay, heukwolV3HumanRange } from './heukwol-v3-analysis.js';
-import { validateHeukwolChapterV3, heukwolCrossFacts, heukwolV3MonthWeights, heukwolScenePlaces, heukwolChapterPeakLevel, heukwolNatalPart, flattenHeukwolStrategy, heukwolJaccard, splitHeukwolSentences } from './heukwol-v3-validate.js';
+import { validateHeukwolChapterV3, HEUKWOL_V3_SCENE_PLACES, HEUKWOL_V3_QUESTION_KEYS, heukwolCrossFacts, heukwolV3MonthWeights, heukwolScenePlaces, heukwolChapterPeakLevel, heukwolNatalPart, flattenHeukwolStrategy, heukwolJaccard, splitHeukwolSentences } from './heukwol-v3-validate.js';
 import { createHedgeScrubber, classifyHedgeSentence, splitSentences as splitHedgeSentences } from '../../lib/consultation/hedge-scrub.mjs';
 import { normalizeActionPlan } from '../../lib/consultation/action-plan.mjs';
 
@@ -561,6 +561,54 @@ function v3UsedScenes(chapter, previous) {
     places.size ? `앞 장 장면에 이미 쓴 장소(다시 쓰지 말 것): ${fmt(places)}` : '',
     days.size ? `앞 장 장면에 이미 쓴 날짜·시간대(다른 날·다른 시간대로): ${fmt(days)}` : ''].filter(Boolean).join('\n');
 }
+// 4판 장면·행동 배정(2026-12-24 실호출: 27장 중 거실 7회·'오늘 밤 책상 위에' 18회·doNow 글자째 복사 4쌍).
+// '겹치지 말라'만으로는 모델이 같은 장소·문형으로 모인다. 장마다 쓸 장소·시간대·시점을 미리 정해 준다(추가 호출 없음).
+const V4_SCENE_POOLS = Object.freeze({
+  money: ['은행', '마트', '시장', '편의점', '식탁'], work: ['사무실', '회의실', '공유 오피스', '작업실', '로비', '엘리베이터'],
+  love: ['카페', '공원', '식당', '차 안', '현관'], health: ['병원', '약국', '헬스장', '공원', '주방'],
+  relationships: ['식당', '카페', '복도', '현관', '지하철'], general: ['서재', '도서관', '버스', '택시', '옥상', '거실'],
+});
+const V4_SCENE_SLOTS = Object.freeze(['아침', '점심', '오후', '저녁', '밤']);
+const V4_ACTION_WHEN = Object.freeze(['내일 아침', '이번 주말 오전', '점심시간', '퇴근길', '다음 통화를 끊은 직후', '월요일 아침', '수요일 저녁', '다음 약속 전날']);
+const V4_MONTH_WHEN = Object.freeze(['첫 주', '초', '둘째 주', '경계일 전날', '중순']);
+const eojeols = s => String(s || '').split(/\s+/u).map(w => w.replace(/[.,!?'"“”‘’·]+$/u, '')).filter(Boolean);
+/** 쓰임이 가장 적은 후보. 동률은 장 번호만큼 돌려 고른다(같은 순서로 몰리지 않게). */
+function leastUsed(pool, count, offset) {
+  const order = pool.map((_, i) => pool[(i + offset) % pool.length]);
+  return order.reduce((best, p) => (count(p) < count(best) ? p : best), order[0]);
+}
+export function heukwolV4SceneAssignment(chapter, anchor, previous = [], questionDomain = 'general') {
+  const domain = chapter.domain || anchor?.domain || (chapter.question ? questionDomain : 'general');
+  const pool = V4_SCENE_POOLS[domain] || V4_SCENE_POOLS.general;
+  const scenes = previous.map(c => String(c.scene || ''));
+  // 질문 장 장면의 장소는 다른 장에서 곧바로 장면 반복으로 거절된다(heukwolSceneRepeat). 영역 풀이 다 쓰이면 전체 장소에서 안 쓴 곳으로 넘어간다.
+  const qPlaces = new Set(chapter.question ? [] : previous.filter(c => HEUKWOL_V3_QUESTION_KEYS.includes(c.key)).flatMap(c => heukwolScenePlaces(c.scene)));
+  const placeUses = p => (qPlaces.has(p) ? 99 : scenes.filter(s => heukwolScenePlaces(s).includes(p)).length);
+  const offset = Number(chapter.no) || 0;
+  const fresh = pool.filter(p => !placeUses(p));
+  const place = fresh.length ? fresh[offset % fresh.length] : leastUsed(HEUKWOL_V3_SCENE_PLACES, placeUses, offset);
+  const slot = leastUsed(V4_SCENE_SLOTS, s => scenes.filter(x => x.includes(s)).length, offset);
+  const dayUses = d => scenes.filter(x => new RegExp(`월\\s*${d}일`, 'u').test(x)).length;
+  const day = leastUsed(Array.from({ length: 27 }, (_, i) => i + 2), dayUses, offset * 5);
+  // 질문 장의 행동은 질문을 담고 있어 다른 장에 넘기지 않는다(v3UsedScenes 와 같은 기준).
+  const quiet = chapter.question ? previous : previous.filter(c => !HEUKWOL_V3_QUESTION_CHAPTER_KEYS.includes(c.key));
+  const acts = quiet.map(c => String(c.strategyPlan?.doNow || '')).filter(Boolean);
+  const actUses = w => acts.filter(a => a.replace(/\d{1,2}월/gu, 'N월').includes(w)).length;
+  const when = chapter.month ? `${chapter.month}월 ${leastUsed(V4_MONTH_WHEN, w => actUses(`N월 ${w}`), offset)}` : leastUsed(V4_ACTION_WHEN, actUses, offset);
+  const openings = new Map(), words = new Map();
+  for (const a of acts) {
+    const ws = eojeols(a);
+    const open = ws.slice(0, 2).join(' ');
+    if (open) openings.set(open, (openings.get(open) || 0) + 1);
+    for (const w of new Set(ws.filter(x => x.length >= 2))) words.set(w, (words.get(w) || 0) + 1);
+  }
+  const bannedOpen = [...openings].filter(([, n]) => n >= 2).map(([k]) => k);
+  const bannedWords = [...words].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
+  return [`이 장의 장면 배정(고정): 장소는 '${place}', 시간대는 '${slot}'. 날짜를 밝힌다면 '${day}일'로 쓰세요(${chapter.month ? `${chapter.month}월 ${day}일` : '앞 장과 다른 날'}).`,
+    `이 장 '지금 할 일'의 시점 말: '${when}'. 이 말로 첫 문장을 여세요. 앞 장과 다른 물건·다른 동작으로 이 장 영역의 일을 하게 하세요.`,
+    bannedOpen.length ? `앞 장 '지금 할 일'에서 되풀이된 첫머리(쓰지 말 것): ${JSON.stringify(bannedOpen)}` : '',
+    bannedWords.length ? `앞 장 '지금 할 일'에 자주 나온 말(이 장에서는 피할 것): ${JSON.stringify(bannedWords)}` : ''].filter(Boolean).join('\n');
+}
 // 프롬프트용 사실: 점수·내부 수치는 빼고 이름·기간·등급만 남긴다.
 // 날짜는 사람이 읽는 말로 바꿔 넘긴다(결함 f): {start,end} → 기간 "7월 1일~3일", 낱개 시각 → "7월 1일".
 const V3_PROMPT_DROP_KEYS = new Set(['id', 'score', 'level', 'raw', 'sources', 'evidenceIds', 'cueGroups']);
@@ -620,6 +668,7 @@ export function heukwolV3Prompt(analysis, chapter, question, previous = [], repa
   head.push(`되풀이하지 말 앞 장 문장: ${JSON.stringify(excerpts.slice(-3).map(c => ({ title: c.title, warning: String(c.warning || '').slice(0, 160), doNow: String(c.strategyPlan?.doNow || c.strategy || '').slice(0, 160) })))}`);
   const used = v3UsedScenes(chapter, previous);
   if (used) head.push(used);
+  if (v4) head.push(heukwolV4SceneAssignment(chapter, anchor, previous, questionDomain));
   const tail = repairHint ? `\n보완 요청: ${repairHint}` : '';
   const build = items => `${head.join('\n')}
 근거 목록(본문에는 이름만 인용하고 id는 evidenceIds에만 적으세요):
