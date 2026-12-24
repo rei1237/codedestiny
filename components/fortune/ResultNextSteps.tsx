@@ -8,15 +8,21 @@
 // (c) "결과 공유"(FLOW_V2 STEP 7c) — 결과 화면이 shareContent(요약 한 줄 + 발췌 하나)를 넘길 때만 보인다.
 //     누를 때만 링크를 만든다(POST /api/fortune/result-share, 로그인 필요). 이름·생년월일은 서버가 한 번 더
 //     지운다. 만든 사람은 "공유 해제"로 링크를 닫을 수 있다. 🔴 공유 보상은 주지 않는다(의도적으로 꺼 둠).
+//     추천은 lib/catalog/result-next-step.mjs 의 규칙 표로 고른다. 첫 렌더는 서버와 같은 기본 카드, 마운트 뒤
+//     홈에서 고른 고민(sessionStorage)과 닫은 상품(localStorage)을 읽어 보정한다. 이유 문구·닫기 이름은
+//     public/i18n/ko/catalog.json 의 catalog.nextStep 에 둔다. 카드 묶음의 data-cd-cross-sell 표식이
+//     js/core/analytics.js 위임으로 cross_sell_click 을, 보정이 끝난 뒤 result_next_view 를 1회 남긴다.
 // 🔴 진행 중·실패 화면에는 올리지 않는다(호출하는 쪽이 완료 상태에서만 렌더한다).
 // 🔴 색은 --cd-* 토큰만 쓴다. 360px 에서 넘치지 않게 한 줄 레이아웃은 줄바꿈을 허용한다.
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { authFetch } from "@/app/_lib/auth-client";
 import { readDestinyProfileAccountId } from "@/app/_lib/profile-card-storage";
 import { invalidateProfileCache } from "@/app/_lib/user-session-cache";
 import { useSavedBirthProfiles } from "@/app/hooks/useSavedBirthProfiles";
-import { catalogItemHref, pickNextCatalogItem } from "@/lib/catalog/result-next-step.mjs";
+import { trackEvent } from "@/lib/analytics";
+import { catalogItemHref, pickNextRecommendation } from "@/lib/catalog/result-next-step.mjs";
+import { normalizeConcern } from "@/lib/marketing/home-concerns.mjs";
 import koCatalog from "@/public/i18n/ko/catalog.json";
 import styles from "./ResultNextSteps.module.css";
 
@@ -152,8 +158,37 @@ export type ResultProfileDraft = {
   };
 };
 
-type CatalogCopy = { catalog: { items: Record<string, { title?: string; hook?: string; world?: string }> } };
+type CatalogCopy = { catalog: {
+  items: Record<string, { title?: string; hook?: string; world?: string }>;
+  nextStep?: { dismiss?: string; reasons?: Record<string, string> };
+} };
 const ITEMS = (koCatalog as CatalogCopy).catalog.items;
+const NEXT_COPY = (koCatalog as CatalogCopy).catalog.nextStep || {};
+
+// 홈 고민 칩이 남긴 값(app/_entry/ConcernPicker.tsx 와 같은 키)과 이 기기에서 닫은 추천 상품.
+const CONCERN_KEY = "cd:home-concern";
+const DISMISSED_KEY = "cd:result-next-dismissed";
+const DISMISSED_LIMIT = 24;
+const SERVER_INPUTS = "server";
+const subscribeNever = () => () => {};
+
+function readDismissedIds(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(DISMISSED_KEY) || "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id)).slice(-DISMISSED_LIMIT)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 추천 보정에 쓰는 기기 정보. 문자열로 돌려 useSyncExternalStore 가 값으로 비교하게 한다. */
+function readNextInputs(): string {
+  let concern = "";
+  try { concern = normalizeConcern(window.sessionStorage.getItem(CONCERN_KEY)) || ""; } catch { /* 저장소를 못 읽으면 고민 없이 고른다 */ }
+  return JSON.stringify({ concern, dismissedIds: readDismissedIds() });
+}
 
 /**
  * 결과 화면의 흔한 출생 정보 모양(birthDate "YYYY-MM-DD", birthTime "HH:MM")을 저장 모양으로 옮긴다.
@@ -242,11 +277,40 @@ export default function ResultNextSteps({ catalogId, profileDraft, shareContent,
   shareContent?: ResultShareContent | null;
   className?: string;
 }) {
-  const next = pickNextCatalogItem(catalogId);
+  // 서버·하이드레이션에서는 SERVER_INPUTS(옵션 없는 기본 카드), 그 뒤에 기기 정보로 다시 고른다.
+  const inputs = useSyncExternalStore(subscribeNever, readNextInputs, () => SERVER_INPUTS);
+  const [closed, setClosed] = useState(false);
+  const tracked = useRef(false);
+  const ready = inputs !== SERVER_INPUTS;
+  // seenIds: 이미 본 상품을 알려 주는 로컬 정보가 아직 없어 비워 둔다(새 API 호출을 만들지 않는다).
+  const pick = pickNextRecommendation(catalogId, ready ? JSON.parse(inputs) as { concern: string; dismissedIds: string[] } : undefined);
+  const next = closed ? null : pick?.item || null;
+  const nextId = next?.id || "";
+  const reasonKey = pick?.reasonKey || "";
+  useEffect(() => {
+    if (!ready || !nextId || tracked.current) return;
+    tracked.current = true;
+    try {
+      trackEvent("result_next_view", { from_item: catalogId, to_item: nextId, reason: reasonKey });
+    } catch {
+      // 계측 실패는 화면에 영향을 주지 않는다.
+    }
+  }, [ready, catalogId, nextId, reasonKey]);
   const shareable = Boolean(String(shareContent?.summary || "").trim());
   if (!next && !shareable) return null;
   const copy = next ? ITEMS[next.id] || {} : {};
   const title = next ? copy.title || next.id : "";
+  const reason = NEXT_COPY.reasons?.[reasonKey] || copy.hook || "";
+
+  function dismiss(id: string) {
+    try {
+      window.localStorage.setItem(DISMISSED_KEY, JSON.stringify([...readDismissedIds().filter((item) => item !== id), id].slice(-DISMISSED_LIMIT)));
+    } catch {
+      // 저장하지 못해도 이번 화면에서는 숨긴다.
+    }
+    setClosed(true);
+  }
+
   return (
     <section className={[styles.root, className].filter(Boolean).join(" ")} aria-label="다음에 볼 만한 상담" lang="ko" data-cd-no-trans data-result-next-steps={catalogId}>
       {shareable && shareContent ? <ResultShareLine catalogId={catalogId} content={shareContent} ownerName={profileDraft?.name} /> : null}
@@ -254,11 +318,16 @@ export default function ResultNextSteps({ catalogId, profileDraft, shareContent,
       {next ? (
         <>
           <p className={styles.kicker}>이어서 보면 좋은 상담</p>
-          <a className={styles.card} href={catalogItemHref(next)} data-cd-catalog-id={next.id}>
-            <span className={styles.title}>{title}</span>
-            {copy.hook ? <span className={styles.hook}>{copy.hook}</span> : null}
-            <span className={styles.cta}>자세히 보기</span>
-          </a>
+          <div className={styles.pick} data-cd-cross-sell={`/result/${catalogId}/`}>
+            <a className={styles.card} href={catalogItemHref(next)} data-cd-catalog-id={next.id} data-cd-next-reason={reasonKey}>
+              <span className={styles.title}>{title}</span>
+              {reason ? <span className={styles.hook}>{reason}</span> : null}
+              <span className={styles.cta}>자세히 보기</span>
+            </a>
+            <button type="button" className={styles.dismiss} aria-label={NEXT_COPY.dismiss} onClick={() => dismiss(next.id)}>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
         </>
       ) : null}
     </section>
