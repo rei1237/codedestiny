@@ -422,9 +422,9 @@ window.openRelationshipBoundaryTestRoute = function() {
   }
 };
 
-var S4C_TAG_TEXT = '#사주네컷 #코드데스티니 #꿀꿀 만세력 #무료 만세력 #무료 운세 #대박 운세 #신년운세 #성격테스트 #2026운세';
+var S4C_TAG_TEXT = '#사주네컷 #코드데스티니 #꿀꿀 만세력 #무료 만세력 #무료 운세 #오늘의 운세 #신년운세 #성격테스트 #2026운세';
 var _s4cCanvasLoader = null;
-var S4C_TAG_LIST = ['#사주네컷', '#코드데스티니', '#꿀꿀만세력', '#무료만세력', '#무료운세', '#대박운세', '#신년운세', '#성격테스트', '#2026운세'];
+var S4C_TAG_LIST = ['#사주네컷', '#코드데스티니', '#꿀꿀만세력', '#무료만세력', '#무료운세', '#오늘의운세', '#신년운세', '#성격테스트', '#2026운세'];
 var S4C_VARIANT_STORAGE_KEY = 'cd_saju_fourcut_variant_v20260617_mz';
 
 function _s4cGetVariantDefs() {
@@ -906,7 +906,7 @@ function _s4cBuildFrameData() {
     fire: '핑크 아이템 하나 들고 아아 마시면서 할 일 3개 중 1개만 선빵쳐. 첫 스타트만 끊으면 럭키비키 모드가 바로 켜진다.',
     earth: '베이지 무드로 책상 10분 정리하고 메모 3줄 써. 루틴 하나만 고정하면 오늘 갓생 루프가 자동으로 돌아간다.',
     metal: '화이트 포인트 룩에 일정 2개만 칼같이 처리해. 디테일 챙긴 너 오늘 완전 일잘러 모드라 주변이 기절한다.',
-    water: '네이비 포인트 + 잔잔한 플리 조합으로 25분 몰입 타이머 돌려. 깊게 파고드는 흐름이 오늘 대박 기회를 데려온다.'
+    water: '네이비 포인트 + 잔잔한 플리 조합으로 25분 몰입 타이머 돌려. 깊게 파고드는 흐름이 오늘 좋은 기회를 데려온다.'
   };
 
   var luckyElement = (window.G_POWER && Array.isArray(window.G_POWER.yongshin) && window.G_POWER.yongshin[0]) || dominant;

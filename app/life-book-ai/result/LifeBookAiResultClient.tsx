@@ -337,7 +337,7 @@ const LIFE_BOOK_RESULT_COPY: Partial<Record<LoadingLocale, LifeBookResultCopy>> 
     loadFailed: "저장된 인생의 책을 불러오지 못했습니다.",
     cannotOpenResult: "결과를 열 수 없습니다",
     newBookCta: "새로운 인생의 책 만들기",
-    writingHeadline: "명리학자가 당신의 책을 집필하는 중입니다",
+    writingHeadline: "명리학자가 설계한 해석 기준으로 AI가 책을 정리하고 있습니다",
     writingBody: "사주의 뼈대와 시간의 흐름을 엮어 각 장을 차례로 완성하고 있습니다. 이 창은 닫지 않아도 곧 첫 장이 열립니다.",
     progressAriaLabel: (percent) => `책 진도 ${percent}%`,
     pdfQuickSave: "PDF로 빠르게 저장",
