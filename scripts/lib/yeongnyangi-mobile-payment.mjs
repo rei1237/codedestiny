@@ -11,12 +11,21 @@ import {listReviewProductSummaries} from '../../worker/lib/review-product-catalo
 import {REVIEW_REWARD_POLICY} from '../../worker/lib/review-reward-policy.js';
 import {FIRST_PAID_REWARD,TUTORIAL_REWARD} from '../../js/core/activation-reward-policy.mjs';
 import {MOONSTONE_MIN_PRODUCT_KRW} from '../../worker/lib/paid-feature-registry.js';
+import {HONEY_UNLOCK_PRODUCTS} from '../../worker/lib/honey-unlock-catalog.js';
+import {isFreeFortuneFeatureKey} from '../../lib/payment/free-fortune-policy.mjs';
+import {honeyExchangeCatalog} from '../../worker/lib/honey-exchange.js';
+import {
+ HONEY_SCOPE,HONEY_ATTENDANCE_EVERY,HONEY_STREAK_EVERY,HONEY_STREAK_BONUS,
+ PROMPT_HUB_HONEY_COST,honeyBalances,eventStoneStatus,kstDay,
+} from '../../worker/lib/honey-wallet.js';
 export const QA_API_ORIGIN='https://yeongnyangi-qa.example.invalid';
 
 const user={id:'507f1f77bcf86cd799439011',_id:'507f1f77bcf86cd799439011',name:'QA 고객',email:'qa@example.invalid',phoneNumber:'01012345678',role:'user'};
 const config={configured:true,serverVerificationConfigured:true,inicisConfigured:true,kakaopayConfigured:true,pg:'kg-inicis',storeId:'fixture-existing-store',channelKey:'fixture-existing-inicis',kakaopayChannelKey:'fixture-existing-kakaopay',currency:'CURRENCY_KRW',payMethod:'CARD'};
 // New consultation checkout and the retained PG-return checkout expose different actions.
 const checkoutPayName=/원 결제하기|결제 방식 선택하기|결제하고 상담 시작하기|^결제 진행하기$/;
+const attendanceRules={attendanceEvery:HONEY_ATTENDANCE_EVERY,streakEvery:HONEY_STREAK_EVERY,
+ streakBonus:HONEY_STREAK_BONUS,promptCost:PROMPT_HUB_HONEY_COST};
 const resultPath=id=>`/yeongnyangi/result/?id=${id}`;
 const checkoutPath=row=>`/checkout/?featureKey=${row.product.cdFeatureKey}&requestId=${row.id}&returnTo=${encodeURIComponent(resultPath(row.id))}`;
 
@@ -97,7 +106,19 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
   if(path==='/api/reviews/summary'&&request.method()==='GET')return send({ok:true,productId:url.searchParams.get('productId')||'',verifiedOnly:url.searchParams.get('verifiedOnly')==='1',total:0,average:0,distribution:{1:0,2:0,3:0,4:0,5:0}});
   if(path==='/api/reviews'&&request.method()==='GET')return send({ok:true,items:[],pagination:{page:1,limit:Number(url.searchParams.get('limit'))||3,total:0,totalPages:1}});
   if(path==='/api/recommendations'&&request.method()==='GET')return send({enabled:false,products:[]});
+  // The catalog is public. The signed-in QA wallet has no drops or event credit.
+  if(path==='/api/honey/catalog'&&request.method()==='GET')return send({ok:true,
+   products:HONEY_UNLOCK_PRODUCTS.filter(item=>!isFreeFortuneFeatureKey(item.featureKey)),
+   otherUses:[],attendance:attendanceRules,exchange:honeyExchangeCatalog()});
+  // This public catalogue is separate from the shop. All one-question plans have sales disabled.
+  if(path==='/api/yeongnyangi/one-question/products'&&request.method()==='GET')return send({ok:true,products:[]});
   if(!state.auth&&path!=='/api/yeongnyangi/products')return send({ok:false,code:'UNAUTHORIZED',message:'QA 세션 만료'},401);
+  if(path==='/api/honey/attendance'&&request.method()==='GET')return send({ok:true,
+   ...attendanceRules,serviceScope:HONEY_SCOPE,day:kstDay(),attended:false,attendanceCount:0,streak:0,
+   nextRewardIn:HONEY_ATTENDANCE_EVERY,nextBonusIn:HONEY_STREAK_EVERY,monthDays:[],
+   ...honeyBalances({}),...eventStoneStatus([])});
+  if(path==='/api/kakao-delivery/status'&&request.method()==='GET')return send({
+   ok:true,memo:false,kakaoLinked:false,completionNotice:false});
   // No review usage records are seeded for this payment-only account.
   // Match the authenticated eligibility contract without permitting review writes.
   if(path==='/api/reviews/eligibility'&&request.method()==='GET')return send({ok:true,items:[]});
@@ -409,6 +430,22 @@ async function waitFixture(predicate){
  while(!predicate()){assert.ok(Date.now()<until,'Fixture checkpoint timed out');await new Promise(r=>setTimeout(r,25));}
 }
 
+// The PG return remounts useEventMoonstones just before location.replace.
+// WebKit can report its aborted reads as access-control errors. Require a
+// delivered GET for this payment, no rejected reads and proof that this very
+// checkout tab left for the activated, complete result.
+export function isCheckoutHoneyNavigationAbort({base,path,detail,state,row,product}){
+ if(path!=='/api/honey/catalog'&&path!=='/api/honey/attendance')return false;
+ if(detail?.page!=='/checkout/'||detail.pageId===undefined
+   ||detail.message!==`/${new URL(base).host}${path} due to access control checks.`)return false;
+ if(!state.approved||!row.paid||!(state.activates>0)||row.state!=='COMPLETED'||row.chapters.length!==product.chapterCount)return false;
+ const reads=state.http.filter(r=>r.path===path);
+ if(reads.some(r=>r.method!=='GET'||r.status!==200)||!reads.some(r=>r.finished&&r.startedAt<=detail.at))return false;
+ const tab=state.navigations.filter(n=>n.pageId===detail.pageId);
+ return tab.findLast(n=>n.at<=detail.at)?.path==='/checkout/'
+   &&tab.find(n=>n.at>=detail.at&&n.path!=='/checkout/')?.path==='/yeongnyangi/result/';
+}
+
 export async function verifyMobilePayments({base,products,systemNames}){
  assert.ok(['localhost','127.0.0.1'].includes(new URL(base).hostname),'Mobile payment QA is loopback only');
  const pricingBuild=await build({stdin:{contents:"export {resolveServerFeaturePricing} from './lib/payment/server-feature-pricing';",resolveDir:process.cwd(),loader:'ts'},bundle:true,write:false,format:'esm',platform:'node'});
@@ -457,6 +494,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
     // AppVersionGuard's cache-busted /version.json read is cancelled the same way and already falls back in its catch.
     const cancelledPath=message.match(/^\/(?:127\.0\.0\.1|localhost):\d+(\/api\/[^ ]+|\/version\.json(?=\?t=\d+ ))(?:\?t=\d+)? due to access control checks\.$/)?.[1];
     const path=cancelledPath?.split('?')[0];
+    if(isCheckoutHoneyNavigationAbort({base,path,detail,state:f.state,row:f.row,product}))return false;
     // ReviewRewardBanner and its inline composer catch their aborted reads on result reload.
     // WebKit still reports CORS pageerrors for the fulfilled fixtures; require both HTTP proof
     // and the complete, paid result before classifying either review read as cancellation.
@@ -520,10 +558,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
      await f.page.goto(base+'/yeongnyangi/fortune/');
      await f.page.getByRole('button',{name:'필수만 사용',exact:true}).click();
      const question='업무 부탁을 거절할 때 어떻게 말하면 좋을까?';
-     await f.page.getByRole('heading',{name:'지금, 어떤 마음이 궁금하세요?',exact:true}).waitFor();
+     await f.page.getByRole('heading',{level:1,name:'오늘은 어떤 이야기가 궁금하세요?',exact:true}).waitFor();
      await f.page.getByLabel('상담 질문',{exact:true}).fill(question);
-     await f.page.getByRole('button',{name:'상담과 결제 확인하기',exact:true}).click();
-     await f.page.getByRole('heading',{name:'마음을 맡길 준비',exact:true}).waitFor();
+     await f.page.getByRole('button',{name:'상담 방식과 가격 확인하기',exact:true}).click();
+     await f.page.getByRole('heading',{level:2,name:'이렇게 상담할게요',exact:true}).waitFor();
      assert.equal(f.state.creates,0,'Opening checkout must not prepare or charge a request');
      assert.equal(f.state.sdk.length,0);assert.equal(f.state.orders.size,0);
      const sheet=await openPaymentChoice(f);
