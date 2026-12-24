@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const ts=require('typescript');
 const source=fs.readFileSync(path.join(__dirname,'../../app/checkout/CheckoutClient.tsx'),'utf8');
 const ast=ts.createSourceFile('checkout.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
-const functions=['readParams','canGoBackToPreviousScreen','returnToPreviousScreen','saveQuestionEdit'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(ast)).join('\n');
+const functions=['readParams','canGoBackToPreviousScreen','returnToPreviousScreen','questionEditPath','saveQuestionEdit'].map(name=>ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text===name).getText(ast)).join('\n');
 const js=ts.transpileModule(functions,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
 for(const key of ['portone_redirect','paymentId','payment_id','imp_uid'])test(`cancel after ${key} never goes back into a retained PG checkout`,()=>{
  const context=vm.createContext({URL,URLSearchParams,RETURN_TO_PREFIX:'/yeongnyangi/',DEFAULT_RETURN_TO:'/yeongnyangi/',resolveFeatureKey:v=>v,resolveReturnTo:v=>v,
@@ -42,4 +42,25 @@ test('editing a saved question restores its profile and scope without putting th
  assert.equal(draft.path,'/yeongnyangi/fortune/');assert.equal(draft.editScope,true);
  assert.equal(draft.question,reading.consultation.question);assert.equal(draft.profileId,reading.profileId);
  assert.deepEqual(draft.questionDecision,reading.consultation.questionDecision);
+});
+
+test('한 질문 조건 수정은 전용 경로에 운세와 분량을 복원하고 원문과 결제 식별자를 URL에 넣지 않는다',()=>{
+ const saved=new Map(),context=vm.createContext({sessionStorage:{setItem:(key,value)=>saved.set(key,value)},FISH_CHOOSER_PATH:'/yeongnyangi/fortune/'});
+ vm.runInContext(js,context);
+ for(const domain of ['saju','ziwei','sukuyo','vedic','astrology','tarot'])for(const questionPlan of ['core','flow','deep']){
+  const reading={productId:'oneq_'+domain+'_'+questionPlan,product:{domain,fishId:'mackerel',questionPlan},profileId:'private-profile',locale:'ko',
+   consultation:{question:'이직을 준비해도 괜찮을까요?',questionDecision:{category:'job_change',confirmed:true},consultationKind:domain==='tarot'?'spread':'ask'}};
+  context.saveQuestionEdit(reading);
+  const draft=JSON.parse(saved.get('yeongnyangi:consultation-login-draft'));
+  assert.equal(draft.path,context.questionEditPath(reading));
+  assert.equal(draft.path,'/yeongnyangi/fortune/?flow=question&oneQuestion=1&domain='+domain);
+  assert.equal(draft.productId,domain+'_mackerel');
+  assert.equal(draft.intakeDomain,domain);
+  assert.equal(draft.questionPlan,questionPlan);
+  assert.equal(draft.consultationKind,reading.consultation.consultationKind);
+  assert.equal(draft.profileId,reading.profileId);
+  assert.equal(draft.question,reading.consultation.question);
+  assert.deepEqual(draft.questionDecision,reading.consultation.questionDecision);
+  assert.equal(draft.editScope,true);
+ }
 });
