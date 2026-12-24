@@ -195,7 +195,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
     setSheet({ nextPath: (token && buildResumeNextPath(item.id, token)) || `/consultations/${item.id}/`, token });
   };
 
-  return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-cd-no-trans>
+  return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-fv-master={item.narrator === 'yeongnyangi' || item.narrator === 'neo' ? item.narrator : 'yeoni'} data-yn-night={item.narrator === 'yeongnyangi' ? '' : undefined} data-cd-no-trans>
     <nav className={styles.nav} aria-label="상담 둘러보기">
       <a href="/">운세 홈</a>
       <a href="#flowv2-faq">이용 안내</a>

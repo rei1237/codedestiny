@@ -528,6 +528,7 @@ const BASE_STAGING = [
   'PAYMENT_TEST_AMOUNT_KRW = "1000"',
   'ENABLE_RESULT_SHARE = "false"',
   'ENABLE_DESTINY_ANATOMY_REAL_LLM = "false"',
+  'CONCEPT_CONSULT_V1 = "true"',
   'ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"',
   'SITE_BASE_URL = "https://staging.code-destiny.com"',
   'AUTH_API_BASE_URL = "https://staging.code-destiny.com"',
