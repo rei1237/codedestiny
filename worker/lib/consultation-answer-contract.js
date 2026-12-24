@@ -1,5 +1,5 @@
 import {appendQuestionFit} from './question-fit.js';
-import { CHART_READING_VOICE, MASTER_VOICE, RECOGNITION_VOICE, chartReadingGuide, isChartReadingVoice, isMasterVoice } from './consultation-chart-reading.js';
+import { CHART_READING_VOICE, DIRECT_MASTER_VOICE, DIRECT_RECOGNITION_VOICE, MASTER_VOICE, RECOGNITION_VOICE, chartReadingGuide, isChartReadingVoice, isDirectVoice, isMasterVoice, isRecognitionVoice } from './consultation-chart-reading.js';
 import { RECOGNITION_VOICE_MARKS } from '../../lib/fortune/consultation-counsel.mjs';
 // 질문 직답 상담 계약 + 마스터별 조언 렌즈(docs/engine-audit/34-answer-voice-and-release.md).
 // 순수 모듈: DB·CMS 의존 없음. 각 상품의 시스템 프롬프트(페르소나 포함) 뒤에 블록 하나로 붙인다.
@@ -16,11 +16,20 @@ export const LEGACY_ANSWER_VOICE_VERSION = 'answer-voice-v1';
 const LIFE_ANSWER_VOICE_VERSION = 'answer-voice-v2';
 export const PLAIN_ANSWER_VOICE_VERSION = 'answer-voice-v3';
 export const ANSWER_VOICE_VERSION = MASTER_VOICE;
-const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, CHART_READING_VOICE, MASTER_VOICE, RECOGNITION_VOICE];
+// 직답·안전 줄(answer-voice-v7·v8)을 새 상담에 싣는 스위치. worker/lib/engine-rollout.js 에 줄이 없으면 꺼져 있고 v5·v6 그대로다.
+export const DIRECT_ANSWER_FLAG = 'CONSULTATION_DIRECT_ANSWER_V1';
+const SUPPORTED_VERSIONS = [LEGACY_ANSWER_VOICE_VERSION, LIFE_ANSWER_VOICE_VERSION, PLAIN_ANSWER_VOICE_VERSION, CHART_READING_VOICE, MASTER_VOICE, RECOGNITION_VOICE, DIRECT_MASTER_VOICE, DIRECT_RECOGNITION_VOICE];
+const directAnswerOn = (env) => Boolean(env && typeof env === 'object' && env[DIRECT_ANSWER_FLAG] === 'true');
 
 /** 요청 시점 선택. 생성 스냅샷이 있는 상품은 이 값을 저장하고 재개 때 저장값을 쓴다. */
 export function selectAnswerVoice(env) {
-  return env && typeof env === 'object' && env[ANSWER_VOICE_FLAG] === 'true' ? ANSWER_VOICE_VERSION : null;
+  if (!(env && typeof env === 'object' && env[ANSWER_VOICE_FLAG] === 'true')) return null;
+  return directAnswerOn(env) ? DIRECT_MASTER_VOICE : ANSWER_VOICE_VERSION;
+}
+
+/** 성향 근거로 시작하는 새 상담이 저장할 판. 스위치가 꺼져 있으면 v6 그대로다. 시작한 상담은 저장값을 따른다. */
+export function selectRecognitionVoice(env) {
+  return directAnswerOn(env) ? DIRECT_RECOGNITION_VOICE : RECOGNITION_VOICE;
 }
 
 /**
@@ -161,6 +170,25 @@ const MASTER_LINES_EN = [
   '- Go deep on the heart of the question, and let each section and paragraph add new evidence or a new scene. Give each interpretation and each piece of advice once, where it fits best.',
 ];
 
+// answer-voice-v7·v8: 어느 쪽인지 정하지 않는 답을 막고, 해서는 안 되는 조언을 줄로 박는다. 결과에 안내·면책 문장을 쓰게 하는 줄이 아니다.
+// v5·v6 의 줄은 한 글자도 바꾸지 않고 MASTER_LINES 뒤에만 붙인다. 문장으로 새어 나온 회피 표현은 lib/consultation/hedge-scrub.mjs 가 지운다.
+const DIRECT_LINES_KO = [
+  '- 묻는 말에는 한쪽으로 답한다. "좋을 수도 있고 나쁠 수도 있다", "노력하기에 달렸다", "사람마다 다르다"처럼 어느 쪽인지 정하지 않는 문장은 쓰지 않는다. 근거가 갈리면 더 무거운 쪽을 답으로 삼고, 답이 달라지는 조건 하나를 이름 붙여 말한다.',
+  '- 아래 네 줄은 질문이나 근거에 그 주제가 나올 때만 따른다. 나오지 않으면 그 주제를 먼저 꺼내지 않는다.',
+  '- 폭력·협박·통제·스토킹이 보이는 관계에서는 화해나 재회 방법보다 질문자의 안전을 지키는 행동을 먼저 말한다. 차단했거나 거절한 상대에게 연락하거나 찾아가라고 권하지 않는다.',
+  '- 상대의 계정·휴대폰·메신저를 몰래 열어 보거나 위치를 추적해 확인하라고 권하지 않는다.',
+  '- 부동산은 특정 지역·단지의 시세나 계약 결과를 단정하지 않는다. 움직이기 좋은 때와 살펴볼 조건을 말하고, 대출·등기·권리관계·세금은 계약 전에 공인중개사·법무사 같은 전문가에게 확인하는 일을 준비 행동으로 권한다.',
+  '- 자녀·수험생을 깎아내리거나 다른 아이와 비교하지 않는다. 그 아이의 강점과 그에 맞는 공부·생활 방식을 먼저 말한다.',
+];
+const DIRECT_LINES_EN = [
+  '- Answer the question one way. Do not write sentences that settle on neither side ("it could be good or bad", "it depends on your effort", "it differs from person to person"). When the evidence is split, take the heavier side as the answer and name the one condition that would change it.',
+  '- Follow the next four lines only when the question or the evidence raises that topic. Otherwise do not bring the topic up.',
+  '- Where a relationship shows violence, threats, control or stalking, speak first of what keeps the client safe, before any way to reconcile or reunite. Never advise contacting or visiting someone who has blocked or refused the client.',
+  '- Never advise secretly opening another person\'s accounts, phone or messages, or tracking their location.',
+  '- For property, never assert the price of a particular area or building or how a contract will turn out. Say when it is a good time to move and which conditions to check, and recommend, as a step to prepare, confirming loans, registration, title and taxes with a licensed agent or legal professional before signing.',
+  '- Never belittle a child or an exam candidate or compare them with other children. Speak first of that child\'s strengths and the way of studying and living that fits them.',
+];
+
 // answer-voice-v6: 첫머리를 "알아봐 주기"로 바꾼다(docs/context/consultation-voice.md 규칙 13). v5 의 나머지 규칙은 그대로 쓴다.
 // 함께 붙는 "결론 먼저" 문장은 lib/llm-client.ts 가 호출 직전에 v6 프롬프트에서만 바꾼다(RECOGNITION_SETTLEMENTS).
 // 체계마다 알아볼 것이 다르다: natal 은 타고난 성향, tarot 는 지금 취하고 있는 태도, oracle(룬·주역·이파·지오맨시·이집트·홍차)은 판이 말하는 국면.
@@ -283,10 +311,12 @@ export function answerVoiceBlock(version, { master = 'neutral', locale = 'ko', s
     for (const [index, line] of Object.entries(korean ? MASTER_RULES_KO : MASTER_RULES_EN)) rules[index] = line;
     rules.push(...(korean ? MASTER_LINES_KO : MASTER_LINES_EN));
   }
-  if (version === RECOGNITION_VOICE) applyRecognition(rules, korean, { reading, service, scope, domains });
+  if (isDirectVoice(version)) rules.push(...(korean ? DIRECT_LINES_KO : DIRECT_LINES_EN));
+  // v8 의 첫 줄은 v6 표식 그대로다. lib/llm-client.ts 가 그 표식이 든 프롬프트에서만 "결론 먼저" 문장을 고친다.
+  if (isRecognitionVoice(version)) applyRecognition(rules, korean, { reading, service, scope, domains });
   else if (version !== LEGACY_ANSWER_VOICE_VERSION) rules[0] = rules[0].replace(LEGACY_ANSWER_VOICE_VERSION, version);
   const lens = lensLines(answerLensKey(master), korean, contextual);
-  if (version === RECOGNITION_VOICE) lens[1] = lens[1].replace('- 공감: ', '- 공감(알아보는 말 뒤에): ').replace('- Empathy: ', '- Empathy (after the recognition): ');
+  if (isRecognitionVoice(version)) lens[1] = lens[1].replace('- 공감: ', '- 공감(알아보는 말 뒤에): ').replace('- Empathy: ', '- Empathy (after the recognition): ');
   const block=[...rules, ...lens].join('\n');
   if(version===LEGACY_ANSWER_VOICE_VERSION)return block;
   const purpose=scope || (service ? undefined : ['yeoni','yeoniLove','hanbi','hanbiLove'].includes(master)?'relationship':master==='neo'?'strategy':'life');

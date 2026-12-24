@@ -1,13 +1,16 @@
 import { normalizeLocale } from '../../../../lib/i18n/locale-normalize.js';
 import { explanationFacts } from '../shared/privacy';
 import { FortuneError, type DomainId } from '../shared/contracts';
-import { ASK_EVIDENCE_VERSION, type AskCategory, type AskFact, type AskTiming, type EvidenceNote,
+import { ASK_EVIDENCE_VERSION, ASK_GUIDE_V4, type AskCategory, type AskFact, type AskTiming, type EvidenceNote,
   type EvidencePacket, type EvidenceResolution, type EvidenceSystem, type PacketInput } from './contracts';
 import { tagsForEvidence } from './categories';
 import { evidenceWindow, periodOverlaps } from './window';
 import { enrichZiweiContext } from '../ziwei/reading-facts';
 import {projectAdvancedFactors} from '../saju/cycle-evidence';
 import {buildSajuJudgement} from '../saju/judgement';
+
+// ask-first-chapter-v4: 배우자성·도화 시기는 연애 계열 질문의 근거다('other' 는 언제나 패킷 전체를 받는다).
+const ROMANCE_TIMING_TAGS: readonly AskCategory[] = ['love', 'reunion', 'marriage', 'compatibility', 'other'];
 
 const fields: Record<DomainId, readonly string[]> = {
   saju: ['pillars','dayMaster','pillarDetails','fiveElements','tenGods','tenGodsByPillar','seasonalBalance',
@@ -159,7 +162,7 @@ export function buildEvidencePacket(input: PacketInput): EvidencePacket {
         if(!hasValue(value)) continue;
         atoms.push({
           group:range?'timing':relationship?'relationship':system==='tarot'?'cards':'structure',
-          label:label+(path?'.'+path:''),value,tags:tagsForEvidence(cycleEvidence||input.includeSajuCycles&&['natalInteractions','romanceTiming','strengthHeuristic','usefulGod','jong'].includes(label)?'pillars':label),subject,
+          label:label+(path?'.'+path:''),value,tags:label==='romanceTiming'&&input.guide===ASK_GUIDE_V4?[...ROMANCE_TIMING_TAGS]:tagsForEvidence(cycleEvidence||input.includeSajuCycles&&['natalInteractions','romanceTiming','strengthHeuristic','usefulGod','jong'].includes(label)?'pillars':label),subject,
           timeDependent:system==='saju'
             ? (['pillars','pillarDetails','tenGodsByPillar'].includes(label)?unknownFields.test(path)
               : ['dayMaster','seasonalBalance'].includes(label)?false
@@ -196,7 +199,7 @@ export function buildEvidencePacket(input: PacketInput): EvidencePacket {
   }
   // The window is an allowed query range, never a claim of complete temporal coverage.
   for(const system of engines) note('TIMING_COVERAGE_PARTIAL',system);
-  return {packet_version:ASK_EVIDENCE_VERSION,today:input.today,locale:normalizeLocale(input.locale),
+  return {packet_version:ASK_EVIDENCE_VERSION,...(input.guide===ASK_GUIDE_V4?{guide:ASK_GUIDE_V4}:{}),today:input.today,locale:normalizeLocale(input.locale),
     engines,schools:Object.fromEntries(engines.map(id=>[id,schools[id]])),tier:input.tier,window,reliability:{birth_time_known:input.birthTimeKnown,
       time_dependent_fields_valid:input.birthTimeKnown,notes},facts,timing,
     partner:input.partnerTimeKnown===undefined?null:{birth_time_known:input.partnerTimeKnown}};

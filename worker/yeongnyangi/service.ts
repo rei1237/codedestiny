@@ -1,7 +1,7 @@
 import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
 import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
-import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
-import {TRAIT_ANSWER_VOICE,buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
+import { selectAnswerVoice, selectRecognitionVoice } from '../lib/consultation-answer-contract.js';
+import {buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
 import { engineFactDigest } from '../lib/engine-fact-snapshot.js';
@@ -73,7 +73,7 @@ import { extendAskLocalTiming } from './fortune/ask/wrappers';
 import { calculateAskTarot } from './fortune/ask/tarot';
 import { analyzeAsk, validateSavedAskAnalysis, ASK_ANALYSIS_VERSION } from './fortune/ask/analysis';
 import type { AskAnalysis } from './fortune/ask/analysis';
-import type { EvidencePacket } from './fortune/ask/contracts';
+import { ASK_GUIDE_V4, ASK_GUIDE_V4_FLAG, type EvidencePacket } from './fortune/ask/contracts';
 import { consultationClock, consultationPeriod, createConsultation } from './fortune/consultation';
 import { enqueueConsultation } from './queue.js';
 import { FortuneError, type DomainContext, type DomainId } from './fortune/shared/contracts';
@@ -404,8 +404,10 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     manifest=spiritManifest(manifest);
     product.name=SPIRIT_TITLE;product.image=SPIRIT_IMAGE;
   }
+  // 2026-12-24 ask-first-chapter-v4 (opt-in, YEONGNYANGI_ASK_GUIDE_V4): only a new ask order pins it on its own evidence packet.
+  const askGuideV4=kind?.id==='ask'&&getEnv(env,ASK_GUIDE_V4_FLAG)==='true';
   const askEvidence=askEvidenceEnabled ? buildEvidencePacket({
-    includeSajuCycles:true,
+    includeSajuCycles:true,...(askGuideV4?{guide:ASK_GUIDE_V4,includeSajuJudgement:true}:{}),
     contexts:await extendAskLocalTiming(contexts,normalized,date),today:date,locale,tier:product.fishId,
     birthProfileAvailable:product.systems.some(system=>Boolean(normalized[system].personA)),
     birthTimeKnown:product.systems.every(system=>system==='tarot'||Boolean(normalized[system].personA?.birthTime)),
@@ -431,7 +433,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
   const traitReading=builtTraits?withTarotStance(builtTraits):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}
-  const answerVoice=traitReading?TRAIT_ANSWER_VOICE:selectAnswerVoice(env);
+  const answerVoice=traitReading?selectRecognitionVoice(env):selectAnswerVoice(env);
   // 2-6b: new orders pin the billed input budget (providers/input-budget.ts); orders without it keep the 0.38 budget.
   const inputBudget=getEnv(env,'YEONGNYANGI_BILLED_INPUT_BUDGET_V1')==='true'?INPUT_BUDGET_VERSION:undefined;
   // 2-7: new Korean question orders pin the follow-up suggestion contract (lib/fortune/follow-up-suggestions.mjs); without it the order keeps today's screen.

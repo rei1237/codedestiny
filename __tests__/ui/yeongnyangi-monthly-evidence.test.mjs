@@ -55,3 +55,19 @@ test('each chapter receives monthly evidence and accepts its source IDs without 
   assert.equal(Boolean(rules.askFirstChapter),chapter.ordinal===0);
  }
 });
+test('a v4 packet switches the month focus to the question subject and adds the judgement guide; a stored packet keeps v3',async()=>{
+ const rulesFor=async packet=>{
+  let request;
+  const provider=new m.StructuredChapterProvider({generate:async value=>{request=value;return {result:{},provider:'mock',model:'fixture'};}});
+  await provider.generateChapter({chapter:manifest[0],analysis:{contexts:{saju:context},signals:[],themes:[],topicId:'money',consultation},previous:[],ask:{analysis,evidence:packet}});
+  return JSON.parse(request.domainRules);
+ };
+ const stored=await rulesFor(evidence),v4=await rulesFor({...evidence,guide:'ask-first-chapter-v4'});
+ assert.equal(stored.askFirstChapter.version,'ask-first-chapter-v3');
+ assert.equal(stored.monthlyEvidenceContract,m.ASK_MONTHLY_GUIDE);
+ assert.ok(!stored.askEvidenceContract.includes(m.ASK_JUDGEMENT_GUIDE));
+ assert.equal(v4.askFirstChapter.version,'ask-first-chapter-v4');
+ assert.equal(v4.monthlyEvidenceContract,m.ASK_MONTHLY_GUIDE_V4);
+ assert.ok(!v4.monthlyEvidenceContract.includes('수입·지출·목돈 관리 중 질문에 해당하는 점')&&v4.monthlyEvidenceContract.includes('질문의 주제'));
+ assert.ok(v4.askEvidenceContract.endsWith(m.ASK_JUDGEMENT_GUIDE)&&v4.askPeriodContract===stored.askPeriodContract);
+});

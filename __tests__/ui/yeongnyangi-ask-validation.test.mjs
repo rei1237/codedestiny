@@ -129,3 +129,27 @@ test('the ask prompt copy points repeated values at CALCULATED_DATA and keeps ev
   assert.deepEqual(view.engineVersions,{saju:'v1',astrology:'v1',vedic:'v1'});
   assert.deepEqual(prompt.evidence.facts[0].value,{day:'甲子'});
 });
+// ask-first-chapter-v4 (opt-in): the version is pinned on the order's own packet, so a packet without it stays v3.
+const yearOnly={...packet,timing:[{id:'T001',label:'yearlyLuck',tags:['career'],from:'2026',to:'2026',resolution:'year',source:source('saju.yearlyLuck')}]};
+const v4={...yearOnly,guide:'ask-first-chapter-v4'};
+const monthBody=()=>({...body(),questionAnswers:[
+  answer('q1',{factIds:['F001'],timingIds:['T001'],evidenceStatus:'grounded',timing:'2026.9.28(월)~10.4(일) 한 주는 올해 흐름 안에서 봐요.',
+    reason:'올해는 일의 자리를 다지는 흐름이에요. 3월에 계약 제안이 들어와요. 9월 말부터는 준비한 것을 꺼내도 돼요.',action:'3월에 지원서를 내세요.'}),
+  answer('q2',{factIds:['F002'],timingIds:[],evidenceStatus:'limited',timing:'이 주의 흐름 근거는 따로 없어 실천 조언으로 답해요.'})]});
+test('v4 removes a sentence that names a month no evidence supports; it never rejects, and v3 keeps the text',async()=>{
+  const {ENGINE_ROLLOUT_FLAGS}=await import('../../worker/lib/engine-rollout.js');
+  assert.equal('YEONGNYANGI_ASK_GUIDE_V4' in ENGINE_ROLLOUT_FLAGS,false,'v4 stays opt-in until a real-model sample is approved');
+  const written=monthBody().questionAnswers[0];
+  assert.equal(validateAskChapter(monthBody(),weekly,analysis,yearOnly).questionAnswers[0].reason,written.reason);
+  const saved=validateAskChapter(monthBody(),weekly,analysis,v4).questionAnswers[0];
+  // 9월 is the consultation month and the period's first month; a field the removal would empty stays as written.
+  assert.equal(saved.reason,'올해는 일의 자리를 다지는 흐름이에요. 9월 말부터는 준비한 것을 꺼내도 돼요.');
+  assert.equal(saved.action,written.action);
+  assert.equal(saved.timing,written.timing);
+  // With the running 월운 offered to the question, a month is supported and nothing is removed.
+  const withMonth=weekBody();withMonth.questionAnswers[0].reason=written.reason;
+  assert.equal(validateAskChapter(withMonth,weekly,analysis,{...weekPacket,guide:'ask-first-chapter-v4'}).questionAnswers[0].reason,written.reason);
+  // The dated rules of the period contract still apply to v4.
+  const dated=monthBody();dated.questionAnswers[0].timing='2026년 9월 30일에 기회가 와요.';
+  assert.throws(()=>validateAskChapter(dated,weekly,analysis,v4),{code:'ASK_UNSUPPORTED_TIMING'});
+});

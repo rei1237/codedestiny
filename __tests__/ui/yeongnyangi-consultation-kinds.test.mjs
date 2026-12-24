@@ -488,3 +488,16 @@ test('an ordinary report attempt resumes its stored purchase before profile acce
  globalThis.__kindTest.profileOverride=()=>{throw Error('must reopen the stored report before profile access');};
  try{assert.equal(await prepareFortune({},'regular-attempt',order,options),saved);}finally{delete globalThis.__kindTest.profileOverride;}
 });
+
+test('the ask guide v4 flag pins a new ask order on its own evidence packet; without it the packet is unchanged',async()=>{
+ const request={...body,consultationKind:'ask',question:'내년 재물 흐름을 확인해 주세요.'};
+ const stored=(await prepareFortune(env,'guide-v4-off',request)).generationCheckpoint.evidence;
+ assert.equal(stored.guide,undefined);
+ assert.equal(stored.facts.some(fact=>fact.label==='sajuJudgement'),false);
+ const pinned=(await prepareFortune({...env,YEONGNYANGI_ASK_GUIDE_V4:'true'},'guide-v4-on',request)).generationCheckpoint.evidence;
+ assert.equal(pinned.guide,'ask-first-chapter-v4');
+ assert.equal(pinned.packet_version,'ask-evidence-v1');
+ assert.ok(pinned.facts.some(fact=>fact.label==='sajuJudgement'));
+ const timing=(await prepareFortune({...env,YEONGNYANGI_ASK_GUIDE_V4:'true'},'guide-v4-timing',{...body,productId:'saju_tuna',consultationKind:'timing'}));
+ assert.equal(timing.generationCheckpoint,undefined,'a non-ask order never carries the ask guide');
+});
