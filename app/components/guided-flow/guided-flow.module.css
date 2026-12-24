@@ -9,7 +9,7 @@
   scroll-margin-top: calc(68px + env(safe-area-inset-top, 0px));
   --gf-max: 40rem;
   --gf-shift: var(--cd-sp-lg);
-  --gf-track: 6px;
+  --gf-track: 3px;
   --gf-surface: var(--cd-nav-bg);
   --gf-raised: var(--cd-nav-surface);
   --gf-ink: var(--cd-nav-ink);
@@ -78,9 +78,13 @@
     min-height: 0;
     margin-block: var(--cd-sp-lg);
     padding: var(--cd-sp-lg) var(--cd-sp-lg) 0;
+    /* 2026-12-24 고급화: 이중 액자 대신 헤어라인 한 줄 + 부드러운 그림자, 헤더와 숨 쉴 위 여백. */
+    margin-top: calc(var(--cd-sp-lg) * 2);
+    /* 넓은 화면에서는 단계 이동 뒤에도 패널이 머리말에 붙지 않게 24px 띄운다(12-24 판정). */
+    scroll-margin-top: calc(68px + 24px + env(safe-area-inset-top, 0px));
     border: 1px solid var(--gf-line);
     border-radius: var(--cd-r-section);
-    box-shadow: inset 0 0 0 5px var(--gf-surface), inset 0 0 0 6px var(--gf-line-soft);
+    box-shadow: 0 28px 64px -32px color-mix(in srgb, var(--gf-surface) 85%, transparent);
   }
 }
 
@@ -119,7 +123,8 @@
 .progressText {
   font-size: var(--cd-t-caption);
   font-variant-numeric: tabular-nums;
-  color: var(--gf-muted);
+  letter-spacing: 0.08em;
+  color: var(--gf-gold);
   text-align: right;
 }
 .progressTrack {
@@ -143,12 +148,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--cd-sp-md);
-  padding: var(--cd-sp-lg) var(--cd-sp-md);
-  border: 1px solid var(--gf-line);
-  border-radius: var(--cd-r-card);
+  /* 2026-12-24: 단계 카드는 테두리 없이 표면 위에 바로 둔다(테두리 4겹 → 1겹, 390 내용 폭 292 → 약 340px). */
+  padding: var(--cd-sp-md) 0 var(--cd-sp-lg);
   animation: gf-enter var(--cd-dur-base) var(--cd-ease-out) both;
 }
-.step::before,
 .hero::before,
 .block::before {
   content: '';
@@ -197,6 +200,14 @@
   outline: none;
 }
 /* 단계 전환 때 스크립트가 제목에 초점을 옮긴다. 상자 테두리 대신 금빛 밑줄로 초점을 보인다(사라지게 하지 않는다). */
+/* 2026-12-24 사용자 요청("청월당·타이트 사주처럼 고급스럽게 입력폼부터"): 단계형 입력 제목만 명조(CONTEXT_AUDIT 12-24). */
+.flow:lang(ko) .title {
+  font-family: "CodeDestinySerifKR", var(--font-display);
+  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+}
 .title:focus-visible {
   outline: none;
   text-decoration: underline;
@@ -237,7 +248,7 @@
   padding: var(--cd-sp-sm) calc(var(--cd-sp-md) + 28px) var(--cd-sp-sm) var(--cd-sp-md);
   border: 1px solid var(--gf-line);
   border-radius: var(--cd-r-control);
-  background: var(--gf-raised);
+  background: transparent;
   color: var(--gf-ink);
   font: inherit;
   text-align: left;
@@ -347,24 +358,25 @@
   background: var(--gf-gold-fill);
   border-color: var(--gf-gold-fill);
   color: var(--gf-on-gold);
-  font-size: var(--cd-t-body);
+  padding-block: 4px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
+/* 2026-12-24: 버튼 오른쪽 붓 장식은 글자 중심축을 깨서 뺀다. */
 .flow .primary::after {
-  background: currentColor;
-  opacity: 0.55;
+  display: none;
 }
 /* 비활성 '다음': 전역 .cd-yehwa-button:disabled 의 opacity .5 는 글자 대비를 3.9:1 로 떨어뜨렸다.
    불투명도 대신 금 채움을 빼고 점선 테두리 + 흐린 글자(--gf-muted, 표면 위 4.5:1 이상)로 구분한다. */
 .flow .primary:disabled {
   opacity: 1;
-  background: transparent;
-  border: 1px dashed var(--gf-line);
+  /* 금빛 활성 버튼과 헷갈리지 않게 선 없이 옅게만 둔다(12-24 판정). */
+  background: color-mix(in srgb, var(--gf-gold) 6%, transparent);
+  border: 1px solid transparent;
   color: var(--gf-muted);
   box-shadow: none;
   cursor: not-allowed;
-}
-.flow .primary:disabled::after {
-  opacity: 0.4;
 }
 .flow .primary:focus-visible {
   outline-color: var(--gf-ink);

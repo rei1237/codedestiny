@@ -55,11 +55,12 @@
   font-weight: 600;
   color: var(--gf-ink);
 }
+/* 2026-12-24: 안내문은 입력칸보다 작게 읽혀야 한다(전: 17px 로 칸보다 크게 보였다). */
 .hint,
 .error {
   margin: 0;
-  font-size: var(--type-reading-size);
-  line-height: var(--type-reading-leading);
+  font-size: .9375rem;
+  line-height: 1.65;
   color: var(--gf-muted);
 }
 /* 오류는 색에만 기대지 않는다: 본문 색 + 앞 표시 + 칸 테두리 굵게. */
@@ -79,7 +80,7 @@
   padding: var(--cd-sp-sm) var(--cd-sp-md);
   border: 1px solid var(--gf-line);
   border-radius: var(--cd-r-control);
-  background: var(--gf-raised);
+  background: color-mix(in srgb, var(--gf-raised) 60%, transparent);
   color: var(--gf-ink);
   font: inherit;
   font-size: max(16px, var(--type-reading-size));
@@ -88,6 +89,11 @@
 .segmentInput::placeholder {
   color: var(--gf-muted);
   opacity: 1;
+}
+.field:focus,
+.segmentInput:focus {
+  border-color: var(--gf-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gf-gold) 22%, transparent);
 }
 .field:focus-visible,
 .segmentInput:focus-visible,
@@ -123,7 +129,7 @@
   padding: var(--cd-sp-sm) var(--cd-sp-xs);
   border: 1px solid var(--gf-line);
   border-radius: var(--cd-r-control);
-  background: var(--gf-raised);
+  background: color-mix(in srgb, var(--gf-raised) 60%, transparent);
   color: var(--gf-ink);
   font: inherit;
   font-size: max(16px, var(--type-reading-size));
@@ -149,12 +155,18 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
+/* 안내 글자(0000.00.00)가 입력값처럼 굵게 보이지 않게 한다. */
+.dateField::placeholder,
+.segmentInput::placeholder {
+  font-weight: 400;
+  letter-spacing: 0.12em;
+}
 
 /* ── 시진 칩 ── */
 .sijin {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
-  gap: var(--cd-sp-xs);
+  gap: var(--cd-sp-sm);
 }
 @media (min-width: 480px) {
   .sijin {
@@ -171,23 +183,27 @@
   padding: var(--cd-sp-xs);
   border: 1px solid var(--gf-line);
   border-radius: var(--cd-r-control);
-  background: var(--gf-raised);
+  background: transparent;
   color: var(--gf-ink);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
+/* 2026-12-24: 고른 시진은 금빛으로 채워 한눈에 보이게 한다(전: 테두리만 조금 밝아 약했다). */
 .chip[aria-pressed='true'] {
-  border-color: var(--gf-gold);
-  box-shadow: inset 0 0 0 1px var(--gf-gold);
-  background: var(--gf-selected);
+  border-color: var(--gf-gold-fill);
+  background: var(--gf-gold-fill);
+  color: var(--gf-on-gold);
+}
+.chip[aria-pressed='true'] .chipHint {
+  color: var(--gf-on-gold);
 }
 .chipLabel {
   font-weight: 600;
 }
 .chip[aria-pressed='true'] .chipLabel::before {
   content: '✓ ';
-  color: var(--gf-gold);
+  color: var(--gf-on-gold);
 }
 .chipHint {
   font-size: var(--cd-t-caption);
@@ -245,7 +261,8 @@
 }
 .rowLabel {
   grid-area: label;
-  font-size: var(--cd-t-caption);
+  font-size: .8125rem;
+  letter-spacing: 0.04em;
   color: var(--gf-muted);
 }
 .rowValue {
@@ -260,10 +277,15 @@
   grid-area: action;
   margin: 0;
 }
+/* 2026-12-24: 수정하기는 값보다 앞서 보이지 않게 금빛 밑줄 글자로 둔다. 누르는 자리 48px 는 유지. */
 .edit {
-  padding: 0 var(--cd-sp-sm);
-  /* 요약 카드(raised) 위 투명 버튼이라 경계는 금색으로 3:1 을 넘긴다(꿀꿀 선 색은 2.8:1). */
-  border-color: var(--gf-gold);
+  padding: 0 var(--cd-sp-xs);
+  border-color: transparent;
+  color: var(--gf-gold);
+  font-size: .9375rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 @media (hover: hover) {
