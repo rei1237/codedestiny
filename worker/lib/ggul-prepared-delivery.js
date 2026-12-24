@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { connectDb, withMongoRetry } from './db.js';
+import { HttpError } from './http.js';
 import { GgulPreparedDelivery } from './ggul-prepared-model.js';
 
 
@@ -24,6 +25,15 @@ const LOADERS = {
 };
 export const preparedPurchaseId = ({ userId, featureKey, requestId }) => createHash('sha256').update(JSON.stringify([String(userId), featureKey, requestId])).digest('hex');
 const failure = (code, status = 503) => Object.assign(new Error('상담 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'), { code, status, payload: { ok: false, reason: code } });
+// 결제 전 준비(prepare) 거절은 HttpError 로 던진다. 일반 Error 는 라우트의 handleRouteError 가 모두
+// 500 "Internal server error." 로 뭉갰다(2026-12-24). 상태·code·reason 은 예전과 같고 문구만 상황별이다.
+const PREPARE_MESSAGES = {
+  DELIVERY_INPUT_INVALID: '상담 요청을 다시 준비해 주세요.',
+  INPUT_MISMATCH: '이미 준비한 상담과 입력이 달라요. 처음부터 다시 시도해 주세요.',
+  TOO_MANY_PENDING_REQUESTS: '결제하지 않은 상담 준비가 많이 쌓였어요. 잠시 뒤 다시 시도해 주세요.',
+};
+const prepareFailure = (code, status = 503) => Object.assign(
+  new HttpError(status, PREPARE_MESSAGES[code] || '상담 정보를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.', { ok: false, reason: code, code }), { code });
 export const supportsPreparedGgulFeature = featureKey => Boolean(PRODUCTS[featureKey]);
 export const supportedPreparedGgulFeature = supportsPreparedGgulFeature;
 export function preparedGgulRequest(env, intent, path) {
@@ -44,14 +54,14 @@ export async function hasPreparedGgulPurchase(env, purchase, options = {}) {
 export async function registerPreparedGgulDelivery(env, input, options = {}) {
   if (!env.GGUL_DELIVERY_QUEUE) return;
   const { service, userId, featureKey, requestId, inputHash, body } = input;
-  if (PRODUCTS[featureKey] !== service || !userId || !inputHash || typeof requestId !== 'string' || requestId.length < 8) throw failure('DELIVERY_INPUT_INVALID', 400);
+  if (PRODUCTS[featureKey] !== service || !userId || !inputHash || typeof requestId !== 'string' || requestId.length < 8) throw prepareFailure('DELIVERY_INPUT_INVALID', 400);
   const model = options.model || GgulPreparedDelivery, at = new Date(options.now ?? Date.now()), _id = preparedPurchaseId(input);
   await (options.connectDb || connectDb)(env);
   const existing = await withMongoRetry(env, () => model.findById(_id).lean());
-  if (existing && existing.inputHash !== inputHash) throw failure('INPUT_MISMATCH', 409);
+  if (existing && existing.inputHash !== inputHash) throw prepareFailure('INPUT_MISMATCH', 409);
   if (!existing) {
     const active = await withMongoRetry(env, () => model.countDocuments({ userId: String(userId), state: 'awaiting_payment', createdAt: { $gte: new Date(at.getTime() - 86400000) } }));
-    if (active >= 20) throw failure('TOO_MANY_PENDING_REQUESTS', 429);
+    if (active >= 20) throw prepareFailure('TOO_MANY_PENDING_REQUESTS', 429);
     const { cleanPaidNarrativeBody } = await import('./paid-narrative-delivery.js');
     try {
       await withMongoRetry(env, () => model.updateOne({ _id }, { $setOnInsert: {
@@ -59,10 +69,10 @@ export async function registerPreparedGgulDelivery(env, input, options = {}) {
         locale: getAmbientAiLocale() || body.locale || 'ko', state: 'awaiting_payment', createdAt: at, updatedAt: at,
         nextAttemptAt: new Date(at.getTime() + 300000), unpaidAttempts: 0, queuedUntil: null, leaseUntil: null,
       } }, { upsert: true }), { retries: 0 });
-    } catch (error) { if (error?.code !== 11000) throw failure('DELIVERY_INPUT_STORAGE_UNAVAILABLE'); }
+    } catch (error) { if (error?.code !== 11000) throw prepareFailure('DELIVERY_INPUT_STORAGE_UNAVAILABLE'); }
   }
   const confirmed = await withMongoRetry(env, () => model.findById(_id).lean());
-  if (!confirmed || confirmed.userId !== String(userId) || confirmed.featureKey !== featureKey || confirmed.inputHash !== inputHash) throw failure('INPUT_MISMATCH', 409);
+  if (!confirmed || confirmed.userId !== String(userId) || confirmed.featureKey !== featureKey || confirmed.inputHash !== inputHash) throw prepareFailure('INPUT_MISMATCH', 409);
   return { intentId: _id };
 }
 
@@ -71,7 +81,7 @@ export async function assertPreparedGgulInput(env, input, options = {}) {
   const model = options.model || GgulPreparedDelivery;
   const existing = await withMongoRetry(env, () => model.findById(preparedPurchaseId(input)).lean());
   // sameInput: 해시에 지시문이 섞인 상품이 배포로 해시만 달라진 같은 입력을 알아보는 자리. 없으면 해시만 본다.
-  if (existing && existing.inputHash !== input.inputHash && !options.sameInput?.(existing.body)) throw failure('INPUT_MISMATCH', 409);
+  if (existing && existing.inputHash !== input.inputHash && !options.sameInput?.(existing.body)) throw prepareFailure('INPUT_MISMATCH', 409);
   return existing || null;
 }
 

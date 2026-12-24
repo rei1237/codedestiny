@@ -119,6 +119,10 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
    ...honeyBalances({}),...eventStoneStatus([])});
   if(path==='/api/kakao-delivery/status'&&request.method()==='GET')return send({
    ok:true,memo:false,kakaoLinked:false,completionNotice:false});
+  // /yeongnyangi/library/ now forwards to /records/, which reads the list and delivery progress.
+  // This account has no saved records there; reads only, writes stay unknown.
+  if(path==='/api/records'&&request.method()==='GET')return send({ok:true,items:[],failures:[],nextCursor:null});
+  if(path==='/api/records/delivery'&&request.method()==='GET')return send({ok:true,items:[]});
   // No review usage records are seeded for this payment-only account.
   // Match the authenticated eligibility contract without permitting review writes.
   if(path==='/api/reviews/eligibility'&&request.method()==='GET')return send({ok:true,items:[]});
@@ -494,6 +498,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
        && f.state.approved && f.row.paid && f.state.activates>0
        && f.row.chapters.length===product.chapterCount
        && ['/checkout/','/yeongnyangi/result/'].includes(detail?.page))return false;
+     // The refund scenario leaves /checkout/ the same way but must never activate or generate; its refund notice
+     // was already asserted in run(), so accept the opaque event there only with that refunded, untouched state.
+     if(message==='[object Event]'&&detail?.page==='/checkout/'
+       && f.state.approved && f.row.paid && f.row.state==='REFUNDED' && f.state.activates===0 && f.state.generates===0)return false;
     // WebKit reports these checkout-page reads as access-control errors when the PG return navigation cancels them.
     // AppVersionGuard's cache-busted /version.json read is cancelled the same way and already falls back in its catch.
     const cancelledPath=message.match(/^\/(?:127\.0\.0\.1|localhost):\d+(\/api\/[^ ]+|\/version\.json(?=\?t=\d+ ))(?:\?t=\d+)? due to access control checks\.$/)?.[1];
@@ -827,7 +835,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
       }
       if(scenario==='generation-interrupted'){
        await waitFixture(()=>f.row.state==='GENERATING');assert.equal(f.row.chapters.length,1);
-       await f.page.goto(base+'/yeongnyangi/library/');f.state.holdGeneration=false;f.row.state='PAID';
+       // The old library URL replaces itself with /records/ after load; finish that move first,
+       // or WebKit interrupts the next goto with the late redirect.
+       await f.page.goto(base+'/yeongnyangi/library/');await f.page.waitForURL(url=>url.pathname==='/records/');
+       f.state.holdGeneration=false;f.row.state='PAID';
        await f.page.goto(base+resultPath(f.row.id));await f.page.getByRole('heading',{name:`${f.row.product.name} · ${f.row.product.fishName}`,exact:true}).waitFor();
       }
       if(scenario==='activate-503')assert.ok(f.state.activates>=2,'Activation failure must recover without another payment');

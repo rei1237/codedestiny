@@ -311,24 +311,59 @@ export const HEUKWOL_V3_THRESHOLDS = Object.freeze({
 
 function ziweiDomainScore(zc, palacesInDomain, layers, overlaps, extraPalaces = []) {
   const P = new Set(palacesInDomain), O = new Set(palacesInDomain.map(zc.opposite));
-  let score = 0; const reasons = [];
+  let score = 0; const reasons = [], causes = [];
+  // causes: 점수를 올린 사실 그대로 + 본문에서 그 사실을 말했는지 볼 단서. 월 경보의 '왜'가 된다(2026-12-24). reasons 문구는 예전과 같다.
+  const why = (text, cue) => { reasons.push(text); causes.push({ text, cueGroups: [cue.filter(Boolean)].filter((g) => g.length) }); };
   for (const h of layers) {
     if (h.layer === 'natal') continue; // 생년 화기는 겹침으로 활성될 때만 센다.
-    if (P.has(h.palaceName)) { score += 2; reasons.push(`${h.label} ${h.star}·${h.palaceName}`); } else if (O.has(h.palaceName)) { score += 1; reasons.push(`${h.label} ${h.star}·${h.palaceName}(대궁)`); }
+    if (P.has(h.palaceName)) { score += 2; why(`${h.label} ${h.star}·${h.palaceName}`, [h.star, h.palaceName]); } else if (O.has(h.palaceName)) { score += 1; why(`${h.label} ${h.star}·${h.palaceName}(대궁)`, [h.star, h.palaceName]); }
   }
   const hitOverlaps = overlaps.filter((o) => o.palaceNames.some((p) => P.has(p) || O.has(p))).slice(0, 2);
   score += hitOverlaps.length;
-  for (const o of hitOverlaps) reasons.push(`${o.items.map((i) => i.label).join('·')} ${o.relationLabel}`);
+  for (const o of hitOverlaps) why(`${o.items.map((i) => i.label).join('·')} ${o.relationLabel}`, [o.palaceNames[0], '화기']);
   for (const p of extraPalaces) {
-    if (p && P.has(p) && layers.some((h) => h.palaceName === p)) { score += 1; reasons.push(`${p}에 화기가 든 해의 자리`); break; }
+    if (p && P.has(p) && layers.some((h) => h.palaceName === p)) { score += 1; why(`${p}에 화기가 든 해의 자리`, [p, '화기']); break; }
   }
-  return { score, reasons };
+  return { score, reasons, causes };
 }
 
 // 운 판정 보정(risk-3): '조심' +1, '좋은 흐름' −1(0 아래로 내리지 않음). 좋은 해·달에도 충·형 근거는 남지만 한 단계 덜 무겁게 본다.
 function verdictAdjust(verdict) { return verdict === 'caution' ? 1 : verdict === 'good' ? -1 : 0; }
 function sajuDomainScore(evidences, domain, verdict) {
   return Math.max(0, evidences.reduce((s, e) => s + sibylEvidencePriority(e, domain), 0) + verdictAdjust(verdict));
+}
+// 월 경보의 까닭(2026-12-24): 점수 식(sibylEvidencePriority + verdictAdjust)이 센 사실을 같은 순서로 되살린다. 식은 바꾸지 않는다.
+// 관계 이름: "월운 寅·원국 월주 巳의 인·사 해(寅巳害)". 단서는 관계 이름·한자 이름·두 글자+관계 글자 중 하나.
+const natalKeysOf = (t) => (t.pillars || []).filter((p) => p !== 'luck');
+function sajuRelationCause(rawItem, luckName) {
+  const t = relabelInteractionItem(rawItem);
+  const sides = (t.pillarLabels || []).map((p, i) => `${p === '운' ? luckName : `원국 ${p}`}${t.values?.[i] ? ` ${t.values[i]}` : ''}`);
+  const label = String(t.label || t.type || '').trim();
+  const hanja = label.match(/\(([^)]+)\)/u)?.[1];
+  const plain = label.replace(/\([^)]*\)/gu, '').trim();
+  const kind = String(t.type || '').slice(-1);
+  return { text: `${sides.join('·')}의 ${label}`, cueGroups: [[plain], [hanja], [t.values?.length && kind ? `${t.values.join('')}${kind}` : '']].filter((g) => g[0]) };
+}
+function sajuAlertCauses(raw, domain, verdictCode) {
+  const tensions = raw?.tensions || [];
+  const own = tensions.filter((t) => t.pillars?.some((p) => domain.pillars.includes(p)));
+  return [...own, ...tensions.filter((t) => !own.includes(t))].map((t) => sajuRelationCause(t, '월운'))
+    .concat(domain.gods.includes(raw?.tenGod) ? [{ text: `${domain.title}에 닿는 월운 십성 ${raw.tenGod}`, cueGroups: [] }] : [])
+    .concat(verdictCode === 'caution' ? [{ text: `월 판정 '${raw?.luckJudgement?.verdict || '조심할 흐름'}'`, cueGroups: [] }] : []);
+}
+// 절입 구간별 월운이 원국·세운·대운과 맺는 관계와 판정 이유. 월 장의 '왜' 근거(month-N-why)가 된다.
+function monthFlowFacts(s) {
+  const raw = s.raw || {}, mine = raw.tensions || [];
+  const touched = new Set(mine.flatMap(natalKeysOf));
+  const shared = (p, name) => (p?.tensions || []).filter((t) => natalKeysOf(t).some((k) => touched.has(k))).map((t) => sajuRelationCause(t, name).text);
+  const withTenGod = (p) => `${p.pillar}${p.tenGod ? `(${p.tenGod})` : ''}`;
+  const sa = shared(raw.annual, '세운'), sm = shared(raw.major, '대운'), reasons = (raw.luckJudgement?.reasons || []).filter((r) => typeof r === 'string');
+  return { start: s.start, end: s.end, 월운: withTenGod(s),
+    원국과부딪힘: mine.length ? mine.map((t) => sajuRelationCause(t, '월운').text) : '원국과 부딪히는 충·형·파·해 없음',
+    ...((raw.supports || []).length ? { 원국과받쳐줌: raw.supports.map((t) => sajuRelationCause(t, '월운').text) } : {}),
+    ...(raw.annual?.pillar ? { 세운: withTenGod(raw.annual) } : {}), ...(sa.length ? { 세운도건드리는같은기둥: sa } : {}),
+    ...(raw.major?.pillar ? { 대운: withTenGod(raw.major) } : {}), ...(sm.length ? { 대운도건드리는같은기둥: sm } : {}),
+    ...(raw.luckJudgement?.verdict ? { 판정: raw.luckJudgement.verdict } : {}), ...(reasons.length ? { 판정이유: reasons.slice(0, 3) } : {}) };
 }
 
 function buildRiskScanBlock(zc, sc, year) {
@@ -413,7 +448,7 @@ function buildMonthsBlock(zc, base, year) {
         const layer = s.huaJi ? [{ layer: 'monthly', label: `${s.label} 화기`, ...s.huaJi }] : [];
         const ov = layer.length ? zc.huaJiOverlaps(layer, yearLayers) : [];
         const z = ziweiDomainScore(zc, palacesInDomain, layer, ov);
-        return { seg: s, score: z.score, reasons: z.reasons, level: levelOf(z.score, HEUKWOL_V3_THRESHOLDS.monthZiwei) };
+        return { seg: s, score: z.score, reasons: z.reasons, causes: z.causes, level: levelOf(z.score, HEUKWOL_V3_THRESHOLDS.monthZiwei) };
       });
       const sTop = sBySeg.find((x) => x.seg.id === domSaju) || null;
       const zTop = zBySeg.find((x) => x.seg.id === domZiwei) || null;
@@ -441,10 +476,13 @@ function buildMonthsBlock(zc, base, year) {
     const alerts = picked.map((c, i) => ({ id: `month-${n}-alert-${i + 1}`, domain: c.domain.id, domainTitle: c.domain.title,
       system: c.system, systemLabel: c.system === 'saju' ? '사주' : '자미두수', level: c.level, grade: heukwolV3Grade(c.level),
       crossAlert: crossIds.has(c.domain.id), evidenceIds: [c.seg.id], period: { start: c.seg.start, end: c.seg.end },
-      boundaryDates: [c.seg.start, c.seg.end].filter((t) => t > m.start && t < m.end) }));
+      boundaryDates: [c.seg.start, c.seg.end].filter((t) => t > m.start && t < m.end),
+      causes: c.system === 'saju' ? sajuAlertCauses(c.seg.raw, c.domain, c.seg.verdictCode) : (c.causes || []) }));
     return { month: n, start: m.start, end: m.end, sajuSegments: sajuSegs.map(({ raw, ...s }) => s), ziweiSegments: ziweiSegs,
       ...(ziweiSegs.length > 1 ? { lunarSplit: ziweiSegs.map((s) => ({ id: s.id, label: s.label, start: s.start, end: s.end })) } : {}),
-      domains, mainAlerts: alerts, breather: pickBreather(n, m, sajuSegs, ziweiSegs, allCells, alerts) };
+      domains, mainAlerts: alerts, breather: pickBreather(n, m, sajuSegs, ziweiSegs, allCells, alerts),
+      // 2026-12-24 새 분석에만 있다. 진행 중인 세션의 저장 분석에는 없어서 근거·검증이 예전대로 간다.
+      why: { flow: sajuSegs.map(monthFlowFacts) } };
   });
 }
 
@@ -653,6 +691,7 @@ export function buildHeukwolV3EvidenceItems(analysis) {
   }
   for (const m of analysis.monthsV3 || []) {
     const when = (s) => heukwolV3HumanRange(s.start, s.end, analysis.year);
+    if (m.why?.flow?.length) add(`month-${m.month}-why`, `${m.month}월 운이 움직이는 까닭`, 'month-why', { 절입구간별월운: m.why.flow });
     for (const s of m.sajuSegments) add(s.id, `${s.pillar}월(${when(s)})`, 'month-saju', s);
     for (const s of m.ziweiSegments) add(s.id, `자미두수 ${s.label}(${when(s)})`, 'month-ziwei', s);
     for (const a of m.mainAlerts) add(a.id, `${m.month}월 ${a.domainTitle} ${a.grade} 신호`, 'month-alert', a);
@@ -711,8 +750,10 @@ export function buildHeukwolV3EvidencePacks(analysis) {
     packs[`domain:${d.id}`] = pick([`risk-${year}`, ...HEUKWOL_V3_DOMAIN_PALACES[d.id].map((p) => `ziwei-palace-${p}`), ...natalRel, ...alerts]);
   }
   for (const m of analysis.monthsV3 || []) {
-    packs[`month:${m.month}`] = pick([...m.sajuSegments.map((s) => s.id), ...m.ziweiSegments.map((s) => s.id), ...m.mainAlerts.map((a) => a.id),
-      ...(m.breather ? [m.breather.id] : []), `ziwei-year-${year}`, `saju-year-${year}`]);
+    // 새 분석(why 있음): 그달의 까닭을 맨 앞에, 10년 배경(대운·대한)을 연 단위 항목 앞에 둔다. 입력 한도에 걸리면 뒤부터 덜어 낸다.
+    const why = m.why ? [`month-${m.month}-why`] : [];
+    packs[`month:${m.month}`] = pick([...why, ...m.sajuSegments.map((s) => s.id), ...m.ziweiSegments.map((s) => s.id), ...m.mainAlerts.map((a) => a.id),
+      ...(m.breather ? [m.breather.id] : []), ...(why.length ? ['saju-daeun-current', 'ziwei-decade-current'] : []), `ziwei-year-${year}`, `saju-year-${year}`]);
   }
   return { version: HEUKWOL_V3_VERSION, unavailable: analysis.unavailable || [], packs };
 }

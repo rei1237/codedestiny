@@ -563,7 +563,7 @@ function v3UsedScenes(chapter, previous) {
 }
 // 프롬프트용 사실: 점수·내부 수치는 빼고 이름·기간·등급만 남긴다.
 // 날짜는 사람이 읽는 말로 바꿔 넘긴다(결함 f): {start,end} → 기간 "7월 1일~3일", 낱개 시각 → "7월 1일".
-const V3_PROMPT_DROP_KEYS = new Set(['id', 'score', 'level', 'raw', 'sources', 'evidenceIds']);
+const V3_PROMPT_DROP_KEYS = new Set(['id', 'score', 'level', 'raw', 'sources', 'evidenceIds', 'cueGroups']);
 const V3_ISO_TS = /^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$/;
 function v3PromptFacts(value, year) {
   if (Array.isArray(value)) return value.map(v => v3PromptFacts(v, year));
@@ -585,7 +585,9 @@ export function heukwolV3MonthAnchor(analysis, month) {
   return { month, domain: alert?.domain || null, domainTitle: alert?.domainTitle || null, grade: alert?.grade || null,
     period: alert?.period || null, boundaryDays: [...new Set(boundary)],
     lunarSplit: (m.lunarSplit || []).map(s => ({ label: s.label, from: heukwolV3DayLabel(s.start), to: heukwolV3DayLabel(s.end) })),
-    breather: m.breather ? { from: heukwolV3DayLabel(m.breather.start), to: heukwolV3DayLabel(m.breather.end) } : null };
+    breather: m.breather ? { from: heukwolV3DayLabel(m.breather.start), to: heukwolV3DayLabel(m.breather.end) } : null,
+    // 핵심 경보의 까닭(2026-12-24 새 분석에만): 등급을 올린 사실 그대로. 프롬프트의 '왜' 문단과 검증기의 결정적 교정이 같은 값을 쓴다.
+    ...(alert?.causes?.length ? { causes: alert.causes.slice(0, 3).map(c => ({ text: c.text, cueGroups: c.cueGroups || [] })) } : {}) };
 }
 // 4판은 구간을 '그날까지'로 적는다. 위 앵커의 to는 다음 구간의 첫날이라 근거 이름·화면 달력(6월 1일 ~ 6월 4일)과 하루 어긋난다. 3판 프롬프트는 그대로 둔다.
 export function heukwolV4MonthAnchor(analysis, month) {
@@ -605,7 +607,7 @@ export function heukwolV3Prompt(analysis, chapter, question, previous = [], repa
   else head.push('이 장은 질문 답 장이 아닙니다. 고객 질문의 내용(사람·일·계획)을 언급하지 말고 이 장의 주제만 쓰세요.');
   const top = analysis.riskScan10?.top3 || [];
   if (top.length && allItems.some(i => i.id === 'risk-top')) head.push(`가장 조심할 해(고정 사실): ${top.map(t => `${t.year}년`).join(', ')}. 이 세 해만 '가장 조심할 해'라고 부르세요.`);
-  if (anchor) head.push(`이 달의 고정 사실: ${JSON.stringify(v3PromptFacts(anchor, analysis.year))}. ${anchor.domain ? '핵심 경보 영역 이름과' : '이 달은 큰 경보가 없는 달입니다(평이). 경보·위험을 지어내지 말고 평소 점검 위주로 쓰고,'} 경계 날짜(몇 월 며칠)를 본문에 그대로 밝히세요.${anchor.breather ? '' : ' 이 달에는 숨 돌릴 구간이 없습니다. 숨 돌릴 때를 지어내지 말고 없다고 쓰세요.'}`);
+  if (anchor) head.push(`이 달의 고정 사실: ${JSON.stringify(v3PromptFacts(anchor, analysis.year))}. ${anchor.domain ? '핵심 경보 영역 이름과' : '이 달은 큰 경보가 없는 달입니다(평이). 경보·위험을 지어내지 말고 평소 점검 위주로 쓰고,'} 경계 날짜(몇 월 며칠)를 본문에 그대로 밝히세요.${anchor.breather ? '' : ' 이 달에는 숨 돌릴 구간이 없습니다. 숨 돌릴 때를 지어내지 말고 없다고 쓰세요.'}${anchor.causes?.length ? ' 핵심 경보의 까닭(causes)은 계산이 고른 사실입니다. 기간을 밝힌 다음 이 까닭의 관계 이름(예: 충·해·형, 화기가 앉은 별과 궁)을 그대로 짚고, 그 관계가 생활에서 무엇을 흔드는지 풀어 주세요. 근거 목록의 이달 까닭 항목(월운과 원국·세운·대운의 관계, 판정 이유)으로 뒷받침하고, 까닭에 없는 관계는 지어내지 마세요.' : ''}`);
   if (!heukwolNatalPart(chapter.part) && !(analysis.unavailable || []).some(u => u.block === 'riskScan10')) head.push(v3GradeFacts(analysis, chapter));
   if (chapter.key === 'question-answer' || chapter.key === 'action-plan') {
     const w = heukwolV3MonthWeights(analysis);
@@ -726,12 +728,14 @@ const V4_PARAGRAPHS = Object.freeze({
   'year-overview': ['올해 세운이 여는 한 해의 판세', '자미두수 운의 중심 자리와 화기가 가리키는 생활 영역', '영역별 연간 등급에서 먼저 챙길 영역과 힘이 되는 영역', '무거운 달과 가벼운 달, 무게가 실리는 분기', '한 해를 운영하는 법, 이렇게 하면 도움이 된다'],
   month: ['이달의 핵심 경보와 경계 날짜가 만드는 판세', '월운 간지가 당신의 기질을 건드리는 지점', '음력 구간별 궁과 화기가 가리키는 생활 영역', '이달에 흔들리기 쉬운 선택과 그때의 속마음', '이달에 마칠 일과 미룰 일, 이렇게 하면 도움이 된다'],
   'month-calm': ['큰 경보가 없는 이달의 판세와 경계 날짜', '월운 간지가 당신의 기질을 건드리는 지점', '음력 구간별 궁과 화기가 가리키는 생활 영역', '조용할 때 미리 해 두면 도움이 되는 일'],
+  // 2026-12-24: 까닭이 계산된 경보 달은 언제 → 왜 → 무엇을 조심 → 대신 할 행동 순서로 쓴다. 문단 수는 'month'와 같은 다섯이다.
+  'month-why': ['이달의 핵심 경보가 걸린 기간과 경계 날짜(절입·음력 경계), 그 날짜를 기준으로 갈리는 판세', '핵심 경보의 까닭: 고정 사실의 관계 이름(충·해·형, 화기가 앉은 별과 궁)을 그대로 짚고 그 관계가 무엇을 흔드는지', '그 까닭이 당신의 기질을 건드리는 지점과 음력 구간별 궁이 가리키는 생활 영역', '이달에 흔들리기 쉬운 선택과 그때의 속마음, 가장 먼저 나타나는 멈출 신호', '대신 할 행동: 이달에 마칠 일과 미룰 일, 이렇게 하면 도움이 된다'],
   'question-answer': ['질문에 대한 직답과 그 이유', '해도 되는 조건: 근거와 달 이름', '멈춰야 할 조건: 근거와 달 이름', '가벼운 달에 마칠 일과 무거운 달에 하지 말 일', '당신의 기질에 맞게 진행하는 법, 이렇게 하면 도움이 된다'],
   'action-plan': ['1년 작전의 큰 그림과 분기별 무게', '질문의 선택을 시작·점검·보류할 때와 그 신호', '작전표를 쓰는 법과 가장 먼저 시작할 한 가지'],
 });
 /** 이 장의 interpretation 문단 차례. 길이가 곧 문단 수다. 월 장은 핵심 경보가 있으면 다섯, 없으면 넷. */
 export const heukwolV4Paragraphs = (chapter, anchor = null) => V4_PARAGRAPHS[chapter?.key]
-  || (chapter?.month ? V4_PARAGRAPHS[anchor?.domain ? 'month' : 'month-calm'] : V4_PARAGRAPHS.domain);
+  || (chapter?.month ? V4_PARAGRAPHS[anchor?.domain ? (anchor.causes?.length ? 'month-why' : 'month') : 'month-calm'] : V4_PARAGRAPHS.domain);
 export function heukwolV4LengthLine(chapter, anchor = null) {
   const [lo, hi] = heukwolV4ChapterTarget(chapter), [from, to] = HEUKWOL_V4_PARAGRAPH_CHARS, plan = heukwolV4Paragraphs(chapter, anchor);
   return `이 장의 분량: 본문 ${comma(lo)}~${comma(hi)}자. interpretation은 문단 ${plan.length}개, 한 문단에 네다섯 문장(${from}~${to}자).

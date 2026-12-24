@@ -1,12 +1,20 @@
 ---
 status: in-progress
 updated: 2026-12-24
-next: 운영 배포 run 51470849637 결론을 확인한 뒤, 사용자가 로그인한 브라우저로 카카오 개발자 콘솔에 동의항목 talk_message(선택 동의)를 추가한다.
+next: 사용자가 카카오 개발자 콘솔에서 talk_message 가 "선택 동의"로 등록돼 있는지 확인한다. 없으면 추가하거나, 추가 전까지 KAKAO_MEMO_SEND 를 끄는 커밋+운영 배포를 승인받는다.
 ---
 
 # 카카오톡 "나에게 보내기" 동의항목 추가 인수인계
 
-꿀꿀 운세 결과 화면의 "카카오톡으로 받기" 버튼은 코드가 main 에 올라가 있고 스위치가 꺼져 있다. 이 버튼을 열려면 카카오 개발자 콘솔에 동의항목 하나를 추가해야 한다. 이 문서는 그 콘솔 작업과 뒤따르는 단계를 넘긴다.
+## 최신 상태 (2026-12-24 오후 갱신, 아래 본문보다 우선)
+
+- 🔴 아래 본문의 "스위치 세 값이 모두 false" 는 낡았다. `8ee6cb3131` 이 `KAKAO_MEMO_SEND` 를 `'true'` 로 켰고, 이 커밋은 운영(`41e6e7e82e`, release run 51490466561 성공)에 나가 있다. `KAKAO_COMPLETION_NOTICE`·`KAKAO_CHATBOT_SKILL` 은 `'false'`.
+- 콘솔에 `talk_message` 가 실제로 추가됐는지는 **미검증**이다. 비로그인으로 확인할 수 없다: 카카오는 존재하지 않는 scope 도 로그인 화면으로 넘긴 뒤에 검사한다(2026-12-24 대조 실측). 등록이 안 돼 있으면 운영의 "카카오톡으로 받기"는 로그인 뒤 카카오 오류 화면에서 끝난다.
+- 41e6e7e82e 의 main CI 실패 두 건은 정리됐다: 토스 보관함 테스트 3개는 `8e1bbe0bae`(KakaoSendToMe 모킹), 영냥이 모바일 shadow 의 webkit-generation-interrupted 경합은 `d34120f279`(옛 `/yeongnyangi/library/` 의 늦은 `/records/` 이동을 기다림). 둘 다 테스트만 바꿨고 운영 동작은 같다. 이어서 드러난 shadow 실패 두 건도 테스트만 고쳤다: `b8fec458f2`(`/records/` 의 목록·배송 읽기 모킹), `a3e0bf0125`(webkit-refund 의 불투명 `[object Event]` 를 환불·미활성·미생성 상태에서만 허용). shadow run 51537136207 전 시나리오 통과.
+- 운영은 옆 세션 배포로 `1b4a65e5a8`(`/api/version`·`/version.json` 일치)이며 ③ 런타임 변경을 모두 담는다. 그 뒤 main 의 `a3e0bf0125` 는 테스트 전용이라 재배포하지 않는다.
+- 의존성 후보(`58380d8fe4`, `wt/high-release-20261224-112922` HEAD `ff76dda4f7`)는 승격하지 않았다. lockfile 이 jest 30.4.2→30.5.2, babel-plugin-istanbul 7→8 로 올라가 `__tests__/worker` 의 ESM 테스트가 `Cannot use import statement outside a module` 로 실패한다(러너로 돌려도 같음, main 은 171/171 통과). jest 계열을 30.4.x 로 고정한 lockfile 재생성이 필요하고, lockfile 수정은 CLAUDE.md 절대 규칙 4 라 별도 승인 대상이다.
+
+꿀꿀 운세 결과 화면의 "카카오톡으로 받기" 버튼은 코드가 main 에 올라가 있다(위 최신 상태 참고). 이 버튼이 제대로 동작하려면 카카오 개발자 콘솔에 동의항목 하나가 있어야 한다. 이 문서는 그 콘솔 작업과 뒤따르는 단계를 넘긴다.
 
 ## 첫 행동
 

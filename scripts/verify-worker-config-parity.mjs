@@ -99,6 +99,10 @@ const STAGING_ONLY_KEYS = new Set([
   // 무료 운명 구조도 문장 다듬기 LLM 스위치(2026-10-06). 운영 활성화는 별도 결정이고, 옮길 때는 위와 같이
   // 워커 텍스트 바인딩 128 한도의 남은 자리를 먼저 확인한다. 코드는 없는 값을 꺼짐으로 읽는다.
   "vars.ENABLE_DESTINY_ANATOMY_REAL_LLM",
+  // 컨셉 상담(홀림 사주 등) 판매 플래그. 스테이징 검수용으로만 켠다(2026-12-24 사용자 승인).
+  // 코드는 없는 값을 판매 닫힘으로 읽으므로(billing-feature-registry.js assertFeatureEnabled) 운영은 닫혀 있다.
+  // 운영에서 열 때는 이 줄을 빼고 운영 [vars] 에 넣되, 먼저 워커 텍스트 바인딩 128 한도의 자리를 확인한다.
+  "vars.CONCEPT_CONSULT_V1",
 ]);
 
 /**
@@ -524,6 +528,7 @@ const BASE_STAGING = [
   'PAYMENT_TEST_AMOUNT_KRW = "1000"',
   'ENABLE_RESULT_SHARE = "false"',
   'ENABLE_DESTINY_ANATOMY_REAL_LLM = "false"',
+  'CONCEPT_CONSULT_V1 = "true"',
   'ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"',
   'SITE_BASE_URL = "https://staging.code-destiny.com"',
   'AUTH_API_BASE_URL = "https://staging.code-destiny.com"',
