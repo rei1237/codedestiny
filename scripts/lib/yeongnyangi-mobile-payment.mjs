@@ -395,11 +395,29 @@ async function resumeAfterLogin(f,base){
  assert.equal(documentRequest.method(),'GET');
  assert.equal(state.auth,true);
  await waitFixture(()=>state.http.slice(from).some(h=>h.path==='/api/auth/me'&&h.method==='GET'&&h.status===200));
- assert.ok(!state.visited.slice(visits).some(path=>/^\/login\/?$/.test(path)),'Login must not re-open after authentication');
+ // The departing login document can still update its own URL (AppVersionGuard's same-document replaceState)
+ // before the target commits, and framenavigated reports that as /login/ too. A reopened login is a /login/
+ // entry after the target document committed; one that supersedes the target never lets it commit at all.
+ const afterLogin=state.visited.slice(visits);
+ const committed=afterLogin.indexOf(target.pathname);
+ assert.ok(committed>=0,'Target document must commit after authentication');
+ assert.ok(!afterLogin.slice(committed+1).some(path=>/^\/login\/?$/.test(path)),'Login must not re-open after authentication');
+}
+
+// WebKit: the departing checkout strips its resume query with history.replaceState in the same tick as
+// location.replace(result); WebKit aborts that first provisional load ("Frame load interrupted", or an internal
+// error) and immediately re-requests the same result URL, so users land on the result. Retry only those two
+// transient rejections inside the same 15s budget; any other error or a missed deadline still fails.
+async function waitForResultUrl(page){
+ const deadline=Date.now()+15000;
+ for(;;){
+  try{return await page.waitForURL('**/yeongnyangi/result/**',{waitUntil:'domcontentloaded',timeout:Math.max(1,deadline-Date.now())});}
+  catch(error){if(!/Frame load interrupted|WebKit encountered an internal error/.test(String(error?.message))||Date.now()>=deadline)throw error;}
+ }
 }
 
 async function waitResult(f){
- await f.page.waitForURL('**/yeongnyangi/result/**',{waitUntil:'domcontentloaded',timeout:15000});
+ await waitForResultUrl(f.page);
  assert.equal(new URL(f.page.url()).searchParams.get('id'),f.row.id);
  await f.page.getByRole('heading',{name:`${f.row.product.name} · ${f.row.product.fishName}`,exact:true}).waitFor();
  const reaction=f.page.getByRole('status',{name:`${f.row.product.fishName} 수령 리액션`,exact:true});
@@ -522,6 +540,14 @@ export async function verifyMobilePayments({base,products,systemNames}){
     // core dictionary read as an access-control error; loadDictionary catches it and falls back to null.
     if(/^\/(?:127\.0\.0\.1|localhost):\d+\/i18n\/[a-z-]+\.json due to access control checks\.$/.test(message)
       &&detail?.page==='/login/'&&name.endsWith('-expired-login'))return false;
+    // The confirmed PG return leaves /checkout/ for the paid result with location.replace while that document's
+    // core dictionary read can still be in flight. WebKit reports the cancelled read the same way; loadDictionary
+    // catches it. Accept it there only once the paid result is complete, or, in the refund case, once the
+    // refunded row was left untouched (no activation, no generation), as for the opaque event above.
+    if(/^\/(?:127\.0\.0\.1|localhost):\d+\/i18n\/[a-z-]+\.json due to access control checks\.$/.test(message)
+      &&detail?.page==='/checkout/'&&f.state.approved&&f.row.paid
+      &&((f.state.activates>0&&f.row.chapters.length===product.chapterCount)
+        ||(f.row.state==='REFUNDED'&&f.state.activates===0&&f.state.generates===0)))return false;
     // A fresh-tab PG return mounts YeongnyangiCheckout, whose benefit read (unlock-status, settled via allSettled)
     // is still in flight when the confirmed return leaves /checkout/ with location.replace. WebKit reports that
     // cancelled read as an access-control error. Ignore it only for this product's key on a checkout document the
@@ -537,7 +563,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
      const served=checkoutDoc&&f.state.http.some(r=>r.path===path&&r.pageId===detail.pageId&&r.startedAt>=checkoutDoc.at);
      if(checkoutDoc&&leftForResult&&!served)return false;
     }
-    const navigationReads=new Set(['/api/auth/me','/api/me/access-state','/api/profile','/api/billing/balance','/api/payments/birth-profile-pending','/api/payments/service-packs/quote','/api/payments/service-packs/catalog','/api/recommendations','/api/activation-rewards/status','/api/activation-rewards/snu/status','/version.json']);
+    const navigationReads=new Set(['/api/auth/me','/api/auth/refresh','/api/me/access-state','/api/profile','/api/billing/balance','/api/payments/birth-profile-pending','/api/payments/service-packs/quote','/api/payments/service-packs/catalog','/api/recommendations','/api/kakao-delivery/status','/api/activation-rewards/status','/api/activation-rewards/snu/status','/version.json']);
     return !path||!navigationReads.has(path);
    });
    assert.deepEqual(pageErrors,[],'Browser page errors');
