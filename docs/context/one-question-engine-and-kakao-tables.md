@@ -1,6 +1,6 @@
 # 한 질문 상담 엔진 매핑과 카카오톡 수령 지원표
 
-작성일 2026-12-23. 이 워크트리의 코드를 읽어 확인한 내용만 적었다. 확인하지 못한 것은 "미확인"으로 표기했다. 테스트·검사는 실행하지 않았다(파일 존재와 코드만 확인).
+2026-12-24 변경. 표 A는 최초 조사 시점의 개별 상세 화면 기준이다. 이번 릴리스는 목록에서도 직접 본인 전송을 제공한다. 신규 상담은 아래 6개 체계의 18개 조합만 지원한다. 자동 알림 및 챗봇은 외부 등록 전에는 작동하지 않는다.
 
 ## 공통 동작 (표 A 를 읽기 전에)
 
@@ -8,7 +8,7 @@
 - 보내는 링크는 `/records/open/?t=<불투명 토큰>` 이며 30일 유효하다. 열 때 계정 일치·만료·기록 상태를 다시 확인한 뒤 `record.href` 로 넘긴다.
 - `record.href` 결정(`record-library.js:125`): `yeongnyangi` 는 `/yeongnyangi/result/?id=<id>&source=library`, `reopenHref` 가 있는 소스(`saju-bundle`)는 그 주소, 나머지는 `savedRecordPath` = `/records/view/?source=<source>&id=<id>`.
 - `readRecord` 는 `RECORD_SERVICES` 29개 소스 전부에 조회 경로가 있다. 소스 단위로 상세를 막는 분기는 없다. 무료 이용 행(`accessType`·`accessSource` 가 free·free_trial)은 `sourceCondition`(145-150행)에서 빠진다.
-- 보내기 버튼은 두 곳뿐이다.
+- 한국어 보관함 목록에서 완료된 전송 가능 항목을 직접 선택할 수 있다. 아래는 개별 결과 화면의 추가 버튼이다.
   - 보관함 상세 `app/records/view/SavedRecordClient.tsx:101`: 한국어 화면이고 상태가 위 3종일 때.
   - 영냥이 결과 `app/yeongnyangi/_components/Result.tsx:268, 310`: 완료·유료·한국어일 때.
 - 보관함 상세는 일부 소스를 전용 화면으로 곧바로 넘긴다(`SavedRecordClient.tsx:45-51`). `tea`(nativeHref 있을 때), `saju-bundle`, `neo-education` 이 해당한다. 이 경우 상세 화면의 버튼이 그려지지 않는다. 서버 API 는 그대로 받는다.
@@ -65,7 +65,7 @@
 
 - 상품 정의: `worker/yeongnyangi/fortune/ask/one-question.ts`. `ONE_QUESTION_VERSION`(8행) = `one-question-20261223`, `ONE_QUESTION_PLANS`(9-13행), `oneQuestionFeatureKey`(17행) = `yeongnyangi-one-question-<plan>`, `oneQuestionManifest`(28행).
 - 가격: 핵심 3,000원(3장, 이어 묻기 0), 흐름 5,000원(5장, 이어 묻기 1), 심층 10,000원(7장, 이어 묻기 2). 6체계 공통이다.
-- 판매 상태: 꺼짐. 이 워크트리에서 위 export 를 쓰는 곳은 `__tests__/ui/yeongnyangi-one-question.test.mjs` 뿐이다(검색 범위 worker·lib·app·js·scripts·__tests__). 판매 플래그 이름은 미확인.
+- 웹 단건 판매를 활성화했다. 실제 판매 상태는 등록소와 서버 상품 목록에서 확인한다.
 - 체계 판정: `ask/categories.ts:4` `canonicalAskEngine`(saju·ziwei·astrology·sukuyo·vedic·tarot, `western` 은 astrology 로 받음).
 - 주제 id: `worker/lib/question-intent.js:3-7` `ASK_CATEGORIES` 16개 — love, reunion, marriage, compatibility, career, job_change, business, money, study, health, relationships, family, move, timing, self, other. 화면 주제 목록은 `ask/question-policy.ts:23` `questionTopics` 15개(relationships 는 family 항목 "가족·대인관계"로 묶임).
 - 제한: 장기 시기 전환 질문은 saju·ziwei·vedic 만 받는다(`question-policy.ts` `recommendQuestion`).
@@ -76,16 +76,16 @@
 
 ### B-1. 연결된 6체계
 
-상태는 모두 "연결됨 — 한 질문 상담 대상, 판매 꺼짐". 지원 주제·가격·보관 경로는 위 공통 절과 같다. 경로는 `worker/yeongnyangi/fortune/` 기준.
+상태는 모두 "연결됨 — 한 질문 상담 대상, 웹 단건". 지원 주제·가격·보관 경로는 위 공통 절과 같다. 경로는 `worker/yeongnyangi/fortune/` 기준.
 
 | 서비스 키 | 표시명 | 엔진·함수(파일:줄) | 필요한 입력 | 답변 근거로 쓰는 항목(packet.ts fields) | 지원 질문·가격 | 검증 사례(`__tests__/ui/`) | 보관 경로 | 상태 |
 |---|---|---|---|---|---|---|---|---|
-| saju | 사주 | `saju/index.ts:7` `saju`, 계산 `saju/runtime.ts:28` `calculateScreenSaju` | 질문, 주제, 출생일, 성별(필수), 출생 시간(선택). 궁합이면 상대 정보 | pillars, dayMaster, pillarDetails, fiveElements, tenGods, tenGodsByPillar, seasonalBalance, natalInteractions, strengthHeuristic, usefulGod, jong, shinsal, yearlyLuck, monthlyLuck, elementProfile, tenGodProfile, movementSignals, romanceTiming, healthBasis, partnerChart, relationshipComparison, compatibility | 공통 16개 주제. 장기 전환 가능. 3,000/5,000/10,000원 | `yeongnyangi-saju-judgement.test.mjs`, `yeongnyangi-saju-approved-facts.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
-| ziwei | 자미두수 | `ziwei/index.ts:55` `ziwei`, 계산 `worker/lib/ziwei-consumer-chart.js` `calculateZiweiConsumerChart`, 근거 보강 `ziwei/reading-facts` `enrichZiweiContext` | 질문, 주제, 출생일, 출생 시간(필수), 성별(필수) | lifePalace, bodyPalace, palaces, fourTransformations, yearlyLuck, yearlyTimeline, sanFangSiZheng, businessBasis, healthBasis, bureau, compatibility | 공통 16개 주제. 장기 전환 가능. 가격 동일 | `yeongnyangi-ziwei-claims.test.mjs`, `yeongnyangi-ziwei-derived.test.mjs`, `yeongnyangi-ziwei-palace-strength.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
-| astrology | 서양 점성술 | `astrology/index.ts:6` `astrology`, 계산 `worker/lib/swiss-ephemeris.js:942` `getSwissWesternChart` | 질문, 주제, 출생일, 출생 시간(필수), 출생지 위도·경도·시간대(필수). 위도 절댓값 66 이상은 `HOUSE_SYSTEM_UNAVAILABLE` | planets, ascendant, midheaven, northNode, southNode, houseCusps, houseRulers, chartSect, elementBalance, healthBasis, aspects, transits, synastry | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `yeongnyangi-astrology-derived.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
-| sukuyo | 숙요점 | `sukuyo/index.ts:7` `sukuyo`, 계산 `sukuyo/provider.ts:10` `sukuyoForReading` | 질문, 주제, 출생일, 출생 시간(필수), 출생지(필수). 기본은 궁합이라 상대 정보 필수(`PARTNER_REQUIRED`), `readingMode:'personal'` 이면 본인만 | personA, personB, forwardDistance, reverseDistance, distanceLabel, relation | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `sukuyo-verified-order.test.mjs`, `sukuyo-lunar-table.test.mjs`, `sukuyo-reading-traits.test.mjs`(영냥이 도메인 전용 테스트는 미확인) | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
-| vedic | 베다 점성술 | `vedic/index.ts:6` `vedic`, 계산 `worker/lib/vedic-ai-chart.js:613` `calculateVedicAiChart` | 질문, 주제, 출생일, 출생 시간(필수), 출생지 위도·경도·시간대(필수) | lagna, moon, sun, planets, houses, grahas, bhavas, moonNakshatra, rahuKetu, divisionalCharts, yogas, healthBasis, vimshottariDasha, dashaPeriods, transits, ashtakuta | 공통 16개 주제. 장기 전환 가능. 가격 동일 | `yeongnyangi-vedic-derived.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
-| tarot | 타로 | `tarot/index.ts:3` `tarot`, 질문 상담용 뽑기 `ask/tarot.ts:13` `calculateAskTarot` | 질문, 주제, 스프레드 id(없으면 `three_card_cause_process_outcome`). 출생 정보 불필요 | spreadId, cards | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `yeongnyangi-tarot-spread-v3.test.mjs`, `yeongnyangi-tarot-master.test.mjs`, `yeongnyangi-tarot-consultation-v2.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 판매 꺼짐 |
+| saju | 사주 | `saju/index.ts:7` `saju`, 계산 `saju/runtime.ts:28` `calculateScreenSaju` | 질문, 주제, 출생일, 성별(필수), 출생 시간(선택). 궁합이면 상대 정보 | pillars, dayMaster, pillarDetails, fiveElements, tenGods, tenGodsByPillar, seasonalBalance, natalInteractions, strengthHeuristic, usefulGod, jong, shinsal, yearlyLuck, monthlyLuck, elementProfile, tenGodProfile, movementSignals, romanceTiming, healthBasis, partnerChart, relationshipComparison, compatibility | 공통 16개 주제. 장기 전환 가능. 3,000/5,000/10,000원 | `yeongnyangi-saju-judgement.test.mjs`, `yeongnyangi-saju-approved-facts.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
+| ziwei | 자미두수 | `ziwei/index.ts:55` `ziwei`, 계산 `worker/lib/ziwei-consumer-chart.js` `calculateZiweiConsumerChart`, 근거 보강 `ziwei/reading-facts` `enrichZiweiContext` | 질문, 주제, 출생일, 출생 시간(필수), 성별(필수) | lifePalace, bodyPalace, palaces, fourTransformations, yearlyLuck, yearlyTimeline, sanFangSiZheng, businessBasis, healthBasis, bureau, compatibility | 공통 16개 주제. 장기 전환 가능. 가격 동일 | `yeongnyangi-ziwei-claims.test.mjs`, `yeongnyangi-ziwei-derived.test.mjs`, `yeongnyangi-ziwei-palace-strength.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
+| astrology | 서양 점성술 | `astrology/index.ts:6` `astrology`, 계산 `worker/lib/swiss-ephemeris.js:942` `getSwissWesternChart` | 질문, 주제, 출생일, 출생 시간(필수), 출생지 위도·경도·시간대(필수). 위도 절댓값 66 이상은 `HOUSE_SYSTEM_UNAVAILABLE` | planets, ascendant, midheaven, northNode, southNode, houseCusps, houseRulers, chartSect, elementBalance, healthBasis, aspects, transits, synastry | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `yeongnyangi-astrology-derived.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
+| sukuyo | 숙요점 | `sukuyo/index.ts:7` `sukuyo`, 계산 `sukuyo/provider.ts:10` `sukuyoForReading` | 질문, 주제, 출생일, 출생 시간(필수), 출생지(필수). 기본은 궁합이라 상대 정보 필수(`PARTNER_REQUIRED`), `readingMode:'personal'` 이면 본인만 | personA, personB, forwardDistance, reverseDistance, distanceLabel, relation | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `sukuyo-verified-order.test.mjs`, `sukuyo-lunar-table.test.mjs`, `sukuyo-reading-traits.test.mjs`(영냥이 도메인 전용 테스트는 미확인) | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
+| vedic | 베다 점성술 | `vedic/index.ts:6` `vedic`, 계산 `worker/lib/vedic-ai-chart.js:613` `calculateVedicAiChart` | 질문, 주제, 출생일, 출생 시간(필수), 출생지 위도·경도·시간대(필수) | lagna, moon, sun, planets, houses, grahas, bhavas, moonNakshatra, rahuKetu, divisionalCharts, yogas, healthBasis, vimshottariDasha, dashaPeriods, transits, ashtakuta | 공통 16개 주제. 장기 전환 가능. 가격 동일 | `yeongnyangi-vedic-derived.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
+| tarot | 타로 | `tarot/index.ts:3` `tarot`, 질문 상담용 뽑기 `ask/tarot.ts:13` `calculateAskTarot` | 질문, 주제, 스프레드 id(없으면 `three_card_cause_process_outcome`). 출생 정보 불필요 | spreadId, cards | 공통 16개 주제. 장기 전환 불가. 가격 동일 | `yeongnyangi-tarot-spread-v3.test.mjs`, `yeongnyangi-tarot-master.test.mjs`, `yeongnyangi-tarot-consultation-v2.test.mjs` | 공통 | 연결됨 — 한 질문 상담 대상, 웹 단건 |
 
 참고: usefulGod·jong·divisionalCharts·yogas·dasha·fourTransformations·sanFangSiZheng 같은 전문 근거는 `packet.ts` 에서 tuna·assorted·omakase 등급에만 실린다. 한 질문 상담은 `oneQuestionManifest` 가 mackerel 장 구성을 쓰므로 이 항목이 실제로 실리는지는 미확인.
 
@@ -133,7 +133,7 @@
 
 ## 한 질문 상담 등급·판매 스위치 (2026-12-23)
 
-판매 스위치는 `worker/lib/paid-feature-registry.js` 의 `ONE_QUESTION_PRICES` 각 키에 있는 `saleEnabled` 다. 지금은 셋 다 `false` 라 주문 준비가 `PRODUCT_SALE_DISABLED`(409)로 끝나고, `GET /api/yeongnyangi/one-question/products` 는 빈 목록을 돌려준다. 켜려면 운영 가격·권한 승인 뒤 `PAYMENT_POLICY.md` 승인 절과 함께 값을 바꾸고, 끄려면 그 커밋을 되돌린다.
+판매 스위치는 `worker/lib/paid-feature-registry.js` 의 `ONE_QUESTION_PRICES` 각 키에 있는 `saleEnabled` 다. 세 키를 활성화했다. 신규 판매를 중지하려면 해당 키의 `saleEnabled`를 `false`로 바꾸고 배포한다. 기존 주문과 보관함은 유지한다. `GET /api/yeongnyangi/one-question/products`에서 노출 상태와 가격을 대조한다.
 
 | 등급 | 상품 id | 결제 키 | 가격 | 장 | 총 질문 | 결제 수단 |
 |---|---|---|---|---|---|---|
@@ -159,7 +159,7 @@
 
 ## 카카오 설정 자료 (운영 변경은 별도 승인 뒤)
 
-스위치는 `worker/lib/kakao-delivery-flags.js` 의 세 값이고 모두 꺼져 있다.
+스위치는 `worker/lib/kakao-delivery-flags.js` 의 세 값이다. 사용자가 직접 요청하는 나에게 보내기만 활성화했다. 처리 상태와 계정 일치, 동의가 확인된 경우에만 API를 호출한다. 직접 발송을 끄려면 KAKAO_MEMO_SEND를 false로 변경한다.
 
 | 스위치 | 켜기 전에 카카오 쪽에서 끝낼 일 | 켜면 열리는 것 |
 |---|---|---|
@@ -169,7 +169,7 @@
 
 챗봇 스킬 등록 값
 - URL: `<운영 API 주소>/api/kakao-delivery/skill`. API 주소는 채널 웹훅에 등록해 둔 호스트와 같다.
-- 헤더: `Authorization: KakaoAK <채널 관리자 키>`. 채널 웹훅(`/api/kakao-crm/webhook`)과 같은 값이다. 값이 없으면 503, 다르면 401 로 닫힌다.
+- 스킬 전용 헤더 `Authorization: Bearer <스킬 전용 비밀값>`을 설정하고 서버의 `KAKAO_CHATBOT_SKILL_SECRET`과 일치시킨다. 관리자 키를 스킬에 넣지 않는다.
 - 블록 네 개의 발화 또는 `intent` 파라미터: `상담 시작`(start), `내 답변`(answers), `결제 확인`(payment), `문의`(support).
 - 응답은 안내 한 문장과 웹 링크 버튼 하나다. 링크의 코드는 10분 동안 한 번만 쓸 수 있고 어느 안내로 갈지만 뜻한다. 채팅 사용자 식별자·발화는 저장하지 않으며 회원과 잇지 않는다.
 - `plusfriends` 권한과 채널 친구 여부 조회는 이 구현에서 쓰지 않는다(미확인으로 둔다).
@@ -180,8 +180,8 @@
 > 궁금한 질문 하나를 남기면 내 사주를 바탕으로 답해 드려요. 받은 상담은 로그인한 보관함에서 언제든 다시 볼 수 있어요.
 > 생년월일 같은 정보는 채팅이 아니라 로그인한 화면에서만 받아요.
 
-- 버튼 1: `내 상담 이어보기` → `https://code-destiny.com/channel/`
-- 버튼 2(한 질문 상담 판매를 연 뒤에만): `한 질문 상담하기` → `https://code-destiny.com/yeongnyangi/`
+- 버튼 1 `내 상담 이어보기` → `https://code-destiny.com/records/`
+- 버튼 2 `한 질문 상담하기` → `https://code-destiny.com/yeongnyangi/fortune/?flow=question&oneQuestion=1`
 - 20:55~08:00 에는 광고성 메시지를 보내지 않는다. 그 시간에 밀린 발송을 다른 경로로 대신 보내지 않는다.
 - 친구 전용 혜택·할인은 걸지 않는다. 친구 추가 제안은 상담을 읽은 직후 화면 안에서 한 번만 하고, 팝업이나 자동 앱 전환은 쓰지 않는다.
 

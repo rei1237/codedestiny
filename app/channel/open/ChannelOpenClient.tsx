@@ -24,7 +24,7 @@ export default function ChannelOpenClient() {
     <h1>채널에서 이어 가기</h1>
     {failed ? <><p role="alert">이 버튼은 이미 썼거나 시간이 지났어요. 아래에서 바로 이동할 수 있어요.</p>
       <a className={styles.primary} href="/records/">내 상담 이어보기</a>
-      <p><a href="/yeongnyangi/">한 질문 상담하기</a></p><p><a href="/contact/">문의 남기기</a></p></>
+      <p><a href="/yeongnyangi/fortune/?flow=question&oneQuestion=1">한 질문 상담하기</a></p><p><a href="/contact/">문의 남기기</a></p></>
       : <p role="status">안내 화면으로 이동하고 있어요…</p>}
   </main>;
 }

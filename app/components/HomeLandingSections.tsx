@@ -13,6 +13,7 @@ import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
 import MoonriseEntry from "./MoonriseEntry";
 import HomeGateSearch from "./HomeGateSearch";
+import { oneQuestionProducts } from "@/worker/yeongnyangi/payments/catalog";
 
 // 공용 웹 홈. 상담 카드와 후기 이외의 안내는 서버에서 렌더링한다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
@@ -146,7 +147,7 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
         </div>
       </div>
       {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
-      <div className={styles.gateSearch}><HomeGateSearch /></div>
+      <div className={styles.gateSearch}><HomeGateSearch startPrice={oneQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW} /></div>
     </section>
 
     {/* 4. 실제 이용자 후기: 승인된 후기만 API 에서 그대로 불러온다(공용 렌더러 재사용). */}

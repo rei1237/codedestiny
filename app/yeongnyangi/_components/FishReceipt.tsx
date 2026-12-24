@@ -14,6 +14,7 @@ const receiptMessages:Record<Product['fishId'],string>={
 };
 
 export default function FishReceipt({product,locale='ko'}:{product:Product;locale?:ReadingLocale}){
+ if(product.questionPlan)return null;
  return <aside className={`${styles.fishReceipt} ${product.fishId==='omakase'?styles.omakaseReceipt:''}`} data-fish-reaction={product.fishId} role="status" aria-label={locale==='ko'?`${product.fishName} 수령 리액션`:chromeCopy(locale).thanks}>
   <img src={product.reactionAsset} width={300} height={300} alt={locale==='ko'?`${product.fishName}를 받고 기뻐하는 영냥이`:'Yeongnyangi'}/>
   <div><small>{chromeCopy(locale).thanks}</small><p>{locale==='ko'?receiptMessages[product.fishId]:`${localizedTier(product.fishId,locale)} · ${consultationLocaleCopy(locale).guideIntro}`}</p></div>

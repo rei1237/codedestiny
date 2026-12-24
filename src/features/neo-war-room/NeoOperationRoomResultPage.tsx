@@ -990,7 +990,7 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
               {pdfError ? <p className={styles.pdfError} role="alert">{pdfError}</p> : null}
             </section>
             {neoLetterText && <NeoSincereLetter letter={neoLetterText} locale={dialogueLocale} />}
-            {!isLocalPreview && !isGenerating && !isFailed && <SavedRecordLink source="neo" id={session.id || session.sessionId || ''} />}
+            {!isLocalPreview && !isGenerating && !isFailed && <SavedRecordLink source="neo" id={session.id || session.sessionId || ''} allowKakaoMemo={paymentSurface !== "toss" && session.status === "completed"} />}
             {session.refinementAllowance&&<p>현실 점검 질문 {session.refinementAllowance.remaining} / {session.refinementAllowance.limit}회 남음</p>}
             {session.refinementHistory?.slice(0,session.refinementStatus==='generating'?undefined:-1).map((entry,index)=><details key={index}><summary>이전 현실 점검 {index+1} · {entry.realityCheck?.freeform}</summary><RefinedOrderDocument refined={entry.order} badgeIndex={0} viewAll={true} onViewAllChange={()=>{}} expandForExport={false} locale={dialogueLocale}/></details>)}
             <CtaDeck remaining={session.refinementAllowance?.remaining} attemptId={isLocalPreview ? "" : session.sessionId || attemptId} onOpenReality={() => { if (!isGenerating) setShowRealityForm(true); }} hasRefined={Boolean(refined)} locale={dialogueLocale} />

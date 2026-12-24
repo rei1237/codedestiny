@@ -1118,7 +1118,7 @@ export default function TeaHouseResultSheet({
         ) : null}
 
         <ConsultationShare key={rawResult.resultId} brand="tea" choices={[{id:"invitation",label:copy.safeShareLabel,text:copy.safeShareText},...teaHouseShareChoices(rawResult)]} />
-        <SavedRecordLink source="tea" id={rawResult.resultId || ''} />
+        <SavedRecordLink source="tea" id={rawResult.resultId || ''} allowKakaoMemo={paymentSurface === "web" && !!honeyOwner} />
 
         <div className={`${styles.resultActions} `}>
           {/* 웹은 새 결제로 가던 "다시 상담하기" 대신 아래 이어 볼 상담 카드(FLOW_V2 STEP 6). 토스 미니앱엔 상품 화면이 없어 그대로 둔다. */}

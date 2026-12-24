@@ -1,6 +1,9 @@
 .root { display: grid; gap: 12px; max-width: 72ch; margin: 16px auto 0; font-size: 1rem; line-height: 1.6; }
 .toggle, .send { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; }
 .toggle { justify-self: start; border: 1px solid currentColor; background: transparent; color: inherit; }
+.reader { max-width: min(100%, 32rem); margin: 0 auto 24px; text-align: start; overflow-wrap: anywhere; }
+.reader .toggle { justify-self: center; }
+@media print { .reader { display: none; } }
 .send { border: 1px solid #191919; background: #fee500; color: #191919; }
 .send:disabled { opacity: .7; cursor: default; }
 .toggle:focus-visible, .send:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

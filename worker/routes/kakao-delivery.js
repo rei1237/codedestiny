@@ -13,9 +13,10 @@ const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex
 async function skill(request, env) {
   if (request.method !== 'POST') return methodNotAllowed(['POST']);
   if (!kakaoDeliveryOn(env, 'KAKAO_CHATBOT_SKILL')) return notFound();
-  const key = String(env.KAKAO_CHANNEL_ADMIN_KEY || '');
+  // Never share the channel admin credential with a bot skill or its editors.
+  const key = String(env.KAKAO_CHATBOT_SKILL_SECRET || '');
   if (!key) return json({ ok: false, code: 'SKILL_NOT_CONFIGURED' }, { status: 503, headers });
-  if (!sameSecret(request.headers.get('Authorization'), `KakaoAK ${key}`)) return json({ ok: false, code: 'UNAUTHORIZED' }, { status: 401, headers });
+  if (!sameSecret(request.headers.get('Authorization'), `Bearer ${key}`)) return json({ ok: false, code: 'UNAUTHORIZED' }, { status: 401, headers });
   const body = await readJson(request).catch(() => ({}));
   const intent = channelIntent(body?.action?.params?.intent) || channelIntent(body?.userRequest?.utterance);
   const base = getEnv(env, 'SITE_BASE_URL') || 'https://code-destiny.com';
@@ -33,7 +34,7 @@ async function handoff(request, env) {
   return json(result.code === 'OK' ? { ok: true, href: result.href } : { ok: false, code: result.code }, { status: result.code === 'OK' ? 200 : 404, headers });
 }
 
-const STATUS = { RECORD_NOT_FOUND: 404, RESULT_REVOKED: 403, RESULT_NOT_READY: 409, LINK_UNAVAILABLE: 404, LINK_EXPIRED: 410, WRONG_ACCOUNT: 403 };
+const STATUS = { KAKAO_NOT_LINKED: 409, KAKAO_SEND_DISABLED: 503, RECORD_NOT_FOUND: 404, RESULT_REVOKED: 403, RESULT_NOT_READY: 409, LINK_UNAVAILABLE: 404, LINK_EXPIRED: 410, WRONG_ACCOUNT: 403 };
 
 export async function handleKakaoDeliveryRoutes(request, env) {
   try {
@@ -56,10 +57,9 @@ export async function handleKakaoDeliveryRoutes(request, env) {
       if (!guard.ok) return guard.response;
       if (!memo) return json({ ok: false, code: 'KAKAO_SEND_DISABLED' }, { status: 503, headers });
       const body = await readJson(request);
-      const source = String(body?.source || ''), id = String(body?.id || '');
-      if (!source || source.length > 60 || !id || id.length > 240) return json({ ok: false, code: 'INVALID_REQUEST' }, { status: 400, headers });
+      const { source, id, sendToMe } = body || {};
+      if (sendToMe !== true || typeof source !== 'string' || !source || source.length > 60 || typeof id !== 'string' || !id || id.length > 240) return json({ ok: false, code: 'INVALID_REQUEST' }, { status: 400, headers });
       await connectDb(env);
-      if (!(await kakaoLinkedId(env, auth.userId))) return json({ ok: false, code: 'KAKAO_NOT_LINKED' }, { status: 409, headers });
       const result = await createKakaoDeliveryRequest(env, auth.userId, source, id);
       if (result.code !== 'OK') return json({ ok: false, code: result.code }, { status: STATUS[result.code] || 400, headers });
       return json({ ok: true, requestId: result.requestId }, { status: 201, headers });
@@ -79,12 +79,13 @@ export async function handleKakaoDeliveryRoutes(request, env) {
       return json(result.code === 'OK' ? { ok: true } : { ok: false, code: result.code }, { status: result.code === 'OK' ? 201 : result.code === 'ALREADY_DELIVERED' ? 409 : 404, headers });
     }
     if (path === '/resolve') {
-      if (request.method !== 'GET') return methodNotAllowed(['GET']);
+      if (request.method !== 'POST') return methodNotAllowed(['POST']);
       const guard = await enforceSensitiveEndpointSecurity({ env, request, userId: auth.userId, endpoint: 'kakao-delivery:resolve',
-        allowedMethods: ['GET'], requireJson: false, rateLimit: { limit: 60, windowSeconds: 600 }, rateLimitKey: `kakao-delivery-open:${auth.userId}` });
+        allowedMethods: ['POST'], requireJson: true, maxPayloadBytes: 1024, rateLimit: { limit: 60, windowSeconds: 600 }, rateLimitKey: `kakao-delivery-open:${auth.userId}` });
       if (!guard.ok) return guard.response;
       await connectDb(env);
-      const result = await resolveKakaoDeliveryLink(env, auth.userId, new URL(request.url).searchParams.get('t'));
+      const { token } = await readJson(request) || {};
+      const result = await resolveKakaoDeliveryLink(env, auth.userId, typeof token === 'string' ? token : '');
       if (result.code !== 'OK') return json({ ok: false, code: result.code }, { status: STATUS[result.code] || 404, headers });
       return json({ ok: true, href: result.href }, { headers });
     }

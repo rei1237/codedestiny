@@ -7,6 +7,8 @@ import { withMongoRetry } from './db.js';
 import { User } from './models.js';
 import { KakaoDeliveryRequest } from './kakao-delivery-model.js';
 import { readRecord } from './record-library.js';
+import { kakaoDeliveryOn } from './kakao-delivery-flags.js';
+import { isCompleteRecord } from '../../lib/records/saved-record-next.mjs';
 
 export const KAKAO_MEMO_ENDPOINT = 'https://kapi.kakao.com/v2/api/talk/memo/default/send';
 export const KAKAO_MEMO_TEXT = '꿀꿀운세 · 저장해 둔 결과';
@@ -14,7 +16,6 @@ export const KAKAO_MEMO_BUTTON = '내 결과 보기';
 export const KAKAO_DELIVERY_OPEN_PATH = '/records/open/';
 const AUTHORIZE_WINDOW_MS = 10 * 60 * 1000;
 const LINK_TTL_MS = 30 * 86400000;
-const SENDABLE = ['completed', 'saved', 'conversation'];
 const requestIdPattern = /^[a-f0-9]{32}$/;
 const tokenPattern = /^[a-f0-9]{96}$/;
 
@@ -26,24 +27,30 @@ export async function kakaoLinkedId(env, userId) {
   return String(user?.socialAccounts?.kakao?.id || '');
 }
 
-// 지금 이 계정이 열 수 있는 저장 결과인지 본다. 본문은 읽지 않고 상태와 여는 길만 돌려준다.
+// 보관함과 같은 소유권·환불 검사를 거친 뒤 상태와 여는 길만 돌려준다.
 async function openableRecord(env, userId, source, recordId) {
+  // A bundle receipt only links to a fresh calculation, never the purchased snapshot.
+  if (source === 'saju-bundle') return { code: 'RESULT_NOT_READY' };
   let found = null;
   try { found = await readRecord(userId, source, recordId, env); }
   catch (error) { if (error?.code === 'RESULT_REVOKED') return { code: 'RESULT_REVOKED' }; throw error; }
   if (!found?.record) return { code: 'RECORD_NOT_FOUND' };
-  if (!SENDABLE.includes(found.record.status)) return { code: found.record.status === 'revoked' ? 'RESULT_REVOKED' : 'RESULT_NOT_READY' };
+  if (!isCompleteRecord(found.record)) return { code: found.record.status === 'revoked' ? 'RESULT_REVOKED' : 'RESULT_NOT_READY' };
   const href = String(found.record.href || '');
-  if (!href.startsWith('/') || href.startsWith('//')) return { code: 'RECORD_NOT_FOUND' };
+  if (!href.startsWith('/') || href.startsWith('//') || href.includes('\\') || /[\u0000-\u001f]/.test(href)) return { code: 'RECORD_NOT_FOUND' };
   return { code: 'OK', href };
 }
 
 export async function createKakaoDeliveryRequest(env, userId, source, recordId) {
+  if (!kakaoDeliveryOn(env, 'KAKAO_MEMO_SEND')) return { code: 'KAKAO_SEND_DISABLED' };
+  const linked = await kakaoLinkedId(env, userId);
+  if (!linked) return { code: 'KAKAO_NOT_LINKED' };
   const record = await openableRecord(env, userId, String(source || ''), String(recordId || ''));
   if (record.code !== 'OK') return record;
   const requestId = randomBytes(16).toString('hex');
   await withMongoRetry(env, () => KakaoDeliveryRequest.create({
     _id: requestId, userId: String(userId), source: String(source), recordId: String(recordId), status: 'pending',
+    recipientHash: sha256(requestId + linked),
     expiresAt: new Date(Date.now() + AUTHORIZE_WINDOW_MS),
   }), { retries: 0 });
   return { code: 'OK', requestId };
@@ -65,6 +72,7 @@ async function settle(env, requestId, status, extra = {}, unset) {
  * sent | expired | account_mismatch | unavailable | declined | provider_error
  */
 export async function sendKakaoMemoDelivery({ env, userId, requestId, accessToken, kakaoId, frontendBase, fetchImpl = fetch }) {
+  if (!kakaoDeliveryOn(env, 'KAKAO_MEMO_SEND')) return 'disabled';
   if (!isKakaoDeliveryRequestId(requestId) || !accessToken) return 'expired';
   // pending → sending 전환이 한 번만 성공하므로 콜백이 겹쳐도 메시지는 한 통이다.
   const claimed = await withMongoRetry(env, () => KakaoDeliveryRequest.findOneAndUpdate(
@@ -73,7 +81,7 @@ export async function sendKakaoMemoDelivery({ env, userId, requestId, accessToke
   if (!claimed) return 'expired';
   // 🔴 지금 동의한 카카오 계정이 이 꿀꿀 운세 계정에 연결된 그 계정일 때만 보낸다.
   const linked = await kakaoLinkedId(env, userId);
-  if (!linked || linked !== String(kakaoId || '')) { await settle(env, requestId, 'failed', { failReason: 'account_mismatch' }); return 'account_mismatch'; }
+  if (!linked || linked !== String(kakaoId || '') || claimed.recipientHash !== sha256(requestId + linked)) { await settle(env, requestId, 'failed', { failReason: 'account_mismatch' }); return 'account_mismatch'; }
   const record = await openableRecord(env, userId, claimed.source, claimed.recordId);
   if (record.code !== 'OK') { await settle(env, requestId, 'failed', { failReason: 'unavailable' }); return 'unavailable'; }
 
@@ -85,18 +93,16 @@ export async function sendKakaoMemoDelivery({ env, userId, requestId, accessToke
   let outcome = 'provider_error';
   try {
     const response = await fetchImpl(KAKAO_MEMO_ENDPOINT, {
-      method: 'POST',
+      method: 'POST', redirect: 'error',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
       body: new URLSearchParams({ template_object: JSON.stringify({
         object_type: 'text', text: KAKAO_MEMO_TEXT, link: { web_url: link, mobile_web_url: link }, button_title: KAKAO_MEMO_BUTTON,
       }) }),
     });
-    if (response.ok) outcome = 'sent';
-    else {
-      const data = await response.json().catch(() => null);
-      // -402: 메시지 전송 항목에 동의하지 않았다. 로그인과 저장된 결과에는 영향이 없다.
-      if (response.status === 403 || data?.code === -402) outcome = 'declined';
-    }
+    const data = await response.json().catch(() => null);
+    if (response.ok && data?.result_code === 0) outcome = 'sent';
+    // -402만 동의 부족이다. 앱 권한 등의 다른 403을 사용자의 거절로 표시하지 않는다.
+    else if (data?.code === -402) outcome = 'declined';
   } catch { outcome = 'provider_error'; }
   if (outcome === 'sent') await settle(env, requestId, 'sent', { sentAt: new Date() });
   else await settle(env, requestId, 'failed', { failReason: outcome }, { linkHash: 1 });

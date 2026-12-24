@@ -18,6 +18,7 @@ import {useEventMoonstones} from './useEventMoonstones';
 import MoonstoneDiscountBalance from './MoonstoneDiscountBalance';
 import {checkoutFailureStage,checkoutPaymentStageText,resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
+import {ONE_QUESTION_PLANS} from '@/worker/yeongnyangi/fortune/ask/one-question';
 import styles from './yeongnyangi-checkout.module.css';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import PaymentSheet,{type PaymentSheetGateArgs,type PaymentSheetPacks} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
@@ -169,9 +170,10 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   }catch(error){if(error instanceof ServicePackError&&error.status===401){loginForCurrentPage();return;}setMessage(error instanceof ServicePackError?'이용권 적용 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.':error instanceof Error?error.message:'상담 준비 중 문제가 생겼어요. 다시 시도해 주세요.');}
   finally{lock.current=false;setBusy(false);}
  }
- return <section className={styles.checkout} data-yn-checkout data-yn-night aria-labelledby="yn-checkout-title">
+ const short=draft.product.questionPlan?ONE_QUESTION_PLANS[draft.product.questionPlan]:null;
+ return <section className={styles.checkout} data-one-question={short?'true':undefined} data-yn-checkout data-yn-night aria-labelledby="yn-checkout-title">
   <header className={styles.header}>
-   <div className={styles.intro}><h1 id="yn-checkout-title">마음을 맡길 준비</h1><p>당신의 질문을 품고,<br/>영냥이가 푸른 달빛을 밝힐게요.</p></div>
+   <div className={styles.intro}><h1 id="yn-checkout-title">{short?'한 질문 상담':'마음을 맡길 준비'}</h1>{short?<p>질문에 맞는 분량을 고르고<br/>가격을 확인해 주세요.</p>:<p>당신의 질문을 품고,<br/>영냥이가 푸른 달빛을 밝힐게요.</p>}</div>
    <div className={styles.art} aria-hidden="true"><Image src="/assets/yeongnyangi/checkout-moonblue.webp" width={640} height={640} sizes="(max-width:760px) 160px, 260px" alt="" priority/><span className={styles.fish}/><span className={styles.fish}/></div>
    <blockquote className={styles.question}>{draft.question}</blockquote>
    <div className={styles.trail} aria-hidden="true">{[0,1,2].map(step=><span className={styles.paw} key={step}><i/><i/><i/><i/></span>)}</div>
@@ -179,7 +181,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   <div className={styles.layout}>
    <div className={styles.details}><fieldset disabled={busy} className={styles.inputs}>{draft.children}</fieldset></div>
    <aside className={styles.summary} aria-label="상담과 결제 요약">
-    <div className={styles.product}><img src={`/assets/yeongnyangi/fish/${draft.product.fishId}.webp`} width={120} height={54} alt=""/><div><h2>{draft.product.fishName?`${draft.product.name} · ${draft.product.fishName}`:draft.product.name}</h2><p>{draft.chapters}개 챕터로 살펴보는 나의 이야기</p></div></div>
+    <div className={styles.product}>{!short&&<img src={`/assets/yeongnyangi/fish/${draft.product.fishId}.webp`} width={120} height={54} alt=""/>}<div><h2>{draft.product.fishName?`${draft.product.name} · ${draft.product.fishName}`:draft.product.name}</h2><p>{short?`${draft.chapters}장 · ${short.followups?'이어 묻기 '+short.followups+'회':'이어 묻기 없음'}`:`${draft.chapters}개 챕터로 살펴보는 나의 이야기`}</p></div></div>
     {/* D5(카피 덱 #20): 이용 방법을 고르기 전에 가격·이용권·결과 보관을 한 번 더 확인한다. */}
     <dl className={styles.facts} data-yn-checkout-facts="">
      <div><dt>가격</dt><dd className={styles.factAmount}>{native?(ios?'앱 결제 화면에서 금액 확인':'Google Play에서 금액 확인'):won(pricing?.amountKRW||draft.product.priceKRW)}</dd></div>

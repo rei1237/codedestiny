@@ -1,4 +1,4 @@
-// 카카오 수령 기능 스위치. 셋은 서로 독립이고 기본은 모두 꺼짐이다.
+// 카카오 수령 기능 스위치. 사용자가 직접 요청하는 '나에게 보내기'만 기본으로 켠다.
 // 🔴 [vars] 에 올리지 않는다 — 워커 텍스트 바인딩 예산이 꽉 차 있다(scripts/lib/worker-binding-budget.mjs).
 //    켜기는 이 표의 값을 'true' 로 바꾸는 커밋 + 운영 승격, 되돌리기는 그 커밋의 revert 다.
 //    로컬·테스트는 같은 이름의 env 로 덮을 수 있다(.dev.vars).
@@ -11,7 +11,7 @@ import { getEnv } from './env.js';
 export const KAKAO_MEMO_SCOPE = 'talk_message';
 
 export const KAKAO_DELIVERY_FLAGS = Object.freeze({
-  KAKAO_MEMO_SEND: 'false',
+  KAKAO_MEMO_SEND: 'true',
   KAKAO_COMPLETION_NOTICE: 'false',
   KAKAO_CHATBOT_SKILL: 'false',
 });

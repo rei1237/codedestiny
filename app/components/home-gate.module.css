@@ -6,6 +6,24 @@
   display: grid;
   gap: 14px;
 }
+.direct {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1.25rem;
+  border-block: 1px solid var(--hm-gold-line, rgb(255 237 204 / .32));
+}
+.direct a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--hm-gold-ink, #ffedcc);
+  font-size: .9375rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.direct a:hover { text-decoration: underline; }
+.direct a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .searchTitle {
   margin: 0;
   font-size: 1.125rem;

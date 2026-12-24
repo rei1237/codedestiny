@@ -155,7 +155,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(product.questionPlan){
     // 한 질문 상담: 질문 판정이 있는 새 주문만, 결제 등록소가 판매를 연 등급만 받는다.
     if(body.mode||body.questionDecision===undefined)throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
-    if(!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
+    if(typeof body.question!=='string'||!body.question.trim())throw new FortuneError('QUESTION_REQUIRED');
+    if(body.question.length>1000)throw new FortuneError('INVALID_QUESTION');
   }
   const amountKRW=checkoutAmountKRW===undefined?product.priceKRW:checkoutAmountKRW;
   if(!Number.isSafeInteger(amountKRW)||amountKRW<=0)throw new FortuneError('PRODUCT_PRICE_UNAVAILABLE',503);
@@ -245,6 +246,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     await connectDb(env);
     try{return await readRequest(env,userId,reportIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
+  // 판매 중지 중에도 같은 시도의 저장된 상담은 위에서 그대로 돌려준다.
+  if(product.questionPlan&&!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
   if (!legacyReadOnly && !providerReady(env)) throw new FortuneError('LLM_NOT_CONFIGURED',503);
   if (product.domain==='tarot' && product.readingKind==='single') body={...body,profileId:'tarot-question'};
   if (typeof body.profileId !== 'string' || !body.profileId || body.profileId.length>80) throw new FortuneError('PROFILE_REQUIRED');
@@ -422,7 +425,9 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // Without a profile the order simply keeps the earlier reading. A spread has no cards yet, so drawTarotSpread fills it in.
   const traitInput={analysis:analysis as any,manifest,systems:product.systems as DomainId[],speech:voiceStyle==='honorific'?'haeyo' as const:'hae' as const};
   // 2-6d: a new tarot-only order also pins the stance rule (cards are the present stance, never a temperament).
-  const builtTraits=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:product.id,locale,persona,mode:body.mode||spiritInput})
+  // 한 질문은 해당 운세의 기본 상담과 같은 성향 근거를 쓴다. 판매 ID와 주문 조건은 그대로 둔다.
+  const traitSourceId=product.questionPlan?`${product.domain}_${product.fishId}`:product.id;
+  const builtTraits=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:traitSourceId,locale,persona,mode:body.mode||spiritInput})
     ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
   const traitReading=builtTraits?withTarotStance(builtTraits):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}

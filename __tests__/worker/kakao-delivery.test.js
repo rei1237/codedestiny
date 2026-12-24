@@ -1,5 +1,5 @@
 /** @jest-environment node */
-// 카카오톡 '나에게 보내기' 계약: 기본 꺼짐, 본인 결과만, 연결된 카카오 계정만, 요청당 한 통, 링크는 보낸 계정만.
+// 카카오톡 '나에게 보내기' 계약: 본인 명시 요청만, 연결된 카카오 계정만, 요청당 한 통, 링크는 보낸 계정만.
 import { jest } from '@jest/globals';
 import { createHash } from 'node:crypto';
 const rows = new Map();
@@ -33,19 +33,26 @@ const record = (status = 'completed') => ({ record: { status, href: '/records/vi
 const ok = () => jest.fn(async () => new Response('{"result_code":0}', { status: 200 }));
 const ON = { KAKAO_MEMO_SEND: 'true' };
 beforeEach(() => { rows.clear(); jest.clearAllMocks(); linkedKakaoId = '777'; readRecord.mockResolvedValue(record()); });
+
+test('저장 원문 없이 다시 계산하는 사주 묶음 이용기록은 메시지로 보내지 않는다', async () => {
+  expect(await lib.createKakaoDeliveryRequest(ON, 'user-1', 'saju-bundle', 'receipt')).toEqual({ code: 'RESULT_NOT_READY' });
+  expect(rows.size).toBe(0);
+});
 const send = (requestId, extra = {}) => lib.sendKakaoMemoDelivery({ env: ON, userId: 'user-1', requestId, accessToken: 'tok', kakaoId: '777', frontendBase: 'https://code-destiny.com', fetchImpl: ok(), ...extra });
 
-test('세 스위치는 기본 꺼짐이고 서로 독립이다', () => {
-  expect(Object.values(flags.KAKAO_DELIVERY_FLAGS)).toEqual(['false', 'false', 'false']);
-  expect(flags.kakaoDeliveryOn({}, 'KAKAO_MEMO_SEND')).toBe(false);
+test('본인 요청만 켜고 자동 알림은 별도 스위치로 닫아 둔다', () => {
+  expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_MEMO_SEND).toBe('true');
+  expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_COMPLETION_NOTICE).toBe('false');
+  expect(flags.kakaoDeliveryOn({ KAKAO_MEMO_SEND: 'false' }, 'KAKAO_MEMO_SEND')).toBe(false);
   expect(flags.kakaoDeliveryOn({ KAKAO_MEMO_SEND: 'true' }, 'KAKAO_COMPLETION_NOTICE')).toBe(false);
   expect(flags.kakaoDeliveryOn({ UNKNOWN: 'true' }, 'UNKNOWN')).toBe(false);
 });
 
 test('꺼져 있으면 요청을 만들지 않고 화면에는 버튼을 감추라고 알린다', async () => {
-  const status = await (await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/status'), {})).json();
+  const OFF = { KAKAO_MEMO_SEND: 'false' };
+  const status = await (await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/status'), OFF)).json();
   expect(status).toEqual({ ok: true, memo: false, kakaoLinked: false, completionNotice: false });
-  const response = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'fusion', id: 'abc' }) }), {});
+  const response = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'fusion', id: 'abc' }) }), OFF);
   expect(response.status).toBe(503);
   expect(Model.create).not.toHaveBeenCalled();
 });
@@ -60,7 +67,7 @@ test('메시지에는 서비스 이름과 버튼, 불투명 링크만 실리고 
   expect(template).toEqual({ object_type: 'text', text: '꿀꿀운세 · 저장해 둔 결과', button_title: '내 결과 보기', link: { web_url: expect.any(String), mobile_web_url: expect.any(String) } });
   expect(template.link.web_url).toMatch(/^https:\/\/code-destiny\.com\/records\/open\/\?t=[a-f0-9]{96}$/);
   const sent = JSON.stringify(template);
-  for (const leak of ['abc', 'fusion', '비밀 제목', '연락', 'user-1']) expect(sent).not.toContain(leak);
+  for (const leak of ['id=abc', 'fusion', '비밀 제목', '연락', 'user-1']) expect(sent).not.toContain(leak);
   const stored = rows.get(requestId);
   expect(stored.status).toBe('sent');
   expect(JSON.stringify(stored)).not.toContain('tok');
@@ -120,7 +127,56 @@ test('보낸 뒤 환불된 결과는 링크로도 열리지 않고, 시한이 �
 
 test('카카오로 연결하지 않은 계정은 요청 단계에서 안내한다', async () => {
   linkedKakaoId = '';
-  const response = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'fusion', id: 'abc' }) }), ON);
+  const response = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'fusion', id: 'abc', sendToMe: true }) }), ON);
   expect(response.status).toBe(409);
   expect((await response.json()).code).toBe('KAKAO_NOT_LINKED');
+});
+
+const post = (path, body) => handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/' + path, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+}), ON);
+
+test('상태 조회·동의 없는 요청은 발송을 준비하지 않고 명시 요청만 저장한다', async () => {
+  const status = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/status'), ON);
+  expect(await status.json()).toEqual({ ok: true, memo: true, kakaoLinked: true, completionNotice: false });
+  for (const sendToMe of [undefined, false, 'true']) {
+    expect((await post('requests', { source: 'fusion', id: 'abc', sendToMe })).status).toBe(400);
+  }
+  expect(Model.create).not.toHaveBeenCalled();
+  const response = await post('requests', { source: 'tea', id: 'abc', sendToMe: true });
+  expect(response.status).toBe(201);
+  const { requestId } = await response.json();
+  expect(await lib.isPendingKakaoDelivery(ON, 'user-2', requestId)).toBe(false);
+  expect(await lib.isPendingKakaoDelivery(ON, 'user-1', requestId)).toBe(true);
+  const fetchImpl = ok();
+  expect(await send(requestId, { env: { KAKAO_MEMO_SEND: 'false' }, fetchImpl })).toBe('disabled');
+  linkedKakaoId = '999';
+  expect(await send(requestId, { kakaoId: '999', fetchImpl })).toBe('account_mismatch');
+  expect(fetchImpl).not.toHaveBeenCalled();
+});
+
+test.each([[200, '{}'], [200, '{"result_code":-1}'], [403, '{"code":-5}'], [502, 'offline']])('카카오의 성공 코드 없는 %i 응답을 발송 성공으로 처리하지 않는다 (%s)', async (status, body) => {
+  const { requestId } = await lib.createKakaoDeliveryRequest(ON, 'user-1', 'fusion', 'abc');
+  const fetchImpl = jest.fn(async () => new Response(body, { status }));
+  expect(await send(requestId, { fetchImpl })).toBe('provider_error');
+  expect(await send(requestId, { fetchImpl })).toBe('expired');
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+  expect(rows.get(requestId).linkHash).toBeUndefined();
+});
+
+test('전용 화면까지 이어지는 링크는 POST 본문으로만 확인하고 외부 주소는 거부한다', async () => {
+  const href = '/yeongnyangi/result/?id=yn-001&source=library';
+  readRecord.mockResolvedValue({ record: { status: 'completed', href } });
+  const { requestId } = await lib.createKakaoDeliveryRequest(ON, 'user-1', 'yeongnyangi', 'yn-001');
+  const fetchImpl = ok();
+  await send(requestId, { fetchImpl });
+  const token = new URL(JSON.parse(fetchImpl.mock.calls[0][1].body.get('template_object')).link.web_url).searchParams.get('t');
+  const resolved = await post('resolve', { token });
+  expect(resolved.headers.get('cache-control')).toMatch(/no-store/);
+  expect(await resolved.json()).toEqual({ ok: true, href });
+  expect((await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/resolve?t=' + token), ON)).status).toBe(405);
+  for (const unsafe of ['/\\example.com/', '//example.com/', 'https://example.com/']) {
+    readRecord.mockResolvedValueOnce({ record: { status: 'completed', href: unsafe } });
+    expect((await post('resolve', { token })).status).toBe(404);
+  }
 });

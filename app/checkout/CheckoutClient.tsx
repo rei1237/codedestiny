@@ -142,9 +142,24 @@ function returnToPreviousScreen(event: MouseEvent<HTMLAnchorElement>, paymentRet
   window.history.back();
 }
 
+function questionEditPath(reading: FortuneRecord | null): string {
+  const product=reading?.product;
+  return product?.questionPlan
+    ? FISH_CHOOSER_PATH+'?flow=question&oneQuestion=1&domain='+encodeURIComponent(product.domain)
+    : FISH_CHOOSER_PATH;
+}
+
 function saveQuestionEdit(reading: FortuneRecord | null): void {
   if (!reading?.consultation?.questionDecision) return;
-  try { sessionStorage.setItem('yeongnyangi:consultation-login-draft', JSON.stringify({path:FISH_CHOOSER_PATH,savedAt:Date.now(),productId:reading.productId,profileId:reading.profileId,question:reading.consultation.question,questionDecision:reading.consultation.questionDecision,editScope:true,locale:reading.locale})); }
+  // 한 질문 상품은 일반 목록에 없다. 입력 화면과 같은 기본 상품과 별도 분량을 복원한다.
+  const {product,consultation}=reading;
+  const selection=product?.questionPlan
+    ? {productId:product.domain+'_'+product.fishId,questionPlan:product.questionPlan,intakeDomain:product.domain,consultationKind:consultation.consultationKind}
+    : {productId:reading.productId};
+  try { sessionStorage.setItem('yeongnyangi:consultation-login-draft', JSON.stringify({
+    path:questionEditPath(reading),savedAt:Date.now(),...selection,profileId:reading.profileId,
+    question:consultation.question,questionDecision:consultation.questionDecision,editScope:true,locale:reading.locale,
+  })); }
   catch { /* The question form remains usable without local storage. */ }
 }
 
@@ -173,7 +188,7 @@ function SavedConsultationCheckout({requestId,featureKey}:{requestId:string;feat
  const product=orderProduct(featureKey,record);
  return <main className={styles.page} data-yn-night><nav className={styles.nav}><a href="/yeongnyangi/" onClick={event=>returnToPreviousScreen(event)}>영냥이로 돌아가기</a><a href="/records/?source=yeongnyangi">영냥이 보관함</a></nav>
   {error?<p role="alert">{error} <button type="button" onClick={()=>setRevision(n=>n+1)}>다시 확인하기</button></p>:record&&product?<YeongnyangiCheckout draft={{product,question:record.consultation?.question||product.name,chapters:record.manifest.length,ready:true,onPrepare:async()=>{const next=await fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`);return next.fortune;},children:<p>준비한 상담 내용으로 이어갑니다. 결제를 취소해도 같은 상담에서 다시 확인할 수 있어요.</p>}}/>:<p role="status">상담 내용을 확인하고 있어요.</p>}
-  {record&&<a href={FISH_CHOOSER_PATH} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
+  {record&&<a href={questionEditPath(record)} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
  </main>;
 }
 function PreparedCheckoutClient() {
@@ -374,7 +389,7 @@ function PreparedCheckoutClient() {
 
   // returnTo 는 결제 "성공" 뒤 이동 주소(미결제면 "0 / N개 챕터 저장됨" 결과 화면)라 결제를 그만두고 나가는 링크에 쓰지 않는다.
   const leaveHref = DEFAULT_RETURN_TO;
-  const chooseHref = FISH_CHOOSER_PATH;
+  const chooseHref = questionEditPath(reading);
   const leaveToPreviousScreen = (event: MouseEvent<HTMLAnchorElement>) => {
     returnToPreviousScreen(event, params.paymentReturn);
   };

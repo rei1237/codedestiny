@@ -5,12 +5,13 @@ import { createHash, randomBytes } from 'node:crypto';
 import { withMongoRetry } from './db.js';
 import { KakaoChannelHandoff, KakaoCompletionNotice } from './kakao-channel-model.js';
 import { readRecord } from './record-library.js';
+import { ONE_QUESTION_HREF } from '../../lib/marketing/one-question-entry.mjs';
 
 export const HANDOFF_TTL_MS = 10 * 60 * 1000;
 export const HANDOFF_OPEN_PATH = '/channel/open/';
 /** 챗봇이 안내하는 네 갈래. 목적지는 모두 로그인 뒤 본인만 보는 화면이거나 공개 안내 화면이다. */
 export const CHANNEL_INTENTS = Object.freeze({
-  start: { label: '상담 시작', href: '/yeongnyangi/', text: '궁금한 질문 하나를 웹에서 적어 주세요. 생년월일 같은 정보는 채팅이 아니라 로그인한 화면에서만 받아요.', button: '한 질문 상담하기' },
+  start: { label: '상담 시작', href: ONE_QUESTION_HREF, text: '궁금한 질문 하나를 들려주세요. 생년월일과 상담 내용은 꿀꿀운세에서 입력해 주세요.', button: '한 질문 상담하기' },
   answers: { label: '내 답변', href: '/records/', text: '받은 상담은 로그인한 보관함에서 다시 볼 수 있어요. 채팅에는 상담 내용을 보내지 않아요.', button: '내 상담 이어보기' },
   payment: { label: '결제 확인', href: '/records/', text: '결제한 상담은 보관함에 주문별로 모여 있어요. 결제 내역은 로그인한 화면에서 확인해 주세요.', button: '결제한 상담 확인하기' },
   support: { label: '문의', href: '/contact/', text: '문의는 고객센터 화면에서 남겨 주세요. 주문번호나 연락처를 채팅에 적지 않아도 돼요.', button: '문의 남기기' },
@@ -29,6 +30,8 @@ export function sameSecret(given, expected) {
 export function channelIntent(text) {
   const value = String(text || '').replace(/\s+/g, '');
   if (!value || value.length > 40) return '';
+  if (/^(내상담이어보기|내결과보기|모든운세보기|보관함|카카오톡으로받기)$/.test(value)) return 'answers';
+  if (/^(한질문상담(?:하기)?|질문하기|상담하기)$/.test(value)) return 'start';
   return Object.keys(CHANNEL_INTENTS).find(key => value === key || value.includes(CHANNEL_INTENTS[key].label.replace(/\s+/g, ''))) || '';
 }
 
@@ -65,7 +68,7 @@ const noticeId = (source, recordId) => `${source}:${recordId}`;
 
 /** 새로 신청한 주문만 받는다. 이미 끝난 결과에는 소급해서 보내지 않으므로 신청도 받지 않는다. */
 export async function requestCompletionNotice(env, userId, source, recordId) {
-  const found = await readRecord(env, String(userId), String(source), String(recordId)).catch(() => null);
+  const found = await readRecord(String(userId), String(source), String(recordId), env);
   if (!found?.record) return { code: 'RECORD_NOT_FOUND' };
   if (['completed', 'saved', 'conversation', 'revoked'].includes(found.record.status)) return { code: 'ALREADY_DELIVERED' };
   await withMongoRetry(env, () => KakaoCompletionNotice.updateOne({ _id: noticeId(source, recordId) },

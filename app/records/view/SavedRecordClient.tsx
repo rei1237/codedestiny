@@ -16,6 +16,7 @@ import { savedRecommendation } from '@/lib/records/recommendations.mjs';
 import { readingView } from '@/lib/records/reading-registry';
 import { isCompleteRecord, savedRecordFreeFeature, savedRecordViewEvent } from '@/lib/records/saved-record-next.mjs';
 import { trackEvent } from '@/lib/analytics';
+import { ONE_QUESTION_HREF } from '@/lib/marketing/one-question-entry.mjs';
 import styles from '../records.module.css';
 
 type Detail = { ok: boolean; record: SavedRecord; content: unknown };
@@ -98,7 +99,9 @@ export default function SavedRecordClient() {
         <StoredReading recordId={detail.record.id} source={source} serviceId={detail.record.serviceId} status={detail.record.status} value={detail.content} />
         <AiResultReportLink />
         <div className={styles.readingActions}><a className={recordButton} href="/records/">{c.back}</a>{complete && <a className={recordButton} href={reviewWriteHref(detail.record.reviewProductId)}>{c.review}</a>}<a className={recordButton} href={detail.record.startHref}>{c.newConsult}</a></div>
-        {locale === 'ko' && ['completed', 'saved', 'conversation'].includes(detail.record.status) && <KakaoSendToMe key={`${source}:${id}`} source={source} id={id} />}
+        {locale === 'ko' && complete && source !== 'saju-bundle' && <KakaoSendToMe key={`${source}:${id}`} source={source} id={id} />}
+        {locale === 'ko' && complete && freeFeature && ['ziwei','ziwei-deep','vedic','nakshatra','astrology','sukuyo-compat'].includes(source) &&
+          <a className={recordButton} href={`${ONE_QUESTION_HREF}&domain=${freeFeature.service}`}>같은 운세로 한 질문 상담하기</a>}
         {complete && <section className={styles.readingNext} data-cd-cross-sell="/records/view/"><p>{c.reopenNote}</p>{freeFeature && <a className={recordButton} href={freeFeature.href} data-cd-cta-placement="free_result" data-cd-target-service={freeFeature.service} aria-label={`${c.freeNext}: ${freeFeature.label}`}>{freeFeature.label}</a>}</section>}
         {recommendation && <RecommendationResult key={`${source}:${id}`} {...recommendation} />}
       </>}
