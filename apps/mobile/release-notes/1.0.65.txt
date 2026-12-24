@@ -1,0 +1,36 @@
+<ko-KR>
+후기마다 어떤 상담인지 그림을 크게 보여 주고, 후기를 남기면 승인 뒤 월정석을 드린다는 안내를 더했습니다.
+첫 화면 타로 카드에 잔잔한 움직임을 더했어요. 데이터 절약·동작 줄이기 설정에서는 멈춥니다.
+이집트 케메트 오라클·지오맨시 흙점·애니멀 토템 소개 페이지를 새로 열었습니다.
+상담 상세 화면과 서비스 포스터를 다듬어 비교하기 쉽게 했습니다.
+</ko-KR>
+<en-US>
+Reviews now show each consultation's artwork in full, with a note that approved reviews earn Moonstones.
+The main tarot card now moves gently; motion stays off when data saver or reduced motion is on.
+New introduction pages for the Egyptian Kemet oracle, Geomancy and Animal totem readings.
+Refreshed consultation detail pages and service posters so each reading is easier to compare.
+</en-US>
+<en-GB>
+Reviews now show each consultation's artwork in full, with a note that approved reviews earn Moonstones.
+The main tarot card now moves gently; motion stays off when data saver or reduced motion is on.
+New introduction pages for the Egyptian Kemet oracle, Geomancy and Animal totem readings.
+Refreshed consultation detail pages and service posters so each reading is easier to compare.
+</en-GB>
+<en-AU>
+Reviews now show each consultation's artwork in full, with a note that approved reviews earn Moonstones.
+The main tarot card now moves gently; motion stays off when data saver or reduced motion is on.
+New introduction pages for the Egyptian Kemet oracle, Geomancy and Animal totem readings.
+Refreshed consultation detail pages and service posters so each reading is easier to compare.
+</en-AU>
+<en-CA>
+Reviews now show each consultation's artwork in full, with a note that approved reviews earn Moonstones.
+The main tarot card now moves gently; motion stays off when data saver or reduced motion is on.
+New introduction pages for the Egyptian Kemet oracle, Geomancy and Animal totem readings.
+Refreshed consultation detail pages and service posters so each reading is easier to compare.
+</en-CA>
+<ja-JP>
+レビューごとに相談のイラストを大きく表示し、承認されたレビューに月精石を贈る案内を加えました。
+トップ画面のタロットカードに穏やかな動きを加えました。データセーバーや動きを減らす設定では止まります。
+エジプト・ケメト神託、ジオマンシー土占い、アニマルトーテムの紹介ページを追加しました。
+相談の詳細画面とサービスポスターを見直し、比較しやすくしました。
+</ja-JP>
