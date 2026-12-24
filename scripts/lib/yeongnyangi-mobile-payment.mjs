@@ -119,6 +119,10 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
    ...honeyBalances({}),...eventStoneStatus([])});
   if(path==='/api/kakao-delivery/status'&&request.method()==='GET')return send({
    ok:true,memo:false,kakaoLinked:false,completionNotice:false});
+  // /yeongnyangi/library/ now forwards to /records/, which reads the list and delivery progress.
+  // This account has no saved records there; reads only, writes stay unknown.
+  if(path==='/api/records'&&request.method()==='GET')return send({ok:true,items:[],failures:[],nextCursor:null});
+  if(path==='/api/records/delivery'&&request.method()==='GET')return send({ok:true,items:[]});
   // No review usage records are seeded for this payment-only account.
   // Match the authenticated eligibility contract without permitting review writes.
   if(path==='/api/reviews/eligibility'&&request.method()==='GET')return send({ok:true,items:[]});
