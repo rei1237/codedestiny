@@ -101,9 +101,11 @@ public/, dist/, out/   # 정적 자산 및 빌드 산출물
 | 셸의 런타임 JS/CSS | `js/**` · `styles/**` |
 | 빌드·배포 스크립트 | `scripts/**` · `package.json` |
 | 생성 미러 | `public/**/index.html` — **정본이 아니다** |
+| 플랫폼별 기능 켜고 끄기(웹·Android 앱·iOS 앱·앱인토스) | `lib/platform/features.mjs` |
 
 - 정적 셸과 React 라우트는 서로 대체 가능하지 않다. 홈 `/` 의 소스는 `app/page.js` 이고, 루트 `index.html` 은 `/ggulggul/`·로케일 셸의 소스다.
 - 미러 검색 제외(`.ignore`)와 삭제 전 3면 grep 규칙은 [search-discipline.md](search-discipline.md) 에 있다.
+- 플랫폼에 따라 켜고 끄는 기능은 `lib/platform/features.mjs` 의 `PLATFORM_FEATURES` 표 한 곳에 둔다(2026-12-24). 호출부는 `isFeatureEnabled('기능 이름', detectPlatform())` 로 읽는다. 앱 판별은 `js/core/app-context.js` 에 맡기고, 앱인토스는 전역 신호가 없으므로 `paymentSurface` 를 받은 컴포넌트가 `detectPlatform({ surface: paymentSurface })` 로 넘겨야 `toss` 가 된다. 표에 없는 이름은 꺼진 것으로 처리한다. `wired: true` 행만 호출부가 표를 읽고, `wired: false` 행은 기록이다 — 분기는 아직 `sources` 의 파일:줄에 있어서 표 값을 바꿔도 동작이 바뀌지 않는다. 결제 수단과 로그인 분기는 기록만 하고 결제·로그인 파일에 둔다. 새 플랫폼 분기를 만들 때는 표에 행을 먼저 추가하고 `__tests__/ui/platform-features.test.mjs` 의 기대값도 함께 고친다. 빌드 상수 `IS_APP_BUILD`(`lib/app-build-target.ts`)는 정적 내보내기의 렌더 분기라 이 표로 옮기지 않는다.
 
 ## 2026-09-08 개발 명령 정정
 npm run dev는 외부 호출 없는 mock 기본이며, 기존 local-auth 실제 연동은 npm run dev:live로 분리했다. 일상 검증은 npm run check:fast, CI 전체 정적 검사 정합은 npm run check:all을 사용한다. 상세 측정과 제한은 docs/dev-environment-baseline.md에 있다.

@@ -8,6 +8,7 @@ import { isPaidAttemptInProgress } from "../_lib/paid-attempt-session";
 import { legacyHomeTarget } from "@/lib/navigation/legacy-home-target.mjs";
 import { ENTRY_SKIP_KEY } from "@/lib/ui/service-entry-lifecycle.mjs";
 import { captionAt, opening, story } from "@/lib/marketing/moonrise-copy.mjs";
+import { detectPlatform, isFeatureEnabled } from "@/lib/platform/features.mjs";
 import "@/styles/fonts-yeongnyangi.css";
 import styles from "./moonrise.module.css";
 
@@ -16,9 +17,9 @@ const motion = "(prefers-reduced-motion: reduce)";
 
 export function canOpen(own?: HTMLDialogElement) {
   const { pathname, search, hash } = window.location;
-  const runtime = window as Window & { __CD_PAYMENT_PROCESSING__?: boolean; __cdAppContext?: { isApp?: () => boolean } };
+  const runtime = window as Window & { __CD_PAYMENT_PROCESSING__?: boolean };
   const auth = getAuthState();
-  if (document.hidden || pathname !== "/" || (hash && !document.getElementById(hash.slice(1))) || runtime.__cdAppContext?.isApp?.()) return false;
+  if (document.hidden || pathname !== "/" || (hash && !document.getElementById(hash.slice(1))) || !isFeatureEnabled("moonriseCutscene", detectPlatform())) return false;
   if (legacyHomeTarget(search) || new URLSearchParams(search).has("question")) return false;
   if (runtime.__CD_PAYMENT_PROCESSING__ || isPaidAttemptInProgress() || auth.isLoggingIn ||
       auth.status === "authenticating" || auth.status === "refreshing" ||

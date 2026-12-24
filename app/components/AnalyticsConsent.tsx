@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { savedAnalyticsConsent } from "../_lib/analytics-consent";
+import { detectPlatform, isFeatureEnabled } from "@/lib/platform/features.mjs";
 import styles from "./AnalyticsConsent.module.css";
 
 type Choice = "accepted" | "essential";
 type ConsentWindow = Window & {
   cdSyncConsent?: () => void;
-  __cdAppContext?: { isApp?: () => boolean };
 };
 
 /** Same host cookie and values as the static shell; never select on behalf of a visitor. */
@@ -39,7 +39,7 @@ export default function AnalyticsConsent() {
 
   useEffect(() => {
     // Preserve the native-app consent policy. This banner is for web visitors.
-    if ((window as ConsentWindow).__cdAppContext?.isApp?.()) return;
+    if (!isFeatureEnabled("analyticsConsentBanner", detectPlatform())) return;
     setReady(true);
     setOpen(!excluded && !savedAnalyticsConsent());
   }, [pathname, excluded]);
