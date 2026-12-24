@@ -35,9 +35,12 @@ test('switch on: nine-charm opens at the server price, stays out of the sitemap 
 test('product screen has one pay button and shows the price before it', () => {
   assert.equal(count(screen, 'data-concept-pay'), 1);
   assert.equal(count(screen, '<Button '), 1, 'no second action competes with payment');
-  assert.equal(count(screen, '<PriceTag '), 1);
-  assert.ok(screen.indexOf('<PriceTag ') < screen.indexOf('data-concept-pay'));
+  // 금액은 두 곳: 제목 바로 아래(첫 화면)와 결제 버튼 바로 위.
+  assert.equal(count(screen, '<PriceTag '), 2);
   assert.ok(screen.indexOf('<h1') < screen.indexOf('<PriceTag '));
+  assert.ok(screen.indexOf('<PriceTag ') < screen.indexOf('</header>'), 'the price is on the first screen');
+  assert.ok(screen.lastIndexOf('<PriceTag ') > screen.indexOf('</header>'));
+  assert.ok(screen.lastIndexOf('<PriceTag ') < screen.indexOf('data-concept-pay'));
   assert.match(screen, /ensurePaidAccess\(/, 'payment goes through the existing coin gate');
 });
 
