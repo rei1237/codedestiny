@@ -102,3 +102,22 @@ test('the basis line reads the trust-record canon, shows in Korean only and adds
   const english = await render({ summary: buildResultSummary({ months: newYear }) }, 'en');
   assert.ok(english.includes('Apr · Sep') && !/\d월/.test(english));
 });
+
+test('카드가 말한 좋은 달·주의할 달은 달 띠에서도 같은 뜻이다', () => {
+  const summary = buildResultSummary({
+    good: ['4월', '9월'],
+    caution: ['7월'],
+    months: [
+      { month: 4, timing: '기회' },
+      { month: 7, timing: '기회' },
+      { month: 9, timing: '정비' },
+      { month: 10, timing: '정비' },
+    ],
+  });
+  assert.deepEqual(summary.timeline, [
+    { month: 4, tone: 'good' },
+    { month: 7, tone: 'caution' },
+    { month: 9, tone: 'good' },
+    { month: 10, tone: 'steady' },
+  ]);
+});
