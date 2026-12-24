@@ -71,3 +71,48 @@
 .textarea:focus-visible,
 .archive a:focus-visible { outline: 3px solid var(--cd-primary); outline-offset: 2px; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 입력: 상대 생일·고민·카드 뽑기 */
+.textarea { resize: vertical; }
+.textarea::placeholder { color: var(--cd-text-muted); opacity: 1; }
+.lead { margin: 0; font-size: var(--cd-fs-body); line-height: var(--cd-lh-body); }
+.draw { display: flex; flex-direction: column; gap: var(--cd-space-3); }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cd-space-2); margin: 0; padding: 0; list-style: none; }
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-1);
+  min-height: 96px;
+  padding: var(--cd-space-3) var(--cd-space-2);
+  border: 1px dashed var(--cd-line-strong);
+  border-radius: var(--cd-r-md);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-tight);
+}
+.slot[data-filled] { border-style: solid; background: var(--cd-surface); }
+.slotName,
+.slotRole { color: var(--cd-text-muted); font-size: var(--cd-fs-caption); }
+.slotCard { font-size: var(--cd-fs-card); font-weight: var(--cd-fw-bold); }
+.deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cd-space-2); }
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: var(--cd-space-1);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-md);
+  background: var(--cd-surface-2);
+  color: var(--cd-text);
+  font: inherit;
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  cursor: pointer;
+}
+.card:disabled { cursor: default; }
+.card:disabled:not([data-open]) { opacity: 0.45; }
+.card[data-open] { border-color: var(--cd-gold); background: var(--cd-surface); }
+.card:focus-visible { outline: 3px solid var(--cd-primary); outline-offset: 2px; }
+/* 카드 뒷면: 테두리 안쪽의 작은 마름모 하나. 그림 자산은 쓰지 않는다. */
+.cardBack { width: var(--cd-space-4); height: var(--cd-space-4); border: 1px solid var(--cd-gold); transform: rotate(45deg); }

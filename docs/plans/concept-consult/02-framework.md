@@ -360,3 +360,28 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 보관함 등록 3곳(`lib/records/service-registry.js`, `lib/records/reading-registry.js`, 픽스처)은 스위치와 무관하게 들어가 있다. 서버 플래그가 꺼져 있어 기록이 생기지 않는다.
 
 실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. 스테이징 검수 전에 `/api/paid-narrative/intent` 가 `worker/index.js` 에서 재시도 라우트에 먼저 걸려 404 가 되는지 확인해야 한다(코드 읽기로만 확인, 다른 작업의 변경).
+
+### 15.7 1차 나머지 4종의 근거·규칙·화면 (2026-12-24, 미등록·판매 닫힘)
+
+"나머지 다음 작업 진행해서 마무리"(2026-12-24)에 따라 넣었다. 가격 행·카탈로그·보관함 등록은 하지 않았다(가격 등록은 따로 승인받는다). 실결제·실LLM·배포는 하지 않았고 전부 mock 이다.
+
+| 상품 | 정의 | 엔진 | 받는 입력 | 결정적 규칙 |
+| --- | --- | --- | --- | --- |
+| 돈그릇 | `lib/concept-consult/products/money-bowl.mjs` | 사주 + 자미두수 | 내 생일(태어난 시간 필수) | `bowl-type`, `wealth-windows`, `wealth-caution-years` |
+| 결혼 비책 | `products/marriage-secret.mjs` | 사주 + 자미두수 | 내 생일(태어난 시간 필수) | `spouse-type`, `marriage-windows`, `marriage-caution-years` |
+| 재회 판독 | `products/reunion-reading.mjs` | 사주 + 숙요 | 내 생일 + 상대 생일 | `reunion-verdict`, `contact-windows` |
+| 이집트 신탁 | `products/egypt-oracle.mjs` | 이집트 열두 신 덱 | 내 생일 + 고민 한 줄 + 카드 세 장 | `oracle-verdict` |
+
+- 등록소(`lib/concept-consult/registry.mjs`)의 `CONCEPT_PRODUCT_LIST` 는 홀림 사주 하나 그대로다. 네 정의는 파일로만 있고 서비스 주소·결제·보관함 어디에도 나오지 않는다.
+- 근거 조립은 `worker/lib/concept-consult/evidence/index.js` 가 정의의 `engines` 를 보고 엔진별 추출기를 부른다. 입력은 `worker/routes/concept-consult.js` 의 `conceptInput` 이 정의의 `inputs` 에 맞춰 받는다: 성별은 명식을 세우는 엔진(사주·자미두수)만, 태어난 시간은 자미두수만 필수다. 상대는 생년월일과 양력·음력만 받는다.
+- 고민 글은 결제 전에 안전 기준(`lib/fortune/toss-consultation-safety.mjs` + 서버 위기 신호 판정)으로 걸러 안내만 돌려준다. 화면도 같은 기준으로 먼저 막는다.
+- 화면은 같은 `app/consultations/[slug]/_concept/ConceptProductScreen.tsx` 하나다. 정의가 요구할 때만 상대 생일·고민·카드 뽑기(`EgyptCardDraw.tsx`) 입력이 보인다. 결제 전 등록·생성 요청·결제 복귀·로그인 초안이 모두 같은 입력 묶음(`ConceptInput`)을 쓴다.
+- 카드는 뒤집힌 열두 장에서 자리 순서(지나온 무게 → 지금의 저울 → 앞의 문)대로 한 장씩 고르고 다시 뽑지 않는다. 카드 그림 자산은 없다(단순 카드).
+- 꼬리 유형 공유 카드는 홀림 사주에만 있다. 네 상품은 결과 끝에 이어서 묻기만 둔다.
+- 입력·맛보기 안내 문구는 상품 키(`concept.<상품>.inputTitle`·`previewTitle`·`previewLogin`·`previewNeedInput`·`previewLoading`)가 있으면 그것을, 없으면 공용 `concept.ui.*` 를 쓴다. 사주를 쓰지 않는 이집트 신탁만 상품 키를 둔다. 태어난 시간이 필수인 상품의 맛보기 안내는 `concept.ui.previewNeedInputTime` 이다.
+- 표정 그림이 없는 마스터(네오, `src/features/expert-characters` 에 없음)는 머리말 아래에 말풍선 대신 글 문단을 싣는다. 상담실 그림이 없는 마스터(연이)는 생성 대기 화면에 그림 없이 진행 표시만 보인다(`ConceptResultView.tsx` 의 `ROOMS`).
+- 입력 오류는 해당 칸 옆 한 곳에만 알린다. 저장된 프로필 요약만 보이던 상태에서 오류가 오면 `BirthFields` 가 입력 칸을 펼친다(요약 뒤에 오류가 가려지지 않게). 빠진 구역으로 올리는 동작은 오류 문구가 그려진 뒤에 한다.
+- 연관 상품: 돈그릇 → 신년운세, 이집트 신탁 → 말과 행동 사이 타로, 결혼 비책·재회 판독 → 연애 비책.
+- 개발 확인 화면: `/dev/concept-nine-charm/?product=<id>&view=product|loading|done|error`(mock, noindex). 등록 전이라 금액 자리에는 "가격 확인 필요"가 보인다.
+
+규칙 표(유형 판정 문턱·시기 조건·덱의 기울기 배분·달별 수호신 배정)는 전부 명리·콘텐츠 검수 전 초안이다. 실측하지 못한 것: 실 LLM 출력, 로그인 상태의 결제 흐름, 음력·윤달 명식의 대운.

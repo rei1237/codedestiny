@@ -575,6 +575,10 @@ const V4_MONTH_WHEN = Object.freeze(['첫 주', '초', '둘째 주', '경계일 
 // 3회차: 장소는 27곳으로 흩어졌으나 지시문의 '들른 길에'를 12장이 그대로 옮기고 수첩 대신 영수증 뒷면이 4회 → 옮겨 쓸 문구를 주지 않는다.
 const V4_ACTION_SPOTS = Object.freeze(['책상', '탁자', '테이블', '서랍', '소파', '침대', '메모장', '수첩', '공책', '다이어리', '달력', '형광펜', '영수증', '가방']);
 const actionSpots = s => [...heukwolScenePlaces(s), ...V4_ACTION_SPOTS.filter(w => String(s || '').includes(w))];
+// 3회차: doNow 7장이 '잠시 멈춰 서서 …를 떠올리고 적어 두기' 틀, 장면 5장이 '멈춰 서요'로 끝났다. 어절 빈도(활용형이 갈린다)로는 안 잡혀 동작 단위로 센다.
+const V4_STOCK_GESTURES = Object.freeze([['멈춰 서기', /멈춰\s*서|멈춰\s*섰|멈춰요/u], ['떠올리기', /떠올리|떠올려|떠올렸/u], ['되새기기', /되새기|되새겨|되새겼/u],
+  ['심호흡', /심호흡/u], ['눈 감기', /눈을\s*감/u], ['한숨', /한숨/u], ['곱씹기', /곱씹/u], ['마음속으로 정리하기', /마음속으로|머릿속으로/u]]);
+const stockGestures = s => V4_STOCK_GESTURES.filter(([, re]) => re.test(String(s || ''))).map(([label]) => label);
 const eojeols = s => String(s || '').split(/\s+/u).map(w => w.replace(/[.,!?'"“”‘’·]+$/u, '')).filter(Boolean);
 /** 쓰임이 가장 적은 후보. 동률은 장 번호만큼 돌려 고른다(같은 순서로 몰리지 않게). */
 function leastUsed(pool, count, offset) {
@@ -613,11 +617,17 @@ export function heukwolV4SceneAssignment(chapter, anchor, previous = [], questio
   const freshAct = actPool.filter(p => !spotUses(p));
   const actPlace = freshAct.length ? freshAct[offset % freshAct.length] : leastUsed(HEUKWOL_V3_SCENE_PLACES.filter(p => p !== place), spotUses, offset);
   const bannedSpots = [...new Set(allActs.flatMap(actionSpots))].filter(w => spotUses(w) >= 2);
+  // 상투 동작: doNow 는 한 번 쓰면 금지, 장면은 두 번부터 금지(장면 속 멈칫은 자연스러워 한 번은 둔다).
+  const usedActGestures = [...new Set(allActs.flatMap(stockGestures))];
+  const usedSceneGestures = V4_STOCK_GESTURES.map(([label]) => label).filter(l => scenes.filter(s => stockGestures(s).includes(l)).length >= 2);
   const bannedOpen = [...openings].filter(([, n]) => n >= 2).map(([k]) => k);
   const bannedWords = [...words].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k]) => k);
   return [`이 장의 장면 배정(고정): 장소는 '${place}', 시간대는 '${slot}'. 날짜를 밝힌다면 '${day}일'로 쓰세요(${chapter.month ? `${chapter.month}월 ${day}일` : '앞 장과 다른 날'}).`,
     `이 장 '지금 할 일'의 시점 말: '${when}'. 이 말로 첫 문장을 여세요. 앞 장과 다른 물건·다른 동작으로 이 장 영역의 일을 하게 하세요.`,
     `이 장 '지금 할 일'의 장소 배정(고정): '${actPlace}'. 책상·탁자 앞이 아니라 '${actPlace}'에 어울리는 행동으로 쓰되, 장소를 붙이는 말은 앞 장과 다르게 고르세요.`,
+    `이 장 '지금 할 일'은 끝났는지 눈으로 확인할 수 있는 한 가지 동작으로 쓰세요. 서서 생각하기·떠올리기처럼 마음속으로만 하는 동작으로 채우지 마세요.`,
+    usedActGestures.length ? `앞 장 '지금 할 일'에 이미 쓴 동작(이 장에서는 쓰지 말 것): ${JSON.stringify(usedActGestures)}` : '',
+    usedSceneGestures.length ? `앞 장 장면에 여러 번 나온 동작(이 장 장면에서는 쓰지 말 것): ${JSON.stringify(usedSceneGestures)}` : '',
     bannedSpots.length ? `앞 장 '지금 할 일'에 여러 번 나온 장소·물건(이 장에서는 쓰지 말 것): ${JSON.stringify(bannedSpots)}` : '',
     bannedOpen.length ? `앞 장 '지금 할 일'에서 되풀이된 첫머리(쓰지 말 것): ${JSON.stringify(bannedOpen)}` : '',
     bannedWords.length ? `앞 장 '지금 할 일'에 자주 나온 말(이 장에서는 피할 것): ${JSON.stringify(bannedWords)}` : ''].filter(Boolean).join('\n');

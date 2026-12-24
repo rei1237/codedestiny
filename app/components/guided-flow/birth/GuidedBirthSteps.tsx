@@ -4,7 +4,7 @@
 // 순서·답 형식은 birth-steps.ts. 흐름(호스트)은 birthSteps(config) 뒤에 계산·결과 단계를 붙이고,
 // 출생 단계가 아니면 null 을 돌려받아 자기 단계를 그린다.
 // 태어난 장소 입력(BirthPlaceInput)은 그 단계에서만 늦게 불러 다른 흐름의 CSS 를 늘리지 않는다.
-import { type ClipboardEvent, type KeyboardEvent, type ReactNode, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ClipboardEvent, type KeyboardEvent, type ReactNode, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import { GuidedChoiceList } from '../GuidedFlowShell';
 import type { GuidedFlow, GuidedStep } from '../useGuidedFlow';
@@ -240,6 +240,7 @@ function DateSingleStep({ flow, options, t }: { flow: GuidedFlow; options: Guide
     <label className={styles.label} htmlFor={inputId}>{t('birth.dateLabel')}</label>
     <input id={inputId} name="birth-date" className={`${styles.field} ${styles.dateField}`} type="text" inputMode="numeric"
       autoComplete="bday" enterKeyHint="next" maxLength={20} placeholder={t('birth.dateSinglePlaceholder')}
+      data-valid={verdict.value ? 'true' : undefined}
       aria-invalid={verdict.invalid || undefined} aria-describedby={verdict.invalid ? errorId : hintId} value={text}
       onChange={(event) => { const masked = maskBirthDate(event.target.value); setText(masked.text); flow.controller.setAnswer(dateFromParts(masked.parts).value); }}
       onKeyDown={advanceOnEnter(flow)} />
@@ -249,7 +250,7 @@ function DateSingleStep({ flow, options, t }: { flow: GuidedFlow; options: Guide
   </>;
 }
 
-/* ── 태어난 시각: 12지 시진 칩 + 직접 입력 + '시간을 몰라요' ── */
+/* ── 태어난 시각: 12지 시진 다이얼 + 직접 입력 + '시간을 몰라요' ── */
 // 시각을 쓰는 방식은 풀이마다 다르다. 각 서비스의 기존 안내를 사용한다.
 const timeHints: Record<string, string> = {
   'free-saju': 'freeSaju.guide3Body',
@@ -268,22 +269,48 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
   const hintId = `${inputId}-hint`;
   const sijinHintId = `${inputId}-sijin-hint`;
   const invalid = Boolean(text) && !normalizeBirthTime(text);
+  // 바늘은 짧은 쪽으로 돈다(해시 → 자시가 한 바퀴 거꾸로 돌지 않게). 고른 것이 없으면 마지막 자리에 둔 채 숨긴다.
+  const chipIndex = chip ? SIJIN.findIndex((item) => item.key === chip.key) : -1;
+  const [needle, setNeedle] = useState(() => ({ index: Math.max(chipIndex, 0), angle: Math.max(chipIndex, 0) * 30 }));
+  if (chipIndex >= 0 && chipIndex !== needle.index) {
+    setNeedle({ index: chipIndex, angle: needle.angle + ((((chipIndex - needle.index) * 30) % 360 + 540) % 360 - 180) });
+  }
+  const needleAngle = needle.angle;
   return <>
     <p className={styles.label}>{t('birth.sijinLabel')}</p>
-    <div className={styles.sijin} role="group" aria-label={t('birth.sijinLabel')} aria-describedby={sijinHintId}>
-      {SIJIN.map((item) => (
-        <button key={item.key} type="button" className={styles.chip} aria-pressed={chip?.key === item.key}
-          onClick={() => { setText(''); flow.controller.setAnswer(chip?.key === item.key ? '' : item.value); }}>
-          <span className={styles.chipLabel}>{t(`birth.sijin.${item.key}`)}</span>
-          <span className={styles.chipHint}>{item.from}~{item.to}</span>
-        </button>
-      ))}
+    {/* 2026-12-24: 12시진을 시계처럼 둥글게 놓는다(자시가 맨 위, 시계 방향). 바늘이 고른 시진을 가리키고 가운데에 이름·시각 범위를 보여 준다. */}
+    <div className={styles.dialWrap}>
+      <div className={styles.dial} data-selected={chip ? 'true' : undefined}>
+        <span className={styles.needle} aria-hidden="true" style={{ '--gf-needle': `${needleAngle}deg` } as CSSProperties} />
+        <div className={styles.dialCenter} aria-live="polite">
+          {chip
+            ? <span key={chip.key} className={styles.dialSel}>
+              <span className={styles.dialGlyph} aria-hidden="true">{chip.branch}</span>
+              <span className={styles.dialName}>{t(`birth.sijin.${chip.key}`)}</span>
+              <span className={styles.dialRange}>{chip.from}~{chip.to}</span>
+            </span>
+            : <span className={styles.dialPrompt}>{t('birth.sijinLabel')}</span>}
+        </div>
+        <div className={styles.dialRing} role="group" aria-label={t('birth.sijinLabel')} aria-describedby={sijinHintId}>
+          {SIJIN.map((item, index) => {
+            const name = t(`birth.sijin.${item.key}`);
+            return (
+              <button key={item.key} type="button" className={styles.dialItem} aria-pressed={chip?.key === item.key}
+                aria-label={`${name} ${item.from}~${item.to}`} style={{ '--i': index } as CSSProperties}
+                onClick={() => { setText(''); flow.controller.setAnswer(chip?.key === item.key ? '' : item.value); }}>
+                {name.includes(item.branch) ? null : <span className={styles.dialItemGlyph} aria-hidden="true">{item.branch}</span>}
+                <span className={styles.dialItemName} aria-hidden="true">{name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
     <p className={styles.hint} id={sijinHintId}>{t('birth.sijinLateHint')}</p>
     <label className={styles.label} htmlFor={inputId}>{t('birth.timeLabel')}</label>
     <input id={inputId} name="time" className={styles.field} type="text" inputMode="numeric" autoComplete="off" enterKeyHint="next"
       maxLength={5} placeholder={t('birth.timePlaceholder')} value={text}
-      aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : hintId}
+      data-valid={text && !invalid ? 'true' : undefined} aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : hintId}
       onChange={(event) => { const masked = maskBirthTimeInput(event.target.value); setText(masked); flow.controller.setAnswer(normalizeBirthTime(masked)); }}
       onKeyDown={advanceOnEnter(flow)} />
     {invalid

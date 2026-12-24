@@ -3,8 +3,14 @@ import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 
 export type ConceptProfile = {
   birthDate: string; birthTime: string; birthTimeUnknown: boolean;
-  calendarType: "solar" | "lunar"; gender: "male" | "female"; isLeapMonth: boolean;
+  /** 명식을 세우지 않는 상품(이집트 신탁)은 성별을 받지 않아 빈 값이다. */
+  calendarType: "solar" | "lunar"; gender: "male" | "female" | ""; isLeapMonth: boolean;
 };
+export type ConceptCard = { position: string; id: string };
+/** 결제 전 등록·생성 요청·결제 복귀가 똑같이 보내는 입력. 서버는 요청 본문으로 같은 주문인지 가린다. */
+export type ConceptInput = { profile: ConceptProfile; partner?: ConceptProfile; question?: string; cards?: ConceptCard[] };
+/** 상품이 받는 본인 입력. 성별은 명식을 세우는 상품만, 태어난 시간은 자미두수를 쓰는 상품만 꼭 받는다. */
+export type ConceptProfileNeeds = { gender: boolean; time: boolean };
 export type ConceptFact = { id: string; label: string; value: string };
 export type ConceptChapter = { id: string; titleKey: string; body: string };
 export type ConceptResult = {
@@ -25,7 +31,7 @@ export class ConceptApiError extends Error {
 
 export type ConceptApi = {
   preview(profile: ConceptProfile): Promise<ConceptFact[]>;
-  start(requestId: string, profile: ConceptProfile): Promise<ConceptProgress>;
+  start(requestId: string, input: ConceptInput): Promise<ConceptProgress>;
   resume(resultId: string): Promise<ConceptProgress>;
   /** 저장된 원본을 그대로 연다. 결제·생성을 새로 일으키지 않는다. */
   open(resultId: string): Promise<ConceptProgress>;
@@ -33,14 +39,22 @@ export type ConceptApi = {
   ask(resultId: string, questionId: string, question: string): Promise<ConceptFollowUps>;
 };
 
-/** 입력이 서버 규칙(생년월일·성별 필수)을 채우면 요청 모양으로 바꾼다. 아니면 null. */
-export function toConceptProfile(seed: AiPrefillSeed): ConceptProfile | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(seed.birthDate || "") || (seed.gender !== "male" && seed.gender !== "female")) return null;
+/** 입력이 서버 규칙(생년월일 필수, 상품에 따라 성별·태어난 시간 필수)을 채우면 요청 모양으로 바꾼다. 아니면 null. */
+export function toConceptProfile(seed: AiPrefillSeed, needs: ConceptProfileNeeds = { gender: true, time: false }): ConceptProfile | null {
+  const gender = seed.gender === "male" || seed.gender === "female" ? seed.gender : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(seed.birthDate || "") || (needs.gender && !gender)) return null;
   const birthTimeUnknown = seed.birthTimeUnknown === true || !seed.birthTime;
+  if (needs.time && birthTimeUnknown) return null;
   return {
     birthDate: seed.birthDate as string, birthTime: birthTimeUnknown ? "" : String(seed.birthTime), birthTimeUnknown,
-    calendarType: seed.calendarType === "lunar" ? "lunar" : "solar", gender: seed.gender, isLeapMonth: seed.isLeapMonth === true,
+    calendarType: seed.calendarType === "lunar" ? "lunar" : "solar", gender: needs.gender ? gender : "", isLeapMonth: seed.isLeapMonth === true,
   };
+}
+
+/** 상대는 생년월일과 양력·음력만 받는다. 성별과 태어난 시간은 묻지 않는다. */
+export function toConceptPartner(seed: AiPrefillSeed): ConceptProfile | null {
+  const profile = toConceptProfile(seed, { gender: false, time: false });
+  return profile && { ...profile, birthTime: "", birthTimeUnknown: true };
 }
 
 const GONE = new Set(["RESULT_NOT_FOUND", "RESULT_UNAVAILABLE", "PAYMENT_REVOKED", "INPUT_MISMATCH", "REFUND_IN_PROGRESS"]);
@@ -109,7 +123,7 @@ export function createConceptApi(productId: string): ConceptApi {
       if (status !== 200 || data.ok !== true || !Array.isArray(data.facts)) throw failure(status, data);
       return data.facts.map((fact: Json) => ({ id: text(fact.id), label: text(fact.label), value: text(fact.value) }));
     },
-    start: async (requestId, profile) => toProgress(...(await call("", { requestId, profile }))),
+    start: async (requestId, input) => toProgress(...(await call("", { requestId, ...input }))),
     resume: async (resultId) => toProgress(...(await call("", { resumeResultId: resultId }))),
     open: async (resultId) => toProgress(...(await call(`?resultId=${encodeURIComponent(resultId)}`))),
     followUps: (resultId) => followUp(`/followup?resultId=${encodeURIComponent(resultId)}`),

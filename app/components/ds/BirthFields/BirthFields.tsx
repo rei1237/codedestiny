@@ -73,6 +73,11 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
     : profiles[0] ? selectedBirthProfileSeed(profiles[0]) : null;
   const candidateKey = candidate?.birthDate ? JSON.stringify(candidate) : "";
   const untouched = !value.birthDate && !value.name;
+  /* 요약만 보이는 동안에는 항목 옆 오류가 가려진다. 오류가 오면 입력 칸을 펼쳐 어느 칸인지 보이게 한다. */
+  const hasError = Object.values(errors || {}).some(Boolean);
+  useEffect(() => {
+    if (hasError && mode === "summary") setMode("edit");
+  }, [hasError, mode]);
 
   const fill = async (next: AiPrefillSeed) => {
     const mine = ++request.current;
@@ -98,7 +103,7 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
     );
   }
 
-  if (mode === "summary" && value.birthDate) {
+  if (mode === "summary" && value.birthDate && !hasError) {
     const summary = [
       fields.includes("name") ? value.name : "",
       value.birthDate,
