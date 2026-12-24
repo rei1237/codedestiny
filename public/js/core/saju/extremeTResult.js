@@ -104,7 +104,7 @@
    * js/core/saju/temperament.generated.js(전역 SajuTemperament)로 지연 로드한다.
    * 판: 이 카드들은 저장본 없이 매번 다시 그리는 무료 카드라 시각으로 고른다(4판 startsAt 뒤에만).
    * 한국어 화면만 바꾸고, 번들이 없거나 실패하면 null 이다(카드는 옛 글로 그대로 나간다). */
-  var TEMPERAMENT_SRC = '/js/core/saju/temperament.generated.js?v=build-fd466538415a';
+  var TEMPERAMENT_SRC = '/js/core/saju/temperament.generated.js?v=build-0d25ad72c5c4';
   var _temperamentLoad = null;
   function loadSajuTemperament() {
     if (w.SajuTemperament) return Promise.resolve(w.SajuTemperament);
