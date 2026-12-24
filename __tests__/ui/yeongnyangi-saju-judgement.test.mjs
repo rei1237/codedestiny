@@ -118,7 +118,6 @@ test('규칙표는 16개 카테고리를 모두 덮고, 초점은 카테고리 �
  assert.ok(love.patterns.includes('P.gwansal-honjap'));
  assert.ok(love.interactions.every(id=>j.interactions.find(i=>i.id===id).palaces.includes('일주')));
 });
-<<<<<<< HEAD
 test('ask v4 패킷은 연애 시기 근거를 연애 계열 질문에만 싣고, 판단 근거의 기간 밖 합충 행을 프롬프트에서 뺀다', async () => {
  const base={includeSajuCycles:true,contexts:{saju:await sample()},today:TODAY,tier:'mackerel',birthTimeKnown:true,birthProfileAvailable:true};
  const stored=buildEvidencePacket(base),v4=buildEvidencePacket({...base,guide:'ask-first-chapter-v4',includeSajuJudgement:true});
@@ -146,7 +145,7 @@ test('ask v4 패킷은 연애 시기 근거를 연애 계열 질문에만 싣고
  const offered=q=>new Set([...q.factIds,...q.timingIds]);
  const romanceIds=romance(v4).map(a=>a.id);
  assert.ok(romanceIds.every(id=>!offered(money).has(id))&&romanceIds.some(id=>offered(love).has(id)));
-=======
+});
 
 test('월 합충 행만 끄면 월 판정(luck)과 다른 층은 그대로 남는다 (2026-12-25 참치 토큰)', async () => {
  const ctx=await sample();
@@ -158,5 +157,4 @@ test('월 합충 행만 끄면 월 판정(luck)과 다른 층은 그대로 남�
  assert.deepEqual(lean.luck,full.luck);
  assert.deepEqual({...lean,interactions:null,shinsal:null},{...full,interactions:null,shinsal:null});
  assert.ok(JSON.stringify(lean).length<JSON.stringify(full).length);
->>>>>>> origin/main
 });
