@@ -72,9 +72,10 @@ for(const entry of pages){
     for(const [text,attr] of strings)add(page,file,text,attr);
   }
 }
+// 사업자 표기(data-cd-trans="business.*")는 lib/site-policy-config.js 정본에서만 고친다 — 편집 목록에 사본을 두지 않는다(verify:business-identity).
 for(const [page,file] of [['/ggulggul/','public/ggulggul/index.html'],['/static/','index.html']]){
   function visit(n){
-    if(/^(script|style|noscript|svg|select|textarea|template|head|code|pre)$/.test(n.tagName)||n.attrs?.some(a=>/^data-cd-(copy|image)$/.test(a.name)))return;
+    if(/^(script|style|noscript|svg|select|textarea|template|head|code|pre)$/.test(n.tagName)||n.attrs?.some(a=>/^data-cd-(copy|image)$/.test(a.name)||(a.name==='data-cd-trans'&&a.value.startsWith('business.'))))return;
     if(n.nodeName==='#text')add(page,file,n.value);
     for(const {name,value} of n.attrs||[])if(/^(aria-label|placeholder|alt|title)$/.test(name))add(page,file,value,name);
     n.childNodes?.forEach(visit);
