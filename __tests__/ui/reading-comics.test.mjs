@@ -56,8 +56,8 @@ test('each illustrated guide connects a concrete question and three takeaways to
   }
 });
 
-test('seven complementary guides keep their existing numbered illustrations',async()=>{
-  assert.deepEqual(Object.keys(readingComics).sort(),['cat','crystals','daily','faq','guide','honey','moonlit']);
+test('six complementary guides keep their existing numbered illustrations',async()=>{
+  assert.deepEqual(Object.keys(readingComics).sort(),['cat','crystals','daily','faq','guide','honey']);
   for(const [id,comic] of Object.entries(readingComics)){
     assert.ok(comic.title&&comic.summary,id);
     assert.equal(comic.panels.length,4,id);
@@ -67,7 +67,7 @@ test('seven complementary guides keep their existing numbered illustrations',asy
       assert.ok(Number.isInteger(panel.speakerX)&&panel.speakerX>0&&panel.speakerX<100,id);
       await assertSize('/images/story-comics/'+id+'/'+(index+1)+'.webp',readingComicPanelSize.width,readingComicPanelSize.height);
     }
-    if(['guide','moonlit'].includes(id))await assertSize('/images/story-comics/'+id+'/cover-320.webp',320,213);
+    if(id==='guide')await assertSize('/images/story-comics/'+id+'/cover-320.webp',320,213);
   }
 });
 

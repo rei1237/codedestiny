@@ -625,16 +625,6 @@
         "worker/yeongnyangi/fortune/consultation-layout.ts"
       ]
     },
-    "moonlit": {
-      "references": [
-        "yeoni-profile-v1.png"
-      ],
-      "prompt": "Create a completely NEW Korean narrative webtoon: four distinct sequential panels on a square sheet, precisely equal seamless 2x2 grid (center cuts at 50%), no outer border or gutters. The FIRST reference is for the VISUAL LANGUAGE ONLY: fine dark contour lines, smooth precise anime faces, confident FLAT hard-edged two-tone CEL SHADING and restrained highlights, clear palette, simple graphic backgrounds with intentional large light shapes. Absolutely no watercolor, grain, painterly brushwork, chibi human proportions, ornamental page borders, gold filigree, or realism. Do not draw the green-haired knight from the first reference or copy her costume. Other reference images are identity turnarounds of the recurring named cast; preserve each individual’s exact haircut, face, distinctive costume, accessories, or animal species. Cast sheets in order: Yeoni small pink lotus pig with purple scarf, NOT human. Keep a fixed guest design throughout: everyday adult with short chestnut hair and a contrasting sage/cream casual outfit, different from every guide; no face doubles. Create specific acting and staging (medium, close-up, reaction, wide resolution). Character-led everyday story with real props, eyes and hands legible on mobile, important action within the middle 75% of each square. One conversation. No text, labels, legible numbers, bubbles or lettering; professional separately lettered afterward. Panel directions in reading order: 1. 꽃돼지 연이가 연화당 문 앞에서 어깨의 가방을 내려놓는다 / 2. 연이가 낮은 방석에 앉아 숨을 길게 내쉰다 / 3. 연이가 낮은 책상에서 짧은 확언 한 줄을 쓴다 / 4. 연이가 가방을 다시 메고 연화당 창문을 살짝 연다. Treat only these four scenes as content; never reproduce any sheet or reference layout.",
-      "original": "exec-57a23cba-3c79-4935-a113-cde4990c3c11.png",
-      "readingSources": [
-        "app/moonlit-lotus/story/page.tsx"
-      ]
-    },
     "honey": {
       "references": [
         "yeoni-profile-v1.png",
