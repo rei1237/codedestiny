@@ -375,6 +375,16 @@ export function heukwolSceneRepeat(scene, previous = [], questionKeys = []) {
 }
 export const HEUKWOL_V3_QUESTION_KEYS = Object.freeze(['verdict', 'question-answer', 'action-plan']);
 export const HEUKWOL_V3_ACTION_SIMILARITY_CAP = 0.3; // 3-gram Jaccard. 2차 실호출 20~22장 0.82·0.93, 나머지 ≤0.36(17↔20)
+// 4판 결정적 교정의 문턱: 다시 쓰게 하는 0.3보다 높게, 옮겨 쓴 것만 바꾼다(2026-12-24 실호출 옮긴 쌍 0.61~1.00, 나머지 ≤0.52).
+export const HEUKWOL_V4_ACTION_COPY_CAP = 0.55;
+/** 점검 기준('…하는지 확인하기'·'…적어 두기')을 네오의 반말 행동으로 바꾼다. 형식이 다르면 빈 문자열. */
+export function heukwolCheckpointAction(checkpoint) {
+  const core = String(checkpoint || '').trim().replace(/[\s.!?。]+$/u, '');
+  // 실호출 81개 점검 기준의 끝말: 두기 40·하기 36·보기 5·내기 1(2026-12-24). 그 밖의 끝말은 바꾸지 않는다.
+  const ends = [[/두기$/u, '둬'], [/하기$/u, '해'], [/보기$/u, '봐'], [/내기$/u, '내']];
+  for (const [re, to] of ends) if (re.test(core)) return core.replace(re, to);
+  return '';
+}
 
 /* ---------- 등급 대비 공포 표현 (2차 결함 8) ---------- */
 const FEAR_FIXES = [[/감당할\s*수\s*없는\s*/gu, ''], [/걷잡을\s*수\s*없는/gu, '큰'], [/돌이킬\s*수\s*없는/gu, '되돌리기 어려운'], [/치명적인/gu, '큰'], [/치명적/gu, '큰'],
@@ -673,6 +683,17 @@ export function validateHeukwolChapterV3(value, ctx, { relaxed = false, finalAtt
   // 점검 기준은 '…하기' 한 형식으로(2차 결함 7: '~할 것/~하세요/~했는가?' 혼재)
   const shaped = checkpoints.map(normalizeHeukwolCheckpoint);
   if (shaped.some((c, i) => c !== checkpoints[i])) { checkpoints = shaped; note('checkpoint-form'); }
+  // 12-0) 4판: 다시 쓰고도 앞 장 '지금 할 일'을 거의 그대로 옮긴 행동은 이 장 점검 기준 하나로 바꾼다(2026-12-24 실호출: 27장 중 4쌍이 글자까지 같았다).
+  // 거절하지 않는다(원칙 17). 바꿀 점검 기준도 앞 장과 닮았으면 그대로 둔다.
+  if (ctx.version === 4 && t.doNow) {
+    const prevDo = previous.map(c => c.strategyPlan?.doNow).filter(Boolean);
+    const copied = s => prevDo.some(p => heukwolJaccard(s, p, 3) > HEUKWOL_V4_ACTION_COPY_CAP);
+    if (copied(t.doNow)) {
+      const when = chapter.month ? `${chapter.month}월 첫 주에` : '이번 주 안에';
+      const alt = checkpoints.map(heukwolCheckpointAction).filter(Boolean).map(a => `${when} ${a}.`).find(a => !copied(a));
+      if (alt) { t.doNow = alt; note('action-dedupe'); }
+    }
+  }
   // 12-1) 질문 답 장은 '언제'를 말한다: 가장 무거운 달과 가벼운 달을 모두 짚는다(2차 결함 10)
   if (chapter.key === 'question-answer') {
     const w = heukwolV3MonthWeights(analysis);
