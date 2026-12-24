@@ -1,0 +1,36 @@
+/* /contents/ 달빛 이야기(웹툰·라이트 노벨·음악 진입 모음). 배치는 /free/ 목록을 본뜨고 색·간격은 --cd-* 토큰만 쓴다. */
+.page {min-height:100vh;background:var(--cd-bg);color:var(--cd-text);font:var(--cd-fw-regular) var(--cd-fs-body)/var(--cd-lh-body) var(--font-body, Pretendard, sans-serif);}
+.wrap {width:min(960px,100%);margin:0 auto;padding:var(--cd-space-4) var(--cd-space-4) var(--cd-space-12);box-sizing:border-box;}
+.wrap * {box-sizing:border-box;}
+.wrap a {color:inherit;text-decoration:none;}
+.wrap a:focus-visible {outline:3px solid var(--cd-focus-ring);outline-offset:3px;}
+.top {display:flex;gap:var(--cd-space-4);flex-wrap:wrap;font-size:var(--cd-fs-sm);color:var(--cd-text-muted);}
+.top a,.more a,.bottom a {min-height:44px;display:inline-flex;align-items:center;text-decoration:underline !important;text-underline-offset:4px;}
+.hero {padding:var(--cd-space-4) 0 var(--cd-space-2);}
+.kicker {margin:0 0 var(--cd-space-2);font-size:var(--cd-fs-sm);font-weight:var(--cd-fw-bold);color:var(--cd-accent);}
+.hero h1 {margin:0 0 var(--cd-space-3);font:400 var(--cd-fs-display)/var(--cd-lh-tight) var(--font-display, Jua, sans-serif);word-break:keep-all;}
+.lead {margin:0;max-width:56ch;color:var(--cd-text-muted);word-break:keep-all;}
+.continue {display:flex;flex-wrap:wrap;align-items:center;gap:var(--cd-space-2) var(--cd-space-3);margin:var(--cd-space-4) 0 0;padding:var(--cd-space-2) var(--cd-space-4);border:1px solid var(--cd-line-strong);border-radius:var(--cd-r-md);background:var(--cd-surface);}
+.continueLabel {font-size:var(--cd-fs-sm);font-weight:var(--cd-fw-bold);color:var(--cd-text-muted);}
+.continue a {min-height:44px;display:inline-flex;align-items:center;color:var(--cd-accent) !important;font-weight:var(--cd-fw-bold);text-decoration:underline !important;text-underline-offset:4px;word-break:keep-all;}
+.group {margin-top:var(--cd-space-8);}
+.group h2,.next h2 {margin:0 0 var(--cd-space-2);font:400 var(--cd-fs-section)/var(--cd-lh-tight) var(--font-display, Jua, sans-serif);}
+.groupLead {margin:0 0 var(--cd-space-3);max-width:56ch;color:var(--cd-text-muted);font-size:var(--cd-fs-sm);word-break:keep-all;}
+.catalog {list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cd-space-3);}
+.entry {display:flex;gap:var(--cd-space-3);align-items:stretch;min-height:96px;height:100%;padding:var(--cd-space-3);border:1px solid var(--cd-line);border-radius:var(--cd-r-md);background:var(--cd-surface);transition:border-color .16s ease;}
+.poster {flex:0 0 112px;align-self:flex-start;overflow:hidden;border-radius:var(--cd-r-sm);background:var(--cd-surface-quiet);aspect-ratio:3/2;}
+.poster > img {display:block;width:100%;height:100%;object-fit:cover;}
+.entryCopy {display:flex;flex:1;min-width:0;flex-direction:column;gap:var(--cd-space-1);}
+.entryCopy > strong {font:var(--cd-fw-bold) var(--cd-fs-body)/1.45 var(--font-body, sans-serif);word-break:keep-all;}
+.entryDesc {font-size:var(--cd-fs-sm);line-height:1.55;color:var(--cd-text-muted);word-break:keep-all;}
+.tag {align-self:flex-start;margin-top:auto;padding:2px var(--cd-space-2);border-radius:var(--cd-r-sm);background:var(--cd-surface-quiet);color:var(--cd-accent);font-size:var(--cd-fs-caption);font-weight:var(--cd-fw-bold);}
+.more {display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--cd-space-4);margin:var(--cd-space-2) 0 0;font-size:var(--cd-fs-sm);color:var(--cd-text-muted);}
+.more a {color:var(--cd-accent) !important;font-weight:var(--cd-fw-medium);word-break:keep-all;}
+.next {margin-top:var(--cd-space-10);padding-top:var(--cd-space-5);border-top:1px solid var(--cd-line);}
+.next p {margin:0;color:var(--cd-text-muted);word-break:keep-all;}
+.bottom {display:flex;flex-wrap:wrap;gap:0 var(--cd-space-5);margin-top:var(--cd-space-3);}
+.bottom a {color:var(--cd-accent) !important;font-weight:var(--cd-fw-bold);}
+@media(hover:hover) {.entry:hover {border-color:var(--cd-line-strong);}}
+@media(max-width:959px) {.catalog {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:599px) {.catalog {grid-template-columns:1fr;}.poster {flex-basis:104px;}}
+@media(prefers-reduced-motion:reduce){.entry{transition:none;}}
