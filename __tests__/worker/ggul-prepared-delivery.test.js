@@ -182,3 +182,24 @@ test('active publications and leases cannot crowd out other due purchases', asyn
   expect(await dispatchPreparedGgulOutbox(env, { model })).toEqual({ queued: 1 });
   expect(send).toHaveBeenCalledWith(expect.objectContaining({ intentId }));
 });
+// 2026-12-24 흑월 결제 "Internal server error": 준비 단계 거절이 일반 Error 라 handleRouteError 가 500 으로 뭉갰다.
+// 거절은 상태 코드와 사람이 읽을 안내를 그대로 화면까지 가져가야 한다.
+test('preparation refusals keep their status and message through the route error handler', async () => {
+  const { handleRouteError } = await import('../../worker/lib/http.js');
+  const model = store(), env = { GGUL_DELIVERY_QUEUE: {} }, at = Date.now();
+  for (let i = 0; i < 20; i++) model.docs.push({ _id: 'p' + i, userId: 'owner', state: 'awaiting_payment', createdAt: new Date(at - 60000), inputHash: 'h' + i });
+  const pending = await register(env, input, { model, now: at }).catch(e => e);
+  expect(pending).toMatchObject({ code: 'TOO_MANY_PENDING_REQUESTS', status: 429 });
+  const res = await handleRouteError(pending);
+  expect(res.status).toBe(429);
+  const body = await res.json();
+  expect(body).toMatchObject({ ok: false, code: 'TOO_MANY_PENDING_REQUESTS' });
+  expect(body.message).not.toMatch(/internal/i);
+  const broken = store(); broken.updateOne = async () => { throw new Error('db unavailable'); };
+  const storage = await register(env, input, { model: broken }).catch(e => e);
+  const storageRes = await handleRouteError(storage);
+  expect(storageRes.status).toBe(503);
+  expect((await storageRes.json()).code).toBe('DELIVERY_INPUT_STORAGE_UNAVAILABLE');
+  const changed = await register(env, { ...input, inputHash: 'other' }, { model: (() => { const m = store(); m.docs.push({ _id: 'x', inputHash: 'z' }); m.findById = () => q({ inputHash: 'z' }); return m; })() }).catch(e => e);
+  expect((await handleRouteError(changed)).status).toBe(409);
+});
