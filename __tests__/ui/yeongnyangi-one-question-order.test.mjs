@@ -26,16 +26,17 @@ const replacements={
   'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(){throw new Error('no provider in test')}}`,
 };
 
-// open=true 는 등록소의 판매 스위치만 켠 사본을 묶는다(운영 등록소는 그대로 꺼져 있다).
+// 실제 등록소로 판매를 검증하고 판매 중지 시나리오만 메모리에서 모의한다.
 async function load(open){
  const bundle=await build({stdin:{contents:[
   "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
   "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
   "export {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION} from './worker/yeongnyangi/fortune/ask/one-question';",
+  "export {conversationView,reserveConversation,finishConversation} from './worker/yeongnyangi/fortune/ask/conversation';",
   "export {oneQuestionProducts,resolveStoredProduct} from './worker/yeongnyangi/payments/catalog';",
  ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
  plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
-  if(open&&p.endsWith('worker/lib/paid-feature-registry.js')){const text=readFileSync(args.path,'utf8'),opened=text.replaceAll(/("yeongnyangi-one-question-\w+": \{ )saleEnabled: false, /g,'$1');assert.notEqual(opened,text);return {contents:opened,loader:'js'};}
+  if(!open&&p.endsWith('worker/lib/paid-feature-registry.js')){const text=readFileSync(args.path,'utf8'),closed=text.replaceAll(/("yeongnyangi-one-question-\w+": \{ )saleEnabled: true, /g,'$1saleEnabled: false, ');assert.notEqual(closed,text);return {contents:closed,loader:'js'};}
   const key=Object.keys(replacements).find(k=>p.endsWith(k)||p.endsWith(k+'.ts')||p.endsWith(k.replace(/\.js$/,'.ts')));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
  const loaded=new Module(path.resolve(`one-question-order-${open?'open':'closed'}-tests.cjs`));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
  return loaded.exports;
@@ -66,13 +67,24 @@ test('열린 등급은 금액·장 수·이어 묻기 횟수를 주문에 고정
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
  const m=await load(true);
  assert.equal(m.oneQuestionProducts().length,18);
- for(const domain of ['saju','tarot'])for(const [plan,spec] of Object.entries(m.ONE_QUESTION_PLANS)){
+ for(const domain of ['saju','ziwei','sukuyo','vedic','astrology','tarot'])for(const [plan,spec] of Object.entries(m.ONE_QUESTION_PLANS)){
   const row=await prepare(m,`oneq_${domain}_${plan}`,domain==='tarot'?{tarotSpreadId:'yn_contact_first'}:{});
   assert.equal(row.productId,`oneq_${domain}_${plan}`);
   assert.equal(row.featureKey,`yeongnyangi-one-question-${plan}`);
   assert.equal(row.amountKRW,spec.priceKRW);
   assert.equal(row.snapshot.manifest.length,spec.chapters,`${domain} ${plan}`);
   assert.equal(row.snapshot.questionContract.followups,spec.followups);
+  const completed={...row,state:'COMPLETED',paymentId:'paid'};
+  let conversation;
+  for(let i=0;i<spec.followups;i++){
+   const pending=m.reserveConversation(conversation,spec.followups,'id-'+i,'이어 묻기 '+i,100,'token');
+   conversation=m.finishConversation(pending,'token',{kind:'answer',text:'답변'},spec.followups);
+   assert.equal(m.reserveConversation(conversation,spec.followups,'id-'+i,'이어 묻기 '+i,110,'token'),conversation);
+  }
+  const view=m.conversationView({...completed,generationCheckpoint:{conversation}});
+  assert.equal(view.closed,true);
+  assert.equal(view.remaining,0);
+  assert.throws(()=>m.reserveConversation(conversation,spec.followups,'excess','추가 질문',120,'token'),error=>error.code==='QUESTION_CONVERSATION_CLOSED');
   assert.deepEqual(row.snapshot.questionContract.oneQuestion,{version:m.ONE_QUESTION_VERSION,plan,chapters:spec.chapters});
   assert.equal(row.snapshot.manifest.some(chapter=>String(chapter.id).startsWith('life-')),false,'인생 상담 구성으로 바뀌지 않는다');
  }
@@ -82,7 +94,20 @@ test('질문 판정이 없는 주문과 기존 고등어 주문은 그대로다'
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
  const m=await load(true);
  await assert.rejects(prepare(m,'oneq_saju_core',{questionDecision:undefined}),error=>error.code==='QUESTION_PRODUCT_MISMATCH');
+ for(const question of [42,'   ',null])await assert.rejects(prepare(m,'oneq_saju_core',{question}),error=>error.code==='QUESTION_REQUIRED');
+ await assert.rejects(prepare(m,'oneq_saju_core',{question:'가'.repeat(1001)}),error=>error.code==='INVALID_QUESTION');
  const row=await prepare(m,'saju_mackerel');
  assert.equal(row.snapshot.questionContract.followups,0);
  assert.equal('oneQuestion' in row.snapshot.questionContract,false);
+});
+
+test('판매 중지 후 같은 시도는 기존 상담을 열고 새 시도는 받지 않는다',async()=>{
+ const open=await load(true),closed=await load(false);
+ const body=order(open,'oneq_saju_deep',{consultationAttemptId:'11111111-1111-4111-8111-111111111111'});
+ globalThis.__invariance.rows=new Map();
+ const row=await open.prepareFortune(env,'owner',body);
+ row.state='COMPLETED';row.paymentId='paid';
+ assert.equal(await closed.prepareFortune({},'owner',body),row);
+ await assert.rejects(closed.prepareFortune(env,'owner',{...body,consultationAttemptId:'22222222-2222-4222-8222-222222222222'}),error=>error.code==='PRODUCT_SALE_DISABLED');
+ assert.equal(globalThis.__invariance.rows.size,1);
 });

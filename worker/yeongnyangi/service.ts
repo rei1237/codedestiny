@@ -155,7 +155,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(product.questionPlan){
     // 한 질문 상담: 질문 판정이 있는 새 주문만, 결제 등록소가 판매를 연 등급만 받는다.
     if(body.mode||body.questionDecision===undefined)throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
-    if(!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
+    if(typeof body.question!=='string'||!body.question.trim())throw new FortuneError('QUESTION_REQUIRED');
+    if(body.question.length>1000)throw new FortuneError('INVALID_QUESTION');
   }
   const amountKRW=checkoutAmountKRW===undefined?product.priceKRW:checkoutAmountKRW;
   if(!Number.isSafeInteger(amountKRW)||amountKRW<=0)throw new FortuneError('PRODUCT_PRICE_UNAVAILABLE',503);
@@ -245,6 +246,8 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     await connectDb(env);
     try{return await readRequest(env,userId,reportIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
+  // 판매 중지 중에도 같은 시도의 저장된 상담은 위에서 그대로 돌려준다.
+  if(product.questionPlan&&!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
   if (!legacyReadOnly && !providerReady(env)) throw new FortuneError('LLM_NOT_CONFIGURED',503);
   if (product.domain==='tarot' && product.readingKind==='single') body={...body,profileId:'tarot-question'};
   if (typeof body.profileId !== 'string' || !body.profileId || body.profileId.length>80) throw new FortuneError('PROFILE_REQUIRED');
