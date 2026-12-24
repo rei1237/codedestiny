@@ -34,7 +34,7 @@ async function handoff(request, env) {
   return json(result.code === 'OK' ? { ok: true, href: result.href } : { ok: false, code: result.code }, { status: result.code === 'OK' ? 200 : 404, headers });
 }
 
-const STATUS = { KAKAO_NOT_LINKED: 409, KAKAO_SEND_DISABLED: 503, RECORD_NOT_FOUND: 404, RESULT_REVOKED: 403, RESULT_NOT_READY: 409, LINK_UNAVAILABLE: 404, LINK_EXPIRED: 410, WRONG_ACCOUNT: 403 };
+const STATUS = { KAKAO_SEND_DISABLED: 503, RECORD_NOT_FOUND: 404, RESULT_REVOKED: 403, RESULT_NOT_READY: 409, LINK_UNAVAILABLE: 404, LINK_EXPIRED: 410, WRONG_ACCOUNT: 403 };
 
 export async function handleKakaoDeliveryRoutes(request, env) {
   try {

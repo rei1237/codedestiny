@@ -4724,7 +4724,7 @@ async function handlePhoneConsentCallback({ request, env, provider, code, stateR
 }
 
 /**
- * '나에게 보내기' 콜백 — 방금 동의한 카카오 계정이 state 의 사용자에게 연결된 계정일 때만 한 통 보낸다.
+ * '나에게 보내기' 콜백 — 방금 동의한 카카오 계정으로 한 통 보낸다. 카카오가 연결된 사용자는 연결된 그 계정일 때만 보낸다.
  * 🔴 세션을 발급하지 않고 토큰을 저장하지 않는다. 결과는 코드 하나로만 원래 화면에 돌려준다.
  */
 async function handleTalkMemoCallback({ request, env, provider, code, stateRaw, statePayload, frontendBase, nextPath }) {

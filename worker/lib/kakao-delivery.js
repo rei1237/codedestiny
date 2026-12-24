@@ -43,8 +43,8 @@ async function openableRecord(env, userId, source, recordId) {
 
 export async function createKakaoDeliveryRequest(env, userId, source, recordId) {
   if (!kakaoDeliveryOn(env, 'KAKAO_MEMO_SEND')) return { code: 'KAKAO_SEND_DISABLED' };
+  // 카카오로 가입하지 않은 계정도 받을 수 있다(2026-12-24 사용자 결정). 그때는 동의 화면에서 로그인한 카카오톡으로 간다.
   const linked = await kakaoLinkedId(env, userId);
-  if (!linked) return { code: 'KAKAO_NOT_LINKED' };
   const record = await openableRecord(env, userId, String(source || ''), String(recordId || ''));
   if (record.code !== 'OK') return record;
   const requestId = randomBytes(16).toString('hex');
@@ -79,9 +79,11 @@ export async function sendKakaoMemoDelivery({ env, userId, requestId, accessToke
     { _id: requestId, userId: String(userId), status: 'pending', expiresAt: { $gt: new Date() } },
     { $set: { status: 'sending' } }, { new: true }).lean(), { retries: 0 });
   if (!claimed) return 'expired';
-  // 🔴 지금 동의한 카카오 계정이 이 꿀꿀 운세 계정에 연결된 그 계정일 때만 보낸다.
-  const linked = await kakaoLinkedId(env, userId);
-  if (!linked || linked !== String(kakaoId || '') || claimed.recipientHash !== sha256(requestId + linked)) { await settle(env, requestId, 'failed', { failReason: 'account_mismatch' }); return 'account_mismatch'; }
+  // 🔴 카카오가 연결된 계정은 그 카카오 계정으로만 보낸다. 요청 뒤에 연결 상태가 바뀌었어도 보내지 않는다.
+  //    연결이 없는 계정은 방금 본인이 동의한 카카오 계정으로 보낸다. 계정을 잇거나 카카오 id 를 저장하지 않으며,
+  //    받은 링크는 요청한 꿀꿀 운세 계정으로 로그인해야만 열린다.
+  const linked = await kakaoLinkedId(env, userId), consented = String(kakaoId || '');
+  if (!consented || (linked && linked !== consented) || claimed.recipientHash !== sha256(requestId + linked)) { await settle(env, requestId, 'failed', { failReason: 'account_mismatch' }); return 'account_mismatch'; }
   const record = await openableRecord(env, userId, claimed.source, claimed.recordId);
   if (record.code !== 'OK') { await settle(env, requestId, 'failed', { failReason: 'unavailable' }); return 'unavailable'; }
 

@@ -125,11 +125,29 @@ test('보낸 뒤 환불된 결과는 링크로도 열리지 않고, 시한이 �
   expect(await send(late.requestId)).toBe('expired');
 });
 
-test('카카오로 연결하지 않은 계정은 요청 단계에서 안내한다', async () => {
+test('카카오로 가입하지 않은 계정은 방금 동의한 카카오 계정으로 받고, 링크는 요청한 계정만 연다', async () => {
   linkedKakaoId = '';
   const response = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'fusion', id: 'abc', sendToMe: true }) }), ON);
-  expect(response.status).toBe(409);
-  expect((await response.json()).code).toBe('KAKAO_NOT_LINKED');
+  expect(response.status).toBe(201);
+  const { requestId } = await response.json();
+  const fetchImpl = ok();
+  expect(await send(requestId, { fetchImpl, kakaoId: '424242' })).toBe('sent');
+  expect(fetchImpl).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify(rows.get(requestId))).not.toContain('424242');
+  const token = new URL(JSON.parse(fetchImpl.mock.calls[0][1].body.get('template_object')).link.web_url).searchParams.get('t');
+  expect(await lib.resolveKakaoDeliveryLink(ON, 'user-2', token)).toEqual({ code: 'WRONG_ACCOUNT' });
+  expect(await lib.resolveKakaoDeliveryLink(ON, 'user-1', token)).toEqual({ code: 'OK', href: '/records/view/?source=fusion&id=abc' });
+});
+
+test('연결 없는 계정이라도 카카오 계정을 확인하지 못했거나 요청 뒤 연결이 생기면 보내지 않는다', async () => {
+  linkedKakaoId = '';
+  const first = await lib.createKakaoDeliveryRequest(ON, 'user-1', 'fusion', 'abc');
+  const fetchImpl = ok();
+  expect(await send(first.requestId, { fetchImpl, kakaoId: '' })).toBe('account_mismatch');
+  const second = await lib.createKakaoDeliveryRequest(ON, 'user-1', 'fusion', 'abc');
+  linkedKakaoId = '777';
+  expect(await send(second.requestId, { fetchImpl, kakaoId: '777' })).toBe('account_mismatch');
+  expect(fetchImpl).not.toHaveBeenCalled();
 });
 
 const post = (path, body) => handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/' + path, {
