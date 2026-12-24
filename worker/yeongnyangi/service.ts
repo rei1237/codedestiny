@@ -425,7 +425,9 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   // Without a profile the order simply keeps the earlier reading. A spread has no cards yet, so drawTarotSpread fills it in.
   const traitInput={analysis:analysis as any,manifest,systems:product.systems as DomainId[],speech:voiceStyle==='honorific'?'haeyo' as const:'hae' as const};
   // 2-6d: a new tarot-only order also pins the stance rule (cards are the present stance, never a temperament).
-  const builtTraits=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:product.id,locale,persona,mode:body.mode||spiritInput})
+  // 한 질문은 해당 운세의 기본 상담과 같은 성향 근거를 쓴다. 판매 ID와 주문 조건은 그대로 둔다.
+  const traitSourceId=product.questionPlan?`${product.domain}_${product.fishId}`:product.id;
+  const builtTraits=selectAnswerVoice(env)&&traitReadingApplies(env,{productId:traitSourceId,locale,persona,mode:body.mode||spiritInput})
     ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
   const traitReading=builtTraits?withTarotStance(builtTraits):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}

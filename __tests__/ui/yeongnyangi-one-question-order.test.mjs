@@ -15,7 +15,7 @@ const replacements={
   'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,fn)=>fn();`,
   'worker/yeongnyangi/repository.js':`
   const db=()=>globalThis.__invariance.rows;
-  export const commitTarotDraw=async(e,u,id,{context,draw})=>{const r=db().get(id);if(r.snapshot.tarotDraw)return r;r.state='CREATED';r.snapshot.analysis.contexts.tarot=context;r.snapshot.tarotDraw=draw;return r;};
+  export const commitTarotDraw=async(e,u,id,{context,draw,traitReading})=>{const r=db().get(id);if(r.snapshot.tarotDraw)return r;r.state='CREATED';r.snapshot.analysis.contexts.tarot=context;r.snapshot.tarotDraw=draw;if(traitReading)r.snapshot.analysis.traitReading=traitReading;return r;};
   export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected')};
   export const allowedChapterAttempts=()=>3;export const holdAutoResumes=()=>false;export const userCanRetry=()=>false;export const ownerId=x=>x;
   export const createRequest=async(e,u,id,v,o={})=>{if(!db().has(id))db().set(id,{...v,_id:id,userId:u,state:o.initialState||'CREATED',chapters:[],chapterAttempts:{}});return db().get(id)};
@@ -29,7 +29,9 @@ const replacements={
 // 실제 등록소로 판매를 검증하고 판매 중지 시나리오만 메모리에서 모의한다.
 async function load(open){
  const bundle=await build({stdin:{contents:[
-  "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
+  "export {prepareFortune,drawTarotSpread,snapshotAnalysis} from './worker/yeongnyangi/service';",
+  "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
+  "export {TRAIT_ANSWER_VOICE,TAROT_STANCE_VERSION} from './worker/yeongnyangi/fortune/trait-reading';",
   "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
   "export {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION} from './worker/yeongnyangi/fortune/ask/one-question';",
   "export {conversationView,reserveConversation,finishConversation} from './worker/yeongnyangi/fortune/ask/conversation';",
@@ -63,7 +65,7 @@ test('판매가 꺼져 있으면 세 등급 모두 주문을 만들지 않고 �
  await assert.rejects(prepare(m,'oneq_saju_core_x'),error=>error.code==='PRODUCT_NOT_FOUND');
 });
 
-test('열린 등급은 금액·장 수·이어 묻기 횟수를 주문에 고정한다',async t=>{
+test('18개 한 질문 상품의 가격·장 수·이어 묻기와 첫 장의 성향 근거를 검증한다',async t=>{
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
  const m=await load(true);
  assert.equal(m.oneQuestionProducts().length,18);
@@ -74,6 +76,18 @@ test('열린 등급은 금액·장 수·이어 묻기 횟수를 주문에 고정
   assert.equal(row.amountKRW,spec.priceKRW);
   assert.equal(row.snapshot.manifest.length,spec.chapters,`${domain} ${plan}`);
   assert.equal(row.snapshot.questionContract.followups,spec.followups);
+  // 모델 호출 직전까지만 실행해 주문에 저장된 체계별 근거가 실제 첫 장 요청까지 도달하는지 검사한다.
+  const {analysis,manifest,answerVoice}=row.snapshot,traits=analysis.traitReading;
+  assert.equal(answerVoice,m.TRAIT_ANSWER_VOICE,row.productId);
+  assert.deepEqual(traits.systems,[domain]);
+  assert.ok(!traits.pending&&traits.head.length,row.productId);
+  assert.equal(traits.stance,domain==='tarot'?m.TAROT_STANCE_VERSION:undefined);
+  let captured;
+  const provider=new m.StructuredChapterProvider({async generate(request){captured=request;throw new Error('captured');}});
+  await assert.rejects(provider.generateChapter({locale:'ko',chapter:manifest[0],analysis:m.snapshotAnalysis(row.snapshot),previous:[],answerVoice}),/captured/);
+  const rules=JSON.parse(captured.domainRules);
+  assert.ok(rules.innateTraits?.lines?.length,row.productId);
+  assert.ok(rules.innateTraits?.forThisQuestion?.length,row.productId);
   const completed={...row,state:'COMPLETED',paymentId:'paid'};
   let conversation;
   for(let i=0;i<spec.followups;i++){
@@ -99,6 +113,12 @@ test('질문 판정이 없는 주문과 기존 고등어 주문은 그대로다'
  const row=await prepare(m,'saju_mackerel');
  assert.equal(row.snapshot.questionContract.followups,0);
  assert.equal('oneQuestion' in row.snapshot.questionContract,false);
+ assert.ok(row.snapshot.analysis.traitReading);
+ for(const flags of [{TRAIT_PROFILE_V2:'yeongnyangi-ziwei-mackerel'},{CONSULTATION_ANSWER_VOICE_V1:''}]){
+  globalThis.__invariance.rows=new Map();
+  const disabled=await m.prepareFortune({...env,...flags},'owner',order(m,'oneq_saju_core'));
+  assert.equal(disabled.snapshot.analysis.traitReading,undefined);
+ }
 });
 
 test('판매 중지 후 같은 시도는 기존 상담을 열고 새 시도는 받지 않는다',async()=>{
