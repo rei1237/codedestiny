@@ -198,6 +198,9 @@ ENABLE_RESULT_SHARE = "false"
 # 무료 운명 구조도(정적 셸) 문장 다듬기 LLM 스위치 — POST /api/destiny-anatomy/narrate. 꺼져 있으면 서버가
 # 한도·LLM 에 닿지 않고 결정론 문장을 유지하라고 답한다. 실호출 검증은 별도 1회 승인 때만 켠다.
 ENABLE_DESTINY_ANATOMY_REAL_LLM = "false"
+# 컨셉 상담 판매 플래그(가격 행 saleFlag, worker/lib/billing-feature-registry.js assertFeatureEnabled).
+# 스테이징 검수용으로만 켠다(2026-12-24 사용자 승인). 운영 toml 에는 넣지 않는다 — 없는 값은 판매 닫힘이다.
+CONCEPT_CONSULT_V1 = "true"
 ENABLE_GUARDIAN_FORTUNE_REAL_LLM = "true"
 ALLOW_REAL_GUARDIAN_FORTUNE_LLM = "true"
 GUARDIAN_FORTUNE_LLM_PROVIDER = "mock"

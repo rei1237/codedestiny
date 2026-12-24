@@ -479,6 +479,9 @@ jobs:
       # 호출하고 CSP(connect-src 'self')에도 걸린다.
       NEXT_PUBLIC_API_BASE_URL: ${{ vars.CD_STAGING_ORIGIN || 'https://staging.code-destiny.com' }}
       NEXT_PUBLIC_EDITION_WORKSHOP: staging
+      # 컨셉 상담 화면 스위치(lib/concept-consult/flags.mjs). 스테이징 빌드에서만 화면이 생긴다.
+      # release 잡에는 넣지 않는다 — 운영 공개는 별도 결정이다(2026-12-24 사용자 승인: 스테이징 검수).
+      NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS: staging
       # 🔴 NEXT_PUBLIC_SITE_URL 을 스테이징으로 세우지 말 것. 이 값은 SEO 메타 전용이고
       #    (lib/seo.v2.ts SEO_V2_SITE.siteUrl -> canonical·sitemap·robots host), 세우는 순간
       #    Next 가 만든 robots.txt 의 Sitemap 이 스테이징 주소가 되어 postbuild 의
