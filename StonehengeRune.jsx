@@ -84,9 +84,9 @@ function useRuneDraw() {
 // ─── SPREAD LABELS ────────────────────────────────────────────────────────────
 const SPREAD_OPTIONS = [
   { count: 1, rune: "ᚢ", name: "1-룬", desc: "오늘의 조언", costCoins: 10 },
-  { count: 3, rune: "ᚦ", name: "3-룬 · 노른의 예언", desc: "과거 · 현재 · 미래", costCoins: 10 },
-  { count: 5, rune: "ᛃ", name: "5-룬 · 심층 해석", desc: "꺼내 쓸 힘 + 주의 포인트 포함", costCoins: 10 },
-  { count: 12, rune: "ᛞ", name: "12-룬 · 연간 대점", desc: "1년 종합 흐름", costCoins: 10 },
+  { count: 3, rune: "ᚦ", name: "3-룬 · 노른의 예언", desc: "룬 세 개로 고민의 과거와 현재, 앞날을 읽어요", costCoins: 10 },
+  { count: 5, rune: "ᛃ", name: "5-룬 · 심층 해석", desc: "네 번째 돌은 나의 힘, 다섯 번째 돌이 경계하는 건?", costCoins: 10 },
+  { count: 12, rune: "ᛞ", name: "12-룬 · 연간 대점", desc: "기다리는 그달에는 어떤 룬이 놓일까요?", costCoins: 10 },
 ];
 
 const SPREAD_LABELS = {
