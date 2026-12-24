@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-23
-next: 운영 승격 재승인(main 이 f4057751 을 지났고 PR CI red) → 7 실도메인 확인 → perf 재측정 → 토스 아티팩트는 검토 20261218-24 뒤
+status: done
+updated: 2026-12-24
+next: 없음 — 홈 첫 화면 개편(main 02a5f1d9e7) 운영 배포는 사용자 1회 승인 뒤, 7 실도메인 확인·perf 재측정은 선택
 ---
 
 # 탐색·이미지·상세 웹툰·모션·후기·혜택 개선 (2026-12)
@@ -10,6 +10,7 @@ next: 운영 승격 재승인(main 이 f4057751 을 지났고 PR CI red) → 7 �
 이 파일의 frontmatter `next`, `git log --oneline -15`, `git status` 를 먼저 본다.
 
 ## 지금 상태
+- 2026-12-24: 16b4f24a3c 운영 반영(run 51548029928, /api/version·/version.json gitSha 일치). 홈 `/` 첫 화면 개편 ceecb329c0(머지 02a5f1d9e7) main push — 기록 줄→포스터→H1→본문→무료 /today/ 버튼 하나→가격 줄(검색 띠와 같은 한 질문 가격)→카드 2장→면책, ≥900 남색 패널. visual-checker 390·1440 고급 7/마케팅 8. 운영은 미승인. 워크트리 배수함.
 - 2026-12-23(오후): stage 3 구현과 L 파일럿을 main 에 올렸다(아래 단계 SHA). 워크트리는 배수했다. 이어 갈 때 `scripts/create-safe-worktree.ps1 -Slug discovery-ux -Base origin/main` 으로 새로 만든다.
 - 2026-12-23: stage 3 운영 반영 완료(8b4a2818, production run 51286967712, /api/version 확인). L 확장 04b8c6fcf7·M e27b3d700c 는 main 에 올림(운영은 stage 4 와 함께).
 - 계획 충돌 해소(12-23 사용자 답 "나머지도 모두 승인할테니까 진행시켜줘"): stage 3 운영·M·stage 4~7 은 이 문서에서 진행한다. master-completion 의 B·C 해당 항목은 이 문서가 맡는다.
@@ -106,6 +107,7 @@ next: 운영 승격 재승인(main 이 f4057751 을 지났고 PR CI red) → 7 �
 - stage 3 되돌리기: `git revert adc2b78c91 98d5eb1b73 deb84a535a` 후 sitemap:generate. 아직 운영 전이라 재배포는 필요 없다.
 - L 되돌리기: `git revert 04b8c6fcf7 9c9f20c0f8 af1627833d` 후 sitemap:generate. 급하면 lib/brand/master-webtoon.mjs 의 MASTER_WEBTOON_V2 값만 false.
 - M 되돌리기: `git revert e27b3d700c`(플래그 off 라 운영 영향 없음).
+- 홈 첫 화면 되돌리기: `git revert ceecb329c0` 후 sitemap:generate.
 - stage 4 되돌리기: `git revert 5be710d07e 2f6db363bf 1337973d4e 957d9bb2ec` 후 sitemap:generate·sync:public·운영 재배포.
 
 ## 보류 목록
