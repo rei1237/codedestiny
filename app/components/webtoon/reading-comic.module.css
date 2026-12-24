@@ -5,3 +5,5 @@
 .transcript { margin-top: .75rem; }
 .transcript summary { cursor: pointer; padding: .8rem 0; text-decoration: underline; text-underline-offset: .22em; }
 .transcript p { line-height: 1.65; }
+.reader .panel figcaption { margin: .6rem .6rem 0; padding: .8rem 1rem; border-radius: 1rem; background: color-mix(in srgb, currentColor 6%, transparent); line-height: 1.65; word-break: keep-all; }
+.reader .panel figcaption strong { margin-inline-end: .35em; }
