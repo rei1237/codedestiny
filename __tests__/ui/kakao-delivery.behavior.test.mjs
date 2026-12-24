@@ -11,6 +11,7 @@ const { outputFiles } = await build({
   stdin: { contents: `
     import Send, { useKakaoMemo } from './app/components/KakaoSendToMe';
     export { default as Open } from './app/records/open/OpenSavedResultClient';
+    export { default as ReaderActions } from './components/fortune/SavedRecordLink';
     export function Shelf() {
       const { state, outcome } = useKakaoMemo(true);
       if (!state) return null;
@@ -23,11 +24,13 @@ const { outputFiles } = await build({
       'auth-store': 'export const useAuthStore = () => fixture.auth, getAuthState = useAuthStore, refreshAuth = async () => {}',
       'auth-client': 'export const authFetch = (...args) => fixture.fetch(...args), isMobileAppRuntime = () => fixture.native === true',
       'api-config': 'export const getApiBaseUrl = () => ""',
+      'useT': 'export const useLocale = () => fixture.locale || "ko"',
+      'copy': 'export const recordsCopy = () => ({title:"보관함",open:"다시 보기"})',
       'navigation': 'export const useSearchParams = () => new URLSearchParams(window.location.search)',
       'RecordFrame': 'export default ({children}) => children; export const recordButton = "button"',
       'css': 'export default {}',
     };
-    b.onResolve({ filter: /(auth-store|auth-client|api-config|next\/navigation|RecordFrame|\.css)$/ }, args => ({
+    b.onResolve({ filter: /(auth-store|auth-client|api-config|next\/navigation|RecordFrame|i18n\/useT|records\/copy|\.css)$/ }, args => ({
       path: args.path.endsWith('.css') ? 'css' : args.path.split('/').pop(), namespace: 'mock',
     }));
     b.onLoad({ filter: /.*/, namespace: 'mock' }, args => ({ contents: mocks[args.path] }));
@@ -62,7 +65,41 @@ function setup(t, search) {
     delete globalThis.document;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   });
-  return { calls, jumps, fixture, fake, render: name => act(async () => root.render(React.createElement(compiledModule.exports[name]))) };
+  return { calls, jumps, fixture, fake, render: (name, props) => act(async () => root.render(React.createElement(compiledModule.exports[name], props))) };
+}
+
+test('전용 결과는 명시적으로 허용한 한국어 웹 화면에서만 본인 발송을 노출한다', async t => {
+  const { render, calls, fixture } = setup(t, '');
+  const props = { source: 'tea', id: 'saved' };
+  await render('ReaderActions', props);
+  assert.equal(document.querySelectorAll('nav a').length, 2);
+  await render('ReaderActions', { ...props, allowKakaoMemo: true, id: '' });
+  assert.equal(document.body.textContent, '');
+  fixture.locale = 'en';
+  await render('ReaderActions', { ...props, allowKakaoMemo: true });
+  fixture.locale = 'ko';
+  fixture.auth.isAuthenticated = false;
+  await render('ReaderActions', { ...props, allowKakaoMemo: true });
+  assert.equal(calls.length, 0);
+  assert.equal(document.querySelector('button'), null);
+});
+
+for (const source of ['tea', 'neo', 'fusion', 'codex']) {
+  test(`${source} 전용 결과의 발송과 보관함 이동이 분리되고 인증 복귀에는 결과 ID를 남기지 않는다`, async t => {
+    const { render, calls, jumps } = setup(t, '?question=private&payment=private');
+    const id = 'private-id&section=2';
+    await render('ReaderActions', { source, id, allowKakaoMemo: true });
+    assert.equal(calls.length, 1);
+    assert.equal(document.querySelector('nav button'), null);
+    assert.equal(document.querySelector('nav a').getAttribute('href'), `/records/view/?source=${source}&id=${encodeURIComponent(id)}`);
+    await act(async () => document.querySelector('nav + section button').click());
+    assert.equal(calls.length, 1);
+    await act(async () => document.querySelector('section div button').click());
+    assert.deepEqual(JSON.parse(calls[1][1].body), { source, id, sendToMe: true });
+    assert.equal(jumps.length, 1);
+    assert.equal(new URL(jumps[0], 'https://code-destiny.com').searchParams.get('next'), '/records/');
+    assert.doesNotMatch(jumps[0], /private/);
+  });
 }
 
 test('웹 인증 쿠키가 없는 앱에서는 카카오 발송을 시작하지 않는다', async t => {

@@ -457,7 +457,7 @@ export default function CodexReader({
       </div>
 
       {/* 소장 */}
-      {sealed && <SavedRecordLink source="codex" id={sessionId || ''} />}
+      {sealed && <SavedRecordLink source="codex" id={sessionId || ''} allowKakaoMemo={!isExporting && !reportStamp && ['paid', 'pass', 'monthly_credit', 'admin'].includes(accessType)} />}
       <div className={`${styles.measure} pb-4 text-center`}>
         <CodexReveal forceVisible={isExporting}>
           <button type="button" onClick={() => void handlePdfDownload()} disabled={pdfLoading || !sealed} className={styles.cta}>

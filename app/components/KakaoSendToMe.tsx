@@ -58,7 +58,7 @@ export function useKakaoMemo(enabled: boolean) {
   return { state: state?.owner === owner ? state : null, outcome: outcome?.owner === owner ? outcome.text : '' };
 }
 
-type SendProps = { source: string; id: string; className?: string; availability?: Availability };
+type SendProps = { source: string; id: string; className?: string; availability?: Availability; returnToRecords?: boolean };
 
 export default function KakaoSendToMe(props: SendProps) {
   return props.availability ? <SendPanel {...props} state={props.availability} /> : <SingleSend {...props} />;
@@ -69,7 +69,7 @@ function SingleSend(props: SendProps) {
   return <SendPanel key={state?.owner} {...props} state={state} outcome={outcome} />;
 }
 
-function SendPanel({ source, id, className = '', availability, state, outcome = '' }: SendProps & { state: Availability | null; outcome?: string }) {
+function SendPanel({ source, id, className = '', availability, state, outcome = '', returnToRecords = false }: SendProps & { state: Availability | null; outcome?: string }) {
   const panelId = useId();
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const pending = useRef(false);
@@ -94,12 +94,13 @@ function SendPanel({ source, id, className = '', availability, state, outcome = 
         pending.current = false; setBusy(false); return;
       }
       // OAuth state에 검색어와 결제 복귀 파라미터를 복사하지 않는다.
-      const next = availability ? (new URLSearchParams(window.location.search).get('source') === 'yeongnyangi' ? '/records/?source=yeongnyangi' : '/records/')
+      const next = returnToRecords ? '/records/'
+        : availability ? (new URLSearchParams(window.location.search).get('source') === 'yeongnyangi' ? '/records/?source=yeongnyangi' : '/records/')
         : source === 'yeongnyangi' ? `/yeongnyangi/result/?id=${encodeURIComponent(id)}` : `/records/view/?${new URLSearchParams({ source, id })}`;
       window.location.assign(`${getApiBaseUrl() || ''}/api/auth/oauth/kakao/start?${new URLSearchParams({ mode: 'talk-memo', delivery: data.requestId, next })}`);
     } catch { pending.current = false; setError(FAILED); setBusy(false); }
   };
-  return <section className={[styles.root, className].join(' ')} aria-label="카카오톡으로 받기">
+  return <section className={[styles.root, returnToRecords ? styles.reader : '', className].join(' ')} aria-label="카카오톡으로 받기">
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}>카카오톡으로 받기</button>
     {open && <div id={panelId} className={styles.panel}>
       <p>{KAKAO_SEND_PREVIEW}</p>
