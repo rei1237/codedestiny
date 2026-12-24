@@ -498,6 +498,10 @@ export async function verifyMobilePayments({base,products,systemNames}){
        && f.state.approved && f.row.paid && f.state.activates>0
        && f.row.chapters.length===product.chapterCount
        && ['/checkout/','/yeongnyangi/result/'].includes(detail?.page))return false;
+     // The refund scenario leaves /checkout/ the same way but must never activate or generate; its refund notice
+     // was already asserted in run(), so accept the opaque event there only with that refunded, untouched state.
+     if(message==='[object Event]'&&detail?.page==='/checkout/'
+       && f.state.approved && f.row.paid && f.row.state==='REFUNDED' && f.state.activates===0 && f.state.generates===0)return false;
     // WebKit reports these checkout-page reads as access-control errors when the PG return navigation cancels them.
     // AppVersionGuard's cache-busted /version.json read is cancelled the same way and already falls back in its catch.
     const cancelledPath=message.match(/^\/(?:127\.0\.0\.1|localhost):\d+(\/api\/[^ ]+|\/version\.json(?=\?t=\d+ ))(?:\?t=\d+)? due to access control checks\.$/)?.[1];
