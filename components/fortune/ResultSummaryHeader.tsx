@@ -62,6 +62,7 @@ export default function ResultSummaryHeader({ summary, tone = "garden", basis = 
 
   return (
     <section
+      id="cd-result-summary"
       className={`${styles.root} ${className}`.trim()}
       data-tone={tone}
       data-yn-night={tone === "night" ? "" : undefined}

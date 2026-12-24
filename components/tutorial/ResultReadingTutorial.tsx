@@ -10,7 +10,7 @@ export default function ResultReadingTutorial({ guide, tone, paymentSurface }: {
   if (!isFeatureEnabled("resultReadingTutorial", detectPlatform({ surface: paymentSurface }))) return null;
   return (
     <div className={styles.resultSlot} data-pdf-skip="true">
-      <TutorialWebtoon id="result-reading" guide={guide} tone={tone} hereHref={null} />
+      <TutorialWebtoon id="result-reading" guide={guide} tone={tone} hereHref="#cd-result-summary" />
     </div>
   );
 }

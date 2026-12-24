@@ -11,7 +11,6 @@ import { PUBLIC_RECORD_PATH } from "../../lib/seo/public-record-copy.mjs";
 import { getEditorNote } from "../_content/editor-notes";
 import EditorNote from "../components/EditorNote";
 import FaqExplorer from "./FaqExplorer";
-import TutorialReplayShelf from "../../components/tutorial/TutorialReplayShelf";
 import styles from "./faq.module.css";
 import { mergeOfficialInformation } from "../../lib/brand/official-information.mjs";
 
@@ -47,9 +46,6 @@ export default function FaqPage() {
       />
 
       <FaqExplorer items={faqs} />
-
-      {/* 자동으로는 한 번만 뜨는 이용 안내 웹툰 4종을 여기서 언제든 다시 본다. */}
-      <TutorialReplayShelf />
 
       <EditorNote note={getEditorNote("/faq")} className="cd-editor-note" />
 
