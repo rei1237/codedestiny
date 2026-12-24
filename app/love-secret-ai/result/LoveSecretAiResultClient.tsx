@@ -42,6 +42,7 @@ import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import { normalizeActionPlan } from "@/lib/consultation/action-plan.mjs";
 import { buildResultSummary } from "@/lib/consultation/result-summary.mjs";
 import ResultSummaryHeader from "@/components/fortune/ResultSummaryHeader";
+import ResultReadingTutorial from "@/components/tutorial/ResultReadingTutorial";
 import LoveSecretChecklist, { type ActionSecret } from "./LoveSecretChecklist";
 import PremiumResultShare from "@/components/fortune/PremiumResultShare";
 import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
@@ -1231,6 +1232,7 @@ export default function LoveSecretAiResultClient({ paymentSurface }: { paymentSu
           <LoveSecretResultPageContent
             readerEnabled={FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && consultation.saved !== false}
             basisLine={paymentSurface !== "toss"}
+            paymentSurface={paymentSurface}
             consultation={consultation}
             sections={sections}
             myName={myName}
@@ -1300,8 +1302,11 @@ function LoveSecretResultPageContent({
   expandForExport,
   readerEnabled = false,
   basisLine = false,
+  paymentSurface,
 }: {
   readerEnabled?: boolean;
+  /** 결과 읽는 법 안내가 화면을 가릴 때 쓴다(앱인토스에서는 띄우지 않는다). */
+  paymentSurface?: "toss";
   /** 풀이 기준 한 줄. 웹 화면에서만 켠다(앱인토스에는 공개 기록 경로가 없다). */
   basisLine?: boolean;
   consultation: Consultation;
@@ -1431,6 +1436,7 @@ function LoveSecretResultPageContent({
           <LoveSecretConnectionCard myName={myName} partnerName={partnerName} topic={topic} generatedAt={generatedAt} />
         </header>
         {!expandForExport && <ResultSummaryHeader summary={resultSummary} basis={basisLine} />}
+        {!expandForExport && <ResultReadingTutorial guide="yeoni" paymentSurface={paymentSurface} />}
         {!expandForExport && <MasterKeyCut master="yeoni" locale={locale} />}
 
         {!ANSWER_FIRST_LAYOUT_V1 && consultation.sajuSummary?.myChart && (

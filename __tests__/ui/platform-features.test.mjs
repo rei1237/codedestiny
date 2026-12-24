@@ -40,6 +40,9 @@ const LEGACY = {
   moonriseCutscene: (context) => !context.isApp(),
   dailyCompanionEntry: (context) => context.isApp(),
   lockScreenFortune: (context) => context.isApp(),
+  // 새로 만든 안내(옮긴 분기가 아니라 처음부터 표를 읽는다): 결과 읽는 법은 웹·앱, 이용권 안내는 웹만.
+  resultReadingTutorial: () => true,
+  passPaymentTutorial: (context) => !context.isApp(),
 };
 
 test('호출부가 읽는 기능의 현재 값(web · android · ios · toss)', () => {
@@ -52,6 +55,8 @@ test('호출부가 읽는 기능의 현재 값(web · android · ios · toss)', 
     moonriseCutscene: [true, false, false, false],
     dailyCompanionEntry: [false, true, true, false],
     lockScreenFortune: [false, true, true, false],
+    resultReadingTutorial: [true, true, true, false],
+    passPaymentTutorial: [true, false, false, false],
   });
 });
 

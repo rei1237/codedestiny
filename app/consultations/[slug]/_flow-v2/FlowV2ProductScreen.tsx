@@ -33,6 +33,9 @@ import { buildResumeNextPath, LOGIN_RESUME_QUERY, saveLoginResumeDraft, takeLogi
 import LoginSheet from '@/app/components/auth/LoginSheet';
 import styles from './flow-v2.module.css';
 import ConsultationCardSpread, { type SpreadPick } from '../../ConsultationCardSpread';
+import TutorialWebtoon from '@/components/tutorial/TutorialWebtoon';
+import PassPaymentTutorial from '@/components/tutorial/PassPaymentTutorial';
+import { tutorialGuideFor } from '@/lib/tutorial/tutorial-webtoons.mjs';
 
 function lookup(source: unknown, key: string | null): string {
   if (!key) return '';
@@ -258,6 +261,8 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
         <li aria-live="polite"><span>{depthLabel} · {won(price)}{receipt && <small className={styles.receipt} data-flow-v2-receipt>{receipt}</small>}</span></li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
+      {/* 이용권·월정석 풀이는 가격 줄 아래 접힌 한 줄로만 둔다(자동으로는 한 번, 웹에서만). */}
+      <PassPaymentTutorial tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}/>
     </section>
 
     {/* 구매 인증 후기가 있을 때만 보인다(0건·불러오는 중·실패는 그리지 않음). */}
@@ -275,8 +280,11 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       </div>
     </section>}
 
+    {/* 입력 직전: 이 상담이 어떻게 진행되는지 담당 안내자가 접힌 한 줄로 알려 준다(자동으로는 한 번). */}
+    <TutorialWebtoon id="consultation-flow" guide={tutorialGuideFor(item)} tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}
+      hereHref={inputAtDestination ? '#flowv2-cta-note' : '#flowv2-input'}/>
     {inputAtDestination && <MasterInputGuide service={item.id} image={guide.image}/>}
-    {!inputAtDestination && <section className={styles.card} aria-label="상담 정보">
+    {!inputAtDestination && <section className={styles.card} id="flowv2-input" aria-label="상담 정보">
       <MasterInputGuide service={item.id} image={guide.image}/>
       {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>

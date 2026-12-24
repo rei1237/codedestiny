@@ -13,6 +13,7 @@ import PagedResultViewer, { usePagedViewerMode, type ResultViewerPage } from "@/
 import AiResultProse from "@/components/fortune/AiResultProse";
 import ActionPlanBlock from "@/components/fortune/ActionPlanBlock";
 import ResultSummaryHeader from "@/components/fortune/ResultSummaryHeader";
+import ResultReadingTutorial from "@/components/tutorial/ResultReadingTutorial";
 import { buildResultSummary } from "@/lib/consultation/result-summary.mjs";
 import { actionPlanLabels } from "@/lib/consultation/action-plan-labels";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
@@ -2008,6 +2009,7 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
           {result?.status === "completed" && !exportExpand && (
             <ResultSummaryHeader basis={paymentSurface !== "toss"} summary={buildResultSummary({ actionPlan: report?.actionPlan })} />
           )}
+          {result?.status === "completed" && !exportExpand && <ResultReadingTutorial guide="yun" paymentSurface={paymentSurface} />}
 
           {FLAGSHIP_CHAPTER_READER_ENABLED && paymentSurface !== "toss" && !exportExpand && (
             <ChapterReaderDock

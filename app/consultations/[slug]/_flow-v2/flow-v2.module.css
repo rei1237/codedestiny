@@ -166,3 +166,6 @@
 /* 영냥이 밤 표면 위 마스터 안내 말풍선: 공용 컴포넌트의 밝은 복숭아·라벤더 바탕이 섬처럼 뜨지 않게 한 단 올린 남색 + 금 실선으로 바꾼다(이 화면에서만). */
 .page[data-fv-master="yeongnyangi"] :global([data-master-guide]){--guide-color:var(--yn-gold);background:var(--yn-raised);border:1px solid var(--fv-hair);color:var(--yn-ivory)}
 .page[data-fv-master="yeongnyangi"] :global([data-master-guide] img){border-color:color-mix(in srgb,var(--yn-gold) 70%,transparent);background:var(--yn-surface)}
+/* 이용 안내 웹툰(접힌 한 줄)은 이 화면의 색 이름표를 그대로 쓴다. 카드 밖에서는 카드와 같은 간격, 카드 안에서는 여백 없이. */
+.page :global([data-tutorial-webtoon]){--tw-ink:var(--fv-ink);--tw-muted:var(--fv-muted);--tw-line:var(--fv-line);--tw-paper:var(--fv-soft);--tw-card:var(--fv-card);--tw-accent:var(--fv-accent);--tw-focus:var(--fv-accent);margin:0 0 16px}
+.page .card :global([data-tutorial-webtoon]){margin:0}

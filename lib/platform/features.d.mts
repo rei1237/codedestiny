@@ -5,6 +5,8 @@ export type PlatformFeature =
   | 'moonriseCutscene'
   | 'dailyCompanionEntry'
   | 'lockScreenFortune'
+  | 'resultReadingTutorial'
+  | 'passPaymentTutorial'
   | 'adsense'
   | 'kakaoSendToMe'
   | 'teaHouseFullPetals'

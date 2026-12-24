@@ -24,6 +24,7 @@
 .entryCopy > strong {font:var(--cd-fw-bold) var(--cd-fs-body)/1.45 var(--font-body, sans-serif);word-break:keep-all;}
 .entryDesc {font-size:var(--cd-fs-sm);line-height:1.55;color:var(--cd-text-muted);word-break:keep-all;}
 .tag {align-self:flex-start;margin-top:auto;padding:2px var(--cd-space-2);border-radius:var(--cd-r-sm);background:var(--cd-surface-quiet);color:var(--cd-accent);font-size:var(--cd-fs-caption);font-weight:var(--cd-fw-bold);}
+.tutorial {margin-top:var(--cd-space-4);}
 .more {display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--cd-space-4);margin:var(--cd-space-2) 0 0;font-size:var(--cd-fs-sm);color:var(--cd-text-muted);}
 .more a {color:var(--cd-accent) !important;font-weight:var(--cd-fw-medium);word-break:keep-all;}
 .next {margin-top:var(--cd-space-10);padding-top:var(--cd-space-5);border-top:1px solid var(--cd-line);}

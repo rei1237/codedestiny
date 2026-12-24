@@ -7,6 +7,7 @@ import {SERVICE_GUIDE_LABEL} from '@/lib/brand/service-guide-webtoon.mjs';
 import {STORY_EPISODES} from '@/lib/stories/vn';
 import copy from '@/public/i18n/ko/contentsHome.json';
 import ContentsContinue from './ContentsContinue';
+import TutorialWebtoon from '@/components/tutorial/TutorialWebtoon';
 import styles from './contents.module.css';
 
 // 달빛 이야기: 웹툰·라이트 노벨·음악으로 가는 진입을 한 화면에 모은다. 기존 경로와 기존 표지로 연결만 한다.
@@ -91,6 +92,7 @@ export default function ContentsHomePage() {
           <h2 id="contents-webtoon">{t.webtoonTitle}</h2>
           <p className={styles.groupLead}>{t.webtoonLead}</p>
           <EntryList items={WEBTOONS} />
+          <TutorialWebtoon id="service-tour" className={styles.tutorial} />
         </section>
 
         <section className={styles.group} aria-labelledby="contents-novel">
