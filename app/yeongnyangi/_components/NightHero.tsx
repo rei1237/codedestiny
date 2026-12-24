@@ -10,6 +10,7 @@ import {launchOffer,plannedPriceFor} from '@/lib/brand/launch-offer';
 import styles from './night-hero.module.css';
 import PetMascot from './PetMascot';
 import NightBloomMotion from './NightBloomMotion';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 const starter=products.find(product=>product.id==='saju_mackerel')!;
 const planned=plannedPriceFor(starter.fishId,starter.priceKRW);
@@ -22,6 +23,7 @@ const ARRIVAL_KEY='cd-draw-arrival';
 // [좁은 가로 %, 좁은 세로 %, 넓은 가로 %, 넓은 세로 %, 크기 px, 늦춤 ms, 옆 흐름 px] — 네 번째마다 둥근 별가루 알갱이.
 const ARRIVAL_STARS=[[6,16,54,14,14,0,-18],[15,44,54,50,11,40,14],[5,72,12,95,9,90,-10],[19,86,23,6,13,30,16],[88,12,87,11,14,60,-14],[95,40,95,33,10,20,18],[83,64,91,70,13,110,-12],[93,88,40,93,10,120,10]] as const;
 export default function NightHero(){
+ const imgAlt=useImageAlt();
  const [arrival,setArrival]=useState(0);
  useEffect(()=>{
   let flag:string|null=null;
@@ -71,7 +73,7 @@ export default function NightHero(){
    <TrustRecordLine variant="short" className={styles.trust}/>
   </div>
   <div className={styles.character}>
-   <PetMascot className={styles.cat} variant="landing" alt="달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이" sizes="(min-width: 900px) 420px, (max-width: 699px) 184px, 210px" onReact={()=>setGreeting(value=>(value+1)%greetings.length)}/>
+   <PetMascot className={styles.cat} variant="landing" alt={imgAlt('yeongnyangiWaitingStoryHat','달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이')} sizes="(min-width: 900px) 420px, (max-width: 699px) 184px, 210px" onReact={()=>setGreeting(value=>(value+1)%greetings.length)}/>
    <p key={greetings[greeting].id} aria-live="polite" suppressHydrationWarning data-cd-copy={`yn.greeting.${greetings[greeting].id}`} data-greeted={greeting ? true : undefined}>{greetings[greeting].line}</p>
   </div>
  </section>;

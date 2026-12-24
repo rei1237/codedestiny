@@ -5,6 +5,7 @@ import {trackEvent} from '@/lib/analytics';
 import {useBodyScrollLock} from '@/app/_lib/body-scroll-lock';
 import {attachMvCardMotion} from '@/lib/navigation/mv-card-motion.mjs';
 import styles from './heaven-light-cinema.module.css';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 // R2(codedestinyassets) 내용해시 키라 immutable 캐시다. 영상을 바꾸면 새 키로 올리고 여기만 고친다.
 // 원본은 HEAVEN LIGHT MV 무자막 마스터(1080p30)다. 가사는 영상에 굽지 않고 같은 출처의 WebVTT 트랙으로 얹는다.
@@ -39,6 +40,7 @@ type State='idle'|'loading'|'playing'|'error';
 type Source='card'|'chapter';
 
 export default function HeavenLightCinema(){
+ const imgAlt=useImageAlt();
  const deck=useRef<HTMLDivElement>(null);
  const card=useRef<HTMLElement>(null);
  const trigger=useRef<HTMLButtonElement>(null);
@@ -202,7 +204,7 @@ export default function HeavenLightCinema(){
     <picture className={styles.art}>
      <source type="image/avif" srcSet={`${ART}/heaven-light-card-360.avif 360w, ${ART}/heaven-light-card-600.avif 600w`} sizes={CARD_SIZES}/>
      {/* eslint-disable-next-line @next/next/no-img-element */}
-     <img src={`${ART}/heaven-light-card-360.webp`} srcSet={`${ART}/heaven-light-card-360.webp 360w, ${ART}/heaven-light-card-600.webp 600w`} sizes={CARD_SIZES} width={360} height={480} alt="비 오는 강가에서 흰 우산을 기울여 주는 은발의 네오와 연이. 물웅덩이에는 영냥이와 꽃돼지가 비친다." loading="lazy" decoding="async"/>
+     <img src={`${ART}/heaven-light-card-360.webp`} srcSet={`${ART}/heaven-light-card-360.webp 360w, ${ART}/heaven-light-card-600.webp 600w`} sizes={CARD_SIZES} width={360} height={480} alt={imgAlt('heavenLightCard','비 오는 강가에서 흰 우산을 기울여 주는 은발의 네오와 연이. 물웅덩이에는 영냥이와 꽃돼지가 비친다.')} loading="lazy" decoding="async"/>
     </picture>
     <div className={styles.copy}>
      <p className={styles.eyebrow}>DEST1NOVA 2집 · 뮤직비디오</p>

@@ -10,6 +10,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { PAYMENT_PIG_LOGO_URL } from "../components/common/PaymentPigVisual";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 const MOON_SHOP_MAIN_CLASS =
   "moon-shop relative min-h-[100dvh] overflow-hidden px-4 py-8 text-slate-100";
@@ -54,6 +55,7 @@ export function ShopPigImage({ className = "" }: { className?: string }) {
 }
 
 export function MoonlightShopHero() {
+  const imgAlt = useImageAlt();
   return (
     <header className="moon-shop-hero -mx-4 px-4 py-7 sm:mx-0 sm:rounded-[28px] sm:px-8 sm:py-8">
       <div className="moon-shop-stars" aria-hidden="true">
@@ -79,7 +81,7 @@ export function MoonlightShopHero() {
             src="/images/home/pass-duo-v2-480.webp"
             srcSet="/images/home/pass-duo-v2-480.webp 480w, /images/home/pass-duo-v2-960.webp 960w"
             sizes="(min-width: 640px) 208px, 224px"
-            alt="꿀단지 선반 앞에 나란히 앉은 꽃돼지 연이와 영냥이"
+            alt={imgAlt("yeoniYeongnyangiHoneyShelf", "꿀단지 선반 앞에 나란히 앉은 꽃돼지 연이와 영냥이")}
             width={960}
             height={960}
             loading="eager"

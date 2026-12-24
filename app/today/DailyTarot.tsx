@@ -10,6 +10,7 @@ import {trackEvent} from '@/lib/analytics';
 import {DAILY_MEANINGS,DAILY_POSITIONS,DAILY_TAROT_KEY,kstDay,newDailyReading,restoreDailyReading,pickDailyCard,revealDailyCard,sharedDailyCards,dailySpread} from '@/lib/tarot/daily-three.mjs';
 import styles from './daily-tarot.module.css';
 import PublicInsightCard from '@/components/fortune/PublicInsightCard';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 export interface DailyTarotCard {id:number;name:string;code:string;thumb:string;image:string;fallback:string}
 interface Reading {version:number;date:string;deck:number[];picks:number[];revealed:number}
@@ -45,6 +46,7 @@ type DailyTarotProps = {
  };
 };
 export default function DailyTarot({cards,tossOwner,webExtras}:DailyTarotProps) {
+ const imgAlt=useImageAlt();
  const storageKey=tossOwner?'toss:daily-three:'+tossOwner:DAILY_TAROT_KEY;
  const [reading,setReading]=useState<Reading|null>(null);
  const [today,setToday]=useState(''),[ready,setReady]=useState(false),[storageOk,setStorageOk]=useState(true);
@@ -251,7 +253,7 @@ export default function DailyTarot({cards,tossOwner,webExtras}:DailyTarotProps) 
     <p className={styles.note}>연이와 함께 · 운명 찻집 카드 · 하루 한 번</p>
     {!reading&&<button className={styles.primary} disabled={!ready} onClick={start}>오늘의 세 장 펼치기 <ArrowRight size={18}/></button>}
    </div>
-   <Image className={styles.heroArt} src="/images/today/yeoni-daily-tea.webp" width={1200} height={800} sizes="(max-width:600px) 100vw, 360px" alt="햇살이 드는 찻집에서 차와 세 장의 타로를 준비한 꽃돼지 연이" loading="lazy"/>
+   <Image className={styles.heroArt} src="/images/today/yeoni-daily-tea.webp" width={1200} height={800} sizes="(max-width:600px) 100vw, 360px" alt={imgAlt('yeoniDailyTeaTarot','햇살이 드는 찻집에서 차와 세 장의 타로를 준비한 꽃돼지 연이')} loading="lazy"/>
   </header>
   <div className={styles.tableIntro}><ol className={styles.positions} aria-label="세 장이 들려줄 이야기">{DAILY_POSITIONS.map((position,index)=><li key={position}><span>{index+1}</span>{position}</li>)}</ol><p className={styles.explanation}>운명의 찻집 카드로 마음과 흐름, 작은 실천을 읽어요. 사주·숙요·베다·수비학의 계산과는 별개인 타로의 상징 해석입니다.</p></div>
   {shared&&<div className={styles.shared}>

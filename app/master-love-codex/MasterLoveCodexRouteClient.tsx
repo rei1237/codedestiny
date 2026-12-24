@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import CodexArtwork from "@/src/features/master-love-codex/components/CodexArtwork";
 import { masterLoveCodexAssets } from "@/src/features/master-love-codex/data/assets";
 import styles from "@/src/features/master-love-codex/styles/codex.module.css";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 const MasterLoveCodexPage = dynamic(() => import("@/src/features/master-love-codex/MasterLoveCodexPage"), {
   ssr: false,
@@ -15,6 +16,7 @@ export default function MasterLoveCodexRouteClient() {
 }
 
 function MasterLoveCodexShell() {
+  const imgAlt = useImageAlt();
   return (
     <div className={styles.root} aria-busy="true">
       <div className={styles.loadingNav} aria-hidden="true" />
@@ -30,7 +32,7 @@ function MasterLoveCodexShell() {
         <figure className={styles.landingPortrait}>
           <CodexArtwork
             src={masterLoveCodexAssets.humanHero}
-            alt="달빛 아래 인연의 지도를 펼쳐 보는 서한비"
+            alt={imgAlt("seoHanbiLoveMap", "달빛 아래 인연의 지도를 펼쳐 보는 서한비")}
             width={1200}
             height={675}
             sizes="(max-width: 767px) 100vw, 600px"

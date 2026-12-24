@@ -12,11 +12,13 @@ import HatPrologue from './HatPrologue';
 import HatHouseEmblem from './HatHouseEmblem';
 import HatPersonality from './HatPersonality';
 import styles from './sorting-hat.module.css';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 export type HatMedia={
  save:(blob:Blob,fileName:string)=>Promise<void>;
  share:(houseId:HatResult['houseId'])=>Promise<void>;
 };
 export default function SortingHat({media}:{media?:HatMedia}={}){
+ const imgAlt=useImageAlt();
  const profiles=useProfiles();
  const [open,setOpen]=useState(Boolean(media)),[busy,setBusy]=useState(false),[result,setResult]=useState<HatResult|null>(null);
  const [story,setStory]=useState(false),[pending,setPending]=useState<HatResult|null>(null),[attempt,setAttempt]=useState(0);
@@ -53,7 +55,7 @@ export default function SortingHat({media}:{media?:HatMedia}={}){
  const house=result?hatHouses.find(h=>h.id===result.houseId):null;
  return <section ref={root} id="sorting-hat" className={styles.hat} aria-labelledby="hat-title" lang="ko">
   <div className={styles.invitation}>
-   <div className={styles.invitationArt}><Image src={hatImage('invitation')} width={1200} height={800} sizes="(max-width: 700px) 100vw, 50vw" alt="초승달 모자를 쓴 영냥이가 여섯 기숙사의 문 앞에서 배정을 기다리는 모습"/></div>
+   <div className={styles.invitationArt}><Image src={hatImage('invitation')} width={1200} height={800} sizes="(max-width: 700px) 100vw, 50vw" alt={imgAlt('sortingHatInvitation','초승달 모자를 쓴 영냥이가 여섯 기숙사의 문 앞에서 배정을 기다리는 모습')}/></div>
    <div className={styles.invitationCopy}><h2 id="hat-title">영냥이의 모자</h2><p className={styles.lead}>너의 자리는,<br/>어느 기숙사에 있을까?</p><p>“잠깐, 내 모자가 너한테 할 말이 있대.”<br/>타고난 기질과 마음의 결을 읽고,<br/>여섯 기숙사 중 너와 닮은 곳을 찾아줄게.</p>
     <button type="button" className={open?styles.secondary:styles.primary} aria-expanded={open} aria-controls="hat-chamber" onClick={()=>setOpen(v=>!v)}>{open?'배정실 접기':'내 기숙사 알아보기'}<ArrowRight size={18} aria-hidden="true"/></button><p className={styles.note}>로그인 후 무료 · 멸치 차감 없이 이용해요</p>
    </div>

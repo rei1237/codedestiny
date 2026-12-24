@@ -12,10 +12,12 @@ import { selectedBirthProfileSeed } from '@/app/_lib/ai-prefill-seed';
 import { useProfiles, profileKey } from '@/app/yeongnyangi/_lib/use-profiles';
 import { activationApi, ActivationApiError, type CampusState } from './activation-api';
 import styles from './SnuWelcome.module.css';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 const ProfileForm = dynamic(() => import('@/app/yeongnyangi/_components/ProfileForm'), { loading: () => <p role="status">프로필 입력을 준비하고 있어요.</p> });
 
 export default function SnuWelcome() {
+  const imgAlt = useImageAlt();
   const { userKey } = useUserAccess();
   const revision = useRef(0);
   const actionPanel = useRef<HTMLElement>(null), focusNextStep = useRef(false);
@@ -79,7 +81,7 @@ export default function SnuWelcome() {
       <header className={styles.hero}>
         <h1>연이가 준비한<br/>사주 선물</h1>
         <p>내 프로필에 사주 콘텐츠를 등록해 보세요. <br/>나의 기질과 앞으로의 흐름을 함께 읽어보세요.</p>
-        <Image className={styles.heroArt} src="/assets/service-intro/yeoni-gift-352.webp" width={176} height={198} priority alt="사주 선물을 준비한 꽃돼지 연이"/>
+        <Image className={styles.heroArt} src="/assets/service-intro/yeoni-gift-352.webp" width={176} height={198} priority alt={imgAlt('yeoniSajuGift', '사주 선물을 준비한 꽃돼지 연이')}/>
       </header>
 
       <ol className={styles.progress} aria-label="선물 받는 순서">
