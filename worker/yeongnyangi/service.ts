@@ -464,13 +464,14 @@ async function reviewTunaChapter(env:Record<string,unknown>,row:any,requestId:st
     const body:any=deliverChapter(raw,input);
     if(natalFacts)assertSajuPillarClaims(body,natalFacts);
     const after=auditTunaChapter(body,input);
-    if(after.length>=issues.length||deliveredCharacterCount(body)<deliveredCharacterCount(draft)*0.9){log('kept-draft',{after});return undefined;}
+    if(after.length>=issues.length||deliveredCharacterCount(body)<deliveredCharacterCount(draft)*0.9){log('kept-draft',{after});return {kept:true as const};}
     log('rewritten',{after});
     return {raw,body:{...body,selfReview:'rewritten'},receipt:reviewer.receipt};
   } catch(error:any) {
     if(error instanceof FortuneError&&error.code==='LLM_CONTENT_BLOCKED')throw error;
     log('failed',{error:String(error?.code||error?.message||'unknown').slice(0,80)});
-    return undefined;
+    // The call was made, so it counts against the review budget like a kept draft.
+    return {kept:true as const};
   }
 }
 
@@ -692,7 +693,8 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
       }
       if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);
-        if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}
+        if(reviewed&&'kept' in reviewed)result={...result,selfReview:'kept'};
+        else if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}
       }
       // 2-7: the question chapter keeps 3 follow-up suggestions (the model's valid ones, then prepared lines). Never fails the chapter.
       if(input.followUpSuggest){
