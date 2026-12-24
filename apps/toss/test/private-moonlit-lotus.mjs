@@ -7,7 +7,7 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{
   const url=new URL(r.url());
-  if((url.pathname.startsWith('/__lotus-art/')||url.pathname.startsWith('/images/story-comics/moonlit/'))&&r.status()>=400)missing.push(r.url());
+  if((url.pathname.startsWith('/__lotus-art/'))&&r.status()>=400)missing.push(r.url());
   if(url.pathname==='/__room-art/sound.wav'&&r.ok())sounds.add(url.searchParams.get('lotus'));
  });
  const button=name=>page.getByRole('button',{name,exact:true});
@@ -95,8 +95,8 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
   await extra('인증샷 꾸미기');
   const dialog=page.getByRole('dialog');await dialog.waitFor();await dialog.locator('canvas').waitFor();
   if(privateAccounts){await button('PNG로 저장하기').click();await page.waitForFunction(()=>Number(JSON.parse(sessionStorage.getItem('private-lotus-save'))?.width)>0);}
-  await button('사진 꾸미기 닫기').click();await extra('이용 방법');await page.getByRole('link',{name:/연이가 쉬어가는 이야기/}).click();
-  const cuts=page.locator('[data-reading-comic="moonlit"] figure img');await cuts.first().waitFor();assert.equal(await cuts.count(),4);
+  await button('사진 꾸미기 닫기').click();await extra('이용 방법');await page.getByRole('link',{name:/연이가 쉬어 가는 15컷 이야기/}).click();
+  const cuts=page.locator('main figure[id^="cut-"] img');await cuts.first().waitFor();assert.equal(await cuts.count(),15);
   for(const cut of await cuts.all()){await cut.scrollIntoViewIfNeeded();await cut.evaluate(img=>img.decode());}
   if(privateAccounts){
    await signIn();await enter();await feature('records');await empty();
@@ -109,7 +109,7 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
   assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
   for(const effect of ['windchime','ignite','mokugyo','lantern','bell'])assert.ok(sounds.has(effect),'ritual sound '+effect);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('consultations')||'{}').orders?.length||0),0);
-  console.log('Moonlit Lotus',privateAccounts?'private A/B unlink and local PNG':'offline guest','courtyard and beads, 6 ritual steps, 3 scenes × 5 views, 15 companions, lantern reopen, 4 story cuts, 0 orders');
+  console.log('Moonlit Lotus',privateAccounts?'private A/B unlink and local PNG':'offline guest','courtyard and beads, 6 ritual steps, 3 scenes × 5 views, 15 companions, lantern reopen, 15 story cuts, 0 orders');
  }catch(error){console.error('Moonlit',page.url(),errors,missing,(await page.locator('body').innerText()).slice(-1100));throw error;}
  finally{await page.close();}
 }
