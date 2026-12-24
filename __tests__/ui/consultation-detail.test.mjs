@@ -167,6 +167,14 @@ test('product guides carry only public examples and matching topics, leaving che
  const mod={exports:{}};
  new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
  const {productGuide,FLOW_V2_EPISODES,previewCutNumbers}=mod.exports;
+ // 가격 옆 숫자의 원본. fusion-followup.js 는 DB·모델을 불러오므로 import 하지 않고 상수 줄만 읽는다.
+ const {LOVE_SECRET_AI_GROUPS}=await import('../../worker/lib/love-secret-ai-prompt.js');
+ const {MASTER_LOVE_CODEX_CHAPTERS}=await import('../../worker/lib/master-love-codex-prompt.mjs');
+ const {TEA_FOLLOW_UP_LIMIT}=await import('../../worker/lib/fortune-tea-follow-up-contract.js');
+ const {NEO_REFINEMENT_LIMIT}=await import('../../worker/lib/neo-refinement-contract.js');
+ const fusionLimit=Number(readFileSync('worker/lib/fusion-followup.js','utf8').match(/FUSION_FOLLOWUP_LIMIT = (\d+);/)?.[1]);
+ const facts={'love-now':{chapters:LOVE_SECRET_AI_GROUPS.reduce((n,group)=>n+group.sections.length,0)},'love-pattern':{chapters:MASTER_LOVE_CODEX_CHAPTERS.length},
+  'tarot-three':{followUps:TEA_FOLLOW_UP_LIMIT},'six-arts-fusion':{followUps:fusionLimit},'neo-direct-strategy':{checkIns:NEO_REFINEMENT_LIMIT}};
  const {resolveReviewProductByFeatureKey}=await import('../../worker/lib/review-product-catalog.js');
  const {items}=JSON.parse(readFileSync('lib/marketing/feature-visual-details.generated.json','utf8'));
  const coverOwners=new Map();
@@ -176,7 +184,11 @@ test('product guides carry only public examples and matching topics, leaving che
   const digest=createHash('sha256').update(readFileSync('public'+guide.image)).digest('hex');
   assert.ok(!coverOwners.has(digest),item.id+' shares a cover with '+coverOwners.get(digest));
   coverOwners.set(digest,item.id);
-  assert.ok(Object.keys(guide).every(k=>['image','imageSrcSet','topics','sample','episode','reviewProductId'].includes(k)),item.id);
+  assert.ok(Object.keys(guide).every(k=>['image','imageSrcSet','topics','sample','episode','reviewProductId','facts'].includes(k)),item.id);
+  // 받는 것 숫자는 워커 정의와 같아야 하고, 장 수는 작성된 상세 목차와도 같아야 한다(어긋나면 받지 못할 것을 약속한다).
+  assert.deepEqual(guide.facts,facts[item.id],item.id+' facts');
+  const outline=Object.values(items).flatMap(entry=>entry.crafted||[]).find(card=>card.featureKey===item.legacy.productId);
+  if(guide.facts?.chapters)assert.equal(outline?.chapters?.length,guide.facts.chapters,item.id+' written outline');
   for(const row of (guide.imageSrcSet||'').split(',').filter(Boolean)){const [src,w]=row.trim().split(' ');assert.ok(existsSync('public'+src)&&/^\d+w$/.test(w),item.id+' srcset '+row);}
   // 후기 상품은 워커 판정과 같아야 한다(값으로 둔 표가 어긋나면 다른 상품 후기를 보여 준다).
   assert.equal(guide.reviewProductId,resolveReviewProductByFeatureKey(item.legacy.productId)?.productId,item.id+' review product');

@@ -31,6 +31,14 @@ export const FLOW_V2_COPY = {
     'baby-naming': '이름을 받을 사람(아기·본인·가족)의 프로필을 입력하거나 저장한 프로필에서 골라 주세요',
     'year-caution': '흑월 상담은 태어난 시각과 성별이 있어야 열두 달을 볼 수 있어요',
   } as Record<string, string>,
+  // 만든 사람 블록. 권위 문구 본문은 정본(lib/marketing/trust-record.mjs)을 TrustRecordLine 이 그린다. 여기엔 이름표와 소개 링크만 둔다.
+  makerTitle: '만든 사람',
+  makerAbout: '제작자 소개',
+  makerAboutHref: '/about/#author',
+  // 가격 옆 받는 것({count} 는 product-guide.ts FLOW_V2_FACTS 의 숫자).
+  factLines: {
+    chapters: '목차 {count}장', followUps: '추가 질문 {count}회 포함', checkIns: '현실 점검 질문 {count}회 포함',
+  },
   baseLabel: '기본 풀이',
   recordsLine: '완료된 결과는 내 기록에 남고, 다시 열어도 추가 결제가 없어요',
   recordsLineYeongnyangi: '완료된 결과는 영냥이 보관함에 남고, 다시 열어도 추가 결제가 없어요',

@@ -14,6 +14,8 @@ export type ProductGuide = {
   episode?: { id: string; title: string; cuts: WebtoonCut[] };
   /** 구매 인증 후기를 불러올 후기 카탈로그 상품 id(worker/lib/review-product-catalog.js). */
   reviewProductId?: string;
+  /** 가격 옆에 적는 받는 것(장 수·가격에 포함된 횟수). FLOW_V2_FACTS 에 있는 상품만 가진다. */
+  facts?: { chapters?: number; followUps?: number; checkIns?: number };
 };
 
 type Detail = {
@@ -41,6 +43,13 @@ export const FLOW_V2_REVIEW_PRODUCTS: Record<string, string> = {
   'tarot-three': 'fortune-tea-house', 'love-now': 'love-coach', 'love-pattern': 'master-love-codex',
   'compatibility': 'love-coach', 'life-golden-map': 'life-book', 'year-caution': 'heukwol',
   'six-arts-fusion': 'fusion-fortune', 'neo-direct-strategy': 'neo-operation-room', 'baby-naming': 'naming',
+};
+
+// 가격 옆에 적는 받는 것. 워커 정의로 확인되는 숫자만 값으로 둔다(같은 테스트가 워커 원본·작성된 상세 목차와 대조한다).
+// 장 수를 대조할 워커 값이 없거나 어긋나는 상품(인생의 책·네오·신년·타로)은 장 수를 적지 않는다. 분량(글자 수)은 약속하지 않는다.
+export const FLOW_V2_FACTS: Record<string, NonNullable<ProductGuide['facts']>> = {
+  'love-now': { chapters: 30 }, 'love-pattern': { chapters: 20 },
+  'tarot-three': { followUps: 1 }, 'six-arts-fusion': { followUps: 3 }, 'neo-direct-strategy': { checkIns: 2 },
 };
 
 /** 미리 볼 컷 번호(1부터). 첫 컷·마지막 컷·받는 것 컷을 두고, 모자라면 가장 긴 빈틈의 가운데를 채운다. */
@@ -78,7 +87,8 @@ function srcSetOf(small: string | undefined, variants: { src: string; width: num
 
 // 공개 예시에서 선택한 상품의 일부만 전달한다. 금액, 권한과 입력은 기존 카탈로그가 맡는다.
 export function productGuide(item: CatalogItem): ProductGuide {
-  const extras = { episode: episodePreview(FLOW_V2_EPISODES[item.id]), reviewProductId: FLOW_V2_REVIEW_PRODUCTS[item.id] };
+  const extras = { episode: episodePreview(FLOW_V2_EPISODES[item.id]), reviewProductId: FLOW_V2_REVIEW_PRODUCTS[item.id],
+    facts: FLOW_V2_FACTS[item.id] };
   return Object.fromEntries(Object.entries({ ...baseGuide(item), ...extras }).filter(([, value]) => value !== undefined)) as ProductGuide;
 }
 
