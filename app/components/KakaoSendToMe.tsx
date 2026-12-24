@@ -3,7 +3,7 @@
 // 누를 때만 동작한다(자동 발송·타인 전송·광고 없음). 메시지에는 서비스 이름과 버튼만 실리고,
 // 질문·본문·주문번호는 실리지 않는다. 서버 스위치(KAKAO_MEMO_SEND)가 꺼져 있으면 아무것도 그리지 않는다.
 import { useEffect, useId, useRef, useState } from 'react';
-import { authFetch } from '../_lib/auth-client';
+import { authFetch, isMobileAppRuntime } from '../_lib/auth-client';
 import { getApiBaseUrl } from '../_lib/api-config';
 import { useAuthStore } from '../_lib/auth-store';
 import styles from './kakao-send-to-me.module.css';
@@ -46,7 +46,8 @@ export function useKakaoMemo(enabled: boolean) {
     window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
   }, [owner]);
   useEffect(() => {
-    if (!owner) { setState(null); return; }
+    // OAuth starts with a browser navigation. Native bearer sessions have no web cookie.
+    if (!owner || isMobileAppRuntime()) { setState(null); return; }
     let cancelled = false;
     authFetch('/api/kakao-delivery/status', { cache: 'no-store' }, { retryOn401: false })
       .then(response => response.ok ? response.json() : null)

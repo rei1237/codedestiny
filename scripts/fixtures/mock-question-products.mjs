@@ -18,8 +18,6 @@ export function mockQuestionProducts() {
       `,
     },
     bundle: true, write: false, platform: 'node', format: 'esm',
-  }).then(async ({ outputFiles }) => {
-    const module = await import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64'));
-    return module;
-  });
+  }).then(({ outputFiles }) =>
+    import('data:text/javascript;base64,' + Buffer.from(outputFiles[0].contents).toString('base64')));
 }

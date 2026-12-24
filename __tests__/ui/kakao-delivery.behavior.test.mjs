@@ -21,7 +21,7 @@ const { outputFiles } = await build({
   plugins: [{ name: 'local-fixtures', setup(b) {
     const mocks = {
       'auth-store': 'export const useAuthStore = () => fixture.auth, getAuthState = useAuthStore, refreshAuth = async () => {}',
-      'auth-client': 'export const authFetch = (...args) => fixture.fetch(...args)',
+      'auth-client': 'export const authFetch = (...args) => fixture.fetch(...args), isMobileAppRuntime = () => fixture.native === true',
       'api-config': 'export const getApiBaseUrl = () => ""',
       'navigation': 'export const useSearchParams = () => new URLSearchParams(window.location.search)',
       'RecordFrame': 'export default ({children}) => children; export const recordButton = "button"',
@@ -53,8 +53,8 @@ function setup(t, search) {
       return { ok: true, json: async () => reply };
     },
   };
-  const module = { exports: {} };
-  new Function('module', 'require', 'window', 'sessionStorage', 'fixture', outputFiles[0].text)(module, require, fake, dom.window.sessionStorage, fixture);
+  const compiledModule = { exports: {} };
+  new Function('module', 'require', 'window', 'sessionStorage', 'fixture', outputFiles[0].text)(compiledModule, require, fake, dom.window.sessionStorage, fixture);
   t.after(async () => {
     await act(() => root.unmount());
     dom.window.close();
@@ -62,8 +62,16 @@ function setup(t, search) {
     delete globalThis.document;
     delete globalThis.IS_REACT_ACT_ENVIRONMENT;
   });
-  return { calls, jumps, fixture, fake, render: name => act(async () => root.render(React.createElement(module.exports[name]))) };
+  return { calls, jumps, fixture, fake, render: name => act(async () => root.render(React.createElement(compiledModule.exports[name]))) };
 }
+
+test('웹 인증 쿠키가 없는 앱에서는 카카오 발송을 시작하지 않는다', async t => {
+  const { render, calls, fixture } = setup(t, '');
+  fixture.native = true;
+  await render('Shelf');
+  assert.equal(calls.length, 0);
+  assert.doesNotMatch(document.body.textContent, /카카오톡으로 받기/);
+});
 
 test('두 결과가 상태를 한 번만 조회하고 선택한 전용 리더 한 건만 동의 후 보낸다', async t => {
   const { render, calls, jumps } = setup(t, '?kakaoSend=cancelled&private=secret');
