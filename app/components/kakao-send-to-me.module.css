@@ -1,16 +1,27 @@
-.root { display: grid; gap: 12px; max-width: 72ch; margin: 16px auto 0; font-size: 1rem; line-height: 1.6; }
-.toggle, .send { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; }
-.toggle { justify-self: start; border: 1px solid currentColor; background: transparent; color: inherit; }
+.root { display: grid; gap: 12px; max-width: 72ch; margin: 16px auto 0; font-size: 1rem; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.toggle, .send { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; font: inherit; font-weight: 700; letter-spacing: -.01em; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
+.toggle { justify-self: start; padding: 6px 16px 6px 6px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 999px; background: color-mix(in srgb, currentColor 4%, transparent); color: inherit; }
+.toggle:hover { border-color: color-mix(in srgb, currentColor 32%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); }
+.badge { display: inline-grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 50%; background: #fee500; color: #191919; }
+.mark { width: 20px; height: 20px; flex: none; }
+.chevron { width: 8px; height: 8px; margin: -4px 2px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .72; transform: rotate(45deg); transition: transform .16s ease; }
+.toggle[aria-expanded="true"] .chevron { margin-top: 4px; transform: rotate(-135deg); }
 .reader { max-width: min(100%, 32rem); margin: 0 auto 24px; text-align: start; overflow-wrap: anywhere; }
 .reader .toggle { justify-self: center; }
 @media print { .reader { display: none; } }
-.send { border: 1px solid #191919; background: #fee500; color: #191919; }
-.send:disabled { opacity: .7; cursor: default; }
+.send { width: 100%; padding: 12px 20px; border: 0; border-radius: 14px; background: #fee500; color: #191919; box-shadow: 0 1px 0 rgba(25, 25, 25, .08); }
+.send:hover:not(:disabled) { background: #f7dc00; }
+.send:active:not(:disabled) { transform: translateY(1px); }
+.send:disabled { opacity: .65; cursor: default; }
 .toggle:focus-visible, .send:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.panel { display: grid; gap: 12px; padding: 16px; border: 1px solid currentColor; border-radius: 12px; }
+.panel { display: grid; gap: 14px; padding: 20px; border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 18px; background: color-mix(in srgb, currentColor 3%, transparent); }
 .panel p { margin: 0; }
-.card { display: grid; gap: 8px; max-width: 280px; padding: 14px; border-radius: 12px; background: #fff; color: #191919; border: 1px solid #d9d9d9; }
-.card span { display: block; padding: 8px; border-radius: 8px; background: #f1f1f1; text-align: center; font-weight: 600; }
-.small { font-size: 1rem; opacity: .9; }
-.notice { max-width: 72ch; margin: 12px auto 0; font-size: 1rem; font-weight: 600; }
-@media (max-width: 360px) { .toggle, .send { width: 100%; } }
+.lead { font-weight: 600; }
+.card { display: grid; gap: 10px; max-width: 260px; padding: 14px; border-radius: 4px 16px 16px 16px; background: #fff; color: #191919; box-shadow: 0 6px 18px rgba(25, 25, 25, .08), 0 0 0 1px rgba(25, 25, 25, .06); }
+.card em { font-size: .75rem; font-style: normal; font-weight: 600; letter-spacing: .04em; color: #5f5f5f; }
+.card strong { font-size: .9375rem; }
+.card span { display: block; padding: 9px; border-radius: 8px; background: #f2f3f5; text-align: center; font-size: .875rem; font-weight: 600; }
+.small { font-size: .9375rem; opacity: .82; }
+.notice { max-width: 72ch; margin: 12px auto 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); font-size: 1rem; font-weight: 600; }
+@media (max-width: 360px) { .toggle { width: 100%; justify-content: flex-start; } .chevron { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .toggle, .send, .chevron { transition: none; } }

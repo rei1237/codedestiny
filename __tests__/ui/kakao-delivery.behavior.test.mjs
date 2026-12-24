@@ -102,6 +102,19 @@ for (const source of ['tea', 'neo', 'fusion', 'codex']) {
   });
 }
 
+test('카카오로 가입하지 않은 계정도 안내를 보고 나에게 보내기를 시작한다', async t => {
+  const { render, calls, jumps, fixture } = setup(t, '');
+  const base = fixture.fetch;
+  fixture.fetch = async (path, init) => path.endsWith('status')
+    ? (calls.push([path, init]), { ok: true, json: async () => ({ memo: true, kakaoLinked: false }) }) : base(path, init);
+  await render('ReaderActions', { source: 'tea', id: 'saved', allowKakaoMemo: true });
+  await act(async () => document.querySelector('nav + section button').click());
+  assert.match(document.querySelector('section div').textContent, /카카오로 가입하지 않았어도 받을 수 있어요/);
+  await act(async () => document.querySelector('section div button').click());
+  assert.deepEqual(JSON.parse(calls[1][1].body), { source: 'tea', id: 'saved', sendToMe: true });
+  assert.match(jumps[0], /mode=talk-memo/);
+});
+
 test('웹 인증 쿠키가 없는 앱에서는 카카오 발송을 시작하지 않는다', async t => {
   const { render, calls, fixture } = setup(t, '');
   fixture.native = true;
