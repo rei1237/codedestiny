@@ -9,6 +9,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import ReviewProof from '@/app/components/ReviewProof';
 import CutReader from '@/app/components/webtoon/CutReader';
+import TrustRecordLine from '@/app/components/conversion/TrustRecordLine';
 import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
 import type { ProductGuide } from './product-guide';
 import koCatalog from '@/public/i18n/ko/catalog.json';
@@ -32,6 +33,9 @@ import { buildResumeNextPath, LOGIN_RESUME_QUERY, saveLoginResumeDraft, takeLogi
 import LoginSheet from '@/app/components/auth/LoginSheet';
 import styles from './flow-v2.module.css';
 import ConsultationCardSpread, { type SpreadPick } from '../../ConsultationCardSpread';
+import TutorialWebtoon from '@/components/tutorial/TutorialWebtoon';
+import PassPaymentTutorial from '@/components/tutorial/PassPaymentTutorial';
+import { tutorialGuideFor } from '@/lib/tutorial/tutorial-webtoons.mjs';
 
 function lookup(source: unknown, key: string | null): string {
   if (!key) return '';
@@ -50,6 +54,12 @@ function useCatalogT() {
 }
 
 const won = (amount: number) => `${amount.toLocaleString('ko-KR')}원`;
+
+/** 가격 옆 받는 것 한 줄. 값이 있는 항목만 잇는다(없으면 빈 문자열). */
+function receiptOf(facts: ProductGuide['facts']) {
+  return (Object.keys(C.factLines) as (keyof typeof C.factLines)[]).filter(key => facts?.[key])
+    .map(key => C.factLines[key].replace('{count}', String(facts![key]))).join(' · ');
+}
 
 function priceOf(item: CatalogItem, depth: CatalogDepth) {
   return resolveDisplayPrice(item, { channel: 'web', depth }).amountKRW ?? (depth === 'deep' && item.deep ? item.deep.price : item.price);
@@ -145,6 +155,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
   const examples = FLOW_V2_QUESTION_EXAMPLES[item.id] || [];
   const themes = (exploreTopics as Record<string, string[]>)[item.id] || [];
   const depthLabel = depth === 'deep' && item.deep ? t(item.deep.labelKey) : C.baseLabel;
+  const receipt = receiptOf(guide.facts);
   const teaCup = needsTeaCup(item, depth);
   const cupId = teaCupId(draft.cupId);
   const blocked = teaCup && !cupId ? C.ctaNeedTeaCup : '';
@@ -214,6 +225,12 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       </ul>}
     </header>
 
+    {/* 만든 사람: 정본 한 줄(lib/marketing/trust-record.mjs)에 근거 글과 제작자 소개 링크를 붙인다. 이 화면에는 여기 한 번만 둔다. */}
+    <aside className={styles.maker} aria-label={C.makerTitle} data-flow-v2-maker>
+      <p className={styles.makerHead}><span>{C.makerTitle}</span><a href={C.makerAboutHref}>{C.makerAbout}</a></p>
+      <TrustRecordLine variant="short"/>
+    </aside>
+
     {/* 상세 순서(stage 4 E): 첫 장면 → 소개 웹툰 → 결과 예시 → 받는 것·진행 → 구매 인증 후기 → 깊이·입력·결제(그대로). */}
     {guide.episode && <section className={styles.story} aria-labelledby="flowv2-story" data-flow-v2-episode={guide.episode.id}>
       <div className={styles.storyHead}>
@@ -241,9 +258,11 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       </> : <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>}
       <ul className={styles.summary}>
         <li>{inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
-        <li aria-live="polite">{depthLabel} · {won(price)}</li>
+        <li aria-live="polite"><span>{depthLabel} · {won(price)}{receipt && <small className={styles.receipt} data-flow-v2-receipt>{receipt}</small>}</span></li>
         <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
       </ul>
+      {/* 이용권·월정석 풀이는 가격 줄 아래 접힌 한 줄로만 둔다(자동으로는 한 번, 웹에서만). */}
+      <PassPaymentTutorial tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}/>
     </section>
 
     {/* 구매 인증 후기가 있을 때만 보인다(0건·불러오는 중·실패는 그리지 않음). */}
@@ -261,8 +280,11 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       </div>
     </section>}
 
+    {/* 입력 직전: 이 상담이 어떻게 진행되는지 담당 안내자가 접힌 한 줄로 알려 준다(자동으로는 한 번). */}
+    <TutorialWebtoon id="consultation-flow" guide={tutorialGuideFor(item)} tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}
+      hereHref={inputAtDestination ? '#flowv2-cta-note' : '#flowv2-input'}/>
     {inputAtDestination && <MasterInputGuide service={item.id} image={guide.image}/>}
-    {!inputAtDestination && <section className={styles.card} aria-label="상담 정보">
+    {!inputAtDestination && <section className={styles.card} id="flowv2-input" aria-label="상담 정보">
       <MasterInputGuide service={item.id} image={guide.image}/>
       {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>

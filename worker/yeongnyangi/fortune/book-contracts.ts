@@ -26,7 +26,7 @@ export interface ChapterSpec {
   /** Deterministic cross-system tables resolved at generation into domainRules.lifeAccuracy. */
   crossFactSelectors?: string[];
   /** 2026-12-03 질문 계층 계약(question-tier.ts). 새 준비 때 플래그가 켜진 주문만 갖는다. */
-  questionTier?: {version:string;asOf:string;tier:string;layer:string};
+  questionTier?: {version:string;asOf:string;tier:string;layer:string;monthRows?:'chosen'};
   /** 이 장이 맡은 kind별 필수 기본 장(base-chapters.ts) id. */
   baseChapters?: string[];
   /** 2026-12-18 QUESTION_BRANCHES_VERSION (life-consultation-contract.ts): 새 단일 체계 질문 주문의 장만 갖는다. 저장된 옛 manifest 에는 없다. */
@@ -82,7 +82,7 @@ export interface ChapterBody {
   // Server-set when a chapter shorter than the delivery floor was delivered rather than held (D8).
   shortDelivery?: boolean;
   // Server-set when the tuna self-review rewrote the chapter once (tuna-quality.ts); never shown to readers.
-  selfReview?: 'rewritten'|'kept';
+  selfReview?: 'rewritten'|'kept'|'deduped';
   title?: string;
   questionAnswers?: { questionId: string; answer: string; reason: string; timing: string; action: string; review?: string; mode?: 'normal' | 'limited' | 'care' }[];
   // palaces: 자미 궁 강조용 선택 필드(fortune/ziwei/block-palaces.ts). 옛 결과에는 없다.

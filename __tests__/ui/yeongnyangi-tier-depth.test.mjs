@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {readFileSync} from 'node:fs';
-const bundle=await build({stdin:{contents:`export {products} from './worker/yeongnyangi/payments/catalog';export {consultationManifest,consultationKinds} from './worker/yeongnyangi/fortune/consultation-kinds';export {conciseReadingManifest} from './worker/yeongnyangi/fortune/concise-reading';export {conciseReadingPrompt} from './worker/yeongnyangi/fortune/concise-reading-prompt';export {productOffers} from './app/yeongnyangi/_lib/product-offers';export {readingDepthCopy,readingTierDepth} from './app/yeongnyangi/_lib/reading-depth-copy';export {readingLocales} from './worker/yeongnyangi/fortune/reading-locale';export {questionManifest,FOLLOWUP_LIMITS,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';export {tunaChapterModel,auditTunaChapter,TUNA_QUALITY_POLICY,TUNA_DEFAULT_MODEL,TUNA_REASONING_MODEL,tunaReasoningTask,tunaRewritesUsed} from './worker/yeongnyangi/fortune/tuna-quality';export {tunaBookCostRatio,V7_COST} from './worker/yeongnyangi/fortune/reading-v7-cost';export {tierComparison} from './app/yeongnyangi/_lib/reading-depth-copy';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false});
+const bundle=await build({stdin:{contents:`export {products} from './worker/yeongnyangi/payments/catalog';export {consultationManifest,consultationKinds} from './worker/yeongnyangi/fortune/consultation-kinds';export {conciseReadingManifest} from './worker/yeongnyangi/fortune/concise-reading';export {conciseReadingPrompt} from './worker/yeongnyangi/fortune/concise-reading-prompt';export {productOffers} from './app/yeongnyangi/_lib/product-offers';export {readingDepthCopy,readingTierDepth} from './app/yeongnyangi/_lib/reading-depth-copy';export {readingLocales} from './worker/yeongnyangi/fortune/reading-locale';export {questionManifest,FOLLOWUP_LIMITS,QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';export {tunaChapterModel,auditTunaChapter,TUNA_QUALITY_POLICY,TUNA_DEFAULT_MODEL,TUNA_REASONING_MODEL,tunaReasoningTask,tunaRewritesUsed,dedupeTunaSentences} from './worker/yeongnyangi/fortune/tuna-quality';export {tunaBookCostRatio,V7_COST} from './worker/yeongnyangi/fortune/reading-v7-cost';export {tierComparison} from './app/yeongnyangi/_lib/reading-depth-copy';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,format:'esm',platform:'node',write:false});
 const m=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 test('public product comparisons use the same default consultation chapters as preparation',()=>{
  for(const [domain,offers] of Object.entries(m.productOffers))for(const offer of offers){
@@ -69,4 +69,20 @@ test('tuna self-review flags missing citations, question links, repeats and gene
  const weak={summary:'올해는 차분하게 흐름을 지켜보는 편이 좋겠습니다.',analysis:['누구에게나 기회는 오니 긍정적인 마음가짐을 유지하면 좋겠습니다.','누구에게나 기회는 오니 긍정적인 마음가짐을 유지하면 좋겠습니다.']};
  assert.deepEqual(m.auditTunaChapter(weak,{chapter,analysis}),['TUNA_FEW_CITATIONS','TUNA_NO_QUESTION_LINK','TUNA_DUPLICATE_SENTENCE','TUNA_GENERIC_SENTENCE']);
  assert.deepEqual(m.auditTunaChapter(clean,{chapter,analysis,previous:[clean]}),['TUNA_DUPLICATE_SENTENCE']);
+});
+
+test('a repeated tuna sentence is dropped without a rewrite call, and an emptied block falls back to the review (2026-12-25)',()=>{
+ const one='연이가 보기에 이번 선택은 계산된 대운의 흐름과 정확히 맞물려 있어요.';
+ const two='그래서 올해 안에 작은 실험부터 시작해 보고 결과를 기록해 두면 좋아요.';
+ const three='상대와 나눌 대화는 결론보다 확인할 질문으로 열어 두는 편이 맞아요.';
+ const previous=[{summary:one,blocks:[{paragraphs:['앞 장은 다른 이야기를 충분히 길게 풀어서 썼어요. 이 문장은 겹치지 않아요.']}]}];
+ const draft={summary:'이 장은 질문의 대화 방식을 다루며 새 근거부터 꺼내 볼게요.',blocks:[{heading:'A',paragraphs:[one+' '+two,two+'\n'+three]}],advice:'오늘 저녁에 질문 세 개를 적어 두는 것부터 해 보세요.'};
+ const out=m.dedupeTunaSentences(draft,{previous});
+ assert.deepEqual(out.blocks[0].paragraphs,[two,three]);
+ assert.equal(out.blocks[0].heading,'A');
+ assert.equal(out.summary,draft.summary);
+ assert.equal(m.dedupeTunaSentences({summary:draft.summary,blocks:[{paragraphs:[three]}]},{previous}),null,'nothing repeated');
+ assert.equal(m.dedupeTunaSentences({summary:draft.summary,blocks:[{paragraphs:[three]}],advice:three},{previous}),null,'an emptied closing field keeps the review path');
+ assert.equal(m.dedupeTunaSentences({summary:draft.summary,blocks:[{paragraphs:[one]}]},{previous}),null,'an emptied block keeps the review path');
+ assert.equal(m.tunaRewritesUsed([{selfReview:'deduped'}]),0,'dedupe spends no review call');
 });

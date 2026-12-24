@@ -29,7 +29,7 @@
     "ms": "About {n} min"
   },
   "freePromo.desc.brain": {
-    "ko": "십성으로 내 머릿속 관심사 지도를 그려요",
+    "ko": "내 머릿속에서 가장 큰 칸을 차지한 생각은?",
     "en": "Map what fills your mind through the Ten Gods",
     "ja": "十神で頭の中の関心マップを描きます",
     "zh-CN": "用十神描绘你脑海中的关注地图",
@@ -43,7 +43,7 @@
     "ms": "Map what fills your mind through the Ten Gods"
   },
   "freePromo.desc.fourCut": {
-    "ko": "오늘의 일주 기운을 네 컷 문장으로 만들어요",
+    "ko": "네 컷 중 가장 나다운 장면에 스티커를 붙여 볼까요?",
     "en": "Turn today’s day-pillar energy into four short frames",
     "ja": "今日の日柱の気を4コマの言葉にします",
     "zh-CN": "把今日日柱的气场写成四格短句",
@@ -57,7 +57,7 @@
     "ms": "Turn today’s day-pillar energy into four short frames"
   },
   "freePromo.desc.dopamine": {
-    "ko": "내가 반응하는 자극과 몰입 분야를 살펴봐요",
+    "ko": "무엇을 할 때 시계 보는 걸 잊어버리나요?",
     "en": "See which stimuli and focus areas pull you in",
     "ja": "反応しやすい刺激と没頭できる分野を見ます",
     "zh-CN": "看看你会被哪些刺激和专注领域吸引",
@@ -71,7 +71,7 @@
     "ms": "See which stimuli and focus areas pull you in"
   },
   "freePromo.desc.hormone": {
-    "ko": "십성으로 테토·에겐 점수와 매력 결을 봐요",
+    "ko": "할 말은 해도 표정 하나에 마음이 쓰이나요?",
     "en": "Teto and Egen scores and your charm, from the Ten Gods",
     "ja": "十神でテト・エゲン点数と魅力のタイプを見ます",
     "zh-CN": "用十神看泰托·艾根分数与魅力类型",
@@ -85,7 +85,7 @@
     "ms": "Teto and Egen scores and your charm, from the Ten Gods"
   },
   "freePromo.desc.tTest": {
-    "ko": "사주로 내 논리 온도와 T 점수를 재요",
+    "ko": "위로하려다 대책부터 세우는 나, T 몇 점일까요?",
     "en": "Measure your logic temperature and T score",
     "ja": "四柱で論理の温度とTスコアを測ります",
     "zh-CN": "用四柱测出你的逻辑温度与T分数",
@@ -99,7 +99,7 @@
     "ms": "Measure your logic temperature and T score"
   },
   "freePromo.desc.lotto": {
-    "ko": "오늘의 일진으로 재미용 상징 번호를 뽑아요",
+    "ko": "사주와 오늘의 기운으로 재미 삼아 번호를 뽑아요",
     "en": "Draw just-for-fun symbolic numbers from today’s day pillar",
     "ja": "今日の日辰で遊び用のシンボル番号を引きます",
     "zh-CN": "用今日日辰抽出娱乐用的象征号码",
@@ -113,7 +113,7 @@
     "ms": "Draw just-for-fun symbolic numbers from today’s day pillar"
   },
   "freePromo.desc.aiPrompt": {
-    "ko": "내 사주 결로 이미지 생성 문구를 만들어요",
+    "ko": "내 사주로 동물 아바타를 그리려면 뭐라고 쓸까요?",
     "en": "Write image-generation prompts from your chart",
     "ja": "四柱の個性から画像生成プロンプトを作ります",
     "zh-CN": "用你的四柱特质生成图像提示词",
@@ -127,7 +127,7 @@
     "ms": "Write image-generation prompts from your chart"
   },
   "freePromo.desc.skillTree": {
-    "ko": "오행을 RPG 능력치와 스킬로 바꿔 봐요",
+    "ko": "창의력부터 결단력까지, 내 캐릭터의 주특기는?",
     "en": "Turn your five elements into RPG stats and skills",
     "ja": "五行をRPGの能力値とスキルに変えます",
     "zh-CN": "把五行变成RPG属性和技能",
@@ -169,7 +169,7 @@
     "ms": "Meet your guardian animal from the twelve life stages"
   },
   "freePromo.desc.seasonRhythm": {
-    "ko": "태어난 절기로 계절과 생활 리듬을 읽어요",
+    "ko": "천천히 가까워지는 나, 태어난 계절을 닮았을까요?",
     "en": "Read your season and daily rhythm from your birth solar term",
     "ja": "生まれた節気から季節と生活リズムを読みます",
     "zh-CN": "从出生节气读出季节与生活节奏",
@@ -183,7 +183,7 @@
     "ms": "Read your season and daily rhythm from your birth solar term"
   },
   "freePromo.desc.compat": {
-    "ko": "두 사람의 사주로 궁합의 결을 살펴봐요",
+    "ko": "친구로는 찰떡인데, 동업자로도 잘 맞을까요?",
     "en": "Look at how two charts fit together",
     "ja": "二人の四柱で相性の傾向を見ます",
     "zh-CN": "用两人的四柱看看合拍程度",
@@ -239,7 +239,7 @@
     "ms": "See your energy blueprint from your birth data"
   },
   "freePromo.desc.promptHub": {
-    "ko": "내 운세 정보를 AI에 물어볼 질문문으로 만들어요",
+    "ko": "운세 고민을 AI에 건넬 질문으로 정리해요",
     "en": "Turn your readings into questions to ask an AI",
     "ja": "運勢の情報をAIに聞く質問文にします",
     "zh-CN": "把你的运势信息写成向AI提问的问题",

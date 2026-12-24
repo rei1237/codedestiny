@@ -12,10 +12,24 @@ export const CHART_READING_VOICE = 'answer-voice-v4';
 export const MASTER_VOICE = 'answer-voice-v5';
 // 2026-12-17 알아봐 주기(같은 문서 규칙 13). v5 의 장치를 모두 쓰고 여는 순서만 바꾼다. 아직 기본 선택이 아니다.
 export const RECOGNITION_VOICE = 'answer-voice-v6';
+// 2026-12-24 직답·안전 줄. v7 은 v5, v8 은 v6 의 규칙을 글자 그대로 쓰고 끝에 같은 줄만 더한다.
+// 아직 기본 선택이 아니다(CONSULTATION_DIRECT_ANSWER_V1 이 켜진 새 상담만, worker/lib/consultation-answer-contract.js).
+export const DIRECT_MASTER_VOICE = 'answer-voice-v7';
+export const DIRECT_RECOGNITION_VOICE = 'answer-voice-v8';
+
+/** 사람을 먼저 알아보고 답하는 판인가(v6 과 그 뒤를 잇는 v8). */
+export function isRecognitionVoice(version) {
+  return version === RECOGNITION_VOICE || version === DIRECT_RECOGNITION_VOICE;
+}
+
+/** 직답·안전 줄이 붙는 판인가(v7·v8). */
+export function isDirectVoice(version) {
+  return version === DIRECT_MASTER_VOICE || version === DIRECT_RECOGNITION_VOICE;
+}
 
 /** 마스터 직접 상담 말투를 쓰는 판인가(v5 이후). */
 export function isMasterVoice(version) {
-  return version === MASTER_VOICE || version === RECOGNITION_VOICE;
+  return version === MASTER_VOICE || version === DIRECT_MASTER_VOICE || isRecognitionVoice(version);
 }
 
 /** 차트 자리 근거·기간 주석·돌봄 화자를 쓰는 판인가. 저장된 v4 와 v5 이후가 함께 해당한다. */

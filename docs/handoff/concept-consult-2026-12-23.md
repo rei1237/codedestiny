@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-24
-next: 홀림 사주가 스테이징에 열려 있다(e4fda350c3, 화면 스위치는 스테이징 빌드 전용 NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging, 판매 플래그는 worker/wrangler.staging.toml 의 CONCEPT_CONSULT_V1. 운영은 둘 다 닫힘). 의도 등록 404 수정(f60b40b94a)은 운영에도 반영됨. 다음은 사용자 검수 — 스테이징 테스트 결제 1회와 실LLM 1회(승인됨, 미실행. 실LLM 은 docs/context/ai-and-db.md 런북의 시크릿 2개를 사용자가 넣어야 한다). 추가 스테이징 배포·운영에서 켜기·9,900원 외 가격 등록은 새 승인이 필요하다. main PR CI 는 8ee6cb3131(카카오, 다른 세션)의 토스 records-refresh 테스트 mock 누락으로 빨강.
+updated: 2026-12-25
+next: 1차 나머지 4종(돈그릇·결혼 비책·재회 판독·이집트 신탁)의 근거·규칙·문구·화면이 main 에 있다(미등록, 판매·화면 닫힘, 02-framework.md 15.7). 다음은 사용자 결정 — 4종 가격 행을 플래그 OFF 로 등록할지(돈그릇 14,900·재회 판독 14,900·결혼 비책 19,900·이집트 신탁 9,900)와 이집트 신탁 이름 충돌·열두 신 기준·상대 정보 안내 문구. 승인되면 등록 지점(02-framework.md 15.6 의 목록)과 CONCEPT_PRODUCT_LIST·CONCEPT_CATEGORY·결제 P0 인벤토리를 함께 갱신한다. 홀림 사주 스테이징 테스트 결제 1회·실LLM 1회는 여전히 사용자 행동 대기.
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편

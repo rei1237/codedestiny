@@ -1,10 +1,10 @@
 // 컨셉 상담 사주 근거 추출기. 기존 사주 어댑터(buildSajuAdapter) 결과를 읽기만 하고 다시 계산하지 않는다.
 // 설계: docs/plans/concept-consult/02-framework.md 5절. 어댑터가 주지 않는 값 가운데 도화·홍염·월운만
 // saju-charm.js 가 정본 신살·절기표로 따로 낸다. 그 밖(다른 신살·구조화된 대운)은 내지 않는다.
-import { engineFactDigest } from "../../engine-fact-snapshot.js";
 import { buildSajuCharmEvidence } from "./saju-charm.js";
+import { CONCEPT_EVIDENCE_SCHEMA, finalizeConceptEvidence } from "./compose.js";
 
-export const CONCEPT_EVIDENCE_SCHEMA = "concept-evidence-v1";
+export { CONCEPT_EVIDENCE_SCHEMA };
 
 // 이 추출기가 낼 수 있는 근거 id. 상품 정의의 chapters[].evidence 는 이 목록(과 판정 규칙 id) 안에서만 고른다.
 export const CONCEPT_SAJU_EVIDENCE_FIELDS = Object.freeze([
@@ -35,12 +35,12 @@ function fail(message) {
 }
 
 /**
- * @param {{ product: object, input: object, adapterResult: object, rules?: Record<string, Function> }} args
- * rules: 판정 규칙 이름 → 순수 함수({ facts, timing, unknown, input }) → { id, version, value, from }.
+ * 사주 기본 근거(명식·요약·흐름·도화·홍염·월운)만 모은다. 판정 규칙과 묶음 조립은 compose.js 가 한다.
  * year: 월운 기준 연도(올해). 없으면 input.targetDate 의 연도를 쓰고, 둘 다 없으면 월운을 내지 않는다(현재 시각을 읽지 않는다).
+ * @returns {{ engine: "saju", source: string, facts: object[], timing: object[], unknown: string[] }}
  */
-export function buildSajuConceptEvidence({ product, input, adapterResult, rules = {}, year } = {}) {
-  if (!product?.id || !adapterResult || typeof adapterResult !== "object") fail("상품 또는 어댑터 결과가 없다");
+export function collectSajuEvidence({ input, adapterResult, year } = {}) {
+  if (!adapterResult || typeof adapterResult !== "object") fail("어댑터 결과가 없다");
   const flags = new Set(Array.isArray(adapterResult.evidence) ? adapterResult.evidence : []);
   const timeKnown = Boolean(input?.hasBirthTime) && !flags.has("saju.birth_time_unknown");
   const facts = [];
@@ -71,23 +71,15 @@ export function buildSajuConceptEvidence({ product, input, adapterResult, rules 
   facts.push(...charm.facts);
   timing.push(...charm.timing);
 
-  const unknown = timeKnown ? [] : ["birthTime"];
-  const derived = [];
-  const names = [...new Set((product.chapters || []).map((chapter) => chapter?.rule).filter(Boolean))];
-  for (const name of names) {
-    const rule = Object.hasOwn(rules, name) ? rules[name] : null;
-    if (typeof rule !== "function") fail(`판정 규칙 ${name} 이 등록되지 않았다`);
-    const out = rule({ facts, timing, unknown, input });
-    if (out?.id !== name || out.value == null) fail(`판정 규칙 ${name} 이 값을 내지 않았다`);
-    derived.push({ id: out.id, rule: `${name}@${out.version || 1}`, value: out.value, from: Array.isArray(out.from) ? out.from : [] });
-  }
+  return { engine: "saju", source: textOf(adapterResult.source), facts, timing, unknown: timeKnown ? [] : ["birthTime"] };
+}
 
-  return {
-    schema: CONCEPT_EVIDENCE_SCHEMA,
-    product: product.id,
-    inputDigest: engineFactDigest(input || {}),
-    engineDigest: engineFactDigest({ engine: "saju", source: textOf(adapterResult.source), facts, timing }),
-    facts, derived, timing, unknown,
-    lifeHistory: null,
-  };
+/**
+ * 사주 한 엔진만 쓰는 상품의 근거 묶음.
+ * @param {{ product: object, input: object, adapterResult: object, rules?: Record<string, Function>, year?: number }} args
+ * rules: 판정 규칙 이름 → 순수 함수({ facts, timing, unknown, input }) → { id, version, value, from }.
+ */
+export function buildSajuConceptEvidence({ product, input, adapterResult, rules = {}, year } = {}) {
+  if (!product?.id || !adapterResult || typeof adapterResult !== "object") fail("상품 또는 어댑터 결과가 없다");
+  return finalizeConceptEvidence({ product, input, parts: [collectSajuEvidence({ input, adapterResult, year })], rules });
 }

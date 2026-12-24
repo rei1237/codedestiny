@@ -1,7 +1,7 @@
 import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
 import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
-import { selectAnswerVoice } from '../lib/consultation-answer-contract.js';
-import {TRAIT_ANSWER_VOICE,buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
+import { selectAnswerVoice, selectRecognitionVoice } from '../lib/consultation-answer-contract.js';
+import {buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
 import {attachNatalProfile} from './fortune/shared/natal-profile';
 import { SUKUYO_IMD_VERSION } from '../lib/imd-sidereal-profile.js';
 import { engineFactDigest } from '../lib/engine-fact-snapshot.js';
@@ -73,12 +73,12 @@ import { extendAskLocalTiming } from './fortune/ask/wrappers';
 import { calculateAskTarot } from './fortune/ask/tarot';
 import { analyzeAsk, validateSavedAskAnalysis, ASK_ANALYSIS_VERSION } from './fortune/ask/analysis';
 import type { AskAnalysis } from './fortune/ask/analysis';
-import type { EvidencePacket } from './fortune/ask/contracts';
+import { ASK_GUIDE_V4, ASK_GUIDE_V4_FLAG, type EvidencePacket } from './fortune/ask/contracts';
 import { consultationClock, consultationPeriod, createConsultation } from './fortune/consultation';
 import { enqueueConsultation } from './queue.js';
 import { FortuneError, type DomainContext, type DomainId } from './fortune/shared/contracts';
 import { CodeDestinyProvider } from './providers/code-destiny';
-import {TUNA_PRO_MIN_CALL_MS,TUNA_QUALITY_POLICY,TUNA_REVIEW_MAX_REWRITES,auditTunaChapter,tunaProUnavailable,tunaChapterModel,tunaReasoningTask,tunaRoadmapEnd,tunaQualityApplies,tunaRewritesUsed} from './fortune/tuna-quality';
+import {TUNA_PRO_MIN_CALL_MS,TUNA_QUALITY_POLICY,TUNA_REVIEW_MAX_REWRITES,auditTunaChapter,dedupeTunaSentences,tunaProUnavailable,tunaChapterModel,tunaReasoningTask,tunaRoadmapEnd,tunaQualityApplies,tunaRewritesUsed} from './fortune/tuna-quality';
 import { StructuredChapterProvider, appendLifeContinuation, lifeContinuationNeed, lifeContinuationOrdinals, LIFE_CONTINUATION_MAX_PER_ORDER, type ChatPersona } from './providers/chapter';
 import { INPUT_BUDGET_VERSION } from './providers/input-budget';
 import { deliverChapter } from './providers/delivery';
@@ -394,7 +394,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   if(!lifePlan&&!spiritInput&&!body.mode)manifest=withLifeEditorial(manifest);
   if(questionReport)manifest=withReportQuestion(manifest);
   // 2026-12-03 질문 계층 계약: 플래그(QUESTION_TIER_V2_ENABLED)가 꺼져 있으면 manifest 는 그대로다. 켜진 새 주문만 snapshot 에 핀을 남긴다.
-  if(locale==='ko'&&!persona&&!spiritInput&&!body.mode&&(lifePlan||questionReport))manifest=withQuestionTier(manifest,product.fishId,{domain:consultationDomain(product),kindId:kind?.id,asOf:date});
+  if(locale==='ko'&&!persona&&!spiritInput&&!body.mode&&(lifePlan||questionReport))manifest=withQuestionTier(manifest,product.fishId,{domain:consultationDomain(product),kindId:kind?.id,asOf:date,monthRows:getEnv(env,'YEONGNYANGI_BILLED_INPUT_BUDGET_V1')==='true'});
   manifest=withRequestedPeriodScope(manifest,analysis.consultation.period);
   if(spiritInput){
     spiritEvidence(contexts.saju!);
@@ -404,8 +404,10 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     manifest=spiritManifest(manifest);
     product.name=SPIRIT_TITLE;product.image=SPIRIT_IMAGE;
   }
+  // 2026-12-24 ask-first-chapter-v4 (opt-in, YEONGNYANGI_ASK_GUIDE_V4): only a new ask order pins it on its own evidence packet.
+  const askGuideV4=kind?.id==='ask'&&getEnv(env,ASK_GUIDE_V4_FLAG)==='true';
   const askEvidence=askEvidenceEnabled ? buildEvidencePacket({
-    includeSajuCycles:true,
+    includeSajuCycles:true,...(askGuideV4?{guide:ASK_GUIDE_V4,includeSajuJudgement:true}:{}),
     contexts:await extendAskLocalTiming(contexts,normalized,date),today:date,locale,tier:product.fishId,
     birthProfileAvailable:product.systems.some(system=>Boolean(normalized[system].personA)),
     birthTimeKnown:product.systems.every(system=>system==='tarot'||Boolean(normalized[system].personA?.birthTime)),
@@ -431,7 +433,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     ? tarotV3?pendingTraitReading(traitInput):buildTraitReading(traitInput):null;
   const traitReading=builtTraits?withTarotStance(builtTraits):null;
   if(traitReading){(analysis as any).traitReading=traitReading;manifest=withTraitInstructions(manifest,product.systems as DomainId[]);}
-  const answerVoice=traitReading?TRAIT_ANSWER_VOICE:selectAnswerVoice(env);
+  const answerVoice=traitReading?selectRecognitionVoice(env):selectAnswerVoice(env);
   // 2-6b: new orders pin the billed input budget (providers/input-budget.ts); orders without it keep the 0.38 budget.
   const inputBudget=getEnv(env,'YEONGNYANGI_BILLED_INPUT_BUDGET_V1')==='true'?INPUT_BUDGET_VERSION:undefined;
   // 2-7: new Korean question orders pin the follow-up suggestion contract (lib/fortune/follow-up-suggestions.mjs); without it the order keeps today's screen.
@@ -442,6 +444,19 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
     growthAttribution:normalizeGrowthAttribution(body.growthAttribution),snapshot:{...reportPin,...(lifePin || {}),...((questionReport||decision||locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')?{questionContract:{version:QUESTION_POLICY_VERSION,followups:product.questionPlan?ONE_QUESTION_PLANS[product.questionPlan].followups:consultationBudget(product.fishId).followups,...(product.questionPlan?{oneQuestion:{version:ONE_QUESTION_VERSION,plan:product.questionPlan,chapters:ONE_QUESTION_PLANS[product.questionPlan].chapters}}:{}),...(hasQuestionTier(manifest)?{questionTier:QUESTION_TIER_VERSION}:{}),...(!persona&&!body.mode?{readingBudget:consultationBudget(product.fishId,manifest[0]?.consultationLayout===FUSION_BOOK_VERSION?undefined:CONSULTATION_BUDGET_VERSION)}:{})}}:{}),deliveryContract:CHAPTER_DELIVERY_VERSION,chapterTimeoutPolicy:CHAPTER_TIMEOUT_POLICY,...(product.fishId==='tuna'?{tunaQualityPolicy:TUNA_QUALITY_POLICY}:{}),...(product.systems.includes("saju")?{natalInput:normalized.saju}:{}),locale,...(persona?{persona}:{}),...(voiceStyle?{voiceStyle}:{}),...(answerVoice?{answerVoice}:{}),...(inputBudget?{inputBudget}:{}),...(followUpSuggest?{followUpSuggest}:{}),...(!body.mode?{outputContext:readingOutputContext(locale,body)}:{}),product:{...product,priceKRW:amountKRW},analysis,manifest,profileUpdatedAt:profile.updatedAt,...(tarotV2?{tarotConsultation:{version:TAROT_CONSULTATION_VERSION,kind:kind!.id}}:{}),...(tarotV3?{tarotConsultation:{version:TAROT_SPREAD_VERSION,kind:kind!.id},tarotSpread:spreadSnapshot(tarotOrder!.spread),tarotInputs:tarotOrder!.inputs,tarotDeck:commitTarotDeck()}:{}),...(spiritInput?{normalized}: {}),...(v7Timing?{v7Timing}:{})}},tarotV3?{initialState:'AWAITING_DRAW'}:{});
+}
+
+/** Tuna self-review without a call (2026-12-25): when the audit finds only repeated sentences, dropping them keeps
+ * every other sentence as written. The same acceptance bar as a rewrite applies (clean audit, at least 90% of the draft);
+ * otherwise the LLM review below runs as before. It spends no review budget. */
+function dedupedTunaDraft(requestId:string,ordinal:number,input:any,draft:any){
+  const issues=auditTunaChapter(draft,input);
+  if(issues.length!==1||issues[0]!=='TUNA_DUPLICATE_SENTENCE')return undefined;
+  const body=dedupeTunaSentences(draft,input);
+  if(!body||auditTunaChapter(body,input).length||deliveredCharacterCount(body)<deliveredCharacterCount(draft)*0.9)return undefined;
+  console.info('[yeongnyangi-generation]',JSON.stringify({requestId,chapter:ordinal,code:'TUNA_SELF_REVIEW',outcome:'deduped',issues,
+    chars:[deliveredCharacterCount(draft),deliveredCharacterCount(body)]}));
+  return {...body,selfReview:'deduped'};
 }
 
 /** Tuna self-review: one rewrite of a chapter whose local audit finds a problem, inside the remaining lease.
@@ -691,7 +706,9 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
         const continued=await continueLifeChapter(env,row,userId,requestId,token,source,input,generated,result,natalFacts,startedAt);
         if(continued){generated=continued.raw;result=continued.body;}
       }
-      if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
+      const deduped=input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery?dedupedTunaDraft(requestId,ordinal,input,result):undefined;
+      if(deduped)result=deduped;
+      else if(input.tunaQuality&&input.locale==='ko'&&!repair&&!result.shortDelivery&&tunaRewritesUsed(row.chapters)<TUNA_REVIEW_MAX_REWRITES){
         const reviewed=await reviewTunaChapter(env,row,requestId,source,input,result,natalFacts,startedAt);
         if(reviewed&&'kept' in reviewed)result={...result,selfReview:'kept'};
         else if(reviewed){generated=reviewed.raw;result=reviewed.body;draftReceipt=reviewed.receipt;}

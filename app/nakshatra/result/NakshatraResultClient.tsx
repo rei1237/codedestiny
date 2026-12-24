@@ -12,6 +12,7 @@ import { Spark, Taegeuk, Yantra } from "../NakshatraSymbols";
 import LifeReading, { type LifeTopic } from '../_components/LifeReading';
 import library from '../library.module.css';
 import styles from "./nakshatra-result.module.css";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 interface CrosswalkMatch {
   sukuyoIdx: number;
@@ -143,6 +144,7 @@ function Row({ label, value, hint }: { label: string; value: React.ReactNode; hi
 }
 
 export default function NakshatraResultClient() {
+  const imgAlt = useImageAlt();
   const copy = useNakshatraCopy();
   const [data, setData] = useState<ResolveResult | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -191,7 +193,7 @@ export default function NakshatraResultClient() {
 
       <div className="mx-auto w-full max-w-4xl">
         <nav className={library.nav}><Link href="/nakshatra/">달빛 서고로</Link><Link href="/records/">나의 기록</Link></nav>
-        <img className={library.banner} src="/images/nakshatra/moonlight-library-960.webp" srcSet="/images/nakshatra/moonlight-library-480.webp 480w, /images/nakshatra/moonlight-library-960.webp 960w, /images/nakshatra/moonlight-library-1672.webp 1672w" sizes="(max-width: 760px) calc(100vw - 40px), 900px" width="1672" height="941" alt="달빛과 별의 책이 놓인 서고" />
+        <img className={library.banner} src="/images/nakshatra/moonlight-library-960.webp" srcSet="/images/nakshatra/moonlight-library-480.webp 480w, /images/nakshatra/moonlight-library-960.webp 960w, /images/nakshatra/moonlight-library-1672.webp 1672w" sizes="(max-width: 760px) calc(100vw - 40px), 900px" width="1672" height="941" alt={imgAlt("nakshatraResultLibrary", "달빛과 별의 책이 놓인 서고")} />
         {/* 요약 헤더 */}
         <header className="rounded-2xl border border-amber-200/20 bg-white/[0.03] p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.4)] md:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-100/70">{copy.resultHeaderEyebrow}</p>

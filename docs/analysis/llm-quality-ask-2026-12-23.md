@@ -47,6 +47,8 @@ scope: 영냥이 질문형 첫 장(ask-first-chapter-v3) 분류·근거·시기�
 
 ## 보류 (후속)
 
+2026-12-24: 아래 앞의 네 항목은 옵트인 판 `ask-first-chapter-v4`에 넣었다(기본 꺼짐, [yeongnyangi-ask](../context/yeongnyangi-ask.md) Phase 7). 실제 모델 측정은 여전히 남아 있다.
+
 - `validate.ts` 의 `datesBeyondPeriod` 는 연도가 붙은 "20xx년 M월" 만 잡는다. 연도 없는 "3월에 계약" 검출은 일반 문장 오탐 위험이 커서 이번에는 프롬프트 지시로만 막았다.
 - `ask/monthly.ts` 의 `ASK_MONTHLY_GUIDE` 는 모든 분야에 "수입·지출·목돈 관리" 로 고정돼 있다.
 - `packet.ts` 에서 romanceTiming 이 pillars 태그를 받아 재물·부동산 질문에도 실린다.

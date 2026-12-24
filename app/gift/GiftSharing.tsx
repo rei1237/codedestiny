@@ -2,8 +2,10 @@
 import { useRef, useState } from "react";
 import KakaoSdk from "@/app/components/KakaoSdk";
 import { giftApi, type GiftView } from "./gift-client";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 export default function GiftSharing({ gift, onChange }: { gift: GiftView; onChange: (gift: GiftView) => void }) {
+  const imgAlt = useImageAlt();
   const [url, setUrl] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,5 +33,5 @@ export default function GiftSharing({ gift, onChange }: { gift: GiftView; onChan
     catch { void share(); }
   };
   if (gift.status !== "PAID") return null;
-  return <><KakaoSdk /><img src="/images/fortune-tea-house/flower-pig-honey-hug.webp" alt="선물을 소중히 안고 있는 꽃돼지" width={140} height={140} className="gift-pig" /><p className="gift-promo">소중한 사람에게 마음을 전해보세요</p><div className="gift-actions">{!url ? <button disabled={busy} onClick={() => void issue()}>{gift.hasLink ? "선물 링크 재발급" : "선물 링크 만들기"}</button> : <><button onClick={kakao}>카카오톡으로 보내기</button><button className="secondary" onClick={() => void copy()}>링크 복사</button><button className="secondary" onClick={() => void share()}>공유하기</button></>}</div>{notice && <p role="status">{notice}</p>}{url && <details><summary>선물 링크 보기</summary><p>{url}</p></details>}</>;
+  return <><KakaoSdk /><img src="/images/fortune-tea-house/flower-pig-honey-hug.webp" alt={imgAlt("pigHoldingGift", "선물을 소중히 안고 있는 꽃돼지")} width={140} height={140} className="gift-pig" /><p className="gift-promo">소중한 사람에게 마음을 전해보세요</p><div className="gift-actions">{!url ? <button disabled={busy} onClick={() => void issue()}>{gift.hasLink ? "선물 링크 재발급" : "선물 링크 만들기"}</button> : <><button onClick={kakao}>카카오톡으로 보내기</button><button className="secondary" onClick={() => void copy()}>링크 복사</button><button className="secondary" onClick={() => void share()}>공유하기</button></>}</div>{notice && <p role="status">{notice}</p>}{url && <details><summary>선물 링크 보기</summary><p>{url}</p></details>}</>;
 }

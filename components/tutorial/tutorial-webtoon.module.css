@@ -1,0 +1,251 @@
+/* 튜토리얼 웹툰 — 접힌 한 줄을 누르면 세로 컷이 펼쳐진다(360px 기준, 넓은 화면에서도 560px 를 넘지 않는다).
+   색은 사설 네임스페이스 --tw-* 로만 쓰고, 값은 테마 토큰에서 받는다(--cd-* 재선언 금지).
+   밤 화면은 호출부가 tone="night" 를 주면 data-cd-theme="night" 가 붙어 토큰 값이 함께 바뀐다. */
+
+.root {
+  --tw-ink: var(--cd-text);
+  --tw-muted: var(--cd-text-muted);
+  --tw-line: var(--cd-line-strong);
+  --tw-paper: var(--cd-surface-quiet);
+  --tw-card: var(--cd-surface);
+  --tw-accent: var(--cd-accent);
+  --tw-focus: var(--cd-focus-ring);
+  --tw-radius: var(--cd-r-card);
+  display: grid;
+  gap: var(--cd-space-3);
+  min-width: 0;
+  max-width: 560px;
+  color: var(--tw-ink);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 밤 테마 토큰은 배경과 글자색도 함께 칠한다. 이 줄은 놓인 화면의 바탕을 그대로 쓰고, 글자색은 --tw-ink 를 따른다. */
+.root[data-tutorial-webtoon] {
+  background-color: transparent;
+  color: var(--tw-ink);
+}
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: var(--tw-paper);
+}
+
+.toggle {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--cd-space-3);
+  min-width: 0;
+  min-height: var(--cd-space-12);
+  padding: var(--cd-space-2) var(--cd-space-4);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--cd-fw-medium);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* 접힘 ▸ / 펼침 ▾ 표시 */
+.mark {
+  flex: none;
+  width: var(--cd-space-2);
+  height: var(--cd-space-2);
+  border-right: 2px solid var(--tw-accent);
+  border-bottom: 2px solid var(--tw-accent);
+  transform: rotate(-45deg);
+}
+
+.root[data-open="true"] .mark {
+  transform: rotate(45deg);
+}
+
+.label {
+  min-width: 0;
+}
+
+.dismiss {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--cd-space-12);
+  min-height: var(--cd-space-12);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--tw-muted);
+  cursor: pointer;
+}
+
+.dismiss svg {
+  width: var(--cd-space-4);
+  height: var(--cd-space-4);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.toggle:focus-visible,
+.dismiss:focus-visible,
+.skip:focus-visible {
+  outline: 2px solid var(--tw-focus);
+  outline-offset: 2px;
+}
+
+.panel {
+  display: grid;
+  gap: var(--cd-space-4);
+  min-width: 0;
+  padding: var(--cd-space-4);
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius);
+  background: var(--tw-card);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-3);
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.skip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--cd-space-3);
+  border: 1px solid var(--tw-line);
+  border-radius: var(--cd-r-control);
+  background: none;
+  color: var(--tw-muted);
+  font: inherit;
+  font-size: var(--cd-fs-label);
+  cursor: pointer;
+}
+
+.cuts {
+  display: grid;
+  gap: var(--cd-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cut figure {
+  display: grid;
+  gap: var(--cd-space-3);
+  margin: 0;
+}
+
+/* 그림 칸: 비율을 먼저 잡아 두어 그림이 늦게 와도 아래가 밀리지 않는다. */
+.art {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--tw-radius);
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cd-space-2);
+}
+
+.face {
+  flex: none;
+  width: var(--cd-space-12);
+  height: var(--cd-space-12);
+  border-radius: 50%;
+  background: var(--tw-paper);
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* 그림이 없는 컷은 안내자 얼굴을 조금 크게 보여 준다. */
+.cut[data-art="none"] .face {
+  width: var(--cd-space-16);
+  height: var(--cd-space-16);
+}
+
+.bubble {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--tw-line);
+  border-radius: var(--tw-radius) var(--tw-radius) var(--tw-radius) var(--cd-space-1);
+  background: var(--tw-paper);
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+}
+
+.bubble b {
+  display: block;
+  margin-bottom: var(--cd-space-1);
+  color: var(--tw-accent);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.foot {
+  display: grid;
+}
+
+/* 다시 보기 묶음(/faq/) */
+.shelf {
+  display: grid;
+  gap: var(--cd-space-3);
+  min-width: 0;
+  max-width: 560px;
+  margin: var(--cd-space-8) auto;
+}
+
+.shelfTitle {
+  margin: 0;
+  font-size: var(--cd-fs-card);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.shelfLead {
+  margin: 0;
+  color: var(--cd-text-muted);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+}
+
+/* 결과 화면: 요약 머리 바로 아래 한 줄 */
+.resultSlot {
+  margin-block: var(--cd-space-4);
+}

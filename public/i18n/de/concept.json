@@ -71,7 +71,223 @@
       "followPending": "Writing your answer",
       "followShort": "Please write at least two characters.",
       "followError": "Your question was not sent. Please send it again.",
-      "followAsked": "My question"
+      "followAsked": "My question",
+      "needTime": "This reading needs your birth time. Please enter the time you were born.",
+      "timeRequiredNote": "This reading needs your birth time as well.",
+      "partnerTitle": "The other person's birth date",
+      "partnerNote": "The other person's birth date is used to make this reading and is kept together with the result. No name or contact details are collected.",
+      "needPartnerBirth": "Please enter the other person's birth date.",
+      "questionTitle": "What is on your mind",
+      "questionLabel": "Write the choice you are weighing in a sentence or two",
+      "questionExample": "Example: Should I leave my job now and start something new?",
+      "needQuestion": "Please write at least two characters about what is on your mind.",
+      "cardsTitle": "Draw three cards",
+      "cardsGuide": "Pick the cards you feel drawn to, one at a time. Position to pick now: {position}",
+      "cardsDone": "You have drawn all three cards.",
+      "cardBack": "Face-down card {n}",
+      "cardPicked": "You drew {card} for {position}.",
+      "cardEmpty": "Not drawn yet",
+      "needCards": "Please draw all three cards.",
+      "factGuardianDeity": "My guardian deity",
+      "previewNeedInputTime": "Enter your birth date, gender and birth time to see your Day Master first."
+    },
+    "moneyBowl": {
+      "name": "Money Bowl Reading",
+      "question": "How big is my money bowl, and when does it fill?",
+      "lead": "If what you earn never seems to stay, start with the bowl. I'll tell you plainly what shape it is, where it leaks, and when it fills.",
+      "c1": {
+        "title": "The shape of your money bowl"
+      },
+      "c2": {
+        "title": "How money comes to you"
+      },
+      "c3": {
+        "title": "Where money leaks out"
+      },
+      "c4": {
+        "title": "The way of earning that suits you"
+      },
+      "c5": {
+        "title": "Your wealth through Zi Wei Dou Shu"
+      },
+      "c6": {
+        "title": "When the bowl fills"
+      },
+      "c7": {
+        "title": "This year and the next three, year by year"
+      },
+      "c8": {
+        "title": "When to protect your money"
+      },
+      "c9": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Money Bowl Reading — your bowl's shape and when it fills",
+        "description": "A nine-chapter reading that uses your birth chart and Zi Wei Dou Shu, an East Asian star-chart method, to show the shape of your money bowl, where it leaks, and when it fills. Neo walks you through this year, the next three, and what to do starting today."
+      },
+      "diff": "The New Year Reading looks across your whole year; Money Bowl Reading stays with money alone and goes deep over nine chapters.",
+      "relatedTitle": "New Year Reading",
+      "relatedLine": "If you also want to see how your whole year flows",
+      "loading": "Neo is writing your nine chapters"
+    },
+    "marriageSecret": {
+      "name": "Marriage Secrets",
+      "question": "When, and with what kind of person, should I marry to live well?",
+      "lead": "They say marriage is all about timing, so when is yours? I'll look at when, and with what kind of person, life feels settled for you, using both your birth chart and Zi Wei Dou Shu, an East Asian star-chart method.",
+      "c1": {
+        "title": "What you want from marriage"
+      },
+      "c2": {
+        "title": "What the spouse seat in your chart looks like"
+      },
+      "c3": {
+        "title": "The kind of partner who suits you"
+      },
+      "c4": {
+        "title": "The kind you fall for but find hard to live with"
+      },
+      "c5": {
+        "title": "Your spouse through Zi Wei Dou Shu"
+      },
+      "c6": {
+        "title": "Where the two methods agree, and where they differ"
+      },
+      "c7": {
+        "title": "When a partner comes into your life"
+      },
+      "c8": {
+        "title": "This year and the next three, year by year"
+      },
+      "c9": {
+        "title": "When not to rush"
+      },
+      "c10": {
+        "title": "Money and home life after marriage"
+      },
+      "c11": {
+        "title": "Habits to watch in yourself"
+      },
+      "c12": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Marriage Secrets — when to marry and who suits you",
+        "description": "A twelve-chapter reading that uses both your birth chart and Zi Wei Dou Shu, an East Asian star-chart method, to show the partner who suits you and when a partner comes into your life. Yeoni also covers when not to rush, and money and home life after marriage."
+      },
+      "diff": "Love Secrets looks across your love life as a whole; Marriage Secrets stays with the one question of marriage and goes deep over twelve chapters.",
+      "relatedTitle": "Love Secrets",
+      "relatedLine": "If your love life right now is the more pressing question",
+      "loading": "Yeoni is writing your twelve chapters"
+    },
+    "reunionReading": {
+      "name": "Reunion Reading",
+      "question": "Can I reach that person again?",
+      "lead": "Typing a message and deleting it again? I'll start with why the two of you drifted apart, then tell you the one thing to do now: wait, reach out first, keep your distance, or let go.",
+      "c1": {
+        "title": "Why the two of you were drawn together"
+      },
+      "c2": {
+        "title": "The real reason you drifted apart"
+      },
+      "c3": {
+        "title": "What was hard for them in the relationship"
+      },
+      "c4": {
+        "title": "The signs you missed"
+      },
+      "c5": {
+        "title": "Their side, through Sukuyo"
+      },
+      "c6": {
+        "title": "What would change the second time, and what would not"
+      },
+      "c7": {
+        "title": "The reading: what to do now"
+      },
+      "c8": {
+        "title": "A good time to move"
+      },
+      "c9": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Reunion Reading — can you reach that person again",
+        "description": "A nine-chapter reading that uses both your birth charts and Sukuyo, a compatibility method based on where the moon stood on the day you were born, to show why you drifted apart and what to do now: wait, reach out first, keep your distance, or let go. Seo Hanbi also covers a good time to move."
+      },
+      "diff": "Love Secrets looks across your love life as a whole; Reunion Reading looks only at the one person you parted from, using both birth charts, and names one thing to do now.",
+      "relatedTitle": "Love Secrets",
+      "relatedLine": "If you want to see where your love life goes beyond this one person",
+      "loading": "Seo Hanbi is writing your nine chapters"
+    },
+    "egyptOracle": {
+      "name": "Egyptian Oracle",
+      "question": "Should I go ahead with this choice now?",
+      "lead": "Is there a choice you keep going back and forth on? Write it down and draw three cards yourself. I'll read the weight behind you, the scale now, and the door ahead in turn, then give you one answer.",
+      "c1": {
+        "title": "Your guardian deity and this choice"
+      },
+      "c2": {
+        "title": "The Weight Behind You"
+      },
+      "c3": {
+        "title": "The Scale Now"
+      },
+      "c4": {
+        "title": "The Door Ahead"
+      },
+      "c5": {
+        "title": "The oracle's answer"
+      },
+      "c6": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Egyptian Oracle — should you go ahead with this choice",
+        "description": "Write down what is on your mind and draw three cards of the Egyptian gods yourself. This six-chapter reading takes the weight behind you, the scale now, and the door ahead in turn, then gives one answer: go, go once the conditions are met, or stop for now. Read by Yeoni."
+      },
+      "diff": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+      "relatedTitle": "Words-and-Actions Tarot",
+      "relatedLine": "If someone's feelings are part of this choice",
+      "loading": "Yeoni is writing your six chapters",
+      "pos": {
+        "past": "The Weight Behind You",
+        "scale": "The Scale Now",
+        "door": "The Door Ahead"
+      },
+      "card": {
+        "ra": "Ra",
+        "osiris": "Osiris",
+        "isis": "Isis",
+        "horus": "Horus",
+        "set": "Set",
+        "thoth": "Thoth",
+        "anubis": "Anubis",
+        "hathor": "Hathor",
+        "bastet": "Bastet",
+        "sekhmet": "Sekhmet",
+        "maat": "Ma'at",
+        "amun": "Amun"
+      },
+      "cardRole": {
+        "ra": "God of the sun and creation",
+        "osiris": "God of rebirth and renewal",
+        "isis": "Goddess of magic and healing",
+        "horus": "God of protection and insight",
+        "set": "God of chaos and upheaval",
+        "thoth": "God of wisdom and records",
+        "anubis": "God of judgment and guidance",
+        "hathor": "Goddess of love and abundance",
+        "bastet": "Goddess of protection and intuition",
+        "sekhmet": "Goddess of flame and healing",
+        "maat": "Goddess of truth and cosmic order",
+        "amun": "The Hidden One, king of the gods"
+      },
+      "inputTitle": "Whose oracle shall I read?",
+      "previewTitle": "Your guardian deity first",
+      "previewLogin": "Sign in and I will show your guardian deity first.",
+      "previewNeedInput": "Enter your birth date to see your guardian deity first.",
+      "previewLoading": "Finding your guardian deity"
     }
   }
 }

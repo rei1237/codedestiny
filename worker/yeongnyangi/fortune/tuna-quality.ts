@@ -94,5 +94,36 @@ export function auditTunaChapter(body:any,input:{chapter:any;analysis:any;previo
   if(own.some(sentence=>GENERIC.test(sentence)))issues.push('TUNA_GENERIC_SENTENCE');
   return issues;
 }
+/** 2026-12-25: a draft whose only issue is a repeated sentence drops the repeats here instead of a full LLM rewrite.
+ * Returns null when a summary, paragraph block or closing field would end up empty, so the caller falls back to the review. */
+export function dedupeTunaSentences(body:any,input:{previous?:any[]}):any|null{
+  const seen=new Set((input.previous||[]).flatMap(chapter=>sentencesOf(bodyText(chapter))));
+  let removed=0;
+  const strip=(text:unknown)=>{
+    if(typeof text!=='string')return text;
+    const parts=text.split(/((?<=[.!?。])\s+)/u);
+    let out='';
+    for(let i=0;i<parts.length;i+=2){
+      const sentence=normalize(parts[i]||'');
+      if(Array.from(sentence).length>=25){
+        if(seen.has(sentence)){removed++;continue;}
+        seen.add(sentence);
+      }
+      out+=(parts[i]||'')+(parts[i+1]||'');
+    }
+    return out.trim();
+  };
+  const next:any={...body};
+  for(const key of ['summary'] as const)if(typeof body?.[key]==='string'){next[key]=strip(body[key]);if(!next[key])return null;}
+  if(Array.isArray(body?.blocks)){
+    next.blocks=body.blocks.map((block:any)=>Array.isArray(block?.paragraphs)?{...block,paragraphs:block.paragraphs.map(strip).filter((p:unknown)=>p!=='')}:block);
+    if(next.blocks.some((block:any,i:number)=>Array.isArray(block?.paragraphs)&&!block.paragraphs.length&&body.blocks[i].paragraphs.length))return null;
+  }else if(Array.isArray(body?.analysis)){
+    next.analysis=body.analysis.map(strip).filter((p:unknown)=>p!=='');
+    if(!next.analysis.length&&body.analysis.length)return null;
+  }
+  for(const key of ['example','advice'] as const)if(typeof body?.[key]==='string'){next[key]=strip(body[key]);if(!next[key])return null;}
+  return removed?next:null;
+}
 /** Review calls already spent: an accepted rewrite and a kept draft both cost one call (2026-12-24, was accepted only). */
 export const tunaRewritesUsed=(chapters:any[]|undefined)=>(chapters||[]).filter(chapter=>chapter?.selfReview==='rewritten'||chapter?.selfReview==='kept').length;

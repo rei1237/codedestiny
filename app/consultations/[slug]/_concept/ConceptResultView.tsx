@@ -6,10 +6,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ChapterNav from "@/app/components/ds/ChapterNav/ChapterNav";
 import ErrorState from "@/app/components/ds/ErrorState/ErrorState";
 import LoadingScene from "@/app/components/ds/LoadingScene/LoadingScene";
+import type { RoomMaster } from "@/app/components/expert-consulting/MasterRoomScene";
 import Button from "@/app/components/ds/Button/Button";
 import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptProgress, type ConceptResult } from "./concept-api";
 import type { ConceptText } from "./concept-text";
 import styles from "./concept.module.css";
+
+/* 상담실 그림이 있는 마스터만 그림을 싣는다. 그림이 없는 마스터(연이)는 진행 표시만 보인다. */
+const ROOMS: Record<string, RoomMaster> = { hanbi: "hanbi", neo: "neo", yun: "yun", musung: "musung" };
 
 export type ConceptResultViewProps = {
   api: ConceptApi;
@@ -58,7 +62,7 @@ export default function ConceptResultView({ api, t, prefix, master, start, initi
   }, [api, attempt, onResultId]);
 
   if (phase.kind === "loading") {
-    return <LoadingScene master={master as never} title={t(`${prefix}.loading`)} completed={phase.completed} total={phase.total} archiveHref="/records/" />;
+    return <LoadingScene master={ROOMS[master]} title={t(`${prefix}.loading`)} completed={phase.completed} total={phase.total} archiveHref="/records/" />;
   }
   if (phase.kind === "error") {
     return phase.gone

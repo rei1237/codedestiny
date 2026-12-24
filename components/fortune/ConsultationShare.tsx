@@ -8,11 +8,13 @@ import { consultationShareBrands, consultationInvitationUrl, renderConsultationS
 import styles from './ConsultationShare.module.css';
 import PublicInsightCard from './PublicInsightCard';
 import ReviewRewardBanner from '@/app/components/ReviewRewardBanner';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 // reviewProductId: 후기 카탈로그 상품 id(worker/lib/review-product-catalog.js).
 type Props = { brand: ConsultationShareBrand; choices: ConsultationShareChoice[]; reviewProductId?: string };
 
 export default function ConsultationShare({ brand, choices, reviewProductId }: Props) {
+  const imgAlt = useImageAlt();
   const design = consultationShareBrands[brand];
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -117,7 +119,7 @@ export default function ConsultationShare({ brand, choices, reviewProductId }: P
         <details className={styles.manual}><summary>복사용 전체 문구</summary><textarea ref={manual} aria-label="복사용 전체 공유 문구" readOnly rows={8} value={copyText} onFocus={event => event.target.select()} /></details>
       </div>
       <figure className={styles.preview}>
-        {card ? <img src={card.url} alt="보내기 전 확인하는 상담 이미지" width={1080} height={1080} /> : <p role="status">{imageError ? '이미지를 준비하지 못했어요. 문구로 공유할 수 있어요.' : text.trim() ? '상담 한 장을 준비하고 있어요.' : '보낼 문구를 입력해 주세요.'}</p>}
+        {card ? <img src={card.url} alt={imgAlt('shareCardPreview', '보내기 전 확인하는 상담 이미지')} width={1080} height={1080} /> : <p role="status">{imageError ? '이미지를 준비하지 못했어요. 문구로 공유할 수 있어요.' : text.trim() ? '상담 한 장을 준비하고 있어요.' : '보낼 문구를 입력해 주세요.'}</p>}
         <figcaption>위에서 고른 문구와 서비스 소개만 담겨요.</figcaption>
       </figure>
     </div>}

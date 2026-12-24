@@ -16,6 +16,7 @@ import { useDailyJourney, type DailyJourney, type HoneyRules, type JourneyHoney,
 import yehwa from "../ServiceIntroSection.module.css";
 import masks from "../service-intro/yehwaIntroMasks.generated.module.css";
 import styles from "./daily-card.module.css";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 export const CARD_MANAGE_HREF = "/ggulggul/?action=dpOpenList";
 export const PET_MANAGE_HREF = CARD_MANAGE_HREF + "&petEntry=my";
@@ -133,6 +134,7 @@ function ProfileHeader({ journey }: { journey: DailyJourney }) {
 
 /** 꿀단지 잔액과 연속 출석 게이지. 마지막 칸이 보너스 꿀단지다. 숫자는 전부 서버 값이다. */
 function HoneyStatus({ journey }: { journey: DailyJourney }) {
+  const imgAlt = useImageAlt();
   const { honey, status, rules } = journey;
   const total = Math.min(Math.max(1, rules?.streakEvery || 5), MAX_GAUGE);
   const filled = honey ? streakGaugeCount(honey.streak, honey.streakEvery, honey.attended) : 0;
@@ -149,7 +151,7 @@ function HoneyStatus({ journey }: { journey: DailyJourney }) {
           : `${rules.streakEvery}일마다 보너스 ${rules.streakBonus}방울`}</span>}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/consultation/saju-yeoni-neo-joint-v1-640.webp" width="640" height="427" alt="책을 함께 보는 연이와 네오" loading="lazy" />
+      <img src="/images/consultation/saju-yeoni-neo-joint-v1-640.webp" width="640" height="427" alt={imgAlt("yeoniNeoReadingBook", "책을 함께 보는 연이와 네오")} loading="lazy" />
     </div>
     <div className={styles.honey}>
     <div className={styles.jar}>

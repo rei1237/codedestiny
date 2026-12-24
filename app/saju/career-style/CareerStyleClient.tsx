@@ -10,6 +10,7 @@ import {careerShare,CAREER_URL} from '@/lib/saju/career-style/share.mjs';
 import {YEONI_GUIDE_ART} from '@/lib/brand/yeoni-guide-art';
 import {SPEAKER_ART,speakerFor} from '@/lib/saju/speaker/index.mjs';
 import styles from './career.module.css';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 const login=()=>{const next='/saju/career-style/';window.location.assign(`/login/?next=${encodeURIComponent(next)}&returnTo=${encodeURIComponent(next)}`);};
 type CareerReport=ReturnType<typeof import('@/lib/saju/career-style/report.mjs').buildCareerReport>;
@@ -49,6 +50,7 @@ function InsightReading({item}:{item:Insight}){return <div className={styles.ins
 </div>;}
 type BundleCheckout=typeof import('@/app/_lib/billing-client').runPaidAccessGate;
 export default function CareerStyleClient({purchaseBundle}:{purchaseBundle?:BundleCheckout}={}){
+ const imgAlt=useImageAlt();
  const state=useProfiles({forceFreshOnMount:true,skipBillingSync:true});
  const [shareStatus,setShareStatus]=useState(''),[manual,setManual]=useState(false);
  const [loaded,setLoaded]=useState<{context:number;report:CareerReport}|null>(null);
@@ -172,8 +174,8 @@ export default function CareerStyleClient({purchaseBundle}:{purchaseBundle?:Bund
    {!busy&&reportVoice!==voice&&<p className={styles.analysisNote} role="status">저장된 원문은 처음 받은 {VOICES[reportVoice].name} 말투로 보관돼 있어 그대로 보여 드려요.</p>}
    <header className={styles.reportHeader}>
     {reportVoice==='neo'
-     ?<img className={`${styles.reportPortrait} ${styles.neoPortrait}`} src="/images/saju/yeongnyangi-320.webp" alt="나의 일 스타일을 짚어 주는 흰 고양이 영냥이" width={320} height={320} loading="lazy" decoding="async"/>
-     :<img className={styles.reportPortrait} src="/fuctionassets/career-style-yeoni.webp" alt="나의 일 스타일 탐색을 함께하는 꽃돼지 연이" width={600} height={400} loading="lazy" decoding="async"/>}
+     ?<img className={`${styles.reportPortrait} ${styles.neoPortrait}`} src="/images/saju/yeongnyangi-320.webp" alt={imgAlt('yeongnyangiCareerStyle','나의 일 스타일을 짚어 주는 흰 고양이 영냥이')} width={320} height={320} loading="lazy" decoding="async"/>
+     :<img className={styles.reportPortrait} src="/fuctionassets/career-style-yeoni.webp" alt={imgAlt('yeoniCareerStyle','나의 일 스타일 탐색을 함께하는 꽃돼지 연이')} width={600} height={400} loading="lazy" decoding="async"/>}
     <div><p>나의 일 스타일</p><h2 ref={reportHeading} tabIndex={-1}>{result.report.title}</h2><p>{reportVoice==='neo'?'돌려 말하지 않을게. 네가 일할 때 힘을 쓰는 데랑 새는 데를 콕 짚어 줄게.':'마음이 움직이는 일, 편안하게 힘을 쓰는 자리. 연이와 함께 당신의 하루에서 작은 실마리를 찾아봐요.'}</p></div>
    </header>
    {result.report.limitations.length>0&&<p className={styles.analysisNote}>일부 출생정보에 따른 해석 제한이 있어요. <a href="#career-calculation-scope">입력 정보와 해석 범위 확인하기</a></p>}

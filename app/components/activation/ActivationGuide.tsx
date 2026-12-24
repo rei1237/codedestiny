@@ -9,8 +9,10 @@ import { ArrowRight, Check } from 'lucide-react';
 import { activationApi, ActivationApiError, type ActivationState } from './activation-api';
 import { RewardWallet, NextConsultations } from './RewardWallet';
 import styles from './activation.module.css';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 export default function ActivationGuide() {
+  const imgAlt = useImageAlt();
   const { userKey } = useUserAccess();
   const revision = useRef(0);
   const invalidate = useCallback(() => { revision.current++; }, []);
@@ -31,14 +33,14 @@ export default function ActivationGuide() {
   };
   const earned = data?.tutorial.receipt?.status === 'granted';
   return <main className={styles.page}>
-    <header className={styles.hero}><Image src="/assets/service-intro/yeoni-gift.webp" width={176} height={198} priority alt="선물을 안고 반겨 주는 꽃돼지 연이"/>
+    <header className={styles.hero}><Image src="/assets/service-intro/yeoni-gift.webp" width={176} height={198} priority alt={imgAlt('yeoniWelcomeGift', '선물을 안고 반겨 주는 꽃돼지 연이')}/>
       <div><h1>연이랑, 내 사주부터<br/>가볍게 알아볼까요?</h1><p>처음이라 낯설어도 괜찮아요.<br/>사주를 보고, 월정석을 받고, 내게 필요한 이야기를 골라 봐요.</p></div></header>
     <ol className={styles.steps} aria-label="첫걸음 안내">
       <li><span>1</span><strong>무료 만세력 펼치기</strong><p>내 생년월일로 명식을 확인해요.</p></li>
       <li><span>2</span><strong>월정석 선물 받기</strong><p>확인한 뒤 이곳에서 선물을 받아요.</p></li>
       <li><span>3</span><strong>필요한 상담 고르기</strong><p>남은 질문이 있을 때만 더 살펴봐요.</p></li>
     </ol>
-    <Image className={styles.tutorialArt} src="/assets/yeoni/onboarding/first-steps-v1.webp" width={1800} height={600} alt="연이가 사주 지도를 펼치고, 월정석 선물을 건넨 뒤 다음 상담을 골라 주는 세 장면"/>
+    <Image className={styles.tutorialArt} src="/assets/yeoni/onboarding/first-steps-v1.webp" width={1800} height={600} alt={imgAlt('yeoniTutorialThreeScenes', '연이가 사주 지도를 펼치고, 월정석 선물을 건넨 뒤 다음 상담을 골라 주는 세 장면')}/>
     {guest ? <section className={styles.actionPanel}><h2>선물은 내 계정에 담아드려요</h2><p>로그인한 뒤 무료 만세력을 확인해 주세요.</p><Link className={styles.primary} href="/login/?next=%2Fonboarding%2F">로그인하고 시작하기 <ArrowRight size={18}/></Link></section>
       : data ? <>
         <section className={styles.actionPanel}>

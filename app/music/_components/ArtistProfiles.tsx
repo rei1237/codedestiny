@@ -5,10 +5,12 @@ import { DEST1NOVA_MEMBERS } from "../_data/dest1nova-profiles";
 import { HUMAN_MODE_COVER_URLS, type ArtistFilterKey } from "../_lib/musicFormat";
 import { MusicCover } from "./MusicCover";
 import styles from "../music-lounge.module.css";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 type Props = { artist: ArtistFilterKey };
 
 export function ArtistProfiles({ artist }: Props) {
+  const imgAlt = useImageAlt();
   const [memberId, setMemberId] = useState("neo");
   const member = DEST1NOVA_MEMBERS.find((entry) => entry.id === memberId) || DEST1NOVA_MEMBERS[0];
   if (!["all", "dest1nova", "neo", "yeoni"].includes(artist)) return null;
@@ -36,7 +38,7 @@ export function ArtistProfiles({ artist }: Props) {
       <div className={styles.artistProfileBody}>
         <p className={styles.artistIntro}>서로 다른 다섯 빛이 하나의 무대를 만듭니다. 이름을 골라 무대 위의 매력과 무대 뒤의 이야기를 만나 보세요.</p>
         <MusicCover className={styles.artistGroupImage} coverUrl={HUMAN_MODE_COVER_URLS.dest1novaVol1} resizeWidth={760}
-          alt="DEST1NOVA의 데뷔 무대. 왼쪽부터 SOLV, BAMBI, NEO, LUNE, RAVEN."
+          alt={imgAlt("dest1novaDebutStage", "DEST1NOVA의 데뷔 무대. 왼쪽부터 SOLV, BAMBI, NEO, LUNE, RAVEN.")}
           width={1448} height={1086} loading="lazy" />
         <div className={styles.artistMemberButtons} role="group" aria-label="프로필을 볼 멤버">
           {DEST1NOVA_MEMBERS.map((entry) => <button key={entry.id} type="button" aria-pressed={memberId === entry.id}

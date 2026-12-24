@@ -6,8 +6,10 @@ import {hatHouses,type HatResult} from '@/lib/yeongnyangi/hat-houses';
 import {hatHouseDialogue,hatPrologue} from '@/lib/yeongnyangi/hat-prologue';
 import HatHouseEmblem from './HatHouseEmblem';
 import styles from './hat-prologue.module.css';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 export default function HatPrologue({result,error,onFinish,onRetry}:{result:HatResult|null;error:string;onFinish:()=>void;onRetry:()=>void}){
+ const imgAlt=useImageAlt();
  const [step,setStep]=useState(0),[shown,setShown]=useState(0),[skip,setSkip]=useState(false),[reduce,setReduce]=useState(false);
  const dialogue=useRef<HTMLButtonElement>(null);
  const house=result?hatHouses.find(h=>h.id===result.houseId):undefined;
@@ -41,7 +43,7 @@ export default function HatPrologue({result,error,onFinish,onRetry}:{result:HatR
  return <section className={styles.story} aria-label="모자의 배정 이야기" data-reveal={reveal} data-speaking={!complete&&!waiting&&!error}>
   <div className={styles.visual}>
    <svg className={styles.astrolabe} viewBox="0 0 500 400" aria-hidden="true"><ellipse cx="250" cy="220" rx="188" ry="166"/><ellipse cx="250" cy="220" rx="174" ry="152" strokeDasharray="1 9"/><path d="M250 38v27m0 310v-20M45 220h28m354 0h28M105 98l22 20m246 207 22 20M105 345l22-20m246-207 22-20"/><path d="m250 14 8 14-8 14-8-14Z"/></svg>
-   <div key={step} className={styles.hatActor}><Image src="/assets/yeongnyangi/hat/spirit-hat-v2.png" width={1280} height={1280} sizes="(max-width: 600px) 80vw, 420px" alt="금빛 달 자수가 놓인 남색 벨벳 모자. 천의 주름 사이 눈과 입이 장난스럽게 미소 짓고 있어요."/></div>
+   <div key={step} className={styles.hatActor}><Image src="/assets/yeongnyangi/hat/spirit-hat-v2.png" width={1280} height={1280} sizes="(max-width: 600px) 80vw, 420px" alt={imgAlt('spiritHatPortrait','금빛 달 자수가 놓인 남색 벨벳 모자. 천의 주름 사이 눈과 입이 장난스럽게 미소 짓고 있어요.')}/></div>
    <div className={styles.whisper} aria-hidden="true"><i/><i/><i/><i/><i/></div>
    <p className={styles.scene}>{error?'잠시 숨을 고르는 모자':reveal?'달빛 아래, 네 자리를 부르다':waiting?'오래된 달의 기억을 펼치는 중':'모자의 목소리에 귀를 기울여 봐요'}</p>
    {reveal&&<div className={styles.sparkles} aria-hidden="true">{Array.from({length:9},(_,i)=><i key={i} style={{left:`${10+i*10}%`,animationDelay:`${i*35}ms`}}/>)}</div>}

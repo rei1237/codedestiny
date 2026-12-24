@@ -24,3 +24,4 @@
 .notice { max-width: 72ch; margin: 12px auto 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, currentColor 6%, transparent); font-size: 1rem; font-weight: 600; }
 @media (max-width: 360px) { .toggle { width: 100%; justify-content: flex-start; } .chevron { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .toggle, .send, .chevron { transition: none; } }
+.guide { display: block; margin-top: 12px; padding: 10px 0; text-align: center; font-size: .9375rem; color: inherit; text-decoration: underline; text-underline-offset: .22em; }

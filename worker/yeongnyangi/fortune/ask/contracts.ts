@@ -2,6 +2,10 @@ import type { DomainContext, DomainId, PackageId } from '../shared/contracts';
 import type { RuntimeLocale } from '../../../../lib/i18n/locale-normalize.js';
 
 export const ASK_EVIDENCE_VERSION = 'ask-evidence-v1' as const;
+// 2026-12-24 ask-first-chapter-v4. A new ask order pins it on its own packet while YEONGNYANGI_ASK_GUIDE_V4 is on;
+// a packet without it (every stored order) keeps the v2/v3 prompt, evidence tags and validator unchanged.
+export const ASK_GUIDE_V4 = 'ask-first-chapter-v4' as const;
+export const ASK_GUIDE_V4_FLAG = 'YEONGNYANGI_ASK_GUIDE_V4';
 import { ASK_CATEGORIES } from '../../../lib/question-intent.js';
 export { ASK_CATEGORIES };
 export type AskCategory = typeof ASK_CATEGORIES[number];
@@ -40,6 +44,7 @@ export interface EvidenceNote {
 }
 export interface EvidencePacket {
   packet_version: typeof ASK_EVIDENCE_VERSION;
+  guide?: typeof ASK_GUIDE_V4;
   today: string;
   locale: RuntimeLocale;
   engines: DomainId[];
@@ -58,8 +63,10 @@ export interface EvidencePacket {
 // Only engine results enter this boundary. No raw profile, question, or user ID.
 export interface PacketInput {
   includeSajuCycles?: boolean;
-  /** 새 질문 계층 계약(YEONGNYANGI_QUESTION_TIER_V2)만 켠다. 꺼져 있으면 패킷은 이전과 같다. */
+  /** ask-first-chapter-v4 주문(guide)만 켠다. 꺼져 있으면 패킷은 이전과 같다. */
   includeSajuJudgement?: boolean;
+  /** v4: 연애 시기 근거(romanceTiming)를 연애·재회·결혼·궁합 질문에만 싣고, 패킷에 guide 를 남긴다. */
+  guide?: typeof ASK_GUIDE_V4;
   contexts: Partial<Record<DomainId, DomainContext>>;
   today: string;
   locale?: string;

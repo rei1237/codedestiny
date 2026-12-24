@@ -9,13 +9,25 @@ import { withPdfFastDbEnv } from "../lib/pdf-runtime.js";
 import { runPaidNarrativeDelivery } from "../lib/paid-narrative-delivery.js";
 import { NARRATIVE_RESPONSE_SCHEMA, narrativePriorDigest, narrativeRepairTask, parseNarrativeResponse, stripNarrativeHeadings } from "../lib/paid-narrative-candidate.js";
 import { clampSyncLlmTimeoutMs } from "../lib/sync-llm-timeout.js";
-import { buildSajuAdapter } from "../lib/guardian-fortune/adapters/saju.js";
-import { buildSajuConceptEvidence } from "../lib/concept-consult/evidence/saju.js";
+import { buildConceptEvidence, buildConceptPreviewFacts } from "../lib/concept-consult/evidence/index.js";
+import { normalizeEgyptDraw } from "../lib/concept-consult/evidence/egypt.js";
 import { CHARM_TAIL_RULE, charmTailRule } from "../lib/concept-consult/rules/charm-tail.js";
+import { ORACLE_VERDICT_RULE, oracleVerdictRule } from "../lib/concept-consult/rules/oracle-verdict.js";
+import { REUNION_VERDICT_RULE, reunionVerdictRule } from "../lib/concept-consult/rules/reunion-verdict.js";
+import { CONTACT_WINDOWS_RULE, contactWindowsRule } from "../lib/concept-consult/rules/contact-windows.js";
+import { BOWL_TYPE_RULE, bowlTypeRule } from "../lib/concept-consult/rules/bowl-type.js";
+import { WEALTH_WINDOWS_RULE, wealthWindowsRule } from "../lib/concept-consult/rules/wealth-windows.js";
+import { WEALTH_CAUTION_YEARS_RULE, wealthCautionYearsRule } from "../lib/concept-consult/rules/wealth-caution-years.js";
+import { SPOUSE_TYPE_RULE, spouseTypeRule } from "../lib/concept-consult/rules/spouse-type.js";
+import { MARRIAGE_WINDOWS_RULE, marriageWindowsRule } from "../lib/concept-consult/rules/marriage-windows.js";
+import { MARRIAGE_CAUTION_YEARS_RULE, marriageCautionYearsRule } from "../lib/concept-consult/rules/marriage-caution-years.js";
+import { appendQuestionFit } from "../lib/question-fit.js";
+import { isQuestionCrisis } from "../lib/question-intent.js";
+import { consultationSafetyCode, consultationSafetyMessages } from "../../lib/fortune/toss-consultation-safety.mjs";
 import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
 import { checkConceptChapter, repairBudget } from "../lib/concept-consult/quality.js";
 import { conceptFollowupRoute } from "../lib/concept-consult/followup.js";
-import { conceptFeatureKey, getConceptProduct, isConceptConsultEnabled } from "../../lib/concept-consult/registry.mjs";
+import { conceptFeatureKey, conceptInputs, getConceptProduct, isConceptConsultEnabled } from "../../lib/concept-consult/registry.mjs";
 import { chapterBudgets, followUpLimit } from "../../lib/concept-consult/tiers.mjs";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
 
@@ -25,40 +37,94 @@ export const CONCEPT_REPORT_TYPE = "conceptConsult";
 const PROVIDER_TIMEOUT_MS = clampSyncLlmTimeoutMs(75000);
 const MASTER_NAMES = Object.freeze({ yeoni: "연이", neo: "네오", hanbi: "서한비", yun: "윤달", musung: "무성", yeongnyangi: "영냥이" });
 // 결정적 판정 규칙(이름 → 순수 함수). 결과 id 는 규칙 이름과 같다.
-export const CONCEPT_RULES = Object.freeze({ [CHARM_TAIL_RULE]: charmTailRule });
+export const CONCEPT_RULES = Object.freeze({
+  [CHARM_TAIL_RULE]: charmTailRule,
+  [ORACLE_VERDICT_RULE]: oracleVerdictRule,
+  [REUNION_VERDICT_RULE]: reunionVerdictRule,
+  [CONTACT_WINDOWS_RULE]: contactWindowsRule,
+  [BOWL_TYPE_RULE]: bowlTypeRule,
+  [WEALTH_WINDOWS_RULE]: wealthWindowsRule,
+  [WEALTH_CAUTION_YEARS_RULE]: wealthCautionYearsRule,
+  [SPOUSE_TYPE_RULE]: spouseTypeRule,
+  [MARRIAGE_WINDOWS_RULE]: marriageWindowsRule,
+  [MARRIAGE_CAUTION_YEARS_RULE]: marriageCautionYearsRule,
+});
+// 직접 적는 고민은 넉넉히 받아 두고, 근거 추출기가 상품 한도로 다시 자른다.
+const QUESTION_INPUT_MAX = 1000;
 const clean = (value) => String(value || "").trim();
 const providerIsLive = (ai) => Boolean(ai?.ok) && !ai.isMock && !/mock/i.test(`${ai.provider || ""} ${ai.model || ""}`);
 const kstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
-// 사주 어댑터 입력. 태어난 시간은 몰라도 진행한다.
-function normalizeProfile(profile) {
+// 명식 입력. 태어난 시간은 기본으로 몰라도 진행한다. who 는 오류 문구 앞에 붙는 사람 이름이다(상대 입력일 때 "상대").
+function normalizeProfile(profile, { gender: needsGender = true, time: needsTime = false, who = "" } = {}) {
   const source = profile && typeof profile === "object" ? profile : {};
   const birthDate = clean(source.birthDate);
   const birthTime = clean(source.birthTime);
-  const bad = (message) => { throw new HttpError(400, message, { code: "PROFILE_INVALID" }); };
+  const bad = (message) => { throw new HttpError(400, who ? `${who}의 ${message}` : message, { code: "PROFILE_INVALID" }); };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(Date.parse(`${birthDate}T00:00:00Z`))) bad("생년월일을 확인해 주세요.");
   if (birthTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(birthTime)) bad("태어난 시간을 확인해 주세요.");
   const calendarType = clean(source.calendarType || source.calendar) || "solar";
   if (!["solar", "lunar"].includes(calendarType)) bad("양력·음력을 확인해 주세요.");
-  const gender = clean(source.gender);
-  if (!["male", "female"].includes(gender)) bad("성별을 확인해 주세요.");
+  const rawGender = clean(source.gender);
+  const gender = ["male", "female"].includes(rawGender) ? rawGender : "";
+  if (needsGender && !gender) bad("성별을 확인해 주세요.");
   const hasBirthTime = Boolean(birthTime) && source.birthTimeUnknown !== true && source.hasBirthTime !== false;
+  if (needsTime && !hasBirthTime) bad("태어난 시간이 있어야 볼 수 있는 상담이에요. 태어난 시간을 넣어 주세요.");
   return { birthDate, birthTime: hasBirthTime ? birthTime : "", hasBirthTime, calendarType, gender,
     birthPlace: clean(source.birthPlace).slice(0, 80), isLeapMonth: source.isLeapMonth === true };
 }
 
+// 상품 정의의 engines·inputs 에 맞춰 입력을 만든다. 명식 하나만 받는 상품의 입력 모양은 처음 그대로다(입력 digest 가 바뀌지 않는다).
+// 맛보기는 결제 전이라 상대·고민·카드를 받지 않는다.
+function conceptInput(product, original, today, { preview = false } = {}) {
+  const engines = product.engines || [];
+  const input = {
+    ...normalizeProfile(original?.profile, {
+      // 성별은 명식을 세우는 엔진에만 쓴다. 자미두수는 태어난 시간 없이는 명반을 세울 수 없어 필수로 받는다.
+      gender: engines.includes("saju") || engines.includes("ziwei"),
+      time: engines.includes("ziwei"),
+    }),
+    targetDate: today,
+  };
+  if (preview) return input;
+  const inputs = conceptInputs(product);
+  if (inputs.includes("partner")) input.partner = normalizeProfile(original?.partner, { gender: false, who: "상대" });
+  if (inputs.includes("question")) {
+    const question = (typeof original?.question === "string" ? original.question : "").slice(0, QUESTION_INPUT_MAX);
+    // 결제 전에 막는다: 위기 신호와 위험한 방법 요청은 상담으로 받지 않고 안내만 돌려준다.
+    const safety = consultationSafetyCode(question) || (isQuestionCrisis(question) ? "TOSS_CRISIS_SUPPORT" : null);
+    if (safety) throw new HttpError(400, consultationSafetyMessages[safety], { code: "CONCEPT_QUESTION_SAFETY" });
+    input.question = question;
+  }
+  if (inputs.includes("cards")) input.cards = normalizeEgyptDraw(original?.cards);
+  return input;
+}
+
+// 추출기가 던진 입력 오류(고민이 비었다·카드가 모자라다)는 400 으로 돌려준다.
+const asInputError = (error) => (error?.code === "CONCEPT_INPUT_INVALID" ? new HttpError(400, error.message, { code: error.code }) : error);
+
 // 결제 전에 부른다. 근거 묶음과 장별 과제를 만들어 실행 기록에 고정하므로 재개·재열람은 다시 계산하지 않는다.
-export async function seedConceptConsult(product, original, { today = kstToday(), rules = CONCEPT_RULES } = {}) {
-  const input = { ...normalizeProfile(original?.profile), targetDate: today };
-  const adapterResult = await buildSajuAdapter({ ...input, topic: "daily" });
-  const evidence = buildSajuConceptEvidence({ product, input, adapterResult, rules });
+// env 는 엔진 산출법 스위치(숙요 본명숙)를 고르는 데만 쓴다. 의도 등록과 생성이 같은 env 를 넘겨 같은 근거가 나오게 한다.
+export async function seedConceptConsult(product, original, { today = kstToday(), rules = CONCEPT_RULES, env = {}, loaders = {} } = {}) {
+  let input, evidence;
+  try {
+    input = conceptInput(product, original, today);
+    evidence = await buildConceptEvidence({ product, input, rules, env, loaders });
+  } catch (error) { throw asInputError(error); }
   const budgets = chapterBudgets(product);
+  // 직접 적은 고민이 있으면 정합 계약을 장마다 붙인다. 직답은 정의가 지목한 한 장(questionOwner)이 맡는다.
+  const question = clean(input.question);
+  const owner = question ? product.chapters.find((chapter) => chapter.id === product.questionOwner) : null;
   const tasks = product.chapters.map((chapter, index) => {
     // 장 제목 번역 키는 화면이 푼다. 지시문에는 정의의 purpose 를 쓴다.
     const title = clean(chapter.title) || chapter.purpose;
+    const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence });
     return { id: chapter.id, title, titleKey: chapter.titleKey, evidence: [...chapter.evidence],
       minChars: budgets[index].minChars, targetChars: budgets[index].targetChars,
-      prompt: buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence }) };
+      prompt: owner ? appendQuestionFit(prompt, {
+        service: "concept-consult", question, locale: "ko", includeQuestion: true,
+        owner: chapter === owner ? "이번 장" : `다른 장(${clean(owner.title) || owner.purpose}) — 이번 장은 제 역할만 한다`,
+      }) : prompt };
   });
   return {
     input, tasks, conceptEvidence: evidence,
@@ -127,7 +193,7 @@ async function handleGenerate(request, env, product) {
   const body = request.method === "POST" ? await readJson(request) : {};
   const auth = await requireAuth(request, env);
   // 새 요청은 결제를 확인하기 전에 입력과 근거를 먼저 만든다. 여기서 실패하면 결제·차감에 닿지 않는다.
-  const prepared = request.method === "POST" && !body.resumeResultId ? await seedConceptConsult(product, body) : null;
+  const prepared = request.method === "POST" && !body.resumeResultId ? await seedConceptConsult(product, body, { env }) : null;
   return runPaidNarrativeDelivery(request, env, auth, body, {
     ...conceptNarrativeAdapter(env),
     featureKey,
@@ -143,7 +209,7 @@ async function handleGenerate(request, env, product) {
       if (!access?.ok) throw new HttpError(Number(access?.status || 402), "결제 확인이 필요합니다.", { code: access?.code || "PAYMENT_REQUIRED" });
       return { transactionId: access.matchedTransactionId };
     },
-    seed: async (original) => prepared || seedConceptConsult(product, original),
+    seed: async (original) => prepared || seedConceptConsult(product, original, { env }),
   });
 }
 
@@ -161,9 +227,11 @@ async function handleFollowup(request, env, product) {
 async function handlePreview(request, env, product) {
   if (request.method !== "POST") return methodNotAllowed();
   await requireAuth(request, env);
-  const { conceptEvidence } = await seedConceptConsult(product, await readJson(request));
-  const ids = new Set(product.preview?.facts || []);
-  return json({ ok: true, facts: conceptEvidence.facts.filter((fact) => ids.has(fact.id)).map(({ id, label, value }) => ({ id, label, value })) });
+  const body = await readJson(request);
+  try {
+    const input = conceptInput(product, body, kstToday(), { preview: true });
+    return json({ ok: true, facts: await buildConceptPreviewFacts({ product, input, env }) });
+  } catch (error) { throw asInputError(error); }
 }
 
 export async function handleConceptConsultRoutes(request, env = {}) {

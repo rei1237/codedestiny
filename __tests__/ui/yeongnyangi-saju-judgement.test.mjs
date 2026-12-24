@@ -7,9 +7,10 @@ const built=await build({stdin:{contents:`export {saju} from './worker/yeongnyan
 export {buildSajuJudgement} from './worker/yeongnyangi/fortune/saju/judgement';
 export {judgementFocus,JUDGEMENT_RULES} from './worker/yeongnyangi/fortune/ask/judgement-rules';
 export {buildEvidencePacket} from './worker/yeongnyangi/fortune/ask/packet';
+export {buildAskFirstChapterPrompt} from './worker/yeongnyangi/fortune/ask/prompt';
 export {ASK_CATEGORIES} from './worker/yeongnyangi/fortune/ask/contracts';`,resolveDir:process.cwd(),loader:'ts'},
  bundle:true,platform:'node',format:'esm',write:false,logLevel:'error'});
-const {saju,buildSajuJudgement,judgementFocus,JUDGEMENT_RULES,buildEvidencePacket,ASK_CATEGORIES}=
+const {saju,buildSajuJudgement,judgementFocus,JUDGEMENT_RULES,buildEvidencePacket,buildAskFirstChapterPrompt,ASK_CATEGORIES}=
  await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
 
 const TODAY='2026-12-03';
@@ -116,4 +117,46 @@ test('규칙표는 16개 카테고리를 모두 덮고, 초점은 카테고리 �
  assert.deepEqual(love.palaces,['G.day']);
  assert.ok(love.patterns.includes('P.gwansal-honjap'));
  assert.ok(love.interactions.every(id=>j.interactions.find(i=>i.id===id).palaces.includes('일주')));
+});
+<<<<<<< HEAD
+test('ask v4 패킷은 연애 시기 근거를 연애 계열 질문에만 싣고, 판단 근거의 기간 밖 합충 행을 프롬프트에서 뺀다', async () => {
+ const base={includeSajuCycles:true,contexts:{saju:await sample()},today:TODAY,tier:'mackerel',birthTimeKnown:true,birthProfileAvailable:true};
+ const stored=buildEvidencePacket(base),v4=buildEvidencePacket({...base,guide:'ask-first-chapter-v4',includeSajuJudgement:true});
+ const romance=p=>[...p.facts,...p.timing].filter(a=>a.label.startsWith('romanceTiming'));
+ assert.equal('guide' in stored,false);
+ assert.ok(romance(stored).length&&romance(stored).every(a=>a.tags.includes('money')));
+ assert.equal(v4.guide,'ask-first-chapter-v4');
+ assert.ok(romance(v4).length&&romance(v4).every(a=>a.tags.join()==='love,reunion,marriage,compatibility,other'));
+ const range={scale:'year',label:'2027년',start:'2027-01-01',end:'2027-12-31'};
+ const consultation={asOf:TODAY,timezone:'Asia/Seoul',period:{kind:'requested',label:'2027년',start:range.start,end:range.end,ranges:[range],resolver:'ask-period-v1'},
+  questions:[{id:'q1',text:'2027년 재물운은 어떤가요?',chapterId:'first'},{id:'q2',text:'연애는 언제 풀릴까요?',chapterId:'first'}]};
+ const analysis={version:'ask-analysis-v1',source:'rules',questions:[{questionId:'q1',category:'money',needsTiming:true},{questionId:'q2',category:'love',needsTiming:true}]};
+ const old=buildAskFirstChapterPrompt(consultation,analysis,stored),guide=buildAskFirstChapterPrompt(consultation,analysis,v4);
+ assert.equal(old.version,'ask-first-chapter-v3');
+ assert.ok(old.questions.every(q=>!('first' in q.answerGuide))&&!old.evidence.facts.some(f=>f.label==='sajuJudgement'));
+ assert.equal(guide.version,'ask-first-chapter-v4');
+ const judgement=guide.evidence.facts.find(f=>f.label==='sajuJudgement'),rows=new Set(judgement.value.interactions.map(i=>i.id));
+ const [money,love]=guide.questions;
+ assert.equal(money.answerGuide.first.factId,judgement.id);
+ assert.deepEqual(love.answerGuide.first.palaces,['G.day']);
+ assert.ok(money.factIds.includes(judgement.id)&&money.answerGuide.first.interactions.every(id=>rows.has(id)));
+ // 상담일(2026-12)부터 요청 기간 끝(2027-12)까지의 세운·월운 합충만 남고, 원국 합충은 그대로다.
+ assert.ok([...rows].some(id=>id.startsWith('I.natal.'))&&[...rows].some(id=>id.startsWith('I.year.2027.')));
+ assert.ok(![...rows].some(id=>/^I\.month\.2026-(0\d|1[01])\./.test(id)));
+ const offered=q=>new Set([...q.factIds,...q.timingIds]);
+ const romanceIds=romance(v4).map(a=>a.id);
+ assert.ok(romanceIds.every(id=>!offered(money).has(id))&&romanceIds.some(id=>offered(love).has(id)));
+=======
+
+test('월 합충 행만 끄면 월 판정(luck)과 다른 층은 그대로 남는다 (2026-12-25 참치 토큰)', async () => {
+ const ctx=await sample();
+ const full=buildSajuJudgement(ctx,{premium:true,today:TODAY});
+ const lean=buildSajuJudgement(ctx,{premium:true,today:TODAY,monthInteractions:false});
+ assert.ok(full.interactions.some(i=>i.layer==='month'));
+ assert.ok(!lean.interactions.some(i=>i.layer==='month'));
+ assert.deepEqual(lean.interactions,full.interactions.filter(i=>i.layer!=='month'));
+ assert.deepEqual(lean.luck,full.luck);
+ assert.deepEqual({...lean,interactions:null,shinsal:null},{...full,interactions:null,shinsal:null});
+ assert.ok(JSON.stringify(lean).length<JSON.stringify(full).length);
+>>>>>>> origin/main
 });

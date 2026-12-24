@@ -13,6 +13,7 @@ import type { NeoEducationPaymentMethod, NeoEducationQuote } from './checkout';
 import NeoReportBook from './NeoReportBook';
 import type { NeoReport } from './report-types';
 import styles from './neo.module.css';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 type Option = { value: string; label: string };
 type Question = { id: string; label: string; options: Option[] };
@@ -42,6 +43,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function NeoEducationClient() {
+  const imgAlt = useImageAlt();
   const auth = useAuthStore(), owner = String(auth.user?.id || auth.user?.userId || '');
   const [step, setStep] = useState(0), [input, setInput] = useState<Intake>(() => createNeoEducationIntakeDefaults() as Intake);
   const [profiles, setProfiles] = useState<Profile[]>([]), [orders, setOrders] = useState<Order[]>([]), [order, setOrder] = useState<Order | null>(null);
@@ -219,7 +221,7 @@ export default function NeoEducationClient() {
       {!auth.isAuthenticated ? <a className={styles.secondary} href={initialId ? '/login/?next=' + encodeURIComponent('/neo-education/?orderId=' + initialId + (returnPaymentId ? '&paymentId=' + returnPaymentId : '') + '#my-report') : '/login/?next=%2Fneo-education%2F%23my-report'}>로그인하고 결과 보기</a> : <div className={styles.actions}><button className={styles.primary} disabled={busy} onClick={() => void orderAction(initialId ? 'status' : 'latest', initialId || undefined)}>내 성장 기록 열기</button><button className={styles.secondary} disabled={busy} onClick={() => void orderAction('list')}>자녀별 기록 보기</button><a href="/records/">통합 보관함</a><a href="/points/history/">구매 내역</a></div>}
       {orders.length > 0 && <ul className={styles.orderList}>{orders.map(item => <li key={item.orderId}><button disabled={busy} onClick={() => void orderAction('status', item.orderId)}>{item.nickname || '아이'} · {item.createdAt ? new Date(item.createdAt).toLocaleDateString('ko-KR') : '생성일 확인 중'}<span>{statusLabels[item.state] || '상태 확인하기'}</span></button></li>)}</ul>}
       <p role="status">{message || (busy ? '주문을 확인하고 있어요.' : '')}</p>
-      {order && <><div className={styles.orderStatus} role="status"><p>{order.nickname || '아이'}의 성장 기록</p>{order.deliveryDueAt && <p>완성본 제공 기한 · {new Date(order.deliveryDueAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} 자정 전 (한국시간)</p>}<h3>{statusLabels[order.stage] || statusLabels[order.state] || '주문 상태를 확인하고 있어요'}</h3>{pending.includes(order.state) && <img src="/images/neo-education/generating-480.webp" width="480" height="600" alt="별빛 지도를 정리하는 네오" loading="lazy" />}</div>
+      {order && <><div className={styles.orderStatus} role="status"><p>{order.nickname || '아이'}의 성장 기록</p>{order.deliveryDueAt && <p>완성본 제공 기한 · {new Date(order.deliveryDueAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} 자정 전 (한국시간)</p>}<h3>{statusLabels[order.stage] || statusLabels[order.state] || '주문 상태를 확인하고 있어요'}</h3>{pending.includes(order.state) && <img src="/images/neo-education/generating-480.webp" width="480" height="600" alt={imgAlt('neoSortingStarMap', '별빛 지도를 정리하는 네오')} loading="lazy" />}</div>
         <div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={() => void orderAction('status', order.orderId)}>상태 새로 확인</button>{order.quote && ['awaiting_payment', 'funding_pending'].includes(order.state) && <button className={styles.secondary} disabled={busy} onClick={() => void checkout(order)}>이 주문의 결제 확인·이어서 진행</button>}{order.retryAllowed && <button className={styles.secondary} disabled={busy} onClick={() => void orderAction('retry', order.orderId)}>추가 결제 없이 다시 시도</button>}{['awaiting_payment', 'funding_pending', 'queued', 'generating', 'validating', 'persisted', 'failed'].includes(order.state) && <button className={styles.secondary} disabled={busy} onClick={() => void orderAction('cancel', order.orderId)}>결과 제공 전 취소 요청</button>}<a href="/contact/">하자·누락·환급 문의</a></div>
         {order.result && <><NeoReportBook report={order.result} /><div className={styles.actions}>{deleteConfirm ? <><p>개인화 입력과 결과를 삭제하면 다시 열 수 없어요. 거래 기록과 법정 권리는 별도로 유지됩니다.</p><button disabled={busy} onClick={() => void orderAction('erase', order.orderId)}>결과 삭제하기</button><button onClick={() => setDeleteConfirm(false)}>돌아가기</button></> : <button onClick={() => setDeleteConfirm(true)}>개인화 결과 삭제</button>}</div></>}
       </>}

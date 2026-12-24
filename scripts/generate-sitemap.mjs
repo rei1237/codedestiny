@@ -235,6 +235,8 @@ const coreRoutes = [
   // /stories 보다 우선순위를 낮춘다.
   { path: "/world", changefreq: "monthly", priority: 0.7 },
   { path: "/entry-webtoon", changefreq: "monthly", priority: 0.65 },
+  // 달빛 이야기: 웹툰·라이트 노벨·음악 진입 모음(app/contents/page.tsx).
+  { path: "/contents", changefreq: "monthly", priority: 0.7 },
   { path: "/business/api", changefreq: "monthly", priority: 0.75 },
   { path: "/business/api/docs", changefreq: "monthly", priority: 0.65 },
   { path: "/insights/saju", changefreq: "weekly", priority: 0.84 },

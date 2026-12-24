@@ -19,6 +19,7 @@ import {YEONGNYANGI_REPORT_PROMISE} from '../_lib/report-promise';
 import {REPORT_TIERS,type ReportTier} from '../_lib/image-report';
 import FishValueTable from './FishValueTable';
 import {fishRows} from '../_lib/fish-value-rows';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 /** One line on what the paid image report holds for a tier (see _lib/image-report). */
 export function reportSummary(fish:string,chapters:number){
@@ -33,6 +34,7 @@ export function trackProductStep(event:string, domain:string, itemId:string, sur
  trackEvent(event,{service:'yeongnyangi',domain,item_id:itemId,content_id:CURIOSITY_VERSION,locale,surface});
 }
 export default function ProductGuide({domain,offers,surface='home_catalog'}:{domain:DomainId;offers:ProductOffer[];surface?:'home_catalog'|'product_page'}){
+ const imgAlt=useImageAlt();
  const {siteLocale}=useReadingLanguage();
  const [fish,setFish]=useState('mackerel');
  const sampleId=useId();
@@ -62,8 +64,8 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
    <p className={styles.note}>형식을 보여주는 가상의 편집 예시예요. 실제 고객 결과나 지금 방문한 분의 운세가 아니에요.</p>
    <blockquote>{copy.example}</blockquote>
    <figure className={styles.reportPreview}>
-    <img src="/assets/yeongnyangi/report-preview/sample-cover.webp" width={720} height={1258} loading="lazy" alt="영냥이 이미지 리포트 예시 표지: 등급, 장 수, 핵심 키워드, 한 줄 요약"/>
-    <img src="/assets/yeongnyangi/report-preview/sample-chapters.webp" width={720} height={1040} loading="lazy" alt="영냥이 이미지 리포트 예시: 장별 하이라이트 카드"/>
+    <img src="/assets/yeongnyangi/report-preview/sample-cover.webp" width={720} height={1258} loading="lazy" alt={imgAlt('reportSampleCover','영냥이 이미지 리포트 예시 표지: 등급, 장 수, 핵심 키워드, 한 줄 요약')}/>
+    <img src="/assets/yeongnyangi/report-preview/sample-chapters.webp" width={720} height={1040} loading="lazy" alt={imgAlt('reportSampleChapters','영냥이 이미지 리포트 예시: 장별 하이라이트 카드')}/>
     <figcaption>{YEONGNYANGI_REPORT_PROMISE} 실제 리포트에는 내 결과의 장과 처방이 담겨요.</figcaption>
    </figure>
    <div className={styles.sampleMethod}><strong>내 상담에서는 무엇이 달라질까요?</strong><p>{copy.method}</p><p>질문 상담을 선택하면 질문에 맞춰 답·근거·해볼 행동을 정리해요.</p></div>
