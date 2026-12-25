@@ -712,7 +712,7 @@ Chrome에서 360×800, 390×844, 768×1024, 960×720, 1440×900 및 가로 844×
 
 ### 홈 카드 그림은 임시 연결이다
 
-새 그림 생성은 codex 사용 한도 초과로 2026-12-27 06:55 까지 막혔다. 그때까지 render-flow-v2-home.mjs 의 CARD_ART 가 기존 explore-v2 그림을 가리킨다. 화면 판정의 낮음 2건: 사주 두 장은 단색 배경이라 다른 장면 그림보다 평면적이고, 궁합 그림에 연이 한 명만 나온다. 새 그림으로 바꾸면 함께 풀린다. 재개 절차와 프롬프트는 [docs/prompts/2026-12-25-home-card-art.md](../prompts/2026-12-25-home-card-art.md).
+새 그림 생성은 codex 사용 한도 초과로 2026-12-27 06:55 까지 막혔다. 그때까지 render-flow-v2-home.mjs 의 CARD_ART 가 기존 장면 그림(service-introductions 의 yeongnyangi-saju · yeongnyangi-fusion-saju-ziwei · tea-saju-compat)을 가리킨다(사용자 지시 "다른 이미지로 대체해줘"로 explore-v2 단색 그림에서 교체). 화면 판정의 낮음 1건: 영냥이 두 장이 같은 모자·정면 자세라 1280 에서 나란히 놓이면 비슷해 보인다. 세 그림은 다른 상품의 카드 그림으로도 등록돼 있어 전용 새 그림으로 바꾸면 풀린다. 재개 절차와 프롬프트는 [docs/prompts/2026-12-25-home-card-art.md](../prompts/2026-12-25-home-card-art.md).
 
 ### 결정 대기 6건은 추천안으로 닫음
 

@@ -1,6 +1,6 @@
 # 홈 격자 카드 그림 3장 · 생성 재개 준비물 (2026-12-25)
 
-대상은 `/ggulggul/` 격자의 "내 사주 풀이"(saju-reading), "고민 하나 사주로 물어보기"(saju-question), "두 사람 궁합"(compatibility)이다. codex 사용 한도 초과로 2026-12-27 06:55 이후에 다시 실행한다. 그때까지는 `lib/catalog/render-flow-v2-home.mjs` 의 `CARD_ART` 가 기존 explore-v2 그림을 임시로 가리킨다.
+대상은 `/ggulggul/` 격자의 "내 사주 풀이"(saju-reading), "고민 하나 사주로 물어보기"(saju-question), "두 사람 궁합"(compatibility)이다. codex 사용 한도 초과로 2026-12-27 06:55 이후에 다시 실행한다. 그때까지는 `lib/catalog/render-flow-v2-home.mjs` 의 `CARD_ART` 가 기존 service-introductions 장면 그림(yeongnyangi-saju · yeongnyangi-fusion-saju-ziwei · tea-saju-compat)을 가리킨다.
 
 참조 그림(`ref/`)은 스크래치에만 있었다. 다시 만들 때는 공식 캐릭터 시트(영냥이·연이 전신)와 같은 화풍의 기존 그림(`public/images/service-introductions/yeongnyangi-saju.webp`, `fortune-tea-house.webp`)을 PNG 로 바꿔 넣는다. `S` 는 작업 폴더로 바꾼다. 한 장씩 순차 실행하고, 시트와 얼굴·체형·손발·꼬리 수를 대조한다. 두 번 연속 다르면 멈추고 묻는다.
 
