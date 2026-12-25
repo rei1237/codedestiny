@@ -99,7 +99,8 @@ export function KakaoCompletionNotice({ source, id, className = '', availability
     {open && <div id={panelId} className={styles.panel}>
       <p className={styles.lead}>상담이 완성되면 결제하신 계정의 휴대폰 번호로 카카오 알림톡을 한 번 보내요. 질문과 결과 내용은 담지 않아요.</p>
       <p className={styles.small}>카카오톡을 쓰지 않는 번호에는 문자로 대신 보내지 않아요. 알림을 받지 않아도 완성된 상담은 보관함에 그대로 있어요.</p>
-      <button type="button" className={styles.send} disabled={busy} onClick={() => void request()}><KakaoMark />{busy ? '신청하는 중…' : '알림 신청하기'}</button>
+      <p className={styles.small}>신청하면 계정 휴대폰 번호를 이 알림 한 번을 보내는 데 쓰고, 발송을 맡은 솔라피와 카카오에 그 번호를 전달하는 데 동의하게 돼요. <a href="/privacy-policy/">개인정보처리방침</a></p>
+      <button type="button" className={styles.send} disabled={busy} onClick={() => void request()}><KakaoMark />{busy ? '신청하는 중…' : '동의하고 알림 신청하기'}</button>
     </div>}
     {error && <p role="status" className={styles.notice}>{error}</p>}
   </section>;
