@@ -2075,6 +2075,18 @@ const app = {
         const { runGgulDeliveryNotifications } = await import('./lib/ggul-delivery-notifications.js');
         await runGgulDeliveryNotifications(env);
       })().catch(() => console.error('[ggul-delivery] notifications pending')));
+      // 완료 알림톡: 스위치가 꺼져 있으면 모듈도 불러오지 않는다.
+      ctx.waitUntil((async () => {
+        const { kakaoDeliveryOn } = await import('./lib/kakao-delivery-flags.js');
+        if (!kakaoDeliveryOn(env, 'KAKAO_COMPLETION_NOTICE')) return;
+        const [{ connectDb }, { runCompletionNoticeSweep }, { createCompletionAlimtalkSender }] = await Promise.all([
+          import('./lib/db.js'), import('./lib/kakao-channel.js'), import('./lib/kakao-alimtalk.js')]);
+        // 템플릿·자격 증명이 아직 없으면 신청을 건드리지 않는다(빈 어댑터로 닫아 버리지 않는다).
+        const send = createCompletionAlimtalkSender(env);
+        if (!send) return;
+        await connectDb(env);
+        await runCompletionNoticeSweep(env, { send });
+      })().catch(() => console.error('[kakao-notice] sweep pending')));
       ctx.waitUntil((async () => {
         const { dispatchPreparedGgulOutbox } = await import('./lib/ggul-prepared-delivery.js');
         await dispatchPreparedGgulOutbox(env);
