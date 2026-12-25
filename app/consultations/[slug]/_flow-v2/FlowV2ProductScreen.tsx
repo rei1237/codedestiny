@@ -5,7 +5,8 @@
 // CTA 는 결제를 하지 않는다. 입력을 기존 상품 페이지 채널에 넘기고 그 페이지로 이동한다(startCheckout).
 // STEP 4: 비로그인이면 CTA 가 초안을 30분 맡기고(URL 엔 ?lw=<토큰>만) 로그인 시트를 연다. 로그인 뒤 이 화면으로
 // 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { m, useReducedMotion } from 'framer-motion';
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import ReviewProof from '@/app/components/ReviewProof';
 import CutReader from '@/app/components/webtoon/CutReader';
@@ -96,41 +97,109 @@ function seedToPerson(seed: AiPrefillSeed, card: { id?: string; profileId?: stri
   };
 }
 
-function PersonFields({ title, hint, person, onChange, withPicker }: {
-  title: string; hint?: string; person: FlowV2Person; onChange: (next: FlowV2Person) => void; withPicker?: boolean;
+// 입력 구획 등장 모션(시각 전용). 서버와 첫 그리기는 항상 보이는 상태('static')이고, 구획이 아직 화면 아래에 있을 때만
+// 숨겼다가('hidden') 화면에 들어오면 칸들이 짧은 시차로 떠오른다('shown'). 모션 줄이기에서는 'static' 그대로다.
+// 시간은 모션 토큰 값(--cd-dur-fast/base/emph = 0.12/0.22/0.38s), 곡선은 --cd-ease-out 과 같다. transform·opacity 만 쓴다.
+type RiseState = 'static' | 'hidden' | 'primed' | 'shown';
+const EASE_OUT = [0.22, 0.61, 0.36, 1] as const;
+const RiseContext = createContext<{ state: RiseState; reduced: boolean }>({ state: 'static', reduced: false });
+
+function useRiseState(el: HTMLElement | null, reduced: boolean): RiseState {
+  const [state, setState] = useState<RiseState>('static');
+  useEffect(() => {
+    if (!el || reduced || typeof IntersectionObserver === 'undefined') { setState('static'); return; }
+    let armed = false;
+    let frame = 0;
+    const io = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry.isIntersecting) {
+        io.disconnect();
+        if (!armed) return; // 이미 보이는 내용은 숨기지 않는다.
+        // 두 프레임 먼저 '숨김' 값을 모션 쪽에 다시 심는다. 가림 CSS 를 걷는 순간 한 프레임 번쩍이지 않게 한다.
+        setState('primed');
+        frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setState('shown')); });
+        return;
+      }
+      if (!armed && entry.boundingClientRect.top > 0) { armed = true; setState('hidden'); }
+    });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(frame); };
+  }, [el, reduced]);
+  return state;
+}
+
+/**
+ * 순서(order)만큼 25ms 씩 늦게 떠오른다. 마지막 칸도 0.5초 안에 끝난다(최대 0.2s 지연 + 0.22s).
+ * 모션 기능은 늦게 실린다(LazyMotion). 그 전에 숨긴 칸은 CSS([data-rise] [data-rise-item])가 가린다.
+ * onUpdate 를 달아 투명도를 매 프레임 인라인 값으로 그리게 한다. 브라우저 가속 애니메이션에 맡기면
+ * 끝나는 순간 인라인 값(숨김)이 한 프레임 비친다(실측).
+ */
+const keepInline = () => {};
+const riseProps = (state: RiseState, order: number, emph = false) => ({
+  initial: false as const,
+  'data-rise-item': '',
+  onUpdate: keepInline,
+  animate: state === 'hidden' ? { opacity: 0, y: emph ? 20 : 14 }
+    : state === 'primed' ? { opacity: 0.001, y: emph ? 20 : 14 } : { opacity: 1, y: 0 },
+  transition: state === 'shown' ? { duration: emph ? 0.38 : 0.22, delay: Math.min(order, 8) * 0.025, ease: EASE_OUT } : { duration: 0 },
+});
+function useRise() {
+  const { state } = useContext(RiseContext);
+  return (order: number) => riseProps(state, order);
+}
+
+/** 선택 칸의 선택 표시. 같은 layoutId 끼리 미끄러지듯 옮겨 간다(모션 줄이기에서는 즉시). */
+function SegmentPill({ id }: { id: string }) {
+  const { reduced } = useContext(RiseContext);
+  return <m.span layoutId={id} aria-hidden="true" className={styles.pill} style={{ borderRadius: 12 }}
+    transition={{ duration: reduced ? 0 : 0.22, ease: EASE_OUT }}/>;
+}
+
+function PersonFields({ title, hint, person, onChange, withPicker, order = 0 }: {
+  title: string; hint?: string; person: FlowV2Person; onChange: (next: FlowV2Person) => void; withPicker?: boolean; order?: number;
 }) {
   const id = useId();
+  const rise = useRise();
   const set = (patch: Partial<FlowV2Person>) => onChange({ ...person, ...patch, ...(('profileId' in patch) ? {} : { profileId: '' }) });
+  const calendar = person.calendarType || 'solar';
   return <fieldset className={styles.person}>
-    <legend className={styles.blockTitle}>{title}</legend>
-    {hint && <p className={styles.groupLabel}>{hint}</p>}
-    {withPicker && <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
-      onSelect={(seed, card) => onChange(seedToPerson(seed, card))}/>}
-    <label className={styles.field} htmlFor={`${id}-name`}>{C.name}
-      <input id={`${id}-name`} type="text" autoComplete="off" maxLength={20} value={person.name || ''} onChange={(e) => set({ name: e.target.value })}/>
-    </label>
-    <label className={styles.field} htmlFor={`${id}-date`}>{C.birthDate}
-      <input id={`${id}-date`} type="text" inputMode="numeric" autoComplete="bday" placeholder="YYYY-MM-DD" maxLength={10}
-        value={person.birthDate || ''} onChange={(e) => set({ birthDate: maskBirthDateInput(e.target.value) })}/>
-    </label>
-    <div role="radiogroup" aria-label={C.calendar} className={styles.segmentSmall}>
+    <m.legend {...rise(order)} className={styles.blockTitle}>{title}</m.legend>
+    <m.div {...rise(order)}>
+      {hint && <p className={styles.groupLabel}>{hint}</p>}
+      {withPicker && <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
+        onSelect={(seed, card) => onChange(seedToPerson(seed, card))}/>}
+    </m.div>
+    <m.div {...rise(order + 1)} className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+      <label className={styles.field} htmlFor={`${id}-name`}>{C.name}
+        <input id={`${id}-name`} type="text" autoComplete="off" maxLength={20} value={person.name || ''} onChange={(e) => set({ name: e.target.value })}
+          data-valid={person.name?.trim() ? 'true' : undefined}/>
+      </label>
+      <label className={styles.field} htmlFor={`${id}-date`}>{C.birthDate}
+        <input id={`${id}-date`} type="text" inputMode="numeric" autoComplete="bday" placeholder="YYYY-MM-DD" maxLength={10}
+          value={person.birthDate || ''} onChange={(e) => set({ birthDate: maskBirthDateInput(e.target.value) })}
+          data-valid={/^\d{4}-\d{2}-\d{2}$/.test(person.birthDate || '') ? 'true' : undefined}/>
+      </label>
+    </m.div>
+    <m.div {...rise(order + 2)} role="radiogroup" aria-label={C.calendar} className={`${styles.track} grid grid-flow-col auto-cols-fr gap-1 p-1`}>
       {([['solar', C.solar], ['lunar', C.lunar], ['lunar_leap', C.lunarLeap]] as const).map(([value, label]) =>
-        <button key={value} type="button" role="radio" aria-checked={(person.calendarType || 'solar') === value}
-          onClick={() => set({ calendarType: value })}>{label}</button>)}
-    </div>
-    <div className={styles.timeRow}>
+        <button key={value} type="button" role="radio" aria-checked={calendar === value}
+          onClick={() => set({ calendarType: value })}>{calendar === value && <SegmentPill id={`${id}-calendar-pill`}/>}<span className="relative">{label}</span></button>)}
+    </m.div>
+    <m.div {...rise(order + 3)} className={styles.timeRow}>
       <label className={styles.field} htmlFor={`${id}-time`}>{C.birthTime}
         <input id={`${id}-time`} type="time" disabled={person.timeUnknown} value={person.timeUnknown ? '' : person.birthTime || ''}
-          onChange={(e) => set({ birthTime: e.target.value })}/>
+          onChange={(e) => set({ birthTime: e.target.value })} data-valid={!person.timeUnknown && person.birthTime ? 'true' : undefined}/>
       </label>
       <label className={styles.check}><input type="checkbox" checked={Boolean(person.timeUnknown)}
         onChange={(e) => set({ timeUnknown: e.target.checked, ...(e.target.checked ? { birthTime: '' } : {}) })}/>{C.timeUnknown}</label>
-    </div>
-    <p className={styles.groupLabel} id={`${id}-gender`}>{C.gender} · {title}</p>
-    <div role="radiogroup" aria-labelledby={`${id}-gender`} className={styles.segmentSmall}>
-      {([['female', C.female], ['male', C.male]] as const).map(([value, label]) =>
-        <button key={value} type="button" role="radio" aria-checked={person.gender === value} onClick={() => set({ gender: value })}>{label}</button>)}
-    </div>
+    </m.div>
+    <m.div {...rise(order + 4)}>
+      <p className={styles.groupLabel} id={`${id}-gender`}>{C.gender} · {title}</p>
+      <div role="radiogroup" aria-labelledby={`${id}-gender`} className={`${styles.track} grid grid-flow-col auto-cols-fr gap-1 p-1`}>
+        {([['female', C.female], ['male', C.male]] as const).map(([value, label]) =>
+          <button key={value} type="button" role="radio" aria-checked={person.gender === value} onClick={() => set({ gender: value })}>{person.gender === value && <SegmentPill id={`${id}-gender-pill`}/>}<span className="relative">{label}</span></button>)}
+      </div>
+    </m.div>
   </fieldset>;
 }
 
@@ -143,6 +212,11 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
   const [authNotice, setAuthNotice] = useState('');
   const [resume, setResume] = useState<'restored' | 'expired' | null>(null);
   const ctaRef = useRef<HTMLButtonElement>(null);
+  const [inputEl, setInputEl] = useState<HTMLElement | null>(null);
+  const reduced = Boolean(useReducedMotion());
+  const riseState = useRiseState(inputEl, reduced);
+  const riseValue = useMemo(() => ({ state: riseState, reduced }), [riseState, reduced]);
+  const rise = (order: number, emph = false) => riseProps(riseState, order, emph);
   const depth: CatalogDepth = draft.depth === 'deep' && item.deep ? 'deep' : 'base';
   const price = priceOf(item, depth);
   const passCovers = usePassCovers(item, depth);
@@ -284,9 +358,9 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
     <TutorialWebtoon id="consultation-flow" guide={tutorialGuideFor(item)} tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}
       hereHref={inputAtDestination ? '#flowv2-cta-note' : '#flowv2-input'}/>
     {inputAtDestination && <MasterInputGuide service={item.id} image={guide.image}/>}
-    {!inputAtDestination && <section className={styles.card} id="flowv2-input" aria-label="상담 정보">
-      <MasterInputGuide service={item.id} image={guide.image}/>
-      {teaCup && <div className={styles.question} data-flow-v2-tea-cups>
+    {!inputAtDestination && <section ref={setInputEl} data-rise={riseState} className={`${styles.card} ${styles.inputCard}`} id="flowv2-input" aria-label="상담 정보"><RiseContext.Provider value={riseValue}>
+      <m.div {...rise(0, true)}><MasterInputGuide service={item.id} image={guide.image} lead/></m.div>
+      {teaCup && <m.div {...rise(1)} className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>
         <p className={styles.groupLabel}>{C.teaCupHint}</p>
         <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={styles.chips}>
@@ -294,23 +368,23 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
             className={styles.chip} aria-checked={cupId === cup.id} data-tea-cup={cup.id}
             onClick={() => update({ cupId: cup.id })}>{cup.topic} · {cup.name}</button>)}
         </div>
-      </div>}
-      {item.inputs === 'me+question' && <div className={styles.question}>
+      </m.div>}
+      {item.inputs === 'me+question' && <m.div {...rise(teaCup ? 2 : 1)} className={styles.question}>
         <label className={styles.blockTitle} htmlFor={questionId}>{C.questionTitle}</label>
         <textarea id={questionId} rows={3} maxLength={1000} placeholder={C.questionPlaceholder} value={draft.question || ''}
-          onChange={(e) => update({ question: e.target.value })}/>
+          onChange={(e) => update({ question: e.target.value })} data-valid={draft.question?.trim() ? 'true' : undefined}/>
         {examples.length > 0 && !draft.question?.trim() && <div className={styles.chips} role="group" aria-label={C.questionExamples}>
           {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => { update({ question: text }); document.getElementById(questionId)?.focus(); }}>{text}</button>)}
         </div>}
-      </div>}
-      {savedProfileOnly ? <>
+      </m.div>}
+      {savedProfileOnly ? <m.div {...rise(2)}>
         <p className={styles.groupLabel}>{C.savedProfileOnly}</p>
         <SavedBirthProfilePicker label={C.savedProfile} className={styles.picker} onHasProfilesChange={() => {}}
           onClear={() => update({ me: {} })} onSelect={(seed, card) => update({ me: seedToPerson(seed, card) })}/>
-      </> : <PersonFields title={C.meTitleFor[item.id] || C.meTitle} hint={teaCup ? C.teaIntake : C.meHintFor[item.id]} person={draft.me || {}} withPicker
-        onChange={(me) => update({ me })}/>}
-      {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} onChange={(partner) => update({ partner })}/>}
-    </section>}
+      </m.div> : <PersonFields title={C.meTitleFor[item.id] || C.meTitle} hint={teaCup ? C.teaIntake : C.meHintFor[item.id]} person={draft.me || {}} withPicker
+        order={3} onChange={(me) => update({ me })}/>}
+      {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} order={8} onChange={(partner) => update({ partner })}/>}
+    </RiseContext.Provider></section>}
 
     <section className={styles.below} aria-labelledby="flowv2-faq">
       <h2 id="flowv2-faq" className={styles.blockTitle}>{C.faqTitle}</h2>

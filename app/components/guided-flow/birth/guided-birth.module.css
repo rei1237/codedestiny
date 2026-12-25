@@ -7,15 +7,15 @@
 }
 .guide {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   align-items: center;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--gf-line-soft);
 }
 .guide img {
   flex: none;
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   object-fit: cover;
   border: 1px solid var(--gf-line);
   border-radius: 50%;

@@ -9,7 +9,7 @@
   --fv-gold:var(--cd-gold);--fv-hair:color-mix(in srgb,var(--cd-gold) 62%,transparent);--fv-alert:var(--cd-primary-hover);
   --fv-night:var(--cd-text);--fv-night-2:color-mix(in srgb,var(--cd-text) 78%,var(--cd-primary));--fv-night-ink:var(--cd-bg);
   --fv-night-muted:var(--cd-accent-soft);--fv-night-gold:var(--cd-gold);
-  --fv-cta:linear-gradient(105deg,var(--cd-primary),var(--cd-primary-hover));--fv-cta-ink:var(--cd-primary-ink);
+  --fv-cta:linear-gradient(105deg,var(--cd-primary),var(--cd-primary-hover));--fv-cta-ink:var(--cd-primary-ink);--fv-valid:var(--cd-nav-active);
   min-height:100vh;max-width:560px;margin:0 auto;padding:0 16px;box-sizing:border-box;overflow-wrap:anywhere;background:var(--fv-paper);color:var(--fv-ink);
   font:400 16px/1.6 var(--font-body,system-ui,sans-serif);word-break:keep-all;
 }
@@ -22,7 +22,7 @@
   --fv-soft:color-mix(in srgb,var(--yn-gold) 14%,var(--yn-surface));--fv-badge:var(--yn-gold);--fv-field:var(--yn-deep);
   --fv-gold:var(--yn-gold);--fv-hair:color-mix(in srgb,var(--yn-gold) 55%,transparent);--fv-alert:var(--yn-gold-hover);
   --fv-night:var(--yn-deep);--fv-night-2:var(--yn-raised);--fv-night-ink:var(--yn-ivory);--fv-night-muted:var(--yn-muted);--fv-night-gold:var(--yn-gold);
-  --fv-cta:linear-gradient(105deg,var(--yn-gold),var(--yn-gold-hover));--fv-cta-ink:var(--yn-deep);
+  --fv-cta:linear-gradient(105deg,var(--yn-gold),var(--yn-gold-hover));--fv-cta-ink:var(--yn-deep);--fv-valid:var(--yn-gold);
 }
 /* 네오는 지금까지의 보랏빛 달빛 값을 그대로 옮겨 둔다(시각 변화 없음). */
 .page[data-fv-master="neo"]{
@@ -30,7 +30,7 @@
   --fv-accent:#7052aa;--fv-accent-deep:#593883;--fv-on-accent:#ffffff;--fv-soft:#f1ebfc;--fv-badge:#593889;--fv-field:#fdfbff;
   --fv-gold:#f6d8b4;--fv-hair:color-mix(in srgb,#f6d8b4 70%,transparent);--fv-alert:#a3213f;
   --fv-night:#2c203e;--fv-night-2:#41305a;--fv-night-ink:#fff4ed;--fv-night-muted:#d9cde6;--fv-night-gold:#f6d8b4;
-  --fv-cta:linear-gradient(105deg,#6946a3,#593883);--fv-cta-ink:#ffffff;
+  --fv-cta:linear-gradient(105deg,#6946a3,#593883);--fv-cta-ink:#ffffff;--fv-valid:color-mix(in srgb,var(--fv-gold) 70%,var(--fv-accent-deep));
 }
 .nav{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--fv-line);padding:4px 0}
 .nav a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--fv-accent);font-size:15px;font-weight:700}
@@ -90,11 +90,26 @@
 .page .card {border-color:var(--fv-line);border-radius:20px;margin-bottom:16px;padding:clamp(16px,4.4vw,24px);
   box-shadow:inset 0 0 0 4px var(--fv-card),inset 0 0 0 5px color-mix(in srgb,var(--fv-gold) 34%,transparent),0 2px 10px color-mix(in srgb,var(--fv-ink) 4%,transparent)}
 .page .blockTitle {font-family:var(--font-display);font-weight:400;font-size:1.2rem;line-height:1.4;letter-spacing:-.01em}
-.page .segmentSmall button {flex:1 1 4rem;border-radius:14px;min-height:50px;padding:8px 6px;font-weight:650}
-.page .segmentSmall button[aria-checked=true] {box-shadow:inset 0 0 0 1px var(--fv-accent);color:var(--fv-accent-deep);}
 .page .field {color:var(--fv-ink);font-size:.94rem;gap:7px;margin-bottom:16px}
 .page .field input,.page .question textarea {border-radius:14px;background:var(--fv-field);border-color:var(--fv-control);min-height:52px}
 .page .person {margin-top:14px}
+/* 입력 구획: 넉넉한 여백의 차분한 카드. 평상시 그림자는 두지 않고(이중 실선만), 깊이는 칸의 상태 변화에서만 낸다. */
+.page .inputCard {padding:clamp(20px,5.5vw,32px);box-shadow:inset 0 0 0 4px var(--fv-card),inset 0 0 0 5px color-mix(in srgb,var(--fv-gold) 34%,transparent)}
+.page .inputCard .question {margin-bottom:24px}
+.page .inputCard:is([data-rise=hidden],[data-rise=primed]) [data-rise-item] {opacity:0!important}
+.page .inputCard :is(.field input,.question textarea)[data-valid=true] {border-color:color-mix(in srgb,var(--fv-valid) 58%,var(--fv-ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fv-valid) 55%,transparent)}
+.page .inputCard :is(.field input,.question textarea):focus {border-color:var(--fv-accent);box-shadow:inset 0 0 0 1px var(--fv-accent)}
+.page .inputCard :is(.field input,.question textarea):focus-visible {outline:2px solid var(--fv-accent);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  .page .inputCard :is(.field input,.question textarea) {transition:border-color var(--cd-dur-fast) var(--cd-ease-out),box-shadow var(--cd-dur-fast) var(--cd-ease-out)}
+}
+/* 카드 머리: 담당 캐릭터가 말풍선 대신 카드 위에 직접 앉아 묻는다. 연이·영냥이는 투명 배경 전신 그림, 다른 담당은 기존 초상을 조금 키운다. */
+.page .inputCard :global([data-master-guide][data-lead="portrait"]) {--guide-color:var(--fv-badge);flex-wrap:nowrap;align-items:flex-end;gap:14px;padding:0 0 16px;margin:0 0 22px;border:0;border-bottom:1px solid var(--fv-hair);border-radius:0;background:none;color:var(--fv-ink)}
+.page .inputCard :global([data-master-guide][data-lead="portrait"] img) {width:88px;height:88px;border:0;border-radius:0;object-fit:contain;background:radial-gradient(closest-side,var(--fv-soft) 62%,transparent)}
+.page .inputCard :global([data-master-guide][data-lead="portrait"] strong) {font-size:.8125rem;letter-spacing:.04em;margin-bottom:4px}
+.page .inputCard :global([data-master-guide][data-lead="portrait"] div > span) {display:block;font-family:var(--font-display);font-size:1.16rem;line-height:1.45;letter-spacing:-.01em;text-wrap:balance}
+.page .inputCard :global([data-master-guide][data-lead="avatar"]) {margin-bottom:22px}
+.page .inputCard :global([data-master-guide][data-lead="avatar"] span[data-group="false"] img) {width:60px;height:60px}
 .page .person + .person {margin-top:30px}
 .page .startBar {background:color-mix(in srgb,var(--fv-paper) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -6px 24px color-mix(in srgb,var(--fv-ink) 5%,transparent);}
 .page .startButton {background:var(--fv-cta);color:var(--fv-cta-ink);border-radius:16px;
@@ -110,15 +125,18 @@
 .segment button[aria-checked=true]::before{content:"";position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:var(--fv-accent)}
 .segment button[aria-checked=true]::after{content:"";position:absolute;top:14px;right:17px;width:5px;height:9px;border:solid var(--fv-on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.segment button{transition:none}}
-.segmentSmall{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.segmentSmall button{min-height:44px;padding:8px 14px;border:1.5px solid var(--fv-control);border-radius:999px;background:var(--fv-card);color:var(--fv-ink);font:inherit;font-size:15px;cursor:pointer}
-.segmentSmall button[aria-checked=true]{border-color:var(--fv-accent);background:var(--fv-soft);font-weight:700}
+/* 양력·음력, 성별 선택 칸: 한 줄 트랙 위에서 선택 표시(.pill)가 미끄러진다. 배치(그리드·간격)는 마크업의 유틸 클래스가 맡는다. */
+.track{margin:0 0 16px;border:1.5px solid var(--fv-control);border-radius:16px;background:var(--fv-field)}
+.track button{position:relative;min-width:0;min-height:44px;padding:8px 6px;border:0;border-radius:12px;background:none;color:var(--fv-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.track button[aria-checked=true]{color:var(--fv-accent-deep);font-weight:750}
+.track button:focus-visible{outline:2px solid var(--fv-accent);outline-offset:2px}
+.pill{position:absolute;inset:0;background:var(--fv-soft);box-shadow:inset 0 0 0 1.5px var(--fv-accent)}
 .person{margin:0 0 8px;padding:0;border:0;min-width:0}
 .person+.person{margin-top:16px;padding-top:16px;border-top:1px solid var(--fv-line)}
 .picker{margin:0 0 12px}
 .field{display:grid;min-width:0;gap:4px;margin:0 0 12px;font-size:14px;font-weight:600;color:var(--fv-muted)}
 .field input,.question textarea{min-width:0;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--fv-control);border-radius:12px;background:var(--fv-field);color:var(--fv-ink);font:inherit;font-size:16px;box-sizing:border-box}
-.field input:focus-visible,.question textarea:focus-visible,.segment button:focus-visible,.segmentSmall button:focus-visible,.chip:focus-visible,.startButton:focus-visible{outline:3px solid var(--fv-ink);outline-offset:2px}
+.field input:focus-visible,.question textarea:focus-visible,.segment button:focus-visible,.chip:focus-visible,.startButton:focus-visible{outline:3px solid var(--fv-ink);outline-offset:2px}
 .timeRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
 .check{display:flex;align-items:center;gap:6px;min-height:48px;margin:0 0 12px;font-size:15px}
 .check input{width:20px;height:20px;accent-color:var(--fv-accent)}
