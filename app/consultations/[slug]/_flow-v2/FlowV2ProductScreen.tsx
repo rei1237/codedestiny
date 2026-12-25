@@ -5,7 +5,7 @@
 // CTA 는 결제를 하지 않는다. 입력을 기존 상품 페이지 채널에 넘기고 그 페이지로 이동한다(startCheckout).
 // STEP 4: 비로그인이면 CTA 가 초안을 30분 맡기고(URL 엔 ?lw=<토큰>만) 로그인 시트를 연다. 로그인 뒤 이 화면으로
 // 돌아오면 초안을 복원하고 확인 패널만 띄운다 — 이동·결제창은 사용자가 CTA 를 다시 눌러야만 일어난다.
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { m, useReducedMotion } from 'framer-motion';
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import ReviewProof from '@/app/components/ReviewProof';
@@ -22,6 +22,7 @@ import { CURRENT_PASS_PLANS } from '@/lib/payment/pass-policy.js';
 import { readSubscriptionSnapshotForUser } from '@/app/_lib/billing-client';
 import { needsTeaCup, teaCupId, type FlowV2Person } from '@/lib/catalog/checkout-adapters';
 import { teaHouseCups } from '@/src/features/fortune-tea-house/data/teaCups';
+import { getTeaCupSprite } from '@/src/features/fortune-tea-house/data/teaCupSpriteMap';
 import type { AiPrefillSeed } from '@/app/_lib/ai-prefill-seed';
 import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import { maskBirthDateInput } from '@/lib/birthDateInput';
@@ -153,6 +154,54 @@ function SegmentPill({ id }: { id: string }) {
   const { reduced } = useContext(RiseContext);
   return <m.span layoutId={id} aria-hidden="true" className={styles.pill} style={{ borderRadius: 12 }}
     transition={{ duration: reduced ? 0 : 0.22, ease: EASE_OUT }}/>;
+}
+
+/**
+ * 찻잔 그림(장식). 찻집 본 화면과 같은 스프라이트 좌표를 쓰되, 이 화면의 카드 안에서만 쓰는 고정 크기 틀로 자른다.
+ * 틀 크기는 CSS(높이)와 비율(aspect-ratio)로 미리 정해져 그림이 늦게 와도 배치가 밀리지 않는다.
+ */
+function TeaCupArt({ id }: { id: string }) {
+  const s = getTeaCupSprite(id);
+  const pct = (value: number, base: number) => `${(value / base) * 100}%`;
+  return <span className={styles.cupArt} aria-hidden="true" style={{ aspectRatio: `${s.width} / ${s.height}` }}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={s.src} srcSet={s.mobileSrc ? `${s.mobileSrc} ${s.mobileSheetWidth}w, ${s.src} ${s.sheetWidth}w` : undefined}
+      sizes={s.mobileSrc ? '(max-width:768px) 362px, 534px' : undefined} alt="" loading="lazy" decoding="async" draggable={false}
+      style={{ width: pct(s.sheetWidth, s.width), height: pct(s.sheetHeight, s.height), left: pct(-s.x, s.width), top: pct(-s.y, s.height) }}/>
+  </span>;
+}
+
+const TEA_CUPS = teaHouseCups.filter((cup) => teaCupId(cup.id));
+const CUP_KEY_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+/** 찻잔 그림 카드 격자(라디오 그룹). 화살표 키는 선택과 포커스를 함께 옮기고, Tab 은 그룹에 한 번만 멈춘다. */
+function TeaCupCards({ cupId, onPick }: { cupId: string; onPick: (id: string) => void }) {
+  const picked = TEA_CUPS.find((cup) => cup.id === cupId);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = CUP_KEY_STEP[event.key];
+    const current = (event.target as HTMLElement).closest<HTMLElement>('[data-tea-cup]');
+    if (!step || !current) return;
+    event.preventDefault();
+    const index = TEA_CUPS.findIndex((cup) => cup.id === current.dataset.teaCup);
+    const next = TEA_CUPS[(index + step + TEA_CUPS.length) % TEA_CUPS.length];
+    onPick(next.id);
+    event.currentTarget.querySelector<HTMLElement>(`[data-tea-cup="${next.id}"]`)?.focus();
+  };
+  return <>
+    <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={`${styles.cups} grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3`} onKeyDown={onKeyDown}>
+      {TEA_CUPS.map((cup, index) => <button key={cup.id} type="button" role="radio" className={styles.cup}
+        aria-checked={cupId === cup.id} aria-label={`${cup.topic} · ${cup.name}`} data-tea-cup={cup.id}
+        tabIndex={(picked ? picked.id === cup.id : index === 0) ? 0 : -1} onClick={() => onPick(cup.id)}>
+        <TeaCupArt id={cup.id}/>
+        <strong>{cup.topic}</strong>
+        <small>{cup.name}</small>
+        <span className={styles.cupCheck} aria-hidden="true"/>
+      </button>)}
+    </div>
+    <p className={styles.cupDesc} aria-live="polite" data-flow-v2-tea-cup-desc>
+      {picked && <span key={picked.id}><span className="sr-only">{picked.name}: </span>{picked.description}</span>}
+    </p>
+  </>;
 }
 
 function PersonFields({ title, hint, person, onChange, withPicker, order = 0 }: {
@@ -362,16 +411,12 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       <m.div {...rise(0, true)}><MasterInputGuide service={item.id} image={guide.image} lead/></m.div>
       {teaCup && <m.div {...rise(1)} className={styles.question} data-flow-v2-tea-cups>
         <p className={styles.blockTitle} id="flowv2-tea-cup">{C.teaCupTitle}</p>
-        <p className={styles.groupLabel}>{C.teaCupHint}</p>
-        <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={styles.chips}>
-          {teaHouseCups.filter((cup) => teaCupId(cup.id)).map((cup) => <button key={cup.id} type="button" role="radio"
-            className={styles.chip} aria-checked={cupId === cup.id} data-tea-cup={cup.id}
-            onClick={() => update({ cupId: cup.id })}>{cup.topic} · {cup.name}</button>)}
-        </div>
+        <p className={`${styles.groupLabel} ${styles.cupHint}`}>{C.teaCupHint}</p>
+        <TeaCupCards cupId={cupId} onPick={(id) => update({ cupId: id })}/>
       </m.div>}
       {item.inputs === 'me+question' && <m.div {...rise(teaCup ? 2 : 1)} className={styles.question}>
         <label className={styles.blockTitle} htmlFor={questionId}>{C.questionTitle}</label>
-        <textarea id={questionId} rows={3} maxLength={1000} placeholder={C.questionPlaceholder} value={draft.question || ''}
+        <textarea id={questionId} rows={3} maxLength={1000} placeholder={(teaCup && TEA_CUPS.find((cup) => cup.id === cupId)?.questionPlaceholder) || C.questionPlaceholder} value={draft.question || ''}
           onChange={(e) => update({ question: e.target.value })} data-valid={draft.question?.trim() ? 'true' : undefined}/>
         {examples.length > 0 && !draft.question?.trim() && <div className={styles.chips} role="group" aria-label={C.questionExamples}>
           {examples.map((text) => <button key={text} type="button" className={styles.chip} onClick={() => { update({ question: text }); document.getElementById(questionId)?.focus(); }}>{text}</button>)}
