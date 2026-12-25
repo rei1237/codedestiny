@@ -16,6 +16,7 @@ import { reviewCardRewardLabel, reviewRewardLabel } from "@/js/review-reward-cop
 import { authFetch } from "../_lib/auth-client";
 import { REVIEW_QUICK_TAGS, reviewWriteHref, safeReviewProductId } from "../components/review/review-ui";
 import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLocale } from "@/constants/loadingMessages";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 type SortKey = "latest" | "rating_desc" | "rating_asc";
 
@@ -900,6 +901,7 @@ function ReviewCardView({ review, copy, rewardedLabel }: { review: ReviewCard; c
 }
 
 export default function ReviewsClient() {
+  const imgAlt = useImageAlt();
   const copy = useReviewsCopy();
   const numberLocale = INTL_LOCALE_BY_LOADING_LOCALE[getCurrentLoadingLocale()];
   const rewardedLabel = reviewCardRewardLabel(getCurrentLoadingLocale());
@@ -1287,7 +1289,7 @@ export default function ReviewsClient() {
         ) : null}
 
         {!loading && reviews.length === 0 && !listError ? (
-          <section className="cd-review-empty"><Image src="/images/reviews/yeoni-moonstone-gift-v1.webp" width={180} height={180} alt="편지를 들고 기다리는 꽃돼지 연이" /><div><h2>연이의 우체통이 열려 있어요</h2><p>{copy.emptyStateMessage}</p><button type="button" className="cd-review-invite__action" onClick={() => void openWriter()}>내 이야기 남기기</button></div></section>
+          <section className="cd-review-empty"><Image src="/images/reviews/yeoni-moonstone-gift-v1.webp" width={180} height={180} alt={imgAlt("yeoniHoldingLetter", "편지를 들고 기다리는 꽃돼지 연이")} /><div><h2>연이의 우체통이 열려 있어요</h2><p>{copy.emptyStateMessage}</p><button type="button" className="cd-review-invite__action" onClick={() => void openWriter()}>내 이야기 남기기</button></div></section>
         ) : null}
 
         {/* 모바일: 최근 3개만 노출 → 전체보기로 확장 / 데스크톱: 전체 그리드 */}

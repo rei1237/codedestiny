@@ -55,6 +55,9 @@ function inspect(file){
     if(ts.isJsxAttribute(n)&&n.initializer){
       const name=n.name.getText(ast);
       if(/^(placeholder|aria-label|alt|title)$/.test(name)&&ts.isStringLiteral(n.initializer))collect(n.initializer,name);
+      // useImageAlt 로 옮긴 그림 설명 — alt={imgAlt('키','한국어 원문')} 의 원문을 그대로 등록한다.
+      const call=name==='alt'&&n.initializer.expression;
+      if(call&&ts.isCallExpression(call)&&call.expression.getText(ast)==='imgAlt'&&call.arguments[1]&&ts.isStringLiteralLike(call.arguments[1]))collect(call.arguments[1],name);
       if(/^(label|description|heading|subtitle|hint|emptyText|buttonText|cta|message|caption|children)$/.test(name))collect(n.initializer.expression||n.initializer);
     }
     if(ts.isCallExpression(n)&&/^set(Error|Message|Notice|Toast|StatusText|Warning|LoadingMessage)$/.test(n.expression.getText(ast))&&n.arguments.length)collect(n.arguments[0]);

@@ -7,6 +7,7 @@ import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
 import { selectNatalMansionRule } from '../lib/natal-mansion.js';
 import { TRAIT_FIRST_META_V2, sajuTraitFirstLines, selectTraitFirst, traitFirstShadowCheck } from '../lib/trait-profile/index.js';
 import { TRAIT_PACK_VOICE, buildTraitPack, followUpTraitLines, missingTraitText, traitPackLines, traitPackOf, traitPackOn } from '../lib/consultation-trait-pack.js';
+import { isRecognitionVoice } from '../lib/consultation-chart-reading.js';
 import { collectTraitProfiles } from '../lib/consultation-trait-source.js';
 import { sajuAuthorityOn } from '../lib/saju-authority-consumer.js';
 import { selectShinsalFacts, shinsalFactsPinned } from '../lib/engine-rollout.js';
@@ -1120,7 +1121,7 @@ export async function buildAdminLabPrompt(body = {}, options = {}) {
 function buildSystemPrompt(mode = "initial", answerVoice = null, planVersion = 1) {
   const base = buildBaseSystemPrompt(mode, planVersion);
   // 성향 묶음으로 시작한 상담의 후속 질문만 v6 순서로 연다(2026-12-17 2-5b). 다른 상담은 한 글자도 바뀌지 않는다.
-  const opened = mode === "follow_up" && answerVoice === TRAIT_PACK_VOICE ? base.replace(KARMA_FOLLOW_UP_DIRECT, KARMA_FOLLOW_UP_RECOGNITION) : base;
+  const opened = mode === "follow_up" && isRecognitionVoice(answerVoice) ? base.replace(KARMA_FOLLOW_UP_DIRECT, KARMA_FOLLOW_UP_RECOGNITION) : base;
   return appendAnswerVoice(opened, answerVoice, { master: "neutral" });
 }
 

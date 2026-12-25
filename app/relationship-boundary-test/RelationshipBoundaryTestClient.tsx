@@ -18,6 +18,7 @@ import { runRelationshipReader } from "@/lib/relationship-paid-reader.js";
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { type Grade } from "./scenes";
 import { RelationshipReportHero, RelationshipReportChapters } from "./RelationshipReportParts";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 const FEATURE_KEY = "relationship-boundary-test";
 const RESUME_KIND = "relationship-boundary-test";
@@ -28,7 +29,8 @@ type ApiResult = Partial<Result> & { ok?: boolean; message?: string; reason?: st
 
 const EMPTY_TARGET: TargetInfo = { gender: "", birthDate: "", birthTime: "", birthTimeUnknown: false, calendarType: "solar", isLeapMonth: false };
 function RelationshipCover() {
-  return <figure className="rt-visual"><Image src="/fuctionassets/saju-relationship-temptation-768.webp" alt="식당에서 대화하는 두 사람과 이를 바라보는 연인을 그린 웹툰 장면" width={768} height={576} sizes="(max-width: 760px) 100vw, 760px" priority /><figcaption>한 장면으로 단정하지 않고, 관계를 지키는 선택을 함께 읽습니다.</figcaption></figure>;
+  const imgAlt = useImageAlt();
+  return <figure className="rt-visual"><Image src="/fuctionassets/saju-relationship-temptation-768.webp" alt={imgAlt("relationshipWebtoonScene", "식당에서 대화하는 두 사람과 이를 바라보는 연인을 그린 웹툰 장면")} width={768} height={576} sizes="(max-width: 760px) 100vw, 760px" priority /><figcaption>한 장면으로 단정하지 않고, 관계를 지키는 선택을 함께 읽습니다.</figcaption></figure>;
 }
 
 function createRequestId() { return typeof crypto !== "undefined" && crypto.randomUUID ? `rbt-${crypto.randomUUID()}` : `rbt-${Date.now()}-${Math.random().toString(36).slice(2)}`; }

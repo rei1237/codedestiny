@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { authFetch } from '@/app/_lib/auth-client';
 import { getApiUrl } from '@/app/_lib/api-config';
 import css from './honey-exchange.module.css';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 type Offer = { featureKey: string; title: string; href: string; price: number; stoneCost: number };
 type EventOffer = Offer & { maxQuantity: number; maxDiscountKRW: number };
@@ -47,6 +48,7 @@ function DiscountPreview({ offers, incoming, owned }: { offers: EventOffer[]; in
 }
 
 export default function HoneyExchange({ owner, onGrant }: { owner: string; onGrant: (balance: number) => void }) {
+  const imgAlt = useImageAlt();
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [source, setSource] = useState<Source>('event');
@@ -143,7 +145,7 @@ export default function HoneyExchange({ owner, onGrant }: { owner: string; onGra
         {policy && <p>꿀방울 {number(policy.drops)}방울을<br />월정석 {number(policy.stones)}개로</p>}
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/consultation/saju-yeoni-neo-joint-v1-640.webp" width="640" height="427" alt="책을 함께 보는 연이와 네오" />
+      <img src="/images/consultation/saju-yeoni-neo-joint-v1-640.webp" width="640" height="427" alt={imgAlt('yeoniNeoReadingBook', '책을 함께 보는 연이와 네오')} />
     </div>
     {loadFailed && <p role="alert">교환 정보를 불러오지 못했어요. <button onClick={() => setRevision(n => n + 1)}>다시 확인하기</button></p>}
     {!policy && !loadFailed && <p role="status">교환 기준을 확인하고 있어요.</p>}

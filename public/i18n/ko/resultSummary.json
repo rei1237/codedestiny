@@ -1,0 +1,15 @@
+{
+  "resultSummary": {
+    "aria": "한눈에 보는 결과",
+    "conclusion": "한 줄 결론",
+    "keywords": "핵심 키워드",
+    "good": "좋은 시기",
+    "caution": "주의할 시기",
+    "now": "지금 할 일",
+    "timeline": "달별 흐름",
+    "toneGood": "좋음",
+    "toneCaution": "주의",
+    "toneSteady": "무난",
+    "basis": "어떤 기준으로 봤나요"
+  }
+}

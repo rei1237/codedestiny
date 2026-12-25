@@ -1,0 +1,78 @@
+{
+  "tutorial": {
+    "ui": {
+      "skip": "Skip",
+      "dismiss": "Close this guide",
+      "replayTitle": "Guide comics",
+      "replayLead": "You can reopen the first-visit guides here."
+    },
+    "guide": {
+      "yeoni": "Yeoni",
+      "yeongnyangi": "Yeongnyangi",
+      "neo": "Neo",
+      "yun": "Yundal"
+    },
+    "serviceTour": {
+      "banner": "New here? See a 30-second guide",
+      "title": "First time here? A quick tour",
+      "c1": "Welcome. This is a place to look at what's on your mind through saju and tarot.",
+      "c2": "First, think of the one thing you most want to ask. Then pick the reading that fits it.",
+      "c3": "Once you pick a reading, it asks for details such as your birth date. Just fill in what the screen asks.",
+      "c4": "When your result is ready, read it from the top at your own pace. You don't have to finish it in one go.",
+      "c5": "Finished results are kept in My records. Reopening them costs nothing extra.",
+      "cta": "Browse readings"
+    },
+    "consultationFlow": {
+      "banner": "How does this reading work? See a short guide",
+      "title": "How this reading works",
+      "c1": {
+        "polite": "First, share the details this reading needs. Just fill in what the screen asks.",
+        "plain": "First, share the details this reading needs. Just fill in what the screen asks.",
+        "cat": "First, share the details this reading needs. Just fill in what the screen asks."
+      },
+      "c2": {
+        "polite": "Some readings let you choose how deep the reading goes. Check the price, then press the start button.",
+        "plain": "Some readings let you choose how deep the reading goes. Check the price, then press the start button.",
+        "cat": "Some readings let you choose how deep the reading goes. Check the price, then press the start button."
+      },
+      "c3": {
+        "polite": "When the result arrives, read it at your own pace. Finished results stay in My records.",
+        "plain": "When the result arrives, read it at your own pace. Finished results stay in My records.",
+        "cat": "When the result arrives, read it at your own pace. Finished results stay in the Yeongnyangi library."
+      },
+      "cta": "Choose a reading",
+      "ctaHere": "Fill it in now"
+    },
+    "resultReading": {
+      "banner": "How do I read this result? See a short guide",
+      "title": "How to read your result",
+      "c1": {
+        "polite": "Start with the summary at the top. It gives you the big picture before the longer reading.",
+        "plain": "Start with the summary at the top. It gives you the big picture before the longer reading."
+      },
+      "c2": {
+        "polite": "The reading is split by topic. Read it in order, or jump to the part you're most curious about.",
+        "plain": "The reading is split by topic. Read it in order, or jump to the part you're most curious about."
+      },
+      "c3": {
+        "polite": "You don't need to remember everything. Pick just one thing to try today.",
+        "plain": "You don't need to remember everything. Pick just one thing to try today."
+      },
+      "c4": {
+        "polite": "This result stays in My records. Reopening it costs nothing extra.",
+        "plain": "This result stays in My records. Reopening it costs nothing extra."
+      },
+      "cta": "Open My records",
+      "ctaHere": "Start with the summary"
+    },
+    "passPayment": {
+      "banner": "What are passes and Moonstone? See a short guide",
+      "title": "Passes and payment",
+      "c1": "Prices are shown in Korean won. You can also pay for just this one reading.",
+      "c2": "A pass is something you pay for once, then use to open readings with no extra payment, up to a set usage limit. It has no time limit and no automatic billing, and it ends when the limit is used up.",
+      "c3": "Moonstone is a bonus point you receive through sign-up benefits or events. You can't buy it, and you use it to open readings within a set period after receiving it.",
+      "c4": "When you open a reading, your pass is checked first, then your Moonstone. Paying for just this one reading happens only when you choose it yourself.",
+      "cta": "See passes"
+    }
+  }
+}

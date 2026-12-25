@@ -30,7 +30,7 @@ import {
   type DailyFortune,
   type DailyFortuneSystem,
 } from "@/lib/lock-screen-daily-fortune";
-import { isMobileAppRuntime } from "../_lib/auth-client";
+import { detectPlatform, isFeatureEnabled } from "@/lib/platform/features.mjs";
 import { SHELL_HOME_PATH } from "@/lib/navigation/shellHome";
 import { getCurrentLoadingLocale, INTL_LOCALE_BY_LOADING_LOCALE, type LoadingLocale } from "@/constants/loadingMessages";
 
@@ -893,7 +893,7 @@ export default function LockScreenFortuneClient() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (!isMobileAppRuntime()) {
+    if (!isFeatureEnabled("lockScreenFortune", detectPlatform())) {
       setRuntimeOk(false);
       try { window.location.replace(SHELL_HOME_PATH); } catch { /* noop */ }
       return;

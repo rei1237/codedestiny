@@ -135,6 +135,8 @@ export const SEO_LINK_GROUPS = [
       // 45개 URL 이 전부 노출 0 이었다. 유일한 유입 링크가 /insights 토픽 아카이브 4곳뿐이었다.
       { href: "/stories/", text: "연이의 운명 노벨 — 사주 판타지 웹소설" },
       { href: "/world/", text: "캐릭터와 세계관 — 연이·네오와 섬 사람들" },
+      // 웹툰·라이트 노벨·음악 진입 모음. App Router 쪽 진입 링크는 여기 한 곳이다(/ggulggul/ 셸은 자체 펼침 영역을 쓴다).
+      { href: "/contents/", text: "달빛 이야기 — 웹툰·라이트 노벨·음악 모아 보기" },
       { href: "/reviews/", text: "실시간 사용자 후기" },
       { href: "/faq/", text: "자주 묻는 질문" },
       // 2026-10-16: 정책 줄을 다섯 개로 줄이면서 옮겼다. 다른 유입 링크가 없다.

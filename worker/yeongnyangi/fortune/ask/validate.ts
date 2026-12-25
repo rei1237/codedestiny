@@ -2,8 +2,9 @@ import type { ChapterBody } from '../book-contracts';
 import type { Consultation } from '../consultation';
 import { FortuneError } from '../shared/contracts';
 import type { AskAnalysis } from './analysis';
-import type { EvidencePacket } from './contracts';
-import { buildAskFirstChapterPrompt } from './prompt';
+import { ASK_GUIDE_V4, type EvidencePacket } from './contracts';
+import { buildAskFirstChapterPrompt, isAskPeriodGuide } from './prompt';
+import { requestsMonthlyEvidence } from './monthly';
 import { periodOverlaps } from './window';
 import {hasPurposeCounsel} from '../counsel-purpose';
 
@@ -36,6 +37,17 @@ function normalizeReview(value: unknown) {
   return review;
 }
 
+// ask-first-chapter-v4: a month named without a year ('3월에 계약') in an answer whose question was offered nothing
+// finer than a year. The sentence is removed, never rejected (principle 17); a field it would empty stays as written.
+const BARE_MONTH = /(?<!\d)(?<!\d{4}\s?[-/.년]\s{0,2})(1[0-2]|[1-9])월(?!생)/gu;
+const monthOf = (date?: string) => /^\d{4}-\d{2}/.test(date || '') ? Number(date!.slice(5, 7)) : 0;
+function dropBareMonths(text: string, named: Set<number>) {
+  const sentences = text.split(/(?<=[.!?…。])\s+|\n+/u);
+  const kept = sentences.filter(sentence => ![...sentence.matchAll(BARE_MONTH)].some(([, month]) => !named.has(Number(month))));
+  const next = kept.join(' ').trim();
+  return kept.length === sentences.length || next.length < 20 ? text : next;
+}
+
 /** Validate private model citations before the public chapter is stored. */
 export function validateAskChapter(body: ChapterBody, consultation: Consultation, analysis: AskAnalysis, packet: EvidencePacket): ChapterBody {
   const guide = buildAskFirstChapterPrompt(consultation, analysis, packet);
@@ -46,7 +58,13 @@ export function validateAskChapter(body: ChapterBody, consultation: Consultation
     throw new FortuneError('ASK_EVIDENCE_INCOMPLETE');
   const facts = new Map(guide.evidence.facts.map(fact => [fact.id, fact]));
   const timing = new Map(guide.evidence.timing.map(period => [period.id, period]));
-  const periodContract = guide.version === 'ask-first-chapter-v3';
+  const periodContract = isAskPeriodGuide(guide.version);
+  // v4: the months an answer may always name are the consultation date's, the period boundaries' and the question's own.
+  const monthCheck = guide.version === ASK_GUIDE_V4 && !requestsMonthlyEvidence(consultation);
+  const namedMonths = new Set<number>(monthCheck ? [guide.asOf, guide.requestedPeriod.start, guide.requestedPeriod.end,
+    ...(guide.requestedPeriod.ranges || []).flatMap(range => [range.start, range.end])].map(monthOf)
+    .concat(consultation.questions.flatMap(q => [...q.text.matchAll(/(?<!\d)(1[0-2]|[1-9])월/gu)].map(([, month]) => Number(month)))) : []);
+  const monthless = new Map<string, Set<number>>();
   // v3 answers name their consultation period in absolute dates; restating a range boundary is not a dated claim.
   const restated = new Set(periodContract ? (guide.requestedPeriod.ranges || [])
     .flatMap(range => [range.start, range.end, range.start.slice(0, 7), range.end.slice(0, 7)]) : []);
@@ -57,6 +75,9 @@ export function validateAskChapter(body: ChapterBody, consultation: Consultation
         !['grounded', 'limited'].includes(String(answer.evidenceStatus)))
       throw new FortuneError('ASK_EVIDENCE_INCOMPLETE');
     const factIds = answer.factIds as string[], timingIds = answer.timingIds as string[];
+    if (monthCheck && !question.timingIds.some(id => ['month', 'day', 'instant'].includes(timing.get(id)!.resolution)))
+      monthless.set(question.questionId, new Set([...namedMonths,
+        ...question.timingIds.flatMap(id => [monthOf(timing.get(id)!.from), monthOf(timing.get(id)!.to)])]));
     if (answer.evidenceStatus === 'grounded' &&
         ((!factIds.length && question.factIds.length > 0) ||
          (!timingIds.length && question.needsTiming) ||
@@ -103,8 +124,22 @@ export function validateAskChapter(body: ChapterBody, consultation: Consultation
     return {questionId:answer.questionId,factIds:[...factIds],timingIds:[...timingIds],evidenceStatus:answer.evidenceStatus as 'grounded'|'limited',
       sources:[...new Set([...factIds,...timingIds].map(id=>(facts.get(id)||timing.get(id))!.source.factId))]};
   })};
-  return {...body, internalBasis, questionAnswers: answers.map(({factIds: _facts, timingIds: _timing, evidenceStatus, review: rawReview, ...answer}) => {
+  let monthsRemoved = 0;
+  const withoutBareMonths = (answer: Omit<Answer, 'factIds' | 'timingIds' | 'evidenceStatus' | 'review'>) => {
+    const named = monthless.get(answer.questionId);
+    if (!named) return answer;
+    const next = {...answer};
+    for (const field of ['answer', 'reason', 'timing', 'action'] as const) {
+      next[field] = dropBareMonths(answer[field], named);
+      if (next[field] !== answer[field]) monthsRemoved++;
+    }
+    return next;
+  };
+  const publicAnswers = answers.map(({factIds: _facts, timingIds: _timing, evidenceStatus, review: rawReview, ...written}) => {
+    const answer = withoutBareMonths(written);
     const review = periodContract ? normalizeReview(rawReview) : undefined;
-    return {...answer, ...(review ? {review} : {}), mode:evidenceStatus==='limited'?'limited':categories.get(answer.questionId)==='health'?'care':'normal'};
-  })};
+    return {...answer, ...(review ? {review} : {}), mode:(evidenceStatus==='limited'?'limited':categories.get(answer.questionId)==='health'?'care':'normal') as 'limited'|'care'|'normal'};
+  });
+  if (monthsRemoved) console.log('[yeongnyangi-ask-month-correction]', JSON.stringify({fields: monthsRemoved}));
+  return {...body, internalBasis, questionAnswers: publicAnswers};
 }

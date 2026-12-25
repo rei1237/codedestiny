@@ -41,6 +41,7 @@ async function mount(t, { catalog = policy, balance = wallet, pending, post } = 
   function localRequire(name) {
     if (name === '@/app/_lib/auth-client') return { authFetch };
     if (name === '@/app/_lib/api-config') return { getApiUrl: path => path };
+    if (name === '@/lib/i18n/useImageAlt') return { useImageAlt: () => (_key, ko) => ko };
     if (name === 'next/link') return function MockLink(props) { return React.createElement('a', props); };
     if (name.endsWith('.css')) return {};
     return require(name);

@@ -8,6 +8,7 @@ import {saveQuestionEntry,questionEntryHref,QUESTION_ENTRY_LIMIT} from '@/lib/fo
 import {domainEntries,type DomainId} from '@/app/yeongnyangi/_home/domain-registry';
 import styles from './QuestionJourney.module.css';
 import QuestionSpecialConsultations from './QuestionSpecialConsultations';
+import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 function record(event:string,source:string,q?:QuestionGuide,domain?:DomainId){trackEvent(event,{surface:source,topic_id:q?.topic||'general',question_id:q?.id||'all',item_id:q?questionScopeEntry(q,domain).product.cdFeatureKey:undefined,content_type:'editorial',content_version:QUESTION_VERSION});}
 function Exposure({event,source,q,domain}:{event:string;source:string;q?:QuestionGuide;domain?:DomainId}){
@@ -33,6 +34,7 @@ export function QuestionOffer({q,source,domain}:{q:QuestionGuide;source:string;d
  </section>;
 }
 export default function QuestionJourney({source='home'}:{source?:string}){
+ const imgAlt=useImageAlt();
  const [selected,setSelected]=useState<QuestionGuide>();
  const [domain,setDomain]=useState<DomainId>();
  const domainGroup=useId();
@@ -68,7 +70,7 @@ export default function QuestionJourney({source='home'}:{source?:string}){
  function choose(q:QuestionGuide,recommended:boolean){setSelected(q);setSelectedInRecommendations(recommended);record('question_select',source,q,domain);}
  const buttons=(rows:QuestionGuide[],illustrated=false)=>rows.map((q,index)=><Fragment key={q.id}><button type="button" aria-pressed={selected?.id===q.id} aria-controls="question-reading" onClick={()=>choose(q,illustrated)}>{illustrated&&(index%2===0?<PawPrint className={styles.concernIcon} size={24} strokeWidth={1.5} aria-hidden="true"/>:<Fish className={styles.concernIcon} size={24} strokeWidth={1.5} aria-hidden="true"/>)}<span className={styles.questionText}><small>{q.group}</small><span>{q.question}</span></span>{selected?.id===q.id?<Check size={18} aria-hidden="true"/>:<ArrowRight size={18} aria-hidden="true"/>}</button>{selected?.id===q.id&&selectedInRecommendations===illustrated&&<div id="question-reading" tabIndex={-1} className={styles.inlineReading} aria-live="polite"><QuestionOffer q={q} source={source} domain={domain}/></div>}</Fragment>);
  return <section id="questions" className={`${styles.journey} ${styles.entry}`} aria-label="고민으로 시작하기">
-  <div className={styles.intro}><div><h2 suppressHydrationWarning data-cd-copy="yn.question.title">내 고민부터 골라요</h2><p>{concernGroups.length}가지 분야, {concernGuides.length}가지 세부 고민 가운데 지금 마음에 걸린 것을 고르면 그 고민에 맞는 상담 범위와 가격을 먼저 보여 드려요.</p></div><div className={styles.mascotScene}><img className={styles.mascot} src="/assets/yeongnyangi/original/hero-480.webp" srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w" sizes="(max-width: 560px) 80px, 144px" width="800" height="800" alt="달빛 모자를 쓰고 상담을 기다리는 흰 고양이 영냥이" loading="lazy" decoding="async"/><span className={styles.pawTrail} aria-hidden="true"><PawPrint size={19} strokeWidth={1.5}/><PawPrint size={23} strokeWidth={1.5}/></span></div></div>
+  <div className={styles.intro}><div><h2 suppressHydrationWarning data-cd-copy="yn.question.title">내 고민부터 골라요</h2><p>{concernGroups.length}가지 분야, {concernGuides.length}가지 세부 고민 가운데 지금 마음에 걸린 것을 고르면 그 고민에 맞는 상담 범위와 가격을 먼저 보여 드려요.</p></div><div className={styles.mascotScene}><img className={styles.mascot} src="/assets/yeongnyangi/original/hero-480.webp" srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w" sizes="(max-width: 560px) 80px, 144px" width="800" height="800" alt={imgAlt('yeongnyangiWaitingMoonHat','달빛 모자를 쓰고 상담을 기다리는 흰 고양이 영냥이')} loading="lazy" decoding="async"/><span className={styles.pawTrail} aria-hidden="true"><PawPrint size={19} strokeWidth={1.5}/><PawPrint size={23} strokeWidth={1.5}/></span></div></div>
   <Exposure event="question_topics_view" source={source}/>
   <div className={styles.finder}>
    <div className={styles.groups} role="group" aria-labelledby={concernGroupLabel}>

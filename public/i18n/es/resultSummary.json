@@ -1,0 +1,15 @@
+{
+  "resultSummary": {
+    "aria": "Your result at a glance",
+    "conclusion": "In one line",
+    "keywords": "Key words",
+    "good": "Good timing",
+    "caution": "Timing to watch",
+    "now": "Do this now",
+    "timeline": "Month by month",
+    "toneGood": "Good",
+    "toneCaution": "Watch",
+    "toneSteady": "Steady",
+    "basis": "What this reading is based on"
+  }
+}

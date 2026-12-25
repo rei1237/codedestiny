@@ -18,6 +18,7 @@ import { openNeoCheckout } from "./checkout";
 import { NEO_POLICY, NEO_POLICY_VERSION } from "@/lib/neo-consultation/policy";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site-policy-config";
 import { useLocale, useT } from "@/lib/i18n/useT";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 import { AI_LOCALE_LABEL, toAiLocale } from "@/lib/i18n/ai-locale";
 import type { NeoDraftQuestion, NeoInput, NeoOrder } from "./types";
 
@@ -39,6 +40,7 @@ export type NeoNativeAdapter = {
   ProfilePicker: React.ComponentType<{disabled?: boolean; onSelect: (seed: import('@/app/_lib/ai-prefill-seed').AiPrefillSeed) => void}>;
 };
 export default function NeoConsultationClient({native}: {native?: NeoNativeAdapter} = {}) {
+  const imgAlt = useImageAlt();
   const neoCall = native?.call || webNeoCall;
   const ProfilePicker = native?.ProfilePicker || SavedBirthProfilePicker;
   const priceLabel = (amount: number) => native ? (native.simulated ? "모의 견적 " : "웹 기준 ") + neoMoney(amount) : neoMoney(amount);
@@ -225,7 +227,7 @@ export default function NeoConsultationClient({native}: {native?: NeoNativeAdapt
       <a href="#neo-form">내 상황과 질문 작성하기</a>
     </section>
     <section className={styles.correspondence} aria-labelledby="neo-letter-title">
-      <picture><source media="(max-width:760px)" srcSet="/images/neo-consultation/moonlit-letter-640.webp" /><Image src="/images/neo-consultation/moonlit-letter-1280.webp" width={1280} height={853} alt="달빛이 드는 서재의 편지와 은빛 만년필" loading="lazy" /></picture>
+      <picture><source media="(max-width:760px)" srcSet="/images/neo-consultation/moonlit-letter-640.webp" /><Image src="/images/neo-consultation/moonlit-letter-1280.webp" width={1280} height={853} alt={imgAlt("neoMoonlitLetter", "달빛이 드는 서재의 편지와 은빛 만년필")} loading="lazy" /></picture>
       <div><h2 id="neo-letter-title">충분히 읽고,<br />한 통의 답변으로.</h2><p>네오가 당신의 질문과 상황을 살피고, 보내는 문장을 하나씩 검수합니다.</p><p>대화를 이어가는 직접 상담 대신, 차분히 다시 읽을 수 있는 이메일 답변을 전합니다.</p></div>
     </section>
     <section className={styles.formSection} id="neo-form" aria-labelledby="neo-form-title">

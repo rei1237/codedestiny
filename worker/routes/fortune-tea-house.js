@@ -55,7 +55,7 @@ function getOptionalUserFromRequest(request,env,...options) {
 import { buildSukuyoAiCompatibility, describeSukuyoDirectionalRelation } from "../lib/sukuyo-ai-calculation.js";
 import { traditionalDistanceTier } from "../lib/sukuyo-relation-core.js";
 import { buildSukuyoTraits, missingSukuyoTraits, startSukuyoReading, sukuyoTraitLines } from "../lib/sukuyo-reading-traits.js";
-import { RECOGNITION_VOICE } from "../lib/consultation-chart-reading.js";
+import { RECOGNITION_VOICE, isRecognitionVoice } from "../lib/consultation-chart-reading.js";
 import { calculateSukuyoForMoment } from "../lib/sukuyo-astronomy.js";
 import {
   buildSajuAdvancedFactors,
@@ -6558,10 +6558,11 @@ function teaFollowUpVisibleResult(doc) {
  */
 function teaFollowUpCall(doc, question, env, retryHint = "") {
   const mode = normalizeConsultationMode(doc?.consultationMode || doc?.result?.consultationMode);
-  const v6 = doc?.generationCheckpoint?.answerVoice === RECOGNITION_VOICE;
+  const stored = doc?.generationCheckpoint?.answerVoice;
+  const v6 = isRecognitionVoice(stored);
   return {
     prompt: buildTeaFollowUpPrompt(doc, question, retryHint),
-    systemPrompt: appendAnswerVoice(buildTeaFollowUpSystemPrompt(mode), v6 ? RECOGNITION_VOICE : selectAnswerVoice(env),
+    systemPrompt: appendAnswerVoice(buildTeaFollowUpSystemPrompt(mode), v6 ? stored : selectAnswerVoice(env),
       v6 ? { master: "yeoni", reading: mode === "tarot" ? "tarot" : "natal" } : { master: "yeoni" }),
   };
 }

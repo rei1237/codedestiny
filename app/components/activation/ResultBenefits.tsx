@@ -9,8 +9,10 @@ import { Gift, X } from 'lucide-react';
 import { activationApi, type ActivationState } from './activation-api';
 import { RewardWallet, NextConsultations } from './RewardWallet';
 import styles from './activation.module.css';
+import { useImageAlt } from '@/lib/i18n/useImageAlt';
 
 export default function ResultBenefits({ requestId, locale = 'ko' }: { requestId: string; locale?: string }) {
+  const imgAlt = useImageAlt();
   const { userKey } = useUserAccess();
   const [data, setData] = useState<ActivationState | null>(null), [open, setOpen] = useState(false);
   const [earned, setEarned] = useState(false);
@@ -51,7 +53,7 @@ export default function ResultBenefits({ requestId, locale = 'ko' }: { requestId
   }, [open]);
   if (!data || locale !== 'ko') return null;
   return <aside ref={host} className={styles.benefits} aria-label="연이의 다음 상담과 월정석 안내">
-    <div className={styles.benefitsTop}><Image src="/assets/service-intro/yeoni-gift.webp" width={84} height={94} alt="다음 이야기를 안내하는 연이"/><div><h2>읽고 난 마음, 조금 정리됐나요?</h2><p>남은 질문과 월정석 선물, 연이가 한곳에 모아뒀어요.</p><button ref={launcher} className={styles.primary} onClick={() => setOpen(true)}><Gift size={17}/>다음 상담과 선물 확인하기</button></div></div>
+    <div className={styles.benefitsTop}><Image src="/assets/service-intro/yeoni-gift.webp" width={84} height={94} alt={imgAlt('yeoniNextStory', '다음 이야기를 안내하는 연이')}/><div><h2>읽고 난 마음, 조금 정리됐나요?</h2><p>남은 질문과 월정석 선물, 연이가 한곳에 모아뒀어요.</p><button ref={launcher} className={styles.primary} onClick={() => setOpen(true)}><Gift size={17}/>다음 상담과 선물 확인하기</button></div></div>
     {earned && <p role="status" className={styles.earned}>첫 유료 상담 선물로 월정석 {data.policy.firstPaid.amount.toLocaleString('ko-KR')}개를 받았어요.</p>}
     <dialog ref={dialog} className={styles.dialog} onClose={() => setOpen(false)} onCancel={() => setOpen(false)} aria-labelledby={`benefits-title-${requestId}`}>
       <header><h2 id={`benefits-title-${requestId}`}>다음 이야기도, 천천히 골라요.</h2><button type="button" onClick={() => setOpen(false)} aria-label="닫고 상담 계속 읽기"><X size={20}/></button></header>

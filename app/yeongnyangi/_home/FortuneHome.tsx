@@ -16,6 +16,7 @@ import {LocaleSwitcher} from '@/app/components/LocaleSwitcher';
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronRight, CircleHelp, KeyRound, PawPrint, X } from "lucide-react";
 import { ggulggulFortuneHref, loginHref, signupHref, socialLoginHref, type SocialProvider } from "./service-links";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 
 const FirstVisitGuide = dynamic(() => import('../_components/FirstVisitGuide'));
 const HeavenLightCinema = dynamic(() => import('../_components/HeavenLightCinema'));
@@ -59,6 +60,7 @@ function Art({
 }
 
 export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOffers;guide?:ReactNode;valueTable?:ReactNode}) {
+  const imgAlt = useImageAlt();
   const {siteLocale}=useReadingLanguage();
   const [panel, setPanel] = useState<Panel>(null);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
@@ -169,7 +171,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
                   sizes="(max-width: 560px) 148px, 168px"
                   width="480"
                   height="480"
-                  alt="연꽃을 달고 달빛 운세 카드를 든 꽃돼지 연이"
+                  alt={imgAlt("yeoniLotusFortuneCard", "연꽃을 달고 달빛 운세 카드를 든 꽃돼지 연이")}
                   loading="lazy"
                   decoding="async"
                 />
