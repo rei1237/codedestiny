@@ -119,8 +119,13 @@ export default function TutorialWebtoon({ id, guide, mode = "auto", tone, hereHr
     if (auto) markSeen(seenKey);
   };
   const dismiss = () => {
+    // 한 줄이 통째로 사라지므로, 키보드 포커스를 바로 다음 조작 요소로 넘긴다(BODY 로 떨어지지 않게).
+    const root = toggleRef.current?.closest("[data-tutorial-webtoon]");
+    const focusable = Array.from(document.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex=\"-1\"])"));
+    const next = root ? focusable.find((el) => !root.contains(el) && (root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && el.offsetParent !== null) : undefined;
     markSeen(seenKey);
     setDismissed(true);
+    next?.focus({ preventScroll: true });
   };
   const skip = () => {
     if (auto) dismiss();
