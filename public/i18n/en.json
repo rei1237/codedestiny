@@ -18215,7 +18215,7 @@
     "teaCupRitual": {
       "yeoniAlt": "Yeoni holding out the cup you chose",
       "backLabel": "See other cups",
-      "confirmLabel": "Talk over this cup"
+      "confirmLabel": "Choose a method and ask"
     },
     "yeoniTransform": {
       "cutsceneAlt": "A cutscene of Flower Pig? turning into the human Yeoni in the moonlight",
@@ -21645,7 +21645,9 @@
       "menuAria": "Teas and reading topics",
       "preview": "Tap a cup to discover what we can discuss together.",
       "confirm": "Talk over this tea",
-      "topicNote": "Tea selects your topic. Choose Tarot, Saju or Sukuyo in the next step."
+      "topicNote": "Tea selects your topic. Choose Tarot, Saju or Sukuyo in the next step.",
+      "confirmNamed": "Continue with {name}",
+      "pickFirst": "Pick a teacup first"
     },
     "albumVisit": {
       "eyebrow": "Yeoni's Moonlight Library",
@@ -21701,6 +21703,31 @@
       "message": "Take your time with the words Yeoni has prepared for you.",
       "action": "Read your consultation",
       "portrait": "Yeoni offering tea with both hands"
+    },
+    "stepGuide": {
+      "heading": "What happens after you pick a cup",
+      "steps": [
+        {
+          "title": "Pick a cup",
+          "body": "Each cup is a topic. Choose the one closest to your worry."
+        },
+        {
+          "title": "Brewing",
+          "body": "Yeoni brews the tea and confirms your topic."
+        },
+        {
+          "title": "Method & question",
+          "body": "Choose Tarot, Saju or Sukuyo, then write your question."
+        },
+        {
+          "title": "Your reading",
+          "body": "Yeoni reads it your chosen way and answers like a letter."
+        }
+      ],
+      "freeNote": "Picking a cup is free. The fee is shown first when you choose a method.",
+      "open": "Show steps",
+      "close": "Hide",
+      "currentLabel": "current step"
     }
   },
   "fortuneVar": {
