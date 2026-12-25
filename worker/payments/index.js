@@ -1821,7 +1821,7 @@ const ROUTES = {
              권한뿐이다. */
           let result;
           try {
-            result = await spendMoonstone(db, { userId, product, purchaseId: requestId, profileId, profileAction: body.profileAction || body.actionType || body.action });
+            result = await spendMoonstone(db, { userId, product, purchaseId: requestId, profileId, profileAction: body.profileAction || body.actionType || body.action, env });
           } catch (error) {
             if (grantedIdentity) {
               await dropEntitlementByIdentity(db, { userId, identity: grantedIdentity, orderId: requestId });
@@ -2125,7 +2125,7 @@ const ROUTES = {
         const birthIdentity = isBirthScopedProduct(product)
           ? await resolvePaymentBirthIdentity(db, { userId, profileId: body.profileId, partnerProfileId: body.partnerProfileId, featureKey: product.featureKey })
           : null;
-        const spend = await spendMoonstone(db, { userId, product, purchaseId, profileId: body.profileId });
+        const spend = await spendMoonstone(db, { userId, product, purchaseId, profileId: body.profileId, env });
         // This monthly consultation owns its request proof, not a permanent unlock.
         if (!(product.consultationFunded && !product.monthlyExcluded)) {
           await grantEntitlement(db, {
