@@ -82,3 +82,5 @@
 .result .chapter p + p { margin-top: .9em; }
 /* 흑월 = 검은 달(2026-12-03). 달 원반이 정사각 크롭 가운데에 있어 원형으로 잘라도 테두리 고리까지 남는다. */
 .forewarning .voicePortrait{border-radius:50%;object-position:center}
+/* 결과·입력 시작점으로 옮기는 프로그램 포커스 대상(tabIndex=-1)은 화면 전체에 브라우저 기본 포커스 링을 그리지 않는다(2026-12-25). 조작 요소의 :focus-visible 링은 위 규칙 그대로. */
+.page:focus,.page [tabindex="-1"]:focus{outline:none}
