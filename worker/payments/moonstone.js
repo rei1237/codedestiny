@@ -152,7 +152,7 @@ async function readSpendEvidence(db, userId, sourceId) {
  *   부분이고, 틀리면 돈이 사라진다. 주입하지 않으면 실제 CAS 가 아래 db 핸들로 그대로 돈다.
  * @returns {Promise<{ balance: number, replayed: boolean, ledgerId: string }>}
  */
-export async function spendMoonstone(db, { userId, product, purchaseId, profileId = "", profileAction = "" }, deps = {}) {
+export async function spendMoonstone(db, { userId, product, purchaseId, profileId = "", profileAction = "", env }, deps = {}) {
   /* 🔴 mongoose 판(consumeMonthlyCreditLots)이 아니라 db 핸들 판이다. 결제 컨텍스트는 공유
      핸드셰이크를 건너뛸 수 있어(worker/payments/db.js), mongoose 모델을 부르면 콜드
      아이솔레이트에서 bufferCommands:false 때문에 즉시 죽어 503 이 된다 — 잔량이 충분해도
@@ -160,7 +160,8 @@ export async function spendMoonstone(db, { userId, product, purchaseId, profileI
   const consumeLots = deps.consumeLots || ((input) => consumeMonthlyCreditLotsWithDb(db, input));
   const uid = toObjectId(userId);
   if (!uid) throw paymentError("UNAUTHORIZED", "로그인이 필요합니다.");
-  const enabled = assertFeatureEnabled(product);
+  /* env 를 넘겨야 saleFlag 가 붙은 상품이 플래그가 켜진 환경에서 팔린다. 넘기지 않은 호출은 그대로 닫힌다(fail-closed). */
+  const enabled = assertFeatureEnabled(product, env);
   if (!enabled.ok) throw paymentError(enabled.code, enabled.message);
   const sourceId = String(purchaseId || "").trim();
   if (!sourceId) throw paymentError("IDEMPOTENCY_KEY_REQUIRED", "결제 요청 식별자가 필요합니다.");

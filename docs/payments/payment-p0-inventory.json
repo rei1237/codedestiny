@@ -1,5 +1,5 @@
 {
-  "base": "d6cc166df7c67f991a258421de48ab5250a65536",
+  "base": "07d7778fbf689347906e0eccaf493fa54813614e",
   "products": [
     {
       "productId": "neo-education-career",
@@ -9596,7 +9596,7 @@
     },
     {
       "file": "StonehengeRune.jsx",
-      "sha256": "254930cfc739e1251f8858934a9b86f13d891fa72527769e9bfc554342b2f518",
+      "sha256": "47b71649c271b2cc0f1939e211d358c69799834252582578a743ca9987acec31",
       "route": null,
       "frontendType": null,
       "features": [
@@ -9899,6 +9899,14 @@
           "line": 5165
         }
       ]
+    },
+    {
+      "file": "app/_lib/chunk-reload.ts",
+      "sha256": "b0f98b3a761667395098fd1de851bcba5c9394ba9041daf1ea463b6e83f2e243",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
     },
     {
       "file": "app/_lib/consultationResultPolling.ts",
@@ -11046,7 +11054,7 @@
     },
     {
       "file": "app/components/AnalyticsConsent.tsx",
-      "sha256": "113f68c2b1dedcffbfa40475f8c706f99065f53252c576d2a89835d58ce02296",
+      "sha256": "49854d4286478e2008dd08ad7f861d3ef328ccf22c79b4c5a1a70560b9df6041",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11395,7 +11403,7 @@
     },
     {
       "file": "app/components/MoonrisePlayer.tsx",
-      "sha256": "19fe6d6836b547777323642f5873145b6f6840ce8a258895fd21e5f3325e4d1b",
+      "sha256": "3b2e846c0e2bcdb2a69c2acc3de48513a2d19b6ef9a35a53a4183dd968e7df59",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11475,7 +11483,7 @@
     },
     {
       "file": "app/components/QuestionJourney.tsx",
-      "sha256": "774488e856f434d390690ba73fa2a3e913c3112e4936752c8a3c4bebfaab3e15",
+      "sha256": "5b9551ec2ddf0eb298170bc2707f3626430b4f4b515bc74568c20042d6f00f43",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11563,7 +11571,7 @@
     },
     {
       "file": "app/components/SiteFooterHub.jsx",
-      "sha256": "0b3c8152439c4bc3a8e7d93c2977f49bfc51378e5af793e85a4cf5c6f5f4438d",
+      "sha256": "dc65b0e9896fd67f934ea35c6685d879a22857f1510a70b3580487d8f2b7ed4c",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11627,7 +11635,7 @@
     },
     {
       "file": "app/components/activation/ActivationGuide.tsx",
-      "sha256": "a6493480e740ca6a200ef1aec2184e6706ac9a6c6afb23d535c3e9f8fa0738fa",
+      "sha256": "95a0cb54e9be47aa6bbd44d886dc9994ddb340a3047f33223cf594876f350be6",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11635,7 +11643,7 @@
     },
     {
       "file": "app/components/activation/ResultBenefits.tsx",
-      "sha256": "1f3a2342bfebe9d3d43e648adff27281f220d7cc481b1d6d658df97d2778ffbe",
+      "sha256": "6c09358c080ef8b70f562a789c0416646527263c038df94e4430789df12d7e3e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11651,7 +11659,7 @@
     },
     {
       "file": "app/components/activation/SnuWelcome.tsx",
-      "sha256": "fe5d502ed621aa3323f7b458fd919a02746d58bfe93868b58289af9465c63dbb",
+      "sha256": "b684535db789d9cd52ed2bc27d0f28e57936d45ab3dda23276228deb7e9fe6ac",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11739,7 +11747,7 @@
     },
     {
       "file": "app/components/daily-card/DailyCard.tsx",
-      "sha256": "75c5c7781153bbed4de9a7bde629a598e093914d7423d4ba9e8499889ee2377b",
+      "sha256": "12cdaab19d8456b45fd3ced19209d5b5fd214fe56286b4150f9819a2bdd7fe16",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12037,7 +12045,7 @@
     },
     {
       "file": "app/consultations/[slug]/_flow-v2/FlowV2ProductScreen.tsx",
-      "sha256": "46d892618f6b434bc786a28b374433297fedc78b779775772ac521eea2f18107",
+      "sha256": "122706d3df9d9b48c355c17528709bc7d12dc7479843ebb54d0faaaca060eb51",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12069,7 +12077,7 @@
     },
     {
       "file": "app/consultations/[slug]/_flow-v2/copy.ts",
-      "sha256": "b82516b87d42ff5dacdfe92c750d5f87981b480f763b4b2c23c06064e6efa9c5",
+      "sha256": "b8aca8bff3723225daf110aa5a452b310e02fdcfeaff800e55088f62c3005e3e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12093,13 +12101,13 @@
     },
     {
       "file": "app/consultations/[slug]/_flow-v2/product-guide.ts",
-      "sha256": "cf0d9b8f928d4ca6c810a9f83d65d5d66a78650d2daff70fa84f456e028f7799",
+      "sha256": "428a14e8e576db3340bedba734f17cb88a80ada91d68fad4909787bb6ec2d889",
       "route": null,
       "frontendType": "React",
       "features": [
         {
           "key": "master-love-codex",
-          "line": 41
+          "line": 43
         }
       ],
       "apiPaths": []
@@ -12959,7 +12967,7 @@
     },
     {
       "file": "app/gift/GiftSharing.tsx",
-      "sha256": "87b0672b4d112f0d37b89b06385f11e51343439e6881d500b517aa467e12d378",
+      "sha256": "7121854baef85218d76c7955c5a293705d2df1604d3260eb6d04e1b33b55c442",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13028,7 +13036,7 @@
     },
     {
       "file": "app/heukwol/HeukwolClient.tsx",
-      "sha256": "37201059d66defc7d07c9486964c0e1ce255273ada42361369c8efdbb75007af",
+      "sha256": "f7729b4a1144e4952361dd8884f37cd7e444255d17045a48b971c4cc7c63e18c",
       "route": null,
       "frontendType": "React",
       "features": [
@@ -13641,7 +13649,7 @@
     },
     {
       "file": "app/life-book-ai/result/LifeBookAiResultClient.tsx",
-      "sha256": "2deb18a0235be7df9db773b34d636cf6a3d8db70a4a3585bc9da69e2d1f39e10",
+      "sha256": "1484eb29e0002485278e06506cc37b142e25cb6cf7fb738eb06901e76dceb46e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13649,7 +13657,7 @@
     },
     {
       "file": "app/lock-screen-fortune/LockScreenFortuneClient.tsx",
-      "sha256": "e397a30ec90d72af26c41f4e46bf63ea2d2719bd0acf59d0aadcb8d54d1972c6",
+      "sha256": "6d65bda7a8a62dac7546c4850fd6402d6feff37eeac5c100c409b2f556eeceb0",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13763,7 +13771,7 @@
     },
     {
       "file": "app/love-secret-ai/result/LoveSecretAiResultClient.tsx",
-      "sha256": "8725613832b08e556e1a5b3c07063592e6353567f77ce0e574b79e16bd7450b9",
+      "sha256": "01c2e272f318bd4b510d337281cf23e3b00d64882b4911a912b68aaa448853e5",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14153,7 +14161,7 @@
     },
     {
       "file": "app/nakshatra/compat/page.tsx",
-      "sha256": "9236a8906ae2839fb86709eaca93f7f57b442503172902fd4edddcba8768af52",
+      "sha256": "910c1a367ac23a90a8fceeba267e90f130b27205288702fed23e040367e61ed3",
       "route": "/nakshatra/compat/",
       "frontendType": "React",
       "features": [],
@@ -14346,7 +14354,7 @@
     },
     {
       "file": "app/neo-consultation/NeoConsultationClient.tsx",
-      "sha256": "0b6d3889ff6c63394017ecd4bcad23b46d4edc0b4f3d0d345a16922de0e4097a",
+      "sha256": "aa2af1061ce9683f37a8fb6a6ee4515ef42e140abaa2d582fe491e2ca4c02d67",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14383,14 +14391,14 @@
     },
     {
       "file": "app/neo-education/NeoEducationClient.tsx",
-      "sha256": "32622281fb57de827810511528084007545367aa443ce39bc6f716131910410b",
+      "sha256": "f504e4bbe3cb6e1a721451f27525c85318d0da2d3a771fc3cf426dffc5a4bef7",
       "route": null,
       "frontendType": "React",
       "features": [],
       "apiPaths": [
         {
           "path": "/api/payments/orders/",
-          "line": 80
+          "line": 82
         }
       ]
     },
@@ -14421,31 +14429,31 @@
     },
     {
       "file": "app/new-year-ai-consultation/NewYearAiClient.tsx",
-      "sha256": "6f766e49aacd5e6a50b73495c724c14f5e458a8f1a6f17bbf0db0b2ab5273443",
+      "sha256": "e31faea87ea3bab44fe4dbd04e86d400a53a54651c95f03dcff83d09d7af26fa",
       "route": null,
       "frontendType": "React",
       "features": [
         {
           "key": "new-year-ai-consultation",
-          "line": 383
+          "line": 386
         },
         {
           "key": "new-year-ai-consultation",
-          "line": 1665
+          "line": 1668
         },
         {
           "key": "new-year-ai-consultation",
-          "line": 2675
+          "line": 2678
         },
         {
           "key": "new-year-ai-consultation",
-          "line": 2686
+          "line": 2689
         }
       ],
       "apiPaths": [
         {
           "path": "/api/new-year-ai/ensure-access",
-          "line": 2261
+          "line": 2264
         }
       ]
     },
@@ -14565,7 +14573,7 @@
     },
     {
       "file": "app/points/HoneyExchange.tsx",
-      "sha256": "d19b8e7cf06029ad1fbdd69d10e1c5ead879bf7f8ed492738828ca4ba22fde24",
+      "sha256": "541315ad565911371258633a19241f70c709a932fadc63763c63dfb6c6a23226",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14573,7 +14581,7 @@
     },
     {
       "file": "app/points/MoonShopFrame.tsx",
-      "sha256": "dbd62b8cd45e6333ae9a0dfb3093ae71666a71771d9a5750691d0da1b965a71f",
+      "sha256": "8b9c837e47f094021a024038bae504d38974fbc27a8660bd06427667ec6a0b82",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14825,17 +14833,17 @@
     },
     {
       "file": "app/relationship-boundary-test/RelationshipBoundaryTestClient.tsx",
-      "sha256": "41519bf23fdc42e3cda4941007eb35504a2ec22b99880652abd95f6794c9a112",
+      "sha256": "73949aa8632203253b8327546250bc870372e16302ba255e94d4662e56888036",
       "route": null,
       "frontendType": "React",
       "features": [
         {
           "key": "relationship-boundary-test",
-          "line": 22
+          "line": 23
         },
         {
           "key": "relationship-boundary-test",
-          "line": 23
+          "line": 24
         }
       ],
       "apiPaths": []
@@ -14858,7 +14866,7 @@
     },
     {
       "file": "app/reviews/ReviewsClient.tsx",
-      "sha256": "cdbf1b21a6f63656c8d41bcdc7c0ddb9bf086839152bf178999800ac6ea14131",
+      "sha256": "5fbb0030acbab3b124ac2b7349612011f36bcd3d5a721ddf7f6330a89589799d",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15018,7 +15026,7 @@
     },
     {
       "file": "app/saju/career-style/CareerStyleClient.tsx",
-      "sha256": "0188b42ddf3788bb07cda7ade42792dd1dc47b4538913e3cbb8dc7322d3401f2",
+      "sha256": "865a6301054320273dd167d8fe9628e0b1f727367c483cba0316ae0eae3e426f",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15446,7 +15454,7 @@
     },
     {
       "file": "app/today/DailyTarot.tsx",
-      "sha256": "99475039f8c2043132b9f3af3371b522032fa3db00f2d44c3627a16de07d7572",
+      "sha256": "f4928b78163b318bc9f37c933b09e1c87c833baa168d2b626cda413e24798b77",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15612,7 +15620,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/DailyTarotCard.tsx",
-      "sha256": "42558ee4101bb5927a4dd5012b04bf0fa69712e77a34ecfbe1bd73df9f764724",
+      "sha256": "af1bf0cf0d085382a6429e809d3c8c214856a19e86ae625c8c4e2c5f1fa76f2c",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15652,7 +15660,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/FreeFortune.tsx",
-      "sha256": "c995246ba2d2fd9ff29893c68cc2bfb62ed90f372f2b29d5fa2eff0156787277",
+      "sha256": "e8a30946fdee97a0f479eec9b173565b66c43986d8a389234ac5a9e9fa853975",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15660,7 +15668,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/HatPrologue.tsx",
-      "sha256": "54c8c49e2e8702f983b0a5ea7f16fc9407192372085c7c25feb9109385d68f99",
+      "sha256": "c214706c873b9ab7a3cbaf08d7d3772647098918a2e4691eeafb5a7e17f549f8",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15668,7 +15676,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/HeavenLightCinema.tsx",
-      "sha256": "a001503ec534d48630bd18aeca4dc3cb84b34907c8faf7d9647eeaf3e5729d54",
+      "sha256": "73edec99bb0b90a20c3e43a5042a2e638e7ce4a292a97cc6e656a78c75bc6b6c",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15724,7 +15732,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/NightHero.tsx",
-      "sha256": "b9dfd0198118f2a94b32d7abfc4360e8a0d528938f4db83acdf565d4d8abcb47",
+      "sha256": "df4f1ab525265ed6eeba6228113c7d6fa83cd44084448a5b99e43a8108b5b214",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15756,7 +15764,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/ProductGuide.tsx",
-      "sha256": "e5a7035ef4652abd5ade407c5a982f0a7cc9d66bfdde0eedf1a4c05161fb5da9",
+      "sha256": "4dcad88a9fef715a3dfaaa6da690e5d8466d2af9f532089f28dc23edd681b37f",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15844,7 +15852,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/SortingHat.tsx",
-      "sha256": "830cc91d633da5688ec3f551943288fae7330c0320de78aeea0045ac26c2963e",
+      "sha256": "189d858acb2e3d2fd8c0083eea3e2c0c97a05bb8d4ed81493eae0fe41de730f0",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15932,7 +15940,7 @@
     },
     {
       "file": "app/yeongnyangi/_home/FortuneHome.tsx",
-      "sha256": "1183f993c88db86fb6998226e853c8cb50c8a899910f0b6f6b6e028937027019",
+      "sha256": "a63e2ce7d73b59298df201fa940a45b31c68c55291ae52cd8e335d76ac9df95e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -19200,6 +19208,14 @@
       "apiPaths": []
     },
     {
+      "file": "components/tutorial/PassPaymentTutorial.tsx",
+      "sha256": "364e9997f4388c2f0e9bfa232ff0ded7bea5ffc36973334e74c9959d2ef1c280",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "components/yeon/HoneyPassArtwork.tsx",
       "sha256": "ee3ee727996fc88097236638a5731866814d6ec41a2b148c769e8fbe3de8c242",
       "route": null,
@@ -20023,7 +20039,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "4ace9ffd29e4c52fe4980fcbe6ef96c7f4b4e6f3ffa0398f975ed9bc540466e9",
+      "sha256": "44b75535ee6075a6c275c403f3e8084e03292c7202f3e8ab188ce792719a0e7d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -25327,6 +25343,14 @@
       "apiPaths": []
     },
     {
+      "file": "i18n/authored/imageAlt-01.json",
+      "sha256": "8ead9b467824309281d6e96bc75988b6d3822f01ccac8c7a1c3b78c53a81c813",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "i18n/authored/karmaDeliverable-01.json",
       "sha256": "73a4c17ebaea0238b96f2086e4402285e94715b8b251df6d5d1de2fdbc58fec2",
       "route": null,
@@ -26009,6 +26033,14 @@
     {
       "file": "i18n/authored/teaRuntime-01.json",
       "sha256": "3d316d036f9e3e5204fc99da65265967736ba46e3ca40c92c7138811a9d39940",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "i18n/authored/tutorial-01.json",
+      "sha256": "be4aca3414c00fd820b0d5e9e4a5608961ed1c0c01acea7378dc4ebabba5ab0f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33182,7 +33214,7 @@
     },
     {
       "file": "lib/cms/screen-inventory.generated.json",
-      "sha256": "d716a8c03647de1991880e736f60a8acf4f846c2d241ff17d88b1af5358e732a",
+      "sha256": "9055b7fdd7996e3ec7fa99d09737ce40c8bb85bc294df89bb8ae542b6e6a1601",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33222,7 +33254,7 @@
     },
     {
       "file": "lib/concept-consult/products/egypt-oracle.mjs",
-      "sha256": "f2674cc094b751d8c854276bd8c91ddfdadb86dc0b160cd73220ee55d8d087c5",
+      "sha256": "49ee802bea60341ef32b86f6f4c62eebab9701be7c329d7747c6664c4fe42e2f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33230,7 +33262,7 @@
     },
     {
       "file": "lib/concept-consult/products/marriage-secret.mjs",
-      "sha256": "e9b7b826915674d061da0e4999b869275d7141e44ec717d84ec72f6f429ccc0a",
+      "sha256": "9288f7ac813099d061e0043633f5adfdea0482a5a00c07a40a8dcf70f9304148",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33238,7 +33270,7 @@
     },
     {
       "file": "lib/concept-consult/products/money-bowl.mjs",
-      "sha256": "eaca845153bf7004370185ec2dc313fe0d835b679c7fb0106786be8b7d055918",
+      "sha256": "6a313e2c84306aaf9622151deb9b8a2c6cdc7d6957e05f17082fa4dfd76caea9",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33254,7 +33286,7 @@
     },
     {
       "file": "lib/concept-consult/products/reunion-reading.mjs",
-      "sha256": "2eb1372d526615986eb003d76425a52a4c4151305b945cb49d6d62eb8b69db9d",
+      "sha256": "fde6312f4f836a516ca9eb8a49e7fc31d6839a8de8d200ab0a8d2962b430ce63",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33891,7 +33923,7 @@
     },
     {
       "file": "lib/i18n/siteFooterHubCopy.ts",
-      "sha256": "565e5e40fece0c69a375fcc78c3d7b186147f8b4bfafac5e8e266987d36647cc",
+      "sha256": "3fd954cf98aeb96b5925ba046dfc915614f21ff0b4db9d1968637e88fe973730",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -36262,7 +36294,7 @@
     },
     {
       "file": "lib/marketing/free-promo.mjs",
-      "sha256": "27dfa5e563df36ace3c7ced8d7f7a56b5d8fbdf019e236dc6726db09e272e5c7",
+      "sha256": "90130327b84e730d23e02c33f7d8e4816d595c72523200df622e7873f89a10e5",
       "route": null,
       "frontendType": null,
       "features": [
@@ -37953,6 +37985,22 @@
       "apiPaths": []
     },
     {
+      "file": "lib/platform/features.d.mts",
+      "sha256": "ad611eb46464b8d7ecd30804ca898c1ca235a57a84ec78339ddf62607a1c8aa6",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/platform/features.mjs",
+      "sha256": "da78bcc31577fedce3515bcc4f7ed880062aeab1dca78f7e4f6d3fef4b346aac",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "lib/records/copy.ts",
       "sha256": "1eac0a3068875e41bc99dd5dc90235078b55c35546aef656909cce628cfae9d2",
       "route": null,
@@ -38789,7 +38837,7 @@
     },
     {
       "file": "lib/stonehenge-rune-copy.ts",
-      "sha256": "f7514e51a539a7cb32052cc2b69dcb4f387a7bf446a3f75132d0568796178088",
+      "sha256": "3f6993dc3667f82d1a7433b5f27bce2d8bcce5762017c217735edc0b0f2b3ea5",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -39062,6 +39110,22 @@
           "line": 3
         }
       ],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/tutorial/tutorial-webtoons.d.mts",
+      "sha256": "86231ecde346758576fd51901dab1abbe7c8c7004ec2ebcdb81fdc628a50bd7c",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/tutorial/tutorial-webtoons.mjs",
+      "sha256": "f5132b39141904bcd25e3df326b90bf5ea2c42d7e68611b22592f4d827bf5d72",
+      "route": null,
+      "frontendType": null,
+      "features": [],
       "apiPaths": []
     },
     {
@@ -46466,6 +46530,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/de/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/de/lifeCalibration.json",
       "sha256": "9391abba3548bb2e25c97521de6a8b95cc964543007f4aecaaaf1e03045c1934",
       "route": null,
@@ -46492,6 +46564,14 @@
     {
       "file": "public/i18n/de/shellRuntime.json",
       "sha256": "4aaea90a88c0728b0d6e9db33ac7bcc486e9031f9b56a89c8b79ac7d40170d6a",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/de/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -46801,6 +46881,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/en/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/en/lifeCalibration.json",
       "sha256": "a2f2f2ca5fd8117fdab3fcdaef8a578edb868ae78d884f5935fd19838db4f088",
       "route": null,
@@ -46827,6 +46915,14 @@
     {
       "file": "public/i18n/en/shellRuntime.json",
       "sha256": "d1df5104da740eeb9bf14ed986d1a2fb5cfbcfd4c5d1d4211b39f7003e709a78",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/en/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -47136,6 +47232,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/es/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/es/lifeCalibration.json",
       "sha256": "50e0f1630a6937266fee7c109689b23bf741bb7bd7e52137dfc8968afe5fd1f9",
       "route": null,
@@ -47162,6 +47266,14 @@
     {
       "file": "public/i18n/es/shellRuntime.json",
       "sha256": "9625453aedbf053771ca9702cc4de2980b92a0d05fdd3082405613c2117c5168",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/es/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -47471,6 +47583,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/fr/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/fr/lifeCalibration.json",
       "sha256": "d611cefc37f710548c243a65d75a4af798c7df42e065422db04fcb5bc10f184c",
       "route": null,
@@ -47497,6 +47617,14 @@
     {
       "file": "public/i18n/fr/shellRuntime.json",
       "sha256": "7441ac3e9268692d9911e55d9f38557b8f8a0336990957cf993e2cd53c1ef590",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/fr/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -47806,6 +47934,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/hi/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/hi/lifeCalibration.json",
       "sha256": "d195c890ccca53f719717820847c9b5da0b702f2a1acde080d90e01011f2f9ad",
       "route": null,
@@ -47832,6 +47968,14 @@
     {
       "file": "public/i18n/hi/shellRuntime.json",
       "sha256": "57613a36d36f04c30cff531b15b55bad5b81a1bea6f9a716d3741584ed721452",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/hi/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -48124,7 +48268,7 @@
     },
     {
       "file": "public/i18n/ko.json",
-      "sha256": "420f73953930db07d6f27612684a816559e304dd6b5d528ce052032ac8611120",
+      "sha256": "4437a66ab816d5efcd98fc2592969128d0547f1a820d69620c999d145cb425dc",
       "route": null,
       "frontendType": null,
       "features": [
@@ -48390,8 +48534,24 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/ko/contentsHome.json",
+      "sha256": "b73c6eb5706b1b3332b9a71a7e20481759ecc0d017e781fc59e50edc800e396f",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/ko/firstVisitGuide.json",
       "sha256": "3f606f92ca7f2c4522b8dc6438f93cfde7a0aaaf22fa30b71bcb9da03eb40aa6",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/ko/imageAlt.json",
+      "sha256": "c12277a9f827788cc4b23617e525c5963c91c6cf3b163d0b2b90327681f6ae0d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -48408,6 +48568,14 @@
     {
       "file": "public/i18n/ko/shellRuntime.json",
       "sha256": "0dc21a26fd31adc1b116a054eb9d9cfee23f4d214b3e1fe84bd09413be0d8c6b",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/ko/tutorial.json",
+      "sha256": "afe9f7a3faaad07f23e8f1ad7d1d5bea375e175c9ba3b0785bbf906662c3194e",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -48717,6 +48885,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/ms/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/ms/lifeCalibration.json",
       "sha256": "d2d1e2bcee3b5d9019a9f0854cb37bd028165b9e13f35f2a897300577b11a571",
       "route": null,
@@ -48743,6 +48919,14 @@
     {
       "file": "public/i18n/ms/shellRuntime.json",
       "sha256": "eb9c021adfc87e859a26a8096ceda77961e1c394caaff26f31fa40a45e3e23fc",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/ms/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -49052,6 +49236,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/nl/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/nl/lifeCalibration.json",
       "sha256": "89f1b34eb5e0aa174aa3d2efd26b72f80dfd40b0658eab56436ebf9fca923ffa",
       "route": null,
@@ -49078,6 +49270,14 @@
     {
       "file": "public/i18n/nl/shellRuntime.json",
       "sha256": "f26b34254dadc998670e91564ae96fb6fd81b44b01c2401ed8cc03f3d89edeb7",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/nl/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -49387,6 +49587,14 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/vi/imageAlt.json",
+      "sha256": "ac867fd86b185c1edb9e5c6efb4db9b1777f167564b9fb46ab37b383dc01e7ed",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/vi/lifeCalibration.json",
       "sha256": "139b8071cbc459c3d28739415248c53a03f6bced4966b42699218340add00d6f",
       "route": null,
@@ -49413,6 +49621,14 @@
     {
       "file": "public/i18n/vi/shellRuntime.json",
       "sha256": "17701ba4ac5e90f2d62e93706883550fb131b912b25253735c84a2342cb7f488",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/vi/tutorial.json",
+      "sha256": "41b9a473c003f3c273dd7b4c24e02605f08c0eb4f52b8856d935129b8a3c830f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -66819,7 +67035,7 @@
     },
     {
       "file": "worker/lib/consultation-answer-contract.js",
-      "sha256": "e855573d1f718c46430c66a0f0f74ece8bbd5c35f095499247ddaee80745c591",
+      "sha256": "3598fecf7a37dfd70b091f99b09c30f9d6c87ce47538fbb02676d2c8f57be146",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -73967,7 +74183,7 @@
     },
     {
       "file": "worker/payments/index.js",
-      "sha256": "7259da80fd7762d3abdfab1ff6fe0db2742bc29b66aabd0caddc420a5ebc330e",
+      "sha256": "67487f7ffdd77277144a78a39cc1edcda0274ced495211540e726fb550701f6a",
       "route": null,
       "frontendType": null,
       "features": [
@@ -74025,7 +74241,7 @@
     },
     {
       "file": "worker/payments/moonstone.js",
-      "sha256": "27099ae21c9a4bd13a77daeb5d44fa31cf67ad633c12aeee16bdbb9a0423e37b",
+      "sha256": "dfba9addce5c35d217e9b5f4a583d912d0d94ee295ca936b0b897de94fc21d4c",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -74735,7 +74951,7 @@
     },
     {
       "file": "worker/routes/fortune-tea-house.js",
-      "sha256": "1c14e251f72895ef8769f290a1f33f6b992d26ebc7aacfbaee58476239cc1dde",
+      "sha256": "816753054a9f1150758b90e8c23dbb91a7dde7712dd000a0332b09243d044157",
       "route": null,
       "frontendType": null,
       "features": [
@@ -75017,19 +75233,19 @@
     },
     {
       "file": "worker/routes/karma-destiny-ai.js",
-      "sha256": "39eea3aa27c72b399220ad111a8ae230f28a8112e7517e08407afa8ab4496889",
+      "sha256": "f3009744f7054094a9b567e75816a6b00c256afcbaefa1b3db4d3e9eff2881a9",
       "route": null,
       "frontendType": null,
       "features": [
         {
           "key": "karma-destiny-ai-consultation",
-          "line": 72
+          "line": 73
         }
       ],
       "apiPaths": [
         {
           "path": "/api/karma-destiny-ai/ensure-access",
-          "line": 2728
+          "line": 2729
         }
       ]
     },
@@ -77124,7 +77340,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/ask/contracts.ts",
-      "sha256": "c4d248d22611352b195663b7c4b53922513070cade9de54dab1e62196ebe01ba",
+      "sha256": "f5fcc25857df199c83f39017fbfb1df7f9642090a5429c1e89a42f07605b3c50",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77148,7 +77364,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/ask/packet.ts",
-      "sha256": "9fff8fd2547a6cab9c75328089b00041c82362ea067920340c7a723674e22b41",
+      "sha256": "c2b59856eb4a735a6a87b912392efc29ad55f0c9e42fb7608fea45acfebd401e",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77157,6 +77373,14 @@
     {
       "file": "worker/yeongnyangi/fortune/ask/period.ts",
       "sha256": "799a2921d64f628051e16b01879a8070497d51ded2de4b67ce6c992ee9c610e9",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/yeongnyangi/fortune/ask/prompt.ts",
+      "sha256": "0b3c3e9f2200aaf2668eaf64abe84bbee69cfc821fbde3cc194addb34f6047ed",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77172,7 +77396,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/ask/validate.ts",
-      "sha256": "5f84117e850be167301414ff3875e29c9886e22939b59aa844e3f724291164cb",
+      "sha256": "74d2824b34ed5c09a1a62a052615d27f7cc05f10f5c67ccfc4f7072e96cd2a3b",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77196,7 +77420,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/book-contracts.ts",
-      "sha256": "cc85e1092aab08946c50520f13a46fd44d2a641c79b78724134e02cbb51dc7b1",
+      "sha256": "0a7ffe603ddcc67efbd440221ca6639d766f0c198ce5b02868132cfc83b9cea3",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77332,7 +77556,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/question-tier.ts",
-      "sha256": "a60f90b82e8f120191b110c4fa8d4323bd6db9f901fc61054afc2e4bf0687023",
+      "sha256": "9c8b4bcad05c51a053447e85c0cd40eedde349e918ecef4b0d4f3f3eaa2744e6",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77476,7 +77700,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/saju/judgement.ts",
-      "sha256": "80283d79641a46b3cc336eb15ffbcdd0235d3eae3527c863eb09f0bebe0243ac",
+      "sha256": "21afd082f46cdc30923b8d1a907e7df992656ea652a11428826ba845c1058bc3",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77724,7 +77948,7 @@
     },
     {
       "file": "worker/yeongnyangi/providers/chapter.ts",
-      "sha256": "e4a36b5e7d481f5e4816124361c4c80bb4efb6e43797378207b88fcf97f34574",
+      "sha256": "a4de6508540ecf781f06e7f359a0db81ebd375026c0bdb00c24df220d487844e",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77836,7 +78060,7 @@
     },
     {
       "file": "worker/yeongnyangi/service.ts",
-      "sha256": "e5f33448bffb61e88fb14826afdf018481a3110483ff3add10285147a88c0a5a",
+      "sha256": "e3267c3138db19f360f268438770a1187125a435c01678aee750a3d13c850433",
       "route": null,
       "frontendType": null,
       "features": [],
