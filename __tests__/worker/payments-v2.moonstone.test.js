@@ -47,6 +47,26 @@ async function expectError(fn, code, status) {
   return caught;
 }
 
+describe("판매 플래그가 붙은 상품", () => {
+  const FLAGGED = { productId: "concept-money-bowl", featureKey: "concept-money-bowl", label: "돈그릇", priceKRW: 14900, priceCoins: 149, monthlyCost: 1490 };
+
+  test("env 가 없거나 플래그가 꺼져 있으면 차감 전에 닫힌다", async () => {
+    const consumeLots = consumeReturning(OK);
+    for (const env of [undefined, {}, { CONCEPT_CONSULT_V1: "0" }]) {
+      const caught = await (async () => { try { await spendMoonstone(makeLedgerDb(), { userId: USER, product: FLAGGED, purchaseId: PURCHASE, env }, { consumeLots }); } catch (error) { return error; } return null; })();
+      expect(caught?.code).toBe("PRODUCT_SALE_DISABLED");
+    }
+    expect(consumeLots.calls).toHaveLength(0);
+  });
+
+  test("플래그가 켜진 env 를 받으면 차감까지 간다", async () => {
+    const consumeLots = consumeReturning(OK);
+    const result = await spendMoonstone(makeLedgerDb(), { userId: USER, product: FLAGGED, purchaseId: PURCHASE, env: { CONCEPT_CONSULT_V1: "1" } }, { consumeLots });
+    expect(result.balance).toBe(5000);
+    expect(consumeLots.calls).toHaveLength(1);
+  });
+});
+
 describe("정상 경로", () => {
   test("🔴 원장 예약이 차감보다 먼저 쓰인다", async () => {
     const db = makeLedgerDb();

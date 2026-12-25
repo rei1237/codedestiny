@@ -17491,6 +17491,6 @@
 }
 .honeyRewardInline .honeyHeaderDock { max-width: none; }
 .honeyRewardInline .honeyAlbumButton { grid-template-columns: 20px 1fr auto auto; }
-.honeyRewardInline .honeyAlbumText { overflow: visible; white-space: normal; text-overflow: clip; }
+.honeyRewardInline .honeyAlbumText { max-width: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .resultReview { max-width: 780px; margin: 0 auto; padding-inline: 12px; }
