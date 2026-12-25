@@ -2066,21 +2066,19 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
 
 async function handleResult(request, env, pathId = "") {
   const url = new URL(request.url);
-  const rawIds = [
-    pathId,
-    url.searchParams.get("sessionId"),
-    url.searchParams.get("id"),
-    url.searchParams.get("requestId"),
-    url.searchParams.get("idempotencyKey"),
-    url.searchParams.get("attemptId"),
-  ];
-  const ids = [...new Set(rawIds.map((item) => {
+  const readIds = (rawIds) => [...new Set(rawIds.map((item) => {
     try {
       return clean(decodeURIComponent(item || ""), 180);
     } catch (_) {
       return clean(item, 180);
     }
   }).filter(Boolean))];
+  // 요청 키·세션 id 가 오면 그것으로만 찾는다. 결제 시도 id(attemptId)는 브라우저에 120분 남아
+  // 지난 구매의 것이 새 구매 조회에 함께 실려 오므로, 섞어 찾으면 새 상담 대신 지난 결과가 열린다.
+  const sessionIds = readIds([pathId, url.searchParams.get("sessionId"), url.searchParams.get("id")]);
+  const requestIds = readIds([url.searchParams.get("requestId"), url.searchParams.get("idempotencyKey")]);
+  const specificIds = [...new Set([...sessionIds, ...requestIds])];
+  const ids = specificIds.length ? specificIds : readIds([url.searchParams.get("attemptId")]);
 
   // 폴링은 이미 인가된 세션의 결과 조회다. 인증 판정에서 일시적 DB 장애가 나면 하드 503으로 끊지 말고
   // 재시도 가능하다는 신호를 실어 보내 클라가 폴링을 이어가게 한다(nakshatra/neo와 동일한 완충).
@@ -2100,13 +2098,18 @@ async function handleResult(request, env, pathId = "") {
   await connectDb(env);
   const or = [];
   ids.forEach((id) => {
-    or.push({ id }, { idempotencyKey: id }, { attemptId: id });
+    or.push({ id }, { idempotencyKey: id });
+    if (!specificIds.length) or.push({ attemptId: id });
   });
   let consultation = await LoveSecretAiConsultation.findOne({
     userId: clean(auth.userId),
     ...(or.length ? { $or: or } : {}),
   }).sort({ createdAt: -1 }).lean();
   if (!consultation) {
+    // 새 요청 키의 상담은 결제가 끝나야 만들어진다. 먼저 열린 대기 창이 오류 대신 기다리도록 202 로 답한다.
+    if (requestIds.length && !sessionIds.length) {
+      return json({ ok: true, status: "awaiting_start", requestId: requestIds[0], message: "결제가 끝나면 상담을 시작합니다." }, { status: 202 });
+    }
     return json({ ok: false, reason: "RESULT_NOT_FOUND", message: "저장된 연애 비책 상담 결과를 찾을 수 없습니다." }, { status: 404 });
   }
   if (nativeTossContext(request)) await nativeTossContext(request).assertStored(consultation);
