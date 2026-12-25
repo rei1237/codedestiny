@@ -221,7 +221,7 @@
       "loading": "Seo Hanbi is writing your nine chapters"
     },
     "egyptOracle": {
-      "name": "Egyptian Oracle",
+      "name": "Oracle of the Twelve Gods",
       "question": "Should I go ahead with this choice now?",
       "lead": "Is there a choice you keep going back and forth on? Write it down and draw three cards yourself. I'll read the weight behind you, the scale now, and the door ahead in turn, then give you one answer.",
       "c1": {
@@ -243,10 +243,10 @@
         "title": "Three things to do starting today"
       },
       "seo": {
-        "title": "Egyptian Oracle — should you go ahead with this choice",
+        "title": "Oracle of the Twelve Gods — should you go ahead with this choice",
         "description": "Write down what is on your mind and draw three cards of the Egyptian gods yourself. This six-chapter reading takes the weight behind you, the scale now, and the door ahead in turn, then gives one answer: go, go once the conditions are met, or stop for now. Read by Yeoni."
       },
-      "diff": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+      "diff": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
       "relatedTitle": "Words-and-Actions Tarot",
       "relatedLine": "If someone's feelings are part of this choice",
       "loading": "Yeoni is writing your six chapters",
