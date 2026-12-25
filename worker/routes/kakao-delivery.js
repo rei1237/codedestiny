@@ -47,7 +47,7 @@ export async function handleKakaoDeliveryRoutes(request, env) {
     if (path === '/status') {
       if (request.method !== 'GET') return methodNotAllowed(['GET']);
       // 꺼져 있으면 DB 도 보지 않는다. 화면은 이 값으로 버튼을 감춘다.
-      if (!memo) return json({ ok: true, memo: false, kakaoLinked: false, completionNotice: false }, { headers });
+      if (!memo) return json({ ok: true, memo: false, kakaoLinked: false, completionNotice: completionNoticeReady(env) }, { headers });
       await connectDb(env);
       return json({ ok: true, memo: true, kakaoLinked: !!(await kakaoLinkedId(env, auth.userId)), completionNotice: completionNoticeReady(env) }, { headers });
     }

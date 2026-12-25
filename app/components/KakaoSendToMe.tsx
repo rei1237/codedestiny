@@ -30,7 +30,7 @@ const REQUEST_ERROR: Record<string, string> = {
   RECORD_NOT_FOUND: '이 계정에 저장된 결과만 보낼 수 있어요.',
 };
 
-type Availability = { owner: string; memo: boolean; kakaoLinked: boolean };
+type Availability = { owner: string; memo: boolean; kakaoLinked: boolean; completionNotice?: boolean };
 
 // 목록에서는 한 번만 조회하고 모든 행에 전달한다. 계정이 바뀌면 이전 조회를 즉시 무시한다.
 export function useKakaoMemo(enabled: boolean) {
@@ -52,7 +52,7 @@ export function useKakaoMemo(enabled: boolean) {
     let cancelled = false;
     authFetch('/api/kakao-delivery/status', { cache: 'no-store' }, { retryOn401: false })
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (!cancelled && data) setState({ owner, memo: data.memo === true, kakaoLinked: data.kakaoLinked === true }); })
+      .then(data => { if (!cancelled && data) setState({ owner, memo: data.memo === true, kakaoLinked: data.kakaoLinked === true, completionNotice: data.completionNotice === true }); })
       .catch(() => { /* 선택 기능이라 실패해도 결과 읽기를 막지 않는다. */ });
     return () => { cancelled = true; };
   }, [owner]);
@@ -68,6 +68,41 @@ export default function KakaoSendToMe(props: SendProps) {
 function SingleSend(props: SendProps) {
   const { state, outcome } = useKakaoMemo(true);
   return <SendPanel key={state?.owner} {...props} state={state} outcome={outcome} />;
+}
+
+// 상담 완료 알림 신청. 아직 만들어지는 상담에만 보이고, 서버가 승인 템플릿·발송 계약을 갖췄을 때만(completionNotice) 그린다.
+// 알림톡은 계정 휴대폰 번호로 한 번만 가며, 질문·결과 내용은 담지 않고 문자로 대신 보내지 않는다.
+const NOTICE_ERROR: Record<string, string> = {
+  NO_PHONE: '계정에 휴대폰 번호가 없어 알림을 신청할 수 없어요. 완성되면 보관함에서 바로 확인할 수 있어요.',
+  ALREADY_DELIVERED: '이미 완성된 상담이에요. 보관함에서 바로 열어 보세요.',
+  RECORD_NOT_FOUND: '이 계정에 저장된 상담만 알림을 신청할 수 있어요.',
+  KAKAO_NOTICE_DISABLED: '지금은 완료 알림을 신청할 수 없어요.',
+};
+export function KakaoCompletionNotice({ source, id, className = '', availability }: { source: string; id: string; className?: string; availability: Availability | null }) {
+  const panelId = useId();
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState(false), [error, setError] = useState('');
+  if (!availability?.completionNotice || !source || !id) return null;
+  const request = async () => {
+    if (busy) return;
+    setBusy(true); setError('');
+    try {
+      const response = await authFetch('/api/kakao-delivery/completion-notice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source, id }) });
+      const data = await response.json().catch(() => ({}));
+      if (response.ok && data?.ok) setDone(true);
+      else setError(response.status === 429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' : response.status === 401 ? OUTCOME.login : NOTICE_ERROR[data?.code] || '알림을 신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    } catch { setError('알림을 신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
+    setBusy(false);
+  };
+  if (done) return <p role="status" className={[styles.notice, className].join(' ')}>신청했어요. 상담이 완성되면 카카오톡으로 한 번 알려 드릴게요.</p>;
+  return <section className={[styles.root, className].join(' ')} aria-label="완성되면 카카오톡 알림 받기">
+    <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}><KakaoMark />완성되면 카카오톡 알림 받기<span className={styles.chevron} aria-hidden /></button>
+    {open && <div id={panelId} className={styles.panel}>
+      <p className={styles.lead}>상담이 완성되면 결제하신 계정의 휴대폰 번호로 카카오 알림톡을 한 번 보내요. 질문과 결과 내용은 담지 않아요.</p>
+      <p className={styles.small}>카카오톡을 쓰지 않는 번호에는 문자로 대신 보내지 않아요. 알림을 받지 않아도 완성된 상담은 보관함에 그대로 있어요.</p>
+      <button type="button" className={styles.send} disabled={busy} onClick={() => void request()}><KakaoMark />{busy ? '신청하는 중…' : '알림 신청하기'}</button>
+    </div>}
+    {error && <p role="status" className={styles.notice}>{error}</p>}
+  </section>;
 }
 
 function SendPanel({ source, id, className = '', availability, state, outcome = '', returnToRecords = false }: SendProps & { state: Availability | null; outcome?: string }) {

@@ -11,6 +11,7 @@ const { outputFiles } = await build({
   stdin: { contents: `
     import Send, { useKakaoMemo } from './app/components/KakaoSendToMe';
     export { default as Open } from './app/records/open/OpenSavedResultClient';
+    export { KakaoCompletionNotice as Notice } from './app/components/KakaoSendToMe';
     export { default as ReaderActions } from './components/fortune/SavedRecordLink';
     export function Shelf() {
       const { state, outcome } = useKakaoMemo(true);
@@ -156,4 +157,23 @@ test('로그인 후 같은 탭에서 원래 결과를 복구하고 인증 링크
   assert.deepEqual(JSON.parse(calls[0][1].body), { token });
   assert.equal(jumps[1], '/yeongnyangi/result/?id=saved');
   assert.equal(window.sessionStorage.length, 0);
+});
+
+test('완료 알림 신청은 서버가 준비됐을 때만 보이고, 주문 키만 보내며 번호가 없으면 이유를 알린다', async t => {
+  const { render, calls, fixture } = setup(t, '');
+  const availability = { owner: 'owner', memo: true, kakaoLinked: true, completionNotice: false };
+  await render('Notice', { source: 'tea', id: 'wait', availability });
+  assert.equal(document.querySelector('button'), null);
+  await render('Notice', { source: 'tea', id: 'wait', availability: { ...availability, completionNotice: true } });
+  await act(async () => document.querySelector('section button').click());
+  assert.match(document.querySelector('section div').textContent, /휴대폰 번호로 카카오 알림톡을 한 번/);
+  assert.match(document.querySelector('section div').textContent, /문자로 대신 보내지 않아요/);
+  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: false, status: 409, json: async () => ({ ok: false, code: 'NO_PHONE' }) });
+  await act(async () => document.querySelector('section div button').click());
+  assert.deepEqual([calls[0][0], JSON.parse(calls[0][1].body)], ['/api/kakao-delivery/completion-notice', { source: 'tea', id: 'wait' }]);
+  assert.match(document.querySelector('[role=status]').textContent, /휴대폰 번호가 없어/);
+  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: true, status: 201, json: async () => ({ ok: true }) });
+  await act(async () => document.querySelector('section div button').click());
+  assert.match(document.querySelector('[role=status]').textContent, /신청했어요/);
+  assert.equal(document.querySelector('button'), null);
 });
