@@ -188,7 +188,7 @@ function TeaCupCards({ cupId, onPick }: { cupId: string; onPick: (id: string) =>
     event.currentTarget.querySelector<HTMLElement>(`[data-tea-cup="${next.id}"]`)?.focus();
   };
   return <>
-    <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={`${styles.cups} grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3`} onKeyDown={onKeyDown}>
+    <div role="radiogroup" aria-labelledby="flowv2-tea-cup" className={`${styles.cups} grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-3`} onKeyDown={onKeyDown}>
       {TEA_CUPS.map((cup, index) => <button key={cup.id} type="button" role="radio" className={styles.cup}
         aria-checked={cupId === cup.id} aria-label={`${cup.topic} · ${cup.name}`} data-tea-cup={cup.id}
         tabIndex={(picked ? picked.id === cup.id : index === 0) ? 0 : -1} onClick={() => onPick(cup.id)}>
