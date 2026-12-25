@@ -1,3 +1,4 @@
 /* 한 줄 신뢰 띠. 색은 놓인 화면에서 물려받아 연이 정원·영냥이 밤 양쪽에 맞춘다. */
 .line { margin: 0; max-width: 46ch; font-size: .8125rem; line-height: 1.6; letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; }
-.link { display: inline-block; white-space: nowrap; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* 터치 영역은 44px 이상, 보이는 크기와 줄 높이는 그대로(위아래 안쪽 여백을 같은 음수 바깥 여백으로 상쇄). */
+.link { display: inline-block; padding-block: 12px; margin-block: -12px; white-space: nowrap; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
