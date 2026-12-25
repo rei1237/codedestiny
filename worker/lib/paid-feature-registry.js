@@ -319,6 +319,10 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   // 컨셉 상담(lib/concept-consult/registry.mjs). saleFlag: 그 env 플래그가 켜진 요청에서만 팔린다 —
   // env 를 넘기지 않는 결제 입구는 닫힌 채다(billing-feature-registry.js assertFeatureEnabled).
   "concept-nine-charm": { cost: 99, amountKRW: 9900, reason: "홀림 사주", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-money-bowl": { cost: 149, amountKRW: 14900, reason: "돈그릇", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-marriage-secret": { cost: 199, amountKRW: 19900, reason: "결혼 비책", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-reunion-reading": { cost: 149, amountKRW: 14900, reason: "재회 판독", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-egypt-oracle": { cost: 99, amountKRW: 9900, reason: "열두 신의 신탁", saleFlag: "CONCEPT_CONSULT_V1" },
   openJuyukModal: { cost: 30, reason: "주역 거북점 리딩" },
   openKemetModal: { cost: 30, reason: "이집트 신탁 리딩" },
   openGeomancyOracle: { cost: 50, reason: "지오맨시 오라클 리딩" },
@@ -749,6 +753,10 @@ const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
   "pet-saju-ai-consultation",
   "pet-compatibility-ai",
   "concept-nine-charm",
+  "concept-money-bowl",
+  "concept-marriage-secret",
+  "concept-reunion-reading",
+  "concept-egypt-oracle",
   "profile-card-manage",
   // 영냥이 책은 매번 새로 생성되는 장문 리포트 → 회당 결제. 언락 테이블에 넣지 않는다.
   ...YEONGNYANGI_PAID_FEATURE_KEYS,

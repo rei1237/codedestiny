@@ -21,9 +21,9 @@
 .verdictMoon{flex:none;width:88px;height:88px;border-radius:50%;border:1px solid var(--hw-gold);object-fit:cover}
 .verdictHead p{margin:0 0 4px;color:var(--hw-night-soft);font-size:.85rem;line-height:1.6}
 .verdict h1{margin:0;color:inherit;font-size:clamp(1.7rem,6vw,2.6rem);line-height:1.35}
-.conclusion{margin:22px 0 18px;padding:14px 16px;border-block:1px solid var(--hw-gold);font-family:'Yeongnyangi Myeongjo',serif;font-size:1.15rem;line-height:1.75}
+.conclusion{margin:24px 0 20px;padding:16px 4px;border-block:1px solid var(--hw-gold);font-family:'Yeongnyangi Myeongjo',serif;font-size:1.2rem;line-height:1.8}
 .topGrid{display:grid;gap:14px}
-.topGrid section{padding:14px 16px;border:1px solid var(--hw-gold-deep);border-radius:10px}
+.topGrid section{padding:16px 18px;border:1px solid var(--hw-gold-deep);border-radius:var(--cd-r-control,12px)}
 .topGrid h2{margin:0 0 8px;color:var(--hw-night-soft);font-family:inherit;font-size:.95rem;line-height:1.5}
 .topGrid ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .topGrid li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;line-height:1.5}
@@ -35,7 +35,7 @@
 .verdict [data-grade="평이"]{background:var(--hw-l0-bg);color:var(--hw-l0-ink)}
 .luck{margin:16px 0 0;display:grid;gap:6px;font-size:.9rem}
 .luck div{display:flex;flex-wrap:wrap;gap:2px 10px}.luck dt{color:var(--hw-night-soft);font-weight:700}.luck dd{margin:0}
-.footnote{margin:16px 0 0;font-size:.78rem!important;line-height:1.7!important;color:var(--hw-night-soft)}
+.footnote{margin:18px 0 0;font-size:.8rem!important;line-height:1.7!important;color:var(--hw-night-soft)}
 @media(min-width:640px){.topGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .question{margin:24px 0;padding:0 0 0 16px;border-inline-start:3px solid var(--hw-gold-deep)}
@@ -50,8 +50,8 @@
 .meta{font-size:.9rem;color:var(--hw-muted)}
 
 /* 12×5 경보표 */
-.heat,.decade{margin:0 0 32px}
-.heat h2,.decade h2,.appendix h2{font-size:1.4rem;line-height:1.5;margin:0 0 10px}
+.heat,.decade{margin:0 0 44px}
+.heat h2,.decade h2,.appendix h2{font-size:1.4rem;line-height:1.5;letter-spacing:-.02em;margin:0 0 14px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:.8rem}
 .legend span{padding:2px 8px;border-radius:6px;border:1px solid var(--hw-line)}
 .legend [data-cross]{color:var(--hw-neo);font-weight:700}
@@ -89,14 +89,17 @@
 .contents a{display:inline-flex;align-items:center;min-height:44px;line-height:1.5}
 
 /* 장 */
-.chapter{padding:32px 0;border-top:1px solid var(--hw-line);scroll-margin-top:64px}
-.chapter p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.95}
-.chapter p+p{margin-top:.9em}
-.chapter h2{margin:4px 0 16px}
-.kicker{margin:0;font-size:.82rem!important;color:var(--hw-muted)}
+.chapter{position:relative;padding:52px 0 40px;border-top:1px solid var(--hw-line);scroll-margin-top:64px}
+/* ??援щ텇: 媛????媛?대뜲 湲덈튆 留덈쫫紐??섎굹(?μ떇? 蹂몃Ц??媛由ъ? ?딅뒗?? */
+.chapter::before{content:'';position:absolute;top:-5px;left:50%;width:9px;height:9px;margin-left:-5px;background:var(--hw-gold);transform:rotate(45deg);box-shadow:0 0 0 5px var(--hw-paper)}
+.chapter p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.85}
+.chapter p+p{margin-top:1.05em}
+.v3 .chapter h2{margin:10px 0 26px;font-size:clamp(1.45rem,5.6vw,1.8rem);line-height:1.45;letter-spacing:-.02em}
+@media(min-width:768px){.chapter p{font-size:18px}}
+.kicker{margin:0;font-size:.8rem!important;font-weight:600;letter-spacing:.12em;color:var(--hw-rose)}
 .fallback{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border:1px dashed var(--hw-gold-line);border-radius:10px;font-size:.88rem!important;line-height:1.7!important;color:var(--hw-muted)}
 .fallback span{align-self:flex-start;padding:1px 8px;border-radius:999px;background:var(--hw-cream);color:var(--hw-ink);font-weight:700;font-size:.78rem}
-.monthHead{margin:0 0 22px;padding:14px 16px;border-radius:12px;background:var(--hw-cream)!important;color:var(--hw-ink)!important;border:1px solid var(--hw-line)}
+.monthHead{margin:0 0 28px;padding:16px 18px;border-radius:var(--cd-r-md,16px);background:var(--hw-cream)!important;color:var(--hw-ink)!important;border:1px solid var(--hw-line)}
 .monthBadge{display:flex;gap:8px;align-items:center;margin:0!important}
 .monthBadge span{font-weight:700;font-size:1.05rem}
 .monthBadge strong{padding:1px 10px;border-radius:999px;font-size:.85rem;background:var(--hw-l1-bg);color:var(--hw-l1-ink)}
@@ -109,41 +112,41 @@
 .breather{background:var(--hw-neo)}
 .alertSpan[data-level]{background:var(--hw-gold-deep)}
 .alertSpan[data-level="3"]{background:var(--hw-rose)}
-.alertList{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:.88rem;line-height:1.6}
+.alertList{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:.92rem;line-height:1.65}
 .alertList li{background:none!important;color:var(--hw-ink)!important;padding-inline-start:14px;position:relative}
 .alertList li::before{content:'';position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:2px;background:var(--hw-gold-deep)}
 .alertList li[data-level="3"]::before{background:var(--hw-rose)}
 .alertList li[data-level="breather"]::before{background:var(--hw-neo)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0!important}
 .chips span{padding:2px 10px;border-radius:999px;font-size:.8rem;line-height:1.6}
-.darkQuote{display:grid;grid-template-columns:48px 1fr;gap:6px 14px;margin:0 0 28px;padding:20px;background:var(--hw-quote);color:var(--hw-quote-ink);border:1px solid var(--hw-quote-line);border-radius:12px}
+.darkQuote{display:grid;grid-template-columns:48px 1fr;gap:8px 16px;margin:0 0 36px;padding:24px 22px 22px;background:var(--hw-quote);color:var(--hw-quote-ink);border:1px solid var(--hw-quote-line);border-radius:var(--cd-r-md,16px);box-shadow:inset 0 0 0 5px var(--hw-quote),inset 0 0 0 6px var(--hw-quote-line)}
 .moon{width:48px;height:48px;border-radius:50%;border:1px solid var(--hw-quote-line);object-fit:cover}
 .darkQuote blockquote{margin:0;grid-column:2}
-.darkQuote blockquote p{font-family:'Yeongnyangi Myeongjo',serif;font-size:1.08rem;margin:0}
-.darkQuote figcaption{grid-column:1/-1;grid-row:2;font-size:.8rem;color:var(--hw-quote-head);font-weight:700}
-.voice{display:flex;gap:14px;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--hw-line)}
+.darkQuote blockquote p{font-family:'Yeongnyangi Myeongjo',serif;font-size:1.12rem;line-height:1.85;margin:0}
+.darkQuote figcaption{grid-column:1/-1;grid-row:2;font-size:.8rem;letter-spacing:.12em;color:var(--hw-quote-head);font-weight:700}
+.voice{display:flex;gap:14px;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--hw-line)}
 .portrait{width:56px;height:56px;flex:none;border-radius:12px;border:1px solid var(--hw-gold-line);object-fit:cover;object-position:center 30%}
 .voice h3{margin:0;font-family:'Yeongnyangi Myeongjo',serif;font-size:1.25rem;color:var(--hw-rose)}
 .voice p{margin:2px 0 0!important;font-size:.85rem!important;line-height:1.5!important;color:var(--hw-muted)}
-.voiceBlock{margin:0 0 28px}
+.voiceBlock{margin:0 0 36px}
 .voiceBlock[data-voice="neo"] .voice h3{color:var(--hw-neo)}
 /* 4판 실천표: 공용 ActionPlanBlock 의 --ap-* 를 흑월 토큰으로(.practice > section 이 .root 보다 구체적이다. --cd-* 는 다시 선언하지 않는다). */
 .practice{margin:-8px 0 28px}
 .practice>section{--ap-ink:var(--hw-ink);--ap-muted:var(--hw-muted);--ap-line:var(--hw-line);--ap-paper:var(--hw-cream);--ap-track:var(--hw-line);--ap-strength:var(--hw-rose);--ap-improve:var(--hw-gold-deep);--ap-head:var(--hw-rose);margin:0}
-.scene{margin:0 0 28px;padding:18px;border-radius:12px;background:var(--hw-blush);border:1px solid var(--hw-line)}
+.scene{margin:0 0 36px;padding:20px 20px 22px;border-radius:var(--cd-r-md,16px);background:var(--hw-blush);border:1px solid var(--hw-line)}
 .scene h3,.questionLink h3{margin:0 0 8px;font-size:.95rem;color:var(--hw-rose)}
 .plan{display:grid;gap:10px;margin:0}
-.plan div{padding:14px;border-radius:10px;border:1px solid var(--hw-line);background:var(--hw-cream)}
+.plan div{padding:16px 18px;border-radius:var(--cd-r-control,12px);border:1px solid var(--hw-line);background:var(--hw-cream)}
 .plan dt{font-weight:700;color:var(--hw-neo);font-size:.9rem;margin-bottom:4px}
 .plan div[data-cell="avoid"] dt,.plan div[data-cell="stopSignal"] dt{color:var(--hw-rose)}
 .plan dd{margin:0;line-height:1.85;overflow-wrap:anywhere}
 @media(min-width:480px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.checks{margin:0 0 24px;padding:14px 16px;border:1px solid var(--hw-line);border-radius:12px;background:var(--hw-paper)}
+.checks{margin:0 0 32px;padding:16px 18px;border:1px solid var(--hw-line);border-radius:var(--cd-r-md,16px);background:var(--hw-paper)}
 .checks legend{padding:0 6px;font-weight:700;color:var(--hw-rose)}
 .checks label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;line-height:1.6;cursor:pointer;border-top:1px solid var(--hw-line)}
 .checks label:first-of-type{border-top:0}
 .checks input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--hw-rose)}
-.questionLink{margin:0 0 24px;padding:14px 16px;border-radius:12px;border:1px solid var(--hw-gold-line)}
+.questionLink{margin:0 0 32px;padding:16px 18px;border-radius:var(--cd-r-md,16px);border:1px solid var(--hw-gold-line)}
 .chapterNav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 .chapterNav a{display:inline-flex;align-items:center;min-height:44px}
 .remedySlot{margin:0 0 24px}.remedySlot:empty{display:none}.remedySlot p{line-height:1.65}
@@ -154,7 +157,7 @@
 .relations{display:grid;gap:8px;margin:12px 0 18px;font-size:.92rem}
 .relations dt{font-weight:700;color:var(--hw-rose)}.relations dd{margin:0}
 .cards{display:grid;gap:12px}
-.card{padding:14px 16px;border:1px solid var(--hw-line);border-radius:12px;background:var(--hw-cream);font-size:.88rem;line-height:1.7}
+.card{padding:16px 18px;border:1px solid var(--hw-line);border-radius:var(--cd-r-md,16px);background:var(--hw-cream);font-size:.92rem;line-height:1.75}
 .card h3{margin:0 0 6px;font-size:1.05rem;color:var(--hw-rose)}.card h3 small{font-size:.8rem;color:var(--hw-muted);font-weight:400}
 .card h4{margin:8px 0 2px;font-size:.85rem;color:var(--hw-neo)}
 .card ul{margin:0;padding-inline-start:1.1rem;overflow-wrap:anywhere}
@@ -162,6 +165,8 @@
 .method{font-size:.85rem!important;color:var(--hw-muted);line-height:1.8!important}
 .appendix>a{display:inline-flex;align-items:center;min-height:44px}
 @media(min-width:640px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:380px){.v3{padding:32px 16px}.verdict{margin:-32px -16px 24px}.monthJump{margin-inline:-16px;padding-inline:16px}.darkQuote{padding:16px;gap:6px 10px}}
+/* 좁은 화면: 달과 라벨을 윗줄에 두고 예고문은 상자 폭을 다 쓴다(글줄이 12자 안팎으로 좁아지지 않게) */
+@media(max-width:480px){.darkQuote{grid-template-columns:36px 1fr;align-items:center;gap:14px 12px}.moon{grid-row:1;grid-column:1;width:36px;height:36px}.darkQuote figcaption{grid-row:1;grid-column:2}.darkQuote blockquote{grid-row:2;grid-column:1/-1}}
+@media(max-width:380px){.v3{padding:32px 20px}.verdict{margin:-32px -20px 24px}.monthJump{margin-inline:-20px;padding-inline:20px}.darkQuote{padding:20px 18px 18px;gap:6px 12px}}
 
 .partialNote { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--hw-line); border-radius: 12px; background: var(--hw-cream); color: var(--hw-ink); font-size: 0.94rem; line-height: 1.6; }

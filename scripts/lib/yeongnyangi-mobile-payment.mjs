@@ -55,7 +55,7 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
  context.on('page',attachPage);attachPage(page);
  await context.exposeBinding('__fixturePortOne',async(_source,input)=>{
   const duplicate=state.sdk.some(previous=>previous.paymentId===input.paymentId);
-  state.sdk.push(input);
+  state.sdk.push(input);state.sdkAt=Date.now();
   if(duplicate&&state.duplicateAttempt)return {code:'PAYMENT_ALREADY_EXISTS',message:'QA 동일 PG 주문'};
   if(state.sdkMode==='cancel')return {code:'PAYMENT_CANCELLED',message:'QA 취소'};
   if(state.sdkMode==='failure')return {code:'FAILURE_TYPE_PG_PROVIDER',message:'QA PG 실패'};
@@ -203,6 +203,7 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
    state.confirm++;
    const order=state.orders.get(input.merchantUid||input.paymentId);
    if(!order||!state.approved)return send({ok:false,code:state.duplicateAttempt?'PG_VERIFICATION_UNAVAILABLE':'PAYMENT_NOT_PAID'},state.duplicateAttempt?503:402);
+   if(state.refundOnConfirm){row.state='REFUNDED';row.paid=true;}
    if(state.pending)return send({ok:true,code:'GRANT_PENDING',recoveryRequired:true,message:'QA 승인 확인 중'},202);
    return send({ok:true,data:{featureKey:product.cdFeatureKey,payment:{status:'paid',merchantUid:order.merchantUid},consume:{ok:true,transactionId:order.merchantUid,requestId:order.requestId,featureKey:product.cdFeatureKey},accessGrant:{ok:true,featureKey:product.cdFeatureKey,evidenceId:order.merchantUid}}});
   }
@@ -520,6 +521,15 @@ export async function verifyMobilePayments({base,products,systemNames}){
      // was already asserted in run(), so accept the opaque event there only with that refunded, untouched state.
      if(message==='[object Event]'&&detail?.page==='/checkout/'
        && f.state.approved && f.row.paid && f.row.state==='REFUNDED' && f.state.activates===0 && f.state.generates===0)return false;
+     // A cancelled or failed PG return leaves /checkout/ for the same checkout path. The opaque event can come from the
+     // document being left; accept it only between the redirect-mode SDK handoff and the return document committing,
+     // and only with nothing charged, confirmed or generated (the retry button was asserted in run()).
+     if(message==='[object Event]'&&detail?.page==='/checkout/'&&/-pg-(?:cancel|failed)-return$/.test(name)
+       && f.state.sdkAt && detail.at>=f.state.sdkAt
+       && !f.state.approved && !f.row.paid && f.state.confirm===0 && f.state.activates===0 && f.state.generates===0){
+      const returned=f.state.navigations.find(n=>n.pageId===detail.pageId&&n.at>=f.state.sdkAt);
+      if(returned&&returned.path==='/checkout/'&&detail.at<returned.at)return false;
+     }
     // WebKit reports these checkout-page reads as access-control errors when the PG return navigation cancels them.
     // AppVersionGuard's cache-busted /version.json read is cancelled the same way and already falls back in its catch.
     const cancelledPath=message.match(/^\/(?:127\.0\.0\.1|localhost):\d+(\/api\/[^ ]+|\/version\.json(?=\?t=\d+ ))(?:\?t=\d+)? due to access control checks\.$/)?.[1];
@@ -536,6 +546,16 @@ export async function verifyMobilePayments({base,products,systemNames}){
     // (two messages); POST to this path only happens on the checkout flow, never on /yeongnyangi/library/.
     if(path==='/api/yeongnyangi/requests'&&detail?.page==='/yeongnyangi/library/'
       &&f.state.approved&&f.row.paid&&f.row.state==='COMPLETED'&&f.row.chapters.length===product.chapterCount)return false;
+    // The same move to /records/ cancels the library document's core dictionary read; WebKit reports it as an
+    // access-control error and loadDictionary catches it. Accept it only in that run, only if this library document
+    // was really left for /records/, and only once the interrupted generation reached the complete paid result.
+    if(/^\/(?:127\.0\.0\.1|localhost):\d+\/i18n\/[a-z-]+\.json due to access control checks\.$/.test(message)
+      &&detail?.page==='/yeongnyangi/library/'&&name.endsWith('-generation-interrupted')){
+     const tab=f.state.navigations.filter(n=>n.pageId===detail.pageId);
+     const library=tab.findLastIndex(n=>n.path==='/yeongnyangi/library/'&&n.at<=detail.at);
+     if(library>=0&&tab.slice(library+1).some(n=>n.path==='/records/')
+       &&f.state.approved&&f.row.paid&&f.row.state==='COMPLETED'&&f.row.chapters.length===product.chapterCount)return false;
+    }
     // expired-login leaves /login/ with page.goto right after reauthentication. WebKit reports the cancelled
     // core dictionary read as an access-control error; loadDictionary catches it and falls back to null.
     if(/^\/(?:127\.0\.0\.1|localhost):\d+\/i18n\/[a-z-]+\.json due to access control checks\.$/.test(message)
@@ -776,7 +796,9 @@ export async function verifyMobilePayments({base,products,systemNames}){
       await openCheckout(f,base,scenario==='no-redirect-poll'?'KAKAOPAY':'CARD');
       if(scenario==='generation-failure'){f.state.generate503=1;f.state.generationBoundary=1;}
       if(scenario==='generation-interrupted'){f.state.holdGeneration=true;f.state.generationBoundary=1;}
-      if(scenario==='refund'){f.row.state='REFUNDED';f.row.paid=true;}
+      // The refund lands once the server confirms the payment. Marking the row refunded before the PG return lets
+      // the return document read a paid row and leave for the result before the shared confirmation even runs.
+      if(scenario==='refund')f.state.refundOnConfirm=true;
       if(scenario==='foreign-order'){
        const foreignId='fixture-pg-foreign-owner';
        await redirectBack(f,{noStorage:true,approved:false,paymentId:foreignId});
