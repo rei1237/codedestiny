@@ -10,6 +10,12 @@ const faces = {
   heukwol: '/images/service-introductions/heukwol-320.webp',
 };
 type Face = keyof typeof faces;
+// 입력 카드 머리(lead)에서만 쓰는 투명 배경 전신 그림. 연이·영냥이만 바꾸고 다른 담당은 기존 초상을 그대로 쓴다.
+const leadFaces: Partial<Record<Face, string>> = {
+  flower: '/images/home/illustrated/yeoni-character-320.webp',
+  catReading: '/assets/yeongnyangi/original/hero-480.webp',
+  catQuestion: '/assets/yeongnyangi/original/hero-480.webp',
+};
 
 // Questions describe the existing input. They do not alter the required fields.
 const guides: Record<string, [string, string, ...Face[]]> = {
@@ -32,15 +38,17 @@ const guides: Record<string, [string, string, ...Face[]]> = {
   karma: ['네오 · 서한비', '비슷한 선택을 반복하게 되는 이유, 함께 짚어볼까요?', 'neo','hanbi'],
 };
 
-export default function MasterInputGuide({ service, image, topicId }: { service: string; image?: string; topicId?: keyof typeof exploreTopics }) {
+export default function MasterInputGuide({ service, image, topicId, lead }: { service: string; image?: string; topicId?: keyof typeof exploreTopics; lead?: boolean }) {
   const guide = guides[service];
   if (!guide) return null;
   const [name, question, ...ids] = guide;
   const topics = topicId ? exploreTopics[topicId] : null;
-  const photos = ids.length ? ids.map(id => faces[id]) : image ? [image] : [];
-  return <div className={s.guide} data-master-guide={service}>
+  const portrait = lead && ids.length === 1 ? leadFaces[ids[0]] : undefined;
+  const photos = portrait ? [portrait] : ids.length ? ids.map(id => faces[id]) : image ? [image] : [];
+  const size = portrait ? 88 : 48;
+  return <div className={s.guide} data-master-guide={service} data-lead={lead ? (portrait ? 'portrait' : 'avatar') : undefined}>
     {photos.length > 0 && <span className={s.faces} data-group={photos.length > 2} aria-hidden="true">
-      {photos.map(src => <img key={src} width="48" height="48" alt="" src={src} decoding="async" loading="lazy"/>)}
+      {photos.map(src => <img key={src} width={size} height={size} alt="" src={src} decoding="async" loading="lazy"/>)}
     </span>}
     <div><strong>{name}</strong><span>{question}</span></div>
     {topics && <div className={s.prompts}>{topics.map(text => <span key={text}>{text}</span>)}</div>}
