@@ -55,6 +55,14 @@
 .header .narrator {display:inline-flex;align-items:center;gap:6px;color:var(--fv-night-muted);font-weight:600;}
 .header .narrator::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--fv-night-gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--fv-night-gold) 22%,transparent)}
 .header :is(.world,.title,.hook,.narrator) {max-width:60%;text-shadow:0 1px 4px color-mix(in srgb,var(--fv-night) 40%,transparent);}
+/* 자체 글꼴을 받기 전 맑은 고딕은 같은 글이 더 넓어, 제목·한 줄 소개·주제 칩의 줄 수가 달라지고 아래 내용이 한 번 밀려 올라갔다(360px).
+   같은 폭이 되도록 줄인 대체 글꼴을 사이에 둔다. 비율은 상품 12종을 320~440px 1px 간격과 넓은 화면 6개 너비에서 재어 줄 수가 가장 덜 어긋나는 값이다
+   (제목 Jua 82.8%, 본문 Pretendard 84.8%). 한국어 화면만(다른 언어는 제목도 본문 글꼴을 쓴다). */
+@font-face{font-family:"FlowV2 Title Malgun";src:local("Malgun Gothic");size-adjust:82.8%;font-weight:400;font-style:normal;}
+@font-face{font-family:"FlowV2 Body Malgun";src:local("Malgun Gothic");size-adjust:84.8%;font-weight:400;font-style:normal;}
+@font-face{font-family:"FlowV2 Body Malgun";src:local("Malgun Gothic Bold"),local("MalgunGothicBold");size-adjust:84.8%;font-weight:700;font-style:normal;}
+:global(html:lang(ko)) .header {font-family:"CodeDestinyHan","CodeDestinyBody","Pretendard","Apple SD Gothic Neo","FlowV2 Body Malgun",var(--font-body);}
+:global(html:lang(ko)) .header .title {font-family:"CodeDestinyHan","CodeDestinyRounded","FlowV2 Title Malgun",var(--font-body);}
 .themes {display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}
 .themes li {border:1px solid color-mix(in srgb,var(--fv-night-gold) 42%,transparent);background:color-mix(in srgb,var(--fv-night) 84%,transparent);color:var(--fv-night-ink);border-radius:999px;font-size:.825rem;font-weight:600;line-height:1.4;padding:6px 11px;letter-spacing:-.02em}
 @media(max-width:350px) {
