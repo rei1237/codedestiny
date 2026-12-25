@@ -4,7 +4,8 @@
 // 순서·답 형식은 birth-steps.ts. 흐름(호스트)은 birthSteps(config) 뒤에 계산·결과 단계를 붙이고,
 // 출생 단계가 아니면 null 을 돌려받아 자기 단계를 그린다.
 // 태어난 장소 입력(BirthPlaceInput)은 그 단계에서만 늦게 불러 다른 흐름의 CSS 를 늘리지 않는다.
-import { type CSSProperties, type ClipboardEvent, type KeyboardEvent, type ReactNode, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type ClipboardEvent, type KeyboardEvent, type ReactNode, Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { m, useReducedMotion } from 'framer-motion';
 import SavedBirthProfilePicker from '@/app/components/SavedBirthProfilePicker';
 import { GuidedChoiceList } from '../GuidedFlowShell';
 import type { GuidedFlow, GuidedStep } from '../useGuidedFlow';
@@ -68,8 +69,13 @@ const birthGuides: Record<string, { name: string; image: string; date: string }>
   ziwei: { name: '무성', image: 'musung', date: '태어난 날을 바탕으로 열두 궁에 놓인 별을 살펴볼게요.' },
 };
 
+const noopSubscribe = () => () => {};
+
 function BirthGuide({ prefix, field }: { prefix: string; field: string }) {
   const locale = useLocale();
+  // 초상은 단계가 바뀌어 새로 나타날 때만 부드럽게 등장한다. 서버 그리기·하이드레이션(false)과 모션 줄이기에서는 처음부터 보인다.
+  const clientMount = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const reduced = useReducedMotion();
   const guide = birthGuides[prefix];
   if (locale !== 'ko' || (field !== 'date' && field !== 'gender')) return null;
   const animal = prefix === 'animal-destiny';
@@ -79,7 +85,8 @@ function BirthGuide({ prefix, field }: { prefix: string; field: string }) {
     : `/images/master-profiles/avatars/${guide.image}.webp`;
   const dateHint = animal ? '태어난 날을 바탕으로 나의 수호 동물을 찾아봐요.' : guide.date;
   return <div className={styles.guide}>
-    <img src={image} width={52} height={52} alt="" />
+    <m.img src={image} width={64} height={64} alt="" initial={clientMount && !reduced ? { opacity: 0, scale: 0.92 } : false}
+      animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.38, ease: [0.22, 0.61, 0.36, 1] }} />
     <p><strong>{animal ? '운명의 동물 도감' : guide.name}</strong>
       {field === 'date' ? dateHint : '마지막 확인 화면에서 다시 고를 수 있어요.'}
     </p>
@@ -279,7 +286,7 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
   return <>
     <p className={styles.label}>{t('birth.sijinLabel')}</p>
     {/* 2026-12-24: 12시진을 시계처럼 둥글게 놓는다(자시가 맨 위, 시계 방향). 바늘이 고른 시진을 가리키고 가운데에 이름·시각 범위를 보여 준다. */}
-    <div className={styles.dialWrap}>
+    <div className={styles.dialWrap} data-gf-keep-visible="">
       <div className={styles.dial} data-selected={chip ? 'true' : undefined}>
         <span className={styles.needle} aria-hidden="true" style={{ '--gf-needle': `${needleAngle}deg` } as CSSProperties} />
         <div className={styles.dialCenter} aria-live="polite">

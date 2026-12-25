@@ -113,18 +113,18 @@
     "ms": "See other cups"
   },
   "fortuneTeaHouse.teaCupRitual.confirmLabel": {
-    "ko": "이 찻잔으로 이야기하기",
-    "en": "Talk over this cup",
-    "ja": "この茶碗で話す",
-    "zh-CN": "就用这杯茶聊聊",
-    "zh-TW": "就用這杯茶聊聊",
-    "vi": "Talk over this cup",
-    "hi": "Talk over this cup",
-    "es": "Talk over this cup",
-    "fr": "Talk over this cup",
-    "de": "Talk over this cup",
-    "nl": "Talk over this cup",
-    "ms": "Talk over this cup"
+    "ko": "방식 고르고 질문 적기",
+    "en": "Choose a method and ask",
+    "ja": "方法を選んで質問する",
+    "zh-CN": "选方式并写下问题",
+    "zh-TW": "選方式並寫下問題",
+    "vi": "Choose a method and ask",
+    "hi": "Choose a method and ask",
+    "es": "Choose a method and ask",
+    "fr": "Choose a method and ask",
+    "de": "Choose a method and ask",
+    "nl": "Choose a method and ask",
+    "ms": "Choose a method and ask"
   },
   "fortuneTeaHouse.yeoniTransform.cutsceneAlt": {
     "ko": "꽃돼지?가 달빛 속에서 인간 연이로 변신하는 컷신",

@@ -11,7 +11,7 @@ import styles from './records.module.css';
 import { isCompleteRecord } from '@/lib/records/saved-record-next.mjs';
 import DeliveryProgress from './DeliveryProgress';
 import RecordsBenefits from './RecordsBenefits';
-import KakaoSendToMe, { useKakaoMemo } from '../components/KakaoSendToMe';
+import KakaoSendToMe, { KakaoCompletionNotice, useKakaoMemo } from '../components/KakaoSendToMe';
 import { reviewWriteHref } from '@/app/components/review/review-ui';
 import AccountStateCard, { accountLoginHref } from '@/app/components/account/AccountStateCard';
 
@@ -183,6 +183,7 @@ export default function RecordsClient({ showWebReception = true, refreshKey = 0,
               </div>
             </div>
             {kakao.state?.memo && item.source !== 'saju-bundle' && isCompleteRecord(item) && <KakaoSendToMe key={userKey} className={styles.kakaoAction} availability={kakao.state} source={item.source} id={item.id} />}
+            {kakao.state?.completionNotice && item.source !== 'saju-bundle' && ['generating', 'partial'].includes(item.status) && <KakaoCompletionNotice key={`notice-${userKey}`} className={styles.kakaoAction} availability={kakao.state} source={item.source} id={item.id} />}
           </div>
         </article>;
       })}</div>

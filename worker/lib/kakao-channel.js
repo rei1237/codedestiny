@@ -1,10 +1,12 @@
 // 카카오톡 채널 챗봇 안내와 완료 알림(알림톡) 상태 관리.
 // 챗봇은 개인 내용을 말하지 않는다. 채팅 사용자와 회원을 잇지 않고, 로그인한 웹 화면으로 안내만 한다.
-// 완료 알림은 승인된 템플릿과 발송 계약이 있어야 나간다. 지금은 공급자가 없어 신청만 받아 두고 보내지 않는다.
+// 완료 알림은 승인된 템플릿과 발송 계약이 있어야 나간다. 발송 어댑터는 kakao-alimtalk.js, 크론은 runCompletionNoticeSweep.
 import { createHash, randomBytes } from 'node:crypto';
 import { withMongoRetry } from './db.js';
 import { KakaoChannelHandoff, KakaoCompletionNotice } from './kakao-channel-model.js';
 import { readRecord } from './record-library.js';
+import { kakaoDeliveryOn } from './kakao-delivery-flags.js';
+import { isCompleteRecord } from '../../lib/records/saved-record-next.mjs';
 import { ONE_QUESTION_HREF } from '../../lib/marketing/one-question-entry.mjs';
 
 export const HANDOFF_TTL_MS = 10 * 60 * 1000;
@@ -90,12 +92,42 @@ export async function dispatchCompletionNotice(env, { source, recordId }, { send
   if (typeof send !== 'function') { await close('skipped', 'provider_unavailable'); return 'skipped'; }
   try {
     // 어댑터에는 누구의 어느 주문인지만 넘긴다. 질문·결과 본문은 넘기지 않는다.
-    const ok = await send({ userId: row.userId, source: row.source, recordId: row.recordId });
-    await close(ok ? 'sent' : 'failed', ok ? '' : 'provider_rejected');
+    // 어댑터는 true/false 나 { ok, reason } 를 돌려준다. 번호가 없으면 no_phone 처럼 사유를 남긴다.
+    const out = await send({ userId: row.userId, source: row.source, recordId: row.recordId });
+    const ok = out === true || out?.ok === true;
+    await close(ok ? 'sent' : 'failed', ok ? '' : String(out?.reason || 'provider_rejected').slice(0, 40));
     return ok ? 'sent' : 'failed';
   } catch {
     // 재시도하면 같은 알림이 두 번 갈 수 있다. 실패로 닫고 다시 보내지 않는다.
     await close('failed', 'provider_error');
     return 'failed';
   }
+}
+
+export const COMPLETION_NOTICE_MAX_AGE_MS = 72 * 3600 * 1000;
+const COMPLETION_NOTICE_BATCH = 20;
+
+/**
+ * 크론이 부른다. 신청된 알림 중 결과가 완성된 것만 한 통씩 보낸다. 스위치가 꺼져 있으면 DB 도 보지 않는다.
+ * 72시간 안에 완성되지 않은 신청은 보내지 않고 닫는다(늦게 몰아서 보내지 않는다).
+ * 환불·회수된 결과는 readRecord 가 막으므로 보내지 않고 닫는다.
+ */
+export async function runCompletionNoticeSweep(env, { send, now = Date.now(), limit = COMPLETION_NOTICE_BATCH } = {}) {
+  if (!kakaoDeliveryOn(env, 'KAKAO_COMPLETION_NOTICE')) return { scanned: 0, outcomes: [] };
+  const rows = await withMongoRetry(env, () => KakaoCompletionNotice.find({ status: 'requested' })
+    .select('_id userId source recordId createdAt').sort({ createdAt: 1 }).limit(limit).lean(), { retries: 0 });
+  const outcomes = [];
+  for (const row of rows) {
+    const closeAs = reason => withMongoRetry(env, () => KakaoCompletionNotice.updateOne({ _id: row._id, status: 'requested' },
+      { $set: { status: 'skipped', reason } }), { retries: 0 });
+    if (now - new Date(row.createdAt).getTime() > COMPLETION_NOTICE_MAX_AGE_MS) { await closeAs('expired'); outcomes.push('expired'); continue; }
+    let found = null;
+    try { found = await readRecord(String(row.userId), String(row.source), String(row.recordId), env); }
+    catch (error) { if (error?.code === 'RESULT_REVOKED') { await closeAs('revoked'); outcomes.push('revoked'); continue; } outcomes.push('error'); continue; }
+    if (!found?.record) { await closeAs('not_found'); outcomes.push('not_found'); continue; }
+    if (found.record.status === 'revoked') { await closeAs('revoked'); outcomes.push('revoked'); continue; }
+    if (!isCompleteRecord(found.record)) { outcomes.push('waiting'); continue; }
+    outcomes.push(await dispatchCompletionNotice(env, { source: row.source, recordId: row.recordId }, { send }));
+  }
+  return { scanned: rows.length, outcomes };
 }

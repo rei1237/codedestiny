@@ -50,20 +50,25 @@
 .log p { white-space: pre-line; border-bottom: 1px solid var(--novel-border); padding-bottom: 16px; }
 .log p strong { display: block; color: var(--novel-gold); font-size: .85rem; margin-bottom: 8px; }
 .log h3 { color: var(--novel-rose); margin-top: 32px; }
-.menu { max-width: 1180px; margin: auto; padding: 32px; background: color-mix(in srgb,var(--novel-bg) 94%,transparent); }
-.menuIntro { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 32px; }
-.menuIntro img { display: block; width: 100%; height: 360px; border-radius: var(--cd-r-section,26px); }
+.menu { width: 100%; max-width: 1180px; margin: auto; padding: 32px; background: color-mix(in srgb,var(--novel-bg) 94%,transparent); }
+/* 2026-12-25: 길잡이와 찻잔이 첫 화면에 오도록 연이 초상을 작은 인사 자리로 줄인다. */
+.menuIntro { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 28px; }
+.menuIntro img { display: block; width: 100%; height: 200px; border-radius: var(--cd-r-section,26px); }
 .menuIntro h2 { font-size: clamp(1.7rem,3vw,2.4rem); line-height: 1.4; margin: 0 0 16px; }
 .menuIntro p { color: var(--novel-muted); margin: 0; }
-.cups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 24px; margin-top: 30px; }
+.cups { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 24px; margin-top: 22px; }
 .cup { position:relative; display: flex; flex-direction: column; align-items: center; border: 1px solid var(--novel-border); background: color-mix(in srgb,var(--novel-surface) 45%,transparent); border-radius: 44px 44px 20px 20px; padding: 20px 12px; text-align: center; box-shadow:0 8px 24px #13040c30; }
-.cup::after { content:""; width:44px; height:36px; margin-top:10px; background:url('/images/fortune-tea-house/moonlight-lotus-ornament-360.webp') center/contain no-repeat; opacity:.5; pointer-events:none; }
-.cup[data-selected=true] { border-color: var(--novel-gold); background: var(--novel-surface); box-shadow:inset 0 0 0 1px var(--novel-gold),0 10px 28px #13040c50; }
-.cup[data-selected=true]::after { opacity:1; }
-.cup strong { font-family: var(--tea-font-premium),serif; font-size: 1.1rem; }
-.cup small { font-size: .86rem; color: var(--novel-muted); }
+/* 선택: 금색 두 줄 테두리 + 오른쪽 위 체크 배지(테두리 굵기를 바꾸지 않아 배치가 흔들리지 않는다). */
+.cup[data-selected=true] { border-color: var(--novel-gold); background: var(--novel-surface); box-shadow:inset 0 0 0 2px var(--novel-gold),0 12px 30px #13040c60; }
+.cup[data-selected=true]::after { content:""; position:absolute; top:12px; right:12px; width:28px; height:28px; border-radius:50%; background:var(--novel-gold) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M5 12.5l4.2 4.2L19 7%27 fill=%27none%27 stroke=%27%2324081a%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/16px no-repeat; box-shadow:0 2px 8px #13040c60; }
+.cupTopic { order:-1; margin-bottom:6px; padding:3px 12px; border-radius:999px; font-weight:700; font-size:.95rem; color:var(--novel-gold); background:color-mix(in srgb,var(--novel-gold) 14%,transparent); }
+.cup strong { font-family: var(--tea-font-premium),serif; font-size: 1.1rem; margin-top:6px; }
+.cup small { font-size: .84rem; line-height:1.55; color: var(--novel-muted); word-break:keep-all; margin-top:2px; }
 .cupVisual { max-width: 150px; }
-.cupPreview { margin-top: 28px; padding: 24px 0 0; border-top: 1px solid var(--novel-border); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+/* 확정 막대: 잔을 고르면 화면 아래에 붙어 늘 보인다(고르기 전에는 목록 끝 제자리 — 첫 화면의 잔을 가리지 않는다).
+   고른 잔의 한 줄 설명도 여기서 바로 보인다. */
+.cupPreview[data-ready=false] { position: static; box-shadow: none; background: transparent; }
+.cupPreview { position: sticky; bottom: 0; z-index: 3; margin: 24px -32px -32px; padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--novel-border); background: var(--novel-bg); box-shadow: 0 -12px 28px #13040c70; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .menu .primary, .ritual .primary { border-color:var(--novel-gold); border-radius:24px 8px 24px 8px; min-height:54px; box-shadow:0 8px 22px #13040c50; }
 .menu .primary::before, .ritual .primary::before { content:""; flex:0 0 28px; width:28px; height:32px; background:url('/images/fortune-tea-house/moonlight-lotus-ornament-360.webp') center/contain no-repeat; }
 @media(hover:hover) { .menu .primary:not(:disabled):hover, .ritual .primary:not(:disabled):hover { background:#ffe0eb; } }
@@ -71,6 +76,7 @@
 .cupPreview strong { display: block; color: var(--novel-gold); margin-bottom: 6px; }
 .cupPreview button { flex-shrink: 0; }
 .ritual { max-width: 1080px; margin: auto; padding: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: center; }
+.ritual > .stepGuide { grid-column: 1 / -1; margin-bottom: 0; }
 .ritualPortrait { width: 100%; height: 530px; object-fit: cover; object-position: 65% center; border-radius: var(--cd-r-section,26px); }
 .ritualCup { width: min(180px,45vw); margin: 0 auto; }
 .ritual h2 { font-size: clamp(1.7rem,3vw,2.5rem); line-height: 1.4; }
@@ -97,14 +103,26 @@
  .pigActor { width: 45vw; right: 25%; top: 14%; height: 60%; }
  .reader .humanActor { right:5%; bottom:0; width:90%; }
  .menu .menuPortrait, .ritual .menuPortrait { width:min(100%,320px); margin-inline:auto; }
- .menu, .ritual { padding: 20px 16px 32px; }
- .menuIntro { grid-template-columns: 1fr; gap: 22px; }
- .menuIntro img { height: 280px; }
+ /* 의식 화면의 연이 전신은 잔 선택에서 이미 봤다 — 모바일에서는 잔과 다음 행동을 먼저 보인다. */
+ .ritual .menuPortrait { display: none; }
+ .menu, .ritual { padding: 16px 16px 32px; }
+ .menuIntro { grid-template-columns: 84px 1fr; gap: 14px; }
+ .menu .menuIntro .menuPortrait { width: 84px; height: 112px; object-fit: cover; object-position: 50% 6%; border-radius: 42px 42px 16px 16px; }
+ .menuIntro h2 { font-size: 1.3rem; margin-bottom: 6px; }
+ .menuIntro p { font-size: .88rem; line-height: 1.65; }
+ .cupVisual { max-width: 118px; }
+ .cupTopic { font-size: .86rem; padding: 2px 10px; }
+ .cup small { font-size: .78rem; }
+ .cup[data-selected=true]::after { top:8px; right:8px; width:24px; height:24px; background-size:14px; }
  .cups { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 8px; }
  .cup { padding: 14px 8px; border-radius:32px 32px 16px 16px; }
  .cup strong { font-size: 1rem; }
- .cupPreview { display: block; }
- .cupPreview button { width: 100%; margin-top: 18px; }
+ .cupPreview { display: block; margin: 20px -16px -32px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+ .cupPreview p { font-size: .84rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+ .cupPreview strong { display: inline; margin: 0 6px 0 0; }
+ .cupPreview button { width: 100%; margin-top: 10px; }
+ .ritualActions .primary { flex-basis: 100%; }
+ .ritualActions > button:not(.primary) { flex-basis: 100%; border: 0; text-decoration: underline; }
  .ritual { grid-template-columns: 1fr; gap: 18px; }
  .ritualPortrait { height: 300px; object-position: 65% 27%; }
 }
@@ -113,4 +131,55 @@
  @keyframes revealMoon { from { opacity: .85; } to { opacity: 0; } }
  .cup { transition: background-color .2s, border-color .2s; }
  .cup:hover { background: var(--novel-surface); }
+}
+
+/* 2026-12-25 찻집 이용 순서 길잡이(TeaHouseStepGuide). 한 단계에 그림 하나, 지금 단계만 금색으로. */
+.stepGuide { margin: 0 0 22px; padding: 12px 18px 16px; border: 1px solid var(--novel-border); border-radius: var(--cd-r-card,20px); background: color-mix(in srgb,var(--novel-surface) 55%,transparent); }
+.stepGuideHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.stepGuideTitle { margin: 0; font-family: var(--tea-font-premium, var(--font-display)),serif; color: var(--novel-gold); font-size: 1rem; }
+.world .stepGuideToggle { border: 0; background: transparent; color: var(--novel-muted); text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; font-size: .85rem; }
+.stepList { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; counter-reset: none; }
+.stepList li { display: grid; grid-template-columns: 56px 1fr; grid-template-rows: auto 1fr; column-gap: 10px; align-items: start; padding: 10px 12px; border-radius: 16px; text-align: left; }
+.stepList li[data-current=true] { background: color-mix(in srgb,var(--novel-gold) 13%,transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--novel-gold) 60%,transparent); }
+.stepArt { grid-row: 1 / 3; width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 6px 10px #13040c66); }
+.stepNo { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem; font-weight: 700; line-height: 1; color: var(--novel-muted); border: 1px solid var(--novel-border); }
+.stepList li[data-current=true] .stepNo { color: var(--novel-bg); background: var(--novel-gold); border-color: var(--novel-gold); }
+.stepList li { position: relative; }
+.stepList strong { font-size: .95rem; line-height: 1.35; }
+.stepList small { grid-column: 2; }
+.stepList small { font-size: .8rem; line-height: 1.55; color: var(--novel-muted); word-break: keep-all; }
+.stepFree { margin: 10px 0 0; font-size: .8rem; color: var(--novel-muted); text-align: center; }
+.stepGuide[data-open=false] { padding-bottom: 10px; }
+.stepGuide[data-open=false] .stepList { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 0; }
+.stepGuide[data-open=false] .stepNo { position: static; }
+.stepGuide[data-open=false] .stepList li { display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 999px; }
+.stepGuide[data-open=false] .stepList strong { font-size: .85rem; }
+@media (max-width:700px) {
+ .stepGuide { margin-bottom: 16px; padding: 8px 12px 12px; }
+ .stepList { gap: 4px; }
+ .stepList li { display: grid; grid-template-columns: 1fr; justify-items: center; padding: 6px 2px 8px; gap: 2px; text-align: center; }
+ .stepArt { grid-row: auto; width: 44px; height: 44px; }
+ .stepNo { top: 2px; left: 4px; width: 18px; height: 18px; font-size: .66rem; }
+ .stepList strong { font-size: .78rem; white-space: nowrap; }
+ .stepList small { display: none; }
+ .stepFree { margin-top: 4px; font-size: .76rem; }
+ .stepGuide[data-open=false] .stepList { gap: 4px 6px; }
+ .stepGuide[data-open=false] .stepList li { padding: 2px 8px 2px 2px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .cupPreview[data-ready=true] { animation: barIn .22s ease-out both; }
+ @keyframes barIn { from { opacity: .4; transform: translateY(12px); } }
+}
+.cup { scroll-margin-bottom: 120px; }
+.stepNo { z-index: 1; background: var(--novel-bg); }
+@media (max-width:700px) {
+ .cup { scroll-margin-bottom: 96px; }
+ .cupPreview[data-ready=true] { padding-top: 10px; }
+ .cupPreview[data-ready=true] p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+ .cupPreview[data-ready=true] button { margin-top: 0; }
+ .stepGuide[data-open=false] .stepList { flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+ .stepGuide[data-open=false] .stepList li { padding: 2px 6px 2px 2px; gap: 4px; min-width: 0; }
+ .stepGuide[data-open=false] .stepList strong { font-size: .76rem; white-space: nowrap; }
+ .stepGuide[data-open=false] .stepNo { width: 16px; height: 16px; font-size: .6rem; }
+ .ritualCup { width: min(120px,32vw); }
 }

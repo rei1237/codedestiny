@@ -18215,7 +18215,7 @@
     "teaCupRitual": {
       "yeoniAlt": "遞出你所選茶杯的 Yeoni",
       "backLabel": "看看其他茶杯",
-      "confirmLabel": "就用這杯茶聊聊"
+      "confirmLabel": "選方式並寫下問題"
     },
     "yeoniTransform": {
       "cutsceneAlt": "花豬？在月光中化為人形 Yeoni 的過場動畫",
@@ -21645,7 +21645,9 @@
       "menuAria": "茶與諮詢主題",
       "preview": "點一隻心儀的茶杯，看看可以一起聊些什麼。",
       "confirm": "就著這杯茶聊聊",
-      "topicNote": "茶代表諮詢主題，下一步再選擇塔羅、四柱或宿曜。"
+      "topicNote": "茶代表諮詢主題，下一步再選擇塔羅、四柱或宿曜。",
+      "confirmNamed": "用{name}繼續",
+      "pickFirst": "請先選一只茶杯"
     },
     "albumVisit": {
       "eyebrow": "妍伊的月光書架",
@@ -21701,6 +21703,31 @@
       "message": "請慢慢閱讀妍兒用心寫下的話語。",
       "action": "閱讀諮詢結果",
       "portrait": "妍兒雙手遞上茶杯"
+    },
+    "stepGuide": {
+      "heading": "選好茶杯後會這樣進行",
+      "steps": [
+        {
+          "title": "選茶杯",
+          "body": "每只茶杯代表一個主題，選最貼近你煩惱的那只。"
+        },
+        {
+          "title": "泡茶",
+          "body": "延伊一邊泡茶一邊確認你選的主題。"
+        },
+        {
+          "title": "方式與問題",
+          "body": "從塔羅、四柱、宿曜中選一種，再寫下問題。"
+        },
+        {
+          "title": "收到解讀",
+          "body": "延伊用你選的方式解讀，像寫信一樣回答你。"
+        }
+      ],
+      "freeNote": "選茶杯是免費的。費用會在選擇方式時先告訴你。",
+      "open": "查看步驟",
+      "close": "收起",
+      "currentLabel": "目前步驟"
     }
   },
   "fortuneVar": {
