@@ -1008,6 +1008,211 @@
   font-weight: 800;
 }
 
+/* 궁합 5단계 풀이 */
+.readingSummary,
+.readingStep,
+.roleItem {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.readingSummary {
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--dbk-cream-2);
+}
+
+.readingSummaryHead {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.readingSummaryText {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dbk-ink-soft);
+}
+
+.readingSummaryList {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.readingSummaryList li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.readingMark {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.readingMarkHarmony {
+  background: var(--dbk-blue-soft);
+  color: var(--dbk-blue);
+}
+
+.readingMarkFriction {
+  background: var(--dbk-pink-soft);
+  color: var(--dbk-pink);
+}
+
+.readingMarkNeutral {
+  background: var(--dbk-cream-2);
+  color: var(--dbk-ink-mute);
+}
+
+.readingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 18px;
+}
+
+.readingStep {
+  display: grid;
+  gap: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dbk-line);
+}
+
+.readingStepTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.readingStepNo {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--dbk-lilac);
+  color: var(--dbk-lilac-deep);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.readingStepLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--dbk-ink-soft);
+}
+
+.readingPair {
+  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.readingPair span {
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--dbk-line);
+}
+
+.readingPair small {
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--dbk-ink-mute);
+}
+
+.readingPair i {
+  font-style: normal;
+  color: var(--dbk-ink-mute);
+}
+
+.readingHeadline {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.readingHow {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dbk-ink-mute);
+}
+
+.readingHow summary {
+  display: inline-block;
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.readingHow p {
+  margin: 4px 0 0;
+}
+
+.roleList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+}
+
+.roleItem {
+  display: grid;
+  gap: 4px;
+}
+
+.roleTop {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.roleLabel {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dbk-ink-mute);
+}
+
+.roleWho {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dbk-gold);
+}
+
+.roleText {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .scenarioCard {
   background: linear-gradient(160deg, var(--dbk-pink-soft), var(--dbk-card) 70%);
   border-style: dashed;

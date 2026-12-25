@@ -105,6 +105,29 @@ describe("idol-chemi copy library", () => {
     expect([...seen].filter((k) => k.endsWith(":false")).length).toBe(9);
   });
 
+  test("reading: 5 chart steps + 3 role lines, real chart letters as evidence, same safe wording in both modes", () => {
+    const fixtures = ["1988-01-25", "1988-01-01", "1988-01-16", "1988-01-04", "1988-04-07", "1988-01-13", "1988-01-07", "1988-02-16", "1988-02-07"];
+    for (const birthDate of fixtures) {
+      for (const [partnerId, ref] of [["bts-jin", REF], ["ive-leeseo", "2026-01-01"]]) {
+        const { result, copy } = run(birthDate, { kind: "roster", id: partnerId }, ref);
+        const reading = copy.reading;
+        expect(reading.steps.map((s) => s.key)).toEqual(["dayStem", "dayBranch", "zodiac", "element", "tenGod"]);
+        expect(reading.roles.items).toHaveLength(3);
+        const marked = reading.steps.filter((s) => s.mark);
+        expect(marked).toHaveLength(4);
+        const { harmony, friction, neutral } = reading.summary.tally;
+        expect(harmony + friction + neutral).toBe(4);
+        // 근거는 실제 명식 글자다.
+        expect(reading.steps[0].evidenceKo).toContain(result.pillars.user.day.stem);
+        expect(reading.steps[0].evidenceKo).toContain(result.pillars.partner.day.stem);
+        expect(reading.steps[2].evidenceKo).toContain(result.pillars.partner.year.branch);
+        const text = walkStrings(reading).join("\n");
+        for (const w of [...ROMANCE_WORDS, ...ASSERTION_WORDS, "[최애]", "undefined", "{A}", "{B}"]) expect(text).not.toContain(w);
+        expect(text).not.toContain(birthDate);
+      }
+    }
+  });
+
   test("fill(): Korean particles follow the partner name's final consonant", () => {
     expect(copyLib.fill("[최애]가 [최애]와 [최애]는 [최애]를 [최애]랑", "진")).toBe("진이 진과 진은 진을 진이랑");
     expect(copyLib.fill("[최애]가 [최애]와 [최애]는 [최애]를 [최애]랑", "하니")).toBe("하니가 하니와 하니는 하니를 하니랑");
