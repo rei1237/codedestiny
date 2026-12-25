@@ -15,14 +15,15 @@ const count = (text, needle) => text.split(needle).length - 1;
 test('switch off: no catalog item, no static path, no sitemap path', () => {
   assert.deepEqual(conceptCatalogItems(false), []);
   assert.deepEqual(conceptSitemapPaths(false), []);
-  assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 1 : 0);
+  assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 5 : 0);
   assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'nine-charm'), CONCEPT_CONSULT_SCREENS);
   assert.equal(listHomeCatalog().some((item) => item.concept), false, 'home grid never lists concept items');
 });
 
 test('switch on: nine-charm opens at the server price, stays out of the sitemap until marked indexable', () => {
   const items = conceptCatalogItems(true);
-  assert.deepEqual(items.map((item) => item.id), ['nine-charm']);
+  assert.deepEqual(items.map((item) => item.id), ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'egypt-oracle']);
+  for (const item of items) assert.equal(item.price, FEATURE_KEY_PRICE_TABLE[item.legacy.productId].amountKRW);
   assert.equal(items[0].legacy.productId, 'concept-nine-charm');
   assert.equal(items[0].price, FEATURE_KEY_PRICE_TABLE['concept-nine-charm'].amountKRW);
   assert.equal(items[0].homeVisible, false);
