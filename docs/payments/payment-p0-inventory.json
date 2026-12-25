@@ -1,5 +1,5 @@
 {
-  "base": "764ab92eed9bc87e36a4b912963d0ec12a3717b2",
+  "base": "d6cc166df7c67f991a258421de48ab5250a65536",
   "products": [
     {
       "productId": "neo-education-career",
@@ -3315,6 +3315,125 @@
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
     {
+      "productId": "concept-money-bowl",
+      "featureKey": "concept-money-bowl",
+      "billingType": "per_use",
+      "priceKRW": 14900,
+      "priceCoins": 149,
+      "monthlyCost": 1490,
+      "label": "돈그릇",
+      "passExcluded": false,
+      "directOnly": false,
+      "familyPassOnly": false,
+      "consultationFunded": false,
+      "monthlyExcluded": false,
+      "allowedPaymentMethods": [
+        "PASS",
+        "DIRECT_KRW",
+        "MOONLIGHT_STONE"
+      ],
+      "lightFortune": false,
+      "sources": [
+        "config/consultation-voice-manifest.json",
+        "lib/records/reading-registry.js",
+        "lib/records/service-registry.js",
+        "worker/lib/paid-feature-registry.js",
+        "worker/lib/review-product-catalog.js",
+        "worker/payments/consultation-products.js",
+        "worker/routes/paid-narrative-retry.js"
+      ],
+      "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
+    },
+    {
+      "productId": "concept-marriage-secret",
+      "featureKey": "concept-marriage-secret",
+      "billingType": "per_use",
+      "priceKRW": 19900,
+      "priceCoins": 199,
+      "monthlyCost": 1990,
+      "label": "결혼 비책",
+      "passExcluded": false,
+      "directOnly": false,
+      "familyPassOnly": false,
+      "consultationFunded": false,
+      "monthlyExcluded": false,
+      "allowedPaymentMethods": [
+        "PASS",
+        "DIRECT_KRW",
+        "MOONLIGHT_STONE"
+      ],
+      "lightFortune": false,
+      "sources": [
+        "config/consultation-voice-manifest.json",
+        "lib/records/reading-registry.js",
+        "lib/records/service-registry.js",
+        "worker/lib/paid-feature-registry.js",
+        "worker/lib/review-product-catalog.js",
+        "worker/payments/consultation-products.js",
+        "worker/routes/paid-narrative-retry.js"
+      ],
+      "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
+    },
+    {
+      "productId": "concept-reunion-reading",
+      "featureKey": "concept-reunion-reading",
+      "billingType": "per_use",
+      "priceKRW": 14900,
+      "priceCoins": 149,
+      "monthlyCost": 1490,
+      "label": "재회 판독",
+      "passExcluded": false,
+      "directOnly": false,
+      "familyPassOnly": false,
+      "consultationFunded": false,
+      "monthlyExcluded": false,
+      "allowedPaymentMethods": [
+        "PASS",
+        "DIRECT_KRW",
+        "MOONLIGHT_STONE"
+      ],
+      "lightFortune": false,
+      "sources": [
+        "config/consultation-voice-manifest.json",
+        "lib/records/reading-registry.js",
+        "lib/records/service-registry.js",
+        "worker/lib/paid-feature-registry.js",
+        "worker/lib/review-product-catalog.js",
+        "worker/payments/consultation-products.js",
+        "worker/routes/paid-narrative-retry.js"
+      ],
+      "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
+    },
+    {
+      "productId": "concept-egypt-oracle",
+      "featureKey": "concept-egypt-oracle",
+      "billingType": "per_use",
+      "priceKRW": 9900,
+      "priceCoins": 99,
+      "monthlyCost": 990,
+      "label": "열두 신의 신탁",
+      "passExcluded": false,
+      "directOnly": false,
+      "familyPassOnly": false,
+      "consultationFunded": false,
+      "monthlyExcluded": true,
+      "allowedPaymentMethods": [
+        "PASS",
+        "DIRECT_KRW"
+      ],
+      "lightFortune": false,
+      "sources": [
+        "config/consultation-voice-manifest.json",
+        "lib/records/reading-registry.js",
+        "lib/records/service-registry.js",
+        "worker/lib/paid-feature-registry.js",
+        "worker/lib/review-product-catalog.js",
+        "worker/payments/consultation-products.js",
+        "worker/routes/paid-narrative-retry.js"
+      ],
+      "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
+    },
+    {
       "productId": "openJuyukModal",
       "featureKey": "openJuyukModal",
       "billingType": "per_use",
@@ -3626,6 +3745,15 @@
       "sources": [
         "app/dev/ds/DsDemo.tsx",
         "config/consultation-voice-manifest.json",
+        "public/i18n/de/concept.json",
+        "public/i18n/en/concept.json",
+        "public/i18n/es/concept.json",
+        "public/i18n/fr/concept.json",
+        "public/i18n/hi/concept.json",
+        "public/i18n/ko/concept.json",
+        "public/i18n/ms/concept.json",
+        "public/i18n/nl/concept.json",
+        "public/i18n/vi/concept.json",
         "worker/lib/paid-feature-registry.js",
         "worker/lib/review-product-catalog.js"
       ],
@@ -8380,6 +8508,7 @@
         "public/static/index.html",
         "public/zh-tw/index.html",
         "public/zh/index.html",
+        "worker/lib/honey-event-policy.js",
         "worker/lib/honey-exchange.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
@@ -8418,7 +8547,8 @@
         "public/static/index.html",
         "public/zh-tw/index.html",
         "public/zh/index.html",
-        "worker/lib/activation-rewards.js"
+        "worker/lib/activation-rewards.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8446,7 +8576,8 @@
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
         "lib/catalog/display-price.mjs",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8475,7 +8606,8 @@
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
         "lib/catalog/display-price.mjs",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8505,7 +8637,8 @@
         "content/product-details/yeongnyangi-ziwei-mackerel/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-ziwei-mackerel/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8532,7 +8665,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8559,7 +8693,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8589,7 +8724,8 @@
         "content/product-details/yeongnyangi-ziwei-tuna/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-ziwei-tuna/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8624,7 +8760,8 @@
         "public/js/core/saju/reading-depth.generated.js",
         "public/static/index.html",
         "public/zh-tw/index.html",
-        "public/zh/index.html"
+        "public/zh/index.html",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8651,7 +8788,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8678,7 +8816,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8705,7 +8844,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8732,7 +8872,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8759,7 +8900,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8786,7 +8928,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8813,7 +8956,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8840,7 +8984,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8875,7 +9020,8 @@
         "public/js/core/saju/reading-depth.generated.js",
         "public/static/index.html",
         "public/zh-tw/index.html",
-        "public/zh/index.html"
+        "public/zh/index.html",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8905,7 +9051,8 @@
         "content/product-details/yeongnyangi-astrology-flounder/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-astrology-flounder/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8935,7 +9082,8 @@
         "content/product-details/yeongnyangi-astrology-tuna/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-astrology-tuna/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -8974,6 +9122,7 @@
         "public/static/index.html",
         "public/zh-tw/index.html",
         "public/zh/index.html",
+        "worker/lib/honey-event-policy.js",
         "worker/lib/honey-exchange.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
@@ -9004,7 +9153,8 @@
         "content/product-details/yeongnyangi-tarot-salmon/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-tarot-salmon/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9031,7 +9181,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9061,7 +9212,8 @@
         "content/product-details/yeongnyangi-tarot-tuna/panels.cjs",
         "js/core/saju/reading-depth.generated.js",
         "public/feature-details/crafted/yeongnyangi-tarot-tuna/manifest.json",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9088,7 +9240,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9115,7 +9268,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9142,7 +9296,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9169,7 +9324,8 @@
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
         "js/core/saju/reading-depth.generated.js",
-        "public/js/core/saju/reading-depth.generated.js"
+        "public/js/core/saju/reading-depth.generated.js",
+        "worker/lib/honey-event-policy.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     }
@@ -9193,7 +9349,7 @@
     },
     {
       "file": ".github/workflows/cloudflare-pages-deploy.yml",
-      "sha256": "cc17bd49162e61f10d1e0a953975b9620af655069a8c6135edc721f7a4f9d318",
+      "sha256": "4c3190fb4429c8bae781d6a554e03dc259ee6571b00cdadd4700381083e656b1",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -10793,16 +10949,8 @@
       "apiPaths": []
     },
     {
-      "file": "app/channel/page.tsx",
-      "sha256": "896bde29d14a477dbbe15fba4ae6b0cda6a0c18b5823bab9a452a1ec30a2f00f",
-      "route": "/channel/",
-      "frontendType": "React",
-      "features": [],
-      "apiPaths": []
-    },
-    {
       "file": "app/checkout/CheckoutClient.tsx",
-      "sha256": "f4ee7a5959e612ac4797ed261cf0709fbcee8ce479aa8f349150ba144ee3ef46",
+      "sha256": "ef0faf9381f91eddfcd873c04ebf439a1c105dbe86f4ff84388b98a69e6adfea",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -10826,7 +10974,7 @@
     },
     {
       "file": "app/checkout/YeongnyangiCheckout.tsx",
-      "sha256": "ddb611109d9c67da49435b699dedb39673955856f14a256cc5e678de7335680b",
+      "sha256": "778cbc2c1bbf51c5664b5c61b4811e9edc8540dddbd3cc775aba956d9aa70465",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11044,7 +11192,7 @@
     },
     {
       "file": "app/components/FeatureLandingPage.tsx",
-      "sha256": "52f68cd7d343c7b9e15ab1e48bf5259015c9755dea54629dfcfc14930c9e77e1",
+      "sha256": "f12c8946d711057126f24070bfa8c8082a9840d3e503063538c40fe153da0d13",
       "route": null,
       "frontendType": "React",
       "features": [
@@ -11137,7 +11285,7 @@
     },
     {
       "file": "app/components/HomeGateSearch.jsx",
-      "sha256": "80cecacfb08cba0f621970a9ecdd8ba479c5486ea82494adf4a3f68105b7219a",
+      "sha256": "10bd5ca1393a1eee27703b3823aaa249291d33e1bd5f8ef71c5f5b044b4c1c95",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11145,7 +11293,7 @@
     },
     {
       "file": "app/components/HomeLandingSections.tsx",
-      "sha256": "1758bbd6ec2565bb8f8289d618727b8c08fe382495b34d1b838d59bc48c23928",
+      "sha256": "77a6c63fb548fadc5cfd13d44bd240a183f50485b4adb91f7575cae19f844095",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11154,6 +11302,14 @@
     {
       "file": "app/components/ImmersiveRelatedLinks.tsx",
       "sha256": "fd1c283f6d969782b0120f19b726e3066d6878bb2d7572e8e2834ea903d744b5",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/components/KakaoSendToMe.tsx",
+      "sha256": "ee840ee5b97e04642ee4f45f1c6b461ab15014485fdc1cbf3a71f3e9d93582dd",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11591,7 +11747,7 @@
     },
     {
       "file": "app/components/ds/Button/Button.tsx",
-      "sha256": "7b05af350589d5d8fa8034a7c58b3f310f2618de6833aa32f8a67ed98a5ce7a6",
+      "sha256": "fe904a152e555eb82f9864f95745ce57048e9a4a82940d532b5a14ccf4f2120c",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11599,7 +11755,7 @@
     },
     {
       "file": "app/components/ds/ErrorState/ErrorState.tsx",
-      "sha256": "98b59a6398bc68a5f38d3dc708e9b31ff12a9a44c07f46245101cf0c8f90f9bb",
+      "sha256": "0f88822db2b9489a38cdef789781c11ccb8736511c2714e7ccef49dde7af8e47",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11607,7 +11763,7 @@
     },
     {
       "file": "app/components/ds/PaywallPreview/PaywallPreview.tsx",
-      "sha256": "a4d10c3cbc3718a0742b4b3bb1a5624b9f0836b24e83227b047ca2ea0a5b99c8",
+      "sha256": "e67e1f0cb850c3fd51e0d4eb7891824e34b632721f1e123366d255180d77cc88",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11615,7 +11771,7 @@
     },
     {
       "file": "app/components/ds/PriceTag/PriceTag.tsx",
-      "sha256": "476b88966e071e9da3609080661ee3ce5ab62f9e7a8472bcffa006bed3a99ae5",
+      "sha256": "07e5f3d15dfd94f55ec0f1fd5b1dd20b45ad29507e8a3e75a221d2a4df6c8a97",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11623,7 +11779,7 @@
     },
     {
       "file": "app/components/ds/ReviewList/ReviewList.tsx",
-      "sha256": "5c2e67f7b052a42e772269988475a1f5a319422b6434ad4631beb18f49d8f4eb",
+      "sha256": "c54cd4989349f74de4274d40aa4ccd9b334e75391e3e155a512eafd8d86970a3",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11631,7 +11787,7 @@
     },
     {
       "file": "app/components/ds/Toast/Toast.tsx",
-      "sha256": "5160105aa0fb8eef541eb42ca65a5d183de97a979589364211c02730698c6914",
+      "sha256": "a195c68d381ac1978104eaf8cf326fb1479de4d70e4c5cf52269dadf5f8e6168",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11849,7 +12005,7 @@
     },
     {
       "file": "app/consultations/[slug]/_concept/ConceptProductScreen.tsx",
-      "sha256": "b8d25682fbed4c85f06152819d4bda9c5b988a7b8dbbb1b6d636726ab8bc4576",
+      "sha256": "c37d791bd6e26bd87dde74eac1048697de28102848006c9b9f61c0b9c64b12fe",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11857,7 +12013,15 @@
     },
     {
       "file": "app/consultations/[slug]/_concept/ConceptResultView.tsx",
-      "sha256": "78499a4f77e1feccacf1402e6f00bacf1c9773965c560cdbe551aea75121f320",
+      "sha256": "fb762c6643911a5307d5877c8cd4df11d931cce4e8ee3186c606763768306026",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/consultations/[slug]/_concept/EgyptCardDraw.tsx",
+      "sha256": "400e18902bdd07ea1b8277ee5233c0d7a3e12a6fba04e9f5f16ba42995a10b9d",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11865,7 +12029,7 @@
     },
     {
       "file": "app/consultations/[slug]/_concept/concept-api.ts",
-      "sha256": "0c049fb0082d911f5a8f76ef88a78c86d8561477742aded29379413ca615ed78",
+      "sha256": "1c993dd3a1440160d8950160180601259d3ecf9a81ff9bea518c74e7d92c2723",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11873,7 +12037,7 @@
     },
     {
       "file": "app/consultations/[slug]/_flow-v2/FlowV2ProductScreen.tsx",
-      "sha256": "32584c72e06489e867c5eb7ec68cc57731ff1e01e1fb54e036b671f1165dd73c",
+      "sha256": "46d892618f6b434bc786a28b374433297fedc78b779775772ac521eea2f18107",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12223,7 +12387,7 @@
     },
     {
       "file": "app/dev/concept-nine-charm/ConceptDemo.tsx",
-      "sha256": "cc536945d9cf12811066bbd38e2c783efec43da9a0cabd60b3d3ca955aa52044",
+      "sha256": "6225ee8e8250a3f06ad71e4b5f12a28029a3767bd0a43ce873d758f3e5c98a9b",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12231,7 +12395,7 @@
     },
     {
       "file": "app/dev/ds/DsDemo.tsx",
-      "sha256": "facd9af8ee4aaf20207508349984bb5602936abcd907e7410672426591612a0f",
+      "sha256": "8f5f3fc248bf9e250ca631672cabd0a86d678a69c098ced1c878c015f57d2ef2",
       "route": null,
       "frontendType": "React",
       "features": [
@@ -12677,7 +12841,7 @@
     },
     {
       "file": "app/fusion-fortune/FusionFortuneClient.tsx",
-      "sha256": "35212244159d5197ddfce5f05b93229321253c97a3e131ee8d05a6adf2089733",
+      "sha256": "d27d62e0d823f2583f0b1f352abc71c519a6ddb476a2b03bce0eecd66712f21e",
       "route": null,
       "frontendType": "React",
       "features": [
@@ -13460,7 +13624,7 @@
     },
     {
       "file": "app/life-book-ai/lifeBookCopy.ts",
-      "sha256": "6cce3e5c459268832dd15e50cae5cfe98c26c9be61e7f4eb8ccbeb98708139dd",
+      "sha256": "8f1d7327f3f27beb9767003f9674fc9124270e9d0770a7e3c3dd5f2a39415c97",
       "route": null,
       "frontendType": "React",
       "features": [
@@ -13477,7 +13641,7 @@
     },
     {
       "file": "app/life-book-ai/result/LifeBookAiResultClient.tsx",
-      "sha256": "306013cb46dcb04079df05793d777d1dc379122102f1273671338d06d9e8f223",
+      "sha256": "2deb18a0235be7df9db773b34d636cf6a3d8db70a4a3585bc9da69e2d1f39e10",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13665,7 +13829,7 @@
     },
     {
       "file": "app/moonlit-lotus/Space.tsx",
-      "sha256": "285a588f5c038ec62cb92ea0a32e306d6f6664c82463db66b6a3223c01bc8630",
+      "sha256": "15554ac4f372a280664548d2960bf583d37177e44d83121df075a4b577a8e4fc",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14575,7 +14739,7 @@
     },
     {
       "file": "app/records/DeliveryProgress.tsx",
-      "sha256": "026c75add8e15ff08eea2f90f80c1542058e7e52a3b4b98d210055a4b8d5bf1a",
+      "sha256": "df6e0cab63a5023939dd8ce6288c302107857e527f8b97686f9f9ef9b10e94e7",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14591,7 +14755,7 @@
     },
     {
       "file": "app/records/RecordsClient.tsx",
-      "sha256": "50af406d3917c4ebf3782fb27e8cd84bcaff2bdfbe76fc35c277a94485de84e2",
+      "sha256": "a32cb95d05fd3cf25e00efb3dc7a87428a8507ab51605dc82f0cf3e6cf64d035",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14599,7 +14763,7 @@
     },
     {
       "file": "app/records/open/OpenSavedResultClient.tsx",
-      "sha256": "5364cc06ff1abe5187d1b45470dfc3f078465299ac5d2fe115197d4becc26975",
+      "sha256": "549e7e7cdbdd8ade03b284d9c263ffa891297275cfbaff7992eefcd9fbbbf0ec",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -14607,13 +14771,13 @@
     },
     {
       "file": "app/records/view/SavedRecordClient.tsx",
-      "sha256": "cedb6346c36d9c401c61cbc298e95eb246061f4ca395d215ef10e014b7641b81",
+      "sha256": "7259e32b0e4d645834e508c15cefb99679c3aa46a39e1a0f53f1ed5c590bd166",
       "route": null,
       "frontendType": "React",
       "features": [
         {
           "key": "saju-compat-premium",
-          "line": 86
+          "line": 87
         }
       ],
       "apiPaths": []
@@ -15440,7 +15604,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/Consultation.tsx",
-      "sha256": "00e6e113eb0a92bd7dd4e48f0c20943ea25ca6b813e357f929ced5d4e56f3df3",
+      "sha256": "ab4be246bb09db86d27f5c3577dfbe4e22711133754130f35fb06f0d9065fc12",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15567,6 +15731,22 @@
       "apiPaths": []
     },
     {
+      "file": "app/yeongnyangi/_components/OneQuestionIntro.tsx",
+      "sha256": "70d2849a1c8f2aebcd5d62caa819f6c8fb8e1b1cee6eaecba2a238a185373570",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/yeongnyangi/_components/OneQuestionLink.tsx",
+      "sha256": "92168e0fcc1a6766c512374fe5526be2b6e7df38701ef7202948bfe6ea11b84e",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "app/yeongnyangi/_components/OrderRecovery.tsx",
       "sha256": "db9007f0e3165bf1cacddb12b3988d9732a2363baffe251d784a95752af241e1",
       "route": null,
@@ -15584,7 +15764,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/QuestionCheckout.tsx",
-      "sha256": "d4858940a2a936ceaca648276d5608a2c566b13de961531b71e35aa6f3e18818",
+      "sha256": "6b08960ad7198013f401d4f78a87cfe7aa753adc90394a36a98914ad9e77b44e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15600,7 +15780,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/QuestionEntry.tsx",
-      "sha256": "89e11d8097d6fae312fcae51197d39fe8fabeefdddab8a78ba6297d2785a9f64",
+      "sha256": "e88cad23fb17d397a0ca94bbe2599ecf9eed57972f7724e013166a2550605a6e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15648,7 +15828,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/Result.tsx",
-      "sha256": "2451f0a0ff3098792d9a3033f80d0d58f1a1f8746021bf7f3d4097909ef3b184",
+      "sha256": "908f40f1e8a0e79f8022594bdfa6bdd6c99ad66335e47610b460875158d9356f",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -18887,7 +19067,7 @@
     },
     {
       "file": "components/fortune/PublicInsightCard.tsx",
-      "sha256": "6596fae2e70d8543c5fda8620c4159fac119081dd2cce465fc0650c64f0e4755",
+      "sha256": "7d180997cad12defb8036f28c94e22fbe84d79b8c8b80d94d0888a10ac1531e0",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -18895,7 +19075,7 @@
     },
     {
       "file": "components/fortune/ResultNextSteps.tsx",
-      "sha256": "6c7fe65272da60b742640b5276446334d4ef0f70a40a0188d0b0eb33d2beb4f6",
+      "sha256": "4b29faf94e90a0ac96bf8c8693ee69291981f5bdd8f421de42011b1a0cb3f7dd",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -19037,7 +19217,7 @@
     },
     {
       "file": "config/consultation-voice-manifest.json",
-      "sha256": "0e11096388b27a0b9318d1ef0fbe4d9ea15c5613ab6ad2f64a2b3ff7d99a8fed",
+      "sha256": "46b08d57812b65d83b7d88047cfc8a843162cf0f6bfbbe8f4a5757b756e86dba",
       "route": null,
       "frontendType": null,
       "features": [
@@ -19130,647 +19310,663 @@
           "line": 33
         },
         {
-          "key": "cosmic-soul-meditation",
+          "key": "concept-money-bowl",
           "line": 34
         },
         {
-          "key": "daily-fortune-reading",
+          "key": "concept-marriage-secret",
           "line": 35
         },
         {
-          "key": "destiny-bias-analyze",
+          "key": "concept-reunion-reading",
           "line": 36
         },
         {
-          "key": "destiny-compass-crossroads",
+          "key": "concept-egypt-oracle",
           "line": 37
         },
         {
-          "key": "destiny-compass-deep-report",
+          "key": "cosmic-soul-meditation",
           "line": 38
         },
         {
-          "key": "destiny-compass-future-sim",
+          "key": "daily-fortune-reading",
           "line": 39
         },
         {
-          "key": "destiny-compass-life-voyage",
+          "key": "destiny-bias-analyze",
           "line": 40
         },
         {
-          "key": "destiny_meeting_place",
+          "key": "destiny-compass-crossroads",
           "line": 41
         },
         {
-          "key": "dream-prompt-generator",
+          "key": "destiny-compass-deep-report",
           "line": 42
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "destiny-compass-future-sim",
           "line": 43
         },
         {
-          "key": "egyptOracle",
+          "key": "destiny-compass-life-voyage",
           "line": 44
         },
         {
-          "key": "egyptian_oracle_ai_prompt",
+          "key": "destiny_meeting_place",
           "line": 45
         },
         {
-          "key": "fortune-chat-consultation",
+          "key": "dream-prompt-generator",
           "line": 46
         },
         {
-          "key": "fortune-chat-question-flounder",
+          "key": "dream-psycho-analysis",
           "line": 47
         },
         {
-          "key": "fortune-chat-question-mackerel",
+          "key": "egyptOracle",
           "line": 48
         },
         {
-          "key": "fortune-chat-question-salmon",
+          "key": "egyptian_oracle_ai_prompt",
           "line": 49
         },
         {
-          "key": "fortune-chat-question-tuna",
+          "key": "fortune-chat-consultation",
           "line": 50
         },
         {
-          "key": "fortune-prompt-hub-generate",
+          "key": "fortune-chat-question-flounder",
           "line": 51
         },
         {
-          "key": "fortune-tea-house-saju-compatibility-consultation",
+          "key": "fortune-chat-question-mackerel",
           "line": 52
         },
         {
-          "key": "fortune-tea-house-saju-consultation",
+          "key": "fortune-chat-question-salmon",
           "line": 53
         },
         {
-          "key": "fortune-tea-house-saju-joint-consultation",
+          "key": "fortune-chat-question-tuna",
           "line": 54
         },
         {
-          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
+          "key": "fortune-prompt-hub-generate",
           "line": 55
         },
         {
-          "key": "fortune-tea-house-tarot-consultation",
+          "key": "fortune-tea-house-saju-compatibility-consultation",
           "line": 56
         },
         {
-          "key": "fortune-tea-house-tarot-five-consultation",
+          "key": "fortune-tea-house-saju-consultation",
           "line": 57
         },
         {
-          "key": "fun.quantumLotto.ritualReport",
+          "key": "fortune-tea-house-saju-joint-consultation",
           "line": 58
         },
         {
-          "key": "fusion-fortune-consultation",
+          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
           "line": 59
         },
         {
-          "key": "geomancy",
+          "key": "fortune-tea-house-tarot-consultation",
           "line": 60
         },
         {
-          "key": "heukwol-warning-consultation",
+          "key": "fortune-tea-house-tarot-five-consultation",
           "line": 61
         },
         {
-          "key": "human-design-chart",
+          "key": "fun.quantumLotto.ritualReport",
           "line": 62
         },
         {
-          "key": "human-design-report",
+          "key": "fusion-fortune-consultation",
           "line": 63
         },
         {
-          "key": "ifa-oracle",
+          "key": "geomancy",
           "line": 64
         },
         {
-          "key": "karma-destiny-ai-consultation",
+          "key": "heukwol-warning-consultation",
           "line": 65
         },
         {
-          "key": "life-book-ai-consultation",
+          "key": "human-design-chart",
           "line": 66
         },
         {
-          "key": "life-fortune-ai-consultation",
+          "key": "human-design-report",
           "line": 67
         },
         {
-          "key": "love-code",
+          "key": "ifa-oracle",
           "line": 68
         },
         {
-          "key": "love-secret-ai-consultation",
+          "key": "karma-destiny-ai-consultation",
           "line": 69
         },
         {
-          "key": "master-love-codex",
+          "key": "life-book-ai-consultation",
           "line": 70
         },
         {
-          "key": "master-love-codex-compat",
+          "key": "life-fortune-ai-consultation",
           "line": 71
         },
         {
-          "key": "maya-prompt-generator",
+          "key": "love-code",
           "line": 72
         },
         {
-          "key": "mbti-animal-compat",
+          "key": "love-secret-ai-consultation",
           "line": 73
         },
         {
-          "key": "nakshatra-ai-consultation",
+          "key": "master-love-codex",
           "line": 74
         },
         {
-          "key": "nakshatra-basic-reading",
+          "key": "master-love-codex-compat",
           "line": 75
         },
         {
-          "key": "nakshatra-compat",
+          "key": "maya-prompt-generator",
           "line": 76
         },
         {
-          "key": "nakshatra-muhurta",
+          "key": "mbti-animal-compat",
           "line": 77
         },
         {
-          "key": "nakshatra-vvip-codex",
+          "key": "nakshatra-ai-consultation",
           "line": 78
         },
         {
-          "key": "neo-education-career",
+          "key": "nakshatra-basic-reading",
           "line": 79
         },
         {
-          "key": "neo-email-consultation",
+          "key": "nakshatra-compat",
           "line": 80
         },
         {
-          "key": "neo-operation-room-consultation",
+          "key": "nakshatra-muhurta",
           "line": 81
         },
         {
-          "key": "neville-meditation",
+          "key": "nakshatra-vvip-codex",
           "line": 82
         },
         {
-          "key": "new-year-ai-consultation",
+          "key": "neo-education-career",
           "line": 83
         },
         {
-          "key": "openGeomancyOracle",
+          "key": "neo-email-consultation",
           "line": 84
         },
         {
-          "key": "openJuyukModal",
+          "key": "neo-operation-room-consultation",
           "line": 85
         },
         {
-          "key": "openKemetModal",
+          "key": "neville-meditation",
           "line": 86
         },
         {
-          "key": "palm-reading-ai-consult",
+          "key": "new-year-ai-consultation",
           "line": 87
         },
         {
-          "key": "palm-reading-general",
+          "key": "openGeomancyOracle",
           "line": 88
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "openJuyukModal",
           "line": 89
         },
         {
-          "key": "pet-saju-ai-consultation",
+          "key": "openKemetModal",
           "line": 90
         },
         {
-          "key": "physiognomy-compatibility",
+          "key": "palm-reading-ai-consult",
           "line": 91
         },
         {
-          "key": "physiognomy-mayi-deep",
+          "key": "palm-reading-general",
           "line": 92
         },
         {
-          "key": "physiognomy-ogwan-mole-deep",
+          "key": "pet-compatibility-ai",
           "line": 93
         },
         {
-          "key": "physiognomy-pastlife-compatibility",
+          "key": "pet-saju-ai-consultation",
           "line": 94
         },
         {
-          "key": "premium-fpti-report",
+          "key": "physiognomy-compatibility",
           "line": 95
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "physiognomy-mayi-deep",
           "line": 96
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "physiognomy-ogwan-mole-deep",
           "line": 97
         },
         {
-          "key": "premium-sukuyo-compat-extra",
+          "key": "physiognomy-pastlife-compatibility",
           "line": 98
         },
         {
-          "key": "premiumTarot",
+          "key": "premium-fpti-report",
           "line": 99
         },
         {
-          "key": "profile-card-manage",
+          "key": "premium-naming-prompt",
           "line": 100
         },
         {
-          "key": "psychotest-reading",
+          "key": "premium-sibyl-dominator",
           "line": 101
         },
         {
-          "key": "relationship-boundary-test",
+          "key": "premium-sukuyo-compat-extra",
           "line": 102
         },
         {
-          "key": "royal-tea-oracle",
+          "key": "premiumTarot",
           "line": 103
         },
         {
-          "key": "rpt_energyCoordCard",
+          "key": "profile-card-manage",
           "line": 104
         },
         {
-          "key": "rpt_healthReportCard",
+          "key": "psychotest-reading",
           "line": 105
         },
         {
-          "key": "rpt_quantumCard",
+          "key": "relationship-boundary-test",
           "line": 106
         },
         {
-          "key": "rpt_secretHouseEntryCard",
+          "key": "royal-tea-oracle",
           "line": 107
         },
         {
-          "key": "rpt_skillTreeCard",
+          "key": "rpt_energyCoordCard",
           "line": 108
         },
         {
-          "key": "rpt_specialCharmCard",
+          "key": "rpt_healthReportCard",
           "line": 109
         },
         {
-          "key": "rpt_villainCard",
+          "key": "rpt_quantumCard",
           "line": 110
         },
         {
-          "key": "saju-compat-light",
+          "key": "rpt_secretHouseEntryCard",
           "line": 111
         },
         {
-          "key": "saju-compat-premium",
+          "key": "rpt_skillTreeCard",
           "line": 112
         },
         {
-          "key": "saju-guardian-unlock",
+          "key": "rpt_specialCharmCard",
           "line": 113
         },
         {
-          "key": "saju_ai_question_prompt",
+          "key": "rpt_villainCard",
           "line": 114
         },
         {
-          "key": "stonehenge-runes-ai-prompt",
+          "key": "saju-compat-light",
           "line": 115
         },
         {
-          "key": "stonehenge-runes-deep",
+          "key": "saju-compat-premium",
           "line": 116
         },
         {
-          "key": "stonehenge-runes-single",
+          "key": "saju-guardian-unlock",
           "line": 117
         },
         {
-          "key": "stonehenge-runes-triad",
+          "key": "saju_ai_question_prompt",
           "line": 118
         },
         {
-          "key": "stonehenge-runes-yearly",
+          "key": "stonehenge-runes-ai-prompt",
           "line": 119
         },
         {
-          "key": "stonehengeRunes",
+          "key": "stonehenge-runes-deep",
           "line": 120
         },
         {
-          "key": "sukuyo-compatibility-ai",
+          "key": "stonehenge-runes-single",
           "line": 121
         },
         {
-          "key": "sukuyo-extreme-t-relationship",
+          "key": "stonehenge-runes-triad",
           "line": 122
         },
         {
-          "key": "sukuyo-monthly-fortune",
+          "key": "stonehenge-runes-yearly",
           "line": 123
         },
         {
-          "key": "sukuyo-nature-deep-dive",
+          "key": "stonehengeRunes",
           "line": 124
         },
         {
-          "key": "sukuyo-past-life-reading",
+          "key": "sukuyo-compatibility-ai",
           "line": 125
         },
         {
-          "key": "sukuyo-relationship-encyclopedia",
+          "key": "sukuyo-extreme-t-relationship",
           "line": 126
         },
         {
-          "key": "sukuyo-symbolic-comparison",
+          "key": "sukuyo-monthly-fortune",
           "line": 127
         },
         {
-          "key": "sukuyo_ai_prompt_generator",
+          "key": "sukuyo-nature-deep-dive",
           "line": 128
         },
         {
-          "key": "sukyo_yearly_fortune_unlock",
+          "key": "sukuyo-past-life-reading",
           "line": 129
         },
         {
-          "key": "tarot-celestial-harmony",
+          "key": "sukuyo-relationship-encyclopedia",
           "line": 130
         },
         {
-          "key": "tarot-crystal-soul-reading",
+          "key": "sukuyo-symbolic-comparison",
           "line": 131
         },
         {
-          "key": "tarot-ijik",
+          "key": "sukuyo_ai_prompt_generator",
           "line": 132
         },
         {
-          "key": "tarot-love-relationship",
+          "key": "sukyo_yearly_fortune_unlock",
           "line": 133
         },
         {
-          "key": "tarot-mindscan",
+          "key": "tarot-celestial-harmony",
           "line": 134
         },
         {
-          "key": "tarot-myeongri-three-card",
+          "key": "tarot-crystal-soul-reading",
           "line": 135
         },
         {
-          "key": "tarot-numerology-reading",
+          "key": "tarot-ijik",
           "line": 136
         },
         {
-          "key": "tarot-prompt-maker",
+          "key": "tarot-love-relationship",
           "line": 137
         },
         {
-          "key": "tarot-prompt-maker-deep",
+          "key": "tarot-mindscan",
           "line": 138
         },
         {
-          "key": "tarot-prompt-maker-master",
+          "key": "tarot-myeongri-three-card",
           "line": 139
         },
         {
-          "key": "tarot-prompt-maker-standard",
+          "key": "tarot-numerology-reading",
           "line": 140
         },
         {
-          "key": "tarot-reunion-reading",
+          "key": "tarot-prompt-maker",
           "line": 141
         },
         {
-          "key": "tarot-year-fortune",
+          "key": "tarot-prompt-maker-deep",
           "line": 142
         },
         {
-          "key": "tetogen_deep_report",
+          "key": "tarot-prompt-maker-master",
           "line": 143
         },
         {
-          "key": "turtleIChing",
+          "key": "tarot-prompt-maker-standard",
           "line": 144
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "tarot-reunion-reading",
           "line": 145
         },
         {
-          "key": "vedic-compatibility-per-use",
+          "key": "tarot-year-fortune",
           "line": 146
         },
         {
-          "key": "vedic_ai_prompt_generator",
+          "key": "tetogen_deep_report",
           "line": 147
         },
         {
-          "key": "vedic_basic_reading",
+          "key": "turtleIChing",
           "line": 148
         },
         {
-          "key": "vedic_prashna_prompt",
+          "key": "vedic-ai-consultation",
           "line": 149
         },
         {
-          "key": "yeongnyangi-astrology-flounder",
+          "key": "vedic-compatibility-per-use",
           "line": 150
         },
         {
-          "key": "yeongnyangi-astrology-mackerel",
+          "key": "vedic_ai_prompt_generator",
           "line": 151
         },
         {
-          "key": "yeongnyangi-astrology-salmon",
+          "key": "vedic_basic_reading",
           "line": 152
         },
         {
-          "key": "yeongnyangi-astrology-tuna",
+          "key": "vedic_prashna_prompt",
           "line": 153
         },
         {
-          "key": "yeongnyangi-fusion-all",
+          "key": "yeongnyangi-astrology-flounder",
           "line": 154
         },
         {
-          "key": "yeongnyangi-fusion-astrology-tarot",
+          "key": "yeongnyangi-astrology-mackerel",
           "line": 155
         },
         {
-          "key": "yeongnyangi-fusion-saju-ziwei",
+          "key": "yeongnyangi-astrology-salmon",
           "line": 156
         },
         {
-          "key": "yeongnyangi-fusion-sukuyo-vedic",
+          "key": "yeongnyangi-astrology-tuna",
           "line": 157
         },
         {
-          "key": "yeongnyangi-one-question-core",
+          "key": "yeongnyangi-fusion-all",
           "line": 158
         },
         {
-          "key": "yeongnyangi-one-question-deep",
+          "key": "yeongnyangi-fusion-astrology-tarot",
           "line": 159
         },
         {
-          "key": "yeongnyangi-one-question-flow",
+          "key": "yeongnyangi-fusion-saju-ziwei",
           "line": 160
         },
         {
-          "key": "yeongnyangi-saju-flounder",
+          "key": "yeongnyangi-fusion-sukuyo-vedic",
           "line": 161
         },
         {
-          "key": "yeongnyangi-saju-mackerel",
+          "key": "yeongnyangi-one-question-core",
           "line": 162
         },
         {
-          "key": "yeongnyangi-saju-salmon",
+          "key": "yeongnyangi-one-question-deep",
           "line": 163
         },
         {
-          "key": "yeongnyangi-saju-tuna",
+          "key": "yeongnyangi-one-question-flow",
           "line": 164
         },
         {
-          "key": "yeongnyangi-sukuyo-flounder",
+          "key": "yeongnyangi-saju-flounder",
           "line": 165
         },
         {
-          "key": "yeongnyangi-sukuyo-mackerel",
+          "key": "yeongnyangi-saju-mackerel",
           "line": 166
         },
         {
-          "key": "yeongnyangi-sukuyo-salmon",
+          "key": "yeongnyangi-saju-salmon",
           "line": 167
         },
         {
-          "key": "yeongnyangi-sukuyo-tuna",
+          "key": "yeongnyangi-saju-tuna",
           "line": 168
         },
         {
-          "key": "yeongnyangi-tarot-flounder",
+          "key": "yeongnyangi-sukuyo-flounder",
           "line": 169
         },
         {
-          "key": "yeongnyangi-tarot-mackerel",
+          "key": "yeongnyangi-sukuyo-mackerel",
           "line": 170
         },
         {
-          "key": "yeongnyangi-tarot-salmon",
+          "key": "yeongnyangi-sukuyo-salmon",
           "line": 171
         },
         {
-          "key": "yeongnyangi-tarot-tuna",
+          "key": "yeongnyangi-sukuyo-tuna",
           "line": 172
         },
         {
-          "key": "yeongnyangi-vedic-flounder",
+          "key": "yeongnyangi-tarot-flounder",
           "line": 173
         },
         {
-          "key": "yeongnyangi-vedic-mackerel",
+          "key": "yeongnyangi-tarot-mackerel",
           "line": 174
         },
         {
-          "key": "yeongnyangi-vedic-salmon",
+          "key": "yeongnyangi-tarot-salmon",
           "line": 175
         },
         {
-          "key": "yeongnyangi-vedic-tuna",
+          "key": "yeongnyangi-tarot-tuna",
           "line": 176
         },
         {
-          "key": "yeongnyangi-ziwei-flounder",
+          "key": "yeongnyangi-vedic-flounder",
           "line": 177
         },
         {
-          "key": "yeongnyangi-ziwei-mackerel",
+          "key": "yeongnyangi-vedic-mackerel",
           "line": 178
         },
         {
-          "key": "yeongnyangi-ziwei-salmon",
+          "key": "yeongnyangi-vedic-salmon",
           "line": 179
         },
         {
-          "key": "yeongnyangi-ziwei-tuna",
+          "key": "yeongnyangi-vedic-tuna",
           "line": 180
         },
         {
-          "key": "yeoni-beauty-recipe",
+          "key": "yeongnyangi-ziwei-flounder",
           "line": 181
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "yeongnyangi-ziwei-mackerel",
           "line": 182
         },
         {
-          "key": "ziwei-ai-consultation",
+          "key": "yeongnyangi-ziwei-salmon",
           "line": 183
         },
         {
-          "key": "ziwei-deep-pdf",
+          "key": "yeongnyangi-ziwei-tuna",
           "line": 184
         },
         {
-          "key": "ziwei-island-deep-report",
+          "key": "yeoni-beauty-recipe",
           "line": 185
         },
         {
-          "key": "ziwei-island-palace-consult",
+          "key": "yoga-guru-per-use",
           "line": 186
         },
         {
-          "key": "ziwei_ai_prompt_generator",
+          "key": "ziwei-ai-consultation",
           "line": 187
         },
         {
-          "key": "ziwei_decade_luck",
+          "key": "ziwei-deep-pdf",
           "line": 188
         },
         {
-          "key": "ziwei_life_yearly_flow",
+          "key": "ziwei-island-deep-report",
           "line": 189
         },
         {
-          "key": "ziwei_love_deep",
+          "key": "ziwei-island-palace-consult",
           "line": 190
         },
         {
-          "key": "ziwei_symbolic_layer",
+          "key": "ziwei_ai_prompt_generator",
           "line": 191
         },
         {
-          "key": "ziwei_twelve_palaces",
+          "key": "ziwei_decade_luck",
           "line": 192
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 193
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 194
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 195
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 196
         }
       ],
       "apiPaths": []
     },
     {
       "file": "config/env.contract.json",
-      "sha256": "dd3ca837d6fc388dedd6debc694a8546599be13ab4ff9fbcd7e61ea8d17a3b1b",
+      "sha256": "e096df02c3ab4f667c0d1b6ad81e30bd38dbee32a0f99906d2bedc420e6aa58c",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -19827,7 +20023,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "6e166ce4ce98a1e27300d8bf6f2a2e00592a8d35331a48caca3290dd5591df9b",
+      "sha256": "4ace9ffd29e4c52fe4980fcbe6ef96c7f4b4e6f3ffa0398f975ed9bc540466e9",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -24518,7 +24714,7 @@
     },
     {
       "file": "content/reading-comics/provenance.json",
-      "sha256": "18e737ba02d8f050f6946abc55be909a50ffe1a598ea1072fb365054b8f10d4c",
+      "sha256": "6673d6cb8e577c57433e81cb63d811f6e257004a45afc1c26a365877a0ed8a1b",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -24725,6 +24921,14 @@
     {
       "file": "i18n/authored/concept-01.json",
       "sha256": "3eeaf70d7959feb743fc3f26b2f03411c57f52e377f2e182451feb56250587c5",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "i18n/authored/concept-02.json",
+      "sha256": "f04ac9f00faf6a22b9352ee2fc3a292da18c49d4e59e5754bc362832832b7041",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -25873,7 +26077,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "da5eeb4437d4bb549e61daa030f330694dec4b29c91ca5af4fb91894ec22d933",
+      "sha256": "97af3095db6f7aafeb793c9a3e2154758b4a2d09e773d063d577694984ba1345",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -29320,7 +29524,7 @@
     },
     {
       "file": "js/core/index-inline-runtime.js",
-      "sha256": "196d78952ff9bcee6427f26460d2bac6bbae6563d256931513054d4a87505bc0",
+      "sha256": "ef28c06145a78d1e285fba31bf2a92f92e39a10fa5bd5f7e1b57f4374cf1c6c0",
       "route": null,
       "frontendType": null,
       "features": [
@@ -30384,7 +30588,7 @@
     },
     {
       "file": "js/core/saju/reportDashboard.js",
-      "sha256": "9e6713d0595f4ab1fe76888b42dac020160e715da3877f47336a3d5074d716da",
+      "sha256": "df45487c8792707e106264c94358c2a6fb07697c0094dbe6f6a8065e289753e3",
       "route": null,
       "frontendType": null,
       "features": [
@@ -30539,7 +30743,7 @@
     },
     {
       "file": "js/core/saju/temperament.generated.js",
-      "sha256": "fd466538415a0a2a21cc4755eee6ad45711491b925a43fefa4598be1e2680094",
+      "sha256": "0d25ad72c5c4fa5f6d63fcadb24bcfa020305e6a6c06b72db9863b6fe5a1ed89",
       "route": null,
       "frontendType": null,
       "features": [
@@ -30926,7 +31130,7 @@
     },
     {
       "file": "js/core/sukuyo-temperament.generated.js",
-      "sha256": "68551207dec23a6a2d762a8939d503e97b8c6ec9b1ef5e1f1f5091159687841b",
+      "sha256": "ea23397ca080c60ec5d39b6af5d54751ceb8c9577a0aaaa080ac90c785795da4",
       "route": null,
       "frontendType": null,
       "features": [
@@ -31724,7 +31928,7 @@
     },
     {
       "file": "js/saju-engine-tarot-sukuyo-quantum.js",
-      "sha256": "1469c9c28354d06a37f24a2501b41b7986e459f97ca4904a82ccb5262d9b651b",
+      "sha256": "6bd66dcbe3f82fe109c6fa71e26ce0c2720bead54e1cd0901e3f683d5c57dab3",
       "route": null,
       "frontendType": null,
       "features": [
@@ -32461,7 +32665,7 @@
     },
     {
       "file": "lib/brand/reading-comics.mjs",
-      "sha256": "acac21112b0a7469668f2a110cfa2f2227464e9597c2d37aac2a612f5b87c4ef",
+      "sha256": "6f537f8fea12262c55b178121cd1a146a39e9f0de3f59d88ea91668b7d7a6575",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -32700,7 +32904,7 @@
     },
     {
       "file": "lib/catalog/result-next-step.mjs",
-      "sha256": "5d500cdd1a4cfede922c5c8e16f8045553298d2b3e8b4d5d9fbb2ff57a63e4c5",
+      "sha256": "9dbfca25b9c82c2f2506405fceb1de995418a4b82a9f8191b69e9f9afe434242",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -32813,7 +33017,7 @@
     },
     {
       "file": "lib/cms/live-pages.mjs",
-      "sha256": "59652dbc102424a17d3bbdb11a9eee988b07a5f2fcec20c24fd75ab35468c28a",
+      "sha256": "20a7e05ed64ecd386f243ebbcd107474cd7d6a3c2d06f5adf2b42a9c08d2bc4e",
       "route": null,
       "frontendType": null,
       "features": [
@@ -32962,7 +33166,7 @@
     },
     {
       "file": "lib/cms/live-registry.mjs",
-      "sha256": "260c38960370645e819eeb990f4ae13c0507ef2758406227a599505f984e5c4c",
+      "sha256": "ba69f8e4ede1256f41e8d6016a77a4f43b53d2edf53925e25e01c7fd47e95a8f",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -32978,7 +33182,7 @@
     },
     {
       "file": "lib/cms/screen-inventory.generated.json",
-      "sha256": "f59c539dcd0482e35ec3265d28491a351617f613be1729d5d1f879f8433c7b17",
+      "sha256": "d716a8c03647de1991880e736f60a8acf4f846c2d241ff17d88b1af5358e732a",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33010,7 +33214,31 @@
     },
     {
       "file": "lib/concept-consult/catalog.mjs",
-      "sha256": "15f99e7d1ff1577cf4db5f3ebdfc03d6daf153b959f871e16dc118363027b5ea",
+      "sha256": "4d076947f11eb99854eb73efeaa1d0e10295013615caa5a4370984c45e275d4e",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/concept-consult/products/egypt-oracle.mjs",
+      "sha256": "f2674cc094b751d8c854276bd8c91ddfdadb86dc0b160cd73220ee55d8d087c5",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/concept-consult/products/marriage-secret.mjs",
+      "sha256": "e9b7b826915674d061da0e4999b869275d7141e44ec717d84ec72f6f429ccc0a",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/concept-consult/products/money-bowl.mjs",
+      "sha256": "eaca845153bf7004370185ec2dc313fe0d835b679c7fb0106786be8b7d055918",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33018,7 +33246,15 @@
     },
     {
       "file": "lib/concept-consult/products/nine-charm.mjs",
-      "sha256": "1f8a8095422491539bff93141612d5864a1ee15ee87bad3dc1499ac4cb378968",
+      "sha256": "0f0502052b22b260fc457397919c7dd48a590927fca213fda34124b85233cb87",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/concept-consult/products/reunion-reading.mjs",
+      "sha256": "2eb1372d526615986eb003d76425a52a4c4151305b945cb49d6d62eb8b69db9d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33026,7 +33262,7 @@
     },
     {
       "file": "lib/concept-consult/registry.mjs",
-      "sha256": "bd3aa989289efad659166a8fae00ca73741fe3f1b218b1bf677b52ae44d36ff5",
+      "sha256": "fd8b074d15ad67be990979af19305bc8c4d93a352e0863a4bbc4edec3b9cd979",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -36177,7 +36413,7 @@
     },
     {
       "file": "lib/marketing/home-draw-copy.mjs",
-      "sha256": "a65e6f3fdcf4d6bc0409a6340fcd11c5e8c2f0e3be1adee379283353d7f7921c",
+      "sha256": "00a6f61baac4eb0e994ed733d15e3632e11ee665aa232edd2e3c87769bb5f3ad",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -36543,13 +36779,13 @@
     },
     {
       "file": "lib/marketing/yehwa-home.mjs",
-      "sha256": "35c9760424bc691db190ea07c172dcd0e86bb8ca4ea14d130f2944f81c777f37",
+      "sha256": "eecafffb4c89a9681a27f657ddd6ce6b6d08823778a1681bc378160f086aea46",
       "route": null,
       "frontendType": null,
       "features": [
         {
           "key": "heukwol-warning-consultation",
-          "line": 124
+          "line": 125
         }
       ],
       "apiPaths": []
@@ -37718,7 +37954,7 @@
     },
     {
       "file": "lib/records/copy.ts",
-      "sha256": "983318d9a578b7c6aaef4719c8acde605c90cf04ed7eaf07b045bd779cda67fa",
+      "sha256": "1eac0a3068875e41bc99dd5dc90235078b55c35546aef656909cce628cfae9d2",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -37750,7 +37986,7 @@
     },
     {
       "file": "lib/records/reading-registry.js",
-      "sha256": "6ece4edc564fa4229dd33fd22c18d6938f7bd3e08db57addfb102b78878ffa69",
+      "sha256": "946b4bc80ad168bd6df5994bde33b38f7c388cc5ece2f0559d363f6127c274ca",
       "route": null,
       "frontendType": null,
       "features": [
@@ -37831,76 +38067,92 @@
           "line": 58
         },
         {
-          "key": "tarot-mindscan",
+          "key": "concept-money-bowl",
           "line": 59
         },
         {
-          "key": "tarot-prompt-maker",
+          "key": "concept-marriage-secret",
           "line": 60
         },
         {
-          "key": "tarot-prompt-maker-standard",
+          "key": "concept-reunion-reading",
           "line": 61
         },
         {
-          "key": "tarot-prompt-maker-deep",
+          "key": "concept-egypt-oracle",
           "line": 62
         },
         {
-          "key": "tarot-prompt-maker-master",
+          "key": "tarot-mindscan",
           "line": 63
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "tarot-prompt-maker",
           "line": 64
         },
         {
-          "key": "animal-totem-basic",
+          "key": "tarot-prompt-maker-standard",
           "line": 65
         },
         {
-          "key": "animal-totem-deep",
+          "key": "tarot-prompt-maker-deep",
           "line": 66
         },
         {
-          "key": "geomancy",
+          "key": "tarot-prompt-maker-master",
           "line": 67
         },
         {
-          "key": "yoga-guru-per-use",
+          "key": "dream-psycho-analysis",
           "line": 68
         },
         {
-          "key": "pet-saju-ai-consultation",
+          "key": "animal-totem-basic",
           "line": 69
         },
         {
-          "key": "pet-compatibility-ai",
+          "key": "animal-totem-deep",
           "line": 70
         },
         {
-          "key": "fortune-chat-consultation",
+          "key": "geomancy",
           "line": 71
         },
         {
-          "key": "palm-reading-general",
+          "key": "yoga-guru-per-use",
           "line": 72
         },
         {
-          "key": "tarot-celestial-harmony",
+          "key": "pet-saju-ai-consultation",
           "line": 73
         },
         {
-          "key": "heukwol-warning-consultation",
+          "key": "pet-compatibility-ai",
           "line": 74
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "fortune-chat-consultation",
           "line": 75
         },
         {
-          "key": "premium-fpti-report",
+          "key": "palm-reading-general",
           "line": 76
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 77
+        },
+        {
+          "key": "heukwol-warning-consultation",
+          "line": 78
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 79
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 80
         }
       ],
       "apiPaths": []
@@ -37915,7 +38167,7 @@
     },
     {
       "file": "lib/records/service-registry.js",
-      "sha256": "332fd26cec8359260cd014cb73e68b52c68a6dbdf20e3fcbef88f1053d2bd2aa",
+      "sha256": "853ea533f40648f9e20add472592a66a19093db54382151a405ca57e00a251d5",
       "route": null,
       "frontendType": null,
       "features": [
@@ -38172,12 +38424,28 @@
           "line": 91
         },
         {
-          "key": "premium-sibyl-dominator",
+          "key": "concept-money-bowl",
           "line": 92
         },
         {
-          "key": "premium-fpti-report",
+          "key": "concept-marriage-secret",
           "line": 93
+        },
+        {
+          "key": "concept-reunion-reading",
+          "line": 94
+        },
+        {
+          "key": "concept-egypt-oracle",
+          "line": 95
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 96
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 97
         }
       ],
       "apiPaths": []
@@ -39103,7 +39371,7 @@
     },
     {
       "file": "package.json",
-      "sha256": "a6589c95645a532549767be325e35b6a395754d95c43a9a2f86f542ad05a47f0",
+      "sha256": "6e9ce55f65b6d593dab8111e7c7e56457b39dd04bbe7fc564c0bfcef8a0a4535",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -39774,7 +40042,7 @@
     },
     {
       "file": "public/en/index.html",
-      "sha256": "e031f3281432165b81dc893a8462970a5382224b81552c8b65e7a7c217e045b9",
+      "sha256": "ffe71a65e3db8551f7eb8461454d0654ebbd31262eb1a2c9c4b461361ef8ee7a",
       "route": "/en/",
       "frontendType": "static",
       "features": [
@@ -43838,7 +44106,7 @@
     },
     {
       "file": "public/ggulggul/index.html",
-      "sha256": "8ad4acf02b410651f7399eb6a76a26196b578f774894f1f04e808edcc9762818",
+      "sha256": "4b4912581bee76dcc20e91c01225a2ea1206918159d329ce5a187ea948ca7f6f",
       "route": "/ggulggul/",
       "frontendType": "static",
       "features": [
@@ -46178,10 +46446,15 @@
     },
     {
       "file": "public/i18n/de/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -46508,10 +46781,15 @@
     },
     {
       "file": "public/i18n/en/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -46838,10 +47116,15 @@
     },
     {
       "file": "public/i18n/es/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -47168,10 +47451,15 @@
     },
     {
       "file": "public/i18n/fr/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -47498,10 +47786,15 @@
     },
     {
       "file": "public/i18n/hi/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -47831,7 +48124,7 @@
     },
     {
       "file": "public/i18n/ko.json",
-      "sha256": "a6f1521acac7b9eb9d1208bb0aae87e90191db97fa9b55fb91cea0061c3df806",
+      "sha256": "420f73953930db07d6f27612684a816559e304dd6b5d528ce052032ac8611120",
       "route": null,
       "frontendType": null,
       "features": [
@@ -48072,7 +48365,7 @@
     },
     {
       "file": "public/i18n/ko/catalog.json",
-      "sha256": "ce7baeb7f735fc5c99d92e9fe63cb5f270a5d4a098f8e39c89299d43ce9e424a",
+      "sha256": "106a788c6671170cb1b74f978448577c55e667460c178d78761418d036f6b7db",
       "route": null,
       "frontendType": null,
       "features": [
@@ -48085,10 +48378,15 @@
     },
     {
       "file": "public/i18n/ko/concept.json",
-      "sha256": "6d6302bbe50c8a48c0946bc75d6a39dd6535bd11ed4e63b53e56f46808c7e0cf",
+      "sha256": "1f436e66923d951d9d6ce7cdddc882670f803ca09b49f3677fe670ead777d1d0",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -48399,10 +48697,15 @@
     },
     {
       "file": "public/i18n/ms/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -48729,10 +49032,15 @@
     },
     {
       "file": "public/i18n/nl/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -49059,10 +49367,15 @@
     },
     {
       "file": "public/i18n/vi/concept.json",
-      "sha256": "e26e339908f9790a590b9871a33cfef43b884b1f481e43a02c072e70809bc869",
+      "sha256": "089f78105be505479ef25525048701663c206039b8de0faa7cb8a1ef0414c8eb",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "egyptOracle",
+          "line": 223
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -49802,7 +50115,7 @@
     },
     {
       "file": "public/index.html",
-      "sha256": "d848bdc858453b2a0904785ccf71cee2202cb8ec5826f944fa5a140afed96d06",
+      "sha256": "e3ed0c433d5adb9adf453e9b56889c60edcb01c3cd9d370909fa018b89baf20d",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -51860,7 +52173,7 @@
     },
     {
       "file": "public/ja/index.html",
-      "sha256": "efc8a17a14dda5010c1e4e59c3e3baf927c7a3fac04bbb453b7ea0daa9004a0f",
+      "sha256": "44a9a3cdb06688b559187dabf2bdc904128fe29c35b4299d036d84bccb6501ef",
       "route": "/ja/",
       "frontendType": "static",
       "features": [
@@ -55299,7 +55612,7 @@
     },
     {
       "file": "public/js/core/index-inline-runtime.js",
-      "sha256": "196d78952ff9bcee6427f26460d2bac6bbae6563d256931513054d4a87505bc0",
+      "sha256": "ef28c06145a78d1e285fba31bf2a92f92e39a10fa5bd5f7e1b57f4374cf1c6c0",
       "route": null,
       "frontendType": null,
       "features": [
@@ -56363,7 +56676,7 @@
     },
     {
       "file": "public/js/core/saju/reportDashboard.js",
-      "sha256": "9e6713d0595f4ab1fe76888b42dac020160e715da3877f47336a3d5074d716da",
+      "sha256": "df45487c8792707e106264c94358c2a6fb07697c0094dbe6f6a8065e289753e3",
       "route": null,
       "frontendType": null,
       "features": [
@@ -56518,7 +56831,7 @@
     },
     {
       "file": "public/js/core/saju/temperament.generated.js",
-      "sha256": "fd466538415a0a2a21cc4755eee6ad45711491b925a43fefa4598be1e2680094",
+      "sha256": "0d25ad72c5c4fa5f6d63fcadb24bcfa020305e6a6c06b72db9863b6fe5a1ed89",
       "route": null,
       "frontendType": null,
       "features": [
@@ -56905,7 +57218,7 @@
     },
     {
       "file": "public/js/core/sukuyo-temperament.generated.js",
-      "sha256": "68551207dec23a6a2d762a8939d503e97b8c6ec9b1ef5e1f1f5091159687841b",
+      "sha256": "ea23397ca080c60ec5d39b6af5d54751ceb8c9577a0aaaa080ac90c785795da4",
       "route": null,
       "frontendType": null,
       "features": [
@@ -57703,7 +58016,7 @@
     },
     {
       "file": "public/js/saju-engine-tarot-sukuyo-quantum.js",
-      "sha256": "1469c9c28354d06a37f24a2501b41b7986e459f97ca4904a82ccb5262d9b651b",
+      "sha256": "6bd66dcbe3f82fe109c6fa71e26ce0c2720bead54e1cd0901e3f683d5c57dab3",
       "route": null,
       "frontendType": null,
       "features": [
@@ -58378,7 +58691,7 @@
     },
     {
       "file": "public/static/index.html",
-      "sha256": "d848bdc858453b2a0904785ccf71cee2202cb8ec5826f944fa5a140afed96d06",
+      "sha256": "e3ed0c433d5adb9adf453e9b56889c60edcb01c3cd9d370909fa018b89baf20d",
       "route": "/static/",
       "frontendType": "static",
       "features": [
@@ -60582,7 +60895,7 @@
     },
     {
       "file": "public/zh-tw/index.html",
-      "sha256": "21b87e7083dc5f3340eef0841b32901ecb13a800413dd0924782bade9fa80811",
+      "sha256": "d8fb2d70266b42c8e5ea7e4c82ba336694815f9611ee372c5f085bfe764c630f",
       "route": "/zh-tw/",
       "frontendType": "static",
       "features": [
@@ -62640,7 +62953,7 @@
     },
     {
       "file": "public/zh/index.html",
-      "sha256": "b881617c12c591db7fb911816c9258f49635fc679a9d6c05ca5d4eb9b4d6bd13",
+      "sha256": "2a524fb988ce48966406bbd75c680ce923c39640419ac8c35e9a62232b59618a",
       "route": "/zh/",
       "frontendType": "static",
       "features": [
@@ -64855,7 +65168,7 @@
     },
     {
       "file": "src/features/fortune-tea-house/components/TeaHouseResultSheet.tsx",
-      "sha256": "6cc493f1d6a70d87185f83048da15eccfe3de351b27363cd08b22c7a9712f23a",
+      "sha256": "37fb7364fb46f39ff6850f63245d6d281d96413f8d6160b66f405109d63c0305",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -65148,7 +65461,7 @@
     },
     {
       "file": "src/features/master-love-codex/components/CodexReader.tsx",
-      "sha256": "90382f16293d7d93e45ac100f74d33aedf043281e0d4026e473d2356d15ef6c3",
+      "sha256": "930908551154bed2a2d4b89270eb020b83ecd27ee188afe83d661843b51c2f58",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -65250,7 +65563,7 @@
     },
     {
       "file": "src/features/neo-war-room/NeoOperationRoomResultPage.tsx",
-      "sha256": "5467cfd6bccacc9a1a1a69785c35c71cfdd611a42a307528b0b1bab5f572754d",
+      "sha256": "cf3bcbd92105314b1abd0002935c6595efeea9a066f80dd88d20ac4e25df3065",
       "route": null,
       "frontendType": null,
       "features": [
@@ -65597,7 +65910,7 @@
     },
     {
       "file": "worker/index.js",
-      "sha256": "6a7250512c557af6681e0f790f8e18365e8956255c2292adf4af2110b6cbeb89",
+      "sha256": "738a29160fc5b7b0f7bb44ac64bceec97716da52613f1435a1d1c1f5f4e709c6",
       "route": null,
       "frontendType": null,
       "features": [
@@ -66441,8 +66754,24 @@
       "apiPaths": []
     },
     {
+      "file": "worker/lib/concept-consult/evidence/compose.js",
+      "sha256": "5589249cf2435bdcf0219874afe086d5eca9159dc4f5aedede4b88579f27c543",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/lib/concept-consult/evidence/index.js",
+      "sha256": "246eeda42123d12d5700977a1c1eb75a2b304c306a3bc5a6f0c5ad8538530273",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "worker/lib/concept-consult/evidence/saju.js",
-      "sha256": "cbafff9ab9c2b7ca649d8a8de0340e4678ede3df4c62483118c6817a23644a72",
+      "sha256": "c773af1d38732954514405b1ef96d41f870ef0c22b3bce34121590bbd0e4f7e5",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -66467,6 +66796,22 @@
     {
       "file": "worker/lib/concept-consult/rules/charm-tail.js",
       "sha256": "00b4c13572a40b9245365ce9812ad7596eb373f4f409147d30c9ca5b100385c6",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/lib/concept-consult/rules/contact-windows.js",
+      "sha256": "6540c4ea8d493f7fb0e68bda6b4269bea3a1c0c336832b79d9beae2409be148f",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/lib/concept-consult/rules/reunion-verdict.js",
+      "sha256": "97335e86b3c7cb503ac349c5d331ccd446d125c5f336281d8616f8d3f5a05351",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -67069,6 +67414,14 @@
       "apiPaths": []
     },
     {
+      "file": "worker/lib/fortune-glossary.js",
+      "sha256": "7e1c64fed5ac5688985b8dea11fdd961a138c6475f76d74e26772274acda3991",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "worker/lib/fortune-prevention.js",
       "sha256": "da44914de32ac34c23ccceaa5a41427f8c88583487f8a2a150f4d4bedff7570a",
       "route": null,
@@ -67239,29 +67592,29 @@
     },
     {
       "file": "worker/lib/ggul-prepared-delivery.js",
-      "sha256": "eaea3f17f68f8b0e41e86d903a231b80ecabd4b67dad6015fd0e7db080e0f9f4",
+      "sha256": "5578c3882e52ec5d87772d0dbc0bb1d61b0597dd218735931cc990eef372ad6f",
       "route": null,
       "frontendType": null,
       "features": [
         {
           "key": "sukuyo-compatibility-ai",
-          "line": 12
-        },
-        {
-          "key": "human-design-report",
           "line": 13
         },
         {
-          "key": "relationship-boundary-test",
+          "key": "human-design-report",
           "line": 14
         },
         {
+          "key": "relationship-boundary-test",
+          "line": 15
+        },
+        {
           "key": "master-love-codex",
-          "line": 18
+          "line": 19
         },
         {
           "key": "saju-compat-premium",
-          "line": 21
+          "line": 22
         }
       ],
       "apiPaths": []
@@ -67393,7 +67746,7 @@
     },
     {
       "file": "worker/lib/heukwol-report.js",
-      "sha256": "7162f992b6f6a2c047540aa4816a12bef2e55c7bf05fc0cdf7b7e6c6d7734ccc",
+      "sha256": "2ccf439e6c814a070c27a983935cb614f41be3ec203706c6fb7abd934df56405",
       "route": null,
       "frontendType": null,
       "features": [
@@ -67406,7 +67759,7 @@
     },
     {
       "file": "worker/lib/heukwol-v3-analysis.js",
-      "sha256": "1acade7321a9852cd3a6d0b9e8149f4bd4e82b6a309f85c0371570f215c51942",
+      "sha256": "6d367c0b4c198b24faace922c26026caff0322a49438e688802e6a19f6228b26",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -67414,7 +67767,7 @@
     },
     {
       "file": "worker/lib/heukwol-v3-validate.js",
-      "sha256": "5f779c37a61fc75ab5a7e63d7512e5be2d1760902759a41839913e905e738cbe",
+      "sha256": "a8d2119a4e7c728587c8908972861408c3690572d5be08878cae699b6175ee68",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -67422,10 +67775,123 @@
     },
     {
       "file": "worker/lib/honey-event-policy.js",
-      "sha256": "aff0111e1093c8e665d68e828be1aa4d0b5b3694373407df2d0e2c9fc14cccb6",
+      "sha256": "259cc17e3835aba238fdec85ab2b748c34c7b1455153f69500a8b4996cf801a3",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "yeongnyangi-saju-mackerel",
+          "line": 19
+        },
+        {
+          "key": "yeongnyangi-saju-salmon",
+          "line": 20
+        },
+        {
+          "key": "yeongnyangi-saju-flounder",
+          "line": 21
+        },
+        {
+          "key": "yeongnyangi-saju-tuna",
+          "line": 22
+        },
+        {
+          "key": "yeongnyangi-ziwei-mackerel",
+          "line": 23
+        },
+        {
+          "key": "yeongnyangi-ziwei-salmon",
+          "line": 24
+        },
+        {
+          "key": "yeongnyangi-ziwei-flounder",
+          "line": 25
+        },
+        {
+          "key": "yeongnyangi-ziwei-tuna",
+          "line": 26
+        },
+        {
+          "key": "yeongnyangi-sukuyo-mackerel",
+          "line": 27
+        },
+        {
+          "key": "yeongnyangi-sukuyo-salmon",
+          "line": 28
+        },
+        {
+          "key": "yeongnyangi-sukuyo-flounder",
+          "line": 29
+        },
+        {
+          "key": "yeongnyangi-sukuyo-tuna",
+          "line": 30
+        },
+        {
+          "key": "yeongnyangi-vedic-mackerel",
+          "line": 31
+        },
+        {
+          "key": "yeongnyangi-vedic-salmon",
+          "line": 32
+        },
+        {
+          "key": "yeongnyangi-vedic-flounder",
+          "line": 33
+        },
+        {
+          "key": "yeongnyangi-vedic-tuna",
+          "line": 34
+        },
+        {
+          "key": "yeongnyangi-astrology-mackerel",
+          "line": 35
+        },
+        {
+          "key": "yeongnyangi-astrology-salmon",
+          "line": 36
+        },
+        {
+          "key": "yeongnyangi-astrology-flounder",
+          "line": 37
+        },
+        {
+          "key": "yeongnyangi-astrology-tuna",
+          "line": 38
+        },
+        {
+          "key": "yeongnyangi-tarot-mackerel",
+          "line": 39
+        },
+        {
+          "key": "yeongnyangi-tarot-salmon",
+          "line": 40
+        },
+        {
+          "key": "yeongnyangi-tarot-flounder",
+          "line": 41
+        },
+        {
+          "key": "yeongnyangi-tarot-tuna",
+          "line": 42
+        },
+        {
+          "key": "yeongnyangi-fusion-saju-ziwei",
+          "line": 43
+        },
+        {
+          "key": "yeongnyangi-fusion-sukuyo-vedic",
+          "line": 44
+        },
+        {
+          "key": "yeongnyangi-fusion-astrology-tarot",
+          "line": 45
+        },
+        {
+          "key": "yeongnyangi-fusion-all",
+          "line": 46
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -67681,7 +68147,15 @@
     },
     {
       "file": "worker/lib/kakao-channel.js",
-      "sha256": "dd2be2786b78bf412163f65289deb20c5c1fa9b852cfd2e6fdfe8998536bd068",
+      "sha256": "d126f1d4f6a22e464cda53675f179fdd5c3d70350a0691e5b81b3e4991f5562a",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "worker/lib/kakao-delivery.js",
+      "sha256": "06710d65bf2d8c84fcfa2f499b3f8d565130a1fd17135b01c86049b3d375c728",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -68418,7 +68892,7 @@
     },
     {
       "file": "worker/lib/paid-feature-registry.js",
-      "sha256": "e04a68fdcf97f9b02b99fdb34ae68ccd5e60c0240e8e8bc51327a69a23829580",
+      "sha256": "c3b6d34d0188f3227e6361179f66e79809fc67582e8723a9d930ed06e5aaf765",
       "route": null,
       "frontendType": null,
       "features": [
@@ -69071,1252 +69545,1284 @@
           "line": 321
         },
         {
+          "key": "concept-money-bowl",
+          "line": 322
+        },
+        {
+          "key": "concept-marriage-secret",
+          "line": 323
+        },
+        {
+          "key": "concept-reunion-reading",
+          "line": 324
+        },
+        {
+          "key": "concept-egypt-oracle",
+          "line": 325
+        },
+        {
           "key": "egyptian_oracle_ai_prompt",
-          "line": 328
-        },
-        {
-          "key": "stonehenge-runes-single",
-          "line": 331
-        },
-        {
-          "key": "stonehenge-runes-triad",
           "line": 332
         },
         {
-          "key": "stonehenge-runes-deep",
-          "line": 333
-        },
-        {
-          "key": "stonehenge-runes-yearly",
-          "line": 334
-        },
-        {
-          "key": "stonehenge-runes-ai-prompt",
+          "key": "stonehenge-runes-single",
           "line": 335
         },
         {
-          "key": "animal-totem-basic",
+          "key": "stonehenge-runes-triad",
           "line": 336
         },
         {
-          "key": "animal-totem-deep",
+          "key": "stonehenge-runes-deep",
           "line": 337
         },
         {
-          "key": "animal-destiny-unlock",
+          "key": "stonehenge-runes-yearly",
           "line": 338
         },
         {
-          "key": "saju-guardian-unlock",
+          "key": "stonehenge-runes-ai-prompt",
           "line": 339
         },
         {
-          "key": "daily-fortune-reading",
+          "key": "animal-totem-basic",
           "line": 340
         },
         {
-          "key": "fortune-prompt-hub-generate",
+          "key": "animal-totem-deep",
+          "line": 341
+        },
+        {
+          "key": "animal-destiny-unlock",
           "line": 342
         },
         {
-          "key": "dream-prompt-generator",
+          "key": "saju-guardian-unlock",
           "line": 343
         },
         {
-          "key": "psychotest-reading",
+          "key": "daily-fortune-reading",
           "line": 344
         },
         {
-          "key": "mbti-animal-compat",
-          "line": 345
-        },
-        {
-          "key": "nakshatra-basic-reading",
+          "key": "fortune-prompt-hub-generate",
           "line": 346
         },
         {
-          "key": "destiny-bias-analyze",
+          "key": "dream-prompt-generator",
           "line": 347
         },
         {
-          "key": "palm-reading-general",
-          "line": 353
-        },
-        {
-          "key": "palm-reading-ai-consult",
-          "line": 354
-        },
-        {
-          "key": "life-book-ai-consultation",
-          "line": 355
-        },
-        {
-          "key": "life-fortune-ai-consultation",
-          "line": 357
-        },
-        {
-          "key": "astrology-ai-consultation",
-          "line": 358
-        },
-        {
-          "key": "neo-operation-room-consultation",
-          "line": 359
-        },
-        {
-          "key": "heukwol-warning-consultation",
-          "line": 360
-        },
-        {
-          "key": "neo-email-consultation",
-          "line": 362
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 363
-        },
-        {
-          "key": "ziwei_ai_prompt_generator",
-          "line": 364
-        },
-        {
-          "key": "astrology_ai_prompt_generator",
-          "line": 365
-        },
-        {
-          "key": "vedic_ai_prompt_generator",
-          "line": 366
-        },
-        {
-          "key": "sukuyo_ai_prompt_generator",
-          "line": 367
-        },
-        {
-          "key": "vedic_prashna_prompt",
-          "line": 368
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 372
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 373
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 374
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 375
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 376
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 377
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 378
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 379
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 380
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 381
-        },
-        {
-          "key": "astro_monthly_transit",
-          "line": 382
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 383
-        },
-        {
-          "key": "new-year-ai-consultation",
-          "line": 384
-        },
-        {
-          "key": "love-secret-ai-consultation",
-          "line": 385
-        },
-        {
-          "key": "saju-compat-premium",
-          "line": 387
-        },
-        {
-          "key": "saju-compat-light",
-          "line": 390
-        },
-        {
-          "key": "love-code",
-          "line": 391
-        },
-        {
-          "key": "relationship-boundary-test",
-          "line": 394
-        },
-        {
-          "key": "master-love-codex",
-          "line": 399
-        },
-        {
-          "key": "master-love-codex-compat",
-          "line": 400
-        },
-        {
-          "key": "ziwei-ai-consultation",
-          "line": 401
-        },
-        {
-          "key": "ziwei-island-palace-consult",
-          "line": 403
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 405
-        },
-        {
-          "key": "ziwei-deep-pdf",
-          "line": 407
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 408
-        },
-        {
-          "key": "fortune-chat-consultation",
-          "line": 411
-        },
-        {
-          "key": "fusion-fortune-consultation",
-          "line": 420
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 421
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 422
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 423
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 424
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 425
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 426
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 427
-        },
-        {
-          "key": "premium-naming-prompt",
-          "line": 429
-        },
-        {
-          "key": "premium-sukuyo-compat-extra",
-          "line": 430
-        },
-        {
-          "key": "profile-card-manage",
-          "line": 433
-        },
-        {
-          "key": "fun.quantumLotto.ritualReport",
-          "line": 443
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 563
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 564
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 567
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 568
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 569
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 570
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 571
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 574
-        },
-        {
-          "key": "physiognomy-compatibility",
-          "line": 630
-        },
-        {
-          "key": "physiognomy-pastlife-compatibility",
-          "line": 631
-        },
-        {
-          "key": "physiognomy-ogwan-mole-deep",
-          "line": 632
-        },
-        {
-          "key": "physiognomy-mayi-deep",
-          "line": 633
-        },
-        {
-          "key": "tarot-year-fortune",
-          "line": 634
-        },
-        {
-          "key": "tarot-love-relationship",
-          "line": 635
-        },
-        {
-          "key": "tarot-reunion-reading",
-          "line": 636
-        },
-        {
-          "key": "tarot-myeongri-three-card",
-          "line": 637
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 638
-        },
-        {
-          "key": "tarot-celestial-harmony",
-          "line": 639
-        },
-        {
-          "key": "tarot-crystal-soul-reading",
-          "line": 640
-        },
-        {
-          "key": "tarot-numerology-reading",
-          "line": 641
-        },
-        {
-          "key": "tarot-prompt-maker",
-          "line": 642
-        },
-        {
-          "key": "tarot-prompt-maker-standard",
-          "line": 643
-        },
-        {
-          "key": "tarot-prompt-maker-deep",
-          "line": 644
-        },
-        {
-          "key": "tarot-prompt-maker-master",
-          "line": 645
-        },
-        {
-          "key": "maya-prompt-generator",
-          "line": 646
-        },
-        {
-          "key": "tarot-ijik",
-          "line": 647
-        },
-        {
-          "key": "royal-tea-oracle",
-          "line": 648
-        },
-        {
-          "key": "ifa-oracle",
-          "line": 649
-        },
-        {
-          "key": "neville-meditation",
-          "line": 650
-        },
-        {
-          "key": "cosmic-soul-meditation",
-          "line": 651
-        },
-        {
-          "key": "dream-psycho-analysis",
-          "line": 652
-        },
-        {
-          "key": "yoga-guru-per-use",
-          "line": 653
-        },
-        {
-          "key": "fortune-tea-house-tarot-consultation",
-          "line": 655
-        },
-        {
-          "key": "fortune-tea-house-tarot-five-consultation",
-          "line": 656
-        },
-        {
-          "key": "fortune-tea-house-saju-consultation",
-          "line": 657
-        },
-        {
-          "key": "fortune-tea-house-saju-joint-consultation",
-          "line": 658
-        },
-        {
-          "key": "fortune-tea-house-saju-compatibility-consultation",
-          "line": 659
-        },
-        {
-          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
-          "line": 660
-        },
-        {
-          "key": "sukuyo-symbolic-comparison",
-          "line": 661
-        },
-        {
-          "key": "sukuyo-past-life-reading",
-          "line": 662
-        },
-        {
-          "key": "sukuyo-monthly-fortune",
-          "line": 663
-        },
-        {
-          "key": "sukuyo-compatibility-ai",
-          "line": 664
-        },
-        {
-          "key": "astrology-ai-consultation",
-          "line": 665
-        },
-        {
-          "key": "neo-operation-room-consultation",
-          "line": 666
-        },
-        {
-          "key": "heukwol-warning-consultation",
-          "line": 667
-        },
-        {
-          "key": "neo-email-consultation",
-          "line": 668
-        },
-        {
-          "key": "compat-astro-synastry",
-          "line": 669
-        },
-        {
-          "key": "compat-astro-direct-synastry",
-          "line": 670
-        },
-        {
-          "key": "compat-ziwei-compatibility",
-          "line": 671
-        },
-        {
-          "key": "compat-saju-compatibility",
-          "line": 672
-        },
-        {
-          "key": "compat-sukuyo-compatibility",
-          "line": 673
-        },
-        {
-          "key": "vedic-compatibility-per-use",
-          "line": 674
-        },
-        {
-          "key": "nakshatra-compat",
-          "line": 675
-        },
-        {
-          "key": "nakshatra-ai-consultation",
-          "line": 676
-        },
-        {
-          "key": "nakshatra-muhurta",
-          "line": 677
-        },
-        {
-          "key": "nakshatra-vvip-codex",
-          "line": 678
-        },
-        {
-          "key": "human-design-chart",
-          "line": 683
-        },
-        {
-          "key": "human-design-report",
-          "line": 687
-        },
-        {
-          "key": "openJuyukModal",
-          "line": 688
-        },
-        {
-          "key": "openKemetModal",
-          "line": 689
-        },
-        {
-          "key": "openGeomancyOracle",
-          "line": 690
-        },
-        {
-          "key": "turtleIChing",
-          "line": 691
-        },
-        {
-          "key": "egyptOracle",
-          "line": 692
-        },
-        {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 693
-        },
-        {
-          "key": "geomancy",
-          "line": 694
-        },
-        {
-          "key": "stonehengeRunes",
-          "line": 695
-        },
-        {
-          "key": "stonehenge-runes-single",
-          "line": 696
-        },
-        {
-          "key": "stonehenge-runes-triad",
-          "line": 697
-        },
-        {
-          "key": "stonehenge-runes-deep",
-          "line": 698
-        },
-        {
-          "key": "stonehenge-runes-yearly",
-          "line": 699
-        },
-        {
-          "key": "stonehenge-runes-ai-prompt",
-          "line": 700
-        },
-        {
-          "key": "animal-totem-basic",
-          "line": 701
-        },
-        {
-          "key": "animal-totem-deep",
-          "line": 702
-        },
-        {
-          "key": "daily-fortune-reading",
-          "line": 703
-        },
-        {
-          "key": "fortune-prompt-hub-generate",
-          "line": 704
-        },
-        {
-          "key": "dream-prompt-generator",
-          "line": 705
-        },
-        {
           "key": "psychotest-reading",
-          "line": 706
+          "line": 348
         },
         {
           "key": "mbti-animal-compat",
-          "line": 707
+          "line": 349
         },
         {
           "key": "nakshatra-basic-reading",
-          "line": 708
+          "line": 350
         },
         {
           "key": "destiny-bias-analyze",
-          "line": 709
-        },
-        {
-          "key": "destiny_meeting_place",
-          "line": 710
-        },
-        {
-          "key": "love-code",
-          "line": 711
-        },
-        {
-          "key": "relationship-boundary-test",
-          "line": 712
-        },
-        {
-          "key": "fun.quantumLotto.ritualReport",
-          "line": 713
-        },
-        {
-          "key": "premiumTarot",
-          "line": 714
+          "line": 351
         },
         {
           "key": "palm-reading-general",
-          "line": 715
+          "line": 357
         },
         {
           "key": "palm-reading-ai-consult",
-          "line": 716
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 717
-        },
-        {
-          "key": "new-year-ai-consultation",
-          "line": 718
-        },
-        {
-          "key": "vedic-ai-consultation",
-          "line": 719
-        },
-        {
-          "key": "love-secret-ai-consultation",
-          "line": 720
-        },
-        {
-          "key": "saju-compat-premium",
-          "line": 721
-        },
-        {
-          "key": "saju-compat-light",
-          "line": 723
-        },
-        {
-          "key": "master-love-codex",
-          "line": 724
-        },
-        {
-          "key": "master-love-codex-compat",
-          "line": 725
+          "line": 358
         },
         {
           "key": "life-book-ai-consultation",
-          "line": 726
+          "line": 359
         },
         {
           "key": "life-fortune-ai-consultation",
-          "line": 727
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 728
-        },
-        {
-          "key": "fortune-chat-consultation",
-          "line": 729
-        },
-        {
-          "key": "fusion-fortune-consultation",
-          "line": 732
-        },
-        {
-          "key": "ziwei-ai-consultation",
-          "line": 733
-        },
-        {
-          "key": "ziwei-island-palace-consult",
-          "line": 734
-        },
-        {
-          "key": "premium-naming-prompt",
-          "line": 735
-        },
-        {
-          "key": "ziwei-deep-pdf",
-          "line": 736
-        },
-        {
-          "key": "ziwei_ai_prompt_generator",
-          "line": 737
-        },
-        {
-          "key": "astrology_ai_prompt_generator",
-          "line": 738
-        },
-        {
-          "key": "vedic_ai_prompt_generator",
-          "line": 739
-        },
-        {
-          "key": "sukuyo_ai_prompt_generator",
-          "line": 740
-        },
-        {
-          "key": "vedic_prashna_prompt",
-          "line": 741
-        },
-        {
-          "key": "astro_monthly_transit",
-          "line": 742
-        },
-        {
-          "key": "premium-sukuyo-compat-extra",
-          "line": 743
-        },
-        {
-          "key": "destiny-compass-crossroads",
-          "line": 744
-        },
-        {
-          "key": "destiny-compass-life-voyage",
-          "line": 745
-        },
-        {
-          "key": "destiny-compass-future-sim",
-          "line": 746
-        },
-        {
-          "key": "destiny-compass-deep-report",
-          "line": 748
-        },
-        {
-          "key": "pet-saju-ai-consultation",
-          "line": 749
-        },
-        {
-          "key": "pet-compatibility-ai",
-          "line": 750
-        },
-        {
-          "key": "concept-nine-charm",
-          "line": 751
-        },
-        {
-          "key": "profile-card-manage",
-          "line": 752
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 760
-        },
-        {
-          "key": "animal-destiny-unlock",
-          "line": 764
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 765
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 768
-        },
-        {
-          "key": "rpt_specialCharmCard",
-          "line": 769
-        },
-        {
-          "key": "rpt_quantumCard",
-          "line": 770
-        },
-        {
-          "key": "rpt_healthReportCard",
-          "line": 771
-        },
-        {
-          "key": "rpt_skillTreeCard",
-          "line": 772
-        },
-        {
-          "key": "rpt_energyCoordCard",
-          "line": 773
-        },
-        {
-          "key": "rpt_villainCard",
-          "line": 774
-        },
-        {
-          "key": "rpt_secretHouseEntryCard",
-          "line": 775
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 776
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 777
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 778
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 779
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 780
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 781
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 782
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 783
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 784
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 786
-        },
-        {
-          "key": "sukyo_yearly_fortune_unlock",
-          "line": 787
-        },
-        {
-          "key": "sukuyo-relationship-encyclopedia",
-          "line": 788
-        },
-        {
-          "key": "sukuyo-nature-deep-dive",
-          "line": 789
-        },
-        {
-          "key": "sukuyo-extreme-t-relationship",
-          "line": 794
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 795
-        },
-        {
-          "key": "rpt_specialCharmCard",
-          "line": 819
-        },
-        {
-          "key": "rpt_quantumCard",
-          "line": 820
-        },
-        {
-          "key": "rpt_healthReportCard",
-          "line": 821
-        },
-        {
-          "key": "rpt_skillTreeCard",
-          "line": 822
-        },
-        {
-          "key": "rpt_energyCoordCard",
-          "line": 823
-        },
-        {
-          "key": "rpt_villainCard",
-          "line": 824
-        },
-        {
-          "key": "rpt_secretHouseEntryCard",
-          "line": 825
-        },
-        {
-          "key": "ziwei_decade_luck",
-          "line": 826
-        },
-        {
-          "key": "ziwei_love_deep",
-          "line": 827
-        },
-        {
-          "key": "ziwei_twelve_palaces",
-          "line": 828
-        },
-        {
-          "key": "ziwei_symbolic_layer",
-          "line": 829
-        },
-        {
-          "key": "ziwei_life_yearly_flow",
-          "line": 830
-        },
-        {
-          "key": "ziwei-island-deep-report",
-          "line": 831
-        },
-        {
-          "key": "sukyo_yearly_fortune_unlock",
-          "line": 832
-        },
-        {
-          "key": "sukuyo-relationship-encyclopedia",
-          "line": 833
-        },
-        {
-          "key": "sukuyo-nature-deep-dive",
-          "line": 834
-        },
-        {
-          "key": "sukuyo-extreme-t-relationship",
-          "line": 835
-        },
-        {
-          "key": "vedic_basic_reading",
-          "line": 838
-        },
-        {
-          "key": "astro_career_talent_deep",
-          "line": 839
-        },
-        {
-          "key": "astro_talent_attraction_deep",
-          "line": 840
-        },
-        {
-          "key": "astro_relationship_deep",
-          "line": 841
-        },
-        {
-          "key": "astro_growth_shadow_deep",
-          "line": 842
-        },
-        {
-          "key": "astro_basic_deep_pack",
-          "line": 843
-        },
-        {
-          "key": "astro_stellar_career_room",
-          "line": 844
-        },
-        {
-          "key": "astro_stellar_talent_room",
-          "line": 845
-        },
-        {
-          "key": "astro_stellar_relationship_room",
-          "line": 846
-        },
-        {
-          "key": "astro_stellar_growth_room",
-          "line": 847
-        },
-        {
-          "key": "astro_yearly_transit",
-          "line": 848
-        },
-        {
-          "key": "animal-destiny-unlock",
-          "line": 849
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 850
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 851
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 852
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 864
-        },
-        {
-          "key": "saju_ai_question_prompt",
-          "line": 935
-        },
-        {
-          "key": "openJuyukModal",
-          "line": 936
-        },
-        {
-          "key": "openKemetModal",
-          "line": 937
-        },
-        {
-          "key": "openGeomancyOracle",
-          "line": 938
-        },
-        {
-          "key": "turtleIChing",
-          "line": 939
-        },
-        {
-          "key": "egyptOracle",
-          "line": 940
-        },
-        {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 941
-        },
-        {
-          "key": "egyptian_oracle_ai_prompt",
-          "line": 942
-        },
-        {
-          "key": "stonehengeRunes",
-          "line": 943
-        },
-        {
-          "key": "animal-totem-basic",
-          "line": 944
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 945
-        },
-        {
-          "key": "saju-guardian-unlock",
-          "line": 946
-        },
-        {
-          "key": "tarot-love-relationship",
-          "line": 947
-        },
-        {
-          "key": "tarot-reunion-reading",
-          "line": 948
-        },
-        {
-          "key": "tarot-year-fortune",
-          "line": 949
-        },
-        {
-          "key": "tarot-myeongri-three-card",
-          "line": 950
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 951
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 952
-        },
-        {
-          "key": "tarot-mindscan",
-          "line": 953
-        },
-        {
-          "key": "tarot-celestial-harmony",
-          "line": 954
-        },
-        {
-          "key": "tarot-crystal-soul-reading",
-          "line": 964
-        },
-        {
-          "key": "tarot-crystal-soul-reading",
-          "line": 965
-        },
-        {
-          "key": "tarot-crystal-soul-reading",
-          "line": 966
-        },
-        {
-          "key": "tarot-ijik",
-          "line": 967
-        },
-        {
-          "key": "tarot-ijik",
-          "line": 968
-        },
-        {
-          "key": "royal-tea-oracle",
-          "line": 969
-        },
-        {
-          "key": "ifa-oracle",
-          "line": 970
-        },
-        {
-          "key": "neville-meditation",
-          "line": 971
-        },
-        {
-          "key": "cosmic-soul-meditation",
-          "line": 972
-        },
-        {
-          "key": "dream-psycho-analysis",
-          "line": 973
-        },
-        {
-          "key": "dream-psycho-analysis",
-          "line": 974
-        },
-        {
-          "key": "yoga-guru-per-use",
-          "line": 975
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 976
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 977
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 978
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 979
-        },
-        {
-          "key": "premium-sibyl-dominator",
-          "line": 980
-        },
-        {
-          "key": "ziwei-ai-consultation",
-          "line": 981
-        },
-        {
-          "key": "ziwei_ai_prompt_generator",
-          "line": 982
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 983
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 984
-        },
-        {
-          "key": "karma-destiny-ai-consultation",
-          "line": 985
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 986
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 987
-        },
-        {
-          "key": "premium-fpti-report",
-          "line": 988
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 989
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 990
-        },
-        {
-          "key": "tetogen_deep_report",
-          "line": 991
+          "line": 361
         },
         {
           "key": "astrology-ai-consultation",
-          "line": 992
+          "line": 362
         },
         {
           "key": "neo-operation-room-consultation",
-          "line": 993
+          "line": 363
         },
         {
-          "key": "neo-operation-room-consultation",
-          "line": 994
+          "key": "heukwol-warning-consultation",
+          "line": 364
         },
         {
-          "key": "neo-operation-room-consultation",
-          "line": 995
+          "key": "neo-email-consultation",
+          "line": 366
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 367
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 368
+        },
+        {
+          "key": "astrology_ai_prompt_generator",
+          "line": 369
+        },
+        {
+          "key": "vedic_ai_prompt_generator",
+          "line": 370
+        },
+        {
+          "key": "sukuyo_ai_prompt_generator",
+          "line": 371
+        },
+        {
+          "key": "vedic_prashna_prompt",
+          "line": 372
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 376
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 377
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 378
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 379
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 380
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 381
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 382
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 383
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 384
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 385
+        },
+        {
+          "key": "astro_monthly_transit",
+          "line": 386
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 387
+        },
+        {
+          "key": "new-year-ai-consultation",
+          "line": 388
+        },
+        {
+          "key": "love-secret-ai-consultation",
+          "line": 389
+        },
+        {
+          "key": "saju-compat-premium",
+          "line": 391
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 394
+        },
+        {
+          "key": "love-code",
+          "line": 395
+        },
+        {
+          "key": "relationship-boundary-test",
+          "line": 398
+        },
+        {
+          "key": "master-love-codex",
+          "line": 403
+        },
+        {
+          "key": "master-love-codex-compat",
+          "line": 404
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 405
+        },
+        {
+          "key": "ziwei-island-palace-consult",
+          "line": 407
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 409
+        },
+        {
+          "key": "ziwei-deep-pdf",
+          "line": 411
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 412
+        },
+        {
+          "key": "fortune-chat-consultation",
+          "line": 415
+        },
+        {
+          "key": "fusion-fortune-consultation",
+          "line": 424
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 425
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 426
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 427
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 428
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 429
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 430
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 431
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 433
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
+          "line": 434
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 437
+        },
+        {
+          "key": "fun.quantumLotto.ritualReport",
+          "line": 447
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 567
+        },
+        {
+          "key": "tetogen_deep_report",
+          "line": 568
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 571
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 572
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 573
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 574
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 575
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 578
+        },
+        {
+          "key": "physiognomy-compatibility",
+          "line": 634
+        },
+        {
+          "key": "physiognomy-pastlife-compatibility",
+          "line": 635
+        },
+        {
+          "key": "physiognomy-ogwan-mole-deep",
+          "line": 636
+        },
+        {
+          "key": "physiognomy-mayi-deep",
+          "line": 637
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 638
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 639
+        },
+        {
+          "key": "tarot-reunion-reading",
+          "line": 640
+        },
+        {
+          "key": "tarot-myeongri-three-card",
+          "line": 641
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 642
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 643
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 644
+        },
+        {
+          "key": "tarot-numerology-reading",
+          "line": 645
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 646
+        },
+        {
+          "key": "tarot-prompt-maker-standard",
+          "line": 647
+        },
+        {
+          "key": "tarot-prompt-maker-deep",
+          "line": 648
+        },
+        {
+          "key": "tarot-prompt-maker-master",
+          "line": 649
+        },
+        {
+          "key": "maya-prompt-generator",
+          "line": 650
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 651
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 652
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 653
+        },
+        {
+          "key": "neville-meditation",
+          "line": 654
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 655
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 656
+        },
+        {
+          "key": "yoga-guru-per-use",
+          "line": 657
+        },
+        {
+          "key": "fortune-tea-house-tarot-consultation",
+          "line": 659
+        },
+        {
+          "key": "fortune-tea-house-tarot-five-consultation",
+          "line": 660
+        },
+        {
+          "key": "fortune-tea-house-saju-consultation",
+          "line": 661
+        },
+        {
+          "key": "fortune-tea-house-saju-joint-consultation",
+          "line": 662
+        },
+        {
+          "key": "fortune-tea-house-saju-compatibility-consultation",
+          "line": 663
+        },
+        {
+          "key": "fortune-tea-house-sukuyo-compatibility-consultation",
+          "line": 664
+        },
+        {
+          "key": "sukuyo-symbolic-comparison",
+          "line": 665
+        },
+        {
+          "key": "sukuyo-past-life-reading",
+          "line": 666
+        },
+        {
+          "key": "sukuyo-monthly-fortune",
+          "line": 667
         },
         {
           "key": "sukuyo-compatibility-ai",
-          "line": 996
+          "line": 668
+        },
+        {
+          "key": "astrology-ai-consultation",
+          "line": 669
+        },
+        {
+          "key": "neo-operation-room-consultation",
+          "line": 670
+        },
+        {
+          "key": "heukwol-warning-consultation",
+          "line": 671
+        },
+        {
+          "key": "neo-email-consultation",
+          "line": 672
+        },
+        {
+          "key": "compat-astro-synastry",
+          "line": 673
+        },
+        {
+          "key": "compat-astro-direct-synastry",
+          "line": 674
+        },
+        {
+          "key": "compat-ziwei-compatibility",
+          "line": 675
+        },
+        {
+          "key": "compat-saju-compatibility",
+          "line": 676
+        },
+        {
+          "key": "compat-sukuyo-compatibility",
+          "line": 677
+        },
+        {
+          "key": "vedic-compatibility-per-use",
+          "line": 678
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 679
+        },
+        {
+          "key": "nakshatra-ai-consultation",
+          "line": 680
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 681
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 682
+        },
+        {
+          "key": "human-design-chart",
+          "line": 687
+        },
+        {
+          "key": "human-design-report",
+          "line": 691
+        },
+        {
+          "key": "openJuyukModal",
+          "line": 692
+        },
+        {
+          "key": "openKemetModal",
+          "line": 693
+        },
+        {
+          "key": "openGeomancyOracle",
+          "line": 694
+        },
+        {
+          "key": "turtleIChing",
+          "line": 695
+        },
+        {
+          "key": "egyptOracle",
+          "line": 696
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 697
+        },
+        {
+          "key": "geomancy",
+          "line": 698
+        },
+        {
+          "key": "stonehengeRunes",
+          "line": 699
+        },
+        {
+          "key": "stonehenge-runes-single",
+          "line": 700
+        },
+        {
+          "key": "stonehenge-runes-triad",
+          "line": 701
+        },
+        {
+          "key": "stonehenge-runes-deep",
+          "line": 702
+        },
+        {
+          "key": "stonehenge-runes-yearly",
+          "line": 703
+        },
+        {
+          "key": "stonehenge-runes-ai-prompt",
+          "line": 704
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 705
+        },
+        {
+          "key": "animal-totem-deep",
+          "line": 706
+        },
+        {
+          "key": "daily-fortune-reading",
+          "line": 707
+        },
+        {
+          "key": "fortune-prompt-hub-generate",
+          "line": 708
+        },
+        {
+          "key": "dream-prompt-generator",
+          "line": 709
+        },
+        {
+          "key": "psychotest-reading",
+          "line": 710
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 711
+        },
+        {
+          "key": "nakshatra-basic-reading",
+          "line": 712
+        },
+        {
+          "key": "destiny-bias-analyze",
+          "line": 713
+        },
+        {
+          "key": "destiny_meeting_place",
+          "line": 714
+        },
+        {
+          "key": "love-code",
+          "line": 715
+        },
+        {
+          "key": "relationship-boundary-test",
+          "line": 716
+        },
+        {
+          "key": "fun.quantumLotto.ritualReport",
+          "line": 717
+        },
+        {
+          "key": "premiumTarot",
+          "line": 718
+        },
+        {
+          "key": "palm-reading-general",
+          "line": 719
+        },
+        {
+          "key": "palm-reading-ai-consult",
+          "line": 720
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 721
+        },
+        {
+          "key": "new-year-ai-consultation",
+          "line": 722
+        },
+        {
+          "key": "vedic-ai-consultation",
+          "line": 723
+        },
+        {
+          "key": "love-secret-ai-consultation",
+          "line": 724
+        },
+        {
+          "key": "saju-compat-premium",
+          "line": 725
+        },
+        {
+          "key": "saju-compat-light",
+          "line": 727
+        },
+        {
+          "key": "master-love-codex",
+          "line": 728
+        },
+        {
+          "key": "master-love-codex-compat",
+          "line": 729
+        },
+        {
+          "key": "life-book-ai-consultation",
+          "line": 730
+        },
+        {
+          "key": "life-fortune-ai-consultation",
+          "line": 731
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 732
+        },
+        {
+          "key": "fortune-chat-consultation",
+          "line": 733
+        },
+        {
+          "key": "fusion-fortune-consultation",
+          "line": 736
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 737
+        },
+        {
+          "key": "ziwei-island-palace-consult",
+          "line": 738
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 739
+        },
+        {
+          "key": "ziwei-deep-pdf",
+          "line": 740
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 741
+        },
+        {
+          "key": "astrology_ai_prompt_generator",
+          "line": 742
+        },
+        {
+          "key": "vedic_ai_prompt_generator",
+          "line": 743
+        },
+        {
+          "key": "sukuyo_ai_prompt_generator",
+          "line": 744
+        },
+        {
+          "key": "vedic_prashna_prompt",
+          "line": 745
+        },
+        {
+          "key": "astro_monthly_transit",
+          "line": 746
+        },
+        {
+          "key": "premium-sukuyo-compat-extra",
+          "line": 747
+        },
+        {
+          "key": "destiny-compass-crossroads",
+          "line": 748
+        },
+        {
+          "key": "destiny-compass-life-voyage",
+          "line": 749
+        },
+        {
+          "key": "destiny-compass-future-sim",
+          "line": 750
+        },
+        {
+          "key": "destiny-compass-deep-report",
+          "line": 752
+        },
+        {
+          "key": "pet-saju-ai-consultation",
+          "line": 753
+        },
+        {
+          "key": "pet-compatibility-ai",
+          "line": 754
+        },
+        {
+          "key": "concept-nine-charm",
+          "line": 755
+        },
+        {
+          "key": "concept-money-bowl",
+          "line": 756
+        },
+        {
+          "key": "concept-marriage-secret",
+          "line": 757
+        },
+        {
+          "key": "concept-reunion-reading",
+          "line": 758
+        },
+        {
+          "key": "concept-egypt-oracle",
+          "line": 759
+        },
+        {
+          "key": "profile-card-manage",
+          "line": 760
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 768
+        },
+        {
+          "key": "animal-destiny-unlock",
+          "line": 772
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 773
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 776
+        },
+        {
+          "key": "rpt_specialCharmCard",
+          "line": 777
+        },
+        {
+          "key": "rpt_quantumCard",
+          "line": 778
+        },
+        {
+          "key": "rpt_healthReportCard",
+          "line": 779
+        },
+        {
+          "key": "rpt_skillTreeCard",
+          "line": 780
+        },
+        {
+          "key": "rpt_energyCoordCard",
+          "line": 781
+        },
+        {
+          "key": "rpt_villainCard",
+          "line": 782
+        },
+        {
+          "key": "rpt_secretHouseEntryCard",
+          "line": 783
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 784
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 785
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 786
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 787
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 788
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 789
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 790
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 791
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 792
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 794
+        },
+        {
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 795
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 796
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 797
         },
         {
           "key": "sukuyo-extreme-t-relationship",
+          "line": 802
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 803
+        },
+        {
+          "key": "rpt_specialCharmCard",
+          "line": 827
+        },
+        {
+          "key": "rpt_quantumCard",
+          "line": 828
+        },
+        {
+          "key": "rpt_healthReportCard",
+          "line": 829
+        },
+        {
+          "key": "rpt_skillTreeCard",
+          "line": 830
+        },
+        {
+          "key": "rpt_energyCoordCard",
+          "line": 831
+        },
+        {
+          "key": "rpt_villainCard",
+          "line": 832
+        },
+        {
+          "key": "rpt_secretHouseEntryCard",
+          "line": 833
+        },
+        {
+          "key": "ziwei_decade_luck",
+          "line": 834
+        },
+        {
+          "key": "ziwei_love_deep",
+          "line": 835
+        },
+        {
+          "key": "ziwei_twelve_palaces",
+          "line": 836
+        },
+        {
+          "key": "ziwei_symbolic_layer",
+          "line": 837
+        },
+        {
+          "key": "ziwei_life_yearly_flow",
+          "line": 838
+        },
+        {
+          "key": "ziwei-island-deep-report",
+          "line": 839
+        },
+        {
+          "key": "sukyo_yearly_fortune_unlock",
+          "line": 840
+        },
+        {
+          "key": "sukuyo-relationship-encyclopedia",
+          "line": 841
+        },
+        {
+          "key": "sukuyo-nature-deep-dive",
+          "line": 842
+        },
+        {
+          "key": "sukuyo-extreme-t-relationship",
+          "line": 843
+        },
+        {
+          "key": "vedic_basic_reading",
+          "line": 846
+        },
+        {
+          "key": "astro_career_talent_deep",
+          "line": 847
+        },
+        {
+          "key": "astro_talent_attraction_deep",
+          "line": 848
+        },
+        {
+          "key": "astro_relationship_deep",
+          "line": 849
+        },
+        {
+          "key": "astro_growth_shadow_deep",
+          "line": 850
+        },
+        {
+          "key": "astro_basic_deep_pack",
+          "line": 851
+        },
+        {
+          "key": "astro_stellar_career_room",
+          "line": 852
+        },
+        {
+          "key": "astro_stellar_talent_room",
+          "line": 853
+        },
+        {
+          "key": "astro_stellar_relationship_room",
+          "line": 854
+        },
+        {
+          "key": "astro_stellar_growth_room",
+          "line": 855
+        },
+        {
+          "key": "astro_yearly_transit",
+          "line": 856
+        },
+        {
+          "key": "animal-destiny-unlock",
+          "line": 857
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 858
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 859
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 860
+        },
+        {
+          "key": "tetogen_deep_report",
+          "line": 872
+        },
+        {
+          "key": "saju_ai_question_prompt",
+          "line": 943
+        },
+        {
+          "key": "openJuyukModal",
+          "line": 944
+        },
+        {
+          "key": "openKemetModal",
+          "line": 945
+        },
+        {
+          "key": "openGeomancyOracle",
+          "line": 946
+        },
+        {
+          "key": "turtleIChing",
+          "line": 947
+        },
+        {
+          "key": "egyptOracle",
+          "line": 948
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 949
+        },
+        {
+          "key": "egyptian_oracle_ai_prompt",
+          "line": 950
+        },
+        {
+          "key": "stonehengeRunes",
+          "line": 951
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 952
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 953
+        },
+        {
+          "key": "saju-guardian-unlock",
+          "line": 954
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 955
+        },
+        {
+          "key": "tarot-reunion-reading",
+          "line": 956
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 957
+        },
+        {
+          "key": "tarot-myeongri-three-card",
+          "line": 958
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 959
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 960
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 961
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 962
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 972
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 973
+        },
+        {
+          "key": "tarot-crystal-soul-reading",
+          "line": 974
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 975
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 976
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 977
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 978
+        },
+        {
+          "key": "neville-meditation",
+          "line": 979
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 980
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 981
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 982
+        },
+        {
+          "key": "yoga-guru-per-use",
+          "line": 983
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 984
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 985
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 986
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 987
+        },
+        {
+          "key": "premium-sibyl-dominator",
+          "line": 988
+        },
+        {
+          "key": "ziwei-ai-consultation",
+          "line": 989
+        },
+        {
+          "key": "ziwei_ai_prompt_generator",
+          "line": 990
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 991
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 992
+        },
+        {
+          "key": "karma-destiny-ai-consultation",
+          "line": 993
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 994
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 995
+        },
+        {
+          "key": "premium-fpti-report",
+          "line": 996
+        },
+        {
+          "key": "tetogen_deep_report",
           "line": 997
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "tetogen_deep_report",
           "line": 998
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "tetogen_deep_report",
           "line": 999
         },
         {
-          "key": "vedic-ai-consultation",
+          "key": "astrology-ai-consultation",
           "line": 1000
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "neo-operation-room-consultation",
           "line": 1001
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "neo-operation-room-consultation",
           "line": 1002
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "neo-operation-room-consultation",
           "line": 1003
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "sukuyo-compatibility-ai",
           "line": 1004
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "sukuyo-extreme-t-relationship",
           "line": 1005
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 1006
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 1007
         },
         {
-          "key": "premium-naming-prompt",
+          "key": "vedic-ai-consultation",
           "line": 1008
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1009
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1010
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1011
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1012
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1013
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1014
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1015
+        },
+        {
+          "key": "premium-naming-prompt",
+          "line": 1016
         }
       ],
       "apiPaths": []
@@ -70444,7 +70950,7 @@
     },
     {
       "file": "worker/lib/paid-narrative-intent.js",
-      "sha256": "0cdc923e26281c287b14c377b2dafb76c099acc50670118d1833b1a49fb8b307",
+      "sha256": "cc633a9cebcd18af9dcb67a48b1e70d2715b1b729557c2d02cc45f4a53f36cf2",
       "route": null,
       "frontendType": null,
       "features": [
@@ -71104,7 +71610,7 @@
     },
     {
       "file": "worker/lib/review-product-catalog.js",
-      "sha256": "b7d69d8716ee33add9bd97ba83463ca30b163067d1aeaa512b5133e6eba2a903",
+      "sha256": "9afce147a11c5a33a79ce552f436621a33ac4b3eb9c082adf9dad32719cb9e63",
       "route": null,
       "frontendType": null,
       "features": [
@@ -71689,20 +72195,36 @@
           "line": 440
         },
         {
-          "key": "yeongnyangi-one-question-core",
+          "key": "concept-money-bowl",
+          "line": 441
+        },
+        {
+          "key": "concept-marriage-secret",
+          "line": 442
+        },
+        {
+          "key": "concept-reunion-reading",
+          "line": 443
+        },
+        {
+          "key": "concept-egypt-oracle",
           "line": 444
         },
         {
+          "key": "yeongnyangi-one-question-core",
+          "line": 448
+        },
+        {
           "key": "yeongnyangi-one-question-flow",
-          "line": 445
+          "line": 449
         },
         {
           "key": "yeongnyangi-one-question-deep",
-          "line": 446
+          "line": 450
         },
         {
           "key": "profile-card-manage",
-          "line": 448
+          "line": 452
         }
       ],
       "apiPaths": []
@@ -73135,7 +73657,7 @@
     },
     {
       "file": "worker/payments/consultation-products.js",
-      "sha256": "338232ba2dc2f1e6a6307973b2ec61a185965b9e7b80a803c2f06cb5b410ec2f",
+      "sha256": "94860468f143d399d45c808707747fc6d4925b1f66ad55b6d0e7c15d286b027a",
       "route": null,
       "frontendType": null,
       "features": [
@@ -73292,36 +73814,52 @@
           "line": 30
         },
         {
-          "key": "animal-totem-basic",
+          "key": "concept-money-bowl",
           "line": 31
         },
         {
-          "key": "animal-totem-deep",
+          "key": "concept-marriage-secret",
           "line": 32
         },
         {
-          "key": "dream-psycho-analysis",
+          "key": "concept-reunion-reading",
           "line": 33
         },
         {
+          "key": "concept-egypt-oracle",
+          "line": 34
+        },
+        {
+          "key": "animal-totem-basic",
+          "line": 35
+        },
+        {
+          "key": "animal-totem-deep",
+          "line": 36
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 37
+        },
+        {
           "key": "yoga-guru-per-use",
-          "line": 39
+          "line": 43
         },
         {
           "key": "fortune-chat-consultation",
-          "line": 40
+          "line": 44
         },
         {
           "key": "openGeomancyOracle",
-          "line": 42
+          "line": 46
         },
         {
           "key": "geomancy",
-          "line": 42
+          "line": 46
         },
         {
           "key": "neo-education-career",
-          "line": 48
+          "line": 52
         }
       ],
       "apiPaths": []
@@ -73871,7 +74409,7 @@
     },
     {
       "file": "worker/routes/auth.js",
-      "sha256": "fffbbab9751b8ed1f6df2237ab5072db2743b8a1f22a5c57367a6537e6a6a1d2",
+      "sha256": "cccf4c0c64735db5ce3b2a8c65e4505db15ddaefdea59f813fea21c2334d90b5",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -74095,7 +74633,7 @@
     },
     {
       "file": "worker/routes/concept-consult.js",
-      "sha256": "b8f7d81b7744986de6f75a6929d48eeb0aa64b4eff08262ade4656a314829037",
+      "sha256": "50e9d30615d4717a4c86a37d3f749adbabbd39b83413229b919d1aee519c484e",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -74393,7 +74931,7 @@
     },
     {
       "file": "worker/routes/heukwol.js",
-      "sha256": "73a8e87ce926f5cbd1b8d56f7cbf149ff325a0f11160daf0a52035f778de8235",
+      "sha256": "0a30f2092b84825b779d329f2674ebc4d88ecad7d0ce3189dbe6e764bbdb16b9",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -74787,7 +75325,7 @@
     },
     {
       "file": "worker/routes/paid-narrative-retry.js",
-      "sha256": "62c5403f4bc831756f285278ac3c83c519e7ed8a449a3c693cd8ad0bf7d42bdc",
+      "sha256": "0ae8f0545e3bbbb26a34b6265f6a01081f9637298feb307da1373c721d3a0f7f",
       "route": null,
       "frontendType": null,
       "features": [
@@ -74860,20 +75398,36 @@
           "line": 32
         },
         {
+          "key": "concept-money-bowl",
+          "line": 33
+        },
+        {
+          "key": "concept-marriage-secret",
+          "line": 33
+        },
+        {
+          "key": "concept-reunion-reading",
+          "line": 33
+        },
+        {
+          "key": "concept-egypt-oracle",
+          "line": 33
+        },
+        {
           "key": "astrology_ai_prompt_generator",
-          "line": 35
+          "line": 36
         },
         {
           "key": "ziwei_ai_prompt_generator",
-          "line": 35
+          "line": 36
         },
         {
           "key": "sukuyo_ai_prompt_generator",
-          "line": 35
+          "line": 36
         },
         {
           "key": "vedic_ai_prompt_generator",
-          "line": 35
+          "line": 36
         }
       ],
       "apiPaths": []
@@ -76530,7 +77084,7 @@
     },
     {
       "file": "worker/wrangler.staging.toml",
-      "sha256": "ac26712a5fd1f2496f7b5585bd0ec9457f5a0b55bbc244aff632ca3c321d0b9a",
+      "sha256": "57765583608c1e4fd83d5db18f625ed9adbbd7b151de2af35b8bb41b56308705",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -76586,7 +77140,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/ask/judgement-rules.ts",
-      "sha256": "2b5b2a80cb37864243679ebdd5d121613a898cea3ec41708e829de4070be5657",
+      "sha256": "6c2528fc5a3f9daac75ad54f7e1b537c0e69413f19345344158dd5356e18ab5b",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -76642,7 +77196,7 @@
     },
     {
       "file": "worker/yeongnyangi/fortune/book-contracts.ts",
-      "sha256": "f72d9adcd6cc0243741c2e0743a4fb3dbcce99506165a0b7bf7f8ab346ef9fdd",
+      "sha256": "cc85e1092aab08946c50520f13a46fd44d2a641c79b78724134e02cbb51dc7b1",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77258,7 +77812,7 @@
     },
     {
       "file": "worker/yeongnyangi/repository.js",
-      "sha256": "cf7b1526e401583deb8645db8f2ee5842f46d93066b9a4157de5d92660194e10",
+      "sha256": "4e76c4e11b3b8b8a1ad537f8ab3fc81c5fb320bdfe6da94de86adb6d9b669a13",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -77282,7 +77836,7 @@
     },
     {
       "file": "worker/yeongnyangi/service.ts",
-      "sha256": "1e566e26ca87fd3d8f0f893b61204f8254482fb6a419014e85ffac88759e06a1",
+      "sha256": "e5f33448bffb61e88fb14826afdf018481a3110483ff3add10285147a88c0a5a",
       "route": null,
       "frontendType": null,
       "features": [],

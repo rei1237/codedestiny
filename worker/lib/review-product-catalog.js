@@ -438,6 +438,10 @@ export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   YEONI_BEAUTY_PRODUCT.key,
   // 컨셉 상담 첫 상품(홀림 사주). 플래그 CONCEPT_CONSULT_V1 OFF 이고 상품 화면이 아직 없어 후기 수집과 연결하지 않는다. 화면을 열 때 리뷰 상품으로 옮긴다.
   "concept-nine-charm",
+  "concept-money-bowl",
+  "concept-marriage-secret",
+  "concept-reunion-reading",
+  "concept-egypt-oracle",
   // 레거시 호환 전용 — Fortune Planner가 이 키를 읽거나 과금하지 않는다(paid-feature-registry.js 주석).
   "sajuDiary",
   // 한 질문 상담 세 등급. 판매를 열기 전이라 후기 작성·공개 후기와 연결하지 않는다.

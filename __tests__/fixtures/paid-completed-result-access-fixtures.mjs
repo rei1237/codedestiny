@@ -31,7 +31,7 @@ export const PAID_COMPLETED_RESULT_ACCESS_FIXTURES = Object.freeze([
   { products: ["tarot-love-relationship"], file: "worker/lib/love-tarot-delivery.js", marker: "runPaidNarrativeDelivery" },
   { products: ["tarot-mindscan"], file: "worker/lib/mindscan-delivery.js", marker: "runPaidNarrativeDelivery" },
   { products: ["tarot-prompt-maker", "tarot-prompt-maker-standard", "tarot-prompt-maker-deep", "tarot-prompt-maker-master"], file: "worker/lib/tarot-oracle-delivery.js", marker: "runPaidNarrativeDelivery" },
-  { products: ["concept-nine-charm"], file: "worker/routes/concept-consult.js", marker: "runPaidNarrativeDelivery" },
+  { products: ["concept-nine-charm", "concept-money-bowl", "concept-marriage-secret", "concept-reunion-reading", "concept-egypt-oracle"], file: "worker/routes/concept-consult.js", marker: "runPaidNarrativeDelivery" },
   { products: ["palm-reading-general"], file: "worker/lib/palm-result-delivery.js", marker: "isPaidResultRevoked" },
 ]);
 

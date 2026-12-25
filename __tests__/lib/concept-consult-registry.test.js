@@ -54,8 +54,8 @@ test('등록소는 잘못된 정의와 겹치는 상품 id 에 던진다', () =>
   expect(() => buildConceptRegistry([product()], options)).not.toThrow();
 });
 
-test('등록 상품은 홀림 사주 하나이고 플래그 기본값은 꺼짐이다', () => {
-  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm']);
+test('등록 상품은 1차 다섯 종이고 플래그 기본값은 꺼짐이다', () => {
+  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'egypt-oracle']);
   expect(getConceptProduct('nine-charm')).toMatchObject({ master: 'hanbi', brand: 'ggulggul', tier: 'basic' });
   expect(getConceptProduct('test-saju')).toBeFalsy();
   expect(isConceptConsultEnabled({})).toBe(false);
