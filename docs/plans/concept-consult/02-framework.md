@@ -372,7 +372,7 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 | 재회 판독 | `products/reunion-reading.mjs` | 사주 + 숙요 | 내 생일 + 상대 생일 | `reunion-verdict`, `contact-windows` |
 | 이집트 신탁 | `products/egypt-oracle.mjs` | 이집트 열두 신 덱 | 내 생일 + 고민 한 줄 + 카드 세 장 | `oracle-verdict` |
 
-- 등록소(`lib/concept-consult/registry.mjs`)의 `CONCEPT_PRODUCT_LIST` 는 홀림 사주 하나 그대로다. 네 정의는 파일로만 있고 서비스 주소·결제·보관함 어디에도 나오지 않는다.
+- (2026-12-25 정정: 아래 15.8 에서 네 상품을 등록했다. 이 줄은 12-24 시점 기록이다.) 등록소(`lib/concept-consult/registry.mjs`)의 `CONCEPT_PRODUCT_LIST` 는 홀림 사주 하나 그대로다. 네 정의는 파일로만 있고 서비스 주소·결제·보관함 어디에도 나오지 않는다.
 - 근거 조립은 `worker/lib/concept-consult/evidence/index.js` 가 정의의 `engines` 를 보고 엔진별 추출기를 부른다. 입력은 `worker/routes/concept-consult.js` 의 `conceptInput` 이 정의의 `inputs` 에 맞춰 받는다: 성별은 명식을 세우는 엔진(사주·자미두수)만, 태어난 시간은 자미두수만 필수다. 상대는 생년월일과 양력·음력만 받는다.
 - 고민 글은 결제 전에 안전 기준(`lib/fortune/toss-consultation-safety.mjs` + 서버 위기 신호 판정)으로 걸러 안내만 돌려준다. 화면도 같은 기준으로 먼저 막는다.
 - 화면은 같은 `app/consultations/[slug]/_concept/ConceptProductScreen.tsx` 하나다. 정의가 요구할 때만 상대 생일·고민·카드 뽑기(`EgyptCardDraw.tsx`) 입력이 보인다. 결제 전 등록·생성 요청·결제 복귀·로그인 초안이 모두 같은 입력 묶음(`ConceptInput`)을 쓴다.
@@ -385,3 +385,20 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 개발 확인 화면: `/dev/concept-nine-charm/?product=<id>&view=product|loading|done|error`(mock, noindex). 등록 전이라 금액 자리에는 "가격 확인 필요"가 보인다.
 
 규칙 표(유형 판정 문턱·시기 조건·덱의 기울기 배분·달별 수호신 배정)는 전부 명리·콘텐츠 검수 전 초안이다. 실측하지 못한 것: 실 LLM 출력, 로그인 상태의 결제 흐름, 음력·윤달 명식의 대운.
+
+### 15.8 1차 나머지 4종 결제 등록 (2026-12-25, 판매 플래그 OFF)
+
+사용자 승인(2026-12-25 "전부 추천안으로 진행해")에 따라 네 상품을 등록했다. 운영에서는 판매 플래그 `CONCEPT_CONSULT_V1` 과 화면 스위치가 꺼져 있어 보이지도 팔리지도 않는다. 스테이징은 둘 다 켜져 있어 다음 스테이징 배포 때 네 상품이 보인다.
+
+| 키 | 화면 이름 | 값 | 단계 | 분류 |
+|---|---|---|---|---|
+| `concept-money-bowl` | 돈그릇 | 14,900원 | deep | money-work |
+| `concept-reunion-reading` | 재회 판독 | 14,900원 | deep | love |
+| `concept-marriage-secret` | 결혼 비책 | 19,900원 | fine | love |
+| `concept-egypt-oracle` | 열두 신의 신탁 | 9,900원 | basic | tarot |
+
+- 유료 이집트 상품의 화면 이름은 기존 무료 "이집트 신탁 · 케멧 오라클"과 겹치지 않게 "열두 신의 신탁"으로 바꿨다(en "Oracle of the Twelve Gods", ja "十二神の神託", zh-CN "十二神的神谕", zh-TW "十二神的神諭"). 상품 id `egypt-oracle` 과 주소는 그대로다. 상표 조회는 하지 않았다.
+- 열두 신은 기존 케메트 기준 그대로다. 결혼 비책은 연애 비책과 나란히 판다. 기존 케메트 신탁은 건드리지 않았다.
+- 등록 지점: `worker/lib/paid-feature-registry.js`(가격 행·목록), `worker/payments/consultation-products.js`, `worker/routes/paid-narrative-retry.js`, `worker/lib/review-product-catalog.js`(후기 비연결), `lib/records/reading-registry.js`·`service-registry.js`(보관함), `lib/concept-consult/registry.mjs`·`catalog.mjs`, `config/consultation-voice-manifest.json`(pending), `docs/payments/payment-p0-inventory.*`(재생성).
+- 남은 일: 돈그릇 "빈 그릇" 유형의 화면 이름 미정, 규칙 표는 명리 검수 전 초안, 실 LLM 출력 미확인, 프롬프트 랩 미연결, voice-manifest 는 pending.
+- 되돌리기: 이 등록 커밋을 `git revert` 하면 네 상품이 등록소·가격 표에서 빠진다(정의·근거·화면 코드는 남는다).
