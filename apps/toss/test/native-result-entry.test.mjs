@@ -23,11 +23,16 @@ test('Toss never opens or exposes an unpaid pending result; web keeps its existi
 
 test('Toss result discovery exposes only a verified response and clears a denied one',async()=>{
  const effect=find(tree,n=>ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]?.getText(tree).includes('const requestedAttempt'))?.arguments[0];assert.ok(effect);
- let checking=true,resultUrl='old',message='old',requested='',reply={response:{ok:false,status:403},payload:{ok:true,sessionId:'forged'}};
- const ctx=vm.createContext({paymentSurface:'toss',window:{location:{search:'?attemptId=owned'}},URLSearchParams,encodeURIComponent,captureDeliveryScope:()=>()=>true,startLockRef:{current:false},pendingGenerationRef:{current:{}},getJson:async endpoint=>{requested=endpoint;return reply;},setCheckingHistory:x=>{checking=x;},setResultUrl:x=>{resultUrl=x;},setResultOpenMessage:x=>{message=x;},buildResultUrl:({sessionId})=>'/result?sessionId='+sessionId});
+ let checking=true,resultUrl='old',message='old',requested='',resumeOffer=false,reply={response:{ok:false,status:403},payload:{ok:true,sessionId:'forged'}};
+ const ctx=vm.createContext({paymentSurface:'toss',window:{location:{search:'?attemptId=owned'}},URLSearchParams,encodeURIComponent,captureDeliveryScope:()=>()=>true,startLockRef:{current:false},freshStartRef:{current:false},pendingGenerationRef:{current:{}},setResumeOffer:x=>{resumeOffer=x;},getJson:async endpoint=>{requested=endpoint;return reply;},setCheckingHistory:x=>{checking=x;},setResultUrl:x=>{resultUrl=x;},setResultOpenMessage:x=>{message=x;},buildResultUrl:({sessionId})=>'/result?sessionId='+sessionId});
  const invoke=vm.runInContext(ts.transpile('('+effect.getText(tree)+')',{target:ts.ScriptTarget.ES2022}),ctx);
  let cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(requested,'/api/love-secret-ai/result?attemptId=owned');assert.equal(resultUrl,'');assert.equal(message,'');assert.ok(ctx.pendingGenerationRef.current);cleanup();
- reply={response:{ok:true,status:200},payload:{ok:true,sessionId:'verified',status:'completed'}};checking=true;cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(resultUrl,'/result?sessionId=verified');cleanup();
+ reply={response:{ok:true,status:200},payload:{ok:true,sessionId:'verified',status:'completed'}};checking=true;cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(resultUrl,'/result?sessionId=verified');assert.equal(resumeOffer,false);cleanup();
+ // A verified unfinished result is recoverable, but an explicit fresh start must not capture it.
+ reply={response:{ok:true,status:200},payload:{ok:true,sessionId:'unfinished',requestId:'paid-key',status:'partial'}};
+ checking=true;cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(resultUrl,'/result?sessionId=unfinished');assert.equal(resumeOffer,true);assert.equal(ctx.pendingGenerationRef.current.payload.resumeSessionId,'unfinished');assert.equal(ctx.pendingGenerationRef.current.key,'paid-key');cleanup();
+ ctx.freshStartRef.current=true;ctx.pendingGenerationRef.current=null;resumeOffer=false;
+ checking=true;cleanup=invoke();await flush();assert.equal(checking,false);assert.equal(resultUrl,'/result?sessionId=unfinished');assert.equal(resumeOffer,false);assert.equal(ctx.pendingGenerationRef.current,null);cleanup();
 });
 
 test('a result-opening link stays inside Toss while web retains a new tab',()=>{
