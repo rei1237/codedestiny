@@ -165,7 +165,7 @@
 |---|---|---|
 | `KAKAO_MEMO_SEND` | 개발자 콘솔 동의항목에 `talk_message` 를 선택 동의로 추가 | 결과 화면의 "카카오톡으로 받기" |
 | `KAKAO_CHATBOT_SKILL` | 관리자센터 챗봇에 스킬 서버 등록 | `POST /api/kakao-delivery/skill`, `/channel/open/` |
-| `KAKAO_COMPLETION_NOTICE` | 알림톡 발신 프로필·승인 템플릿·발송 대행 계약, 발송 어댑터 구현 | `POST /api/kakao-delivery/completion-notice` |
+| `KAKAO_COMPLETION_NOTICE` | 알림톡 발신 프로필·승인 템플릿·솔라피 키, 개인정보처리방침 개정([순서](kakao-completion-alimtalk.md)) | 보관함 진행 중 행의 "완성되면 카카오톡 알림 받기", `POST /api/kakao-delivery/completion-notice`, 크론 발송 |
 
 챗봇 스킬 등록 값
 - URL: `<운영 API 주소>/api/kakao-delivery/skill`. API 주소는 채널 웹훅에 등록해 둔 호스트와 같다.
@@ -185,8 +185,4 @@
 - 20:55~08:00 에는 광고성 메시지를 보내지 않는다. 그 시간에 밀린 발송을 다른 경로로 대신 보내지 않는다.
 - 친구 전용 혜택·할인은 걸지 않는다. 친구 추가 제안은 상담을 읽은 직후 화면 안에서 한 번만 하고, 팝업이나 자동 앱 전환은 쓰지 않는다.
 
-완료 알림톡 템플릿안(승인 신청용, 주문당 1회)
-
-> [꿀꿀 운세] 신청하신 상담이 준비됐어요. 아래 버튼에서 로그인한 뒤 확인해 주세요.
-
-버튼 `상담 보러 가기` → `https://code-destiny.com/records/`. 질문·결과·주문번호·이름은 넣지 않는다. 발송 연결 지점은 완료 메일 경로(`worker/lib/ggul-delivery-notifications.js` `runGgulDeliveryNotifications`, `worker/yeongnyangi/completion-mail.js`) 바로 뒤이며, 발송 어댑터가 생기면 `dispatchCompletionNotice` 를 그 자리에 건다. 지금은 걸려 있지 않다. 이메일 완료 안내는 그대로 간다.
+완료 알림톡(주문당 1회)은 어댑터·크론·신청 화면까지 구현돼 있고 스위치와 템플릿 번호만 비어 있다. 템플릿 본문·등록 값·무료/유료 단계·켜는 순서·개인정보처리방침 추가안은 [kakao-completion-alimtalk](kakao-completion-alimtalk.md) 이 정본이다. 이메일 완료 안내는 그대로 간다.

@@ -196,7 +196,7 @@ test('같은 requestId 로 두 번 요청해도 한 번만 생성한다', async 
 
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
   products = registered;
-  expect(products.map((item) => item.id)).toEqual(['nine-charm']);
+  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'egypt-oracle']);
   const featureKey = 'concept-nine-charm';
   const body = original();
 

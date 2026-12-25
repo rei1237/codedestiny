@@ -314,7 +314,7 @@ export default function HeukwolClient(){
    <a href="/ggulggul/" suppressHydrationWarning data-cd-copy="guide.heukwol.home">꿀꿀 운세 홈</a>
    <a href="/records/" suppressHydrationWarning data-cd-copy="guide.heukwol.archive">내 보관함</a>
   </nav>
-  {state?.report?<><HeukwolResult report={state.report} isCurrent={validOwner}/><ResultNextSteps catalogId="year-caution"/></>:<>
+  {state?.report?<><HeukwolResult report={state.report} isCurrent={validOwner}/><div className={styles.nextSteps}><ResultNextSteps catalogId="year-caution"/></div></>:<>
    {!showForm&&<FateWarningEpisode priceLabel={priceLabel} />}
    <section id="heukwol-profile" tabIndex={-1} className={styles.form}>
     {showForm&&<h1 suppressHydrationWarning data-cd-copy="guide.heukwol.title">흑월의 경고</h1>}

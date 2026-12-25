@@ -798,18 +798,18 @@
     "ms": "Seo Hanbi is writing your nine chapters"
   },
   "concept.egyptOracle.name": {
-    "ko": "이집트 신탁",
-    "en": "Egyptian Oracle",
-    "ja": "エジプトの神託",
-    "zh-CN": "埃及神谕",
-    "zh-TW": "埃及神諭",
-    "vi": "Egyptian Oracle",
-    "hi": "Egyptian Oracle",
-    "es": "Egyptian Oracle",
-    "fr": "Egyptian Oracle",
-    "de": "Egyptian Oracle",
-    "nl": "Egyptian Oracle",
-    "ms": "Egyptian Oracle"
+    "ko": "열두 신의 신탁",
+    "en": "Oracle of the Twelve Gods",
+    "ja": "十二神の神託",
+    "zh-CN": "十二神的神谕",
+    "zh-TW": "十二神的神諭",
+    "vi": "Oracle of the Twelve Gods",
+    "hi": "Oracle of the Twelve Gods",
+    "es": "Oracle of the Twelve Gods",
+    "fr": "Oracle of the Twelve Gods",
+    "de": "Oracle of the Twelve Gods",
+    "nl": "Oracle of the Twelve Gods",
+    "ms": "Oracle of the Twelve Gods"
   },
   "concept.egyptOracle.question": {
     "ko": "지금 이 선택, 해도 되는가?",
@@ -924,18 +924,18 @@
     "ms": "Three things to do starting today"
   },
   "concept.egyptOracle.seo.title": {
-    "ko": "이집트 신탁 — 지금 이 선택, 해도 될까",
-    "en": "Egyptian Oracle — should you go ahead with this choice",
-    "ja": "エジプトの神託 — いまこの選択、進んでもいいのか",
-    "zh-CN": "埃及神谕 — 眼前这个选择，可以去做吗",
-    "zh-TW": "埃及神諭 — 眼前這個選擇，可以去做嗎",
-    "vi": "Egyptian Oracle — should you go ahead with this choice",
-    "hi": "Egyptian Oracle — should you go ahead with this choice",
-    "es": "Egyptian Oracle — should you go ahead with this choice",
-    "fr": "Egyptian Oracle — should you go ahead with this choice",
-    "de": "Egyptian Oracle — should you go ahead with this choice",
-    "nl": "Egyptian Oracle — should you go ahead with this choice",
-    "ms": "Egyptian Oracle — should you go ahead with this choice"
+    "ko": "열두 신의 신탁 — 지금 이 선택, 해도 될까",
+    "en": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "ja": "十二神の神託 — いまこの選択、進んでもいいのか",
+    "zh-CN": "十二神的神谕 — 眼前这个选择，可以去做吗",
+    "zh-TW": "十二神的神諭 — 眼前這個選擇，可以去做嗎",
+    "vi": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "hi": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "es": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "fr": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "de": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "nl": "Oracle of the Twelve Gods — should you go ahead with this choice",
+    "ms": "Oracle of the Twelve Gods — should you go ahead with this choice"
   },
   "concept.egyptOracle.seo.description": {
     "ko": "고민을 적고 이집트 신의 카드 세 장을 직접 뽑으면, 지나온 무게·지금의 저울·앞의 문을 차례로 읽고 간다·조건을 채우고 간다·지금은 멈춘다 가운데 답을 말해 주는 여섯 장 상담. 연이가 풀어 드려요.",
@@ -952,18 +952,18 @@
     "ms": "Write down what is on your mind and draw three cards of the Egyptian gods yourself. This six-chapter reading takes the weight behind you, the scale now, and the door ahead in turn, then gives one answer: go, go once the conditions are met, or stop for now. Read by Yeoni."
   },
   "concept.egyptOracle.diff": {
-    "ko": "케멧 오라클은 카드마다 준비된 풀이를 보여 주고, 이집트 신탁은 연이가 당신이 적은 고민에 맞춰 여섯 장으로 풀어 답을 하나로 말해 드려요.",
-    "en": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "ja": "ケメットの神託はカードごとに用意された読みをお見せし、エジプトの神託はヨニがあなたの書いた悩みに合わせて六章で読み解き、答えを一つお伝えします。",
-    "zh-CN": "凯麦特神谕展示的是每张牌事先备好的解读，埃及神谕则由 Yeoni 结合你写下的烦恼，用六章为你解读，并给出一个答案。",
-    "zh-TW": "凱麥特神諭展示的是每張牌事先備好的解讀，埃及神諭則由 Yeoni 結合你寫下的煩惱，用六章為你解讀，並給出一個答案。",
-    "vi": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "hi": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "es": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "fr": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "de": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "nl": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
-    "ms": "The Kemet Oracle shows the reading prepared for each card; in Egyptian Oracle, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer."
+    "ko": "케멧 오라클은 카드마다 준비된 풀이를 보여 주고, 열두 신의 신탁은 연이가 당신이 적은 고민에 맞춰 여섯 장으로 풀어 답을 하나로 말해 드려요.",
+    "en": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "ja": "ケメットの神託はカードごとに用意された読みをお見せし、十二神の神託はヨニがあなたの書いた悩みに合わせて六章で読み解き、答えを一つお伝えします。",
+    "zh-CN": "凯麦特神谕展示的是每张牌事先备好的解读，十二神的神谕则由 Yeoni 结合你写下的烦恼，用六章为你解读，并给出一个答案。",
+    "zh-TW": "凱麥特神諭展示的是每張牌事先備好的解讀，十二神的神諭則由 Yeoni 結合你寫下的煩惱，用六章為你解讀，並給出一個答案。",
+    "vi": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "hi": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "es": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "fr": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "de": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "nl": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer.",
+    "ms": "The Kemet Oracle shows the reading prepared for each card; in Oracle of the Twelve Gods, Yeoni reads your cards against the question you wrote, over six chapters, and gives you one answer."
   },
   "concept.egyptOracle.relatedTitle": {
     "ko": "말과 행동 사이 타로",
