@@ -159,21 +159,28 @@ test('로그인 후 같은 탭에서 원래 결과를 복구하고 인증 링크
   assert.equal(window.sessionStorage.length, 0);
 });
 
-test('완료 알림 신청은 서버가 준비됐을 때만 보이고, 주문 키만 보내며 번호가 없으면 이유를 알린다', async t => {
-  const { render, calls, fixture } = setup(t, '');
+test('완료 알림 신청은 서버가 준비됐을 때만 보이고, 주문 키만 보낸 뒤 카카오 동의 화면으로 넘어간다', async t => {
+  const { render, calls, jumps, fixture } = setup(t, '');
   const availability = { owner: 'owner', memo: true, kakaoLinked: true, completionNotice: false };
   await render('Notice', { source: 'tea', id: 'wait', availability });
   assert.equal(document.querySelector('button'), null);
   await render('Notice', { source: 'tea', id: 'wait', availability: { ...availability, completionNotice: true } });
   await act(async () => document.querySelector('section button').click());
-  assert.match(document.querySelector('section div').textContent, /휴대폰 번호로 카카오 알림톡을 한 번/);
-  assert.match(document.querySelector('section div').textContent, /문자로 대신 보내지 않아요/);
-  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: false, status: 409, json: async () => ({ ok: false, code: 'NO_PHONE' }) });
+  const text = document.querySelector('section div').textContent;
+  assert.match(text, /‘나와의 채팅’으로 알림을 한 번/);
+  assert.match(text, /보낸 뒤 바로 지워요/);
+  assert.doesNotMatch(text, /알림톡|솔라피|휴대폰/);
+  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: false, status: 409, json: async () => ({ ok: false, code: 'ALREADY_REQUESTED' }) });
   await act(async () => document.querySelector('section div button').click());
   assert.deepEqual([calls[0][0], JSON.parse(calls[0][1].body)], ['/api/kakao-delivery/completion-notice', { source: 'tea', id: 'wait' }]);
-  assert.match(document.querySelector('[role=status]').textContent, /휴대폰 번호가 없어/);
-  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: true, status: 201, json: async () => ({ ok: true }) });
+  assert.match(document.querySelector('[role=status]').textContent, /이미 알림을 신청한/);
+  assert.equal(jumps.length, 0);
+  const requestId = 'a'.repeat(32);
+  fixture.fetch = async (path, init) => (calls.push([path, init]), { ok: true, status: 201, json: async () => ({ ok: true, requestId }) });
   await act(async () => document.querySelector('section div button').click());
-  assert.match(document.querySelector('[role=status]').textContent, /신청했어요/);
-  assert.equal(document.querySelector('button'), null);
+  assert.equal(jumps.length, 1);
+  const jump = new URL(jumps[0], 'https://code-destiny.com');
+  assert.equal(jump.pathname, '/api/auth/oauth/kakao/start');
+  assert.deepEqual([jump.searchParams.get('mode'), jump.searchParams.get('notice'), jump.searchParams.get('next')], ['talk-memo', requestId, '/records/']);
+  assert.equal(jump.searchParams.get('delivery'), null);
 });

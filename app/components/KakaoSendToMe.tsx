@@ -21,6 +21,7 @@ const OUTCOME: Record<string, string> = {
   unavailable: '지금은 이 결과를 보낼 수 없어요. 보관함에서 상태를 확인해 주세요.',
   login: '로그인한 뒤 다시 눌러 주세요.',
   disabled: '지금은 카카오톡으로 받기를 쓸 수 없어요.',
+  notice_on: '신청했어요. 상담이 완성되면 카카오톡 ‘나와의 채팅’으로 한 번 알려 드릴게요.',
 };
 const FAILED = '카카오톡으로 보내지 못했어요. 잠시 뒤 다시 시도해 주세요. 결과는 보관함에 그대로 있어요.';
 const REQUEST_ERROR: Record<string, string> = {
@@ -70,17 +71,25 @@ function SingleSend(props: SendProps) {
   return <SendPanel key={state?.owner} {...props} state={state} outcome={outcome} />;
 }
 
-// 상담 완료 알림 신청. 아직 만들어지는 상담에만 보이고, 서버가 승인 템플릿·발송 계약을 갖췄을 때만(completionNotice) 그린다.
-// 알림톡은 계정 휴대폰 번호로 한 번만 가며, 질문·결과 내용은 담지 않고 문자로 대신 보내지 않는다.
+// 상담 완성 알림 신청. 아직 만들어지는 상담에만 보이고, 서버 스위치가 켜져 있을 때만(completionNotice) 그린다.
+// 바로 보내기와 같은 카카오 동의(talk_message)를 받아, 완성되면 '나와의 채팅'으로 한 번 보낸다. 질문·결과 내용은 담지 않는다.
+// 동의 결과(notice_on 등)는 보관함 맨 위 문구(useKakaoMemo 의 outcome)로 돌아온다.
 const NOTICE_ERROR: Record<string, string> = {
-  NO_PHONE: '계정에 휴대폰 번호가 없어 알림을 신청할 수 없어요. 완성되면 보관함에서 바로 확인할 수 있어요.',
+  ALREADY_REQUESTED: '이미 알림을 신청한 상담이에요. 완성되면 카카오톡으로 알려 드릴게요.',
   ALREADY_DELIVERED: '이미 완성된 상담이에요. 보관함에서 바로 열어 보세요.',
   RECORD_NOT_FOUND: '이 계정에 저장된 상담만 알림을 신청할 수 있어요.',
   KAKAO_NOTICE_DISABLED: '지금은 완료 알림을 신청할 수 없어요.',
 };
 export function KakaoCompletionNotice({ source, id, className = '', availability }: { source: string; id: string; className?: string; availability: Availability | null }) {
   const panelId = useId();
-  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [done, setDone] = useState(false), [error, setError] = useState('');
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  useEffect(() => {
+    // 동의 화면에서 뒤로 돌아오면(bfcache) 버튼을 다시 쓸 수 있게 한다.
+    if (!busy) return;
+    const reset = () => setBusy(false);
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, [busy]);
   if (!availability?.completionNotice || !source || !id) return null;
   const request = async () => {
     if (busy) return;
@@ -88,19 +97,21 @@ export function KakaoCompletionNotice({ source, id, className = '', availability
     try {
       const response = await authFetch('/api/kakao-delivery/completion-notice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source, id }) });
       const data = await response.json().catch(() => ({}));
-      if (response.ok && data?.ok) setDone(true);
-      else setError(response.status === 429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' : response.status === 401 ? OUTCOME.login : NOTICE_ERROR[data?.code] || '알림을 신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      if (response.ok && /^[a-f0-9]{32}$/.test(data?.requestId || '')) {
+        const next = new URLSearchParams(window.location.search).get('source') === 'yeongnyangi' ? '/records/?source=yeongnyangi' : '/records/';
+        window.location.assign(`${getApiBaseUrl() || ''}/api/auth/oauth/kakao/start?${new URLSearchParams({ mode: 'talk-memo', notice: data.requestId, next })}`);
+        return;
+      }
+      setError(response.status === 429 ? '요청이 많아요. 잠시 후 다시 시도해 주세요.' : response.status === 401 ? OUTCOME.login : NOTICE_ERROR[data?.code] || '알림을 신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
     } catch { setError('알림을 신청하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
     setBusy(false);
   };
-  if (done) return <p role="status" className={[styles.notice, className].join(' ')}>신청했어요. 상담이 완성되면 카카오톡으로 한 번 알려 드릴게요.</p>;
   return <section className={[styles.root, className].join(' ')} aria-label="완성되면 카카오톡 알림 받기">
     <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(old => !old)}><KakaoMark />완성되면 카카오톡 알림 받기<span className={styles.chevron} aria-hidden /></button>
     {open && <div id={panelId} className={styles.panel}>
-      <p className={styles.lead}>상담이 완성되면 결제하신 계정의 휴대폰 번호로 카카오 알림톡을 한 번 보내요. 질문과 결과 내용은 담지 않아요.</p>
-      <p className={styles.small}>카카오톡을 쓰지 않는 번호에는 문자로 대신 보내지 않아요. 알림을 받지 않아도 완성된 상담은 보관함에 그대로 있어요.</p>
-      <p className={styles.small}>신청하면 계정 휴대폰 번호를 이 알림 한 번을 보내는 데 쓰고, 발송을 맡은 솔라피와 카카오에 그 번호를 전달하는 데 동의하게 돼요. <a href="/privacy-policy/">개인정보처리방침</a></p>
-      <button type="button" className={styles.send} disabled={busy} onClick={() => void request()}><KakaoMark />{busy ? '신청하는 중…' : '동의하고 알림 신청하기'}</button>
+      <p className={styles.lead}>상담이 완성되면 카카오톡 ‘나와의 채팅’으로 알림을 한 번 보내요. 질문과 결과 내용은 담지 않아요.</p>
+      <p className={styles.small}>다음 화면에서 카카오톡 메시지 전송에 동의하면 신청돼요. 동의 정보는 이 알림을 보내는 데만 쓰고 보낸 뒤 바로 지워요. 6시간 안에 완성되지 않으면 보내지 않아요. 알림을 받지 않아도 완성된 상담은 보관함에 그대로 있어요. <a href="/privacy-policy/">개인정보처리방침</a></p>
+      <button type="button" className={styles.send} disabled={busy} onClick={() => void request()}><KakaoMark />{busy ? '카카오로 이동하는 중…' : '카카오 동의하고 알림 신청하기'}</button>
     </div>}
     {error && <p role="status" className={styles.notice}>{error}</p>}
   </section>;

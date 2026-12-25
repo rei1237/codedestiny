@@ -47,6 +47,7 @@ jest.unstable_mockModule('../../worker/lib/models.js', () => ({
   },
 }));
 jest.unstable_mockModule('../../worker/lib/kakao-delivery-model.js', () => ({ KakaoDeliveryRequest: DeliveryModel }));
+jest.unstable_mockModule('../../worker/lib/kakao-channel-model.js', () => ({ KakaoChannelHandoff: {}, KakaoCompletionNotice: DeliveryModel }));
 jest.unstable_mockModule('../../worker/lib/record-library.js', () => ({ readRecord }));
 
 const ENV = {
@@ -54,6 +55,8 @@ const ENV = {
   JWT_ISSUER: 'code-destiny-api', JWT_AUDIENCE: 'code-destiny-web',
   KAKAO_OAUTH_CLIENT_ID: 'k', KAKAO_OAUTH_CLIENT_SECRET: 'ks',
   AUTH_FRONTEND_BASE_URL: 'https://code-destiny.com', KAKAO_MEMO_SEND: 'true',
+  // 테스트 전용 32바이트 키(운영 값 아님).
+  PII_ENC_KEY: Buffer.alloc(32, 7).toString('base64'),
 };
 const USER_ID = '64f0a1b2c3d4e5f678901234';
 const OTHER_ID = '64f0a1b2c3d4e5f678909999';
@@ -93,7 +96,7 @@ function callback({ state, binding }, { userId = USER_ID, query } = {}) {
 function kakao({ memo = { status: 200, body: { result_code: 0 } } } = {}) {
   global.fetch = jest.fn(async (url, init) => {
     const target = String(url?.url || url);
-    if (target.includes('kauth.kakao.com/oauth/token')) return Response.json({ access_token: 'provider-access-token', scope: 'talk_message' });
+    if (target.includes('kauth.kakao.com/oauth/token')) return Response.json({ access_token: 'provider-access-token', scope: 'talk_message', expires_in: 21599 });
     if (target.includes('kapi.kakao.com/v2/user/me')) return Response.json({ id: Number(CONSENTED_KAKAO) });
     if (target === lib.KAKAO_MEMO_ENDPOINT) return Response.json(memo.body, { status: memo.status });
     throw new Error(`unexpected fetch: ${target} ${init?.method || ''}`);
@@ -183,4 +186,34 @@ test('스위치가 꺼져 있으면 동의 화면으로 보내지 않는다', as
   const response = await auth.__authTestUtils.handleOAuthStart(new Request(`https://code-destiny.com/api/auth/oauth/kakao/start?mode=talk-memo&delivery=${requestId}&next=%2Frecords%2F`,
     { headers: { cookie: `fortune_auth_token=${tokens[USER_ID]}` } }), { ...ENV, KAKAO_MEMO_SEND: 'false' }, 'kakao');
   expect(response.headers.get('location')).toBe('https://code-destiny.com/records/?kakaoSend=disabled');
+});
+
+test('완성 알림 신청: 동의 콜백은 메시지를 보내지 않고 토큰을 그 주문 행에 묶어 암호화해 두며, 남의 계정 id 로는 시작되지 않는다', async () => {
+  const { createHash } = await import('node:crypto');
+  const consentId = 'c'.repeat(32);
+  rows.set('fusion:abc', { _id: 'fusion:abc', userId: USER_ID, source: 'fusion', recordId: 'abc', status: 'authorizing', consentId,
+    consentExpiresAt: new Date(Date.now() + 600e3), recipientHash: createHash('sha256').update(consentId).digest('hex') });
+  const begin = (userId, env = ENV) => auth.__authTestUtils.handleOAuthStart(new Request(`https://code-destiny.com/api/auth/oauth/kakao/start?mode=talk-memo&notice=${consentId}&next=%2Frecords%2F`,
+    { headers: { cookie: `fortune_auth_token=${tokens[userId]}` } }), env, 'kakao');
+  expect((await begin(OTHER_ID)).headers.get('location')).toBe('https://code-destiny.com/records/?kakaoSend=expired');
+  expect((await begin(USER_ID, { ...ENV, KAKAO_COMPLETION_NOTICE: 'false' })).headers.get('location')).toBe('https://code-destiny.com/records/?kakaoSend=disabled');
+  const response = await auth.__authTestUtils.handleOAuthStart(new Request(`https://code-destiny.com/api/auth/oauth/kakao/start?mode=talk-memo&notice=${consentId}&next=%2Frecords%2F`,
+    { headers: { cookie: `fortune_auth_token=${tokens[USER_ID]}` } }), { ...ENV, KAKAO_COMPLETION_NOTICE: 'true' }, 'kakao');
+  const authorize = new URL(response.headers.get('location'));
+  expect(authorize.searchParams.get('scope')).toBe('talk_message');
+  const flow = { binding: (response.headers.get('set-cookie') || '').split(';')[0], state: authorize.searchParams.get('state') };
+  const fetch = kakao();
+  const back = await auth.__authTestUtils.handleOAuthCallback(new Request(`https://code-destiny.com/api/auth/oauth/kakao/callback?code=auth-code-1&state=${encodeURIComponent(flow.state)}`,
+    { headers: { cookie: `${flow.binding}; fortune_auth_token=${tokens[USER_ID]}` } }), { ...ENV, KAKAO_COMPLETION_NOTICE: 'true' }, 'kakao');
+  expect(outcome(back)).toBe('notice_on');
+  expect(memoCalls(fetch)).toHaveLength(0);
+  const row = rows.get('fusion:abc');
+  expect(row.status).toBe('requested');
+  expect(row.consentId).toBeUndefined();
+  expect(row.tokenCipher).toMatch(/^secret-v1:/);
+  expect(row.tokenCipher).not.toContain('provider-access-token');
+  const { decryptBoundSecret } = await import('../../worker/lib/pii-crypto.js');
+  expect(await decryptBoundSecret(row.tokenCipher, 'kakao-notice-token', 'fusion:abc', ENV)).toBe('provider-access-token');
+  await expect(decryptBoundSecret(row.tokenCipher, 'kakao-notice-token', 'fusion:other', ENV)).rejects.toThrow();
+  expect(row.tokenExpiresAt.getTime() - Date.now()).toBeLessThanOrEqual(6 * 3600e3 - 5 * 60e3);
 });

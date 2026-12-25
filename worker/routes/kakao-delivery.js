@@ -4,9 +4,8 @@ import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJ
 import { enforceSensitiveEndpointSecurity } from '../lib/security/index.js';
 import { kakaoDeliveryOn } from '../lib/kakao-delivery-flags.js';
 import { createKakaoDeliveryRequest, kakaoLinkedId, resolveKakaoDeliveryLink } from '../lib/kakao-delivery.js';
-import { channelIntent, consumeChannelHandoff, createChannelHandoff, requestCompletionNotice, sameSecret, skillResponse } from '../lib/kakao-channel.js';
+import { channelIntent, completionNoticeReady, consumeChannelHandoff, createChannelHandoff, requestCompletionNotice, sameSecret, skillResponse } from '../lib/kakao-channel.js';
 import { getEnv } from '../lib/env.js';
-import { completionNoticeReady, noticePhone } from '../lib/kakao-alimtalk.js';
 
 const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'no-referrer' };
 // 챗봇 스킬 서버. 카카오가 부르므로 로그인 세션이 없다. 스킬 설정에 넣어 둔 헤더 값으로만 받아들인다.
@@ -70,16 +69,16 @@ export async function handleKakaoDeliveryRoutes(request, env) {
       const guard = await enforceSensitiveEndpointSecurity({ env, request, userId: auth.userId, endpoint: 'kakao-delivery:notice',
         allowedMethods: ['POST'], requireJson: true, maxPayloadBytes: 1024, rateLimit: { limit: 20, windowSeconds: 3600 }, rateLimitKey: `kakao-notice:${auth.userId}` });
       if (!guard.ok) return guard.response;
-      // 승인된 알림톡 템플릿과 발송 계약이 없으면 신청도 받지 않는다. 받아 두고 못 보내는 약속을 만들지 않는다.
+      // 스위치가 꺼져 있으면 신청도 받지 않는다. 받아 두고 못 보내는 약속을 만들지 않는다.
       if (!completionNoticeReady(env)) return json({ ok: false, code: 'KAKAO_NOTICE_DISABLED' }, { status: 503, headers });
       const body = await readJson(request);
       const source = String(body?.source || ''), id = String(body?.id || '');
       if (!source || source.length > 60 || !id || id.length > 240) return json({ ok: false, code: 'INVALID_REQUEST' }, { status: 400, headers });
       await connectDb(env);
-      // 알림톡은 계정 휴대폰 번호로 간다. 번호가 없으면 받아 두고 못 보내는 신청을 만들지 않는다.
-      if (!(await noticePhone(env, auth.userId))) return json({ ok: false, code: 'NO_PHONE' }, { status: 409, headers });
+      // 여기서는 동의 왕복용 id 만 받는다. 화면이 카카오 동의로 넘어가 동의를 마쳐야 신청이 성립한다.
       const result = await requestCompletionNotice(env, auth.userId, source, id);
-      return json(result.code === 'OK' ? { ok: true } : { ok: false, code: result.code }, { status: result.code === 'OK' ? 201 : result.code === 'ALREADY_DELIVERED' ? 409 : 404, headers });
+      if (result.code === 'OK') return json({ ok: true, requestId: result.consentId }, { status: 201, headers });
+      return json({ ok: false, code: result.code }, { status: ['ALREADY_DELIVERED', 'ALREADY_REQUESTED'].includes(result.code) ? 409 : 404, headers });
     }
     if (path === '/resolve') {
       if (request.method !== 'POST') return methodNotAllowed(['POST']);

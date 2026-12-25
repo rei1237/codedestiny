@@ -40,11 +40,12 @@ test('저장 원문 없이 다시 계산하는 사주 묶음 이용기록은 메
 });
 const send = (requestId, extra = {}) => lib.sendKakaoMemoDelivery({ env: ON, userId: 'user-1', requestId, accessToken: 'tok', kakaoId: '777', frontendBase: 'https://code-destiny.com', fetchImpl: ok(), ...extra });
 
-test('본인 요청만 켜고 자동 알림은 별도 스위치로 닫아 둔다', () => {
+test('본인이 요청한 바로 보내기와 완성 알림만 켜고, 완성 알림은 바로 보내기가 꺼지면 함께 꺼진다', () => {
   expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_MEMO_SEND).toBe('true');
-  expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_COMPLETION_NOTICE).toBe('false');
+  expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_COMPLETION_NOTICE).toBe('true');
+  expect(flags.KAKAO_DELIVERY_FLAGS.KAKAO_CHATBOT_SKILL).toBe('false');
   expect(flags.kakaoDeliveryOn({ KAKAO_MEMO_SEND: 'false' }, 'KAKAO_MEMO_SEND')).toBe(false);
-  expect(flags.kakaoDeliveryOn({ KAKAO_MEMO_SEND: 'true' }, 'KAKAO_COMPLETION_NOTICE')).toBe(false);
+  expect(flags.kakaoDeliveryOn({ KAKAO_COMPLETION_NOTICE: 'false' }, 'KAKAO_COMPLETION_NOTICE')).toBe(false);
   expect(flags.kakaoDeliveryOn({ UNKNOWN: 'true' }, 'UNKNOWN')).toBe(false);
 });
 
@@ -156,7 +157,7 @@ const post = (path, body) => handleKakaoDeliveryRoutes(new Request('https://code
 
 test('상태 조회·동의 없는 요청은 발송을 준비하지 않고 명시 요청만 저장한다', async () => {
   const status = await handleKakaoDeliveryRoutes(new Request('https://code-destiny.com/api/kakao-delivery/status'), ON);
-  expect(await status.json()).toEqual({ ok: true, memo: true, kakaoLinked: true, completionNotice: false });
+  expect(await status.json()).toEqual({ ok: true, memo: true, kakaoLinked: true, completionNotice: true });
   for (const sendToMe of [undefined, false, 'true']) {
     expect((await post('requests', { source: 'fusion', id: 'abc', sendToMe })).status).toBe(400);
   }

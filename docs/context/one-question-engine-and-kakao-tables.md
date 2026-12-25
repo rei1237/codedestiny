@@ -12,46 +12,46 @@
   - 보관함 상세 `app/records/view/SavedRecordClient.tsx:101`: 한국어 화면이고 상태가 위 3종일 때.
   - 영냥이 결과 `app/yeongnyangi/_components/Result.tsx:268, 310`: 완료·유료·한국어일 때.
 - 보관함 상세는 일부 소스를 전용 화면으로 곧바로 넘긴다(`SavedRecordClient.tsx:45-51`). `tea`(nativeHref 있을 때), `saju-bundle`, `neo-education` 이 해당한다. 이 경우 상세 화면의 버튼이 그려지지 않는다. 서버 API 는 그대로 받는다.
-- 완료 알림톡: 코드에 발송 경로가 없다. 전 서비스 "미지원 — 알림톡 계약·승인 템플릿 없음".
+- 완성 알림: 알림톡이 아니라 카카오톡 '나와의 채팅' 메모로 한 번 보낸다(2026-12-25). 보관함 진행 중 행에서 신청, `saju-bundle` 제외.
 - 완료 이메일
   - 꿀꿀: `worker/lib/ggul-delivery-notifications.js:22` `sendGgulCompletionMail`. 대상은 `GgulDeliveryJob`(완료 후 24시간 이내, 열람 전, 이메일 있음). 링크 대상 소스는 `worker/lib/ggul-delivery-status.js:6-16` `ggulDeliveryLink` 와 `worker/lib/consultation-recovery-registry.js:1-22` 로 정해진다. 아래 표의 "이메일 매핑 있음"은 이 링크 매핑에 소스가 있다는 뜻이다. 서비스별로 잡이 실제 생성되는지는 미확인(생성 함수는 `worker/lib/ggul-delivery-queue.js:32` `enqueueGgulDelivery`).
   - 영냥이: `worker/yeongnyangi/completion-mail.js:104` `sendCompletionMail`. 대상은 `yeongnyangi_requests`(영냥이, 연이·네오 상담실).
 
 ## A. 카카오톡 수령 지원표
 
-출처: `lib/records/service-registry.js` `RECORD_SERVICES`(29개). 완료 알림 열의 "알림톡 미지원"은 "미지원 — 알림톡 계약·승인 템플릿 없음"을 줄인 것이다.
+출처: `lib/records/service-registry.js` `RECORD_SERVICES`(29개). 완료 알림 열의 "완성 알림 신청 가능"은 보관함 진행 중(`generating`·`partial`) 행에서 '나와의 채팅' 알림을 신청할 수 있다는 뜻이다([설계](kakao-completion-alimtalk.md)).
 
 | 서비스 id | 표시명 | 보관 가능(readRecord 상세) | 결과 화면에서 보내기 | 보관함 상세에서 보내기 | 완료 알림 | 링크가 실제로 여는 화면 | 미지원·조건 사유 |
 |---|---|---|---|---|---|---|---|
-| tea | 연이의 운명 찻집 | 가능 | 보관함 상세에서 | 서버 지원. 완료 결과는 상세가 찻집 화면으로 넘어가 버튼이 그려지지 않음 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=tea&id=` → nativeHref 있으면 `/fortune-tea-house/?resultId=…&fromRecords=1&readOnly=1` 로 이동 | 상세 화면 자동 이동으로 버튼 노출 없음 |
-| neo | 네오의 팩폭 전략실 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=neo&id=` | 없음 |
-| fusion | 초융합 운세 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=fusion&id=` | 없음 |
-| codex | 마스터 인연의 서 | 가능 | 보관함 상세에서 | 지원(장이 모자라면 상태 partial 로 불가) | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=codex&id=` | 일부 완료 상태는 보낼 수 없음 |
-| new-year | 신년운세 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=new-year&id=` | 없음 |
-| karma | 운명의 업 리포트 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=karma&id=` | 없음 |
-| ziwei | 자미두수 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=ziwei&id=` | 없음 |
-| ziwei-deep | 자미두수 심층 리포트 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=ziwei-deep&id=` | 없음 |
-| love-secret | 연애 비책 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=love-secret&id=` | 없음 |
-| life-book | 인생의 책 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=life-book&id=` | 없음 |
-| sukuyo-compat | 숙요점 궁합 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=sukuyo-compat&id=` | 없음 |
-| saju-compat-premium | 사주 고급 궁합 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=saju-compat-premium&id=` | 없음 |
-| vedic | 베다점 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=vedic&id=` | 없음 |
-| astrology | 서양 점성술 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=astrology&id=` | 없음 |
-| nakshatra | 나크샤트라 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=nakshatra&id=` | 없음 |
-| compass | 운명의 나침반 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=compass&id=` | 없음 |
-| human-design | 휴먼디자인 리포트 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=human-design&id=` | 없음 |
-| human-design-chart | 휴먼디자인 차트 | 가능(유료 접근 행만) | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=human-design-chart&id=` | 무료 차트 행은 보관함에 없음 |
-| human-design-reading | 휴먼디자인 해석 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=human-design-reading&id=` | 없음 |
-| relationship | 그 사람의 바람기 테스트 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음 | `/records/view/?source=relationship&id=` | 없음 |
-| chat | 연이·네오 대화 상담 | 가능 | 보관함 상세에서 | 지원(상태 conversation) | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=chat&id=` | 없음 |
-| chat-consultation | 연이·네오 상담실 | 가능 | 보관함 상세에서 | 지원(장이 남았으면 partial·retry_available 로 불가) | 알림톡 미지원. 이메일 있음(`completion-mail.js`) | `/records/view/?source=chat-consultation&id=` | 일부 완료 상태는 보낼 수 없음 |
-| yeongnyangi | 영냥이 상담 | 가능(본문 없이 기록 정보만 돌려주고 원 결과 화면으로 연결) | 지원(완료·유료·한국어) | 지원(상세가 열릴 때) | 알림톡 미지원. 이메일 있음(`completion-mail.js`) | `/yeongnyangi/result/?id=<id>&source=library` | 뽑기 대기(AWAITING_DRAW) 기록은 보관함에 없음 |
-| neo-education | 네오의 별빛 진로 지도 | 가능 | 보관함 상세에서 | 서버 지원. 상세가 `/neo-education/?orderId=` 로 넘어가 버튼이 그려지지 않음 | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=neo-education&id=` → nativeHref 있으면 `/neo-education/?orderId=` 로 이동 | 상세 화면 자동 이동으로 버튼 노출 없음 |
-| yeoni-beauty | 연이의 아우라 사진관 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=yeoni-beauty&id=` | 완료 전에는 본문 없음 |
-| executions | 저장된 운세 | 가능(유료 기능 키만) | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음(paid-narrative, heukwol, celestial-harmony) | `/records/view/?source=executions&id=` | 없음 |
-| paid-results | 저장된 상담 결과 | 가능(유료 기능 키만) | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 있음(메일 링크는 `/records/` 목록) | `/records/view/?source=paid-results&id=` | 없음 |
-| saju-bundle | 라이트 사주 풀이 | 가능(저장 본문 없음, 이용권 기록만) | 보관함 상세에서 | 서버 지원. 상세가 사주 화면으로 넘어가 버튼이 그려지지 않음 | 알림톡 미지원. 이메일 매핑 없음 | `/ggulggul/?action=cdOneStepFreeSajuEntry&section=summaryCard`(프로필 카드 id 가 있으면 `&profile=` 추가) | 상세 화면 자동 이동으로 버튼 노출 없음. 링크는 저장 결과가 아니라 사주 결과 화면을 다시 엶 |
-| legacy-naming | 작명 상담 | 가능 | 보관함 상세에서 | 지원 | 알림톡 미지원. 이메일 매핑 없음 | `/records/view/?source=legacy-naming&id=` | 없음 |
+| tea | 연이의 운명 찻집 | 가능 | 보관함 상세에서 | 서버 지원. 완료 결과는 상세가 찻집 화면으로 넘어가 버튼이 그려지지 않음 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=tea&id=` → nativeHref 있으면 `/fortune-tea-house/?resultId=…&fromRecords=1&readOnly=1` 로 이동 | 상세 화면 자동 이동으로 버튼 노출 없음 |
+| neo | 네오의 팩폭 전략실 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=neo&id=` | 없음 |
+| fusion | 초융합 운세 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=fusion&id=` | 없음 |
+| codex | 마스터 인연의 서 | 가능 | 보관함 상세에서 | 지원(장이 모자라면 상태 partial 로 불가) | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=codex&id=` | 일부 완료 상태는 보낼 수 없음 |
+| new-year | 신년운세 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=new-year&id=` | 없음 |
+| karma | 운명의 업 리포트 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=karma&id=` | 없음 |
+| ziwei | 자미두수 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=ziwei&id=` | 없음 |
+| ziwei-deep | 자미두수 심층 리포트 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=ziwei-deep&id=` | 없음 |
+| love-secret | 연애 비책 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=love-secret&id=` | 없음 |
+| life-book | 인생의 책 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=life-book&id=` | 없음 |
+| sukuyo-compat | 숙요점 궁합 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=sukuyo-compat&id=` | 없음 |
+| saju-compat-premium | 사주 고급 궁합 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=saju-compat-premium&id=` | 없음 |
+| vedic | 베다점 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=vedic&id=` | 없음 |
+| astrology | 서양 점성술 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=astrology&id=` | 없음 |
+| nakshatra | 나크샤트라 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=nakshatra&id=` | 없음 |
+| compass | 운명의 나침반 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=compass&id=` | 없음 |
+| human-design | 휴먼디자인 리포트 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=human-design&id=` | 없음 |
+| human-design-chart | 휴먼디자인 차트 | 가능(유료 접근 행만) | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=human-design-chart&id=` | 무료 차트 행은 보관함에 없음 |
+| human-design-reading | 휴먼디자인 해석 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=human-design-reading&id=` | 없음 |
+| relationship | 그 사람의 바람기 테스트 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음 | `/records/view/?source=relationship&id=` | 없음 |
+| chat | 연이·네오 대화 상담 | 가능 | 보관함 상세에서 | 지원(상태 conversation) | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=chat&id=` | 없음 |
+| chat-consultation | 연이·네오 상담실 | 가능 | 보관함 상세에서 | 지원(장이 남았으면 partial·retry_available 로 불가) | 완성 알림 신청 가능. 이메일 있음(`completion-mail.js`) | `/records/view/?source=chat-consultation&id=` | 일부 완료 상태는 보낼 수 없음 |
+| yeongnyangi | 영냥이 상담 | 가능(본문 없이 기록 정보만 돌려주고 원 결과 화면으로 연결) | 지원(완료·유료·한국어) | 지원(상세가 열릴 때) | 완성 알림 신청 가능. 이메일 있음(`completion-mail.js`) | `/yeongnyangi/result/?id=<id>&source=library` | 뽑기 대기(AWAITING_DRAW) 기록은 보관함에 없음 |
+| neo-education | 네오의 별빛 진로 지도 | 가능 | 보관함 상세에서 | 서버 지원. 상세가 `/neo-education/?orderId=` 로 넘어가 버튼이 그려지지 않음 | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=neo-education&id=` → nativeHref 있으면 `/neo-education/?orderId=` 로 이동 | 상세 화면 자동 이동으로 버튼 노출 없음 |
+| yeoni-beauty | 연이의 아우라 사진관 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=yeoni-beauty&id=` | 완료 전에는 본문 없음 |
+| executions | 저장된 운세 | 가능(유료 기능 키만) | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음(paid-narrative, heukwol, celestial-harmony) | `/records/view/?source=executions&id=` | 없음 |
+| paid-results | 저장된 상담 결과 | 가능(유료 기능 키만) | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 있음(메일 링크는 `/records/` 목록) | `/records/view/?source=paid-results&id=` | 없음 |
+| saju-bundle | 라이트 사주 풀이 | 가능(저장 본문 없음, 이용권 기록만) | 보관함 상세에서 | 서버 지원. 상세가 사주 화면으로 넘어가 버튼이 그려지지 않음 | 완성 알림 미지원(보관함 행에서 제외). 이메일 매핑 없음 | `/ggulggul/?action=cdOneStepFreeSajuEntry&section=summaryCard`(프로필 카드 id 가 있으면 `&profile=` 추가) | 상세 화면 자동 이동으로 버튼 노출 없음. 링크는 저장 결과가 아니라 사주 결과 화면을 다시 엶 |
+| legacy-naming | 작명 상담 | 가능 | 보관함 상세에서 | 지원 | 완성 알림 신청 가능. 이메일 매핑 없음 | `/records/view/?source=legacy-naming&id=` | 없음 |
 
 표 A 요약
 
@@ -165,7 +165,7 @@
 |---|---|---|
 | `KAKAO_MEMO_SEND` | 개발자 콘솔 동의항목에 `talk_message` 를 선택 동의로 추가 | 결과 화면의 "카카오톡으로 받기" |
 | `KAKAO_CHATBOT_SKILL` | 관리자센터 챗봇에 스킬 서버 등록 | `POST /api/kakao-delivery/skill`, `/channel/open/` |
-| `KAKAO_COMPLETION_NOTICE` | 알림톡 발신 프로필·승인 템플릿·솔라피 키, 개인정보처리방침 개정([순서](kakao-completion-alimtalk.md)) | 보관함 진행 중 행의 "완성되면 카카오톡 알림 받기", `POST /api/kakao-delivery/completion-notice`, 크론 발송 |
+| `KAKAO_COMPLETION_NOTICE` | `KAKAO_MEMO_SEND` 와 같은 talk_message 동의, 추가 비용 없음([설계](kakao-completion-alimtalk.md)) | 보관함 진행 중 행의 "완성되면 카카오톡 알림 받기", `POST /api/kakao-delivery/completion-notice`, 크론 발송 |
 
 챗봇 스킬 등록 값
 - URL: `<운영 API 주소>/api/kakao-delivery/skill`. API 주소는 채널 웹훅에 등록해 둔 호스트와 같다.
@@ -185,4 +185,4 @@
 - 20:55~08:00 에는 광고성 메시지를 보내지 않는다. 그 시간에 밀린 발송을 다른 경로로 대신 보내지 않는다.
 - 친구 전용 혜택·할인은 걸지 않는다. 친구 추가 제안은 상담을 읽은 직후 화면 안에서 한 번만 하고, 팝업이나 자동 앱 전환은 쓰지 않는다.
 
-완료 알림톡(주문당 1회)은 어댑터·크론·신청 화면까지 구현돼 있고 스위치와 템플릿 번호만 비어 있다. 템플릿 본문·등록 값·무료/유료 단계·켜는 순서·개인정보처리방침 추가안은 [kakao-completion-alimtalk](kakao-completion-alimtalk.md) 이 정본이다. 이메일 완료 안내는 그대로 간다.
+완성 알림(주문당 1회)은 '나와의 채팅' 메모로 보내며 동의 토큰은 암호화해 최대 6시간만 보관한다. 흐름·계약·롤백은 [kakao-completion-alimtalk](kakao-completion-alimtalk.md) 이 정본이다. 이메일 완료 안내는 그대로 간다.

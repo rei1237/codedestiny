@@ -1793,7 +1793,8 @@ async function fetchOAuthProvider(url, init = {}, options = {}) {
   throw lastError || new Error("oauth_provider_fetch_failed");
 }
 
-async function exchangeCodeForAccessToken(provider, code, request, env, stateToken, redirectUriOverride) {
+// meta 를 넘기면 토큰 수명(expires_in, 초)을 담아 준다. 토큰 문자열만 돌려주는 기존 호출은 그대로다.
+async function exchangeCodeForAccessToken(provider, code, request, env, stateToken, redirectUriOverride, meta) {
   const cfg = buildProviderConfig(provider, request, env);
   if (!cfg.clientId || ((provider === "google" || provider === "naver") && !cfg.clientSecret)) {
     throw new Error("oauth_not_configured");
@@ -1833,6 +1834,7 @@ async function exchangeCodeForAccessToken(provider, code, request, env, stateTok
     throw error;
   }
 
+  if (meta && typeof meta === "object") meta.expiresIn = Number(data.expires_in) || 0;
   return String(data.access_token);
 }
 
@@ -4498,17 +4500,26 @@ async function handleOAuthStart(request, env, provider) {
       phoneConsentUserId = String(consentAuth.userId);
     }
     let deliveryId = "";
+    let noticeId = "";
     if (mode === TALK_MEMO_MODE) {
       // 최상위 이동으로 들어오므로 실패도 JSON 이 아니라 원래 결과 화면으로 돌려보낸다.
       const back = (outcome) => buildTalkMemoReturn(getOAuthFrontendBaseUrl(request, env), url.searchParams.get("next") || "", outcome);
       if (provider !== "kakao" || !kakaoDeliveryOn(env, "KAKAO_MEMO_SEND")) return back("disabled");
       const memoAuth = await resolvePaidRouteAuth(request, env);
       if (!memoAuth?.userId) return back("login");
-      deliveryId = String(url.searchParams.get("delivery") || "");
+      noticeId = String(url.searchParams.get("notice") || "");
+      deliveryId = noticeId ? "" : String(url.searchParams.get("delivery") || "");
       await connectDb(env);
       // 남의 요청 id 로는 시작되지 않는다 — 요청은 만든 계정에만 묶여 있다.
-      const { isPendingKakaoDelivery } = await import("../lib/kakao-delivery.js");
-      if (!(await isPendingKakaoDelivery(env, memoAuth.userId, deliveryId))) return back("expired");
+      if (noticeId) {
+        // 완성 알림 신청: 같은 talk_message 동의를 받아, 완성될 때 한 통 보낸다.
+        const { completionNoticeReady, isPendingCompletionNotice } = await import("../lib/kakao-channel.js");
+        if (!completionNoticeReady(env)) return back("disabled");
+        if (!(await isPendingCompletionNotice(env, memoAuth.userId, noticeId))) return back("expired");
+      } else {
+        const { isPendingKakaoDelivery } = await import("../lib/kakao-delivery.js");
+        if (!(await isPendingKakaoDelivery(env, memoAuth.userId, deliveryId))) return back("expired");
+      }
       phoneConsentUserId = String(memoAuth.userId);
     }
     const nextPath = sanitizeOAuthNextPath(url.searchParams.get("next") || "");
@@ -4536,6 +4547,7 @@ async function handleOAuthStart(request, env, provider) {
       referralSource: referralCapture.referralSource,
       ...(mode ? { mode, phoneConsentUserId } : {}),
       ...(deliveryId ? { deliveryId } : {}),
+      ...(noticeId ? { noticeId } : {}),
     }, env);
 
     const params = new URLSearchParams({
@@ -4737,12 +4749,26 @@ async function handleTalkMemoCallback({ request, env, provider, code, stateRaw, 
   if (String(current.userId) !== userId) return back("account_mismatch");
   let accessToken = "";
   let socialProfile = null;
+  const tokenMeta = {};
   try {
-    accessToken = await exchangeCodeForAccessToken(provider, code, request, env, stateRaw, String(statePayload.redirectUri || ""));
+    accessToken = await exchangeCodeForAccessToken(provider, code, request, env, stateRaw, String(statePayload.redirectUri || ""), tokenMeta);
     socialProfile = await fetchSocialProfile(provider, accessToken, request, env);
   } catch (error) {
     logAuthDiagnostic(request, env, "/api/auth/oauth/callback", provider, "talk_memo_exchange_failed", error);
     return back("provider_error");
+  }
+  if (statePayload.noticeId) {
+    try {
+      // 🔴 완성 알림만 토큰을 남긴다: 이 주문 행에 묶어 암호화하고, 보내거나 기한이 지나면 지운다.
+      const { armCompletionNotice } = await import("../lib/kakao-channel.js");
+      return back(await armCompletionNotice({
+        env, userId, consentId: String(statePayload.noticeId || ""), accessToken,
+        kakaoId: String(socialProfile?.providerId || ""), expiresInSec: tokenMeta.expiresIn,
+      }));
+    } catch (error) {
+      logAuthDiagnostic(request, env, "/api/auth/oauth/callback", provider, "talk_memo_notice_failed", error);
+      return back("failed");
+    }
   }
   try {
     const { sendKakaoMemoDelivery } = await import("../lib/kakao-delivery.js");

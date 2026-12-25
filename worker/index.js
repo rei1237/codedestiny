@@ -2075,16 +2075,17 @@ const app = {
         const { runGgulDeliveryNotifications } = await import('./lib/ggul-delivery-notifications.js');
         await runGgulDeliveryNotifications(env);
       })().catch(() => console.error('[ggul-delivery] notifications pending')));
-      // 완료 알림톡: 스위치가 꺼져 있으면 모듈도 불러오지 않는다.
+      // 완성 알림(카카오톡 '나에게 보내기'): 스위치가 꺼져 있으면 모듈도 불러오지 않는다.
       ctx.waitUntil((async () => {
         const { kakaoDeliveryOn } = await import('./lib/kakao-delivery-flags.js');
         // 이 블록에 맨 return 을 두지 않는다 — verify-payment-reconcile 이 첫 return 으로 일일 분기를 찾는다.
-        if (kakaoDeliveryOn(env, 'KAKAO_COMPLETION_NOTICE')) {
-          const [{ connectDb }, { runCompletionNoticeSweep }, { createCompletionAlimtalkSender }] = await Promise.all([
-            import('./lib/db.js'), import('./lib/kakao-channel.js'), import('./lib/kakao-alimtalk.js')]);
-          // 템플릿·자격 증명이 아직 없으면 신청을 건드리지 않는다(빈 어댑터로 닫아 버리지 않는다).
-          const send = createCompletionAlimtalkSender(env);
-          if (send) { await connectDb(env); await runCompletionNoticeSweep(env, { send }); }
+        if (kakaoDeliveryOn(env, 'KAKAO_MEMO_SEND') && kakaoDeliveryOn(env, 'KAKAO_COMPLETION_NOTICE')) {
+          const [{ connectDb }, { runCompletionNoticeSweep }, { sendCompletionMemo }, { getEnv }] = await Promise.all([
+            import('./lib/db.js'), import('./lib/kakao-channel.js'), import('./lib/kakao-delivery.js'), import('./lib/env.js')]);
+          const frontendBase = getEnv(env, 'SITE_BASE_URL') || 'https://code-destiny.com';
+          await connectDb(env);
+          // 재시도하지 않는 단발 fetch 로 보낸다(두 통 방지).
+          await runCompletionNoticeSweep(env, { send: ({ accessToken }) => sendCompletionMemo({ accessToken, frontendBase }) });
         }
       })().catch(() => console.error('[kakao-notice] sweep pending')));
       ctx.waitUntil((async () => {
