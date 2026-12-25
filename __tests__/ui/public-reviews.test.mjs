@@ -25,6 +25,15 @@ test('home reviews link the product image and name once, only for a known local 
  assert.equal(doc.querySelectorAll('a.cd-review-destination').length,1);
  for(const href of ['', 'https://example.com/']) assert.equal(render(href).querySelector('a'),null);
 });
+test('linked review copy separates every product name from the action without a Korean particle',()=>{
+ for(const productName of ['영냥이 사주 연어','영냥이 사주 고등어','영냥이 사주 광어','영냥이 사주 참치','모둠','오마카세','신년운세','상담 3','']){
+  const doc=new JSDOM(renderPublicReviewState({status:'ready',linkFeature:true,...normalize([{...item,productName,productHref:'/yeongnyangi/fortune/'}])})).window.document;
+  const link=doc.querySelector('.cd-review-destination');
+  assert.equal(link.textContent.trim(),(productName||'상담 후기')+' · 상담 살펴보기 →');
+  assert.equal(link.getAttribute('href'),'/yeongnyangi/fortune/');
+  assert.equal(doc.querySelectorAll('a.cd-review-destination').length,1);
+ }
+});
 // 2026-12-05 결정 2: 공개 후기가 10개 미만이면 개수·평균 줄 없이 본문만, 10개부터 원래 요약으로 돌아간다.
 test('summary line (count and average) appears only from ten public reviews',()=>{
  const ready=total=>new JSDOM(renderPublicReviewState({status:'ready',...normalizePublicReviews({ok:true,total,average:4.9},{ok:true,items:[item]})})).window.document;
