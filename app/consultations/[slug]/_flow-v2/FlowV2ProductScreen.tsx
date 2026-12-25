@@ -404,7 +404,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
     </section>}
 
     {/* 입력 직전: 이 상담이 어떻게 진행되는지 담당 안내자가 접힌 한 줄로 알려 준다(자동으로는 한 번). */}
-    <TutorialWebtoon id="consultation-flow" guide={tutorialGuideFor(item)} tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}
+    <TutorialWebtoon id="consultation-flow" guide={tutorialGuideFor(item)} noDepth={!item.deep} tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}
       hereHref={inputAtDestination ? '#flowv2-cta-note' : '#flowv2-input'}/>
     {inputAtDestination && <MasterInputGuide service={item.id} image={guide.image}/>}
     {!inputAtDestination && <section ref={setInputEl} data-rise={riseState} className={`${styles.card} ${styles.inputCard}`} id="flowv2-input" aria-label="상담 정보"><RiseContext.Provider value={riseValue}>

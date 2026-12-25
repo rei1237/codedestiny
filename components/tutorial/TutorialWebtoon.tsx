@@ -19,6 +19,8 @@ export type TutorialWebtoonProps = {
   id: TutorialId;
   /** 안내자. 이 안내가 받지 않는 안내자면 기본 안내자로 바뀐다. */
   guide?: TutorialGuideId;
+  /** 깊이 선택이 없는 상품이면 참: 깊이 문장을 뺀 문구를 쓴다(상담 진행 안내만 해당). */
+  noDepth?: boolean;
   mode?: "auto" | "replay";
   tone?: "night";
   /** 지금 화면 안에서 이어 갈 곳. 문자열이면 그 주소로 가고, null 이면 마지막 버튼이 안내를 접기만 한다. 생략하면 정의의 기본 주소로 간다. */
@@ -87,8 +89,8 @@ function CutArt({ art }: { art: TutorialArt }) {
   );
 }
 
-export default function TutorialWebtoon({ id, guide, mode = "auto", tone, hereHref, className }: TutorialWebtoonProps) {
-  const tutorial = resolveTutorial(id, guide);
+export default function TutorialWebtoon({ id, guide, noDepth, mode = "auto", tone, hereHref, className }: TutorialWebtoonProps) {
+  const tutorial = resolveTutorial(id, guide, { noDepth });
   const seenKey = tutorialSeenKey(id);
   // 서버와 첫 그리기는 "아직 안 봄"으로 맞춘다(처음 온 사람 화면이 밀리지 않게). 본 사람은 하이드레이션 뒤에 사라진다.
   const seen = useSyncExternalStore(subscribe, () => readSeen(seenKey), () => false);

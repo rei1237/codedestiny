@@ -19,7 +19,7 @@ export type TutorialDefinition = Readonly<{
   guides: readonly TutorialGuideId[];
   voices: readonly TutorialVoice[];
   cutRange: readonly [number, number];
-  cuts: readonly Readonly<{ id: string; text: string; art: Readonly<Partial<Record<TutorialGuideId, TutorialArt>>> }>[];
+  cuts: readonly Readonly<{ id: string; text: string; art: Readonly<Partial<Record<TutorialGuideId, TutorialArt>>>; noDepthText?: string }>[];
   cta: TutorialCta;
   hereLabelKey?: string;
 }>;
@@ -43,4 +43,4 @@ export const TUTORIAL_IDS: readonly TutorialId[];
 
 export function tutorialSeenKey(id: string): string;
 export function tutorialGuideFor(item?: { narrator?: string | null; host?: string | null } | null): TutorialGuideId;
-export function resolveTutorial(id: string, guideId?: string | null): ResolvedTutorial | null;
+export function resolveTutorial(id: string, guideId?: string | null, options?: { noDepth?: boolean } | null): ResolvedTutorial | null;

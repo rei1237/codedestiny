@@ -335,6 +335,48 @@
     "nl": "Some readings let you choose how deep the reading goes. Check the price, then press the start button.",
     "ms": "Some readings let you choose how deep the reading goes. Check the price, then press the start button."
   },
+  "tutorial.consultationFlow.c2NoDepth.polite": {
+    "ko": "가격을 확인하고 시작 버튼을 누르세요.",
+    "en": "Check the price, then press the start button.",
+    "ja": "料金を確認して、開始ボタンを押してください。",
+    "zh-CN": "确认价格后，按开始按钮。",
+    "zh-TW": "確認價格後，按開始按鈕。",
+    "vi": "Check the price, then press the start button.",
+    "hi": "Check the price, then press the start button.",
+    "es": "Check the price, then press the start button.",
+    "fr": "Check the price, then press the start button.",
+    "de": "Check the price, then press the start button.",
+    "nl": "Check the price, then press the start button.",
+    "ms": "Check the price, then press the start button."
+  },
+  "tutorial.consultationFlow.c2NoDepth.plain": {
+    "ko": "가격을 확인하고 시작 버튼을 누르면 돼.",
+    "en": "Check the price, then press the start button.",
+    "ja": "料金を確認して、開始ボタンを押してください。",
+    "zh-CN": "确认价格后，按开始按钮。",
+    "zh-TW": "確認價格後，按開始按鈕。",
+    "vi": "Check the price, then press the start button.",
+    "hi": "Check the price, then press the start button.",
+    "es": "Check the price, then press the start button.",
+    "fr": "Check the price, then press the start button.",
+    "de": "Check the price, then press the start button.",
+    "nl": "Check the price, then press the start button.",
+    "ms": "Check the price, then press the start button."
+  },
+  "tutorial.consultationFlow.c2NoDepth.cat": {
+    "ko": "가격을 확인하고 시작 버튼을 누르면 돼.",
+    "en": "Check the price, then press the start button.",
+    "ja": "料金を確認して、開始ボタンを押してください。",
+    "zh-CN": "确认价格后，按开始按钮。",
+    "zh-TW": "確認價格後，按開始按鈕。",
+    "vi": "Check the price, then press the start button.",
+    "hi": "Check the price, then press the start button.",
+    "es": "Check the price, then press the start button.",
+    "fr": "Check the price, then press the start button.",
+    "de": "Check the price, then press the start button.",
+    "nl": "Check the price, then press the start button.",
+    "ms": "Check the price, then press the start button."
+  },
   "tutorial.consultationFlow.c3.polite": {
     "ko": "결과가 나오면 천천히 읽어 보세요. 완료된 결과는 내 기록에 남아요.",
     "en": "When the result arrives, read it at your own pace. Finished results stay in My records.",

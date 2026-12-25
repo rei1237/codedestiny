@@ -41,7 +41,12 @@
         "cat": "When the result arrives, read it at your own pace. Finished results stay in the Yeongnyangi library."
       },
       "cta": "Choose a reading",
-      "ctaHere": "Fill it in now"
+      "ctaHere": "Fill it in now",
+      "c2NoDepth": {
+        "polite": "Check the price, then press the start button.",
+        "plain": "Check the price, then press the start button.",
+        "cat": "Check the price, then press the start button."
+      }
     },
     "resultReading": {
       "banner": "How do I read this result? See a short guide",

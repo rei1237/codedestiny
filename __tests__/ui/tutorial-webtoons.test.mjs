@@ -18,8 +18,8 @@ const authored = JSON.parse(read('i18n/authored/tutorial-01.json'));
 const ko = JSON.parse(read('public/i18n/ko/tutorial.json'))[TUTORIAL_NAMESPACE];
 const koText = (key) => key.split('.').reduce((node, part) => (node && typeof node === 'object' ? node[part] : undefined), ko);
 
-/** 안내 하나를 받을 수 있는 안내자마다 푼 결과. */
-const resolvedAll = () => TUTORIAL_IDS.flatMap((id) => TUTORIAL_WEBTOONS[id].guides.map((guide) => resolveTutorial(id, guide)));
+/** 안내 하나를 받을 수 있는 안내자마다 푼 결과(깊이 선택이 없는 상품용 변형 포함). */
+const resolvedAll = () => TUTORIAL_IDS.flatMap((id) => TUTORIAL_WEBTOONS[id].guides.flatMap((guide) => [resolveTutorial(id, guide), resolveTutorial(id, guide, { noDepth: true })]));
 
 test('4종이고 컷 수가 정해진 범위 안이다', () => {
   assert.deepEqual(TUTORIAL_IDS, ['service-tour', 'consultation-flow', 'result-reading', 'pass-payment']);
@@ -100,6 +100,32 @@ test('안내자: 모르는 안내자는 첫 안내자로, 상품 진행자가 �
   assert.equal(tutorialGuideFor({ host: 'heukwol' }), 'yeoni');
   assert.equal(tutorialGuideFor({ narrator: 'constructor' }), 'yeoni');
   assert.equal(tutorialGuideFor(null), 'yeoni');
+});
+
+test('깊이 선택이 없는 상품: c2 는 깊이 문장을 뺀 문구가 모든 말투에 있고 그 문구가 그림 없이 나온다', () => {
+  const { voices, guides } = TUTORIAL_WEBTOONS['consultation-flow'];
+  for (const voice of voices) {
+    const key = `consultationFlow.c2NoDepth.${voice}`;
+    // 깊이 문장만 뺀 것: 기존 문구의 뒷문장(가격 확인·시작 버튼)과 같다.
+    for (const locale of ['ko', 'en', 'ja', 'zh-CN', 'zh-TW']) {
+      const text = authored[`${TUTORIAL_NAMESPACE}.${key}`]?.[locale];
+      const full = authored[`${TUTORIAL_NAMESPACE}.consultationFlow.c2.${voice}`][locale];
+      assert.ok(typeof text === 'string' && text.trim() && text !== full && full.endsWith(text), `${key} (${locale})`);
+    }
+    assert.doesNotMatch(koText(key), /깊이/, key);
+    assert.match(koText(key), /가격을 확인하고 시작 버튼/, key);
+  }
+  for (const guide of guides) {
+    const { voice } = TUTORIAL_GUIDES[guide];
+    const c2 = resolveTutorial('consultation-flow', guide, { noDepth: true }).cuts[1];
+    assert.equal(c2.textKey, `consultationFlow.c2NoDepth.${voice}`);
+    assert.equal(c2.art, null, `${guide}: 둘 중 고르는 그림은 깊이 선택이 없으면 빼야 한다`);
+    assert.equal(resolveTutorial('consultation-flow', guide).cuts[1].textKey, `consultationFlow.c2.${voice}`);
+  }
+  // 변형이 없는 컷·안내는 그대로다.
+  assert.deepEqual(resolveTutorial('result-reading', 'neo', { noDepth: true }), resolveTutorial('result-reading', 'neo'));
+  // 상품 화면은 깊이 선택(item.deep)이 없을 때 이 변형을 넘긴다.
+  assert.match(read('app/consultations/[slug]/_flow-v2/FlowV2ProductScreen.tsx'), /<TutorialWebtoon id="consultation-flow"[^>]*noDepth=\{!item\.deep\}/);
 });
 
 test('이용권과 결제 안내는 용어집 풀이·해제 순서와 같고 가격 숫자가 없다', () => {
