@@ -503,6 +503,19 @@ test('결과 조회는 다시 시도 가능 실패에 다시 시도 안내를 �
   assert.equal(response.status, 503); const body = await response.json();
   assert.equal(body.status, 'generation_failed'); assert.equal(body.retry.available, true); assert.equal(body.message, 'mock retry available');
 });
+test('지난 결제 시도 id 가 함께 와도 새 요청 키 조회는 지난 상담을 돌려주지 않는다', async () => {
+  const f = fixture('paid'); f.ctx.generateFirstConsultation = providerDown(); await f.post();
+  f.doc.attemptId = 'pa_previous';
+  load(f.ctx, 'worker/routes/love-secret-ai.js', ['handleResult']);
+  const ask = query => f.ctx.handleResult(new Request(`https://mock.test/api/love-secret-ai/result?${query}`), {});
+  const fresh = await ask('requestId=lsai-new-purchase&attemptId=pa_previous');
+  assert.equal(fresh.status, 202); const body = await fresh.json();
+  assert.equal(body.status, 'awaiting_start'); assert.equal(body.requestId, 'lsai-new-purchase'); assert.equal(body.sessionId, undefined);
+  // 시도 id 만 온 조회(토스 앱·복귀 링크)와 원래 요청 키 조회는 그대로 그 상담을 찾는다.
+  assert.equal((await (await ask('attemptId=pa_previous')).json()).sessionId, f.doc.id);
+  assert.equal((await (await ask('requestId=original-paid-request&attemptId=pa_other')).json()).sessionId, f.doc.id);
+  assert.equal((await ask('sessionId=missing-session&attemptId=pa_previous')).status, 404);
+});
 
 test('코인 생성 실패 환급 표식은 같은 요청 키의 재시작을 거절한다(무료 재생성 차단)', async () => {
   let fallback = 0;
