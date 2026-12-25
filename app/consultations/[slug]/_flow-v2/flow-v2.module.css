@@ -61,7 +61,8 @@
 @font-face{font-family:"FlowV2 Title Malgun";src:local("Malgun Gothic");size-adjust:82.8%;font-weight:400;font-style:normal;}
 @font-face{font-family:"FlowV2 Body Malgun";src:local("Malgun Gothic");size-adjust:84.8%;font-weight:400;font-style:normal;}
 @font-face{font-family:"FlowV2 Body Malgun";src:local("Malgun Gothic Bold"),local("MalgunGothicBold");size-adjust:84.8%;font-weight:700;font-style:normal;}
-:global(html:lang(ko)) .header {font-family:"CodeDestinyHan","CodeDestinyBody","Pretendard","Apple SD Gothic Neo","FlowV2 Body Malgun",var(--font-body);}
+/* 머리 장면 아래 본문(예시 풀이·묶음 이름·진행 요약·자주 묻는 질문)도 같은 이유로 한 줄씩 줄며 아래를 밀어 올렸다. 화면 전체에 같은 대체 글꼴을 둔다. */
+:global(html:lang(ko)) .page,:global(html:lang(ko)) .header {font-family:"CodeDestinyHan","CodeDestinyBody","Pretendard","Apple SD Gothic Neo","FlowV2 Body Malgun",var(--font-body);}
 :global(html:lang(ko)) .header .title {font-family:"CodeDestinyHan","CodeDestinyRounded","FlowV2 Title Malgun",var(--font-body);}
 .themes {display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 0;padding:0;list-style:none}
 .themes li {border:1px solid color-mix(in srgb,var(--fv-night-gold) 42%,transparent);background:color-mix(in srgb,var(--fv-night) 84%,transparent);color:var(--fv-night-ink);border-radius:999px;font-size:.825rem;font-weight:600;line-height:1.4;padding:6px 11px;letter-spacing:-.02em}
