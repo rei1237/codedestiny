@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { getApiBaseUrl } from "../_lib/api-config";
 import { REVIEW_REWARD_IMAGE, REVIEW_WRITE_URL, reviewRewardCopy, reviewRewardLabel, paidReviewCopy } from "@/js/review-reward-copy.mjs";
 import QuickReviewComposer from "./QuickReviewComposer";
+import { useImageAlt } from "@/lib/i18n/useImageAlt";
 import "@/styles/review-reward.css";
 
 export type ReviewRewardPolicy = { amount: number; valueKRW?: number; social?: { amount: number; valueKRW: number }; currency: string; trigger: string };
@@ -41,6 +42,7 @@ export default function ReviewRewardBanner({ policy, onWrite, brand = 'ggulggul'
   /** 후기 카탈로그 상품 id(worker/lib/review-product-catalog.js). 작성 가능하면 작성기가 미리 고른다. */
   reviewProductId?: string;
 }) {
+  const imgAlt = useImageAlt();
   const [loadedPolicy, setLoadedPolicy] = useState<ReviewRewardPolicy | null>(null);
   const owner = useResultBannerOwner(afterResult);
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function ReviewRewardBanner({ policy, onWrite, brand = 'ggulggul'
         {afterResult && locale === 'ko' ? null : onWrite ? <button type="button" className="cd-review-invite__action" onClick={onWrite}>{copy.action}</button>
           : <Link href={REVIEW_WRITE_URL} className="cd-review-invite__action">{copy.action}</Link>}
       </div>
-      <Image src={afterResult ? paidReviewCopy(brand, locale).image : onWrite ? "/images/reviews/yeoni-moonstone-gift-v1.webp" : REVIEW_REWARD_IMAGE} alt={brand === 'yeongnyangi' ? '달빛 상담실의 영냥이' : onWrite ? '편지와 월정석을 든 꽃돼지 연이' : reviewRewardCopy.imageAlt} width={360} height={240} className="cd-review-invite__image" />
+      <Image src={afterResult ? paidReviewCopy(brand, locale).image : onWrite ? "/images/reviews/yeoni-moonstone-gift-v1.webp" : REVIEW_REWARD_IMAGE} alt={brand === 'yeongnyangi' ? imgAlt('yeongnyangiMoonlitRoom', '달빛 상담실의 영냥이') : onWrite ? imgAlt('yeoniLetterMoonstone', '편지와 월정석을 든 꽃돼지 연이') : imgAlt('reviewGiftYeoniYeongnyangi', reviewRewardCopy.imageAlt)} width={360} height={240} className="cd-review-invite__image" />
       {afterResult && locale === 'ko' && <QuickReviewComposer brand={brand} reviewProductId={reviewProductId} rewardLabel={reward} />}
     </section>
   );

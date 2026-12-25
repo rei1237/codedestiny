@@ -460,5 +460,47 @@
     "de": "Yeongnyangi on a cushion, waiting to hear your story",
     "nl": "Yeongnyangi on a cushion, waiting to hear your story",
     "ms": "Yeongnyangi on a cushion, waiting to hear your story"
+  },
+  "imageAlt.yeongnyangiMoonlitRoom": {
+    "ko": "달빛 상담실의 영냥이",
+    "en": "Yeongnyangi in the moonlit consultation room",
+    "ja": "月明かりの相談室にいるヨンニャンイ",
+    "zh-CN": "月光咨询室里的灵喵",
+    "zh-TW": "月光諮詢室裡的靈喵",
+    "vi": "Yeongnyangi in the moonlit consultation room",
+    "hi": "Yeongnyangi in the moonlit consultation room",
+    "es": "Yeongnyangi in the moonlit consultation room",
+    "fr": "Yeongnyangi in the moonlit consultation room",
+    "de": "Yeongnyangi in the moonlit consultation room",
+    "nl": "Yeongnyangi in the moonlit consultation room",
+    "ms": "Yeongnyangi in the moonlit consultation room"
+  },
+  "imageAlt.yeoniLetterMoonstone": {
+    "ko": "편지와 월정석을 든 꽃돼지 연이",
+    "en": "Yeoni the flower pig holding a letter and a moonstone",
+    "ja": "手紙と月精石を持つ花豚ヨニ",
+    "zh-CN": "拿着信和月精石的花猪 Yeoni",
+    "zh-TW": "拿著信和月精石的花豬 Yeoni",
+    "vi": "Yeoni the flower pig holding a letter and a moonstone",
+    "hi": "Yeoni the flower pig holding a letter and a moonstone",
+    "es": "Yeoni the flower pig holding a letter and a moonstone",
+    "fr": "Yeoni the flower pig holding a letter and a moonstone",
+    "de": "Yeoni the flower pig holding a letter and a moonstone",
+    "nl": "Yeoni the flower pig holding a letter and a moonstone",
+    "ms": "Yeoni the flower pig holding a letter and a moonstone"
+  },
+  "imageAlt.reviewGiftYeoniYeongnyangi": {
+    "ko": "후기 편지와 월정석을 함께 건네는 꽃돼지 연이와 영냥이",
+    "en": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "ja": "レビューの手紙と月精石を一緒に手渡す花豚ヨニとヨンニャンイ",
+    "zh-CN": "一起递上评价信和月精石的花猪 Yeoni 与灵喵",
+    "zh-TW": "一起遞上評價信和月精石的花豬 Yeoni 與靈喵",
+    "vi": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "hi": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "es": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "fr": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "de": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "nl": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together",
+    "ms": "Yeoni the flower pig and Yeongnyangi handing over a review letter and moonstones together"
   }
 }
