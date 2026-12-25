@@ -4795,12 +4795,15 @@ export default function PointsPage() {
       <MoonShopMain>
         <div className="relative mx-auto w-full max-w-6xl space-y-5">
           {!consultationShop && <MoonlightShopHero />}
-          <AccountStateCard
-            state="logged-out"
-            tone={stateTone}
-            message="이용권과 월정석은 로그인한 뒤 확인할 수 있어요."
-            action={{ label: "로그인", href: accountLoginHref("/points/") }}
-          />
+          {/* 비로그인에서도 /points/#moonlight-plans 링크가 닿을 자리(로그인 뒤 같은 해시로 돌아와 이용권 머리에 맞춰진다). */}
+          <div id="moonlight-plans" className="scroll-mt-24">
+            <AccountStateCard
+              state="logged-out"
+              tone={stateTone}
+              message="이용권과 월정석은 로그인한 뒤 확인할 수 있어요."
+              action={{ label: "로그인", href: accountLoginHref("/points/") }}
+            />
+          </div>
         </div>
         {returnToasts}
       </MoonShopMain>
