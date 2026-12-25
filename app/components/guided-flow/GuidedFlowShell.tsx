@@ -81,6 +81,17 @@ export function GuidedFlowShell({ flow, labels, titles, landing, renderStep, bra
       const need = fieldRect && ctaNeed > fieldNeed ? Math.max(fieldNeed, Math.min(ctaNeed, fieldRect.top - 72)) : Math.max(fieldNeed, ctaNeed);
       if (offset > 0 && need > 0) window.scrollBy(0, need);
     }
+    // 2026-12-25: 단계가 통째로 보여야 하는 부분(data-gf-keep-visible, 시진 다이얼)이 하단 고정 CTA 에 걸리면
+    // 그만큼 더 내린다. 단, 그 부분의 위 끝은 헤더 아래(76px)에 남긴다. 낮은 화면(1366x768 등)만 해당한다.
+    if (!consentOpen && typeof window.scrollBy === 'function') {
+      const keep = rootRef.current?.querySelector<HTMLElement>('[data-gf-keep-visible]');
+      const bar = keep ? rootRef.current?.querySelector<HTMLElement>(`.${styles.cta}`) : null;
+      if (keep && bar && typeof window.getComputedStyle === 'function' && window.getComputedStyle(bar).position === 'sticky') {
+        const box = keep.getBoundingClientRect();
+        const need = Math.min(box.bottom - bar.getBoundingClientRect().top + 12, box.top - 76);
+        if (need > 0) window.scrollBy(0, need);
+      }
+    }
     title.focus({ preventScroll: true });
   }, [step, state.source]);
 

@@ -279,7 +279,7 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
   return <>
     <p className={styles.label}>{t('birth.sijinLabel')}</p>
     {/* 2026-12-24: 12시진을 시계처럼 둥글게 놓는다(자시가 맨 위, 시계 방향). 바늘이 고른 시진을 가리키고 가운데에 이름·시각 범위를 보여 준다. */}
-    <div className={styles.dialWrap}>
+    <div className={styles.dialWrap} data-gf-keep-visible="">
       <div className={styles.dial} data-selected={chip ? 'true' : undefined}>
         <span className={styles.needle} aria-hidden="true" style={{ '--gf-needle': `${needleAngle}deg` } as CSSProperties} />
         <div className={styles.dialCenter} aria-live="polite">

@@ -170,8 +170,12 @@
   container-type: inline-size;
 }
 .dial {
-  --gf-dial: min(100cqi, 21rem);
-  --gf-dial-item: clamp(3rem, 16.5cqi, 3.5rem);
+  /* 2026-12-25: 단계 첫 화면에서 다이얼 아래끝이 하단 고정 CTA·내비 위에 오도록 화면 높이로도 줄인다.
+     reserve = 다이얼 위(헤더·진행·제목·안내, 실측 272px) + 아래 고정 묶음(CTA+하단 내비, 실측 192px) + 여백 14px.
+     15rem 아래로는 줄이지 않는다(칸 44px 이상·칸 사이 여유 유지). 그보다 낮은 화면은 셸이 다이얼까지 내려 준다(data-gf-keep-visible). */
+  --gf-dial-reserve: calc(478px + env(safe-area-inset-bottom, 0px));
+  --gf-dial: min(100cqi, max(15rem, min(21rem, calc(100svh - var(--gf-dial-reserve)))));
+  --gf-dial-item: max(2.75rem, min(clamp(3rem, 16.5cqi, 3.5rem), calc(var(--gf-dial) / 6)));
   --gf-dial-r: calc(var(--gf-dial) / 2 - var(--gf-dial-item) / 2 - 2px);
   position: relative;
   width: var(--gf-dial);
@@ -201,8 +205,10 @@
 }
 @container (min-width: 34rem) {
   .dial {
-    --gf-dial: 24rem;
-    --gf-dial-item: 3.875rem;
+    /* 넓은 화면: 위 318px(패널 여백 포함) + 아래 236px(CTA+도크+접기 손잡이) + 여백 14px, 12-25 실측 */
+    --gf-dial-reserve: 568px;
+    --gf-dial: max(15rem, min(24rem, calc(100svh - var(--gf-dial-reserve))));
+    --gf-dial-item: max(2.75rem, min(3.875rem, calc(var(--gf-dial) / 6.2)));
   }
   .dialItemName,
   .dialItemGlyph {
