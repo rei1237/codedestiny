@@ -826,6 +826,10 @@ function runDirectPgOverlayTests() {
   // 실측: 결제창 하단에서 elementsFromPoint 가 .cd-cookie-consent__actions 를 맨 앞으로 돌려줬다.
   assertContains(indexSource, "body.cd-direct-pg-open #cdCookieConsent,", "cookie banner must be suppressed while the PG window is open");
   assertContains(indexSource, "body:has(> #imp-iframe-wrapper) #cdCookieConsent,", "renderer-agnostic net: PG window presence must suppress the cookie banner");
+  // ⓕ 2026-12-25 운영 실측: FLOW_V2 결제 확인 시트(z 2147483000)가 결제 중 열려 있어 PC 결제창(99999)이 그 아래에 깔렸다.
+  // 결제창 자체를 최상단으로 올린다 — 셸과 Next 루트 CSS 양쪽.
+  assertContains(indexSource, "#imp-iframe-wrapper{z-index:2147483647!important}", "shell: the PG window must sit above every overlay");
+  assertContains(readFileSync("styles/globals.css", "utf8"), "#imp-iframe-wrapper {\n  z-index: 2147483647 !important;", "Next root CSS: the PG window must sit above every overlay (FLOW_V2 PaymentSheet)");
   assertContains(indexSource, "body.cd-direct-pg-open .theme-switch-wrapper,", "theme switch (inline z-index !important) must be suppressed while the PG window is open");
   assertContains(indexSource, "document.body.classList.toggle('cd-direct-pg-open', !!isOpen);", "the suppression window must mirror itself onto body for the CSS above");
 

@@ -2322,3 +2322,12 @@ body:has(main.moon-shop) [role="note"] {
     display: none !important;
   }
 }
+
+/* 🔴 PG(PortOne) 결제창은 어떤 화면 UI보다도 위에 뜬다 (2026-12-25 운영 실측).
+   SDK 는 body 직속 #imp-iframe-wrapper 를 인라인 z-index:99999 로 만든다(!important 없음).
+   결제 확인 시트(FLOW_V2 PaymentSheet, 2147483000)처럼 그보다 높은 오버레이가 결제 중 열려 있으면
+   PC 카카오페이 QR·카드 결제창이 시트 아래에 깔려 결제를 할 수 없었다. 오버레이마다 낮추지 않고
+   결제창 자체를 최상단으로 올린다 — 결제창이 닫히면 SDK 가 이 요소를 지우므로 다른 화면에는 영향이 없다. */
+#imp-iframe-wrapper {
+  z-index: 2147483647 !important;
+}
