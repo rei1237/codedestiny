@@ -11,6 +11,7 @@ import styles from "./tutorial-webtoon.module.css";
  * 튜토리얼 웹툰 뷰어 — 접힌 한 줄을 누르면 컷이 세로로 펼쳐진다.
  *
  * - mode="auto": 처음 온 사람에게만 한 줄이 보인다. 펼치거나 닫으면 `cd:tutorial:<id>:seen` 에 남겨 다음 방문부터 숨긴다.
+ *   이미 본 사람은 서버가 그린 한 줄을 첫 그리기 전에 인라인 스크립트로 감춘다(잠깐 보였다 사라지며 아래를 밀지 않게).
  * - mode="replay": 도움말 화면용. 본 기록과 상관없이 늘 보이고, 건너뛰기는 접기만 한다.
  * - 접힌 동안에는 컷을 그리지 않아 그림을 받지 않는다. 말풍선 글은 그림에 굽지 않고 `tutorial` 사전에서 읽는다.
  */
@@ -62,6 +63,10 @@ function koText(key: string): string {
   return typeof node === "string" ? node : "";
 }
 
+const noop = () => () => {};
+/** 서버가 그린 한 줄을 첫 그리기 전에 감춘다. 저장소가 막혀 있으면 그대로 둔다(React 판정과 같다). */
+const hideSeenScript = (key: string) => `try{if(localStorage.getItem(${JSON.stringify(key)})==="1")document.currentScript.parentElement.style.display="none"}catch(e){}`;
+
 const percent = (value: number) => `${Math.round(value * 10000) / 100}%`;
 
 function CutArt({ art }: { art: TutorialArt }) {
@@ -87,6 +92,8 @@ export default function TutorialWebtoon({ id, guide, mode = "auto", tone, hereHr
   const seenKey = tutorialSeenKey(id);
   // 서버와 첫 그리기는 "아직 안 봄"으로 맞춘다(처음 온 사람 화면이 밀리지 않게). 본 사람은 하이드레이션 뒤에 사라진다.
   const seen = useSyncExternalStore(subscribe, () => readSeen(seenKey), () => false);
+  // 서버 그리기와 하이드레이션 첫 패스에서만 참이다. 클라이언트에서 새로 그릴 때는 스크립트가 실행되지 않으므로 넣지 않는다.
+  const serverPass = useSyncExternalStore(noop, () => false, () => true);
   const [open, setOpen] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -143,7 +150,9 @@ export default function TutorialWebtoon({ id, guide, mode = "auto", tone, hereHr
       data-tutorial-guide={tutorial.guide}
       data-open={open ? "true" : "false"}
       data-cd-theme={tone === "night" ? "night" : undefined}
+      suppressHydrationWarning
     >
+      {auto && serverPass && <script dangerouslySetInnerHTML={{ __html: hideSeenScript(seenKey) }} />}
       <div className={styles.bar}>
         <button ref={toggleRef} type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={toggle}>
           <span className={styles.mark} aria-hidden="true" />
