@@ -12712,7 +12712,8 @@ function renderAstroInsightLegacyNeon() {
       var astroEvidenceStore = _cdAIPromptEvidenceStore();
       _cdBindQuestionRecovery('astrology', { question: inputEl, answer: answerEl, output: outputEl, wrap: outputWrap, copy: copyBtn, busy: function() { return inFlight; }, loading: setLoading, status: function(message, tone) { _astroSetPromptStatus(statusEl, message, tone); } });
       // 생성 성공 시에만 올린다. 실패 재시도는 같은 requestId(재결제 없음), 성공 후 재요청은 새 결제.
-      var astroRequestEpoch = 0;
+      // 새로고침해도 이어지게 브라우저에 저장한다. 메모리에만 두면 0 으로 돌아가 같은 질문의 새 결제가 지난 결과로 빠진다.
+      var astroRequestEpoch = (function() { try { return Math.max(0, parseInt(window.localStorage.getItem('cd:ai-question-epoch:astrology'), 10) || 0); } catch (_) { return 0; } })();
       var astroRetryFree = false;
       _astroSetCoinBalanceText(balanceEl);
 
@@ -12820,6 +12821,7 @@ function renderAstroInsightLegacyNeon() {
             astroEvidenceStore.clear();
             astroRetryFree = false;
             astroRequestEpoch += 1;
+            try { window.localStorage.setItem('cd:ai-question-epoch:astrology', String(astroRequestEpoch)); } catch (_) {}
             if (resultText && paidResumeDone) { paidResumeDone(true); paidResumeDone = null; }
 
             _astroSetPromptStatus(
@@ -19304,7 +19306,8 @@ function renderZiwei(p, natal, targetId) {
     var zwEvidenceStore = _cdAIPromptEvidenceStore();
     _cdBindQuestionRecovery('ziwei', { question: questionEl, answer: answerEl, output: outputEl, wrap: promptWrap, copy: copyBtn, busy: function() { return isLoading; }, loading: setLoading, status: setStatus });
     // 생성 성공 시에만 올린다. 실패 재시도는 같은 requestId(재결제 없음), 성공 후 재요청은 새 결제.
-    var zwRequestEpoch = 0;
+    // 새로고침해도 이어지게 브라우저에 저장한다. 메모리에만 두면 0 으로 돌아가 같은 질문의 새 결제가 지난 결과로 빠진다.
+    var zwRequestEpoch = (function() { try { return Math.max(0, parseInt(window.localStorage.getItem('cd:ai-question-epoch:ziwei'), 10) || 0); } catch (_) { return 0; } })();
     var zwRetryFree = false;
 
     function setStatus(message, tone) {
@@ -19478,6 +19481,7 @@ function renderZiwei(p, natal, targetId) {
           zwEvidenceStore.clear();
           zwRetryFree = false;
           zwRequestEpoch += 1;
+          try { window.localStorage.setItem('cd:ai-question-epoch:ziwei', String(zwRequestEpoch)); } catch (_) {}
           var chargedCoins = Math.max(0, Number(payload.chargedCoins || 0));
           setStatus(
             chargedCoins > 0

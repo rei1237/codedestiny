@@ -15,6 +15,7 @@ import {consumeServicePack,quoteServicePack,readPackWallet,ServicePackError,type
 import {loginForCurrentPage,resultPath,checkoutPath,type FortuneRecord} from '../yeongnyangi/_lib/api';
 import {openYeongnyangiResultFromResume,YEONGNYANGI_RESULT_RESUME_KIND} from '../yeongnyangi/_lib/result-resume';
 import {useEventMoonstones} from './useEventMoonstones';
+import {CONSULTATION_DRAFT_KEY} from '@/lib/fortune/question-entry';
 import MoonstoneDiscountBalance from './MoonstoneDiscountBalance';
 import {checkoutFailureStage,checkoutPaymentStageText,resolveCheckoutPolicyHrefs} from './checkout-copy';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
@@ -41,6 +42,12 @@ async function readCheckoutPacks(){
 }
 
 /** Display queries never grant access. A chosen method funds the prepared request through the existing gates. */
+// 결제가 끝난 상담의 시도 id 가 초안에 남으면, 같은 질문을 다시 살 때 서버가 같은 요청으로 보고 지난 결과를 돌려준다.
+// 입력 내용은 두고 시도 id 만 지워 다음 결제가 새 상담이 되게 한다.
+function openPaidResult(url:string){
+ try{const saved=JSON.parse(sessionStorage.getItem(CONSULTATION_DRAFT_KEY)||'null');if(saved){delete saved.consultationAttemptId;delete saved.preparationKey;sessionStorage.setItem(CONSULTATION_DRAFT_KEY,JSON.stringify(saved));}}catch{/* 저장소를 못 쓰면 그대로 이동한다. */}
+ window.location.replace(url);
+}
 export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutDraft}){
  const auth=useAuthStore(),owner=String(auth.user?.id||auth.user?._id||''),signedIn=auth.isAuthenticated||Boolean(auth.user);
  useEffect(()=>{void refreshAuth();},[]);
@@ -102,7 +109,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
   const row=await draft.onPrepare();if(!row)return null;
   if(account.current!==startedOwner)throw new Error('로그인 계정이 변경됐어요. 상담 내용을 다시 확인해 주세요.');
   const returnTo=resultPath(row.id,'ko');
-  if(row.paid||row.state==='AWAITING_DRAW'){window.location.replace(returnTo);return null;}
+  if(row.paid||row.state==='AWAITING_DRAW'){openPaidResult(returnTo);return null;}
   if(native&&paymentMode==='DIRECT_KRW'){window.location.assign(checkoutPath(row,'ko'));return null;}
   if(row.product.cdFeatureKey!==pricing.featureKey)throw new Error('상담 상품이 변경됐어요. 내용을 다시 확인해 주세요.');
   sheetReturn.current=returnTo;
@@ -112,9 +119,9 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
  async function redeemSheetPack(gate:PaymentSheetGateArgs,entitlementId:string):Promise<'done'|string>{
   try{
    const quote=await quoteServicePack(gate.requestId,gate.featureKey);
-   if(['paid','used'].includes(quote.status)){window.location.replace(sheetReturn.current);return 'done';}
+   if(['paid','used'].includes(quote.status)){openPaidResult(sheetReturn.current);return 'done';}
    if(quote.status!=='available'||!quote.candidates.some(pack=>pack.entitlementId===entitlementId&&pack.available))throw new Error('이용권 상태가 변경됐어요. 보유 혜택을 다시 확인해 주세요.');
-   await consumeServicePack(gate.requestId,entitlementId);window.location.replace(sheetReturn.current);return 'done';
+   await consumeServicePack(gate.requestId,entitlementId);openPaidResult(sheetReturn.current);return 'done';
   }catch(error){
    if(error instanceof ServicePackError&&error.status===401){loginForCurrentPage();return 'done';}
    if(error instanceof ServicePackError)return '이용권 적용 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.';
@@ -124,7 +131,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
  const sheetPacks:PaymentSheetPacks={items:packs.map(pack=>({id:pack.entitlementId,label:pack.label,remainingUses:pack.remainingUses,available:pack.available})),redeem:redeemSheetPack};
  function sheetResult(result:Awaited<ReturnType<typeof runPaidAccessGate>>):'done'|string{
   const code=String(result.error?.code||'');
-  if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(sheetReturn.current);return 'done';}
+  if(result.ok||code==='FORTUNE_ALREADY_PAID'){openPaidResult(sheetReturn.current);return 'done';}
   if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return 'done';}
   return ['PAYMENT_CANCELLED','PG_PAYMENT_CANCELLED'].includes(code)?CHECKOUT_CANCELLED_MESSAGE:String(result.error?.message||result.message||'');
  }
@@ -145,16 +152,16 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
    const row=await draft.onPrepare();if(!row)return;
    if(account.current!==startedOwner)throw new Error('로그인 계정이 변경됐어요. 상담 내용을 다시 확인해 주세요.');
    const returnTo=resultPath(row.id,'ko');
-   if(row.paid||row.state==='AWAITING_DRAW'){window.location.replace(returnTo);return;}
+   if(row.paid||row.state==='AWAITING_DRAW'){openPaidResult(returnTo);return;}
    if(native&&method==='direct'){window.location.assign(checkoutPath(row,'ko'));return;}
    if(row.product.cdFeatureKey!==pricing.featureKey)throw new Error('상담 상품이 변경됐어요. 내용을 다시 확인해 주세요.');
    const requestId=`yn-${row.id}`;
    if(selectedPack){
     setMessage('이용권을 확인하고 있어요.');
     const quote=await quoteServicePack(requestId,pricing.featureKey);
-    if(['paid','used'].includes(quote.status)){window.location.replace(returnTo);return;}
+    if(['paid','used'].includes(quote.status)){openPaidResult(returnTo);return;}
     if(quote.status!=='available'||!quote.candidates.some(pack=>pack.entitlementId===selectedPack.entitlementId&&pack.available))throw new Error('이용권 상태가 변경됐어요. 보유 혜택을 다시 확인해 주세요.');
-    await consumeServicePack(requestId,selectedPack.entitlementId);window.location.replace(returnTo);return;
+    await consumeServicePack(requestId,selectedPack.entitlementId);openPaidResult(returnTo);return;
    }
    setMessage(method==='direct'?'결제 창을 준비하고 있어요.':'선택한 혜택을 적용하고 있어요.');
    const result=await runPaidAccessGate({featureKey:pricing.featureKey,reason:draft.product.name,requestId,cost:pricing.cost,amountKRW:pricing.amountKRW,
@@ -163,7 +170,7 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     membershipCreditCost:pricing.membershipCreditCost,moonstoneQuantity:method==='direct'?quantity:0,
     ...(method==='direct'&&usingEvent?{moonstoneSource:'event',expectedPayableKRW:amount}:{}),disablePassFirst:method!=='pass',resume:buildResume({returnTo})});
    const code=String(result.error?.code||'');
-   if(result.ok||code==='FORTUNE_ALREADY_PAID'){window.location.replace(returnTo);return;}
+   if(result.ok||code==='FORTUNE_ALREADY_PAID'){openPaidResult(returnTo);return;}
    if(['AUTH_REQUIRED','UNAUTHORIZED'].includes(code)){loginForCurrentPage();return;}
    const stage=checkoutFailureStage(rememberedPaymentStage(requestId),result.error);
    setMessage(stage?checkoutStageMessage(stage,String(result.error?.message||'')):result.error?.message||result.message||'결제 상태를 확인하지 못했어요. 같은 상담에서 다시 확인해 주세요.');

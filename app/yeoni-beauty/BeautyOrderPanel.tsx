@@ -120,6 +120,8 @@ export default function BeautyOrderPanel() {
         <button className={styles.secondary} disabled={busy} onClick={() => setConfirmDelete(false)}>돌아가기</button>
       </div> : <button className={styles.secondary} disabled={busy} onClick={() => setConfirmDelete(true)}>내 결과 삭제</button>}
     </>}
+    {/* 주문 주소(?orderId=)로 들어오면 신청 폼이 접힌다. 새로 신청할 길을 항상 둔다. */}
+    {initial && <a className={styles.textLink} href="/yeoni-beauty/">새로 신청하기</a>}
     <a className={styles.textLink} href="/records/">보관함 열기</a>
   </section>;
 }
