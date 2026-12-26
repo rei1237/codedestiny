@@ -1,5 +1,7 @@
 // 컨셉 상담 화면이 부르는 서버 창구(worker/routes/concept-consult.js). 개발 확인 화면은 같은 모양의 mock 을 넣는다.
 import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
+import { conceptSummary } from "@/lib/concept-consult/summary.mjs";
+import paidNarrativeRetry, { type PaidNarrativeHold } from "@/js/core/paid-narrative-retry.js";
 
 export type ConceptProfile = {
   birthDate: string; birthTime: string; birthTimeUnknown: boolean;
@@ -19,9 +21,20 @@ export type ConceptResult = {
   /** 판정 규칙 charmTail 이 정한 주·부 유형. 없으면 공유 카드를 그리지 않는다. */
   tail: { main: string; sub: string } | null;
   followUpLimit: number;
+  /** 맨 위 요약. 저장된 판정과 마지막 장에서만 뽑는다. */
+  summary: { verdict: string; detail: string; years: number[]; months: string[]; action: string };
 };
-export type ConceptProgress = { resultId: string; completed: number; total: number; retryAfterMs: number; result: ConceptResult | null };
-export type ConceptFollowUps = { limit: number; exchanges: { id: string; question: string; answer: string }[]; pending: boolean };
+export type ConceptProgress = {
+  resultId: string; completed: number; total: number; retryAfterMs: number;
+  /** 다 만들어진 결과. */
+  result: ConceptResult | null;
+  /** 아직 쓰는 중이지만 먼저 읽을 수 있는 장이 있을 때. 안 된 장은 body 가 비어 있다. */
+  partial: ConceptResult | null;
+  /** 자동 생성이 멈춰 고객이 무료 재시도나 환불 요청을 골라야 할 때. */
+  hold: PaidNarrativeHold | null;
+};
+/** message: 안전 안내처럼 질문 대신 보여 줄 서버 문장. */
+export type ConceptFollowUps = { limit: number; exchanges: { id: string; question: string; answer: string }[]; pending: boolean; message: string };
 
 /** gone: 다시 시도해도 열리지 않는다(없음·환불). unpaid: 결제 기록이 없다. retry: 다시 시도하면 이어 간다. */
 export type ConceptErrorKind = "gone" | "unpaid" | "retry";
@@ -35,6 +48,8 @@ export type ConceptApi = {
   resume(resultId: string): Promise<ConceptProgress>;
   /** 저장된 원본을 그대로 연다. 결제·생성을 새로 일으키지 않는다. */
   open(resultId: string): Promise<ConceptProgress>;
+  /** 이 상품의 가장 최근 상담. 산 적이 없으면 null. */
+  latest(): Promise<ConceptProgress | null>;
   followUps(resultId: string): Promise<ConceptFollowUps>;
   ask(resultId: string, questionId: string, question: string): Promise<ConceptFollowUps>;
 };
@@ -75,6 +90,7 @@ function toResult(data: Json): ConceptResult {
     chapters: (Array.isArray(data.chapters) ? data.chapters : []).map((chapter: Json) => ({ id: text(chapter.id), titleKey: text(chapter.titleKey), body: text(chapter.body) })),
     tail: tail?.main ? { main: tail.main, sub: text(tail.sub) } : null,
     followUpLimit: Number((data.followUps as { limit?: number } | undefined)?.limit) || 0,
+    summary: conceptSummary(data as Parameters<typeof conceptSummary>[0]),
   };
 }
 
@@ -84,9 +100,11 @@ function toProgress(status: number, data: Json): ConceptProgress {
   const done = status === 200 && data.status === "completed";
   const result = done ? toResult(data) : null;
   const total = Number(data.totalParts) || result?.chapters.length || 0;
+  const completed = done ? total : Array.isArray(data.completedParts) ? data.completedParts.length : 0;
   return {
-    resultId: text(data.resultId), total, result,
-    completed: done ? total : Array.isArray(data.completedParts) ? data.completedParts.length : 0,
+    resultId: text(data.resultId), total, result, completed,
+    partial: !done && completed > 0 ? toResult(data) : null,
+    hold: done ? null : paidNarrativeRetry.holdOf(data, text(data.resultId)),
     retryAfterMs: Math.min(15000, Math.max(1500, Number(data.retryAfterMs) || 3000)),
   };
 }
@@ -94,6 +112,7 @@ function toProgress(status: number, data: Json): ConceptProgress {
 function toFollowUps(data: Json): ConceptFollowUps {
   return {
     limit: Number(data.limit) || 0, pending: Boolean(data.pending),
+    message: data.reason === "QUESTION_SAFETY" ? text(data.message) : "",
     exchanges: (Array.isArray(data.exchanges) ? data.exchanges : []).map((turn: Json) => ({ id: text(turn.id), question: text(turn.question), answer: text(turn.answer) })),
   };
 }
@@ -126,6 +145,10 @@ export function createConceptApi(productId: string): ConceptApi {
     start: async (requestId, input) => toProgress(...(await call("", { requestId, ...input }))),
     resume: async (resultId) => toProgress(...(await call("", { resumeResultId: resultId }))),
     open: async (resultId) => toProgress(...(await call(`?resultId=${encodeURIComponent(resultId)}`))),
+    latest: async () => {
+      const [status, data] = await call("");
+      return status === 404 ? null : toProgress(status, data);
+    },
     followUps: (resultId) => followUp(`/followup?resultId=${encodeURIComponent(resultId)}`),
     ask: (resultId, questionId, question) => followUp("/followup", { resultId, questionId, question }),
   };

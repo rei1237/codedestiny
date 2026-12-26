@@ -18,6 +18,7 @@ import { useLocale } from '@/lib/i18n/useT';
 import { recordsCopy } from '@/lib/records/copy';
 import { SavedYoga, SavedGeomancy, SavedTotem, SavedNaming } from './SavedSupplementalReadings';
 import { SavedChapters, SavedText } from './SavedReadingParts';
+import { useConceptText } from '@/app/consultations/[slug]/_concept/concept-text';
 import { SavedSaju, SavedZiwei, SavedAstrology, SavedVedic, SavedHumanDesignGraph, SavedCards, SavedFacts } from './SavedCharts';
 import { RelationshipReportHero, RelationshipReportChapters } from '@/app/relationship-boundary-test/RelationshipReportParts';
 import { CompassSavedChapters } from '@/app/destiny-compass/_components/SavedCompassReport';
@@ -148,7 +149,15 @@ export default function SavedServiceReading({source,serviceId,value,status}:{sou
  if(family==='sibyl') return <SavedSibylReading value={model}/>;
  if(family==='fpti') return <SavedFptiReading value={model}/>;
  if(family==='naming') return <SavedNaming row={model}/>;
+ if(family==='concept') return <SavedConceptReading row={row}/>;
  return <div className={styles.reader} data-saved-family={family}>{body}</div>;
+}
+
+// 컨셉 상담은 장 제목을 번역 키로 저장한다. 읽을 때 지금 언어로 바꾼다(본문은 저장 원문 그대로).
+function SavedConceptReading({row}:{row:Record<string,unknown>}) {
+ const t=useConceptText();
+ const chapters=list(row.chapters).map(item=>{ const chapter=object(item); return {title:t(text(chapter.titleKey)),body:text(chapter.body)}; });
+ return <div className={styles.reader} data-saved-family="concept"><SavedChapters value={{chapters}}/></div>;
 }
 
 

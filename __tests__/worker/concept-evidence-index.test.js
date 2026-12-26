@@ -1,5 +1,6 @@
 /** @jest-environment node */
 // 컨셉 상담 조립기와 시드 배선 — 실제 명식·자미 엔진으로 돌고, 숙요만 고정 본명숙을 주입한다(LLM·DB·결제 없음).
+import { jest } from '@jest/globals';
 import { CONCEPT_RULES, seedConceptConsult } from '../../worker/routes/concept-consult.js';
 import { CONCEPT_EVIDENCE_FIELDS, buildConceptPreviewFacts } from '../../worker/lib/concept-consult/evidence/index.js';
 import { buildSajuConceptEvidence } from '../../worker/lib/concept-consult/evidence/saju.js';
@@ -12,6 +13,8 @@ import { MARRIAGE_SECRET_PRODUCT } from '../../lib/concept-consult/products/marr
 import { REUNION_READING_PRODUCT } from '../../lib/concept-consult/products/reunion-reading.mjs';
 import { EGYPT_DECK, EGYPT_POSITIONS } from '../../lib/concept-consult/egypt-deck.mjs';
 
+// 네오 원문은 TypeScript 파일이라 jest 가 읽지 못한다. 라우트가 부를 때 불러오므로 여기서 바꿔 둔다.
+jest.unstable_mockModule('../../worker/yeongnyangi/prompts/persona/neo.ts', () => ({ persona: '네오 원문' }));
 const today = '2026-12-24';
 const profile = { birthDate: '1990-05-17', birthTime: '08:30', calendarType: 'solar', gender: 'female' };
 const partner = { birthDate: '1988-11-02', calendarType: 'solar' };

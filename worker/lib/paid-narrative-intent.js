@@ -84,10 +84,10 @@ async function seedIntent(env, featureKey, body, userId) {
       return seedPetNarrative(featureKey === "pet-saju-ai-consultation" ? "report" : "compat", body, env);
     }
     case "conceptConsult": {
-      // 플래그가 꺼져 있거나 등록소에 없는 상품은 결제 전 의도부터 받지 않는다.
-      const { conceptFeatureKey, isConceptConsultEnabled, listConceptProducts } = await import("../../lib/concept-consult/registry.mjs");
-      const product = isConceptConsultEnabled(env) ? listConceptProducts().find(item => conceptFeatureKey(item.id) === featureKey) : null;
-      if (!product) throw invalid("FEATURE_NOT_SUPPORTED");
+      // 판매가 닫혔거나 등록소에 없는 상품은 결제 전 의도부터 받지 않는다.
+      const { conceptFeatureKey, isConceptSaleOpen, listConceptProducts } = await import("../../lib/concept-consult/registry.mjs");
+      const product = listConceptProducts().find(item => conceptFeatureKey(item.id) === featureKey);
+      if (!product || !isConceptSaleOpen(env, product.id)) throw invalid("FEATURE_NOT_SUPPORTED");
       const { seedConceptConsult } = await import("../routes/concept-consult.js");
       return seedConceptConsult(product, body, { env });
     }

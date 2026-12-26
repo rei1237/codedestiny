@@ -130,7 +130,19 @@
       "faqWhereA": "确认付款后立刻开始撰写，写好的章节可以先看。关闭页面也会保存在保管箱，随时可以再打开。",
       "trust": "解读方式由拥有10年经验的命理学者朴炳夏设计，文字由 AI 根据你的信息计算结果撰写。",
       "timeWhy": "这项解读还会看紫微斗数（以星曜位置看命的东方星占），所以必须有出生时间。",
-      "timeAlternative": "查看无需出生时间的“{name}”"
+      "timeAlternative": "查看无需出生时间的“{name}”",
+      "summaryTitle": "一眼看懂",
+      "summaryVerdict": "一句话",
+      "summaryWhen": "重要时期",
+      "summaryToday": "今天要做的事",
+      "whenYear": "{year}年",
+      "whenMonth": "{year}年{month}月",
+      "progressLine": "共{total}章，已完成{completed}章",
+      "partialNote": "可以先读已经写好的章节，其余章节正在书写。关闭窗口后也会保存在收藏箱里。",
+      "nextPending": "正在书写下一章。",
+      "ctaResume": "继续查看正在书写的解读",
+      "resumeNote": "您有一份还没写完的解读。",
+      "startNew": "重新开始咨询"
     },
     "moneyBowl": {
       "name": "财富之碗解读",

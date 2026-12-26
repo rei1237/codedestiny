@@ -130,7 +130,19 @@
       "faqWhereA": "결제가 확인되면 바로 쓰기 시작하고, 완성된 장부터 읽을 수 있어요. 화면을 닫아도 보관함에 남으니 언제든 다시 열어 보세요.",
       "trust": "풀이 방식은 10년 경력 명리학자 박병하가 설계했고, 글은 AI가 내 정보로 계산한 결과를 바탕으로 써요.",
       "timeWhy": "이 상담은 자미두수(별의 자리로 보는 동양 별점)를 함께 봐서 태어난 시간이 꼭 있어야 해요.",
-      "timeAlternative": "시간 없이 볼 수 있는 “{name}” 보기"
+      "timeAlternative": "시간 없이 볼 수 있는 “{name}” 보기",
+      "summaryTitle": "한눈에 보기",
+      "summaryVerdict": "한마디로",
+      "summaryWhen": "중요한 시기",
+      "summaryToday": "오늘 할 일",
+      "whenYear": "{year}년",
+      "whenMonth": "{year}년 {month}월",
+      "progressLine": "{total}장 중 {completed}장 완성",
+      "partialNote": "완성된 장부터 읽어 보세요. 나머지 장은 지금 쓰고 있어요. 창을 닫아도 보관함에 남아요.",
+      "nextPending": "다음 장을 쓰고 있어요.",
+      "ctaResume": "쓰고 있는 풀이 이어 보기",
+      "resumeNote": "아직 다 완성되지 않은 풀이가 있어요.",
+      "startNew": "새로 상담받기"
     },
     "moneyBowl": {
       "name": "돈그릇",

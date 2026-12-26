@@ -42,6 +42,17 @@ describe("buildConceptSystemPrompt", () => {
     expect(prompt.indexOf("[하지 않는 것]")).toBeLessThan(prompt.indexOf("[말투]"));
   });
 
+  test("장마다 결론을 먼저 말하고, 두 사람 상담에만 안전 문장을 넣는다", () => {
+    const alone = buildConceptSystemPrompt({ product, masterName: "서한비" });
+    expect(alone).toContain("3. 첫 두 문장 안에 이 장 질문의 답을 분명하게 말합니다.");
+    expect(alone).toContain("양다리 답은 쓰지 않습니다.");
+    expect(alone).not.toContain("[두 사람 상담에서 지킬 것]");
+    const pair = buildConceptSystemPrompt({ product: { ...product, inputs: ["me", "partner"] }, masterName: "서한비" });
+    const rules = pair.slice(pair.indexOf("[두 사람 상담에서 지킬 것]"), pair.indexOf("[말투]"));
+    expect(rules).toContain("폭력·협박·통제·스토킹이 보이는 관계에서는");
+    expect(rules).toContain("질문자의 안전을 지키는 행동을 먼저 말합니다.");
+  });
+
   test("말투에는 레포 페르소나 원문과 그 마스터의 보충 한 줄만 붙는다", () => {
     const prompt = buildConceptSystemPrompt({ product, masterName: "서한비" });
     const tone = prompt.slice(prompt.indexOf("[말투]"));

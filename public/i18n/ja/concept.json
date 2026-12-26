@@ -130,7 +130,19 @@
       "faqWhereA": "お支払いが確認できるとすぐに書き始め、できた章から読めます。画面を閉じても保管箱に残るので、いつでも開き直せます。",
       "trust": "鑑定の方式は経歴10年の命理学者パク・ビョンハが設計し、文章はあなたの情報で計算した結果をもとにAIが書きます。",
       "timeWhy": "この鑑定は紫微斗数（星の配置で見る東洋の星占い）も使うため、生まれた時間が必要です。",
-      "timeAlternative": "時間なしで見られる「{name}」を見る"
+      "timeAlternative": "時間なしで見られる「{name}」を見る",
+      "summaryTitle": "ひと目でわかる",
+      "summaryVerdict": "ひと言で",
+      "summaryWhen": "大事な時期",
+      "summaryToday": "今日すること",
+      "whenYear": "{year}年",
+      "whenMonth": "{year}年{month}月",
+      "progressLine": "全{total}章のうち{completed}章が完成",
+      "partialNote": "完成した章から読めます。残りの章は今書いています。画面を閉じても保管箱に残ります。",
+      "nextPending": "次の章を書いています。",
+      "ctaResume": "作成中の鑑定を続けて見る",
+      "resumeNote": "まだ完成していない鑑定があります。",
+      "startNew": "新しく鑑定を受ける"
     },
     "moneyBowl": {
       "name": "お金の器鑑定",

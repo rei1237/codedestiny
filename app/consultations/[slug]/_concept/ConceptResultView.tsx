@@ -1,19 +1,43 @@
 "use client";
 
-// 컨셉 상담 결과 화면: 장이 완성되는 동안 LoadingScene → 끝나면 한 번에 한 장 + ChapterNav.
+// 컨셉 상담 결과 화면: 첫 장이 나올 때까지 LoadingScene → 완성된 장부터 한 번에 한 장 + ChapterNav.
+// 생성이 멈추면 무료 재시도·환불 패널을 먼저 보여 주고, 이미 완성된 장은 그 아래에서 계속 읽게 한다.
 // 마지막 장 아래에 공유 한 줄 카드와 이어서 묻기를 둔다. 다시 열 때는 저장된 원본만 읽는다(결제·생성 없음).
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { PaidNarrativeHold } from "@/js/core/paid-narrative-retry.js";
+import PaidNarrativeRetryPanel from "@/app/components/PaidNarrativeRetryPanel";
 import ChapterNav from "@/app/components/ds/ChapterNav/ChapterNav";
 import ErrorState from "@/app/components/ds/ErrorState/ErrorState";
 import LoadingScene from "@/app/components/ds/LoadingScene/LoadingScene";
 import type { RoomMaster } from "@/app/components/expert-consulting/MasterRoomScene";
 import Button from "@/app/components/ds/Button/Button";
+import button from "@/app/components/ds/Button/Button.module.css";
+import { questionThumb } from "@/lib/catalog/question-shelf.mjs";
 import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptProgress, type ConceptResult } from "./concept-api";
 import type { ConceptText } from "./concept-text";
 import styles from "./concept.module.css";
 
 /* 상담실 그림이 있는 마스터만 그림을 싣는다. 그림이 없는 마스터(연이)는 진행 표시만 보인다. */
 const ROOMS: Record<string, RoomMaster> = { hanbi: "hanbi", neo: "neo", yun: "yun", musung: "musung" };
+
+/** 결과 화면 머리말. 상품 그림을 작게 이어 보여 준다. 그림이 없는 상품은 이름만 둔다. */
+export function ConceptResultHead({ t, product }: { t: ConceptText; product: { id: string; nameKey: string; questionKey: string } }) {
+  const thumb = questionThumb(product.id);
+  return (
+    <header className={styles.resultHead}>
+      {thumb ? (
+        <picture>
+          <source type="image/avif" srcSet={thumb.avif} sizes="108px" />
+          <img src={thumb.src} srcSet={thumb.webp} sizes="108px" width={thumb.width} height={thumb.height} alt="" decoding="async" />
+        </picture>
+      ) : null}
+      <div>
+        <h1 className={styles.resultName}>{t(product.nameKey)}</h1>
+        <p className={styles.note}>{t(product.questionKey)}</p>
+      </div>
+    </header>
+  );
+}
 
 export type ConceptResultViewProps = {
   api: ConceptApi;
@@ -25,12 +49,16 @@ export type ConceptResultViewProps = {
   start: () => Promise<ConceptProgress>;
   initial?: ConceptProgress | null;
   onResultId?: (resultId: string) => void;
+  /** 다 읽은 뒤 맨 아래에 놓을 것(연관 상품·새로 상담받기). */
+  footer?: ReactNode;
 };
 
-type Phase = { kind: "loading"; completed: number; total: number } | { kind: "done"; result: ConceptResult } | { kind: "error"; gone: boolean };
+type Writing = { completed: number; total: number; partial: ConceptResult | null };
+type Phase = ({ kind: "loading" } & Writing) | ({ kind: "hold"; hold: PaidNarrativeHold } & Writing) | { kind: "done"; result: ConceptResult } | { kind: "error"; gone: boolean };
+const WAITING: Phase = { kind: "loading", completed: 0, total: 0, partial: null };
 
-export default function ConceptResultView({ api, t, prefix, master, start, initial = null, onResultId }: ConceptResultViewProps) {
-  const [phase, setPhase] = useState<Phase>({ kind: "loading", completed: 0, total: 0 });
+export default function ConceptResultView({ api, t, prefix, master, start, initial = null, onResultId, footer }: ConceptResultViewProps) {
+  const [phase, setPhase] = useState<Phase>(WAITING);
   const [attempt, setAttempt] = useState(0);
   const resultIdRef = useRef(initial?.resultId || "");
   const initialRef = useRef(initial);
@@ -44,7 +72,9 @@ export default function ConceptResultView({ api, t, prefix, master, start, initi
       if (!alive) return;
       if (progress.resultId && progress.resultId !== resultIdRef.current) { resultIdRef.current = progress.resultId; onResultId?.(progress.resultId); }
       if (progress.result) { setPhase({ kind: "done", result: progress.result }); return; }
-      setPhase({ kind: "loading", completed: progress.completed, total: progress.total });
+      const { completed, total, partial, hold } = progress;
+      if (hold) { setPhase({ kind: "hold", hold, completed, total, partial }); return; }
+      setPhase({ kind: "loading", completed, total, partial });
       timer = setTimeout(() => { void step(() => api.resume(resultIdRef.current)); }, progress.retryAfterMs);
     };
     const step = async (load: () => Promise<ConceptProgress>) => {
@@ -61,20 +91,40 @@ export default function ConceptResultView({ api, t, prefix, master, start, initi
     return () => { alive = false; if (timer) clearTimeout(timer); };
   }, [api, attempt, onResultId]);
 
-  if (phase.kind === "loading") {
+  const again = () => { setPhase(WAITING); setAttempt((value) => value + 1); };
+  if (phase.kind === "loading" && !phase.partial) {
     return <LoadingScene master={ROOMS[master]} title={t(`${prefix}.loading`)} completed={phase.completed} total={phase.total} archiveHref="/records/" />;
   }
   if (phase.kind === "error") {
     return phase.gone
       ? <ErrorState title={t("concept.ui.goneTitle")} description={t("concept.ui.goneDescription")} />
       : <ErrorState kind="generation" title={t("concept.ui.errorTitle")} description={t("concept.ui.errorDescription")} retryLabel={t("concept.ui.retry")}
-          onRetry={() => { setPhase({ kind: "loading", completed: 0, total: 0 }); setAttempt((value) => value + 1); }} />;
+          onRetry={again} />;
   }
-  return <ConceptChapters api={api} t={t} prefix={prefix} result={phase.result} />;
+  const writing = phase.kind === "done" ? null : phase;
+  const result = phase.kind === "done" ? phase.result : phase.partial;
+  return (
+    <>
+      {phase.kind === "hold" ? (
+        <PaidNarrativeRetryPanel hold={phase.hold} onResume={(body) => { resultIdRef.current = body.resumeResultId; again(); }} className={styles.hold}
+          primaryClassName={`${button.btn} ${button.primary}`} secondaryClassName={`${button.btn} ${button.secondary}`} />
+      ) : null}
+      {writing && result ? (
+        <div className={styles.progress} data-concept-progress>
+          <p className={styles.step} role="status">{t("concept.ui.progressLine", { completed: writing.completed, total: writing.total })}</p>
+          {phase.kind === "loading" ? <p className={styles.note}>{t("concept.ui.partialNote")}</p> : null}
+        </div>
+      ) : null}
+      {result ? <ConceptChapters api={api} t={t} prefix={prefix} result={result} finished={!writing} waiting={phase.kind === "loading"} footer={footer} /> : null}
+    </>
+  );
 }
 
-function ConceptChapters({ api, t, prefix, result }: { api: ConceptApi; t: ConceptText; prefix: string; result: ConceptResult }) {
-  const chapters = result.chapters.map((chapter) => ({ ...chapter, title: t(chapter.titleKey) || chapter.id }));
+type ChaptersProps = { api: ConceptApi; t: ConceptText; prefix: string; result: ConceptResult; finished: boolean; waiting: boolean; footer?: ReactNode };
+function ConceptChapters({ api, t, prefix, result, finished, waiting, footer }: ChaptersProps) {
+  const total = result.chapters.length;
+  // 아직 쓰지 못한 장은 목록에 넣지 않되, 몇 번째 장인지는 전체에서 센다.
+  const chapters = result.chapters.map((chapter, at) => ({ ...chapter, at: at + 1, title: t(chapter.titleKey) || chapter.id })).filter((chapter) => chapter.body);
   const [current, setCurrent] = useState(chapters[0]?.id || "");
   const index = Math.max(0, chapters.findIndex((chapter) => chapter.id === current));
   const chapter = chapters[index];
@@ -83,14 +133,38 @@ function ConceptChapters({ api, t, prefix, result }: { api: ConceptApi; t: Conce
   if (!chapter) return null;
   return (
     <article className={styles.result} data-concept-result>
-      <p className={styles.step}>{index + 1} / {chapters.length}</p>
+      {index === 0 ? <Summary t={t} summary={result.summary} /> : null}
+      <p className={styles.step}>{chapter.at} / {total}</p>
       <h2 className={styles.chapterTitle}>{chapter.title}</h2>
       {chapter.body.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line, at) => <p key={at} className={styles.para}>{line}</p>)}
-      {last && result.tail ? <ShareCard t={t} prefix={prefix} tail={result.tail} /> : null}
-      {last && result.followUpLimit > 0 ? <FollowUp api={api} t={t} resultId={result.resultId} /> : null}
+      {last && waiting ? <p className={styles.note}>{t("concept.ui.nextPending")}</p> : null}
+      {last && finished && result.tail ? <ShareCard t={t} prefix={prefix} tail={result.tail} /> : null}
+      {last && finished && result.followUpLimit > 0 ? <FollowUp api={api} t={t} resultId={result.resultId} /> : null}
       {last ? <p className={styles.archive}><a href="/records/">{t("concept.ui.archive")}</a></p> : null}
-      <ChapterNav chapters={chapters.map(({ id, title }) => ({ id, title }))} current={chapter.id} onSelect={select} serviceName={t(`${prefix}.name`)} />
+      {last && finished ? footer : null}
+      <ChapterNav chapters={chapters.map(({ id, title, at }) => ({ id, title, no: at }))} total={total} current={chapter.id} onSelect={select} serviceName={t(`${prefix}.name`)} />
     </article>
+  );
+}
+
+/** 맨 위 요약. 값이 없는 줄은 그리지 않는다. */
+function Summary({ t, summary }: { t: ConceptText; summary: ConceptResult["summary"] }) {
+  const when = [
+    ...summary.years.map((year) => t("concept.ui.whenYear", { year })),
+    ...summary.months.map((month) => t("concept.ui.whenMonth", { year: month.slice(0, 4), month: Number(month.slice(5, 7)) })),
+  ].join(", ");
+  const rows = [
+    { key: "verdict", label: t("concept.ui.summaryVerdict"), value: summary.verdict, detail: summary.detail },
+    { key: "when", label: t("concept.ui.summaryWhen"), value: when, detail: "" },
+    { key: "today", label: t("concept.ui.summaryToday"), value: summary.action, detail: "" },
+  ].filter((row) => row.value);
+  if (!rows.length) return null;
+  return (
+    <section className={styles.summary} aria-label={t("concept.ui.summaryTitle")} data-concept-summary>
+      <dl>{rows.map((row) => (
+        <div key={row.key}><dt>{row.label}</dt><dd>{row.value}{row.detail ? <small>{row.detail}</small> : null}</dd></div>
+      ))}</dl>
+    </section>
   );
 }
 
@@ -138,7 +212,12 @@ function FollowUp({ api, t, resultId }: { api: ConceptApi; t: ConceptText; resul
     if (text.length < 2) { setNotice(t("concept.ui.followShort")); return; }
     if (sent.current.question !== text) sent.current = { question: text, id: crypto.randomUUID() };
     setBusy(true); setNotice("");
-    try { setView(await api.ask(resultId, sent.current.id, text)); setQuestion(""); }
+    try {
+      const next = await api.ask(resultId, sent.current.id, text);
+      setView(next);
+      // 안전 안내가 온 질문은 답으로 세지 않았다. 고쳐 물을 수 있게 글을 남긴다.
+      if (next.message) setNotice(next.message); else setQuestion("");
+    }
     catch { setNotice(t("concept.ui.followError")); }
     finally { setBusy(false); }
   };

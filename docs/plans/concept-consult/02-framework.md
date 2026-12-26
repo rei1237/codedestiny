@@ -160,7 +160,7 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 1. 근거 묶음에 없는 사실을 만들지 않습니다. 날짜·별·살·숫자는 근거 묶음의 값만 씁니다.
    unknown 에 적힌 항목(예: 태어난 시간)에 기대는 말은 하지 않습니다.
 2. 장마다 이 장에 배정된 근거 가운데 2개 이상을 이름과 값으로 짚고, 그것이 생활에서 어떤 모습으로 나타나는지 이어서 말합니다.
-3. 순서는 "이 사람의 성향 → 그래서 생기는 강점과 약점 → 약점을 돕는 구체적 행동"입니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
+3. 첫 두 문장 안에 이 장 질문의 답을 분명하게 말합니다. 이어서 그렇게 본 근거, 이 사람의 성향이 생활에서 드러나는 모습, 오늘 할 수 있는 행동 순서로 씁니다. "그럴 수도 있고 아닐 수도 있다" 같은 양다리 답은 쓰지 않습니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
 4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
 5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
 6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
@@ -173,6 +173,11 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 - 특정인·집단 비방, 외모 평가, 겁을 줘서 결제·추가 구매를 권하는 말.
 - "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.
 - 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.
+
+[두 사람 상담에서 지킬 것]
+- 상대의 속마음을 사실처럼 단정하지 않습니다. 두 사람의 구조에서 보이는 끌림과 속도로 답하되, 판정은 분명하게 말합니다.
+- 폭력·협박·통제·스토킹이 보이는 관계에서는 화해나 재회 방법보다 질문자의 안전을 지키는 행동을 먼저 말합니다. 차단했거나 거절한 상대에게 연락하거나 찾아가라고 권하지 않습니다.
+← 이 묶음은 상대 생일을 함께 받는 상품(inputs 에 partner)에만 붙는다
 
 [말투]
 {{persona}}   ← 레포 페르소나 원문
@@ -350,8 +355,8 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 
 | 장치 | 위치 | 닫힌 상태 |
 | --- | --- | --- |
-| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on 이 아니거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` |
-| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS = false` | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
+| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on(전체)이 아니고 가격 키 목록에도 없거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` (목록형은 15.9) |
+| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS`(빌드 때 `NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging` 이면 켜짐, 지금은 스테이징 빌드만) | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
 | 색인 | 상품 정의의 `seo.indexable` | 없으면 화면을 켜도 noindex, 사이트맵 제외 |
 
 - 결제 등록은 동결 파일을 바꾸지 않았다. 웹 결제(`/api/billing/checkout` → `worker/payments/index.js`)와 이용권 판정은 env 를 넘기는 경로만 지난다. 앱 결제(`app-store.js`)는 env 를 넘기지 않아 닫혀 있다(웹만 범위).
@@ -361,7 +366,7 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 문구는 `i18n/authored/concept-01.json`(네임스페이스 `concept`), 상세 원고는 `content/product-details/nine-charm/`(글만, 게시 연결 없음).
 - 보관함 등록 3곳(`lib/records/service-registry.js`, `lib/records/reading-registry.js`, 픽스처)은 스위치와 무관하게 들어가 있다. 서버 플래그가 꺼져 있어 기록이 생기지 않는다.
 
-실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. 스테이징 검수 전에 `/api/paid-narrative/intent` 가 `worker/index.js` 에서 재시도 라우트에 먼저 걸려 404 가 되는지 확인해야 한다(코드 읽기로만 확인, 다른 작업의 변경).
+실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. `/api/paid-narrative/intent` 가 재시도 라우트에 먼저 걸려 404 가 되는지는 2026-12-26 에 확인했다: `worker/index.js` 의 재시도 분기는 `/retry`·`/refund-request` 두 주소만 정확히 받고 intent 는 그 다음 분기가 받는다(`__tests__/worker/concept-paid-delivery.test.js` 가 고정).
 
 ### 15.7 1차 나머지 4종의 근거·규칙·화면 (2026-12-24, 미등록·판매 닫힘)
 
@@ -404,3 +409,22 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 등록 지점: `worker/lib/paid-feature-registry.js`(가격 행·목록), `worker/payments/consultation-products.js`, `worker/routes/paid-narrative-retry.js`, `worker/lib/review-product-catalog.js`(후기 비연결), `lib/records/reading-registry.js`·`service-registry.js`(보관함), `lib/concept-consult/registry.mjs`·`catalog.mjs`, `config/consultation-voice-manifest.json`(pending), `docs/payments/payment-p0-inventory.*`(재생성).
 - 남은 일: 돈그릇 "빈 그릇" 유형의 화면 이름 미정, 규칙 표는 명리 검수 전 초안, 실 LLM 출력 미확인, 프롬프트 랩 미연결, voice-manifest 는 pending.
 - 되돌리기: 이 등록 커밋을 `git revert` 하면 네 상품이 등록소·가격 표에서 빠진다(정의·근거·화면 코드는 남는다).
+
+### 15.9 구매 뒤 전달과 첫 화면 보완 (2026-12-27, 판매 플래그 OFF·mock 검증)
+
+지시서 6절의 전달 시나리오 9개를 등록된 모든 상품에 표로 돌린다(`__tests__/worker/concept-paid-delivery.test.js`). 등록소에 상품을 더하면 자동으로 포함된다.
+
+| 바뀐 것 | 위치 | 동작 |
+| --- | --- | --- |
+| 판매 플래그가 막는 범위 | `worker/routes/concept-consult.js`, `worker/lib/paid-narrative-intent.js` | 닫히면 맛보기와 새 구매만 막는다. 이미 산 결과 읽기, 결제된 생성 이어 쓰기, 이어 묻기는 계속 열린다 |
+| 상품별로 여는 방법 | `lib/payment/sale-flag.mjs` | `CONCEPT_CONSULT_V1` 값에 `concept-money-bowl,concept-nine-charm` 처럼 가격 키를 쉼표로 적으면 그 상품만 열린다. `1`·`true`·`on` 은 전체 |
+| 판매 상태 | `GET /api/concept-consult/status` | `{ ok, open: [상품 id] }`. 로그인·DB 없이 60초 캐시. 진열대가 팔리는 상품만 보이는 데 쓴다 |
+| 네오 말투 | `worker/lib/concept-consult/prompt.js`·`followup.js` | 네오 상품의 본문과 이어 묻기에 `worker/yeongnyangi/prompts/persona/neo.ts` 원문이 들어간다 |
+| 관계 안전 안내 | `worker/lib/concept-consult/question-safety.js` | 고민·이어 묻기에 폭력·협박·통제가 보이면 횟수를 쓰지 않고 112·1366 안내를 돌려준다. 두 사람 상품의 본문 지시에도 같은 기준을 넣었다 |
+| 결과 화면 | `ConceptResultView.tsx`, `lib/concept-consult/summary.mjs` | 맨 위에 결론·중요한 시기·오늘 할 일. 완성된 장부터 읽고, 멈추면 무료 재시도와 환불 요청을 보여 준다 |
+| 다시 들어왔을 때 | `ConceptProductScreen.tsx` | 쓰는 중이거나 멈춘 풀이가 있으면 "이어 보기"가 뜬다. 완성된 옛 결과는 열지 않고 새 상담을 시작한다 |
+| 보관함 | `app/records/view/SavedServiceReading.tsx` | 저장된 장 제목 키를 읽을 때 그 언어로 바꾼다 |
+
+- 상단 요약은 LLM 을 다시 부르지 않는다. 결론은 규칙 값의 `label`·`type`·`main`, 시기는 `*Windows` 규칙, 할 일은 마지막 장의 첫 문장이다. 새 규칙은 이 이름을 지키면 요약에 자동으로 나온다.
+- 화면 스위치가 꺼진 빌드에서는 상품 주소가 만들어지지 않으므로, 산 결과는 보관함(`/records/view/`)에서만 다시 열린다.
+- 되돌리기: 이 절의 커밋만 `git revert` 한다. 저장된 결과의 모양은 바꾸지 않았다.

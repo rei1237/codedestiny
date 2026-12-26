@@ -130,7 +130,19 @@
       "faqWhereA": "We start writing as soon as your payment is confirmed, and you can read each chapter as it finishes. It stays in your archive even if you close the page.",
       "trust": "The reading method was designed by Park Byungha, a saju scholar with 10 years of experience. AI writes the text from results calculated with your details.",
       "timeWhy": "This reading also uses Zi Wei Dou Shu, an East Asian star reading, so your birth time is needed.",
-      "timeAlternative": "See “{name}”, which works without a birth time"
+      "timeAlternative": "See “{name}”, which works without a birth time",
+      "summaryTitle": "At a glance",
+      "summaryVerdict": "In a word",
+      "summaryWhen": "Key times",
+      "summaryToday": "Do today",
+      "whenYear": "{year}",
+      "whenMonth": "{year}-{month}",
+      "progressLine": "{completed} of {total} chapters ready",
+      "partialNote": "Start with the chapters that are ready. The rest are being written now. You can close this window; your reading stays in your library.",
+      "nextPending": "The next chapter is being written.",
+      "ctaResume": "Return to my reading in progress",
+      "resumeNote": "You have a reading that isn’t finished yet.",
+      "startNew": "Start a new reading"
     },
     "moneyBowl": {
       "name": "Money Bowl Reading",

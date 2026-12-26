@@ -32,7 +32,7 @@ import { EGYPT_POSITIONS } from "@/lib/concept-consult/egypt-deck.mjs";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
 import { conceptPriceKRW, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import { CURRENT_PASS_PLANS } from "@/lib/payment/pass-policy.js";
-import ConceptResultView from "./ConceptResultView";
+import ConceptResultView, { ConceptResultHead } from "./ConceptResultView";
 import EgyptCardDraw from "./EgyptCardDraw";
 import { createConceptApi, toConceptPartner, toConceptProfile, type ConceptApi, type ConceptCard, type ConceptFact, type ConceptInput, type ConceptProfile, type ConceptProgress } from "./concept-api";
 import { useConceptText } from "./concept-text";
@@ -127,6 +127,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const [stage, setStage] = useState<PaymentFailureStage | null>(null);
   const [sheet, setSheet] = useState(false);
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
+  // 결제했지만 아직 다 쓰지 못한 풀이. 창을 닫았다 돌아온 사람이 같은 상담을 다시 사지 않게 먼저 잇는다.
+  const [unfinished, setUnfinished] = useState("");
   const request = useRef({ input: "", id: "" });
   const visited = useRef(new Set<InputSection>());
   const drafted = useRef(false);
@@ -169,6 +171,14 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       }
     } catch { /* 저장소를 못 쓰면 다시 입력받는다 */ }
   }, [api, draftKey, showResult]);
+
+  // 다 읽을 수 있는 옛 결과는 열지 않는다. 다시 온 사람은 새 상담을 살 수 있어야 한다.
+  useEffect(() => {
+    if (!authed || view.kind !== "product") return undefined;
+    let alive = true;
+    api.latest().then((found) => { if (alive) setUnfinished(found && !found.result ? found.resultId : ""); }).catch(() => { /* 못 읽으면 새 상담 화면 그대로 */ });
+    return () => { alive = false; };
+  }, [api, authed, view.kind]);
 
   // 입력할 때마다 이 탭에만 적어 둔다(30분). 되살리기 전의 빈 상태로는 덮어쓰지 않는다.
   useEffect(() => {
@@ -239,6 +249,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   /** 고정 버튼 하나의 행동. 처음 데려갈 때는 안내만 하고, 이미 다녀왔거나 적다 만 구역이면 무엇이 빠졌는지 말한다. */
   const press = () => {
     if (busy) return;
+    if (unfinished) { showResult(unfinished, () => api.open(unfinished)); return; }
     if (input) { void pay(input); return; }
     const begun = { "concept-input": Object.values(seed).some(Boolean), "concept-partner": Object.values(partnerSeed).some(Boolean), "concept-question": Boolean(question), "concept-cards": cards.length > 0 }[nextSection];
     if (begun || visited.current.has(nextSection)) setChecked((now) => (now.includes(nextSection) ? now : [...now, nextSection]));
@@ -286,18 +297,24 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     } finally { setBusy(false); }
   };
 
+  const link = RELATED[productId] || LOVE_SECRET;
+  const related = (
+    <section className={styles.section} aria-labelledby="concept-related">
+      <h2 id="concept-related" className={styles.sectionTitle}>{t("concept.ui.relatedHeading")}</h2>
+      <ProductCard title={t(`${prefix}.relatedTitle`)} question={t(`${prefix}.relatedLine`)} href={link.href} image={{ ...link.image, alt: "" }} />
+    </section>
+  );
   if (view.kind === "result") {
     return (
       <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
-        <h1 className={styles.resultName}>{t(product.nameKey)}</h1>
-        <ConceptResultView key={view.key} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} />
+        <ConceptResultHead t={t} product={product} />
+        <ConceptResultView key={view.key} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
       </main>
     );
   }
 
   const titles = product.chapters.map((chapter: { titleKey: string }) => t(chapter.titleKey));
   const facts = preview.state === "ready" ? preview.facts.map((fact) => ({ title: t(`concept.ui.fact${fact.id[0].toUpperCase()}${fact.id.slice(1)}`) || fact.label, line: fact.value })) : [];
-  const related = RELATED[productId] || LOVE_SECRET;
   const previewNote = !authed ? ui("previewLogin") : !profile ? ui(needsTime ? "previewNeedInputTime" : "previewNeedInput")
     : preview.state === "loading" ? ui("previewLoading") : preview.state === "error" ? t("concept.ui.previewError") : "";
   const poster = questionPoster(productId);
@@ -310,6 +327,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const settled = paymentStageForbidsRepay(stage);
   const action = busy ? t("concept.ui.ctaBusy")
     : settled ? paymentFailureStageCopy(stage as PaymentFailureStage).action
+      : unfinished ? t("concept.ui.ctaResume")
       : !profile ? ui("ctaStart")
         : missing.partner ? t("concept.ui.ctaPartner") : missing.question ? t("concept.ui.ctaQuestion") : missing.cards ? t("concept.ui.ctaCards")
           : passCovers ? t("concept.ui.ctaPassStart") : price.label ? t("concept.ui.ctaPay", { price: price.label }) : t("concept.ui.ctaPayUnknown");
@@ -426,13 +444,11 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         <p className={styles.note}>{t("concept.ui.trust")}</p>
       </section>
 
-      <section className={styles.section} aria-labelledby="concept-related">
-        <h2 id="concept-related" className={styles.sectionTitle}>{t("concept.ui.relatedHeading")}</h2>
-        <ProductCard title={t(`${prefix}.relatedTitle`)} question={t(`${prefix}.relatedLine`)} href={related.href} image={{ ...related.image, alt: "" }} />
-      </section>
+      {related}
 
       <div className={styles.startBar}>
-        {notice ? <p className={styles.alert} role="alert" data-payment-stage={stage || undefined}>{notice}</p> : null}
+        {notice ? <p className={styles.alert} role="alert" data-payment-stage={stage || undefined}>{notice}</p>
+          : unfinished ? <p className={styles.resume}>{t("concept.ui.resumeNote")} <button type="button" className={styles.link} onClick={() => { request.current = { input: "", id: "" }; setUnfinished(""); }}>{t("concept.ui.startNew")}</button></p> : null}
         <Button tier="primary" size="lg" block loading={busy} href={settled ? "/records/" : undefined} data-concept-pay onClick={press}>{action}</Button>
       </div>
 

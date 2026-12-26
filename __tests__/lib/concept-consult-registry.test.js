@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import {
-  CONCEPT_CONSULT_FLAG, buildConceptRegistry, conceptFeatureKey, getConceptProduct, isConceptConsultEnabled,
+  CONCEPT_CONSULT_FLAG, buildConceptRegistry, conceptFeatureKey, getConceptProduct, isConceptSaleOpen,
   listConceptProducts, validateConceptProduct,
 } from '../../lib/concept-consult/registry.mjs';
 import { CONCEPT_SAJU_EVIDENCE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju.js';
@@ -58,9 +58,23 @@ test('등록 상품은 1차 다섯 종이고 플래그 기본값은 꺼짐이다
   expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'egypt-oracle']);
   expect(getConceptProduct('nine-charm')).toMatchObject({ master: 'hanbi', brand: 'ggulggul', tier: 'basic' });
   expect(getConceptProduct('test-saju')).toBeFalsy();
-  expect(isConceptConsultEnabled({})).toBe(false);
-  expect(isConceptConsultEnabled({ [CONCEPT_CONSULT_FLAG]: '1' })).toBe(true);
+  expect(isConceptSaleOpen({}, 'nine-charm')).toBe(false);
   expect(conceptFeatureKey('test-saju')).toBe('concept-test-saju');
+});
+
+test('판매 플래그는 전체 또는 적힌 상품만 열고, 모르는 값은 닫는다', () => {
+  const sold = (value) => listConceptProducts().map((item) => item.id).filter((id) => {
+    const env = { [CONCEPT_CONSULT_FLAG]: value };
+    const open = isConceptSaleOpen(env, id);
+    // 화면이 보는 판정과 결제가 보는 판정은 항상 같다.
+    expect(assertFeatureEnabled({ featureKey: conceptFeatureKey(id) }, env).ok).toBe(open);
+    return open;
+  });
+  const all = listConceptProducts().map((item) => item.id);
+  for (const value of ['1', 'true', ' ON ']) expect(sold(value)).toEqual(all);
+  expect(sold('concept-money-bowl, concept-nine-charm')).toEqual(['nine-charm', 'money-bowl']);
+  expect(sold('1,concept-money-bowl')).toEqual(['money-bowl']);
+  for (const value of [undefined, '', '0', 'false', 'yes', 'money-bowl', 'concept-', 'concept-money', '*']) expect(sold(value)).toEqual([]);
 });
 
 test('등록 상품마다 가격 행이 있고 금액은 상품 정의와 같다', () => {
