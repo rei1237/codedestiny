@@ -444,6 +444,7 @@ export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   "concept-saju-tier",
   "concept-crush-reading",
   "concept-slump-reading",
+  "concept-noble-and-foe",
   "concept-egypt-oracle",
   // 레거시 호환 전용 — Fortune Planner가 이 키를 읽거나 과금하지 않는다(paid-feature-registry.js 주석).
   "sajuDiary",

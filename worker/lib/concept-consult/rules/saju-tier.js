@@ -134,7 +134,7 @@ export function scoreSajuTier({ pillars, luck }) {
   const helpPoints = helped.length * 2 + luck.filter((row) => need.includes(kindOf(STEM_EL[row.stem]))).length;
 
   return {
-    group, top, need, lean, support, weighed, meet, helped, elements,
+    group, top, season, need, lean, support, weighed, meet, helped, elements,
     parts: {
       balance: elements.size - 1,
       lean: clamp(PART_MAX - Math.round(Math.abs(lean) * (PART_MAX / (weighed / 2)))),
@@ -144,14 +144,21 @@ export function scoreSajuTier({ pillars, luck }) {
   };
 }
 
-/** 근거 묶음의 facts 에서 명식과 대운을 읽는다. 모자라면 CONCEPT_RULE_INPUT 으로 던진다. */
-export function readSajuTier(facts = []) {
+/** 근거 묶음의 facts 에서 명식 기둥만 읽는다. 귀인과 악연 규칙(noble-type.js)도 쓴다. */
+export function readSajuPillars(facts = []) {
   const valueOf = (id) => facts.find((row) => row?.id === id)?.value;
   const pillars = PILLAR_IDS.map((id) => ({ id, ...parsePillar(valueOf(id)) })).filter((row) => row.stem);
-  const luck = String(valueOf("luckPath") || "").trim().split(/\s+/).map(parsePillar).filter(Boolean);
-  if (pillars.length < 3 || !["monthPillar", "dayPillar"].every((id) => pillars.some((row) => row.id === id)) || !luck.length) {
-    throw Object.assign(new Error("saju-tier: 명식 기둥이나 대운이 모자라다"), { code: "CONCEPT_RULE_INPUT" });
+  if (pillars.length < 3 || !["monthPillar", "dayPillar"].every((id) => pillars.some((row) => row.id === id))) {
+    throw Object.assign(new Error("saju-tier: 명식 기둥이 모자라다"), { code: "CONCEPT_RULE_INPUT" });
   }
+  return pillars;
+}
+
+/** 근거 묶음의 facts 에서 명식과 대운을 읽는다. 모자라면 CONCEPT_RULE_INPUT 으로 던진다. */
+export function readSajuTier(facts = []) {
+  const pillars = readSajuPillars(facts);
+  const luck = String(facts.find((row) => row?.id === "luckPath")?.value || "").trim().split(/\s+/).map(parsePillar).filter(Boolean);
+  if (!luck.length) throw Object.assign(new Error("saju-tier: 대운이 모자라다"), { code: "CONCEPT_RULE_INPUT" });
   return { ...scoreSajuTier({ pillars, luck }), pillars, luck };
 }
 

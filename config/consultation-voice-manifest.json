@@ -37,6 +37,7 @@
     "concept-saju-tier": {"status":"pending","round":"concept-1","note":"사주 티어(네오) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
     "concept-crush-reading": {"status":"pending","round":"concept-1","note":"썸 판독(서한비) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
     "concept-slump-reading": {"status":"pending","round":"concept-1","note":"권태기 판독(연이) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
+    "concept-noble-and-foe": {"status":"pending","round":"concept-1","note":"귀인과 악연(윤달) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
     "concept-egypt-oracle": {"status":"pending","round":"concept-1","note":"열두 신의 신탁(연이) — 플래그 CONCEPT_CONSULT_V1 OFF, 화면 출시 전 mock 출력으로 enforced 전환"},
     "cosmic-soul-meditation": {"status":"pending","round":"2.4-6"},
     "daily-fortune-reading": {"status":"enforced","narrator":"연이","temperamentFirst":false,"helpAfterWeakness":true,"samples":[{"type":"fixture","path":"lib/consultation/samples/static-today-hub.json"}]},

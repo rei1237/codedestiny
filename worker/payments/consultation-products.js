@@ -34,6 +34,7 @@ export const INTENT_PRODUCTS = Object.freeze({
   "concept-saju-tier": "conceptConsult",
   "concept-crush-reading": "conceptConsult",
   "concept-slump-reading": "conceptConsult",
+  "concept-noble-and-foe": "conceptConsult",
   "concept-egypt-oracle": "conceptConsult",
   "animal-totem-basic": "animal-totem",
   "animal-totem-deep": "animal-totem",

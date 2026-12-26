@@ -15,11 +15,12 @@ import { REUNION_READING_PRODUCT } from "@/lib/concept-consult/products/reunion-
 import { SAJU_TIER_PRODUCT } from "@/lib/concept-consult/products/saju-tier.mjs";
 import { CRUSH_READING_PRODUCT } from "@/lib/concept-consult/products/crush-reading.mjs";
 import { SLUMP_READING_PRODUCT } from "@/lib/concept-consult/products/slump-reading.mjs";
+import { NOBLE_AND_FOE_PRODUCT } from "@/lib/concept-consult/products/noble-and-foe.mjs";
 import { followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import styles from "@/app/consultations/[slug]/_concept/concept.module.css";
 
 type DemoProduct = typeof NINE_CHARM_PRODUCT & { engines?: readonly string[]; inputs?: readonly string[] };
-const PRODUCTS = [NINE_CHARM_PRODUCT, MONEY_BOWL_PRODUCT, MARRIAGE_SECRET_PRODUCT, REUNION_READING_PRODUCT, SAJU_TIER_PRODUCT, CRUSH_READING_PRODUCT, SLUMP_READING_PRODUCT, EGYPT_ORACLE_PRODUCT] as unknown as DemoProduct[];
+const PRODUCTS = [NINE_CHARM_PRODUCT, MONEY_BOWL_PRODUCT, MARRIAGE_SECRET_PRODUCT, REUNION_READING_PRODUCT, SAJU_TIER_PRODUCT, CRUSH_READING_PRODUCT, SLUMP_READING_PRODUCT, NOBLE_AND_FOE_PRODUCT, EGYPT_ORACLE_PRODUCT] as unknown as DemoProduct[];
 const VIEWS = ["product", "loading", "done", "error", "hold"] as const;
 type DemoView = (typeof VIEWS)[number];
 // 공유 카드는 홀림 사주(꼬리 둘)와 사주 티어(단계와 무기)에만 있다.

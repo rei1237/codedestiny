@@ -7,9 +7,10 @@ import { finalizeConceptEvidence } from "./compose.js";
 import { CONCEPT_SAJU_EVIDENCE_FIELDS, collectSajuEvidence } from "./saju.js";
 import { CONCEPT_SAJU_LIFE_FIELDS, buildSajuLifeEvidence } from "./saju-life.js";
 import { CONCEPT_SAJU_LUCK_PATH_FIELDS, buildSajuLuckPathEvidence } from "./saju-luck-path.js";
+import { CONCEPT_SAJU_NOBLE_FIELDS, buildSajuNobleEvidence } from "./saju-noble.js";
 import { CONCEPT_SAJU_PAIR_FIELDS, buildSajuPairEvidence } from "./saju-pair.js";
 import { CONCEPT_SAJU_PARTNER_FIELDS, buildSajuPartnerEvidence } from "./saju-partner.js";
-import { CONCEPT_ZIWEI_FIELDS, buildZiweiEvidence, loadZiweiChart } from "./ziwei.js";
+import { CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_PEOPLE_FIELDS, ZIWEI_PEOPLE_TARGETS, buildZiweiEvidence, loadZiweiChart } from "./ziwei.js";
 import { CONCEPT_SUKUYO_PAIR_FIELDS, buildSukuyoPairEvidence, loadSukuyoPair } from "./sukuyo-pair.js";
 import { CONCEPT_EGYPT_FIELDS, buildEgyptEvidence } from "./egypt.js";
 
@@ -51,10 +52,24 @@ const EXTRACTORS = Object.freeze([
         me: await ctx.saju("me"), partner: await ctx.saju("partner"), partnerTimeKnown: Boolean(ctx.input.partner.hasBirthTime),
       }),
     }) },
+  { engine: "saju", name: "saju-noble", fields: CONCEPT_SAJU_NOBLE_FIELDS,
+    run: async (ctx) => {
+      const adapter = await ctx.saju("me");
+      return { engine: "saju", source: "saju-noble", timing: [], unknown: [], ...buildSajuNobleEvidence({
+        pillars: adapter.pillars, timeKnown: Boolean(ctx.input.hasBirthTime),
+      }) };
+    } },
   { engine: "ziwei", name: "ziwei", fields: CONCEPT_ZIWEI_FIELDS,
     run: async (ctx) => {
       const chart = await (ctx.loaders.ziwei || loadZiweiChart)(ctx.input);
       return { engine: "ziwei", source: "ziwei-chart", ...buildZiweiEvidence({ chart, timeKnown: Boolean(ctx.input.hasBirthTime) }) };
+    } },
+  { engine: "ziwei", name: "ziwei-people", fields: CONCEPT_ZIWEI_PEOPLE_FIELDS,
+    run: async (ctx) => {
+      const chart = await (ctx.loaders.ziwei || loadZiweiChart)(ctx.input);
+      return { engine: "ziwei", source: "ziwei-people", ...buildZiweiEvidence({
+        chart, timeKnown: Boolean(ctx.input.hasBirthTime), targets: ZIWEI_PEOPLE_TARGETS,
+      }) };
     } },
   { engine: "sukuyo", name: "sukuyo-pair", needs: "partner", fields: CONCEPT_SUKUYO_PAIR_FIELDS,
     run: async (ctx) => buildSukuyoPairEvidence(await (ctx.loaders.sukuyo || loadSukuyoPair)(ctx.input, { env: ctx.env })) },

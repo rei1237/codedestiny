@@ -27,6 +27,8 @@ import { SAJU_TIER_RULE, sajuTierRule } from "../lib/concept-consult/rules/saju-
 import { TIER_WINDOWS_RULE, tierWindowsRule } from "../lib/concept-consult/rules/tier-windows.js";
 import { CRUSH_STAGE_RULE, crushStageRule } from "../lib/concept-consult/rules/crush-stage.js";
 import { SLUMP_VERDICT_RULE, slumpVerdictRule } from "../lib/concept-consult/rules/slump-verdict.js";
+import { NOBLE_TYPE_RULE, nobleTypeRule } from "../lib/concept-consult/rules/noble-type.js";
+import { NOBLE_WINDOWS_RULE, nobleWindowsRule } from "../lib/concept-consult/rules/noble-windows.js";
 import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
 import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
@@ -59,6 +61,8 @@ export const CONCEPT_RULES = Object.freeze({
   [TIER_WINDOWS_RULE]: tierWindowsRule,
   [CRUSH_STAGE_RULE]: crushStageRule,
   [SLUMP_VERDICT_RULE]: slumpVerdictRule,
+  [NOBLE_TYPE_RULE]: nobleTypeRule,
+  [NOBLE_WINDOWS_RULE]: nobleWindowsRule,
 });
 // 직접 적는 고민은 넉넉히 받아 두고, 근거 추출기가 상품 한도로 다시 자른다.
 const QUESTION_INPUT_MAX = 1000;

@@ -55,7 +55,7 @@ test('등록소는 잘못된 정의와 겹치는 상품 id 에 던진다', () =>
 });
 
 test('등록 상품은 1차 다섯 종이고 플래그 기본값은 꺼짐이다', () => {
-  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'egypt-oracle']);
+  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle']);
   expect(getConceptProduct('nine-charm')).toMatchObject({ master: 'hanbi', brand: 'ggulggul', tier: 'basic' });
   expect(getConceptProduct('test-saju')).toBeFalsy();
   expect(isConceptSaleOpen({}, 'nine-charm')).toBe(false);
