@@ -1008,10 +1008,8 @@
   font-weight: 800;
 }
 
-/* 궁합 5단계 풀이 */
-.readingSummary,
-.readingStep,
-.roleItem {
+/* 결과 상세 전체: 한글이 단어 중간에서 끊기지 않게 한다(옛 기록의 케미 포인트 포함) */
+.sections {
   word-break: keep-all;
   overflow-wrap: break-word;
 }
@@ -1075,6 +1073,7 @@
 
 .readingMarkNeutral {
   background: var(--dbk-cream-2);
+  box-shadow: inset 0 0 0 1px var(--dbk-line);
   color: var(--dbk-ink-mute);
 }
 
@@ -1163,7 +1162,7 @@
 
 .readingHow summary {
   display: inline-block;
-  padding: 12px 0;
+  padding: 13px 0;
   cursor: pointer;
   font-weight: 700;
   text-decoration: underline;
