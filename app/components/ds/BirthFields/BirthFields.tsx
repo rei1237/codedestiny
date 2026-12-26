@@ -38,7 +38,7 @@ const KO = {
 type Labels = typeof KO;
 
 function useLabels(): Labels {
-  const pick = useTPick(undefined, "ko");
+  const pick = useTPick("ds", "ko");
   const out = {} as Labels;
   for (const key of Object.keys(KO) as (keyof Labels)[]) out[key] = pick(`ds.birthFields.${key}`, KO[key]) || KO[key];
   return out;

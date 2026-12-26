@@ -1,0 +1,50 @@
+{
+  "ds": {
+    "birthFields": {
+      "name": "이름",
+      "gender": "성별",
+      "female": "여성",
+      "male": "남성",
+      "birthDate": "생년월일",
+      "dateExample": "예: 1994-03-15",
+      "calendar": "양력·음력",
+      "solar": "양력",
+      "lunar": "음력",
+      "leap": "윤달",
+      "time": "태어난 시간",
+      "timeExample": "예: 14:30",
+      "timeUnknown": "모름",
+      "timeUnsure": "몰라요",
+      "timeInvalid": "00:00부터 23:59 사이로 입력해 주세요.",
+      "place": "태어난 곳",
+      "change": "바꾸기",
+      "other": "다른 사람으로 보기",
+      "saved": "저장된 프로필",
+      "manual": "직접 입력",
+      "loading": "저장된 정보를 불러오는 중이에요",
+      "loadError": "저장된 정보를 불러오지 못했어요. 직접 입력해 주세요."
+    },
+    "chapterNav": {
+      "label": "장 이동",
+      "toc": "목차",
+      "prev": "이전 장",
+      "next": "다음 장",
+      "font": "글자 크기",
+      "font1": "보통",
+      "font2": "크게",
+      "font3": "아주 크게"
+    },
+    "errorState": {
+      "retry": "다시 시도"
+    },
+    "loadingScene": {
+      "slow": "평소보다 오래 걸려요"
+    },
+    "priceTag": {
+      "passCovers": "이용권으로 열기"
+    },
+    "sheet": {
+      "close": "닫기"
+    }
+  }
+}

@@ -16,7 +16,7 @@ export type PriceTagProps = {
 export default function PriceTag({ featureKey, passCovers = false, size = "md" }: PriceTagProps) {
   const { label, loading } = useServerPrice({ featureKey });
   // useT 가 아니라 useTPick — 사전이 오기 전에도 한국어 기본값이 보인다(PriceBadge 와 같은 이유).
-  const pick = useTPick();
+  const pick = useTPick("ds", "ko");
   const state = passCovers ? "pass" : label ? "amount" : loading ? "loading" : "unknown";
   const text = state === "pass"
     ? pick("ds.priceTag.passCovers", "이용권으로 열기")

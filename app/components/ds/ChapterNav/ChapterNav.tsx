@@ -28,7 +28,7 @@ const FONT_KO: Record<ChapterFontScale, string> = { 1: "보통", 2: "크게", 3:
 
 /** 결과 화면 아래에 고정되는 장 이동 막대. 이전·다음·목차(Sheet)·글자 크기. 본문 DOM 은 건드리지 않는다. */
 export default function ChapterNav({ chapters, current, total: planned, onSelect, serviceName, fontScale, onFontScale }: ChapterNavProps) {
-  const pick = useTPick(undefined, "ko");
+  const pick = useTPick("ds", "ko");
   const t = (key: string, ko: string) => pick(`ds.chapterNav.${key}`, ko) || ko;
   const [open, setOpen] = useState(false);
   const total = chapters.length;

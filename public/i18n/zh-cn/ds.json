@@ -1,0 +1,50 @@
+{
+  "ds": {
+    "birthFields": {
+      "name": "姓名",
+      "gender": "性别",
+      "female": "女",
+      "male": "男",
+      "birthDate": "出生日期",
+      "dateExample": "例：1994-03-15",
+      "calendar": "公历·农历",
+      "solar": "公历",
+      "lunar": "农历",
+      "leap": "闰月",
+      "time": "出生时间",
+      "timeExample": "例：14:30",
+      "timeUnknown": "不详",
+      "timeUnsure": "不知道",
+      "timeInvalid": "请输入 00:00 到 23:59 之间的时间。",
+      "place": "出生地",
+      "change": "更改",
+      "other": "换一个人看",
+      "saved": "已保存的资料",
+      "manual": "手动填写",
+      "loading": "正在读取已保存的资料",
+      "loadError": "未能读取已保存的资料，请手动填写。"
+    },
+    "chapterNav": {
+      "label": "章节导航",
+      "toc": "目录",
+      "prev": "上一章",
+      "next": "下一章",
+      "font": "字体大小",
+      "font1": "标准",
+      "font2": "大",
+      "font3": "特大"
+    },
+    "errorState": {
+      "retry": "重试"
+    },
+    "loadingScene": {
+      "slow": "比平时稍久一些"
+    },
+    "priceTag": {
+      "passCovers": "用通行证打开"
+    },
+    "sheet": {
+      "close": "关闭"
+    }
+  }
+}
