@@ -11,7 +11,7 @@
 | 단 하나의 질문 | 내 사주에 숨은 매력 포인트는? |
 | 담당 | 서한비 (확정) |
 | 계산 근거 | 사주 — 일간·오행 분포, 도화·홍염, 십성(식상·재성 포함), 월운 |
-| 단계 | 기본 — 7장, 후속 질문 1회, 9,900원 |
+| 단계 | 기본 — 7장, 후속 질문 1회, 5,000원(2026-12-26 사용자 지시, 전 9,900원) |
 | 브랜드·보관함 | 꿀꿀 운세 · `/records/` |
 | 코드 | 정의 `lib/concept-consult/products/nine-charm.mjs` · 규칙 `worker/lib/concept-consult/rules/charm-tail.js` · 근거 `worker/lib/concept-consult/evidence/saju-charm.js` |
 

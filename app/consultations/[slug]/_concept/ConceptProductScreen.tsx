@@ -26,7 +26,7 @@ import { decideCheckoutAuth } from "@/lib/catalog/checkout-auth-gate";
 import { conceptFeatureKey, conceptInputs, getConceptProduct } from "@/lib/concept-consult/registry.mjs";
 import { EGYPT_POSITIONS } from "@/lib/concept-consult/egypt-deck.mjs";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
-import { CONCEPT_TIERS, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
+import { conceptPriceKRW, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import { CURRENT_PASS_PLANS } from "@/lib/payment/pass-policy.js";
 import ConceptResultView from "./ConceptResultView";
 import EgyptCardDraw from "./EgyptCardDraw";
@@ -95,7 +95,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const auth = useAuthStore();
   const authed = auth.authReady && auth.isAuthenticated;
   const { ensurePaidAccess } = useCoinGate();
-  const passCovers = usePassCovers(featureKey, CONCEPT_TIERS[product.tier].amountKRW);
+  const passCovers = usePassCovers(featureKey, conceptPriceKRW(product));
 
   const [seed, setSeed] = useState<AiPrefillSeed>({});
   const [partnerSeed, setPartnerSeed] = useState<AiPrefillSeed>({});

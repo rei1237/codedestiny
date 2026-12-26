@@ -48,7 +48,7 @@ async function expectError(fn, code, status) {
 }
 
 describe("판매 플래그가 붙은 상품", () => {
-  const FLAGGED = { productId: "concept-money-bowl", featureKey: "concept-money-bowl", label: "돈그릇", priceKRW: 14900, priceCoins: 149, monthlyCost: 1490 };
+  const FLAGGED = { productId: "concept-money-bowl", featureKey: "concept-money-bowl", label: "돈그릇", priceKRW: 5000, priceCoins: 50, monthlyCost: 500 };
 
   test("env 가 없거나 플래그가 꺼져 있으면 차감 전에 닫힌다", async () => {
     const consumeLots = consumeReturning(OK);
@@ -59,11 +59,13 @@ describe("판매 플래그가 붙은 상품", () => {
     expect(consumeLots.calls).toHaveLength(0);
   });
 
-  test("플래그가 켜진 env 를 받으면 차감까지 간다", async () => {
+  // 질문형 상담은 5,000원이라 월정석(1만원 이상)으로는 살 수 없다. env 를 받으면 판매 게이트가 아니라 금액 기준에서 멈춘다.
+  test("플래그가 켜진 env 를 받으면 판매 게이트를 지나 금액 기준으로 답한다", async () => {
     const consumeLots = consumeReturning(OK);
-    const result = await spendMoonstone(makeLedgerDb(), { userId: USER, product: FLAGGED, purchaseId: PURCHASE, env: { CONCEPT_CONSULT_V1: "1" } }, { consumeLots });
-    expect(result.balance).toBe(5000);
-    expect(consumeLots.calls).toHaveLength(1);
+    const caught = await spendMoonstone(makeLedgerDb(), { userId: USER, product: FLAGGED, purchaseId: PURCHASE, env: { CONCEPT_CONSULT_V1: "1" } }, { consumeLots }).catch((error) => error);
+    expect(caught).toBeInstanceOf(PaymentError);
+    expect(caught.code).toBe("MONTHLY_NOT_ALLOWED");
+    expect(consumeLots.calls).toHaveLength(0);
   });
 });
 

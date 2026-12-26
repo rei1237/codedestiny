@@ -318,10 +318,10 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   "pet-compatibility-ai": { cost: 50, amountKRW: 5000, reason: "반려동물 궁합 분석" },
   // 컨셉 상담(lib/concept-consult/registry.mjs). saleFlag: 그 env 플래그가 켜진 요청에서만 팔린다 —
   // env 를 넘기지 않는 결제 입구는 닫힌 채다(billing-feature-registry.js assertFeatureEnabled).
-  "concept-nine-charm": { cost: 99, amountKRW: 9900, reason: "홀림 사주", saleFlag: "CONCEPT_CONSULT_V1" },
-  "concept-money-bowl": { cost: 149, amountKRW: 14900, reason: "돈그릇", saleFlag: "CONCEPT_CONSULT_V1" },
-  "concept-marriage-secret": { cost: 199, amountKRW: 19900, reason: "결혼 비책", saleFlag: "CONCEPT_CONSULT_V1" },
-  "concept-reunion-reading": { cost: 149, amountKRW: 14900, reason: "재회 판독", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-nine-charm": { cost: 50, amountKRW: 5000, reason: "홀림 사주", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-money-bowl": { cost: 50, amountKRW: 5000, reason: "돈그릇", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-marriage-secret": { cost: 50, amountKRW: 5000, reason: "결혼 비책", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-reunion-reading": { cost: 50, amountKRW: 5000, reason: "재회 판독", saleFlag: "CONCEPT_CONSULT_V1" },
   "concept-egypt-oracle": { cost: 99, amountKRW: 9900, reason: "열두 신의 신탁", saleFlag: "CONCEPT_CONSULT_V1" },
   openJuyukModal: { cost: 30, reason: "주역 거북점 리딩" },
   openKemetModal: { cost: 30, reason: "이집트 신탁 리딩" },

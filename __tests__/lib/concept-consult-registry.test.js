@@ -4,7 +4,7 @@ import {
   listConceptProducts, validateConceptProduct,
 } from '../../lib/concept-consult/registry.mjs';
 import { CONCEPT_SAJU_EVIDENCE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju.js';
-import { CONCEPT_TIERS } from '../../lib/concept-consult/tiers.mjs';
+import { CONCEPT_TIERS, QUESTION_CONSULT_PRICE_KRW, conceptPriceKRW } from '../../lib/concept-consult/tiers.mjs';
 import { FEATURE_KEY_PRICE_TABLE, isPerUsePaidFeatureKey } from '../../worker/lib/paid-feature-registry.js';
 import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 import { resolveLegacyProduct } from '../../worker/payments/legacy-pricing.js';
@@ -63,15 +63,19 @@ test('등록 상품은 1차 다섯 종이고 플래그 기본값은 꺼짐이다
   expect(conceptFeatureKey('test-saju')).toBe('concept-test-saju');
 });
 
-test('등록 상품마다 가격 행이 있고 금액은 가격 단계와 같다', () => {
+test('등록 상품마다 가격 행이 있고 금액은 상품 정의와 같다', () => {
   for (const item of listConceptProducts()) {
     const row = FEATURE_KEY_PRICE_TABLE[conceptFeatureKey(item.id)];
-    expect(row).toMatchObject({ amountKRW: CONCEPT_TIERS[item.tier].amountKRW, saleFlag: CONCEPT_CONSULT_FLAG });
+    expect(row).toMatchObject({ amountKRW: conceptPriceKRW(item), saleFlag: CONCEPT_CONSULT_FLAG });
     expect(row.cost * 100).toBe(row.amountKRW);
     expect(isPerUsePaidFeatureKey(conceptFeatureKey(item.id))).toBe(true);
     expect(INTENT_PRODUCTS[conceptFeatureKey(item.id)]).toBe('conceptConsult');
   }
-  expect(FEATURE_KEY_PRICE_TABLE['concept-nine-charm']).toMatchObject({ cost: 99, amountKRW: 9900 });
+  // 질문형 상담은 장 수와 무관하게 5,000원이다(2026-12-26 사용자 지시). 열두 신의 신탁만 단계 금액을 쓴다.
+  expect(QUESTION_CONSULT_PRICE_KRW).toBe(5000);
+  for (const item of listConceptProducts()) {
+    expect(conceptPriceKRW(item)).toBe(item.id === 'egypt-oracle' ? CONCEPT_TIERS.basic.amountKRW : QUESTION_CONSULT_PRICE_KRW);
+  }
 });
 
 test('플래그가 꺼져 있거나 env 를 넘기지 않으면 주문이 만들어지지 않는다', async () => {
@@ -83,7 +87,7 @@ test('플래그가 꺼져 있거나 env 를 넘기지 않으면 주문이 만들
   const on = { [CONCEPT_CONSULT_FLAG]: '1' };
   expect(assertFeatureEnabled(body, on).ok).toBe(true);
   const product = resolveLegacyProduct(body, on);
-  expect(product).toMatchObject({ featureKey: 'concept-nine-charm', priceKRW: 9900, priceCoins: 99 });
+  expect(product).toMatchObject({ featureKey: 'concept-nine-charm', priceKRW: 5000, priceCoins: 50 });
   // 주문 생성의 마지막 방어선도 같은 판정을 쓴다(DB 에 닿기 전에 던진다).
   await expect(createOrder(null, { userId: '64b7f2a1c3d4e5f601234567', product, idempotencyKey: 'concept-order-0001', env: {} }))
     .rejects.toMatchObject({ code: 'PRODUCT_SALE_DISABLED' });
@@ -93,7 +97,7 @@ test('플래그가 꺼져 있거나 env 를 넘기지 않으면 주문이 만들
 
 test('결제 확인 규칙은 가격 행이 있는 컨셉 키에만 열린다', () => {
   const rules = buildAlternativePaymentRules('conceptConsult', { featureKey: 'concept-nine-charm' });
-  expect(rules.map((rule) => [rule.featureKey, rule.minCost, rule.windowMinutes])).toEqual([['concept-nine-charm', 99, 120], ['coin-gate-per-use', 99, 120]]);
+  expect(rules.map((rule) => [rule.featureKey, rule.minCost, rule.windowMinutes])).toEqual([['concept-nine-charm', 50, 120], ['coin-gate-per-use', 50, 120]]);
   expect(buildAlternativePaymentRules('conceptConsult', { featureKey: 'concept-unknown' })).toEqual([]);
   expect(buildAlternativePaymentRules('conceptConsult', { featureKey: 'pet-saju-ai-consultation' })).toEqual([]);
   expect(buildAlternativePaymentRules('conceptConsult', {})).toEqual([]);

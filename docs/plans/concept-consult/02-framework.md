@@ -212,6 +212,8 @@ JSON {"body":"본문"} 하나만 출력합니다.
 
 `lib/concept-consult/tiers.mjs` 한 곳에 둔다.
 
+> 2026-12-26 사용자 지시: **질문형 상담 8종은 장 수와 무관하게 모두 5,000원(50코인)이다.** 상품 정의의 `amountKRW`(`QUESTION_CONSULT_PRICE_KRW`)가 아래 표의 웹 가격보다 우선하고, 장 수·분량·이어 묻기는 표를 그대로 따른다. `conceptPriceKRW(product)` 가 화면 금액의 한 곳이며, 표의 가격을 그대로 쓰는 상품은 `egypt-oracle` 뿐이다. 이용권은 건당 한도 50코인인 스탠더드부터 쓸 수 있고, 월정석은 10,000원 이상 상품에만 쓰므로 해당하지 않는다.
+
 | 단계 | 웹 가격 | 장 수 | 내부 목표(공백 제외) | 장 하한 | 후속 질문 |
 |---|---|---|---|---|---|
 | bite 한 입 | 5,900원 | 4~5 | 4,000자 | 목표÷장수×0.8 | 0 |
@@ -392,9 +394,9 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 
 | 키 | 화면 이름 | 값 | 단계 | 분류 |
 |---|---|---|---|---|
-| `concept-money-bowl` | 돈그릇 | 14,900원 | deep | money-work |
-| `concept-reunion-reading` | 재회 판독 | 14,900원 | deep | love |
-| `concept-marriage-secret` | 결혼 비책 | 19,900원 | fine | love |
+| `concept-money-bowl` | 돈그릇 | 5,000원(12-26, 전 14,900원) | deep | money-work |
+| `concept-reunion-reading` | 재회 판독 | 5,000원(12-26, 전 14,900원) | deep | love |
+| `concept-marriage-secret` | 결혼 비책 | 5,000원(12-26, 전 19,900원) | fine | love |
 | `concept-egypt-oracle` | 열두 신의 신탁 | 9,900원 | basic | tarot |
 
 - 유료 이집트 상품의 화면 이름은 기존 무료 "이집트 신탁 · 케멧 오라클"과 겹치지 않게 "열두 신의 신탁"으로 바꿨다(en "Oracle of the Twelve Gods", ja "十二神の神託", zh-CN "十二神的神谕", zh-TW "十二神的神諭"). 상품 id `egypt-oracle` 과 주소는 그대로다. 상표 조회는 하지 않았다.
