@@ -57,7 +57,7 @@ import {
   parseLoveSecretGroupResponse,
   validateLoveSecretConsultation,
 } from "../lib/love-secret-ai-prompt.js";
-import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows } from "../lib/love-secret-counsel.js";
+import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows, loveSecretDualOn } from "../lib/love-secret-counsel.js";
 import { signatureCounselOn } from "../lib/signature-counsel.js";
 import { buildLoveSecretGroundingFacts } from "../lib/love-secret-ai-facts.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
@@ -949,7 +949,7 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
     store: createLlmCacheStore(env),
     deterministic: true,
     ttlSeconds: 30 * 24 * 60 * 60,
-    keyExtra: counsel ? "love-secret-ai-v3-counsel" : "love-secret-ai-v2",
+    keyExtra: planGroups.some((group) => group.dual) ? "love-secret-ai-v4-dual" : counsel ? "love-secret-ai-v3-counsel" : "love-secret-ai-v2",
   };
   const systemPromptBase = counsel
     ? await cmsPromptText(env, "love-secret-counsel", LOVE_SECRET_COUNSEL_SYSTEM_PROMPT)
@@ -1827,9 +1827,11 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
   let sajuResult;
   // 3판은 승인 판정을 고정한 새 세션에만 준다. 이어 쓰는 세션은 시작한 계획으로 끝난다.
   const counselPlan = !existing && sajuAuthorityOn(env) && signatureCounselOn(env);
+  // 4판(사주 + 자미두수)은 3판 조건 위에서만 연다. 끄면 새 세션이 3판으로 시작한다.
+  const dualPlan = counselPlan && loveSecretDualOn(env);
   try {
     logLoveSecretAi("Fortune Data Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env }));
-    sajuResult = existing?.sajuResult ? readRepresentativeFacts(existing.sajuResult, 'love-secret') : calculateLoveSecretAiSaju(normalized, { authorityEnabled: !existing && sajuAuthorityOn(env), counselWording: counselPlan });
+    sajuResult = existing?.sajuResult ? readRepresentativeFacts(existing.sajuResult, 'love-secret') : calculateLoveSecretAiSaju(normalized, { authorityEnabled: !existing && sajuAuthorityOn(env), counselWording: counselPlan, ziwei: dualPlan, env });
     // A new seed pins the shared facts once; already pinned retries keep their original grounding text.
     if (!sajuResult.consumerFactIdentity) sajuResult.facts = buildLoveSecretGroundingFacts(sajuResult);
     if (!existing) sajuResult = pinRepresentativeFacts(sajuResult, env, 'love-secret');
@@ -1885,7 +1887,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
         groups: existing?.llmMeta?.delivery?.groups || [],
         attempts: existing?.llmMeta?.delivery?.attempts || {},
         // 그룹 계획 버전. 이어 쓰는 예전 세션(버전 없음)은 V1 6개 그룹으로 끝까지 간다.
-        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
+        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : dualPlan ? LOVE_SECRET_DUAL_PLAN_VERSION : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
         // 생성 도중 플래그가 바뀌어도 부마다 문체가 섞이지 않게 시작 시점 값을 고정한다.
         answerVoice: pinAnswerVoice(existing?.llmMeta?.delivery, env),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.

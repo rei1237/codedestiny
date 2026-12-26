@@ -92,7 +92,7 @@ updated: 2026-12-23
 4. 빈 라벨은 줄째 뺀다. "미산출"이나 빈 칸을 그리지 않는다. 남은 작업 용어는 `pruneCounselData(value)`로 걷는다.
 5. 저장된 사실을 다시 계산하는 경로(`readRepresentativeFacts`의 `recompute`)에도 같은 표기를 넘긴다.
 
-참조 구현은 `worker/lib/new-year-counsel.js`(`sectionPlanVersion` 3), `worker/lib/love-secret-counsel.js`(`groupPlanVersion` 3), `worker/routes/life-book-ai.js`(`planVersion` 4)다. 기본 표기가 그대로인지는 `__tests__/ui/signature-counsel-voice.test.mjs`가 본다.
+참조 구현은 `worker/lib/new-year-counsel.js`(`sectionPlanVersion` 3), `worker/lib/love-secret-counsel.js`(`groupPlanVersion` 3)와 그 위에 사주+자미두수 근거를 얹은 4판(`LOVE_SECRET_DUAL_PLAN_VERSION`, 새 주문만 적용, `LOVE_SECRET_DUAL_PLAN_ENABLED=false` 로 끄면 3판으로 돌아가며 코드 되돌리기 대신 이 값으로 끈다. 출생 시간을 모르면 명반 없이 명식만 쓴다), `worker/routes/life-book-ai.js`(`planVersion` 4)다. 기본 표기가 그대로인지는 `__tests__/ui/signature-counsel-voice.test.mjs`가 본다.
 
 **면책 교정 규칙**
 - 면책 문장을 지우기만 하고 다른 문장은 고치지 않는다.

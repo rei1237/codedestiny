@@ -7,8 +7,14 @@ import { SIGNATURE_WRITING_LINES, buildSignatureFacts, createSignatureFinisher, 
 import { SAJU_AUTHORITY_COUNSEL_RULES } from './saju-authority-consumer.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
 import { buildLoveSecretGroupFacts } from './love-secret-ai-facts.js';
+import { loveSecretZiweiFollowUpLines, loveSecretZiweiLines } from './love-secret-ziwei.js';
 
 export const LOVE_SECRET_COUNSEL_PLAN_VERSION = 3;
+// 4판(2026-12-25): 사주 명식에 자미두수 명반을 겹쳐 읽고, 성향·궁합 장의 제목을 손님 말로 바꾼다.
+// 부·장 수(7부 30장)·필드·화자·분량은 3판과 같다. 새 세션만 쓰고, 3판까지의 세션은 자기 계획으로 끝난다.
+export const LOVE_SECRET_DUAL_PLAN_VERSION = 4;
+/** 끄면 새 세션이 3판으로 시작한다. 이미 4판으로 시작한 세션은 4판으로 끝난다(코드를 되돌리지 말고 이 값으로 끈다). */
+export const loveSecretDualOn = (env) => env?.LOVE_SECRET_DUAL_PLAN_ENABLED !== 'false';
 
 export const LOVE_SECRET_COUNSEL_SYSTEM_PROMPT = [
   '당신은 평생 사주로 인연을 풀어 온 연애 상담의 마스터입니다. 손님의 명식과 상대의 명식을 이미 다 읽었고, 지금부터 마주 앉아 사랑 이야기를 들려줍니다.',
@@ -55,6 +61,32 @@ const GUIDES = Object.freeze({
   '마지막 상담사의 한마디': '1부의 풍경이 앞으로 어떻게 바뀌는지로 닫는 짧은 편지예요. 앞 이야기를 요약하지 않아요.',
 });
 
+// 4판에서 이름을 바꾸는 장(3판 제목 → 4판 제목). 필드와 순서는 그대로다.
+export const LOVE_SECRET_DUAL_TITLES = Object.freeze({
+  '타고난 연애 기질 — 당신이 사랑하는 방식의 원형': '타고난 나의 연애 성향 — 사랑할 때 나는 이런 사람',
+  '상대의 기운과 감정 거리감': '상대의 타고난 연애 성향 — 그 사람은 이렇게 사랑해요',
+  '두 사람 사이 끌림이 살아나는 조건': '끌림 포인트 — 서로에게 빠지는 순간',
+  '속궁합과 친밀감 리듬': '속궁합 — 친밀감과 스킨십 리듬',
+  '갈등의 뿌리와 회복 방식': '싸움 패턴과 화해 공식',
+});
+const DUAL_GUIDES = Object.freeze({
+  '타고난 나의 연애 성향 — 사랑할 때 나는 이런 사람': '손님이 사랑할 때 어떤 사람인지 첫 문단에서 한마디로 불러요. 일주와 태어난 달이 만드는 풍경 하나를 보여 주고, 명반이 있으면 명궁과 복덕궁의 별이 같은 모습을 어떻게 비추는지 이어요. 마음이 움직이는 속도, 가까워질 때와 멀어질 때의 모습, 사람을 고르는 방식을 풀고, 그 힘이 지나칠 때의 모습과 다루는 방법까지 말해요.',
+  '상대의 타고난 연애 성향 — 그 사람은 이렇게 사랑해요': '상대 명식이 있으면 그 사람이 사랑할 때 어떤 사람인지 한마디로 부르고, 일주의 풍경과 마음을 여는 속도, 좋아할 때 나오는 행동과 거리를 두는 때를 말해요. 상대의 명반이 있으면 명궁과 부부궁의 별을 함께 읽어요. 장점 하나와 곁에서 힘들 수 있는 점 하나를 분명히 짚고, 그 점을 손님이 편하게 받는 방법을 줘요. 상대 명식이 없으면 손님의 배우자 자리가 부르는 사람의 결을 같은 순서로 말해요.',
+  '끌림 포인트 — 서로에게 빠지는 순간': '손님이 상대에게 빠지는 순간과 상대가 손님에게 빠지는 순간을 따로 말해요. 두 명식이 손을 잡는 자리, 도화와 홍염이 닿는 자리, 명반을 겹쳤을 때 서로의 명궁이 앉는 궁에서 근거를 골라요. 끌림이 식는 상황 하나와 다시 켜는 방법도 말해요. 상대 명식이 없으면 손님의 끌림이 켜지는 조건을 말해요.',
+  '속궁합 — 친밀감과 스킨십 리듬': '두 사람이 가까워지는 속도, 다정함을 건네는 방식, 손길과 스킨십을 편하게 느끼는 리듬이 얼마나 맞는지 말해요. 잘 맞는 자리 하나와 박자가 엇갈리는 자리 하나를 고르고, 엇갈릴 때 맞추는 방법을 줘요. 마음이 놓이는 분위기와 환경까지 말해요. 몸을 그리는 묘사는 쓰지 않고 온도와 속도, 표현 방식으로 품위 있게 말해요. 상대 명식이 없으면 손님의 리듬을 말해요.',
+  '이상형 분석 — 내 명식이 끌리는 사람': '끌리는 사람과 오래가는 사람을 나눠 말하고, 둘이 갈리는 까닭을 일지와 힘이 되는 기운, 명반이 있으면 부부궁의 별로 풀어요.',
+  '싸움 패턴과 화해 공식': '두 사람이 다툴 때 되풀이되는 순서를 그려요. 누가 먼저 말을 닫고 누가 먼저 쫓아가는지, 실제로 놓인 충·형·해·파와 명반에서 서로의 예민한 궁에 닿는 별만 근거로 삼아요. 다툼의 씨앗 하나를 짚고, 화해의 첫 문장을 그대로 쓸 수 있게 따옴표로 건네요. 상대 명식이 없으면 손님이 다툼에서 되풀이하는 순서를 말해요.',
+});
+
+/** 3판 그룹을 받아 4판으로 바꾼다. 제목 다섯 개와 그 장의 가이드만 달라진다. */
+export const deriveLoveDualGroups = (groups) => Object.freeze(groups.map((group) => Object.freeze({
+  ...group, dual: true,
+  sections: Object.freeze(group.sections.map((section) => {
+    const title = LOVE_SECRET_DUAL_TITLES[section.title] || section.title;
+    return Object.freeze({ ...section, title, guide: DUAL_GUIDES[title] || section.guide });
+  })),
+})));
+
 /** 2판 그룹을 그대로 받아 장마다 풀 이야기만 새 판으로 바꾼다. */
 export const deriveLoveCounselGroups = (groups) => Object.freeze(groups.map((group) => Object.freeze({
   ...group, counsel: true,
@@ -85,8 +117,24 @@ function tidyFacts(value) {
   if (!value || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(value).filter(([key]) => !DROP.has(key)).map(([key, item]) => [key, tidyFacts(item)]));
 }
-export function loveCounselGroupFacts(sajuResult, groupKey) {
+// 점수는 본문에 새면 안 되지만 "어디가 강하고 어디가 약한지"까지 빼면 궁합을 일반론으로 쓰게 된다. 4판은 말로 바꿔 싣는다.
+const AXIS_WORDS = Object.freeze({ attraction: '끌림', stability: '안정', communication: '소통', endurance: '지속' });
+const axisWord = (score) => (score >= 62 ? '강함' : score <= 43 ? '약함' : '보통');
+function dualPairFacts(sajuResult) {
+  const compat = sajuResult?.compatibility;
+  const reference = sajuResult?.myChart?.loveReference?.compatibility;
+  const tone = Object.fromEntries(Object.entries(AXIS_WORDS)
+    .filter(([key]) => Number.isFinite(Number(compat?.axisScores?.[key])) && compat?.axisScores?.[key] !== null)
+    .map(([key, label]) => [label, axisWord(Number(compat.axisScores[key]))]));
+  return {
+    ...(Object.keys(tone).length ? { 궁합의결: tone } : {}),
+    ...(reference ? { 두사람의분위기: { 분위기: reference.emotionalMood, 끌리는결: reference.appealFocus || reference.feminineAppealFocus, 부딪히는결: reference.tensionPoint,
+      배우자자리관계: reference.spousePalaceRelations, 생활리듬관계: reference.lifeRhythmRelations } } : {}),
+  };
+}
+export function loveCounselGroupFacts(sajuResult, groupKey, { dual = false } = {}) {
   const facts = tidyFacts(pruneCounselData(buildLoveSecretGroupFacts(sajuResult, groupKey)));
+  if (dual && groupKey === 'partner') Object.assign(facts, pruneCounselData(dualPairFacts(sajuResult)));
   const age = Number(sajuResult?.myChart?.majorLuck?.currentAgeKoreanStyle) || 0;
   // 지나간 결혼 적기는 싣지 않는다(지난 때를 권하지 않게).
   if (facts.결혼적기 && Number(facts.결혼적기.end) < age) delete facts.결혼적기;
@@ -103,7 +151,8 @@ const SPEAKER_LINES = Object.freeze({
 export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group, charRange, skeleton, repairLines = [], previousText = '' }) {
   const charts = loveCounselChartFacts(sajuResult, group.key);
   const relation = sajuResult?.compatibility?.spousePalaceRelation;
-  const groupFacts = loveCounselGroupFacts(sajuResult, group.key);
+  const groupFacts = loveCounselGroupFacts(sajuResult, group.key, { dual: group.dual === true });
+  const ziweiLines = group.dual ? loveSecretZiweiLines(sajuResult.ziwei, group.key) : [];
   const per = Math.round(charRange[0] / Math.max(1, group.sections.length) / 100) * 100;
   const lines = [
     `[손님] ${JSON.stringify({ 성별: input.myInfo?.gender, 관계: input.relationshipStatus, 상담주제: input.topic, 질문: input.userQuestion || '' })}`,
@@ -111,6 +160,9 @@ export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group
     signatureFactsBlock(charts.mine, '손님의 명식 풀이 근거'),
     signatureFactsBlock(charts.partner, '상대의 명식 풀이 근거'),
     relation ? `[두 사람의 배우자 자리] 손님 ${relation.myDayBranch} · 상대 ${relation.partnerDayBranch} — ${(relation.relations || []).join('·') || '부딪힘도 묶임도 없이 나란하다'} · 일간 ${relation.stemRelation || '나란하다'}` : '',
+    ...ziweiLines,
+    // 4판인데 이 상담에 명반이 없으면(태어난 시간 미상 등) 별과 궁을 지어내지 않게 막는다.
+    group.dual && sajuResult.ziwei?.mode !== 'dual' ? '이 상담은 명식으로만 풉니다. 자미두수의 궁과 별 이름은 꺼내지 않습니다.' : '',
     ...SAJU_AUTHORITY_COUNSEL_RULES,
     Object.keys(groupFacts).length ? `[이 부에서 쓸 계산값]\n${JSON.stringify(groupFacts)}` : '',
     `[이번에 쓸 부 — ${group.label}]`,
@@ -173,6 +225,7 @@ export function loveCounselFollowUpFacts(sajuResult = {}) {
   return [
     signatureFactsBlock(charts.mine, '손님의 명식 풀이 근거'), signatureFactsBlock(charts.partner, '상대의 명식 풀이 근거'),
     relation ? `두 사람의 배우자 자리: 손님 ${relation.myDayBranch} · 상대 ${relation.partnerDayBranch} — ${(relation.relations || []).join('·') || '나란하다'}` : '',
+    ...loveSecretZiweiFollowUpLines(sajuResult.ziwei),
     (sajuResult.calendar?.best || []).length ? `계산된좋은날짜: ${sajuResult.calendar.best.slice(0, 5).map((day) => `${day.date}(${day.ganji})`).join(', ')}` : '',
     ...SAJU_AUTHORITY_COUNSEL_RULES,
   ].filter(Boolean).join('\n');
