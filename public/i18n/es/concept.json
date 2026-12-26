@@ -34,7 +34,15 @@
       "relatedLine": "If you wonder how this charm plays out in love",
       "share": "My tail is {main}, and my hidden tail is {sub}.",
       "shareSolo": "My tail is {main}.",
-      "loading": "Seo Hanbi is writing your seven chapters"
+      "loading": "Seo Hanbi is writing your seven chapters",
+      "fit1": "People say you have a certain air, but you cannot tell why",
+      "fit2": "You make a good first impression, but it does not last",
+      "fit3": "You have a first date or a new group ahead and want to know your strengths",
+      "sample": {
+        "title": "My tail among the nine",
+        "body": "Your tail is the “Gaze Tail”, and your hidden tail is the “Enchantment Tail”. Eyes find you before you speak, and the closer people get, the more you stay on their mind.\n\nThe sign of your birth month, Mao, carries Peach Blossom, the energy that gathers attention. This charm shows when you are still, not when you perform. People remember you longer on the days you speak less and hold their gaze."
+      },
+      "posterAlt": "A woman winking on the street while three people look on in admiration"
     },
     "ui": {
       "learnTitle": "What you will find out",
@@ -42,8 +50,8 @@
       "priceTitle": "Price",
       "inputTitle": "Whose birth chart shall I read?",
       "previewTitle": "One line from your chart first",
-      "previewLogin": "Sign in and I will show your Day Master first.",
-      "previewNeedInput": "Enter your birth date and gender to see your Day Master first.",
+      "previewLogin": "Sign in and I will show your Day Master first, the sign of the day you were born.",
+      "previewNeedInput": "Enter your birth date and gender to see your Day Master first, the sign of the day you were born.",
       "previewLoading": "Setting up your chart",
       "previewError": "I could not show the preview just now. You can still get the reading.",
       "factDayMaster": "Day Master — the sign of the day you were born, meaning you",
@@ -89,7 +97,40 @@
       "cardEmpty": "Not drawn yet",
       "needCards": "Please draw all three cards.",
       "factGuardianDeity": "My guardian deity",
-      "previewNeedInputTime": "Enter your birth date, gender and birth time to see your Day Master first."
+      "previewNeedInputTime": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+      "ctaStart": "Enter my birthday to start",
+      "ctaPartner": "Add their birthday to continue",
+      "ctaQuestion": "Write my question to continue",
+      "ctaCards": "Draw three cards to continue",
+      "ctaPay": "Get my reading for {price}",
+      "ctaPayUnknown": "Get my reading",
+      "ctaPassStart": "Get my reading with my pass",
+      "fitTitle": "Who this is for",
+      "sampleTitle": "A sample passage",
+      "sampleNote": "This sample is written for a made-up woman born on March 15, 1994 at 2:30 pm. Your reading is written fresh from your own birthday.",
+      "samplePairNote": "This sample is written for a made-up woman born on March 15, 1994 and a partner born on May 20, 1992. Your reading is written fresh from both of your birthdays.",
+      "checkTitle": "Check before you pay",
+      "checkProduct": "Reading",
+      "checkGets": "What you get",
+      "checkAmount": "Price",
+      "checkMethods": "How to pay",
+      "checkMethodsValue": "Honey Jar pass · Card · Easy pay",
+      "checkMethodsPass": "Your current pass opens this. Nothing extra to pay.",
+      "refundPromise": "If your reading does not arrive, we check it and either make it again or handle it under our refund policy.",
+      "refundLink": "See the refund policy",
+      "faqTitle": "Common questions",
+      "faqNoviceQ": "Do I need to know anything about saju?",
+      "faqNoviceA": "Yes, you can start from zero. Enter your birthday and we do the calculation. Any hard term is explained in plain words right beside it.",
+      "faqTimeQ": "What if I do not know my birth time?",
+      "faqTimeRequiredA": "This reading does need it. Zi Wei Dou Shu, an East Asian star reading, places the stars by your birth time.",
+      "faqTimeOptionalA": "Yes. Choose “I do not know”. We leave out anything that depends on the hour and read only what your birth date shows.",
+      "faqTimePairA": "Yes. Birth dates are enough for both of you. We leave out anything that depends on the hour.",
+      "faqTimeNoneA": "Yes. This reading never asks for your birth time.",
+      "faqWhereQ": "When and where do I read it?",
+      "faqWhereA": "We start writing as soon as your payment is confirmed, and you can read each chapter as it finishes. It stays in your archive even if you close the page.",
+      "trust": "The reading method was designed by Park Byungha, a saju scholar with 10 years of experience. AI writes the text from results calculated with your details.",
+      "timeWhy": "This reading also uses Zi Wei Dou Shu, an East Asian star reading, so your birth time is needed.",
+      "timeAlternative": "See “{name}”, which works without a birth time"
     },
     "moneyBowl": {
       "name": "Money Bowl Reading",
@@ -129,7 +170,15 @@
       "diff": "The New Year Reading looks across your whole year; Money Bowl Reading stays with money alone and goes deep over nine chapters.",
       "relatedTitle": "New Year Reading",
       "relatedLine": "If you also want to see how your whole year flows",
-      "loading": "Neo is writing your nine chapters"
+      "loading": "Neo is writing your nine chapters",
+      "fit1": "You earn steadily, yet little stays in your account",
+      "fit2": "You are torn between a salary and working for yourself",
+      "fit3": "You want to know which years bring money in and which years to protect it",
+      "sample": {
+        "title": "The shape of my money bowl",
+        "body": "Your money bowl is “a bowl with a spring”. It fills when you put your skill to work, more than when you simply save.\n\nYour chart holds two wealth signs, the energy of money that reaches your hands, and two output signs, the energy of making and expressing. The path from making to earning is already open. One piece of work with your own name on it changes your income more than only doing what others assign."
+      },
+      "posterAlt": "A smiling woman holding a phone and pointing at gold coins in front of a sunset city"
     },
     "marriageSecret": {
       "name": "Marriage Secrets",
@@ -178,7 +227,15 @@
       "diff": "Love Secrets looks across your love life as a whole; Marriage Secrets stays with the one question of marriage and goes deep over twelve chapters.",
       "relatedTitle": "Love Secrets",
       "relatedLine": "If your love life right now is the more pressing question",
-      "loading": "Yeoni is writing your twelve chapters"
+      "loading": "Yeoni is writing your twelve chapters",
+      "fit1": "You want to marry but cannot tell when",
+      "fit2": "The people you fall for are never the ones who are easy to live with",
+      "fit3": "You keep wondering whether to marry the person you are seeing",
+      "sample": {
+        "title": "When the right person comes in",
+        "body": "The years that bring the right person in are 2027 and 2028. After that, the door opens once more in 2033.\n\nIn 2027 the Officer star, which stands for a spouse in a woman’s chart, rises to the surface. In 2028 the sign of the year joins hands with your spouse seat. Do not rush the person you meet in 2027. Spend four seasons together, then set the date in 2028."
+      },
+      "posterAlt": "A bride and groom facing each other with rings in a flower-filled wedding hall"
     },
     "reunionReading": {
       "name": "Reunion Reading",
@@ -218,7 +275,15 @@
       "diff": "Love Secrets looks across your love life as a whole; Reunion Reading looks only at the one person you parted from, using both birth charts, and names one thing to do now.",
       "relatedTitle": "Love Secrets",
       "relatedLine": "If you want to see where your love life goes beyond this one person",
-      "loading": "Seo Hanbi is writing your nine chapters"
+      "loading": "Seo Hanbi is writing your nine chapters",
+      "fit1": "You keep writing a message and deleting it",
+      "fit2": "You still cannot make sense of why it ended",
+      "fit3": "You want one clear answer: wait, reach out, or let go",
+      "sample": {
+        "title": "The verdict: what I do now",
+        "body": "Your move now is “reach out first”. Start with one line asking how they are, not a long letter that pours everything out.\n\nYour Day Masters, the signs of the day each of you was born, press on each other, so arguments likely came often. Yet the seats that show daily life, Zi and Shen, join hands. Living side by side was easy for you two. Between early April and early May 2027, bring up a place you used to visit instead of who was wrong. If there is no reply, or they say no, stopping there is part of this verdict too."
+      },
+      "posterAlt": "A man alone in a night café, remembering someone’s smile"
     },
     "egyptOracle": {
       "name": "Oracle of the Twelve Gods",

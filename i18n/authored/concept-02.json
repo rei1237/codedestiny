@@ -1694,17 +1694,17 @@
     "ms": "Finding your guardian deity"
   },
   "concept.ui.previewNeedInputTime": {
-    "ko": "생년월일과 성별, 태어난 시간을 넣으면 내 일간을 먼저 보여 드려요.",
-    "en": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "ja": "生年月日と性別、生まれた時間を入れると、まず日干をお見せします。",
-    "zh-CN": "填写生日、性别和出生时间后，先为你显示日主。",
-    "zh-TW": "填寫生日、性別和出生時間後，先為你顯示日主。",
-    "vi": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "hi": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "es": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "fr": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "de": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "nl": "Enter your birth date, gender and birth time to see your Day Master first.",
-    "ms": "Enter your birth date, gender and birth time to see your Day Master first."
+    "ko": "생년월일과 성별, 태어난 시간을 넣으면 일간(태어난 날의 글자, 나 자신)부터 먼저 보여 드려요.",
+    "en": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "ja": "生年月日と性別、生まれた時間を入れると、まず日干（生まれた日の文字、あなた自身）をお見せします。",
+    "zh-CN": "填写生日、性别和出生时间后，先为你显示日主（出生那天的字，代表你自己）。",
+    "zh-TW": "填寫生日、性別和出生時間後，先為你顯示日主（出生那天的字，代表你自己）。",
+    "vi": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "hi": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "es": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "fr": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "de": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "nl": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born.",
+    "ms": "Enter your birth date, gender and birth time to see your Day Master first, the sign of the day you were born."
   }
 }

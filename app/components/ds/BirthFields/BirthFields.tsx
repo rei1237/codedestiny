@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { selectedBirthProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import type { DestinyProfileCard } from "@/app/_lib/profile-card-storage";
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
@@ -21,13 +21,17 @@ export type BirthFieldsProps = {
   partner?: boolean;
   /** 항목별 오류 문장. 문장은 호출하는 쪽이 정한다. */
   errors?: Partial<Record<BirthFieldKey | "birthDate", string>>;
+  /** 태어난 시간이 꼭 있어야 하는 상품. "몰라요"인 프로필은 완성으로 보지 않고 입력 칸을 펼친다. */
+  timeRequired?: boolean;
+  /** 시간 칸 바로 아래에 보일 안내. 언제 보일지는 호출하는 쪽이 정한다. */
+  timeNote?: ReactNode;
 };
 
 const DEFAULT_FIELDS: readonly BirthFieldKey[] = ["name", "gender", "calendar", "time"];
 const KO = {
   name: "이름", gender: "성별", female: "여성", male: "남성", birthDate: "생년월일", dateExample: "예: 1994-03-15",
   calendar: "양력·음력", solar: "양력", lunar: "음력", leap: "윤달", time: "태어난 시간", timeExample: "예: 14:30",
-  timeUnknown: "모름", timeInvalid: "00:00부터 23:59 사이로 입력해 주세요.", place: "태어난 곳", change: "바꾸기",
+  timeUnknown: "모름", timeUnsure: "몰라요", timeInvalid: "00:00부터 23:59 사이로 입력해 주세요.", place: "태어난 곳", change: "바꾸기", other: "다른 사람으로 보기",
   saved: "저장된 프로필", manual: "직접 입력", loading: "저장된 정보를 불러오는 중이에요",
   loadError: "저장된 정보를 불러오지 못했어요. 직접 입력해 주세요.",
 };
@@ -41,6 +45,13 @@ function useLabels(): Labels {
 }
 
 const cardId = (card: DestinyProfileCard) => String(card.id || card.profileId || "");
+
+/** 화면에 있는 칸이 모두 찼는가. 하나라도 비면 요약으로 접지 않는다. */
+function isComplete(seed: AiPrefillSeed, fields: readonly BirthFieldKey[], timeRequired: boolean): boolean {
+  if (!seed.birthDate) return false;
+  if (fields.includes("gender") && seed.gender !== "female" && seed.gender !== "male") return false;
+  return !fields.includes("time") || Boolean(seed.birthTime) || (!timeRequired && seed.birthTimeUnknown === true);
+}
 
 /** 달력 항목을 보이지 않는 화면에서는 음력 프로필을 같은 날의 양력으로 바꿔 채운다(SavedBirthProfilePicker 와 같은 규칙). 못 바꾸면 null. */
 async function fitCalendar(seed: AiPrefillSeed, showCalendar: boolean): Promise<AiPrefillSeed | null> {
@@ -59,7 +70,7 @@ export default function BirthFields({ partner = false, fields = DEFAULT_FIELDS, 
 
 type InnerProps = Omit<BirthFieldsProps, "partner" | "fields"> & { fields: readonly BirthFieldKey[] };
 
-function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
+function SavedBirthFields({ value, onChange, fields, errors, timeRequired = false, timeNote }: InnerProps) {
   const text = useLabels();
   const { seed } = useAiProfileSeed();
   const { profiles, loading, error } = useSavedBirthProfiles();
@@ -75,9 +86,10 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
   const untouched = !value.birthDate && !value.name;
   /* 요약만 보이는 동안에는 항목 옆 오류가 가려진다. 오류가 오면 입력 칸을 펼쳐 어느 칸인지 보이게 한다. */
   const hasError = Object.values(errors || {}).some(Boolean);
+  const folded = mode === "summary" || (mode === "auto" && !untouched);
   useEffect(() => {
-    if (hasError && mode === "summary") setMode("edit");
-  }, [hasError, mode]);
+    if (hasError && folded) setMode("edit");
+  }, [hasError, folded]);
 
   const fill = async (next: AiPrefillSeed) => {
     const mine = ++request.current;
@@ -85,8 +97,9 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
     if (mine !== request.current) return;
     if (!fitted) { setMode("edit"); return; }
     onChange(fitted);
-    setMode("summary");
+    setMode(isComplete(fitted, fields, timeRequired) ? "summary" : "edit");
   };
+  const startOver = () => { request.current++; onChange({}); setMode("edit"); };
 
   useEffect(() => {
     if (mode !== "auto" || !candidateKey || !untouched) return;
@@ -103,7 +116,7 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
     );
   }
 
-  if (mode === "summary" && value.birthDate && !hasError) {
+  if (folded && isComplete(value, fields, timeRequired) && !hasError) {
     const summary = [
       fields.includes("name") ? value.name : "",
       value.birthDate,
@@ -114,7 +127,10 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
     return (
       <div className={styles.summary}>
         <p className={styles.summaryText}>{summary}</p>
-        <Button tier="secondary" onClick={() => setMode("edit")}>{text.change}</Button>
+        <div className={styles.summaryActions}>
+          <Button tier="secondary" onClick={() => setMode("edit")}>{text.change}</Button>
+          <Button tier="tertiary" onClick={startOver}>{text.other}</Button>
+        </div>
       </div>
     );
   }
@@ -122,7 +138,7 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
   return (
     <div className={styles.stack}>
       {error && !candidateKey ? <p className={styles.note} role="status">{text.loadError}</p> : null}
-      {profiles.length > 1 ? (
+      {profiles.length > 1 || (profiles.length === 1 && value.profileId !== cardId(profiles[0])) ? (
         <div className={styles.field}>
           <label className={styles.label} htmlFor={selectId}>{text.saved}</label>
           <select id={selectId} className={styles.control} value={profiles.some((card) => cardId(card) === value.profileId) ? value.profileId : ""}
@@ -136,12 +152,12 @@ function SavedBirthFields({ value, onChange, fields, errors }: InnerProps) {
           </select>
         </div>
       ) : null}
-      <BirthInputs value={value} onChange={(next) => { request.current++; if (mode === "auto") setMode("edit"); onChange(next); }} fields={fields} errors={errors} />
+      <BirthInputs value={value} onChange={(next) => { request.current++; if (mode === "auto") setMode("edit"); onChange(next); }} fields={fields} errors={errors} timeNote={timeNote} />
     </div>
   );
 }
 
-function BirthInputs({ value, onChange, fields, errors = {} }: InnerProps) {
+function BirthInputs({ value, onChange, fields, errors = {}, timeNote }: InnerProps) {
   const text = useLabels();
   const id = useId();
   const [dateText, setDateText] = useState(value.birthDate || "");
@@ -172,21 +188,6 @@ function BirthInputs({ value, onChange, fields, errors = {} }: InnerProps) {
             aria-invalid={errors.name ? true : undefined} aria-describedby={describe("name", errors.name)} onChange={(event) => set({ name: event.target.value })} />
           {errorLine("name", errors.name)}
         </div>
-      ) : null}
-
-      {fields.includes("gender") ? (
-        <fieldset className={styles.group} role="radiogroup" aria-invalid={errors.gender ? true : undefined} aria-describedby={describe("gender", errors.gender)}>
-          <legend className={styles.label}>{text.gender}</legend>
-          <div className={styles.choices}>
-            {(["female", "male"] as const).map((option) => (
-              <label key={option} className={styles.choice}>
-                <input type="radio" name={`${id}-gender`} checked={value.gender === option} onChange={() => set({ gender: option })} />
-                {text[option]}
-              </label>
-            ))}
-          </div>
-          {errorLine("gender", errors.gender)}
-        </fieldset>
       ) : null}
 
       <div className={styles.field}>
@@ -225,11 +226,27 @@ function BirthInputs({ value, onChange, fields, errors = {} }: InnerProps) {
             <label className={styles.choice}>
               <input type="checkbox" checked={Boolean(value.birthTimeUnknown)}
                 onChange={(event) => { setTimeInvalid(false); if (event.target.checked) setTimeText(""); set(event.target.checked ? { birthTime: "", birthTimeUnknown: true } : { birthTimeUnknown: false }); }} />
-              {text.timeUnknown}
+              {text.timeUnsure}
             </label>
           </div>
           {errorLine("time", timeError)}
+          {timeNote}
         </div>
+      ) : null}
+
+      {fields.includes("gender") ? (
+        <fieldset className={styles.group} role="radiogroup" aria-invalid={errors.gender ? true : undefined} aria-describedby={describe("gender", errors.gender)}>
+          <legend className={styles.label}>{text.gender}</legend>
+          <div className={styles.choices}>
+            {(["female", "male"] as const).map((option) => (
+              <label key={option} className={styles.choice}>
+                <input type="radio" name={`${id}-gender`} checked={value.gender === option} onChange={() => set({ gender: option })} />
+                {text[option]}
+              </label>
+            ))}
+          </div>
+          {errorLine("gender", errors.gender)}
+        </fieldset>
       ) : null}
 
       {fields.includes("place") ? (

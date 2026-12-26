@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import { CONCEPT_CONSULT_SCREENS } from '../../lib/concept-consult/flags.mjs';
 import { conceptCatalogItems, conceptSitemapPaths } from '../../lib/concept-consult/catalog.mjs';
 import { PRODUCT_CATALOG, listConceptCatalog, listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
+import { PAID_DELIVERY_PROMISE } from '../../js/core/delivery-promise.mjs';
+import { questionPoster, questionThumb } from '../../lib/catalog/question-shelf.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const screen = read('app/consultations/[slug]/_concept/ConceptProductScreen.tsx');
@@ -33,16 +35,38 @@ test('switch on: nine-charm opens at the server price, stays out of the sitemap 
   assert.match(page, /seo\.indexable\s*===\s*true/, 'noindex unless the definition opts in');
 });
 
-test('product screen has one pay button and shows the price before it', () => {
+test('product screen has one button and shows the price before it', () => {
   assert.equal(count(screen, 'data-concept-pay'), 1);
   assert.equal(count(screen, '<Button '), 1, 'no second action competes with payment');
-  // 금액은 두 곳: 제목 바로 아래(첫 화면)와 결제 버튼 바로 위.
+  // 금액은 두 곳: 제목 바로 아래(첫 화면)와 결제 전 확인 칸.
   assert.equal(count(screen, '<PriceTag '), 2);
   assert.ok(screen.indexOf('<h1') < screen.indexOf('<PriceTag '));
   assert.ok(screen.indexOf('<PriceTag ') < screen.indexOf('</header>'), 'the price is on the first screen');
   assert.ok(screen.lastIndexOf('<PriceTag ') > screen.indexOf('</header>'));
   assert.ok(screen.lastIndexOf('<PriceTag ') < screen.indexOf('data-concept-pay'));
   assert.match(screen, /ensurePaidAccess\(/, 'payment goes through the existing coin gate');
+});
+
+test('the button only pays with a complete input, and a paid or unknown payment sends to the archive', () => {
+  assert.match(screen, /if \(input\) \{ void pay\(input\); return; \}/);
+  assert.equal(count(screen, 'void pay('), 1, 'no other path starts a payment');
+  assert.match(screen, /settled = paymentStageForbidsRepay\(stage\)/);
+  assert.match(screen, /href=\{settled \? "\/records\/" : undefined\}/);
+});
+
+test('question art exists for every offered size and never repeats the alt text source', () => {
+  for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret']) {
+    for (const art of [questionPoster(id), questionThumb(id)]) {
+      for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(' ')[0]}`, import.meta.url)), entry);
+    }
+  }
+  assert.equal(questionPoster('egypt-oracle'), null, 'no art keeps the text header');
+});
+
+test('delivery promise and founder line stay word for word with their source', () => {
+  const ui = JSON.parse(read('public/i18n/ko/concept.json')).concept.ui;
+  assert.equal(ui.refundPromise, PAID_DELIVERY_PROMISE);
+  assert.ok(read('lib/brand/founder.ts').includes(JSON.stringify(ui.trust).slice(1, -1)));
 });
 
 test('copy never promises a length, a review count, a discount or a disclaimer', () => {
