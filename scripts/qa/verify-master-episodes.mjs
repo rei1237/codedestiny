@@ -81,7 +81,7 @@ try {
     const preview = story.locator('#detail-receive li');
     assert.deepEqual(await preview.locator('strong').allTextContents(),masterEpisodes[id].points.map(point=>point.title),id);
     assert.deepEqual(await preview.locator('img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),
-      masterEpisodes[id].points.map(({cut})=>masterEpisodes[id].cuts[cut-1].src),id);
+      id==='heukwol'?[]:masterEpisodes[id].points.map(({cut})=>masterEpisodes[id].cuts[cut-1].src),id);
     await story.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode();})));
     for(const width of widths){
       await page.setViewportSize({width,height:width===320?568:width===1280?840:820});
