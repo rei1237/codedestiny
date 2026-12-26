@@ -12,6 +12,7 @@ import LoadingScene from "@/app/components/ds/LoadingScene/LoadingScene";
 import type { RoomMaster } from "@/app/components/expert-consulting/MasterRoomScene";
 import Button from "@/app/components/ds/Button/Button";
 import button from "@/app/components/ds/Button/Button.module.css";
+import { trackEvent } from "@/lib/analytics";
 import { questionThumb } from "@/lib/catalog/question-shelf.mjs";
 import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptProgress, type ConceptResult } from "./concept-api";
 import type { ConceptText } from "./concept-text";
@@ -49,6 +50,8 @@ export type ConceptResultViewProps = {
   start: () => Promise<ConceptProgress>;
   initial?: ConceptProgress | null;
   onResultId?: (resultId: string) => void;
+  /** 있으면 화면에 그려진 풀이를 이 상품 키로 센다. 개발용 화면은 넘기지 않는다. */
+  featureKey?: string;
   /** 다 읽은 뒤 맨 아래에 놓을 것(연관 상품·새로 상담받기). */
   footer?: ReactNode;
 };
@@ -57,7 +60,7 @@ type Writing = { completed: number; total: number; partial: ConceptResult | null
 type Phase = ({ kind: "loading" } & Writing) | ({ kind: "hold"; hold: PaidNarrativeHold } & Writing) | { kind: "done"; result: ConceptResult } | { kind: "error"; gone: boolean };
 const WAITING: Phase = { kind: "loading", completed: 0, total: 0, partial: null };
 
-export default function ConceptResultView({ api, t, prefix, master, start, initial = null, onResultId, footer }: ConceptResultViewProps) {
+export default function ConceptResultView({ api, t, prefix, master, start, initial = null, onResultId, featureKey, footer }: ConceptResultViewProps) {
   const [phase, setPhase] = useState<Phase>(WAITING);
   const [attempt, setAttempt] = useState(0);
   const resultIdRef = useRef(initial?.resultId || "");
@@ -90,6 +93,15 @@ export default function ConceptResultView({ api, t, prefix, master, start, initi
     else void step(() => (resultIdRef.current ? api.resume(resultIdRef.current) : startRef.current()));
     return () => { alive = false; if (timer) clearTimeout(timer); };
   }, [api, attempt, onResultId]);
+
+  // 보관함(/records/view/)과 같은 이벤트·같은 속성이다. 상태(일부·전부)마다 한 번만 보낸다.
+  const counted = useRef(new Set<string>());
+  const shown = phase.kind === "done" ? "complete" : phase.kind !== "error" && phase.partial ? "partial" : "";
+  useEffect(() => {
+    if (!featureKey || !shown || counted.current.has(shown)) return;
+    counted.current.add(shown);
+    trackEvent("fortune_result_view", { item_id: featureKey, result_state: shown, entry_source: "direct", observation: "browser_render", metric_version: 2 });
+  }, [featureKey, shown]);
 
   const again = () => { setPhase(WAITING); setAttempt((value) => value + 1); };
   if (phase.kind === "loading" && !phase.partial) {

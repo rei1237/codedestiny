@@ -58,13 +58,13 @@
       "cta": "결제하고 상담 받기",
       "ctaPass": "이용권으로 상담 받기",
       "ctaBusy": "준비하고 있어요",
-      "needBirth": "생년월일을 먼저 넣어 주세요.",
+      "needBirth": "생년월일을 1994-03-15처럼 모두 넣어 주세요.",
       "needGender": "성별을 골라 주세요.",
       "authRetry": "로그인 상태를 확인하지 못했어요. 한 번 더 눌러 주세요.",
       "payStopped": "결제를 마치지 못했어요. 다시 눌러 주세요.",
       "relatedHeading": "이어서 보면 좋은 상담",
       "errorTitle": "상담을 불러오지 못했어요",
-      "errorDescription": "다시 시도하면 만들던 곳부터 이어 가요.",
+      "errorDescription": "추가 결제 없이 다시 볼 수 있어요. 다시 시도하면 만들던 곳부터 이어 가요.",
       "retry": "다시 시도",
       "goneTitle": "이 상담은 지금 열 수 없어요",
       "goneDescription": "보관함에서 내 상담 목록을 확인해 주세요.",
@@ -144,7 +144,10 @@
       "resumeNote": "아직 다 완성되지 않은 풀이가 있어요.",
       "startNew": "새로 상담받기",
       "countChapters": "{chapters}장",
-      "countNoFollow": "{chapters}장 · 이어서 묻기 없음"
+      "countNoFollow": "{chapters}장 · 이어서 묻기 없음",
+      "navLabel": "상담 이동",
+      "navHome": "운세 홈",
+      "navRecords": "보관함"
     },
     "moneyBowl": {
       "name": "돈그릇",

@@ -36,6 +36,7 @@ import {getConceptProduct} from '@/lib/concept-consult/registry.mjs';
 import koConcept from '@/public/i18n/ko/concept.json';
 import ConceptProductScreen from './_concept/ConceptProductScreen';
 import {conceptLookup} from './_concept/concept-lookup';
+import {questionThumb} from '@/lib/catalog/question-shelf.mjs';
 import homeRegistry from '@/lib/marketing/yehwa-home.generated.json';
 import {catalogEntries} from '@/lib/marketing/explore-catalog.mjs';
 import {pickConsultations} from '@/lib/catalog/consultation-picks.mjs';
@@ -74,7 +75,11 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  if(conceptItem(slug)){
   // 제목·설명은 상품 정의의 seo 키에서만 나온다. 정의가 indexable 을 켜지 않으면 색인하지 않는다.
   const {seo}=getConceptProduct(slug) as {seo:{titleKey:string;descriptionKey:string;indexable?:boolean}};
-  return {title:conceptLookup(koConcept,seo.titleKey),description:conceptLookup(koConcept,seo.descriptionKey),...(seo.indexable===true?{}:{robots:{index:false,follow:false}}),alternates:{canonical:toCanonicalUrl(`/consultations/${slug}/`)}};
+  const title=conceptLookup(koConcept,seo.titleKey),description=conceptLookup(koConcept,seo.descriptionKey),canonical=toCanonicalUrl(`/consultations/${slug}/`);
+  // 공유 미리보기는 상품 그림이다. 그림이 없는 상품은 사이트 공용 그림을 쓴다.
+  const openGraph=pageOpenGraph(canonical),thumb=questionThumb(slug);
+  const images=thumb?[{url:thumb.src,width:thumb.width,height:thumb.height,alt:title}]:openGraph.images;
+  return {title,description,...(seo.indexable===true?{}:{robots:{index:false,follow:false}}),alternates:{canonical},openGraph:{...openGraph,title,description,images},twitter:{card:'summary_large_image',title,description,images}};
  }
  const catalogItem=flowV2Item(slug);
  if(catalogItem){

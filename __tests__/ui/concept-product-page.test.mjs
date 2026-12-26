@@ -54,6 +54,13 @@ test('the button only pays with a complete input, and a paid or unknown payment 
   assert.match(screen, /href=\{settled \? "\/records\/" : undefined\}/);
 });
 
+test('measurement sends the price key only and leaves payment events to the shared path', () => {
+  assert.match(screen, /trackDiscovery\("view_item", \{ itemId: featureKey, itemListId: "landing", intentId: "consultation" \}\)/);
+  assert.match(screen, /trackEvent\("concept_input_complete", \{ item_id: featureKey \}\)/);
+  assert.match(result, /trackEvent\("fortune_result_view", \{ item_id: featureKey, result_state: shown,/);
+  assert.doesNotMatch(screen + result, /"(purchase|purchase_complete|checkout_opened|purchase_attempt)"/);
+});
+
 test('question art exists for every offered size and never repeats the alt text source', () => {
   for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe']) {
     for (const art of [questionPoster(id), questionThumb(id)]) {

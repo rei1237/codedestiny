@@ -42,7 +42,12 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 .resume { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--cd-space-3); margin: 0; font-size: var(--cd-fs-sm); }
 
 /* 첫 화면: 그림 위 아래쪽에 상품명·질문·가격. 그림 높이는 화면에서 고정 버튼을 뺀 만큼을 넘지 않는다. */
-.page:has(.hero) { padding-block-start: 0; }
+/* 돌아갈 길 두 개. 그림 위가 아니라 위쪽 한 줄이라 첫 화면의 질문·가격·버튼을 밀어내지 않게 그림 높이에서 뺀다. */
+.nav { display: flex; justify-content: space-between; margin-block-end: calc(-1 * var(--cd-space-8)); font-size: var(--cd-fs-sm); }
+.nav .link { min-width: 44px; text-decoration: none; }
+.nav .link:last-child { justify-content: flex-end; }
+.nav + .resultHead { margin-block-start: var(--cd-space-4); }
+.page:has(.nav) { padding-block-start: 0; }
 .hero {
   --cd-text: #fff;
   --cd-text-muted: #fff;
@@ -57,7 +62,7 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
   width: 100%;
   height: auto;
   min-height: 340px;
-  max-height: calc(100svh - 96px);
+  max-height: calc(100svh - 140px);
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }

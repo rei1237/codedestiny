@@ -434,18 +434,18 @@
     "ms": "Getting ready"
   },
   "concept.ui.needBirth": {
-    "ko": "생년월일을 먼저 넣어 주세요.",
-    "en": "Please enter your birth date first.",
-    "ja": "先に生年月日を入れてください。",
-    "zh-CN": "请先填写生日。",
-    "zh-TW": "請先填寫生日。",
-    "vi": "Please enter your birth date first.",
-    "hi": "Please enter your birth date first.",
-    "es": "Please enter your birth date first.",
-    "fr": "Please enter your birth date first.",
-    "de": "Please enter your birth date first.",
-    "nl": "Please enter your birth date first.",
-    "ms": "Please enter your birth date first."
+    "ko": "생년월일을 1994-03-15처럼 모두 넣어 주세요.",
+    "en": "Please enter the full birth date, like 1994-03-15.",
+    "ja": "生年月日を1994-03-15のようにすべて入れてください。",
+    "zh-CN": "请完整填写生日，例如 1994-03-15。",
+    "zh-TW": "請完整填寫生日，例如 1994-03-15。",
+    "vi": "Please enter the full birth date, like 1994-03-15.",
+    "hi": "Please enter the full birth date, like 1994-03-15.",
+    "es": "Please enter the full birth date, like 1994-03-15.",
+    "fr": "Please enter the full birth date, like 1994-03-15.",
+    "de": "Please enter the full birth date, like 1994-03-15.",
+    "nl": "Please enter the full birth date, like 1994-03-15.",
+    "ms": "Please enter the full birth date, like 1994-03-15."
   },
   "concept.ui.needGender": {
     "ko": "성별을 골라 주세요.",
@@ -518,18 +518,18 @@
     "ms": "I could not load your reading"
   },
   "concept.ui.errorDescription": {
-    "ko": "다시 시도하면 만들던 곳부터 이어 가요.",
-    "en": "Try again and it continues from where it stopped.",
-    "ja": "もう一度試すと、途中から続けます。",
-    "zh-CN": "重试后会从中断的地方继续。",
-    "zh-TW": "重試後會從中斷的地方繼續。",
-    "vi": "Try again and it continues from where it stopped.",
-    "hi": "Try again and it continues from where it stopped.",
-    "es": "Try again and it continues from where it stopped.",
-    "fr": "Try again and it continues from where it stopped.",
-    "de": "Try again and it continues from where it stopped.",
-    "nl": "Try again and it continues from where it stopped.",
-    "ms": "Try again and it continues from where it stopped."
+    "ko": "추가 결제 없이 다시 볼 수 있어요. 다시 시도하면 만들던 곳부터 이어 가요.",
+    "en": "You will not be charged again. Try again and it continues from where it stopped.",
+    "ja": "追加のお支払いは必要ありません。もう一度試すと、途中から続けます。",
+    "zh-CN": "不会再次收费。重试后会从中断的地方继续。",
+    "zh-TW": "不會再次收費。重試後會從中斷的地方繼續。",
+    "vi": "You will not be charged again. Try again and it continues from where it stopped.",
+    "hi": "You will not be charged again. Try again and it continues from where it stopped.",
+    "es": "You will not be charged again. Try again and it continues from where it stopped.",
+    "fr": "You will not be charged again. Try again and it continues from where it stopped.",
+    "de": "You will not be charged again. Try again and it continues from where it stopped.",
+    "nl": "You will not be charged again. Try again and it continues from where it stopped.",
+    "ms": "You will not be charged again. Try again and it continues from where it stopped."
   },
   "concept.ui.retry": {
     "ko": "다시 시도",

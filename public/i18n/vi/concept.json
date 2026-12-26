@@ -58,13 +58,13 @@
       "cta": "Pay and get the reading",
       "ctaPass": "Use my pass for this reading",
       "ctaBusy": "Getting ready",
-      "needBirth": "Please enter your birth date first.",
+      "needBirth": "Please enter the full birth date, like 1994-03-15.",
       "needGender": "Please choose your gender.",
       "authRetry": "I could not check your sign-in. Please tap once more.",
       "payStopped": "The payment did not finish. Please tap again.",
       "relatedHeading": "A reading to see next",
       "errorTitle": "I could not load your reading",
-      "errorDescription": "Try again and it continues from where it stopped.",
+      "errorDescription": "You will not be charged again. Try again and it continues from where it stopped.",
       "retry": "Try again",
       "goneTitle": "This reading cannot be opened now",
       "goneDescription": "Please check your list in the archive.",
@@ -144,7 +144,10 @@
       "resumeNote": "You have a reading that isn’t finished yet.",
       "startNew": "Start a new reading",
       "countChapters": "{chapters} chapters",
-      "countNoFollow": "{chapters} chapters · no follow-up questions"
+      "countNoFollow": "{chapters} chapters · no follow-up questions",
+      "navLabel": "Reading navigation",
+      "navHome": "Home",
+      "navRecords": "Archive"
     },
     "moneyBowl": {
       "name": "Money Bowl Reading",

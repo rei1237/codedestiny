@@ -58,13 +58,13 @@
       "cta": "支払って鑑定を受ける",
       "ctaPass": "パスで鑑定を受ける",
       "ctaBusy": "準備しています",
-      "needBirth": "先に生年月日を入れてください。",
+      "needBirth": "生年月日を1994-03-15のようにすべて入れてください。",
       "needGender": "性別を選んでください。",
       "authRetry": "ログイン状態を確認できませんでした。もう一度押してください。",
       "payStopped": "支払いが完了しませんでした。もう一度押してください。",
       "relatedHeading": "続けて見るとよい鑑定",
       "errorTitle": "鑑定を読み込めませんでした",
-      "errorDescription": "もう一度試すと、途中から続けます。",
+      "errorDescription": "追加のお支払いは必要ありません。もう一度試すと、途中から続けます。",
       "retry": "もう一度試す",
       "goneTitle": "この鑑定は今は開けません",
       "goneDescription": "保管箱で鑑定の一覧を確認してください。",
@@ -144,7 +144,10 @@
       "resumeNote": "まだ完成していない鑑定があります。",
       "startNew": "新しく鑑定を受ける",
       "countChapters": "全{chapters}章",
-      "countNoFollow": "全{chapters}章 · 追加の質問なし"
+      "countNoFollow": "全{chapters}章 · 追加の質問なし",
+      "navLabel": "鑑定ページの移動",
+      "navHome": "ホーム",
+      "navRecords": "保管箱"
     },
     "moneyBowl": {
       "name": "お金の器鑑定",

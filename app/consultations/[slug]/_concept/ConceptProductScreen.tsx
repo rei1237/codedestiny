@@ -25,6 +25,7 @@ import { useCoinGate } from "@/app/hooks/useCoinGate";
 import { useServerPrice } from "@/app/hooks/useServerPrice";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { resolvePassApplicability } from "@/lib/catalog/benefit-eligibility.mjs";
+import { trackDiscovery, trackEvent } from "@/lib/analytics";
 import { decideCheckoutAuth } from "@/lib/catalog/checkout-auth-gate";
 import { questionPoster } from "@/lib/catalog/question-shelf.mjs";
 import { conceptFeatureKey, conceptInputs, getConceptProduct } from "@/lib/concept-consult/registry.mjs";
@@ -135,6 +136,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const request = useRef({ input: "", id: "" });
   const visited = useRef(new Set<InputSection>());
   const drafted = useRef(false);
+  // 측정은 상품 키만 보낸다(생일·고민·주문 번호 없음). 결제 시작·완료는 공용 결제 경로가 같은 키로 이미 보낸다.
+  const counted = useRef({ arrived: false, input: false });
   const profile = useMemo(() => toConceptProfile(seed, { gender: needsGender, time: needsTime }), [seed, needsGender, needsTime]);
   const profileJson = profile ? JSON.stringify(profile) : "";
   const partner = useMemo(() => (asksPartner ? toConceptPartner(partnerSeed) : null), [asksPartner, partnerSeed]);
@@ -163,17 +166,22 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {});
     const resultId = new URLSearchParams(window.location.search).get("resultId");
     if (resultId) { showResult(resultId, () => api.open(resultId)); return; }
+    if (!counted.current.arrived) {
+      counted.current.arrived = true;
+      trackDiscovery("view_item", { itemId: featureKey, itemListId: "landing", intentId: "consultation" });
+    }
     // 로그인·결제창·뒤로가기로 자리를 떴던 사람의 입력을 되살린다. 자동 결제는 없다 — 버튼은 본인이 다시 누른다.
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem(draftKey) || "null") as ({ at?: number } & Partial<Draft>) | null;
+      const saved = JSON.parse(window.sessionStorage.getItem(draftKey) || "null") as ({ at?: number; counted?: boolean } & Partial<Draft>) | null;
       if (saved?.seed && Date.now() - Number(saved.at) < DRAFT_TTL_MS) {
+        counted.current.input = saved.counted === true;
         setSeed(saved.seed);
         if (saved.partnerSeed) setPartnerSeed(saved.partnerSeed);
         if (typeof saved.question === "string") setQuestion(saved.question);
         if (Array.isArray(saved.cards)) setCards(saved.cards);
       }
     } catch { /* 저장소를 못 쓰면 다시 입력받는다 */ }
-  }, [api, draftKey, showResult]);
+  }, [api, draftKey, featureKey, showResult]);
 
   // 다 읽을 수 있는 옛 결과는 열지 않는다. 다시 온 사람은 새 상담을 살 수 있어야 한다.
   useEffect(() => {
@@ -183,13 +191,20 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     return () => { alive = false; };
   }, [api, authed, view.kind]);
 
+  // 입력이 처음 다 찬 순간을 한 번 센다. 로그인·결제창에서 돌아와 되살린 입력은 다시 세지 않는다.
+  useEffect(() => {
+    if (!inputJson || counted.current.input) return;
+    counted.current.input = true;
+    trackEvent("concept_input_complete", { item_id: featureKey });
+  }, [featureKey, inputJson]);
+
   // 입력할 때마다 이 탭에만 적어 둔다(30분). 되살리기 전의 빈 상태로는 덮어쓰지 않는다.
   useEffect(() => {
     if (view.kind === "result") return;
     const draft: Draft = { seed, partnerSeed, question, cards };
     if (isEmptyDraft(draft)) { if (drafted.current) forgetDraft(); return; }
     drafted.current = true;
-    try { window.sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), ...draft })); } catch { /* 저장 실패는 재입력으로 이어진다 */ }
+    try { window.sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), counted: counted.current.input, ...draft })); } catch { /* 저장 실패는 재입력으로 이어진다 */ }
   }, [view.kind, seed, partnerSeed, question, cards, draftKey, forgetDraft]);
   useEffect(() => { setUnsafe(""); }, [question]);
   // 입력을 바꾸면 지난 안내를 지운다. 이미 결제됐거나 결과를 모르는 단계는 남긴다 — 다시 결제하지 않게.
@@ -307,11 +322,19 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <ProductCard title={t(`${prefix}.relatedTitle`)} question={t(`${prefix}.relatedLine`)} href={link.href} image={{ ...link.image, alt: "" }} />
     </section>
   );
+  // 이 주소에는 사이트 머리말과 탭바가 없다. 다른 상담 상세와 같은 두 곳으로 돌아갈 길을 둔다.
+  const nav = (
+    <nav className={styles.nav} aria-label={t("concept.ui.navLabel")}>
+      <a className={styles.link} href="/">{t("concept.ui.navHome")}</a>
+      <a className={styles.link} href="/records/">{t("concept.ui.navRecords")}</a>
+    </nav>
+  );
   if (view.kind === "result") {
     return (
       <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
+        {nav}
         <ConceptResultHead t={t} product={product} />
-        <ConceptResultView key={view.key} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
+        <ConceptResultView key={view.key} featureKey={featureKey} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
       </main>
     );
   }
@@ -340,6 +363,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
 
   return (
     <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
+      {nav}
       <header className={poster ? styles.hero : styles.head}>
         {poster ? (
           <picture>
