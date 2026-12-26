@@ -183,7 +183,9 @@
     "home": {
       "title": "選一個你現在想看的運勢",
       "chipsLabel": "運勢分類",
-      "seeAll": "查看全部"
+      "seeAll": "查看全部",
+      "more": "查看更多運勢",
+      "browseAll": "沒找到？查看全部運勢"
     },
     "categories": {
       "all": "全部",
@@ -192,7 +194,10 @@
       "money-work": "金錢·工作",
       "life-flow": "人生走向",
       "tarot": "塔羅",
-      "compatibility": "合盤"
+      "compatibility": "合盤",
+      "self": "自我·內心",
+      "ask": "提問·神諭",
+      "family": "家人·生活"
     },
     "consultTab": {
       "title": "直接提問來諮詢",

@@ -37,8 +37,9 @@ test('flag on renders 12 crawlable gk-card links with server feature keys and a 
   }
   assert.match(html, /role="tablist"/);
   assert.match(html, /data-flow-v2-filter="all" aria-selected="true"/);
-  assert.ok(!html.includes('부터'));
-  assert.ok(!html.includes('data-pvw-paid'), 'product-screen cards navigate directly; the shared preview sheet must not intercept them');
+  // 상품 카드 구간에는 '부터' 가격이 없다. 뒤따르는 운세 카드는 레지스트리 가격 표기를 그대로 쓴다.
+  assert.ok(!html.split('id="flowV2HomeMore"')[0].includes('부터'));
+  assert.ok(!html.split('id="flowV2HomeMore"')[0].includes('data-pvw-paid'), 'product-screen cards navigate directly; the shared preview sheet must not intercept them');
   assert.match(html, /<script src="\/js\/core\/flow-v2-home\.js" defer><\/script>/);
 });
 
@@ -51,4 +52,28 @@ test('legacy link mode keeps the existing product page destinations', () => {
     assert.match(href, /^\/[a-z0-9/_-]*\/$/);
     assert.ok(!href.startsWith('/consultations/'), href);
   }
+});
+
+// 2026-12-25 사용자 요청: 그리드에서 빠진 운세 없이 누구나 찾게 한다. 상품 12개 뒤에 홈 분류 정본의 나머지 운세가 붙는다.
+test('grid appends every remaining registry fortune from the home category source, collapsed until asked', async () => {
+  const { listFlowV2Extras, FLOW_V2_GRID_CATEGORIES } = await import('../../lib/catalog/render-flow-v2-home.mjs');
+  const { CATEGORY_BY_SERVICE } = await import('../../lib/marketing/home-categories.mjs');
+  const { FOLDED_SERVICES } = await import('../../lib/catalog/service-discovery.mjs');
+  const extras = listFlowV2Extras(registry);
+  const represented = new Set(listHomeCatalog().map((item) => item.legacy.productId));
+  const expected = [...registry].filter((service) => CATEGORY_BY_SERVICE[service.id] && !(service.featureKey && represented.has(service.featureKey)) && !(service.id in FOLDED_SERVICES));
+  const missing = expected.filter((service) => !extras.some((extra) => extra.service.id === service.id)).map((service) => service.id);
+  assert.deepEqual([...missing], [], 'a categorised registry fortune is missing from the grid');
+  const html = renderFlowV2Home({ registry, enabled: true });
+  const more = html.split('id="flowV2HomeMore"')[1];
+  assert.match(html, /<ul class="gk-grid gk-flow-v2__more" id="flowV2HomeMore" hidden>/);
+  assert.equal((more.match(/<li data-flow-v2-category="/g) || []).length, extras.length);
+  assert.ok(extras.length >= 40, `expected the remaining fortunes, got ${extras.length}`);
+  // 가격 표기는 레지스트리 정본(servicePrice)에서만 온다. 렌더러가 '무료'를 직접 적지 않는다(무료 정책 2027-01-01 종료).
+  assert.ok(!readFileSync(new URL('lib/catalog/render-flow-v2-home.mjs', root), 'utf8').includes('무료'));
+  const chips = [...html.matchAll(/data-flow-v2-filter="([^"]+)"/g)].map((m) => m[1]);
+  for (const chip of ['today', 'self', 'ask', 'family']) assert.ok(chips.includes(chip), `missing chip ${chip}`);
+  for (const chip of chips) assert.ok(chip === 'all' || FLOW_V2_GRID_CATEGORIES.includes(chip));
+  assert.match(html, /data-flow-v2-more aria-controls="flowV2HomeMore" aria-expanded="false"/);
+  assert.match(html, /href="\/ggulggul\/\?action=cdOpenAllFortunes"/);
 });

@@ -60,11 +60,15 @@ test('home grid text is keyed to the catalog namespace so locale shells can tran
   const html = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry, enabled: true });
   const doc = new JSDOM(`<body>${html}</body>`).window.document;
   const section = doc.getElementById('flowV2Home');
-  assert.ok(section.hasAttribute('data-cd-no-trans'), 'shell Korean repair must skip the grid');
+  // 상품 구간과 하단 버튼은 사전 번역(no-trans), 뒤따르는 운세 카드는 홈 분류 카드와 같은 역조회 번역을 받는다.
+  const keyedRoots = [...section.querySelectorAll('.gk-flow-v2__core, .gk-flow-v2__foot')];
+  assert.equal(keyedRoots.length, 2);
+  for (const root of keyedRoots) assert.ok(root.hasAttribute('data-cd-no-trans'), 'shell Korean repair must skip the keyed grid');
+  assert.equal(doc.getElementById('flowV2HomeMore').closest('[data-cd-no-trans]'), null, 'registry cards stay translatable by the shell');
   // 화면에 보이는 한국어 글자는 전부 data-catalog-key 또는 data-catalog-won 요소 안에 있다.
   const walker = doc.createTreeWalker(section, 4);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!/[가-힣]/.test(node.textContent) || node.parentElement.closest('script')) continue;
+    if (!/[가-힣]/.test(node.textContent) || node.parentElement.closest('script') || !node.parentElement.closest('[data-cd-no-trans]')) continue;
     assert.ok(node.parentElement.closest('[data-catalog-key],[data-catalog-won]'), `unkeyed text: ${node.textContent}`);
   }
   const keys = [...section.querySelectorAll('[data-catalog-key]')].map((el) => el.getAttribute('data-catalog-key'));
