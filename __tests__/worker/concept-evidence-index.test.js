@@ -11,6 +11,7 @@ import { EGYPT_ORACLE_PRODUCT } from '../../lib/concept-consult/products/egypt-o
 import { MONEY_BOWL_PRODUCT } from '../../lib/concept-consult/products/money-bowl.mjs';
 import { MARRIAGE_SECRET_PRODUCT } from '../../lib/concept-consult/products/marriage-secret.mjs';
 import { REUNION_READING_PRODUCT } from '../../lib/concept-consult/products/reunion-reading.mjs';
+import { SAJU_TIER_PRODUCT } from '../../lib/concept-consult/products/saju-tier.mjs';
 import { EGYPT_DECK, EGYPT_POSITIONS } from '../../lib/concept-consult/egypt-deck.mjs';
 
 // 네오 원문은 TypeScript 파일이라 jest 가 읽지 못한다. 라우트가 부를 때 불러오므로 여기서 바꿔 둔다.
@@ -28,10 +29,11 @@ const CASES = [
   [MONEY_BOWL_PRODUCT, { profile }],
   [MARRIAGE_SECRET_PRODUCT, { profile }],
   [REUNION_READING_PRODUCT, { profile, partner }],
+  [SAJU_TIER_PRODUCT, { profile }],
 ];
 const seed = (product, body) => seedConceptConsult(product, body, { today, loaders });
 
-test('등록소 엔진 목록과 조립기의 추출기 목록이 같고, 다섯 정의가 모두 검증을 통과한다', () => {
+test('등록소 엔진 목록과 조립기의 추출기 목록이 같고, 모든 정의가 검증을 통과한다', () => {
   expect(Object.keys(CONCEPT_EVIDENCE_FIELDS).sort()).toEqual([...CONCEPT_ENGINES].sort());
   for (const [product] of CASES) {
     expect(validateConceptProduct(product, { evidenceFields: CONCEPT_EVIDENCE_FIELDS, rules: Object.keys(CONCEPT_RULES) })).toEqual([]);

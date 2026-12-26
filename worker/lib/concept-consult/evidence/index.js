@@ -6,6 +6,7 @@ import { buildSajuAdapter } from "../../guardian-fortune/adapters/saju.js";
 import { finalizeConceptEvidence } from "./compose.js";
 import { CONCEPT_SAJU_EVIDENCE_FIELDS, collectSajuEvidence } from "./saju.js";
 import { CONCEPT_SAJU_LIFE_FIELDS, buildSajuLifeEvidence } from "./saju-life.js";
+import { CONCEPT_SAJU_LUCK_PATH_FIELDS, buildSajuLuckPathEvidence } from "./saju-luck-path.js";
 import { CONCEPT_SAJU_PAIR_FIELDS, buildSajuPairEvidence } from "./saju-pair.js";
 import { CONCEPT_ZIWEI_FIELDS, buildZiweiEvidence, loadZiweiChart } from "./ziwei.js";
 import { CONCEPT_SUKUYO_PAIR_FIELDS, buildSukuyoPairEvidence, loadSukuyoPair } from "./sukuyo-pair.js";
@@ -27,6 +28,15 @@ const EXTRACTORS = Object.freeze([
         birth: { ...ctx.input, termClock: meta?.termClock, civilYear: meta?.civil?.year },
       });
       return { engine: "saju", source: "saju-life", unknown: [], ...part };
+    } },
+  { engine: "saju", name: "saju-luck-path", fields: CONCEPT_SAJU_LUCK_PATH_FIELDS,
+    run: async (ctx) => {
+      const adapter = await ctx.saju("me");
+      const meta = adapter.calculationMeta;
+      return { engine: "saju", source: "saju-luck-path", unknown: [], ...buildSajuLuckPathEvidence({
+        pillars: adapter.pillars, timeKnown: Boolean(ctx.input.hasBirthTime), gender: ctx.input.gender,
+        birth: { termClock: meta?.termClock, civilYear: meta?.civil?.year },
+      }) };
     } },
   { engine: "saju", name: "saju-pair", needs: "partner", fields: CONCEPT_SAJU_PAIR_FIELDS,
     run: async (ctx) => buildSajuPairEvidence({

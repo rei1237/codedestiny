@@ -12,13 +12,16 @@ import { MARRIAGE_SECRET_PRODUCT } from "@/lib/concept-consult/products/marriage
 import { MONEY_BOWL_PRODUCT } from "@/lib/concept-consult/products/money-bowl.mjs";
 import { NINE_CHARM_PRODUCT } from "@/lib/concept-consult/products/nine-charm.mjs";
 import { REUNION_READING_PRODUCT } from "@/lib/concept-consult/products/reunion-reading.mjs";
+import { SAJU_TIER_PRODUCT } from "@/lib/concept-consult/products/saju-tier.mjs";
 import { followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import styles from "@/app/consultations/[slug]/_concept/concept.module.css";
 
 type DemoProduct = typeof NINE_CHARM_PRODUCT & { engines?: readonly string[]; inputs?: readonly string[] };
-const PRODUCTS = [NINE_CHARM_PRODUCT, MONEY_BOWL_PRODUCT, MARRIAGE_SECRET_PRODUCT, REUNION_READING_PRODUCT, EGYPT_ORACLE_PRODUCT] as unknown as DemoProduct[];
+const PRODUCTS = [NINE_CHARM_PRODUCT, MONEY_BOWL_PRODUCT, MARRIAGE_SECRET_PRODUCT, REUNION_READING_PRODUCT, SAJU_TIER_PRODUCT, EGYPT_ORACLE_PRODUCT] as unknown as DemoProduct[];
 const VIEWS = ["product", "loading", "done", "error", "hold"] as const;
 type DemoView = (typeof VIEWS)[number];
+// 공유 카드는 홀림 사주(꼬리 둘)와 사주 티어(단계와 무기)에만 있다.
+const SHARE: Record<string, { main: string; sub: string }> = { "nine-charm": { main: "눈길 꼬리", sub: "말맛 꼬리" }, "saju-tier": { main: "A", sub: "배워서 쌓는 힘" } };
 const SAMPLE = "확인용 예시 문단이에요. 실제 상담 글이 아니에요.\n장마다 짧은 문단 몇 개가 이렇게 이어져요.";
 
 /** 화면 확인용 창구. done 은 바로 완성되고, loading 은 3장에서 멈추며, error 는 늘 실패하고, hold 는 3장 뒤 무료 재시도를 기다린다. */
@@ -32,8 +35,7 @@ function mockApi(product: DemoProduct, view: DemoView): ConceptApi {
     if (!stopped) completed = Math.min(total, completed + (view === "done" ? total : 2));
     const written = {
       resultId: "mock-result", followUpLimit: limit,
-      // 꼬리 유형 공유 카드는 홀림 사주에만 있다.
-      tail: product.id === NINE_CHARM_PRODUCT.id ? { main: "눈길 꼬리", sub: "말맛 꼬리" } : null,
+      tail: SHARE[product.id] || null,
       chapters: product.chapters.map((chapter: { id: string; titleKey: string }, index: number) => ({ id: chapter.id, titleKey: chapter.titleKey, body: index < completed ? SAMPLE : "" })),
       summary: { verdict: "확인용 결론", detail: "결론을 풀어 쓴 한 줄", years: [2027, 2029], months: [], action: completed < total ? "" : "확인용 할 일 한 가지" },
     };

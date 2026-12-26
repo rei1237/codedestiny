@@ -72,6 +72,7 @@ const PRODUCT = {
 const ADAPTER = {
   source: 'saju-natal', dayMaster: '경금', pillars: { year: '경오', month: '신사', day: '경진', hour: '경진' },
   fiveElementsSummary: '금 3, 토 2, 화 2', tenGodsSummary: '비견이 많습니다.', seasonSummary: '초여름에 태어났습니다.', relationSummary: '',
+  calculationMeta: { termClock: { year: 1990, month: 5, day: 17, hour: 8, minute: 30 }, civil: { year: 1990 } }, // 대운 계산에 쓰는 절기 시계
   currentFlow: '병오 대운이 흐르는 시기입니다.', evidence: ['saju.dayMaster', 'saju.fiveElements', 'saju.tenGods', 'saju.season'],
 };
 
@@ -204,7 +205,7 @@ test('같은 requestId 로 두 번 요청해도 한 번만 생성한다', async 
 
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
   products = registered;
-  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'egypt-oracle']);
+  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'egypt-oracle']);
   const featureKey = 'concept-nine-charm';
   const body = original();
 

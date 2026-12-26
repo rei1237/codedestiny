@@ -142,7 +142,9 @@
       "nextPending": "The next chapter is being written.",
       "ctaResume": "Return to my reading in progress",
       "resumeNote": "You have a reading that isn’t finished yet.",
-      "startNew": "Start a new reading"
+      "startNew": "Start a new reading",
+      "countChapters": "{chapters} chapters",
+      "countNoFollow": "{chapters} chapters · no follow-up questions"
     },
     "moneyBowl": {
       "name": "Money Bowl Reading",
@@ -383,6 +385,44 @@
       "newYear": "2027 New Year reading",
       "compatibility": "Compatibility for two",
       "goldenMap": "Map of your golden years"
+    },
+    "sajuTier": {
+      "name": "Saju Tier Reading",
+      "question": "How far can my birth chart take me?",
+      "lead": "I'll give you a straight answer in five steps, from SS to C. A tier is not your rank as a person; it is how well your chart's strength gathers. I'll show what lifts it, what drags it down, and when it rises.",
+      "diff": "The Life Skill Tree shows your abilities like a game character. This reading talks you through why you are at your tier and when it rises, over five chapters.",
+      "relatedTitle": "Map of your golden years",
+      "relatedLine": "If you want to see your brightest years across your whole life",
+      "loading": "Neo is writing your five chapters",
+      "share": "My birth chart is tier {main}, and my weapon is “{sub}”.",
+      "shareSolo": "My birth chart is tier {main}.",
+      "c1": {
+        "title": "My tier and why it came out that way"
+      },
+      "c2": {
+        "title": "The weapon that lifts my tier"
+      },
+      "c3": {
+        "title": "The habit that drags my tier down"
+      },
+      "c4": {
+        "title": "The years my tier rises"
+      },
+      "c5": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Saju Tier Reading — how far can your birth chart take you",
+        "description": "A five-chapter reading that places your birth chart on one of five tiers, then explains why, which strength lifts it, which habit drags it down, and which years it rises."
+      },
+      "fit1": "You want a straight answer about how strong your chart is",
+      "fit2": "You have strengths but are not sure where to spend them",
+      "fit3": "You want to know which years your momentum picks up",
+      "sample": {
+        "title": "My tier and why it came out that way",
+        "body": "Your chart is tier SS. Its strength gathers in one direction, so the more you grow what you already do, the bigger it gets.\n\nAll five elements (wood, fire, earth, metal, water) are present, and Xu, the sign of your birth year, joins hands with Mao, the sign of your birth month. What cost you points is a lean to one side: plenty of energy going out, little coming in to support you. So before you take on more, choose one person you can lean on."
+      },
+      "posterAlt": "A woman holding a glowing card in surprise before a staircase of constellations"
     }
   }
 }

@@ -58,6 +58,7 @@ const goTo = (id: string) => requestAnimationFrame(() => {
 const LOVE_SECRET = { href: "/consultations/love-secret/", image: { src: "/images/service-introductions/love-secret-ai-640.webp", width: 640, height: 427 } };
 const RELATED: Record<string, typeof LOVE_SECRET> = {
   "money-bowl": { href: "/consultations/new-year/", image: { src: "/images/service-introductions/new-year-ai-640.webp", width: 640, height: 427 } },
+  "saju-tier": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
   "egypt-oracle": { href: "/tarot/mindscan/", image: { src: "/images/service-introductions/tarot-mindscan-640.webp", width: 640, height: 427 } },
 };
 
@@ -318,7 +319,10 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const previewNote = !authed ? ui("previewLogin") : !profile ? ui(needsTime ? "previewNeedInputTime" : "previewNeedInput")
     : preview.state === "loading" ? ui("previewLoading") : preview.state === "error" ? t("concept.ui.previewError") : "";
   const poster = questionPoster(productId);
-  const countLine = t("concept.ui.countLine", { chapters: titles.length, followUps: followUpLimit(product) });
+  // 이어 묻기가 없는 상품은 첫 화면에 장 수만 적고, 결제 전 확인 칸에서 없다고 밝힌다.
+  const followUps = followUpLimit(product);
+  const countLine = t(followUps ? "concept.ui.countLine" : "concept.ui.countChapters", { chapters: titles.length, followUps });
+  const checkLine = followUps ? countLine : t("concept.ui.countNoFollow", { chapters: titles.length });
   // 상품에 문구가 없으면(그림 없는 상품) 그 구역을 그리지 않는다.
   const fits = [1, 2, 3].map((n) => t(`${prefix}.fit${n}`)).filter(Boolean);
   const sample = t(`${prefix}.sample.body`).split("\n\n").filter(Boolean);
@@ -429,7 +433,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         <h2 id="concept-check" className={styles.sectionTitle}>{t("concept.ui.checkTitle")}</h2>
         <dl className={styles.check}>
           <div><dt>{t("concept.ui.checkProduct")}</dt><dd>{t(product.nameKey)}</dd></div>
-          <div><dt>{t("concept.ui.checkGets")}</dt><dd>{countLine}</dd></div>
+          <div><dt>{t("concept.ui.checkGets")}</dt><dd>{checkLine}</dd></div>
           <div><dt>{t("concept.ui.checkAmount")}</dt><dd><PriceTag featureKey={featureKey} passCovers={passCovers} /></dd></div>
           <div><dt>{t("concept.ui.checkMethods")}</dt><dd>{t(passCovers ? "concept.ui.checkMethodsPass" : "concept.ui.checkMethodsValue")}</dd></div>
         </dl>

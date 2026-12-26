@@ -23,6 +23,8 @@ import { WEALTH_CAUTION_YEARS_RULE, wealthCautionYearsRule } from "../lib/concep
 import { SPOUSE_TYPE_RULE, spouseTypeRule } from "../lib/concept-consult/rules/spouse-type.js";
 import { MARRIAGE_WINDOWS_RULE, marriageWindowsRule } from "../lib/concept-consult/rules/marriage-windows.js";
 import { MARRIAGE_CAUTION_YEARS_RULE, marriageCautionYearsRule } from "../lib/concept-consult/rules/marriage-caution-years.js";
+import { SAJU_TIER_RULE, sajuTierRule } from "../lib/concept-consult/rules/saju-tier.js";
+import { TIER_WINDOWS_RULE, tierWindowsRule } from "../lib/concept-consult/rules/tier-windows.js";
 import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
 import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
@@ -51,6 +53,8 @@ export const CONCEPT_RULES = Object.freeze({
   [SPOUSE_TYPE_RULE]: spouseTypeRule,
   [MARRIAGE_WINDOWS_RULE]: marriageWindowsRule,
   [MARRIAGE_CAUTION_YEARS_RULE]: marriageCautionYearsRule,
+  [SAJU_TIER_RULE]: sajuTierRule,
+  [TIER_WINDOWS_RULE]: tierWindowsRule,
 });
 // 직접 적는 고민은 넉넉히 받아 두고, 근거 추출기가 상품 한도로 다시 자른다.
 const QUESTION_INPUT_MAX = 1000;

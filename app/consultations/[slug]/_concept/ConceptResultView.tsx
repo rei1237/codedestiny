@@ -168,7 +168,7 @@ function Summary({ t, summary }: { t: ConceptText; summary: ConceptResult["summa
   );
 }
 
-/** 공유 한 줄. 유형 이름 둘만 싣는다 — 생년월일·명식은 넣지 않는다. */
+/** 공유 한 줄. 판정 이름 둘(꼬리 둘, 또는 티어와 무기)만 싣는다 — 생년월일·명식은 넣지 않는다. */
 function ShareCard({ t, prefix, tail }: { t: ConceptText; prefix: string; tail: { main: string; sub: string } }) {
   const [copied, setCopied] = useState(false);
   const solo = !tail.sub || tail.sub === "없음";
