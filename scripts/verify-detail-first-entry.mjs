@@ -129,6 +129,26 @@ try {
         if (await more.getAttribute('aria-expanded') === 'false') await more.click();
         await expect(card).toBeVisible();
       }
+      // 운세 고르기 그리드에 덧붙인 카드는 "운세 더 보기"를 눌러야 보인다(#flowV2HomeMore). 실제 버튼으로 연다.
+      if (await card.evaluate(element => !!element.closest('#flowV2HomeMore[hidden]'))) {
+        await page.locator('#flowV2Home [data-flow-v2-filter="all"]').click();
+        const moreGrid = page.locator('#flowV2Home [data-flow-v2-more]');
+        if (await moreGrid.isVisible()) await moreGrid.click();
+        await expect(card).toBeVisible();
+      }
+      // 사주 가디언은 입장이 무료이고 잠금 해제를 페이지 안에서 받는다(index.html 의 openSajuGuardianPage 분기) — 상세 시트 없이
+      // 바로 들어가는 기존 동작이다. 이 카드는 목적지(액션은 끝 슬래시 없이 보낸다)와 무과금만 확인한다.
+      if (['openSajuGuardianPage', 'openSajuAnimalPage'].includes(await card.getAttribute('data-action'))) {
+        const direct = url => [href, href.replace(/\/$/, '')].includes(new URL(String(url)).pathname);
+        await context.route(direct, route => route.fulfill({ contentType: 'text/html', body: '<main>Mock service input</main>' }));
+        await card.scrollIntoViewIfNeeded();
+        await card.click();
+        await page.waitForURL(direct);
+        assert.deepEqual(paid, [], 'direct entry must not initiate a charge');
+        await page.goBack({ waitUntil: 'domcontentloaded' });
+        console.log(`PASS ${id} ${width}px: direct entry ${href}, back, no paid calls`);
+        continue;
+      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');
