@@ -8,6 +8,7 @@ import { CONCEPT_SAJU_EVIDENCE_FIELDS, collectSajuEvidence } from "./saju.js";
 import { CONCEPT_SAJU_LIFE_FIELDS, buildSajuLifeEvidence } from "./saju-life.js";
 import { CONCEPT_SAJU_LUCK_PATH_FIELDS, buildSajuLuckPathEvidence } from "./saju-luck-path.js";
 import { CONCEPT_SAJU_PAIR_FIELDS, buildSajuPairEvidence } from "./saju-pair.js";
+import { CONCEPT_SAJU_PARTNER_FIELDS, buildSajuPartnerEvidence } from "./saju-partner.js";
 import { CONCEPT_ZIWEI_FIELDS, buildZiweiEvidence, loadZiweiChart } from "./ziwei.js";
 import { CONCEPT_SUKUYO_PAIR_FIELDS, buildSukuyoPairEvidence, loadSukuyoPair } from "./sukuyo-pair.js";
 import { CONCEPT_EGYPT_FIELDS, buildEgyptEvidence } from "./egypt.js";
@@ -42,6 +43,13 @@ const EXTRACTORS = Object.freeze([
     run: async (ctx) => buildSajuPairEvidence({
       me: await ctx.saju("me"), partner: await ctx.saju("partner"),
       meTimeKnown: Boolean(ctx.input.hasBirthTime), partnerTimeKnown: Boolean(ctx.input.partner.hasBirthTime),
+    }) },
+  { engine: "saju", name: "saju-partner", needs: "partner", fields: CONCEPT_SAJU_PARTNER_FIELDS,
+    run: async (ctx) => ({
+      engine: "saju", source: "saju-partner", unknown: [],
+      ...buildSajuPartnerEvidence({
+        me: await ctx.saju("me"), partner: await ctx.saju("partner"), partnerTimeKnown: Boolean(ctx.input.partner.hasBirthTime),
+      }),
     }) },
   { engine: "ziwei", name: "ziwei", fields: CONCEPT_ZIWEI_FIELDS,
     run: async (ctx) => {

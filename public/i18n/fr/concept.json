@@ -423,6 +423,48 @@
         "body": "Your chart is tier SS. Its strength gathers in one direction, so the more you grow what you already do, the bigger it gets.\n\nAll five elements (wood, fire, earth, metal, water) are present, and Xu, the sign of your birth year, joins hands with Mao, the sign of your birth month. What cost you points is a lean to one side: plenty of energy going out, little coming in to support you. So before you take on more, choose one person you can lean on."
       },
       "posterAlt": "A woman holding a glowing card in surprise before a staircase of constellations"
+    },
+    "crushReading": {
+      "name": "Crush Reading",
+      "question": "Does this person have feelings for me?",
+      "lead": "Does one reply decide how your day goes? I'll look at the pull and the pace between your two birth charts, then give you one answer: move closer, go slowly, wait, or save your heart.",
+      "diff": "Love Secrets looks across your love life as a whole; Crush Reading looks only at you and the one person on your mind. The answer comes from both birthdays, not from drawn cards.",
+      "relatedTitle": "Love Secrets",
+      "relatedLine": "If you are curious about your whole love life, not just this one person",
+      "loading": "Seo Hanbi is writing your seven chapters",
+      "c1": {
+        "title": "Why you noticed each other"
+      },
+      "c2": {
+        "title": "The kind of person they are drawn to"
+      },
+      "c3": {
+        "title": "How I look through their eyes"
+      },
+      "c4": {
+        "title": "Where the two of us stand now"
+      },
+      "c5": {
+        "title": "Good months to reach out first"
+      },
+      "c6": {
+        "title": "What pushes this person away"
+      },
+      "c7": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "Crush Reading — does this person have feelings for me",
+        "description": "A seven-chapter reading that looks at the pull and pace between two birth charts and tells you whether to move closer, go slowly, wait, or save your heart, with good months to reach out and what to avoid."
+      },
+      "fit1": "You keep in touch but cannot tell what you are to each other",
+      "fit2": "You cannot decide whether to make a move or wait",
+      "fit3": "You want to know what to be careful of around them",
+      "sample": {
+        "title": "Where the two of us stand now",
+        "body": "Right now the answer is “go slowly.” The pull is there, but the two of you move at different speeds. Meeting steadily will bring you closer than meeting often.\n\nYour day stems (the character of the day you were born, your core self) are metal and fire, so you make each other a little tense. Yet in the place that shows daily life, Zi and Shen join hands, so you relax quickly once you are together. This person shows feelings about as much as they hold them back, so the signals can look faint. Between early January and early February 2027, skip the long confession and lightly suggest one thing to do together."
+      },
+      "posterAlt": "A blushing woman hiding behind a wall, watching someone walk by"
     }
   }
 }

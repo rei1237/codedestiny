@@ -54,6 +54,7 @@ export const sharedFeatureFixtures = {
  'concept-marriage-secret':{chapters:[{id:'action-three',titleKey:'concept.marriageSecret.c12.title',body:finalBody}]},
  'concept-reunion-reading':{chapters:[{id:'three-actions',titleKey:'concept.reunionReading.c9.title',body:finalBody}]},
  'concept-saju-tier':{chapters:[{id:'action-three',titleKey:'concept.sajuTier.c5.title',body:finalBody}]},
+ 'concept-crush-reading':{chapters:[{id:'three-actions',titleKey:'concept.crushReading.c7.title',body:finalBody}]},
  'concept-egypt-oracle':{chapters:[{id:'three-actions',titleKey:'concept.egyptOracle.c6.title',body:finalBody}]},
  'tarot-mindscan':{cards,reading:{intro:'저장된 상황',sections:[{title:'마음의 흐름',content:finalBody}],masterAdvice:'저장된 행동 조언'}},
  'tarot-prompt-maker':{cards,coreQuestion:'저장된 질문',bigPicture:'저장된 흐름',positionReadings:[{positionOrder:1,headline:'현재의 선택',reading:finalBody}],cardSynergies:[{pairLabel:'현재와 선택',insight:'저장된 카드 연결'}],timeline:{now:'저장된 현재 흐름'},actions:['대화의 간격을 두세요.']},
