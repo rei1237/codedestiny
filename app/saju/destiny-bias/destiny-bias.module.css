@@ -1066,8 +1066,9 @@
   color: var(--dbk-blue);
 }
 
+/* 밝은 배경 그림이 비쳐도 11px 글자가 4.5:1 을 넘도록 바탕을 어둡게 깐다. */
 .readingMarkFriction {
-  background: var(--dbk-pink-soft);
+  background: rgba(60, 12, 48, 0.72);
   color: var(--dbk-pink);
 }
 
