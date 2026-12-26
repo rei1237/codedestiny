@@ -365,6 +365,24 @@
       "previewLogin": "ログインすると、まず守護神をお見せします。",
       "previewNeedInput": "生年月日を入れると、まず守護神をお見せします。",
       "previewLoading": "守護神を探しています"
+    },
+    "shelf": {
+      "title": "いま一番気になることは何ですか？",
+      "filterLabel": "悩みから選ぶ",
+      "filterAll": "すべて",
+      "filterLove": "恋愛",
+      "filterMarriage": "結婚・関係",
+      "filterMoney": "お金",
+      "filterMe": "自分",
+      "needBirth": "生年月日だけでOK",
+      "needTime": "生まれた時間が必要",
+      "needPartner": "お相手の生年月日が必要",
+      "all": "質問{count}件をすべて見る",
+      "more": "相談をもっと見る",
+      "loveNow": "恋愛運",
+      "newYear": "2027年の新年運勢",
+      "compatibility": "二人の相性",
+      "goldenMap": "人生の黄金期マップ"
     }
   }
 }

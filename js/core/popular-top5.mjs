@@ -43,7 +43,7 @@ export function popularTop5Copy() {
   return [
     TITLE, POPULAR_TOP5_CURATED_TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
     `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위 · `, `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`,
-    '‘추천’은 운영진이 고른 상담이에요.', '월 일 기준', '추천', '위', '›', '0123456789',
+    '‘추천’은 운영진이 고른 상담이에요.', '월 일 기준', '추천', '위', '›', '0123456789', ',원부터',
     ...POPULAR_SERVICES.map((service) => service.name),
   ].join('');
 }
@@ -129,6 +129,7 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
     thumb.append(img);
     const body = el(doc, 'span', 'cd-pop5__body');
     body.append(el(doc, 'span', 'cd-pop5__name', row.service.name));
+    body.append(el(doc, 'span', 'cd-pop5__price', `${row.service.price.toLocaleString('ko-KR')}원${row.service.priceFrom ? '부터' : ''}`));
     if (ranked && row.source === 'curated') body.append(el(doc, 'span', 'cd-pop5__tag', '추천'));
     const arrow = el(doc, 'span', 'cd-pop5__arrow', '›');
     arrow.setAttribute('aria-hidden', 'true');

@@ -1,0 +1,114 @@
+// 질문 진열대: 못 사는 카드가 보이지 않는지, 가격이 등록소와 같은지, 두 화면의 역할이 나뉘는지를 고정한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { mountQuestionShelf } from '../../js/core/question-shelf.mjs';
+import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
+import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
+import { POPULAR_SERVICES } from '../../js/core/popular-services.mjs';
+
+const dictionary = (locale, name) => JSON.parse(fs.readFileSync(`public/i18n/${locale}/${name}.json`, 'utf8'));
+const text = shelfText(dictionary('ko', 'concept'), dictionary('ko', 'catalog'));
+const FALLBACK = ['love-now', 'new-year-2027', 'compatibility', 'life-golden-map'];
+
+/** 화면 하나를 띄운다. open 은 상태 API 응답(null 이면 실패), page 는 상품 화면 응답 코드. */
+async function shelf(surface, { open = [], page = 200, app = false, before } = {}) {
+  const dom = new JSDOM(renderQuestionShelf({ surface, text }), { url: 'https://example.com/' });
+  const view = dom.window;
+  const calls = [];
+  view.fetch = async (url) => {
+    calls.push(url);
+    if (!url.includes('/status')) return { ok: page === 200, status: page };
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    return { ok: open !== null, status: open ? 200 : 503, json: async () => ({ ok: true, open }) };
+  };
+  view.__cdAppContext = { isApp: () => app };
+  before?.(view);
+  const section = view.document.querySelector('[data-question-shelf]');
+  const mounted = mountQuestionShelf(section, view);
+  const visible = () => [...section.querySelectorAll('[data-qs-list] > li')].filter((card) => !card.hidden).map((card) => card.dataset.qsId);
+  return { dom, view, section, mounted, visible, calls, known: section.dataset.qsKnown.split(' ') };
+}
+
+for (const surface of ['home', 'garden']) {
+  test(`${surface}: 판매가 닫혔거나, 상태를 모르거나, 상품 화면이 없거나, 앱이면 기존 상담 네 장만 보인다`, async () => {
+    const known = ['money-bowl', 'nine-charm'];
+    for (const state of [{ open: [] }, { open: null }, { open: known, page: 404 }, { open: known, app: true }]) {
+      const { mounted, visible, section } = await shelf(surface, state);
+      await mounted;
+      assert.deepEqual(visible(), FALLBACK, JSON.stringify(state));
+      assert.equal(section.querySelector('[data-qs-more]')?.getAttribute('href') ?? '/ggulggul/', '/ggulggul/');
+    }
+  });
+
+  test(`${surface}: 일부만 열리면 열린 질문이 앞에 오고 빈자리는 기존 상담이 채운다`, async () => {
+    const { mounted, visible } = await shelf(surface, { open: ['nine-charm', 'money-bowl', 'egypt-oracle'] });
+    await mounted;
+    assert.deepEqual(visible(), ['money-bowl', 'nine-charm', ...FALLBACK.slice(0, 2)]);
+  });
+}
+
+test('홈은 네 장까지만, 꽃정원은 열린 질문을 모두 보인다', async () => {
+  const home = await shelf('home', { open: ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret'] });
+  await home.mounted;
+  assert.deepEqual(home.visible(), ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret']);
+  const garden = await shelf('garden', { open: home.known });
+  await garden.mounted;
+  assert.deepEqual(garden.visible(), garden.known);
+  assert.equal(garden.section.querySelector('[data-qs-more]'), null);
+  assert.equal(home.section.querySelector('[data-qs-filters]'), null);
+});
+
+test('고르기 시작한 뒤에는 카드를 바꾸지 않는다', async () => {
+  const { mounted, visible, section, view } = await shelf('garden', { open: ['money-bowl'] });
+  section.querySelector('[data-qs-list]').dispatchEvent(new view.Event('pointerdown', { bubbles: true }));
+  await mounted;
+  assert.deepEqual(visible(), FALLBACK);
+});
+
+test('지난 방문에서 열려 있던 카드는 바로 보이고, 판매가 닫히면 되돌린다', async () => {
+  const { mounted, visible, view } = await shelf('garden', {
+    open: [],
+    before: (win) => win.localStorage.setItem('cd-question-shelf-v1', JSON.stringify({ at: Date.now(), open: ['money-bowl'] })),
+  });
+  assert.equal(visible()[0], 'money-bowl');
+  await mounted;
+  assert.deepEqual(visible(), FALLBACK);
+  assert.equal(view.localStorage.getItem('cd-question-shelf-v1'), null);
+});
+
+test('카드를 누르면 상품과 화면 이름만 기록한다', async () => {
+  const { section, view, mounted } = await shelf('home');
+  await mounted;
+  const events = [];
+  view.cdTrack = (...args) => events.push(args);
+  const link = section.querySelector('[data-qs-id="love-now"] a');
+  link.addEventListener('click', (event) => event.preventDefault());
+  link.click();
+  assert.deepEqual(events, [['question_shelf_click', { service_id: 'love-now', surface: 'home' }]]);
+});
+
+test('카드 하나는 링크 하나이고 그림 크기와 상품 화면 주소가 있다', () => {
+  const root = new JSDOM(renderQuestionShelf({ surface: 'garden', text })).window.document;
+  const cards = [...root.querySelectorAll('[data-qs-list] > li'), ...root.querySelector('template').content.children];
+  for (const card of cards) {
+    const id = card.dataset.qsId;
+    assert.equal(card.querySelectorAll('a,button').length, 1, id);
+    assert.equal(card.querySelector('a').getAttribute('href'), `/consultations/${id}/`);
+    const image = card.querySelector('img');
+    assert.ok(Number(image.getAttribute('width')) && Number(image.getAttribute('height')), id);
+    assert.ok(fs.existsSync(`public${image.getAttribute('src').split('?')[0]}`), image.getAttribute('src'));
+    const price = card.querySelector('.cd-qshelf__price');
+    const { amountKRW } = FEATURE_KEY_PRICE_TABLE[price.dataset.cdPlayFeature];
+    assert.equal(price.textContent, `${amountKRW.toLocaleString('ko-KR')}원`, id);
+  }
+});
+
+test('"운영진이 고른 상담"의 가격은 등록소의 가장 낮은 가격이고, 가격이 갈릴 때만 "부터"를 붙인다', () => {
+  for (const service of POPULAR_SERVICES) {
+    const prices = service.paymentKeys.map((key) => FEATURE_KEY_PRICE_TABLE[key]?.amountKRW).filter(Boolean);
+    assert.equal(service.price, Math.min(...prices), service.id);
+    assert.equal(Boolean(service.priceFrom), new Set(prices).size > 1, service.id);
+  }
+});

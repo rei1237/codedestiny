@@ -59,6 +59,16 @@
 
   var FILE_BY_LANG = { en: 'en', ja: 'ja', 'zh-CN': 'zh-cn', 'zh-TW': 'zh-tw', vi: 'vi', hi: 'hi', es: 'es', fr: 'fr', de: 'de', nl: 'nl', ms: 'ms' };
   var dictionaries = {};
+  // 질문 진열대(#questionShelf)도 같은 표시로 번역한다. 카드 문구가 concept.json 에도 있어 그때만 함께 읽는다.
+  var shelf = document.getElementById('questionShelf');
+  function marked(selector) {
+    var found = Array.prototype.slice.call(root.querySelectorAll(selector));
+    return shelf ? found.concat(Array.prototype.slice.call(shelf.querySelectorAll(selector))) : found;
+  }
+  function read(file, name) {
+    return fetch('/i18n/' + file + '/' + name + '.json', { credentials: 'same-origin' })
+      .then(function (response) { return response.ok ? response.json() : null; });
+  }
   function currentLang() {
     try { return typeof window.cdGetCurrentLanguage === 'function' ? String(window.cdGetCurrentLanguage() || 'ko') : 'ko'; } catch (_) { return 'ko'; }
   }
@@ -67,8 +77,8 @@
   }
   function load(file) {
     if (!dictionaries[file]) {
-      dictionaries[file] = fetch('/i18n/' + file + '/catalog.json', { credentials: 'same-origin' })
-        .then(function (response) { return response.ok ? response.json() : null; })
+      dictionaries[file] = Promise.all([read(file, 'catalog'), shelf ? read(file, 'concept') : null])
+        .then(function (parts) { return parts[0] && Object.assign({}, parts[1], parts[0]); })
         .catch(function () { delete dictionaries[file]; return null; });
     }
     return dictionaries[file];
@@ -85,18 +95,18 @@
     el.setAttribute('data-catalog-last', value);
   }
   function apply(dictionary) {
-    var keyed = root.querySelectorAll('[data-catalog-key]');
+    var keyed = marked('[data-catalog-key]');
     for (var i = 0; i < keyed.length; i += 1) {
       var text = dictionary && lookup(dictionary, keyed[i].getAttribute('data-catalog-key'));
       write(keyed[i], typeof text === 'string' ? text : '');
     }
-    var prices = root.querySelectorAll('[data-catalog-won]');
+    var prices = marked('[data-catalog-won]');
     var template = dictionary && lookup(dictionary, 'catalog.sheet.won');
     for (var j = 0; j < prices.length; j += 1) {
       var amount = Number(prices[j].getAttribute('data-catalog-won'));
       write(prices[j], typeof template === 'string' && amount > 0 ? template.replace('{amount}', amount.toLocaleString('en-US')) : '');
     }
-    var attrs = root.querySelectorAll('[data-catalog-attr]');
+    var attrs = marked('[data-catalog-attr]');
     for (var k = 0; k < attrs.length; k += 1) {
       var spec = String(attrs[k].getAttribute('data-catalog-attr') || '').split(':');
       var name = spec.shift();
@@ -116,6 +126,7 @@
     load(file).then(function (dictionary) { if (currentLang() === lang) apply(dictionary); });
   }
   localize();
+  document.addEventListener('cd:question-shelf', localize);
   window.addEventListener('cd:locale-ready', function () { window.setTimeout(localize, 0); });
   if (document.readyState !== 'complete') window.addEventListener('load', localize, { once: true });
 })();

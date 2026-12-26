@@ -365,6 +365,24 @@
       "previewLogin": "로그인하면 나의 수호신을 먼저 보여 드려요.",
       "previewNeedInput": "생년월일을 넣으면 나의 수호신을 먼저 보여 드려요.",
       "previewLoading": "수호신을 찾는 중이에요"
+    },
+    "shelf": {
+      "title": "지금 가장 궁금한 건 뭐예요?",
+      "filterLabel": "고민으로 고르기",
+      "filterAll": "전체",
+      "filterLove": "연애",
+      "filterMarriage": "결혼·관계",
+      "filterMoney": "돈",
+      "filterMe": "나",
+      "needBirth": "생일만 있으면 돼요",
+      "needTime": "태어난 시간 필요",
+      "needPartner": "상대 생일 필요",
+      "all": "질문 {count}개 모두 보기",
+      "more": "상담 더 보기",
+      "loveNow": "연애운",
+      "newYear": "2027 신년운세",
+      "compatibility": "두 사람 궁합",
+      "goldenMap": "인생 황금기 지도"
     }
   }
 }

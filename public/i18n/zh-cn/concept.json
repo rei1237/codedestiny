@@ -365,6 +365,24 @@
       "previewLogin": "登录后先为你显示守护神。",
       "previewNeedInput": "填写生日后，先为你显示守护神。",
       "previewLoading": "正在寻找你的守护神"
+    },
+    "shelf": {
+      "title": "现在最想知道什么？",
+      "filterLabel": "按烦恼选择",
+      "filterAll": "全部",
+      "filterLove": "恋爱",
+      "filterMarriage": "婚姻·关系",
+      "filterMoney": "财运",
+      "filterMe": "自己",
+      "needBirth": "只需要生日",
+      "needTime": "需要出生时间",
+      "needPartner": "需要对方生日",
+      "all": "查看全部{count}个问题",
+      "more": "查看更多咨询",
+      "loveNow": "恋爱运",
+      "newYear": "2027新年运势",
+      "compatibility": "两人合婚",
+      "goldenMap": "人生黄金期地图"
     }
   }
 }

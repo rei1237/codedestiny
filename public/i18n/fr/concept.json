@@ -365,6 +365,24 @@
       "previewLogin": "Sign in and I will show your guardian deity first.",
       "previewNeedInput": "Enter your birth date to see your guardian deity first.",
       "previewLoading": "Finding your guardian deity"
+    },
+    "shelf": {
+      "title": "What do you want to know most right now?",
+      "filterLabel": "Choose by concern",
+      "filterAll": "All",
+      "filterLove": "Love",
+      "filterMarriage": "Marriage & relationships",
+      "filterMoney": "Money",
+      "filterMe": "Myself",
+      "needBirth": "Only your birthday needed",
+      "needTime": "Birth time needed",
+      "needPartner": "Partner's birthday needed",
+      "all": "See all {count} questions",
+      "more": "See more readings",
+      "loveNow": "Love reading",
+      "newYear": "2027 New Year reading",
+      "compatibility": "Compatibility for two",
+      "goldenMap": "Map of your golden years"
     }
   }
 }

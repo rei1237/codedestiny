@@ -82,6 +82,7 @@ test('home grid text is keyed to the catalog namespace so locale shells can tran
     assert.match(dictionary.catalog.sheet.won, /\{amount\}/);
   }
   const runtime = read('js/core/flow-v2-home.js');
-  assert.ok(runtime.includes("'/i18n/' + file + '/catalog.json'"));
+  assert.ok(runtime.includes("'/i18n/' + file + '/' + name + '.json'"));
+  assert.ok(runtime.includes("read(file, 'catalog')"));
   assert.ok(read('scripts/prerender-locale-shell-translations.mjs').includes('translateCatalogMarkers('));
 });

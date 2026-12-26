@@ -205,6 +205,7 @@
 /public/js/core/profile-pet-card.mjs
 /public/js/core/profile-pet.mjs
 /public/js/core/public-reviews.js
+/public/js/core/question-shelf.mjs
 /public/js/core/reading-edition.mjs
 /public/js/core/saju/basicFortunePresentation.js
 /public/js/core/saju/bundle-offer.js
@@ -412,6 +413,7 @@
 /public/styles/profile-pet.css
 /public/styles/public-reviews.css
 /public/styles/pwa-lifecycle.css
+/public/styles/question-shelf.css
 /public/styles/recipe-entry.css
 /public/styles/recommendations.css
 /public/styles/result-samples.css

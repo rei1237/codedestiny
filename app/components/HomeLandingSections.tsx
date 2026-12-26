@@ -12,6 +12,10 @@ import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
 import MoonriseEntry from "./MoonriseEntry";
+import QuestionShelfMount from "./QuestionShelfMount";
+import { renderQuestionShelf, shelfText } from "@/lib/catalog/render-question-shelf.mjs";
+import koCatalog from "@/public/i18n/ko/catalog.json";
+import koConcept from "@/public/i18n/ko/concept.json";
 import HomeGateSearch from "./HomeGateSearch";
 import { oneQuestionProducts } from "@/worker/yeongnyangi/payments/catalog";
 
@@ -119,6 +123,9 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
   </details>;
 }
 
+// 질문 진열대(대표 네 장). `/ggulggul/` 과 같은 데이터·마크업이고, 전체와 고민 버튼은 그쪽에만 둔다.
+const QUESTION_SHELF = { __html: renderQuestionShelf({ surface: "home", text: shelfText(koConcept, koCatalog) }) };
+
 export default function HomeLandingSections({ drawCards, children }: { drawCards: MoonDrawCard[]; children?: React.ReactNode }) {
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
@@ -161,6 +168,8 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
               <p className={styles.heroPrice} data-hero-price="">{homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE?.toLocaleString("ko-KR")}원부터` })}</p>
             </div>
           </div>
+          <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
+          <QuestionShelfMount />
           <div className={styles.heroDraw}>
             <MoonCardDraw cards={drawCards} />
             <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
