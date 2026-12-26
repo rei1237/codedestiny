@@ -48,8 +48,8 @@ export default function MoonriseEntry({ className }: { className: string }) {
         <path d="M10 2a10 10 0 1 0 11.8 13A10.5 10.5 0 0 1 10 2Z" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M15 3v9l7-4.5z" />
       </svg>
-      {loading ? "불러오기 취소" : failed ? "오프닝 다시 시도" : "달빛 오프닝 보기"}
-      <span>14초</span>
+      {loading ? "불러오기 취소" : failed ? "소개 영상 다시 시도" : "서비스 소개 영상 보기"}
+      <span>30초</span>
     </button>
     {Player && <Player onExit={exit} />}
   </>;
