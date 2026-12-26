@@ -26,6 +26,7 @@ import { MARRIAGE_CAUTION_YEARS_RULE, marriageCautionYearsRule } from "../lib/co
 import { SAJU_TIER_RULE, sajuTierRule } from "../lib/concept-consult/rules/saju-tier.js";
 import { TIER_WINDOWS_RULE, tierWindowsRule } from "../lib/concept-consult/rules/tier-windows.js";
 import { CRUSH_STAGE_RULE, crushStageRule } from "../lib/concept-consult/rules/crush-stage.js";
+import { SLUMP_VERDICT_RULE, slumpVerdictRule } from "../lib/concept-consult/rules/slump-verdict.js";
 import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
 import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
@@ -57,6 +58,7 @@ export const CONCEPT_RULES = Object.freeze({
   [SAJU_TIER_RULE]: sajuTierRule,
   [TIER_WINDOWS_RULE]: tierWindowsRule,
   [CRUSH_STAGE_RULE]: crushStageRule,
+  [SLUMP_VERDICT_RULE]: slumpVerdictRule,
 });
 // 직접 적는 고민은 넉넉히 받아 두고, 근거 추출기가 상품 한도로 다시 자른다.
 const QUESTION_INPUT_MAX = 1000;

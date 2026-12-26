@@ -13,6 +13,7 @@ import { MARRIAGE_SECRET_PRODUCT } from '../../lib/concept-consult/products/marr
 import { REUNION_READING_PRODUCT } from '../../lib/concept-consult/products/reunion-reading.mjs';
 import { SAJU_TIER_PRODUCT } from '../../lib/concept-consult/products/saju-tier.mjs';
 import { CRUSH_READING_PRODUCT } from '../../lib/concept-consult/products/crush-reading.mjs';
+import { SLUMP_READING_PRODUCT } from '../../lib/concept-consult/products/slump-reading.mjs';
 import { EGYPT_DECK, EGYPT_POSITIONS } from '../../lib/concept-consult/egypt-deck.mjs';
 
 // 네오 원문은 TypeScript 파일이라 jest 가 읽지 못한다. 라우트가 부를 때 불러오므로 여기서 바꿔 둔다.
@@ -32,6 +33,7 @@ const CASES = [
   [REUNION_READING_PRODUCT, { profile, partner }],
   [SAJU_TIER_PRODUCT, { profile }],
   [CRUSH_READING_PRODUCT, { profile, partner }],
+  [SLUMP_READING_PRODUCT, { profile, partner }],
 ];
 const seed = (product, body) => seedConceptConsult(product, body, { today, loaders });
 

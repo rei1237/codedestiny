@@ -59,6 +59,7 @@ const LOVE_SECRET = { href: "/consultations/love-secret/", image: { src: "/image
 const RELATED: Record<string, typeof LOVE_SECRET> = {
   "money-bowl": { href: "/consultations/new-year/", image: { src: "/images/service-introductions/new-year-ai-640.webp", width: 640, height: 427 } },
   "saju-tier": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
+  "slump-reading": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
   "egypt-oracle": { href: "/tarot/mindscan/", image: { src: "/images/service-introductions/tarot-mindscan-640.webp", width: 640, height: 427 } },
 };
 

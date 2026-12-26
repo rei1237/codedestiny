@@ -324,6 +324,7 @@ const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({
   "concept-reunion-reading": { cost: 50, amountKRW: 5000, reason: "재회 판독", saleFlag: "CONCEPT_CONSULT_V1" },
   "concept-saju-tier": { cost: 50, amountKRW: 5000, reason: "사주 티어", saleFlag: "CONCEPT_CONSULT_V1" },
   "concept-crush-reading": { cost: 50, amountKRW: 5000, reason: "썸 판독", saleFlag: "CONCEPT_CONSULT_V1" },
+  "concept-slump-reading": { cost: 50, amountKRW: 5000, reason: "권태기 판독", saleFlag: "CONCEPT_CONSULT_V1" },
   "concept-egypt-oracle": { cost: 99, amountKRW: 9900, reason: "열두 신의 신탁", saleFlag: "CONCEPT_CONSULT_V1" },
   openJuyukModal: { cost: 30, reason: "주역 거북점 리딩" },
   openKemetModal: { cost: 30, reason: "이집트 신탁 리딩" },
@@ -760,6 +761,7 @@ const PER_USE_PAID_FEATURE_KEY_LIST = Object.freeze([
   "concept-reunion-reading",
   "concept-saju-tier",
   "concept-crush-reading",
+  "concept-slump-reading",
   "concept-egypt-oracle",
   "profile-card-manage",
   // 영냥이 책은 매번 새로 생성되는 장문 리포트 → 회당 결제. 언락 테이블에 넣지 않는다.
