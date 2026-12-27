@@ -21,6 +21,8 @@ export type BirthStepsConfig = {
   confirm?: boolean;
   /** false 면 선택 단계도 고른 뒤 저절로 넘어가지 않고 '다음'으로만 간다. */
   autoAdvance?: boolean;
+  /** 생년월일 화면에서 양력·음력·윤달까지 함께 받는다(달력 단계를 따로 두지 않는다). 날짜 답은 [YYYY-MM-DD, 달력] 이다. */
+  calendarWithDate?: boolean;
 };
 
 /** 시각이 필수인 흐름에서 '시간을 몰라요'를 고른 답. readBirthAnswers 는 이 값을 ''(모름)로 읽는다. */
@@ -40,7 +42,7 @@ export function birthSteps(config: BirthStepsConfig): GuidedStep[] {
   const wanted = new Set(config.fields);
   const steps: GuidedStep[] = [];
   for (const field of BIRTH_FIELDS) {
-    if (!wanted.has(field)) continue;
+    if (!wanted.has(field) || (field === "calendar" && config.calendarWithDate)) continue;
     const required = config.required?.[field] ?? DEFAULT_REQUIRED[field];
     const choice = CHOICE_FIELDS.has(field);
     steps.push({
@@ -140,10 +142,17 @@ export type BirthAnswers = {
 };
 
 const str = (value: unknown) => (typeof value === "string" ? value : "");
+const asCalendar = (value: string): BirthCalendar | "" => (value === "solar" || value === "lunar" || value === "leap" ? value : "");
+
+/** 날짜 답 읽기. 문자열(달력 단계가 따로 있는 흐름)과 [날짜, 달력] 배열(한 화면 입력)을 모두 받는다. */
+export function readDateAnswer(answer: unknown): { date: string; calendar: BirthCalendar | "" } {
+  if (Array.isArray(answer)) return { date: str(answer[0]), calendar: asCalendar(str(answer[1])) };
+  return { date: str(answer), calendar: "" };
+}
 
 export function readBirthAnswers(answers: Record<string, unknown>): BirthAnswers {
   const gender = str(answers.gender);
-  const calendar = str(answers.calendar);
+  const dated = readDateAnswer(answers.date);
   const place = Array.isArray(answers.place) ? (answers.place as string[]) : [];
   const lat = Number(place[1]);
   const lng = Number(place[2]);
@@ -151,8 +160,8 @@ export function readBirthAnswers(answers: Record<string, unknown>): BirthAnswers
   return {
     name: str(answers.name),
     gender: gender === "female" || gender === "male" || gender === "unknown" ? gender : "",
-    date: normalizeBirthDateInput(str(answers.date)),
-    calendar: calendar === "solar" || calendar === "lunar" || calendar === "leap" ? calendar : "",
+    date: normalizeBirthDateInput(dated.date),
+    calendar: dated.calendar || asCalendar(str(answers.calendar)),
     time: /^\d{2}:\d{2}$/.test(str(answers.time)) ? str(answers.time) : "",
     place: resolved ? { text: str(place[0]), lat, lng, timezone: str(place[3]), name: str(place[4]) } : null,
     placeText: str(place[0]),
