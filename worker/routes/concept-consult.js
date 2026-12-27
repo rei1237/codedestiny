@@ -9,7 +9,7 @@ import { requirePremiumReportAccess } from "../lib/access-control.js";
 import { withPdfFastDbEnv } from "../lib/pdf-runtime.js";
 import { runPaidNarrativeDelivery } from "../lib/paid-narrative-delivery.js";
 import { hasPaidNarrativeIntent } from "../lib/paid-narrative-intent.js";
-import { NARRATIVE_RESPONSE_SCHEMA, narrativePriorDigest, narrativeRepairTask, parseNarrativeResponse, stripNarrativeHeadings } from "../lib/paid-narrative-candidate.js";
+import { narrativePriorDigest, parseNarrativeResponse, stripNarrativeHeadings } from "../lib/paid-narrative-candidate.js";
 import { clampSyncLlmTimeoutMs } from "../lib/sync-llm-timeout.js";
 import { buildConceptEvidence, buildConceptPreviewFacts } from "../lib/concept-consult/evidence/index.js";
 import { normalizeEgyptDraw } from "../lib/concept-consult/evidence/egypt.js";
@@ -31,12 +31,17 @@ import { NOBLE_TYPE_RULE, nobleTypeRule } from "../lib/concept-consult/rules/nob
 import { NOBLE_WINDOWS_RULE, nobleWindowsRule } from "../lib/concept-consult/rules/noble-windows.js";
 import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
-import { buildConceptChapterTask, buildConceptSystemPrompt } from "../lib/concept-consult/prompt.js";
+import {
+  buildConceptChapterTask, buildConceptSystemPrompt, conceptChapterOutput, conceptExtendPrompt, conceptExtraCount, conceptParagraphCount,
+  conceptRepairNote, conceptResponseSchema, extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
+} from "../lib/concept-consult/prompt.js";
+import { countPaidReportBodyChars } from "../lib/paid-report-quality.js";
 import { checkConceptChapter, repairBudget } from "../lib/concept-consult/quality.js";
 import { conceptFollowupRoute } from "../lib/concept-consult/followup.js";
 import { conceptFeatureKey, conceptInputs, getConceptProduct, isConceptSaleOpen, listConceptProducts } from "../../lib/concept-consult/registry.mjs";
 import { chapterBudgets, followUpLimit } from "../../lib/concept-consult/tiers.mjs";
 import { toAiLocale } from "../../lib/i18n/ai-locale.js";
+import koConcept from "../../public/i18n/ko/concept.json" with { type: "json" };
 
 const ROUTE_PREFIX = "/api/concept-consult";
 export const CONCEPT_REPORT_TYPE = "conceptConsult";
@@ -118,6 +123,10 @@ function conceptInput(product, original, today, { preview = false } = {}) {
 // 추출기가 던진 입력 오류(고민이 비었다·카드가 모자라다)는 400 으로 돌려준다.
 const asInputError = (error) => (error?.code === "CONCEPT_INPUT_INVALID" ? new HttpError(400, error.message, { code: error.code }) : error);
 
+// 손님이 화면에서 보는 장 제목(질문)을 지시문에도 그대로 준다. 번역 키의 한국어 원문은 concept.json 하나다.
+const chapterTitle = (chapter) => clean(chapter.title)
+  || clean(String(chapter.titleKey || "").split(".").reduce((node, key) => node?.[key], koConcept)) || chapter.purpose;
+
 // 결제 전에 부른다. 근거 묶음과 장별 과제를 만들어 실행 기록에 고정하므로 재개·재열람은 다시 계산하지 않는다.
 // env 는 엔진 산출법 스위치(숙요 본명숙)를 고르는 데만 쓴다. 의도 등록과 생성이 같은 env 를 넘겨 같은 근거가 나오게 한다.
 export async function seedConceptConsult(product, original, { today = kstToday(), rules = CONCEPT_RULES, env = {}, loaders = {} } = {}) {
@@ -131,14 +140,13 @@ export async function seedConceptConsult(product, original, { today = kstToday()
   const question = clean(input.question);
   const owner = question ? product.chapters.find((chapter) => chapter.id === product.questionOwner) : null;
   const tasks = product.chapters.map((chapter, index) => {
-    // 장 제목 번역 키는 화면이 푼다. 지시문에는 정의의 purpose 를 쓴다.
-    const title = clean(chapter.title) || chapter.purpose;
+    const title = chapterTitle(chapter);
     const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence });
     return { id: chapter.id, title, titleKey: chapter.titleKey, evidence: [...chapter.evidence],
       minChars: budgets[index].minChars, targetChars: budgets[index].targetChars,
       prompt: owner ? appendQuestionFit(prompt, {
         service: "concept-consult", question, locale: "ko", includeQuestion: true,
-        owner: chapter === owner ? "이번 장" : `다른 장(${clean(owner.title) || owner.purpose}) — 이번 장은 제 역할만 한다`,
+        owner: chapter === owner ? "이번 장" : `다른 장(${chapterTitle(owner)}) — 이번 장은 제 역할만 한다`,
       }) : prompt };
   });
   return {
@@ -150,22 +158,28 @@ export async function seedConceptConsult(product, original, { today = kstToday()
   };
 }
 
+// 첫 시도와 잘린 초안은 장 전체를 새로 받고, 분량만 모자란 초안은 새 문단만 받아 잇고, 나머지는 초안을 고쳐 쓰게 한다.
 async function generateChapter(env, task, state, draft) {
-  const scoped = narrativeRepairTask(task, draft);
-  const issues = draft && state.conceptIssues?.[task.id]?.length
-    ? `\n[보완할 점] ${state.conceptIssues[task.id].map((issue) => issue.kind).join(", ")} — 이 장의 근거 값을 본문에서 직접 짚어 주세요.` : "";
-  const prompt = `${scoped.prompt}${issues}${narrativePriorDigest(state, task)}\nJSON {"body":"본문"} 하나만 출력하세요. 본문 목표는 공백 제외 약 ${task.targetChars}자이며 제목·목차·마크다운 없이 짧은 문단으로 나눕니다.`;
+  const issues = (draft && state.conceptIssues?.[task.id]) || [];
+  const cut = issues.some((issue) => issue.kind === "cut");
+  const extend = !cut && issues.length > 0 && issues.every((issue) => issue.kind === "length");
+  const count = extend ? conceptExtraCount(task.targetChars - countPaidReportBodyChars(draft)) : conceptParagraphCount(task.targetChars);
+  const repair = draft && !cut && !extend ? `\n${conceptRepairNote(draft, issues)}` : "";
+  const output = extend ? conceptExtendPrompt(draft, count) : conceptChapterOutput(task.targetChars);
+  const prompt = `${task.prompt}${repair}${narrativePriorDigest(state, task)}\n${output}`;
   const ai = await callGeminiText(env, prompt, {
     systemPrompt: state.systemPrompt, taskType: "concept-consult", locale: toAiLocale(state.locale), temperature: 0.55,
     // 출력 토큰은 목표 상한의 두 배에 머리말 여유를 더한다(분량을 올리면 여유도 같이 는다).
     maxOutputTokens: Math.min(16384, Math.max(4096, Math.ceil(task.targetChars * 3) + 1024)),
     thinkingBudget: 0, timeoutMs: PROVIDER_TIMEOUT_MS, fallbackToWorkersAI: false,
-    responseMimeType: "application/json", responseSchema: NARRATIVE_RESPONSE_SCHEMA,
+    responseMimeType: "application/json", responseSchema: conceptResponseSchema(count),
   });
   if (!providerIsLive(ai)) return null;
-  const parsed = parseNarrativeResponse(ai.text, state.evidenceHash);
+  const parsed = parseNarrativeResponse(joinConceptParagraphs(ai.text), state.evidenceHash);
   const body = parsed?.body || (/^\s*[\[{]/.test(ai.text || "") ? "" : clean(ai.text));
-  return body ? stripNarrativeHeadings(body) : null;
+  if (!body) return null;
+  const text = stripNarrativeHeadings(body);
+  return extend ? { body: extendConceptDraft(draft, text), cut: false } : { body: text, cut: isCutConceptResponse(ai.text) };
 }
 
 // 서버 재개(cron)와 라우트가 같은 produce·render 를 쓴다. 장·분량·근거는 실행 기록에 고정된 값을 읽는다.
@@ -177,9 +191,13 @@ export function conceptNarrativeAdapter(env) {
     // 검사 결과와 무관하게 가진 것 중 나은 본문을 낸다(분량 미달만으로 결과를 거부하지 않는다).
     produce: async (task, state, { finalAttempt = false } = {}) => {
       const draft = state.conceptDrafts?.[task.id] || null;
-      const check = (body) => (body ? checkConceptChapter({ body, chapter: { id: task.id, evidence: task.evidence }, budget: task, evidence: state.conceptEvidence }) : null);
+      const check = ({ body, cut } = {}) => {
+        if (!body) return null;
+        const checked = checkConceptChapter({ body, chapter: { id: task.id, evidence: task.evidence }, budget: task, evidence: state.conceptEvidence });
+        return cut ? { ...checked, ok: false, issues: [...checked.issues, { kind: "cut", detail: "" }] } : checked;
+      };
       let fresh = null;
-      try { fresh = check(await generateChapter(env, task, state, draft)); } catch { fresh = null; }
+      try { fresh = check(await generateChapter(env, task, state, draft) || {}); } catch { fresh = null; }
       const accept = (checked) => ({ evidenceHash: state.evidenceHash, body: checked.body });
       if (fresh?.ok) return accept(fresh);
       const used = Number(state.conceptRepairs) || 0;
@@ -189,7 +207,7 @@ export function conceptNarrativeAdapter(env) {
         state.conceptRepairs = used + 1;
         return null;
       }
-      const prior = check(draft);
+      const prior = check({ body: draft, cut: state.conceptIssues?.[task.id]?.some((issue) => issue.kind === "cut") });
       const best = [fresh, prior].filter(Boolean).sort((a, b) => a.issues.length - b.issues.length || b.body.length - a.body.length)[0];
       return best ? accept(best) : null;
     },

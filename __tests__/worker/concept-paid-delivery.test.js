@@ -203,6 +203,27 @@ test('같은 requestId 로 두 번 요청해도 한 번만 생성한다', async 
   expect(docs).toHaveLength(1);
 });
 
+test('분량만 모자란 글에는 새 문단만 받아 잇고, 잘린 글은 처음부터 다시 받는다', async () => {
+  const answers = [
+    JSON.stringify({ body: ['일간 경금과 일주 경진이 답입니다.', '오늘 할 행동입니다.'] }),
+    JSON.stringify({ body: chapterBody(1).split('\n\n') }),
+    '{"body":["일간 경금과 일주 경진이 답입니다.",",",",",',
+  ];
+  provider = jest.fn(async () => ({ ok: true, provider: 'gemini', model: 'gemini-2.5-flash',
+    text: answers[provider.mock.calls.length - 1] || JSON.stringify({ body: chapterBody(provider.mock.calls.length).split('\n\n') }) }));
+  const response = await drive();
+  expect(response.status).toBe(200);
+  const [first, second] = (await response.json()).chapters;
+  const prompts = provider.mock.calls.map(([, prompt]) => prompt);
+  expect(prompts).toHaveLength(6);
+  expect(prompts[1]).toContain('[이미 쓴 본문]\n일간 경금과 일주 경진이 답입니다.');
+  expect(first.body.startsWith('일간 경금과 일주 경진이 답입니다.\n\n')).toBe(true);
+  expect(first.body.endsWith('\n\n오늘 할 행동입니다.')).toBe(true);
+  expect(first.body).toContain(chapterBody(1).split('\n\n')[0]);
+  expect(prompts[3]).not.toMatch(/\[이미 쓴 본문\]|\[저장된 초안 보완\]/);
+  expect(second.body.startsWith(chapterBody(4).split('\n\n')[0])).toBe(true);
+});
+
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
   products = registered;
   expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle']);
@@ -228,11 +249,14 @@ test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 
   const tasks = docs[0].metadata.paidNarrative.tasks;
   expect(tasks.map((task) => task.id)).toEqual(registered[0].chapters.map((chapter) => chapter.id));
 
+  // 지시문의 질문은 손님이 화면에서 보는 장 제목이다.
+  expect(tasks[1].prompt).toContain('질문(제목): 아홉 꼬리 중 내 꼬리\n');
+
   // 장별 생성(모형 LLM): 그 장의 근거 값을 본문에 짚는다.
   const values = [...docs[0].metadata.paidNarrative.conceptEvidence.facts, ...docs[0].metadata.paidNarrative.conceptEvidence.timing,
     ...docs[0].metadata.paidNarrative.conceptEvidence.derived].flatMap((item) => [item.label, typeof item.value === 'string' ? item.value : JSON.stringify(item.value)]).join(' ');
   provider = jest.fn(async () => ({ ok: true, provider: 'gemini', model: 'gemini-2.5-flash',
-    text: JSON.stringify({ body: `${chapterBody(provider.mock.calls.length)}\n\n${values}` }) }));
+    text: JSON.stringify({ body: [...chapterBody(provider.mock.calls.length).split('\n\n'), values] }) }));
   let response = await post({ resumeResultId: docs[0].executionKey }, on(), 'nine-charm');
   for (let i = 0; i < 20 && response.status === 202; i += 1) response = await post({ resumeResultId: docs[0].executionKey }, on(), 'nine-charm');
   expect(response.status).toBe(200);
@@ -392,6 +416,14 @@ describe.each(listConceptProducts().map((product) => [product.id, product]))('�
     expect((await finish(resultId, {})).status).toBe(200);
     expect((await read(`?resultId=${encodeURIComponent(resultId)}`, {})).status).toBe(200);
     expect((await read(`/followup?resultId=${encodeURIComponent(resultId)}`, {})).status).toBe(200);
+  });
+
+  test('장 지시문에 코드용 근거 이름이 새지 않는다', async () => {
+    await buy();
+    const { tasks, conceptEvidence } = docs[0].metadata.paidNarrative;
+    const codeNames = [...conceptEvidence.facts, ...conceptEvidence.derived, ...conceptEvidence.timing].map((item) => item.id).filter((name) => /[A-Z]/.test(name));
+    expect(codeNames.length).toBeGreaterThan(0);
+    for (const task of tasks) expect(codeNames.filter((name) => task.prompt.includes(name))).toEqual([]);
   });
 
   test('9 결제 전 의도 주소가 404 가 아니라 등록으로 답한다', async () => {
