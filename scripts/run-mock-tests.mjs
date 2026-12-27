@@ -11,11 +11,13 @@ export function mockTestInvocation(mode, extraArgs = [], inherited = process.env
   if (!['jest', 'node'].includes(mode)) throw new Error('Usage: node scripts/run-mock-tests.mjs <jest|node> [test arguments]');
   const concurrency = inherited.CD_NODE_TEST_CONCURRENCY;
   if (mode === 'node' && concurrency !== undefined && !/^[1-9]\d{0,2}$/.test(concurrency)) throw new Error('CD_NODE_TEST_CONCURRENCY must be a positive integer');
+  const shard = inherited.CD_NODE_TEST_SHARD;
+  if (mode === 'node' && shard !== undefined && !/^[1-9]\d?\/[1-9]\d?$/.test(shard)) throw new Error('CD_NODE_TEST_SHARD must look like 1/3');
   const guard = resolve(root, 'scripts/lib/mock-network-guard.cjs').replaceAll('\\', '/');
   return {
     args: mode === 'jest'
       ? [require.resolve('jest/bin/jest'), ...JEST_BASE_ARGS, ...extraArgs]
-      : ['--test', ...(concurrency === undefined ? [] : [`--test-concurrency=${concurrency}`]), ...NODE_TEST_PATTERNS, ...extraArgs],
+      : ['--test', ...(concurrency === undefined ? [] : [`--test-concurrency=${concurrency}`]), ...(shard === undefined ? [] : [`--test-shard=${shard}`]), ...NODE_TEST_PATTERNS, ...extraArgs],
     env: {
       ...inherited,
       NODE_OPTIONS: `${inherited.NODE_OPTIONS || ''} --experimental-vm-modules --require="${guard}"`.trim(),
