@@ -29,18 +29,18 @@
     "ms": "Taman bulan Yeoni"
   },
   "freePromo.until": {
-    "ko": "종료일 변경 · {date}까지 무료 (한국 시간). 이후 일부 운세는 유료로 전환됩니다.",
-    "en": "New end date · Free through {date} (KST). Some readings then become paid.",
-    "ja": "終了日変更 · {date}（韓国時間）まで無料。以降、一部の鑑定は有料になります。",
-    "zh-CN": "结束日期调整 · 免费至 {date}（韩国时间），之后部分解读将收费。",
-    "zh-TW": "結束日期調整 · 免費至 {date}（韓國時間），之後部分解讀將收費。",
-    "vi": "Đổi ngày kết thúc · Miễn phí đến hết {date} (giờ Hàn Quốc). Sau đó, một số mục sẽ tính phí.",
-    "hi": "नई अंतिम तिथि · {date} तक मुफ़्त (कोरियाई समय)। इसके बाद कुछ रीडिंग सशुल्क होंगी।",
-    "es": "Nueva fecha de fin · Gratis hasta el {date} (hora de Corea). Después, algunas lecturas serán de pago.",
-    "fr": "Nouvelle date de fin · Gratuit jusqu’au {date} inclus (heure de Corée). Certaines lectures deviendront ensuite payantes.",
-    "de": "Neues Enddatum · Kostenlos bis einschließlich {date} (koreanische Zeit). Danach werden einige Deutungen kostenpflichtig.",
-    "nl": "Nieuwe einddatum · Gratis tot en met {date} (Koreaanse tijd). Daarna moet je voor sommige duidingen betalen.",
-    "ms": "Tarikh tamat baharu · Percuma hingga akhir {date} (waktu Korea). Selepas itu, sesetengah bacaan akan dikenakan bayaran."
+    "ko": "{date}까지 무료 (한국 시간). 이후 일부 운세는 유료로 전환됩니다.",
+    "en": "Free through {date} (KST). Some readings then become paid.",
+    "ja": "{date}（韓国時間）まで無料。以降、一部の鑑定は有料になります。",
+    "zh-CN": "免费至 {date}（韩国时间），之后部分解读将收费。",
+    "zh-TW": "免費至 {date}（韓國時間），之後部分解讀將收費。",
+    "vi": "Miễn phí đến hết {date} (giờ Hàn Quốc). Sau đó, một số mục sẽ tính phí.",
+    "hi": "{date} तक मुफ़्त (कोरियाई समय)। इसके बाद कुछ रीडिंग सशुल्क होंगी।",
+    "es": "Gratis hasta el {date} (hora de Corea). Después, algunas lecturas serán de pago.",
+    "fr": "Gratuit jusqu’au {date} inclus (heure de Corée). Certaines lectures deviendront ensuite payantes.",
+    "de": "Kostenlos bis einschließlich {date} (koreanische Zeit). Danach werden einige Deutungen kostenpflichtig.",
+    "nl": "Gratis tot en met {date} (Koreaanse tijd). Daarna moet je voor sommige duidingen betalen.",
+    "ms": "Percuma hingga akhir {date} (waktu Korea). Selepas itu, sesetengah bacaan akan dikenakan bayaran."
   },
   "freePromo.note": {
     "ko": "AI 상담·AI 풀이, 라이트 사주·대운 풀이, 사주 수호신, AI 사주 궁합 분석 등 가격이 표시된 항목은 무료에서 제외돼요.",

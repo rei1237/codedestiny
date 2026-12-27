@@ -23055,7 +23055,7 @@
   "freePromo": {
     "badge": "Tijdelijke actie · Gratis basislezingen",
     "title": "Yeoni’s maantuin",
-    "until": "Nieuwe einddatum · Gratis tot en met {date} (Koreaanse tijd). Daarna moet je voor sommige duidingen betalen.",
+    "until": "Gratis tot en met {date} (Koreaanse tijd). Daarna moet je voor sommige duidingen betalen.",
     "note": "Onderdelen met een prijs vallen erbuiten, zoals AI-consulten en AI-lezingen, de Light Saju- en tienjarige-cyclus-lezingen, de Saju-beschermgeest en de AI Saju-compatibiliteitsanalyse.",
     "cta": "Bekijk mijn Saju",
     "share": "Vertel het een vriend zolang het gratis is",

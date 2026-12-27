@@ -42,7 +42,7 @@ export function popularTop5SkeletonHtml() {
 export function popularTop5Copy() {
   return [
     TITLE, POPULAR_TOP5_CURATED_TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
-    `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위 · `, `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`,
+    `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위 · `, '운영진이 고른 추천 상담이에요.',
     '‘추천’은 운영진이 고른 상담이에요.', '월 일 기준', '추천', '위', '›', '0123456789', ',원부터',
     ...POPULAR_SERVICES.map((service) => service.name),
   ].join('');
@@ -100,7 +100,9 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
   let summary = '순위를 불러오지 못했어요.';
   let detail = '운영진이 고른 추천 상담을 보여 드려요.';
   if (!fallback) {
-    summary = ranked ? `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위` : `최근 ${POPULAR_WINDOW_DAYS}일 구매 표본이 적어요.`;
+    // 순위를 못 세우는 이유(구매 표본)는 손님에게 말하지 않는다(2026-12-27). 고른 주체만 밝힌다.
+    summary = ranked ? `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위` : '운영진이 고른 추천 상담이에요.';
+    detail = '';
     if (ranked) {
       if (asOf) summary += ` · ${asOf}`;
       detail = hasCurated ? '‘추천’은 운영진이 고른 상담이에요.' : '';
