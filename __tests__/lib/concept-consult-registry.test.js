@@ -12,7 +12,7 @@ import { createOrder } from '../../worker/payments/orders.js';
 import { buildAlternativePaymentRules } from '../../worker/lib/access-control.js';
 import { INTENT_PRODUCTS } from '../../worker/payments/consultation-products.js';
 
-// 컨셉 상담 등록소 — 상품 정의 검증은 fail-closed 다. 실제 상품은 홀림 사주(nine-charm) 하나다.
+// 컨셉 상담 등록소 — 상품 정의 검증은 fail-closed 다. 실제 상품은 1차 다섯 종(홀림 사주·돈그릇·결혼 비책·재회 판독·열두 신의 신탁)이다.
 const options = { evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS] }, rules: [] };
 const chapter = (index, patch = {}) => ({
   id: `c${index}`, titleKey: `concept.test.c${index}.title`, purpose: `${index}번째 장의 목적`, evidence: ['dayMaster', 'dayPillar'], ...patch,
