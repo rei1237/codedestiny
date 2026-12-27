@@ -334,7 +334,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
         {nav}
         <ConceptResultHead t={t} product={product} />
-        <ConceptResultView key={view.key} featureKey={featureKey} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
+        <ConceptResultView key={view.key} featureKey={featureKey} api={api} t={t} prefix={prefix} master={product.master} productId={productId} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
       </main>
     );
   }
