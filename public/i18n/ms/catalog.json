@@ -203,6 +203,259 @@
       "title": "Ask your question and get a reading",
       "lead": "Write your question in one line and the reading follows it. You see the price before you start.",
       "seeAll": "See everything"
+    },
+    "benefits": {
+      "new-year-2027": {
+        "c1": {
+          "title": "Twelve-month calendar",
+          "text": "See chance, caution and reset months at a glance"
+        },
+        "c2": {
+          "title": "A letter for each month",
+          "text": "Read what to look after that month as a letter"
+        },
+        "c3": {
+          "title": "Reading by area",
+          "text": "Overall, money, work, love and health, each on its own"
+        },
+        "c4": {
+          "title": "PDF and share card",
+          "text": "Save it as a PDF and share it as a card"
+        }
+      },
+      "saju-reading": {
+        "c1": {
+          "title": "Your inborn nature",
+          "text": "It starts with what kind of person you are"
+        },
+        "c2": {
+          "title": "Balance of the five elements",
+          "text": "See which energies run strong and which run thin"
+        },
+        "c3": {
+          "title": "Talent and how you work",
+          "text": "Each chapter is told through everyday scenes"
+        },
+        "c4": {
+          "title": "Love and close ties",
+          "text": "How you love and relate up close"
+        }
+      },
+      "saju-question": {
+        "c1": {
+          "title": "An answer to your question",
+          "text": "It answers what you asked first"
+        },
+        "c2": {
+          "title": "The reasons behind it",
+          "text": "Shows where in your chart the answer comes from"
+        },
+        "c3": {
+          "title": "Work, money and love",
+          "text": "Looks at the areas tied to your question"
+        },
+        "c4": {
+          "title": "One thing to try first",
+          "text": "You get a first step to start today"
+        }
+      },
+      "tarot-three": {
+        "c1": {
+          "title": "The core answer",
+          "text": "Hear the answer to your worry first"
+        },
+        "c2": {
+          "title": "Card-by-card reading",
+          "text": "Each card you drew is read one by one"
+        },
+        "c3": {
+          "title": "A scent and a remedy",
+          "text": "You get a small remedy to try today"
+        },
+        "c4": {
+          "title": "One follow-up question",
+          "text": "Ask once more after reading the result"
+        }
+      },
+      "love-now": {
+        "c1": {
+          "title": "Your love life right now",
+          "text": "Reads your current love flow from your chart"
+        },
+        "c2": {
+          "title": "7-day action table",
+          "text": "One thing to try each day"
+        },
+        "c3": {
+          "title": "Lines to open a conversation",
+          "text": "See example words to say to them"
+        },
+        "c4": {
+          "title": "Good dates",
+          "text": "Each date comes with its reason"
+        }
+      },
+      "love-pattern": {
+        "c1": {
+          "title": "20-chapter love report",
+          "text": "Read twenty chapters in order and keep the PDF"
+        },
+        "c2": {
+          "title": "Love DNA profile",
+          "text": "Your love nature across ten indicators"
+        },
+        "c3": {
+          "title": "Two systems, cross-checked",
+          "text": "Looked at with both Saju and Zi Wei Dou Shu"
+        },
+        "c4": {
+          "title": "The next three years",
+          "text": "See how your ties flow over three years"
+        },
+        "c5": {
+          "title": "A closing letter",
+          "text": "It ends with a letter to you"
+        }
+      },
+      "compatibility": {
+        "c1": {
+          "title": "Both natures",
+          "text": "Personalities and five elements side by side"
+        },
+        "c2": {
+          "title": "How you each communicate",
+          "text": "Compares how you express and handle conflict"
+        },
+        "c3": {
+          "title": "What fits, what to mind",
+          "text": "Points out what to watch when together"
+        },
+        "c4": {
+          "title": "Compatibility points",
+          "text": "Harmony, clash and the basis of the score"
+        }
+      },
+      "life-golden-map": {
+        "c1": {
+          "title": "A book with a table of contents",
+          "text": "Ten chapters and four deep readings"
+        },
+        "c2": {
+          "title": "Key summary up front",
+          "text": "Get the gist before the long read"
+        },
+        "c3": {
+          "title": "Bookmark and action plan",
+          "text": "Bookmark chapters and get an action table"
+        },
+        "c4": {
+          "title": "PDF and sharing",
+          "text": "Save it as a PDF and share it"
+        }
+      },
+      "year-caution": {
+        "c1": {
+          "title": "Twelve-month alert table",
+          "text": "Five areas checked month by month"
+        },
+        "c2": {
+          "title": "A ten-year flow",
+          "text": "A timeline of the years to watch more closely"
+        },
+        "c3": {
+          "title": "Four-box strategy per chapter",
+          "text": "To do, to avoid, stop signals, go signals"
+        },
+        "c4": {
+          "title": "Twelve-month plan table",
+          "text": "What to do each month, in one table"
+        }
+      },
+      "six-arts-fusion": {
+        "c1": {
+          "title": "Six ways of reading",
+          "text": "Saju, Zi Wei, Sukuyo, Vedic, astrology and tarot together"
+        },
+        "c2": {
+          "title": "Where they agree and differ",
+          "text": "Where the readings meet and where they part"
+        },
+        "c3": {
+          "title": "Timing, compared",
+          "text": "See whether the readings point to the same period"
+        },
+        "c4": {
+          "title": "What to do and what to avoid",
+          "text": "What to decide now, sorted for you"
+        },
+        "c5": {
+          "title": "Three follow-up questions",
+          "text": "Ask three more times after the result"
+        }
+      },
+      "neo-direct-strategy": {
+        "c1": {
+          "title": "Core diagnosis",
+          "text": "Names the center of your worry first"
+        },
+        "c2": {
+          "title": "Nature, strengths and weak spots",
+          "text": "Strengths and weak spots read from your nature"
+        },
+        "c3": {
+          "title": "7-day mission",
+          "text": "A mission, plus the moves to avoid"
+        },
+        "c4": {
+          "title": "Two reality checks",
+          "text": "Report back after trying and the strategy is revised"
+        }
+      },
+      "baby-naming": {
+        "c1": {
+          "title": "Suggested names and meanings",
+          "text": "Read the meaning of each name"
+        },
+        "c2": {
+          "title": "Why it fits the chart",
+          "text": "See why it was chosen from the chart's five elements"
+        },
+        "c3": {
+          "title": "Name comparison",
+          "text": "Compare up to three hanja names"
+        },
+        "c4": {
+          "title": "Final recommended name",
+          "text": "Get the recommended name and why it was chosen"
+        }
+      },
+      "sample": {
+        "caption": "This is an example screen: part of a result made with a fictional profile. Your result depends on what you enter.",
+        "alt": "Example of a result screen"
+      }
+    },
+    "flow": {
+      "steps": {
+        "label": {
+          "input": "Enter",
+          "reading": "Reading",
+          "result": "Result"
+        },
+        "reading": {
+          "new-year-2027": "Your chart is calculated, then Neo reads 2027 month by month",
+          "saju-reading": "Your chart is calculated, then Yeongnyangi reads it chapter by chapter",
+          "saju-question": "Your chart is calculated, then Yeongnyangi answers your question",
+          "tarot-three": "Yeoni reads the cards you picked, one by one",
+          "love-now": "Your chart is calculated, then Yeoni and Seo Hanbi read it together",
+          "love-pattern": "Saju and Zi Wei charts are calculated, then the master reads them",
+          "compatibility": "Both charts are calculated, then your compatibility is read",
+          "life-golden-map": "Your chart is calculated, then Yundal binds it into one book",
+          "year-caution": "Saju and Zi Wei charts are calculated, then Black Moon points out when to be careful",
+          "six-arts-fusion": "Calculated six ways, then five masters read it together",
+          "neo-direct-strategy": "Neo diagnoses your worry and writes a strategy",
+          "baby-naming": "The five elements of the chart are calculated to find fitting names"
+        }
+      }
     }
   }
 }

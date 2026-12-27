@@ -1,0 +1,417 @@
+/* 무료 만세력 화면. 공용 단계형 화면의 밤색 대신 시작부터 결과까지 밝은 종이 위에서 진행한다(2026-12-27 승인). 색은 --cd-* 를 따르므로 네오 테마도 글자와 바탕이 함께 바뀐다. */
+.sheet.sheet {
+  --gf-surface: var(--cd-bg);
+  --gf-raised: var(--cd-surface);
+  --gf-ink: var(--cd-text);
+  --gf-muted: var(--cd-text-muted);
+  --gf-gold: var(--cd-accent);
+  --gf-gold-fill: var(--cd-accent);
+  --gf-on-gold: var(--cd-bg);
+  /* 입력칸 테두리는 바탕과 3:1 이상 벌린다. */
+  --gf-line: color-mix(in srgb, var(--cd-text-muted) 75%, var(--cd-bg));
+  --gf-line-soft: var(--cd-border);
+  --gf-unknown-line: var(--gf-line);
+  --gf-track-bg: var(--cd-border);
+  --gf-selected: var(--cd-surface-2);
+}
+/* 이 화면의 큰 제목은 시작부터 결과까지 명조다(2026-12-27 결정). */
+.titles.titles:lang(ko) h2 {
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', serif;
+}
+/* '내 명식' 은 작은 머리글로 두고, 한 줄 결론을 큰 제목으로 읽힌다. */
+.reading.reading {
+  --gf-line: var(--cd-border);
+}
+.reading.reading h2 {
+  margin: 0;
+  color: var(--cd-text-muted);
+  font-size: 1rem;
+}
+
+.result {
+  /* 오행 색은 면과 막대에만 쓰고 글자는 본문색으로 둔다. */
+  --el-wood: #3f7357;
+  --el-fire: #b5442f;
+  --el-earth: #94692a;
+  --el-metal: #6e727c;
+  --el-water: #2f4a6d;
+  display: grid;
+  gap: var(--cd-sp-xl);
+  min-width: 0;
+  color: var(--cd-text);
+  font-size: 1rem;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:global(html[data-cd-theme='neo']) .result {
+  --el-wood: #7fb597;
+  --el-fire: #e08a76;
+  --el-earth: #d1a566;
+  --el-metal: #aeb2bd;
+  --el-water: #86a6d0;
+}
+/* 마지막 줄에 한 단어만 남지 않게 한다. */
+.result p,
+.input small {
+  text-wrap: pretty;
+}
+.result h3 {
+  text-wrap: balance;
+}
+.result p,
+.result h3,
+.result h4,
+.result ul {
+  margin: 0;
+}
+.result ul {
+  padding: 0;
+  list-style: none;
+}
+.result section {
+  display: grid;
+  gap: var(--cd-sp-sm);
+  min-width: 0;
+}
+.result h3 {
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.result .conclusion {
+  font-size: clamp(1.75rem, 7vw, 2.25rem);
+  line-height: 1.3;
+}
+.eyebrow {
+  color: var(--cd-text-muted);
+  font-weight: 700;
+}
+.quiet {
+  color: var(--cd-text-muted);
+}
+
+.result .input {
+  gap: 0;
+  padding-bottom: var(--cd-sp-sm);
+  border-bottom: 1px solid var(--cd-border);
+}
+.input p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-sp-sm);
+}
+.input button {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cd-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.input small {
+  color: var(--cd-text-muted);
+  font-size: 0.875rem;
+}
+.input button:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--cd-accent);
+  outline-offset: 2px;
+}
+
+.chart {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+}
+.chart th,
+.chart td {
+  padding: var(--cd-sp-sm) 2px;
+  border-bottom: 1px solid var(--cd-border);
+  vertical-align: middle;
+}
+.chart th {
+  color: var(--cd-text-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.chart [data-day] {
+  background: color-mix(in srgb, var(--cd-gold) 28%, transparent);
+  color: var(--cd-text);
+  font-weight: 700;
+}
+.char {
+  display: grid;
+  justify-items: center;
+}
+.char b {
+  padding-inline: 4px;
+  border-bottom: 3px solid var(--el);
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'Songti SC', serif;
+  font-size: 1.875rem;
+  line-height: 1.35;
+}
+.char small {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.unknown {
+  color: var(--cd-text-muted);
+}
+.unknown b {
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', serif;
+  font-size: 1.875rem;
+  font-weight: 400;
+}
+
+.result [data-element='wood'] { --el: var(--el-wood); }
+.result [data-element='fire'] { --el: var(--el-fire); }
+.result [data-element='earth'] { --el: var(--el-earth); }
+.result [data-element='metal'] { --el: var(--el-metal); }
+.result [data-element='water'] { --el: var(--el-water); }
+
+.bars {
+  display: grid;
+  gap: var(--cd-sp-xs);
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: var(--cd-sp-sm);
+}
+.bars li > span:last-child {
+  text-align: end;
+}
+.bars i {
+  display: block;
+  height: 12px;
+  border-radius: var(--cd-r-pill);
+}
+.bars li > i {
+  overflow: hidden;
+  background: var(--cd-border);
+}
+.bars i > i {
+  background: var(--el);
+}
+
+.names h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.names li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--cd-sp-sm);
+  padding-block: var(--cd-sp-xs);
+  border-bottom: 1px solid var(--cd-border);
+}
+.names li b {
+  font-weight: 400;
+}
+.names li span {
+  color: var(--cd-text-muted);
+  text-align: end;
+}
+
+.result .next {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-r-card);
+  background: var(--cd-surface);
+}
+.next picture,
+.next img {
+  display: block;
+  width: 100%;
+}
+.next img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.next > div {
+  display: grid;
+  gap: var(--cd-sp-sm);
+  padding: var(--cd-sp-md);
+}
+.result .cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--cd-sp-xs) var(--cd-sp-md);
+  border-radius: var(--cd-r-control);
+  background: var(--cd-accent);
+  color: var(--cd-bg);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* 신살 풀이: 근거 글자는 테두리로만 표시한다. 원국표에서 바탕색은 "나를 뜻하는 글자"에만 쓴다. */
+.keep {
+  white-space: nowrap;
+}
+.chart [data-hit] .char b,
+.strip [data-hit] {
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--cd-accent);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, 3rem);
+  gap: var(--cd-sp-xs);
+}
+.strip span {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.strip small {
+  color: var(--cd-text-muted);
+  font-size: 0.875rem;
+}
+.strip b {
+  inline-size: 2.25rem;
+  color: var(--cd-text-muted);
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'Songti SC', serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  text-align: center;
+}
+.strip [data-hit] {
+  color: var(--cd-text);
+  font-weight: 700;
+}
+.top {
+  display: grid;
+  gap: var(--cd-sp-sm);
+  padding: var(--cd-sp-md);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-r-card);
+  background: var(--cd-surface);
+}
+.result .top h4 {
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', serif;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+.answers {
+  display: grid;
+  gap: var(--cd-sp-md);
+  margin: var(--cd-sp-xs) 0 0;
+}
+.answers dt {
+  font-weight: 700;
+}
+.answers dd {
+  margin: 0;
+  text-wrap: pretty;
+}
+.answers dd + dd {
+  margin-top: var(--cd-sp-xs);
+}
+.rest h4,
+.twelve h4 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.rest li {
+  border-bottom: 1px solid var(--cd-border);
+}
+.rest li[data-open] {
+  padding-inline-start: var(--cd-sp-sm);
+  border-inline-start: 3px solid var(--cd-accent);
+}
+.rest button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  inline-size: 100%;
+  min-height: 48px;
+  padding: var(--cd-sp-sm) 0;
+  border: 0;
+  background: none;
+  color: var(--cd-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.rest button > span,
+.rest button > small {
+  grid-column: 1;
+}
+.rest button::after {
+  content: '+';
+  grid-area: 1 / 2;
+  font-size: 1.25rem;
+  line-height: 1;
+  align-self: center;
+}
+.rest button[aria-expanded='true']::after {
+  content: '−';
+}
+.rest small,
+.twelve small {
+  color: var(--cd-text-muted);
+  font-size: 0.875rem;
+}
+.rest li > div:not([hidden]) {
+  display: grid;
+  gap: var(--cd-sp-sm);
+  padding: var(--cd-sp-xs) 0 var(--cd-sp-lg);
+}
+.twelve summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  list-style: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+.twelve summary::-webkit-details-marker {
+  display: none;
+}
+.twelve summary::after {
+  content: '+';
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+}
+.twelve[open] summary::after {
+  content: '−';
+}
+.twelve > div {
+  margin-top: var(--cd-sp-md);
+}
+.twelve li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: var(--cd-sp-xs);
+  border-bottom: 1px solid var(--cd-border);
+}
+.twelve li span {
+  grid-column: 1 / -1;
+}
+.rest button:focus-visible,
+.twelve summary:focus-visible {
+  outline: 2px solid var(--cd-accent);
+  outline-offset: 2px;
+}
+.marked {
+  padding-inline-start: var(--cd-sp-sm);
+  border-inline-start: 3px solid var(--cd-accent);
+}

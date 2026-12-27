@@ -1,5 +1,10 @@
 /* R1 /free/ 무료 목록. 색·카드는 free-promo-banner.module.css 6단계 목록과 같은 값을 쓴다. */
 .page {--fp-paper:#fffdf8;--fp-bg:#faf7f1;--fp-ink:#242139;--fp-muted:#635b70;--fp-gold:#b3935b;--fp-accent:#72324f;--fp-soft:#ede7f5;min-height:100vh;background:var(--fp-paper);color:var(--fp-ink);font:400 16px/1.65 var(--font-body, Pretendard, sans-serif);}
+/* 자체 글꼴을 받기 전 맑은 고딕은 같은 글이 더 넓어 안내 문장과 카드 설명이 한 줄 더 차지했다가 줄며 아래를 밀어 올렸다.
+   상담 상품 화면(flow-v2.module.css)과 같은 비율로 폭을 맞춘 대체 글꼴을 사이에 둔다. 한국어 화면만. */
+@font-face{font-family:"Free List Body Malgun";src:local("Malgun Gothic");size-adjust:84.8%;font-weight:400;font-style:normal;}
+@font-face{font-family:"Free List Body Malgun";src:local("Malgun Gothic Bold"),local("MalgunGothicBold");size-adjust:84.8%;font-weight:700;font-style:normal;}
+:global(html:lang(ko)) .page {font-family:"CodeDestinyHan","CodeDestinyBody","Pretendard","Apple SD Gothic Neo","Free List Body Malgun",var(--font-body);}
 .wrap {width:min(1080px,100%);margin:0 auto;padding:16px 16px 48px;box-sizing:border-box;}
 .wrap * {box-sizing:border-box;}
 .wrap a {color:inherit;text-decoration:none;}
@@ -26,7 +31,16 @@
 .notes p {margin:0 0 8px;color:var(--fp-muted);font-size:15px;word-break:keep-all;}
 .bottom {display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:24px;}
 .bottom a {min-height:44px;display:inline-flex;align-items:center;color:var(--fp-accent) !important;font-weight:600;text-decoration:underline !important;text-underline-offset:4px;}
+/* 행사 한정 배지·종료일·카드가 늦게 그려지며 아래를 밀지 않게 잡아 두는 빈 자리. 행사 중일 때만(main[data-promo-hold="on"]) 같은 크기를 차지한다.
+   높이는 320~1920px 에서 잰 값: 안내 문장은 400px 까지 3줄·그 위는 2줄, 종료일은 504px 까지 2줄, 카드는 설명 줄 수에 따라 126px·104px. */
+.hold {visibility:hidden;}
+.page:not([data-promo-hold="on"]) .hold {display:none;}
+.page[data-promo-hold="on"] .lead:has(.hold) {min-height:3.3em;}
+.catalog > .hold {min-height:126.05px;}
 @media(hover:hover) {.entry:hover {border-color:var(--fp-gold);}}
 @media(max-width:959px) {.catalog {grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:599px) {.catalog {grid-template-columns:1fr;}.poster {flex-basis:104px;}}
+@media(min-width:401px) and (max-width:599px),(min-width:800px) and (max-width:959px) {.catalog > .hold {min-height:104.35px;}}
+@media(max-width:504px) {.until.hold {min-height:3.3em;}}
+@media(max-width:400px) {.page[data-promo-hold="on"] .lead:has(.hold) {min-height:4.95em;}}
 @media(prefers-reduced-motion:reduce){.entry{transition:none;}}

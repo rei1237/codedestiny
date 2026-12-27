@@ -13,9 +13,9 @@ import { useGuidedT } from '../useGuidedT';
 import { useLocale } from '@/lib/i18n/useT';
 import { formatBirthTime, maskBirthTimeInput, normalizeBirthTime } from '@/lib/birthTimeInput';
 import {
-  BIRTH_CONFIRM, BIRTH_TIME_UNKNOWN, type BirthField, type BirthProfileSeed, type BirthStepsConfig, type DateParts, SIJIN,
+  BIRTH_CONFIRM, BIRTH_TIME_UNKNOWN, type BirthCalendar, type BirthField, type BirthProfileSeed, type BirthStepsConfig, type DateParts, SIJIN,
   birthAnswersFromSeed, birthDateText, dateFromParts, isBirthField, maskBirthDate, nextBirthStepAfterProfile, placeAnswer,
-  readBirthAnswers, sijinForValue, splitBirthDate,
+  readBirthAnswers, readDateAnswer, sijinForValue, splitBirthDate,
 } from './birth-steps';
 import styles from './guided-birth.module.css';
 
@@ -232,7 +232,12 @@ function DateStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
 
 /* ── 생년월일 한 칸: 숫자만 누르면 점이 들어간다(0000.00.00). 판정은 세 칸과 같은 dateFromParts(1900년 ~ 오늘). ── */
 function DateSingleStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirthOptions; t: T }) {
-  const answer = String(flow.state.answers.date || '');
+  const saved = readDateAnswer(flow.state.answers.date);
+  const answer = saved.date;
+  // 달력을 함께 받는 흐름: 날짜가 완성되기 전에 고른 달력도 잃지 않게 화면 상태로 들고, 답은 [날짜, 달력] 한 벌로 남긴다.
+  const [calendar, setCalendar] = useState<BirthCalendar>(saved.calendar || 'solar');
+  const commit = (date: string, nextCalendar: BirthCalendar) =>
+    flow.controller.setAnswer(options.calendarWithDate && date ? [date, nextCalendar] : date);
   const [text, setText] = useState(() => birthDateText(answer));
   const inputId = `${options.idPrefix}-date`;
   const errorId = `${options.idPrefix}-date-error`;
@@ -249,11 +254,22 @@ function DateSingleStep({ flow, options, t }: { flow: GuidedFlow; options: Guide
       autoComplete="bday" enterKeyHint="next" maxLength={20} placeholder={t('birth.dateSinglePlaceholder')}
       data-valid={verdict.value ? 'true' : undefined}
       aria-invalid={verdict.invalid || undefined} aria-describedby={verdict.invalid ? errorId : hintId} value={text}
-      onChange={(event) => { const masked = maskBirthDate(event.target.value); setText(masked.text); flow.controller.setAnswer(dateFromParts(masked.parts).value); }}
+      onChange={(event) => { const masked = maskBirthDate(event.target.value); setText(masked.text); commit(dateFromParts(masked.parts).value, calendar); }}
       onKeyDown={advanceOnEnter(flow)} />
     {verdict.invalid
       ? <p className={styles.error} id={errorId} role="alert">{t('birth.dateInvalid')}</p>
       : <p className={styles.hint} id={hintId}>{t('birth.dateSingleHint')}</p>}
+    {options.calendarWithDate ? <>
+      <div className={styles.calendarGroup} role="group" aria-label={t('birth.row.calendar')} aria-describedby={calendar === 'leap' ? `${inputId}-leap` : undefined}>
+        {(['solar', 'lunar', 'leap'] as const).map((value) => (
+          <button key={value} type="button" className={styles.calendarOption} aria-pressed={calendar === value}
+            onClick={() => { setCalendar(value); commit(verdict.value, value); }}>
+            {t(`birth.${value}`)}
+          </button>
+        ))}
+      </div>
+      {calendar === 'leap' ? <p className={styles.hint} id={`${inputId}-leap`}>{t('birth.leapHint')}</p> : null}
+    </> : null}
   </>;
 }
 
