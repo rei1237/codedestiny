@@ -51,6 +51,10 @@ const CARD_ART = {
   'baby-naming': [ART.brushBook, ART.beads, ART.starDisc, ART.envelope],
 };
 
+/** 결과 예시 화면(가상 프로필로 만든 결과 발췌, public/assets/result-samples/SOURCE.md). 맞는 그림이 있는 상품만. */
+const sample = (name) => art(`/assets/result-samples/${name}.jpg`, 1080, 1350);
+const SAMPLE_ART = { 'new-year-2027': sample('new-year'), 'love-now': sample('love-secret'), 'saju-reading': sample('yn-saju'), 'saju-question': sample('yn-saju') };
+
 /** 풀이 단계 그림: 진행자가 연이·영냥이·네오면 그 캐릭터, 아니면 불 켜진 등. */
 const READING_ART = { yeoni: ART.yeoniReading, yeongnyangi: ART.catReading, neo: ART.neo };
 /** 결과 단계 그림 예외(같은 그림이 카드에 이미 있는 상품). */
@@ -58,7 +62,7 @@ const RESULT_ART = { 'baby-naming': ART.notebook };
 
 export const FLOW_V2_BENEFIT_IDS = Object.freeze(Object.keys(CARD_ART));
 
-/** @param {{ id: string, narrator?: string | null }} item @returns {{ cards: BenefitCard[], steps: GuideStep[] }} */
+/** @param {{ id: string, narrator?: string | null }} item @returns {{ cards: BenefitCard[], steps: GuideStep[], sample: { art: GuideArt, altKey: string, captionKey: string } | null }} */
 export function benefitGuide(item) {
   const cards = (CARD_ART[item.id] || []).map((picture, index) => ({
     art: picture,
@@ -72,5 +76,7 @@ export function benefitGuide(item) {
     { id: 'result', art: RESULT_ART[item.id] || (item.narrator === 'yeongnyangi' ? ART.catBook : ART.brushBook), labelKey: label('result'), textKey: null },
   ];
   // 표에 없는 상품은 풀이 한 줄이 없으므로 입력·결과 두 단계만 보여 준다.
-  return { cards, steps: cards.length ? steps : steps.filter((step) => step.id !== 'reading') };
+  const picture = SAMPLE_ART[item.id];
+  const sampleShot = picture ? { art: picture, altKey: 'catalog.benefits.sample.alt', captionKey: 'catalog.benefits.sample.caption' } : null;
+  return { cards, steps: cards.length ? steps : steps.filter((step) => step.id !== 'reading'), sample: sampleShot };
 }

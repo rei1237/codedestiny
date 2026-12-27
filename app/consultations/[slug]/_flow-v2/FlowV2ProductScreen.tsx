@@ -388,6 +388,11 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
         <GuideArt art={card.art} className={styles.benefitArt}/>
         <p><strong>{t(card.titleKey)}</strong><span>{t(card.textKey)}</span></p>
       </li>)}</ul>
+      {benefits.sample && <figure className={styles.sampleShot} data-flow-v2-sample-shot>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={benefits.sample.art.src} alt={t(benefits.sample.altKey)} width={benefits.sample.art.w} height={benefits.sample.art.h} loading="lazy" decoding="async"/>
+        <figcaption>{t(benefits.sample.captionKey)}</figcaption>
+      </figure>}
     </section>}
     <section className={`${styles.card} ${styles.guideCard}`} aria-labelledby="flowv2-steps">
       <h2 id="flowv2-steps" className={styles.blockTitle}>{C.deliveryTitle}</h2>
