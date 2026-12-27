@@ -55,7 +55,7 @@ test('판매 순위가 3자리 미만이면 "운영진이 고른 상담", 순위
     assert.equal(section.querySelectorAll('.cd-pop5__tag').length, 0);
     assert.equal(section.querySelectorAll('.cd-pop5__link').length, 5);
     assert.doesNotMatch(section.textContent, /TOP5|구매 순위|\d위/);
-    assert.match(section.querySelector('.cd-pop5__period').textContent, /구매 표본이 적어요/);
+    assert.equal(section.querySelector('.cd-pop5__period').textContent, '운영진이 고른 추천 상담이에요.');
     section.querySelectorAll('a')[0].dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
     assert.equal(tracked[0][1].source, sources[0], '분석에는 원래 출처가 남는다');
   }

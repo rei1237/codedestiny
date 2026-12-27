@@ -16,8 +16,8 @@ export const STATIC_CANONICAL_ROUTES = [
   {
     canonical: "/saju/sibyl",
     aliases: [],
-    title: "무료 시빌라 사주 — 진로 적성과 운명 위험 계수",
-    description: "사주팔자의 기질과 계절 흐름을 바탕으로 진로 적성, 선택의 압력, 조심해야 할 운명 위험 계수를 차분히 살핍니다.",
+    title: "무료 시빌라 사주 — 한 해의 흐름과 준비",
+    description: "사주에 담긴 기질과 선택한 해의 흐름을 바탕으로 돈, 연애, 인간관계, 일에서 미리 준비할 것을 살핍니다.",
     source: "app",
     action: "openSibylModal",
   },

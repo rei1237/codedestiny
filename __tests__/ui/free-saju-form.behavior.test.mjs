@@ -67,7 +67,11 @@ async function mount(Component, url = 'http://localhost/saju/free/') {
     w, setValue,
     q: (sel) => w.document.querySelector(sel),
     byText: (text) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.includes(text)),
-    click: async (el) => { await act(async () => { el.click(); }); await flush(5); },
+    // 단계가 바뀐 직후의 '다음'·'확인'은 중복 클릭으로 보고 무시된다(CTA_GUARD_TIMING). 사람처럼 잠깐 뒤에 누른다.
+    click: async (el) => {
+      if (/^(다음|확인)/.test(el.textContent.trim())) await act(async () => { await new Promise((r) => setTimeout(r, 380)); });
+      await act(async () => { el.click(); }); await flush(5);
+    },
     text: () => w.document.body.textContent,
     close: async () => { await act(async () => root.unmount()); w.close(); },
   };
@@ -248,12 +252,12 @@ function description(control) {
   });
 }
 
-// ── 출생 입력 확대(GUIDED_BIRTH_INPUT_V2_ENABLED): 생년월일 한 칸(0000.00.00) → 달력 → 시각 → 태어난 장소(선택, 기록만) → 확인 ──
+// ── 출생 입력 확대(GUIDED_BIRTH_INPUT_V2_ENABLED): 생년월일 한 칸(0000.00.00) → 달력 → 시각 → 확인. 태어난 장소는 계산에 쓰지 않아 묻지 않는다(2026-12-27) ──
 {
   const FreeSajuV2 = await load('app/saju/free/FreeSajuGuided.tsx', { GUIDED_BIRTH_FREE_SAJU_ENABLED: true, GUIDED_BIRTH_INPUT_V2_ENABLED: true });
   const heading = (v) => v.q('[id^="gf-title-"]')?.textContent;
 
-  test('출생 입력 확대: 한 칸 날짜 자동 형식·1900~오늘 검증 → 장소 기록 → 확인 요약·브라우저 안내 → 엔진 입력은 장소 없이 같다', async () => {
+  test('출생 입력 확대: 한 칸 날짜 자동 형식·1900~오늘 검증 → 달력·시각 → 확인 요약·브라우저 안내, 장소는 묻지 않는다', async () => {
     const calls = []; const realFetch = globalThis.fetch;
     globalThis.fetch = (...args) => { calls.push(args); return Promise.reject(new Error('no network')); };
     const v = await mount(FreeSajuV2);
@@ -278,37 +282,58 @@ function description(control) {
     await v.click(v.byText('다음'));
     await v.click(v.byText('음력 윤달')); await v.click(v.byText('다음'));
     await v.click(v.byText('묘시')); await v.click(v.byText('다음'));
-    assert.match(description(v.q('input[name="birth-place"]')).textContent, /서울 기준/);
-    assert.equal(heading(v), '태어난 곳을 알려 주세요');
-    assert.ok(v.text().includes('4 / 6 단계'), '장소가 늘어 진행 표시는 6단계');
-    assert.ok(v.text().includes('서울 기준 시각으로 계산해요'), '장소가 계산을 바꾸지 않는다고 알린다');
-    await v.setValue(v.q('input[name="birth-place"]'), '대한민국 부산');
-    await v.click(v.byText('다음'));
-    assert.equal(heading(v), '입력한 정보가 맞나요?');
-    assert.ok(v.text().includes('대한민국 부산 (계산은 서울 기준)'));
+    assert.equal(heading(v), '입력한 정보가 맞나요?', '시각 다음은 바로 확인이다');
+    assert.equal(v.q('input[name="birth-place"]'), null);
+    assert.doesNotMatch(v.text(), /태어난 곳|서울 기준/);
     assert.ok(v.text().includes('입력한 정보는 브라우저에서만 계산돼요'));
     await v.click(v.byText('확인')); await flush();
     assert.equal(heading(v), '내 명식');
-    assert.deepEqual(globalThis.__inputs, [{ birthDate: '1990-05-15', birthTime: '06:30', calendarType: 'lunar', leapMonth: true }], '장소는 엔진에 가지 않는다');
+    assert.deepEqual(globalThis.__inputs, [{ birthDate: '1990-05-15', birthTime: '06:30', calendarType: 'lunar', leapMonth: true }], '고른 값이 그대로 엔진에 간다');
     assert.ok(v.text().includes('년주 庚午'));
     assert.deepEqual(calls.map(([u]) => String(u)).filter((u) => !u.startsWith('/i18n/')), [], '문구 사전 말고는 네트워크 호출(/api/geocode 등)이 없다');
     const events = JSON.stringify(globalThis.__events);
-    assert.ok(!events.includes('부산') && !events.includes('1990'), '측정에 출생 정보를 싣지 않는다');
+    assert.ok(!events.includes('1990'), '측정에 출생 정보를 싣지 않는다');
     globalThis.fetch = realFetch;
     await v.close();
   });
 
-  test('출생 입력 확대: 장소를 건너뛰면 서울 기준 표시, 엔진 입력·결과는 장소 단계 없는 W1 과 같다', async () => {
+  // 2026-12-27 재현: 달력을 고르고 '다음'을 500ms 뒤에 누르거나 두 번 누르면 시각 단계를 건너뛰었다.
+  test('출생 입력 확대: 달력 뒤 언제·몇 번을 눌러도 시각 단계에서 멈추고, 시각은 골라야 넘어간다', async () => {
+    const toCalendar = async () => {
+      const v = await mount(FreeSajuV2);
+      await v.click(v.byText('명식 보기 시작'));
+      await v.setValue(v.q('input[name="birth-date"]'), '19900515');
+      await v.click(v.byText('다음'));
+      await v.click(v.byText('양력'));
+      return v;
+    };
+    const press = (el) => act(async () => { el.click(); });
+    for (const delay of [100, 300, 500, 650, 900]) {
+      const v = await toCalendar();
+      await act(async () => { await new Promise((r) => setTimeout(r, delay)); });
+      assert.equal(heading(v), '어떤 달력 기준인가요?', `${delay}ms: 저절로 넘어가지 않는다`);
+      await press(v.byText('다음'));
+      assert.equal(heading(v), '태어난 시각을 아세요?', `${delay}ms`);
+      await v.close();
+    }
+    const v = await toCalendar();
+    await press(v.byText('다음')); await press(v.byText('다음'));
+    assert.equal(heading(v), '태어난 시각을 아세요?', '두 번 눌러도 한 단계만');
+    assert.equal(v.byText('다음').disabled, true, '고르지 않으면 못 넘어간다');
+    await v.click(v.byText('시간을 몰라요'));
+    assert.equal(heading(v), '입력한 정보가 맞나요?');
+    await v.close();
+  });
+
+  test('출생 입력 확대: 시간을 몰라도 엔진 입력·결과는 W1 과 같다', async () => {
     const v = await mount(FreeSajuV2);
     await v.click(v.byText('명식 보기 시작'));
     await v.setValue(v.q('input[name="birth-date"]'), '19900515');
     await v.click(v.byText('다음'));
     await v.click(v.byText('양력')); await v.click(v.byText('다음'));
     await v.click(v.byText('시간을 몰라요'));
-    assert.equal(heading(v), '태어난 곳을 알려 주세요');
-    await v.click(v.byText('잘 몰라요, 건너뛸게요'));
     assert.equal(heading(v), '입력한 정보가 맞나요?');
-    assert.ok(v.text().includes('서울 기준'));
+    assert.ok(v.text().includes('모름'));
     await v.click(v.byText('확인')); await flush();
     const inputsV2 = globalThis.__inputs;
     const resultV2 = v.text().slice(v.text().indexOf('년주'));
