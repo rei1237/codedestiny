@@ -65,6 +65,9 @@ test('신규 상품이 열리면 홈은 사주 티어를 결혼 비책 자리에
   const home = await shelf('home', { open });
   await home.mounted;
   assert.deepEqual(home.visible(), ['money-bowl', 'nine-charm', 'reunion-reading', 'saju-tier']);
+  for (const card of home.section.querySelectorAll('[data-qs-list] > li')) {
+    assert.equal(card.querySelector('a').getAttribute('href'), `/consultations/${card.dataset.qsId}/`);
+  }
   const garden = await shelf('garden', { open });
   await garden.mounted;
   assert.equal(garden.section.querySelector('[data-qs-filters]').hidden, false, '카드가 네 장보다 많으면 고민 버튼이 보인다');
@@ -108,11 +111,13 @@ test('카드를 누르면 상품과 화면 이름만 기록한다', async () => 
 
 test('카드 하나는 링크 하나이고 그림 크기와 상품 화면 주소가 있다', () => {
   const root = new JSDOM(renderQuestionShelf({ surface: 'garden', text })).window.document;
-  const cards = [...root.querySelectorAll('[data-qs-list] > li'), ...root.querySelector('template').content.children];
+  const questions = [...root.querySelector('template').content.children];
+  const cards = [...root.querySelectorAll('[data-qs-list] > li'), ...questions];
   for (const card of cards) {
     const id = card.dataset.qsId;
     assert.equal(card.querySelectorAll('a,button').length, 1, id);
-    assert.equal(card.querySelector('a').getAttribute('href'), `/consultations/${id}/`);
+    // 화면이 없는 배포에도 실리는 카드라 열리기 전에는 href 가 없어야 한다(CI verify-dist internal-404).
+    assert.equal(card.querySelector('a').getAttribute('href'), questions.includes(card) ? null : `/consultations/${id}/`);
     const image = card.querySelector('img');
     assert.ok(Number(image.getAttribute('width')) && Number(image.getAttribute('height')), id);
     assert.ok(fs.existsSync(`public${image.getAttribute('src').split('?')[0]}`), image.getAttribute('src'));

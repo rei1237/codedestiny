@@ -263,7 +263,7 @@ function handleStatus(request, env) {
 export async function handleConceptConsultRoutes(request, env = {}) {
   try {
     const path = getRoutePath(request, ROUTE_PREFIX);
-    if (/^\/status\/?$/.test(path)) return handleStatus(request, env);
+    if (/^\/status\/?$/.test(path)) return await handleStatus(request, env);
     const match = path.match(/^\/([a-z][a-z0-9-]{0,63})(\/followup|\/preview)?\/?$/);
     const product = match ? getConceptProduct(match[1]) : null;
     if (!product) return notFound();

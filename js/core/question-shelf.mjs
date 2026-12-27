@@ -2,7 +2,7 @@
 // 판매 상태를 모르거나 상품 화면이 이 배포에 없으면 기존 상담을 그대로 둔다.
 // 카드 원본은 lib/catalog/render-question-shelf.mjs. 이 파일은 정적 셸과 Next 가 함께 쓰므로 아무것도 import 하지 않는다.
 
-const CACHE_KEY = 'cd-question-shelf-v1';
+const CACHE_NAME = 'cd-question-shelf-v1';
 const CACHE_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 3000;
 const MIN_CARDS = 4;
@@ -34,6 +34,7 @@ export function mountQuestionShelf(section, view = globalThis.window) {
 
   const show = (open) => {
     const cards = questions.filter((card) => open.includes(card.dataset.qsId)).slice(0, limit);
+    for (const card of cards) card.querySelector('a').setAttribute('href', `/consultations/${card.dataset.qsId}/`);
     for (const card of existing) if (cards.length < MIN_CARDS) cards.push(card);
     list.replaceChildren(...cards);
     if (chips.length) {
@@ -106,7 +107,7 @@ async function readOpen(view, known) {
 
 function readCache(view) {
   try {
-    const { at, open } = JSON.parse(view.localStorage.getItem(CACHE_KEY)) || {};
+    const { at, open } = JSON.parse(view.localStorage.getItem(CACHE_NAME)) || {};
     return Date.now() - at < CACHE_MS && Array.isArray(open) ? open : [];
   } catch {
     return [];
@@ -115,7 +116,7 @@ function readCache(view) {
 
 function writeCache(view, open) {
   try {
-    if (open.length) view.localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), open }));
-    else view.localStorage.removeItem(CACHE_KEY);
+    if (open.length) view.localStorage.setItem(CACHE_NAME, JSON.stringify({ at: Date.now(), open }));
+    else view.localStorage.removeItem(CACHE_NAME);
   } catch { /* 저장소가 막힌 브라우저에서는 매번 새로 확인한다 */ }
 }
