@@ -14,7 +14,7 @@ try{
   await page.locator('.world-entry-yeongnyangi').click();for(const section of await page.locator('.world-disclosure>summary').all())await section.click();
   await page.getByRole('button',{name:title+' 상담',exact:false}).first().click();
   await page.locator('#yn-question').fill('새로운 직장에서 어떤 장점을 먼저 살려보면 좋을까요?');
-  await page.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+  await page.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
   if(domain==='astrology'){
    await page.getByRole('button',{name:'토스로 로그인하기'}).click();
    await page.getByRole('button',{name:'토스로 로그인하기'}).click();

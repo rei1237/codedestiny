@@ -10,7 +10,7 @@ export async function verifyGuidedProfile(origin,context){
   for(const section of await page.locator('.world-disclosure>summary').all())await section.click();
   await page.getByRole('button',{name:/서양 점성술 상담/}).first().click();
   await page.locator('#yn-question').fill('지금 준비할 일을 차근차근 알고 싶어요.');
-  await page.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+  await page.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
   await page.getByRole('button',{name:'토스로 로그인하기',exact:true}).click();
   await page.getByRole('button',{name:'토스로 로그인하기',exact:true}).click();
   await page.waitForURL(/yeongnyangi\/fortune/);

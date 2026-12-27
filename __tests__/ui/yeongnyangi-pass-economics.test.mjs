@@ -16,7 +16,8 @@ test('dedicated-pack scenarios include the reported server bill and each redeeme
  const proposal=result.dedicatedPackEvaluation;
  assert.equal(proposal.mode,'proposal_not_runtime');
  const pack=proposal.packs.find(pack=>pack.priceKRW===5000&&pack.consultations===7);
- assert.equal(pack.contributionBeforeFixedKRW,-11284.29);
+ // 2026-12-27: mackerel is costed on its real 7-chapter question book, not the 5-chapter menu manifest.
+ assert.equal(pack.contributionBeforeFixedKRW,-15800.34);
  assert.equal(pack.breakEvenMonthlyPacksWithoutSignup,null);
  const hundred=pack.monthlyScenarios.find(row=>row.monthlyPaidPacks===100&&row.signupRedemptions===0);
  assert.ok(hundred.operatingProfitScenarioKRW<0);
@@ -68,4 +69,14 @@ test('stress assumptions increase explicit costs without relabeling the result a
  }
  const allMackerel=stress.fishPackEvaluation.monthlyFiftyPackMixes.find(mix=>mix.name==='all_mackerel');
  assert.ok(allMackerel.scenarios[0].operatingProfitScenarioKRW<0);
+});
+
+// 2026-12-27: the cost cap reads the new-purchase question book, so the chapter counts match the sales contract.
+test('every product is capped on its real new-purchase question book with followups and tuna reviews',()=>{
+ const rows=Object.fromEntries(report().products.map(p=>[p.id,[p.kind,p.chapters,p.followupCalls,p.reviewCalls]]));
+ assert.deepEqual(rows.saju_mackerel,['question-book',7,0,0]);
+ assert.deepEqual(rows.tarot_flounder,['question-book',15,4,0]);
+ assert.deepEqual(rows.saju_tuna,['question-book',24,12,8]);
+ assert.deepEqual(rows.fusion_saju_ziwei,['question-book',35,10,0]);
+ assert.deepEqual(rows.fusion_all,['question-book',45,14,0]);
 });

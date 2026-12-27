@@ -41,7 +41,9 @@ const ROUTE_FALLBACK_COPY: Partial<Record<MindScanLocale, string>> = {
 function TarotRouteFallback() {
   return (
     <main className="min-h-dvh bg-[#080612] px-5 py-10 text-[#f5e8ff]" aria-busy="true">
-      <p className="mx-auto mt-28 max-w-sm text-center text-sm font-bold">
+      <h2 className="mx-auto mt-12 max-w-sm text-center text-xl font-bold">상대의 마음을 살피는 타로</h2>
+      <p className="mx-auto mt-4 max-w-sm break-keep text-sm leading-7">마지막 대화에서 실제로 들은 말과 내가 짐작한 마음을 나눠 보세요. 카드를 읽은 뒤 상대에게 직접 확인하고 싶은 질문을 하나 남겨 보세요.</p>
+      <p className="mx-auto mt-6 max-w-sm text-center text-sm font-bold">
         {ROUTE_FALLBACK_COPY[getCurrentMindScanLocale()] || ROUTE_FALLBACK_COPY.en}
       </p>
     </main>

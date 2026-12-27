@@ -13,6 +13,7 @@ import CutReader from '@/app/components/webtoon/CutReader';
 import TrustRecordLine from '@/app/components/conversion/TrustRecordLine';
 import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
 import type { ProductGuide } from './product-guide';
+import { benefitGuide } from './benefit-guide.mjs';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
 import { getCatalogItem, type CatalogDepth, type CatalogItem } from '@/lib/catalog/product-catalog';
@@ -53,6 +54,12 @@ function useCatalogT() {
   const locale = useLocale();
   const translate = useT('catalog');
   return useCallback((key: string | null) => (!key ? '' : locale === 'ko' ? lookup(koCatalog, key) : translate(key)), [locale, translate]);
+}
+
+/** 받는 것·진행 그림 한 칸. 뜻은 옆 글이 전하므로 장식(alt="")이고, 칸 비율이 고정이라 늦게 떠도 자리가 밀리지 않는다. */
+function GuideArt({ art, className }: { art: { src: string; w: number; h: number; fit?: string; pos?: string }; className: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <span className={className} data-fit={art.fit}><img src={art.src} alt="" width={art.w} height={art.h} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>;
 }
 
 const won = (amount: number) => `${amount.toLocaleString('ko-KR')}원`;
@@ -279,6 +286,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
   const themes = (exploreTopics as Record<string, string[]>)[item.id] || [];
   const depthLabel = depth === 'deep' && item.deep ? t(item.deep.labelKey) : C.baseLabel;
   const receipt = receiptOf(guide.facts);
+  const benefits = benefitGuide(item);
   const teaCup = needsTeaCup(item, depth);
   const cupId = teaCupId(draft.cupId);
   const blocked = teaCup && !cupId ? C.ctaNeedTeaCup : '';
@@ -373,17 +381,27 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       <p className={styles.groupLabel}>{C.sampleNote}</p>
     </section>}
 
-    <section className={styles.card} aria-labelledby="flowv2-delivery">
-      {guide.topics?.length ? <>
-        <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.receiveTitle}</h2>
-        <ol className={styles.outline}>{guide.topics.map(topic => <li key={topic}>{topic}</li>)}</ol>
-        <h3 className={styles.blockTitle}>{C.deliveryTitle}</h3>
-      </> : <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.deliveryTitle}</h2>}
-      <ul className={styles.summary}>
-        <li>{inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]}</li>
-        <li aria-live="polite"><span>{depthLabel} · {won(price)}{receipt && <small className={styles.receipt} data-flow-v2-receipt>{receipt}</small>}</span></li>
-        <li>{item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine}</li>
-      </ul>
+    {/* 받는 것은 그림 카드로, 진행은 입력 → 풀이 → 결과 세 그림으로 보여 준다. 그림·문구 키는 benefit-guide.mjs 한 곳에 있다. */}
+    {benefits.cards.length > 0 && <section className={`${styles.card} ${styles.guideCard}`} aria-labelledby="flowv2-delivery">
+      <h2 id="flowv2-delivery" className={styles.blockTitle}>{C.receiveTitle}</h2>
+      <ul className={styles.benefits}>{benefits.cards.map(card => <li key={card.titleKey} className={styles.benefit} data-flow-v2-benefit>
+        <GuideArt art={card.art} className={styles.benefitArt}/>
+        <p><strong>{t(card.titleKey)}</strong><span>{t(card.textKey)}</span></p>
+      </li>)}</ul>
+      {benefits.sample && <figure className={styles.sampleShot} data-flow-v2-sample-shot>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={benefits.sample.art.src} alt={t(benefits.sample.altKey)} width={benefits.sample.art.w} height={benefits.sample.art.h} loading="lazy" decoding="async"/>
+        <figcaption>{t(benefits.sample.captionKey)}</figcaption>
+      </figure>}
+    </section>}
+    <section className={`${styles.card} ${styles.guideCard}`} aria-labelledby="flowv2-steps">
+      <h2 id="flowv2-steps" className={styles.blockTitle}>{C.deliveryTitle}</h2>
+      <ol className={styles.steps}>{benefits.steps.map(step => <li key={step.id} className={styles.step} data-flow-v2-step={step.id}>
+        <GuideArt art={step.art} className={styles.stepArt}/>
+        <p><strong>{t(step.labelKey)}</strong><span>{step.id === 'input' ? inputAtDestination || C.inputsLineFor[item.id] || C.inputsLine[item.inputs]
+          : step.id === 'result' ? (item.narrator === 'yeongnyangi' ? C.recordsLineYeongnyangi : C.recordsLine) : t(step.textKey)}</span></p>
+      </li>)}</ol>
+      <p className={styles.stepFacts} aria-live="polite">{depthLabel} · {won(price)}{receipt && <small className={styles.receipt} data-flow-v2-receipt>{receipt}</small>}</p>
       {/* 이용권·월정석 풀이는 가격 줄 아래 접힌 한 줄로만 둔다(자동으로는 한 번, 웹에서만). */}
       <PassPaymentTutorial tone={item.narrator === 'yeongnyangi' ? 'night' : undefined}/>
     </section>

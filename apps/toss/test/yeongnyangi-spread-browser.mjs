@@ -10,7 +10,7 @@ async function home(){await p.goto(origin);await p.locator('.world-entry-yeongny
 try{
  await home();await p.getByRole('button',{name:'타로 상담',exact:false}).first().click();
  await p.locator('#yn-question').fill('지금 직장에서 어떤 장점을 먼저 살려보면 좋을까요?');
- await p.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+ await p.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
  await p.getByRole('button',{name:'토스로 로그인하기'}).click();await p.getByRole('button',{name:'토스로 로그인하기'}).click();
  await p.locator('[data-yn-checkout]').getByRole('button',{name:'카드 고르고 결제 확인하기'}).click();
  const pick=p.locator('section[aria-labelledby="tarot-pick-heading"]');await pick.waitFor();

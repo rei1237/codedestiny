@@ -405,13 +405,18 @@ function description(control) {
 }
 
 // ── 신살 요약(선택 필드, SAJU_SHINSAL_FACTS_V1 의 'free-saju'): 꺼지면 필드가 없고 결과 화면은 옛 그대로 ──
-async function loadModule(entry, rollout) {
+async function loadModule(entry, rollout, flags = {}) {
   const ROLLOUT_PATH = require('node:path').resolve('worker/lib/engine-rollout.js').replace(/\\/g, '/');
   const output = await build({
     entryPoints: [entry], bundle: true, write: false, format: 'cjs', platform: 'node',
     alias: { '@': process.cwd() }, logLevel: 'silent', loader: { '.json': 'json' },
     plugins: rollout === undefined ? [] : [{ name: 'rollout', setup(b) {
       b.onResolve({ filter: /engine-rollout\.js$/ }, (args) => (args.namespace === 'mock' ? undefined : { path: 'rollout', namespace: 'mock' }));
+      if (Object.keys(flags).length) b.onResolve({ filter: /guided-flow\/flags\.mjs$/ }, (args) => (args.namespace === 'flags' ? undefined : { path: 'flags', namespace: 'flags' }));
+      b.onLoad({ filter: /.*/, namespace: 'flags' }, () => ({
+        contents: `export * from '${FLAGS_PATH}';\n${Object.entries(flags).map(([k, v]) => `export const ${k} = ${JSON.stringify(v)};`).join('\n')}`,
+        loader: 'js', resolveDir: process.cwd(),
+      }));
       b.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({
         contents: `export * from '${ROLLOUT_PATH}';\nexport const ENGINE_ROLLOUT_FLAGS = ${JSON.stringify({ SAJU_SHINSAL_FACTS_V1: rollout })};`,
         loader: 'js', resolveDir: process.cwd(),
@@ -498,5 +503,92 @@ async function loadModule(entry, rollout) {
       assert.ok(on.text().includes('원국에서 신살 1가지를 찾았어요') && on.text().includes('천을귀인(일지)'));
       await on.close();
     }
+  });
+}
+
+// ── 신살 풀이(FREE_SAJU_SHINSAL_READING_ENABLED): 네오 검수 전이라 꺼 둔다. 켠 상태의 동작을 여기서 고정한다 ──
+{
+  const READING_FLAG = { FREE_SAJU_SHINSAL_READING_ENABLED: true };
+  const { FREE_SAJU_SHINSAL_READING_ENABLED } = await import('../../lib/guided-flow/flags.mjs');
+  const { readFreeSajuShinsal } = await loadModule('lib/free-saju/shinsal-reading.ts');
+  const { summarizeFreeSajuShinsal } = await loadModule('lib/free-saju/shinsal.ts');
+  const { computeFreeSaju } = await loadModule('lib/free-saju/engine.ts', 'free-saju', READING_FLAG);
+  const FreeSajuV2 = await load('app/saju/free/FreeSajuGuided.tsx', { GUIDED_BIRTH_FREE_SAJU_ENABLED: true, GUIDED_BIRTH_INPUT_V2_ENABLED: true });
+  const FIXTURE = { birthDate: '1990-05-15', birthTime: null, calendarType: 'solar', leapMonth: false };
+  const NAMES = ['학당귀인', '천덕귀인', '월덕귀인', '암록', '천의성', '괴강살', '천라지망', '현침살'];
+  const SAMPLES = [
+    { year: '庚午', month: '辛巳', day: '庚辰', hour: null },
+    { year: '壬申', month: '壬寅', day: '庚辰', hour: '丁亥' },
+    { year: '甲子', month: '丙子', day: '庚辰', hour: '戊寅' },
+    { year: '丙寅', month: '庚子', day: '甲午', hour: '辛未' },
+    { year: '癸酉', month: '乙卯', day: '丁丑', hour: '丙午' },
+  ];
+  const linesOf = (item) => [item.oneLiner, item.where, item.why, item.pillarMeaning, ...item.modifiers.map((m) => m.text), item.useIt, item.watchOut];
+
+  test('신살 풀이는 검수 전까지 꺼져 있고, 꺼지면 이름 목록만 붙는다', async () => {
+    assert.equal(FREE_SAJU_SHINSAL_READING_ENABLED, false, '네오 검수 완료를 사용자가 확인하기 전에는 켜지 않는다');
+    const off = await (await loadModule('lib/free-saju/engine.ts', 'free-saju')).computeFreeSaju(FIXTURE);
+    assert.equal('shinsalReading' in off, false);
+    const noRollout = await (await loadModule('lib/free-saju/engine.ts', '', READING_FLAG)).computeFreeSaju(FIXTURE);
+    assert.equal('shinsal' in noRollout || 'shinsalReading' in noRollout, false, '신살 자체가 꺼지면 풀이도 없다');
+  });
+
+  test('1990-05-15 시각 모름: 원국과 신살 8개가 그대로이고 일주의 괴강살이 대표다', async () => {
+    const on = await computeFreeSaju(FIXTURE);
+    assert.deepEqual([on.pillars.year, on.pillars.month, on.pillars.day, on.pillars.hour || null], ['庚午', '辛巳', '庚辰', null]);
+    assert.deepEqual(on.shinsalReading.items.map((i) => i.name).sort(), [...NAMES].sort());
+    assert.equal(on.shinsalReading.items[0].name, '괴강살');
+    assert.deepEqual([...on.shinsalReading.items[0].cells].sort(), ['day:branch', 'day:stem']);
+  });
+
+  test('풀이는 요약 목록과 같은 이름만 다루고, 여섯 답을 빠짐없이 단정 없는 말로 채운다', () => {
+    for (const pillars of SAMPLES) {
+      const readings = readFreeSajuShinsal(pillars);
+      assert.deepEqual(readings.items.map((i) => i.id).sort(), summarizeFreeSajuShinsal(pillars).map((i) => i.id).sort());
+      for (const item of readings.items) {
+        assert.ok(item.cells.length && item.modifiers.length, item.id);
+        for (const cell of item.cells) assert.ok(pillars[cell.split(':')[0]], `${item.id} ${cell}: 없는 기둥을 강조하지 않는다`);
+        for (const line of linesOf(item)) {
+          assert.ok(line && !/undefined|NaN|\(\)/.test(line), item.id);
+          assert.doesNotMatch(line, /반드시|무조건|확실히|사고|질병|병원|수술|사망|죽음|이혼|파산|재앙|불행|길신|흉신|수도 있/, item.id);
+        }
+      }
+      assert.equal(readings.twelve.year.length, pillars.hour ? 4 : 3); assert.equal(readings.twelve.day.length, pillars.hour ? 4 : 3);
+    }
+  });
+
+  test('같은 괴강살이라도 사주가 다르면 "내 사주에서는" 문장이 다르다', () => {
+    const mine = SAMPLES.slice(0, 3).map((p) => readFreeSajuShinsal(p).items.find((i) => i.name === '괴강살').modifiers.map((m) => m.text).join(' '));
+    assert.equal(new Set(mine).size, 3, mine.join('\n'));
+  });
+
+  test('화면: 대표는 펼쳐 있고, 나머지를 누르면 풀이가 열리며 원국표의 근거 글자가 바뀐다', async () => {
+    const v = await mount(FreeSajuV2);
+    globalThis.__reading = await computeFreeSaju(FIXTURE);
+    await v.click(v.byText('명식 보기 시작'));
+    await v.setValue(v.q('input[name="birth-date"]'), '19900515'); await v.click(v.byText('다음'));
+    await v.click(v.byText('시간을 몰라요')); await flush();
+    const hits = () => [...v.q('table').querySelectorAll('[data-hit]')].map((td) => td.textContent[0]);
+    assert.ok(v.text().includes('내 사주에 붙은 이름 8개'));
+    for (const name of NAMES) assert.ok(v.text().includes(name), name);
+    assert.equal(v.q('article h4').textContent, '괴강살');
+    assert.deepEqual([...v.q('article').querySelectorAll('dt')].map((dt) => dt.textContent), ['어디에 있나', '왜 붙었나', '내 사주에서는', '힘이 되게 쓰려면', '이럴 때 조심']);
+    assert.deepEqual(hits(), ['庚', '辰']);
+    assert.equal(v.text().split('태어난 시간을 알면 시주의 신살까지').length, 2, '시각 안내는 한 번만');
+    const button = v.byText('암록');
+    const panel = v.w.document.getElementById(button.getAttribute('aria-controls'));
+    assert.equal(button.getAttribute('aria-expanded'), 'false'); assert.equal(panel.hidden, true);
+    await v.click(button);
+    assert.equal(button.getAttribute('aria-expanded'), 'true'); assert.equal(panel.hidden, false);
+    assert.equal(panel.querySelectorAll('dt').length, 5);
+    const cells = globalThis.__reading.shinsalReading.items.find((i) => i.name === '암록').cells;
+    assert.equal(hits().length, cells.length);
+    assert.match(v.q('[class="marked"]').textContent, /암록의 근거/);
+    await v.click(button);
+    assert.deepEqual(hits(), ['庚', '辰'], '닫으면 대표로 돌아간다');
+    assert.equal(v.q('details').open, false, '12신살은 접어 둔다');
+    assert.ok(/년지\) 기준/.test(v.text()) && /일지\) 기준/.test(v.text()));
+    assert.doesNotMatch(v.text(), /길신|흉신/);
+    await v.close();
   });
 }
