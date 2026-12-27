@@ -126,6 +126,14 @@ describe("buildConceptChapterTask", () => {
     expect(task(0, ["me"])).not.toContain("[이 상담의 판정]");
   });
 
+  test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
+    const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-27" });
+    expect(task).toContain("오늘 날짜: 2026-12-27. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.\n\n[근거 묶음]");
+    const rules = buildConceptSystemPrompt({ product, masterName: "서한비" });
+    expect(rules).toContain("- 투자·매수·매도·대출을 권하는 말.");
+    expect(rules).toContain("값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.");
+  });
+
   test("unknown 과 lifeHistory 는 장과 무관하게 그대로 전한다", () => {
     const bundle = bundleOf(taskFor(0));
     expect(bundle.unknown).toEqual(["birthTime"]);

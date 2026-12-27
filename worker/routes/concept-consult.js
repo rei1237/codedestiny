@@ -141,7 +141,7 @@ export async function seedConceptConsult(product, original, { today = kstToday()
   const owner = question ? product.chapters.find((chapter) => chapter.id === product.questionOwner) : null;
   const tasks = product.chapters.map((chapter, index) => {
     const title = chapterTitle(chapter);
-    const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence });
+    const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence, today });
     return { id: chapter.id, title, titleKey: chapter.titleKey, evidence: [...chapter.evidence],
       minChars: budgets[index].minChars, targetChars: budgets[index].targetChars,
       prompt: owner ? appendQuestionFit(prompt, {

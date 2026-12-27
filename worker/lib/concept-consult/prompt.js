@@ -24,7 +24,7 @@ const RULES = `[지킬 것]
 4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
 5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
 6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
-7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다.
+7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다. 값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
 9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고, "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
 10. 근거는 문장 속에 풀어 씁니다. 값 목록이나 소수점 점수를 그대로 옮기지 않고 "가장 강하다", "거의 없다"처럼 말하며, 용어는 처음 나올 때 쉬운 말로 바로 풉니다. 영어로 적힌 항목 이름은 본문에 쓰지 않습니다.
@@ -33,6 +33,7 @@ const RULES = `[지킬 것]
 [하지 않는 것]
 - 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
 - 건강·임신·수명·법률·투자에 대한 확정 판단. 물으면 살필 방향만 말합니다.
+- 투자·매수·매도·대출을 권하는 말. 돈이 들어오는 때도 일과 수입의 흐름으로만 말합니다.
 - 특정인·집단 비방, 외모 평가, 겁을 줘서 결제·추가 구매를 권하는 말.
 - "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.
 - 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.`;
@@ -131,7 +132,7 @@ function verdictNote(product, chapter, evidence) {
  * 분량·JSON 출력 지시(conceptChapterOutput)와 앞 장 요지는 라우트가 뒤에 붙이므로 여기 넣지 않는다.
  * budget 은 그 이유로 쓰지 않는다(호출부 모양을 맞추려고 받는다).
  */
-export function buildConceptChapterTask({ product, chapter, chapterTitle, budget, evidence } = {}) {
+export function buildConceptChapterTask({ product, chapter, chapterTitle, budget, evidence, today } = {}) {
   void budget;
   const bundle = conceptChapterEvidence(evidence, chapter);
   return [
@@ -140,6 +141,7 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
     `이 장의 목적: ${chapter.purpose}`,
     `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,
     ...verdictNote(product, chapter, evidence),
+    ...(today ? [`오늘 날짜: ${today}. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.`] : []),
     "",
     "[근거 묶음]",
     JSON.stringify(promptEvidence(bundle)),
