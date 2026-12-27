@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FREE_LIST_PAGE_ENABLED } from "../../lib/guided-flow/flags.mjs";
 import { buildSeoMetadata } from "../../lib/seo";
 import { buildBreadcrumbJsonLd, buildCollectionPageJsonLd } from "../../lib/structured-data";
 import { publicSeoPages } from "../../lib/seo/siteSeo";
@@ -67,6 +68,11 @@ export default function HighValueHubPage() {
           도움이 됩니다. 서로 다른 전통이 같은 말을 할 때는 그만큼 뚜렷한 흐름이고, 엇갈릴 때는 그 차이가
           곧 질문을 다시 정리해야 한다는 신호이기 때문입니다.
         </p>
+        {FREE_LIST_PAGE_ENABLED && (
+          <p data-cd-korean-only>
+            배운 내용을 직접 확인해 보고 싶다면 <Link href="/free/">무료 운세 목록</Link>에서 풀이 주제와 예상 소요 시간을 비교해 보세요.
+          </p>
+        )}
         <h2>{HIGH_VALUE_PAGE_COPY.ko.categoryHeading}</h2>
         <div className="cd-chip-wrap">
           {HIGH_VALUE_CATEGORIES.map((category) => (

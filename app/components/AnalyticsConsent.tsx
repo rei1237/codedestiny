@@ -126,7 +126,8 @@ export default function AnalyticsConsent() {
       <p>필수 쿠키는 로그인·결제에 쓰여요. 방문 통계용 Google Analytics 쿠키는 선택할 수 있어요.</p>
       <details className={styles.details}>
         <summary>쿠키 이용 안내</summary>
-        <p>유럽경제지역·영국·스위스에서는 동의한 경우에만 방문을 분석해요. 필수 쿠키만 선택해도 서비스를 이용할 수 있어요.</p>
+        <p>유럽경제지역·영국·스위스에서는 동의 후에만 분석 쿠키를 사용해요. 다른 지역에서는 기본으로 사용해요. 필수 쿠키만 선택해도 서비스를 이용할 수 있고, 쿠키 없이 방문 통계 신호가 Google에 전송될 수 있어요.</p>
+        <p>분석 쿠키 동의는 맞춤 광고 동의와 별개예요.</p>
         <a href="/privacy-policy/">개인정보 처리방침</a>
       </details>
       <div className={styles.actions}>
