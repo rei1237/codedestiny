@@ -9,6 +9,7 @@ import { createHttpError } from '../lib/http.js';
 
 import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
 import { scopeConnection } from '../lib/db-scope-connection.js';
+import { isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
 import { CHAT_FEATURE_KEY, CHAT_FEATURE_KEYS, isChatFeatureKey, chatCardClaim, chatPassClaim, chatPaymentRequestId } from './access-methods.js';
 export { YeongnyangiRequest };
 
@@ -75,7 +76,9 @@ export function canResumeAfterFix(row = {}) {
 const savedChapters=row=>Array.isArray(row.chapters)?row.chapters.length:Number(row.completedChapters || 0);
 // A family order held before its first chapter restores its pass instead, so it never gets a buyer hold retry.
 // Access method and the saved count are pinned by the caller, so the decision holds at write time.
-const holdRetryLeft=(row,ordinal)=>hasChapterDeliveryContract(row)&&grantCount(row.manualRecoveryGrants,ordinal)<MANUAL_CHAPTER_RECOVERY_LIMIT&&hasRequestAccess(row)&&!(requestAccessMethod(row)!=='DIRECT_KRW'&&!ordinal)&&
+// Yeoni's one question paid by card has no pass to restore, so it retries like a direct payment before any refund.
+const paidByCard=row=>requestAccessMethod(row)==='DIRECT_KRW'||(isChatOneQuestionKey(row.featureKey)&&row.accessMethod==='PER_USE'&&row.perUseSource==='payment');
+const holdRetryLeft=(row,ordinal)=>hasChapterDeliveryContract(row)&&grantCount(row.manualRecoveryGrants,ordinal)<MANUAL_CHAPTER_RECOVERY_LIMIT&&hasRequestAccess(row)&&!(!paidByCard(row)&&!ordinal)&&
   grantCount(row.hold?.userRetries,ordinal)<USER_HOLD_RETRY_LIMIT;
 // A hold from a spent budget (never a deterministic rejection or the ask limit) that its buyer may still retry.
 export function userCanRetryHold(row = {}) {

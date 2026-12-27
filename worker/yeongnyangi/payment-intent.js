@@ -7,7 +7,21 @@ import { resolveChargeAmountKRW } from '../lib/portone.js';
 import { toObjectId } from '../payments/db.js';
 import { paymentError } from '../payments/errors.js';
 import { fetchPortOnePayment } from '../lib/portone.js';
-import { deriveOrderId, generationKey } from '../payments/orders.js';
+import { deriveOrderId, generationKey, isRevivableClosedOrder, revivableClosedOrderFilter } from '../payments/orders.js';
+
+
+// The buyer closed the window, or the SDK never opened it: the PG holds no charge for this order id.
+// Reopening the same id is one PG payment, so it cannot bill twice. A close recorded from PG facts
+// stays closed; only failed/cancelled from the PG starts a new order.
+async function reopenUnpaidChatOrder(db,order) {
+  if(order.status==='pending')return true;
+  // createPayableOrder restores this one itself.
+  if(order.status==='failed'&&order.failureCode==='PG_PAYMENT_NOT_PAID')return true;
+  if(!isRevivableClosedOrder(order))return false;
+  return Boolean(await db.findOneAndUpdate(Payment,{merchantUid:order.merchantUid,userId:order.userId,...revivableClosedOrderFilter()},
+    {$set:{status:'pending',orderState:'PENDING',updatedAt:new Date()},$unset:{failureCode:'',failureMessage:'',failureStage:''}},
+    {returnDocument:'after'}));
+}
 
 // The PG lookup stays outside the database admission slot. Only an authoritative
 // terminal response permits a new payment attempt for the same consultation.
@@ -23,7 +37,8 @@ export async function reconcileFortuneCheckout({env,userId,requestId,product,wit
   catch(error) {
     // No PG request exists yet (e.g. SDK failed before opening). Reuse this ID;
     // never rotate on a timeout, authentication error or unknown lookup failure.
-    if(error.status===404 && error.code==='PAYMENT_NOT_FOUND' && order.status==='pending')return;
+    if(error.status===404 && error.code==='PAYMENT_NOT_FOUND'
+      && (order.status==='pending' || (chat && await withDb(db=>reopenUnpaidChatOrder(db,order)))))return;
     throw paymentError('PG_UNAVAILABLE','결제 상태를 확인하고 있어요. 다시 결제하지 말고 잠시 후 상태를 확인해 주세요.');
   }
   if(pg?.paymentId!==orderId)throw paymentError('PAYMENT_ID_MISMATCH','결제 정보가 주문과 일치하지 않습니다.');
@@ -31,6 +46,7 @@ export async function reconcileFortuneCheckout({env,userId,requestId,product,wit
     await confirmPaid(orderId,pg);
     throw paymentError('FORTUNE_ALREADY_PAID','이미 결제한 상담이에요. 결과 화면에서 이어가 주세요.',{fortuneRequestId:fortune._id});
   }
+  if(chat && pg.status==='ready' && await withDb(db=>reopenUnpaidChatOrder(db,order)))return;
   if(!['failed','cancelled'].includes(pg.status))
     throw paymentError('PG_PAYMENT_NOT_PAID','이전 결제 결과를 확인하고 있어요. 다시 결제하지 말고 잠시 후 결제 상태를 확인해 주세요.');
   // Only this authoritative PG terminal response releases the direct reservation.

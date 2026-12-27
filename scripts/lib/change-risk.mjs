@@ -165,6 +165,9 @@ const deepVerificationRules = [
   [/^app\/yeongnyangi\/_components\/Consultation\.tsx$/i, "영냥이 생선 단계 결제창"],
   [/^worker\/yeongnyangi\/payments\//i, "영냥이 상품 가격 카탈로그"],
   [/^app\/yeongnyangi\/page\.tsx$/i, "영냥이 랜딩 고등어 Offer"],
+  // 상담 하나에 결제 한 번을 지키는 축(2026-12-28): 재결제 전 결제사 확인, 결제 증빙 판정, 상담 상품 키 목록.
+  [/^worker\/yeongnyangi\/(payment-intent|access-methods|per-use-access|terminal-refund)\.js$/i, "상담 결제 의도·증빙·종결 환불"],
+  [/^lib\/fortune\/chat-products\.js$/i, "운세 채팅 상담 상품 키"],
   // 🔴 결제 후 전달 실패 환불 축(2026-11-26). 셋 다 level=high 였지만 deepRequired=false 라, 서술형 다시 시도·환불
   //    라우트 · 유료 LLM 전달 계약(서비스별 환불 경로·KNOWN_REFUND_GAPS 근거) · 실행 기록 정산만 고친 커밋은
   //    전체 회귀가 돌지 않았다. 환불이 틀려도 200 을 돌려주므로 preview 스모크가 못 잡는다.

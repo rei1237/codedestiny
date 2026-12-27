@@ -86,6 +86,43 @@ export function isPartialCancel({ requestedAmount, paidAmount, cancelResult }) {
   return Number.isInteger(requestedAmount) && requestedAmount > 0 && requestedAmount < Number(paidAmount || 0);
 }
 
+// 연이 한 질문: 운영자 환불을 시작하며 상담을 멈춘다. 토큰은 "운영자 환불이 건 멈춤"이라는 표시다.
+// 자동 환불 예약(terminal-refund.js)은 토큰을 지우므로, 아래 해제가 그 예약을 푸는 일은 없다.
+const REFUND_HOLD = "metadata.yeongnyangiRefundPending";
+const REFUND_HOLD_TOKEN = "metadata.operatorRefundHold";
+
+async function holdOneQuestionForRefund(env, payment) {
+  const token = crypto.randomUUID();
+  const held = await withMongoRetry(env, () => Payment.updateOne({
+    _id: payment._id,
+    $or: [{ [REFUND_HOLD]: { $ne: true } }, { [REFUND_HOLD_TOKEN]: { $exists: true } }],
+  }, { $set: { [REFUND_HOLD]: true, [REFUND_HOLD_TOKEN]: token } }));
+  return held?.modifiedCount === 1 ? token : "";
+}
+
+// 결제사가 분명히 거절했고(시간 초과·5xx 는 모호하다) 다시 물어도 전액 결제 상태일 때만 멈춤을 푼다.
+// 하나라도 확인하지 못하면 멈춘 채로 둔다 — 환불된 상담을 다시 여는 쪽이 더 나쁘다.
+function isDefiniteCancelRejection(error) {
+  if (String(error?.code || "").toUpperCase() === "PG_PROVIDER") return true;
+  const status = Number(error?.status || 0);
+  return status >= 400 && status < 500 && ![408, 425, 429].includes(status);
+}
+
+async function releaseRefusedOneQuestionRefund(env, payment, token) {
+  if (!token) return;
+  try {
+    const { fetchPortOnePayment } = await import("./portone.js");
+    const pg = await fetchPortOnePayment(env, payment.merchantUid || payment.impUid);
+    if (pg?.status !== "paid") return;
+    await withMongoRetry(env, () => Payment.updateOne(
+      { _id: payment._id, [REFUND_HOLD_TOKEN]: token },
+      { $unset: { [REFUND_HOLD]: "", [REFUND_HOLD_TOKEN]: "" } },
+    ));
+  } catch (error) {
+    logSwallowedPaymentError("operator_refund_hold_release", { paymentId: String(payment._id) })(error);
+  }
+}
+
 // 결제 유형별로 "무엇을 되돌려야 하는가"가 다르다. 되돌리지 못한 부분은 조용히 삼키지 않고
 // adminReviewRequired 로 표면화한다.
 function isSinglePurchase(payment) {
@@ -256,7 +293,9 @@ export async function refundPaymentAsOperator({
   let cancelResult = null;
   // A PG timeout is ambiguous. Suspend this consultation before requesting a
   // refund; only reconciliation/operator resolution may resume a suspended order.
-  if (String(payment.featureKey || "").startsWith("yeongnyangi-") || isChatOneQuestionKey(payment.featureKey)) {
+  const oneQuestion = isChatOneQuestionKey(payment.featureKey);
+  const refundHold = oneQuestion ? await holdOneQuestionForRefund(env, payment) : "";
+  if (String(payment.featureKey || "").startsWith("yeongnyangi-")) {
     await withMongoRetry(env, () => Payment.updateOne({_id:payment._id}, {
       $set:{"metadata.yeongnyangiRefundPending":true},
     }));
@@ -281,6 +320,7 @@ export async function refundPaymentAsOperator({
       },
       $inc: { confirmAttempts: 1 },
     }).catch(logSwallowedPaymentError("operator_refund_cancel_request_failed", { paymentId: String(payment._id) }));
+    if (isDefiniteCancelRejection(error)) await releaseRefusedOneQuestionRefund(env, payment, refundHold);
     return {
       ok: false,
       status: 502,
@@ -301,6 +341,7 @@ export async function refundPaymentAsOperator({
       },
       $inc: { confirmAttempts: 1 },
     }).catch(logSwallowedPaymentError("operator_refund_cancel_not_succeeded", { paymentId: String(payment._id) }));
+    if (extractPortOneCancelStatus(cancelResult) === "FAILED") await releaseRefusedOneQuestionRefund(env, payment, refundHold);
     return { ok: false, status: 502, code: "PORTONE_CANCEL_NOT_SUCCEEDED", message: "PortOne cancellation was not successful." };
   }
 

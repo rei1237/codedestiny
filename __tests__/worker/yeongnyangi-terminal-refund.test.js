@@ -7,6 +7,7 @@ import {canReserveDeliveryRefund,deliveryRefundPending} from '../../worker/yeong
 import {releaseOrderMoonstones} from '../../worker/payments/moonstone.js';
 import {User,MonthlyCreditLedger} from '../../worker/lib/models.js';
 import {findPerUseEvidence} from '../../worker/yeongnyangi/per-use-access.js';
+import {userCanRetryHold} from '../../worker/yeongnyangi/repository.js';
 const USER='507f1f77bcf86cd799439011',OTHER='507f1f77bcf86cd799439012',ID='a'.repeat(64),PAY='507f1f77bcf86cd799439019';
 const now=new Date('2026-10-05T00:00:00Z');
 function fixture(method='DIRECT_KRW') {
@@ -171,6 +172,26 @@ test('a saved draft or a remaining retry delivers the Yeoni question instead of 
   repository:{...final,userCanRetryHold:()=>true,resumeHeldByUser:async()=>{retried.row.state='PAID';return retried.row;}}})).toEqual([{outcome:'system_final_retry'}]);
  for(const f of [drafted,retried]){expect(deliveryRefundPending(f.row)).toBe(false);expect(f.payment.metadata.yeongnyangiRefundPending).toBeUndefined();}
  expect(cancel).not.toHaveBeenCalled();
+});
+// The buyer's card has no pass to restore, so even a reading without one saved chapter gets its last retry before the refund.
+const spentHold=(patch={})=>({chapters:[],completedChapters:0,generationCheckpoint:{},hold:{reason:'SYSTEM_RECOVERY_EXHAUSTED'},
+ snapshot:{deliveryContract:'chapter-delivery-20261004',manifest:[{},{},{}]},...patch});
+test('the real retry rule gives a card-paid question one last attempt and refunds it only after that',async()=>{
+ const f=yeoniFixture(spentHold()),cancel=jest.fn(async()=>({ok:true,orderState:'CANCELLED'}));
+ const repository={...final,userCanRetryHold,resumeHeldByUser:jest.fn(async()=>{f.row.hold.userRetries={0:1};return {...f.row,state:'PAID'};})};
+ const run=()=>settleDeliveryRefunds({},{db:f.db,repository,now:now.getTime(),refundCash:cancel});
+ expect(await run()).toEqual([{outcome:'system_final_retry'}]);expect(cancel).not.toHaveBeenCalled();
+ expect(await run()).toEqual([{outcome:'delivery_refunded'}]);
+ expect(repository.resumeHeldByUser).toHaveBeenCalledTimes(1);expect(cancel).toHaveBeenCalledTimes(1);
+});
+test.each([['a pass',{perUseSource:'point'}],['a graded chat question',{featureKey:'fortune-chat-question-mackerel'}],['a family pass',{accessMethod:'FAMILY',featureKey:'yeongnyangi-saju-mackerel'}]])(
+ '%s without a saved chapter still restores its own access instead of a hold retry',(_name,patch)=>{
+ expect(userCanRetryHold(yeoniFixture(spentHold(patch)).row)).toBe(false);
+});
+test('a delivery refund takes over the hold an operator refund left behind',async()=>{
+ const f=yeoniFixture({}, {metadata:{operatorRefundHold:'operator-token'}});
+ expect(deliveryRefundPending(await reserveDeliveryRefund(f.db,f.row,{now}))).toBe(true);
+ expect(f.payment.metadata).toEqual({yeongnyangiRefundPending:true});
 });
 test.each([['owner',{},{userId:OTHER}],['order',{},{requestId:'fc-'+'b'.repeat(64)}],['product',{},{featureKey:'fortune-chat-one-question-deep'}],
  ['partial cancel',{},{orderState:'PARTIAL_CANCELLED'}],['another refund',{},{refundLock:{at:now}}],['evidence',{perUseEvidenceId:'507f1f77bcf86cd799439018'},{}]])(

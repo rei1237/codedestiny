@@ -46,7 +46,9 @@ export async function reserveDeliveryRefund(db, row, { retryable=false, now=new 
         ...refundablePayment});
       if(!payment || payment.refundLock || payment.orderState==='PARTIAL_CANCELLED')return null;
       const locked=await tx.updateOne(Payment,{...funding,
-        status:payment.status,orderState:payment.orderState ?? null,refundLock:null},{$set:{'metadata.yeongnyangiRefundPending':true}});
+        status:payment.status,orderState:payment.orderState ?? null,refundLock:null},{$set:{'metadata.yeongnyangiRefundPending':true},
+        // Take over an operator hold, so refusing that refund cannot release this reservation.
+        $unset:{'metadata.operatorRefundHold':''}});
       if(!locked.modifiedCount&&!payment.metadata?.yeongnyangiRefundPending)throw new Error('REFUND_RESERVATION_CONFLICT');
     }
     const reserved=await tx.findOneAndUpdate(YeongnyangiRequest,{_id:id,userId:owner,state:'FORTUNE_FAILED',errorCode:current.errorCode,

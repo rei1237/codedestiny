@@ -16,13 +16,13 @@ const STAGING = { ...ENV, APP_ENV: 'staging', PAYMENT_TEST_AMOUNT_KRW: '1000' };
 const PLANS = [['core', 3000], ['flow', 5000], ['deep', 10000]];
 const keyOf = plan => 'fortune-chat-one-question-' + plan;
 
-let createPayableOrder, markOrderPaid, markOrderFailed, resolveProduct, reconcileFortuneCheckout, advanceFortunePaymentGeneration;
+let createPayableOrder, markOrderPaid, markOrderFailed, markOrderCancelled, resolveProduct, reconcileFortuneCheckout, advanceFortunePaymentGeneration;
 let handlePaymentsContext, YeongnyangiRequest, signAuthToken;
 beforeAll(async () => {
   const registry = await import('../../worker/lib/billing-feature-registry.js');
   jest.unstable_mockModule('../../worker/lib/billing-feature-registry.js', () => ({ ...registry,
     assertFeatureEnabled: (pricing, env) => String(pricing?.featureKey || '').startsWith('fortune-chat-one-question-') ? { ok: true } : registry.assertFeatureEnabled(pricing, env) }));
-  ({ createPayableOrder, markOrderPaid, markOrderFailed } = await import('../../worker/payments/orders.js'));
+  ({ createPayableOrder, markOrderPaid, markOrderFailed, markOrderCancelled } = await import('../../worker/payments/orders.js'));
   ({ resolveProduct } = await import('../../worker/payments/catalog.js'));
   ({ reconcileFortuneCheckout, advanceFortunePaymentGeneration } = await import('../../worker/yeongnyangi/payment-intent.js'));
   ({ handlePaymentsContext } = await import('../../worker/payments/index.js'));
@@ -140,12 +140,51 @@ describe('상담 하나에 주문 하나', () => {
 });
 
 describe('다시 결제하기 전에 결제사에 확인한다', () => {
-  test.each(['ready', 'pending', 'unknown'])('%s 이면 새 결제창을 열지 않는다', async status => {
+  test.each(['pending', 'unknown'])('%s 이면 새 결제창을 열지 않는다', async status => {
     const { db, orders, input, reconcile } = setup();
     const a = await createPayableOrder(db, input);
     await expect(reconcile(async () => ({ paymentId: a.merchantUid, status }))).rejects.toMatchObject({ code: 'PG_PAYMENT_NOT_PAID' });
     expect(orders()).toHaveLength(1);
     expect(orders()[0].status).toBe('pending');
+  });
+
+  // 결제창을 열었다가 그냥 닫은 상태다. 결제사가 같은 주문 번호를 아직 청구하지 않았으므로 그 번호로 다시 연다.
+  const NOT_FOUND = Object.assign(new Error('not found'), { status: 404, code: 'PAYMENT_NOT_FOUND' });
+  const untouched = { ready: async orderId => ({ paymentId: orderId, status: 'ready' }), 'not found': async () => { throw NOT_FOUND; } };
+  const closings = {
+    'still pending': async () => {},
+    'closed by the buyer': (db, orderId) => markOrderFailed(db, { orderId, failureCode: 'PAY_PROCESS_CANCELED', failureMessage: 'closed', failureStage: 'client_report' }),
+    'expired by the cron': (db, orderId) => markOrderCancelled(db, { orderId, reason: 'ORDER_EXPIRED' }),
+  };
+  test.each(Object.keys(untouched).flatMap(pg => Object.keys(closings).map(closing => [pg, closing])))('%s + %s: 같은 주문으로 다시 결제한다', async (pg, closing) => {
+    const { db, chat, orders, input, product } = setup();
+    const a = await createPayableOrder(db, input);
+    await closings[closing](db, a.merchantUid);
+    const again = await post(db, '/prepare', prepareBody(product), ENV, userId, { fetchPayment: async (_env, orderId) => untouched[pg](orderId) });
+    expect(again.status).toBe(201);
+    expect(again.payload.order.merchantUid).toBe(a.merchantUid);
+    expect(orders()).toHaveLength(1);
+    expect(orders()[0].status).toBe('pending');
+    expect(chat.paymentGeneration).toBe(0);
+  });
+
+  test.each(Object.keys(untouched))('결제사 사실로 닫힌 주문은 %s 로 다시 열지 않는다', async pg => {
+    const { db, orders, input, reconcile } = setup();
+    const a = await createPayableOrder(db, input);
+    await markOrderFailed(db, { orderId: a.merchantUid, failureCode: 'pg_webhook_failed', failureMessage: 'fixture', failureStage: 'webhook' });
+    await expect(reconcile(async (_env, orderId) => untouched[pg](orderId))).rejects.toMatchObject({ code: pg === 'ready' ? 'PG_PAYMENT_NOT_PAID' : 'PG_UNAVAILABLE' });
+    expect(orders()[0].status).toBe('failed');
+  });
+
+  test('이미 승인된 결제는 다시 눌러도 그 주문으로 확정하고 새 주문을 만들지 않는다', async () => {
+    const { db, orders, input, product } = setup();
+    const a = await createPayableOrder(db, input);
+    const again = await post(db, '/prepare', prepareBody(product), ENV, userId, {
+      fetchPayment: async () => ({ paymentId: a.merchantUid, status: 'paid', currency: 'KRW', amount: 3000, paid_at: Date.now() }) });
+    expect(again.status).toBe(409);
+    expect(again.payload.code).toBe('FORTUNE_ALREADY_PAID');
+    expect(orders()).toHaveLength(1);
+    expect(['paid', 'success', 'fulfilled']).toContain(orders()[0].status);
   });
 
   test.each(['failed', 'cancelled'])('%s 가 확인되면 새 주문 하나를 두 탭이 함께 쓴다', async status => {
@@ -163,7 +202,7 @@ describe('다시 결제하기 전에 결제사에 확인한다', () => {
   test('실패 웹훅이 먼저 와도 결제사 확인 뒤 새 주문으로 이어진다', async () => {
     const { db, orders, input, product } = setup();
     const a = await createPayableOrder(db, input);
-    await markOrderFailed(db, { orderId: a.merchantUid, code: 'pg_webhook_failed', message: 'fixture', stage: 'webhook' });
+    await markOrderFailed(db, { orderId: a.merchantUid, failureCode: 'pg_webhook_failed', failureMessage: 'fixture', failureStage: 'webhook' });
     const next = await post(db, '/prepare', prepareBody(product), ENV, userId, { fetchPayment: async () => ({ paymentId: a.merchantUid, status: 'failed' }) });
     expect(next.status).toBe(201);
     expect(next.payload.order.merchantUid).not.toBe(a.merchantUid);
