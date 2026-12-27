@@ -5,6 +5,7 @@
 // 생성이 멈추면 무료 재시도·환불 패널을 먼저 보여 주고, 이미 완성된 장은 그 아래에서 계속 읽게 한다.
 // 마지막 장 아래에 공유 한 줄 카드와 이어서 묻기를 둔다. 다시 열 때는 저장된 원본만 읽는다(결제·생성 없음).
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import type { PaidNarrativeHold } from "@/js/core/paid-narrative-retry.js";
 import PaidNarrativeRetryPanel from "@/app/components/PaidNarrativeRetryPanel";
 import ChapterNav, { type ChapterFontScale } from "@/app/components/ds/ChapterNav/ChapterNav";
@@ -222,7 +223,7 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
       {last && finished && result.followUpLimit > 0 ? <FollowUp api={api} t={t} resultId={result.resultId} /> : null}
       {last ? (
         <div className={styles.after}>
-          <p className={styles.archive}><a href="/records/">{t("concept.ui.archive")}</a></p>
+          <p className={styles.archive}><Link href="/records/">{t("concept.ui.archive")}</Link></p>
           {finished ? footer : null}
         </div>
       ) : null}
