@@ -10,9 +10,10 @@ import { callGeminiText } from "../gemini.js";
 import { normalizeNarrativeBody, completeNarrativeBody } from "../paid-narrative-candidate.js";
 import { countPaidReportBodyChars } from "../paid-report-quality.js";
 import { clampSyncLlmTimeoutMs } from "../sync-llm-timeout.js";
+import { isStagingLlmMockEnabled } from "../staging-llm-mock.js";
 import { json } from "../http.js";
 import { toAiLocale } from "../../../lib/i18n/ai-locale.js";
-import { buildConceptFollowupPrompt } from "./prompt.js";
+import { buildConceptFollowupPrompt, conceptPracticeText } from "./prompt.js";
 import { conceptQuestionSafety } from "./question-safety.js";
 
 const RESULT_ID_RE = /^[a-zA-Z0-9:_-]{8,120}$/;
@@ -56,7 +57,9 @@ async function generate(env, doc, question, { product, masterName, persona }) {
     taskType: "concept-consult-followup", locale: toAiLocale(state.locale), temperature: 0.4,
     maxOutputTokens: 6000, thinkingBudget: 0, timeoutMs: clampSyncLlmTimeoutMs(75000), maxProviderAttempts: 1, fallbackToWorkersAI: false,
   });
-  if (!ai?.ok || ai.isMock || /mock/i.test(`${ai.provider || ""} ${ai.model || ""}`) || ai.truncated || ai.finishReason === "MAX_TOKENS") throw Error("FOLLOWUP_GENERATION_FAILED");
+  const isMock = Boolean(ai?.isMock) || /mock/i.test(`${ai?.provider || ""} ${ai?.model || ""}`);
+  if (ai?.ok && isMock && isStagingLlmMockEnabled(env)) return conceptPracticeText(question);
+  if (!ai?.ok || isMock || ai.truncated || ai.finishReason === "MAX_TOKENS") throw Error("FOLLOWUP_GENERATION_FAILED");
   const answer = normalizeNarrativeBody(String(ai.text || ""));
   if (!completeNarrativeBody(answer) || countPaidReportBodyChars(answer) <= 0) throw Error("FOLLOWUP_ANSWER_INCOMPLETE");
   return answer;

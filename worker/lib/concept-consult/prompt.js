@@ -226,6 +226,9 @@ export function joinConceptParagraphs(text) {
   return JSON.stringify({ ...value, body });
 }
 
+/** 스테이징 연습용 응답 대신 쓰는 글. 연습용 응답은 장마다 문장이 같아 서술 엔진이 되풀이로 지우므로, 장 제목이나 질문을 넣어 서로 다르게 한다. */
+export const conceptPracticeText = (subject) => `「${String(subject ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}」에 들어갈 스테이징 연습용 글이며 실제 풀이가 아닙니다.`;
+
 /** 후속 질문 프롬프트. 공통 규칙·말투 뒤에 7절 후속 지시, 저장된 근거 묶음, 상담 요약을 붙인다. */
 export function buildConceptFollowupPrompt({ product, masterName, persona, evidence, summary, question } = {}) {
   const asked = String(question ?? "").replace(/\s+/g, " ").trim().slice(0, CONCEPT_FOLLOWUP_QUESTION_MAX);

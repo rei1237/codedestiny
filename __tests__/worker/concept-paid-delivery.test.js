@@ -119,9 +119,9 @@ const post = (payload, env = on(), id = 'test-saju') => route(new Request(`https
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
 }), env);
 // 요청당 한 장이므로 완료될 때까지 재POST 한다(클라이언트가 하는 일).
-async function drive() {
-  let response = await post(original());
-  for (let i = 0; i < 12 && response.status === 202; i += 1) response = await post({ resumeResultId: docs[0].executionKey });
+async function drive(env = on()) {
+  let response = await post(original(), env);
+  for (let i = 0; i < 12 && response.status === 202; i += 1) response = await post({ resumeResultId: docs[0].executionKey }, env);
   return response;
 }
 // 장마다 다른 문장으로 하한(800자)을 넘기고, 이 장의 근거 값 두 개(경금·경진)를 짚는다.
@@ -222,6 +222,20 @@ test('분량만 모자란 글에는 새 문단만 받아 잇고, 잘린 글은 �
   expect(first.body).toContain(chapterBody(1).split('\n\n')[0]);
   expect(prompts[3]).not.toMatch(/\[이미 쓴 본문\]|\[저장된 초안 보완\]/);
   expect(second.body.startsWith(chapterBody(4).split('\n\n')[0])).toBe(true);
+});
+
+test('연습용 글은 스테이징에서만 받는다', async () => {
+  const staging = { ...on(), APP_ENV: 'staging', STAGING_LLM_MOCK_ENABLED: 'true', WORKERS_AI_ENABLED: 'false' };
+  provider.mockImplementation(async () => ({ ok: true, isMock: true, provider: 'staging-mock', model: 'staging-llm-mock', text: JSON.stringify({ label: '연습용 응답에는 body 가 없다' }) }));
+  expect((await drive(staging)).status).toBe(200);
+  const parts = Object.values(docs[0].metadata.paidNarrative.parts);
+  expect(parts).toHaveLength(PRODUCT.chapters.length);
+  expect(new Set(parts).size).toBe(parts.length);
+  for (const body of parts) expect(body).toContain('실제 풀이가 아닙니다.');
+  // 운영에서는 같은 스위치가 복사돼 있어도 연습용 글을 본문으로 쓰지 않는다.
+  docs = [];
+  await drive({ ...staging, APP_ENV: 'production' });
+  expect(Object.values(docs[0].metadata.paidNarrative.parts || {}).filter(Boolean)).toHaveLength(0);
 });
 
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {

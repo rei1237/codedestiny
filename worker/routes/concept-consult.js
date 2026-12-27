@@ -11,6 +11,7 @@ import { runPaidNarrativeDelivery } from "../lib/paid-narrative-delivery.js";
 import { hasPaidNarrativeIntent } from "../lib/paid-narrative-intent.js";
 import { narrativePriorDigest, parseNarrativeResponse, stripNarrativeHeadings } from "../lib/paid-narrative-candidate.js";
 import { clampSyncLlmTimeoutMs } from "../lib/sync-llm-timeout.js";
+import { isStagingLlmMockEnabled } from "../lib/staging-llm-mock.js";
 import { buildConceptEvidence, buildConceptPreviewFacts } from "../lib/concept-consult/evidence/index.js";
 import { normalizeEgyptDraw } from "../lib/concept-consult/evidence/egypt.js";
 import { CHARM_TAIL_RULE, charmTailRule } from "../lib/concept-consult/rules/charm-tail.js";
@@ -33,7 +34,7 @@ import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
 import {
   buildConceptChapterTask, buildConceptSystemPrompt, conceptChapterOutput, conceptExtendPrompt, conceptExtraCount, conceptParagraphCount,
-  conceptRepairNote, conceptResponseSchema, extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
+  conceptPracticeText, conceptRepairNote, conceptResponseSchema, extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
 } from "../lib/concept-consult/prompt.js";
 import { countPaidReportBodyChars } from "../lib/paid-report-quality.js";
 import { checkConceptChapter, repairBudget } from "../lib/concept-consult/quality.js";
@@ -72,7 +73,7 @@ export const CONCEPT_RULES = Object.freeze({
 // 직접 적는 고민은 넉넉히 받아 두고, 근거 추출기가 상품 한도로 다시 자른다.
 const QUESTION_INPUT_MAX = 1000;
 const clean = (value) => String(value || "").trim();
-const providerIsLive = (ai) => Boolean(ai?.ok) && !ai.isMock && !/mock/i.test(`${ai.provider || ""} ${ai.model || ""}`);
+const isMockAi = (ai) => Boolean(ai?.isMock) || /mock/i.test(`${ai?.provider || ""} ${ai?.model || ""}`);
 const kstToday = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
 
 // 명식 입력. 태어난 시간은 기본으로 몰라도 진행한다. who 는 오류 문구 앞에 붙는 사람 이름이다(상대 입력일 때 "상대").
@@ -174,7 +175,9 @@ async function generateChapter(env, task, state, draft) {
     thinkingBudget: 0, timeoutMs: PROVIDER_TIMEOUT_MS, fallbackToWorkersAI: false,
     responseMimeType: "application/json", responseSchema: conceptResponseSchema(count),
   });
-  if (!providerIsLive(ai)) return null;
+  // 연습용 응답은 스테이징에서만 연습용 글로 바꿔 받는다. 그래야 스테이징 결제가 결과 화면까지 이어진다.
+  if (ai?.ok && isMockAi(ai) && isStagingLlmMockEnabled(env)) return { body: conceptPracticeText(task.title), cut: false };
+  if (!ai?.ok || isMockAi(ai)) return null;
   const parsed = parseNarrativeResponse(joinConceptParagraphs(ai.text), state.evidenceHash);
   const body = parsed?.body || (/^\s*[\[{]/.test(ai.text || "") ? "" : clean(ai.text));
   if (!body) return null;
