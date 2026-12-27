@@ -54,11 +54,14 @@ function hashText(text: string) {
   return hash >>> 0;
 }
 
+/** 한때 빠졌던 파일이라 엣지에 404 가 7일간 남는다. 새 캐시 키로 피한다. */
+const IDOL_ART_REV = "20261226";
+
 /** 포토카드 기본 아트: 같은 최애는 늘 같은 실루엣. */
 export function idolSoloSrc(partnerId: string, groupId?: string | null) {
   const hash = hashText(partnerId);
   const tone = (groupId && GROUP_SILHOUETTE[groupId]) || (hash % 2 ? "f" : "m");
-  return `${STAGE_BASE}/idol-${tone}${((hash >>> 3) % 2) + 1}.webp`;
+  return `${STAGE_BASE}/idol-${tone}${((hash >>> 3) % 2) + 1}.webp?v=${IDOL_ART_REV}`;
 }
 
 export function stickerSrc(index: number) {

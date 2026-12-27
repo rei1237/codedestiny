@@ -35,7 +35,7 @@ for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de'
   };
   try {
     win.eval(runtime);
-    assert.equal(win.document.querySelectorAll('#cdHomeFunnel #flowV2Home a.gk-card').length, 12, 'FLOW_V2 grid ships in the home funnel');
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel #flowV2HomeGrid a.gk-card').length, 12, 'FLOW_V2 grid ships in the home funnel');
     win.eval(gridRuntime);
     await win.cdApplyNativeTranslations(locale);
     await new Promise(resolve => win.setTimeout(resolve, 150));

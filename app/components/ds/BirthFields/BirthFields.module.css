@@ -10,13 +10,16 @@
 }
 .field { display: grid; gap: var(--cd-space-2); min-width: 0; }
 .group { display: grid; gap: var(--cd-space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
-.label {
+/* 전역 label 규칙의 44px 높이를 지우고, 격자 간격을 받지 못하는 legend 는 여백으로 맞춘다. */
+.stack .label {
+  min-height: 0;
   padding: 0;
   color: var(--cd-text);
   font-size: var(--cd-fs-sm);
   font-weight: var(--cd-fw-bold);
   line-height: var(--cd-lh-tight);
 }
+.stack legend.label { margin-bottom: var(--cd-space-2); }
 .control {
   box-sizing: border-box;
   width: 100%;
@@ -77,6 +80,7 @@
   font-family: var(--font-body);
 }
 .summaryText { flex: 1 1 12rem; min-width: 0; margin: 0; font-size: var(--cd-fs-body); line-height: var(--cd-lh-ui); word-break: keep-all; }
+.summaryActions { display: flex; flex-wrap: wrap; gap: var(--cd-space-2); }
 .skeleton { display: grid; gap: var(--cd-space-4); }
 .skeleton span { display: block; height: var(--cd-btn-h); border-radius: var(--cd-r-control); background: var(--cd-skeleton-base); }
 @media (prefers-reduced-motion: no-preference) {

@@ -11,8 +11,8 @@ export type PaywallPreviewProps = {
   facts: PaywallFact[];
   /** 잠긴 장의 제목만 받는다. 본문은 받지도 그리지도 않는다. */
   lockedChapters: string[];
-  /** 결제·이용권 버튼. 화면의 주 행동 하나. */
-  cta: ReactNode;
+  /** 결제·이용권 버튼. 화면 아래에 고정 버튼이 따로 있으면 넘기지 않는다. */
+  cta?: ReactNode;
 };
 
 /** 맛보기 사실 + 잠긴 장 목록 + 버튼. 잠긴 본문은 DOM 에 없고, blur 로 가리지 않는다. */
@@ -21,14 +21,16 @@ export default function PaywallPreview({ facts, lockedChapters, cta }: PaywallPr
   const lockedLabel = pick("ds.paywallPreview.locked", "잠김");
   return (
     <section className={styles.root}>
-      <ul className={styles.facts}>
-        {facts.map((fact) => (
-          <li key={fact.title} className={styles.fact}>
-            <strong className={styles.factTitle}>{fact.title}</strong>
-            <span className={styles.factLine}>{fact.line}</span>
-          </li>
-        ))}
-      </ul>
+      {facts.length ? (
+        <ul className={styles.facts}>
+          {facts.map((fact) => (
+            <li key={fact.title} className={styles.fact}>
+              <strong className={styles.factTitle}>{fact.title}</strong>
+              <span className={styles.factLine}>{fact.line}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {lockedChapters.length ? (
         <ol className={styles.locked}>
           {lockedChapters.map((title, index) => (
@@ -42,7 +44,7 @@ export default function PaywallPreview({ facts, lockedChapters, cta }: PaywallPr
           ))}
         </ol>
       ) : null}
-      <div className={styles.cta}>{cta}</div>
+      {cta ? <div className={styles.cta}>{cta}</div> : null}
     </section>
   );
 }

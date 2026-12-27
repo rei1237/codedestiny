@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { buildZiweiEvidence, loadZiweiChart, CONCEPT_ZIWEI_FIELDS } from '../../worker/lib/concept-consult/evidence/ziwei.js';
+import { buildZiweiEvidence, loadZiweiChart, CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_PEOPLE_FIELDS, ZIWEI_PEOPLE_TARGETS } from '../../worker/lib/concept-consult/evidence/ziwei.js';
 
 // 컨셉 상담 자미두수 근거(부부궁·재백궁). 명반은 엔진이 준 모양 그대로의 작은 표본을 쓴다.
 const palace = (name, branchIndex, earthlyBranch, patch = {}) => ({ name, branchIndex, earthlyBranch, stem: '정', mainStars: [], assistantStars: [], maleficStars: [], transformations: [], selfTransformations: [], brightness: {}, ...patch });
@@ -56,6 +56,15 @@ test('명반은 기존 어댑터로 부르고, 시간이 없으면 부르지 않
   expect(await loadZiweiChart({ ...INPUT, birthTime: '', hasBirthTime: false }, { calculator })).toBeNull();
   await expect(loadZiweiChart({ ...INPUT, targetDate: undefined }, { calculator })).rejects.toMatchObject({ code: 'CONCEPT_EVIDENCE_INVALID' });
   expect(calls).toHaveLength(1);
+});
+
+test('사람 자리는 교우궁(엔진 이름 노복궁)과 천이궁을 같은 방식으로 내고, 기존 두 궁의 근거는 바뀌지 않는다', async () => {
+  const real = await loadZiweiChart(INPUT);
+  const people = buildZiweiEvidence({ chart: real, timeKnown: true, targets: ZIWEI_PEOPLE_TARGETS });
+  expect(people.facts.map((item) => item.id).sort()).toEqual([...CONCEPT_ZIWEI_PEOPLE_FIELDS].sort());
+  expect(fact(people, 'ziweiFriendsPalace').label).toContain('교우궁');
+  expect(JSON.stringify(people.facts.map(({ label, value, plain }) => [label, value, plain]))).not.toContain('노복궁');
+  expect(buildZiweiEvidence({ chart: real, timeKnown: false, targets: ZIWEI_PEOPLE_TARGETS })).toEqual({ facts: [], timing: [], unknown: ['birthTime'] });
 });
 
 test('실제 엔진의 명반에서도 네 근거가 나온다', async () => {

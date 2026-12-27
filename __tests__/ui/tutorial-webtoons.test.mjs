@@ -153,3 +153,13 @@ test('이용권과 결제 안내는 용어집 풀이·해제 순서와 같고 �
     assert.doesNotMatch(text, /코인/, `${key}: 코인`);
   }
 });
+
+test('Neo reading cut is a full 3:2 scene shared by both tutorials, without cropping', () => {
+  const expected = { src: '/images/first-visit/neo-reading-720.webp', width: 720, height: 480 };
+  const flow = resolveTutorial('consultation-flow', 'neo');
+  assert.deepEqual(flow.cuts.find((cut) => cut.id === 'c3').art, expected);
+  assert.deepEqual(resolveTutorial('result-reading', 'neo').cuts.find((cut) => cut.id === 'c2').art, expected);
+  assert.equal(flow.cuts[0].art.width, expected.width);
+  assert.equal(flow.cuts[0].art.height, expected.height);
+  assert.ok(exists('public/images/records/neo-reading-320.webp'), 'records portrait remains available');
+});

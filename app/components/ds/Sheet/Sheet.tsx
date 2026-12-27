@@ -27,7 +27,7 @@ type HostTheme = { theme?: string; master?: string };
  * document.body 로 portal 하므로, 제자리의 data-cd-theme·data-cd-master 를 읽어 시트에 다시 붙인다.
  */
 export default function Sheet({ open, onClose, title, size = "md", dismissible = true, children }: SheetProps) {
-  const pick = useTPick(undefined, "ko");
+  const pick = useTPick("ds", "ko");
   const closeLabel = pick("ds.sheet.close", "닫기") || "닫기";
   const titleId = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);

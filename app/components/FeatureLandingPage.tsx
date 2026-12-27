@@ -107,7 +107,7 @@ const SLUG_CFG: Record<string, SlugCfg> = {
   "/tarot/mingri":      { icon:"🎴", badge:"전문 타로",       tag:"78장 유니버설 덱 전문가 리딩", particles:["🎴","✦","⭐","🔮","💫"] },
   "/tarot/love":        { icon:"💕", badge:"LOVE TAROT",     tag:"6카드 연애 관계 스프레드",  particles:["💕","🌹","✦","💌","🌸"] },
   "/saju":        { icon:"🌸", badge:"SAJU",           tag:"사주팔자 만세력 기본 해석",  particles:["🌸","☯","✦","⭐","🌟"] },
-  "/saju/sibyl":        { icon:"⚡", badge:"SIBYL SYSTEM",   tag:"사주 기반 진로 적성 × 운명 위험 계수", particles:["⚡","☯","📊","⭐","🌟"] },
+  "/saju/sibyl":        { icon:"⚡", badge:"SIBYL SYSTEM",   tag:"사주로 미리 살피는 한 해의 흐름과 준비", particles:["⚡","☯","📊","⭐","🌟"] },
   "/saju/love-secret":  { icon:"💕", badge:"LOVE SECRET",   tag:"사주 기반 연애 전략 · 이상형 분석", particles:["💕","🌹","☯","✦","🌸"] },
   "/saju/love-simulation": { icon:"💕", badge:"LOVE CODE",  tag:"사주 연애 시뮬레이션",            particles:["💕","🎲","☯","🌸","✦"] },
   "/ziwei/chart":       { icon:"☸",  badge:"ZIWEI",          tag:"12궁·사화·대한 심화 상담", particles:["☸","✦","⭐","🌙","🌟"] },

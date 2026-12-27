@@ -130,12 +130,50 @@ export interface ChemiCopyPoint {
   evidenceKo: string;
 }
 
+export type ChemiReadingTone = "harmony" | "friction" | "neutral";
+
+export interface ChemiReadingStep {
+  key: "dayStem" | "dayBranch" | "zodiac" | "element" | "tenGod";
+  label: string;
+  /** 이 단계에서 무엇을 보는지(궁합 보는 방식). */
+  method: string;
+  pair: { me: string; partner: string } | null;
+  mark: { tone: ChemiReadingTone; label: string } | null;
+  relationKo: string;
+  headline: string;
+  text: string;
+  evidenceKo: string;
+}
+
+export interface ChemiReadingRole {
+  label: string;
+  who: string;
+  text: string;
+  evidenceKo: string;
+}
+
+/** 사주로 보는 궁합 5단계 풀이 + 상상 역할표. chemi-copy-2.1.0 부터 있다. */
+export interface ChemiReading {
+  label: string;
+  summary: {
+    headline: string;
+    text: string;
+    tally: Record<ChemiReadingTone, number>;
+    best: string | null;
+    watch: string | null;
+  };
+  steps: ChemiReadingStep[];
+  roles: { label: string; items: ChemiReadingRole[] };
+}
+
 export interface ChemiCopy {
   copyVersion: string;
   title: string;
   shortTitle: string;
   oneLiner: string;
   points: ChemiCopyPoint[];
+  /** 옛 저장 기록(chemi-copy-2.0.0 이하)에는 없다. */
+  reading?: ChemiReading;
   scenario: { label: string; setting: string; text: string };
   caution: { label: string; text: string; evidenceKo: string };
   finish: { label: string; text: string };

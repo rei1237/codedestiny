@@ -21,7 +21,7 @@ export type ErrorStateProps = {
 
 /** 오류 안내: 무엇이 안 됐는지 + 다시 시도. 모양은 kind 와 무관하고 data-kind 로만 구분한다. */
 export default function ErrorState({ title, description, onRetry, retryLabel, refundNote, kind = "error" }: ErrorStateProps) {
-  const pick = useTPick();
+  const pick = useTPick("ds", "ko");
   return (
     <section className={styles.root} role="alert" data-kind={kind}>
       <svg className={styles.icon} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">

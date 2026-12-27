@@ -2,7 +2,7 @@
 // 단계 순서는 고정이다: 이름(선택) → 성별 → 생년월일 → 양력·음력·윤달 → 태어난 시각(몰라요) → 태어난 장소(선택) → 확인 요약.
 // 흐름마다 fields 로 필요한 단계만 고른다. 단계 id 는 기존 셸 흐름(A2·A3)의 id(date·calendar·time·gender·name)와 같다.
 // 답 형식: name 문자열, gender 'female'|'male'|'unknown', date 'YYYY-MM-DD'(못 읽으면 ''), calendar 'solar'|'lunar'|'leap',
-// time 'HH:mm'(모르면 ''), place [입력 글자, 위도, 경도, 시간대, 확인된 이름](비우면 서울 경도 기준 = 지금 동작).
+// time 'HH:mm'(모르면 '', 시각이 필수인 흐름은 'unknown'), place [입력 글자, 위도, 경도, 시간대, 확인된 이름](비우면 서울 경도 기준 = 지금 동작).
 import type { GuidedStep } from "../useGuidedFlow";
 import { normalizeBirthDateInput } from "@/lib/birthDateInput";
 
@@ -19,7 +19,12 @@ export type BirthStepsConfig = {
   required?: Partial<Record<BirthField, boolean>>;
   /** 확인 요약 단계(기본 true). */
   confirm?: boolean;
+  /** false 면 선택 단계도 고른 뒤 저절로 넘어가지 않고 '다음'으로만 간다. */
+  autoAdvance?: boolean;
 };
+
+/** 시각이 필수인 흐름에서 '시간을 몰라요'를 고른 답. readBirthAnswers 는 이 값을 ''(모름)로 읽는다. */
+export const BIRTH_TIME_UNKNOWN = "unknown";
 
 const DEFAULT_REQUIRED: Record<BirthField, boolean> = {
   name: false, gender: true, date: true, calendar: true, time: false, place: false,
@@ -37,7 +42,12 @@ export function birthSteps(config: BirthStepsConfig): GuidedStep[] {
   for (const field of BIRTH_FIELDS) {
     if (!wanted.has(field)) continue;
     const required = config.required?.[field] ?? DEFAULT_REQUIRED[field];
-    steps.push({ id: field, kind: CHOICE_FIELDS.has(field) ? "choice" : "input", ...(required ? {} : { required: false }) });
+    const choice = CHOICE_FIELDS.has(field);
+    steps.push({
+      id: field, kind: choice ? "choice" : "input",
+      ...(required ? {} : { required: false }),
+      ...(choice && config.autoAdvance === false ? { autoAdvance: false } : {}),
+    });
   }
   if (config.confirm !== false) steps.push({ id: BIRTH_CONFIRM, kind: "input", required: false });
   return steps;

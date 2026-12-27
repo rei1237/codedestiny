@@ -26,6 +26,8 @@ const highStructurePatterns = [
   //    Critical checks 가 "tier=standard … 전체 테스트를 건너뜁니다" 를 찍고 통과했다.
   //    아래 두 사고(#940·#924)와 같은 계열이다: 목록에 없어서 조용히 안 돈다.
   /^__tests__\//i,
+  // Toss tests are executed by the critical lane, not the root Node test suite.
+  /^apps\/toss\/test\//i,
   /^worker\//i,
   /(^|\/)wrangler\.(toml|jsonc?)$/i, /(^|\/)\.env/i, /^\.github\/workflows\//i,
   /(^|\/)package-lock\.json$/i, /(^|\/)scripts\/deploy/i,
@@ -300,6 +302,7 @@ export function selfTest() {
     [".github/workflows/release.yml", "high"],
     // 테스트를 고쳤으면 테스트가 돌아야 한다. 이 두 줄이 없으면 규칙이 조용히 사라진다.
     ["__tests__/worker/per-use-proof-roundtrip.test.js", "high"],
+    ["apps/toss/test/native-result-entry.test.mjs", "high"],
     ["__tests__/ui/fusion-fortune.static.test.js", "high"],
 
     // ── 🔴 키워드 경계. 이 블록이 사라지면 2026-09-06 이전 상태로 조용히 되돌아간다.

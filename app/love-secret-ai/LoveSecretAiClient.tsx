@@ -1794,6 +1794,8 @@ function toNumber(value: unknown, fallback = 0) {
 function activeAttemptId() {
   const active = getActivePaidAttemptSession();
   if (!active || active.featureKey !== SERVICE_TYPE) return "";
+  // 끝난 시도(완료·실패)는 120분 동안 브라우저에 남는다. 새 상담에 지난 구매의 id 를 붙이지 않는다.
+  if (active.generationStatus === "completed" || active.generationStatus === "failed") return "";
   return active.attemptId;
 }
 
@@ -1994,6 +1996,9 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
   const pendingGenerationRef = useRef<{ payload: Record<string, unknown>; key: string; access: Record<string, unknown> } | null>(null);
   const [discoveryEpoch, setDiscoveryEpoch] = useState(0);
   const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
+  // 작성 중인 지난 상담이 있어도 새 상담을 따로 살 수 있어야 한다. 사용자가 새로 시작을 고르면 이어 쓰기 제안을 다시 걸지 않는다.
+  const [resumeOffer, setResumeOffer] = useState(false);
+  const freshStartRef = useRef(false);
   const captureDeliveryScope = usePaidDeliveryScope(() => {
     setResultUrl(""); setResultOpenMessage(""); setPhase("idle");
     pendingGenerationRef.current = null;
@@ -2013,7 +2018,8 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
         return;
       }
       setResultUrl(buildResultUrl({ sessionId: payload.sessionId }, paymentSurface));
-      if (["partial", "generating", "delivery_pending"].includes(payload.status || "")) {
+      if (!freshStartRef.current && ["partial", "generating", "delivery_pending"].includes(payload.status || "")) {
+        setResumeOffer(true);
         pendingGenerationRef.current = { payload: { resumeSessionId: payload.sessionId }, key: payload.requestId || payload.sessionId, access: {} };
       }
     }).catch(() => { if (alive && isCurrent() && !startLockRef.current && paymentSurface === "toss") { setResultUrl(""); setResultOpenMessage(""); } })
@@ -2118,13 +2124,23 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
     return STEPS[step].valid(form);
   }
 
+  function startFreshConsultation() {
+    if (busy || startLockRef.current) return;
+    freshStartRef.current = true;
+    pendingGenerationRef.current = null;
+    idempotencyKeyRef.current = createIdempotencyKey();
+    setResumeOffer(false);
+    setNotice(""); setError(""); setPhase("idle");
+  }
+
   function currentStepError() {
     return copy.errorMessages[STEPS[step].error(form)];
   }
 
   function openPendingResultWindow(requestId: string) {
     if (paymentSurface === "toss") { setResultUrl(""); setResultOpenMessage(""); return; }
-    const url = buildResultUrl({ pending: true, requestId, attemptId: activeAttemptId() || undefined });
+    // 대기 창은 이번 요청 키로만 연다. 지난 구매의 attemptId 를 실으면 새 상담 대신 지난 결과가 열린다.
+    const url = buildResultUrl({ pending: true, requestId });
     setResultUrl(url);
     if (typeof window === "undefined") return;
     const opened = window.open(url, "_blank");
@@ -2633,6 +2649,14 @@ export default function LoveSecretAiPage({ paymentNotice, TossPrice, paymentSurf
                   </button>
                 )}
               </div>
+              {step === LAST_STEP && !busy && !checkingHistory && paymentSurface !== "toss" && resumeOffer && pendingGenerationRef.current && (
+                <div className="mt-3 border-t border-[var(--ls-line)] pt-3 text-sm">
+                  <p>결제를 마친 상담이 아직 작성 중이에요. 위 버튼은 추가 결제 없이 그 상담을 이어서 씁니다.</p>
+                  <button type="button" onClick={startFreshConsultation} className={`${theme.focusRing} mt-2 inline-flex min-h-12 items-center font-semibold underline underline-offset-4`}>
+                    지금 입력한 내용으로 새 상담 받기 (새로 결제)
+                  </button>
+                </div>
+              )}
               {step === LAST_STEP && !busy && !checkingHistory && (paymentSurface === "toss" || !pendingGenerationRef.current) && (
                 <div className="mt-3 flex items-center justify-end border-t border-[var(--ls-line)] pt-3">
                   {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="love-secret-ai-consultation" onPrice={price.onPrice}/> : <PriceBadge

@@ -5,9 +5,10 @@
   right: 0;
   bottom: 0;
   z-index: var(--cd-layer-sticky);
-  padding: var(--cd-space-2) calc(var(--cd-space-3) + env(safe-area-inset-right)) calc(var(--cd-space-2) + env(safe-area-inset-bottom)) calc(var(--cd-space-3) + env(safe-area-inset-left));
+  padding: var(--cd-space-2) calc(var(--cd-space-4) + env(safe-area-inset-right)) calc(var(--cd-space-2) + env(safe-area-inset-bottom)) calc(var(--cd-space-4) + env(safe-area-inset-left));
   border-top: 1px solid var(--cd-line-strong);
-  background: var(--cd-surface);
+  /* --cd-surface 는 화면에 따라 반투명(styles/theme-tokens.css)이라 뒤 글자가 비친다. */
+  background: var(--cd-bg);
   color: var(--cd-text);
   font-family: var(--font-body);
 }
@@ -15,6 +16,7 @@
   display: flex;
   align-items: center;
   gap: var(--cd-space-2);
+  /* 본문 열이 더 좁은 화면은 그 화면에서 --cd-w-prose 를 줄여 축을 맞춘다. */
   max-width: var(--cd-w-prose);
   margin: 0 auto;
 }

@@ -6,13 +6,16 @@ import Sheet from "../Sheet/Sheet";
 import { hideGlobalNav } from "../Sheet/sheet-lock.mjs";
 import styles from "./ChapterNav.module.css";
 
-export type ChapterNavChapter = { id: string; title: string };
+/** no: 전체에서 몇 번째 장인지. 일부 장만 완성됐을 때 준다. 없으면 목록 순서다. */
+export type ChapterNavChapter = { id: string; title: string; no?: number };
 export type ChapterFontScale = 1 | 2 | 3;
 
 export type ChapterNavProps = {
   chapters: readonly ChapterNavChapter[];
   /** 지금 장의 id. */
   current: string;
+  /** 전체 장 수. 일부 장만 완성됐을 때 준다. 없으면 목록 길이다. */
+  total?: number;
   onSelect: (id: string) => void;
   /** 목차 시트 제목 앞에 붙는 상담 이름. */
   serviceName?: string;
@@ -24,8 +27,8 @@ export type ChapterNavProps = {
 const FONT_KO: Record<ChapterFontScale, string> = { 1: "보통", 2: "크게", 3: "아주 크게" };
 
 /** 결과 화면 아래에 고정되는 장 이동 막대. 이전·다음·목차(Sheet)·글자 크기. 본문 DOM 은 건드리지 않는다. */
-export default function ChapterNav({ chapters, current, onSelect, serviceName, fontScale, onFontScale }: ChapterNavProps) {
-  const pick = useTPick(undefined, "ko");
+export default function ChapterNav({ chapters, current, total: planned, onSelect, serviceName, fontScale, onFontScale }: ChapterNavProps) {
+  const pick = useTPick("ds", "ko");
   const t = (key: string, ko: string) => pick(`ds.chapterNav.${key}`, ko) || ko;
   const [open, setOpen] = useState(false);
   const total = chapters.length;
@@ -35,7 +38,7 @@ export default function ChapterNav({ chapters, current, onSelect, serviceName, f
 
   const index = Math.max(0, chapters.findIndex((chapter) => chapter.id === current));
   const chapter = chapters[index];
-  const count = `${index + 1} / ${total}`;
+  const count = `${chapter.no ?? index + 1} / ${planned ?? total}`;
   const tocLabel = t("toc", "목차");
   const go = (target: number) => { if (target >= 0 && target < total) onSelect(chapters[target].id); };
 
@@ -80,7 +83,7 @@ export default function ChapterNav({ chapters, current, onSelect, serviceName, f
                   data-autofocus={active ? "" : undefined}
                   onClick={() => { setOpen(false); onSelect(item.id); }}
                 >
-                  <span className={styles.itemNo}>{itemIndex + 1}</span>
+                  <span className={styles.itemNo}>{item.no ?? itemIndex + 1}</span>
                   <span className={styles.itemTitle}>{item.title}</span>
                   {active ? <span className={styles.itemMark} aria-hidden="true">●</span> : null}
                 </button>

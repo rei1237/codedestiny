@@ -1,0 +1,50 @@
+{
+  "ds": {
+    "birthFields": {
+      "name": "Name",
+      "gender": "Gender",
+      "female": "Female",
+      "male": "Male",
+      "birthDate": "Date of birth",
+      "dateExample": "e.g. 1994-03-15",
+      "calendar": "Calendar",
+      "solar": "Solar",
+      "lunar": "Lunar",
+      "leap": "Leap month",
+      "time": "Time of birth",
+      "timeExample": "e.g. 14:30",
+      "timeUnknown": "Unknown",
+      "timeUnsure": "I don't know",
+      "timeInvalid": "Enter a time between 00:00 and 23:59.",
+      "place": "Place of birth",
+      "change": "Change",
+      "other": "Read for someone else",
+      "saved": "Saved profiles",
+      "manual": "Enter manually",
+      "loading": "Loading your saved details",
+      "loadError": "We couldn't load your saved details. Please enter them yourself."
+    },
+    "chapterNav": {
+      "label": "Chapter navigation",
+      "toc": "Contents",
+      "prev": "Previous chapter",
+      "next": "Next chapter",
+      "font": "Text size",
+      "font1": "Regular",
+      "font2": "Large",
+      "font3": "Extra large"
+    },
+    "errorState": {
+      "retry": "Try again"
+    },
+    "loadingScene": {
+      "slow": "This is taking longer than usual"
+    },
+    "priceTag": {
+      "passCovers": "Open with your pass"
+    },
+    "sheet": {
+      "close": "Close"
+    }
+  }
+}

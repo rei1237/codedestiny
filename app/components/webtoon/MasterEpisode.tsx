@@ -35,9 +35,11 @@ export function EpisodeCuts({ id, chapterLinks, eager }: { id: string; chapterLi
 type Props = {
   id: string; startHref: string; action?: string; price?: ReactNode; primary?: boolean; showAction?: boolean;
   prepare?: string; anchor?: string; children?: ReactNode; eager?: boolean;
+  /** 아래 웹툰과 같은 그림이 되풀이되지 않게 상담 구성을 글로만 보인다. */
+  guideArt?: boolean;
 };
 
-export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager }: Props) {
+export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager, guideArt = true }: Props) {
   const episode = editions[id];
   const Title = primary ? 'h1' : 'h2';
   const Subtitle = primary ? 'h2' : 'h3';
@@ -65,10 +67,10 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
     <section className={styles.guide} id="detail-receive" aria-labelledby={anchor + '-guide-title'}>
       <Subtitle id={anchor + '-guide-title'}>{id.startsWith('basic-') ? '이 풀이로 알 수 있는 것' : '이 상담에서 받는 것'}</Subtitle>
       {prepare && <p>{prepare}</p>}
-      <ol>
+      <ol data-text-only={!guideArt || undefined}>
         {episode.points.map(({cut, title, description}) =>
           <li key={cut}>
-            <Image unoptimized src={episode.cuts[cut - 1].src} alt="" width={96} height={96} loading="lazy" />
+            {guideArt && <Image unoptimized src={episode.cuts[cut - 1].src} alt="" width={96} height={96} loading="lazy" />}
             <div><strong>{title}</strong><p>{description}</p></div>
           </li>
         )}

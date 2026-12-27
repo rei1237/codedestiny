@@ -227,19 +227,31 @@ function deriveRisks(specialStars) {
   return risks;
 }
 
-function relationTypeByBranch(a, b) {
+const BRANCH_RELATION_PAIRS = Object.freeze([
+  ["합", ["자축", "인해", "묘술", "진유", "사신", "오미"]],
+  ["충", ["자오", "축미", "인신", "묘유", "진술", "사해"]],
+  ["형", ["인사", "사신", "신인", "축술", "술미", "미축", "자묘", "묘자", "진진", "오오", "유유", "해해"]],
+  ["해", ["자미", "축오", "인사", "묘진", "신해", "유술"]],
+  ["파", ["자유", "축진", "인해", "묘오", "사신", "미술"]],
+]);
+
+/**
+ * 두 지지 사이에 걸린 관계 전부. 사신(합·형·파), 인해(합·파), 인사(형·해)처럼 한 쌍에 여러 관계가
+ * 겹치는 경우가 있어, 첫 번째 하나만 돌려주면 "합이라 편하다"만 남고 형·파가 숨는다.
+ */
+function relationTypesByBranch(a, b) {
   const first = clean(a);
   const second = clean(b);
-  if (!first || !second) return "미상";
+  if (!first || !second) return [];
   const pair = `${first}${second}`;
   const rev = `${second}${first}`;
-  const has = (list) => list.includes(pair) || list.includes(rev);
-  if (has(["자축", "인해", "묘술", "진유", "사신", "오미"])) return "합";
-  if (has(["자오", "축미", "인신", "묘유", "진술", "사해"])) return "충";
-  if (has(["인사", "사신", "신인", "축술", "술미", "미축", "자묘", "묘자", "진진", "오오", "유유", "해해"])) return "형";
-  if (has(["자미", "축오", "인사", "묘진", "신해", "유술"])) return "해";
-  if (has(["자유", "축진", "인해", "묘오", "사신", "미술"])) return "파";
-  return "중립";
+  return BRANCH_RELATION_PAIRS.filter(([, list]) => list.includes(pair) || list.includes(rev)).map(([name]) => name);
+}
+
+/** 대표 관계 한 가지(합→충→형→해→파 순). 기존 계약이라 그대로 둔다. */
+function relationTypeByBranch(a, b) {
+  if (!clean(a) || !clean(b)) return "미상";
+  return relationTypesByBranch(a, b)[0] || "중립";
 }
 
 function deriveCompatibilityTone(selfElement, partnerElement, selfDeficient, partnerDeficient) {
@@ -291,9 +303,12 @@ function deriveCompatibilityReference(base = {}) {
     partnerDayElement: partnerElement,
     partnerDayElementLabel: EL_KO[partnerElement] || partnerElement,
     spousePalaceRelation,
+    spousePalaceRelations: relationTypesByBranch(base?.core?.dayBranch, partner?.core?.dayBranch),
     lifeRhythmRelation,
+    lifeRhythmRelations: relationTypesByBranch(base?.core?.monthBranch, partner?.core?.monthBranch),
     emotionalMood: tone.mood,
-    feminineAppealFocus: tone.charm,
+    // 성별과 무관한 "두 사람이 서로에게 끌리는 결". 예전 키 이름(feminineAppealFocus)은 성별을 전제해 LLM 근거에 편향을 실었다.
+    appealFocus: tone.charm,
     tensionPoint: tone.risk,
     strategyLine: spousePalaceRelation === "충"
       ? "강한 끌림을 오래 가져가려면 결론보다 말의 순서, 약속보다 감정 확인을 먼저 세워야 합니다."

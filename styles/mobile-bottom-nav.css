@@ -38,6 +38,15 @@ body.cd-mnav-mounted .cd-feature-nav {
   display: none;
 }
 
+/* 단계형 입력 중(GuidedFlowShell 이 붙이는 body.cd-guided-input)에는 메뉴를 숨긴다. 나가는 길은 단계 머리의 '뒤로'가 맡고,
+   결과 단계에서 다시 나타난다. 이 메뉴 높이만큼 띄우는 화면들도 함께 내려오게 offset 을 0 으로 둔다. */
+body.cd-guided-input {
+  --cd-mnav-offset: 0px;
+}
+body.cd-guided-input .cd-mnav {
+  display: none;
+}
+
 .cd-mnav {
   position: fixed;
   left: max(15px, env(safe-area-inset-left, 0px));

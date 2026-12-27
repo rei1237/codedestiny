@@ -183,7 +183,9 @@
     "home": {
       "title": "지금 보고 싶은 운세를 골라요",
       "chipsLabel": "상품 분류",
-      "seeAll": "전체 보기"
+      "seeAll": "전체 보기",
+      "more": "운세 더 보기",
+      "browseAll": "찾는 운세가 없나요? 모든 운세 보기"
     },
     "categories": {
       "all": "전체",
@@ -192,7 +194,10 @@
       "money-work": "돈·일",
       "life-flow": "인생 흐름",
       "tarot": "타로",
-      "compatibility": "궁합"
+      "compatibility": "궁합",
+      "self": "나·마음",
+      "ask": "질문·신탁",
+      "family": "가족·생활"
     },
     "consultTab": {
       "title": "질문으로 바로 상담해요",

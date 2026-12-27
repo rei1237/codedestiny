@@ -1360,6 +1360,39 @@ html:not([lang="ko"]) #cdHomeFunnel .gk-rail--feature > [data-yeoni-beauty-entry
 @media (min-width: 768px) {
   #cdHomeFunnel .gk-home-cat .gk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+/* 홈 상품 그리드(#flowV2Home): 상품 12개 뒤에 나머지 운세를 잇는다. .gk-grid 의 칸은 display:flex 라 hidden 을 직접 닫는다. */
+#flowV2Home [hidden] { display: none; }
+#cdHomeFunnel .gk-flow-v2__more { margin-top: var(--cd-sp-sm); }
+@media (min-width: 600px) { #cdHomeFunnel .gk-flow-v2__more { margin-top: var(--cd-sp-md); } }
+#cdHomeFunnel .gk-flow-v2__foot { display: flex; flex-direction: column; align-items: stretch; gap: var(--cd-sp-xs); margin-top: var(--cd-sp-sm); }
+#cdHomeFunnel .gk-flow-v2__foot > .gk-section-head__link { align-self: center; margin-inline-end: 0; white-space: normal; text-align: center; }
+#cdHomeFunnel .gk-flow-v2__more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: var(--gk-tap-min);
+  padding: var(--cd-sp-xs) var(--cd-sp-sm);
+  border: 1px solid color-mix(in srgb, var(--cd-primary) 72%, var(--gk-surface-page));
+  border-radius: var(--cd-r-sm);
+  background: var(--gk-accent-tint);
+  color: var(--gk-ink-accent);
+  font-family: var(--font-body);
+  font-size: var(--cd-t-body);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#cdHomeFunnel .gk-flow-v2__more-btn:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
+#cdHomeFunnel .gk-flow-v2__more-count { color: var(--gk-ink-body); font-weight: 600; }
+@media (min-width: 600px) { #cdHomeFunnel .gk-flow-v2__more-btn { align-self: center; min-width: 320px; } }
+#cdHomeFunnel .gk-flow-v2__foot > .gk-section-head__link { text-decoration: underline; text-underline-offset: 4px; }
+/* 그림 없는 운세의 빈 그림 자리 — 옆 카드와 제목 줄을 맞춘다. */
+#cdHomeFunnel .gk-flow-v2__art-slot { background: var(--gk-accent-tint); }
+/* 좁은 2열에서 가격 줄이 꺾일 때 한 글자만 남지 않게 한다. */
+#flowV2Home .gk-card__meta > * { word-break: keep-all; text-wrap: balance; }
 #cdHomeFunnel .gk-home-cat__more { margin-top: var(--cd-sp-sm); scroll-margin-top: var(--cd-sp-xl); }
 #cdHomeFunnel .gk-home-cat__more > summary {
   display: flex;

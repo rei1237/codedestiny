@@ -1,0 +1,27 @@
+.bias-chemi{word-break:keep-all;overflow-wrap:break-word}
+.bias-chemi ul,.bias-chemi ol{list-style:none;margin:0;padding:0}
+.bias-chemi p{margin:0}
+.bias-summary{display:grid;gap:8px;padding:16px;border:1px solid var(--moon-line-soft);border-radius:16px;background:var(--moon-paper)}
+.bias-chemi .bias-summary-head{font-size:18px;font-weight:700;line-height:1.4}
+.bias-summary ul{display:grid;gap:8px;margin-top:4px}
+.bias-summary li{display:flex;align-items:flex-start;gap:8px}
+.bias-mark{flex:none;box-sizing:border-box;min-width:56px;text-align:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.6;white-space:nowrap}
+.bias-mark-harmony{background:#dcebf5;color:#1f5578}
+.bias-mark-friction{background:#f9dce7;color:#8c2f56}
+.bias-mark-neutral{background:var(--moon-surface);color:var(--moon-muted);box-shadow:inset 0 0 0 1px var(--moon-line)}
+.bias-steps>li{display:grid;gap:8px;padding:20px 0;border-bottom:1px solid var(--moon-line-soft)}
+.bias-chemi .bias-step-top{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--moon-muted)}
+.bias-step-no{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:var(--moon-accent);color:var(--moon-surface);font-size:13px;font-weight:700}
+.bias-chemi .bias-pair{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;font-size:15px}
+.bias-pair>span{padding:4px 12px;border:1px solid var(--moon-line);border-radius:999px}
+.bias-pair small{margin-right:6px}
+.bias-pair i{font-style:normal;color:var(--moon-muted)}
+.bias-steps h4{margin:0;font-size:17px;line-height:1.45}
+.bias-chemi details{margin:0;padding:0;border:0}
+.bias-chemi summary{min-height:44px;display:list-item;padding:11px 0;box-sizing:border-box;font-size:14px;line-height:22px}
+.bias-chemi details>p+p{margin-top:6px}
+.bias-chemi .bias-roles{display:grid;gap:12px;margin-bottom:24px}
+.bias-roles li{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--moon-line-soft);border-radius:14px}
+.bias-role-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.bias-role-top>span{color:var(--moon-muted);font-size:14px}
+@media(max-width:360px){.bias-chemi .bias-pair{gap:4px;font-size:13px}.bias-pair>span{padding:4px 8px}.bias-pair small{margin-right:4px}}

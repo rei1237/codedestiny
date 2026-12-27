@@ -183,7 +183,9 @@
     "home": {
       "title": "Pick the reading you want right now",
       "chipsLabel": "Reading categories",
-      "seeAll": "See all"
+      "seeAll": "See all",
+      "more": "More readings",
+      "browseAll": "Can't find it? Browse every reading"
     },
     "categories": {
       "all": "All",
@@ -192,7 +194,10 @@
       "money-work": "Money & work",
       "life-flow": "Life flow",
       "tarot": "Tarot",
-      "compatibility": "Compatibility"
+      "compatibility": "Compatibility",
+      "self": "Self & mind",
+      "ask": "Questions & oracles",
+      "family": "Family & daily life"
     },
     "consultTab": {
       "title": "Ask your question and get a reading",

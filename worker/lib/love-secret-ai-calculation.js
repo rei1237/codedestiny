@@ -19,6 +19,7 @@ import { buildLoveSecretReference } from "./love-secret-reference.js";
 import { calculateLifeBookAiSaju } from "./life-book-ai-saju.js";
 import { SAJU_COUNSEL_WORDING, approvedCompatSupportFacts, approvedSajuLabels, lifeBookPillars, overlayApprovedLifeBookChart, withoutSingleYongshinText } from "./saju-authority-consumer.js";
 import { buildSajuLoveCompatibility } from "./master-love-codex-compat.js";
+import { buildLoveSecretZiwei } from "./love-secret-ziwei.js";
 import { buildLoveDayCalendar, todayKstYmd } from "./love-secret-ai-calendar.js";
 import {
   ELEMENT_KO,
@@ -593,6 +594,8 @@ const BRANCH_RELATION_TEXT = Object.freeze({
   삼합: "일지가 같은 삼합국이라 목표와 리듬이 자연스럽게 겹칩니다.",
   충: "일지끼리 충이라 끌림이 강한 만큼 부딪히는 속도도 빠릅니다.",
   형: "일지에 형이 걸려 서로의 방식이 옳다고 느끼는 지점에서 마찰이 생깁니다.",
+  // getBranchPairRelations 는 같은 일지(辰辰·午午·酉酉·亥亥)를 "자형" 으로 돌려준다. 문구가 없으면 궁합 요약에서 통째로 빠진다.
+  자형: "일지가 같은 글자로 겹친 자형이라 닮은 고집이 서로를 찌르고, 한 사람이 물러서지 않으면 같은 다툼이 되풀이됩니다.",
   파: "일지에 파가 걸려 잘 가다가 한 번씩 관계가 끊기는 결이 있습니다.",
   해: "일지에 해가 걸려 사소한 오해가 감정을 잘라 먹습니다.",
   원진: "일지가 원진이라 사건 없이도 서운함이 쌓이기 쉽습니다.",
@@ -634,9 +637,17 @@ function buildLoveCompatibility(mySaju, partnerSaju, myChart, partnerChart) {
     .filter(Boolean);
   const myDohwa = new Set([getPeachBlossomBranch(myDay.branch), getPeachBlossomBranch(pillarPartsOf(mySaju?.pillarDetails?.year, mySaju?.yearPillar).branch)].filter(Boolean));
   const myHongyeom = getHongyeomBranch(myDay.stem);
+  // 반대 방향 — 내 지지가 상대의 도화/홍염에 닿는가. 한쪽만 보면 "상대가 나에게 끌리는 자리"가 통째로 빠진다.
+  const myBranches = ["year", "month", "day", "hour"]
+    .map((key) => pillarPartsOf(mySaju?.pillarDetails?.[key], mySaju?.[`${key}Pillar`]).branch)
+    .filter(Boolean);
+  const partnerDohwa = new Set([getPeachBlossomBranch(partnerDay.branch), getPeachBlossomBranch(pillarPartsOf(partnerSaju?.pillarDetails?.year, partnerSaju?.yearPillar).branch)].filter(Boolean));
+  const partnerHongyeom = getHongyeomBranch(partnerDay.stem);
   const shinsalCross = [
     partnerBranches.some((branch) => myDohwa.has(branch)) ? "상대 지지가 내 도화에 닿아 끌림이 먼저 올라옵니다." : "",
     myHongyeom && partnerBranches.includes(myHongyeom) ? "상대 지지가 내 홍염에 닿아 분위기로 마음이 흔들립니다." : "",
+    myBranches.some((branch) => partnerDohwa.has(branch)) ? "내 지지가 상대 도화에 닿아 상대가 먼저 눈길을 주게 됩니다." : "",
+    partnerHongyeom && myBranches.includes(partnerHongyeom) ? "내 지지가 상대 홍염에 닿아 상대가 내 분위기에 마음을 빼앗깁니다." : "",
   ].filter(Boolean);
 
   return {
@@ -725,6 +736,8 @@ export function normalizeLoveSecretAiInput(body = {}) {
  *   고급 요소·일진 캘린더·궁합 축은 건너뛴다(같은 요청에서 두 번 계산되는 비용 제거).
  * @param {boolean} [options.authorityEnabled]  새 계산에서만 승인 격국·용신 후보를 라벨에 싣는다.
  * @param {number} [options.nowMs]  일진 캘린더 시작일 기준 시각. 테스트에서 고정할 수 있게 주입받는다.
+ * @param {boolean} [options.ziwei]  4판 새 세션에서만 자미두수 명반 근거(ziwei)를 함께 만든다. 실패하면 사주만 쓰는 모드로 내려간다.
+ * @param {object} [options.env]  명반 계산이 읽는 워커 환경(ZIWEI_CALENDAR_AUTHORITY_V2).
  */
 export function calculateLoveSecretAiSaju(normalized, options = {}) {
   const mode = options.mode === "validate" ? "validate" : "full";
@@ -806,6 +819,18 @@ export function calculateLoveSecretAiSaju(normalized, options = {}) {
     });
   }
 
+  // 4판(사주 + 자미두수)만 명반 근거를 함께 싣는다. 요청하지 않은 계산에는 키 자체를 두지 않아 1~3판 근거가 그대로다.
+  const ziwei = options.ziwei === true
+    ? buildLoveSecretZiwei({
+      my: buildLifeBookInput(myInfo),
+      partner: partnerInfo?.birth ? buildLifeBookInput(partnerInfo) : null,
+      mySaju,
+      partnerSaju,
+      env: options.env,
+      nowMs: options.nowMs,
+    })
+    : null;
+
   return {
     version: LOVE_SECRET_AI_SAJU_VERSION,
     myChart,
@@ -814,5 +839,6 @@ export function calculateLoveSecretAiSaju(normalized, options = {}) {
     uncertainty,
     consultationMode: partnerChart ? "with_partner" : "solo",
     calendar,
+    ...(ziwei ? { ziwei } : {}),
   };
 }

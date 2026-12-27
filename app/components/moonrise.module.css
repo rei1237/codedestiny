@@ -25,8 +25,15 @@
 .film {
   --space: clamp(18px, 3vh, 32px);
   --available: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  width: min(calc(100% - 40px), 608px, max(284px, (var(--available) - 148px - 2 * var(--space) - clamp(72px, 10dvh, 100px)) * .75));
+  /* 세로 4:5, 가로 16:9. --ratio 는 화면 높이로 폭을 정할 때 쓰는 가로/세로 비다. */
+  --ratio: .8;
+  --shape: 4 / 5;
+  --cap: 608px;
+  width: min(calc(100% - 40px), var(--cap), max(284px, (var(--available) - 148px - 2 * var(--space) - clamp(72px, 10dvh, 100px)) * var(--ratio)));
   padding: var(--space) 0;
+}
+@media (orientation: landscape) {
+  .film { --ratio: 1.7778; --shape: 16 / 9; --cap: 960px; }
 }
 .film header, .controls, .timeline { display: flex; align-items: center; }
 .film header { justify-content: space-between; margin-bottom: 16px; }
@@ -58,7 +65,7 @@
 .film .close { margin-right: -11px; color: var(--quiet); }
 .frame {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--shape);
   width: 100%;
   overflow: hidden;
   background: #181920;
@@ -123,7 +130,7 @@
   .film .enter { font-size: .875rem; padding-inline: 12px; gap: 6px; }
 }
 @media (max-height: 670px) {
-  .film { --space: 10px; width: min(calc(100% - 32px), max(278px, (var(--available) - 208px) * .75)); }
+  .film { --space: 10px; width: min(calc(100% - 32px), max(278px, (var(--available) - 208px) * var(--ratio))); }
   .film header { margin-bottom: 6px; }
   .caption { min-height: 58px; }
   .controls { margin-top: 6px; }
@@ -132,7 +139,7 @@
   .film {
     width: min(calc(100% - 56px), 850px);
     display: grid;
-    grid-template-columns: minmax(0, min(42%, (var(--available) - 36px) * .75)) minmax(260px, 1fr);
+    grid-template-columns: minmax(0, min(56%, (var(--available) - 36px) * var(--ratio))) minmax(240px, 1fr);
     gap: 0 clamp(22px, 5vw, 64px);
     align-items: center;
   }

@@ -193,7 +193,7 @@ async function installFixture({ kind = "free", allPreviews = false } = {}) {
     let button;
     if (${JSON.stringify(kind)} === 'paid') {
       // Exact production tile, including action, href and price metadata.
-      const original = document.querySelector('a[data-feature-key="${PAID_KEY}"]');
+      const original = document.querySelector('a[data-feature-key="${PAID_KEY}"][data-coin-cost]');
       if (!original) throw new Error('실제 유료 대조 타일 없음');
       button = original.cloneNode(true);
       // The static server has no billing API. Seed only the existing paid product's

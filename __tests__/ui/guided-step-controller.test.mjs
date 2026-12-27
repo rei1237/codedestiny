@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  GUIDED_FLOW_TIMING, LANDING, createStepController, resolveRestoreIndex, progressSteps,
+  CTA_GUARD_TIMING, GUIDED_FLOW_TIMING, LANDING, createStepController, resolveRestoreIndex, progressSteps,
   stepFromSearch, urlWithStep, historyStateFor, readHistoryState, snapshotKey, serializeSnapshot, parseSnapshot,
 } from '../../lib/guided-flow/step-controller.mjs';
 
@@ -89,6 +89,28 @@ test('re-selecting another chip restarts the 450ms timer; same chip cancels it',
   scheduler.tick(1000);
   assert.equal(id(), 'topic');
   assert.equal(controller.getState().answers.topic, 'career');
+});
+
+test('late or repeated CTA never skips an untouched step (auto-advance vs 다음, 2026-12-27)', () => {
+  const steps = [{ id: 'calendar', kind: 'choice' }, { id: 'time', kind: 'input', required: false }, { id: 'confirm', kind: 'input', required: false }];
+  const run = (delays) => {
+    const { scheduler, controller } = setup({ steps });
+    controller.next(); controller.select('solar');
+    let now = 0;
+    for (const at of delays) { scheduler.tick(at - now); now = at; controller.next(); }
+    return { scheduler, controller, id: () => steps[controller.getState().index].id };
+  };
+  for (const delay of [100, 300, 500, 650, 900]) assert.equal(run([delay]).id(), 'time', `${delay}ms`);
+  assert.equal(run([100, 200]).id(), 'time', 'double click');
+
+  const later = run([100]);
+  later.scheduler.tick(CTA_GUARD_TIMING.afterCtaMs);
+  assert.equal(later.controller.next('cta', { from: 'calendar' }), false, 'a click made for the previous step is ignored');
+  assert.equal(later.controller.next('cta', { from: 'time' }), true, 'a deliberate click still advances');
+
+  const answered = run([100]);
+  answered.controller.setAnswer('07:30');
+  assert.equal(answered.controller.next(), true, 'touching the step lifts the guard');
 });
 
 test('input steps only advance by CTA and need an answer', () => {

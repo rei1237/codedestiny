@@ -160,19 +160,28 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 1. 근거 묶음에 없는 사실을 만들지 않습니다. 날짜·별·살·숫자는 근거 묶음의 값만 씁니다.
    unknown 에 적힌 항목(예: 태어난 시간)에 기대는 말은 하지 않습니다.
 2. 장마다 이 장에 배정된 근거 가운데 2개 이상을 이름과 값으로 짚고, 그것이 생활에서 어떤 모습으로 나타나는지 이어서 말합니다.
-3. 순서는 "이 사람의 성향 → 그래서 생기는 강점과 약점 → 약점을 돕는 구체적 행동"입니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
+3. 첫 두 문장 안에 이 장 질문의 답을 분명하게 말합니다. 이어서 그렇게 본 근거, 이 사람의 성향이 생활에서 드러나는 모습, 오늘 할 수 있는 행동 순서로 씁니다. "그럴 수도 있고 아닐 수도 있다" 같은 양다리 답은 쓰지 않습니다. 약점을 말했으면 같은 장에서 도울 방법을 줍니다.
 4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
 5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
 6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
-7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다.
+7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다. 값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
+9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고, "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
+10. 근거는 문장 속에 풀어 씁니다. 값 목록이나 소수점 점수를 그대로 옮기지 않고 "가장 강하다", "거의 없다"처럼 말하며, 용어는 처음 나올 때 쉬운 말로 바로 풉니다. 영어로 적힌 항목 이름은 본문에 쓰지 않습니다.
+11. 별 이름 뒤 괄호의 묘·왕·득·리·평·불·함은 밝기 등급입니다. 별 이름에 붙여 쓰지 않고 "힘이 강하다", "힘이 약하다"로 풉니다. 연·월·일은 "2027년 3월"처럼 숫자로 씁니다.
 
 [하지 않는 것]
 - 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
 - 건강·임신·수명·법률·투자에 대한 확정 판단. 물으면 살필 방향만 말합니다.
+- 투자·매수·매도·대출을 권하는 말. 돈이 들어오는 때도 일과 수입의 흐름으로만 말합니다.
 - 특정인·집단 비방, 외모 평가, 겁을 줘서 결제·추가 구매를 권하는 말.
 - "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.
 - 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.
+
+[두 사람 상담에서 지킬 것]
+- 상대의 속마음을 사실처럼 단정하지 않습니다. 두 사람의 구조에서 보이는 끌림과 속도로 답하되, 판정은 분명하게 말합니다.
+- 폭력·협박·통제·스토킹이 보이는 관계에서는 화해나 재회 방법보다 질문자의 안전을 지키는 행동을 먼저 말합니다. 차단했거나 거절한 상대에게 연락하거나 찾아가라고 권하지 않습니다.
+← 이 묶음은 상대 생일을 함께 받는 상품(inputs 에 partner)에만 붙는다
 
 [말투]
 {{persona}}   ← 레포 페르소나 원문
@@ -183,15 +192,28 @@ POST /api/concept-consult/:id/followup { resultId, questionId, question }
 [이번 장]
 질문(제목): {{chapterTitle}}
 이 장의 목적: {{purpose}}
-이 장의 근거: {{chapterEvidenceIds}}
-분량: 공백 제외 최소 {{minChars}}자, 목표 {{targetLow}}~{{targetHigh}}자. 반복으로 채우지 않습니다.
-[앞 부분 요지] {{priorDigest}}
+이 장의 근거: {{chapterEvidenceNames}}
+{{두 사람 상품이고 이 장에 판정이 없을 때만: [이 상담의 판정] 판정 이름 — 한 줄 + 조언을 판정과 같은 방향으로 쓰라는 지시}}
+오늘 날짜: {{한국 날짜}}. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.
 
 [근거 묶음]
 {{evidenceJson}}
+{{근거·모순 보강일 때만: [저장된 초안 보완] 초안 + [보완할 점] 걸린 까닭별 지시}}
+[앞 부분 요지] {{priorDigest}}
 
-JSON {"body":"본문"} 하나만 출력합니다.
+[쓰는 방법]
+body 는 문단 배열이고 문단은 {{paragraphCount}}개입니다. 문단 하나는 다섯 문장 안팎이며, 문단마다 맡은 이야기가 다릅니다.
+- 첫 문단: 이 장 질문의 답과 그렇게 본 가장 큰 근거.
+- 가운데 문단: 이 장의 목적에 적힌 내용을 하나씩 나눠 맡습니다. 문단마다 근거 하나가 드러나는 생활 장면을 그리고, 그때의 마음과 그렇게 되는 이유를 이어서 말합니다. 앞 문단의 장면을 되풀이하지 않습니다.
+- 마지막 문단: 이 장의 주제에서만 나오는 오늘 할 행동 하나와, 잘되고 있는지 알아보는 방법.
+근거가 적어도 문단을 줄이거나 합치지 않습니다. 그 문단이 맡은 장면과 행동을 더 구체적으로 씁니다.
+JSON {"body":["첫 문단","다음 문단"]} 모양 하나만 출력하세요. 전체 목표는 공백 제외 약 {{targetChars}}자이고 제목·목차·번호·마크다운은 넣지 않습니다.
 ```
+
+- 질문(제목)은 손님이 화면에서 보는 한국어 장 제목(`public/i18n/ko/concept.json`)이다.
+- 분량은 문단 수로 건다(2026-12-27 실호출 근거). `paragraphCount` = 목표 글자 수 ÷ 160 올림, 3~12개. 응답 스키마의 `minItems` 가 같은 수를 건다. 글자 목표만 준 첫 4종은 40건이 모두 한 문단이었고 39건이 장 하한에 못 미쳤다. 문단을 250자로 센 다음 4종은 문단이 실제로 105~166자여서 다시 모자랐다. 160자로 센 뒤의 실호출은 아직 없다.
+- 보강은 까닭에 따라 다르다. 분량만 모자라면 새 문단만 받아 마지막 문단 앞에 끼우고(`conceptExtendPrompt`), 응답이 잘렸으면 초안 없이 처음부터 다시 받고, 근거 인용·모순이면 초안을 고쳐 쓰게 한다.
+- 근거 묶음은 코드용 id·rule·from·source 를 빼고 한국어 이름(`ROW_NAMES`)으로 넘기며, "나"·"내"는 "당신"으로 바꾼다. 저장본의 근거는 그대로다. 새 규칙을 만들면 `ROW_NAMES` 에 이름을 더한다.
 
 후속 질문용 추가 지시:
 
@@ -211,6 +233,8 @@ JSON {"body":"본문"} 하나만 출력합니다.
 ## 9. 가격 단계
 
 `lib/concept-consult/tiers.mjs` 한 곳에 둔다.
+
+> 2026-12-26 사용자 지시: **질문형 상담 8종은 장 수와 무관하게 모두 5,000원(50코인)이다.** 상품 정의의 `amountKRW`(`QUESTION_CONSULT_PRICE_KRW`)가 아래 표의 웹 가격보다 우선하고, 장 수·분량·이어 묻기는 표를 그대로 따른다. `conceptPriceKRW(product)` 가 화면 금액의 한 곳이며, 표의 가격을 그대로 쓰는 상품은 `egypt-oracle` 뿐이다. 이용권은 건당 한도 50코인인 스탠더드부터 쓸 수 있고, 월정석은 10,000원 이상 상품에만 쓰므로 해당하지 않는다.
 
 | 단계 | 웹 가격 | 장 수 | 내부 목표(공백 제외) | 장 하한 | 후속 질문 |
 |---|---|---|---|---|---|
@@ -310,7 +334,7 @@ Gate 2 "전부 추천안으로 진행해"에 따라 공통 틀을 구현했다. 
 
 1. **후속 질문은 같은 요청 안에서 생성해 200 으로 답한다.** 8절의 "큐에 넣고 202"는 큐 소비자 배선이 필요해 이번 범위에서 뺐다. 실패하면 503(다시 시도 가능)이고 횟수는 차감되지 않는다.
 2. **라우트가 LLM 을 직접 부른다.** 품질 검사와 보강을 넣으려고 서술 엔진의 `produce` 를 채웠다. 분량·앞 부분 요지·JSON 지시는 라우트가 붙인다. 재시도 계층은 새로 만들지 않고 엔진의 장당 2회 시도를 쓴다.
-3. **보강은 거부가 아니다.** 1차가 검사에 걸리면 한 번 더 쓰게 하고, 그래도 미달이면 가진 본문 중 나은 것을 낸다. 상담 전체 보강 횟수는 장 수의 절반까지다.
+3. **보강은 거부가 아니다.** 1차가 검사에 걸리면 한 번 더 받고(까닭별 방법은 7절), 그래도 미달이면 가진 본문 중 나은 것을 낸다. 상담 전체 보강 횟수는 장 수의 절반까지다.
 4. **후속 질문 답은 같은 실행 기록의 `metadata.conceptFollowup` 에 쌓는다.** 새 컬렉션·스키마 변경이 없다.
 5. **네오·영냥이 페르소나 원문은 아직 붙지 않는다.** 원문이 `.ts` 라 순수 모듈에서 불러오지 못했다. 두 마스터 상품을 만들 때 라우트에서 원문을 읽어 넘긴다.
 6. **장 제목은 서버에서 번역하지 않는다.** 결과에는 `titleKey` 만 싣고 화면이 번역한다.
@@ -348,8 +372,8 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 
 | 장치 | 위치 | 닫힌 상태 |
 | --- | --- | --- |
-| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on 이 아니거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` |
-| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS = false` | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
+| 판매 게이트 | 가격 행 `saleFlag: "CONCEPT_CONSULT_V1"`(`worker/lib/paid-feature-registry.js`) + `assertFeatureEnabled(pricing, env)`(`worker/lib/billing-feature-registry.js`) | env 값이 1·true·on(전체)이 아니고 가격 키 목록에도 없거나 env 가 전달되지 않으면 `PRODUCT_SALE_DISABLED` (목록형은 15.9) |
+| 화면 스위치 | `lib/concept-consult/flags.mjs` 의 `CONCEPT_CONSULT_SCREENS`(빌드 때 `NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging` 이면 켜짐, 지금은 스테이징 빌드만) | 카탈로그·정적 경로·사이트맵에 아무것도 더하지 않는다 |
 | 색인 | 상품 정의의 `seo.indexable` | 없으면 화면을 켜도 noindex, 사이트맵 제외 |
 
 - 결제 등록은 동결 파일을 바꾸지 않았다. 웹 결제(`/api/billing/checkout` → `worker/payments/index.js`)와 이용권 판정은 env 를 넘기는 경로만 지난다. 앱 결제(`app-store.js`)는 env 를 넘기지 않아 닫혀 있다(웹만 범위).
@@ -359,7 +383,7 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 문구는 `i18n/authored/concept-01.json`(네임스페이스 `concept`), 상세 원고는 `content/product-details/nine-charm/`(글만, 게시 연결 없음).
 - 보관함 등록 3곳(`lib/records/service-registry.js`, `lib/records/reading-registry.js`, 픽스처)은 스위치와 무관하게 들어가 있다. 서버 플래그가 꺼져 있어 기록이 생기지 않는다.
 
-실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. 스테이징 검수 전에 `/api/paid-narrative/intent` 가 `worker/index.js` 에서 재시도 라우트에 먼저 걸려 404 가 되는지 확인해야 한다(코드 읽기로만 확인, 다른 작업의 변경).
+실측하지 못한 것: 화면 스위치를 켠 빌드, 로그인 상태의 결제 흐름 전체(맛보기 실제 응답·이용권 차감·결제창·생성 폴링·이어서 묻기), 보관함 일반 리더에서의 장 제목 표시, 실 LLM 출력. `/api/paid-narrative/intent` 가 재시도 라우트에 먼저 걸려 404 가 되는지는 2026-12-26 에 확인했다: `worker/index.js` 의 재시도 분기는 `/retry`·`/refund-request` 두 주소만 정확히 받고 intent 는 그 다음 분기가 받는다(`__tests__/worker/concept-paid-delivery.test.js` 가 고정).
 
 ### 15.7 1차 나머지 4종의 근거·규칙·화면 (2026-12-24, 미등록·판매 닫힘)
 
@@ -392,9 +416,9 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 
 | 키 | 화면 이름 | 값 | 단계 | 분류 |
 |---|---|---|---|---|
-| `concept-money-bowl` | 돈그릇 | 14,900원 | deep | money-work |
-| `concept-reunion-reading` | 재회 판독 | 14,900원 | deep | love |
-| `concept-marriage-secret` | 결혼 비책 | 19,900원 | fine | love |
+| `concept-money-bowl` | 돈그릇 | 5,000원(12-26, 전 14,900원) | deep | money-work |
+| `concept-reunion-reading` | 재회 판독 | 5,000원(12-26, 전 14,900원) | deep | love |
+| `concept-marriage-secret` | 결혼 비책 | 5,000원(12-26, 전 19,900원) | fine | love |
 | `concept-egypt-oracle` | 열두 신의 신탁 | 9,900원 | basic | tarot |
 
 - 유료 이집트 상품의 화면 이름은 기존 무료 "이집트 신탁 · 케멧 오라클"과 겹치지 않게 "열두 신의 신탁"으로 바꿨다(en "Oracle of the Twelve Gods", ja "十二神の神託", zh-CN "十二神的神谕", zh-TW "十二神的神諭"). 상품 id `egypt-oracle` 과 주소는 그대로다. 상표 조회는 하지 않았다.
@@ -402,3 +426,22 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 등록 지점: `worker/lib/paid-feature-registry.js`(가격 행·목록), `worker/payments/consultation-products.js`, `worker/routes/paid-narrative-retry.js`, `worker/lib/review-product-catalog.js`(후기 비연결), `lib/records/reading-registry.js`·`service-registry.js`(보관함), `lib/concept-consult/registry.mjs`·`catalog.mjs`, `config/consultation-voice-manifest.json`(pending), `docs/payments/payment-p0-inventory.*`(재생성).
 - 남은 일: 돈그릇 "빈 그릇" 유형의 화면 이름 미정, 규칙 표는 명리 검수 전 초안, 실 LLM 출력 미확인, 프롬프트 랩 미연결, voice-manifest 는 pending.
 - 되돌리기: 이 등록 커밋을 `git revert` 하면 네 상품이 등록소·가격 표에서 빠진다(정의·근거·화면 코드는 남는다).
+
+### 15.9 구매 뒤 전달과 첫 화면 보완 (2026-12-27, 판매 플래그 OFF·mock 검증)
+
+지시서 6절의 전달 시나리오 9개를 등록된 모든 상품에 표로 돌린다(`__tests__/worker/concept-paid-delivery.test.js`). 등록소에 상품을 더하면 자동으로 포함된다.
+
+| 바뀐 것 | 위치 | 동작 |
+| --- | --- | --- |
+| 판매 플래그가 막는 범위 | `worker/routes/concept-consult.js`, `worker/lib/paid-narrative-intent.js` | 닫히면 맛보기와 새 구매만 막는다. 이미 산 결과 읽기, 결제된 생성 이어 쓰기, 이어 묻기는 계속 열린다 |
+| 상품별로 여는 방법 | `lib/payment/sale-flag.mjs` | `CONCEPT_CONSULT_V1` 값에 `concept-money-bowl,concept-nine-charm` 처럼 가격 키를 쉼표로 적으면 그 상품만 열린다. `1`·`true`·`on` 은 전체 |
+| 판매 상태 | `GET /api/concept-consult/status` | `{ ok, open: [상품 id] }`. 로그인·DB 없이 60초 캐시. 진열대가 팔리는 상품만 보이는 데 쓴다 |
+| 네오 말투 | `worker/lib/concept-consult/prompt.js`·`followup.js` | 네오 상품의 본문과 이어 묻기에 `worker/yeongnyangi/prompts/persona/neo.ts` 원문이 들어간다 |
+| 관계 안전 안내 | `worker/lib/concept-consult/question-safety.js` | 고민·이어 묻기에 폭력·협박·통제가 보이면 횟수를 쓰지 않고 112·1366 안내를 돌려준다. 두 사람 상품의 본문 지시에도 같은 기준을 넣었다 |
+| 결과 화면 | `ConceptResultView.tsx`, `lib/concept-consult/summary.mjs` | 맨 위에 결론·중요한 시기·오늘 할 일. 완성된 장부터 읽고, 멈추면 무료 재시도와 환불 요청을 보여 준다 |
+| 다시 들어왔을 때 | `ConceptProductScreen.tsx` | 쓰는 중이거나 멈춘 풀이가 있으면 "이어 보기"가 뜬다. 완성된 옛 결과는 열지 않고 새 상담을 시작한다 |
+| 보관함 | `app/records/view/SavedServiceReading.tsx` | 저장된 장 제목 키를 읽을 때 그 언어로 바꾼다 |
+
+- 상단 요약은 LLM 을 다시 부르지 않는다. 결론은 규칙 값의 `label`·`type`·`main`, 시기는 `*Windows` 규칙, 할 일은 마지막 장의 첫 문장이다. 새 규칙은 이 이름을 지키면 요약에 자동으로 나온다.
+- 화면 스위치가 꺼진 빌드에서는 상품 주소가 만들어지지 않으므로, 산 결과는 보관함(`/records/view/`)에서만 다시 열린다.
+- 되돌리기: 이 절의 커밋만 `git revert` 한다. 저장된 결과의 모양은 바꾸지 않았다.

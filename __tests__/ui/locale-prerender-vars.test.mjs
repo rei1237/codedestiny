@@ -33,7 +33,7 @@ test('all four published shells prerender without duplicate markers or unresolve
    writeFileSync(join(dir,'public/i18n',file+'.json'),readFileSync('public/i18n/'+file+'.json'));
    // FLOW_V2 on: the home grid is prerendered from the catalog namespace dictionary.
    mkdirSync(join(dir,'public/i18n',file),{recursive:true});
-   writeFileSync(join(dir,'public/i18n',file,'catalog.json'),readFileSync('public/i18n/'+file+'/catalog.json'));
+   for(const name of ['catalog.json','concept.json'])writeFileSync(join(dir,'public/i18n',file,name),readFileSync('public/i18n/'+file+'/'+name));
    writeFileSync(join(dir,'dist',route,'index.html'),readFileSync('public/'+route+'/index.html'));
   }
   execFileSync(process.execPath,[resolve('scripts/prerender-locale-shell-translations.mjs')],{cwd:dir,stdio:'pipe'});
@@ -43,9 +43,13 @@ test('all four published shells prerender without duplicate markers or unresolve
    assert.ok(prices.length>=4,route+': consultation prices remain localized after the home pass comparison is removed');
    for(const price of prices)assert.doesNotMatch(price,/\{amount\}|원/,route+': '+price);
    const grid=html.match(/<section class="gk-home-band" id="flowV2Home"[\s\S]*?<\/section>/)?.[0]||'';
-   assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,12,route+': FLOW_V2 grid ships');
-   const gridText=grid.replace(/<[^>]*>/g,' ');
+   assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,62,route+': FLOW_V2 grid ships 12 products + 50 fortunes');
+   // 덧붙인 운세 카드(#flowV2HomeMore)는 #homeServices 와 같은 카드라 이름 번역은 셸 런타임 몫이다(기존 동작과 동일).
+   const gridText=grid.replace(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/,' ').replace(/<[^>]*>/g,' ');
    assert.doesNotMatch(gridText,/[가-힣]/,route+': FLOW_V2 grid text is prerendered in the locale');
+   const shelf=html.match(/<section[^>]*id="questionShelf"[\s\S]*?<\/section>/)?.[0]||'';
+   assert.ok(shelf.includes('data-catalog-key="concept.'),route+': the question shelf is keyed to the concept dictionary');
+   assert.doesNotMatch(shelf.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': question shelf text is prerendered in the locale');
   }
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
