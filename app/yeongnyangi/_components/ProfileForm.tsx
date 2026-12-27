@@ -18,7 +18,7 @@ import ProfileChatFields,{type ProfileChatField} from './ProfileChatFields';
 import chatStyles from './intake-chat.module.css';
 import type {VoiceStyle} from '../_lib/voice-style-copy';
 // 로그인 왕복에 쓰는 필드는 입력한 글자만 허용한다. 위치 좌표와 서버 프로필 식별자는 전달하지 않는다.
-export type ProfileInputDraft={name:string;date:string;time:string;gender:string;calendar:string;place:string};
+export type ProfileInputDraft={name:string;date:string;time:string;gender:string;calendar:string;place:string;unknown?:boolean};
 function readLoginDraft(form:FormData):ProfileInputDraft {
  const text=(key:string)=>String(form.get(key)||'');
  return {name:text('name'),gender:text('gender'),date:text('date'),calendar:text('calendar'),time:text('time'),place:text('place')};
@@ -33,6 +33,8 @@ type ProfileFormProps={
 export default function ProfileForm({onSaved,editProfile,locale,conversational=false,guided=false,voice='banmal',surface='night',accountLabel,onLogin=loginForCurrentPage,requireBirthTime=false,initialDraft,onLoginDraft}:ProfileFormProps) {
  const copy=consultationInputCopy(locale);
  const calculationCopy=birthCalculationCopy(locale);
+ // 종이 화면의 존댓말 입력(흑월·연이). 시간이 필수인 화면은 requireBirthTime 으로 따로 막는다.
+ const polite=requireBirthTime||(surface==='paper'&&voice==='honorific');
  const [draftScope]=useState(profileEntryDraftScope);
  const [editVersion]=useState(editProfile?.updatedAt??null);
  const mounted=useRef(true);
@@ -48,6 +50,7 @@ export default function ProfileForm({onSaved,editProfile,locale,conversational=f
  });
  const [birthDate,setBirthDate]=useState(()=>draftText('date',10)),[place,setPlace]=useState(()=>draftText('place'));
  const [unknown,setUnknown]=useState(!requireBirthTime&&draft?.unknown===true),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const loginDraft=(form:FormData):ProfileInputDraft=>polite&&unknown?{...readLoginDraft(form),unknown:true}:readLoginDraft(form);
  const [step,setStep]=useState(()=>Number.isInteger(draft?.step)?Math.max(0,Math.min(3,Number(draft?.step))):0);
  const guidedForm=useRef<HTMLFormElement>(null),stepHeading=useRef<HTMLHeadingElement>(null);
  const stepNames=['이름과 성별','태어난 날짜','태어난 시간','태어난 곳'];
@@ -84,7 +87,7 @@ export default function ProfileForm({onSaved,editProfile,locale,conversational=f
    const login=()=>{
     if(!mounted.current||account!==readDestinyProfileAccountId())return;
     if(!onLoginDraft||editProfile){onLogin();return;}
-    onLoginDraft(readLoginDraft(form));
+    onLoginDraft(loginDraft(form));
    };
    if(requireBirthTime&&(!normalizeBirthDateInput(form.get('date'))||!form.get('time')||!['M','F'].includes(String(form.get('gender'))))){
     setError('성별과 생년월일, 태어난 시간을 확인해 주세요.');return;
@@ -119,7 +122,7 @@ export default function ProfileForm({onSaved,editProfile,locale,conversational=f
   {id:'gender',prompt:voice==='honorific'?'계산에 사용할 성별을 알려주세요.':'계산에 사용할 성별을 알려줘.',content:<label>{copy.gender}<select name="gender" required={requireBirthTime} defaultValue={selectedGender}>{requireBirthTime?<option value="">선택해 주세요</option>:editProfile?.gender==='OTHER'&&<option value="OTHER">미지정</option>}<option value="F">{copy.female}</option><option value="M">{copy.male}</option></select></label>},
   {id:'date',prompt:voice==='honorific'?'태어난 날짜와 달력을 알려주세요.':'태어난 날짜와 달력을 알려줘.',content:<><label>{copy.birthDate}<input name="date" required {...birthDateTextInputProps(birthDate,setBirthDate)} /></label><label>{copy.calendar}<select name="calendar" defaultValue={['solar','lunar','lunar_leap'].includes(draftText('calendar'))?draftText('calendar'):'solar'}><option value="solar">{copy.solar}</option><option value="lunar">{copy.lunar}</option><option value="lunar_leap">{copy.leap}</option></select></label><p>{calculationCopy.calendarHint}</p></>},
   {id:'time',prompt:voice==='honorific'?'태어난 시간을 알고 계세요?':'태어난 시간을 알고 있어?',content:<><label>{copy.birthTime}<BirthTimeInput name="time" defaultValue={draftText('time',5)} required={!unknown} disabled={unknown} /></label>
-   {requireBirthTime?<p>태어난 시각이 필요해요. 오후 2시 30분은 1430으로 입력해 주세요.</p>:<><label><input type="checkbox" checked={unknown} onChange={e=>setUnknown(e.target.checked)} /> {copy.unknown}</label><p>{copy.unknownHint}</p></>}</>},
+   {requireBirthTime?<p>태어난 시각이 필요해요. 오후 2시 30분은 1430으로 입력해 주세요.</p>:<><label><input type="checkbox" checked={unknown} onChange={e=>setUnknown(e.target.checked)} /> {copy.unknown}</label><p>{polite?'시간을 모르면 태어난 시간에 따른 풀이는 빼고 읽어요. 사주와 타로는 시간 없이도 볼 수 있어요.':copy.unknownHint}</p></>}</>},
   {id:'place',prompt:voice==='honorific'?'태어난 곳도 알려주실래요?':'태어난 곳도 알려줄래?',content:<><label>{copy.birthPlace}{requireBirthTime&&' (선택)'}<input name="place" value={place} onChange={e=>{setPlace(e.target.value);setCurrentLocation(null);}} placeholder={copy.placeExample} maxLength={120} /></label><CurrentLocationButton locale={locale} translation={readingLocationCopy(locale||'ko')} disabled={busy} onLocation={value=>{setCurrentLocation(value);setPlace(value.name);}}/>{currentLocation&&<p role="status">{copy.locationUsed} {currentLocation.timezone}</p>}{!requireBirthTime&&<p>{copy.placeHint}</p>}<p>{calculationCopy.placeHint}</p></>},
  ];
  const chip=(selected:boolean,label:string,select:()=>void)=><button type="button" key={label} aria-pressed={selected} onClick={select}>{label}</button>;
@@ -138,16 +141,16 @@ export default function ProfileForm({onSaved,editProfile,locale,conversational=f
   <div className={styles.stepActions}>{step>0&&<button type="button" disabled={busy} onClick={()=>setStep(step-1)}>이전</button>}<button disabled={busy} type="submit">{busy?copy.saving:step===3?'저장하고 계속':'다음'}</button></div>
   {error&&<p role="alert">{error}</p>}
  </form>;
- const heading=requireBirthTime?(editProfile?'출생 정보 수정':'출생 정보 입력'):copy.profileHeading;
- const intro=accountLabel||(requireBirthTime?'저장한 프로필은 다음 상담에서도 선택할 수 있어요.':copy.profileIntro);
- const guestLogin=requireBirthTime&&!editProfile&&onLoginDraft&&draftScope.profileId==='account:';
+ const heading=polite?(editProfile?'출생 정보 수정':'출생 정보 입력'):copy.profileHeading;
+ const intro=accountLabel||(polite?'저장한 프로필은 다음 상담에서도 선택할 수 있어요.':copy.profileIntro);
+ const guestLogin=polite&&!editProfile&&onLoginDraft&&draftScope.profileId==='account:';
  const saveLabel=busy?copy.saving:guestLogin?'로그인하고 계속하기':copy.save;
  return conversational?<ProfileChatFields fields={chatFields} formId={formId} onSubmit={save} busy={busy} error={error} saveLabel={saveLabel}/>:<form onSubmit={save} className={`${styles.profileForm}${surface==='paper'?` ${styles.paper}`:''}`} lang={locale||'ko'}>
   <h3>{heading}</h3>
   {guestLogin&&<button type="button" disabled={busy} onClick={event=>{
    const form=event.currentTarget.form;
    if(!form)return;
-   const entry=readLoginDraft(new FormData(form));
+   const entry=loginDraft(new FormData(form));
    if(entry.name||entry.gender||entry.date||entry.time||entry.place||entry.calendar!=='solar')onLoginDraft(entry);
    else onLogin();
   }}>로그인하고 저장된 프로필 불러오기</button>}

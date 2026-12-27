@@ -2,6 +2,8 @@
 import { authFetch } from "@/app/_lib/auth-client";
 import { getApiBaseUrl } from "@/app/_lib/api-config";
 import type { FortuneRecord } from "@/app/yeongnyangi/_lib/api";
+import type { OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
+import type { QuestionDecision } from "@/worker/yeongnyangi/fortune/ask/question-policy";
 
 /** 연이·네오 상담 엔진(/api/fortune-chat/consultations) 클라이언트. 서버 계약은 worker/routes/fortune-chat-consultations.js. */
 export type ChatPersona = "yeoni" | "neo";
@@ -43,8 +45,20 @@ export type CreateConsultationInput = {
   question: string;
   /** 타로에만 보낸다. 명식 운세는 늘 자유 질문(ask)이다. */
   tarotKind?: ChatTarotKind;
+  /** 연이의 한 질문 상담에만 보낸다. 등급과 가격은 서버가 다시 정한다. */
+  questionPlan?: OneQuestionPlan;
+  questionDecision?: QuestionDecision;
+  tarotSpreadId?: string;
+  tarotInputs?: Record<string, unknown>;
   consultationAttemptId: string;
 };
+
+export type OneQuestionOffer = {
+  id: string; domain: ChatDomain; plan: OneQuestionPlan; name: string;
+  featureKey: string; priceKRW: number; chapters: number; followups: number;
+};
+/** 판매 목록. enabled=false 이거나 oneQuestion 이 비면 새 주문을 받지 않는다. */
+export type ChatCatalog = { enabled: boolean; oneQuestion: OneQuestionOffer[] };
 
 export class ConsultationApiError extends Error {
   constructor(public code: string, message: string, public status: number, public retryable = false) {
@@ -119,6 +133,20 @@ export const consultationApi = {
   /** 빈 선택(`""`)은 아무것도 쓰지 않는다 — 이미 있는 결제 증빙만 붙여 본다. */
   activate: (id: string, access: ChatAccessChoice) => call<One>(`/${id}/activate`, { access }).then((r) => r.consultation),
   generate: (id: string) => call<One>(`/${id}/generate`, {}).then((r) => r.consultation),
+  draw: (id: string, body: { picks: number[] } | { auto: true }) => call<One>(`/${id}/draw`, body).then((r) => r.consultation),
+  /** 이어 묻기. turnId 는 같은 질문을 다시 보낼 때 그대로 써야 두 번 차감되지 않는다. */
+  ask: (id: string, turnId: string, question: string) => call<One>(`/${id}/conversation`, { id: turnId, question }).then((r) => r.consultation),
+  continueAsk: (id: string, turnId: string) => call<One>(`/${id}/conversation/continue`, { id: turnId }).then((r) => r.consultation),
+  /** 판매 목록을 읽지 못하면 null. 주문을 막지 않고 서버가 최종 판정하게 둔다. */
+  catalog: async (): Promise<ChatCatalog | null> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/api/fortune-chat/consultations/catalog`, { cache: "no-store", signal: controller.signal });
+      const payload = response.ok ? await response.json() : null;
+      return payload?.ok === true ? { enabled: payload.enabled === true, oneQuestion: Array.isArray(payload.oneQuestion) ? payload.oneQuestion : [] } : null;
+    } catch { return null; } finally { clearTimeout(timer); }
+  },
 };
 
 export type HoneyStatus = {

@@ -3,6 +3,7 @@ import http from 'node:http';
 import { createHoneyExchangeFixture } from './fixtures/mock-honey-exchange.mjs';
 import { createRecommendationMock, MOCK_RECOMMENDATION_TOKEN } from './fixtures/mock-recommendations.mjs';
 import { createTeaMock } from './fixtures/mock-tea-house.mjs';
+import { createYeoniQuestionMock } from './fixtures/mock-yeoni-question.mjs';
 import { createYeoniBeautyMockHandler } from './fixtures/mock-yeoni-beauty.mjs';
 import { createNeoEducationMock } from './lib/mock-neo-education.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -42,6 +43,7 @@ export function createMockApiServer() {
   // Process-local storage: restart clears sessions and profiles, never touches Mongo.
   const profiles = new Map();
   const teaMock = createTeaMock();
+  const yeoniQuestionMock = createYeoniQuestionMock(profiles);
   const honey = createHoneyExchangeFixture(12, 0, 4);
   const recommendationMock = createRecommendationMock();
   const yeoniBeautyMock = createYeoniBeautyMockHandler();
@@ -99,6 +101,25 @@ export function createMockApiServer() {
       }
       if (recommendationMock(route, body, req.headers['x-admin-token'], send, url.searchParams)) return;
       if (await teaMock(route, body, loggedIn ? 'mock-user' : null, send)) return;
+      if (await yeoniQuestionMock(route, body, loggedIn ? 'mock-user' : null, send)) return;
+      if (route === 'GET /api/geocode') return send(200, { name: url.searchParams.get('place') || '서울', timezone: 'Asia/Seoul', lat: 37.5665, lng: 126.978 });
+      if (['POST /api/yeongnyangi/profiles', 'POST /api/yeongnyangi/profiles/update'].includes(route)) {
+        if (!loggedIn) return send(401, { ok: false, code: 'LOGIN_REQUIRED' });
+        const id = String(body.profile?.profileId || `mock-profile-${profiles.size + 1}`);
+        // 실제 서버(worker/routes/profile.js)처럼 화면이 읽는 평평한 칸도 채워 돌려준다.
+        const birth = body.profile?.birth || {};
+        const pad = (value, size = 2) => String(value).padStart(size, '0');
+        const timeUnknown = birth.timeUnknown === true || birth.hour == null;
+        const profile = {
+          ...body.profile, id, profileId: id, timeUnknown, birthTimeUnknown: timeUnknown,
+          birthDate: `${pad(birth.year, 4)}-${pad(birth.month)}-${pad(birth.day)}`,
+          birthTime: timeUnknown ? '' : `${pad(birth.hour)}:${pad(birth.minute || 0)}`,
+          calendarType: birth.calType || 'solar',
+        };
+        profiles.set(id, profile);
+        currentProfileId = id;
+        return send(200, { ok: true, profile });
+      }
       if(heukwolEnabled && heukwolMock(route,body,loggedIn?'mock-user':null,send,url.searchParams))return;
       if (route === 'GET /api/payments/pass-offers') {
         const { listCurrentPassOffers } = await import('../worker/lib/pass-sale-policy.js');
