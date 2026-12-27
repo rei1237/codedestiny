@@ -48,7 +48,9 @@ const ROUTE_FALLBACK_COPY: Record<LoadingLocale, string> = {
 function TarotRouteFallback() {
   return (
     <main className="min-h-dvh bg-[#080612] px-5 py-10 text-[#f5e8ff]" aria-busy="true">
-      <p className="mx-auto mt-28 max-w-sm text-center text-sm font-bold">
+      <h1 className="mx-auto mt-12 max-w-sm text-center text-xl font-bold">힐링 타로 네 장으로 돌아보는 하루</h1>
+      <p className="mx-auto mt-4 max-w-sm break-keep text-sm leading-7">오늘 유난히 기운이 빠진 장면을 하나 떠올려 보세요. 네 장을 읽으며 무엇이 힘들었는지 짚고, 마지막에는 오늘 해 볼 수 있는 작은 행동을 고릅니다.</p>
+      <p className="mx-auto mt-6 max-w-sm text-center text-sm font-bold">
         {ROUTE_FALLBACK_COPY[getCurrentTarotHealingLocale()] || ROUTE_FALLBACK_COPY.ko}
       </p>
     </main>

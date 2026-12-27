@@ -81,6 +81,8 @@ function MobileBottomNav() {
   // 없으면 넘긴 한국어를 돌려주므로 한국어 화면이 비지 않는다.
   const pick = useTPick();
   const pathLocale = localeFromPathname(pathname);
+  // 한국어 화면은 손잡이 없는 5탭(ExploreItems)을 쓴다. 접기는 다국어 4탭에만 남긴다.
+  const koreanTabs = locale === "ko" && !pathLocale;
   const initialCopy = pathLocale ? MOBILE_NAV_SSR_COPY[pathLocale] : undefined;
   const navText = (key: string, original: string) => pick(key, initialCopy?.[key] ?? original);
 
@@ -106,9 +108,15 @@ function MobileBottomNav() {
   }, []);
 
   useEffect(() => {
+    // 한국어 5탭에는 다시 펼칠 손잡이가 없다 — 예전에 저장된 접힘 상태(preflight 가 붙인 클래스 포함)를
+    // 무시해 탭이 사라지지 않게 한다. 저장값 자체는 다국어 탭이 쓰므로 지우지 않는다.
+    if (koreanTabs) {
+      document.body.classList.remove("cd-mnav-collapsed");
+      return;
+    }
     if (collapsed === null) return;
     document.body.classList.toggle("cd-mnav-collapsed", collapsed);
-  }, [collapsed]);
+  }, [collapsed, koreanTabs]);
 
   // 경로가 실제로 바뀌면 대기 표시를 내린다.
   useEffect(() => {
@@ -153,17 +161,19 @@ function MobileBottomNav() {
 
   return (
     <nav className="cd-mnav" aria-label={getNavAriaLabel(locale)}>
-      <button
-        type="button"
-        className="cd-mnav__handle"
-        aria-expanded={collapsed !== true}
-        aria-controls="cd-mnav-list"
-        aria-label={navText(MNAV_TOGGLE_TRANS_KEY, MNAV_TOGGLE_LABEL_KO)}
-        onClick={toggleCollapsed}
-      >
-        <span className="cd-mnav__chevron" aria-hidden="true" />
-      </button>
-      {locale === "ko" && !pathLocale ? (
+      {!koreanTabs && (
+        <button
+          type="button"
+          className="cd-mnav__handle"
+          aria-expanded={collapsed !== true}
+          aria-controls="cd-mnav-list"
+          aria-label={navText(MNAV_TOGGLE_TRANS_KEY, MNAV_TOGGLE_LABEL_KO)}
+          onClick={toggleCollapsed}
+        >
+          <span className="cd-mnav__chevron" aria-hidden="true" />
+        </button>
+      )}
+      {koreanTabs ? (
         <ExploreItems id="cd-mnav-list" active={/^\/records\/?$/.test(pathname) ? "library" : ""} />
       ) : <ul className="cd-mnav__list" id="cd-mnav-list">
         {ACTIVE_MOBILE_TABS.map((tab) => {

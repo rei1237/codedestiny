@@ -178,3 +178,26 @@ test('flag on: [slug] static params add catalog ids only behind FLOW_V2 and ids 
   assert.match(page, /const item=FLOW_V2\?getCatalogItem\(slug\):null/);
   for (const item of listHomeCatalog()) assert.ok(!Object.hasOwn(consultationStories, item.id), `${item.id} collides with a story slug`);
 });
+
+// 상품 상세의 "받는 것" 그림 카드와 진행 3단계: 표(benefit-guide.mjs)·그림 파일·ko 사전이 서로 맞아야 한다.
+test('benefit guide: every flow-v2 product has 3-5 illustrated cards, existing art, no repeated art, and ko copy', async () => {
+  const { benefitGuide, FLOW_V2_BENEFIT_IDS } = await import('../../app/consultations/[slug]/_flow-v2/benefit-guide.mjs');
+  const ko = JSON.parse(read('public/i18n/ko/catalog.json'));
+  const text = (key) => key.split('.').reduce((node, part) => node?.[part], { catalog: ko.catalog ?? ko });
+  const items = listHomeCatalog();
+  assert.deepEqual([...FLOW_V2_BENEFIT_IDS].sort(), items.map(item => item.id).sort(), 'the table covers exactly the home catalog');
+  for (const item of items) {
+    const guide = benefitGuide(item);
+    assert.ok(guide.cards.length >= 3 && guide.cards.length <= 5, `${item.id}: ${guide.cards.length} cards`);
+    assert.deepEqual(guide.steps.map(step => step.id), ['input', 'reading', 'result'], item.id);
+    const arts = [...guide.cards, ...guide.steps, ...(guide.sample ? [guide.sample] : [])].map(entry => entry.art);
+    assert.equal(new Set(arts.map(art => art.src)).size, arts.length, `${item.id}: an art file is used twice`);
+    for (const art of arts) {
+      assert.ok(existsSync(new URL(`public${art.src}`, root)), `${item.id}: missing ${art.src}`);
+      assert.ok(art.w > 0 && art.h > 0, `${item.id}: ${art.src} needs a reserved size`);
+    }
+    const keys = [...guide.cards.flatMap(card => [card.titleKey, card.textKey]), ...guide.steps.flatMap(step => [step.labelKey, step.textKey]),
+      ...(guide.sample ? [guide.sample.altKey, guide.sample.captionKey] : [])].filter(Boolean);
+    for (const key of keys) assert.ok(typeof text(key) === 'string' && text(key).trim(), `${item.id}: ko copy missing for ${key}`);
+  }
+});

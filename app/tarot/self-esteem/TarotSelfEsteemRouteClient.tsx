@@ -48,7 +48,9 @@ const ROUTE_FALLBACK_COPY: Record<LoadingLocale, string> = {
 function TarotRouteFallback() {
   return (
     <main className="min-h-dvh bg-[#080612] px-5 py-10 text-[#f5e8ff]" aria-busy="true">
-      <p className="mx-auto mt-28 max-w-sm text-center text-sm font-bold">
+      <h1 className="mx-auto mt-12 max-w-sm text-center text-xl font-bold">내 기준을 되찾는 다섯 장의 타로</h1>
+      <p className="mx-auto mt-4 max-w-sm break-keep text-sm leading-7">다른 사람의 기대에 맞추느라 하고 싶은 말을 삼켰던 순간을 떠올려 보세요. 다섯 장을 따라가며 다음에는 어떤 선택을 하고 싶은지 정리해 보세요.</p>
+      <p className="mx-auto mt-6 max-w-sm text-center text-sm font-bold">
         {ROUTE_FALLBACK_COPY[getCurrentTarotSelfEsteemLocale()] || ROUTE_FALLBACK_COPY.ko}
       </p>
     </main>
