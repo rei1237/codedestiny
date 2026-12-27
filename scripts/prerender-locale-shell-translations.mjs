@@ -205,17 +205,20 @@ for (const baseDir of ["dist", "out", ".open-next/assets"]) {
     let catalogReplaced = 0;
     const catalogMarkers = (markupOnly.match(/\sdata-catalog-(?:key|won)="/g) || []).length;
     if (catalogMarkers > 0) {
-      const catalogPath = resolve(rootDir, "public", "i18n", dictionaryName, "catalog.json");
-      if (!existsSync(catalogPath)) {
-        console.error(`[locale-prerender] missing catalog dictionary: ${catalogPath}`);
-        process.exit(1);
+      // concept.json 은 질문 진열대 카드 문구다(#questionShelf).
+      const catalogPaths = ["catalog", "concept"].map((name) => resolve(rootDir, "public", "i18n", dictionaryName, `${name}.json`));
+      for (const catalogPath of catalogPaths) {
+        if (!existsSync(catalogPath)) {
+          console.error(`[locale-prerender] missing catalog dictionary: ${catalogPath}`);
+          process.exit(1);
+        }
       }
       const simpleCatalog = [...markupOnly.matchAll(CATALOG_KEY_ELEMENT)].length + [...markupOnly.matchAll(CATALOG_WON_ELEMENT)].length;
       if (simpleCatalog < catalogMarkers) {
         console.error(`[locale-prerender] ${baseDir}/${locale}: ${catalogMarkers - simpleCatalog} data-catalog element(s) contain nested markup.`);
         process.exit(1);
       }
-      ({ output, replaced: catalogReplaced } = translateCatalogMarkers(translated, flattenDictionary(JSON.parse(readFileSync(catalogPath, "utf8")))));
+      ({ output, replaced: catalogReplaced } = translateCatalogMarkers(translated, Object.assign({}, ...catalogPaths.map((path) => flattenDictionary(JSON.parse(readFileSync(path, "utf8")))))));
     }
     writeFileSync(shellPath, output, "utf8");
     touched += 1;

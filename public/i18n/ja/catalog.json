@@ -183,7 +183,9 @@
     "home": {
       "title": "いま見たい占いを選んでください",
       "chipsLabel": "占いの分類",
-      "seeAll": "すべて見る"
+      "seeAll": "すべて見る",
+      "more": "占いをもっと見る",
+      "browseAll": "見つからないときは、すべての占いを見る"
     },
     "categories": {
       "all": "すべて",
@@ -192,7 +194,10 @@
       "money-work": "お金・仕事",
       "life-flow": "人生の流れ",
       "tarot": "タロット",
-      "compatibility": "相性"
+      "compatibility": "相性",
+      "self": "自分・こころ",
+      "ask": "質問・神託",
+      "family": "家族・暮らし"
     },
     "consultTab": {
       "title": "質問してすぐに相談",

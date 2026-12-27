@@ -15,22 +15,23 @@ export const POPULAR_TOP_N = 5;
 const img = (file) => `/images/service-introductions/${file}`;
 
 // 큐레이션 순서 = 표본 부족 시 채우는 순서. paymentKeys 는 결제 기록의 featureKey 들이다.
+// price 는 paymentKeys 중 가장 낮은 등록 가격(원), 가격이 갈리면 priceFrom 으로 "부터"를 붙인다. 테스트가 가격 등록소와 대조한다.
 export const POPULAR_SERVICES = Object.freeze([
-  { id: "love-secret-ai", featureKey: "love-secret-ai-consultation", name: "연애 비책", href: "/love-secret-ai/", image: img("love-secret-ai-320.webp"), paymentKeys: ["love-secret-ai-consultation"] },
-  { id: "new-year-ai", featureKey: "new-year-ai-consultation", name: "신년운세", href: "/new-year-ai-consultation/", image: img("new-year-ai-320.webp"), paymentKeys: ["new-year-ai-consultation"] },
-  { id: "life-book-ai", featureKey: "life-book-ai-consultation", name: "인생의 책", href: "/life-book-ai/", image: img("life-book-ai-320.webp"), paymentKeys: ["life-book-ai-consultation"] },
-  { id: "master-love-codex", featureKey: "master-love-codex", name: "마스터 인연의 서", href: "/master-love-codex/", image: img("master-love-codex-320.webp"), paymentKeys: ["master-love-codex", "master-love-codex-compat"] },
-  { id: "fortune-tea-house", featureKey: "fortune-tea-house-tarot-consultation", name: "운명의 찻집", href: "/fortune-tea-house/", image: img("fortune-tea-house-320.webp"), paymentKeys: ["fortune-tea-house-tarot-consultation", "fortune-tea-house-tarot-five-consultation", "fortune-tea-house-saju-consultation", "fortune-tea-house-saju-joint-consultation", "fortune-tea-house-saju-compatibility-consultation", "fortune-tea-house-sukuyo-compatibility-consultation"] },
-  { id: "neo-operation-room", featureKey: "neo-operation-room-consultation", name: "팩폭 전략소", href: "/neo-operation-room/", image: img("neo-operation-room-320.webp"), paymentKeys: ["neo-operation-room-consultation"] },
-  { id: "fusion-fortune", featureKey: "fusion-fortune-consultation", name: "초융합 심층 리딩", href: "/fusion-fortune/", image: img("fusion-fortune-masters-v3-320.webp"), paymentKeys: ["fusion-fortune-consultation"] },
-  { id: "heukwol", featureKey: "heukwol-warning-consultation", name: "흑월의 경고", href: "/heukwol/", image: img("heukwol-320.webp"), paymentKeys: ["heukwol-warning-consultation"] },
-  { id: "karma-destiny-ai", featureKey: "karma-destiny-ai-consultation", name: "네오와 서한비의 붉은 실", href: "/karma-destiny-ai/", image: img("karma-destiny-ai-320.webp"), paymentKeys: ["karma-destiny-ai", "karma-destiny-ai-consultation"] },
-  { id: "fortune-chat", featureKey: "fortune-chat-consultation", name: "대화형 운명 상담", href: "/fortune-chat/", image: img("fortune-chat-320.webp"), paymentKeys: ["fortune-chat-consultation", "fortune-chat-question-mackerel", "fortune-chat-question-salmon", "fortune-chat-question-flounder", "fortune-chat-question-tuna"] },
-  { id: "naming-ai", featureKey: "premium-naming-prompt", name: "전문가 작명소", href: "/naming-ai/", image: img("naming-ai-320.webp"), paymentKeys: ["premium-naming-prompt"] },
-  { id: "saju-sibyl", featureKey: "premium-sibyl-dominator", name: "시빌라 연간 대비 리포트", href: "/saju/sibyl/", image: img("saju-sibyl-320.webp"), paymentKeys: ["premium-sibyl-dominator"] },
-  { id: "nakshatra-ai", featureKey: "nakshatra-ai-consultation", name: "숙요·나크샤트라 통합 상담", href: "/nakshatra/ai/", image: img("nakshatra-ai-320.webp"), paymentKeys: ["nakshatra-ai-consultation"] },
-  { id: "tarot-mindscan", featureKey: "tarot-mindscan", name: "말과 행동 사이 타로", href: "/tarot/mindscan/", image: img("tarot-mindscan-320.webp"), paymentKeys: ["tarot-mindscan"] },
-  { id: "neo-consultation", featureKey: "neo-email-consultation", name: "네오에게 물어봐", href: "/neo-consultation/", image: img("neo-consultation-320.webp"), paymentKeys: ["neo-email-consultation"] },
+  { id: "love-secret-ai", featureKey: "love-secret-ai-consultation", name: "연애 비책", href: "/love-secret-ai/", image: img("love-secret-ai-320.webp"), price: 30000, paymentKeys: ["love-secret-ai-consultation"] },
+  { id: "new-year-ai", featureKey: "new-year-ai-consultation", name: "신년운세", href: "/new-year-ai-consultation/", image: img("new-year-ai-320.webp"), price: 30000, paymentKeys: ["new-year-ai-consultation"] },
+  { id: "life-book-ai", featureKey: "life-book-ai-consultation", name: "인생의 책", href: "/life-book-ai/", image: img("life-book-ai-320.webp"), price: 30000, paymentKeys: ["life-book-ai-consultation"] },
+  { id: "master-love-codex", featureKey: "master-love-codex", name: "마스터 인연의 서", href: "/master-love-codex/", image: img("master-love-codex-320.webp"), price: 30000, priceFrom: true, paymentKeys: ["master-love-codex", "master-love-codex-compat"] },
+  { id: "fortune-tea-house", featureKey: "fortune-tea-house-tarot-consultation", name: "운명의 찻집", href: "/fortune-tea-house/", image: img("fortune-tea-house-320.webp"), price: 5000, priceFrom: true, paymentKeys: ["fortune-tea-house-tarot-consultation", "fortune-tea-house-tarot-five-consultation", "fortune-tea-house-saju-consultation", "fortune-tea-house-saju-joint-consultation", "fortune-tea-house-saju-compatibility-consultation", "fortune-tea-house-sukuyo-compatibility-consultation"] },
+  { id: "neo-operation-room", featureKey: "neo-operation-room-consultation", name: "팩폭 전략소", href: "/neo-operation-room/", image: img("neo-operation-room-320.webp"), price: 30000, paymentKeys: ["neo-operation-room-consultation"] },
+  { id: "fusion-fortune", featureKey: "fusion-fortune-consultation", name: "초융합 심층 리딩", href: "/fusion-fortune/", image: img("fusion-fortune-masters-v3-320.webp"), price: 50000, paymentKeys: ["fusion-fortune-consultation"] },
+  { id: "heukwol", featureKey: "heukwol-warning-consultation", name: "흑월의 경고", href: "/heukwol/", image: img("heukwol-320.webp"), price: 50000, paymentKeys: ["heukwol-warning-consultation"] },
+  { id: "karma-destiny-ai", featureKey: "karma-destiny-ai-consultation", name: "네오와 서한비의 붉은 실", href: "/karma-destiny-ai/", image: img("karma-destiny-ai-320.webp"), price: 30000, paymentKeys: ["karma-destiny-ai", "karma-destiny-ai-consultation"] },
+  { id: "fortune-chat", featureKey: "fortune-chat-consultation", name: "대화형 운명 상담", href: "/fortune-chat/", image: img("fortune-chat-320.webp"), price: 5000, priceFrom: true, paymentKeys: ["fortune-chat-consultation", "fortune-chat-question-mackerel", "fortune-chat-question-salmon", "fortune-chat-question-flounder", "fortune-chat-question-tuna"] },
+  { id: "naming-ai", featureKey: "premium-naming-prompt", name: "전문가 작명소", href: "/naming-ai/", image: img("naming-ai-320.webp"), price: 30000, paymentKeys: ["premium-naming-prompt"] },
+  { id: "saju-sibyl", featureKey: "premium-sibyl-dominator", name: "시빌라 연간 대비 리포트", href: "/saju/sibyl/", image: img("saju-sibyl-320.webp"), price: 20000, paymentKeys: ["premium-sibyl-dominator"] },
+  { id: "nakshatra-ai", featureKey: "nakshatra-ai-consultation", name: "숙요·나크샤트라 통합 상담", href: "/nakshatra/ai/", image: img("nakshatra-ai-320.webp"), price: 30000, paymentKeys: ["nakshatra-ai-consultation"] },
+  { id: "tarot-mindscan", featureKey: "tarot-mindscan", name: "말과 행동 사이 타로", href: "/tarot/mindscan/", image: img("tarot-mindscan-320.webp"), price: 5000, paymentKeys: ["tarot-mindscan"] },
+  { id: "neo-consultation", featureKey: "neo-email-consultation", name: "네오에게 물어봐", href: "/neo-consultation/", image: img("neo-consultation-320.webp"), price: 30000, paymentKeys: ["neo-email-consultation"] },
 ]);
 
 const BY_FEATURE_KEY = new Map(POPULAR_SERVICES.map((service) => [service.featureKey, service]));

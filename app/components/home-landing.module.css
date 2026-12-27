@@ -62,9 +62,19 @@
   --garden-scene: image-set(url("/images/home/illustrated/moon-garden-wide-v1.avif") type("image/avif"), url("/images/home/illustrated/moon-garden-wide-v1.webp") type("image/webp"));
   position: relative;
   isolation: isolate;
-  background: #06215a var(--garden-scene) 72% 40% / cover no-repeat;
+  background: #06215a;
   padding-block: clamp(20px, 2vw, 32px) 22px;
   color: #fffbf1;
+}
+/* 질문 진열대가 들어와 패널이 길어져도 그림은 예전 패널 높이(약 1,180px)로만 덮는다. 패널 전체를 덮으면 그림이 확대돼 달이 화면 밖으로 밀린다. */
+.garden::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(100%, 1180px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(rgb(6 33 90 / 0) calc(100% - 180px), #06215a), var(--garden-scene) 72% 40% / cover no-repeat;
 }
 /* 정원 아래쪽을 검색 띠의 밤색으로 풀어 경계선이 보이지 않게 한다. */
 .garden::after {
@@ -141,6 +151,21 @@
   text-wrap: balance;
 }
 .heroDraw { width: 100%; }
+/* 질문 진열대: 밤하늘 위라 제목·링은 달빛, 카드는 진주색 면(styles/question-shelf.css 의 --qs-* 를 섹션에서 덮는다). */
+.shelf { width: 100%; max-width: 980px; margin-block: 8px 12px; }
+/* 좁은 화면에서는 본문 여백보다 넓게 써 카드 글자가 한 단어씩 꺾이지 않게 한다(남색 패널 안쪽 8px). */
+@media (max-width: 759px) { .shelf { width: calc(100vw - 48px); margin-inline: calc(50% - 50vw + 24px); } }
+.landing .shelf > section {
+  --qs-title: #ffebc2;
+  --qs-ring: #ffebc2;
+  --qs-ink: var(--hl-ink);
+  --qs-muted: var(--hl-muted);
+  --qs-price: var(--hl-rose);
+  --qs-card: var(--hl-pearl);
+  --qs-line: var(--hl-rule);
+  --qs-line-strong: var(--hl-gold);
+}
+.shelf h2 { text-align: center; text-shadow: 0 2px 5px #041c49; }
 /* 관문 맨 위 기록 한 줄(2026-12-22 "명리학자 박병하의 기록 부각"): 밤하늘 위 금빛 글씨, 금빛 선은 이 한 줄만. */
 .evidence { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 10px; margin: 0 auto 12px; padding-bottom: 8px; max-width: 34em; text-align: center; color: #f5d192; border-bottom: 1px solid var(--hl-gold); }
 .landing .evidence .record { width: auto; max-width: none; font-size: .8125rem; font-weight: 700; line-height: 1.5; }

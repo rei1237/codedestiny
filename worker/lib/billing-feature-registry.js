@@ -13,6 +13,7 @@ import {
   normalizePaidFeaturePricingShape,
 } from "./billing-policy.js";
 import { resolveMusicTrackUnlockPricing } from "../../lib/music-access-policy.js";
+import { saleFlagAllows } from "../../lib/payment/sale-flag.mjs";
 
 // 이 표가 소유하는 고유 정보는 (categoryKey, subFeatureKey) → featureKey 매핑과 카테고리 라벨뿐이다.
 // 가격(cost)과 사유(reason)는 FEATURE_KEY_PRICE_TABLE 에서 파생한다 — 여기에 숫자를 다시 적으면
@@ -389,11 +390,12 @@ export function getBillingFeaturePricing(input = {}) {
   };
 }
 
-// saleFlag 가 붙은 가격 행은 그 env 플래그가 "1"·"true"·"on" 인 요청에서만 팔린다. env 를 넘기지 않으면 닫힌다(fail-closed).
+// saleFlag 가 붙은 가격 행은 그 env 플래그가 전체("1"·"true"·"on") 또는 이 가격 키를 연 요청에서만 팔린다. env 를 넘기지 않으면 닫힌다(fail-closed).
 export function assertFeatureEnabled(pricing, env) {
-  const row = FEATURE_KEY_PRICE_TABLE[normalizePaidFeatureKey(pricing?.featureKey || pricing?.productId)];
+  const key = normalizePaidFeatureKey(pricing?.featureKey || pricing?.productId);
+  const row = FEATURE_KEY_PRICE_TABLE[key];
   if (row?.saleEnabled === false
-    || (row?.saleFlag && !["1", "true", "on"].includes(String(env?.[row.saleFlag] ?? "").trim().toLowerCase()))) {
+    || (row?.saleFlag && !saleFlagAllows(env?.[row.saleFlag], key))) {
     return { ok: false, code: "PRODUCT_SALE_DISABLED", message: "상담을 준비하고 있어요. 아직 결제는 진행되지 않아요." };
   }
   if (!pricing) {

@@ -95,6 +95,14 @@ export function GuidedFlowShell({ flow, labels, titles, landing, renderStep, bra
     title.focus({ preventScroll: true });
   }, [step, state.source]);
 
+  // 답을 고르는 동안은 하단 메뉴를 숨긴다(styles/mobile-bottom-nav.css). 시각 입력칸과 '시간을 몰라요'가 메뉴에 가렸다(2026-12-27 실측).
+  const collecting = Boolean(step && step.kind !== 'result');
+  useEffect(() => {
+    if (!collecting) return;
+    document.body.classList.add('cd-guided-input');
+    return () => document.body.classList.remove('cd-guided-input');
+  }, [collecting]);
+
   if (!step) return <div ref={rootRef} {...rootProps(brand, className)}>{landing}</div>;
 
   const title = titles[step.id] || '';
@@ -102,7 +110,7 @@ export function GuidedFlowShell({ flow, labels, titles, landing, renderStep, bra
   const progressText = countedIndex >= 0 ? labels.progress(countedIndex + 1, counted.length) : '';
   const answered = controller.canAdvance();
   const reduced = state.reducedMotion;
-  const showNext = step.kind === 'input' || (step.kind === 'choice' && (reduced || answered));
+  const showNext = step.kind === 'input' || (step.kind === 'choice' && (reduced || step.autoAdvance === false || answered));
 
   return (
     <div ref={rootRef} {...rootProps(brand, className)} data-reduced={reduced ? 'true' : 'false'}>
@@ -137,7 +145,7 @@ export function GuidedFlowShell({ flow, labels, titles, landing, renderStep, bra
               type="button"
               className={`cd-yehwa-button cd-yehwa-button--primary ${styles.primary}`}
               disabled={!answered}
-              onClick={() => { controller.cancelAutoAdvance(); controller.next('cta'); }}
+              onClick={() => { controller.cancelAutoAdvance(); controller.next('cta', { from: step.id }); }}
             >
               {ctaLabels?.[step.id] || labels.next}
             </button>

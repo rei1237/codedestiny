@@ -34,8 +34,13 @@ function chapterEvidenceItems(evidence, chapter) {
     .filter((row) => ids.has(row?.id));
 }
 
+// "나 병화, 상대 임수"처럼 두 사람을 나눠 적은 값. 본문은 "당신은 병화, 상대는 임수"로 부르므로 사람을 뺀 값으로도 알아본다.
+const PERSON_PREFIX = /^(?:나|내|상대)\s+/u;
+const personalValues = (text) => text.split(/[,·]/u).map((part) => part.trim())
+  .filter((part) => PERSON_PREFIX.test(part)).map((part) => part.replace(PERSON_PREFIX, ""));
+
 // 한 근거를 본문에서 알아볼 문자열. 한 글자짜리는 우연히 맞기 쉬워 뺀다.
-const citeTokens = (item) => [item.label, ...valueStrings(item.value)]
+const citeTokens = (item) => [item.label, ...valueStrings(item.value).flatMap((text) => [text, ...personalValues(text)])]
   .map(compact).filter((token) => token.length >= 2);
 
 /** 금지 문장을 지운다. 문단이 비면 문단째 지우고, 본문이 통째로 비면 원문을 그대로 둔다. */

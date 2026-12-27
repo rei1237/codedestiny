@@ -6,6 +6,7 @@ import {buildChemiReport,BIAS_MOODS,type ChemiReport} from '../../../app/saju/de
 import ChemiCoreCard from '../../../app/saju/destiny-bias/components/chemi/ChemiCoreCard';
 import {PHOTOCARD_THEMES} from '../../../app/saju/destiny-bias/components/chemi/PhotocardFace';
 import BiasReport from './BiasReport';
+import BiasChemiReading from './BiasChemiReading';
 import BiasExport from './BiasExport';
 import {useFreeFortuneFeature} from '../../../app/hooks/useFortunePromo';
 import {isFreeFortuneFeatureKey} from '../../../lib/payment/free-fortune-policy.mjs';
@@ -61,8 +62,9 @@ export default function BiasReading(){
       <ChemiCoreCard report={reading} themeKey={theme}/>
       <p className="muted">카드의 점수는 기존 최애운명 계산 규칙으로 표현한 기질 지표예요. 실제 관계가 이루어질 확률이나 상대의 마음을 뜻하지 않아요.</p>
       <BiasExport key={`${reading.serial}-${theme}`} report={reading} theme={theme}/>
+      {reading.copy.reading&&<BiasChemiReading reading={reading.copy.reading}/>}
       <BiasReport report={reading}/>
-      {reading.copy.points.map(point=><section key={point.label}><h3>{point.label}</h3><p>{point.text}</p><p className="muted">{point.evidenceKo}</p></section>)}
+      {!reading.copy.reading&&reading.copy.points.map(point=><section key={point.label}><h3>{point.label}</h3><p>{point.text}</p><p className="muted">{point.evidenceKo}</p></section>)}
       <h3>{reading.copy.scenario.label}</h3><p>{reading.copy.scenario.setting}</p><p>{reading.copy.scenario.text}</p>
       <h3>{reading.copy.caution.label}</h3><p>{reading.copy.caution.text}</p><p className="muted">{reading.copy.caution.evidenceKo}</p>
       <h3>{reading.copy.finish.label}</h3><p>{reading.copy.finish.text}</p>

@@ -1,7 +1,7 @@
 ---
 status: in-progress
-updated: 2026-12-25
-next: 1차 5종 등록 완료(판매 플래그 OFF). 사용자 결정 대기 — 추가 스테이징 배포, 돈그릇 "빈 그릇" 화면 이름, 규칙 명리 검수, 운영 개시 시점, 2차 6종 진행
+updated: 2026-12-27
+next: 스테이징 테스트 결제 1회 완주 확인. 사용자 결정 대기 — 고친 지시문으로 2회차 실제 생성, 규칙 표 4개 명리 검수, 상품별 판매 열기
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
@@ -9,10 +9,32 @@ next: 1차 5종 등록 완료(판매 플래그 OFF). 사용자 결정 대기 —
 ## 첫 행동
 
 1. `git branch --show-current`, `git status`, `git pull --ff-only` 로 main·clean 을 확인한다.
-2. [docs/plans/concept-consult/02-framework.md](../plans/concept-consult/02-framework.md) 14절(Gate 2 질문)과 12절(건드릴 파일)을 읽는다.
-3. Gate 2 결정은 받았다(아래 승인 표). `git log` 와 `git status` 로 Phase 2 구현이 어디까지 커밋됐는지 확인하고 이어서 한다.
+2. 아래 "질문형 8종" 절과 승인 표의 마지막 두 줄을 읽는다. 등록 지점은 [02-framework.md](../plans/concept-consult/02-framework.md) 15절.
+3. 승인이 난 항목만 진행한다. 배포·판매 열기·실제 LLM·결제는 항목마다 따로 승인을 받는다.
 
-## 지금 상태
+## 질문형 8종 (2026-12-27)
+
+가격은 8종 모두 5,000원(50코인). 판매 플래그는 닫혀 있고 전부 mock 으로만 검증했다.
+
+| 상품 | id | 장 | 마스터 | 판정 규칙 |
+|---|---|---|---|---|
+| 돈그릇 | `money-bowl` | 9 | 네오 | 기존 |
+| 홀림 사주 | `nine-charm` | 7 | 서한비 | 기존 |
+| 재회 판독 | `reunion-reading` | 9 | 서한비 | 기존 |
+| 결혼 비책 | `marriage-secret` | 12 | 연이 | 기존 |
+| 썸 판독 | `crush-reading` | 7 | 서한비 | `crushStage` — [정의서](../plans/concept-consult/03-products/crush-reading.md) |
+| 사주 티어 | `saju-tier` | 5 | 네오 | `sajuTier` — [정의서](../plans/concept-consult/03-products/saju-tier.md) |
+| 귀인과 악연 | `noble-and-foe` | 7 | 윤달 | `nobleType`·`nobleWindows` — [정의서](../plans/concept-consult/03-products/noble-and-foe.md) |
+| 권태기 판독 | `slump-reading` | 9 | 연이 | `slumpVerdict` — [정의서](../plans/concept-consult/03-products/slump-reading.md) |
+
+- **상품별로 여는 법**: 서버 변수 `CONCEPT_CONSULT_V1` 에 `concept-money-bowl,concept-nine-charm` 처럼 가격 키를 쉼표로 적으면 그 상품만 팔린다. `1`·`true`·`on` 은 전체다. 상품 화면은 빌드 변수 `NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS` 로 따로 켜지며 지금은 스테이징 빌드에만 있다. 둘 다 켜야 고객이 살 수 있다.
+- **사이트맵**: 여는 상품의 정의(`lib/concept-consult/products/<id>.mjs`)에 `seo.indexable: true` 를 넣고 `npm run sitemap:generate` 를 돌려 같은 배포에 싣는다.
+- **진열대**: `/` 4장, `/ggulggul/` 8장. 원본은 `lib/catalog/question-shelf.mjs`, 마크업은 `render-question-shelf.mjs`, 동작은 `js/core/question-shelf.mjs`. `GET /api/concept-consult/status` 가 연 상품만 보이고, 닫혔거나 응답이 없거나 상품 화면이 없는 배포면 기존 상담 4장이 보인다.
+- **닫았을 때**: 맛보기와 새 구매만 막는다. 이미 산 결과 읽기, 결제한 생성의 재개, 이어 묻기는 계속 열린다.
+- **측정**: 진열대 클릭 → 상품 도착 → 입력 완료 → 결제 시작·완료 → 결과 열람을 상품 키로만 남긴다(`docs/analytics-kpi.md`). 이용권이 바로 적용되면 결제창 없이 결과 열람으로 이어진다.
+- **그림**: 원장 `docs/design/question-shelf-art.json`. 🔴 썸 판독 그림은 인물의 옷이 교복처럼 보여, 판매를 열기 전에 성인 복장 그림으로 바꾸기를 권한다.
+
+## 지금 상태 (2026-12-23 기록)
 
 - 단계: Phase 0·1 완료, **Phase 2 공통 틀 구현 완료**(커밋 `485d041232`, 플래그 `CONCEPT_CONSULT_V1` 기본 OFF, 상품 0개라 모든 요청 404, 가격 등록 없음). mock 검증만 했다. 구현 기록과 Phase 3 선결 과제는 `02-framework.md` 15절.
 - 산출물: `docs/plans/concept-consult/master-prompt.md`(지시서 원문), `00-audit.md`, `00-audit-evidence/`(섹션 9개 + 키별 원자료), `01-design-system.md`(Phase 1 설계안).
@@ -29,6 +51,9 @@ next: 1차 5종 등록 완료(판매 플래그 OFF). 사용자 결정 대기 —
 | 2026-12-23 | "내가 따로 말하지 않은 결정은 추천안으로 진행하되, 결제·가격·세계관·삭제에 관한 것은 반드시 묻는다." | 00-audit.md 7.3 의 ★ 표시 질문은 답을 받아야 한다 |
 | 2026-12-23 | "전부 추천안으로 진행해" | 01-design-system.md 9절 G1-1~G1-5 전부 추천안. 토큰·공통 컴포넌트를 새 경로에만 구현하고 02-framework.md 작성까지. Phase 2 구현·가격 등록·결제 파일 변경·삭제는 승인 없음 |
 | 2026-12-23 | "전부 추천안으로 진행해" (02-framework.md 작성 직후) | 02-framework.md 14절 G2-1~G2-8 전부 추천안으로 해석: 새 가격은 9,900원 한 단계만, Phase 3 구미호 사주 때 등록 / 이용권 상한 불변 / 웹만 / mock 으로 끝까지 통과시킨 뒤 스테이징 배포·테스트 결제·실LLM 1회는 따로 승인 요청 / 새 라우트를 유료 흐름 게이트 대상에 포함 / 하한 80%·보강 1회 / 후속 질문 서버는 초융합 방식 / 플래그 기본 OFF. 승인 범위는 Phase 2 공통 틀 구현(플래그 OFF, mock). 동결 파일 변경·실결제·실LLM·배포·가격 일괄 등록·삭제는 승인 없음 |
+| 2026-12-26 | (질문형 8종 지시서 1절 요약) 신규 4종의 정의·근거 추출·판정 규칙·화면·가격 등록, 진열대, 그림 8장, main 커밋과 push | 구현과 push 까지. 운영·스테이징 배포, 플래그 켜기, 실제 LLM, 결제, 동결 파일, 앱·앱인토스 판매는 승인 없음 |
+| 2026-12-26 | "참고로 유료 서비스이니까 모두 5천원으로 가격은 설정해줘" | 질문형 8종 전부 5,000원. 지시서의 가격표와 "기존 상품 가격 변경 미승인"보다 우선. `egypt-oracle` 과 다른 상담 가격은 그대로 |
+| 2026-12-27 | "실제 LLM 생성 8종이랑 스테이징 테스트 결제 승인할게 진행해줘" | 상품별 실제 생성 정확히 1회씩(8종 모두 소진)과 스테이징 배포·테스트 결제 1회. 2회차 생성, 운영 배포, 운영 플래그 켜기, 실결제, 동결 파일, 앱 판매는 승인 없음 |
 
 ## 작업 규칙과 함정
 
@@ -50,6 +75,10 @@ next: 1차 5종 등록 완료(판매 플래그 OFF). 사용자 결정 대기 —
 - [x] Phase 1 구현(토큰·컴포넌트 14종·확인 화면, 새 경로만) + `02-framework.md`
 - [x] Gate 2 — "전부 추천안으로 진행해"(2026-12-23)
 - [x] Phase 2 공통 틀 구현(플래그 `CONCEPT_CONSULT_V1` OFF) → mock 검증
-- [ ] Phase 2 검증 기준(스테이징 테스트 결제 완주) — 승인 대기
-- [ ] Phase 3 구미호 사주 — 도화·홍염·월운 근거 추가가 선결(`02-framework.md` 15절)
+- [ ] Phase 2 검증 기준(스테이징 테스트 결제 완주) — 2026-12-27 승인. 로그인과 카드 인증은 사용자가 한다
+- [x] Phase 3 구미호 사주(홀림 사주)와 1차 4종 등록
+- [x] 질문형 8종(신규 4종 포함)·진열대·상품 첫 화면·전달 시나리오 9개(mock)
+- [ ] 규칙 표 4개 명리 검수 — 사용자
+- [x] 상품별 실제 LLM 생성 1회(2026-12-27, 94호출 약 0.241달러, 8종 모두 200). 분량 부족·보강이 초안을 베낌·내부 이름 노출·지난 날짜 안내를 지시문과 검사에서 고쳤다. 고친 뒤의 실제 글은 아직 확인하지 않았다
+- [ ] 고친 지시문으로 2회차 실제 생성, 상품별 판매 열기 — 승인 대기
 - [ ] 이후 Phase 는 지시서 순서와 Gate 0 결정에 따른다

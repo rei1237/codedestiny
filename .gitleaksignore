@@ -443,3 +443,7 @@ a554a0f036ad3fb5b9952f5651fcdbf939fc92fd:__tests__/worker/neo-education-fulfillm
 
 # 2026-12-08 verified non-secret: public Golden Garden translation identifier (12 locales).
 842a4a663dff200cdf4c3e3e06e9e43334e50ac4:worker/lib/saju-section/runtime.generated.mjs:generic-api-key:14
+
+# 2026-12-27 오탐: 질문 진열대의 공개 localStorage 이름 cd-question-shelf-v1(카드 표시 캐시, 비밀값 아님). 정확한 과거 지문만 등록한다.
+d408e05f58eae6587c1fc3b77fc22a04c588af9a:js/core/question-shelf.mjs:generic-api-key:5
+d408e05f58eae6587c1fc3b77fc22a04c588af9a:public/js/core/question-shelf.mjs:generic-api-key:5

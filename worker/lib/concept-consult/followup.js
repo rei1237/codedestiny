@@ -10,9 +10,11 @@ import { callGeminiText } from "../gemini.js";
 import { normalizeNarrativeBody, completeNarrativeBody } from "../paid-narrative-candidate.js";
 import { countPaidReportBodyChars } from "../paid-report-quality.js";
 import { clampSyncLlmTimeoutMs } from "../sync-llm-timeout.js";
+import { isStagingLlmMockEnabled } from "../staging-llm-mock.js";
 import { json } from "../http.js";
 import { toAiLocale } from "../../../lib/i18n/ai-locale.js";
-import { buildConceptFollowupPrompt } from "./prompt.js";
+import { buildConceptFollowupPrompt, conceptPracticeText } from "./prompt.js";
+import { conceptQuestionSafety } from "./question-safety.js";
 
 const RESULT_ID_RE = /^[a-zA-Z0-9:_-]{8,120}$/;
 const QUESTION_ID_RE = /^[a-f0-9-]{36}$/i;
@@ -46,16 +48,18 @@ async function paid(env, doc) {
 }
 
 // 저장된 근거 묶음과 결과 본문 요약만 보고 답한다. 새 계산은 하지 않는다.
-async function generate(env, doc, question, { product, masterName }) {
+async function generate(env, doc, question, { product, masterName, persona }) {
   const state = doc.metadata.paidNarrative;
   const chapters = (state.tasks || []).map((task) => `- ${task.title || task.id}: ${String(state.parts?.[task.id] || "").slice(0, SUMMARY_CHARS_PER_CHAPTER)}`);
   const earlier = answersOf(doc).map((turn) => `- 앞선 질문: ${turn.question}\n  답: ${String(turn.answer).slice(0, SUMMARY_CHARS_PER_CHAPTER)}`);
-  const prompt = buildConceptFollowupPrompt({ product, masterName, evidence: state.conceptEvidence, summary: [...chapters, ...earlier].join("\n"), question });
+  const prompt = buildConceptFollowupPrompt({ product, masterName, persona, evidence: state.conceptEvidence, summary: [...chapters, ...earlier].join("\n"), question });
   const ai = await callGeminiText(env, prompt, {
     taskType: "concept-consult-followup", locale: toAiLocale(state.locale), temperature: 0.4,
     maxOutputTokens: 6000, thinkingBudget: 0, timeoutMs: clampSyncLlmTimeoutMs(75000), maxProviderAttempts: 1, fallbackToWorkersAI: false,
   });
-  if (!ai?.ok || ai.isMock || /mock/i.test(`${ai.provider || ""} ${ai.model || ""}`) || ai.truncated || ai.finishReason === "MAX_TOKENS") throw Error("FOLLOWUP_GENERATION_FAILED");
+  const isMock = Boolean(ai?.isMock) || /mock/i.test(`${ai?.provider || ""} ${ai?.model || ""}`);
+  if (ai?.ok && isMock && isStagingLlmMockEnabled(env)) return conceptPracticeText(question);
+  if (!ai?.ok || isMock || ai.truncated || ai.finishReason === "MAX_TOKENS") throw Error("FOLLOWUP_GENERATION_FAILED");
   const answer = normalizeNarrativeBody(String(ai.text || ""));
   if (!completeNarrativeBody(answer) || countPaidReportBodyChars(answer) <= 0) throw Error("FOLLOWUP_ANSWER_INCOMPLETE");
   return answer;
@@ -65,7 +69,7 @@ async function generate(env, doc, question, { product, masterName }) {
  * body 가 null 이면 조회만 한다. limit 은 호출자가 followUpLimit(product) 로 넘긴다.
  * options: { model, run, paid, generate, now } 는 테스트 주입용.
  */
-export async function conceptFollowupRoute(env, userId, { product, featureKey, masterName, limit, resultId, body }, options = {}) {
+export async function conceptFollowupRoute(env, userId, { product, featureKey, masterName, persona, limit, resultId, body }, options = {}) {
   if (typeof resultId !== "string" || !RESULT_ID_RE.test(resultId)) return unavailable();
   const model = options.model || ServiceExecutionTransaction;
   const run = options.run || ((fn) => withMongoRetry(env, fn));
@@ -81,6 +85,9 @@ export async function conceptFollowupRoute(env, userId, { product, featureKey, m
   const question = typeof body.question === "string" ? body.question.trim() : "";
   const questionId = body.questionId;
   if (!QUESTION_ID_RE.test(questionId || "") || question.length < 2 || question.length > 1200) return json({ ok: false, reason: "QUESTION_INVALID" }, { status: 400 });
+  // 위기 신호와 위험한 방법 요청은 답을 만들지 않고 안내만 돌려준다. 이어 묻기 횟수는 줄지 않는다.
+  const safety = conceptQuestionSafety(question);
+  if (safety) return json({ ...view(doc, limit), ok: false, reason: "QUESTION_SAFETY", message: safety }, { status: 400 });
   const existing = answersOf(doc).find((turn) => turn.id === questionId || turn.question === question);
   if (existing) return existing.question === question ? json(view(doc, limit)) : json({ ok: false, reason: "QUESTION_CONFLICT" }, { status: 409 });
   if (answersOf(doc).length >= limit) return json({ ...view(doc, limit), ok: false, reason: "LIMIT_REACHED" }, { status: 409 });
@@ -110,7 +117,7 @@ export async function conceptFollowupRoute(env, userId, { product, featureKey, m
 
   const claim = { ...identity, [`${STORE}.pending.token`]: token };
   try {
-    const answer = await (options.generate || generate)(env, doc, question, { product, masterName });
+    const answer = await (options.generate || generate)(env, doc, question, { product, masterName, persona });
     // 생성하는 동안 환불·취소됐으면 답을 붙이지 않는다.
     if (!await validate(env, doc)) {
       await write(() => model.updateOne(claim, { $set: { [`${STORE}.pending`]: null } }));

@@ -373,6 +373,10 @@ export function mountMasterMotion(doc) {
 if (typeof document !== 'undefined') {
   // 인기 상담 TOP5(W3): 홈 퍼널이 있을 때만 늦게 불러온다. 끄기는 popular-top5.mjs 의 POPULAR_TOP5_ENABLED.
   const mountPopularTop5 = () => { if (document.querySelector('#cdHomeFunnel [data-yh-home]')) import('./popular-top5.mjs').then(module => module.mountPopularTop5InShell(document)).catch(() => {}); };
-  const boot = () => { document.querySelectorAll('#cdHomeFunnel [data-yh-home]').forEach(mountYehwaHome); mountMasterMotion(document); mountPopularTop5(); };
+  const mountShelf = () => {
+    const shelf = document.querySelector('[data-question-shelf="garden"]');
+    if (shelf) import('./question-shelf.mjs').then(({ mountQuestionShelf }) => mountQuestionShelf(shelf)).catch(() => {});
+  };
+  const boot = () => { document.querySelectorAll('#cdHomeFunnel [data-yh-home]').forEach(mountYehwaHome); mountMasterMotion(document); mountPopularTop5(); mountShelf(); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
 }

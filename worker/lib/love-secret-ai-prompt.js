@@ -7,7 +7,7 @@ import { expertSubchapterPromptLines } from "./expert-subchapter-prompt.js";
 import { followupSolutionPromptLines } from "./followup-solution-prompt.js";
 import { compactFollowupMessages } from "./followup-context.js";
 import { sajuTraitFirstLines } from "./trait-profile/index.js";
-import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, buildLoveCounselGroupPrompt, deriveLoveCounselGroups, loveCounselFollowUpFacts } from "./love-secret-counsel.js";
+import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, buildLoveCounselGroupPrompt, deriveLoveCounselGroups, deriveLoveDualGroups, loveCounselFollowUpFacts } from "./love-secret-counsel.js";
 
 // 🔴 /g 플래그를 쓰지 않는다. RegExp.test() 는 /g 일 때 lastIndex 를 기억해, 같은 패턴으로 두 번째
 //    호출하면 앞부분 일치를 건너뛰어 거짓 음성이 난다(같은 본문이 호출마다 다르게 판정된다).
@@ -369,9 +369,12 @@ export const LOVE_SECRET_AI_GROUPS = Object.freeze([
 
 // V3(마스터 직접 상담, 2026-12-16): 새 세션만 쓴다. 그룹·제목·필드·분량은 V2 그대로다.
 export const LOVE_SECRET_AI_COUNSEL_GROUPS = deriveLoveCounselGroups(LOVE_SECRET_AI_GROUPS);
+// V4(사주 + 자미두수, 2026-12-25): 새 세션만 쓴다. 그룹·필드·분량은 V3 그대로이고 성향·궁합 장 제목 다섯 개가 바뀐다.
+export const LOVE_SECRET_AI_DUAL_GROUPS = deriveLoveDualGroups(LOVE_SECRET_AI_COUNSEL_GROUPS);
 
 /** 저장 세션의 groupPlanVersion 으로 그룹 계획을 고른다. 버전이 없으면(예전 세션) V1. */
 export function loveSecretGroupsForPlan(version) {
+  if (Number(version) >= LOVE_SECRET_DUAL_PLAN_VERSION) return LOVE_SECRET_AI_DUAL_GROUPS;
   if (Number(version) >= LOVE_SECRET_COUNSEL_PLAN_VERSION) return LOVE_SECRET_AI_COUNSEL_GROUPS;
   return Number(version) >= 2 ? LOVE_SECRET_AI_GROUPS : LOVE_SECRET_AI_GROUPS_V1;
 }

@@ -30,7 +30,7 @@ export const PAID_NARRATIVE_RETRY_FEATURES = Object.freeze(["tarot-prompt-maker"
   "tarot-prompt-maker-master", "tarot-love-relationship", "tarot-mindscan", "dream-psycho-analysis", "yoga-guru-per-use",
   "compat-saju-compatibility", "pet-saju-ai-consultation", "pet-compatibility-ai", "openGeomancyOracle", "geomancy",
   "animal-totem-basic", "animal-totem-deep", "fortune-chat-consultation", "concept-nine-charm",
-  "concept-money-bowl", "concept-marriage-secret", "concept-reunion-reading", "concept-egypt-oracle"]);
+  "concept-money-bowl", "concept-marriage-secret", "concept-reunion-reading", "concept-crush-reading", "concept-slump-reading", "concept-noble-and-foe", "concept-egypt-oracle", "concept-saju-tier"]);
 // Only the new pre-checkout admission owns the durable refund proof for these
 // products. Historical question records keep their original refund contract.
 export const PREPARED_QUESTION_RETRY_FEATURES = Object.freeze(['astrology_ai_prompt_generator', 'ziwei_ai_prompt_generator', 'sukuyo_ai_prompt_generator', 'vedic_ai_prompt_generator']);

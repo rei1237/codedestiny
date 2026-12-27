@@ -1566,6 +1566,13 @@ function runClientStaticTests() {
   assertContains(pagesHeadersSource, "https://tx-gateway-service.prod.iamport.co", "KG Inicis virtual-account notification gateway must be allowed by CSP");
   assertContains(pagesHeadersSource, "frame-src 'self' https://checkout-service.prod.iamport.co", "PortOne checkout frame must be allowed by frame-src");
   assertContains(pagesHeadersSource, "form-action 'self' https://tx-gateway-service.prod.iamport.co", "KG Inicis virtual-account gateway form action must be allowed");
+  // PC 카카오페이는 PortOne iframe 자체가 이 주소로 이동한다. 빠지면 결제창 안이 "이 콘텐츠는 차단되어 있습니다"가 된다(2026-12-26).
+  // 이니시스(stdpay.inicis.com)는 checkout-service 안쪽 프레임이라 우리 frame-src 의 검사를 받지 않는다. 두 CSP 줄을 모두 본다.
+  const frameSrcRules = pagesHeadersSource.match(/\bframe-src [^;]*/g) || [];
+  assert(frameSrcRules.length === 2, "both Pages CSP lines must declare frame-src");
+  for (const rule of frameSrcRules) {
+    assert(rule.split(/\s+/).includes("https://online-payment.kakaopay.com"), "KakaoPay PC payment frame must be allowed by every frame-src");
+  }
 }
 
 function runE2EStaticTests() {

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { renderCraftedDetail } from '../../js/feature-detail-panels.mjs';
-import { LOVE_SECRET_AI_GROUPS, LOVE_SPEAKER_BY_GROUP } from '../../worker/lib/love-secret-ai-prompt.js';
+import { LOVE_SECRET_AI_DUAL_GROUPS, LOVE_SECRET_AI_GROUPS, LOVE_SPEAKER_BY_GROUP } from '../../worker/lib/love-secret-ai-prompt.js';
 import { __newYearAiTestUtils } from '../../worker/routes/new-year-ai.js';
 import { __lifeBookAiTestUtils } from '../../worker/routes/life-book-ai.js';
 
@@ -17,8 +17,9 @@ const sources = id => [
 const catalog = JSON.parse(fs.readFileSync('content/product-details/catalog.json', 'utf8'));
 const contiguous = (titles, expected) => titles.slice(titles.indexOf(expected[0]), titles.indexOf(expected[0]) + expected.length);
 
-test('연애 비책 목차는 LOVE_SECRET_AI_GROUPS 의 섹션·그룹·화자와 같다', () => {
-  const expected = LOVE_SECRET_AI_GROUPS.flatMap(group => group.sections.map(section => ({ title: section.title, detail: group.label, master: `${LOVE_SPEAKER_BY_GROUP[group.key]}Love` })));
+// 새 상담은 4판(사주+자미두수) 목차로 나간다. 3판까지의 표(LOVE_SECRET_AI_GROUPS)는 저장된 상담용이다.
+test('연애 비책 목차는 LOVE_SECRET_AI_DUAL_GROUPS 의 섹션·그룹·화자와 같다', () => {
+  const expected = LOVE_SECRET_AI_DUAL_GROUPS.flatMap(group => group.sections.map(section => ({ title: section.title, detail: group.label, master: `${LOVE_SPEAKER_BY_GROUP[group.key]}Love` })));
   for (const [name, source] of sources('love-secret')) {
     assert.deepEqual(source.chapters.map(({ title, detail }) => ({ title, detail })), expected.map(({ title, detail }) => ({ title, detail })), name);
     for (const [index, chapter] of source.chapters.entries()) {

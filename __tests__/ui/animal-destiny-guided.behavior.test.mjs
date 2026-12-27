@@ -114,7 +114,11 @@ async function mount(url = 'http://localhost/saju/animal-destiny/') {
     q: (sel) => w.document.querySelector(sel),
     heading: () => w.document.querySelector('[id^="gf-title-"]')?.textContent,
     byText: (text) => [...w.document.querySelectorAll('button')].find((b) => b.textContent.includes(text)),
-    click: async (el) => { await act(async () => { el.click(); }); await flush(5); },
+    // 단계가 바뀐 직후의 '다음'·'확인'은 중복 클릭으로 보고 무시된다(CTA_GUARD_TIMING). 사람처럼 잠깐 뒤에 누른다.
+    click: async (el) => {
+      if (/^(다음|확인)/.test(el.textContent.trim())) await act(async () => { await new Promise((r) => setTimeout(r, 380)); });
+      await act(async () => { el.click(); }); await flush(5);
+    },
     close: async () => { await act(async () => root.unmount()); w.close(); },
   };
 }

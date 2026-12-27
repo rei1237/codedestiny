@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { jest } from '@jest/globals';
 import { conceptFollowupRoute } from '../../worker/lib/concept-consult/followup.js';
+import { conceptQuestionSafety } from '../../worker/lib/concept-consult/question-safety.js';
 
 // 컨셉 상담 후속 질문 — 저장소·결제 재검증·생성은 주입한 모형을 쓴다. 실제 LLM·DB 는 쓰지 않는다.
 const owner = '64b7f2a1c3d4e5f601234567';
@@ -82,6 +83,32 @@ test('환불·취소된 결과와 남의 결과에는 답하지 않는다', asyn
   paidOk = true;
   expect((await ask(1, { questionId: questionId(1), question: '올해 이직해도 될까요?' }, 'paid-narrative:someone-else')).status).toBe(404);
   expect(generate).not.toHaveBeenCalled();
+});
+
+test('위험이 보이는 질문에는 풀이 대신 안전 안내를 주고 횟수를 쓰지 않는다', async () => {
+  const response = await ask(1, { questionId: questionId(1), question: '남자친구가 때리고 못 나가게 하는데 계속 만나도 될까요?' });
+  expect(response.status).toBe(400);
+  const data = await response.json();
+  expect(data).toMatchObject({ ok: false, reason: 'QUESTION_SAFETY', exchanges: [], pending: null });
+  expect(data.message).toMatch(/112|1366/);
+  expect(generate).not.toHaveBeenCalled();
+  expect((await ask(1, { questionId: questionId(2), question: '올해 이직해도 될까요?' })).status).toBe(200);
+});
+
+test.each([
+  ['남편에게 맞았는데 이 결혼을 계속해야 할까요?', true],
+  ['헤어지자고 하면 죽이겠다고 협박해요', true],
+  ['회사를 때려치우고 새 일을 시작해도 될까요?', false],
+  ['저에게 맞는 사람은 어떤 사람인가요?', false],
+  ['멍때리는 시간이 늘었는데 괜찮을까요?', false],
+])('관계 폭력·통제만 가려낸다: %s', (question, danger) => {
+  expect(Boolean(conceptQuestionSafety(question))).toBe(danger);
+});
+
+test('마스터 말투 원문을 답 생성에 넘긴다', async () => {
+  await conceptFollowupRoute({}, owner, { product, featureKey, masterName: '네오', persona: '네오 원문', limit: 1, resultId, body: { questionId: questionId(1), question: '올해 이직해도 될까요?' } },
+    { model, run: (fn) => fn(), paid: async () => true, generate });
+  expect(generate.mock.calls[0][3]).toMatchObject({ masterName: '네오', persona: '네오 원문' });
 });
 
 test('생성이 실패하면 횟수를 쓰지 않고 같은 질문으로 다시 시도할 수 있다', async () => {

@@ -1,5 +1,6 @@
 /** @jest-environment node */
 // 컨셉 상담 조립기와 시드 배선 — 실제 명식·자미 엔진으로 돌고, 숙요만 고정 본명숙을 주입한다(LLM·DB·결제 없음).
+import { jest } from '@jest/globals';
 import { CONCEPT_RULES, seedConceptConsult } from '../../worker/routes/concept-consult.js';
 import { CONCEPT_EVIDENCE_FIELDS, buildConceptPreviewFacts } from '../../worker/lib/concept-consult/evidence/index.js';
 import { buildSajuConceptEvidence } from '../../worker/lib/concept-consult/evidence/saju.js';
@@ -10,8 +11,14 @@ import { EGYPT_ORACLE_PRODUCT } from '../../lib/concept-consult/products/egypt-o
 import { MONEY_BOWL_PRODUCT } from '../../lib/concept-consult/products/money-bowl.mjs';
 import { MARRIAGE_SECRET_PRODUCT } from '../../lib/concept-consult/products/marriage-secret.mjs';
 import { REUNION_READING_PRODUCT } from '../../lib/concept-consult/products/reunion-reading.mjs';
+import { SAJU_TIER_PRODUCT } from '../../lib/concept-consult/products/saju-tier.mjs';
+import { CRUSH_READING_PRODUCT } from '../../lib/concept-consult/products/crush-reading.mjs';
+import { SLUMP_READING_PRODUCT } from '../../lib/concept-consult/products/slump-reading.mjs';
+import { NOBLE_AND_FOE_PRODUCT } from '../../lib/concept-consult/products/noble-and-foe.mjs';
 import { EGYPT_DECK, EGYPT_POSITIONS } from '../../lib/concept-consult/egypt-deck.mjs';
 
+// 네오 원문은 TypeScript 파일이라 jest 가 읽지 못한다. 라우트가 부를 때 불러오므로 여기서 바꿔 둔다.
+jest.unstable_mockModule('../../worker/yeongnyangi/prompts/persona/neo.ts', () => ({ persona: '네오 원문' }));
 const today = '2026-12-24';
 const profile = { birthDate: '1990-05-17', birthTime: '08:30', calendarType: 'solar', gender: 'female' };
 const partner = { birthDate: '1988-11-02', calendarType: 'solar' };
@@ -25,10 +32,14 @@ const CASES = [
   [MONEY_BOWL_PRODUCT, { profile }],
   [MARRIAGE_SECRET_PRODUCT, { profile }],
   [REUNION_READING_PRODUCT, { profile, partner }],
+  [SAJU_TIER_PRODUCT, { profile }],
+  [CRUSH_READING_PRODUCT, { profile, partner }],
+  [SLUMP_READING_PRODUCT, { profile, partner }],
+  [NOBLE_AND_FOE_PRODUCT, { profile }],
 ];
 const seed = (product, body) => seedConceptConsult(product, body, { today, loaders });
 
-test('등록소 엔진 목록과 조립기의 추출기 목록이 같고, 다섯 정의가 모두 검증을 통과한다', () => {
+test('등록소 엔진 목록과 조립기의 추출기 목록이 같고, 모든 정의가 검증을 통과한다', () => {
   expect(Object.keys(CONCEPT_EVIDENCE_FIELDS).sort()).toEqual([...CONCEPT_ENGINES].sort());
   for (const [product] of CASES) {
     expect(validateConceptProduct(product, { evidenceFields: CONCEPT_EVIDENCE_FIELDS, rules: Object.keys(CONCEPT_RULES) })).toEqual([]);

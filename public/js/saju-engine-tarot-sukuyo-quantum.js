@@ -13768,7 +13768,8 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
       ? window._cdAIPromptEvidenceStore()
       : null;
     // 생성 성공 시에만 올린다. 실패 재시도는 같은 requestId(재결제 없음), 성공 후 재요청은 새 결제.
-    var requestEpoch = 0;
+    // 새로고침해도 이어지게 브라우저에 저장한다. 메모리에만 두면 0 으로 돌아가 같은 질문의 새 결제가 지난 결과로 빠진다.
+    var requestEpoch = (function() { try { return Math.max(0, parseInt(window.localStorage.getItem('cd:ai-question-epoch:sukuyo'), 10) || 0); } catch (_) { return 0; } })();
     if (window._cdBindQuestionRecovery) window._cdBindQuestionRecovery('sukuyo', { question: questionEl, answer: answerEl, output: outputEl, wrap: promptWrap, copy: copyBtn, busy: function() { return isLoading; }, loading: setLoading, status: setStatus });
     var retryHint = (typeof window !== 'undefined' && window._cdAIPromptRetryHint)
       || ' 이미 결제가 확인되었으니 추가 결제 없이 다시 시도할 수 있습니다.';
@@ -13873,6 +13874,7 @@ function renderSukuyo(p, natal, bazi, lunarObj, canonicalPayload, sourceProfile)
           // 성공했으므로 이 결제 증거는 소진됐다. epoch를 올려 같은 질문 재요청이 정상 결제로 가게 한다.
           if (paidEvidenceStore) paidEvidenceStore.clear();
           requestEpoch += 1;
+          try { window.localStorage.setItem('cd:ai-question-epoch:sukuyo', String(requestEpoch)); } catch (_) {}
 
           var chargedCoins = Math.max(0, Number(payload.chargedCoins || 0));
 

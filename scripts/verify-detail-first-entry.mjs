@@ -129,6 +129,13 @@ try {
         if (await more.getAttribute('aria-expanded') === 'false') await more.click();
         await expect(card).toBeVisible();
       }
+      // 운세 고르기 그리드에 덧붙인 카드는 "운세 더 보기"를 눌러야 보인다(#flowV2HomeMore). 실제 버튼으로 연다.
+      if (await card.evaluate(element => !!element.closest('#flowV2HomeMore[hidden]'))) {
+        await page.locator('#flowV2Home [data-flow-v2-filter="all"]').click();
+        const moreGrid = page.locator('#flowV2Home [data-flow-v2-more]');
+        if (await moreGrid.isVisible()) await moreGrid.click();
+        await expect(card).toBeVisible();
+      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');

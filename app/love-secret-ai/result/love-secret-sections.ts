@@ -52,7 +52,7 @@ export const LOVE_SECTION_GROUPS: readonly LoveSectionGroupSpec[] = Object.freez
     iconKey: "flame",
     variant: "nature",
     placement: "flow",
-    match: /타고난\s*연애\s*기질|이런\s*순간\s*마음/,
+    match: /타고난\s*연애\s*기질|타고난\s*나의\s*연애\s*성향|이런\s*순간\s*마음/,
   },
   {
     id: "summary",
@@ -70,7 +70,7 @@ export const LOVE_SECTION_GROUPS: readonly LoveSectionGroupSpec[] = Object.freez
     iconKey: "book",
     variant: "insight",
     placement: "deck",
-    match: /반복하는\s*방식|십성|오행|조후|장점|약점|이상형|애정\s*표현|연애\s*심리|기운과\s*감정|끌림|속궁합|원하는\s*연애/,
+    match: /반복하는\s*방식|십성|오행|조후|장점|약점|이상형|애정\s*표현|연애\s*심리|기운과\s*감정|상대의\s*타고난|끌림|속궁합|원하는\s*연애/,
     fallback: true,
   },
   {
@@ -117,7 +117,7 @@ export const LOVE_SECTION_GROUPS: readonly LoveSectionGroupSpec[] = Object.freez
     iconKey: "shield",
     variant: "caution",
     placement: "flow",
-    match: /주의|피해야|자기\s*보호|바람기|갈등|흩어지는/,
+    match: /주의|피해야|자기\s*보호|바람기|갈등|싸움\s*패턴|흩어지는/,
   },
   {
     id: "letter",
@@ -173,7 +173,7 @@ export type LoveSpeaker = "yeoni" | "hanbi";
 
 // 백엔드 LOVE_SPEAKER_BY_GROUP 의 partner·risk·timing 그룹 고정 제목 14개. 카드 그룹은 백엔드 그룹과
 // 1:1이 아니라서(예: 이상형은 insight, 결혼운은 strategy) 섹션 제목 단위로 판정한다.
-const HANBI_TITLE = /상대의\s*기운|끌림이\s*살아나는|속궁합|이상형|상대가\s*원하는|갈등|바람기|재회\s*가능성|피해야|자기\s*보호|타이밍|올해\s*연애운|좋은\s*날짜|결혼운|30일/;
+const HANBI_TITLE = /상대의\s*기운|상대의\s*타고난|끌림이\s*살아나는|끌림\s*포인트|싸움\s*패턴|속궁합|이상형|상대가\s*원하는|갈등|바람기|재회\s*가능성|피해야|자기\s*보호|타이밍|올해\s*연애운|좋은\s*날짜|결혼운|30일/;
 
 /** 그 섹션을 쓴 상담자. 제목만 보므로 화자 정보가 없는 예전 저장 결과에도 그대로 쓴다. */
 export function resolveLoveSpeaker(title: string): LoveSpeaker {
@@ -200,7 +200,24 @@ export const LOVE_SECRET_SECTION_TITLES: readonly string[] = Object.freeze(LOVE_
 /** 예전(V1, 6개 그룹) 계획의 제목 28개. 타고난 연애 기질 두 장만 없다. */
 export const LOVE_SECRET_SECTION_TITLES_V1: readonly string[] = Object.freeze(LOVE_SECRET_CHAPTER_GROUPS.filter((group) => group.key !== "nature").flatMap((group) => group.titles));
 
-const CHAPTER_GROUP_BY_TITLE = new Map(LOVE_SECRET_CHAPTER_GROUPS.flatMap((group) => group.titles.map((title) => [title, group] as const)));
+/**
+ * 4판(사주+자미두수) 계획에서 이름이 바뀐 장 다섯 개: 옛 제목 → 새 제목. 워커 LOVE_SECRET_DUAL_TITLES 와 같다.
+ * 옛 제목은 지우지 않는다. 이미 받은 상담은 자기 제목 그대로 열려야 한다.
+ */
+export const LOVE_SECRET_DUAL_TITLES: Readonly<Record<string, string>> = Object.freeze({
+  "타고난 연애 기질 — 당신이 사랑하는 방식의 원형": "타고난 나의 연애 성향 — 사랑할 때 나는 이런 사람",
+  "상대의 기운과 감정 거리감": "상대의 타고난 연애 성향 — 그 사람은 이렇게 사랑해요",
+  "두 사람 사이 끌림이 살아나는 조건": "끌림 포인트 — 서로에게 빠지는 순간",
+  "속궁합과 친밀감 리듬": "속궁합 — 친밀감과 스킨십 리듬",
+  "갈등의 뿌리와 회복 방식": "싸움 패턴과 화해 공식",
+});
+/** 4판 계획의 섹션 제목 30개, 워커 순서 그대로. */
+export const LOVE_SECRET_SECTION_TITLES_DUAL: readonly string[] = Object.freeze(LOVE_SECRET_SECTION_TITLES.map((title) => LOVE_SECRET_DUAL_TITLES[title] || title));
+
+const CHAPTER_GROUP_BY_TITLE = new Map(LOVE_SECRET_CHAPTER_GROUPS.flatMap((group) => group.titles.flatMap((title) => [
+  [title, group] as const,
+  ...(LOVE_SECRET_DUAL_TITLES[title] ? [[LOVE_SECRET_DUAL_TITLES[title], group] as const] : []),
+])));
 
 /** 섹션이 속한 상담 부의 이름(장 머리의 작은 제목). 모르는 제목이면 빈 문자열. */
 export function loveChapterKicker(title: string): string {
@@ -214,7 +231,7 @@ export function loveChapterKicker(title: string): string {
  */
 export function splitLoveSecretAnswerByTitles(text: string): LoveSectionInput[] {
   const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
-  const known = new Set(LOVE_SECRET_SECTION_TITLES);
+  const known = new Set([...LOVE_SECRET_SECTION_TITLES, ...LOVE_SECRET_SECTION_TITLES_DUAL]);
   const parts: Array<{ title: string; lines: string[] }> = [];
   const preface: string[] = [];
   lines.forEach((line, index) => {

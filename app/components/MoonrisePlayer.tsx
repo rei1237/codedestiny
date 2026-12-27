@@ -7,12 +7,14 @@ import { getUserAccessSnapshot, subscribeUserAccess } from "../_lib/user-session
 import { isPaidAttemptInProgress } from "../_lib/paid-attempt-session";
 import { legacyHomeTarget } from "@/lib/navigation/legacy-home-target.mjs";
 import { ENTRY_SKIP_KEY } from "@/lib/ui/service-entry-lifecycle.mjs";
-import { captionAt, opening, story } from "@/lib/marketing/moonrise-copy.mjs";
+import { captionAt, film, opening, story } from "@/lib/marketing/moonrise-copy.mjs";
 import { detectPlatform, isFeatureEnabled } from "@/lib/platform/features.mjs";
 import "@/styles/fonts-yeongnyangi.css";
 import styles from "./moonrise.module.css";
 
-const movie = "/assets/moonrise/moonrise-v2.mp4";
+// 세로 화면은 4:5, 가로 화면은 16:9 판을 받는다. 비율은 moonrise.module.css 의 같은 미디어 조건과 맞춘다.
+const movies = { tall: "/assets/moonrise/moonrise-v3-tall.mp4", wide: "/assets/moonrise/moonrise-v3-wide.mp4" };
+const portrait = "(orientation: portrait)";
 const motion = "(prefers-reduced-motion: reduce)";
 
 export function canOpen(own?: HTMLDialogElement) {
@@ -50,7 +52,7 @@ export default function MoonrisePlayer({ onExit }: { onExit: () => void }) {
   function updateTime(seconds: number) {
     setCaption(captionAt(seconds));
     setElapsed(Math.floor(seconds));
-    progress.current?.style.setProperty("--played", Math.min(1, seconds / 14) * 100 + "%");
+    progress.current?.style.setProperty("--played", Math.min(1, seconds / film.seconds) * 100 + "%");
   }
 
   useEffect(() => {
@@ -98,6 +100,7 @@ export default function MoonrisePlayer({ onExit }: { onExit: () => void }) {
     };
     if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) id = player.requestVideoFrameCallback(frame);
     setWaiting(true);
+    const movie = window.matchMedia(portrait).matches ? movies.tall : movies.wide;
     player.src = movie;
     player.play().catch(() => {
       if (active && player.paused) { setPaused(true); setWaiting(false); }
@@ -159,7 +162,7 @@ export default function MoonrisePlayer({ onExit }: { onExit: () => void }) {
           {!failed && <div ref={progress} className={styles.timeline} aria-hidden="true">
             <span>0:{String(elapsed).padStart(2, "0")}</span>
             <div className={styles.track}><i /></div>
-            <span>0:14</span>
+            <span>0:{film.seconds}</span>
           </div>}
           <div className={styles.controls}>
             {!failed && <>

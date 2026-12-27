@@ -22,7 +22,7 @@ export type LoadingSceneProps = {
 
 /** 생성 대기 화면. 가짜 퍼센트를 만들지 않는다 — 실제 개수가 없으면 끝을 모르는 막대만 보여 준다. */
 export default function LoadingScene({ master, title, completed, total, steps, archiveHref, slowAfterMs = GENERATION_SLOW_AFTER_MS }: LoadingSceneProps) {
-  const pick = useTPick(undefined, "ko");
+  const pick = useTPick("ds", "ko");
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     setSlow(false);

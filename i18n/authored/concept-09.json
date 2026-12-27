@@ -1,0 +1,44 @@
+{
+  "concept.ui.navLabel": {
+    "ko": "상담 이동",
+    "en": "Reading navigation",
+    "ja": "鑑定ページの移動",
+    "zh-CN": "咨询页面导航",
+    "zh-TW": "諮詢頁面導覽",
+    "vi": "Reading navigation",
+    "hi": "Reading navigation",
+    "es": "Reading navigation",
+    "fr": "Reading navigation",
+    "de": "Reading navigation",
+    "nl": "Reading navigation",
+    "ms": "Reading navigation"
+  },
+  "concept.ui.navHome": {
+    "ko": "운세 홈",
+    "en": "Home",
+    "ja": "ホーム",
+    "zh-CN": "首页",
+    "zh-TW": "首頁",
+    "vi": "Home",
+    "hi": "Home",
+    "es": "Home",
+    "fr": "Home",
+    "de": "Home",
+    "nl": "Home",
+    "ms": "Home"
+  },
+  "concept.ui.navRecords": {
+    "ko": "보관함",
+    "en": "Archive",
+    "ja": "保管箱",
+    "zh-CN": "保管箱",
+    "zh-TW": "保管箱",
+    "vi": "Archive",
+    "hi": "Archive",
+    "es": "Archive",
+    "fr": "Archive",
+    "de": "Archive",
+    "nl": "Archive",
+    "ms": "Archive"
+  }
+}

@@ -204,6 +204,7 @@
   align-items: center;
   padding: 22px 0;
 }
+.episode .guide ol[data-text-only] li { grid-template-columns: minmax(0,1fr); }
 .episode .guide li + li { border-top: 1px solid color-mix(in srgb, var(--muted) 17%,transparent); }
 .episode .guide img { width: 100%; height: auto; border-radius: 8px; }
 .episode .guide strong {

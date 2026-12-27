@@ -1,0 +1,264 @@
+{
+  "purpose": "질문형 유료 상담 8종의 상품 포스터와 3:2 썸네일",
+  "origin": "운영자가 보관하던 미사용 일러스트. 원본 PNG 는 저장소 밖(D:/코드데스티니 새로 만들 기능 에셋)에 두고 고치거나 옮기지 않는다.",
+  "approved": "2026-12-26 사용자 지시서 4절",
+  "build": "node scripts/images/build-question-posters.mjs",
+  "outputs": {
+    "poster": "public/images/posters/<id>-{360,720,1024}.{avif,webp} (원본 비율)",
+    "wide": "public/images/posters/<id>-wide-{360,720}.{avif,webp} (3:2, wideCrop 좌표)"
+  },
+  "assets": [
+    {
+      "id": "money-bowl",
+      "source": "재태크사주.png",
+      "wideCrop": [
+        0,
+        40,
+        1122,
+        788
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "635fcb8335d221c4d07a0dceb590dbfdd80b46f997d0d12f8b7e096533b87607",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "노을 진 도시 앞에서 휴대폰을 들고 금화를 가리키며 웃는 여자",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "nine-charm",
+      "source": "악마의 여자.png",
+      "wideCrop": [
+        0,
+        60,
+        1122,
+        808
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "19a73a8cdcb554dc95dd3e0df5240ff89008a90f57b4a6652183ff449b55cb23",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "거리에서 윙크하는 여자와 그를 보며 감탄하는 세 사람",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "reunion-reading",
+      "source": "후폭풍.png",
+      "wideCrop": [
+        0,
+        20,
+        1122,
+        768
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "9ef0eac31a0f56e8c9d85be15415c16e6f0e1b3eee2ff11cb0eaec1dbe4092cb",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "밤 카페에 혼자 앉아 웃던 사람을 떠올리는 남자",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "marriage-secret",
+      "source": "결혼사주.png",
+      "wideCrop": [
+        0,
+        170,
+        1086,
+        894
+      ],
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "sourceSha256": "7b41fed4015df29c2951cb5f30299911594829c114dea67f2a40cb7694b24682",
+      "posterSizes": [
+        [
+          360,
+          480
+        ],
+        [
+          720,
+          960
+        ],
+        [
+          1024,
+          1365
+        ]
+      ],
+      "alt": "꽃으로 꾸민 예식장에서 반지를 들고 마주 보는 신랑과 신부",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "crush-reading",
+      "source": "짝사랑.png",
+      "wideCrop": [
+        0,
+        100,
+        1122,
+        848
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "fd94bcac08050b42a3da58420eca740ea4994c33dfef43357ebeb45a19bbe217",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "벽 뒤에 숨어 지나가는 사람을 바라보는 볼 빨간 여자",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "saju-tier",
+      "source": "내사주티어.png",
+      "wideCrop": [
+        0,
+        180,
+        1122,
+        928
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "9c423d6c381e104ad9c61452cf2f7151e414aacdf6e09b04753193993fb23934",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "별자리 계단 앞에서 빛나는 카드를 들고 놀라는 여자",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "noble-and-foe",
+      "source": "내사주속귀인은.png",
+      "wideCrop": [
+        0,
+        165,
+        1122,
+        913
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "2381160966a6faf827182f5de589974b837df1e1a38a2151a9643973a02c17e5",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "노을 진 강가 계단에서 여자에게 손을 내미는 남자",
+      "objectPosition": "50% 50%"
+    },
+    {
+      "id": "slump-reading",
+      "source": "권태기시기2.png",
+      "wideCrop": [
+        0,
+        190,
+        1122,
+        938
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "9a032b97cd5f7047099f60f3c070861843897d8811b8400bc1e11edf0b896b12",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ],
+      "alt": "노을 진 강가 벤치에 떨어져 앉아 서로 외면하는 두 사람",
+      "objectPosition": "50% 50%"
+    }
+  ],
+  "notes": [
+    "noble-and-foe 의 썸네일은 지시서 좌표(0,0,1122,748)로 자르면 여자의 턱이 잘리고 내민 손이 빠져 78px 내렸다(2026-12-26).",
+    "얼굴은 모두 위에서 58% 안쪽이다. 글자용 그라데이션은 65% 아래에서만 시작한다."
+  ]
+}

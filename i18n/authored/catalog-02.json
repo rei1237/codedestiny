@@ -42,6 +42,34 @@
     "nl": "See all",
     "ms": "See all"
   },
+  "catalog.home.more": {
+    "ko": "운세 더 보기",
+    "en": "More readings",
+    "ja": "占いをもっと見る",
+    "zh-CN": "查看更多运势",
+    "zh-TW": "查看更多運勢",
+    "vi": "More readings",
+    "hi": "More readings",
+    "es": "More readings",
+    "fr": "More readings",
+    "de": "More readings",
+    "nl": "More readings",
+    "ms": "More readings"
+  },
+  "catalog.home.browseAll": {
+    "ko": "찾는 운세가 없나요? 모든 운세 보기",
+    "en": "Can't find it? Browse every reading",
+    "ja": "見つからないときは、すべての占いを見る",
+    "zh-CN": "没找到？查看全部运势",
+    "zh-TW": "沒找到？查看全部運勢",
+    "vi": "Can't find it? Browse every reading",
+    "hi": "Can't find it? Browse every reading",
+    "es": "Can't find it? Browse every reading",
+    "fr": "Can't find it? Browse every reading",
+    "de": "Can't find it? Browse every reading",
+    "nl": "Can't find it? Browse every reading",
+    "ms": "Can't find it? Browse every reading"
+  },
   "catalog.categories.all": {
     "ko": "전체",
     "en": "All",
@@ -139,6 +167,48 @@
     "de": "Compatibility",
     "nl": "Compatibility",
     "ms": "Compatibility"
+  },
+  "catalog.categories.self": {
+    "ko": "나·마음",
+    "en": "Self & mind",
+    "ja": "自分・こころ",
+    "zh-CN": "自我·内心",
+    "zh-TW": "自我·內心",
+    "vi": "Self & mind",
+    "hi": "Self & mind",
+    "es": "Self & mind",
+    "fr": "Self & mind",
+    "de": "Self & mind",
+    "nl": "Self & mind",
+    "ms": "Self & mind"
+  },
+  "catalog.categories.ask": {
+    "ko": "질문·신탁",
+    "en": "Questions & oracles",
+    "ja": "質問・神託",
+    "zh-CN": "提问·神谕",
+    "zh-TW": "提問·神諭",
+    "vi": "Questions & oracles",
+    "hi": "Questions & oracles",
+    "es": "Questions & oracles",
+    "fr": "Questions & oracles",
+    "de": "Questions & oracles",
+    "nl": "Questions & oracles",
+    "ms": "Questions & oracles"
+  },
+  "catalog.categories.family": {
+    "ko": "가족·생활",
+    "en": "Family & daily life",
+    "ja": "家族・暮らし",
+    "zh-CN": "家人·生活",
+    "zh-TW": "家人·生活",
+    "vi": "Family & daily life",
+    "hi": "Family & daily life",
+    "es": "Family & daily life",
+    "fr": "Family & daily life",
+    "de": "Family & daily life",
+    "nl": "Family & daily life",
+    "ms": "Family & daily life"
   },
   "catalog.consultTab.title": {
     "ko": "질문으로 바로 상담해요",

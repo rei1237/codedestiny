@@ -1,7 +1,8 @@
 "use client";
 
 // 컨셉 상담 상품 화면(docs/plans/concept-consult/02-framework.md 10절).
-// 위에서 아래로: 질문 → 마스터 한마디 → 알게 되는 것 → 입력 → 맛보기 → 가격 → 결제 버튼 하나 → 차이 한 줄 → 연관 상품.
+// 위에서 아래로: 그림·질문·가격 → 마스터 한마디 → 맞는 사람 → 풀이 예시 → 알게 되는 것 → 입력 → 맛보기 → 결제 전 확인 → 질문 셋 → 연관 상품.
+// 버튼은 화면 아래에 고정한 하나뿐이다. 빠진 입력이 있으면 그 칸으로 데려가고, 다 찼을 때만 결제로 간다.
 // 입력은 상품 정의(engines·inputs)가 정한다: 내 생일은 늘 받고, 상대 생일·고민·카드 세 장은 정의가 요구할 때만 받는다.
 // 결제는 기존 장치만 부른다: 주문 의도 등록 → useCoinGate(이용권이면 바로 차감, 아니면 단건) → 생성 요청.
 // 주소에 ?resultId= 가 있으면 저장된 결과를 연다(결제·생성 없음).
@@ -19,16 +20,20 @@ import { getAuthState, refreshAuth, useAuthStore } from "@/app/_lib/auth-store";
 import { readSubscriptionSnapshotForUser } from "@/app/_lib/billing-client";
 import { registerPaidNarrativeIntent } from "@/app/_lib/oracle-delivery";
 import { lookupServerCoinPrice } from "@/app/_lib/serviceCoinPrice";
+import { classifyKnownPaymentFailureStage, paymentFailureStageCopy, paymentStageForbidsRepay, readPaymentFailureStage, type PaymentFailureInput, type PaymentFailureStage } from "@/app/_lib/payment-failure-stage";
 import { useCoinGate } from "@/app/hooks/useCoinGate";
+import { useServerPrice } from "@/app/hooks/useServerPrice";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { resolvePassApplicability } from "@/lib/catalog/benefit-eligibility.mjs";
+import { trackDiscovery, trackEvent } from "@/lib/analytics";
 import { decideCheckoutAuth } from "@/lib/catalog/checkout-auth-gate";
+import { questionPoster } from "@/lib/catalog/question-shelf.mjs";
 import { conceptFeatureKey, conceptInputs, getConceptProduct } from "@/lib/concept-consult/registry.mjs";
 import { EGYPT_POSITIONS } from "@/lib/concept-consult/egypt-deck.mjs";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
-import { CONCEPT_TIERS, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
+import { conceptPriceKRW, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import { CURRENT_PASS_PLANS } from "@/lib/payment/pass-policy.js";
-import ConceptResultView from "./ConceptResultView";
+import ConceptResultView, { ConceptResultHead } from "./ConceptResultView";
 import EgyptCardDraw from "./EgyptCardDraw";
 import { createConceptApi, toConceptPartner, toConceptProfile, type ConceptApi, type ConceptCard, type ConceptFact, type ConceptInput, type ConceptProfile, type ConceptProgress } from "./concept-api";
 import { useConceptText } from "./concept-text";
@@ -38,12 +43,25 @@ const DRAFT_TTL_MS = 30 * 60 * 1000;
 // 고민 글자 수는 서버(worker/lib/concept-consult/evidence/egypt.js)와 같다. 넘는 글은 서버가 잘라 쓰므로 입력에서 먼저 막는다.
 const QUESTION_MAX = 200;
 const QUESTION_MIN = 2;
+// 화면 폭은 560px 한 열이다(concept.module.css .page).
+const POSTER_SIZES = "(max-width: 560px) 100vw, 560px";
+// 오류 문구가 그려진 뒤에 옮긴다. 먼저 옮기면 생기거나 사라진 문구 높이만큼 자리가 어긋난다.
+const goTo = (id: string) => requestAnimationFrame(() => {
+  const section = document.getElementById(id);
+  if (!section) return;
+  const wrong = section.querySelector<HTMLElement>('[aria-invalid="true"]');
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  (wrong || section).scrollIntoView({ block: wrong ? "center" : "start", behavior });
+  const field = wrong?.matches("fieldset") ? wrong.querySelector<HTMLElement>("input") : wrong || section.querySelector<HTMLElement>('input[type="text"], textarea') || section.querySelector<HTMLElement>("button");
+  field?.focus({ preventScroll: true });
+});
 // 상품마다 이어서 볼 기존 상담 한 곳. 표에 없으면 연애 비책으로 잇는다.
-// 오류 문구가 그려진 뒤에 올린다. 먼저 올리면 생기거나 사라진 문구 높이만큼 자리가 어긋난다.
-const scrollToSection = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
 const LOVE_SECRET = { href: "/consultations/love-secret/", image: { src: "/images/service-introductions/love-secret-ai-640.webp", width: 640, height: 427 } };
 const RELATED: Record<string, typeof LOVE_SECRET> = {
   "money-bowl": { href: "/consultations/new-year/", image: { src: "/images/service-introductions/new-year-ai-640.webp", width: 640, height: 427 } },
+  "saju-tier": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
+  "slump-reading": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
+  "noble-and-foe": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
   "egypt-oracle": { href: "/tarot/mindscan/", image: { src: "/images/service-introductions/tarot-mindscan-640.webp", width: 640, height: 427 } },
 };
 
@@ -67,7 +85,9 @@ function usePassCovers(featureKey: string, priceKRW: number) {
 
 type Product = NonNullable<ReturnType<typeof getConceptProduct>> & { engines?: readonly string[]; inputs?: readonly string[] };
 type Draft = { seed: AiPrefillSeed; partnerSeed: AiPrefillSeed; question: string; cards: ConceptCard[] };
-type InputErrors = { birthDate?: string; gender?: string; time?: string; partner?: string; question?: string; cards?: string };
+type InputSection = "concept-input" | "concept-partner" | "concept-question" | "concept-cards";
+const dated = (value?: string) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+const isEmptyDraft = (draft: Draft) => ![draft.seed, draft.partnerSeed].some((seed) => Object.values(seed).some(Boolean)) && !draft.question && !draft.cards.length;
 /** product 는 개발 확인 화면이 아직 등록되지 않은 상품 정의를 넣는 길이다. 서비스 화면은 등록소에서만 찾는다. */
 type ScreenProps = { productId: string; api?: ConceptApi; product?: Product };
 
@@ -95,19 +115,29 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const auth = useAuthStore();
   const authed = auth.authReady && auth.isAuthenticated;
   const { ensurePaidAccess } = useCoinGate();
-  const passCovers = usePassCovers(featureKey, CONCEPT_TIERS[product.tier].amountKRW);
+  const passCovers = usePassCovers(featureKey, conceptPriceKRW(product));
+  const price = useServerPrice({ featureKey });
 
   const [seed, setSeed] = useState<AiPrefillSeed>({});
   const [partnerSeed, setPartnerSeed] = useState<AiPrefillSeed>({});
   const [question, setQuestion] = useState("");
   const [cards, setCards] = useState<ConceptCard[]>([]);
-  const [errors, setErrors] = useState<InputErrors>({});
+  // 오류는 저장하지 않고 매번 계산한다. 칸을 고치면 그 칸의 오류가 바로 사라진다. 여기에는 오류를 보여도 되는 구역만 적는다.
+  const [checked, setChecked] = useState<readonly InputSection[]>([]);
+  const [unsafe, setUnsafe] = useState("");
   const [view, setView] = useState<View>({ kind: "product" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [stage, setStage] = useState<PaymentFailureStage | null>(null);
   const [sheet, setSheet] = useState(false);
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
+  // 결제했지만 아직 다 쓰지 못한 풀이. 창을 닫았다 돌아온 사람이 같은 상담을 다시 사지 않게 먼저 잇는다.
+  const [unfinished, setUnfinished] = useState("");
   const request = useRef({ input: "", id: "" });
+  const visited = useRef(new Set<InputSection>());
+  const drafted = useRef(false);
+  // 측정은 상품 키만 보낸다(생일·고민·주문 번호 없음). 결제 시작·완료는 공용 결제 경로가 같은 키로 이미 보낸다.
+  const counted = useRef({ arrived: false, input: false });
   const profile = useMemo(() => toConceptProfile(seed, { gender: needsGender, time: needsTime }), [seed, needsGender, needsTime]);
   const profileJson = profile ? JSON.stringify(profile) : "";
   const partner = useMemo(() => (asksPartner ? toConceptPartner(partnerSeed) : null), [asksPartner, partnerSeed]);
@@ -119,9 +149,13 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   }, [profile, partner, asked, cards, asksPartner, asksQuestion, asksCards]);
   const inputJson = input ? JSON.stringify(input) : "";
 
+  const forgetDraft = useCallback(() => {
+    try { window.sessionStorage.removeItem(draftKey); } catch { /* 저장소를 못 쓰면 지울 것도 없다 */ }
+  }, [draftKey]);
   const showResult = useCallback((key: string, start: () => Promise<ConceptProgress>, initial: ConceptProgress | null = null) => {
+    forgetDraft();
     setView({ kind: "result", key, start, initial });
-  }, []);
+  }, [forgetDraft]);
   const rememberResult = useCallback((resultId: string) => {
     const url = new URL(window.location.href);
     url.searchParams.set("resultId", resultId);
@@ -132,18 +166,49 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     if (!getAuthState().authReady) void refreshAuth({ silent: true }).catch(() => {});
     const resultId = new URLSearchParams(window.location.search).get("resultId");
     if (resultId) { showResult(resultId, () => api.open(resultId)); return; }
-    // 로그인하러 다녀온 사람의 입력을 되살린다. 자동 결제는 없다 — 버튼은 본인이 다시 누른다.
+    if (!counted.current.arrived) {
+      counted.current.arrived = true;
+      trackDiscovery("view_item", { itemId: featureKey, itemListId: "landing", intentId: "consultation" });
+    }
+    // 로그인·결제창·뒤로가기로 자리를 떴던 사람의 입력을 되살린다. 자동 결제는 없다 — 버튼은 본인이 다시 누른다.
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem(draftKey) || "null") as ({ at?: number } & Partial<Draft>) | null;
-      window.sessionStorage.removeItem(draftKey);
+      const saved = JSON.parse(window.sessionStorage.getItem(draftKey) || "null") as ({ at?: number; counted?: boolean } & Partial<Draft>) | null;
       if (saved?.seed && Date.now() - Number(saved.at) < DRAFT_TTL_MS) {
+        counted.current.input = saved.counted === true;
         setSeed(saved.seed);
         if (saved.partnerSeed) setPartnerSeed(saved.partnerSeed);
         if (typeof saved.question === "string") setQuestion(saved.question);
         if (Array.isArray(saved.cards)) setCards(saved.cards);
       }
     } catch { /* 저장소를 못 쓰면 다시 입력받는다 */ }
-  }, [api, draftKey, showResult]);
+  }, [api, draftKey, featureKey, showResult]);
+
+  // 다 읽을 수 있는 옛 결과는 열지 않는다. 다시 온 사람은 새 상담을 살 수 있어야 한다.
+  useEffect(() => {
+    if (!authed || view.kind !== "product") return undefined;
+    let alive = true;
+    api.latest().then((found) => { if (alive) setUnfinished(found && !found.result ? found.resultId : ""); }).catch(() => { /* 못 읽으면 새 상담 화면 그대로 */ });
+    return () => { alive = false; };
+  }, [api, authed, view.kind]);
+
+  // 입력이 처음 다 찬 순간을 한 번 센다. 로그인·결제창에서 돌아와 되살린 입력은 다시 세지 않는다.
+  useEffect(() => {
+    if (!inputJson || counted.current.input) return;
+    counted.current.input = true;
+    trackEvent("concept_input_complete", { item_id: featureKey });
+  }, [featureKey, inputJson]);
+
+  // 입력할 때마다 이 탭에만 적어 둔다(30분). 되살리기 전의 빈 상태로는 덮어쓰지 않는다.
+  useEffect(() => {
+    if (view.kind === "result") return;
+    const draft: Draft = { seed, partnerSeed, question, cards };
+    if (isEmptyDraft(draft)) { if (drafted.current) forgetDraft(); return; }
+    drafted.current = true;
+    try { window.sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), counted: counted.current.input, ...draft })); } catch { /* 저장 실패는 재입력으로 이어진다 */ }
+  }, [view.kind, seed, partnerSeed, question, cards, draftKey, forgetDraft]);
+  useEffect(() => { setUnsafe(""); }, [question]);
+  // 입력을 바꾸면 지난 안내를 지운다. 이미 결제됐거나 결과를 모르는 단계는 남긴다 — 다시 결제하지 않게.
+  useEffect(() => { if (!paymentStageForbidsRepay(stage)) { setNotice(""); setStage(null); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [inputJson]);
 
   // 맛보기: 로그인한 사람의 입력이 갖춰지면 근거 사실만 계산해 온다. LLM 호출이 아니다.
   useEffect(() => {
@@ -169,41 +234,55 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     } catch { return false; }
   });
 
-  const askLogin = () => {
-    try { window.sessionStorage.setItem(draftKey, JSON.stringify({ at: Date.now(), seed, partnerSeed, question, cards } satisfies Draft & { at: number })); } catch { /* 저장 실패는 재입력으로 이어진다 */ }
-    setSheet(true);
+  // 무엇이 비었는지. 서버(conceptInput)와 같은 기준이고, 칸은 찼는데 날짜가 맞지 않으면 생년월일 칸으로 돌려보낸다.
+  const genderOk = !needsGender || seed.gender === "male" || seed.gender === "female";
+  const timeOk = !needsTime || Boolean(seed.birthTime && seed.birthTimeUnknown !== true);
+  const missing = {
+    birthDate: !dated(seed.birthDate) || (!profile && genderOk && timeOk),
+    gender: !genderOk,
+    time: !timeOk,
+    partner: asksPartner && !partner,
+    question: asksQuestion && [...asked].length < QUESTION_MIN,
+    cards: asksCards && cards.length !== EGYPT_POSITIONS.length,
   };
-  const closeSheet = () => {
-    // 로그인하지 않고 닫으면 맡긴 입력을 바로 지운다.
-    try { window.sessionStorage.removeItem(draftKey); } catch { /* 무시 */ }
-    setSheet(false);
+  const nextSection: InputSection = !profile ? "concept-input" : missing.partner ? "concept-partner" : missing.question ? "concept-question" : "concept-cards";
+  const need = (section: InputSection, isMissing: boolean, key: string) => (isMissing && checked.includes(section) ? t(`concept.ui.${key}`) : undefined);
+  const errors = {
+    birthDate: need("concept-input", missing.birthDate, "needBirth"),
+    gender: need("concept-input", missing.gender, "needGender"),
+    time: need("concept-input", missing.time, "needTime"),
+    partner: need("concept-partner", missing.partner, "needPartnerBirth"),
+    question: need("concept-question", missing.question, "needQuestion") || unsafe || undefined,
+    cards: need("concept-cards", missing.cards, "needCards"),
   };
 
-  const pay = async () => {
+  // 결제가 멈춘 까닭을 취소·거절·확인 중으로 나눠 말한다. 모르는 까닭은 받은 문장을 그대로 쓴다.
+  const stopWith = (cause: PaymentFailureInput & { message?: string }) => {
+    const known = readPaymentFailureStage(cause) || classifyKnownPaymentFailureStage(cause);
+    const copy = known ? paymentFailureStageCopy(known) : null;
+    setStage(known);
+    setNotice(copy ? `${copy.title}\n${copy.message}` : cause.message || t("concept.ui.payStopped"));
+  };
+
+  /** 고정 버튼 하나의 행동. 처음 데려갈 때는 안내만 하고, 이미 다녀왔거나 적다 만 구역이면 무엇이 빠졌는지 말한다. */
+  const press = () => {
     if (busy) return;
+    if (unfinished) { showResult(unfinished, () => api.open(unfinished)); return; }
+    if (input) { void pay(input); return; }
+    const begun = { "concept-input": Object.values(seed).some(Boolean), "concept-partner": Object.values(partnerSeed).some(Boolean), "concept-question": Boolean(question), "concept-cards": cards.length > 0 }[nextSection];
+    if (begun || visited.current.has(nextSection)) setChecked((now) => (now.includes(nextSection) ? now : [...now, nextSection]));
+    visited.current.add(nextSection);
+    goTo(nextSection);
+  };
+
+  const pay = async (input: ConceptInput) => {
     setNotice("");
-    if (!input) {
-      const dated = (value?: string) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
-      const next: InputErrors = {
-        birthDate: dated(seed.birthDate) ? undefined : t("concept.ui.needBirth"),
-        gender: !needsGender || seed.gender === "male" || seed.gender === "female" ? undefined : t("concept.ui.needGender"),
-        time: !needsTime || (seed.birthTime && seed.birthTimeUnknown !== true) ? undefined : t("concept.ui.needTime"),
-        partner: !asksPartner || dated(partnerSeed.birthDate) ? undefined : t("concept.ui.needPartnerBirth"),
-        question: !asksQuestion || [...asked].length >= QUESTION_MIN ? undefined : t("concept.ui.needQuestion"),
-        cards: !asksCards || cards.length === EGYPT_POSITIONS.length ? undefined : t("concept.ui.needCards"),
-      };
-      setErrors(next);
-      // 빠진 입력 가운데 가장 위에 있는 곳으로 올린다.
-      const where = next.birthDate || next.gender || next.time ? "concept-input" : next.partner ? "concept-partner" : next.question ? "concept-question" : "concept-cards";
-      scrollToSection(where);
-      return;
-    }
-    setErrors({});
+    setStage(null);
     // 위기 신호나 위험한 방법을 묻는 글은 결제 전에 안내만 한다. 서버도 같은 기준으로 한 번 더 막는다.
     const safety = asksQuestion ? consultationSafetyCode(asked) : null;
     if (safety) {
-      setErrors({ question: (consultationSafetyMessages as Record<string, string>)[safety] });
-      scrollToSection("concept-question");
+      setUnsafe((consultationSafetyMessages as Record<string, string>)[safety]);
+      goTo("concept-question");
       return;
     }
     setBusy(true);
@@ -213,7 +292,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         try { await refreshAuth({ silent: true }); } catch { /* 아래에서 다시 시도로 안내 */ }
         decision = decideCheckoutAuth(getAuthState());
       }
-      if (decision === "login") { askLogin(); return; }
+      if (decision === "login") { setSheet(true); return; }
       if (decision !== "proceed") { setNotice(t("concept.ui.authRetry")); return; }
 
       // 같은 입력으로 다시 누르면 같은 주문 번호를 쓴다(서버가 한 번만 만든다).
@@ -229,54 +308,119 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         resume: buildResume({ requestId, input: packPaidResumeArg(input) }),
       });
       if (paid.ok) { run(); return; }
-      if (paid.code === "AUTH_REQUIRED") { askLogin(); return; }
-      setNotice(paid.message || t("concept.ui.payStopped"));
+      if (paid.code === "AUTH_REQUIRED") { setSheet(true); return; }
+      stopWith(paid);
     } catch (error) {
-      setNotice((error instanceof Error && error.message) || t("concept.ui.payStopped"));
+      stopWith((error || {}) as PaymentFailureInput & { message?: string });
     } finally { setBusy(false); }
   };
 
+  const link = RELATED[productId] || LOVE_SECRET;
+  const related = (
+    <section className={styles.section} aria-labelledby="concept-related">
+      <h2 id="concept-related" className={styles.sectionTitle}>{t("concept.ui.relatedHeading")}</h2>
+      <ProductCard title={t(`${prefix}.relatedTitle`)} question={t(`${prefix}.relatedLine`)} href={link.href} image={{ ...link.image, alt: "" }} />
+    </section>
+  );
+  // 이 주소에는 사이트 머리말과 탭바가 없다. 다른 상담 상세와 같은 두 곳으로 돌아갈 길을 둔다.
+  const nav = (
+    <nav className={styles.nav} aria-label={t("concept.ui.navLabel")}>
+      <a className={styles.link} href="/">{t("concept.ui.navHome")}</a>
+      <a className={styles.link} href="/records/">{t("concept.ui.navRecords")}</a>
+    </nav>
+  );
   if (view.kind === "result") {
     return (
       <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
-        <h1 className={styles.resultName}>{t(product.nameKey)}</h1>
-        <ConceptResultView key={view.key} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} />
+        {nav}
+        <ConceptResultHead t={t} product={product} />
+        <ConceptResultView key={view.key} featureKey={featureKey} api={api} t={t} prefix={prefix} master={product.master} start={view.start} initial={view.initial} onResultId={rememberResult} footer={related} />
       </main>
     );
   }
 
   const titles = product.chapters.map((chapter: { titleKey: string }) => t(chapter.titleKey));
   const facts = preview.state === "ready" ? preview.facts.map((fact) => ({ title: t(`concept.ui.fact${fact.id[0].toUpperCase()}${fact.id.slice(1)}`) || fact.label, line: fact.value })) : [];
-  const related = RELATED[productId] || LOVE_SECRET;
   const previewNote = !authed ? ui("previewLogin") : !profile ? ui(needsTime ? "previewNeedInputTime" : "previewNeedInput")
     : preview.state === "loading" ? ui("previewLoading") : preview.state === "error" ? t("concept.ui.previewError") : "";
+  const poster = questionPoster(productId);
+  // 이어 묻기가 없는 상품은 첫 화면에 장 수만 적고, 결제 전 확인 칸에서 없다고 밝힌다.
+  const followUps = followUpLimit(product);
+  const countLine = t(followUps ? "concept.ui.countLine" : "concept.ui.countChapters", { chapters: titles.length, followUps });
+  const checkLine = followUps ? countLine : t("concept.ui.countNoFollow", { chapters: titles.length });
+  // 상품에 문구가 없으면(그림 없는 상품) 그 구역을 그리지 않는다.
+  const fits = [1, 2, 3].map((n) => t(`${prefix}.fit${n}`)).filter(Boolean);
+  const sample = t(`${prefix}.sample.body`).split("\n\n").filter(Boolean);
+  const timeAnswer = needsTime ? "faqTimeRequiredA" : asksPartner ? "faqTimePairA" : needsGender ? "faqTimeOptionalA" : "faqTimeNoneA";
+  const faqs = [["faqNoviceQ", "faqNoviceA"], ["faqTimeQ", timeAnswer], ["faqWhereQ", "faqWhereA"]];
+  const settled = paymentStageForbidsRepay(stage);
+  const action = busy ? t("concept.ui.ctaBusy")
+    : settled ? paymentFailureStageCopy(stage as PaymentFailureStage).action
+      : unfinished ? t("concept.ui.ctaResume")
+      : !profile ? ui("ctaStart")
+        : missing.partner ? t("concept.ui.ctaPartner") : missing.question ? t("concept.ui.ctaQuestion") : missing.cards ? t("concept.ui.ctaCards")
+          : passCovers ? t("concept.ui.ctaPassStart") : price.label ? t("concept.ui.ctaPay", { price: price.label }) : t("concept.ui.ctaPayUnknown");
 
   return (
     <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
-      <header className={styles.head}>
-        <p className={styles.name}>{t(product.nameKey)}</p>
-        <h1 className={styles.question}>{t(product.questionKey)}</h1>
-        {/* 첫 화면에서 얼마에 무엇을 받는지 보인다. 결제 버튼 위 금액은 그대로 둔다. */}
-        <p className={styles.meta}>
-          <PriceTag featureKey={featureKey} passCovers={passCovers} size="sm" />{" "}
-          <span>{t("concept.ui.countLine", { chapters: titles.length, followUps: followUpLimit(product) })}</span>
-        </p>
+      {nav}
+      <header className={poster ? styles.hero : styles.head}>
+        {poster ? (
+          <picture>
+            <source type="image/avif" srcSet={poster.avif} sizes={POSTER_SIZES} />
+            <img src={poster.src} srcSet={poster.webp} sizes={POSTER_SIZES} width={poster.width} height={poster.height} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
+          </picture>
+        ) : null}
+        <div className={styles.headText}>
+          <p className={styles.name}>{t(product.nameKey)}</p>
+          <h1 className={styles.question}>{t(product.questionKey)}</h1>
+          {/* 첫 화면에서 얼마에 무엇을 받는지 보인다. 결제 전 확인 칸의 금액은 그대로 둔다. */}
+          <p className={styles.meta}>
+            <PriceTag featureKey={featureKey} passCovers={passCovers} />{" "}
+            <span>{countLine}</span>
+          </p>
+        </div>
       </header>
       {/* 표정 그림이 없는 마스터(네오)는 말풍선 대신 글만 싣는다. */}
       {isExpertCharacterEnabled(product.master as never)
         ? <MasterBubble master={product.master as never}>{t(`${prefix}.lead`)}</MasterBubble>
         : <p className={styles.lead}>{t(`${prefix}.lead`)}</p>}
 
+      {fits.length ? (
+        <section className={styles.section} aria-labelledby="concept-fit">
+          <h2 id="concept-fit" className={styles.sectionTitle}>{t("concept.ui.fitTitle")}</h2>
+          <ul className={styles.fits}>{fits.map((line) => <li key={line}>{line}</li>)}</ul>
+        </section>
+      ) : null}
+
+      {sample.length ? (
+        <section className={styles.section} aria-labelledby="concept-sample">
+          <h2 id="concept-sample" className={styles.sectionTitle}>{t("concept.ui.sampleTitle")}</h2>
+          <div className={styles.sample}>
+            <h3 className={styles.label}>{t(`${prefix}.sample.title`)}</h3>
+            {sample.map((line) => <p key={line} className={styles.para}>{line}</p>)}
+          </div>
+          <p className={styles.note}>{t(asksPartner ? "concept.ui.samplePairNote" : "concept.ui.sampleNote")}</p>
+        </section>
+      ) : null}
+
       <section className={styles.section} aria-labelledby="concept-learn">
         <h2 id="concept-learn" className={styles.sectionTitle}>{t("concept.ui.learnTitle")}</h2>
         <ol className={styles.learn}>{titles.map((title: string) => <li key={title}>{title}</li>)}</ol>
+        <p className={styles.note}>{t(`${prefix}.diff`)}</p>
       </section>
 
       <section id="concept-input" className={styles.section} aria-labelledby="concept-input-title">
         <h2 id="concept-input-title" className={styles.sectionTitle}>{ui("inputTitle")}</h2>
-        {/* 저장된 프로필이 요약 한 줄로 접혀 있어도 시간이 빠졌다는 안내가 보이게 여기서 말한다. */}
         {needsTime ? <p className={styles.note}>{t("concept.ui.timeRequiredNote")}</p> : null}
-        <BirthFields value={seed} onChange={setSeed} fields={needsGender ? ["gender", "calendar", "time"] : ["calendar"]} errors={{ birthDate: errors.birthDate, gender: errors.gender, time: errors.time }} />
+        <BirthFields value={seed} onChange={setSeed} fields={needsGender ? ["gender", "calendar", "time"] : ["calendar"]} timeRequired={needsTime}
+          errors={{ birthDate: errors.birthDate, gender: errors.gender, time: errors.time }}
+          timeNote={needsTime && seed.birthTimeUnknown ? (
+            <p className={styles.note}>
+              {t("concept.ui.timeWhy")}{" "}
+              <a className={styles.link} href="/consultations/nine-charm/">{t("concept.ui.timeAlternative", { name: t("concept.nineCharm.name") })}</a>
+            </p>
+          ) : null} />
       </section>
 
       {asksPartner ? (
@@ -308,27 +452,37 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <section className={styles.section} aria-labelledby="concept-preview">
         <h2 id="concept-preview" className={styles.sectionTitle}>{ui("previewTitle")}</h2>
         {previewNote ? <p className={styles.note} role="status">{previewNote}</p> : null}
-        {/* 장 제목은 위 "알게 되는 것"에 이미 있다. 여기서는 되풀이하지 않고, 금액을 버튼 바로 위에 둔다. */}
-        <PaywallPreview facts={facts} lockedChapters={[]} cta={<>
-          <div className={styles.price}>
-            <h3 className={styles.label}>{t("concept.ui.priceTitle")}</h3>
-            <PriceTag featureKey={featureKey} passCovers={passCovers} />
-          </div>
-          {notice ? <p className={styles.alert} role="alert">{notice}</p> : null}
-          <Button tier="primary" size="lg" block loading={busy} data-concept-pay onClick={() => { void pay(); }}>
-            {busy ? t("concept.ui.ctaBusy") : passCovers ? t("concept.ui.ctaPass") : t("concept.ui.cta")}
-          </Button>
-        </>} />
+        {facts.length ? <PaywallPreview facts={facts} lockedChapters={[]} /> : null}
       </section>
 
-      <p className={styles.diff}>{t(`${prefix}.diff`)}</p>
-
-      <section className={styles.section} aria-labelledby="concept-related">
-        <h2 id="concept-related" className={styles.sectionTitle}>{t("concept.ui.relatedHeading")}</h2>
-        <ProductCard title={t(`${prefix}.relatedTitle`)} question={t(`${prefix}.relatedLine`)} href={related.href} image={{ ...related.image, alt: "" }} />
+      <section className={styles.section} aria-labelledby="concept-check">
+        <h2 id="concept-check" className={styles.sectionTitle}>{t("concept.ui.checkTitle")}</h2>
+        <dl className={styles.check}>
+          <div><dt>{t("concept.ui.checkProduct")}</dt><dd>{t(product.nameKey)}</dd></div>
+          <div><dt>{t("concept.ui.checkGets")}</dt><dd>{checkLine}</dd></div>
+          <div><dt>{t("concept.ui.checkAmount")}</dt><dd><PriceTag featureKey={featureKey} passCovers={passCovers} /></dd></div>
+          <div><dt>{t("concept.ui.checkMethods")}</dt><dd>{t(passCovers ? "concept.ui.checkMethodsPass" : "concept.ui.checkMethodsValue")}</dd></div>
+        </dl>
+        <p className={styles.note}>{t("concept.ui.refundPromise")}{" "}<a className={styles.link} href="/refund-policy/">{t("concept.ui.refundLink")}</a></p>
       </section>
 
-      <LoginSheet open={sheet} productTitle={t(product.nameKey)} nextPath={`/consultations/${productId}/`} onClose={closeSheet} />
+      <section className={styles.section} aria-labelledby="concept-faq">
+        <h2 id="concept-faq" className={styles.sectionTitle}>{t("concept.ui.faqTitle")}</h2>
+        <div className={styles.faq}>
+          {faqs.map(([q, a]) => <details key={q}><summary>{t(`concept.ui.${q}`)}</summary><p className={styles.para}>{t(`concept.ui.${a}`)}</p></details>)}
+        </div>
+        <p className={styles.note}>{t("concept.ui.trust")}</p>
+      </section>
+
+      {related}
+
+      <div className={styles.startBar}>
+        {notice ? <p className={styles.alert} role="alert" data-payment-stage={stage || undefined}>{notice}</p>
+          : unfinished ? <p className={styles.resume}>{t("concept.ui.resumeNote")} <button type="button" className={styles.link} onClick={() => { request.current = { input: "", id: "" }; setUnfinished(""); }}>{t("concept.ui.startNew")}</button></p> : null}
+        <Button tier="primary" size="lg" block loading={busy} href={settled ? "/records/" : undefined} data-concept-pay onClick={press}>{action}</Button>
+      </div>
+
+      <LoginSheet open={sheet} productTitle={t(product.nameKey)} nextPath={`/consultations/${productId}/`} onClose={() => setSheet(false)} />
     </main>
   );
 }
