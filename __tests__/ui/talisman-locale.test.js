@@ -55,6 +55,7 @@ test("한국어 SSR 뒤 12개 앱 언어를 반영하고 직접 적용과 시스
     getComputedStyle: () => ({ getPropertyValue: () => "#111827" }),
   };
   const Studio = compile("app/app/talismans/TalismanStudio.tsx", name => {
+    if (name === "./native-export") return compile("app/app/talismans/native-export.ts", require, scope);
     if (name === "react" || name === "react/jsx-runtime") return require(name);
     if (name === "lucide-react") return Object.fromEntries(["ArrowLeft", "Download", "Moon", "Share2", "Smartphone"].map(key => [key, () => null]));
     if (name === "@/constants/loadingMessages") return { getCurrentLoadingLocale: () => locale };

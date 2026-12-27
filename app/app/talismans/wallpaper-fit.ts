@@ -16,7 +16,7 @@ export function wallpaperFit(image: ScreenSize, screen: ScreenSize, size = 1, po
   return { x: Math.round((screen.width - width) / 2), y: Math.round(top + (screen.height - top - bottom - height) * Math.min(1, Math.max(0, position))), width, height };
 }
 
-export async function fittedWallpaper(source: string, imageSize: ScreenSize, screen: ScreenSize, size: number, position: number, background: string, name: string): Promise<File> {
+export async function fittedWallpaper(source: string, imageSize: ScreenSize, screen: ScreenSize, size: number, position: number, background: string, name: string, framed = false): Promise<File> {
   const picture = new Image();
   await new Promise<void>((resolve, reject) => { picture.onload = () => resolve(); picture.onerror = () => reject(new Error("IMAGE_READ_FAILED")); picture.src = source; });
   const canvas = document.createElement("canvas");
@@ -24,8 +24,15 @@ export async function fittedWallpaper(source: string, imageSize: ScreenSize, scr
   const context = canvas.getContext("2d");
   if (!context) throw new Error("IMAGE_EXPORT_FAILED");
   context.fillStyle = background; context.fillRect(0, 0, canvas.width, canvas.height);
-  const fit = wallpaperFit(imageSize, screen, size, position);
-  context.drawImage(picture, fit.x, fit.y, fit.width, fit.height);
+  if (framed) {
+    // 소원 부적에는 시계와 아이콘 여백이 이미 들어 있다. 테두리까지 온전히 담는다.
+    const scale = Math.min(screen.width / imageSize.width, screen.height / imageSize.height);
+    const width = Math.round(imageSize.width * scale), height = Math.round(imageSize.height * scale);
+    context.drawImage(picture, Math.round((screen.width - width) / 2), Math.round((screen.height - height) / 2), width, height);
+  } else {
+    const fit = wallpaperFit(imageSize, screen, size, position);
+    context.drawImage(picture, fit.x, fit.y, fit.width, fit.height);
+  }
   const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error("IMAGE_EXPORT_FAILED")), "image/png"));
   return new File([blob], name, { type: "image/png" });
 }

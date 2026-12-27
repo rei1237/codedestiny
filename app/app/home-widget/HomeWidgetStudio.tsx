@@ -11,6 +11,7 @@ import { getHomeWidgetPools } from "@/lib/lock-screen-content";
 import { lookName } from "./looks";
 import { IS_APP_BUILD } from "@/lib/app-build-target";
 import { nextWidgetStatus, type WidgetStatus } from "./widget-state.mjs";
+import { WishStudio, isWishId } from "./WishStudio";
 
 type Kind = "talisman" | "affirmation" | "flower" | "fortune";
 type Mode = "yeoni" | "yeongnyangi";
@@ -45,6 +46,10 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
   const [pinSupported, setPinSupported] = useState(true);
   const [fortuneCount, setFortuneCount] = useState(0);
   const [editId, setEditId] = useState(0);
+  const [showWishes, setShowWishes] = useState(!previewOnly);
+  const [wishId, setWishId] = useState("wish-yeoni-wealth");
+  const [android, setAndroid] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [busy, setBusy] = useState(false);
   const pendingToken = useRef("");
   const copy = getHomeWidgetCopy(locale);
@@ -77,7 +82,10 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
     return [scene, talismanNames[category]].filter(Boolean).join(" · ");
   }
   function switchMode(value: Mode) {
-    setMode(value); setTalisman(value === "yeoni" ? "yeoni-hanbok" : "wealth");
+    const matching = assets.find(asset => asset.category === selected?.category &&
+      (value === "yeongnyangi" ? asset.scene === "yeongnyangi" : asset.scene === "yeoni-lotus"));
+    setMode(value);
+    setTalisman(matching ? widgetId(matching.id) : value === "yeoni" ? "yeoni-hanbok" : "wealth");
     if (kind === "flower" || kind === "fortune") setKind(value === "yeoni" ? "flower" : "fortune");
   }
   useEffect(() => {
@@ -100,6 +108,7 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
   useEffect(() => {
     const plugin = previewOnly ? undefined : widgetPlugin();
     if (!plugin) { setStatus("web"); return; }
+    setAndroid(true);
     let active = true;
     let handle: Handle | undefined;
     const settle = (token?: string) => {
@@ -112,14 +121,24 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
       .then(h => { if (active) handle = h; else void h.remove(); })
       .catch(() => undefined);
     const requested = Number(new URLSearchParams(window.location.search).get("widget"));
+    setRestoring(requested > 0);
     plugin.getState().then(state => {
       if (!active) return;
       setPinSupported(state.pinSupported);
       setFortuneCount(state.widgets.filter(widget => widget.kind === "fortune").length);
       const mine = Number.isInteger(requested) && requested > 0 ? state.widgets.find(widget => widget.widgetId === requested) : undefined;
-      if (!mine) return;
+      if (!mine) {
+        if (requested > 0) setStatus("missing");
+        return;
+      }
       setEditId(requested);
       const id = mine.itemId || "";
+      if (mine.kind === "talisman" && isWishId(id)) {
+        setWishId(id);
+        setShowWishes(true);
+        return;
+      }
+      setShowWishes(false);
       const cat = WIDGET_TALISMANS.includes(id as WidgetTalisman);
       const restoredMode = mine.kind === "fortune" || cat || id.startsWith("cat-") ? "yeongnyangi" : "yeoni";
       setMode(restoredMode);
@@ -132,7 +151,9 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
         const fixed = id.replace(/^(cat|pig)-/, "") as AffirmationId;
         if (AFFIRMATION_IDS.includes(fixed)) setAffirmation(fixed);
       }
-    }).catch(() => undefined);
+    }).catch(() => {
+      if (active) setStatus("failed");
+    }).finally(() => { if (active) setRestoring(false); });
     // 확인창에서 돌아왔는데 이벤트를 못 받은 경우에도, 네이티브가 기록한 성공 토큰으로만 완료를 판정한다.
     const onVisible = () => {
       if (document.visibilityState !== "visible" || !pendingToken.current) return;
@@ -147,20 +168,22 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
     setStatus(current => nextWidgetStatus(current, { type: "select" }));
   }
 
-  async function place() {
+  async function place(wish?: string) {
     const plugin = previewOnly ? undefined : widgetPlugin();
     if (!plugin || busy) return;
     const prefix = mode === "yeoni" ? "pig" : "cat";
     const itemId = kind === "fortune" && fortuneArt === "pig-moon-tea" ? "cat-daily-tea" : kind === "talisman" ? talisman : prefix + "-" + (dailyKind ? "daily" : affirmation);
-    const text = kind === "talisman" ? "" : line;
+    const placement: Placement = wish
+      ? { kind: "talisman", itemId: wish, text: "" }
+      : { kind, itemId, text: kind === "talisman" ? "" : line, pool };
     setBusy(true);
     try {
       if (editId) {
-        const result = await plugin.update({ widgetId: editId, kind, itemId, text, pool });
+        const result = await plugin.update({ widgetId: editId, ...placement });
         if (result.status !== "updated") setEditId(0);
         setStatus(current => nextWidgetStatus(current, { type: "update", status: result.status }));
       } else {
-        const result = await plugin.requestPin({ kind, itemId, text, pool });
+        const result = await plugin.requestPin(placement);
         if (result.status === "updated") { setFortuneCount(n => Math.max(1, n)); setStatus("updated"); return; }
         pendingToken.current = result.token || "";
         setStatus(current => nextWidgetStatus(current, { type: "pin", status: result.status }));
@@ -177,10 +200,26 @@ export default function HomeWidgetStudio({previewOnly=false,assetOrigin=""}:{pre
     busy ? copy.busy : editId ? copy.editing : "";
   const showManual = status !== "web" && (status === "manual" || !pinSupported);
 
+  if (showWishes && !previewOnly) {
+    return <WishStudio
+      ko={ko} locale={locale} id={wishId} native={android} editing={!!editId}
+      supported={!!editId || !showManual} busy={busy || restoring}
+      message={status === "web" ? "" : message}
+      onChange={id => choose(() => setWishId(id))}
+      onPlace={() => void place(wishId)}
+      onOther={() => choose(() => setShowWishes(false))}
+    />;
+  }
+
   return (
     <main className="cd-talisman cd-home-widget" data-yn-night data-mode={mode} lang={locale}>
       <header className="cd-talisman-header"><a href="/" aria-label={copy.backHome}><ArrowLeft size={22} aria-hidden /></a><span>{copy.brand}</span><span /></header>
-      <div className="cd-talisman-intro"><h1>{copy.headline}</h1><p>{copy.intro}</p></div>
+      <div className="cd-talisman-intro">
+        {!previewOnly && <button className="cd-wish-return" type="button" disabled={busy} onClick={() => choose(() => setShowWishes(true))}>
+          {ko ? "소원 부적 꾸미기" : "Make a wish charm"}
+        </button>}
+        <h1>{copy.headline}</h1><p>{copy.intro}</p>
+      </div>
       <div className="cd-talisman-workspace">
         <section className="cd-talisman-preview-section" aria-label={copy.preview}>
           <div className="cd-home-widget-screen" role="img" aria-label={copy.preview + " · " + (kind === "talisman" ? name(talisman) : line)}>
