@@ -10,7 +10,7 @@ const { jobs } = yaml.load(fs.readFileSync(path.join(root, '.github/workflows/pa
 // 샤드 하나가 빠지면 그 몫의 테스트가 실패 없이 사라진다. 스위트는 npm test 를 건너뛰므로 여기가 유일한 관문이다.
 test('paid flow test shards cover all of npm test', () => {
   const job = jobs['paid-flow-tests'];
-  assert.equal(job.if, "needs.scope.outputs.run != 'false' && needs.scope.outputs.runs_critical != 'true'");
+  assert.equal(job.if, "needs.scope.outputs.run != 'false' && (needs.scope.outputs.runs_critical != 'true' || github.event_name == 'workflow_dispatch')");
   for (const suite of ['jest', 'node']) {
     const shards = job.strategy.matrix.include.filter((entry) => entry.suite === suite).map((entry) => entry.shard);
     assert.ok(shards.length > 0, suite);
