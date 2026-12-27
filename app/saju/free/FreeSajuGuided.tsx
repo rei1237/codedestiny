@@ -214,6 +214,6 @@ export default function FreeSajuGuided() {
     </div>;
   };
 
-  const shellClass = [tarot.embedded, COMPACT && resultStyles.titles, COMPACT && stepId === "result" && resultStyles.sheet].filter(Boolean).join(" ");
+  const shellClass = [tarot.embedded, COMPACT && resultStyles.titles, COMPACT && resultStyles.sheet, COMPACT && stepId === "result" && resultStyles.reading].filter(Boolean).join(" ");
   return <GuidedFlowShell className={shellClass} flow={flow} labels={labels} titles={titles} landing={landing} renderStep={renderStep} ctaLabels={BIRTH ? guidedBirthCtaLabels(t) : undefined} />;
 }
