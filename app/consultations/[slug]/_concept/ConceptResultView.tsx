@@ -3,6 +3,7 @@
 // 컨셉 상담 결과 화면: 첫 장이 나올 때까지 LoadingScene → 완성된 장부터 한 번에 한 장 + ChapterNav.
 // 생성이 멈추면 무료 재시도·환불 패널을 먼저 보여 주고, 이미 완성된 장은 그 아래에서 계속 읽게 한다.
 // 마지막 장 아래에 공유 한 줄 카드와 이어서 묻기를 둔다. 다시 열 때는 저장된 원본만 읽는다(결제·생성 없음).
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { PaidNarrativeHold } from "@/js/core/paid-narrative-retry.js";
 import PaidNarrativeRetryPanel from "@/app/components/PaidNarrativeRetryPanel";
@@ -152,7 +153,7 @@ function ConceptChapters({ api, t, prefix, result, finished, waiting, footer }: 
       {last && waiting ? <p className={styles.note}>{t("concept.ui.nextPending")}</p> : null}
       {last && finished && result.tail ? <ShareCard t={t} prefix={prefix} tail={result.tail} /> : null}
       {last && finished && result.followUpLimit > 0 ? <FollowUp api={api} t={t} resultId={result.resultId} /> : null}
-      {last ? <p className={styles.archive}><a href="/records/">{t("concept.ui.archive")}</a></p> : null}
+      {last ? <p className={styles.archive}><Link href="/records/">{t("concept.ui.archive")}</Link></p> : null}
       {last && finished ? footer : null}
       <ChapterNav chapters={chapters.map(({ id, title, at }) => ({ id, title, no: at }))} total={total} current={chapter.id} onSelect={select} serviceName={t(`${prefix}.name`)} />
     </article>
