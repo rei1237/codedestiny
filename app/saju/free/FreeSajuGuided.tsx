@@ -20,9 +20,16 @@ import { trackEvent } from "@/lib/analytics";
 import YeoniSay from "@/components/fortune/YeoniSay";
 import { GUIDED_BIRTH_FREE_SAJU_ENABLED, GUIDED_BIRTH_INPUT_V2_ENABLED } from "@/lib/guided-flow/flags.mjs";
 import { GuidedBirthStep, type GuidedBirthOptions, guidedBirthCtaLabels, guidedBirthTitles } from "@/app/components/guided-flow/birth/GuidedBirthSteps";
-import { BIRTH_CONFIRM, birthSteps, isBirthField } from "@/app/components/guided-flow/birth/birth-steps";
+import { BIRTH_CONFIRM, birthSteps, isBirthField, readDateAnswer } from "@/app/components/guided-flow/birth/birth-steps";
+import FreeSajuResult from "./FreeSajuResult";
+import resultStyles from "./free-saju-result.module.css";
 
-const FLOW_ID = "free-saju-chart";
+const BIRTH = GUIDED_BIRTH_FREE_SAJU_ENABLED;
+// 새 흐름(2026-12-27 승인): 생년월일·달력 한 화면 → 시각 → 결과. 확인 단계 대신 결과 맨 위에서 고친다.
+// 플래그 중 하나라도 끄면 예전 단계와 결과로 돌아간다.
+const COMPACT = BIRTH && GUIDED_BIRTH_INPUT_V2_ENABLED;
+// 날짜 답 형식이 달라 저장 세션을 나눈다. 예전 세션의 음력 답이 양력으로 읽히지 않게 한다.
+const FLOW_ID = COMPACT ? "free-saju-chart-v2" : "free-saju-chart";
 const LEGACY_STEPS: GuidedStep[] = [
   { id: "date", kind: "input" },
   { id: "calendar", kind: "choice" },
@@ -34,24 +41,24 @@ const LEGACY_STEPS: GuidedStep[] = [
 // 저장 프로필 고르기는 원본처럼 없다. 출생 입력 확대(GUIDED_BIRTH_INPUT_V2_ENABLED): 생년월일을 한 칸으로 받는다.
 // 2026-12-27: 태어난 장소는 이 계산에 쓰이지 않아 묻지 않는다. 시각은 고르거나 '시간을 몰라요'를 눌러야 넘어가고,
 // 달력도 저절로 넘어가지 않는다('다음' 하나로만 진행 — 자동 진행과 늦은 클릭이 겹쳐 시각 단계를 건너뛰었다).
-// 계산·측정 모두 브라우저 안에서 끝나고 출생 정보는 측정 이벤트에도 싣지 않으므로 확인 단계에 '브라우저에서만 계산' 안내를 둔다.
+// 계산·측정 모두 브라우저 안에서 끝나고 출생 정보는 측정 이벤트에도 싣지 않으므로 결과의 입력 줄에 '브라우저에서만 계산' 안내를 둔다.
 const BIRTH_OPTIONS: GuidedBirthOptions = GUIDED_BIRTH_INPUT_V2_ENABLED
-  ? { idPrefix: "free-saju", fields: ["date", "calendar", "time"], required: { time: true }, autoAdvance: false, dateInput: "single", localNote: true }
+  ? { idPrefix: "free-saju", fields: ["date", "calendar", "time"], required: { time: true }, autoAdvance: false, dateInput: "single", calendarWithDate: true, confirm: false }
   : { idPrefix: "free-saju", fields: ["date", "calendar", "time"], required: { time: true }, autoAdvance: false };
 const BIRTH_STEPS: GuidedStep[] = [
   ...birthSteps(BIRTH_OPTIONS),
-  { id: "computing", kind: "wait", history: "none", transient: true, restoreTo: BIRTH_CONFIRM, awaitWork: true },
+  { id: "computing", kind: "wait", history: "none", transient: true, restoreTo: COMPACT ? "time" : BIRTH_CONFIRM, awaitWork: true },
   { id: "result", kind: "result", history: "replace" },
 ];
-const BIRTH = GUIDED_BIRTH_FREE_SAJU_ENABLED;
 const STEPS = BIRTH ? BIRTH_STEPS : LEGACY_STEPS;
 
-type Answers = Record<string, string | undefined>;
+type Answers = Record<string, string | string[] | undefined>;
 
 function engineInput(answers: Answers) {
-  const calendar = answers.calendar;
+  const dated = readDateAnswer(answers.date);
+  const calendar = dated.calendar || (COMPACT ? "solar" : answers.calendar);
   return {
-    birthDate: String(answers.date || ""),
+    birthDate: dated.date,
     birthTime: /^\d{2}:\d{2}$/.test(String(answers.time || "")) ? String(answers.time) : null,
     calendarType: calendar === "solar" ? "solar" as const : "lunar" as const,
     leapMonth: calendar === "leap",
@@ -63,7 +70,7 @@ export default function FreeSajuGuided() {
   const flow = useGuidedFlow({ steps: STEPS, featureId: "free_saju", surface: "saju_free", flowId: FLOW_ID });
   const { controller, state, step } = flow;
   const answers = state.answers as Answers;
-  const [birthDate, setBirthDate] = useState(() => String(answers.date || ""));
+  const [birthDate, setBirthDate] = useState(() => readDateAnswer(answers.date).date);
   const [reading, setReading] = useState<FreeSajuReading | null>(null);
   const [error, setError] = useState("");
   // 타고난 성향 한 문단(일간 × 태어난 달). LLM 상담·카드와 같은 원고다(lib/saju/temperament-headline.mjs). 한국어 화면만, 계산 뒤에 받는다.
@@ -122,7 +129,8 @@ export default function FreeSajuGuided() {
   }, [reading, locale]);
 
   // 날짜를 고치기 시작하면 지난 계산의 오류 문구를 거둔다.
-  useEffect(() => { setError(""); }, [answers.date, birthDate]);
+  const dateKey = String(answers.date || "");
+  useEffect(() => { setError(""); }, [dateKey, birthDate]);
 
   const begin = useCallback(() => {
     void preloadFreeSajuEngine().catch(() => {});
@@ -158,14 +166,14 @@ export default function FreeSajuGuided() {
     titleAs="h2"
     eyebrow={t("freeSaju.eyebrow")}
     title={t("freeSaju.title")}
-    subtitle={t("freeSaju.subtitle")}
+    subtitle={t(COMPACT ? "freeSaju.subtitleCompact" : "freeSaju.subtitle")}
     ctaLabel={t("freeSaju.cta")}
     onStart={begin}
     freeHint={t("freeSaju.freeHint")}
     aboutTitle={t("freeSaju.aboutTitle")}
     aboutBody={t("freeSaju.aboutBody")}
     guideTitle={t("freeSaju.guideTitle")}
-    guideSteps={[1, 2, 3].map((n) => ({ title: t(`freeSaju.guide${n}Title`), body: t(`freeSaju.guide${n}Body`) }))}
+    guideSteps={(COMPACT ? ["Date", "Time", "Result"] : ["1", "2", "3"]).map((n) => ({ title: t(`freeSaju.guide${n}Title`), body: t(`freeSaju.guide${n}Body`) }))}
   />;
 
   const renderStep = (current: GuidedStep) => {
@@ -189,6 +197,9 @@ export default function FreeSajuGuided() {
       <p className={tarot.note}>{t("freeSaju.timeHint")}</p>
     </>;
     if (current.id === "computing") return <p className={tarot.note} aria-live="polite">{t("freeSaju.computingBody")}</p>;
+    if (COMPACT) return reading
+      ? <FreeSajuResult reading={reading} answers={answers} temperament={temperament} onEdit={(id) => controller.goTo(id)} onRestart={restart} />
+      : <p className={tarot.note} aria-live="polite">{t("freeSaju.computingBody")}</p>;
     return <div aria-live="polite">
       {reading ? <>
         <YeoniSay domain="saju" sectionKey="pillars" />
@@ -203,5 +214,6 @@ export default function FreeSajuGuided() {
     </div>;
   };
 
-  return <GuidedFlowShell className={tarot.embedded} flow={flow} labels={labels} titles={titles} landing={landing} renderStep={renderStep} ctaLabels={BIRTH ? guidedBirthCtaLabels(t) : undefined} />;
+  const shellClass = [tarot.embedded, COMPACT && resultStyles.titles, COMPACT && stepId === "result" && resultStyles.sheet].filter(Boolean).join(" ");
+  return <GuidedFlowShell className={shellClass} flow={flow} labels={labels} titles={titles} landing={landing} renderStep={renderStep} ctaLabels={BIRTH ? guidedBirthCtaLabels(t) : undefined} />;
 }
