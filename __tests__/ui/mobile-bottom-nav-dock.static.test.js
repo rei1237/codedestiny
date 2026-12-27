@@ -77,3 +77,12 @@ test("하단 네비 접기 손잡이가 정적 셸과 App Router 양쪽에 연�
   assert.match(css, /body\.cd-mnav-collapsed \.cd-mnav__list/);
   assert.match(css, /body\.cd-mnav-collapsed \.cd-mnav__handle/);
 });
+
+test("한국어 5탭은 접기 손잡이를 그리지 않고 저장된 접힘 상태를 따르지 않는다", () => {
+  const html = read("index.html");
+  const react = read("app/components/MobileBottomNav.tsx");
+  assert.match(html, /#cdMobileBottomNav:lang\(ko\) \.cd-mobile-bottom-nav__toggle\{display:none\}/);
+  assert.match(html, /body\.cd-mnav-collapsed #cdMobileBottomNav:not\(:lang\(ko\)\)\{/);
+  assert.match(react, /\{!koreanTabs && \(\s*<button[^>]*className="cd-mnav__handle"/);
+  assert.match(react, /if \(koreanTabs\) \{\s*document\.body\.classList\.remove\("cd-mnav-collapsed"\);/);
+});
