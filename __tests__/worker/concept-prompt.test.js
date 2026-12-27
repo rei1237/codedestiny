@@ -2,7 +2,8 @@
 // 컨셉 상담 공통 프롬프트 조립기 — 금지 규칙 문구, 장별 근거 추림, unknown 전달. LLM 을 부르지 않는다.
 import {
   buildConceptChapterTask, buildConceptFollowupPrompt, buildConceptSystemPrompt,
-  conceptChapterEvidence, conceptPersona, conceptVoiceNote,
+  conceptChapterEvidence, conceptChapterOutput, conceptExtendPrompt, conceptExtraCount, conceptParagraphCount, conceptPersona, conceptRepairNote, conceptResponseSchema, conceptVoiceNote,
+  extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
 } from "../../worker/lib/concept-consult/prompt.js";
 import { HANBI_PERSONA_KO, MUSUNG_PERSONA_KO } from "../../worker/lib/expert-character-persona-text.js";
 
@@ -10,9 +11,9 @@ const product = {
   id: "fake-charm", brand: "ggulggul", master: "hanbi", engines: ["saju"], tier: "bite",
   chapters: [
     { id: "first", titleKey: "t1", purpose: "첫인상에서 풍기는 분위기", evidence: ["dayMaster", "elementBalance"] },
-    { id: "tails", titleKey: "t2", purpose: "주 유형과 부 유형", evidence: ["tailType", "dohwa", "peakMonths"] },
+    { id: "tails", titleKey: "t2", purpose: "주 유형과 부 유형", evidence: ["charmTail", "dohwa", "peakMonths"] },
     { id: "blind", titleKey: "t3", purpose: "내가 모르는 매력", evidence: ["dohwa", "dayMaster"] },
-    { id: "todo", titleKey: "t4", purpose: "오늘부터 할 일", evidence: ["elementBalance", "tailType"] },
+    { id: "todo", titleKey: "t4", purpose: "오늘부터 할 일", evidence: ["elementBalance", "charmTail"] },
   ],
 };
 const evidence = {
@@ -22,8 +23,8 @@ const evidence = {
     { id: "elementBalance", label: "오행 균형", value: "목 3 · 화 1", plain: "나무 기운이 많다", source: "saju.elements" },
     { id: "dohwa", label: "도화", value: "월지 1", plain: "사람을 끄는 자리", source: "saju.shinsal" },
   ],
-  derived: [{ id: "tailType", rule: "fakeTail@1", value: { main: "달빛 꼬리", sub: "바람 꼬리" }, from: ["dohwa"] }],
-  timing: [{ id: "peakMonths", value: ["2027-03", "2027-08"], from: ["luckCycle"] }],
+  derived: [{ id: "charmTail", rule: "fakeTail@1", value: { main: "달빛 꼬리", sub: "바람 꼬리" }, from: ["dohwa"] }],
+  timing: [{ id: "peakMonths", label: "월운", value: ["2027-03", "2027-08"], from: ["luckCycle"] }],
   unknown: ["birthTime"],
   lifeHistory: null,
 };
@@ -38,6 +39,10 @@ describe("buildConceptSystemPrompt", () => {
     expect(prompt).toContain('- 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").');
     expect(prompt).toContain('- "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.');
     expect(prompt).toContain("- 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.");
+    expect(prompt).toContain('9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고');
+    expect(prompt).toContain("10. 근거는 문장 속에 풀어 씁니다.");
+    expect(prompt).toContain("영어로 적힌 항목 이름은 본문에 쓰지 않습니다.");
+    expect(prompt).toContain('연·월·일은 "2027년 3월"처럼 숫자로 씁니다.');
     expect(prompt.indexOf("[지킬 것]")).toBeLessThan(prompt.indexOf("[하지 않는 것]"));
     expect(prompt.indexOf("[하지 않는 것]")).toBeLessThan(prompt.indexOf("[말투]"));
   });
@@ -92,15 +97,41 @@ describe("buildConceptChapterTask", () => {
   });
   const bundleOf = (task) => JSON.parse(task.slice(task.indexOf("[근거 묶음]\n") + "[근거 묶음]\n".length));
 
-  test("그 장의 근거 id 에 해당하는 facts·derived·timing 만 추린다", () => {
+  test("그 장의 근거만 추리고, 코드용 id 대신 한국어 이름으로 넘긴다", () => {
     const task = taskFor(1);
-    expect(task).toContain("[이번 장]\n질문(제목): 내 꼬리는 어떤 모양일까?\n이 장의 목적: 주 유형과 부 유형\n이 장의 근거: tailType, dohwa, peakMonths");
+    expect(task).toContain("[이번 장]\n질문(제목): 내 꼬리는 어떤 모양일까?\n이 장의 목적: 주 유형과 부 유형\n이 장의 근거: 도화, 꼬리 유형, 월운");
     const bundle = bundleOf(task);
-    expect(bundle.facts.map((row) => row.id)).toEqual(["dohwa"]);
-    expect(bundle.derived.map((row) => row.id)).toEqual(["tailType"]);
-    expect(bundle.timing.map((row) => row.id)).toEqual(["peakMonths"]);
+    expect(bundle.facts).toEqual([{ label: "도화", value: "월지 1", plain: "사람을 끄는 자리" }]);
+    expect(bundle.derived.map((row) => row.label)).toEqual(["꼬리 유형"]);
+    expect(bundle.timing.map((row) => row.label)).toEqual(["월운"]);
+    expect(task).not.toMatch(/charmTail|dohwa|peakMonths|luckCycle/);
     expect(task).not.toContain("갑목");
     expect(bundleOf(taskFor(0)).derived).toEqual([]);
+  });
+
+  test("두 사람 상담은 근거의 나를 당신으로 바꾸고, 판정이 없는 장에도 판정 방향을 알린다", () => {
+    const chapters = [
+      { id: "pull", purpose: "끌린 이유", evidence: ["pairDayMasters"] },
+      { id: "verdict", purpose: "판독", evidence: ["reunionVerdict"] },
+    ];
+    const pair = {
+      facts: [{ id: "pairDayMasters", label: "상대의 오행과 내 자리", value: "나 병화, 상대 임수", plain: "상대 수가 내 화를 누른다. 나에게 상대는 편관이나 나는 편재다." }],
+      derived: [{ id: "reunionVerdict", value: { label: "놓아준다", line: "나부터 챙길 때" } }], timing: [],
+    };
+    const task = (index, inputs) => buildConceptChapterTask({ product: { inputs }, chapter: chapters[index], chapterTitle: "제목", evidence: pair });
+    const first = task(0, ["me", "partner"]);
+    expect(bundleOf(first).facts).toEqual([{ label: "상대의 오행과 당신의 자리", value: "당신 병화, 상대 임수", plain: "상대 수가 당신의 화를 누른다. 당신에게 상대는 편관이나 당신은 편재다." }]);
+    expect(first).toContain("[이 상담의 판정] 놓아준다 — 당신부터 챙길 때\n이 장의 조언은 이 판정과 같은 방향으로 씁니다.");
+    expect(task(1, ["me", "partner"])).not.toContain("[이 상담의 판정]");
+    expect(task(0, ["me"])).not.toContain("[이 상담의 판정]");
+  });
+
+  test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
+    const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-27" });
+    expect(task).toContain("오늘 날짜: 2026-12-27. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.\n\n[근거 묶음]");
+    const rules = buildConceptSystemPrompt({ product, masterName: "서한비" });
+    expect(rules).toContain("- 투자·매수·매도·대출을 권하는 말.");
+    expect(rules).toContain("값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.");
   });
 
   test("unknown 과 lifeHistory 는 장과 무관하게 그대로 전한다", () => {
@@ -115,6 +146,45 @@ describe("buildConceptChapterTask", () => {
     const task = taskFor(0);
     expect(task).not.toMatch(/분량|\d+자|640/);
     expect(task).not.toContain("JSON {\"body\"");
+  });
+});
+
+describe("장 분량과 출력 모양", () => {
+  test("문단 수를 지시문과 응답 스키마에 같은 수로 건다", () => {
+    expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([4, 7, 8, 12, 12]);
+    expect(conceptChapterOutput(900)).toContain("문단은 6개입니다");
+    expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 6, items: { type: "STRING" } });
+  });
+
+  test("보강 지시는 걸린 까닭마다 할 일을 말한다", () => {
+    const note = conceptRepairNote("짧은 초안", [{ kind: "length", detail: "379/777" }, { kind: "contradiction", detail: "dayMaster: 일간 을목" }]);
+    expect(note).toContain("[저장된 초안 보완]\n짧은 초안");
+    expect(note).toContain("초안이 짧습니다.");
+    expect(note).toContain("(dayMaster: 일간 을목)");
+    expect(note).not.toMatch(/379|777|두 개 이상 이름으로/);
+  });
+
+  test("분량만 모자란 초안에는 새 문단만 받아 마지막 문단 앞에 끼운다", () => {
+    expect([-50, 300, 700, 5000].map(conceptExtraCount)).toEqual([2, 2, 5, 8]);
+    const prompt = conceptExtendPrompt("답.\n\n행동.", 3);
+    expect(prompt).toContain("[이미 쓴 본문]\n답.\n\n행동.");
+    expect(prompt).toContain("새 문단만 3개 씁니다.");
+    expect(extendConceptDraft("답.\n\n장면 하나.\n\n행동.", "장면  하나.\n\n장면 둘.\n\n장면 셋.\n\n장면 둘.")).toBe("답.\n\n장면 하나.\n\n장면 둘.\n\n장면 셋.\n\n행동.");
+  });
+
+  test("잘린 응답과 쉼표만 되풀이한 문단을 알아본다", () => {
+    const looped = '{"body":["첫 문단.",",",",",",';
+    expect(isCutConceptResponse(looped)).toBe(true);
+    expect(JSON.parse(joinConceptParagraphs(looped)).body).toBe("첫 문단.");
+    expect(isCutConceptResponse('{"body":["첫 문단."]}')).toBe(false);
+    expect(isCutConceptResponse("그냥 글")).toBe(false);
+  });
+
+  test("문단 배열은 이어 붙이고, 잘린 응답은 끝난 문단까지 살리고, 문자열 본문은 그대로 둔다", () => {
+    expect(JSON.parse(joinConceptParagraphs('{"body":["첫 문단.","둘째\n문단."," "]}')).body).toBe("첫 문단.\n\n둘째\n문단.");
+    expect(JSON.parse(joinConceptParagraphs('{"body":["첫 문단.","둘째 문단이 잘')).body).toBe("첫 문단.");
+    expect(joinConceptParagraphs('{"body":"한 덩어리"}')).toBe('{"body":"한 덩어리"}');
+    expect(joinConceptParagraphs("JSON 이 아닌 글")).toBe("JSON 이 아닌 글");
   });
 });
 

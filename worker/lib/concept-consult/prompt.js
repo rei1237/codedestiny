@@ -1,6 +1,8 @@
 // 컨셉 상담 공통 프롬프트 조립기(순수 함수, LLM·DB 를 부르지 않는다).
 // 문구 정본: docs/plans/concept-consult/02-framework.md 7절. 여기서 문구를 바꾸면 문서도 함께 고친다.
+import { salvageTruncatedJsonObject } from "../../../lib/llm-text.js";
 import { expertPersonaText } from "../expert-character-persona-text.js";
+import { escapeRawControlCharsInJsonStrings } from "../json-text-repair.js";
 
 // 등록소 마스터 이름 → 레포 페르소나 키. neo·yeongnyangi 원문은 .ts 라 여기서 가져오지 않는다(호출자가 persona 로 넘긴다).
 const PERSONA_KEYS = Object.freeze({ yun: "yun", musung: "musung", hanbi: "hanbi", yeoni: "yeoni" });
@@ -22,12 +24,16 @@ const RULES = `[지킬 것]
 4. 읽는 사람이 "나를 알아보는구나" 하고 느끼도록, 누구에게나 맞는 말 대신 이 근거에서만 나오는 말을 합니다.
 5. 장 제목은 주어진 질문 그대로이며 본문에 제목·목차·마크다운 기호를 쓰지 않습니다. 짧은 문단으로 나눕니다.
 6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
-7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다.
+7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다. 값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
+9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고, "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
+10. 근거는 문장 속에 풀어 씁니다. 값 목록이나 소수점 점수를 그대로 옮기지 않고 "가장 강하다", "거의 없다"처럼 말하며, 용어는 처음 나올 때 쉬운 말로 바로 풉니다. 영어로 적힌 항목 이름은 본문에 쓰지 않습니다.
+11. 별 이름 뒤 괄호의 묘·왕·득·리·평·불·함은 밝기 등급입니다. 별 이름에 붙여 쓰지 않고 "힘이 강하다", "힘이 약하다"로 풉니다. 연·월·일은 "2027년 3월"처럼 숫자로 씁니다.
 
 [하지 않는 것]
 - 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
 - 건강·임신·수명·법률·투자에 대한 확정 판단. 물으면 살필 방향만 말합니다.
+- 투자·매수·매도·대출을 권하는 말. 돈이 들어오는 때도 일과 수입의 흐름으로만 말합니다.
 - 특정인·집단 비방, 외모 평가, 겁을 줘서 결제·추가 구매를 권하는 말.
 - "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.
 - 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.`;
@@ -84,23 +90,144 @@ export function conceptChapterEvidence(evidence, chapter) {
   };
 }
 
+// 근거 id 는 코드에서만 쓴다. 지시문에 id 를 그대로 넣은 2026-12-27 실호출에서 "contactWindows 데이터가" 같은 문장이 나왔다.
+const ROW_NAMES = Object.freeze({
+  bowlType: "돈그릇 유형", wealthWindows: "돈이 들어오기 좋은 해", wealthCautionYears: "돈을 조심할 해",
+  charmTail: "꼬리 유형", spouseType: "배우자 유형", marriageWindows: "결혼하기 좋은 해", marriageCautionYears: "결혼을 조심할 해",
+  reunionVerdict: "재회 판독", crushStage: "썸 판정", slumpVerdict: "권태기 판정", contactWindows: "먼저 움직이기 좋은 달",
+  sajuTier: "사주 티어", tierWindows: "티어가 오르는 해", nobleType: "귀인 유형", nobleWindows: "귀인을 만나기 좋은 해",
+  verdict: "카드 판정", luckFlow: "지금 운의 흐름",
+});
+
+// 근거의 "나"·"내"는 상담받는 사람이다. 상담하는 쪽의 "나"와 섞이지 않게 "당신"으로 바꿔 넘긴다.
+const SELF_WORDS = Object.freeze([
+  [/(?<![가-힣])(?:나의|내)(?=\s)/gu, "당신의"], [/(?<![가-힣])내가(?=\s)/gu, "당신이"], [/(?<![가-힣])나는(?=\s)/gu, "당신은"],
+  [/(?<![가-힣])나를(?=\s)/gu, "당신을"], [/(?<![가-힣])나와(?=\s)/gu, "당신과"], [/(?<![가-힣])나(?=\s|에게|부터)/gu, "당신"],
+]);
+function toYou(value) {
+  if (typeof value === "string") return SELF_WORDS.reduce((text, [pattern, word]) => text.replace(pattern, word), value);
+  if (Array.isArray(value)) return value.map(toYou);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, toYou(item)]));
+  return value;
+}
+
+const CODE_KEYS = new Set(["id", "label", "rule", "from", "source"]);
+const rowName = (row) => toYou(row.label || ROW_NAMES[row.id] || row.id);
+// 손님이 직접 적은 고민(question)은 손님 말 그대로 둔다.
+const promptRow = (row) => ({ label: rowName(row),
+  ...Object.fromEntries(Object.entries(row).filter(([key]) => !CODE_KEYS.has(key)).map(([key, item]) => [key, row.id === "question" ? item : toYou(item)])) });
+const promptEvidence = (evidence) => (evidence ? { ...evidence, ...Object.fromEntries(["facts", "derived", "timing"].map((key) => [key, (evidence[key] || []).map(promptRow)])) } : null);
+
+// 두 사람 상담은 판정을 뒤쪽 장이 말한다. 앞 장이 판정을 모르면 반대로 조언한다("놓아준다"인데 세 장이 연락을 권했다).
+function verdictNote(product, chapter, evidence) {
+  if (!product?.inputs?.includes("partner")) return [];
+  const row = (evidence?.derived || []).find((item) => item?.value?.label);
+  if (!row || chapter.evidence?.includes(row.id)) return [];
+  return ["", `[이 상담의 판정] ${toYou([row.value.label, row.value.line].filter(Boolean).join(" — "))}`,
+    "이 장의 조언은 이 판정과 같은 방향으로 씁니다. 판정은 맡은 장에서 말하므로 여기서는 밝히지 않습니다."];
+}
+
 /**
  * 서술 엔진 task.prompt 로 넘길 [이번 장] 블록.
- * 분량·앞 장 요지·JSON 출력 지시는 서술 엔진이 붙이므로 여기 넣지 않는다(paid-narrative-delivery.js:253).
+ * 분량·JSON 출력 지시(conceptChapterOutput)와 앞 장 요지는 라우트가 뒤에 붙이므로 여기 넣지 않는다.
  * budget 은 그 이유로 쓰지 않는다(호출부 모양을 맞추려고 받는다).
  */
-export function buildConceptChapterTask({ product, chapter, chapterTitle, budget, evidence } = {}) {
-  void product; void budget;
+export function buildConceptChapterTask({ product, chapter, chapterTitle, budget, evidence, today } = {}) {
+  void budget;
+  const bundle = conceptChapterEvidence(evidence, chapter);
   return [
     "[이번 장]",
     `질문(제목): ${chapterTitle}`,
     `이 장의 목적: ${chapter.purpose}`,
-    `이 장의 근거: ${(chapter.evidence || []).join(", ")}`,
+    `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,
+    ...verdictNote(product, chapter, evidence),
+    ...(today ? [`오늘 날짜: ${today}. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.`] : []),
     "",
     "[근거 묶음]",
-    JSON.stringify(conceptChapterEvidence(evidence, chapter)),
+    JSON.stringify(promptEvidence(bundle)),
   ].join("\n");
 }
+
+// 분량은 글자 수가 아니라 문단 수로 건다. 글자 목표만 준 2026-12-27 실호출은 40건 모두 한 문단이었고 39건이 하한에 못 미쳤다.
+// 문단 하나를 250자로 잡은 다음 실호출은 문단이 평균 105~166자로 나와 다시 모자랐다. 그래서 160자로 센다.
+const PARAGRAPH_CHARS = 160;
+export const conceptParagraphCount = (targetChars) => Math.min(12, Math.max(3, Math.ceil((Number(targetChars) || 0) / PARAGRAPH_CHARS)));
+/** 분량만 모자란 초안에 더 받을 문단 수. */
+export const conceptExtraCount = (missingChars) => Math.min(8, Math.max(2, Math.ceil((Number(missingChars) || 0) / PARAGRAPH_CHARS)));
+
+/** 본문을 문단 배열로 받는 응답 스키마. maxItems·글자 수 제한은 Gemini 가 400 으로 거절하므로 걸지 않는다. */
+export const conceptResponseSchema = (count) => ({
+  type: "OBJECT", required: ["body"],
+  properties: { body: { type: "ARRAY", minItems: count, items: { type: "STRING" } } },
+});
+
+/** 장 지시 맨 끝에 붙이는 문단 계획과 출력 모양. */
+export function conceptChapterOutput(targetChars) {
+  const count = conceptParagraphCount(targetChars);
+  return [
+    "[쓰는 방법]",
+    `body 는 문단 배열이고 문단은 ${count}개입니다. 문단 하나는 다섯 문장 안팎이며, 문단마다 맡은 이야기가 다릅니다.`,
+    "- 첫 문단: 이 장 질문의 답과 그렇게 본 가장 큰 근거.",
+    `- 가운데 문단 ${count - 2}개: 이 장의 목적에 적힌 내용을 하나씩 나눠 맡습니다. 문단마다 근거 하나가 드러나는 생활 장면을 그리고, 그때의 마음과 그렇게 되는 이유를 이어서 말합니다. 앞 문단의 장면을 되풀이하지 않습니다.`,
+    "- 마지막 문단: 이 장의 주제에서만 나오는 오늘 할 행동 하나와, 잘되고 있는지 알아보는 방법.",
+    "근거가 적어도 문단을 줄이거나 합치지 않습니다. 그 문단이 맡은 장면과 행동을 더 구체적으로 씁니다.",
+    `JSON {"body":["첫 문단","다음 문단"]} 모양 하나만 출력하세요. 전체 목표는 공백 제외 약 ${targetChars}자이고 제목·목차·번호·마크다운은 넣지 않습니다.`,
+  ].join("\n");
+}
+
+/** 분량만 모자랄 때: 초안은 두고 사이에 넣을 문단만 받는다. 전체를 다시 쓰게 하면 초안을 그대로 베껴 냈다. */
+export function conceptExtendPrompt(draft, count) {
+  return [
+    "[이미 쓴 본문]", draft,
+    "[쓰는 방법]",
+    `이미 쓴 본문의 마지막 문단 바로 앞에 넣을 새 문단만 ${count}개 씁니다. body 는 새 문단만 담은 배열이고, 문단 하나는 다섯 문장 안팎입니다.`,
+    "- 이 장의 목적 가운데 이미 쓴 본문이 덜 다룬 내용을 문단마다 하나씩 맡습니다. 근거가 드러나는 새로운 생활 장면, 그때의 마음, 그렇게 되는 이유를 이어서 말합니다.",
+    "- 이미 쓴 문장과 장면, 답과 행동 제안은 되풀이하지 않습니다. 이미 쓴 답과 어긋나는 말도 하지 않습니다.",
+    'JSON {"body":["새 문단","다음 새 문단"]} 모양 하나만 출력하세요. 제목·목차·번호·마크다운은 넣지 않습니다.',
+  ].join("\n");
+}
+
+const splitParagraphs = (text) => String(text || "").split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean);
+const opening = (text) => text.replace(/\s+/g, "").slice(0, 40);
+/** 새 문단을 초안의 마지막(행동) 문단 앞에 끼운다. 초안과 같은 말로 시작하는 문단은 버린다. */
+export function extendConceptDraft(draft, added) {
+  const kept = splitParagraphs(draft);
+  const seen = new Set(kept.map(opening));
+  const fresh = splitParagraphs(added).filter((part) => !seen.has(opening(part)) && seen.add(opening(part)));
+  return [...kept.slice(0, -1), ...fresh, ...kept.slice(-1)].join("\n\n");
+}
+
+const REPAIR_NOTES = Object.freeze({
+  length: () => "초안이 짧습니다. 초안의 답과 판정은 지키고, 문단마다 새 생활 장면과 이유를 더해 문단 수를 모두 채운 글로 다시 씁니다. 같은 말을 늘리지 않습니다.",
+  evidence: () => "이 장의 근거를 두 개 이상 이름으로 부르고, 그 뜻을 문장 안에서 풀어 줍니다.",
+  contradiction: (detail) => `근거 묶음과 어긋난 내용이 있습니다(${detail}). 근거 묶음의 값으로 고칩니다.`,
+});
+
+/** 품질 검사에 걸린 초안을 다시 쓰게 하는 지시. 걸린 까닭마다 할 일을 따로 말한다. */
+export function conceptRepairNote(draft, issues = []) {
+  const notes = issues.map((issue) => REPAIR_NOTES[issue.kind]?.(issue.detail)).filter(Boolean);
+  return ["[저장된 초안 보완]", draft, "[보완할 점]", ...[...new Set(notes)].map((note) => `- ${note}`),
+    "이 장 전체를 다시 냅니다. 근거 묶음에 없는 계산값은 더하지 않습니다."].join("\n");
+}
+
+/** 출력 한도에서 잘렸거나 깨진 JSON 인가. 이런 글은 끝 문단이 없으므로 초안을 잇지 않고 처음부터 다시 받는다. */
+export function isCutConceptResponse(text) {
+  if (!/^\s*[[{]/.test(String(text ?? ""))) return false;
+  try { JSON.parse(escapeRawControlCharsInJsonStrings(String(text))); return false; } catch { return true; }
+}
+
+/** 문단 배열로 온 본문을 서술 엔진 파서가 읽는 문자열 하나로 잇는다. 글자 없는 문단(쉼표만 되풀이)은 버리고, 잘린 응답은 끝난 문단까지 살리고, 문자열 본문은 그대로 돌려준다. */
+export function joinConceptParagraphs(text) {
+  const raw = escapeRawControlCharsInJsonStrings(String(text ?? ""));
+  let value;
+  try { value = JSON.parse(raw); } catch { value = salvageTruncatedJsonObject(raw); }
+  if (!Array.isArray(value?.body)) return text;
+  const body = value.body.filter((part) => typeof part === "string" && /\p{L}/u.test(part)).map((part) => part.trim()).join("\n\n");
+  return JSON.stringify({ ...value, body });
+}
+
+/** 스테이징 연습용 응답 대신 쓰는 글. 연습용 응답은 장마다 문장이 같아 서술 엔진이 되풀이로 지우므로, 장 제목이나 질문을 넣어 서로 다르게 한다. */
+export const conceptPracticeText = (subject) => `「${String(subject ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}」에 들어갈 스테이징 연습용 글이며 실제 풀이가 아닙니다.`;
 
 /** 후속 질문 프롬프트. 공통 규칙·말투 뒤에 7절 후속 지시, 저장된 근거 묶음, 상담 요약을 붙인다. */
 export function buildConceptFollowupPrompt({ product, masterName, persona, evidence, summary, question } = {}) {
@@ -108,7 +235,7 @@ export function buildConceptFollowupPrompt({ product, masterName, persona, evide
   return [
     buildConceptSystemPrompt({ product, masterName, persona }),
     `${FOLLOWUP_RULES}\n질문: ${asked}`,
-    `[근거 묶음]\n${JSON.stringify(evidence ?? null)}`,
+    `[근거 묶음]\n${JSON.stringify(promptEvidence(evidence))}`,
     `[이미 한 상담 요약]\n${String(summary ?? "").trim()}`,
   ].join("\n\n");
 }

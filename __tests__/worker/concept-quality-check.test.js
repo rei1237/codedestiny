@@ -47,6 +47,12 @@ describe("checkConceptChapter", () => {
     expect(derived.ok).toBe(true);
   });
 
+  test("두 사람 값은 나·상대를 뺀 값으로도 알아본다", () => {
+    const pair = { ...evidence, facts: [{ id: "dayMaster", label: "두 사람의 일간", value: "나 병화, 상대 임수" }, evidence.facts[1]] };
+    const body = "당신은 병화라 먼저 다가가고 상대는 임수라 한 걸음 뒤에서 지켜봅니다. 도화가 있어 당신의 표정과 말투가 먼저 기억에 남고, 그래서 연락의 시작도 당신 쪽이 잦아요.";
+    expect(check(body, { evidence: pair }).ok).toBe(true);
+  });
+
   test("label 뒤에 exclusive 후보 값이 오면 contradiction 을 낸다", () => {
     const wrong = check(`${good}\n\n일간이 을목이라 부드럽게 휘는 면도 있습니다.`);
     expect(kinds(wrong)).toEqual(["contradiction"]);
