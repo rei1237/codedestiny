@@ -424,7 +424,7 @@ Gate 3 "전부 추천안으로 진행해"에 따라 넣었다. 실결제·실LLM
 - 유료 이집트 상품의 화면 이름은 기존 무료 "이집트 신탁 · 케멧 오라클"과 겹치지 않게 "열두 신의 신탁"으로 바꿨다(en "Oracle of the Twelve Gods", ja "十二神の神託", zh-CN "十二神的神谕", zh-TW "十二神的神諭"). 상품 id `egypt-oracle` 과 주소는 그대로다. 상표 조회는 하지 않았다.
 - 열두 신은 기존 케메트 기준 그대로다. 결혼 비책은 연애 비책과 나란히 판다. 기존 케메트 신탁은 건드리지 않았다.
 - 등록 지점: `worker/lib/paid-feature-registry.js`(가격 행·목록), `worker/payments/consultation-products.js`, `worker/routes/paid-narrative-retry.js`, `worker/lib/review-product-catalog.js`(후기 비연결), `lib/records/reading-registry.js`·`service-registry.js`(보관함), `lib/concept-consult/registry.mjs`·`catalog.mjs`, `config/consultation-voice-manifest.json`(pending), `docs/payments/payment-p0-inventory.*`(재생성).
-- 남은 일: 돈그릇 "빈 그릇" 유형의 화면 이름 미정, 규칙 표는 명리 검수 전 초안, 실 LLM 출력 미확인, 프롬프트 랩 미연결, voice-manifest 는 pending.
+- 남은 일: 규칙 표는 명리 검수 전 초안, 실 LLM 출력 미확인, 프롬프트 랩 미연결, voice-manifest 는 pending.
 - 되돌리기: 이 등록 커밋을 `git revert` 하면 네 상품이 등록소·가격 표에서 빠진다(정의·근거·화면 코드는 남는다).
 
 ### 15.9 구매 뒤 전달과 첫 화면 보완 (2026-12-27, 판매 플래그 OFF·mock 검증)
