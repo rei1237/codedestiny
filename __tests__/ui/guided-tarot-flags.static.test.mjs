@@ -32,7 +32,9 @@ test('W1 공용 출생 입력은 흐름마다 플래그 하나로 이전 입력 
     for (const m of src.matchAll(/"place"/g)) {
       assert.match(src.slice(Math.max(0, m.index - 160), m.index), /BIRTH_V2 \?|GUIDED_BIRTH_INPUT_V2_ENABLED\s*\?/, `${file}: 장소 단계는 출생 입력 확대 플래그(GUIDED_BIRTH_INPUT_V2_ENABLED) 안에서만 묻는다`);
     }
-    assert.match(src, /placeMode: "record"/, `${file}: 장소는 기록·확인 표시만 한다`);
+    // 무료 사주는 계산에 쓰지 않는 장소를 아예 묻지 않는다(2026-12-27).
+    if (file.includes('/free/')) assert.doesNotMatch(src, /"place"|placeMode/, file);
+    else assert.match(src, /placeMode: "record"/, `${file}: 장소는 기록·확인 표시만 한다`);
     assert.doesNotMatch(src, /\/api\/geocode|BirthPlaceInput/, `${file}: 위치 조회를 부르지 않는다(계산은 서울 기준 그대로)`);
   }
 });

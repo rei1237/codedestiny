@@ -350,6 +350,11 @@
   font-weight: 500;
   margin-top: var(--cd-sp-xs);
 }
+.unknown[aria-pressed="true"] {
+  border-color: var(--gf-ink);
+  color: var(--gf-ink);
+  font-weight: 700;
+}
 
 /* ── 확인 요약 ── */
 .summary {

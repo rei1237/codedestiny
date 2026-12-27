@@ -13,7 +13,7 @@ import { useGuidedT } from '../useGuidedT';
 import { useLocale } from '@/lib/i18n/useT';
 import { formatBirthTime, maskBirthTimeInput, normalizeBirthTime } from '@/lib/birthTimeInput';
 import {
-  BIRTH_CONFIRM, type BirthField, type BirthProfileSeed, type BirthStepsConfig, type DateParts, SIJIN,
+  BIRTH_CONFIRM, BIRTH_TIME_UNKNOWN, type BirthField, type BirthProfileSeed, type BirthStepsConfig, type DateParts, SIJIN,
   birthAnswersFromSeed, birthDateText, dateFromParts, isBirthField, maskBirthDate, nextBirthStepAfterProfile, placeAnswer,
   readBirthAnswers, sijinForValue, splitBirthDate,
 } from './birth-steps';
@@ -268,7 +268,11 @@ const timeHints: Record<string, string> = {
 };
 
 function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirthOptions; t: T }) {
-  const answer = String(flow.state.answers.time || '');
+  const rawAnswer = String(flow.state.answers.time || '');
+  const unknown = rawAnswer === BIRTH_TIME_UNKNOWN;
+  const answer = unknown ? '' : rawAnswer;
+  // 시각이 필수인 흐름은 비워 둔 것과 '몰라요'를 구분해 남긴다. 그래야 고르지 않고 지나칠 수 없다.
+  const unknownAnswer = flow.step?.required === false ? '' : BIRTH_TIME_UNKNOWN;
   const chip = sijinForValue(answer);
   const [text, setText] = useState(() => (chip ? '' : formatBirthTime(answer)));
   const inputId = `${options.idPrefix}-time`;
@@ -283,7 +287,13 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
     setNeedle({ index: chipIndex, angle: needle.angle + ((((chipIndex - needle.index) * 30) % 360 + 540) % 360 - 180) });
   }
   const needleAngle = needle.angle;
+  // 시각이 필수면 이 버튼도 답이다. 원판 아래에 두면 첫 화면 밖으로 밀려나(390·1440 실측) '다음'이 왜 꺼져 있는지 알 수 없다.
+  const unknownButton = <button type="button" className={styles.unknown} aria-pressed={unknownAnswer ? unknown : undefined}
+    onClick={() => { setText(''); flow.controller.setAnswer(unknownAnswer); flow.controller.next('cta'); }}>
+    {t('birth.timeUnknown')}
+  </button>;
   return <>
+    {unknownAnswer ? unknownButton : null}
     <p className={styles.label}>{t('birth.sijinLabel')}</p>
     {/* 2026-12-24: 12시진을 시계처럼 둥글게 놓는다(자시가 맨 위, 시계 방향). 바늘이 고른 시진을 가리키고 가운데에 이름·시각 범위를 보여 준다. */}
     <div className={styles.dialWrap} data-gf-keep-visible="">
@@ -323,9 +333,7 @@ function TimeStep({ flow, options, t }: { flow: GuidedFlow; options: GuidedBirth
     {invalid
       ? <p className={styles.error} id={errorId} role="alert">{t('birth.timeInvalid')}</p>
       : <p className={styles.hint} id={hintId}>{t(timeHints[options.idPrefix] ?? 'birth.timeHint')}</p>}
-    <button type="button" className={styles.unknown} onClick={() => { setText(''); flow.controller.setAnswer(''); flow.controller.next('cta'); }}>
-      {t('birth.timeUnknown')}
-    </button>
+    {unknownAnswer ? null : unknownButton}
   </>;
 }
 
