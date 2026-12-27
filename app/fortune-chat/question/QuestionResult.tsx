@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import BlockChartHints from "@/app/yeongnyangi/_components/BlockChartHints";
 import ReadingCharts from "@/app/yeongnyangi/_components/ReadingCharts";
+import { CHAT_ONE_QUESTION_PATH as HOME } from "@/lib/fortune/chat-products";
 import type { ChapterBody } from "@/worker/yeongnyangi/fortune/book-contracts";
 import { ConsultationApiError, consultationApi, type ChatConsultation } from "../consultation-api";
 import { Art } from "./QuestionIntro";
@@ -11,7 +12,6 @@ import { orderForReading, resultStatus } from "./question-order";
 import styles from "./question.module.css";
 
 const CARE_NOTE = "혼자 버겁게 느껴질 때는 주변 사람이나 전문가의 도움도 함께 받아 주세요.";
-const HOME = "/fortune-chat/question/";
 const paragraphs = (text: string) => text.split(/\n\s*\n/).map((item) => item.trim()).filter(Boolean);
 
 function ChapterText({ chapter, row }: { chapter: ChapterBody; row: ChatConsultation }) {
@@ -110,12 +110,12 @@ function FollowUps({ row, onRow }: { row: ChatConsultation; onRow: (row: ChatCon
   );
 }
 
-export type QuestionResultProps = { row: ChatConsultation; readOnly?: boolean; busy?: boolean; notice?: string; onRow?: (row: ChatConsultation) => void; onNew?: () => void; onRetry?: () => void };
+export type QuestionResultProps = { row: ChatConsultation; busy?: boolean; notice?: string; onRow?: (row: ChatConsultation) => void; onNew?: () => void; onRetry?: () => void };
 
 const HEADINGS: Record<string, string> = { paused: "답 쓰기가 잠깐 멈췄어요", held: "답이 늦어지고 있어요", stopped: "답 쓰기를 멈췄어요", refunding: "환불을 진행하고 있어요", refunded: "환불이 끝났어요" };
 
-/** 기다림과 결과. 보관함에서는 readOnly 로 같은 화면을 쓴다. */
-export default function QuestionResult({ row, readOnly = false, busy = false, notice = "", onRow, onNew, onRetry }: QuestionResultProps) {
+/** 기다림과 결과. 보관함도 이 화면을 연다. */
+export default function QuestionResult({ row, busy = false, notice = "", onRow, onNew, onRetry }: QuestionResultProps) {
   const status = resultStatus(row);
   const total = row.manifest.length;
   const written = Math.min(row.chapters.length, total);
@@ -123,17 +123,16 @@ export default function QuestionResult({ row, readOnly = false, busy = false, no
   const titleOf = (index: number) => row.chapters[index]?.title || row.manifest[index]?.title || "";
   const core = row.chapters.flatMap((chapter) => chapter.questionAnswers || [])[0];
   const question = row.consultation?.question || "";
-  const Title = readOnly ? "h2" : "h1";
   const writing = !["done", "refunded", "refunding", "stopped"].includes(status.kind);
   const halted = status.kind === "paused" || status.kind === "held";
   const heading = HEADINGS[status.kind] || "연이가 답을 쓰고 있어요";
-  const asking = status.kind === "done" && !readOnly && Boolean(onRow) && row.conversation?.closed === false && row.conversation.remaining > 0;
+  const asking = status.kind === "done" && Boolean(onRow) && row.conversation?.closed === false && row.conversation.remaining > 0;
   const top = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (!readOnly) { window.scrollTo({ top: 0, behavior: "instant" }); top.current?.focus({ preventScroll: true }); } }, [readOnly, row.id]);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); top.current?.focus({ preventScroll: true }); }, [row.id]);
 
   const state = <>
     {status.message && <p className={styles.notice}>{status.message}</p>}
-    {status.kind === "paused" && !readOnly && <button type="button" className={styles.primary} disabled={busy} onClick={onRetry}>{busy ? "다시 쓰고 있어요" : "이어서 쓰기"}</button>}
+    {status.kind === "paused" && <button type="button" className={styles.primary} disabled={busy} onClick={onRetry}>{busy ? "다시 쓰고 있어요" : "이어서 쓰기"}</button>}
     {status.kind === "stopped" && <Link className={styles.secondary} href="/contact-us/" prefetch={false}>문의하기</Link>}
     {notice && <p className={styles.notice}>{notice}</p>}
   </>;
@@ -149,7 +148,7 @@ export default function QuestionResult({ row, readOnly = false, busy = false, no
     return (
       <div className={styles.waiting} ref={top} tabIndex={-1}>
         {writing && <Art name="wait-letter" widths={[360, 720]} width={720} height={720} sizes="(min-width: 600px) 340px, 240px" alt="등불 아래에서 붓으로 답장을 쓰는 꽃돼지 연이" className={styles.waitArt} />}
-        <Title>{heading}</Title>
+        <h1>{heading}</h1>
         {question && <blockquote>{question}</blockquote>}
         <div role="status" aria-live="polite">
           {writing && <p className={styles.progress}>{total}장 중 {written}장을 썼어요</p>}
@@ -170,7 +169,7 @@ export default function QuestionResult({ row, readOnly = false, busy = false, no
       <Art name="result-letter" widths={[720, 1280]} width={1280} height={853} sizes="(min-width: 760px) 760px, 100vw" className={styles.resultArt} />
       <div ref={top} tabIndex={-1} className={styles.asked}>
         <p className={styles.eyebrow}>내 질문</p>
-        <Title>{question}</Title>
+        <h1>{question}</h1>
       </div>
       <div role="status" aria-live="polite">
         {writing && <p className={styles.strip}><strong>{total}장 중 {written}장을 썼어요</strong><span>{halted ? "다 쓴 장은 지금 읽을 수 있어요. 보관함에도 그대로 있어요." : "다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써서 보관함에 넣어 둘게요."}</span></p>}
@@ -203,9 +202,7 @@ export default function QuestionResult({ row, readOnly = false, busy = false, no
           <ReadingCharts charts={row.charts!} available={new Set(row.manifest.slice(0, written).map((spec) => spec.id))} titles={Object.fromEntries(row.manifest.map((spec, index) => [spec.id, titleOf(index)]))} locale={row.locale} voice="honorific" />
         </details>
       )}
-      {status.kind === "done" && !readOnly && onRow && <FollowUps row={row} onRow={onRow} />}
-      {status.kind === "done" && readOnly && Boolean(row.conversation?.limit) && !row.conversation?.closed && <p className={styles.quiet}><a href={`${HOME}?consultation=${row.id}`}>이어 묻기 {row.conversation!.remaining}번 남았어요. 이어서 물어보기</a></p>}
-      {status.kind === "done" && readOnly && Boolean(row.conversation?.exchanges.length) && <section className={styles.follow} aria-label="이어 물은 이야기"><ol className={styles.exchanges}>{row.conversation!.exchanges.map((item) => <li key={item.id}><h3>{item.question}</h3>{paragraphs(item.text).map((part, index) => <p key={index}>{part}</p>)}</li>)}</ol></section>}
+      {status.kind === "done" && onRow && <FollowUps row={row} onRow={onRow} />}
       {!writing && ends}
     </article>
   );

@@ -1,5 +1,6 @@
 "use client";
 import {LETTER_DRAFT_KEY,readGuideQuestion} from "@/lib/fortune/guide-handoff";
+import { chatOneQuestionResultPath, isChatOneQuestionKey } from "@/lib/fortune/chat-products";
 import Link from "next/link";
 import { TEA_SAJU_URL } from "@/js/core/saju/tea-entry.mjs";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -202,6 +203,7 @@ export default function ConsultationRoom({ initialId = "", initialPersona = "yeo
     setBusy(true); setError(""); setNotice("");
     try {
       let next = same(await consultationApi.read(id), id);
+      if (isChatOneQuestionKey(next.paidFeatureKey)) { window.location.replace(chatOneQuestionResultPath(id)); return; }
       if (canOfferCheckout(next)) next = await readWithEvidence(id);
       if (!mounted.current) return;
       show(next); setConsultationParam(id);

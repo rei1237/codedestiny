@@ -101,7 +101,7 @@ export function createMockApiServer() {
       }
       if (recommendationMock(route, body, req.headers['x-admin-token'], send, url.searchParams)) return;
       if (await teaMock(route, body, loggedIn ? 'mock-user' : null, send)) return;
-      if (await yeoniQuestionMock(route, body, loggedIn ? 'mock-user' : null, send)) return;
+      if (await yeoniQuestionMock(route, body, loggedIn ? 'mock-user' : null, send, url.searchParams)) return;
       if (route === 'GET /api/geocode') return send(200, { name: url.searchParams.get('place') || '서울', timezone: 'Asia/Seoul', lat: 37.5665, lng: 126.978 });
       if (['POST /api/yeongnyangi/profiles', 'POST /api/yeongnyangi/profiles/update'].includes(route)) {
         if (!loggedIn) return send(401, { ok: false, code: 'LOGIN_REQUIRED' });

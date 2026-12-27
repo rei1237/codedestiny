@@ -17,6 +17,7 @@ import { readingView } from '@/lib/records/reading-registry';
 import { isCompleteRecord, savedRecordFreeFeature, savedRecordViewEvent } from '@/lib/records/saved-record-next.mjs';
 import { trackEvent } from '@/lib/analytics';
 import { ONE_QUESTION_HREF } from '@/lib/marketing/one-question-entry.mjs';
+import { isChatOneQuestionKey } from '@/lib/fortune/chat-products';
 import styles from '../records.module.css';
 
 type Detail = { ok: boolean; record: SavedRecord; content: unknown };
@@ -50,6 +51,7 @@ export default function SavedRecordClient() {
         }
         // 전용 리더는 소유권을 확인한 기존 결과 URL로 연다. 새 결제·생성은 시작하지 않는다.
         if (['saju-bundle', 'neo-education'].includes(source) && data.record.nativeHref) { window.location.replace(data.record.nativeHref); return; }
+        if (isChatOneQuestionKey(data.record.serviceId) && data.record.nativeHref) { window.location.replace(data.record.nativeHref); return; }
         setDetail({ ...data, owner:user });
       } catch { if (!disposed) setError(c.error); }
       finally { window.clearTimeout(limit); if (!disposed) setLoading(false); }

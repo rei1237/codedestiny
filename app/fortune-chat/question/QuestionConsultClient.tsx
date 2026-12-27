@@ -11,6 +11,7 @@ import type { ProfileInputDraft } from "@/app/yeongnyangi/_components/ProfileFor
 import { emptyTarotPlan, plannedInputs, plannedSpread } from "@/app/yeongnyangi/_components/tarot/TarotSpreadPlanner";
 import { profileKey, useProfiles } from "@/app/yeongnyangi/_lib/use-profiles";
 import { decideCheckoutAuth } from "@/lib/catalog/checkout-auth-gate";
+import { CHAT_ONE_QUESTION_PATH as PATH } from "@/lib/fortune/chat-products";
 import { YEONI_QUESTION_PREFIX } from "@/worker/yeongnyangi/payments/catalog";
 import { canOfferCheckout, guardCheckout } from "../consultation-access";
 import { ConsultationApiError, consultationApi, isConsultationId, type ChatConsultation, type CreateConsultationInput } from "../consultation-api";
@@ -20,7 +21,6 @@ import QuestionResult from "./QuestionResult";
 import { BirthStep, ConfirmStep, DomainStep, PayPanel, QuestionStep, TarotDraw, type PayState, type QuestionForm } from "./QuestionSteps";
 import styles from "./question.module.css";
 
-const PATH = "/fortune-chat/question/";
 const RESUME_KIND = "yeoni-one-question";
 const POLL_MS = 1500;
 const HELD_POLL_MS = 30000;
@@ -138,9 +138,12 @@ export default function QuestionConsultClient() {
     const stale = () => !mounted.current || turn !== visit.current;
     setOpening({ id, error: "" });
     try {
-      const next = await readWithEvidence(id);
+      // 읽기만으로 끝나야 다시 열 때 결제·생성 요청이 나가지 않는다. 결제 전 주문만 증빙을 확인한다.
+      let next = same(await consultationApi.read(id), id);
       if (stale()) return;
       if (!isOurs(next)) { window.location.replace(`/fortune-chat/?consultation=${id}`); return; }
+      if (canOfferCheckout(next)) next = await readWithEvidence(id);
+      if (stale()) return;
       const kept = next.paid ? null : restoreChecking(storage.get(checkingKey(id)));
       setOpened(true); show(next); setOpening(null); setStage(kept);
       if (kept) setNotice((now) => now || stageNotice(kept));

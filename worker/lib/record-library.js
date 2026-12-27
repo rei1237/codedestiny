@@ -1,4 +1,4 @@
-import { CHAT_FEATURE_KEYS } from '../../lib/fortune/chat-products.js';
+import { CHAT_FEATURE_KEYS, CHAT_ONE_QUESTION_PATH, chatOneQuestionResultPath, isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
 import * as models from './models.js';
 import { mongoose } from './db.js';
 import { scopeConnection } from './db-scope-connection.js';
@@ -108,7 +108,9 @@ export function recordMetadata(source, doc) {
   const featureKey = clean(doc.featureKey || doc.featureId || doc.serviceType || (source.id === 'codex' && doc.mode === 'compat' ? 'master-love-codex-compat' : source.featureKey), 160);
   const product = featureKey && resolveReviewProductByFeatureKey(featureKey);
   const variant = SAVED_FEATURES[featureKey];
-  const name = source.dynamic ? (variant?.name || product?.name || source.name) :
+  // 연이의 한 질문 상담도 사본이 아니라 원래 결과 화면에서 다시 연다(이어 묻기가 그 화면에 있다).
+  const oneQuestionHref = source.id === 'chat-consultation' && isChatOneQuestionKey(featureKey) ? chatOneQuestionResultPath(id) : '';
+  const name = oneQuestionHref ? '연이 한 질문 상담' : source.dynamic ? (variant?.name || product?.name || source.name) :
     source.id === 'life-book' && (featureKey === 'life-fortune-ai-consultation' || (doc.consultationType || doc.llmMeta?.input?.consultationType) === 'lifeFortune') ? '인생 총운' :
       source.id === 'ziwei' && doc.serviceType === 'ziwei-island-palace-consult' ? '운명의 섬 12궁 상담' : source.name;
   const status = recordStatus(doc, source);
@@ -122,8 +124,8 @@ export function recordMetadata(source, doc) {
     createdAt: doc.createdAt && Number.isFinite(Date.parse(doc.createdAt)) ? new Date(doc.createdAt).toISOString() : null,
     status, group: source.dynamic ? variant?.group || source.group : source.group, character: clean(doc.persona || doc.characterId || source.character, 30),
     // 영냥이 상담은 보관함 사본이 아니라 원래 결과 화면에서 다시 연다(장 읽기·이미지 리포트·다시 시도가 그 화면에 있다).
-    href: source.id === 'yeongnyangi' ? `${source.resultPath}${encodeURIComponent(id)}&source=library` : reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: variant?.href || product?.href || source.href,
-    recoveryHref: featureKey === 'heukwol-warning-consultation' ? `/heukwol/?result=${encodeURIComponent(id)}` : featureKey === 'premium-sibyl-dominator' ? savedRecordPath(source.id,id) : featureKey === 'premium-naming-prompt' && doc.executionId ? `/naming-ai/result?executionId=${encodeURIComponent(doc.executionId)}` : source.id === 'chat-consultation' ? source.resultPath + encodeURIComponent(id): source.id === 'tea' ? `/fortune-tea-house/?recoverResultId=${encodeURIComponent(id)}` : source.resultPath && source.group !== 'chat' ? source.resultPath + encodeURIComponent(id) : '/points/history/',
+    href: oneQuestionHref ? oneQuestionHref : source.id === 'yeongnyangi' ? `${source.resultPath}${encodeURIComponent(id)}&source=library` : reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: oneQuestionHref ? CHAT_ONE_QUESTION_PATH : variant?.href || product?.href || source.href,
+    recoveryHref: oneQuestionHref ? oneQuestionHref : featureKey === 'heukwol-warning-consultation' ? `/heukwol/?result=${encodeURIComponent(id)}` : featureKey === 'premium-sibyl-dominator' ? savedRecordPath(source.id,id) : featureKey === 'premium-naming-prompt' && doc.executionId ? `/naming-ai/result?executionId=${encodeURIComponent(doc.executionId)}` : source.id === 'chat-consultation' ? source.resultPath + encodeURIComponent(id): source.id === 'tea' ? `/fortune-tea-house/?recoverResultId=${encodeURIComponent(id)}` : source.resultPath && source.group !== 'chat' ? source.resultPath + encodeURIComponent(id) : '/points/history/',
     nativeHref: source.reopenHref && status === 'saved' ? reopenHref(source, doc) : status === 'completed' && featureKey === 'nakshatra-compat' && doc.metadata?.nakshatraCompat ? '/nakshatra/compat/?resultId=' + encodeURIComponent(id) : status === 'completed' && source.resultPath && doc[source.idField] ? source.resultPath + encodeURIComponent(id) : '',
   };
 }
@@ -353,7 +355,7 @@ export async function readRecord(userId, sourceId, id, env, { getCollection = co
     content = { ...presentFortune(doc), persona: doc.persona };
     // 연이·네오 상담실도 결제 건이 끊긴 채 멈췄으면 보관함에서 '다시 시도'로 상담실을 연다 — 판정은 상담실 버튼과 같은 userCanRetry(fail-closed).
     if (['failed', 'partial', 'generating'].includes(record.status) && content.recovery?.canRetryNow === true) record.status = 'retry_available';
-    record.nativeHref = '';
+    record.nativeHref = isChatOneQuestionKey(record.serviceId) ? chatOneQuestionResultPath(record.id) : '';
   }
   if (source.id === 'human-design-reading' && doc.calculationId) {
     const chartSource = RECORD_SERVICES.find(item => item.id === 'human-design-chart');

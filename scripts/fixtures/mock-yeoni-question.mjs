@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { ENGINE_ROLLOUT_FLAGS } from '../../worker/lib/engine-rollout.js';
+import { CHAT_ONE_QUESTION_PATH, chatOneQuestionResultPath } from '../../lib/fortune/chat-products.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const BASE = '/api/fortune-chat/consultations';
@@ -90,8 +91,31 @@ export function createYeoniQuestionMock(profiles) {
       location: { label: '서울', lat: 37.5665, lng: 126.978, tz: 'Asia/Seoul', ...saved.location } };
   } };
 
-  return async function yeoniQuestionMock(route, body, owner, send) {
+  // 보관함 목록·상세의 모양만 흉내 낸다. 링크 규칙은 서버(record-library.js)와 같은 함수를 쓴다.
+  const RECORD_STATUS = { COMPLETED: 'completed', GENERATING: 'generating', FORTUNE_FAILED: 'failed', REFUNDED: 'revoked' };
+  const recordOf = row => {
+    const href = chatOneQuestionResultPath(row._id), question = row.snapshot.analysis?.consultation?.question || '';
+    return { id: row._id, source: 'chat-consultation', key: `chat-consultation:${row._id}`, serviceId: row.featureKey, serviceName: '연이 한 질문 상담',
+      reviewProductId: 'fortune-chat', title: '연이 한 질문 상담', question, createdAt: row.createdAt, status: RECORD_STATUS[row.state] || 'generating',
+      group: 'consultation', character: row.persona, href, startHref: CHAT_ONE_QUESTION_PATH, recoveryHref: href, nativeHref: '' };
+  };
+  const archive = (pathname, owner, query, send) => {
+    const kept = [...rows.values()].filter(row => owner && row.userId === owner && row.perUseSource).reverse();
+    if (pathname === '/api/records') {
+      if (!kept.length) return false;
+      const listed = ['', 'chat-consultation'].includes(query?.get('source') || '') ? kept.map(recordOf) : [];
+      send(200, { ok: true, items: listed, failures: [], nextCursor: null });
+      return true;
+    }
+    const row = kept.find(item => item._id === query?.get('id'));
+    if (!row) return false;
+    send(200, { ok: true, record: { ...recordOf(row), nativeHref: chatOneQuestionResultPath(row._id) }, content: {} });
+    return true;
+  };
+
+  return async function yeoniQuestionMock(route, body, owner, send, query) {
     const [method, pathname] = route.split(' ');
+    if (route === 'GET /api/records' || route === 'GET /api/records/detail') return archive(pathname, owner, query, send);
     if (!pathname.startsWith(BASE) && !pathname.startsWith('/api/mock/yeoni-question/')) return false;
     try {
       const m = await loadServer();

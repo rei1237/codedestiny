@@ -19,6 +19,7 @@ import { User } from '../lib/models.js';
 import { sendEmail as sendEmailViaResend } from '../lib/resend.js';
 import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
 import { BRAND_FACTS } from '../../lib/brand/brand-facts.mjs';
+import { chatOneQuestionResultPath, isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
 
 /** Heartbeat younger than this at completion means the buyer was watching. */
 export const COMPLETION_WATCH_MS = 60_000;
@@ -50,7 +51,7 @@ export function leftAtCompletion(row, now = new Date()) {
   return viewed < completed - COMPLETION_WATCH_MS;
 }
 
-/** Subject, HTML and text. Reads only id, persona, locale and product labels from the row. */
+/** Subject, HTML and text. Reads only id, persona, feature key, locale and product labels from the row. */
 export function buildCompletionMail(row) {
   const id = encodeURIComponent(String(row?._id || ''));
   const persona = PERSONA_NAMES[row?.persona] || '';
@@ -58,7 +59,7 @@ export function buildCompletionMail(row) {
   const productName = [product.name, product.fishName].map(v => String(v || '').trim()).filter(Boolean).join(' · ');
   const locale = String(row?.snapshot?.locale || '');
   const resultUrl = persona
-    ? `${SITE_ORIGIN}/fortune-chat/?consultation=${id}`
+    ? `${SITE_ORIGIN}${isChatOneQuestionKey(row?.featureKey) ? chatOneQuestionResultPath(String(row._id)) : `/fortune-chat/?consultation=${id}`}`
     : `${SITE_ORIGIN}/yeongnyangi/result/?id=${id}${locale && locale !== 'ko' ? `&lang=${encodeURIComponent(locale)}` : ''}`;
   const libraryUrl = persona ? `${SITE_ORIGIN}/records/` : `${SITE_ORIGIN}/yeongnyangi/library/`;
   const title = persona ? `${persona} 상담이 완성되었어요` : '영냥이 상담이 완성되었어요';
@@ -157,7 +158,7 @@ export async function sendPendingCompletionMails(env, options = {}) {
   const rows = await withMongoRetry(env, () => YeongnyangiRequest.find({
     state: 'COMPLETED', completedAt: { $gte: new Date(now.getTime() - COMPLETION_MAIL_MAX_AGE_MS) },
     completionMailSentAt: null,
-  }).select('_id userId state persona completedAt lastViewedAt completionMailSentAt snapshot.locale snapshot.product.name snapshot.product.fishName')
+  }).select('_id userId state persona featureKey completedAt lastViewedAt completionMailSentAt snapshot.locale snapshot.product.name snapshot.product.fishName')
     .sort({ completedAt: 1 }).limit(limit).lean());
   const outcomes = [];
   for (const row of rows) {
