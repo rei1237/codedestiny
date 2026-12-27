@@ -84,10 +84,6 @@
 .narrator{margin:10px 0 0;font-size:14px;color:var(--fv-muted)}
 .card{margin:0 0 12px;padding:16px;border:1px solid var(--fv-line);border-radius:16px;background:var(--fv-card)}
 .blockTitle{display:block;margin:0 0 10px;padding:0;font-size:16px;font-weight:800;color:var(--fv-ink)}
-.summary{margin:0 0 16px;padding:0;display:grid;gap:10px;font-size:15px;list-style:none;counter-reset:steps}
-.summary li {display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:baseline;counter-increment:steps}
-.summary li::before {content:counter(steps);background:var(--fv-soft);color:var(--fv-badge);border:1px solid var(--fv-hair);border-radius:50%;text-align:center;font-size:13px;line-height:22px;font-weight:750}
-.summary li:nth-child(2){font-weight:750}
 /* 가격 옆 받는 것(장 수·포함 횟수). 가격 줄 아래 한 줄로만 둔다. */
 .receipt{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--fv-muted)}
 /* 만든 사람: 머리 장면 바로 아래 한 줄. 카드보다 가볍게(선 하나, 그림자 없음) 두고 글자색은 화면 테마를 물려준다. */
@@ -182,12 +178,40 @@
 }
 @keyframes cupDescIn{from{opacity:0}}
 .below{margin:20px 0 0;padding:0 4px}
-.outline{padding:0 0 0 22px;margin:0 0 10px;line-height:1.75}
 .example{padding:14px;background:var(--fv-paper);border-radius:12px;margin:0 0 8px}
 .example figcaption{font-size:14px;font-weight:700;color:var(--fv-accent);margin-bottom:8px}
 .example p{font-size:16px;line-height:1.75;color:var(--fv-ink);margin:0}
 .example p+p{margin-top:8px}
 .badge{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:999px;background:var(--fv-soft);color:var(--fv-badge);font-size:12px;font-weight:800;line-height:1.6;letter-spacing:0;vertical-align:2px}
+/* 받는 것 그림 카드: 테두리 없는 그림 칸 + 제목 + 한 줄. 누르는 곳이 아니라서 hover·링크가 없다. 칸 비율(4:3)이 고정이라 그림이 늦게 떠도 밀리지 않는다.
+   다섯 장이면 첫 장이 한 줄을 다 써서 아래가 2×2 로 남는다. */
+.guideCard{container-type:inline-size}
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin:14px 0 0;padding:0;list-style:none}
+.benefit{display:grid;gap:10px;align-content:start;min-width:0}
+.benefit p,.step p{margin:0;display:grid;gap:3px;min-width:0}
+.benefit strong,.step strong{font-size:15px;font-weight:750;line-height:1.4;letter-spacing:-.01em;color:var(--fv-ink);word-break:keep-all}
+.benefit span:not(.benefitArt),.step span:not(.stepArt){font-size:14px;line-height:1.55;color:var(--fv-muted);word-break:keep-all;overflow-wrap:anywhere}
+.benefitArt,.stepArt{display:block;overflow:hidden;background:var(--fv-soft)}
+.benefitArt{aspect-ratio:4/3;border-radius:14px}
+.benefitArt img,.stepArt img{display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;padding:8%}
+.benefitArt[data-fit=cover] img,.stepArt[data-fit=cover] img{object-fit:cover;padding:0}
+.benefit:first-child:nth-last-child(odd){grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
+/* 진행 3단계: 그림 세 칸을 금빛 실선 하나로 잇는다. 넓은 칸에서는 옆으로 눕힌다. */
+.steps{display:grid;margin:14px 0 0;padding:0;list-style:none}
+.step{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding-bottom:18px}
+.step p{padding-top:8px}
+.step:last-child{padding-bottom:0}
+.step:not(:last-child)::after{content:"";position:absolute;left:31px;top:64px;bottom:0;width:2px;background:var(--fv-hair)}
+.stepArt{position:relative;z-index:1;width:64px;height:64px;border-radius:18px}
+.stepFacts{margin:18px 0 12px;padding:12px 14px;border-radius:12px;background:var(--fv-paper);font-size:15px;font-weight:750;line-height:1.5;color:var(--fv-ink)}
+@container (min-width:640px){
+  .benefits{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+  .benefit:first-child:nth-last-child(odd){grid-column:auto;grid-template-columns:none;gap:10px;align-items:start}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  .step{grid-template-columns:none;justify-items:start;align-content:start;gap:12px;padding-bottom:0}
+  .step p{padding-top:0}
+  .step:not(:last-child)::after{left:64px;right:-24px;top:31px;bottom:auto;width:auto;height:2px}
+}
 /* 소개 웹툰 미리보기(4~6컷). 머리 장면과 같은 밤색 위에 CutReader night 톤을 얹는다. */
 .story{margin:0 0 16px;border-radius:20px;overflow:hidden;background:var(--fv-night)}
 .storyHead{padding:16px clamp(14px,4vw,22px) 14px}
