@@ -372,7 +372,7 @@
 }
 .unknown {
   justify-self: stretch;
-  border-color: var(--gf-line-soft);
+  border-color: var(--gf-unknown-line, var(--gf-line-soft));
   color: var(--gf-muted);
   font-weight: 500;
   margin-top: var(--cd-sp-xs);

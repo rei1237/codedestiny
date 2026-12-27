@@ -1,4 +1,4 @@
-/* 무료 사주. 공용 단계형 화면의 밤색 대신 시작부터 결과까지 밝은 종이 위에서 진행한다(2026-12-27 승인). 색은 --cd-* 를 따르므로 네오 테마도 글자와 바탕이 함께 바뀐다. */
+/* 무료 만세력 화면. 공용 단계형 화면의 밤색 대신 시작부터 결과까지 밝은 종이 위에서 진행한다(2026-12-27 승인). 색은 --cd-* 를 따르므로 네오 테마도 글자와 바탕이 함께 바뀐다. */
 .sheet.sheet {
   --gf-surface: var(--cd-bg);
   --gf-raised: var(--cd-surface);
@@ -10,6 +10,7 @@
   /* 입력칸 테두리는 바탕과 3:1 이상 벌린다. */
   --gf-line: color-mix(in srgb, var(--cd-text-muted) 75%, var(--cd-bg));
   --gf-line-soft: var(--cd-border);
+  --gf-unknown-line: var(--gf-line);
   --gf-track-bg: var(--cd-border);
   --gf-selected: var(--cd-surface-2);
 }

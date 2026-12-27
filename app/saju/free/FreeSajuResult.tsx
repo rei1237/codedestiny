@@ -1,6 +1,6 @@
 "use client";
 
-// 무료 사주 결과(2026-12-27 승인 순서): 입력 줄 → 한 줄 결론 → 원국표 → 오행 막대 → 신살 → 올해 한 문장 → 다음 상품 하나.
+// 무료 만세력 결과(2026-12-27 승인 순서): 입력 줄 → 한 줄 결론 → 원국표 → 오행 막대 → 신살 → 올해 한 문장 → 다음 상품 하나.
 // 계산은 하지 않는다. computeFreeSaju 가 준 값과 같은 정본의 십성 규칙(tenGodOf)만 읽는다.
 import Link from "next/link";
 import { useGuidedT } from "@/app/components/guided-flow/useGuidedT";
