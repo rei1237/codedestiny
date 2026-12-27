@@ -22,7 +22,7 @@ async function enter(page){
  const field=page.locator('#yn-question');
  await field.fill(question);
  await page.setViewportSize({width:360,height:420});
- const next=page.getByRole('button',{name:'상담과 결제 확인하기'});
+ const next=page.getByRole('button',{name:'상담 방식과 가격 확인하기'});
  await field.focus();await next.scrollIntoViewIfNeeded();
  const box=await next.boundingBox();assert.ok(box&&box.y>=0&&box.y+box.height<=421);
  assert.equal(await field.inputValue(),question);
@@ -30,7 +30,7 @@ async function enter(page){
  await page.reload();
  await field.waitFor();
  assert.equal(await field.inputValue(),question);
- await page.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+ await page.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
  await page.getByRole('button',{name:'토스로 로그인하기'}).click();
  await page.getByRole('button',{name:'토스로 로그인하기'}).click();
  await page.waitForURL(/yeongnyangi\/fortune/);

@@ -15,7 +15,7 @@ export async function verifyAllConsultationProducts(origin,context,unexpected){
         const choices=page.getByRole('group',{name:'생선 상품'}).getByRole('button');
         await choices.nth(tiers.indexOf(tier)).click();
       }else await page.locator('#yn-question').fill('새로운 직장에서 제 강점을 어떻게 살리면 좋을까요?');
-      if(domain!=='fusion')await page.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+      if(domain!=='fusion')await page.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
       if(domain==='astrology'&&tier==='mackerel'){
         await page.getByRole('button',{name:'토스로 로그인하기'}).click();
         await page.getByRole('button',{name:'토스로 로그인하기'}).click();
