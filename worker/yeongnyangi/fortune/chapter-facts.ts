@@ -74,6 +74,7 @@ function monthsInScope<T extends {start?:any}>(rows:T[],chapter:ChapterSpec,firs
 type SajuCycle={index:number;isCurrent?:boolean;startYear?:number;endYear?:number;interpretation?:{annual?:unknown[]}};
 type QuestionTiming={periods?:SajuCycle[];rule?:string;requestedPeriod?:unknown};
 const withoutInterpretation=({interpretation:_omit,...cycle}:SajuCycle)=>cycle;
+const withoutAnnual=(cycle:SajuCycle):SajuCycle=>{if(!cycle.interpretation?.annual)return cycle;const {annual:_omit,...interpretation}=cycle.interpretation;return {...cycle,interpretation};};
 // 2026-11-18: an unparsed period ("앞으로 5년") selects all ten 대운 with their interpretation, about 20k input tokens.
 // Every period keeps its calculated name and dates; the interpretation stays on the current cycle and on cycles that
 // carry calculated 세운 rows, which are the years a question can reach. A short, explicit selection stays whole.
@@ -133,13 +134,15 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec,chartReading:bo
    value={...data,periods:data.periods.filter(p=>typeof p.startDate==='string'&&p.startDate>asOf).slice(0,2)};
   }
   if(f.label==='majorLuck'&&context.domain==='saju'&&value&&typeof value==='object'){
-   const data=value as {currentCycle?:{index:number};cycles?:{index:number}[];direction?:string;ageRule?:string;daeunNumber?:number;transition?:unknown};
+   // 'majorLuck.currentCycle' (연이 한 질문의 답 장): 지금 대운만 읽는다. 해마다의 세부 행은 yearlyLuck·monthlyLuck 이 맡는다.
+   const nowOnly=!selection.whole&&selection.paths.includes('currentCycle');
+   const data=(nowOnly?f.value:value) as {currentCycle?:SajuCycle;cycles?:{index:number}[];direction?:string;ageRule?:string;daeunNumber?:number;transition?:unknown};
    // Dated charts (saju/major-luck.ts) keep the naming rule, 대운수 and this year's 교운 with every projection.
    const head={direction:data.direction,...(data.ageRule?{ageRule:data.ageRule,daeunNumber:data.daeunNumber,...(data.transition?{transition:data.transition}:{})}:{})};
    const next=chapter.key==='next'||chapter.version===READING_V6_VERSION&&chapter.key==='preparation';
    // 4: 10년 주기 장은 지금의 10년과 다음 10년을 함께 읽는다.
    const compare=chapter.version===READING_V6_VERSION&&['alternatives','limits'].includes(chapter.key||'')||chapter.key==='life-decade';
-   value=chapter.counsel?.cycleIndexes?{...head,cycles:data.cycles?.filter(c=>chapter.counsel!.cycleIndexes!.includes(c.index))}:next||compare?{...head,...(compare?{currentCycle:data.currentCycle}:{}),cycles:data.currentCycle?data.cycles?.filter(c=>c.index>data.currentCycle!.index).slice(0,1):[],limitation:data.currentCycle?undefined:'현재 주기를 확인할 수 없어 다음 전환을 특정하지 않는다.'}:{...head,currentCycle:data.currentCycle};
+   value=chapter.counsel?.cycleIndexes?{...head,cycles:data.cycles?.filter(c=>chapter.counsel!.cycleIndexes!.includes(c.index))}:next||compare?{...head,...(compare?{currentCycle:data.currentCycle}:{}),cycles:data.currentCycle?data.cycles?.filter(c=>c.index>data.currentCycle!.index).slice(0,1):[],limitation:data.currentCycle?undefined:'현재 주기를 확인할 수 없어 다음 전환을 특정하지 않는다.'}:{...head,currentCycle:nowOnly&&data.currentCycle?withoutAnnual(data.currentCycle):data.currentCycle};
    // 2026-11-18: a question chapter that also reads questionTiming gets the current cycle's interpretation there once.
    if(chapter.questionPolicy&&allowed.has('questionTiming')&&data.currentCycle&&(value as {currentCycle?:unknown}).currentCycle&&questionTimingHolds(context,data.currentCycle.index))
     value={...(value as object),currentCycle:withoutInterpretation(data.currentCycle),currentCycleInterpretation:'questionTiming의 같은 index 주기에 있다.'};

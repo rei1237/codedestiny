@@ -13,7 +13,7 @@ import {conversationView} from './fortune/ask/conversation';
 import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
-import {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION,oneQuestionManifest} from './fortune/ask/one-question';
+import {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION,oneQuestionManifest,yeoniQuestionManifest} from './fortune/ask/one-question';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
 import {QUESTION_BRANCHES_FLAG,questionBranchesOn} from './fortune/life-consultation-contract';
 import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
@@ -349,7 +349,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
 
   if(locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')manifest=allocateConsultationBudget(manifest,product.fishId);
   if(decision){
-    manifest=product.questionPlan?oneQuestionManifest(product.domain,product.questionPlan,decision,tarotOrder?.spread,body.question||'')
+    manifest=product.questionPlan?(yeoniQuestion?yeoniQuestionManifest:oneQuestionManifest)(product.domain,product.questionPlan,decision,tarotOrder?.spread,body.question||'')
       :questionManifest(product.domain,product.fishId as QuestionFish,decision,tarotOrder?.spread,body.question||'',!persona&&!body.mode);
     product.manifestVersion=READING_V6_VERSION;product.chapterCount=manifest.length;
   }
@@ -539,7 +539,9 @@ export async function drawTarotSpread(env: Record<string, unknown>, userId: stri
   if(row.state!=='AWAITING_DRAW')throw new FortuneError('TAROT_DRAW_NOT_AVAILABLE',409);
   const spread=row.snapshot.tarotSpread;
   const {method,picks}=tarotPicks(body,spread.cardCount);
-  const tarot=domains.tarot.buildContext(pinDomainFacts(attachNatalProfile(tarotSpreadContext(spread,row.snapshot.tarotDeck,picks,row.snapshot.tarotInputs||{}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}));
+  // Yeoni and Neo speak in their own voice here too. The wording changes before the facts are pinned, or the pin rejects them.
+  const drawnContext=tarotSpreadContext(spread,row.snapshot.tarotDeck,picks,row.snapshot.tarotInputs||{});
+  const tarot=domains.tarot.buildContext(pinDomainFacts(attachNatalProfile(row.persona?withChatTarotVoice(drawnContext):drawnContext, row.snapshot.tarotInputs || {}, {runtimeEnv:env}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}));
   // The cards decide the stance, so a pinned order writes its trait lines in the same single update as the draw.
   const analysis=row.snapshot.analysis,pinned=analysis.traitReading;
   const drawn=pinned?.pending?buildTraitReading({analysis:{...analysis,contexts:{...analysis.contexts,tarot}},manifest:row.snapshot.manifest,systems:['tarot'],speech:pinned.speech}):null;

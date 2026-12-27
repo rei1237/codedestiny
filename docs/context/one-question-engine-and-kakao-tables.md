@@ -157,6 +157,25 @@
 
 검산: `node --test __tests__/ui/yeongnyangi-one-question.test.mjs __tests__/ui/yeongnyangi-one-question-order.test.mjs`. 주문 스냅샷의 `questionContract.oneQuestion={version,plan,chapters}` 와 `questionContract.followups` 가 등급 값과 같은지, 장 수가 3·5·7 인지, 판매가 꺼지면 세 등급 모두 막히는지를 본다.
 
+## 연이 한 질문의 답 장 근거 (2026-12-28)
+
+연이의 한 질문 상담은 장 구성이 같고, 세 번째 장(답)만 다르다(`one-question.ts` 의 `yeoniQuestionManifest`). 답 장은 아래 근거를 읽는다. 표는 mock 주문의 `selectChapterFacts` 결과이고 모델은 부르지 않았다. "연이만"은 영냥이 한 질문의 답 장에는 없는 근거다.
+
+| 체계 | 바탕 근거 | 할까 말까·언제·왜·어떻게(지금의 질문) | 옮겨 가는 시기를 묻는 질문 |
+|---|---|---|---|
+| 사주 | 사주팔자, 일간, 오행, 십신, 계절, 합충, 강약, 용신, 종격 여부 | 올해 세운 `yearlyLuck`, 월운 `monthlyLuck`, 지금 대운 `majorLuck.currentCycle`(연이만) | `questionTiming`, `advancedFactors` |
+| 자미두수 | 명궁, 신궁, 십이궁, 사화, 삼방사정, 질액궁, 재물·일의 바탕(이직 질문에서는 빠짐) | `yearlyTimeline`, 대한 `majorLuck`(연이만) | `questionTiming` |
+| 베다 | 라그나, 달, 나크샤트라, 행성, 하우스, 요가 | `vimshottariDasha` | `questionTiming` |
+| 점성술 | 행성, 상승점, 하우스, 각 | 계산된 시기 값 없음 | 지원하지 않음 |
+| 숙요 | 본명숙 | 계산된 시기 값 없음 | 지원하지 않음 |
+| 타로 | 뽑은 카드와 배열 | 계산된 시기 값 없음 | 지원하지 않음 |
+
+- 시기 값이 없는 체계는 답 장 지시가 "날짜나 달을 지어내지 않고, 움직여도 좋은 조건과 기다려야 할 신호로 답한다"로 바뀐다. 때를 묻는 질문에는 화면이 사주를 권한다.
+- `majorLuck.currentCycle` 은 지금 대운의 이름·기간·원국과의 관계만 싣는다. 대운 안의 해마다 세부 행은 뺀다(약 28,000자). 올해는 세운과 월운이 맡는다.
+- 답 장 지시의 순서는 답 → 이유가 되는 근거 두세 가지 → 결론이 달라지는 조건 → 오늘 할 행동 하나다.
+
+검산: `node --test __tests__/ui/yeoni-one-question-evidence.test.mjs`.
+
 ## 카카오 설정 자료 (운영 변경은 별도 승인 뒤)
 
 스위치는 `worker/lib/kakao-delivery-flags.js` 의 세 값이다. 사용자가 직접 요청하는 나에게 보내기만 활성화했다. 처리 상태와 계정 일치, 동의가 확인된 경우에만 API를 호출한다. 카카오로 가입하지 않은 계정도 받을 수 있다(2026-12-24 사용자 결정): 그때는 동의 화면에서 로그인한 카카오 계정으로 보내며 계정을 연결하거나 카카오 식별자를 저장하지 않는다. 카카오가 연결된 계정은 연결된 그 카카오 계정으로만 보낸다. 받은 링크는 어느 경우든 요청한 서비스 계정으로 로그인해야 열린다. 직접 발송을 끄려면 KAKAO_MEMO_SEND를 false로 변경한다.
