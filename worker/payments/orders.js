@@ -1,7 +1,7 @@
 import { consultationChannel } from './consultation-products.js';
 import { YEONI_BEAUTY_PRODUCT } from '../../lib/lifestyle/yeoni-beauty-contract.mjs';
 import { YEONI_BEAUTY_SALE_TERMS } from '../../lib/lifestyle/yeoni-beauty-sale.mjs';
-import { isChatFeatureKey } from '../../lib/fortune/chat-products.js';
+import { isChatFeatureKey, isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
 import { assertFeatureEnabled } from '../lib/billing-feature-registry.js';
 import { paymentOrderName, productNameForSnapshot } from '../lib/payment-product-name.js';
 /**
@@ -214,9 +214,16 @@ export async function createOrder(db, {
     fortunePaymentGeneration=Number(fortune.paymentGeneration || 0);
     idempotencyKey=generationKey(requestId,fortunePaymentGeneration);
   }
+  let chatPaymentGeneration;
   if (isChatFeatureKey(product.featureKey) && (product.featureKey !== 'fortune-chat-consultation' || String(requestId || '').startsWith('fc-'))) {
     const {assertChatPaymentIntent}=await import('../yeongnyangi/payment-intent.js');
-    await assertChatPaymentIntent(db,{userId,requestId,product});
+    const chat=await assertChatPaymentIntent(db,{env,userId,requestId,product});
+    if (isChatOneQuestionKey(product.featureKey)) {
+      // 탭이 몇 개든 상담 하나에는 주문 하나. 다음 주문은 결제사가 실패를 확인한 뒤 세대가 올라야 생긴다.
+      profileId=chat.profileId||'';
+      chatPaymentGeneration=Number(chat.paymentGeneration||0);
+      idempotencyKey=generationKey(requestId,chatPaymentGeneration);
+    }
   }
   const consultation = consultationChannel({ ...product, purchaseType, requestId });
   const inputRequestId = String(requestId || (consultation ? idempotencyKey : '') || '').trim();
@@ -242,7 +249,7 @@ export async function createOrder(db, {
           // prepare(payments.js)는 이 필드를 썼고 V2 로 넘어오며 빠졌다. 클라이언트가 requestId 와
           // idempotencyKey 를 다른 값으로 보내면 {requestId} 절이 영영 매칭되지 않는다.
           requestId: inputRequestId,
-          ...((growthAttribution || ga4PurchaseContext || paypalCharge || paidResume || (product.fulfillmentType==='service_pack'&&giftDraft) || String(product.featureKey || '').startsWith('yeongnyangi-')) ? { metadata: {
+          ...((growthAttribution || ga4PurchaseContext || paypalCharge || paidResume || (product.fulfillmentType==='service_pack'&&giftDraft) || String(product.featureKey || '').startsWith('yeongnyangi-') || chatPaymentGeneration !== undefined) ? { metadata: {
             ...(ga4PurchaseContext ? {ga4PurchaseContext} : {}),
             ...(growthAttribution ? {growthAttribution} : {}),
             ...(paidResume ? {paidResume} : {}),
@@ -250,6 +257,9 @@ export async function createOrder(db, {
             ...(product.fulfillmentType==='service_pack'&&giftDraft?{giftDraft}:{}),
             ...(product.fulfillmentType!=='service_pack' && String(product.featureKey || '').startsWith('yeongnyangi-') ? {
               productType:'YEONGNYANGI_FORTUNE', paymentType:'ONE_TIME', fortuneRequestId:requestId.slice(3), fortunePaymentGeneration,
+            } : {}),
+            ...(chatPaymentGeneration !== undefined ? {
+              productType:'FORTUNE_CHAT_QUESTION', paymentType:'ONE_TIME', fortuneRequestId:requestId.slice(3), fortunePaymentGeneration:chatPaymentGeneration,
             } : {}),
           } } : {}),
           paymentType,
@@ -481,7 +491,7 @@ export async function createPayableOrder(db, input) {
     const {createServicePackOrder}=await import('./service-packs.js');
     return createServicePackOrder(db,input);
   }
-  if (String(input?.product?.featureKey || '').startsWith('yeongnyangi-')) {
+  if (String(input?.product?.featureKey || '').startsWith('yeongnyangi-') || isChatOneQuestionKey(input?.product?.featureKey)) {
     const {advanceFortunePaymentGeneration}=await import('../yeongnyangi/payment-intent.js');
     for(let attempt=0;attempt<3;attempt++) {
       const order=await createOrder(db,input);

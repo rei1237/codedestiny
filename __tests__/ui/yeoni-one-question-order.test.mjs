@@ -5,6 +5,10 @@ import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+import {loadTsModule} from '../../scripts/lib/load-ts-module.mjs';
+import {FEATURE_KEY_PRICE_TABLE} from '../../worker/lib/paid-feature-registry.js';
+import {resolveProduct} from '../../worker/payments/catalog.js';
 import {ENGINE_ROLLOUT_FLAGS} from '../../worker/lib/engine-rollout.js';
 import {CHAT_FEATURE_KEYS,CHAT_ONE_QUESTION_KEYS,CHAT_ONE_QUESTION_PLANS,CHAT_QUESTION_FISH,chatOneQuestionFeatureKey,isChatOneQuestionKey} from '../../lib/fortune/chat-products.js';
 // 연이의 한 질문 상담(2026-12-27): 연이 상담실로만 주문하고, 영냥이 한 질문과 같은 가격·장 수·이어 묻기를 주문에 고정한다. mock 만.
@@ -140,4 +144,31 @@ test('같은 시도는 같은 상담을 열고 새 시도는 새 주문이 된�
  assert.equal((await place(closed,first))._id,row._id);
  await rejects(place(closed,'33333333-3333-4333-8333-333333333333'),'PRODUCT_SALE_DISABLED',409);
  assert.equal(globalThis.__yeoniOrders.rows.size,2);
+});
+
+test('화면 쪽 이용권 판정은 모든 상품에서 서버와 같다',()=>{
+ // 다르면 이용권이 있는 사람이 단건 전용 상품에서 결제창을 보지 못하고 멈춘다.
+ const {resolveServerFeaturePricing}=loadTsModule('lib/payment/server-feature-pricing.ts');
+ let compared=0;
+ for(const featureKey of [...Object.keys(FEATURE_KEY_PRICE_TABLE),...CHAT_ONE_QUESTION_KEYS]){
+  const screen=resolveServerFeaturePricing({featureKey});
+  if(!screen)continue;
+  let server;try{server=resolveProduct({featureKey});}catch{continue;}
+  assert.equal(screen.passExcluded,server.passExcluded,featureKey);compared+=1;
+ }
+ assert.ok(compared>100,String(compared));
+ for(const featureKey of CHAT_ONE_QUESTION_KEYS)assert.equal(resolveServerFeaturePricing({featureKey}).passExcluded,true,featureKey);
+});
+
+test('결제 훅은 카드만 보이기 옵션을 결제창에 그대로 넘긴다',()=>{
+ const hook=readFileSync('app/hooks/useCoinGate.ts','utf8').replaceAll('\r\n','\n');
+ const from=hook.indexOf('runPaidAccessGate({'),to=hook.indexOf('\n      });',from);
+ assert.ok(from>0&&to>from);
+ const call=vm.runInNewContext('input=>('+hook.slice(from+'runPaidAccessGate('.length,to)+'\n})');
+ const cardOnly={allowedPaymentModes:['direct'],disablePassFirst:true,disablePassChoice:true};
+ const passed=call({featureKey:'fortune-chat-one-question-core',requestId:'fc-1',...cardOnly});
+ for(const [name,value] of Object.entries(cardOnly))assert.deepEqual(passed[name],value,name);
+ // 옵션을 넘기지 않는 기존 화면에는 값이 생기지 않는다.
+ const before=call({featureKey:'fortune-chat-question-mackerel',requestId:'fc-1'});
+ for(const name of Object.keys(cardOnly))assert.equal(before[name],undefined,name);
 });

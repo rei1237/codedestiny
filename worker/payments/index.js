@@ -107,6 +107,7 @@ import {
   validatePurchasePolicy,
 } from "../lib/entitlement-policy.js";
 import { writeSecurityLog } from "../lib/security/index.js";
+import { isChatOneQuestionKey } from "../../lib/fortune/chat-products.js";
 import {
   buildPremiumAccessCookie,
   createPremiumAccessToken,
@@ -1461,7 +1462,7 @@ const ROUTES = {
         product,
         paymentMethod,
         paypalCharge,
-        idempotencyKey: String(product.featureKey || '').startsWith('yeongnyangi-') ? body.requestId : body.idempotencyKey,
+        idempotencyKey: String(product.featureKey || '').startsWith('yeongnyangi-') || isChatOneQuestionKey(product.featureKey) ? body.requestId : body.idempotencyKey,
         ga4PurchaseContext,
         growthAttribution: readCheckoutAttribution(request, body.growthAttribution),
         profileId: body.profileId,
@@ -1563,7 +1564,7 @@ const ROUTES = {
       const refundConsent = body.refundConsent === true;
       const foreignCard = canUseForeignCard({ user: { id: userId }, product: { type: "digital_content" }, billingCountry: null, paymentChannel: paymentMethod }, { env });
 
-      if (product.fulfillmentType!=='service_pack' && String(product.featureKey || '').startsWith('yeongnyangi-')) {
+      if (product.fulfillmentType!=='service_pack' && (String(product.featureKey || '').startsWith('yeongnyangi-') || isChatOneQuestionKey(product.featureKey))) {
         const {reconcileFortuneCheckout}=await import('../yeongnyangi/payment-intent.js');
         await reconcileFortuneCheckout({env,userId,requestId:body.requestId,product,
           withDb:fn=>withDb(env,ctx,fn),fetchPayment:pgDeps?.fetchPayment,

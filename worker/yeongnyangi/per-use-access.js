@@ -10,6 +10,7 @@ import { findMoonstoneSpendEvidence, moonstoneSpendRefundFilter } from '../lib/m
 import { calculatePaidFeatureMembershipCreditCost } from '../lib/paid-feature-registry.js';
 import { findGuardianFortuneFreeTrial } from '../lib/guardian-fortune-usage.js';
 import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
+import { isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
 import { chatCardClaim, chatPassClaim, chatPaymentMatch, chatPaymentRequestId } from './access-methods.js';
 export { PER_USE_SOURCES } from './access-methods.js';
 
@@ -108,8 +109,14 @@ export async function proveChatAccess(env, { row, userId, owner, coinPrice, choi
   const rid = chatPaymentRequestId(String(row._id)), featureKey = row.featureKey;
   const input = { userId, featureKey, coinPrice, requestId: rid };
   const required = () => failure(402, 'PAYMENT_REQUIRED', { paidFeatureKey: featureKey, paymentRequestId: rid });
+  // 한 질문 상담은 카드로만 연다. 이용권을 고르면 증빙을 찾기 전에 거절하고, 카드(또는 관리자) 말고는 어떤 사용 기록도 받지 않는다.
+  const cardOnly = isChatOneQuestionKey(featureKey);
+  if (cardOnly && choice === 'pass') throw failure(402, 'DIRECT_ONLY_PAYMENT_REQUIRED', { paidFeatureKey: featureKey, paymentRequestId: rid });
   let proof = await verifyPerUsePayment(env, { ...input, requireExisting: true });
   if (proof?.proven === null) throw failure(503, 'PAYMENT_EVIDENCE_PENDING');
+  if (cardOnly && !(proof?.proven === true && ['payment', 'admin'].includes(proof.source))) {
+    throw choice === 'checkout' ? failure(503, 'PAYMENT_EVIDENCE_PENDING') : required();
+  }
   if (proof?.proven !== true) {
     if (await withMongoRetry(env, () => findGuardianFortuneFreeTrial({ userId: owner, requestId: rid }), readOptions)) {
       return { accessMethod: 'ACCOUNT_FREE_TRIAL', consumeTrial: false };

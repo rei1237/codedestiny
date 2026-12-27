@@ -46,6 +46,7 @@ const messages = {
   INVALID_BIRTH_TIME: '출생시간을 시와 분으로 입력해 주세요.',
   READING_LOCALE_UNAVAILABLE: '이 상담은 한국어로 이용해 주세요.',
   PAYMENT_REQUIRED: '이번 상담은 1회 결제 후 이어서 볼 수 있어요.',
+  DIRECT_ONLY_PAYMENT_REQUIRED: '한 질문 상담은 카드 결제로만 열 수 있어요. 이용권과 월정석은 쓰이지 않아요.',
   FREE_TRIAL_USED: '신규 무료 상담은 종료됐어요. 상담 범위와 결제 수단을 확인해 주세요.',
   PAYMENT_EVIDENCE_PENDING: '결제 확인이 아직 끝나지 않았어요. 다시 결제하지 말고 잠시 후 다시 확인해 주세요.',
   PG_PAYMENT_NOT_PAID: '진행 중인 결제가 있어요. 결제를 마치거나 취소한 뒤 다시 선택해 주세요.',
