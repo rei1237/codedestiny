@@ -77,3 +77,20 @@ test('grid appends every remaining registry fortune from the home category sourc
   assert.match(html, /data-flow-v2-more aria-controls="flowV2HomeMore" aria-expanded="false"/);
   assert.match(html, /href="\/ggulggul\/\?action=cdOpenAllFortunes"/);
 });
+
+test('three dedicated reading cards use distinct new art in the real registry and shell', () => {
+  const expected = {
+    'saju-reading': 'saju-reading-card-320.webp',
+    'saju-question': 'saju-question-card-320.webp',
+    compatibility: 'saju-compatibility-card-320.webp',
+  };
+  const renderer = renderFlowV2Home({ registry, enabled: true });
+  const shell = readFileSync(new URL('index.html', root), 'utf8');
+  for (const html of [renderer, shell.split('id="flowV2HomeGrid"')[1].split('</ul>')[0]]) {
+    for (const [id, file] of Object.entries(expected)) {
+      const card = html.split('data-cd-catalog-id="' + id + '"')[1]?.split('</a>')[0];
+      assert.ok(card?.includes('src="/images/service-introductions/' + file + '"'), id + ': dedicated art missing');
+      assert.equal(html.split('src="/images/service-introductions/' + file + '"').length - 1, 1, id + ': art reused');
+    }
+  }
+});
