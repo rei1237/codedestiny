@@ -37,6 +37,7 @@
 | yeongnyangi | 별도 life-consultation 신규 목차. 저장 manifest와 v7 결론·사례·행동 이력 연결 |
 | neo-education | 고유 8장 유지: 기질 근거·학습·흥미·부모 대화·성장 계획. 전통 근거와 아이 관찰·부모 기대 구분, 진단·우열·확정 진로 금지 유지 |
 | fortune-chat-question | 영냥이 공유 생성기, 캐릭터별 질문 상담 연결 |
+| fortune-chat-one-question | 연이 한 질문 상담. 같은 공유 생성기에 3·5·7장 등급을 연결 |
 | tarot-oracle | 카드·현재 선택·다른 의미·생활 점검; tarot-oracle-delivery에 symbolic scope |
 | love-tarot | 감정·표현·경계·일상; love-tarot-delivery에 relationship scope |
 | mindscan | 관계의 선택과 확인; mindscan-delivery에 relationship scope |
@@ -117,6 +118,7 @@
 | yeongnyangi | question, consultation.questions | life | worker/yeongnyangi/providers/chapter.ts · StructuredChapterProvider.generateChapter | assigned questionAnswers: short answer; life-answer blocks (or compact meaning section): detailed answer | stored manifest: 8/14/19/30, fusion 35/45, compact 1 | 있음 |
 | neo-education | 없음 — finite intake choices; no free text | learning | lib/neo-education/intake.mjs · 제외 | — | 8 | 없음/하위 상품 위임 |
 | fortune-chat-question | question | life | worker/yeongnyangi/providers/chapter.ts · StructuredChapterProvider.generateChapter | assigned questionAnswers: short answer; compact meaning section: detailed answer | 1 | 있음 |
+| fortune-chat-one-question | question | life | worker/yeongnyangi/providers/chapter.ts · StructuredChapterProvider.generateChapter | assigned questionAnswers: short answer; compact meaning section: detailed answer | 3 / 5 / 7 (등급별) | 있음 |
 | tarot-oracle | question | symbolic | worker/lib/tarot-oracle-delivery.js · seedTarotOracleNarrative | coreQuestion | 12 + card segments + up to 3 synergy parts | 없음/하위 상품 위임 |
 | love-tarot | userQuestion | relationship | worker/lib/love-tarot-delivery.js · seedLoveTarot | overview | 9 tasks | 없음/하위 상품 위임 |
 | mindscan | question | relationship | worker/lib/mindscan-delivery.js · seedMindscanNarrative | closing | 9 tasks | 없음/하위 상품 위임 |

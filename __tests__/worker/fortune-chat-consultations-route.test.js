@@ -3,7 +3,7 @@ import {createHttpError} from '../../worker/lib/http.js';
 
 const userId='507f1f77bcf86cd799439011', id='b'.repeat(64);
 const auth=jest.fn(),security=jest.fn(),prepare=jest.fn(),activate=jest.fn(),retry=jest.fn(),read=jest.fn(),resume=jest.fn(),usage=jest.fn();
-const draw=jest.fn(),conversation=jest.fn();
+const draw=jest.fn(),conversation=jest.fn(),openQuestions=jest.fn(()=>[]);
 const find=jest.fn(),lean=jest.fn();
 const query={select:()=>query,sort:()=>query,limit:()=>query,lean};
 jest.unstable_mockModule('../../worker/lib/auth.js',()=>({requireUserFromRequest:auth,getOptionalUserFromRequest:jest.fn()}));
@@ -18,9 +18,10 @@ jest.unstable_mockModule('../../worker/yeongnyangi/retry.js',()=>({retryFortune:
 jest.unstable_mockModule('../../worker/yeongnyangi/per-use-access.js',()=>({CHAT_ACCESS_CHOICES:['pass','checkout','honey']}));
 jest.unstable_mockModule('../../worker/yeongnyangi/repository.js',()=>({readRequest:read,ownerId:value=>value,YeongnyangiRequest:{find}}));
 jest.unstable_mockModule('../../worker/yeongnyangi/service.ts',()=>({prepareFortune:prepare,activateFortune:activate,drawTarotSpread:draw,presentFortune:row=>({id:row._id,state:row.state})}));
-jest.unstable_mockModule('../../worker/yeongnyangi/payments/catalog.ts',()=>({chatQuestionProducts:()=>[]}));
+jest.unstable_mockModule('../../worker/yeongnyangi/payments/catalog.ts',()=>({chatQuestionProducts:()=>[],yeoniQuestionProducts:openQuestions}));
 jest.unstable_mockModule('../../worker/yeongnyangi/question-followup.ts',()=>({questionConversation:conversation}));
 jest.unstable_mockModule('../../worker/yeongnyangi/fortune/ask/question-policy.ts',()=>({QUESTION_POLICY_VERSION:'question-consultation-20261007',FOLLOWUP_LIMITS:{},questionScopes:{}}));
+jest.unstable_mockModule('../../worker/yeongnyangi/fortune/ask/one-question.ts',()=>({ONE_QUESTION_PLANS:{core:{name:'핵심 상담',followups:0},flow:{name:'흐름 상담',followups:1},deep:{name:'심층 상담',followups:2}}}));
 const decision={version:'question-consultation-20261007'};
 let handleFortuneChatRoutes;
 beforeAll(async()=>{({handleFortuneChatRoutes}=await import('../../worker/routes/fortune-chat.js'));});
@@ -57,6 +58,23 @@ test('create passes the persona as a server option and reports no new free use f
   expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({question:'이직해도 될까요?'}),{persona:'neo'});
   expect((await response.json()).consultation).toMatchObject({paidFeatureKey:'fortune-chat-consultation',paymentRequestId:`fc-${id}`,freeTrialAvailable:false});
   expect((await handleFortuneChatRoutes(request('','POST',{persona:'yeongnyangi'}),on)).status).toBe(400);
+});
+test('the catalog lists only the open one-question plans with their own follow-up counts',async()=>{
+  expect((await (await handleFortuneChatRoutes(request('/catalog'),on)).json()).oneQuestion).toEqual([]);
+  openQuestions.mockReturnValueOnce([{id:'yeoniq_saju_flow',domain:'saju',questionPlan:'flow',cdFeatureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapterCount:5,fishId:'mackerel'}]);
+  expect((await (await handleFortuneChatRoutes(request('/catalog'),on)).json()).oneQuestion).toEqual([
+    {id:'yeoniq_saju_flow',domain:'saju',plan:'flow',name:'흐름 상담',featureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapters:5,followups:1}]);
+});
+test('a one-question order needs the current question decision and reports a closed sale in its own words',async()=>{
+  const body={persona:'yeoni',domain:'saju',questionPlan:'core',question:'이직해도 될까요?'};
+  const missing=await handleFortuneChatRoutes(request('','POST',body),on);
+  expect(missing.status).toBe(400);expect((await missing.json()).code).toBe('QUESTION_SCOPE_REQUIRED');expect(prepare).not.toHaveBeenCalled();
+  await handleFortuneChatRoutes(request('','POST',{...body,questionDecision:decision}),on);
+  expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({questionPlan:'core'}),{persona:'yeoni'});
+  prepare.mockRejectedValueOnce(Object.assign(new Error('PRODUCT_SALE_DISABLED'),{code:'PRODUCT_SALE_DISABLED',status:409}));
+  const closed=await handleFortuneChatRoutes(request('','POST',{...body,questionDecision:decision}),on);
+  expect(closed.status).toBe(409);
+  expect(await closed.json()).toMatchObject({code:'PRODUCT_SALE_DISABLED',message:expect.stringContaining('새 한 질문 상담을 받지 않아요')});
 });
 test.each([['pass','pass'],['free_trial',''],['checkout','checkout'],['honey','honey'],['family',''],[undefined,'']])('activate forwards access %p as %p',async(access,expected)=>{
   await handleFortuneChatRoutes(request(`/${id}/activate`,'POST',{access}),on);

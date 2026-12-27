@@ -20,6 +20,7 @@ import { cancelPortOnePayment } from "./portone.js";
 import { revokePaymentContentAccess } from "./content-unlocks.js";
 import { ensureLotsForBalance } from "./monthly-credit-lots.js";
 import { consumeMonthlyCreditLots } from "./monthly-credit-store.js";
+import { isChatOneQuestionKey } from "../../lib/fortune/chat-products.js";
 
 export const PAYMENT_ORDER_STATES = Object.freeze({
   CANCELLED: "CANCELLED",
@@ -255,7 +256,7 @@ export async function refundPaymentAsOperator({
   let cancelResult = null;
   // A PG timeout is ambiguous. Suspend this consultation before requesting a
   // refund; only reconciliation/operator resolution may resume a suspended order.
-  if (String(payment.featureKey || "").startsWith("yeongnyangi-")) {
+  if (String(payment.featureKey || "").startsWith("yeongnyangi-") || isChatOneQuestionKey(payment.featureKey)) {
     await withMongoRetry(env, () => Payment.updateOne({_id:payment._id}, {
       $set:{"metadata.yeongnyangiRefundPending":true},
     }));

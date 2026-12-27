@@ -9,6 +9,8 @@ export const hasRequestAccess = row => Boolean(row?.paymentId || NON_CASH_ACCESS
 // coin, moonlight-stone and pass records carry `fc-<request id>`, never the Yeongnyangi `yn-` prefix.
 export { CHAT_FEATURE_KEY, CHAT_FEATURE_KEYS, isChatFeatureKey } from '../../lib/fortune/chat-products.js';
 export const chatPaymentRequestId = id => `fc-${id}`;
+// The payment ids that tie a card record to its consultation. Activation and the automatic refund read the same set.
+export const chatPaymentMatch = id => ({ $or: ['requestId','idempotencyKey','merchantUid','impUid'].map(field => ({ [field]: chatPaymentRequestId(id) })) });
 // `paymentClaimOrderId` holders on a fortune-chat consultation. Card prepare and a pass activation take the field by
 // compare-and-set before anything can be charged, so a card window and a pass spend never both start. One card claim
 // covers every order generation of the consultation (the browser key is the deterministic `fc-<id>`).

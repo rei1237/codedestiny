@@ -3,6 +3,8 @@ import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
 import { toObjectId } from '../payments/db.js';
 import { canReserveDeliveryRefund, DELIVERY_REFUND_PATH as P, deliveryRefundPending } from './terminal-refund-policy.js';
 import {storedChapterDraft} from './stored-chapter.js';
+import {chatPaymentMatch} from './access-methods.js';
+import {CHAT_ONE_QUESTION_KEYS,isChatOneQuestionKey} from '../../lib/fortune/chat-products.js';
 
 const leaseFree = now => ({ $or: [{ leaseUntil: null }, { leaseUntil: { $lte: now } }] });
 const pending = { [`${P}.status`]: 'pending', state: 'FORTUNE_FAILED', errorCode: 'DELIVERY_REFUND_PENDING' };
@@ -10,8 +12,21 @@ const refundablePayment = { $or: [
   { status: { $in: ['paid','success','fulfilled','cancelled'] } },
   { status: 'refunded', orderState: 'CANCELLED' },
 ] };
-const supported = row => String(row.featureKey || '').startsWith('yeongnyangi-') &&
+// Yeoni's one-question consultation is card-only. Its order is pinned as per-use evidence instead of consumedBy.
+// The other fortune-chat products keep their support review (consultation-recovery-registry gap).
+const yeoniCard = row => isChatOneQuestionKey(row.featureKey)&&row.accessMethod==='PER_USE'&&row.perUseSource==='payment'&&Boolean(row.perUseEvidenceId);
+const supported = row => yeoniCard(row) || String(row.featureKey || '').startsWith('yeongnyangi-') &&
   ['DIRECT_KRW','FAMILY','MOONLIGHT_STONE','SERVICE_PACK'].includes(row.accessMethod || (row.paymentId?'DIRECT_KRW':''));
+const paidByCard = row => Boolean(row.paymentId) || yeoniCard(row);
+// The one payment that funded this request; reservation, its lock and settlement all read the same record.
+const fundingPayment = (row,owner) => {
+  const id=String(row._id);
+  return yeoniCard(row)
+    ?{_id:toObjectId(row.perUseEvidenceId),userId:owner,featureKey:row.featureKey,$and:[chatPaymentMatch(id)]}
+    :{_id:toObjectId(row.paymentId),userId:owner,featureKey:row.featureKey,'metadata.consumedBy':id};
+};
+const refundReason = row => yeoniCard(row)
+  ?'연이 한 질문 상담 복구 후 전체 결과 미제공 자동 환불':'영냥이 상담 복구 후 전체 결과 미제공 자동 환불';
 
 // The request and original payment are reserved together. Generation and refund
 // cannot both win; the external cancellation starts only after this commits.
@@ -25,12 +40,12 @@ export async function reserveDeliveryRefund(db, row, { retryable=false, now=new 
       JSON.stringify(current.manualRecoveryGrants)!==JSON.stringify(row.manualRecoveryGrants) ||
       JSON.stringify(current.systemRecoveryGrants)!==JSON.stringify(row.systemRecoveryGrants))return null;
     let payment;
-    if(current.paymentId) {
-      payment=await tx.findOne(Payment,{_id:toObjectId(current.paymentId),userId:owner,featureKey:current.featureKey,
-        'metadata.consumedBy':id,paymentType:'digital_content',purchaseType:{$ne:'GIFT'},
+    if(paidByCard(current)) {
+      const funding=fundingPayment(current,owner);
+      payment=await tx.findOne(Payment,{...funding,paymentType:'digital_content',purchaseType:{$ne:'GIFT'},
         ...refundablePayment});
       if(!payment || payment.refundLock || payment.orderState==='PARTIAL_CANCELLED')return null;
-      const locked=await tx.updateOne(Payment,{_id:payment._id,userId:owner,'metadata.consumedBy':id,
+      const locked=await tx.updateOne(Payment,{...funding,
         status:payment.status,orderState:payment.orderState ?? null,refundLock:null},{$set:{'metadata.yeongnyangiRefundPending':true}});
       if(!locked.modifiedCount&&!payment.metadata?.yeongnyangiRefundPending)throw new Error('REFUND_RESERVATION_CONFLICT');
     }
@@ -57,13 +72,12 @@ export async function settlePendingDeliveryRefund(env,db,row,{now=new Date(),ref
   if(!claim)return {outcome:'refund_waiting'};
   const ownedClaim={_id:id,userId:owner,...pending,[`${P}.token`]:token};
   try {
-    if(claim.paymentId) {
-      const payment=await db.findOne(Payment,{_id:toObjectId(claim.paymentId),userId:owner,featureKey:claim.featureKey,
-        'metadata.consumedBy':id,'metadata.yeongnyangiRefundPending':true,purchaseType:{$ne:'GIFT'},
+    if(paidByCard(claim)) {
+      const payment=await db.findOne(Payment,{...fundingPayment(claim,owner),'metadata.yeongnyangiRefundPending':true,purchaseType:{$ne:'GIFT'},
         ...refundablePayment});
       if(!payment || payment.refundLock || payment.orderState==='PARTIAL_CANCELLED')throw new Error('REFUND_PAYMENT_PROOF_MISSING');
       const cancel=refundCash || (await import('../lib/payment-refund.js')).refundPaymentAsOperator;
-      const result=await cancel({env,payment,reason:'영냥이 상담 복구 후 전체 결과 미제공 자동 환불',actorId:'system:yeongnyangi-delivery'});
+      const result=await cancel({env,payment,reason:refundReason(claim),actorId:'system:yeongnyangi-delivery'});
       if(!result.ok || result.orderState!=='CANCELLED')throw new Error('REFUND_CANCELLATION_PENDING');
       if(payment.pricingSnapshot?.moonstoneDiscount?.quantity) {
         const release=releaseDiscount || (await import('../payments/moonstone.js')).releaseOrderMoonstones;
@@ -95,9 +109,10 @@ export async function settleDeliveryRefunds(env, options={}) {
   const db=options.db || (await import('../lib/pass-consumption.js')).consultationRefundDb();
   const repository=options.repository || await import('./repository.js');
   const now=new Date(options.now || Date.now()),outcomes=[];
-  const scope={featureKey:{$regex:'^yeongnyangi-'},state:'FORTUNE_FAILED'};
-  const access={$or:[{accessMethod:{$in:['DIRECT_KRW','FAMILY','MOONLIGHT_STONE','SERVICE_PACK']}},
-    {accessMethod:null,paymentId:{$ne:null}}]};
+  const scope={state:'FORTUNE_FAILED'};
+  const access={$or:[{featureKey:{$regex:'^yeongnyangi-'},$or:[{accessMethod:{$in:['DIRECT_KRW','FAMILY','MOONLIGHT_STONE','SERVICE_PACK']}},
+    {accessMethod:null,paymentId:{$ne:null}}]},
+  {featureKey:{$in:[...CHAT_ONE_QUESTION_KEYS]},accessMethod:'PER_USE',perUseSource:'payment'}]};
   const waiting=await db.find(YeongnyangiRequest,{...scope,...pending,
     $and:[access,{$or:[{[`${P}.leaseUntil`]:null},{[`${P}.leaseUntil`]:{$lte:now}}]},
       {$or:[{[`${P}.nextAttemptAt`]:null},{[`${P}.nextAttemptAt`]:{$lte:now}}]}]},

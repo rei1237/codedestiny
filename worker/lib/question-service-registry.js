@@ -29,6 +29,7 @@ export const QUESTION_SERVICE_REGISTRY=Object.freeze({
   yeongnyangi:row(['question','consultation.questions'],'assigned questionAnswers: short answer; life-answer blocks (or compact meaning section): detailed answer','worker/yeongnyangi/providers/chapter.ts','StructuredChapterProvider.generateChapter','stored manifest: 8/14/19/30, fusion 35/45, compact 1',true),
   'neo-education':excluded('lib/neo-education/intake.mjs','finite intake choices; no free text','8'),
   'fortune-chat-question':row(['question'],'assigned questionAnswers: short answer; compact meaning section: detailed answer','worker/yeongnyangi/providers/chapter.ts','StructuredChapterProvider.generateChapter','1',true),
+  'fortune-chat-one-question':row(['question'],'assigned questionAnswers: short answer; compact meaning section: detailed answer','worker/yeongnyangi/providers/chapter.ts','StructuredChapterProvider.generateChapter','3, 5 or 7 by plan',true),
   'tarot-oracle':row(['question'],'coreQuestion','worker/lib/tarot-oracle-delivery.js','seedTarotOracleNarrative','12 + card segments + up to 3 synergy parts'),
   'love-tarot':row(['userQuestion'],'overview','worker/lib/love-tarot-delivery.js','seedLoveTarot','9 tasks'),
   mindscan:row(['question'],'closing','worker/lib/mindscan-delivery.js','seedMindscanNarrative','9 tasks'),

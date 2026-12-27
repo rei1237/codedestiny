@@ -74,6 +74,8 @@ export function matches(doc, filter) {
         if (op === "$gte") return comparable && value >= operand;
         if (op === "$exists") return (value !== undefined) === operand;
         if (op === "$size") return Array.isArray(value) && value.length === operand;
+        // Mongo 의 $regex 는 문자열 필드에만 맞는다(누락·숫자 필드는 불일치).
+        if (op === "$regex") return typeof value === "string" && new RegExp(operand).test(value);
         throw new Error(`fake-payment-db: 미구현 연산자 ${op}`);
       });
     }

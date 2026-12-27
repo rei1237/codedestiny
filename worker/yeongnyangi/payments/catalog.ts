@@ -1,4 +1,4 @@
-import { chatFishForDomain,CHAT_QUESTION_FISH, chatQuestionFeatureKey } from '../../../lib/fortune/chat-products.js';
+import { chatFishForDomain,CHAT_QUESTION_FISH, chatOneQuestionFeatureKey, chatQuestionFeatureKey } from '../../../lib/fortune/chat-products.js';
 import { getBillingFeaturePricing, assertFeatureEnabled } from '../../lib/billing-feature-registry.js';
 import {ONE_QUESTION_PLANS,ONE_QUESTION_PLAN_IDS,isOneQuestionPlan,oneQuestionFeatureKey,type OneQuestionPlan} from '../fortune/ask/one-question';
 import {FUSION_READING_VERSION,READING_V6_VERSION,readingChapterCount} from '../fortune/reading-policy';
@@ -34,24 +34,32 @@ export function getChatProduct(domain:unknown,fish?:unknown):Product{
 // 한 질문 상담(2026-12-23 개발 등록): 고등어 질문 상담의 근거·계산을 그대로 쓰고 장 수와 이어 묻기만 등급별로 고정한다.
 // `products` 밖에 두어 영냥이 가게·꾸러미·월정석·Family 가 이 상품을 내놓지 않는다. 가격·판매 상태는 결제 등록소가 정한다.
 export const ONE_QUESTION_PREFIX='oneq_';
-export function getOneQuestionProduct(domain:unknown,plan:unknown):Product{
+function questionPlanProduct(prefix:string,keyFor:(plan:OneQuestionPlan)=>string,domain:unknown,plan:unknown):Product{
  if(!chatDomains.includes(domain as DomainId)||!isOneQuestionPlan(plan))throw new FortuneError('PRODUCT_NOT_FOUND',404);
- const featureKey=oneQuestionFeatureKey(plan);
+ const featureKey=keyFor(plan);
  const resolved=getBillingFeaturePricing({featureKey});
  if(!resolved.ok || !resolved.pricing || resolved.pricing.amountKRW!==ONE_QUESTION_PLANS[plan].priceKRW) throw new FortuneError('PRODUCT_PRICE_UNAVAILABLE',503);
- return {...getProduct(`${domain}_mackerel`),id:`${ONE_QUESTION_PREFIX}${domain}_${plan}`,priceKRW:resolved.pricing.amountKRW,cdFeatureKey:featureKey,fishName:'',image:'',reactionAsset:'',
+ return {...getProduct(`${domain}_mackerel`),id:`${prefix}${domain}_${plan}`,priceKRW:resolved.pricing.amountKRW,cdFeatureKey:featureKey,fishName:'',image:'',reactionAsset:'',
   name:`한 질문 상담 · ${ONE_QUESTION_PLANS[plan].name}`,chapterCount:ONE_QUESTION_PLANS[plan].chapters,questionPlan:plan};
 }
-const oneQuestionById=(id:string):Product=>{const [domain,plan,...extra]=id.slice(ONE_QUESTION_PREFIX.length).split('_');if(extra.length)throw new FortuneError('PRODUCT_NOT_FOUND',404);return getOneQuestionProduct(domain,plan);};
+export const getOneQuestionProduct=(domain:unknown,plan:unknown)=>questionPlanProduct(ONE_QUESTION_PREFIX,oneQuestionFeatureKey,domain,plan);
+// 연이의 한 질문 상담(2026-12-27): 같은 등급을 연이 상담 키로 판다. 영냥이 공개 주문(getOrderProduct)은 이 번호를 받지 않는다.
+export const YEONI_QUESTION_PREFIX='yeoniq_';
+export const getYeoniQuestionProduct=(domain:unknown,plan:unknown)=>questionPlanProduct(YEONI_QUESTION_PREFIX,chatOneQuestionFeatureKey,domain,plan);
+const questionPlanById=(id:string,prefix:string,resolve:(domain:unknown,plan:unknown)=>Product):Product=>{const [domain,plan,...extra]=id.slice(prefix.length).split('_');if(extra.length)throw new FortuneError('PRODUCT_NOT_FOUND',404);return resolve(domain,plan);};
+const oneQuestionById=(id:string)=>questionPlanById(id,ONE_QUESTION_PREFIX,getOneQuestionProduct);
 /** New orders: the shop catalog or a one-question plan. Chat products are resolved by the persona route only. */
 export function getOrderProduct(id:unknown):Product{return typeof id==='string'&&id.startsWith(ONE_QUESTION_PREFIX)?oneQuestionById(id):getProduct(id);}
 /** The registry decides whether a one-question plan can start a new order. Stored orders stay readable either way. */
-export const oneQuestionSaleOpen=(plan:OneQuestionPlan)=>assertFeatureEnabled({featureKey:oneQuestionFeatureKey(plan)}).ok===true;
-export const oneQuestionProducts=()=>chatDomains.flatMap(domain=>ONE_QUESTION_PLAN_IDS.filter(oneQuestionSaleOpen).map(plan=>getOneQuestionProduct(domain,plan)));
+export const oneQuestionSaleOpen=(product:Pick<Product,'cdFeatureKey'>)=>assertFeatureEnabled({featureKey:product.cdFeatureKey}).ok===true;
+const openQuestionProducts=(resolve:(domain:unknown,plan:unknown)=>Product)=>chatDomains.flatMap(domain=>ONE_QUESTION_PLAN_IDS.map(plan=>resolve(domain,plan)).filter(oneQuestionSaleOpen));
+export const oneQuestionProducts=()=>openQuestionProducts(getOneQuestionProduct);
+export const yeoniQuestionProducts=()=>openQuestionProducts(getYeoniQuestionProduct);
 /** The current product of a stored request, either catalog. */
 export function resolveStoredProduct(id:unknown):Product{
  if(typeof id==='string'&&id.startsWith('chat_')){const [domain,fish,...extra]=id.slice(5).split('_');if(extra.length)throw new FortuneError('PRODUCT_NOT_FOUND',404);return getChatProduct(domain,fish);}
  if(typeof id==='string'&&id.startsWith(ONE_QUESTION_PREFIX))return oneQuestionById(id);
+ if(typeof id==='string'&&id.startsWith(YEONI_QUESTION_PREFIX))return questionPlanById(id,YEONI_QUESTION_PREFIX,getYeoniQuestionProduct);
  return getProduct(id);
 }
 

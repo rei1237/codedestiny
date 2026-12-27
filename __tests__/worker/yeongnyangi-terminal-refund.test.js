@@ -6,6 +6,7 @@ import {reserveDeliveryRefund,settlePendingDeliveryRefund,settleDeliveryRefunds}
 import {canReserveDeliveryRefund,deliveryRefundPending} from '../../worker/yeongnyangi/terminal-refund-policy.js';
 import {releaseOrderMoonstones} from '../../worker/payments/moonstone.js';
 import {User,MonthlyCreditLedger} from '../../worker/lib/models.js';
+import {findPerUseEvidence} from '../../worker/yeongnyangi/per-use-access.js';
 const USER='507f1f77bcf86cd799439011',OTHER='507f1f77bcf86cd799439012',ID='a'.repeat(64),PAY='507f1f77bcf86cd799439019';
 const now=new Date('2026-10-05T00:00:00Z');
 function fixture(method='DIRECT_KRW') {
@@ -16,13 +17,6 @@ function fixture(method='DIRECT_KRW') {
   manualRecoveryGrants:{1:1},systemRecoveryGrants:{1:1},generationCheckpoint:{chapterDrafts:{0:{body:{summary:'old saved draft'}}}}},
   {_id:PAY,userId:USER,featureKey:'yeongnyangi-saju-mackerel',paymentType:'digital_content',status:'paid',
     metadata:{consumedBy:ID},paymentAmount:1000,merchantUid:'fixture-payment',refundLock:null});
- const find=db.find;
- db.find=async(Model,filter,options)=>{
-  if(filter.featureKey?.$regex){const pattern=new RegExp(filter.featureKey.$regex),rest={...filter};delete rest.featureKey;
-   const rows=(await find(Model,rest)).filter(row=>pattern.test(row.featureKey));
-   return rows.slice(0,options?.limit || rows.length);}
-  return find(Model,filter,options);
- };
  return {db,get row(){return db.rows.find(row=>row._id===ID)},get payment(){return db.rows.find(row=>row._id===PAY)}};
 }
 test.each(['completed','lease','draft','retry'])('%s is never refunded before delivery recovery is final',async kind=>{
@@ -137,4 +131,66 @@ test('an invalid full-size result is still a failed delivery, and ordinary chat 
  const f=fixture();f.row.chapters.push({summary:'unusable final chapter'});
  expect(canReserveDeliveryRefund(f.row,{now:now.getTime()})).toBe(true);
  f.row.featureKey='fortune-chat-consultation';expect(matches(f.row,{featureKey:'yeongnyangi-saju-mackerel'})).toBe(false);
+});
+
+// Yeoni's one-question consultation is paid by card under `fc-<id>` and pinned as per-use evidence, never consumedBy.
+function yeoniFixture(patch={},paymentPatch={}) {
+ const f=fixture();
+ Object.assign(f.row,{featureKey:'fortune-chat-one-question-core',persona:'yeoni',accessMethod:'PER_USE',perUseSource:'payment',perUseEvidenceId:PAY,paymentId:null,...patch});
+ Object.assign(f.payment,{featureKey:f.row.featureKey,requestId:'fc-'+ID,metadata:{},paymentAmount:3000,...paymentPatch});
+ return f;
+}
+const final={userCanRetry:()=>false,userCanRetryHold:()=>false,holdAutoResumes:()=>false};
+test.each(['core','flow','deep'])('a card-paid Yeoni %s question that can never finish is refunded once by the cron',async plan=>{
+ const f=yeoniFixture({featureKey:'fortune-chat-one-question-'+plan,chapters:[],completedChapters:0,generationCheckpoint:{}});
+ const cancel=jest.fn(async()=>({ok:true,orderState:'CANCELLED'}));
+ const run=()=>settleDeliveryRefunds({},{db:f.db,repository:final,now:now.getTime(),refundCash:cancel});
+ expect(await run()).toEqual([{outcome:'delivery_refunded'}]);
+ expect(f.row.state).toBe('REFUNDED');expect(f.payment.metadata.yeongnyangiRefundPending).toBe(true);
+ expect(cancel).toHaveBeenCalledTimes(1);
+ const call=cancel.mock.calls[0][0];
+ expect(String(call.payment._id)).toBe(PAY);expect(call.amount).toBeUndefined();
+ expect(call.reason).toContain('연이');expect(call.reason).not.toContain('영냥이');
+ expect(await run()).toEqual([]);expect(cancel).toHaveBeenCalledTimes(1);
+});
+test('a failed card cancellation stays reserved and the next cron finishes it',async()=>{
+ const f=yeoniFixture();let ok=false;const cancel=jest.fn(async()=>ok?{ok:true,orderState:'CANCELLED'}:{ok:false,orderState:'ERROR'});
+ expect(await settleDeliveryRefunds({},{db:f.db,repository:final,now:now.getTime(),refundCash:cancel})).toEqual([{outcome:'delivery_refund_pending'}]);
+ expect(deliveryRefundPending(f.row)).toBe(true);expect(f.row.chapters).toHaveLength(1);
+ ok=true;
+ expect(await settleDeliveryRefunds({},{db:f.db,repository:final,now:now.getTime()+180000,refundCash:cancel})).toEqual([{outcome:'delivery_refunded'}]);
+ expect(f.row.state).toBe('REFUNDED');
+});
+test('a saved draft or a remaining retry delivers the Yeoni question instead of refunding it',async()=>{
+ const cancel=jest.fn();
+ const drafted=yeoniFixture();drafted.row.generationCheckpoint.chapterDrafts[1]={body:{summary:'saved final draft'}};
+ expect(await settleDeliveryRefunds({},{db:drafted.db,now:now.getTime(),refundCash:cancel,
+  repository:{...final,resumeHeldStoredChapter:async()=>({...drafted.row,state:'PAID'})}})).toEqual([{outcome:'stored_draft_recovery'}]);
+ const retried=yeoniFixture();
+ expect(await settleDeliveryRefunds({},{db:retried.db,now:now.getTime(),refundCash:cancel,
+  repository:{...final,userCanRetryHold:()=>true,resumeHeldByUser:async()=>{retried.row.state='PAID';return retried.row;}}})).toEqual([{outcome:'system_final_retry'}]);
+ for(const f of [drafted,retried]){expect(deliveryRefundPending(f.row)).toBe(false);expect(f.payment.metadata.yeongnyangiRefundPending).toBeUndefined();}
+ expect(cancel).not.toHaveBeenCalled();
+});
+test.each([['owner',{},{userId:OTHER}],['order',{},{requestId:'fc-'+'b'.repeat(64)}],['product',{},{featureKey:'fortune-chat-one-question-deep'}],
+ ['partial cancel',{},{orderState:'PARTIAL_CANCELLED'}],['another refund',{},{refundLock:{at:now}}],['evidence',{perUseEvidenceId:'507f1f77bcf86cd799439018'},{}]])(
+ 'a Yeoni refund never starts on a mismatched %s',async(_name,patch,paymentPatch)=>{
+ const f=yeoniFixture(patch,paymentPatch);
+ expect(await reserveDeliveryRefund(f.db,f.row,{now})).toBeNull();expect(deliveryRefundPending(f.row)).toBe(false);
+});
+test.each([['a non-card source',{perUseSource:'point'}],['an administrator reading',{perUseSource:'admin'}],
+ ['the standing chat product',{featureKey:'fortune-chat-consultation'}],['a graded chat question',{featureKey:'fortune-chat-question-mackerel'}]])(
+ 'automatic card refund leaves %s to its existing policy',async(_name,patch)=>{
+ const f=yeoniFixture(patch),cancel=jest.fn();
+ expect(await reserveDeliveryRefund(f.db,f.row,{now})).toBeNull();
+ expect(await settleDeliveryRefunds({},{db:f.db,repository:final,now:now.getTime(),refundCash:cancel})).toEqual([]);
+ expect(cancel).not.toHaveBeenCalled();
+});
+test('generation cannot start again on a payment whose refund is reserved',async()=>{
+ const f=yeoniFixture(),spy=jest.spyOn(Payment,'findOne').mockImplementation(filter=>({session(){return this;},lean:()=>f.db.findOne(Payment,filter)}));
+ try {
+  expect(String((await findPerUseEvidence(f.row,USER))?._id)).toBe(PAY);
+  await reserveDeliveryRefund(f.db,f.row,{now});
+  expect(await findPerUseEvidence(f.row,USER)).toBeNull();
+ } finally {spy.mockRestore();}
 });

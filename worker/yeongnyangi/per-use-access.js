@@ -10,7 +10,7 @@ import { findMoonstoneSpendEvidence, moonstoneSpendRefundFilter } from '../lib/m
 import { calculatePaidFeatureMembershipCreditCost } from '../lib/paid-feature-registry.js';
 import { findGuardianFortuneFreeTrial } from '../lib/guardian-fortune-usage.js';
 import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
-import { chatCardClaim, chatPassClaim, chatPaymentRequestId } from './access-methods.js';
+import { chatCardClaim, chatPassClaim, chatPaymentMatch, chatPaymentRequestId } from './access-methods.js';
 export { PER_USE_SOURCES } from './access-methods.js';
 
 const paidStatuses = ['paid','success','fulfilled'];
@@ -53,7 +53,8 @@ export async function findPerUseEvidence(row, owner, session = null, commitMarke
   if (source === 'payment') {
     return read(Payment, { _id: String(row.perUseEvidenceId || ''), userId: owner, featureKey: row.featureKey,
       status: { $in: paidStatuses }, refundLock: null, 'metadata.unlockRevoked': { $ne: true },
-      ...requestKeys(rid, ['requestId','idempotencyKey','merchantUid','impUid']) });
+      // A reserved delivery refund and a new generation cannot both hold the same payment.
+      'metadata.yeongnyangiRefundPending': { $ne: true }, ...chatPaymentMatch(id) });
   }
   if (source === 'point') return read(PointHistory, pointFilter(row, owner, rid));
   if (source === 'ledger') {
