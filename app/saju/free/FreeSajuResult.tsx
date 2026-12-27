@@ -2,6 +2,7 @@
 
 // 무료 만세력 결과(2026-12-27 승인 순서): 입력 줄 → 한 줄 결론 → 원국표 → 오행 막대 → 신살 → 올해 한 문장 → 다음 상품 하나.
 // 계산은 하지 않는다. computeFreeSaju 가 준 값과 같은 정본의 십성 규칙(tenGodOf)만 읽는다.
+import { useState } from "react";
 import Link from "next/link";
 import { useGuidedT } from "@/app/components/guided-flow/useGuidedT";
 import { readDateAnswer, sijinForValue, splitBirthDate } from "@/app/components/guided-flow/birth/birth-steps";
@@ -12,6 +13,7 @@ import {
   type EarthlyBranch, type FreeSajuReading, type FreeSajuShinsalItem, type HeavenlyStem, type TenGod,
 } from "@/lib/free-saju/compute";
 import { ELEMENT_LABEL, WEAPON_BY_DAY_STEM, YEAR_KEYWORD_BY_TEN_GOD, elementBalanceLine } from "@/lib/free-saju/copy";
+import FreeSajuShinsal from "./FreeSajuShinsal";
 import "@/styles/fonts-serif.css";
 import styles from "./free-saju-result.module.css";
 
@@ -71,6 +73,10 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
   });
   const total = ELEMENTS.reduce((sum, key) => sum + reading.elements[key], 0) || 1;
   const shinsal = reading.shinsal || [];
+  const readings = ko && reading.shinsalReading?.items.length ? reading.shinsalReading : null;
+  const [openShinsal, setOpenShinsal] = useState<string | null>(null);
+  // 원국표에는 지금 펼친 신살의 근거 글자를 표시한다. 펼친 것이 없으면 대표 신살이다.
+  const marked = readings ? readings.items.find((item) => item.id === openShinsal) || readings.items[0] : null;
   const groups: [string, FreeSajuShinsalItem[]][] = [
     ["shinsalHelp", shinsal.filter((item) => item.category !== "hyung")],
     ["shinsalCare", shinsal.filter((item) => item.category === "hyung")],
@@ -111,7 +117,7 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
             <th scope="row">{t(`freeSaju.${ROW_LABEL[row]}`)}</th>
             {columns.map(({ id, cell }) => {
               if (!cell) return <td key={id} className={styles.unknown}>{row === "stem" || row === "branch" ? <b aria-hidden="true">?</b> : t("freeSaju.hourUnknown")}</td>;
-              return <td key={id} data-day={id === "day" || undefined}>
+              return <td key={id} data-day={id === "day" || undefined} data-hit={marked?.cells.includes(`${id}:${row}`) || undefined}>
                 {row === "stem" ? character(cell.stem, cell.stemKo, cell.stemElement)
                   : row === "branch" ? character(cell.branch, cell.branchKo, cell.branchElement) : cell[row]}
               </td>;
@@ -119,6 +125,7 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
           </tr>)}
         </tbody>
       </table>
+      {marked ? <p className={styles.marked} aria-live="polite">테두리를 두른 글자가 {marked.name}의 근거예요.</p> : null}
       {reading.pillars.hour ? null : <p className={styles.quiet}>{t("freeSaju.guideTimeBody")}</p>}
       <p className={styles.quiet}>{t("freeSaju.chartHint")}</p>
     </section>
@@ -135,7 +142,11 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
       {ko ? <p>{elementBalanceLine(reading.elements)}</p> : null}
     </section>
 
-    {shinsal.length ? <section>
+    {readings ? <section>
+      <h3>{t("freeSaju.shinsalTitle", { count: readings.items.length })}</h3>
+      <p className={styles.quiet}>{t("freeSaju.shinsalHint")}</p>
+      <FreeSajuShinsal pillars={reading.pillars} readings={readings} openId={openShinsal} onOpen={setOpenShinsal} />
+    </section> : shinsal.length ? <section>
       <h3>{t("freeSaju.shinsalTitle", { count: shinsal.length })}</h3>
       <p className={styles.quiet}>{t("freeSaju.shinsalHint")}</p>
       {groups.map(([key, items]) => items.length ? <div key={key} className={styles.names}>
