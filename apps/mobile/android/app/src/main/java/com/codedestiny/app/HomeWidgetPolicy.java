@@ -10,7 +10,7 @@ import java.util.List;
 final class HomeWidgetPolicy {
     static final String KIND_TALISMAN = "talisman";
     static final String KIND_AFFIRMATION = "affirmation";
-    /** 승인된 영냥이 부적 원본(public/assets/talismans/originals/*-yeongnyangi-v2.png)의 분야. */
+    /** 이전 위젯의 저장 ID와 캐릭터별 소망 부적 ID. 영냥이의 기존 축약 ID도 그대로 복원한다. */
     static final List<String> TALISMANS = Arrays.asList("study",
             "study-flower-pig-v2",
             "study-yeoni-v2",
@@ -32,7 +32,32 @@ final class HomeWidgetPolicy {
             "yeoni-hanbok",
             "yeoni-moon",
             "yeoni-tea",
-            "yeoni-pig-moon", "pig-gold-seed", "pig-camellias", "pig-reunion-knot", "cat-star-chart", "pig-moon-tea");
+            "yeoni-pig-moon", "pig-gold-seed", "pig-camellias", "pig-reunion-knot", "cat-star-chart", "pig-moon-tea",
+            "wish-yeoni-wealth",
+            "wish-yeoni-love",
+            "wish-yeoni-relations",
+            "wish-yeoni-study",
+            "wish-yeoni-health",
+            "wish-hanbi-wealth",
+            "wish-hanbi-love",
+            "wish-hanbi-relations",
+            "wish-hanbi-study",
+            "wish-hanbi-health",
+            "wish-yun-wealth",
+            "wish-yun-love",
+            "wish-yun-relations",
+            "wish-yun-study",
+            "wish-yun-health",
+            "wish-yeongnyangi-wealth",
+            "wish-yeongnyangi-love",
+            "wish-yeongnyangi-relations",
+            "wish-yeongnyangi-study",
+            "wish-yeongnyangi-health",
+            "wish-neo-wealth",
+            "wish-neo-love",
+            "wish-neo-relations",
+            "wish-neo-study",
+            "wish-neo-health");
     static final String DEFAULT_AFFIRMATION_ID = "own-pace";
     /** 작은 위젯에서 네 줄 안에 읽히는 길이. */
     static final int MAX_TEXT = 40;

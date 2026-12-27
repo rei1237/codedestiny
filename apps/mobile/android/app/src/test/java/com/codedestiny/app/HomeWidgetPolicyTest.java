@@ -15,6 +15,22 @@ public class HomeWidgetPolicyTest {
         assertEquals(line, HomeWidgetPolicy.decode(HomeWidgetPolicy.encode(line)));
     }
 
+    @Test public void wishTalismansKeepBothCompanionAndWishWhenRestored() {
+        for (String companion : new String[]{"yeoni", "hanbi", "yun", "yeongnyangi", "neo"}) {
+            for (String wish : new String[]{"wealth", "love", "relations", "study", "health"}) {
+                String id = "wish-" + companion + "-" + wish;
+                HomeWidgetPolicy.Choice choice = HomeWidgetPolicy.parse("talisman", id, "ignored");
+                assertNotNull(id, choice);
+                assertEquals(id, choice.itemId);
+                assertEquals("", choice.text);
+                assertEquals(choice, HomeWidgetPolicy.decode(HomeWidgetPolicy.encode(choice)));
+            }
+        }
+        assertNull(HomeWidgetPolicy.parse("talisman", "wish-unknown-wealth", ""));
+        assertNull(HomeWidgetPolicy.parse("talisman", "wish-yeoni-unknown", ""));
+        assertNull(HomeWidgetPolicy.decode("talisman\nwish-neo-health-extra\n"));
+    }
+
     @Test public void dailyContentFollowsCompanionAndKoreanMidnight() {
         String pool = "[\"one\",\"two\",\"three\"]";
         for (String[] pair : new String[][]{{"flower", "pig-daily"}, {"fortune", "cat-daily"}, {"fortune", "cat-daily-tea"}, {"affirmation", "pig-daily"}}) {
