@@ -240,7 +240,7 @@ test('연습용 글은 스테이징에서만 받는다', async () => {
 
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
   products = registered;
-  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle']);
+  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
   const featureKey = 'concept-nine-charm';
   const body = original();
 
@@ -347,6 +347,10 @@ describe.each(listConceptProducts().map((product) => [product.id, product]))('�
     const result = await done.json();
     expect(result).toMatchObject({ ok: true, status: 'completed', saved: true, schema: 'concept-result-v1', resultId, product: { id } });
     expect(result.chapters.map((chapter) => chapter.id)).toEqual(chapterIds);
+    if (id === 'feng-shui') {
+      expect(result.chapters).toHaveLength(12);
+      expect(result.followUps.limit).toBe(0);
+    }
     expect(docs[0]).toMatchObject({ status: 'success', featureKey });
     const reopened = await read(`?resultId=${encodeURIComponent(resultId)}`);
     expect(reopened.status).toBe(200);
@@ -460,5 +464,6 @@ test('판매 상태는 로그인·저장 없이 지금 살 수 있는 상품만 
   expect(await open('false')).toEqual([]);
   expect(await open('1')).toEqual(registered.map((product) => product.id));
   expect(await open('concept-money-bowl, concept-nine-charm')).toEqual(['nine-charm', 'money-bowl']);
+  expect(await open('concept-feng-shui')).toEqual(['feng-shui']);
   expect(docs).toHaveLength(0);
 });

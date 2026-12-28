@@ -36,6 +36,7 @@ export const INTENT_PRODUCTS = Object.freeze({
   "concept-slump-reading": "conceptConsult",
   "concept-noble-and-foe": "conceptConsult",
   "concept-egypt-oracle": "conceptConsult",
+  "concept-feng-shui": "conceptConsult",
   "animal-totem-basic": "animal-totem",
   "animal-totem-deep": "animal-totem",
   "dream-psycho-analysis": "dreamPsychoAnalysis",

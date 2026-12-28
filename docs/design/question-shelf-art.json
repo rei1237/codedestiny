@@ -1,5 +1,5 @@
 {
-  "purpose": "질문형 유료 상담 8종의 상품 포스터와 3:2 썸네일",
+  "purpose": "질문형 유료 상담의 상품 포스터와 3:2 썸네일",
   "origin": "운영자가 보관하던 미사용 일러스트. 원본 PNG 는 저장소 밖(D:/코드데스티니 새로 만들 기능 에셋)에 두고 고치거나 옮기지 않는다.",
   "approved": "2026-12-26 사용자 지시서 4절",
   "build": "node scripts/images/build-question-posters.mjs",
@@ -255,6 +255,36 @@
       ],
       "alt": "노을 진 강가 벤치에 떨어져 앉아 서로 외면하는 두 사람",
       "objectPosition": "50% 50%"
+    },
+    {
+      "id": "feng-shui",
+      "source": "exec-eec931c0-d1c0-4ec6-a3e3-b40c5be4f213.png",
+      "origin": "2026-12-28 풍수 인테리어 상담. 윤달·네오 공식 인간형 프로필 시트를 참조한 ImageGen 일러스트. 서비스 상세 표지와 웹툰 4컷, 본문 삽화 12컷은 /images/feng-shui/에 별도 수록.",
+      "wideCrop": [
+        0,
+        70,
+        1122,
+        818
+      ],
+      "sourceSize": [
+        1122,
+        1402
+      ],
+      "sourceSha256": "0633fe0791c6a05dacd53078bfe34fc8504eca21583e5d5d670563624cef5b03",
+      "posterSizes": [
+        [
+          360,
+          450
+        ],
+        [
+          720,
+          900
+        ],
+        [
+          1024,
+          1280
+        ]
+      ]
     }
   ],
   "notes": [

@@ -133,6 +133,17 @@ async function catalogueKeys(detached) {
   const dom = await boot(detached);
   try {
     const { keyOf, filter } = dom.window.CodeDestinyAllFortunes;
+    const { mountQuestionShelf } = await import('../../js/core/question-shelf.mjs');
+    const shelf = dom.window.document.querySelector('[data-question-shelf="garden"]');
+    assert.equal(filter({ query: '풍수 인테리어' }).some(item => item.id === 'feng-shui'), false);
+    dom.window.fetch = async () => ({ ok: true, json: async () => ({ open: ['feng-shui'] }) });
+    await mountQuestionShelf(shelf, dom.window);
+    for (const region of ['sky', 'strategy']) {
+      const found = filter({ category: 'family', methods: ['ziwei'], region, query: '풍수 인테리어' });
+      assert.equal(found.length, 1);
+      assert.equal(found[0].href, '/consultations/feng-shui/');
+      assert.equal(found[0].paid, true);
+    }
     const keys = filter({}).map(item => keyOf(item));
     for (const key of keys) assert.ok(key, 'catalogue item without a stable key');
     assert.equal(new Set(keys).size, keys.length, `duplicate catalogue keys: ${keys.filter((key, index) => keys.indexOf(key) !== index)}`);

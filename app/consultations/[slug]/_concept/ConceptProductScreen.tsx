@@ -38,6 +38,8 @@ import EgyptCardDraw from "./EgyptCardDraw";
 import { createConceptApi, toConceptPartner, toConceptProfile, type ConceptApi, type ConceptCard, type ConceptFact, type ConceptInput, type ConceptProfile, type ConceptProgress } from "./concept-api";
 import { useConceptText } from "./concept-text";
 import styles from "./concept.module.css";
+import { FengShuiStory } from "./FengShuiArt";
+import home from "./feng-shui.module.css";
 
 const DRAFT_TTL_MS = 30 * 60 * 1000;
 // 고민 글자 수는 서버(worker/lib/concept-consult/evidence/egypt.js)와 같다. 넘는 글은 서버가 잘라 쓰므로 입력에서 먼저 막는다.
@@ -58,6 +60,7 @@ const goTo = (id: string) => requestAnimationFrame(() => {
 // 상품마다 이어서 볼 기존 상담 한 곳. 표에 없으면 연애 비책으로 잇는다.
 const LOVE_SECRET = { href: "/consultations/love-secret/", image: { src: "/images/service-introductions/love-secret-ai-640.webp", width: 640, height: 427 } };
 const RELATED: Record<string, typeof LOVE_SECRET> = {
+  "feng-shui": { href: "/consultations/life-book/", image: { src: "/images/service-introductions/life-book-ai-640.webp", width: 640, height: 427 } },
   "money-bowl": { href: "/consultations/new-year/", image: { src: "/images/service-introductions/new-year-ai-640.webp", width: 640, height: 427 } },
   "saju-tier": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
   "slump-reading": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
@@ -83,7 +86,7 @@ function usePassCovers(featureKey: string, priceKRW: number) {
   return covers;
 }
 
-type Product = NonNullable<ReturnType<typeof getConceptProduct>> & { engines?: readonly string[]; inputs?: readonly string[] };
+type Product = NonNullable<ReturnType<typeof getConceptProduct>> & { engines?: readonly string[]; inputs?: readonly string[]; optionalBirthTime?: boolean };
 type Draft = { seed: AiPrefillSeed; partnerSeed: AiPrefillSeed; question: string; cards: ConceptCard[] };
 type InputSection = "concept-input" | "concept-partner" | "concept-question" | "concept-cards";
 const dated = (value?: string) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
@@ -102,7 +105,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const inputs = conceptInputs(product) as readonly string[];
   // 서버(worker/routes/concept-consult.js conceptInput)와 같은 기준이다.
   const needsGender = engines.includes("saju") || engines.includes("ziwei");
-  const needsTime = engines.includes("ziwei");
+  const isHome = productId === "feng-shui";
+  const needsTime = engines.includes("ziwei") && !product.optionalBirthTime;
   const asksPartner = inputs.includes("partner");
   const asksQuestion = inputs.includes("question");
   const asksCards = inputs.includes("cards");
@@ -133,12 +137,15 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const [preview, setPreview] = useState<Preview>({ state: "idle" });
   // 결제했지만 아직 다 쓰지 못한 풀이. 창을 닫았다 돌아온 사람이 같은 상담을 다시 사지 않게 먼저 잇는다.
   const [unfinished, setUnfinished] = useState("");
+  const [previous, setPrevious] = useState("");
   const request = useRef({ input: "", id: "" });
   const visited = useRef(new Set<InputSection>());
   const drafted = useRef(false);
   // 측정은 상품 키만 보낸다(생일·고민·주문 번호 없음). 결제 시작·완료는 공용 결제 경로가 같은 키로 이미 보낸다.
   const counted = useRef({ arrived: false, input: false });
-  const profile = useMemo(() => toConceptProfile(seed, { gender: needsGender, time: needsTime }), [seed, needsGender, needsTime]);
+  // 시각을 모른다고 직접 선택한 경우만 자미두수를 생략한다. 입력 중인 시각으로 주문하지 않는다.
+  const timePending = product.optionalBirthTime && !seed.birthTime && !seed.birthTimeUnknown;
+  const profile = useMemo(() => timePending ? null : toConceptProfile(seed, { gender: needsGender, time: needsTime }), [seed, needsGender, needsTime, timePending]);
   const profileJson = profile ? JSON.stringify(profile) : "";
   const partner = useMemo(() => (asksPartner ? toConceptPartner(partnerSeed) : null), [asksPartner, partnerSeed]);
   const asked = question.trim();
@@ -183,13 +190,17 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     } catch { /* 저장소를 못 쓰면 다시 입력받는다 */ }
   }, [api, draftKey, featureKey, showResult]);
 
-  // 다 읽을 수 있는 옛 결과는 열지 않는다. 다시 온 사람은 새 상담을 살 수 있어야 한다.
+  // 미완성 주문은 우선 이어 주고, 완료한 풍수 상담은 본인이 링크를 선택할 때만 다시 연다.
   useEffect(() => {
-    if (!authed || view.kind !== "product") return undefined;
+    if (!authed || view.kind !== "product") { setPrevious(""); return undefined; }
     let alive = true;
-    api.latest().then((found) => { if (alive) setUnfinished(found && !found.result ? found.resultId : ""); }).catch(() => { /* 못 읽으면 새 상담 화면 그대로 */ });
+    api.latest().then((found) => {
+      if (!alive) return;
+      setUnfinished(found && !found.result ? found.resultId : "");
+      if (isHome && found?.result) setPrevious(found.resultId);
+    }).catch(() => { /* 못 읽으면 새 상담 화면 그대로 */ });
     return () => { alive = false; };
-  }, [api, authed, view.kind]);
+  }, [api, authed, view.kind, isHome]);
 
   // 입력이 처음 다 찬 순간을 한 번 센다. 로그인·결제창에서 돌아와 되살린 입력은 다시 세지 않는다.
   useEffect(() => {
@@ -236,7 +247,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
 
   // 무엇이 비었는지. 서버(conceptInput)와 같은 기준이고, 칸은 찼는데 날짜가 맞지 않으면 생년월일 칸으로 돌려보낸다.
   const genderOk = !needsGender || seed.gender === "male" || seed.gender === "female";
-  const timeOk = !needsTime || Boolean(seed.birthTime && seed.birthTimeUnknown !== true);
+  const timeOk = !timePending && (!needsTime || Boolean(seed.birthTime && seed.birthTimeUnknown !== true));
   const missing = {
     birthDate: !dated(seed.birthDate) || (!profile && genderOk && timeOk),
     gender: !genderOk,
@@ -250,7 +261,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const errors = {
     birthDate: need("concept-input", missing.birthDate, "needBirth"),
     gender: need("concept-input", missing.gender, "needGender"),
-    time: need("concept-input", missing.time, "needTime"),
+    time: timePending && checked.includes("concept-input") ? ui("needTime") : need("concept-input", missing.time, "needTime"),
     partner: need("concept-partner", missing.partner, "needPartnerBirth"),
     question: need("concept-question", missing.question, "needQuestion") || unsafe || undefined,
     cards: need("concept-cards", missing.cards, "needCards"),
@@ -362,10 +373,12 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
           : passCovers ? t("concept.ui.ctaPassStart") : price.label ? t("concept.ui.ctaPay", { price: price.label }) : t("concept.ui.ctaPayUnknown");
 
   return (
-    <main className={styles.page} data-concept-product={productId} data-cd-master={product.master}>
+    <main className={isHome ? `${styles.page} ${home.detail}` : styles.page} data-concept-product={productId} data-cd-master={product.master}>
       {nav}
-      <header className={poster ? styles.hero : styles.head}>
-        {poster ? (
+      <header className={isHome ? home.cover : poster ? styles.hero : styles.head}>
+        {isHome ? (
+          <img src="/images/feng-shui/cover.webp" width={1080} height={720} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
+        ) : poster ? (
           <picture>
             <source type="image/avif" srcSet={poster.avif} sizes={POSTER_SIZES} />
             <img src={poster.src} srcSet={poster.webp} sizes={POSTER_SIZES} width={poster.width} height={poster.height} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
@@ -379,10 +392,16 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
             <PriceTag featureKey={featureKey} passCovers={passCovers} />{" "}
             <span>{countLine}</span>
           </p>
+          {previous ? <a className={styles.link} href={`?resultId=${encodeURIComponent(previous)}`}>{ui("reopen")}</a> : null}
         </div>
       </header>
       {/* 표정 그림이 없는 마스터(네오)는 말풍선 대신 글만 싣는다. */}
-      {isExpertCharacterEnabled(product.master as never)
+      {isHome ? (
+        <>
+          <p className={home.intro}><strong>{ui("masters")}</strong>{t(`${prefix}.lead`)}</p>
+          <FengShuiStory t={t} />
+        </>
+      ) : isExpertCharacterEnabled(product.master as never)
         ? <MasterBubble master={product.master as never}>{t(`${prefix}.lead`)}</MasterBubble>
         : <p className={styles.lead}>{t(`${prefix}.lead`)}</p>}
 
@@ -400,18 +419,24 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
             <h3 className={styles.label}>{t(`${prefix}.sample.title`)}</h3>
             {sample.map((line) => <p key={line} className={styles.para}>{line}</p>)}
           </div>
-          <p className={styles.note}>{t(asksPartner ? "concept.ui.samplePairNote" : "concept.ui.sampleNote")}</p>
+          <p className={styles.note}>{ui(asksPartner ? "samplePairNote" : "sampleNote")}</p>
         </section>
       ) : null}
 
       <section className={styles.section} aria-labelledby="concept-learn">
         <h2 id="concept-learn" className={styles.sectionTitle}>{t("concept.ui.learnTitle")}</h2>
-        <ol className={styles.learn}>{titles.map((title: string) => <li key={title}>{title}</li>)}</ol>
+        <ol className={isHome ? `${styles.learn} ${home.contents}` : styles.learn}>{titles.map((title: string) => <li key={title}>{title}</li>)}</ol>
         <p className={styles.note}>{t(`${prefix}.diff`)}</p>
       </section>
 
       <section id="concept-input" className={styles.section} aria-labelledby="concept-input-title">
         <h2 id="concept-input-title" className={styles.sectionTitle}>{ui("inputTitle")}</h2>
+        {isHome ? (
+          <>
+            <p className={styles.note}>{ui("timeNote")}</p>
+            <p className={styles.note}>{ui("privacy")}{" "}<a className={styles.link} href="/privacy-policy/">{ui("privacyLink")}</a></p>
+          </>
+        ) : null}
         {needsTime ? <p className={styles.note}>{t("concept.ui.timeRequiredNote")}</p> : null}
         <BirthFields value={seed} onChange={setSeed} fields={needsGender ? ["gender", "calendar", "time"] : ["calendar"]} timeRequired={needsTime}
           errors={{ birthDate: errors.birthDate, gender: errors.gender, time: errors.time }}
@@ -469,7 +494,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <section className={styles.section} aria-labelledby="concept-faq">
         <h2 id="concept-faq" className={styles.sectionTitle}>{t("concept.ui.faqTitle")}</h2>
         <div className={styles.faq}>
-          {faqs.map(([q, a]) => <details key={q}><summary>{t(`concept.ui.${q}`)}</summary><p className={styles.para}>{t(`concept.ui.${a}`)}</p></details>)}
+          {faqs.map(([q, a]) => <details key={q}><summary>{t(`concept.ui.${q}`)}</summary><p className={styles.para}>{isHome && q === "faqTimeQ" ? ui("timeNote") : ui(a)}</p></details>)}
         </div>
         <p className={styles.note}>{t("concept.ui.trust")}</p>
       </section>

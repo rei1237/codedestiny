@@ -408,6 +408,13 @@ export const REVIEW_PRODUCTS = Object.freeze([
     ]),
   },
   {
+    productId: "feng-shui",
+    name: "풍수 인테리어",
+    summary: "윤달과 네오가 사주와 자미두수로 풀어 보는 우리 집의 색과 배치",
+    href: "/consultations/feng-shui/",
+    featureKeys: Object.freeze(["concept-feng-shui"]),
+  },
+  {
     productId: "pet-saju",
     name: "반려동물 사주",
     summary: "반려동물의 사주와 궁합을 읽는 AI 상담",
