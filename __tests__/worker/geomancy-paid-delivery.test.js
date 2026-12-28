@@ -156,6 +156,8 @@ test('part prompts carry no whole-oracle schema, later parts get the earlier gis
  for(const prompt of prompts)expect(prompt).not.toMatch(/JSON 스키마|"keyJudgement"|"answer":""|최소 5~7문장/);
  expect(prompts.at(-1)).toContain('[앞 부분 요지]');
  const timing=prompts.find(p=>p.includes('[이번 호출 범위] timing:'));expect(timing).toContain('7일·21일·40일을 각각 하나의 점검 단계');expect(timing).toContain('종합 해석을 다시 쓰지 마세요');
+ expect(timing).toContain('선택을 이어 갈 때와 다시 살필 신호');
+ expect(timing).toContain('날짜별 숙제는 만들지 마세요');
  const total=docs[0].metadata.paidNarrative.tasks.reduce((sum,task)=>sum+task.minChars,0);
  expect(total).toBeGreaterThanOrEqual(12000);expect(total).toBeLessThanOrEqual(14000);
 });

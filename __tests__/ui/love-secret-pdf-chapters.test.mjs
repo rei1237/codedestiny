@@ -2,6 +2,8 @@ import '../../scripts/lib/mock-network-guard.cjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
+import {loveSecretGroupsForPlan} from '../../worker/lib/love-secret-ai-prompt.js';
+import {LOVE_ADVICE_TITLES} from '../../worker/lib/love-secret-advice.js';
 
 const load = async (entry) => {
   const bundle = await build({entryPoints: [entry], bundle: true, platform: 'node', format: 'esm', write: false, packages: 'external'});
@@ -23,6 +25,20 @@ test('PDF 장은 받은 30장을 순서·글자 그대로 담고, 부 이름과 
   assert.match(chapters[0].portraitSrc, /yeoni-love\.webp$/);
   assert.equal(chapters.find((chapter) => chapter.title.startsWith('속궁합')).speaker, '서한비');
   assert.match(chapters.find((chapter) => chapter.title.startsWith('속궁합')).portraitSrc, /hanbi-love\.webp$/);
+});
+
+test('질문별 새 목차를 결과와 메시지만 남은 보관함 PDF에서 같은 순서와 화자로 복원한다', () => {
+  const {timing, action} = LOVE_ADVICE_TITLES.reunion;
+  for (const version of [4, 5]) {
+    const rows = loveSecretGroupsForPlan(version, 'reunion').flatMap(group => group.sections.map(({title}) => ({title, body: '상담 본문입니다.'})));
+    const content = rows.map(({title, body}) => title + '\n' + body).join('\n\n');
+    const chapters = buildLoveSecretPdfChapters({messages: [{role: 'assistant', content}]});
+    assert.deepEqual(chapters, buildLoveSecretPdfChapters({sections: rows}));
+    assert.equal(chapters.length, version === 4 ? 30 : 34);
+    assert.equal(chapters.find(chapter => chapter.title === timing)?.speaker, '서한비');
+    assert.equal(chapters.find(chapter => chapter.title === action)?.speaker, version === 4 ? '연이' : undefined);
+    assert.ok(chapters.every(chapter => chapter.kicker && !chapter.figures));
+  }
 });
 
 test('결과와 보관함은 같은 일진 표를 만들고, 자료 없는 기록에는 빈 요약 쪽을 만들지 않는다', () => {

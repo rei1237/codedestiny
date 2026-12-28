@@ -1467,7 +1467,7 @@
       shouldContactNow: cleanReunionText(finalSrc.shouldContactNow || "지금은 감정을 길게 쏟기보다, 편안한 안부 한 줄로 거리만 확인하는 편이 좋습니다."),
       messageExample: cleanReunionText(finalSrc.messageExample || "문득 생각나서 안부만 남겨. 편할 때 짧게 답해줘도 괜찮아."),
       avoidThis: cleanReunionText(finalSrc.avoidThis || "왜 답이 없냐는 압박, 관계 결론을 서두르는 질문은 잠시 미뤄두세요."),
-      nextSevenDays: cleanReunionText(finalSrc.nextSevenDays || "앞으로 7일은 감정을 정리하고, 내 생활 리듬을 안정시키며 짧은 대화 준비를 해보세요."),
+      nextSevenDays: cleanReunionText(finalSrc.nextSevenDays || "그리움이 커지면 다시 만나서 나누고 싶은 말부터 적어 보세요. 답을 재촉하는 표현은 덜어내도 좋아요."),
     };
 
     var actionPlan = Array.isArray(src.actionPlan) ? src.actionPlan.map(cleanReunionText).filter(Boolean) : [];
@@ -1741,14 +1741,14 @@
       '  <article class="tarot-reunion-final-item"><h5>먼저 움직이기 전 기준</h5><p>' + escapeHtml(r.finalGuide.shouldContactNow || "") + '</p></article>' +
       '  <article class="tarot-reunion-final-item"><h5>부담을 낮춘 첫 문장</h5><p class="tarot-reunion-message-example">' + escapeHtml(r.finalGuide.messageExample || "") + '</p></article>' +
       '  <article class="tarot-reunion-final-item"><h5>지금은 잠시 아껴둘 표현</h5><p>' + escapeHtml(r.finalGuide.avoidThis || "") + '</p></article>' +
-      '  <article class="tarot-reunion-final-item"><h5>앞으로 7일, 마음 회복 루틴</h5><p>' + escapeHtml(r.finalGuide.nextSevenDays || "") + '</p></article>' +
+      '  <article class="tarot-reunion-final-item"><h5>다시 만나기 전, 내 마음 돌보기</h5><p>' + escapeHtml(r.finalGuide.nextSevenDays || "") + '</p></article>' +
       '</div>';
     container.appendChild(finalGuide);
 
     if (Array.isArray(r.actionPlan) && r.actionPlan.length) {
       var action = document.createElement("section");
       action.className = "tarot-reunion-section tarot-reunion-section--star-sea";
-      action.innerHTML = '<h4 class="tarot-reunion-section-title">✅ 7일 안에 지킬 재회 체크리스트</h4><ul class="tarot-reunion-checklist"></ul>';
+      action.innerHTML = '<h4 class="tarot-reunion-section-title">다시 연락하기 전에 살펴볼 것</h4><ul class="tarot-reunion-checklist"></ul>';
       var ul = action.querySelector("ul");
       r.actionPlan.slice(0, 6).forEach(function (item) {
         var li = document.createElement("li");
@@ -1800,12 +1800,12 @@
       "현실 장벽: " + compactReunionPromptText(summary.mainObstacle, "같은 갈등이 반복되지 않도록 먼저 기준을 세워야 합니다."),
       "흐름을 바꾸는 핵심: " + compactReunionPromptText(comprehensive.biggestVariable, "재발 방지와 감정 압박을 낮추는 태도입니다."),
       "부담을 낮춘 첫 문장: " + compactReunionPromptText(finalGuide.messageExample, "문득 생각나서 안부만 남겨. 편할 때 짧게 답해줘도 괜찮아."),
-      "앞으로 7일: " + compactReunionPromptText(finalGuide.nextSevenDays, "감정을 정리하고 내 생활 리듬을 안정시키는 시간이 필요합니다."),
+      "연락을 결정하기 전에 살펴볼 마음은 " + compactReunionPromptText(finalGuide.nextSevenDays, "감정을 정리하고 내 생활 리듬을 안정시키는 시간이 필요합니다."),
       "",
       "[리딩 부탁]",
       "재회를 확정하거나 단정하지 말고, 카드가 비추는 남은 온기와 현실적인 거리감을 나누어 읽어 주세요.",
       "상대의 마음은 가능성과 조심해야 할 파도로 구분해 말하고, 사용자가 먼저 움직여도 되는 기준을 부드럽게 정리해 주세요.",
-      "마지막에는 오늘 건네기 좋은 한 문장, 아직 아껴두어야 할 표현, 앞으로 7일 동안 마음을 회복하는 작은 루틴을 남겨 주세요.",
+      "마지막에는 오늘 건네기 좋은 한 문장, 아직 아껴두어야 할 표현, 상대의 답이 없을 때 내 마음을 돌보는 방법을 남겨 주세요.",
     ].join("\n");
   }
 

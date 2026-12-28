@@ -335,6 +335,19 @@ describe("Palm map engine requirements", () => {
     expect(safe).not.toContain("반드시 부자가 된다");
   });
 
+  test("손금의 첫 조언은 선택한 상담 주제에 맞고, 고정된 일정을 요구하지 않는다", () => {
+    const input = makeLineRichInput();
+    const advice = ["general", "love", "career", "wealth", "personality", "relationship"].map((analysisPurpose) => {
+      const result = analyzePalmHandInput({ ...input, analysisPurpose });
+      const { overall } = result.handReading;
+      const section = result.recognitionData.sections.find(({ key }) => key === "advice");
+      expect(section.content).toBe(overall.recommendedActions[0]);
+      expect([overall.summary, ...overall.recommendedActions].join(" ")).not.toMatch(/7일|일주일|[1-7]일차/);
+      return section.content;
+    });
+    expect(new Set(advice).size).toBe(advice.length);
+  });
+
   test("Test N: 금성구/월구/목성구/토성구/태양구/수성구/화성구가 결과에 표시되어야 한다", () => {
     const result = analyzePalmHandInput(makeLineRichInput());
     const mounts = result.recognitionData.mounts;

@@ -20,6 +20,7 @@
 //    (verify-neo-operation-room-output-safety.mjs · __tests__/ui/*). 그래서 베다 교차는
 //    라우트가 계산해 `vedicCompat` 로 **주입**한다 — 이 파일은 계속 순수하고 로드 가능하다.
 import { buildSajuLoveCompatibility, buildZiweiLoveCompatibility } from "./master-love-codex-compat.js";
+import { neoZiweiStars } from "./neo-operation-room-basis.js";
 
 /**
  * 궁합을 여는 주제 키. 클라이언트의 NEO_COMPAT_TOPIC("연애 / 재회") 이 여기로 정규화된다.
@@ -101,13 +102,6 @@ function transformationLine(chart) {
     .join(" · ");
 }
 
-function palaceStarLine(palace) {
-  const stars = [...asArray(palace?.mainStars), ...asArray(palace?.assistantStars), ...asArray(palace?.maleficStars)]
-    .filter(Boolean)
-    .join(" · ");
-  return stars || "무주성";
-}
-
 /**
  * 상대 명반에서 궁합 해석에 필요한 만큼만 추린다.
  * 🔴 상대의 12궁 전체를 싣지 않는다 — 프롬프트가 본인 명반과 상대 명반을 대등하게 받으면
@@ -123,9 +117,9 @@ function buildZiweiPartnerDigest(partnerChart) {
   return {
     mingGong: ming?.earthlyBranch ? `명궁(${ming.earthlyBranch}궁)` : clean(partnerChart?.lifePalace, 40),
     shenGong: clean(partnerChart?.bodyPalace, 40),
-    mingGongStars: ming ? palaceStarLine(ming) : "",
-    spousePalaceStars: spouse ? palaceStarLine(spouse) : "",
-    fortunePalaceStars: fortune ? palaceStarLine(fortune) : "",
+    mingGongStars: ming ? neoZiweiStars(ming, { withBranch: false }) : "",
+    spousePalaceStars: spouse ? neoZiweiStars(spouse) : "",
+    fortunePalaceStars: fortune ? neoZiweiStars(fortune) : "",
     fourTransformations: transformationLine(partnerChart),
     bureau: clean(partnerChart?.bureau?.name, 40),
   };

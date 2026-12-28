@@ -232,7 +232,7 @@ function buildMindscanAiPromptText({
     "방금 열린 리딩의 전체 흐름",
     compactMindscanPromptText(readingText),
     "",
-    "마지막에는 지금 보내도 좋은 한 문장, 아직 보내지 말아야 할 말, 앞으로 7일 동안 지켜볼 행동 신호를 부드럽게 정리해주세요.",
+    "마지막에는 지금 보내도 좋은 한 문장, 아직 보내지 말아야 할 말, 말과 행동이 다를 때 지켜볼 신호를 부드럽게 정리해주세요.",
   ].join("\n");
 }
 

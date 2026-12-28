@@ -35,6 +35,35 @@ test.each(CASES)("%s: 폴백 제목이 필수 제목을 모두 덮는다", (_, r
   expect(required.filter((title) => !titles.includes(title))).toEqual([]);
 });
 
+test.each(CUPS)("%s 상담은 기간을 강제하지 않고 주제별 선택을 다룬다", (selectedTeaCupId) => {
+  const request = { ...BASE, selectedTeaCupId, sajuReportVersion: "saju-specialist-v2" };
+  const required = utils.getSajuRequiredSectionTitles(request);
+  const saju = utils.resolveSajuCategoryRule(request);
+  const tarot = { ...BASE, teaPromptRevision: 10, selectedTeaCupId, consultationMode: "tarot" };
+  const prompt = JSON.parse(utils.buildUserPrompt(tarot, utils.normalizeDraftResult({}, tarot)));
+  const rule = prompt.tarotQualityRule;
+  expect(required).toContain("함께 정리하는 선택 — 지금 할 일과 다시 생각할 때");
+  expect(required.some(title => title.startsWith("월별 흐름"))).toBe(true);
+  expect(rule.requiredDeepSections.some(title => title.startsWith("앞으로 한 달"))).toBe(true);
+  expect([...required, ...saju.requiredTerms, ...rule.requiredDeepSections, ...rule.requiredCategoryTerms].join(" "))
+    .not.toMatch(/7일|14일|30일|72시간|플랜/);
+  expect(prompt.adviceRule).toContain("요청한 기간");
+  expect(prompt.outputSchema.choiceSimulation).toContain("4 distinct practical choices");
+});
+
+test("기존 결제 상담의 체크포인트 제목과 본문을 바꾸지 않고 같은 장으로 검증한다", () => {
+  const request = { ...BASE, selectedTeaCupId: "gold-cinnamon", sajuReportVersion: "saju-specialist-v2" };
+  const previous = utils.normalizeDraftResult({}, request);
+  const sections = previous.saju.deepSections;
+  sections.find(section => section.title.startsWith("찻집의 처방")).title = "찻집의 처방 — 30일 금전 회복 플랜";
+  sections.find(section => section.title.startsWith("함께 정리하는")).title = "함께 정리하는 30일 — 실행과 재점검 계획";
+  const before = JSON.stringify(sections);
+  const errors = [];
+  utils.assertSajuDeepQuality(previous, previous, { errors });
+  expect(errors.filter(error => error.includes("saju missing sections"))).toEqual([]);
+  expect(JSON.stringify(sections)).toBe(before);
+});
+
 test("general 폴백은 필수 제목 순서를 따른다", () => {
   const request = CASES[0][1];
   expect(utils.buildFallbackSajuDeepSections(request).map((section) => section.title))

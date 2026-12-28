@@ -3,7 +3,7 @@ import { calculateZiweiAiChart, rankZiweiMainPalaces } from "../../worker/lib/zi
 import { formatZiweiChartForPrompt } from "../../worker/lib/ziwei-deep-report-prompt.mjs";
 import { buildNeoBasisPayload } from "../../worker/lib/neo-operation-room-basis.js";
 import { buildNeoZiweiCompat } from "../../worker/lib/neo-operation-room-compat.js";
-import { NEO_INITIAL_SECTIONS, buildNeoInitialSectionPrompt } from "../../worker/lib/neo-operation-room-prompt.js";
+import { NEO_PROMPT_VERSION, NEO_INITIAL_SECTIONS, buildNeoInitialSectionPrompt } from "../../worker/lib/neo-operation-room-prompt.js";
 import { __neoOperationRoomTestUtils } from "../../worker/routes/neo-operation-room.js";
 import { __ziweiAiTestUtils } from "../../worker/routes/ziwei-ai.js";
 
@@ -15,7 +15,7 @@ const summaryOf = __neoOperationRoomTestUtils.summarizeZiwei;
 
 function neoPrompt(id, chart) {
   return buildNeoInitialSectionPrompt(NEO_INITIAL_SECTIONS.find(section => section.id === id), {
-    selectedMethod: "ziwei", topic: "돈/재물", intensity: "roar", question: "어떤 일을 시작할까?",
+    neoPromptVersion: NEO_PROMPT_VERSION, selectedMethod: "ziwei", topic: "돈/재물", intensity: "roar", question: "어떤 일을 시작할까?",
     birthInfo: { birthTimeUnknown: false }, methodSummary: summaryOf(chart),
   });
 }

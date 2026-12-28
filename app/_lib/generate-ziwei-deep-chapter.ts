@@ -104,7 +104,7 @@ function buildOverview(chart: ZiweiDeepChart): ZiweiDeepChapter {
     ].join('\n\n')).join('\n\n'),
     highlights: chart.summary.keywords, strengths: chart.summary.strengths, cautions: chart.summary.weaknesses,
     remedies: readings[0].actions, actionItems: readings[1].actions,
-    routine7Days: ['일주일 동안 마음이 편했던 선택과 지쳤던 선택을 하나씩 적어보세요.'],
+    routine7Days: ['마음이 편했던 선택과 유난히 지쳤던 선택을 떠올려 보세요. 두 선택의 기준은 어떻게 달랐나요?'],
     routine30Days: ['한 달 뒤에도 유지하고 싶은 습관 하나만 남겨보세요.'],
   };
 }
