@@ -3,10 +3,10 @@
 :global(body):has(.page){background:#faf9f7}
 /* 일본어·중국어는 글자 사이에서 줄이 바뀌어야 하고, 한국어 글꼴에는 없는 한자가 섞인다 */
 .page:lang(ja){--serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;word-break:normal;word-break:auto-phrase;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif}
-.page:lang(zh){--serif:"Songti TC","Noto Serif TC","Noto Serif SC",PMingLiU,SimSun,serif;word-break:normal;font-family:"PingFang TC","PingFang SC","Noto Sans TC","Noto Sans SC","Microsoft JhengHei","Microsoft YaHei",system-ui,sans-serif}
+.page:lang(zh){--serif:Georgia,"Songti TC","Noto Serif TC","Noto Serif SC",PMingLiU,SimSun,serif;word-break:normal;font-family:"PingFang TC","PingFang SC","Noto Sans TC","Noto Sans SC","Microsoft JhengHei","Microsoft YaHei",system-ui,sans-serif}
 .page :where(*){box-sizing:border-box;margin:0}
 .page{background:var(--paper);color:var(--ink);font:400 15px/1.5 CodeDestinyBody,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
-.page{padding-bottom:88px}
+.page{padding-bottom:12px}
 .page :where(button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .page :where(a){color:inherit;text-decoration:none}
 .page :where(img){display:block}
@@ -77,7 +77,7 @@
 .reads img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 0;border-radius:14px}
 .reads a:first-child img{object-position:50% 20%}
 .wide{display:none}
-.reads span{display:block;margin-top:7px;text-align:center;font-size:13px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
+.reads span{display:block;margin-top:7px;text-align:center;font-size:13px;line-height:1.35;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
 
 .picker{margin:24px calc(-1*var(--gutter)) 0;padding:18px var(--gutter) 24px;background:var(--night);color:#fff}
 .picker header{display:flex;align-items:center;gap:12px}
@@ -106,7 +106,7 @@
 @media(max-width:899px){.row{grid-template-rows:auto}.row .card{grid-row:auto;grid-template-rows:none}}
 @media(min-width:768px){.page{--head:calc(67px + env(safe-area-inset-top,0px))}}
 @media(min-width:900px){
- .page{padding-bottom:96px;--foot:98px}
+ .page{padding-bottom:20px;--foot:98px}
  .head{display:flex;align-items:center;gap:40px;margin:14px 0 0}
  .page h1{font-size:40px;margin:0;flex:none}
  .page h2{font-size:27px}
@@ -123,17 +123,17 @@
  .tabs{gap:28px;min-width:0;margin:0;padding:0 28px 0 0;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),#0000)}.tabs button{height:54px;font-size:16px}
  .tools{height:54px;font-size:15px;flex:none}
  .shelf{margin-top:48px}.bar+.shelf{margin-top:28px}.shelf header{margin-bottom:10px}
- .row{grid-auto-columns:calc((100% - 60px)/4);gap:20px;margin:0;padding:0;scroll-padding:0}
+ .row{grid-auto-columns:calc((100% - 80px)/4.25);gap:20px;margin:0;padding:0;scroll-padding:0}
  .q{font-size:18px;margin-top:14px}.n{font-size:14px}.p{font-size:14px}.p b{font-size:16px}
  .card img{border-radius:18px}
  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px;margin-top:28px}.grid .card{margin-bottom:36px}.grid:has(> :nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr));gap:0 18px}
  .reads{gap:20px}.reads img{border-radius:18px}.reads span{font-size:15px}
  .picker{margin:28px 0 0;padding:30px 40px 36px;border-radius:24px}
  .asked{grid-template-columns:auto auto;justify-content:start;gap:12px 36px;margin:20px 0 28px}
- .picker .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
- .picker .card{grid-template-columns:128px 1fr;column-gap:18px}
+ .picker .three{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;gap:0 24px}
+ .picker .card{grid-row:1/-1;grid-template-columns:128px 1fr;grid-template-rows:subgrid;gap:0 18px}
  .again{max-width:360px}
- .three .q{font-size:18px}.picker .q{margin-top:0}
+ .three .q{font-size:18px}.picker .q{margin-top:0;align-self:start}
  .none{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,790px);column-gap:20px;align-content:start;margin-top:40px}.none .three{grid-row:1/4;grid-column:2;column-gap:20px}
  .sub{font-size:24px}.wide{display:inline}
  .none h2{margin:0}.none .primary{align-self:start;width:170px}
