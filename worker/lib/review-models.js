@@ -5,6 +5,7 @@
 
 import { mongoose } from "./db.js";
 import { scopedModel } from "./db-scope-connection.js";
+import { addOperatorMail } from "./operator-mail-schema.js";
 
 export const REVIEW_STATUSES = Object.freeze({
   PENDING: "pending",
@@ -112,6 +113,7 @@ const reviewSchema = new mongoose.Schema({
   displayedAt: { type: Date, default: Date.now },
 }, { timestamps: true, collection: "reviews" });
 
+addOperatorMail(reviewSchema);
 // 공개 목록(전체 / 상품별 / 평점순)
 reviewSchema.index({ status: 1, displayedAt: -1 });
 reviewSchema.index({ productId: 1, status: 1, displayedAt: -1 });
