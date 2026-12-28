@@ -4,7 +4,7 @@
 // 결과: public/images/explore/cards/<카드 id>-{320,640}.webp, public/images/explore/worries/<고민 id>-{168,240}.webp
 //
 // 고르는 기준: 한눈에 서비스가 보이게 캐릭터 한 명과 그 서비스의 사물이 함께 있는 그림. 담당 마스터가 있으면 그 얼굴만.
-// 표의 값: [원본(public/ 아래, .webp 생략), 왼쪽/너비, 위/높이, 한 변/높이, 투명 원본의 바탕색]
+// 표의 값: [원본(public/ 아래, .webp 생략), 왼쪽/너비, 위/높이, 한 변/높이, 투명 원본의 바탕색, 밝기(어두운 원본만)]
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -21,6 +21,8 @@ const scene = 'images/today/scenes/';
 const quiz = 'images/psychotest/bmovie-v1/';
 const cat = 'assets/yeongnyangi/';
 const extra = 'fuctionassets/';
+const episode = 'images/master-episodes/';
+const poster = 'images/posters/';
 
 export const CARD_ART = {
   'new-year-2027':[muted + 'new-year-2027-640', .25],
@@ -30,8 +32,8 @@ export const CARD_ART = {
   'love-pattern':[muted + 'love-pattern-640', .17],
   compatibility:[intro + 'tea-saju-compat', .22, .1, .85],
   'life-golden-map':[intro + 'life-book-ai', .25],
-  'year-caution':['images/consultation-webtoons/heukwol/03-720', 0, 0, .667],
-  'six-arts-fusion':['images/home/fusion-signature-masters-1200', .16],
+  'year-caution':['images/consultation-webtoons/heukwol/03-720', 0, 0, .667, undefined, 1.15],
+  'six-arts-fusion':['images/consultation-webtoons/fusion/08-720', .167],
   'neo-direct-strategy':[muted + 'neo-direct-strategy-640', .17],
   'baby-naming':['images/consultation-webtoons/covers/legacy-naming', .333],
   'fortune-chat':[intro + 'fortune-chat', .15],
@@ -39,14 +41,14 @@ export const CARD_ART = {
   'tarot-reunion':[intro + 'tarot-reunion', .02],
   'tarot-mindscan':[intro + 'tarot-mindscan', .09, .08, .8],
   'nakshatra-compat':[hero + 'nakshatra-compat-hero-v2', .13],
-  'destiny-compass':[intro + 'destiny-compass', .15],
+  'destiny-compass':[episode + 'life-book/04', .1, .15, .85],
   'saju-sibyl':[intro + 'saju-sibyl', .17],
-  'tarot-ijik':[intro + 'tarot-ijik', .13],
+  'tarot-ijik':[poster + 'tarot-ijik-1024', .1, 0, .65],
   'karma-destiny-ai':['images/consultation-editorial/karma', .2],
   'saju-guardian':[intro + 'saju-guardian', .08],
   'tarot-year-fortune':[intro + 'tarot-year-fortune', .17],
   'tarot-celestial-harmony':[intro + 'tarot-celestial-harmony', .15],
-  'nakshatra-muhurta':[intro + 'nakshatra-muhurta', .1],
+  'nakshatra-muhurta':[poster + 'nakshatra-muhurta-1024', .06, .02, .56],
   saju:[intro + 'saju', .16, .1, .9],
   tarot:[scene + 'chibi-tarot', .18],
   ziwei:[muted + 'ziwei-640', .17],
@@ -54,7 +56,7 @@ export const CARD_ART = {
   vedic:['images/consultation-editorial/vedic', .17, .1, .85],
   astrology:[muted + 'astrology-640', .13],
   'human-design':[intro + 'human-design', .1],
-  nakshatra:[hero + 'nakshatra-hero-v2', .2],
+  nakshatra:['images/sukuyo/sukuyo-moonlight-radar-v1', .26, .02, .95, undefined, 1.25],
   maya:[intro + 'maya', .25],
   'daily-fortune':[muted + 'daily-fortune-320', .14],
   'palm-reading':[muted + 'palm-reading-640', .17],
@@ -66,11 +68,11 @@ export const CARD_ART = {
   'animal-destiny':[intro + 'animal-destiny', .1],
   'career-style':[muted + 'career-style-320', .16],
   'kemet-oracle':[intro + 'kemet-oracle', .3],
-  'ifa-oracle':[hero + 'ifa-oracle-hero-v2', .15],
+  'ifa-oracle':[intro + 'ifa-oracle', .2],
   'juyuk-turtle':[intro + 'juyuk-turtle', .07],
-  'neville-meditation':[hero + 'neville-meditation-hero-v2', .27],
+  'neville-meditation':[hero + 'neville-meditation-hero-v2', .27, 0, 1, undefined, 1.2],
   'yoga-guru':[intro + 'yoga-guru', .2],
-  'tarot-numerology':[intro + 'tarot-numerology', .17],
+  'tarot-numerology':['images/today/yeoni-numerology', .3],
   'dream-psycho-analysis':[intro + 'dream-psycho-analysis', .17],
   'animal-totem':[intro + 'animal-totem', .18],
   'mbti-animal-compat':[intro + 'mbti-animal-compat', .15],
@@ -83,21 +85,21 @@ export const CARD_ART = {
   omikuji:[hero + 'omikuji-hero-v2', .02],
   'neo-consultation':[muted + 'neo-consultation-640', .15],
   'saju-fpti':[scene + 'chibi-saju', .17],
-  'luck-sync-diary':['images/home/yeoni-daily-journal-v1', .4375],
+  'luck-sync-diary':['images/home/yeoni-diary-garden-v1', .42, .05, .86],
   music:[hero + 'music-hero-v2', .1],
-  novel:[muted + 'novel-640', .17],
+  novel:[episode + 'tea/06'],
   // 삼재는 캐릭터가 나오는 그림이 없어, 전부터 있던 사물 포스터를 그대로 쓴다.
   samjae:['images/posters/samjae-1024'],
   'son-eomneun-nal':['images/moonlight-guide/card'],
   'tti-compat':[scene + 'chibi-animal', .1],
   hwatu:[intro + 'hwatu', .17],
-  'sikojen-povailu':[intro + 'sikojen-povailu', .1],
+  'sikojen-povailu':[intro + 'sikojen-povailu', .18, 0, .88],
   'fortune-fish':['assets/fortune-fish/fortune-fish-cover-v1', .15],
   'olympus-oracle':[hero + 'olympus-oracle-hero-v2', .28],
   'sukuyo-compatibility-ai':[intro + 'sukuyo-compatibility-ai', .25],
-  'destiny-meeting-place':[intro + 'destiny-meeting-place', .05],
+  'destiny-meeting-place':[episode + 'basic-sukuyo/07', .05, .25, .74],
   'destiny-bias':['images/destiny-bias/stage/hero-1536', .36, .05, .95],
-  'life-fortune-ai':[hero + 'life-fortune-report-hero-v2', .15],
+  'life-fortune-ai':[muted + 'life-golden-map-640', .15],
   'ziwei-ai':[intro + 'ziwei-ai', .25],
   'astrology-ai':[hero + 'astrology-ai-hero-v3-yun', .32],
   'vedic-ai':[intro + 'vedic-ai', .15],
@@ -106,29 +108,29 @@ export const CARD_ART = {
   'yeon-star-hug':[intro + 'yeon-star-hug', .17],
   'cosmic-soul-meditation':[hero + 'cosmic-soul-meditation-hero-v2', .17],
   'tarot-healing':[intro + 'tarot-healing', .17],
-  'tarot-self-esteem':[intro + 'tarot-self-esteem', .2],
-  flower:[hero + 'destiny-flower-hero-v2', .2],
+  'tarot-self-esteem':[episode + 'basic-tarot/05'],
+  flower:['images/consultation/destiny-flower-editorial-v1-960', .33],
   'blood-type':[extra + '혈액형', .08, .385, .345],
   'tarot-prompt-maker':[intro + 'yeongnyangi-tarot', .2],
-  'prompt-hub':[cat + 'scenes/work', .2, .2, .7],
+  'prompt-hub':[intro + 'yeongnyangi-question-v2-960', .23],
   'pet-saju':[intro + 'pet-saju', .15],
-  'four-cut':['images/moonlight-guide/records'],
+  'four-cut':[episode + 'yeoni-beauty/06'],
   'destiny-anatomy':['images/destiny-anatomy/moonlit-brain-v1-768', 0, 0, 1, '#ece4f2'],
-  'teto-egen':[scene + 'chibi-companions'],
+  'teto-egen':[quiz + 'chihuahua-960', .17],
   dopamine:[quiz + 'dopamine-960', .25],
   't-test':[quiz + 'ttest-960', .2],
   'ai-prompt-card':[scene + 'chibi-tarot-rise', .1],
   'saju-lotto':[scene + 'chibi-number-steady', .15],
-  'skill-tree':[hero + 'life-skill-tree-hero-v2', .22],
+  'skill-tree':[hero + 'life-skill-tree-hero-v2', .22, 0, 1, undefined, 1.25],
   'season-rhythm':[extra + 'saju-season-rhythm', .4],
-  'neo-education':['images/neo-education/card-640', 0, 0, .8],
-  'yeoni-beauty':['images/yeoni-beauty/moonlit-beauty-yeoni-v1-720', .33],
-  'hwatu-life':[extra + 'tazza', .22],
-  'moonlit-lotus':['assets/moonlit-lotus/entry-v1/yeoni-768', .17],
-  'mini-games':['assets/destiny-poker/card-salon-v1', .25, .1, .85],
+  'neo-education':[episode + 'new-year/04'],
+  'yeoni-beauty':['images/yeoni-beauty/story-4'],
+  'hwatu-life':['sudda/hwatu/1_1', 0, 0, .667],
+  'moonlit-lotus':['assets/moonlit-lotus/entry-v2/yeoni-768', .07],
+  'mini-games':['assets/destiny-poker/card-salon-v1', .335, .4, .54],
   recipes:['images/five-elements/recipe-entry-2d', .17],
   'entry-webtoon':['images/home/illustrated/moonlit-webtoon-shelf-640', .17],
-  'yeoni-one-question':[intro + 'yeoni-one-question-640', .333],
+  'yeoni-one-question':['images/moonlight-guide/2', .14, .02, .86],
   // 카드가 아니라 화면 아래 읽을거리 선반의 '길잡이' 그림.
   guides:[scene + 'chibi-welcome', .333],
 };
@@ -138,10 +140,10 @@ export const WORRY_ART = {
   heart:[muted + 'love-now-640', .27, .1, .9],
   reunion:[muted + 'karma-destiny-ai-640', .17],
   compat:[muted + 'compatibility-640', .2, .05, .95],
-  money:[cat + 'original/recommend-wealth', .1],
+  money:['assets/talismans/widget/wish-yeoni-wealth', .06, .206, .655],
   career:[muted + 'career-style-320', .15],
   year:[muted + 'new-year-2027-640', .25],
-  self:[muted + 'physiognomy-640', .17],
+  self:['images/fortune-chat/question/topic-self-320'],
   date:[muted + 'nakshatra-muhurta-320', .17],
 };
 
@@ -150,14 +152,14 @@ export const SETS = [
   { dir:'worries', art:WORRY_ART, widths:[168, 240], quality:[70, 60] },
 ];
 
-async function build([source, x = 0, y = 0, size = 1, background = '#e9dfd3'], out, widths, quality) {
+async function build([source, x = 0, y = 0, size = 1, background = '#e9dfd3', brightness = 1], out, widths, quality) {
   const image = sharp(join(pub, source + '.webp'));
   const { width, height, hasAlpha } = await image.metadata();
   const side = Math.round(Math.min(height * size, width));
   const square = image.extract({
     left:Math.min(Math.round(width * x), width - side), top:Math.min(Math.round(height * y), height - side), width:side, height:side,
   });
-  const base = await (hasAlpha ? square.flatten({ background }) : square).modulate({ saturation:SATURATION }).png().toBuffer();
+  const base = await (hasAlpha ? square.flatten({ background }) : square).modulate({ saturation:SATURATION, brightness }).png().toBuffer();
   // 잘라 낸 크기보다 키우지 않는다.
   for (const [index, target] of widths.entries()) {
     await sharp(base).resize({ width:target, withoutEnlargement:true })
