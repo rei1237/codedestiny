@@ -61,6 +61,14 @@ test('하단 메뉴 4칸은 루트·보관함·영냥이·정적 셸에서 같�
   assert.match(read('app/components/ShellHomeHardNavGuard.tsx'), /anchor\.closest\("\[data-explore-nav\]"\)/);
 });
 
+test('현재 칸 강조는 한국어와 외국어 주소에서 같다', () => {
+  const { resolveActiveTabKey } = loadTsModule('app/_lib/mobile-tabs.ts');
+  for (const prefix of ['', '/en', '/ja', '/zh', '/zh-tw']) {
+    assert.equal(resolveActiveTabKey(prefix + '/ggulggul/services/'), 'explore', prefix);
+    assert.equal(resolveActiveTabKey(prefix + '/'), 'home', prefix);
+  }
+});
+
 test('언어 주소에서는 홈·둘러보기만 그 언어로 가고 나머지 목적지는 같다', () => {
   const hrefs = options => entries(JSDOM.fragment(renderToStaticMarkup(createElement(load(options).default)))).map(entry => entry[2]);
   for (const [path, locale, segment] of [['/en/saju/', 'en', 'en'], ['/zh/', 'zh-CN', 'zh'], ['/zh-tw/tarot/', 'zh-TW', 'zh-tw']]) {
