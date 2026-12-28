@@ -17,7 +17,12 @@ const aggregate = jest.fn(async (pipeline) => {
 let authenticated = true;
 const usage = jest.fn(async () => ({ featureKey: "tarot-year-fortune", sources: ["payment"] }));
 let handleReviewRoutes;
-const notifyOperators = jest.fn(async () => ({ ok: true, results: [] }));
+const createReviewMail = jest.fn((summary, kind) => ({
+  ...summary, kind, eventId: "event-" + createReviewMail.mock.calls.length,
+}));
+const scheduleOperatorMail = jest.fn(async () => {});
+const findOneAndUpdate = jest.fn();
+const findOne = jest.fn(() => ({ lean: findExisting, select: () => ({ lean: findExisting }) }));
 beforeAll(async () => {
   await jest.unstable_mockModule("../../worker/lib/db.js", () => ({
     connectDb: async () => {}, withMongoRetry: async (_env, operation) => operation(),
@@ -31,13 +36,13 @@ beforeAll(async () => {
   }));
   await jest.unstable_mockModule("../../worker/lib/review-models.js", () => ({
     PUBLIC_REVIEW_STATUS: "approved", REVIEW_BODY_MAX_LENGTH: 1000, REVIEW_BODY_MIN_LENGTH: 20, REVIEW_TITLE_MAX_LENGTH: 60,
-    Review: { create, aggregate, findOne: () => ({ select: () => ({ lean: findExisting }) }) },
+    Review: { create, aggregate, findOne, findOneAndUpdate },
   }));
   await jest.unstable_mockModule("../../worker/lib/review-eligibility.js", () => ({
     findUsedReviewProduct: usage, listReviewableProducts: async () => [],
     resolveUsageVerification: () => ({ isVerifiedPurchase: true, usageSource: "purchase" }),
   }));
-  await jest.unstable_mockModule("../../worker/lib/feedback-notify.js", () => ({ notifyOperators }));
+  await jest.unstable_mockModule("../../worker/lib/operator-mail.js", () => ({ createReviewMail, scheduleOperatorMail }));
   ({ handleReviewRoutes } = await import("../../worker/routes/reviews.js"));
 });
 beforeEach(() => {
@@ -75,6 +80,7 @@ test('lost response retries are idempotent and changed payloads conflict', async
   const response = await handleReviewRoutes(socialRequest(), {});
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ idempotent: true });
+  expect(scheduleOperatorMail).not.toHaveBeenCalled();
   create.mockRejectedValueOnce(Object.assign(new Error('duplicate'), { code: 11000 }));
   expect((await handleReviewRoutes(socialRequest({ body: '새로운 내용으로 다시 제출하는 별도의 후기입니다.' }), {})).status).toBe(409);
 });
@@ -122,30 +128,68 @@ test("공개 상품 API의 보상 조건은 기존 승인 보상 상수에서 �
   expect((await response.json()).rewardPolicy).toEqual({ amount: 100, valueKRW: 1000, social: { amount: 3000, valueKRW: 30000 }, currency: "moonstone", trigger: "approved" });
 });
 
-describe("승인 대기 후기 운영자 알림 (2026-12-22)", () => {
-  test("접수되면 한 번 알리고 본문·이름은 싣지 않는다", async () => {
-    const response = await handleReviewRoutes(request(), { PUBLIC_SITE_URL: "https://site.example" });
+describe("후기 운영자 메일", () => {
+  const id = "507f1f77bcf86cd799439099";
+  const initial = {
+    _id: id, productId: "tarot", productName: "이전 표시명", rating: 4,
+    status: "pending", body: "기존 후기", quickTags: [], publicConsent: false,
+  };
+  const patch = (fields) => new Request("https://mock.local/api/reviews/" + id, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields),
+  });
+  test("접수와 함께 서버 상품명·별점·상태만 저장하고 같은 이벤트를 예약한다", async () => {
+    const env = {}, ctx = { waitUntil: jest.fn() };
+    const response = await handleReviewRoutes(socialRequest({ productName: "입력값" }), env, ctx);
     expect(response.status).toBe(201);
-    expect(notifyOperators).toHaveBeenCalledTimes(1);
-    const [, notice] = notifyOperators.mock.calls[0];
-    expect(notice.subject).toMatch(/^\[후기\] 승인 대기 · .+ ★4$/);
-    expect(notice.idempotencyKey).toBe("review-new:507f1f77bcf86cd799439099");
-    expect(notice.text).toContain("https://site.example/admin/reviews/");
-    expect(notice.text).not.toContain("카드 설명이 구체적이라");
-    expect(notice.text).not.toContain("mock");
+    const [saved] = create.mock.calls[0];
+    expect(saved.productName).not.toBe("입력값");
+    expect(createReviewMail).toHaveBeenCalledWith({ productName: saved.productName, rating: 1, status: "pending" }, "new");
+    expect(saved.operatorMail).toEqual([createReviewMail.mock.results[0].value]);
+    expect(scheduleOperatorMail).toHaveBeenCalledTimes(1);
+    expect(scheduleOperatorMail).toHaveBeenCalledWith(env, ctx, "review", id, saved.operatorMail[0].eventId);
+    expect(await response.json()).not.toHaveProperty("operatorMail");
   });
-  test("알림이 실패해도 접수는 201 로 끝난다", async () => {
-    notifyOperators.mockRejectedValueOnce(new Error("resend down"));
-    const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-    expect((await handleReviewRoutes(request(), {})).status).toBe(201);
-    expect(create).toHaveBeenCalledTimes(1);
-    spy.mockRestore();
+  test.each([
+    ["pending", { rating: 3 }, 3],
+    ["pending", { body: "수정한 후기" }, 4],
+    ["pending", { quickTags: ["기대와 달랐어요"] }, 4],
+    ["approved", { publicConsent: true }, 4],
+  ])("%s 상태에서 %j 변경 시 별도 이벤트로 저장한다", async (status, fields, rating) => {
+    findExisting.mockResolvedValueOnce({ ...initial, status });
+    findOneAndUpdate.mockImplementationOnce((_, change) => ({ lean: async () => ({ ...initial, ...change.$set }) }));
+    const response = await handleReviewRoutes(patch(fields), {});
+    expect(response.status).toBe(200);
+    expect(createReviewMail).toHaveBeenCalledWith({ productName: expect.any(String), rating, status: "pending" }, "edit");
+    const mail = createReviewMail.mock.results[0].value;
+    expect(mail.productName).not.toBe(initial.productName);
+    expect(findOneAndUpdate.mock.calls[0][1].$push).toEqual({ operatorMail: mail });
+    expect(scheduleOperatorMail).toHaveBeenCalledWith({}, undefined, "review", id, mail.eventId);
   });
-  test("ctx 가 있으면 응답 뒤로 미룬다", async () => {
-    const waitUntil = jest.fn();
-    expect((await handleReviewRoutes(request(), {}, { waitUntil })).status).toBe(201);
-    expect(waitUntil).toHaveBeenCalledTimes(1);
-    await waitUntil.mock.calls[0][0];
-    expect(notifyOperators).toHaveBeenCalledTimes(1);
+  test("같은 내용을 저장해도 알림을 추가하지 않는다", async () => {
+    findExisting.mockResolvedValueOnce(initial);
+    findOneAndUpdate.mockReturnValueOnce({ lean: async () => initial });
+    expect((await handleReviewRoutes(patch({ rating: 4, body: initial.body, quickTags: [] }), {})).status).toBe(200);
+    expect(findOneAndUpdate.mock.calls[0][1]).not.toHaveProperty("$push");
+    expect(createReviewMail).not.toHaveBeenCalled();
+    expect(scheduleOperatorMail).not.toHaveBeenCalled();
+  });
+  test.each([true, false])("중복 수정은 저장을 반복하지 않고 이 요청이 저장한 이벤트만 예약한다 (같은 요청 %s)", async (sameRequest) => {
+    findExisting.mockResolvedValueOnce(initial);
+    findOneAndUpdate.mockImplementationOnce((filter, change) => {
+      const { eventId } = change.$push.operatorMail;
+      expect(filter).toMatchObject({ rating: 4, status: "pending", "operatorMail.eventId": { $ne: eventId } });
+      findExisting.mockResolvedValueOnce({ ...initial, rating: 5, operatorMail: [{ eventId: sameRequest ? eventId : "other" }] });
+      return { lean: async () => null };
+    });
+    expect((await handleReviewRoutes(patch({ rating: 5 }), {})).status).toBe(200);
+    expect(findOne.mock.calls[1][0]).toMatchObject({ _id: id, rating: 5 });
+    expect(findOneAndUpdate).toHaveBeenCalledTimes(1);
+    expect(scheduleOperatorMail).toHaveBeenCalledTimes(sameRequest ? 1 : 0);
+  });
+  test("다른 수정과 충돌하면 덮어쓰거나 알리지 않는다", async () => {
+    findExisting.mockResolvedValueOnce(initial);
+    findOneAndUpdate.mockReturnValueOnce({ lean: async () => null });
+    expect((await handleReviewRoutes(patch({ rating: 5 }), {})).status).toBe(409);
+    expect(scheduleOperatorMail).not.toHaveBeenCalled();
   });
 });
