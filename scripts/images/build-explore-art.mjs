@@ -59,7 +59,7 @@ export const CARD_ART = {
   'human-design':[intro + 'human-design', .1],
   nakshatra:['images/sukuyo/sukuyo-moonlight-radar-v1', .26, .02, .95, undefined, 1.25],
   maya:[intro + 'maya', .25],
-  'daily-fortune':[lotus + 'cut-14-1024', .22],
+  'daily-fortune':['images/service-introductions/daily-fortune', 0.10, 0, 1],
   'palm-reading':[muted + 'palm-reading-640', .17],
   physiognomy:[muted + 'physiognomy-640', .17],
   dream:[scene + 'chibi-tarot-pause', .15],
