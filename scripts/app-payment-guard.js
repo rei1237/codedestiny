@@ -379,8 +379,8 @@
     { pattern: /^\/premium-unlock(\/|\?|#|$)/, redirect: "/app/store/" },
     // 날짜별 운세 보관함은 웹 SEO 전용이다(build-mobile-app.mjs REMOVED_ROUTE_DIRS). 앱에서는 링크째 걷어낸다.
     { pattern: /^\/fortune\/date(\/|\?|#|$)/ },
-    // 컨셉 상담은 웹에서만 판다. 목록은 lib/concept-consult/flags.mjs CONCEPT_LIVE_PRODUCT_IDS 와 같아야 한다(테스트가 지킨다).
-    { pattern: /^\/consultations\/(?:money-bowl|nine-charm|reunion-reading|marriage-secret)(\/|\?|#|$)/ },
+    // 컨셉 상담은 웹에서만 판다. 목록은 lib/concept-consult/flags.mjs PUBLIC_CONCEPT_IDS 와 같아야 한다(테스트가 지킨다).
+    { pattern: /^\/consultations\/(?:feng-shui|money-bowl|nine-charm|reunion-reading|marriage-secret)(\/|\?|#|$)/ },
   ];
 
   function toPath(href) {

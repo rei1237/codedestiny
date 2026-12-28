@@ -182,17 +182,17 @@ test('the date archive leaves the app and the guard strips links that would poin
 
 test('web-only concept consultations leave the app and the guard strips every link to them', async t => {
   const { removeAppForbiddenRoutes } = await import('../../scripts/build-mobile-app.mjs');
-  const { CONCEPT_LIVE_PRODUCT_IDS } = await import('../../lib/concept-consult/flags.mjs');
+  const { PUBLIC_CONCEPT_IDS } = await import('../../lib/concept-consult/flags.mjs');
   const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'cd-concept-'));
   t.after(() => fs.rm(dist, { recursive: true, force: true }));
   const kept = ['consultations/story/index.html', 'records/view/index.html'];
-  for (const rel of [...CONCEPT_LIVE_PRODUCT_IDS.map(id => `consultations/${id}/index.html`), ...kept]) { await fs.mkdir(path.dirname(path.join(dist, rel)), { recursive: true }); await fs.writeFile(path.join(dist, rel), rel); }
+  for (const rel of [...PUBLIC_CONCEPT_IDS.map(id => `consultations/${id}/index.html`), ...kept]) { await fs.mkdir(path.dirname(path.join(dist, rel)), { recursive: true }); await fs.writeFile(path.join(dist, rel), rel); }
   await removeAppForbiddenRoutes(dist);
-  for (const id of CONCEPT_LIVE_PRODUCT_IDS) await assert.rejects(fs.access(path.join(dist, 'consultations', id)));
+  for (const id of PUBLIC_CONCEPT_IDS) await assert.rejects(fs.access(path.join(dist, 'consultations', id)));
   for (const rel of kept) await fs.access(path.join(dist, rel));
   const { JSDOM } = require('jsdom');
   const guard = await fs.readFile(path.join(__dirname, '../../scripts/app-payment-guard.js'), 'utf8');
-  const links = CONCEPT_LIVE_PRODUCT_IDS.map(id => `<a class="concept" href="/consultations/${id}/">${id}</a>`).join('');
+  const links = PUBLIC_CONCEPT_IDS.map(id => `<a class="concept" href="/consultations/${id}/">${id}</a>`).join('');
   const dom = new JSDOM(`<!doctype html><body>${links}<a id="story" href="/consultations/story/">story</a><a id="saved" href="/records/view/?source=x">saved</a></body>`, { url: 'https://localhost/records/index.html', runScripts: 'outside-only' });
   t.after(() => dom.window.close());
   dom.window.eval(guard);

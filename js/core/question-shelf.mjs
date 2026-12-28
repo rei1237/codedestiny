@@ -7,6 +7,26 @@ const CACHE_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 3000;
 const MIN_CARDS = 4;
 
+// 두 검색창이 진열대에서 확인한 상품·금액을 함께 쓴다. 닫힌 상품은 템플릿 안에만 남는다.
+function searchItems(cards) {
+  const card = cards.find((node) => node.dataset.qsId === 'feng-shui');
+  if (!card) return [];
+  const price = card.querySelector('[data-catalog-won]');
+  const keywords = ['윤달', '네오', '사주', '오행', '자미두수', '풍수지리', '집 꾸미기', '이사', '현관', '가구 배치', '침대 방향', '색상', '반려동물'];
+  return [{
+    id: card.dataset.qsId,
+    name: card.querySelector('.cd-qshelf__name').textContent,
+    desc: card.querySelector('.cd-qshelf__question').textContent,
+    href: card.querySelector('a').getAttribute('href'),
+    image: card.dataset.qsSearchImage,
+    imageAlt: card.querySelector('img').alt,
+    featureKey: price.dataset.cdPlayFeature,
+    price: Number(price.dataset.catalogWon).toLocaleString('ko-KR') + '원',
+    purposes: ['family', 'life'], methods: ['saju', 'ziwei'],
+    cardKeywords: keywords, keys: keywords.join(' '),
+  }];
+}
+
 export function mountQuestionShelf(section, view = globalThis.window) {
   const list = section?.querySelector('[data-qs-list]');
   if (!list || section.dataset.qsReady) return Promise.resolve();
@@ -37,6 +57,7 @@ export function mountQuestionShelf(section, view = globalThis.window) {
     for (const card of cards) card.querySelector('a').setAttribute('href', `/consultations/${card.dataset.qsId}/`);
     for (const card of existing) if (cards.length < MIN_CARDS) cards.push(card);
     list.replaceChildren(...cards);
+    section.cdQuestionSearchItems = searchItems(cards);
     if (chips.length) {
       const concerns = new Set(cards.map((card) => card.dataset.qsConcern));
       for (const chip of chips) chip.hidden = chip.dataset.qsFilter !== 'all' && !concerns.has(chip.dataset.qsFilter);

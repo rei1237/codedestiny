@@ -1,4 +1,4 @@
-// 컨셉 상담 자미두수 근거 — 부부궁·재백궁(기본), 교우궁·천이궁(사람 묶음)과 그 궁의 별. 엔진을 고치지 않고 기존 어댑터가 준 명반을 읽기만 한다.
+// 컨셉 상담 자미두수 근거 — 부부궁·재백궁(기본), 교우궁·천이궁(사람), 전택궁·복덕궁(집)과 그 궁의 별.
 // 정의서: docs/plans/concept-consult/03-products/money-bowl.md 2절, marriage-secret.md 2절, noble-and-foe.md 2절.
 // 명반은 태어난 시간이 있어야 선다. 시간을 모르면 근거를 내지 않고 unknown 에 birthTime 만 적는다(짐작으로 채우지 않는다).
 // 🔴 주성이 없는 궁은 "빈 궁"이라고만 적고 맞은편 궁의 주성을 사실로 붙인다. 어떻게 풀지는 여기서 정하지 않는다.
@@ -17,6 +17,12 @@ export const ZIWEI_PEOPLE_TARGETS = Object.freeze([
   { palace: "노복궁", title: "교우궁", key: "friends", palaceId: "ziweiFriendsPalace", starsId: "ziweiFriendsStars", about: "친구와 동료를 보는 자리" },
   { palace: "천이궁", key: "travel", palaceId: "ziweiTravelPalace", starsId: "ziweiTravelStars", about: "집 밖에서의 활동과 만나는 사람을 보는 자리" },
 ]);
+
+export const ZIWEI_HOME_TARGETS = Object.freeze([
+  { palace: "전택궁", key: "home", palaceId: "ziweiHomePalace", starsId: "ziweiHomeStars", about: "집과 생활의 기반을 살피는 자리" },
+  { palace: "복덕궁", key: "rest", palaceId: "ziweiRestPalace", starsId: "ziweiRestStars", about: "어떻게 쉬어야 마음이 편안해지는지 살피는 자리" },
+]);
+export const CONCEPT_ZIWEI_HOME_FIELDS = Object.freeze(ZIWEI_HOME_TARGETS.flatMap(({ palaceId, starsId }) => [palaceId, starsId]));
 
 const list = (value) => (Array.isArray(value) ? value.map((item) => String(item || "").trim()).filter(Boolean) : []);
 

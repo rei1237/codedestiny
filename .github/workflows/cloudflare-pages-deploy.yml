@@ -480,7 +480,7 @@ jobs:
       NEXT_PUBLIC_API_BASE_URL: ${{ vars.CD_STAGING_ORIGIN || 'https://staging.code-destiny.com' }}
       NEXT_PUBLIC_EDITION_WORKSHOP: staging
       # 컨셉 상담 화면 스위치(lib/concept-consult/flags.mjs). 스테이징 빌드에는 아직 열지 않은 상품 화면도 생긴다.
-      # release 잡에는 넣지 않는다 — 운영은 같은 파일의 CONCEPT_LIVE_PRODUCT_IDS 만 보여 준다.
+      # release 잡에는 넣지 않는다 — 운영은 같은 파일의 PUBLIC_CONCEPT_IDS 만 보여 준다.
       NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS: staging
       # 🔴 NEXT_PUBLIC_SITE_URL 을 스테이징으로 세우지 말 것. 이 값은 SEO 메타 전용이고
       #    (lib/seo.v2.ts SEO_V2_SITE.siteUrl -> canonical·sitemap·robots host), 세우는 순간

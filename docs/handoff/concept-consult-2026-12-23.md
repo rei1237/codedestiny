@@ -1,7 +1,7 @@
 ---
 status: in-progress
 updated: 2026-12-28
-next: 기존 4종 판매 열기 커밋을 운영에 1회 배포하고 /api/concept-consult/status 의 open 이 4종인지 확인. 사용자 결정 대기 — 신규 4종 판매, 스테이징 테스트 결제 완주 확인, 2회차 실제 생성, 규칙 표 4개 명리 검수
+next: 기존 4종 판매 열기 커밋을 운영에 1회 배포하고 /api/concept-consult/status 의 open 이 5종(풍수 인테리어 + 기존 4종)인지 확인. 사용자 결정 대기 — 신규 4종 판매, 스테이징 테스트 결제 완주 확인, 2회차 실제 생성, 규칙 표 4개 명리 검수
 ---
 
 # 신규 컨셉 상담 · UI/UX 통합 개편
@@ -14,7 +14,7 @@ next: 기존 4종 판매 열기 커밋을 운영에 1회 배포하고 /api/conce
 
 ## 질문형 8종 (2026-12-27)
 
-가격은 8종 모두 5,000원(50코인). 2026-12-28 사용자 지시로 기존 4종(돈그릇·홀림 사주·재회 판독·결혼 비책)만 웹에서 판다. 신규 4종과 열두 신의 신탁은 닫혀 있다.
+가격은 8종 모두 5,000원(50코인). 2026-12-28 사용자 지시로 기존 4종(돈그릇·홀림 사주·재회 판독·결혼 비책)을 웹에서 판다. 따로 승인된 풍수 인테리어(20,000원)도 같은 목록으로 판다. 신규 4종과 열두 신의 신탁은 닫혀 있다.
 
 | 상품 | id | 장 | 마스터 | 판정 규칙 |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ next: 기존 4종 판매 열기 커밋을 운영에 1회 배포하고 /api/conce
 | 귀인과 악연 | `noble-and-foe` | 7 | 윤달 | `nobleType`·`nobleWindows` — [정의서](../plans/concept-consult/03-products/noble-and-foe.md) |
 | 권태기 판독 | `slump-reading` | 9 | 연이 | `slumpVerdict` — [정의서](../plans/concept-consult/03-products/slump-reading.md) |
 
-- **상품별로 여는 법**: 두 목록을 함께 고친다. 서버는 `worker/wrangler.toml` 의 `CONCEPT_CONSULT_V1`(가격 키를 쉼표로 적는다. `1`·`true`·`on` 은 전체라서 운영에 쓰지 않는다), 화면은 `lib/concept-consult/flags.mjs` 의 `CONCEPT_LIVE_PRODUCT_IDS` 다. 두 목록이 다르면 `__tests__/ui/concept-product-page.test.mjs` 가 막는다. 스테이징 빌드는 `NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging` 으로 9종 화면을 모두 만든다.
+- **상품별로 여는 법**: 두 목록을 함께 고친다. 서버는 `worker/wrangler.toml` 의 `CONCEPT_CONSULT_V1`(가격 키를 쉼표로 적는다. `1`·`true`·`on` 은 전체라서 운영에 쓰지 않는다), 화면은 `lib/concept-consult/flags.mjs` 의 `PUBLIC_CONCEPT_IDS` 다. 화면 없이 팔면 `__tests__/ui/concept-product-page.test.mjs` 가, 승인 목록에 없는 상품을 팔면 `scripts/verify-worker-config-parity.mjs` 가 막는다. 스테이징 빌드는 `NEXT_PUBLIC_CONCEPT_CONSULT_SCREENS=staging` 으로 10종 화면을 모두 만든다.
 - **검색 노출**: `/consultations/*` 는 색인 원장(`lib/seo/index-policy.mjs`)·`_headers`·페이지 메타 세 곳이 함께 noindex 다. 그래서 파는 상품도 사이트맵에 넣지 않는다. 검색에 올리려면 세 곳을 함께 여는 별도 결정이 필요하다.
 - **앱**: 앱 판매는 승인되지 않았다. `scripts/build-mobile-app.mjs` 가 파는 상품의 화면을 앱에서 빼고 `scripts/app-payment-guard.js` 가 링크를 지운다. 산 결과는 앱에서도 `/records/view/` 로 읽는다.
 - **진열대**: `/` 4장, `/ggulggul/` 8장. 원본은 `lib/catalog/question-shelf.mjs`, 마크업은 `render-question-shelf.mjs`, 동작은 `js/core/question-shelf.mjs`. `GET /api/concept-consult/status` 가 연 상품만 보이고, 닫혔거나 응답이 없거나 상품 화면이 없는 배포면 기존 상담 4장이 보인다.

@@ -204,12 +204,28 @@ export function loveCounselPracticeRows(sevenDayGuide, locale = 'ko') {
   }), [], { min: 0, max: 7 });
 }
 
+// 본문에 도움 말이 없을 때 넣는 처방. 연애 상담이라 일·일정 처방 대신 연락·만남·마음 돌보기로 말한다(2026-12-28 실호출 검수).
+export const LOVE_HELP_FALLBACKS = Object.freeze([
+  '답장을 기다리는 동안 휴대폰을 내려놓고 내 일 하나를 먼저 끝내면',
+  '서운한 말은 하룻밤 묵힌 뒤 아침에 한 번 더 읽고 보내면',
+  '궁금한 것은 짐작으로 채우지 말고 한 문장으로 직접 물어보면',
+  '만나기 전에 오늘 꼭 전할 말 하나만 정해 두면',
+  '마음이 크게 흔들린 순간을 그날 밤 한 줄로 적어 두면',
+  '다음 연락은 내가 편한 시간을 먼저 정해 두고 보내면',
+]);
+// 맺음말 장은 약점을 짚는 장이 아니라서 처방을 덧붙이지 않는다.
+const LOVE_CLOSING_TITLE = /마지막 상담사의 한마디/u;
+/** 부의 본문이 실제로 쓴 말끝. 모델이 합니다체로 쓴 부에 해요체 이음말이 섞이지 않게 한다. */
+const loveGroupRegister = (sections) => {
+  const text = sections.map((section) => String(section?.body || '')).join('\n');
+  return (text.match(/니다[.!?]/gu) || []).length > (text.match(/요[.!?]/gu) || []).length ? 'hapnida' : 'haeyo';
+};
 /** 생성한 부를 다듬는다. 장 제목과 필드 모양은 그대로 두고, 비게 되는 장은 원문을 남긴다. */
 export function finishLoveCounselGroup(group, row, { helps = [], groups = [] } = {}) {
   if (!row?.ok || !group?.counsel) return row;
   const no = Math.max(0, groups.findIndex((item) => item.key === group.key));
-  const finisher = createSignatureFinisher({ register: 'haeyo', helps, no });
-  const sections = row.sections.map((section, index) => ({ ...section, body: finisher.body(section.body, { chapterNo: no * 7 + index }) || section.body }));
+  const finisher = createSignatureFinisher({ register: loveGroupRegister(row.sections), helps, no, fallbacks: LOVE_HELP_FALLBACKS });
+  const sections = row.sections.map((section, index) => ({ ...section, body: finisher.body(section.body, { chapterNo: no * 7 + index, withHelp: !LOVE_CLOSING_TITLE.test(section.title || '') }) || section.body }));
   const extras = { ...row.extras };
   for (const key of ['strategy', 'summaryTitle', 'oneLineDiagnosis', 'relationshipTemperature']) if (typeof extras[key] === 'string') extras[key] = finisher.line(extras[key]);
   for (const key of ['finalMessage', 'finalLine']) if (typeof extras[key] === 'string') extras[key] = finisher.body(extras[key], { withHelp: false }) || extras[key];

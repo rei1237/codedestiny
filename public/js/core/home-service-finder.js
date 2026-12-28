@@ -40,6 +40,7 @@
   var REGION_BY_METHOD = { tarot: "tea", saju: "strategy", ziwei: "stars", sukuyo: "moon", astrology: "sky", vedic: "sky" };
   var REGION_BY_COLLECTION = { tarotCollection: "tea", cosmicCollection: "sky" };
   var REGION_BY_ID = {
+    "feng-shui": ["sky", "strategy"],
     "master-love-codex": ["book"], "fortune-tea-house": ["tea"], "fortune-chat": ["tea", "strategy"],
     "love-secret-ai": ["tea", "moon"], "life-book-ai": ["sky"], "palm-reading": ["tea"],
     "fusion-fortune": ["strategy", "tea", "moon", "sky", "stars"],
@@ -49,6 +50,7 @@
   var MASTER_NAMES = { yeoni: "연이", neo: "네오", musung: "무성", hanbi: "서한비", yun: "윤달", master: "마스터" };
   // 확인된 상품·프로필만 이름표를 표시한다. 체계나 지역만으로 담당자를 추정하지 않는다.
   var SERVICE_MASTERS = {
+    "feng-shui": ["yun", "neo"],
     "master-love-codex": ["master"], "fortune-tea-house": ["yeoni"], "fortune-chat": ["yeoni", "neo"],
     "love-secret-ai": ["yeoni", "hanbi"], "neo-operation-room": ["neo"], "new-year-ai": ["neo"],
     "life-book-ai": ["yun"], "palm-reading": ["yeoni"], ziwei: ["musung"], sukuyo: ["hanbi"],
@@ -594,7 +596,9 @@
         else if (alias.indexOf("?") === -1) registerKeys(known, "", "", alias, "");
       });
     });
-    catalogue = CURATED.concat(scrapeTiles(known));
+    var shelf = document.querySelector('[data-question-shelf="garden"]');
+    var questions = shelf && shelf.cdQuestionSearchItems || [];
+    catalogue = CURATED.concat(questions.map(currentCard), scrapeTiles(known));
     return catalogue;
   }
 
@@ -700,7 +704,8 @@
        🔴 무료 항목에는 featureKey 를 싣지 않는다 — 시트가 카탈로그 가격을 찾아내면
           그 무료 기능을 '유료'로 프레이밍한다(index.html 의 _resolvePreviewData 주석). */
     if (item.priceFrom) node.setAttribute("data-price-from", "true");
-    if (item.featureKey === "heukwol-warning-consultation") return node;
+    // 이미 전용 상세 화면에서 결제 안내를 제공하므로 중간 상세 시트를 한 번 더 열지 않는다.
+    if (item.featureKey === "heukwol-warning-consultation" || item.id === "feng-shui") return node;
     if (item.paid) {
       if (item.featureKey) node.setAttribute("data-feature-key", item.featureKey);
       node.setAttribute("data-pvw-paid", "1");
@@ -2020,13 +2025,17 @@
       sourceObserver.observe(sourceRoot, { childList: true, subtree: true });
     }
     function invalidateCatalogue() { catalogue = null; featureImageIndex = null; cardCache = new Map(); }
-    document.addEventListener('cd:fortune-promo-ended', function () {
-      CURATED = REGISTRY.map(currentCard);
-      DEFAULT_PICKS = defaultPicks();
+    function refreshCatalogue() {
       invalidateCatalogue();
       document.querySelectorAll('[data-cd-finder-results]').forEach(function (result) {
         result.dispatchEvent(new CustomEvent('cd:finder-refresh', {bubbles:true}));
       });
+    }
+    document.addEventListener('cd:question-shelf', refreshCatalogue);
+    document.addEventListener('cd:fortune-promo-ended', function () {
+      CURATED = REGISTRY.map(currentCard);
+      DEFAULT_PICKS = defaultPicks();
+      refreshCatalogue();
     });
     document.addEventListener('cd:collection-toggle', invalidateCatalogue);
     window.addEventListener('cd:locale-ready', invalidateCatalogue);

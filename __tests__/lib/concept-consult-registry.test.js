@@ -13,7 +13,7 @@ import { createOrder } from '../../worker/payments/orders.js';
 import { buildAlternativePaymentRules } from '../../worker/lib/access-control.js';
 import { INTENT_PRODUCTS } from '../../worker/payments/consultation-products.js';
 
-// 컨셉 상담 등록소 — 상품 정의 검증은 fail-closed 다. 실제 상품은 1차 다섯 종(홀림 사주·돈그릇·결혼 비책·재회 판독·열두 신의 신탁)이다.
+// 컨셉 상담 등록소 — 상품 정의 검증은 fail-closed 다.
 const options = { evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS] }, rules: [] };
 const chapter = (index, patch = {}) => ({
   id: `c${index}`, titleKey: `concept.test.c${index}.title`, purpose: `${index}번째 장의 목적`, evidence: ['dayMaster', 'dayPillar'], ...patch,
@@ -55,8 +55,8 @@ test('등록소는 잘못된 정의와 겹치는 상품 id 에 던진다', () =>
   expect(() => buildConceptRegistry([product()], options)).not.toThrow();
 });
 
-test('등록 상품은 1차 다섯 종이고 플래그 기본값은 꺼짐이다', () => {
-  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle']);
+test('등록 상품은 가격 키와 대응하고 플래그 기본값은 꺼짐이다', () => {
+  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
   expect(getConceptProduct('nine-charm')).toMatchObject({ master: 'hanbi', brand: 'ggulggul', tier: 'basic' });
   expect(getConceptProduct('test-saju')).toBeFalsy();
   expect(isConceptSaleOpen({}, 'nine-charm')).toBe(false);
@@ -75,6 +75,7 @@ test('판매 플래그는 전체 또는 적힌 상품만 열고, 모르는 값�
   for (const value of ['1', 'true', ' ON ']) expect(sold(value)).toEqual(all);
   expect(sold('concept-money-bowl, concept-nine-charm')).toEqual(['nine-charm', 'money-bowl']);
   expect(sold('1,concept-money-bowl')).toEqual(['money-bowl']);
+  expect(sold('concept-feng-shui')).toEqual(['feng-shui']);
   for (const value of [undefined, '', '0', 'false', 'yes', 'money-bowl', 'concept-', 'concept-money', '*']) expect(sold(value)).toEqual([]);
 });
 
@@ -86,11 +87,22 @@ test('등록 상품마다 가격 행이 있고 금액은 상품 정의와 같다
     expect(isPerUsePaidFeatureKey(conceptFeatureKey(item.id))).toBe(true);
     expect(INTENT_PRODUCTS[conceptFeatureKey(item.id)]).toBe('conceptConsult');
   }
-  // 질문형 상담은 장 수와 무관하게 5,000원이다(2026-12-26 사용자 지시). 열두 신의 신탁만 단계 금액을 쓴다.
+  // 질문형 상담의 기존 단가와 별도로 신탁은 단계 금액, 풍수는 지정 상품 금액을 쓴다.
   expect(QUESTION_CONSULT_PRICE_KRW).toBe(5000);
+  const separatePrices = { 'egypt-oracle': CONCEPT_TIERS.basic.amountKRW, 'feng-shui': 20000 };
   for (const item of listConceptProducts()) {
-    expect(conceptPriceKRW(item)).toBe(item.id === 'egypt-oracle' ? CONCEPT_TIERS.basic.amountKRW : QUESTION_CONSULT_PRICE_KRW);
+    expect(conceptPriceKRW(item)).toBe(separatePrices[item.id] ?? QUESTION_CONSULT_PRICE_KRW);
   }
+});
+
+test('풍수 인테리어는 클라이언트 금액과 무관하게 2만원으로 주문·결제 증빙을 검증한다', () => {
+  const featureKey = 'concept-feng-shui';
+  const env = { [CONCEPT_CONSULT_FLAG]: featureKey };
+  const body = { featureKey, amountKRW: 5000, priceKRW: 5000, cost: 50 };
+  expect(resolveLegacyProduct(body, env)).toMatchObject({ featureKey, priceKRW: 20000, priceCoins: 200 });
+  expect(buildAlternativePaymentRules('conceptConsult', body).map(({ minCost }) => minCost)).toEqual([200, 200]);
+  expect(() => resolveLegacyProduct(body, { [CONCEPT_CONSULT_FLAG]: '0' })).toThrow(expect.objectContaining({ code: 'PRODUCT_SALE_DISABLED' }));
+  expect(() => resolveLegacyProduct({ featureKey: 'concept-money-bowl' }, env)).toThrow(expect.objectContaining({ code: 'PRODUCT_SALE_DISABLED' }));
 });
 
 test('플래그가 꺼져 있거나 env 를 넘기지 않으면 주문이 만들어지지 않는다', async () => {

@@ -23,6 +23,7 @@ import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptPr
 import type { ConceptText } from "./concept-text";
 import shared from "./concept.module.css";
 import styles from "./concept-result.module.css";
+import { fengShuiIllustration } from "./FengShuiArt";
 
 /* 상담실 그림이 있는 마스터만 그림을 싣는다. 그림이 없는 마스터(연이)는 진행 표시만 보인다. */
 const ROOMS: Record<string, RoomMaster> = { hanbi: "hanbi", neo: "neo", yun: "yun", musung: "musung" };
@@ -56,12 +57,19 @@ function useReaderSize() {
 }
 
 /** 긴 글. 저장된 원문은 그대로 두고, 한 덩어리로 온 글만 화면에서 두세 문장씩 나눈다. */
-function Prose({ text, lead = false }: { text: string; lead?: boolean }) {
+function Prose({ text, lead = false, figure }: { text: string; lead?: boolean; figure?: ReactNode }) {
+  const paragraphs = splitIntoParagraphs(text);
+  const insertAfter = Math.ceil(paragraphs.length / 2) - 1;
   return (
     <div className={styles.prose} data-reading-prose>
-      {splitIntoParagraphs(text).map((line, at) => {
+      {paragraphs.map((line, at) => {
         const first = lead && at === 0 ? /^.+?[.!?](?=\s)/.exec(line)?.[0] : "";
-        return <p key={at}>{first ? <><strong>{first}</strong>{line.slice(first.length)}</> : line}</p>;
+        return (
+          <Fragment key={at}>
+            <p>{first ? <><strong>{first}</strong>{line.slice(first.length)}</> : line}</p>
+            {at === insertAfter ? figure : null}
+          </Fragment>
+        );
       })}
     </div>
   );
@@ -195,6 +203,7 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
   // 본문 끝의 버튼은 장이 바뀌면 사라지므로, 초점을 새 장 제목으로 옮긴다.
   const goNext = (id: string) => { select(id); requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); };
   if (!chapter) return null;
+  const art = productId === "feng-shui" ? fengShuiIllustration(chapter.id, t) : null;
   // 설명이 이름 하나뿐이면(숨은 꼬리) 무엇의 이름인지 알 수 있게 공유 문장으로 풀어 쓴다.
   const detail = result.tail && result.summary.detail === result.tail.sub ? t(`${prefix}.share`, result.tail) : result.summary.detail;
   return (
@@ -210,8 +219,9 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
             <p className={styles.count}>{chapter.at} / {total}</p>
           </div>
           <h2 ref={titleRef} tabIndex={-1} className={styles.chapterTitle}>{chapter.title}</h2>
+          {art?.byline}
         </header>
-        <Prose text={chapter.body} lead />
+        <Prose text={chapter.body} lead figure={art?.figure} />
         {next ? (
           <Button size="lg" block className={styles.next} onClick={() => goNext(next.id)}>
             <span><small>{pick("ds.chapterNav.next", "다음 장")}</small>{next.title}</span>

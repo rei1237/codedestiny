@@ -48,6 +48,8 @@ const STRUCTURAL_KEYS = new Set([
 const MUST_DIFFER_KEYS = new Set([
   // Approved production account/recovery activation; staging stays closed.
   "vars.TOSS_RELEASE_READY",
+  // 운영은 출시 승인된 상품만 판매하고 스테이징은 전체를 검수한다.
+  "vars.CONCEPT_CONSULT_V1",
   'queues.producers.YEONGNYANGI_QUEUE.queue',
   'queues.consumers.consultation.queue',
   'queues.producers.GGUL_DELIVERY_QUEUE.queue',
@@ -78,12 +80,12 @@ const MUST_DIFFER_KEYS = new Set([
   "vars.WORKERS_AI_ENABLED",
   "vars.GUARDIAN_FORTUNE_LLM_PROVIDER",
   "vars.ENABLE_FUSION_FORTUNE_MOCK_FLOW",
-  // 컨셉 상담 판매. 스테이징은 전 상품("true"), 운영은 연 상품의 가격 키 목록만이다(2026-12-28 사용자 승인: 4종).
-  // 값이 같아졌다면 운영에서 승인하지 않은 상품까지 팔리고 있다는 뜻이다.
-  "vars.CONCEPT_CONSULT_V1",
 ]);
 
 /** 스테이징에만 있어야 하는 키. 프로덕션에 나타나면 실패한다. */
+// 운영 판매를 사용자가 승인한 컨셉 상담(2026-12-28). 늘리려면 별도 승인이 필요하다.
+const APPROVED_CONCEPT_SALES = ['concept-feng-shui', 'concept-money-bowl', 'concept-nine-charm', 'concept-reunion-reading', 'concept-marriage-secret'];
+
 const STAGING_ONLY_KEYS = new Set([
   "vars.APP_ENV",
   "vars.STAGING_LLM_MOCK_ENABLED",
@@ -346,6 +348,12 @@ export function compareConfigs(productionText, stagingText) {
     if (fallback !== 'code-destiny-worker') failures.push('Production database profiler default changed');
     else production.set('vars.MONGO_APP_NAME',fallback);
   }
+  if (staging.has('vars.MONGO_PAYMENT_APP_NAME') && !production.has('vars.MONGO_PAYMENT_APP_NAME')) {
+    const source = readFileSync(join(REPO_ROOT, 'worker/lib/db.js'), 'utf8');
+    const fallback = source.match(/appName:\s*String\(getEnv\(env,\s*"MONGO_PAYMENT_APP_NAME",\s*"([^"]+)"\)/)?.[1];
+    if (fallback !== 'code-destiny-payments') failures.push('Production payment profiler default changed');
+    else production.set('vars.MONGO_PAYMENT_APP_NAME', fallback);
+  }
   failures.push(...checkOriginInvariants("프로덕션", production));
   failures.push(...checkOriginInvariants("스테이징", staging));
   const allKeys = new Set([...production.keys(), ...staging.keys(), ...STAGING_ONLY_KEYS]);
@@ -403,6 +411,11 @@ export function compareConfigs(productionText, stagingText) {
   }
 
   // 개별 단언 — "다르기만 하면 통과"로는 지킬 수 없는 것들.
+  const conceptSale = String(production.get('vars.CONCEPT_CONSULT_V1') ?? '');
+  if (conceptSale !== '0' && !conceptSale.split(',').every(key => APPROVED_CONCEPT_SALES.includes(key))) {
+    failures.push('vars.CONCEPT_CONSULT_V1: 운영은 승인된 컨셉 상담만 판매하거나 중지할 수 있다.');
+  }
+  if (staging.get('vars.CONCEPT_CONSULT_V1') !== 'true') failures.push('vars.CONCEPT_CONSULT_V1: 스테이징 검수 설정을 확인하라.');
   const crons = staging.get("triggers.crons");
   if (Array.isArray(crons) && crons.length > 0) {
     failures.push(`triggers.crons: 스테이징 크론은 비어 있어야 한다 (현재 ${render(crons)}). 같은 스케줄이 양쪽에서 돌면 일일 태스크와 결제 재조정이 이중 실행된다.`);
@@ -481,8 +494,8 @@ const BASE_PRODUCTION = [
   '[vars]',
   'NODE_ENV = "production"',
   'TOSS_RELEASE_READY = "true"',
+  'CONCEPT_CONSULT_V1 = "concept-feng-shui"',
   'TOSS_MTLS_EXPIRES_AT = "2027-12-03T00:27:15Z"',
-  'CONCEPT_CONSULT_V1 = "concept-money-bowl"',
   'ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"',
   'SITE_BASE_URL = "https://code-destiny.com"',
   'AUTH_API_BASE_URL = "https://code-destiny.com"',
@@ -564,6 +577,12 @@ function withExtraVar(fixture, line) {
 
 function runSelfTest() {
   const cases = [
+    ...['0', APPROVED_CONCEPT_SALES.join(','), '', 'true', 'on', 'concept-feng-shui,concept-saju-tier'].map(value => ({
+      name: '컨셉 상담 운영 판매 범위 ' + value,
+      production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-feng-shui"', 'CONCEPT_CONSULT_V1 = "' + value + '"'),
+      staging: BASE_STAGING,
+      expectFailure: ['0', APPROVED_CONCEPT_SALES.join(',')].includes(value) ? false : /vars.CONCEPT_CONSULT_V1/,
+    })),
     ...['true','false','missing'].map(value=>({
       name:'Toss production '+value,
       production:value==='missing'?BASE_PRODUCTION.replace('TOSS_RELEASE_READY = "true"',''):BASE_PRODUCTION.replace('TOSS_RELEASE_READY = "true"','TOSS_RELEASE_READY = "'+value+'"'),
@@ -592,12 +611,6 @@ function runSelfTest() {
       production: withExtraVar(BASE_PRODUCTION, 'BUSINESS_API_SALES = "saju,ziwei,tarot"'),
       staging: withExtraVar(BASE_STAGING, 'BUSINESS_API_SALES = ""'),
       expectFailure: false,
-    },
-    {
-      name: "컨셉 상담 판매를 운영에서 전체로 열면 잡는다",
-      production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-money-bowl"', 'CONCEPT_CONSULT_V1 = "true"'),
-      staging: BASE_STAGING,
-      expectFailure: /vars\.CONCEPT_CONSULT_V1/,
     },
     {
       name: "프로덕션에만 있는 키를 잡는다",

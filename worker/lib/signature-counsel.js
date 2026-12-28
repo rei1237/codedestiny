@@ -126,7 +126,7 @@ export function pruneCounselData(value) {
   return out;
 }
 
-const REGISTERS = Object.freeze({ haeyo: '돼요', haera: '된다' });
+const REGISTERS = Object.freeze({ haeyo: '돼요', haera: '된다', hapnida: '됩니다' });
 // 전문가 상담의 이음말은 장 번호에 맞춘 것이라 때를 말하는 것이 섞여 있다('올해는', '이번 달에는'). 여기서는 조각 순서로 고르므로
 // 어느 장에 놓여도 맞는 말만 쓴다. '이렇게 …면 도움이' 꼴이어야 도움 말로 알아본다(lib/consultation/weakness-help.mjs).
 const HELP_LEADS = Object.freeze(['이렇게 하면', '그 자리는 이렇게 풀면', '이럴 때는 이렇게 하면', '그럴수록 이렇게 하면', '먼저 이렇게 해 보면',
@@ -136,11 +136,13 @@ const HEADING_ONLY = /^\s*(?:\*\*[^*\n]+\*\*|#{1,6}\s[^\n]+)\s*$/u;
 
 /**
  * 생성한 글 한 조각을 결정적으로 다듬는다: 작업 용어 → 면책·유보 문장 → 약점 뒤 도움.
- * @param {{ register?: 'haeyo'|'haera', helps?: string[], no?: number }} options no 는 조각의 순서다. 조각마다 다른 이음말을 고르게 한다.
+ * @param {{ register?: 'haeyo'|'haera'|'hapnida', helps?: string[], no?: number, fallbacks?: string[] }} options no 는 조각의 순서다. 조각마다 다른 이음말을 고르게 한다.
+ * fallbacks 는 본문에 도움 말이 없을 때 넣는 처방이다. 주제가 정해진 상담(연애 등)은 그 주제의 처방을 준다.
  */
-export function createSignatureFinisher({ register = 'haeyo', helps = [], no = 0 } = {}) {
+export function createSignatureFinisher({ register = 'haeyo', helps = [], no = 0, fallbacks } = {}) {
   const ending = REGISTERS[register] || REGISTERS.haeyo;
-  const phrases = counselHelpPhrases(`도움이 ${ending}.`, HELP_LEADS);
+  const base = counselHelpPhrases(`도움이 ${ending}.`, HELP_LEADS);
+  const phrases = Array.isArray(fallbacks) && fallbacks.length ? Object.freeze({ ...base, fallbacks }) : base;
   // 성향 사전의 조절법은 성향을 말하는 첫 조각에만 어울린다. 나머지 조각은 어느 자리에나 맞는 생활 처방을 순서를 돌려 쓴다.
   const general = phrases.fallbacks;
   const turn = no % general.length;

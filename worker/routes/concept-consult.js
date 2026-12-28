@@ -101,9 +101,9 @@ function conceptInput(product, original, today, { preview = false } = {}) {
   const engines = product.engines || [];
   const input = {
     ...normalizeProfile(original?.profile, {
-      // 성별은 명식을 세우는 엔진에만 쓴다. 자미두수는 태어난 시간 없이는 명반을 세울 수 없어 필수로 받는다.
+      // 출생 시각이 없을 때 사주 세 기둥만으로 읽도록 설계된 상품에서만 명반을 생략한다.
       gender: engines.includes("saju") || engines.includes("ziwei"),
-      time: engines.includes("ziwei"),
+      time: engines.includes("ziwei") && product.optionalBirthTime !== true,
     }),
     targetDate: today,
   };

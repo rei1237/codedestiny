@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import copy from '@/public/i18n/ko/catalog.json';
@@ -33,12 +33,21 @@ export default function HomeGateSearch({ startPrice }) {
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
     promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
+  const [questions, setQuestions] = useState([]);
+  useEffect(() => {
+    const shelf = document.querySelector('[data-question-shelf="home"]');
+    if (!shelf) return;
+    const sync = () => setQuestions(shelf.cdQuestionSearchItems || []);
+    sync();
+    shelf.addEventListener('cd:question-shelf', sync);
+    return () => shelf.removeEventListener('cd:question-shelf', sync);
+  }, []);
   const [typed, setTyped] = useState('');
   const [query, setQuery] = useState('');
   const composing = useRef(false);
   const input = useRef(null);
   const term = query.trim();
-  const found = term ? [...searchCatalog(catalog, term)] : [];
+  const found = term ? [...searchCatalog([...questions, ...catalog], term)] : [];
   if (term && matchesOneQuestion(term)) {
     if (startPrice) found.unshift({ id: 'one-question', name: '한 질문 상담', href: ONE_QUESTION_HREF,
       image: '/assets/yeongnyangi/original/avatar.webp', desc: '내 성향을 바탕으로 지금 고민에 답해요.' });
