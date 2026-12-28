@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { renderCraftedDetail } from '../../js/feature-detail-panels.mjs';
-import { LOVE_SECRET_AI_DUAL_GROUPS, LOVE_SECRET_AI_GROUPS, LOVE_SPEAKER_BY_GROUP } from '../../worker/lib/love-secret-ai-prompt.js';
+import { LOVE_SECRET_AI_COMPAT_GROUPS, LOVE_SPEAKER_BY_GROUP } from '../../worker/lib/love-secret-ai-prompt.js';
 import { __newYearAiTestUtils } from '../../worker/routes/new-year-ai.js';
 import { __lifeBookAiTestUtils } from '../../worker/routes/life-book-ai.js';
 
@@ -17,9 +17,9 @@ const sources = id => [
 const catalog = JSON.parse(fs.readFileSync('content/product-details/catalog.json', 'utf8'));
 const contiguous = (titles, expected) => titles.slice(titles.indexOf(expected[0]), titles.indexOf(expected[0]) + expected.length);
 
-// 새 상담은 4판(사주+자미두수) 목차로 나간다. 3판까지의 표(LOVE_SECRET_AI_GROUPS)는 저장된 상담용이다.
-test('연애 비책 목차는 LOVE_SECRET_AI_DUAL_GROUPS 의 섹션·그룹·화자와 같다', () => {
-  const expected = LOVE_SECRET_AI_DUAL_GROUPS.flatMap(group => group.sections.map(section => ({ title: section.title, detail: group.label, master: `${LOVE_SPEAKER_BY_GROUP[group.key]}Love` })));
+// 새 상담은 5판(상대의 성격·두 사람의 궁합 부 신설, 8부 34장) 목차로 나간다. 4판까지의 표는 저장된 상담용이다.
+test('연애 비책 목차는 LOVE_SECRET_AI_COMPAT_GROUPS 의 섹션·그룹·화자와 같다', () => {
+  const expected = LOVE_SECRET_AI_COMPAT_GROUPS.flatMap(group => group.sections.map(section => ({ title: section.title, detail: group.label, master: `${LOVE_SPEAKER_BY_GROUP[group.key]}Love` })));
   for (const [name, source] of sources('love-secret')) {
     assert.deepEqual(source.chapters.map(({ title, detail }) => ({ title, detail })), expected.map(({ title, detail }) => ({ title, detail })), name);
     for (const [index, chapter] of source.chapters.entries()) {
@@ -101,7 +101,7 @@ test('마스터 섹션은 목차 뒤 근거 자리에 서고, 연애 비책은 �
 test('마스터마다 포인트 색 자리를 달고, 원칙과 초상은 산출물 뒤에서만 lazy 로 그린다', () => {
   const love = render(craftedOf('love-secret-ai'));
   assert.deepEqual([...love.querySelectorAll('.craftedMaster')].map(node => node.dataset.master), ['yeoniLove', 'hanbiLove']);
-  assert.deepEqual([...love.querySelectorAll('.craftedChapterGroup')].map(node => node.dataset.master), LOVE_SECRET_AI_GROUPS.map(group => `${LOVE_SPEAKER_BY_GROUP[group.key]}Love`));
+  assert.deepEqual([...love.querySelectorAll('.craftedChapterGroup')].map(node => node.dataset.master), LOVE_SECRET_AI_COMPAT_GROUPS.map(group => `${LOVE_SPEAKER_BY_GROUP[group.key]}Love`));
   for (const slug of ['love-secret-ai', 'new-year-ai', 'life-book-ai']) {
     const detail = craftedOf(slug);
     const node = render(detail);
@@ -122,12 +122,12 @@ test('마스터마다 포인트 색 자리를 달고, 원칙과 초상은 산출
   assert.equal(forged.querySelector('.craftedMasters'), null, '영문자 키만 data-master 로 나간다');
 });
 
-test('묶음 목차는 번호를 이어 가고, 30장 목록은 첫 묶음만 펼친 채 전부 글로 남긴다', () => {
+test('묶음 목차는 번호를 이어 가고, 34장 목록은 첫 묶음만 펼친 채 전부 글로 남긴다', () => {
   const detail = craftedOf('love-secret-ai');
   const love = render(detail);
   const groups = [...love.querySelectorAll('.craftedChapterGroup')];
-  assert.deepEqual(groups.map(group => group.querySelector('.craftedChapterGroupTitle > span').textContent), LOVE_SECRET_AI_GROUPS.map(group => group.label));
-  assert.deepEqual(groups.map(group => group.querySelector('.craftedChapterMaster').textContent), LOVE_SECRET_AI_GROUPS.map(group => ({ yeoni: '연이', hanbi: '서한비' })[LOVE_SPEAKER_BY_GROUP[group.key]]));
+  assert.deepEqual(groups.map(group => group.querySelector('.craftedChapterGroupTitle > span').textContent), LOVE_SECRET_AI_COMPAT_GROUPS.map(group => group.label));
+  assert.deepEqual(groups.map(group => group.querySelector('.craftedChapterMaster').textContent), LOVE_SECRET_AI_COMPAT_GROUPS.map(group => ({ yeoni: '연이', hanbi: '서한비' })[LOVE_SPEAKER_BY_GROUP[group.key]]));
   let next = 1;
   for (const group of groups) {
     assert.equal(Number(group.querySelector('ol').getAttribute('start') || 1), next);

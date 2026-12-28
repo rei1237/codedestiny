@@ -106,6 +106,12 @@ export function mountQuestionShelf(section, view = globalThis.window) {
   });
 }
 
+/** 둘러보기가 보여도 되는 질문형 상담 id. 웹에서만 팔기 때문에 앱에서는 묻지 않고 빈 목록이다. */
+export function readOpenConcepts(known, view = globalThis.window) {
+  if (!known.length || view.__cdAppContext?.isApp?.()) return Promise.resolve([]);
+  return readOpen(view, known);
+}
+
 /** 지금 살 수 있고 이 배포에 화면도 있는 상품 id. 확인하지 못하면 빈 목록이다. */
 async function readOpen(view, known) {
   const controller = new view.AbortController();

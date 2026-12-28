@@ -2,7 +2,7 @@ import '../../scripts/lib/mock-network-guard.cjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {LOVE_SECRET_AI_GROUPS, LOVE_SECRET_AI_GROUPS_V1, LOVE_SECRET_AI_SECTION_TITLES, LOVE_SPEAKER_BY_GROUP} from '../../worker/lib/love-secret-ai-prompt.js';
+import {LOVE_SECRET_AI_COMPAT_GROUPS, LOVE_SECRET_AI_GROUPS, LOVE_SECRET_AI_GROUPS_V1, LOVE_SECRET_AI_SECTION_TITLES, LOVE_SPEAKER_BY_GROUP} from '../../worker/lib/love-secret-ai-prompt.js';
 
 const bundle=await build({entryPoints:['app/love-secret-ai/result/love-secret-sections.ts'],bundle:true,platform:'node',format:'esm',write:false});
 const {resolveLoveSpeaker, groupLoveSections, loveChapterKicker, splitLoveSecretAnswerByTitles, LOVE_SECRET_CHAPTER_GROUPS, LOVE_SECRET_SECTION_TITLES, LOVE_SECRET_SECTION_TITLES_V1}=await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
@@ -23,7 +23,7 @@ test('모르는 제목은 진행자인 연이에게 돌아간다', () => {
 test('소개장의 "맡는 부분"은 백엔드가 그 마스터에게 맡긴 부와 같다', () => {
   for (const [speaker, profile] of Object.entries({yeoni: masterProfiles.yeoniLove, hanbi: masterProfiles.hanbiLove})) {
     const scope = profile.dossier.find((row) => row.label === '이 상담에서 맡는 부분').text;
-    for (const group of LOVE_SECRET_AI_GROUPS) {
+    for (const group of LOVE_SECRET_AI_COMPAT_GROUPS) {
       assert.equal(scope.includes(group.label), LOVE_SPEAKER_BY_GROUP[group.key] === speaker, `${speaker} · ${group.label}`);
     }
   }

@@ -57,7 +57,7 @@ import {
   parseLoveSecretGroupResponse,
   validateLoveSecretConsultation,
 } from "../lib/love-secret-ai-prompt.js";
-import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows, loveSecretDualOn } from "../lib/love-secret-counsel.js";
+import { LOVE_SECRET_COMPAT_PLAN_VERSION, LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows, loveSecretCompatOn, loveSecretDualOn } from "../lib/love-secret-counsel.js";
 import { signatureCounselOn } from "../lib/signature-counsel.js";
 import { buildLoveSecretGroundingFacts } from "../lib/love-secret-ai-facts.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
@@ -882,7 +882,7 @@ async function generateLoveSecretGroup(env, {
 
     const received = parseLoveSecretGroupResponse(ai.text, group, { lengthRepair: true, scrubUnsafe, salvage: scrubUnsafe || lastChance, salvageFloorRatio, lastChance: Boolean(lastChance) });
     // 3판: 받은 글을 거부하지 않고 다듬는다(면책 문장·작업 용어를 덜고 약점 뒤에 도움을 잇는다).
-    const parsed = group.counsel ? finishLoveCounselGroup(group, received, { helps: loveCounselHelps(sajuResult), groups: loveSecretGroupsForPlan(LOVE_SECRET_COUNSEL_PLAN_VERSION) }) : received;
+    const parsed = group.counsel ? finishLoveCounselGroup(group, received, { helps: loveCounselHelps(sajuResult), groups: loveSecretGroupsForPlan(group.v5 ? LOVE_SECRET_COMPAT_PLAN_VERSION : LOVE_SECRET_COUNSEL_PLAN_VERSION) }) : received;
     if (!parsed.ok) {
       // 🔴 사유를 버리지 않는다 — 섹션은 읽혔지만 이슈로 반려된 경우 parsed.reason 은 빈 문자열이다.
       const reason = clean(parsed.reason || parsed.issues?.[0] || "PARSE_FAILED", 60);
@@ -949,7 +949,7 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
     store: createLlmCacheStore(env),
     deterministic: true,
     ttlSeconds: 30 * 24 * 60 * 60,
-    keyExtra: planGroups.some((group) => group.dual) ? "love-secret-ai-v4-dual" : counsel ? "love-secret-ai-v3-counsel" : "love-secret-ai-v2",
+    keyExtra: planGroups.some((group) => group.v5) ? "love-secret-ai-v5-compat" : planGroups.some((group) => group.dual) ? "love-secret-ai-v4-dual" : counsel ? "love-secret-ai-v3-counsel" : "love-secret-ai-v2",
   };
   const systemPromptBase = counsel
     ? await cmsPromptText(env, "love-secret-counsel", LOVE_SECRET_COUNSEL_SYSTEM_PROMPT)
@@ -1829,6 +1829,8 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
   const counselPlan = !existing && sajuAuthorityOn(env) && signatureCounselOn(env);
   // 4판(사주 + 자미두수)은 3판 조건 위에서만 연다. 끄면 새 세션이 3판으로 시작한다.
   const dualPlan = counselPlan && loveSecretDualOn(env);
+  // 5판(궁합 부 8부 34장)은 4판 조건 위에서만 연다. 끄면 새 세션이 4판으로 시작한다.
+  const compatPlan = dualPlan && loveSecretCompatOn(env);
   try {
     logLoveSecretAi("Fortune Data Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: access.accessType, env }));
     sajuResult = existing?.sajuResult ? readRepresentativeFacts(existing.sajuResult, 'love-secret') : calculateLoveSecretAiSaju(normalized, { authorityEnabled: !existing && sajuAuthorityOn(env), counselWording: counselPlan, ziwei: dualPlan, env });
@@ -1887,7 +1889,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
         groups: existing?.llmMeta?.delivery?.groups || [],
         attempts: existing?.llmMeta?.delivery?.attempts || {},
         // 그룹 계획 버전. 이어 쓰는 예전 세션(버전 없음)은 V1 6개 그룹으로 끝까지 간다.
-        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : dualPlan ? LOVE_SECRET_DUAL_PLAN_VERSION : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
+        groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : compatPlan ? LOVE_SECRET_COMPAT_PLAN_VERSION : dualPlan ? LOVE_SECRET_DUAL_PLAN_VERSION : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
         // 생성 도중 플래그가 바뀌어도 부마다 문체가 섞이지 않게 시작 시점 값을 고정한다.
         answerVoice: pinAnswerVoice(existing?.llmMeta?.delivery, env),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.
