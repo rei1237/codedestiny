@@ -7,6 +7,7 @@ import copy from '@/public/i18n/ko/catalog.json';
 import { useFortunePromoActive } from '../hooks/useFortunePromo';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
 import { catalogEntries, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
+import { readOpenConcepts } from '@/js/core/question-shelf.mjs';
 import { FALLBACK_SUGGESTIONS, SUGGESTED_QUERIES } from '@/lib/catalog/service-discovery.mjs';
 import { HOME_SEARCH_COPY as words, homeSearchDescription } from '@/lib/marketing/home-search-copy.mjs';
 import ExploreArtwork from './ExploreArtwork';
@@ -29,25 +30,27 @@ function Result({ item }) {
   </a></li>;
 }
 
-export default function HomeGateSearch({ startPrice }) {
+export default function HomeGateSearch({ startPrice, questions }) {
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
     promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
-  const [questions, setQuestions] = useState([]);
+  // 카드가 없는 홈에서도 둘러보기와 같은 판매·화면 확인을 쓴다. 검색을 시작할 때 한 번만 조회한다.
+  const [searchStarted, setSearchStarted] = useState(false);
+  const [openQuestions, setOpenQuestions] = useState([]);
   useEffect(() => {
-    const shelf = document.querySelector('[data-question-shelf="home"]');
-    if (!shelf) return;
-    const sync = () => setQuestions(shelf.cdQuestionSearchItems || []);
-    sync();
-    shelf.addEventListener('cd:question-shelf', sync);
-    return () => shelf.removeEventListener('cd:question-shelf', sync);
-  }, []);
+    if (!searchStarted || !questions?.length) return;
+    let active = true;
+    readOpenConcepts(questions.map(item => item.id)).then(ids => {
+      if (active) setOpenQuestions(questions.filter(item => ids.includes(item.id)));
+    });
+    return () => { active = false; };
+  }, [searchStarted, questions]);
   const [typed, setTyped] = useState('');
   const [query, setQuery] = useState('');
   const composing = useRef(false);
   const input = useRef(null);
   const term = query.trim();
-  const found = term ? [...searchCatalog([...questions, ...catalog], term)] : [];
+  const found = term ? [...searchCatalog([...openQuestions, ...catalog], term)] : [];
   if (term && matchesOneQuestion(term)) {
     if (startPrice) found.unshift({ id: 'one-question', name: '연이의 한 질문 상담', href: ONE_QUESTION_HREF,
       image: '/images/home/illustrated/yeoni-character-320.webp', desc: '연이가 태어난 날의 흐름을 근거로 답해요.' });
@@ -65,6 +68,7 @@ export default function HomeGateSearch({ startPrice }) {
     <form className={s.field} role="search" action="/ggulggul/#homeFinder" onSubmit={e => { if (!term) e.preventDefault(); }}>
       <Search size={20} aria-hidden="true" />
       <input ref={input} type="search" name="q" aria-label={words.label} placeholder={words.hint} maxLength={90} value={typed} autoComplete="off"
+        onFocus={() => setSearchStarted(true)}
         onCompositionStart={() => { composing.current = true; }}
         onCompositionEnd={e => { composing.current = false; setQuery(e.currentTarget.value); }}
         onChange={e => { setTyped(e.target.value); if (!composing.current) setQuery(e.target.value); }} />

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import '@/styles/fonts-yeongnyangi.css';
 import { useFortunePromoActive } from '@/app/hooks/useFortunePromo';
 import { loadDictionary, valueAtPath } from '@/lib/i18n/dictionary';
 import { useLocale } from '@/lib/i18n/useT';
@@ -18,12 +19,13 @@ const belowHeader = node => node.getBoundingClientRect().top - parseFloat(getCom
 const raise = top => window.scrollTo({ top:scrollY + top, behavior:calm() ? 'instant' : 'smooth' });
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const SIZES = { shelf:'(min-width:900px) 247px, 156px', grid:'(min-width:900px) 247px, 45vw', none:'(min-width:900px) 247px, 30vw' };
+const SIZES = { shelf:'(min-width:900px) 247px, 156px', grid:'(min-width:900px) 247px, (min-width:600px) 30vw, 45vw', none:'(min-width:900px) 247px, 30vw' };
 const NEAR = {
   heart:['reunion', 'compat'], reunion:['heart', 'compat'], compat:['heart', 'date'], money:['career', 'year'],
   career:['money', 'self'], year:['money', 'date'], self:['career', 'heart'], date:['year', 'compat'],
 };
 const NO_RESULT = { q:'', matches:null, suggestions:[] };
+const PICK_HASH = '#yeoni-card-pick';
 const FIRST_PICK = { concern:null, mode:null, ids:[], seen:[], round:1 };
 const wordOf = text => text.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, '').trim();
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,7 +190,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
       saved.current = memory;
       setState(next);
       setText(next.q);
-      setPick(memory?.pick ? { ...memory.pick, round:0 } : null);
+      setPick(memory?.pick ? { ...memory.pick, round:0 } : (location.hash === PICK_HASH ? FIRST_PICK : null));
       setReady(true);
     };
     const forget = () => { if (history.state?.explore) history.replaceState({ ...history.state, explore:null }, ''); };
@@ -284,13 +286,17 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
       ))}
     </div>
   );
-  const strip = pick ? <ExplorePicker cards={cards} {...cardProps} pick={pick} onPick={setPick} /> : (
-    <button type="button" className={s.yeoni} onClick={() => setPick(FIRST_PICK)}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-      <img className={s.face} src="/images/explore/yeoni-guide-160.webp" srcSet="/images/explore/yeoni-guide-160.webp 160w, /images/explore/yeoni-guide-320.webp 320w" sizes="(min-width:900px) 112px, 78px" width="160" height="160" alt="" fetchPriority="low" />
+  const closePicker = () => {
+    if (location.hash === PICK_HASH) history.replaceState(history.state, '', location.pathname + location.search);
+    setPick(null);
+    requestAnimationFrame(() => document.getElementById('yeoni-card-pick')?.focus());
+  };
+  const strip = pick ? <ExplorePicker cards={cards} {...cardProps} pick={pick} onPick={setPick} onClose={closePicker} /> : (
+    <button type="button" id="yeoni-card-pick" className={s.yeoni} onClick={() => setPick(FIRST_PICK)}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 연이의 추천 가이드 */}
+      <img className={s.face} src="/images/explore/yeoni-mascot.webp" width="768" height="768" alt="" decoding="async" />
       <span className={s.say}><b>{copy.strip.lead}</b><em>{copy.strip.title}</em><small>{copy.strip.note}</small></span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-      <span className={s.fan} aria-hidden="true">{[0, 1, 2].map(key => <img key={key} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" fetchPriority="low" />)}</span>
+      <span className={s.fan} aria-hidden="true"><i /><i /><i /></span>
     </button>
   );
 

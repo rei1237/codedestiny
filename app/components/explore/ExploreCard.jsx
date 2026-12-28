@@ -2,12 +2,13 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
 import s from './Explore.module.css';
+import { serviceArtwork } from '@/js/core/popular-services.mjs';
 
 const SPARE = '/images/home/illustrated/yeoni-joy-160.webp';
 const set = (base, type) => `${base}-360.${type} 360w, ${base}-720.${type} 720w`;
 
 // 그림을 못 받으면 연이 그림으로, 그것도 안 되면 빈칸으로 둔다. 깨진 그림 표시는 보이지 않는다.
-export function Poster({ name, pos, sizes, eager, first }) {
+export function Poster({ name, pos, sizes, eager, first, portrait = false }) {
   const [broken, setBroken] = useState(0);
   const image = useRef(null);
   useEffect(() => {
@@ -15,13 +16,17 @@ export function Poster({ name, pos, sizes, eager, first }) {
     if (node?.complete && node.currentSrc && !node.naturalWidth) setBroken(1);
   }, []);
   const base = '/images/posters/' + name;
+  const featured = portrait && serviceArtwork(name);
+  const artwork = broken ? null : featured;
+  const spare = broken > (featured ? 1 : 0);
+  const src = artwork?.src || (spare ? SPARE : base + '-360.webp');
   return (
     <picture>
-      {!broken && <source type="image/avif" srcSet={set(base, 'avif')} sizes={sizes} />}
+      {!artwork && !spare && <source type="image/avif" srcSet={set(base, 'avif')} sizes={sizes} />}
       <img
-        ref={image} src={broken ? SPARE : base + '-360.webp'} srcSet={broken ? undefined : set(base, 'webp')} sizes={broken ? undefined : sizes}
-        width="360" height="480" alt="" loading={eager || first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" hidden={broken > 1}
-        style={pos ? { objectPosition:pos } : undefined} onError={() => setBroken(step => step + 1)}
+        ref={image} src={src} srcSet={artwork?.srcSet || (spare ? undefined : set(base, 'webp'))} sizes={spare ? undefined : sizes}
+        width={artwork ? 480 : 360} height={artwork ? 320 : 480} data-wide={artwork ? '' : undefined} alt="" loading={eager || first ? 'eager' : 'lazy'} {...(first && { fetchPriority:'high' })} decoding="async" hidden={broken > (featured ? 2 : 1)}
+        style={pos && !artwork ? { objectPosition:pos } : undefined} onError={() => setBroken(step => step + 1)}
       />
     </picture>
   );
@@ -50,23 +55,17 @@ function Price({ card, copy, promo, until }) {
   );
 }
 
-function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, order }) {
-  const poster = <Poster name={card.img || card.id} pos={card.pos} sizes={sizes} eager={eager} first={first} />;
-  const dealt = order !== undefined;
+function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, recommended, action }) {
+  const poster = <Poster portrait name={card.img || card.id} pos={card.pos} sizes={sizes} eager={eager} first={first} />;
   const by = hosts(card, copy.by);
   return (
-    <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={dealt ? 'home.explore.pick.' + card.id : undefined} style={dealt ? { '--i':order } : undefined}>
-      {dealt ? (
-        <span className={s.flip}>
-          {poster}
-          {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-          <img className={s.back} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" />
-        </span>
-      ) : poster}
+    <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={recommended ? 'home.explore.pick.' + card.id : undefined}>
+      {poster}
       <span className={s.q}>{tidy(card.q)}</span>
       <span className={s.n}>{card.n}{by && <> · <span>{by}</span></>}</span>
       <Price card={card} copy={copy} promo={promo} until={until} />
       {why && <span className={s.why}>{why}</span>}
+      {action && <span className={s.primary}>{action}</span>}
     </a>
   );
 }

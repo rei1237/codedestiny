@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { mountQuestionShelf } from '../../js/core/question-shelf.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
 import { searchCatalog } from '../../lib/marketing/explore-catalog.mjs';
+import { renderYehwaHome } from '../../lib/marketing/yehwa-home.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { POPULAR_SERVICES } from '../../js/core/popular-services.mjs';
 
@@ -32,6 +33,13 @@ async function shelf(surface, { open = [], page = 200, app = false, before } = {
   return { dom, view, section, mounted, visible, calls, known: section.dataset.qsKnown.split(' ') };
 }
 
+test('꽃정원 첫 화면 다음에 질문별 상담이 한 번 나오고 카테고리 탐색이 이어진다', () => {
+  const questionShelf = renderQuestionShelf({ surface: 'garden', text });
+  const root = JSDOM.fragment(renderYehwaHome([], { questionShelf }));
+  assert.equal(root.querySelectorAll('[data-question-shelf]').length, 1);
+  assert.ok(root.querySelector('[data-home-hero] + [data-question-shelf="garden"] + #homeExplore'));
+});
+
 for (const surface of ['home', 'garden']) {
   test(`${surface}: 풍수 상담이 열리면 카드와 검색이 같은 상품 정보로 연결되고 기존 세 장이 남는다`, async () => {
     const { mounted, visible, section, calls } = await shelf(surface, { open: ['feng-shui'] });
@@ -40,7 +48,7 @@ for (const surface of ['home', 'garden']) {
     assert.deepEqual(calls, ['/api/concept-consult/status', '/consultations/feng-shui/']);
     const card = section.querySelector('[data-qs-list] > [data-qs-id="feng-shui"]');
     assert.equal(card.querySelector('.cd-qshelf__need').textContent, text('concept.shelf.needBirth'));
-    assert.equal(card.querySelector('img').alt, text('concept.fengShui.posterAlt'));
+    assert.equal(card.querySelector('img').alt, '', '질문과 상품명이 이미 읽히므로 장식 이미지를 중복해서 읽지 않는다');
     for (const term of ['풍수', '인테리어', '현관', '침대 방향', '윤달', '네오']) {
       const [result] = searchCatalog(section.cdQuestionSearchItems, term);
       assert.equal(result.href, '/consultations/feng-shui/');
@@ -139,7 +147,8 @@ test('카드 하나는 링크 하나이고 그림 크기와 상품 화면 주소
     // 화면이 없는 배포에도 실리는 카드라 열리기 전에는 href 가 없어야 한다(CI verify-dist internal-404).
     assert.equal(card.querySelector('a').getAttribute('href'), questions.includes(card) ? null : `/consultations/${id}/`);
     const image = card.querySelector('img');
-    assert.ok(Number(image.getAttribute('width')) && Number(image.getAttribute('height')), id);
+    assert.equal(image.getAttribute('src'), `/images/home/garden-v1/${id}.webp`);
+    assert.deepEqual([image.width, image.height], [480, 600], id);
     assert.ok(fs.existsSync(`public${image.getAttribute('src').split('?')[0]}`), image.getAttribute('src'));
     const price = card.querySelector('.cd-qshelf__price');
     const { amountKRW } = FEATURE_KEY_PRICE_TABLE[price.dataset.cdPlayFeature];

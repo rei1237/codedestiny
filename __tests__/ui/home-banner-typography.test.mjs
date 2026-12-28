@@ -85,7 +85,8 @@ test('each visit selects one correctly sized original character with a static fa
 test('banner typography and layout stay fluid instead of clipping enlarged or translated copy', () => {
   assert.equal(declarations('.yh-greeting')[0]['min-width'], '0');
   assert.equal(declarations('.yh-greeting h1')[0]['line-height'], '1.32');
-  assert.equal(declarations('.yh-greeting h1')[0]['font-weight'], '400');
+  assert.equal(declarations('.yh-greeting h1')[0]['font-family'], 'var(--font-display, "Nanum Myeongjo", Batang, serif)');
+  assert.equal(declarations('.yh-greeting h1')[0]['font-weight'], '700');
   assert.ok(declarations('.yh-entry-scene .yh-greeting h1').some(rule => rule['font-size'] === 'calc(26rem / 14)'));
   assert.equal(declarations('.yh-greeting p')[0]['line-height'], '1.72');
   assert.equal(declarations('.yh-greeting p')[0]['margin-top'], '12px');

@@ -37,9 +37,10 @@ type Props = {
   prepare?: string; anchor?: string; children?: ReactNode; eager?: boolean;
   /** 아래 웹툰과 같은 그림이 되풀이되지 않게 상담 구성을 글로만 보인다. */
   guideArt?: boolean;
+  coverArt?: ReactNode;
 };
 
-export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager, guideArt = true }: Props) {
+export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager, guideArt = true, coverArt }: Props) {
   const episode = editions[id];
   const Title = primary ? 'h1' : 'h2';
   const Subtitle = primary ? 'h2' : 'h3';
@@ -55,8 +56,8 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
   return <section id={anchor} className={styles.episode} data-product-cover={primary || undefined} data-episode={id} lang="ko" data-cd-no-trans
     aria-labelledby={anchor + '-title'}>
     <header className={styles.cover}>
-      <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
-        loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}/>
+      {coverArt ?? <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
+        loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}/>}
       <div className={styles.caption}>
         <Title id={anchor + '-title'} suppressHydrationWarning data-cd-copy={`episode.${id}.name`}>{episode.name}</Title>
         <p suppressHydrationWarning data-cd-copy={`episode.${id}.summary`}>{episode.summary}</p>

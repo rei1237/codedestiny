@@ -1,4 +1,5 @@
 "use client";
+import ServiceCover from "@/app/components/ServiceCover";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import ReviewRewardBanner from "@/app/components/ReviewRewardBanner";
 
@@ -334,41 +335,9 @@ function IntroStage({ onStart, copy, showDetails }: { onStart: () => void; copy:
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_12%_24%,rgba(34,211,238,0.14),transparent_38%),radial-gradient(circle_at_84%_16%,rgba(196,181,253,0.14),transparent_36%),radial-gradient(circle_at_50%_82%,rgba(244,114,182,0.10),transparent_42%)]" />
         <m.div className={`${COSMIC_PANEL} relative px-6 sm:px-8 py-8 sm:py-10 w-full max-w-3xl`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
           <div className="absolute inset-0 rounded-[1.6rem] border border-cyan-200/10" />
-        {/* Orb with orbiting rings */}
-        <m.div className="relative mb-8"
-          initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.15, duration: 0.75, type: "spring", stiffness: 100 }}>
-          <div className="w-40 h-40 sm:w-52 sm:h-52 rounded-full overflow-hidden relative"
-            style={{ boxShadow: "0 0 60px rgba(168,85,247,0.55), 0 0 120px rgba(168,85,247,0.22), 0 0 200px rgba(168,85,247,0.08)" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/fuctionassets/mindscantaro.webp"
-              alt={copy.introImageAlt}
-              className="w-full h-full object-cover"
-              width={520}
-              height={520}
-              loading="eager"
-              decoding="async"
-              fetchPriority="high"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060918]/65 via-transparent to-transparent" />
+          <div className="relative mx-auto mb-6 w-full max-w-sm overflow-hidden rounded-2xl">
+            <ServiceCover id="tarot-mindscan" alt={copy.introImageAlt} />
           </div>
-          <m.div className="absolute inset-[-14px] rounded-full"
-            style={{ border: "1px solid rgba(168,85,247,0.3)" }}
-            animate={{ rotate: 360 }} transition={{ duration: 14, repeat: Infinity, ease: "linear" }}>
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full"
-              style={{ background: "#e879f9", boxShadow: "0 0 12px #e879f9" }} />
-          </m.div>
-          <m.div className="absolute inset-[-26px] rounded-full"
-            style={{ border: "1px solid rgba(99,102,241,0.2)" }}
-            animate={{ rotate: -360 }} transition={{ duration: 22, repeat: Infinity, ease: "linear" }}>
-            <div className="absolute bottom-0 right-2 w-2 h-2 rounded-full"
-              style={{ background: "#818cf8", boxShadow: "0 0 8px #818cf8" }} />
-          </m.div>
-          <m.div className="absolute inset-[-5px] rounded-full border-2 border-purple-500/20"
-            animate={{ scale: [1, 1.12, 1], opacity: [0.4, 0, 0.4] }}
-            transition={{ duration: 2.8, repeat: Infinity }} />
-        </m.div>
 
         {/* Title */}
         <m.div className="space-y-3 mb-8" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
