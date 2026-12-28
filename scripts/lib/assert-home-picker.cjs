@@ -49,7 +49,7 @@ module.exports = async function assertHomePicker(page) {
     await page.keyboard.press('Escape');
     await fold.waitFor({ state: 'hidden' });
   }
-  assert.equal(await page.locator('#cdhStart').isVisible(), true, 'free start rail visible on every width');
-  assert.ok(await page.locator('#cdhStart').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
+  assert.equal(await page.locator('#cdhFreePromo').isVisible(), true, 'free garden visible on every width');
+  assert.ok(await page.locator('#cdhFreePromo').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
   assert.equal(await page.locator('[data-sig-next],[data-sig-pause]').count(), 0, 'comparison stays still');
 };

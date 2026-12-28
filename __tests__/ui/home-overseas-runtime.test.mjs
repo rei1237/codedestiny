@@ -5,8 +5,8 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const runtime = readFileSync(new URL('../../js/cd-lang-native.js', import.meta.url), 'utf8');
-// FLOW_V2 on: the home grid (#flowV2Home) is localized by its own runtime from /i18n/<locale>/catalog.json.
-const gridRuntime = readFileSync(new URL('../../js/core/flow-v2-home.js', import.meta.url), 'utf8');
+// 질문 진열대와 고민 타일은 셸 코어 사전이 아니라 /i18n/<locale>/catalog.json·concept.json 을 읽는 별도 런타임이 옮긴다.
+const shelfLocaleRuntime = readFileSync(new URL('../../js/core/question-shelf-locale.js', import.meta.url), 'utf8');
 const selectors = '#cdHomeFunnel, #cdMobileBottomNav, .cd-footer-legal';
 const korean = value => /[가-힣]/.test(String(value).replace(/꿀꿀\s?운세/g, ''));
 
@@ -35,8 +35,9 @@ for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de'
   };
   try {
     win.eval(runtime);
-    assert.equal(win.document.querySelectorAll('#cdHomeFunnel #flowV2HomeGrid a.gk-card').length, 12, 'FLOW_V2 grid ships in the home funnel');
-    win.eval(gridRuntime);
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel .gk-home-worries__tile [data-catalog-key]').length, 8, 'worry tiles ship in the home funnel');
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel .gk-home-hubs__card').length, 9, 'hub cards ship in the home funnel');
+    win.eval(shelfLocaleRuntime);
     await win.cdApplyNativeTranslations(locale);
     await new Promise(resolve => win.setTimeout(resolve, 150));
     const leftovers = [];

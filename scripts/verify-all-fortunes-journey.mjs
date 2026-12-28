@@ -90,7 +90,7 @@ async function typeQuery(page, text) {
 }
 
 try {
-  // Returning-session race: the real bottom tab is usable while the deferred finder is still downloading.
+  // Returning-session race: the window can open (deep link path) while the deferred finder is still downloading.
   const earlyContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   let releaseFinder;
   const finderReady = new Promise(resolve => { releaseFinder = resolve; });
@@ -104,11 +104,11 @@ try {
     const earlyPage = await earlyContext.newPage();
     await earlyPage.goto(`${origin}/ggulggul/`, { waitUntil: 'commit' });
     await earlyPage.waitForFunction(() => typeof window.cdOpenAllFortunes === 'function');
-    await earlyPage.locator('#cdMobileBottomNav [data-nav-key="fortunes"]').click();
+    await earlyPage.evaluate(() => window.cdOpenAllFortunes()); // 하단 메뉴의 둘러보기는 이제 /ggulggul/services/ 로 간다
     releaseFinder();
     await earlyPage.locator('#cdAllFortunesSearch').waitFor({ state: 'visible', timeout: 15000 });
     await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .gk-af-card').length >= 8);
-    console.log('[all-fortunes] delayed finder: first bottom-tab tap recovered');
+    console.log('[all-fortunes] delayed finder: first open recovered');
   } finally { releaseFinder(); await earlyContext.close(); }
 
   for (const vp of viewports) {

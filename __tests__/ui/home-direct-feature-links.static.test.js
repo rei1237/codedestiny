@@ -12,17 +12,17 @@ const {JSDOM}=require("jsdom");
 const homeDocument=new JSDOM(home).window.document;
 
 // Service discovery is ordered by the first-time visitor's tasks.
-// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 바로가기 → 대표 상담. 접힌 고민별 상담은 6단계에서 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
-const flow = ['.yh-hero', '.gk-home-cats', '#cdSignatureConsult', '.yh-featured-grid'].map(selector => homeDocument.querySelector(selector));
+// 2026-12-11 홈 재구성(설계 B): 히어로 → 고민 타일(2026-12-28, 예전 카테고리 바로가기) → 대표 상담. 접힌 고민별 상담은 6단계에서 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
+const flow = ['.yh-hero', '.gk-home-worries', '#cdSignatureConsult', '.yh-featured-grid'].map(selector => homeDocument.querySelector(selector));
 const concernFold = homeDocument.querySelector('#cdAllFortunesRoot > .yh-more-consults');
 assert.ok(concernFold && homeDocument.querySelector('#cdAllFortunesResults').compareDocumentPosition(concernFold) & 4, 'concern comparison lives in the catalog after its results');
 assert.equal(homeDocument.querySelectorAll('.yh-more-consults').length, 1, 'concern comparison is not duplicated');
 assert.ok(flow.every(Boolean), 'home exposes each discovery surface');
-for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, categories and featured consultations appear in order');
-// 카테고리 바로가기의 '전체 보기'가 기존 전체 운세 검색(시트)을 연다.
-const allEntry = homeDocument.querySelector('.gk-home-cats__all');
-assert.equal(allEntry.getAttribute('href'), '/ggulggul/?action=cdOpenAllFortunes');
-assert.equal(allEntry.dataset.action, 'cdOpenAllFortunes', '전체 보기는 기존 전체 운세 검색을 열어야 합니다');
+for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, worry tiles and featured consultations appear in order');
+// 고민 타일 아래 '전체 둘러보기'가 둘러보기 화면으로 간다. data-action 이 있으면 셸이 클릭을 가로채 옛 창을 연다.
+const allEntry = homeDocument.querySelector('.gk-home-worries__all');
+assert.equal(allEntry.getAttribute('href'), '/ggulggul/services/');
+assert.equal(allEntry.hasAttribute('data-action'), false, '전체 둘러보기는 둘러보기 화면으로 바로 이동해야 합니다');
 assert.ok(homeDocument.querySelector('#cdConcernPick').closest('#cdAllFortunesRoot'), 'concern selection belongs to the catalog (all fortunes) surface');
 // 나머지 입구는 홈에 펼치지 않고 모든 운세 시트 하나로 연다.
 for (const gone of ['id="cdhMore"', 'id="cdhServices"', 'id="cdhConcern"', 'id="cdhTodaySlot"', 'id="cdhFlowerTitle"', 'data-cdh-chemi', '{{fusionRecommendation}}', '{{lightRecommendations}}', '{{consultationDiscovery}}']) {
@@ -107,9 +107,19 @@ const covers = [...basic.querySelectorAll("a.gk-card[data-deck-basic]")];
 assert.deepEqual(covers.map(a => a.getAttribute("href")), basicIds.map(id => "/" + id + "/guide/#story"));
 // 같은 경로 덮어쓰기는 엣지 캐시에 막히므로 표지는 버전 쿼리(sync:public 이 내용 해시로 찍음)를 달고 나가야 한다.
 covers.forEach((a, i) => assert.match(a.querySelector("img").getAttribute("src"), new RegExp("^/images/story-comics/basic-" + basicIds[i] + "/cover-320\\.webp\\?v=build-[0-9a-f]{12}$")));
-// 각 체계의 시작 입구는 4번 '무료로 바로 시작' 레일이 레지스트리 액션 그대로 연다.
-assert.deepEqual(basicIds.map(id => homeDocument.querySelector('#cdhStart a[data-cd-service-id="' + id + '"]')).map(a => [a.getAttribute("href"), a.dataset.action]),
-  basicIds.map(id => {const row = registryEntries.find(s => s.id === id); return [row.href, row.action];}));
+// 각 체계의 시작 입구(예전 '무료로 바로 시작' 레일)는 둘러보기 카드와 ?action= 주소가 맡는다. 홈에 타일이 없어도 셸 런타임이 이 액션들을 연다.
+const runtime = read("js/core/index-inline-runtime.js");
+const freeEntry = runtime.match(/if \(!actionEl && (\/\^cd[^\n]+?\/)\.test\(action\)\)/);
+assert.ok(freeEntry, "타일 없이 여는 무료 홈 진입 목록을 찾지 못했습니다");
+const freeEntryPattern = new RegExp(freeEntry[1].slice(1, -1));
+for (const id of basicIds) {
+  const row = registryEntries.find(s => s.id === id);
+  assert.ok(row && row.href, id + " 레지스트리 입구");
+  const action = row.action || (row.href.match(/[?&]action=([A-Za-z]+)/) || [])[1];
+  if (!action) continue;
+  assert.match(runtime, new RegExp("\\b" + action + ": true"), id + " 딥링크 허용 목록");
+  assert.ok(freeEntryPattern.test(action) || homeDocument.querySelector('[data-action="' + action + '"]'), id + " 은 홈 타일 없이도 열려야 합니다");
+}
 assert.equal(homeDocument.querySelectorAll(".yh-featured-grid > article").length, 4);
 assert.equal(homeDocument.querySelector("[data-featured-carousel]"), null, '대표 상담은 자동 넘김 덱이 아니라 가로 레일이다');
 // Chapter counts follow each report's own table of contents (aura v5 has ten chapters).

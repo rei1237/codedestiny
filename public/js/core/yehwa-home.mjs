@@ -183,7 +183,7 @@ export function mountYehwaHome(root) {
   root.dataset.yhMounted = 'true';
   const controller = new root.ownerDocument.defaultView.AbortController();
   mountFeaturedCarousel(root, controller.signal);
-  // 2026-12-11 홈 재구성: 대표 상담(#cdSignatureConsult)·카테고리 섹션(#homeServices)은 히어로 섹션 밖 형제다.
+  // 2026-12-11 홈 재구성: 대표 상담(#cdSignatureConsult)·색인 허브 카드(#homeServices)는 히어로 섹션 밖 형제다.
   // 고민 피커·안내 투어는 홈 퍼널 전체(scope)에서 찾고, 계측은 홈 표면([data-yh-home]·[data-yh-surface])에서만 한다.
   const scope = root.closest('#cdHomeFunnel') || root;
   // 6단계(2026-12-11): 고민별 상담 접힘(.yh-more-consults)은 카탈로그(#cdAllFortunesRoot) 안에 있다. 모바일에서는 그 블록이

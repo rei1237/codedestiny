@@ -129,13 +129,6 @@ try {
         if (await more.getAttribute('aria-expanded') === 'false') await more.click();
         await expect(card).toBeVisible();
       }
-      // 운세 고르기 그리드에 덧붙인 카드는 "운세 더 보기"를 눌러야 보인다(#flowV2HomeMore). 실제 버튼으로 연다.
-      if (await card.evaluate(element => !!element.closest('#flowV2HomeMore[hidden]'))) {
-        await page.locator('#flowV2Home [data-flow-v2-filter="all"]').click();
-        const moreGrid = page.locator('#flowV2Home [data-flow-v2-more]');
-        if (await moreGrid.isVisible()) await moreGrid.click();
-        await expect(card).toBeVisible();
-      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');
@@ -190,19 +183,23 @@ try {
     }
     if (width === 390) {
       // 2026-12-11 홈 재구성(설계 B): 예전 대표 상담 카드 덱(12장 넘김·카드 한장 열기·운세별 덱)은 없어졌다.
-      // 대표 상담은 4장 레일이고, 무료 사주 입력은 '무료로 바로 시작' 레일의 사주 카드가 연다.
+      // 대표 상담은 4장 레일이다. 2026-12-28 홈 정리로 '무료로 바로 시작' 레일이 빠져, 무료 사주 입력은 달빛 운세 정원의 사주 카드가 연다.
       await page.goto(base + '/ggulggul/', {waitUntil: 'load'});
       await expect(page.locator('#cdSignatureConsult .yh-featured-grid > article')).toHaveCount(4);
-      const cover = page.locator('#cdhStart a.gk-card[data-cd-service-id="saju"]');
+      await expect(page.locator('#homeExplore .gk-home-worries__tile')).toHaveCount(8);
+      await expect(page.locator('#homeExplore .gk-home-worries__all')).toHaveAttribute('href', '/ggulggul/services/');
+      await expect(page.locator('#homeServices .gk-home-hubs__card')).toHaveCount(9);
+      await expect(page.locator('#cdhStart, #flowV2Home, #cdhLightFortunes, .gk-home-cats')).toHaveCount(0);
+      const cover = page.locator('#cdhFreePromo #cdQuickServices a[data-cd-service-id="saju"]');
       await expect(cover).toHaveAttribute('data-action', 'cdOneStepFreeSajuEntry');
       await cover.scrollIntoViewIfNeeded();
-      await page.locator('#cdhStart').screenshot({path: output + '/saju-start-390.png'});
+      await page.locator('#cdQuickServices').screenshot({path: output + '/saju-start-390.png'});
       await cover.tap();
       await expect(page.locator('#destinyCardForm')).toBeVisible({timeout: 15000});
       await expect(page.locator('#tilePvwOverlay.pvw-open')).toHaveCount(0);
       await page.screenshot({path: output + '/saju-input-390.png'});
       assert.deepEqual(paid, [], 'saju entry must not start paid work');
-      console.log('PASS mobile: four featured consultations, free saju start card opens real saju input');
+      console.log('PASS mobile: four featured consultations, eight worry tiles, nine hub cards, free saju card opens real saju input');
     }
     assert.deepEqual(errors, []);
     await context.close();

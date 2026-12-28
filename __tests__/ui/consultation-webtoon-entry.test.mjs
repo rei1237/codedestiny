@@ -46,7 +46,7 @@ test('all 13 stories retain an existing service, art, three benefits and a dedic
       assert.equal(link.closest('.cd-picker-card').querySelector('.cd-picker-main').getAttribute('href'), service.href, id);
     }
   }
-  // FLOW_V2 on: the bottom tabs are 홈·상담·오늘의 운세·보관함 (webtoon tab removed). Story pages, /ggulggul/services/ and the
+  // FLOW_V2 on: the bottom tabs are 홈·둘러보기·질문하기·보관함 (webtoon tab removed). Story pages, /ggulggul/services/ and the
   // entry screen still link to /ggulggul/#homeStoryTitle, so the shelf heading must remain the landing target.
   assert.ok(dom.window.document.querySelector('h2#homeStoryTitle, #homeStoryTitle'));
   assert.ok(dom.window.document.querySelector('.yh-library'));

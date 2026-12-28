@@ -71,6 +71,23 @@ test("question, locale, referral and legacy return queries leave before any HTML
   assert.equal(post.headers.get("Location"), "https://code-destiny.com/ggulggul/");
 });
 
+test("only the bare all-fortunes popup link moves to Explore", async () => {
+  for (const [search, expected] of [
+    ["?action=cdOpenAllFortunes", "/ggulggul/services/"],
+    ["?action=cdOpenAllFortunes&utm_source=k", "/ggulggul/services/?utm_source=k"],
+    ["?q=%EC%9E%AC%ED%9A%8C&action=cdOpenAllFortunes", "/ggulggul/services/?q=%EC%9E%AC%ED%9A%8C"],
+  ]) {
+    const response = await worker.fetch(new Request(`https://code-destiny.com/ggulggul/${search}`), noAsset);
+    assert.equal(response.status, 301, search);
+    assert.equal(response.headers.get("Location"), `https://code-destiny.com${expected}`);
+  }
+  for (const search of ["?action=cdOpenAllFortunes&paymentId=original", "?action=cdOpenAllFortunes&code=a&state=b", "?action=openTarotModal", "?q=x"]) {
+    const response = await worker.fetch(new Request(`https://code-destiny.com/ggulggul/${search}`), { ASSETS: { fetch: async () => new Response("main content") } });
+    assert.equal(response.status, 200, search);
+    assert.equal(response.headers.get("Location"), null, search);
+  }
+});
+
 test("the main screen and unrelated pages still serve assets without a redirect loop", async () => {
   for (const path of ["/ggulggul/", "/yeongnyangi/", "/today/", "/icons/logo.png"]) {
     const response = await worker.fetch(new Request(`https://code-destiny.com${path}`), {

@@ -2924,7 +2924,8 @@
         "celestialHarmony": "Celestial Harmony"
       },
       "featuredChaptersShort": "Contents",
-      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better."
+      "webtoonDesc": "Each of the six readings looks at something different. Knowing it helps you change things for the better.",
+      "exploreAll": "See all readings"
     },
     "install": {
       "iosNote": "On iPhone and some in-app browsers the button may not add the app directly. In Safari, tap Share → ‘Add to Home Screen’."
@@ -8055,6 +8056,14 @@
         "consultV2": "Consulta",
         "consultV2Tab": {
           "ariaLabel": "Elegir una consulta"
+        },
+        "explore": "Explore",
+        "exploreTab": {
+          "ariaLabel": "Explore services"
+        },
+        "ask": "Ask",
+        "askTab": {
+          "ariaLabel": "Ask a question"
         }
       },
       "cdMobileBottomNavQuick": {

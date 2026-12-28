@@ -91,7 +91,7 @@ const CATEGORY_LINKS = {
   "자미두수": [
     { href: "/ziwei", label: seoGrowthArticleText("sga_14_prop_label") },
     { href: "/ziwei/chart", label: seoGrowthArticleText("sga_15_prop_label") },
-    { href: "/premium", label: seoGrowthArticleText("sga_16_prop_label") },
+    { href: "/ggulggul/services/?view=consult", label: seoGrowthArticleText("sga_16_prop_label") },
     { href: "/insights/ziwei-wealth-career", label: seoGrowthArticleText("sga_17_prop_label") },
     { href: "/saju", label: seoGrowthArticleText("sga_18_prop_label") },
   ],

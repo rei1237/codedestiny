@@ -53,9 +53,8 @@ try {
         if (await toggle.count()) await toggle.first().click();
         else await page.evaluate(()=>{document.documentElement.classList.add('neo-mode');document.body.classList.add('neo-mode');});
       }
-      // Use the existing, real entry control; no synthesized finder DOM or forced visibility.
-      const entry=width<500 ? page.locator('#cdMobileBottomNav [data-nav-key="fortunes"]') : page.locator('.gk-home-cats__all'); // 2026-12-11 홈 재구성: 옛 .cdh-all-cta__btn 자리
-      await entry.click();
+      // 2026-12-28 홈 정리로 이 창을 여는 버튼이 없어졌다(전체 목록은 /ggulggul/services/). 딥링크(?action=cdOpenAllFortunes)와 같은 실제 함수로 연다.
+      await page.evaluate(()=>window.cdOpenAllFortunes());
       const finder=page.locator('#cdAllFortunesRoot'), input=page.locator('#cdAllFortunesSearch');
       await expect(input).toBeVisible();
       await finder.locator('[data-cd-explore]>summary').click();

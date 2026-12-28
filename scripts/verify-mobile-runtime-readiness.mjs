@@ -65,13 +65,15 @@ check("bottom navigation matches its canonical slots", bottomNavVerification.sta
 if (bottomNavVerification.status !== 0) {
   console.error(bottomNavVerification.error?.message || bottomNavVerification.stderr || bottomNavVerification.stdout);
 }
-// 셸에서 모든 운세·마이 탭이 이동 대신 실행하는 인페이지 동작 (오버레이 / 프로필 시트)
-check("bottom navigation keeps shell in-page actions", includesAll(index, [
+// 셸에서 이동 대신 실행하는 인페이지 동작(무료 사주 입력 / 프로필 시트)
+check("home keeps shell in-page actions", includesAll(index, [
   "data-action=\"cdOneStepFreeSajuEntry\"",
-  "data-action=\"cdOpenAllFortunes\"",
   "data-action=\"dpOpenList\"",
   "id=\"cdhFeatured\"",
 ]));
+// 2026-12-28 홈 정리: 전체 목록은 셸 창이 아니라 둘러보기 페이지다. 홈의 고민 타일 8개·전체 둘러보기와 하단 메뉴가 함께 연결한다.
+check("home and bottom navigation link to the explore page", (index.match(/<a class="gk-home-worries__tile" href="\/ggulggul\/services\/\?worry=/g) || []).length === 8
+  && includesAll(index, ["<a class=\"gk-home-worries__all\" href=\"/ggulggul/services/\"", "data-nav-key=\"explore\" data-nav-icon=\"✦\" href=\"/ggulggul/services/\""]));
 check("profile sheet exposes my-page entry", includesAll(index, ["dp-sheet-foot", "dp-sheet-foot__link"]));
 check("bottom navigation has requested quick categories", includesAny(index, ["꽃/해몽", "꽃·해몽"]) && includesAll(index, ["cd-mobile-bottom-nav__chip\" data-nav-key=\"saju\"", "data-nav-key=\"oracle\"", "data-nav-key=\"cosmic\"", "data-nav-key=\"music\"", "data-nav-key=\"vvip\""]));
 check("home exposes representative internal features", includesAll(index, ["href=\"/fortune-tea-house/\"", "href=\"/neo-operation-room/\"", "href=\"/music/\"", "data-action=\"openTarotModal\"", "destinyCardForm"]));

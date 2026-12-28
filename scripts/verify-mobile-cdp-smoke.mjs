@@ -363,7 +363,7 @@ try {
 
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
   // 모든 운세 탭은 이동하지 않고 풀스크린 오버레이를 전체 개요 모드로 연다.
-  await tapSelector(cdp, "#cdMobileBottomNav .cd-mobile-bottom-nav__main [data-nav-key=\"fortunes\"]");
+  await evaluate(cdp, "window.cdOpenAllFortunes()");
   // Visual exit completes at 280ms; allow scheduler margin before checking the
   // follow-up display:none cleanup under CDP's mobile emulation load.
   await delay(800);
@@ -391,10 +391,10 @@ try {
       overviewScrollHeight: panel ? panel.scrollHeight : 0,
       overviewClientHeight: panel ? panel.clientHeight : 0
     };
-  })()`, "after bottom nav all-fortunes tap");
-  assert(afterFortunesNav.overlayOpen && afterFortunesNav.overviewShown, "bottom nav all-fortunes opens the overview overlay", afterFortunesNav);
+  })()`, "after opening all-fortunes");
+  assert(afterFortunesNav.overlayOpen && afterFortunesNav.overviewShown, "all-fortunes opens the overview overlay", afterFortunesNav);
   assert(afterFortunesNav.categoryCount > 0, "all-fortunes overview lists categories", afterFortunesNav);
-  assert(afterFortunesNav.activeKey === "fortunes", "all-fortunes tab marks itself active", afterFortunesNav);
+  assert(afterFortunesNav.activeKey === "explore", "the explore tab stays active while all-fortunes is open", afterFortunesNav);
   assert(afterFortunesNav.navDisplay === "none" && afterFortunesNav.navPointerEvents === "none" && afterFortunesNav.navAriaHidden === "true", "immersive all-fortunes removes the bottom-nav layout and touch target", afterFortunesNav);
   assert(afterFortunesNav.panelBottom >= afterFortunesNav.viewportHeight - 1, "all-fortunes content extends through the released bottom safe area", afterFortunesNav);
   assert(afterFortunesNav.inputPageVisibility === "hidden" && afterFortunesNav.inputPagePointerEvents === "none", "all-fortunes hides the main home shell from visual and touch hit-testing", afterFortunesNav);
@@ -446,7 +446,7 @@ try {
   })()`, "after all-fortunes close");
   assert(!afterFortunesClose.overlayOpen && afterFortunesClose.navDisplay !== "none" && afterFortunesClose.navPointerEvents !== "none" && afterFortunesClose.navAriaHidden !== "true", "closing all-fortunes restores a usable bottom nav", afterFortunesClose);
 
-  await tapSelector(cdp, "#cdMobileBottomNav .cd-mobile-bottom-nav__main [data-nav-key=\"fortunes\"]");
+  await evaluate(cdp, "window.cdOpenAllFortunes()");
   await delay(450);
   const restoredFortunesState = await evaluate(cdp, "({ currentCollection: window.cdMobileCollectionFullscreen?.getCurrent?.() || null, overlayOpen: !!window.cdMobileCollectionFullscreen?.isOpen?.() })", "restored all-fortunes state");
   assert(restoredFortunesState.overlayOpen && restoredFortunesState.currentCollection === "miscCollection", "reopening all-fortunes preserves its selected collection", restoredFortunesState);
@@ -469,7 +469,7 @@ try {
   // 시트 뒤의 단언들(inert 누수 0, 컬렉션이 접히지 않음, 진입한 기능이 히트 테스트를 소유,
   // 닫기 버튼이 안 덮임)은 값이 그대로다 — 진입 지점만 타일 탭에서 시트 CTA 로 돌아왔을 뿐이다.
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
-  await tapSelector(cdp, "#cdMobileBottomNav .cd-mobile-bottom-nav__main [data-nav-key=\"fortunes\"]");
+  await evaluate(cdp, "window.cdOpenAllFortunes()");
   await delay(700);
   await tapSelector(cdp, '.cd-fov__cat[data-collection-id="tarotCollection"]');
   await delay(450);
@@ -538,7 +538,7 @@ try {
 
   // ③ 유료 타일 탭 = 상세 시트. 진입은 시트 CTA 가 맡는다.
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
-  await tapSelector(cdp, "#cdMobileBottomNav .cd-mobile-bottom-nav__main [data-nav-key=\"fortunes\"]");
+  await evaluate(cdp, "window.cdOpenAllFortunes()");
   await delay(700);
   await tapSelector(cdp, '.cd-fov__cat[data-collection-id="tarotCollection"]');
   await delay(450);

@@ -35,8 +35,8 @@ try {
     page.setDefaultNavigationTimeout(180000);
     await page.goto(base+'/ggulggul/',{waitUntil:'domcontentloaded'});
     await expect(page.locator('.cd-boot-gate__veil')).toBeHidden({timeout:120000});
-    const allFortunes=page.locator('.yh-all:visible, .gk-home-cats__all:visible, .cdh-all-cta__btn:visible').first(); // 2026-12-11 홈 재구성: '전체 보기' 타일
-    await allFortunes.click();
+    await page.waitForFunction(()=>typeof window.cdOpenAllFortunes==='function');
+    await page.evaluate(()=>window.cdOpenAllFortunes()); // 2026-12-28 홈 정리: 창을 여는 버튼이 없어 딥링크와 같은 함수로 연다
     const search=page.locator('#cdAllFortunesSearch');
     for(const [slug,query]of [['palm-reading','손금'],['ziwei','자미두수'],['sukuyo','숙요'],['vedic','베다'],['astrology','점성술'],['life-book-ai','인생의 책']]){
       console.log(`Searching ${width}px ${slug}`);

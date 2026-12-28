@@ -6,7 +6,7 @@ const text = path => readFileSync(new URL('../../' + path, import.meta.url), 'ut
 const copy = JSON.parse(text('public/i18n/ko/contentsHome.json')).contentsHome;
 const page = text('app/contents/page.tsx');
 
-test('콘텐츠 홈은 기존 경로와 있는 표지로만 연결하고 색인·사이트맵·푸터 진입을 갖춘다', () => {
+test('콘텐츠 홈은 기존 경로와 있는 표지로만 연결하고 색인·사이트맵·전체 서비스 진입을 갖춘다', () => {
   assert.match(page, /buildSeoMetadata\(\{\s*path,/);
   assert.match(page, /const path = '\/contents';/);
   assert.equal((page.match(/<h1>/g) || []).length, 1);
@@ -18,7 +18,7 @@ test('콘텐츠 홈은 기존 경로와 있는 표지로만 연결하고 색인�
     assert.ok(existsSync(new URL('../../public' + image.slice(8, -1), import.meta.url)), image);
   }
   assert.match(text('scripts/generate-sitemap.mjs'), /\{ path: "\/contents", changefreq: "monthly", priority: 0\.7 \}/);
-  assert.match(text('app/components/SiteFooterHub.jsx'), new RegExp(`\\{ href: "/contents/", text: "${copy.title} — `));
+  assert.match(text('lib/catalog/services-directory.mjs'), new RegExp(`\\{ href: '/contents/', label: '${copy.title} — `));
 });
 
 test('문구는 한 파일에서 오고 브랜드 이름·가짜 수치를 직접 적지 않는다', () => {

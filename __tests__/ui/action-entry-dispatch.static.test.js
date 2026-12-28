@@ -198,6 +198,33 @@ test("런타임은 타일을 찾은 뒤에만 action 을 선점한다", () => {
   );
 });
 
+test("무료 홈 진입 딥링크는 홈에 카드가 없어도 열린다 (2026-12-28 홈 정리)", () => {
+  // 홈의 기본 운세 6칸을 걷어내면서 cdHomeZiweiEntry·cdOpenAllFortunes 의 타일이 사라졌다. 런처 폴백은 이 이름들을 모른다.
+  const start = runtime.indexOf("function __cdRunRouteActionOnce");
+  const body = runtime.slice(start, runtime.indexOf("\n}\n", start) + 2);
+  const run = (action) => {
+    const calls = [];
+    const win = {};
+    const scope = {
+      __cdRouteActionAllowList: { [action]: true },
+      __cdGetRouteActionParam: () => action,
+      __cdFindRouteActionElement: () => null,
+      __cdInvokeAction: (invoked, el) => calls.push([invoked, el.attrs["data-action"]]),
+      __cdApplySeoLandingEntryHandoff: () => {},
+      __cdReleaseDeepLinkBootCover: () => {},
+      __cdReleaseDeepLinkCoverWhenModalVisible: () => {},
+    };
+    const doc = { createElement: () => ({ attrs: {}, setAttribute(key, value) { this.attrs[key] = value; } }) };
+    new Function("window", "document", ...Object.keys(scope), `${body}; __cdRunRouteActionOnce();`)(win, doc, ...Object.values(scope));
+    return { calls, handled: win.__cdRouteActionHandled };
+  };
+  for (const action of ["cdHomeZiweiEntry", "cdHomeSukuyoEntry", "cdHomeVedicEntry", "cdHomeAstroEntry", "cdHomeTarotEntry", "cdOneStepFreeSajuEntry", "cdOpenAllFortunes"]) {
+    assert.deepEqual(run(action), { calls: [[action, action]], handled: action }, action);
+  }
+  // 잠금 속성이 필요한 액션은 타일 없이 열지 않는다.
+  assert.deepEqual(run("startCompatibilityReading"), { calls: [], handled: undefined });
+});
+
 test("런타임 타일 탐색은 모바일 컬렉션 가상화로 떼어 둔 카드도 본다 (2026-11-21 자존감 타로)", () => {
   // 모바일은 닫힌 컬렉션 카드를 문서에서 떼어 collection.__cdLazyCards 에만 둔다. 러너가 그 뒤에 돌면
   // 타일을 못 찾고, 런처 폴백은 지연 로더를 부르지 않아 자존감·재회 타로 딥링크가 열리지 않았다.

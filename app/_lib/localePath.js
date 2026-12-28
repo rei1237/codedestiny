@@ -1,11 +1,11 @@
 /**
- * Locale prefixes used by next.config.mjs beforeFiles rewrites (nested paths only).
- * Must match LOCALE_PATH_SLUGS in next.config.mjs.
+ * Locale prefixes of the exported locale pages (/en, /ja, /zh, /zh-tw) plus the older long forms.
  */
 const LOCALE_PREFIXES = [
   "/en",
   "/ja",
   "/zh",
+  "/zh-tw",
   "/en-us",
   "/ja-jp",
   "/zh-cn",
