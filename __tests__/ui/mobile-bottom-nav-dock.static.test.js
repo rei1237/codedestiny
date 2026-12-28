@@ -66,7 +66,11 @@ test("셸 탭바 도색은 정원 블록 한 곳에만 있다", () => {
 });
 
 test("하단 메뉴는 접히지 않는다 — 손잡이도 저장된 접힘 상태도 남아 있지 않다", () => {
-  for (const file of ["index.html", "app/components/MobileBottomNav.tsx", "app/components/ExploreNav.jsx", "app/layout.js"]) {
-    assert.doesNotMatch(read(file), /cdMobileBottomNavToggle|cd-mnav-collapse|mnavCollapsed|cd-mnav__handle/i, file);
+  for (const file of [
+    "index.html", "app/components/MobileBottomNav.tsx", "app/components/ExploreNav.jsx", "app/layout.js", "app/_lib/mobile-tabs.ts",
+    "styles/mobile-bottom-nav.css", "app/components/ExploreNav.module.css", "app/components/fortune-landing.module.css",
+    "app/components/guided-flow/guided-flow.module.css", "app/records/records.module.css",
+  ]) {
+    assert.doesNotMatch(read(file), /cdMobileBottomNavToggle|cd-mnav-collapse|cd-mnav-handle|mnavCollapsed|MNAV_TOGGLE|cd-mnav__(?:handle|chevron)/i, file);
   }
 });

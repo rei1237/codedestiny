@@ -242,12 +242,6 @@ const ACCEPTED = new Map([
 
   [".cd-mnav__icon|fixed-height", { why: "탭 아이콘 24x24 — 글자를 담지 않는다." }],
   [".cd-mnav__icon|fixed-width", { why: "탭 아이콘 24x24." }],
-  [".cd-mnav__handle|fixed-height", { why: "접기 손잡이는 텍스트를 담지 않는 조작 영역이다." }],
-  [".cd-mnav__handle|fixed-width", { why: "접힌 상태의 손잡이는 고정된 조작 영역이며 텍스트를 담지 않는다." }],
-  [".cd-mnav__handle::before|fixed-height", { why: "접기 손잡이 막대 장식 — 글자를 담지 않는다." }],
-  [".cd-mnav__handle::before|fixed-width", { why: "접기 손잡이 막대 장식 — 글자를 담지 않는다." }],
-  [".cd-mnav__chevron|fixed-height", { why: "접기 방향 화살표 장식 — 글자를 담지 않는다." }],
-  [".cd-mnav__chevron|fixed-width", { why: "접기 방향 화살표 장식 — 글자를 담지 않는다." }],
   [
     ".cd-mobile-bottom-nav__item::before|fixed-height",
     { why: "선택 상태 배경 장식 의사요소 — 글자를 담지 않는다." },

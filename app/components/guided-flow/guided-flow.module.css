@@ -372,13 +372,6 @@
 :global(body.cd-mnav-mounted) .cta {
   bottom: var(--cd-mnav-offset);
 }
-/* 769px 이상 도크는 접기 손잡이(--cd-mnav-handle-h)가 바 위로 솟아 있다. offset 은 바 높이만 세므로
-   CTA 안내문 가운데가 손잡이에 가렸다(960 실측). 접힘 상태는 offset 이 이미 손잡이 높이라 제외한다. */
-@media (min-width: 769px) {
-  :global(body.cd-mnav-mounted:not(.cd-mnav-collapsed)) .cta {
-    bottom: calc(var(--cd-mnav-offset) + var(--cd-mnav-handle-h));
-  }
-}
 /* 입력 단계에서는 하단 메뉴를 숨기므로(cd-guided-input) CTA 가 화면 바닥에 붙는다. */
 :global(body.cd-mnav-mounted.cd-guided-input:not(#cd-none)) .cta {
   bottom: 0;

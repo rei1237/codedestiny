@@ -1,7 +1,7 @@
 /**
  * 하단 네비가 차지하는 높이. 자체 sticky CTA 를 가진 화면이 이 값만큼 위로 올라오면 된다.
  * 소비처가 11곳이라(app/app/_components/AppShell.tsx · master-love-codex · neo-war-room ·
- * destiny-compass …) 데스크탑 접힘도 **이 변수 하나만** 바꿔 전파한다 — 소비처를 따로 고치지 않는다.
+ * destiny-compass …) 바 높이가 바뀌면 **이 변수 하나만** 바꿔 전파한다 — 소비처를 따로 고치지 않는다.
  *
  * 🔴 예전에는 `--cd-mnav-offset: 0px` 만 든 :root 블록이 위에 하나 더 있었다. 탭바가 모바일
  *    전용이던 시절 "네비가 없는 뷰포트에서는 0" 을 뜻했는데, 데스크탑 게이팅이 사라지면서
@@ -9,10 +9,8 @@
  */
 :root {
   /* 렌더된 바의 **바깥 높이**다 — 토큰이 아니라 실측값이다.
-     모바일(기본): 패널 102(손잡이 44 + 링크 44 + 하단 12 + 테두리 2) + 바닥 간격 6 = 108.
-     2026-12-07: 손잡이가 16px 이라 실제 터치 영역이 87×16 이었다 — 셸 탭바와 같은 44px 손잡이 줄로
-     맞추고 위 여백 6px·링크 4px 를 덜어 냈다(셸 #cdMobileBottomNav 도 같은 102px 패널).
-     접힌 상태에는 44px 손잡이만 남아 다시 펼칠 수 있다.
+     지금 그리는 4칸 띠의 높이는 ExploreNav.module.css 가 :has 로 덮어쓴다. 이 값은 띠가 붙기 전과
+     :has 를 모르는 브라우저가 쓰는 큰 쪽 기본값이다(접기 손잡이가 있던 때의 108 을 그대로 둔다).
      데스크탑(아래 769px 블록)은 바닥에서 띄운 도크라 따로 준다.
      🔴 예전 값 56px 는 바 자신의 패딩 14px 를 빼먹은 값이라, --cd-mnav-offset 을 쓰는
      14곳(app-shell·destiny-compass·island-consult·prompt-hub·destiny-bias·
@@ -21,7 +19,6 @@
      🔴 기본값은 반드시 **큰 쪽(모바일)** 이어야 한다 — __tests__/ui/mobile-bottom-nav-geometry
      .static.test.js 가 이 :root 블록 하나만 읽어 부품 합과 대조하기 때문이다. */
   --cd-mnav-bar-h: 108px;
-  --cd-mnav-handle-h: 44px;
   --cd-mnav-offset: calc(var(--cd-mnav-bar-h) + env(safe-area-inset-bottom, 0px));
 }
 
@@ -119,52 +116,6 @@ body.cd-guided-input .cd-mnav {
   font-size: 1.125rem;
   line-height: 24px;
 }
-.cd-mnav__handle {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 16px;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--cd-nav-muted);
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.cd-mnav__handle::before {
-  content: "";
-  width: 28px;
-  height: 3px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.42;
-  pointer-events: none;
-}
-
-.cd-mnav__handle:focus-visible {
-  outline: 2px solid var(--cd-nav-active);
-  outline-offset: 2px;
-}
-
-.cd-mnav__chevron {
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 0.2s ease;
-}
 
 .cd-mnav__label {
   display: block;
@@ -219,52 +170,9 @@ body.cd-mnav-mounted {
   padding-bottom: calc(var(--cd-mnav-bar-h) + 12px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 접힌 뒤에도 44px 손잡이는 남긴다. transform 으로 바 전체를 밀어내면
-   모바일에서 되돌아올 조작점까지 사라지므로, 목록만 감추고 레이아웃 높이를 줄인다. */
-body.cd-mnav-mounted.cd-mnav-collapsed {
-  --cd-mnav-offset: calc(var(--cd-mnav-handle-h) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: calc(var(--cd-mnav-handle-h) + 8px + env(safe-area-inset-bottom, 0px));
-}
-
-body.cd-mnav-mounted.cd-mnav-collapsed .cd-mnav {
-  padding-top: 0;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: none;
-  border-top: 0;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  pointer-events: none;
-}
-
-body.cd-mnav-collapsed .cd-mnav__list {
-  display: none;
-}
-
-body.cd-mnav-collapsed .cd-mnav__handle {
-  position: relative;
-  top: auto;
-  left: auto;
-  width: 88px;
-  height: var(--cd-mnav-handle-h);
-  margin: 0 auto;
-  border: 1px solid var(--cd-nav-line);
-  border-radius: 999px;
-  background: var(--cd-nav-bg);
-  box-shadow: var(--cd-nav-shadow);
-  pointer-events: auto;
-}
-
-body.cd-mnav-collapsed .cd-mnav__chevron {
-  top: 20px;
-  transform: rotate(-135deg);
-}
-
-/* 모바일 패널 기하(2026-12-07): 손잡이 줄이 곧 44px 터치 영역이고 위 여백을 대신한다.
-   링크는 아이콘 24 + 간격 3 + 라벨 12 + 위 4 = 43px 이 44px 칸에 든다. 데스크탑 도크는 아래 블록 그대로. */
+/* 모바일 패널 기하(2026-12-07). 링크는 아이콘 24 + 간격 3 + 라벨 12 + 위 4 = 43px 이 44px 칸에 든다. 데스크탑 도크는 아래 블록 그대로. */
 @media (max-width: 768px) {
   .cd-mnav { padding-top: 0px; }
-  .cd-mnav__handle { height: var(--cd-mnav-handle-h); }
   .cd-mnav__link { min-height: 44px; padding: 4px 2px 0; }
 }
 @media (max-width: 400px) {
@@ -278,13 +186,6 @@ body.cd-mnav-collapsed .cd-mnav__chevron {
        🔴 여기서 --cd-mnav-offset 을 다시 쓸 필요는 없다 — 같은 요소(:root)의 선언이라
        offset 의 var(--cd-mnav-bar-h) 가 이 값을 읽는다. */
     --cd-mnav-bar-h: 81px;
-  }
-
-  /* 도크의 접기 손잡이는 바 위로 --cd-mnav-handle-h 만큼 솟는다. 본문 끝 여백이 바만 세면
-     맨 끝 저작권 줄이 손잡이에 영구히 가렸다(/saju/free/ 960, 2026-11-26 실측).
-     접힘 상태는 아래 더 구체적인 collapsed 규칙이 이긴다. */
-  body.cd-mnav-mounted {
-    padding-bottom: calc(var(--cd-mnav-bar-h) + var(--cd-mnav-handle-h) + 12px + env(safe-area-inset-bottom, 0px));
   }
 
   /* 🔴 데스크탑에서 전폭 도색을 하지 않는다 — 내용은 max-width 560px 인데 바는 left:0/right:0 라
@@ -308,45 +209,6 @@ body.cd-mnav-collapsed .cd-mnav__chevron {
     border: 0;
   }
 
-  .cd-mnav__handle {
-    position: absolute;
-    pointer-events: auto;
-    left: 50%;
-    top: calc(-1 * var(--cd-mnav-handle-h));
-    width: 72px;
-    height: var(--cd-mnav-handle-h);
-    margin: 0 0 0 -36px;
-    border: 1px solid var(--cd-nav-line);
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    background: var(--cd-nav-bg);
-    color: var(--cd-nav-muted);
-  }
-
-  .cd-mnav__handle::before {
-    width: 24px;
-  }
-
-  .cd-mnav__chevron {
-    top: 9px;
-  }
-
-  .cd-mnav__handle:hover {
-    background: var(--cd-nav-bg);
-    color: var(--cd-nav-muted);
-  }
-
-  body.cd-mnav-collapsed .cd-mnav__handle {
-    width: 72px;
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    box-shadow: none;
-  }
-
-  body.cd-mnav-collapsed .cd-mnav__chevron {
-    top: 9px;
-  }
-
   .cd-mnav__list {
     position: relative;
     pointer-events: auto;
@@ -366,8 +228,6 @@ body.cd-mnav-collapsed .cd-mnav__chevron {
 
 @media (prefers-reduced-motion: reduce) {
   .cd-mnav,
-  .cd-mnav__handle,
-  .cd-mnav__chevron,
   .cd-mnav__link {
     transition: none;
   }
