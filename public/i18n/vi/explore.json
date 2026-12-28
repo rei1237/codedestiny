@@ -265,7 +265,7 @@
         "n": "Hunminjeongeum Naming Studio"
       },
       "fortune-chat": {
-        "q": "Ask just one question",
+        "q": "Which reading fits this worry?",
         "n": "Conversational Reading"
       },
       "tarot-love-relationship": {
@@ -635,6 +635,10 @@
       "entry-webtoon": {
         "q": "Consultation tales as comics?",
         "n": "Consultation Webtoon"
+      },
+      "yeoni-one-question": {
+        "q": "Just one thing on your mind?",
+        "n": "Yeoni's One-Question Reading"
       }
     }
   }

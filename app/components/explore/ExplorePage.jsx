@@ -1,6 +1,7 @@
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import light from '@/lib/payment/light-fortunes.generated.json';
 import catalog from '@/public/i18n/ko/catalog.json';
+import { IS_APP_BUILD } from '@/lib/app-build-target';
 import { getLocalizedPublicHref } from '@/lib/i18n/routes';
 import { localeUrlSegment } from '@/lib/i18n/locales';
 import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards, localizedShellHref } from '@/lib/marketing/explore-cards.mjs';
@@ -21,7 +22,7 @@ export default function ExplorePage({ locale = 'ko', runtime = locale, copy, con
     if (locale === 'ko') return href;
     return localizedShellHref(href, localeUrlSegment(locale)) || getLocalizedPublicHref(href, locale);
   };
-  const source = exploreCards(registry, catalog).map(card => (lightKeys.has(card.fk) ? { ...card, light:true } : card));
+  const source = exploreCards(registry, catalog, { app:IS_APP_BUILD }).map(card => (lightKeys.has(card.fk) ? { ...card, light:true } : card));
   const cards = copy.cards ? localizeCards(source, copy.cards, localizeHref) : source;
   const { index, pass, ...words } = copy;
   const byId = new Map(cards.map(card => [card.id, card]));

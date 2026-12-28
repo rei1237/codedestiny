@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards, localizedShellHref } from '../../lib/marketing/explore-cards.mjs';
 import { findCards, searchIndex } from '../../lib/marketing/explore-search.mjs';
+import { matchesOneQuestion } from '../../lib/marketing/one-question-entry.mjs';
 import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
 import { pickCandidates } from '../../lib/marketing/explore-picks.mjs';
 import { EMPTY, SHELF_IDS, SHELF_SIZE, TOPIC_IDS, WORRY_IDS, WORRY_SIZE, exploreQuery, filterCards, isFree, parseExploreState, pickScope, shelfCards } from '../../lib/marketing/explore-view.mjs';
@@ -18,7 +19,7 @@ const cards = exploreCards(registry, catalog);
 const ids = list => list.map(card => card.id);
 
 test('카드는 서비스 하나에 하나이고 그림 파일이 실제로 있다', () => {
-  assert.equal(cards.length, 104);
+  assert.equal(cards.length, 105);
   for (const key of ['id', 'q', 'href']) assert.equal(new Set(cards.map(card => card[key])).size, cards.length, key);
   const keyed = cards.filter(card => card.fk);
   assert.equal(new Set(keyed.map(card => card.fk)).size, keyed.length, '상품 키');
@@ -69,6 +70,19 @@ test('검색은 생활 속 말로 찾고, 없는 말에는 가까운 서비스 �
   assert.equal(new Set(none.suggestions).size, 3);
 });
 
+test('한 질문 상담은 홈 검색이 알아듣는 말로 모두 찾히고, 앱에서는 카드가 없다', () => {
+  const id = 'yeoni-one-question';
+  const index = searchIndex({ registry, copy:catalog, cards, now:Date.parse('2026-12-28T00:00:00+09:00') });
+  for (const query of ['한질문', '한 질문', '한 질문 상담', '질문', '질문하기', '질문 상담', '고민상담', '짧은 상담', '카톡', '카톡 상담', '카카오톡', '카카오톡 상담', '카카오톡으로 받기']) {
+    assert.ok(matchesOneQuestion(query), query);
+    assert.ok(findCards(index, query).matches.includes(id), query);
+  }
+  assert.ok(findCards(index, '질문 하나').matches.includes(id));
+  for (const query of ['한 질문', '한 질문 상담']) assert.equal(findCards(index, query).matches[0], id, query);
+  assert.deepEqual(ids(cards).filter(item => !ids(exploreCards(registry, catalog, { app:true })).includes(item)), [id]);
+  assert.match(read('app/components/explore/ExplorePage.jsx'), /exploreCards\(registry, catalog, \{ app:IS_APP_BUILD \}\)/);
+});
+
 test('외국어 화면은 같은 카드를 빠짐없이 옮긴다', () => {
   const shape = (value, at = '') => (value && typeof value === 'object' ? Object.entries(value).flatMap(([key, next]) => shape(next, `${at}.${key}`)) : [at]);
   const { explore } = json('public/i18n/ko/explore.json');
@@ -102,7 +116,7 @@ test('판매가 열린 질문형 상담 넷은 고민·주제·검색·추천에
   const shown = await readOpenConcepts(ids(concepts), server([...Object.keys(LIVE), ...NOT_FOR_SALE]));
   assert.deepEqual([...shown].sort(), Object.keys(LIVE).sort());
   const open = [...cards, ...concepts.filter(card => shown.includes(card.id))];
-  assert.equal(open.length, 108);
+  assert.equal(open.length, 109);
   const keys = open.map(card => card.fk).filter(Boolean);
   assert.equal(new Set(keys).size, keys.length, '상품 키');
   const index = searchIndex({ registry, copy:catalog, cards:open, now:Date.parse('2026-12-28T00:00:00+09:00') });
