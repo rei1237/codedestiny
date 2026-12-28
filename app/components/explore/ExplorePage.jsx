@@ -3,7 +3,7 @@ import light from '@/lib/payment/light-fortunes.generated.json';
 import catalog from '@/public/i18n/ko/catalog.json';
 import { getLocalizedPublicHref } from '@/lib/i18n/routes';
 import { localeUrlSegment } from '@/lib/i18n/locales';
-import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards } from '@/lib/marketing/explore-cards.mjs';
+import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards, localizedShellHref } from '@/lib/marketing/explore-cards.mjs';
 import { READS, TOPIC_IDS } from '@/lib/marketing/explore-view.mjs';
 import Explore from './Explore';
 import s from './Explore.module.css';
@@ -19,7 +19,7 @@ const lightKeys = new Set(light.keys);
 export default function ExplorePage({ locale = 'ko', runtime = locale, copy, conceptCopy, directory }) {
   const localizeHref = href => {
     if (locale === 'ko') return href;
-    return href.startsWith('/ggulggul/?action=') ? '/' + localeUrlSegment(locale) + href : getLocalizedPublicHref(href, locale);
+    return localizedShellHref(href, localeUrlSegment(locale)) || getLocalizedPublicHref(href, locale);
   };
   const source = exploreCards(registry, catalog).map(card => (lightKeys.has(card.fk) ? { ...card, light:true } : card));
   const cards = copy.cards ? localizeCards(source, copy.cards, localizeHref) : source;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards } from '../../lib/marketing/explore-cards.mjs';
+import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards, localizedShellHref } from '../../lib/marketing/explore-cards.mjs';
 import { findCards, searchIndex } from '../../lib/marketing/explore-search.mjs';
 import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
 import { pickCandidates } from '../../lib/marketing/explore-picks.mjs';
@@ -78,6 +78,13 @@ test('외국어 화면은 같은 카드를 빠짐없이 옮긴다', () => {
     assert.deepEqual(Object.keys(texts).sort(), ids(cards).sort(), locale);
     assert.doesNotMatch(JSON.stringify([words, localizeCards(cards, texts, href => href)]), /[가-힣]/, locale);
   }
+});
+
+test('셸에서 여는 카드는 외국어 화면에서 그 언어 셸로 간다', () => {
+  const shell = cards.map(card => localizedShellHref(card.href, 'en')).filter(Boolean);
+  assert.equal(shell.length, 9);
+  for (const href of shell) assert.match(href, /^\/en\/\?action=\w+/);
+  assert.equal(localizedShellHref('/today/', 'en'), null);
 });
 
 test('질문형 상담은 목록에 섞이지 않고, 서버가 판매 중이라고 답한 것만 화면에 붙는다', () => {
