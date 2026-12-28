@@ -74,7 +74,7 @@ try{
   await field.fill(draft);
   await page.setViewportSize({width:360,height:420});
   await field.focus();
-  const next=page.getByRole('button',{name:'상담과 결제 확인하기'});
+  const next=page.getByRole('button',{name:'상담 방식과 가격 확인하기'});
   await next.scrollIntoViewIfNeeded();
   const bounds=await next.boundingBox();
   assert.ok(bounds&&bounds.y>=0&&bounds.y+bounds.height<=421);

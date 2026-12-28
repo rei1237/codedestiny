@@ -44,7 +44,10 @@ test('all four published shells prerender without duplicate markers or unresolve
    for(const price of prices)assert.doesNotMatch(price,/\{amount\}|원/,route+': '+price);
    const grid=html.match(/<section class="gk-home-band" id="flowV2Home"[\s\S]*?<\/section>/)?.[0]||'';
    assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,62,route+': FLOW_V2 grid ships 12 products + 50 fortunes');
-   // 덧붙인 운세 카드(#flowV2HomeMore)는 #homeServices 와 같은 카드라 이름 번역은 셸 런타임 몫이다(기존 동작과 동일).
+   // 덧붙인 운세 카드(#flowV2HomeMore)의 이름도 home.svcName.* 키로 프리렌더된다. 설명·가격 줄은 기존 #homeServices 카드와 같은 런타임 번역이라 제목만 본다.
+   const moreTitles=[...(grid.match(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/)?.[0]||'').matchAll(/<span class="gk-card__title">([\s\S]*?)<\/span><\/span>|<span class="gk-card__title">([^<]*)<\/span>/g)].map(match=>(match[1]??match[2]).replace(/<[^>]*>/g,''));
+   assert.equal(moreTitles.length,50,route+': every added fortune card has a title');
+   for(const title of moreTitles)assert.doesNotMatch(title,/[가-힣]/,route+': added fortune card name is prerendered in the locale: '+title);
    const gridText=grid.replace(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/,' ').replace(/<[^>]*>/g,' ');
    assert.doesNotMatch(gridText,/[가-힣]/,route+': FLOW_V2 grid text is prerendered in the locale');
    const shelf=html.match(/<section[^>]*id="questionShelf"[\s\S]*?<\/section>/)?.[0]||'';

@@ -16,7 +16,8 @@ test('dedicated-pack scenarios include the reported server bill and each redeeme
  const proposal=result.dedicatedPackEvaluation;
  assert.equal(proposal.mode,'proposal_not_runtime');
  const pack=proposal.packs.find(pack=>pack.priceKRW===5000&&pack.consultations===7);
- assert.equal(pack.contributionBeforeFixedKRW,-11284.29);
+ // 2026-12-27: mackerel is costed on its real 7-chapter question book, not the 5-chapter menu manifest.
+ assert.equal(pack.contributionBeforeFixedKRW,-15800.34);
  assert.equal(pack.breakEvenMonthlyPacksWithoutSignup,null);
  const hundred=pack.monthlyScenarios.find(row=>row.monthlyPaidPacks===100&&row.signupRedemptions===0);
  assert.ok(hundred.operatingProfitScenarioKRW<0);
@@ -35,19 +36,20 @@ test('monthly fifty-pack review exposes mackerel margin limits independently of 
  for(const pack of review.packs){
   assert.ok(pack.discountToDirect>=.2-1e-9);
   assert.equal(pack.regimes.fullRecoveryPerChapterKRW.allocatedMonthlyFixedPerPackKRW,1960);
-  // Since 2026-12-24 tuna is priced on the prose model and meets the target even with every chapter fully recovered.
-  assert.equal(pack.regimes.fullRecoveryPerChapterKRW.targetMetWithoutSignup,pack.fishId==='tuna');
+  // Since 2026-12-28 tuna is costed on its real 24-chapter question book, so no pack survives every chapter fully recovered.
+  assert.equal(pack.regimes.fullRecoveryPerChapterKRW.targetMetWithoutSignup,false);
  }
  const mackerel=review.packs.find(pack=>pack.fishId==='mackerel');
  // The eight-call stress ceiling is not measured cost; the repriced direct sale now leaves a viable margin range.
  assert.equal(mackerel.thirtyPercentMarginPossibleBelowDirectPriceEvenAtInfiniteVolume,true);
- assert.ok(review.costs.filter(row=>row.fishId!=='tuna').every(row=>row.firstAttemptSuccessKRW<row.hypotheticalOneBookRetryKRW&&row.hypotheticalOneBookRetryKRW<row.fullRecoveryPerChapterKRW));
- // Tuna synthesis left Pro on 2026-12-24, so the bound is priced on the prose model.
+ assert.ok(review.costs.every(row=>row.firstAttemptSuccessKRW<row.hypotheticalOneBookRetryKRW&&row.hypotheticalOneBookRetryKRW<row.fullRecoveryPerChapterKRW));
+ // Tuna shares the question-book cap scenario of the other fish; the runtime ratio is kept only as a reference.
  const tuna=review.costs.find(row=>row.fishId==='tuna');
- assert.match(tuna.basis,/^Conservative upper bound: tunaBookCostRatio on gemini\/gemini-2\.5-flash/);
- assert.equal(tuna.costCeilingRatio,.2*1.25,'the new prose contract carries a proportional scenario ceiling');
- assert.ok(tuna.costRatioByProduct.every(row=>row.costRatio<=tuna.costCeilingRatio));
- assert.ok(tuna.legacyFlashScenario.fullRecoveryPerChapterKRW>0);
+ assert.match(tuna.basis,/^gemini\/gemini-2\.5-flash question-book cap scenario: 24 chapters, 8 self-review rewrites, 6 followups/);
+ assert.equal(tuna.fullRecoveryPerChapterKRW,Math.max(...result.products.filter(row=>row.fishId==='tuna').map(row=>row.totalCapScenarioKRW)));
+ assert.ok(tuna.fullRecoveryPerChapterKRW>review.costs.find(row=>row.fishId==='flounder').fullRecoveryPerChapterKRW);
+ assert.equal(tuna.runtimeRatioReference.costCeilingRatio,.2*1.25,'the new prose contract carries a proportional scenario ceiling');
+ assert.ok(tuna.runtimeRatioReference.costRatioByProduct.every(row=>row.costRatio<=tuna.runtimeRatioReference.costCeilingRatio));
  const allMackerel=review.monthlyFiftyPackMixes.find(mix=>mix.name==='all_mackerel');
  assert.ok(allMackerel.scenarios.find(row=>row.signupRedemptions===100).operatingProfitScenarioKRW<0);
  const introductory=result.dedicatedPackEvaluation.packs.find(pack=>pack.priceKRW===5000&&pack.consultations===7);
@@ -68,4 +70,14 @@ test('stress assumptions increase explicit costs without relabeling the result a
  }
  const allMackerel=stress.fishPackEvaluation.monthlyFiftyPackMixes.find(mix=>mix.name==='all_mackerel');
  assert.ok(allMackerel.scenarios[0].operatingProfitScenarioKRW<0);
+});
+
+// 2026-12-27: the cost cap reads the new-purchase question book, so the chapter counts match the sales contract.
+test('every product is capped on its real new-purchase question book with followups and tuna reviews',()=>{
+ const rows=Object.fromEntries(report().products.map(p=>[p.id,[p.kind,p.chapters,p.followupCalls,p.reviewCalls]]));
+ assert.deepEqual(rows.saju_mackerel,['question-book',7,0,0]);
+ assert.deepEqual(rows.tarot_flounder,['question-book',15,4,0]);
+ assert.deepEqual(rows.saju_tuna,['question-book',24,12,8]);
+ assert.deepEqual(rows.fusion_saju_ziwei,['question-book',35,10,0]);
+ assert.deepEqual(rows.fusion_all,['question-book',45,14,0]);
 });

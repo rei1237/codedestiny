@@ -86,7 +86,7 @@ export default function ConceptDemo() {
       {view === "product" ? <ConceptProductScreen productId={product.id} product={product} api={api} /> : (
         <main className={styles.page} data-cd-master={product.master}>
           <ConceptResultHead t={t} product={product} />
-          <ConceptResultView api={api} t={t} prefix={product.nameKey.replace(/\.name$/, "")} master={product.master} start={() => api.open("mock-result")} />
+          <ConceptResultView api={api} t={t} prefix={product.nameKey.replace(/\.name$/, "")} master={product.master} productId={product.id} start={() => api.open("mock-result")} />
         </main>
       )}
     </>

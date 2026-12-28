@@ -16,24 +16,53 @@
   align-items: stretch;
 }
 
-/* Preserve the existing fold handle, sheet visibility and safe area in AppChrome. */
-:global(body.cd-mnav-collapsed) .items[id="cd-mnav-list"] { display: none; }
+/* AppChrome 의 한국어 5탭은 접기 손잡이 없이 항상 펼친 띠다(저장된 접힘 상태는 MobileBottomNav 가
+   무시한다). 시트·모달이 열릴 때의 숨김과 safe area 는 기존 바를 그대로 쓴다. */
 :global(.cd-mnav) > .items {
+  /* 종이 스킨(fortune-landing)은 컨테이너가 flex 라, 이 값이 없으면 띠가 내용 폭으로 줄어든다. */
+  flex: 1 1 auto;
   background: #faf9f7;
   border-radius: 16px;
   pointer-events: auto;
 }
 :global(body.cd-mobile-nav-hidden) .items { pointer-events: none; }
-:global(body.cd-mnav-mounted:not(.cd-mnav-collapsed)):has(.items) {
-  --cd-mnav-bar-h: calc(96px + 1.7rem);
+/* 손잡이가 없으니 손잡이 높이는 0 이고, 바 높이는 실제 띠의 바깥 높이다. 하단 고정 요소가 이 값만큼
+   올라온다. 모바일: 바닥 6 + 테두리 2 + 탭(48px + 1.3 × .875rem). 접힘 규칙(0,2,1)보다 구체적이다. */
+:global(body.cd-mnav-mounted):has(:global(.cd-mnav) > .items) {
+  --cd-mnav-handle-h: 0px;
+  --cd-mnav-bar-h: calc(56px + 1.1375rem);
   --cd-mnav-offset: calc(var(--cd-mnav-bar-h) + env(safe-area-inset-bottom, 0px));
 }
+/* 라우트 스킨(0,2,1)보다 한 단계 구체적으로 써서, 한국어 띠의 색 토큰과 기하를 화면·폭마다 같게 한다. */
+:global(body nav.cd-mnav):has(> .items) {
+  --cd-nav-bg: #faf9f7;
+  --cd-nav-muted: #696573;
+}
 @media (max-width: 768px) {
-  :global(.cd-mnav):has(> .items) {
-    --cd-nav-bg: #faf9f7;
-    --cd-nav-muted: #696573;
-    padding-inline: 2px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+  :global(body nav.cd-mnav):has(> .items) {
+    bottom: 6px;
+    padding: 0 2px env(safe-area-inset-bottom, 0px);
+  }
+}
+@media (min-width: 769px) {
+  /* 띄우는 간격 18 + 테두리 2 + 탭. */
+  :global(body.cd-mnav-mounted):has(:global(.cd-mnav) > .items) {
+    --cd-mnav-bar-h: calc(68px + 1.1375rem);
+  }
+  /* 컨테이너는 투명한 위치잡기 레이어(styles/mobile-bottom-nav.css 의 데스크탑 규칙과 같은 값)이고
+     도색은 띠가 맡는다. 모바일 패널과 같은 테두리·그림자 토큰을 쓴다. */
+  :global(body nav.cd-mnav):has(> .items) {
+    bottom: 0;
+    width: auto;
+    margin-inline: 0;
+    padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  :global(.cd-mnav) > .items {
+    border: 1px solid var(--cd-nav-line);
+    box-shadow: var(--cd-nav-shadow);
   }
 }
 
