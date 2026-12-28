@@ -84,7 +84,7 @@ test('검색은 생활 속 말로 찾고, 없는 말에는 가까운 서비스 �
   assert.equal(new Set(none.suggestions).size, 3);
 });
 
-test('한 질문 상담은 홈 검색이 알아듣는 말로 모두 찾히고, 앱에서는 카드가 없다', () => {
+test('한 질문 상담은 홈 검색이 알아듣는 말로 모두 찾히고, 웹에서만 되는 상담은 앱에 카드가 없다', () => {
   const id = 'yeoni-one-question';
   const index = searchIndex({ registry, copy:catalog, cards, now:Date.parse('2026-12-28T00:00:00+09:00') });
   for (const query of ['한질문', '한 질문', '한 질문 상담', '질문', '질문하기', '질문 상담', '고민상담', '짧은 상담', '카톡', '카톡 상담', '카카오톡', '카카오톡 상담', '카카오톡으로 받기']) {
@@ -93,7 +93,7 @@ test('한 질문 상담은 홈 검색이 알아듣는 말로 모두 찾히고, �
   }
   assert.ok(findCards(index, '질문 하나').matches.includes(id));
   for (const query of ['한 질문', '한 질문 상담']) assert.equal(findCards(index, query).matches[0], id, query);
-  assert.deepEqual(ids(cards).filter(item => !ids(exploreCards(registry, catalog, { app:true })).includes(item)), [id]);
+  assert.deepEqual(ids(cards).filter(item => !ids(exploreCards(registry, catalog, { app:true })).includes(item)).sort(), ['life-fortune-ai', id]);
   assert.match(read('app/components/explore/ExplorePage.jsx'), /exploreCards\(registry, catalog, \{ app:IS_APP_BUILD \}\)/);
 });
 

@@ -43,6 +43,7 @@ function Price({ card, copy, promo, until }) {
       <b
         className={free ? s.free : purchasable ? s.won : undefined} data-free={free}
         data-cd-play-price={purchasable ? '' : undefined} data-cd-play-feature={card.fk} data-catalog-won={w || undefined}
+        suppressHydrationWarning // 앱에서는 스토어 가격 스크립트가 React 보다 먼저 이 글자를 바꾼다.
       >{label}</b>
       {notes.map(note => <i key={note}>{note}</i>)}
     </span>

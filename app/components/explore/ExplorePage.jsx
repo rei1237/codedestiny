@@ -29,6 +29,7 @@ export default function ExplorePage({ locale = 'ko', runtime = locale, copy, con
   const reads = READS.map(id => (id === 'guides' ? { id, href:localizeHref('/guides/') } : { id, href:byId.get(id).href }));
   const groups = [...TOPIC_IDS.map(id => [copy.topic[id], cards.filter(card => !card.read && card.t[0] === id)]), [copy.shelf.read, cards.filter(card => card.read)]];
   const listed = new Set(cards.map(card => card.href));
+  if (IS_APP_BUILD) listed.add('/fortune/date/'); // 앱에는 없는 화면이다(scripts/build-mobile-app.mjs REMOVED_ROUTE_DIRS).
   return (
     <main className={s.page} lang={runtime}>
       <script dangerouslySetInnerHTML={{ __html:HOLD }} />
@@ -44,7 +45,7 @@ export default function ExplorePage({ locale = 'ko', runtime = locale, copy, con
           ))}
         </details>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- 외국어 화면과 같은 전체 이동 */}
-        <a className={s.pass} href="/points/">{pass}</a>
+        <a className={s.pass} href={IS_APP_BUILD ? '/app/store/' : '/points/'}>{pass}</a>
       </div>
     </main>
   );

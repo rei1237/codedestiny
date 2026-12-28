@@ -157,7 +157,7 @@ test('한 질문 상담은 둘러보기에만 더하고 가격은 등록소의 �
   assert.ok(item.topicIds.every(id=>EXPLORE_TOPICS.some(topic=>topic.id===id)) && item.by.every(id=>EXPLORE_MASTERS[id]));
   // 홈 검색(HomeGateSearch)은 이 상품을 스스로 보여 준다. 목록에 섞이면 두 번 나온다.
   assert.ok(!catalog.some(row=>row.id===item.id || row.href===item.href || row.question===item.question));
-  assert.deepEqual(exploreOnlyEntries({ app:true }), []);
+  assert.equal(item.webOnly, true);
 });
 
 test('질문형 상담은 웹에서 판매가 열린 것만 보인다', async () => {

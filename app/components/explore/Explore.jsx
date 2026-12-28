@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { useFortunePromoActive } from '@/app/hooks/useFortunePromo';
 import { loadDictionary, valueAtPath } from '@/lib/i18n/dictionary';
 import { useLocale } from '@/lib/i18n/useT';
+import { IS_APP_BUILD } from '@/lib/app-build-target';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
 import {
   EMPTY, METHOD_GROUPS, PRICE_IDS, SHELVES, SHELF_SIZE, TOPIC_IDS, WORRY_IDS,
@@ -325,7 +326,8 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
               {tune && (
                 <div className={s.panel}>
                   <Choice title={copy.tuneBox.method} value={state.method} onChoose={method => go({ method })} options={[[null, copy.tuneBox.any], ...Object.keys(METHOD_GROUPS).map(id => [id, copy.method[id]])]} />
-                  <Choice title={copy.tuneBox.price} value={state.price} onChoose={price => go({ price })} options={[[null, copy.tuneBox.any], ...PRICE_IDS.map(id => [id, copy.tuneBox[id]])]} />
+                  {/* 앱은 스토어 가격으로 보이므로 원 단위로 나누는 조건을 두지 않는다. */}
+                  {!IS_APP_BUILD && <Choice title={copy.tuneBox.price} value={state.price} onChoose={price => go({ price })} options={[[null, copy.tuneBox.any], ...PRICE_IDS.map(id => [id, copy.tuneBox[id]])]} />}
                   <Choice title={copy.tuneBox.sort} value={state.sort} onChoose={sort => go({ sort })} options={[[null, copy.tuneBox.suggested], ['price', copy.tuneBox.byPrice]]} />
                   <button type="button" className={s.reset} onClick={() => go({ method:null, price:null, sort:null })}>{copy.tuneBox.reset}</button>
                 </div>
