@@ -8055,6 +8055,14 @@
         "consultV2": "Consult",
         "consultV2Tab": {
           "ariaLabel": "Choose a reading"
+        },
+        "explore": "Explore",
+        "exploreTab": {
+          "ariaLabel": "Explore services"
+        },
+        "ask": "Ask",
+        "askTab": {
+          "ariaLabel": "Ask a question"
         }
       },
       "cdMobileBottomNavQuick": {

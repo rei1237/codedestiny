@@ -8055,6 +8055,14 @@
         "consultV2": "相談",
         "consultV2Tab": {
           "ariaLabel": "相談を選ぶ"
+        },
+        "explore": "探す",
+        "exploreTab": {
+          "ariaLabel": "サービスを探す"
+        },
+        "ask": "質問する",
+        "askTab": {
+          "ariaLabel": "質問する"
         }
       },
       "cdMobileBottomNavQuick": {

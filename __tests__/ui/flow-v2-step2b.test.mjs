@@ -13,15 +13,15 @@ const read = (path) => readFileSync(new URL('../../' + path, import.meta.url), '
 const registryWindow = {};
 runInNewContext(read('js/core/service-registry.js'), { window: registryWindow });
 
-test('FLOW_V2 tab set is home · consult · today · library and the renderer follows the flag', () => {
+test('FLOW_V2 tab set is home · explore · ask · library and the renderer follows the flag', () => {
   const source = read('app/_lib/mobile-tabs.ts');
   const block = source.match(/export const FLOW_V2_MOBILE_TABS\b[^=]*=\s*\[([\s\S]*?)\n\] as const;/);
   assert.ok(block, 'FLOW_V2_MOBILE_TABS literal');
   const tabs = [...block[1].matchAll(/key: "([^"]+)"[\s\S]*?href: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(tabs, [['home', '/ggulggul/'], ['consult', '/consultations/'], ['today', '/today/'], ['library', '/records/']]);
+  assert.deepEqual(tabs, [['home', '/'], ['explore', SERVICES_PAGE_PATH], ['ask', '/yeongnyangi/fortune/?flow=question'], ['library', '/records/']]);
   assert.match(source, /export const ACTIVE_MOBILE_TABS[^=]*= FLOW_V2 \? FLOW_V2_MOBILE_TABS : MOBILE_TABS;/);
-  const nav = read('app/components/MobileBottomNav.tsx');
-  assert.ok(nav.includes('{ACTIVE_MOBILE_TABS.map((tab) => {'));
+  assert.ok(read('app/components/MobileBottomNav.tsx').includes('<ExploreItems'));
+  assert.ok(read('app/components/ExploreNav.jsx').includes('{ACTIVE_MOBILE_TABS.map(tab => {'));
   // 마이는 상단 계정 아이콘으로 옮긴다(셸은 #cdhAccountBtn 이 이미 있다).
   assert.match(read('app/components/GlobalHeader.tsx'), /FLOW_V2 \? \([\s\S]*?href="\/ggulggul\/#cdAccountSheetTitle"/);
   assert.ok(read('index.html').includes('id="cdhAccountBtn"'));
@@ -39,7 +39,7 @@ test('footer directory: 25 links, byte-identical home slot while off, services l
   const shell = new JSDOM(read('index.html')).window.document;
   const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
   assert.equal(links.length, FLOW_V2 ? 0 : 25);
-  assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]`).length, FLOW_V2 ? 1 : 0);
+  assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]:not([data-nav-key])`).length, FLOW_V2 ? 1 : 0);
   assert.equal(shell.querySelectorAll('.yh-services-hubs a').length, FLOW_V2 ? HOME_HUB_HREFS.length : 0);
 });
 

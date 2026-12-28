@@ -8055,6 +8055,14 @@
         "consultV2": "Tư vấn",
         "consultV2Tab": {
           "ariaLabel": "Chọn buổi tư vấn"
+        },
+        "explore": "Explore",
+        "exploreTab": {
+          "ariaLabel": "Explore services"
+        },
+        "ask": "Ask",
+        "askTab": {
+          "ariaLabel": "Ask a question"
         }
       },
       "cdMobileBottomNavQuick": {

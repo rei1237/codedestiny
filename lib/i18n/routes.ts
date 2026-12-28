@@ -1,4 +1,4 @@
-import { LOCALE_CONFIG, LOCALES, type Locale, LOCALE_NAVIGATION_LOCALES } from "./locales";
+import { LOCALE_CONFIG, LOCALES, type Locale, LOCALE_NAVIGATION_LOCALES, localeUrlSegment } from "./locales";
 import { TRUST_LOCALES } from "./public-trust-copy.mjs";
 import { I18N_ROUTE_MAP as ROUTE_MAP_DATA } from "./locale-data.mjs";
 
@@ -102,6 +102,8 @@ const PUBLIC_TRUST_PATHS = new Set(["/about", "/faq", "/contact", "/disclaimer"]
 
 /** 공통 헤더·로케일 푸터의 링크를 실제로 존재하는 로케일 정본 URL에 맞춘다. */
 export function getLocalizedPublicHref(href: string, locale: Locale): string {
+  const explore = /^\/ggulggul\/services\/?(\?.*)?$/.exec(href);
+  if (explore) return locale === "ko" ? href : `/${localeUrlSegment(locale)}/ggulggul/services/${explore[1] || ""}`;
   const trailingSlash = href.length > 1 && href.endsWith("/");
   const path = href.endsWith("/") && href !== "/" ? href.slice(0, -1) : href;
   let localized = path;

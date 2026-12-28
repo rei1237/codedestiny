@@ -8055,6 +8055,14 @@
         "consultV2": "Konsultasi",
         "consultV2Tab": {
           "ariaLabel": "Pilih konsultasi"
+        },
+        "explore": "Explore",
+        "exploreTab": {
+          "ariaLabel": "Explore services"
+        },
+        "ask": "Ask",
+        "askTab": {
+          "ariaLabel": "Ask a question"
         }
       },
       "cdMobileBottomNavQuick": {

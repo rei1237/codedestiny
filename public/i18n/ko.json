@@ -5089,6 +5089,14 @@
         "consultV2": "상담",
         "consultV2Tab": {
           "ariaLabel": "상담 고르기"
+        },
+        "explore": "둘러보기",
+        "exploreTab": {
+          "ariaLabel": "서비스 둘러보기"
+        },
+        "ask": "질문하기",
+        "askTab": {
+          "ariaLabel": "영냥이에게 질문하기"
         }
       },
       "cdMobileBottomNavQuick": {

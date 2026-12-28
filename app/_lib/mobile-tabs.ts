@@ -14,7 +14,7 @@
 import { stripLocalePrefix } from "./localePath";
 import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 
-export type MobileTabKey = "home" | "fortunes" | "consult" | "today" | "webtoon" | "library" | "my";
+export type MobileTabKey = "home" | "explore" | "ask" | "fortunes" | "webtoon" | "library" | "my";
 
 export interface MobileTab {
   key: MobileTabKey;
@@ -103,21 +103,20 @@ export const MOBILE_TABS: readonly MobileTab[] = [
 ] as const;
 
 /**
- * FLOW_V2 하단 탭 4개 (2026-12-19 확정): 홈 · 상담 · 오늘의 운세 · 보관함.
- * 마이는 상단 계정 아이콘(셸 #cdhAccountBtn, React GlobalHeader)으로, 웹툰은 전체 보기(/ggulggul/services/)로 옮긴다.
- * 상담 탭은 기존 상담 목록 라우트(/consultations/)를 쓰고, FLOW_V2 에서는 그 화면이 질문형(me+question) 상품을 먼저 보여 준다.
+ * FLOW_V2 하단 탭 4개 (2026-12-28 확정, 모든 언어 공통): 홈 · 둘러보기 · 질문하기 · 보관함.
+ * 오늘의 운세와 상담 목록은 둘러보기 안에서 찾는다. 질문하기는 언어별 주소가 없어 모든 언어가 같은 곳으로 간다.
  */
 export const FLOW_V2_MOBILE_TABS: readonly MobileTab[] = [
-  { key: "home", label: "홈", href: "/ggulggul/", ariaLabel: "홈", glyph: "⌂", transKey: "home.nav.home", ariaTransKey: "home.nav.home" },
+  { key: "home", label: "홈", href: "/", ariaLabel: "홈", glyph: "⌂", transKey: "home.nav.home", ariaTransKey: "home.nav.home" },
   {
-    key: "consult", label: "상담", href: "/consultations/", ariaLabel: "상담 고르기", glyph: "✦",
-    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2",
-    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2Tab.ariaLabel",
+    key: "explore", label: "둘러보기", href: "/ggulggul/services/", ariaLabel: "서비스 둘러보기", glyph: "✦",
+    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.explore",
+    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.exploreTab.ariaLabel",
   },
   {
-    key: "today", label: "오늘의 운세", href: "/today/", ariaLabel: "오늘의 운세 보기", glyph: "☼",
-    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.today",
-    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.todayTab.ariaLabel",
+    key: "ask", label: "질문하기", href: "/yeongnyangi/fortune/?flow=question", ariaLabel: "영냥이에게 질문하기", glyph: "?",
+    transKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.ask",
+    ariaTransKey: "shell.cdMobileBottomNav.cdMobileBottomNavMain.askTab.ariaLabel",
   },
   {
     key: "library",
@@ -154,11 +153,11 @@ const PATH_RULES: ReadonlyArray<{ prefix: string; key: MobileTabKey }> = [
 
 /** FLOW_V2 4탭 판정. 사라진 탭(모든 운세·웹툰·마이)을 가리키던 경로는 활성 표시 없이 둔다. */
 const FLOW_V2_PATH_RULES: ReadonlyArray<{ prefix: string; key: MobileTabKey }> = [
-  { prefix: "/consultations", key: "consult" },
-  { prefix: "/fortune-chat", key: "consult" },
+  { prefix: "/ggulggul/services", key: "explore" },
+  { prefix: "/consultations", key: "explore" },
+  { prefix: "/yeongnyangi/fortune", key: "ask" },
   { prefix: "/records", key: "library" },
   { prefix: "/yeongnyangi/library", key: "library" },
-  { prefix: "/today", key: "today" },
   { prefix: "/music", key: "home" },
 ];
 

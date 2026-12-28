@@ -8573,6 +8573,14 @@
         "consultV2": "परामर्श",
         "consultV2Tab": {
           "ariaLabel": "परामर्श चुनें"
+        },
+        "explore": "Explore",
+        "exploreTab": {
+          "ariaLabel": "Explore services"
+        },
+        "ask": "Ask",
+        "askTab": {
+          "ariaLabel": "Ask a question"
         }
       },
       "cdMobileBottomNavQuick": {

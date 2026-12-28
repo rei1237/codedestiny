@@ -13,6 +13,17 @@ test('locale hubs keep a crawlable destination and the existing interactive acti
   }
 });
 
+test('the shell bottom menu keeps home and the service list inside the locale', () => {
+  const input = '<a data-nav-key="home" href="/">Home</a><a data-nav-key="explore" href="/ggulggul/services/">Explore</a><a data-nav-key="library" href="/records/">Library</a>';
+  for (const locale of ['ja', 'en', 'zh', 'zh-tw']) {
+    const output = localizeHubLinks(input, locale);
+    assert.ok(output.includes(`href="/${locale}/"`), locale);
+    assert.ok(output.includes(`href="/${locale}/ggulggul/services/"`), locale);
+    assert.ok(output.includes('href="/records/"'), locale);
+  }
+  assert.equal(localizeHubLinks(input, 'ko'), input);
+});
+
 test('missing translations do not acquire fictional hreflang-like destinations', () => {
   const input = '<a href="/fortune-tea-house/">Tea House</a><a href="/saju/compatibility/">Compatibility</a>';
   const output = localizeHubLinks(input, 'zh-tw');

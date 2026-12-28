@@ -8055,6 +8055,14 @@
         "consultV2": "咨询",
         "consultV2Tab": {
           "ariaLabel": "选择咨询"
+        },
+        "explore": "探索",
+        "exploreTab": {
+          "ariaLabel": "探索服务"
+        },
+        "ask": "提问",
+        "askTab": {
+          "ariaLabel": "提问"
         }
       },
       "cdMobileBottomNavQuick": {
