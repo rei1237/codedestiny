@@ -2514,7 +2514,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           <div className="nyai-form-title">
             <CalendarDays size={18} />
             <h2>{tossJapanese?.form||'새해 상담에 필요한 정보를 알려주세요'}</h2>
-            {paymentSurface!=='toss'&&<SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />}
+            {paymentSurface!=='toss'&&<SavedBirthProfilePicker calendarMode="lunar" onSelect={(seed?: AiPrefillSeed) => { loadFormFromProfileCard(seed); resetAttempt(); }} />}
           </div>
           {/* D5(카피 덱 #19): 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 한국어 웹 화면만. */}
           {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <PurchasePriceLine featureKey={FEATURE_KEY} className="nyai-purchase nyai-purchase-line" />}

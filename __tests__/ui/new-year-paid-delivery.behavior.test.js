@@ -1094,3 +1094,20 @@ test('server queue admission happens after durable original and before every pro
   assert.equal((await f.post({ sessionId: f.doc.id })).status, 202);
   assert.ok(f.calls > 0); assert.equal(f.charges, 0); // This fixture settles usage only at completed delivery.
 });
+
+test('신년 저장 프로필을 고르면 입력이 바뀌므로 지난 요청 키를 버린다(같은 키·다른 입력 409 방지)', () => {
+  const file = 'app/new-year-ai-consultation/NewYearAiClient.tsx';
+  const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let handler = '';
+  (function visit(node) {
+    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(ast) === 'SavedBirthProfilePicker') {
+      handler = node.attributes.properties.find(row => row.name?.getText(ast) === 'onSelect').initializer.expression.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  })(ast);
+  const calls = [];
+  const ctx = vm.createContext({ loadFormFromProfileCard: seed => calls.push(['load', seed.name]), resetAttempt: () => calls.push(['reset']) });
+  vm.runInContext(ts.transpile('var run = ' + handler, { target: ts.ScriptTarget.ES2022 }), ctx);
+  ctx.run({ name: 'other' });
+  assert.deepEqual(calls, [['load', 'other'], ['reset']]);
+});

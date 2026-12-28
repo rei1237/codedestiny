@@ -1,0 +1,39 @@
+/* 상품 상세는 집 모형을 가리지 않고, 결과는 기존 리더의 본문 폭과 글자 크기를 따른다. */
+main.detail {
+  max-width: 680px;
+  border-image: linear-gradient(var(--cd-bg), var(--cd-bg)) 0 fill / 0 / 0 100vmax 100vmax;
+  padding-inline: clamp(var(--cd-space-4), 5vw, var(--cd-space-10));
+}
+.cover { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--cd-space-5); }
+.cover img, .panels img, .plate img { width: 100%; height: auto; display: block; }
+.cover img { border-radius: var(--cd-r-section); }
+.cover h1 { font-family: var(--font-display); line-height: 1.38; font-weight: var(--cd-fw-medium); }
+.cover p { margin: 0; justify-content: center; }
+.intro { max-width: 31em; margin: 0 auto; text-align: center; text-wrap: pretty; }
+.intro strong { display: block; font-size: var(--cd-fs-card); margin-block-end: var(--cd-space-2); }
+.story { margin-top: var(--cd-space-3); }
+.story h2 { font-family: var(--font-display); margin: 0 0 var(--cd-space-5); text-align: center; font-size: var(--cd-fs-section); line-height: var(--cd-lh-tight); text-wrap: balance; }
+.panels { display: grid; gap: var(--cd-space-5) var(--cd-space-3); }
+.panels figure { display: flex; flex-direction: column; margin: 0; }
+.panels img { border-radius: var(--cd-r-md); }
+.panels figcaption { padding: var(--cd-space-3) var(--cd-space-2) 0; text-wrap: pretty; }
+.panels strong { display: block; margin-block-end: var(--cd-space-1); font-size: var(--cd-fs-sm); }
+.detail .contents { list-style: decimal-leading-zero; padding-inline-start: 2em; gap: var(--cd-space-3); }
+.contents li::marker { font-variant-numeric: tabular-nums; color: var(--cd-text-muted); font-size: var(--cd-fs-sm); }
+.byline { display: flex; align-items: center; gap: var(--cd-space-2); font-size: var(--cd-fs-sm); font-weight: var(--cd-fw-bold); }
+.byline img { border-radius: 50%; object-fit: cover; }
+.plate { margin: var(--cd-space-6) 0; }
+.plate img { border-radius: var(--cd-r-md); }
+.plate figcaption { padding-block-start: var(--cd-space-3); text-align: center; font: var(--cd-fw-medium) max(var(--cd-fs-sm), .9em)/var(--cd-lh-body) var(--font-body); text-wrap: balance; }
+@media (min-width: 560px) {
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail .contents { display: block; columns: 2; column-gap: var(--cd-space-12); }
+  .contents li { break-inside: avoid; padding-block-end: var(--cd-space-3); }
+}
+@media (max-width: 559px) {
+  .cover { margin-inline: -5vw; }
+  .cover img { border-radius: 0; }
+  .cover h1 { padding-inline: var(--cd-space-4); }
+  .panels figure:nth-child(2), .panels figure:nth-child(3) { width: 86%; }
+  .panels figure:nth-child(3) { justify-self: end; }
+}

@@ -43,6 +43,17 @@ const PAIR_RULES = `[두 사람 상담에서 지킬 것]
 - 상대의 속마음을 사실처럼 단정하지 않습니다. 두 사람의 구조에서 보이는 끌림과 속도로 답하되, 판정은 분명하게 말합니다.
 - 폭력·협박·통제·스토킹이 보이는 관계에서는 화해나 재회 방법보다 질문자의 안전을 지키는 행동을 먼저 말합니다. 차단했거나 거절한 상대에게 연락하거나 찾아가라고 권하지 않습니다.`;
 
+// 기존 윤달의 점성술 지시(행성·하우스)를 사주와 자미두수에 섞지 않는다.
+const HOME_RULES = `[윤달과 네오의 풍수 인테리어 상담]
+이번 장을 맡은 상담자 한 사람의 목소리로 씁니다. 이름표, 자기소개, 가상의 대화는 생략합니다.
+윤달은 다정한 해요체로 집 안의 한 장면에서 출발해 기질과 해석의 이유를 풀어 줍니다.
+네오는 군더더기 없는 존댓말로 가장 먼저 할 일을 짚고, 제약이 있는 집에서도 해 볼 수 있는 대안을 줍니다. 훈계하거나 탓하지 않습니다.
+사주의 보완 오행은 일간의 힘과 계절을 함께 살핀 후보입니다. 후보 가운데 focus로 정한 한 가지를 기준으로 색과 방위를 일관되게 씁니다.
+자미두수는 근거에 있는 궁의 별만 따로 풉니다. 주성이 없으면 빈 자리라고 밝히고, 맞은편 별을 빌려 읽을 때는 원래 어느 궁의 별인지 구별합니다.
+집의 구조, 거주지, 예산, 가족이나 동물과 함께 사는지는 알 수 없습니다. 조건을 붙여 제안하고, 바꾸기 전후에 무엇을 관찰할지 알려 줍니다.
+풍수는 공간을 살피는 전통적 관점입니다. 정해진 길흉이나 물건의 효험, 집값, 건강 변화를 예언하지 않습니다. 이사·공사·구매·입양을 개운 조건으로 삼지 않습니다.
+반려동물은 저마다 기질이 다릅니다. 복을 가져오는 수단으로 다루거나 특정 동물이 해롭다고 말하지 않습니다.`;
+
 const FOLLOWUP_RULES = `아래 질문에 [근거 묶음]과 [이미 한 상담 요약] 범위에서 답합니다.
 근거로 답할 수 없는 부분은 "이 상담이 본 근거로는 여기까지 보입니다"라고 한 문장으로 말한 뒤, 근거로 볼 수 있는 쪽을 이어서 답합니다.
 새 계산·새 유형·새 날짜를 만들지 않습니다. 4~6문단.`;
@@ -62,6 +73,7 @@ export function conceptVoiceNote(master) {
 
 /** 공통 규칙(두 사람 상품은 관계 규칙 포함) + 말투. persona 를 주지 않으면 상품 마스터의 레포 원문을 쓴다. */
 export function buildConceptSystemPrompt({ product, masterName, persona } = {}) {
+  if (product?.id === "feng-shui") return [RULES, HOME_RULES].join("\n\n");
   const master = product?.master;
   const voice = typeof persona === "string" ? persona.trim() : conceptPersona(master);
   const note = conceptVoiceNote(master);
@@ -135,8 +147,13 @@ function verdictNote(product, chapter, evidence) {
 export function buildConceptChapterTask({ product, chapter, chapterTitle, budget, evidence, today } = {}) {
   void budget;
   const bundle = conceptChapterEvidence(evidence, chapter);
+  const home = product?.id === "feng-shui";
   return [
     "[이번 장]",
+    ...(home ? [`담당 상담자: ${chapter.master === "neo" ? "네오" : "윤달"}`] : []),
+    ...(home && bundle.unknown.includes("birthTime") ? [
+      "출생 시각을 몰라 연주·월주·일주 세 기둥으로만 읽습니다. 시주와 자미두수 명반을 추정하지 않습니다. 궁 이름과 별 이야기는 생략합니다.",
+    ] : []),
     `질문(제목): ${chapterTitle}`,
     `이 장의 목적: ${chapter.purpose}`,
     `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,

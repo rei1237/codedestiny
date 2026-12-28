@@ -1,5 +1,112 @@
 {
   "concept": {
+    "fengShui": {
+      "name": "Feng Shui for Your Home",
+      "question": "What kind of home would suit my birth chart?",
+      "lead": "What catches your eye when you come home and keeps you from relaxing? Yundal reads your Four Pillars and Zi Wei Dou Shu charts to explore how you unwind. Neo picks one thing to move today.",
+      "masters": "A home reading with Yundal and Neo",
+      "yun": "Yundal",
+      "neo": "Neo",
+      "posterAlt": "Yundal and Neo examining a model home in the sunlight",
+      "storyTitle": "When opening the front door makes you sigh",
+      "cut1": {
+        "alt": "Boxes and shoes blocking the entrance",
+        "line": "“I tidied up this morning. Why does it still feel so cramped when I get home?”"
+      },
+      "cut2": {
+        "alt": "Yundal looking at the entrance",
+        "line": "“The first thing you see is another chore. After a busy day, even at home your mind is still at work.”"
+      },
+      "cut3": {
+        "alt": "Neo moving a shipping box",
+        "line": "“Just move the box today. Leave yourself room to walk in with your bag.”"
+      },
+      "cut4": {
+        "alt": "A single pair of shoes neatly set by the door",
+        "line": "“Now I can open the door without having to think about where to put my feet.”"
+      },
+      "sample": {
+        "title": "An example of bringing in more Wood",
+        "body": "Wood is the impulse to start something and grow, like a new shoot. If it takes you a while to get going each morning, try opening the curtains before buying a plant.\n\nPut a small wooden tray in a patch of light. Leave one thing you need tomorrow on it. If you spend less time looking for it in the morning, you’ve found a good spot."
+      },
+      "sampleNote": "This is a sample. Your suggestions will depend on your birth chart and the time information you provide.",
+      "diff": "Twelve illustrated chapters take you from everyday habits like airing out a room to choosing a neighborhood. No address or home photos needed.",
+      "inputTitle": "What does your chart say about home?",
+      "ctaStart": "Enter my details",
+      "timeNote": "With a birth time, we can also explore the stars associated with home and rest in Zi Wei Dou Shu. If you don’t know your birth time, we’ll read the year, month and day pillars and leave out the star reading.",
+      "needTime": "Enter your time of birth or choose “Unknown.”",
+      "faqNoviceA": "Just enter your date of birth and gender. The five elements use the qualities of wood, fire, earth, metal and water to describe your temperament. We explain them through familiar scenes at home.",
+      "privacy": "Your birth details and gender are used to calculate your chart and prepare the AI reading. After payment you can reopen the reading from your library.",
+      "privacyLink": "Privacy policy",
+      "reopen": "Reopen my feng shui reading",
+      "loading": "Yundal and Neo are taking a closer look at each space",
+      "relatedTitle": "Your life reading",
+      "relatedLine": "Explore how your temperament comes through beyond the home",
+      "seo": {
+        "title": "Feng Shui for Your Home | Four Pillars and Zi Wei Dou Shu",
+        "description": "Explore colors, objects, desk and bed placement, neighborhoods and pets that fit your daily rhythm. Yundal and Neo share 12 chapters on everything from a clear entryway to ways to ease worries about bad luck."
+      },
+      "c1": {
+        "title": "Your natural temperament at home",
+        "alt": "A book and compass in the shade of leaves",
+        "tip": "What’s the first thing you reach for when you walk in?"
+      },
+      "c2": {
+        "title": "Balancing the five elements with light and materials",
+        "alt": "Decorative objects in wood, clay and metal beside water",
+        "tip": "Remove one distraction from the spot where you spend the most time."
+      },
+      "c3": {
+        "title": "A place to unwind",
+        "alt": "A quiet seat by a round window overlooking the night sky",
+        "tip": "Try sitting in the middle of the room, then with your back to the wall."
+      },
+      "c4": {
+        "title": "Fresh air from the doorway to the window",
+        "alt": "A light curtain moving beside an open window",
+        "tip": "Does your door open all the way? Check the path to the window too."
+      },
+      "c5": {
+        "title": "Furniture that separates work and rest",
+        "alt": "A room with a subtle divide between bed and desk",
+        "tip": "See what catches your eye when your head touches the pillow."
+      },
+      "c6": {
+        "title": "Feng shui objects that fit your home",
+        "alt": "A wooden key tray and a ceramic dish",
+        "tip": "Give one thing you often misplace a spot of its own."
+      },
+      "c7": {
+        "title": "Base colors and accents",
+        "alt": "Five fabric swatches laid out in the light",
+        "tip": "Look at the same fabric in daylight and at night."
+      },
+      "c8": {
+        "title": "Which way to face your desk and bed",
+        "alt": "A brass compass on a floor plan",
+        "tip": "Once you’ve picked a direction, sit down and check the light and walking paths."
+      },
+      "c9": {
+        "title": "Choosing a neighborhood",
+        "alt": "Homes near a stream and a walking path",
+        "tip": "Try the walk from the bus stop to your door on a weekday evening."
+      },
+      "c10": {
+        "title": "A pet whose rhythm fits yours",
+        "alt": "A cat resting undisturbed in its own spot",
+        "tip": "Would you have time to care for a pet even on your busiest day?"
+      },
+      "c11": {
+        "title": "Warding off bad luck and easing everyday worries",
+        "alt": "A traditional knot on a tidy wooden front door",
+        "tip": "Pick one thing that keeps bothering you and set a date to take care of it."
+      },
+      "c12": {
+        "title": "A week of small changes at home",
+        "alt": "Morning tea beside an open notebook",
+        "tip": "Keep the changes that feel right and undo the ones that don’t."
+      }
+    },
     "nineCharm": {
       "name": "Nine Tails Charm Reading",
       "question": "What charm is hidden in my birth chart?",

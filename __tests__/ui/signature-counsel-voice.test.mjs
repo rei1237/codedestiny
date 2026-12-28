@@ -179,3 +179,15 @@ test('new year PDF opens with the nature chapter and closes with the practice ta
   assert.ok(older.every((chapter) => !chapter.figures));
   assert.deepEqual(fresh.map((chapter) => chapter.title).sort(), older.map((chapter) => chapter.title).sort());
 });
+
+test('love secret help fallbacks stay on love, follow the written register and skip the closing chapter', async () => {
+  const { finishLoveCounselGroup, LOVE_HELP_FALLBACKS } = await import('../../worker/lib/love-secret-counsel.js');
+  const weak = '상대의 작은 말에도 예민해져 혼자 서운함을 쌓는 약점이 있습니다. 그래서 관계가 쉽게 지칩니다.';
+  const group = { key: 'action', counsel: true };
+  const row = { ok: true, extras: {}, sections: [{ title: '관계 단계별 실행 비책', body: weak }, { title: '마지막 상담사의 한마디', body: weak }] };
+  const out = finishLoveCounselGroup(group, row, { groups: [group] });
+  assert.ok(LOVE_HELP_FALLBACKS.some((clause) => out.sections[0].body.endsWith(`${clause} 도움이 됩니다.`)), out.sections[0].body);
+  assert.equal(out.sections[1].body, weak);
+  const haeyo = finishLoveCounselGroup(group, { ...row, sections: [{ title: '관계 단계별 실행 비책', body: '상대의 작은 말에도 예민해져 혼자 서운함을 쌓는 약점이 있어요. 그래서 관계가 쉽게 지쳐요.' }] }, { groups: [group] });
+  assert.ok(LOVE_HELP_FALLBACKS.some((clause) => haeyo.sections[0].body.endsWith(`${clause} 도움이 돼요.`)), haeyo.sections[0].body);
+});

@@ -1,7 +1,7 @@
 ---
-status: in-progress
-updated: 2026-12-26
-next: 워크트리 rest2 의 내비 WIP 커밋을 검증해 확정한다(남은 검증 4건) — 그다음 benefit 워크트리 WIP 검증
+status: done
+updated: 2026-12-28
+next: "없음 — 내비·혜택 블록 모두 main 274b457d80 로 전달, 2026-12-28 운영 3a76be813e 에 반영·실측 완료"
 ---
 
 # 하단 내비 통일 + 상세 화면 혜택 그림 블록 마무리 (인수인계)

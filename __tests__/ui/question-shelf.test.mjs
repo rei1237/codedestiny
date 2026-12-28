@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { mountQuestionShelf } from '../../js/core/question-shelf.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
+import { searchCatalog } from '../../lib/marketing/explore-catalog.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { POPULAR_SERVICES } from '../../js/core/popular-services.mjs';
 
@@ -32,12 +33,31 @@ async function shelf(surface, { open = [], page = 200, app = false, before } = {
 }
 
 for (const surface of ['home', 'garden']) {
+  test(`${surface}: 풍수 상담이 열리면 카드와 검색이 같은 상품 정보로 연결되고 기존 세 장이 남는다`, async () => {
+    const { mounted, visible, section, calls } = await shelf(surface, { open: ['feng-shui'] });
+    await mounted;
+    assert.deepEqual(visible(), ['feng-shui', ...FALLBACK.slice(0, 3)]);
+    assert.deepEqual(calls, ['/api/concept-consult/status', '/consultations/feng-shui/']);
+    const card = section.querySelector('[data-qs-list] > [data-qs-id="feng-shui"]');
+    assert.equal(card.querySelector('.cd-qshelf__need').textContent, text('concept.shelf.needBirth'));
+    assert.equal(card.querySelector('img').alt, text('concept.fengShui.posterAlt'));
+    for (const term of ['풍수', '인테리어', '현관', '침대 방향', '윤달', '네오']) {
+      const [result] = searchCatalog(section.cdQuestionSearchItems, term);
+      assert.equal(result.href, '/consultations/feng-shui/');
+      assert.equal(result.name, text('concept.fengShui.name'));
+      assert.equal(result.image, '/images/posters/feng-shui-wide-720.webp');
+      assert.equal(result.price, card.querySelector('.cd-qshelf__price').textContent);
+      assert.equal(result.featureKey, 'concept-feng-shui');
+    }
+  });
+
   test(`${surface}: 판매가 닫혔거나, 상태를 모르거나, 상품 화면이 없거나, 앱이면 기존 상담 네 장만 보인다`, async () => {
-    const known = ['money-bowl', 'nine-charm'];
+    const known = ['feng-shui', 'money-bowl', 'nine-charm'];
     for (const state of [{ open: [] }, { open: null }, { open: known, page: 404 }, { open: known, app: true }]) {
       const { mounted, visible, section } = await shelf(surface, state);
       await mounted;
       assert.deepEqual(visible(), FALLBACK, JSON.stringify(state));
+      assert.equal(section.cdQuestionSearchItems?.length ?? 0, 0);
       assert.equal(section.querySelector('[data-qs-more]')?.getAttribute('href') ?? '/ggulggul/', '/ggulggul/');
     }
   });
