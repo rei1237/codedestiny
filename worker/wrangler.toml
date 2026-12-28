@@ -81,6 +81,8 @@ binding = "TOSS_MTLS"
 certificate_id = "54538b62-1dfb-4189-a7af-9b1356c536bb"
 
 [vars]
+# 신규 판매는 풍수 인테리어만 연다. "0"으로 중지해도 결제한 상담의 복구와 재열람은 유지된다.
+CONCEPT_CONSULT_V1 = "concept-feng-shui"
 # Approved Toss service activation; new sales remain closed in lib/toss-release.mjs.
 TOSS_RELEASE_READY = "true"
 NODE_ENV = "production"
@@ -211,7 +213,7 @@ MONGO_PAYMENT_CONNECT_RETRIES = "1"
 MONGO_PAYMENT_CONNECT_GUARD_MS = "9000"
 # Atlas Query Profiler 에서 부하 주체를 가르는 라벨. 둘을 다르게 유지할 것.
 # MONGO_APP_NAME uses the identical code-destiny-worker default in worker/lib/db.js.
-MONGO_PAYMENT_APP_NAME = "code-destiny-payments"
+# MONGO_PAYMENT_APP_NAME uses the identical code-destiny-payments default to keep the binding count unchanged.
 # ── op 예산 (2026-08-14) ────────────────────────────────────────────────────
 # 여기 있는 값은 전부 worker/lib/db.js 의 코드 기본값과 **같다**. 동작을 바꾸려고 올린 것이 아니라,
 # 장애 중에 배포 없이 되돌릴 수 있는 범위를 커넥션 계층에서 op 계층까지 넓히려고 올렸다.

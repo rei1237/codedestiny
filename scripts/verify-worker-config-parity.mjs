@@ -48,6 +48,8 @@ const STRUCTURAL_KEYS = new Set([
 const MUST_DIFFER_KEYS = new Set([
   // Approved production account/recovery activation; staging stays closed.
   "vars.TOSS_RELEASE_READY",
+  // 운영은 출시 승인된 상품만 판매하고 스테이징은 전체를 검수한다.
+  "vars.CONCEPT_CONSULT_V1",
   'queues.producers.YEONGNYANGI_QUEUE.queue',
   'queues.consumers.consultation.queue',
   'queues.producers.GGUL_DELIVERY_QUEUE.queue',
@@ -99,10 +101,6 @@ const STAGING_ONLY_KEYS = new Set([
   // 무료 운명 구조도 문장 다듬기 LLM 스위치(2026-10-06). 운영 활성화는 별도 결정이고, 옮길 때는 위와 같이
   // 워커 텍스트 바인딩 128 한도의 남은 자리를 먼저 확인한다. 코드는 없는 값을 꺼짐으로 읽는다.
   "vars.ENABLE_DESTINY_ANATOMY_REAL_LLM",
-  // 컨셉 상담(홀림 사주 등) 판매 플래그. 스테이징 검수용으로만 켠다(2026-12-24 사용자 승인).
-  // 코드는 없는 값을 판매 닫힘으로 읽으므로(billing-feature-registry.js assertFeatureEnabled) 운영은 닫혀 있다.
-  // 운영에서 열 때는 이 줄을 빼고 운영 [vars] 에 넣되, 먼저 워커 텍스트 바인딩 128 한도의 자리를 확인한다.
-  "vars.CONCEPT_CONSULT_V1",
 ]);
 
 /**
@@ -347,6 +345,12 @@ export function compareConfigs(productionText, stagingText) {
     if (fallback !== 'code-destiny-worker') failures.push('Production database profiler default changed');
     else production.set('vars.MONGO_APP_NAME',fallback);
   }
+  if (staging.has('vars.MONGO_PAYMENT_APP_NAME') && !production.has('vars.MONGO_PAYMENT_APP_NAME')) {
+    const source = readFileSync(join(REPO_ROOT, 'worker/lib/db.js'), 'utf8');
+    const fallback = source.match(/appName:\s*String\(getEnv\(env,\s*"MONGO_PAYMENT_APP_NAME",\s*"([^"]+)"\)/)?.[1];
+    if (fallback !== 'code-destiny-payments') failures.push('Production payment profiler default changed');
+    else production.set('vars.MONGO_PAYMENT_APP_NAME', fallback);
+  }
   failures.push(...checkOriginInvariants("프로덕션", production));
   failures.push(...checkOriginInvariants("스테이징", staging));
   const allKeys = new Set([...production.keys(), ...staging.keys(), ...STAGING_ONLY_KEYS]);
@@ -404,6 +408,10 @@ export function compareConfigs(productionText, stagingText) {
   }
 
   // 개별 단언 — "다르기만 하면 통과"로는 지킬 수 없는 것들.
+  if (!['concept-feng-shui', '0'].includes(production.get('vars.CONCEPT_CONSULT_V1'))) {
+    failures.push('vars.CONCEPT_CONSULT_V1: 운영은 풍수 인테리어만 판매하거나 중지할 수 있다.');
+  }
+  if (staging.get('vars.CONCEPT_CONSULT_V1') !== 'true') failures.push('vars.CONCEPT_CONSULT_V1: 스테이징 검수 설정을 확인하라.');
   const crons = staging.get("triggers.crons");
   if (Array.isArray(crons) && crons.length > 0) {
     failures.push(`triggers.crons: 스테이징 크론은 비어 있어야 한다 (현재 ${render(crons)}). 같은 스케줄이 양쪽에서 돌면 일일 태스크와 결제 재조정이 이중 실행된다.`);
@@ -482,6 +490,7 @@ const BASE_PRODUCTION = [
   '[vars]',
   'NODE_ENV = "production"',
   'TOSS_RELEASE_READY = "true"',
+  'CONCEPT_CONSULT_V1 = "concept-feng-shui"',
   'TOSS_MTLS_EXPIRES_AT = "2027-12-03T00:27:15Z"',
   'ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"',
   'SITE_BASE_URL = "https://code-destiny.com"',
@@ -564,6 +573,12 @@ function withExtraVar(fixture, line) {
 
 function runSelfTest() {
   const cases = [
+    ...['0', 'true', 'on', 'concept-feng-shui,concept-nine-charm'].map(value => ({
+      name: '컨셉 상담 운영 판매 범위 ' + value,
+      production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-feng-shui"', 'CONCEPT_CONSULT_V1 = "' + value + '"'),
+      staging: BASE_STAGING,
+      expectFailure: value === '0' ? false : /vars.CONCEPT_CONSULT_V1/,
+    })),
     ...['true','false','missing'].map(value=>({
       name:'Toss production '+value,
       production:value==='missing'?BASE_PRODUCTION.replace('TOSS_RELEASE_READY = "true"',''):BASE_PRODUCTION.replace('TOSS_RELEASE_READY = "true"','TOSS_RELEASE_READY = "'+value+'"'),

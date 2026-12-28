@@ -44,12 +44,12 @@ test('all four published shells prerender without duplicate markers or unresolve
    for(const price of prices)assert.doesNotMatch(price,/\{amount\}|원/,route+': '+price);
    const grid=html.match(/<section class="gk-home-band" id="flowV2Home"[\s\S]*?<\/section>/)?.[0]||'';
    assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,62,route+': FLOW_V2 grid ships 12 products + 50 fortunes');
-   // 덧붙인 운세 카드(#flowV2HomeMore)의 이름도 home.svcName.* 키로 프리렌더된다. 설명·가격 줄은 기존 #homeServices 카드와 같은 런타임 번역이라 제목만 본다.
+   // 덧붙인 운세 카드(#flowV2HomeMore)의 이름도 home.svcName.* 키로 프리렌더된다.
    const moreTitles=[...(grid.match(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/)?.[0]||'').matchAll(/<span class="gk-card__title">([\s\S]*?)<\/span><\/span>|<span class="gk-card__title">([^<]*)<\/span>/g)].map(match=>(match[1]??match[2]).replace(/<[^>]*>/g,''));
    assert.equal(moreTitles.length,50,route+': every added fortune card has a title');
    for(const title of moreTitles)assert.doesNotMatch(title,/[가-힣]/,route+': added fortune card name is prerendered in the locale: '+title);
-   const gridText=grid.replace(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/,' ').replace(/<[^>]*>/g,' ');
-   assert.doesNotMatch(gridText,/[가-힣]/,route+': FLOW_V2 grid text is prerendered in the locale');
+   // 62장 전체의 설명·가격 줄(금액·무료 표식·"차트 공개" 같은 안내 라벨)까지 한글이 남지 않는다.
+   assert.doesNotMatch(grid.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': FLOW_V2 grid text, descriptions and price lines are prerendered in the locale');
    const shelf=html.match(/<section[^>]*id="questionShelf"[\s\S]*?<\/section>/)?.[0]||'';
    assert.ok(shelf.includes('data-catalog-key="concept.'),route+': the question shelf is keyed to the concept dictionary');
    assert.doesNotMatch(shelf.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': question shelf text is prerendered in the locale');

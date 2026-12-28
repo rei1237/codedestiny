@@ -6,11 +6,15 @@ import { buildSajuAdapter } from "../../guardian-fortune/adapters/saju.js";
 import { finalizeConceptEvidence } from "./compose.js";
 import { CONCEPT_SAJU_EVIDENCE_FIELDS, collectSajuEvidence } from "./saju.js";
 import { CONCEPT_SAJU_LIFE_FIELDS, buildSajuLifeEvidence } from "./saju-life.js";
+import { CONCEPT_SAJU_HOME_FIELDS, buildSajuHomeEvidence } from "./saju-home.js";
 import { CONCEPT_SAJU_LUCK_PATH_FIELDS, buildSajuLuckPathEvidence } from "./saju-luck-path.js";
 import { CONCEPT_SAJU_NOBLE_FIELDS, buildSajuNobleEvidence } from "./saju-noble.js";
 import { CONCEPT_SAJU_PAIR_FIELDS, buildSajuPairEvidence } from "./saju-pair.js";
 import { CONCEPT_SAJU_PARTNER_FIELDS, buildSajuPartnerEvidence } from "./saju-partner.js";
-import { CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_PEOPLE_FIELDS, ZIWEI_PEOPLE_TARGETS, buildZiweiEvidence, loadZiweiChart } from "./ziwei.js";
+import {
+  CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_PEOPLE_FIELDS, ZIWEI_PEOPLE_TARGETS,
+  CONCEPT_ZIWEI_HOME_FIELDS, ZIWEI_HOME_TARGETS, buildZiweiEvidence, loadZiweiChart,
+} from "./ziwei.js";
 import { CONCEPT_SUKUYO_PAIR_FIELDS, buildSukuyoPairEvidence, loadSukuyoPair } from "./sukuyo-pair.js";
 import { CONCEPT_EGYPT_FIELDS, buildEgyptEvidence } from "./egypt.js";
 
@@ -20,6 +24,13 @@ const fail = (message) => { throw Object.assign(new Error(`concept-evidence: ${m
 const EXTRACTORS = Object.freeze([
   { engine: "saju", name: "saju-base", base: true, fields: CONCEPT_SAJU_EVIDENCE_FIELDS,
     run: async (ctx) => collectSajuEvidence({ input: ctx.input, adapterResult: await ctx.saju("me") }) },
+  { engine: "saju", name: "saju-home", fields: CONCEPT_SAJU_HOME_FIELDS,
+    run: async (ctx) => {
+      const adapter = await ctx.saju("me");
+      return { engine: "saju", source: "saju-home", ...buildSajuHomeEvidence({
+        pillars: adapter.pillars, timeKnown: Boolean(ctx.input.hasBirthTime) && !adapter.evidence?.includes("saju.birth_time_unknown"),
+      }) };
+    } },
   { engine: "saju", name: "saju-life", fields: CONCEPT_SAJU_LIFE_FIELDS,
     run: async (ctx) => {
       const adapter = await ctx.saju("me");
@@ -61,16 +72,22 @@ const EXTRACTORS = Object.freeze([
     } },
   { engine: "ziwei", name: "ziwei", fields: CONCEPT_ZIWEI_FIELDS,
     run: async (ctx) => {
-      const chart = await (ctx.loaders.ziwei || loadZiweiChart)(ctx.input);
+      const chart = await ctx.ziwei();
       return { engine: "ziwei", source: "ziwei-chart", ...buildZiweiEvidence({ chart, timeKnown: Boolean(ctx.input.hasBirthTime) }) };
     } },
   { engine: "ziwei", name: "ziwei-people", fields: CONCEPT_ZIWEI_PEOPLE_FIELDS,
     run: async (ctx) => {
-      const chart = await (ctx.loaders.ziwei || loadZiweiChart)(ctx.input);
+      const chart = await ctx.ziwei();
       return { engine: "ziwei", source: "ziwei-people", ...buildZiweiEvidence({
         chart, timeKnown: Boolean(ctx.input.hasBirthTime), targets: ZIWEI_PEOPLE_TARGETS,
       }) };
     } },
+  { engine: "ziwei", name: "ziwei-home", fields: CONCEPT_ZIWEI_HOME_FIELDS,
+    run: async (ctx) => ({
+      engine: "ziwei", source: "ziwei-home", ...buildZiweiEvidence({
+        chart: await ctx.ziwei(), timeKnown: Boolean(ctx.input.hasBirthTime), targets: ZIWEI_HOME_TARGETS,
+      }),
+    }) },
   { engine: "sukuyo", name: "sukuyo-pair", needs: "partner", fields: CONCEPT_SUKUYO_PAIR_FIELDS,
     run: async (ctx) => buildSukuyoPairEvidence(await (ctx.loaders.sukuyo || loadSukuyoPair)(ctx.input, { env: ctx.env })) },
   { engine: "egypt", name: "egypt", base: true, fields: CONCEPT_EGYPT_FIELDS,
@@ -89,6 +106,8 @@ function context({ input, env, loaders, preview }) {
     input, env, loaders, preview,
     // 한 사람의 명식은 한 번만 계산한다. 상대는 성별이 없어도 된다(네 기둥은 성별과 무관하다).
     saju: (who) => (charts[who] ||= (loaders.saju || buildSajuAdapter)({ ...(who === "me" ? input : input.partner), targetDate: input.targetDate, topic: "daily" })),
+    // 전택궁·복덕궁과 천이궁은 같은 한 장의 명반에서 읽는다.
+    ziwei: () => input.hasBirthTime ? (charts.ziwei ||= (loaders.ziwei || loadZiweiChart)(input)) : null,
   };
 }
 

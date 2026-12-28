@@ -1094,3 +1094,59 @@ test('server queue admission happens after durable original and before every pro
   assert.equal((await f.post({ sessionId: f.doc.id })).status, 202);
   assert.ok(f.calls > 0); assert.equal(f.charges, 0); // This fixture settles usage only at completed delivery.
 });
+
+test('신년 저장 프로필을 고르면 입력이 바뀌므로 지난 요청 키를 버린다(같은 키·다른 입력 409 방지)', () => {
+  const file = 'app/new-year-ai-consultation/NewYearAiClient.tsx';
+  const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let handler = '';
+  (function visit(node) {
+    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(ast) === 'SavedBirthProfilePicker') {
+      handler = node.attributes.properties.find(row => row.name?.getText(ast) === 'onSelect').initializer.expression.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  })(ast);
+  const calls = [];
+  const ctx = vm.createContext({ loadFormFromProfileCard: seed => calls.push(['load', seed.name]), resetAttempt: () => calls.push(['reset']) });
+  vm.runInContext(ts.transpile('var run = ' + handler, { target: ts.ScriptTarget.ES2022 }), ctx);
+  ctx.run({ name: 'other' });
+  assert.deepEqual(calls, [['load', 'other'], ['reset']]);
+});
+
+test('2027 광고 또는 수동 선택 연도를 유지하면서 저장 프로필 변경은 새 상담 시도를 시작한다', async () => {
+  const ast = ts.createSourceFile(NY_CLIENT, fs.readFileSync(NY_CLIENT, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  let handler = '';
+  (function visit(node) {
+    if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(ast) === 'SavedBirthProfilePicker') {
+      handler = node.attributes.properties.find(row => row.name?.getText(ast) === 'onSelect').initializer.expression.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  })(ast);
+  assert.ok(handler, 'real web profile picker callback');
+  let form, resetCount = 0;
+  const idempotencyKeyRef = { current: 'old-attempt' };
+  const formTouchedRef = { current: false };
+  const cleared = {};
+  const ctx = vm.createContext({
+    idempotencyKeyRef, formTouchedRef, isBusy: false,
+    createIdempotencyKey: () => 'new-attempt-' + (++resetCount),
+    setForm: update => { form = update(form); },
+    reloadProfileSeed: () => { throw new Error('explicit selection must not load another profile'); },
+    ...Object.fromEntries(['AccessType','Messages','ServerSections','ReadingCount','SajuProfile','MonthlyFlow','RemedyCases','ActionPlan','TargetYearInfo','Error','Notice','Status'].map(name => ['set' + name, value => { cleared[name] = value; }]))
+  });
+  vm.runInContext(newYearSource(NY_CLIENT, ['applyProfileSeedToForm', 'loadFormFromProfileCard', 'resetAttempt']), ctx);
+  vm.runInContext(ts.transpile('var select = ' + handler, { target: ts.ScriptTarget.ES2022 }), ctx);
+  for (const year of ['2027','2028']) {
+    form = { targetYear: year, userName: 'old', gender: 'male', birthDate: '1990-01-01', birthTime: '', calendarType: 'solar' };
+    const oldKey = idempotencyKeyRef.current;
+    ctx.select({ name: 'new profile', birthDate: '1991-02-03', gender: 'female' });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(form.targetYear, year);
+    assert.equal(form.userName, 'new profile');
+    assert.equal(form.birthDate, '1991-02-03');
+    assert.equal(formTouchedRef.current, true);
+    assert.notEqual(idempotencyKeyRef.current, oldKey);
+    assert.equal(cleared.TargetYearInfo, null);
+    assert.equal(cleared.Status, 'idle');
+  }
+  assert.equal(resetCount, 2);
+});

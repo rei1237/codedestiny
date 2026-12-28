@@ -58,6 +58,7 @@ export const sharedFeatureFixtures = {
  'concept-slump-reading':{chapters:[{id:'action-three',titleKey:'concept.slumpReading.c9.title',body:finalBody}]},
  'concept-noble-and-foe':{chapters:[{id:'action-three',titleKey:'concept.nobleAndFoe.c7.title',body:finalBody}]},
  'concept-egypt-oracle':{chapters:[{id:'three-actions',titleKey:'concept.egyptOracle.c6.title',body:finalBody}]},
+ 'concept-feng-shui':{chapters:[{id:'practice',titleKey:'concept.fengShui.c12.title',body:finalBody}]},
  'tarot-mindscan':{cards,reading:{intro:'저장된 상황',sections:[{title:'마음의 흐름',content:finalBody}],masterAdvice:'저장된 행동 조언'}},
  'tarot-prompt-maker':{cards,coreQuestion:'저장된 질문',bigPicture:'저장된 흐름',positionReadings:[{positionOrder:1,headline:'현재의 선택',reading:finalBody}],cardSynergies:[{pairLabel:'현재와 선택',insight:'저장된 카드 연결'}],timeline:{now:'저장된 현재 흐름'},actions:['대화의 간격을 두세요.']},
  'dream-psycho-analysis':{record:{markdown:'## 꿈의 마지막 장\n\n'+finalBody}},

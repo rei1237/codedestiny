@@ -356,6 +356,17 @@ test('compass AI reports carry the deep-report billing key so refund revocation 
   expect(compass.serviceId).toBe('destiny-compass-deep-report');expect(FEATURE_KEY_PRICE_TABLE[compass.serviceId]).toBeTruthy();
 });
 
+test('풍수 상담 보관함은 해당 주문의 원본 화면으로 연결하고 환불된 기록은 제외한다', async () => {
+  const { recordService } = await import('../../lib/records/service-registry.js');
+  const row = { executionKey: 'concept:123&user=ignored', featureKey: 'concept-feng-shui', status: 'success' };
+  const source = recordService('executions');
+  const href = '/consultations/feng-shui/?resultId=concept%3A123%26user%3Dignored';
+  expect(library.recordMetadata(source, row)).toMatchObject({ serviceName: '풍수 인테리어', status: 'completed', href });
+  expect(library.recordMetadata(source, { ...row, status: 'pending' }).href).toBe(href);
+  expect(library.recordMetadata(source, { ...row, status: 'refunded' }).href).not.toBe(href);
+  expect(library.recordMetadata(source, { ...row, featureKey: 'concept-nine-charm' }).href).not.toBe(href);
+});
+
 test('every shared product retains its display identity and complete saved body',async()=>{
   const { SAVED_FEATURES }=await import('../../lib/records/service-registry.js');
   for(const [featureId,feature] of Object.entries(SAVED_FEATURES)) {

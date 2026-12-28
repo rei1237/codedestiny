@@ -305,7 +305,11 @@ vars.catalogSkeleton = renderCatalogSkeleton();
 vars.flowV2Home = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry });
 // 푸터 디렉터리 25링크. FLOW_V2 on 이면 /ggulggul/services/ 로 옮기고 홈에는 그 링크만 둔다.
 vars.footerDirectory = renderHomeDirectorySlot();
-vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES });
+// 카드 이름 번역 키(home.svcName.<id>). 이미 home.gk.svcName.* 로 옮겨지는 이름(CMS 편집 표식 대상)은 그 키를 그대로 쓰도록 뺀다.
+const koHome = JSON.parse(readFileSync(new URL('../../public/i18n/ko.json', import.meta.url), 'utf8')).home || {};
+const gkCardNames = new Set(Object.values(koHome.gk?.svcName || {}));
+const serviceNames = Object.fromEntries(Object.entries(koHome.svcName || {}).filter(([, name]) => !gkCardNames.has(name)));
+vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES, serviceNames });
 
 // Mark the new comparison copy through the existing native locale contract.
 // Amounts and tier names remain derived from the shared purchase registry.

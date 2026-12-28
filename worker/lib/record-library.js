@@ -114,6 +114,9 @@ export function recordMetadata(source, doc) {
     source.id === 'life-book' && (featureKey === 'life-fortune-ai-consultation' || (doc.consultationType || doc.llmMeta?.input?.consultationType) === 'lifeFortune') ? '인생 총운' :
       source.id === 'ziwei' && doc.serviceType === 'ziwei-island-palace-consult' ? '운명의 섬 12궁 상담' : source.name;
   const status = recordStatus(doc, source);
+  // 풍수 상담의 장별 삽화와 읽던 흐름을 유지한다. 보관함의 해당 주문 번호로만 다시 연다.
+  const fengShuiHref = source.id === 'executions' && featureKey === 'concept-feng-shui' && doc.executionKey
+    && ['completed', 'generating', 'partial'].includes(status) ? `${variant.href}?resultId=${encodeURIComponent(id)}` : '';
   // 라이트 사주 풀이 행에는 제목 필드가 없어 제목이 서비스명과 같아진다 — 구매 프로필 이름을 제목으로 쓴다.
   const bundleTitle = source.id === 'saju-bundle' && clean(doc.profileName, 80) ? `${clean(doc.profileName, 80)} 프로필` : '';
   return { id, source: source.id, key: `${source.id}:${id}`, serviceId: featureKey || source.id, serviceName: name,
@@ -124,7 +127,7 @@ export function recordMetadata(source, doc) {
     createdAt: doc.createdAt && Number.isFinite(Date.parse(doc.createdAt)) ? new Date(doc.createdAt).toISOString() : null,
     status, group: source.dynamic ? variant?.group || source.group : source.group, character: clean(doc.persona || doc.characterId || source.character, 30),
     // 영냥이 상담은 보관함 사본이 아니라 원래 결과 화면에서 다시 연다(장 읽기·이미지 리포트·다시 시도가 그 화면에 있다).
-    href: oneQuestionHref ? oneQuestionHref : source.id === 'yeongnyangi' ? `${source.resultPath}${encodeURIComponent(id)}&source=library` : reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: oneQuestionHref ? CHAT_ONE_QUESTION_PATH : variant?.href || product?.href || source.href,
+    href: oneQuestionHref ? oneQuestionHref : source.id === 'yeongnyangi' ? `${source.resultPath}${encodeURIComponent(id)}&source=library` : fengShuiHref || reopenHref(source, doc) || savedRecordPath(source.id, id), startHref: oneQuestionHref ? CHAT_ONE_QUESTION_PATH : variant?.href || product?.href || source.href,
     recoveryHref: oneQuestionHref ? oneQuestionHref : featureKey === 'heukwol-warning-consultation' ? `/heukwol/?result=${encodeURIComponent(id)}` : featureKey === 'premium-sibyl-dominator' ? savedRecordPath(source.id,id) : featureKey === 'premium-naming-prompt' && doc.executionId ? `/naming-ai/result?executionId=${encodeURIComponent(doc.executionId)}` : source.id === 'chat-consultation' ? source.resultPath + encodeURIComponent(id): source.id === 'tea' ? `/fortune-tea-house/?recoverResultId=${encodeURIComponent(id)}` : source.resultPath && source.group !== 'chat' ? source.resultPath + encodeURIComponent(id) : '/points/history/',
     nativeHref: source.reopenHref && status === 'saved' ? reopenHref(source, doc) : status === 'completed' && featureKey === 'nakshatra-compat' && doc.metadata?.nakshatraCompat ? '/nakshatra/compat/?resultId=' + encodeURIComponent(id) : status === 'completed' && source.resultPath && doc[source.idField] ? source.resultPath + encodeURIComponent(id) : '',
   };

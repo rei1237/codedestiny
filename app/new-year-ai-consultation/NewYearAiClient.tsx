@@ -42,7 +42,7 @@ import { isRetriableResultPollFailure, runAccessCheckWithTransientRetry } from "
 import { useAiProfileSeed } from "@/app/hooks/useAiProfileSeed";
 import { useTossConsultationCopy } from "@/app/_lib/toss-consultation-copy";
 import { PriceBadge } from "@/app/components/PriceBadge";
-import { defaultNewYearTargetYear, newYearCurrentYear } from "@/lib/fortune/new-year-target-year.mjs";
+import { defaultNewYearTargetYear, newYearCurrentYear, requestedNewYearTargetYear } from "@/lib/fortune/new-year-target-year.mjs";
 import { birthSummary, PurchasePriceLine, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { storyBenefits } from "@/lib/brand/consultation-stories.mjs";
 import ProductJourneyLinks, { useProductView } from "@/app/components/ProductJourneyLinks";
@@ -1668,7 +1668,6 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const price = useTossExpertPrice("new-year-ai-consultation", paymentSurface === "toss");
   useProductView(paymentSurface === 'toss' ? '' : FEATURE_KEY, 'yearly');
   const [clientReady, setClientReady] = useState(false);
-  useEffect(() => { setClientReady(true); }, []);
   const copy = useNewYearAiCopy();
   const {locale:tossLocale,copy:tossCopy}=useTossConsultationCopy(paymentSurface === 'toss');
   const tossJapanese=paymentSurface==='toss'&&tossLocale==='ja'?TOSS_NEW_YEAR_JA:null;
@@ -1722,6 +1721,20 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== 'toss'});
   const formTouchedRef = useRef(false);
 
+  // 정적 내보내기용 서버 HTML은 그대로 유지하고, 폼이 보이기 전 광고/시즌 링크의 연도를 반영한다.
+  // Toss 및 연도 없는 일반 진입은 기존 기본값, 로그인 왕복은 아래의 사용자 입력 복원이 우선한다.
+  useEffect(() => {
+    if (paymentSurface === "web") {
+      const requestedYear = requestedNewYearTargetYear(window.location.search);
+      if (requestedYear !== null) {
+        const current = newYearCurrentYear();
+        setForm((prev) => ({ ...prev, targetYear: String(requestedYear) }));
+        setShowCustomYear(requestedYear !== current && requestedYear !== current + 1);
+      }
+    }
+    setClientReady(true);
+  }, [paymentSurface]);
+
   // 서버에서 프로필 카드가 뒤늦게 도착해도, 사용자가 입력을 시작하기 전이라면 폼에 반영
   useEffect(() => {
     if (paymentSurface === 'toss' || !profileSeed) return;
@@ -1741,6 +1754,11 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     if (!kept) return;
     formTouchedRef.current = true;
     setForm((prev) => mergeDraftShape(prev, kept));
+    if (/^\d{4}$/.test(kept.targetYear)) {
+      const restoredYear = Number(kept.targetYear);
+      const current = newYearCurrentYear();
+      setShowCustomYear(restoredYear !== current && restoredYear !== current + 1);
+    }
     revealLoginWallResume('#new-year-form button[type="submit"]');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2514,7 +2532,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
           <div className="nyai-form-title">
             <CalendarDays size={18} />
             <h2>{tossJapanese?.form||'새해 상담에 필요한 정보를 알려주세요'}</h2>
-            {paymentSurface!=='toss'&&<SavedBirthProfilePicker calendarMode="lunar" onSelect={loadFormFromProfileCard} />}
+            {paymentSurface!=='toss'&&<SavedBirthProfilePicker calendarMode="lunar" onSelect={(seed?: AiPrefillSeed) => { loadFormFromProfileCard(seed); resetAttempt(); }} />}
           </div>
           {/* D5(카피 덱 #19): 첫 입력 위에서 가격과 이용권 차감을 먼저 보인다. 한국어 웹 화면만. */}
           {paymentSurface!=='toss' && copy === NEW_YEAR_AI_COPY.ko && <PurchasePriceLine featureKey={FEATURE_KEY} className="nyai-purchase nyai-purchase-line" />}
