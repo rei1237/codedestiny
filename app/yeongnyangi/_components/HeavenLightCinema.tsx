@@ -99,8 +99,9 @@ export default function HeavenLightCinema(){
   setOpen(false);
   motion.current?.release();
   if(!toQuestions.current){trigger.current?.focus({preventScroll:true});return;}
-  // 운세 묻기로 닫았으면 카드 대신 바로 위 질문 여정으로 올라가 첫 입력에 포커스를 준다.
+  // 먼저 직접 쓰기를 열어야 다음 프레임에 숨겨져 있던 입력란으로 초점을 옮길 수 있다.
   toQuestions.current=false;
+  document.getElementById('question-write-mode')?.click();
   requestAnimationFrame(()=>{
    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    document.getElementById('questions')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});

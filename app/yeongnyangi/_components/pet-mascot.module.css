@@ -38,7 +38,12 @@
  background:color-mix(in srgb,var(--yn-violet) 43%,var(--yn-night)); color:var(--yn-ivory); font:600 .75rem/1.2 var(--font-body,system-ui);
  box-shadow:0 3px 9px color-mix(in srgb,var(--yn-deep) 43%,transparent);
 }
-.button[data-pet-placement="landing"] .invitation { inset-block:8px auto; }
+.button[data-pet-placement="landing"] .invitation {
+  inset-block: auto 2px;
+  background: #101b2cf2;
+  color: var(--yn-ivory);
+  font-weight: 500;
+}
 :global(.ynOriginal) .button[data-pet-placement="room"]:active { transform:none; }
 .fallbackReaction {
  position:absolute; top:22%; right:23%; color:var(--yn-gold-hover); pointer-events:none;

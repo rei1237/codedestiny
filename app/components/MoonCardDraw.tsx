@@ -17,7 +17,7 @@ import styles from "./moon-card-draw.module.css";
 export type MoonDrawSide = "ggulggul" | "yeongnyangi";
 export type MoonDrawCard = { side: MoonDrawSide; href: string; artBase: string; artRev: string; price: string };
 
-const ART_SIZES = "(min-width: 761px) and (max-height: 820px) clamp(128px, 20vh, 164px), (min-width: 523px) 188px, 36vw";
+const ART_SIZES = "(min-width: 680px) 284px, 43vw";
 // 화면을 덮는 순간 흩날리는 꽃잎(연이)·별가루(영냥이) 개수.
 const BITS = Array.from({ length: 14 }, (_, index) => index);
 
@@ -154,7 +154,6 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}>
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
       {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
-        <CharacterGreeting side={card.side} />
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
@@ -166,7 +165,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                   <picture>
                     <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={480} alt="" decoding="async" loading="lazy" fetchPriority="low" />
+                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={card.side === "ggulggul" ? 480 : 540} alt="" decoding="async" loading="eager" fetchPriority="high" />
                   </picture>
                   {motion.on && card.side === "ggulggul" ? <MasterPetals variant="ggulggul" density="sm" /> : null}
                 </span>
@@ -186,6 +185,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
             </span>
           </span>
         </a>
+        <CharacterGreeting side={card.side} />
       </li>)}
     </ul>
     <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>

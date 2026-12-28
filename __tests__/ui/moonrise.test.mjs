@@ -27,8 +27,8 @@ test("30초 소개 영상의 자막 시작·끝 프레임과 글로 읽는 순�
 test("웹 홈의 정적 제목·링크를 보존하고 사용자가 눌러야 플레이어와 매체를 가져온다", () => {
   assert.match(read("app/page.js"), /!IS_APP_BUILD && <HomeLandingSections/);
   const landing = read("app/components/HomeLandingSections.tsx");
-  // 2026-12-24 포스터 첫 화면: 기록 한 줄(근거 링크) → 포스터 위 오프닝 칩 → H1 → 두 공간 카드.
-  assert.match(landing, /trustRecordCopy.href[\s\S]*<MoonriseEntry[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw/);
+  // 두 상담 카드에서 바로 입장한다. 영상과 기록, 질문 진열대도 같은 화면에 유지한다.
+  assert.match(landing, /id="home-cards"[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw[\s\S]*<MoonriseEntry[\s\S]*trustRecordCopy.href[\s\S]*<QuestionShelfMount/);
   assert.doesNotMatch(landing + entry, /<video|\.mp4|rel="preload"|from "\.\/MoonrisePlayer"/);
   assert.match(entry, /if \(!loading\) return;[\s\S]*import\("\.\/MoonrisePlayer"\)/);
   assert.match(player, /if \(!dialog\.current\?\.open \|\| !started \|\| failed\) return;[\s\S]*player\.src = movie/);

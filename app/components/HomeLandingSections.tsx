@@ -134,32 +134,27 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
   const CORE_PRICE = yeoniQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW;
   return <div className={styles.landing}>
     {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
-    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle" id="home-cards">
+    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle">
       <div className={styles.garden}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
+          <div className={styles.heroDraw} id="home-cards">
+            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
+            <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
+            <MoonCardDraw cards={drawCards} />
+          </div>
           <div className={styles.intro}>
-            {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에 얇은 한 줄로. */}
-            <div className={styles.evidence}>
-              <p className={styles.record}>{RECORD_LEAD}</p>
-              <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
-                {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-            {/* 2026-12-24 사용자 요청 "메인 진입화면부터 마케팅적으로": 큰 포스터 → 질문 한 줄 → 무료 시작 버튼 하나 → 가격 한 줄.
-                포스터는 장면이 꽉 차 글자를 얹지 않고 아래에 둔다. 오프닝 영상은 포스터 모서리의 작은 칩이다. */}
+            {/* 두 상담 카드 다음에 오늘의 운세와 소개 영상을 함께 둔다. */}
             <figure className={styles.poster} data-hero-poster="">
               <picture>
                 <source type="image/avif" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.avif 480w, /images/home/illustrated/root-duo-dusk-mobile-800.avif 800w" sizes="calc(100vw - 32px)" />
                 <source type="image/webp" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.webp 480w, /images/home/illustrated/root-duo-dusk-mobile-800.webp 800w" sizes="calc(100vw - 32px)" />
-                <source type="image/avif" srcSet="/images/home/illustrated/root-duo-dusk-768.avif 768w, /images/home/illustrated/root-duo-dusk-1280.avif 1280w, /images/home/illustrated/root-duo-dusk-1536.avif 1536w" sizes="(min-width: 1100px) 1000px, 92vw" />
+                <source type="image/avif" srcSet="/images/home/illustrated/root-duo-dusk-768.avif 768w, /images/home/illustrated/root-duo-dusk-1280.avif 1280w, /images/home/illustrated/root-duo-dusk-1536.avif 1536w" sizes="(min-width: 601px) 290px, 92vw" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/home/illustrated/root-duo-dusk-768.webp" srcSet="/images/home/illustrated/root-duo-dusk-768.webp 768w, /images/home/illustrated/root-duo-dusk-1280.webp 1280w, /images/home/illustrated/root-duo-dusk-1536.webp 1536w" sizes="(min-width: 1100px) 1000px, 92vw"
-                  width={1536} height={1024} alt={homeDrawText("home.hero.posterAlt")} decoding="async" fetchPriority="high" />
+                <img src="/images/home/illustrated/root-duo-dusk-768.webp" srcSet="/images/home/illustrated/root-duo-dusk-768.webp 768w, /images/home/illustrated/root-duo-dusk-1280.webp 1280w, /images/home/illustrated/root-duo-dusk-1536.webp 1536w" sizes="(min-width: 601px) 290px, 92vw"
+                  width={1536} height={1024} alt={homeDrawText("home.hero.posterAlt")} decoding="async" loading="lazy" />
               </picture>
               <MoonriseEntry className={styles.opening} />
             </figure>
-            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
-            <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
             <div className={styles.heroAction} data-cd-cross-sell="/">
               <a className={styles.heroCta} href="/today/" data-hero-cta="" data-cd-target-service="today" data-cd-cta-placement="hero-primary">
                 <span suppressHydrationWarning data-cd-copy="home.hero.cta">{homeDrawText("home.hero.cta")}</span> <span aria-hidden="true">→</span>
@@ -168,12 +163,15 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
               <p className={styles.heroPrice} data-hero-price="">{CORE_PRICE ? homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE.toLocaleString("ko-KR")}원부터` }) : DAWN_PRICE}</p>
             </div>
           </div>
-          <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
-          <QuestionShelfMount />
-          <div className={styles.heroDraw}>
-            <MoonCardDraw cards={drawCards} />
+          <div className={styles.evidence}>
+            <p className={styles.record}>{RECORD_LEAD}</p>
+            <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
+              {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
+            </Link>
             <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
           </div>
+          <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
+          <QuestionShelfMount />
         </div>
       </div>
       {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}

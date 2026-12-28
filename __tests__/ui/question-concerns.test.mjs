@@ -85,6 +85,9 @@ test('search, empty state, categories, pagination and selected consultation work
  assert.deepEqual(visible.map(button=>button.querySelector('.questionText > span').textContent),m.homeRecommendedQuestions.map(q=>q.question));
  await click(visible[1]);
  assert.equal(document.querySelector('#question-reading h3').textContent,'그 사람과 나는 결혼할 궁합일까?');
+ visible[1].focus();
+ await click(visible[1]);
+ assert.equal(document.activeElement,document.querySelector('#question-reading'));
  const pairHref=new URL(document.querySelector('#question-reading a').href);
  assert.deepEqual(Object.fromEntries(pairHref.searchParams),{flow:'question',domain:'saju',questionId:'marriage-compatibility'});
  await click(document.querySelector('.more'));assert.equal(document.querySelectorAll('.results button').length,24);
@@ -96,6 +99,91 @@ test('search, empty state, categories, pagination and selected consultation work
  await click(document.querySelector('.results button'));assert.equal(document.querySelectorAll('.results button[aria-pressed=true]').length,1);assert.match(document.querySelector('#question-reading').textContent,/하루가 바쁜데/);assert.match(document.querySelector('#question-reading a').href,/questionId=daily-01/);
  assert.ok(!JSON.stringify(globalThis.__events).includes('없는검색어xyz'));assert.ok(!JSON.stringify(globalThis.__events).includes('하루가 바쁜데'));
  await act(async()=>root.unmount());dom.window.close();
+});
+
+test('switching question modes keeps the search, draft and reading system while filtering never leaves a broken offer link',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/yeongnyangi/'});
+ globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__events=[];
+ const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
+ const root=createRoot(document.getElementById('root'));
+ const find=selector=>document.querySelector(selector);
+ const click=async el=>act(async()=>el.click());
+ const type=async(el,value)=>act(async()=>{
+  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set.call(el,value);
+  el.dispatchEvent(new window.Event('input',{bubbles:true}));
+ });
+ try{
+  await act(async()=>root.render(React.createElement(m.QuestionJourney)));
+  const finder=find('#question-finder'),writer=find('#question-writer');
+  const browse=find('[aria-controls="question-finder"]'),write=find('[aria-controls="question-writer"]');
+  assert.equal(browse.getAttribute('aria-pressed'),'true');
+  assert.equal(finder.hidden,false);
+  assert.equal(writer.hidden,true);
+  await click(find('.filters summary'));
+  await click([...document.querySelectorAll('.groups button')].find(b=>b.textContent.startsWith('일상·균형')));
+  assert.equal(find('.filters').open,false);
+  assert.match(find('.filters summary').textContent,/일상·균형 · 9개/);
+  await click(find('.results button'));
+  assert.equal(document.activeElement,find('#question-reading'));
+  find('.results button').focus();
+  await click(find('.results button'));
+  assert.equal(document.activeElement,find('#question-reading'));
+  assert.ok(find('a[href="#question-reading"]'));
+  await type(find('#concern-search'),'해당없음zz');
+  assert.equal(find('#question-reading'),null);
+  assert.equal(find('a[href="#question-reading"]'),null);
+  await click(find('.writeLink'));
+  assert.equal(write.getAttribute('aria-pressed'),'true');
+  assert.equal(finder.hidden,true);
+  assert.equal(writer.hidden,false);
+  assert.equal(writer.querySelectorAll('input[type=radio]').length,7);
+  await type(find('#home-question'),'새로운 질문 초안');
+  await click(find('.systems input[value="tarot"]'));
+  await click(browse);
+  assert.equal(find('#concern-search').value,'해당없음zz');
+  assert.match(find('.filters summary').textContent,/일상·균형/);
+  await click(find('[aria-label="검색과 분야 초기화"]'));
+  assert.equal(find('#concern-search').value,'');
+  assert.equal(document.activeElement,find('#concern-search'));
+  assert.equal(document.querySelectorAll('.results button').length,12);
+  await click(write);
+  assert.equal(find('#home-question').value,'새로운 질문 초안');
+  assert.equal(find('.systems input:checked').value,'tarot');
+  assert.doesNotMatch(JSON.stringify(globalThis.__events),/해당없음zz|새로운 질문 초안/);
+ }finally{
+  await act(async()=>root.unmount());
+  dom.window.close();
+ }
+});
+
+test('entry links reveal their input and returning from the cinema keeps the draft',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/yeongnyangi/#home-question',pretendToBeVisual:true});
+ globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
+ const root=createRoot(document.getElementById('root'));
+ const frame=()=>new Promise(resolve=>window.requestAnimationFrame(resolve));
+ try{
+  await act(async()=>root.render(React.createElement(m.QuestionJourney)));
+  await frame();
+  const input=document.getElementById('home-question');
+  assert.equal(document.activeElement,input);
+  assert.equal(input.form.hidden,false);
+  await act(async()=>{
+   Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype,'value').set.call(input,'입력 중인 고민');
+   input.dispatchEvent(new window.Event('input',{bubbles:true}));
+   window.history.replaceState(null,'','#concern-search');
+   window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+  });
+  await frame();
+  assert.equal(document.activeElement,document.getElementById('concern-search'));
+  assert.equal(input.form.hidden,true);
+  await act(async()=>document.getElementById('question-write-mode').click());
+  assert.equal(input.form.hidden,false);
+  assert.equal(input.value,'입력 중인 고민');
+ }finally{
+  await act(async()=>root.unmount());
+  dom.window.close();
+ }
 });
 
 test('explicit inline system applies to prepared and curated questions without placing typed text in the URL',()=>{

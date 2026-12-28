@@ -536,6 +536,16 @@
   scroll-margin-top:60px;
 }
 .greetings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; width:min(100%,640px); justify-items:center; }
+.discovery.webNight {
+  --font-body: "CodeDestinyBody", system-ui, sans-serif;
+}
+.discovery.webNight .brandRow {
+  --cd-cta-primary-bg: #172846;
+  --cd-cta-primary-ink: #fff4dc;
+  padding-block: 10px;
+}
+.discovery.webNight .passes { color: #644832; }
+.discovery.webNight .accountEntry > a:last-child { border-radius: 11px; padding-inline: 13px; }
 .discovery.webNight .backToCards { background:var(--hm-night); padding:8px 0; }
 .discovery.webNight :is(.entryTrust,.entryTrust a) {color:#574861;}
 .discovery.webNight .footer { background:var(--hm-night); }
