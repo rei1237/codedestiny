@@ -69,6 +69,21 @@ export function formatStarWithBrightness(starName, level) {
   return desc ? `${starName}(${desc.level})` : starName;
 }
 
+// 성향 프로필의 대표 주성 선택과 같이, 동궁 주성은 각 등급을 유지하고
+// 가장 또렷한 주성으로 순서만 잡는다. 공궁과 미등급은 약한 자리로 보지 않는다.
+// score는 기존 배치값으로 동률에만 쓰며 등급을 길흉 점수로 환산하지 않는다.
+export function rankZiweiMainPalaces(palaces) {
+  return palaces.flatMap((palace) => {
+    const main = palace.mainStars || [];
+    const ranks = main.map((star) => normalizeZiweiStrengthNotation(palace.brightness?.[star]).rank)
+      .filter(Number.isFinite);
+    if (!ranks.length) return [];
+    const score = main.length * 3 + (palace.assistantStars?.length || 0) - (palace.maleficStars?.length || 0);
+    return [{ palace: palace.name, rank: Math.min(...ranks), score }];
+  }).sort((a, b) => a.rank - b.rank || b.score - a.score)
+    .map(({ palace, score }) => ({ palace, score }));
+}
+
 function mod(value, size = 12) {
   return ((Number(value) % size) + size) % size;
 }
@@ -568,10 +583,7 @@ export function calculateZiweiAiChart(input = {}, options = {}) {
     targetYear,
   });
   const yearlyLuck = yearlyLuckFor(targetYear, outputPalaces);
-  const strongest = outputPalaces
-    .map((palace) => ({ palace: palace.name, score: palace.mainStars.length * 3 + palace.assistantStars.length - palace.maleficStars.length }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
+  const strongest = rankZiweiMainPalaces(outputPalaces).slice(0, 3);
 
   const uncertainty = {
     birthTimeUnknown: timeParts.unknown,
