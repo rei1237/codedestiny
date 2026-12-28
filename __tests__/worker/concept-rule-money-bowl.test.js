@@ -30,7 +30,7 @@ test('표의 위에서부터 먼저 맞는 모양으로 정한다', () => {
   expect(bowl({ year: '병오', month: '경신', day: '임오', hour: '무신' }).value.type).toBe('넓은 그릇');
   expect(bowl({ year: '갑인', month: '병인', day: '임술', hour: '경자' }).value.type).toBe('샘이 있는 그릇');
   expect(bowl({ year: '경신', month: '정해', day: '임술', hour: '무신' }).value.type).toBe('깊은 그릇');
-  expect(bowl({ year: '경신', month: '무자', day: '임술', hour: '경자' }).value.type).toBe('빈 그릇');
+  expect(bowl({ year: '경신', month: '무자', day: '임술', hour: '경자' }).value.type).toBe('때를 기다리는 그릇');
 });
 
 test('어디에도 안 맞으면 깊은 그릇이고, 기둥이 모자라면 판정하지 않는다', () => {
