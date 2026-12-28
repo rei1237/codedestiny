@@ -5,7 +5,7 @@
 //   (POPULAR_TOP5_MIN_SALES_ROWS) 미만이면 제목을 "운영진이 고른 상담"으로 바꾸고 순위 숫자·"추천" 꼬리표를 뺀다.
 //   3개 이상이면 원래 표시(제목 TOP5, 1~5위 숫자, 추천으로 채운 줄에만 "추천" 꼬리표)로 돌아간다. 집계·API 는 그대로다.
 //   응답이 없거나 이상하면 운영진이 고른 목록으로 자리를 지키고 머리글에 그 사실을 적는다.
-// - 스켈레톤 제목·자리 aria-label 은 데이터 전이라 순위를 주장하지 않는 "운영진이 고른 상담"을 쓴다.
+// - 웹 홈의 data-cd-pop5-showcase 자리는 추천 제목과 생활 질문을 쓴다. 판매 순위와 출처 기준은 두 홈이 같다.
 // - 즉시 표시(2026-11-22): 스타일은 styles/popular-top5.css(정적), 자리와 스켈레톤은 정적 셸 생성기·React SSR 이 미리 그린다.
 //   직전 응답은 localStorage 에 KST 날짜 키로 두고 마운트 즉시 그린 뒤, 요청(3초 타임아웃)으로 새로 고친다.
 // - 분석은 popular_top5_click 하나만 쏜다 — data-cd-service-id·data-cd-funnel-section 을 달지 않아
@@ -24,15 +24,39 @@ export const POPULAR_TOP5_ENDPOINT = '/api/popular-services';
 const CACHE_KEY = 'cd-pop5-cache-v1';
 export const POPULAR_TOP5_FETCH_TIMEOUT_MS = 3000;
 const TITLE = '지금 많이 찾는 상담 TOP5';
-/** 판매 순위가 모자랄 때·데이터 전(스켈레톤) 제목. React 자리(PopularTop5.tsx)·정적 셸 생성기의 aria-label 도 이 값을 쓴다. */
+/** 데이터가 없거나 판매 순위가 모자랄 때 쓰는 제목. 자리의 aria-label도 같은 값을 쓴다. */
 export const POPULAR_TOP5_CURATED_TITLE = '운영진이 고른 상담';
+export const POPULAR_TOP5_SHOWCASE_TITLE = `추천 상담 ${POPULAR_TOP_N}선`;
+
+// 순서가 바뀌어도 질문은 상품을 따라간다. id는 popular-services.mjs의 화면용 id다.
+const SHOWCASE_QUESTIONS = Object.freeze({
+  'love-secret-ai': '먼저 연락해도 될까요?',
+  'new-year-ai': '올해 일과 돈은 어떻게 풀릴까요?',
+  'life-book-ai': '내게 맞는 일은 무엇일까요?',
+  'master-love-codex': '나는 어떤 사람에게 끌릴까요?',
+  'fortune-tea-house': '멀어진 사이, 다시 다가갈까요?',
+  'neo-operation-room': '지금 제일 먼저 할 일은 뭘까요?',
+  'fusion-fortune': '일과 연애, 어디에 힘을 쏟을까요?',
+  'heukwol': '어느 달에 여유를 두면 좋을까요?',
+  'karma-destiny-ai': '왜 비슷한 갈등이 반복될까요?',
+  'fortune-chat': '얽힌 고민을 어디서부터 풀까요?',
+  'naming-ai': '아이에게 어떤 이름이 어울릴까요?',
+  'saju-sibyl': '올해 직장에서 뭘 준비할까요?',
+  'nakshatra-ai': '우리는 왜 마음 쓰는 게 다를까요?',
+  'tarot-mindscan': '그 사람은 왜 말과 행동이 다를까요?',
+  'neo-consultation': '회사를 옮길까요, 더 다닐까요?',
+});
+
+function curatedTitle(showcase) {
+  return showcase ? POPULAR_TOP5_SHOWCASE_TITLE : POPULAR_TOP5_CURATED_TITLE;
+}
 /** 실제 판매 순위 자리가 이 수 이상일 때만 TOP5 제목과 순위 숫자를 보인다(결정 3). */
 export const POPULAR_TOP5_MIN_SALES_ROWS = 3;
 
 /** 첫 페인트용 스켈레톤(정적 셸 생성기·React SSR·모듈이 같은 마크업을 쓴다). 스타일은 styles/popular-top5.css. */
-export function popularTop5SkeletonHtml() {
+export function popularTop5SkeletonHtml({ showcase = false } = {}) {
   const row = '<li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li>';
-  return `<div class="cd-pop5__head"><h2 class="cd-pop5__title">${POPULAR_TOP5_CURATED_TITLE}</h2><p class="cd-pop5__period">불러오는 중이에요</p></div><ol class="cd-pop5__list" aria-hidden="true">${row.repeat(POPULAR_TOP_N)}</ol>`;
+  return `<div class="cd-pop5__head"><h2 class="cd-pop5__title">${curatedTitle(showcase)}</h2><p class="cd-pop5__period">불러오는 중이에요</p></div><ol class="cd-pop5__list" aria-hidden="true">${row.repeat(POPULAR_TOP_N)}</ol>`;
 }
 
 /**
@@ -41,7 +65,8 @@ export function popularTop5SkeletonHtml() {
  */
 export function popularTop5Copy() {
   return [
-    TITLE, POPULAR_TOP5_CURATED_TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
+    TITLE, POPULAR_TOP5_SHOWCASE_TITLE, ...Object.values(SHOWCASE_QUESTIONS),
+    POPULAR_TOP5_CURATED_TITLE, '불러오는 중이에요', '순위를 불러오지 못했어요.', '운영진이 고른 추천 상담을 보여 드려요.',
     `최근 ${POPULAR_WINDOW_DAYS}일 구매 순위 · `, '운영진이 고른 추천 상담이에요.',
     '‘추천’은 운영진이 고른 상담이에요.', '월 일 기준', '추천', '위', '›', '0123456789', ',원부터',
     ...POPULAR_SERVICES.map((service) => service.name),
@@ -90,8 +115,9 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
   // 결정 3: 판매 순위 자리가 모자라면(대체 목록 포함) 순위가 아니라 운영진이 고른 목록으로 보인다.
   const ranked = !fallback && salesRows >= POPULAR_TOP5_MIN_SALES_ROWS;
 
+  const showcase = section.hasAttribute('data-cd-pop5-showcase');
   const head = el(doc, 'div', 'cd-pop5__head');
-  const title = el(doc, 'h2', 'cd-pop5__title', ranked ? TITLE : POPULAR_TOP5_CURATED_TITLE);
+  const title = el(doc, 'h2', 'cd-pop5__title', ranked ? TITLE : curatedTitle(showcase));
   title.id = `cdPop5Title-${surface}`;
   section.setAttribute('aria-labelledby', title.id);
   section.removeAttribute('aria-label');
@@ -131,6 +157,8 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
     thumb.append(img);
     const body = el(doc, 'span', 'cd-pop5__body');
     body.append(el(doc, 'span', 'cd-pop5__name', row.service.name));
+    const question = showcase && SHOWCASE_QUESTIONS[row.service.id];
+    if (question) body.append(el(doc, 'span', 'cd-pop5__question', question));
     body.append(el(doc, 'span', 'cd-pop5__price', `${row.service.price.toLocaleString('ko-KR')}원${row.service.priceFrom ? '부터' : ''}`));
     if (ranked && row.source === 'curated') body.append(el(doc, 'span', 'cd-pop5__tag', '추천'));
     const arrow = el(doc, 'span', 'cd-pop5__arrow', '›');
@@ -204,7 +232,9 @@ export async function mountPopularTop5(section, { surface = 'home', fetchImpl, r
   section.classList.add('cd-pop5');
   section.setAttribute('data-cd-no-trans', '');
   section.setAttribute('data-cd-korean-only', '');
-  if (!section.querySelector('.cd-pop5__list')) section.innerHTML = popularTop5SkeletonHtml();
+  if (!section.querySelector('.cd-pop5__list')) {
+    section.innerHTML = popularTop5SkeletonHtml({ showcase: section.hasAttribute('data-cd-pop5-showcase') });
+  }
 
   const cached = readCache(view);
   if (cached) renderPopularTop5(section, cached, { surface });
