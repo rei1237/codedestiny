@@ -9,7 +9,7 @@ import {
   EMPTY, METHOD_GROUPS, PRICE_IDS, SHELVES, SHELF_SIZE, TOPIC_IDS, WORRY_IDS,
   exploreQuery, fill, filterCards, isFiltered, parseExploreState, pickScope, shelfCards,
 } from '@/lib/marketing/explore-view.mjs';
-import ExploreCard, { Poster } from './ExploreCard';
+import ExploreCard, { CardArt } from './ExploreCard';
 import s from './Explore.module.css';
 
 const ExplorePicker = dynamic(() => import('./ExplorePicker'));
@@ -18,7 +18,9 @@ const belowHeader = node => node.getBoundingClientRect().top - parseFloat(getCom
 const raise = top => window.scrollTo({ top:scrollY + top, behavior:calm() ? 'instant' : 'smooth' });
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const SIZES = { shelf:'(min-width:900px) 247px, 156px', grid:'(min-width:900px) 247px, 45vw', none:'(min-width:900px) 247px, 30vw' };
+// 휴대폰은 3배 화면이어도 2배 그림(320px)이면 충분하다. 그대로 두면 첫 화면 그림이 두 배 가까이 무거워진다.
+const SIZES = { shelf:'(min-width:900px) 247px, (min-resolution:2.5dppx) 104px, 156px', grid:'(min-width:900px) 247px, (min-resolution:2.5dppx) 24vw, 38vw', none:'(min-width:900px) 247px, (min-resolution:2.5dppx) 20vw, 30vw' };
+const TILE_SIZES = '(min-width:900px) 110px, (min-resolution:2.5dppx) 56px, 82px';
 const NEAR = {
   heart:['reunion', 'compat'], reunion:['heart', 'compat'], compat:['heart', 'date'], money:['career', 'year'],
   career:['money', 'self'], year:['money', 'date'], self:['career', 'heart'], date:['year', 'compat'],
@@ -275,10 +277,8 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     <div className={s.worries} role="group" aria-label={copy.worriesLabel}>
       {WORRY_IDS.map(id => (
         <button key={id} type="button" className={s.w} aria-pressed={state.worry === id} onClick={() => chooseWorry(id)}>
-          <picture>
-            <source type="image/avif" srcSet={`/images/explore/worry-${id}-160.avif 160w, /images/explore/worry-${id}-320.avif 320w`} sizes="(min-width:900px) 110px, 82px" />
-            <img src={`/images/explore/worry-${id}-160.webp`} srcSet={`/images/explore/worry-${id}-160.webp 160w, /images/explore/worry-${id}-320.webp 320w`} sizes="(min-width:900px) 110px, 82px" width="160" height="160" alt="" decoding="async" />
-          </picture>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
+          <img src={`/images/explore/worries/${id}-168.webp`} srcSet={`/images/explore/worries/${id}-168.webp 168w, /images/explore/worries/${id}-240.webp 240w`} sizes={TILE_SIZES} width="168" height="168" alt="" decoding="async" />
           <span>{copy.worry[id]}</span>
         </button>
       ))}
@@ -362,7 +362,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
         <section className={s.shelf} aria-labelledby="explore-read">
           <header><h2 id="explore-read">{copy.shelf.read}</h2></header>
           <div className={s.reads}>
-            {reads.map(item => <a key={item.id} href={item.href}><Poster name={item.img} sizes="(min-width:900px) 200px, 20vw" /><span>{copy.read[item.id]}</span></a>)}
+            {reads.map(item => <a key={item.id} href={item.href}><CardArt id={item.id} sizes="(min-width:900px) 200px, 20vw" /><span>{copy.read[item.id]}</span></a>)}
           </div>
         </section>
       </div>

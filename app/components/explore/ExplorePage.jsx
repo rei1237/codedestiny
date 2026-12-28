@@ -26,7 +26,7 @@ export default function ExplorePage({ locale = 'ko', runtime = locale, copy, con
   const cards = copy.cards ? localizeCards(source, copy.cards, localizeHref) : source;
   const { index, pass, ...words } = copy;
   const byId = new Map(cards.map(card => [card.id, card]));
-  const reads = READS.map(id => (id === 'guides' ? { id, href:localizeHref('/guides/'), img:'recipes' } : { id, href:byId.get(id).href, img:byId.get(id).img || id }));
+  const reads = READS.map(id => (id === 'guides' ? { id, href:localizeHref('/guides/') } : { id, href:byId.get(id).href }));
   const groups = [...TOPIC_IDS.map(id => [copy.topic[id], cards.filter(card => !card.read && card.t[0] === id)]), [copy.shelf.read, cards.filter(card => card.read)]];
   const listed = new Set(cards.map(card => card.href));
   return (

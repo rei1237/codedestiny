@@ -10,7 +10,7 @@ const mascot = '/images/home/illustrated/yeoni-joy-160.webp';
 export default function ExploreArtwork({ src, ...props }) {
   const preferred = variants[src] || src || mascot;
   // 검색 목록의 52~72px 칸은 작은 파일 하나로 충분하다. 가로 카드만 2배 원화를 쓴다.
-  const large = Number(props.width) >= 320 && largeCards[src];
+  const large = Number(props.width) >= 320 && (largeCards[src] || (src?.startsWith('/images/explore/cards/') && src.replace('-320.webp', '-640.webp')));
   function recover(img) {
     if (large && img.hasAttribute('srcset')) {
       img.removeAttribute('srcset');

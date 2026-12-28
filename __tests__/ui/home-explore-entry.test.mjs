@@ -44,11 +44,11 @@ test('고민 타일 8개가 둘러보기의 고민 목록으로 가고 바로 �
       assert.equal(label.getAttribute('data-catalog-key'), 'explore.worry.' + id);
       assert.equal(label.children.length, 0, id + ': 번역은 글자만 든 요소를 바꾼다');
       assert.equal(label.textContent, koExplore.worry[id]);
-      const image = tile.querySelector('picture > img');
+      const image = tile.querySelector('img');
       for (const attr of ['width', 'height']) assert.ok(Number(image.getAttribute(attr)) > 0, id + ' ' + attr);
       assert.equal(image.getAttribute('loading'), 'lazy');
       const sources = [...tile.querySelectorAll('[srcset]')].flatMap(node => node.getAttribute('srcset').split(',').map(part => part.trim().split(' ')[0]));
-      assert.equal(sources.length, 4, id);
+      assert.equal(sources.length, 2, id);
       for (const src of sources) assert.ok(existsSync(fileOf(src)), src);
     });
     const all = nav.querySelector('ul').nextElementSibling;

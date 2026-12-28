@@ -202,8 +202,8 @@ test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장
     const thumb = variants[item.image] ? file(variants[item.image]) : original;
     // 둘러보기 카드의 새 축소본과 기존 대체 경로를 함께 검증한다.
     if (FLOW_V2) {
-      // 3:4 탐색 포스터(957d9bb2ec)는 그 자체가 축소본이라 변형 없이 그대로 보인다.
-      assert.ok(item.kind === 'pass' ? variants[item.image] : item.image.startsWith('/images/posters/'), item.id);
+      // 카드 그림(scripts/images/build-explore-art.mjs)은 그 자체가 축소본이라 변형 없이 그대로 보인다. 사물 포스터는 가리키지 않는다.
+      assert.ok(item.kind === 'pass' ? variants[item.image] : item.image === `/images/explore/cards/${item.id}-320.webp`, item.id);
       assert.ok(thumb.length <= 40000, item.id + ' thumbnail exceeds 40 kB');
       assert.equal(thumb.toString('ascii', 8, 12), 'WEBP', item.id);
     }

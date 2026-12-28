@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards, localizedShellHref } from '../../lib/marketing/explore-cards.mjs';
@@ -8,6 +9,7 @@ import { findCards, searchIndex } from '../../lib/marketing/explore-search.mjs';
 import { matchesOneQuestion } from '../../lib/marketing/one-question-entry.mjs';
 import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
 import { pickCandidates } from '../../lib/marketing/explore-picks.mjs';
+import { CARD_ART, SETS, WORRY_ART } from '../../scripts/images/build-explore-art.mjs';
 import { EMPTY, SHELF_IDS, SHELF_SIZE, TOPIC_IDS, WORRY_IDS, WORRY_SIZE, exploreQuery, filterCards, isFree, parseExploreState, pickScope, shelfCards } from '../../lib/marketing/explore-view.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -23,9 +25,21 @@ test('카드는 서비스 하나에 하나이고 그림 파일이 실제로 있�
   for (const key of ['id', 'q', 'href']) assert.equal(new Set(cards.map(card => card[key])).size, cards.length, key);
   const keyed = cards.filter(card => card.fk);
   assert.equal(new Set(keyed.map(card => card.fk)).size, keyed.length, '상품 키');
-  for (const card of cards) for (const size of ['360.webp', '360.avif', '720.webp', '720.avif']) {
-    assert.ok(fs.existsSync(path.join(root, `public/images/posters/${card.img || card.id}-${size}`)), `${card.id} ${size}`);
-  }
+});
+
+test('카드와 고민 타일은 서비스에 있던 그림을 카드마다 하나씩 쓴다', () => {
+  // 표에는 카드 전부와, 카드가 아닌 읽을거리 '길잡이' 한 장만 있다.
+  assert.deepEqual(Object.keys(CARD_ART).sort(), [...ids(cards), 'guides'].sort());
+  assert.deepEqual(Object.keys(WORRY_ART), WORRY_IDS);
+  const sources = Object.values(CARD_ART).map(row => row[0]);
+  assert.equal(new Set(sources).size, sources.length, '같은 원본을 두 카드가 쓴다');
+  const [cardSet, worrySet] = SETS;
+  const files = new Set();
+  const add = file => { assert.ok(fs.existsSync(path.join(root, file)), file); files.add(createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')); };
+  for (const id of Object.keys(CARD_ART)) for (const width of cardSet.widths) add(`public/images/explore/cards/${id}-${width}.webp`);
+  assert.equal(files.size, sources.length * cardSet.widths.length, '내용이 같은 카드 그림');
+  for (const id of WORRY_IDS) for (const width of worrySet.widths) add(`public/images/explore/worries/${id}-${width}.webp`);
+  for (const source of sources) assert.ok(fs.existsSync(path.join(root, 'public', source + '.webp')), source);
 });
 
 test('고른 조건은 주소에 남고 그대로 되살아난다', () => {
