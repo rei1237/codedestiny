@@ -63,7 +63,7 @@ try {
       }
     }
     await page.close();
-    for(const path of ['/','/palm-reading/','/consultations/','/ziwei-ai/','/astrology-ai/','/vedic-ai/','/sukuyo-compatibility-ai/','/neo-consultation/']){
+    for(const path of ['/','/palm-reading/','/ggulggul/services/?view=consult','/ziwei-ai/','/astrology-ai/','/vedic-ai/','/sukuyo-compatibility-ai/','/neo-consultation/']){
       console.log(`Checking ${width}px ${path}`);
       page=await context.newPage();
       page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(180000);
@@ -75,13 +75,13 @@ try {
         await page.locator('#homeConcerns').evaluate(node=>{node.open=true;const fold=node.closest('details');if(fold)fold.open=true;}); // 2026-12-11: 고민 탭은 대표 상담 아래 접힌 details 안에 있다
         await page.locator('[data-yh-concern="love"]').click();
       }
-      // 상담 목록은 현재 공개 중인 풀이 웹툰 표지를 사용한다.
-      const images=page.locator(path==='/consultations/'?'img[src*="/story-comics/"]':'img[src*="/service-introductions/"]').filter({visible:true});
+      // 둘러보기의 상담 보기는 카드 전용 정사각 그림을 사용한다.
+      const images=page.locator(path.startsWith('/ggulggul/services/')?'img[src*="/images/explore/cards/"]':'img[src*="/service-introductions/"]').filter({visible:true});
       await expect.poll(()=>images.count(),{timeout:120000}).toBeGreaterThan(0);
       await images.first().scrollIntoViewIfNeeded();
       await expect.poll(()=>images.first().evaluate(n=>n.complete&&n.naturalWidth>0),{timeout:30000}).toBe(true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,`${width} ${path} overflow`);
-      await page.screenshot({timeout:30000,path:`${out}/${width}-${path.replaceAll('/','')||'home'}-entry.png`});
+      await page.screenshot({timeout:30000,path:`${out}/${width}-${path.replace(/[^a-z0-9-]/g,'')||'home'}-entry.png`});
       evidence.push({width,path,images:await images.count()});
       fs.writeFileSync(`${out}/evidence.json`,JSON.stringify(evidence,null,2)+"\n");
       await page.close();

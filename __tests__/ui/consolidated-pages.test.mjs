@@ -10,7 +10,7 @@ const worker = (await import('data:text/javascript;base64,' + Buffer.from(source
 // Policy canonical pages import these shared content modules; keep the source,
 // while every HTTP visit to its old public address permanently redirects.
 const policyAliases = new Map(STATIC_POLICY_ROUTES.flatMap(route => route.aliases.map(alias => [alias, route.canonical + '/'])));
-// ConsultationHub 를 지울 때까지만 허용하는, 화면 파일이 남아 있는 출발지
+// 앱에는 워커 301 이 없어서 옛 주소를 둘러보기로 넘기는 화면 파일이 남아 있는 출발지
 const PAGE_STILL_BUILT = new Set(['/consultations']);
 test('every retired page redirects once to an existing destination and retains input', async () => {
   for (const [from, to] of Object.entries(map)) {

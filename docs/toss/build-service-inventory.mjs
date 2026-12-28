@@ -80,7 +80,7 @@ for(const [id,name,entry,implementation] of [
  ['nakshatra-dasha-map','나크샤트라 다샤 인생지도','/nakshatra/dasha-map/','app/nakshatra/dasha-map/DashaMapClient.tsx'],
  ['past-life-face','전생 관상·전생 궁합','/?action=openPhysiognomyApp','PastLifeFaceUI.js'],
  ['home-widget','홈 화면 꾸미기','/app/home-widget/','app/app/home-widget/page.tsx'],
- ['consultation-webtoons','상담 세계관 웹툰','/consultations/','app/consultations/StoryDiscovery.tsx'],
+ ['consultation-webtoons','상담 세계관 웹툰','/ggulggul/#homeStoryTitle','lib/marketing/home-story-library.mjs'],
  ['yeongnyangi-season','영냥이 시즌 연재','/yeongnyangi/season-1/','app/yeongnyangi/season-1/page.tsx'],
  ['heukwol-story','흑월 이야기','/heukwol/#heukwol-story','app/heukwol/page.tsx'],
  ['island-consult','자미두수 섬 해설·궁별 상담','/island-consult/','app/island-consult/IslandConsultClient.tsx'],
@@ -154,7 +154,7 @@ const localEvidence={
  'saju-guardian':{tossRoute:'/saju-guardian/',status:'local-partial',inputContract:'계정에 저장한 프로필의 birthKey, calendar·시각 미상. 원본 calculateNatalSaju 네 기둥',resultRenderer:'웹 guardianReading + ResultCard 원본 인장·십성·영문 프롬프트, 단말 레거시 그림은 웹 귀속',storageContract:'계정·환경·출생정보·상품별 주문 및 저장 원본, 환불 재검사. 콘솔 SKU 미확인',verification:'birth-readings.test.mjs 검증. birth-readings-browser.mjs 360px 일반 홈, mock 주문 후 프롬프트, 타 계정 거절'},
  'saju-sibyl':{tossRoute:'/saju/sibyl/',status:'local-partial',inputContract:'양력·음력·윤달 출생 정보와 한국 시간 기준 현재부터 10개 연도',resultRenderer:'worker/routes/sibyl.js /preview → buildSibylAnnual → 원본 기질·대비 행동·불확실성',storageContract:'무료 연간 대비는 다시 계산. 심층은 출생정보·계정별 1회 해금 후 연도별 원본 10장·월별 흐름 저장. 콘솔 SKU 미확인',verification:'sibyl-public-browser 및 birth-readings-browser 360px, 원본 HTTP 일치. mock 2개 연도, 중간 종료·재개·타 계정 거절. sibyl-report-store-v2 원본 LLM mock 검증'},
  'ifa-oracle':{tossRoute:'/oracle/ifa',status:'local-partial',inputContract:'public/ifa-oracle.html 여덟 표식, 오두 256개, 네 주제',resultRenderer:'apps/toss/src/IfaReading.tsx',storageContract:'현재 화면. 토스 저장·공유는 실기기 확인 필요',verification:'ifa-reading.test.mjs, 360px public-readings-browser.mjs 네 가지 주제'},
- 'consultation-webtoons':{tossRoute:'/consultations/stories',status:'local-partial',inputContract:'app/consultations/home-stories.ts + lib/brand/consultation-webtoons.mjs',resultRenderer:'apps/toss/src/StoryLibrary.tsx + app/components/webtoon/CutReader.tsx',storageContract:'게스트 공개 14편. 읽던 이야기는 URL의 story로 유지',verification:'Vite 배포본 360px에서 14편 전체 컷 수와 대사, 원본 그림 디코딩. 원격 이미지 실기기 확인 필요'},
+ 'consultation-webtoons':{tossRoute:'/consultations/stories',status:'local-partial',inputContract:'lib/brand/home-stories.mjs + lib/brand/consultation-webtoons.mjs',resultRenderer:'apps/toss/src/StoryLibrary.tsx + app/components/webtoon/CutReader.tsx',storageContract:'게스트 공개 14편. 읽던 이야기는 URL의 story로 유지',verification:'Vite 배포본 360px에서 14편 전체 컷 수와 대사, 원본 그림 디코딩. 원격 이미지 실기기 확인 필요'},
  'heukwol-story':{tossRoute:'/consultations/stories?story=heukwol',status:'local-partial',inputContract:'app/heukwol/FateWarningEpisode.tsx 및 원본 12컷',resultRenderer:'apps/toss/src/StoryLibrary.tsx + app/components/webtoon/CutReader.tsx',storageContract:'공개 서장. 유료 흑월 상담과 별도',verification:'story-library-browser.mjs 360px 12컷 원본 텍스트 비교'},
  'neo-letter':{tossRoute:'/fortune-tea-house/?counsel=letter&persona=neo',status:'local-partial',inputContract:'app/fortune-chat/ConsultationIntake.tsx + worker/toss/letter.js',resultRenderer:'apps/toss/service/TossLetterRoom.tsx + app/fortune-chat/ConsultationResult.tsx',storageContract:'꿀꿀운세 구매 기록. 상담자·계정·주문 소유권 검사',verification:'letter-browser.mjs 360px 두 상담자의 사주 결과 및 계정 교체. 각 6개 분야 mock 상품 매핑'},
 

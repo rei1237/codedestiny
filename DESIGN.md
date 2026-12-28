@@ -266,10 +266,10 @@ Glow 는 **상태 변화**의 언어다. 그런데 평상시 표면도 종이 �
 
 - **틀:** 2:3 세로 카드(최소 비율 — 내용이 넘치면 카드가 늘고 같은 줄 카드가 함께 맞춰진다). 금 테두리 + 상담사 색(`--tarot-hue`) 안쪽 링, 로마 숫자 Ⅰ–Ⅵ, 기존 상담사 원화를 위에 둔다. 새 래스터를 만들지 않는다.
 - **상담사 색:** 네오 `#5d5299` · 찻집 `#b53660` · 마스터 인연 `#8a5a22` · 연애 비책 `#b0476c` · 신년운세 `#2e6f62` · 인생의 책 `#2f6a44`.
-- **행동:** 카드 전체가 링크 하나다. 채움 버튼은 덱 전체에서 많아야 하나(`/consultations/` 는 첫 카드의 `.cd-btn--primary`, `/saju/#services` 는 0 — 그 화면의 채움은 히어로 폼 제출).
+- **행동:** 카드 전체가 링크 하나다. 채움 버튼은 덱 전체에서 많아야 하나(`/saju/#services` 는 0 — 그 화면의 채움은 히어로 폼 제출).
 - **가격:** 문자열로 적지 않는다. `PriceBadge featureKey` 가 결제 정본에서 읽는다.
 - **반응형:** 모바일 2열 → ≥700px 3열 → (모아보기) ≥1024px 6열. 모아보기는 360px 미만에서 한 줄 설명을 숨긴다.
-- **사용처:** 꿀꿀 홈 덱(`#cdhSignatureSlot`), `/consultations/` 대표 상담(`consultations.module.css .tarot`), `/saju/#services` 첫 그룹(`app/saju/saju-service-catalog.module.css`).
+- **사용처:** 꿀꿀 홈 덱(`#cdhSignatureSlot`), `/saju/#services` 첫 그룹(`app/saju/saju-service-catalog.module.css`).
 
 ### Buttons
 

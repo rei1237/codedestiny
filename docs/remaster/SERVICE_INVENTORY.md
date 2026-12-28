@@ -24,7 +24,7 @@
 | blood-type | 혈액형 테스트 | /blood-type-app | 미확인 | 미확인 | 혈액형·각 탭·궁합/게임 선택 | /mini-games/?play=blood-type | 미확인 |
 | business-api | 기업용 운세 API | /business/api/ | 미확인 | 미확인 | 미확인 | 미확인 | 미확인 |
 | career-style | 나의 일 스타일 | /saju/career-style/ | 무료 | saju-career-style | worker/routes/career-style.js:readOwnedCareerStyle | /saju/career-style/ | /fuctionassets/career-style-yeoni.webp |
-| consultation-webtoons | 상담 세계관 웹툰 | /consultations/ | 미확인 | 미확인 | app/consultations/home-stories.ts + lib/brand/consultation-webtoons.mjs | /consultations/stories | 미확인 |
+| consultation-webtoons | 상담 세계관 웹툰 | /ggulggul/#homeStoryTitle | 미확인 | 미확인 | lib/brand/home-stories.mjs + lib/brand/consultation-webtoons.mjs | /consultations/stories | 미확인 |
 | cosmic-soul-meditation | 코스믹 소울 명상 | /cosmic-soul-meditation.html | 미확인 | cosmic-soul-meditation | cosmic-soul-meditation.html 의도 4개, 30·60분 PHASES, 웹의 _composePhaseLines·_scheduleLines·_buildSchedule 원본 함수와 행동·저널 | /meditation/cosmic | /images/service-introductions/cosmic-soul-meditation-320.webp |
 | destiny-compass | 운명의 나침반 | /destiny-compass/ | 무료 | destiny-compass-life-voyage | 양·음력, 윤달, 출생시각·성별과 고민 → computeDirectionField | /destiny-compass | /images/service-introductions/destiny-compass-320.webp |
 | destiny-compass-crossroads | 운명의 갈림길 | /destiny-compass/ | 미확인 | destiny-compass-crossroads | 차트와 두 선택지 A·B | /destiny-compass | 미확인 |

@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { RECORD_SERVICES } from '../../lib/records/service-registry.js';
+import { exploreCards } from '../../lib/marketing/explore-cards.mjs';
+import { parseExploreState, shelfCards } from '../../lib/marketing/explore-view.mjs';
 
 function readClient(path) {
   const source = fs.readFileSync(path, 'utf8');
@@ -25,18 +27,21 @@ const records = readClient('app/records/RecordsClient.tsx');
 const love = readClient('app/love-secret-ai/LoveSecretAiClient.tsx');
 const named = name => node => ts.isFunctionDeclaration(node) && node.name?.text === name;
 
-test('다국어 상담 목록은 각 전문 상담에 등록된 소개 썸네일을 쓴다', () => {
-  const hub = readClient('app/consultations/ConsultationHub.tsx');
+test('옛 상담 목록의 상담은 모두 둘러보기의 상담 보기에 그림과 함께 있다', () => {
+  const json = path => JSON.parse(fs.readFileSync(path, 'utf8'));
+  const cards = exploreCards(json('lib/marketing/yehwa-home.generated.json'), json('public/i18n/ko/catalog.json'));
+  const { shelf } = parseExploreState('?view=consult');
   const initializer = name => node => node.parent?.initializer === node && node.parent.name?.getText() === name;
-  const ids = readClient('app/consultations/stories.ts')(initializer('expertStoryIds'), {});
-  const artwork = hub(initializer('artwork'), {});
-  const art = JSON.parse(fs.readFileSync('lib/marketing/service-introduction-art.json', 'utf8'));
-  assert.ok(ids.includes('fusion'));
-  for (const id of ids) {
-    const service = RECORD_SERVICES.find(item => item.id === id);
-    const image = hub(initializer('image'), { id, service, artwork });
-    assert.equal(image, art[service.href.split('/')[1]].cardImage, id);
-    assert.ok(fs.existsSync('public' + image), image);
+  const stories = readClient('app/consultations/stories.ts');
+  const ids = ['signatureStoryIds', 'expertStoryIds'].flatMap(name => [...stories(initializer(name), {})]);
+  assert.ok(ids.includes('fusion') && ids.includes('tea'));
+  const page = href => href.split('?')[0];
+  for (const promo of [true, false]) for (const id of ids) {
+    // 찻집은 상품이 여럿이라 둘러보기에는 세 장 타로 상담으로 들어 있다.
+    const href = id === 'tea' ? '/consultations/tarot-three/' : page(RECORD_SERVICES.find(item => item.id === id).href);
+    const card = shelfCards(cards, shelf, promo).find(item => page(item.href) === href);
+    assert.ok(card, id);
+    for (const width of [320, 640]) assert.ok(fs.existsSync(`public/images/explore/cards/${card.id}-${width}.webp`), `${id} ${width}`);
   }
 });
 

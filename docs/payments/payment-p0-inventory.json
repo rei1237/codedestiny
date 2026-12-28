@@ -2250,7 +2250,6 @@
       "lightFortune": false,
       "sources": [
         "app/_lib/billing-client.ts",
-        "app/consultations/ConsultationHub.tsx",
         "app/consultations/[slug]/story-edits.mjs",
         "app/fortune/prompt-hub/PromptHubClient.tsx",
         "app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx",
@@ -5412,7 +5411,6 @@
       ],
       "lightFortune": false,
       "sources": [
-        "app/consultations/ConsultationHub.tsx",
         "app/heukwol/HeukwolClient.tsx",
         "apps/toss/test/offline/room-fixture.mjs",
         "config/consultation-voice-manifest.json",
@@ -6922,7 +6920,6 @@
       ],
       "lightFortune": false,
       "sources": [
-        "app/consultations/ConsultationHub.tsx",
         "app/consultations/[slug]/page.tsx",
         "apps/toss/test/codex-browser.mjs",
         "apps/toss/test/offline/room-fixture.mjs",
@@ -12433,27 +12430,6 @@
       "apiPaths": []
     },
     {
-      "file": "app/consultations/ConsultationHub.tsx",
-      "sha256": "acbc010ca3208fc0724934609fd224fbfe24cf61ee121e1807a69e8c1cf1492e",
-      "route": null,
-      "frontendType": "React",
-      "features": [
-        {
-          "key": "sukuyo-compatibility-ai",
-          "line": 34
-        },
-        {
-          "key": "master-love-codex-compat",
-          "line": 51
-        },
-        {
-          "key": "heukwol-warning-consultation",
-          "line": 123
-        }
-      ],
-      "apiPaths": []
-    },
-    {
       "file": "app/consultations/[slug]/_concept/ConceptProductScreen.tsx",
       "sha256": "25f6a2b6f102c195983b369a47aaa9fe0f9b3fc30d795342af4c8a9f4fb9312e",
       "route": null,
@@ -12606,14 +12582,6 @@
           "line": 27
         }
       ],
-      "apiPaths": []
-    },
-    {
-      "file": "app/consultations/page.tsx",
-      "sha256": "c23c67aaad5c314db70643c650b3fbd850639f8283502250b5fca2a1e3b26d17",
-      "route": "/consultations/",
-      "frontendType": "React",
-      "features": [],
       "apiPaths": []
     },
     {
@@ -37540,6 +37508,14 @@
           "line": 130
         }
       ],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/navigation/legacy-home-target.mjs",
+      "sha256": "9d01157d818d271d6c41e51157d110728d4aad31fca0685a9025d62caa7c7ea0",
+      "route": null,
+      "frontendType": null,
+      "features": [],
       "apiPaths": []
     },
     {

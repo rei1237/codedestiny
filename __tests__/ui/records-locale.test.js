@@ -67,12 +67,14 @@ test('saved report UI renders Japanese and English without changing recovery req
   partial.window.close();
  }
 });
-test('every Japanese consultation card has its own localized description',()=>{
- const {hubTranslations,expertCopy}=compile('app/consultations/consultation-copy.ts');
- for(const group of [hubTranslations,expertCopy])for(const id of Object.keys(group.en)) {
-  assert.equal(group.ja[id]?.length,3,id);
-  for(const text of group.ja[id]) {assert.ok(text.trim(),id);assert.doesNotMatch(text,/[가-힣]/,id);}
- }
+test('every Japanese consultation card has its own localized description',async()=>{
+ const {exploreCards}=await import('../../lib/marketing/explore-cards.mjs');
+ const {parseExploreState,shelfCards}=await import('../../lib/marketing/explore-view.mjs');
+ const json=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
+ const cards=shelfCards(exploreCards(json('lib/marketing/yehwa-home.generated.json'),json('public/i18n/ko/catalog.json')),parseExploreState('?view=consult').shelf,false);
+ const copy=json('public/i18n/ja/explore.json').explore.cards;
+ assert.ok(cards.length>=13,String(cards.length));
+ for(const {id} of cards)for(const text of [copy[id]?.q,copy[id]?.n]) {assert.ok(text?.trim(),id);assert.doesNotMatch(text,/[가-힣]/,id);}
 });
 
 test('saved chart captions use Japanese without modifying stored chart values',()=>{

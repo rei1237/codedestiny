@@ -7144,7 +7144,6 @@
         "app/heukwol/page.tsx"
       ],
       "callsiteCandidates": [
-        "app/consultations/ConsultationHub.tsx",
         "app/heukwol/HeukwolClient.tsx",
         "js/core/popular-services.mjs",
         "js/core/service-registry.js"
@@ -9367,7 +9366,6 @@
       "title": "두 사람의 닮은 점과 다른 속도를 함께 읽고, 관계를 조율할 지점을 찾습니다.",
       "routeEvidence": [],
       "callsiteCandidates": [
-        "app/consultations/ConsultationHub.tsx",
         "app/consultations/[slug]/page.tsx",
         "js/core/popular-services.mjs",
         "js/core/service-registry.js",
@@ -17802,7 +17800,6 @@
       "callsiteCandidates": [
         "app/[locale]/sukuyo-compatibility-ai/page.js",
         "app/_lib/billing-client.ts",
-        "app/consultations/ConsultationHub.tsx",
         "app/fortune/prompt-hub/PromptHubClient.tsx",
         "app/sukuyo-compatibility-ai/SukuyoCompatibilityAiClient.tsx",
         "app/sukuyo-compatibility-ai/page.tsx",

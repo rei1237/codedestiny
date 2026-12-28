@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { build, transformSync } from "esbuild";
-import { exploreTarget, legacyHomeTarget } from "../../lib/navigation/legacy-home-target.mjs";
+import { consultListTarget, exploreTarget, legacyHomeTarget } from "../../lib/navigation/legacy-home-target.mjs";
 import {RUNTIME_LOCALES} from '../../lib/i18n/locale-normalize.js';
 import { BRAND_FACTS } from "../../lib/brand/brand-facts.mjs";
 
@@ -109,6 +109,40 @@ test("the old home tabs open the matching Explore state and nothing else moves",
   for (const [search, hash] of [["", ""], ["", "#home"], ["?paymentId=original", "#search"], ["?question=money", "#play"]]) {
     assert.equal(exploreTarget(search, hash), null, search + hash);
   }
+});
+
+// 앱에는 워커가 없어서 화면이 옮긴다. 웹에서 화면까지 온 요청도 워커 301 과 같은 곳으로 가야 한다.
+test("the old consultation list forwards like the worker and keeps every return value", async () => {
+  const workerSource = readFileSync(new URL("../../public/_worker.js", import.meta.url), "utf8");
+  const worker = (await import("data:text/javascript;base64," + Buffer.from(workerSource).toString("base64"))).default;
+  const page = await build({
+    entryPoints: [fileURLToPath(new URL("../../app/consultations/ConsultationsRedirect.tsx", import.meta.url))],
+    bundle: true, platform: "node", format: "cjs", jsx: "automatic", write: false, external: ["react", "react/jsx-runtime"],
+    plugins: [{ name: "i18n", setup: b => {
+      b.onResolve({ filter: /^@\/lib\/i18n\/useT$/ }, () => ({ path: "useT", namespace: "stub" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const useTPick = () => (key, current) => current;" }));
+    } }],
+  });
+  const open = (search, hash, appBuild) => {
+    const moved = [], effects = [], hrefs = [], pageModule = { exports: {} };
+    const jsx = (type, props) => { if (type === "a") hrefs.push(props.href); return null; };
+    runInNewContext(page.outputFiles[0].text, {
+      module: pageModule, URLSearchParams, process: { env: { NEXT_PUBLIC_RUNTIME_TARGET: appBuild ? "mobile-app" : "web" } },
+      window: { location: { search, hash, replace: to => moved.push(to) } },
+      require: name => (name === "react" ? { useEffect: effect => effects.push(effect) } : { jsx, jsxs: jsx }),
+    });
+    pageModule.exports.default();
+    effects.forEach(effect => effect());
+    return { moved, hrefs };
+  };
+  for (const search of ["", "?utm_source=a&utm_campaign=x%20y", "?paymentId=original&code=success&txId=t%2B1", "?view=old&lang=ja"]) {
+    const response = await worker.fetch(new Request("https://code-destiny.com/consultations/" + search), {}, {});
+    const web = response.headers.get("location").replace("https://code-destiny.com", "");
+    assert.deepEqual(open(search, "#result", false), { moved: [web + "#result"], hrefs: ["/ggulggul/services/?view=consult"] });
+    // 설치 앱은 셸과 같이 파일 주소로 연다.
+    assert.deepEqual(open(search, "", true), { moved: [web.replace("/services/", "/services/index.html")], hrefs: ["/ggulggul/services/index.html?view=consult"] });
+  }
+  assert.equal(new URLSearchParams(consultListTarget("?paymentId=original").split("?")[1]).get("paymentId"), "original");
 });
 
 // 셸 첫머리 스크립트를 그대로 돌린다. 모르는 값이 하나라도 붙으면 결제·로그인 복귀일 수 있어 옮기지 않는다.
