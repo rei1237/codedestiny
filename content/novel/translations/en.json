@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "locale": "en",
-  "sourceHash": "017b73ed0ed044bdf55c323f24f557f2573e3f26b0cd82c410592d5d12f7fa09",
+  "sourceHash": "88cd12ecc8c45bcb0085f0ed7ef791baffd95e77e8856aa28cc2a7493a99d2b6",
   "episodes": [
     {
       "id": "prologue",
@@ -11,11 +11,11 @@
       "beats": [
         {
           "id": "prologue:1",
-          "t": "The moment Yeoni woke up, she typed a question into her phone. Can I sue my alarms?"
+          "t": "When Yeoni opened her eyes, she lay perfectly still under the covers. If the sun was that far up the curtains, it had to be at least nine. Her class started at nine."
         },
         {
           "id": "prologue:2",
-          "t": "Seven ten, seven fifteen, seven twenty. All switched on. Last night’s Yeoni knew this morning’s Yeoni well enough to give them increasingly desperate names."
+          "t": "She’d set three alarms, five minutes apart, starting at seven ten. Just look at what she’d named them."
         },
         {
           "id": "prologue:3",
@@ -23,47 +23,47 @@
         },
         {
           "id": "prologue:4",
-          "t": "Not one had rung. By the time Yeoni opened her eyes, the light through the curtains was already yellow. Exactly the color of being late."
+          "t": "Yeoni glared at the last one. Last night, she’d wondered if she was being a little harsh."
         },
         {
           "id": "prologue:5",
-          "t": "Her phone was at one percent. The charger sat neatly in the outlet; the loose end was the one for her phone. An unfamiliar notification glowed on the lock screen. [ Fortune damage detected · Turn off notifications? ] Assuming it was an ad, Yeoni swiped it away."
+          "t": "After a whole night on the charger, her phone had one percent left. She pulled back the covers. The loose end of the cable was under her back. [ Fortune damage detected · Turn off notifications? ] She swiped the ad out of the way."
         },
         {
           "id": "prologue:6",
-          "t": "…You cutting me off too?"
+          "t": "Come on, just let me see how long till the bus…"
         },
         {
           "id": "prologue:7",
-          "t": "Her phone died. By the time she found her power bank, the bus was two stops away. For lack of evidence the alarms got off."
+          "t": "The screen went black. By the time she found her power bank and got the phone back on, her bus was two stops away."
         },
         {
           "id": "prologue:8",
-          "t": "The sock on the left was white; the one on the right, gray. Even the patterns were different. Yeoni stared down for about three seconds."
+          "t": "Only after sprinting to the bus stop did she notice her socks didn’t match. White on the left, gray on the right."
         },
         {
           "id": "prologue:9",
-          "t": "…They say mixing and matching is fashionable these days."
+          "t": "Oh well. Who looks at other people’s socks?"
         },
         {
           "id": "prologue:10",
-          "t": "In the glass of the bus shelter she saw that only the left one reached her ankle. That might be a tough trend to start."
+          "t": "Watching her reflection in the glass of the bus shelter, she discreetly tugged the left sock down. At least they could be the same length."
         },
         {
           "id": "prologue:11",
-          "t": "The problem was the bus. She tapped her card. Beep. Please try again."
+          "t": "She boarded and tapped her transit card. “Beep. Please try again.”"
         },
         {
           "id": "prologue:12",
-          "t": "She tapped again. Beep, please try again. Once more. Beep, please try again. The people behind her watched without a word."
+          "t": "Same thing on the second tap. And the third. She could hear, with excruciating clarity, the passenger behind her switching hands on the grab strap."
         },
         {
           "id": "prologue:13",
-          "t": "(That silence was the worst part.) …You worked fine yesterday."
+          "t": "It worked fine yesterday. Sorry, just a second, I’ll be right…"
         },
         {
           "id": "prologue:14",
-          "t": "The card finally worked on the fourth tap, but something between them had already cracked. Yeoni rated it in her head."
+          "t": "It went through on the fourth try. Only once she’d sat down did the injustice of it hit her. The card screwed up. How come I’m the one apologizing?"
         },
         {
           "id": "prologue:15",
@@ -71,39 +71,39 @@
         },
         {
           "id": "prologue:16",
-          "t": "At lunch, she bought a tuna-mayo rice triangle. The moment she unwrapped it, it fell face-first onto the floor. Scattered rice and half-stripped seaweed made a sorry sight."
+          "t": "For lunch she bought a tuna-mayo rice triangle. One tug on the tab marked ② and the rice hit the floor, leaving her holding the seaweed."
         },
         {
           "id": "prologue:17",
-          "t": "(It looked unable to accept its fate.) …Sorry. You were good tuna mayo."
+          "t": "…What a waste. That one had so much tuna in it."
         },
         {
           "id": "prologue:18",
-          "t": "She bought another and kept hold of it. But the first bite set her mouth on fire. Spicy pork. The wrapper clearly said tuna mayo."
+          "t": "She bought another and cradled it in both hands. The first bite brought tears to her eyes. Spicy pork."
         },
         {
           "id": "prologue:19",
-          "t": "Seriously? Even the rice triangles are lying to me now?"
+          "t": "But I picked up tuna mayo?"
         },
         {
           "id": "prologue:20",
-          "t": "The receipt was in on it. Two tuna mayo. Then, below that, “Buy two, get one free.” Yeoni didn’t want to find out what was in the third."
+          "t": "The wrapper said tuna mayo. So did the receipt. Twice. In tiny print underneath, “Buy two, get one free.”"
         },
         {
           "id": "prologue:21",
-          "t": "Tuna mayo outside, spicy pork inside. That's false advertising. I'm filing a consumer complaint."
+          "t": "First time I’ve ever been scared to get something for free."
         },
         {
           "id": "prologue:22",
-          "t": "Normally she’d have snapped a photo and sent it to the group chat. Today’s genre: con artist thriller."
+          "t": "She split the rice triangle open for a clear shot of the filling, making sure to get the word “Mild” on the wrapper in the frame."
         },
         {
           "id": "prologue:23",
-          "t": "Her thumb hovered over Send. She saved the picture instead. Yesterday’s message was still the last one there."
+          "t": "She attached the photo in the group chat, then took it off again. The last message was still hers, from yesterday."
         },
         {
           "id": "prologue:24",
-          "t": "“I’ll head out first.” Five little syllables. She’d barely recovered a corrupted group assignment when her job interview got canceled. One more word and she’d have cried."
+          "t": "“I’ll head out first.” She’d barely managed to recover a corrupted group project file when a text came in canceling her interview for a part-time job. One more word from anyone and she’d have burst into tears."
         },
         {
           "id": "prologue:25",
@@ -111,43 +111,43 @@
         },
         {
           "id": "prologue:26",
-          "t": "That night she’d sent a private apology. Three dots blinked beneath it. Her friend was typing. Yeoni hurried to bring up her keyboard."
+          "t": "That night she’d messaged her friend privately. “Sorry I just left like that.” Three dots appeared almost at once. Yeoni hurried to bring up her keyboard, too."
         },
         {
           "id": "prologue:27",
-          "t": "The dots vanished. She stayed like that, fingers curled above the empty keyboard."
+          "t": "The dots blinked for a long time, then disappeared. Yeoni was the only one still sitting there with her keyboard open."
         },
         {
           "id": "prologue:28",
-          "t": "She’d replayed that moment nineteen times under the covers. The twentieth was here by the convenience store window, chewing spicy pork."
+          "t": "Ever since, she’d kept wondering. What had her friend typed and then erased?"
         },
         {
           "id": "prologue:29",
-          "t": "…Why does everything keep going wrong? Did I do something?"
+          "t": "…Should I try texting her again?"
         },
         {
           "id": "prologue:30",
-          "t": "Every time the door chimed, she bent over her phone. What if someone she knew walked in and asked if she’d been crying? She could always blame the pork."
+          "t": "Every time the glass door swung open, she took a big bite. If someone she knew came in and asked why she was crying, she could show them just how spicy it was."
         },
         {
           "id": "prologue:31",
-          "t": "At the top of the chat sat a horoscope her friend had sent last week. “This week, let go of those who drift away.”"
+          "t": "Scrolling back through their chat, she accidentally opened a horoscope link her friend had sent last week. “This week, let go of those who drift away.”"
         },
         {
           "id": "prologue:32",
-          "t": "Fail, and it's fate. Break up, and we weren't meant to be. Run late, and it wasn't the right time. Those words always leave me standing in the same place."
+          "t": "You let go. I have to sit next to her again tomorrow."
         },
         {
           "id": "prologue:33",
-          "t": "Yeoni deleted the link. She checked that their photo was still her friend’s profile picture. Then she checked just once more."
+          "t": "She closed the link and sent the photo to her friend alone. “Spicy pork in my tuna mayo. Isn’t this false advertising?”"
         },
         {
           "id": "prologue:34",
-          "t": "That night, Yeoni peeled off the rain-soaked socks, tossed them aside, and collapsed onto the bed. Enough thinking about today."
+          "t": "Late that night, peeling off her wet socks, she checked again. The little unread 1 was still beside the picture. Only then did she give the rice ball one star."
         },
         {
           "id": "prologue:35",
-          "t": "Today was… one for the history books."
+          "t": "…Was it really that unfunny?"
         },
         {
           "id": "prologue:36",
@@ -155,11 +155,11 @@
         },
         {
           "id": "prologue:37",
-          "t": "…What?"
+          "t": "Did she write back?"
         },
         {
           "id": "prologue:38",
-          "t": "An unfamiliar app sat in the middle of her home screen. A black night sky, a door drawn in moonlight, a tiny star. And two words."
+          "t": "No notifications. But in a spot that had been empty yesterday sat a new icon, a door drawn in moonlight."
         },
         {
           "id": "prologue:39",
@@ -167,7 +167,7 @@
         },
         {
           "id": "prologue:40",
-          "t": "Did I… install this?"
+          "t": "When did I install this?"
         },
         {
           "id": "prologue:41",
@@ -179,11 +179,11 @@
         },
         {
           "id": "prologue:43",
-          "t": "Apps these days have some serious nerve."
+          "t": "Oh, give me a break."
         },
         {
           "id": "prologue:44",
-          "t": "Isn’t it a little clingy to bring up destiny when someone’s trying to delete you?"
+          "t": "Never had anyone play the destiny card to stop me breaking up with them before."
         },
         {
           "id": "prologue:45",
@@ -203,7 +203,7 @@
         },
         {
           "id": "prologue:49",
-          "t": "How… how do you know my name and age?"
+          "t": "Hang on. I never signed up for this. How do you know my name?"
         },
         {
           "id": "prologue:50",
@@ -211,7 +211,7 @@
         },
         {
           "id": "prologue:51",
-          "t": "That makes it even creepier!"
+          "t": "You can talk back?"
         },
         {
           "id": "prologue:52",
@@ -231,7 +231,7 @@
         },
         {
           "id": "prologue:54",
-          "t": "Yeoni threw the phone onto her pillow. It bounced twice, then lit up again."
+          "t": "Yeoni flung the phone at her pillow. It landed facedown. After a long while, she lifted one corner for a peek."
         },
         {
           "id": "prologue:55",
@@ -255,7 +255,7 @@
         },
         {
           "id": "prologue:60",
-          "t": "That isn’t a choice. That’s a kidnapping notice."
+          "t": "Which one’s Cancel?"
         },
         {
           "id": "prologue:61",
@@ -271,11 +271,11 @@
         },
         {
           "id": "prologue:64",
-          "t": "The door in the card opened. Creeeeak. The sound came from her room, not her phone."
+          "t": "A door creaked. Yeoni turned straight toward her front door."
         },
         {
           "id": "prologue:65",
-          "t": "A real door of moonlight stood in the air before her bed. Beyond the crack, an unfamiliar night sky swirled."
+          "t": "Locked. But a second door had appeared in the narrow gap between her bed and desk. Through the crack she could see an unfamiliar night sky."
         },
         {
           "id": "prologue:66",
@@ -287,7 +287,7 @@
         },
         {
           "id": "prologue:68",
-          "t": "My assignment, my umbrella, my noodles… Actually, forget the noodles!"
+          "t": "My assignment! Don’t let it get wet! Hey, the broth! Somebody do something about the broth!"
         },
         {
           "id": "prologue:69",
@@ -295,7 +295,7 @@
         },
         {
           "id": "prologue:70",
-          "t": "I said close! What river? This is a studio apartment!"
+          "t": "What do you mean, river? I pay the rent here! Shut that door!"
         },
         {
           "id": "prologue:71",
@@ -303,7 +303,7 @@
         },
         {
           "id": "prologue:72",
-          "t": "Light burst from the doorway. Yeoni held on to the headboard until the very end. It was less loyal than she had hoped. Snap."
+          "t": "Everything went white. From the wooden headboard she was clinging to with both hands came a sharp, splintering crack."
         },
         {
           "id": "prologue:73",
@@ -311,11 +311,11 @@
         },
         {
           "id": "prologue:74",
-          "t": "Yeoni was sucked straight through the tarot door."
+          "t": "Still clutching a chunk of wood, Yeoni was sucked through the door."
         },
         {
           "id": "prologue:75",
-          "t": "Beyond it lay endless night. Night above, night below. Constellations flowed like a river, while countless tarot cards circled her and whispered. Choice. Fall. Beginning. Transformation."
+          "t": "Constellations streamed beneath her feet. Every time she tumbled head over heels, cards brushed past her ears, each with something to say. One called it a beginning. The very next one called it a fall."
         },
         {
           "id": "prologue:76",
@@ -335,7 +335,7 @@
       "beats": [
         {
           "id": "ep-01:1",
-          "t": "The rest of her protest came out as an oink. Yeoni lay facedown on a lotus leaf in the middle of a river. The hand she raised to cover her mouth was pink. Not a finger on it."
+          "t": "—any of this! She was sure that was what she’d said. What came out was an oink. Facedown on a lotus leaf, Yeoni clapped a hand over her mouth. A pink hoof appeared under her nose. She raised her right hand. There was another one."
         },
         {
           "id": "ep-01:2",
@@ -343,15 +343,15 @@
         },
         {
           "id": "ep-01:3",
-          "t": "Her scream stretched across the night-dark river, then cut off. This body barely had the lung capacity to scream."
+          "t": "She’d expected her scream to reach the far bank. She ran out of breath halfway."
         },
         {
           "id": "ep-01:4",
-          "t": "The leaf was wider than her bed at home. Dew glimmered along its edges like little lamps. No oars, sail, or engine—just an enormous lotus leaf, floating steadily."
+          "t": "Once she’d caught her breath, she crawled to the edge of the leaf. Bigger than the bed in her studio, it tilted slightly under her weight."
         },
         {
           "id": "ep-01:5",
-          "t": "She peered into the river. Two nostrils. Hard to see much else past the snout. She backed up a little. A pig with a pink lotus blooming on its head looked down at her."
+          "t": "Two nostrils stared back at her from the water. Too close. She took a step back. A pig with a pink lotus on its head backed up exactly one step."
         },
         {
           "id": "ep-01:6",
@@ -359,7 +359,7 @@
         },
         {
           "id": "ep-01:7",
-          "t": "An odd sound slipped into the end of her sentence."
+          "t": "Yeoni broke off to listen to what was coming out of her own mouth."
         },
         {
           "id": "ep-01:8",
@@ -367,7 +367,7 @@
         },
         {
           "id": "ep-01:9",
-          "t": "Yeoni froze."
+          "t": "Was that going to happen at the end of every sentence?"
         },
         {
           "id": "ep-01:10",
@@ -375,7 +375,7 @@
         },
         {
           "id": "ep-01:11",
-          "t": "Hello. I am a human being."
+          "t": "Hello. I’m a human being. Pleased to meet you."
         },
         {
           "id": "ep-01:12",
@@ -383,11 +383,11 @@
         },
         {
           "id": "ep-01:13",
-          "t": "Okay. Talking works. That's something."
+          "t": "Oh. Maybe it’s only when I’m startled."
         },
         {
           "id": "ep-01:14",
-          "t": "Then she looked at her forelegs again."
+          "t": "What could she do with these feet, then? Yeoni put her front hooves together."
         },
         {
           "id": "ep-01:15",
@@ -399,11 +399,11 @@
         },
         {
           "id": "ep-01:17",
-          "t": "She’d never win her way out of dish duty again. It took her that long to realize she was thinking about home."
+          "t": "What if everyone played paper every time they picked who’d do the dishes? Slowly, Yeoni lowered her hooves. She’d gladly do the dishes if it meant she could go home."
         },
         {
           "id": "ep-01:18",
-          "t": "She plopped onto the leaf. Her soft body squished, then sprang back. The sensation was vivid, which only made it worse."
+          "t": "When she sat down, something soft and fleshy squished under her bottom. She’d almost rather it had hurt."
         },
         {
           "id": "ep-01:19",
@@ -411,7 +411,7 @@
         },
         {
           "id": "ep-01:20",
-          "t": "If this was a dream, there was one thing to settle before waking up. She addressed the river solemnly. Please count me present for class today."
+          "t": "Maybe she’d fallen asleep in class. She tried a tentative plea to the water. Professor, could you mark me present for today…?"
         },
         {
           "id": "ep-01:21",
@@ -427,7 +427,7 @@
         },
         {
           "id": "ep-01:24",
-          "t": "Yeoni reached a very serious conclusion. She'd played a limited-time event until three last night. This was gaming fallout."
+          "t": "She’d stayed up till three grinding a limited-time event. No wonder she was dreaming about games. In that case, this should work."
         },
         {
           "id": "ep-01:25",
@@ -503,7 +503,7 @@
         },
         {
           "id": "ep-01:43",
-          "t": "I was just dragged into another world and turned into a pig. Today, I think I've earned the right to be rude."
+          "t": "I’m in no mood to mind my manners with a cat I just met. Let’s see how polite you are if you wake up a pig."
         },
         {
           "id": "ep-01:44",
@@ -527,7 +527,7 @@
         },
         {
           "id": "ep-01:49",
-          "t": "…Now that you mention it, that sounded like an NPC too."
+          "t": "What would I have to say to convince you, then?"
         },
         {
           "id": "ep-01:50",
@@ -539,11 +539,11 @@
         },
         {
           "id": "ep-01:52",
-          "t": "Yeoni pressed a hoof to the flower on her head. Five petals trembled. She could feel them far too clearly."
+          "t": "Yeoni gently pressed a hoof to the flower on her head. All five petals quivered at once, tickling her scalp."
         },
         {
           "id": "ep-01:53",
-          "t": "Wow. The detail is insane."
+          "t": "I think this thing’s got roots."
         },
         {
           "id": "ep-01:54",
@@ -563,19 +563,19 @@
         },
         {
           "id": "ep-01:58",
-          "t": "Rather than answer, Yeongnyangi looked beyond the boat. Yeoni followed his gaze. Only then did she really see where she was."
+          "t": "The cat peered over the edge of the leaf. Following his gaze, Yeoni spotted something swimming upstream."
         },
         {
           "id": "ep-01:59",
-          "t": "A river. Its water was as deep blue as the night sky, starlight breaking on every ripple. Unfamiliar characters swam through it like fish: 甲子, 乙丑, 丙寅, 丁卯. The sort of characters she'd give up on the moment they appeared on an exam."
+          "t": "What she’d taken for a school of fish was a cluster of Chinese characters. 甲子, 乙丑, 丙寅, 丁卯. She’d barely made out four characters before the next school swept under the boat."
         },
         {
           "id": "ep-01:60",
-          "t": "Mist hung in the distance, with shapes like pillars dimly standing beyond it. A large moon filled the sky. Its light wasn't cold. It was impossibly beautiful, and that frightened her."
+          "t": "Beyond the mist she could just make out a few pillars. The moon behind them was so big she had to tip her head all the way back to take it in."
         },
         {
           "id": "ep-01:61",
-          "t": "You could wake from a dream. Quit a game. But this felt like a dream she didn't know how to wake from or switch off."
+          "t": "Yeoni knew of nowhere with a moon that big. Only then did it scare her that she couldn’t recognize a single thing."
         },
         {
           "id": "ep-01:62",
@@ -627,11 +627,11 @@
         },
         {
           "id": "ep-01:74",
-          "t": "Yeoni drew a deep breath. A little snort escaped. Oink. Hearing that come from her own mouth suddenly made her furious."
+          "t": "Another oink slipped out as she huffed. This time she yelled before the cat could open his mouth."
         },
         {
           "id": "ep-01:75",
-          "t": "Why a pig, of all things! ...And where am I? I want to go home."
+          "t": "Flower or no flower, I liked my own body! How do I get home?"
         },
         {
           "id": "ep-01:76",
@@ -643,7 +643,7 @@
         },
         {
           "id": "ep-01:78",
-          "t": "Yeongnyangi walked slowly across the leaf. Each step made it glow. Star-shaped marks tipped his pink pads. Perhaps he was more than a cat who said strange things."
+          "t": "The cat crossed the leaf, leaving star-shaped prints that faded almost at once. Yeoni pressed a hoof down hard. All she got was a wet hoof."
         },
         {
           "id": "ep-01:79",
@@ -679,11 +679,11 @@
         },
         {
           "id": "ep-01:87",
-          "t": "It took a shape humans would tap. You might not open a door, but you'd tap an app."
+          "t": "If a second door appeared outside your front door, would you open it? You tapped the app, didn’t you?"
         },
         {
           "id": "ep-01:88",
-          "t": "Yeoni fell silent."
+          "t": "Yeoni swallowed the part about trying to delete it."
         },
         {
           "id": "ep-01:89",
@@ -715,15 +715,15 @@
         },
         {
           "id": "ep-01:96",
-          "t": "Silent alarms. A card rejected three times. A rice triangle with the wrong filling. A broken assignment file. An app that wouldn't delete. Yeoni had no words."
+          "t": "Her morning alarms came to mind. Come to think of it, you didn’t often have a day when even the filling of your rice triangle changed on you."
         },
         {
           "id": "ep-01:97",
-          "t": "Why was everything going this wrong?"
+          "t": "But how did this cat know?"
         },
         {
           "id": "ep-01:98",
-          "t": "Does that... have something to do with this place?"
+          "t": "It’s leaking all the way out here?"
         },
         {
           "id": "ep-01:99",
@@ -743,7 +743,7 @@
         },
         {
           "id": "ep-01:103",
-          "t": "Yeoni went rigid where she stood. Every joke she'd been forcing herself to hold onto vanished. This wasn't dream scenery. Something was coming to take her."
+          "t": "One of the fingers scraped the lotus leaf with the corner of the card. At the sight of the white gouge it left, Yeoni couldn’t move a hoof."
         },
         {
           "id": "ep-01:104",
@@ -759,7 +759,7 @@
         },
         {
           "id": "ep-01:107",
-          "t": "Because you are its target."
+          "t": "Look what they’re holding. It’s all yours."
         },
         {
           "id": "ep-01:108",
@@ -795,7 +795,7 @@
         },
         {
           "id": "ep-01:116",
-          "t": "Yeoni considered that for a moment."
+          "t": "Apparently what she called him mattered quite a bit. Yeoni decided to make an effort."
         },
         {
           "id": "ep-01:117",
@@ -835,7 +835,7 @@
         },
         {
           "id": "ep-01:126",
-          "t": "The flower on your head is alive."
+          "t": "That flower on your head. Still alive?"
         },
         {
           "id": "ep-01:127",
@@ -887,7 +887,7 @@
         },
         {
           "id": "ep-01:139",
-          "t": "Yeoni watched them. Too vivid for a dream, too real for a game. Even so, the lights seemed to be calling her."
+          "t": "Every time one of the lights flickered as if it might go out, she found herself worrying about it. To think that had been hers, too."
         },
         {
           "id": "ep-01:140",
@@ -979,7 +979,7 @@
         },
         {
           "id": "ep-01:review-1",
-          "t": "She stepped beside Yeongnyangi. Her short legs shook. Her voice didn't."
+          "t": "She stepped up beside Yeongnyangi. Before the card could get another word out, Yeoni let it have it."
         },
         {
           "id": "ep-01:review-2",
@@ -1047,7 +1047,7 @@
         },
         {
           "id": "ep-01:163",
-          "t": "It looks the scariest. Scary things get less scary if you do them first."
+          "t": "Otherwise I’ll spend the whole trip around the other three worrying about going there."
         },
         {
           "id": "ep-01:164",
@@ -1095,7 +1095,7 @@
       "beats": [
         {
           "id": "ep-01a:1",
-          "t": "Before they reached the island, the lotus-leaf boat caught in a clump of reeds. Yeongnyangi pressed a paw against the current. Amid the clinking mirror shards came a faint grinding of teeth. Yeoni pricked up their pig ears. It almost sounded like someone holding back tears."
+          "t": "If the lotus-leaf boat hadn’t snagged in the reeds, Yeoni might have missed it. Beneath the clear chime of mirror shards knocking together, someone was grunting through clenched teeth."
         },
         {
           "id": "ep-01a:2",
@@ -1103,7 +1103,7 @@
         },
         {
           "id": "ep-01a:3",
-          "t": "A little cloak edged with gold thread was tangled in the reeds. A striped tail wriggled beneath it. A black tiger. Even wet, its red eyes were bright, and the marking on its forehead glowed red as a wound. A black loop finer than thread encircled its right forepaw."
+          "t": "A gold-trimmed cloak had caught on the reeds. Yeoni followed a striped tail down to a little black tiger with a red mark on her forehead, struggling to free her right forepaw. A thread-thin black ring dug into her ankle."
         },
         {
           "id": "ep-01a:4",
@@ -1123,7 +1123,7 @@
         },
         {
           "id": "ep-01a:7",
-          "t": "Yeoni stopped her outstretched hoof. Neither the body she could return to nor the way back was certain yet. But she could see the ring tighten with every breath the tiger took. Leaving that one paw behind felt more frightening than stopping."
+          "t": "Yeoni almost drew her hoof back. Had she already forgotten what happened to that petal? The tiger drew a breath, and the ring sank that much deeper into her ankle."
         },
         {
           "id": "ep-01a:8",
@@ -1151,11 +1151,11 @@
         },
         {
           "id": "ep-01a:11b",
-          "t": "I didn't negotiate this long when I dropped my rice triangle."
+          "t": "Hey, I lost half my lunch just unwrapping a rice triangle today. Keep squirming and I can’t promise anything."
         },
         {
           "id": "ep-01a:12",
-          "t": "Gold gathered at the tips of Yeongnyangi's claws. A direct cut at that angle would injure the tiger's paw too. Yeongnyangi withdrew the blade-like light and tilted the leaf. The current changed direction. For one brief instant, the taut ring loosened."
+          "t": "The gold at the tips of Yeongnyangi’s claws faded. A cut from here would slice right into the paw. He pressed one edge of the leaf down, shifting the current just enough to slip a leaf stem inside the ring."
         },
         {
           "id": "ep-01a:13",
@@ -1167,7 +1167,7 @@
         },
         {
           "id": "ep-01a:14",
-          "t": "Yeoni pressed their forehead against the tiger's shoulder. They rolled together onto the wet leaf. The ring stayed behind in the river and contracted, clutching at empty air. It bit three times at the place the paw had been, then burst into black foam."
+          "t": "Yeoni rammed her forehead into the tiger’s shoulder. As they tumbled over each other across the leaf, the empty ring snapped three times at the spot where the paw had been, then burst into black foam."
         },
         {
           "id": "ep-01a:15",
@@ -1187,7 +1187,7 @@
         },
         {
           "id": "ep-01a:17",
-          "t": "The tiger studied the scrape on Yeoni's nose. Red eyes narrowed as she tugged her cloak. Each time Yeoni winced, the tip of the tiger's tail twitched, as though counting."
+          "t": "When Yeoni wrinkled her nose, a tail twitched beneath the edge of the cloak. Just to check, she tried it again. Another twitch."
         },
         {
           "id": "ep-01a:petal-1",
@@ -1255,7 +1255,7 @@
         },
         {
           "id": "ep-01a:27",
-          "t": "Yeoni laughed. Rather than join in, the tiger lowered her ears, hiding their flushed insides under her cloak. Yeoni softened her voice. The tiger's tail twitched again."
+          "t": "At Yeoni’s laugh, the tiger hauled her cloak up to her ears. Yeoni pretended she hadn’t already seen how red they were inside."
         },
         {
           "id": "ep-01a:28",
@@ -1299,7 +1299,7 @@
         },
         {
           "id": "ep-01a:36",
-          "t": "Yeoni pulled a red strand from the cloak off their nose and laid it on a hoof. Somehow, they could not throw it away. Beyond the island mist, the black tiger looked back. Its face had gone blank. Only two red points remained above the water."
+          "t": "Peeling a strand of red thread off her nose, Yeoni looked up. The tiger had finally turned back to look at her from the island. Through the mist, all she could see were two eyes."
         },
         {
           "id": "ep-01a:37",
@@ -1311,7 +1311,7 @@
         },
         {
           "id": "ep-01a:38",
-          "t": "The ring's pain had been real. A broken black thread sank from the cloak into the river. Beneath it, someone's name silently vanished. Yeoni didn't see. Only the scrap resting on her hoof remained strangely warm."
+          "t": "The tiger’s pain had been real. A black thread had snapped off her cloak and sunk to the riverbed. Beneath it, a name had been erased. Yeoni had no way of knowing. The red strand she’d peeled off her nose was still warm."
         }
       ]
     },
@@ -1423,7 +1423,7 @@
         },
         {
           "id": "ep-02:17",
-          "t": "Yeoni tried to climb carefully off the leaf. She set her forelegs down, then began moving her hind legs."
+          "t": "Both front hooves made it safely onto the dock. It was what came next that gave her trouble."
         },
         {
           "id": "ep-02:18",
@@ -1431,7 +1431,7 @@
         },
         {
           "id": "ep-02:19",
-          "t": "Their short legs refused to cooperate. Yeoni landed nose-first on the dock. Thud."
+          "t": "As she brought her hind legs over, her front ones buckled. She hit the dock nose first."
         },
         {
           "id": "ep-02:20",
@@ -1463,7 +1463,7 @@
         },
         {
           "id": "ep-02:27",
-          "t": "Mirrors reflecting the sky. The river. The leaf boat. And Yeoni."
+          "t": "The slightest turn of her head jumbled the sky, the river and the leaf boat together. Wherever she looked, there was a bit of pink in one corner."
         },
         {
           "id": "ep-02:28",
@@ -1471,7 +1471,7 @@
         },
         {
           "id": "ep-02:29",
-          "t": "Far too cute. She hated it."
+          "t": "If it had been anybody else’s pig, she’d have taken a picture by now. It was annoyingly cute."
         },
         {
           "id": "ep-02:30",
@@ -1535,23 +1535,23 @@
         },
         {
           "id": "ep-02:45",
-          "t": "She brushed it off and walked farther inland. The mirror shards grew denser as she went. Then she stopped."
+          "t": "Yeoni squeezed between the mirrors, working on a comeback. Then she stopped."
         },
         {
           "id": "ep-02:46",
-          "t": "One mirror wasn't reflecting a flower pig. It was the mirror she'd been looking for."
+          "t": "It was the mirror she’d seen from the boat."
         },
         {
           "id": "ep-02:47",
-          "t": "There was a person inside."
+          "t": "It wasn’t the face she recognized first."
         },
         {
           "id": "ep-02:48",
-          "t": "Wet hair. A loose hoodie. Sweatpants baggy at the knees. A charger cable tossed on the bed. A phone in one hand."
+          "t": "It was the sweatpants, bagged out practically a foot at the knees. She kept meaning to throw them away, but the minute they came off the drying rack, she put them right back on."
         },
         {
           "id": "ep-02:49",
-          "t": "A twenty-three-year-old student looking wearily down at a screen. The original Yeoni. So familiar she seemed strange."
+          "t": "Inside the mirror sat a twenty-three-year-old college student in a loose hoodie, her wet hair hastily tied back, looking down at her phone."
         },
         {
           "id": "ep-02:50",
@@ -1559,15 +1559,15 @@
         },
         {
           "id": "ep-02:51",
-          "t": "The Yeoni in the mirror sat on her bed, just as she'd been in reality. Hair loosely tied, fatigue still on her face. Still the face Yeoni knew as her own."
+          "t": "A closer look told Yeoni she was sitting on her own bed. Even the charging cable lay on the covers just where she’d left it."
         },
         {
           "id": "ep-02:52",
-          "t": "Human hands. Human legs. Human eyes."
+          "t": "A thumb swiped up the screen."
         },
         {
           "id": "ep-02:53",
-          "t": "She looked down at her forelegs, then back at the mirror. She couldn't look away."
+          "t": "Without thinking, Yeoni tried moving her thumb, too. Her whole pink hoof went up."
         },
         {
           "id": "ep-02:54",
@@ -1579,11 +1579,11 @@
         },
         {
           "id": "ep-02:56",
-          "t": "Forgotten sensations returned all at once. Swiping across a screen with a finger. The hair tie resting around their wrist before they tied their hair."
+          "t": "With hands like those, she could slip a hair tie off her wrist and put her hair up without once looking away from her phone."
         },
         {
           "id": "ep-02:57",
-          "t": "The irritation of throwing off wet socks. The blank despair before a ruined assignment file. All those little things were now out of reach."
+          "t": "If only she could go back to this morning. Both socks could get soaked for all she cared. She could always rescue the project file again."
         },
         {
           "id": "ep-02:58",
@@ -1591,11 +1591,11 @@
         },
         {
           "id": "ep-02:59",
-          "t": "Tears rose in her throat. She truly wanted to go home."
+          "t": "Hoof to glass, she traced the outline of the human hand. It took her ages just to get to the tip of the little finger."
         },
         {
           "id": "ep-02:60",
-          "t": "Until a moment ago, wanting to go home had been half a joke."
+          "t": "It had been so easy to say “Send me home” earlier."
         },
         {
           "id": "ep-02:61",
@@ -1655,15 +1655,15 @@
         },
         {
           "id": "ep-02:75",
-          "t": "Then the Yeoni in the mirror moved. Yeoni held her breath."
+          "t": "But the palm on the other side stayed pressed against the glass."
         },
         {
           "id": "ep-02:76",
-          "t": "Until now, the mirror had copied her. Now it was the other way around."
+          "t": "Long after Yeoni had put both hooves down."
         },
         {
           "id": "ep-02:77",
-          "t": "The human Yeoni wore a different expression: calmer, straighter, confident in a way Yeoni wasn't."
+          "t": "The girl in the mirror bent her head to look down at her. It was Yeoni on this side who looked away."
         },
         {
           "id": "ep-02:78",
@@ -1683,11 +1683,11 @@
         },
         {
           "id": "ep-02:82",
-          "t": "A small remark, sharp as a nail. Yeoni stepped back before she knew it."
+          "t": "She took one step back. The girl in the mirror leaned forward just as far."
         },
         {
           "id": "ep-02:83",
-          "t": "Late for alarms, late replying, late apologizing, late for every chance."
+          "t": "Why bother setting alarms? You’re late getting up, late texting back. Even when you’re sorry, it takes you forever to say so."
         },
         {
           "id": "ep-02:84",
@@ -1727,11 +1727,11 @@
         },
         {
           "id": "ep-02:93",
-          "t": "The mirror Yeoni looked so natural. Her room, her voice, her face, her expression."
+          "t": "Her hand was half buried in the sleeve of her hoodie. How many times had she been scolded for stretching her sleeves out like that?"
         },
         {
           "id": "ep-02:94",
-          "t": "If someone had to choose the real Yeoni, would they choose the pink flower pig, or that person?"
+          "t": "Stand the two of them side by side and ask someone to pick out Yeoni. Would they even glance her way?"
         },
         {
           "id": "ep-02:95",
@@ -1771,11 +1771,11 @@
         },
         {
           "id": "ep-02:104",
-          "t": "The back row of a lecture hall. A seat someone else had already taken. Yeoni's message posted too late in the group-project chat. An unread reply."
+          "t": "Someone else was already in her usual seat at the back of the lecture hall. In the next mirror, the busy group project chat came to a dead stop. Right at her message."
         },
         {
           "id": "ep-02:105",
-          "t": "A text canceling an interview. A contest entry that had failed to submit. And a single rice triangle lying on a convenience-store floor."
+          "t": "Beside the text canceling her interview, a screen flashed up. Submissions for the contest had closed. Below it, her perfectly good rice triangle hit the floor all over again."
         },
         {
           "id": "ep-02:106",
@@ -1783,11 +1783,11 @@
         },
         {
           "id": "ep-02:107",
-          "t": "She meant it as a joke, but her voice wavered. Each incident alone was something she could laugh off."
+          "t": "Her voice kept cracking. She’d thought she’d be laughing about it all by tomorrow."
         },
         {
           "id": "ep-02:108",
-          "t": "Together, they squeezed her space smaller and smaller. A little later, a little farther back, missing things until eventually she'd be no one at all."
+          "t": "Her friends would do fine if she was a day late. Two days, three days, even. What if eventually no one remembered she’d ever sat there?"
         },
         {
           "id": "ep-02:109",
@@ -1903,11 +1903,11 @@
         },
         {
           "id": "ep-02:135",
-          "t": "Yeoni couldn't breathe. The reflection was so convincing: a familiar face, normal hands, a normal voice."
+          "t": "In the mirror was Yeoni’s face, speaking in Yeoni’s voice. Those fingers could punch in the code to her front door in one go."
         },
         {
           "id": "ep-02:136",
-          "t": "That girl had everything Yeoni had lost."
+          "t": "The only thing that girl didn’t have was the flower on her head."
         },
         {
           "id": "ep-02:137",
@@ -1915,7 +1915,7 @@
         },
         {
           "id": "ep-02:138",
-          "t": "The words lodged in Yeoni's throat. They looked down at their hooves. Pink. Short and round. Cute, but nothing like themself."
+          "t": "Yeoni looked down. These hooves felt far less like hers than the hands beyond the glass."
         },
         {
           "id": "ep-02:139",
@@ -1923,7 +1923,7 @@
         },
         {
           "id": "ep-02:140",
-          "t": "The thought itself chilled her."
+          "t": "What scared her was how easily the thought had come."
         },
         {
           "id": "ep-02:141",
@@ -1991,15 +1991,15 @@
         },
         {
           "id": "ep-02:157",
-          "t": "Yeoni held her breath. She'd called it a dream. Insisted it was a game. Treated it as another-world fiction."
+          "t": "She’d insisted it was a dream. Tried calling it a game, too."
         },
         {
           "id": "ep-02:158",
-          "t": "She'd kept pushing away the self that had become a flower pig. She didn't want to accept it. She was scared."
+          "t": "She’d never once let herself think all the way through what it would mean to live in this body for good."
         },
         {
           "id": "ep-02:159",
-          "t": "And the mirror Yeoni had been taking over that gap, little by little."
+          "t": "Each time Yeoni looked away from her hooves, the hand in the mirror crept another handspan closer."
         },
         {
           "id": "ep-02:160",
@@ -2287,7 +2287,7 @@
         },
         {
           "id": "ep-03:22",
-          "t": "Yeoni, meanwhile, was a flower pig. Short hooves. Round belly. A single small flower on their head. Far too cute, and far too disadvantaged."
+          "t": "Yeoni tried spreading her front hooves, too. No difference. How was she supposed to compete with these?"
         },
         {
           "id": "ep-03:23",
@@ -2403,15 +2403,15 @@
         },
         {
           "id": "ep-03:51",
-          "t": "Yeoni's real life appeared in the mirror. The morning the alarm did not ring. The moment their transit card got rejected three times at the bus reader."
+          "t": "In the mirror the card reader on the bus beeped three times. Her alarms hadn’t made a sound all morning, but she could count on hearing this."
         },
         {
           "id": "ep-03:52",
-          "t": "The night their assignment corrupted just before submission, leaving them staring numbly at a blinking cursor. A message they deleted instead of sending. An unread reply they checked all day. And the face that smiled as though nothing was wrong."
+          "t": "The cursor that had blinked all night when her project file wouldn’t open was now blinking in a chat window. Her own smiling face appeared over the long messages she’d typed and deleted."
         },
         {
           "id": "ep-03:53",
-          "t": "Yeoni closed their mouth. Each scene was nothing much on its own. But they all came rushing in at once."
+          "t": "Yeoni knew what came next. She’d thought it often enough herself."
         },
         {
           "id": "ep-03:54",
@@ -2423,7 +2423,7 @@
         },
         {
           "id": "ep-03:56",
-          "t": "When I wanted to speak, it was too late. When I wanted to hold on, I'd already missed my chance. I pretended I was fine, then fell apart alone in my room."
+          "t": "You always find the words after you get home. Sitting there alone in your room, thinking, I should’ve stopped her. Why did I just stand there smiling?"
         },
         {
           "id": "ep-03:57",
@@ -2439,15 +2439,15 @@
         },
         {
           "id": "ep-03:60",
-          "t": "Yeoni pressed their back teeth together. It was true. Every scene belonged to their own memories. They could not deny it."
+          "t": "She couldn’t accuse the girl of lying. She’d got everything right, down to the times on the alarms and every last word of the messages."
         },
         {
           "id": "ep-03:61",
-          "t": "Yet something was strange. Something remained, like a fish bone lodged in their throat."
+          "t": "Still, Yeoni kept coming back to that elevator."
         },
         {
           "id": "ep-03:62",
-          "t": "The reflected Yeoni was reciting those memories. But all the feelings that had hurt inside them were missing. Like a report on somebody else's life. Meticulous footnotes, not one line of emotion."
+          "t": "She remembered walking away. So why hadn’t she said a word about what made Yeoni hit Close Door six times?"
         },
         {
           "id": "ep-03:63",
@@ -2459,23 +2459,23 @@
         },
         {
           "id": "ep-03:65",
-          "t": "Sometimes I kept my mouth shut when I should have spoken. Sometimes I switched my lock screen on a hundred times waiting for a reply. And plenty of times I smiled like nothing was wrong."
+          "t": "I must’ve checked my lock screen a hundred times waiting for one reply. Then when my friends asked, I just smiled like everything was fine."
         },
         {
           "id": "ep-03:66",
-          "t": "Yeoni laid a short hoof against their round chest."
+          "t": "Yeoni put a question to the mirror. “Why do you think I shut the door so fast?”"
         },
         {
           "id": "ep-03:67",
-          "t": "But inside, I wasn't okay at all."
+          "t": "I actually wanted her to come after me."
         },
         {
           "id": "ep-03:68",
-          "t": "The reflected Yeoni's face tightened, ever so slightly. As though the flawless report had acquired its first typo."
+          "t": "For once, the girl in the mirror had no answer ready."
         },
         {
           "id": "ep-03:69",
-          "t": "I wasn't joking because I felt fine. It was because if I didn't laugh, I thought I'd start crying right there."
+          "t": "But if she’d really come running and asked what was wrong, I’d have bawled my eyes out right there. I knew I couldn’t laugh it off."
         },
         {
           "id": "ep-03:70",
@@ -2503,7 +2503,7 @@
         },
         {
           "id": "ep-03:76",
-          "t": "A third mirror descended. Unlike the others, it pretended to reflect nothing before an image slowly formed."
+          "t": "The third mirror stayed dark for a long time. Only when Yeoni leaned closer did a reflection take shape, starting with the tip of her nose."
         },
         {
           "id": "ep-03:77",
@@ -2511,7 +2511,7 @@
         },
         {
           "id": "ep-03:78",
-          "t": "A flower pig stood inside the mirror. Pink body. Little flower on its head. Round belly. Short legs. Yeoni themself."
+          "t": "Startled by her own snout, she stepped back. A pig with a flower on its head stepped back, too. It looked just as startled."
         },
         {
           "id": "ep-03:79",
@@ -2535,7 +2535,7 @@
         },
         {
           "id": "ep-03:84",
-          "t": "My life's visual balance is completely broken. Plot it on a graph and it's a cliff."
+          "t": "You know, I can’t even play a decent round of rock-paper-scissors anymore."
         },
         {
           "id": "ep-03:85",
@@ -2547,7 +2547,7 @@
         },
         {
           "id": "ep-03:87",
-          "t": "The system keeps count. That isn't up to us."
+          "t": "No use pleading with me. They’re keeping count over there."
         },
         {
           "id": "ep-03:88",
@@ -2559,11 +2559,11 @@
         },
         {
           "id": "ep-03:90",
-          "t": "Yeoni admitted it readily. Then slowly raised their head. Their eyes did not waver in the blue light."
+          "t": "Now she’d admitted it, she felt a little sorry for the pig in the mirror. It had been a rough trip for her, too."
         },
         {
           "id": "ep-03:91",
-          "t": "But hating it doesn't mean it isn't me."
+          "t": "But if even I say I don’t want her, who’s going to take her home?"
         },
         {
           "id": "ep-03:92",
@@ -2571,7 +2571,7 @@
         },
         {
           "id": "ep-03:93",
-          "t": "I don't like how I look. But the one standing here in this corridor instead of running away is me."
+          "t": "She’s the one who ran all this way, falling over and scraping her nose to get here."
         },
         {
           "id": "ep-03:94",
@@ -2579,7 +2579,7 @@
         },
         {
           "id": "ep-03:95",
-          "t": "I'm the one holding on even when I'm scared. The one arguing to the bitter end in this ridiculous situation. The one getting pissed off by what you say. All me."
+          "t": "And the one who’s scared to death and still here fighting you instead of running away? That’s me. Looking like this."
         },
         {
           "id": "ep-03:96",
@@ -2623,7 +2623,7 @@
         },
         {
           "id": "ep-03:106",
-          "t": "Yeoni looked down at their hoof. Still no fingers. Yet strangely, a sense of holding something tightly remained. One tiny root. Thin, but alive."
+          "t": "The inside of her hoof tingled as if she’d curled her fingers into a tight fist. When she looked, a single fine root was wrapped around it."
         },
         {
           "id": "ep-03:107",
@@ -2659,7 +2659,7 @@
         },
         {
           "id": "ep-03:115",
-          "t": "Yeongnyangi sprang up. Golden claws slashed the air. Clang! Clang! Clang! The blades scattered, then instantly gathered again. Shatter them and they returned. Cut them and they flew again. There was no end."
+          "t": "Yeongnyangi sprang up, knocking the blades aside with golden claws. Before the glass could hit the floor, the shards had sharpened themselves and come flying back."
         },
         {
           "id": "ep-03:116",
@@ -2691,7 +2691,7 @@
         },
         {
           "id": "ep-03:123",
-          "t": "A tiny thing that seemed ready to snap underfoot or blow away in a single gust. And yet its leaves still trembled with life."
+          "t": "The leaf was so thin she could see the veins on its underside. Yeoni held her breath. Without so much as a breeze, it still trembled."
         },
         {
           "id": "ep-03:124",
@@ -2775,7 +2775,7 @@
         },
         {
           "id": "ep-03:144",
-          "t": "The water lay perfectly quiet, without a single ripple. That stillness only made it more chilling."
+          "t": "She bent down. Not even a shadow on the water. Only when her nose nearly touched the surface did a sound come from within."
         },
         {
           "id": "ep-03:145",
@@ -2799,7 +2799,7 @@
         },
         {
           "id": "ep-03:150",
-          "t": "Yeoni stiffened. This was unlike the black hands that had chased them across the river. It was no enemy from outside. It was something Yeoni had long refused to look at."
+          "t": "Yeoni looked back. She’d rather it had been the hands that chased her on the river. She knew that voice far too well."
         },
         {
           "id": "ep-03:151",
@@ -2815,11 +2815,11 @@
         },
         {
           "id": "ep-03:154",
-          "t": "Yeoni had no immediate comeback. No wisecrack, no meme, nothing."
+          "t": "Yeoni nearly tried to change the subject, then thought better of it. She could guess what was coming."
         },
         {
           "id": "ep-03:155",
-          "t": "When your thoughts get heavy, you deliberately change the subject. You act funny because you're afraid you'll fall apart alone. And you only admit what really hurts long after it happens."
+          "t": "You were looking for a way to change the subject just now, weren’t you? Someone asks you what’s wrong, you crack a joke. And only much later, when you’re alone, do you admit you were upset."
         },
         {
           "id": "ep-03:156",
@@ -2827,11 +2827,11 @@
         },
         {
           "id": "ep-03:157",
-          "t": "Scenes rose in the black water. A night waiting for a reply. A long message finished but never sent. A chat closed and muted while pretending not to care. A face staring at the ceiling, alone in bed in a dark room."
+          "t": "In the water she saw her darkened room. There she was, staring at the ceiling, turning her phone back on, deleting everything she’d typed, even switching off notifications."
         },
         {
           "id": "ep-03:158",
-          "t": "Yeoni's breath caught. It hurt more than anything the reflection had said. Because all of it was real. Not one detail embellished."
+          "t": "It showed every time she’d flipped the phone over to check anyway. That was the one thing she’d hoped she wouldn’t have to see."
         },
         {
           "id": "ep-03:159",
@@ -2847,7 +2847,7 @@
         },
         {
           "id": "ep-03:162",
-          "t": "Yeoni stared at the last mirror. Black water. Deep water. Somewhere at its bottom, the second character waited quietly."
+          "t": "She couldn’t look away from the black water. She had to go down there for the one character she still needed."
         },
         {
           "id": "ep-03:163",
@@ -2899,7 +2899,7 @@
         },
         {
           "id": "ep-03:175",
-          "t": "Yeongnyangi leaped. His claws blazed gold and cleaved the black water vertically. It parted, then rejoined as though nothing had happened."
+          "t": "Yeongnyangi sliced straight down through the current with his golden claws. The water closed over the exposed floor before Yeoni could set a hoof on it."
         },
         {
           "id": "ep-03:176",
@@ -2931,7 +2931,7 @@
         },
         {
           "id": "ep-03:183",
-          "t": "The black water dragged Yeoni's round body downward. They dug their clawless hooves against the floor. But their body was small and their strength insufficient. They were afraid. Real fear, the kind no joke could cover."
+          "t": "Yeoni scrabbled at the floor. Nothing to catch on the smooth glass. Only when the water reached her chin did she clamp her mouth shut."
         },
         {
           "id": "ep-03:184",
@@ -2967,11 +2967,11 @@
         },
         {
           "id": "ep-03:192",
-          "t": "The vine was thin. A flick of a fingertip looked enough to snap it. Yet even when black water crashed over it, it bent once, then stubbornly lifted its head again."
+          "t": "The current flattened the hair-thin vine. Yeoni tipped with it, then rose with it when the rush of water eased."
         },
         {
           "id": "ep-03:193",
-          "t": "Yeoni caught their breath at the sight. Small. Apparently weak. Yet alive."
+          "t": "Thin as it was, it was holding up her weight, too."
         },
         {
           "id": "ep-03:194",
@@ -2999,7 +2999,7 @@
         },
         {
           "id": "ep-03:200",
-          "t": "Still far away. Too deep to reach with an outstretched hoof. But clearly visible. The flower above Yeoni's head trembled. The shoot of [乙] was carefully sinking its roots toward the black water of [亥]."
+          "t": "The tip of a root reaching out of [乙] bent toward [亥]. All that way down? Yeoni tried to gauge how deep she’d be when even the flower on her head went under."
         },
         {
           "id": "ep-03:201",
@@ -3035,7 +3035,7 @@
         },
         {
           "id": "ep-03:209",
-          "t": "This time it was not an act. Not a comic snort, but a scream of genuine fright."
+          "t": "Water rushed down her throat. The end of her scream escaped in bubbles."
         },
         {
           "id": "ep-03:210",
@@ -3043,7 +3043,7 @@
         },
         {
           "id": "ep-03:211",
-          "t": "Yeoni gripped the warmth inside their hoof with everything they had. There were no fingers. Still, they held tight in their heart."
+          "t": "Afraid the warmth would slip away, Yeoni pressed her front hooves together and held them tight against her chest."
         },
         {
           "id": "ep-03:212",
@@ -3083,11 +3083,11 @@
       "beats": [
         {
           "id": "ep-04:1",
-          "t": "Splash. Their feet broke the surface. Then the world folded into blackness."
+          "t": "The instant her toes broke the surface, water closed over her head."
         },
         {
           "id": "ep-04:2",
-          "t": "Cold, black, endless water. Strangely, Yeoni could breathe. That made it more frightening. Rather than falling, they were sinking very slowly, as though suspended in empty air."
+          "t": "Eyes squeezed shut, she held out as long as she could, then gasped. Strange. Water filled her nose and mouth, but she could breathe just fine. She was still sinking."
         },
         {
           "id": "ep-04:3",
@@ -3115,7 +3115,7 @@
         },
         {
           "id": "ep-04:9",
-          "t": "Above and below were equally dark. Distant lights drifted like old memories. Unread messages. Unsent sentences. Swallowed words. Moments when tears had risen, only to be laughed away."
+          "t": "She opened her eyes to work out which way was up. Lights the size of phone screens drifted in the distance. Each one that passed close by held a message she’d closed before finishing it or words she’d left half written."
         },
         {
           "id": "ep-04:10",
@@ -3191,7 +3191,7 @@
         },
         {
           "id": "ep-04:28",
-          "t": "This body is a complete package of defects. What kind of pig can't swim?"
+          "t": "Do you have to be a dog to dog-paddle? Surely a pig can float!"
         },
         {
           "id": "ep-04:29",
@@ -3271,7 +3271,7 @@
         },
         {
           "id": "ep-04:48",
-          "t": "Yeoni lying in bed with a phone. A chat with no reply. One sentence, written and erased, then written and erased again."
+          "t": "There she was in bed, phone in hand. This time the sentence she’d typed and erased so many times was still there, right to the end."
         },
         {
           "id": "ep-04:49",
@@ -3279,7 +3279,7 @@
         },
         {
           "id": "ep-04:50",
-          "t": "The last letter vanished. Then the next. By the time Yeoni’s thumb found Send underwater, all she got was an empty speech bubble that floated past her nose."
+          "t": "The last letter of “hurt” disappeared. Then the r, then the u. By the time Yeoni jabbed a hoof at Send, it was too late. An empty speech bubble floated up."
         },
         {
           "id": "ep-04:51",
@@ -3299,7 +3299,7 @@
         },
         {
           "id": "ep-04:55",
-          "t": "Their face in profile as they turned away. The corners of their mouth were raised, but their eyes were not smiling at all."
+          "t": "Long after she’d left them, the corners of her mouth were still turned up. So that was how she walked around even when she was alone."
         },
         {
           "id": "ep-04:56",
@@ -3311,11 +3311,11 @@
         },
         {
           "id": "ep-04:58",
-          "t": "A few seconds later, the smile quietly disappeared. The sound of typing in the room stopped too."
+          "t": "She tapped a few keys, trying to get the file back, then covered her face with both hands."
         },
         {
           "id": "ep-04:59",
-          "t": "The next scene. A text saying an interview was canceled. The message Yeoni sent a friend afterward."
+          "t": "When the text came canceling her interview, she’d even taken a screenshot and sent it to her friend."
         },
         {
           "id": "ep-04:60",
@@ -3331,11 +3331,11 @@
         },
         {
           "id": "ep-04:63",
-          "t": "Yeoni closed their eyes. They thought they had brushed it off. Thought laughter had carried them past it. But everything was here. Settled at the bottom of the black water, not one thing erased."
+          "t": "Yeoni shut her eyes. She’d never even sent that. Down here they kept everything, right down to the words she’d typed and erased."
         },
         {
           "id": "ep-04:64",
-          "t": "You always stop your sentences with laughter. You could say it hurts when it hurts, but you have to crack a joke first."
+          "t": "How’s she supposed to know you’re crying if all you send her is a laugh?"
         },
         {
           "id": "ep-04:65",
@@ -3383,7 +3383,7 @@
         },
         {
           "id": "ep-04:76",
-          "t": "Far overhead, gold shimmered in the black water. Yeongnyangi. Unable to enter, he could only scrape the ripples with his claws from above. The Abyss of Hae Water was sealed water; outside power could not easily reach within."
+          "t": "Above her, golden claws scraped the same spot over and over without leaving a scratch. So this was what Yeongnyangi had meant by sealed water. His paw was so close, and he still couldn’t reach her."
         },
         {
           "id": "ep-04:77",
@@ -3443,7 +3443,7 @@
         },
         {
           "id": "ep-04:91",
-          "t": "My face, my voice, my way of talking. You have no idea how it feels to get beaten up by a whole matching set of facts."
+          "t": "Having fun running me down in my own voice? Every time I try to argue back, I realize I’ve said both sides of this before."
         },
         {
           "id": "ep-04:92",
@@ -3539,7 +3539,7 @@
         },
         {
           "id": "ep-04:115",
-          "t": "I said it was nothing. But to me, it really was something."
+          "t": "I said it was no big deal. It was the biggest thing that happened to me that day."
         },
         {
           "id": "ep-04:116",
@@ -3551,7 +3551,7 @@
         },
         {
           "id": "ep-04:118",
-          "t": "I said I didn't care. Actually, it was all I thought about every night."
+          "t": "I said I didn’t care. Then every night I’d go over it all again, thinking of what I should’ve said."
         },
         {
           "id": "ep-04:119",
@@ -3563,7 +3563,7 @@
         },
         {
           "id": "ep-04:121",
-          "t": "Yeoni closed their eyes. This next sentence was the one they did not want to say. Speaking it felt as though it would make it real. But swallowing it felt as though they would remain on this bottom forever. Yeoni opened their eyes."
+          "t": "The last words stuck in her throat. If she said this much, maybe tomorrow would be the same, and the day after. She looked toward the spot where the empty speech bubble had drifted away."
         },
         {
           "id": "ep-04:122",
@@ -3575,7 +3575,7 @@
         },
         {
           "id": "ep-04:124",
-          "t": "I was scared things would keep going wrong. Scared I'd done something terribly wrong without knowing it."
+          "t": "What if tomorrow’s like this, too? What did I do that was so wrong? That’s all I could think about, every day."
         },
         {
           "id": "ep-04:125",
@@ -3603,11 +3603,11 @@
         },
         {
           "id": "ep-04:131",
-          "t": "It did not repel the water. It did not run. The vine slowly put down roots into the black depths, then trembled just a little, as though drinking water for the first time."
+          "t": "Fine roots sprouted from the tip of the vine and took little sips of water. A tremor ran up through Yeoni’s hoof."
         },
         {
           "id": "ep-04:132",
-          "t": "Yeoni felt it throughout their body. Not all the cold water was an enemy. It held loneliness, fear, words never sent. But it was not only water that meant to kill them. Because it existed, this tiny shoot could drink and grow."
+          "t": "The coolness went right through her, like burying her nose in a glass after a whole day without a drink. How could it taste so sweet? This was the very water that had dragged her down here."
         },
         {
           "id": "ep-04:133",
@@ -3623,7 +3623,7 @@
         },
         {
           "id": "ep-04:136",
-          "t": "The words landed strangely beneath Yeoni's ribs. Beneath their smile, deep water had always gathered. Tiresome, heavy, cold water. Yet there were roots inside it."
+          "t": "She’d had no idea so much water had pooled beneath her smile. The little shoot’s roots had found it before she did."
         },
         {
           "id": "ep-04:137",
@@ -3663,7 +3663,7 @@
         },
         {
           "id": "ep-04:146",
-          "t": "For the first time, Yeoni thought so. Water that had only frightened them began to look different. Cold, but clear. Dark, but not empty. Days they had never been able to let go of lay sunk within it."
+          "t": "The water cleared all the way to the bottom. The roots had already wound their way deep among the days she’d wished she could erase."
         },
         {
           "id": "ep-04:147",
@@ -3687,7 +3687,7 @@
         },
         {
           "id": "ep-04:152",
-          "t": "Yeoni held their breath at the flower. Still weak, still small, still terribly frightened—yet alive."
+          "t": "Yeoni barely dared to breathe. One bubble from her nose might bruise a petal."
         },
         {
           "id": "ep-04:153",
@@ -3743,7 +3743,7 @@
         },
         {
           "id": "ep-04:166",
-          "t": "They were no longer merely two characters. A small flower and deep water."
+          "t": "In one character she could see the shoot that had just curled around her hoof. In the other, the current that had lifted her up by the back."
         },
         {
           "id": "ep-04:167",
@@ -3783,7 +3783,7 @@
         },
         {
           "id": "ep-04:176",
-          "t": "The reflected Yeoni raised a hand. Countless mirror shards floated behind like a folding screen. Each reflected a different Yeoni. Jealous Yeoni. Giving-up Yeoni. Yeoni comparing themself to others. Yeoni forcing a smile. Yeoni unable to trust even themself."
+          "t": "The girl in the mirror lifted a hand. Shards fanned out behind her like a folding screen. Right at the front, of all things, was the day Yeoni had smiled through a nasty pang of envy at someone else’s good news. More faces she didn’t want to see lined up behind it."
         },
         {
           "id": "ep-04:177",
@@ -3823,7 +3823,7 @@
       "beats": [
         {
           "id": "ep-05:1",
-          "t": "The air in the mirror corridor grew heavy. They'd barely dried off after the abyss when the mirror Yeoni raised a hand."
+          "t": "Yeoni had just shaken the water out of her ears and caught her breath when the girl in the mirror raised her hand again."
         },
         {
           "id": "ep-05:sync-1",
@@ -3899,7 +3899,7 @@
         },
         {
           "id": "ep-05:19",
-          "t": "'You always hold it in, then explode too late at the wrong thing.'"
+          "t": "“You’re about to do it again. Keep it all bottled up until you take it out on the wrong person.”"
         },
         {
           "id": "ep-05:20",
@@ -3911,7 +3911,7 @@
         },
         {
           "id": "ep-05:23",
-          "t": "“So you're going to cover it with another joke?” Yeoni shut their mouth. A reply stuck in their throat."
+          "t": "“What, thinking up something funny to say?” Yeoni shut her mouth. That was exactly what she’d been doing."
         },
         {
           "id": "ep-05:24",
@@ -3943,11 +3943,11 @@
         },
         {
           "id": "ep-05:33",
-          "t": "But Angry Yeoni did not stop. “You're always late. Late getting angry, late speaking up, late making every decision.”"
+          "t": "“Too late again. It takes you forever to pick out the words when you’re angry. Do you think that hand’s going to wait?”"
         },
         {
           "id": "ep-05:34",
-          "t": "She gritted her teeth. It hurt more because it wasn't wrong."
+          "t": "Yeoni wanted to scream at her to shut up. Before she could get a sound out, though…"
         },
         {
           "id": "ep-05:sync-11",
@@ -3975,7 +3975,7 @@
         },
         {
           "id": "ep-05:45",
-          "t": "Angry Yeoni stiffened. The black shards at her feet melted away; the red light softened like folding thorns."
+          "t": "Angry Yeoni uncrossed her arms. The black thorns that had sprung up at her feet melted away."
         },
         {
           "id": "ep-05:46",
@@ -3983,7 +3983,7 @@
         },
         {
           "id": "ep-05:47",
-          "t": "Yeah. Next time I'll say it there and then, instead of kicking my blanket."
+          "t": "Yeah. Thought I’d try telling the person who upset me this time, instead of my blanket."
         },
         {
           "id": "ep-05:48",
@@ -4011,7 +4011,7 @@
         },
         {
           "id": "ep-05:57",
-          "t": "Exhausted before even beginning. Nights spent folding her hopes away before they could hurt her."
+          "t": "What was the point of getting her hopes up just to feel awful when she got rejected? Yeoni had borrowed that voice often enough."
         },
         {
           "id": "ep-05:60",
@@ -4227,7 +4227,7 @@
         },
         {
           "id": "ep-05:140",
-          "t": "Only a few shards remained. The angry self's red shard. The silver one that said resting was allowed. And a small blue shard, newly born."
+          "t": "The silver shard had settled beside the red one. As Yeoni looked down, a little blue shard squeezed into the gap between them."
         },
         {
           "id": "ep-05:141",
@@ -4239,7 +4239,7 @@
         },
         {
           "id": "ep-05:145",
-          "t": "Overcome with delight, Yeoni threw up their hooves. Their short hind legs lost balance, and they toppled sideways. The cool pose had lasted exactly three sentences."
+          "t": "Yeoni flung her hooves up in triumph and promptly toppled sideways. Her belly was still a bit heavy for standing on her hind legs."
         },
         {
           "id": "ep-05:146",
@@ -4339,7 +4339,7 @@
         },
         {
           "id": "ep-05:177",
-          "t": "There was no mockery in the answer. For a moment, the same weariness crossed both their faces."
+          "t": "From inside the mirror came her own voice, just as exhausted as she was."
         },
         {
           "id": "ep-05:164",
@@ -4527,11 +4527,11 @@
         },
         {
           "id": "ep-06:76",
-          "t": "Yeoni started to run, then stopped. Even while she bound shards, the finger kept falling. Fighting was too slow. If that face really was hers, she had to challenge it with something only she knew."
+          "t": "Yeoni broke into a run, then stopped. She knew now how far that finger could travel in the time it took to bind one shard with a vine. Somehow she had to get the girl to stop of her own accord."
         },
         {
           "id": "ep-06:77",
-          "t": "Wait. My face, all my memories, right? Then answer a quiz."
+          "t": "Hey, wait. You said you’ve got all my memories, right? Then let me ask you something."
         },
         {
           "id": "ep-06:78",
@@ -4559,11 +4559,11 @@
         },
         {
           "id": "ep-06:84",
-          "t": "Not a word wrong. Yeoni swallowed. They really shared the same memories."
+          "t": "False advertising. She’d even got the words Yeoni had sent her friend exactly right."
         },
         {
           "id": "ep-06:85",
-          "t": "Right. Then why did I give it one?"
+          "t": "Right. One more question, then. Why exactly one star?"
         },
         {
           "id": "ep-06:86",
@@ -4571,23 +4571,23 @@
         },
         {
           "id": "ep-06:87",
-          "t": "Wrong. False advertising would've got two."
+          "t": "Wrong. It tasted good. False advertising alone would’ve got it two."
         },
         {
           "id": "ep-06:88",
-          "t": "The reflection opened her mouth, then closed it. However she searched her memories, that one space seemed empty."
+          "t": "The reflection opened her mouth as if she had an answer ready, then closed it again."
         },
         {
           "id": "ep-06:89",
-          "t": "Yeoni knew that space. That day she'd photographed the tuna-mayo wrapper and sent it to a chat where replies had grown rare. If she was funny, maybe someone would answer."
+          "t": "Before sending the photo, Yeoni had peeled the seaweed back a little to show off the spicy pork. She’d wanted to make her friend laugh. Preferably in a reply."
         },
         {
           "id": "ep-06:90",
-          "t": "That night, the unread 1 beside the photo never disappeared. The one-star rating had been for that 1, not the rice triangle."
+          "t": "Even as she pulled off her socks that night, she’d been checking the little unread “1” beside the picture. That one star was for the number that wouldn’t go away all day."
         },
         {
           "id": "ep-06:98",
-          "t": "You know all my memories. But you don't know why I gave that rating."
+          "t": "You know what I wrote. You don’t know what I was thinking when I wrote it."
         },
         {
           "id": "ep-06:99",
@@ -4595,7 +4595,7 @@
         },
         {
           "id": "ep-06:100",
-          "t": "To me, it matters most. I was hurt, but pretended to be funny."
+          "t": "It matters more than anything. I couldn’t bring myself to tell her I was hurt, so I sent her a picture of a rice triangle."
         },
         {
           "id": "ep-06:101",
@@ -4603,11 +4603,11 @@
         },
         {
           "id": "ep-06:102",
-          "t": "You're my memory. You're not the me who hurt then."
+          "t": "If you remember everything like you say you do, where’s the part of me that felt hurt?"
         },
         {
           "id": "ep-06:103",
-          "t": "Yeoni lifted her hoof, and human Yeoni lifted her hand. She lowered it; the finger followed over the screen. Synchronization was passing to this side."
+          "t": "Yeoni raised her hoof. The finger beyond the mirror rose with it. She lowered it a fraction. So did the finger. She hurriedly raised her hoof again."
         },
         {
           "id": "ep-06:104",
@@ -4615,11 +4615,11 @@
         },
         {
           "id": "ep-06:105",
-          "t": "The angry voice cracked a little at the end. Yeoni caught that note and stepped forward."
+          "t": "The voice cracked at the end. Yeoni knew what came next when her throat got that tight."
         },
         {
           "id": "ep-06:106",
-          "t": "You're the me I tried to throw away. The me who sent a photo instead of saying she felt hurt."
+          "t": "You’re me, too. The part I tried to leave behind because I hated how I always dodged the question like that."
         },
         {
           "id": "ep-06:91",
@@ -4635,7 +4635,7 @@
         },
         {
           "id": "ep-06:92",
-          "t": "It was honestly tempting. Never seeing that 1 again. Yeoni moved half a handspan toward [Delete Rob Wealth], then stopped."
+          "t": "What if she could be fine even if her friend never replied? By the time she caught herself, her hoof was right in front of [Delete Rob Wealth]."
         },
         {
           "id": "ep-06:113",
@@ -4647,7 +4647,7 @@
         },
         {
           "id": "ep-06:117",
-          "t": "Erase that day, and it's like I never felt hurt at all."
+          "t": "If even I forget I was hurt, who’s going to tell her?"
         },
         {
           "id": "ep-06:93",
@@ -4667,7 +4667,7 @@
         },
         {
           "id": "ep-06:97",
-          "t": "A 1 appeared beside the new bubble. It remained, however long she waited. Yeoni watched it for a while, then turned away."
+          "t": "A “1” appeared beside the new message, too. This time Yeoni didn’t stay to watch it disappear."
         },
         {
           "id": "ep-06:118",
@@ -4675,7 +4675,7 @@
         },
         {
           "id": "ep-06:119",
-          "t": "Yeoni approached. She was frightened, honestly. The wings were still sharp. She didn't stop."
+          "t": "She came so close the outstretched wings nearly brushed her nose. She had to tilt her head to avoid the blades at the tips of the feathers."
         },
         {
           "id": "ep-06:120",
@@ -4683,7 +4683,7 @@
         },
         {
           "id": "ep-06:121",
-          "t": "Human face and flower-pig face looked at one another."
+          "t": "The girl looking down at her bent at the waist. Now they were eye to eye."
         },
         {
           "id": "ep-06:122",
@@ -4699,7 +4699,7 @@
         },
         {
           "id": "ep-06:127",
-          "t": "When that version of me comes out, I won't pretend not to know her anymore."
+          "t": "Then I’ll say it again. This time I’ll recognize you first."
         },
         {
           "id": "ep-06:128",
@@ -4731,7 +4731,7 @@
         },
         {
           "id": "ep-06:135",
-          "t": "The reflection smiled faintly. No mockery. A little annoying, a little relieved. A smile like Yeoni's."
+          "t": "The reflection let out a little snort of laughter. The sound Yeoni made when she saw something genuinely funny on her own, with no one to smile for."
         },
         {
           "id": "ep-06:136",
@@ -4739,7 +4739,7 @@
         },
         {
           "id": "ep-06:137",
-          "t": "The black wings shattered. Crash! But it didn't hurt. It sounded like an old shell coming off."
+          "t": "Right beside their clasped hands, the black wings shattered. Yeoni squeezed her eyes shut. She waited a long time. Nothing hurt."
         },
         {
           "id": "ep-06:138",
@@ -4751,7 +4751,7 @@
         },
         {
           "id": "ep-06:140",
-          "t": "They were strange and uncomfortable, yet all belonged to Yeoni. Instead of pushing them away, Yeoni simply breathed in. Like deep water. Then breathed out softly. The petals stirred."
+          "t": "Oh, this is embarrassing. Can I still unsend it? Only after letting herself finish the thought did Yeoni breathe out in one long sigh."
         },
         {
           "id": "ep-06:141",
@@ -4811,7 +4811,7 @@
         },
         {
           "id": "ep-06:164",
-          "t": "乙亥. Two characters floated before her, a small shoot rooted above deep water. No longer strange. A name that fit right into the center of her heart."
+          "t": "A tiny shoot had taken root in deep water. Once she couldn’t even read the two characters 乙亥. Now she thought she’d know them from a mile away."
         },
         {
           "id": "ep-06:165",
@@ -4927,7 +4927,7 @@
         },
         {
           "id": "ep-06:203",
-          "t": "Yeoni looked at the Island of Expression. Still afraid, but less unsteady than before."
+          "t": "Yeoni gazed at the Island of Expression. Her eyes kept going back to the black feather that had fallen on the stage."
         },
         {
           "id": "ep-06:204",
@@ -4979,7 +4979,7 @@
         },
         {
           "id": "ep-06a:4",
-          "t": "A child beat a little drum in the alley, carrying the island's rhythm alone since the high stage stopped. People clapped, then lost expression when he stopped. Clear shards piled before him instead of coins, each briefly reflecting someone's smiling lips."
+          "t": "A child in the alley played a drum. People laughed and clapped, then went blank the instant the drumming stopped. Clear shards piled up at the child’s feet in place of coins, each reflecting the shape of a smiling mouth."
         },
         {
           "id": "ep-06a:5",
@@ -5031,7 +5031,7 @@
         },
         {
           "id": "ep-06a:12",
-          "t": "The child tried to stop, then resumed drumming. A tag hanging around their neck trembled. Small print on it said they had borrowed today's applause in advance. The line saying they could not leave the stage until it was repaid was on the back."
+          "t": "The child started to lower the drumsticks, caught sight of the tag around his neck and went on playing. “I borrowed today’s applause in advance.” Every time he raised his arms, the tag flipped over. On the back it said he couldn’t leave the stage until he’d paid it all back."
         },
         {
           "id": "ep-06a:13",
@@ -5043,7 +5043,7 @@
         },
         {
           "id": "ep-06a:14",
-          "t": "He wished for applause. Not bleeding hands."
+          "t": "He probably wanted a little applause. How was he supposed to know what it would do to his hands?"
         },
         {
           "id": "ep-06a:14b",
@@ -5071,7 +5071,7 @@
         },
         {
           "id": "ep-06a:18",
-          "t": "Yeoni tried to follow the quick drumbeat and fell twice. Onlookers laughed. They got up and tapped the ground again. Only after falling twice could they properly hear the drum. The child always struggled most just before the chorus."
+          "t": "Trying to keep time with her hooves, Yeoni fell twice. The crowd howled. With her nose pressed to the ground, she could hear it. He kept missing the beat in exactly one place, just before the chorus, where he struggled most."
         },
         {
           "id": "ep-06a:19",
@@ -5091,7 +5091,7 @@
         },
         {
           "id": "ep-06a:22",
-          "t": "Yeongnyangi's tail tapped the floor. Its slow, precise sound steadied the child's hands. One onlooker followed the same rhythm. Then two, three. The alley's sound gradually changed. Among borrowed cheers, real applause began to mingle."
+          "t": "Yeongnyangi marked a slow beat with his tail. The child’s hands slowed to match it. One onlooker clapped along, then the next. This time the applause went on even when the drum fell silent."
         },
         {
           "id": "ep-06a:23",
@@ -5163,7 +5163,7 @@
         },
         {
           "id": "ep-06a:36",
-          "t": "The tiger erased the child's name from the original ledger. Not destroyed it: moved it into the lining of its own cloak. One golden thread turned black. The paw closing the back cover did not tremble. The tag it would show Yeoni tomorrow was clean now."
+          "t": "The child’s name vanished from the ledger and reappeared on the lining of the tiger’s cloak. One gold thread turned black. The tiger closed the ledger and checked both sides of the tag she’d show Yeoni tomorrow. Clean."
         }
       ]
     },
@@ -5235,7 +5235,7 @@
         },
         {
           "id": "ep-07:16",
-          "t": "The sun, half-submerged at the horizon, had stopped. Neither setting nor rising. A red semicircle pinned to the sky like a frozen screen."
+          "t": "Half the sun still hung above the horizon, exactly where it had been. With so little of it left, it should have slipped out of sight in a blink."
         },
         {
           "id": "ep-07:17",
@@ -5263,7 +5263,7 @@
         },
         {
           "id": "ep-07:23",
-          "t": "A large crow in black judicial robes stood beside the feather. A white mask, neither smiling nor weeping, covered its face."
+          "t": "A great crow in black judicial robes landed beside the feather. Behind a white mask, only his beak could be seen moving."
         },
         {
           "id": "ep-07:24",
@@ -5271,7 +5271,7 @@
         },
         {
           "id": "ep-07:25",
-          "t": "Offending mouths will be stamped. That is all."
+          "t": "Break the rule and you’ll be stamped. That is all."
         },
         {
           "id": "ep-07:26",
@@ -5311,7 +5311,7 @@
         },
         {
           "id": "ep-07:35",
-          "t": "Only the skewer seller could not hold back. A customer dropping a skewer apparently struck him as funny. Ha, ha, ha."
+          "t": "A chuckle slipped out of the skewer seller. Of all times for a customer to drop a skewer."
         },
         {
           "id": "ep-07:36",
@@ -5323,15 +5323,15 @@
         },
         {
           "id": "ep-07:38",
-          "t": "The seller opened his mouth to laugh again. Ha, ha. Instead of sound, only air came out. Less air than before."
+          "t": "The startled seller tried to make the sound again. Ha, ha. All that came out was a breath barely strong enough to stir the powdered sugar on his lips."
         },
         {
           "id": "ep-07:39",
-          "t": "Each stamp diminishes the voice. Expression is the energy that brings what is inside outward. Words, songs, flavors you create."
+          "t": "Each stamp takes that much of your voice. Here, the power to speak, sing and cook for others is called Expression."
         },
         {
           "id": "ep-07:40",
-          "t": "Block the mouth and all three are blocked together."
+          "t": "One stamp puts all three at risk."
         },
         {
           "id": "ep-07:41",
@@ -5407,7 +5407,7 @@
         },
         {
           "id": "ep-07:59",
-          "t": "Set foot on this island and its ears hear you. Make your excuses at trial. Starting with the next stamp."
+          "t": "I don’t care which island you came from. I hear every sound you make on mine. Next time, save your excuses for court."
         },
         {
           "id": "ep-07:60",
@@ -5427,7 +5427,7 @@
         },
         {
           "id": "ep-07:64",
-          "t": "Behind the festival street lay a night market. Or what had once been one. The awnings remained, but their colors had drained away. Skewers, candy, people's faces—all gray."
+          "t": "Behind the festival street, every awning in the night market was still up. The skewers, the candy, even the people selling them were so gray it took Yeoni a while to realize the market was open."
         },
         {
           "id": "ep-07:65",
@@ -5471,7 +5471,7 @@
         },
         {
           "id": "ep-07:75",
-          "t": "The woman's eyes crinkled in a smile. A silent smile. That someone would stamp a smile like that. Yeoni could not look away from that face."
+          "t": "The old woman’s eyes crinkled in a smile. Yeoni wished she could hear what that smile used to sound like."
         },
         {
           "id": "ep-07:76",
@@ -5607,15 +5607,15 @@
         },
         {
           "id": "ep-07:109",
-          "t": "Deep inside came the crackle of frying oil. And a very small voice."
+          "t": "Oil was spitting somewhere up ahead. Between the pops, someone kept muttering under their breath."
         },
         {
           "id": "ep-07:110",
-          "t": "It was not a song. Too fast for a song, too rhythmic for ordinary speech."
+          "t": "The words came so fast she missed half of them. Somehow her feet had already picked up the beat."
         },
         {
           "id": "ep-07:111",
-          "t": "Turn up the heat, oil the pot. Mute the mouth, but flavor won't stop. Gray sky overhead, my pan burns red."
+          "t": "Heat up, oil in, give the pot a spin. Shut my mouth, can’t shut the flavor in. Sky’s all gray, my pot burns red. Yo, yo, yo!"
         },
         {
           "id": "ep-07:112",
@@ -5627,7 +5627,7 @@
         },
         {
           "id": "ep-07:114",
-          "t": "A brown otter crouched in a ramshackle food cart at the alley's end. Turning rice-cake skewers over a small pan, the otter muttered so softly that only the pan could hear."
+          "t": "At a food cart listing to one side at the end of the alley, a brown otter crouched over a batch of rice-cake skewers, turning them on the grill. His entire audience was a small pot by his knees."
         },
         {
           "id": "ep-07:115",
@@ -5647,7 +5647,7 @@
         },
         {
           "id": "ep-07:119",
-          "t": "The otter jumped. The skewer in its paw flew into the air. Yeoni caught it in their mouth."
+          "t": "The startled otter jumped, sending a skewer flying. By the time Yeoni thought what a waste it would be if it hit the ground, it was already in her mouth."
         },
         {
           "id": "ep-07:120",
@@ -5695,7 +5695,7 @@
         },
         {
           "id": "ep-07:131",
-          "t": "Wingbeats poured overhead. The alley entrance darkened. Crows were descending toward the sound."
+          "t": "The mouth of the narrow alley went dark. Crows folded their wings and squeezed in under the eaves."
         },
         {
           "id": "ep-07:132",
@@ -5719,7 +5719,7 @@
       "beats": [
         {
           "id": "ep-08:1",
-          "t": "The otter ran, clutching the pot. Yeoni followed in something closer to a roll. Yeongnyangi brought up the rear, glaring toward the descending crows."
+          "t": "Moka ran ahead, hugging his pot. Yeoni nearly rolled over at every corner, leaving Yeongnyangi to keep one eye on the flock and the other on her hind hooves."
         },
         {
           "id": "ep-08:2",
@@ -5879,7 +5879,7 @@
         },
         {
           "id": "ep-08:41",
-          "t": "She passed away before sunset. I've been keeping the fire alive since."
+          "t": "Grandma died before the sun stopped moving. I took over the fire."
         },
         {
           "id": "ep-08:42",
@@ -5895,7 +5895,7 @@
         },
         {
           "id": "ep-08:45",
-          "t": "It's fine. Anyway, that's why I don't sing. I only cook."
+          "t": "Forget it. I can’t sing like Grandma. I just grill skewers."
         },
         {
           "id": "ep-08:46",
@@ -5911,7 +5911,7 @@
         },
         {
           "id": "ep-08:49",
-          "t": "The tips of Moka's ears turned red. He stirred the pot with a ladle for no reason."
+          "t": "Moka scraped the bottom of his pot with the ladle. Even the scraping was starting to find a beat."
         },
         {
           "id": "ep-08:50",
@@ -6015,7 +6015,7 @@
         },
         {
           "id": "ep-08:75",
-          "t": "Sing loudly here and they'll hear above. So everyone sings softly. But they sing to the end."
+          "t": "Sing too loud and they’ll hear you up above. It’s okay to sing softly down here. Just make sure you listen all the way to the end."
         },
         {
           "id": "ep-08:76",
@@ -6171,7 +6171,7 @@
         },
         {
           "id": "ep-08:114",
-          "t": "Whispers are songs too. Applause without clapping is still applause."
+          "t": "A whisper still counts as a song. Keeping time with your breath instead of your hands still counts as applause."
         },
         {
           "id": "ep-08:115",
@@ -6255,7 +6255,7 @@
         },
         {
           "id": "ep-09:2",
-          "t": "Yeoni hung in the defendant's place, still in the net. It had not loosened at all through the night."
+          "t": "In place of a defendant’s chair, Yeoni hung in her net. After a whole night of rubbing against it, she had the mesh pattern printed down her side."
         },
         {
           "id": "ep-09:3",
@@ -6275,7 +6275,7 @@
         },
         {
           "id": "ep-09:7",
-          "t": "That third one's a crime I've genuinely never heard of."
+          "t": "Hang on. I object to the first two as well, but what on earth is that last one?"
         },
         {
           "id": "ep-09:8",
@@ -6283,27 +6283,27 @@
         },
         {
           "id": "ep-09:9",
-          "t": "You were counting those?"
+          "t": "Whoa. You counted them all?"
         },
         {
           "id": "ep-09:10",
-          "t": "Forty-eight."
+          "t": "Forty-eight, including that “whoa.”"
         },
         {
           "id": "ep-09:11",
-          "t": "Examples will be read aloud. Oink. Oiiink. Oink-aaah. Wow. Awesome. Insane."
+          "t": "I shall read from the record. Oink. Oiiink. Oink-aaah. Wow. Awesome. Insane."
         },
         {
           "id": "ep-09:12",
-          "t": "Hearing them in the judge's voice is really embarrassing."
+          "t": "…Your Honor, please. Do you have to read the whole list in that voice?"
         },
         {
           "id": "ep-09:13",
-          "t": "Oink-aaah is a word I haven't heard either."
+          "t": "“Oink-aaah.” I’ll pretend I’ve never heard that one before."
         },
         {
           "id": "ep-09:14",
-          "t": "You heard it too! On the first day!"
+          "t": "You were right there the first day! …Actually, yes, please do."
         },
         {
           "id": "ep-09:15",
@@ -6363,7 +6363,7 @@
         },
         {
           "id": "ep-09:29",
-          "t": "It's not my fault my body reacts first."
+          "t": "What am I supposed to do, control my spit?"
         },
         {
           "id": "ep-09:30",
@@ -6371,7 +6371,7 @@
         },
         {
           "id": "ep-09:31",
-          "t": "Yeoni bit back Moka’s name. Two rows of tooth marks on the evidence. Both hers. Good."
+          "t": "Yeoni swallowed Moka’s name just in time. Two rows of tooth marks on the skewer on the tray. She ran her tongue over her front teeth. Thank goodness, both rows were hers."
         },
         {
           "id": "ep-09:32",
@@ -6455,7 +6455,7 @@
         },
         {
           "id": "ep-09:52",
-          "t": "She nodded once. A few people on the tiers opened their hands too. Silent flowers bloomed throughout the courtroom."
+          "t": "The old woman nodded. One by one, people in the gallery opened their hands, too. Even those on the steps at the back seemed to recognize the flower already."
         },
         {
           "id": "ep-09:53",
@@ -6475,19 +6475,19 @@
         },
         {
           "id": "ep-09:57",
-          "t": "Then I'll talk to myself. Why would someone hate singing this much? Did a song slap the judge in the face?"
+          "t": "Then I’ll just wonder out loud. What did singing ever do to Your Honor?"
         },
         {
           "id": "ep-09:58",
-          "t": "I've been laughed at plenty for singing badly too. My highest karaoke score was forty-seven."
+          "t": "My friends crack up when I sing karaoke, too. My all-time high score is forty-seven."
         },
         {
           "id": "ep-09:59",
-          "t": "Forty-seven. The same as today's exclamation count."
+          "t": "Exactly the number of exclamations you made yesterday."
         },
         {
           "id": "ep-09:60",
-          "t": "The courtroom went still. The claws gripping the feather gavel froze in place."
+          "t": "Yeoni started to snap at Yeongnyangi, then stopped. The claws holding the gavel aloft hadn’t moved in a long time."
         },
         {
           "id": "ep-09:61",
@@ -6495,7 +6495,7 @@
         },
         {
           "id": "ep-09:62",
-          "t": "If nobody sings, nobody laughs at anyone."
+          "t": "If no one sings, no one has to be a laughingstock."
         },
         {
           "id": "ep-09:63",
@@ -6547,7 +6547,7 @@
         },
         {
           "id": "ep-09:75",
-          "t": "The words leaving Yeoni's mouth became fire. Letter-shaped flames leaped into the air. DON'T. TOUCH. HIM. NOW. Four masses of flame melted the scissors."
+          "t": "DO. NOT. TOUCH. HIM. The four words caught fire one by one as they left Yeoni’s mouth. By the time “him” struck the scissors, the metal was melting."
         },
         {
           "id": "ep-09:76",
@@ -6555,7 +6555,7 @@
         },
         {
           "id": "ep-09:77",
-          "t": "The fire did not stop. With every breath Yeoni took, the words grew hotter. The iron bars glowed red. People on the tiers edged away."
+          "t": "Yeoni opened her mouth for air and snapped it shut again. A single breath had turned the bars red-hot, sending people scrambling up the steps."
         },
         {
           "id": "ep-09:78",
@@ -6587,7 +6587,7 @@
         },
         {
           "id": "ep-09:85",
-          "t": "Yeoni drew breath. The fire dwindled. A burned smell remained in their mouth. Yeongnyangi was hiding a paw behind his back."
+          "t": "At last the flames subsided. Yeoni’s mouth tasted of smoke. She caught Yeongnyangi slipping his left forepaw behind his back."
         },
         {
           "id": "ep-09:86",
@@ -6687,7 +6687,7 @@
         },
         {
           "id": "ep-09:110",
-          "t": "I told you, hearing it makes you an accomplice. What kind of accomplice abandons another accomplice?"
+          "t": "We’re accomplices, remember? If I ditch my accomplice and run, who am I supposed to team up with next time?"
         },
         {
           "id": "ep-09:111",
@@ -6799,7 +6799,7 @@
         },
         {
           "id": "ep-09:138",
-          "t": "The crow tucked the strand inside its robes. A black feather trembled there all by itself. There was no wind."
+          "t": "Halfway through tucking the golden tassel into his robes, the crow lifted his wing. In the still air of the courtroom, a single black feather trembled on its own."
         },
         {
           "id": "ep-09:139",
@@ -7099,11 +7099,11 @@
         },
         {
           "id": "ep-10:72",
-          "t": "Far too many family heirlooms are dying today."
+          "t": "How many of Grandma’s things have I wrecked today already?"
         },
         {
           "id": "ep-10:73",
-          "t": "Yeoni shouted ten more times. On the ninth, the rope broke. Captain Drum tapped his box. Boom, boom."
+          "t": "Yeoni shouted nine more times. On the tenth try, the rope finally snapped. Captain Drum gave her a double thump on his box."
         },
         {
           "id": "ep-10:74",
@@ -7111,7 +7111,7 @@
         },
         {
           "id": "ep-10:75",
-          "t": "Yeongnyangi stumbled slightly as he stood, when his left forepaw took his weight. He sat again with an unconcerned face."
+          "t": "The instant Yeongnyangi put his weight on his left forepaw, he sat right back down, looking for all the world as though he’d meant to stay seated a little longer."
         },
         {
           "id": "ep-10:76",
@@ -7151,7 +7151,7 @@
         },
         {
           "id": "ep-10:85",
-          "t": "Nothing came out. It was not a stamp. Moka's hands bore none."
+          "t": "Moka’s lips moved in silence. His paws tightened around the ladle. Neither bore a single stamp."
         },
         {
           "id": "ep-10:86",
@@ -7235,7 +7235,7 @@
         },
         {
           "id": "ep-10:106",
-          "t": "Yeoni looked at the ledger. The empty line glittered. It looked easy. Far too easy."
+          "t": "A blank line glittered. All she had to do was write her name. If it was that easy, why did her eyes keep going back to that line?"
         },
         {
           "id": "ep-10:107",
@@ -7315,7 +7315,7 @@
         },
         {
           "id": "ep-10:126",
-          "t": "Looking toward the Sundial Stage, Yeoni hummed. Sol to mi. The notes that had become evidence in the courtroom net. Strangely, it felt good."
+          "t": "Looking up at the Sundial Stage, Yeoni hummed. Sol down to mi. The very notes the crow himself had picked out in court."
         },
         {
           "id": "ep-10:127",
@@ -7351,7 +7351,7 @@
         },
         {
           "id": "ep-10:135",
-          "t": "Yeongnyangi. Their mouth unmistakably formed the name. Not a sound came."
+          "t": "Yeongnyangi. Her lips formed every syllable. He didn’t turn around."
         }
       ]
     },
@@ -7395,7 +7395,7 @@
         },
         {
           "id": "ep-11:9",
-          "t": "Yeoni pointed a hoof at Moka. He shook his head. Yeoni pointed again. He shook it harder."
+          "t": "Yeoni pointed one hoof at Moka. He shook his head. She pointed both hooves at him. He shook his head so hard his ears flapped."
         },
         {
           "id": "ep-11:10",
@@ -7547,7 +7547,7 @@
         },
         {
           "id": "ep-11:47",
-          "t": "People who had seen it approached the cart one by one. First three. Then ten. A line formed."
+          "t": "Yeoni reckoned they could feed three more people. She glanced up at the front of the cart. More than ten were already in line."
         },
         {
           "id": "ep-11:48",
@@ -7583,7 +7583,7 @@
         },
         {
           "id": "ep-11:56",
-          "t": "Yeoni handed out skewers along the line. Gestures instead of words. Hot, so blow. Tasty, give a thumbs-up. Finished sticks go here."
+          "t": "As she handed out skewers, Yeoni kept pursing her lips to show people how to blow on them. About to ask for a thumbs-up if they liked the food, she glanced down at her hooves and pointed to the bin for used sticks instead."
         },
         {
           "id": "ep-11:57",
@@ -7651,7 +7651,7 @@
         },
         {
           "id": "ep-11:73",
-          "t": "Yeoni drew. A stage. A small person onstage. Laughing people below. They erased the laughing faces and drew them again. This time, applauding faces."
+          "t": "She drew a stage, then a figure standing on it. Halfway through drawing laughing faces below, Yeoni rubbed them out and started over. This time she gave each face a pair of hands. Hands clapping."
         },
         {
           "id": "ep-11:74",
@@ -7691,7 +7691,7 @@
         },
         {
           "id": "ep-11:83",
-          "t": "The old woman. One of her three stamps had faded. She gave Yeoni a thumbs-up."
+          "t": "It was the old woman who’d given her the candy. One of the three stamps on her hand had faded. With that very hand she gave Yeoni a big thumbs-up."
         },
         {
           "id": "ep-11:84",
@@ -7699,7 +7699,7 @@
         },
         {
           "id": "ep-11:85",
-          "t": "Don't cry. If you cry, I'll... no, I won't cry."
+          "t": "Hey, don’t cry. If you cry, I’ll… Look, my eyes are always this watery."
         },
         {
           "id": "ep-11:86",
@@ -7835,7 +7835,7 @@
         },
         {
           "id": "ep-11:119",
-          "t": "The crow traced the crack with a wingtip. Wind slipped through. It smelled like the wind that had struck its face onstage long ago."
+          "t": "The crow traced the crack in his mask with a wingtip. A breeze slipped through, carrying the smell of the stage he’d once stood on long ago."
         },
         {
           "id": "ep-11:120",
@@ -8050,7 +8050,7 @@
         },
         {
           "id": "ep-12:44",
-          "t": "The rhythm tangled. On the final line, Moka's voice cracked with a squeak."
+          "t": "On the last “turn,” Moka missed the beat and his voice shot up in a squeak."
         },
         {
           "id": "ep-12:45",
@@ -8066,7 +8066,7 @@
         },
         {
           "id": "ep-12:48",
-          "t": "Moka stopped. His face went bright red. Then he laughed too. His cracked voice was simply too funny not to."
+          "t": "Moka clamped his mouth shut, red to the tips of his ears. Then, as if he couldn’t quite believe that squeak himself, he burst out laughing louder than anyone."
         },
         {
           "id": "ep-12:49",
@@ -8078,7 +8078,7 @@
         },
         {
           "id": "ep-12:51",
-          "t": "The square shouted along. Two spoons of soy! Laughing, offbeat, tapping lids."
+          "t": "“Two spoons of soy sauce!” the square shouted back. People kept drumming on their lids, laughing so hard they missed a beat here and there."
         },
         {
           "id": "ep-12:52",
@@ -8086,7 +8086,7 @@
         },
         {
           "id": "ep-12:53",
-          "t": "It was a song. A chaotic, tuneless song. A recipe followed by a hundred people, each a beat late."
+          "t": "With a hundred people each coming in late on their own cue, that was a whole bucket of soy sauce. Somehow the mangled recipe was beginning to sound like a song."
         },
         {
           "id": "ep-12:54",
@@ -8098,7 +8098,7 @@
         },
         {
           "id": "ep-12:56",
-          "t": "They're wrong. Why is no one angry?"
+          "t": "They got it so wrong… Why isn’t anyone angry?"
         },
         {
           "id": "ep-12:57",
@@ -8126,7 +8126,7 @@
         },
         {
           "id": "ep-12:knot-5",
-          "t": "Letters faded as soon as she wrote them. Yeoni drew one short stroke in a corner. The shortest, most precise blade."
+          "t": "Anything she wrote would only vanish again. Yeoni drew one short stroke in the corner of the board, as short and precise as she could make it. Just the way Yeongnyangi had taught her with the hanging rope."
         },
         {
           "id": "ep-12:knot-6",
@@ -8150,7 +8150,7 @@
         },
         {
           "id": "ep-12:61",
-          "t": "Mi was back where it belonged. Where sol should have sounded, her throat cracked like a deflating balloon. One high note was empty."
+          "t": "Mi came out fine. When she tried for sol, all she got was a puff of air. Yeoni cleared her throat and tried again. Only at that exact pitch did the sound give out."
         },
         {
           "id": "ep-12:62",
@@ -8206,7 +8206,7 @@
         },
         {
           "id": "ep-12:73",
-          "t": "Yeoni drew breath. They remembered how their words had become fire in court. Then, they had been angry. Not now."
+          "t": "Yeoni filled her lungs the way she had the day she’d melted the scissors in court. This time she didn’t feel like shouting at anyone."
         },
         {
           "id": "ep-12:74",
@@ -8280,7 +8280,7 @@
         },
         {
           "id": "ep-12:90",
-          "t": "The sun rose over the island's center. Roofs, alleys, and sea regained their colors. A wave crashed with a splash. A sound unheard for so long."
+          "t": "With the sun high over the heart of the island, color returned to the rooftops and alleys. Far off, a wave crashed. The very waves Moka had said had fallen silent."
         },
         {
           "id": "ep-12:91",
@@ -8392,7 +8392,7 @@
         },
         {
           "id": "ep-12:118",
-          "t": "We're accomplices. What kind of accomplice abandons another accomplice?"
+          "t": "We’re accomplices, remember? If you stay here, who do I team up with next time?"
         },
         {
           "id": "ep-12:119",
@@ -8468,7 +8468,7 @@
         },
         {
           "id": "ep-12:137",
-          "t": "A black tiger sat on the hill against the setting sun. The wind carried a gray feather from the square. She pinned it with a paw and tucked it into her cloak."
+          "t": "On the hill, the black tiger raised a paw and pinned down a gray feather blown up from the riverbank. The tiger tucked it into the cloak."
         },
         {
           "id": "ep-12:138",
@@ -8656,7 +8656,7 @@
         },
         {
           "id": "ep-12a:40",
-          "t": "Nothing received. A thousand refused claps. One refused deal. Red writing appeared beside them of its own accord."
+          "t": "The space for payments received was blank. The pig had turned down a thousand rounds of applause and a deal. Red letters bled through beside the empty space."
         },
         {
           "id": "ep-12a:41",
@@ -8736,7 +8736,7 @@
         },
         {
           "id": "ep-12a:60",
-          "t": "One name. Change held in safekeeping to collected, and it ends."
+          "t": "All I have to do is change “held in safekeeping” to “collected.”"
         },
         {
           "id": "ep-12a:61",
@@ -8744,7 +8744,7 @@
         },
         {
           "id": "ep-12a:62",
-          "t": "One stroke of a claw would transfer the child's name into the ledger. The tiger looked down at the scar that would remain on the wrist. Once handed over, a name was not easily returned."
+          "t": "One stroke of her claw would transfer the child’s name to the ledger. It would leave a scar on his wrist and make it hard to get his name back."
         },
         {
           "id": "ep-12a:63",
@@ -8760,7 +8760,7 @@
         },
         {
           "id": "ep-12a:66",
-          "t": "The child's drumming in the square still echoed in its ears. A beat that never faltered, played by someone who did not even know his own name."
+          "t": "The tiger could still hear the child drumming. He’d forgotten his own name, yet he knew exactly where to pause before the chorus."
         },
         {
           "id": "ep-12a:67",
@@ -8784,7 +8784,7 @@
         },
         {
           "id": "ep-12a:72",
-          "t": "The tiger shut its mouth, startled by its own words. It could not remember what it meant."
+          "t": "The tiger fell silent. She went over what she’d just said, but couldn’t for the life of her remember when or where it had happened."
         },
         {
           "id": "ep-12a:73",
@@ -8808,7 +8808,7 @@
         },
         {
           "id": "ep-12a:78",
-          "t": "Wind lifted one corner of the ledger. Inside the closed book, the two red characters still refused to go dark."
+          "t": "A sea breeze lifted a corner of the ledger. Through the closed pages, “Uncollected” still glowed red."
         },
         {
           "id": "ep-12a:79",
@@ -8916,7 +8916,7 @@
         },
         {
           "id": "ep-13:24",
-          "t": "That is Direct Wealth."
+          "t": "A steady return for the work you put in. That’s what we call Direct Wealth."
         },
         {
           "id": "ep-13:25",
@@ -8972,11 +8972,11 @@
         },
         {
           "id": "ep-13:38",
-          "t": "Yeongnyangi placed the bread on one side and the order slip tucked under the basket on the other. The scales stopped perfectly level."
+          "t": "An order slip was tucked under the basket. Yeongnyangi put six rolls on one pan of the scales and that single piece of paper on the other. The pans came level."
         },
         {
           "id": "ep-13:39",
-          "t": "The order slip weighs exactly the same as the bread. I know of no thief who carries an order slip with stolen goods."
+          "t": "See? One order slip weighs exactly as much as those six rolls. I have no record of a thief conscientious enough to carry the order slip, too."
         },
         {
           "id": "ep-13:40",
@@ -9764,7 +9764,7 @@
         },
         {
           "id": "ep-14:122",
-          "t": "The one who takes someone else's things is the thief. The one who takes them back isn't."
+          "t": "The rabbit’s the thief for taking it all. How does taking it back make us thieves?"
         },
         {
           "id": "ep-14:123",
@@ -10192,7 +10192,7 @@
         },
         {
           "id": "ep-15:8",
-          "t": "(Four minutes. On this island, that's a roll and a half.)"
+          "t": "(Four minutes won’t quite buy a roll and a half here. Look at me, already doing the math like a local.)"
         },
         {
           "id": "ep-15:9",
@@ -10276,7 +10276,7 @@
         },
         {
           "id": "ep-15:29",
-          "t": "(One minute. With the twelve I earned...)"
+          "t": "(If I gave up just one of the twelve minutes I earned, even now…)"
         },
         {
           "id": "ep-15:30",
@@ -10660,15 +10660,15 @@
         },
         {
           "id": "ep-16:12",
-          "t": "(If the trap measures time, I don't have enough. But this island's been strange from the beginning.)"
+          "t": "(Where am I supposed to find six minutes and fifty-one seconds? If all it does is count time, I’m stuck. Wait. On this island, when they measure things…)"
         },
         {
           "id": "ep-16:13",
-          "t": "(Six rolls and one order slip weighed the same. This island measures weight, not length.)"
+          "t": "(The scales at the market! That slip of paper weighed as much as six rolls, just like it said on the order. Could time have weight, too?)"
         },
         {
           "id": "ep-16:14",
-          "t": "Tiger. Does this trap measure time by how many hours it is? Or how much it weighs?"
+          "t": "Tiger, tell me something. Does this trap weigh time, too? Or just count the hours?"
         },
         {
           "id": "ep-16:15",
@@ -10684,7 +10684,7 @@
         },
         {
           "id": "ep-16:18",
-          "t": "Then I'll use this. Nothing borrowed, nothing given."
+          "t": "Then I don’t need to borrow from the rabbit. Leave out the time I was given at the start, too. Just weigh this."
         },
         {
           "id": "ep-16:19",
@@ -10800,7 +10800,7 @@
         },
         {
           "id": "ep-16:47",
-          "t": "(The factory. That child.)"
+          "t": "(What if that kid’s still at the machine? I have to get to the factory.)"
         },
         {
           "id": "ep-16:48",
@@ -10848,7 +10848,7 @@
         },
         {
           "id": "ep-16:59",
-          "t": "Yeoni looked down at their hoof. One small line of writing blinked. The last fragment of the twelve minutes they had wanted to frame."
+          "t": "A tiny “1 minute” blinked on her hoof. So this was all that was left of the first paycheck she’d planned to frame."
         },
         {
           "id": "ep-16:60",
@@ -11056,7 +11056,7 @@
         },
         {
           "id": "ep-17:8",
-          "t": "(That paw just now. Is it hurting again? If I ask, he'll just say no again.)"
+          "t": "(The left paw again. Should I ask if it hurts? …He’ll only say it doesn’t.)"
         },
         {
           "id": "ep-17:9",
@@ -11341,7 +11341,7 @@
         },
         {
           "id": "ep-17:78",
-          "t": "(Read it aloud, and it goes back. But that will use up my one book.)"
+          "t": "(If I read it aloud, I can give it back to that child. But then the one book I’m allowed to read…)"
         },
         {
           "id": "ep-17:79",
@@ -12080,7 +12080,7 @@
         },
         {
           "id": "ep-19:54",
-          "t": "The owner can't open it, nobody else can open it. Then who can open this book?!"
+          "t": "It tells the owner they’ve already read it, and it tells me I’m not the owner! So who’s supposed to open this book?"
         },
         {
           "id": "ep-19:55",
@@ -12283,7 +12283,7 @@
         },
         {
           "id": "ep-19:104",
-          "t": "Because you're the loudest. Beside a loud person, I don't get forgotten."
+          "t": "You’re the loudest one here, Mr. Otter. As long as you keep talking to me like that, I won’t be forgotten."
         },
         {
           "id": "ep-19:105",
@@ -12515,7 +12515,7 @@
         },
         {
           "id": "ep-20:46",
-          "t": "And Yeoni saw."
+          "t": "Only then did Yeoni notice the lining of the cloak."
         },
         {
           "id": "ep-20:47",
@@ -12539,7 +12539,7 @@
         },
         {
           "id": "ep-20:52",
-          "t": "Answer, and I will. Why are you keeping his name? You said handing it over to the ledger was the end of it."
+          "t": "Then tell me. If handing it over to the ledger was all it took, why did you sew that child’s name into your cloak?"
         },
         {
           "id": "ep-20:53",
@@ -12765,11 +12765,11 @@
         },
         {
           "id": "ep-20:108",
-          "t": "(The book, Captain Drum, the debt, the umbrella. It feels like they all run along one line.)"
+          "t": "(Why is the tiger carrying someone else’s book and Captain Drum’s name around with her? She keeps talking about debts. Could that umbrella be…)"
         },
         {
           "id": "ep-20:109",
-          "t": "(But I still can't see the thread.)"
+          "t": "(I’m so close to putting it all together. What am I missing?)"
         },
         {
           "id": "ep-20:110",
@@ -12977,7 +12977,7 @@
         },
         {
           "id": "ep-21:37",
-          "t": "(If I want to know who protects me, I can make something need protecting.)"
+          "t": "(If something happens and I need protecting, I’ll find out who’s protecting me.)"
         },
         {
           "id": "ep-21:38",
@@ -13401,7 +13401,7 @@
         },
         {
           "id": "ep-21a:12",
-          "t": "No, the otter couldn't. That tail had probably told everything this afternoon."
+          "t": "Wait. What good was the otter keeping his mouth shut? His tail had probably told her everything this afternoon."
         },
         {
           "id": "ep-21a:13",
@@ -13713,7 +13713,7 @@
         },
         {
           "id": "ep-22:14",
-          "t": "With you, it's always tomorrow. Always later, always when it's over."
+          "t": "Yesterday you said you’d tell me when it was over. Today it’s tomorrow again? When exactly is “later”?"
         },
         {
           "id": "ep-22:15",
@@ -13905,7 +13905,7 @@
         },
         {
           "id": "ep-22:62",
-          "t": "Direct Officer is. Stop dragging it out. The meat's burning."
+          "t": "Is what? Get on with it. The meat’s going to burn."
         },
         {
           "id": "ep-22:63",
@@ -13933,7 +13933,7 @@
         },
         {
           "id": "ep-22:69",
-          "t": "What else could it be?! Your breath is attached to the slot!"
+          "t": "What am I supposed to have misunderstood? Every time you breathe, that slot in my chart breathes with you!"
         },
         {
           "id": "ep-22:70",
@@ -13965,7 +13965,7 @@
         },
         {
           "id": "ep-22:77",
-          "t": "It's a star's name. A place in your chart that protects you, guides you, and makes you want to take responsibility."
+          "t": "Yes, it’s the name of a star. That place in your chart is for someone who protects you and reins you in when you go astray. Someone you want to look after in turn."
         },
         {
           "id": "ep-22:78",
@@ -14129,7 +14129,7 @@
         },
         {
           "id": "ep-22:118",
-          "t": "As those words were spoken, Yeongnyangi hid his left paw behind his back. Yeoni saw the movement. This time, they did not pretend otherwise."
+          "t": "Even after hearing that, the first thing Yeongnyangi did was hide his left paw behind his back. This time Yeoni had no intention of looking the other way."
         },
         {
           "id": "ep-22:119",
@@ -14300,7 +14300,7 @@
         },
         {
           "id": "ep-23:32",
-          "t": "Scorch marks spread from paw to shoulder. Red rust covered them. This was no wound from the last day or two."
+          "t": "Scorch marks ran all the way up his left foreleg to his shoulder. Red rust covered them. The fire she’d just lit couldn’t possibly have done all that."
         },
         {
           "id": "ep-23:33",
@@ -14360,7 +14360,7 @@
         },
         {
           "id": "ep-23:47",
-          "t": "Since then? All those days, everyone but me?"
+          "t": "The courtroom? That was ages ago. You’ve all known since then?"
         },
         {
           "id": "ep-23:48",
@@ -14416,7 +14416,7 @@
         },
         {
           "id": "ep-23:61",
-          "t": "That's why I didn't say it. Without your fire, you aren't you. A festival that can't sing. Skewers with no taste. You saw them, too."
+          "t": "Exactly. Put out your fire and you get what happened at that festival. Nobody could sing. The skewers had no taste. I don’t want to see you change like that."
         },
         {
           "id": "ep-23:62",
@@ -14672,7 +14672,7 @@
         },
         {
           "id": "ep-24:8",
-          "t": "What would I do inside? If I stay here, I'll see him as soon as he comes back."
+          "t": "What if Yeongnyangi comes back and can’t see me? If I stay here we’ll see each other right away."
         },
         {
           "id": "ep-24:9",
@@ -15303,11 +15303,11 @@
         },
         {
           "id": "ep-25:31",
-          "t": "He's alive. He's alive. He can talk, too."
+          "t": "…He’s talking. Yeongnyangi’s telling me to go back. You’re alive."
         },
         {
           "id": "ep-25:32",
-          "t": "Listen to me. This isn't to catch me. It's to catch you."
+          "t": "Listen to me. They strung me up here to catch you!"
         },
         {
           "id": "ep-25:33",
@@ -17948,7 +17948,7 @@
         },
         {
           "id": "ep-28a:66",
-          "t": "A strange answer. But Yeoni asked no more. It felt as though another question might break her."
+          "t": "Why here, of all places? Yeoni held her tongue. One more question and the woman looked ready to break."
         },
         {
           "id": "ep-28a:67",
@@ -18394,7 +18394,7 @@
         },
         {
           "id": "ep-28c:24",
-          "t": "At that moment, something overlapped in their mind. The same stop. The same rain. Their own hand tilting an umbrella. And someone whose face was erased."
+          "t": "For an instant she saw two identical hands, one over the other, tilting the umbrella toward the woman. It had rained like this at this very stop, and someone had stood beside her then, too."
         },
         {
           "id": "ep-28c:25",
@@ -18524,7 +18524,7 @@
         },
         {
           "id": "ep-28c:55",
-          "t": "Yeoni almost laughed. But they couldn't. They remembered the shoulders collapsing at the stop."
+          "t": "Yeoni almost laughed. She might have, if she hadn’t remembered those shaking shoulders through the bus window."
         },
         {
           "id": "ep-28c:56",
@@ -19816,7 +19816,7 @@
         },
         {
           "id": "ep-30:89",
-          "t": "“Good. Fire that knows confinement doesn't burn others. But remember: fire that is only confined burns from within.”"
+          "t": "“Good. You won’t burn anyone else that way. But child, if you keep that fire shut in, where will it burn? Inside you.”"
         },
         {
           "id": "ep-30:94",
@@ -20182,7 +20182,7 @@
         },
         {
           "id": "ep-31:46",
-          "t": "Moka was right. An ink-like thread streamed from the chest feather into the doorway. It pulsed as though alive."
+          "t": "A single inky thread ran from the feather embedded in his chest to the crack in the door. It pulsed in time with his heartbeat."
         },
         {
           "id": "ep-31:47",
@@ -20598,7 +20598,7 @@
         },
         {
           "id": "ep-32:36",
-          "t": "Museong's lips trembled. He tried to say something. But the feather in his chest moved first. The black threads jerked tight."
+          "t": "Museong parted his lips to speak. The feather in his chest moved first, and the black thread jerked tight around his throat."
         },
         {
           "id": "ep-32:37",
@@ -20606,7 +20606,7 @@
         },
         {
           "id": "ep-32:38",
-          "t": "A low, cold voice seeped from the feather. It wasn't the boy's voice."
+          "t": "A low, cold voice spoke from inside the feather. It sounded nothing like Museong."
         },
         {
           "id": "ep-32:39",
@@ -20978,7 +20978,7 @@
         },
         {
           "id": "ep-32a:19",
-          "t": "It was a mess. They sounded like four people singing four different songs. But the tail's rhythm never faltered. Tap, tap, tap. A pause, then tap."
+          "t": "All four seemed to be singing different songs, but Moka’s tail kept perfect time. Tap, tap, tap. A pause, then tap."
         },
         {
           "id": "ep-32a:20",
@@ -21470,7 +21470,7 @@
         },
         {
           "id": "ep-33:69",
-          "t": "“You are a giver. Giving is good. But Black Moon used that. It had your fortune collected from you. Giving emptied you; collection emptied you further.”"
+          "t": "“There’s something precious in the way you love to share. Black Moon knew it, and gave orders to collect even your luck. Take what little you had left after giving so much away, and the vessel would be empty.”"
         },
         {
           "id": "ep-33:70",
@@ -22754,7 +22754,7 @@
         },
         {
           "id": "ep-36:44",
-          "t": "No. It didn't come to block the road. It came to watch me. To see whether I go."
+          "t": "It came to watch whether I’d take that road home."
         },
         {
           "id": "ep-36:45",
@@ -23902,7 +23902,7 @@
         },
         {
           "id": "ep-38:40",
-          "t": "I thought you were keeping it safe, not hiding it. That's why I added the question mark. Because I don't know yet."
+          "t": "Maybe you’re just looking after it for a while. I wasn’t sure yet, so I put a question mark there."
         },
         {
           "id": "ep-38:41",
@@ -25206,7 +25206,7 @@
         },
         {
           "id": "ep-40:56",
-          "t": "The instant the name was spoken, a drum sounded far away. Boom. Boom. A clumsy, excited rhythm. From the sky toward the Island of Companions."
+          "t": "As she read Dodam’s name aloud, a drum sounded far away, from the direction of the Island of Expression. Boom, boom. The player kept getting excited and rushing the beat."
         },
         {
           "id": "ep-40:57",
@@ -25646,7 +25646,7 @@
         },
         {
           "id": "ep-41:59",
-          "t": "No. Justice is scales, not punishment. Balancing what has tipped. Exactly what you're doing now."
+          "t": "You see which way the scales tip and work to even them out. You’ve been doing that every day lately, Hanbi. Has all of that been punishment?"
         },
         {
           "id": "ep-41:60",
@@ -25666,7 +25666,7 @@
         },
         {
           "id": "ep-41:64",
-          "t": "Neo reached with his right hand. His fingertips passed through the cards. He quickly switched to his left and picked one. Yeoni saw that brief moment."
+          "t": "Neo reached out with his right hand, then hurriedly switched to his left to pick up a card. Just before he switched, Yeoni saw it clearly."
         },
         {
           "id": "ep-41:65",
@@ -25678,7 +25678,7 @@
         },
         {
           "id": "ep-41:67",
-          "t": "Strength. Not brute force, but the power to tame. Gentle hands overcoming something fierce."
+          "t": "Strength. Look at the woman’s hand. She barely touches the beast, and it draws its claws in all on its own."
         },
         {
           "id": "ep-41:68",
@@ -26002,7 +26002,7 @@
         },
         {
           "id": "ep-41a:44",
-          "t": "Because it was something she gave me. If you say it again, it feels as though she'll truly disappear."
+          "t": "Because it’s a name she gave me. If I hear you call me that now, Yeoni, I’m afraid she’ll really disappear."
         },
         {
           "id": "ep-41a:45",
@@ -27614,7 +27614,7 @@
         },
         {
           "id": "ep-44:79",
-          "t": "And you're Bharani, Yeoni. We saw it in the Vedic sky. The star that bears. A vessel contains. Bearing protects."
+          "t": "Remember Bharani, the star we found for you in the Vedic sky? To hold something inside you also means you can protect it if someone tries to take it away."
         },
         {
           "id": "ep-44:80",
@@ -29054,7 +29054,7 @@
         },
         {
           "id": "ep-48:6",
-          "t": "Yeoni crumpled the note in their hand. They couldn't remember him either."
+          "t": "Yeoni couldn’t remember him either. But at the sound of him saying he didn’t know her, the note crumpled in her hand."
         },
         {
           "id": "ep-48:7",
@@ -29630,7 +29630,7 @@
         },
         {
           "id": "ep-49:35",
-          "t": "That's right. You were always the one who holds things up."
+          "t": "Then that’s enough. I only held on because you held me up like that, too."
         },
         {
           "id": "ep-49:36",
@@ -29898,7 +29898,7 @@
         },
         {
           "id": "ep-49:97",
-          "t": "That's why someone must write it. A writer, not a devourer."
+          "t": "Someone had better write the first line. Before something else comes along to swallow it all."
         },
         {
           "id": "ep-49:98",
@@ -30095,11 +30095,11 @@
         },
         {
           "id": "ep-50:39",
-          "t": "I want to remember you too. I won’t say I’m fine. Let’s find words that don’t leave either behind."
+          "t": "I want to remember you, too. If I tell you I’m fine, you’ll get mad at me again, won’t you? So let’s find that one line together. One that won’t leave you or any of those people behind."
         },
         {
           "id": "ep-50:40",
-          "t": "…At last, you’re telling me what you want."
+          "t": "I’ve waited so long to hear you say that. That you want to remember, too."
         },
         {
           "id": "ep-50:41",
@@ -30127,7 +30127,7 @@
         },
         {
           "id": "ep-50:47",
-          "t": "Yeoni looked from the names on the paper leaves to Neo’s hand. His was a name that deserved to return too. Instead of choosing someone to leave behind, she searched for words that would include everyone."
+          "t": "Yeoni looked from the paper leaves where names had vanished to Neo’s hand. His name deserved to come back, too. Was there a way to call them all at once instead of writing them out one by one?"
         },
         {
           "id": "ep-50:leaf-1",
@@ -30169,7 +30169,7 @@
         },
         {
           "id": "ep-50:55",
-          "t": "A drum sounded far away. Small hands playing a clumsy rhythm. Yeoni knew it, a rhythm heard on the Island of Expression."
+          "t": "A drum sounded in the distance. There it was, that familiar beat from the Island of Expression, always a little fast when the drummer got excited."
         },
         {
           "id": "ep-50:56",
@@ -30305,7 +30305,7 @@
         },
         {
           "id": "ep-50:choice-rule",
-          "t": "The card you wrote does not command only a return. You may now choose where to make your life."
+          "t": "The rules you wrote don’t require you to return. You can choose which world to live in from now on."
         },
         {
           "id": "ep-50:choice-memory",
@@ -31344,7 +31344,7 @@
         },
         {
           "id": "ep-53:8",
-          "t": "Yeoni wrote a reply, deleted it, and wrote again. Matched. Photo attached. Two matching white socks."
+          "t": "Yeoni erased the comeback she’d started typing and wrote “Matched.” She attached a photo of two matching white socks as evidence."
         },
         {
           "id": "ep-53:9",
@@ -31536,7 +31536,7 @@
         },
         {
           "id": "ep-53:56",
-          "t": "Laughter rose from the guests. Yeoni straightened Byeongha's tie. He stood still like a tamed cat."
+          "t": "The guests burst out laughing. As Yeoni took hold of the knot in his tie, Byeongha stood perfectly still, as docile as a house cat."
         },
         {
           "id": "ep-53:57",
@@ -31552,7 +31552,7 @@
         },
         {
           "id": "ep-53:60",
-          "t": "Instead of answering, Yeoni straightened his crooked tie."
+          "t": "In answer, Yeoni straightened the knot she was still holding."
         },
         {
           "id": "ep-53:61",
@@ -31908,11 +31908,11 @@
         },
         {
           "id": "ep-51s:extra-35",
-          "t": "You already have work to do here, Yeoni. After rescue ends, recovery remains."
+          "t": "Good thing you decided to stay, Yeoni. We saved the island, but getting the festival going again will take plenty of hands."
         },
         {
           "id": "ep-51s:extra-36",
-          "t": "I can't do that alone. We'll do it together. Being the main character doesn't mean I plan to carry the whole world."
+          "t": "You’re all coming, right? Don’t go handing me every job in the world just because I’m the main character."
         },
         {
           "id": "ep-51s:extra-37",
@@ -32008,7 +32008,7 @@
         },
         {
           "id": "ep-52s:9",
-          "t": "Your heart seems to be running ahead, while the other person's pace is a little slower. Instead of pressing for reassurance, what if you leave room for a breath?"
+          "t": "You’d like an answer soon, wouldn’t you? It looks as though they might need a little more time to make up their mind. How would you feel about waiting a little longer?"
         },
         {
           "id": "ep-52s:10",
@@ -32068,7 +32068,7 @@
         },
         {
           "id": "ep-52s:21",
-          "t": "Not hiding. Sign my name at the end of the reply too. Park Byeongha."
+          "t": "I won’t hide it. Put my name at the end of the reply too. Park Byeongha. All three syllables."
         },
         {
           "id": "ep-52s:22",
@@ -32132,7 +32132,7 @@
         },
         {
           "id": "ep-52s:extra-37",
-          "t": "Don't justify bad food by comparing cooking to destiny."
+          "t": "Why blame destiny for the taste? You’re the one who cooked it."
         },
         {
           "id": "ep-52s:extra-38",
@@ -32351,11 +32351,11 @@
         },
         {
           "id": "ep-53s:16",
-          "t": "Yeoni. You chose this moment, too. You can cry or laugh. Just don't let go of my hand."
+          "t": "Yeoni, it’s still up to you. Cry if you want to, laugh if you want to. Just please don’t let go of my hand."
         },
         {
           "id": "ep-53s:17",
-          "t": "You're the one who mustn't let go. You turned back time alone once. From now on, we write it together."
+          "t": "You’re the one who’d better hold on. Last time you turned back time all by yourself. Now spend that time with me."
         },
         {
           "id": "ep-53s:18",
@@ -32367,7 +32367,7 @@
         },
         {
           "id": "ep-53s:20",
-          "t": "The me who was a flower pig, the me who was human, and the me of tomorrow all want to live with you. Let's not close our ending today."
+          "t": "I wanted to live with you when I was a flower pig and when I was human. I’ll still want that tomorrow. So let’s keep our story going after today."
         },
         {
           "id": "ep-53s:21",

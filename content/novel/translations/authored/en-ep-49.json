@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-49:1",
-      "source": "뿌리를 따라 한참을 내려갔다. 어둠이 끝나는 곳에 나무 한 그루가 서 있었다. 하늘 다섯 개를 다 합친 것보다 큰 나무였다.",
-      "sourceHash": "a1938fd798454fe762f4f9d428fad785d65cb7ab357bbb201ae3272731566359",
+      "source": "뿌리를 따라 한참을 내려가서야 어둠이 끝났다. 그 끝에 다섯 하늘을 한데 모아도 다 가리지 못할 만큼 커다란 나무 한 그루가 서 있었다.",
+      "sourceHash": "ea7b0e8995fce6e7744798c136fc96361e145cd5862baf66683b8461e3395497",
       "t": "They descended along the root for a long time. Where darkness ended stood one tree, larger than all five skies combined."
     },
     {
       "id": "ep-49:2",
-      "source": "가지마다 잎 대신 작은 종이가 매달려 있었다. 종이마다 여덟 칸이 그려져 있었다. 누군가의 생년월일시였다.",
-      "sourceHash": "e6a2b935e014a5129fe1f89d9a8e4fa450637f6e4d86d5dec491a1611d93a50f",
+      "source": "잎이 달릴 자리마다 작은 종이가 매달려 있었다. 한 장에 여덟 칸씩, 저마다 다른 사람의 생년월일시가 적혀 있었다.",
+      "sourceHash": "de4b8ebe26d59cf65ac232bf7396ed1691ad79bdef49e7318881d30f979ecdd9",
       "t": "Small papers hung from its branches instead of leaves. Each bore eight spaces: someone's birth year, month, day, and hour."
     },
     {
@@ -64,8 +64,8 @@
     },
     {
       "id": "ep-49:10",
-      "source": "그런데 바스락 소리 사이로 다른 소리가 섞여 있었다. 무언가를 갉아먹는 소리였다.",
-      "sourceHash": "f05261291508ead8e822bf887648d9cc283725b084aa50fb5436dc590849133f",
+      "source": "그 바스락거림 사이로 자꾸만 거슬리는 소리가 났다. 뭐가 나무를 갉고 있었다.",
+      "sourceHash": "163815a44f64b8f5f27b7e99c95549379d92a6eaee2c619f618f5ab35372c99c",
       "t": "But another sound mingled with the rustling. Something gnawing."
     },
     {
@@ -106,8 +106,8 @@
     },
     {
       "id": "ep-49:17",
-      "source": "서한비가 우산을 거꾸로 들었다. 우산 안에 비가 고였다가 넘쳐흘렀다. 물이 뿌리를 따라 스며들었다. 시든 잔뿌리가 하나씩 고개를 들었다.",
-      "sourceHash": "4c5e84fc0f6fba49ef7e9ea88893e2041555488edf815cb7de7b1e55fbfdbe83",
+      "source": "한비가 우산을 거꾸로 들자 그 안에 빗물이 차올랐다. 가장자리로 넘친 물이 뿌리를 적시고 지나갈 때마다 시든 잔뿌리가 하나씩 고개를 들었다.",
+      "sourceHash": "dae464b9bd7b22a2d6589be5b61d39952d903fbbf96c37291d41c3225e9f93b8",
       "t": "Seo Hanbi held the umbrella upside down. Rain gathered in it, then overflowed, soaking along the roots. Withered rootlets lifted one by one."
     },
     {
@@ -118,8 +118,8 @@
     },
     {
       "id": "ep-49:19",
-      "source": "안 돼요! 여긴 나무예요! 모카 씨 불 붙이면 세계가 장작 돼요!",
-      "sourceHash": "43efba707a62749052717e46175306d1cdad0abed7604ef216b1293370716b97",
+      "source": "안 돼요! 여기가 나무라는 걸 벌써 잊었어요? 불 잘못 붙이면 온 세상이 장작 된다고요!",
+      "sourceHash": "78cbfe070d95213237c80063bfba56d7d6f6eeaf41ef8f779e115f3541ad9412",
       "t": "No! This is a tree! Set it on fire and the world becomes firewood!"
     },
     {
@@ -130,20 +130,20 @@
     },
     {
       "id": "ep-49:21",
-      "source": "불 말고 따뜻하게. 우리 섬에서 했잖아. 해 뜰 때.",
-      "sourceHash": "c2e0c032ab04056b145659ab554df840f55bdf539f4dd7d36d025187444ae01d",
+      "source": "그럼 따뜻하게만 해 줘. 섬에서 해 뜰 때 모카 씨가 해 준 것처럼.",
+      "sourceHash": "aa96494fa2f5109208463c7a66ce2108dda0ecb0eabacdba2d0125170fefece1",
       "t": "Warmth, not fire. You did it on our island. When the sun rose."
     },
     {
       "id": "ep-49:22",
-      "source": "모카가 입을 다물었다. 그리고 두 손을 모아 줄기에 댔다. 불꽃이 아니라 온기가 퍼졌다. 줄기 겉의 서리가 녹았다. 잎 사이에서 잠든 새들이 깨어났다.",
-      "sourceHash": "6ee29a62261d52e3503f4c80c1cca618762c169b63007404f60b892da6d64bbc",
+      "source": "잠자코 두 손을 모은 모카가 손바닥을 줄기에 갖다 댔다. 불꽃 한 점 일지 않았는데도 나무껍질을 덮은 서리가 녹고 잎 사이에서 잠들었던 새들까지 깨어났다.",
+      "sourceHash": "50b841b99edabb1547774c7cdbe7a6a5d682a70212799c6051575a45c171d8b2",
       "t": "Moka closed his mouth, then pressed both paws to the trunk. Warmth spread instead of flame. Frost melted from the bark. Sleeping birds among the leaves woke."
     },
     {
       "id": "ep-49:23",
-      "source": "이렇게 하는 거구나. 태우지 않고 데우는 거.",
-      "sourceHash": "a2412b981e4d3ce57ca4e60d365f13b7e803584594ce9e87251d1a402a59d3d4",
+      "source": "어라. 이렇게 하면 안 태우고 데우기만 할 수도 있네.",
+      "sourceHash": "7062b45d0bed45e26d2edab6449f5741f92ef555497b8979772f83755cbfd47e",
       "t": "So that's how. Warming without burning."
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "id": "ep-49:31",
-      "source": "네오의 손이 떨렸다. 연이는 섬에서 그와 숨을 맞추던 날을 떠올렸다. 널 다치게 할 수 있다고 말하던 목소리도.",
-      "sourceHash": "fda0b38133a06167dca07c83bf69edd4c15aa347ea28f6ad440904ad07cd9b2c",
+      "source": "네오의 손이 떨리는 걸 보자 섬에서 함께 숨을 맞추던 날이 떠올랐다. 그날도 저 목소리로 그랬었다. 자기 힘이 연이를 다치게 할 수도 있다고.",
+      "sourceHash": "4387c3c63daef8294056b7ca1e35e65eb4aefb5f3fef5ae188aa0baa19a959ba",
       "t": "Neo's hand trembled. Yeoni remembered matching breaths with him on the island. His voice saying he could hurt them."
     },
     {
@@ -214,9 +214,9 @@
     },
     {
       "id": "ep-49:35",
-      "source": "그게 맞아. 넌 원래 받치는 쪽이야.",
-      "sourceHash": "f613129c34b47516530e4602fca5c2db7d27b835d2e2312f5136246e4618d1de",
-      "t": "That's right. You were always the one who holds things up."
+      "source": "그럼 됐어. 나도 네가 그렇게 받쳐 줘서 버텼잖아.",
+      "sourceHash": "850f86c0f69aa2e0f9e672cc16e6c4dc98adfdd86744dc88a4ddb894078e0548",
+      "t": "Then that’s enough. I only held on because you held me up like that, too."
     },
     {
       "id": "ep-49:36",
@@ -262,8 +262,8 @@
     },
     {
       "id": "ep-49:43",
-      "source": "연이는 윤달의 장갑 낀 손을 보았다. 윤달도 같은 생각을 한 얼굴이었다. 장갑 끝을 이로 물고 벗기려 하고 있었다.",
-      "sourceHash": "9fc94215015dc26a03ee05b632a8b31621990e0a1752bc41736bdc3ff590e824",
+      "source": "연이가 돌아봤을 땐 윤달이 벌써 장갑 끝을 이로 물고 있었다. 그도 제 손바닥을 생각했나 보다.",
+      "sourceHash": "5959783f20253d91252cb13378ed1268df18b87b90cdec1825d0ceaf921f166e",
       "t": "She looked at his gloved hand. He seemed to share her thought. He was already biting the glove's edge to pull it off."
     },
     {
@@ -286,8 +286,8 @@
     },
     {
       "id": "ep-49:47",
-      "source": "연이는 대답하지 못했다. 그 물음은 이상하게 오래 귀에 남았다. 생일이 없는 것. 아무도 불러 주지 않는 것.",
-      "sourceHash": "6bcb5d78f313c515c00a7cc00062b2e1a29faab4ea1240eae82c5d49b3cd4b2c",
+      "source": "생일이 없으면 누구 하나 이름 불러 주는 날도 없겠구나. 연이는 선뜻 대꾸가 나오지 않았다.",
+      "sourceHash": "a3d6fdf0578be96e89be114f92cc01b19dd5a7f237a0090e63c477cfb5d554d8",
       "t": "Yeoni couldn't answer. The question lingered strangely in their ears. Something without a birthday. Something no one called by name."
     },
     {
@@ -352,14 +352,14 @@
     },
     {
       "id": "ep-49:rule-1",
-      "source": "조건 있어요. 윤달 씨가 손 대는 동안 우리가 이름을 불러요, 흐려지면 바로 손 떼고요.",
-      "sourceHash": "af0ad962d0b813070af37f45882fc14dc8589db3bcaa948787c8e08456c1aa96",
+      "source": "조건이 있어요. 윤달 씨가 손을 대면 우린 옆에서 계속 이름을 부를게요. 조금이라도 흐려지면 바로 손 떼요.",
+      "sourceHash": "f6248786ba17559282e5cba83fb4c018dd144022e144756131e7430bf13a89d0",
       "t": "One condition. We call your name while you touch it. If you fade, let go immediately."
     },
     {
       "id": "ep-49:rule-2",
-      "source": "손님이 조건 다는 건 처음 보네요. 좋아요, 계약.",
-      "sourceHash": "4488eee53d92355b852ef6d9a75da6aa9655772a0f273e82838766ac0dd2c1d2",
+      "source": "이거 참, 손님이 먼저 조건을 거시는 건 처음인데. 좋아요. 계약하죠.",
+      "sourceHash": "d515b810dd4fec0406d7b526298f8a6323ce8d0d4d96bd71851b607b46de2efe",
       "t": "First time a customer sets the terms. Fine. A contract."
     },
     {
@@ -400,8 +400,8 @@
     },
     {
       "id": "ep-49:64",
-      "source": "모카가 말하다 멈췄다. 입술이 움직이는데 이름이 나오지 않았다. 모카 자신도 놀란 얼굴이었다.",
-      "sourceHash": "7a423c10da9d50ef85aa403b8121831f9acea3dbc8e487b6f7eac7b1e3444d30",
+      "source": "모카도 제 입에서 방금 무슨 말이 나왔는지 못 믿겠다는 얼굴이었다. 입술만 달싹거릴 뿐 끝내 이름이 나오지 않았다.",
+      "sourceHash": "2ff7fb0b5f3f4c5d56d4d0361d2459c08ec7224826158445a6ac5f8d375bc6bb",
       "t": "Moka stopped mid-sentence. His lips moved, but no name came out. He looked shocked at himself."
     },
     {
@@ -412,14 +412,14 @@
     },
     {
       "id": "ep-49:66",
-      "source": "연이가 소리쳤다. 약속한 대로였다. 이름이 공중에 걸렸고, 윤달의 윤곽이 그 소리에 아주 조금 선명해졌다.",
-      "sourceHash": "d71b3d889b0d7361a34ccc4325dd0ac5b7cb7e30e9c018542b00e01de8bc6c3e",
+      "source": "약속대로 연이가 가장 먼저 이름을 불렀다. 그 두 글자가 공중에서 채 흩어지기도 전에 윤달의 윤곽이 조금 또렷해졌다.",
+      "sourceHash": "cf6f567cb1223b297d1483964f0971b26d96ec90664d8604bc3086a2465e0bfd",
       "t": "She shouted, as promised. His name hung in the air, making his outline a little clearer."
     },
     {
       "id": "ep-49:67",
-      "source": "그거 가명이에요. 있어도 없는 달. 그래서 잘 안 붙어요.",
-      "sourceHash": "e7e44bc0b135ff18bc228b3667602f5495b469f1a80c5ebf2df7f29362d2ecdf",
+      "source": "하필 가명을 불러서 그래요. 있어도 없는 달이잖아요, 윤달이. 영 잘 붙질 않네요.",
+      "sourceHash": "4319eca4062c9c834ee9fc857b5dfe59309dcb79b62f79d13ab6b9d7008101ad",
       "t": "That's an alias. A month that exists and doesn't. It doesn't stick well."
     },
     {
@@ -448,20 +448,20 @@
     },
     {
       "id": "ep-49:72",
-      "source": "윤달. 아직 연이 어깨에서 손 치우라는 말 덜 했다. 돌아와라.",
-      "sourceHash": "660e95c177144a632aa3d5d018e446e02c798da1b75b28611fea2dcd559dcc4a",
+      "source": "윤달. 연이 어깨에 그 손 얹는 버릇, 내가 아직 잔소리 다 못 했다. 돌아와라.",
+      "sourceHash": "2910fc863bc2e0182f629571a5e81ce772344a2421ec555f2de5dff4081a06d6",
       "t": "Yundal. I'm not done telling you to take your hand off Yeoni's shoulder. Come back."
     },
     {
       "id": "ep-49:73",
-      "source": "아, 그 말 들으니까 돌아가고 싶네요. 질투받으러.",
-      "sourceHash": "7100ea93fa111e15a6c8be3554931067e8251d21b50c13396a79027ac7c38ebf",
+      "source": "아이고, 그 소리 들으니 돌아가야겠네요. 고양이님 질투도 마저 받아 드려야지.",
+      "sourceHash": "2c32fe5df9102a29715dcd1cd80540ab20e456febb47b38eae57c253f141d303",
       "t": "Ah, that makes me want to return. To be envied."
     },
     {
       "id": "ep-49:74",
-      "source": "마지막 한 가닥까지 빨려 들어갔다. 윤달의 손바닥 위에서 검은 원이 오므라들었다. 점점 작게, 작게. 마침내 점 하나가 되었다.",
-      "sourceHash": "f98dda53474a63daf243ddc8ea32e930120a58bc95831daaa3ba4461bded266e",
+      "source": "흑월의 마지막 한 가닥이 빨려 들어가자 윤달의 손바닥을 덮은 검은 원이 점점 오므라들어 마침내 점 하나가 됐다.",
+      "sourceHash": "dbdef8b23f998b015c6683ba7edf7facc63fba6c9bfaed20df9aceb997588cd6",
       "t": "The last strand was swallowed. The black circle on Yundal's palm contracted. Smaller, smaller. Finally, one dot."
     },
     {
@@ -490,8 +490,8 @@
     },
     {
       "id": "ep-49:75",
-      "source": "그리고 그 점마저 사라졌다. 남은 것은 평범한 손바닥이었다. 손금이 있고, 굳은살이 있고, 조금 떨리는 손.",
-      "sourceHash": "71a141eade6d990a16e88ccc8af72da11b830ec3e0f8100ecf2290a251521ff9",
+      "source": "그 점이 사라진 자리에 손금이 보였다. 굳은살도 보였다. 조금 떨릴 뿐 어디서나 볼 수 있는 평범한 손이었다.",
+      "sourceHash": "467ca285d986b48a6c21c924e5215bf848ceb292ae6aad9843df5251f64df019",
       "t": "Then even the dot vanished. What remained was an ordinary palm. Lines, calluses, a slight tremble."
     },
     {
@@ -508,8 +508,8 @@
     },
     {
       "id": "ep-49:79",
-      "source": "윤달이 손을 쥐었다 폈다. 몇 번이나. 쥐어지는 감각이 낯선 것처럼.",
-      "sourceHash": "83883e36db1b511a75369aa10afc664905df6c2c49897adcf7c5d113f10dbcbc",
+      "source": "윤달은 손 안 가득 뭐가 쥐어지는 감각이 낯선지 몇 번이고 주먹을 쥐었다 폈다.",
+      "sourceHash": "710d1ec4d8f208c4af5d7c89a7558760b8064c5a955ceff78a4239230487e755",
       "t": "Yundal clenched and opened his hand again and again, as though the feeling of closing it were new."
     },
     {
@@ -616,9 +616,9 @@
     },
     {
       "id": "ep-49:97",
-      "source": "그래서 누가 써야 한다. 먹는 놈 말고, 쓰는 사람이.",
-      "sourceHash": "2e89681d8d2616990d9a850da30a23726484acafb699783f6ab8b678180e6081",
-      "t": "That's why someone must write it. A writer, not a devourer."
+      "source": "누가 먼저 한 줄 써야겠군. 또 집어삼킬 놈이 나타나기 전에.",
+      "sourceHash": "57589e733cf3d63b12d9c8760461ccb3c4858c4b0c86e49a912602874b4fbc18",
+      "t": "Someone had better write the first line. Before something else comes along to swallow it all."
     },
     {
       "id": "ep-49:98",

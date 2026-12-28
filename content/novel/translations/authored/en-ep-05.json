@@ -10,9 +10,9 @@
   "beats": [
     {
       "id": "ep-05:1",
-      "source": "거울 회랑의 공기가 무겁게 가라앉았다. 심연에서 젖은 몸을 겨우 말린 참이었는데, 맞은편 거울 속 연이가 한 손을 들었다.",
-      "sourceHash": "d36112070960e092a40b6ff8bfa226c77a313777d0b9d4b918f61a1e676f24ec",
-      "t": "The air in the mirror corridor grew heavy. They'd barely dried off after the abyss when the mirror Yeoni raised a hand."
+      "source": "귀에 들어간 물을 털어 내고 겨우 숨을 돌렸을 때였다. 맞은편에서 거울 속 연이가 또 손을 들었다.",
+      "sourceHash": "a0b724a61579fbc18fec7afd7142d88bbaeae86d6a943191f353896980c27508",
+      "t": "Yeoni had just shaken the water out of her ears and caught her breath when the girl in the mirror raised her hand again."
     },
     {
       "id": "ep-05:sync-1",
@@ -22,8 +22,8 @@
     },
     {
       "id": "ep-05:sync-2",
-      "source": "책상 앞에 인간 연이가 앉아 있었다. 젖은 앞머리도 낡은 후드티도 그대로인데 눈만 비어 있었다.",
-      "sourceHash": "6d676d2e7258e75f438387fd0da0d0a4bc96ec02e9898a51d0c37339ff0f2996",
+      "source": "책상 앞에 제가 앉아 있었다. 젖은 앞머리 밑으로 휴대폰을 내려다보는 눈이 이상하리만큼 멍했다.",
+      "sourceHash": "97ba025d7c545873ec063620b43d61f9b28b671ac200a03fb05d98bfef862354",
       "t": "Human Yeoni sat at the desk. Damp bangs, old hoodie, everything the same except her empty eyes."
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "id": "ep-05:sync-6",
-      "source": "휴대폰 화면에 [귀환 승인] 버튼이 떠올랐다. 인간 연이의 검지가 화면 위로 올라가더니 버튼 쪽으로 미끄러졌다. 버튼까지는 아직 한 뼘쯤 남아 있었다.",
-      "sourceHash": "28d7d8fb116858d2d6186cf47ebb2faa1b995bbe8e152ac9092279752d0f3708",
+      "source": "휴대폰에 [귀환 승인] 버튼이 떴다. 책상 앞에 앉은 연이의 검지가 화면을 향해 내려가기 시작했다. 아직 한 뼘은 남아 있었다.",
+      "sourceHash": "b6c25864f49f315e7f01badd73436d47a105697bb1e8d807169666b20c0bcb4e",
       "t": "[Approve Return] appeared on the phone. Human Yeoni raised her index finger and slid it toward the button. A handspan still remained."
     },
     {
@@ -124,27 +124,27 @@
     },
     {
       "id": "ep-05:19",
-      "source": "「넌 맨날 참다가 엉뚱한 데서 뒤늦게 터지잖아.」",
-      "sourceHash": "641ee335e46692290b294a780fad9adc7d90a46894d7dbb2ed1f6611a0ea4543",
-      "t": "'You always hold it in, then explode too late at the wrong thing.'"
+      "source": "「너 또 그러려고 그러지. 나중에 엉뚱한 사람한테 화낼 때까지 꾹 참으려고.」",
+      "sourceHash": "4b64954777b7cb854ce3083d48d1d4cb96641af74081668498f4103f81fe3275",
+      "t": "“You’re about to do it again. Keep it all bottled up until you take it out on the wrong person.”"
     },
     {
       "id": "ep-05:20",
-      "source": "야. 첫 대사를 팩폭으로 여는 건 반칙이지.",
-      "sourceHash": "3ee00699eff489db8b3525efedaf72500165d105f881f25f2bd01bf0b45a87a8",
+      "source": "만나자마자 아픈 데부터 찌르시네.",
+      "sourceHash": "20d5010738af89ca9572da011970b7a7e382ea027244a81218b0dc71b9acef8a",
       "t": "Hey. Opening with a brutal truth is cheating."
     },
     {
       "id": "ep-05:21",
-      "source": "「싫으면 싫다고 그 자리에서 말하면 되는데. 꼭 괜찮은 척하다가 집에 가서 혼자 이불 차지.」",
-      "sourceHash": "3e001d3dda2ca99ab86eedc2f8a7cb4dcb7a4844508d27cb81a8340dd2f61cb8",
+      "source": "「아까 싫으면 싫다고 그 자리에서 말하지 그랬어. 집에 가서 이불이나 차겠지, 또.」",
+      "sourceHash": "d823c27bf115908b272e411756d875bc06d56149596dc8a8700b0d6201f4195c",
       "t": "'You could just say no when you mean no. Instead you act fine, then go home and kick your blanket alone.'"
     },
     {
       "id": "ep-05:23",
-      "source": "「그래서, 또 농담으로 덮으려고?」 연이는 입을 다물었다. 반박할 말이 목에 걸렸다.",
-      "sourceHash": "614523f2ec81530a2be6d9a14935b21e5d3d1cfe76ac9bb2fcc81d9437cd26cc",
-      "t": "“So you're going to cover it with another joke?” Yeoni shut their mouth. A reply stuck in their throat."
+      "source": "「왜, 뭐 좀 웃긴 거 생각나?」 연이는 입을 다물었다. 하필이면 정말 그러고 있었다.",
+      "sourceHash": "3532361eb0b9582c96acc8ceebbe14bc4a6691beded8cbcbc97cf05aa0dd112f",
+      "t": "“What, thinking up something funny to say?” Yeoni shut her mouth. That was exactly what she’d been doing."
     },
     {
       "id": "ep-05:24",
@@ -190,20 +190,20 @@
     },
     {
       "id": "ep-05:33",
-      "source": "하지만 화난 연이는 멈추지 않았다. 「넌 늘 늦어. 화내는 것도 늦고, 말하는 것도 늦고, 결정하는 것도 한 박자씩 늦어.」",
-      "sourceHash": "194a78b7bdaa6c6fb48b00ae43ee04ee64b3194609f489a0e9239398d9a590be",
-      "t": "But Angry Yeoni did not stop. “You're always late. Late getting angry, late speaking up, late making every decision.”"
+      "source": "「또 늦었네. 너 화낼 말 다 고르려면 한참 걸리잖아. 저 손이 기다려 줄까?」",
+      "sourceHash": "23a9bc30b72d4f8b80aec01130afa27cada726c0edb122a4e679a9f3dd59f78b",
+      "t": "“Too late again. It takes you forever to pick out the words when you’re angry. Do you think that hand’s going to wait?”"
     },
     {
       "id": "ep-05:34",
-      "source": "연이는 이를 악물었다. 틀린 말이 아니어서 더 아팠다.",
-      "sourceHash": "a86e5e5569ec586a6b25f0f5d4ce9d91d9ed0b5f39d90ca16e9716fb39bf2772",
-      "t": "She gritted her teeth. It hurt more because it wasn't wrong."
+      "source": "당장이라도 그 입 다물라고 소리치고 싶었다. 입만 벌리고 있는 사이에 또 늦었다.",
+      "sourceHash": "357c3a0c332a403fbd74f39a300ad0a20ce8bec6d5bada15a8167e9c2af3c1ba",
+      "t": "Yeoni wanted to scream at her to shut up. Before she could get a sound out, though…"
     },
     {
       "id": "ep-05:sync-11",
-      "source": "큰 거울 속에서 인간 연이의 손가락이 한 마디 앞으로 나갔다. 버튼까지 반 뼘.",
-      "sourceHash": "81a21ed69390749e70c1e5d067c2a23d827f8eed0fa2039f4d65a2fbd2ebe98b",
+      "source": "큰 거울 속 검지가 손가락 한 마디만큼 내려갔다. 이제 반 뼘이었다.",
+      "sourceHash": "deee1d5029873353dbed3d43e4acc239e6e9654c5dd8042805008639d8a610b2",
       "t": "In the great mirror, the human finger advanced one joint. Half a handspan remained."
     },
     {
@@ -238,9 +238,9 @@
     },
     {
       "id": "ep-05:45",
-      "source": "화난 연이의 표정이 굳었다. 발밑의 검은 조각이 녹아 사라지고, 붉은 빛이 가시를 접듯 부드러워졌다.",
-      "sourceHash": "79c72e6a92c3062fe380ba4a63f09bbc2e4e021a65c9abe01566904ec5599d97",
-      "t": "Angry Yeoni stiffened. The black shards at her feet melted away; the red light softened like folding thorns."
+      "source": "화난 연이가 팔짱을 풀었다. 발밑에 돋았던 검은 가시가 사르르 녹아내렸다.",
+      "sourceHash": "dbfe849371839cc9acaeb26d648386ea1bc554e88da7fed2de679f55bce8d632",
+      "t": "Angry Yeoni uncrossed her arms. The black thorns that had sprung up at her feet melted away."
     },
     {
       "id": "ep-05:46",
@@ -250,9 +250,9 @@
     },
     {
       "id": "ep-05:47",
-      "source": "응. 다음엔 이불 안 차게 그 자리에서 말할게.",
-      "sourceHash": "f47e662aa7819047f5291e84698f89a664432a0c87c6bb0f6669dadd015fd1a9",
-      "t": "Yeah. Next time I'll say it there and then, instead of kicking my blanket."
+      "source": "응. 나도 이불 말고 당사자한테 좀 해 보려고.",
+      "sourceHash": "aaf4375ef2460977f5298d2726cc24000d2757b5a9015fe83212dc6bc231d4f5",
+      "t": "Yeah. Thought I’d try telling the person who upset me this time, instead of my blanket."
     },
     {
       "id": "ep-05:48",
@@ -280,8 +280,8 @@
     },
     {
       "id": "ep-05:55",
-      "source": "다음 조각에서는 포기하는 얼굴의 연이가 바닥에 주저앉은 채 고개만 들었다. 눈빛이 텅 비어 있었다.",
-      "sourceHash": "dfcfbd6daefc52b304a76e0fb2bfd31efcd3df66f3ae2871e8b563cc007fd4e6",
+      "source": "다음 거울에서는 바닥에 주저앉은 애가 겨우 고개만 들었다. 연이는 무슨 말이 나올지 벌써 알 것 같았다.",
+      "sourceHash": "8289a5f9129afbacd13a8328b862ebfeaadbe4248adfbbf946c2e973b2e6c9a6",
       "t": "In the next shard, defeated Yeoni sat on the floor and barely lifted her head. Her eyes were empty."
     },
     {
@@ -292,14 +292,14 @@
     },
     {
       "id": "ep-05:57",
-      "source": "시작하기도 전에 지쳐 있는 마음. 기대하면 더 아플까 봐 미리 접어 두던 밤들.",
-      "sourceHash": "6bc921c0b9ad7282f024bc2cae5653c47fdcfba55e19983e108a5c968232125b",
-      "t": "Exhausted before even beginning. Nights spent folding her hopes away before they could hurt her."
+      "source": "기대해 놓고 떨어지면 속만 쓰리니까. 연이는 저 목소리를 꽤 자주 빌려 썼다.",
+      "sourceHash": "1a73061cc805a7e1f697d85e0cbeb0d2af6eaa5ee240f9034fbc8b496c0b338c",
+      "t": "What was the point of getting her hopes up just to feel awful when she got rejected? Yeoni had borrowed that voice often enough."
     },
     {
       "id": "ep-05:60",
-      "source": "포기하는 연이 주변으로 회색 조각들이 떠올랐다. 제출 버튼 앞에서 닫아 버린 지원서, 다 써 놓고 지운 메시지가 조각마다 비쳤다.",
-      "sourceHash": "8080e30ff89abebe07e769c102cfef54073bef8b1b81131d3b0b735668c6c91a",
+      "source": "주변에 떠오른 잿빛 조각마다 다 써 놓고 닫은 지원서며 한 글자씩 지워 버린 메시지가 보였다.",
+      "sourceHash": "28469f418796a59883628c6036696f968d654e5279f8b462a35f815e6f6c262c",
       "t": "Gray shards rose around defeated Yeoni. Each showed an application closed before submission, a message written and then erased."
     },
     {
@@ -334,8 +334,8 @@
     },
     {
       "id": "ep-05:76",
-      "source": "포기하는 연이는 한참을 말없이 바라보다가 고개를 끄덕였다. 회색빛이 은빛으로 바뀌었다. 작은 은색 조각이 연이 옆으로 날아와 붙었다.",
-      "sourceHash": "324c31c8c97c855362fc777dc5a71af38dd2ab5b6c16f9248c5fb751f7ef5141",
+      "source": "주저앉은 애가 한참 만에 고개를 끄덕였다. 회색이던 조각 하나가 은빛으로 밝아지더니 연이 곁으로 날아왔다.",
+      "sourceHash": "2da8827328edc081d7ac168ef094790575ed314f36a59669b905d578fd498b65",
       "t": "Defeated Yeoni watched silently for a long time, then nodded. Gray became silver. A small silver shard flew to Yeoni's side."
     },
     {
@@ -352,8 +352,8 @@
     },
     {
       "id": "ep-05:83",
-      "source": "그때 거울 속 연이가 박수를 쳤다. 짝. 짝. 짝. 느릿한 세 번이었다.",
-      "sourceHash": "2c4efae7fade1b826c7ba08daf9982e17cbf69dc979dc1ecdf6e4b6ea8adfdf2",
+      "source": "그걸 보고 거울 속 연이가 박수를 쳤다. 아주 느리게, 딱 세 번.",
+      "sourceHash": "6aaf1ed9bdc0d1ce26be6dee980ab262939f689acb1bdb8da6614a301842260d",
       "t": "Then the mirror Yeoni clapped. Once. Twice. Three slow claps."
     },
     {
@@ -616,9 +616,9 @@
     },
     {
       "id": "ep-05:140",
-      "source": "남은 것은 몇 조각뿐이었다. 화난 연이의 붉은 조각. 쉬어도 된다고 말하던 은색 조각. 그리고 방금 새로 태어난, 작은 푸른 조각.",
-      "sourceHash": "0e5bbdf2cedd09fb81d94c236ee0358a8fc273e28d2994f198b95991ba5d4fde",
-      "t": "Only a few shards remained. The angry self's red shard. The silver one that said resting was allowed. And a small blue shard, newly born."
+      "source": "붉은 조각 옆에 아까의 은빛 조각이 붙어 있었다. 연이가 내려다보는 사이 그 틈으로 푸른 조각 하나가 새로 비집고 들어왔다.",
+      "sourceHash": "29b8f4e55dc3b00476c7d436372abcf554a239d2a1a721d95eb7e82687849631",
+      "t": "The silver shard had settled beside the red one. As Yeoni looked down, a little blue shard squeezed into the gap between them."
     },
     {
       "id": "ep-05:141",
@@ -634,9 +634,9 @@
     },
     {
       "id": "ep-05:145",
-      "source": "감격에 겨워 앞발을 번쩍 치켜든 순간, 짧은 뒷다리가 균형을 놓치는 바람에 옆으로 폭 고꾸라졌다. 폼은 딱 세 문장, 딱 거기까지였다.",
-      "sourceHash": "8add7a82d622cf9658d2a91da491cf0af5ae3ba5c8aca56ad62b731a6f4764ae",
-      "t": "Overcome with delight, Yeoni threw up their hooves. Their short hind legs lost balance, and they toppled sideways. The cool pose had lasted exactly three sentences."
+      "source": "기세 좋게 앞발까지 번쩍 들었다가 그대로 옆으로 고꾸라졌다. 뒷발로 서기엔 아직 배가 좀 무거웠다.",
+      "sourceHash": "b06e1f77393cc59b82769be0de55124a11ed17cb036fc58f406e408dd8af15e4",
+      "t": "Yeoni flung her hooves up in triumph and promptly toppled sideways. Her belly was still a bit heavy for standing on her hind legs."
     },
     {
       "id": "ep-05:146",
@@ -688,8 +688,8 @@
     },
     {
       "id": "ep-05:sync-17",
-      "source": "대답이 떨어지자마자 손가락이 내려앉았다. 검지 끝이 버튼 테두리에 닿은 채 멈췄다. 한 번만 더 누르면 되는 거리였다.",
-      "sourceHash": "ce31b3d6eb1ba29d59e380a5c05f13eeccab2887370d7e4bed4bed198a4d0752",
+      "source": "검지 끝이 버튼 테두리에 닿았다. 저 손끝에 힘이 조금만 더 실려도 눌릴 판이었다.",
+      "sourceHash": "ba72dca24732f531897f1938a4a3705672e804b1b5dadeee8331dc612a485992",
       "t": "The instant she answered, the finger came down. Its tip stopped against the button's rim. Just one more push away."
     },
     {
@@ -766,8 +766,8 @@
     },
     {
       "id": "ep-05:174",
-      "source": "연이는 거울 속 자신을 오래 바라봤다. 거울 속 연이도 똑같이 마주 봤다. 하나는 인간, 하나는 꽃돼지. 얼굴은 딴판인데, 눈빛만은 처음보다 조금 닮아 있었다.",
-      "sourceHash": "ec8182ada1d132f5e182468efc80416c136ba13f7db2c7953c08dd6119efc7a7",
+      "source": "둘은 서로를 물끄러미 바라봤다. 생긴 건 저렇게 딴판인데 어떻게 거울을 보는 기분이 들지.",
+      "sourceHash": "fe0c02da308fcc91eac1183c183e7adc22f6313fd86b9ff842b18cc4fceaa126",
       "t": "Yeoni looked at the reflection for a long time. The reflection looked back in the same way. One human, one flower pig. Completely different faces, yet their eyes resembled each other a little more than before."
     },
     {
@@ -784,9 +784,9 @@
     },
     {
       "id": "ep-05:177",
-      "source": "그 대답에는 비웃음이 없었다. 둘의 얼굴에 같은 피로가 잠깐 스쳤다.",
-      "sourceHash": "6b13ed94de333893afdf628005ddc089a5a28b17d0a18c2772e2537c449a8f76",
-      "t": "There was no mockery in the answer. For a moment, the same weariness crossed both their faces."
+      "source": "지칠 대로 지친 제 목소리가 거울 안에서도 똑같이 들려왔다.",
+      "sourceHash": "b2cc509ca7dc016a466742b211afa50775dd6f4f7134fdbeed53f69efe5251fe",
+      "t": "From inside the mirror came her own voice, just as exhausted as she was."
     },
     {
       "id": "ep-05:164",

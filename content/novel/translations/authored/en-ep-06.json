@@ -250,15 +250,15 @@
     },
     {
       "id": "ep-06:76",
-      "source": "연이는 달려가려다 멈췄다. 조각을 묶는 사이에도 손가락은 내려갔다. 싸워서는 늦었다. 저 얼굴이 정말 자기라면, 자기만 아는 걸로 붙어야 했다.",
-      "sourceHash": "0640ac1c2a9677bed625d027bec66b202d9b0d35815ce730e7ef80bec90d6eed",
-      "t": "Yeoni started to run, then stopped. Even while she bound shards, the finger kept falling. Fighting was too slow. If that face really was hers, she had to challenge it with something only she knew."
+      "source": "연이는 달려가다 멈췄다. 덩굴로 조각을 하나 묶는 사이 저 손가락이 얼마나 내려오는지 이제 알았다. 어떻게든 저 애가 제 발로 멈춰 서게 해야 했다.",
+      "sourceHash": "08c7164b9cd4656c17e31d1f1ccf2db5607624f16dc0562509710a342ac11abb",
+      "t": "Yeoni broke into a run, then stopped. She knew now how far that finger could travel in the time it took to bind one shard with a vine. Somehow she had to get the girl to stop of her own accord."
     },
     {
       "id": "ep-06:77",
-      "source": "잠깐, 너 내 얼굴이고 내 기억도 다 있다며? 그럼 퀴즈 하나 풀어.",
-      "sourceHash": "a71729590af6bf58bd46966972cb2804af08b36d58e32664207008a7691d7ea2",
-      "t": "Wait. My face, all my memories, right? Then answer a quiz."
+      "source": "야, 잠깐만. 내 기억 다 갖고 있다고 그랬지? 그럼 나 하나만 물어보자.",
+      "sourceHash": "760f48f0435ace929796aa1f4ea549aa713cccd5ac0a7183279b02ac8b6dcedf",
+      "t": "Hey, wait. You said you’ve got all my memories, right? Then let me ask you something."
     },
     {
       "id": "ep-06:78",
@@ -268,8 +268,8 @@
     },
     {
       "id": "ep-06:79",
-      "source": "진짜 연이면 금방 풀잖아. 맞히면 나 비켜 줄게.",
-      "sourceHash": "7853144df832e398fcbd374a70e2c58f14566329d97921b4e0df4338638d2906",
+      "source": "네가 진짜 나면 이거 맞힐 거야. 맞히면 내가 비켜 줄게.",
+      "sourceHash": "e5d4d467b418766e485c448faef098229694dbaf61d4c66194cc13688354787b",
       "t": "The real Yeoni would answer in a second. Get it right, and I'll step aside."
     },
     {
@@ -298,15 +298,15 @@
     },
     {
       "id": "ep-06:84",
-      "source": "한 글자도 틀리지 않았다. 연이는 침을 삼켰다. 정말로 같은 기억이었다.",
-      "sourceHash": "2e08295eff3ca49892aca97631f6a5b0f4441c0e2c6afaded3048aba02a3bef2",
-      "t": "Not a word wrong. Yeoni swallowed. They really shared the same memories."
+      "source": "허위광고. 연이가 그 애한테 보낸 말까지 토씨 하나 안 틀렸다.",
+      "sourceHash": "80f07e511db09af958c0871148369f1830d25742f33446e3011e21bc6e4cbc3c",
+      "t": "False advertising. She’d even got the words Yeoni had sent her friend exactly right."
     },
     {
       "id": "ep-06:85",
-      "source": "맞아. 그럼 왜 하나 줬게?",
-      "sourceHash": "7e87d9b30d9036b8c212939ffc15d1184c996da6d13dc0e6d1cec1591b3f9472",
-      "t": "Right. Then why did I give it one?"
+      "source": "정답. 그럼 하나만 더. 왜 하필 별이 하나게?",
+      "sourceHash": "61b6ca8165e27e0187b951fca391058e6467ccaf34ce53a44fe820ec40494d3b",
+      "t": "Right. One more question, then. Why exactly one star?"
     },
     {
       "id": "ep-06:86",
@@ -316,33 +316,33 @@
     },
     {
       "id": "ep-06:87",
-      "source": "땡. 허위광고면 두 개는 줬어.",
-      "sourceHash": "4dc48d0d85bb393e65cc2c36399edbe4902e7c6046e6192c509e2bb38d45f1dd",
-      "t": "Wrong. False advertising would've got two."
+      "source": "땡. 허위광고로만 깎았으면 두 개는 줬지. 맛은 있었거든.",
+      "sourceHash": "92d9827300ec3db481769852f0f9c6b42693a9a0297794338e5ebf35ed9dfe41",
+      "t": "Wrong. It tasted good. False advertising alone would’ve got it two."
     },
     {
       "id": "ep-06:88",
-      "source": "거울 속 연이의 입이 열렸다가 닫혔다. 기억을 아무리 뒤져도 그 칸만 비어 있는 얼굴이었다.",
-      "sourceHash": "5115b8d475ed4e78939e2a6cacbbbaa3a5fbbc1f43ee281dfebc4d5a6b7031e6",
-      "t": "The reflection opened her mouth, then closed it. However she searched her memories, that one space seemed empty."
+      "source": "당장 뭐라고 할 것처럼 벌어졌던 입이 도로 닫혔다.",
+      "sourceHash": "b565fa8270dd522e5fb67a9bac5978783270e049cb4b265ebdf44fcb20106f52",
+      "t": "The reflection opened her mouth as if she had an answer ready, then closed it again."
     },
     {
       "id": "ep-06:89",
-      "source": "연이는 그 빈칸을 알았다. 그날 참치마요라고 적힌 포장지 사진을 찍어 답이 뜸해진 대화방에 보냈다. 웃기면 답이 올 것 같았다.",
-      "sourceHash": "d22c7b8ef280a5a9e7cdd8fa8946e36c06449d3de257a4697abd479f9239a5ef",
-      "t": "Yeoni knew that space. That day she'd photographed the tuna-mayo wrapper and sent it to a chat where replies had grown rare. If she was funny, maybe someone would answer."
+      "source": "사진을 보내기 전에 연이는 제육이 더 잘 보이게 김을 조금 걷어 냈다. 그 애가 웃었으면 해서. 기왕이면 답장으로 웃어 줬으면 해서.",
+      "sourceHash": "5633987a7532c474febeb49ea2af87e095b895aa4760d8665845914049b6a1da",
+      "t": "Before sending the photo, Yeoni had peeled the seaweed back a little to show off the spicy pork. She’d wanted to make her friend laugh. Preferably in a reply."
     },
     {
       "id": "ep-06:90",
-      "source": "그날 밤 사진 옆의 숫자 1은 끝내 지워지지 않았다. 별 하나는 삼각김밥이 아니라 그 밤의 1한테 준 점수였다.",
-      "sourceHash": "1f5724d014e2880229746a35b6ed54a8a074ccddceb206b146ae9aff89953a1f",
-      "t": "That night, the unread 1 beside the photo never disappeared. The one-star rating had been for that 1, not the rice triangle."
+      "source": "집에 갈 때까지 사진 옆에 붙어 있던 1. 양말을 한 짝만 벗고 그걸 보다가 딱 그만큼 별을 줬다. 별 하나.",
+      "sourceHash": "7e6eae083db5408a84ac2a7a9db50889020b00c621254aa81aad87b5770c84ac",
+      "t": "Even as she pulled off her socks that night, she’d been checking the little unread “1” beside the picture. That one star was for the number that wouldn’t go away all day."
     },
     {
       "id": "ep-06:98",
-      "source": "너는 내 기억은 다 알아. 근데 내가 왜 그렇게 점수를 매겼는지는 몰라.",
-      "sourceHash": "b25f566b393fae16df4d42d62020f5e0cce67303cec4d1d3961e62bcd2059b34",
-      "t": "You know all my memories. But you don't know why I gave that rating."
+      "source": "내가 뭐라고 썼는진 아는데 그거 쓰면서 무슨 생각 했는진 모르네.",
+      "sourceHash": "1746ea54f6f64d9cf14793beb2b7b400c4abd1d35f6623b7323647a501867c99",
+      "t": "You know what I wrote. You don’t know what I was thinking when I wrote it."
     },
     {
       "id": "ep-06:99",
@@ -352,9 +352,9 @@
     },
     {
       "id": "ep-06:100",
-      "source": "나한테는 그게 제일 중요해. 서운했는데 웃기는 척한 거니까.",
-      "sourceHash": "cbd1903f661dc9eb9c51f4d4fe57d88f2d8667bd3f7b97e736d75fbab797ad34",
-      "t": "To me, it matters most. I was hurt, but pretended to be funny."
+      "source": "그게 제일 중요하지. 나 걔한테 서운하단 말 한마디를 못 해서 김밥 사진을 보냈는데.",
+      "sourceHash": "eaf31f6b7cdbdcabab869e2c1a5abca73477d6b1284e46481530a11b3227614d",
+      "t": "It matters more than anything. I couldn’t bring myself to tell her I was hurt, so I sent her a picture of a rice triangle."
     },
     {
       "id": "ep-06:101",
@@ -364,15 +364,15 @@
     },
     {
       "id": "ep-06:102",
-      "source": "넌 내 기억이지, 그때 아팠던 나는 아니야.",
-      "sourceHash": "c27733a002ff162ed1a41e7324f82c00ca7ee98e3401fb08aa05f638bf5ced46",
-      "t": "You're my memory. You're not the me who hurt then."
+      "source": "네 말대로 다 기억하고 있으면, 그때 서운했던 나는 어디 갔어?",
+      "sourceHash": "62bcc412364622252692303428cf8c4f8fb9679c18f8dc77bf6e4f778ebfa3f3",
+      "t": "If you remember everything like you say you do, where’s the part of me that felt hurt?"
     },
     {
       "id": "ep-06:103",
-      "source": "연이가 앞발을 들어 올리자 큰 거울 속 인간 연이의 손도 같이 들렸다. 앞발을 내리자 손가락이 화면 위에서 따라 내려왔다. 동기화가 이쪽으로 넘어오고 있었다.",
-      "sourceHash": "8f62679f40fee586d481453104359c51c61fa1170cf97f229b7ae0ea5d4023c9",
-      "t": "Yeoni lifted her hoof, and human Yeoni lifted her hand. She lowered it; the finger followed over the screen. Synchronization was passing to this side."
+      "source": "앞발을 들자 거울 너머 검지가 따라 올라갔다. 조금 내려 보니 그쪽도 내려왔다. 연이는 얼른 앞발을 다시 들었다.",
+      "sourceHash": "0930958d9e04377e04cf1e79870484da39b9b06ecfbe34ce4506d45325834c31",
+      "t": "Yeoni raised her hoof. The finger beyond the mirror rose with it. She lowered it a fraction. So did the finger. She hurriedly raised her hoof again."
     },
     {
       "id": "ep-06:104",
@@ -382,15 +382,15 @@
     },
     {
       "id": "ep-06:105",
-      "source": "화난 목소리 끝이 조금 갈라져 있었다. 연이는 그 목소리를 놓치지 않고 한 걸음 나아갔다.",
-      "sourceHash": "4444bde1597c476e38e949f55f3d10791cd8a423ac74a4e707de6677dc9c08fb",
-      "t": "The angry voice cracked a little at the end. Yeoni caught that note and stepped forward."
+      "source": "끝이 갈라지는 목소리였다. 연이는 저렇게 목이 잠긴 다음엔 무슨 일이 벌어지는지도 알았다.",
+      "sourceHash": "9c33271442ed58d9bcc3f10043e19a27be24b817d72c8cef368907ed62e093b7",
+      "t": "The voice cracked at the end. Yeoni knew what came next when her throat got that tight."
     },
     {
       "id": "ep-06:106",
-      "source": "너는 내가 버리려고 했던 나야. 서운하다는 말 대신 사진을 보낸 나.",
-      "sourceHash": "e06364bc2bcf3ba4e4df28a636eb0925810d2885c7aa76a18e90f69f301af3b9",
-      "t": "You're the me I tried to throw away. The me who sent a photo instead of saying she felt hurt."
+      "source": "너도 나지. 맨날 그런 식으로 얼버무리는 게 싫어서, 내가 떼어 놓고 오려던 나.",
+      "sourceHash": "037c917ad0ea29809672f81e2bb4e25ae3ba9d6832d1c6f3c0c0d45c3fdc50ba",
+      "t": "You’re me, too. The part I tried to leave behind because I hated how I always dodged the question like that."
     },
     {
       "id": "ep-06:91",
@@ -412,9 +412,9 @@
     },
     {
       "id": "ep-06:92",
-      "source": "솔직히 달콤한 제안이었다. 그 숫자 1을 다시 보지 않아도 된다면. 연이의 앞발이 [겁재 삭제] 쪽으로 반 뼘 움직였다가 멈췄다.",
-      "sourceHash": "b327fb5f999ab18b20454ef93ef0cb16b168b774ef804d662f1f95b53ea461ad",
-      "t": "It was honestly tempting. Never seeing that 1 again. Yeoni moved half a handspan toward [Delete Rob Wealth], then stopped."
+      "source": "그 애가 답을 안 해도 아무렇지 않을 수 있다면. 정신을 차려 보니 [겁재 삭제] 바로 앞에 제 발이 가 있었다.",
+      "sourceHash": "94d122d850ec8cb2d030691b742a8a5a0a76daa90cd0dc46e8ef7c317c372331",
+      "t": "What if she could be fine even if her friend never replied? By the time she caught herself, her hoof was right in front of [Delete Rob Wealth]."
     },
     {
       "id": "ep-06:113",
@@ -430,9 +430,9 @@
     },
     {
       "id": "ep-06:117",
-      "source": "그날을 지우면 내가 서운했던 것도 없던 일이 되잖아.",
-      "sourceHash": "1d56fa469fd15f86acb44b48dcb617fdac8e98f471aad18fb25c0c7fe4027293",
-      "t": "Erase that day, and it's like I never felt hurt at all."
+      "source": "내가 서운했다는 걸 나까지 잊어버리면 걔한테 누가 말해 줘.",
+      "sourceHash": "29ba85ac047a0f5631cf8c98f80c6f7365971e2ff5483745a60ba2759e2726ff",
+      "t": "If even I forget I was hurt, who’s going to tell her?"
     },
     {
       "id": "ep-06:93",
@@ -460,9 +460,9 @@
     },
     {
       "id": "ep-06:97",
-      "source": "새 말풍선 옆에 숫자 1이 떴다. 기다려도 지워지지 않았다. 연이는 그 1을 한참 보다가 고개를 돌렸다.",
-      "sourceHash": "fe26bdeee029d4af247d721e5c22f55fcbdf2beb2568cd19f3678e4fa2213394",
-      "t": "A 1 appeared beside the new bubble. It remained, however long she waited. Yeoni watched it for a while, then turned away."
+      "source": "새 말풍선 옆에도 1이 붙었다. 이번엔 그게 지워지는 걸 기다리지 않고 먼저 돌아섰다.",
+      "sourceHash": "634a4531c49baa8e74c20322012220e95665d51cbc383fcd041eeeb647be078b",
+      "t": "A “1” appeared beside the new message, too. This time Yeoni didn’t stay to watch it disappear."
     },
     {
       "id": "ep-06:118",
@@ -472,9 +472,9 @@
     },
     {
       "id": "ep-06:119",
-      "source": "연이는 다가갔다. 솔직히 무서웠다. 날개는 여전히 날카로웠다. 그래도 멈추지 않았다.",
-      "sourceHash": "8b1827d4ab3f32cce224922e3632d8b3afc84f758315c3fe90158765e1206e0b",
-      "t": "Yeoni approached. She was frightened, honestly. The wings were still sharp. She didn't stop."
+      "source": "펼친 날개가 코앞에 닿을 만큼 다가갔다. 깃털 끝이 칼날이라 고개를 옆으로 조금 비켜야 했다.",
+      "sourceHash": "0c89e01c29054848cbcbfa5ed5f81d54dff84830942eb8bcff948b3d6fee3a9b",
+      "t": "She came so close the outstretched wings nearly brushed her nose. She had to tilt her head to avoid the blades at the tips of the feathers."
     },
     {
       "id": "ep-06:120",
@@ -484,9 +484,9 @@
     },
     {
       "id": "ep-06:121",
-      "source": "인간의 얼굴과 꽃돼지의 얼굴이 마주 보았다.",
-      "sourceHash": "b68226e35dd7b520c591672313e107d3b5a15669a307fc72f96cf935763fa761",
-      "t": "Human face and flower-pig face looked at one another."
+      "source": "내려다보던 사람이 허리를 숙였다. 이제 눈높이가 맞았다.",
+      "sourceHash": "b06951517ddccf0245039c4485f346ebe0aaedf04dae12b9c440bcbe2b55633d",
+      "t": "The girl looking down at her bent at the waist. Now they were eye to eye."
     },
     {
       "id": "ep-06:122",
@@ -508,9 +508,9 @@
     },
     {
       "id": "ep-06:127",
-      "source": "그런 내가 나와도 이제는 모른 척하지 않을 거야.",
-      "sourceHash": "63f66b7179e2ac5d9a7f948196fe3a194ef8ec78e9c0495e1cdac049dcc14ed9",
-      "t": "When that version of me comes out, I won't pretend not to know her anymore."
+      "source": "또 그러면 또 말하면 돼. 이번엔 내가 먼저 알아볼게.",
+      "sourceHash": "c36c4abd32ca8b07c522f015537ec89ed30dea2afdecc6f094b3b488b305154b",
+      "t": "Then I’ll say it again. This time I’ll recognize you first."
     },
     {
       "id": "ep-06:128",
@@ -556,9 +556,9 @@
     },
     {
       "id": "ep-06:135",
-      "source": "거울 속 연이가 아주 작게 웃었다. 비웃음은 없었다. 조금 얄밉고 조금 안심한, 연이 같은 웃음이었다.",
-      "sourceHash": "c8dbb536c029ca36d59030a90d84064c992d7aeb048ee21d238f89a18a843d0c",
-      "t": "The reflection smiled faintly. No mockery. A little annoying, a little relieved. A smile like Yeoni's."
+      "source": "거울 속 연이가 피식 웃었다. 남한테 웃어 줄 때 말고 혼자 진짜 웃긴 걸 봤을 때 나는 소리였다.",
+      "sourceHash": "c60bd2f93ab2809eab7f572a5a482d434c7c276fec9651e149bdbd2a35f81318",
+      "t": "The reflection let out a little snort of laughter. The sound Yeoni made when she saw something genuinely funny on her own, with no one to smile for."
     },
     {
       "id": "ep-06:136",
@@ -568,9 +568,9 @@
     },
     {
       "id": "ep-06:137",
-      "source": "검은 날개가 산산이 흩어졌다. 쨍그랑! 하지만 아프지 않았다. 오래된 껍질이 벗겨지는 소리 같았다.",
-      "sourceHash": "2603a19a1e17f42235b06d02790b1a7cc4291bcdd7613bf99189e0654ae15479",
-      "t": "The black wings shattered. Crash! But it didn't hurt. It sounded like an old shell coming off."
+      "source": "맞잡은 손 바로 옆에서 검은 날개가 산산이 깨졌다. 연이는 눈을 질끈 감았다. 한참 기다려도 아픈 데가 없었다.",
+      "sourceHash": "ead02185184339f89c8486dcb209501b1f0aa19927090d343bba780d7767d517",
+      "t": "Right beside their clasped hands, the black wings shattered. Yeoni squeezed her eyes shut. She waited a long time. Nothing hurt."
     },
     {
       "id": "ep-06:138",
@@ -586,9 +586,9 @@
     },
     {
       "id": "ep-06:140",
-      "source": "전부 낯설고 불편했지만 전부 자신이었다. 연이는 밀어내지 않고 그냥 숨을 들이쉬었다. 깊은 물처럼. 그리고 작게 내쉬었다. 꽃잎이 흔들렸다.",
-      "sourceHash": "e207a647bd6ca661be43e3e0f8c5ffe73fec465cf995f99cf8464280bb7e1cd2",
-      "t": "They were strange and uncomfortable, yet all belonged to Yeoni. Instead of pushing them away, Yeoni simply breathed in. Like deep water. Then breathed out softly. The petals stirred."
+      "source": "아, 민망해. 지금이라도 전송 취소하고 싶어. 연이는 그 생각까지 끝까지 다 하고 나서야 길게 숨을 내쉬었다.",
+      "sourceHash": "787a7c576a9e4ba8cb754411d525565bae165e7ccb25a866f96ae2a98dcd405c",
+      "t": "Oh, this is embarrassing. Can I still unsend it? Only after letting herself finish the thought did Yeoni breathe out in one long sigh."
     },
     {
       "id": "ep-06:141",
@@ -676,9 +676,9 @@
     },
     {
       "id": "ep-06:164",
-      "source": "乙亥. 두 글자가 연이 앞에 떠올랐다. 작은 새싹이 깊은 물 위에 뿌리내린 모양이었다. 이제는 낯설지 않았고, 마음 한가운데에 딱 맞는 이름 같았다.",
-      "sourceHash": "9e2508a0e06235a196b2a238d82033496009ebcec3dc37d0fdeaf09307c3906d",
-      "t": "乙亥. Two characters floated before her, a small shoot rooted above deep water. No longer strange. A name that fit right into the center of her heart."
+      "source": "깊은 물에 새싹 하나가 뿌리를 내리고 있었다. 처음엔 읽을 줄도 모르던 乙亥 두 글자를 이제는 멀리서도 알아볼 수 있을 것 같았다.",
+      "sourceHash": "69403d98e86528dbbede7ded01cb772eec9801bc5add53fdfd1dbf7b6474d8c9",
+      "t": "A tiny shoot had taken root in deep water. Once she couldn’t even read the two characters 乙亥. Now she thought she’d know them from a mile away."
     },
     {
       "id": "ep-06:165",
@@ -736,8 +736,8 @@
     },
     {
       "id": "ep-06:178",
-      "source": "그때 멀리서 소리가 들렸다. 둥. 둥. 둥. 처음엔 심장 소리 같더니 곧 리듬이 되었다. 박자, 음악, 사람들의 함성.",
-      "sourceHash": "35b06c3763d798f205f16941b9d48eb0d0e90768a27c34698472472b87832e3c",
+      "source": "멀리서 둥둥 울리는 소리가 났다. 제 심장인 줄 알고 가슴을 짚었다가 그 위로 노랫소리와 함성이 얹히는 걸 들었다.",
+      "sourceHash": "18697daba27f9d5c62945e5be52b0ec8b8cd78e4db7744f6a6984649f27fcdf5",
       "t": "Then a sound came from far away. Boom. Boom. Boom. At first like a heartbeat, then a rhythm. A beat, music, cheering crowds."
     },
     {
@@ -850,9 +850,9 @@
     },
     {
       "id": "ep-06:203",
-      "source": "연이는 식상의 섬을 바라봤다. 아직 무서웠지만 방금 전보다 덜 흔들렸다.",
-      "sourceHash": "fefc283c599e05e4e112518defd22a51926646635e6f765b2d70adef3cc57df3",
-      "t": "Yeoni looked at the Island of Expression. Still afraid, but less unsteady than before."
+      "source": "연이는 식상의 섬을 바라봤다. 무대 위에 떨어진 검은 깃털이 자꾸 눈에 걸렸다.",
+      "sourceHash": "aab48bf0a4cdee81cdf045d0e87a0a437983d3e169ae11f28ba3ffe4e15b82c9",
+      "t": "Yeoni gazed at the Island of Expression. Her eyes kept going back to the black feather that had fallen on the stage."
     },
     {
       "id": "ep-06:204",

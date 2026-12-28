@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-22:1",
-      "source": "연이는 창틀을 넘어 지붕으로 기어 올라갔다. 기와가 미끄러웠다. 돼지 앞발로 붙잡기엔 너무 둥근 지붕이었다. 삔 왼 뒷발이 기와를 디딜 때마다 시큰거렸다.",
-      "sourceHash": "ee5091457f6bc82006195f4566304a96356e4a90a60e54527ca7b0871d5ff005",
+      "source": "창틀은 어찌어찌 넘었다. 그 위가 문제였다. 지붕은 돼지 앞발로 매달리기엔 너무 둥글고, 미끄러운 기와를 디딜 때마다 삔 왼 뒷발이 시큰거렸다.",
+      "sourceHash": "b9f1ede32a6f1d62cb2272f90d96dd79258f0b24f861fbaa9098414bb821de94",
       "t": "Yeoni clambered through the window onto the roof. The tiles were slippery, the curve too round for pig's forelegs. Her sprained left hind leg ached whenever it took a step."
     },
     {
       "id": "ep-22:2",
-      "source": "둘이 여기서 뭐 해. 밤에. 몰래. 비 맞으면서.",
-      "sourceHash": "e5190b5377a0df5d744cc1a82ac8a601ce6a2cf5ad03f04b8269a4140f90acf1",
+      "source": "이 밤에 둘이 몰래 나와서 뭐 해? 비까지 맞아 가면서?",
+      "sourceHash": "e4adbe6779d8482dab237692fc2d877c8decd2c6a239ddc5d82d19dc24983d0e",
       "t": "What are you two doing here? At night. In secret. In the rain."
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "id": "ep-22:12",
-      "source": "저 해는 반쪽이고 달은 없어. 반사될 게 없잖아.",
-      "sourceHash": "d62925ae20af67503e2a81887742f88844897a6922de9777c4a9a383fc292c20",
+      "source": "달이 어딨는데? 저거 반쪽 남은 해잖아. 있지도 않은 달이 어떻게 네 눈에 비쳐.",
+      "sourceHash": "215ba6ca0d5490f5e2b66e5f26f017c4877fd7af077dffcf61b073e22cf5f7e0",
       "t": "That's half a sun, and there's no moon. Nothing to reflect."
     },
     {
@@ -88,9 +88,9 @@
     },
     {
       "id": "ep-22:14",
-      "source": "너는 맨날 내일이야. 맨날 나중이고, 맨날 끝나면이야.",
-      "sourceHash": "e018bb39f285ab4b4ab4aa3b59a80baaedc2d7f9bce656ad2f34b9dc3661b93f",
-      "t": "With you, it's always tomorrow. Always later, always when it's over."
+      "source": "어제는 끝나면 말한다며. 오늘은 또 내일이야? 네가 말하는 나중이 대체 언제야?",
+      "sourceHash": "7cf81a2b185448abffdec591544234d702f3b2f1b5b09d62ea364fc08616ecc1",
+      "t": "Yesterday you said you’d tell me when it was over. Today it’s tomorrow again? When exactly is “later”?"
     },
     {
       "id": "ep-22:15",
@@ -106,14 +106,14 @@
     },
     {
       "id": "ep-22:17",
-      "source": "연이가 한 걸음 다가갔다. 빈칸이 밝아졌다. 영냥이가 한 걸음 물러났다.",
-      "sourceHash": "585ce7ffd984c95f993ed90feb7e3c6be68dba93798453782dcbd1b87d57a38e",
+      "source": "연이가 한 걸음 다가가자 빈칸이 환해졌다. 그만큼 영냥이가 뒤로 물러났다.",
+      "sourceHash": "0f398cedff497535fe702b1e8244178d6d0201fe1e6c31addb0db9177e58216b",
       "t": "Yeoni stepped closer. The blank brightened. Yeongnyangi stepped back."
     },
     {
       "id": "ep-22:18",
-      "source": "다시 한 걸음. 다시 한 걸음. 영냥이의 뒷발이 지붕 끝에 닿았다. 더 물러날 곳이 없었다.",
-      "sourceHash": "be701a576157868af80a9bf32f266a2d0a8f75d90db1dd8282d926c6c589e53d",
+      "source": "한 걸음만 더, 하고 따라가다 보니 어느새 영냥이의 뒷발이 지붕 끄트머리에 걸렸다.",
+      "sourceHash": "302c1a87972f540c9232d5e6f7e2f5023402979ca228cf68247c3616be4f51e7",
       "t": "Another step. And another. Yeongnyangi's hind paws reached the roof's edge. There was nowhere left to retreat."
     },
     {
@@ -166,8 +166,8 @@
     },
     {
       "id": "ep-22:27",
-      "source": "庚 자는 빛나다가 깜빡였다. 영냥이가 숨을 들이쉴 때 밝아지고, 내쉴 때 흐려졌다.",
-      "sourceHash": "49bebbeee0bdb75cf85af41a2f7a7028de12bb871dc2989b40020bb31f620848",
+      "source": "庚 자가 자꾸 깜빡였다. 가만 보니 영냥이가 숨을 들이켤 때마다 밝아졌다가 내쉴 때마다 빛이 빠졌다.",
+      "sourceHash": "63cda926108abe9f804996a3e0b7ed3b94a07b01e92b60920714c53e74530753",
       "t": "The character 庚 shone, then flickered. It brightened when Yeongnyangi breathed in and dimmed when he breathed out."
     },
     {
@@ -214,8 +214,8 @@
     },
     {
       "id": "ep-22:35",
-      "source": "너 오늘 핑계를 몇 개째 대는지 알아? 달빛, 털, 밤. 다음은 뭔데.",
-      "sourceHash": "8b470d6405b97b23019637f8111b69dadaf7907d06bce1f70ab5967bec6736b0",
+      "source": "달빛이라더니 털 색깔은 또 밤 탓이야? 어디, 다음 핑계도 들어나 보자.",
+      "sourceHash": "d4f99875ae7daccb775b6be292aa79b7530121aac7d7c37c89d36631c006703e",
       "t": "Do you know how many excuses you've made today? Moonlight, fur, night. What's next?"
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-22:48",
-      "source": "정확히는 네 명과 용 한 마리였다. 아기 용은 연이의 손목에서 내려와 책상 한가운데에 판사처럼 똬리를 틀었다.",
-      "sourceHash": "a732eb44cde866a99d44320f1015924d3599892358e25e2ded614be222327313",
+      "source": "아, 판사까지 치면 넷에 용 한 마리. 연이의 손목에서 내려온 아기 용이 책상 한복판에 떡하니 똬리를 틀었다.",
+      "sourceHash": "bae096ce4c7cfc18ed33d17a439bedaa3b451c5571bda379deda4798acf0d4d1",
       "t": "To be precise, four people and one dragon. The baby dragon left Yeoni's wrist and coiled at the center of the desk like a judge."
     },
     {
@@ -328,8 +328,8 @@
     },
     {
       "id": "ep-22:54",
-      "source": "그 꼬치 하나 가지고 뭔 양보야! 열두 개 있어! 열두 개!",
-      "sourceHash": "6005393a4ab4bae2753259ff8020288c5f62cec1d32165ec6f0300c82855c768",
+      "source": "얘들아, 접시 좀 봐! 열두 개를 구워 왔어, 열두 개를! 왜 그거 하나 갖고 서로 먹으래!",
+      "sourceHash": "d56f40198075c980ee132a893e4dcd0edd0d40cb1ddd4f6b793ddf659d9f52ec",
       "t": "Why all the generosity over one skewer?! There are twelve! Twelve!"
     },
     {
@@ -370,15 +370,15 @@
     },
     {
       "id": "ep-22:61",
-      "source": "乙목 일간에게 庚금은 정관이에요. 나를 바르게 세워 주는 기운이요. 그리고 여자 명식에서 정관은.",
-      "sourceHash": "fe9bf886d5ad0fb356588055229882de551686b81223b8fcf158908c59c73c29",
+      "source": "숙녀분처럼 일간이 乙목이면 庚금이 정관이거든요. 곁에서 나를 바로 세워 주는 기운이죠. 그런데 여자 명식에서 이 정관을 또 뭐라고 하느냐면…",
+      "sourceHash": "f8e2a20cce0f950cfdd7d5d5149d882028adad7dcc97f9e36683a719686d2691",
       "t": "For an Eul Wood Day Master, Gyeong Metal is Direct Officer. The energy that helps you stand upright. And in a woman's chart, Direct Officer is..."
     },
     {
       "id": "ep-22:62",
-      "source": "정관은. 뜸 들이지 마. 고기 탄다.",
-      "sourceHash": "4ddd3c15adb26efa74c23ac77216bec439f60ba872f0f3c84f43d9ba663479f0",
-      "t": "Direct Officer is. Stop dragging it out. The meat's burning."
+      "source": "뭐라고 하는데? 고기 타겠다. 그만 좀 뜸 들여.",
+      "sourceHash": "1c50a1a979bcc5eaabedceed4255559c140f462733b5582f1dd115c9616b2ac4",
+      "t": "Is what? Get on with it. The meat’s going to burn."
     },
     {
       "id": "ep-22:63",
@@ -418,9 +418,9 @@
     },
     {
       "id": "ep-22:69",
-      "source": "오해가 아니면 뭔데! 칸에 네 숨이 붙어 있는데!",
-      "sourceHash": "3eded8c359768e8456b6baabbcc4d922940c2d4a83c4ea38454747393636eae7",
-      "t": "What else could it be?! Your breath is attached to the slot!"
+      "source": "뭘 어떻게 오해했다는 건데! 네가 숨 쉴 때마다 내 칸도 같이 숨을 쉬는데!",
+      "sourceHash": "aaee0d7b2807f4e6bd5840432a0fb71af1a408afa12d41ff04c147af2d23b789",
+      "t": "What am I supposed to have misunderstood? Every time you breathe, that slot in my chart breathes with you!"
     },
     {
       "id": "ep-22:70",
@@ -466,14 +466,14 @@
     },
     {
       "id": "ep-22:77",
-      "source": "별 이름이에요. 명식에서 나를 지키고, 나를 다스리고, 내가 책임지고 싶어지는 자리요.",
-      "sourceHash": "4663d1a073aadc21bd68f7f39452ce1089042262ff3915ddbd6119878fa3b185",
-      "t": "It's a star's name. A place in your chart that protects you, guides you, and makes you want to take responsibility."
+      "source": "네, 별 이름이에요. 날 지켜 주기도 하고 내가 엇나가면 붙잡아 주기도 하는 자리죠. 나도 그 사람을 책임지고 싶어지고요.",
+      "sourceHash": "007705c2c83df228c5f239b9098fceff4318abb528e235cda2df0f223f9bee81",
+      "t": "Yes, it’s the name of a star. That place in your chart is for someone who protects you and reins you in when you go astray. Someone you want to look after in turn."
     },
     {
       "id": "ep-22:78",
-      "source": "꼭 결혼할 사람이라는 뜻은 아니에요. 그냥 그 자리에 앉는 사람이 있다는 거죠.",
-      "sourceHash": "5e5304c3d8154c8d192856afc6aa8ac004219bbb97b78103bf961152e2cd40c5",
+      "source": "그런 사람이 그 자리에 앉는다는 얘기예요. 혼인 상대까지 정해 주는 별은 아니랍니다.",
+      "sourceHash": "df196702573f25a9e7f73b7f317e3ac524e6a8002e26cb9691e740d88773ad9d",
       "t": "It doesn't necessarily mean someone you'll marry. Just that there's someone who sits in that place."
     },
     {
@@ -598,8 +598,8 @@
     },
     {
       "id": "ep-22:99",
-      "source": "乙목은 혼자서는 휘어져요. 庚금이 옆에 있으면 똑바로 서요. 그게 정관이에요.",
-      "sourceHash": "4922b055d512b61455f99c3fe845b510ef34ea48da783a1f085aefe670750702",
+      "source": "아까 저 乙목, 혼자 뒀더니 아래로 축 늘어졌죠? 그런데 옆에 庚금이 오니까 어때요. 저렇게 바로 서게 해 주는 게 정관이에요.",
+      "sourceHash": "4296c3c6e0505d34c5ee31dcff9b7e101b5b03eca23b66deb55422455272bce9",
       "t": "Eul Wood bends alone. With Gyeong Metal beside it, it stands straight. That's Direct Officer."
     },
     {
@@ -622,8 +622,8 @@
     },
     {
       "id": "ep-22:103",
-      "source": "연이가 한 걸음 떨어지자 덩굴이 다시 힘없이 휘어졌다. 영냥이의 어깨에서 힘이 빠졌다. 숨을 참고 있었다.",
-      "sourceHash": "9140bb99cadfc5286b15715ccb43c37f1e97c897ab120287d3251340fa7924de",
+      "source": "연이가 한 걸음 옆으로 비켜섰다. 덩굴이 책상 아래로 휘어지는 순간 영냥이의 어깨가 툭 내려오며 숨이 새 나왔다. 내내 참고 있었구나.",
+      "sourceHash": "2843a7a8894ac049c9d75582c67e8b4d366b662d33c11144fd9d8233c0106c0a",
       "t": "When Yeoni stepped away, the vine sagged again. Tension left Yeongnyangi's shoulders. He had been holding his breath."
     },
     {
@@ -712,9 +712,9 @@
     },
     {
       "id": "ep-22:118",
-      "source": "영냥이는 그렇게 말하며 왼발을 등 뒤로 숨겼다. 연이는 그 움직임을 보았다. 이번에는 못 본 척하지 않았다.",
-      "sourceHash": "b74ad3ffbb2338ca9a18605cbceadfe304c983542f170d65d9b10d30af70b95b",
-      "t": "As those words were spoken, Yeongnyangi hid his left paw behind his back. Yeoni saw the movement. This time, they did not pretend otherwise."
+      "source": "그 말을 듣고도 영냥이는 왼발부터 등 뒤로 감췄다. 연이는 이번엔 보고도 모른 척해 줄 생각이 없었다.",
+      "sourceHash": "a35359da7284d9ec16947b8418dc755b3d66aa9b4d32460879f6c310edd3027e",
+      "t": "Even after hearing that, the first thing Yeongnyangi did was hide his left paw behind his back. This time Yeoni had no intention of looking the other way."
     },
     {
       "id": "ep-22:119",

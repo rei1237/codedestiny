@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-41a:1",
-      "source": "두 번째 글자가 떠오르기 직전이었다. 검은 것이 연이의 눈앞을 덮었다. 차가운 손바닥이 아니었다. 우산 천이었다.",
-      "sourceHash": "3305de798e0b8449a9df1a7f3242e9681b75cd391fbf1330c593bc7a71afe3c3",
+      "source": "두 번째 글자가 떠오르려는 찰나, 연이의 눈앞이 새까매졌다. 코앞에 우산 천이 팽팽하게 펼쳐졌다.",
+      "sourceHash": "1fe2388d2e789451a85a90b6d78964acae3c7fd7b54aa5532724fbe1aa5e62ca",
       "t": "Just before the second syllable appeared, something black covered Yeoni's view. Not a cold palm. Umbrella fabric."
     },
     {
       "id": "ep-41a:2",
-      "source": "서한비가 테이프 감긴 우산을 문패 앞에 펼쳐 들고 있었다. 연이 가방 옆에 꽂혀 있던 그 우산이었다. 삐뚤어진 살 하나가 문패를 정확히 가렸다.",
-      "sourceHash": "e413fa7e5180b71cf128e4a3d385f3fcc14955bdea5f466ce9b9543d4f527666",
+      "source": "서한비가 연이의 가방 옆에 꽂혀 있던 우산을 빼 들고 있었다. 테이프를 감아도 끝내 삐뚤어져 있던 그 살 하나가 문패를 정확히 가렸다.",
+      "sourceHash": "87f5bbdfcc4841cb3f672f13ae78d90146c29728eef6d978a01c14ade6384cfd",
       "t": "Seo Hanbi held the taped umbrella open before the nameplate. The umbrella that had been tucked beside Yeoni's bag. One crooked rib blocked the name perfectly."
     },
     {
@@ -88,8 +88,8 @@
     },
     {
       "id": "ep-41a:14",
-      "source": "모카는 대답 대신 코를 골기 시작했다. 진짜 잠든 건지 듣기 싫어서인지 알 수 없었다. 윤달은 웃으며 기둥 반대편으로 걸어갔다. 둘만 남겨 주려는 걸음이었다.",
-      "sourceHash": "67b5d0b1af5bbba786a545c08e5e0d00e4dd293a7451555cbb40fd756dd4bb1d",
+      "source": "모카는 벌써 코를 골고 있었다. 잠이 든 건지 더 듣기가 싫은 건지. 윤달이 웃으며 자리를 비켜 주러 기둥 반대편으로 갔다.",
+      "sourceHash": "4e63fac16395ef6d1500d5a28d2f0891421b898ddb79ad708143ac642a7439cb",
       "t": "Instead of answering, Moka began snoring. Whether he was asleep or simply refusing to listen was unclear. Yundal smiled and walked around the pillar, deliberately leaving the two alone."
     },
     {
@@ -106,8 +106,8 @@
     },
     {
       "id": "ep-41a:17",
-      "source": "서한비는 불 건너편에 앉아 우산을 접고 있었다. 살 하나가 계속 삐져나왔다. 접었다가, 다시 폈다가, 다시 접었다.",
-      "sourceHash": "91d68e3e09a959f996042309c2374effe1ac038e809da7951f3c8b7e64555444",
+      "source": "불 건너편에서 한비가 우산을 접었다 폈다 하고 있었다. 아무리 접어도 살 하나가 고집스럽게 삐져나왔다.",
+      "sourceHash": "d64585218021d720c5a4a86c89764a2a43e925484bad52f1fced23efbbe385d8",
       "t": "Across the fire, Seo Hanbi was folding the umbrella. One rib kept sticking out. She folded it, opened it, then folded it again."
     },
     {
@@ -136,8 +136,8 @@
     },
     {
       "id": "ep-41a:22",
-      "source": "서한비가 우산을 내밀었다. 손잡이를 연이 쪽으로 돌려서. 받는 사람이 바로 쥘 수 있게.",
-      "sourceHash": "54f4f7f8700b4a36dc8aa34eae162580c12382a949250059cbf5f1beab71f9f2",
+      "source": "한비가 손잡이를 연이 쪽으로 돌려 내밀었다. 손만 뻗으면 그대로 쥘 수 있게.",
+      "sourceHash": "466280b4cd4f58b776e3f4677ab712cdab60ddc756c07e956365e3da96b10d77",
       "t": "Seo Hanbi offered the umbrella handle-first, so Yeoni could take hold of it immediately."
     },
     {
@@ -160,20 +160,20 @@
     },
     {
       "id": "ep-41a:26",
-      "source": "아니. 주운 사람이 주인이니까, 주인 마음대로 줄 수 있다고.",
-      "sourceHash": "8383eac014cb917e09fc91d9056cba6da6a467fbefc9f97e60ea05ad8392fa84",
+      "source": "그러니까. 주인 맘대로 누구한테 줘도 되는 거잖아.",
+      "sourceHash": "9dff95e85f5199c3fa6651fcb9ecd3d1d38724f61e29d7fc879158593fcdf24d",
       "t": "No. Since finders keepers makes me the owner, I can give it away if I want."
     },
     {
       "id": "ep-41a:27",
-      "source": "연이는 우산을 받지 않았다. 대신 손잡이 위에 서한비의 손을 겹쳐 놓고, 그 위를 톡톡 두드렸다. 계약서에 도장 찍듯이.",
-      "sourceHash": "74f7fb3cd33dec1090175ea2a9f890f6ed986949675cf3c15fe7f2da7b74fa96",
+      "source": "연이는 우산을 받아 드는 대신 한비 손으로 손잡이를 다시 감싸 쥐게 했다. 그러고는 계약서에 도장을 찍듯 그 위를 톡톡 두드렸다.",
+      "sourceHash": "848ba0af5b032a86c48cdc66832f89ec9cbfb8372f6f69570aaceaf3ffd825b0",
       "t": "Yeoni didn't take the umbrella. Instead, they folded Seo Hanbi's hand over its handle and patted it twice, like stamping a contract."
     },
     {
       "id": "ep-41a:28",
-      "source": "가져. 빌려주는 거 아님. 갚지 마.",
-      "sourceHash": "7470b13760de777f878d1c56ef64cbb7bf72bcf5aab12623ed49df86bb9accbe",
+      "source": "네가 가져. 이제 네 거니까 나중에 갚으러 오지 마.",
+      "sourceHash": "a95a432d59171844f25824caf327023b8823710a60d8f7757afef3f92617a40e",
       "t": "Keep it. It's not a loan. Don't repay me."
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "id": "ep-41a:32",
-      "source": "서한비가 펜을 들었다. 우산 하나, 이라고 썼다. 잉크가 종이에 스미기도 전에 빗방울 하나가 그 위에 떨어졌다. 글자가 맑은 물이 되어 흘러내렸다.",
-      "sourceHash": "4c8837e56027ae5f0eecf0fe640152687358546b411720cbfed5fe79b24483cc",
+      "source": "한비가 펜을 들어 ‘우산 하나’라고 썼다. 마지막 획의 잉크가 채 스미기도 전에 빗방울이 떨어지더니, 글씨가 맑은 물이 돼 흘러내렸다.",
+      "sourceHash": "d17806bca3c2e4c19a78ab242705a7fe19bbddf277c6caca5a31f75d818d695e",
       "t": "Seo Hanbi picked up her pen and wrote: One umbrella. Before the ink could soak into the paper, a raindrop fell on it. The words became clear water and ran off."
     },
     {
@@ -214,8 +214,8 @@
     },
     {
       "id": "ep-41a:35",
-      "source": "서한비는 젖은 장부를 오래 내려다보았다. 그러다 아주 작게 웃었다. 소리 없이, 어깨만 한 번 흔들리는 웃음이었다.",
-      "sourceHash": "570279d8b4d5ef6a1993408771da7d7623bc4ba710b90d2b3489ef6f60dca4c8",
+      "source": "젖은 장부를 한참 내려다보던 한비의 어깨가 살짝 들썩였다. 소리도 안 나게 웃고 있었다.",
+      "sourceHash": "3c5ee7520931a88694a5fde0803fc25d3ac3c4b0aaf04c5fa61ca5b2fd038990",
       "t": "Seo Hanbi stared at the wet ledger for a long time. Then she gave a very small laugh, soundless, just one shake of her shoulders."
     },
     {
@@ -250,8 +250,8 @@
     },
     {
       "id": "ep-41a:41",
-      "source": "실 타고 올 때 들은 것 같아. 흐릿하게. 근데 단어가 기억이 안 나.",
-      "sourceHash": "3d9e1c3a2b6f75187e195df5664f5c84e60730c9781c9c2838c5e46709cfdea4",
+      "source": "실을 타고 올라오는 동안 얼핏 들은 것 같거든. 근데 뭐라고 불렀는지 딱 그 말만 생각이 안 나.",
+      "sourceHash": "434a2fe09d459a6b205fe6ee6a5c4299cba335e3c7d8569416449d8289595444",
       "t": "I think I heard it through the thread. Faintly. But I can't remember the word."
     },
     {
@@ -262,15 +262,15 @@
     },
     {
       "id": "ep-41a:43",
-      "source": "왜. 나한테 한 말이잖아. 나 비슷한 사람이.",
-      "sourceHash": "f34c7621e002d55ee73b7753bef16e919b93254fa906aff8c545fea3c5283a3b",
+      "source": "왜? 내가 널 그렇게 불렀다며. 아, 나랑 비슷한 애가.",
+      "sourceHash": "9c1b51e4ddc2911033c8741892668f92904311b55aea52af1b847e590e369f58",
       "t": "Why? I said it to you. Someone like me, anyway."
     },
     {
       "id": "ep-41a:44",
-      "source": "그 애한테 받은 거라서요. 연이 씨가 다시 부르면, 그 애가 진짜로 없어질 것 같아요.",
-      "sourceHash": "e5d8da48113e250d6c52fbfe2d776f284fd4334e38a7aca97e5d86b8e67598d6",
-      "t": "Because it was something she gave me. If you say it again, it feels as though she'll truly disappear."
+      "source": "그 애한테 받은 이름이라서요. 지금 연이 씨 목소리로 들으면 그 애가 정말 없어져 버릴 것 같아요.",
+      "sourceHash": "57a782f32e42312c4c9d622b86c72763af639f1dc3b46267964495e2a0f7f260",
+      "t": "Because it’s a name she gave me. If I hear you call me that now, Yeoni, I’m afraid she’ll really disappear."
     },
     {
       "id": "ep-41a:45",
@@ -292,14 +292,14 @@
     },
     {
       "id": "ep-41a:48",
-      "source": "같은 손이어도 다른 봄이야. 그 봄은 네 거야. 내가 뺏으면 안 되지.",
-      "sourceHash": "cf965f83991837b27127074400fa170913f0951663dec4775297aaa9bfd28a70",
+      "source": "그래도 그 애랑 보낸 봄은 네 거잖아. 그건 나한테 안 줘도 돼.",
+      "sourceHash": "37f22075aa0f476a16a21961c3e5baf24a9c89a895308b35c9776538e8f5a745",
       "t": "Same hand, different spring. That spring is yours. I shouldn't take it."
     },
     {
       "id": "ep-41a:49",
-      "source": "그럼 나는 새로 지을게. 내 거로.",
-      "sourceHash": "d3cc60db5955060cec95bbf70881f19019147a5f71ab707b96ccc4348c9e91dd",
+      "source": "대신 나도 하나 지을래. 내가 부를 거.",
+      "sourceHash": "497e06fabc6eb5a5759e51e032038e4603eaf555f458d38afe344a75286f231b",
       "t": "Then I'll make a new one. My own."
     },
     {
@@ -310,8 +310,8 @@
     },
     {
       "id": "ep-41a:51",
-      "source": "부를 이름. 서한비는 너무 길고, 서한비 씨는 너무 멀고. 호랑이 씨는 이제 틀렸고.",
-      "sourceHash": "5ac8ae3351d7c416ef4e3ffb60ad18f2b254addb7ffb3b0957bb6d33a548fcc7",
+      "source": "네 이름. 서한비는 길고, 서한비 씨는 왠지 멀고. 호랑이 씨는 이제 불러도 안 돌아볼 거잖아.",
+      "sourceHash": "80779cdc810b3734a57e158a247445a2e4e671bab39348631e5d74ef22b1a70b",
       "t": "Name to call you. Seo Hanbi is too long. Ms. Seo Hanbi is too distant. And Ms. Tiger is wrong now."
     },
     {
@@ -358,8 +358,8 @@
     },
     {
       "id": "ep-41a:59",
-      "source": "서한비는 대답 대신 우산을 품에 꼭 안았다. 테이프 감긴 손잡이가 턱에 닿았다. 그 자세 그대로 한참 있었다. 그러다 아주 조그맣게 따라 했다.",
-      "sourceHash": "140bb0ae589acc201052717cc31719f4421085e4a695c8c8af43f63b5c403614",
+      "source": "한비는 우산을 끌어안았다. 테이프로 돌돌 감은 손잡이에 턱을 댄 채 한참 있다가, 연이가 부른 이름을 아주 작게 따라 해 봤다.",
+      "sourceHash": "3031a7f464a614fc16a9a4d1d145089f594377241b51b473bcfb937c4843100c",
       "t": "Instead of answering, Seo Hanbi hugged the umbrella. Its taped handle touched her chin. She stayed that way for a long time. Then, very softly, she repeated it."
     },
     {
@@ -400,8 +400,8 @@
     },
     {
       "id": "ep-41a:66",
-      "source": "서한비가 네오를 보았다. 눈은 감고 있었지만 연이의 소매를 쥔 손이 조금 움직였다. 듣고 있었다.",
-      "sourceHash": "ed395c22666d7407f17ac05962f9ae36fab763aee8a636eb05e6c425eb302f0a",
+      "source": "한비가 네오 쪽을 봤다. 눈을 감고 누운 네오의 손이 연이의 소매를 조금 더 당겼다. 듣고 있었다.",
+      "sourceHash": "8400ea45c641148ecf8e822461e0b674fa289752b2d543ce37ff983ac0a2a247",
       "t": "Seo Hanbi looked at Neo. His eyes were closed, but the hand holding Yeoni's sleeve moved a little. He was listening."
     },
     {
@@ -442,8 +442,8 @@
     },
     {
       "id": "ep-41a:73",
-      "source": "대답은 없었다. 대신 숨이 조금 고르게 돌아왔다. 연이는 네오의 등을 받친 채 기둥에 기대 잠들었다.",
-      "sourceHash": "57804c4c3cd504542630d609636475a5fa2d1ac21f79eefae632dfd7a009297b",
+      "source": "네오가 대답할 때까지 기다리다 보니 숨소리가 한결 고르게 들렸다. 연이도 그의 등을 받쳐 둔 채 기둥에 기대 잠이 들었다.",
+      "sourceHash": "310b6621b1b5bf1dcbdd8bfd244912af385b614900d53c55c1fc1532065a808f",
       "t": "There was no answer. Instead, his breathing grew a little steadier. Supporting his back, Yeoni fell asleep against the pillar."
     },
     {
@@ -466,8 +466,8 @@
     },
     {
       "id": "ep-41a:77",
-      "source": "어깨가 비어 있었다. 덮어 주었던 겉옷만 바닥에 남아 있었다. 먼지 위에는 발자국조차 없었다.",
-      "sourceHash": "ed4b09525a1962268e5df57157e94d65c0550701d1e0240f08d3df97cdf7a1cf",
+      "source": "연이의 어깨엔 아무도 기대고 있지 않았다. 덮어 주었던 겉옷만 바닥에 남고, 먼지 위엔 발자국 하나 없었다.",
+      "sourceHash": "1f9b7ed2087c9f904fe8747029040ed5c87c81df2e8a20ee3ed4d6c79cc38217",
       "t": "Their shoulder was empty. Only the coat that had covered him remained on the floor. Not even footprints marked the dust."
     },
     {

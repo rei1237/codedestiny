@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-36a:1",
-      "source": "열두 번째 집의 가장 낮은 칸. 베틀 실이 끝나는 자리에 검은 호랑이가 엎드려 있었다. 목의 금장 고리에서 사슬이 아래로 늘어졌다.",
-      "sourceHash": "b01efbe7630c9918c80225c85eef5cd22de663d329a7042c3e44225d9de02238",
+      "source": "열두 번째 집에서도 가장 낮은 칸, 베틀에서 내려온 실이 끝나는 자리에 검은 호랑이가 엎드려 있었다. 목에 채운 금장 고리에서 사슬이 아래로 늘어졌다.",
+      "sourceHash": "e4a399661dc0e69de275d0452ae0d46377018c423ce82937d1187e1b93cef3d1",
       "t": "In the lowest chamber of the twelfth house, where the loom threads ended, a black tiger lay prone. A chain dangled from the golden ring around its neck."
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "id": "ep-36a:5",
-      "source": "장부가 저절로 펼쳐졌다. 낯익은 칸 사이에 본 적 없는 페이지가 끼어 있었다. 분명 자기 글씨였다. 언제 썼는지만 기억나지 않았다.",
-      "sourceHash": "fab2c3bab3bc5acb6e81f37348e79dd1a8f6ee03bf94dfb5e66948550839d84c",
+      "source": "저절로 펼쳐진 장부 사이에 처음 보는 페이지가 한 장 끼어 있었다. 제 글씨가 분명한데 언제 썼는지 도무지 짚이는 데가 없었다.",
+      "sourceHash": "18370b63d3b84a8d39ac2a0d86fcdf90d7b5aad54c77248dc70cf748b666bebe",
       "t": "The ledger opened by itself. An unfamiliar page lay among familiar entries. The handwriting was unmistakably its own. Only when it had written it was missing from memory."
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "id": "ep-36a:7",
-      "source": "첫 줄에 날짜가 있었다. 봄. 숫자는 번져서 읽히지 않았다. 그 밑에 한 줄. 정류장, 비, 우산 반쪽.",
-      "sourceHash": "d433c9688d262b18b5f72e3235c012bbefb734aeb231c7ca911238e389f8d04d",
+      "source": "날짜를 적은 첫 줄에서 겨우 읽을 수 있는 건 ‘봄’뿐이었다. 숫자는 죄다 번져 버리고 그 아래 한 줄이 남았다. 정류장, 비, 우산 반쪽.",
+      "sourceHash": "e7ad0bb011620f2cfba72487a33db34473c77fb46a6c1738afaed92c7ef043da",
       "t": "The first line held a date. Spring. The numbers had blurred beyond reading. Beneath them, one line: Bus stop. Rain. Half an umbrella."
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "id": "ep-36a:9",
-      "source": "호랑이는 고개를 저었다. 같은 장면이 두 번 겹쳐 보였다. 하나는 이번 생의 것, 하나는 기억에 없는 것. 둘이 꼭 닮아 있었다.",
-      "sourceHash": "798567d09d6775bfa7d52390f5bd633e8dae5132f18697f4b26e84c99ef6471a",
+      "source": "호랑이는 고개를 저었다. 나란히 겹쳐 보이는 두 장면 중 하나는 이번 생에 겪은 일이었다. 나머지 하나는 꼭 닮았으면서도 기억에 없었다.",
+      "sourceHash": "0c4bd77935845d8fea0301ed0e3232e1620575da1265d2950cf3250961a2deb9",
       "t": "The tiger shook its head. The same scene overlapped twice: one from this life, one it didn't remember. They looked exactly alike."
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "id": "ep-36a:12",
-      "source": "교복 차림의 여자아이가 젖은 채 서 있었다. 머리카락에서 물이 떨어졌다. 그 옆으로 다른 여자아이가 우산을 반쯤 기울였다.",
-      "sourceHash": "40351990af3120380969ebad1797b855cbb169226caedc54eb3b62ba0d3a632c",
+      "source": "정류장에는 교복 입은 아이 하나가 머리카락에서 물이 뚝뚝 떨어질 만큼 젖은 채 서 있었다. 그 옆에 선 다른 아이가 우산을 반쯤 기울였다.",
+      "sourceHash": "f81f93111d5d06838620d9a8e0748fe6bd27f983cfd8edd6f16d4b1256599c37",
       "t": "A girl in a school uniform stood drenched, water dripping from her hair. Beside her, another girl tilted half an umbrella over her."
     },
     {
@@ -88,14 +88,14 @@
     },
     {
       "id": "ep-36a:14",
-      "source": "우산을 든 아이가 웃었다. 같이 쓰자. 반반. 그리고 자기 어깨가 젖는 걸 신경 쓰지 않았다.",
-      "sourceHash": "fd578e0182ee7a620c2dca075cf16d46b534f4ffd115f7b3cdc36f62d37bcf9f",
+      "source": "“같이 쓰자. 반반.” 우산을 든 아이가 웃었다. 제 어깨가 젖는 건 아무래도 상관없는 모양이었다.",
+      "sourceHash": "72ad919af97ac3854a8045e6b6789bd40adfac95f437d83286363f484abf1cbe",
       "t": "The girl with the umbrella smiled. Let's share. Half each. She didn't care that her own shoulder was getting wet."
     },
     {
       "id": "ep-36a:15",
-      "source": "젖은 아이는 아무 말도 못 했다. 누군가 아무것도 바라지 않고 무언가를 건넨 날은, 그 아이 기억 속에 그날뿐이었다.",
-      "sourceHash": "330fc7844c51f22a2a075b1ac99661ac36c3f9c5fdd5ee0c2ba6f02df51f245f",
+      "source": "젖은 아이는 대꾸 한마디 못 했다. 아무것도 바라지 않고 제게 뭘 내어 준 사람은 기억을 다 뒤져 봐도 그 애 하나였다.",
+      "sourceHash": "aa69878fb46df0a8596e0352951211bf911d62d31395cfc76a8e6128d48d9a68",
       "t": "The drenched girl couldn't speak. In all her memory, that was the only day someone had offered her something without wanting anything back."
     },
     {
@@ -106,14 +106,14 @@
     },
     {
       "id": "ep-36a:17",
-      "source": "버스가 왔다. 둘은 같이 탔다. 우산을 든 아이가 가방에서 젤리 한 봉지를 꺼내 반을 덜어 주었다. 따지지도 않고, 생각도 없이.",
-      "sourceHash": "031f53865f3b179a39d07d3bdc5f80712c35c8b982a062861900097fa9d5a8d2",
+      "source": "둘이 버스에 올라타자 그 애는 가방에서 젤리를 한 봉지 꺼내더니 이번에도 아무렇지 않게 반을 덜어 줬다.",
+      "sourceHash": "a88d0a24c1fb3fbdeb332300724d1e9b220ee6370c93bf8f78fa776eeaff2268",
       "t": "The bus arrived, and they boarded together. The girl with the umbrella took a packet of gummies from her bag and handed over half. Without counting. Without thinking."
     },
     {
       "id": "ep-36a:18",
-      "source": "젖은 아이는 젤리를 손에 쥐고 한참 먹지 못했다. 아까워서였다. 받은 것을 갚을 방법을 몰라서였다.",
-      "sourceHash": "21da5ff0c211ab6897cfb9142764ec64badf880c1cce4962082a55d34f0b76a6",
+      "source": "젖은 아이는 젤리를 손에 쥐고도 한참을 못 먹었다. 먹어 버리기엔 아까웠고, 먹고 나면 무얼로 갚아야 할지도 몰랐다.",
+      "sourceHash": "a7886dc13cf598c394385e7ccdbdf6baa67a137c65d343b0352fb4b3c064ada6",
       "t": "The drenched girl held the gummies for a long time without eating them. They were too precious. She didn't know how to repay what she'd received."
     },
     {
@@ -124,20 +124,20 @@
     },
     {
       "id": "ep-36a:20",
-      "source": "장부 귀퉁이에 작은 낙서가 있었다. 서툰 우산 그림 두 개. 그 옆에 받은 것, 갚을 것이라고 쓰다 지운 자국.",
-      "sourceHash": "2c5503a74e33f9ac5ca8226e51a7bb8647e6a296d7b33f5fca240f25b5354692",
+      "source": "장부 귀퉁이에 서툰 솜씨로 우산 두 개가 그려져 있었다. 그 옆으로 ‘받은 것’, ‘갚을 것’이라고 썼다 지운 자국이 희미하게 남았다.",
+      "sourceHash": "9336488a56d668e06005684276d10814b05584e38484a468f278bca79708780e",
       "t": "A tiny doodle marked the ledger's corner: two clumsy umbrellas. Beside them were the erased remains of Received and To Repay."
     },
     {
       "id": "ep-36a:21",
-      "source": "장부가 넘어갔다. 계절이 지났다. 정류장의 두 아이는 매일 같이 버스를 기다렸다. 우산은 늘 반쪽씩이었다.",
-      "sourceHash": "fdaba445d592a65d7053a14fbe835b7ffbe90263a22b1a97dc7049e83451c448",
+      "source": "장부 한 장이 넘어가는 사이 계절이 바뀌었다. 두 아이는 날마다 정류장에서 함께 버스를 기다렸고, 우산은 여전히 반반씩 썼다.",
+      "sourceHash": "c66b153a70928efcced38fcde7cbc02ecd9a0dc81b5ccceabfa3070364496c77",
       "t": "The ledger turned. Seasons passed. The two girls waited for the bus together every day. The umbrella was always half each."
     },
     {
       "id": "ep-36a:22",
-      "source": "젖은 아이는 아르바이트를 시작했다. 편의점, 새벽 전단지, 주말 식당. 번 돈을 봉투에 모았다. 봉투 앞에 이렇게 적었다. 같이 바다 가기.",
-      "sourceHash": "1df18bc335039790788d701f7ac9245a19eb9547103183fbf7a7466310993a46",
+      "source": "젖은 아이가 편의점에서 일을 시작했다. 새벽엔 전단지를 돌리고 주말엔 식당에서도 일했다. 그렇게 번 돈을 모아 둔 봉투 앞엔 ‘같이 바다 가기’라고 썼다.",
+      "sourceHash": "e6ed43282b8e0f7454a2809930b565529563a58806fcf00e9c1b9636259defd6",
       "t": "The drenched girl began working part-time. A convenience store, dawn leaflet rounds, a restaurant on weekends. She saved the money in an envelope. On the front she wrote: Go to the sea together."
     },
     {
@@ -148,8 +148,8 @@
     },
     {
       "id": "ep-36a:24",
-      "source": "봉투는 두꺼워졌다. 우산을 든 아이는 그 봉투 이야기를 들을 때마다 손뼉을 쳤다. 나도 모을게. 반반.",
-      "sourceHash": "0b1643049d70a7188ae3767c1717efb9e0f70dea57ee8f771301cf9d1dc41fc4",
+      "source": "돈이 모여 봉투가 두툼해졌다. 그 얘기를 해 줄 때마다 우산을 든 아이는 손뼉까지 치며 좋아했다. 나도 모을게. 반반.",
+      "sourceHash": "fbf0e18a184b9002815a53285f81319cacee2b070f2410565d31036fe10cdaa5",
       "t": "The envelope grew thicker. Whenever the girl with the umbrella heard about it, she clapped. I'll save too. Half each."
     },
     {
@@ -160,8 +160,8 @@
     },
     {
       "id": "ep-36a:26",
-      "source": "호랑이는 장부의 그 문장을 소리 내어 읽었다. 읽고 나니 목이 메었다. 장부에 적힌 말이 아니라, 오래전 누군가에게서 직접 들은 말처럼.",
-      "sourceHash": "a10f400211a8ece798358bcba97ee581917c5122a83bf46bfccad57d55647698",
+      "source": "호랑이는 장부의 그 대목을 소리 내 읽다가 목이 메었다. 제 목소리로 읽는 문장이 꼭 오래전 그 애한테 직접 들은 말처럼 귀에 맴돌았다.",
+      "sourceHash": "c9cd73a0aab547629e968d6e6e1b7faac2f51cbcc8755863c2319b561f6a1d7f",
       "t": "The tiger read those words in the ledger aloud. Its throat tightened afterward, as though these weren't words in a ledger but words it had heard from someone long ago."
     },
     {
@@ -178,14 +178,14 @@
     },
     {
       "id": "ep-36a:29",
-      "source": "그리고 마지막 쪽. 같은 정류장, 같은 우산을 든 아이가 서 있었다. 그런데 웃지 않았다. 우산을 내밀지도 않았다.",
-      "sourceHash": "9fc60a2f189129ee8792ec2d4abb41058f4e400c740a29ec761a740bd7a1bddb",
+      "source": "마지막 장에도 같은 정류장에 그 애가 똑같은 우산을 들고 서 있었다. 이번엔 웃지도, 우산을 이쪽으로 기울여 주지도 않았다.",
+      "sourceHash": "20fc6e7533d13d7a9c350d2789eb3b14b20fdfe1419960710d7bf2513c730294",
       "t": "Then the final page. The same bus stop. The same girl holding an umbrella. But she wasn't smiling. She didn't offer the umbrella."
     },
     {
       "id": "ep-36a:30",
-      "source": "아이는 젖은 아이의 손에서 무언가를 빼앗았다. 오래 모은 돈이 든 봉투였다. 그리고 돌아섰다.",
-      "sourceHash": "3b1427ceddc9d38fd79d9cbccf6aaa20ed3b7d5932caded544b048ab4554c763",
+      "source": "그 애가 젖은 아이 손에서 봉투를 낚아챘다. 둘이 바다에 가려고 그토록 오래 돈을 모은 봉투였다. 그러고는 그대로 등을 돌렸다.",
+      "sourceHash": "7e823bab2a9fe6ec3af366cac589942c873cd05515fd0258ce4dc16c5739de02",
       "t": "She snatched something from the drenched girl's hand: the envelope holding money saved for so long. Then she turned away."
     },
     {
@@ -220,14 +220,14 @@
     },
     {
       "id": "ep-36a:36",
-      "source": "호랑이는 앞발로 장부를 눌렀다. 젖은 종이가 찢어질까 봐 발톱을 세우지 못했다. 그 칸을 오래 들여다보았다.",
-      "sourceHash": "c21d98ea1fd0b89243593202259201896e473a015ac78c548dffbff130fd38df",
+      "source": "호랑이는 젖은 종이가 찢어지지 않게 발톱을 감추고 앞발로 장부를 눌렀다. 한참을 들여다봐도 눈길은 그 칸을 벗어나지 못했다.",
+      "sourceHash": "854e04ab664c55ca2c9a95d00a4bba13d06c8c640dea22be9ba777f90625149b",
       "t": "The tiger pressed the ledger with a forepaw, afraid to extend its claws in case the wet paper tore. It stared at that entry for a long time."
     },
     {
       "id": "ep-36a:37",
-      "source": "그 애가 아니었다면요. 아니, 그럼 제가 한 일이 다 어떻게 되나요.",
-      "sourceHash": "2e7df836846715502f8e7a3da0484f03bef4681c13cc8fbb7624cbda83fd9ad8",
+      "source": "그날 거기 있던 게 그 애가 아니었다면… 그럼 제가 여태 한 짓은 다 뭐가 되나요?",
+      "sourceHash": "a7c5462c25c94396a224f7efeeff1e4e4c6ff7eff6fec59e267eea294069b140",
       "t": "What if it wasn't her? No. What would that make everything I've done?"
     },
     {
@@ -268,8 +268,8 @@
     },
     {
       "id": "ep-36a:44",
-      "source": "비워 왔어요. 계속. 그런데 왜, 그 애가 비워질수록 당신이 배불러지는 거죠.",
-      "sourceHash": "8b2031f27f30e6fa334c3dcba6aada83c64d55b3e4ab498c37c7eac8266aa6a8",
+      "source": "말씀하신 대로 계속 비워 왔잖아요. 그런데 이상해요. 그 애가 비워질수록 왜 회장님 배가 부른 거죠?",
+      "sourceHash": "c5292727d767135f346dfdd3604867190ace9485a7c935cc9f5aa0958627146a",
       "t": "I have been. All along. But why do you grow fuller the emptier she becomes?"
     },
     {
@@ -316,8 +316,8 @@
     },
     {
       "id": "ep-36a:52",
-      "source": "그 애가 끝까지 쥐고 있는 건, 메모장이에요. 남의 이름이 잔뜩 적힌.",
-      "sourceHash": "4040f2ec969dc2fbfab8d634f804934bf3f1c7c08c7b5bfa2737f2b30e07e729",
+      "source": "그 애가 끝까지 손에 쥐고 있는 건 메모장이에요. 남의 이름만 잔뜩 적힌 메모장.",
+      "sourceHash": "58626695c521af763a4e29ff804ac20cbec8a132b4d2832440d462e1795aca61",
       "t": "What she holds on to until the end is a notebook. Filled with other people's names."
     },
     {

@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-51:1",
-      "source": "일주일이 지났다. 문은 각자를 현실의 원래 자리로 돌려보냈다. 연이는 박병하의 이름도 얼굴도 기억했지만, 지금 사는 곳과 연락처는 알지 못했다.",
-      "sourceHash": "82e79e0ec4e6de255bebcf90d3dc42bd91a09bde55ebec0ed0034b89d0be89f0",
+      "source": "문을 건넌 지 일주일. 다들 현실에서 지내던 제자리로 돌아갔다. 연이는 박병하의 이름도 얼굴도 또렷이 기억했다. 어디 사는지, 전화번호가 몇 번인지 물어본 적이 없을 뿐이었다.",
+      "sourceHash": "323ff8fe601cc6e55efbeaff95b03b5735d75f45372decee998fd9597475b701",
       "t": "A week passed. The door had returned everyone to their original place in reality. Yeoni remembered Park Byeongha’s name and face, but had no current address or phone number for him."
     },
     {
       "id": "ep-51:2",
-      "source": "이름은 안 잊었는데 주소를 안 물어봤네. 양말 얘기할 시간에 번호부터 교환할걸.",
-      "sourceHash": "f5b01ecf15a993a8924e667fe5a6d5337979b3f58bcfdab82218505c4ad15515",
+      "source": "양말 얘기할 시간에 번호나 물어볼걸. 이름 석 자 안 잊겠다고 그렇게 애를 썼는데 주소를 모르네.",
+      "sourceHash": "eb9b055f1ca90b10cc59ff00ecbba07708bc694eb738e0c61c8684746c05e246",
       "t": "I remembered his name, but never asked for his address. We should have exchanged numbers instead of talking about socks."
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "id": "ep-51:5",
-      "source": "그래도 불운은 정말로 멎어 있었다. 토스트는 버터 면이 위로 떨어졌고, 버스는 제시간에 왔다. 연이는 그게 조금 서운했다.",
-      "sourceHash": "72e3cc6fd2710c9870202b96526b438196a310311a13c53b0cabe56872ac152a",
+      "source": "그새 불운은 말끔히 걷혔다. 토스트를 떨어뜨려도 버터 바른 쪽이 위로 갔고, 버스는 꼬박꼬박 제시간에 왔다. 그게 연이는 조금 서운했다.",
+      "sourceHash": "d5befc857f0faa2becd8f8e9f78bdf0741d4665155cdb1478f29a9eb200fd36d",
       "t": "Still, the bad luck had truly stopped. Toast fell butter-side up; buses arrived on time. Yeoni felt a little wistful about it."
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "id": "ep-51:7",
-      "source": "침대 끝 빈자리에 연이는 쿠션 하나를 놓아 두었다. 아침마다 그 쿠션을 보고, 아침마다 조금 바보 같다고 생각했다.",
-      "sourceHash": "ca2e18394632bc173b89f9db5934c8d4f0d9bd8177e32b4ac45c7a878aab2dd5",
+      "source": "침대 끝에 덩그러니 남은 자리는 쿠션으로 채워 뒀다. 아침마다 그걸 보고 있자면 제가 좀 바보 같았다.",
+      "sourceHash": "406ad9d1ae1da85c50ed1e625a2a5209e5f0a309bdb1bbc7a9d40118aa16b5cc",
       "t": "Yeoni left a cushion in the empty place at the foot of the bed. Every morning they looked at it, and every morning felt a little foolish."
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "id": "ep-51:9",
-      "source": "복도에 화분 흙이 흩어져 있었다. 그 가운데 서한비가 무릎을 꿇고 있었다. 양손에 새 화분을 하나씩 든 채로.",
-      "sourceHash": "f2ab3cdcfd78ce8b5739ab219a09dbef7f8192d0fac99523e8f5a4052f0f8dc3",
+      "source": "복도에 화분 흙이 온통 쏟아져 있었다. 서한비가 그 한가운데 무릎을 꿇고 양손에 새 화분을 하나씩 들고 있었다.",
+      "sourceHash": "9fee8b0e66d1fd19d43a99cae74d763c5a9cb744b6525272a6fad9631d29e7a4",
       "t": "Potting soil scattered the hallway. Seo Hanbi knelt in the middle, a new plant pot in each hand."
     },
     {
@@ -118,14 +118,14 @@
     },
     {
       "id": "ep-51:19",
-      "source": "그건 동그라미를 언제 칠 수 있을지 몰라서요. 제일 큰 줄이에요.",
-      "sourceHash": "ee190ad4f1a4ba77b279d702f3bf3215c99fc67e0cdc353141372ca5adf456d0",
+      "source": "어느 날쯤 돼야 거기 동그라미를 칠 수 있을지 모르겠어요. 그 한 줄이 제일 커서요.",
+      "sourceHash": "1861891b8970cb231fd202b3937a004538a6df8c9e9007ede15149f399301f01",
       "t": "I don't know when I'll be able to circle that one. It's the biggest line."
     },
     {
       "id": "ep-51:20",
-      "source": "연이는 할 말을 찾지 못했다. 서한비는 흙을 손으로 쓸어 담기 시작했다. 우아한 존댓말과는 어울리지 않게, 손톱 밑이 까매졌다.",
-      "sourceHash": "414e282742b2e0bf03c50cb0c89bff7bb304bcc4f738a75dac11187747ccaa25",
+      "source": "연이가 대답할 말을 못 찾고 있는 사이 한비는 벌써 맨손으로 흙을 쓸어 담고 있었다. 말씨는 여전히 우아한데 손톱 밑은 어느새 시커맸다.",
+      "sourceHash": "dcf0f0de5a707a681f046ad82758a3a4fe7f5d84e8c24062ef90332ad2ff91dd",
       "t": "Yeoni couldn't find words. Seo Hanbi began scooping soil with her hands. Beneath her nails, black dirt gathered, at odds with her elegant politeness."
     },
     {
@@ -184,8 +184,8 @@
     },
     {
       "id": "ep-51:30",
-      "source": "서한비는 화분을 두 손으로 받쳐 들었다. 대가 없는 빵 앞에서처럼 어쩔 줄 몰라 하는 얼굴이었다. 그러다 아주 작게 고개를 숙였다.",
-      "sourceHash": "91835c9d16f5c0521521e4e3599e237850b7a0c11678a145035180ce1eb0c4ed",
+      "source": "한비가 두 손으로 조심스레 화분을 받쳐 들었다. 그냥 먹어도 되는 빵 한 조각 앞에서 쩔쩔매던 그 얼굴로 가만히 고개를 숙였다.",
+      "sourceHash": "dbc12d0293fab6c690f82ef9f4360ebffaf8a62f61bc51ffd17c2ebf194b8b5d",
       "t": "Seo Hanbi held the pot in both hands. She looked as lost as she had before bread offered at no price. Then she gave a small bow."
     },
     {
@@ -202,8 +202,8 @@
     },
     {
       "id": "ep-51:33",
-      "source": "그건 발톱이었어요. 그래서 거기서 일하기로 했어요. 야간으로요. 월급에서 우산값을 빼 달라고 했어요.",
-      "sourceHash": "99fff7cba190b9428f6f112f2855d3a4b3b303f34335bcba0038d3adef7050bf",
+      "source": "그건 발톱이요. 거기서 야간에 일하기로 했어요. 월급 줄 때 우산값부터 떼 달라고 말씀드렸고요.",
+      "sourceHash": "1db0e5c6e4261bbbdbe4294e85d32e31350456a7c99503a9edc04ee0b5ca1c0c",
       "t": "Claws that time. So I've arranged to work there. Night shifts. I asked them to deduct the umbrellas from my wages."
     },
     {
@@ -214,8 +214,8 @@
     },
     {
       "id": "ep-51:35",
-      "source": "이상한 사람이라고 하셨어요. 그런데 받아 주셨어요. 저도요.",
-      "sourceHash": "c850780f7ce927ffa85578a87f68f52f916a307c514491e1ecb9bfa941e31a80",
+      "source": "저더러 참 이상한 사람이래요. 그래도 받아 주셨어요. 제 얘기도, 저도.",
+      "sourceHash": "66dc4281842255cca98c8aa0d1e2ce9750e6e4a82d62a1ecd9b337d4b4147d04",
       "t": "He called me strange. But he took me on. Me too."
     },
     {
@@ -256,8 +256,8 @@
     },
     {
       "id": "ep-51:42",
-      "source": "강새벽. 운명의 세계에서 윤달이라 불리던 남자. 그는 이제 장갑을 끼지 않았다. 손바닥에는 평범한 손금만 있었다.",
-      "sourceHash": "96dd709b63a4f8a29ae274f96b67b8f1a2bda4bb7c828b3d1fb6036e74365953",
+      "source": "운명의 세계에서 윤달이라 불리던 강새벽은 이제 맨손으로 손님을 맞았다. 장갑으로 가릴 것 없이 평범한 손금이 난 손이었다.",
+      "sourceHash": "5d18274f9b53031c304204bf9b747fb03457bd221ea5e18edc1d204787141ba9",
       "t": "Kang Saebyeok. The man called Yundal in the world of destiny. He no longer wore gloves. His palm held ordinary lines."
     },
     {
@@ -274,8 +274,8 @@
     },
     {
       "id": "ep-51:45",
-      "source": "엄마한테도 전화했어요. 첫마디가 밥은 먹었냐였어요. 삼 년 만인데.",
-      "sourceHash": "c73603cf7c35c9284f19b8acd3b305ea02b0326519ec4d1af75f063549a53054",
+      "source": "엄마한테도 전화했어요. 삼 년 만에 아들 목소리를 듣고 첫마디가 뭔 줄 알아요? 밥은 먹었냐더라고요.",
+      "sourceHash": "0c69ae8d4b1113d3b09af31cacae5ee699f1a3f01feedb926136a542b5601db1",
       "t": "I called Mom too. Her first words were, 'Have you eaten?' After three years."
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-51:48",
-      "source": "연이는 웃다가 천막 의자에 앉았다. 윤달은 아니, 새벽은 묻지도 않고 만세력을 펼쳤다.",
-      "sourceHash": "19f833703b4dd52e1cbbad60d57fa0534a1b738e69aae7de8c7ec54857aaa6d8",
+      "source": "웃음이 나서 연이는 천막 안 의자에 털썩 앉았다. 윤달이, 아니 새벽이 묻지도 않은 만세력을 펼쳤다.",
+      "sourceHash": "ba5e2999ffa1ff24401e7d21c0361b61ebe5f43429b896e6c3e40ba6ace769e1",
       "t": "Yeoni laughed and sat in a tent chair. Yundal—no, Saebyeok—opened his perpetual calendar without asking."
     },
     {
@@ -346,8 +346,8 @@
     },
     {
       "id": "ep-51:send-1",
-      "source": "연이는 그 자리에서 문자를 보냈다. 나야, 연이. 짧은 두 마디를 세 번 고쳐 썼다. 화면의 1은 사라지지 않았다.",
-      "sourceHash": "20452106c93b9d6f0ac2aceede5841ac18648ffae10a596b59324042dde55366",
+      "source": "‘나야, 연이.’ 그 짧은 두 마디를 세 번이나 고쳐서 그 자리에서 보냈다. 문자 옆에 붙은 1은 그대로였다.",
+      "sourceHash": "3f6e6fcee71f1566e9b03adaac5e1590c1e3cc170d2c5f3ac78a58688103d496",
       "t": "She texted on the spot. It's me. Yeoni. Two short phrases, rewritten three times. The unread 1 stayed on the screen."
     },
     {
@@ -358,8 +358,8 @@
     },
     {
       "id": "ep-51:58",
-      "source": "庚이 돌아와 있네요. 연결은 이어졌어요, 답장 시간은 명식에 안 나오지만요.",
-      "sourceHash": "f72721dcbb97b838b74d5726934c4dec6709e4d954343985375c8da87461222b",
+      "source": "庚이 돌아와 있으니 인연은 잘 이어져 있어요. 아쉽게도 여기 답장 오는 시각까진 안 나오네요.",
+      "sourceHash": "42da8ac4dfed24d27539605410ff4a628614d5571dfa970cd4f1678db1f45266",
       "t": "庚 is back. The connection holds, though reply times aren't in the chart."
     },
     {
@@ -370,8 +370,8 @@
     },
     {
       "id": "ep-51:60",
-      "source": "답장 오면 동쪽 강변으로 하세요. 꽃이 아직 남았던데, 점 말고 산책 추천이에요.",
-      "sourceHash": "daf8ee59bdcb8ded039dac338cf36648311082f57e23bcd0a31635dcfdb9b154",
+      "source": "답장 오면 동쪽 강변에서 보자고 하세요. 꽃이 아직 좀 남았던데. 이건 그냥 산책하기 좋아서 추천하는 거예요.",
+      "sourceHash": "10485379c63be947146668086a76b497bdb31099d8a373bb5db7098387ef0fce",
       "t": "If he replies, try the east riverbank. Blossoms still there. A walk recommendation, not divination."
     },
     {
@@ -412,8 +412,8 @@
     },
     {
       "id": "ep-51:search-3",
-      "source": "휴대폰 화면의 1은 그대로였다. 연이는 화면을 끌 때마다 다시 켰다.",
-      "sourceHash": "4776f5d2e2b901f08fc2cfb3d4eac8eb14f19623d9a0a2499502bd29bf563717",
+      "source": "휴대폰 화면을 끄고도 손에서 내려놓기 전에 도로 켰다. 볼 때마다 1이 붙어 있었다.",
+      "sourceHash": "23f591e6c43aa9d2c6612a80fa731f6d20f1d6f7d3fcd37c7c3848fb23b9507c",
       "t": "The 1 remained. Whenever she turned off the screen, she switched it back on."
     },
     {
@@ -424,8 +424,8 @@
     },
     {
       "id": "ep-51:66",
-      "source": "지붕 끝에 누군가 서 있었다. 우산 없이. 어깨가 반쯤 젖은 채로. 서한비였다.",
-      "sourceHash": "5a4c6b6f657658f84a298e28bfcdb8e2ba435fb49b8fcf8a22f4e290cb7e6d1e",
+      "source": "정류장 지붕 끄트머리에서 한비가 우산도 없이 비를 피하고 있었다. 한쪽 어깨는 벌써 반이나 젖었다.",
+      "sourceHash": "0993967aa80db04c938e7121c16504a6657f3760052fc56f28160cd10e75f47c",
       "t": "Someone stood at the roof's edge without an umbrella, one shoulder half wet. Seo Hanbi."
     },
     {
@@ -466,8 +466,8 @@
     },
     {
       "id": "ep-51:73",
-      "source": "연이는 우산을 기울였다. 반쯤. 서한비의 젖은 어깨 위로. 자기 왼쪽 어깨가 빗물에 젖어 들었다.",
-      "sourceHash": "f02d9e1a05733c24c458718328661f9ce4842a2e867fae8bd5410da1bb137677",
+      "source": "연이는 우산을 딱 절반만큼 한비의 젖은 어깨 쪽으로 기울였다. 그만큼 제 왼쪽 어깨로 비가 들이쳤다.",
+      "sourceHash": "e7527729025b5df4f797ce7d000db394007cb9b029f0dc0c6eb83f1b83d215e1",
       "t": "Yeoni tilted the umbrella halfway over Seo Hanbi's wet shoulder. Their own left shoulder soaked in the rain."
     },
     {
@@ -526,8 +526,8 @@
     },
     {
       "id": "ep-51:83",
-      "source": "나한테 한 일은, 이제 용서할게요. 아무 일 없던 사이로 바로 돌아가진 못해도, 다시 알아가고 싶어요.",
-      "sourceHash": "d74cd6b233f43cdb33db1ee6124578e1e6c4d22a3d9ee9031e2904ff4c598fdb",
+      "source": "저한테 한 일은 이제 용서할게요. 당장 아무 일 없던 것처럼 굴 자신은 없어요. 그래도 한비 씨랑 다시 친해지고 싶어요.",
+      "sourceHash": "96d7d421cf99bfe1d8f9035049661818d4ada81e7a85234bfaff1584958be60e",
       "t": "For what you did to me, I forgive you now. We can’t go straight back to how things were, but I want to get to know you again."
     },
     {
@@ -544,8 +544,8 @@
     },
     {
       "id": "ep-51:86",
-      "source": "쉽지 않았어요. 고리를 끊던 날부터 계속 생각했어요. 오늘도 도망가지 않고 화분을 들고 온 걸 봤고요.",
-      "sourceHash": "e55294a35d959783967a52d9cf1340444540b5c9043236cc69ed62a48345d482",
+      "source": "안 쉬웠어요. 그 고리 끊던 날부터 오늘까지 계속 생각했어요. 오늘 아침에도 봤잖아요. 도망 안 가고 두 손에 화분을 하나씩 들고 온 거.",
+      "sourceHash": "1da19af66c683bb4b3299024e9697f92f40f9a5e8d05d410872612572edd5f0e",
       "t": "It wasn’t easy. I’ve been thinking about it since you broke the ring. And today I saw you come back with those flowerpots instead of running away."
     },
     {
@@ -556,8 +556,8 @@
     },
     {
       "id": "ep-51:88",
-      "source": "그때 말할게요. 나도 참다가 한꺼번에 소리치진 않을게요. 우산부터 같이 들어요. 제 팔 아파요.",
-      "sourceHash": "513f7589e850656381660a79361bbc848c7e74f2efe4d771a78ab0facbd206b7",
+      "source": "또 그러면 그때그때 말할게요. 저도 꾹 참았다가 한꺼번에 소리 안 지르고요. 그러니까 일단 우산부터 좀 같이 들어 줘요. 팔 아파요.",
+      "sourceHash": "651b00797f4397988716a88309b137aa1e81b738fd5a0015e451d00c19988cc4",
       "t": "Then I’ll tell you. I won’t bottle everything up until I shout either. For now, help me hold this umbrella. My arm hurts."
     },
     {
@@ -652,8 +652,8 @@
     },
     {
       "id": "ep-51:104",
-      "source": "강 쪽으로 난 길. 아직 꽃이 남은 벚나무 아래. 하얀 우산을 접는 남자의 뒷모습. 젖은 은발이 가로등 빛을 받아 반짝였다.",
-      "sourceHash": "32b3bae817c0863362aeed8fee85daf5d26f34b111a894fbc29da6980be567a0",
+      "source": "아직 꽃이 남은 벚나무 아래서 남자가 흰 우산을 접고 있었다. 강 쪽을 향한 뒷모습 위로 젖은 은발이 가로등 빛을 받아 반짝였다.",
+      "sourceHash": "984abbf94d83e9fdd3bcfd617cc09a5e93f5842f2d4a56ed31a921b41d485bf6",
       "t": "A path toward the river, under a cherry tree still in bloom. A man's back as he folded a white umbrella. Wet silver hair glittered beneath the streetlight."
     },
     {
@@ -670,8 +670,8 @@
     },
     {
       "id": "ep-51:107",
-      "source": "연이가 버스에 오르자 문이 닫혔다. 연이는 창에 손바닥을 댔다. 버스가 출발했고, 남자의 뒷모습은 벚나무 뒤로 밀려났다.",
-      "sourceHash": "4109bc5bc02085024c46461b32ce9f48ad69de56e3f650274967529feeb8fbca",
+      "source": "연이가 버스에 올라서는 순간 문이 닫혔다. 부랴부랴 차창에 손바닥을 붙였지만 이미 버스가 움직이고 있었다. 남자의 뒷모습이 벚나무 뒤로 밀려났다.",
+      "sourceHash": "ff560e3870a290bc296e96788626b7f28b1c77c999e0c6bf100211bbc8474266",
       "t": "The door closed as Yeoni boarded the bus. She pressed her palm to the window. The bus pulled away, carrying his figure behind the cherry tree."
     },
     {

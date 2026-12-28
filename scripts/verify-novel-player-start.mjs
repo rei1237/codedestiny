@@ -765,10 +765,16 @@ async function verifyAtelierCast() {
     assert.match(win.spriteFor("yeon", "neutral", "pig", "lion").url, /atelier\/talking-pig\.webp$/);
     assert.match(win.spriteFor("neo", "neutral", "pig", "lion").url, /atelier\/neo_cat\.webp$/);
     assert.match(win.spriteFor("neo", "neutral", "human", "human").url, /atelier\/neo\.webp$/);
-    for (const [who, key] of [["ln","luna"],["lns","luna_sis"],["moka","moka"],["yun","yun"],["pje","seohanbi"],["mu","museong"],["crow","raven"],["rab","cheongtokki"]]) {
+    for (const [who, key] of [["ln","luna"],["lns","luna_sis"],["moka","moka"],["yun","yun"],["pje","seohanbi"],["mu","museong"],["rab","cheongtokki"]]) {
       const sprite = win.spriteFor(who, who === "mu" ? "calm" : "neutral", "pig", "lion");
       assert.ok(sprite.url.endsWith('/atelier/' + key + '.webp'), who + ' keeps its own identity');
       assert.equal(sprite.size, "400% 100%");
+    }
+    // Even after the music artist Raven has loaded, the judge must keep the authored bird portraits.
+    for (const expr of [undefined, "base", "talk", "alt"]) {
+      const judge = win.spriteFor("crow", expr, "pig", "lion");
+      assert.equal(judge.url, "/images/novel/remaster/crow/" + (expr === "alt" ? "alt" : "base") + ".webp");
+      assert.equal(judge.cls, "crow");
     }
     assert.ok(!win.spriteFor("mu", undefined, "pig", "lion").cls.includes("atelier"), "unrevealed Museong stays a shadow");
     assert.ok(!win.spriteFor("lns", "h1", "pig", "lion").cls.includes("atelier"), "healed form stays canonical");
