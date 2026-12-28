@@ -22,7 +22,7 @@ export const CONSULTATION_SERVICE_SCOPES = Object.freeze({
   'relationship-boundary-test':'relationship','naming-prompt':'naming','heukwol':'strategy','celestial-harmony':'symbolic',
   fortune:'life','karma-destiny-ai':'life','fortune-tea-house':'relationship','feature-question':'life',
   'master-love-codex':'relationship','ziwei-deep-report':'life','fusion-fortune':'life',yeongnyangi:'life',
-  'neo-education':'learning','fortune-chat-question':'life','tarot-oracle':'symbolic','love-tarot':'relationship',
+  'neo-education':'learning','fortune-chat-question':'life','fortune-chat-one-question':'life','tarot-oracle':'symbolic','love-tarot':'relationship',
   mindscan:'relationship',dream:'symbolic','yoga-guru':'practice','saju-compat-basic':'relationship',
   'pet-saju-ai':'care','geomancy-oracle':'symbolic','animal-totem':'symbolic','guardian-fortune':'life',
   'toss-native':'life',palm:'life','concept-consult':'life',

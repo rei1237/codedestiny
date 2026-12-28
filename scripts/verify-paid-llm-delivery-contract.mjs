@@ -173,7 +173,7 @@ export function boundedOrderMutationCheck(input) {
 export const KNOWN_RETRY_PENDING = Object.freeze([
   "nakshatra-ai", "human-design-report", "destiny-compass-ai",
   "relationship-boundary-test", "celestial-harmony", "fortune", "feature-question", "ziwei-deep-report",
-  "yeongnyangi", "fortune-chat-question", "toss-native", "palm",
+  "yeongnyangi", "fortune-chat-question", "fortune-chat-one-question", "toss-native", "palm",
 ]);
 const RETRY_ROUTE_RE = /path\s*===\s*["'](?:\/api\/[a-z0-9-]+)?\/retry["']/;
 const REFUND_REQUEST_ROUTE_RE = /path\s*===\s*["'](?:\/api\/[a-z0-9-]+)?\/refund-request["']/;

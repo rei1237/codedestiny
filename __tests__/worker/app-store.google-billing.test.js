@@ -201,6 +201,9 @@ beforeAll(async () => {
   freeFortunePolicy = await import("../../lib/payment/free-fortune-policy.mjs");
   registry = await import("../../worker/lib/paid-feature-registry.js");
   billingRegistry = await import("../../worker/lib/billing-feature-registry.js");
+  // 연이 한 질문은 판매 스위치와 상관없이 앱에서 살 수 없어야 하므로, 이 파일에서는 열린 상태로 둔다.
+  jest.unstable_mockModule("../../worker/lib/billing-feature-registry.js", () => ({ ...billingRegistry,
+    assertFeatureEnabled: (pricing, env) => String(pricing?.featureKey || "").startsWith("fortune-chat-one-question-") ? { ok: true } : billingRegistry.assertFeatureEnabled(pricing, env) }));
   appPricing = await import("../../worker/lib/app-store-pricing.js");
   appStore = await import("../../worker/routes/app-store.js");
   identityLib = await import("../../worker/lib/birth-scoped-unlock-identity.js");
@@ -263,6 +266,17 @@ test("Family 현재 Play SKU는 검증 전 판매 준비 중으로 실패 폐쇄
   const {status,payload}=await callRoute(new Request(`https://code-destiny.com/api/app-store/products?passTier=family&passPolicyVersion=${version}`));
   expect(status).toBe(503);
   expect(payload.code).toBe("APP_SKU_NOT_VERIFIED");
+});
+
+test.each(["intent", "verify"])("연이 한 질문 상담은 앱 구매 %s 를 만들지 않는다", async (step) => {
+  const { status, payload } = await callRoute(postJson(`/google/${step}`, {
+    featureKey: "fortune-chat-one-question-core", productId: "cd_payg_3000", requestId: "yeoni-one-question", purchaseToken: "yeoni-one-question",
+  }));
+  expect(status).toBe(409);
+  expect(payload.code).toBe("APP_PRODUCT_UNAVAILABLE");
+  expect(mockIntentCreate).not.toHaveBeenCalled();
+  expect(mockPaymentCreate).not.toHaveBeenCalled();
+  expect(global.fetch).not.toHaveBeenCalled();
 });
 
 // v5 SKU는 Play Console 등록 뒤 승인 목록에 오른다. 그때까지 결제 의도를 만들지 않는다.

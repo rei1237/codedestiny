@@ -10,7 +10,8 @@ import { findMoonstoneSpendEvidence, moonstoneSpendRefundFilter } from '../lib/m
 import { calculatePaidFeatureMembershipCreditCost } from '../lib/paid-feature-registry.js';
 import { findGuardianFortuneFreeTrial } from '../lib/guardian-fortune-usage.js';
 import { YeongnyangiRequest } from '../lib/yeongnyangi-models.js';
-import { chatCardClaim, chatPassClaim, chatPaymentRequestId } from './access-methods.js';
+import { isChatOneQuestionKey } from '../../lib/fortune/chat-products.js';
+import { chatCardClaim, chatPassClaim, chatPaymentMatch, chatPaymentRequestId } from './access-methods.js';
 export { PER_USE_SOURCES } from './access-methods.js';
 
 const paidStatuses = ['paid','success','fulfilled'];
@@ -53,7 +54,8 @@ export async function findPerUseEvidence(row, owner, session = null, commitMarke
   if (source === 'payment') {
     return read(Payment, { _id: String(row.perUseEvidenceId || ''), userId: owner, featureKey: row.featureKey,
       status: { $in: paidStatuses }, refundLock: null, 'metadata.unlockRevoked': { $ne: true },
-      ...requestKeys(rid, ['requestId','idempotencyKey','merchantUid','impUid']) });
+      // A reserved delivery refund and a new generation cannot both hold the same payment.
+      'metadata.yeongnyangiRefundPending': { $ne: true }, ...chatPaymentMatch(id) });
   }
   if (source === 'point') return read(PointHistory, pointFilter(row, owner, rid));
   if (source === 'ledger') {
@@ -107,8 +109,14 @@ export async function proveChatAccess(env, { row, userId, owner, coinPrice, choi
   const rid = chatPaymentRequestId(String(row._id)), featureKey = row.featureKey;
   const input = { userId, featureKey, coinPrice, requestId: rid };
   const required = () => failure(402, 'PAYMENT_REQUIRED', { paidFeatureKey: featureKey, paymentRequestId: rid });
+  // 한 질문 상담은 카드로만 연다. 이용권을 고르면 증빙을 찾기 전에 거절하고, 카드(또는 관리자) 말고는 어떤 사용 기록도 받지 않는다.
+  const cardOnly = isChatOneQuestionKey(featureKey);
+  if (cardOnly && choice === 'pass') throw failure(402, 'DIRECT_ONLY_PAYMENT_REQUIRED', { paidFeatureKey: featureKey, paymentRequestId: rid });
   let proof = await verifyPerUsePayment(env, { ...input, requireExisting: true });
   if (proof?.proven === null) throw failure(503, 'PAYMENT_EVIDENCE_PENDING');
+  if (cardOnly && !(proof?.proven === true && ['payment', 'admin'].includes(proof.source))) {
+    throw choice === 'checkout' ? failure(503, 'PAYMENT_EVIDENCE_PENDING') : required();
+  }
   if (proof?.proven !== true) {
     if (await withMongoRetry(env, () => findGuardianFortuneFreeTrial({ userId: owner, requestId: rid }), readOptions)) {
       return { accessMethod: 'ACCOUNT_FREE_TRIAL', consumeTrial: false };

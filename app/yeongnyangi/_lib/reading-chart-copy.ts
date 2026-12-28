@@ -8,7 +8,11 @@ const ko={section:'운세별 계산 근거',heading:'이야기의 바탕을 펼�
 type Copy=typeof ko;
 const en:Copy={section:'Calculation sources by reading',heading:'Explore the basis of your reading',select:'Select a calculation detail',none:'No planets in this placement',wheel:'Birth chart drawn from the saved longitudes and house cusps. Select a planet below for details.',timingSelect:'Select a calculated period',timing:'Saved timing',related:'Chapters connected to this detail',more:(n:number)=>`Show ${n} more related chapters`,empty:'Connected chapters will appear here when saved.',limits:'Calculation method and limits of interpretation',weight:(label:string)=>`Weight of ${label}`,sourceStored:'Calculation snapshot saved at purchase',sourceCards:'Card spread saved on the server'};
 const ja:Copy={section:'鑑定ごとの計算根拠',heading:'鑑定の根拠を見てみましょう',select:'計算根拠を選択',none:'この配置に惑星はありません',wheel:'保存された黄経とハウス境界から描いた出生チャートです。下の一覧で惑星を選ぶと詳細を確認できます。',timingSelect:'計算された時期を選択',timing:'保存された時期の流れ',related:'この根拠につながる章',more:(n:number)=>`関連する章をあと${n}件表示`,empty:'関連する章が保存されるとここから読めます。',limits:'計算方法と解釈の限界',weight:(label:string)=>`${label}の重み`,sourceStored:'購入時に保存された計算根拠',sourceCards:'サーバーに保存されたカードの配置'};
-export const chartCopy=(locale?:ReadingLocale):Copy=>locale==='ko'||!locale?ko:locale==='ja'?ja:isNativeChartLocale(locale)?nativeChartCopy(locale):en;
+/** 영냥이 말투가 아닌 화면(연이의 한 질문 상담)이 고르는 존댓말. 한국어에만 있다. */
+export type ChartVoice='honorific';
+const koHonorific:Copy={...ko,heading:'답의 바탕이 된 자료예요',timingSelect:'살펴본 시기 선택',timing:'살펴본 시기',related:'이 자료로 쓴 이야기',sourceStored:'상담을 신청할 때 저장해 둔 계산이에요',sourceCards:'이 상담에 묶어 둔 카드예요'};
+export const isHonorific=(locale?:ReadingLocale,voice?:ChartVoice)=>voice==='honorific'&&(locale==='ko'||!locale);
+export const chartCopy=(locale?:ReadingLocale,voice?:ChartVoice):Copy=>isHonorific(locale,voice)?koHonorific:locale==='ko'||!locale?ko:locale==='ja'?ja:isNativeChartLocale(locale)?nativeChartCopy(locale):en;
 
 const terms:Record<string,[string,string]>={
  '나의 사주와 오행':['My saju and five elements','私の四柱推命と五行'],'열두 궁에 담긴 삶':['Life across the twelve palaces','十二宮に表れる人生'],'별 사이의 관계':['Relationships between the stars','星の間の関係'],'라시 차트와 별의 주기':['Rashi chart and planetary periods','ラーシチャートと惑星の周期'],'나의 출생 차트':['My birth chart','私の出生チャート'],'질문 위에 펼친 카드':['Cards drawn for your question','質問に向けて引いたカード'],
@@ -60,7 +64,19 @@ const limitations:Record<string,[string,string]>={
  '출생 차트 해석이며 실시간 트랜짓은 포함하지 않습니다.':['This is a birth chart interpretation and does not include live transits.','出生チャートの解釈であり、現在のトランジットは含みません。'],
  '질문 당시의 카드 상징을 읽습니다. 천문 계산이나 미래의 확정 증거가 아닙니다.':['The cards reflect symbols at the time of the question. They are not astronomical calculations or proof of future events.','質問時に引いたカードの象徴を読みます。天文計算や未来の確定的な証拠ではありません。']
 };
-export function chartLimitation(value:string,locale?:ReadingLocale):string{
+/** '계산된 시기 · 丙午'처럼 이름만 있는 시기에 저장된 연도를 붙인다. 날짜는 새로 계산하지 않는다. */
+export function datedTimingLabel(group:{label:string;items:{label:string;value:string}[]}):string{
+ const name=group.label.replace(/^계산된 시기 · /,'').replace(/^[\u4e00-\u9fff]{2}$/,pair=>{
+  const stem='甲乙丙丁戊己庚辛壬癸'.indexOf(pair[0]),branch='子丑寅卯辰巳午未申酉戌亥'.indexOf(pair[1]);
+  return stem<0||branch<0?pair:'갑을병정무기경신임계'[stem]+'자축인묘진사오미신유술해'[branch];
+ });
+ if(/\d{4}/.test(name))return name;
+ const value=(label:string)=>group.items.find(item=>item.label===label)?.value||'';
+ const year=/^(\d{4})$/.exec(value('연도')),term=/^(\d{4})-(\d{2})/.exec(value('절입일')),start=/^(\d{4})(?:-(\d{2}))?/.exec(value('시작'));
+ return year?`${year[1]}년 ${name}`:term?`${term[1]}년 ${Number(term[2])}월 ${name}`:start?`${name} · ${start[1]}년${start[2]?` ${Number(start[2])}월`:''}부터`:name;
+}
+export function chartLimitation(value:string,locale?:ReadingLocale,voice?:ChartVoice):string{
+ if(isHonorific(locale,voice))return value.replace('조건을 살핀다.','조건을 살펴요.').replace('자료가 아니다.','자료는 아니에요.');
  if(!locale||locale==='ko')return value;
  if(isNativeChartLocale(locale)){
   if(value.startsWith('상대: '))return `${consultationInputCopy(locale).partner}: ${chartLimitation(value.slice(4),locale)}`;

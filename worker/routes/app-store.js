@@ -7,6 +7,7 @@ import { CONTENT_ENTITLEMENT_SOURCES, CONTENT_ENTITLEMENT_STATUSES, Payment, Use
 import { requireAuth } from "../lib/auth.js";
 import { getRoutePath, handleRouteError, json, methodNotAllowed, notFound, readJson } from "../lib/http.js";
 import { getBillingFeaturePricing, assertFeatureEnabled } from "../lib/billing-feature-registry.js";
+import { isChatOneQuestionKey } from "../../lib/fortune/chat-products.js";
 import { calculateMembershipCreditCost } from "../lib/billing-policy.js";
 import {
   getPaidFeatureBillingType,
@@ -204,7 +205,7 @@ function resolveProductCoinPrice(pricing) {
  */
 function resolveProduct(pricing, env, body = {}) {
   const featureKey = cleanText(pricing?.featureKey || body.featureKey);
-  if (featureKey === 'neo-email-consultation' || featureKey === 'neo-education-career') throw Object.assign(new Error('이 상담은 앱 내 결제를 지원하지 않습니다.'), {status:409,code:'APP_PRODUCT_UNAVAILABLE'});
+  if (featureKey === 'neo-email-consultation' || featureKey === 'neo-education-career' || isChatOneQuestionKey(featureKey)) throw Object.assign(new Error('이 상담은 앱 내 결제를 지원하지 않습니다.'), {status:409,code:'APP_PRODUCT_UNAVAILABLE'});
   const billingType = getPaidFeatureBillingType(featureKey);
   const coinPrice = resolveProductCoinPrice(pricing);
 

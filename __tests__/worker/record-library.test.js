@@ -63,6 +63,8 @@ let collections;
 beforeAll(async () => {
   const db = await import('../../worker/lib/db.js'); mongoose = db.mongoose;
   const auth = await import('../../worker/lib/auth.js');
+  // jest 는 상담 서비스의 타입 전용 import 를 해석하지 못한다. 여기서는 링크·소유권만 보므로 표시 함수만 대신한다.
+  jest.unstable_mockModule('../../worker/yeongnyangi/service.ts',()=>({presentFortune:doc=>({id:doc._id,state:doc.state})}));
   jest.unstable_mockModule('../../worker/lib/db.js',()=>({...db,connectDb:async()=>{}}));
   jest.unstable_mockModule('../../worker/lib/auth.js',()=>({...auth, requireUserFromRequest:async()=>{
     if (!user) { const {createHttpError} = await import('../../worker/lib/http.js'); throw createHttpError(401,'Login required'); }
@@ -95,6 +97,19 @@ test('ordinary Yeongnyangi readings join the archive as their own read-only sour
  user=foreign;expect((await(await route(request('?source=yeongnyangi'),{})).json()).items).toEqual([]);
  expect((await route(request('/detail?source=yeongnyangi&id='+'a'.repeat(64)),{})).status).toBe(404);
 });
+test('a Yeoni one-question consultation lives in the Yeoni archive and reopens on its own result screen',async()=>{
+ const id='d'.repeat(64),screen='/fortune-chat/question/?consultation='+id;
+ stores.yeongnyangi_requests=[seed('4','04',{_id:id,state:'COMPLETED',featureKey:'fortune-chat-one-question-core',persona:'yeoni',manifest:[{id:'c1',title:'첫 장'}],chapters:[{id:'c1',title:'첫 장'}]})];
+ const body=await(await route(request(),{})).json();
+ expect(body.items).toHaveLength(1);
+ expect(body.items[0]).toMatchObject({source:'chat-consultation',serviceId:'fortune-chat-one-question-core',serviceName:'연이 한 질문 상담',character:'yeoni',href:screen,recoveryHref:screen,startHref:'/fortune-chat/question/'});
+ expect((await(await route(request('?source=yeongnyangi'),{})).json()).items).toEqual([]);
+ expect((await route(request('/detail?source=yeongnyangi&id='+id),{})).status).toBe(404);
+ expect((await(await route(request('/detail?source=chat-consultation&id='+id),{})).json()).record.nativeHref).toBe(screen);
+ user=foreign;expect((await(await route(request(),{})).json()).items).toEqual([]);
+ expect((await route(request('/detail?source=chat-consultation&id='+id),{})).status).toBe(404);
+});
+
 test('Yeongnyangi archive hides the same stale unpaid orders as the Yeongnyangi library, and hides nothing when orders cannot be read',async()=>{
  const visibility=await import('../../worker/yeongnyangi/library-visibility.js');
  const {RECORD_SERVICES}=await import('../../lib/records/service-registry.js');

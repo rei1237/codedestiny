@@ -13,7 +13,7 @@ import {conversationView} from './fortune/ask/conversation';
 import {questionSkyReading} from './fortune/question-sky-preparation';
 import {CONSULTATION_BUDGET_VERSION,consultationBudget,fusionPremiumManifest,allocateConsultationBudget,withRequestedPeriodScope} from './fortune/consultation-budget';
 import {QUESTION_POLICY_VERSION,questionDecision,questionTopic,assertQuestionOrder,questionManifest,LONG_QUESTION_BACKGROUND,type QuestionFish} from './fortune/ask/question-policy';
-import {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION,oneQuestionManifest} from './fortune/ask/one-question';
+import {ONE_QUESTION_PLANS,ONE_QUESTION_VERSION,oneQuestionManifest,yeoniQuestionManifest} from './fortune/ask/one-question';
 import {lifeConsultationManifest,withLifeEditorial,withReportQuestion} from './fortune/life-consultation';
 import {QUESTION_BRANCHES_FLAG,questionBranchesOn} from './fortune/life-consultation-contract';
 import {LIFE_CONSULTATION_VERSION,lifeAccuracyEnabled} from './fortune/life-consultation-contract';
@@ -59,7 +59,7 @@ import { connectDb, withMongoRetry } from '../lib/db.js';
 import { getEnv } from '../lib/env.js';
 import { resolveChargeAmountKRW } from '../lib/portone.js';
 import { domains } from './fortune';
-import { getProduct, getChatProduct, getOrderProduct, oneQuestionSaleOpen, resolveStoredProduct, chatTarotKinds } from './payments/catalog';
+import { getProduct, getChatProduct, getOrderProduct, getYeoniQuestionProduct, oneQuestionSaleOpen, resolveStoredProduct, chatTarotKinds } from './payments/catalog';
 import { analyze } from './fortune/analysis';
 import { readingManifest, questionFactSelectors } from './fortune/reading-manifest';
 import { withPracticePlan } from './fortune/practice-plan';
@@ -150,8 +150,11 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   const locale=readingLocale(body.locale);
   // Symbolic modes validate native headings against stable section and evidence IDs.
   const attempt=consultationAttempt(body);
-  if(persona&&body.questionDecision!==undefined&&!['mackerel','salmon','flounder','tuna'].includes(body.fishId))throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
-  const product=persona?getChatProduct(body.domain,body.questionDecision!==undefined?body.fishId:undefined):getOrderProduct(body.productId);
+  // 한 질문 등급은 연이만 받는다. 생선 등급이나 다른 상품 번호와 함께 온 주문은 어느 가격인지 알 수 없으므로 거절한다.
+  const yeoniQuestion=persona&&body.questionPlan!==undefined?getYeoniQuestionProduct(body.domain,body.questionPlan):undefined;
+  if(yeoniQuestion&&(persona!=='yeoni'||body.fishId!==undefined||body.productId!==undefined&&body.productId!==yeoniQuestion.id))throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
+  if(persona&&!yeoniQuestion&&body.questionDecision!==undefined&&!['mackerel','salmon','flounder','tuna'].includes(body.fishId))throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
+  const product=yeoniQuestion?yeoniQuestion:persona?getChatProduct(body.domain,body.questionDecision!==undefined?body.fishId:undefined):getOrderProduct(body.productId);
   if(product.questionPlan){
     // 한 질문 상담: 질문 판정이 있는 새 주문만, 결제 등록소가 판매를 연 등급만 받는다.
     if(body.mode||body.questionDecision===undefined)throw new FortuneError('QUESTION_PRODUCT_MISMATCH');
@@ -247,7 +250,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
     try{return await readRequest(env,userId,reportIntentId);}catch(error:any){if(error?.code!=='FORTUNE_NOT_FOUND')throw error;}
   }
   // 판매 중지 중에도 같은 시도의 저장된 상담은 위에서 그대로 돌려준다.
-  if(product.questionPlan&&!oneQuestionSaleOpen(product.questionPlan))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
+  if(product.questionPlan&&!oneQuestionSaleOpen(product))throw new FortuneError('PRODUCT_SALE_DISABLED',409);
   if (!legacyReadOnly && !providerReady(env)) throw new FortuneError('LLM_NOT_CONFIGURED',503);
   if (product.domain==='tarot' && product.readingKind==='single') body={...body,profileId:'tarot-question'};
   if (typeof body.profileId !== 'string' || !body.profileId || body.profileId.length>80) throw new FortuneError('PROFILE_REQUIRED');
@@ -346,7 +349,7 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
 
   if(locale==='ko'&&!persona&&!body.mode&&product.readingKind!=='single')manifest=allocateConsultationBudget(manifest,product.fishId);
   if(decision){
-    manifest=product.questionPlan?oneQuestionManifest(product.domain,product.questionPlan,decision,tarotOrder?.spread,body.question||'')
+    manifest=product.questionPlan?(yeoniQuestion?yeoniQuestionManifest:oneQuestionManifest)(product.domain,product.questionPlan,decision,tarotOrder?.spread,body.question||'')
       :questionManifest(product.domain,product.fishId as QuestionFish,decision,tarotOrder?.spread,body.question||'',!persona&&!body.mode);
     product.manifestVersion=READING_V6_VERSION;product.chapterCount=manifest.length;
   }
@@ -536,7 +539,9 @@ export async function drawTarotSpread(env: Record<string, unknown>, userId: stri
   if(row.state!=='AWAITING_DRAW')throw new FortuneError('TAROT_DRAW_NOT_AVAILABLE',409);
   const spread=row.snapshot.tarotSpread;
   const {method,picks}=tarotPicks(body,spread.cardCount);
-  const tarot=domains.tarot.buildContext(pinDomainFacts(attachNatalProfile(tarotSpreadContext(spread,row.snapshot.tarotDeck,picks,row.snapshot.tarotInputs||{}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}));
+  // Yeoni and Neo speak in their own voice here too. The wording changes before the facts are pinned, or the pin rejects them.
+  const drawnContext=tarotSpreadContext(spread,row.snapshot.tarotDeck,picks,row.snapshot.tarotInputs||{});
+  const tarot=domains.tarot.buildContext(pinDomainFacts(attachNatalProfile(row.persona?withChatTarotVoice(drawnContext):drawnContext, row.snapshot.tarotInputs || {}, {runtimeEnv:env}), row.snapshot.tarotInputs || {}, {runtimeEnv:env}));
   // The cards decide the stance, so a pinned order writes its trait lines in the same single update as the draw.
   const analysis=row.snapshot.analysis,pinned=analysis.traitReading;
   const drawn=pinned?.pending?buildTraitReading({analysis:{...analysis,contexts:{...analysis.contexts,tarot}},manifest:row.snapshot.manifest,systems:['tarot'],speech:pinned.speech}):null;

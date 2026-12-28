@@ -840,6 +840,42 @@ describe('fortune-chat per-use access',()=>{
   const passReceipt={_id:'507f1f77bcf86cd799439099',userId:owner,featureKey:chat.featureKey,kind:'deduct',metadata:{requestId:'fc-id',accessMethod:'FAMILY'}};
   const activate=(access,id='id')=>repo.attachPayment({},owner,id,5000,{currentAmountKRW:5000,...(access?{access}:{})});
 
+  describe('연이 한 질문 상담은 카드로만 열린다',()=>{
+    const question={...values,productId:'yeoniq_saju_deep',featureKey:'fortune-chat-one-question-deep',amountKRW:10000,persona:'yeoni'};
+    const open=access=>repo.attachPayment({},owner,'id',10000,{currentAmountKRW:10000,...(access?{access}:{})});
+    test('이용권과 꿀방울은 증빙을 찾기 전에 거절하고 차감하지 않는다',async()=>{
+      familyUser={_id:owner,profileSubscription:{tier:'family',passTier:'family',isActive:true}};
+      await repo.createRequest({},owner,'id',question);
+      const error=await open('pass').catch(e=>e);
+      expect(error).toMatchObject({status:402,code:'DIRECT_ONLY_PAYMENT_REQUIRED'});
+      expect(error.payload).toMatchObject({paidFeatureKey:question.featureKey,paymentRequestId:'fc-id'});
+      await expect(open('honey')).rejects.toMatchObject({status:409,code:'HONEY_NOT_AVAILABLE'});
+      expect(verifyPerUse).not.toHaveBeenCalled();
+      expect(requests[0]).toMatchObject({state:'CREATED'});
+      expect(requests[0].accessMethod).toBeFalsy();
+    });
+    test.each(['pass','ledger','point','honey'])('다른 사용 기록(%s)으로는 열리지 않는다',async source=>{
+      verifyPerUse.mockResolvedValue({proven:true,source,reason:'',transactionId:'other'});
+      await repo.createRequest({},owner,'id',question);
+      await expect(open()).rejects.toMatchObject({status:402,code:'PAYMENT_REQUIRED'});
+      expect(requests[0]).toMatchObject({state:'CREATED'});
+    });
+    test('과거 무료 체험이 남아 있어도 열리지 않는다',async()=>{
+      verifyPerUse.mockResolvedValue({proven:false,source:'',reason:'NO_EXISTING_CONSUMPTION'});
+      accounts.push({userId:owner,freeLimit:1,freeUsed:1,reserved:0,trialRequestIds:['fc-id']});
+      await repo.createRequest({},owner,'id',question);
+      await expect(open()).rejects.toMatchObject({status:402,code:'PAYMENT_REQUIRED'});
+      await expect(open('checkout')).rejects.toMatchObject({status:503,code:'PAYMENT_EVIDENCE_PENDING'});
+      expect(requests[0]).toMatchObject({state:'CREATED'});
+    });
+    test('카드 결제가 확인되면 그 결제로 열린다',async()=>{
+      payments.push({...chatPayment,featureKey:question.featureKey});
+      verifyPerUse.mockResolvedValue({proven:true,source:'payment',reason:'',transactionId:'pay-fc'});
+      await repo.createRequest({},owner,'id',question);
+      expect(await open('checkout')).toMatchObject({accessMethod:'PER_USE',perUseSource:'payment',perUseEvidenceId:'pay-fc',state:'PAID'});
+    });
+  });
+
   test('an existing fc- payment is pinned, generates, and a later refund stops it',async()=>{
     payments.push({...chatPayment});
     verifyPerUse.mockResolvedValue({proven:true,source:'payment',reason:'',transactionId:'pay-fc'});

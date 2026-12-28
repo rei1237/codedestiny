@@ -131,17 +131,19 @@
 - 이집트·이파·찻잎점·룬·관상의 웹 본체 계산 엔진 위치.
 - 구성기학 존재 여부.
 
-## 한 질문 상담 등급·판매 스위치 (2026-12-23)
+## 한 질문 상담 등급·판매 스위치 (2026-12-28 연이로 이동)
 
-판매 스위치는 `worker/lib/paid-feature-registry.js` 의 `ONE_QUESTION_PRICES` 각 키에 있는 `saleEnabled` 다. 세 키를 활성화했다. 신규 판매를 중지하려면 해당 키의 `saleEnabled`를 `false`로 바꾸고 배포한다. 기존 주문과 보관함은 유지한다. `GET /api/yeongnyangi/one-question/products`에서 노출 상태와 가격을 대조한다.
+판매 스위치는 `worker/lib/paid-feature-registry.js` 의 `ONE_QUESTION_PRICES` 각 키에 있는 `saleEnabled` 다. 연이 세 키(`fortune-chat-one-question-*`)만 켜 두었다. 신규 판매를 중지하려면 해당 키의 `saleEnabled`를 `false`로 바꾸고 배포한다. 기존 주문과 보관함은 유지한다. `GET /api/fortune-chat/consultations/catalog` 응답의 `oneQuestion`에서 노출 상태와 가격을 대조한다.
+
+영냥이 세 키(`yeongnyangi-one-question-*`, 상품 id `oneq_<체계>_<등급>`)는 2026-12-28 에 신규 판매만 닫았다. 이미 산 상담의 생성·이어 묻기·재열람·환불은 그대로다. 옛 주소 `/yeongnyangi/fortune/?flow=question&oneQuestion=1` 은 `domain` 을 지닌 채 `/fortune-chat/question/` 으로 옮겨 간다.
 
 | 등급 | 상품 id | 결제 키 | 가격 | 장 | 총 질문 | 결제 수단 |
 |---|---|---|---|---|---|---|
-| 핵심 상담 | `oneq_<체계>_core` | `yeongnyangi-one-question-core` | 3,000원 | 3 | 1회 | 단건만 |
-| 흐름 상담 | `oneq_<체계>_flow` | `yeongnyangi-one-question-flow` | 5,000원 | 5 | 2회(이어 묻기 1) | 단건만 |
-| 심층 상담 | `oneq_<체계>_deep` | `yeongnyangi-one-question-deep` | 10,000원 | 7 | 3회(이어 묻기 2) | 단건만 |
+| 핵심 상담 | `yeoniq_<체계>_core` | `fortune-chat-one-question-core` | 3,000원 | 3 | 1회 | 단건만 |
+| 흐름 상담 | `yeoniq_<체계>_flow` | `fortune-chat-one-question-flow` | 5,000원 | 5 | 2회(이어 묻기 1) | 단건만 |
+| 심층 상담 | `yeoniq_<체계>_deep` | `fortune-chat-one-question-deep` | 10,000원 | 7 | 3회(이어 묻기 2) | 단건만 |
 
-`<체계>` 는 표 B 에서 연결됨으로 적은 6개(saju·ziwei·astrology·sukuyo·vedic·tarot)다. 이용권·월정석은 받지 않는다(`paymentScope: direct_only`). 자동 결제·자동 갱신은 없다.
+`<체계>` 는 표 B 에서 연결됨으로 적은 6개(saju·ziwei·astrology·sukuyo·vedic·tarot)다. 이용권·월정석·꿀방울은 받지 않는다(`paymentScope: direct_only`). 자동 결제·자동 갱신은 없다.
 
 장 순서(`worker/yeongnyangi/fortune/ask/one-question.ts`). 고등어 질문 상담의 장을 골라 쓰므로 근거 선택과 검증은 기존 계약을 따른다.
 
@@ -155,7 +157,26 @@
 | 6 | 두 선택을 나란히 놓고 보기 |  |  | ○ |
 | 7 | 내게 맞는 다음 순서 |  |  | ○ |
 
-검산: `node --test __tests__/ui/yeongnyangi-one-question.test.mjs __tests__/ui/yeongnyangi-one-question-order.test.mjs`. 주문 스냅샷의 `questionContract.oneQuestion={version,plan,chapters}` 와 `questionContract.followups` 가 등급 값과 같은지, 장 수가 3·5·7 인지, 판매가 꺼지면 세 등급 모두 막히는지를 본다.
+검산: `node --test __tests__/ui/yeoni-one-question-order.test.mjs __tests__/ui/yeongnyangi-one-question.test.mjs __tests__/ui/yeongnyangi-one-question-order.test.mjs`. 주문 스냅샷의 `questionContract.oneQuestion={version,plan,chapters}` 와 `questionContract.followups` 가 등급 값과 같은지, 장 수가 3·5·7 인지, 판매가 꺼지면 세 등급 모두 막히는지를 본다.
+
+## 연이 한 질문의 답 장 근거 (2026-12-28)
+
+연이의 한 질문 상담은 장 구성이 같고, 세 번째 장(답)만 다르다(`one-question.ts` 의 `yeoniQuestionManifest`). 답 장은 아래 근거를 읽는다. 표는 mock 주문의 `selectChapterFacts` 결과이고 모델은 부르지 않았다. "연이만"은 영냥이 한 질문의 답 장에는 없는 근거다.
+
+| 체계 | 바탕 근거 | 할까 말까·언제·왜·어떻게(지금의 질문) | 옮겨 가는 시기를 묻는 질문 |
+|---|---|---|---|
+| 사주 | 사주팔자, 일간, 오행, 십신, 계절, 합충, 강약, 용신, 종격 여부 | 올해 세운 `yearlyLuck`, 월운 `monthlyLuck`, 지금 대운 `majorLuck.currentCycle`(연이만) | `questionTiming`, `advancedFactors` |
+| 자미두수 | 명궁, 신궁, 십이궁, 사화, 삼방사정, 질액궁, 재물·일의 바탕(이직 질문에서는 빠짐) | `yearlyTimeline`, 대한 `majorLuck`(연이만) | `questionTiming` |
+| 베다 | 라그나, 달, 나크샤트라, 행성, 하우스, 요가 | `vimshottariDasha` | `questionTiming` |
+| 점성술 | 행성, 상승점, 하우스, 각 | 계산된 시기 값 없음 | 지원하지 않음 |
+| 숙요 | 본명숙 | 계산된 시기 값 없음 | 지원하지 않음 |
+| 타로 | 뽑은 카드와 배열 | 계산된 시기 값 없음 | 지원하지 않음 |
+
+- 시기 값이 없는 체계는 답 장 지시가 "날짜나 달을 지어내지 않고, 움직여도 좋은 조건과 기다려야 할 신호로 답한다"로 바뀐다. 때를 묻는 질문에는 화면이 사주를 권한다.
+- `majorLuck.currentCycle` 은 지금 대운의 이름·기간·원국과의 관계만 싣는다. 대운 안의 해마다 세부 행은 뺀다(약 28,000자). 올해는 세운과 월운이 맡는다.
+- 답 장 지시의 순서는 답 → 이유가 되는 근거 두세 가지 → 결론이 달라지는 조건 → 오늘 할 행동 하나다.
+
+검산: `node --test __tests__/ui/yeoni-one-question-evidence.test.mjs`.
 
 ## 카카오 설정 자료 (운영 변경은 별도 승인 뒤)
 
@@ -181,7 +202,7 @@
 > 생년월일 같은 정보는 채팅이 아니라 로그인한 화면에서만 받아요.
 
 - 버튼 1 `내 상담 이어보기` → `https://code-destiny.com/records/`
-- 버튼 2 `한 질문 상담하기` → `https://code-destiny.com/yeongnyangi/fortune/?flow=question&oneQuestion=1`
+- 버튼 2 `한 질문 상담하기` → `https://code-destiny.com/fortune-chat/question/`
 - 20:55~08:00 에는 광고성 메시지를 보내지 않는다. 그 시간에 밀린 발송을 다른 경로로 대신 보내지 않는다.
 - 친구 전용 혜택·할인은 걸지 않는다. 친구 추가 제안은 상담을 읽은 직후 화면 안에서 한 번만 하고, 팝업이나 자동 앱 전환은 쓰지 않는다.
 

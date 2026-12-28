@@ -65,6 +65,7 @@ export const PAID_LLM_DELIVERY_CONTRACT = Object.freeze([
   // Its cron settles reserved refunds; it does not use the legacy seven-day retry window.
   { service: 'neo-education', files: ['worker/neo-education/routes.js', 'worker/neo-education/billing.js', 'worker/neo-education/work.js', 'worker/neo-education/generation.ts', 'worker/neo-education/refund.js'], featureKeys: ['neo-education-career'], refunds: ['cancelPortOnePayment', 'restoreMonthly', 'restorePass'] },
   { service: 'fortune-chat-question', files: ['worker/yeongnyangi/per-use-access.js', 'worker/yeongnyangi/repository.js', 'worker/routes/fortune-chat-consultations.js'], featureKeys: ['fortune-chat-question-*'], refunds: ['refundYeongnyangiMoonstone', 'refundPassCoverage'], gap: 'PER_USE 카드 환불은 지원 검토로 유지: 2026-11-18 승격 검증에서 보관 초안 보호 전 PG 취소 결함을 재현하여 신규 자동 환불을 제외했다. 원자적 환불 예약·재시도 정산을 구현하기 전에는 자동 취소하지 않는다' },
+  { service: 'fortune-chat-one-question', files: ['worker/yeongnyangi/per-use-access.js', 'worker/yeongnyangi/repository.js', 'worker/yeongnyangi/terminal-refund.js', 'worker/routes/fortune-chat-consultations.js'], featureKeys: ['fortune-chat-one-question-*'], refunds: ['refundPaymentAsOperator'] },
   { service: 'tarot-oracle', files: ['worker/lib/tarot-oracle-delivery.js', 'worker/routes/tarot.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['tarot-prompt-maker', 'tarot-prompt-maker-standard', 'tarot-prompt-maker-deep', 'tarot-prompt-maker-master'], refunds: narrative },
   { service: 'love-tarot', files: ['worker/lib/love-tarot-delivery.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['tarot-love-relationship'], refunds: narrative },
   { service: 'mindscan', files: ['worker/lib/mindscan-delivery.js', 'worker/routes/paid-narrative-retry.js'], featureKeys: ['tarot-mindscan'], refunds: narrative },
@@ -117,6 +118,7 @@ export const PAID_LLM_DELIVERY_TESTS = Object.freeze({
   'yeongnyangi': '__tests__/worker/yeongnyangi-recovery.test.js',
   'neo-education': '__tests__/worker/neo-education-fulfillment.test.js',
   'fortune-chat-question': '__tests__/worker/yeongnyangi-repository.test.js',
+  'fortune-chat-one-question': '__tests__/worker/yeongnyangi-terminal-refund.test.js',
   'tarot-oracle': '__tests__/worker/oracle-consultation.route.test.js',
   'love-tarot': '__tests__/worker/love-tarot-delivery.route.test.js',
   'mindscan': '__tests__/worker/mindscan-delivery.route.test.js',

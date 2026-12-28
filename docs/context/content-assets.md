@@ -20,6 +20,8 @@
 
 인간형 상담 본편과 마스코트 이용 안내의 형태를 구분한다. 원고 대사·도표, 컷마다 등장하는 인물 수와 장신구를 시트와 대조하고, 홈 표지·목록 미리보기·본편에서 각각 확인한다.
 
+예외(2026-12-27 사용자 결정): 연이의 한 질문 상담 `/fortune-chat/question/`은 첫 화면부터 기다림·결과까지 상담 본편도 **꽃돼지 연이**로만 그린다. 인간형 연이 그림을 이 화면에 쓰지 않는다. 주제 일곱 장은 사람 없는 사물 그림이다. 파일은 `public/images/fortune-chat/question/`, 출처는 [그림 원장](../design/yeoni-garden-art.jsonl)의 `question-*`, 문장 전문은 [프롬프트 문서](../prompts/2026-12-27-yeoni-one-question-art.md)에 있다.
+
 ## Content Assets
 
 - **캐릭터**: 상담가 셋 — 영냥이(주인공, `app/yeongnyangi/`, 마스터 이미지 `public/assets/yeongnyangi/original/hero-800.webp`)·연이(꽃돼지, `components/yeon/` YeonSpriteFrame 등)·네오. 정체성·목소리 정본은 [design-canon](design-canon.md)

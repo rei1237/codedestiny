@@ -44,23 +44,26 @@ test('editing a saved question restores its profile and scope without putting th
  assert.deepEqual(draft.questionDecision,reading.consultation.questionDecision);
 });
 
-test('한 질문 조건 수정은 전용 경로에 운세와 분량을 복원하고 원문과 결제 식별자를 URL에 넣지 않는다',()=>{
- const saved=new Map(),context=vm.createContext({sessionStorage:{setItem:(key,value)=>saved.set(key,value)},FISH_CHOOSER_PATH:'/yeongnyangi/fortune/'});
- vm.runInContext(js,context);
- for(const domain of ['saju','ziwei','sukuyo','vedic','astrology','tarot'])for(const questionPlan of ['core','flow','deep']){
-  const reading={productId:'oneq_'+domain+'_'+questionPlan,product:{domain,fishId:'mackerel',questionPlan},profileId:'private-profile',locale:'ko',
-   consultation:{question:'이직을 준비해도 괜찮을까요?',questionDecision:{category:'job_change',confirmed:true},consultationKind:domain==='tarot'?'spread':'ask'}};
-  context.saveQuestionEdit(reading);
-  const draft=JSON.parse(saved.get('yeongnyangi:consultation-login-draft'));
-  assert.equal(draft.path,context.questionEditPath(reading));
-  assert.equal(draft.path,'/yeongnyangi/fortune/?flow=question&oneQuestion=1&domain='+domain);
-  assert.equal(draft.productId,domain+'_mackerel');
-  assert.equal(draft.intakeDomain,domain);
-  assert.equal(draft.questionPlan,questionPlan);
-  assert.equal(draft.consultationKind,reading.consultation.consultationKind);
-  assert.equal(draft.profileId,reading.profileId);
-  assert.equal(draft.question,reading.consultation.question);
-  assert.deepEqual(draft.questionDecision,reading.consultation.questionDecision);
-  assert.equal(draft.editScope,true);
- }
+test('한 질문 상품의 조건 수정은 연이의 한 질문 상담으로 가고 질문과 운세만 탭 안에서 옮긴다',async()=>{
+ const {loadTsModule}=await import('../../scripts/lib/load-ts-module.mjs');
+ const {oneQuestionHref}=await import('../../lib/marketing/one-question-entry.mjs');
+ const saved=new Map(),sessionStorage={setItem:(key,value)=>saved.set(key,value)};
+ const {carryQuestionToYeoni,YEONI_QUESTION_DRAFT_KEY}=await loadTsModule('lib/fortune/question-entry.ts');
+ const before=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+ Object.defineProperty(globalThis,'sessionStorage',{value:sessionStorage,configurable:true});
+ try{
+  const context=vm.createContext({sessionStorage,FISH_CHOOSER_PATH:'/yeongnyangi/fortune/',oneQuestionHref,carryQuestionToYeoni});
+  vm.runInContext(js,context);
+  for(const domain of ['saju','ziwei','sukuyo','vedic','astrology','tarot'])for(const questionPlan of ['core','flow','deep']){
+   saved.clear();
+   const reading={productId:'oneq_'+domain+'_'+questionPlan,product:{domain,fishId:'mackerel',questionPlan},profileId:'private-profile',locale:'ko',
+    consultation:{question:'이직을 준비해도 괜찮을까요?',questionDecision:{category:'job_change',confirmed:true},consultationKind:domain==='tarot'?'spread':'ask'}};
+   context.saveQuestionEdit(reading);
+   assert.equal(context.questionEditPath(reading),'/fortune-chat/question/?domain='+domain);
+   assert.deepEqual([...saved.keys()],[YEONI_QUESTION_DRAFT_KEY]);
+   const {at,...draft}=JSON.parse(saved.get(YEONI_QUESTION_DRAFT_KEY));
+   assert.equal(typeof at,'number');
+   assert.deepEqual(draft,{question:reading.consultation.question,domain,step:1});
+  }
+ }finally{before?Object.defineProperty(globalThis,'sessionStorage',before):delete globalThis.sessionStorage;}
 });

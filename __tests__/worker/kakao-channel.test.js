@@ -65,7 +65,7 @@ test('스킬은 기본 꺼짐이고, 켜져도 헤더 값이 없거나 틀리면
 });
 
 test('네 갈래는 개인 내용 없는 안내와 일회용 링크로 답하고 채팅 사용자를 저장하지 않는다', async () => {
-  const want = { '상담 시작': '/yeongnyangi/fortune/?flow=question&oneQuestion=1', '내 답변': '/records/', '결제 확인': '/records/', '문의': '/contact/' };
+  const want = { '상담 시작': '/fortune-chat/question/', '내 답변': '/records/', '결제 확인': '/records/', '문의': '/contact/' };
   expect(lib.channelIntent('한 질문 상담하기')).toBe('start');
   expect(lib.channelIntent('내 상담 이어보기')).toBe('answers');
   for (const [utterance, href] of Object.entries(want)) {

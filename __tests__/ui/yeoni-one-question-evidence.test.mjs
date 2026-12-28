@@ -1,0 +1,148 @@
+import '../../scripts/lib/mock-network-guard.cjs';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import {ENGINE_ROLLOUT_FLAGS} from '../../worker/lib/engine-rollout.js';
+import {chapterDeliveryFailure} from '../../worker/yeongnyangi/chapter-delivery-contract.js';
+// 연이 한 질문의 답 장(2026-12-28): 어떤 근거를 읽고 어떤 순서로 답하라고 지시하는지 고정한다. 모델은 부르지 않는다.
+process.env.TZ='UTC';
+const Module=createRequire(import.meta.url)('node:module');
+globalThis.__yeoniEvidence={rows:new Map()};
+const replacements={
+  'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:()=>({lean:async()=>({updatedAt:null,birth:{year:1997,month:2,day:10,hour:14,minute:30,timeUnknown:false,calType:'solar'},gender:'F',location:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
+  'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,fn)=>fn();`,
+  'worker/yeongnyangi/repository.js':`
+  const db=()=>globalThis.__yeoniEvidence.rows;
+  export const commitTarotDraw=async(e,u,id,{context,draw,traitReading})=>{const r=db().get(id);if(r.snapshot.tarotDraw)return r;r.state='CREATED';r.snapshot.analysis.contexts.tarot=context;r.snapshot.tarotDraw=draw;if(traitReading)r.snapshot.analysis.traitReading=traitReading;return r;};
+  export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected')};
+  export const allowedChapterAttempts=()=>3;export const holdAutoResumes=()=>false;export const userCanRetry=()=>false;export const ownerId=x=>x;
+  export const createRequest=async(e,u,id,v,o={})=>{if(!db().has(id))db().set(id,{...v,_id:id,userId:u,state:o.initialState||'CREATED',chapters:[],chapterAttempts:{}});return db().get(id)};
+  export const readRequest=async(e,u,id)=>{if(!db().has(id))throw Object.assign(new Error('not found'),{code:'FORTUNE_NOT_FOUND'});return db().get(id)};
+  export const attachPayment=async()=>{throw new Error('no payment in test')};
+  export const claimChapter=0,saveChapterDraft=0,saveAskAnalysis=0,finishChapter=0,failChapter=0;`,
+  'worker/yeongnyangi/queue.js':`export const enqueueConsultation=async()=>{};`,
+  'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(){throw new Error('no provider in test')}}`,
+};
+const SALE_LINES=/("(?:fortune-chat|yeongnyangi)-one-question-\w+": \{ )saleEnabled: (?:true|false), /g;
+const bundle=await build({stdin:{contents:[
+ "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
+ "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
+ "export {ONE_QUESTION_PLAN_IDS,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
+ "export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';",
+ "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
+ "export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",
+ "export {mockReadingV5} from './__tests__/fixtures/yeongnyangi-chapter';",
+].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
+ plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
+  if(p.endsWith('worker/lib/paid-feature-registry.js')){const text=readFileSync(args.path,'utf8');assert.equal(text.match(SALE_LINES)?.length,6);return {contents:text.replaceAll(SALE_LINES,'$1saleEnabled: true, '),loader:'js'};}
+  const key=Object.keys(replacements).find(k=>p.endsWith(k)||p.endsWith(k+'.ts')||p.endsWith(k.replace(/\.js$/,'.ts')));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
+const filename=path.resolve('yeoni-one-question-evidence-tests.cjs'),loaded=new Module(filename);loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,filename);
+const m=loaded.exports;
+const env={...ENGINE_ROLLOUT_FLAGS,GEMINIF_API_KEY:'mock-never-sent',LLM_DRY_RUN:'false'};
+const DOMAINS=['saju','ziwei','sukuyo','vedic','astrology','tarot'];
+const decision=(extra={})=>({version:m.QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',situation:'연락을 망설이고 있어요',options:'',period:'',constraints:'',confirmed:true,...extra});
+const CONTACT='그 사람에게 먼저 연락해도 될지 궁금해요';
+async function prepare(domain,{question=CONTACT,scope={},persona='yeoni',plan='core'}={}){globalThis.__yeoniEvidence.rows=new Map();
+ let row=await m.prepareFortune(env,'owner',{...(persona?{persona,questionPlan:plan}:{productId:`oneq_${domain}_${plan}`}),domain,profileId:'self',timezone:'Asia/Seoul',locale:'ko',topicId:'general',consultationKind:'ask',question,
+  questionDecision:decision(scope),...(domain==='tarot'?{tarotSpreadId:'yn_contact_first'}:{})},persona?{persona}:{});
+ if(row.state==='AWAITING_DRAW')row=await m.drawTarotSpread(env,'owner',row._id,{auto:true});
+ return row;}
+const answerOf=row=>row.snapshot.manifest.find(chapter=>chapter.layoutRole==='answer');
+const meaningOf=chapter=>chapter.sections.find(section=>section.id==='meaning').instruction;
+const factLabels=(row,chapter=answerOf(row))=>m.selectChapterFacts(Object.values(row.snapshot.analysis.contexts)[0],chapter,'general').map(fact=>fact.label);
+const requestOf=(row,previous=[])=>({locale:'ko',chapter:answerOf(row),analysis:row.snapshot.analysis,previous,persona:'yeoni'});
+async function capture(input){let sent;
+ try{await new m.StructuredChapterProvider({generate:async request=>{sent=request;return {result:{},provider:'mock',model:'fixture'};}}).generateChapter(input);}catch{}
+ assert.ok(sent,'request reached the provider');return sent;}
+
+test('시기 근거가 계산되는 운세는 답 장이 대운·대한·다샤까지 읽는다',async()=>{
+ const expected={saju:['majorLuck','yearlyLuck','monthlyLuck'],ziwei:['majorLuck','yearlyTimeline'],vedic:['vimshottariDasha']};
+ for(const [domain,labels] of Object.entries(expected)){
+  const row=await prepare(domain),read=factLabels(row);
+  for(const label of labels)assert.equal(read.filter(x=>x===label).length,1,`${domain} ${label}`);
+ }
+ // 옮겨 가는 시기를 묻는 질문은 따로 계산된 questionTiming 하나만 읽는다.
+ const moving=await prepare('saju',{question:'이직은 언제가 좋을까요',scope:{category:'job_change',horizon:'transition',period:'앞으로 1년',options:'남기, 옮기기',constraints:'생활비'}});
+ assert.ok(factLabels(moving).includes('questionTiming'));
+ assert.equal(answerOf(moving).factSelectors.saju.some(selector=>selector.startsWith('majorLuck')),false);
+});
+
+test('사주 답 장의 대운은 지금 대운의 이름·기간·관계만 싣고 해마다의 세부 행은 싣지 않는다',async()=>{
+ const row=await prepare('saju'),stored=row.snapshot.analysis.contexts.saju.facts.find(fact=>fact.label==='majorLuck').value;
+ const read=m.selectChapterFacts(row.snapshot.analysis.contexts.saju,answerOf(row),'general').find(fact=>fact.label==='majorLuck').value;
+ const {annual,...interpretation}=stored.currentCycle.interpretation;
+ assert.ok(annual.length);
+ assert.deepEqual(read,{direction:stored.direction,ageRule:stored.ageRule,daeunNumber:stored.daeunNumber,...(stored.transition?{transition:stored.transition}:{}),currentCycle:{...stored.currentCycle,interpretation}});
+});
+
+test('영냥이 한 질문의 장과 근거는 그대로이고 연이는 답 장만 다르다',async()=>{
+ const spread={positions:[{id:'now',label:'지금',question:'지금 마음은',role:'current',readOrder:1}]};
+ for(const domain of DOMAINS)for(const plan of m.ONE_QUESTION_PLAN_IDS){
+  const args=[domain,plan,decision(),domain==='tarot'?spread:undefined,CONTACT];
+  const base=m.oneQuestionManifest(...args),yeoni=m.yeoniQuestionManifest(...args);
+  assert.equal(yeoni.length,base.length);
+  base.forEach((chapter,i)=>{
+   if(chapter.layoutRole!=='answer')return assert.deepEqual(yeoni[i],chapter,`${domain} ${plan} ${i}`);
+   assert.ok(meaningOf(yeoni[i]).startsWith(meaningOf(chapter)));
+   assert.deepEqual({...yeoni[i],factSelectors:0,sections:yeoni[i].sections.map(s=>({...s,instruction:0}))},{...chapter,factSelectors:0,sections:chapter.sections.map(s=>({...s,instruction:0}))});
+  });
+ }
+ const row=await prepare('saju',{persona:''});
+ assert.equal(row.persona,undefined);
+ assert.equal(factLabels(row).includes('majorLuck'),false);
+ assert.doesNotMatch(meaningOf(answerOf(row)),/더 강한 근거/);
+});
+
+test('답 장은 답, 이유, 달라지는 조건, 오늘 할 행동 순서로 쓰고 확정하지 않는다',async()=>{
+ for(const domain of DOMAINS){
+  const text=meaningOf(answerOf(await prepare(domain)));
+  const at=['첫 문장에서 질문에 바로 답','근거 두세 가지','결론이 달라지는 조건','오늘 할 행동 하나'].map(phrase=>text.indexOf(phrase));
+  assert.ok(at.every((value,i)=>value>=0&&(!i||value>at[i-1])),`${domain} ${at}`);
+  for(const phrase of ['할지 말지','언제를','왜를','어떻게를','더 강한 근거','속마음','합격','수익','건강','의료·법률·투자'])assert.ok(text.includes(phrase),`${domain} ${phrase}`);
+  const timed=['saju','ziwei','vedic'].includes(domain);
+  assert.equal(text.includes('날짜나 달을 지어내지 않고'),!timed,domain);
+ }
+});
+
+test('연이에게 가는 요청에는 연이의 말투만 있고 영냥이 이름과 말투가 없다',async()=>{
+ for(const domain of DOMAINS){
+  const sent=await capture(requestOf(await prepare(domain))),text=JSON.stringify(sent);
+  assert.match(text,/연이/);
+  assert.match(text,/첫 문장에서 질문에 바로 답/);
+  const foreign=[...text.matchAll(/.{0,60}(?:영냥이|고등어|냥체|했냥|이냥|다냥).{0,40}/g)].map(match=>match[0]);
+  assert.deepEqual(foreign,[],domain);
+ }
+});
+
+test('같은 명식이라도 질문이 다르면 답 장의 지시와 근거가 달라진다',async()=>{
+ const contact=await prepare('saju'),moving=await prepare('saju',{question:'이직은 언제가 좋을까요',scope:{category:'job_change',horizon:'transition',period:'앞으로 1년',options:'남기, 옮기기',constraints:'생활비'}});
+ const why=await prepare('saju',{question:'돈이 왜 모이지 않을까요',scope:{category:'money',period:'앞으로 3개월',options:'지출 줄이기, 수입 늘리기',constraints:'대출'}});
+ const pillars=row=>row.snapshot.analysis.contexts.saju.facts.find(fact=>fact.label==='pillars').value;
+ assert.deepEqual(pillars(contact),pillars(moving));
+ const seen=new Set();
+ for(const row of [contact,moving,why]){
+  const sent=JSON.stringify(await capture(requestOf(row)));
+  assert.ok(sent.includes(row.snapshot.questionContract?.question||row.question||''),'question reaches the provider');
+  seen.add(answerOf(row).title+meaningOf(answerOf(row)));
+ }
+ assert.equal(seen.size,3);
+ assert.notDeepEqual(factLabels(contact),factLabels(moving));
+});
+
+test('짧거나 소절 순서가 뒤바뀐 답도 다시 사지 않고 고쳐서 전달한다',async()=>{
+ const row=await prepare('saju'),input={...requestOf(row),deliveryContract:'chapter-delivery-20261004'},chapter=input.chapter;
+ const ids=m.selectChapterFacts(row.snapshot.analysis.contexts.saju,chapter,'general').map(fact=>fact.id);
+ const whole={...m.mockReadingV5(input,ids),chapterId:chapter.id,complete:true};
+ const per=Math.ceil(chapter.minimumChars*.4/whole.blocks.length);
+ const short={...whole,example:'',advice:'',blocks:[...whole.blocks].reverse().map((block,i)=>({...block,paragraphs:[`${i}`.padEnd(per,'흐')]}))};
+ let calls=0;
+ const provider=new m.StructuredChapterProvider({generate:async()=>{calls++;return {result:short,provider:'mock',model:'fixture'};}});
+ const delivered=m.deliverChapter(await provider.generateChapter(input),input);
+ assert.equal(calls,1);
+ assert.equal(delivered.complete,true);
+ assert.deepEqual(delivered.blocks.map(block=>block.id),chapter.sections.map(section=>section.id));
+ assert.equal(chapterDeliveryFailure(delivered,chapter),'');
+});

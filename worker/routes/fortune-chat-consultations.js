@@ -15,7 +15,8 @@ import { CHAT_ACCESS_CHOICES } from '../yeongnyangi/per-use-access.js';
 import { ownerId, readRequest, YeongnyangiRequest } from '../yeongnyangi/repository.js';
 import { activateFortune, drawTarotSpread, prepareFortune, presentFortune } from '../yeongnyangi/service.ts';
 
-import { chatQuestionProducts } from '../yeongnyangi/payments/catalog.ts';
+import { chatQuestionProducts, yeoniQuestionProducts } from '../yeongnyangi/payments/catalog.ts';
+import { ONE_QUESTION_PLANS } from '../yeongnyangi/fortune/ask/one-question.ts';
 import { questionConversation } from '../yeongnyangi/question-followup.ts';
 import { QUESTION_POLICY_VERSION, FOLLOWUP_LIMITS, questionScopes } from '../yeongnyangi/fortune/ask/question-policy.ts';
 
@@ -30,6 +31,8 @@ const messages = {
   QUESTION_FOLLOWUP_SUPPORT: '추가 질문 횟수는 사용하지 않았어요. 기존 상담을 기준으로 지원 문의를 남겨 주세요.',
   QUESTION_CONVERSATION_CLOSED: '이 상담의 추가 질문이 마무리됐어요. 저장된 답변은 계속 읽을 수 있어요.',
   INVALID_PERSONA: '상담할 친구를 다시 골라 주세요.',
+  PRODUCT_SALE_DISABLED: '지금은 새 한 질문 상담을 받지 않아요. 이미 시작한 상담은 보관함에서 이어 볼 수 있어요.',
+  INVALID_QUESTION: '질문은 1,000자까지 적을 수 있어요. 가장 궁금한 한 가지만 남겨 주세요.',
   PRODUCT_NOT_FOUND: '이 운세는 아직 대화형 상담으로 준비되지 않았어요. 다른 운세를 골라 주세요.',
   QUESTION_REQUIRED: '가장 궁금한 한 가지를 적어 주세요.',
   INVALID_CONSULTATION_KIND: '타로로 볼 고민의 종류를 다시 골라 주세요.',
@@ -43,6 +46,7 @@ const messages = {
   INVALID_BIRTH_TIME: '출생시간을 시와 분으로 입력해 주세요.',
   READING_LOCALE_UNAVAILABLE: '이 상담은 한국어로 이용해 주세요.',
   PAYMENT_REQUIRED: '이번 상담은 1회 결제 후 이어서 볼 수 있어요.',
+  DIRECT_ONLY_PAYMENT_REQUIRED: '한 질문 상담은 카드 결제로만 열 수 있어요. 이용권과 월정석은 쓰이지 않아요.',
   FREE_TRIAL_USED: '신규 무료 상담은 종료됐어요. 상담 범위와 결제 수단을 확인해 주세요.',
   PAYMENT_EVIDENCE_PENDING: '결제 확인이 아직 끝나지 않았어요. 다시 결제하지 말고 잠시 후 다시 확인해 주세요.',
   PG_PAYMENT_NOT_PAID: '진행 중인 결제가 있어요. 결제를 마치거나 취소한 뒤 다시 선택해 주세요.',
@@ -66,6 +70,12 @@ const persona = value => (PERSONAS.includes(value) ? value : '');
 const isChat = row => Boolean(persona(row?.persona)) && isChatFeatureKey(row?.featureKey);
 
 
+
+// 판매 중인 한 질문 등급만 알린다. 화면은 여기서 받은 가격·장 수·이어 묻기만 보여 준다.
+const oneQuestionOffers = () => yeoniQuestionProducts().map(product => ({
+  id: product.id, domain: product.domain, plan: product.questionPlan, name: ONE_QUESTION_PLANS[product.questionPlan].name,
+  featureKey: product.cdFeatureKey, priceKRW: product.priceKRW, chapters: product.chapterCount, followups: ONE_QUESTION_PLANS[product.questionPlan].followups,
+}));
 
 async function present(env, userId, row) {
   const paid = hasRequestAccess(row);
@@ -107,7 +117,7 @@ export async function handleFortuneChatConsultations(request, env, path) {
       return method === 'GET' ? json({ ok: true, enabled: enabled(env) }) : notFound();
     }
     if (/^\/consultations\/catalog\/?$/.test(path)) {
-      return method === 'GET' ? json({ok:true,enabled:enabled(env),version:QUESTION_POLICY_VERSION,products:chatQuestionProducts().map(product=>({...product,scope:questionScopes[product.fishId],followups:FOLLOWUP_LIMITS[product.fishId]}))}, {headers:{'Cache-Control':'no-store'}}) : notFound();
+      return method === 'GET' ? json({ok:true,enabled:enabled(env),version:QUESTION_POLICY_VERSION,products:chatQuestionProducts().map(product=>({...product,scope:questionScopes[product.fishId],followups:FOLLOWUP_LIMITS[product.fishId]})),oneQuestion:oneQuestionOffers()}, {headers:{'Cache-Control':'no-store'}}) : notFound();
     }
     const match = path.match(/^\/consultations(?:\/([a-f0-9]{64})(?:\/(activate|generate|draw|conversation)(?:\/(continue))?)?)?\/?$/);
     if (!match) return notFound();
@@ -132,7 +142,7 @@ export async function handleFortuneChatConsultations(request, env, path) {
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw createHttpError(400, '상담 요청 정보를 확인해 주세요.', { code: 'INVALID_REQUEST' });
       // Keep the deployed paid client usable until the question-first UI ships.
       // Any tier-bearing request must use the new contract; it cannot fall back to a legacy product.
-      if((body.questionDecision!==undefined||body.fishId!==undefined)&&body.questionDecision?.version!==QUESTION_POLICY_VERSION)throw createHttpError(400,'질문과 상담 범위를 먼저 확인해 주세요.',{code:'QUESTION_SCOPE_REQUIRED'});
+      if((body.questionDecision!==undefined||body.fishId!==undefined||body.questionPlan!==undefined)&&body.questionDecision?.version!==QUESTION_POLICY_VERSION)throw createHttpError(400,'질문과 상담 범위를 먼저 확인해 주세요.',{code:'QUESTION_SCOPE_REQUIRED'});
       const chosen = persona(body.persona);
       if (!chosen) throw createHttpError(400, messages.INVALID_PERSONA, { code: 'INVALID_PERSONA' });
       const row = await prepareFortune(env, auth.userId, body, { persona: chosen });

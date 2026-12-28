@@ -39,4 +39,5 @@ export const tarotInterpretationRules=[
  '따뜻하고 차분한 영냥이 상담 문체로 근거·다른 가능성·관찰 신호·사용자가 선택할 행동을 구분한다.',
 ].join(' ');
 /** Yeoni and Neo bring their own voice (personaPrompt); every other tarot rule stays word for word. */
-export const chatTarotRules=(text:string)=>text.replace('따뜻하고 차분한 영냥이 상담 문체로','상담자의 말투로');
+export const chatTarotRules=(text:string)=>text.replace('따뜻하고 차분한 영냥이 상담 문체로','상담자의 말투로')
+ .replace('너는 영냥이 타로 상담가다.','너는 타로 상담가다.').replace('영냥이의 따뜻하고 차분한 말투를','상담자의 말투를');

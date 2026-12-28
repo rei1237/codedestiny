@@ -17,7 +17,7 @@ import { renderQuestionShelf, shelfText } from "@/lib/catalog/render-question-sh
 import koCatalog from "@/public/i18n/ko/catalog.json";
 import koConcept from "@/public/i18n/ko/concept.json";
 import HomeGateSearch from "./HomeGateSearch";
-import { oneQuestionProducts } from "@/worker/yeongnyangi/payments/catalog";
+import { yeoniQuestionProducts } from "@/worker/yeongnyangi/payments/catalog";
 
 // 공용 웹 홈. 상담 카드와 후기 이외의 안내는 서버에서 렌더링한다.
 // 상품으로 나가는 세 구역(두 세계·리포트·무료)은 data-cd-cross-sell="/" 로 cross_sell_click 을 남긴다(js/core/analytics.js 위임).
@@ -130,8 +130,8 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
-  // 첫 화면 가격 줄은 아래 검색 칸("한 질문 상담 · N원부터")과 같은 카탈로그 값을 쓴다.
-  const CORE_PRICE = oneQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW;
+  // 첫 화면 가격 줄은 아래 검색 칸("연이의 한 질문 상담 · N원부터")과 같은 카탈로그 값을 쓴다.
+  const CORE_PRICE = yeoniQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW;
   return <div className={styles.landing}>
     {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
     <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle" id="home-cards">
@@ -165,7 +165,7 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
                 <span suppressHydrationWarning data-cd-copy="home.hero.cta">{homeDrawText("home.hero.cta")}</span> <span aria-hidden="true">→</span>
               </a>
               {/* 가격은 app/page.js 가 결제 카탈로그에서 계산한 카드 가격 줄을 그대로 쓴다(CMS 문구에 가격을 넣지 않는다). */}
-              <p className={styles.heroPrice} data-hero-price="">{homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE?.toLocaleString("ko-KR")}원부터` })}</p>
+              <p className={styles.heroPrice} data-hero-price="">{CORE_PRICE ? homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE.toLocaleString("ko-KR")}원부터` }) : DAWN_PRICE}</p>
             </div>
           </div>
           <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />

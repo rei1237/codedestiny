@@ -875,13 +875,6 @@
 .orderQuiet{margin:20px 0 0;font-size:12px;line-height:1.6;color:var(--yn-muted);word-break:break-all}
 .orderQuiet .orderId{margin:0;font-size:inherit}
 .orderQuiet button{min-height:44px;margin-left:4px;padding:0 10px;border:1px solid var(--yn-line);border-radius:10px;background:transparent;color:var(--yn-ivory);font:inherit;font-size:12px;cursor:pointer}
-fieldset.questionPlans{min-width:0;margin:16px 0 0;padding:0;border:0}
-fieldset.questionPlans legend{padding:0;font-size:1rem;font-weight:650}
-fieldset.questionPlans label.questionPlan{display:flex;align-items:flex-start;gap:12px;min-height:48px;margin:0;padding:12px 0;font-size:1rem;font-weight:400;cursor:pointer}
-fieldset.questionPlans label.questionPlan input[type=radio]{display:inline-block;flex:0 0 20px;width:20px;height:20px;min-height:20px;margin:3px 0 0;padding:0;accent-color:var(--yn-gold)}
-fieldset.questionPlans label.questionPlan span{min-width:0;overflow-wrap:anywhere}
-fieldset.questionPlans label.questionPlan strong,fieldset.questionPlans label.questionPlan small{display:block;font-size:1rem}
-fieldset.questionPlans label.questionPlan small{color:var(--yn-muted)}
 /* Result cover (2026-12-24): date as a quiet eyebrow, title, the question as a quoted line, then one gold action; the illustration sits in its own frame. */
 .reader .bookCover { grid-template-columns:minmax(0,1fr) minmax(10rem,40%); align-items:start; column-gap:clamp(20px,4vw,48px); row-gap:0; padding:clamp(22px,3.4vw,40px); border-color:color-mix(in srgb,var(--yn-gold) 30%,var(--yn-line)); background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--yn-gold) 10%,transparent),transparent 55%),linear-gradient(160deg,var(--yn-raised),var(--yn-night) 72%); box-shadow:0 24px 60px #02060f59; overflow:hidden; }
 .reader .bookCover > * { grid-column:1; position:relative; z-index:1; }

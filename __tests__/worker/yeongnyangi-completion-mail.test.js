@@ -1,4 +1,5 @@
 import {jest} from '@jest/globals';
+import {readFileSync} from 'node:fs';
 // 🔴 Every send is injected: no test here may reach Resend.
 const owner='507f1f77bcf86cd799439011';
 let rows=[],users={};
@@ -109,6 +110,26 @@ test('consultation-room rows link to the fortune-chat consultation and the recor
  expect(message.html).toContain('https://code-destiny.com/records/');
  expect(message.html).not.toContain('/yeongnyangi/result/');
  expect(message.html).not.toContain(QUESTION);
+});
+
+test('a Yeoni one-question mail opens its own result screen and never carries the question',async()=>{
+ for(const plan of ['core','flow','deep']){
+  const r=row('9',{persona:'yeoni',featureKey:'fortune-chat-one-question-'+plan,snapshot:{product:{name:'사주',fishName:''},analysis:{consultation:{question:QUESTION}}}});
+  const message=mail.buildCompletionMail(r);
+  expect(message.subject).toBe('[꿀꿀 운세] 연이 상담이 완성되었어요');
+  for(const body of [message.html,message.text]){
+   expect(body).toContain(`https://code-destiny.com/fortune-chat/question/?consultation=${r._id}`);
+   expect(body).toContain('https://code-destiny.com/records/');
+   expect(body).not.toContain(QUESTION);
+  }
+ }
+ // 기존 연이 상담은 상담실 주소 그대로다.
+ expect(mail.buildCompletionMail(row('8',{persona:'yeoni',featureKey:'fortune-chat-consultation'})).html).toContain('/fortune-chat/?consultation=');
+});
+
+test('the sweep reads the feature key, so a retried mail opens the same screen',()=>{
+ const sweep=readFileSync(new URL('../../worker/yeongnyangi/completion-mail.js',import.meta.url),'utf8');
+ expect(sweep).toMatch(/\.select\('[^']*\bfeatureKey\b[^']*completionMailSentAt[^']*'\)|\.select\('[^']*completionMailSentAt[^']*\bfeatureKey\b[^']*'\)/);
 });
 
 test('rows that are not completed are never claimed',async()=>{

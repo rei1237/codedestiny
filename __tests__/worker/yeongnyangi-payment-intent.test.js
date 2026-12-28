@@ -175,22 +175,4 @@ describe('fortune-chat consultation card prepare (fc-)',()=>{
  });
 });
 
-test.each([['core',3000],['flow',5000],['deep',10000]])('한 질문 %s 단건 결제는 본인 주문과 금액을 확인해 한 번만 승인한다',async(plan,amountKRW)=>{
- const featureKey='yeongnyangi-one-question-'+plan;
- const selected=resolveProduct({featureKey});
- expect(selected).toMatchObject({priceKRW:amountKRW,passExcluded:true,monthlyExcluded:true,directOnly:true,allowedPaymentMethods:['DIRECT_KRW']});
- const {db,input,fortune}=setup({featureKey,amountKRW});
- const checkout={...input,product:selected};
- for(const changed of [{userId:'507f1f77bcf86cd799439012'},{product},{product:{...selected,priceKRW:1}}]){
-  await expect(createPayableOrder(db,{...checkout,...changed})).rejects.toMatchObject({code:'INVALID_REQUEST'});
- }
- expect(db.rows).toHaveLength(0);
- const [a,b]=await Promise.all([createPayableOrder(db,checkout),createPayableOrder(db,{...checkout,idempotencyKey:'retry'})]);
- expect(a.merchantUid).toBe(b.merchantUid);
- expect(a).toMatchObject({paymentAmount:amountKRW,featureKey,requestId,metadata:{fortuneRequestId:id,paymentType:'ONE_TIME'}});
- await markOrderPaid(db,{orderId:a.merchantUid,order:a,pg:{paidAt:new Date(),method:'card',summary:{}}});
- expect(await claimFortunePayment(db,a)).toBe(true);
- expect(fortune.paymentClaimOrderId).toBe(a.merchantUid);
- await expect(createPayableOrder(db,checkout)).rejects.toMatchObject({code:'FORTUNE_ALREADY_PAID'});
- expect(db.rows).toHaveLength(1);
-});
+// 영냥이 한 질문 상담의 결제는 신규 판매를 닫은 뒤의 계약으로 yeongnyangi-one-question-closed-sale.test.js 가 검증한다.

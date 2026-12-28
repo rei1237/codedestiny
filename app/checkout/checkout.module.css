@@ -17,6 +17,7 @@
 .security{font-size:14px;line-height:1.6;text-align:center;color:var(--yn-muted);margin:12px 0}
 .feedback{font-size:14px;line-height:1.7;color:#ffc3b8}.feedback:empty{display:none}
 .back{display:block;text-align:center;min-height:44px;padding:12px;font-size:13px;color:var(--yn-muted);text-underline-offset:4px}
+.closed{max-width:940px;margin:24px auto 0;font-size:15px;line-height:1.8;word-break:keep-all}.closed h2{font-size:20px}.closed .pay{display:flex;align-items:center;justify-content:center;max-width:360px;margin:20px 0;text-decoration:none}
 .notice{line-height:1.8;font-size:14px}.notice h2{font-size:18px}.notice a{color:var(--yn-gold);display:inline-block;padding:12px 0;min-height:44px}
 @media(max-width:700px){.page{padding:12px 16px max(32px,env(safe-area-inset-bottom))}.nav{font-size:12px}.checkout{display:flex;flex-direction:column;gap:0;margin:12px auto 0;max-width:460px}.paper{width:100%;padding:26px 22px;border-radius:var(--yn-radius)}.paper h1{font-size:23px}.intro{margin-bottom:24px}.product{gap:12px}.product img{width:92px}.product h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.pay{transition:none}}

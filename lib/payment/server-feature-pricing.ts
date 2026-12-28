@@ -83,7 +83,7 @@ export function resolveServerFeaturePricing(input: ServerFeaturePricingInput): S
       amountKRW,
       membershipCreditCost: toPositiveInt(calculatePaidFeatureMembershipCreditCost(featureKey, cost)),
       monthlyCreditMultiplier: paymentPolicy.membershipCreditMultiplier,
-      passExcluded: PASS_EXCLUDED_FEATURE_KEYS.has(featureKey),
+      passExcluded: PASS_EXCLUDED_FEATURE_KEYS.has(featureKey) || paymentPolicy.directOnly,
       familyPassOnly: paymentPolicy.familyPassOnly,
       monthlyExcluded: paymentPolicy.monthlyExcluded,
     };

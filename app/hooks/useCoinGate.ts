@@ -60,6 +60,10 @@ type EnsurePaidAccessInput = {
    * 🔴 args 에는 원시값만 살아남는다 — 배열·객체는 JSON.stringify 로 접어 넣는다.
    */
   resume?: PaidResumeDescriptor | null;
+  // 단건 전용 상품은 결제창에 카드 결제만 보인다. 넘기지 않으면 기존 결제창 그대로다.
+  allowedPaymentModes?: string[];
+  disablePassFirst?: boolean;
+  disablePassChoice?: boolean;
   onPaid?: (context: CoinGateContext) => Promise<void> | void;
 };
 
@@ -509,6 +513,9 @@ export function useCoinGate() {
         amountKRW: input.amountKRW,
         // 결제 티켓까지 그대로 흐른다(billing-client → 런타임 게이트 → dp 복귀 티켓 → runPaidResume).
         resume: input.resume,
+        allowedPaymentModes: input.allowedPaymentModes,
+        disablePassFirst: input.disablePassFirst,
+        disablePassChoice: input.disablePassChoice,
       });
 
       if (!chargeResult.ok || !chargeResult.data) {

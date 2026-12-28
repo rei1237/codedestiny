@@ -19,7 +19,7 @@ const PINNED = {
 };
 
 test('v6 stays byte for byte, and v7 and v8 are pinned for every master, locale, service, scope and system', () => {
-  const addedAfterPin = new Set(['concept-consult']);
+  const addedAfterPin = new Set(['concept-consult', 'fortune-chat-one-question']);
   const places = [{}, ...Object.keys(CONSULTATION_SERVICE_SCOPES).filter((service) => !addedAfterPin.has(service)).map((service) => ({ service })), ...Object.keys(CONSULTATION_LIFE_SCOPES).map((scope) => ({ scope }))];
   for (const [version, expected] of Object.entries(PINNED)) {
     const hash = createHash('sha256');
