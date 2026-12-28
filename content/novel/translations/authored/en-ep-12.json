@@ -364,9 +364,9 @@
     },
     {
       "id": "ep-12:58",
-      "source": "연이는 등에 멘 칠판을 풀어 그림 속 무대를 덮고 있던 검은 깃털을 털어 냈다. 시장에서 그린 그림이 그대로였다. 무대 위의 작은 사람과 그 아래 손뼉 치는 얼굴들.",
-      "sourceHash": "ecdea586bed2630350ba325861f7580faf66cd63405b700c000db397ad0f839d",
-      "t": "Yeoni unstrapped the board and brushed the black feathers from the drawn stage. The market drawing remained: a little figure onstage, clapping faces below."
+      "source": "연이는 칠판에 내려앉은 검은 깃털을 털어 냈다. 손뼉 치는 사람들. 무대 한구석에 그려 둔 작은 새. 날개 끝에 분필 가루가 조금 남아 있었다.",
+      "sourceHash": "fa1884d3c244e3ad1dd0d7ee6d3dcceb0c5d6ff04ba74e74f3b44a24a572c1dd",
+      "t": "Yeoni brushed the black feather off the board. There was the clapping crowd, and in one corner of the stage, a little bird with chalk dust on its wingtip."
     },
     {
       "id": "ep-12:knot-1",
@@ -586,9 +586,9 @@
     },
     {
       "id": "ep-12:84",
-      "source": "검은 손이 까마귀를 감싸자 가면이 산산이 부서졌다. 가면 뒤에는 마이크를 쥔 소년의 그림자가 있었고 그 가슴께에서 회색 매듭이 작게 반짝였다.",
-      "sourceHash": "acac0f8eb2f7aa5c0581436078257850e10c19f295e96ad962ce56acdaa80e89",
-      "t": "As the hands enveloped the crow, his mask shattered. Behind it was a boy's shadow holding a microphone, a small gray knot glittering at his chest."
+      "source": "검은 손아귀에서 가면이 깨졌다. 까마귀는 다급히 날개를 뻗었다. 발톱 끝에 걸린 칠판이 기울었다. 분필로 그린 작은 새가 무대 한복판으로 미끄러져 왔다.",
+      "sourceHash": "20391d97b60228158b7eee74c23d255d62c25484c7a441cc79c121be6bb69e7f",
+      "t": "The mask cracked in the fist of shadow. The crow reached out. His claw caught the blackboard and tipped it. The little chalk bird slid to center stage."
     },
     {
       "id": "ep-12:85",
@@ -598,9 +598,9 @@
     },
     {
       "id": "ep-12:86",
-      "source": "연이가 몸을 날렸다. 앞발이 소년의 손끝에 닿았다. 따뜻했다. 다음 순간 손끝은 연기처럼 빠져나갔다.",
-      "sourceHash": "eb9f1cc49cc23e8ee4eaa9775db6aa4516cad6183bd2913fc472b39685f97b41",
-      "t": "Yeoni lunged. Their hoof touched the boy's fingertips. Warm. An instant later, those fingertips slipped away like smoke."
+      "source": "연이가 뛰었다. 앞발에 날개 끝이 겨우 걸렸다. 따뜻한 깃털 사이에서 한 음이 가늘게 울렸다. 연이가 아무리 애를 써도 나오지 않던 그 높이였다.",
+      "sourceHash": "3ecd8268f159c69a62ff7e5a06af5c995e7e7f3aeb8103fe84c381f3182a0936",
+      "t": "Yeoni leapt. She just caught the tip of his wing. A single clear note rang among the warm feathers, the very one she could no longer reach."
     },
     {
       "id": "ep-12:87",
@@ -742,9 +742,9 @@
     },
     {
       "id": "ep-12:110",
-      "source": "그 애 이름도 모르는데. 같이 부르고 싶었대.",
-      "sourceHash": "5c53641c0d6c121105839ece82ad304aba1f749061d9ae99a0980a978aa12a07",
-      "t": "I don't even know his name. He said he wanted to sing with us."
+      "source": "저 바보. 아까부터 자리 비워 놨는데. 같이 부르고 싶으면 오면 되지.",
+      "sourceHash": "ee943c6797a552235d66ad949af5d1723c57c285b435eee10a91da835b4f3950",
+      "t": "Idiot. I saved him a spot. All he had to do was come sing with us."
     },
     {
       "id": "ep-12:111",

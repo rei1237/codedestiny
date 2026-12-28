@@ -8,9 +8,9 @@
   "beats": [
     {
       "id": "ep-01:1",
-      "source": "낙하가 부드러워지더니 빛이 몸을 감쌌다. 팔이 짧아지고 손가락이 뭉툭해졌다. 눈을 떴을 때 연이는 강 위에 뜬 커다란 연잎 배 한가운데 있었다.",
-      "sourceHash": "08d58312750d3c5ce0804d814f0ce1b371a7c2a25262142123fb31cfef17882c",
-      "t": "Her fall softened, and light wrapped around her. Her arms shortened; her fingers grew blunt. When she opened her eyes, Yeoni was in the middle of a huge lotus-leaf boat floating on a river."
+      "source": "없다고, 끝까지 말하려던 입에서 꿀, 하고 소리가 났다. 연이는 강 한복판에 떠 있는 연잎 위에 엎어져 있었다. 입을 틀어막으려고 올린 손이 분홍색이었다. 손가락은 한 개도 없었다.",
+      "sourceHash": "83e179263dd7280eb2fa4361e66499a72bf3e663dee5b7da3dbc1936c4200f89",
+      "t": "The rest of her protest came out as an oink. Yeoni lay facedown on a lotus leaf in the middle of a river. The hand she raised to cover her mouth was pink. Not a finger on it."
     },
     {
       "id": "ep-01:2",
@@ -32,9 +32,9 @@
     },
     {
       "id": "ep-01:5",
-      "source": "연이는 한참 자기 몸을 내려다봤다. 짧은 앞발. 동그란 배. 꼬불꼬불한 꼬리. 머리 위에 핀 작은 꽃. 분홍빛 몸은 아무리 봐도 인간의 것이 아니었다.",
-      "sourceHash": "4f0abfde9bcbc8401e521a98d5300ffdbddd884f7074d7996698b391b16bce7d",
-      "t": "Yeoni stared down at herself. Short forelegs. Round belly. Curly tail. A small flower on her head. However she looked at it, this pink body wasn't human."
+      "source": "강물에 얼굴을 비춰 봤다. 코에 구멍이 두 개. 코 말고는 얼굴이 잘 안 보였다. 조금 물러서자 머리 위에 분홍 연꽃까지 핀 돼지 한 마리가 이쪽을 내려다봤다.",
+      "sourceHash": "3e9361d886f2caa57e6ab1e2ecc3c92d56ee97f16f7c74532c6b4f1c7d9384fc",
+      "t": "She peered into the river. Two nostrils. Hard to see much else past the snout. She backed up a little. A pig with a pink lotus blooming on its head looked down at her."
     },
     {
       "id": "ep-01:6",
@@ -92,21 +92,21 @@
     },
     {
       "id": "ep-01:15",
-      "source": "…손가락이 없어졌다.",
-      "sourceHash": "d74466b6e75edc64c02cc2e7db59d4b702d4b51bab4e062ad0aaab0081c4de0a",
-      "t": "…My fingers are gone."
+      "source": "잠깐. 가위.",
+      "sourceHash": "f33927b36c85b17954a291d37c6f0768fc3b9f35f6b5f7a22544d3328a1315d8",
+      "t": "Wait. Scissors."
     },
     {
       "id": "ep-01:16",
-      "source": "이건 명백한 다운그레이드야. 손가락 열 개짜리 인간에서 앞발 두 개짜리 돼지로.",
-      "sourceHash": "c82bbea9dd367d9f17ec809e950f3b971ac4a78d278c83189bd1b1c4fa5e7203",
-      "t": "This is clearly a downgrade. From a human with ten fingers to a pig with two forelegs."
+      "source": "바위. …보. 다 똑같잖아!",
+      "sourceHash": "3aa7196ec94dbce2288a565b7b6534447dd04a911494542070abf2d5c90b5e41",
+      "t": "Rock. …Paper. They’re all the same!"
     },
     {
       "id": "ep-01:17",
-      "source": "조금 전까지 연이는 자기 방에 있었다. 젖은 양말, 이상한 앱, 타로 문. 그리고 지금은 꽃 달린 돼지였다. 정확히는 꽃돼지.",
-      "sourceHash": "d6ccc87d57295193928735f31a5fad45c424313e759f87454cd632ec9c77e6a5",
-      "t": "A moment ago she'd been in her room. Wet socks, a strange app, a tarot door. Now she was a pig with a flower. A flower pig, to be precise."
+      "source": "가위바위보로는 이제 설거지 당번을 벗어날 길이 없었다. 거기까지 생각하고 나서야 연이는 자기가 집 걱정을 하고 있다는 걸 알았다.",
+      "sourceHash": "359dc8e16d1688605e267b0e8b4a45b45e12d217d4b63057ac3ad2becbe99b00",
+      "t": "She’d never win her way out of dish duty again. It took her that long to realize she was thinking about home."
     },
     {
       "id": "ep-01:18",
@@ -122,15 +122,15 @@
     },
     {
       "id": "ep-01:20",
-      "source": "사람이 앱 하나 잘못 눌렀다고 꽃돼지가 되는 건 아무리 요즘 세상이 이상해도 선을 넘었다.",
-      "sourceHash": "0613dd40c7a2ba0aab759ecbfa5bd54a834bbec2eaed49f3846022838a8c6003",
-      "t": "Even with the world as strange as it was these days, turning into a flower pig after one wrong tap on an app was going too far."
+      "source": "꿈이라면 깨기 전에 해 둬야 할 일이 있었다. 연이는 강물에다 대고 엄숙하게 말했다. 오늘 건 출석 인정해 주세요.",
+      "sourceHash": "ecc0ad50c8e064adfecb6261788dd65e40f202562b811205955711f6983c0e27",
+      "t": "If this was a dream, there was one thing to settle before waking up. She addressed the river solemnly. Please count me present for class today."
     },
     {
       "id": "ep-01:21",
-      "source": "연이는 앞발로 연잎 바닥을 톡톡 쳤다. 촉감이 있었다.",
-      "sourceHash": "9b4e4a7cdef0beb96924ff3837e9b39225845670eb8fcb700eaa1f63bb697028",
-      "t": "Yeoni tapped the leaf with a forehoof. She could feel it."
+      "source": "물속의 돼지도 심각한 표정으로 입을 오물거렸다. 이 와중에 왼쪽 볼에 밥풀이 하나 붙어 있었다. 매운 제육이었다.",
+      "sourceHash": "c0b6aa4c1eda6cb6a4778ee948353897843e1226ba4c9bf2b049e14ec5dee21e",
+      "t": "The pig in the water mouthed the same grave appeal. A grain of rice clung to its left cheek. Spicy pork."
     },
     {
       "id": "ep-01:22",
@@ -200,9 +200,9 @@
     },
     {
       "id": "ep-01:33",
-      "source": "처음엔 다 자란 흰 고양이인 줄 알았다. 복슬복슬한 꼬리를 앞발에 감고 앉아 있었다. 머리에는 금빛 초승달이 달린 남색 마법사 모자가 얹혀 있었다. 나중에 연이는 이 고양이를 영냥이라고 부르게 된다.",
-      "sourceHash": "865f1799fea80d0d326f9fe6e04da5cfeea1d8d23dd8f717849d13fb21897cb1",
-      "t": "At first she thought it was a full-grown white cat. It sat with its fluffy tail curled around its front paws. On its head perched a navy wizard's hat adorned with a golden crescent. Later, Yeoni would call this cat Yeongnyangi."
+      "source": "커다란 남색 모자 아래로 하얀 귀 두 개가 삐져나와 있었다. 별 하나가 어지간히 억울한지 왼쪽 귀만 바짝 섰다. 훗날 연이가 영냥이라고 부르게 될 고양이와의 첫 만남이었다.",
+      "sourceHash": "1f2fc6c81d0d34d8f546bd21119624f237eb73f83e84ae52a24668c078b5e077",
+      "t": "Two white ears stuck out under a huge navy hat. The left one pricked up, indignant at the single star. That was how Yeoni met the cat she would call Yeongnyangi."
     },
     {
       "id": "ep-01:34",
@@ -248,9 +248,9 @@
     },
     {
       "id": "ep-01:41",
-      "source": "영냥이의 수염이 꿈틀했다.",
-      "sourceHash": "74352bc3b009450813087397f6eef03d36e0b7ada630e1093c105ea1b10f25dc",
-      "t": "Yeongnyangi's whiskers twitched."
+      "source": "고양이가 모자챙을 꾹 눌렀다. 귀 한쪽이 접혔다. 제 앞발로 슬그머니 펴는 것까지 연이는 다 봤다.",
+      "sourceHash": "ba336fb5c6ecc4d596cb9e89cef31baf0415fefc782d9c444e7bec24e7fdec5d",
+      "t": "The cat tugged his brim down, folding one ear. Yeoni caught him discreetly straightening it with a paw."
     },
     {
       "id": "ep-01:42",
@@ -266,9 +266,9 @@
     },
     {
       "id": "ep-01:44",
-      "source": "영냥이는 잠시 침묵했다.",
-      "sourceHash": "8b2acbd3465df41d3d3934f81fa3031b3455474fac06a9ab49ddbb83db210b0b",
-      "t": "Yeongnyangi fell silent for a moment."
+      "source": "흰 꼬리 끝이 연이의 볼을 한 번 쓸고 지나갔다. 밥풀은 강물로 떨어졌다.",
+      "sourceHash": "8cc4923a194976bd693476cde37ee15aebb319624114d4ee892a457516333498",
+      "t": "A white tail brushed her cheek. The grain of rice dropped into the river."
     },
     {
       "id": "ep-01:45",

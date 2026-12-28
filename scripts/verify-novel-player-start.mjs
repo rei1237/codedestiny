@@ -787,6 +787,48 @@ async function verifyAtelierCast() {
     assert.deepEqual(errors, []);
   } finally { dom.window.close(); }
 }
+async function verifyFestivalLighting() {
+  const { dom, errors } = createPlayerDom({ mobile: true });
+  const win = dom.window;
+  try {
+    await waitFor(() => win.__NOVEL_READY === true, "novel manifest");
+    win.S.bgmOn = false;
+    const light = () => win.document.getElementById("bgLayer").dataset.light;
+    const pulses = () => Array.from(win.document.querySelectorAll(".storyPulse"));
+    const points = new Map();
+    canonical.forEach((episode, ep) => episode.beats.forEach((beat, bi) => points.set(beat.id, [ep, bi])));
+    for (const id of [...Object.keys(win.STORY_LIGHT), ...Object.keys(win.STORY_PULSES)]) {
+      assert.ok(points.has(id), `Missing stage cue ${id}`);
+    }
+    await win.hydrateTo(...points.get("ep-07:114"));
+    assert.equal(light(), "ash");
+    win.S.bi++;
+    win.runBeat();
+    assert.equal(light(), "ember");
+    assert.equal(pulses().length, 1);
+    await win.hydrateTo(...points.get("ep-07:118"));
+    assert.equal(light(), "ember");
+    assert.equal(pulses().length, 0, "returning to a scene replayed an earlier effect");
+    await win.hydrateTo(...points.get("ep-12:91"));
+    assert.equal(light(), "sun");
+    await win.hydrateTo(...points.get("ep-31:106"));
+    assert.equal(light(), undefined);
+    assert.deepEqual(pulses().map(p => p.style.animationDelay), ["0ms", "240ms", "480ms", "960ms"]);
+    await win.hydrateTo(...points.get("ep-32a:13"));
+    assert.equal(pulses().length, 4);
+    win.S.reduce = true;
+    win.applyReduceMotion();
+    await win.hydrateTo(...points.get("ep-32a:25"));
+    assert.equal(light(), undefined);
+    assert.equal(pulses().length, 1, "reduced motion requires a single still cue");
+    win.S.skip = true;
+    win.runBeat();
+    assert.equal(pulses().length, 0);
+    assert.deepEqual(errors, [], "festival lighting emitted runtime errors");
+  } finally { dom.window.close(); }
+}
+
+await verifyFestivalLighting();
 await verifyAtelierCast();
 await verifyNeoReturnAndCover();
 await verifyLinearEnding();
