@@ -10,6 +10,9 @@ const query = value => ({select(){return this;},sort(){return this;},skip(){retu
 const create = jest.fn(async doc => {const result={...doc,_id:"507f1f77bcf86cd799439099"}; rows.push(result);return result;});
 let routes;
 beforeAll(async () => {
+  await jest.unstable_mockModule("../../worker/lib/operator-mail.js", () => ({
+    createReviewMail: () => ({ eventId: "mock-review" }), scheduleOperatorMail: async () => {},
+  }));
   await jest.unstable_mockModule("../../worker/lib/db.js",()=>({connectDb:async()=>{},withMongoRetry:async(_env,op)=>op()}));
   await jest.unstable_mockModule("../../worker/lib/auth.js",()=>({requireUserFromRequest:async()=>({userId}),isAuthDbInfraError:()=>false}));
   await jest.unstable_mockModule("../../worker/lib/models.js",()=>({

@@ -2063,6 +2063,8 @@ const app = {
     const cron = String(event?.cron || "").trim();
 
     if (cron === PAYMENT_RECONCILE_CRON) {
+      ctx.waitUntil(import("./lib/operator-mail.js").then(({ retryOperatorMail }) => retryOperatorMail(env))
+        .catch(() => console.error("[operator-mail] retry unavailable")));
       ctx.waitUntil(import('./lib/fusion-followup.js').then(({ recoverFusionFollowups }) => recoverFusionFollowups(env))
         .catch(() => console.error('[fusion-followup] recovery pending')));
       ctx.waitUntil(import('./yeongnyangi/question-followup.ts').then(({ recoverPremiumFollowups }) => recoverPremiumFollowups(env))

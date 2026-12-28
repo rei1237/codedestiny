@@ -5,6 +5,7 @@
 
 import { mongoose } from "./db.js";
 import { scopedModel } from "./db-scope-connection.js";
+import { addOperatorMail } from "./operator-mail-schema.js";
 
 export const FEEDBACK_CATEGORIES = Object.freeze({
   BUG: "bug",
@@ -187,6 +188,7 @@ const feedbackSchema = new mongoose.Schema({
   notifyError: { type: String, default: "", trim: true, maxlength: 300 },
 }, { timestamps: true, collection: "feedbacks" });
 
+addOperatorMail(feedbackSchema);
 // 내 제보 내역
 feedbackSchema.index({ userId: 1, createdAt: -1 });
 // 관리자 기본 큐 / 우선순위 큐

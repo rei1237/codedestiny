@@ -34,53 +34,10 @@ import {
   resolveUsageVerification,
 } from "../lib/review-eligibility.js";
 import { redactReviewPersonalInfo, screenReviewText } from "../lib/review-moderation.js";
+import { createReviewMail, scheduleOperatorMail } from "../lib/operator-mail.js";
 import { REVIEW_REWARD_POLICY } from "../lib/review-reward-policy.js";
 
 import { normalizeReviewSocialProof } from "../../js/review-sharing.mjs";
-
-// 운영자 알림: 승인 대기 후기가 새로 생기거나 다시 대기로 돌아가면 관리자 메일·웹훅으로 알린다
-// (2026-12-22 사용자 요청 "후기가 들어오면 메일이 오도록 … 내가 승인을 하니까").
-// 🔴 후기 본문·작성자 이름·이메일·생년월일은 넣지 않는다. 같은 본문이 웹훅에도 나간다(PRIV-006).
-// 🔴 알림 실패가 접수를 실패시키지 않는다: 이 함수는 throw 하지 않고, ctx 가 있으면 응답 뒤로 미룬다.
-export function buildReviewOperatorNotice(env, review, kind = "new") {
-  const id = String(review?.id || "");
-  const rating = Math.max(1, Math.min(5, Number(review?.rating) || 0));
-  const product = String(review?.productName || review?.productId || "상품").slice(0, 60);
-  const flags = Array.isArray(review?.flags) ? review.flags.map((flag) => String(flag).slice(0, 40)) : [];
-  const origin = String(env?.PUBLIC_SITE_URL || env?.SITE_URL || "").trim().replace(/\/+$/, "");
-  const label = kind === "edit" ? "[후기 수정] 다시 승인 대기" : "[후기] 승인 대기";
-  return {
-    subject: `${label} · ${product} ★${rating}`,
-    text: [
-      `${label}`,
-      `상품: ${product}`,
-      `별점: ★${rating}`,
-      `후기 번호: ${id.slice(0, 12)}`,
-      `공개 동의: ${review?.publicConsent ? "예" : "아니오"}`,
-      `개인정보 보류: ${review?.privacyHold ? "예" : "아니오"}`,
-      `자동 표시: ${flags.length ? flags.join(", ") : "없음"}`,
-      `승인 화면: ${origin}/admin/reviews/`,
-    ].join("\n"),
-    idempotencyKey: kind === "edit"
-      ? `review-edit:${id}:${Math.floor(Date.now() / 60000)}`
-      : `review-new:${id}`,
-  };
-}
-
-async function scheduleReviewOperatorNotice(env, ctx, review, kind) {
-  const task = (async () => {
-    try {
-      const { notifyOperators } = await import("../lib/feedback-notify.js");
-      const result = await notifyOperators(env, buildReviewOperatorNotice(env, review, kind));
-      if (!result?.ok && result?.error !== "unconfigured") console.error("[reviews] operator notice not delivered:", String(result?.error || ""));
-    } catch (error) {
-      console.error("[reviews] operator notice failed:", String(error?.message || error));
-    }
-  })();
-  // ctx 가 없는 경로(직접 import·테스트)에서는 응답 전에 끝내야 Workers 가 취소하지 않는다.
-  if (typeof ctx?.waitUntil === "function") ctx.waitUntil(task);
-  else await task;
-}
 
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
@@ -353,7 +310,9 @@ async function handleCreate(request, env, ctx) {
     ? await (await import("../lib/review-author.js")).buildReviewPublicAuthor(auth.userId, body, env) : undefined;
 
   try {
+    const mail = createReviewMail({ productName: product.name, rating, status: "pending" }, "new");
     const doc = await Review.create({
+      operatorMail: [mail],
       ...(submissionId ? { _id: submissionId } : {}),
       ...(publicAuthor ? {publicAuthor} : {}),
       socialProof: { ...socialProof, disclosed: Boolean(socialProof.url && body?.socialProof?.disclosed === true) },
@@ -380,15 +339,7 @@ async function handleCreate(request, env, ctx) {
       displayedAt: new Date(),
     });
 
-    await scheduleReviewOperatorNotice(env, ctx, {
-      id: String(doc?._id || submissionId || ""),
-      productId: product.productId,
-      productName: product.name,
-      rating,
-      publicConsent,
-      privacyHold,
-      flags: screening.flags,
-    }, "new");
+    await scheduleOperatorMail(env, ctx, "review", doc._id, mail.eventId);
 
     return json({
       ok: true,
@@ -423,7 +374,8 @@ async function handleOwnUpdate(path, request, env, ctx) {
   await connectDb(env);
   const id = reviewIdFromPath(path);
   if (!id) return notFound();
-  const current = await withMongoRetry(env, () => Review.findOne({ _id: id, userId: String(auth.userId) }).lean());
+  const owner = { _id: id, userId: String(auth.userId) };
+  const current = await withMongoRetry(env, () => Review.findOne(owner).lean());
   if (!current) return notFound();
   const body = await readJson(request);
   const update = {};
@@ -478,13 +430,37 @@ async function handleOwnUpdate(path, request, env, ctx) {
     if (current.status === PUBLIC_REVIEW_STATUS) update.status = "pending";
   }
   if (!Object.keys(update).length) throw createHttpError(400, "수정할 내용이 없습니다.", { code: "NO_CHANGES" });
-  const doc = await withMongoRetry(env, () => Review.findOneAndUpdate({ _id: id, userId: String(auth.userId) }, { $set: update }, { new: true }).lean());
-  // 공개된 후기가 고쳐져 다시 대기로 돌아갔을 때만 알린다. 이미 대기 중이던 후기는 첫 알림으로 충분하다.
-  if (update.status === "pending" && current.status !== "pending" && doc) {
-    await scheduleReviewOperatorNotice(env, ctx, {
-      id, productId: doc.productId, productName: doc.productName, rating: doc.rating,
-      publicConsent: doc.publicConsent, privacyHold: doc.privacyHold, flags: doc.autoFlagReasons,
-    }, "edit");
+  const needsReview = update.status === "pending" && current.status !== "pending";
+  const mail = contentChanged || needsReview ? createReviewMail({
+    productName: getReviewProduct(current.productId)?.name || "상품",
+    rating: update.rating ?? current.rating,
+    status: update.status ?? current.status,
+  }, "edit") : null;
+
+  // 같은 변경을 동시에 제출하거나 저장 응답이 유실돼도 한 번만 추가한다.
+  // 이전에 읽은 후기 내용과 검수 상태가 유지된 경우에만 새 상태를 저장한다.
+  const filter = {
+    ...owner, status: current.status, rating: current.rating,
+    body: current.body ?? null, quickTags: current.quickTags ?? null,
+    ...(mail ? { "operatorMail.eventId": { $ne: mail.eventId } } : {}),
+  };
+  const changes = { $set: update, ...(mail ? { $push: { operatorMail: mail } } : {}) };
+  let doc = await withMongoRetry(env, () => Review.findOneAndUpdate(filter, changes, { new: true }).lean());
+  let shouldSchedule = Boolean(doc && mail);
+  if (!doc) {
+    // 같은 요청의 결과가 이미 저장됐으면 성공을 돌려주고, 다른 수정은 덮어쓰지 않는다.
+    const expected = { ...owner };
+    for (const key of ["rating", "body", "quickTags", "publicConsent", "status"]) {
+      if (key in update) expected[key] = update[key];
+    }
+    if (update.socialProof) expected["socialProof.url"] = update.socialProof.url;
+    if (update.publicAuthor) expected["publicAuthor.profileId"] = update.publicAuthor.profileId;
+    doc = await withMongoRetry(env, () => Review.findOne(expected).select("+operatorMail").lean());
+    if (!doc) throw createHttpError(409, "후기가 변경되었습니다. 새로고침한 뒤 다시 수정해 주세요.", { code: "REVIEW_CHANGED" });
+    shouldSchedule = mail && doc.operatorMail?.some((event) => event.eventId === mail.eventId);
+  }
+  if (shouldSchedule) {
+    await scheduleOperatorMail(env, ctx, "review", doc._id, mail.eventId);
   }
   return json({ ok: true, item: toOwnReview(doc), privacyHold: Boolean(doc?.privacyHold) });
 }
