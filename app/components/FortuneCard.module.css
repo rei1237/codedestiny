@@ -30,7 +30,7 @@
 .art img[src*="/images/posters/"] { object-position:50% 8%; }
 .art img[src*="/posters/human-design-"] { object-position:50% 0; }
 /* 대상이 아래쪽까지 내려오는 그림. */
-.art img:is([src*="/posters/sikojen-povailu-"], [src*="/posters/past-life-face-"], [src*="/posters/tarot-healing-"], [src*="/posters/pet-saju-"], [src*="/posters/fortune-fish-"], [src*="/posters/son-eomneun-nal-"]) { object-position:50% 28%; }
+.art img:is([src*="/posters/sikojen-povailu-"], [src*="/posters/past-life-face-"], [src*="/posters/tarot-healing-"], [src*="/posters/pet-saju-"], [src*="/posters/fortune-fish-"]) { object-position:50% 28%; }
 .card strong { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.035em; }
 .desc { color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .price { margin-top: auto; padding-top: 3px; color: var(--ink); font-size: .9375rem; font-weight: 700; }
