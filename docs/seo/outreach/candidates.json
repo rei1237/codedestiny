@@ -3,7 +3,7 @@
     "site": "大久保占い研究室",
     "url": "https://www.senjutsu.jp/labo/shukuyo-calc/aishou-love",
     "market": "ja",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-28",
     "reviewed": false,
     "contact": "田中（あらいちゅー）",
     "contactMethod": "공식 문의 https://www.senjutsu.jp/inquiry : 작성 의뢰·의견 접수 안내 확인, 미발송",
@@ -28,7 +28,7 @@
       "https://www.senjutsu.jp/inquiry",
       "https://www.senjutsu.jp/about"
     ],
-    "reviewNote": "12/18 수정 표시와 田中 명의 확인. 두 방향의 상성, 27숙 원형 도표 및 JSON 설명이 구체적이다. 성인 해석을 제외한 계산 방식에 한해 검토한다. 문의 페이지 HTTP 200, 발송 없음.",
+    "reviewNote": "田中 명의와 12/22 수정일 확인. 27숙 양방향 상성 도표와 저장 방식이 구체적이다. 성인 해석도 함께 제공해 계산 기준 설명에 한해 검토한다.",
     "reviewHistory": [
       {
         "checkedAt": "2026-09-14",
@@ -123,6 +123,21 @@
       {
         "checkedAt": "2026-12-14",
         "reviewNote": "작성자田中·12/12갱신·양방향 숙요/JSON 확인. 성인문맥 제한 필요. 독립 독자·outbound 미확인 항목 null, 기존 점수·개별 초안 유지, 발송0.",
+        "ratings": {
+          "relevance": 25,
+          "searchVisibility": 7,
+          "contentQuality": 12,
+          "freshness": 8,
+          "spamSafety": 10,
+          "outboundQuality": null,
+          "readership": null,
+          "naturalFit": 6,
+          "brandFit": 3
+        }
+      },
+      {
+        "checkedAt": "2026-12-21",
+        "reviewNote": "12/18 수정 표시와 田中 명의 확인. 두 방향의 상성, 27숙 원형 도표 및 JSON 설명이 구체적이다. 성인 해석을 제외한 계산 방식에 한해 검토한다. 문의 페이지 HTTP 200, 발송 없음.",
         "ratings": {
           "relevance": 25,
           "searchVisibility": 7,
@@ -295,7 +310,7 @@
     "site": "宿曜占星術 八雲院",
     "url": "https://yakumoin.net/support/how_to_use",
     "market": "ja",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-28",
     "reviewed": false,
     "contact": null,
     "contactMethod": "https://yakumoin.net/support/inquiry_input 양식 일시 중단 및 이메일 안내 확인. 편집 제안 수신 여부 미확인, 주소 미수집·미발송",
@@ -318,7 +333,7 @@
       "https://yakumoin.net/support/how_to_use",
       "https://yakumoin.net/support/inquiry_input"
     ],
-    "reviewNote": "27숙 상세 풀이와 그룹 상성 이용 설명을 확인했다. 정확도 홍보의 독립 근거와 편집 책임자는 미확인. 문의 페이지는 HTTP 200이지만 양식 사용 중단 안내가 있어 제안 보류.",
+    "reviewNote": "생년월일로 성격·상성·운세를 나눠 보는 방법과 27숙 설명을 확인했다. 적중률 주장의 근거와 담당자 미확인. 문의 양식 중단 안내가 유지돼 보류한다.",
     "reviewHistory": [
       {
         "checkedAt": "2026-09-14",
@@ -425,6 +440,21 @@
           "brandFit": 4
         },
         "contactMethod": "공식 문의 https://yakumoin.net/support/inquiry_input : 문의 종류 선택과 확인번호가 있는 양식, 미발송"
+      },
+      {
+        "checkedAt": "2026-12-21",
+        "reviewNote": "27숙 상세 풀이와 그룹 상성 이용 설명을 확인했다. 정확도 홍보의 독립 근거와 편집 책임자는 미확인. 문의 페이지는 HTTP 200이지만 양식 사용 중단 안내가 있어 제안 보류.",
+        "ratings": {
+          "relevance": 25,
+          "searchVisibility": 7,
+          "contentQuality": 11,
+          "freshness": null,
+          "spamSafety": 10,
+          "outboundQuality": null,
+          "readership": null,
+          "naturalFit": 5,
+          "brandFit": 4
+        }
       }
     ],
     "evidenceUrls": [
@@ -738,12 +768,28 @@
     "site": "Stellica",
     "url": "https://www.stellica.jp/blog/nakshatra-guide",
     "market": "ja",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-28",
     "reviewed": false,
     "contact": null,
     "status": "research-needed",
     "proposedPage": "https://code-destiny.com/ja/vedic/",
-    "reviewHistory": [],
+    "reviewHistory": [
+      {
+        "checkedAt": "2026-12-21",
+        "reviewNote": "검색에서 발견 후 본문 확인. 계산 설명과 자체 진단 유도가 함께 있다. 운영 정보는 HTTP 200이지만 준비 중으로 표시돼 책임자 확인 전 보류한다. 실제 검색량과 독자 수 미확인.",
+        "ratings": {
+          "relevance": 24,
+          "searchVisibility": 5,
+          "contentQuality": 12,
+          "freshness": 8,
+          "spamSafety": 9,
+          "outboundQuality": null,
+          "readership": null,
+          "naturalFit": 6,
+          "brandFit": 4
+        }
+      }
+    ],
     "contactMethod": "https://www.stellica.jp/contact 일반 문의 양식 확인. 편집 제안 허용 여부 미확인",
     "relatedContent": "27숙 목록과 파다의 각도, 월궁과 나크샤트라 구분. 2026-11-27 수정 표시.",
     "ratings": {
@@ -763,7 +809,7 @@
       "https://www.stellica.jp/about",
       "https://www.stellica.jp/contact"
     ],
-    "reviewNote": "검색에서 발견 후 본문 확인. 계산 설명과 자체 진단 유도가 함께 있다. 운영 정보는 HTTP 200이지만 준비 중으로 표시돼 책임자 확인 전 보류한다. 실제 검색량과 독자 수 미확인.",
+    "reviewNote": "11/27 갱신본에서 27숙의 각도와 네 파다 구분을 설명하고 자사 진단으로 유도한다. 운영 정보는 여전히 준비 중으로 표시돼 편집 책임 확인 전 보류한다.",
     "evaluation": {
       "score": 68,
       "unknown": [
@@ -778,18 +824,34 @@
     "site": "インド占星術 はやたともみ",
     "url": "https://www.hayatatomomi.com/nakshatra/",
     "market": "ja",
-    "checkedAt": "2026-12-21",
+    "checkedAt": "2026-12-28",
     "reviewed": false,
     "contact": "はやたともみ（사이트 표기）",
     "status": "research-needed",
     "proposedPage": "https://code-destiny.com/ja/vedic/",
-    "reviewHistory": [],
+    "reviewHistory": [
+      {
+        "checkedAt": "2026-12-21",
+        "reviewNote": "검색 후 본문과 프로필에서 연결된 note 자기소개를 확인했다. 개별 고찰과 자체 강좌 소개가 공존한다. 자격과 본문 수정일, 독자·외부 링크 전반은 별도 검증하지 않았다.",
+        "ratings": {
+          "relevance": 24,
+          "searchVisibility": 5,
+          "contentQuality": 11,
+          "freshness": null,
+          "spamSafety": 10,
+          "outboundQuality": null,
+          "readership": null,
+          "naturalFit": 8,
+          "brandFit": 4
+        }
+      }
+    ],
     "contactMethod": "https://www.hayatatomomi.com/about/ 연결된 note의 크리에이터 문의 안내 확인. 편집 제안 허용 여부 미확인",
     "relatedContent": "나크샤트라별 해설 목록과 서양·인도식 도수 환산 참고표, 숙요와 나크샤트라 비교 글로 연결.",
     "ratings": {
       "relevance": 24,
       "searchVisibility": 5,
-      "contentQuality": 11,
+      "contentQuality": 9,
       "freshness": null,
       "spamSafety": 10,
       "outboundQuality": null,
@@ -802,9 +864,88 @@
       "https://www.hayatatomomi.com/nakshatra/",
       "https://www.hayatatomomi.com/about/"
     ],
-    "reviewNote": "검색 후 본문과 프로필에서 연결된 note 자기소개를 확인했다. 개별 고찰과 자체 강좌 소개가 공존한다. 자격과 본문 수정일, 독자·외부 링크 전반은 별도 검증하지 않았다.",
+    "reviewNote": "27숙별 고찰과 숙요의 관계를 설명하는 본문을 확인했다. 강좌와 해설이 공존하며 자료를 다시 확인해야 하므로 콘텐츠 점수를 낮췄다. 자사 설명은 도수 환산표를 대체할 수 없어 대체 제안은 하지 않는다.",
     "evaluation": {
-      "score": 62,
+      "score": 60,
+      "unknown": [
+        "freshness",
+        "outboundQuality",
+        "readership"
+      ],
+      "tier": "keep",
+      "contactReady": false
+    }
+  },
+  {
+    "site": "포춘캣",
+    "url": "https://fortunecat.co.kr/about/calc-compare",
+    "market": "ko",
+    "checkedAt": "2026-12-28",
+    "reviewed": false,
+    "status": "research-needed",
+    "proposedPage": "https://code-destiny.com/manse/",
+    "contact": "케이리아파트너스(운영사)",
+    "contactMethod": "공식 소개의 고객센터는 문의·정정용. 편집 제안 접수 여부 미확인",
+    "relatedContent": "절입·야자시·진태양시 보정·균시차·당시 표준시를 기준으로 만세력 결과가 달라지는 이유 비교.",
+    "ratings": {
+      "relevance": 24,
+      "searchVisibility": 5,
+      "contentQuality": 13,
+      "freshness": null,
+      "spamSafety": 11,
+      "outboundQuality": 3,
+      "readership": null,
+      "naturalFit": 7,
+      "brandFit": 4
+    },
+    "draft": "포춘캣에서 다섯 가지 계산 기준을 표로 나누고, 출생지 좌표가 없을 때 보정을 생략하는 이유까지 설명하신 점이 인상적이었습니다. 결과가 다른 이유를 확인한 뒤 내 명식에서 어느 글자를 봐야 할지 묻는 분께는 CODE DESTINY의 만세력 안내가 도움이 될 수 있습니다. 절기 무렵에 연주와 월주를 확인하는 이유와 일간부터 오행을 읽는 순서를 소개합니다.",
+    "evidence": [
+      "https://fortunecat.co.kr/about/calc-compare",
+      "https://fortunecat.co.kr/about",
+      "https://jadealmanac.com/bazi-calculator/conventions"
+    ],
+    "reviewNote": "운영사가 계산과 AI 해석의 범위를 공개한다. 본문에서 인용한 해외 계산기 비교 자료는 HTTP 200이며 자료 파일 안내가 있다. 외부 링크 평가는 이 표본에 한정하며 독립 독자 수와 본문 수정일은 미확인.",
+    "reviewHistory": [],
+    "evaluation": {
+      "score": 67,
+      "unknown": [
+        "freshness",
+        "readership"
+      ],
+      "tier": "keep",
+      "contactReady": false
+    }
+  },
+  {
+    "site": "사공만세력",
+    "url": "https://mobiwise.kr/",
+    "market": "ko",
+    "checkedAt": "2026-12-28",
+    "reviewed": false,
+    "status": "research-needed",
+    "proposedPage": "https://code-destiny.com/manse/",
+    "contact": "사공(사이트 표기)",
+    "contactMethod": "정보 화면 고객센터 안내 확인. 외부 자료 제안 창구 미확인",
+    "relatedContent": "다시 배우는 사주명리 운영자의 만세력. 양력·음력과 야자시·균시차를 비롯한 입력 설정과 교재 연계 학습 자료 안내.",
+    "ratings": {
+      "relevance": 24,
+      "searchVisibility": 5,
+      "contentQuality": 11,
+      "freshness": null,
+      "spamSafety": 10,
+      "outboundQuality": null,
+      "readership": null,
+      "naturalFit": 6,
+      "brandFit": 4
+    },
+    "draft": "사공만세력에서 교재와 블로그 내용을 명식 옆에서 공부할 수 있도록 구성하신 점을 보았습니다. 처음 공부하는 분이 여러 설정을 한꺼번에 살피기 어렵다면, 양력과 음력부터 확인하고 일간을 찾아 십성을 읽는 짧은 순서가 도움이 될 듯합니다. CODE DESTINY의 만세력 입문 안내에서 초보자가 따라갈 수 있는 부분을 참고해 주세요.",
+    "evidence": [
+      "https://mobiwise.kr/"
+    ],
+    "reviewNote": "공개 화면에 운영 필명과 교재 출처, 명식 입력과 사용 안내가 있다. 자체 강좌·서비스 중심이라 외부 자료 수용 여부와 편집 담당자 확인 전 보류한다. 검색에서 발견했으나 실제 조회 수는 미확인.",
+    "reviewHistory": [],
+    "evaluation": {
+      "score": 60,
       "unknown": [
         "freshness",
         "outboundQuality",
