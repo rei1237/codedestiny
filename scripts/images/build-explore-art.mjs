@@ -22,7 +22,6 @@ const quiz = 'images/psychotest/bmovie-v1/';
 const cat = 'assets/yeongnyangi/';
 const extra = 'fuctionassets/';
 const episode = 'images/master-episodes/';
-const poster = 'images/posters/';
 const lotus = 'assets/moonlit-lotus/story-v1/';
 
 export const CARD_ART = {
@@ -44,12 +43,13 @@ export const CARD_ART = {
   'nakshatra-compat':[hero + 'nakshatra-compat-hero-v2', .13],
   'destiny-compass':[episode + 'life-book/04', .1, .15, .85],
   'saju-sibyl':[intro + 'saju-sibyl', .17],
-  'tarot-ijik':[poster + 'tarot-ijik-1024', .1, 0, .65],
+  'tarot-ijik':[intro + 'tarot-ijik', .17],
   'karma-destiny-ai':['images/consultation-editorial/karma', .2],
   'saju-guardian':[intro + 'saju-guardian', .08],
   'tarot-year-fortune':[intro + 'tarot-year-fortune', .17],
   'tarot-celestial-harmony':[intro + 'tarot-celestial-harmony', .15],
-  'nakshatra-muhurta':[poster + 'nakshatra-muhurta-1024', .06, .02, .56],
+  // 오른쪽 위에 글자 딱지가 있는 그림이라, 딱지가 들어오지 않는 크기로만 자른다.
+  'nakshatra-muhurta':['assets/talismans/wishes/wish-yun-study', .026, .206, .4],
   saju:[intro + 'saju', .16, .1, .9],
   tarot:[scene + 'chibi-tarot', .18],
   ziwei:[muted + 'ziwei-640', .17],
@@ -89,8 +89,7 @@ export const CARD_ART = {
   'luck-sync-diary':['images/home/yeoni-diary-garden-v1', .42, .05, .86],
   music:[hero + 'music-hero-v2', .1],
   novel:[episode + 'tea/06'],
-  // 삼재는 캐릭터가 나오는 그림이 없어, 전부터 있던 사물 포스터를 그대로 쓴다.
-  samjae:['images/posters/samjae-1024'],
+  samjae:['assets/talismans/wishes/wish-yeoni-study', .026, .206, .4],
   'son-eomneun-nal':['images/moonlight-guide/card'],
   'tti-compat':[scene + 'chibi-animal', .1],
   hwatu:[intro + 'hwatu', .17],
