@@ -130,9 +130,9 @@
     },
     {
       "id": "ep-32a:21",
-      "source": "(그래. 우리는 지금 웃고 있어. 누구를 비웃는 게 아니라.)",
-      "sourceHash": "d16f5391ad37e452d16f12bc462e4d63a88a47c2821661f427757c73b5adf2b4",
-      "t": "(Yes. We're laughing now. Without laughing at anyone.)"
+      "source": "(큰일 났다. 네오가 저렇게 진지한 얼굴로 자꾸 반 박자씩 늦어. 쟤 눈 마주치면 나 또 터지는데.)",
+      "sourceHash": "a3b732eadc898829db1b884acfd2aa8b049ae07ec44e4d3dd850ea869977a022",
+      "t": "(Oh no. Neo looks so serious and he’s still half a beat late. If he looks at me I’m going to lose it again.)"
     },
     {
       "id": "ep-32a:22",
@@ -238,9 +238,9 @@
     },
     {
       "id": "ep-32a:39",
-      "source": "방 구석에 쌓여 있던 잿빛 등불들이 하나씩 켜졌다. 빛은 문틈으로 흘러 나갔다. 원래 주인들에게로.",
-      "sourceHash": "9e7995a91e6f9bdf7352ba19f4416bcd381077875ad84ce61877a7dcf819c501",
-      "t": "The gray lanterns piled in the corner lit one by one. Their light streamed through the door to their rightful owners."
+      "source": "구석에 쌓여 있던 등불이 하나둘 켜져 주인을 찾아 문틈으로 날아갔다. 무성은 토끼 귀를 살짝 만져 봤다. 다 말랐다. 두 손으로 받쳐 든 등을 맨 마지막에 날려 보냈다.",
+      "sourceHash": "fcadbfa250924879c6f1913cbc5d2404056d66427ce189a0985cb58d2806635d",
+      "t": "The lanterns in the corner lit up one by one and flew through the crack in the door to their owners. Museong touched a rabbit ear. Dry at last. He cupped that lantern in both hands and sent it off last."
     },
     {
       "id": "ep-32a:40",
@@ -352,15 +352,15 @@
     },
     {
       "id": "ep-32a:58",
-      "source": "회랑 끝에서 꼬마 별 사람 하나가 달려왔다. 무성을 보더니 멈칫했다. 그리고 손바닥만 한 등불을 내밀었다. 아까 판결대에서 몰수당했던 바로 그 등불이었다.",
-      "sourceHash": "8e95ac59576403f1a187059610bbcf08836d075de22aebca86b756aa0f0a6232",
-      "t": "A little star child came running from the end of the corridor. At the sight of Museong, the child hesitated, then offered a palm-sized lantern. The very lantern confiscated at the judgment stand."
+      "source": "회랑 끝에서 꼬마 별 사람이 달려와 무성에게 등불을 내밀었다. 유리에 그린 토끼는 귀가 세 개였다. 한쪽 귀만 유난히 길었다. 손잡이에는 문지기가 둘러 준 헝겊이 아직 감겨 있었다.",
+      "sourceHash": "64fb8a8b2470a536d800fc85dae699a0a7f750f9267c5390dafa7dacf3f27046",
+      "t": "The little star child ran up with a lantern. The rabbit painted on the glass had three ears, one much longer than the others. The keeper’s cloth was still wound around the handle."
     },
     {
       "id": "ep-32a:59",
-      "source": "나한테? 내가 뺏은 건데.",
-      "sourceHash": "5dc7c1ad996bfa001b898a51adc34f6c7d79c81e0434273fe2802e788e16f0bd",
-      "t": "For me? But I'm the one who took it."
+      "source": "나 주게? 토끼 귀 다 마를 때까지 기다렸다가 돌려준 건데.",
+      "sourceHash": "58895bdd303023889883736fd831e8164f92ec2cd8257660d35199e95f964b95",
+      "t": "For me? But I waited for all the ears to dry before I gave it back."
     },
     {
       "id": "ep-32a:60",
@@ -382,9 +382,9 @@
     },
     {
       "id": "ep-32a:63",
-      "source": "깃털이 금색이 되니까 말이야. 날개가 안 돋아. 그냥 사람이야.",
-      "sourceHash": "2890b650d5a2cd8359e4dae657aaba506458e92596642491be891a3d60cb437e",
-      "t": "Ever since the feather turned gold, my wings won't grow. I'm just a person."
+      "source": "나, 지금 웃는 소리 듣고도 열쇠 안 찾았어. …손에 이게 있어서 그랬나.",
+      "sourceHash": "11b87be34f49df27354a188d4704c2cdbdf3d011c2dc376932501fdbb6652405",
+      "t": "I just heard someone laugh and didn’t reach for my key. …Maybe because I was holding this."
     },
     {
       "id": "ep-32a:64",

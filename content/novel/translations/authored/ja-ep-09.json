@@ -250,26 +250,26 @@
     },
     {
       "id": "ep-09:31",
-      "source": "연이는 입을 꾹 다물었다. 모카의 이름이 혀끝까지 올라왔다가 내려갔다.",
-      "sourceHash": "0e4dac0f07189893b1e34e3c77fb807cea580103a9b488027378eb894494f37d",
+      "source": "연이가 입을 다물었다. 모카의 이름이 혀끝에 걸렸다. 쟁반 위엔 이빨 자국이 두 줄. 둘 다 자기 거였다. 다행이다.",
+      "sourceHash": "23ab94472a28d210cb2c562d9d257e434f874d674a61077be6c68940ec106bc2",
       "translations": {
-        "ja": "Yeoniは口を固く閉ざした。Mokaの名前が舌先まで来て、引っ込んだ。"
+        "ja": "Yeoniは口をつぐんだ。Mokaの名前が舌の先まで出かかっていた。盆の上には歯形が二列。どっちも自分のだ。よかった。"
       }
     },
     {
       "id": "ep-09:32",
-      "source": "바닥에서 주웠어. 아무튼 주웠어.",
-      "sourceHash": "060af3083baca59988922229dedacb7ffeb819bf48a1f6e282378469fed33dec",
+      "source": "출처는 제 입인데요. 돌려주시면 확인해 드릴게요.",
+      "sourceHash": "ac694c94c79a21b8206d2e7ddbab859b87cd7d02af5615c9122b9c7260011aa2",
       "translations": {
-        "ja": "地面で拾った。とにかく拾ったの。"
+        "ja": "出所は私の口です。返していただければ、確かめて差し上げますよ。"
       }
     },
     {
       "id": "ep-09:33",
-      "source": "거짓 진술 추가.",
-      "sourceHash": "2cf65714e2d7f58f6e22557f7451be7c6afe3973a1bfa55ed4e7953c04db6080",
+      "source": "증거 인멸 미수 추가.",
+      "sourceHash": "3ddec186cbb1a333d079b71795bce82ff83db5dcbd1273995662765dd00d9378",
       "translations": {
-        "ja": "虚偽陳述を追加。"
+        "ja": "証拠隠滅未遂を追加する。"
       }
     },
     {
