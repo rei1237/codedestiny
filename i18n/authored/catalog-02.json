@@ -1,5 +1,5 @@
 {
-  "_comment": "FLOW_V2 STEP 2b: /ggulggul/ 상품 그리드 제목·분류 칩. 카드 문구는 catalog-01.json 의 catalog.items.*. 셸 런타임(js/core/flow-v2-home.js)과 로케일 셸 프리렌더가 읽는다.",
+  "_comment": "FLOW_V2 STEP 2b: /ggulggul/ 상품 그리드 제목·분류 칩. 카드 문구는 catalog-01.json 의 catalog.items.*. 셸 런타임(js/core/question-shelf-locale.js)과 로케일 셸 프리렌더가 읽는다.",
   "catalog.home.title": {
     "ko": "지금 보고 싶은 운세를 골라요",
     "en": "Pick the reading you want right now",

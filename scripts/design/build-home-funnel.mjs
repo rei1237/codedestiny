@@ -18,7 +18,7 @@ import { renderConsultationMethodGuide } from '../../lib/brand/consultation-meth
 
 import { brandCopy } from '../../lib/seo/brand-copy.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
-import { renderYehwaHome, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
+import { renderYehwaHome, renderHomeCategoryMap, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
 import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-trust-compare.mjs';
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
@@ -304,6 +304,8 @@ vars.catalogSkeleton = renderCatalogSkeleton();
 // FLOW_V2 STEP 2 홈 상품 그리드. 플래그 off 면 빈 문자열이라 기존 홈과 같다.
 vars.flowV2Home = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry });
 // 푸터 디렉터리 25링크. FLOW_V2 on 이면 /ggulggul/services/ 로 옮기고 홈에는 그 링크만 둔다.
+// 카탈로그 런타임(home-service-finder.js)이 읽는 카테고리 정본 JSON. 화면 구역이 아니라 '모든 운세' 창 바로 뒤에 둔다.
+vars.homeCategoryMap = renderHomeCategoryMap();
 vars.footerDirectory = renderHomeDirectorySlot();
 // 카드 이름 번역 키(home.svcName.<id>). 이미 home.gk.svcName.* 로 옮겨지는 이름(CMS 편집 표식 대상)은 그 키를 그대로 쓰도록 뺀다.
 const koHome = JSON.parse(readFileSync(new URL('../../public/i18n/ko.json', import.meta.url), 'utf8')).home || {};

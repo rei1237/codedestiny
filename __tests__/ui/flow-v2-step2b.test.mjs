@@ -27,8 +27,8 @@ test('FLOW_V2 tab set is home · explore · ask · library and the renderer foll
   assert.ok(read('index.html').includes('id="cdhAccountBtn"'));
 });
 
-test('footer directory: 25 links, byte-identical home slot while off, services link plus minimal hub links while on', () => {
-  assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 25);
+test('footer directory: 30 links, byte-identical home slot while off, services link plus minimal hub links while on', () => {
+  assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 30);
   assert.equal(renderHomeDirectorySlot({ enabled: false }), renderFooterDirectory());
   assert.equal(renderHomeDirectorySlot({ enabled: true }), renderServicesEntry());
   const entry = new JSDOM(renderServicesEntry()).window.document;
@@ -38,7 +38,7 @@ test('footer directory: 25 links, byte-identical home slot while off, services l
   for (const a of entry.querySelectorAll('.yh-services-hubs a')) assert.ok(a.getAttribute('data-cd-trans'), a.getAttribute('href') + ' keeps its shell translation key');
   const shell = new JSDOM(read('index.html')).window.document;
   const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
-  assert.equal(links.length, FLOW_V2 ? 0 : 25);
+  assert.equal(links.length, FLOW_V2 ? 0 : 30);
   assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]:not([data-nav-key]):not([data-key="home.nav.allServices"])`).length, FLOW_V2 ? 1 : 0);
   assert.equal(shell.querySelectorAll('.yh-services-hubs a').length, FLOW_V2 ? HOME_HUB_HREFS.length : 0);
 });
@@ -80,7 +80,7 @@ test('home grid text is keyed to the catalog namespace so locale shells can tran
     }
     assert.match(dictionary.catalog.sheet.won, /\{amount\}/);
   }
-  const runtime = read('js/core/flow-v2-home.js');
+  const runtime = read('js/core/question-shelf-locale.js');
   assert.ok(runtime.includes("'/i18n/' + file + '/' + name + '.json'"));
   assert.ok(runtime.includes("read(file, 'catalog')"));
   assert.ok(read('scripts/prerender-locale-shell-translations.mjs').includes('translateCatalogMarkers('));
