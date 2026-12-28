@@ -95,3 +95,52 @@ test("맛보기는 일간만, 유료 결과 요약은 저장된 방위와 색·�
     years: [], months: [],
   });
 });
+
+const chapterFacts = ({ prompt }) => JSON.parse(prompt.split("[근거 묶음]\n")[1]).facts;
+
+test.each(["1990-01-01", "1990-01-03", "1990-01-07", "1990-01-09", "1990-01-10"])(
+  "%s 풍수의 열두 장은 근거가 겹치지 않고 실천과 판단에 필요한 값만 받는다", async (birthDate) => {
+    const { tasks, conceptEvidence } = await seed({ birthDate });
+    const packs = tasks.map(chapterFacts);
+    expect(new Set(packs.map((rows) => JSON.stringify(rows))).size).toBe(12);
+    const chaptersWith = (key) => tasks.filter((_, i) => packs[i].some((row) => row.value?.[key] != null)).map((t) => t.id);
+    for (const [chapter, fields] of Object.entries({
+      balance: ["texture", "cue"], "entry-air": ["entrance", "air"], "living-sleep": ["habit"],
+      items: ["item", "spot", "reuse"], color: ["base", "accent", "softer"], direction: ["place"],
+      region: ["first", "second", "compare"], pet: ["fit", "alternative"], protection: ["protection"], practice: ["today", "check"],
+    })) {
+      for (const field of fields) expect(chaptersWith(field)).toEqual([chapter]);
+    }
+    for (const rows of packs) {
+      expect(rows.length).toBeGreaterThanOrEqual(2);
+      expect(rows.some((row) => row.exclusive || row.value?.candidates)).toBe(false);
+      expect(rows.every((row) => typeof row.value !== "object" || Object.keys(row.value).length)).toBe(true);
+    }
+    // 검사용 다른 방위와 요약용 원본은 지시문에서만 거른다.
+    expect(fact(conceptEvidence, "homeDirection").exclusive).toHaveLength(4);
+    expect(fact(conceptEvidence, "homeBalance").value.candidates).toContain(fact(conceptEvidence, "homeBalance").value.focus);
+    expect(fact(conceptEvidence, "homeRoutine").value).toHaveProperty("today");
+  },
+);
+
+test("같은 계절·일간·보완 오행이어도 사주에 따라 열두 장의 판단 근거가 달라진다", async () => {
+  const a = await seed({ birthDate: "1990-01-07" });
+  const b = await seed({ birthDate: "1990-01-17" });
+  for (const { conceptEvidence } of [a, b]) {
+    expect(fact(conceptEvidence, "homeBalance").value).toMatchObject({ day: "임수", focus: "수", season: "겨울" });
+  }
+  for (const id of ["homeDirection", "homePalette"]) expect(fact(a.conceptEvidence, id)).toEqual(fact(b.conceptEvidence, id));
+  for (const [i, task] of a.tasks.entries()) expect(chapterFacts(task)).not.toEqual(chapterFacts(b.tasks[i]));
+});
+
+test("생시 미상은 휴식과 동네 선택의 질문을 유지하고 궁과 별 해석 지시도 제외한다", async () => {
+  const { tasks } = await seed({ birthTimeUnknown: true });
+  const packs = tasks.map(chapterFacts);
+  expect(new Set(packs.map((rows) => JSON.stringify(rows))).size).toBe(12);
+  for (const task of tasks) {
+    expect(chapterFacts(task).length).toBeGreaterThanOrEqual(2);
+    expect(task.prompt).not.toMatch(/전택궁|복덕궁|천이궁|맞은편 명궁/);
+  }
+  expect(tasks[2].prompt).toContain("일주와 월주");
+  expect(tasks[8].prompt).toContain("두 동네");
+});

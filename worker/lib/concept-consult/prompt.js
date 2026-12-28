@@ -50,8 +50,10 @@ const HOME_RULES = `[윤달과 네오의 풍수 인테리어 상담]
 네오는 군더더기 없는 존댓말로 가장 먼저 할 일을 짚고, 제약이 있는 집에서도 해 볼 수 있는 대안을 줍니다. 훈계하거나 탓하지 않습니다.
 각 장의 첫 문장은 따로 읽어도 누구에게 어떤 환경이나 선택이 어울리는지 전해지는 짧은 완결문으로 씁니다. 인사, 질문, 제목 반복, 앞 장을 가리키는 말로 시작하지 않습니다.
 장 중간에 삽화가 들어갑니다. 앞부분은 이 장에 고유한 근거로 장면을 해석하고, 뒷부분은 조건이 달라질 때의 선택과 확인 방법으로 이어 갑니다. 그림을 직접 언급하거나 문단 사이에 대화나 목록을 걸치지 않습니다.
-이미 설명한 기질은 필요한 대목에서만 짧게 짚고, 같은 물건과 행동을 여러 장의 대표 사례로 반복하지 않습니다. 사주의 단서와 실제로 관찰할 수 있는 환경의 차이를 구분해 씁니다.
-사주의 보완 오행은 일간의 힘과 계절을 함께 살핀 후보입니다. 후보 가운데 focus로 정한 한 가지를 기준으로 색과 방위를 일관되게 씁니다.
+각 장의 근거 두 가지를 자연스럽게 이름과 값으로 짚되, 일간을 매번 첫머리에 붙이거나 용어 풀이를 반복하지 않습니다. 누구에게나 해당하는 조언에는 이 사람의 근거 때문에 달라지는 우선순위와 그 이유를 덧붙입니다.
+앞 장과 같은 오행을 쓰더라도 이번 질문에서 결정할 일을 새로 짚습니다. 앞 장 요지는 중복을 피하고 연결할 때만 참고합니다. 같은 물건이나 행동을 다시 주인공으로 삼지 않습니다.
+오늘 할 행동은 그 장에서만 해 볼 관찰, 의논, 보류도 좋습니다. 매번 ‘오늘은’으로 시작하거나 같은 격려로 닫지 않습니다. 조언이 잘 맞는지 스스로 판단할 단서를 구체적으로 줍니다.
+사주로 읽은 성향과 실제로 관찰할 수 있는 환경을 구분합니다. 보완 오행은 일간의 힘과 계절을 함께 살핀 후보입니다. 정해진 focus를 따르며, 다른 후보나 배정받지 않은 색·방위·소품을 새로 권하지 않습니다.
 자미두수는 근거에 있는 궁의 별만 따로 풉니다. 주성이 없으면 빈 자리라고 밝히고, 맞은편 별을 빌려 읽을 때는 원래 어느 궁의 별인지 구별합니다.
 집의 구조, 거주지, 예산, 가족이나 동물과 함께 사는지는 알 수 없습니다. 조건을 붙여 제안하고, 바꾸기 전후에 무엇을 관찰할지 알려 줍니다.
 풍수는 공간을 살피는 전통적 관점입니다. 정해진 길흉이나 물건의 효험, 집값, 건강 변화를 예언하지 않습니다. 이사·공사·구매·입양을 개운 조건으로 삼지 않습니다.
@@ -142,6 +144,16 @@ function verdictNote(product, chapter, evidence) {
     "이 장의 조언은 이 판정과 같은 방향으로 씁니다. 판정은 맡은 장에서 말하므로 여기서는 밝히지 않습니다."];
 }
 
+// 풍수의 근거 한 건에는 여러 장의 조언이 함께 있다. 그림·요약·모순 검사용 원본은 보존한다.
+function homePromptFact(row, fields) {
+  if (fields) {
+    const value = Object.fromEntries(fields.filter((key) => row.value?.[key] != null).map((key) => [key, row.value[key]]));
+    return { id: row.id, label: row.label, value };
+  }
+  if (row.plain && row.plain === row.value) return { id: row.id, label: row.label, value: row.value };
+  return row;
+}
+
 /**
  * 서술 엔진 task.prompt 로 넘길 [이번 장] 블록.
  * 분량·JSON 출력 지시(conceptChapterOutput)와 앞 장 요지는 라우트가 뒤에 붙이므로 여기 넣지 않는다.
@@ -151,14 +163,16 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
   void budget;
   const bundle = conceptChapterEvidence(evidence, chapter);
   const home = product?.id === "feng-shui";
+  const withoutTime = home && bundle.unknown.includes("birthTime");
+  if (home) bundle.facts = bundle.facts.map((row) => homePromptFact(row, chapter.promptFields?.[row.id]));
   return [
     "[이번 장]",
     ...(home ? [`담당 상담자: ${chapter.master === "neo" ? "네오" : "윤달"}`] : []),
-    ...(home && bundle.unknown.includes("birthTime") ? [
+    ...(withoutTime ? [
       "출생 시각을 몰라 연주·월주·일주 세 기둥으로만 읽습니다. 시주와 자미두수 명반을 추정하지 않습니다. 궁 이름과 별 이야기는 생략합니다.",
     ] : []),
     `질문(제목): ${chapterTitle}`,
-    `이 장의 목적: ${chapter.purpose}`,
+    `이 장의 목적: ${withoutTime && chapter.withoutTime ? chapter.withoutTime : chapter.purpose}`,
     `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,
     ...verdictNote(product, chapter, evidence),
     ...(today ? [`오늘 날짜: ${today}. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.`] : []),

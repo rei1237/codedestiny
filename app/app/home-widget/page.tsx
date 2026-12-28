@@ -11,5 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default function HomeWidgetPage() {
-  return <HomeWidgetStudio />;
+  return (
+    <>
+      <HomeWidgetStudio />
+      {/* 떠 있는 쿠키 안내가 화면 아래의 저장 버튼을 가리지 않도록 본문 끝에 둔다. */}
+      <div id="service-consent-slot" />
+    </>
+  );
 }
