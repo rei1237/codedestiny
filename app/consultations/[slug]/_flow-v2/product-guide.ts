@@ -48,7 +48,7 @@ export const FLOW_V2_REVIEW_PRODUCTS: Record<string, string> = {
 // 가격 옆에 적는 받는 것. 워커 정의로 확인되는 숫자만 값으로 둔다(같은 테스트가 워커 원본·작성된 상세 목차와 대조한다).
 // 장 수를 대조할 워커 값이 없거나 어긋나는 상품(인생의 책·네오·신년·타로)은 장 수를 적지 않는다. 분량(글자 수)은 약속하지 않는다.
 export const FLOW_V2_FACTS: Record<string, NonNullable<ProductGuide['facts']>> = {
-  'love-now': { chapters: 30 }, 'love-pattern': { chapters: 20 },
+  'love-now': { chapters: 34 }, 'love-pattern': { chapters: 20 },
   'tarot-three': { followUps: 1 }, 'six-arts-fusion': { followUps: 3 }, 'neo-direct-strategy': { checkIns: 2 },
 };
 

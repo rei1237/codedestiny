@@ -15,18 +15,18 @@
     "ms": "Read your love style, strengths, vulnerabilities and attachment patterns from your chart, topic by topic"
   },
   "featureMarketing.love_secret_ai.feats.1": {
-    "ko": "상대 생년 정보를 입력하면 궁합·이상형·감정 거리감까지 함께 계산",
-    "en": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "ja": "相手の出生情報を入力すると、相性・理想のタイプ・感情的な距離感も合わせて算出",
-    "zh-CN": "输入对方出生信息后，同时计算契合度、理想类型与情感距离",
-    "zh-TW": "輸入對方出生資訊後，同時計算契合度、理想類型與情感距離",
-    "vi": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "hi": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "es": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "fr": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "de": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "nl": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-    "ms": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance"
+    "ko": "상대의 생년월일을 넣으면 상대의 성격·연애 성향 4장과 두 사람의 궁합 5장을 함께 계산",
+    "en": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "ja": "相手の生年月日を入れると、相手の性格・恋愛傾向の4章と二人の相性の5章を合わせて算出",
+    "zh-CN": "输入对方的出生日期后，同时计算对方性格与恋爱倾向的4章和两人相性的5章",
+    "zh-TW": "輸入對方的出生日期後，同時計算對方性格與戀愛傾向的4章和兩人相性的5章",
+    "vi": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "hi": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "es": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "fr": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "de": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "nl": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+    "ms": "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility"
   },
   "featureMarketing.love_secret_ai.feats.2": {
     "ko": "올해 연애운과 계산된 일진으로 고른 좋은 날짜를 함께 제시",
