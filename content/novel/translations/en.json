@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "locale": "en",
-  "sourceHash": "aa6672d14499dce59be664dee9d0c29010a0af13139f0c87278073991b76b64d",
+  "sourceHash": "017b73ed0ed044bdf55c323f24f557f2573e3f26b0cd82c410592d5d12f7fa09",
   "episodes": [
     {
       "id": "prologue",
@@ -11,11 +11,11 @@
       "beats": [
         {
           "id": "prologue:1",
-          "t": "Nothing had been going Yeoni’s way lately. One unlucky day would have been easy enough to shrug off, but little things had been going wrong for days."
+          "t": "The moment Yeoni woke up, she typed a question into her phone. Can I sue my alarms?"
         },
         {
           "id": "prologue:2",
-          "t": "That morning was no different. There had definitely been three alarms: 7:10, 7:15, and 7:20. Yeoni had even given each one a proper name."
+          "t": "Seven ten, seven fifteen, seven twenty. All switched on. Last night’s Yeoni knew this morning’s Yeoni well enough to give them increasingly desperate names."
         },
         {
           "id": "prologue:3",
@@ -35,7 +35,7 @@
         },
         {
           "id": "prologue:7",
-          "t": "The charger gave no answer. That day, everything in the world seemed to be quietly turning its back on Yeoni alone."
+          "t": "Her phone died. By the time she found her power bank, the bus was two stops away. For lack of evidence the alarms got off."
         },
         {
           "id": "prologue:8",
@@ -47,7 +47,7 @@
         },
         {
           "id": "prologue:10",
-          "t": "Yeoni decided to stay positive."
+          "t": "In the glass of the bus shelter she saw that only the left one reached her ankle. That might be a tough trend to start."
         },
         {
           "id": "prologue:11",
@@ -87,7 +87,7 @@
         },
         {
           "id": "prologue:20",
-          "t": "The rice triangle said nothing. Naturally. It was a rice triangle."
+          "t": "The receipt was in on it. Two tuna mayo. Then, below that, “Buy two, get one free.” Yeoni didn’t want to find out what was in the third."
         },
         {
           "id": "prologue:21",
@@ -95,31 +95,31 @@
         },
         {
           "id": "prologue:22",
-          "t": "Up to that point, it was funny. The sort of day a friend would answer with, 'LOL, what's wrong with you today?'"
+          "t": "Normally she’d have snapped a photo and sent it to the group chat. Today’s genre: con artist thriller."
         },
         {
           "id": "prologue:23",
-          "t": "Come to think of it, it had stopped being funny a few days ago."
+          "t": "Her thumb hovered over Send. She saved the picture instead. Yesterday’s message was still the last one there."
         },
         {
           "id": "prologue:24",
-          "t": "Her part-time job interview was canceled that morning. Her assignment file broke just before submission. Her delivery went to another building. The café coupon she tried to use had expired yesterday."
+          "t": "“I’ll head out first.” Five little syllables. She’d barely recovered a corrupted group assignment when her job interview got canceled. One more word and she’d have cried."
         },
         {
           "id": "prologue:25",
-          "t": "Important messages failed to send. Apologies were always a step late, and words meant to help came across all wrong."
+          "t": "She’d wanted her friend to run out and stop her. She’d also hit Close Door in the elevator six times."
         },
         {
           "id": "prologue:26",
-          "t": "Once, three dots flickered in the reply window beneath the apology she had sent first. Something seemed about to arrive, then quietly vanished."
+          "t": "That night she’d sent a private apology. Three dots blinked beneath it. Her friend was typing. Yeoni hurried to bring up her keyboard."
         },
         {
           "id": "prologue:27",
-          "t": "Yeoni stared at the place where the dots had been, then turned her phone facedown."
+          "t": "The dots vanished. She stayed like that, fingers curled above the empty keyboard."
         },
         {
           "id": "prologue:28",
-          "t": "The upturned phone didn't light up again. Yeoni pulled the blanket to her nose. No one was to blame, yet she kept feeling sorry."
+          "t": "She’d replayed that moment nineteen times under the covers. The twentieth was here by the convenience store window, chewing spicy pork."
         },
         {
           "id": "prologue:29",
@@ -127,11 +127,11 @@
         },
         {
           "id": "prologue:30",
-          "t": "At first she laughed it off as coincidence. But when coincidences pile up for days, you find yourself glancing back at your door for no reason. Days begun with a joke kept turning into days spent searching for excuses."
+          "t": "Every time the door chimed, she bent over her phone. What if someone she knew walked in and asked if she’d been crying? She could always blame the pork."
         },
         {
           "id": "prologue:31",
-          "t": "Even so, Yeoni didn't want to believe in fate."
+          "t": "At the top of the chat sat a horoscope her friend had sent last week. “This week, let go of those who drift away.”"
         },
         {
           "id": "prologue:32",
@@ -139,7 +139,7 @@
         },
         {
           "id": "prologue:33",
-          "t": "They made things easy to explain. They did nothing to ease her heart."
+          "t": "Yeoni deleted the link. She checked that their photo was still her friend’s profile picture. Then she checked just once more."
         },
         {
           "id": "prologue:34",
@@ -183,7 +183,7 @@
         },
         {
           "id": "prologue:44",
-          "t": "I never paid, but I can't get a refund or delete it. Five stars for sheer nerve."
+          "t": "Isn’t it a little clingy to bring up destiny when someone’s trying to delete you?"
         },
         {
           "id": "prologue:45",
@@ -335,7 +335,7 @@
       "beats": [
         {
           "id": "ep-01:1",
-          "t": "Her fall softened, and light wrapped around her. Her arms shortened; her fingers grew blunt. When she opened her eyes, Yeoni was in the middle of a huge lotus-leaf boat floating on a river."
+          "t": "The rest of her protest came out as an oink. Yeoni lay facedown on a lotus leaf in the middle of a river. The hand she raised to cover her mouth was pink. Not a finger on it."
         },
         {
           "id": "ep-01:2",
@@ -351,7 +351,7 @@
         },
         {
           "id": "ep-01:5",
-          "t": "Yeoni stared down at herself. Short forelegs. Round belly. Curly tail. A small flower on her head. However she looked at it, this pink body wasn't human."
+          "t": "She peered into the river. Two nostrils. Hard to see much else past the snout. She backed up a little. A pig with a pink lotus blooming on its head looked down at her."
         },
         {
           "id": "ep-01:6",
@@ -391,15 +391,15 @@
         },
         {
           "id": "ep-01:15",
-          "t": "…My fingers are gone."
+          "t": "Wait. Scissors."
         },
         {
           "id": "ep-01:16",
-          "t": "This is clearly a downgrade. From a human with ten fingers to a pig with two forelegs."
+          "t": "Rock. …Paper. They’re all the same!"
         },
         {
           "id": "ep-01:17",
-          "t": "A moment ago she'd been in her room. Wet socks, a strange app, a tarot door. Now she was a pig with a flower. A flower pig, to be precise."
+          "t": "She’d never win her way out of dish duty again. It took her that long to realize she was thinking about home."
         },
         {
           "id": "ep-01:18",
@@ -411,11 +411,11 @@
         },
         {
           "id": "ep-01:20",
-          "t": "Even with the world as strange as it was these days, turning into a flower pig after one wrong tap on an app was going too far."
+          "t": "If this was a dream, there was one thing to settle before waking up. She addressed the river solemnly. Please count me present for class today."
         },
         {
           "id": "ep-01:21",
-          "t": "Yeoni tapped the leaf with a forehoof. She could feel it."
+          "t": "The pig in the water mouthed the same grave appeal. A grain of rice clung to its left cheek. Spicy pork."
         },
         {
           "id": "ep-01:22",
@@ -463,7 +463,7 @@
         },
         {
           "id": "ep-01:33",
-          "t": "At first she thought it was a full-grown white cat. It sat with its fluffy tail curled around its front paws. On its head perched a navy wizard's hat adorned with a golden crescent. Later, Yeoni would call this cat Yeongnyangi."
+          "t": "Two white ears stuck out under a huge navy hat. The left one pricked up, indignant at the single star. That was how Yeoni met the cat she would call Yeongnyangi."
         },
         {
           "id": "ep-01:34",
@@ -495,7 +495,7 @@
         },
         {
           "id": "ep-01:41",
-          "t": "Yeongnyangi's whiskers twitched."
+          "t": "The cat tugged his brim down, folding one ear. Yeoni caught him discreetly straightening it with a paw."
         },
         {
           "id": "ep-01:42",
@@ -507,7 +507,7 @@
         },
         {
           "id": "ep-01:44",
-          "t": "Yeongnyangi fell silent for a moment."
+          "t": "A white tail brushed her cheek. The grain of rice dropped into the river."
         },
         {
           "id": "ep-01:45",
@@ -1395,11 +1395,11 @@
         },
         {
           "id": "ep-02:10",
-          "t": "I haven't given up hope. One loading screen, and I'll accept it."
+          "t": "Just give me one loading screen. They come with tips. “Scratch the cat under the chin to unlock secret information.”"
         },
         {
           "id": "ep-02:11",
-          "t": "Still working hard to find another explanation."
+          "t": "That feature is unavailable. Paw down."
         },
         {
           "id": "ep-02:12",
@@ -1435,7 +1435,7 @@
         },
         {
           "id": "ep-02:20",
-          "t": "Her nose stung. Her pride stung more."
+          "t": "Her snout stung. Her belly was fine. A white tail had cushioned her belly. When she glanced down, it slipped back to its owner as if nothing had happened."
         },
         {
           "id": "ep-02:21",
@@ -2195,11 +2195,11 @@
       "beats": [
         {
           "id": "ep-03:1",
-          "t": "Even breathing echoed in the mirror corridor. Yeoni's short nasal breaths struck the glass walls and returned in overlapping layers."
+          "t": "The Yeoni in the mirror rubbed her left cheek, right where Yeongnyangi had brushed off the rice. This Yeoni hadn’t moved a hoof."
         },
         {
           "id": "ep-03:2",
-          "t": "Opposite her stood someone wearing her real face. Damp bangs, an old hoodie, a human on two legs. The smile that had faded slowly returned."
+          "t": "The other girl had five fingers on that hand. Catching Yeoni staring, she made scissors, rock, paper. Infuriatingly, all three looked different."
         },
         {
           "id": "ep-03:3",
@@ -2255,7 +2255,7 @@
         },
         {
           "id": "ep-03:14",
-          "t": "Yeoni's hoof paused. The easy grin drained slowly from their face."
+          "t": "The other Yeoni slipped a hand into her hoodie. Yeoni knew that motion. When she was nervous, she wound a loose thread inside the left pocket around a finger and let it go. That hand was doing it now."
         },
         {
           "id": "ep-03:15",
@@ -2283,7 +2283,7 @@
         },
         {
           "id": "ep-03:21",
-          "t": "The reflected Yeoni spread both hands. Ten fingers, every joint intact. Wet hair, a hoodie, two legs, the original face. Everything Yeoni had lost."
+          "t": "The other Yeoni opened both hands. A red line circled her left index finger. She was scared too. Somehow knowing that felt even stranger."
         },
         {
           "id": "ep-03:22",
@@ -3279,7 +3279,7 @@
         },
         {
           "id": "ep-04:50",
-          "t": "The sentence never sent. It was erased, leaving only a cursor, then became a bubble and sank. Yeoni couldn't answer. That sentence weighed more than the water."
+          "t": "The last letter vanished. Then the next. By the time Yeoni’s thumb found Send underwater, all she got was an empty speech bubble that floated past her nose."
         },
         {
           "id": "ep-04:51",
@@ -5631,7 +5631,7 @@
         },
         {
           "id": "ep-07:115",
-          "t": "The rice-cake skewers glowed orange. In the middle of the gray island, they alone had color."
+          "t": "In a street gone gray, three rice cake skewers were turning a lovely red. The otter’s tail tapped the chair leg three times, then rested a beat. Time to flip them."
         },
         {
           "id": "ep-07:116",
@@ -5683,15 +5683,15 @@
         },
         {
           "id": "ep-07:128",
-          "t": "Not rap. A recipe recital. Just happened to have a beat."
+          "t": "I was reading a recipe. Two spoonfuls of soy sauce. How do you say that without a beat?"
         },
         {
           "id": "ep-07:129",
-          "t": "People call a recipe with a beat rap."
+          "t": "What about the yo, yo, yo at the end?"
         },
         {
           "id": "ep-07:130",
-          "t": "People are wrong."
+          "t": "I was being polite."
         },
         {
           "id": "ep-07:131",
@@ -6371,15 +6371,15 @@
         },
         {
           "id": "ep-09:31",
-          "t": "Yeoni pressed their mouth shut. Moka's name rose to their tongue, then retreated."
+          "t": "Yeoni bit back Moka’s name. Two rows of tooth marks on the evidence. Both hers. Good."
         },
         {
           "id": "ep-09:32",
-          "t": "Found it on the ground. Anyway, I found it."
+          "t": "My mouth, Your Honor. Give it back and I’ll demonstrate."
         },
         {
           "id": "ep-09:33",
-          "t": "False testimony added."
+          "t": "Add attempted destruction of evidence."
         },
         {
           "id": "ep-09:34",
@@ -7655,7 +7655,7 @@
         },
         {
           "id": "ep-11:74",
-          "t": "(I wish it had been like this. That day.)"
+          "t": "(Room for one more. There, right on the end.)"
         },
         {
           "id": "ep-11:75",
@@ -7663,11 +7663,11 @@
         },
         {
           "id": "ep-11:76",
-          "t": "Through it appeared a face. A boy. The shadow of someone about fifteen or sixteen, frozen with a microphone in hand."
+          "t": "A black eye showed through the crack. It followed the little bird Yeoni had drawn at the edge of the stage."
         },
         {
           "id": "ep-11:77",
-          "t": "...A person?"
+          "t": "Hey, Pig. You saved him a spot too?"
         },
         {
           "id": "ep-11:78",
@@ -7675,11 +7675,11 @@
         },
         {
           "id": "ep-11:79",
-          "t": "The crow covered its cracked mask with a wing. Its voice split low, the same crack heard in the courtroom."
+          "t": "The crow covered his mask with one wing. The other brushed the board. For a second she thought he meant to erase the bird. He was just dusting the chalk off its feet."
         },
         {
           "id": "ep-11:80",
-          "t": "Don't look. Don't laugh. Nobody."
+          "t": "If I stand there, everyone will see when I get it wrong."
         },
         {
           "id": "ep-11:81",
@@ -8106,7 +8106,7 @@
         },
         {
           "id": "ep-12:58",
-          "t": "Yeoni unstrapped the board and brushed the black feathers from the drawn stage. The market drawing remained: a little figure onstage, clapping faces below."
+          "t": "Yeoni brushed the black feather off the board. There was the clapping crowd, and in one corner of the stage, a little bird with chalk dust on its wingtip."
         },
         {
           "id": "ep-12:knot-1",
@@ -8256,7 +8256,7 @@
         },
         {
           "id": "ep-12:84",
-          "t": "As the hands enveloped the crow, his mask shattered. Behind it was a boy's shadow holding a microphone, a small gray knot glittering at his chest."
+          "t": "The mask cracked in the fist of shadow. The crow reached out. His claw caught the blackboard and tipped it. The little chalk bird slid to center stage."
         },
         {
           "id": "ep-12:85",
@@ -8264,7 +8264,7 @@
         },
         {
           "id": "ep-12:86",
-          "t": "Yeoni lunged. Their hoof touched the boy's fingertips. Warm. An instant later, those fingertips slipped away like smoke."
+          "t": "Yeoni leapt. She just caught the tip of his wing. A single clear note rang among the warm feathers, the very one she could no longer reach."
         },
         {
           "id": "ep-12:87",
@@ -8360,7 +8360,7 @@
         },
         {
           "id": "ep-12:110",
-          "t": "I don't even know his name. He said he wanted to sing with us."
+          "t": "Idiot. I saved him a spot. All he had to do was come sing with us."
         },
         {
           "id": "ep-12:111",
@@ -12311,7 +12311,7 @@
         },
         {
           "id": "ep-19:111",
-          "t": "Yeoni never asked whether that answer was a promise. Side by side, the two ran up the wet stairs."
+          "t": "Yeongnyangi stayed a step ahead on the stairs. Every time Yeoni slipped, his white tail tucked itself under her belly. By the third time she’d taken to patting it lightly in thanks."
         },
         {
           "id": "ep-19:112",
@@ -16043,7 +16043,7 @@
         },
         {
           "id": "ep-26:101",
-          "t": "The tiger did not answer. For a brief but lingering moment, it looked at Yeoni's human face."
+          "t": "The tiger closed the ledger. One red claw traced the cover twice. As it happened, there was just enough room there for what Yeoni had said."
         },
         {
           "id": "ep-26:102",
@@ -16915,11 +16915,11 @@
         },
         {
           "id": "ep-27a:54",
-          "t": "Her shoulders trembled once. She did not cry. Only river water from her hair ran down her face."
+          "t": "A drop of rain landed on the bread. She shielded it with her hand. The back of her hand stayed dry. Another drop landed on the bread."
         },
         {
           "id": "ep-27a:55",
-          "t": "She ate half, then wrapped the rest and put it away."
+          "t": "She wrapped up the other half, dabbed up every crumb with her fingertip, then whispered a small thank-you into the empty bag."
         },
         {
           "id": "ep-27a:56",
@@ -19972,11 +19972,11 @@
         },
         {
           "id": "ep-30:121",
-          "t": "Then a metallic voice rang from the colonnade's end, accompanied by a hammer striking a judgment bench."
+          "t": "A ring of keys rattled down the gallery. Someone cleared his throat. There was just enough room for one breath before he spoke."
         },
         {
           "id": "ep-30:122",
-          "t": "“Judgment. All who enter this sky's Work room, all who sing, all who laugh: everything confiscated.”"
+          "t": "“Have your lanterns out for the Career Palace. If you’ve been laughing… use both hands. They break if you drop them.”"
         },
         {
           "id": "ep-30:123",
@@ -19988,7 +19988,7 @@
         },
         {
           "id": "ep-30:125",
-          "t": "...That voice. I know it. Since before it became a crow."
+          "t": "He still does it. Swallows a breath first whenever he’s nervous."
         }
       ]
     },
@@ -20036,7 +20036,7 @@
         },
         {
           "id": "ep-31:10",
-          "t": "Everyone laughed. From the next day, he was gone. A few years later, the crow came. Saying anyone who sings gets mocked."
+          "t": "Everyone laughed. I went to his house the next day… I never saw him again. Never thought I’d hear that voice here."
         },
         {
           "id": "ep-31:11",
@@ -20044,15 +20044,15 @@
         },
         {
           "id": "ep-31:12",
-          "t": "You said a boy's face showed beneath the crow mask on the Island of Expression. If that boy guards a gate here, there must be a reason."
+          "t": "The keeper of the Career Palace? Funny thing about him. They say the day after he takes a lantern, the owner finds it back home, empty."
         },
         {
           "id": "ep-31:13",
-          "t": "Black Moon brought him, probably. Said it would collect his feathers. Even his remaining song."
+          "t": "He keeps the light but gives back the lantern?"
         },
         {
           "id": "ep-31:14",
-          "t": "That damned eclipse. Why keep taking other people's songs?"
+          "t": "Sounds like him. He used to wash the sticks and bring them back after he ate my skewers."
         },
         {
           "id": "ep-31:15",
@@ -20108,7 +20108,7 @@
         },
         {
           "id": "ep-31:28",
-          "t": "...True. The Career Palace door only responds to Metal. And Mr. Cat is the only Metal in your chart."
+          "t": "Mr. Cat, could you wiggle one finger from where you are? …Hear that? Even from here, you can hear the bolt sliding back."
         },
         {
           "id": "ep-31:29",
@@ -20144,19 +20144,21 @@
         },
         {
           "id": "ep-31:37",
-          "t": "Gray-faced star people lined up. At the line's end stood a high judgment bench. Something in a black cloak sat atop it."
+          "t": "Gray-faced star folk stood in line. High on the dais at the far end sat the gatekeeper, hood pulled low, a lantern cloth across his knees."
         },
         {
           "id": "ep-31:38",
-          "t": "Next."
+          "t": "Next. Oh, little one. That handle’s hot. Here.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:39",
-          "t": "The person at the front offered a lantern. The figure struck its hammer. Light drew from the lantern like thread and streamed through the door behind the bench."
+          "t": "A child held up a lantern. The keeper wrapped the cloth around its handle and turned a key. The light spun out in a thread and slipped under the door behind him."
         },
         {
           "id": "ep-31:40",
-          "t": "Confiscated. Crime: laughing."
+          "t": "Light confiscated for laughing. …No, you can keep the bunny you painted. I’ll give it back when it dries.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:41",
@@ -20168,7 +20170,7 @@
         },
         {
           "id": "ep-31:43",
-          "t": "The crow. The same black mask and cloak from the Island of Expression. But one feather at its chest was unusually black. Like charcoal. Like ink."
+          "t": "The keeper dabbed a wet rabbit ear with his sleeve. As he bent his head, his collar fell open. A black feather pierced the skin just below his collarbone."
         },
         {
           "id": "ep-31:44",
@@ -20184,7 +20186,7 @@
         },
         {
           "id": "ep-31:47",
-          "t": "That's the straw. The root of Obstruction Transformation. The crow holds Black Moon's straw planted in this sky."
+          "t": "There’s Black Moon’s drinking straw. The roots of Obstruction Transformation reach all the way to Wu Qu. See how the light dims every time the keeper breathes?"
         },
         {
           "id": "ep-31:48",
@@ -20240,7 +20242,8 @@
         },
         {
           "id": "ep-31:61",
-          "t": "Your lantern."
+          "t": "Your lantern.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:62",
@@ -20248,7 +20251,8 @@
         },
         {
           "id": "ep-31:63",
-          "t": "No light, nothing to confiscate. Pass."
+          "t": "No light, nothing to confiscate. Pass.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:64",
@@ -20260,7 +20264,8 @@
         },
         {
           "id": "ep-31:66",
-          "t": "...That rhythm just now."
+          "t": "...That rhythm just now.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:67",
@@ -20268,11 +20273,12 @@
         },
         {
           "id": "ep-31:68",
-          "t": "Lies. Confiscated."
+          "t": "I’m not taking your tail. Do it again. Just once.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:69",
-          "t": "The hammer rose. At that moment, the door behind the bench rattled. A metallic sound came through the crack. It was trying to open on its own, toward the pillar's shadow."
+          "t": "The keeper waited, key raised. The door rattled behind him. Its iron bolt was sliding of its own accord toward the shadow of a pillar."
         },
         {
           "id": "ep-31:70",
@@ -20284,7 +20290,8 @@
         },
         {
           "id": "ep-31:72",
-          "t": "Intruders! Metal! Metal has entered!"
+          "t": "Intruders! Metal! Metal has entered!",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:73",
@@ -20300,7 +20307,7 @@
         },
         {
           "id": "ep-31:76",
-          "t": "Wu Qu is tied up. Those threads came from the crow's feather."
+          "t": "Wu Qu’s bound. That thread runs all the way back to the keeper’s chest."
         },
         {
           "id": "ep-31:77",
@@ -20376,31 +20383,34 @@
         },
         {
           "id": "ep-31:95",
-          "t": "The door slammed behind them. Wings beat. The figure from the judgment bench had entered."
+          "t": "The door slammed. Keys clattered. The keeper stood with his back against the door, the little lantern still tucked under his arm in its cloth."
         },
         {
           "id": "ep-31:96",
-          "t": "Metal walks in of its own accord. Saves me the trouble of a trial."
+          "t": "Leave. If you go now, I’ll say I never saw you.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:97",
-          "t": "Judgment. This Metal is bound to Obstruction. At noon in three days, it will be erased from this sky."
+          "t": "That metal’s already bound by Obstruction. At noon in three days its name will vanish. Stay near it and your names will go too…",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:98",
-          "t": "By what right?! Who are you to erase someone else's name?!"
+          "t": "So you’ll just sit here and let it happen? You have no idea what it means to lose your name!"
         },
         {
           "id": "ep-31:99",
-          "t": "A name invites ridicule. Erase it, and nobody laughs. That is mercy."
+          "t": "…At least without a name you don’t have to turn around every time someone laughs, wondering if it’s you.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:100",
-          "t": "The crow raised its hammer. But its hand shook. Whenever the black feather pulsed, its shoulders flinched."
+          "t": "The keeper lowered the lantern. Glass rattled against iron. He folded the cloth underneath it. Still it rattled. It was his hand."
         },
         {
           "id": "ep-31:101",
-          "t": "(It hurts. That feather's eating the crow, too.)"
+          "t": "(He’s hurting. His hand shakes every time that feather pulses.)"
         },
         {
           "id": "ep-31:102",
@@ -20412,7 +20422,8 @@
         },
         {
           "id": "ep-31:104",
-          "t": "Otter. Confiscated for the crime of rhythm."
+          "t": "…That thing you did earlier. Could you do it one more time?",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:105",
@@ -20420,15 +20431,16 @@
         },
         {
           "id": "ep-31:106",
-          "t": "Moka's tail tapped the floor. Tap, tap, tap. A pause, then tap."
+          "t": "Moka’s tail tapped the floor. Tap, tap, tap. A beat of silence, then tap."
         },
         {
           "id": "ep-31:107",
-          "t": "The hammer fell from the crow's hand. Its impact on the iron floor echoed for a long time."
+          "t": "The last tap hadn’t come from her tail. It was the toe of the keeper’s shoe. In his rush to bring his feet together, he sent his keys crashing to the floor."
         },
         {
           "id": "ep-31:108",
-          "t": "...How do you know that rhythm?"
+          "t": "…You always leave a beat there.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-31:109",
@@ -20448,31 +20460,33 @@
         },
         {
           "id": "ep-32:2",
-          "t": "I know no one named Museong. I am the keeper of the Career gate."
+          "t": "We don’t use names here. Gatekeeper will do.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-32:3",
-          "t": "Liar. You scrape the floor with your right big toe before you answer. You did it every time you went onstage."
+          "t": "All right, Mr. Gatekeeper. When are you going to quit scuffing the floor with your right big toe?"
         },
         {
           "id": "ep-32:4",
-          "t": "The crow's claw stopped dead against the floor. It had been just about to scrape the iron."
+          "t": "The keeper drew his foot back. A little crescent was scratched into the iron."
         },
         {
           "id": "ep-32:5",
-          "t": "(It really was about to. Moka remembered even that.)"
+          "t": "(How much time do you have to spend with someone to notice that?)"
         },
         {
           "id": "ep-32:6",
-          "t": "The otter's memories are subject to confiscation. The crime of laughter, the crime of rhythm, and the crime of remembering."
+          "t": "Funny what you remember. Bet you forgot how you laughed.",
+          "nm": "Gatekeeper"
         },
         {
           "id": "ep-32:7",
-          "t": "Then take them all. But take off your mask first."
+          "t": "I remember. Look at me. I want to say this to your face."
         },
         {
           "id": "ep-32:8",
-          "t": "The black feather in the crow's chest gave a violent throb. The crow clutched its chest. Its wingtips shivered."
+          "t": "The keeper caught the edge of his hood. The feather in his chest gave a single thump. His fingers stiffened."
         },
         {
           "id": "ep-32:9",
@@ -20488,7 +20502,7 @@
         },
         {
           "id": "ep-32:12",
-          "t": "A hairline crack crossed the mask, running from forehead to chin."
+          "t": "One by one his fingers loosened. Skewer still in hand, Moka knocked on an invisible door."
         },
         {
           "id": "ep-32:13",
@@ -20496,15 +20510,15 @@
         },
         {
           "id": "ep-32:14",
-          "t": "The mask split and fell. It struck the iron floor in two pieces. The cloak's collar slid down."
+          "t": "On Moka’s third knock, the toe of a shoe tapped the iron floor. An answer from the other side of the door."
         },
         {
           "id": "ep-32:15",
-          "t": "Underneath was a boy's face. About Yeoni's age, perhaps a little younger. Dark hollows lay beneath his eyes. He looked as though he hadn't slept in a long time."
+          "t": "Museong pulled back his hood. There were hollows under his eyes. At the sight of Moka the corners of his mouth lifted, then hastily fell back into line."
         },
         {
           "id": "ep-32:16",
-          "t": "...I know you didn't knock. I saw you through the window. You stood there for ages, then left."
+          "t": "I saw you from the window. All that practice knocking, and then you just went home."
         },
         {
           "id": "ep-32:17",
@@ -20576,7 +20590,7 @@
         },
         {
           "id": "ep-32:34",
-          "t": "I'm sorry. For those three seconds. I've wanted to make up for them ever since. I didn't know how, so all I did was grill skewers."
+          "t": "I’m sorry. You sang all the way to the end. And there I was in the front row… laughing even after you looked right at me."
         },
         {
           "id": "ep-32:35",
@@ -20608,7 +20622,7 @@
         },
         {
           "id": "ep-32:42",
-          "t": "The night of the sunrise concert. A seaside hill at the edge of the island. The boy sat alone, his throat hoarse."
+          "t": "The evening after the sunrise show, the boy left home once Moka had gone from his window. Even on the hill above the sea, his knuckles kept tapping at an invisible door."
         },
         {
           "id": "ep-32:43",
@@ -20620,7 +20634,7 @@
         },
         {
           "id": "ep-32:45",
-          "t": "I will make sure your voice never cracks again."
+          "t": "I can give you a post where you’ll never have to go onstage again."
         },
         {
           "id": "ep-32:46",
@@ -20628,7 +20642,7 @@
         },
         {
           "id": "ep-32:47",
-          "t": "Simply remove every voice that could crack. Yours, and everyone else's. If no one sings, no one can mock you."
+          "t": "You need only guard a door. When you hear laughter, collect the light from the lanterns. In the dark you won’t see who’s laughing at you."
         },
         {
           "id": "ep-32:48",
@@ -20636,19 +20650,19 @@
         },
         {
           "id": "ep-32:49",
-          "t": "That night, the boy's voice entered the feather. From the following day, the island's songs began disappearing one by one."
+          "t": "He opened his eyes before an iron door. A heavy key hung around his neck. His first visitor greeted him with a laugh. He turned the key. The visitor’s lantern went out."
         },
         {
           "id": "ep-32:50",
-          "t": "First, a market seller's bargaining song. Then a hum at the washing place. Then the children's skipping songs. Every vanished song went to the same place: the black feather in the boy's chest."
+          "t": "Long after the light went out, the visitor lingered. When the boy looked up, the man asked for the empty lantern back. It was the first one his daughter had ever made."
         },
         {
           "id": "ep-32:51",
-          "t": "The more songs the feather ate, the larger it grew. Black feathers sprouted on the boy's arms. Wings emerged from his back. One morning, a crow stood in his mirror."
+          "t": "From then on, the boy polished every lantern and gave it back. With each light he took, the feather burrowed deeper into his throat. Soon all he could sing was the scrape of metal."
         },
         {
           "id": "ep-32:52",
-          "t": "Well done. Now there is no one left to mock you. No one sings anymore."
+          "t": "Well done. You can’t see who’s laughing at you now, can you?"
         },
         {
           "id": "ep-32:53",
@@ -20664,19 +20678,19 @@
         },
         {
           "id": "ep-32:56",
-          "t": "That's why you banned singing on the Island of Expression. The feather wanted it, not you."
+          "t": "So that’s why you were so careful polishing them. You didn’t want to rub the pictures off."
         },
         {
           "id": "ep-32:57",
-          "t": "No. I wanted it too. At first, I really liked it. An island where nobody laughed. I made that."
+          "t": "Don’t make me out to be nice. I liked putting out the lights at first. I didn’t have to wonder if they were laughing at me."
         },
         {
           "id": "ep-32:58",
-          "t": "But laughter wasn't the only thing that disappeared. The applause went too. Because no one sang."
+          "t": "Then one day I heard applause in the dark. And just that once, I wanted to see whose hands they were."
         },
         {
           "id": "ep-32:59",
-          "t": "The hands that laughed probably clapped too. They're the same hands. Can you cut out only the memories that hurt?"
+          "t": "I’d have wanted to see too. The same people who laughed can put their hands together for you."
         },
         {
           "id": "ep-32:60",
@@ -20816,11 +20830,11 @@
         },
         {
           "id": "ep-32:94",
-          "t": "'In theory' is the scariest phrase there is."
+          "t": "Has anyone else tried this little theory of yours?"
         },
         {
           "id": "ep-32:95",
-          "t": "True. Every compatibility reading works in theory too."
+          "t": "By the end of today I’ll have four."
         },
         {
           "id": "ep-32:96",
@@ -20972,7 +20986,7 @@
         },
         {
           "id": "ep-32a:21",
-          "t": "(Yes. We're laughing now. Without laughing at anyone.)"
+          "t": "(Oh no. Neo looks so serious and he’s still half a beat late. If he looks at me I’m going to lose it again.)"
         },
         {
           "id": "ep-32a:22",
@@ -21044,7 +21058,7 @@
         },
         {
           "id": "ep-32a:39",
-          "t": "The gray lanterns piled in the corner lit one by one. Their light streamed through the door to their rightful owners."
+          "t": "The lanterns in the corner lit up one by one and flew through the crack in the door to their owners. Museong touched a rabbit ear. Dry at last. He cupped that lantern in both hands and sent it off last."
         },
         {
           "id": "ep-32a:40",
@@ -21120,11 +21134,11 @@
         },
         {
           "id": "ep-32a:58",
-          "t": "A little star child came running from the end of the corridor. At the sight of Museong, the child hesitated, then offered a palm-sized lantern. The very lantern confiscated at the judgment stand."
+          "t": "The little star child ran up with a lantern. The rabbit painted on the glass had three ears, one much longer than the others. The keeper’s cloth was still wound around the handle."
         },
         {
           "id": "ep-32a:59",
-          "t": "For me? But I'm the one who took it."
+          "t": "For me? But I waited for all the ears to dry before I gave it back."
         },
         {
           "id": "ep-32a:60",
@@ -21140,7 +21154,7 @@
         },
         {
           "id": "ep-32a:63",
-          "t": "Ever since the feather turned gold, my wings won't grow. I'm just a person."
+          "t": "I just heard someone laugh and didn’t reach for my key. …Maybe because I was holding this."
         },
         {
           "id": "ep-32a:64",
@@ -21188,7 +21202,7 @@
         },
         {
           "id": "ep-33:2",
-          "t": "See you at the sunrise stage. I'll sing with my eyes open this time."
+          "t": "See you at the sunrise show. I’ll sing with my eyes open this time. I’m bringing the rabbit too."
         },
         {
           "id": "ep-33:3",
@@ -22544,7 +22558,7 @@
         },
         {
           "id": "ep-35:105",
-          "t": "The dark moon slowly receded. Silence settled over the deck. Yundal pulled his glove back on, carefully, one finger at a time."
+          "t": "The dark moon receded. Yundal slipped his pinky into the ring finger of his glove. He tried again. Same finger. Without a word, Yeoni held the end of the glove open for him."
         },
         {
           "id": "ep-35:106",
@@ -27224,7 +27238,7 @@
         },
         {
           "id": "ep-43:82",
-          "t": "Moka sniffled. Tears without a known reason."
+          "t": "Moka wiped her nose on her sleeve, then reached past Yeoni as if someone would be standing there, of course they would. Her paw hung in the empty air."
         },
         {
           "id": "ep-43:83",
@@ -27264,7 +27278,7 @@
         },
         {
           "id": "ep-43:92",
-          "t": "Yeoni traced the words with a finger. The paper was deeply indented, nearly torn by the force of writing."
+          "t": "She traced the words “on my side.” The next page bore the marks too. And the next. On the third, the last stroke had pierced the paper."
         },
         {
           "id": "ep-43:93",
@@ -30163,11 +30177,11 @@
         },
         {
           "id": "ep-50:57",
-          "t": "Then singing. Not a crow's broken voice, but a boy's voice, clear and slightly trembling."
+          "t": "Museong came in a beat late. Yeoni sang along and hit the high sol this time. The gray feather stitched into the black tiger’s cloak came loose and added a line of its own. Caw!"
         },
         {
           "id": "ep-50:58",
-          "t": "Museong. He's singing. No one's laughing at him. Though he's a little off-key."
+          "t": "Museong, the beat! …Wait. That’s my sol. Your Honor, you really did come sing with us."
         },
         {
           "id": "ep-50:59",
@@ -31690,7 +31704,7 @@
         },
         {
           "id": "ep-53:97",
-          "t": "The bouquet left Yeoni's hand and landed precisely in Seo Hanbi's arms. Startled, she dropped her umbrella. Saebyeok applauded. No one lent the applause, and no one collected it."
+          "t": "The bouquet landed in Seo Hanbi’s arms. She dropped her umbrella. Kang Saebyeok applauded. Hanbi felt at her side with her free hand. No ledger today. No one to collect the applause."
         },
         {
           "id": "ep-53:98",
@@ -32313,7 +32327,7 @@
         },
         {
           "id": "ep-53s:extra-52",
-          "t": "Byeongha held out his hand. His palm was slightly damp. More nervous than when saving the world."
+          "t": "Byeongha held out a damp hand. Yeoni hurriedly wiped hers on her skirt. They both offered the other hand at the same time and burst out laughing."
         },
         {
           "id": "ep-53s:11",

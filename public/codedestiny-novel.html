@@ -175,10 +175,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 #player.on{opacity:1}
 /* L0 background */
 .bgLayer{position:absolute;inset:0;z-index:0;overflow:hidden;background:#05060c}
-/* 카메라 연출(focus)은 .bgImg 의 animation 을 갈아끼우지 않고 이 래퍼의 transform 으로만 준다.
-   animation-name 이 교체되면 transform 이 새 키프레임 시작값으로 즉시 스냅해 배경이 튄다 —
-   대본 전체에서 focus↔비focus 경계가 848회라 정주행 중 계속 흔들렸다. tint/ambient 는 밖에 남긴다
-   (같이 확대하면 대사창 뒤 그라데이션이 화면 밖으로 밀리고 달빛 핫스팟이 움직인다). */
+/* focus는 .bgStage만 확대해 사진 애니메이션의 점프를 막고 조명 위치를 고정한다. */
 .bgStage{position:absolute;inset:0;transform:scale(1);transition:transform 2.6s var(--ease);will-change:transform}
 .bgLayer[data-camera="focus"] .bgStage{transform:scale(1.05)}
 .bgImg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease),filter 1s var(--ease);
@@ -193,6 +190,14 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .ambientLayer{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s var(--ease);mix-blend-mode:screen}
 .ambientLayer[data-ambient="moonlight"]{opacity:1;background:radial-gradient(ellipse at 72% 15%,rgba(206,222,255,.22),transparent 36%),radial-gradient(ellipse at 42% 60%,rgba(128,176,255,.13),transparent 52%);animation:ambientDrift 12s ease-in-out infinite alternate}
 @keyframes ambientDrift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,-.8%,0)}}
+/* 배경만 물들인다. 인물과 대사창은 기존 색을 유지한다. */
+.bgLayer[data-light="ash"] .bgImg,.bgLayer[data-light="ember"] .bgImg{filter:saturate(.09) brightness(.7)}
+.bgLayer[data-light="ember"] .bgTint::after,.bgLayer[data-light="sun"] .bgTint::after{
+  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 32% 22% at 73% 53%,#ffb94e91,#ff681e45 48%,transparent)}
+.bgLayer[data-light="eclipse"] .bgImg{filter:saturate(.38) brightness(.68)}
+.bgLayer[data-light="sun"] .bgTint::after{background:linear-gradient(#0b1025ba,transparent 20%),radial-gradient(ellipse 62% 42% at 50% 24%,#fff1ac73,#ffb95d30 48%,transparent)}
+.bgLayer[data-light="iron"] .bgImg{filter:saturate(.14) brightness(.48)}
+.bgLayer[data-light="silver"] .bgImg{filter:saturate(.5) brightness(.72)}
 /* L1 characters */
 .charLayer{position:absolute;inset:0;z-index:2;pointer-events:none}
 .char{position:absolute;bottom:0;height:82vh;max-height:820px;object-fit:contain;object-position:bottom;opacity:0;
@@ -279,6 +284,21 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
   .char.muTrue{height:min(35vh,42vw);bottom:clamp(190px,24vh,238px)}}
 /* L2 effects */
 .fxLayer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+/* 소리를 꺼도 박자와 쉼표가 보이도록 바닥에 빛의 파문을 남긴다. */
+.storyPulse{position:absolute;left:50%;top:min(76%,calc(100% - 202px));width:clamp(64px,22vw,180px);aspect-ratio:5;
+  color:#ffd58a;border:2px solid;border-radius:50%;box-shadow:0 0 12px currentColor,inset 0 0 9px currentColor;
+  opacity:0;animation:pulseOut .68s ease-out both}
+.storyPulse.ember{left:73%;top:53%;aspect-ratio:2;color:#ffb256;border:0;background:radial-gradient(ellipse,#ffdd94,transparent 70%);box-shadow:none;animation-duration:1.3s}
+.storyPulse.gavel{top:42%;aspect-ratio:13;color:#c4d4f3;animation-duration:.48s}
+.storyPulse.bell,.storyPulse.chime{top:26%;aspect-ratio:1;width:clamp(110px,35vmin,300px);animation-duration:1.45s}
+.storyPulse.bell{color:#b3c8e6}
+.storyPulse.clap{top:32%;aspect-ratio:2;animation-duration:1.05s}
+@keyframes pulseOut{
+  from{transform:translate(-50%,-50%) scale(.28);opacity:0}
+  16%{opacity:.82}
+  to{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+}
+body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opacity:.45}
 /* L3 dialogue */
 .dlgWrap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 clamp(12px,4vw,64px) calc(env(safe-area-inset-bottom,0) + clamp(14px,3vw,30px));
   display:flex;justify-content:center;pointer-events:none}
@@ -1417,7 +1437,7 @@ function runBeat(){
   if(b.neoForm){var ns=slotOfWho("neo");if(ns)updateSlotExpr(ns,"neo",b.x||"neutral");}
   stageBeat(b);
   // effect
-  if(b.fx)runFx(b.fx);
+  showBeatEffects(b);
   playSfx(b.sfx||FX_SFX[b.fx]);
   // 기술명 카드(오행 호흡)
   if(b.skill)runSkill(b.skill);
@@ -1456,9 +1476,7 @@ function endStory(episode){
 }
 
 /* --- 임의 지점 점프(지속상태 무손실 복원): 목차/뒤로가기용 --- */
-/* 리플레이 중 DOM 쓰기를 억제하는 플래그와, 그때 모아 두는 최종 상태.
-   슬롯 배치 규칙(빈 슬롯 우선 / 만석이면 연이 외 교체)은 autoStageSpeaker 가 이미 갖고 있으므로
-   복제하지 않는다 — 기존 함수를 그대로 돌리고 화면에 그리는 것만 막는다. */
+/* 리플레이도 autoStageSpeaker로 배치하되 DOM 갱신은 마지막에 한 번만 한다. */
 var _hydrating=false,_hSlot={l:null,c:null,r:null},_hBg=null,_hBgm=null,_hScene=null;
 /* 🔴 이동 세대 토큰 — 청크를 기다리는 동안 목차에서 다른 화를 또 고르면, 늦게 도착한 앞선 요청이
    화면을 통째로 덮어썼다. 진입 경로 둘(hydrateTo·enterEpisode)이 같은 카운터를 쓴다. */
@@ -1492,13 +1510,11 @@ async function hydrateTo(ep,bi){
   _hydrating=false;
   hydrateFlush();
   S.bi=bi;curBeat=beats[bi];clearSceneEffects();
-  if(beats[bi].fx)runFx(beats[bi].fx);
+  showBeatEffects(beats[bi],true);
   if(beats[bi].skill)runSkill(beats[bi].skill);
   showDialogue(beats[bi]);
 }
-/* 리플레이가 끝난 뒤 최종 상태만 화면에 적용한다. 같은 캐릭터가 이미 그 슬롯에 서 있으면
-   엘리먼트를 유지하고 표정만 맞춘다. 배경은 instant — 건너뛴 구간과 크로스페이드할 이유가 없고,
-   동기 확정이라 await hydrateTo(...) 직후 S.curBg / bgA·bgB.src 가 이미 최종값이다. */
+/* 같은 인물은 표정만 갱신한다. hydrateTo 직후 최종 배경이 보이도록 동기 적용한다. */
 function hydrateFlush(){
   ["l","c","r"].forEach(function(slot){
     if(_slotRm[slot]){clearTimeout(_slotRm[slot]);_slotRm[slot]=0;}
@@ -1594,14 +1610,8 @@ function openScenePicker(){
 }
 
 /* --- background swap (crossfade A/B) ---
-   규칙 1: 보이는 슬롯(.show)은 절대 덮어쓰지 않는다. 새 배경은 늘 반대 슬롯에 실어 두고,
-           이미지가 실제로 준비된 뒤에야 .show 를 넘긴다 — 안 그러면 그 슬롯이 아직 들고 있던
-           두 단계 전 배경이 그대로 페이드인 해 "엉뚱한 배경이 잠깐 떴다 돌아오는" 것으로 보인다.
-   규칙 2: 중복 차단은 S.curBg 가 아니라 실제 표시 슬롯의 dataset.bgKey 로 한다. enterEpisode /
-           hydrateTo 가 S.curBg 를 밀어도 같은 배경으로 되돌아오는 헛 크로스페이드가 돌지 않는다
-           (화 경계 43곳 중 16곳이 앞뒤 배경 동일).
-   규칙 3: S.bgSlot = 가장 최근 요청된 배경을 실은 front 슬롯. 화면에 보이는 슬롯을 원하면
-           shownBg() 를 쓴다 — 로드 대기 중에는 둘이 다르다. */
+   반대 슬롯에 새 배경을 준비한 뒤 .show를 넘긴다. 중복은 표시 중인 슬롯의 dataset.bgKey로 판정한다.
+   S.bgSlot은 최근 요청을, shownBg()는 실제 표시를 가리킨다. */
 var _bgReq=0;
 /* 들어오는 슬롯의 ken-burns 를 처음부터 돌린다. 숨은 채로 제 주기를 돌던 슬롯이 임의 위상(scale 1.02~1.12)
    으로 페이드인 하던 것을 막는다. 재시작 시점은 아직 opacity:0 이라 스냅이 보이지 않는다. */
@@ -1653,7 +1663,7 @@ function setSceneDirection(scene){
   if(_hydrating){_hScene=scene||null;return;}
   var bgLayer=document.getElementById("bgLayer"),ambient=document.getElementById("ambientLayer");
   if(!bgLayer||!ambient)return;
-  if(!scene){bgLayer.removeAttribute("data-camera");ambient.removeAttribute("data-ambient");return;}
+  if(!scene){bgLayer.removeAttribute("data-camera");bgLayer.removeAttribute("data-light");ambient.removeAttribute("data-ambient");return;}
   if(scene.camera)bgLayer.dataset.camera=scene.camera;else bgLayer.removeAttribute("data-camera");
   if(scene.ambient)ambient.dataset.ambient=scene.ambient;else ambient.removeAttribute("data-ambient");
 }
@@ -1928,6 +1938,44 @@ function playSfx(key){
       g.connect(c.destination);src.start(t);src.stop(t+s[3]+.02);
     }
   }catch(e){}
+}
+/* 번역본도 공유하는 대사 ID로 조명을 전환한다. 빈 값은 원래 배경으로 복귀한다. */
+var STORY_LIGHT={
+  "ep-07:108":"ash","ep-07:115":"ember","ep-07:131":"ash",
+  "ep-08:8":"ash","ep-08:17":"ember","ep-08:27":"",
+  "ep-12:1":"eclipse","ep-12:78":"","ep-12:90":"sun","ep-12:103":"",
+  "ep-32:107":"iron","ep-32a:1":"iron","ep-32a:13":"silver","ep-32a:25":"","ep-32a:40":"sun","ep-32a:49":""
+};
+var STORY_PULSES={
+  "ep-07:115":"ember","ep-08:21":"ember","ep-09:4":"gavel","ep-09:64":"gavel",
+  "ep-10:24":"box","ep-11:59":"box","ep-12:13":"bell","ep-12:22":"box","ep-12:66":"bell",
+  "ep-31:65":"pair","ep-31:106":"tail","ep-31:107":"tap","ep-32:14":"tap",
+  "ep-32:106":"tap","ep-32:107":"bell","ep-32:110":"bell",
+  "ep-32a:1":"bell","ep-32a:6":"bell","ep-32a:13":"tail","ep-32a:25":"clap","ep-32a:26":"clap","ep-32a:40":"chime"
+};
+var PULSE_TIMES={box:[0,360,540],pair:[0,260],tail:[0,240,480,960],clap:[0,180,360,650]};
+function showBeatEffects(beat,restore){
+  /* 이어 읽기와 뒤로 가기도 같은 조명으로 시작하되 지나간 효과는 재생하지 않는다. */
+  var light=STORY_LIGHT[beat.id];
+  if(restore){
+    var beats=curBeats();
+    for(var i=S.bi-1;i>=0&&light===undefined;i--)light=STORY_LIGHT[beats[i].id];
+  }
+  if(restore||light!==undefined){
+    var layer=document.getElementById("bgLayer");
+    if(light)layer.dataset.light=light;else delete layer.dataset.light;
+  }
+  var cue=STORY_PULSES[beat.id];
+  if(!cue){if(beat.fx)runFx(beat.fx);return;}
+  if(S.skip||document.hidden)return;
+  var times=S.reduce?[0]:(PULSE_TIMES[cue]||[0]);
+  times.forEach(function(ms){
+    var pulse=document.createElement("i");
+    pulse.className="storyPulse "+cue;
+    pulse.setAttribute("aria-hidden","true");
+    pulse.style.animationDelay=ms+"ms";
+    fxLayer.appendChild(pulse);
+  });
 }
 function runFx(name){
   if(S.skip||document.hidden)return;

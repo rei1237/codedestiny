@@ -778,15 +778,15 @@
     },
     {
       "id": "ep-30:121",
-      "source": "그때 회랑 끝에서 쇳소리 섞인 목소리가 울렸다. 망치로 판결대를 내리치는 소리와 함께.",
-      "sourceHash": "913affcf0579650a4d003c72c88085a0e16102eb0ffff58ed4ab5069db3380af",
-      "t": "Then a metallic voice rang from the colonnade's end, accompanied by a hammer striking a judgment bench."
+      "source": "회랑 저편에서 열쇠 꾸러미가 철렁 울렸다. 누군가 목을 가다듬었다. 첫마디가 나오기까지, 숨 한 번쯤 들어갈 틈이 있었다.",
+      "sourceHash": "c7ed8c7694780030216dff042c6f59f6cbee8f18814f93378722a0a70e27de3c",
+      "t": "A ring of keys rattled down the gallery. Someone cleared his throat. There was just enough room for one breath before he spoke."
     },
     {
       "id": "ep-30:122",
-      "source": "「판결한다. 이 하늘의 일의 방에 들어오는 자, 노래하는 자, 웃는 자는 전원 몰수.」",
-      "sourceHash": "c835a239389c712766da7e06cbf257928febce12df122a5adf3ff232536138d9",
-      "t": "“Judgment. All who enter this sky's Work room, all who sing, all who laugh: everything confiscated.”"
+      "source": "「관록궁에 들어오실 분은 등불을 꺼내세요. 웃으신 분은… 두 손으로 드세요. 떨어뜨리면 깨집니다.」",
+      "sourceHash": "f6727196b6ec6c3478f61091883e37b5aa2d1e056e21c219db1de4a49a19fea7",
+      "t": "“Have your lanterns out for the Career Palace. If you’ve been laughing… use both hands. They break if you drop them.”"
     },
     {
       "id": "ep-30:123",
@@ -802,9 +802,9 @@
     },
     {
       "id": "ep-30:125",
-      "source": "…저 목소리. 나 알아. 까마귀가 되기 전부터 알던 목소리야.",
-      "sourceHash": "f59ba25d3fb664cd2b94292374ea2c767a2a2e723521fc3702ee96f655a2823e",
-      "t": "...That voice. I know it. Since before it became a crow."
+      "source": "…쟤 아직도 저러네. 떨리면 꼭, 숨부터 한 번 삼키고.",
+      "sourceHash": "7ec93a56b12245cae44dfcba1944f76c27b82b67c5365598d3878b54922a46cc",
+      "t": "He still does it. Swallows a breath first whenever he’s nervous."
     }
   ]
 }
