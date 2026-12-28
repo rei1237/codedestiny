@@ -49,6 +49,7 @@ export type LensContributionEntry = {
 
 export type KarmaResult = {
   ok: boolean;
+  saved?: boolean;
   sessionId?: string;
   reportId?: string;
   attemptId?: string;
@@ -69,7 +70,9 @@ export type KarmaResult = {
     question?: string;
   };
   summaryCards?: { keywords?: string[]; repeatingPattern?: string; currentTask?: string } | null;
-  integratedResult?: Record<string, unknown> | null;
+  integratedResult?: (Record<string, unknown> & {
+    relationshipAnalysis?: { version?: number; partnerChartAvailable?: boolean };
+  }) | null;
   chapters?: KarmaChapter[];
   messages?: { role: string; content: string; createdAt?: string }[];
   finalLetter?: string;
@@ -273,7 +276,9 @@ export function normalizeReport(result: KarmaResult | null): NormalizedReport | 
     || "다섯 관점이 함께 가리키는 하나의 흐름을 읽었습니다.";
 
   const actionItems: string[] = [];
-  for (const chapter of categories) {
+  const actionChapters = result.integratedResult?.relationshipAnalysis?.version === 2
+    ? categories.filter(chapter => chapter.id === "chapter-12") : [];
+  for (const chapter of actionChapters.length ? actionChapters : categories) {
     for (const item of list<string>(chapter.keyTakeaways)) {
       const value = text(item);
       if (value && !actionItems.includes(value)) actionItems.push(value);
