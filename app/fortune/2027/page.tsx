@@ -250,7 +250,7 @@ export default function NewYearHubPage() {
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/manse" className="cd-chip">무료 만세력</Link>
             <Link href="/saju" className="cd-chip">사주 보기</Link>
-            <Link href="/new-year-ai-consultation" className="cd-chip">2027 신년운세 개인 상담</Link>
+            <Link href="/new-year-ai-consultation/?year=2027" className="cd-chip">2027 신년운세 개인 상담</Link>
           </div>
         </section>
 

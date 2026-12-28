@@ -83,7 +83,7 @@ export const GUIDE_CTA_TARGETS = {
     primary: { href: "/saju/free/", label: "사주 보기", note: "무료 · 가입 없이" },
     secondary: [
       { href: "/saju", label: "사주 원국 살펴보기" },
-      { href: "/new-year-ai-consultation", label: "2027 신년운세 개인 상담" },
+      { href: "/new-year-ai-consultation/?year=2027", label: "2027 신년운세 개인 상담" },
     ],
   },
   "/fortune/2027/[sign]": {
@@ -94,7 +94,7 @@ export const GUIDE_CTA_TARGETS = {
     primary: { href: "/saju/free/", label: "사주 보기", note: "무료 · 가입 없이" },
     secondary: [
       { href: "/saju", label: "사주 원국 살펴보기" },
-      { href: "/new-year-ai-consultation", label: "2027 신년운세 개인 상담" },
+      { href: "/new-year-ai-consultation/?year=2027", label: "2027 신년운세 개인 상담" },
     ],
   },
   "/fortune/date": {
