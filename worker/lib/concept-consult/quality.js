@@ -13,6 +13,18 @@ const BANNED_SENTENCE_PATTERNS = Object.freeze([
   /크게\s*다(?:친다|칩니다|치게|쳐요)/u,
   /(?:피할|막을|바꿀)\s*수\s*없는\s*(?:불행|운명|이별|파국)/u,
   /(?:단명|요절)(?:합니다|한다|할|해요)/u,
+  // 상담자에게 준 메모와 근거 값이 그대로 나온 문장(2026-12-28 실호출).
+  /이미\s*지난\s*(?:날|달|해)[^.!?]*권하지\s*않습니다/u,
+  /(?:이|앞)\s*장의\s*(?:목적|근거)|근거\s*묶음/u,
+  /빚은\s*남겨\s*두면\s*불어/u,
+]);
+
+// 뜻이 있는 문장에 메모 말이 끼면 그 말만 뺀다. 별 이름 뒤 밝기 괄호도 뺀다.
+const LEAKED_PHRASES = Object.freeze([
+  /이\s*장의\s*목적에\s*따라,?\s*/gu,
+  /(?:당장\s*)?(?:앞서\s*요약한\s*(?:대로|것처럼)|앞\s*부분\s*요지에서\s*(?:보듯이?|말했듯이?|본\s*것처럼)),?\s*/gu,
+  /이미\s*지난\s*(?:날|달|해)[은는]\s*권하지\s*않(?:으므로|으니|고),?\s*/gu,
+  /(?<=자미|천기|태양|무곡|천동|염정|천부|태음|탐랑|거문|천상|천량|칠살|파군|문창|문곡|경양|타라|화성|영성)\((?:묘|왕|득|리|평|불|함)\)/gu,
 ]);
 
 const compact = (text) => String(text ?? "").replace(/\s+/g, "");
@@ -67,7 +79,7 @@ export function checkConceptChapter({ body, chapter, budget, evidence, measure =
   // 근거 값이 든 문장은 면책 교정에서도 지우지 않는다.
   const scrubber = createHedgeScrubber({ facts: items.flatMap((item) => [item.label, ...valueStrings(item.value)]).filter(Boolean) });
   const scrubbed = scrubber.scrub(String(body ?? "")).text;
-  const text = dropBannedConceptSentences(scrubbed);
+  const text = dropBannedConceptSentences(LEAKED_PHRASES.reduce((all, pattern) => all.replace(pattern, ""), scrubbed));
   const flat = compact(text);
   const issues = [];
 

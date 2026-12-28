@@ -28,7 +28,8 @@ const RULES = `[지킬 것]
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
 9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고, "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
 10. 근거는 문장 속에 풀어 씁니다. 값 목록이나 소수점 점수를 그대로 옮기지 않고 "가장 강하다", "거의 없다"처럼 말하며, 용어는 처음 나올 때 쉬운 말로 바로 풉니다. 영어로 적힌 항목 이름은 본문에 쓰지 않습니다.
-11. 별 이름 뒤 괄호의 묘·왕·득·리·평·불·함은 밝기 등급입니다. 별 이름에 붙여 쓰지 않고 "힘이 강하다", "힘이 약하다"로 풉니다. 연·월·일은 "2027년 3월"처럼 숫자로 씁니다.
+11. 연·월·일은 "2027년 3월"처럼 숫자로 씁니다. 정미년처럼 "년"이 붙은 간지는 그 해의 이름, 임인월처럼 "월"이 붙은 간지는 그 달의 이름이니 서로 바꿔 쓰지 않습니다.
+12. 이 장의 목적, note, 오늘 날짜, [앞 부분 요지], 판정 안내는 상담자만 보는 메모입니다. 그 문장을 본문에 옮기지 않고, 본문에서 "이 장", "앞 장", "요지", "근거 묶음"을 말하지 않습니다.
 
 [하지 않는 것]
 - 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
@@ -76,17 +77,24 @@ export function conceptVoiceNote(master) {
   return VOICE_NOTES[master] || "";
 }
 
+// 서한비 원문은 두 사람 상담용이라 빚·두 달집 비유가 들어 있다. 한 사람 상담에서는 뜻이 통하지 않고, 불어난다는 말은 겁을 준다.
+const HANBI_LIMITS = Object.freeze({
+  pair: '"빚은 남겨 두면 불어나요"라는 문장은 쓰지 않습니다.',
+  alone: "이 상담은 한 사람의 이야기입니다. 빚·갚는 법·두 달집 비유는 쓰지 않습니다.",
+});
+
 /** 공통 규칙(두 사람 상품은 관계 규칙 포함) + 말투. persona 를 주지 않으면 상품 마스터의 레포 원문을 쓴다. */
 export function buildConceptSystemPrompt({ product, masterName, persona } = {}) {
   if (product?.id === "feng-shui") return [RULES, HOME_RULES].join("\n\n");
   const master = product?.master;
   const voice = typeof persona === "string" ? persona.trim() : conceptPersona(master);
-  const note = conceptVoiceNote(master);
+  const pair = product?.inputs?.includes("partner");
+  const note = [conceptVoiceNote(master), master === "hanbi" && HANBI_LIMITS[pair ? "pair" : "alone"]].filter(Boolean).join(" ");
   const tone = [voice, note && `보충: ${note}`].filter(Boolean).join("\n");
   return [
     `당신은 「${masterName}」입니다. 아래 [근거 묶음]만 보고 한 사람에게 직접 상담합니다.`,
     RULES,
-    ...(product?.inputs?.includes("partner") ? [PAIR_RULES] : []),
+    ...(pair ? [PAIR_RULES] : []),
     `[말투]\n${tone}`,
   ].join("\n\n");
 }
@@ -118,6 +126,7 @@ const ROW_NAMES = Object.freeze({
 
 // 근거의 "나"·"내"는 상담받는 사람이다. 상담하는 쪽의 "나"와 섞이지 않게 "당신"으로 바꿔 넘긴다.
 const SELF_WORDS = Object.freeze([
+  [/(?<![가-힣])내(?=\s쪽)/gu, "당신"],
   [/(?<![가-힣])(?:나의|내)(?=\s)/gu, "당신의"], [/(?<![가-힣])내가(?=\s)/gu, "당신이"], [/(?<![가-힣])나는(?=\s)/gu, "당신은"],
   [/(?<![가-힣])나를(?=\s)/gu, "당신을"], [/(?<![가-힣])나와(?=\s)/gu, "당신과"], [/(?<![가-힣])나(?=\s|에게|부터)/gu, "당신"],
 ]);
@@ -128,11 +137,37 @@ function toYou(value) {
   return value;
 }
 
+// 점수 목록·밝기 괄호·지난 달을 그대로 넘기면 본문에 그대로 나온다(2026-12-28 실호출). 넘기기 전에 말로 바꾼다. 저장본의 근거는 그대로다.
+const DISTRIBUTION = /^(?:십성|오행)은 (.+) 흐름으로 읽힙니다\.$/u;
+function distributionWords(text) {
+  const rows = (text.match(DISTRIBUTION)?.[1] || "").split(", ").map((part) => part.match(/^([가-힣]+) (\d+(?:\.\d+)?)$/u)).filter(Boolean).map(([, name, count]) => [name, Number(count)]);
+  const top = Math.max(0, ...rows.map(([, count]) => count));
+  if (!top) return text;
+  const level = (count) => (count === top ? "가장 강함" : count >= top / 2 ? "뚜렷함" : count > 0 ? "약함" : "없음");
+  return ["가장 강함", "뚜렷함", "약함", "없음"].map((name) => [name, rows.filter(([, count]) => level(count) === name).map(([star]) => star)])
+    .filter(([, names]) => names.length).map(([name, names]) => `${name}: ${names.join("·")}`).join(" / ");
+}
+const BRIGHTNESS = Object.freeze({ 묘: "강한", 왕: "강한", 득: "보통인", 리: "보통인", 평: "보통인", 불: "약한", 함: "약한" });
+function plainWords(value, stars) {
+  if (typeof value === "string") {
+    const text = distributionWords(value).replace(/ \d+(?:\.\d+)?점$/u, "");
+    return stars ? text.replace(/\s*괄호 안은 별의 밝기\([^)]*\)입니다\./gu, "").replace(/([가-힣]{2})\(([묘왕득리평불함])\)/gu, (_, star, grade) => `힘이 ${BRIGHTNESS[grade]} ${star}`) : text;
+  }
+  if (Array.isArray(value)) return value.filter((item) => item?.past !== true).map((item) => plainWords(item, stars));
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "score" || "max" in value).map(([key, item]) => {
+    if (key === "brightness") return [key, `힘이 ${BRIGHTNESS[item] || item}`];
+    if (key === "pillar" && /^[가-힣]{2}$/u.test(item) && (value.month || value.year)) return [key, `${item}${value.month ? "월" : "년"}`];
+    if (key === "month" && /^\d{4}-\d{2}$/u.test(item)) return [key, `${item.slice(0, 4)}년 ${Number(item.slice(5))}월`];
+    return [key, plainWords(item, stars)];
+  }));
+}
+
 const CODE_KEYS = new Set(["id", "label", "rule", "from", "source"]);
 const rowName = (row) => toYou(row.label || ROW_NAMES[row.id] || row.id);
 // 손님이 직접 적은 고민(question)은 손님 말 그대로 둔다.
 const promptRow = (row) => ({ label: rowName(row),
-  ...Object.fromEntries(Object.entries(row).filter(([key]) => !CODE_KEYS.has(key)).map(([key, item]) => [key, row.id === "question" ? item : toYou(item)])) });
+  ...Object.fromEntries(Object.entries(row).filter(([key, item]) => !CODE_KEYS.has(key) && !(key === "plain" && item === row.value)).map(([key, item]) => [key, row.id === "question" ? item : toYou(plainWords(item, /궁/u.test(row.label || "")))])) });
 const promptEvidence = (evidence) => (evidence ? { ...evidence, ...Object.fromEntries(["facts", "derived", "timing"].map((key) => [key, (evidence[key] || []).map(promptRow)])) } : null);
 
 // 두 사람 상담은 판정을 뒤쪽 장이 말한다. 앞 장이 판정을 모르면 반대로 조언한다("놓아준다"인데 세 장이 연락을 권했다).
@@ -142,6 +177,12 @@ function verdictNote(product, chapter, evidence) {
   if (!row || chapter.evidence?.includes(row.id)) return [];
   return ["", `[이 상담의 판정] ${toYou([row.value.label, row.value.line].filter(Boolean).join(" — "))}`,
     "이 장의 조언은 이 판정과 같은 방향으로 씁니다. 판정은 맡은 장에서 말하므로 여기서는 밝히지 않습니다."];
+}
+
+// 해가 거의 끝났으면 남은 날을 알린다. 12월 28일 상담이 며칠 남은 해를 길게 다뤘다.
+function todayNote(today) {
+  const left = Math.round((Date.parse(`${today.slice(0, 4)}-12-31`) - Date.parse(today)) / 86400000);
+  return `오늘 날짜: ${today}${left <= 60 ? ` (올해는 ${left}일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로)` : ""}. 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.`;
 }
 
 // 풍수의 근거 한 건에는 여러 장의 조언이 함께 있다. 그림·요약·모순 검사용 원본은 보존한다.
@@ -175,7 +216,7 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
     `이 장의 목적: ${withoutTime && chapter.withoutTime ? chapter.withoutTime : chapter.purpose}`,
     `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,
     ...verdictNote(product, chapter, evidence),
-    ...(today ? [`오늘 날짜: ${today}. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.`] : []),
+    ...(today ? [todayNote(today)] : []),
     "",
     "[근거 묶음]",
     JSON.stringify(promptEvidence(bundle)),
@@ -185,7 +226,8 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
 // 분량은 글자 수가 아니라 문단 수로 건다. 글자 목표만 준 2026-12-27 실호출은 40건 모두 한 문단이었고 39건이 하한에 못 미쳤다.
 // 문단 하나를 250자로 잡은 다음 실호출은 문단이 평균 105~166자로 나와 다시 모자랐다. 그래서 160자로 센다.
 const PARAGRAPH_CHARS = 160;
-export const conceptParagraphCount = (targetChars) => Math.min(12, Math.max(3, Math.ceil((Number(targetChars) || 0) / PARAGRAPH_CHARS)));
+// 할 일 장은 첫 문단·할 일 셋·마지막 문단이 들어가야 해서 다섯 개부터다.
+export const conceptParagraphCount = (targetChars, { actions = false } = {}) => Math.min(12, Math.max(actions ? 5 : 3, Math.ceil((Number(targetChars) || 0) / PARAGRAPH_CHARS)));
 /** 분량만 모자란 초안에 더 받을 문단 수. */
 export const conceptExtraCount = (missingChars) => Math.min(8, Math.max(2, Math.ceil((Number(missingChars) || 0) / PARAGRAPH_CHARS)));
 
@@ -195,28 +237,38 @@ export const conceptResponseSchema = (count) => ({
   properties: { body: { type: "ARRAY", minItems: count, items: { type: "STRING" } } },
 });
 
+/** 할 일 세 가지를 주는 장인가. 문단 수만 정해 주면 할 일이 다섯 가지로 늘어나므로 문단 계획을 따로 준다. */
+export const isConceptActionChapter = (chapter) => /할 일 세 가지/u.test(chapter?.purpose || "");
+
 /** 장 지시 맨 끝에 붙이는 문단 계획과 출력 모양. */
-export function conceptChapterOutput(targetChars) {
-  const count = conceptParagraphCount(targetChars);
+export function conceptChapterOutput(targetChars, { actions = false } = {}) {
+  const count = conceptParagraphCount(targetChars, { actions });
   return [
     "[쓰는 방법]",
     `body 는 문단 배열이고 문단은 ${count}개입니다. 문단 하나는 다섯 문장 안팎이며, 문단마다 맡은 이야기가 다릅니다.`,
     "- 첫 문단: 이 장 질문의 답과 그렇게 본 가장 큰 근거.",
+    ...(actions ? [
+      `- 가운데 문단 ${count - 2}개: 할 일 세 가지만 나눠 맡습니다. "첫째", "둘째", "셋째"로 시작하는 문단이 하나씩 있고, 그 문단 안에서 무엇을 할지, 언제까지 할지, 됐는지 어떻게 알아보는지를 모두 말합니다. 남는 문단은 바로 앞의 할 일을 하다 막히는 순간과 푸는 방법에 씁니다. 네 번째 할 일은 만들지 않습니다.`,
+      "- 마지막 문단: 셋 가운데 오늘 먼저 시작할 하나와 그 까닭.",
+    ] : [
     `- 가운데 문단 ${count - 2}개: 이 장의 목적에 적힌 내용을 하나씩 나눠 맡습니다. 문단마다 근거 하나가 드러나는 생활 장면을 그리고, 그때의 마음과 그렇게 되는 이유를 이어서 말합니다. 앞 문단의 장면을 되풀이하지 않습니다.`,
     "- 마지막 문단: 이 장의 주제에서만 나오는 오늘 할 행동 하나와, 잘되고 있는지 알아보는 방법.",
+    ]),
     "근거가 적어도 문단을 줄이거나 합치지 않습니다. 그 문단이 맡은 장면과 행동을 더 구체적으로 씁니다.",
     `JSON {"body":["첫 문단","다음 문단"]} 모양 하나만 출력하세요. 전체 목표는 공백 제외 약 ${targetChars}자이고 제목·목차·번호·마크다운은 넣지 않습니다.`,
   ].join("\n");
 }
 
 /** 분량만 모자랄 때: 초안은 두고 사이에 넣을 문단만 받는다. 전체를 다시 쓰게 하면 초안을 그대로 베껴 냈다. */
-export function conceptExtendPrompt(draft, count) {
+export function conceptExtendPrompt(draft, count, { actions = false } = {}) {
   return [
     "[이미 쓴 본문]", draft,
     "[쓰는 방법]",
     `이미 쓴 본문의 마지막 문단 바로 앞에 넣을 새 문단만 ${count}개 씁니다. body 는 새 문단만 담은 배열이고, 문단 하나는 다섯 문장 안팎입니다.`,
-    "- 이 장의 목적 가운데 이미 쓴 본문이 덜 다룬 내용을 문단마다 하나씩 맡습니다. 근거가 드러나는 새로운 생활 장면, 그때의 마음, 그렇게 되는 이유를 이어서 말합니다.",
-    "- 이미 쓴 문장과 장면, 답과 행동 제안은 되풀이하지 않습니다. 이미 쓴 답과 어긋나는 말도 하지 않습니다.",
+    actions
+      ? "- 할 일은 이미 쓴 세 가지뿐입니다. 새 할 일을 더하지 않고, 문단마다 그 가운데 하나를 골라 막히기 쉬운 순간과 푸는 방법을 말합니다."
+      : "- 이 장의 목적 가운데 이미 쓴 본문이 덜 다룬 내용을 문단마다 하나씩 맡습니다. 근거가 드러나는 새로운 생활 장면, 그때의 마음, 그렇게 되는 이유를 이어서 말합니다.",
+    "- 이미 쓴 문장과 장면, 답과 행동 제안은 되풀이하지 않습니다. 이미 풀어 준 용어·해·달의 뜻도 다시 설명하지 않고 이름만 부릅니다. 이미 쓴 답과 어긋나는 말도 하지 않습니다.",
     'JSON {"body":["새 문단","다음 새 문단"]} 모양 하나만 출력하세요. 제목·목차·번호·마크다운은 넣지 않습니다.',
   ].join("\n");
 }

@@ -34,7 +34,7 @@ import { appendQuestionFit } from "../lib/question-fit.js";
 import { conceptQuestionSafety } from "../lib/concept-consult/question-safety.js";
 import {
   buildConceptChapterTask, buildConceptSystemPrompt, conceptChapterOutput, conceptExtendPrompt, conceptExtraCount, conceptParagraphCount,
-  conceptPracticeText, conceptRepairNote, conceptResponseSchema, extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
+  conceptPracticeText, conceptRepairNote, conceptResponseSchema, isConceptActionChapter, extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
 } from "../lib/concept-consult/prompt.js";
 import { countPaidReportBodyChars } from "../lib/paid-report-quality.js";
 import { checkConceptChapter, repairBudget } from "../lib/concept-consult/quality.js";
@@ -144,7 +144,7 @@ export async function seedConceptConsult(product, original, { today = kstToday()
     const title = chapterTitle(chapter);
     const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence, today });
     return { id: chapter.id, title, titleKey: chapter.titleKey, evidence: [...chapter.evidence],
-      minChars: budgets[index].minChars, targetChars: budgets[index].targetChars,
+      minChars: budgets[index].minChars, targetChars: budgets[index].targetChars, actions: isConceptActionChapter(chapter),
       prompt: owner ? appendQuestionFit(prompt, {
         service: "concept-consult", question, locale: "ko", includeQuestion: true,
         owner: chapter === owner ? "이번 장" : `다른 장(${chapterTitle(owner)}) — 이번 장은 제 역할만 한다`,
@@ -164,9 +164,9 @@ async function generateChapter(env, task, state, draft) {
   const issues = (draft && state.conceptIssues?.[task.id]) || [];
   const cut = issues.some((issue) => issue.kind === "cut");
   const extend = !cut && issues.length > 0 && issues.every((issue) => issue.kind === "length");
-  const count = extend ? conceptExtraCount(task.targetChars - countPaidReportBodyChars(draft)) : conceptParagraphCount(task.targetChars);
+  const count = extend ? conceptExtraCount(task.targetChars - countPaidReportBodyChars(draft)) : conceptParagraphCount(task.targetChars, task);
   const repair = draft && !cut && !extend ? `\n${conceptRepairNote(draft, issues)}` : "";
-  const output = extend ? conceptExtendPrompt(draft, count) : conceptChapterOutput(task.targetChars);
+  const output = extend ? conceptExtendPrompt(draft, count, task) : conceptChapterOutput(task.targetChars, task);
   const prompt = `${task.prompt}${repair}${narrativePriorDigest(state, task)}\n${output}`;
   const ai = await callGeminiText(env, prompt, {
     systemPrompt: state.systemPrompt, taskType: "concept-consult", locale: toAiLocale(state.locale), temperature: 0.55,

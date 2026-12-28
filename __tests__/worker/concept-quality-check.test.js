@@ -81,6 +81,16 @@ describe("checkConceptChapter", () => {
     expect(dropBannedConceptSentences("반드시 헤어진다.")).toBe("반드시 헤어진다.");
   });
 
+  test("상담자에게 준 메모가 새어 나오면 메모 말만 빼고, 메모뿐인 문장은 지운다", () => {
+    const dirty = good
+      .replace("일간이 갑목이라", "이 장의 목적에 따라, 일간이 갑목이라")
+      .replace("중심이 느껴져요.", "중심이 느껴져요. 이미 지난 달은 권하지 않습니다. 빚은 남겨 두면 불어나요.")
+      .replace("그래서 모임이", "앞서 요약한 대로 그래서 모임이");
+    expect(check(dirty).body).toBe(good);
+    // 별 이름 뒤 밝기 괄호만 뺀다. 지지 묘(卯)는 그대로 둔다.
+    expect(check(`${good} 무곡(묘)이 월지(묘)를 비춥니다.`).body).toBe(`${good} 무곡이 월지(묘)를 비춥니다.`);
+  });
+
   test("교정으로 줄어든 본문을 기준으로 분량을 잰다", () => {
     const padded = `${good}\n\n이 풀이는 재미로 보는 것이니 가볍게 참고해 주세요.`;
     const seen = [];
