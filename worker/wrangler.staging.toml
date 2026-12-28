@@ -199,7 +199,7 @@ ENABLE_RESULT_SHARE = "false"
 # 한도·LLM 에 닿지 않고 결정론 문장을 유지하라고 답한다. 실호출 검증은 별도 1회 승인 때만 켠다.
 ENABLE_DESTINY_ANATOMY_REAL_LLM = "false"
 # 컨셉 상담 판매 플래그(가격 행 saleFlag, worker/lib/billing-feature-registry.js assertFeatureEnabled).
-# 스테이징 검수용으로만 켠다(2026-12-24 사용자 승인). 운영 toml 에는 넣지 않는다 — 없는 값은 판매 닫힘이다.
+# 스테이징은 검수용으로 전 상품을 연다(2026-12-24 사용자 승인). 운영은 연 상품의 가격 키 목록만 적는다.
 CONCEPT_CONSULT_V1 = "true"
 ENABLE_GUARDIAN_FORTUNE_REAL_LLM = "true"
 ALLOW_REAL_GUARDIAN_FORTUNE_LLM = "true"
@@ -317,7 +317,6 @@ MONGO_WRITE_CONCERN_WTIMEOUT_MS = "5000"
 # op 재시도. 선거 내성은 retryWrites/retryReads 와 이 재시도가 나눠 맡는다.
 MONGO_OP_RETRIES = "1"
 MONGO_OP_RETRY_DELAY_MS = "120"
-MONGO_SLOW_OP_MS = "500"
 # admission 슬롯 대기 상한. 예산 검산: 2500 + waitQueue 4000 + 쿼리 < 시도 상한.
 MONGO_OP_ADMISSION_TIMEOUT_MS = "2500"
 # 풀 리셋 억제. 연속 커넥션 실패가 이 횟수에 닿아야 리셋하고, 리셋 사이엔 쿨다운을 둔다.

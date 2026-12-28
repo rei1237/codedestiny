@@ -101,6 +101,10 @@ ADMIN_MONTHLY_CREDIT_GRANT_ENABLED = "true"
 ENABLE_GUARDIAN_FORTUNE_API = "true"
 # 연이·네오 공유 상담 엔진. 새 상담 진입만 제어하며 기존 결과 읽기/이어 쓰기는 유지한다.
 ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"
+# 컨셉 상담 판매 목록(가격 키, 쉼표 구분). 2026-12-28 사용자 승인: 기존 4종만 연다.
+# 🔴 "true" 로 바꾸지 말 것 — 신규 4종과 egypt-oracle 까지 전부 팔린다(lib/payment/sale-flag.mjs).
+# 화면 목록(lib/concept-consult/flags.mjs CONCEPT_LIVE_PRODUCT_IDS)과 같아야 한다. 테스트가 지킨다.
+CONCEPT_CONSULT_V1 = "concept-money-bowl,concept-nine-charm,concept-reunion-reading,concept-marriage-secret"
 ENABLE_GUARDIAN_FORTUNE_SHARE = "true"
 # 🔴 정적 셸(타로·사주) 결과 공유 스냅샷의 킬 스위치 ENABLE_RESULT_SHARE 는 프로덕션 toml 에서
 # **일부러 비워 둔다**. POST /api/fortune/share 와 GET /api/fortune/share/{sr_id} 가 이 스위치에
@@ -233,9 +237,6 @@ MONGO_WRITE_CONCERN_WTIMEOUT_MS = "5000"
 # op 재시도. 선거 내성은 retryWrites/retryReads 와 이 재시도가 나눠 맡는다.
 MONGO_OP_RETRIES = "1"
 MONGO_OP_RETRY_DELAY_MS = "120"
-# 성공한 Mongo 시도가 이 소요(ms)를 넘기면 `[db-slow-op]` 한 줄을 남긴다. 0 = 끔. 실패만 찍던
-# [db-op-timeout] 의 공백(느린 성공)을 메우는 관측 노브라 동작에는 영향이 없다.
-MONGO_SLOW_OP_MS = "500"
 # admission 슬롯 대기 상한. 예산 검산: 2500 + waitQueue 4000 + 쿼리 < 시도 상한.
 MONGO_OP_ADMISSION_TIMEOUT_MS = "2500"
 # 풀 리셋 억제. 연속 커넥션 실패가 이 횟수에 닿아야 리셋하고, 리셋 사이엔 쿨다운을 둔다.

@@ -78,6 +78,9 @@ const MUST_DIFFER_KEYS = new Set([
   "vars.WORKERS_AI_ENABLED",
   "vars.GUARDIAN_FORTUNE_LLM_PROVIDER",
   "vars.ENABLE_FUSION_FORTUNE_MOCK_FLOW",
+  // 컨셉 상담 판매. 스테이징은 전 상품("true"), 운영은 연 상품의 가격 키 목록만이다(2026-12-28 사용자 승인: 4종).
+  // 값이 같아졌다면 운영에서 승인하지 않은 상품까지 팔리고 있다는 뜻이다.
+  "vars.CONCEPT_CONSULT_V1",
 ]);
 
 /** 스테이징에만 있어야 하는 키. 프로덕션에 나타나면 실패한다. */
@@ -99,10 +102,6 @@ const STAGING_ONLY_KEYS = new Set([
   // 무료 운명 구조도 문장 다듬기 LLM 스위치(2026-10-06). 운영 활성화는 별도 결정이고, 옮길 때는 위와 같이
   // 워커 텍스트 바인딩 128 한도의 남은 자리를 먼저 확인한다. 코드는 없는 값을 꺼짐으로 읽는다.
   "vars.ENABLE_DESTINY_ANATOMY_REAL_LLM",
-  // 컨셉 상담(홀림 사주 등) 판매 플래그. 스테이징 검수용으로만 켠다(2026-12-24 사용자 승인).
-  // 코드는 없는 값을 판매 닫힘으로 읽으므로(billing-feature-registry.js assertFeatureEnabled) 운영은 닫혀 있다.
-  // 운영에서 열 때는 이 줄을 빼고 운영 [vars] 에 넣되, 먼저 워커 텍스트 바인딩 128 한도의 자리를 확인한다.
-  "vars.CONCEPT_CONSULT_V1",
 ]);
 
 /**
@@ -483,6 +482,7 @@ const BASE_PRODUCTION = [
   'NODE_ENV = "production"',
   'TOSS_RELEASE_READY = "true"',
   'TOSS_MTLS_EXPIRES_AT = "2027-12-03T00:27:15Z"',
+  'CONCEPT_CONSULT_V1 = "concept-money-bowl"',
   'ENABLE_FORTUNE_CHAT_CONSULTATIONS = "true"',
   'SITE_BASE_URL = "https://code-destiny.com"',
   'AUTH_API_BASE_URL = "https://code-destiny.com"',
@@ -592,6 +592,12 @@ function runSelfTest() {
       production: withExtraVar(BASE_PRODUCTION, 'BUSINESS_API_SALES = "saju,ziwei,tarot"'),
       staging: withExtraVar(BASE_STAGING, 'BUSINESS_API_SALES = ""'),
       expectFailure: false,
+    },
+    {
+      name: "컨셉 상담 판매를 운영에서 전체로 열면 잡는다",
+      production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-money-bowl"', 'CONCEPT_CONSULT_V1 = "true"'),
+      staging: BASE_STAGING,
+      expectFailure: /vars\.CONCEPT_CONSULT_V1/,
     },
     {
       name: "프로덕션에만 있는 키를 잡는다",

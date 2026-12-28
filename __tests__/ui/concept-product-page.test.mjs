@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
-import { CONCEPT_CONSULT_SCREENS } from '../../lib/concept-consult/flags.mjs';
+import { CONCEPT_CONSULT_SCREENS, CONCEPT_LIVE_PRODUCT_IDS } from '../../lib/concept-consult/flags.mjs';
 import { conceptCatalogItems, conceptSitemapPaths } from '../../lib/concept-consult/catalog.mjs';
+import { CONCEPT_CONSULT_FLAG, conceptFeatureKey, isConceptSaleOpen, listConceptProducts } from '../../lib/concept-consult/registry.mjs';
 import { PRODUCT_CATALOG, listConceptCatalog, listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { PAID_DELIVERY_PROMISE } from '../../js/core/delivery-promise.mjs';
@@ -14,22 +15,33 @@ const screen = read('app/consultations/[slug]/_concept/ConceptProductScreen.tsx'
 const result = read('app/consultations/[slug]/_concept/ConceptResultView.tsx');
 const count = (text, needle) => text.split(needle).length - 1;
 
-test('switch off: no catalog item, no static path, no sitemap path', () => {
-  assert.deepEqual(conceptCatalogItems(false), []);
-  assert.deepEqual(conceptSitemapPaths(false), []);
-  assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 9 : 0);
-  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'nine-charm'), CONCEPT_CONSULT_SCREENS);
+const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading'];
+
+test('production build: only the four live products get a catalog item and a static path, none a sitemap path', () => {
+  assert.deepEqual(conceptCatalogItems(false).map((item) => item.id), LIVE);
+  assert.deepEqual(conceptSitemapPaths(), [], "/consultations/* is noindex in the ledger and _headers");
+  assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 9 : LIVE.length);
+  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'nine-charm'), true);
+  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'saju-tier'), CONCEPT_CONSULT_SCREENS);
   assert.equal(listHomeCatalog().some((item) => item.concept), false, 'home grid never lists concept items');
 });
 
-test('switch on: nine-charm opens at the server price, stays out of the sitemap until marked indexable', () => {
+test('production sells exactly the products whose screens are built', () => {
+  const values = [...read('worker/wrangler.toml').matchAll(new RegExp(`^${CONCEPT_CONSULT_FLAG}\\s*=\\s*"([^"]*)"`, 'gm'))].map((match) => match[1]);
+  assert.equal(values.length, 1);
+  assert.deepEqual(values[0].split(',').sort(), CONCEPT_LIVE_PRODUCT_IDS.map(conceptFeatureKey).sort());
+  const open = listConceptProducts().map((product) => product.id).filter((id) => isConceptSaleOpen({ [CONCEPT_CONSULT_FLAG]: values[0] }, id));
+  assert.deepEqual(open.sort(), [...CONCEPT_LIVE_PRODUCT_IDS].sort());
+});
+
+test('staging build: every product opens at the server price and stays out of the sitemap', () => {
   const items = conceptCatalogItems(true);
   assert.deepEqual(items.map((item) => item.id), ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle']);
   for (const item of items) assert.equal(item.price, FEATURE_KEY_PRICE_TABLE[item.legacy.productId].amountKRW);
   assert.equal(items[0].legacy.productId, 'concept-nine-charm');
   assert.equal(items[0].price, FEATURE_KEY_PRICE_TABLE['concept-nine-charm'].amountKRW);
   assert.equal(items[0].homeVisible, false);
-  assert.deepEqual(conceptSitemapPaths(true), []);
+  for (const product of listConceptProducts()) assert.notEqual(product.seo?.indexable, true, product.id);
   const page = read('app/consultations/[slug]/page.tsx');
   assert.match(page, /\.\.\.listConceptCatalog\(\)\.map\(/, 'static params come from the switched catalog');
   assert.match(page, /seo\.indexable\s*===\s*true/, 'noindex unless the definition opts in');
