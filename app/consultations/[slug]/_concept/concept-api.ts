@@ -16,6 +16,7 @@ export type ConceptProfileNeeds = { gender: boolean; time: boolean };
 export type ConceptFact = { id: string; label: string; value: string };
 export type ConceptChapter = { id: string; titleKey: string; body: string };
 export type ConceptResult = {
+  homeFacts?: Array<{ id: string; label: string; value: string | Record<string, unknown>; detail?: { main?: { name: string }[] } }>;
   resultId: string;
   chapters: ConceptChapter[];
   /** 공유 카드에 넣는 판정: 홀림 사주의 주·부 꼬리, 사주 티어의 단계와 무기. 없으면 카드를 그리지 않는다. */
@@ -83,7 +84,7 @@ function failure(status: number, data: Json): ConceptApiError {
 }
 
 function toResult(data: Json): ConceptResult {
-  const evidence = (data.evidence || {}) as { derived?: { id?: string; value?: { main?: string; sub?: string; type?: string; weapon?: { name?: string } } }[] };
+  const evidence = (data.evidence || {}) as { facts?: ConceptResult["homeFacts"]; derived?: { id?: string; value?: { main?: string; sub?: string; type?: string; weapon?: { name?: string } } }[] };
   const valueOf = (id: string) => (evidence.derived || []).find((item) => item?.id === id)?.value;
   const tier = valueOf("sajuTier");
   // "A 티어"에서 단계 글자만 뽑는다. "티어"라는 말은 공유 문장이 언어마다 붙인다.
@@ -94,6 +95,8 @@ function toResult(data: Json): ConceptResult {
     tail: tail?.main ? { main: tail.main, sub: text(tail.sub) } : null,
     followUpLimit: Number((data.followUps as { limit?: number } | undefined)?.limit) || 0,
     summary: conceptSummary(data as Parameters<typeof conceptSummary>[0]),
+    ...((data.product as { id?: string } | undefined)?.id === "feng-shui" && Array.isArray(evidence.facts)
+      ? { homeFacts: evidence.facts } : {}),
   };
 }
 

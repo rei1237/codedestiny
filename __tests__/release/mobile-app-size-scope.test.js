@@ -180,6 +180,27 @@ test('the date archive leaves the app and the guard strips links that would poin
   assert.ok(guard.includes(String.raw`{ pattern: /^\/fortune\/date(\/|\?|#|$)/ },`), 'guard must strip /fortune/date links without a redirect');
 });
 
+test('web-only concept consultations leave the app and the guard strips every link to them', async t => {
+  const { removeAppForbiddenRoutes } = await import('../../scripts/build-mobile-app.mjs');
+  const { PUBLIC_CONCEPT_IDS } = await import('../../lib/concept-consult/flags.mjs');
+  const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'cd-concept-'));
+  t.after(() => fs.rm(dist, { recursive: true, force: true }));
+  const kept = ['consultations/story/index.html', 'records/view/index.html'];
+  for (const rel of [...PUBLIC_CONCEPT_IDS.map(id => `consultations/${id}/index.html`), ...kept]) { await fs.mkdir(path.dirname(path.join(dist, rel)), { recursive: true }); await fs.writeFile(path.join(dist, rel), rel); }
+  await removeAppForbiddenRoutes(dist);
+  for (const id of PUBLIC_CONCEPT_IDS) await assert.rejects(fs.access(path.join(dist, 'consultations', id)));
+  for (const rel of kept) await fs.access(path.join(dist, rel));
+  const { JSDOM } = require('jsdom');
+  const guard = await fs.readFile(path.join(__dirname, '../../scripts/app-payment-guard.js'), 'utf8');
+  const links = PUBLIC_CONCEPT_IDS.map(id => `<a class="concept" href="/consultations/${id}/">${id}</a>`).join('');
+  const dom = new JSDOM(`<!doctype html><body>${links}<a id="story" href="/consultations/story/">story</a><a id="saved" href="/records/view/?source=x">saved</a></body>`, { url: 'https://localhost/records/index.html', runScripts: 'outside-only' });
+  t.after(() => dom.window.close());
+  dom.window.eval(guard);
+  dom.window.__cdAppPaymentGuard.applyPrunedRouteCleanup();
+  assert.equal(dom.window.document.querySelectorAll('.concept').length, 0);
+  assert.ok(dom.window.document.getElementById('story') && dom.window.document.getElementById('saved'));
+});
+
 test('foreign-language copies leave the app and their links open the Korean page or disappear', async t => {
   const { removeLocaleMirrors } = await import('../../scripts/build-mobile-app.mjs');
   const dist = await fs.mkdtemp(path.join(os.tmpdir(), 'cd-locales-'));

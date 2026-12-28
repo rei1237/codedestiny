@@ -67,7 +67,7 @@ const episodePortraits: Record<string,string> = {
 const profiles = masterProfiles as unknown as Record<string,{name:string;role:string;portrait:string;portraitSrcSet?:string}>;
 // FLOW_V2 가 켜졌을 때만 홈 카탈로그 상품 화면(/consultations/<catalogId>/)을 함께 만든다. 꺼져 있으면 이야기 슬러그뿐이다.
 const flowV2Item=(slug:string)=>{const item=FLOW_V2?getCatalogItem(slug):null;return item?.homeVisible&&!consultationStories[slug]?item:null;};
-// 컨셉 상담 화면 스위치(lib/concept-consult/flags.mjs)가 꺼져 있으면 listConceptCatalog() 가 비어 경로가 생기지 않는다.
+// 컨셉 상담은 listConceptCatalog() 에 오른 상품만 경로가 생긴다(운영에서 연 목록: lib/concept-consult/flags.mjs).
 const conceptItem=(slug:string)=>(!consultationStories[slug]&&listConceptCatalog().find(item=>item.id===slug))||null;
 export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[]),...listConceptCatalog().map(item=>item.id).filter(id=>!consultationStories[id])].map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{

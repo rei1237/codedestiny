@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import { compactMobileJson } from "./lib/mobile-json.mjs";
+import { PUBLIC_CONCEPT_IDS } from "../lib/concept-consult/flags.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distArgIndex = process.argv.indexOf("--dist");
@@ -51,7 +52,8 @@ const GUARD_TAG = `${REFERRER_META}<script src="${BRIDGE_PUBLIC_PATH}"></script>
 //   points / premium-unlock : 웹 결제 스토어(PortOne). 앱은 /app/store를 쓴다.
 //   points/history, insights, famous-saju : 동일 계정 기록과 읽기 콘텐츠이므로 보존한다.
 // fortune/date: 지난 30일 날짜별 띠운세 보관함(웹 SEO 전용, 상세는 noindex). 앱에서는 약 50MB(압축 10MiB)를 차지해 뺀다.
-const REMOVED_ROUTE_DIRS = ["premium-unlock", "fortune/date"];
+// consultations/<컨셉 상담>: 웹에서만 판다(2026-12-28 승인 범위). 산 결과는 앱에서도 /records/view/ 로 읽는다.
+const REMOVED_ROUTE_DIRS = ["premium-unlock", "fortune/date", ...PUBLIC_CONCEPT_IDS.map((id) => `consultations/${id}`)];
 const LOCALE_PREFIXES = ["", "en", "ja", "zh", "zh-tw"];
 
 // 자산은 목록으로 지우지 않는다 — 반드시 참조 검사를 거친다.

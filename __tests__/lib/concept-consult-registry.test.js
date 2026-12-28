@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { readFileSync } from 'node:fs';
 import {
   CONCEPT_CONSULT_FLAG, buildConceptRegistry, conceptFeatureKey, getConceptProduct, isConceptSaleOpen,
   listConceptProducts, validateConceptProduct,
@@ -119,6 +120,12 @@ test('플래그가 꺼져 있거나 env 를 넘기지 않으면 주문이 만들
     .rejects.toMatchObject({ code: 'PRODUCT_SALE_DISABLED' });
   // 플래그가 없는 기존 상품은 env 와 무관하게 그대로 팔린다.
   expect(assertFeatureEnabled({ featureKey: 'pet-saju-ai-consultation' }).ok).toBe(true);
+});
+
+test('결제 방식 없이 온 구 coin-gate 요청도 판매 목록을 보고 판정한다', () => {
+  const source = readFileSync(new URL('../../worker/routes/billing.js', import.meta.url), 'utf8');
+  const gate = source.slice(source.indexOf('async function processCoinGateFromPricing('));
+  expect(gate).toMatch(/^[^]{0,1200}?assertFeatureEnabled\(pricingResult\.pricing, env\)/);
 });
 
 test('결제 확인 규칙은 가격 행이 있는 컨셉 키에만 열린다', () => {
