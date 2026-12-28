@@ -40,10 +40,6 @@ try {
     await page.locator(width === 390 ? '#cdMobileBottomNav [data-nav-key=my]' : '#cdhGuestGardenBtn').click();
     await page.locator('#cdAccountSheet[open]').waitFor();
     await page.keyboard.press('Escape');
-    await page.locator('.yh-finder-cta').click();
-    await page.locator('#homeFinderQuery').fill('흑월');
-    await page.locator('[data-home-search] button[type=submit]').first().click();
-    await page.locator('#cdAllFortunesResults a[href="/heukwol/"]').waitFor();
     for (const sheet of await page.coverage.stopCSSCoverage()) {
       if (!sheet.url.startsWith(origin)) continue;
       const name = new URL(sheet.url).pathname;

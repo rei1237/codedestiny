@@ -6,6 +6,7 @@ import {consultationStories,storyBenefits} from '../../lib/brand/consultation-st
 import {consultationWebtoons} from '../../lib/brand/consultation-webtoons.mjs';
 import {entryCuts} from '../../lib/brand/entry-webtoon.mjs';
 import {webtoonAvifSrcSet} from '../../app/components/webtoon/avif-src-set.mjs';
+import {exploreCard,SIGNATURE_CARDS} from '../fixtures/explore-cards.mjs';
 import sharp from 'sharp';
 
 test('responsive entry art advertises its encoded width, including portrait originals', async () => {
@@ -51,7 +52,10 @@ test('all 13 stories retain an existing service, art, three benefits and a dedic
   assert.ok(dom.window.document.querySelector('h2#homeStoryTitle, #homeStoryTitle'));
   assert.ok(dom.window.document.querySelector('.yh-library'));
   assert.equal(dom.window.document.querySelector('#cdMobileBottomNav [data-nav-key="webtoon"]'),null);
-  assert.equal(dom.window.document.querySelectorAll(':is(#cdSignatureConsult, #cdAllFortunesRoot > .yh-more-consults) :is(.cd-picker-main, a.gk-card)[data-cd-service-id][data-cd-popup-copy]').length,8); // 6단계: 피커 카드는 카탈로그 접힘으로 옮겼다
+  // 2026-12-28: 상담 여덟 가지 중 넷은 홈 대표 상담이, 넷은 둘러보기 상담 카드가 맡는다.
+  const onHome=[...dom.window.document.querySelectorAll('#cdSignatureConsult a.gk-card[data-cd-service-id][data-cd-popup-copy]')].map(a=>a.dataset.cdServiceId);
+  assert.deepEqual(onHome,['love-secret-ai','new-year-ai','life-book-ai','heukwol']);
+  for(const id of Object.keys(SIGNATURE_CARDS).filter(id=>!onHome.includes(id)))assert.ok(exploreCard(SIGNATURE_CARDS[id]).tags.includes('deep'),id);
   assert.equal(dom.window.document.querySelectorAll('a a').length,0);
   dom.window.close();
 });

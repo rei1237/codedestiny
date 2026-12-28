@@ -49,7 +49,7 @@ check("viewport uses viewport-fit=cover", includesAll(index, ["name=\"viewport\"
 check("legacy mobile hub removed (single responsive home)", !index.includes("id=\"cdMobileDestinyHub\""));
 check("mobile slim header exists", includesAll(index, ["id=\"cdMobileHeader\"", "cd-mobile-header-v20260723", "cd-mobile-header__search"]));
 check("mobile header keeps a single theme toggle", (index.match(/id="themeCheckbox"/g) || []).length === 1);
-check("mobile header search reuses the service index", includesAll(index, ["cd-mobile-header__search", "data-cd-service-index-jump=\"1\""]));
+check("mobile header search opens Explore", includesAll(index, ["class=\"cd-mobile-header__search\" href=\"/ggulggul/services/?focus=search\""]) && !index.includes("data-cd-service-index-jump"));
 check("responsive home sections present", includesAll(index, ["cd-fortune-pick", "cd-ai-feats", "honey-membership-mini", "moon-story-entry"]));
 check("hero primary CTA present", index.includes('id="cdHomeFunnel"') ? index.includes('class="cdh-primary"') : index.includes("moon-hero__cta--primary"));
 // 무료 사주 인라인 폼 진입점은 히어로가 아니라 퀵 서비스 사주 카드다(2026-09-24 결정).

@@ -177,83 +177,31 @@ function mountFeaturedCarousel(root, signal) {
   revealHash();
 }
 
-// UI-tour state is deliberately independent of profile onboarding and rewards.
 export function mountYehwaHome(root) {
   if (!root || root.dataset.yhMounted) return () => {};
   root.dataset.yhMounted = 'true';
   const controller = new root.ownerDocument.defaultView.AbortController();
   mountFeaturedCarousel(root, controller.signal);
   // 2026-12-11 홈 재구성: 대표 상담(#cdSignatureConsult)·색인 허브 카드(#homeServices)는 히어로 섹션 밖 형제다.
-  // 고민 피커·안내 투어는 홈 퍼널 전체(scope)에서 찾고, 계측은 홈 표면([data-yh-home]·[data-yh-surface])에서만 한다.
+  // 계측은 홈 표면([data-yh-home]·[data-yh-surface])에서만 한다.
   const scope = root.closest('#cdHomeFunnel') || root;
-  // 6단계(2026-12-11): 고민별 상담 접힘(.yh-more-consults)은 카탈로그(#cdAllFortunesRoot) 안에 있다. 모바일에서는 그 블록이
-  // 홈 밖 '모든 운세' 패널로 옮겨지므로, 피커 질의와 클릭 위임은 홈 퍼널이 아니라 블록 자신에 건다.
-  // 카탈로그 대화상자(#cdAllFortunes)는 홈 퍼널 밖에 있어 scope 안에서 못 찾는다 — 문서 전체에서 하나뿐인 접힘을 쓴다.
-  const picker = scope.querySelector('.yh-more-consults') || root.ownerDocument.querySelector('#cdAllFortunesRoot .yh-more-consults');
-  const pickerScope = picker || scope;
-  const find = selector => scope.querySelector(selector) || picker?.querySelector(selector) || null;
   const surfaces = [root, ...scope.querySelectorAll('[data-yh-surface]')];
-  const guide = root.querySelector('[data-yh-guide]');
-  const start = find('[data-yh-start]');
   const desktop = root.ownerDocument.defaultView.matchMedia('(min-width:700px)');
-  const concerns = scope.querySelector('.yh-find');
   const menu = root.closest('#cdHomeFunnel')?.querySelector('.yh-menu');
   const shell = root.closest('#cdHomeFunnel');
   const secondary = shell?.querySelectorAll('.yh-secondary') || [];
   function revealFragment() {
     const target = root.ownerDocument.getElementById(location.hash.slice(1));
-    if (target?.dataset.pickerFragment) selectConcern(target.dataset.pickerFragmentGroup, false, target.dataset.pickerFragment);
-    const fold = target?.closest('.yh-secondary,.yh-find');
+    const fold = target?.closest('.yh-secondary');
     if (fold && !fold.open) {
       fold.open = true;
       target.scrollIntoView({block:'start'});
     }
   }
   function adaptLayout() {
-    if (concerns instanceof HTMLDetailsElement) concerns.open = desktop.matches || location.hash === '#homeConcerns';
     secondary.forEach(fold => { fold.open = desktop.matches; });
     revealFragment();
     if (menu) menu.open = desktop.matches;
-
-  }
-  let step = 0;
-  const lines = [
-    '오늘 마음에 남은 이야기부터 골라볼까요?',
-    '상담 내용과 이용 조건을 살펴보세요. 마음에 맞는 상담을 고르면 자세한 안내로 이어져요.',
-    '지난 상담은 서비스별 기록에서 찾아볼 수 있어요. 꿀꿀 운세와 영냥이 기록을 나누어 두었어요.',
-  ];
-  function close() {
-    guide.hidden = true;
-    root.ownerDocument.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
-    start.focus({ preventScroll: true });
-  }
-  function show() {
-    root.ownerDocument.querySelectorAll('[data-yh-highlight]').forEach(node => node.removeAttribute('data-yh-highlight'));
-    const target = step > 0 ? find('[data-picker-card]:not([hidden]) .cd-picker-main') : find(`[data-yh-target="${step}"]`);
-    if (!target || target.hidden) { close(); return; }
-    target.setAttribute('data-yh-highlight', '');
-    target.after(guide);
-    guide.hidden = false;
-    guide.querySelector('[data-yh-line]').textContent = window.cdTranslate?.('home.yehwa.line' + (step + 1), null, lines[step]) || lines[step];
-    guide.querySelector('[data-yh-progress]').textContent = `${step + 1} / ${lines.length}`;
-    guide.querySelector('[data-yh-prev]').disabled = step === 0;
-    const last = step === lines.length - 1;
-    guide.querySelector('[data-yh-my]').hidden = !last;
-    guide.querySelector('[data-yh-next]').textContent = window.cdTranslate?.('home.yehwa.' + (last ? 'done' : 'next'), null, last ? '안내 마치기' : '다음') || (last ? '안내 마치기' : '다음');
-    const portrait = guide.querySelector('.yh-portrait');
-    const sprite = portrait.querySelector('img');
-    if (!sprite.hasAttribute('src')) sprite.src = sprite.dataset.yhPortraitSrc;
-    portrait.getAnimations?.().forEach(animation => animation.cancel());
-    // Four original atelier cells: speaking 2, 3, 2, idle 0. Finite motion only.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      sprite.getAnimations?.().forEach(animation => animation.cancel());
-      sprite.animate?.([{transform:'translateX(-50%)'},{transform:'translateX(-75%)'},{transform:'translateX(-50%)'},{transform:'translateX(0)'}], {duration:440,easing:'steps(1,end)'});
-    }
-    guide.focus({preventScroll:true});
-    const rect = guide.getBoundingClientRect();
-    const cookiePanel = document.querySelector('[aria-labelledby="analytics-consent-title"]');
-    const availableBottom = cookiePanel ? Math.min(window.innerHeight - 80, cookiePanel.getBoundingClientRect().top) : window.innerHeight - 80;
-    if (rect.bottom > availableBottom || rect.top < 0) guide.scrollIntoView({block:'start',behavior:'instant'});
   }
   const onScopeClick = event => {
     if (event.__yhHandled) return;
@@ -264,28 +212,8 @@ export function mountYehwaHome(root) {
         itemId: serviceLink.dataset.cdServiceId || serviceLink.dataset.pickerServiceId, itemListId: 'home',
       });
     }
-    const button = event.target.closest('button');
-    if (!button || !(scope.contains(button) || picker?.contains(button))) return;
-    if (button.hasAttribute('data-yh-concern')) {
-      selectConcern(button.dataset.yhConcern);
-      if (!guide.hidden) show();
-    } else if (button.hasAttribute('data-picker-more')) {
-      selectConcern(selectedConcern, button.getAttribute('aria-expanded') !== 'true', selectedTopic);
-    } else if (button.hasAttribute('data-picker-topic')) {
-      selectConcern(selectedConcern, false, button.dataset.pickerTopic);
-    } else if (button.hasAttribute('data-yh-start')) {
-      if (pickerScope.querySelector('#yhResults')?.hidden) pickerScope.querySelector('[data-yh-concern]')?.click();
-      step = 0;
-      show();
-    }
-    else if (button.hasAttribute('data-yh-prev')) { step = Math.max(0,step - 1); show(); }
-    else if (button.hasAttribute('data-yh-next')) { if (++step === lines.length) close(); else show(); }
-    else if (button.matches('[data-yh-close],[data-yh-skip]')) close();
   };
   scope.addEventListener('click', onScopeClick, {signal:controller.signal});
-  picker?.addEventListener('click', onScopeClick, {signal:controller.signal});
-  picker?.addEventListener('keydown', event=>{if(event.key==='Escape'&&guide&&!guide.hidden){event.preventDefault();event.stopPropagation();close();}}, {signal:controller.signal});
-  scope.addEventListener('keydown', event=>{if(event.key==='Escape'&&guide&&!guide.hidden){event.preventDefault();close();}}, {signal:controller.signal});
   if (menu) {
     menu.addEventListener('click', event => {
       if (!desktop.matches && event.target.closest('a[href^="#"]')) menu.open = false;
@@ -297,38 +225,6 @@ export function mountYehwaHome(root) {
       }
     }, {signal:controller.signal});
   }
-  let selectedConcern = 'love', selectedTopic = 'all';
-  function selectConcern(value, expanded = false, topic = 'all') {
-    if (!pickerScope.querySelector('[data-yh-concern]')) return;
-    selectedConcern = value;
-    selectedTopic = topic;
-    let matches = 0;
-    pickerScope.querySelectorAll('[data-yh-concern]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.yhConcern === value)));
-    pickerScope.querySelectorAll('[data-picker-card]').forEach(card => {
-      const match = (value === 'all' || card.dataset.pickerGroups.split(' ').includes(value)) && (topic === 'all' || card.dataset.pickerTopics.split(' ').includes(topic));
-      card.hidden = !match || (!expanded && matches >= 3);
-      if (match) matches++;
-    });
-    const more = pickerScope.querySelector('[data-picker-more]');
-    more.hidden = matches <= 3;
-    more.setAttribute('aria-expanded', String(expanded));
-    const moreKey = 'home.typographyPicker.' + (expanded ? 'less' : 'more');
-    more.setAttribute('data-cd-trans', moreKey);
-    more.textContent = window.cdTranslate?.(moreKey, null, expanded ? '접기' : '관련 상담 더 보기') || (expanded ? '접기' : '관련 상담 더 보기');
-    pickerScope.querySelectorAll('[data-picker-topic]').forEach(button=>{
-      button.hidden = button.dataset.pickerTopic !== 'all' && value !== 'all' && button.dataset.pickerTopicGroup !== value;
-      button.setAttribute('aria-pressed', String(button.dataset.pickerTopic === topic));
-    });
-    pickerScope.querySelector('[data-picker-topics]').hidden = ![...pickerScope.querySelectorAll('[data-picker-topic]:not([hidden])')].some(button=>button.dataset.pickerTopic !== 'all');
-    pickerScope.querySelector('[data-yh-selection]').textContent = pickerScope.querySelector('[data-yh-concern="' + value + '"]').textContent;
-  }
-  pickerScope.querySelector('.cd-picker-tabs')?.addEventListener('keydown', event => {
-    const buttons = [...pickerScope.querySelectorAll('[data-yh-concern]')], index = buttons.indexOf(event.target);
-    const next = event.key === 'ArrowRight' ? (index + 1) % buttons.length : event.key === 'ArrowLeft' ? (index + buttons.length - 1) % buttons.length : event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : -1;
-    if (index < 0 || next < 0) return;
-    event.preventDefault(); selectConcern(buttons[next].dataset.yhConcern); buttons[next].focus({preventScroll:true});
-  }, {signal:controller.signal});
-  selectConcern('love');
   adaptLayout();
   desktop.addEventListener('change', adaptLayout, {signal:controller.signal});
   root.ownerDocument.defaultView.addEventListener('hashchange', revealFragment, {signal:controller.signal});
@@ -371,12 +267,10 @@ export function mountMasterMotion(doc) {
   reduce?.addEventListener?.('change', () => wraps.forEach(wrap => { if (reduce.matches) wrap.dataset.mmMotion = 'off'; }));
 }
 if (typeof document !== 'undefined') {
-  // 인기 상담 TOP5(W3): 홈 퍼널이 있을 때만 늦게 불러온다. 끄기는 popular-top5.mjs 의 POPULAR_TOP5_ENABLED.
-  const mountPopularTop5 = () => { if (document.querySelector('#cdHomeFunnel [data-yh-home]')) import('./popular-top5.mjs').then(module => module.mountPopularTop5InShell(document)).catch(() => {}); };
   const mountShelf = () => {
     const shelf = document.querySelector('[data-question-shelf="garden"]');
     if (shelf) import('./question-shelf.mjs').then(({ mountQuestionShelf }) => mountQuestionShelf(shelf)).catch(() => {});
   };
-  const boot = () => { document.querySelectorAll('#cdHomeFunnel [data-yh-home]').forEach(mountYehwaHome); mountMasterMotion(document); mountPopularTop5(); mountShelf(); };
+  const boot = () => { document.querySelectorAll('#cdHomeFunnel [data-yh-home]').forEach(mountYehwaHome); mountMasterMotion(document); mountShelf(); };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true}); else boot();
 }

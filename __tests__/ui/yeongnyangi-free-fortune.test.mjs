@@ -17,9 +17,9 @@ test('room restores all sixteen anchovy fortunes without a provider call',()=>{
 test('home keeps one clear Yeongnyangi consultation entry without a repeated free CTA',()=>{
   const shell=read('index.html');
   assert.doesNotMatch(shell,/class="cdh-free__more"/);
-  const entry=shell.match(/<a class="cd-picker-main"[^>]*data-cd-signature-id="yeongnyangi-question"[^>]+>/)?.[0]||'';
-  assert.match(entry,/href="\/yeongnyangi\/"/);
-  assert.match(entry,/data-cd-portal-placement="home_hero"/);
+  // 2026-12-28: 홈 안 질문 카드가 빠져 하단 '질문하기' 하나만 영냥이 질문 상담을 연다.
+  assert.equal((shell.match(/href="\/yeongnyangi\/fortune\/\?flow=question"/g)||[]).length,1);
+  assert.match(shell,/data-nav-key="ask"[^>]*href="\/yeongnyangi\/fortune\/\?flow=question"/);
   assert.ok(existsSync('app/yeongnyangi/room/page.tsx'));
 });
 

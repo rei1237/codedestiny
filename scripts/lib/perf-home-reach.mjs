@@ -4,13 +4,13 @@
  * 왜 공유하는가 — 두 도구가 같은 요소를 재는데 도달 절차가 갈라지면, 한쪽에서만 "요소 없음"이
  * 나면서 그 원인이 도구인지 코드인지 알 수 없게 된다. 절차는 한 곳에만 둔다.
  *
- * 🔴 이 파일의 절차는 **셸 자신의 진입점만 쓴다.** 오버레이를 직접 만들거나 내부 함수
+ * 🔴 이 파일의 절차는 **셸이 공개한 진입점만 쓴다**(컬렉션은 링크가 부르는 cdMobileCollectionFullscreen.open). 오버레이를 직접 만들거나 내부 함수
  * (`__cdMountMobileCardForIntent` 등)를 부르지 않는다 — 그것들이 바로 측정 대상이라,
  * 도구가 부르면 재려던 경로를 도구가 대신 실행해 버린다.
  *
  * 실측 근거 (2026-08-16, 로컬 dist, 390×844 · CPU 4x):
  *   - settle 직후 `.tarot-tile` 은 **0개**다. 컬렉션이 접혀 있고 카드가 지연 마운트라 그렇다.
- *   - '모든 운세' 오버레이를 열면 `.cd-mobile-collection-tab` 9개가 생긴다(그전에는 0개).
+ *   - 컬렉션 전체 화면을 열면 `.cd-mobile-collection-tab` 이 생긴다(그전에는 0개).
  *   - `tarotCollection` 탭을 누르면 타일 6개 + 플레이스홀더 6개가 된다.
  *   - 열린 컬렉션을 스크롤해야 나머지가 마운트되고, 그때 `a.tarot-tile--mindscan` 이 나타난다
  *     (className 이 필드 데이터와 정확히 같다: `tarot-tile tarot-tile--mindscan notranslate MobileFeatureCard`).
@@ -39,14 +39,15 @@ export async function reachCollectionHeader(page) {
   await scrollIntoView(page, COLLECTION_HEADER);
 }
 
-/** '모든 운세' 풀스크린 컬렉션 오버레이를 연다. 이게 열려야 컬렉션 탭 칩이 존재한다. */
+/**
+ * 모바일 컬렉션 전체 화면을 연다. 이게 열려야 컬렉션 탭 칩이 존재한다.
+ * 2026-12-29 부터 홈에 이 화면을 여는 보이는 버튼이 없어(모아 보기는 둘러보기), 컬렉션 링크가 부르는 공개 함수로 연다.
+ */
 export async function openAllCollections(page) {
-  const overview = page.locator(".cd-mobile-collection-tab[data-collection-id='__overview']");
   if (!(await page.locator("#cdMobileCollectionChromeBar.is-open").count())) {
-    const entry = page.locator(".yh-all:visible, #cdMobileBottomNav [data-nav-key='fortunes']:visible").first();
-    await entry.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    await entry.press("Enter", { timeout: 10000 });
-    await overview.waitFor({ state: "visible", timeout: 10000 });
+    await page.waitForFunction(() => Boolean(window.cdMobileCollectionFullscreen));
+    await page.evaluate(() => window.cdMobileCollectionFullscreen.open("tarotCollection"));
+    await page.locator("#cdMobileCollectionChromeBar.is-open").waitFor({ timeout: 10000 });
   }
   // 오버레이 등장이 만든 시프트를 뒤따르는 측정에 귀속시키지 않는다.
   await page.waitForTimeout(400);

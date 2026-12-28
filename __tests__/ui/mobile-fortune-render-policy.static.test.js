@@ -16,7 +16,7 @@ test("mobile fortune cards keep every collection card available", () => {
   assert.match(shell, /IntersectionObserver/);
   assert.match(shell, /mountVisibleCollectionCards/);
   assert.match(shell, /__cdPlaceholderTargetCount/);
-  assert.match(shell, /coll\.querySelectorAll\('\.tarot-tile'\)\.length/);
+  assert.match(shell, /collection\.__cdCardCount = collection\.__cdLazyCards\.length/);
 });
 
 test("late-mounted mobile collection cards still get their images", () => {
@@ -62,10 +62,13 @@ test("unlock loading is explicit and read-only by default", () => {
   assert.doesNotMatch(provider, /reason:\s*["']provider-mount["']/);
 });
 
-test("all-fortunes entry seeds matching prices without a catalog request", () => {
-  const showOverview = shell.slice(shell.indexOf("function showOverview()"), shell.indexOf("function hideOverview()"));
-  assert.match(showOverview, /CodeDestinyFeaturePricingStore\.seedFromMarkup/);
-  assert.doesNotMatch(showOverview, /CodeDestinyFeaturePricingStore\.load\(\)/);
+test("all-fortunes entry leaves for the Explore screen without a catalog request", () => {
+  assert.doesNotMatch(shell, /function showOverview\(\)/);
+  const entry = shell.slice(shell.indexOf("window.cdOpenAllFortunes = function("));
+  const body = entry.slice(0, entry.indexOf("\n      };"));
+  assert.ok(body.length > 0 && body.length < 2000, "cdOpenAllFortunes body");
+  assert.match(body, /\/ggulggul\/services\//);
+  assert.doesNotMatch(body, /CodeDestinyFeaturePricingStore\.load\(\)|fetch\(/);
   const pricingStore = fs.readFileSync(path.join(root, "js/core/feature-pricing-store.js"), "utf8");
   assert.match(pricingStore, /seedFromMarkup/);
   assert.match(pricingStore, /fetch\('\/api\/billing\/features'/);

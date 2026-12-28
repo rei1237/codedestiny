@@ -83,20 +83,6 @@ const TARGETS = [
     setup: (page) => scrollIntoView(page, "[data-signature-open]"),
     teardown: closeOverlays,
   },
-  /* 2026-10-17 단순화부터 홈에 검색 입력이 없다. 사용자가 밟는 길 그대로 '모든 운세 보기' 버튼으로
-     목록을 연 뒤, 그 목록의 검색 입력을 잰다. */
-  {
-    name: "서비스 검색 입력",
-    selector: "#cdAllFortunesSearch",
-    type: "type",
-    text: "사주",
-    setup: async (page) => {
-      await openAllCollections(page);
-      await scrollIntoView(page, "#cdAllFortunesSearch");
-    },
-    teardown: closeOverlays,
-  },
-
   /* 🔴 '탑바 드롭다운'(`.cd-nav-group__toggle`)은 뺐다. **모바일 DOM 에 0개다**(실측 2026-08-16 —
      느려서 못 잰 게 아니라 데스크탑 전용 요소다). 데스크탑 프리셋을 붙일 때 `#themeToggleLabel`
      과 함께 되살린다. */
@@ -113,13 +99,11 @@ const TARGETS = [
     setup: reachCollectionHeader,
   },
 
-  /* 🔴 이 칩이 "요소 없음"이었던 것은 느려서가 아니라 **'모든 운세' 오버레이가 열려야 생기기**
-     때문이다(index.html 의 createChromeBar 가 그때 document.body 에 붙인다).
-     오버레이를 직접 만들지 않는다 — 셸 자신의 진입점(하단 내비 '모든 운세')을 그대로 누른다.
-     그래야 재는 대상이 사용자가 실제로 밟는 상태와 같다. */
+  /* 🔴 이 칩은 컬렉션 전체 화면이 열려야 생긴다(index.html 의 createChromeBar 가 그때 document.body 에 붙인다).
+     여는 절차는 perf-home-reach.mjs 의 openAllCollections 하나를 쓴다. */
   {
     name: "모바일 컬렉션 탭",
-    selector: ".cd-mobile-collection-tab[data-collection-id]:not([data-collection-id='__overview'])",
+    selector: ".cd-mobile-collection-tab[data-collection-id]:not([aria-current='page'])",
     setup: openAllCollections,
     teardown: closeOverlays,
   },

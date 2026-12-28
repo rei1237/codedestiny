@@ -98,12 +98,12 @@ next: "S00 기준선의 동일 KST 기간·동의/테스트 제외·승인일 �
 |---|---|---|---|
 | `page_view` | `gtag("config")` 자동 (`js/core/analytics.js:125`) + 라우트 전환 (`app/providers/NavigationProvider.tsx:175`) | GA4 | `page_path` · `page_location`(경로 + `utm_*` 만) |
 | `home_section_click` | `js/core/analytics.js:272` (앵커 위임) | GA4 | `section`(10종) · `destination` · `question_id`(질문 카드 앵커만, 2026-10-02) |
-| `question_select` (홈) | `index.html` `cd-concern-pick-v20260824` 토글 스크립트 (2026-10-02) | GA4 | `surface=home_concern_pick` · `topic_id`·`question_id`(타일 키 8종: love·reunion·marriage·money·career·future·self·people) · `content_version=question-first-v1` |
+| `question_select` (홈, 2026-12-29 이후 발화 없음) | 홈의 고민별 질문 목록을 둘러보기로 합치며 사라졌다. 과거 데이터를 읽을 때만 쓴다 | GA4 | `surface=home_concern_pick` · `topic_id`·`question_id`(타일 키 8종: love·reunion·marriage·money·career·future·self·people) · `content_version=question-first-v1` |
 | `question_select` (영냥이) | `app/components/QuestionJourney.tsx` | GA4 | `surface` · `topic_id` · `question_id`(guide id) · `item_id` · `content_version=question-journey-v3` — 홈과는 `surface`로 나눈다 |
 | `yeongnyangi_portal_impression` · `yeongnyangi_portal_click` · `yeongnyangi_portal_arrival` | `js/core/analytics.js` + `js/core/home-funnel.js` | GA4 | `from_service` · `to_service` · `placement` · `destination` · `metric_version` |
 | `home_mv_play` · `home_mv_chapter` · `home_card_impression`(card=`moonlight_mv`) | `js/core/home-mv.js` (홈 「달빛 운명여행」 뮤직비디오, 2026-10-15) | GA4 | `home_mv_play`: `quality`(`1080p`·`720p`) · `source`(`poster`·`chapter`), 페이지당 1회 / `home_mv_chapter`: `chapter`(1~5) / 노출: `placement=home_mid`, 화면 절반이 보일 때 1회 |
 | `yeongnyangi_mv_impression` · `yeongnyangi_mv_open` · `yeongnyangi_mv_play` · `yeongnyangi_mv_chapter` · `yeongnyangi_mv_complete` · `yeongnyangi_mv_cta` | `app/yeongnyangi/_components/HeavenLightCinema.tsx` (영냥이 홈 「HEAVEN LIGHT」 뮤직비디오 타로 카드·극장, 2026-10-21) | GA4 | 노출: `placement=home_journey`, 카드가 절반 보일 때 1회 / `yeongnyangi_mv_open`: 카드 클릭 / `yeongnyangi_mv_play`: `quality`(`1080p`·`720p`) · `source`(`card`·`chapter`), 극장당 첫 재생 1회 / `yeongnyangi_mv_chapter`: `chapter`(1~6) / `yeongnyangi_mv_complete`: 끝까지 재생, 1회 / `yeongnyangi_mv_cta`: `placement`(`theatre_end` 영상 끝 패널 · `theatre_footer` 극장 하단 링크), 누를 때마다 |
-| `popular_top5_click` | `js/core/popular-top5.mjs` (`/`·`/ggulggul/` 「지금 많이 찾는 상담 TOP5」, 2026-11-21) | GA4 | `rank`(1~5) · `source`(`sales` 최근 30일 구매 순위 · `curated` 표본 부족 자리의 추천) · `service_id`(서비스 레지스트리 id) · `surface`(`home`=`/` · `ggulggul-home`=`/ggulggul/` 본문 · `ggulggul`=`/ggulggul/` '모든 운세' 시트, 2026-11-24 두 홈 복귀) — 구매 건수는 싣지 않는다 |
+| `popular_top5_click` | `js/core/popular-top5.mjs` (`/`·`/ggulggul/` 「지금 많이 찾는 상담 TOP5」, 2026-11-21) | GA4 | `rank`(1~5) · `source`(`sales` 최근 30일 구매 순위 · `curated` 표본 부족 자리의 추천) · `service_id`(서비스 레지스트리 id) · `surface`(`home`=`/` · `ggulggul-home`=`/ggulggul/` 본문 · `ggulggul`=`/ggulggul/` '모든 운세' 시트 — 2026-12-29 시트를 없애 이후 발화 없음) — 구매 건수는 싣지 않는다 |
 | `question_shelf_click` (2026-12-27) | `js/core/question-shelf.mjs` 한 곳(`/`·`/ggulggul/` 질문 진열대 카드) | GA4 | `service_id`(상담 id, 접두사 없음) · `surface`(`home`·`garden`) |
 | `concept_input_complete` (2026-12-27) | `app/consultations/[slug]/_concept/ConceptProductScreen.tsx` 한 곳 — 필요한 입력이 처음 다 찬 순간 1회(로그인·결제창에서 돌아와 되살린 입력은 제외) | GA4 | `item_id`(가격 키 `concept-…`). 생일·고민은 보내지 않는다 |
 | `cross_sell_click` | `js/core/analytics.js:251` | GA4 | `from_service` · `to_service` · 검색 CTA는 `placement`(`primary`·`related`·`directory`·`next_step`·`free_result`) · `target_service`. `free_result`는 2026-11-16부터 완료 결과 화면의 무료 기능 링크 1개가 쓴다(`/records/view/`·`/yeongnyangi/result/` → 무료 진입점). 두 결과 경로는 출발점으로만 허용하고 목적지로는 받지 않는다 |
@@ -231,7 +231,7 @@ GA4 에 안 실리고(위 §2), 유일한 조회기인 `report-pg-window-latency
 |---|---|---|
 | question_view | `question_topics_view`(영냥이) · 홈은 `page_view` | `surface` |
 | question_select | `question_select` | `surface` · `question_id` |
-| 질문 카드 클릭 | `home_section_click` section=`concern_pick` | `question_id` · `destination` |
+| 질문 카드 클릭 | `home_section_click` section=`concern_pick`(2026-12-29 이후 홈에는 없음) | `question_id` · `destination` |
 | product_view | `product_detail_view` / `view_item` | `item_id` |
 | product_start | `product_start_click` / `consultation_start` | `item_id` |
 | checkout_start | `checkout_option_click` / `purchase_attempt` | `feature_key` |

@@ -112,7 +112,7 @@ try {
     assert(initial.primaryCtaInFirstView, "primary CTA is in first view", initial);
   }
   assert(initial.bottomNavVisible, "bottom nav is visible", initial);
-  assert(initial.bottomNavMainCount === 5, "bottom nav has five main items", initial);
+  assert(initial.bottomNavMainKeys.join() === "home,explore,ask,library", "bottom nav has the four shared tabs", initial);
   assert(initial.bottomNavQuickHidden, "bottom nav quick rail is hidden", initial);
   assert(initial.languageDropdownClosed, "language dropdown is closed without hit boxes", initial);
   // 2026-07 모바일 홈 리디자인부터 추천 카드가 첫 화면에 일부 노출된다(프로덕션 실측 top≈502).
@@ -362,56 +362,46 @@ try {
   }
 
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
-  // 모든 운세 탭은 이동하지 않고 풀스크린 오버레이를 전체 개요 모드로 연다.
-  await evaluate(cdp, "window.cdOpenAllFortunes()");
+  // 홈 셸의 컬렉션 전체 화면은 이동하지 않고 홈 위에서 열린다(운세를 모아 보는 화면은 둘러보기 하나다).
+  await evaluate(cdp, "window.cdMobileCollectionFullscreen.open('tarotCollection')");
   // Visual exit completes at 280ms; allow scheduler margin before checking the
   // follow-up display:none cleanup under CDP's mobile emulation load.
   await delay(800);
   const afterFortunesNav = await evaluate(cdp, `(() => {
-    const panel = document.getElementById('cdMobileFortuneOverview');
+    const panel = document.getElementById('tarotCollection');
     const api = window.cdMobileCollectionFullscreen;
     return {
       pathname: location.pathname,
       overlayOpen: !!(api && api.isOpen()),
-      overviewShown: !!panel && panel.classList.contains('is-open'),
-      categoryCount: panel ? panel.querySelectorAll('.cd-fov__cat').length : 0,
-      activeKey: document.querySelector('#cdMobileBottomNav .cd-mobile-bottom-nav__main [aria-current="page"]')?.getAttribute('data-nav-key') || null,
+      collectionShown: !!panel && panel.classList.contains('cd-mobile-collection-fullscreen'),
+      categoryCount: document.querySelectorAll('#cdMobileCollectionChromeBar .cd-mobile-collection-tab').length,
       navDisplay: getComputedStyle(document.getElementById('cdMobileBottomNav')).display,
       navPointerEvents: getComputedStyle(document.getElementById('cdMobileBottomNav')).pointerEvents,
       navAriaHidden: document.getElementById('cdMobileBottomNav')?.getAttribute('aria-hidden'),
       panelBottom: panel ? Math.round(panel.getBoundingClientRect().bottom) : 0,
       viewportHeight: innerHeight,
       inputPageVisibility: getComputedStyle(document.getElementById('inputPage')).visibility,
-      inputPagePointerEvents: getComputedStyle(document.getElementById('inputPage')).pointerEvents,
       hitTestOwner: (() => {
         const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-        return hit?.closest('#cdMobileFortuneOverview')?.id || hit?.closest('#inputPage')?.id || hit?.id || null;
+        return hit?.closest('.cd-mobile-collection-fullscreen')?.id || hit?.closest('#inputPage')?.id || hit?.id || null;
       })(),
-      overviewScrollTop: panel ? panel.scrollTop : 0,
-      overviewScrollHeight: panel ? panel.scrollHeight : 0,
-      overviewClientHeight: panel ? panel.clientHeight : 0
+      scrollHeight: panel ? panel.scrollHeight : 0,
+      clientHeight: panel ? panel.clientHeight : 0
     };
-  })()`, "after opening all-fortunes");
-  assert(afterFortunesNav.overlayOpen && afterFortunesNav.overviewShown, "all-fortunes opens the overview overlay", afterFortunesNav);
-  assert(afterFortunesNav.categoryCount > 0, "all-fortunes overview lists categories", afterFortunesNav);
-  assert(afterFortunesNav.activeKey === "explore", "the explore tab stays active while all-fortunes is open", afterFortunesNav);
-  assert(afterFortunesNav.navDisplay === "none" && afterFortunesNav.navPointerEvents === "none" && afterFortunesNav.navAriaHidden === "true", "immersive all-fortunes removes the bottom-nav layout and touch target", afterFortunesNav);
-  assert(afterFortunesNav.panelBottom >= afterFortunesNav.viewportHeight - 1, "all-fortunes content extends through the released bottom safe area", afterFortunesNav);
-  assert(afterFortunesNav.inputPageVisibility === "hidden" && afterFortunesNav.inputPagePointerEvents === "none", "all-fortunes hides the main home shell from visual and touch hit-testing", afterFortunesNav);
-  assert(afterFortunesNav.hitTestOwner === "cdMobileFortuneOverview", "all-fortunes overview owns the center touch target", afterFortunesNav);
-  assert(afterFortunesNav.overviewScrollHeight >= afterFortunesNav.overviewClientHeight, "all-fortunes overview owns a valid scroll container", afterFortunesNav);
-  if (afterFortunesNav.overviewScrollHeight > afterFortunesNav.overviewClientHeight) {
-    await swipeFromSelector(cdp, "#cdMobileFortuneOverview", 0, -220);
+  })()`, "after opening a fortune collection");
+  assert(afterFortunesNav.pathname === "/index.html" && afterFortunesNav.overlayOpen && afterFortunesNav.collectionShown, "a fortune collection opens over home without navigating", afterFortunesNav);
+  assert(afterFortunesNav.categoryCount > 0, "the collection chrome lists categories", afterFortunesNav);
+  assert(afterFortunesNav.navDisplay === "none" && afterFortunesNav.navPointerEvents === "none" && afterFortunesNav.navAriaHidden === "true", "an immersive collection removes the bottom-nav layout and touch target", afterFortunesNav);
+  assert(afterFortunesNav.panelBottom >= afterFortunesNav.viewportHeight - 1, "collection content extends through the released bottom safe area", afterFortunesNav);
+  assert(afterFortunesNav.inputPageVisibility === "hidden", "an open collection hides the main home shell from visual and touch hit-testing", afterFortunesNav);
+  assert(afterFortunesNav.hitTestOwner === "tarotCollection", "the open collection owns the center touch target", afterFortunesNav);
+  if (afterFortunesNav.scrollHeight > afterFortunesNav.clientHeight) {
+    await swipeFromSelector(cdp, "#tarotCollection", 0, -220);
     await delay(250);
-    const afterOverviewScroll = await evaluate(cdp, `(() => {
-      const panel = document.getElementById('cdMobileFortuneOverview');
-      return { scrollTop: panel ? panel.scrollTop : 0, scrollHeight: panel ? panel.scrollHeight : 0, clientHeight: panel ? panel.clientHeight : 0 };
-    })()`, "after all-fortunes overview swipe");
-    assert(afterOverviewScroll.scrollTop > 0, "all-fortunes overview responds to a mobile scroll gesture", afterOverviewScroll);
+    const afterCollectionScroll = await evaluate(cdp, "({ scrollTop: document.getElementById('tarotCollection')?.scrollTop || 0 })", "after collection swipe");
+    assert(afterCollectionScroll.scrollTop > 0, "an open collection responds to a mobile scroll gesture", afterCollectionScroll);
   }
 
-  await tapSelector(cdp, '.cd-fov__cat[data-collection-id="tarotCollection"]');
-  await delay(120);
   await tapSelector(cdp, '.cd-mobile-collection-tab[data-collection-id="oracleCollection"]');
   await delay(120);
   const afterRapidCollectionSwitch = await evaluate(cdp, `(() => {
@@ -443,13 +433,21 @@ try {
     const nav = document.getElementById('cdMobileBottomNav');
     const api = window.cdMobileCollectionFullscreen;
     return { overlayOpen: !!(api && api.isOpen()), navDisplay: getComputedStyle(nav).display, navPointerEvents: getComputedStyle(nav).pointerEvents, navAriaHidden: nav.getAttribute('aria-hidden') };
-  })()`, "after all-fortunes close");
-  assert(!afterFortunesClose.overlayOpen && afterFortunesClose.navDisplay !== "none" && afterFortunesClose.navPointerEvents !== "none" && afterFortunesClose.navAriaHidden !== "true", "closing all-fortunes restores a usable bottom nav", afterFortunesClose);
+  })()`, "after collection close");
+  assert(!afterFortunesClose.overlayOpen && afterFortunesClose.navDisplay !== "none" && afterFortunesClose.navPointerEvents !== "none" && afterFortunesClose.navAriaHidden !== "true", "closing the collection restores a usable bottom nav", afterFortunesClose);
 
-  await evaluate(cdp, "window.cdOpenAllFortunes()");
-  await delay(450);
-  const restoredFortunesState = await evaluate(cdp, "({ currentCollection: window.cdMobileCollectionFullscreen?.getCurrent?.() || null, overlayOpen: !!window.cdMobileCollectionFullscreen?.isOpen?.() })", "restored all-fortunes state");
-  assert(restoredFortunesState.overlayOpen && restoredFortunesState.currentCollection === "miscCollection", "reopening all-fortunes preserves its selected collection", restoredFortunesState);
+  // 옛 이름 cdOpenAllFortunes 는 둘러보기로 이동한다. 정적 서버에는 그 문서가 없어 주소만 본다.
+  await evaluate(cdp, "(window.cdOpenAllFortunes(), true)");
+  let afterAllFortunes = { pathname: "" };
+  for (let i = 0; i < 12 && afterAllFortunes.pathname !== "/ggulggul/services/"; i += 1) {
+    await delay(250);
+    try {
+      afterAllFortunes = await evaluate(cdp, "({ pathname: location.pathname })", "after cdOpenAllFortunes");
+    } catch (_) {
+      continue; // 문서 전환 중에는 실행 컨텍스트가 잠깐 사라진다
+    }
+  }
+  assert(afterAllFortunes.pathname === "/ggulggul/services/", "cdOpenAllFortunes navigates to Explore", afterAllFortunes);
 
   if (!focusAllFortunes) {
   // ── 모바일 상세 시트 구간 (2026-09-01 계약 변경 ⓒ) ──────────────────────────
@@ -469,9 +467,7 @@ try {
   // 시트 뒤의 단언들(inert 누수 0, 컬렉션이 접히지 않음, 진입한 기능이 히트 테스트를 소유,
   // 닫기 버튼이 안 덮임)은 값이 그대로다 — 진입 지점만 타일 탭에서 시트 CTA 로 돌아왔을 뿐이다.
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
-  await evaluate(cdp, "window.cdOpenAllFortunes()");
-  await delay(700);
-  await tapSelector(cdp, '.cd-fov__cat[data-collection-id="tarotCollection"]');
+  await evaluate(cdp, "window.cdMobileCollectionFullscreen.open('tarotCollection')");
   await delay(450);
 
   const GATED_TILE = '.tarot-tile[data-feature-key="tarot-love-relationship"]'; // data-coin-cost="50" → 유료
@@ -538,9 +534,7 @@ try {
 
   // ③ 유료 타일 탭 = 상세 시트. 진입은 시트 CTA 가 맡는다.
   await navigate(cdp, `http://127.0.0.1:${server.port}/index.html`);
-  await evaluate(cdp, "window.cdOpenAllFortunes()");
-  await delay(700);
-  await tapSelector(cdp, '.cd-fov__cat[data-collection-id="tarotCollection"]');
+  await evaluate(cdp, "window.cdMobileCollectionFullscreen.open('tarotCollection')");
   await delay(450);
   await waitForSelector(cdp, GATED_TILE);
   await tapSelector(cdp, GATED_TILE);
@@ -628,11 +622,9 @@ try {
   const postCloseState = await evaluate(cdp, `(() => {
     const api = window.cdMobileCollectionFullscreen;
     const coll = document.getElementById('tarotCollection');
-    const ov = document.getElementById('cdMobileFortuneOverview');
     return {
       overlayOpen: !!api?.isOpen?.(),
       current: api?.getCurrent?.() || null,
-      overviewOpen: !!(ov && ov.classList.contains('is-open')),
       collInDom: !!coll,
       collOpenAttr: coll ? coll.getAttribute('data-collection-open') : null,
       collFullscreen: coll ? coll.classList.contains('cd-mobile-collection-fullscreen') : null,
@@ -647,7 +639,7 @@ try {
     postCloseState,
   );
 
-  // 기능적 증명: 배경이 살아 있어야 모든 운세 ✕ 가 실제로 먹는다.
+  // 기능적 증명: 배경이 살아 있어야 컬렉션 ✕ 가 실제로 먹는다.
   const closeStillWorks = await evaluate(cdp, `(() => {
     const btn = document.querySelector('.cd-mobile-collection-close');
     if (!btn) return { present: false };
@@ -658,7 +650,7 @@ try {
       hits: !!(top && (top.closest('.cd-mobile-collection-close') || top.closest('#tarotLoveOverlay'))),
       topEl: top ? (top.id || top.className || top.tagName) : null
     };
-  })()`, "all-fortunes close reachability after feature entry");
+  })()`, "collection close reachability after feature entry");
   assert(!closeStillWorks.present || closeStillWorks.hits, "the opened feature owns the hit test after direct entry", closeStillWorks);
 
   // "우리는 무슨 사이?" 닫기 버튼 — .tarot-love-hero 가 position:relative 로 DOM 상 뒤에 와서

@@ -1,150 +1,115 @@
 import './lib/mock-network-guard.cjs';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium, expect } from '@playwright/test';
-import { listBillingFeatures } from '../worker/lib/billing-feature-registry.js';
+import { EXPLORE_CARDS, EXPLORE_PATH, EXPLORE_SEARCH, assertArrivesAtExplore, exploreCardIds, exploreCardSelector, searchExplore, serveShellAndExplore } from './lib/explore-journey.mjs';
 
-// Serve the generated, unmodified shell and its real scripts. All APIs and external requests are mocked.
-const root = process.cwd(), output = path.join(root, 'build-cache/world-search');
+// 운세를 찾아보는 화면은 둘러보기(/ggulggul/services/) 하나다. 홈에서 들어가 고민·검색·카드까지 실제로 눌러 본다.
+// API 는 전부 로컬 대역이고 바깥 네트워크는 막는다.
+const output = path.join(process.cwd(), 'build-cache/world-search');
 await mkdir(output, { recursive: true });
-const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webp':'image/webp', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2' };
-const server = createServer(async (req, res) => {
-  try {
-    let pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    if (pathname.endsWith('/')) pathname += 'index.html';
-    const file = path.resolve(root, 'public', '.' + pathname);
-    if (!file.startsWith(path.join(root, 'public') + path.sep)) throw new Error('outside public');
-    if (!(await stat(file)).isFile()) throw new Error('not a file');
-    res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'});
-    res.end(await readFile(file));
-  } catch { res.writeHead(404); res.end('not found'); }
-});
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${server.address().port}`;
+const server = await serveShellAndExplore();
 const browser = await chromium.launch();
 const results = [];
 try {
-  for (const width of [360,390,768,1440]) for (const theme of ['yeoni','neo']) {
-    const context = await browser.newContext({viewport:{width,height:960}, isMobile:width<500, hasTouch:width<500, serviceWorkers:'block', reducedMotion:'reduce'});
-    await context.addInitScript(()=>localStorage.setItem('cd:first-visit:v1:ggulggul:guest',JSON.stringify({status:'dismissed',step:0})));
+  for (const width of [360, 390, 768, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 960 }, isMobile: width < 500, hasTouch: width < 500, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'ko-KR' });
     const page = await context.newPage();
     const paid = [], errors = [];
-    page.on('pageerror', error => errors.push(error.message));
-    await context.route('**/*', async route => {
+    page.on('pageerror', (error) => errors.push(error.message));
+    await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
-      if (url.pathname.startsWith('/api/')) {
-        if (/(?:generate|prepare|purchase|payment|checkout|confirm)/i.test(url.pathname)) paid.push(url.pathname);
-        const headers = {'Access-Control-Allow-Origin':base,'Access-Control-Allow-Credentials':'true'};
-        if (url.pathname==='/api/billing/features') return route.fulfill({json:{ok:true,...listBillingFeatures()},headers});
-        if (/\/auth\/(me|refresh)$/.test(url.pathname)) return route.fulfill({status:401,json:{ok:false,authenticated:false},headers});
-        return route.fulfill({status:503,json:{ok:false,reason:'QA_UNMOCKED_API'},headers});
-      }
-      if (url.origin !== base) return route.fulfill({status:403,body:'QA_EXTERNAL_NETWORK_BLOCKED'});
+      if (url.origin !== server.origin) return route.fulfill({ status: 403, body: 'QA_EXTERNAL_NETWORK_BLOCKED' });
+      if (url.pathname.startsWith('/api/') && /(?:generate|prepare|purchase|payment|checkout|confirm)/i.test(url.pathname)) paid.push(url.pathname);
       return route.continue();
     });
+    const checkOverflow = async () => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'page overflow');
+    const shot = (name) => page.screenshot({ path: path.join(output, `${width}-${name}.png`) });
     try {
-      await page.goto(base+'/ggulggul/', {waitUntil:'load'});
-      await page.waitForFunction(()=>!document.documentElement.classList.contains('cd-boot-gate'), null, {timeout:20000});
-      await page.waitForFunction(()=>typeof window.cdOpenAllFortunes==='function' && window.CodeDestinyAllFortunes);
-      if (theme==='neo') {
-        const toggle=page.locator('.tsp-option[data-theme="neo"]');
-        if (await toggle.count()) await toggle.first().click();
-        else await page.evaluate(()=>{document.documentElement.classList.add('neo-mode');document.body.classList.add('neo-mode');});
-      }
-      // 2026-12-28 홈 정리로 이 창을 여는 버튼이 없어졌다(전체 목록은 /ggulggul/services/). 딥링크(?action=cdOpenAllFortunes)와 같은 실제 함수로 연다.
-      await page.evaluate(()=>window.cdOpenAllFortunes());
-      const finder=page.locator('#cdAllFortunesRoot'), input=page.locator('#cdAllFortunesSearch');
-      await expect(input).toBeVisible();
-      await finder.locator('[data-cd-explore]>summary').click();
-      await expect(finder.locator('[data-region]')).toHaveCount(8);
-      await expect(finder.locator('[data-region="all"]')).toHaveAttribute('aria-pressed','true');
-      await finder.locator('[data-region="tea"] img').evaluate(image=>image.decode());
-      assert.equal(await finder.evaluate(node=>node.firstElementChild.matches('[role="search"]')),true);
-      const checkOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'page overflow');
+      await page.goto(`${server.origin}/ggulggul/`, { waitUntil: 'load' });
+      await page.waitForFunction(() => !document.documentElement.classList.contains('cd-boot-gate') && typeof window.cdOpenAllFortunes === 'function', null, { timeout: 20000 });
+      await page.evaluate(() => window.cdOpenAllFortunes({ search: true }));
+      await assertArrivesAtExplore(page, `${width}px`);
+      const input = page.locator(EXPLORE_SEARCH);
+      await expect(input).toBeFocused();
+      await page.goto(server.origin + EXPLORE_PATH, { waitUntil: 'load' });
+      await assertArrivesAtExplore(page, `${width}px`);
+
+      const worries = page.locator('main [role="group"][aria-label="고민으로 찾기"] button[aria-pressed]');
+      await expect(worries).toHaveCount(8);
+      const worry = worries.first();
+      await worry.locator('img[src*="/images/explore/worries/"]').evaluate((image) => image.decode());
       await checkOverflow();
-      const stem=`${width}-${theme}`;
-      await page.screenshot({path:`${output}/${stem}-explore.png`});
-      await finder.locator('[data-region="sky"]').click();
-      await expect(finder.locator('[data-cd-region-intro]')).toContainText('윤달');
-      await finder.locator('[data-cd-region-intro] img').evaluate(image=>image.decode());
-      await finder.locator('[data-cd-region-intro]').scrollIntoViewIfNeeded();
-      await page.screenshot({path:`${output}/${stem}-region.png`});
-      await input.fill('연애비책');
-      await expect(finder.locator('.gk-af-card')).toHaveCount(1); // 2026-12-11 설계 C: 카탈로그 카드는 키트 카드
-      await expect(finder.locator('[data-cd-explore]')).toBeHidden();
-      const card=finder.locator('.gk-af-card');
-      await expect(card.locator('[data-pvw-title]')).toHaveText('연애 비책');
-      await expect(card.locator('.cd-af__masters')).toHaveText('연이 · 서한비');
-      await card.locator('img').evaluate(image=>image.decode());
-      assert.equal(await card.getAttribute('data-coin-cost'),null);
-      await page.screenshot({path:`${output}/${stem}-results.png`});
-      await card.focus(); await page.keyboard.press('Enter');
-      await expect(page.locator('#tilePvwOverlay')).toBeVisible();
-      await page.screenshot({path:`${output}/${stem}-detail.png`});
-      await page.locator('#tilePvwClose').click();
-      await expect(page.locator('#tilePvwOverlay')).toBeHidden();
-      // Desktop's existing sheet dispatcher closes the list on entry. Reopening must retain the query.
-      if (!(await input.isVisible())) await entry.click();
-      await expect(input).toHaveValue('연애비책');
-      await finder.locator('[data-cd-finder-reset]').click();
-      const smallTargets=await finder.locator('button:visible,input:visible,a.cd-af__signature:visible').evaluateAll(nodes=>nodes.filter(node=>{
-        const box=node.getBoundingClientRect();return box.width<44||box.height<44;
-      }).map(node=>({text:node.textContent,box:node.getBoundingClientRect().toJSON()})));
-      assert.deepEqual(smallTargets,[],'touch targets must be at least 44px');
-      // 설계 C: 모바일 2열 표준 카드, 넓은 화면은 키트 최소 폭(--gk-card-min)으로 채운다.
-      const columns=await finder.locator('.gk-af__grid').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);
-      if (width<500) assert.equal(columns,2); else assert.ok(columns>=2&&columns<=4,`columns ${columns}`);
-      await page.evaluate(()=>window.cdApplyNativeTranslations('en'));
-      await expect(finder.locator('#cdAllFortunesExploreTitle')).toHaveText('Follow your curiosity');
-      await page.evaluate(()=>window.cdApplyNativeTranslations('ko'));
-      await expect(finder.locator('#cdAllFortunesExploreTitle')).toHaveText('마음이 닿는 공간으로');
-      await finder.locator('[data-region="tea"] img').evaluate(image=>{
-        image.dispatchEvent(new Event('error'));image.dispatchEvent(new Event('error'));
+      await shot('explore');
+
+      // 누르는 높이는 44px 이상. 글자 탭의 폭은 글자 수를 따르므로 24px 이상이면 된다. 검색칸은 테두리가 있는 바깥 칸으로 잰다.
+      const small = await page.locator('main button:visible, main input[type="search"]:visible, main a[data-explore-service]:visible').evaluateAll((nodes) => nodes.map((node) => {
+        const box = (node.closest('form[role="search"]') || node).getBoundingClientRect();
+        return { text: (node.getAttribute('aria-label') || node.textContent || node.getAttribute('type') || '').trim().slice(0, 30), width: Math.round(box.width), height: Math.round(box.height) };
+      }).filter((box) => box.width < 24 || box.height < 44));
+      assert.deepEqual(small, [], 'touch targets must be at least 44px tall');
+
+      await worry.focus();
+      await page.keyboard.press('Enter');
+      await expect(worry).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => new URL(page.url()).searchParams.get('worry')).toBeTruthy();
+      assert.ok((await exploreCardIds(page)).length > 0, 'a worry shows cards');
+      await shot('worry');
+
+      await page.goto(server.origin + EXPLORE_PATH, { waitUntil: 'load' });
+      await assertArrivesAtExplore(page, `${width}px`);
+      const ids = await searchExplore(page, '연애비책');
+      assert.ok(ids.includes('love-now'), `연애비책 finds love-now: ${ids}`);
+      const card = page.locator(`main ${exploreCardSelector('love-now')}`).filter({ visible: true }).first();
+      await card.scrollIntoViewIfNeeded();
+      await card.locator('img').first().evaluate((image) => image.decode());
+      await shot('results');
+
+      // 모바일은 두 칸, 넓은 화면은 네 칸. 긴 제목이 들어와도 화면이 옆으로 밀리지 않는다.
+      await page.goto(server.origin + EXPLORE_PATH + '?topic=love', { waitUntil: 'load' });
+      await assertArrivesAtExplore(page, `${width}px`);
+      const columns = await page.locator('main').evaluate((main) => {
+        const cards = [...main.querySelectorAll('a[data-explore-service]')].filter((node) => node.getClientRects().length);
+        const tops = cards.map((node) => Math.round(node.getBoundingClientRect().top));
+        return Math.max(...[...new Set(tops)].map((top) => tops.filter((value) => value === top).length));
       });
-      await expect(finder.locator('[data-region="tea"] img')).toBeHidden();
-      await finder.locator('[data-region="tea"]').click();
-      await expect(finder.locator('[data-cd-region-intro]')).toContainText('연이의 운명 찻집');
-      const archiveImage=finder.locator('[data-region="archive"] img');
-      await archiveImage.evaluate(image=>image.dispatchEvent(new Event('error')));
-      await expect(archiveImage).toHaveAttribute('src','/images/home/finder-moon.svg');
-      await archiveImage.evaluate(image=>image.decode());
-      await archiveImage.evaluate(image=>image.dispatchEvent(new Event('error')));
-      await expect(archiveImage).toBeHidden();
-      await finder.locator('[data-region="archive"]').click();
-      await expect(finder.locator('[data-cd-region-intro]')).toContainText('발견의 기록실');
-      await finder.locator('[data-cd-finder-reset]').click();
-      await finder.locator('[data-region="book"]').focus(); await page.keyboard.press('Enter');
-      await expect(finder.locator('[data-region="book"]')).toHaveAttribute('aria-pressed','true');
-      await finder.locator('[data-cd-finder-reset]').click();
-      // Long-title fixture changes only the existing text node; layout and behavior remain real.
-      const name=finder.locator('[data-pvw-title]').first();
-      await name.evaluate(node=>{node.dataset.testOriginal=node.textContent;node.textContent='아주 긴 한글 제목으로 나의 삶과 인연의 흐름을 천천히 살펴보는 운세 상담';});
-      await name.scrollIntoViewIfNeeded(); await checkOverflow();
-      await name.evaluate(node=>{node.textContent=node.dataset.testOriginal;delete node.dataset.testOriginal;});
-      const sticky=await input.evaluate(node=>{
-        const box=node.closest('#cdMobileFortuneOverview')||node.closest('.cd-sheet__body');
-        // 설계 C 의 2열 카드는 첫 카드가 이미 보여 위 scrollIntoView 가 스크롤하지 않는다 — 목록을 직접 내려 sticky 를 잰다.
-        if(box.scrollTop<200) box.scrollTop=400;
-        return {top:node.getBoundingClientRect().top,scrollTop:box.scrollTop,containerTop:box.getBoundingClientRect().top};
+      assert.equal(columns, width < 900 ? 2 : 4, 'card columns');
+      const title = page.locator(`main ${EXPLORE_CARDS}`).filter({ visible: true }).first();
+      await title.evaluate((node) => {
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, (text) => (text.textContent.trim().length > 1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP));
+        walker.nextNode().textContent = '아주 긴 한글 제목으로 나의 삶과 인연의 흐름을 천천히 살펴보는 운세 상담';
       });
-      assert.ok(sticky.scrollTop>0 && sticky.top>=sticky.containerTop-2 && sticky.top<sticky.containerTop+30,JSON.stringify(sticky));
-      await input.fill('사주');
-      await expect(finder.locator('[data-action="cdOneStepFreeSajuEntry"]')).toBeVisible();
-      await finder.locator('[data-action="cdOneStepFreeSajuEntry"]').click();
-      await expect(page.locator('#tilePvwOverlay')).toBeHidden();
-      assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('cdh-input-open')),true,'free action did not open input');
-      assert.deepEqual(paid,[],'discovery must not initiate paid work');
-      results.push({width,theme,passed:true,errors});
-      console.log(`PASS ${stem}: explore, region, search, detail, keyboard, sticky, free entry, no paid request`);
-    } catch(error) {
-      await page.screenshot({path:`${output}/${width}-${theme}-failure.png`});
-      console.log(JSON.stringify({width,theme,url:page.url(),errors,visible:await page.locator('#cdAllFortunesRoot').isVisible()}));
+      await checkOverflow();
+
+      // 영어는 같은 화면을 영어 문구로 보여 준다.
+      await page.evaluate(() => localStorage.setItem('cd_lang', 'en'));
+      await page.goto(server.origin + EXPLORE_PATH + '?topic=love', { waitUntil: 'load' });
+      await expect(page.locator('main h1')).toHaveText('Explore');
+      await expect(input).toHaveAccessibleName('Find a reading');
+      await checkOverflow();
+      await page.evaluate(() => localStorage.setItem('cd_lang', 'ko'));
+      await page.goto(server.origin + EXPLORE_PATH + '?topic=love', { waitUntil: 'load' });
+      await assertArrivesAtExplore(page, `${width}px`);
+
+      const target = page.locator(`main ${EXPLORE_CARDS}`).filter({ visible: true }).first();
+      const href = new URL(await target.getAttribute('href'), server.origin);
+      await target.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL((url) => url.pathname === href.pathname, { timeout: 15000 });
+      assert.deepEqual(paid, [], 'browsing must not start paid work');
+      assert.deepEqual(errors, [], 'no page errors');
+      console.log(`PASS ${width}: home entry, worry, search, columns, long title, keyboard, no paid request`);
+
+      results.push({ width, passed: true, errors });
+    } catch (error) {
+      await shot('failure');
+      console.error(JSON.stringify({ width, url: page.url(), errors }));
       throw error;
     } finally { await context.close(); }
   }
 } finally {
-  await browser.close(); await new Promise(resolve=>server.close(resolve));
-  await writeFile(`${output}/results.json`,JSON.stringify(results,null,2)+'\n');
+  await browser.close();
+  await server.close();
+  await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2) + '\n');
 }

@@ -12,36 +12,25 @@ const {JSDOM}=require("jsdom");
 const homeDocument=new JSDOM(home).window.document;
 
 // Service discovery is ordered by the first-time visitor's tasks.
-// 2026-12-11 홈 재구성(설계 B): 히어로 → 고민 타일(2026-12-28, 예전 카테고리 바로가기) → 대표 상담. 접힌 고민별 상담은 6단계에서 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
+// 2026-12-28 둘러보기 통합: 히어로 → 고민 타일 → 대표 상담. '모든 운세' 창과 그 안의 고민별 상담은 /ggulggul/services/ 하나로 합쳤다.
 const flow = ['.yh-hero', '.gk-home-worries', '#cdSignatureConsult', '.yh-featured-grid'].map(selector => homeDocument.querySelector(selector));
-const concernFold = homeDocument.querySelector('#cdAllFortunesRoot > .yh-more-consults');
-assert.ok(concernFold && homeDocument.querySelector('#cdAllFortunesResults').compareDocumentPosition(concernFold) & 4, 'concern comparison lives in the catalog after its results');
-assert.equal(homeDocument.querySelectorAll('.yh-more-consults').length, 1, 'concern comparison is not duplicated');
+for (const gone of ['#cdAllFortunesRoot', '#cdAllFortunesSearch', '#cdAllFortunesResults', '.yh-more-consults', '#cdConcernPick', '.cd-picker-card']) assert.equal(homeDocument.querySelectorAll(gone).length, 0, gone + ' 는 둘러보기로 합쳤습니다');
 assert.ok(flow.every(Boolean), 'home exposes each discovery surface');
 for (let i = 1; i < flow.length; i++) assert.ok(flow[i - 1].compareDocumentPosition(flow[i]) & 4, 'hero, worry tiles and featured consultations appear in order');
 // 고민 타일 아래 '전체 둘러보기'가 둘러보기 화면으로 간다. data-action 이 있으면 셸이 클릭을 가로채 옛 창을 연다.
 const allEntry = homeDocument.querySelector('.gk-home-worries__all');
 assert.equal(allEntry.getAttribute('href'), '/ggulggul/services/');
 assert.equal(allEntry.hasAttribute('data-action'), false, '전체 둘러보기는 둘러보기 화면으로 바로 이동해야 합니다');
-assert.ok(homeDocument.querySelector('#cdConcernPick').closest('#cdAllFortunesRoot'), 'concern selection belongs to the catalog (all fortunes) surface');
-// 나머지 입구는 홈에 펼치지 않고 모든 운세 시트 하나로 연다.
-for (const gone of ['id="cdhMore"', 'id="cdhServices"', 'id="cdhConcern"', 'id="cdhTodaySlot"', 'id="cdhFlowerTitle"', 'data-cdh-chemi', '{{fusionRecommendation}}', '{{lightRecommendations}}', '{{consultationDiscovery}}']) {
+assert.equal(homeDocument.querySelector('.cd-mobile-header__search').getAttribute('href'), '/ggulggul/services/?focus=search', '머리말 돋보기는 둘러보기 검색으로 간다');
+// 나머지 입구는 홈에 펼치지 않고 둘러보기 하나로 간다.
+for (const gone of ['id="cdhMore"', 'id="cdhServices"', 'id="cdhConcern"', 'id="cdhTodaySlot"', 'id="cdhFlowerTitle"', 'data-cdh-chemi', '{{fusionRecommendation}}', '{{lightRecommendations}}', '{{consultationDiscovery}}', 'cdAllFortunes', 'cdConcernPick', 'data-cd-af-signature']) {
   assert.ok(!template.includes(gone), `${gone} 는 홈 흐름에서 빠졌습니다`);
 }
-
-// 질문 카테고리: 예전 #cdConcernPick DOM 계약(토글 스크립트·계측이 그대로 읽는다)과 가격 키를 지킨다.
-const concernSection=homeDocument.querySelector('#cdConcernPick').outerHTML;
-assert.deepEqual([...homeDocument.querySelectorAll('[data-picker-topic]:not([data-picker-topic="all"])')].map(node=>node.dataset.pickerTopic),['love','reunion','marriage','money','career','future','self','people']);
-assert.equal(homeDocument.querySelectorAll('[data-picker-card]:not([hidden])').length,3,'initial selection is compact');
-for(const link of homeDocument.querySelectorAll('.cd-picker-questions [data-cd-question]'))assert.ok(link.hasAttribute('data-cd-price-key')||link.hasAttribute('data-cd-price-free'),'every question retains a price marker');
-const cross=homeDocument.querySelector('[data-cd-question="futureCross"]');
-assert.equal(cross.getAttribute('href'),'/fusion-fortune/?from=home_question');
-assert.equal(cross.dataset.cdPriceKey,'fusion-fortune-consultation');
 
 // 2026-11-18: the standalone entry moves into the existing section and popup.
 assert.equal(homeDocument.querySelectorAll('.cdh-fusion-sig').length,0);
 assert.ok(homeDocument.querySelector('#cdhFusionSignature'));
-for(const selector of ['[data-picker-fusion-featured] [data-picker-service-id="fusion-fortune"]', '[data-signature-letter-slide][data-cd-service="fusion-fortune"] .cd-consult-letter__action a']) {
+for(const selector of ['[data-signature-letter-slide][data-cd-service="fusion-fortune"] .cd-consult-letter__action a']) {
  const link=homeDocument.querySelector(selector);assert.ok(link);
  assert.equal(link.getAttribute('href'),'/fusion-fortune/?from=home_signature');
  assert.equal(link.dataset.featureKey,'fusion-fortune-consultation');
@@ -81,22 +70,18 @@ assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-dot]').len
 assert.equal(signatureLetter.querySelector('[data-signature-letter-position]').textContent,'1 / 7');
 
 const signatureSection = homeDocument.querySelector('#cdSignatureConsult')?.outerHTML || '';
-assert.ok(homeDocument.querySelector('#cdAllFortunesRoot #cdConcernPick'), 'Concern selection belongs to the catalog surface');
 assert.ok(homeDocument.querySelector('#cdhMoonlightMv'), 'Music video stays on the home');
 assert.equal(homeDocument.querySelector('#cdhMoonlightMv').closest('details'), null, 'Music video stays visible outside disclosures');
 assert.ok(homeDocument.querySelector('.cdh-story .cdh-story__card--music[href="/music/"]'), 'Playlist remains in the story disclosure');
 assert.equal(homeDocument.querySelectorAll('#cdhMoonlightMv').length, 1);
 assert.doesNotMatch(template, /음악으로 쉬어가기/);
 assert.ok(signatureSection, '대표 운명 상담 섹션을 찾지 못했습니다');
-assert.ok(homeDocument.querySelector('#cdAllFortunesRoot .yh-more-consults .cd-picker-links a[href="/consultation-samples/"]'),'complete sample guide remains (catalog concern fold, 2026-12-11)');
 assert.deepEqual(
-  [...homeDocument.querySelectorAll('#cdSigGrid [data-cd-service-id], .yh-featured-grid [data-cd-service-id]')].map(node => node.dataset.cdServiceId).sort(),
-  ['heukwol', 'fortune-tea-house', 'life-book-ai', 'new-year-ai', 'love-secret-ai', 'neo-operation-room', 'master-love-codex'].sort(),
-  '목록과 대표 상담에서 각 상품을 한 번씩 유지합니다',
+  [...homeDocument.querySelectorAll('.yh-featured-grid [data-cd-service-id]')].map(node => node.dataset.cdServiceId).sort(),
+  ['heukwol', 'life-book-ai', 'love-secret-ai', 'new-year-ai'],
+  '홈 대표 상담은 상품마다 한 번씩만 나옵니다(나머지 네 상담은 아래 둘러보기 카드가 맡습니다)',
 );
-const concernComparison = homeDocument.querySelector('#cdAllFortunesRoot .yh-more-consults').outerHTML;
-assert.deepEqual([...concernComparison.matchAll(/data-cd-signature-id="([^"]+)"/g)].map(match => match[1]), ['fortune-chat', 'yeongnyangi-question']);
-assert.doesNotMatch(signatureSection + concernComparison,/data-sig-next|data-sig-pause/,'comparison does not move automatically');
+assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'featured consultations do not move automatically');
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['love-secret-ai','new-year-ai','life-book-ai','heukwol']);
 // 기본 여섯 체계의 웹툰 안내는 9번 '이야기' 섹션의 표준 카드 레일이다(예전 덱 '운세별' 카드).
@@ -162,16 +147,33 @@ for (const entry of [
   if (action) assert.ok(sourceEntry.includes(`action: "${action}"`), `서비스 레지스트리 직접 실행 액션이 없습니다: ${id} -> ${action}`);
 }
 
-// 검색·필터를 먼저 조작하고 결과를 바로 본다. 공간 탐색은 접어 두고 대표 상담 복귀 링크는 결과 뒤에 보존한다.
-const afRoot = template.indexOf('id="cdAllFortunesRoot"');
-const afSearch = template.indexOf('id="cdAllFortunesSearch"');
-const afExplore = template.indexOf('data-cd-explore');
-const afLink = template.indexOf('data-cd-af-signature');
-const afFilters = template.indexOf('id="cdAllFortunesMethodTitle"');
-const afResults = template.indexOf('id="cdAllFortunesResults"');
-assert.ok(afRoot > 0 && afSearch > afRoot && afFilters > afSearch && afExplore > afFilters && afResults > afExplore && afLink > afResults, 'search and filters precede optional exploration and results; the home link stays after results');
-assert.match(template, /<details class="cd-af__explore" data-cd-explore aria-labelledby="cdAllFortunesExploreTitle">/, 'space exploration is collapsed by default');
-assert.match(template.slice(afRoot, afSearch), /^id="cdAllFortunesRoot">\s*<div class="cd-af__search" id="homeFinder" role="search">\s*<input type="search"\s*$/, 'search is the first content element');
-assert.ok(template.includes('href="/ggulggul/#cdSignatureConsult" data-cd-af-signature'), 'signature link points at the home deck');
-
-console.log("[home-direct-feature-links] PASS");
+// 홈에서 뺀 고민 고르기·상담 카드는 둘러보기가 맡는다: 고민 8개, 상담 카드의 주소·상품 키, 상담 결과 예시, 검색이 결과보다 먼저.
+(async () => {
+  const { cards, exploreCard, SIGNATURE_CARDS, conceptCards } = await import("../fixtures/explore-cards.mjs");
+  const { WORRY_ITEMS } = await import("../../lib/marketing/explore-cards.mjs");
+  const { WORRY_IDS } = await import("../../lib/marketing/explore-view.mjs");
+  const { SERVICES_DIRECTORY } = await import("../../lib/catalog/services-directory.mjs");
+  assert.deepEqual(WORRY_IDS, ['heart', 'reunion', 'compat', 'money', 'career', 'year', 'self', 'date']);
+  const catalogue = [...cards, ...conceptCards];
+  const known = id => { const found = catalogue.filter(card => card.id === id); assert.equal(found.length, 1, id); return found[0]; };
+  for (const id of WORRY_IDS) {
+    assert.ok(WORRY_ITEMS[id].length >= 3, id + ' 고민에 맞는 카드');
+    for (const card of WORRY_ITEMS[id].map(known)) assert.ok(card.now && card.now.k, card.id + ': every question retains a price marker');
+  }
+  for (const id of ['neo-operation-room', 'fortune-tea-house', 'master-love-codex', 'fusion-fortune']) {
+    const card = exploreCard(SIGNATURE_CARDS[id]);
+    assert.ok(card.tags.includes('deep') && card.fk, id + ' 상담 카드');
+    assert.ok(registry.includes('id: "' + id + '"'), id + ' 레지스트리');
+  }
+  const fusion = exploreCard('six-arts-fusion');
+  assert.equal(fusion.href, '/fusion-fortune/');
+  assert.equal(fusion.fk, 'fusion-fortune-consultation');
+  assert.equal(cards.filter(card => card.href === '/fortune-chat/').length, 1);
+  const directory = SERVICES_DIRECTORY.flatMap(group => group.links.map(link => link.href));
+  for (const href of ['/yeongnyangi/', '/consultation-samples/']) assert.ok(directory.includes(href), href + ' 전체 목록 입구');
+  const page = read("app/components/explore/Explore.jsx");
+  const search = page.indexOf('role="search"'), tiles = page.lastIndexOf('{tiles}</'), topics = page.indexOf('{copy.topic.all}'), results = page.indexOf('ref={results}');
+  assert.ok(search > 0 && topics > search && results > topics, 'search and filters precede the results');
+  assert.ok(tiles > 0, '고민 타일을 그린다');
+  console.log("[home-direct-feature-links] PASS");
+})().catch(error => { console.error(error); process.exit(1); });

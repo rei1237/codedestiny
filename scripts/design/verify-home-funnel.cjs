@@ -14,8 +14,9 @@ const loadExploreView = import('../../lib/marketing/explore-view.mjs');
 const loadServicesDirectory = import('../../lib/catalog/services-directory.mjs');
 
 function luminance(rgb) {
+  const unit = String(rgb).startsWith('color(') ? 1 : 255; // color-mix() 결과는 color(srgb 0~1) 로 나온다
   const values = String(rgb).match(/[\d.]+/g).slice(0, 3).map((value) => {
-    const channel = Number(value) / 255;
+    const channel = Number(value) / unit;
     return channel <= .03928 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
   });
   return .2126 * values[0] + .7152 * values[1] + .0722 * values[2];
@@ -36,7 +37,7 @@ async function assertEssentials(page, label) {
     ['explore all button', '#homeExplore .gk-home-worries__all'],
     ['free garden', '#cdQuickServices a'],
     ['signature consultations', '#cdSignatureConsult a.gk-card--feature'],
-    // 6단계(2026-12-11): 고민별 상담 접힘은 카탈로그(#cdAllFortunesRoot)로 옮겼다. 홈에는 영냥이·네오 1:1 비교가 남는다.
+    // 고민별 상담 비교는 홈에 없다(운세 모아 보기는 둘러보기 하나). 홈에는 영냥이·네오 1:1 비교가 남는다.
     ['yeongnyangi/neo comparison', '#cdSignatureConsult #cdhYeongnyangiSlot .cdh-choice-card__cta'],
     ['hub picture cards', '#homeServices .gk-home-hubs__card'],
     ['webtoon stories', '.gk-home-stories a.gk-card'],
@@ -86,14 +87,14 @@ async function assertEssentials(page, label) {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       await page.goto(origin + '/static/index.html', { waitUntil: 'domcontentloaded' });
-      await page.locator('#cdSigGrid').waitFor({ state: 'attached', timeout: 10000 });
+      await page.locator('#cdSignatureConsult .yh-featured-grid').waitFor({ state: 'attached', timeout: 10000 });
       await page.waitForTimeout(250);
       await assertEssentials(page, `${width}px first visit`);
-      assert.equal(await page.evaluate(() => document.querySelectorAll('.yh-more-consults').length === 1 && Boolean(document.querySelector('#cdAllFortunesRoot > .yh-more-consults'))), true, `${width}px: concern fold lives once in the catalog`);
+      assert.equal(await page.locator('#cdAllFortunes, #cdAllFortunesRoot, #cdMobileFortuneOverview, .yh-more-consults').count(), 0, `${width}px: home keeps no second fortune catalog`);
 
       // 설계 B 순서: DOM 순서와 화면 순서가 같다.
       const order = await page.evaluate(() => {
-        const nodes = ['.yh-hero', '#homeExplore', '#questionShelf', '#cdhFreePromo', '#cdSignatureConsult', '.gk-home-stories', '#homeServices', '#cdhMoonlightMv', '.gk-home-trust', '#cdhPass', '.yh-footer-directory'].map(selector => document.querySelector(selector));
+        const nodes = ['.yh-hero', '#homeExplore', '#questionShelf', '#cdhFreePromo', '#cdSignatureConsult', '.gk-home-stories', '#homeServices', '#cdhMoonlightMv', '.gk-home-trust', '#cdhPass'].map(selector => document.querySelector(selector));
         return {
           missing: nodes.map((node, index) => node ? '' : String(index)).filter(Boolean),
           dom: nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1] && node && nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
@@ -164,71 +165,33 @@ async function assertEssentials(page, label) {
       assert.equal(fills.allCta, false, `${width}px "explore all" stays an outline button`);
       assert.equal(fills.links, false, `${width}px the closing link row stays text`);
 
-      // "모든 운세 보기" 버튼 하나가 검색·방식·고민 목록을 연다.
-      await page.waitForFunction(() => typeof window.cdOpenAllFortunes === 'function', null, { timeout: 5000 });
-      await page.evaluate(() => window.cdOpenAllFortunes());
-      await page.waitForFunction(() => Boolean(document.getElementById('cdAllFortunes')?.open || document.getElementById('cdMobileFortuneOverview')?.classList.contains('is-open')), null, { timeout: 3000 });
-      const mobileList = width <= 900;
-      assert.equal(await page.evaluate(() => document.getElementById('cdMobileFortuneOverview')?.classList.contains('is-open') === true), mobileList, `${width}px all fortunes opens the ${mobileList ? 'overview overlay' : 'sheet'}`);
-      const search = page.locator('#cdAllFortunesSearch');
-      assert.ok(await search.isVisible(), `${width}px all-fortunes search is visible`);
-      await search.fill('');
-      await page.locator('#cdAllFortunesRoot [data-cd-finder-reset]').evaluate((button) => { if (!button.hidden) button.click(); });
-      await page.waitForTimeout(150);
-      // 기본 보기는 대표 상담·인기 무료만 — '전체 보기'로 펼쳐야 전부 나온다(2026-12-05 결정 6).
-      const showAll = page.locator('#cdAllFortunesResults .cd-af__more--all');
-      assert.ok(await showAll.isVisible(), `${width}px the lead list offers show-all`);
-      await showAll.click();
-      assert.ok(await page.locator('#cdAllFortunesResults a, #cdAllFortunesResults button').count() > 20, `${width}px the list shows every fortune before input`);
-      await search.fill('zzzzzz-no-match-987654321');
-      await page.waitForTimeout(250);
-      assert.ok(await page.locator('#cdAllFortunesResults .cd-af__empty-title').isVisible(), `${width}px empty search explains no match`);
-      assert.ok(await page.locator('#cdAllFortunesRoot [data-cd-search-clear]').isVisible(), `${width}px clear button appears with a query`);
-      await page.locator('#cdAllFortunesRoot [data-cd-search-clear]').click();
-      assert.equal(await search.inputValue(), '', `${width}px clear empties the query`);
-      await search.fill('나크샤트라');
-      await page.waitForTimeout(250);
-      assert.ok(await page.locator('#cdAllFortunesResults a, #cdAllFortunesResults button').count() > 0, `${width}px a collection-only service is searchable`);
-      await search.fill('');
-      const filterPanel = page.locator('#cdAllFortunesRoot [data-cd-filter-panel]');
-      if (!(await filterPanel.evaluate((node) => node.open))) await filterPanel.locator('summary').click();
-      await page.locator('#cdAllFortunesRoot [data-method="tarot"]').click();
-      assert.equal(await page.locator('#cdAllFortunesRoot [data-method="tarot"]').getAttribute('aria-pressed'), 'true', `${width}px method chip toggles on`);
-      await page.waitForTimeout(250);
-      assert.ok(await page.locator('#cdAllFortunesResults a, #cdAllFortunesResults button').count() > 0, `${width}px tarot filter finds services`);
-      assert.ok(await page.locator('#cdAllFortunesRoot [data-cd-finder-reset]').isVisible(), `${width}px reset appears for an active filter`);
-      await page.locator('#cdAllFortunesRoot [data-cd-finder-reset]').click();
-      assert.equal(await page.locator('#cdAllFortunesRoot [data-method="tarot"]').getAttribute('aria-pressed'), 'false', `${width}px reset clears the filter`);
-      if (width === 390 || width === 1440) await page.screenshot({ path: path.join(out, `all-fortunes-${width}.png`) });
-      if (mobileList) await page.keyboard.press('Escape');
-      else await page.locator('#cdAllFortunes [data-cd-sheet-close]').click();
-      await page.waitForFunction(() => !(document.getElementById('cdAllFortunes')?.open || document.getElementById('cdMobileFortuneOverview')?.classList.contains('is-open')), null, { timeout: 3000 });
-      assert.equal(await page.locator('#cdhCollectionsWrap').isVisible(), false, `${width}px closing the list leaves collections folded`);
+      // 운세를 모아 보는 화면은 둘러보기 하나다. 옛 이름과 옛 주소도 그리로 간다(화면 내용은 verify-all-fortunes-journey 몫).
+      for (const [from, open] of [['/static/index.html', true], ['/ggulggul/#services', false], ['/ggulggul/#homeConcerns', false]]) {
+        const direct = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+        await direct.route('**/ggulggul/services/**', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>explore</title>' }));
+        await direct.goto(origin + from, { waitUntil: 'commit' });
+        if (open) {
+          await direct.waitForFunction(() => typeof window.cdOpenAllFortunes === 'function', null, { timeout: 5000 });
+          await direct.evaluate(() => window.cdOpenAllFortunes());
+        }
+        await direct.waitForURL((url) => url.pathname === '/ggulggul/services/', { timeout: 10000 });
+        await direct.close();
+      }
 
-      // Fresh external links must open the catalog without relying on local overlay history.
-      const direct = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
-      await direct.goto(origin + '/ggulggul/#services', { waitUntil: 'domcontentloaded' });
-      await direct.waitForFunction(() => Boolean(document.getElementById('cdAllFortunes')?.open || document.getElementById('cdMobileFortuneOverview')?.classList.contains('is-open')));
-      assert.equal(await direct.evaluate(() => location.hash), '', `${width}px #services hash is consumed after opening the list`);
-      await direct.close();
-
+      assert.equal(await page.locator('#cdhCollectionsWrap').isVisible(), false, `${width}px collections stay folded`);
       if (width <= 430) {
-        await page.evaluate(() => window.cdOpenAllFortunes());
-        await page.locator('#cdMobileFortuneOverview.is-open').waitFor();
-        assert.ok(await page.locator('#cdMobileFortuneOverview .cd-fov__cat').count() >= 8, 'bottom nav restores all categories');
-        await page.locator('#cdMobileFortuneOverview .cd-fov__cat').filter({ hasText: '타로' }).first().click();
-        assert.ok(await page.locator('#tarotCollection.cd-mobile-collection-fullscreen').isVisible(), 'fullscreen collection remains visible outside home containment');
+        await page.evaluate(() => window.cdMobileCollectionFullscreen.open('tarotCollection'));
+        await page.locator('#tarotCollection.cd-mobile-collection-fullscreen').waitFor({ state: 'visible' });
         await page.keyboard.press('Escape');
         assert.ok(await page.locator('#cdhCollections > .feature-card-grid').count(), 'closing restores inline collection parent');
         // The bottom-nav observer removes the fullscreen body class on the next frame.
         await page.locator('#cdhCollectionsWrap').waitFor({ state: 'hidden' });
-        assert.equal(await page.locator('#cdhCollectionsWrap').isVisible(), false, 'closing overlay restores folded home');
       }
 
       const layout = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
         width: document.getElementById('cdHomeFunnel').getBoundingClientRect().width,
-        unique: ['homeExplore', 'homeServices', 'cdHomeCategoryMap', 'cdSignatureConsult', 'cdhPass', 'cdAllFortunes', 'cdhTitle'].every((id) => document.querySelectorAll('#' + id).length === 1),
+        unique: ['homeExplore', 'homeServices', 'cdHomeCategoryMap', 'cdSignatureConsult', 'cdhPass', 'cdhTitle'].every((id) => document.querySelectorAll('#' + id).length === 1),
         neoButton: Boolean(document.querySelector('#cdhThemeSlot [data-theme-mode="neo"]')),
         moved: Boolean(document.querySelector('#cdhPassSlot .pb--honey')),
         profileCardOnHome: Boolean(document.querySelector('#cdHomeFunnel #dpMasterCard')),
@@ -257,7 +220,7 @@ async function assertEssentials(page, label) {
           const parse = (c) => { const n = (c.match(/-?[0-9.]+/g) || []).map(Number); return { a: n.length > 3 ? n[3] : 1 }; };
           const backdrop = (node) => { for (let el = node; el; el = el.parentElement) { const bg = getComputedStyle(el).backgroundColor; if (parse(bg).a >= 0.5) return bg; } return 'rgb(255, 255, 255)'; };
           const pair = (selector) => { const node = document.querySelector(selector); return node ? { selector, color: getComputedStyle(node).color, background: backdrop(node) } : { selector, missing: true }; };
-          return ['#cdSignatureConsult h2', '.gk-home-worries__label', '.gk-home-worries__all', '#homeExplore .gk-section-head__title', '#homeServices .gk-home-hubs__card > span', '.cdh-links a', '.cdh-story__label strong', '#cdhPass .pb__scene h2', '#cdhPass .pb__prices strong', '#cdhPass .pb__includes li', '#cdhPass .pb__cta'].map(pair);
+          return ['#cdSignatureConsult h2', '.gk-home-worries__label', '.gk-home-worries__all', '#homeExplore .gk-section-head__title', '#homeServices .gk-home-hubs__card > span', '.cdh-story__label strong', '#cdhPass .pb__scene h2', '#cdhPass .pb__prices strong', '#cdhPass .pb__includes li', '#cdhPass .pb__cta'].map(pair);
         });
         for (const item of pairs) {
           assert.ok(!item.missing, `${width}px ${mode} ${item.selector} exists`);
@@ -268,20 +231,13 @@ async function assertEssentials(page, label) {
       await page.evaluate(() => { document.documentElement.classList.remove('neo-mode'); document.body.classList.remove('neo-mode'); });
 
       if (width === 390) {
-        // 6단계: 이 카드는 카탈로그의 '고민별 상담' 접힘 안에 있다 — 카탈로그와 접힘을 실제 경로로 연다.
-        // 인자 없이 부르면 모바일은 앞서 본 컬렉션을 다시 연다 — 개요(검색·칩·접힘)로 연다.
-        await page.evaluate(() => window.cdOpenAllFortunes({ search: true }));
-        const fold = page.locator('#cdAllFortunesRoot > .yh-more-consults');
-        await fold.waitFor({ state: 'visible' });
-        if (!await fold.evaluate((node) => node.open)) await fold.locator(':scope > summary').click();
-        const leadImage = page.locator('[data-cd-signature-id="fortune-chat"] > img');
+        const leadImage = page.locator('#cdSignatureConsult [data-picker-featured] img').first();
         await leadImage.scrollIntoViewIfNeeded();
-        await page.waitForFunction(() => document.querySelector('[data-cd-signature-id="fortune-chat"] > img')?.naturalWidth > 0);
-        assert.ok(await leadImage.evaluate((image) => image.naturalWidth > 0), 'deck card image loads from the local CDN fixture');
+        await page.waitForFunction(() => document.querySelector('#cdSignatureConsult [data-picker-featured] img')?.naturalWidth > 0);
       }
 
       assert.deepEqual(errors, [], `${width}px raises no page errors`);
-      results.push({ width, layout, allFortunes: true, contrast: true, errors });
+      results.push({ width, layout, explore: true, contrast: true, errors });
       await page.close();
     }
 
@@ -300,7 +256,7 @@ async function assertEssentials(page, label) {
       document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('cd-home-expanded'));
     });
     await legacy.goto(origin + '/static/index.html', { waitUntil: 'domcontentloaded' });
-    await legacy.locator('#cdSigGrid').waitFor({ state: 'attached', timeout: 10000 });
+    await legacy.locator('#cdSignatureConsult .yh-featured-grid').waitFor({ state: 'attached', timeout: 10000 });
     await legacy.waitForTimeout(250);
     await assertEssentials(legacy, 'legacy state');
     assert.equal(await legacy.locator('#cdhCollectionsWrap').isVisible(), false, 'legacy state keeps collections folded');

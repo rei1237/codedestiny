@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { deliveryBudgetIssues } from './lib/ggul-delivery-budget-contract.mjs';
+import { exploreCards } from '../lib/marketing/explore-cards.mjs';
 import { GGUL_GENERATION_MS, GGUL_LEASE_MS } from '../worker/lib/ggul-delivery-context.js';
 
 const root = process.cwd();
@@ -548,6 +549,20 @@ const entryPage = read("app/master-love-codex/page.tsx");
 assertIncludes("app/master-love-codex/page.tsx", entryPage, "ServiceIntroSection");
 
 // 메인 화면 대표 상담 카드 — 루트 셸과 5개 미러 전부
+// 2026-12-29: "모든 운세" 팝업의 비교 카드(cd-picker-main)를 없앴다. 상품 8개는 홈 카드 4장과 상담 편지 7장으로,
+// 소개 2장은 둘러보기 대화 상담 카드와 홈의 영냥이 링크로 들어간다. 장수만 세지 않고 id·주소를 그대로 대조한다.
+const HOME_CARDS = { 'love-secret-ai': '/love-secret-ai/', 'new-year-ai': '/new-year-ai-consultation/', 'life-book-ai': '/life-book-ai/', heukwol: '/heukwol/' };
+const HOME_LETTERS = { 'love-secret-ai': '/love-secret-ai/', 'new-year-ai': '/new-year-ai-consultation/', 'life-book-ai': '/life-book-ai/', 'neo-operation-room': '/neo-operation-room/',
+  'fortune-tea-house': '/fortune-tea-house/', 'master-love-codex': '/master-love-codex/', 'fusion-fortune': '/fusion-fortune/?from=home_signature' };
+const entries = pairs => pairs.map(pair => pair.join(' ')).sort().join('\n');
+const attrOf = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1] || '';
+{
+  const explore = exploreCards(JSON.parse(read('lib/marketing/yehwa-home.generated.json')), JSON.parse(read('public/i18n/ko/catalog.json')));
+  for (const [featureKey, href] of [['fortune-chat-consultation', '/fortune-chat/'], ['fusion-fortune-consultation', '/fusion-fortune/']]) {
+    const found = explore.filter(card => card.fk === featureKey);
+    assert(found.length === 1 && found[0].href === href, `둘러보기: ${featureKey} 카드는 ${href} 로 가는 한 장이어야 합니다 (현재 ${found.map(card => card.href).join(', ') || '없음'})`);
+  }
+}
 for (const shell of [
   "index.html",
   "public/index.html",
@@ -563,15 +578,19 @@ for (const shell of [
     source.includes("html.neo-mode body .cd-sig-card__title"),
     `${shell}: 네오 모드 텍스트 오버라이드가 빠지면 배경만 바뀌고 글자가 안 보입니다(반쪽 오버라이드 금지)`,
   );
-  // Unified comparison retains two introductions and eight curated products, including pinned Heukwol.
-  // Additional concern cards share this grid but keep their own price keys.
-  // 2026-12-11 설계 B: 대표 상담 4장은 키트 카드(gk-card--feature)로, 나머지 소개·상품은 고민 비교(cd-picker-main)에 남는다. 합계 계약은 같다.
-  const cards = [...source.matchAll(/<a class="(?:cd-picker-main|gk-card gk-card--feature)"[^>]*>/g)]
+  const cards = [...source.matchAll(/<a class="gk-card gk-card--feature"[^>]*>/g)]
     .map(match => match[0]).filter(tag => /data-cd-(?:service|signature)-id=/.test(tag));
-  const sectionHtml = cards.join('\n');
-  assert(cards.length === 10, shell + ': 대표 상담 소개 2장과 상품 8장이 필요합니다 (현재 ' + cards.length + '장)');
-  assert(cards.filter(tag => tag.includes('data-cd-service-id="fusion-fortune"') && tag.includes('href="/fusion-fortune/?from=home_signature"')).length === 1, shell + ': exactly one canonical fusion consultation entry');
-  assert(cards.some(tag => tag.includes('data-cd-service-id="heukwol"') && tag.includes('href="/heukwol/"')), shell + ': 흑월 상담의 실제 진입점이 필요합니다');
+  const letters = [...source.matchAll(/<article\b([^>]*\bdata-signature-letter-slide\b[^>]*)>([\s\S]*?)<\/article>/g)];
+  // 번역 셸은 번역 화면이 있는 상품만 자기 언어 주소로 보낸다. 그 셸의 언어 접두사 하나만 떼고 비교한다.
+  const locale = (shell.match(/^public\/(en|ja|zh)\//) || [])[1];
+  const hrefOf = tag => locale ? attrOf(tag, 'href').replace(new RegExp(`^/${locale}(?=/)`), '') : attrOf(tag, 'href');
+  const letterLinks = letters.flatMap(([, open, body]) => [...body.matchAll(/<a\b[^>]*>/g)].map(([tag]) => [attrOf(open, 'data-cd-service'), hrefOf(tag)]));
+  const sectionHtml = [...cards, ...letters.map(([slide]) => slide)].join('\n');
+  const homeCards = entries(cards.map(tag => [attrOf(tag, 'data-cd-service-id'), hrefOf(tag)]));
+  assert(homeCards === entries(Object.entries(HOME_CARDS)), shell + ': 대표 상담 카드 4장의 id·주소가 다릅니다\n' + homeCards);
+  assert(entries(letterLinks) === entries(Object.entries(HOME_LETTERS)), shell + ': 상담 편지 7장의 id·주소가 다릅니다\n' + entries(letterLinks));
+  assert(!source.includes('cd-picker-main'), shell + ': 없앤 팝업의 비교 카드가 다시 들어왔습니다');
+  assert([...source.matchAll(/<a class="cdh-choice-card__cta[^>]*>/g)].some(([tag]) => hrefOf(tag) === '/yeongnyangi/'), shell + ': 홈에서 영냥이로 가는 링크가 필요합니다');
   // 2026-10-17 "직관성": 대표 상담 아래 초융합 추천 블록은 홈에서 뺐다(초융합은 전체 운세 시트에서 들어간다).
   // 홈에 다시 붙어 대표 상담 카드와 겹쳐 보이지 않도록 0장으로 고정한다.
   assert(!source.includes('class="cd-sig-card cd-sig-card--fusion"'), shell + ': 초융합 추천 카드는 홈에 다시 두지 않는다');

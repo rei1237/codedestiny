@@ -564,7 +564,7 @@ var q=out.toString();l.replace('/saju/free/'+(q?'?'+q:''));}catch(e){}})();</scr
   document.head.appendChild(preload);
 })();
 </script>
-<!-- 옛 찾기 화면 주소(#services/…, #homeFinder, ?action=cdOpenAllFortunes, ?q=)는 화면을 그리기 전에 둘러보기로 옮긴다.
+<!-- 옛 찾기 화면 주소(#services/…, #homeFinder, #homeConcerns, #cdConcernPick, ?action=cdOpenAllFortunes, ?q=)는 화면을 그리기 전에 둘러보기로 옮긴다.
      모르는 쿼리(결제·로그인 복귀 등)가 하나라도 있으면 옮기지 않는다. 서버 이동이 없는 앱에서도 같은 결과가 나온다. -->
 <style>html.cd-explore-leaving body{visibility:hidden}</style>
 <script data-marker="cd-explore-redirect-v20261228">(function(){try{
@@ -579,7 +579,7 @@ window.__cdExploreTarget=function(hash,search,path){
   });
   if(!safe)return null;
   var q=(from.get('q')||'').trim();
-  var finder=h==='services'||h.indexOf('services/')===0||h==='cdServiceIndex'||h==='cdFinder'||h==='homeFinder';
+  var finder=h==='services'||h.indexOf('services/')===0||h==='cdServiceIndex'||h==='cdFinder'||h==='homeFinder'||h==='homeConcerns'||h==='cdConcernPick';
   if(!finder&&from.get('action')!=='cdOpenAllFortunes'&&!(q&&!h))return null;
   var pick=h.indexOf('services/')===0&&Object.prototype.hasOwnProperty.call(TOPIC,h.slice(9))?TOPIC[h.slice(9)]:null;
   if(pick)to.set(pick[0],pick[1]);
@@ -1040,7 +1040,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
 <meta property="og:url" content="https://code-destiny.com/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-59cdc1461fe0">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-0033eb9100ef">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
@@ -1049,7 +1049,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="대통령 운세를 미리 짚은 명리학자가 만든 운세 | 꿀꿀 운세">
 <meta name="twitter:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-59cdc1461fe0">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-0033eb9100ef">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
 <script type="application/ld+json">
 {
@@ -1171,7 +1171,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-59cdc1461fe0",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-0033eb9100ef",
       "width": 1200,
       "height": 630
     },
@@ -5170,17 +5170,17 @@ html.cd-mobile-runtime body.neo-mode #destinyCardForm .dp-kakao-referral-url{bac
 
 <link rel="stylesheet" href="/styles/ggulggul-kit.css?v=build-a4b86a707407">
 <link rel="stylesheet" href="/styles/home-funnel.css">
-<link rel="stylesheet" href="/styles/yehwa-home.css?v=build-dd057ae68c4b">
+<link rel="stylesheet" href="/styles/yehwa-home.css?v=build-bfb96adaf37c">
 <link rel="stylesheet" href="/styles/question-shelf.css?v=build-dd5a373e93af">
 <link rel="stylesheet" href="/styles/home-featured-actions.css?v=build-cf6c4213ea5e">
-<link rel="stylesheet" href="/styles/home-finder.css?v=build-e2a7a4028431">
+<link rel="stylesheet" href="/styles/home-finder.css?v=build-cea6617f6c09">
 <link rel="stylesheet" href="/styles/first-visit-guide.css?v=build-6a507f2c285e">
 <link rel="stylesheet" href="/styles/consultation-method-guide.css?v=build-a66680aaea10" media="print" onload="this.onload=null;this.media='all'">
 <noscript><link rel="stylesheet" href="/styles/consultation-method-guide.css?v=build-a66680aaea10"></noscript>
 <link rel="stylesheet" href="/styles/home-mv.css?v=build-b95099ac53e0" media="print" onload="this.onload=null;this.media='all'">
 <noscript><link rel="stylesheet" href="/styles/home-mv.css?v=build-b95099ac53e0"></noscript>
-<link rel="stylesheet" href="/styles/home-consultation-picker.css?v=build-d219215c7e95">
-<link rel="stylesheet" href="/styles/concern-first-home.css?v=build-228ed31af97f">
+<link rel="stylesheet" href="/styles/home-consultation-picker.css?v=build-7d268616ddf1">
+<link rel="stylesheet" href="/styles/concern-first-home.css?v=build-4df1d935d757">
 <link rel="stylesheet" href="/styles/my-garden.css?v=build-c3a9278625dc">
 <link rel="stylesheet" href="/styles/profile-characters.css?v=build-08a095b7ae62" data-profile-characters>
 <link rel="stylesheet" href="/styles/press-coverage.css?v=build-1bfb6c238ada" media="print" onload="this.onload=null;this.media='all'">
@@ -5551,7 +5551,7 @@ html.cd-mobile-runtime body.neo-mode #destinyCardForm .dp-kakao-referral-url{bac
     flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 8px;
     min-height: 40px; padding: 0 14px; border-radius: 999px;
     background: var(--cd-surface, rgba(255, 255, 255, .96)); border: 1px solid var(--cd-border, rgba(216, 63, 120, .16));
-    color: var(--cd-text-muted, #70445c); font: inherit; cursor: pointer; text-align: left;
+    color: var(--cd-text-muted, #70445c); font: inherit; cursor: pointer; text-align: left; text-decoration: none;
     transition: border-color var(--cd-dur-fast, 120ms) ease, box-shadow var(--cd-dur-fast, 120ms) ease;
   }
   #cdMobileHeader .cd-mobile-header__search:focus-visible { outline: 2px solid var(--cd-focus-ring, #b31955); outline-offset: 2px; }
@@ -8914,10 +8914,10 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
       <a class="cd-mobile-header__brand" href="#inputPage" data-cd-mobile-scroll="cdMobileHeader" aria-label="CODE DESTINY 홈" data-cd-trans-attr="aria-label:shell.cdMobileHeader.CODEDESTINY.ariaLabel">
         <span class="cd-mobile-header__mono" aria-hidden="true">CD</span>
       </a>
-      <button type="button" class="cd-mobile-header__search" data-cd-service-index-jump="1" aria-label="전체 서비스 검색" data-cd-trans-attr="aria-label:home.svcIndex.searchAria">
+      <a class="cd-mobile-header__search" href="/ggulggul/services/?focus=search" aria-label="전체 서비스 검색" data-cd-trans-attr="aria-label:home.svcIndex.searchAria">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
         <span class="cd-mobile-header__search-ph" data-cd-trans="shell.cdMobileHeader.cdMobileHeaderSearch.kuedl">검색</span>
-      </button>
+      </a>
       <div class="cd-mobile-header__actions">
         <div class="theme-switch-wrapper theme-switch-wrapper--appbar theme-switch-wrapper--garden">
           <span id="themeToggleLabel" class="theme-toggle-label" aria-live="polite" data-cd-trans="home.themeToggle.pigMode">라이트 모드</span>
@@ -9040,215 +9040,6 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
       </div>
     </div>
   </dialog>
-  <dialog class="cd-sheet cd-sheet--all" id="cdAllFortunes" data-cd-sheet aria-labelledby="cdAllFortunesTitle">
-    <div class="cd-sheet__panel">
-      <div class="cd-sheet__head">
-        <h2 id="cdAllFortunesTitle" data-cd-trans="home.gardenCopy.allTitle" data-cd-copy="garden.home.gardenCopy.allTitle">모든 운세</h2>
-        <button type="button" class="cd-sheet__close" data-cd-sheet-close aria-label="닫기" data-cd-trans-attr="aria-label:home.gardenCopy.sheetClose"><span aria-hidden="true">×</span></button>
-      </div>
-      <div class="cd-sheet__body">
-        <!-- 모든 운세 검색 블록: 모바일에서는 home-service-finder.js 가 '모든 운세' 개요 패널 맨 위로 옮긴다. -->
-        <div class="cd-af gk-af" id="cdAllFortunesRoot">
-          <div class="cd-af__search" id="homeFinder" role="search">
-            <input type="search" id="cdAllFortunesSearch" class="cd-af__input" placeholder="이직, 재회, 궁합처럼 찾아보세요" autocomplete="off" aria-label="모든 운세 검색" data-cd-trans-attr="aria-label:home.gardenCopy.allSearchLabel,placeholder:home.gardenCopy.allSearchPlaceholder">
-            <button type="button" class="cd-af__clear" data-cd-search-clear aria-label="검색어 지우기" data-cd-trans-attr="aria-label:home.gardenCopy.allClear" hidden><span aria-hidden="true">×</span></button>
-          </div>
-          <!-- 2026-12-11 카탈로그(설계 C): 전체 + 홈 카테고리 7개. 판정은 #cdHomeCategoryMap(home-categories.mjs). 칩을 바꾸면 #services/<id> 를 history 에 쌓는다. -->
-          <nav class="gk-af__cats" aria-labelledby="cdAllFortunesPurposeTitle"><h3 class="cdh-sr-only" id="cdAllFortunesPurposeTitle" data-cd-trans="home.gk.catsTitle" data-cd-copy="garden.home.gk.catsTitle">카테고리로 찾기</h3><div class="gk-chips gk-af__chips" role="group" aria-labelledby="cdAllFortunesPurposeTitle"><button type="button" class="gk-chip" data-category="all" aria-pressed="true" data-cd-trans="common.all">전체</button><button type="button" class="gk-chip" data-category="today" aria-pressed="false" data-cd-trans="home.gk.cat.today" data-cd-copy="garden.home.gk.cat.today">오늘의 운세</button><button type="button" class="gk-chip" data-category="love" aria-pressed="false" data-cd-trans="home.gk.cat.love" data-cd-copy="garden.home.gk.cat.love">연애·궁합</button><button type="button" class="gk-chip" data-category="work" aria-pressed="false" data-cd-trans="home.gk.cat.work" data-cd-copy="garden.home.gk.cat.work">재물·일</button><button type="button" class="gk-chip" data-category="flow" aria-pressed="false" data-cd-trans="home.gk.cat.flow" data-cd-copy="garden.home.gk.cat.flow">인생 흐름</button><button type="button" class="gk-chip" data-category="self" aria-pressed="false" data-cd-trans="home.gk.cat.self" data-cd-copy="garden.home.gk.cat.self">나·마음</button><button type="button" class="gk-chip" data-category="ask" aria-pressed="false" data-cd-trans="home.gk.cat.ask" data-cd-copy="garden.home.gk.cat.ask">질문·타로·신탁</button><button type="button" class="gk-chip" data-category="family" aria-pressed="false" data-cd-trans="home.gk.cat.family" data-cd-copy="garden.home.gk.cat.family">가족·생활</button></div></nav>
-          <div class="gk-af__bar">
-          <details class="cd-af__filters" data-cd-filter-panel>
-            <summary class="cd-af__filters-toggle"><span data-cd-trans="home.gardenCopy.allFilterMore">방식·가격으로 좁히기</span> <b class="cd-af__filters-count" data-cd-filter-count hidden></b></summary>
-            <div class="cd-af__filters-body">
-              <div class="cd-af__group">
-                <span class="cd-af__label" id="cdAllFortunesMethodTitle" data-cd-trans="shell.fortuneGatewayFilters.fortuneGatewayFilterRow.kx2ok">방식</span>
-                <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesMethodTitle">
-                  <button type="button" class="cd-af__fchip" data-method="saju" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kxvio" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kxvio">사주</button>
-                  <button type="button" class="cd-af__fchip" data-method="tarot" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k10ios" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k10ios">타로</button>
-                  <button type="button" class="cd-af__fchip" data-method="ziwei" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kpyjtww" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.kpyjtww">자미두수</button>
-                  <button type="button" class="cd-af__fchip" data-method="sukuyo" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ktecid" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ktecid">숙요점</button>
-                  <button type="button" class="cd-af__fchip" data-method="astrology" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ku8un3" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ku8un3">점성술</button>
-                  <button type="button" class="cd-af__fchip" data-method="vedic" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ksi53g" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.ksi53g">베다점</button>
-                  <button type="button" class="cd-af__fchip" data-method="ai" aria-pressed="false" data-cd-trans="shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k11zo0b" data-cd-copy="garden.shell.fortuneGatewayFilterRow.fortuneGatewayFilterChips.k11zo0b">AI 상담</button>
-                  <button type="button" class="cd-af__fchip" data-method="etc" aria-pressed="false" data-cd-trans="home.gardenCopy.allMethodEtc" data-cd-copy="garden.home.gardenCopy.allMethodEtc">기타</button>
-                </div>
-              </div>
-              <div class="cd-af__group">
-                <span class="cd-af__label" id="cdAllFortunesPriceTitle" data-cd-trans="home.gardenCopy.allPrice">가격</span>
-                <div class="cd-af__chips" role="group" aria-labelledby="cdAllFortunesPriceTitle">
-                  <button type="button" class="cd-af__fchip" data-price="free" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceFree">무료</span></button>
-                  <button type="button" class="cd-af__fchip" data-price="low" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceLow">가벼운</span></button>
-                  <button type="button" class="cd-af__fchip" data-price="mid" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceMid">보통</span></button>
-                  <button type="button" class="cd-af__fchip" data-price="high" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceHigh">든든한</span></button>
-                  <button type="button" class="cd-af__fchip" data-price="premium" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPricePremium">프리미엄</span></button>
-                  <button type="button" class="cd-af__fchip" data-price="vvip" aria-pressed="false"><span data-cd-trans="home.gardenCopy.allPriceVvip">최고가·이용권</span></button>
-                </div>
-              </div>
-            </div>
-          </details>
-            <label class="cd-af__sort"><span data-cd-trans="home.gardenCopy.allSort" data-cd-copy="garden.home.gardenCopy.allSort">정렬</span>
-              <select data-cd-sort>
-                <option value="recommended" data-cd-trans="home.gardenCopy.allSortRecommended">추천순</option>
-                <option value="priceAsc" data-cd-trans="home.gardenCopy.allSortPriceAsc">낮은 가격순</option>
-                <option value="priceDesc" data-cd-trans="home.gardenCopy.allSortPriceDesc">높은 가격순</option>
-              </select>
-            </label>
-          </div>
-          <div class="cd-af__status">
-            <p class="cd-af__summary" id="cdAllFortunesSummary" aria-live="polite"></p>
-            <button type="button" class="cd-af__reset" data-cd-finder-reset data-cd-trans="home.gardenCopy.allReset" hidden data-cd-copy="garden.home.gardenCopy.allReset">조건 초기화</button>
-          </div>
-          <details class="cd-af__explore" data-cd-explore aria-labelledby="cdAllFortunesExploreTitle">
-            <summary id="cdAllFortunesExploreTitle" data-cd-trans="home.worldSearch.heading">마음이 닿는 공간으로</summary>
-            <div class="cd-af__explore-heading">
-              <p data-cd-trans="home.worldSearch.hint">장소를 골라, 나에게 필요한 운세를 만나보세요.</p>
-            </div>
-            <div class="cd-af__regions" data-cd-regions role="group" aria-labelledby="cdAllFortunesExploreTitle"></div>
-            <div class="cd-af__region-intro" data-cd-region-intro hidden></div>
-          </details>
-          <div class="cd-af__results gk-af__results" id="cdAllFortunesResults" aria-live="polite" aria-busy="true"><div class="gk-grid gk-af__grid" aria-hidden="true" data-cd-af-skeleton><div class="gk-card gk-card--skeleton"><span class="gk-skeleton gk-skeleton--media"></span><span class="gk-card__body"><span class="gk-skeleton gk-skeleton--title"></span><span class="gk-skeleton gk-skeleton--text"></span><span class="gk-skeleton gk-skeleton--text gk-skeleton--short"></span></span></div><div class="gk-card gk-card--skeleton"><span class="gk-skeleton gk-skeleton--media"></span><span class="gk-card__body"><span class="gk-skeleton gk-skeleton--title"></span><span class="gk-skeleton gk-skeleton--text"></span><span class="gk-skeleton gk-skeleton--text gk-skeleton--short"></span></span></div><div class="gk-card gk-card--skeleton"><span class="gk-skeleton gk-skeleton--media"></span><span class="gk-card__body"><span class="gk-skeleton gk-skeleton--title"></span><span class="gk-skeleton gk-skeleton--text"></span><span class="gk-skeleton gk-skeleton--text gk-skeleton--short"></span></span></div><div class="gk-card gk-card--skeleton"><span class="gk-skeleton gk-skeleton--media"></span><span class="gk-card__body"><span class="gk-skeleton gk-skeleton--title"></span><span class="gk-skeleton gk-skeleton--text"></span><span class="gk-skeleton gk-skeleton--text gk-skeleton--short"></span></span></div></div></div>
-              <details class="yh-more-consults yh-home cd-choice cd-choice--unified gk-af-concerns"><summary><span data-cd-trans="home.shelf.moreByTopic" data-cd-copy="garden.home.shelf.moreByTopic">고민별 상담 더 살펴보기</span><span class="yh-more-chevron" aria-hidden="true">⌄</span></summary>
-    <div id="homeConcerns" data-yh-target="0"><div id="cdConcernPick"><span id="yhConcernTitle" class="sr-only" data-cd-trans="home.shelf.byTopic" data-cd-copy="garden.home.shelf.byTopic">고민으로 찾기</span><span id="cdhQuestionSlot"></span><span id="cdhOtherFortunesTitle"></span><div class="cd-picker-tabs" role="group" aria-labelledby="yhConcernTitle"><button type="button" data-yh-concern="today" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.today" data-cd-copy="garden.home.gk.cat.today">오늘의 운세</button><button type="button" data-yh-concern="love" aria-pressed="true" aria-controls="yhResults" data-cd-trans="home.gk.cat.love" data-cd-copy="garden.home.gk.cat.love">연애·궁합</button><button type="button" data-yh-concern="work" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.work" data-cd-copy="garden.home.gk.cat.work">재물·일</button><button type="button" data-yh-concern="flow" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.flow" data-cd-copy="garden.home.gk.cat.flow">인생 흐름</button><button type="button" data-yh-concern="self" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.self" data-cd-copy="garden.home.gk.cat.self">나·마음</button><button type="button" data-yh-concern="ask" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.ask" data-cd-copy="garden.home.gk.cat.ask">질문·타로·신탁</button><button type="button" data-yh-concern="family" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.gk.cat.family" data-cd-copy="garden.home.gk.cat.family">가족·생활</button><button type="button" data-yh-concern="all" aria-pressed="false" aria-controls="yhResults" data-cd-trans="home.typographyPicker.allConsultations" data-cd-copy="garden.home.typographyPicker.allConsultations">전체 상담</button></div>
-    <div class="cd-picker-topics" data-picker-topics role="group" aria-label="구체적인 고민" data-cd-trans-attr="aria-label:home.typographyPicker.specific"><button type="button" data-picker-topic="all" data-cd-trans="home.typographyPicker.all" aria-pressed="true" aria-controls="yhResults" data-cd-copy="garden.home.typographyPicker.all">모두</button><span id="cdConcernPanelLove" data-picker-fragment="love" data-picker-fragment-group="love" aria-hidden="true"></span><button type="button" data-picker-topic="love" data-cd-trans="home.concernPick.love" data-picker-topic-group="love" aria-pressed="false" aria-controls="yhResults" data-cd-copy="garden.home.concernPick.love">사랑</button><span id="cdConcernPanelReunion" data-picker-fragment="reunion" data-picker-fragment-group="love" aria-hidden="true"></span><button type="button" data-picker-topic="reunion" data-cd-trans="home.concernPick.reunion" data-picker-topic-group="love" aria-pressed="false" aria-controls="yhResults" data-cd-copy="garden.home.concernPick.reunion">재회</button><span id="cdConcernPanelMarriage" data-picker-fragment="marriage" data-picker-fragment-group="love" aria-hidden="true"></span><button type="button" data-picker-topic="marriage" data-cd-trans="home.concernPick.marriage" data-picker-topic-group="love" aria-pressed="false" aria-controls="yhResults" data-cd-copy="garden.home.concernPick.marriage">결혼</button><span id="cdConcernPanelMoney" data-picker-fragment="money" data-picker-fragment-group="work" aria-hidden="true"></span><button type="button" data-picker-topic="money" data-cd-trans="home.concernPick.money" data-picker-topic-group="work" aria-pressed="false" aria-controls="yhResults" hidden data-cd-copy="garden.home.concernPick.money">돈</button><span id="cdConcernPanelCareer" data-picker-fragment="career" data-picker-fragment-group="work" aria-hidden="true"></span><button type="button" data-picker-topic="career" data-cd-trans="home.concernPick.career" data-picker-topic-group="work" aria-pressed="false" aria-controls="yhResults" hidden data-cd-copy="garden.home.concernPick.career">일</button><span id="cdConcernPanelFuture" data-picker-fragment="future" data-picker-fragment-group="flow" aria-hidden="true"></span><button type="button" data-picker-topic="future" data-cd-trans="home.concernPick.future" data-picker-topic-group="flow" aria-pressed="false" aria-controls="yhResults" hidden data-cd-copy="garden.home.concernPick.future">미래</button><span id="cdConcernPanelSelf" data-picker-fragment="self" data-picker-fragment-group="self" aria-hidden="true"></span><button type="button" data-picker-topic="self" data-cd-trans="home.concernPick.self" data-picker-topic-group="self" aria-pressed="false" aria-controls="yhResults" hidden data-cd-copy="garden.home.concernPick.self">나 자신</button><span id="cdConcernPanelPeople" data-picker-fragment="people" data-picker-fragment-group="love" aria-hidden="true"></span><button type="button" data-picker-topic="people" data-cd-trans="home.concernPick.people" data-picker-topic-group="love" aria-pressed="false" aria-controls="yhResults" data-cd-copy="garden.home.concernPick.people">인간관계</button></div>
-    <section id="yhResults" aria-labelledby="yhResultTitle" data-yh-target="1"><div class="cd-picker-heading"><h3 id="yhResultTitle" data-cd-trans="home.typographyPicker.compare" data-cd-copy="garden.home.typographyPicker.compare">상담 비교하기</h3><span data-yh-selection role="status" data-cd-trans="home.yehwa.love" data-cd-copy="garden.home.yehwa.love">연애·관계</span></div><div class="cd-picker-grid" id="cdSigGrid" data-home-stagger="signature"><article class="cd-picker-card" data-picker-card data-picker-groups="love flow self ask" data-picker-topics="people">
-      <a class="cd-picker-main" href="/fortune-chat/?character=yeoni" data-picker-service-id="fortune-chat" data-cd-signature-id="fortune-chat" data-cd-price-key="fortune-chat-consultation">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/fortune-chat-yeoni.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.choice.yeoniTitle">연이와 대화하기</h3><p data-cd-trans="home.choice.yeoniDesc">말로 풀어놓고 싶은 고민을 연이와 차근차근 살펴봐요.</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="fortune-chat-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span><span class="cd-picker-action"><span>연이와 상담하기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/fortune-chat/" data-cd-question="peopleDistance" data-cd-price-key="fortune-chat-consultation"><span data-cd-trans="home.concernPick.q.peopleDistance.t" data-cd-copy="garden.home.concernPick.q.peopleDistance.t">이 관계, 거리를 둬야 할까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love work flow self family" data-picker-topics="">
-      <a class="cd-picker-main" href="/yeongnyangi/" data-picker-service-id="yeongnyangi-question" data-cd-signature-id="yeongnyangi-question" data-cd-portal-placement="home_hero" data-cd-price-key="fortune-chat-question-mackerel">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/yeongnyangi-question-v2-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.guideCopy.tabCat" data-cd-copy="garden.home.guideCopy.tabCat">영냥이 고민 상담</h3><p data-cd-trans="home.guideCopy.signatureCatDesc" data-cd-copy="garden.home.guideCopy.signatureCatDesc">연애·일·돈 고민을 남기면, 질문에 맞춘 AI 운세 해석과 행동 조언을 받아요.</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="fortune-chat-question-mackerel" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;10,000&quot;}">10,000원부터</span><span class="cd-picker-action"><span>영냥이에게 물어보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work flow" data-picker-topics="" hidden>
-      <a class="cd-picker-main" href="/neo-operation-room/" data-picker-service-id="neo-operation-room" data-cd-service-id="neo-operation-room" data-cd-price-key="neo-operation-room-consultation" data-feature-key="neo-operation-room-consultation"  data-pvw-paid="true" data-cd-popup-copy="고민을 정리하고 지금 실행할 작전을 현실적으로 세워보세요.">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/neo-operation-room-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.guideCopy.neoRoomTitle" data-cd-copy="garden.home.guideCopy.neoRoomTitle">네오의 팩폭 전략실</h3><p data-cd-trans="home.webtoonCopy.neo.lead" data-cd-copy="garden.home.webtoonCopy.neo.lead">결심은 했는데, 왜 같은 자리일까.</p><p class="cd-picker-format" data-cd-trans="home.webtoonCopy.neo.benefits" data-cd-copy="garden.home.webtoonCopy.neo.benefits">상황을 바꾸는 조건 · 지금 실행할 행동 · 작전 뒤에 점검할 기준</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="neo-operation-room-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><span class="cd-picker-action"><span data-cd-trans="home.guideCopy.neoRoomStart" data-cd-copy="garden.home.guideCopy.neoRoomStart">전략실 입장하기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><a class="cd-picker-story" href="/consultations/neo/#story"><span data-cd-trans="home.webtoonCopy.read" data-cd-copy="garden.home.webtoonCopy.read">웹툰으로 알아보기</span><span aria-hidden="true">→</span></a>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love flow self" data-picker-topics="reunion">
-      <a class="cd-picker-main" href="/fortune-tea-house/" data-picker-service-id="fortune-tea-house" data-cd-service-id="fortune-tea-house" data-cd-price-key="fortune-tea-house-tarot-consultation" data-feature-key="fortune-tea-house-tarot-consultation"  data-pvw-paid="true" data-cd-popup-copy="재회부터 사업까지, 마음에 걸린 선택을 연이와 차분히 풀어보세요.">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/fortune-tea-house-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.webtoonCopy.yeoniTea" data-cd-copy="garden.home.webtoonCopy.yeoniTea">연이의 운명 찻집</h3><p data-cd-trans="home.webtoonCopy.tea.lead" data-cd-copy="garden.home.webtoonCopy.tea.lead">마음을 어디부터 꺼내야 할지 모르는 밤.</p><p class="cd-picker-format" data-cd-trans="home.webtoonCopy.tea.benefits" data-cd-copy="garden.home.webtoonCopy.tea.benefits">마음에 걸린 고민 정리 · 고민에 맞는 상담 선택 · 내가 바꿀 수 있는 행동</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="fortune-tea-house-tarot-consultation" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.guideCopy.teaStart" data-cd-copy="garden.home.guideCopy.teaStart">운명 찻집 들어가기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><a class="cd-picker-story" href="/consultations/tea/#story"><span data-cd-trans="home.webtoonCopy.read" data-cd-copy="garden.home.webtoonCopy.read">웹툰으로 알아보기</span><span aria-hidden="true">→</span></a><ul class="cd-picker-questions"><li><a href="/fortune-tea-house/" data-cd-question="reunionClosure" data-cd-price-key="fortune-tea-house-tarot-consultation" data-price-from="true"><span data-cd-trans="home.concernPick.q.reunionClosure.t" data-cd-copy="garden.home.concernPick.q.reunionClosure.t">이 마음, 어떻게 정리하면 좋을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="love" hidden>
-      <a class="cd-picker-main" href="/master-love-codex/" data-picker-service-id="master-love-codex" data-cd-service-id="master-love-codex" data-cd-price-key="master-love-codex" data-feature-key="master-love-codex"  data-pvw-paid="true" data-cd-popup-copy="비슷한 연애 고민이 반복되는 이유를 나의 인연 패턴부터 읽어보세요.">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/master-love-codex-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.guideCopy.codexTitle" data-cd-copy="garden.home.guideCopy.codexTitle">마스터 인연의 서</h3><p data-cd-trans="home.webtoonCopy.codex.lead" data-cd-copy="garden.home.webtoonCopy.codex.lead">다른 인연인데, 왜 같은 장면이 반복될까.</p><p class="cd-picker-format" data-cd-trans="home.webtoonCopy.codex.benefits" data-cd-copy="garden.home.webtoonCopy.codex.benefits">인연의 반복 패턴 · 끌림과 부담의 이유 · 개인판·궁합판의 관계 해석</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="master-love-codex" data-cd-play-kind="from" data-price-from="true">30,000원~</span><span class="cd-picker-action"><span data-cd-trans="home.guideCopy.codexStart" data-cd-copy="garden.home.guideCopy.codexStart">인연의 서 펼치기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><a class="cd-picker-story" href="/consultations/codex/#story"><span data-cd-trans="home.webtoonCopy.read" data-cd-copy="garden.home.webtoonCopy.read">웹툰으로 알아보기</span><span aria-hidden="true">→</span></a><ul class="cd-picker-questions"><li><a href="/master-love-codex/" data-cd-question="loveNext" data-cd-price-key="master-love-codex" data-price-from="true"><span data-cd-trans="home.concernPick.q.loveNext.t" data-cd-copy="garden.home.concernPick.q.loveNext.t">내 다음 연애는 언제 시작될까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="love" hidden>
-      <a class="cd-picker-main" href="/tarot/mindscan/" data-picker-service-id="tarot-mindscan" data-cd-price-key="tarot-mindscan">
-        <img src="/images/service-introductions/tarot-mindscan-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>말과 행동 사이 타로</h3><p>말은 이런데 속마음은 어떨지, 카드 5장으로 살펴봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="tarot-mindscan" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/tarot/mindscan/" data-cd-question="loveMind" data-cd-price-key="tarot-mindscan"><span data-cd-trans="home.concernPick.q.loveMind.t" data-cd-copy="garden.home.concernPick.q.loveMind.t">그 사람의 말과 행동, 왜 다를까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="love" hidden>
-      <a class="cd-picker-main" href="/tarot/love/" data-picker-service-id="tarot-love-relationship" data-cd-price-key="tarot-love-relationship">
-        <img src="/images/service-introductions/tarot-love-relationship-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>타로 · 우리는 무슨 사이?</h3><p>카드 6장으로 그 사람이 나를 어떻게 보는지, 뭐가 막는지 알려줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="tarot-love-relationship" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/tarot/love/" data-cd-question="loveStatus" data-cd-price-key="tarot-love-relationship"><span data-cd-trans="home.concernPick.q.loveStatus.t" data-cd-copy="garden.home.concernPick.q.loveStatus.t">우리는 지금 어떤 사이일까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="reunion" hidden>
-      <a class="cd-picker-main" href="/tarot/reunion/" data-picker-service-id="tarot-reunion" data-cd-price-free="true" data-cd-promo-key="tarot-reunion-reading">
-        <img src="/images/service-introductions/tarot-reunion-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>재회운 타로</h3><p>카드 5장으로 그 사람 마음과 다시 만날 조건을 살펴봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/tarot/reunion/" data-cd-question="reunionAgain" data-cd-price-free="true" data-cd-promo-key="tarot-reunion-reading"><span data-cd-trans="home.concernPick.q.reunionAgain.t" data-cd-copy="garden.home.concernPick.q.reunionAgain.t">우리, 다시 만날 수 있을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="reunion" hidden>
-      <a class="cd-picker-main" href="/yeongnyangi/?question=reconnect#questions" data-picker-service-id="reunionContact" data-cd-price-key="yeongnyangi-tarot-mackerel">
-        <img src="/images/home-questions/reunion-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>영냥이 · 타로</h3><p>다시 연락해도 될까, 기다려야 할까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="yeongnyangi-tarot-mackerel" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;10,000&quot;}">10,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/yeongnyangi/?question=reconnect#questions" data-cd-question="reunionContact" data-cd-price-key="yeongnyangi-tarot-mackerel" data-price-from="true"><span data-cd-trans="home.concernPick.q.reunionContact.t" data-cd-copy="garden.home.concernPick.q.reunionContact.t">다시 연락해도 될까, 기다려야 할까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love self" data-picker-topics="marriage self" hidden>
-      <a class="cd-picker-main" href="/yeongnyangi/?question=partner#questions" data-picker-service-id="marriagePartner" data-cd-price-key="yeongnyangi-saju-mackerel">
-        <img src="/images/home-questions/marriage-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>영냥이 · 사주</h3><p>나는 어떤 사람과 결혼하게 될까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="yeongnyangi-saju-mackerel" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;10,000&quot;}">10,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/yeongnyangi/?question=partner#questions" data-cd-question="marriagePartner" data-cd-price-key="yeongnyangi-saju-mackerel" data-price-from="true"><span data-cd-trans="home.concernPick.q.marriagePartner.t" data-cd-copy="garden.home.concernPick.q.marriagePartner.t">나는 어떤 사람과 결혼하게 될까?</span><span aria-hidden="true">→</span></a></li><li><a href="/yeongnyangi/readings/saju/" data-cd-question="selfRepeat" data-cd-price-key="yeongnyangi-saju-mackerel" data-price-from="true"><span data-cd-trans="home.concernPick.q.selfRepeat.t" data-cd-copy="garden.home.concernPick.q.selfRepeat.t">나는 왜 같은 선택을 반복할까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="marriage" hidden>
-      <a class="cd-picker-main" href="/nakshatra/muhurta/" data-picker-service-id="nakshatra-muhurta" data-cd-price-free="true" data-cd-promo-key="nakshatra-muhurta">
-        <img src="/images/service-introductions/nakshatra-muhurta-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>인도 점성술 · 택일 무후르타</h3><p>결혼·이사·계약 같은 큰일, 앞으로 60일 중 좋은 날을 골라줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/nakshatra/muhurta/" data-cd-question="marriageDate" data-cd-price-free="true" data-cd-promo-key="nakshatra-muhurta"><span data-cd-trans="home.concernPick.q.marriageDate.t" data-cd-copy="garden.home.concernPick.q.marriageDate.t">이 일, 언제 하면 좋을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work" data-picker-topics="money" hidden>
-      <a class="cd-picker-main" href="/yeongnyangi/?question=money#questions" data-picker-service-id="moneyWhen" data-cd-price-key="yeongnyangi-saju-salmon">
-        <img src="/assets/yeongnyangi/scenes/wealth-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>영냥이 · 사주</h3><p>내 돈은 언제부터 풀릴까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="yeongnyangi-saju-salmon" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;15,000&quot;}">15,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/yeongnyangi/?question=money#questions" data-cd-question="moneyWhen" data-cd-price-key="yeongnyangi-saju-salmon" data-price-from="true"><span data-cd-trans="home.concernPick.q.moneyWhen.t" data-cd-copy="garden.home.concernPick.q.moneyWhen.t">내 돈은 언제부터 풀릴까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work" data-picker-topics="money" hidden>
-      <a class="cd-picker-main" href="/ziwei/chart/" data-picker-service-id="moneyWay" data-cd-price-free="true">
-        <img src="/assets/yeongnyangi/scenes/wealth-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>자미두수 명반</h3><p>나에게 맞는 돈 버는 방식은 뭘까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/ziwei/chart/" data-cd-question="moneyWay" data-cd-price-free="true"><span data-cd-trans="home.concernPick.q.moneyWay.t" data-cd-copy="garden.home.concernPick.q.moneyWay.t">나에게 맞는 돈 버는 방식은 뭘까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work flow ask" data-picker-topics="money" hidden>
-      <a class="cd-picker-main" href="/tarot/year/" data-picker-service-id="tarot-year-fortune" data-cd-price-free="true" data-cd-promo-key="tarot-year-fortune">
-        <img src="/images/service-introductions/tarot-year-fortune-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>타로 · 십이지신 천운 타로</h3><p>카드 12장으로 올해 달마다 어떤 일이 생길지 살펴봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/tarot/year/" data-cd-question="moneyMonth" data-cd-price-free="true" data-cd-promo-key="tarot-year-fortune"><span data-cd-trans="home.concernPick.q.moneyMonth.t" data-cd-copy="garden.home.concernPick.q.moneyMonth.t">돈이 모이는 달을 미리 알 수 있을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work" data-picker-topics="career" hidden>
-      <a class="cd-picker-main" href="/tarot-ijik.html" data-picker-service-id="tarot-ijik" data-cd-price-free="true" data-cd-promo-key="tarot-ijik">
-        <img src="/images/service-introductions/tarot-ijik-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>타로 · 이직 운명의 카드</h3><p>카드 7장으로 회사에 남을지 옮길지, 언제 움직일지 봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/tarot-ijik.html" data-cd-question="careerMove" data-cd-price-free="true" data-cd-promo-key="tarot-ijik"><span data-cd-trans="home.concernPick.q.careerMove.t" data-cd-copy="garden.home.concernPick.q.careerMove.t">지금 이직해도 괜찮을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work" data-picker-topics="career" hidden>
-      <a class="cd-picker-main" href="/yeongnyangi/?question=career-astrology#questions" data-picker-service-id="careerFit" data-cd-price-key="yeongnyangi-astrology-salmon">
-        <img src="/assets/yeongnyangi/scenes/work-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>영냥이 · 점성술</h3><p>나에게 맞는 일은 따로 있을까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="yeongnyangi-astrology-salmon" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;15,000&quot;}">15,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/yeongnyangi/?question=career-astrology#questions" data-cd-question="careerFit" data-cd-price-key="yeongnyangi-astrology-salmon" data-price-from="true"><span data-cd-trans="home.concernPick.q.careerFit.t" data-cd-copy="garden.home.concernPick.q.careerFit.t">나에게 맞는 일은 따로 있을까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="work flow" data-picker-topics="career" hidden>
-      <a class="cd-picker-main" href="/destiny-compass/" data-picker-service-id="destiny-compass" data-cd-price-free="true" data-cd-promo-key="destiny-compass-life-voyage">
-        <img src="/images/service-introductions/destiny-compass-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>4체계 · 운명의 나침반</h3><p>고민을 적으면 어느 쪽으로 가면 좋을지 나침반처럼 알려줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/destiny-compass/" data-cd-question="careerTurn" data-cd-price-free="true" data-cd-promo-key="destiny-compass-life-voyage"><span data-cd-trans="home.concernPick.q.careerTurn.t" data-cd-copy="garden.home.concernPick.q.careerTurn.t">지금 방향을 바꿔도 될까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="self" data-picker-topics="self" hidden>
-      <a class="cd-picker-main" href="/saju/animal-destiny/" data-picker-service-id="animal-destiny" data-cd-price-free="true" data-cd-promo-key="animal-destiny-unlock">
-        <img src="/images/service-introductions/animal-destiny-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>사주 · 십이운성 동물점</h3><p>생일로 나를 닮은 동물 캐릭터를 찾고 친구와도 비교해 봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/saju/animal-destiny/" data-cd-question="selfStrength" data-cd-price-free="true" data-cd-promo-key="animal-destiny-unlock"><span data-cd-trans="home.concernPick.q.selfStrength.t" data-cd-copy="garden.home.concernPick.q.selfStrength.t">남들이 모르는 내 강점은 뭘까?</span><span aria-hidden="true">→</span></a><a href="/human-design/" data-cd-question="selfStrength" data-cd-question-alt data-cd-price-free><span data-cd-trans="home.concernPick.q.selfStrength.alt" data-cd-copy="garden.home.concernPick.q.selfStrength.alt">휴먼 디자인</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="self" data-picker-topics="self" hidden>
-      <a class="cd-picker-main" href="/?action=cdOneStepFreeSajuEntry" data-picker-service-id="selfGrain" data-cd-price-free="true">
-        <img src="/assets/yeongnyangi/scenes/self-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>사주팔자</h3><p>나는 어떤 결의 사람일까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/?action=cdOneStepFreeSajuEntry" data-cd-question="selfGrain" data-cd-price-free="true"><span data-cd-trans="home.concernPick.q.selfGrain.t" data-cd-copy="garden.home.concernPick.q.selfGrain.t">나는 어떤 결의 사람일까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="people" hidden>
-      <a class="cd-picker-main" href="/yeongnyangi/readings/sukuyo/" data-picker-service-id="peopleTired" data-cd-price-key="yeongnyangi-sukuyo-mackerel">
-        <img src="/images/home-questions/people-400.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>영냥이 · 숙요</h3><p>가까워질수록 왜 지칠까?</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="yeongnyangi-sukuyo-mackerel" data-cd-play-kind="from" data-price-from="true" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;10,000&quot;}">10,000원부터</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/yeongnyangi/readings/sukuyo/" data-cd-question="peopleTired" data-cd-price-key="yeongnyangi-sukuyo-mackerel" data-price-from="true"><span data-cd-trans="home.concernPick.q.peopleTired.t" data-cd-copy="garden.home.concernPick.q.peopleTired.t">가까워질수록 왜 지칠까?</span><span aria-hidden="true">→</span></a><a href="/index.html?action=openSukuyoModal" data-cd-question="peopleTired" data-cd-question-alt data-cd-price-free><span data-cd-trans="home.concernPick.q.peopleTired.alt" data-cd-copy="garden.home.concernPick.q.peopleTired.alt">숙요점</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="love" data-picker-topics="people" hidden>
-      <a class="cd-picker-main" href="/nakshatra/compat/" data-picker-service-id="nakshatra-compat" data-cd-price-free="true" data-cd-promo-key="nakshatra-compat">
-        <img src="/images/service-introductions/nakshatra-compat-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>인도 점성술·숙요 · 동서 통합 궁합</h3><p>두 사람 생일로 인도 별점과 일본 별점 궁합을 함께 봐요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/nakshatra/compat/" data-cd-question="peopleMatch" data-cd-price-free="true" data-cd-promo-key="nakshatra-compat"><span data-cd-trans="home.concernPick.q.peopleMatch.t" data-cd-copy="garden.home.concernPick.q.peopleMatch.t">그 사람과 나, 어떤 궁합일까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="today love self" data-picker-topics="" hidden>
-      <a class="cd-picker-main" href="/?action=cdHomeTarotEntry" data-picker-service-id="tarot" data-cd-price-free="true" data-action="cdHomeTarotEntry">
-        <img src="/images/service-introductions/tarot-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>타로</h3><p>고민 주제를 고르고 카드 3장을 뽑으면 지금과 다음 길을 알려줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료 시작</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="today self" data-picker-topics="" hidden>
-      <a class="cd-picker-main" href="/maya/" data-picker-service-id="maya" data-cd-price-free="true">
-        <img src="/images/service-introductions/maya-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>마야점</h3><p>날짜를 고르면 마야 달력 암호와 AI에게 물어볼 질문지를 만들어줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료 시작</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="today" data-picker-topics="" hidden>
-      <a class="cd-picker-main" href="/today/" data-picker-service-id="daily-fortune" data-cd-price-free="true" data-cd-promo-key="daily-fortune-reading">
-        <img src="/images/service-introductions/daily-fortune-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3>오늘의 운세</h3><p>생일만 넣으면 사주·별점·숫자로 오늘 하루를 알려줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price">무료</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a>
-    </article><article class="cd-picker-card" data-picker-card data-picker-groups="ask family" data-picker-topics="" hidden>
-      <a class="cd-picker-main" href="/naming-ai/" data-picker-service-id="naming-ai" data-cd-price-key="premium-naming-prompt" data-feature-key="premium-naming-prompt"  data-pvw-paid="true">
-        <img src="/images/service-introductions/naming-ai-320.webp" width="640" height="360" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.webtoonCopy.namingStudio" data-cd-copy="garden.home.webtoonCopy.namingStudio">전문가 작명소</h3><p>아기 이름이나 새 이름 후보를 사주에 맞춰 지어주고 뜻도 풀어줘요</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="premium-naming-prompt" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><a class="cd-picker-story" href="/consultations/legacy-naming/#story"><span data-cd-trans="home.webtoonCopy.read" data-cd-copy="garden.home.webtoonCopy.read">웹툰으로 알아보기</span><span aria-hidden="true">→</span></a>
-    </article></div><article class="cd-picker-card" data-picker-fusion-featured data-picker-groups="love work flow self" data-picker-topics="future">
-      <a class="cd-picker-main" href="/fusion-fortune/?from=home_signature" data-picker-service-id="fusion-fortune" data-cd-service-id="fusion-fortune" data-cd-price-key="fusion-fortune-consultation" data-feature-key="fusion-fortune-consultation"  data-pvw-paid="true" data-cd-popup-copy="다섯 마스터가 사주·자미두수·숙요·베다·점성술·타로를 교차해 읽어요.">
-        <span class="cd-yehwa-seal" aria-hidden="true"></span><img src="/images/service-introductions/fusion-fortune-masters-v3-320.webp" width="320" height="213" srcset="/images/service-introductions/fusion-fortune-masters-v3-320.webp 320w, /images/service-introductions/fusion-fortune-masters-v3-640.webp 640w, /images/service-introductions/fusion-fortune-masters-v3-960.webp 960w, /images/service-introductions/fusion-fortune-masters-v3.webp 1200w" sizes="auto, (max-width: 410px) calc(100vw - 90px), 320px" alt="" loading="lazy" decoding="async">
-        <div class="cd-picker-copy"><h3 data-cd-trans="home.webtoonCopy.fusionName" data-cd-copy="garden.home.webtoonCopy.fusionName">초융합 운세</h3><p data-cd-trans="home.guideCopy.fusionLead" data-cd-copy="garden.home.guideCopy.fusionLead">다섯 마스터가 여섯 체계로 교차해 읽는 한 권. 타고난 성향부터 시기·연애·결혼·재물까지 영역별로 짚어 드려요.</p><p class="cd-picker-format" data-cd-trans="home.webtoonCopy.fusion.benefits" data-cd-copy="garden.home.webtoonCopy.fusion.benefits">여섯 체계의 개별 해석 · 겹치는 흐름과 다른 관점 · 생활 영역별 실천 방향</p><div class="cd-picker-foot"><span class="cd-sig-card__price" data-cd-play-price data-cd-play-feature="fusion-fortune-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;50,000&quot;}">50,000원</span><span class="cd-picker-action"><span data-cd-trans="home.yehwa.view" data-cd-copy="garden.home.yehwa.view">상담 살펴보기</span> <span aria-hidden="true">→</span></span></div></div>
-      </a><ul class="cd-picker-questions"><li><a href="/fusion-fortune/?from=home_question" data-cd-question="futureCross" data-cd-price-key="fusion-fortune-consultation"><span data-cd-trans="home.concernPick.q.futureCross.t" data-cd-copy="garden.home.concernPick.q.futureCross.t">운세마다 말이 다를 때, 무엇을 따를까?</span><span aria-hidden="true">→</span></a></li></ul>
-    </article><button class="cd-picker-more" type="button" data-picker-more data-cd-trans="home.typographyPicker.more" aria-expanded="false" aria-controls="cdSigGrid" data-cd-copy="garden.home.typographyPicker.more">관련 상담 더 보기</button></section></div></div>
-    <div class="cd-picker-links"><a href="/consultation-samples/"><span data-cd-trans="home.guideCopy.signatureSamples" data-cd-copy="garden.home.guideCopy.signatureSamples">상담별 구성과 예시 보기</span><span aria-hidden="true">→</span></a><button type="button" class="yh-guide-open" data-yh-start><span data-cd-trans="home.yehwa.tour" data-cd-copy="garden.home.yehwa.tour">연이와 함께 둘러보기</span><span aria-hidden="true">→</span></button></div>
-    </details>
-          <link rel="stylesheet" href="/styles/popular-top5.css?v=build-4a25a99f313b"><section class="cd-pop5" data-cd-pop5-shell data-cd-no-trans data-cd-korean-only aria-label="운영진이 고른 상담"><div class="cd-pop5__head"><h2 class="cd-pop5__title">운영진이 고른 상담</h2><p class="cd-pop5__period">불러오는 중이에요</p></div><ol class="cd-pop5__list" aria-hidden="true"><li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li><li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li><li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li><li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li><li class="cd-pop5__item"><span class="cd-pop5__link cd-pop5__link--skel"><span class="cd-pop5__skel cd-pop5__skel--rank"></span><span class="cd-pop5__skel cd-pop5__skel--thumb"></span><span class="cd-pop5__skel cd-pop5__skel--name"></span></span></li></ol></section>
-          <a class="cd-af__signature" href="/ggulggul/#cdSignatureConsult" data-cd-af-signature><span data-cd-trans="home.gardenCopy.allSignatureLink" data-cd-copy="garden.home.gardenCopy.allSignatureLink">대표 상담 둘러보기</span><span aria-hidden="true">→</span></a>
-          <button type="button" class="cd-af__browse" data-cd-af-browse data-cd-trans="home.gardenCopy.allBrowse" data-cd-copy="garden.home.gardenCopy.allBrowse">카테고리로 둘러보기</button>
-        </div>
-      </div>
-    </div>
-  </dialog>
   <script type="application/json" id="cdHomeCategoryMap">{"categories":[{"id":"today","label":"오늘의 운세","legacyPurposes":["today"]},{"id":"love","label":"연애·궁합","legacyPurposes":["love","compatibility"]},{"id":"work","label":"재물·일","legacyPurposes":["money","career"]},{"id":"flow","label":"인생 흐름","legacyPurposes":["life"]},{"id":"self","label":"나·마음","legacyPurposes":["self"]},{"id":"ask","label":"질문·타로·신탁","legacyPurposes":["etc"]},{"id":"family","label":"가족·생활","legacyPurposes":["family"]}],"byService":{"daily-fortune":"today","today-hub":"today","omikuji":"today","royal-tea-oracle":"today","action:openHwatuModal":"today","stonehenge-runes":"today","href:/oracle/sikojen-povailu":"today","nakshatra-muhurta":"today","tarot-crystal-soul":"today","tarot-numerology":"today","href:/fortune-teller-fish.html":"today","action:openOlympusOracleModal":"today","love-secret-ai":"love","master-love-codex":"love","fortune-tea-house":"love","tarot-love-relationship":"love","tarot-mindscan":"love","tarot-reunion":"love","nakshatra-compat":"love","mbti-animal-compat":"love","feature:sukuyo-compatibility-ai":"love","saju-compatibility":"love","href:/saju/destiny-meeting-place":"love","action:openDestinyBias":"love","neo-operation-room":"work","tarot-ijik":"work","career-style":"work","saju":"flow","new-year-ai":"flow","life-book-ai":"flow","fusion-fortune":"flow","feature:life-fortune-ai-consultation":"flow","heukwol":"flow","karma-destiny-ai":"flow","ziwei":"flow","action:navigateToZiweiChart":"flow","action:gotoZiweiPremium":"flow","astrology":"flow","action:gotoAstrologyPremium":"flow","vedic":"flow","feature:vedic-ai-consultation":"flow","href:/vedic":"flow","sukuyo":"flow","nakshatra-ai":"flow","nakshatra":"flow","manse":"flow","destiny-compass":"flow","href:/destiny-island.html":"flow","saju-sibyl":"flow","nakshatra-vvip-codex":"flow","human-design":"self","saju-fpti":"self","psychotest":"self","physiognomy":"self","animal-destiny":"self","action:openPastLifeFaceApp":"self","palm-reading":"self","animal-totem":"self","saju-guardian":"self","action:openYeonStarHug":"self","famous-saju":"self","neville-meditation":"self","yoga-guru":"self","action:openCosmicSoulMeditation":"self","action:openTarotHealingModal":"self","action:openTarotSelfEsteemModal":"self","dream":"self","dream-psycho-analysis":"self","action:openDestinyFlowerStudio":"self","href:/blood-type-app.html":"self","tarot":"ask","fortune-chat":"ask","neo-consultation":"ask","tarot-year-fortune":"ask","tarot-celestial-harmony":"ask","href:/tarot/prompt-maker":"ask","href:/fortune/prompt-hub":"ask","juyuk-turtle":"ask","kemet-oracle":"ask","ifa-oracle":"ask","maya":"ask","geomancy-oracle":"ask","feng-shui":"family","naming-ai":"family","href:/pet-saju.html":"family"}}</script>
 
   <section class="yh-home" data-yh-home aria-labelledby="cdhTitle">
@@ -9269,7 +9060,6 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
         <span data-face hidden></span><span class="yh-reaction-art" aria-hidden="true" hidden></span></button></div><button type="button" class="yh-character-caption" data-yeoni-greet aria-label="연이에게 인사하기" data-cd-trans-attr="aria-label:home.shelf.greet"><span data-yeoni-speech aria-live="polite" data-cd-trans="home.shelf.greet" data-cd-copy="garden.home.shelf.greet">연이에게 인사하기</span></button></div></div>
     <nav class="gk-home-band gk-home-worries" id="homeExplore" aria-labelledby="gkHomeWorriesTitle"><header class="gk-section-head"><div class="gk-section-head__text"><h2 class="gk-section-head__title" id="gkHomeWorriesTitle" data-catalog-key="explore.worriesLabel">고민으로 찾기</h2></div></header><ul class="gk-home-worries__grid"><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=heart"><img src="/images/explore/worries/heart-168.webp" srcset="/images/explore/worries/heart-168.webp 168w, /images/explore/worries/heart-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.heart">그 사람 마음</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=reunion"><img src="/images/explore/worries/reunion-168.webp" srcset="/images/explore/worries/reunion-168.webp 168w, /images/explore/worries/reunion-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.reunion">재회</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=compat"><img src="/images/explore/worries/compat-168.webp" srcset="/images/explore/worries/compat-168.webp 168w, /images/explore/worries/compat-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.compat">궁합</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=money"><img src="/images/explore/worries/money-168.webp" srcset="/images/explore/worries/money-168.webp 168w, /images/explore/worries/money-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.money">돈</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=career"><img src="/images/explore/worries/career-168.webp" srcset="/images/explore/worries/career-168.webp 168w, /images/explore/worries/career-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.career">이직·직업</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=year"><img src="/images/explore/worries/year-168.webp" srcset="/images/explore/worries/year-168.webp 168w, /images/explore/worries/year-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.year">올해 운</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=self"><img src="/images/explore/worries/self-168.webp" srcset="/images/explore/worries/self-168.webp 168w, /images/explore/worries/self-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.self">나는 어떤 사람</span></a></li><li><a class="gk-home-worries__tile" href="/ggulggul/services/?worry=date"><img src="/images/explore/worries/date-168.webp" srcset="/images/explore/worries/date-168.webp 168w, /images/explore/worries/date-240.webp 240w" sizes="(min-width: 768px) 120px, (min-resolution: 2.5dppx) 56px, 82px" width="168" height="168" alt="" loading="lazy" decoding="async"><span class="gk-home-worries__label" data-catalog-key="explore.worry.date">좋은 날짜</span></a></li></ul><a class="gk-home-worries__all" href="/ggulggul/services/" data-cd-trans="home.gk.exploreAll" data-cd-copy="garden.home.gk.exploreAll">전체 둘러보기</a></nav>
     <section class="cd-qshelf gk-home-band" id="questionShelf" data-question-shelf="garden" data-qs-known="feng-shui money-bowl nine-charm reunion-reading marriage-secret crush-reading saju-tier noble-and-foe slump-reading" data-cd-no-trans aria-labelledby="questionShelfTitle-garden"><h2 class="cd-qshelf__title" id="questionShelfTitle-garden" data-catalog-key="concept.shelf.title">지금 가장 궁금한 건 뭐예요?</h2><div class="gk-chips cd-qshelf__filters" role="tablist" aria-label="고민으로 고르기" data-catalog-attr="aria-label:concept.shelf.filterLabel" data-qs-filters hidden><button type="button" class="gk-chip" role="tab" aria-selected="true" tabindex="0" data-qs-filter="all" data-catalog-key="concept.shelf.filterAll">전체</button><button type="button" class="gk-chip" role="tab" aria-selected="false" tabindex="-1" data-qs-filter="love" data-catalog-key="concept.shelf.filterLove">연애</button><button type="button" class="gk-chip" role="tab" aria-selected="false" tabindex="-1" data-qs-filter="marriage" data-catalog-key="concept.shelf.filterMarriage">결혼·관계</button><button type="button" class="gk-chip" role="tab" aria-selected="false" tabindex="-1" data-qs-filter="money" data-catalog-key="concept.shelf.filterMoney">돈</button><button type="button" class="gk-chip" role="tab" aria-selected="false" tabindex="-1" data-qs-filter="me" data-catalog-key="concept.shelf.filterMe">나</button></div><ul class="cd-qshelf__list" data-qs-list><li class="cd-qshelf__item" data-qs-id="love-now" data-qs-concern="love"><a class="cd-qshelf__card" href="/consultations/love-now/"><picture class="cd-qshelf__art"><img src="/images/home/explore-v2/love-pattern-640.webp" width="640" height="427" alt="" style="object-position:65% 50%" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="catalog.items.love-now.hook">우리 연애가 어디쯤 와 있는지</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.shelf.loveNow">연애운</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="love-secret-ai-consultation" data-catalog-won="30000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="new-year-2027" data-qs-concern="me"><a class="cd-qshelf__card" href="/consultations/new-year-2027/"><picture class="cd-qshelf__art"><img src="/images/home/explore-v2/new-year-2027-640.webp" width="640" height="427" alt="" style="object-position:72% 50%" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="catalog.items.new-year-2027.hook">열두 달 중 움직일 때와 쉴 때</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.shelf.newYear">2027 신년운세</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="new-year-ai-consultation" data-catalog-won="30000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="compatibility" data-qs-concern="marriage"><a class="cd-qshelf__card" href="/consultations/compatibility/"><picture class="cd-qshelf__art"><img src="/images/home/explore-v2/compatibility-640.webp" width="640" height="427" alt="" style="object-position:62% 50%" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="catalog.items.compatibility.hook">서로 끌리는 점과 부딪히는 점</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.shelf.compatibility">두 사람 궁합</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="saju-compat-light" data-catalog-won="3000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;3,000&quot;}">3,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needPartner">상대 생일 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="life-golden-map" data-qs-concern="me"><a class="cd-qshelf__card" href="/consultations/life-golden-map/"><picture class="cd-qshelf__art"><img src="/images/home/explore-v2/life-golden-map-640.webp" width="640" height="427" alt="" style="object-position:78% 50%" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="catalog.items.life-golden-map.hook">내 인생이 가장 빛나는 시기</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.shelf.goldenMap">인생 황금기 지도</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="life-book-ai-consultation" data-catalog-won="30000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li></ul><template data-qs-questions><li class="cd-qshelf__item" data-qs-id="feng-shui" data-qs-concern="me" data-qs-search-image="/images/posters/feng-shui-wide-720.webp"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/feng-shui-360.avif 360w, /images/posters/feng-shui-720.avif 720w, /images/posters/feng-shui-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/feng-shui-360.webp 360w, /images/posters/feng-shui-720.webp 720w, /images/posters/feng-shui-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/feng-shui-720.webp" width="720" height="900" alt="햇살이 드는 집에서 모형을 살펴보는 윤달과 네오" data-catalog-attr="alt:concept.fengShui.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.fengShui.question">내 사주엔 어떤 집이 편할까요?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.fengShui.name">풍수 인테리어</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-feng-shui" data-catalog-won="20000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;20,000&quot;}">20,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="money-bowl" data-qs-concern="money"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/money-bowl-360.avif 360w, /images/posters/money-bowl-720.avif 720w, /images/posters/money-bowl-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/money-bowl-360.webp 360w, /images/posters/money-bowl-720.webp 720w, /images/posters/money-bowl-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/money-bowl-720.webp" width="720" height="900" alt="노을 진 도시 앞에서 휴대폰을 들고 금화를 가리키며 웃는 여자" data-catalog-attr="alt:concept.moneyBowl.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.moneyBowl.question">내 돈그릇은 얼마나 크고 언제 차는가?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.moneyBowl.name">돈그릇</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-money-bowl" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needTime">태어난 시간 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="nine-charm" data-qs-concern="love"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/nine-charm-360.avif 360w, /images/posters/nine-charm-720.avif 720w, /images/posters/nine-charm-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/nine-charm-360.webp 360w, /images/posters/nine-charm-720.webp 720w, /images/posters/nine-charm-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/nine-charm-720.webp" width="720" height="900" alt="거리에서 윙크하는 여자와 그를 보며 감탄하는 세 사람" data-catalog-attr="alt:concept.nineCharm.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.nineCharm.question">내 사주에 숨은 매력 포인트는?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.nineCharm.name">홀림 사주</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-nine-charm" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="reunion-reading" data-qs-concern="love"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/reunion-reading-360.avif 360w, /images/posters/reunion-reading-720.avif 720w, /images/posters/reunion-reading-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/reunion-reading-360.webp 360w, /images/posters/reunion-reading-720.webp 720w, /images/posters/reunion-reading-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/reunion-reading-720.webp" width="720" height="900" alt="밤 카페에 혼자 앉아 웃던 사람을 떠올리는 남자" data-catalog-attr="alt:concept.reunionReading.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.reunionReading.question">그 사람, 다시 닿을 수 있을까?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.reunionReading.name">재회 판독</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-reunion-reading" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needPartner">상대 생일 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="marriage-secret" data-qs-concern="marriage"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/marriage-secret-360.avif 360w, /images/posters/marriage-secret-720.avif 720w, /images/posters/marriage-secret-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/marriage-secret-360.webp 360w, /images/posters/marriage-secret-720.webp 720w, /images/posters/marriage-secret-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/marriage-secret-720.webp" width="720" height="960" alt="꽃으로 꾸민 예식장에서 반지를 들고 마주 보는 신랑과 신부" data-catalog-attr="alt:concept.marriageSecret.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.marriageSecret.question">나는 언제, 어떤 사람과 결혼해야 잘 사는가?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.marriageSecret.name">결혼 비책</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-marriage-secret" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needTime">태어난 시간 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="crush-reading" data-qs-concern="love"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/crush-reading-360.avif 360w, /images/posters/crush-reading-720.avif 720w, /images/posters/crush-reading-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/crush-reading-360.webp 360w, /images/posters/crush-reading-720.webp 720w, /images/posters/crush-reading-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/crush-reading-720.webp" width="720" height="900" alt="벽 뒤에 숨어 지나가는 사람을 바라보는 볼 빨간 여자" data-catalog-attr="alt:concept.crushReading.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.crushReading.question">이 사람, 나한테 마음이 있을까?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.crushReading.name">썸 판독</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-crush-reading" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needPartner">상대 생일 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="saju-tier" data-qs-concern="me"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/saju-tier-360.avif 360w, /images/posters/saju-tier-720.avif 720w, /images/posters/saju-tier-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/saju-tier-360.webp 360w, /images/posters/saju-tier-720.webp 720w, /images/posters/saju-tier-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/saju-tier-720.webp" width="720" height="900" alt="별자리 계단 앞에서 빛나는 카드를 들고 놀라는 여자" data-catalog-attr="alt:concept.sajuTier.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.sajuTier.question">내 사주는 어디까지 올라갈 사주일까?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.sajuTier.name">사주 티어</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-saju-tier" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needBirth">생일만 있으면 돼요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="noble-and-foe" data-qs-concern="me"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/noble-and-foe-360.avif 360w, /images/posters/noble-and-foe-720.avif 720w, /images/posters/noble-and-foe-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/noble-and-foe-360.webp 360w, /images/posters/noble-and-foe-720.webp 720w, /images/posters/noble-and-foe-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/noble-and-foe-720.webp" width="720" height="900" alt="노을 진 강가 계단에서 여자에게 손을 내미는 남자" data-catalog-attr="alt:concept.nobleAndFoe.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.nobleAndFoe.question">누가 나를 돕고, 누가 나를 지치게 할까?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.nobleAndFoe.name">귀인과 악연</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-noble-and-foe" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needTime">태어난 시간 필요</span></span></a></li><li class="cd-qshelf__item" data-qs-id="slump-reading" data-qs-concern="marriage"><a class="cd-qshelf__card"><picture class="cd-qshelf__art"><source type="image/avif" srcset="/images/posters/slump-reading-360.avif 360w, /images/posters/slump-reading-720.avif 720w, /images/posters/slump-reading-1024.avif 1024w" sizes="(min-width: 900px) 270px, 46vw"><source type="image/webp" srcset="/images/posters/slump-reading-360.webp 360w, /images/posters/slump-reading-720.webp 720w, /images/posters/slump-reading-1024.webp 1024w" sizes="(min-width: 900px) 270px, 46vw"><img src="/images/posters/slump-reading-720.webp" width="720" height="900" alt="노을 진 강가 벤치에 떨어져 앉아 서로 외면하는 두 사람" data-catalog-attr="alt:concept.slumpReading.posterAlt" loading="lazy" decoding="async"></picture><span class="cd-qshelf__body"><span class="cd-qshelf__question" data-catalog-key="concept.slumpReading.question">지나가는 권태기일까, 끝나가는 걸까?</span><span class="cd-qshelf__meta"><span class="cd-qshelf__name" data-catalog-key="concept.slumpReading.name">권태기 판독</span><span class="cd-qshelf__price" data-cd-play-price data-cd-play-feature="concept-slump-reading" data-catalog-won="5000" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원</span></span><span class="cd-qshelf__need" data-catalog-key="concept.shelf.needPartner">상대 생일 필요</span></span></a></li></template></section><script src="/js/core/question-shelf-locale.js?v=build-4ea5dc2f8f73" defer></script>
-    <section class="yh-guide" data-yh-guide hidden aria-label="연이의 화면 안내" tabindex="-1" data-cd-trans-attr="aria-label:home.yehwa.guideLabel"><div class="yh-portrait" aria-hidden="true"><img data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp" width="1280" height="384" loading="lazy" decoding="async" alt=""></div><div class="yh-speech"><div class="yh-guide-head"><strong>꽃돼지 연이</strong><span data-yh-progress></span><button type="button" data-yh-close aria-label="안내 닫기" data-cd-trans-attr="aria-label:home.yehwa.close">×</button></div><p data-yh-line aria-live="polite"></p><div class="yh-guide-actions"><button type="button" data-yh-skip data-cd-trans="home.yehwa.skip" data-cd-copy="garden.home.yehwa.skip">건너뛰기</button><button type="button" data-yh-prev data-cd-trans="home.yehwa.previous" data-cd-copy="garden.home.yehwa.previous">이전</button><button type="button" data-yh-my hidden data-cd-sheet-open="cdAccountSheet" aria-haspopup="dialog" data-cd-trans="home.shelf.openMy" data-cd-copy="garden.home.shelf.openMy">마이 열기</button><button type="button" data-yh-next data-cd-trans="home.yehwa.next" data-cd-copy="garden.home.yehwa.next">다음</button></div></div></section>
   </section>
   <script id="cd-promo-expired-offers" type="application/json">{"saju-career-style":{"kind":"bundle"},"love-code":{"kind":"sale","amountKRW":5000,"cost":50},"destiny_meeting_place":{"kind":"sale","amountKRW":5000,"cost":50},"destiny-compass-life-voyage":{"kind":"sale","amountKRW":5000,"cost":50},"destiny-bias-analyze":{"kind":"sale","amountKRW":5000,"cost":50},"destiny-compass-crossroads":{"kind":"sale","amountKRW":5000,"cost":50},"destiny-compass-future-sim":{"kind":"sale","amountKRW":5000,"cost":50},"premium-fpti-report":{"kind":"sale","amountKRW":5000,"cost":50},"daily-fortune-reading":{"kind":"sale","amountKRW":3000,"cost":30},"olympus-fc":{"kind":"sale","amountKRW":5000,"cost":50},"section_compat":{"kind":"bundle"},"rpt_quantumCard":{"kind":"bundle"},"rpt_energyCoordCard":{"kind":"bundle"},"rpt_villainCard":{"kind":"bundle"},"rpt_healthReportCard":{"kind":"bundle"},"rpt_specialCharmCard":{"kind":"bundle"},"rpt_skillTreeCard":{"kind":"bundle"},"rpt_secretHouseEntryCard":{"kind":"bundle"},"animal-destiny-unlock":{"kind":"bundle"},"tetogen_deep_report":{"kind":"owned"},"fun.quantumLotto.ritualReport":{"kind":"owned"},"ziwei_decade_luck":{"kind":"sale","amountKRW":5000,"cost":50},"ziwei_twelve_palaces":{"kind":"sale","amountKRW":5000,"cost":50},"ziwei_love_deep":{"kind":"sale","amountKRW":5000,"cost":50},"ziwei_symbolic_layer":{"kind":"sale","amountKRW":5000,"cost":50},"ziwei_life_yearly_flow":{"kind":"sale","amountKRW":5000,"cost":50},"ziwei-island-deep-report":{"kind":"owned"},"compat-ziwei-compatibility":{"kind":"sale","amountKRW":5000,"cost":50},"vedic_basic_reading":{"kind":"sale","amountKRW":5000,"cost":50},"astro_career_talent_deep":{"kind":"sale","amountKRW":5000,"cost":50},"astro_talent_attraction_deep":{"kind":"sale","amountKRW":5000,"cost":50},"astro_relationship_deep":{"kind":"sale","amountKRW":5000,"cost":50},"astro_growth_shadow_deep":{"kind":"sale","amountKRW":5000,"cost":50},"astro_basic_deep_pack":{"kind":"sale","amountKRW":5000,"cost":50},"astro_stellar_career_room":{"kind":"sale","amountKRW":5000,"cost":50},"astro_stellar_talent_room":{"kind":"sale","amountKRW":5000,"cost":50},"astro_stellar_relationship_room":{"kind":"sale","amountKRW":5000,"cost":50},"astro_stellar_growth_room":{"kind":"sale","amountKRW":5000,"cost":50},"astro_yearly_transit":{"kind":"sale","amountKRW":5000,"cost":50},"compat-astro-synastry":{"kind":"sale","amountKRW":5000,"cost":50},"compat-astro-direct-synastry":{"kind":"sale","amountKRW":5000,"cost":50},"sukuyo-extreme-t-relationship":{"kind":"sale","amountKRW":5000,"cost":50},"sukuyo-relationship-encyclopedia":{"kind":"sale","amountKRW":5000,"cost":50},"sukuyo-nature-deep-dive":{"kind":"sale","amountKRW":5000,"cost":50},"sukuyo-past-life-reading":{"kind":"sale","amountKRW":5000,"cost":50},"sukyo_yearly_fortune_unlock":{"kind":"sale","amountKRW":5000,"cost":50},"compat-sukuyo-compatibility":{"kind":"sale","amountKRW":5000,"cost":50},"premium-sukuyo-compat-extra":{"kind":"sale","amountKRW":5000,"cost":50},"nakshatra-basic-reading":{"kind":"sale","amountKRW":3000,"cost":30},"nakshatra-muhurta":{"kind":"sale","amountKRW":5000,"cost":50},"nakshatra-vvip-codex":{"kind":"sale","amountKRW":5000,"cost":50},"nakshatra-compat":{"kind":"sale","amountKRW":5000,"cost":50},"vedic-compatibility-per-use":{"kind":"sale","amountKRW":5000,"cost":50},"nakshatra-lord-report":{"kind":"sale","amountKRW":5000,"cost":50},"nakshatra-dasha-map":{"kind":"sale","amountKRW":5000,"cost":50},"physiognomy-compatibility":{"kind":"sale","amountKRW":5000,"cost":50},"physiognomy-pastlife-compatibility":{"kind":"sale","amountKRW":5000,"cost":50},"physiognomy-ogwan-mole-deep":{"kind":"sale","amountKRW":5000,"cost":50},"tarot-year-fortune":{"kind":"sale","amountKRW":5000,"cost":50},"tarot-reunion-reading":{"kind":"sale","amountKRW":5000,"cost":50},"tarot-crystal-soul-reading":{"kind":"sale","amountKRW":5000,"cost":50},"tarot-numerology-reading":{"kind":"sale","amountKRW":5000,"cost":50},"tarot-ijik":{"kind":"sale","amountKRW":5000,"cost":50},"royal-tea-oracle":{"kind":"sale","amountKRW":3000,"cost":30},"ifa-oracle":{"kind":"sale","amountKRW":3000,"cost":30},"neville-meditation":{"kind":"sale","amountKRW":5000,"cost":50},"cosmic-soul-meditation":{"kind":"sale","amountKRW":5000,"cost":50},"openJuyukModal":{"kind":"sale","amountKRW":3000,"cost":30},"openKemetModal":{"kind":"sale","amountKRW":3000,"cost":30},"stonehenge-runes-single":{"kind":"sale","amountKRW":3000,"cost":30},"stonehenge-runes-triad":{"kind":"sale","amountKRW":3000,"cost":30},"stonehenge-runes-deep":{"kind":"sale","amountKRW":3000,"cost":30},"stonehenge-runes-yearly":{"kind":"sale","amountKRW":3000,"cost":30},"mbti-animal-compat":{"kind":"sale","amountKRW":3000,"cost":30}}</script><section class="cdh-promo" id="cdhFreePromo" data-cd-free-promo="free-fortune-20261231" data-ends="2026-12-31T23:59:59.999+09:00" aria-labelledby="cdhFreePromoTitle">
  <div class="cdh-promo__head"><a class="cdh-promo__art" href="/ggulggul/?action=cdOneStepFreeSajuEntry" data-cd-free-promo-yeoni data-action="cdOneStepFreeSajuEntry" aria-label="내 사주 보기" data-cd-trans-attr="aria-label:freePromo.cta"><img src="/images/home/free-garden-yeoni-v1-960.webp" srcset="/images/home/free-garden-yeoni-v1-480.webp 480w, /images/home/free-garden-yeoni-v1-640.webp 640w, /images/home/free-garden-yeoni-v1-960.webp 960w" sizes="(max-width: 699px) min(340px, calc(100vw - 64px)), 440px" loading="lazy" width="960" height="640" alt="달빛 정원에서 운세책을 펼치는 꽃돼지 연이" decoding="async" data-cd-trans-attr="alt:home.moonlit.gardenAlt"></a>
@@ -10417,10 +10207,6 @@ html body .cd-fortune-pick.cd-reveal-armed .cd-pick-card.is-revealed{opacity:1;t
   html body .cd-ai-feats a.cd-ai-feats__all::after,html body .cd-ai-feats a.cd-ai-feats__all:hover::after{transition:none;transform:none}
 }
 
-/* ── ⑤ 전체 서비스 디렉토리 + 검색 ────────────────────── */
-html body .cd-svc-index{max-width:var(--cd-w-grid,1280px);margin:34px auto 6px;padding:0 clamp(12px,3vw,24px)}
-html body .cd-svc-index__head{margin:0 0 14px;text-align:center}
-
 /* ── ⑧ 마지막 CTA 밴드 (cd-final-cta-band-v20260912): FORTUNE GATE 6카드 +
    이메일 신청을 footer 바로 위에서 하나의 영역으로 묶는다. 두 블록 내부 마크업·
    로직은 그대로 재사용하고, 감싸는 배경·여백만 얹어 footer 배경 위에서
@@ -10491,18 +10277,18 @@ html.neo-mode body footer .cd-footer-langpick__btn.active,html.neo-mode body foo
 .sub-daily-option input[type="checkbox"]{flex:0 0 auto;width:18px;height:18px;margin:0}
 
 /* ── 섹션 공통 헤드(중앙 정렬 변형) — #inputPage 강화로 옛 크림 헤드 규칙을 이긴다 ── */
-html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
-html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head h2{font-family:var(--font-display,serif)!important;font-size:var(--cd-t-section,clamp(1.24rem,2.6vw,1.7rem))!important;letter-spacing:-.018em!important;line-height:1.32!important;margin:6px 0 0!important;background:none!important;-webkit-background-clip:initial!important}
-html:not(.neo-mode) body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head h2{color:#3c1830!important;-webkit-text-fill-color:#3c1830!important;text-shadow:none!important}
-html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head h2{color:#f4eeff!important;-webkit-text-fill-color:#f4eeff!important}
-html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head p{max-width:46em;margin:var(--cd-sp-sm,10px) auto 0!important;font-size:var(--cd-t-body,.9rem)!important;line-height:1.72!important}
-html:not(.neo-mode) body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head p{color:#5c2c47!important;-webkit-text-fill-color:#5c2c47!important;text-shadow:none!important}
-html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-head p{color:rgba(228,214,255,.86)!important;-webkit-text-fill-color:rgba(228,214,255,.86)!important}
-html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-kicker{display:inline-block!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font-size:.7rem!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--cd-text-muted,#70445c)!important}
-html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-svc-index,.cd-concern,.cd-finder) .moon-section-kicker{color:var(--cd-text-muted,rgba(200,170,255,.7))!important}
+html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head h2{font-family:var(--font-display,serif)!important;font-size:var(--cd-t-section,clamp(1.24rem,2.6vw,1.7rem))!important;letter-spacing:-.018em!important;line-height:1.32!important;margin:6px 0 0!important;background:none!important;-webkit-background-clip:initial!important}
+html:not(.neo-mode) body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head h2{color:#3c1830!important;-webkit-text-fill-color:#3c1830!important;text-shadow:none!important}
+html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head h2{color:#f4eeff!important;-webkit-text-fill-color:#f4eeff!important}
+html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head p{max-width:46em;margin:var(--cd-sp-sm,10px) auto 0!important;font-size:var(--cd-t-body,.9rem)!important;line-height:1.72!important}
+html:not(.neo-mode) body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head p{color:#5c2c47!important;-webkit-text-fill-color:#5c2c47!important;text-shadow:none!important}
+html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-head p{color:rgba(228,214,255,.86)!important;-webkit-text-fill-color:rgba(228,214,255,.86)!important}
+html body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-kicker{display:inline-block!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font-size:.7rem!important;font-weight:700!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--cd-text-muted,#70445c)!important}
+html.neo-mode body #inputPage :is(.cd-ai-feats,.cd-fortune-pick,.cd-concern) .moon-section-kicker{color:var(--cd-text-muted,rgba(200,170,255,.7))!important}
 /* cd-concern 만 자간을 넓히고 크기를 한 단 줄인다 — 위 :is() 규칙은 6개 섹션 공용이라 손대지 않는다. */
 html body #inputPage .cd-concern .moon-section-kicker{font-size:.66rem!important;letter-spacing:.22em!important}
-/* cd-expert-consult-luxe-v20260731 — 위 헤더 규칙은 .cd-fortune-pick·.cd-svc-index 와 공유한다.
+/* cd-expert-consult-luxe-v20260731 — 위 헤더 규칙은 .cd-fortune-pick 과 공유한다.
    전문가 상담 섹션만 다크 패널로 갈아입었으므로 #cdAiFeatures 로 스코프해 여기서만 덮는다
    (id 2개로 위 :is() 규칙보다 특이도가 확실히 높다 — 나머지 두 섹션은 그대로 둔다). */
 html body #inputPage #cdAiFeatures .moon-section-head h2{font-family:var(--font-display)!important;font-size:clamp(1.42rem,3vw,2.05rem)!important;font-weight:700!important;line-height:1.34!important;letter-spacing:-.01em!important;margin:12px 0 0!important;word-break:keep-all;text-wrap:balance}
@@ -10750,12 +10536,8 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         position:fixed 바텀시트로 열리게 설계돼 인라인 그리드로 꺼낼 수 없다. -->
 <!-- pass moved intact into #cdHomeFunnel at build time. -->
       <div class="cd-yehwa-divider" aria-hidden="true"></div>
-      <!-- 통합 운세 탐색기 — 홈의 유일한 서비스 탐색 UI (cd-finder-v20260819).
-           검색 · 궁금한 것 · 운세 방식 · 가격이 하나의 필터 상태를 공유하고 결과가 바로 아래 붙는다.
-           🔴 같은 목적의 섹션을 새로 만들지 말 것. 예전에는 이 역할이 네 곳에 흩어져 있었다
-              (#cdConcernPick · #cdPurposePick · 운명의 문 디스커버 · #cdServiceIndex).
-           엔진과 데이터는 js/core/home-service-finder.js · js/core/service-registry.js 에 있다. -->
-      <!-- Service finder moved intact into #cdhServices. -->
+      <!-- 서비스 찾기는 둘러보기(/ggulggul/services/) 하나다. 홈에 같은 목적의 섹션을 새로 만들지 말 것.
+           프로필 카드의 운세 고르기가 쓰는 엔진과 데이터는 js/core/home-service-finder.js · js/core/service-registry.js 에 있다. -->
       <!-- gateway moved intact into #cdHomeFunnel at build time. -->
       <script>
         (function(){
@@ -10781,7 +10563,7 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
             trust.setAttribute('aria-label','서비스 핵심 안내');
             [
               { textKey:'home.heroTrust.free', text:'무료 시작 가능', target:'cdFortunePick', titleKey:'home.heroTrust.freeAria', title:'무료로 열어볼 수 있는 운명 카드로 이동' },
-              { textKey:'home.heroTrust.search', text:'전체 서비스 검색', target:'cdServiceIndex', titleKey:'home.heroTrust.searchAria', title:'모든 운세 서비스를 검색으로 찾기' },
+              { textKey:'home.heroTrust.search', text:'전체 서비스 검색', href:'/ggulggul/services/?focus=search', titleKey:'home.heroTrust.searchAria', title:'모든 운세 서비스를 검색으로 찾기' },
               { textKey:'home.heroTrust.why', text:'여섯 체계 교차검증이란', target:'cdWhyUs', titleKey:'home.heroTrust.whyAria', title:'여섯 체계 교차검증이 무엇인지 살펴보기' },
               { textKey:'home.heroTrust.compat', text:'궁합 보기', href:'/compatibility/' }
             ].forEach(function(entry){
@@ -12384,7 +12166,7 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
           bottomNavVisible: true,
           sheetState: null,
           history: [],
-          allFortunes: { overviewScrollTop: 0, collectionScrollTop: {}, lastCollectionId: null, query: '', filters: {} }
+          allFortunes: { collectionScrollTop: {} }
         };
         var listeners = [];
         function emit(){
@@ -12455,17 +12237,13 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         if (!panel || panel.__cdAllFortunesScrollBound) return;
         panel.__cdAllFortunesScrollBound = true;
         panel.addEventListener('scroll', function(){
-          if (key === 'overview' ? !panel.classList.contains('is-open') : panel.getAttribute('data-collection-open') !== 'true') return;
+          if (panel.getAttribute('data-collection-open') !== 'true') return;
           var bar = document.getElementById('cdMobileCollectionChromeBar');
           if (bar) { bar.classList.toggle('is-compact', panel.scrollTop > 12); syncChromeHeight(bar); }
-          if (key !== 'overview' && panel.scrollTop > 24) hideScrollHint();
-          var current = navigationStore.getState().allFortunes;
-          if (key === 'overview') navigationStore.updateAllFortunes({ overviewScrollTop: panel.scrollTop });
-          else {
-            var collectionScrollTop = Object.assign({}, current.collectionScrollTop);
-            collectionScrollTop[key] = panel.scrollTop;
-            navigationStore.updateAllFortunes({ collectionScrollTop: collectionScrollTop });
-          }
+          if (panel.scrollTop > 24) hideScrollHint();
+          var collectionScrollTop = Object.assign({}, navigationStore.getState().allFortunes.collectionScrollTop);
+          collectionScrollTop[key] = panel.scrollTop;
+          navigationStore.updateAllFortunes({ collectionScrollTop: collectionScrollTop });
         }, { passive: true });
       }
 
@@ -12487,95 +12265,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         'premiumVvipCollection': 'VVIP',
         'miscCollection': '기타'
       };
-
-      // 개요 화면 전용 아이콘. 컬렉션 헤더의 이모지는 서로 겹치는 것이 있어(명상·타로 둘 다 🧘,
-      // 별자리·꽃 둘 다 𓂀) 개요에서만 구분되는 글리프를 쓴다. 헤더 자체는 건드리지 않는다.
-      var overviewIconMap = {
-        'animalCollection': '👁',
-        'meditationCollection': '🧘',
-        'tarotCollection': '🃏',
-        'oracleCollection': '🎴',
-        'cosmicCollection': '🌌',
-        'flowerCollection': '🌸',
-        'premiumVvipCollection': '👑',
-        'miscCollection': '✨'
-      };
-
-      var RECENT_KEY = 'cd.fortuneRecent.v1';
-      var FAVORITES_KEY = 'cd.fortuneFavorites.v1';
-      var RECENT_LIMIT = 8;
-
-      function readIdList(key){
-        try {
-          var parsed = JSON.parse(window.localStorage.getItem(key) || '[]');
-          if (!Array.isArray(parsed)) return [];
-          return parsed.filter(function(v){ return typeof v === 'string' && v; });
-        } catch (_) { return []; }
-      }
-      function writeIdList(key, list){
-        try { window.localStorage.setItem(key, JSON.stringify(list)); } catch (_) {}
-      }
-
-      /** 타일의 안정 식별자. data-feature-key → href → data-action 순. */
-      function tileId(tile){
-        if (!tile || !tile.getAttribute) return '';
-        var key = String(tile.getAttribute('data-feature-key') || '').trim();
-        if (key) return 'k:' + key;
-        var href = String(tile.getAttribute('href') || '').trim();
-        if (href && href.charAt(0) !== '#') return 'h:' + href;
-        var action = String(tile.getAttribute('data-action') || '').trim();
-        if (action) return 'a:' + action;
-        return '';
-      }
-      function findTileById(id){
-        if (!id) return null;
-        var kind = id.slice(0, 2);
-        var value = id.slice(2);
-        var selector = '';
-        if (kind === 'k:') selector = '.tarot-tile[data-feature-key="' + CSS.escape(value) + '"]';
-        else if (kind === 'h:') selector = '.tarot-tile[href="' + CSS.escape(value) + '"]';
-        else if (kind === 'a:') selector = '.tarot-tile[data-action="' + CSS.escape(value) + '"]';
-        if (!selector) return null;
-        try {
-          var live = document.querySelector(selector);
-          if (live) return live;
-        } catch (_) {}
-        var collections = document.querySelectorAll('#inputPage .feat-collection[id],#inputPage .tarot-collection[id]');
-        for (var i = 0; i < collections.length; i += 1) {
-          var cards = collections[i].__cdLazyCards || [];
-          for (var j = 0; j < cards.length; j += 1) {
-            var card = cards[j];
-            if (!card) continue;
-            if ((kind === 'k:' && card.getAttribute('data-feature-key') === value)
-              || (kind === 'h:' && card.getAttribute('href') === value)
-              || (kind === 'a:' && card.getAttribute('data-action') === value)) return card;
-          }
-        }
-        return null;
-      }
-      function tileTitle(tile){
-        var node = tile && tile.querySelector ? tile.querySelector('.tarot-tile__title,.feature-card__title') : null;
-        return node ? String(node.textContent || '').trim() : '';
-      }
-      function tileCollectionName(tile){
-        var host = tile && tile.__cdCollection ? tile.__cdCollection : (tile && tile.closest ? tile.closest('[id]') : null);
-        while (host) {
-          if (collectionMap[host.id]) return collectionMap[host.id];
-          host = host.parentElement && host.parentElement.closest ? host.parentElement.closest('[id]') : null;
-        }
-        return '';
-      }
-
-      // 최근 이용 기록 — 버블 단계에서 '관찰만' 한다. 캡처나 stopPropagation 을 쓰면
-      // 타일의 결제 게이트·잠금 처리가 죽는다.
-      document.addEventListener('click', function(event){
-        var tile = event.target && event.target.closest ? event.target.closest('.tarot-tile') : null;
-        if (!tile) return;
-        var id = tileId(tile);
-        if (!id) return;
-        var next = [id].concat(readIdList(RECENT_KEY).filter(function(v){ return v !== id; })).slice(0, RECENT_LIMIT);
-        writeIdList(RECENT_KEY, next);
-      }, false);
 
       function createChromeBar(){
         var bar = document.getElementById('cdMobileCollectionChromeBar');
@@ -12613,18 +12302,18 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         var tabsWrap = document.createElement('div');
         tabsWrap.className = 'cd-mobile-collection-tabs';
 
-        // '전체' 칩 — 개요 화면으로 되돌아간다. 항상 첫 자리.
-        var overviewTab = document.createElement('button');
-        overviewTab.type = 'button';
-        overviewTab.className = 'cd-mobile-collection-tab';
-        overviewTab.textContent = '전체';
-        overviewTab.setAttribute('data-collection-id', '__overview');
-        overviewTab.addEventListener('click', function(e){
+        // '전체' 칩 — 모든 운세를 모아 보는 둘러보기로 간다. 항상 첫 자리.
+        var allTab = document.createElement('button');
+        allTab.type = 'button';
+        allTab.className = 'cd-mobile-collection-tab';
+        allTab.textContent = '전체';
+        allTab.setAttribute('data-collection-all', '');
+        allTab.addEventListener('click', function(e){
           e.preventDefault();
           e.stopPropagation();
-          showOverview();
+          window.cdOpenAllFortunes();
         });
-        tabsWrap.appendChild(overviewTab);
+        tabsWrap.appendChild(allTab);
 
         Object.keys(collectionMap).forEach(function(collId){
           var tab = document.createElement('button');
@@ -12692,300 +12381,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         });
       }
 
-      /* ── 모든 운세 진입 개요 ─────────────────────────────────
-         카테고리 데이터는 새로 선언하지 않는다 — 각 컬렉션 헤더의 제목·부제와
-         .tarot-tile 개수를 DOM 에서 그대로 읽는다. */
-      function collectionMeta(collId){
-        var coll = document.getElementById(collId);
-        if (!coll) return null;
-        var head = coll.querySelector('.feat-collection__header,.tarot-collection__header');
-        var subEl = head ? head.querySelector('.feat-collection__subtitle,.tarot-collection__subtitle') : null;
-        return {
-          id: collId,
-          name: collectionMap[collId] || '',
-          icon: overviewIconMap[collId] || '✦',
-          subtitle: subEl ? String(subEl.textContent || '').trim() : '',
-          count: Number(coll.__cdCardCount || coll.querySelectorAll('.tarot-tile').length)
-        };
-      }
-
-      function buildPinCard(id){
-        var tile = findTileById(id);
-        if (!tile) return null;
-        var title = tileTitle(tile);
-        if (!title) return null;
-
-        var wrap = document.createElement('div');
-        wrap.className = 'cd-fov__pin';
-
-        var open = document.createElement('button');
-        open.type = 'button';
-        open.className = 'cd-fov__pin-open';
-        open.setAttribute('aria-label', title + ' 열기');
-        open.appendChild(document.createTextNode(title));
-        var cat = document.createElement('span');
-        cat.className = 'cd-fov__pin-cat';
-        cat.textContent = tileCollectionName(tile);
-        open.appendChild(cat);
-        // 원본 타일을 그대로 누른다 — 결제 게이트·잠금·모달 로직을 복제하지 않는다.
-        open.addEventListener('click', function(e){
-          e.preventDefault();
-          e.stopPropagation();
-          var live = findTileById(id);
-          if (!live) return;
-          // 원본 타일은 숨겨진 홈 DOM 안에 있어도 programmatic click으로 기존 진입 로직을 재사용한다.
-          if (live.parentNode) { live.click(); return; }
-          var collection = live.__cdCollection;
-          if (!collection) return;
-          switchCollection(collection.id);
-          window.setTimeout(function(){
-            var mounted = typeof window.__cdMountMobileCardForIntent === 'function'
-              ? window.__cdMountMobileCardForIntent(live)
-              : live;
-            if (mounted && mounted.parentNode) mounted.click();
-          }, 60);
-        });
-
-        var star = document.createElement('button');
-        star.type = 'button';
-        star.className = 'cd-fov__star';
-        var favored = readIdList(FAVORITES_KEY).indexOf(id) >= 0;
-        star.setAttribute('aria-pressed', favored ? 'true' : 'false');
-        star.setAttribute('aria-label', title + ' 즐겨찾기 ' + (favored ? '해제' : '추가'));
-        star.textContent = favored ? '★' : '☆';
-        star.addEventListener('click', function(e){
-          e.preventDefault();
-          e.stopPropagation();
-          var list = readIdList(FAVORITES_KEY);
-          var has = list.indexOf(id) >= 0;
-          writeIdList(FAVORITES_KEY, has ? list.filter(function(v){ return v !== id; }) : [id].concat(list));
-          renderOverview();
-        });
-
-        wrap.appendChild(open);
-        wrap.appendChild(star);
-        return wrap;
-      }
-
-      function buildPinSection(heading, ids){
-        var cards = ids.map(buildPinCard).filter(Boolean);
-        if (!cards.length) return null;
-        var section = document.createElement('section');
-        section.className = 'cd-fov__section';
-        var h = document.createElement('h2');
-        h.className = 'cd-fov__heading';
-        h.textContent = heading;
-        var rail = document.createElement('div');
-        rail.className = 'cd-fov__rail';
-        cards.forEach(function(card){ rail.appendChild(card); });
-        section.appendChild(h);
-        section.appendChild(rail);
-        return section;
-      }
-
-      // 개요 카테고리 카드 썸네일 — 그 컬렉션 앞쪽 타일의 그림을 그대로 쓴다(하드코딩 목록 없음).
-      // 모바일은 타일을 지연 마운트해 DOM 에 없을 수 있으므로 보관본(__cdLazyCards)도 본다.
-      // 파생본이 있는 320 은 카드 폭(약 180px × DPR)에 모자라 480 으로 올린다. 없으면 이모지로 돌아간다.
-      function collectionThumbSrc(collId){
-        var coll = document.getElementById(collId);
-        if (!coll) return '';
-        var cards = Array.prototype.slice.call(coll.querySelectorAll('.tarot-tile'), 0, 4);
-        if (!cards.length && Array.isArray(coll.__cdLazyCards)) cards = coll.__cdLazyCards.slice(0, 4);
-        var src = '';
-        for (var i = 0; i < cards.length && !src; i++) {
-          var img = cards[i].querySelector('img.tarot-tile__img');
-          src = img ? (img.currentSrc || img.getAttribute('src') || '') : '';
-          if (!src) {
-            var wrap = cards[i].querySelector('[data-img-src]');
-            src = wrap ? (wrap.getAttribute('data-img-src') || '') : '';
-          }
-        }
-        return src.replace(/^(\/feature-details\/assets\/(?![a-z0-9-]*-catalog-)[a-z0-9-]+)-320\.webp$/, '$1-480.webp');
-      }
-
-      // 개요 머리 카드 — 페르소나(연이/네오) 초상과 달, 모란으로 "정원 입구"를 만든다.
-      function buildOverviewHero(){
-        var neo = document.documentElement.classList.contains('neo-mode') || document.body.classList.contains('neo-mode');
-        var catCount = 0;
-        Object.keys(collectionMap).forEach(function(collId){
-          var meta = collectionMeta(collId);
-          if (meta && meta.count) catCount += 1;
-        });
-        var hero = document.createElement('section');
-        hero.className = 'cd-afy-hero';
-        var flower = document.createElement('span');
-        flower.className = 'cd-yehwa-peony cd-afy-hero__flower';
-        flower.setAttribute('aria-hidden', 'true');
-        var moon = document.createElement('span');
-        moon.className = 'cd-afy-hero__moon';
-        moon.setAttribute('aria-hidden', 'true');
-        var persona = document.createElement('img');
-        persona.className = 'cd-afy-hero__persona';
-        persona.src = neo ? '/images/master-profiles/neo-strategy-portrait.webp' : '/images/fortune-chat/persona/yeoni-read.webp';
-        persona.alt = '';
-        persona.width = neo ? 600 : 264;
-        persona.height = neo ? 720 : 372;
-        persona.loading = 'lazy';
-        persona.addEventListener('error', function(){ persona.hidden = true; }, { once: true });
-        persona.decoding = 'async';
-        var copy = document.createElement('div');
-        copy.className = 'cd-afy-hero__copy';
-        var title = document.createElement('h2');
-        title.className = 'cd-afy-hero__title';
-        title.textContent = neo ? '네오의 운세 정원' : '연이의 운세 정원';
-        var lead = document.createElement('p');
-        lead.className = 'cd-afy-hero__meta';
-        lead.textContent = catCount + '개 카테고리에서 마음에 닿는 운세를 골라 보세요';
-        copy.appendChild(title);
-        copy.appendChild(lead);
-        hero.appendChild(flower);
-        hero.appendChild(moon);
-        hero.appendChild(persona);
-        hero.appendChild(copy);
-        return hero;
-      }
-
-      function renderOverview(){
-        var panel = document.getElementById('cdMobileFortuneOverview');
-        if (!panel) return;
-        panel.textContent = '';
-        // 검색·방식·고민 블록(js/core/home-service-finder.js) — 데스크톱 시트와 같은 노드를 옮겨 단다.
-        if (window.CodeDestinyAllFortunes) window.CodeDestinyAllFortunes.attach(panel);
-
-
-        var favSection = buildPinSection('★ 즐겨찾기', readIdList(FAVORITES_KEY));
-        if (favSection) panel.appendChild(favSection);
-        var recentSection = buildPinSection('⏱ 최근 이용', readIdList(RECENT_KEY));
-        if (recentSection) panel.appendChild(recentSection);
-
-        var catSection = document.createElement('section');
-        catSection.className = 'cd-fov__section';
-        var catHeading = document.createElement('h2');
-        catHeading.className = 'cd-fov__heading';
-        catHeading.textContent = '카테고리';
-        var grid = document.createElement('div');
-        grid.className = 'cd-fov__grid';
-
-        Object.keys(collectionMap).forEach(function(collId){
-          var meta = collectionMeta(collId);
-          if (!meta || !meta.count) return;
-          var card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'cd-fov__cat';
-          card.setAttribute('data-collection-id', collId);
-          card.setAttribute('aria-label', meta.name + ' ' + meta.count + '가지 보기');
-          card.innerHTML = '';
-
-          var icon = document.createElement('span');
-          icon.setAttribute('aria-hidden', 'true');
-          var thumbSrc = collectionThumbSrc(collId);
-          if (thumbSrc) {
-            icon.className = 'cd-fov__cat-thumb';
-            var thumb = document.createElement('img');
-            thumb.alt = '';
-            thumb.width = 320;
-            thumb.height = 180;
-            thumb.loading = 'lazy';
-            thumb.decoding = 'async';
-            thumb.addEventListener('error', function(){
-              icon.className = 'cd-fov__cat-icon';
-              icon.textContent = meta.icon;
-            }, { once: true });
-            var introThumb = /^(\/images\/service-introductions\/[a-z0-9-]+)-320\.webp$/.exec(thumbSrc);
-            if (introThumb) {
-              thumb.srcset = introThumb[1] + '-320.webp 320w, ' + introThumb[1] + '-640.webp 640w';
-              thumb.sizes = '50vw';
-            }
-            thumb.src = thumbSrc;
-            icon.appendChild(thumb);
-          } else {
-            icon.className = 'cd-fov__cat-icon';
-            icon.textContent = meta.icon;
-          }
-          var name = document.createElement('span');
-          name.className = 'cd-fov__cat-name';
-          name.textContent = meta.name;
-          var count = document.createElement('span');
-          count.className = 'cd-fov__cat-count';
-          count.textContent = meta.count + '가지';
-          var sub = document.createElement('span');
-          sub.className = 'cd-fov__cat-sub';
-          sub.textContent = meta.subtitle;
-
-          card.appendChild(icon);
-          card.appendChild(name);
-          card.appendChild(count);
-          card.appendChild(sub);
-          var catFlower = document.createElement('span');
-          catFlower.className = 'cd-yehwa-peony cd-fov__cat-flower';
-          catFlower.setAttribute('aria-hidden', 'true');
-          card.appendChild(catFlower);
-          card.addEventListener('click', function(e){
-            e.preventDefault();
-            e.stopPropagation();
-            switchCollection(collId);
-          });
-          grid.appendChild(card);
-        });
-
-        catSection.appendChild(catHeading);
-        catSection.appendChild(grid);
-        panel.appendChild(catSection);
-      }
-
-      function createOverviewPanel(){
-        var panel = document.getElementById('cdMobileFortuneOverview');
-        if (panel) return panel;
-        panel = document.createElement('div');
-        panel.id = 'cdMobileFortuneOverview';
-        panel.setAttribute('role', 'region');
-        panel.setAttribute('aria-label', '모든 운세');
-        document.body.appendChild(panel);
-        return panel;
-      }
-
-      function showOverview(){
-        if (window.__cdMobileFortuneTrace) window.__cdMobileFortuneTrace.record('overview:open', { component: 'MobileFortuneOverview' });
-        // Matching card metadata is sufficient for display. A catalog request
-        // is reserved for an explicit feature whose markup has no price.
-        if (window.CodeDestinyFeaturePricingStore && typeof window.CodeDestinyFeaturePricingStore.seedFromMarkup === 'function') {
-          window.CodeDestinyFeaturePricingStore.seedFromMarkup(document);
-        }
-        createOverviewPanel();
-        if (currentCollectionId) {
-          var coll = document.getElementById(currentCollectionId);
-          if (coll) {
-            persistCollectionScroll(coll);
-            coll.classList.remove('cd-mobile-collection-fullscreen');
-            coll.setAttribute('data-collection-open', 'false');
-            setGroupActive(coll, false);
-            notifyCollectionToggle(coll.id, false);
-          }
-          currentCollectionId = null;
-        }
-        renderOverview();
-        var panel = document.getElementById('cdMobileFortuneOverview');
-        if (panel) {
-          rememberPanelScroll(panel, 'overview');
-          panel.classList.add('is-open');
-          // 🔴 이 대입은 display:none → block 직후라 강제 동기 레이아웃을 부른다
-          //    (2026-08-28 실측: 1,012 엘리먼트 재계산 85ms + 레이아웃 58ms).
-          //    복원할 값이 0 이면 갓 표시된 패널의 scrollTop 은 이미 0 이라 대입 자체는 no-op 인데
-          //    레이아웃 비용만 그대로 치른다. 0 일 때만 건너뛰고, 스크롤 후 재진입(값 > 0)은 복원한다.
-          //    🔴 대입을 is-open 앞으로 옮기는 것은 오답이다 — display:none 이면 스크롤 박스가 없어
-          //    대입이 조용히 무시된다(#cdMobileFortuneOverview 의 display:none 은 이 파일의 모바일 CSS).
-          var savedOverviewScroll = navigationStore.getState().allFortunes.overviewScrollTop || 0;
-          if (savedOverviewScroll) panel.scrollTop = savedOverviewScroll;
-        }
-        updateActiveTabs();
-      }
-
-      function hideOverview(){
-        var panel = document.getElementById('cdMobileFortuneOverview');
-        if (panel) panel.classList.remove('is-open');
-        if (window.__cdMobileFortuneTrace) window.__cdMobileFortuneTrace.record('overview:close', { component: 'MobileFortuneOverview' });
-      }
-
       // 크롬바 높이를 CSS 변수로 넘겨 전체화면 컬렉션의 상단 오프셋이 따라오게 한다.
       // 상수(48px)로 두면 크롬바가 2행이 되는 순간 콘텐츠가 바 아래로 숨는다.
       function syncChromeHeight(bar){
@@ -13006,17 +12401,15 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       function updateActiveTabs(){
         var bar = document.getElementById('cdMobileCollectionChromeBar');
         if (!bar) return;
-        // 컬렉션이 없으면 개요 모드다 — '전체' 칩이 활성이 된다.
-        var activeId = currentCollectionId || '__overview';
         var activeTab = null;
         bar.querySelectorAll('.cd-mobile-collection-tab').forEach(function(tab){
-          var match = tab.getAttribute('data-collection-id') === activeId;
+          var match = tab.getAttribute('data-collection-id') === currentCollectionId;
           tab.classList.toggle('is-active', match);
           if (match) { tab.setAttribute('aria-current', 'page'); activeTab = tab; }
           else tab.removeAttribute('aria-current');
         });
         var titleEl = bar.querySelector('.cd-mobile-collection-title');
-        if (titleEl) titleEl.textContent = currentCollectionId ? (collectionMap[currentCollectionId] || '') : '모든 운세';
+        if (titleEl) titleEl.textContent = collectionMap[currentCollectionId] || '';
         // 선택된 탭이 레일 밖에 있으면 보이지 않는다 — 가운데로 끌어온다.
         // 🔴 다음 프레임으로 미룬다 — smooth 스크롤 애니메이션 시작이 탭 태스크 안에서 일어나면
         // 그 탭의 응답이 그만큼 늦는다. 한 프레임 뒤에 시작해도 사용자에게는 같아 보인다.
@@ -13046,7 +12439,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       // 조건이 다시 닫히면 fixed 컬렉션이 0x0 이 되어 빈 시트(타일 0개, 히트는 .wrap)가 됐다.
       // 오버레이 동안에는 묶음을 #inputPage 직속 무대로 옮겨 홈의 접힘 상태와 떼어 놓는다.
       // #inputPage 안이라 "#inputPage …" 조상 선택자와 lazy mount 질의는 그대로 성립한다.
-      // 개요 모드는 홈 DOM 을 쓰지 않으므로 컬렉션에 들어갈 때만 옮긴다.
       function mountStage(){
         var stage = document.getElementById('cdAllFortunesStage');
         var grid = document.querySelector('.feature-card-grid');
@@ -13072,7 +12464,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       function switchCollection(collId){
         if (collId === currentCollectionId) return;
         mountStage();
-        hideOverview();
         // 기존 컬렉션 닫기
         if (currentCollectionId) {
           var oldColl = document.getElementById(currentCollectionId);
@@ -13095,7 +12486,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
           var scrollState = navigationStore.getState().allFortunes;
           rememberPanelScroll(newColl, collId);
           newColl.scrollTop = scrollState.collectionScrollTop[collId] || 0;
-          navigationStore.updateAllFortunes({ lastCollectionId: collId });
           if (newColl.scrollTop <= 24) showScrollHintFor(newColl); else hideScrollHint();
         }
         updateActiveTabs();
@@ -13142,14 +12532,9 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         timeoutId = window.setTimeout(clear, 700);
       }
 
-      // collId 가 없으면(null) 개요 모드로 연다 — '모든 운세' 탭의 진입 경로.
       function openOverlay(collId){
-        if (!isMobile()) return;
-        // 🔴 진입만으로 펼치지 않는다 — 개요 모드는 홈 DOM 을 한 조각도 쓰지 않는데
-        // 여기서 펼치면 탭 한 번이 문서 전체 레이아웃을 문다(2026-09-01 실측, 로컬 dist,
-        // 390x844·DPR3·CPU 4x·Slow 4G: 탭 지연 760ms→280ms, 탭 구간 Layout 425ms/25회→103ms/7회.
-        // 재현: npm run perf:recalc-origin -- --passes=stack --variants=A --runs=3 --url=<로컬 dist>).
-        if (isOverlayOpen && currentCollectionId === (collId || null)) return;
+        if (!isMobile() || !collId) return;
+        if (isOverlayOpen && currentCollectionId === collId) return;
 
         savedScrollY = window.pageYOffset || document.documentElement.scrollTop || 0;
 
@@ -13161,8 +12546,7 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
           navigationStore.setState({ activeTab: 'fortunes', fullscreenPage: 'all-fortunes', bottomNavVisible: false, sheetState: 'fullscreen' });
         }
 
-        if (collId) switchCollection(collId);
-        else showOverview();
+        switchCollection(collId);
 
         var bar = document.getElementById('cdMobileCollectionChromeBar');
         if (bar) bar.classList.add('is-open');
@@ -13185,7 +12569,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
           }
         }
         currentCollectionId = null;
-        hideOverview();
         hideScrollHint();
 
         var bar = document.getElementById('cdMobileCollectionChromeBar');
@@ -13205,10 +12588,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       // 여기서 닫았다고 표시하지 않으면 같은 한 번의 뒤로가기가 홈 종료 처리까지 이어진다.
       window.addEventListener('popstate', function(e){
         if (!isOverlayOpen) return;
-        // 개요 안 카테고리 칩이 쌓은 #services/<id> 항목이면 칩만 되돌린다 — 그 처리기(home-service-finder.js)가 이 다음에 등록돼 있어
-        // 여기서 먼저 닫으면 한 번의 뒤로가기에 카탈로그가 통째로 닫힌다(window 대상은 등록 순서대로 불린다).
-        var catalog = window.CodeDestinyAllFortunes;
-        if (catalog && typeof catalog.ownsHistoryEntry === 'function' && catalog.ownsHistoryEntry(e)) return;
         // 컬렉션 안에서 연 미리보기·결제창·시트가 위에 떠 있으면 그것부터 닫는다(런타임 몫).
         var nav = window.__cdMobileNav;
         if (nav && typeof nav.hasTopTransientSurface === 'function' && nav.hasTopTransientSurface()) return;
@@ -13222,28 +12601,17 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       window.cdMobileCollectionFullscreen = {
         open: function(collId){ openOverlay(collId); },
         guardEntryGestureClick: guardEntryGestureClick,
-        openAllCollections: function(searchOverview){
-          // 닫기 전의 카테고리와 위치를 보존해 다시 탐색을 시작하지 않게 한다.
-          openOverlay(searchOverview ? null : navigationStore.getState().allFortunes.lastCollectionId || null);
-        },
         close: closeOverlay,
         isOpen: function(){ return isOverlayOpen; },
-        isOverview: function(){ return isOverlayOpen && !currentCollectionId; },
         getCurrent: function(){ return currentCollectionId; }
       };
 
-      // 하단 네비 '모든 운세' 탭과 /?action=cdOpenAllFortunes 딥링크의 진입점.
+      // 운세를 모아 보는 화면은 둘러보기(/ggulggul/services/) 하나다. 옛 이름은 ?action=·data-action 이 부르므로 남긴다.
       window.cdOpenAllFortunes = function(opts){
-        if (isMobile()) { openOverlay(opts && opts.search ? null : navigationStore.getState().allFortunes.lastCollectionId || null); return; }
-        // 데스크톱은 검색·방식·고민 시트(#cdAllFortunes)를 연다. 시트의 '카테고리로 둘러보기'({browse:true})와
-        // 시트가 없는 화면은 기존 컬렉션 섹션으로 스크롤한다.
-        if (!(opts && opts.browse) && window.CodeDestinyShellSheet && window.CodeDestinyShellSheet.open('cdAllFortunes')) return;
-        // 🔴 컬렉션은 닫힌 <details id="cdhMore">(연이의 정원) 안이다. 열지 않으면 scrollIntoView가 움직이지 않는다.
-        if (window.__cdOpenGarden) window.__cdOpenGarden(); else if (document.getElementById('cdhMore')) document.getElementById('cdhMore').open = true;
-        var anchor = document.getElementById('tarotCollection') || document.getElementById('animalCollection');
-        if (anchor) {
-          try { anchor.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { anchor.scrollIntoView(); }
-        }
+        var search = !!(opts && opts.search);
+        var target = typeof window.__cdExploreTarget === 'function'
+          ? window.__cdExploreTarget(search ? '#homeFinder' : '#services', '', location.pathname) : '';
+        location.assign(target || '/ggulggul/services/' + (search ? '?focus=search' : ''));
       };
     })();
     </script>
@@ -13396,7 +12764,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         } catch (_) {}
         // 보관함·계정 시트(js/core/shell-sheet.js)도 URL 을 바꾸지 않는 인페이지 화면이다.
         try {
-          if (window.CodeDestinyShellSheet && window.CodeDestinyShellSheet.isOpen('cdAllFortunes')) return 'fortunes';
           if (window.CodeDestinyShellSheet && window.CodeDestinyShellSheet.isOpen('cdLibrarySheet')) return 'library';
           if (window.CodeDestinyShellSheet && window.CodeDestinyShellSheet.isOpen('cdAccountSheet')) return 'my';
         } catch (_) {}
@@ -13536,28 +12903,18 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
       //    처리할 더티 영역이 커져 태스크가 길어지는데, TBT 는 태스크당 50ms 초과분만 세므로
       //    "작은 태스크 여러 개"가 "큰 태스크 몇 개"보다 유리하다. rAF 코얼레싱(schedule)이
       //    이미 프레임당 1회로 묶고 있으니 그 위에 또 지연 장치를 얹지 않는다.
-      function openFullscreenCollection(collectionId){
-        if (collectionId === 'all') {
-          // 상담 탭: 전체 컬렉션 선택 화면으로 열기
-          window.cdMobileCollectionFullscreen && window.cdMobileCollectionFullscreen.openAllCollections();
-        } else {
-          // 타로 탭: 특정 컬렉션으로 바로 열기
-          window.cdMobileCollectionFullscreen && window.cdMobileCollectionFullscreen.open(collectionId);
-        }
-      }
       function activateNavItem(event){
         var item = event.target instanceof Element ? event.target.closest('#cdMobileBottomNav [data-nav-key]') : null;
         if (!item || !isMobile()) return;
         // 퀵칩 레일도 가로 스크롤이다. 여기엔 450ms 디듀프만 있어 스와이프가 탭으로 처리됐다.
         if (window.__cdGesture && window.__cdGesture.blocksActivation()) return;
         var collectionId = String(item.getAttribute('data-cd-mobile-open-collection') || '').trim();
-        var fullscreenId = String(item.getAttribute('data-cd-mobile-collection-fullscreen') || '').trim();
         var scrollId = String(item.getAttribute('data-cd-mobile-scroll') || '').trim();
 
         // 메인 5탭은 실제 링크다. 아래 고스트탭 디듀프(클릭 preventDefault)에 걸리면
         // 브라우저 기본 이동 자체가 취소되므로, 링크 탭은 pointerup 을 건드리지 않고
         // click 한 번만 처리한다.
-        if (!fullscreenId && !collectionId && !scrollId) {
+        if (!collectionId && !scrollId) {
           if (event.type !== 'click') return;
           var navKey = String(item.getAttribute('data-nav-key') || '');
           var shellAction = String(item.getAttribute('data-action') || '').trim();
@@ -13566,22 +12923,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
           // 모든 운세 탭이 아닌 탭을 누르면 열려 있던 오버레이를 먼저 닫는다.
           if (navKey !== 'fortunes' && window.cdMobileCollectionFullscreen && window.cdMobileCollectionFullscreen.isOpen()) {
             window.cdMobileCollectionFullscreen.close();
-          }
-
-          // 모든 운세는 이 캡처 핸들러가 단독으로 연다. 전역 data-action 위임까지
-          // 통과시키면 같은 탭에 두 번 열린 뒤 180ms 재측정까지 겹쳐 입력 반응이 늦어진다.
-          // data-action은 ?action= 딥링크 해석용으로 남기되, 실제 탭에서는 전파를 여기서 끝낸다.
-          if (navKey === 'fortunes' && shellAction === 'cdOpenAllFortunes') {
-            if (event.cancelable) event.preventDefault();
-            event.stopImmediatePropagation();
-            if (window.cdMobileCollectionFullscreen) {
-              window.cdMobileCollectionFullscreen.openAllCollections(true);
-            } else if (typeof window.cdOpenAllFortunes === 'function') {
-              window.cdOpenAllFortunes();
-            }
-            setActive(navKey);
-            schedule();
-            return;
           }
 
           // A tap can arrive before the deferred sheet controller is installed.
@@ -13641,14 +12982,13 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
         }
         if (event.type === 'pointerup') {
           lastPointerNavActivation = Date.now();
-          if ((fullscreenId || collectionId) && window.cdMobileCollectionFullscreen && typeof window.cdMobileCollectionFullscreen.guardEntryGestureClick === 'function') {
+          if (collectionId && window.cdMobileCollectionFullscreen && typeof window.cdMobileCollectionFullscreen.guardEntryGestureClick === 'function') {
             window.cdMobileCollectionFullscreen.guardEntryGestureClick();
           }
         }
         if (event.cancelable) event.preventDefault();
         event.stopPropagation();
-        if (fullscreenId) openFullscreenCollection(fullscreenId);
-        else if (collectionId) {
+        if (collectionId) {
           // 컬렉션 칩(타로·신탁 등)도 하단 메인과 동일한 풀스크린 오버레이로 연다
           if (window.cdMobileCollectionFullscreen && typeof window.cdMobileCollectionFullscreen.open === 'function') {
             window.cdMobileCollectionFullscreen.open(collectionId);
@@ -13792,15 +13132,6 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
     </template>
 
     <div class="cd-yehwa-divider" aria-hidden="true"></div>
-    <!-- ═══ ⑤ 전체 서비스 디렉토리 + 검색 (cd-home-renaissance-v20260723) ═══ -->
-    <section data-cd-funnel-section="service_index" class="cd-svc-index" id="cdServiceIndex" aria-labelledby="cdServiceIndexTitle">
-      <div class="moon-section-head cd-svc-index__head">
-        <span class="moon-section-kicker" data-cd-trans data-key="home.svcIndex.kicker">ALL SERVICES</span>
-        <h2 id="cdServiceIndexTitle" data-cd-trans data-key="home.svcIndex.title">더 많은 운세가 궁금하다면</h2>
-        <p data-cd-trans data-key="home.svcIndex.lead">타로·신탁·명상·프리미엄 리포트까지, 찾고 싶은 서비스를 검색하거나 아래 컬렉션을 열어보세요.</p>
-      </div>
-    </section>
-
       <script data-marker="home-profile-card-form-panel-v20260820">
         /* 프로필 카드 아래 입력폼 펼치기. 폼을 사람 앞에 내놓는 지점이 여러 곳이라
            (프로필 시트의 새로 만들기·수정, 가입 직후 유도, 베다점 프로필 요구, 운세 선택 카드)
@@ -14894,17 +14225,7 @@ html[data-cd-lang]:not([data-cd-lang="ko"]) #cdPickWhyJosa{display:none}
              id와 동작은 유지해 접힌 [data-cd-home-secondary]를 같은 제어로 연다. -->
         <!-- homeMore moved intact into #cdHomeFunnel at build time. -->
 
-      <!-- 고민 선택 진입. 체계(사주·타로·자미두수…)가 아니라 고민으로 묻는다.
-           2026-09-06(홈 IA PR-B): 히어로 직후에서 2차 패널의 접기 축([data-cd-home-secondary], #cdHomeExpandToggle 뒤)으로 옮겼다.
-           1차 동선은 #cdSignatureConsult 머리글의 "#cdConcernPick" 링크 — 접기 스크립트의 캡처 핸들러가 먼저 펼치고 이동한다.
-           방문자는 운세 전문가가 아니라서 "사주를 볼까 자미두수를 볼까"를 판단하게 하면 이탈한다.
-           2026-10-02(질문 우선 전환): 그림 타일 8장(카테고리 + 대표 질문) → 탭하면 그 카테고리의 질문 카드 3장.
-           카드 순서는 질문 → 답의 범위 한 줄 → 엔진 배지 + 가격이다. 링크는 기존 href·data-action 만 쓴다.
-           가격은 결제 전에 보이도록 카드에 적는다. 정본은 worker/lib/paid-feature-registry.js 이고, 카드마다
-              data-cd-price-key(무료는 data-cd-price-free)를 달아 verify-home-service-registry 의 #cdConcernPick 절이
-              금액을 대조한다. 결제는 각 상품 페이지의 기존 게이트가 처리한다(커스텀 체크아웃은 금지 패턴).
-           🔴 data-feature-key·data-coin-cost·data-tile-lock-* 는 달지 않는다 — 코인 게이트와 미리보기 시트가 무장된다.
-           패널 8개는 전부 DOM 에 두고 hidden 으로만 감춘다 — 정적 텍스트가 색인·AdSense 분량에 집계된다. -->
+      <!-- 상담 카드 공용 모양(.cd-concern). 사주 결과의 다음 질문 묶음과 초융합 안내가 쓴다. -->
       <style id="cd-concern-pick-v20260824">
 html body .cd-concern{max-width:var(--cd-w-grid,1280px);margin:var(--cd-sp-xl,36px) auto var(--cd-sp-sm,10px);padding:0 clamp(12px,3vw,24px)}
 html body .cd-concern__head{margin:0 0 var(--cd-sp-lg,24px);text-align:center}
@@ -15014,88 +14335,6 @@ html body .cd-result-fusion .cd-concern__fusion::before,html body .cd-result-fus
   html body .cd-concern__panel{animation:none}
 }
       </style>
-      <!-- concern moved intact into #cdHomeFunnel at build time. -->
-      <script data-marker="cd-concern-pick-v20260824">
-        /* 위임 핸들러 1개. 카드를 누르면 그 고민의 패널만 남긴다.
-           패널은 마크업에 전부 들어 있고 hidden 만 오간다 — 새 진입점·새 결제 경로를 만들지 않는다.
-           v20260824: 패널 상단 캐럿(::before)의 x 를 선택 카드 중심에 맞춘다. 값은 --cd-concern-caret
-           하나뿐이고 레이아웃 읽기는 rAF 안에서 한 번만 한다(클릭·리사이즈·최초 가시화 시). */
-        (function () {
-          var root = document.getElementById('cdConcernPick');
-          if (!root) return;
-          var cards = root.querySelectorAll('[data-cd-concern]');
-          var panels = root.querySelectorAll('[data-cd-concern-panel]');
-
-          function activeCard() {
-            for (var i = 0; i < cards.length; i += 1) {
-              if (cards[i].getAttribute('aria-expanded') === 'true') return cards[i];
-            }
-            return null;
-          }
-          function syncCaret() {
-            var card = activeCard();
-            var panel = root.querySelector('[data-cd-concern-panel]:not([hidden])');
-            if (!card || !panel) return;
-            var pr = panel.getBoundingClientRect();
-            var cr = card.getBoundingClientRect();
-            /* 섹션이 아직 안 그려졌으면(폭 0) 손대지 않는다 — CSS 폴백 50% 가 남는다. */
-            if (!pr.width || !cr.width) return;
-            var x = cr.left + cr.width / 2 - pr.left;
-            /* 패널과 타일 줄은 같은 1080px 축이지만 바깥 열 타일 중심이 둥근 모서리에 걸릴 수 있다.
-               그 경우 가장자리로 붙여 방향만 남긴다. 40 은 패널 모서리 반경(26px)보다 커야
-               캐럿이 둥근 코너 위에 얹히지 않는다. */
-            var edge = 40;
-            if (x < edge) x = edge;
-            if (x > pr.width - edge) x = pr.width - edge;
-            panel.style.setProperty('--cd-concern-caret', Math.round(x) + 'px');
-          }
-          function scheduleSync() {
-            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(syncCaret);
-            else syncCaret();
-          }
-          /* 2026-10-02: 모바일에서 타일 8장이 2열×4줄이라 아래 줄을 누르면 열린 패널이 화면 밖에 생긴다.
-             패널 머리가 화면 아래 1/3 에 있을 때만 끌어올린다 — 이미 보이는 패널은 움직이지 않는다. */
-          function revealPanel() {
-            var panel = root.querySelector('[data-cd-concern-panel]:not([hidden])');
-            if (!panel || typeof window.scrollTo !== 'function') return;
-            var top = panel.getBoundingClientRect().top;
-            var vh = window.innerHeight || 0;
-            if (!vh || top <= vh * 0.66) return;
-            var reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({ top: (window.scrollY || window.pageYOffset || 0) + top - Math.min(96, vh * 0.12), behavior: reduce ? 'auto' : 'smooth' });
-          }
-
-          root.addEventListener('click', function (event) {
-            var card = event.target && event.target.closest ? event.target.closest('[data-cd-concern]') : null;
-            if (!card || !root.contains(card)) return;
-            var picked = card.getAttribute('data-cd-concern');
-            for (var i = 0; i < cards.length; i += 1) {
-              cards[i].setAttribute('aria-expanded', cards[i] === card ? 'true' : 'false');
-            }
-            for (var j = 0; j < panels.length; j += 1) {
-              if (panels[j].getAttribute('data-cd-concern-panel') === picked) panels[j].removeAttribute('hidden');
-              else panels[j].setAttribute('hidden', '');
-            }
-            scheduleSync();
-            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(revealPanel);
-            /* 2026-10-02 질문 선택 계측. 탭은 화면을 떠나지 않아 home_section_click 에 넣지 않고
-               영냥이 QuestionJourney 와 같은 이름(question_select)으로 따로 센다. 카탈로그 키만 싣는다. */
-            if (typeof window.cdTrack === 'function') {
-              window.cdTrack('question_select', { surface: 'home_concern_pick', topic_id: picked, question_id: picked, content_version: 'question-first-v1' });
-            }
-          });
-
-          window.addEventListener('resize', scheduleSync);
-          /* 홈은 섹션이 접힌 채로 시작할 수 있어 최초 계산이 폭 0 에 걸린다.
-             ResizeObserver 가 실제로 폭을 얻는 순간 한 번 더 잡아 준다(폴링·타이머 없음). */
-          if (typeof ResizeObserver === 'function') {
-            new ResizeObserver(syncCaret).observe(root);
-          } else {
-            scheduleSync();
-          }
-        })();
-      </script>
-
         <!-- ══════════════════════════════════════
              GROUP: 동물 & 관상
         ══════════════════════════════════════ -->
@@ -19371,11 +18610,11 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
      8KB 를 넘으면 외부 청크로 빠지며 data-marker 가 사라진다.
      🔴 레지스트리가 엔진보다 먼저 실행돼야 한다(defer 는 문서 순서를 지킨다). -->
 <script defer src="/js/core/service-registry.js?v=build-e984a58eedbc" data-marker="cd-home-service-registry-v20260819"></script>
-<script defer src="/js/core/home-service-finder.js?v=build-cd62e537d543" data-marker="cd-home-service-finder-v20260819"></script>
+<script defer src="/js/core/home-service-finder.js?v=build-22c70cf54cba" data-marker="cd-home-service-finder-v20260819"></script>
 <script defer src="/js/core/shell-sheet.js?v=build-da33f4e5c013"></script>
 <script defer src="/js/core/saju/reading-navigation.js"></script>
 <script defer src="/js/core/home-surface-motion.js"></script>
-<script defer src="/js/core/home-funnel.js?v=build-a9285b17bdf4"></script>
+<script defer src="/js/core/home-funnel.js?v=build-511e3ab9c56f"></script>
 <script type="module" src="/js/core/yehwa-home.mjs"></script>
 <script type="module" src="/js/core/home-yeoni.mjs?v=build-3f81a8f20c9a"></script>
 <script type="module" src="/js/core/home-story-library.mjs?v=build-36665a7f1d44"></script>
@@ -19509,7 +18748,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-59cdc1461fe0';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-0033eb9100ef';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -33677,7 +32916,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-59cdc1461fe0',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-0033eb9100ef',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},
@@ -38865,7 +38104,7 @@ function updateBadge() {
     if(!focusTarget&&_lastFocusFallback&&document.documentElement.contains(_lastFocusFallback)){
       focusTarget=_lastFocusFallback.querySelector('.fc-toggle-btn,.tarot-collection__header,[data-action="toggleCollection"]');
     }
-    if(!focusTarget)focusTarget=document.querySelector('#cdMobileFortuneOverview .cd-fov__cat, #cdMobileBottomNav [data-nav-key="explore"], #cdMobileBottomNav a');
+    if(!focusTarget)focusTarget=document.querySelector('#cdMobileBottomNav [data-nav-key="explore"], #cdMobileBottomNav a');
     _lastFocusFallback=null;
     if(focusTarget&&typeof focusTarget.focus==='function')focusTarget.focus();
     if(window.__cdMobileFortuneTrace)window.__cdMobileFortuneTrace.record('modal:close',{component:'MobileFeatureBottomSheet'});
@@ -40786,50 +40025,6 @@ html.neo-mode .tile-pvw-overlay.pvw-prem .tile-pvw-cta-sticky,body.neo-mode .til
   body:not(.neo-mode) .cd-mobile-collection-fullscreen :is(.tarot-tile__desc,.feature-card__desc){color:#70445c!important;text-shadow:none!important}
   body:not(.neo-mode) .cd-mobile-collection-fullscreen .pvc-meta-badge{color:#6a3659!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(212,183,124,.34)!important;text-shadow:none!important}
   body:not(.neo-mode) .cd-mobile-collection-fullscreen .pvc-meta-badge--cta{color:#2f1329!important;background:linear-gradient(135deg,#fff8dc,#ead089 62%,#f4bed1)!important;border-color:rgba(74,36,67,.24)!important}
-  /* ══ 모든 운세 진입 개요 (cd-fortune-overview) ══
-     '모든 운세' 탭으로 오버레이를 열면 특정 컬렉션이 아니라 이 개요가 먼저 뜬다.
-     상단 = 즐겨찾기·최근 이용(있을 때만), 하단 = 카테고리 8종 그리드. */
-  #cdMobileFortuneOverview{position:fixed;inset:var(--cd-collection-chrome-h,48px) 0 0 0;height:auto;max-height:calc(100svh - var(--cd-collection-chrome-h,48px));z-index:965;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px calc(20px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:linear-gradient(180deg,#fff6ea,#ffeede)}
-  #cdMobileFortuneOverview.is-open{display:block;animation:cdFortuneOverviewIn .28s cubic-bezier(.22,1,.36,1) both}
-  @keyframes cdFortuneOverviewIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-  html.neo-mode #cdMobileFortuneOverview{background:linear-gradient(180deg,#120e1a,#1a1226)}
-
-  .cd-fov__section{margin:0 0 20px}
-  .cd-fov__heading{display:flex;align-items:center;gap:6px;margin:0 0 9px;font-size:.82rem;font-weight:900;letter-spacing:-0.01em;color:#6a3659}
-  html.neo-mode .cd-fov__heading{color:#c9b8f2}
-  .cd-fov__rail{display:flex;gap:9px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px;scroll-snap-type:x proximity}
-  .cd-fov__rail::-webkit-scrollbar{display:none}
-  .cd-fov__pin{position:relative;flex:0 0 auto;width:44%;max-width:190px;min-height:48px;scroll-snap-align:start}
-
-  /* 최근·즐겨찾기 미니 카드 */
-  .cd-fov__pin-open{display:block;width:100%;min-height:56px;padding:11px 38px 11px 12px;border:1px solid rgba(212,183,124,.34);border-radius:14px;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(255,247,250,.9));color:#3c1830;font:inherit;font-size:.76rem;font-weight:800;line-height:1.32;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 18px rgba(150,72,104,.1),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s ease,box-shadow .2s ease}
-  .cd-fov__pin-open:active{transform:scale(.98)}
-  .cd-fov__pin-cat{display:block;margin-top:3px;font-size:.66rem;font-weight:700;color:#8a5c76}
-  .cd-fov__star{position:absolute;top:4px;right:4px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:transparent;color:#b99a5c;font-size:.9rem;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  .cd-fov__star[aria-pressed="true"]{color:#d9a441}
-  html.neo-mode .cd-fov__pin-open{border-color:rgba(168,85,247,.28);background:linear-gradient(150deg,rgba(40,28,66,.94),rgba(28,22,50,.9));color:#f0e7fe;box-shadow:0 8px 18px rgba(10,6,24,.4)}
-  html.neo-mode .cd-fov__pin-cat{color:#b8a6e0}
-
-  /* 카테고리 그리드 */
-  .cd-fov__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .cd-fov__cat{display:flex;flex-direction:column;gap:3px;min-height:112px;padding:14px 12px;border:1px solid rgba(212,183,124,.34);border-radius:16px;background:linear-gradient(150deg,rgba(255,255,255,.97),rgba(255,247,250,.9));color:#3c1830;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 10px 22px rgba(150,72,104,.1),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .2s ease,box-shadow .2s ease}
-  .cd-fov__cat:active{transform:scale(.985)}
-  .cd-fov__cat-icon{font-size:1.5rem;line-height:1.1}
-  .cd-fov__cat-name{font-size:.88rem;font-weight:950;letter-spacing:-0.01em}
-  .cd-fov__cat-count{font-size:.7rem;font-weight:800;color:#a2703f}
-  .cd-fov__cat-sub{margin-top:1px;font-size:.68rem;font-weight:600;line-height:1.35;color:#70445c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .cd-fov__cat:focus-visible,.cd-fov__pin-open:focus-visible,.cd-fov__star:focus-visible{outline:2px solid #b31955;outline-offset:2px}
-  html.neo-mode .cd-fov__cat{border-color:rgba(168,85,247,.28);background:linear-gradient(150deg,rgba(40,28,66,.94),rgba(28,22,50,.9));color:#f0e7fe;box-shadow:0 10px 22px rgba(10,6,24,.42)}
-  html.neo-mode .cd-fov__cat-count{color:#e8d5a3}
-  html.neo-mode .cd-fov__cat-sub{color:#c2b2e4}
-  html.neo-mode .cd-fov__cat:focus-visible,html.neo-mode .cd-fov__pin-open:focus-visible,html.neo-mode .cd-fov__star:focus-visible{outline-color:#c4b5fd}
-
-  @media (prefers-reduced-motion: reduce){
-    #cdMobileFortuneOverview.is-open{animation:none}
-    .cd-fov__cat,.cd-fov__pin-open{transition:none}
-    .cd-fov__cat:active,.cd-fov__pin-open:active{transform:none}
-  }
-
   /* 모든 운세는 바텀시트가 아니라 독립적인 앱 화면이다. 하단 탭의
      레이아웃·터치 영역을 제거해 safe area 전체를 콘텐츠에 돌려준다. */
   body.cd-all-fortunes-fullscreen #cdMobileBottomNav{transform:translateY(calc(100% + 18px))!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
@@ -40961,41 +40156,6 @@ html.neo-mode .tile-pvw-overlay.pvw-prem .tile-pvw-cta-sticky,body.neo-mode .til
   html body:not(.neo-mode) .cd-mobile-collection-tab:is([aria-current="page"],.is-active){background:#b31955!important;border-color:#b31955!important;color:#fff!important;box-shadow:0 3px 8px -5px rgba(179,25,85,.45)!important}
   html body.neo-mode .cd-mobile-collection-tab{background:#211931!important;border:1px solid rgba(232,213,163,.22)!important;color:#d8c8ea!important;box-shadow:none!important;font-weight:800!important}
   html body.neo-mode .cd-mobile-collection-tab:is([aria-current="page"],.is-active){background:#e8d5a3!important;border-color:#e8d5a3!important;color:#1c1530!important}
-
-  /* ── 개요 ── */
-  html body:not(.neo-mode) #cdMobileFortuneOverview{background:radial-gradient(circle at 88% 0%,rgba(255,226,236,.7),transparent 30%),linear-gradient(180deg,#fdf6f0,#fff1e6)}
-  html body.neo-mode #cdMobileFortuneOverview{background:radial-gradient(circle at 88% 0%,rgba(196,181,253,.14),transparent 32%),linear-gradient(180deg,#120e1a,#1a1226)}
-  #cdMobileFortuneOverview{padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))}
-  .cd-afy-hero{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:16px 18px 16px 14px;overflow:hidden;border:1px solid rgba(183,121,110,.34);border-radius:22px;background:linear-gradient(145deg,#fffdfb,#fff3f5);box-shadow:0 14px 30px -18px rgba(141,53,98,.4)}
-  .cd-afy-hero__persona{flex:0 0 auto;width:76px;height:76px;border:3px solid #fff7eb;border-radius:50%;object-fit:cover;object-position:50% 14%;background:#fff3f5;box-shadow:0 8px 18px rgba(141,53,98,.18)}
-  #cdMobileFortuneOverview .cd-afy-hero__persona{width:76px!important;height:76px!important;max-width:none!important;aspect-ratio:1/1}
-  .cd-afy-hero__copy{position:relative;min-width:0;display:grid;gap:3px}
-  .cd-afy-hero__title{margin:0;font-family:var(--font-display);font-size:1.22rem;font-weight:700;line-height:1.3;letter-spacing:-.02em;color:#3c1830;word-break:keep-all}
-  .cd-afy-hero__meta{margin:0;font-size:.74rem;font-weight:600;line-height:1.5;color:#70445c;word-break:keep-all}
-  .cd-afy-hero__moon{position:absolute;top:12px;right:16px;width:20px;height:20px;border-radius:50%;box-shadow:inset 6px -3px 0 #9a6b2e;transform:rotate(-18deg);opacity:.8}
-  #cdMobileFortuneOverview .cd-afy-hero__flower{display:block;right:-34px;bottom:-42px;width:132px;height:132px;opacity:.26}
-  body.neo-mode .cd-afy-hero{border-color:rgba(232,213,163,.3);background:linear-gradient(145deg,#211931,#171126);box-shadow:0 16px 34px -18px rgba(0,0,0,.6)}
-  body.neo-mode .cd-afy-hero__persona{border-color:#2a2242;background:#211931}
-  body.neo-mode .cd-afy-hero__title{color:#f4eeff}
-  body.neo-mode .cd-afy-hero__meta{color:#d8c8ea}
-  body.neo-mode .cd-afy-hero__moon{box-shadow:inset 6px -3px 0 #e8d5a3}
-  #cdMobileFortuneOverview .cd-fov__heading{font-family:var(--font-display);font-size:.94rem;font-weight:700;color:#3c1830}
-  #cdMobileFortuneOverview .cd-fov__heading::after{content:"";flex:1 1 auto;height:1px;margin-left:8px;background:linear-gradient(90deg,rgba(154,107,46,.5),transparent)}
-  body.neo-mode #cdMobileFortuneOverview .cd-fov__heading{color:#f4eeff}
-  body.neo-mode #cdMobileFortuneOverview .cd-fov__heading::after{background:linear-gradient(90deg,rgba(232,213,163,.45),transparent)}
-  #cdMobileFortuneOverview .cd-fov__grid{gap:12px}
-  #cdMobileFortuneOverview .cd-fov__cat{position:relative;isolation:isolate;overflow:hidden;gap:3px;min-height:0;padding:8px 8px 13px;border-radius:18px;border-color:rgba(183,121,110,.34);background:linear-gradient(160deg,#fffdfb,#fff5f7)}
-  body.neo-mode #cdMobileFortuneOverview .cd-fov__cat{border-color:rgba(232,213,163,.22);background:linear-gradient(160deg,#211931,#171126)}
-  #cdMobileFortuneOverview :is(.cd-fov__cat-thumb,.cd-fov__cat-icon){display:grid;place-items:center;margin:0 0 7px;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,rgba(244,190,209,.4),transparent 60%),linear-gradient(150deg,#fff6fb,#ffeef5 55%,#fdf6ec)}
-  #cdMobileFortuneOverview .cd-fov__cat-icon{font-size:1.9rem}
-  #cdMobileFortuneOverview .cd-fov__cat-thumb>img{display:block;width:100%;height:100%;object-fit:cover}
-  body.neo-mode #cdMobileFortuneOverview :is(.cd-fov__cat-thumb,.cd-fov__cat-icon){background:radial-gradient(120% 90% at 50% 0%,rgba(167,139,250,.3),transparent 60%),linear-gradient(150deg,#171231,#0d0a20)}
-  #cdMobileFortuneOverview :is(.cd-fov__cat-name,.cd-fov__cat-count,.cd-fov__cat-sub){position:relative;padding-inline:4px}
-  #cdMobileFortuneOverview .cd-fov__cat-name{font-family:var(--font-display);font-size:.94rem;font-weight:700}
-  #cdMobileFortuneOverview .cd-fov__cat-count{color:#8a5e26}
-  body.neo-mode #cdMobileFortuneOverview .cd-fov__cat-count{color:#e8d5a3}
-  #cdMobileFortuneOverview .cd-fov__cat-flower{display:block;right:-24px;bottom:-26px;width:76px;height:76px;opacity:.2}
-  #cdMobileFortuneOverview .cd-fov__pin-open{border-color:rgba(183,121,110,.34)}
 
   /* ── 컬렉션 화면 ── */
   /* 판 배경은 컬렉션별 ID 규칙(2 ID)이 쥐고 있어 #inputPage #cdAllFortunesStage 로 넘는다. 컬렉션 아트는 헤더 카드로 옮긴다. */

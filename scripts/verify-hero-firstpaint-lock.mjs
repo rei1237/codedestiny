@@ -61,7 +61,7 @@ const HERO_SCOPES = ["header.logo-area", "#authQuickLinks"];
 /* 3번 배지는 2026-08-30 에 #honeyMembershipMini(가격표) → #cdWhyUs(차별점 설명)로 옮겼다.
    섹션·라우트는 그대로 두고 첫 방문 동선만 바꾼 것이다 — 이용권 진입은 하단 내비 /points 와
    #honeyMembershipMini 섹션 자체가 계속 맡는다. */
-const TRUST_TARGETS = ["cdFortunePick", "cdServiceIndex", "cdWhyUs"];
+const TRUST_TARGETS = ["cdFortunePick", "cdWhyUs"];
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
@@ -80,6 +80,10 @@ if (raw.includes('id="cdHomeFunnel"')) {
   const sceneEnd = raw.indexOf('<nav class="gk-home-band gk-home-worries"', start);
   assert(start > 0 && sceneEnd > start, 'home hero and the worry tiles right after it must exist');
   const scene = raw.slice(start, sceneEnd);
+  // 2026-12-28: 옛 목록 자리(#cdServiceIndex)를 지웠다. 히어로 다음 구역에서 둘러보기 화면으로 바로 갈 수 있어야 한다.
+  const worries = raw.slice(sceneEnd, raw.indexOf('</nav>', sceneEnd));
+  assert.match(worries, /<a [^>]*href="\/ggulggul\/services\/"/, 'home must open the Explore screen right after the hero');
+  assert.doesNotMatch(raw, /id="cdServiceIndex"|target:\s*'cdServiceIndex'/);
   const loader = readFileSync(resolve(root, 'js/core/home-yeoni-portrait.js'), 'utf8');
   // Verify both actual randomized forms and the responsive candidate dimensions.
   for (const [random, form] of [[0.2, 'human'], [0.8, 'pig']]) {

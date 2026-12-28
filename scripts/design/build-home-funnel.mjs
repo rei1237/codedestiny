@@ -9,6 +9,7 @@ import { JSDOM } from 'jsdom';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { CURRENT_PASS_PLANS, CURRENT_PASS_POLICY_VERSION } from '../../lib/payment/pass-policy.js';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 import { renderNeoEmailHomeEntry } from '../../lib/brand/neo-email-home-entry.mjs';
@@ -17,21 +18,14 @@ import { renderConsultationMethodGuide } from '../../lib/brand/consultation-meth
 
 import { brandCopy } from '../../lib/seo/brand-copy.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
-import { renderYehwaHome, renderHomeWorries, renderHomeCategoryMap, renderSituationCards, renderLightSajuAndMasters, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
+import { renderYehwaHome, renderHomeWorries, renderHomeCategoryMap, renderSituationCards, renderLightSajuAndMasters } from '../../lib/marketing/yehwa-home.mjs';
 import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-trust-compare.mjs';
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
-import { chatQuestionFeatureKey } from '../../lib/fortune/chat-products.js';
-import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { renderFreePromoShellBanner } from '../../lib/marketing/free-promo-shell.mjs';
-import { popularTop5SkeletonHtml, POPULAR_TOP5_ENABLED, POPULAR_TOP5_CURATED_TITLE } from '../../js/core/popular-top5.mjs';
 
-const campaignDisplayTime = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1;
 const original = readFileSync('index.html', 'utf8');
-// 인기 TOP5 자리·스켈레톤을 미리 그린다(2026-11-22 즉시 표시·CLS 방지). 채우기는 js/core/yehwa-home.mjs → popular-top5.mjs.
-const popularTop5ShellHtml = () => POPULAR_TOP5_ENABLED ? '<link rel="stylesheet" href="/styles/popular-top5.css?v=build-000000000000"><section class="cd-pop5" data-cd-pop5-shell data-cd-no-trans data-cd-korean-only aria-label="' + POPULAR_TOP5_CURATED_TITLE + '">' + popularTop5SkeletonHtml() + '</section>' : '';
 const vars = {mvSrc720:moonlightVideo.src720,mvSrc1080:moonlightVideo.src1080,mvCaptions:moonlightVideo.captions};
-vars.popularRanking = popularTop5ShellHtml();
 vars.consultationMethods = renderConsultationMethodGuide('ggul-consultation-methods');
 
 const introductionArt = JSON.parse(readFileSync('lib/marketing/service-introduction-art.json', 'utf8'));
@@ -82,68 +76,6 @@ const FUSION_SYSTEMS = ['사주', '자미두수', '숙요', '베다', '점성술
 const FUSION_AREAS = ['타고난 성향', '인생의 시기', '연애', '결혼', '재물', '직업', '건강', '인간관계'];
 // Preserve old fragment targets without a second visible standalone entry.
 vars.fusionSignature = '<span id="cdhFusionSignature" aria-hidden="true"></span>';
-// 다른 재밌는 운세 — 질문 카테고리(2026-10-17 복구). e76391603 에서 빠진 #cdConcernPick 을 데이터로 다시 그린다.
-// DOM 계약(카드·패널·질문 링크 속성)과 home.concernPick.* i18n 키는 예전 그대로 — index.html 의 토글 스크립트·계측(analytics.js)을 재사용한다.
-// 카테고리마다 핵심 질문 셋, 보조 링크는 무료인 것만 남긴다. price 는 i18n 가격 키(w5000 / from5000 / free)이고 레지스트리 금액과 대조한다.
-const QUESTION_MASTER = {
-  yeoni: '/images/master-profiles/avatars/yeoni.webp', neo: '/images/master-profiles/avatars/neo.webp', yun: '/images/master-profiles/avatars/yun.webp',
-  hanbi: '/images/master-profiles/avatars/hanbi.webp', musung: '/images/master-profiles/avatars/musung.webp', master: '/images/master-profiles/avatars/master.webp',
-  yeongnyangi: '/assets/yeongnyangi/original/avatar.webp',
-};
-const QUESTION_CATEGORIES = [
-  { id: 'love', label: '사랑', chip: '그 사람의 마음 · 내 다음 연애', img: '/images/home-questions/love', questions: [
-    { id: 'loveMind', href: '/tarot/mindscan/', key: 'tarot-mindscan', master: 'yeoni', t: '그 사람의 말과 행동, 왜 다를까?', b: '말과 행동 사이 타로', price: 'w5000' },
-    { id: 'loveStatus', href: '/tarot/love/', key: 'tarot-love-relationship', master: 'yeoni', t: '우리는 지금 어떤 사이일까?', b: '타로 · 우리는 무슨 사이?', price: 'w5000' },
-    { id: 'loveNext', href: '/master-love-codex/', key: 'master-love-codex', master: 'master', t: '내 다음 연애는 언제 시작될까?', b: '사주 · 마스터 인연의 서', price: 'from30000' },
-  ] },
-  { id: 'reunion', label: '재회', chip: '다시 만날 가능성', img: '/images/home-questions/reunion', questions: [
-    { id: 'reunionAgain', href: '/tarot/reunion/', key: 'tarot-reunion-reading', master: 'yeoni', t: '우리, 다시 만날 수 있을까?', b: '재회운 타로', price: 'w5000' },
-    { id: 'reunionContact', href: '/yeongnyangi/?question=reconnect#questions', key: 'yeongnyangi-tarot-mackerel', master: 'yeongnyangi', t: '다시 연락해도 될까, 기다려야 할까?', b: '영냥이 · 타로', price: 'from10000' },
-    { id: 'reunionClosure', href: '/fortune-tea-house/', key: 'fortune-tea-house-tarot-consultation', master: 'yeoni', t: '이 마음, 어떻게 정리하면 좋을까?', b: '타로·사주 · 운명의 찻집', price: 'from5000' },
-  ] },
-  { id: 'marriage', label: '결혼', chip: '결혼할 사람', img: '/images/home-questions/marriage', questions: [
-    { id: 'marriagePartner', href: '/yeongnyangi/?question=partner#questions', key: 'yeongnyangi-saju-mackerel', master: 'yeongnyangi', t: '나는 어떤 사람과 결혼하게 될까?', b: '영냥이 · 사주', price: 'from10000' },
-    { id: 'marriageDate', href: '/nakshatra/muhurta/', key: 'nakshatra-muhurta', master: 'yun', t: '이 일, 언제 하면 좋을까?', b: '인도 점성술 · 택일 무후르타', price: 'w5000' },
-  ] },
-  { id: 'money', label: '돈', chip: '돈이 풀리는 때', img: '/assets/yeongnyangi/scenes/wealth', questions: [
-    { id: 'moneyWhen', href: '/yeongnyangi/?question=money#questions', key: 'yeongnyangi-saju-salmon', master: 'yeongnyangi', t: '내 돈은 언제부터 풀릴까?', b: '영냥이 · 사주', price: 'from15000' },
-    { id: 'moneyWay', href: '/ziwei/chart/', master: 'musung', t: '나에게 맞는 돈 버는 방식은 뭘까?', b: '자미두수 명반', price: 'free' },
-    { id: 'moneyMonth', href: '/tarot/year/', key: 'tarot-year-fortune', master: 'yeoni', t: '돈이 모이는 달을 미리 알 수 있을까?', b: '타로 · 십이지신 천운 타로', price: 'w5000' },
-  ] },
-  { id: 'career', label: '일', chip: '이직해도 될까', img: '/assets/yeongnyangi/scenes/work', questions: [
-    { id: 'careerMove', href: '/tarot-ijik.html', key: 'tarot-ijik', master: 'yeoni', t: '지금 이직해도 괜찮을까?', b: '타로 · 이직 운명의 카드', price: 'w5000' },
-    { id: 'careerFit', href: '/yeongnyangi/?question=career-astrology#questions', key: 'yeongnyangi-astrology-salmon', master: 'yeongnyangi', t: '나에게 맞는 일은 따로 있을까?', b: '영냥이 · 점성술', price: 'from15000' },
-    { id: 'careerTurn', href: '/destiny-compass/', key: 'destiny-compass-life-voyage', master: 'neo', t: '지금 방향을 바꿔도 될까?', b: '4체계 · 운명의 나침반', price: 'w5000' },
-  ] },
-  { id: 'future', label: '미래', chip: '내 인생의 황금기 · 올해 가장 중요한 일', img: '/assets/yeongnyangi/scenes/journey', questions: [
-    { id: 'futurePrime', href: '/life-book-ai/', key: 'life-book-ai-consultation', master: 'yun', t: '내 인생의 황금기는 언제일까?', b: '사주 대운 · 인생의 책', price: 'w30000' },
-    { id: 'futureYear', href: '/new-year-ai-consultation/', key: 'new-year-ai-consultation', master: 'neo', t: '올해 나에게 가장 중요한 일은 뭘까?', b: '사주 · 신년운세', price: 'w30000' },
-    { id: 'futureCross', href: '/fusion-fortune/?from=home_question', key: 'fusion-fortune-consultation', master: 'musung', fusion: true, t: '운세마다 말이 다를 때, 무엇을 따를까?', b: '6체계 교차 · 초융합 심층 리딩', price: 'w50000' },
-  ] },
-  { id: 'self', label: '나 자신', chip: '나는 왜 같은 선택을 반복할까?', img: '/assets/yeongnyangi/scenes/self', questions: [
-    { id: 'selfRepeat', href: '/yeongnyangi/readings/saju/', key: 'yeongnyangi-saju-mackerel', master: 'yeongnyangi', t: '나는 왜 같은 선택을 반복할까?', b: '영냥이 · 사주', price: 'from10000' },
-    { id: 'selfStrength', href: '/saju/animal-destiny/', key: 'animal-destiny-unlock', master: 'neo', t: '남들이 모르는 내 강점은 뭘까?', b: '사주 · 십이운성 동물점', price: 'w7000', alt: { href: '/human-design/', name: '휴먼 디자인' } },
-    { id: 'selfGrain', href: '/?action=cdOneStepFreeSajuEntry', master: 'neo', t: '나는 어떤 결의 사람일까?', b: '사주팔자', price: 'free' },
-  ] },
-  { id: 'people', label: '인간관계', chip: '가까워질수록 왜 지칠까?', img: '/images/home-questions/people', questions: [
-    { id: 'peopleTired', href: '/yeongnyangi/readings/sukuyo/', key: 'yeongnyangi-sukuyo-mackerel', master: 'yeongnyangi', t: '가까워질수록 왜 지칠까?', b: '영냥이 · 숙요', price: 'from10000', alt: { href: '/index.html?action=openSukuyoModal', name: '숙요점' } },
-    { id: 'peopleMatch', href: '/nakshatra/compat/', key: 'nakshatra-compat', master: 'hanbi', t: '그 사람과 나, 어떤 궁합일까?', b: '인도 점성술·숙요 · 동서 통합 궁합', price: 'w5000' },
-    { id: 'peopleDistance', href: '/fortune-chat/', key: 'fortune-chat-consultation', master: 'yeoni', t: '이 관계, 거리를 둬야 할까?', b: '대화형 운명 상담', price: 'w5000' },
-  ] },
-];
-const questionPriceLabel = price => {
-  if (price === 'free') return '무료';
-  const [, from, amount] = price.match(/^(w|from)(\d+)$/);
-  return won(amount) + (from === 'from' ? '부터' : '');
-};
-for (const question of QUESTION_CATEGORIES.flatMap(category => category.questions)) {
-  if (!QUESTION_MASTER[question.master]) throw new Error('Unknown question master: ' + question.id);
-  if (question.price === 'free') { if (question.key) throw new Error('Free home question must not carry a paid feature key: ' + question.id); continue; }
-  // Free access overrides historical registry amounts kept for purchase reconciliation.
-  if (isFreeFortuneFeatureKey(question.key, campaignDisplayTime)) { question.price = 'free'; continue; }
-  const amount = Number(FEATURE_KEY_PRICE_TABLE[question.key]?.amountKRW);
-  if (amount !== Number(question.price.replace(/\D/g, ''))) throw new Error(`Home question ${question.id} says ${question.price}; registry amount for ${question.key} is ${amount}`);
-}
 // 덱 순서가 곧 강약이다. 대표 상담 3종(연애 비책·신년운세·인생의 책)을 Ⅰ–Ⅲ 첫 줄에 두고, 네오·연이·마스터 상담이 뒤를 잇는다.
 const storySlugByProduct = {'love-secret-ai':'love-secret','new-year-ai':'new-year','life-book-ai':'life-book','neo-operation-room':'neo','fortune-tea-house':'tea','master-love-codex':'codex'};
 const signatureProducts = [
@@ -258,11 +190,6 @@ const signaturePrice = (featureKey, suffix = '') => {
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error(`Missing signature consultation price: ${featureKey}`);
   return `${amount.toLocaleString('ko-KR')}원${suffix}`;
 };
-// Keep the established consultation entries; the shared picker owns layout.
-const introCards = [
-  { id: 'fortune-chat', href: '/fortune-chat/?character=yeoni', title: '연이와 대화하기', desc: '말로 풀어놓고 싶은 고민을 연이와 차근차근 살펴봐요.', image: '/images/service-introductions/fortune-chat-yeoni.webp', action: '연이와 상담하기' },
-  { id: 'yeongnyangi-question', href: '/yeongnyangi/', title: '영냥이 고민 상담', desc: '연애·일·돈 고민을 남기면, 질문에 맞춘 AI 운세 해석과 행동 조언을 받아요.', image: '/images/service-introductions/yeongnyangi-question-v2-640.webp', action: '영냥이에게 물어보기' },
-];
 // 달빛 이야기는 대표 상담이 아니라 MV 아래 슬롯({{moonStories}})에 둔다.
 vars.moonStories = readFileSync("templates/home-moon-stories.html", "utf8").replace("{{webtoonShelf}}", renderStoryLibrary());
 const picker = renderHomeConsultationPicker({
@@ -270,18 +197,12 @@ const picker = renderHomeConsultationPicker({
   catalog: registryWindow.__cdServiceRegistry,
   basicIds: FREE_CARDS.map(card => card.id),
   products: signatureProducts.map(product => ({...product, priceLabel:signaturePrice(product.featureKey, product.priceSuffix), resultFormat:product.resultFormat || storyBenefits[storySlugByProduct[product.id]].join(' · ')})),
-  intros: introCards.map(card => card.id === 'yeongnyangi-question' ? {...card, featureKey:chatQuestionFeatureKey('mackerel'), priceLabel:signaturePrice(chatQuestionFeatureKey('mackerel'), '부터'), priceSuffix:'부터'} : card),
-  categories: QUESTION_CATEGORIES.map(category => ({...category, questions:category.questions.map(question => ({...question, priceLabel:questionPriceLabel(question.price)}))})),
 });
 
 // 2026-12-11 홈 재구성(설계 B): 대표 상담(6)·카테고리 섹션(8)·이야기 웹툰 레일(9)을 템플릿 자리로 나눠 싣는다.
 vars.featured = '<div class="cdh-slot" id="cdhFeatured"><div id="cdhSignatureSlot"><span id="homeSignature"></span>' + picker.featured + '</div></div>';
 vars.basicStories = picker.basicStories;
-// 6단계 카탈로그(설계 C): 칩 내비·스켈레톤, 그리고 홈에서 옮겨 온 고민별 상담 접힘(#homeConcerns·#cdConcernPick).
-vars.concernsFold = picker.concerns;
-vars.catalogChips = renderCatalogChips();
-vars.catalogSkeleton = renderCatalogSkeleton();
-// 카탈로그 런타임(home-service-finder.js)이 읽는 카테고리 정본 JSON. 화면 구역이 아니라 '모든 운세' 창 바로 뒤에 둔다.
+// 프로필 카드 운세 고르기(home-service-finder.js)가 읽는 카테고리 정본 JSON. 화면 구역이 아니다.
 vars.homeCategoryMap = renderHomeCategoryMap();
 // 색인 허브 9개 그림 카드(웹툰 서가 바로 아래). FLOW_V2 off 면 예전 링크 목록이 같은 자리에 돌아온다.
 vars.footerDirectory = renderHomeDirectorySlot();

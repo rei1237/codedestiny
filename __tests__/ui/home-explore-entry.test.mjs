@@ -18,8 +18,8 @@ test('홈에 옛 목록 구역 여섯 개와 그 코드가 남아 있지 않다'
     for (const gone of ['.gk-home-cats', '.gk-home-cat', '#cdhStart', '#flowV2Home', '#flowV2HomeMore', '#cdhLightFortunes', '.yh-services-hubs']) {
       assert.equal(doc.querySelectorAll(gone).length, 0, file + ' ' + gone);
     }
-    // 운영진이 고른 상담은 '모든 운세' 창 안에만 있다.
-    for (const picks of doc.querySelectorAll('.cd-pop5')) assert.ok(picks.closest('#cdAllFortunesRoot'), file + ' .cd-pop5');
+    // '모든 운세' 창과 그 안의 운영진 추천 줄도 없다.
+    for (const gone of ['#cdAllFortunesRoot', '#cdServiceIndex', '.cd-pop5']) assert.equal(doc.querySelectorAll(gone).length, 0, file + ' ' + gone);
     // 사라진 구역으로 뛰는 화면 안 링크도 없다.
     assert.equal(doc.querySelectorAll('a[href^="#cdhCat"], a[href="#cdhStart"], a[href="#cdhLightFortunes"], a[href^="#flowV2Home"]').length, 0, file);
     assert.equal(doc.querySelectorAll('script[src*="flow-v2-home"]').length, 0, file);

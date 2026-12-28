@@ -109,7 +109,8 @@ const LANDING_SECTIONS_20260901 = [
  * 판정은 **정말 눌러 보고** 시트가 뜨는지로 한다 — 선택자 대조로는 마스터 게이트와
  * 조기 반환을 못 본다(실제로 그 둘 때문에 선택자만 보면 틀린 답이 나온다).
  *
- * 🔴 분모는 2 다(2026-09-01 결정 ⓒ 반영, 이전에는 4). 나머지 둘은 "닫아야 할 구멍"이
+ * 🔴 분모는 1 이다(이전에는 4 → 2). 홈 안 추천 카드(#cdFinder)는 2026-12-29 에 둘러보기로
+ *    합쳐져 화면에서 사라졌다. 나머지 둘은 "닫아야 할 구멍"이
  *    아니어서 점수에서 뺐고, 진단용으로만 계속 찍는다:
  *    - `.cd-svc-hit` 는 **존재하지 않는 표면**이다. 두 번째 mount() 를 2026-08-19 에
  *      사용자 요청으로 지웠고(js/core/home-service-finder.js boot() 주석), 되살릴 계획이
@@ -127,12 +128,6 @@ const PREVIEW_SURFACES = [
        나온다(2026-09-01 실측: 열기 전 유료 노드 0/12). 실제 사용자 경로대로 먼저 연다. */
     prepare: "open-collection",
     selector: ".tarot-tile,.lifebook-tile,.lovebible-tile,.moon-preview-card",
-  },
-  {
-    key: "finder-rec", label: "#cdFinder 추천 카드(유료)", scored: true, requirePaid: true,
-    /* 기본 목록 6개는 전부 무료라(DEFAULT_PICKS) 가격 칩을 켜야 유료 카드가 나온다. */
-    prepare: "paid-filter",
-    selector: ".fortune-gateway__rec",
   },
   { key: "service-index-hit", label: "서비스 인덱스 결과 카드(설계상 없음·비채점)", selector: ".cd-svc-hit" },
   { key: "free-exempt", label: "무료 항목 면제 표식(비채점)", presenceOnly: true, selector: "[data-pvw-free]" },
@@ -178,7 +173,7 @@ const RUBRIC = [
   {
     key: "axis4", label: "축4 설명", target: 60,
     metrics: [
-      { key: "previewSurfaces", label: "프리뷰 도달 표면(/2)", weight: 0.35, best: 2, worst: 0, baseline: 0 },
+      { key: "previewSurfaces", label: "프리뷰 도달 표면(/1)", weight: 0.35, best: 1, worst: 0, baseline: 0 },
       { key: "copyCoverage", label: "문안 커버리지(/44)", weight: 0.3, best: 44, worst: 0, baseline: 16 },
       { key: "freeCopyCoverage", label: "무료 문안 커버리지(/23)", weight: 0.2, best: 23, worst: 0, baseline: 2 },
       { key: "descLocales", label: "desc 로케일(/12)", weight: 0.15, best: 12, worst: 0, baseline: 1 },
@@ -593,13 +588,6 @@ async function probeSurface(context, surface) {
           if (!opener) return { count: 0, opened: false, note: "컬렉션 여는 버튼이 DOM 에 없다" };
           opener.click();
           await settle(1500);
-        }
-        if (prepare === "paid-filter") {
-          /* 가격 칩(무료 제외)을 전부 켜면 추천 목록이 유료 항목만 남는다. */
-          const chips = Array.from(document.querySelectorAll('.fortune-gateway__fchip[data-price]'))
-            .filter((c) => c.getAttribute("data-price") !== "free");
-          chips.forEach((c) => c.click());
-          await settle(400);
         }
 
         const nodes = Array.from(document.querySelectorAll(selector));

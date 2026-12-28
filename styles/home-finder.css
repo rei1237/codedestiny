@@ -1,75 +1,4 @@
 /* Consultation finder, set into the paper of Yeoni's moonlit garden. */
-.yh-home .yh-finder {
-  --finder-paper: #fffaf1;
-  --finder-field: #fffdfa;
-  --finder-ink: #402038;
-  --finder-muted: #71576a;
-  --finder-line: #ccb895;
-  --finder-petal: #f7e9e4;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-block: clamp(12px, 2.5vw, 28px);
-  padding: clamp(23px, 4vw, 44px);
-  border: 1px solid var(--finder-line);
-  border-radius: 24px;
-  background: linear-gradient(120deg, var(--finder-field), var(--finder-paper) 74%);
-  color: var(--finder-ink);
-  box-shadow: 0 14px 30px -27px #542439;
-}
-html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
-  --finder-paper: #282138;
-  --finder-field: #342a43;
-  --finder-ink: #fbf0e7;
-  --finder-muted: #ddcbd7;
-  --finder-line: #8b7591;
-  --finder-petal: #433448;
-}
-.yh-finder::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  z-index: -1;
-  border: 1px solid color-mix(in srgb, var(--finder-line) 46%, transparent);
-  border-radius: 19px;
-  pointer-events: none;
-}
-.yh-finder::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: -15px;
-  right: -7px;
-  width: clamp(94px, 20vw, 190px);
-  height: clamp(80px, 17vw, 145px);
-  background: url('/images/home/mv/ornament-lotus-branch-320.webp') top right / contain no-repeat;
-  opacity: .78;
-  pointer-events: none;
-}
-.yh-home .yh-finder h2 { margin:0 0 .25rem; font:400 clamp(1.55rem,3vw,2.2rem)/1.35 var(--font-display); color:var(--finder-ink); }
-.yh-finder form { max-width:51rem; }
-.yh-finder form label { display:block; color:var(--finder-muted); font-size:16px; }
-.yh-finder .yh-search-field {
-  display:flex; align-items:center; gap:8px; margin:.9rem 0 .75rem; padding:4px 4px 4px 12px;
-  border:1px solid var(--finder-line); background:var(--finder-field); border-radius:17px;
-}
-.yh-search-field:focus-within { outline:2px solid var(--finder-ink); outline-offset:2px; }
-.yh-search-field svg { width:20px; height:20px; flex:none; color:var(--finder-muted); }
-.yh-finder .yh-search-field input { border:0; background:transparent; color:var(--finder-ink); outline:none; padding:5px 0; min-height:44px; width:0; }
-.yh-finder .yh-search-field input::placeholder { color:var(--finder-muted); opacity:1; }
-.yh-finder .yh-search-field button { min-width:4rem; min-height:48px; padding:0 14px; color:var(--cd-cta-primary-ink); background:var(--cd-cta-primary-bg); border:1px solid var(--cd-yehwa-line); border-radius:12px; font-weight:650; }
-.yh-finder form nav { gap:5px 7px; }
-.yh-finder form nav button { min-height:44px; padding:6px 13px; background:color-mix(in srgb,var(--finder-petal) 68%,var(--finder-paper)); border:1px solid color-mix(in srgb,var(--finder-line) 65%,transparent); border-radius:18px; color:var(--finder-ink); font-size:15px; }
-.yh-finder .yh-filter-link { display:inline-flex; align-items:center; gap:8px; margin-top:.4rem; padding-inline:2px; color:var(--finder-ink); font-size:16px; text-decoration:none; }
-.yh-filter-link svg { width:17px; height:17px; }
-.yh-filter-link span { text-decoration:underline; text-decoration-color:var(--finder-line); text-underline-offset:4px; }
-@media(hover:hover) {
-  .yh-finder form nav button:hover { border-color:var(--finder-muted); background:var(--finder-petal); }
-  .yh-finder .yh-filter-link:hover span { text-decoration-color:currentColor; }
-}
-@media(max-width:380px) { .yh-home .yh-finder { padding:21px 15px 12px; } }
-#cdAllFortunesRoot .cd-af__input { min-height:48px; border-radius:16px; font-size:16px; }
-#cdAllFortunesRoot :is(.cd-af__chip,.cd-af__fchip) { min-height:44px; border-radius:16px; }
 
 /* Welcome scene. Keep the canvas fixed while expression cells and accents change. */
 .yh-home .yh-entry-scene { position:relative; isolation:isolate; overflow:hidden; border-radius:24px; padding:clamp(21px,3.5vw,48px); gap:16px; box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--cd-surface) 75%,transparent); }
@@ -101,11 +30,8 @@ html.neo-mode .yh-finder, html[data-cd-theme="neo"] .yh-finder {
   .yh-home .yh-entry-scene .yh-space-swap { grid-area:swap; justify-self:center; margin-top:2px; }
 }
 @media(max-width:22em) { .yh-home .yh-entry-scene { grid-template-areas:"rule" "title" "note" "art" "cta" "swap"; } }
-.yh-more-consults>summary,.yh-footer-directory>summary,.yh-shelf-more>summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:50px; padding:10px 16px; cursor:pointer; list-style:none; font-weight:700; }
-.yh-more-consults>summary::-webkit-details-marker,.yh-footer-directory>summary::-webkit-details-marker,.yh-shelf-more>summary::-webkit-details-marker { display:none; }
-.yh-more-consults>summary { color:#fff8ec; background:#413145; border:1px solid #bb9972; border-radius:15px; }
-.yh-more-chevron { font:24px/1 sans-serif; color:#e8c890; }
-.yh-more-consults[open]>summary .yh-more-chevron { transform:rotate(180deg); }
+.yh-footer-directory>summary,.yh-shelf-more>summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:50px; padding:10px 16px; cursor:pointer; list-style:none; font-weight:700; }
+.yh-footer-directory>summary::-webkit-details-marker,.yh-shelf-more>summary::-webkit-details-marker { display:none; }
 .yh-story-entry { padding:0; border:0; background:none; }
 .yh-home .yh-story-entry>h2,.yh-home .yh-library h2 { color:var(--cd-text); font:400 clamp(1.65rem,3.4vw,2.4rem)/1.25 var(--font-display); }
 .yh-story-entry .cdh-story__spread { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }

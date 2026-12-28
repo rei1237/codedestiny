@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
+import {SERVICES_DIRECTORY} from '../../lib/catalog/services-directory.mjs';
 
-test('home keeps one Yeongnyangi card with its destination and artwork', () => {
+test('Yeongnyangi keeps one entry in the Explore list and its question artwork', () => {
  const html = readFileSync('index.html', 'utf8');
- const cards = html.match(/<a class="cd-picker-main"[^>]*data-cd-signature-id="yeongnyangi-question"[\s\S]*?<\/a>/g) || [];
- assert.equal(cards.length, 1);
- assert.match(cards[0], /href="\/yeongnyangi\/"/);
- assert.match(cards[0], /\/images\/service-introductions\/yeongnyangi-question-v2-640\.webp/);
+ // 2026-12-28: 홈의 영냥이 질문 카드는 '모든 운세' 창과 함께 빠졌다. 둘러보기 전체 목록과 하단 '질문하기'가 이어 준다.
+ assert.doesNotMatch(html, /data-cd-signature-id="yeongnyangi-question"/);
+ assert.equal(SERVICES_DIRECTORY.flatMap(group => group.links).filter(link => link.href === '/yeongnyangi/').length, 1);
+ assert.match(html, /data-nav-key="ask"[^>]*href="\/yeongnyangi\/fortune\/\?flow=question"/);
  assert.ok(existsSync('public/images/service-introductions/yeongnyangi-question-v2-640.webp'));
  assert.doesNotMatch(html, /data-marker="cd-soulcat-home-primary-v20261008"/);
 });

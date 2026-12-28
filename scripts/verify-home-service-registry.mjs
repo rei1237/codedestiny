@@ -19,6 +19,8 @@ import { pathToFileURL } from "node:url";
 import vm from "node:vm";
 import { normalizeFreeFortuneFeatureKey } from "../lib/payment/free-fortune-policy.mjs";
 import { FREE_PROMO_FEATURED, freePromoItemHref } from "../lib/marketing/free-promo.mjs";
+import { exploreCards } from "../lib/marketing/explore-cards.mjs";
+import { shelfCards } from "../lib/marketing/explore-view.mjs";
 
 const ROOT = process.cwd();
 const REGISTRY_FILE = resolve(ROOT, "js/core/service-registry.js");
@@ -31,11 +33,12 @@ const fail = (msg) => errors.push(msg);
 /* 기능별 검수 원화 정본을 우선 사용한다. 등록되지 않은 서비스는 같은 기능의
    홈 타일에서 파생하며, 임의 정적 경로가 레지스트리에 다시 들어오면 실패한다. */
 const INTRODUCTION_ART = JSON.parse(readFileSync(resolve(ROOT, "lib/marketing/service-introduction-art.json"), "utf8"));
-const FINDER_FILE = resolve(ROOT, "js/core/home-service-finder.js");
-const DEFAULT_IMAGE = (readFileSync(FINDER_FILE, "utf8").match(/DEFAULT_SERVICE_IMAGE\s*=\s*"([^"]+)"/) || [])[1];
-if (!DEFAULT_IMAGE) fail("홈 검색 공통 이미지 DEFAULT_SERVICE_IMAGE 를 찾지 못했다");
+// 카드 그림이 없을 때 쓰는 공통 그림: 홈 프로필 카드 '운세 고르기'가 정본이다.
+const FINDER_FILE = resolve(ROOT, "js/core/profile-fortune-finder.mjs");
+const DEFAULT_IMAGE = (readFileSync(FINDER_FILE, "utf8").match(/item\.image \|\| '([^']+)'/) || [])[1];
+if (!DEFAULT_IMAGE) fail("운세 고르기 공통 그림(item.image || '…')을 찾지 못했다");
 else if (!existsSync(resolve(ROOT, "public", "." + decodeURIComponent(DEFAULT_IMAGE)))) {
-  fail(`홈 검색 공통 이미지 ${DEFAULT_IMAGE} 가 public/ 에 없다`);
+  fail(`운세 고르기 공통 그림 ${DEFAULT_IMAGE} 가 public/ 에 없다`);
 }
 
 /* ── 결제 정본 ─────────────────────────────────────────────────── */
@@ -278,7 +281,8 @@ if (freeMarkerKeys.size) notes.push(`무료 마커 키 ${freeMarkerKeys.size}개
 /* ── 3. 홈 배치 섹션 ↔ 레지스트리 roles 전수 대조 ────────────────
  * 빠른 서비스·대표 상담 카드는 정적 마크업이다(CLS·SEO 때문). 그래서 레지스트리와 갈라질 수
  * 있으므로 **양방향**으로 본다: 카드는 반드시 레지스트리에 있어야 하고, roles 를 선언한
- * 레지스트리 항목은 반드시 그 섹션에 정확히 한 번 나와야 한다. */
+ * 레지스트리 항목은 반드시 그 섹션에 정확히 한 번 나와야 한다.
+ * 대표 상담은 홈 카드 또는 홈 편지 한 장, 그리고 둘러보기 상담 카드 한 장이 있어야 한다. */
 function sectionOf(id) {
   const idAt = shell.indexOf(`id="${id}"`);
   if (idAt < 0) return null;
@@ -298,8 +302,8 @@ function sectionOf(id) {
 const byId = new Map(registry.map((item) => [item.id, item]));
 const PLACEMENTS = [
   { role: "quick", sectionIds: ["cdQuickServices"], label: "빠른 서비스" },
-  // 2026-12-11 6단계(설계 C): "고민별 상담 더 살펴보기" 접힘은 카탈로그(#cdAllFortunesRoot) 결과 아래로 옮겼다.
-  { role: "recommended", sectionIds: ["cdSignatureConsult", "cdAllFortunesRoot"], label: "대표 상담" },
+  // 2026-12-29 "모든 운세" 팝업을 없앴다. 팝업에만 있던 상담 4개는 홈 편지와 둘러보기 카드로 들어간다(아래 3-1).
+  { role: "recommended", sectionIds: ["cdSignatureConsult"], label: "대표 상담" },
 ];
 
 const placed = new Map();
@@ -373,15 +377,69 @@ for (const { role, sectionIds, label } of PLACEMENTS) {
   if (found.length === 0) fail(`${label}: data-cd-service-id 카드를 하나도 못 찾았다 (fail-closed)`);
 }
 
+/* 3-1. 홈 편지(상담 편지 넘기기)와 둘러보기 상담 카드.
+ * 편지 한 장은 <article data-signature-letter-slide data-cd-service> 안의 링크 하나와 금액 하나다. */
+const letters = new Map();
+for (const slide of shell.matchAll(/<article\b([^>]*\bdata-signature-letter-slide\b[^>]*)>([\s\S]*?)<\/article>/g)) {
+  const id = attrOf(slide[1], "data-cd-service");
+  const item = byId.get(id);
+  if (!item || !(item.roles || []).includes("recommended")) {
+    fail(`홈 편지 "${id}": 레지스트리의 대표 상담(roles "recommended")이 아니다`);
+    continue;
+  }
+  if (letters.has(id)) fail(`홈 편지 "${id}": 두 장이다`);
+  const links = [...slide[2].matchAll(/<a\b([^>]*)>/g)].map((link) => link[1]);
+  const wantedHref = item.recommendedHref || item.href;
+  if (links.length !== 1 || attrOf(links[0], "href") !== wantedHref) {
+    fail(`홈 편지 "${id}": 링크 ${links.map((link) => attrOf(link, "href")).join(", ") || "없음"} / 레지스트리 "${wantedHref}"`);
+  } else if (attrOf(links[0], "data-feature-key") !== item.featureKey) {
+    fail(`홈 편지 "${id}": data-feature-key 가 레지스트리와 다르다`);
+  }
+  const priceText = (slide[2].match(/class="cd-consult-letter__price"[^>]*>([^<]{1,40})/) || [])[1] || "";
+  const shownWon = priceText.replace(/,/g, "").match(/(\d{3,7})\s*원/);
+  if (!shownWon || Number(shownWon[1]) !== readPrice(item.price)?.krw) {
+    fail(`홈 편지 "${id}": 표시 "${priceText.trim()}" / 레지스트리 ${item.price}`);
+  }
+  letters.set(id, true);
+}
+if (!letters.size) fail("홈 편지: data-signature-letter-slide 를 하나도 못 찾았다 (fail-closed)");
+
+const exploreConsults = shelfCards(
+  exploreCards(
+    JSON.parse(readFileSync(resolve(ROOT, "lib/marketing/yehwa-home.generated.json"), "utf8")),
+    JSON.parse(readFileSync(resolve(ROOT, "public/i18n/ko/catalog.json"), "utf8")),
+  ),
+  "deep",
+);
+if (!exploreConsults.length) fail("둘러보기 상담 카드를 하나도 못 만들었다 (fail-closed)");
+
 for (const { role, label } of PLACEMENTS) {
-  const declared = registry.filter((item) => (item.roles || []).includes(role)).map((item) => item.id);
+  const declared = registry.filter((item) => (item.roles || []).includes(role));
   const found = placed.get(role) || [];
-  for (const id of declared) {
+  for (const { id, featureKey, href, price } of declared) {
     const times = found.filter((f) => f === id).length;
-    if (times !== 1) fail(`${label}: roles 에 "${role}" 을 선언한 "${id}" 가 섹션에 ${times}번 나온다 (1번이어야 한다)`);
+    if (role !== "recommended") {
+      if (times !== 1) fail(`${label}: roles 에 "${role}" 을 선언한 "${id}" 가 섹션에 ${times}번 나온다 (1번이어야 한다)`);
+      continue;
+    }
+    if (times > 1) fail(`${label}: "${id}" 카드가 홈에 ${times}번 나온다 (1번이어야 한다)`);
+    if (!times && !letters.has(id)) fail(`${label}: "${id}" 로 들어가는 홈 카드도 홈 편지도 없다`);
+    // 둘러보기에서도 같은 상품(featureKey)의 살 수 있는 상담 카드가 정확히 한 장 있어야 한다.
+    const cards = featureKey ? exploreConsults.filter((card) => card.fk === featureKey) : [];
+    if (cards.length !== 1) {
+      fail(`${label}: "${id}" 의 둘러보기 상담 카드가 ${cards.length}장이다 (1장이어야 한다)`);
+      continue;
+    }
+    const [card] = cards;
+    if (card.href !== href && card.href !== `/consultations/${card.id}/`) {
+      fail(`${label}: "${id}" 의 둘러보기 카드 주소 "${card.href}" / 레지스트리 "${href}"`);
+    }
+    if (!["won", "from"].includes(card.now.k) || card.now.w !== readPrice(price)?.krw) {
+      fail(`${label}: "${id}" 의 둘러보기 카드 금액 ${JSON.stringify(card.now)} / 레지스트리 ${price}`);
+    }
   }
 }
-notes.push(`배치 대조 quick ${(placed.get("quick") || []).length}개 · recommended ${(placed.get("recommended") || []).length}개`);
+notes.push(`배치 대조 quick ${(placed.get("quick") || []).length}개 · recommended 홈 카드 ${(placed.get("recommended") || []).length}개 · 홈 편지 ${letters.size}장 · 둘러보기 상담 카드 ${exploreConsults.length}장`);
 
 /* ── 4. 레지스트리 항목 ↔ 상세 문안 전수 대조 (cd-registry-copy-coverage) ─────
  *

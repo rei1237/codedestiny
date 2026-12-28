@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 import {readFileSync} from 'node:fs';
 import {build} from 'esbuild';
+import {cards as exploreCards} from '../fixtures/explore-cards.mjs';
 import {SERVICE_PACK_PLANS} from '../../worker/payments/service-pack-policy.js';
 
 const require=createRequire(import.meta.url),Module=require('node:module');
@@ -32,18 +33,17 @@ test('all 28 catalog products follow the user-confirmed fish ratio and fusion pr
  assert.deepEqual(mod.launchOffer.plannedPriceKRW,approved);
 });
 
-test('static home fish prices agree with the consultation catalog in every published shell',()=>{
+test('Explore fish prices agree with the consultation catalog and no published shell keeps a stale fish price',()=>{
+ // 2026-12-28: 영냥이 질문 카드는 홈의 '모든 운세' 창과 함께 둘러보기 카드로 합쳤다.
+ const fishCards=exploreCards.filter(card=>card.fk?.startsWith('yeongnyangi-'));
+ assert.ok(fishCards.length>0,'Explore exposes Yeongnyangi consultations');
+ for(const card of fishCards){
+  assert.ok(['from','won'].includes(card.now.k),card.id);
+  assert.equal(card.now.w,unitPrice(card.fk.split('-').at(-1)),card.id);
+ }
  for(const file of ['index.html','public/index.html','public/ggulggul/index.html','public/static/index.html','public/en/index.html','public/ja/index.html','public/zh/index.html','public/zh-tw/index.html']){
-  const html=readFileSync(file,'utf8');
-  const cards=JSDOM.fragment(html).querySelectorAll('.cd-picker-questions [data-cd-question]:not([data-cd-question-alt])[data-cd-price-key^="yeongnyangi-"]');
-  assert.ok(cards.length > 0, file+': exposes Yeongnyangi question choices');
-  for(const card of cards){
-   const fish=card.dataset.cdPriceKey.split('-').at(-1);
-   const price=card.closest('[data-picker-card]').querySelector('[data-cd-play-price]');
-   assert.ok(price, card.dataset.cdPriceKey);
-   assert.equal(Number(price.textContent.replace(/[^0-9]/g,'')),unitPrice(fish),file+': '+card.dataset.cdPriceKey);
-   assert.equal(price.dataset.cdPlayFeature,card.dataset.cdPriceKey);
-  }
+  const priced=JSDOM.fragment(readFileSync(file,'utf8')).querySelectorAll('[data-cd-price-key^="yeongnyangi-"],[data-cd-play-feature^="yeongnyangi-"]');
+  assert.equal(priced.length,0,file+': 홈에 따로 적힌 영냥이 가격은 없다');
  }
 });
 

@@ -6,16 +6,20 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('the destiny gate stands on its own after the inline home widget was retired', () => {
+test('the destiny gate stands on its own after the inline home widget was retired', async () => {
   const html = read('index.html');
   const gateway = read('js/fortune-gateway.js');
   const css = read('styles/fortune-gateway.css');
 
-  // 2026-10-17: 연이 운명 상담(1회 5,000원) 문 카드를 홈 1:1 상담 줄에 되돌렸다. 한 번만 나온다.
+  // 2026-12-28: 연이 운명 상담(1회 5,000원) 문 카드는 '모든 운세' 창과 함께 둘러보기 카드 하나로 합쳤다.
   assert.equal((html.match(/id="fortuneGatewayEntry"/g) || []).length, 0);
-  assert.equal((html.match(/data-cd-signature-id="fortune-chat"/g) || []).length, 1);
-  assert.match(html, /flower-pig-honey-hug\.webp/);
-  // 🔴 초융합으로 가는 길은 홈에 남아 있어야 한다(히어로 CTA · #cdConcernPick · #cdSignatureConsult).
+  assert.equal((html.match(/data-cd-signature-id="fortune-chat"/g) || []).length, 0);
+  const { exploreCard } = await import('../fixtures/explore-cards.mjs');
+  const door = exploreCard('fortune-chat');
+  assert.equal(door.href, '/fortune-chat/');
+  assert.equal(door.fk, 'fortune-chat-consultation');
+  assert.ok(door.tags.includes('deep'));
+  // 🔴 초융합으로 가는 길은 홈에 남아 있어야 한다(#cdSignatureConsult 상담 편지 · 모음 타일).
   //    2026-09-02 에 뺀 것은 "운명의 문 안의 네 번째 중복 진입" 하나뿐이다.
   assert.match(html, /href="\/fusion-fortune\/"/);
   assert.match(html, /fortune-gateway\.css/);
@@ -58,16 +62,18 @@ test('the destiny gate stands on its own after the inline home widget was retire
   assert.match(css, /\.cd-reduced-motion \.fortune-gateway__door--chat \.fortune-gateway__door-art-yeon/);
 });
 
-// 2026-10-17: 운명의 문(연이 상담 1회 5,000원)이 홈 1:1 상담 줄로 돌아왔다. 모든 셸 사본에 한 번씩 실리고,
-// 가격 문구는 빌더가 결제 정본(fortune-chat-consultation)과 대조한다.
-test('the destiny gate is back once in every home shell; the conversational reading stays in the catalogue', () => {
+// 2026-12-28: 운명의 문(연이 상담 1회 5,000원)은 둘러보기 카드가 맡는다. 어느 셸 사본에도 옛 문 카드가 남지 않고,
+// 카드 가격은 결제 정본(fortune-chat-consultation)과 같다.
+test('the destiny gate left every home shell and keeps one priced card on Explore', async () => {
+  const { exploreCard } = await import('../fixtures/explore-cards.mjs');
+  const { FEATURE_KEY_PRICE_TABLE } = await import('../../worker/lib/paid-feature-registry.js');
+  assert.deepEqual(exploreCard('fortune-chat').now, { k: 'won', w: FEATURE_KEY_PRICE_TABLE['fortune-chat-consultation'].amountKRW });
   const shells = ['index.html', 'public/index.html', 'public/static/index.html', 'public/en/index.html', 'public/ja/index.html', 'public/zh/index.html'];
   assert.match(read('js/core/service-registry.js'), /id: "fortune-chat",[\s\S]{0,200}href: "\/fortune-chat\/"/);
   for (const shell of shells) {
     const html = read(shell);
     assert.equal((html.match(/id="fortuneGatewayEntry"/g) || []).length, 0, shell);
-    assert.equal((html.match(/data-cd-signature-id="fortune-chat"/g) || []).length, 1, shell);
-    assert.match(html, /href="\/fortune-chat\/\?character=yeoni"/, shell);
+    assert.equal((html.match(/data-cd-signature-id="fortune-chat"/g) || []).length, 0, shell);
     // 계정 무료 3회는 총량이라 "매일" 로 약속하면 안 된다.
     assert.doesNotMatch(html, /매일 무료|하루 무료/, shell);
     // 다이얼로그를 열지 않으면서 aria-haspopup 을 달아 두면 스크린리더에 거짓말을 하게 된다.

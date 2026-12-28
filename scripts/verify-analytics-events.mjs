@@ -779,12 +779,11 @@ const eventNames = (calls) => events(calls).map((c) => c[1]);
   );
 }
 
-/* ⑩-4 홈 질문 타일 선택은 question_select 로 따로 센다(탭은 home_section_click 대상이 아니다) */
+/* ⑩-4 고민 고르기는 둘러보기로 옮겨졌다(2026-12-29). question_select 는 질문 상담 화면 한 곳에서만 쏜다. */
 {
-  const start = SHELL_SOURCE.indexOf(`<script data-marker="cd-concern-pick-v20260824">`);
-  assert.ok(start >= 0, "질문 섹션 토글 스크립트를 찾지 못했다");
-  const body = SHELL_SOURCE.slice(start, SHELL_SOURCE.indexOf("</script>", start));
-  assert.match(body, /cdTrack\('question_select', \{[^}]*question_id: picked/, "질문 타일 선택에서 question_select(question_id) 발화가 사라졌다");
+  const journey = fs.readFileSync(path.join(ROOT, "app/components/QuestionJourney.tsx"), "utf8");
+  assert.ok((journey.match(/record\('question_select',source,q/g) || []).length >= 1, "질문 상담 화면에서 question_select 발화가 사라졌다");
+  assert.ok(!SHELL_SOURCE.includes("question_select"), "홈 셸이 question_select 를 다시 쏜다 — 질문 상담과 두 번 집계된다");
 }
 
 /* ⑭ 공통 스텝 플로우 이벤트(2026-11-20, docs/context/guided-step-flow-spec.md §7)

@@ -36,29 +36,6 @@
 .recordQuestion { margin-top: 6px; font-size: .9375rem; line-height: 1.75; color: var(--record-muted, var(--cd-text-muted)); white-space: pre-wrap; }
 .recordFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
 .recordFooter time { color: var(--record-muted, var(--cd-text-muted)); font-size: .8125rem; font-variant-numeric: tabular-nums; }
-.featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.consultation { min-width: 0; overflow: hidden; background: var(--cd-surface); border-radius: var(--cd-r-section); border: 1px solid var(--cd-border); }
-.consultArt { position: relative; overflow: hidden; aspect-ratio: 16 / 9; }
-.consultArt img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.consultation[data-service='neo'] .consultArt { background: var(--cd-bg-deep); }
-.consultation[data-service='neo'] .consultArt img { object-fit: contain; padding: 16px; }
-.consultation[data-service='codex'] .consultArt { aspect-ratio: 2 / 1; }
-.consultCopy { padding: 24px; }
-.consultCopy h2 { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.5; font-weight: 400; }
-.consultDescription { margin-top: 12px; font-size: 1rem; line-height: 1.8; }
-.consultFormat { margin-top: 12px; color: var(--record-muted, var(--cd-text-muted)); font-size: .875rem; line-height: 1.75; }
-.consultActions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; border-top: 1px solid var(--cd-border); padding-top: 20px; margin-top: 24px; }
-.secondary { margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
-.secondary .consultation { display: flex; align-items: flex-start; border: 0; border-bottom: 1px solid var(--cd-border); border-radius: 0; background: transparent; padding-block: 24px; }
-.secondary .consultArt { flex-shrink: 0; width: 76px; height: 96px; border-radius: var(--cd-r-sm); margin-top: 4px; }
-.secondary .consultCopy { padding: 0 0 0 20px; flex: 1; min-width: 0; }
-.secondary .consultCopy h2 { font-size: 1.25rem; }
-.characters { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--cd-yehwa-line); }
-.characters h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; }
-.characters p { margin-top: 12px; color: var(--record-muted, var(--cd-text-muted)); line-height: 1.75; }
-.characterLinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.characterLinks a { justify-content: flex-start; padding: 16px; }
-.characterLinks img { width: 48px; height: 48px; border-radius: var(--cd-r-sm); object-fit: cover; }
 .page[data-record-view='result'] .frame { max-width: 1200px; }
 .page[data-record-view='result'] .back { gap: 6px; }
 .page[data-record-view='result'] .back:first-child { color: var(--cd-accent); font-weight: 700; }
@@ -137,16 +114,12 @@
 @media (hover: hover) { .button:hover { background: var(--cd-accent-soft); border-color: var(--cd-yehwa-line-deep); } .back:hover { color: var(--cd-accent); } }
 @media (max-width: 680px) {
   .page { padding-inline: 16px; }
-  .featured, .secondary { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .secondary { gap: 0; margin-top: 24px; }
   .libraryArt { width: 88px; height: 104px; }
   .heading { gap: 8px; }
   .heading p { font-size: .9375rem; }
   .record { grid-template-columns: 56px minmax(0, 1fr); gap: 14px; }
   .recordArt, .recordSymbol { width: 56px; height: 80px; }
   .record h2 { font-size: 1.125rem; }
-  .consultCopy { padding: 20px; }
-  .characterLinks { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .page *, .page *::before, .page *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; } }
 
@@ -195,12 +168,6 @@
   --saved-night-accent: var(--nr-gold);
   --saved-night-border: var(--nr-border);
 }
-
-.consultation[data-service='tea'] .consultArt img { object-fit: contain; padding: 12px 20px 0; object-position: center bottom; }
-.consultation[data-service='tea'] .consultCopy { border-top: 1px solid var(--cd-yehwa-line); }
-.consultation[data-service='neo'] .consultCopy h2 { font-family: var(--font-body); font-weight: 700; letter-spacing: -.03em; }
-.consultation[data-service='codex'] { border-left: 6px double var(--cd-yehwa-line-deep); }
-.consultation[data-service='fusion'] .consultFormat { border-left: 2px solid var(--cd-accent); padding-left: 12px; }
 
 /* The 꿀꿀운세 archive follows Yeoni's moonlit garden; saved readings keep their native palette. */
 .lightFrame, .letterFrame {

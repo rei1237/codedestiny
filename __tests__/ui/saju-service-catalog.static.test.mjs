@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import vm from "node:vm";
 import { SAJU_SERVICE_GROUPS, SAJU_SERVICE_ITEMS } from "../../lib/saju/saju-service-catalog.mjs";
+import { SERVICES_DIRECTORY } from "../../lib/catalog/services-directory.mjs";
 import { FEATURE_KEY_PRICE_TABLE } from "../../worker/lib/paid-feature-registry.js";
 
 const root = new URL("../../", import.meta.url);
@@ -51,8 +52,8 @@ test("paid catalog items price from the payment registry, never from a hardcoded
   }
 });
 
-test("the finder links to the saju catalog", () => {
-  // 2026-10-17 "직관성": 홈 본문의 사주 카탈로그 링크는 걷어냈다. 모든 운세 시트(파인더)가 카탈로그로 간다.
-  assert.match(read("js/core/home-service-finder.js"), /"\/saju\/#services"/);
+test("Explore's full list links to the page that carries the saju catalog", () => {
+  // 2026-12-28: '모든 운세' 창을 걷어내, 카탈로그로 가는 길은 둘러보기 전체 목록의 '사주'다.
+  assert.equal(SERVICES_DIRECTORY.flatMap(group => group.links).filter(link => link.href === "/saju/").length, 1);
   assert.match(read("app/saju/page.js"), /services=\{<SajuServiceCatalog \/>\}/);
 });

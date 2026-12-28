@@ -1,19 +1,18 @@
 #!/usr/bin/env node
-// 모든 운세 화면(/ggulggul/ → 모바일 '모든 운세' 개요 패널 맨 위, 데스크톱 dialog#cdAllFortunes)의 여정을 브라우저로 단언한다.
-// 딥링크로 열기 → 레지스트리 전체 카드 → 동의어 검색 → 빈 상태와 초기화 → 방식·고민 칩 → 카드로 떠났다가 뒤로 오면
-// 다시 열리고 검색어·칩이 남는다 → 새로고침은 자동으로 열지 않되 다시 열면 상태가 남는다.
-// 사용: npm run verify:all-fortunes-journey [-- --widths=390,1280]
+// 운세를 모아 보는 화면은 둘러보기(/ggulggul/services/) 하나다. 그 여정을 브라우저로 단언한다.
+// 옛 딥링크·옛 해시·window.cdOpenAllFortunes() 로 도착 → 동의어 검색 → 빈 상태와 전체 보기 → 고민·주제·보는 방법으로 좁히기 →
+// 카드로 떠났다가 뒤로 오면 검색어가 남는다 → 새로고침해도 주소의 상태가 남는다.
+// 홈 셸에 남은 모바일 컬렉션 전체 화면은 분류마다 카드가 실제로 보이는지, 유료 타일 상세가 맨 위에 뜨는지 본다.
+// 사용: npm run verify:all-fortunes-journey [-- --widths=390,1280]  (dist/ 가 있어야 한다: npm run build)
 // /api/* 는 전부 로컬 mock. 결제·생성 요청이 한 건이라도 나가면 실패.
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
 import { chromium } from 'playwright';
 import { watchForbiddenRequests } from './design/lib/forbidden-requests.mjs';
+import { assertArrivesAtExplore, EXPLORE_CARDS, EXPLORE_PATH, EXPLORE_SEARCH, exploreCardIds, searchExplore, serveShellAndExplore } from './lib/explore-journey.mjs';
 import './lib/mock-network-guard.cjs';
 
-const root = process.cwd();
-const publicRoot = path.join(root, 'public');
-const evidence = path.join(root, '.tmp', 'service-search');
+const evidence = path.join(process.cwd(), '.tmp', 'service-search');
 fs.mkdirSync(evidence, { recursive: true });
 const VIEWPORTS = [
   { w: 320, h: 568, mobile: true },
@@ -29,281 +28,178 @@ const VIEWPORTS = [
 const widthArg = (process.argv.find((a) => a.startsWith('--widths=')) || '').slice(9);
 const widths = widthArg.split(',').map(Number).filter(Boolean);
 const viewports = widths.length ? VIEWPORTS.filter((v) => widths.includes(v.w)) : VIEWPORTS;
+if (!viewports.length) throw new Error('--widths 에 맞는 화면 폭이 없습니다: ' + widthArg);
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'application/javascript', '.mjs': 'application/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, 'http://127.0.0.1');
-  if (url.pathname.startsWith('/api/')) {
-    res.writeHead(url.pathname === '/api/auth/me' ? 200 : 401, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(url.pathname === '/api/auth/me' ? { authenticated: false } : { ok: false, mock: true }));
-    return;
-  }
-  let rel = decodeURIComponent(url.pathname).replace(/^\//, '');
-  if (!rel || rel.endsWith('/')) rel += 'index.html';
-  let file = path.resolve(publicRoot, rel);
-  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-  // 정적 셸 밖(App Router) 목적지는 빈 문서로 받는다 — 이 검사는 "떠났다가 돌아오기"만 본다.
-  if (!file.startsWith(publicRoot + path.sep) || !fs.existsSync(file)) {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><title>stub</title><p>stub</p>');
-    return;
-  }
-  res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
-  res.end(fs.readFileSync(file));
-});
-await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const origin = `http://127.0.0.1:${server.address().port}`;
-
+const { origin, close } = await serveShellAndExplore();
 const failures = [];
-const fail = (tag, msg) => failures.push(`${tag}: ${msg}`);
+const fail = (tag, msg) => failures.push(tag + ': ' + msg);
 const browser = await chromium.launch();
 
-const ROOT = '#cdAllFortunesRoot';
-const CARDS = '#cdAllFortunesResults .gk-af-card'; // 2026-12-11 설계 C: 카탈로그 카드는 키트 카드
-
-async function rootVisible(page) {
-  return page.evaluate((sel) => {
-    const el = document.querySelector(sel);
-    if (!el) return { ok: false, host: null };
-    const r = el.getBoundingClientRect();
-    const host = el.closest('#cdMobileFortuneOverview') ? 'overview' : el.closest('dialog[open]#cdAllFortunes') ? 'sheet' : 'none';
-    return { ok: r.width > 0 && r.height > 0 && host !== 'none', host };
-  }, ROOT);
+async function newContext(vp) {
+  const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mobile, hasTouch: vp.mobile, deviceScaleFactor: 1, locale: 'ko-KR', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await context.addInitScript(() => {
+    localStorage.setItem('cd:first-visit:v1:ggulggul:guest', JSON.stringify({ status: 'dismissed', step: 0 }));
+    sessionStorage.setItem('cd_signature_consult_session_closed_v1', '1');
+    sessionStorage.setItem('cdBootGateShownV1', '1');
+  });
+  await context.addCookies([{ name: 'cd_cookie_consent', value: 'essential', url: origin }]);
+  await context.route('**/*', (route) => new URL(route.request().url()).origin === origin ? route.continue() : route.fulfill({ status: 403, body: 'QA_EXTERNAL_NETWORK_BLOCKED' }));
+  return context;
 }
 
-async function waitRoot(page, tag, expectHost) {
-  for (let i = 0; i < 30; i += 1) {
-    const v = await rootVisible(page);
-    if (v.ok) {
-      if (v.host !== expectHost) fail(tag, `host=${v.host}, expected ${expectHost}`);
-      return true;
-    }
-    await page.waitForTimeout(200);
-  }
-  fail(tag, 'all-fortunes block not visible');
-  return false;
-}
-
-async function typeQuery(page, text) {
-  await page.fill('#cdAllFortunesSearch', text);
-  await page.waitForTimeout(400);
+/** 떠났다 돌아온 뒤 검색 상태가 되살아날 때까지 기다린다. */
+async function restored(page, query, expected) {
+  await page.waitForFunction(({ selector, query, cards, count }) => document.querySelector(selector)?.value === query
+    && [...document.querySelectorAll('main ' + cards)].filter((node) => node.getClientRects().length).length === count,
+  { selector: EXPLORE_SEARCH, query, cards: EXPLORE_CARDS, count: expected.length }, { timeout: 15000 });
+  return (await exploreCardIds(page)).join() === expected.join();
 }
 
 try {
-  // Returning-session race: the window can open (deep link path) while the deferred finder is still downloading.
-  const earlyContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  // 늦게 오는 스크립트(home-service-finder.js)를 기다리지 않고도 옛 이름으로 둘러보기에 도착한다.
+  const early = await newContext({ w: 390, h: 844, mobile: true });
   let releaseFinder;
-  const finderReady = new Promise(resolve => { releaseFinder = resolve; });
-  await earlyContext.addInitScript(() => {
-    sessionStorage.setItem('cdBootGateShownV1', '1');
-    localStorage.setItem('cd:first-visit:v1:ggulggul:guest', JSON.stringify({ status: 'dismissed', step: 0 }));
-  });
-  await earlyContext.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.fulfill({ status: 403, body: 'QA_EXTERNAL_NETWORK_BLOCKED' }));
-  await earlyContext.route(/\/js\/core\/home-service-finder\.js/, async route => { await finderReady; await route.continue(); });
+  const finderReady = new Promise((resolve) => { releaseFinder = resolve; });
+  await early.route(/\/js\/core\/home-service-finder\.js/, async (route) => { await finderReady; await route.continue().catch(() => {}); });
   try {
-    const earlyPage = await earlyContext.newPage();
-    await earlyPage.goto(`${origin}/ggulggul/`, { waitUntil: 'commit' });
-    await earlyPage.waitForFunction(() => typeof window.cdOpenAllFortunes === 'function');
-    await earlyPage.evaluate(() => window.cdOpenAllFortunes()); // 하단 메뉴의 둘러보기는 이제 /ggulggul/services/ 로 간다
-    releaseFinder();
-    await earlyPage.locator('#cdAllFortunesSearch').waitFor({ state: 'visible', timeout: 15000 });
-    await earlyPage.waitForFunction(() => document.querySelectorAll('#cdAllFortunesResults .gk-af-card').length >= 8);
-    console.log('[all-fortunes] delayed finder: first open recovered');
-  } finally { releaseFinder(); await earlyContext.close(); }
+    const page = await early.newPage();
+    await page.goto(origin + '/ggulggul/', { waitUntil: 'commit' });
+    await page.waitForFunction(() => typeof window.cdOpenAllFortunes === 'function');
+    await page.evaluate(() => window.cdOpenAllFortunes());
+    await assertArrivesAtExplore(page, 'delayed finder');
+    console.log('[all-fortunes] delayed finder: old entry still reaches Explore');
+  } finally { releaseFinder(); await early.close(); }
 
   for (const vp of viewports) {
     const tag = String(vp.w);
-    const host = vp.mobile ? 'overview' : 'sheet';
-    const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, isMobile: vp.mobile, hasTouch: vp.mobile, deviceScaleFactor: 1, locale: 'ko-KR' });
-    await context.addInitScript(() => localStorage.setItem('cd:first-visit:v1:ggulggul:guest', JSON.stringify({ status: 'dismissed', step: 0 })));
-    await context.route('**/*', route => {
-      const url = new URL(route.request().url());
-      if (url.origin !== origin) return route.fulfill({ status: 403, body: 'QA_EXTERNAL_NETWORK_BLOCKED' });
-      return route.continue();
-    });
+    const context = await newContext(vp);
     const page = await context.newPage();
     const watch = watchForbiddenRequests(page);
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
     try {
-      // 1) 딥링크로 연다.
-      await page.goto(`${origin}/ggulggul/?action=cdOpenAllFortunes`, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForFunction(() => !document.documentElement.classList.contains('cd-boot-gate'), null, { timeout: 20000 });
-      await page.waitForTimeout(1200);
-      if (!(await waitRoot(page, `${tag} deeplink`, host))) continue;
+      // 1) 옛 주소는 모두 둘러보기에 도착한다. 검색으로 가던 주소는 검색창에 초점이 간다.
+      for (const [from, focus] of [['/ggulggul/?action=cdOpenAllFortunes', false], ['/ggulggul/#services', false], ['/ggulggul/#homeConcerns', false], ['/ggulggul/#cdConcernPick', false], ['/ggulggul/#homeFinder', true]]) {
+        await page.goto(origin + from, { waitUntil: 'commit', timeout: 60000 });
+        await assertArrivesAtExplore(page, tag + ' ' + from);
+        if (focus) await page.waitForFunction((selector) => document.activeElement === document.querySelector(selector), EXPLORE_SEARCH, { timeout: 5000 }).catch(() => fail(tag, from + ' did not focus the search box'));
+      }
+      await page.goto(origin + EXPLORE_PATH, { waitUntil: 'load' });
+      await assertArrivesAtExplore(page, tag);
+      await page.screenshot({ path: path.join(evidence, tag + '-explore.png') });
 
-      // 2) 전체에는 레지스트리와 컬렉션이 모두 포함되고 첫 결과는 첫 화면에 보인다.
-      const registryCount = await page.evaluate(() => window.CodeDestinyAllFortunes.filter({}).length);
-      const full = await page.locator(CARDS).count();
-      // 기본 보기는 대표 상담·인기 무료만 그리고 나머지는 '전체 보기'로 접는다(2026-12-05 결정 6).
-      // 펼치면 24개씩 이어 그린다 — 첫 묶음은 24개, 나머지는 '더 보기'로 붙는다.
-      const firstBatch = Math.min(24, registryCount);
-      if (full < 8 || full >= firstBatch) fail(tag, `default lead cards ${full} (first batch ${firstBatch}, registry ${registryCount})`);
-      if (!(await page.locator('#cdAllFortunesResults .cd-af__more--all').count())) fail(tag, 'missing show-all button');
-      const firstTop = await page.locator(CARDS).first().evaluate(node => node.getBoundingClientRect().top);
-      if (firstTop >= vp.h - 60) fail(tag, `first results below fold: ${firstTop}`);
-      await page.screenshot({ path: path.join(evidence, `${tag}-search.png`) });
-      await page.click('#cdAllFortunesResults .cd-af__more--all');
-      await page.waitForTimeout(250);
-      const expanded = await page.locator(CARDS).count();
-      if (expanded !== firstBatch) fail(tag, `show-all cards ${expanded} != first batch ${firstBatch}`);
-      if (registryCount > 24 && !(await page.locator('#cdAllFortunesResults .cd-af__more:not(.cd-af__more--all)').count())) fail(tag, 'missing show-more button');
+      // 2) 동의어: '이직'(직장·진로 표기), '자미'(자미두수), '별자리'(점성술).
+      for (const q of ['남친', '여친', '돈', '이직', '재회', '내년', '자미', '별자리', '나크샤트라']) {
+        if (!(await searchExplore(page, q)).length) fail(tag, 'synonym query "' + q + '" found nothing');
+      }
+
+      // 3) 빈 상태는 대신 볼 운세를 권하고, '전체 보기'가 검색을 지운다.
+      const suggestions = await searchExplore(page, '없는운세쿼리zz');
+      if (suggestions.length < 1 || suggestions.length > 3) fail(tag, 'empty state suggestions ' + suggestions.length);
+      if (!(await page.locator('main h2', { hasText: '아직 없어요' }).isVisible())) fail(tag, 'empty state copy');
+      await page.getByRole('button', { name: '전체 보기', exact: true }).click();
+      await page.waitForFunction((selector) => document.querySelector(selector).value === '' && !location.search, EXPLORE_SEARCH, { timeout: 5000 }).catch(() => fail(tag, 'reset did not clear the search'));
+
+      // 4) 고민 → 주제 → 보는 방법으로 좁힌다. 고른 것은 주소에 남는다.
+      const worry = page.getByRole('group', { name: '고민으로 찾기' }).locator('button').first();
+      await worry.click();
+      await page.waitForFunction(() => new URLSearchParams(location.search).get('worry') === 'heart');
+      if (await worry.getAttribute('aria-pressed') !== 'true') fail(tag, 'worry tile not pressed');
+      if (!(await exploreCardIds(page)).length) fail(tag, 'worry tile shows no card');
+      const topic = page.getByRole('navigation', { name: '주제' }).locator('button').nth(1);
+      await topic.click();
+      await page.waitForFunction(() => new URLSearchParams(location.search).has('topic'));
+      const inTopic = await exploreCardIds(page);
+      if (!inTopic.length) fail(tag, 'topic tab shows no card');
+      await page.getByRole('button', { name: /조건|좁히/ }).first().click();
+      const methods = page.getByRole('group', { name: '보는 방법' });
+      await methods.getByRole('button', { name: /타로/ }).first().click();
+      await page.waitForFunction(() => new URLSearchParams(location.search).has('method'));
+      await page.keyboard.press('Escape');
+      const tarot = await exploreCardIds(page);
+      if (!tarot.length || tarot.length >= inTopic.length || !tarot.every((id) => inTopic.includes(id))) fail(tag, 'method narrows the topic ' + tarot.length + '/' + inTopic.length);
+
+      // 5) 가로 넘침 없음.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (overflow > 1) fail(tag, 'horizontal overflow ' + overflow);
+
+      // 6) 카드로 떠났다가 뒤로 오면, 그리고 새로고침해도 검색어와 결과가 남는다.
+      await page.goto(origin + EXPLORE_PATH, { waitUntil: 'load' });
+      const found = await searchExplore(page, '오늘');
+      const link = page.locator('main ' + EXPLORE_CARDS).first();
+      const href = await link.getAttribute('href');
+      await context.route(origin + href, (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>stub</title><main>stub</main>' }));
+      await Promise.all([page.waitForURL((url) => url.pathname !== EXPLORE_PATH, { timeout: 15000, waitUntil: 'commit' }), link.click()]);
+      await page.goBack({ waitUntil: 'load' });
+      await assertArrivesAtExplore(page, tag + ' back');
+      if (!(await restored(page, '오늘', found).catch(() => false))) fail(tag, 'search not restored after back');
+      await page.reload({ waitUntil: 'load' });
+      if (!(await restored(page, '오늘', found).catch(() => false))) fail(tag, 'search not restored after reload');
+
+      // 7) 홈 셸의 모바일 컬렉션 전체 화면: 분류마다 카드가 실제로 보인다(768px 넘는 터치 태블릿에서 비던 회귀).
+      let categories = 0;
       if (vp.mobile) {
-        // The bug lived above 768px on touch tablets; every chrome category must expose real cards.
-        const ids = await page.locator('#cdMobileCollectionChromeBar [data-collection-id]').evaluateAll(nodes => nodes.map(node => node.dataset.collectionId).filter(id => id !== '__overview'));
+        await page.goto(origin + '/ggulggul/', { waitUntil: 'load' });
+        await page.waitForFunction(() => window.cdMobileCollectionFullscreen && !document.documentElement.classList.contains('cd-boot-gate'), null, { timeout: 20000 });
+        if (await page.evaluate(() => window.cdMobileCollectionFullscreen.isOpen())) fail(tag, 'home opened a collection by itself');
+        await page.evaluate(() => window.cdMobileCollectionFullscreen.open('tarotCollection'));
+        await page.locator('#cdMobileCollectionChromeBar.is-open').waitFor({ timeout: 10000 });
+        const ids = await page.locator('#cdMobileCollectionChromeBar [data-collection-id]').evaluateAll((nodes) => nodes.map((node) => node.dataset.collectionId));
+        categories = ids.length;
+        if (ids.length < 8) fail(tag, 'collection tabs ' + ids.length);
         for (const id of ids) {
-          await page.locator(`#cdMobileCollectionChromeBar [data-collection-id="${id}"]`).click();
-          const visible = await page.waitForFunction(id => {
+          await page.locator('#cdMobileCollectionChromeBar [data-collection-id="' + id + '"]').click();
+          const visible = await page.waitForFunction((id) => {
             const node = document.getElementById(id), box = node.getBoundingClientRect();
             const cards = [...node.querySelectorAll('.tarot-tile,.prem-card,.feature-card,.moon-preview-card,.lifebook-tile,.lovebible-tile,.lovesim-tile,.sibyl-entry-tile')];
             return box.left >= -1 && box.top >= 0 && box.width >= innerWidth - 2 && box.height > innerHeight / 2
-              && cards.some(card => card.getClientRects().length && getComputedStyle(card).visibility === 'visible');
+              && cards.some((card) => card.getClientRects().length && getComputedStyle(card).visibility === 'visible');
           }, id, { timeout: 2500 }).then(() => true).catch(() => false);
-          if (!visible) {
-            const detail = await page.locator(`#${id}`).evaluate(node => ({ rect: node.getBoundingClientRect().toJSON(), cards: [...node.querySelectorAll('.tarot-tile,.prem-card')].map(card => ({ rect: card.getBoundingClientRect().toJSON(), visibility: getComputedStyle(card).visibility })) }));
-            fail(tag, `category ${id} has no visible card surface: ${JSON.stringify(detail)}`);
-          }
-          if (await page.locator(`#cdMobileCollectionChromeBar [data-collection-id="${id}"][aria-current="page"]`).count() !== 1) fail(tag, `category ${id} selected tab mismatch`);
+          if (!visible) fail(tag, 'category ' + id + ' has no visible card surface');
+          if (await page.locator('#cdMobileCollectionChromeBar [data-collection-id="' + id + '"][aria-current="page"]').count() !== 1) fail(tag, 'category ' + id + ' selected tab mismatch');
           if (id === 'animalCollection' || id === 'cosmicCollection') {
-            await page.waitForFunction(id => {
+            await page.waitForFunction((id) => {
               const node = document.getElementById(id), first = node.querySelector('.tarot-tile,.prem-card');
-              const images = [...node.querySelectorAll('img')].filter(image => { const rect = image.getBoundingClientRect(); return rect.width > 0 && rect.top < innerHeight && rect.bottom > 0; });
-              return first && Number(getComputedStyle(first).opacity) >= 0.99 && images.every(image => image.complete);
+              const images = [...node.querySelectorAll('img')].filter((image) => { const rect = image.getBoundingClientRect(); return rect.width > 0 && rect.top < innerHeight && rect.bottom > 0; });
+              return first && Number(getComputedStyle(first).opacity) >= 0.99 && images.every((image) => image.complete);
             }, id, { timeout: 10000 });
-            await page.mouse.move(0, 0);
-            await page.screenshot({ path: path.join(evidence, `${tag}-${id}.png`) });
+            await page.screenshot({ path: path.join(evidence, tag + '-' + id + '.png') });
           }
         }
-        await page.locator('#cdMobileCollectionChromeBar [data-collection-id="__overview"]').click();
-      }
 
-      // 3) 동의어: '이직'(직장·진로 표기), '자미'(자미두수), '별자리'(점성술).
-      for (const q of ['남친', '여친', '돈', '이직', '재회', '내년', '자미', '별자리', '나크샤트라']) {
-        await typeQuery(page, q);
-        const n = await page.locator(CARDS).count();
-        if (!n) fail(tag, `synonym query "${q}" found nothing`);
-      }
-
-      // 4) 빈 상태와 초기화.
-      await typeQuery(page, '없는운세쿼리zz');
-      const empty = page.locator('#cdAllFortunesResults .cd-af__empty');
-      if (!(await empty.isVisible())) fail(tag, 'empty state not visible');
-      else if (!/찾는 운세가 없어요/.test(await empty.innerText())) fail(tag, 'empty state copy');
-      await page.click('#cdAllFortunesResults .cd-af__empty-reset');
-      await page.waitForTimeout(300);
-      if ((await page.inputValue('#cdAllFortunesSearch')) !== '') fail(tag, 'reset did not clear query');
-      if ((await page.locator(CARDS).count()) !== full) fail(tag, 'reset did not restore full list');
-
-      // 5) 방식 칩 → 카테고리 칩으로 좁힌다.
-      // 방식·가격은 '방식·가격으로 좁히기' 아래 접혀 있다 — 카테고리 칩(전체 + 7개, 하나만 고름)이 주 분류다(2026-12-11 설계 C).
-      if (await page.locator(`${ROOT} [data-cd-filter-panel]`).evaluate((node) => node.open)) fail(tag, 'method/price panel should start folded');
-      if (!(await page.locator(`${ROOT} .gk-chip[data-category="love"]`).isVisible())) fail(tag, 'category chips must stay visible');
-      await page.click(`${ROOT} [data-cd-filter-panel] > summary`);
-      await page.click(`${ROOT} .cd-af__fchip[data-method="saju"]`);
-      await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
-      await page.waitForTimeout(250);
-      const tarot = await page.locator(CARDS).count();
-      if (!tarot || tarot >= firstBatch) fail(tag, `tarot chip count ${tarot}/${firstBatch}`);
-      if (await page.locator(`${ROOT} [data-method="saju"][aria-pressed="true"]`).count()) fail(tag, 'previous method remained selected');
-      await page.click(`${ROOT} .gk-chip[data-category="love"]`);
-      await page.waitForTimeout(250);
-      const tarotLove = await page.locator(CARDS).count();
-      if (!tarotLove || tarotLove > tarot) fail(tag, `tarot+love count ${tarotLove}/${tarot}`);
-      // '기타' 방식은 레지스트리 밖 컬렉션 타일만 받는다(카테고리 칩이 켜져 있으면 0일 수 있다). 카테고리는 '전체'로 되돌린다.
-      await page.click(`${ROOT} .gk-chip[data-category="all"]`);
-      await page.click(`${ROOT} .cd-af__fchip[data-method="tarot"]`);
-      await page.click(`${ROOT} .cd-af__fchip[data-method="etc"]`);
-      await page.waitForTimeout(400);
-      const etc = await page.locator(CARDS).count();
-      if (!etc) fail(tag, 'etc method chip found no collection tiles');
-      await page.click(`${ROOT} .cd-af__fchip[data-method="etc"]`);
-
-      // 6) 가로 넘침 없음.
-      const overflow = await page.evaluate((sel) => {
-        const el = document.querySelector(sel);
-        return { doc: document.documentElement.scrollWidth - window.innerWidth, block: el.scrollWidth - el.clientWidth };
-      }, ROOT);
-      if (overflow.doc > 1 || overflow.block > 1) fail(tag, `horizontal overflow ${JSON.stringify(overflow)}`);
-
-      // 7) 카드로 떠났다가 뒤로 오면 다시 열리고 상태가 남는다.
-      await typeQuery(page, '오늘');
-      await page.click(`${ROOT} .gk-chip[data-category="today"]`);
-      await page.waitForTimeout(300);
-      const link = page.locator('#cdAllFortunesResults a.gk-af-card[href^="/"]:not([data-pvw-paid]):not([data-action])').first();
-      if (!(await link.count())) { fail(tag, 'no free same-origin card to follow'); continue; }
-      await Promise.all([page.waitForURL((u) => !u.pathname.startsWith('/ggulggul'), { timeout: 15000 }), link.click()]);
-      await page.goBack({ waitUntil: 'load' });
-      await page.waitForTimeout(1500);
-      if (await waitRoot(page, `${tag} back`, host)) {
-        if ((await page.inputValue('#cdAllFortunesSearch')) !== '오늘') fail(tag, 'query not restored after back');
-        const pressed = await page.locator(`${ROOT} .gk-chip[data-category="today"][aria-pressed="true"]`).count();
-        if (pressed !== 1) fail(tag, 'category chip not restored after back');
-      }
-
-      // 8) 새로고침은 자동으로 열지 않는다. 다시 열면 상태가 남아 있다.
-      await page.goto(`${origin}/ggulggul/`, { waitUntil: 'load' });
-      await page.reload({ waitUntil: 'load' });
-      await page.waitForTimeout(1500);
-      if ((await rootVisible(page)).ok) fail(tag, 'reload reopened the screen by itself');
-      await page.evaluate(() => window.cdOpenAllFortunes());
-      if (await waitRoot(page, `${tag} reopen`, host)) {
-        if ((await page.inputValue('#cdAllFortunesSearch')) !== '오늘') fail(tag, 'query not restored on reopen');
-      }
-
-      // 9) 데스크톱 시트는 Escape 로 닫힌다.
-      if (!vp.mobile) {
-        await page.keyboard.press('Escape');
-        await page.waitForTimeout(300);
-        if (await page.evaluate(() => document.getElementById('cdAllFortunes').open)) fail(tag, 'Escape did not close the sheet');
-      }
-
-      // 10) 유료 카드는 상세 시트(#tilePvwOverlay)를 맨 위에 연다 — 데스크톱 모달 시트가 최상위 레이어에 남아 덮으면 안 된다.
-      // 모바일은 "지금 마음에 닿은 상담" 팝업이 늦게 떠서 최상위 레이어로 모든 클릭을 가로챈다 — 먼저 닫는다.
-      await page.evaluate(() => document.querySelector('[data-signature-letter-today]')?.click());
-      await page.waitForTimeout(500);
-      await page.evaluate(() => window.cdOpenAllFortunes());
-      if (await waitRoot(page, `${tag} paid`, host)) {
-        await typeQuery(page, '');
-        const today = page.locator(`${ROOT} .gk-chip[data-category="today"][aria-pressed="true"]`);
-        if (await today.count()) await page.click(`${ROOT} .gk-chip[data-category="all"]`);
-        // 모바일은 칩 기록(#services/love)을 하나 쌓은 뒤 연다 — 뒤로가기는 칩보다 위의 상세 시트가 먼저 받아야 한다.
-        if (vp.mobile) await page.click(`${ROOT} .gk-chip[data-category="love"]`);
-        await page.waitForTimeout(300);
-        const paid = page.locator('#cdAllFortunesResults [data-pvw-paid]').first();
-        if (!(await paid.count())) fail(tag, 'no paid card to open');
+        // 8) 유료 타일은 상세 시트를 맨 위에 열고, 뒤로가기는 상세부터 닫는다.
+        await page.evaluate(() => window.cdMobileCollectionFullscreen.open('tarotCollection'));
+        const paid = page.locator('#tarotCollection [data-coin-cost]:not([data-coin-cost="0"]):visible').first();
+        if (!(await paid.waitFor({ timeout: 10000 }).then(() => true).catch(() => false))) fail(tag, 'no paid collection tile to open');
         else {
+          await paid.scrollIntoViewIfNeeded();
           await paid.click();
-          await page.waitForTimeout(1200);
-          const top = await page.evaluate(() => {
-            const o = document.getElementById('tilePvwOverlay');
-            const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-            return { sheetOpen: !!document.getElementById('cdAllFortunes')?.open, overlay: !!o && getComputedStyle(o).display !== 'none', onTop: !!(el && el.closest('#tilePvwOverlay')) };
-          });
-          if (!top.overlay || !top.onTop || top.sheetOpen) fail(tag, `paid card detail not on top ${JSON.stringify(top)}`);
-          if (vp.mobile) {
-            await page.goBack();
-            await page.waitForTimeout(900);
-            const after = await page.evaluate(() => ({ overlay: !!document.getElementById('tilePvwOverlay')?.classList.contains('pvw-open'), chip: document.querySelector('#cdAllFortunesRoot [data-category][aria-pressed="true"]')?.dataset.category }));
-            if (after.overlay || after.chip !== 'love' || !(await rootVisible(page)).ok) fail(tag, `back over chip history must close the detail first ${JSON.stringify(after)}`);
-          }
+          const onTop = await page.waitForFunction(() => Boolean(document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('#tilePvwOverlay')), null, { timeout: 8000 }).then(() => true).catch(() => false);
+          if (!onTop) fail(tag, 'paid tile detail not on top');
+          await page.goBack();
+          const closed = await page.waitForFunction(() => !document.getElementById('tilePvwOverlay')?.classList.contains('pvw-open') && location.pathname === '/ggulggul/', null, { timeout: 5000 }).then(() => true).catch(() => false);
+          if (!closed) fail(tag, 'back must close the detail first');
         }
       }
 
-      if (watch.forbidden.length) fail(tag, `forbidden requests ${JSON.stringify(watch.forbidden)}`);
-      if (errors.length) fail(tag, `page errors ${JSON.stringify(errors.slice(0, 3))}`);
-      console.log(`[all-fortunes] ${tag}: cards ${full}, tarot ${tarot}, tarot+love ${tarotLove}, etc ${etc}, api ${watch.seen.length}`);
+      if (watch.forbidden.length) fail(tag, 'forbidden requests ' + JSON.stringify(watch.forbidden));
+      if (errors.length) fail(tag, 'page errors ' + JSON.stringify(errors.slice(0, 3)));
+      console.log('[all-fortunes] ' + tag + ': topic ' + inTopic.length + ', topic+tarot ' + tarot.length + ', search ' + found.length + ', collections ' + categories + ', api ' + watch.seen.length);
+    } catch (error) {
+      fail(tag, 'stopped at ' + page.url().replace(origin, '') + ': ' + String(error.message).split('\n')[0]);
+      await page.screenshot({ path: path.join(evidence, tag + '-failure.png') }).catch(() => {});
     } finally {
       await context.close();
     }
   }
 } finally {
   await browser.close();
-  server.close();
+  await close();
 }
 
 if (failures.length) {
-  console.error(`[all-fortunes] FAIL ${failures.length}`);
+  console.error('[all-fortunes] FAIL ' + failures.length);
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log(`[all-fortunes] OK ${viewports.length} viewports`);
+console.log('[all-fortunes] OK ' + viewports.length + ' viewports');

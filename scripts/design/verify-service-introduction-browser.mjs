@@ -2,6 +2,7 @@ import '../lib/mock-network-guard.cjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {chromium, expect} from '@playwright/test';
+import {assertArrivesAtExplore,exploreCardSelector,searchExplore} from '../lib/explore-journey.mjs';
 import {FEATURE_KEY_PRICE_TABLE} from '../../worker/lib/paid-feature-registry.js';
 
 // Remote fonts are deliberately blocked; capture the settled fallback font without waiting for font downloads.
@@ -10,7 +11,6 @@ const base = process.env.ART_TEST_ORIGIN || 'http://127.0.0.1:16883';
 assert.ok(['127.0.0.1','localhost'].includes(new URL(base).hostname));
 const out=process.env.ART_REVIEW_OUTPUT || 'build-cache/service-introduction-review';
 fs.mkdirSync(out,{recursive:true});
-const art=JSON.parse(fs.readFileSync('lib/marketing/service-introduction-art.json','utf8'));
 const browser=await chromium.launch({headless:true});
 const evidence=[];
 try {
@@ -35,32 +35,31 @@ try {
     page.setDefaultNavigationTimeout(180000);
     await page.goto(base+'/ggulggul/',{waitUntil:'domcontentloaded'});
     await expect(page.locator('.cd-boot-gate__veil')).toBeHidden({timeout:120000});
-    await page.waitForFunction(()=>typeof window.cdOpenAllFortunes==='function');
-    await page.evaluate(()=>window.cdOpenAllFortunes()); // 2026-12-28 홈 정리: 창을 여는 버튼이 없어 딥링크와 같은 함수로 연다
-    const search=page.locator('#cdAllFortunesSearch');
-    for(const [slug,query]of [['palm-reading','손금'],['ziwei','자미두수'],['sukuyo','숙요'],['vedic','베다'],['astrology','점성술'],['life-book-ai','인생의 책']]){
+    // 손금 상세: 홈 셸의 손금 타일을 누르면 그림 상세가 열린다.
+    await page.waitForFunction(()=>window.cdMobileCollectionFullscreen&&typeof window.cdOpenAllFortunes==='function');
+    if(width<768)await page.evaluate(()=>window.cdMobileCollectionFullscreen.open('animalCollection')); // 모바일은 연 컬렉션의 카드만 그린다
+    const palm=page.locator('a.tarot-tile--palm-destiny');
+    await palm.evaluate(node=>node.click());
+    const modal=page.locator('#tilePvwOverlay');
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveClass(/pvw-visual/,{timeout:120000});
+    const hero=modal.locator('[data-feature-visual-host] > .featureVisualDetail .featureDetailHero img.featureDetailArt');
+    await expect(hero).toBeVisible({timeout:120000});
+    await expect(hero).toHaveAttribute('src','/feature-details/assets/palm-reading-960.webp');
+    await expect.poll(()=>hero.evaluate(n=>n.complete&&n.naturalWidth>0)).toBe(true);
+    await page.screenshot({timeout:30000,path:`${out}/${width}-palm-detail.png`});
+    await page.locator('#tilePvwClose').click();
+    // 검색은 둘러보기 한 곳에서 한다.
+    await page.evaluate(()=>window.cdOpenAllFortunes());
+    await assertArrivesAtExplore(page,`${width}px`);
+    for(const [slug,query]of [['palm-reading','손금'],['ziwei','자미두수'],['sukuyo','숙요'],['vedic','베다'],['astrology','점성술'],['life-golden-map','인생의 책']]){
       console.log(`Searching ${width}px ${slug}`);
-      await search.fill(query);
-      const img=page.locator('#cdAllFortunesResults img').filter({visible:true});
-      await expect.poll(()=>img.evaluateAll((nodes,src)=>nodes.some(n=>n.getAttribute('src')===src),art[slug].cardImage)).toBe(true);
-      const target=page.locator(`#cdAllFortunesResults img[src="${art[slug].cardImage}"]`).first();
-      // 검색 결과는 입력 직후 한 번 더 다시 그려지므로, 붙어 있는 노드를 잡을 때까지 재시도한다.
-      await expect(async()=>{await target.scrollIntoViewIfNeeded({timeout:2000});}).toPass({timeout:30000});
-      await expect.poll(()=>target.evaluate(n=>({complete:n.complete,width:n.naturalWidth,src:n.currentSrc})), {timeout:30000}).toMatchObject({complete:true,width:320});
-      await target.locator('xpath=ancestor::a[1]').screenshot({path:`${out}/${width}-${slug}-search.png`});
-      if(slug==='palm-reading'){
-        await target.locator('xpath=ancestor::a[1]').click();
-        const modal=page.locator('#tilePvwOverlay');
-        await expect(modal).toBeVisible();
-        await expect(modal).toHaveClass(/pvw-visual/,{timeout:120000});
-        const hero=modal.locator('[data-feature-visual-host] > .featureVisualDetail .featureDetailHero img.featureDetailArt');
-        await expect(hero).toBeVisible({timeout:120000});
-        await expect(hero).toHaveAttribute('src','/feature-details/assets/palm-reading-960.webp');
-        await expect.poll(()=>hero.evaluate(n=>n.complete&&n.naturalWidth>0)).toBe(true);
-        await page.screenshot({timeout:30000,path:`${out}/${width}-palm-detail.png`});
-        await page.locator('#tilePvwClose').click();
-        if(!await search.isVisible())await allFortunes.click();
-      }
+      assert.ok((await searchExplore(page,query)).includes(slug),`${query} finds ${slug}`);
+      const card=page.locator('main '+exploreCardSelector(slug)).filter({visible:true}).first();
+      await card.scrollIntoViewIfNeeded();
+      const target=card.locator(`img[src="/images/explore/cards/${slug}-320.webp"]`);
+      await expect.poll(()=>target.evaluate(n=>n.complete&&n.naturalWidth>0),{timeout:30000}).toBe(true);
+      await card.screenshot({path:`${out}/${width}-${slug}-search.png`});
     }
     await page.close();
     for(const path of ['/','/palm-reading/','/ggulggul/services/?view=consult','/ziwei-ai/','/astrology-ai/','/vedic-ai/','/sukuyo-compatibility-ai/','/neo-consultation/']){
@@ -69,12 +68,6 @@ try {
       page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(180000);
       const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
       assert.equal(response.status(),200,path);
-      // 홈의 상담 그림은 '고민으로 찾기' 결과 안에 있으므로 고민 하나를 골라 펼친 뒤 본다.
-      if(path==='/'&&await page.locator('#homeConcerns').count()){
-        await page.locator('[data-yh-mounted]').waitFor({state:'attached',timeout:120000});
-        await page.locator('#homeConcerns').evaluate(node=>{node.open=true;const fold=node.closest('details');if(fold)fold.open=true;}); // 2026-12-11: 고민 탭은 대표 상담 아래 접힌 details 안에 있다
-        await page.locator('[data-yh-concern="love"]').click();
-      }
       // 둘러보기의 상담 보기는 카드 전용 정사각 그림을 사용한다.
       const images=page.locator(path.startsWith('/ggulggul/services/')?'img[src*="/images/explore/cards/"]':'img[src*="/service-introductions/"]').filter({visible:true});
       await expect.poll(()=>images.count(),{timeout:120000}).toBeGreaterThan(0);

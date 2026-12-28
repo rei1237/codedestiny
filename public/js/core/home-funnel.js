@@ -56,30 +56,6 @@
       window.addEventListener('hashchange', revealConsultationHash);
     }
   }
-  var concernRail = home.querySelector('.cd-concern__cards');
-  var concernControls = home.querySelector('[data-concern-scroll]');
-  if (concernRail && concernControls) {
-    var previousConcern = concernControls.querySelector('[data-concern-prev]');
-    var nextConcern = concernControls.querySelector('[data-concern-next]');
-    concernControls.hidden = false;
-    function syncConcernArrows() {
-      var left = concernRail.scrollLeft, width = concernRail.clientWidth, total = concernRail.scrollWidth;
-      previousConcern.disabled = left <= 2;
-      nextConcern.disabled = left + width >= total - 2;
-    }
-    function scrollConcerns(direction) {
-      concernRail.scrollBy({ left: direction * concernRail.clientWidth * .9, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-    }
-    previousConcern.addEventListener('click', function () { scrollConcerns(-1); });
-    nextConcern.addEventListener('click', function () { scrollConcerns(1); });
-    var concernFrame = 0;
-    concernRail.addEventListener('scroll', function () {
-      if (!concernFrame) concernFrame = requestAnimationFrame(function () { concernFrame = 0; syncConcernArrows(); });
-    }, { passive: true });
-    window.addEventListener('resize', syncConcernArrows);
-    syncConcernArrows();
-  }
-
   function setupSignatureLetter() {
     var letter = home.querySelector('[data-signature-letter]');
     if (!letter) return;
@@ -327,37 +303,11 @@
     }).observe(formPanel, { attributes: true, attributeFilter: ['class'] });
   }
 
-  // 예전 검색 섹션 해시(#services, #services/love, #cdFinder …)는 모든 운세 시트로 연다.
-  // 시트 함수(cdOpenAllFortunes)는 셸 하단 스크립트가 정의하므로, 아직 없으면 load 뒤에 한 번 더 시도한다.
-  // 칩 해석(#services/<x>)은 카탈로그 런타임(home-service-finder.js CodeDestinyAllFortunes.select)이 한다:
-  // 카테고리 id → 그 칩, 옛 purpose → legacyPurposes 카테고리, tarot → 체계 칩. 데스크톱 시트·모바일 개요 둘 다 같은 블록이다.
-  // target 은 카탈로그 안으로 옮긴 앵커(#homeConcerns·#cdConcernPick 등)다 — 접힘을 열고 그 자리로 간다.
-  // query 는 진입 관문(/)의 검색어(/ggulggul/?q=<검색어>#homeFinder, 2026-12-22)다 — 같은 검색어로 목록을 걸러 둔다.
-  function openAllFortunes(filter, target, query) {
-    if (typeof window.cdOpenAllFortunes !== 'function') {
-      if (document.readyState !== 'complete') window.addEventListener('load', function () { openAllFortunes(filter, target, query); }, { once: true });
-      return;
-    }
-    // 해시·카테고리 바로가기는 칩이 보이는 개요로 연다. 인자 없이 부르면 모바일은 마지막으로 본 컬렉션을 다시 열어 칩이 가려진다.
-    window.cdOpenAllFortunes({ search: true });
-    var catalog = window.CodeDestinyAllFortunes;
-    if (filter) {
-      if (catalog && typeof catalog.select === 'function') catalog.select(filter);
-      else window.__cdAllFortunesPendingSelect = filter;
-    }
-    if (query) {
-      if (catalog && typeof catalog.query === 'function') catalog.query(query);
-      else window.__cdAllFortunesPendingQuery = query;
-    }
-    if (!target) return;
-    for (var fold = target.closest('details'); fold; fold = fold.parentElement && fold.parentElement.closest('details')) fold.open = true;
-    requestAnimationFrame(function () { target.scrollIntoView({ block: 'start' }); });
-  }
+  // 운세를 모아 보는 화면은 둘러보기(/ggulggul/services/) 하나다(2026-12-28). 옛 찾기 해시는 여기 머물지 않고 그리로 보낸다.
+  // 처음 들어온 주소는 셸 머리의 cd-explore-redirect 가 먼저 옮기고, 이 목록은 홈 안에서 해시만 바뀐 경우를 받는다.
+  var FINDER_HASHES = ['services', 'cdServiceIndex', 'cdFinder', 'homeFinder', 'homeConcerns', 'cdConcernPick'];
 
   function route() {
-    // 카탈로그 칩 항목(#services/<id>) 사이의 뒤로·앞으로는 칩이 이미 되돌렸다 — 해시를 지우거나 카탈로그를 다시 열지 않는다.
-    var catalog = window.CodeDestinyAllFortunes;
-    if (catalog && typeof catalog.consumeHashNav === 'function' && catalog.consumeHashNav()) return;
     var hash = location.hash.slice(1);
     var deepTarget = hash ? document.getElementById(hash) : null;
     for (var parent = deepTarget && deepTarget.parentElement; parent && parent !== home; parent = parent.parentElement) {
@@ -372,10 +322,7 @@
       if (window.cdOpenAccount) openMySection();
       else window.addEventListener('load', openMySection, { once: true });
     }
-    // 6단계: 고민별 상담 접힘(#homeConcerns·#cdConcernPick …)은 카탈로그 안으로 옮겼다 — 그 앵커도 카탈로그를 열고 그 자리로 간다.
-    var catalogRoot = document.getElementById('cdAllFortunesRoot');
-    var catalogTarget = deepTarget && catalogRoot && catalogRoot.contains(deepTarget) && deepTarget !== catalogRoot ? deepTarget : null;
-    var isFinder = hash === 'services' || hash.indexOf('services/') === 0 || hash === 'cdServiceIndex' || hash === 'cdFinder' || hash === 'homeFinder' || !!catalogTarget;
+    var isFinder = FINDER_HASHES.indexOf(hash) >= 0 || hash.indexOf('services/') === 0;
     home.hidden = false;
     // 컬렉션 안의 앵커(#tarotCollection 등)로 들어오면 컬렉션 영역만 열고 대상으로 이동한다.
     var folded = hash && !isFinder ? document.getElementById(hash) : null;
@@ -384,15 +331,11 @@
       requestAnimationFrame(function () { folded.scrollIntoView({ block: 'start' }); });
     }
     if (isFinder) {
-      // 옛 찾기 화면 대신 둘러보기로 간다. 함수가 없는 환경(테스트 등)은 옛 경로를 그대로 쓴다.
-      if (typeof window.__cdExploreTarget === 'function') {
-        var exploreHash = hash === 'services' || hash.indexOf('services/') === 0 || hash === 'homeFinder' ? '#' + hash : '#services';
-        var exploreTo = window.__cdExploreTarget(exploreHash, location.search, location.pathname);
-        if (exploreTo) { location.replace(exploreTo); return; }
-      }
+      var exploreTo = typeof window.__cdExploreTarget === 'function' ? window.__cdExploreTarget('#' + hash, location.search, location.pathname) : null;
+      if (exploreTo) { location.replace(exploreTo); return; }
+      // 결제·로그인 복귀 값이 붙은 주소는 옮기지 않는다. 값을 그대로 둔 채 홈을 보여 준다.
       doc.classList.remove('cdh-input-open');
       history.replaceState(null, '', location.pathname + location.search);
-      openAllFortunes(hash.split('/')[1] || '', hash === 'homeFinder' ? null : catalogTarget, new URLSearchParams(location.search).get('q') || '');
     } else if (hash === 'home') {
       doc.classList.remove('cdh-input-open');
       window.scrollTo(0, 0);
@@ -614,18 +557,6 @@
   }
 
   window.addEventListener('hashchange', route);
-  // 모바일 뒤로가기 런타임(js/mobile-backstack-navigation.js)은 같은 문서 해시 이동의 popstate 를 '뒤로가기'로 받아
-  // 곧바로 history.back() 한다 — '모든 운세' 링크(<a href="#services">)를 누르면 해시가 되돌아가 카탈로그가 열리지 않았다
-  // (2026-12-11 실측, 390px 터치). 그 런타임이 켜진 화면에서만 해시 이동 대신 카탈로그를 바로 연다. href 는 크롤·새 탭용으로 그대로다.
-  home.addEventListener('click', function (event) {
-    var link = event.target instanceof Element ? event.target.closest('a[href^="#services"]') : null;
-    if (!link || !window.__cdMobileNav || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var hash = link.getAttribute('href').slice(1);
-    if (hash !== 'services' && hash.indexOf('services/') !== 0) return;
-    event.preventDefault();
-    doc.classList.remove('cdh-input-open');
-    openAllFortunes(hash.split('/')[1] || '');
-  });
   window.addEventListener('pageshow', clearPortalOverlay);
   // 사주 계산 딥링크는 입력 화면을 먼저 연다. 숨은 폼 안의 #run-btn 은 성별·동의 오류를
   // 보여줄 자리가 없어 아무 변화 없이 멈춘다(옛 링크·로케일 소개의 checkPrivacyAndCalculate 포함).

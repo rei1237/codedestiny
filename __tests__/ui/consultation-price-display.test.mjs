@@ -2,52 +2,43 @@ import '../fixtures/free-fortune-node-clock.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { cards, exploreCard } from '../fixtures/explore-cards.mjs';
+import { isFree } from '../../lib/marketing/explore-view.mjs';
 import { isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 
 const shell = readFileSync('index.html', 'utf8');
-const get = id => {
-  const html = shell.match(new RegExp('<article class="cd-picker-card"[^>]*>\\s*<a class="cd-picker-main"[^>]*data-picker-service-id="' + id + '"[^>]*>[\\s\\S]*?<\\/article>'))?.[0];
-  assert.ok(html, 'missing generated picker card: ' + id);
-  return JSDOM.fragment(html);
-};
+const component = readFileSync('app/components/explore/ExploreCard.jsx', 'utf8');
 
-test('home cards for baseline free readings use the free overlay rather than historical checkout prices', () => {
-  for (const [href, key, question] of [
-    ['/tarot/reunion/', 'tarot-reunion-reading', 'reunionAgain'],
-    ['/tarot/year/', 'tarot-year-fortune', 'moneyMonth'],
-    ['/tarot-ijik.html', 'tarot-ijik', 'careerMove'],
-    ['/destiny-compass/', 'destiny-compass-life-voyage', 'careerTurn'],
-    ['/saju/animal-destiny/', 'animal-destiny-unlock', 'selfStrength'],
-    ['/nakshatra/muhurta/', 'nakshatra-muhurta', 'marriageDate'],
-    ['/nakshatra/compat/', 'nakshatra-compat', 'peopleMatch'],
+test('Explore cards for baseline free readings use the free overlay rather than historical checkout prices', () => {
+  for (const [href, key] of [
+    ['/tarot/reunion/', 'tarot-reunion-reading'],
+    ['/tarot/year/', 'tarot-year-fortune'],
+    ['/tarot-ijik.html', 'tarot-ijik'],
+    ['/destiny-compass/', 'destiny-compass-life-voyage'],
+    ['/saju/animal-destiny/', 'animal-destiny-unlock'],
+    ['/nakshatra/muhurta/', 'nakshatra-muhurta'],
+    ['/nakshatra/compat/', 'nakshatra-compat'],
   ]) {
     assert.equal(isFreeFortuneFeatureKey(key), true);
-    const tag = 'data-cd-question="' + question + '"';
-    const start = shell.indexOf(tag);
-    assert.notEqual(start, -1, question);
-    const html = shell.slice(shell.lastIndexOf('<article class="cd-picker-card"', start), shell.indexOf('</article>', start) + 10);
-    const card = JSDOM.fragment(html);
-    assert.equal(card.querySelector('.cd-picker-main').getAttribute('href'), href);
-    assert.equal(card.querySelector('.cd-sig-card__price').textContent, '무료');
-    for (const a of [card.querySelector('.cd-picker-main'), card.querySelector('[' + tag + ']')]) {
-      assert.equal(a.getAttribute('data-cd-price-free'), 'true');
-      assert.equal(a.getAttribute('href'), href);
-      assert.equal(a.hasAttribute('data-price-from'), false);
-    }
-    assert.equal(card.querySelector('[data-cd-price-key],[data-cd-play-price],[data-pvw-paid]'), null);
+    const found = cards.filter(card => card.href === href);
+    assert.equal(found.length, 1, href);
+    const [card] = found;
+    assert.equal(card.fk, key);
+    assert.deepEqual(card.now, { k: 'free' }, href);
+    assert.equal(isFree(card, true), true, href);
   }
 });
 
-test('paid picker cards retain payment and platform price metadata', () => {
-  const paid = get('tarot-mindscan');
+test('paid Explore cards retain payment and platform price metadata', () => {
   const key = 'tarot-mindscan';
+  const paid = exploreCard(key);
   assert.equal(isFreeFortuneFeatureKey(key), false);
-  const price = paid.querySelector('.cd-sig-card__price');
-  assert.equal(price.textContent, FEATURE_KEY_PRICE_TABLE[key].amountKRW.toLocaleString('ko-KR') + '원');
-  assert.equal(price.getAttribute('data-cd-play-feature'), key);
-  assert.equal(paid.querySelector('.cd-picker-main').getAttribute('data-cd-price-key'), key);
+  assert.equal(paid.fk, key);
+  assert.deepEqual(paid.now, { k: 'won', w: FEATURE_KEY_PRICE_TABLE[key].amountKRW });
+  assert.equal(isFree(paid, true), false);
+  // 안드로이드 가격 덮어쓰기와 가격 저장소가 읽는 표식을 카드가 그대로 단다.
+  for (const mark of ['data-cd-play-price', 'data-cd-play-feature', 'data-catalog-won']) assert.ok(component.includes(mark), mark);
 });
 
 test('legacy and generated details agree on access and distinguish animal totem from the free animal reading', () => {

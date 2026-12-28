@@ -14,8 +14,8 @@ test('service chooser retains two real doors without service-home or affiliate c
 });
 // 2026-12-28 홈 정리: 히어로 → 고민 타일 → 질문 진열대 → 내 공간 → 대표 상담 → 이야기(색인 허브 카드 포함) → 도움·이용권.
 test('service home owns discovery, passes, saved results, help and the open film in order', () => {
-  // 6단계(2026-12-11): 접힌 고민별 상담(.yh-more-consults)은 홈 흐름이 아니라 카탈로그(#cdAllFortunesRoot) 안이다.
-  assert.ok(doc.querySelector('#cdAllFortunesRoot > .yh-more-consults'), 'concern comparison lives in the catalog');
+  // 2026-12-28: '모든 운세' 창과 그 안의 고민별 상담·화면 안내는 둘러보기(/ggulggul/services/)로 합쳤다.
+  for (const gone of ['#cdAllFortunesRoot', '.yh-more-consults', '#cdAllFortunesSearch', '[data-yh-guide]']) assert.equal(doc.querySelectorAll(gone).length, 0, gone);
   const selectors = ['.yh-hero','.gk-home-worries','#questionShelf','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','.gk-home-stories','#homeServices','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass'];
   const nodes = selectors.map(selector => {
     assert.equal(doc.querySelectorAll(selector).length, 1, selector);
@@ -29,24 +29,24 @@ test('service home owns discovery, passes, saved results, help and the open film
   assert.equal(doc.querySelectorAll('.gk-home-worries__tile[href^="/ggulggul/services/?worry="]').length, 8, 'eight worry shortcuts');
   for (const card of doc.querySelectorAll('.gk-home-hubs__card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'hub cards are crawlable links');
   for (const href of ['/records/','/records/?source=yeongnyangi']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
-  assert.ok(doc.querySelector('#cdAllFortunesSearch'));
-  assert.ok(doc.querySelector('[data-yh-guide] img[data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp"]:not([src])'));
+  assert.equal(doc.querySelector('.cd-mobile-header__search').getAttribute('href'), '/ggulggul/services/?focus=search');
 });
-test('today opens directly from both home pages and keeps the catalog under see all', () => {
+test('today opens directly from both home pages and from its Explore card', async () => {
   const landing = fs.readFileSync('app/components/HomeLandingSections.tsx', 'utf8');
   assert.ok(landing.includes('["오늘의 운세", "/today/"'));
   assert.match(landing, /<Link href="\/today\/" prefetch=\{false\}><span><strong[^>]*>오늘의 운세<\/strong>/);
-  for (const selector of ['#cdhFreePromoAll [data-cd-free-promo-item="today"]', '#cdSigGrid a[data-picker-service-id="daily-fortune"]']) {
-    const link = doc.querySelector(selector);
-    assert.equal(link.getAttribute('href'), '/today/', selector);
-    assert.equal(link.matches('[data-action],[data-pvw-paid],[data-pvw-free]'), false, selector);
-  }
+  const link = doc.querySelector('#cdhFreePromoAll [data-cd-free-promo-item="today"]');
+  assert.equal(link.getAttribute('href'), '/today/');
+  assert.equal(link.matches('[data-action],[data-pvw-paid],[data-pvw-free]'), false);
+  const { exploreCard } = await import('../fixtures/explore-cards.mjs');
+  assert.equal(exploreCard('daily-fortune').href, '/today/');
   assert.equal(doc.querySelector('.gk-home-worries__all').getAttribute('href'), '/ggulggul/services/');
 });
 test('former root section fragments remain reachable through the unchanged legacy bridge', () => {
-  // homeExample 은 홈 디렉터리와 함께 /ggulggul/services/ 로 옮겼다(2026-12-19). 나머지는 홈에 하나씩 있다.
+  // homeExample 은 홈 디렉터리와 함께 /ggulggul/services/ 로 옮겼다(2026-12-19). homeConcerns 는 둘러보기로 넘긴다(2026-12-28, legacy-home-target 시험). 나머지는 홈에 하나씩 있다.
   assert.match(fs.readFileSync('lib/catalog/services-directory.mjs', 'utf8'), /href: '\/consultation-samples\/'[^}]*id: 'homeExample'/);
-  for(const id of ['homeSignature','homeServices','homeConcerns','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
+  for(const id of ['homeSignature','homeServices','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
+  assert.equal(doc.querySelectorAll('#homeConcerns').length, 0);
 });
 test('new native entry copy has every supported translation', () => {
   const copy = JSON.parse(fs.readFileSync('lib/i18n/native-home-copy.json','utf8'));

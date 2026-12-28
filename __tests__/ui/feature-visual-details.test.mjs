@@ -219,8 +219,8 @@ test('restored hero artwork, catalog reuse, and collection previews stay in sync
     assert.ok(fs.existsSync(`public${preview}`));
   }
 
-  // 2026-12-11 6단계: 고민별 비교 피커 카드는 카탈로그(#cdAllFortunesRoot)의 접힘으로 옮겼다. 대표 상담 카드 묶음은 그대로다.
-  const signatureSources = Object.fromEntries([...fragment.querySelectorAll(':is(#cdSignatureConsult, #cdAllFortunesRoot > .yh-more-consults) [data-cd-service-id]')].map(card => [card.getAttribute('data-cd-service-id'), card.querySelector('img')?.getAttribute('src') || '']));
+  // 2026-12-28: 고민별 비교 카드는 둘러보기로 합쳤다. 홈에는 대표 상담 카드 넷과 상담 편지 일곱 장이 남는다.
+  const signatureSources = Object.fromEntries([...fragment.querySelectorAll('#cdSignatureConsult .yh-featured-grid [data-cd-service-id]')].map(card => [card.getAttribute('data-cd-service-id'), card.querySelector('img')?.getAttribute('src') || '']));
   const signatureArtwork = {
     heukwol: '/images/service-introductions/heukwol.webp',
     'neo-operation-room': '/images/feature-details/neo-operation-room-hero-v2-textless.webp',
@@ -232,12 +232,15 @@ test('restored hero artwork, catalog reuse, and collection previews stay in sync
     'life-book-ai': '/images/home/life-book-yun-v2-1200.webp',
   };
   const expectedSignature=Object.fromEntries([...Object.keys(signatureArtwork), 'fusion-fortune'].map(id=>[id,introductionArt[id].image.replace('.webp', id === 'fusion-fortune' ? '-320.webp' : '-640.webp')]));
-  assert.deepEqual(signatureSources, expectedSignature);
-  assert.equal(fragment.querySelectorAll('[data-picker-fusion-featured]').length, 1);
-  const fusionArt=fragment.querySelector('[data-picker-fusion-featured] img');
-  assert.match(fusionArt.getAttribute('sizes'), /^auto,/);
+  assert.deepEqual(signatureSources, Object.fromEntries(['heukwol', 'love-secret-ai', 'new-year-ai', 'life-book-ai'].map(id => [id, expectedSignature[id]])));
+  for (const id of ['neo-operation-room', 'fortune-tea-house', 'master-love-codex', 'fusion-fortune']) {
+    const letterArt = fragment.querySelector(`[data-signature-letter-slide][data-cd-service="${id}"] img`);
+    assert.ok(letterArt?.getAttribute('src').startsWith(introductionArt[id].image.replace('.webp', '')), `${id}: letter keeps its own artwork`);
+  }
+  const fusionArt=fragment.querySelector('[data-signature-letter-slide][data-cd-service="fusion-fortune"] img');
+  assert.equal(fusionArt.getAttribute('sizes'), '(max-width: 699px) 220px, 300px');
   for(const candidate of fusionArt.getAttribute('srcset').split(', ')) assert.ok(fs.existsSync('public'+candidate.split(' ')[0]));
-  assert.equal(fragment.querySelector('[data-picker-fusion-featured] img')?.getAttribute('loading'), 'lazy', 'compact fusion art does not block initial rendering');
+  assert.equal(fusionArt.getAttribute('loading'), 'lazy', 'compact fusion art does not block initial rendering');
   for (const [id, source] of Object.entries(expectedSignature)) {
     assert.ok(fs.existsSync(`public${source}`), `${id}: referenced signature artwork is missing`);
   }

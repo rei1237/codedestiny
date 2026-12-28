@@ -60,7 +60,7 @@ export function restoreProfileFocusOnPreviewDismiss(preview, returnFocus) {
     // Let the original close handler release inert and attempt its own restoration first.
     // Only repair its detached-trigger fallback, never a newer modal or deliberate focus.
     const active = doc.activeElement;
-    const fallback = '#cdMobileFortuneOverview .cd-fov__cat, #cdMobileBottomNav [data-nav-key="explore"], #cdMobileBottomNav a';
+    const fallback = '#cdMobileBottomNav [data-nav-key="explore"], #cdMobileBottomNav a';
     if (active && active !== doc.body && !preview.contains(active) && !active.matches(fallback)) return;
     const candidates = [returnFocus, ...doc.querySelectorAll('.dp-mc-load-btn')];
     const target = candidates.find(node => node && node.isConnected && !node.disabled

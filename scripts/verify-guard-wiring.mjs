@@ -106,7 +106,7 @@ const UNWIRED_BY_DESIGN = [
   ["verify:redirects:live", "프로덕션 실요청 — _redirects 마지막 규칙이 상한에 잘렸는지는 배포 후에만 알 수 있다"],
   ["verify:i18n-no-fallback", "fallback 증가 ratchet 진단 — 배포 readiness와 분리해 명시적 i18n:check에서 실행"],
   ["verify:account-sheet", "playwright 실렌더(6폭·로그인/비로그인 stub) — 셸 계정 시트 위치·스크롤 잠금을 고쳤으면 손으로 돌린다. 게이트 승격은 사용자 승인 사항"],
-  ["verify:all-fortunes-journey", "playwright 실렌더(4폭 검색·필터·복원·요청 감시) — 모든 운세 화면·finder 를 고쳤으면 손으로 돌린다. 게이트 승격은 사용자 승인 사항"],
+  ["verify:all-fortunes-journey", "playwright 실렌더(4폭 검색·필터·복원·요청 감시) — 둘러보기(/ggulggul/services/)나 홈에서 그리로 가는 길을 고쳤으면 손으로 돌린다. 게이트 승격은 사용자 승인 사항"],
   ["verify:i18n-rendered-korean", "실브라우저(playwright)로 언어 전환 후 한국어 계수 — 모든 PR 에 브라우저 기동 비용을 얹지 않는다. 게이트 승격은 사용자 승인 사항"],
   ["verify:test-account-payment-flow", "CI Jest에 포함된 합성 계정의 이용권·월정석·단건 결제 검수를 따로 실행하는 명령"],
   ["verify:test-account-all-paid-services", "CI Jest에 포함된 카탈로그 결제·기존 COIN 차단 검수를 따로 실행하는 명령"],

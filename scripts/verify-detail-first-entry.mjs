@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { FEATURE_KEY_PRICE_TABLE } from '../worker/lib/paid-feature-registry.js';
-import { HOME_CATEGORIES } from '../lib/marketing/home-categories.mjs';
+import { SIGNATURE_CARDS, exploreCard } from '../__tests__/fixtures/explore-cards.mjs';
 
 // Without an explicit base, serve the tracked public/ build on a free port (CI guards job).
 let server;
@@ -66,69 +66,32 @@ try {
     await expect(consultationPopup).toBeVisible({ timeout: 30000 });
     await consultationPopup.locator('[data-signature-letter-close]').click();
     await expect(consultationPopup).not.toBeVisible();
-    // 대표 상담은 고정 비교 카드와 고민 필터를 사용한다. 사라진 슬라이드
-    // 레일 대신 실제 진입 영역과 기존 여섯 유료 서비스의 보존을 검증한다.
+    // 대표 상담은 고정 비교 카드다. 여섯 유료 서비스는 둘러보기 카드에서 이어진다.
     await expect(page.locator('#cdSignatureConsult')).toBeVisible();
-    const comparison = page.locator('details').filter({ has: page.locator('#cdSigGrid') });
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
-    // 2026-12-11 6단계(설계 C): 고민별 비교('고민별 상담 더 살펴보기' details)는 카탈로그(모든 운세) 결과 아래로 옮겼다.
-    // 탭은 홈 카테고리 + '전체'. 카탈로그를 먼저 열고 접힘을 연다.
-    const openComparison = async () => {
-      if (!await comparison.isVisible()) await page.evaluate(() => window.cdOpenAllFortunes());
-      await comparison.waitFor({ state: 'visible' });
-      if (!await comparison.evaluate(element => element.open)) await comparison.locator('summary').first().click();
-      await expect(comparison).toHaveJSProperty('open', true);
-    };
-    await openComparison();
-    await expect(page.locator('#cdSigGrid.cd-picker-grid')).toBeVisible();
-    await expect(page.locator('[data-yh-concern]')).toHaveCount(HOME_CATEGORIES.length + 1);
     // FLOW_V2(50eb7fb9db)가 하단 탭의 웹툰 링크를 상담·오늘의 운세·보관함 탭으로 바꿨다. 홈 진입 화면·상담 상세·
     // 영냥이 등은 여전히 /ggulggul/#homeStoryTitle 로 들어오므로, 그 도착점인 웹툰 서가 제목이 한 번만 있어야 한다.
     const stories=page.locator('a.yh-story-door[href="#homeStoryTitle"]');
     await expect(stories).toHaveCount(1);
     await expect(page.locator('#homeStoryTitle')).toHaveCount(1);
     assert.equal(await stories.evaluate(a => new URL(a.href).pathname), '/ggulggul/');
-    const signatureCards = page.locator(':is(#cdSignatureConsult, #cdAllFortunesRoot .yh-more-consults) :is([data-picker-featured], [data-picker-card]) > a[data-cd-service-id][data-pvw-paid]');
-    await expect(signatureCards).toHaveCount(6);
-    const signatureDestinations = await signatureCards.evaluateAll(cards => cards.map(card => ({
-      id: card.getAttribute('data-cd-service-id'),
-      path: new URL(card.href).pathname,
-    })));
-    assert.equal(new Set(signatureDestinations.map(card => card.id)).size, 6, 'signature service ids must stay unique');
-    assert.deepEqual(signatureDestinations.map(card => card.id).sort(),
-      ['fortune-tea-house', 'life-book-ai', 'love-secret-ai', 'master-love-codex', 'neo-operation-room', 'new-year-ai'],
-      'the six original paid detail entries remain reachable through the comparison picker');
-    assert.equal(new Set(signatureDestinations.map(card => card.path)).size, 6, 'signature cards must keep distinct service destinations');
-    assert.ok(signatureDestinations.every(card => /^\/[a-z0-9-]+\/$/.test(card.path)),
-      `signature cards must link directly to service routes: ${JSON.stringify(signatureDestinations)}`);
-    // 카탈로그 결과 카드(#cdAllFortunesResults)는 카탈로그를 열 때 그려져 순서가 바뀌므로 이 반복에서 뺀다(카탈로그 상세 진입은 verify-all-fortunes-journey 몫).
-    const cards = page.locator('a[data-cd-service-id][data-pvw-paid]:not(#cdAllFortunesResults a)');
+    const homeCards = page.locator('#cdSignatureConsult [data-picker-featured] > a[data-cd-service-id][data-pvw-paid]');
+    assert.deepEqual((await homeCards.evaluateAll(cards => cards.map(card => card.getAttribute('data-cd-service-id')))).sort(),
+      ['life-book-ai', 'love-secret-ai', 'new-year-ai'], 'three signature consultations stay on home');
+    // 여섯 유료 상담은 모두 둘러보기 카드에서 이어진다. 타로 찻집만 상담 상세를 거친다.
+    const signaturePaths = {
+      'fortune-tea-house': '/consultations/tarot-three/', 'life-book-ai': '/life-book-ai/', 'love-secret-ai': '/love-secret-ai/',
+      'master-love-codex': '/master-love-codex/', 'neo-operation-room': '/neo-operation-room/', 'new-year-ai': '/new-year-ai-consultation/',
+    };
+    for (const [id, path] of Object.entries(signaturePaths)) assert.equal(new URL(exploreCard(SIGNATURE_CARDS[id]).href, base).pathname, path, id + ' remains reachable from Explore');
+    const cards = page.locator('a[data-cd-service-id][data-pvw-paid]');
     const count = await cards.count();
-    assert.ok(count >= 4);
+    assert.ok(count >= 3);
     for (let i = 0; i < count; i++) {
       const card = cards.nth(i);
       const id = await card.getAttribute('data-cd-service-id');
       const href = await card.getAttribute('href');
-      if (await card.evaluate(element => !!element.closest('.yh-more-consults'))) await openComparison();
-      // 홈 카드는 카탈로그(모바일 전체 화면 패널·데스크톱 시트)에 가려지므로 실제 닫기 경로로 먼저 닫는다.
-      else await page.evaluate(() => {
-        const overlay = window.cdMobileCollectionFullscreen;
-        if (overlay?.isOpen?.()) overlay.close();
-        if (document.getElementById('cdAllFortunes')?.open) window.CodeDestinyShellSheet?.close?.('cdAllFortunes');
-      });
-      const disclosure = card.locator('xpath=ancestor::details[1]');
-      if (await disclosure.count() && !await disclosure.evaluate(element => element.open)) {
-        await disclosure.locator('summary').first().click();
-      }
-      // Returning from a service resets the compact picker. Use its actual
-      // controls to expose every retained paid card before exercising details.
-      if (await card.locator('xpath=ancestor::*[@data-picker-card][1]').count()) {
-        await page.locator('[data-yh-concern="all"]').click();
-        const more = page.locator('[data-picker-more]');
-        if (await more.getAttribute('aria-expanded') === 'false') await more.click();
-        await expect(card).toBeVisible();
-      }
       await card.scrollIntoViewIfNeeded();
       await card.click();
       const dialog = page.locator('#tilePvwOverlay');
@@ -160,9 +123,7 @@ try {
       await page.screenshot({ path: `${output}/${id}-${width}.png` });
       await page.locator('#tilePvwClose').click();
       await expect(dialog).not.toBeVisible();
-      // 데스크톱 카탈로그 시트는 카드로 들어갈 때 닫힌다(기존 시트 동작) — 그 안의 고민별 접힘 카드는 초점 대신 시트를 다시 연다.
-      if (width >= 500 && await card.evaluate(element => !!element.closest('#cdAllFortunesRoot'))) await openComparison();
-      else await expect(card).toBeFocused();
+      await expect(card).toBeFocused();
       // Observe the unchanged launch destination without running a paid service.
       // The destination response is a mock; this verifies navigation, not service internals.
       await context.route(base + href, route => route.fulfill({ contentType: 'text/html', body: '<main>Mock service input</main>' }));

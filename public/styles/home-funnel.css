@@ -80,7 +80,7 @@ html.neo-mode .cdh,body.neo-mode .cdh{--cdh-card:#211931}
 :is(html,body).neo-mode #cdhThemeSlot .theme-switch-pill:before{background:rgba(232,213,163,.2)!important;box-shadow:inset 0 0 0 1px rgba(232,213,163,.55),0 3px 12px -4px rgba(232,213,163,.35)!important}
 :is(html,body).neo-mode #cdhThemeSlot .tsp-option[aria-pressed=true]{color:#f3e4b9!important}
 :is(html,body).neo-mode #cdhThemeSlot .tsp-option:focus-visible{outline-color:#e8d5a3!important}
-@media(prefers-reduced-motion:reduce){#cdhThemeSlot .theme-switch-pill:before,#cdhThemeSlot .tsp-option{transition:none!important}}.cdh-primary,.cdh-secondary,.cdh-back,.cdh-catalog-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;border-radius:14px;font-size:.92rem;font-weight:760}.cdh-primary{position:relative;gap:var(--cd-sp-sm);padding-inline-end:44px;border:1px solid var(--cd-cta-hairline);background:var(--cd-cta-primary-bg);color:var(--cd-cta-primary-ink)}html.neo-mode .cdh-primary{border-color:var(--cd-cta-hairline);background:var(--cd-cta-primary-bg)}#cdhCookieSlot{margin:20px clamp(16px,3vw,40px)}#cdhCookieSlot:empty,#cdhCookieSlot:has(>#cdCookieConsent[aria-hidden=true]){display:none}#cdHomeFunnel #cdhCookieSlot #cdCookieConsent{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;transform:none!important;padding:0!important;z-index:auto!important}#cdHomeFunnel #cdhCookieSlot #cdCookieConsent button{min-height:44px!important}.cdh-flow{position:relative;isolation:isolate;display:grid;gap:clamp(28px, 4vw, 48px);padding:28px clamp(16px,3vw,40px) 48px}.cdh-flow>*{position:relative;z-index:1}.cdh-slot,.cdh-share,.cdh-explore{width:100%;min-width:0;scroll-margin-top:90px}#cdhFeatured{position:relative;isolation:isolate}#cdHomeFunnel #cdConcernPick{display:block!important}#cdHomeFunnel :is(#cdQuickServices,#cdTodayHub,#cdConcernPick,#cdSignatureConsult,#fortuneGatewayEntry,.moon-story-entry,#moonMusicEntry,#cdReviews,.cd-home-guide){width:100%;max-width:none;margin-inline:0}#cdHomeFunnel .moon-section-kicker{color:var(--cdh-gold)!important;text-shadow:none!important}#cdHomeFunnel .moon-section-head :is(h2,h3),#cdHomeFunnel :is(#cdServiceIndexTitle,#fortuneGatewayTitle){color:var(--cdh-ink)!important;text-shadow:none!important}#cdHomeFunnel .moon-section-head p{color:var(--cdh-muted)!important;text-shadow:none!important}html:not(.neo-mode) #cdHomeFunnel .moon-section-head p{color:#6b4d5e!important}html.neo-mode #cdHomeFunnel .moon-section-head p{color:#d8c8ea!important}html body:has(#cdHomeFunnel){background:#fff9f4}html.neo-mode body:has(#cdHomeFunnel),html body.neo-mode:has(#cdHomeFunnel){background:#0a0818}html body:has(#cdHomeFunnel) #inputPage>header.logo-area,html body:has(#cdHomeFunnel) #cdMobileHeader,html body:has(#cdHomeFunnel) #cdStickyCta{display:none!important}html:root body:has(#cdHomeFunnel) #inputPage>:is(#cdServiceIndex,#cdHomeSecondaryPanel,#featureBegin,.feature-card-grid,.fg-group--misc,#honeyMembershipMini,.moon-story-entry,#moonMusicEntry,#cdFeedbackGate,#emailSubBoxHome,.cd-yehwa-divider,.cd-section-label){display:none!important}html body:has(#cdHomeFunnel) #honeyMembershipMini{display:none!important}html body:has(#cdHomeFunnel) .theme-switch-wrapper--desktop{display:none!important}html body:has(#cdHomeFunnel) :is(.wrap,#inputPage){width:100%;max-width:none!important;margin-inline:auto;padding-inline:0!important}html body:has(#cdHomeFunnel) .wrap>footer{content-visibility:visible;contain-intrinsic-size:none}html body:has(#cdHomeFunnel) footer .cd-footer-shell{isolation:isolate}html body:has(#cdHomeFunnel) footer .cd-footer-shell>.cd-yehwa-peony{display:block!important;opacity:.32}html.cdh-input-open body:has(#cdHomeFunnel) #inputPage>header.logo-area{display:block!important}html.cdh-input-open body #inputPage>header.logo-area>*:not(.normal-logo),html.cdh-input-open body #inputPage>header.logo-area .normal-logo>*:not(#dpDestinyPanel){display:none!important}html.cdh-input-open body:has(#cdHomeFunnel) #inputPage>header.logo-area .normal-logo.moon-hero{display:block!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;background:transparent!important}html.cdh-input-open body #inputPage #cdHomeFunnel{min-height:0!important;margin:0!important;padding:0!important}html.cdh-input-open body #inputPage #cdHomeFunnel>:not(#cdhQuickSlot){display:none!important}.cdh-input-return{display:none}html.cdh-input-open body .cdh-input-return{display:inline-flex;align-items:center;gap:4px;width:fit-content;min-height:44px;margin:14px 0 0 clamp(16px,3vw,40px);padding:10px 20px;border:1px solid rgba(179,25,85,.18);border-radius:999px;background:#fffdfc;box-shadow:0 10px 24px -14px rgba(179,25,85,.35);color:#70445c;font-size:.86rem;font-weight:760;text-decoration:none;transition:border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}html.cdh-input-open body .cdh-input-return:hover,html.cdh-input-open body .cdh-input-return:focus-visible{border-color:#b53660;color:#b53660!important;box-shadow:0 14px 30px -14px rgba(181,54,96,.5);transform:translateY(-1px)}html.neo-mode.cdh-input-open body .cdh-input-return{border-color:rgba(196,181,253,.28);background:#211931;color:#d8c8ea;box-shadow:0 10px 24px -14px #0006}html.neo-mode.cdh-input-open body .cdh-input-return:hover,html.neo-mode.cdh-input-open body .cdh-input-return:focus-visible{border-color:#c4b5fd;color:#c4b5fd!important}@media (prefers-reduced-motion: reduce){html.cdh-input-open body .cdh-input-return{transition:none}}html.cdh-input-open body #inputPage>:is(#cdServiceIndex,#cdHomeSecondaryPanel,#featureBegin,.feature-card-grid,.fg-group--misc,#honeyMembershipMini,.moon-story-entry,#moonMusicEntry,#cdFeedbackGate,#emailSubBoxHome,.cd-yehwa-divider,.cd-section-label,#cdAppInstall,#cdReviews){display:none!important}html.cdh-input-open body #dpDestinyPanel>#dpMasterCard.dp-master-card--empty,html.cdh-input-open body #dpDestinyPanel>#dpDestinyFormToggle{display:none!important}@media (max-width: 900px){.cdh-top{grid-template-columns:1fr auto;gap:6px 14px}.cdh-nav{justify-self:end}.cdh-tools{grid-column:1 / -1;justify-self:stretch;justify-content:space-between;min-height:57px;padding-top:6px;border-top:1px solid var(--cdh-line)}}@media (max-width: 640px){.cdh-top{min-height:0;padding:8px 16px;gap:4px 8px}.cdh-brand{font-size:1rem;white-space:nowrap}.cdh-top .cdh-tools{grid-column:2;grid-row:1;gap:6px;min-height:44px;padding:0;border:0}.cdh-brand__mark{width:34px;height:34px}.cdh-brand small{display:none}.cdh-nav{grid-column:1/-1;grid-row:2;justify-self:center;gap:12px;white-space:nowrap}.cdh-nav a{font-size:.74rem}.cdh h1{font-size:1.72rem}.cdh h2{font-size:1.52rem}.cdh-primary,.cdh-secondary{width:100%;word-break: keep-all}.cdh-flow{gap:clamp(28px, 4vw, 48px);padding:28px clamp(16px,3vw,40px) 48px}html body:has(#cdHomeFunnel) footer .cd-footer-shell>.cd-yehwa-peony{right:-32px;bottom:18px;width:118px;height:118px;opacity:.2}}@media (prefers-reduced-motion: reduce){.cdh,.cdh *,.cdh *:before,.cdh *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#cdhThemeSlot .theme-switch-pill:before,#cdhThemeSlot .tsp-option{transition:none!important}}.cdh-primary,.cdh-secondary,.cdh-back,.cdh-catalog-link{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;border-radius:14px;font-size:.92rem;font-weight:760}.cdh-primary{position:relative;gap:var(--cd-sp-sm);padding-inline-end:44px;border:1px solid var(--cd-cta-hairline);background:var(--cd-cta-primary-bg);color:var(--cd-cta-primary-ink)}html.neo-mode .cdh-primary{border-color:var(--cd-cta-hairline);background:var(--cd-cta-primary-bg)}#cdhCookieSlot{margin:20px clamp(16px,3vw,40px)}#cdhCookieSlot:empty,#cdhCookieSlot:has(>#cdCookieConsent[aria-hidden=true]){display:none}#cdHomeFunnel #cdhCookieSlot #cdCookieConsent{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;transform:none!important;padding:0!important;z-index:auto!important}#cdHomeFunnel #cdhCookieSlot #cdCookieConsent button{min-height:44px!important}.cdh-flow{position:relative;isolation:isolate;display:grid;gap:clamp(28px, 4vw, 48px);padding:28px clamp(16px,3vw,40px) 48px}.cdh-flow>*{position:relative;z-index:1}.cdh-slot,.cdh-share,.cdh-explore{width:100%;min-width:0;scroll-margin-top:90px}#cdhFeatured{position:relative;isolation:isolate}#cdHomeFunnel #cdConcernPick{display:block!important}#cdHomeFunnel :is(#cdQuickServices,#cdTodayHub,#cdConcernPick,#cdSignatureConsult,#fortuneGatewayEntry,.moon-story-entry,#moonMusicEntry,#cdReviews,.cd-home-guide){width:100%;max-width:none;margin-inline:0}#cdHomeFunnel .moon-section-kicker{color:var(--cdh-gold)!important;text-shadow:none!important}#cdHomeFunnel .moon-section-head :is(h2,h3),#cdHomeFunnel #fortuneGatewayTitle{color:var(--cdh-ink)!important;text-shadow:none!important}#cdHomeFunnel .moon-section-head p{color:var(--cdh-muted)!important;text-shadow:none!important}html:not(.neo-mode) #cdHomeFunnel .moon-section-head p{color:#6b4d5e!important}html.neo-mode #cdHomeFunnel .moon-section-head p{color:#d8c8ea!important}html body:has(#cdHomeFunnel){background:#fff9f4}html.neo-mode body:has(#cdHomeFunnel),html body.neo-mode:has(#cdHomeFunnel){background:#0a0818}html body:has(#cdHomeFunnel) #inputPage>header.logo-area,html body:has(#cdHomeFunnel) #cdMobileHeader,html body:has(#cdHomeFunnel) #cdStickyCta{display:none!important}html:root body:has(#cdHomeFunnel) #inputPage>:is(#cdHomeSecondaryPanel,#featureBegin,.feature-card-grid,.fg-group--misc,#honeyMembershipMini,.moon-story-entry,#moonMusicEntry,#cdFeedbackGate,#emailSubBoxHome,.cd-yehwa-divider,.cd-section-label){display:none!important}html body:has(#cdHomeFunnel) #honeyMembershipMini{display:none!important}html body:has(#cdHomeFunnel) .theme-switch-wrapper--desktop{display:none!important}html body:has(#cdHomeFunnel) :is(.wrap,#inputPage){width:100%;max-width:none!important;margin-inline:auto;padding-inline:0!important}html body:has(#cdHomeFunnel) .wrap>footer{content-visibility:visible;contain-intrinsic-size:none}html body:has(#cdHomeFunnel) footer .cd-footer-shell{isolation:isolate}html body:has(#cdHomeFunnel) footer .cd-footer-shell>.cd-yehwa-peony{display:block!important;opacity:.32}html.cdh-input-open body:has(#cdHomeFunnel) #inputPage>header.logo-area{display:block!important}html.cdh-input-open body #inputPage>header.logo-area>*:not(.normal-logo),html.cdh-input-open body #inputPage>header.logo-area .normal-logo>*:not(#dpDestinyPanel){display:none!important}html.cdh-input-open body:has(#cdHomeFunnel) #inputPage>header.logo-area .normal-logo.moon-hero{display:block!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;background:transparent!important}html.cdh-input-open body #inputPage #cdHomeFunnel{min-height:0!important;margin:0!important;padding:0!important}html.cdh-input-open body #inputPage #cdHomeFunnel>:not(#cdhQuickSlot){display:none!important}.cdh-input-return{display:none}html.cdh-input-open body .cdh-input-return{display:inline-flex;align-items:center;gap:4px;width:fit-content;min-height:44px;margin:14px 0 0 clamp(16px,3vw,40px);padding:10px 20px;border:1px solid rgba(179,25,85,.18);border-radius:999px;background:#fffdfc;box-shadow:0 10px 24px -14px rgba(179,25,85,.35);color:#70445c;font-size:.86rem;font-weight:760;text-decoration:none;transition:border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}html.cdh-input-open body .cdh-input-return:hover,html.cdh-input-open body .cdh-input-return:focus-visible{border-color:#b53660;color:#b53660!important;box-shadow:0 14px 30px -14px rgba(181,54,96,.5);transform:translateY(-1px)}html.neo-mode.cdh-input-open body .cdh-input-return{border-color:rgba(196,181,253,.28);background:#211931;color:#d8c8ea;box-shadow:0 10px 24px -14px #0006}html.neo-mode.cdh-input-open body .cdh-input-return:hover,html.neo-mode.cdh-input-open body .cdh-input-return:focus-visible{border-color:#c4b5fd;color:#c4b5fd!important}@media (prefers-reduced-motion: reduce){html.cdh-input-open body .cdh-input-return{transition:none}}html.cdh-input-open body #inputPage>:is(#cdHomeSecondaryPanel,#featureBegin,.feature-card-grid,.fg-group--misc,#honeyMembershipMini,.moon-story-entry,#moonMusicEntry,#cdFeedbackGate,#emailSubBoxHome,.cd-yehwa-divider,.cd-section-label,#cdAppInstall,#cdReviews){display:none!important}html.cdh-input-open body #dpDestinyPanel>#dpMasterCard.dp-master-card--empty,html.cdh-input-open body #dpDestinyPanel>#dpDestinyFormToggle{display:none!important}@media (max-width: 900px){.cdh-top{grid-template-columns:1fr auto;gap:6px 14px}.cdh-nav{justify-self:end}.cdh-tools{grid-column:1 / -1;justify-self:stretch;justify-content:space-between;min-height:57px;padding-top:6px;border-top:1px solid var(--cdh-line)}}@media (max-width: 640px){.cdh-top{min-height:0;padding:8px 16px;gap:4px 8px}.cdh-brand{font-size:1rem;white-space:nowrap}.cdh-top .cdh-tools{grid-column:2;grid-row:1;gap:6px;min-height:44px;padding:0;border:0}.cdh-brand__mark{width:34px;height:34px}.cdh-brand small{display:none}.cdh-nav{grid-column:1/-1;grid-row:2;justify-self:center;gap:12px;white-space:nowrap}.cdh-nav a{font-size:.74rem}.cdh h1{font-size:1.72rem}.cdh h2{font-size:1.52rem}.cdh-primary,.cdh-secondary{width:100%;word-break: keep-all}.cdh-flow{gap:clamp(28px, 4vw, 48px);padding:28px clamp(16px,3vw,40px) 48px}html body:has(#cdHomeFunnel) footer .cd-footer-shell>.cd-yehwa-peony{right:-32px;bottom:18px;width:118px;height:118px;opacity:.2}}@media (prefers-reduced-motion: reduce){.cdh,.cdh *,.cdh *:before,.cdh *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 #cdHomeFunnel #cdhCollections{margin-top:24px;min-width:0}
 #cdHomeFunnel #cdhCollections>.feature-card-grid{width:100%;margin-inline:0}
 #cdHomeFunnel #cdDiaryPlannerEntry,#cdHomeFunnel #cdAiFeatures{width:100%;max-width:none;margin:0}
@@ -92,8 +92,6 @@ html.neo-mode .cdh,body.neo-mode .cdh{--cdh-card:#211931}
 .cdh-services--luxe:before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,var(--cdh-gold),transparent 32%,transparent 68%,var(--cdh-gold));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.65;pointer-events:none}
 .cdh-services--luxe>*{position:relative;z-index:1}
 .cdh-services--luxe .cd-finder{margin-top:18px!important}
-.cdh-services--luxe :is(.fortune-gateway__chip,.fortune-gateway__fchip){transition:border-color .18s ease,box-shadow .18s ease}
-.cdh-services--luxe :is(.fortune-gateway__chip,.fortune-gateway__fchip):hover{border-color:var(--cdh-gold)}
 .cdh-services--luxe [aria-label="가격대로 좁히기"] [aria-pressed=true]{border-color:transparent!important;background:linear-gradient(135deg,var(--cdh-gold),color-mix(in srgb,var(--cdh-gold) 55%,var(--cdh-accent)))!important;color:#2a1608!important;box-shadow:0 8px 18px -6px color-mix(in srgb,var(--cdh-gold) 65%,transparent)!important}
 html.neo-mode .cdh-services--luxe [aria-label="가격대로 좁히기"] [aria-pressed=true]{color:#1c1530!important}
 @media(max-width:640px){.cdh-services--luxe{padding:22px 18px 28px;border-radius:22px}}
@@ -104,9 +102,8 @@ html.neo-mode #cdHomeFunnel .cdh-services--luxe{--sv-line:rgba(232,213,163,.62);
 /* 🔴 .cdh-services--luxe>* 가 덩굴까지 relative 인라인으로 바꿔 크기 0 으로 사라졌다 — 절대 배치를 되돌린다. */
 #cdHomeFunnel .cdh-services--luxe .cd-finder{margin-top:8px!important}
 #cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__group-title,.fortune-gateway__filter-label){color:var(--sv-label);letter-spacing:.08em}
-#cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__chip,.fortune-gateway__fchip,.fortune-gateway__filter-toggle):not([aria-pressed=true]){border-color:var(--sv-line-soft);border-radius:999px;background:var(--sv-chip)}
-#cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__chip,.fortune-gateway__fchip){padding-inline:16px;border-radius:999px}
-#cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__chip,.fortune-gateway__fchip,.fortune-gateway__filter-toggle):not([aria-pressed=true]):hover{border-color:var(--sv-line);box-shadow:0 6px 14px -10px var(--sv-shadow)}
+#cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__filter-toggle):not([aria-pressed=true]){border-color:var(--sv-line-soft);border-radius:999px;background:var(--sv-chip)}
+#cdHomeFunnel .cdh-services--luxe :is(.fortune-gateway__filter-toggle):not([aria-pressed=true]):hover{border-color:var(--sv-line);box-shadow:0 6px 14px -10px var(--sv-shadow)}
 @media(max-width:640px){
   #cdHomeFunnel #cdDiaryPlannerEntry{grid-template-columns:minmax(0,1fr);padding:24px 20px 0}
 }
@@ -173,7 +170,6 @@ html:is(:lang(ja), :lang(zh)) .cdh :is(h1, h2, h3, p) {
 :is(html,body).neo-mode .cdh-pass__eyebrow{color:var(--cdh-gold)}
 /* 2026-10-01 홈 개편 — 대표 상담은 세로 목록, 공유 이벤트·후기 초대는 짧게. */
 #cdHomeFunnel .cd-sig__viewport{display:contents}
-#cdHomeFunnel .cd-concern__card-label{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere}
 /* Keep each consultation illustration in its original proportions, including text in the art. */
 #cdHomeFunnel .cd-sig-card__media{aspect-ratio:auto;min-height:0;align-self:center;width:100%;background:var(--cdh-card)}
 #cdHomeFunnel .cd-sig-card__img{position:static;width:100%;height:auto;object-fit:contain;transform:none}
@@ -213,7 +209,7 @@ html.neo-mode #cdHomeFunnel #cdTodayHub{--td-line:rgba(232,213,163,.62);--td-lin
    데스크톱에서 가짜 굵게가 됐다. 본문·카드 소제목(h3)은 기기 글꼴 그대로, 히어로 h1 은 손대지 않는다.
    🔴 #inputPage … .moon-section-head h2{font-family:var(--font-display)!important} 를 이겨야 해서 id 두 개 + !important.
    🔴 전역 *{font-family:var(--font-body)} 때문에 제목 안 번역 span 은 상속을 못 받는다 — span 도 직접 지정한다. */
-html body #inputPage #cdHomeFunnel :is(#cdhServicesTitle,#cdConcernPickTitle,#fortuneGatewayTitle,#cdQuickTitle,#cdhPassTitle,#cdDiaryPlannerTitle,#cdhExploreTitle,#cdPressTitle,#cdhRecordsTitle,#cdHomeGuideTitle,#cdFeedbackGateTitle,.cd-reviews__title,.cd-review-invite__copy h2,.feat-collection__title,.tarot-collection__title,:is(#fortuneGatewayTitle,#cdDiaryPlannerTitle)>span){font-family:var(--font-display)!important;font-weight:700!important;font-synthesis-weight:none}
+html body #inputPage #cdHomeFunnel :is(#cdhServicesTitle,#fortuneGatewayTitle,#cdQuickTitle,#cdhPassTitle,#cdDiaryPlannerTitle,#cdhExploreTitle,#cdPressTitle,#cdhRecordsTitle,#cdHomeGuideTitle,#cdFeedbackGateTitle,.cd-reviews__title,.cd-review-invite__copy h2,.feat-collection__title,.tarot-collection__title,:is(#fortuneGatewayTitle,#cdDiaryPlannerTitle)>span){font-family:var(--font-display)!important;font-weight:700!important;font-synthesis-weight:none}
 /* 영문 키커는 Cinzel — 한글이 섞이면 그 글자만 본문 글꼴로 떨어진다. */
 html body #inputPage #cdHomeFunnel :is(.moon-section-kicker,.fortune-gateway__door-kicker,.moon-music-entry__kicker,.moon-story-entry__kicker){font-family:var(--font-display)!important;font-weight:700;letter-spacing:.14em!important}
 /* 계정 시트(cd-account-sheet-v20261002) — js/core/shell-sheet.js 가 body 직속 <dialog> 를 showModal 로 띄운다.
@@ -260,189 +256,12 @@ html.neo-mode .cd-sheet,body.neo-mode .cd-sheet{--cd-sheet-bg:#171126;--cd-sheet
 
 /* 질문 패널 — 달빛 예화 표면과 버튼 위계(2026-10-05)
    기존 질문·가격·링크 계약은 유지하고, 이 섹션 안에서만 상담 카드의 재질을 입힌다. */
-#cdHomeFunnel .cd-concern{
-  --cd-concern-line:color-mix(in srgb,var(--cdh-gold) 52%,var(--cdh-line));
-  --cd-concern-line-soft:color-mix(in srgb,var(--cdh-gold) 30%,var(--cdh-line));
-  --cd-concern-shadow:color-mix(in srgb,var(--cdh-ink) 18%,transparent);
-  --cd-concern-face:var(--cdh-card);
-  --cd-concern-well:color-mix(in srgb,var(--cdh-surface) 58%,var(--cdh-card));
-}
-#cdHomeFunnel .cd-concern__panel{
-  overflow:hidden;
-  padding:clamp(18px,3vw,30px) clamp(14px,3vw,28px) clamp(20px,3vw,30px);
-  border-color:var(--cd-concern-line);
-  background:radial-gradient(62% 72% at 94% 0,color-mix(in srgb,var(--cdh-gold-soft) 74%,transparent),transparent 72%),linear-gradient(160deg,var(--cd-concern-face),var(--cd-concern-well));
-  box-shadow:0 24px 48px -32px var(--cd-concern-shadow),inset 0 0 0 5px color-mix(in srgb,var(--cd-concern-face) 86%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--cdh-gold) 24%,transparent);
-}
-#cdHomeFunnel .cd-concern__panel::before{
-  background:var(--cd-concern-face);
-  border-color:var(--cd-concern-line);
-}
-#cdHomeFunnel .cd-concern__panel::after{
-  content:"";
-  position:absolute;
-  top:18px;
-  right:24px;
-  z-index:0;
-  width:46px;
-  height:46px;
-  border-radius:50%;
-  background:color-mix(in srgb,var(--cdh-gold-soft) 82%,var(--cd-concern-face));
-  box-shadow:inset -9px 4px 0 color-mix(in srgb,var(--cdh-gold) 24%,transparent),0 0 22px color-mix(in srgb,var(--cdh-gold) 20%,transparent);
-  opacity:.72;
-  pointer-events:none;
-}
-#cdHomeFunnel .cd-concern__panel>*{position:relative;z-index:1}
-#cdHomeFunnel .cd-concern__qs{gap:12px}
-#cdHomeFunnel .cd-concern__q-link{
-  position:relative;
-  min-height:164px;
-  padding:18px 18px 16px;
-  border-color:var(--cd-concern-line-soft);
-  border-radius:18px;
-  background:color-mix(in srgb,var(--cd-concern-face) 88%,var(--cdh-gold-soft));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--cdh-gold-soft) 72%,transparent),0 14px 26px -24px var(--cd-concern-shadow);
-}
-#cdHomeFunnel .cd-concern__q-link::before{
-  content:"";
-  position:absolute;
-  top:16px;
-  right:16px;
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:var(--cdh-gold);
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--cdh-gold) 12%,transparent);
-  opacity:.82;
-}
-#cdHomeFunnel .cd-concern__q-title{
-  padding-right:14px;
-  font-family:var(--font-display);
-  font-size:1.08rem;
-  font-weight:700;
-  line-height:1.45;
-}
-#cdHomeFunnel .cd-concern__q-sub{color:var(--cdh-muted);line-height:1.6}
-#cdHomeFunnel .cd-concern__q-badge{color:var(--cdh-gold);font-weight:700}
-#cdHomeFunnel .cd-concern__q-price{color:var(--cdh-ink)}
-#cdHomeFunnel .cd-concern__actions{
-  justify-content:center;
-  gap:10px;
-  padding-top:2px;
-}
-#cdHomeFunnel .cd-concern__free,#cdHomeFunnel .cd-concern__ask{
-  min-height:52px;
-  padding:11px 22px;
-  border-radius:999px;
-  font-size:.92rem;
-  font-weight:800;
-  letter-spacing:-.01em;
-}
-#cdHomeFunnel .cd-concern__free{
-  border-color:color-mix(in srgb,var(--cdh-gold) 62%,var(--cdh-accent));
-  background:var(--cdh-accent);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--cdh-gold-soft) 44%,transparent),0 14px 26px -16px color-mix(in srgb,var(--cdh-accent) 72%,transparent);
-}
-#cdHomeFunnel .cd-concern__ask{
-  color:var(--cdh-ink);
-  background:color-mix(in srgb,var(--cd-concern-face) 92%,transparent);
-  border-color:var(--cd-concern-line);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--cdh-gold-soft) 70%,transparent),0 10px 20px -18px var(--cd-concern-shadow);
-}
-#cdHomeFunnel .cd-concern__ask .cd-concern__q-price{color:var(--cdh-muted)}
-#cdHomeFunnel .cd-concern__free:hover{background:var(--cdh-accent);filter:brightness(1.08)}
-#cdHomeFunnel .cd-concern__ask:hover{border-color:var(--cdh-gold);background:var(--cd-concern-face)}
-#cdHomeFunnel .cd-concern__free:focus-visible,#cdHomeFunnel .cd-concern__ask:focus-visible{outline-color:var(--cdh-accent)}
-@media(max-width:520px){
-  #cdHomeFunnel .cd-concern__panel::after{top:14px;right:14px;width:36px;height:36px}
-  #cdHomeFunnel .cd-concern__q-link{min-height:0;padding:16px 15px 15px}
-  #cdHomeFunnel .cd-concern__free,#cdHomeFunnel .cd-concern__ask{width:100%}
-}
-/* 모든 운세 화면(2026-10-03 운세 정원 개편) — 검색·방식·고민 블록 #cdAllFortunesRoot.
-   데스크톱은 시트 #cdAllFortunes, 모바일은 home-service-finder.js 가 '모든 운세' 개요 패널 맨 위로 옮긴다. */
-/* 정원 그림 안에 달이 있어 CSS 달 장식은 화면에서만 숨긴다(코드 유지 — 삭제는 승인 뒤). */
 /* 보관함 시트 빈 상태 그림(장식, 시트를 열 때만 내려받는다). */
 .cd-sheet__art{display:block;width:min(160px,44%);height:auto;aspect-ratio:1;margin:0 auto 12px;border-radius:20px;object-fit:cover}
 :is(html,body).neo-mode .cd-sheet__art{filter:brightness(.78);box-shadow:0 0 0 1px #d6b26e99,0 0 20px 2px #a78bfa4d}
 .cd-sheet--all{max-width:none}
 @media (max-width:759px){.cd-sheet--all{inset:0;width:100%;height:100%;max-height:none;border:0;border-radius:0}}
 @media (min-width:760px){.cd-sheet--all{width:min(1040px,calc(100vw - 48px));height:min(860px,calc(100vh - 48px));height:min(860px,calc(100dvh - 48px));max-height:none}}
-.cd-af{--cd-af-ink:#402a38;--cd-af-muted:#6b4d5e;--cd-af-accent:#b53660;--cd-af-on-accent:#fff;--cd-af-field:#fff;--cd-af-line:rgba(181,54,96,.24);display:grid;gap:12px;min-width:0;color:var(--cd-af-ink)}
-html.neo-mode .cd-af,body.neo-mode .cd-af{--cd-af-ink:#f4eeff;--cd-af-muted:#d8c8ea;--cd-af-accent:#c4b5fd;--cd-af-on-accent:#171126;--cd-af-field:#211931;--cd-af-line:rgba(196,181,253,.3)}
-.cd-af[data-cd-af-host=overview]{padding:12px 16px 8px}
-.cd-af[data-cd-af-host=overview] .cd-af__browse{display:none}
-.cd-af__search{position:relative;display:flex;align-items:center;min-width:0}
-.cd-af__input{box-sizing:border-box;width:100%;min-width:0;min-height:48px;padding:0 48px 0 16px;border:1px solid var(--cd-af-line);border-radius:14px;background:var(--cd-af-field);color:var(--cd-af-ink);font:inherit;font-size:1rem}
-.cd-af__input::placeholder{color:var(--cd-af-muted);opacity:1}
-@media (max-width:374px){.cd-af__input::placeholder{font-size:.875rem}}
-.cd-af__input::-webkit-search-cancel-button,.cd-af__input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-.cd-af__input:focus-visible,.cd-af button:focus-visible{outline:2px solid var(--cd-af-accent);outline-offset:2px}
-.cd-af__clear{position:absolute;top:2px;right:2px;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--cd-af-muted);font-size:1.4rem;line-height:1;cursor:pointer}
-.cd-af__clear[hidden],.cd-af__reset[hidden]{display:none}
-.cd-af__group{display:grid;gap:6px;min-width:0}
-.cd-af__label{color:var(--cd-af-muted);font-size:.8rem;font-weight:800}
-.cd-af__signature{display:inline-flex;align-items:center;gap:6px;justify-self:start;min-height:44px;color:var(--cd-af-accent);font-size:.9rem;font-weight:800;text-decoration:underline;text-underline-offset:4px}
-.cd-af__signature:focus-visible{outline:3px solid var(--cd-af-accent);outline-offset:2px}
-.cd-af__chips{display:flex;gap:6px;min-width:0;padding-bottom:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.cd-af__chips::-webkit-scrollbar{display:none}
-@media (min-width:760px){.cd-af__chips{flex-wrap:wrap;overflow:visible}}
-.cd-af__chip,.cd-af__fchip{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--cd-af-line);border-radius:999px;background:transparent;color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:700;white-space:nowrap;cursor:pointer}
-.cd-af__chip[aria-pressed=true],.cd-af__fchip[aria-pressed=true]{border-color:var(--cd-af-accent);background:var(--cd-af-accent);color:var(--cd-af-on-accent)}
-.cd-af__status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex-wrap:wrap;padding:4px 0}
-html.neo-mode .cd-af__status,body.neo-mode .cd-af__status{--cd-af-bg:#171126}
-.cd-af__sort{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--cd-af-muted);font-size:.8rem;font-weight:800}
-.cd-af__sort>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.cd-af__status{flex-wrap:nowrap}
-.cd-af__summary{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:759px){
-.cd-af{gap:8px}
-.cd-af__group{grid-template-columns:3.2em minmax(0,1fr);align-items:center;gap:6px}
-.cd-af__chip,.cd-af__fchip{min-height:40px;padding:0 12px}
-}
-.cd-af__sort select{min-height:44px;padding:0 10px;border:1px solid var(--cd-af-line);border-radius:12px;background:var(--cd-af-field);color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:700}
-.cd-af__fchip:disabled{opacity:.4;cursor:not-allowed}
-.cd-af__count{margin-left:6px;font-size:.72rem;font-weight:800;opacity:.7}
-.cd-af__range{margin-left:6px;font-size:.75rem;font-weight:700;opacity:.85}
-.cd-af__more{justify-self:center;margin:12px auto 0;display:block;min-height:44px;padding:0 18px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-weight:800;cursor:pointer}
-.cd-af__results .fortune-gateway__rec{content-visibility:auto;contain-intrinsic-size:auto 320px}
-.cd-af__summary{margin:0;color:var(--cd-af-muted);font-size:.85rem}
-.cd-af__reset,.cd-af__empty-reset,.cd-af__browse{min-height:44px;padding:0 14px;border:1px solid var(--cd-af-line);border-radius:12px;background:transparent;color:var(--cd-af-ink);font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
-.cd-af__browse{justify-self:center}
-.cd-af__results{min-width:0}
-.cd-af__empty {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px 12px;
-  border-block: 1px solid var(--gk-line);
-  background: radial-gradient(ellipse 78px 60px at 50% 32px, rgba(211,170,100,.16), transparent);
-  text-align: center;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.cd-af__empty::before {
-  content: "";
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  box-shadow: inset 6px -4px #bc9352;
-  transform: rotate(-16deg);
-}
-.cd-af__empty-suggestions, .cd-af__empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
-.cd-af__empty button {
-  min-height: 44px;
-  padding: 8px 12px;
-  background: transparent;
-  border: 1px solid var(--gk-line-strong);
-  border-radius: 12px;
-  color: var(--gk-ink-body);
-  cursor: pointer;
-  font: 600 .9rem/1.45 var(--font-body);
-}
-.cd-af__empty-suggestions button { background: var(--gk-accent-tint); color: var(--gk-ink-accent); }
-.cd-af__empty button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
-.cd-af__empty p{margin:0;color:var(--cd-af-muted);font-size:.9rem;line-height:1.5}
-.cd-af__empty .cd-af__empty-title{color:var(--cd-af-ink);font-size:1.05rem;font-weight:800}
 /* Approved illustrated home. Scene art stays separate from readable controls. */
 .cdh-hero {
   --cdh-scene-image: url('/images/home/illustrated/yeoni-moon-garden-1280.webp');
@@ -785,47 +604,6 @@ html body:has(#cdHomeFunnel) #inputPage{padding-bottom:0!important}
 
 /* 초융합 운세 시그니처 띠(2026-10-17) — 히어로 뒤 첫 블록. 이중 금빛 프레임 + 다섯 마스터 장면. CTA는 외곽선(첫 화면의 채움 버튼은 히어로 하나). */
 
-/* 다른 재밌는 운세 — 질문 카테고리(2026-10-17). index.html 의 cd-concern-pick-v20260824 기본 스타일 위에 예화 톤만 덧입힌다.
-   #cdHomeFunnel 로 특이도를 올렸으므로 [hidden] 패널도 여기서 다시 닫는다. */
-#cdHomeFunnel .cd-concern__cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:none;margin:0 0 14px}
-#cdHomeFunnel .cd-concern__card{position:relative;display:grid;grid-template-rows:auto auto auto;gap:3px;padding:0 0 12px;overflow:hidden;border:1px solid color-mix(in srgb,var(--cdh-gold) 26%,var(--cdh-line));border-radius:16px;background:var(--cdh-card);color:var(--cdh-ink);box-shadow:none;transform:none;transition:border-color .2s ease,box-shadow .2s ease}
-#cdHomeFunnel .cd-concern__card-media{aspect-ratio:16/9;background:var(--cdh-gold-soft)}
-#cdHomeFunnel .cd-concern__card-media img{background:none}
-#cdHomeFunnel .cd-concern__card-label{margin:6px 14px 0;font-family:var(--font-display);font-size:1rem;font-weight:700}
-#cdHomeFunnel .cd-concern__card-desc{margin:0 14px;color:var(--cdh-muted);font-size:.76rem}
-#cdHomeFunnel .cd-concern__card[aria-expanded="true"]{background:var(--cdh-card);color:var(--cdh-ink);border-color:var(--cdh-gold);box-shadow:inset 0 0 0 1px var(--cdh-gold),0 14px 30px -24px color-mix(in srgb,var(--cdh-gold) 80%,transparent);transform:none}
-#cdHomeFunnel .cd-concern__card[aria-expanded="true"] .cd-concern__card-desc{color:var(--cdh-muted)}
-#cdHomeFunnel .cd-concern__card[aria-expanded="true"]::after{content:"✓";position:absolute;display:grid;place-items:center;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--cdh-ink);color:var(--cdh-card);font:700 14px/1 sans-serif}
-#cdHomeFunnel .cd-concern__panel{display:block;max-width:none;margin:0;padding:clamp(14px,2.4vw,22px);border:1px solid color-mix(in srgb,var(--cdh-gold) 30%,var(--cdh-line));border-radius:18px;background:var(--cdh-card);box-shadow:none}
-#cdHomeFunnel .cd-concern__panel[hidden]{display:none}
-#cdHomeFunnel .cd-concern__panel::before{background:var(--cdh-card);border-color:color-mix(in srgb,var(--cdh-gold) 30%,var(--cdh-line))}
-#cdHomeFunnel .cd-concern__qs{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-#cdHomeFunnel .cd-concern__q{display:grid;gap:4px;padding:0}
-#cdHomeFunnel .cd-concern__q+.cd-concern__q{border-top:1px solid color-mix(in srgb,var(--cdh-gold) 20%,var(--cdh-line))}
-#cdHomeFunnel .cd-concern__q-link{display:grid;grid-template-columns:28px minmax(0,1fr) auto 20px;align-items:center;gap:12px;min-height:56px;padding:12px 6px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--cdh-ink);transform:none}
-#cdHomeFunnel .cd-concern__q-title{font-size:.98rem;font-weight:700}
-#cdHomeFunnel .cd-concern__q-badge{display:block;margin:0;padding:0;color:var(--cdh-muted);font-size:.76rem}
-#cdHomeFunnel .cd-concern__q-link>.cd-concern__q-price{color:var(--cdh-ink);font-size:.86rem;font-weight:800;white-space:nowrap}
-#cdHomeFunnel .cd-concern__q-alt{min-height:44px;margin:0 0 8px 46px;padding:4px 10px;border:1px dashed color-mix(in srgb,var(--cdh-gold) 35%,transparent);border-radius:999px;justify-self:start;width:auto;background:none;color:var(--cdh-muted);font-size:.76rem}
-#cdHomeFunnel .cd-concern__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
-#cdHomeFunnel .cd-concern__free{border:1px solid var(--cdh-gold);border-radius:999px;background:linear-gradient(135deg,#3a2a4a,#1d1530);color:#fbf1dc;box-shadow:none}
-#cdHomeFunnel .cd-concern__ask{border:1px solid color-mix(in srgb,var(--cdh-gold) 45%,var(--cdh-line));border-radius:999px;background:var(--cdh-card);color:var(--cdh-ink)}
-#cdHomeFunnel .cd-concern__ask .cd-concern__q-price{color:var(--cdh-gold)}
-html.neo-mode #cdHomeFunnel .cd-concern__free,body.neo-mode #cdHomeFunnel .cd-concern__free{background:linear-gradient(135deg,#e8d5a3,#c9a96a);color:#1d1530}
-@media(hover:hover) and (pointer:fine){#cdHomeFunnel .cd-concern__card:hover{border-color:var(--cdh-gold);transform:none}#cdHomeFunnel .cd-concern__q-link:hover{background:color-mix(in srgb,var(--cdh-gold-soft) 50%,transparent);transform:none;box-shadow:none}#cdHomeFunnel .cd-concern__free:hover{background:linear-gradient(135deg,#46335a,#241a3a)}}
-@media(max-width:599px){
-  #cdHomeFunnel .cd-concern__cards{display:grid;grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:clamp(140px,44%,168px);gap:10px;margin:0 0 16px;padding:4px 3px 12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:3px;scrollbar-width:thin;scrollbar-color:var(--cdh-gold) transparent}
-  #cdHomeFunnel .cd-concern__card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start;gap:0;min-height:0;padding:0 0 10px;text-align:left;border-radius:12px;scroll-snap-align:start}
-  #cdHomeFunnel .cd-concern__card-media{width:100%;aspect-ratio:16/9;border-radius:0;overflow:hidden}
-  #cdHomeFunnel .cd-concern__card-label{margin:8px 12px 0;font-size:1rem;overflow-wrap:anywhere}
-  #cdHomeFunnel .cd-concern__card-desc{display:none}
-  #cdHomeFunnel .cd-concern__card[aria-expanded="true"]::after{top:6px;right:6px;width:22px;height:22px;font-size:14px}
-  #cdHomeFunnel .cd-concern__q-link{grid-template-columns:28px minmax(0,1fr) 20px;gap:4px 10px;padding:14px 0}
-  #cdHomeFunnel .cd-concern__q-link>.cd-concern__q-price{grid-column:2;grid-row:2;white-space:normal;font-size:.875rem;color:var(--cdh-accent)}
-  #cdHomeFunnel .cd-concern__actions{display:grid;grid-template-columns:minmax(0,1fr)}
-}
-@media(prefers-reduced-motion:reduce){#cdHomeFunnel .cd-concern__card{transition:none}}
-/* 예전 concern 기본 스타일의 점·노치·달 장식은 새 질문 카테고리에서 끈다(가격 옆 원이 겹쳐 보였다). */
 
 /* 2026-10-17 달빛 꽃정원 히어로: 황혼(라이트)·자두빛 밤(다크) 보름달 정원 그림 위에
  * 문구 베일(왼쪽) + 달무리(오른쪽 위) + 금박 이중 테두리 + 데스크톱에서만 느리게 흐르는 꽃잎.
@@ -947,94 +725,18 @@ html.neo-mode #cdHomeFunnel .cd-concern__free,body.neo-mode #cdHomeFunnel .cd-co
 .cdh-cal__day.is-today{outline:2px solid var(--cdh-accent);outline-offset:-1px}
 .cdh-cal__day.is-today .cdh-cal__num{color:var(--cdh-accent);font-weight:800}
 @media(max-width:380px){.cdh-cal{padding:12px}.cdh-cal__board{gap:4px}.cdh-cal__day{min-height:42px}.cdh-cal__day img{width:20px;height:20px}}
-/* All-readings world exploration. These rules never style the main home or other finders. */
-#cdAllFortunes .cd-sheet__body,html body #cdMobileFortuneOverview{padding-top:0;scroll-padding-block-start:80px}
-#cdAllFortunesRoot{gap:12px;--cd-af-surface:var(--cd-surface,#fffaf7)}
-#cdAllFortunesRoot .cd-af__search{position:sticky;top:0;z-index:3;padding:8px 0;background:var(--cd-af-surface);border-radius:0;isolation:isolate}
-#cdAllFortunesRoot .cd-af__search::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--cd-af-surface);border-bottom:1px solid var(--cd-af-line);pointer-events:none}
-#cdAllFortunesRoot .cd-af__clear{top:10px}
-#cdAllFortunesRoot .cd-af__explore{min-width:0;padding:0 0 12px;border-bottom:1px solid var(--cd-af-line)}
-#cdAllFortunesRoot .cd-af__explore>summary{display:list-item;min-height:44px;align-content:center;color:var(--cd-af-accent);font-size:1rem;font-weight:700;cursor:pointer}
-#cdAllFortunesRoot .cd-af__explore>summary:focus-visible{outline:2px solid var(--cd-af-accent);outline-offset:2px}
-#cdAllFortunesRoot .cd-af__explore[open]>*+*{margin-top:16px}
 /* 2026-12-05 결정 6 D1: 고민 칩 한 줄이 주 분류, 방식·가격은 이 접힌 패널 안의 보조 필터. */
-#cdAllFortunesRoot .cd-af__filters{min-width:0}
-#cdAllFortunesRoot .cd-af__filters>summary{display:list-item;min-height:44px;align-content:center;color:var(--cd-af-ink);font-size:.9rem;font-weight:800;cursor:pointer}
-#cdAllFortunesRoot .cd-af__filters>summary:focus-visible{outline:2px solid var(--cd-af-accent);outline-offset:2px}
-#cdAllFortunesRoot .cd-af__filters-count{display:inline-block;min-width:1.6em;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--cd-af-accent);color:var(--cd-af-on-accent);font-size:.75rem;line-height:1.6;text-align:center}
-#cdAllFortunesRoot .cd-af__filters-count[hidden]{display:none}
-#cdAllFortunesRoot .cd-af__filters-body{display:grid;gap:8px;min-width:0;padding-top:4px}
-#cdAllFortunesRoot [hidden]{display:none!important}
-#cdAllFortunesRoot .cd-af__explore-heading h2{margin:0;color:var(--cd-af-ink);font:700 clamp(1.5rem,2.6vw,2rem)/1.5 "CodeDestinySerifKR",var(--font-premium,serif);text-wrap:balance;letter-spacing:-.025em}
-#cdAllFortunesRoot .cd-af__explore-heading p{margin:6px 0 0;color:var(--cd-af-muted);font-size:.9rem;line-height:1.6}
-#cdAllFortunesRoot .cd-af__regions{display:grid;grid-auto-flow:column;grid-auto-columns:152px;gap:16px;overflow-x:auto;padding:4px 4px 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--cd-af-accent) transparent}
-#cdAllFortunesRoot .cd-af__region{position:relative;display:flex;flex-direction:column;gap:0;min-width:0;min-height:44px;padding:5px;overflow:hidden;border:2px solid color-mix(in srgb,var(--cd-gold) 40%,var(--cd-af-line));border-radius:80px 80px 16px 16px;background:var(--cd-af-field);color:var(--cd-af-ink);font:inherit;text-align:center;scroll-snap-align:start;cursor:pointer;box-shadow:var(--cd-shade-1);transition:transform .22s ease-out,border-color .22s ease-out}
-#cdAllFortunesRoot .cd-af__region img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:72px 72px 10px 10px;background:var(--cd-af-surface)}
-#cdAllFortunesRoot .cd-af__region:has(img[hidden]){border-radius:var(--cd-r-md)}
-#cdAllFortunesRoot .cd-af__region>span{display:flex;align-items:center;justify-content:center;flex:1;min-height:64px;padding:12px 6px;font:700 .9rem/1.5 "CodeDestinySerifKR",var(--font-premium,serif);word-break:keep-all;overflow-wrap:anywhere;border-radius:8px}
-#cdAllFortunesRoot .cd-af__region[aria-pressed=true]{border-color:var(--cd-af-accent)}
-#cdAllFortunesRoot .cd-af__region[aria-pressed=true]>span{background:var(--cd-af-accent);color:var(--cd-af-on-accent);text-decoration:underline;text-underline-offset:4px}
-#cdAllFortunesRoot .cd-af__region:hover{border-color:var(--cd-af-accent);transform:translateY(-3px)}
-#cdAllFortunesRoot :is(button,a,input):focus-visible{outline:3px solid var(--cd-af-accent);outline-offset:3px}
-#cdAllFortunesRoot .cd-af__region-intro{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;border:1px solid color-mix(in srgb,var(--cd-gold) 50%,var(--cd-af-line));border-radius:var(--cd-r-section);background:var(--cd-af-field);box-shadow:var(--cd-shade-2)}
-#cdAllFortunesRoot .cd-af__region-intro>img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;max-height:260px}
-#cdAllFortunesRoot .cd-af__region-intro>div{align-self:center;padding:clamp(24px,4vw,48px)}
-#cdAllFortunesRoot .cd-af__region-intro>div:before{content:"";display:block;width:64px;height:1px;margin-bottom:20px;background:var(--cd-af-accent)}
-#cdAllFortunesRoot .cd-af__region-intro h3{margin:0;font:700 clamp(1.4rem,2.8vw,2rem)/1.5 "CodeDestinySerifKR",var(--font-premium,serif);color:var(--cd-af-ink);word-break:keep-all;overflow-wrap:anywhere}
-#cdAllFortunesRoot .cd-af__region-intro p{margin:8px 0 0;color:var(--cd-af-muted);font-size:.94rem;line-height:1.75;max-width:42ch;word-break:keep-all;overflow-wrap:anywhere}
 /* Paper and foil shared by the consultation shelf and the service catalogue. */
-:where(#cdHomeFunnel, #cdAllFortunesRoot) {
+:where(#cdHomeFunnel) {
   --reading-card-grain:url('/images/home/moonlit-card-grain.png');
   --reading-card-finish:linear-gradient(118deg,#edc68b1a,transparent 32%,transparent 74%,#8b624b19);
   --reading-title:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Batang",var(--font-body);
 }
-:where(.cd-picker-card,.basic-fortune-card,.fortune-gateway__rec) {
+:where(.basic-fortune-card) {
   --reading-card-wash:color-mix(in srgb,var(--reading-card-stock) 58%,transparent);
   --reading-card-face:linear-gradient(var(--reading-card-wash),var(--reading-card-wash)),var(--reading-card-grain),var(--reading-card-finish);
   --reading-card-edge:inset 0 0 0 3px var(--reading-card-stock),inset 0 0 0 4px var(--reading-card-foil);
 }
-#cdAllFortunesRoot .fortune-gateway__recs-grid{grid-template-columns:minmax(0,1fr);gap:16px}
-#cdAllFortunesRoot .fortune-gateway__rec {
-  --reading-card-stock:color-mix(in srgb,var(--cd-af-field) 94%,#cba476);
-  --reading-card-foil:color-mix(in srgb,var(--cd-af-field) 55%,#a38150);
-  display:flex; flex-direction:column; gap:12px; padding:20px; min-width:0;
-  background:var(--reading-card-face),var(--reading-card-stock);
-  border-color:var(--reading-card-foil); color:var(--cd-af-ink); text-align:start;
-  box-shadow:var(--reading-card-edge),var(--cd-shade-1); font-family:var(--font-body);
-}
-#cdAllFortunesRoot .fortune-gateway__rec-media{width:100%;aspect-ratio:3/2;max-height:none;flex:none;padding:5px;border:1px solid color-mix(in srgb,var(--cd-gold) 42%,var(--cd-af-line));border-radius:12px;background:var(--cd-af-field);box-sizing:border-box}
-#cdAllFortunesRoot .fortune-gateway__rec-media img{width:100%;height:100%;object-fit:cover}
-#cdAllFortunesRoot .fortune-gateway__rec-media--legacy img{object-fit:contain}
-#cdAllFortunesRoot .fortune-gateway__rec-name{font:700 clamp(20px,1.4rem,25px)/1.4 var(--reading-title);letter-spacing:-.015em;text-wrap:balance;white-space:normal;color:var(--cd-af-ink);word-break:keep-all;overflow-wrap:anywhere}
-#cdAllFortunesRoot .fortune-gateway__rec-desc{display:block;overflow:visible;color:var(--cd-af-muted);font-size:max(14px,1rem);line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
-#cdAllFortunesRoot .cd-af__question{color:var(--cd-af-muted);font-size:max(14px,.9rem);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
-#cdAllFortunesRoot .cd-af__masters{color:var(--cd-af-ink);font-size:max(14px,.9rem);line-height:1.6}
-#cdAllFortunesRoot .fortune-gateway__rec-foot{flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--cd-af-line);min-height:44px}
-#cdAllFortunesRoot :is(.fortune-gateway__rec-price,.fortune-gateway__rec-go){font-size:var(--cd-t-body);color:var(--cd-af-accent);font-style:normal;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
-#cdAllFortunesRoot .fortune-gateway__rec-price{font:650 max(15px,1rem)/1.55 var(--font-body);color:var(--cd-af-ink);font-variant-numeric:tabular-nums}
-#cdAllFortunesRoot .fortune-gateway__rec-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 16px;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--cd-af-accent) 50%,var(--cd-af-line));border-radius:999px;box-shadow:inset 0 0 0 3px var(--cd-af-field),inset 0 0 0 4px var(--cd-af-line);color:var(--cd-af-accent);font-weight:700;transition:background-color 120ms ease-out,color 120ms ease-out}
-#cdAllFortunesRoot .fortune-gateway__rec-go::before{content:"";flex:none;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round' d='M16 26C10 22 10 13 16 5c6 8 6 17 0 21ZM16 26C8 25 5 18 6 10c7 3 10 8 10 16Zm0 0c8-1 11-8 10-16-7 3-10 8-10 16ZM16 26C8 28 2 23 2 16c6 1 11 4 14 10Zm0 0c8 2 14-3 14-10-6 1-11 4-14 10ZM10 29h12'/%3E%3C/svg%3E") center/contain no-repeat}
-#cdAllFortunesRoot .fortune-gateway__rec:focus-visible{outline:3px solid var(--cd-af-accent);outline-offset:4px}
-#cdAllFortunesRoot .fortune-gateway__rec:active .fortune-gateway__rec-go{background:var(--cd-af-accent);color:var(--cd-af-on-accent)}
-@media(hover:hover){#cdAllFortunesRoot .fortune-gateway__rec:hover .fortune-gateway__rec-go{background:var(--cd-af-accent);color:var(--cd-af-on-accent)}}
-@media(prefers-reduced-motion:reduce){#cdAllFortunesRoot .fortune-gateway__rec-go{transition:none}}
-#cdAllFortunesRoot[data-cd-af-host=sheet] .cd-afy-hero{display:none}
-#cdAllFortunesRoot[data-cd-af-host=overview]{padding:0 2px 8px}
-#cdAllFortunesRoot .cd-afy-hero{margin-bottom:0}
-#cdAllFortunesRoot ::selection{background:var(--cd-af-accent);color:var(--cd-af-on-accent)}
-#cdAllFortunesRoot input{caret-color:var(--cd-af-accent)}
-@media(min-width:760px){
-  #cdAllFortunesRoot .cd-af__regions{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:auto;overflow:visible}
-  #cdAllFortunesRoot .cd-af__region-intro{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
-  #cdAllFortunesRoot .cd-af__region-intro>img{height:100%;max-height:280px}
-  #cdAllFortunesRoot .fortune-gateway__recs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(min-width:1200px){
-  #cdAllFortunes{width:min(1180px,calc(100vw - 64px))}
-  #cdAllFortunesRoot .cd-af__regions{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
-  #cdAllFortunesRoot .fortune-gateway__recs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(prefers-reduced-motion:reduce){#cdAllFortunesRoot .cd-af__region{transition:none}#cdAllFortunesRoot .cd-af__region:hover{transform:none}}
 
 /* 상담을 먼저 고르고, 보유 정보와 추가 상담은 필요할 때 펼친다. */
 #cdHomeFunnel :is(.cd-sig__more,.cdh-mypass__details,.cdh-honey__details)>summary{min-height:48px;padding:12px 0;font-size:1rem;line-height:1.6;cursor:pointer;color:var(--cdh-ink)}
@@ -1470,132 +1172,19 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 /* 6 대표 상담: 옛 어두운 달빛 띠(#cdHomeFunnel #cdSignatureConsult 배경·전체 폭)는 키트 머리·카드 뒤에서 걷어낸다.
    접힌 "고민별 상담 더 살펴보기"는 옛 .yh-home·.cd-choice 문맥 클래스를 그대로 달고(home-consultation-picker.mjs), 네오 모드에서만 열렸을 때 어두운 판을 준다(6단계에서 흡수). */
 #cdHomeFunnel #cdSignatureConsult.gk-home-featured { width: min(100% - 2 * var(--cd-sp-md), 1120px); margin-inline: auto; background: none; }
-:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel #cdSignatureConsult.gk-home-featured > .yh-more-consults[open] { padding: var(--cd-sp-sm); border-radius: var(--cd-r-section); background: var(--reading-card-stock); }
 
-/* 길잡이 투어: 연이 안내(.yh-guide)는 대표 상담 아래 고민 비교 옆으로 옮겨 가 .yh-home 밖에 놓이므로, yehwa-home.css 의 .yh-home 범위 규칙을 그대로 잇는다 */
-#cdHomeFunnel .yh-guide .yh-portrait img { display: block; width: 400%; min-width: 400%; height: 100%; max-width: none; object-fit: fill; }
-#cdHomeFunnel .yh-guide .yh-guide-head button { min-width: 44px; padding: 0; border: 0; font-size: 24px; }
-#cdHomeFunnel .yh-guide [data-yh-skip] { margin-right: auto; border: 0; padding-inline: 0; background: transparent; font-size: 14px; }
-#cdHomeFunnel .yh-guide [data-yh-next] { background: var(--cd-accent); color: var(--cd-bg); border-color: var(--cd-cta-hairline); }
 /* 대표 상담 머리도 다른 섹션 머리와 같은 키트 글꼴을 쓴다(옛 덱 제목의 #cdSignatureTitle 명조 규칙을 덮는다) */
 #cdHomeFunnel #cdSignatureTitle.gk-section-head__title { font-family: var(--font-display); }
 /* 키트 카드 그림은 칸(3:2, 대표 1:1)을 꽉 채운다 — 옛 img { height:auto } 규칙이 이겨서 그림 아래 빈 띠가 생기던 것을 막는다 */
 #cdHomeFunnel .gk-card__media > img { height: 100%; }
 
-/* ── 6단계 카탈로그(설계 C, 2026-12-11): 검색 → sticky 카테고리 칩 → 방식·가격·정렬 한 줄 → 2열 표준 카드 ──
-   같은 블록(#cdAllFortunesRoot)이 데스크톱 시트와 모바일 '모든 운세' 패널(#cdMobileFortuneOverview, 홈 밖)을 오간다.
-   그래서 #cdHomeFunnel 이 아니라 #cdAllFortunesRoot 로 범위를 잡는다. 색·간격·반경은 키트 토큰만 쓴다. */
-#cdAllFortunesRoot { --gk-af-gutter: 0px; }
-#cdAllFortunesRoot[data-cd-af-host="overview"] { --gk-af-gutter: 16px; }
-#cdAllFortunesRoot .gk-af__cats {
-  position: sticky;
-  top: var(--gk-af-search-h, 64px);
-  z-index: 2;
-  padding: 0 0 var(--cd-sp-xs);
-  /* 표면 토큰은 반투명(.96)이라 고정된 칩 줄 뒤로 카드 글자가 비친다 — 불투명 배경 위에 겹친다. */
-  background: linear-gradient(var(--cd-af-surface), var(--cd-af-surface)) var(--cd-bg);
-  /* 패널 여백(gutter)까지 배경·밑줄을 잇되 레이아웃 폭은 늘리지 않는다(음수 margin 은 블록 가로 넘침 14px 을 만들었다). */
-  box-shadow:
-    var(--gk-af-gutter) 0 0 var(--cd-af-surface),
-    calc(var(--gk-af-gutter) * -1) 0 0 var(--cd-af-surface),
-    0 1px 0 var(--cd-af-line),
-    var(--gk-af-gutter) 1px 0 var(--cd-af-line),
-    calc(var(--gk-af-gutter) * -1) 1px 0 var(--cd-af-line);
-}
-#cdAllFortunesRoot .gk-af__chips { scroll-padding-inline: var(--cd-sp-md); }
 /* 칩 줄은 패널 여백 안에서 끝난다. 오른쪽 끝을 흐려 옆으로 칩이 더 있음을 알리고, 끝 여백으로 마지막 칩이 흐림 밖까지 넘어오게 한다. */
-#cdAllFortunesRoot .gk-af__chips {
-  padding-inline-end: var(--cd-sp-lg, 24px);
-  scroll-padding-inline-end: calc(var(--cd-sp-lg, 24px) + var(--cd-sp-xs, 8px));
-  /* 키트의 x proximity 스냅이 선택 칩 맞춤 스크롤을 칩 시작점으로 되돌려 선택 칩이 흐림·가장자리에 걸렸다(390 실측). */
-  scroll-snap-type: none;
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--cd-sp-lg, 24px)), transparent);
-  mask-image: linear-gradient(to right, black calc(100% - var(--cd-sp-lg, 24px)), transparent);
-}
 /* 카탈로그 카드는 배지와 가격을 늘 다른 줄에 둔다 — 줄바꿈 여부가 카드마다 달라 이웃 카드의 가격 기준선이 어긋났다. */
-#cdAllFortunesRoot .gk-af-card .gk-card__meta { flex-direction: column; align-items: flex-start; }
-#cdAllFortunesRoot .gk-af__chips > .gk-chip[hidden] { display: none; }
-#cdAllFortunesRoot .gk-af__bar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: var(--cd-sp-sm);
-  min-width: 0;
-}
-#cdAllFortunesRoot .gk-af__bar > .cd-af__filters { grid-row: 1; grid-column: 1 / -1; }
-#cdAllFortunesRoot .gk-af__bar > .cd-af__filters > summary { padding-inline-end: 8.5rem; }
-#cdAllFortunesRoot .gk-af__bar > .cd-af__sort { grid-row: 1; grid-column: 2; margin-left: 0; }
-#cdAllFortunesRoot .cd-af__status { min-height: 0; padding: 0; }
-#cdAllFortunesRoot .gk-af__concerns:not([hidden]) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(45%, 170px), 1fr));
-  gap: 8px;
-  margin-block: 4px 14px;
-}
-#cdAllFortunesRoot .gk-af__concerns button {
-  min-height: 48px;
-  padding: 8px 10px;
-  border: 1px solid var(--gk-line);
-  border-radius: 12px;
-  background: transparent;
-  font: 600 14px/1.45 var(--font-body);
-  color: var(--gk-ink-body);
-  word-break: keep-all;
-  text-wrap: balance;
-  cursor: pointer;
-}
-#cdAllFortunesRoot .gk-af__concerns button[aria-pressed="true"] {
-  color: var(--gk-ink-accent);
-  background: var(--gk-accent-tint);
-  border-color: currentColor;
-  box-shadow: inset 0 0 0 1px currentColor;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-#cdAllFortunesRoot .gk-af__concerns button:focus-visible { outline: 2px solid var(--gk-ink-accent); outline-offset: 2px; }
-#cdAllFortunesRoot .cd-af__status:has(.cd-af__reset[hidden]) .cd-af__summary { line-height: 44px; }
 /* 결과 칸은 최소 높이를 잡아 짧은 카테고리로 바꿀 때 스크롤 위치가 잘려 화면이 튀지 않게 한다. */
-#cdAllFortunesRoot .gk-af__results { min-height: min(70svh, 720px); }
 /* The reset in the empty panel also clears filters. Keep a single target. */
-#cdAllFortunesRoot:has(.cd-af__empty-reset) .cd-af__status .cd-af__reset { display: none; }
 /* Make space for the first match while the Android keyboard is up.
    Keep the active filters intact and show them again when the viewport grows. */
-@media (max-height: 540px) and (max-width: 640px) {
-  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active) {
-    row-gap: 4px;
-  }
-  #cdAllFortunesRoot:has(.cd-af__input:focus, .gk-af__results :active)
-    :is(.gk-af__cats, .gk-af__bar, .gk-af__concerns) { display: none; }
-  #cdAllFortunesRoot .cd-af__empty { padding: 8px 0; gap: 4px; }
-  #cdAllFortunesRoot .cd-af__empty::before { display: none; }
-}
-#cdAllFortunesRoot .gk-af__grid { align-items: stretch; }
-#cdAllFortunesRoot .gk-af-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
-#cdAllFortunesRoot .gk-card__media > img { height: 100%; }
-#cdAllFortunesRoot .gk-af-card__masters {
-  color: var(--gk-ink-muted);
-  font-size: var(--cd-t-caption);
-  font-weight: 700;
-  line-height: 1.4;
-}
-#cdAllFortunesRoot .fortune-gateway__saju-all { justify-self: start; min-height: 44px; display: inline-flex; align-items: center; color: var(--gk-ink-accent); font-weight: 800; }
 /* 홈에서 옮겨 온 고민별 상담 접힘 — 머리 줄만 키트 모양으로, 안쪽 피커는 기존 규칙(home-consultation-picker.css) 그대로 */
-#cdAllFortunesRoot .gk-af-concerns { margin-top: var(--cd-sp-sm); border-top: 0; }
-#cdAllFortunesRoot .gk-af-concerns > summary {
-  min-height: 48px;
-  padding: var(--cd-sp-sm) var(--cd-sp-md);
-  border: 1px solid var(--gk-line-strong);
-  border-radius: var(--cd-r-control);
-  background: var(--gk-surface-raised);
-  color: var(--gk-ink-title);
-  font-family: var(--font-display);
-  font-size: var(--cd-t-card);
-}
-#cdAllFortunesRoot .gk-af-concerns > summary:focus-visible { outline: 2px solid var(--gk-ring); outline-offset: 2px; }
-#cdAllFortunesRoot .yh-guide .yh-portrait img { display: block; width: 400%; min-width: 400%; height: 100%; max-width: none; object-fit: fill; }
-#cdAllFortunesRoot .yh-guide .yh-guide-head button { min-width: 44px; padding: 0; border: 0; font-size: 24px; }
-#cdAllFortunesRoot .yh-guide [data-yh-skip] { margin-right: auto; border: 0; padding-inline: 0; background: transparent; font-size: 14px; }
-#cdAllFortunesRoot .yh-guide [data-yh-next] { background: var(--cd-accent); color: var(--cd-bg); border-color: var(--cd-cta-hairline); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

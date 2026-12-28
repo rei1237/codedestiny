@@ -24,39 +24,32 @@ async function boot(detach) {
 }
 
 // Independent destinations, not every payment SKU or alternate entry to the same report.
-test('questions narrow an existing category without losing cards, keyboard focus or the search escape', async () => {
+test('worry tiles narrow the Explore catalogue without losing cards and searching always escapes them', async () => {
+  const { cards } = await import('../fixtures/explore-cards.mjs');
+  const { WORRY_ITEMS } = await import('../../lib/marketing/explore-cards.mjs');
+  const { EMPTY, WORRY_IDS, filterCards, pickScope } = await import('../../lib/marketing/explore-view.mjs');
+  const { findCards, searchIndex } = await import('../../lib/marketing/explore-search.mjs');
+  const json = name => JSON.parse(read(name));
+  const worry = id => filterCards(cards, { ...EMPTY, ...pickScope({ worry: id }) }, { promo: true, worries: WORRY_ITEMS, matches: null });
+  assert.equal(WORRY_IDS.length, 8);
+  for (const id of WORRY_IDS) {
+    const list = worry(id);
+    assert.ok(list.length >= 3 && list.length < cards.length, id);
+    assert.ok(list.every(card => cards.includes(card)), id);
+  }
+  assert.equal(worry('reunion')[0].id, 'tarot-reunion');
+  // 검색어를 넣으면 고른 고민은 풀리고 전체에서 찾는다.
+  const index = searchIndex({ registry: json('lib/marketing/yehwa-home.generated.json'), copy: json('public/i18n/ko/catalog.json'), cards });
+  const found = filterCards(cards, { ...EMPTY, q: '궁합' }, { promo: true, worries: WORRY_ITEMS, matches: findCards(index, '궁합').matches });
+  assert.ok(found.length > 0 && found.some(card => !worry('reunion').includes(card)));
+  const page = read('app/components/explore/Explore.jsx');
+  assert.match(page, /aria-pressed=\{state\.worry === id\} onClick=\{\(\) => chooseWorry\(id\)\}/);
+});
+
+test('unknown birth time keeps its explanation tied to the button', async () => {
   const dom = await boot(true);
   try {
-    const {document, CodeDestinyAllFortunes: finder, Event} = dom.window;
-    const root = document.getElementById('cdAllFortunesRoot');
-    const search = document.getElementById('cdAllFortunesSearch');
-    const summary = () => document.getElementById('cdAllFortunesSummary').textContent;
-    for (const category of ['love','flow','self','ask','today']) {
-      assert.ok(finder.select(category), category);
-      const original = summary();
-      const buttons = root.querySelectorAll('[data-concern-key]');
-      assert.ok(buttons.length >= 2, category);
-      for (const button of buttons) {
-        button.focus();
-        button.click();
-        assert.equal(button.getAttribute('aria-pressed'), 'true');
-        assert.equal(document.activeElement, button);
-        assert.notEqual(summary(), original);
-        assert.doesNotMatch(summary(), /\s0개/);
-        button.click();
-        assert.equal(summary(), original);
-      }
-    }
-    finder.select('love');
-    root.querySelector('[data-concern-key="reunion"]').click();
-    assert.equal(document.querySelector('#cdAllFortunesResults [data-cd-service-id]').getAttribute('data-cd-service-id'), 'tarot-reunion');
-    assert.equal(JSON.parse(dom.window.sessionStorage.getItem('cd.allFortunes.v1')).concern, 'reunion');
-    search.value = '궁합';
-    search.dispatchEvent(new Event('input', {bubbles:true}));
-    await new Promise(resolve => setTimeout(resolve, 300));
-    assert.ok(root.querySelector('.gk-af__concerns').hidden);
-    assert.equal(JSON.parse(dom.window.sessionStorage.getItem('cd.allFortunes.v1')).concern, null);
-    assert.doesNotMatch(summary(), /\s0개/);
+    const { document } = dom.window;
     assert.equal(document.getElementById('birthTimeTip').getAttribute('aria-describedby'), 'birthTimeUnknownNote');
     assert.match(document.getElementById('birthTimeUnknownNote').textContent, /시주를 비워/);
   } finally { dom.window.close(); }
@@ -100,18 +93,16 @@ for (const detached of [false, true]) test(`all source services retain classific
   } finally { dom.window.close(); }
 });
 
-test('legacy tools reuse their own existing artwork rather than another service illustration', async () => {
-  const { extractObjectLiteral } = await import('../../scripts/lib/feature-marketing-extract.mjs');
-  const shell = read('index.html');
-  const details = extractObjectLiteral(shell, 'D');
-  const finder = read('js/core/home-service-finder.js');
-  const legacy = extractObjectLiteral(finder.replace('var LEGACY_SERVICE_IMAGES = {','var LEGACY_SERVICE_IMAGES={'), 'LEGACY_SERVICE_IMAGES');
-  assert.equal(legacy['saju-fpti'], details.openSajuFptiTest.img);
-  const doc = new JSDOM(shell, { virtualConsole: new VirtualConsole() });
-  try {
-    assert.ok(doc.window.document.querySelector(`img[src="${legacy['saju-compatibility']}"]`), 'original compatibility preview image');
-    for (const image of Object.values(legacy)) assert.ok(fs.existsSync(path.join(root, 'public', image)));
-  } finally { doc.window.close(); }
+test('saju compatibility and the FPTI test keep their own Explore artwork', async () => {
+  const { exploreCard } = await import('../fixtures/explore-cards.mjs');
+  const { CARD_ART } = await import('../../scripts/images/build-explore-art.mjs');
+  const seen = [];
+  for (const [id, href] of [['compatibility', '/saju/compatibility/'], ['saju-fpti', '/saju-fpti/']]) {
+    assert.equal(exploreCard(id).href, href);
+    seen.push(CARD_ART[id][0]);
+    for (const width of [320, 640]) assert.ok(fs.existsSync(path.join(root, 'public/images/explore/cards', `${id}-${width}.webp`)), id);
+  }
+  for (const source of seen) assert.equal(Object.values(CARD_ART).filter(row => row[0] === source).length, 1, source + ' is not another service illustration');
 });
 
 test('source taxonomy rejects misspelled tags rather than silently losing services', async () => {

@@ -55,13 +55,11 @@ try {
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:`${output}/home-${width}.png`});
     await page.locator('#cdSignatureConsult').screenshot({path:`${output}/picker-${width}.png`});
-    // 2026-12-11 6단계(설계 C): 고민 탭은 카탈로그(모든 운세) 결과 아래 "고민별 상담 더 살펴보기" 접힘 안에 있다.
-    if(!(await page.locator(".yh-more-consults").isVisible()))await page.evaluate(()=>window.cdOpenAllFortunes({search:true}));
-    await page.locator(".yh-more-consults").waitFor({state:'visible'});
-    if(!(await page.locator(".yh-more-consults").evaluate(node=>node.open)))await page.locator(".yh-more-consults > summary").click();
-    await page.locator('[data-yh-concern="work"]').click();
-    await page.locator('[data-yh-concern="work"]').press('Home');
-    await page.locator('[data-yh-concern="love"]').click();
+    // 고민 타일 글자도 본문 글꼴이고, 초점이 가면 화면 안에 온전히 보인다.
+    const worry=page.locator('#homeExplore .gk-home-worries__tile').last();
+    await worry.focus();
+    const label=await worry.evaluate(node=>{const box=node.getBoundingClientRect();return{family:getComputedStyle(node.querySelector('.gk-home-worries__label')).fontFamily,focused:document.activeElement===node,inside:box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight};});
+    assert.match(label.family,/CodeDestinyBody/);assert.ok(label.focused&&label.inside,'worry tile is focusable inside the viewport');
     if(width===390) {
       await page.evaluate(()=>document.documentElement.style.zoom='2');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'200% zoom has no document overflow');

@@ -45,9 +45,11 @@ function setup(markup) {
 }
 
 test('all paid home signature cards open detail before navigating or paying; CTA launches once', () => {
-  const cards = [...html.matchAll(/<a\b[^>]*data-cd-service-id="[^"]+"[^>]*>/g)]
-    .map(match => match[0]).filter(tag => tag.includes('data-pvw-paid'));
-  assert.ok(cards.length >= 4, 'the real home signature cards must be covered');
+  // 2026-12-28: 홈에 남은 유료 진입은 대표 상담 카드 3장(흑월은 자체 상세로 간다)과 상담 편지 7장이다.
+  const paid = [...html.matchAll(/<a\b[^>]*>/g)].map(match => match[0]).filter(tag => /\bdata-pvw-paid=/.test(tag) && /\bhref=/.test(tag));
+  assert.equal(paid.filter(tag => tag.includes('data-cd-service-id=')).length, 3, 'the real home signature cards must be covered');
+  assert.equal(paid.length, 10, 'every signature letter must be covered');
+  const cards = paid;
   for (const markup of cards) {
     const env = setup(markup + '<span>서비스</span></a>');
     const tile = env.dom.window.document.querySelector('a');
