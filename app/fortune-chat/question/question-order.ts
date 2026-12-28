@@ -2,6 +2,7 @@
 // 가격·장 수·이어 묻기는 여기에 적지 않는다. 등록소와 ONE_QUESTION_PLANS 에서 읽는다.
 import { QUESTION_POLICY_VERSION, questionCandidate, type QuestionDecision } from "@/worker/yeongnyangi/fortune/ask/question-policy";
 import { refineQuestion, type Refinement } from "@/worker/yeongnyangi/fortune/ask/question-refine";
+import { analyzeQuestionIntent } from "@/worker/lib/question-intent";
 import { isOneQuestionPlan, type OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
 import { classifyKnownPaymentFailureStage, paymentFailureStageCopy, paymentStageForbidsRepay, type PaymentFailureStage } from "@/app/_lib/payment-failure-stage";
@@ -24,6 +25,15 @@ export const TOPICS: readonly Topic[] = [
   { id: "self", label: "나", category: "self", examples: ["요즘 자꾸 지치는 이유가 무엇일까요?", "저는 어떤 환경에서 힘이 나는 사람일까요?", "제 장점을 어디에 쓰면 좋을까요?"] },
 ];
 const topicOf = (id: unknown) => TOPICS.find((topic) => topic.id === id);
+const TOPIC_FOR: Partial<Record<Category, TopicId>> = {
+  ...Object.fromEntries(TOPICS.map((topic) => [topic.category, topic.id])), compatibility: "love", job_change: "work", study: "work", move: "work", business: "money", relationships: "people",
+};
+/** 주제는 묻지 않고 질문에서 고른다. 뚜렷하지 않으면 고른 예시의 주제, 그것도 없으면 나로 본다. 확인 화면에서 바꿀 수 있다. */
+export function guessTopic(question: string, hint?: TopicId | null): TopicId {
+  const intent = analyzeQuestionIntent(question, { defaultCategory: "self" });
+  const topic = TOPIC_FOR[intent.primary] || "self";
+  return hint && (topic === "self" || intent.confidence === "low") ? hint : topic;
+}
 
 export type DomainOption = { id: ChatDomain; name: string; hint: string; needs: string };
 export const DOMAINS: readonly DomainOption[] = [
@@ -127,7 +137,7 @@ export function draftOf(draft: Draft, at = Date.now()): string {
   const { topic, question, period, options, constraints, domain, plan, profileId, step } = draft;
   return JSON.stringify({ topic, question, period, options, constraints, domain, plan, profileId, step, at });
 }
-/** 영냥이 화면에서 옮겨 온 질문에는 주제가 없다. 질문만 채우고 주제는 고르게 한다. */
+/** 단계는 질문(0)과 확인(1) 둘이다. 예전 단계 번호나 영냥이 화면에서 옮겨 온 질문은 확인 화면부터 잇고, 없는 주제는 화면이 질문에서 고른다. */
 export function restoreDraft(raw: string | null, now = Date.now()): (Omit<Draft, "topic"> & { topic: TopicId | null }) | null {
   let value: Record<string, unknown> | null = null;
   try { value = JSON.parse(raw || "null"); } catch { return null; }
@@ -138,7 +148,7 @@ export function restoreDraft(raw: string | null, now = Date.now()): (Omit<Draft,
   return {
     topic: topic?.id || null, question: text("question", 1000), period: periodOf(value.period).id, options: text("options", 600), constraints: text("constraints", 600),
     domain: isDomain(value.domain) ? value.domain : "saju", plan: isOneQuestionPlan(value.plan) ? value.plan : "core",
-    profileId: text("profileId", 128), step: topic && Number.isInteger(value.step) ? Math.min(4, Math.max(1, Number(value.step))) : 1,
+    profileId: text("profileId", 128), step: value.step === 0 ? 0 : 1,
   };
 }
 

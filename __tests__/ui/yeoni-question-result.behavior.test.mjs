@@ -10,7 +10,7 @@ import {JSDOM} from 'jsdom';
 const require=createRequire(import.meta.url),Module=require('node:module');
 const ID='a'.repeat(64),NEXT_ID='b'.repeat(64),QUESTION='지금 회사를 옮겨도 될까요?';
 const STUBS={
- 'next/navigation':'export const useSearchParams=()=>new URLSearchParams(window.location.search);',
+ 'next/navigation':'export const useSearchParams=()=>new URLSearchParams(globalThis.window?.location.search);',
  'next/link':'import {createElement} from "react";export default ({prefetch,...props})=>createElement("a",props);',
  '@/app/_lib/auth-client':'export const authFetch=(url,init)=>globalThis.__api(url,init);',
  '@/app/_lib/auth-store':'export const getAuthState=()=>({});export const refreshAuth=async()=>{};',
@@ -31,11 +31,11 @@ Object.defineProperty(globalThis,'navigator',{value:dom.window.navigator,configu
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const bundle=await build({stdin:{contents:`export {default as Client} from './app/fortune-chat/question/QuestionConsultClient';export {default as Result} from './app/fortune-chat/question/QuestionResult';`,resolveDir:process.cwd(),loader:'tsx'},
  bundle:true,platform:'node',format:'cjs',write:false,jsx:'automatic',loader:{'.css':'empty','.module.css':'empty'},external:['react','react/jsx-runtime','next/image'],plugins:[stubs],logLevel:'error'});
-const loaded=new Module(path.resolve('yeoni-question-result-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
+const loaded=new Module(path.resolve('yeoni-question-result-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());const plain=loaded.require.bind(loaded);loaded.require=id=>id==='next/image'?plain(id).default:plain(id);loaded._compile(bundle.outputFiles[0].text,loaded.id);
 const {Client,Result}=loaded.exports,React=require('react'),{createRoot}=require('react-dom/client');
 const {act}=React;
 
-const ROLES={core:['foundation','question','answer'],flow:['foundation','question','answer','foundation','question']};
+const ROLES={core:['foundation','question','answer'],flow:['foundation','question','answer','foundation']};
 const LIMITS={core:0,flow:1};
 function consultation({plan='core',written=ROLES[plan].length,...extra}={}){
  const manifest=ROLES[plan].map((layoutRole,index)=>({id:'c'+index,title:'장 '+index,layoutRole}));
@@ -43,7 +43,7 @@ function consultation({plan='core',written=ROLES[plan].length,...extra}={}){
   ...(index?{}:{questionAnswers:[{question:QUESTION,answer:'지금은 옮기지 않는 쪽이 좋아요.',reason:'일지의 토가 강해요.',timing:'여름 뒤에 다시 보세요.',action:'이력서를 한 줄 고쳐 두세요.',mode:'guidance'}]})}));
  const done=written===manifest.length;
  return {id:ID,persona:'yeoni',paidFeatureKey:'fortune-chat-one-question-'+plan,paymentRequestId:'fc-'+ID,productId:'yeoniq_saju_'+plan,state:done?'COMPLETED':'GENERATING',paid:true,errorCode:null,recovery:{},locale:'ko',
-  product:{priceKRW:3000},consultation:{question:QUESTION},manifest,chapters,charts:[],conversation:{ready:done,closed:LIMITS[plan]===0,limit:LIMITS[plan],remaining:LIMITS[plan],exchanges:[],draft:null,pending:null},...extra};
+  product:{priceKRW:3000,domain:'saju'},consultation:{question:QUESTION},manifest,chapters,charts:[],conversation:{ready:done,closed:LIMITS[plan]===0,limit:LIMITS[plan],remaining:LIMITS[plan],exchanges:[],draft:null,pending:null},...extra};
 }
 let root;
 async function mount(element,url='/fortune-chat/question/'){
@@ -68,7 +68,7 @@ test('완성된 상담은 내 질문과 연이의 답을 먼저, 답 장을 첫 
 
 test('쓰는 중에는 끝난 장 수를 그대로 말하고 끝난 장부터 읽힌다',async()=>{
  const show=written=>mount(React.createElement(Result,{row:consultation({written}),onRow(){},onNew(){}}));
- await show(0);assert.match(text(),/3장 중 0장을 썼어요/);assert.match(text(),/화면을 닫아도 계속 써 둘게요\. 보관함에서 볼 수 있어요\./);assert.doesNotMatch(text(),/%/);
+ await show(0);assert.match(text(),/3장 중 첫 장을 쓰고 있어요/);assert.match(text(),/화면을 닫아도 계속 써 둘게요\. 보관함에서 볼 수 있어요\./);assert.doesNotMatch(text(),/%/);
  await show(2);assert.match(text(),/3장 중 2장을 썼어요/);assert.deepEqual(headings(),['연이의 답','장 0','장 1']);assert.doesNotMatch(text(),/%/);
 });
 
@@ -79,12 +79,47 @@ test('이어 묻기 횟수는 서버 값이고, 이어 묻기가 없는 등급�
  assert.ok(document.querySelector('textarea'));assert.match(text(),/1번 중 1번 남았어요/);
 });
 
+test('결과는 표지에서 첫 장으로 가고, 차례와 저장된 근거·정리·한마디로 읽힌다',async()=>{
+ localStorage.clear();
+ const row=consultation({plan:'flow',createdAt:'2026-12-28T03:00:00.000Z',charts:[{domain:'saju',title:'사주',limitations:[],groups:[{id:'day',label:'일주',items:[{label:'일주',value:'무오'}],chapterIds:['c2']}]}]});
+ row.chapters[2]={...row.chapters[2],title:QUESTION+' · 남을지 옮길지',highlights:['먼저 남는 쪽을 보세요'],persona:'연이가 곁에서 함께 볼게요.'};
+ row.chapters[3]={...row.chapters[3],persona:'오늘은 여기까지예요.'};
+ await mount(React.createElement(Result,{row,onRow(){},onNew(){}}));
+ const cover=document.querySelector('header');
+ assert.match(cover.textContent,/사주 상담/);assert.match(cover.textContent,/2026년 12월 28일/);
+ const start=cover.querySelector('a');assert.deepEqual([start.textContent,start.getAttribute('href')],['첫 장부터 읽기','#chapter-c2']);
+ assert.deepEqual([...document.querySelectorAll('nav[aria-label="차례"] a')].map(item=>item.getAttribute('href')),['#chapter-c2','#chapter-c0','#chapter-c1','#chapter-c3']);
+ assert.deepEqual(headings().slice(0,2),['연이의 답','남을지 옮길지'],'표지에 있는 질문을 장 제목에서 되풀이하지 않는다');
+ assert.deepEqual([...document.querySelectorAll('figure')].map(item=>Boolean(item.querySelector('img'))),[false,true],'연이 얼굴은 마지막 한마디에만 나온다');
+ const answer=document.getElementById('chapter-c2').textContent,other=document.getElementById('chapter-c0').textContent;
+ for(const part of ['무오','먼저 남는 쪽을 보세요','연이가 곁에서 함께 볼게요.'])assert.ok(answer.includes(part),part);
+ assert.doesNotMatch(other,/핵심 정리|연이의 한마디|명식 근거/,'저장된 것이 없으면 빈 칸을 만들지 않는다');
+});
+
+test('읽던 장이 있으면 그 장부터 잇고, 없어진 자리는 첫 장으로 돌아간다',async()=>{
+ const link=async place=>{localStorage.setItem('yeoni:reading-position:'+ID,place);await mount(React.createElement(Result,{row:consultation(),onRow(){},onNew(){}}));const item=document.querySelector('header a');return [item.textContent,item.getAttribute('href')];};
+ assert.deepEqual(await link('chapter-c1'),['3장부터 이어 읽기','#chapter-c1']);
+ assert.deepEqual(await link('chapter-gone'),['첫 장부터 읽기','#chapter-c2']);
+ localStorage.clear();
+});
+
+test('답이 아직 없어도 먼저 끝난 장은 읽을 수 있다',async()=>{
+ const row=consultation({written:1});delete row.chapters[0].questionAnswers;
+ await mount(React.createElement(Result,{row,onRow(){},onNew(){}}));
+ assert.match(text(),/3장 중 1장을 썼어요/);assert.match(text(),/본문 0/);assert.deepEqual(headings(),['장 0']);
+});
+
 test('마지막 행동은 다른 질문 하기와 보관함 둘이다',async()=>{
  await mount(React.createElement(Result,{row:consultation(),onRow(){},onNew(){}}));
  const ends=document.querySelector('nav[aria-label="다음에 할 일"]');
  assert.deepEqual([...ends.children].map(item=>[item.textContent,item.getAttribute('href')]),[['다른 질문 하기',null],['보관함','/records/']]);
 });
 
+test('브라우저가 없는 정적 생성에서도 질문 칸이 그려진다',()=>{
+ const {renderToString}=require('react-dom/server'),browser=['window','document','HTMLElement','HTMLTextAreaElement','localStorage','sessionStorage'].map(key=>[key,globalThis[key]]);
+ for(const [key] of browser)delete globalThis[key];
+ try{assert.match(renderToString(React.createElement(Client)),/id="yeoni-question"/);}finally{for(const [key,value] of browser)globalThis[key]=value;}
+});
 test('산 상담을 다시 열면 읽기만 하고, 다른 질문은 새 번호로 새 주문이 된다',async()=>{
  const orders=[];
  globalThis.fetch=async()=>Response.json({ok:true,enabled:true,oneQuestion:[{id:'yeoniq_saju_core',domain:'saju',plan:'core',priceKRW:3000,chapters:3,followups:0}]});
@@ -99,7 +134,7 @@ test('산 상담을 다시 열면 읽기만 하고, 다른 질문은 새 번호�
  assert.equal(document.querySelector('h1').textContent,QUESTION);
 
  const ask=async question=>{
-  await pick('#yeoni-topic-love');await type('textarea',question);await press('다음');await press('다음');await press('다음');
+  await type('textarea',question);await press('상담 방식과 가격 확인하기');
   await act(async()=>[...document.querySelectorAll('button')].find(item=>/결제하고 답 받기/.test(item.textContent)).click());await settle();
  };
  await press('다른 질문 하기');assert.equal(new URL(window.location.href).searchParams.get('consultation'),null);

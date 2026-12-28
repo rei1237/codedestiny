@@ -86,8 +86,16 @@ test('주소는 아는 체계와 상담 번호만 읽고, 모르는 값은 사�
  assert.equal(q.parseEntry('?consultation=../../x').consultationId,'');
 });
 
+test('주제는 묻지 않고 질문에서 고르며, 모르면 고른 예시의 주제나 나로 본다',()=>{
+ for(const [question,topic] of [['남자친구가 요즘 차가워요','love'],['그 사람과 다시 만날 수 있을까요?','reunion'],['결혼해도 될까요?','marriage'],['승진할 수 있을까요?','work'],['돈이 잘 모이지 않는 이유가 뭘까요?','money'],['엄마와 자꾸 싸워요','people'],['저는 어떤 환경에서 힘이 나는 사람일까요?','self']])assert.equal(q.guessTopic(question),topic,question);
+ for(const topic of q.TOPICS)for(const question of topic.examples)assert.equal(q.guessTopic(question,topic.id),topic.id,question);
+ assert.equal(q.guessTopic('올해 이직해도 괜찮을까요?','love'),'work');
+ assert.equal(q.guessTopic('어떻게 하면 좋을까요?'),'self');
+ assert.equal(q.guessTopic('어떻게 하면 좋을까요?','reunion'),'reunion');
+});
+
 test('초안은 30분만 남고 가격을 담지 않는다',()=>{
- const draft={topic:'work',question:'이직해도 될까요?',...filled,domain:'ziwei',plan:'flow',profileId:'self',step:4,priceKRW:1};
+ const draft={topic:'work',question:'이직해도 될까요?',...filled,domain:'ziwei',plan:'flow',profileId:'self',step:1,priceKRW:1};
  const raw=q.draftOf(draft,1000);
  assert.doesNotMatch(raw,/price|KRW|\b(?:3000|5000|10000)\b/i);
  const {priceKRW,...rest}=draft;
@@ -97,9 +105,11 @@ test('초안은 30분만 남고 가격을 담지 않는다',()=>{
  assert.equal(q.restoreDraft(q.draftOf({...draft,plan:'premium',domain:'fusion'},1000),2000).plan,'core');
 });
 
-test('다른 화면에서 질문만 들고 오면 주제를 고르는 단계부터 잇는다',()=>{
+test('질문만 들고 오거나 예전 단계의 초안이어도 확인 화면부터 잇는다',()=>{
  const restored=q.restoreDraft(JSON.stringify({question:'이직해도 될까요?',domain:'ziwei',step:1,at:1000}),2000);
  assert.deepEqual([restored.question,restored.domain,restored.topic,restored.step,restored.plan],['이직해도 될까요?','ziwei',null,1,'core']);
+ for(const step of [1,2,3,4,'x'])assert.equal(q.restoreDraft(JSON.stringify({topic:'work',question:'이직해도 될까요?',step,at:1000}),2000).step,1,String(step));
+ assert.equal(q.restoreDraft(JSON.stringify({topic:'work',question:'이직해도 될까요?',step:0,at:1000}),2000).step,0);
  assert.equal(q.restoreDraft(JSON.stringify({question:'  ',domain:'ziwei',step:1,at:1000}),2000),null);
 });
 

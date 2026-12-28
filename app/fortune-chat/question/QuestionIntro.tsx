@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { getYeoniQuestionProduct } from "@/worker/yeongnyangi/payments/catalog";
 import { ONE_QUESTION_PLANS, ONE_QUESTION_PLAN_IDS, type OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
 import type { ChatDomain } from "../consultation-api";
+import { TOPICS, checkQuestion, type TopicId } from "./question-order";
 import styles from "./question.module.css";
 
 const ART = "/images/fortune-chat/question/";
@@ -30,13 +32,16 @@ export function TopBar({ onBack }: { onBack?: () => void }) {
 }
 
 // 장마다 다루는 이야기를 쉬운 말로 줄인 이름. 앞에서부터 등급의 장 수만큼 쓴다.
-const CHAPTER_STORIES = ["타고난 성향", "이 고민이 걸리는 까닭", "질문의 답과 오늘 할 일", "기회와 조심할 때", "앞으로의 순서"];
+const ANSWER_STORY = "질문의 답과 오늘 할 일";
+const CHAPTER_STORIES = ["타고난 성향", "이 고민이 걸리는 까닭", ANSWER_STORY, "기회와 조심할 때", "앞으로의 순서"];
 /** 앞 등급과 겹치는 장은 되풀이하지 않고 더해지는 이야기만 말한다. */
 export function planStories(plan: OneQuestionPlan): string {
   const before = ONE_QUESTION_PLAN_IDS[ONE_QUESTION_PLAN_IDS.indexOf(plan) - 1];
   const added = CHAPTER_STORIES.slice(before ? ONE_QUESTION_PLANS[before].chapters : 0, ONE_QUESTION_PLANS[plan].chapters).join(", ");
   return before ? `${ONE_QUESTION_PLANS[before].name}에 더해 ${added}` : added;
 }
+/** 결과에서 읽는 순서대로. 답이 맨 앞이다. */
+export const planChapters = (plan: OneQuestionPlan) => [ANSWER_STORY, ...CHAPTER_STORIES.slice(0, ONE_QUESTION_PLANS[plan].chapters).filter((story) => story !== ANSWER_STORY)];
 export const planSize = (plan: OneQuestionPlan) => `${ONE_QUESTION_PLANS[plan].chapters}장 · ${ONE_QUESTION_PLANS[plan].followups ? `이어 묻기 ${ONE_QUESTION_PLANS[plan].followups}번` : "이어 묻기 없음"}`;
 /** 가격은 등록소에서만 읽는다. */
 export const planPrice = (domain: ChatDomain, plan: OneQuestionPlan) => `${(getYeoniQuestionProduct(domain, plan)?.priceKRW ?? 0).toLocaleString("ko-KR")}원`;
@@ -47,7 +52,40 @@ const FAQ = [
   ["나중에 다시 볼 수 있나요?", "꿀꿀 운세 보관함에서 언제든 다시 열 수 있어요. 다시 볼 때는 결제하지 않아요."],
 ] as const;
 
-export default function QuestionIntro({ onStart, closed = false }: { onStart?: () => void; closed?: boolean }) {
+export const QUESTION_FIELD = "yeoni-question";
+const PAUSE_MS = 800;
+
+type IntroProps = { question?: string; closed?: boolean; focus?: "title" | "question"; onChange?: (patch: { question: string; topic?: TopicId | null }) => void; onNext?: () => void };
+/** 첫 화면이 곧 질문을 적는 화면이다. 주제는 묻지 않고, 떠오르지 않을 때 고를 예시만 둔다. */
+export default function QuestionIntro({ question = "", closed = false, focus, onChange, onNext }: IntroProps) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  const [theme, setTheme] = useState<TopicId | null>(null);
+  const [tried, setTried] = useState(false);
+  // 적는 중에는 고쳐 달라고 하지 않는다. 손을 멈춘 뒤에만 다듬기를 권한다.
+  const [settled, setSettled] = useState("");
+  const check = useMemo(() => checkQuestion({ question, topic: "self", period: "앞으로 1년", options: "", constraints: "" }), [question]);
+  const empty = !question.trim();
+  const examples = TOPICS.find((topic) => topic.id === theme)?.examples || [];
+
+  useEffect(() => {
+    if (focus === "title") { window.scrollTo({ top: 0, behavior: "instant" }); title.current?.focus({ preventScroll: true }); }
+    if (focus === "question") field.current?.focus();
+  }, [focus]);
+  useEffect(() => { const timer = window.setTimeout(() => setSettled(question), PAUSE_MS); return () => window.clearTimeout(timer); }, [question]);
+
+  /** 고른 문장은 칸에 채우고, 사라지는 목록 대신 다음 버튼에 초점을 둔다. */
+  const choose = (text: string, topic?: TopicId) => {
+    onChange?.(topic ? { question: text, topic } : { question: text });
+    field.current?.scrollIntoView?.({ block: "center" });
+    next.current?.focus({ preventScroll: true });
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (empty) field.current?.focus(); else if (!check.safety) onNext?.();
+  };
   return (
     <div className={styles.page}>
       <TopBar />
@@ -59,16 +97,54 @@ export default function QuestionIntro({ onStart, closed = false }: { onStart?: (
             <source type="image/avif" srcSet={sources("hero-mobile", [480, 828], "avif")} sizes="100vw" />
             <img src={`${ART}hero-mobile-828.webp`} srcSet={sources("hero-mobile", [480, 828], "webp")} sizes="100vw" width={828} height={1035} fetchPriority="high" alt="둥근 창가에서 찻잔을 앞에 두고 맞이하는 꽃돼지 연이" />
           </picture>
-          <div className={styles.heroText}>
+          <form className={styles.heroText} onSubmit={submit} noValidate>
             <p className={styles.eyebrow}>연이의 한 질문 상담</p>
-            <h1 id="yeoni-question-title">마음에 걸린 질문 하나, 연이에게 들려주세요</h1>
-            <p className={styles.lead}>태어난 날의 흐름을 살펴 질문에 먼저 답하고, 지금 할 일을 함께 짚어 드려요.</p>
-            <p className={styles.price}><strong>{planPrice("saju", "core")}부터</strong> 한 번만 결제해요</p>
-            {closed
-              ? <p className={styles.notice} role="status">새 질문은 잠시 쉬고 있어요. 이미 산 상담은 보관함에서 그대로 볼 수 있어요.</p>
-              : <button type="button" className={styles.primary} onClick={onStart} disabled={!onStart}>질문 적기</button>}
-          </div>
+            <h1 id="yeoni-question-title" ref={title} tabIndex={-1}>마음에 걸린 질문 하나, 연이에게 들려주세요</h1>
+            {closed ? <p className={styles.notice} role="status">새 질문은 잠시 쉬고 있어요. 이미 산 상담은 보관함에서 그대로 볼 수 있어요.</p> : <>
+              <div className={styles.field}>
+                <label htmlFor={QUESTION_FIELD}>지금 가장 궁금한 것</label>
+                <textarea id={QUESTION_FIELD} ref={field} rows={3} maxLength={1000} value={question} placeholder="겪고 있는 상황과 가장 알고 싶은 것을 편하게 적어 주세요."
+                  aria-invalid={(tried && empty) || undefined} aria-describedby={tried && empty ? "yeoni-question-error" : undefined}
+                  onChange={(event) => onChange?.({ question: event.target.value, topic: null })} />
+                {tried && empty && <p id="yeoni-question-error" className={styles.error}>궁금한 것을 한 문장으로 적어 주세요.</p>}
+              </div>
+              {check.safety ? <p className={styles.notice} role="alert">{check.safety}</p>
+                : <button type="submit" ref={next} className={styles.primary} disabled={!onNext}>상담 방식과 가격 확인하기</button>}
+              <p className={styles.price}>한 번만 결제해요. <strong>{planPrice("saju", "core")}부터</strong></p>
+            </>}
+          </form>
         </section>
+
+        {!closed && !check.safety && (
+          <div className={styles.help} aria-live="polite">
+            {empty ? <>
+              <h2 id="yeoni-themes">무엇을 물어볼지 고민된다면</h2>
+              <div className={styles.topics} role="group" aria-labelledby="yeoni-themes">
+                <div>
+                  {TOPICS.map((topic) => (
+                    <button key={topic.id} type="button" aria-pressed={theme === topic.id} data-on={theme === topic.id || undefined} onClick={() => setTheme(theme === topic.id ? null : topic.id)}>
+                      <Art name={`topic-${topic.id}`} widths={[160, 320]} width={320} height={320} sizes="(min-width: 760px) 96px, 80px" />
+                      <span>{topic.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {theme && (
+                <div className={styles.examples}>
+                  <p id="yeoni-examples">이렇게 물어보는 분이 많아요</p>
+                  <ul aria-labelledby="yeoni-examples">{examples.map((example) => <li key={example}><button type="button" onClick={() => choose(example, theme)}>{example}</button></li>)}</ul>
+                </div>
+              )}
+            </> : settled === question && check.notes.length > 0 && (
+              <div className={styles.refine}>
+                <h2>이렇게 물으면 더 정확해요</h2>
+                {check.notes.map((note) => <p key={note}>{note}</p>)}
+                {check.suggestions.length > 0 && <ul>{check.suggestions.map((item) => <li key={item.text}><button type="button" onClick={() => choose(item.text)}>{item.text}</button></li>)}</ul>}
+                <p className={styles.quiet}>지금 질문 그대로 상담해도 괜찮아요.</p>
+              </div>
+            )}
+          </div>
+        )}
 
         <section className={styles.sample} aria-labelledby="yeoni-question-sample">
           <p className={styles.eyebrow}>예시</p>
@@ -105,7 +181,7 @@ export default function QuestionIntro({ onStart, closed = false }: { onStart?: (
             <summary>답을 받지 못하면 어떻게 되나요?</summary>
             <p>끝내 완성하지 못하면 결제한 금액을 모두 돌려드려요. 따로 신청하지 않아도 돼요. <Link href="/refund-policy/" prefetch={false}>환불 기준 보기</Link></p>
           </details>
-          {!closed && <button type="button" className={styles.primary} onClick={onStart} disabled={!onStart}>질문 적기</button>}
+          {!closed && <button type="button" className={styles.primary} onClick={() => field.current?.focus()} disabled={!onNext}>질문 적으러 가기</button>}
         </section>
       </main>
     </div>
