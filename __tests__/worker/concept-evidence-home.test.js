@@ -70,6 +70,19 @@ test("출생 시각을 모르면 자미두수 계산과 시주를 생략해도 �
   expect(() => buildSajuHomeEvidence({ pillars: {} })).toThrow();
 });
 
+test.each([true, false])("첫 장은 집의 배치보다 타고난 기질과 맞는 환경을 먼저 읽는다 (생시 입력 %s)", async (known) => {
+  const { tasks, systemPrompt } = await seed({ birthTimeUnknown: !known });
+  const first = tasks[0];
+  expect(first.id).toBe("temperament");
+  const labels = JSON.parse(first.prompt.split("[근거 묶음]\n")[1]).facts.map(({ label }) => label);
+  expect(labels).toEqual(expect.arrayContaining(["일간", "월주", "월지와 계절", "오행 분포", "십성 분포"]));
+  expect(first.evidence.some((id) => id.startsWith("home"))).toBe(false);
+  expect(first.prompt).toContain("집 이야기는 마지막 문단에서만");
+  expect(first.prompt).toContain("사람들 사이에서");
+  expect(systemPrompt).toContain("첫 문장은 따로 읽어도");
+  expect(systemPrompt).not.toContain("집 안의 한 장면에서 출발");
+});
+
 test("맛보기는 일간만, 유료 결과 요약은 저장된 방위와 색·오늘 할 일만 쓰고 매력 달은 제외한다", async () => {
   const ziwei = jest.fn();
   const preview = await buildConceptPreviewFacts({ product, input: { ...profile, hasBirthTime: true, targetDate: today }, loaders: { ziwei } });

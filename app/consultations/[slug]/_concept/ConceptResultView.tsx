@@ -23,6 +23,8 @@ import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptPr
 import type { ConceptText } from "./concept-text";
 import shared from "./concept.module.css";
 import styles from "./concept-result.module.css";
+import { FengShuiInsight } from "./FengShuiInsight";
+import home from "./feng-shui.module.css";
 import { fengShuiIllustration } from "./FengShuiArt";
 
 /* 상담실 그림이 있는 마스터만 그림을 싣는다. 그림이 없는 마스터(연이)는 진행 표시만 보인다. */
@@ -57,7 +59,7 @@ function useReaderSize() {
 }
 
 /** 긴 글. 저장된 원문은 그대로 두고, 한 덩어리로 온 글만 화면에서 두세 문장씩 나눈다. */
-function Prose({ text, lead = false, figure }: { text: string; lead?: boolean; figure?: ReactNode }) {
+function Prose({ text, lead = false, figure, insight }: { text: string; lead?: boolean; figure?: ReactNode; insight?: ReactNode }) {
   const paragraphs = splitIntoParagraphs(text);
   const insertAfter = Math.ceil(paragraphs.length / 2) - 1;
   return (
@@ -67,6 +69,7 @@ function Prose({ text, lead = false, figure }: { text: string; lead?: boolean; f
         return (
           <Fragment key={at}>
             <p>{first ? <><strong>{first}</strong>{line.slice(first.length)}</> : line}</p>
+            {at === 1 && insertAfter > 2 ? insight : null}
             {at === insertAfter ? figure : null}
           </Fragment>
         );
@@ -78,8 +81,8 @@ function Prose({ text, lead = false, figure }: { text: string; lead?: boolean; f
 /** 결과 화면 머리말. 상품 그림과 질문을 표지로 보여 준다. 그림이 없는 상품은 글만 둔다. */
 export function ConceptResultHead({ t, product }: { t: ConceptText; product: { id: string; nameKey: string; questionKey: string } }) {
   return (
-    <header className={styles.head}>
-      <WideArt id={product.id} />
+    <header className={product.id === "feng-shui" ? [styles.head, home.book].join(" ") : styles.head}>
+      {product.id === "feng-shui" ? <picture><img src="/images/feng-shui/cover.webp" width={1080} height={720} alt="" decoding="async" /></picture> : <WideArt id={product.id} />}
       <div className={styles.headText}>
         <h1 className={styles.name}>{t(product.nameKey)}</h1>
         <p className={styles.question}>{t(product.questionKey)}</p>
@@ -210,18 +213,19 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
     <article className={styles.result} data-concept-result data-concept-compact={index > 0 ? "" : undefined} data-cd-reader-size={size}>
       {index === 0 ? <Summary t={t} summary={{ ...result.summary, detail }} /> : null}
       {status}
-      <section key={chapter.id} className={styles.chapter}>
+      <section key={chapter.id} className={art ? [styles.chapter, home.page].join(" ") : styles.chapter}>
         <header className={styles.chapterHead}>
-          <div className={styles.place}>
+          {art ? <div className={home.folio}><span>{String(chapter.at).padStart(2, "0")}</span> / {total}</div> : <div className={styles.place}>
             <div className={styles.steps} aria-hidden="true">
               {result.chapters.map((item, at) => <span key={item.id} data-read={at < chapter.at ? "" : undefined} data-empty={item.body ? undefined : ""} />)}
             </div>
             <p className={styles.count}>{chapter.at} / {total}</p>
-          </div>
+          </div>}
           <h2 ref={titleRef} tabIndex={-1} className={styles.chapterTitle}>{chapter.title}</h2>
           {art?.byline}
         </header>
-        <Prose text={chapter.body} lead figure={art?.figure} />
+        <Prose text={chapter.body} lead figure={art?.figure}
+          insight={art ? <FengShuiInsight id={chapter.id} facts={result.homeFacts} /> : null} />
         {next ? (
           <Button size="lg" block className={styles.next} onClick={() => goNext(next.id)}>
             <span><small>{pick("ds.chapterNav.next", "다음 장")}</small>{next.title}</span>
