@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Search, X, MoonStar } from 'lucide-react';
+import { ChevronRight, MoonStar } from 'lucide-react';
 import { homeDrawText } from '@/lib/marketing/home-draw-copy.mjs';
 import registry from '@/lib/marketing/yehwa-home.generated.json';
 import copy from '@/public/i18n/ko/catalog.json';
 import { useFortunePromoActive } from '../hooks/useFortunePromo';
 import { FREE_PROMO, FREE_PROMO_COPY_KO, freePromoEndDateIso } from '@/lib/marketing/free-promo.mjs';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '@/lib/payment/free-fortune-policy.mjs';
-import { ASK_HREF, catalogEntries, filters, inGroup, searchCatalog } from '@/lib/marketing/explore-catalog.mjs';
-import { CONCERNS, FALLBACK_SUGGESTIONS, SUGGESTED_QUERIES } from '@/lib/catalog/service-discovery.mjs';
+import { ASK_HREF, catalogEntries, filters, inGroup } from '@/lib/marketing/explore-catalog.mjs';
+import { exploreTarget } from '@/lib/navigation/legacy-home-target.mjs';
 import dynamic from 'next/dynamic';
 import { useAuthStore } from '../_lib/auth-store';
 import ExploreArtwork from './ExploreArtwork';
@@ -19,7 +19,6 @@ import s from './ExploreHome.module.css';
 
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
 const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['compatibility','궁합'],['tarot','타로'],['cards','달빛 카드']];
-const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
 const featured = ['tarot-three','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
 const campaignEnd = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
 const endNotice = FREE_PROMO_COPY_KO.until.replace('{date}', freePromoEndDateIso(FREE_PROMO.endsAt));
@@ -68,59 +67,36 @@ export default function ExploreHome({ children, gate = false }) {
   const auth = useAuthStore();
   const user = auth.authReady && auth.isAuthenticated && auth.user;
   const owner = user && String(user.id || user.userId || user._id || user.uid || '').trim();
-  const [tab,setTab] = useState('home');
   const [selected,setSelected] = useState('all');
-  const [query,setQuery] = useState('');
-  const [concern,setConcern] = useState(null);
   const promo = useFortunePromoActive();
   const catalog = useMemo(() => catalogEntries(registry, copy,
     promo === null ? null : promo ? campaignEnd - 1 : campaignEnd), [promo]);
-  const [typed,setTyped] = useState('');
-  const composing = useRef(false);
-  const input = useRef(null);
   const topics = useRef(null);
-  const positions = useRef({});
   const group = useRef('all');
-  const previous = useRef('home');
+  const top = useRef(0);
   useEffect(() => {
+    // 화면을 연 채 옛 주소(`/#search`·`/#play`)로 바뀌면 둘러보기로 보낸다. 처음 열 때는 LegacyHomeEntry 가 맡는다.
     const change = () => {
-      const key = location.hash.slice(1);
-      const next = ['search','play'].includes(key) ? key : 'home';
-      const top = positions.current[next] || 0;
-      setTab(next);
-      previous.current = next;
-      if (key && key !== next) return;
-      requestAnimationFrame(() => {
-        if (next === 'search') input.current?.focus({preventScroll:true});
-        window.scrollTo({top,behavior:'instant'});
-      });
+      const target = exploreTarget(location.search, location.hash);
+      if (target) location.replace(target);
+      else if (!location.hash) requestAnimationFrame(() => window.scrollTo({top:top.current,behavior:'instant'}));
     };
-    const save = () => { positions.current[previous.current] = window.scrollY; };
-    const restore = () => {
-      const state = history.state?.explore;
-      if (state) {
-        if (typeof state.term === 'string') { setQuery(state.term); setTyped(state.term); }
-        group.current = state.group;
-        setSelected(state.group);
-        positions.current = state.positions;
-      }
-      change();
-    };
-    const clear = () => {
-      setQuery(''); setTyped('');
-      if (history.state?.explore) history.replaceState({...history.state,explore:null},'');
-    };
+    const save = () => { top.current = window.scrollY; };
     const leave = () => {
       save();
-      history.replaceState({...history.state, explore:{group:group.current,positions:positions.current,term:input.current?.value || ''}},'');
+      history.replaceState({...history.state, explore:{group:group.current,top:top.current}},'');
     };
-    restore();
-    window.addEventListener('cd:auth-changed',clear);
+    const state = history.state?.explore;
+    if (filters.some(([key]) => key === state?.group)) {
+      group.current = state.group;
+      setSelected(state.group);
+      top.current = state.top || 0;
+    }
+    if (!location.hash) change();
     window.addEventListener('hashchange',change);
     window.addEventListener('scroll',save,{passive:true});
     window.addEventListener('pagehide',leave);
     return () => {
-      window.removeEventListener('cd:auth-changed',clear);
       window.removeEventListener('hashchange',change);
       window.removeEventListener('scroll',save);
       window.removeEventListener('pagehide',leave);
@@ -134,30 +110,18 @@ export default function ExploreHome({ children, gate = false }) {
     window.scrollTo({top:0,behavior:'instant'});
     requestAnimationFrame(() => topics.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'}));
   };
-  // gate(웹 `/`, 2026-12-22 "진입화면과 꿀꿀운세가 너무 겹친다"): 홈 탭은 브랜드 관문(children)만 보여 준다.
-  // 주제 필터와 목록은 검색 탭에만 두어, 홈에서 필터·전체 보기를 눌러 화면이 통째로 바뀌는 일이 없다.
-  const all = tab === 'home' && (gate || selected === 'all');
-  const asked = tab==='search' && concern;
-  const results = asked ? pick(concern.items) : searchCatalog(catalog.filter(i => inGroup(i,selected)),tab==='search' ? query : '');
-  // 결과가 없을 때 비슷한 운세는 "이런 운세는 어때요"로 따로 보여 주고, 찾은 결과처럼 세지 않는다.
-  const nearby = tab==='search' && query && !results.length ? pick(FALLBACK_SUGGESTIONS) : [];
-  const apply = term => { setConcern(null); setTyped(term); setQuery(term); input.current?.focus(); };
-  const ask = item => { choose('all'); setTyped(''); setQuery(''); setConcern(item); };
+  // gate(웹 `/`, 2026-12-22 "진입화면과 꿀꿀운세가 너무 겹친다"): 웹 홈은 브랜드 관문(children)만 보여 준다.
+  // 주제 고르기는 앱 홈에만 있고, 검색과 전체 목록은 둘러보기(/ggulggul/services/)가 맡는다.
+  const all = gate || selected === 'all';
+  const results = catalog.filter(i => inGroup(i,selected));
   return <>
-    <div className={s.wrap} data-explore={tab}>
+    <div className={s.wrap}>
+      {/* 결제 복귀 주소(`/?paymentId=…#search`)를 홈 안의 자리로 알아보게 하는 앵커다. LegacyHomeEntry 가 읽는다. */}
       <span id="search" hidden/><span id="play" hidden/>
-      {tab !== 'home' && <h1>{tab === 'search' ? '운세 검색' : '놀이터'}</h1>}
-      {tab === 'search' && <div className={s.search}>
-        <Search size={20}/><input ref={input} type="search" aria-label="운세 검색" placeholder="재회, 이직, 올해 운세" maxLength={90} value={typed} autoComplete="off"
-          onCompositionStart={()=>{composing.current=true;}}
-          onCompositionEnd={e=>{composing.current=false; setQuery(e.currentTarget.value);}}
-          onChange={e=>{setConcern(null);setTyped(e.target.value);if(!composing.current)setQuery(e.target.value);}}/>
-        {(query || concern) && <button aria-label="검색어 지우기" onClick={()=>apply('')}><X size={20}/></button>}
-      </div>}
-      {tab !== 'play' && !(gate && tab === 'home') && <div ref={topics} className={s.filters} role="group" aria-label="운세 주제">
+      {!gate && <div ref={topics} className={s.filters} role="group" aria-label="운세 주제">
         {filters.filter(([key])=>catalog.some(i=>inGroup(i,key))).map(([key,label])=><button key={key} value={key} type="button" aria-pressed={key===selected} onClick={()=>choose(key)}>{label}</button>)}
       </div>}
-      {tab === 'home' && !all && <h1 className={s.visuallyHidden}>주제별 운세</h1>}
+      {!all && <h1 className={s.visuallyHidden}>주제별 운세</h1>}
       {all && owner && <DeliveryProgress key={owner} userId={owner} summary quietError/>}
       {all && !gate && <>
         <a className={s.banner} href={ASK_HREF}>
@@ -188,35 +152,13 @@ export default function ExploreHome({ children, gate = false }) {
         <JourneyLink href="/ggulggul/services/?topic=fun" art="/images/home/illustrated/root-duo-dusk-mobile-480.webp"
           title="놀이터에서 가볍게 즐기기" detail="웹툰부터 미니게임, 달빛 음악까지"/>
       </>}
-      {tab==='play' ? <>
-        <nav aria-label="놀이터 바로가기" className={s.playLinks}>
-          <JourneyLink href="/entry-webtoon/" art="/images/home/illustrated/moonlit-webtoon-shelf-144.webp"
-            title="운세 웹툰" detail="연이와 영냥이의 이야기 읽기"/>
-          <JourneyLink href="/mini-games/" art="/images/mini-games/destiny-island-320.webp"
-            title="미니게임" detail="오늘 해 볼 게임 고르기"/>
-          <JourneyLink href="/recipes/" art="/images/five-elements/recipe-entry-640.webp"
-            title="오행 레시피" detail="내 기운에 어울리는 요리 찾기"/>
-        </nav>
-        <Section title="오늘의 즐길 거리" items={pick(playIds)}/>
-      </> : !all && <>
+      {!all && <>
         {promo && selected === 'free' && <p className={s.count}>{endNotice}</p>}
-        <p className={s.count} role="status">{asked ? '‘'+concern.label+'’ 고민에 맞는 운세 '+results.length+'개'
-          : results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
-        {!results.length && <button className={s.more} onClick={()=>{choose('all');apply('');}}>검색어와 필터 지우기</button>}
-        {tab==='search' && !query && !concern && <div className={s.suggestions} aria-label="추천 검색어">
-          {SUGGESTED_QUERIES.map(term=><button key={term} onClick={()=>{choose('all');apply(term);}}>{term}</button>)}
-        </div>}
-        {tab==='search' && (!query || !results.length) && <div className={s.suggestions} role="group" aria-label="고민으로 찾기">
-          {CONCERNS.map(item=><button key={item.id} aria-pressed={concern?.id===item.id} onClick={()=>ask(item)}>{item.label}</button>)}
-        </div>}
+        <p className={s.count} role="status">{results.length ? '운세 '+results.length+'개' : '일치하는 운세가 없어요.'}</p>
         <Tiles items={results}/>
-        {nearby.length > 0 && <section className={s.section} aria-label="이런 운세는 어때요">
-          <div className={s.heading}><h2><MoonStar size={19} aria-hidden="true"/>이런 운세는 어때요</h2></div>
-          <Tiles items={nearby}/>
-        </section>}
       </>}
     </div>
-    <ExploreNav active={tab}/>
+    <ExploreNav/>
     <div className={s.extra} hidden={!all}>{children}</div>
   </>;
 }

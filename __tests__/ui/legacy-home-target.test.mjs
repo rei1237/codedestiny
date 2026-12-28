@@ -193,3 +193,11 @@ test("installed launch settings point to the two-service home", () => {
   const nativeConfig = readFileSync(new URL("../../apps/mobile/capacitor.config.ts", import.meta.url), "utf8");
   assert.ok(nativeConfig.includes('appStartPath: "/index.html"'));
 });
+
+test("홈에는 옛 검색·놀이터 화면이 없고, 결제 복귀 앵커와 진행 중인 결과 안내는 남아 있다", () => {
+  const home = readFileSync(new URL("../../app/components/ExploreHome.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /type="search"|searchCatalog|playIds|tab\s*===/);
+  assert.match(home, /<span id="search" hidden\/><span id="play" hidden\/>/);
+  assert.match(home, /<DeliveryProgress /);
+  assert.match(home, /exploreTarget\(location\.search, location\.hash\)/);
+});

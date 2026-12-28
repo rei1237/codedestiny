@@ -1370,7 +1370,6 @@
       ],
       "lightFortune": true,
       "sources": [
-        "app/components/ExploreHome.jsx",
         "apps/toss/src/NevilleMeditation.tsx",
         "config/consultation-voice-manifest.json",
         "content/product-details/catalog.json",
@@ -6842,6 +6841,7 @@
         "lib/catalog/product-catalog.mjs",
         "lib/cms/live-pages.mjs",
         "lib/marketing/consultation-discovery.mjs",
+        "lib/marketing/explore-catalog.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -11574,25 +11574,21 @@
     },
     {
       "file": "app/components/ExploreHome.jsx",
-      "sha256": "9babc20846e8878effc42b1d9e6571980d382b997cac98c6e7c7e2e1651c70be",
+      "sha256": "7474f29f8ef9935929e7c1064e4e1be6e0178d1abdd4ce7ac5c06b046678f9bf",
       "route": null,
       "frontendType": "React",
       "features": [
         {
-          "key": "neville-meditation",
-          "line": 22
-        },
-        {
           "key": "tarot-love-relationship",
-          "line": 185
+          "line": 149
         },
         {
           "key": "tarot-mindscan",
-          "line": 185
+          "line": 149
         },
         {
           "key": "tarot-ijik",
-          "line": 186
+          "line": 150
         }
       ],
       "apiPaths": []
@@ -14986,7 +14982,7 @@
     },
     {
       "file": "app/page.js",
-      "sha256": "98b9e1974d93252ff5b2a49b7869cb5296bc60a57989a1a40681df7d57a3a4d6",
+      "sha256": "74ae861f958b09930aa081c211a3962863f910189f5d4ead6ca48ae94444ff7e",
       "route": "/",
       "frontendType": "React",
       "features": [],
@@ -20521,7 +20517,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "6a0182e2fa227a5a2f6373966f1ccc73f288c2d7511bd1f43592c95d4428f000",
+      "sha256": "cd7b6a6e1ea813189b17744fbfe2f7bfb5ee700c4e7bf661b037086fb3a2ded0",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33822,7 +33818,7 @@
     },
     {
       "file": "lib/cms/screen-inventory.generated.json",
-      "sha256": "34db5d049c37fea1773851cc32dd6cc980218ee478746751208858c24167a094",
+      "sha256": "a5f59e41d32d92de5d3e1233c44c644b286893b1979373b05591474f3fffe904",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -34846,10 +34842,15 @@
     },
     {
       "file": "lib/marketing/explore-catalog.mjs",
-      "sha256": "2f6082252741a0af2fbb88c04735e3201a4b42a338ac0a73cf677ead7bc1c588",
+      "sha256": "68defc79a3a8e98d8f5b3d51756dd300db800172e7e1bbc90c3c6c38ba44bae5",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "master-love-codex",
+          "line": 42
+        }
+      ],
       "apiPaths": []
     },
     {
