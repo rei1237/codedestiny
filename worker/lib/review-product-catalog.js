@@ -448,7 +448,7 @@ export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   "concept-egypt-oracle",
   // 레거시 호환 전용 — Fortune Planner가 이 키를 읽거나 과금하지 않는다(paid-feature-registry.js 주석).
   "sajuDiary",
-  // 한 질문 상담 세 등급. 판매를 열기 전이라 후기 작성·공개 후기와 연결하지 않는다.
+  // 영냥이 한 질문 상담 세 등급. 2026-12-28 신규 판매를 마쳤고 후기 작성·공개 후기와 연결하지 않는다.
   "yeongnyangi-one-question-core",
   "yeongnyangi-one-question-flow",
   "yeongnyangi-one-question-deep",

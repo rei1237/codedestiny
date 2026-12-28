@@ -4,10 +4,10 @@ import KakaoChannelInvite from '../components/KakaoChannelInvite';
 import ReadingComic from '../components/webtoon/ReadingComic';
 import { readingComics } from '@/lib/brand/reading-comics.mjs';
 import { SIGN_PROFILES } from '@/lib/fortune/sign-profiles';
-import { oneQuestionProducts } from '@/worker/yeongnyangi/payments/catalog';
+import { yeoniQuestionProducts } from '@/worker/yeongnyangi/payments/catalog';
 import { ONE_QUESTION_HREF } from '@/lib/marketing/one-question-entry.mjs';
 export const metadata: Metadata = { title: '연이의 이번 주 운세와 채널 소식', description: '꽃돼지 연이와 무료 별자리·띠 주간 운세를 살펴보고, 카카오톡 채널 소식과 광고성 정보 수신 설정을 확인하세요.', robots: { index: false, follow: true } };
-const starter = oneQuestionProducts().find(p => p.questionPlan === 'core');
+const starter = yeoniQuestionProducts().find(p => p.questionPlan === 'core');
 export default function ChannelPage() {
   return <main className={styles.page}>
     <header className={styles.welcome}>
@@ -31,7 +31,7 @@ export default function ChannelPage() {
     {starter && <section className={styles.question}>
       <h2>먼저 연락할까, 조금 더 기다릴까?</h2>
       <p>내 사주나 차트에 나타난 성향을 짚고, 지금 할 수 있는 일까지 함께 살펴봐요.</p>
-      <a href={ONE_QUESTION_HREF}>한 질문 상담하기 · {starter.priceKRW.toLocaleString('ko-KR')}원부터 <span aria-hidden="true">→</span></a>
+      <a href={ONE_QUESTION_HREF}>연이의 한 질문 상담 · {starter.priceKRW.toLocaleString('ko-KR')}원부터 <span aria-hidden="true">→</span></a>
     </section>}
     <h2>연이의 이번 주 운세</h2>
     <img src="/assets/kakao-crm/yeoni-weekly.webp" alt="따뜻한 차 한 잔을 건네는 꽃돼지 연이" width={800} height={600} style={{ width: '100%', height: 'auto', borderRadius: 16 }} />

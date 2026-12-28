@@ -1495,10 +1495,28 @@ const ROUTES = {
       // 이용권형 바디는 이용권 경로로 위임 — 구 billing.js handleCheckout 의 isSubscription 분기 승계.
       // 구 코드도 이때 billing-checkout 래퍼 없이 subscription prepare 봉투를 그대로 돌려줬다.
       if (isPassLikeBody(body)) return handlePassPrepare({ request, env, ctx, userId, body, withDb });
+      // 같은 상담으로 먼저 연 결제를 결제사에서 확인하고, 이미 승인됐으면 새 결제 대신 그 주문을 확정한다.
+      const recheckFortuneCheckout = async (product) => {
+        if (product.fulfillmentType==='service_pack' || !(String(product.featureKey || '').startsWith('yeongnyangi-') || isChatOneQuestionKey(product.featureKey))) return;
+        const {reconcileFortuneCheckout}=await import('../yeongnyangi/payment-intent.js');
+        await reconcileFortuneCheckout({env,userId,requestId:body.requestId,product,
+          withDb:fn=>withDb(env,ctx,fn),fetchPayment:pgDeps?.fetchPayment,
+          confirmPaid:(orderId,pg)=>confirmOrder(env,ctx,{orderId,actorUserId:userId},{withDb,deps:{fetchPayment:async()=>pg}}),
+        });
+      };
       // 🔴 가격 해석은 구 정본(billing-feature-registry) 체인을 그대로 탄다(legacy-pricing.js).
       // 첫 배선은 catalog(resolveProduct)를 썼는데, mode/reportMode/categoryKey 변형 가격을 잃어
       // 해당 기능의 단건 결제가 400(금액 불일치)으로 막히는 라이브 결함이었다(2026-08-12 수정).
-      let listedProduct = preparedProduct || businessCheckoutProduct(body,env) || resolveLegacyProduct(body, env);
+      let listedProduct;
+      try {
+        listedProduct = preparedProduct || businessCheckoutProduct(body,env) || resolveLegacyProduct(body, env);
+      } catch (error) {
+        // 판매를 닫기 전에 연 결제가 승인됐다면 거절보다 확정이 먼저다(확정되면 FORTUNE_ALREADY_PAID).
+        if (error?.code === 'PRODUCT_SALE_DISABLED' && /^(?:yn|fc)-[a-f0-9]{64}$/.test(String(body.requestId || ''))) {
+          await recheckFortuneCheckout(withChargeAmount(env, resolveProduct({ featureKey: String(body.featureKey || '') })));
+        }
+        throw error;
+      }
       // 묶음 포함·판매 종료 키: 보유자는 "이미 보유"(주문 키 없음 — 클라이언트는 결제창을 열지 않는다), 미보유자는 금액 대조·PayPal 환율 조회·주문 생성보다 먼저 409.
       if (await guardSaleClosedEntry({ env, ctx, userId, product: listedProduct, body, withDb })) {
         ctx.productId = listedProduct.productId;
@@ -1564,13 +1582,7 @@ const ROUTES = {
       const refundConsent = body.refundConsent === true;
       const foreignCard = canUseForeignCard({ user: { id: userId }, product: { type: "digital_content" }, billingCountry: null, paymentChannel: paymentMethod }, { env });
 
-      if (product.fulfillmentType!=='service_pack' && (String(product.featureKey || '').startsWith('yeongnyangi-') || isChatOneQuestionKey(product.featureKey))) {
-        const {reconcileFortuneCheckout}=await import('../yeongnyangi/payment-intent.js');
-        await reconcileFortuneCheckout({env,userId,requestId:body.requestId,product,
-          withDb:fn=>withDb(env,ctx,fn),fetchPayment:pgDeps?.fetchPayment,
-          confirmPaid:(orderId,pg)=>confirmOrder(env,ctx,{orderId,actorUserId:userId},{withDb,deps:{fetchPayment:async()=>pg}}),
-        });
-      }
+      await recheckFortuneCheckout(product);
 
       const { order, user } = await withDb(env, ctx, async (activeDb) => {
         const prepare=async(db)=>{

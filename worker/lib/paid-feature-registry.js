@@ -238,16 +238,17 @@ const CHAT_QUESTION_PRICES = Object.fromEntries(CHAT_QUESTION_FISH.map(fish => {
   // Retain fortune-chat PASS/MONTHLY policy rather than copying Yeongnyangi rights.
   return [chatQuestionFeatureKey(fish), {cost:amountKRW/100, amountKRW, reason:'연이·네오 질문 상담 · '+name}];
 }));
-// 2026-12-24 한 질문 상담(PAYMENT_POLICY.md). 기존 상담과 분리해 웹 단건 결제로만 판매한다.
+// 한 질문 상담(PAYMENT_POLICY.md). 웹 단건 결제로만 판다. 2026-12-28 부터 연이 세 키만 새 주문을 받는다.
 // 장 수와 이어 묻기 횟수의 정본은 worker/yeongnyangi/fortune/ask/one-question.ts 이고, 여기 금액과 다르면 상품 조회가 실패한다.
 const ONE_QUESTION_PRICES = Object.freeze({
-  "yeongnyangi-one-question-core": { saleEnabled: true, cost: 30, amountKRW: 3000, reason: "한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
-  "yeongnyangi-one-question-flow": { saleEnabled: true, cost: 50, amountKRW: 5000, reason: "한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
-  "yeongnyangi-one-question-deep": { saleEnabled: true, cost: 100, amountKRW: 10000, reason: "한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
-  // 2026-12-27 연이의 한 질문 상담. 연이 상담 API(fc-<id>)로만 주문하고 이용권·월정석·꿀방울로 열리지 않는다.
-  "fortune-chat-one-question-core": { saleEnabled: false, cost: 30, amountKRW: 3000, reason: "연이 한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
-  "fortune-chat-one-question-flow": { saleEnabled: false, cost: 50, amountKRW: 5000, reason: "연이 한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
-  "fortune-chat-one-question-deep": { saleEnabled: false, cost: 100, amountKRW: 10000, reason: "연이 한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
+  // 영냥이 세 키는 지우지 않는다. 이미 산 상담의 생성·이어 묻기·재열람·환불이 이 가격과 이름을 읽는다.
+  "yeongnyangi-one-question-core": { saleEnabled: false, cost: 30, amountKRW: 3000, reason: "한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-flow": { saleEnabled: false, cost: 50, amountKRW: 5000, reason: "한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
+  "yeongnyangi-one-question-deep": { saleEnabled: false, cost: 100, amountKRW: 10000, reason: "한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
+  // 연이의 한 질문 상담. 연이 상담 API(fc-<id>)로만 주문하고 이용권·월정석·꿀방울로 열리지 않는다.
+  "fortune-chat-one-question-core": { saleEnabled: true, cost: 30, amountKRW: 3000, reason: "연이 한 질문 상담 · 핵심 상담", paymentScope: "direct_only" },
+  "fortune-chat-one-question-flow": { saleEnabled: true, cost: 50, amountKRW: 5000, reason: "연이 한 질문 상담 · 흐름 상담", paymentScope: "direct_only" },
+  "fortune-chat-one-question-deep": { saleEnabled: true, cost: 100, amountKRW: 10000, reason: "연이 한 질문 상담 · 심층 상담", paymentScope: "direct_only" },
 });
 // 2026-10-07 사용자 승인: 확인된 정적 저가 상품의 신규 결제는 1,000원. 과거 주문 스냅샷은 유지.
 const RAW_FEATURE_KEY_PRICE_TABLE = Object.freeze({

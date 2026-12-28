@@ -97,6 +97,12 @@ test('초안은 30분만 남고 가격을 담지 않는다',()=>{
  assert.equal(q.restoreDraft(q.draftOf({...draft,plan:'premium',domain:'fusion'},1000),2000).plan,'core');
 });
 
+test('다른 화면에서 질문만 들고 오면 주제를 고르는 단계부터 잇는다',()=>{
+ const restored=q.restoreDraft(JSON.stringify({question:'이직해도 될까요?',domain:'ziwei',step:1,at:1000}),2000);
+ assert.deepEqual([restored.question,restored.domain,restored.topic,restored.step,restored.plan],['이직해도 될까요?','ziwei',null,1,'core']);
+ assert.equal(q.restoreDraft(JSON.stringify({question:'  ',domain:'ziwei',step:1,at:1000}),2000),null);
+});
+
 test('주문에는 등급과 질문만 있고 가격·생선 등급은 없다',()=>{
  const base={topic:'love',question:' 고백해도 될까요? ',...filled,plan:'core',attemptId:'attempt-1'};
  const saju=q.orderBody({...base,domain:'saju',profileId:'self'});

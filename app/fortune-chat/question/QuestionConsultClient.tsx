@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAuthState, refreshAuth } from "@/app/_lib/auth-store";
+import { isMobileAppRuntime } from "@/app/_lib/billing-client";
 import { paymentStageForbidsRepay, type PaymentFailureStage } from "@/app/_lib/payment-failure-stage";
 import LoginSheet from "@/app/components/auth/LoginSheet";
 import { useCoinGate } from "@/app/hooks/useCoinGate";
@@ -173,7 +174,7 @@ export default function QuestionConsultClient() {
     if (resume) window.history.replaceState({ ...window.history.state, yeoniStep: draft?.step || 0 }, "", window.location.pathname);
   }, [entry, open]);
 
-  useEffect(() => { void consultationApi.catalog().then((catalog) => { if (mounted.current && catalog) setClosed(!catalog.enabled || !catalog.oneQuestion?.length); }); }, []);
+  useEffect(() => { if (isMobileAppRuntime()) setClosed(true); void consultationApi.catalog().then((catalog) => { if (mounted.current && catalog) setClosed(isMobileAppRuntime() || !catalog.enabled || !catalog.oneQuestion?.length); }); }, []);
 
   useEffect(() => {
     if (!step || !form.topic || row?.paid) return;

@@ -39,7 +39,7 @@ FORMAT: tall portrait. SCENE: Yeoni sits by a large round moon window of a quiet
 
 ### hero-wide
 
-- 크기 1536x1024, 채택 2차, 쓰는 곳: 첫 화면 데스크톱(16:9, 위아래 80px 자르기)
+- 크기 1536x1024, 채택 2차, 쓰는 곳: 첫 화면 데스크톱(16:9, 위아래 80px 자르기), 상담 찾기 카드 `public/images/service-introductions/yeoni-one-question-{320,640,960}.webp`(원본 비율)
 - 장면:
 
 ```text

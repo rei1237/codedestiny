@@ -83,19 +83,19 @@
     "nl": "Passend advies vinden",
     "ms": "Cari konsultasi yang sesuai"
   },
-  "home.shelf.askYeongnyangi": {
-    "ko": "질문 하나만 깊게 묻고 싶다면 영냥이에게",
-    "en": "One question to explore in depth? Ask Yeongnyangi",
-    "ja": "質問ひとつを深く聞きたいならヨンニャンイへ",
-    "zh-CN": "只想深入问一个问题？去找Yeongnyangi",
-    "zh-TW": "只想深入問一個問題？去找Yeongnyangi",
-    "vi": "One question to explore in depth? Ask Yeongnyangi",
-    "hi": "One question to explore in depth? Ask Yeongnyangi",
-    "es": "One question to explore in depth? Ask Yeongnyangi",
-    "fr": "One question to explore in depth? Ask Yeongnyangi",
-    "de": "One question to explore in depth? Ask Yeongnyangi",
-    "nl": "One question to explore in depth? Ask Yeongnyangi",
-    "ms": "One question to explore in depth? Ask Yeongnyangi"
+  "home.shelf.askYeoni": {
+    "ko": "한 질문 상담",
+    "en": "One question to explore in depth? Ask Yeoni",
+    "ja": "質問ひとつを深く聞きたいならヨニへ",
+    "zh-CN": "只想深入问一个问题？去找妍伊",
+    "zh-TW": "只想深入問一個問題？去找妍伊",
+    "vi": "One question to explore in depth? Ask Yeoni",
+    "hi": "One question to explore in depth? Ask Yeoni",
+    "es": "One question to explore in depth? Ask Yeoni",
+    "fr": "One question to explore in depth? Ask Yeoni",
+    "de": "One question to explore in depth? Ask Yeoni",
+    "nl": "One question to explore in depth? Ask Yeoni",
+    "ms": "One question to explore in depth? Ask Yeoni"
   },
   "home.shelf.find": {
     "ko": "상담 찾기",

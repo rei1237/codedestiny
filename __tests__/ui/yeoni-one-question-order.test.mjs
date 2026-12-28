@@ -10,7 +10,8 @@ import {loadTsModule} from '../../scripts/lib/load-ts-module.mjs';
 import {FEATURE_KEY_PRICE_TABLE} from '../../worker/lib/paid-feature-registry.js';
 import {resolveProduct} from '../../worker/payments/catalog.js';
 import {ENGINE_ROLLOUT_FLAGS} from '../../worker/lib/engine-rollout.js';
-import {CHAT_FEATURE_KEYS,CHAT_ONE_QUESTION_KEYS,CHAT_ONE_QUESTION_PLANS,CHAT_QUESTION_FISH,chatOneQuestionFeatureKey,isChatOneQuestionKey} from '../../lib/fortune/chat-products.js';
+import {ONE_QUESTION_HREF,oneQuestionHref} from '../../lib/marketing/one-question-entry.mjs';
+import {CHAT_FEATURE_KEYS,CHAT_ONE_QUESTION_KEYS,CHAT_ONE_QUESTION_PATH,CHAT_ONE_QUESTION_PLANS,CHAT_QUESTION_FISH,chatOneQuestionFeatureKey,isChatOneQuestionKey} from '../../lib/fortune/chat-products.js';
 // 연이의 한 질문 상담(2026-12-27): 연이 상담실로만 주문하고, 영냥이 한 질문과 같은 가격·장 수·이어 묻기를 주문에 고정한다. mock 만.
 process.env.TZ='UTC';
 const require=createRequire(import.meta.url),Module=require('node:module');
@@ -71,6 +72,22 @@ test('세 결제 키는 한 질문 등급과 하나씩 짝을 이루고 생선 �
  assert.equal(isChatOneQuestionKey('fortune-chat-consultation'),false);
  assert.equal(isChatOneQuestionKey('yeongnyangi-one-question-core'),false);
  for(const plan of CHAT_ONE_QUESTION_PLANS)assert.equal(CHAT_QUESTION_FISH.includes(plan),false);
+});
+
+test('출시 등록소는 한 질문 상담을 연이만 팔고 영냥이 단건은 고등어 10,000원부터다',()=>{
+ for(const plan of ['core','flow','deep']){
+  assert.equal(FEATURE_KEY_PRICE_TABLE[chatOneQuestionFeatureKey(plan)].saleEnabled,true,plan);
+  assert.equal(FEATURE_KEY_PRICE_TABLE['yeongnyangi-one-question-'+plan].saleEnabled,false,plan);
+ }
+ const singles=Object.entries(FEATURE_KEY_PRICE_TABLE).filter(([key,row])=>/^yeongnyangi-(?!one-question-)/.test(key)&&row.saleEnabled!==false);
+ assert.ok(singles.length>=24);
+ assert.equal(Math.min(...singles.map(([,row])=>row.amountKRW)),10000);
+});
+
+test('들어오는 링크는 아는 체계만 지니고 나머지는 사주로 열리는 기본 주소로 간다',()=>{
+ assert.equal(ONE_QUESTION_HREF,CHAT_ONE_QUESTION_PATH);
+ for(const domain of DOMAINS)assert.equal(oneQuestionHref(domain),`${ONE_QUESTION_HREF}?domain=${domain}`);
+ for(const domain of ['fusion','constructor','<script>','',null,undefined])assert.equal(oneQuestionHref(domain),ONE_QUESTION_HREF);
 });
 
 test('판매가 닫혀 있으면 새 주문을 만들지 않고 저장된 상품만 읽는다',async()=>{

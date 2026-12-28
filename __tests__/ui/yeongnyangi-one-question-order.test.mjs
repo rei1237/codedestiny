@@ -26,7 +26,7 @@ const replacements={
   'worker/yeongnyangi/providers/code-destiny':`export class CodeDestinyProvider{async generate(){throw new Error('no provider in test')}}`,
 };
 
-// 실제 등록소로 판매를 검증하고 판매 중지 시나리오만 메모리에서 모의한다.
+// 2026-12-28 신규 판매를 닫았다. load(false)는 출시 등록소 그대로이고, load(true)는 판매 당시 주문을 다시 만들 때만 세 줄을 메모리에서 연다.
 async function load(open){
  const bundle=await build({stdin:{contents:[
   "export {prepareFortune,drawTarotSpread,snapshotAnalysis} from './worker/yeongnyangi/service';",
@@ -38,7 +38,7 @@ async function load(open){
   "export {oneQuestionProducts,resolveStoredProduct} from './worker/yeongnyangi/payments/catalog';",
  ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
  plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
-  if(!open&&p.endsWith('worker/lib/paid-feature-registry.js')){const text=readFileSync(args.path,'utf8'),closed=text.replaceAll(/("yeongnyangi-one-question-\w+": \{ )saleEnabled: true, /g,'$1saleEnabled: false, ');assert.notEqual(closed,text);return {contents:closed,loader:'js'};}
+  if(open&&p.endsWith('worker/lib/paid-feature-registry.js')){const text=readFileSync(args.path,'utf8'),opened=text.replaceAll(/("yeongnyangi-one-question-\w+": \{ )saleEnabled: false, /g,'$1saleEnabled: true, ');assert.notEqual(opened,text);return {contents:opened,loader:'js'};}
   const key=Object.keys(replacements).find(k=>p.endsWith(k)||p.endsWith(k+'.ts')||p.endsWith(k.replace(/\.js$/,'.ts')));return key?{contents:replacements[key],loader:'ts'}:undefined;});}}]});
  const loaded=new Module(path.resolve(`one-question-order-${open?'open':'closed'}-tests.cjs`));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(bundle.outputFiles[0].text,loaded.id);
  return loaded.exports;
@@ -52,7 +52,7 @@ async function prepare(m,productId,extra){globalThis.__invariance.rows=new Map()
  if(row.state==='AWAITING_DRAW')row=await m.drawTarotSpread(env,'owner',row._id,{auto:true});
  return row;}
 
-test('판매가 꺼져 있으면 세 등급 모두 주문을 만들지 않고 상품 목록도 비어 있다',async()=>{
+test('출시 등록소에서 영냥이 한 질문 세 등급은 새 주문을 만들지 않고 상품 목록도 비어 있다',async()=>{
  const m=await load(false);
  assert.deepEqual(m.oneQuestionProducts(),[]);
  for(const plan of Object.keys(m.ONE_QUESTION_PLANS)){
@@ -65,7 +65,7 @@ test('판매가 꺼져 있으면 세 등급 모두 주문을 만들지 않고 �
  await assert.rejects(prepare(m,'oneq_saju_core_x'),error=>error.code==='PRODUCT_NOT_FOUND');
 });
 
-test('18개 한 질문 상품의 가격·장 수·이어 묻기와 첫 장의 성향 근거를 검증한다',async t=>{
+test('판매 당시 산 18개 한 질문 상품의 가격·장 수·이어 묻기와 첫 장의 성향 근거를 검증한다',async t=>{
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
  const m=await load(true);
  assert.equal(m.oneQuestionProducts().length,18);

@@ -388,9 +388,9 @@ vars.myFortuneGuide = [
   renderTrustBar(),
 ].join('');
 
-// 웹에서 신규 주문을 받는 상담만 비교한다. 전부 닫히면 기존 영냥이 홈으로 연결한다.
+// 웹에서 신규 주문을 받는 상담만 비교한다. 전부 닫히면 연이 상담실로 연결한다.
 const oneQuestionPrices = Object.entries(FEATURE_KEY_PRICE_TABLE)
-  .filter(([featureKey]) => featureKey.startsWith('yeongnyangi-one-question-') && assertFeatureEnabled({ featureKey }).ok)
+  .filter(([featureKey]) => featureKey.startsWith('fortune-chat-one-question-') && assertFeatureEnabled({ featureKey }).ok)
   .map(([, row]) => row.amountKRW);
 const readKo = file => JSON.parse(readFileSync(`public/i18n/ko/${file}.json`, 'utf8'));
 vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, {

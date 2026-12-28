@@ -1,3 +1,10 @@
+## 2026-12-28 승인: 단건 전용 예외 — 연이 한 질문 상담
+
+- `fortune-chat-one-question-core|flow|deep`(3,000·5,000·10,000원)은 등록소 `paymentScope: "direct_only"` 상품이다. 이용권·월정석·꿀방울·Family·과거 무료 체험으로 열지 않는다. 관리자 열람은 기존 정책을 따른다.
+- 화면은 `useCoinGate`에 `allowedPaymentModes: ["direct"]`를 넘겨 이용권 보유자에게도 카드 결제만 보인다. 가격은 카탈로그 응답에서만 읽는다.
+- 주문은 연이 상담 API로만 만들고 결제 주문 번호를 상담 하나(`fc-<id>`)에 묶는다. 최종 생성 실패는 `worker/yeongnyangi/terminal-refund.js`가 전액 환불한다.
+- 영냥이 `yeongnyangi-one-question-*` 세 키는 신규 판매만 닫았다. 키와 가격 행은 기존 구매의 재열람·환불이 읽으므로 지우지 않는다.
+
 ## 2026-11-18 승인(R2): iOS 앱 결제창 예외 — StoreKit 연결(Phase 6) 전까지
 
 - iOS 앱(Capacitor `getPlatform()==='ios'`)에서는 결제창 렌더러 3종(셸 `_cdChooseServicePaymentMode`·독립 `_dpRenderStandalonePaymentChoice`·React `openReactPaymentChoiceModalInner`)이 결제창을 그리지 않는다. 서버 원화·"Google Play 결제" 배지·웹 결제 유도 문구를 iOS 에 보이지 않기 위해서다(사용자 승인 원문 "모두 승인하고 추천안으로 진행해줘", 2026-11-18, `docs/handoff/ios-phase2-2026-11-18.md`).

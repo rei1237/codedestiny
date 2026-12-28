@@ -86,7 +86,7 @@ export function QuestionStep({ form, total, onChange, onNext }: { form: Question
             {check.suggestions.length > 0 && <ul>{check.suggestions.map((item) => <li key={item.text}><button type="button" onClick={() => onChange({ question: item.text })}>{item.text}</button></li>)}</ul>}
           </div>
         )}
-        {check.switchedTo && <p className={styles.quiet} role="status">질문에 맞춰 {check.switchedTo} 이야기로 볼게요.</p>}
+        {form.topic && check.switchedTo && <p className={styles.quiet} role="status">질문에 맞춰 {check.switchedTo} 이야기로 볼게요.</p>}
 
         <fieldset className={styles.choices}>
           <legend>언제까지의 이야기인가요?</legend>

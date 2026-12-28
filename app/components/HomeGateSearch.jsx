@@ -40,8 +40,8 @@ export default function HomeGateSearch({ startPrice }) {
   const term = query.trim();
   const found = term ? [...searchCatalog(catalog, term)] : [];
   if (term && matchesOneQuestion(term)) {
-    if (startPrice) found.unshift({ id: 'one-question', name: '한 질문 상담', href: ONE_QUESTION_HREF,
-      image: '/assets/yeongnyangi/original/avatar.webp', desc: '내 성향을 바탕으로 지금 고민에 답해요.' });
+    if (startPrice) found.unshift({ id: 'one-question', name: '연이의 한 질문 상담', href: ONE_QUESTION_HREF,
+      image: '/images/home/illustrated/yeoni-character-320.webp', desc: '연이가 태어난 날의 흐름을 근거로 답해요.' });
     if (term.includes('카')) found.unshift({ id: 'kakao-results', name: '카카오톡으로 받기', href: '/channel/',
       desc: '보관함에서 내 운세를 나와의 채팅으로 보내세요.' });
   }
@@ -49,7 +49,7 @@ export default function HomeGateSearch({ startPrice }) {
   const apply = next => { setTyped(next); setQuery(next); input.current?.focus(); };
   return <section className={s.search} aria-labelledby="homeGateSearchTitle">
     {!term && <nav className={s.direct} aria-label="바로 상담하기">
-      {startPrice && <a href={ONE_QUESTION_HREF}>한 질문 상담 · {startPrice.toLocaleString('ko-KR')}원부터</a>}
+      {startPrice && <a href={ONE_QUESTION_HREF}>연이의 한 질문 상담 · {startPrice.toLocaleString('ko-KR')}원부터</a>}
       <a href="/channel/">카카오톡으로 받기</a>
     </nav>}
     <h2 id="homeGateSearchTitle" className={s.searchTitle}>{words.title}</h2>

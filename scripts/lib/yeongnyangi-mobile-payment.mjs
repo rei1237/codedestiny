@@ -110,7 +110,7 @@ export async function fixtures(browser,base,product,width=390,{monthlyBalance=0}
   if(path==='/api/honey/catalog'&&request.method()==='GET')return send({ok:true,
    products:HONEY_UNLOCK_PRODUCTS.filter(item=>!isFreeFortuneFeatureKey(item.featureKey)),
    otherUses:[],attendance:attendanceRules,exchange:honeyExchangeCatalog()});
-  // This public catalogue is separate from the shop. All one-question plans have sales disabled.
+  // This public catalogue is separate from the shop. Yeongnyangi's one-question plans have sales disabled; Yeoni sells them from /api/fortune-chat.
   if(path==='/api/yeongnyangi/one-question/products'&&request.method()==='GET')return send({ok:true,products:[]});
   if(!state.auth&&path!=='/api/yeongnyangi/products')return send({ok:false,code:'UNAUTHORIZED',message:'QA 세션 만료'},401);
   if(path==='/api/honey/attendance'&&request.method()==='GET')return send({ok:true,

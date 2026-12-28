@@ -5,6 +5,7 @@ import styles from '../yeongnyangi.module.css';
 import {useReadingLanguage} from '../_lib/use-reading-language';
 import {chromeCopy} from '../_lib/chrome-copy';
 import {CONSULTATION_DRAFT_KEY} from '@/lib/fortune/question-entry';
+import {legacyOneQuestionTarget} from '@/lib/marketing/one-question-entry.mjs';
 import {readDestinyProfileAccountId} from '@/app/_lib/profile-card-storage';
 import {offerPrologue} from '../_home/prologue-visit';
 const StoryPanel=dynamic(()=>import('../_home/StoryPanel'),{ssr:false});
@@ -25,6 +26,9 @@ export default function Experience({view}:{view:'fortune'|'result'|'library'}){
  const [quickEntry,setQuickEntry]=useState(false),[question,setQuestion]=useState(''),[submitted,setSubmitted]=useState(false);
  useEffect(()=>{
   const params=new URLSearchParams(window.location.search);
+  // 카카오 등으로 이미 나간 옛 한 질문 주소. 판매는 연이가 이어받았다(2026-12-28).
+  const legacyTarget=view==='fortune'?legacyOneQuestionTarget(window.location.search):null;
+  if(legacyTarget){window.location.replace(legacyTarget);return;}
   setMode(params.get('mode')||'');
   // Explicit products, language variants and saved/resume drafts keep their existing flow.
   const plain = !window.location.hash && [...params.keys()].every(key=>key==='lang'||key==='flow'&&params.get(key)==='question');

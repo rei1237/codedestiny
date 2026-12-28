@@ -521,6 +521,9 @@ on:
       - "worker/lib/palm-result-delivery.js"
       # 운세 채팅 질문·영냥이 단건 이용·종결 환불
       - "worker/routes/fortune-chat-consultations.js"
+      - "app/checkout/CheckoutClient.tsx"
+      - "app/fortune-chat/question/**"
+      - "app/fortune-chat/consultation-api.ts"
       - "worker/yeongnyangi/per-use-access.js"
       - "worker/yeongnyangi/access-methods.js"
       - "worker/yeongnyangi/payment-intent.js"

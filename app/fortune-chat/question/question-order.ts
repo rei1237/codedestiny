@@ -5,6 +5,7 @@ import { refineQuestion, type Refinement } from "@/worker/yeongnyangi/fortune/as
 import { isOneQuestionPlan, type OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
 import { classifyKnownPaymentFailureStage, paymentFailureStageCopy, paymentStageForbidsRepay, type PaymentFailureStage } from "@/app/_lib/payment-failure-stage";
+import { YEONI_QUESTION_DRAFT_KEY } from "@/lib/fortune/question-entry";
 import type { DestinyProfileCard } from "@/app/_lib/profile-card-storage";
 import type { ProfileInputDraft } from "@/app/yeongnyangi/_components/ProfileForm";
 import type { ChatConsultation, ChatDomain } from "../consultation-api";
@@ -118,7 +119,7 @@ export function parseEntry(search: string): { domain: ChatDomain; consultationId
   return { domain: isDomain(domain) ? domain : "saju", consultationId: consultationId(params.get("consultation")) };
 }
 
-export const DRAFT_KEY = "yeoni:one-question-draft";
+export const DRAFT_KEY = YEONI_QUESTION_DRAFT_KEY;
 const DRAFT_MS = 30 * 60 * 1000;
 export type Draft = QuestionInput & { domain: ChatDomain; plan: OneQuestionPlan; profileId: string; step: number };
 /** 로그인·결제창을 다녀와도 남는 입력. 가격은 담지 않는다(다시 열 때 등록소에서 읽는다). */
@@ -126,17 +127,18 @@ export function draftOf(draft: Draft, at = Date.now()): string {
   const { topic, question, period, options, constraints, domain, plan, profileId, step } = draft;
   return JSON.stringify({ topic, question, period, options, constraints, domain, plan, profileId, step, at });
 }
-export function restoreDraft(raw: string | null, now = Date.now()): Draft | null {
+/** 영냥이 화면에서 옮겨 온 질문에는 주제가 없다. 질문만 채우고 주제는 고르게 한다. */
+export function restoreDraft(raw: string | null, now = Date.now()): (Omit<Draft, "topic"> & { topic: TopicId | null }) | null {
   let value: Record<string, unknown> | null = null;
   try { value = JSON.parse(raw || "null"); } catch { return null; }
   if (!value || typeof value !== "object" || typeof value.at !== "number" || now - value.at > DRAFT_MS || now < value.at) return null;
   const topic = topicOf(value.topic);
   const text = (key: string, max: number) => (typeof value![key] === "string" ? String(value![key]).slice(0, max) : "");
-  if (!topic || !text("question", 1000).trim()) return null;
+  if (!text("question", 1000).trim()) return null;
   return {
-    topic: topic.id, question: text("question", 1000), period: periodOf(value.period).id, options: text("options", 600), constraints: text("constraints", 600),
+    topic: topic?.id || null, question: text("question", 1000), period: periodOf(value.period).id, options: text("options", 600), constraints: text("constraints", 600),
     domain: isDomain(value.domain) ? value.domain : "saju", plan: isOneQuestionPlan(value.plan) ? value.plan : "core",
-    profileId: text("profileId", 128), step: Number.isInteger(value.step) ? Math.min(4, Math.max(1, Number(value.step))) : 1,
+    profileId: text("profileId", 128), step: topic && Number.isInteger(value.step) ? Math.min(4, Math.max(1, Number(value.step))) : 1,
   };
 }
 

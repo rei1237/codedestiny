@@ -25,6 +25,8 @@ import {ServicePackCheckout} from "@/app/components/service-packs/ServicePacks";
 import {FOLLOWUP_LIMITS} from '@/worker/yeongnyangi/fortune/ask/question-policy';
 import {ONE_QUESTION_PLANS} from '@/worker/yeongnyangi/fortune/ask/one-question';
 import type {FishId} from '@/worker/yeongnyangi/fortune/shared/contracts';
+import {carryQuestionToYeoni} from '@/lib/fortune/question-entry';
+import {oneQuestionHref} from '@/lib/marketing/one-question-entry.mjs';
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { refreshAuth, useAuthStore } from "@/app/_lib/auth-store";
 import { fetchPaymentEligibility, isIosAppRuntime, isMobileAppRuntime, loadPaidServiceRuntimeGate, rememberedPaymentStage, runPaidAccessGate } from "@/app/_lib/billing-client";
@@ -144,20 +146,16 @@ function returnToPreviousScreen(event: MouseEvent<HTMLAnchorElement>, paymentRet
 
 function questionEditPath(reading: FortuneRecord | null): string {
   const product=reading?.product;
-  return product?.questionPlan
-    ? FISH_CHOOSER_PATH+'?flow=question&oneQuestion=1&domain='+encodeURIComponent(product.domain)
-    : FISH_CHOOSER_PATH;
+  return product?.questionPlan ? oneQuestionHref(product.domain) : FISH_CHOOSER_PATH;
 }
 
 function saveQuestionEdit(reading: FortuneRecord | null): void {
   if (!reading?.consultation?.questionDecision) return;
-  // 한 질문 상품은 일반 목록에 없다. 입력 화면과 같은 기본 상품과 별도 분량을 복원한다.
   const {product,consultation}=reading;
-  const selection=product?.questionPlan
-    ? {productId:product.domain+'_'+product.fishId,questionPlan:product.questionPlan,intakeDomain:product.domain,consultationKind:consultation.consultationKind}
-    : {productId:reading.productId};
+  // 한 질문 상담은 연이가 이어받았다. 옛 주문을 고치면 질문만 연이 화면으로 옮긴다.
+  if (product?.questionPlan) { carryQuestionToYeoni(consultation.question || '', product.domain); return; }
   try { sessionStorage.setItem('yeongnyangi:consultation-login-draft', JSON.stringify({
-    path:questionEditPath(reading),savedAt:Date.now(),...selection,profileId:reading.profileId,
+    path:questionEditPath(reading),savedAt:Date.now(),productId:reading.productId,profileId:reading.profileId,
     question:consultation.question,questionDecision:consultation.questionDecision,editScope:true,locale:reading.locale,
   })); }
   catch { /* The question form remains usable without local storage. */ }
@@ -179,16 +177,20 @@ export default function CheckoutClient({draft}:{draft?:ConsultationCheckoutDraft
     ?<SavedConsultationCheckout requestId={params.requestId} featureKey={params.featureKey}/>:<PreparedCheckoutClient/>;
 }
 function SavedConsultationCheckout({requestId,featureKey}:{requestId:string;featureKey:string}){
- const [record,setRecord]=useState<FortuneRecord|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
+ const [record,setRecord]=useState<FortuneRecord|null>(null),[closed,setClosed]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0);
  useEffect(()=>{let active=true;setError('');void Promise.all([fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`),readOrderAvailable(featureKey)]).then(([{fortune},orderAvailable])=>{
   if(!active)return;if(fortune.product.cdFeatureKey!==featureKey)throw new Error('상담 상품을 확인해 주세요.');
   if(fortune.paid){window.location.replace(resultPath(fortune.id,'ko'));return;}
-  if(!orderAvailable(fortune))throw new Error('현재 이 상담을 준비할 수 없어요. 잠시 후 다시 확인해 주세요.');setRecord(fortune);
+  const available=orderAvailable(fortune);
+  // 신규 판매를 닫은 영냥이 한 질문 주문: 다시 눌러도 열리지 않으므로 적어 둔 질문을 연이에게 옮기게 한다.
+  if(!available&&!fortune.product.questionPlan)throw new Error('현재 이 상담을 준비할 수 없어요. 잠시 후 다시 확인해 주세요.');
+  setClosed(!available);setRecord(fortune);
  }).catch(e=>{if(active){if(e instanceof FortuneApiError&&e.status===401)redirectToLogin();else setError(friendlyErrorMessage(e,'주문을 확인하지 못했어요. 잠시 후 다시 확인해 주세요.'));}});return()=>{active=false;};},[requestId,featureKey,revision]);
  const product=orderProduct(featureKey,record);
  return <main className={styles.page} data-yn-night><nav className={styles.nav}><a href="/yeongnyangi/" onClick={event=>returnToPreviousScreen(event)}>영냥이로 돌아가기</a><a href="/records/?source=yeongnyangi">영냥이 보관함</a></nav>
-  {error?<p role="alert">{error} <button type="button" onClick={()=>setRevision(n=>n+1)}>다시 확인하기</button></p>:record&&product?<YeongnyangiCheckout draft={{product,question:record.consultation?.question||product.name,chapters:record.manifest.length,ready:true,onPrepare:async()=>{const next=await fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`);return next.fortune;},children:<p>준비한 상담 내용으로 이어갑니다. 결제를 취소해도 같은 상담에서 다시 확인할 수 있어요.</p>}}/>:<p role="status">상담 내용을 확인하고 있어요.</p>}
-  {record&&<a href={questionEditPath(record)} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
+  {error?<p role="alert">{error} <button type="button" onClick={()=>setRevision(n=>n+1)}>다시 확인하기</button></p>:record&&closed?<div className={styles.closed}><h2>이 상담은 이제 새로 결제하지 않아요</h2><p>짧은 한 질문 상담은 연이가 이어받았어요. 적어 둔 질문은 그대로 옮겨 드려요.</p><a href={questionEditPath(record)} className={styles.pay} onClick={()=>saveQuestionEdit(record)}>연이에게 질문 옮기기</a><p>이미 결제하셨다면 잠시 뒤 영냥이 보관함에서 열 수 있어요.</p></div>
+  :record&&product?<YeongnyangiCheckout draft={{product,question:record.consultation?.question||product.name,chapters:record.manifest.length,ready:true,onPrepare:async()=>{const next=await fortuneApi<{fortune:FortuneRecord}>(`requests/${requestId}`);return next.fortune;},children:<p>준비한 상담 내용으로 이어갑니다. 결제를 취소해도 같은 상담에서 다시 확인할 수 있어요.</p>}}/>:<p role="status">상담 내용을 확인하고 있어요.</p>}
+  {record&&!closed&&<a href={questionEditPath(record)} className={styles.back} onClick={()=>saveQuestionEdit(record)}>질문 조건 수정하기</a>}
  </main>;
 }
 function PreparedCheckoutClient() {

@@ -35,7 +35,7 @@ const highStructurePatterns = [
   /^app\/consultations\/[^/]+\/_flow-v2\//i, /^lib\/catalog\//i,
   // FLOW_V2 결제 시트 소비처(STEP 5b, scripts/lib/flow-v2-sheet.mjs FLOW_V2_SHEET_CONSUMERS) — 시트를 열고 게이트 인자를 만든다.
   //    배치 B 대상(찻집·고급 궁합)도 미리 둔다. paid-flow-gates.yml 트리거와 짝이다(원칙 10).
-  /^app\/checkout\/YeongnyangiCheckout\.tsx$/i, /^app\/heukwol\//i, /^src\/features\/fortune-tea-house\//i, /^app\/saju\/compatibility\/premium\//i,
+  /^app\/checkout\/(?:YeongnyangiCheckout|CheckoutClient)\.tsx$/i, /^app\/fortune-chat\/(?:question\/|consultation-api\.ts$)/i, /^app\/heukwol\//i, /^src\/features\/fortune-tea-house\//i, /^app\/saju\/compatibility\/premium\//i,
   // 배치 B 소비처(시트 import 파일 하나씩 — 같은 폴더의 다른 화면은 기존 분류 그대로).
   /^app\/new-year-ai-consultation\/NewYearAiClient\.tsx$/i, /^app\/love-secret-ai\/LoveSecretAiClient\.tsx$/i,
   /^src\/features\/master-love-codex\/MasterLoveCodexPage\.tsx$/i, /^app\/life-book-ai\/LifeBookAiClient\.tsx$/i,
@@ -168,6 +168,8 @@ const deepVerificationRules = [
   // 상담 하나에 결제 한 번을 지키는 축(2026-12-28): 재결제 전 결제사 확인, 결제 증빙 판정, 상담 상품 키 목록.
   [/^worker\/yeongnyangi\/(payment-intent|access-methods|per-use-access|terminal-refund)\.js$/i, "상담 결제 의도·증빙·종결 환불"],
   [/^lib\/fortune\/chat-products\.js$/i, "운세 채팅 상담 상품 키"],
+  [/^app\/checkout\/CheckoutClient\.tsx$/i, "저장된 상담 결제 화면"],
+  [/^app\/fortune-chat\/(?:question\/|consultation-api\.ts$)/i, "연이 한 질문 상담 결제 화면"],
   // 🔴 결제 후 전달 실패 환불 축(2026-11-26). 셋 다 level=high 였지만 deepRequired=false 라, 서술형 다시 시도·환불
   //    라우트 · 유료 LLM 전달 계약(서비스별 환불 경로·KNOWN_REFUND_GAPS 근거) · 실행 기록 정산만 고친 커밋은
   //    전체 회귀가 돌지 않았다. 환불이 틀려도 200 을 돌려주므로 preview 스모크가 못 잡는다.
@@ -327,6 +329,9 @@ export function selfTest() {
     ["lib/catalog/product-catalog.mjs", "high"],
     // 시트 소비처(STEP 5b) — 키워드가 없어 medium 으로 떨어지던 자리.
     ["app/checkout/YeongnyangiCheckout.tsx", "high"],
+    ["app/checkout/CheckoutClient.tsx", "high"],
+    ["app/fortune-chat/question/QuestionConsultClient.tsx", "high"],
+    ["app/fortune-chat/consultation-api.ts", "high"],
     ["app/heukwol/HeukwolClient.tsx", "high"],
     ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", "high"],
     ["app/saju/compatibility/premium/SajuCompatPremiumClient.tsx", "high"],
@@ -364,6 +369,9 @@ export function selfTest() {
     ["app/consultations/[slug]/_flow-v2/startCheckout.ts", true],
     ["lib/catalog/checkout-adapters.mjs", true],
     ["app/checkout/YeongnyangiCheckout.tsx", true],
+    ["app/checkout/CheckoutClient.tsx", true],
+    ["app/fortune-chat/question/QuestionConsultClient.tsx", true],
+    ["app/fortune-chat/consultation-api.ts", true],
     ["app/heukwol/HeukwolClient.tsx", true],
     ["src/features/fortune-tea-house/FortuneTeaHousePage.tsx", true],
     ["app/saju/compatibility/premium/page.tsx", true],
