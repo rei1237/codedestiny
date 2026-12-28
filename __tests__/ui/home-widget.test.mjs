@@ -31,6 +31,7 @@ test('the public entrance owns one widget link and native builds use the local s
   assert.doesNotMatch(read('../../public/ggulggul/index.html'), /href="\/app\/home-widget\//);
   assert.doesNotMatch(read('../../app/yeongnyangi/_home/FortuneHome.tsx'), /\/app\/home-widget\//);
   assert.match(read('../../app/app/home-widget/page.tsx'), /<HomeWidgetStudio\b/);
+  assert.match(read('../../app/app/home-widget/page.tsx'), /<HomeWidgetStudio \/>[\s\S]*<div id="service-consent-slot" \/>/, '쿠키 안내는 저장 버튼 위에 뜨지 않고 본문 끝에 놓인다');
 });
 
 test('widget studio keeps one header and the add button docked on screen', () => {
