@@ -31,9 +31,9 @@ test('all four published shells prerender without duplicate markers or unresolve
   for(const [route,file] of [['en','en'],['ja','ja'],['zh','zh-cn'],['zh-tw','zh-tw']]){
    mkdirSync(join(dir,'dist',route),{recursive:true});
    writeFileSync(join(dir,'public/i18n',file+'.json'),readFileSync('public/i18n/'+file+'.json'));
-   // FLOW_V2 on: the home grid is prerendered from the catalog namespace dictionary.
+   // The home worry tiles are prerendered from the explore namespace dictionary, the question shelf from concept.
    mkdirSync(join(dir,'public/i18n',file),{recursive:true});
-   for(const name of ['catalog.json','concept.json'])writeFileSync(join(dir,'public/i18n',file,name),readFileSync('public/i18n/'+file+'/'+name));
+   for(const name of ['catalog.json','concept.json','explore.json'])writeFileSync(join(dir,'public/i18n',file,name),readFileSync('public/i18n/'+file+'/'+name));
    writeFileSync(join(dir,'dist',route,'index.html'),readFileSync('public/'+route+'/index.html'));
   }
   execFileSync(process.execPath,[resolve('scripts/prerender-locale-shell-translations.mjs')],{cwd:dir,stdio:'pipe'});
@@ -42,14 +42,14 @@ test('all four published shells prerender without duplicate markers or unresolve
    const prices=[...html.matchAll(/data-cd-trans="home\.overseasCopy\.(?:krwAmount|passPerLimit|passTotal)"[^>]*>([^<]+)</g)].map(match=>match[1]);
    assert.ok(prices.length>=4,route+': consultation prices remain localized after the home pass comparison is removed');
    for(const price of prices)assert.doesNotMatch(price,/\{amount\}|원/,route+': '+price);
-   const grid=html.match(/<section class="gk-home-band" id="flowV2Home"[\s\S]*?<\/section>/)?.[0]||'';
-   assert.equal((grid.match(/<a class="gk-card"/g)||[]).length,62,route+': FLOW_V2 grid ships 12 products + 50 fortunes');
-   // 덧붙인 운세 카드(#flowV2HomeMore)의 이름도 home.svcName.* 키로 프리렌더된다.
-   const moreTitles=[...(grid.match(/<ul class="gk-grid gk-flow-v2__more"[\s\S]*?<\/ul>/)?.[0]||'').matchAll(/<span class="gk-card__title">([\s\S]*?)<\/span><\/span>|<span class="gk-card__title">([^<]*)<\/span>/g)].map(match=>(match[1]??match[2]).replace(/<[^>]*>/g,''));
-   assert.equal(moreTitles.length,50,route+': every added fortune card has a title');
-   for(const title of moreTitles)assert.doesNotMatch(title,/[가-힣]/,route+': added fortune card name is prerendered in the locale: '+title);
-   // 62장 전체의 설명·가격 줄(금액·무료 표식·"차트 공개" 같은 안내 라벨)까지 한글이 남지 않는다.
-   assert.doesNotMatch(grid.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': FLOW_V2 grid text, descriptions and price lines are prerendered in the locale');
+   const worries=html.match(/<nav class="gk-home-band gk-home-worries"[\s\S]*?<\/nav>/)?.[0]||'';
+   assert.equal((worries.match(/<a class="gk-home-worries__tile"/g)||[]).length,8,route+': eight worry tiles');
+   const labels=[...worries.matchAll(/data-catalog-key="explore\.worry\.[^"]+"[^>]*>([^<]*)</g)].map(match=>match[1]);
+   assert.equal(labels.length,8,route+': every worry tile has a label');
+   for(const label of labels)assert.ok(label.trim()&&!/[가-힣]/.test(label),route+': worry label is prerendered in the locale: '+label);
+   const hubs=html.match(/<nav class="gk-home-hubs"[\s\S]*?<\/nav>/)?.[0]||'';
+   assert.equal((hubs.match(/<a class="gk-home-hubs__card"/g)||[]).length,9,route+': nine hub cards');
+   for(const [name,part] of [['worry tiles',worries],['hub cards',hubs]])assert.doesNotMatch(part.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': '+name+' are prerendered in the locale');
    const shelf=html.match(/<section[^>]*id="questionShelf"[\s\S]*?<\/section>/)?.[0]||'';
    assert.ok(shelf.includes('data-catalog-key="concept.'),route+': the question shelf is keyed to the concept dictionary');
    assert.doesNotMatch(shelf.replace(/<[^>]*>/g,' '),/[가-힣]/,route+': question shelf text is prerendered in the locale');

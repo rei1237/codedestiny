@@ -212,9 +212,8 @@
     if (!more || more.hidden) return;
     var focusInside = more.contains(document.activeElement);
     more.hidden = true;
-    // 닫힌 영역 안에 포커스를 남기지 않는다 — 같은 자리의 '모든 운세 보기' 버튼으로 돌려준다.
-    // 700px 미만에서는 하단 버튼이 숨으므로 첫 줄의 '모든 운세 보기'로 돌려준다.
-    var fallback = Array.prototype.filter.call(home.querySelectorAll('.cdh-all-cta__btn, .yh-all, .gk-home-cats__all'), function (node) { return node.getClientRects().length > 0; })[0];
+    // 닫힌 영역 안에 포커스를 남기지 않는다. 문서에서 먼저 보이는 '모든 운세 보기'·'전체 둘러보기'로 돌려준다.
+    var fallback = Array.prototype.filter.call(home.querySelectorAll('.cdh-all-cta__btn, .yh-all, .gk-home-worries__all'), function (node) { return node.getClientRects().length > 0; })[0];
     if (focusInside && fallback) {
       try { fallback.focus({ preventScroll: true }); } catch (_) { fallback.focus(); }
     }
@@ -615,75 +614,8 @@
   }
 
   window.addEventListener('hashchange', route);
-  // 카테고리 "전체 보기"와 카테고리 바로가기는 화면을 바꾸지 않는다: 같은 홈의 그 분류 섹션으로 가서 접힌 나머지 카드를 연다
-  // (2026-12-22 사용자 요청 "전체보기를 하면 바뀌는 문제 … 하나의 메인화면"; 목록은 lib/marketing/yehwa-home.mjs renderHomeCategorySections).
-  // 해시 이동은 하지 않는다 — 아래 모바일 뒤로가기 런타임이 같은 문서 해시 이동을 되돌린다. 바로가기 href(#services/<id>)는 크롤·새 탭·옛 링크용으로 그대로다.
-  function settleOn(target) {
-    var until = Date.now() + 1000;
-    var want = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-    var stop = function () { until = 0; };
-    var events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
-    events.forEach(function (name) { window.addEventListener(name, stop, { once: true, passive: true }); });
-    (function tick() {
-      if (Date.now() > until) {
-        events.forEach(function (name) { window.removeEventListener(name, stop); });
-        return;
-      }
-      if (Math.abs(target.getBoundingClientRect().top - want) > 2) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-      requestAnimationFrame(tick);
-    })();
-  }
-  // 펼침 목록의 카드는 <template> 에 두었다가 처음 열 때 넣는다. 셸의 딥링크 러너(__cdFindRouteActionElement)는 보이는 타일이 없으면
-  // 문서 순서상 첫 [data-action] 을 쓰는데, 접힌 목록의 카드가 문서에 있으면 coin·lock 표식이 있는 기존 타일 대신 그 카드를 집었다
-  // (2026-12-23 실측: ?action=openSajuGuardianPage 등 9개). 열기 전 문서는 펼침 목록이 없던 때와 같다.
-  function fillCategoryMore(details) {
-    var cards = details && details.querySelector('template[data-cd-cat-more-cards]');
-    if (!cards) return;
-    details.appendChild(document.importNode(cards.content, true));
-    cards.remove();
-  }
-  home.addEventListener('toggle', function (event) {
-    var details = event.target;
-    if (details instanceof Element && details.matches('details.gk-home-cat__more') && details.open) fillCategoryMore(details);
-  }, true);
-  function revealCategory(target, details, far) {
-    if (details) {
-      fillCategoryMore(details);
-      details.open = true;
-    }
-    // 먼 섹션(바로가기)은 바로 이동한다: 사이 섹션이 content-visibility:auto 라 부드러운 스크롤이 지나가며 높이가 바뀌어 도착점이 어긋난다
-    // (2026-12-23 실측 390px: 목표 섹션이 화면 아래 921px 에 멈춤). 도착 뒤에도 위 섹션이 그려지며 자라므로(960px: 120ms 뒤 53px)
-    // 1초 동안 위치가 어긋날 때마다 다시 맞춘다. 사용자가 먼저 스크롤·터치·키를 누르면 그만둔다.
-    // 'auto' 는 CSS scroll-behavior:smooth 를 따라가므로 'instant' 로 적는다.
-    target.scrollIntoView({ block: 'start', behavior: far || portalReducedMotion() ? 'instant' : 'smooth' });
-    if (far) settleOn(target);
-    var summary = details && details.querySelector('summary');
-    if (summary && target === details) {
-      try { summary.focus({ preventScroll: true }); } catch (_) { summary.focus(); }
-    }
-  }
-  home.addEventListener('click', function (event) {
-    if (!(event.target instanceof Element) || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var expand = event.target.closest('a[data-cd-cat-expand]');
-    var tile = expand ? null : event.target.closest('a.gk-home-cats__tile[href^="#services/"]');
-    if (!expand && !tile) return;
-    var section = tile ? document.getElementById('cdhCat-' + tile.getAttribute('href').split('/')[1]) : null;
-    var details = expand ? document.getElementById(expand.getAttribute('href').slice(1)) : section && section.querySelector('details.gk-home-cat__more');
-    var target = expand ? details : section;
-    if (!target || !target.getClientRects().length) return; // 섹션이 없거나 숨어 있으면 기존 카탈로그 동작을 그대로 쓴다.
-    event.preventDefault();
-    doc.classList.remove('cdh-input-open');
-    revealCategory(target, details && details.tagName === 'DETAILS' ? details : null, !!tile);
-  });
-  if (/^#cdhCatMore-[a-z]+$/.test(location.hash)) {
-    var linkedMore = document.getElementById(location.hash.slice(1));
-    if (linkedMore && linkedMore.tagName === 'DETAILS') {
-      fillCategoryMore(linkedMore);
-      linkedMore.open = true;
-    }
-  }
   // 모바일 뒤로가기 런타임(js/mobile-backstack-navigation.js)은 같은 문서 해시 이동의 popstate 를 '뒤로가기'로 받아
-  // 곧바로 history.back() 한다 — 카테고리 바로가기(<a href="#services/<id>">)를 누르면 해시가 되돌아가 카탈로그가 열리지 않았다
+  // 곧바로 history.back() 한다 — '모든 운세' 링크(<a href="#services">)를 누르면 해시가 되돌아가 카탈로그가 열리지 않았다
   // (2026-12-11 실측, 390px 터치). 그 런타임이 켜진 화면에서만 해시 이동 대신 카탈로그를 바로 연다. href 는 크롤·새 탭용으로 그대로다.
   home.addEventListener('click', function (event) {
     var link = event.target instanceof Element ? event.target.closest('a[href^="#services"]') : null;

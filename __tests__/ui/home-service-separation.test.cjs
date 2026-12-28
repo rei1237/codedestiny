@@ -12,11 +12,11 @@ test('service chooser retains two real doors without service-home or affiliate c
   assert.match(source, /<LegacyHomeEntry\s*\/>/);
   assert.doesNotMatch(source, /RecommendationFooter|<HomeMusicVideo|<YehwaHome|<ConsultationDiscovery|styles.bottomNav|buildFaqPageJsonLd/);
 });
-// 2026-12-11 홈 재구성(설계 B): 히어로 → 카테고리 → 오늘·무료 → 내 공간 → 대표 상담 → 카테고리 섹션 → 이야기 → 후기·도움·이용권 → 디렉터리.
+// 2026-12-28 홈 정리: 히어로 → 고민 타일 → 질문 진열대 → 내 공간 → 대표 상담 → 이야기(색인 허브 카드 포함) → 도움·이용권.
 test('service home owns discovery, passes, saved results, help and the open film in order', () => {
   // 6단계(2026-12-11): 접힌 고민별 상담(.yh-more-consults)은 홈 흐름이 아니라 카탈로그(#cdAllFortunesRoot) 안이다.
   assert.ok(doc.querySelector('#cdAllFortunesRoot > .yh-more-consults'), 'concern comparison lives in the catalog');
-  const selectors = ['.yh-hero','.gk-home-cats','#cdhStart','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','#homeServices','.gk-home-stories','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass','.yh-footer-directory'];
+  const selectors = ['.yh-hero','.gk-home-worries','#questionShelf','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','.gk-home-stories','#homeServices','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass'];
   const nodes = selectors.map(selector => {
     assert.equal(doc.querySelectorAll(selector).length, 1, selector);
     return doc.querySelector(selector);
@@ -26,8 +26,8 @@ test('service home owns discovery, passes, saved results, help and the open film
   assert.equal(doc.querySelector('#cdhMoonlightMv video').autoplay, false);
   assert.equal(doc.querySelectorAll('.yh-featured-grid > article').length, 4);
   assert.equal(doc.querySelectorAll('#cdHomeFunnel .gk-cta').length, 1, 'one gold primary action on the home');
-  assert.equal(doc.querySelectorAll('.gk-home-cats__tile[href^="#services/"]').length, 6, 'six catalog shortcuts');
-  for (const card of doc.querySelectorAll('.gk-home-cat .gk-card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'category cards are crawlable links');
+  assert.equal(doc.querySelectorAll('.gk-home-worries__tile[href^="/ggulggul/services/?worry="]').length, 8, 'eight worry shortcuts');
+  for (const card of doc.querySelectorAll('.gk-home-hubs__card')) assert.ok(card.tagName === 'A' && card.getAttribute('href'), 'hub cards are crawlable links');
   for (const href of ['/records/','/records/?source=yeongnyangi']) assert.ok(doc.querySelector(`#myGardenRecords a[href="${href}"]`));
   assert.ok(doc.querySelector('#cdAllFortunesSearch'));
   assert.ok(doc.querySelector('[data-yh-guide] img[data-yh-portrait-src="/assets/yeoni/atelier/talking-pig.webp"]:not([src])'));
@@ -35,16 +35,18 @@ test('service home owns discovery, passes, saved results, help and the open film
 test('today opens directly from both home pages and keeps the catalog under see all', () => {
   const landing = fs.readFileSync('app/components/HomeLandingSections.tsx', 'utf8');
   assert.ok(landing.includes('["오늘의 운세", "/today/"'));
-  assert.ok(landing.includes('<Link href="/today/" prefetch={false}><span><strong>오늘의 운세</strong>'));
-  for (const selector of ['.gk-home-cats__tile[data-cd-home-category="today"]', '#cdhStart [data-cd-service-id="daily-fortune"]', '#cdhCat-today [data-cd-service-id="today-hub"]']) {
+  assert.match(landing, /<Link href="\/today\/" prefetch=\{false\}><span><strong[^>]*>오늘의 운세<\/strong>/);
+  for (const selector of ['#cdhFreePromoAll [data-cd-free-promo-item="today"]', '#cdSigGrid a[data-picker-service-id="daily-fortune"]']) {
     const link = doc.querySelector(selector);
     assert.equal(link.getAttribute('href'), '/today/', selector);
     assert.equal(link.matches('[data-action],[data-pvw-paid],[data-pvw-free]'), false, selector);
   }
-  assert.equal(doc.querySelector('#cdhCat-today .gk-section-head__link').getAttribute('href'), '#cdhCatMore-today');
+  assert.equal(doc.querySelector('.gk-home-worries__all').getAttribute('href'), '/ggulggul/services/');
 });
 test('former root section fragments remain reachable through the unchanged legacy bridge', () => {
-  for(const id of ['homeSignature','homeServices','homeConcerns','homeExample','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
+  // homeExample 은 홈 디렉터리와 함께 /ggulggul/services/ 로 옮겼다(2026-12-19). 나머지는 홈에 하나씩 있다.
+  assert.match(fs.readFileSync('lib/catalog/services-directory.mjs', 'utf8'), /href: '\/consultation-samples\/'[^}]*id: 'homeExample'/);
+  for(const id of ['homeSignature','homeServices','homeConcerns','homeMethods','homeFaq','homeExplore','home-consultation-methods']) assert.equal(doc.querySelectorAll('#'+id).length, 1, id);
 });
 test('new native entry copy has every supported translation', () => {
   const copy = JSON.parse(fs.readFileSync('lib/i18n/native-home-copy.json','utf8'));

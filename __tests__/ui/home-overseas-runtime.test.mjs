@@ -35,7 +35,8 @@ for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'vi', 'hi', 'es', 'fr', 'de'
   };
   try {
     win.eval(runtime);
-    assert.equal(win.document.querySelectorAll('#cdHomeFunnel #flowV2HomeGrid a.gk-card').length, 12, 'FLOW_V2 grid ships in the home funnel');
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel .gk-home-worries__tile [data-catalog-key]').length, 8, 'worry tiles ship in the home funnel');
+    assert.equal(win.document.querySelectorAll('#cdHomeFunnel .gk-home-hubs__card').length, 9, 'hub cards ship in the home funnel');
     win.eval(shelfLocaleRuntime);
     await win.cdApplyNativeTranslations(locale);
     await new Promise(resolve => win.setTimeout(resolve, 150));

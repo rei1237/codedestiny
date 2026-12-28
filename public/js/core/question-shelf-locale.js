@@ -1,9 +1,9 @@
 // 질문 진열대(#questionShelf)와 고민 타일(#homeExplore)의 해외 로케일 문구.
 // 셸 번역기(js/cd-lang-native.js)는 코어 사전만 읽으므로, data-catalog-key / data-catalog-won / data-catalog-attr 로 표시한
-// 글자는 여기서 /i18n/<locale>/catalog.json·concept.json 으로 바꾼다. 한국어로 돌아오면 원문을 되돌린다.
+// 글자는 여기서 /i18n/<locale>/catalog.json·concept.json·explore.json 으로 바꾼다. 한국어로 돌아오면 원문을 되돌린다.
 // 이 파일은 lib/catalog/render-question-shelf.mjs 의 garden 표면이 싣는다(홈 / 의 진열대는 React 가 번역한다).
 (function () {
-  var ROOT_IDS = ['questionShelf', 'homeExplore', 'flowV2Home'];
+  var ROOT_IDS = ['questionShelf', 'homeExplore'];
   if (window.__cdQuestionShelfLocale) return;
   window.__cdQuestionShelfLocale = true;
 
@@ -29,8 +29,8 @@
   }
   function load(file) {
     if (!dictionaries[file]) {
-      dictionaries[file] = Promise.all([read(file, 'catalog'), read(file, 'concept')])
-        .then(function (parts) { return parts[0] && Object.assign({}, parts[1], parts[0]); })
+      dictionaries[file] = Promise.all([read(file, 'catalog'), read(file, 'concept'), read(file, 'explore')])
+        .then(function (parts) { return parts[0] && Object.assign({}, parts[2], parts[1], parts[0]); })
         .catch(function () { delete dictionaries[file]; return null; });
     }
     return dictionaries[file];

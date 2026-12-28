@@ -199,14 +199,14 @@ for (const baseDir of ["dist", "out", ".open-next/assets"]) {
       }
     }
     const { output: translated, textReplaced, attrReplaced } = translateShell(html, dictionary);
-    // FLOW_V2 홈 그리드가 셸에 있으면 catalog 사전이 반드시 있어야 한다(fail-closed). 중첩 마크업이 생기면
+    // data-catalog-* 표식이 셸에 있으면(질문 진열대·고민 타일) 아래 사전이 반드시 있어야 한다(fail-closed). 중첩 마크업이 생기면
     // 정규식이 조용히 건너뛰므로 마커 수와 맞지 않을 때도 멈춘다.
     let output = translated;
     let catalogReplaced = 0;
     const catalogMarkers = (markupOnly.match(/\sdata-catalog-(?:key|won)="/g) || []).length;
     if (catalogMarkers > 0) {
-      // concept.json 은 질문 진열대 카드 문구다(#questionShelf).
-      const catalogPaths = ["catalog", "concept"].map((name) => resolve(rootDir, "public", "i18n", dictionaryName, `${name}.json`));
+      // concept.json 은 질문 진열대(#questionShelf), explore.json 은 고민 타일(#homeExplore) 문구다.
+      const catalogPaths = ["catalog", "concept", "explore"].map((name) => resolve(rootDir, "public", "i18n", dictionaryName, `${name}.json`));
       for (const catalogPath of catalogPaths) {
         if (!existsSync(catalogPath)) {
           console.error(`[locale-prerender] missing catalog dictionary: ${catalogPath}`);

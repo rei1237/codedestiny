@@ -160,7 +160,7 @@
 
   {{yehwaHome}}
   {{fortuneGarden}}
-<!-- 2026-12-11 홈 재구성(설계 B): 1 상단 바 → 2 히어로 → 3 카테고리 → 4 오늘·무료 (yehwaHome) → 5 내 공간 → 6 대표 상담 → 7 인기 TOP5 → 8 카테고리 섹션 → 9 이야기 → 10 후기·도움·이용권 → 11 푸터 디렉터리. -->
+<!-- 홈 순서: 1 상단 바 → 2 히어로 → 3 고민 타일 8개 → 4 질문 진열대 (yehwaHome) → 5 내 공간 → 6 대표 상담 → 7 이야기·색인 허브 카드 → 8 후기·도움·이용권. 전체 목록은 /ggulggul/services/ 한 곳이다. -->
   <section class="gk-home-band gk-home-mine" aria-labelledby="gkHomeMineTitle">
     <h2 class="cdh-sr-only" id="gkHomeMineTitle" data-cd-trans="home.gk.mineTitle">내 공간</h2>
   <section class="cdh-mypass" id="cdhMyPass" aria-labelledby="cdhMyPassTitle" hidden><details class="cdh-mypass__details"><summary id="cdhMyPassTitle" data-cd-trans="home.passCopy.myTitle">내 이용권</summary><ul class="cdh-mypass__list" id="cdhMyPassList" role="list"></ul></details></section>
@@ -176,20 +176,21 @@
     {{install}}
   </section>
   {{featured}}
-  {{popularBody}}
-  {{flowV2Home}}{{categorySections}}
 
   <div id="cdhCookieSlot"></div>
   <div class="cdh-flow">
 
 <div class="cdh-slot" id="cdhFusionSignatureSlot">{{fusionSignature}}</div>
 
-<!-- 9 이야기: 체계별 웹툰 · 달빛 이야기(라이트 노벨·음악) · 뮤직비디오 · 미니 운세를 한 섹션으로 묶는다. -->
+<!-- 7 이야기: 체계별 웹툰 · 색인 허브 그림 카드 9개 · 달빛 이야기(라이트 노벨·음악) · 뮤직비디오를 한 섹션으로 묶는다. -->
 <section class="gk-home-band gk-home-stories" aria-labelledby="gkHomeStoriesTitle">
   <header class="gk-section-head"><div class="gk-section-head__text"><h2 class="gk-section-head__title" id="gkHomeStoriesTitle" data-cd-trans="home.gk.storiesTitle">이야기</h2><p class="gk-section-head__desc" data-cd-trans="home.gk.storiesDesc">웹툰과 노래로 운세를 쉽게 만나요</p></div></header>
   <h3 class="gk-home-stories__sub" data-cd-trans="home.gk.webtoonTitle">웹툰으로 배우는 여섯 가지 운세</h3>
   <p class="gk-home-stories__lead" data-cd-trans="home.gk.webtoonDesc">여섯 운세는 저마다 다른 것을 봐요. 알면 더 좋게 바꿀 수 있어요.</p>
   <ul class="gk-rail">{{basicStories}}</ul>
+  <!-- 색인 대상 허브로 가는 정본 내부 링크 9개(lib/catalog/services-directory.mjs HOME_HUB_HREFS). 크롤러가 착지하는 이 화면에서
+       2홉 안에 모든 색인 라우트가 닿아야 하고(scripts/verify-internal-link-depth.mjs) 이 허브들의 유일한 유입로라 하나도 빼지 않는다. -->
+  {{footerDirectory}}
 <!-- 달빛 이야기 — 라이트 노벨·달빛 음악을 한 묶음으로. 열면 표지와 소개가 담긴 두 장의 서재 카드가 펼쳐진다(JS 없음). -->
 <div class="yh-home cdh-story-home">{{moonStories}}<span id="homeMethods" aria-hidden="true"></span></div>
 <section class="cdh-mv" id="cdhMoonlightMv" aria-labelledby="cdhMvTitle" data-cd-funnel-section="moonlight_mv" data-marker="cdh-mv-moonlight-destiny-v20261015">
@@ -225,13 +226,9 @@
     </div>
   </div>
 </section>
-<details class="cdh-links cdh-light" id="cdhLightFortunes" data-cdh-entry-card="mini-games" lang="ko">
-  <summary class="cdh-links__game"><span class="cdh-links__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 9h13v4a6.5 6.5 0 0 1-13 0V9Zm13 1h1a3 3 0 0 1 0 6h-2M3 21h16M8 3v3m5-3v3"/></svg></span><span class="cdh-links__copy"><span class="cdh-links__name" data-cd-trans="home.simpleHome.miniGames">미니 운세 모음</span><small class="cdh-links__desc" data-cd-trans="home.guideCopy.smallFortune">작은 운세 한 모금</small></span><span class="cdh-light__chev" aria-hidden="true"></span></summary>
-  <div class="cdh-light__content"><p class="cdh-light__intro">혼자 잠깐 쉬어 가도, 친구와 결과를 비교해도 좋아요. 무료 체험부터 골라 보세요.</p><div class="cdh-light__list">{{lightFortunes}}</div><p class="cdh-light__note">유료 기능은 결제 전 조건을 확인해 주세요. 이용권·월정석 적용은 상품별 기존 기준을 따라요.</p></div>
-</details>
 </section>
 
-<!-- 10 후기 · 도움 · 이용권 안내 -->
+<!-- 8 후기 · 도움 · 이용권 안내 -->
 <section class="gk-home-band gk-home-trust" aria-label="후기와 이용 안내" data-cd-trans-attr="aria-label:home.gk.trustLabel">
   {{reviews}}
     <span id="home-consultation-methods" aria-hidden="true"></span>
@@ -245,11 +242,6 @@
   {{passSlot}}
 </section>
 
-<!-- 색인 대상 허브로 가는 정본 내부 링크. 크롤러가 착지하는 /ggulggul/ 에서 2홉 안에 모든 색인 라우트가
-     닿아야 한다(scripts/verify-internal-link-depth.mjs). 2026-10-17 "직관성" 단순화로 홈 안내 섹션은 뺐지만
-     이 목록이 /fortune·/insights·/stories 같은 허브로 가는 유일한 길이라 작은 색인으로 남긴다.
-     정본은 lib/catalog/services-directory.mjs. FLOW_V2 가 켜지면 이 목록은 /ggulggul/services/ 로 옮기고 여기에는 그 링크만 남는다. -->
-{{footerDirectory}}
 <!-- 운세 컬렉션(#featureBegin·카드 그리드)은 home-funnel.js 가 여기로 옮긴다. 기본은 숨김 — 컬렉션 딥링크(__cdOpenGarden)만 연다. -->
 <section class="cdh-collections" id="cdhCollectionsWrap" aria-labelledby="cdhCollectionsTitle" hidden>
   <div class="cdh-collections__head"><h2 id="cdhCollectionsTitle" data-cd-trans="home.gardenCopy.allFortunes">모든 운세 보기</h2><button type="button" class="cdh-collections__close" data-cdh-garden-close data-cd-trans="home.gardenCopy.moreClose">접기</button></div>

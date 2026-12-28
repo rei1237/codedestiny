@@ -1,6 +1,5 @@
 import { markLiveGarden } from "./mark-live-garden.mjs";
 import { renderReviewShell } from '../../js/public-reviews.mjs';
-import { renderFlowV2Home } from '../../lib/catalog/render-flow-v2-home.mjs';
 import { renderHomeDirectorySlot } from '../../lib/catalog/services-directory.mjs';
 import { consultationStories, storyBenefits } from '../../lib/brand/consultation-stories.mjs';
 import { moonlightVideo } from '../../lib/marketing/moonlight-video.mjs';
@@ -10,7 +9,7 @@ import { JSDOM } from 'jsdom';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { CURRENT_PASS_PLANS, CURRENT_PASS_POLICY_VERSION } from '../../lib/payment/pass-policy.js';
-import { FEATURE_KEY_PRICE_TABLE, UNLOCK_PRODUCT_BY_FEATURE_KEY } from '../../worker/lib/paid-feature-registry.js';
+import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 import { renderNeoEmailHomeEntry } from '../../lib/brand/neo-email-home-entry.mjs';
 import { CONSULTATION_MASTERS } from '../../lib/marketing/consultation-discovery.mjs';
@@ -18,41 +17,22 @@ import { renderConsultationMethodGuide } from '../../lib/brand/consultation-meth
 
 import { brandCopy } from '../../lib/seo/brand-copy.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
-import { renderYehwaHome, renderHomeCategoryMap, renderSituationCards, renderLightSajuAndMasters, renderHomeCategorySections, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
+import { renderYehwaHome, renderHomeWorries, renderHomeCategoryMap, renderSituationCards, renderLightSajuAndMasters, renderCatalogChips, renderCatalogSkeleton } from '../../lib/marketing/yehwa-home.mjs';
 import { renderTrustBar, renderCompareSection } from '../../lib/marketing/home-trust-compare.mjs';
 import { renderHomeConsultationPicker } from '../../lib/marketing/home-consultation-picker.mjs';
 import { renderStoryLibrary } from '../../lib/marketing/home-story-library.mjs';
 import { chatQuestionFeatureKey } from '../../lib/fortune/chat-products.js';
 import { FREE_FORTUNE_PROMO_EXPIRES_AT, isFreeFortuneFeatureKey } from '../../lib/payment/free-fortune-policy.mjs';
 import { renderFreePromoShellBanner } from '../../lib/marketing/free-promo-shell.mjs';
-import { popularTop5SkeletonHtml, POPULAR_TOP5_ENABLED, POPULAR_TOP5_HOME_BODY_ENABLED, POPULAR_TOP5_CURATED_TITLE } from '../../js/core/popular-top5.mjs';
+import { popularTop5SkeletonHtml, POPULAR_TOP5_ENABLED, POPULAR_TOP5_CURATED_TITLE } from '../../js/core/popular-top5.mjs';
 
 const campaignDisplayTime = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1;
 const original = readFileSync('index.html', 'utf8');
 // 인기 TOP5 자리·스켈레톤을 미리 그린다(2026-11-22 즉시 표시·CLS 방지). 채우기는 js/core/yehwa-home.mjs → popular-top5.mjs.
 const popularTop5ShellHtml = () => POPULAR_TOP5_ENABLED ? '<link rel="stylesheet" href="/styles/popular-top5.css?v=build-000000000000"><section class="cd-pop5" data-cd-pop5-shell data-cd-no-trans data-cd-korean-only aria-label="' + POPULAR_TOP5_CURATED_TITLE + '">' + popularTop5SkeletonHtml() + '</section>' : '';
-// 본문 자리(2026-11-24 "두 홈 모두 복귀"). 스타일 link 는 문서에서 먼저 나오는 '모든 운세' 시트 자리의 것을 함께 쓴다.
-const popularTop5BodyHtml = () => POPULAR_TOP5_ENABLED && POPULAR_TOP5_HOME_BODY_ENABLED ? '<section class="cd-pop5" data-cd-pop5-shell="ggulggul-home" data-cd-no-trans data-cd-korean-only aria-label="' + POPULAR_TOP5_CURATED_TITLE + '">' + popularTop5SkeletonHtml() + '</section>' : '';
 const vars = {mvSrc720:moonlightVideo.src720,mvSrc1080:moonlightVideo.src1080,mvCaptions:moonlightVideo.captions};
 vars.popularRanking = popularTop5ShellHtml();
 vars.consultationMethods = renderConsultationMethodGuide('ggul-consultation-methods');
-
-// 가벼운 체험만 선별한다. 승인된 무료 키는 무료 정책을, 나머지 유료 표시는 서버 상품 정본을 따른다.
-const LIGHT_FORTUNES = [
-  { name: '포춘 피쉬', href: '/fortune-teller-fish.html', image: '/images/mini-games/fortune-fish-320.webp', desc: '작은 금붕어의 몸짓으로 오늘의 기분 읽기' },
-  { name: '오미쿠지', href: '/emoi_omikuji_v2.html', image: '/images/mini-games/omikuji-320.webp', desc: '제비통에서 꺼내 보는 오늘의 한 장' },
-  { name: '심리테스트', href: '/psychotest/', image: '/images/mini-games/psychotest-320.webp', desc: '나는 어떤 타입일까? 친구와 성향 비교하기' },
-  { name: '영국 홍차점', href: '/oracle/royal-tea/', image: '/images/service-introductions/royal-tea-oracle-v3-320.webp', desc: '찻잎이 남긴 모양에서 찾는 오늘의 힌트', key: 'royal-tea-oracle' },
-  { name: '운명의 꽃', href: '/flower/', image: '/images/service-introductions/destiny-flower-320.webp', desc: '나의 기질을 닮은 꽃과 색을 카드에 담기', key: 'flower-fc' },
-  { name: '최애운명', href: '/saju/destiny-bias/', image: '/images/service-introductions/bias-destiny-320.webp', desc: '최애와 나의 케미를 포토카드로 만나기', key: 'destiny-bias-analyze' },
-];
-vars.lightFortunes = LIGHT_FORTUNES.map(item => {
-  const free = !item.key || isFreeFortuneFeatureKey(item.key, campaignDisplayTime);
-  const product = !free && (FEATURE_KEY_PRICE_TABLE[item.key] || UNLOCK_PRODUCT_BY_FEATURE_KEY[item.key]);
-  if (!free && (!Number.isSafeInteger(product?.amountKRW) || product.amountKRW <= 0)) throw new Error('Missing light fortune price: ' + item.key);
-  const price = product ? (product.accessModel === 'unlock' ? '해금 ' : '1회 ') + product.amountKRW.toLocaleString('ko-KR') + '원' : '무료';
-  return '<a class="cdh-light__item" href="' + item.href + '"><img src="' + item.image + '" width="160" height="100" loading="lazy" decoding="async" alt=""><span class="cdh-light__copy"><strong>' + item.name + '</strong><span>' + item.desc + '</span><small' + (!free ? ' data-cd-play-price data-cd-play-feature="' + item.key + '" data-cd-play-kind="' + (product.accessModel === 'unlock' ? 'unlock' : 'perUse') + '" data-cd-price-key="' + item.key + '" data-price-krw="' + product.amountKRW + '"' : (item.key ? ' data-cd-promo-key="' + item.key + '"' : '') + ' data-cd-price-free="true"') + '>' + price + '</small></span></a>';
-}).join('');
 
 const introductionArt = JSON.parse(readFileSync('lib/marketing/service-introduction-art.json', 'utf8'));
 
@@ -301,17 +281,10 @@ vars.basicStories = picker.basicStories;
 vars.concernsFold = picker.concerns;
 vars.catalogChips = renderCatalogChips();
 vars.catalogSkeleton = renderCatalogSkeleton();
-// FLOW_V2 STEP 2 홈 상품 그리드. 플래그 off 면 빈 문자열이라 기존 홈과 같다.
-vars.flowV2Home = renderFlowV2Home({ registry: registryWindow.__cdServiceRegistry });
-// 푸터 디렉터리 25링크. FLOW_V2 on 이면 /ggulggul/services/ 로 옮기고 홈에는 그 링크만 둔다.
 // 카탈로그 런타임(home-service-finder.js)이 읽는 카테고리 정본 JSON. 화면 구역이 아니라 '모든 운세' 창 바로 뒤에 둔다.
 vars.homeCategoryMap = renderHomeCategoryMap();
+// 색인 허브 9개 그림 카드(웹툰 서가 바로 아래). FLOW_V2 off 면 예전 링크 목록이 같은 자리에 돌아온다.
 vars.footerDirectory = renderHomeDirectorySlot();
-// 카드 이름 번역 키(home.svcName.<id>). 이미 home.gk.svcName.* 로 옮겨지는 이름(CMS 편집 표식 대상)은 그 키를 그대로 쓰도록 뺀다.
-const koHome = JSON.parse(readFileSync(new URL('../../public/i18n/ko.json', import.meta.url), 'utf8')).home || {};
-const gkCardNames = new Set(Object.values(koHome.gk?.svcName || {}));
-const serviceNames = Object.fromEntries(Object.entries(koHome.svcName || {}).filter(([, name]) => !gkCardNames.has(name)));
-vars.categorySections = renderHomeCategorySections(registryWindow.__cdServiceRegistry, { questionCategories: QUESTION_CATEGORIES, serviceNames });
 
 // Mark the new comparison copy through the existing native locale contract.
 // Amounts and tier names remain derived from the shared purchase registry.
@@ -399,11 +372,11 @@ const oneQuestionPrices = Object.entries(FEATURE_KEY_PRICE_TABLE)
   .filter(([featureKey]) => featureKey.startsWith('fortune-chat-one-question-') && assertFeatureEnabled({ featureKey }).ok)
   .map(([, row]) => row.amountKRW);
 const readKo = file => JSON.parse(readFileSync(`public/i18n/ko/${file}.json`, 'utf8'));
-vars.yehwaHome = renderYehwaHome(registryWindow.__cdServiceRegistry, {
+vars.yehwaHome = renderYehwaHome({
   oneQuestionPrice: Math.min(...oneQuestionPrices),
+  worries: renderHomeWorries(readKo('explore').explore),
   questionShelf: renderQuestionShelf({ surface: 'garden', text: shelfText(readKo('concept'), readKo('catalog')) }),
 });
-vars.popularBody = popularTop5BodyHtml();
 vars.install = "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><span class=\"cd-home-install-entry__icon\"><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"></span><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p><p class=\"cd-home-install-entry__note\">iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>";
 vars.reviews = '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>';
 vars.passSlot = '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>';
@@ -461,7 +434,8 @@ homeHtml = homeHtml.replace(/(<[a-z][^>]*>)([^<>]+)(<\/[a-z][a-z0-9]*>)/g, (whol
     return open.slice(0, -1) + ' data-cd-trans="' + (text.endsWith('부터') ? 'home.simple.priceFrom' : 'home.overseasCopy.krwAmount') + '" data-cd-vars=\"' + JSON.stringify({amount:text.replace(/원(?:부터)?$/, '')}).replaceAll('\"', '&quot;') + '\">' + text + close;
   }
   const key = labelKeys.get(text);
-  return !key || /\sdata-cd-trans(?=[\s=>])/.test(open) ? whole : open.slice(0, -1) + ' data-cd-trans="' + key + '">' + text + close;
+  // data-catalog-key 글자는 다른 번역 길(js/core/question-shelf-locale.js)이 맡는다. 두 표식을 함께 달면 서로 덮어쓴다.
+  return !key || /\sdata-(?:cd-trans|catalog-key)(?=[\s=>])/.test(open) ? whole : open.slice(0, -1) + ' data-cd-trans="' + key + '">' + text + close;
 });
 
 // Translate accessibility copy alongside visible text, without replacing controls.

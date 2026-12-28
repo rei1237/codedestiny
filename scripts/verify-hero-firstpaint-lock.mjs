@@ -76,7 +76,10 @@ if (raw.includes('id="cdHomeFunnel"')) {
   const { JSDOM } = await import('jsdom');
   const sharp = (await import('sharp')).default;
   const start = raw.indexOf('<div class="yh-hero yh-entry-scene"');
-  const scene = raw.slice(start, raw.indexOf('<nav class="gk-home-band gk-home-cats"', start));
+  // 히어로 바로 다음 구역의 앵커. 못 찾으면 -1 로 셸 끝까지 잘라 조용히 통과하므로 먼저 실패시킨다.
+  const sceneEnd = raw.indexOf('<nav class="gk-home-band gk-home-worries"', start);
+  assert(start > 0 && sceneEnd > start, 'home hero and the worry tiles right after it must exist');
+  const scene = raw.slice(start, sceneEnd);
   const loader = readFileSync(resolve(root, 'js/core/home-yeoni-portrait.js'), 'utf8');
   // Verify both actual randomized forms and the responsive candidate dimensions.
   for (const [random, form] of [[0.2, 'human'], [0.8, 'pig']]) {
