@@ -1130,6 +1130,10 @@ export function dedupeLoveSecretSections(assembled) {
 }
 
 const DATE_PATTERN = /\b(20\d{2})-(\d{2})-(\d{2})\b/g;
+// 한글 낱말 가운데에 끼어든 영문 소문자 조각("없id도", 2026-12-28 5판 실호출). 원래 글자를 알 수 없어 고쳐 쓰지 않고 그 부만 다시 쓰게 한다.
+// 대문자 약어(MBTI·SNS), 한자, 숫자, 띄어 쓴 영어 낱말은 걸리지 않는다.
+const STRAY_LATIN = /[가-힣][a-z]{1,3}[가-힣]/u;
+const strayLatinWords = (text) => [...new Set(String(text || "").match(/[가-힣]+[a-z]{1,3}[가-힣]+/gu) || [])].slice(0, 3);
 
 /** 조립본 품질 검증. 각 이슈는 책임 그룹으로 매핑 가능한 형태여야 한다. */
 export function validateLoveSecretConsultation(result = {}, context = {}) {
@@ -1139,6 +1143,8 @@ export function validateLoveSecretConsultation(result = {}, context = {}) {
   const fullText = [result.answer, ...(result.sections || []).map((section) => section.body)].join("\n");
 
   issues.push(...scanConsultationTextIssues(fullText));
+  // 5판(궁합 부가 있는 계획)만 본다. 4판까지의 검사 결과는 그대로다.
+  if ((result.groupStatus || []).some((status) => status.key === "compat") && (result.sections || []).some((section) => STRAY_LATIN.test(String(section.body || "")))) issues.push("STRAY_LATIN");
 
   const calendar = sajuResult?.calendar;
   if (calendar?.available) {
@@ -1195,6 +1201,11 @@ export function mapLoveSecretIssuesToGroups(quality = {}, groupResults = []) {
       const repeated = groupResults.filter(result => result?.ok && hasRepeatedReportPassage(textOf(result)));
       (repeated.length ? repeated : groupResults.filter(result => result?.ok).slice(-1))
         .forEach(result => push(result.key, "반복 문장을 제거하고 해당 계산 근거에 맞는 고유한 사례와 행동 조언으로 보완하세요."));
+      return;
+    }
+    if (issue === "STRAY_LATIN") {
+      groupResults.filter((result) => result?.ok && STRAY_LATIN.test(textOf(result)))
+        .forEach((result) => push(result.key, `한글 낱말 가운데에 영문 글자가 끼어든 오타가 있습니다(${strayLatinWords(textOf(result)).map((word) => `"${word}"`).join(", ")}). 그 낱말을 바른 한글로 고쳐 쓰고 나머지 글은 그대로 둡니다.`));
       return;
     }
     if (issue.startsWith("GROUNDING_TERMS")) {

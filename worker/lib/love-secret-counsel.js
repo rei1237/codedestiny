@@ -9,6 +9,7 @@ import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
 import { buildLoveSecretGroupFacts } from './love-secret-ai-facts.js';
 import { loveSecretZiweiFollowUpLines, loveSecretZiweiLines } from './love-secret-ziwei.js';
 import { loveCharmFacts, loveElementKeys, lovePlaceFacts } from './love-secret-places.js';
+import { HELP_BACKWARD, isActionSentence, isWeaknessSentence, sentencesOf, weaknessFollowUp } from '../../lib/consultation/weakness-help.mjs';
 
 export const LOVE_SECRET_COUNSEL_PLAN_VERSION = 3;
 // 4판(2026-12-25): 사주 명식에 자미두수 명반을 겹쳐 읽고, 성향·궁합 장의 제목을 손님 말로 바꾼다.
@@ -276,6 +277,7 @@ const V5_LINES = Object.freeze([
   '손님을 부르는 말은 "손님" 하나만 씁니다. "당신", "그대", 이름으로 바꿔 부르지 않습니다.',
   '대운의 나이와 연도는 계산값과 명식 풀이 근거에 적힌 숫자 그대로만 씁니다. 적히지 않은 나이 범위와 연도는 만들지 않습니다.',
   '앞뒤 이야기와 이어지지 않는 구호나 격언은 끼우지 않습니다. 마음을 돈이나 빚에 빗대지 않습니다.',
+  '약점이나 조심할 점을 짚으면 바로 다음 문장에 그 장면에서 손님이 할 행동 하나를 "(무엇을 어떻게) 하면 도움이 돼요" 꼴로 씁니다. 행동이 빠진 "이렇게 하면 도움이 돼요"만 따로 쓰지 않습니다.',
 ]);
 const V5_GROUP_LINES = Object.freeze({
   core: '첫 장의 첫 문장은 손님의 질문에 "해도 돼요" 또는 "지금은 아니에요"처럼 되는지 안 되는지부터 말합니다. 조건과 까닭은 그다음 문장에 붙입니다.',
@@ -353,6 +355,42 @@ export const LOVE_HELP_FALLBACKS = Object.freeze([
   '마음이 크게 흔들린 순간을 그날 밤 한 줄로 적어 두면',
   '다음 연락은 내가 편한 시간을 먼저 정해 두고 보내면',
 ]);
+// 5판의 처방. 장마다 그 장의 주제에 맞는 문장 하나만 두어, 부를 따로 생성해도 한 결과에 같은 문장이 두 번 나오지 않는다(2026-12-28 실호출 검수:
+// 부마다 같은 처방이 되풀이되고 주제와 무관한 장·문단 가운데에 끼었다). 약점이나 마찰을 풀이하는 장만 싣는다 —
+// 상대 성격·이상형·끌림·날짜·전략·매력·장소·맺음말 장은 처방을 덧붙이지 않는다.
+export const LOVE_V5_HELP_POOL = Object.freeze({
+  natureArchetype: '마음이 먼저 움직인 날에는 그 까닭을 한 줄로 적어 두면',
+  userLovePattern: '같은 선택이 다시 나오려는 순간에는 답을 하루 미루고 다음 날 다시 정하면',
+  tenGodsAttachmentPattern: '불안이 올라오는 밤에는 연락하기 전에 그 마음을 메모에 먼저 적어 두면',
+  loveWeaknesses: '걸려 넘어지던 자리에서는 하고 싶은 말을 한 문장으로 줄여 먼저 건네면',
+  personalityCompat: '부딪히는 자리에서는 누가 맞는지 가리기 전에 바라는 것 하나만 먼저 말하면',
+  johuIntimacyRhythm: '박자가 엇갈리는 날에는 오늘 편한 거리를 말로 먼저 알려 주면',
+  longTermCompat: '한 달에 한 번 고마웠던 일과 아쉬웠던 일을 하나씩 꺼내 나누면',
+  conflictPattern: '다툼이 커지려 할 때는 삼십 분 쉬고 다시 이야기하자고 먼저 말하면',
+  wanderingRisk: '마음이 흩어지는 주에는 꼭 지킬 약속 하나를 달력에 먼저 적어 두면',
+  reunionPossibility: '다시 연락하고 싶은 날에는 보내기 전에 바라는 것 한 가지를 먼저 적어 보면',
+  selfProtectionBoundary: '마음이 조급해지는 날에는 답장을 저녁으로 미루고 내 일과부터 마치면',
+  yearlyLoveFlow: '조심할 달에는 큰 결정을 한 주 미루고 안부만 가볍게 건네면',
+});
+const HEADING_ONLY = /^\s*(?:\*\*[^*\n]+\*\*|#{1,6}\s[^\n]+)\s*$/u;
+const isProse = (row) => row.trim() && !HEADING_ONLY.test(row) && !row.includes('|') && !row.startsWith('[[');
+/**
+ * 5판 장 하나의 약점 뒤 도움. 본문 문장은 건드리지 않고, 붙일 때는 장의 마지막 문단 끝에만 붙인다.
+ * 약점이 없거나, 모델이 약점 뒤에 도움 말이나 행동 권유를 이미 썼거나, 그 장의 처방이 없거나 이미 본문에 있으면 그대로 돌려준다.
+ * @param {string} body @param {string} clause '…하면'으로 끝나는 처방 @param {string} ending '도움이 돼요.'
+ */
+export function loveV5ChapterHelp(body, clause, ending = '도움이 돼요.') {
+  const rows = String(body ?? '').split(/\n[ \t]*\n+/u);
+  const prose = rows.filter(isProse);
+  if (!clause || !prose.length || String(body).includes(clause)) return body;
+  if (weaknessFollowUp(prose).followed) return body;
+  const sentences = sentencesOf(prose);
+  const weak = sentences.findIndex(isWeaknessSentence);
+  if (sentences.slice(weak + 1).some((sentence) => isActionSentence(sentence) && !HELP_BACKWARD.test(sentence))) return body;
+  const last = rows.findLastIndex(isProse);
+  rows[last] = `${rows[last].trimEnd()} ${clause} ${ending}`;
+  return rows.join('\n\n');
+}
 // 맺음말 장은 약점을 짚는 장이 아니라서 처방을 덧붙이지 않는다.
 const LOVE_CLOSING_TITLE = /마지막 상담사의 한마디/u;
 /** 부의 본문이 실제로 쓴 말끝. 모델이 합니다체로 쓴 부에 해요체 이음말이 섞이지 않게 한다. */
@@ -366,6 +404,8 @@ const HAEYO_NOUNS = '것|때문|사람|뜻|편|셈|쪽|시기|자리|흐름|기�
 const HAEYO_SEUP = Object.freeze({ 같: '아요', 좋: '아요', 많: '아요', 않: '아요', 맞: '아요', 받: '아요', 찾: '아요', 남: '아요', 높: '아요', 싶: '어요', 없: '어요', 깊: '어요', 적: '어요', 넓: '어요' });
 const jong = (char) => { const code = char.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 ? code % 28 : -1; };
 const HAEYO_END = '(?=[.!?])';
+// 받침 없는 명사 뒤의 '에요'는 '예요'다("시기에요" → "시기예요"). 곳을 가리키는 '…에(서)요'와 갈리지 않는 낱말만 고친다. '아니에요'는 맞는 말이라 그대로 둔다.
+const YEYO_RE = new RegExp(`(시기|관계|이유|신호|차이|기회|문제|단계|의미|결과|계기|상태|(?<![가-힣])거)에요${HAEYO_END}`, 'gu');
 const HAEYO_NOUN_RE = new RegExp(`(${HAEYO_NOUNS})입니다${HAEYO_END}`, 'gu');
 export function loveHaeyoEndings(value) {
   return String(value ?? '')
@@ -374,7 +414,8 @@ export function loveHaeyoEndings(value) {
     .replace(HAEYO_NOUN_RE, (_, noun) => `${noun}${jong(noun.at(-1)) > 0 ? '이에요' : '예요'}`)
     .replace(new RegExp(`([가-힣])습니다${HAEYO_END}`, 'gu'), (all, char) => (jong(char) === 20 ? `${char}어요` : HAEYO_SEUP[char] ? `${char}${HAEYO_SEUP[char]}` : all))
     .replace(new RegExp(`합니다${HAEYO_END}`, 'gu'), '해요')
-    .replace(new RegExp(`됩니다${HAEYO_END}`, 'gu'), '돼요');
+    .replace(new RegExp(`됩니다${HAEYO_END}`, 'gu'), '돼요')
+    .replace(YEYO_RE, '$1예요');
 }
 const haeyoRow = (row) => {
   const extras = Object.fromEntries(Object.entries(row.extras || {}).map(([key, value]) => [key,
@@ -387,8 +428,18 @@ export function finishLoveCounselGroup(group, received, { helps = [], groups = [
   if (!received?.ok || !group?.counsel) return received;
   const row = group.v5 ? haeyoRow(received) : received;
   const no = Math.max(0, groups.findIndex((item) => item.key === group.key));
-  const finisher = createSignatureFinisher({ register: loveGroupRegister(row.sections), helps, no, fallbacks: LOVE_HELP_FALLBACKS });
-  const sections = row.sections.map((section, index) => ({ ...section, body: finisher.body(section.body, { chapterNo: no * 7 + index, withHelp: !LOVE_CLOSING_TITLE.test(section.title || '') }) || section.body }));
+  const register = loveGroupRegister(row.sections);
+  const finisher = createSignatureFinisher({ register, helps, no, fallbacks: LOVE_HELP_FALLBACKS });
+  // 5판은 이음말을 문장 사이에 끼우지 않는다. 걸러 내기만 한 본문에 그 장의 처방을 마지막 문단 끝에만 잇는다.
+  const fieldOf = (section, index) => (group.sections.find((item) => item.title === section.title) || group.sections[index])?.field;
+  const v5Body = (section, index) => {
+    const body = finisher.body(section.body, { withHelp: false }) || section.body;
+    const field = fieldOf(section, index);
+    const clause = (field === 'natureArchetype' && helps[0]) || LOVE_V5_HELP_POOL[field];
+    return loveV5ChapterHelp(body, clause, register === 'hapnida' ? '도움이 됩니다.' : '도움이 돼요.');
+  };
+  const sections = row.sections.map((section, index) => ({ ...section, body: group.v5 ? v5Body(section, index)
+    : finisher.body(section.body, { chapterNo: no * 7 + index, withHelp: !LOVE_CLOSING_TITLE.test(section.title || '') }) || section.body }));
   const extras = { ...row.extras };
   for (const key of ['strategy', 'summaryTitle', 'oneLineDiagnosis', 'relationshipTemperature']) if (typeof extras[key] === 'string') extras[key] = finisher.line(extras[key]);
   for (const key of ['finalMessage', 'finalLine']) if (typeof extras[key] === 'string') extras[key] = finisher.body(extras[key], { withHelp: false }) || extras[key];

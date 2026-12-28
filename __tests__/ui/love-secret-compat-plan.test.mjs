@@ -6,9 +6,9 @@ import {calculateLoveSecretAiSaju, normalizeLoveSecretAiInput} from '../../worke
 import {
   LOVE_SECRET_AI_COMPAT_GROUPS, LOVE_SECRET_AI_DUAL_GROUPS, LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS, LOVE_SECRET_AI_V5_MAX_TOTAL_BODY_CHARS,
   LOVE_SECRET_AI_V5_TARGET_MAX_TOTAL_BODY_CHARS, LOVE_SECRET_AI_V5_TARGET_MIN_TOTAL_BODY_CHARS, LOVE_SPEAKER_BY_GROUP,
-  buildLoveSecretGroupPrompt, buildLoveSecretGroupResponseSchema, loveSecretGroupCharRange, loveSecretGroupsForPlan,
+  buildLoveSecretGroupPrompt, buildLoveSecretGroupResponseSchema, loveSecretGroupCharRange, loveSecretGroupsForPlan, mapLoveSecretIssuesToGroups,
 } from '../../worker/lib/love-secret-ai-prompt.js';
-import {LOVE_SECRET_COMPAT_PLAN_VERSION, finishLoveCounselGroup, loveCounselPracticeRows, loveHaeyoEndings, loveSecretCompatOn} from '../../worker/lib/love-secret-counsel.js';
+import {LOVE_HELP_FALLBACKS, LOVE_SECRET_COMPAT_PLAN_VERSION, LOVE_V5_HELP_POOL, finishLoveCounselGroup, loveCounselPracticeRows, loveHaeyoEndings, loveSecretCompatOn} from '../../worker/lib/love-secret-counsel.js';
 
 const bundle = await build({entryPoints: ['app/love-secret-ai/result/love-secret-sections.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
 const ui = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString('base64')}`);
@@ -134,4 +134,80 @@ test('mock 리허설은 5판을 파서·교정·조립까지 지나고 7일 실�
   assert.equal(run.assembled.reading.actionSecrets.length, 3);
   // mock 원문은 짧게 썼다. 길이 말고는 걸리는 것이 없어야 한다.
   assert.deepEqual(run.quality.issues.filter((issue) => !/^(?:TOTAL_BELOW_TARGET|SECTION_MIN_CHARS)/.test(issue)), []);
+});
+
+// 약점은 짚었지만 도움 말도 행동 권유도 없는 본문(세 문단).
+const WEAK_ONLY = '두 사람은 가까워지는 속도가 달라 부딪히기 쉬워요.\n\n손을 잡는 박자는 잘 맞는 편이에요.\n\n주말의 느린 오후가 두 사람을 묶어 줘요.';
+const finishV5 = (key, bodyOf) => {
+  const group = LOVE_SECRET_AI_COMPAT_GROUPS.find((item) => item.key === key);
+  const row = {ok: true, sections: group.sections.map((section) => ({title: section.title, body: bodyOf(section)})), extras: {}};
+  const done = finishLoveCounselGroup(group, row, {groups: LOVE_SECRET_AI_COMPAT_GROUPS});
+  return Object.fromEntries(group.sections.map((section, index) => [section.field, done.sections[index].body]));
+};
+
+test('5판 처방은 장의 마지막 문단 끝에만 붙고, 문장 사이에 이음말을 끼우지 않는다', () => {
+  const body = finishV5('compat', () => WEAK_ONLY).johuIntimacyRhythm;
+  const [first, second, last] = body.split('\n\n');
+  assert.deepEqual([first, second], WEAK_ONLY.split('\n\n').slice(0, 2));
+  assert.equal(last, `주말의 느린 오후가 두 사람을 묶어 줘요. ${LOVE_V5_HELP_POOL.johuIntimacyRhythm} 도움이 돼요.`);
+  assert.doesNotMatch(body, /이렇게 [가-힣 ]*면 도움이/);
+});
+
+test('5판 처방은 한 결과 안에서 같은 문장이 두 번 나오지 않는다', () => {
+  const pool = Object.values(LOVE_V5_HELP_POOL);
+  assert.equal(new Set(pool).size, pool.length);
+  assert.equal(pool.some((clause) => LOVE_HELP_FALLBACKS.includes(clause)), false);
+  const added = [];
+  for (const group of LOVE_SECRET_AI_COMPAT_GROUPS) {
+    const bodies = finishV5(group.key, () => WEAK_ONLY);
+    for (const [field, body] of Object.entries(bodies)) {
+      if (body === WEAK_ONLY) continue;
+      assert.equal(body, `${WEAK_ONLY} ${LOVE_V5_HELP_POOL[field]} 도움이 돼요.`, field);
+      added.push(LOVE_V5_HELP_POOL[field]);
+    }
+    // 수선으로 같은 부를 다시 다듬어도 한 번 더 붙지 않는다.
+    assert.deepEqual(finishV5(group.key, (section) => bodies[section.field]), bodies);
+  }
+  assert.equal(added.length, pool.length);
+  assert.equal(new Set(added).size, added.length);
+});
+
+test('5판 처방은 약점을 푸는 장에만 붙는다. 상대 성격·이상형·매력·장소·맺음말 장은 그대로다', () => {
+  const partner = finishV5('partner', () => WEAK_ONLY);
+  const action = finishV5('action', () => WEAK_ONLY);
+  for (const body of [partner.partnerCharacter, partner.partnerLovePattern, partner.idealPartnerReading, action.charmPresentation, action.meetingPlaces, action.finalMessage]) assert.equal(body, WEAK_ONLY);
+  assert.notEqual(finishV5('risk', () => WEAK_ONLY).conflictPattern, WEAK_ONLY);
+});
+
+test('5판은 모델이 약점 뒤에 도움 말이나 행동 권유를 이미 썼으면 아무것도 덧붙이지 않는다', () => {
+  const helped = '두 사람은 가까워지는 속도가 달라 부딪히기 쉬워요. 그럴 때는 하루에 한 번만 안부를 물으면 도움이 돼요.\n\n손을 잡는 박자는 잘 맞는 편이에요.';
+  const advised = '두 사람은 가까워지는 속도가 달라 부딪히기 쉬워요. 오늘 편한 거리를 먼저 말해 보세요.\n\n손을 잡는 박자는 잘 맞는 편이에요.';
+  assert.equal(finishV5('compat', () => helped).johuIntimacyRhythm, helped);
+  assert.equal(finishV5('compat', () => advised).johuIntimacyRhythm, advised);
+});
+
+test('5판 지시문만 행동이 빠진 이음말을 따로 쓰지 말라고 알린다', () => {
+  const line = '행동이 빠진 "이렇게 하면 도움이 돼요"만 따로 쓰지 않습니다.';
+  const prompt = scene(true);
+  for (const group of LOVE_SECRET_AI_COMPAT_GROUPS) assert.ok(prompt(LOVE_SECRET_AI_COMPAT_GROUPS, group.key).includes(line), group.key);
+  for (const group of LOVE_SECRET_AI_DUAL_GROUPS) assert.equal(prompt(LOVE_SECRET_AI_DUAL_GROUPS, group.key).includes(line), false, group.key);
+});
+
+test('5판 말투 교정은 받침 없는 낱말 뒤의 "에요"를 "예요"로 고치고 "아니에요"와 곳을 가리키는 말은 둔다', () => {
+  assert.equal(loveHaeyoEndings('지금이 그 시기에요. 그럴 거에요! 좋은 관계에요? 그런 건 아니에요. 약속한 그 자리에요. 좋은 사람이에요.'),
+    '지금이 그 시기예요. 그럴 거예요! 좋은 관계예요? 그런 건 아니에요. 약속한 그 자리에요. 좋은 사람이에요.');
+});
+
+test('5판 품질 검사는 한글 낱말에 끼어든 영문 조각을 찾아 그 부만 다시 쓰게 한다', async () => {
+  const {rehearseLoveSecret} = await import('../../scripts/signature-counsel-voice-rehearse.mjs');
+  const {LOVE_MOCK} = await import('../../scripts/fixtures/signature-counsel-mock.mjs');
+  const withText = (extra) => ({...LOVE_MOCK, groups: {...LOVE_MOCK.groups, self: {...LOVE_MOCK.groups.self, sections: LOVE_MOCK.groups.self.sections.map((body, index) => (index ? body : `${body} ${extra}`))}}});
+  const run = (raw, plan) => { const warn = console.warn; console.warn = () => {}; try { return rehearseLoveSecret(raw, {plan}); } finally { console.warn = warn; } };
+  const typo = run(withText('큰 사건이 없id도 마음은 이어져요.'), 5);
+  assert.ok(typo.quality.issues.includes('STRAY_LATIN'));
+  const targets = mapLoveSecretIssuesToGroups({issues: ['STRAY_LATIN']}, typo.rows);
+  assert.deepEqual([...targets.keys()], ['self']);
+  assert.match(targets.get('self')[0], /"없id도"/);
+  assert.equal(run(withText('MBTI는 달라도 5km를 함께 걷고 SNS에 올려요. 甲木과 丙火가 만나요. "ok"라고 답해요.'), 5).quality.issues.includes('STRAY_LATIN'), false);
+  assert.equal(run(withText('큰 사건이 없id도 마음은 이어져요.'), 4).quality.issues.includes('STRAY_LATIN'), false);
 });
