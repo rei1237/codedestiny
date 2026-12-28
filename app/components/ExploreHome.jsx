@@ -20,7 +20,7 @@ import s from './ExploreHome.module.css';
 const DeliveryProgress = dynamic(() => import('../records/DeliveryProgress'), { ssr:false });
 const shortcuts = [['daily-fortune','오늘 운세'],['saju','만세력'],['compatibility','궁합'],['tarot','타로'],['cards','달빛 카드']];
 const playIds = ['daily-fortune','tarot','psychotest','dream','novel','omikuji','neville-meditation','music','luck-sync-diary'];
-const featured = ['saju-question','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
+const featured = ['tarot-three','saju-reading','year-caution','six-arts-fusion','new-year-2027','love-now'];
 const campaignEnd = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
 const endNotice = FREE_PROMO_COPY_KO.until.replace('{date}', freePromoEndDateIso(FREE_PROMO.endsAt));
 const bannerSmall = '/images/home/explore-v1/moon-book.webp';

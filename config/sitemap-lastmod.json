@@ -3,8 +3,8 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "bb6c28db6dda239e",
-      "lastmod": "2026-12-27"
+      "signature": "3b540e15ef7b6a46",
+      "lastmod": "2026-12-28"
     },
     "/about/": {
       "signature": "058a6fbb85992f06",
@@ -615,8 +615,8 @@
       "lastmod": "2026-12-26"
     },
     "/fortune-tea-house/": {
-      "signature": "350b2fe9c34de569",
-      "lastmod": "2026-12-27"
+      "signature": "68df67e45d6f213e",
+      "lastmod": "2026-12-28"
     },
     "/fortune/": {
       "signature": "741d9d89e2d40a47",
@@ -1687,16 +1687,16 @@
       "lastmod": "2026-12-03"
     },
     "/karma-destiny-ai/": {
-      "signature": "7e37ba57148e3e85",
-      "lastmod": "2026-12-26"
+      "signature": "d74fa28b63cd151b",
+      "lastmod": "2026-12-28"
     },
     "/life-book-ai/": {
-      "signature": "633deae022d975df",
-      "lastmod": "2026-12-27"
+      "signature": "76c499738a004020",
+      "lastmod": "2026-12-28"
     },
     "/love-secret-ai/": {
-      "signature": "94c8db001b2fbfd7",
-      "lastmod": "2026-12-27"
+      "signature": "a706d265466c1eef",
+      "lastmod": "2026-12-28"
     },
     "/love/": {
       "signature": "e5cb27e4196292c2",
@@ -1707,8 +1707,8 @@
       "lastmod": "2026-12-27"
     },
     "/master-love-codex/": {
-      "signature": "fdc365043b984a3c",
-      "lastmod": "2026-12-27"
+      "signature": "b4b5cfa82dc80456",
+      "lastmod": "2026-12-28"
     },
     "/mayan-calendar/guide/": {
       "signature": "3ca2f0405ea21251",
@@ -1835,16 +1835,16 @@
       "lastmod": "2026-12-17"
     },
     "/naming-ai/": {
-      "signature": "81bdd535a74d3fbd",
-      "lastmod": "2026-12-27"
+      "signature": "96776ec3050d13a1",
+      "lastmod": "2026-12-28"
     },
     "/neo-operation-room/": {
-      "signature": "f3bd15c91b3c12a6",
-      "lastmod": "2026-12-27"
+      "signature": "240ace28b626e170",
+      "lastmod": "2026-12-28"
     },
     "/new-year-ai-consultation/": {
-      "signature": "674c4a41e6596e2e",
-      "lastmod": "2026-12-27"
+      "signature": "05a3e3cfbe468bbf",
+      "lastmod": "2026-12-28"
     },
     "/oracle/geomancy/": {
       "signature": "e920f22b73a510df",
@@ -2603,8 +2603,8 @@
       "lastmod": "2026-12-28"
     },
     "/vedic-ai/": {
-      "signature": "7cb7660eb9e48eea",
-      "lastmod": "2026-12-26"
+      "signature": "abb4222085ab94d4",
+      "lastmod": "2026-12-28"
     },
     "/vedic/": {
       "signature": "5e1b1bf4413b5bb1",
@@ -3619,8 +3619,8 @@
       "lastmod": "2026-12-03"
     },
     "/ziwei-ai/": {
-      "signature": "ef240dd31a9d7f98",
-      "lastmod": "2026-12-26"
+      "signature": "0596a8c9510e66e8",
+      "lastmod": "2026-12-28"
     },
     "/ziwei/": {
       "signature": "48f8faeb1f084161",

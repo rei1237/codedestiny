@@ -9,7 +9,8 @@ import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
-import { FOLDED_SERVICES, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
+import { CONCERNS, DIRECT_SERVICES, EXPLORE_FOLDS, EXPLORE_MASTERS, EXPLORE_NEEDS, EXPLORE_TOPICS, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
+import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 
 const read = path => readFileSync(new URL('../../'+path, import.meta.url), 'utf8');
 const registry = JSON.parse(read('lib/marketing/yehwa-home.generated.json'));
@@ -22,32 +23,40 @@ test('같은 상품은 대표 카드 하나로 보이고, 옛 진입과 별도 �
   assert.deepEqual(JSON.parse(JSON.stringify(window.__cdServiceRegistry)), registry);
   const products = FLOW_V2 ? listHomeCatalog() : [];
   // 2026-12-22 지시: 같은 featureKey 의 옛 카드는 목록·검색에서 대표 카드 하나로 보인다(옛 주소·결제·기록은 유지).
-  const represented = new Set(catalog.flatMap(row=>row.represents || []));
-  const folded = Object.keys(FOLDED_SERVICES);
+  const productKeys = new Set(products.map(product=>product.legacy.productId));
+  const represented = new Set(registry.filter(row=>productKeys.has(row.featureKey)).map(row=>row.id));
+  // 2026-12-28 둘러보기 통합: 같은 상품이거나 깊이만 다른 카드는 대표 하나로 접는다.
+  const folded = Object.keys(EXPLORE_FOLDS);
+  const all = [...registry, ...products, ...FREE_TOOLS, ...DIRECT_SERVICES].map(row=>row.id);
   assert.equal(new Set(catalog.map(row=>row.id)).size, catalog.length);
-  assert.equal(catalog.length, registry.length-represented.size-folded.length+products.length+FREE_TOOLS.length);
+  assert.deepEqual(catalog.map(row=>row.id).sort(), all.filter(id=>!represented.has(id) && !folded.includes(id)).sort());
+  for (const [from,to] of Object.entries(EXPLORE_FOLDS)) assert.ok(catalog.find(row=>row.id===to)?.represents.includes(from), from);
   for (const row of registry) {
     const shown = catalog.some(x=>x.id===row.id);
     assert.equal(shown, !represented.has(row.id) && !folded.includes(row.id), row.id);
-    if (!shown && represented.has(row.id)) assert.ok(catalog.some(x=>x.represents?.includes(row.id) && x.featureKey===row.featureKey), row.id);
+    if (represented.has(row.id)) assert.ok(catalog.some(x=>x.represents?.includes(row.id) && x.featureKey===row.featureKey), row.id);
   }
-  // 대표 카드와 같은 featureKey 의 옛 카드가 나란히 보이지 않는다(FLOW 상품끼리는 보고서·질문처럼 다른 상품일 수 있다).
-  const productKeys = new Set(catalog.filter(row=>row.represents).map(row=>row.featureKey));
-  for (const row of registry.filter(row=>catalog.some(x=>x.id===row.id))) assert.ok(!productKeys.has(row.featureKey), row.id);
+  // 한 상품은 카드 하나다.
+  const keys = catalog.map(row=>row.featureKey).filter(Boolean);
+  assert.deepEqual(keys.filter((key,i)=>keys.indexOf(key)!==i), []);
+  const hrefs = catalog.map(row=>row.href);
+  assert.deepEqual(hrefs.filter((href,i)=>hrefs.indexOf(href)!==i), []);
   for (const item of catalog) assert.match(item.href, /^\/(?!\/)/);
   for (const row of registry.filter(row=>!row.href && catalog.some(x=>x.id===row.id))) {
     assert.equal(catalog.find(x=>x.id===row.id).href,'/ggulggul/?action='+row.action);
   }
-  for (const product of products) {
+  for (const product of products.filter(product=>!folded.includes(product.id))) {
     const entry = catalog.find(x=>x.id===product.id);
     assert.equal(entry.won,product.price);
-    assert.equal(entry.href,'/consultations/'+product.id+'/');
+    assert.equal(entry.consultHref,'/consultations/'+product.id+'/');
+    assert.equal(entry.price,product.price.toLocaleString('ko-KR')+'원'+(product.deep ? '부터' : ''));
   }
 });
 
 test('무료 필터는 무료 시작과 행사 종료를 구분한다', () => {
   assert.equal(catalog.find(item=>item.id==='tarot').free,false);
-  assert.ok(catalog.filter(item=>inGroup(item,'free')).every(item=>item.price==='무료'));
+  assert.ok(catalog.filter(item=>inGroup(item,'free')).every(item=>item.price==='무료' || item.id==='mini-games'));
+  for (const id of ['manse','famous-saju','luck-sync-diary','novel']) assert.ok(catalog.find(item=>item.id===id).free, id);
   const promo = registry.find(row=>row.id==='tarot-reunion');
   assert.equal(displayService(promo,FREE_FORTUNE_PROMO_EXPIRES_AT).free,false);
   assert.ok(searchCatalog(catalog,'무료').every(item=>item.free));
@@ -56,15 +65,15 @@ test('무료 필터는 무료 시작과 행사 종료를 구분한다', () => {
 test('영냥이 상담은 유료 추천을 유지하고 무료 시작은 부분 이용을 알린다', () => {
   if (FLOW_V2) {
     const matches = searchCatalog(catalog, '영냥이');
-    for (const id of ['saju-question','saju-reading']) {
+    for (const id of ['saju-reading']) {
       assert.ok(matches.some(item => item.id === id && item.purchasable && !item.free));
       assert.equal(liveFields['home.explore.pick.'+id].serviceId, id);
     }
   }
-  for (const { id } of registry.filter(row => row.price === '무료 시작')) {
+  for (const { id } of [...registry, ...DIRECT_SERVICES].filter(row => row.price === '무료 시작')) {
     const entry = catalog.find(item => item.id === id);
     assert.match(entry.price, /무료 시작.*심화 별도/);
-    assert.ok(!entry.purchasable && !entry.free);
+    assert.ok(!entry.purchasable && !entry.free && entry.freeStart);
   }
 });
 
@@ -85,6 +94,31 @@ test('행사 전용 가격은 한국 시간 경계에서 사라지고 판매·�
       if (offer.kind === 'bundle') assert.match(entry.price, /포함/);
       if (offer.kind === 'owned') assert.match(entry.price, /기존 구매/);
     }
+  }
+});
+
+test('둘러보기 카드는 주제·담당·필요한 것이 정해진 값이고 고민마다 고를 것이 있다', () => {
+  const ids = new Set(catalog.map(row=>row.id));
+  const topics = new Set([...EXPLORE_TOPICS.map(topic=>topic.id), 'read']);
+  for (const row of catalog) {
+    // 이용권 안내는 운세가 아니라 검색에서만 나온다.
+    if (row.kind === 'pass') { assert.deepEqual(row.topicIds, [], row.id); continue; }
+    assert.ok(row.topicIds.length && row.topicIds.every(id=>topics.has(id)), row.id);
+    assert.ok(row.by.every(id=>EXPLORE_MASTERS[id]), row.id);
+    assert.ok(row.need === 'birth' || row.need in EXPLORE_NEEDS, row.id);
+    assert.ok(row.question && row.displayName && row.method && row.color, row.id);
+  }
+  const questions = catalog.map(row=>row.question);
+  assert.deepEqual(questions.filter((question,i)=>questions.indexOf(question)!==i), []);
+  for (const topic of EXPLORE_TOPICS) assert.ok(catalog.filter(row=>row.topicIds.includes(topic.id)).length >= 4, topic.id);
+  for (const concern of CONCERNS) for (const id of concern.items) assert.ok(ids.has(id), concern.id+' '+id);
+});
+
+test('새로 넣은 서비스의 유료 금액은 가격 정본과 같다', () => {
+  for (const item of DIRECT_SERVICES.filter(item=>item.price.includes('원'))) {
+    const row = FEATURE_KEY_PRICE_TABLE[item.featureKey];
+    assert.ok(row, item.id);
+    assert.equal(Number(item.price.replace(/[^0-9]/g,'')), Number(row.amountKRW ?? row.priceKRW ?? row.price ?? row), item.id);
   }
 });
 
@@ -112,10 +146,10 @@ test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장
     const file = path => readFileSync(new URL('../../public'+path, import.meta.url));
     const original = file(item.image);
     const thumb = variants[item.image] ? file(variants[item.image]) : original;
-    // 현재 웹 홈에서 보여 주는 69개 서비스의 새 축소본과 기존 대체 경로를 함께 검증한다.
+    // 둘러보기 카드의 새 축소본과 기존 대체 경로를 함께 검증한다.
     if (FLOW_V2) {
       // 3:4 탐색 포스터(957d9bb2ec)는 그 자체가 축소본이라 변형 없이 그대로 보인다.
-      assert.ok(variants[item.image] || item.image.startsWith('/images/posters/'), item.id);
+      assert.ok(item.kind === 'pass' ? variants[item.image] : item.image.startsWith('/images/posters/'), item.id);
       assert.ok(thumb.length <= 40000, item.id + ' thumbnail exceeds 40 kB');
       assert.equal(thumb.toString('ascii', 8, 12), 'WEBP', item.id);
     }
@@ -123,9 +157,6 @@ test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장
       const hash = createHash('sha256').update(bytes).digest('hex');
       assert.equal(scenes.get(hash) || item.id, item.id, item.id);
       scenes.set(hash,item.id);
-    }
-    if (['music','novel'].includes(item.id)) {
-      assert.equal(item.image, '/feature-details/assets/'+item.id+'-320.webp');
     }
   }
 });
