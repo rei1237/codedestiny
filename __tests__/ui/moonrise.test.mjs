@@ -28,7 +28,7 @@ test("웹 홈의 정적 제목·링크를 보존하고 사용자가 눌러야 �
   assert.match(read("app/page.js"), /!IS_APP_BUILD && <HomeLandingSections/);
   const landing = read("app/components/HomeLandingSections.tsx");
   // 두 상담 카드에서 바로 입장한다. 영상과 기록, 질문 진열대도 같은 화면에 유지한다.
-  assert.match(landing, /id="home-cards"[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw[\s\S]*<MoonriseEntry[\s\S]*trustRecordCopy.href[\s\S]*<QuestionShelfMount/);
+  assert.match(landing, /id="home-cards"[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw[\s\S]*id="home-picks"[\s\S]*\{recommendations\}[\s\S]*<QuestionShelfMount[\s\S]*<MoonriseEntry[\s\S]*trustRecordCopy.href/);
   assert.doesNotMatch(landing + entry, /<video|\.mp4|rel="preload"|from "\.\/MoonrisePlayer"/);
   assert.match(entry, /if \(!loading\) return;[\s\S]*import\("\.\/MoonrisePlayer"\)/);
   assert.match(player, /if \(!dialog\.current\?\.open \|\| !started \|\| failed\) return;[\s\S]*player\.src = movie/);

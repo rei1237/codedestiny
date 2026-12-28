@@ -1,6 +1,6 @@
 'use client';
 import {Fragment,useEffect,useId,useRef,useState} from 'react';
-import {ArrowRight,Check,ChevronDown,Fish,Moon,PawPrint,PenLine,Search,X} from 'lucide-react';
+import {ArrowRight,Briefcase,Check,ChevronDown,Fish,Heart,MessageCircleHeart,Moon,PawPrint,PenLine,Search,Wallet,X} from 'lucide-react';
 import {trackEvent} from '@/lib/analytics';
 import {getQuestionGuide,homeRecommendedQuestions,concernGroups,filterConcerns,anythingConsultationHref,questionScopeEntry,questionCheckoutHref,questionGuideHref,QUESTION_VERSION,freeQuestionMap,type QuestionGuide} from '@/lib/fortune/question-journey';
 import {FOLLOWUP_LIMITS} from '@/worker/yeongnyangi/fortune/ask/question-policy';
@@ -9,6 +9,11 @@ import {domainEntries,type DomainId} from '@/app/yeongnyangi/_home/domain-regist
 import styles from './QuestionJourney.module.css';
 import QuestionSpecialConsultations from './QuestionSpecialConsultations';
 import {useImageAlt} from '@/lib/i18n/useImageAlt';
+
+const recommendationIcons:Record<string,typeof Heart>={
+ money:Wallet,'marriage-compatibility':Heart,career:Briefcase,reconnect:MessageCircleHeart,
+};
+const recommendedIds=new Set(homeRecommendedQuestions.map(q=>q.id));
 
 function record(event:string,source:string,q?:QuestionGuide,domain?:DomainId){trackEvent(event,{surface:source,topic_id:q?.topic||'general',question_id:q?.id||'all',item_id:q?questionScopeEntry(q,domain).product.cdFeatureKey:undefined,content_type:'editorial',content_version:QUESTION_VERSION});}
 function Exposure({event,source,q,domain}:{event:string;source:string;q?:QuestionGuide;domain?:DomainId}){
@@ -35,9 +40,7 @@ export function QuestionOffer({q,source,domain}:{q:QuestionGuide;source:string;d
 }
 export default function QuestionJourney({source='home'}:{source?:string}){
  const imgAlt=useImageAlt();
- const [selection,setSelection]=useState<{question:QuestionGuide;recommended:boolean}>();
- const selected=selection?.question;
- const selectedInRecommendations=selection?.recommended;
+ const [selected,setSelected]=useState<QuestionGuide>();
  const [domain,setDomain]=useState<DomainId>();
  const domainGroup=useId();
  const concernGroupLabel=useId();
@@ -49,8 +52,17 @@ export default function QuestionJourney({source='home'}:{source?:string}){
  const [question,setQuestion]=useState(''),[entryError,setEntryError]=useState('');
  const [search,setSearch]=useState(''),[group,setGroup]=useState('전체'),[limit,setLimit]=useState(12);
  const matches=filterConcerns(search,group);
- const visibleMatches=matches.slice(0,limit);
- const selectedVisible=selected && (selectedInRecommendations || visibleMatches.some(q=>q.id===selected.id));
+ const filtering=!!search.trim() || group!=='전체';
+ // 검색 중에는 일치한 질문을 모두 결과에 넣고, 그 밖의 추천만 아래에서 보여 준다.
+ const recommended=filtering?homeRecommendedQuestions.filter(q=>!matches.some(row=>row.id===q.id)):homeRecommendedQuestions;
+ const results=filtering?matches:matches.filter(q=>!recommendedIds.has(q.id));
+ // 직접 링크로 온 질문은 추천 여부를 바꾸지 않고 첫 페이지에 올린다.
+ if(!filtering && linkedQuestion && !recommendedIds.has(linkedQuestion.id)){
+  const index=results.findIndex(q=>q.id===linkedQuestion.id);
+  if(index>0) results.unshift(...results.splice(index,1));
+ }
+ const visibleMatches=results.slice(0,limit);
+ const selectedVisible=selected && [...recommended,...visibleMatches].some(q=>q.id===selected.id);
  function switchToWriting(){
   writeButton.current?.focus();
   setWriting(true);
@@ -69,16 +81,16 @@ export default function QuestionJourney({source='home'}:{source?:string}){
  useEffect(()=>{
   const q=getQuestionGuide(new URLSearchParams(window.location.search).get('question'));
   if (!q) return;
-  setSelection({question:q,recommended:true});
+  setSelected(q);
   setLinkedQuestion(q);
   record('question_select',source,q);
  },[source]);
  useEffect(()=>{
-  if(!selection) return;
+  if(!selected) return;
   const reading=document.getElementById('question-reading');
   reading?.focus({preventScroll:true});
   reading?.scrollIntoView?.({block:'start'});
- },[selection]);
+ },[selected]);
  useEffect(()=>{
   // 해시 링크로 들어오면 대상이 속한 모드가 열린 뒤 입력란에 초점을 준다.
   let frame:number|undefined;
@@ -100,27 +112,31 @@ export default function QuestionJourney({source='home'}:{source?:string}){
    window.removeEventListener('hashchange',revealInput);
   };
  },[]);
- const recommended=[...homeRecommendedQuestions];
- if(linkedQuestion && !recommended.some(row=>row.id===linkedQuestion.id)) recommended.unshift(linkedQuestion);
- function choose(q:QuestionGuide,recommended:boolean){
+ function choose(q:QuestionGuide){
   // 같은 질문을 다시 눌러도 기존 안내로 초점을 돌린다.
-  setSelection({question:q,recommended});
+  setSelected({...q});
   record('question_select',source,q,domain);
  }
- const buttons=(rows:QuestionGuide[],illustrated=false)=>rows.map((q,index)=>{
-  const expanded=selected?.id===q.id && selectedInRecommendations===illustrated;
+ const reading=selected && <div id="question-reading" tabIndex={-1} className={styles.inlineReading} aria-live="polite"><QuestionOffer q={selected} source={source} domain={domain}/></div>;
+ const buttons=(rows:QuestionGuide[],illustrated=false)=>rows.map(q=>{
+  const expanded=selected?.id===q.id;
+  const Icon=recommendationIcons[q.id]??PawPrint;
   return <Fragment key={q.id}>
-   <button type="button" aria-pressed={expanded} aria-controls={expanded?'question-reading':undefined} onClick={()=>choose(q,illustrated)}>
-    {illustrated&&(index%2===0?<PawPrint className={styles.concernIcon} size={24} strokeWidth={1.5} aria-hidden="true"/>:<Fish className={styles.concernIcon} size={24} strokeWidth={1.5} aria-hidden="true"/>)}
-    <span className={styles.questionText}><small>{q.group}</small><span>{q.question}</span></span>
+   <button type="button" aria-pressed={expanded} aria-controls={expanded?'question-reading':undefined} onClick={()=>choose(q)}>
+    <span className={styles.questionText}><small>{illustrated&&<Icon className={styles.concernIcon} size={18} strokeWidth={1.7} aria-hidden="true"/>}{q.group}</small><span>{q.question}</span></span>
     {expanded?<Check size={18} aria-hidden="true"/>:<ArrowRight size={18} aria-hidden="true"/>}
    </button>
-   {expanded&&<div id="question-reading" tabIndex={-1} className={styles.inlineReading} aria-live="polite"><QuestionOffer q={q} source={source} domain={domain}/></div>}
+   {expanded&&!illustrated&&reading}
   </Fragment>;
  });
+ const suggestions=recommended.length>0&&<>
+  <div className={styles.choiceHeading}><h3 suppressHydrationWarning data-cd-copy="yn.question.popular">추천 질문</h3><span suppressHydrationWarning data-cd-copy="yn.question.how">질문을 눌러 상담 범위와 가격을 확인하세요</span></div>
+  <div className={styles.choices}>{buttons(recommended,true)}</div>
+  {recommended.some(q=>q.id===selected?.id)&&reading}
+ </>;
  return <section id="questions" className={`${styles.journey} ${styles.entry}`} aria-label="고민으로 시작하기">
   <div className={styles.intro}>
-   <div><h2 suppressHydrationWarning data-cd-copy="yn.question.title">내 고민부터 골라요</h2><p>질문을 고르면 상담 범위와 가격을 먼저 보여 드려요.</p></div>
+   <div><h2 suppressHydrationWarning data-cd-copy="yn.question.title">내 고민부터 골라요</h2><p>딱 맞는 질문이 없다면 직접 적어 주세요.</p></div>
    <img className={styles.mascot} src="/assets/yeongnyangi/original/hero-480.webp" srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w" sizes="(max-width: 560px) 64px, 88px" width="800" height="800" alt={imgAlt('yeongnyangiWaitingMoonHat','달빛 모자를 쓰고 상담을 기다리는 흰 고양이 영냥이')} loading="lazy" decoding="async"/>
   </div>
   <Exposure event="question_topics_view" source={source}/>
@@ -146,9 +162,12 @@ export default function QuestionJourney({source='home'}:{source?:string}){
    </details>
    {domain&&<button type="button" className={styles.writeLink} onClick={switchToWriting}>{domainEntries.find(item=>item.domain===domain)?.label} 선택 중 · 운세 바꾸기</button>}
    {selectedVisible&&<a className={styles.selection} href="#question-reading" suppressHydrationWarning data-cd-copy="yn.question.columns">선택한 고민의 상담 구성 확인하기</a>}
-   {matches.length?<div className={styles.results}>{buttons(visibleMatches)}</div>:<p suppressHydrationWarning data-cd-copy="yn.question.empty">같은 표현의 고민이 아직 없어요. 검색어를 줄이거나 아래에서 직접 질문해 주세요.</p>}
-   {matches.length>limit&&<button className={styles.more} type="button" onClick={()=>setLimit(limit+12)}>고민 12개 더 보기 ({Math.min(limit,matches.length)}/{matches.length})</button>}
+   {!filtering&&suggestions}
+   {!filtering&&<h3 className={styles.otherQuestions}>다른 고민 둘러보기</h3>}
+   {results.length?<div className={styles.results}>{buttons(visibleMatches)}</div>:<p suppressHydrationWarning data-cd-copy="yn.question.empty">같은 표현의 고민이 아직 없어요. 검색어를 줄이거나 아래에서 직접 질문해 주세요.</p>}
+   {results.length>limit&&<button className={styles.more} type="button" onClick={()=>setLimit(limit+12)}>고민 {Math.min(12,results.length-limit)}개 더 보기 ({visibleMatches.length}/{results.length})</button>}
    <button type="button" className={styles.writeLink} onClick={switchToWriting}><PenLine size={16} aria-hidden="true"/>내 고민 직접 쓰기</button>
+   {filtering&&suggestions}
    <nav className={styles.explore} aria-label="다른 상담 탐색">
     <a href={anythingConsultationHref} suppressHydrationWarning data-cd-copy="yn.question.ask">영냥이에게 무엇이든 상담하기</a>
     <a href="/yeongnyangi/fortune/?flow=legacy" suppressHydrationWarning data-cd-copy="yn.question.all">전체 운세 고르기</a>
@@ -185,8 +204,6 @@ export default function QuestionJourney({source='home'}:{source?:string}){
    {entryError&&<p className={styles.entryError} role="alert">{entryError}</p>}
   </form>
   <QuestionSpecialConsultations/>
-  <div className={styles.choiceHeading}><h3 suppressHydrationWarning data-cd-copy="yn.question.popular">많이 찾는 고민</h3><span suppressHydrationWarning data-cd-copy="yn.question.how">질문을 고르면 상담 내용을 볼 수 있어요</span></div>
-  <div className={styles.choices}>{buttons(recommended,true)}</div>
  </section>;
 }
 export function FreeQuestionNext({category,source}:{category:string;source:string}){

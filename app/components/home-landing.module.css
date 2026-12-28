@@ -86,7 +86,6 @@
   pointer-events: none;
   background: linear-gradient(rgb(6 33 90 / 0), #06215a);
 }
-.shortcuts { display: grid; justify-items: center; gap: 18px; padding-top: 22px; }
 .heroGrid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 16px; }
 .intro {
   display: grid;
@@ -165,21 +164,6 @@
   color: #e1e7f5;
   text-wrap: balance;
 }
-/* 질문 진열대: 밤하늘 위라 제목·링은 달빛, 카드는 진주색 면(styles/question-shelf.css 의 --qs-* 를 섹션에서 덮는다). */
-.shelf { width: 100%; max-width: 980px; margin-block: 8px 12px; }
-/* 좁은 화면에서는 본문 여백보다 넓게 써 카드 글자가 한 단어씩 꺾이지 않게 한다(남색 패널 안쪽 8px). */
-@media (max-width: 759px) { .shelf { width: calc(100vw - 48px); margin-inline: calc(50% - 50vw + 24px); } }
-.landing .shelf > section {
-  --qs-title: #ffebc2;
-  --qs-ring: #ffebc2;
-  --qs-ink: var(--hl-ink);
-  --qs-muted: var(--hl-muted);
-  --qs-price: var(--hl-rose);
-  --qs-card: var(--hl-pearl);
-  --qs-line: var(--hl-rule);
-  --qs-line-strong: var(--hl-gold);
-}
-.shelf h2 { text-align: center; text-shadow: 0 2px 5px #041c49; }
 /* 관문 맨 위 기록 한 줄(2026-12-22 "명리학자 박병하의 기록 부각"): 밤하늘 위 금빛 글씨, 금빛 선은 이 한 줄만. */
 .evidence { width: min(100%, 680px); text-align: center; color: #f5d192; padding-block: 10px 16px; border-bottom: 1px solid #e7c88c40; }
 .landing .evidence .record { max-width: none; font-size: .875rem; font-weight: 600; line-height: 1.6; }
@@ -207,30 +191,6 @@
 }
 .meet > summary:focus-visible { outline-offset:-3px; }
 .landing .disclaimer { max-width: 34em; text-align: center; font-size: .875rem; line-height: 1.65; color: var(--hl-muted); text-wrap: balance; }
-.concerns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 780px);
-  padding-block: 10px;
-  border-block: 1px solid var(--hl-rule);
-}
-.landing .concerns a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 5px;
-  min-height: 64px;
-  border-radius: 12px;
-  font-size: .875rem;
-  line-height: 1.4;
-  font-weight: 650;
-  text-decoration: none;
-  color: var(--hl-ink);
-}
-.concerns svg { color: var(--hl-rose); }
-.landing .concerns a:is(:hover, :focus-visible, :active) { background: #fcebef; }
-@media (min-width: 660px) { .concerns { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .garden {
     --garden-scene: image-set(url("/images/home/illustrated/moon-garden-mobile-v1.avif") type("image/avif"), url("/images/home/illustrated/moon-garden-mobile-v1.webp") type("image/webp"));

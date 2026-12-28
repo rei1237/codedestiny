@@ -11,6 +11,8 @@ import { tierNames } from "@/app/yeongnyangi/_lib/concern-pages";
 import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
+import shelfStyles from "./home-question-shelf.module.css";
+import shop from "./home-recommendations.module.css";
 import MoonriseEntry from "./MoonriseEntry";
 import QuestionShelfMount from "./QuestionShelfMount";
 import { renderQuestionShelf, shelfText } from "@/lib/catalog/render-question-shelf.mjs";
@@ -126,7 +128,11 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
 // 질문 진열대(대표 네 장). `/ggulggul/` 과 같은 데이터·마크업이고, 전체와 고민 버튼은 그쪽에만 둔다.
 const QUESTION_SHELF = { __html: renderQuestionShelf({ surface: "home", text: shelfText(koConcept, koCatalog) }) };
 
-export default function HomeLandingSections({ drawCards, children }: { drawCards: MoonDrawCard[]; children?: React.ReactNode }) {
+export default function HomeLandingSections({ drawCards, recommendations, children }: {
+  drawCards: MoonDrawCard[];
+  recommendations?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
@@ -142,8 +148,19 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
             <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
             <MoonCardDraw cards={drawCards} />
           </div>
+          <div className={shop.showcase} id="home-picks" tabIndex={-1}>
+            <nav className={shop.concerns} aria-label="고민별 운세 바로가기">
+              {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+                {label}
+              </a>)}
+            </nav>
+            {recommendations}
+          </div>
+          <div className={shelfStyles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
+          <QuestionShelfMount />
           <div className={styles.intro}>
-            {/* 두 상담 카드 다음에 오늘의 운세와 소개 영상을 함께 둔다. */}
+            {/* 진열대 아래에 오늘의 운세와 소개 영상을 함께 둔다. */}
             <figure className={styles.poster} data-hero-poster="">
               <picture>
                 <source type="image/avif" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.avif 480w, /images/home/illustrated/root-duo-dusk-mobile-800.avif 800w" sizes="calc(100vw - 32px)" />
@@ -170,8 +187,6 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
             </Link>
             <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
           </div>
-          <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
-          <QuestionShelfMount />
         </div>
       </div>
       {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
@@ -234,14 +249,6 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
 
     <details className={styles.meet}>
       <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
-      <div className={`${styles.wrap} ${styles.shortcuts}`}>
-        <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
-          {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-            {label}
-          </a>)}
-        </nav>
-      </div>
     {/* 2. 두 세계 한눈에(2026-12-14): 왼쪽 연이의 꽃정원(넓게) · 오른쪽 영냥이의 점술방(깊게). 역할·체계·등급은 정본에서 읽는다. */}
     <div className={styles.worlds} data-cd-cross-sell="/">
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">

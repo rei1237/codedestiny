@@ -393,7 +393,7 @@
 .webNight .backToCards { margin-top: 24px; }
 .webNight .backToCards a, .webNight .entryTrust a { color: var(--hm-gold-ink); }
 .webNight .entryTrust { color: var(--hm-mist); margin-bottom: 8px; }
-.webNight :global(.cd-pop5), .webNight .widgetEntry {
+.webNight .widgetEntry {
   width: var(--hm-reading-width);
   max-width: none;
   margin: 0 auto;
@@ -401,15 +401,7 @@
   border-radius: 20px;
   background: var(--hm-sky);
 }
-.webNight :global(.cd-pop5) {
-  --pop5-paper: var(--hm-night);
-  --cd-accent-soft: #29518b;
-  --cd-yehwa-line: #d9c397;
-  --cd-yehwa-line-deep: var(--hm-gold-ink);
-  padding: 22px clamp(12px, 4vw, 28px) 16px;
-}
-.webNight :global(.cd-pop5)::before { display: none; }
-.webNight :global(.cd-pop5__title), .webNight .widgetEntry strong { color: var(--hm-gold-ink); }
+.webNight .widgetEntry strong { color: var(--hm-gold-ink); }
 .webNight .widgetEntry { padding: 14px clamp(14px, 4vw, 28px); font-size: 1rem; }
 .webNight .widgetEntry:hover { border-color: var(--hm-gold-ink); }
 

@@ -82,6 +82,10 @@ test('search, empty state, categories, pagination and selected consultation work
  const click=async el=>act(async()=>el.dispatchEvent(new window.MouseEvent('click',{bubbles:true})));
  assert.equal(document.querySelectorAll('.results button').length,12);
  const visible=[...document.querySelectorAll('.choices button')];
+ const questions=()=>[...document.querySelectorAll('.choices .questionText > span,.results .questionText > span')].map(el=>el.textContent);
+ assert.equal(document.querySelector('.choiceHeading h3').textContent,'추천 질문');
+ assert.equal(document.querySelector('#question-finder .choices, #question-finder .results'),document.querySelector('.choices'));
+ assert.equal(new Set(questions()).size,16);
  assert.deepEqual(visible.map(button=>button.querySelector('.questionText > span').textContent),m.homeRecommendedQuestions.map(q=>q.question));
  await click(visible[1]);
  assert.equal(document.querySelector('#question-reading h3').textContent,'그 사람과 나는 결혼할 궁합일까?');
@@ -91,14 +95,46 @@ test('search, empty state, categories, pagination and selected consultation work
  const pairHref=new URL(document.querySelector('#question-reading a').href);
  assert.deepEqual(Object.fromEntries(pairHref.searchParams),{flow:'question',domain:'saju',questionId:'marriage-compatibility'});
  await click(document.querySelector('.more'));assert.equal(document.querySelectorAll('.results button').length,24);
+ while(document.querySelector('.more')) await click(document.querySelector('.more'));
+ assert.equal(questions().length,m.concernGuides.length);
+ assert.deepEqual(new Set(questions()),new Set(m.concernGuides.map(q=>q.question)));
  const search=document.querySelector('#concern-search');
  async function type(value){await act(async()=>{Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(search,value);search.dispatchEvent(new window.Event('input',{bubbles:true}));});}
  await type('없는검색어xyz');assert.equal(document.querySelectorAll('.results button').length,0);assert.match(document.body.textContent,/검색어를 줄이거나/);
  await type('이직');assert.ok(document.querySelectorAll('.results button').length>0);
+ assert.equal(document.querySelector('#question-finder .choices, #question-finder .results'),document.querySelector('.results'));
+ assert.equal(new Set(questions()).size,questions().length);
+ const career=m.getQuestionGuide('career');
+ const matchingButton=[...document.querySelectorAll('.results button')].find(b=>b.textContent.includes(career.question));
+ await click(matchingButton);
+ assert.equal(document.querySelector('.results #question-reading h3').textContent,career.question);
+ await type('');
+ assert.equal(document.querySelectorAll('#question-reading').length,1);
+ assert.equal(document.querySelector('.choices button[aria-pressed=true] .questionText > span').textContent,career.question);
+ assert.equal(document.querySelector('#question-reading h3').textContent,career.question);
  await type('');const chip=[...document.querySelectorAll('.groups button')].find(button=>button.textContent.startsWith('일상·균형'));assert.equal(chip.getAttribute('aria-pressed'),'false');await click(chip);assert.equal(chip.getAttribute('aria-pressed'),'true');assert.equal(document.querySelectorAll('.groups button').length,m.concernGroups.length+1);assert.equal(document.querySelectorAll('.results button').length,9);
  await click(document.querySelector('.results button'));assert.equal(document.querySelectorAll('.results button[aria-pressed=true]').length,1);assert.match(document.querySelector('#question-reading').textContent,/하루가 바쁜데/);assert.match(document.querySelector('#question-reading a').href,/questionId=daily-01/);
  assert.ok(!JSON.stringify(globalThis.__events).includes('없는검색어xyz'));assert.ok(!JSON.stringify(globalThis.__events).includes('하루가 바쁜데'));
  await act(async()=>root.unmount());dom.window.close();
+});
+
+test('a question deep link focuses one offer without replacing the four editorial recommendations',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/yeongnyangi/?question=daily-01'});
+ globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__events=[];
+ const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
+ const root=createRoot(document.getElementById('root'));
+ try{
+  await act(async()=>root.render(React.createElement(m.QuestionJourney)));
+  const target=m.getQuestionGuide('daily-01');
+  assert.equal(document.querySelector('.results .questionText > span').textContent,target.question);
+  assert.equal(document.querySelectorAll('#question-reading').length,1);
+  assert.equal(document.activeElement,document.getElementById('question-reading'));
+  assert.match(document.querySelector('#question-reading a').href,/questionId=daily-01/);
+  assert.deepEqual([...document.querySelectorAll('.choices .questionText > span')].map(el=>el.textContent),m.homeRecommendedQuestions.map(q=>q.question));
+ }finally{
+  await act(async()=>root.unmount());
+  dom.window.close();
+ }
 });
 
 test('switching question modes keeps the search, draft and reading system while filtering never leaves a broken offer link',async()=>{

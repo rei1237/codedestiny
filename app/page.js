@@ -116,7 +116,8 @@ export default function HomePage() {
 
       <main className={styles.stage}>
         <ExploreHome gate={!IS_APP_BUILD}>
-        {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS}>
+        {!IS_APP_BUILD && <HomeLandingSections drawCards={DRAW_CARDS}
+          recommendations={POPULAR_TOP5_ENABLED && POPULAR_TOP5_HOME_BODY_ENABLED && <PopularTop5 />}>
           <p className={styles.backToCards}><a href="#home-cards"><span aria-hidden="true">↑</span> <span suppressHydrationWarning data-cd-copy="home.draw.backToCards">{homeDrawText("home.draw.backToCards")}</span></a></p>
         </HomeLandingSections>}
         {IS_APP_BUILD && <div id="home-cards" className={styles.nativeSpread}>
@@ -179,8 +180,6 @@ export default function HomePage() {
         {!IS_APP_BUILD && <p className={styles.entryTrust}><Link href="/about/#author" prefetch={false}>{founder.byline}</Link> · 풀이 글은 AI가 내 사주로 써요. 무료 운세부터 시작할 수 있어요.</p>}
         {/* 달빛 연화당: 두 서비스 카드 아래 혼자만의 온라인 절 참배 입구(2026-11-25 사용자 요청). 끄기: app/moonlit-lotus/_lib/config.ts */}
         {!IS_APP_BUILD && <HomeMoonlitEntry />}
-        {/* 실제 인기 순위 TOP5(최근 30일 구매). 첫 화면 카드 아래, 스켈레톤으로 자리 예약·요청은 하이드레이션 뒤(2026-11-24 "두 홈 모두 복귀"). 끄기: js/core/popular-top5.mjs 의 POPULAR_TOP5_HOME_BODY_ENABLED */}
-        {!IS_APP_BUILD && POPULAR_TOP5_ENABLED && POPULAR_TOP5_HOME_BODY_ENABLED && <PopularTop5 />}
         {IS_APP_BUILD && <><HomeMoonlitEntry /><HomeDailyEntry /></>}
         <a className={styles.widgetEntry} href={IS_APP_BUILD ? "/app/home-widget/index.html" : "/app/home-widget/"} data-cd-home-widget-entry><img src="/images/home/illustrated/yeoni-hanbok-240.webp" alt="" width="48" height="64" loading="lazy" /><span><strong><NativeHomeText>홈 화면 꾸미기</NativeHomeText></strong><small><NativeHomeText>연이의 한마디, 꽃말, 오늘의 운세와 부적을 골라 보세요.</NativeHomeText></small></span><span aria-hidden="true">→</span></a>
         </ExploreHome>

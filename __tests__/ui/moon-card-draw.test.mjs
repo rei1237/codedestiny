@@ -93,6 +93,36 @@ test('shuffle draws one card at random, then enters it the same way', t => {
   assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), 'yeongnyangi', 'the night room plays its star-dust arrival only after this dive');
 });
 
+test('the chosen illustration turns over and opens in the viewport, even after scrolling', t => {
+  const f = fixture(t);
+  let animation;
+  f.portalArt.animate = (frames, settings) => {
+    animation = { frames, settings };
+    return { cancel() { animation = null; } };
+  };
+  f.click(f.yn);
+  const { frames, settings } = animation;
+  assert.equal(settings.duration, DRAW_TIMING.spin + DRAW_TIMING.dive);
+  assert.match(frames[0].transform, /translate3d\(0px,0px,0\)/);
+  assert.match(frames[1].transform, /rotateY\(-174deg\)/);
+  const open = frames.at(-2);
+  assert.equal(open.offset, DRAW_TIMING.spin / settings.duration);
+  assert.ok(open.transform.startsWith(`translate3d(${f.win.innerWidth / 2 - 280}px,${f.win.innerHeight / 2 - 420}px,0)`));
+  assert.match(open.transform, /rotateY\(-360deg\)/);
+  f.win.dispatchEvent(new f.win.Event('pageshow'));
+  assert.equal(animation, null);
+  f.advance(1000);
+  assert.deepEqual(f.navigations, []);
+});
+
+test('a failed animation still opens the original link once', t => {
+  const f = fixture(t);
+  f.portalArt.animate = () => { throw new Error('animation unsupported'); };
+  f.click(f.yeoni);
+  f.advance(1000);
+  assert.deepEqual(f.navigations, ['/ggulggul/']);
+});
+
 test('reduced motion skips the spin and dive and moves on at the tap', t => {
   const f = fixture(t, { reduced: true });
   f.click(f.yeoni);

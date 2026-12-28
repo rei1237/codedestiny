@@ -1,8 +1,7 @@
 /* 웹 홈의 두 상담. 푸른 밤 정원 위에 꽃빛과 달빛으로 구분한다.
    움직임은 transform·opacity 만 쓴다. 게이트 밖 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번). 숨쉬기만 data-motion="on" 아래(F, 2026-12-23).
-   변환은 요소마다 하나씩 맡는다: slot=첫 등장, card=선택·물러남·셔플, tilt=기울기·들림, flipper=한 바퀴.
-   「카드 속으로」: spinning(260ms) → diving(340ms, portal 이 화면을 덮음) → 이동. 꽃정원 도착색 #fff8f0, 점술방 도착색 --yn-deep. */
-.draw {
+   셔플은 원래 자리에서, 선택과 확대는 화면에 고정한 한 장으로 이어진다. 시간은 DRAW_TIMING 에서 받는다. */
+.draw, .portal {
   --md-gold: var(--cd-yehwa-line, #c9a45c);
   --md-champagne: var(--cd-yehwa-champagne, #f4d69f);
   --md-silver: #d9def2;
@@ -14,6 +13,8 @@
   --md-ease: cubic-bezier(.22, 1, .36, 1);
   --md-w: clamp(212px, 29vh, 284px);
   --md-radius: clamp(14px, 2vw, 22px);
+}
+.draw {
   text-shadow: none;
   position: relative;
   display: grid;
@@ -166,7 +167,7 @@
 
 /* 앞면(그림)이 위, 뒷면(문양)은 한 바퀴 도는 동안만 스친다. */
 .flipper { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
-.card[data-selected] .flipper { transform: rotateY(360deg); transition: transform 260ms cubic-bezier(.35, .12, .28, 1); }
+.draw[data-draw-state="shuffling"] .flipper { animation: md-deal var(--md-shuffle) ease-in-out; }
 .front, .back { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--md-radius) var(--md-radius) 0 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .front { background: var(--md-plum-deep); }
 .yn .front { background: var(--md-navy); }
@@ -185,8 +186,8 @@
   .yn .card:is([data-hovered], :focus-visible) .front::after { animation: md-star 600ms 220ms ease-in-out; }
 }
 .back { transform: rotateY(180deg); border: 1px solid transparent; }
-.yeoni .back { color: var(--md-champagne); background: radial-gradient(120% 70% at 50% 34%, #43173a 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-plum) 0%, var(--md-plum-deep) 100%) padding-box, var(--md-foil) border-box; }
-.yn .back { color: var(--md-silver); background: radial-gradient(120% 70% at 50% 34%, #26315f 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-navy) 0%, #0c1029 100%) padding-box, var(--md-silver-foil) border-box; }
+.yeoni .back, .portal[data-side="ggulggul"] [data-back="ggulggul"] { display: block; color: var(--md-champagne); background: radial-gradient(120% 70% at 50% 34%, #43173a 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-plum) 0%, var(--md-plum-deep) 100%) padding-box, var(--md-foil) border-box; }
+.yn .back, .portal[data-side="yeongnyangi"] [data-back="yeongnyangi"] { display: block; color: var(--md-silver); background: radial-gradient(120% 70% at 50% 34%, #26315f 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-navy) 0%, #0c1029 100%) padding-box, var(--md-silver-foil) border-box; }
 .ornament { display: block; width: 100%; height: 100%; }
 .seal rect { fill: color-mix(in srgb, currentColor 14%, transparent); stroke: currentColor; stroke-width: .8; }
 /* SVG 좌표 단위다. 카드 폭(172px 이상)에 맞춰 1.7배 이상으로 그려져 실제 16px 안팎이다. */
@@ -241,36 +242,66 @@
 .card:active .action { background: var(--md-button); }
 
 /* 두 상담보다 가볍게 보이는 보조 행동 */
-.draw .random {
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 400px);
+  gap: clamp(6px, 2vw, 12px);
+  margin-top: 6px;
+}
+.draw .random, .draw .browse {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 5px;
   min-height: 44px;
-  margin-top: 6px;
-  padding: 0 20px;
+  padding: 5px;
   border: 1px solid #f1dfb166;
   color: #fff7df;
   background: #0a1938bd;
-  border-radius: 24px;
-  font: 600 .875rem/1.2 var(--font-body);
+  border-radius: 13px;
+  text-decoration: none;
+  font: 600 clamp(.8rem, 3.55vw, .92rem)/1.35 var(--font-body);
   cursor: pointer;
   transition: opacity 200ms var(--md-ease), transform 200ms var(--md-ease);
 }
-.random svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.draw .browse { background: #24385b; border-color: #cadbf672; color: #f3f6ff; }
+.options svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .random:disabled { cursor: default; }
-.random:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.draw:not([data-draw-state="idle"]) .random { opacity: 0; pointer-events: none; }
-.draw[data-draw-state="shuffling"] .card { animation: md-shuffle 640ms var(--md-ease); }
+.options :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.draw:not([data-draw-state="idle"]) .options { opacity: 0; pointer-events: none; }
+.draw[data-draw-state="shuffling"] .card { animation: md-shuffle var(--md-shuffle) var(--md-ease); }
+.draw[data-draw-state="shuffling"] .label, .draw[data-draw-state="shuffling"] .bubble { opacity: .28; }
 
 /* 「카드 속으로」 층 */
-/* body 에 그려지므로 쓰는 값을 여기 따로 둔다. 동의 배너(z-index 100260, AnalyticsConsent)까지 덮는 것은 0.6초 연출 동안뿐이다. */
+/* body 직속으로 그려 스크롤 위치나 첫 화면 컨테이너의 잘림에 영향받지 않는다. */
 .portal { --md-yn-gold: #e5c58e; position: fixed; inset: 0; z-index: 100400; visibility: hidden; pointer-events: none; overflow: hidden; contain: strict; }
-.portal[data-side="ggulggul"] { --md-arrive: #fff8f0; }
-.portal[data-side="yeongnyangi"] { --md-arrive: #0b1220; }
+.portal[data-side="ggulggul"] { --md-arrive: #fff8f0; --halo: #79415d; }
+.portal[data-side="yeongnyangi"] { --md-arrive: #0b1220; --halo: #3d4c81; }
 .portal[data-active] { visibility: visible; }
-.portalArt { position: fixed; display: block; border-radius: 14px; background: #1a0a1e center / cover no-repeat; transform-origin: center; will-change: transform; }
+.portal[data-active]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse closest-side, var(--halo), #090e21 100%);
+  animation: md-stage var(--md-spin) ease-out both;
+}
+.portalArt { position: fixed; display: block; background-size: 0 0; transform-style: preserve-3d; }
+.portalArt .back { display: none; border-radius: var(--md-radius); }
+.portalArt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--md-radius);
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 2px #fee5b5, inset 0 0 0 5px #23143230, 0 12px 32px #05071966;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .veil { position: fixed; inset: 0; background: var(--md-arrive); opacity: 0; }
-.portal[data-active] .veil { animation: md-veil 340ms ease-in forwards; }
+.portal[data-active] .veil { animation: md-veil var(--md-dive) ease-in var(--md-spin) forwards; }
 .bits { position: fixed; left: 50%; top: 50%; width: 0; height: 0; }
 .bits i { --md-d: 34vmin; position: absolute; opacity: 0; }
 .bits i:nth-child(3n) { --md-d: 48vmin; }
@@ -280,7 +311,10 @@
 .portal[data-side="ggulggul"] .bits i:nth-child(4n) { background: #e7a1bb; width: 10px; height: 8px; }
 .portal[data-side="yeongnyangi"] .bits i { width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: radial-gradient(circle, #fffaf0 0%, var(--md-yn-gold) 50%, transparent 72%); }
 .portal[data-side="yeongnyangi"] .bits i:nth-child(3n) { width: 12px; height: 12px; margin: -6px; border-radius: 0; background: var(--md-yn-gold); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
-.portal[data-active] .bits i { animation: md-bit 420ms cubic-bezier(.12, .58, .32, 1) forwards; animation-delay: calc(var(--md-b) * 4ms); }
+.portal[data-active] .bits i {
+  animation: md-bit calc(var(--md-dive) + 30ms) cubic-bezier(.12, .58, .32, 1) both;
+  animation-delay: calc(var(--md-spin) - 85ms + var(--md-b) * 4ms);
+}
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -296,12 +330,18 @@
   45% { opacity: 1; }
   to { transform: scale(1.1) rotate(30deg); }
 }
-@keyframes md-veil { 0%, 16% { opacity: 0; } 74% { opacity: .88; } 100% { opacity: 1; } }
+@keyframes md-stage { from { opacity: 0; } 62%, 100% { opacity: .95; } }
+@keyframes md-veil { 0%, 32% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes md-bit {
   0% { opacity: 0; transform: rotate(calc(var(--md-b) * 25.7deg)) translateY(0) rotate(0deg) scale(.5); }
   20% { opacity: 1; }
   80% { opacity: 1; }
   100% { opacity: 0; transform: rotate(calc(var(--md-b) * 25.7deg)) translateY(calc(var(--md-d) * -1)) rotate(160deg) scale(1); }
+}
+@keyframes md-deal {
+  0% { transform: rotateY(0); }
+  26%, 72% { transform: rotateY(180deg); }
+  100% { transform: rotateY(360deg); }
 }
 @keyframes md-shuffle {
   25% { transform: translateX(calc(var(--md-dir) * 46%)) rotate(calc(var(--md-dir) * -4deg)); }
@@ -313,7 +353,7 @@
   .card:hover { --md-lift: -4px; }
   .card:hover .face::before { opacity: 1; }
   .draw:not([data-draw-state="idle"]) .card:hover { --md-lift: 0px; }
-  .random:hover { transform: translateY(-1px); }
+  .draw .options :is(a,button):hover { background: #30466e; border-color: #eadab6; }
 }
 @media (max-width: 359px) {
   .action { gap: 2px; }
@@ -331,7 +371,7 @@
 
 /* 축소 모션: 등장·기울기·한 바퀴·셔플·덮는 층을 모두 끈다. 컨트롤러는 누르자마자 이동한다. */
 @media (prefers-reduced-motion: reduce) {
-  .slot, .bubble, .bits i, .veil, .draw[data-draw-state="shuffling"] .card { animation: none !important; }
+  .slot, .bubble, .bits i, .veil, .draw[data-draw-state="shuffling"] :is(.card,.flipper) { animation: none !important; }
   .tilt, .card[data-selected] .flipper { transform: none !important; transition: none; }
   .card, .card:is([data-hovered], :focus-visible, [data-pressed]) { transform: none; transition: none; }
   .card[data-dimmed] { transform: none; }

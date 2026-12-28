@@ -5,7 +5,7 @@ import { Hand } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
-import { attachMoonCardDraw } from "@/lib/navigation/moon-card-draw.mjs";
+import { attachMoonCardDraw, DRAW_TIMING } from "@/lib/navigation/moon-card-draw.mjs";
 import { homeDrawText as t } from "@/lib/marketing/home-draw-copy.mjs";
 import { MasterPetals } from "@/app/components/master-motion/MasterMotion";
 import { useSpritePlaybackGate } from "@/src/hooks/useSpritePlaybackGate";
@@ -151,14 +151,15 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
     });
   }, [router, root]);
 
-  return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}>
+  return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}
+    style={{ "--md-shuffle": `${DRAW_TIMING.shuffle}ms` } as CSSProperties}>
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
       {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
           data-live={t(`home.draw.live.${card.side}`)}>
-          <span className={styles.face}>
+          <span className={styles.face} data-draw-source="">
             <span className={styles.tilt}>
               <span className={styles.flipper}>
                 <span className={styles.front} data-draw-art="">
@@ -188,13 +189,22 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
         <CharacterGreeting side={card.side} />
       </li>)}
     </ul>
-    <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l1.4 2.4c1.2 1.8 2.6 2.8 4.8 2.8H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.2M21 7h-3.5c-1.4 0-2.5.4-3.4 1.2M21 7l-3-3m3 3-3 3" /></svg>
-      <span suppressHydrationWarning data-cd-copy="home.draw.random">{t("home.draw.random")}</span>
-    </button>
+    <div className={styles.options}>
+      <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l1.4 2.4c1.2 1.8 2.6 2.8 4.8 2.8H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.2M21 7h-3.5c-1.4 0-2.5.4-3.4 1.2M21 7l-3-3m3 3-3 3" /></svg>
+        <span suppressHydrationWarning data-cd-copy="home.draw.random">{t("home.draw.random")}</span>
+      </button>
+      <a className={styles.browse} href="#home-picks">
+        <span suppressHydrationWarning data-cd-copy="home.draw.browse">{t("home.draw.browse")}</span>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg>
+      </a>
+    </div>
     {/* 「카드 속으로」 층: 고른 카드 그림이 화면을 덮고, 도착 화면 색으로 이어진다. 평소에는 보이지 않는다. */}
-    {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true">
-      <span className={styles.portalArt} data-draw-portal-art="" />
+    {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true"
+      style={{ "--md-spin": `${DRAW_TIMING.spin}ms`, "--md-dive": `${DRAW_TIMING.dive}ms` } as CSSProperties}>
+      <span className={styles.portalArt} data-draw-portal-art="">
+        {cards.map(({ side }) => <span className={styles.back} key={side} data-back={side}><Ornament side={side} /></span>)}
+      </span>
       <span className={styles.veil} />
       <span className={styles.bits}>{BITS.map((i) => <i key={i} style={{ "--md-b": i } as CSSProperties} />)}</span>
     </div>, portalHost)}
