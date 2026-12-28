@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { catalogEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
+import { catalogEntries, conceptEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
 import { fortuneReturnOffer } from '../../lib/marketing/fortune-return-offer.mjs';
 import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
+import { conceptCatalogItems } from '../../lib/concept-consult/catalog.mjs';
+import { PUBLIC_CONCEPT_IDS } from '../../lib/concept-consult/flags.mjs';
+import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
-import { CONCERNS, DIRECT_SERVICES, EXPLORE_FOLDS, EXPLORE_MASTERS, EXPLORE_NEEDS, EXPLORE_TOPICS, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
+import { CONCERNS, DIRECT_SERVICES, EXPLORE_CONCEPTS, EXPLORE_FOLDS, EXPLORE_MASTERS, EXPLORE_NEEDS, EXPLORE_TOPICS, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 
 const read = path => readFileSync(new URL('../../'+path, import.meta.url), 'utf8');
@@ -120,6 +123,42 @@ test('새로 넣은 서비스의 유료 금액은 가격 정본과 같다', () =
     assert.ok(row, item.id);
     assert.equal(Number(item.price.replace(/[^0-9]/g,'')), Number(row.amountKRW ?? row.priceKRW ?? row.price ?? row), item.id);
   }
+});
+
+test('질문형 상담은 허용한 것만 따로 나오고 이름·질문·가격은 원본을 읽는다', () => {
+  const conceptCopy = JSON.parse(read('public/i18n/ko/concept.json'));
+  // 스테이징은 모든 질문형 상담 화면을 만든다. 그때도 판매 승인이 없는 상품은 카드가 되지 않는다.
+  const entries = conceptEntries(conceptCopy, conceptCatalogItems(true));
+  assert.deepEqual(entries.map(row=>row.id).sort(), Object.keys(EXPLORE_CONCEPTS).sort());
+  for (const id of ['saju-tier','crush-reading','slump-reading','noble-and-foe','egypt-oracle']) assert.ok(!entries.some(row=>row.id===id), id);
+  // 운영에 공개된 상품은 빠짐없이 카드가 있다. 판매를 확인하기 전 목록에는 하나도 섞이지 않는다.
+  assert.deepEqual(PUBLIC_CONCEPT_IDS.filter(id=>!entries.some(row=>row.id===id)), []);
+  assert.ok(catalog.every(row=>!row.concept && !row.featureKey?.startsWith('concept-')));
+  for (const row of entries) {
+    const priced = FEATURE_KEY_PRICE_TABLE[row.featureKey];
+    assert.equal(row.won, Number(priced.amountKRW ?? priced.priceKRW ?? priced.price ?? priced), row.id);
+    assert.ok(row.name && row.question && row.desc && row.imagePosition && row.color, row.id);
+    assert.ok(row.topicIds.every(id=>EXPLORE_TOPICS.some(topic=>topic.id===id)) && row.by.every(id=>EXPLORE_MASTERS[id]), row.id);
+    assert.ok(readFileSync(new URL('../../public'+row.image, import.meta.url)).length <= 40000, row.id);
+    assert.ok(!catalog.some(item=>item.id===row.id || item.question===row.question), row.id);
+  }
+  for (const term of ['풍수','인테리어','가구 배치']) assert.equal(searchCatalog([...entries,...catalog],term)[0].id,'feng-shui',term);
+});
+
+test('질문형 상담은 웹에서 판매가 열린 것만 보인다', async () => {
+  const view = (body, { app = false, page = true } = {}) => {
+    const calls = [];
+    return { calls, AbortController, setTimeout, clearTimeout, __cdAppContext:{ isApp:() => app },
+      fetch:async url => { calls.push(url); if (body === null) throw new Error('offline');
+        return url.endsWith('/status') ? { ok:true, json:async () => body } : { ok:page }; } };
+  };
+  const known = ['feng-shui'];
+  assert.deepEqual(await readOpenConcepts(known, view({ open:['feng-shui','saju-tier'] })), ['feng-shui']);
+  for (const closed of [view({ open:[] }), view(null), view({}), view({ open:['feng-shui'] }, { page:false })])
+    assert.deepEqual(await readOpenConcepts(known, closed), []);
+  const app = view({ open:['feng-shui'] }, { app:true });
+  assert.deepEqual(await readOpenConcepts(known, app), []);
+  assert.deepEqual(app.calls, []);
 });
 
 test('주제·초성·띄어쓰기 검색과 검색 결과 없음', () => {
