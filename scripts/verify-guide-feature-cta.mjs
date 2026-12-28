@@ -24,6 +24,7 @@
  */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import { requestedNewYearTargetYear } from "../lib/fortune/new-year-target-year.mjs";
 
 const rootDir = process.cwd();
 const failures = [];
@@ -105,6 +106,14 @@ function destinationExists(href) {
     if (!/^[A-Za-z0-9_-]+$/.test(action)) return `action 이름이 이상하다: ${action}`;
     const tiles = shell.split(`data-action="${action}"`).length - 1;
     return tiles > 0 ? null : `셸에 [data-action="${action}"] 타일이 없다 — 클릭해도 아무 일도 일어나지 않는다.`;
+  }
+  // 시즌 상담의 검증된 연도 쿼리만 허용한다. 다른 쿼리를 일반 경로에서 무조건 잘라내지는 않는다.
+  if (href.startsWith("/new-year-ai-consultation/?")) {
+    const search = href.slice("/new-year-ai-consultation/".length);
+    if (!/^\?year=\d{4}$/.test(search) || requestedNewYearTargetYear(search) === null) {
+      return `유효하지 않은 신년운세 상담 연도 링크: ${href}`;
+    }
+    href = "/new-year-ai-consultation/";
   }
   if (!href.startsWith("/")) return `내부 경로가 아니다: ${href}`;
   const featureSlug = href.match(/^\/features\/([^/]+)\/?$/)?.[1];
