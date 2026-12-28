@@ -64,7 +64,7 @@ try{
   });
   await page.goto(base+'/yeongnyangi/fortune/');
   await page.getByLabel('상담 질문',{exact:true}).fill('마음을 어떻게 표현하면 좋을까요?');
-  await page.getByRole('button',{name:'상담과 결제 확인하기'}).click();
+  await page.getByRole('button',{name:'상담 방식과 가격 확인하기'}).click();
   await page.getByRole('heading',{name:'마음을 맡길 준비'}).waitFor();
   assert.equal(requests.length,0,'opening checkout must not create or fund an order');
   assert.equal(await page.getByRole('button',{name:'이용권 확인 중',exact:true}).isDisabled(),true,'pending benefits cannot open a direct payment');
