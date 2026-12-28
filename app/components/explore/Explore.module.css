@@ -138,6 +138,13 @@
  .sub{font-size:24px}.wide{display:inline}
  .none h2{margin:0}.none .primary{align-self:start;width:170px}
 }
+/* 칸이 좁은 동안은 추천 이유를 그림 아래 한 줄로 내려 가격과 떨어지지 않게 한다 */
+@media(min-width:900px) and (max-width:1199px){
+ .picker .three{grid-template-rows:auto auto 1fr auto}
+ .picker .card{grid-template-columns:104px 1fr;column-gap:14px}
+ .picker .flip,.picker .card picture{grid-row:1/4}
+ .picker .why{grid-column:1/-1;margin-top:14px}
+}
 
 /* 시안에 그리지 않은 상태 */
 .page :focus-visible{outline:2.5px solid var(--accent);outline-offset:3px}
