@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "da7a5e253f1a4a32",
+      "signature": "a8184d214c5dc395",
       "lastmod": "2026-12-28"
     },
     "/about/": {
@@ -615,7 +615,7 @@
       "lastmod": "2026-12-28"
     },
     "/fortune-tea-house/": {
-      "signature": "4115b8c4970a1592",
+      "signature": "13a1f803792b7271",
       "lastmod": "2026-12-28"
     },
     "/fortune/": {
@@ -1687,15 +1687,15 @@
       "lastmod": "2026-12-03"
     },
     "/karma-destiny-ai/": {
-      "signature": "01a6bf3222ff9c31",
+      "signature": "b00d2dea3ef58a1a",
       "lastmod": "2026-12-28"
     },
     "/life-book-ai/": {
-      "signature": "47ef1049901ea961",
+      "signature": "03b2cc101914fe8b",
       "lastmod": "2026-12-28"
     },
     "/love-secret-ai/": {
-      "signature": "4179f1e60c8eba19",
+      "signature": "0e67569e5a03ac1c",
       "lastmod": "2026-12-28"
     },
     "/love/": {
@@ -1707,7 +1707,7 @@
       "lastmod": "2026-12-28"
     },
     "/master-love-codex/": {
-      "signature": "846c1fa82570459e",
+      "signature": "ee75646e65520470",
       "lastmod": "2026-12-28"
     },
     "/mayan-calendar/guide/": {
@@ -1835,15 +1835,15 @@
       "lastmod": "2026-12-17"
     },
     "/naming-ai/": {
-      "signature": "2c3ee2df4caf5cd4",
+      "signature": "c9a9373f77c5c1da",
       "lastmod": "2026-12-28"
     },
     "/neo-operation-room/": {
-      "signature": "64c068c2123a9108",
+      "signature": "47e343492985328f",
       "lastmod": "2026-12-28"
     },
     "/new-year-ai-consultation/": {
-      "signature": "960df5f2332d706e",
+      "signature": "67880ad7f4d14e83",
       "lastmod": "2026-12-28"
     },
     "/oracle/geomancy/": {
@@ -2603,7 +2603,7 @@
       "lastmod": "2026-12-28"
     },
     "/vedic-ai/": {
-      "signature": "a355bdd7bdb9b42f",
+      "signature": "1005af3d03f070e8",
       "lastmod": "2026-12-28"
     },
     "/vedic/": {
@@ -3619,7 +3619,7 @@
       "lastmod": "2026-12-03"
     },
     "/ziwei-ai/": {
-      "signature": "942f333d867eef08",
+      "signature": "f869e64653d063d7",
       "lastmod": "2026-12-28"
     },
     "/ziwei/": {
