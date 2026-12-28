@@ -18,6 +18,21 @@ const webDir = path.join(root, "public/assets/talismans/widget");
 await mkdir(drawableDir, { recursive: true });
 await mkdir(webDir, { recursive: true });
 
+// 소원 부적은 글귀를 뺀 전용 위젯 구도를 쓴다. 두 그림은 scripts/wish-art/render.mjs에서 한 쌍으로 만든다.
+const pairs = JSON.parse(await readFile(path.join(root, "app/app/home-widget/wish-assets.json"), "utf8"));
+for (const [id, hashes] of Object.entries(pairs)) {
+  if (!/^wish-[a-z]+-[a-z]+$/.test(id)) throw new Error("잘못된 소원 부적 ID: " + id);
+  for (const variant of ["wallpaper", "widget"]) {
+    const dir = variant === "widget" ? webDir : path.join(root, "public/assets/talismans/wishes");
+    const bytes = await readFile(path.join(dir, id + ".webp"));
+    if (createHash("sha256").update(bytes).digest("hex") !== hashes[variant]) throw new Error("소원 부적 불일치: " + id + " / " + variant);
+    if (variant === "widget") {
+      await writeFile(path.join(drawableDir, "widget_talisman_" + id.replaceAll("-", "_") + ".webp"), bytes);
+    }
+  }
+}
+console.log("소원 부적 " + Object.keys(pairs).length + "쌍 확인");
+
 for (const entry of catalog.assets.filter(asset => asset.approval === "approved")) {
   const src = entry.src;
   const id = entry.id.replace(/-yeongnyangi-v\d+$/, "");

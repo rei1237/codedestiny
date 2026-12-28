@@ -166,11 +166,11 @@ const fishCosts = ['mackerel','salmon','flounder','tuna'].map(fishId=>{
   const base={fishId,facePriceKRW:group[0].priceKRW,eligibleProducts:group.map(product=>product.id),
     evaluatedManifestVariants:group.reduce((sum,product)=>sum+product.evaluatedManifestVariants,0)};
   if(fishId!=='tuna')return {...base,basis:'gemini-2.5-flash cap scenario',...flash};
-  // tunaBookCostRatio already carries the retry factor, rewrites and followups, so all three regimes share one cost.
+  // 2026-12-28: tuna is costed like every other fish, on its real 24-chapter question book with followups and
+  // self-review rewrites (questionBookVariant). The runtime ratio stays only as a reference check against its ceiling.
   const pro=runtime.products.filter(product=>product.fishId==='tuna').map(tunaProCost),worst=pro.reduce((left,right)=>left.llmCostKRW>=right.llmCostKRW?left:right);
-  const cost=round(worst.llmCostKRW+assumptions['operations-per-consultation-krw']);
-  return {...base,basis:`Conservative upper bound: tunaBookCostRatio on gemini/${runtime.TUNA_REASONING_MODEL}: retry factor, ${runtime.TUNA_REVIEW_MAX_REWRITES} self-review rewrites, ${runtime.FOLLOWUP_LIMITS.tuna} followups, plus the operations provision`,
-    costCeilingRatio:runtime.V7_COST.tunaExpandedMaxCostRatio,costRatioByProduct:pro,fullRecoveryPerChapterKRW:cost,firstAttemptSuccessKRW:cost,hypotheticalOneBookRetryKRW:cost,legacyFlashScenario:flash};
+  return {...base,basis:`gemini/${runtime.TUNA_REASONING_MODEL} question-book cap scenario: ${runtime.EXPANDED_CHAPTERS.tuna} chapters, ${runtime.TUNA_REVIEW_MAX_REWRITES} self-review rewrites, ${runtime.CONSULTATION_FOLLOWUPS.tuna} followups, plus the operations provision`,
+    ...flash,runtimeRatioReference:{basis:'tunaBookCostRatio at the face price',costCeilingRatio:runtime.V7_COST.tunaExpandedMaxCostRatio,costRatioByProduct:pro,llmCostKRW:worst.llmCostKRW}};
 });
 const fishPackCandidates = [['mackerel',19900,25],['salmon',11900,5],['flounder',19900,5],['tuna',39900,5]].map(([fishId,priceKRW,consultations])=>{
   const costs=fishCosts.find(cost=>cost.fishId===fishId);

@@ -18,29 +18,12 @@ import {
 
 import { lookName } from "../home-widget/looks";
 import { getTalismanCopy } from "./copy";
+import { nativeExports, platform, base64Of } from "./native-export";
 
 const TALISMAN_REMOTE_ORIGIN = "https://code-destiny.com";
 
 type ExportAction = "original" | "fit" | "share" | "apply" | "picker";
 type StudioMode = "illustration" | "tarot";
-type NativeExports = {
-  getScreenInfo?: () => Promise<ScreenSize>;
-  exportImage: (input: { action: string; base64: string; fileName: string; target: WallpaperTarget }) => Promise<{ status: string }>;
-};
-function nativeExports(): NativeExports | undefined {
-  return (window as unknown as { Capacitor?: { Plugins?: { CodeDestinyWallpaper?: NativeExports } } }).Capacitor?.Plugins?.CodeDestinyWallpaper;
-}
-function platform(): string {
-  return (window as unknown as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() || "web";
-}
-function base64Of(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-    reader.onerror = () => reject(new Error("IMAGE_READ_FAILED"));
-    reader.readAsDataURL(file);
-  });
-}
 
 function widgetAssetId(id: string): string {
   return id.replace(/-yeongnyangi-v\d+$/, "");
@@ -69,7 +52,11 @@ export default function TalismanStudio() {
   const assets = useMemo(() => approvedAssets(), []);
   const [selectionReady, setSelectionReady] = useState(false);
   const [lookId, setLookId] = useState("yeoni-hanbok");
-  const illustrationAsset = scene === "yeoni-wardrobe" ? assets.find(item => item.id === lookId) : assets.find(item => item.scene === scene && item.category === category);
+  const [requestedId, setRequestedId] = useState("");
+  const matches = assets.filter(item => item.scene === scene && item.category === category);
+  const illustrationAsset = scene === "yeoni-wardrobe"
+    ? assets.find(item => item.id === lookId)
+    : matches.find(item => item.id === requestedId) ?? matches[0];
   const tarotSources = tarotTalismanImageCandidates(tarotCard, tarotDeck, locale);
   const tarotSourceKey = tarotSources.join("|");
   const asset = mode === "tarot" ? { id: `tarot-${tarotDeck}-${tarotCard.code}`, width: 600, height: 900, src: tarotSources[0] || "" } : illustrationAsset;
@@ -95,7 +82,9 @@ export default function TalismanStudio() {
     const selected = approvedAssets().find(item => item.id === requested);
     if (selected) {
       setMode("illustration");
-      setScene(selected.scene); setCategory(selected.category); setLookId(selected.id);
+      setScene(selected.scene); setCategory(selected.category);
+      if (selected.scene === "yeoni-wardrobe") setLookId(selected.id);
+      else setRequestedId(selected.id);
       setPreview("home"); setTarget("home");
     }
     const requestedTarot = findTarotTalismanCard(params.get("card"));
@@ -153,7 +142,8 @@ export default function TalismanStudio() {
     setMode("illustration");
     setScene(selected.scene);
     setCategory(selected.category);
-    setLookId(selected.id);
+    if (selected.scene === "yeoni-wardrobe") setLookId(selected.id);
+    else setRequestedId(selected.id);
     setMessage("");
     setSavedFit(false);
   }

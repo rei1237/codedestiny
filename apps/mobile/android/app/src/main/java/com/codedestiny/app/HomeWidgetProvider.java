@@ -101,7 +101,32 @@ public class HomeWidgetProvider extends AppWidgetProvider {
             case "cat-star-chart": return R.drawable.widget_talisman_cat_star_chart;
             case "pig-moon-tea": return R.drawable.widget_talisman_pig_moon_tea;
             case "yeoni-pig-moon": return R.drawable.widget_talisman_yeoni_pig_moon;
-            default: return R.drawable.widget_talisman_wealth;
+            case "wish-yeoni-wealth": return R.drawable.widget_talisman_wish_yeoni_wealth;
+            case "wish-yeoni-love": return R.drawable.widget_talisman_wish_yeoni_love;
+            case "wish-yeoni-relations": return R.drawable.widget_talisman_wish_yeoni_relations;
+            case "wish-yeoni-study": return R.drawable.widget_talisman_wish_yeoni_study;
+            case "wish-yeoni-health": return R.drawable.widget_talisman_wish_yeoni_health;
+            case "wish-hanbi-wealth": return R.drawable.widget_talisman_wish_hanbi_wealth;
+            case "wish-hanbi-love": return R.drawable.widget_talisman_wish_hanbi_love;
+            case "wish-hanbi-relations": return R.drawable.widget_talisman_wish_hanbi_relations;
+            case "wish-hanbi-study": return R.drawable.widget_talisman_wish_hanbi_study;
+            case "wish-hanbi-health": return R.drawable.widget_talisman_wish_hanbi_health;
+            case "wish-yun-wealth": return R.drawable.widget_talisman_wish_yun_wealth;
+            case "wish-yun-love": return R.drawable.widget_talisman_wish_yun_love;
+            case "wish-yun-relations": return R.drawable.widget_talisman_wish_yun_relations;
+            case "wish-yun-study": return R.drawable.widget_talisman_wish_yun_study;
+            case "wish-yun-health": return R.drawable.widget_talisman_wish_yun_health;
+            case "wish-yeongnyangi-wealth": return R.drawable.widget_talisman_wish_yeongnyangi_wealth;
+            case "wish-yeongnyangi-love": return R.drawable.widget_talisman_wish_yeongnyangi_love;
+            case "wish-yeongnyangi-relations": return R.drawable.widget_talisman_wish_yeongnyangi_relations;
+            case "wish-yeongnyangi-study": return R.drawable.widget_talisman_wish_yeongnyangi_study;
+            case "wish-yeongnyangi-health": return R.drawable.widget_talisman_wish_yeongnyangi_health;
+            case "wish-neo-wealth": return R.drawable.widget_talisman_wish_neo_wealth;
+            case "wish-neo-love": return R.drawable.widget_talisman_wish_neo_love;
+            case "wish-neo-relations": return R.drawable.widget_talisman_wish_neo_relations;
+            case "wish-neo-study": return R.drawable.widget_talisman_wish_neo_study;
+            case "wish-neo-health": return R.drawable.widget_talisman_wish_neo_health;
+            default: return 0; // 누락된 그림을 다른 부적으로 대체하지 않는다.
         }
     }
 

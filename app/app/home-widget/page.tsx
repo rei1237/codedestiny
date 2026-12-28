@@ -5,8 +5,8 @@ import "../talismans/talismans.css";
 import "./home-widget.css";
 
 export const metadata: Metadata = {
-  title: "연이의 달빛 홈 화면 | 꿀꿀 운세",
-  description: "연이의 꽃말과 부적, 영냥이의 오늘 운세를 휴대폰 홈 화면에서 만나세요.",
+  title: "나의 소원 부적 · 홈 화면 꾸미기 | 꿀꿀 운세",
+  description: "다섯 마스터와 함께 재물, 연애, 인간관계, 학업, 건강 부적을 골라 배경화면으로 저장하거나 Android 앱에서 위젯으로 만나 보세요.",
   robots: { index: false, follow: true },
 };
 

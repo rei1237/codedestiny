@@ -1,5 +1,5 @@
 {
-  "base": "03e658d7f2a08c42fb7cf43c76a4a9a8967d0b8a",
+  "base": "21441fc39b207df1bbe61fc484d4aa369c623e86",
   "products": [
     {
       "productId": "neo-education-career",
@@ -10957,7 +10957,7 @@
     },
     {
       "file": "app/app/home-widget/HomeWidgetStudio.tsx",
-      "sha256": "4844ef0989c9d1df9899bea77d3fd4e1589d3c21fdb4dad65358cf0cf4e82e74",
+      "sha256": "e445efd42b2525c4598a88fde8ef7e646b9a7f524b2b8b37feaa321bf47cfb29",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11142,7 +11142,7 @@
     },
     {
       "file": "app/checkout/CheckoutClient.tsx",
-      "sha256": "89b07c09309f09d7e88b56187905044eb56a47a02b94a5b6ca6af72da529fa04",
+      "sha256": "56f6d621d715b446000dd68199f046bd11577b20230c06c12877d5bfc1bdd802",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12944,7 +12944,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionSteps.tsx",
-      "sha256": "291ca4aa4de5d4fc84066305e3513bcc39be2d69254205164a99528b36e19313",
+      "sha256": "c87adeeea1c740d8ff296ebd609988671aff1b5b01e532abc5c8584f27b5b183",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16676,7 +16676,7 @@
     },
     {
       "file": "apps/mobile/android/app/src/main/java/com/codedestiny/app/HomeWidgetPolicy.java",
-      "sha256": "9fcb4241087399a908ccb8095dfc4af5656fcb44566c84bf339cb418db67539a",
+      "sha256": "5a0c8dbdf4a73157627e199598f8e0a280511f2d2e31522d420816639db2b978",
       "route": null,
       "frontendType": "native",
       "features": [],
@@ -16684,7 +16684,7 @@
     },
     {
       "file": "apps/mobile/android/app/src/main/java/com/codedestiny/app/HomeWidgetProvider.java",
-      "sha256": "9c7624262a0cc04bb028b282a7f62a9387ecfee5d1295dffcb5a65af965e127a",
+      "sha256": "a4f2cff241a0c952c532019b40dbddab2473b36337c2b3f69c292fa6eb9d1130",
       "route": null,
       "frontendType": "native",
       "features": [],
@@ -17579,7 +17579,7 @@
     },
     {
       "file": "apps/toss/service/vite-service.mjs",
-      "sha256": "36d5a39786855b10d6130cdf6ae24dbbf43405312339c08f8bba4958776b4ba1",
+      "sha256": "92deb2c2a757c7c2bc90e331477d0f61f0dbdb40586ab3df9a5543534434076c",
       "route": null,
       "frontendType": null,
       "features": [
@@ -20299,7 +20299,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "5a5926ed6438937d11ef0010227fbacf2d8c4d74fbb8acce5564f64466a34db7",
+      "sha256": "510099da6bbb586ee76d4b6ac5a6f764a9c9c39cf29ee50681da03077a70df72",
       "route": null,
       "frontendType": null,
       "features": [],
