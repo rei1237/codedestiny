@@ -10,15 +10,15 @@
   "beats": [
     {
       "id": "prologue:1",
-      "source": "연이는 요즘 되는 일이 없었다. 하루쯤 운이 나쁜 거라면 넘겼을 텐데, 작은 어긋남이 며칠째 쌓이고 있었다.",
-      "sourceHash": "6943902bb9100c50e7c81f2d1e22fe94553d0cd14d525b79bfb185ba5191d0e0",
-      "t": "Nothing had been going Yeoni’s way lately. One unlucky day would have been easy enough to shrug off, but little things had been going wrong for days."
+      "source": "눈을 뜨자마자 연이는 검색창에 한 줄을 쳤다. 알람도 고소할 수 있나요.",
+      "sourceHash": "8054813dc8d6f4e8deb0801e2416b07aa4c88d2eb4c426b26c2e599125060037",
+      "t": "The moment Yeoni woke up, she typed a question into her phone. Can I sue my alarms?"
     },
     {
       "id": "prologue:2",
-      "source": "그날 아침도 그랬다. 알람은 분명 세 개였다. 7시 10분, 7시 15분, 7시 20분. 이름까지 야무지게 붙여 뒀다.",
-      "sourceHash": "a79a6e1bc72efe9a0269e0d4a1ca8e43c321719dd17339f2c5780ad76d8f0b14",
-      "t": "That morning was no different. There had definitely been three alarms: 7:10, 7:15, and 7:20. Yeoni had even given each one a proper name."
+      "source": "일곱 시 십 분, 십오 분, 이십 분. 셋 다 켜져 있었다. 어젯밤의 연이는 오늘 아침의 연이를 잘 알아서, 이름까지 갈수록 다급해졌다.",
+      "sourceHash": "a7f484257b5c8e954386c9e39706529f50f170ac3cb5a2b2f9db9624251089a4",
+      "t": "Seven ten, seven fifteen, seven twenty. All switched on. Last night’s Yeoni knew this morning’s Yeoni well enough to give them increasingly desperate names."
     },
     {
       "id": "prologue:3",
@@ -46,9 +46,9 @@
     },
     {
       "id": "prologue:7",
-      "source": "충전기는 대답하지 않았다. 그날따라 세상 모든 게 연이한테만 조용히 등을 돌린 것 같았다.",
-      "sourceHash": "ed7149c5b5a3e51cbcf4391c1ac406f5661add2077b9ccba44c5eb26de068a4c",
-      "t": "The charger gave no answer. That day, everything in the world seemed to be quietly turning its back on Yeoni alone."
+      "source": "그 말을 끝으로 휴대폰까지 꺼졌다. 보조 배터리를 찾아 헤매는 사이 버스가 두 정거장 앞으로 다가왔다. 알람 세 개는 증거 불충분으로 일단 무죄였다.",
+      "sourceHash": "bba3914d8521b7dfd34356855ea55192e8b61e609ce92b3eb9411040a36e0725",
+      "t": "Her phone died. By the time she found her power bank, the bus was two stops away. For lack of evidence the alarms got off."
     },
     {
       "id": "prologue:8",
@@ -64,9 +64,9 @@
     },
     {
       "id": "prologue:10",
-      "source": "연이는 긍정적으로 생각하기로 했다.",
-      "sourceHash": "1ca0a65cc079ae6b2f8e71a90ec68a29add30483978afc1271859119484b76c3",
-      "t": "Yeoni decided to stay positive."
+      "source": "버스 정류장 유리에 비친 걸 보니 왼쪽만 발목까지 올라왔다. 그건 아무래도 유행시키기 힘들 것 같았다.",
+      "sourceHash": "e9389e6f3a7139cc2fa7644f55e4956bbae38cae285af594434903d1d3a53c44",
+      "t": "In the glass of the bus shelter she saw that only the left one reached her ankle. That might be a tough trend to start."
     },
     {
       "id": "prologue:11",
@@ -124,9 +124,9 @@
     },
     {
       "id": "prologue:20",
-      "source": "삼각김밥은 대답하지 않았다. 당연했다. 그건 삼각김밥이니까.",
-      "sourceHash": "b3ca508bbe4dd305840d6346c615631a6e1de572de076419756b1841a6ff99f5",
-      "t": "The rice triangle said nothing. Naturally. It was a rice triangle."
+      "source": "영수증도 한패였다. 참치마요 두 개. 심지어 그 밑에 ‘두 개 사면 하나 더’라고 적혀 있었다. 연이는 세 번째 것의 정체까지 알고 싶지는 않았다.",
+      "sourceHash": "a8c33dd8c3b1ef57844104fec7a6417caf565175e64f60f0d12f76296d699225",
+      "t": "The receipt was in on it. Two tuna mayo. Then, below that, “Buy two, get one free.” Yeoni didn’t want to find out what was in the third."
     },
     {
       "id": "prologue:21",
@@ -136,45 +136,45 @@
     },
     {
       "id": "prologue:22",
-      "source": "거기까지는 웃겼다. 친구한테 말하면 'ㅋㅋㅋ 너 오늘 왜 그래'로 넘어갈 정도였다.",
-      "sourceHash": "4a7386deadef49aa0ea76e28e61d33c9d7f1fd40e933ac62d28a2cc022ed7dfc",
-      "t": "Up to that point, it was funny. The sort of day a friend would answer with, 'LOL, what's wrong with you today?'"
+      "source": "평소 같으면 사진부터 찍었을 거다. 단톡방에 ‘나 오늘 장르가 사기극이야’ 한 줄 붙여서.",
+      "sourceHash": "9328ab2cc117ffcd9f5837b02b447e46bffba7879620215680bd8a4cfc40b208",
+      "t": "Normally she’d have snapped a photo and sent it to the group chat. Today’s genre: con artist thriller."
     },
     {
       "id": "prologue:23",
-      "source": "생각해 보면 며칠 전부터 웃기지 않았다.",
-      "sourceHash": "f3b3bb2d850c8ff1d25ff5bf26b06ac0d6ab28dc173093a6e16904aae1168b96",
-      "t": "Come to think of it, it had stopped being funny a few days ago."
+      "source": "전송 버튼에 엄지를 얹었다가 사진만 저장했다. 어제 보낸 말이 아직도 그 방 맨 밑에 있었다.",
+      "sourceHash": "5a61f66cbcda657298ef5a19b9705b2245e92d6ed6b755467aba6e9c4a92a57c",
+      "t": "Her thumb hovered over Send. She saved the picture instead. Yesterday’s message was still the last one there."
     },
     {
       "id": "prologue:24",
-      "source": "아르바이트 면접은 당일 취소됐다. 과제 파일은 제출 직전에 깨졌다. 택배는 다른 동으로 갔다. 카페 쿠폰은 쓰려고 보니 어제 만료였다.",
-      "sourceHash": "c4c1b800607bb21c4ccc56224f29aab9149fa2a9cc95cd87ee436d673ee56bb6",
-      "t": "Her part-time job interview was canceled that morning. Her assignment file broke just before submission. Her delivery went to another building. The café coupon she tried to use had expired yesterday."
+      "source": "‘나 먼저 갈게.’ 딱 다섯 글자. 조별 과제 파일이 깨져서 겨우 복구해 놨더니 아르바이트 면접까지 취소된 날이었다. 그날은 한마디만 더 하면 울 것 같았다.",
+      "sourceHash": "a2d11c5d43a27a6f9d54e559871218b9bb1dd824e3249e61864d928182a98814",
+      "t": "“I’ll head out first.” Five little syllables. She’d barely recovered a corrupted group assignment when her job interview got canceled. One more word and she’d have cried."
     },
     {
       "id": "prologue:25",
-      "source": "중요한 메시지에는 전송 실패가 떴다. 사과는 늘 한발 늦었고 잘해 보려던 말은 엉뚱한 뜻으로 전해졌다.",
-      "sourceHash": "dad59679d586ca35ef70dcaffb1df9a98bf8b3ec8019082f717db0e99cec6d98",
-      "t": "Important messages failed to send. Apologies were always a step late, and words meant to help came across all wrong."
+      "source": "친구가 달려 나와 잡아 줬으면 좋겠다고 생각했다. 정작 엘리베이터에선 닫힘 버튼을 여섯 번이나 눌러 놓고.",
+      "sourceHash": "6bd144137ae602cbfa59f4c5a80c39fe5aa540a510c040d88d644578dfe837c3",
+      "t": "She’d wanted her friend to run out and stop her. She’d also hit Close Door in the elevator six times."
     },
     {
       "id": "prologue:26",
-      "source": "한 번은 답장창에 점 세 개가 반짝였다. 먼저 미안하다고 보낸 메시지 아래였다. 뭔가 오려다가 스르르 사라졌다.",
-      "sourceHash": "e4a01fccaeb51ee6052f388788e531226944a073570c85681d5fc93511900e86",
-      "t": "Once, three dots flickered in the reply window beneath the apology she had sent first. Something seemed about to arrive, then quietly vanished."
+      "source": "밤에 따로 미안하다고 보냈다. 말풍선 아래 점 세 개가 깜빡였다. 답장을 쓰고 있다는 표시. 연이는 얼른 자판을 띄웠다.",
+      "sourceHash": "f5cc224e6627e1aea192daca3fd02fc09ab2d88525734f798c8ffb6f8f2dda65",
+      "t": "That night she’d sent a private apology. Three dots blinked beneath it. Her friend was typing. Yeoni hurried to bring up her keyboard."
     },
     {
       "id": "prologue:27",
-      "source": "연이는 점 세 개가 지워진 자리를 한참 보다가 휴대폰을 뒤집어 놓았다.",
-      "sourceHash": "b2226c982d7269dd4f62c5d87680268e065dab0afd92eb9328cb70ea233ae3c4",
-      "t": "Yeoni stared at the place where the dots had been, then turned her phone facedown."
+      "source": "점 세 개가 사라졌다. 연이는 빈 자판 위로 손가락만 한참 구부리고 있었다.",
+      "sourceHash": "0dcbee02ea819c2966e63fabd7c5f383502b62283c46a9c9876702a070061adf",
+      "t": "The dots vanished. She stayed like that, fingers curled above the empty keyboard."
     },
     {
       "id": "prologue:28",
-      "source": "엎어 놓은 휴대폰은 다시 켜지지 않았다. 연이는 이불을 코끝까지 끌어올렸다. 누구 탓도 아닌데 자꾸 미안했다.",
-      "sourceHash": "c6aa963d32d8cc7f9ac2d0d8316816a91536321e8b1047367dce1a21bc11a8fe",
-      "t": "The upturned phone didn't light up again. Yeoni pulled the blanket to her nose. No one was to blame, yet she kept feeling sorry."
+      "source": "어젯밤엔 이불 속에서 그 일을 열아홉 번쯤 돌려 봤다. 스무 번째는 편의점 창가에서, 매운 제육을 씹으면서였다.",
+      "sourceHash": "12a184309610dcd6e8c75c31f966a3082efe86344df3cc1107dad4444165295e",
+      "t": "She’d replayed that moment nineteen times under the covers. The twentieth was here by the convenience store window, chewing spicy pork."
     },
     {
       "id": "prologue:29",
@@ -184,15 +184,15 @@
     },
     {
       "id": "prologue:30",
-      "source": "처음엔 우연이라 웃어넘겼다. 그런데 우연도 며칠씩 겹치면 괜히 방문을 한 번 돌아보게 된다. 웃자고 시작한 하루가 자꾸 변명거리를 찾는 하루로 바뀌어 있었다.",
-      "sourceHash": "c04c3b778e6277a7979fe97c11ad027efb6110106143a65eddb450f4be0a5a1d",
-      "t": "At first she laughed it off as coincidence. But when coincidences pile up for days, you find yourself glancing back at your door for no reason. Days begun with a joke kept turning into days spent searching for excuses."
+      "source": "편의점 유리문이 열릴 때마다 휴대폰에 얼굴을 묻었다. 아는 사람이라도 들어오면 울고 있냐고 물어볼까 봐. 매워서 그렇다고 하면 되는데.",
+      "sourceHash": "0e5f1648534501c69af62567438f357bab2fca142b03592c8818922e86bf6c8d",
+      "t": "Every time the door chimed, she bent over her phone. What if someone she knew walked in and asked if she’d been crying? She could always blame the pork."
     },
     {
       "id": "prologue:31",
-      "source": "그래도 연이는 운명 같은 걸 믿고 싶지 않았다.",
-      "sourceHash": "98ccbbb9172f55ac8842070010af89dea8879b22b0157717ad2ff0a58044e56a",
-      "t": "Even so, Yeoni didn't want to believe in fate."
+      "source": "채팅방 맨 위에 친구가 지난주에 보낸 운세 링크가 남아 있었다. ‘이번 주, 멀어질 인연은 떠나보내세요.’",
+      "sourceHash": "cfc1103a1dfe17fe944afdce88f5b57246e37c88c009ffcf62018766545f1f02",
+      "t": "At the top of the chat sat a horoscope her friend had sent last week. “This week, let go of those who drift away.”"
     },
     {
       "id": "prologue:32",
@@ -202,9 +202,9 @@
     },
     {
       "id": "prologue:33",
-      "source": "그렇게 말하면 설명은 쉬워진다. 마음은 하나도 안 쉬워진다.",
-      "sourceHash": "f702c8dca48034696e2ab8848679c39440577b0be2be264f50e181d42a6891f7",
-      "t": "They made things easy to explain. They did nothing to ease her heart."
+      "source": "연이는 링크를 지웠다. 친구랑 같이 찍은 사진이 프로필에서 사라졌나 한 번 확인하고, 딱 한 번만 더 확인했다.",
+      "sourceHash": "d80d918dcfd0a567de5b7a20dd1afe2a9e187d1114b99c1adbd665fe18a0180a",
+      "t": "Yeoni deleted the link. She checked that their photo was still her friend’s profile picture. Then she checked just once more."
     },
     {
       "id": "prologue:34",
@@ -268,9 +268,9 @@
     },
     {
       "id": "prologue:44",
-      "source": "결제한 적도 없는데 환불도 삭제도 안 돼. 배짱 하나는 별 다섯 개다.",
-      "sourceHash": "d406bcba958f1b84bfbfe028759632c45d680b78a4cb0f19922c4965be21eaf9",
-      "t": "I never paid, but I can't get a refund or delete it. Five stars for sheer nerve."
+      "source": "삭제 버튼 누른 사람한테 운명이 어쩌고 하는 거, 그거 좀 구질구질하지 않니?",
+      "sourceHash": "beccf77ad4f86054f0f9f03550c1bac4a1e33948eaf0292f82e3b80329221dbb",
+      "t": "Isn’t it a little clingy to bring up destiny when someone’s trying to delete you?"
     },
     {
       "id": "prologue:45",

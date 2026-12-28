@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "sourceHash": "aa6672d14499dce59be664dee9d0c29010a0af13139f0c87278073991b76b64d",
+  "sourceHash": "017b73ed0ed044bdf55c323f24f557f2573e3f26b0cd82c410592d5d12f7fa09",
   "note": "정본 비트에서 생성한 연출 검수 매트릭스입니다. 목적과 갈등은 각 화 제목/사건 신호를 보존하며, 장면·감정 호흡·접근성 큐를 한 곳에서 검수합니다.",
   "episodes": [
     {
@@ -9154,7 +9154,7 @@
           "ambient": null,
           "eventEffect": "thread",
           "camera": "steady",
-          "accessibility": "eclipseSky 배경에서 진행되는 crow의 대사"
+          "accessibility": "eclipseSky 배경에서 진행되는 mu의 대사"
         },
         {
           "beatId": "ep-31:47",
@@ -9254,7 +9254,7 @@
           "ambient": null,
           "eventEffect": null,
           "camera": "steady",
-          "accessibility": "zwForge 배경에서 진행되는 crow의 대사"
+          "accessibility": "zwForge 배경에서 진행되는 mu의 대사"
         },
         {
           "beatId": "ep-31:101",
@@ -9327,8 +9327,18 @@
           "transition": "hold",
           "tone": "dark",
           "ambient": null,
-          "eventEffect": "reveal",
+          "eventEffect": null,
           "camera": "focus",
+          "accessibility": "zwForge 배경에서 진행되는 서술"
+        },
+        {
+          "beatId": "ep-32:15",
+          "background": "zwForge",
+          "transition": "hold",
+          "tone": "dark",
+          "ambient": null,
+          "eventEffect": "reveal",
+          "camera": "drift",
           "accessibility": "zwForge 배경에서 진행되는 서술"
         },
         {
@@ -13744,6 +13754,16 @@
           "ambient": null,
           "eventEffect": "stars",
           "camera": "focus",
+          "accessibility": "worldTree 배경에서 진행되는 서술"
+        },
+        {
+          "beatId": "ep-50:57",
+          "background": "worldTree",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": null,
+          "eventEffect": "stars",
+          "camera": "drift",
           "accessibility": "worldTree 배경에서 진행되는 서술"
         },
         {
