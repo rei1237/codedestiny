@@ -122,6 +122,12 @@ test('질문형 상담은 목록에 섞이지 않고, 서버가 판매 중이라
   assert.match(view, /readOpenConcepts\(/);
 });
 
+test('문구 묶음은 렌더마다 새로 만들지 않는다(새로 만들면 검색 중 렌더가 끝없이 돈다)', () => {
+  const words = read('app/components/explore/Explore.jsx').match(/function useWords\([\s\S]*?\r?\n}/)[0];
+  assert.match(words, /const own = useMemo\(/);
+  assert.match(words, /return wanted && other\?\.lang === wanted \? other : own;/);
+});
+
 test('판매가 열린 질문형 상담 넷은 고민·주제·검색·추천에 나오고, 닫히거나 앱이면 어디에도 없다', async () => {
   const LIVE = { 'money-bowl':['money', 'work', '돈'], 'nine-charm':['self', 'love', '매력'], 'marriage-secret':['compat', 'love', '결혼'], 'reunion-reading':['reunion', 'love', '재회'] };
   const NOT_FOR_SALE = ['saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle'];
