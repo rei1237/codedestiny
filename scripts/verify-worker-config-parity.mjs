@@ -83,6 +83,9 @@ const MUST_DIFFER_KEYS = new Set([
 ]);
 
 /** 스테이징에만 있어야 하는 키. 프로덕션에 나타나면 실패한다. */
+// 운영 판매를 사용자가 승인한 컨셉 상담(2026-12-28). 늘리려면 별도 승인이 필요하다.
+const APPROVED_CONCEPT_SALES = ['concept-feng-shui', 'concept-money-bowl', 'concept-nine-charm', 'concept-reunion-reading', 'concept-marriage-secret'];
+
 const STAGING_ONLY_KEYS = new Set([
   "vars.APP_ENV",
   "vars.STAGING_LLM_MOCK_ENABLED",
@@ -408,8 +411,9 @@ export function compareConfigs(productionText, stagingText) {
   }
 
   // 개별 단언 — "다르기만 하면 통과"로는 지킬 수 없는 것들.
-  if (!['concept-feng-shui', '0'].includes(production.get('vars.CONCEPT_CONSULT_V1'))) {
-    failures.push('vars.CONCEPT_CONSULT_V1: 운영은 풍수 인테리어만 판매하거나 중지할 수 있다.');
+  const conceptSale = String(production.get('vars.CONCEPT_CONSULT_V1') ?? '');
+  if (conceptSale !== '0' && !conceptSale.split(',').every(key => APPROVED_CONCEPT_SALES.includes(key))) {
+    failures.push('vars.CONCEPT_CONSULT_V1: 운영은 승인된 컨셉 상담만 판매하거나 중지할 수 있다.');
   }
   if (staging.get('vars.CONCEPT_CONSULT_V1') !== 'true') failures.push('vars.CONCEPT_CONSULT_V1: 스테이징 검수 설정을 확인하라.');
   const crons = staging.get("triggers.crons");
@@ -573,11 +577,11 @@ function withExtraVar(fixture, line) {
 
 function runSelfTest() {
   const cases = [
-    ...['0', 'true', 'on', 'concept-feng-shui,concept-nine-charm'].map(value => ({
+    ...['0', APPROVED_CONCEPT_SALES.join(','), '', 'true', 'on', 'concept-feng-shui,concept-saju-tier'].map(value => ({
       name: '컨셉 상담 운영 판매 범위 ' + value,
       production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-feng-shui"', 'CONCEPT_CONSULT_V1 = "' + value + '"'),
       staging: BASE_STAGING,
-      expectFailure: value === '0' ? false : /vars.CONCEPT_CONSULT_V1/,
+      expectFailure: ['0', APPROVED_CONCEPT_SALES.join(',')].includes(value) ? false : /vars.CONCEPT_CONSULT_V1/,
     })),
     ...['true','false','missing'].map(value=>({
       name:'Toss production '+value,

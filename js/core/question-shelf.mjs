@@ -122,7 +122,7 @@ async function readOpen(view, known) {
     const body = response.ok ? await response.json() : null;
     const open = known.filter((id) => Array.isArray(body?.open) && body.open.includes(id));
     if (!open.length) return [];
-    // 판매 스위치와 화면 스위치는 따로 켜진다. 화면은 상품 전체가 한 번에 빌드되므로 하나만 확인한다.
+    // 서버와 화면은 따로 배포된다. 연 상품의 화면은 한 번에 빌드되므로 하나만 확인한다.
     const page = await view.fetch(`/consultations/${open[0]}/`, { method: 'HEAD', credentials: 'omit', signal: controller.signal });
     return page.ok ? open : [];
   } catch {

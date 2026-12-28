@@ -104,7 +104,7 @@ const staticCanonicalRouteEntries = STATIC_CANONICAL_ROUTES.map((route) => ({
 const coreRoutes = [
   { path: "/heukwol", changefreq: "monthly", priority: 0.8 },
   ...["love-secret","new-year","life-book","neo","tea","codex","ziwei","astrology","vedic","sukuyo-compat","legacy-naming","karma","fusion"].map(slug => ({path:`/consultations/${slug}`,changefreq:"monthly",priority:0.7})),
-  // 컨셉 상담: 화면 스위치가 켜져 있고 상품 정의가 seo.indexable 인 것만 싣는다(lib/concept-consult/catalog.mjs).
+  // 컨셉 상담: 운영에서 열었고 상품 정의가 seo.indexable 인 것만 싣는다(lib/concept-consult/catalog.mjs).
   ...conceptSitemapPaths().map((path) => ({ path, changefreq: "monthly", priority: 0.7 })),
   { path: "/saju/career-style", changefreq: "monthly", priority: 0.8 },
   { path: "/saju/free", changefreq: "weekly", priority: 0.85 },

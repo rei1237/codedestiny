@@ -3343,7 +3343,7 @@ async function processCoinGateFromPricing(request, env, body, pricingResult) {
   if (pricingResult.pricing?.featureKey === 'neo-education-career')
     return failure(409, 'DEDICATED_ORDER_REQUIRED', '진로 지도 화면에서 준비한 주문으로 결제를 진행해 주세요.');
 
-  const enabled = assertFeatureEnabled(pricingResult.pricing);
+  const enabled = assertFeatureEnabled(pricingResult.pricing, env);
   if (!enabled.ok) {
     return failure(403, enabled.code || "FEATURE_DISABLED", enabled.message || "현재 이용할 수 없는 기능입니다.");
   }

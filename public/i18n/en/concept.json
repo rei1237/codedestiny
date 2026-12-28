@@ -3,7 +3,7 @@
     "fengShui": {
       "name": "Feng Shui for Your Home",
       "question": "What kind of home would suit my birth chart?",
-      "lead": "What catches your eye when you come home and keeps you from relaxing? Yundal reads your Four Pillars and Zi Wei Dou Shu charts to explore how you unwind. Neo picks one thing to move today.",
+      "lead": "Yundal reads the five elements in your Four Pillars chart to explore your temperament and the settings that bring out your strengths. If you know your birth time, Yundal also uses Zi Wei Dou Shu to see where you unwind. Neo shows you how to arrange your furniture and accessories.",
       "masters": "A home reading with Yundal and Neo",
       "yun": "Yundal",
       "neo": "Neo",
@@ -26,8 +26,8 @@
         "line": "“Now I can open the door without having to think about where to put my feet.”"
       },
       "sample": {
-        "title": "An example of bringing in more Wood",
-        "body": "Wood is the impulse to start something and grow, like a new shoot. If it takes you a while to get going each morning, try opening the curtains before buying a plant.\n\nPut a small wooden tray in a patch of light. Leave one thing you need tomorrow on it. If you spend less time looking for it in the morning, you’ve found a good spot."
+        "title": "An example for a Yang Wood person born in spring",
+        "body": "When you take on a project, you tend to spot where to begin. Yang Wood is often pictured as a tall tree putting out branches in spring. You gain momentum when the goal is clear and you can choose how to reach it.\n\nToo many exciting ideas can make it harder to get started. Before a meeting ends, pick one idea to try first. At home, leave just the materials for that task on your desk so you can pick up where you left off in the morning."
       },
       "sampleNote": "This is a sample. Your suggestions will depend on your birth chart and the time information you provide.",
       "diff": "Twelve illustrated chapters take you from everyday habits like airing out a room to choosing a neighborhood. No address or home photos needed.",
@@ -35,21 +35,21 @@
       "ctaStart": "Enter my details",
       "timeNote": "With a birth time, we can also explore the stars associated with home and rest in Zi Wei Dou Shu. If you don’t know your birth time, we’ll read the year, month and day pillars and leave out the star reading.",
       "needTime": "Enter your time of birth or choose “Unknown.”",
-      "faqNoviceA": "Just enter your date of birth and gender. The five elements use the qualities of wood, fire, earth, metal and water to describe your temperament. We explain them through familiar scenes at home.",
+      "faqNoviceA": "Just enter your date of birth and gender. The five elements draw on the qualities of wood, fire, earth, metal and water to describe your temperament. We explain them through the way you take on new projects and relate to others.",
       "privacy": "Your birth details and gender are used to calculate your chart and prepare the AI reading. After payment you can reopen the reading from your library.",
       "privacyLink": "Privacy policy",
       "reopen": "Reopen my feng shui reading",
       "loading": "Yundal and Neo are taking a closer look at each space",
       "relatedTitle": "Your life reading",
-      "relatedLine": "Explore how your temperament comes through beyond the home",
+      "relatedLine": "Discover when your strengths shine at work and in relationships",
       "seo": {
         "title": "Feng Shui for Your Home | Four Pillars and Zi Wei Dou Shu",
         "description": "Explore colors, objects, desk and bed placement, neighborhoods and pets that fit your daily rhythm. Yundal and Neo share 12 chapters on everything from a clear entryway to ways to ease worries about bad luck."
       },
       "c1": {
-        "title": "Your natural temperament at home",
+        "title": "Your natural temperament and the settings that suit you",
         "alt": "A book and compass in the shade of leaves",
-        "tip": "What’s the first thing you reach for when you walk in?"
+        "tip": "Where do you think most clearly when you open a book?"
       },
       "c2": {
         "title": "Balancing the five elements with light and materials",

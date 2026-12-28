@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "274371211824d67e",
+      "signature": "61cd2b42589b7b72",
       "lastmod": "2026-12-28"
     },
     "/about/": {
@@ -615,7 +615,7 @@
       "lastmod": "2026-12-28"
     },
     "/fortune-tea-house/": {
-      "signature": "0616f8bbdef5cf5f",
+      "signature": "ba893e8f1b8af15f",
       "lastmod": "2026-12-28"
     },
     "/fortune/": {
@@ -1099,7 +1099,7 @@
       "lastmod": "2026-12-28"
     },
     "/ggulggul/services/": {
-      "signature": "2e232cfa521b41ee",
+      "signature": "f9fc78bf82290d6c",
       "lastmod": "2026-12-28"
     },
     "/guides/": {
@@ -1115,7 +1115,7 @@
       "lastmod": "2026-12-28"
     },
     "/heukwol/": {
-      "signature": "e4e2269dca749212",
+      "signature": "3470629269a4beb7",
       "lastmod": "2026-12-28"
     },
     "/human-design/guide/": {
@@ -1843,7 +1843,7 @@
       "lastmod": "2026-12-28"
     },
     "/new-year-ai-consultation/": {
-      "signature": "03d494ed5cddac09",
+      "signature": "944def8dc8817318",
       "lastmod": "2026-12-28"
     },
     "/oracle/geomancy/": {
@@ -2147,7 +2147,7 @@
       "lastmod": "2026-12-28"
     },
     "/saju/free/": {
-      "signature": "1c37870764059432",
+      "signature": "ec304fbb261d065c",
       "lastmod": "2026-12-28"
     },
     "/saju/guide/": {

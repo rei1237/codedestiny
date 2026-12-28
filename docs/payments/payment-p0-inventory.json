@@ -1,5 +1,5 @@
 {
-  "base": "0c29ba321edb94f34b25d48b76bab7337d8def52",
+  "base": "73f52d8eb37484c681cf07e2e1b05b8b5b5196e3",
   "products": [
     {
       "productId": "neo-education-career",
@@ -3569,8 +3569,7 @@
         "worker/lib/record-library.js",
         "worker/lib/review-product-catalog.js",
         "worker/payments/consultation-products.js",
-        "worker/routes/paid-narrative-retry.js",
-        "worker/wrangler.toml"
+        "worker/routes/paid-narrative-retry.js"
       ],
       "status": "EXECUTION_ADAPTER_TESTED; SERVICE_E2E_UNVERIFIED"
     },
@@ -9567,7 +9566,7 @@
     },
     {
       "file": ".github/workflows/cloudflare-pages-deploy.yml",
-      "sha256": "4c3190fb4429c8bae781d6a554e03dc259ee6571b00cdadd4700381083e656b1",
+      "sha256": "211522d371dc6f0abebdddac5951ef6aa41361c2e268c22f8ae90baddb3c9fc3",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -12247,7 +12246,7 @@
     },
     {
       "file": "app/consultations/[slug]/_concept/ConceptResultView.tsx",
-      "sha256": "033d2c67c99543cbd6a515d02bcdace3e8a4c6638b03dcf0f904bb6c1c7ce982",
+      "sha256": "424259b6ce3b8399a5b8f1e1987c777d05df260c4f06a5ce7848e57b5c01d58c",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12262,8 +12261,16 @@
       "apiPaths": []
     },
     {
+      "file": "app/consultations/[slug]/_concept/FengShuiInsight.tsx",
+      "sha256": "fcb11da7f05e3f405efe4ba7861cb54e635a0a23106b912b20b25883fc3bbb2a",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "app/consultations/[slug]/_concept/concept-api.ts",
-      "sha256": "d435ea7549035b246f805a7a1ea3a05d9adef6fe7445606721bd9c694e1f4d73",
+      "sha256": "9f3febfcdcd22d57b27c72e02fbf3e26efae8ad58d3d6abe8c41502ce1d4213b",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12356,7 +12363,7 @@
     },
     {
       "file": "app/consultations/[slug]/page.tsx",
-      "sha256": "e7661de036eefd3f3f82f12405980e567f6255e6a09848a2138040851061b401",
+      "sha256": "4b334237e1fc7e0ee46fe8edc6d43acfb534f97bb8fc508a27c9b4322158e660",
       "route": "/consultations/[slug]/",
       "frontendType": "React",
       "features": [
@@ -19499,7 +19506,7 @@
     },
     {
       "file": "config/consultation-voice-manifest.json",
-      "sha256": "840e9e90dbdd09c37283b683876bd70fc22f47d160b47eb17e2a104b287a867f",
+      "sha256": "dd1b0e5dcf27ff468e1c6722aca33d9c665a6037d72d71f8a281329b6eb883ad",
       "route": null,
       "frontendType": null,
       "features": [
@@ -20337,7 +20344,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "f1596a603985ae3fc8a59c6d10055ec6885b635024344e6779130dc0fb12d36c",
+      "sha256": "8feb0382632f85cae0a539a26761337fca64b1a34278952d429c9177455b39a2",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -25266,7 +25273,7 @@
     },
     {
       "file": "i18n/authored/concept-10.json",
-      "sha256": "5c22e084602e0874a1bc8f10806c9c20c6c699d7e4e4ccaade5f52f71d5541eb",
+      "sha256": "79267245abc156003bce598718f418308ddb37d70807db2cf3c494e1069fdb72",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -26447,7 +26454,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "e85a32d29bfd98f001f7b286f135b83c3ba76c91303dce02cff4f61bda9eb1ac",
+      "sha256": "2f374a4f45de564a54ff940825c3b833168faeab5e6677e887730c0ad5bda56e",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -32885,7 +32892,7 @@
     },
     {
       "file": "lib/admin/prompt-lab-registry.mjs",
-      "sha256": "7ef69684577b37f645786a5da5f3b068ef108d4169d21f76247e45f75ae69934",
+      "sha256": "3fbc8a733cde6f1c6cc6fc89d8afdd03b9fda48596ce386743f75f43a4db94f0",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33299,7 +33306,7 @@
     },
     {
       "file": "lib/catalog/service-discovery.mjs",
-      "sha256": "83e676d54ab188e913e6d56d2272c487497499a75eddafd4a5198ec61c79ac82",
+      "sha256": "31d36f3bde473c43db55bbde0ab421262a8ac7957bf9d772d9c8f42f7bf5f8c7",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33409,39 +33416,39 @@
         },
         {
           "key": "tarot-love-relationship",
-          "line": 252
+          "line": 260
         },
         {
           "key": "tarot-mindscan",
-          "line": 252
+          "line": 260
         },
         {
           "key": "sukuyo-compatibility-ai",
-          "line": 253
+          "line": 261
         },
         {
           "key": "nakshatra-compat",
-          "line": 254
+          "line": 262
         },
         {
           "key": "mbti-animal-compat",
-          "line": 254
+          "line": 262
         },
         {
           "key": "sukuyo-compatibility-ai",
-          "line": 254
+          "line": 262
         },
         {
           "key": "tarot-ijik",
-          "line": 256
+          "line": 264
         },
         {
           "key": "tarot-year-fortune",
-          "line": 257
+          "line": 265
         },
         {
           "key": "nakshatra-muhurta",
-          "line": 259
+          "line": 267
         }
       ],
       "apiPaths": []
@@ -33669,7 +33676,7 @@
     },
     {
       "file": "lib/concept-consult/flags.mjs",
-      "sha256": "298512313c92ff3e0bd201bafdf6121ba9e491967c984f5506ef26d493d038a2",
+      "sha256": "eb054e2b05f375352c0ca5f3be6a697532d4cee1737f1605d46489ade6eb5351",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33693,7 +33700,7 @@
     },
     {
       "file": "lib/concept-consult/products/feng-shui.mjs",
-      "sha256": "1396c51c123347e2f720094bf8075dc08f9f61702b1f8bdff67bc5df805e9280",
+      "sha256": "0caef8a5ef540581e00e51ded943e6d0f1f3796270adbb45ba0c04a07450383e",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -40604,7 +40611,7 @@
     },
     {
       "file": "public/en/index.html",
-      "sha256": "e6d9e50549d9f5dd43ac239e581d93fc14e59abcaf04f97ce2e8fd73b3776729",
+      "sha256": "82ceef161ba71fa07efbe85b30f99978fe285e1351d2700f51d235b447cd04b7",
       "route": "/en/",
       "frontendType": "static",
       "features": [
@@ -44668,7 +44675,7 @@
     },
     {
       "file": "public/ggulggul/index.html",
-      "sha256": "5dd2ef25d7db0d8a10aab13b0f08937f1bcdf56d81fee9bf46868067c72c6730",
+      "sha256": "e31e0f0baa24dd458372156bdfb480ac775922a4f0413301c79556e8979a61df",
       "route": "/ggulggul/",
       "frontendType": "static",
       "features": [
@@ -47036,7 +47043,7 @@
     },
     {
       "file": "public/i18n/de/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -47423,7 +47430,7 @@
     },
     {
       "file": "public/i18n/en/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -47810,7 +47817,7 @@
     },
     {
       "file": "public/i18n/es/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -48197,7 +48204,7 @@
     },
     {
       "file": "public/i18n/fr/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -48584,7 +48591,7 @@
     },
     {
       "file": "public/i18n/hi/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -49256,7 +49263,7 @@
     },
     {
       "file": "public/i18n/ko/concept.json",
-      "sha256": "451b80cba38e42d602bc0f0aa6fa31be7f73ff734cc26e8550361958e501fe29",
+      "sha256": "eef8a5ce8212a389d42f333b05ef58aeb6a86aac41518de9b832e1e82c0773e6",
       "route": null,
       "frontendType": null,
       "features": [
@@ -49635,7 +49642,7 @@
     },
     {
       "file": "public/i18n/ms/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -50022,7 +50029,7 @@
     },
     {
       "file": "public/i18n/nl/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -50409,7 +50416,7 @@
     },
     {
       "file": "public/i18n/vi/concept.json",
-      "sha256": "8ab18f0d6c3bc4901a68d89272501fb2e119ef7858def00c4a213957e1f98d9a",
+      "sha256": "24db875338df0f92dd9873ebf08bba71cd4f0660f800c40cf3fe6f830dc576f9",
       "route": null,
       "frontendType": null,
       "features": [
@@ -51237,7 +51244,7 @@
     },
     {
       "file": "public/index.html",
-      "sha256": "169329e22a263ccb705c3fd5d53e74f65dd66d1ecf43e5e648bd80f6f853f49e",
+      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -53295,7 +53302,7 @@
     },
     {
       "file": "public/ja/index.html",
-      "sha256": "26c0f193b8c5d918852dfb3af9bcd763e3361bde05a82d5000358b7896094edb",
+      "sha256": "fd775102679cf217d901e8df6fbb8bc375a321d3895ae627cc45855a355fb0ef",
       "route": "/ja/",
       "frontendType": "static",
       "features": [
@@ -59813,7 +59820,7 @@
     },
     {
       "file": "public/static/index.html",
-      "sha256": "169329e22a263ccb705c3fd5d53e74f65dd66d1ecf43e5e648bd80f6f853f49e",
+      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
       "route": "/static/",
       "frontendType": "static",
       "features": [
@@ -62017,7 +62024,7 @@
     },
     {
       "file": "public/zh-tw/index.html",
-      "sha256": "8b48bfd85a67c3aa0a77c45855ea17fc632aa8bdeee5fa831260ad544dc76e47",
+      "sha256": "1bc4752f843f395a9cadcf24bf12e3ef40ccedf4e4863a694f4f23746ce3994f",
       "route": "/zh-tw/",
       "frontendType": "static",
       "features": [
@@ -64075,7 +64082,7 @@
     },
     {
       "file": "public/zh/index.html",
-      "sha256": "bd8bebf2cec16ec0c875ea920c6dda4ec0f2d377c38f068e69dae1aea88d830a",
+      "sha256": "f78669b1c8929faf154bc227ea15cc2de048997ed05a61110bd69485c8bf3d95",
       "route": "/zh/",
       "frontendType": "static",
       "features": [
@@ -67909,7 +67916,7 @@
     },
     {
       "file": "worker/lib/concept-consult/prompt.js",
-      "sha256": "21695bf3e41a9e3ae1b8fb9efb26b955f0957eb8a211aabe49477cc7eb80ad06",
+      "sha256": "f204c87f66443240fd3fe3336944eb4df686fe57f1e087094bb50c6b66182dff",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -72804,7 +72811,7 @@
     },
     {
       "file": "worker/lib/review-product-catalog.js",
-      "sha256": "5196ca95bf102a0b951ef7d344fca32c56a5e4a728a572f0e25d9c0c410fcef0",
+      "sha256": "d1bc1848051fd8bb89a2e39d7e5ac1ddd1c904506750d2afa46f1f4537708320",
       "route": null,
       "frontendType": null,
       "features": [
@@ -75651,7 +75658,7 @@
     },
     {
       "file": "worker/routes/billing.js",
-      "sha256": "c372fafba4a83cf15afd9e51de92312d25b933be363affd573cf2bf2aa1359c8",
+      "sha256": "bab372789e37cd26292f35984276b66792891972fce318115b4591948ecb8782",
       "route": null,
       "frontendType": null,
       "features": [
@@ -78346,15 +78353,10 @@
     },
     {
       "file": "worker/wrangler.toml",
-      "sha256": "1cf2575a5701771a8a581eb2c6df4d28cececf5437a61a02c931b13ab38991b9",
+      "sha256": "b3f2a7397cc8174305c48d4b394e4af17a2677e7502cd63dcb476e064e8f8c45",
       "route": null,
       "frontendType": null,
-      "features": [
-        {
-          "key": "concept-feng-shui",
-          "line": 85
-        }
-      ],
+      "features": [],
       "apiPaths": []
     },
     {
