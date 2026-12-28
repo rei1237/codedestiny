@@ -30,8 +30,9 @@ export default function ExplorePicker({ cards, copy, promo, until, pick, onPick 
     const target = root.current?.querySelector('[data-step]');
     target?.focus({ preventScroll:true });
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const top = root.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0 || top > innerHeight * .4) window.scrollTo({ top:scrollY + top - 12, behavior:smooth ? 'smooth' : 'instant' });
+    // 위에 붙어 있는 머리글에 제목이 가리지 않을 만큼은 .picker 의 scroll-margin-top 이 정한다.
+    const top = root.current.getBoundingClientRect().top;
+    if (top < parseFloat(getComputedStyle(root.current).scrollMarginTop) - 1 || top > innerHeight * .4) root.current.scrollIntoView({ block:'start', behavior:smooth ? 'smooth' : 'instant' });
   }, [round]);
 
   const candidates = step === 'cards' ? pickCandidates(cards, concern, mode, promo) : [];

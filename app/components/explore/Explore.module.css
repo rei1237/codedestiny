@@ -79,7 +79,7 @@
 .wide{display:none}
 .reads span{display:block;margin-top:7px;text-align:center;font-size:13px;line-height:1.35;font-weight:600;letter-spacing:-.03em;text-wrap:balance}
 
-.picker{margin:24px calc(-1*var(--gutter)) 0;padding:18px var(--gutter) 24px;background:var(--night);color:#fff}
+.picker{scroll-margin-top:calc(var(--head) + 8px);margin:24px calc(-1*var(--gutter)) 0;padding:18px var(--gutter) 24px;background:var(--night);color:#fff}
 .picker header{display:flex;align-items:center;gap:12px}
 .picker .face{width:60px;height:60px}
 .asked{list-style:none;padding:0;margin:16px 0 20px;display:grid;gap:8px}

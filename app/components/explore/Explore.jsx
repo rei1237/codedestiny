@@ -287,10 +287,10 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const strip = pick ? <ExplorePicker cards={cards} {...cardProps} pick={pick} onPick={setPick} /> : (
     <button type="button" className={s.yeoni} onClick={() => setPick(FIRST_PICK)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-      <img className={s.face} src="/images/explore/yeoni-guide-160.webp" srcSet="/images/explore/yeoni-guide-160.webp 160w, /images/explore/yeoni-guide-320.webp 320w" sizes="(min-width:900px) 112px, 78px" width="160" height="160" alt="" />
+      <img className={s.face} src="/images/explore/yeoni-guide-160.webp" srcSet="/images/explore/yeoni-guide-160.webp 160w, /images/explore/yeoni-guide-320.webp 320w" sizes="(min-width:900px) 112px, 78px" width="160" height="160" alt="" fetchPriority="low" />
       <span className={s.say}><b>{copy.strip.lead}</b><em>{copy.strip.title}</em><small>{copy.strip.note}</small></span>
       {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-      <span className={s.fan} aria-hidden="true">{[0, 1, 2].map(key => <img key={key} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" />)}</span>
+      <span className={s.fan} aria-hidden="true">{[0, 1, 2].map(key => <img key={key} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" fetchPriority="low" />)}</span>
     </button>
   );
 
@@ -338,11 +338,11 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
       <div className={s.results} ref={results}>
         {!filtered && SHELVES.map((shelf, row) => (
           <Shelf key={shelf.id} id={shelf.id} name={copy.shelf[shelf.id]} copy={copy} onMore={chooseShelf}>
-            {shelfCards(cards, shelf.id, promo).slice(0, SHELF_SIZE).map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.shelf} eager={!row && index < 3} />)}
+            {shelfCards(cards, shelf.id, promo).slice(0, SHELF_SIZE).map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.shelf} first={!row && index < 2} eager={!row && index < 3} />)}
           </Shelf>
         ))}
         {filtered && list.length > 0 && (
-          <div className={s.grid}>{list.map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.grid} eager={index < 2} />)}</div>
+          <div className={s.grid}>{list.map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.grid} first={index < 2} />)}</div>
         )}
         {filtered && !list.length && (
           <section className={s.none}>

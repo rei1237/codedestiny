@@ -7,7 +7,7 @@ const SPARE = '/images/home/illustrated/yeoni-joy-160.webp';
 const set = (base, type) => `${base}-360.${type} 360w, ${base}-720.${type} 720w`;
 
 // 그림을 못 받으면 연이 그림으로, 그것도 안 되면 빈칸으로 둔다. 깨진 그림 표시는 보이지 않는다.
-export function Poster({ name, pos, sizes, eager }) {
+export function Poster({ name, pos, sizes, eager, first }) {
   const [broken, setBroken] = useState(0);
   const image = useRef(null);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function Poster({ name, pos, sizes, eager }) {
       {!broken && <source type="image/avif" srcSet={set(base, 'avif')} sizes={sizes} />}
       <img
         ref={image} src={broken ? SPARE : base + '-360.webp'} srcSet={broken ? undefined : set(base, 'webp')} sizes={broken ? undefined : sizes}
-        width="360" height="480" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" hidden={broken > 1}
+        width="360" height="480" alt="" loading={eager || first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async" hidden={broken > 1}
         style={pos ? { objectPosition:pos } : undefined} onError={() => setBroken(step => step + 1)}
       />
     </picture>
@@ -50,8 +50,8 @@ function Price({ card, copy, promo, until }) {
   );
 }
 
-function ExploreCard({ card, copy, promo, until, sizes, eager, why, order }) {
-  const poster = <Poster name={card.img || card.id} pos={card.pos} sizes={sizes} eager={eager} />;
+function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, order }) {
+  const poster = <Poster name={card.img || card.id} pos={card.pos} sizes={sizes} eager={eager} first={first} />;
   const dealt = order !== undefined;
   const by = hosts(card, copy.by);
   return (
