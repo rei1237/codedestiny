@@ -232,13 +232,15 @@
 .page .charts button { min-width: 44px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--cd-pass-ornament); border-radius: 12px; background: transparent; }
 .page .charts button[aria-pressed="true"] { border-color: var(--cd-samples-rose); background: var(--cd-samples-blush); font-weight: 700; }
 .page .charts dl > div { border-color: var(--cd-samples-line); }
-.page .charts table { font-size: clamp(13px, 2.8vw, 15px); }
+.page .charts table { border-bottom: 1px solid var(--cd-samples-line); font-size: clamp(13px, 2.8vw, 15px); }
 .page .charts caption { padding-inline: 0; }
 .page .charts :is(th, td) { border-top: 1px solid var(--cd-samples-line); }
 .page .charts thead th { color: var(--cd-samples-rose); }
 .page .charts td:nth-child(3) { background: var(--cd-samples-blush); }
-.page .charts details > summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
-.page .charts details > summary::marker { color: var(--cd-samples-rose); }
+.page .charts details > summary { position: relative; display: block; min-height: 44px; padding: 10px 30px 10px 0; list-style: none; cursor: pointer; }
+.page .charts details > summary::-webkit-details-marker { display: none; }
+.page .charts details > summary::after { content: ""; position: absolute; top: 17px; right: 6px; width: 8px; height: 8px; border: solid var(--cd-samples-rose); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.page .charts details[open] > summary::after { transform: translateY(4px) rotate(225deg); }
 .charts [role="group"] button { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; overflow-wrap: anywhere; }
 .charts [role="group"] button span { display: block; color: var(--cd-samples-muted); font-size: 13px; }
 .charts [role="group"] picture { display: block; width: 100%; }

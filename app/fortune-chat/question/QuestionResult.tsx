@@ -130,7 +130,7 @@ function FollowUps({ row, onRow }: { row: ChatConsultation; onRow: (row: ChatCon
   return (
     <section className={styles.follow} aria-labelledby="yeoni-follow">
       <h2 id="yeoni-follow">이어 묻기</h2>
-      <p className={styles.quiet}>{open ? `${talk.limit}번 중 ${talk.remaining}번 남았어요. 답을 읽고 더 궁금한 것을 물어보세요.` : "이어 묻기를 모두 썼어요."}</p>
+      <p className={styles.quiet}>{open ? `${talk.remaining}번 더 물어볼 수 있어요. 답을 읽고 더 궁금한 것을 적어 주세요.` : "이어 묻기를 모두 썼어요."}</p>
       {talk.exchanges.length > 0 && <ol className={styles.exchanges}>{talk.exchanges.map((item) => <li key={item.id}><h3>{item.question}</h3><div className={styles.reply}><PersonaAvatar persona="yeoni" mood="read" size="sm" decorative /><div>{paragraphs(item.text).map((part, index) => <p key={index}>{part}</p>)}</div></div></li>)}</ol>}
       {pending && (
         <div className={styles.notice} role="status">

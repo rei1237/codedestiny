@@ -76,7 +76,7 @@ test('이어 묻기 횟수는 서버 값이고, 이어 묻기가 없는 등급�
  await mount(React.createElement(Result,{row:consultation(),onRow(){},onNew(){}}));
  assert.equal(document.querySelector('textarea'),null);
  await mount(React.createElement(Result,{row:consultation({plan:'flow'}),onRow(){},onNew(){}}));
- assert.ok(document.querySelector('textarea'));assert.match(text(),/1번 중 1번 남았어요/);
+ assert.ok(document.querySelector('textarea'));assert.match(text(),/1번 더 물어볼 수 있어요/);
 });
 
 test('결과는 표지에서 첫 장으로 가고, 차례와 저장된 근거·정리·한마디로 읽힌다',async()=>{
