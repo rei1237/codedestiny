@@ -39,7 +39,7 @@ test('footer directory: 25 links, byte-identical home slot while off, services l
   const shell = new JSDOM(read('index.html')).window.document;
   const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
   assert.equal(links.length, FLOW_V2 ? 0 : 25);
-  assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]:not([data-nav-key])`).length, FLOW_V2 ? 1 : 0);
+  assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]:not([data-nav-key]):not([data-key="home.nav.allServices"])`).length, FLOW_V2 ? 1 : 0);
   assert.equal(shell.querySelectorAll('.yh-services-hubs a').length, FLOW_V2 ? HOME_HUB_HREFS.length : 0);
 });
 

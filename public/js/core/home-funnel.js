@@ -385,6 +385,12 @@
       requestAnimationFrame(function () { folded.scrollIntoView({ block: 'start' }); });
     }
     if (isFinder) {
+      // 옛 찾기 화면 대신 둘러보기로 간다. 함수가 없는 환경(테스트 등)은 옛 경로를 그대로 쓴다.
+      if (typeof window.__cdExploreTarget === 'function') {
+        var exploreHash = hash === 'services' || hash.indexOf('services/') === 0 || hash === 'homeFinder' ? '#' + hash : '#services';
+        var exploreTo = window.__cdExploreTarget(exploreHash, location.search, location.pathname);
+        if (exploreTo) { location.replace(exploreTo); return; }
+      }
       doc.classList.remove('cdh-input-open');
       history.replaceState(null, '', location.pathname + location.search);
       openAllFortunes(hash.split('/')[1] || '', hash === 'homeFinder' ? null : catalogTarget, new URLSearchParams(location.search).get('q') || '');

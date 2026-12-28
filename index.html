@@ -564,6 +564,34 @@ var q=out.toString();l.replace('/saju/free/'+(q?'?'+q:''));}catch(e){}})();</scr
   document.head.appendChild(preload);
 })();
 </script>
+<!-- 옛 찾기 화면 주소(#services/…, #homeFinder, ?action=cdOpenAllFortunes, ?q=)는 화면을 그리기 전에 둘러보기로 옮긴다.
+     모르는 쿼리(결제·로그인 복귀 등)가 하나라도 있으면 옮기지 않는다. 서버 이동이 없는 앱에서도 같은 결과가 나온다. -->
+<style>html.cd-explore-leaving body{visibility:hidden}</style>
+<script data-marker="cd-explore-redirect-v20261228">(function(){try{
+var TOPIC={today:['topic','today'],love:['topic','love'],compatibility:['topic','love'],work:['topic','work'],money:['topic','work'],career:['topic','work'],flow:['topic','life'],life:['topic','life'],self:['topic','self'],family:['topic','family'],ask:['shelf','draw'],etc:['shelf','draw'],tarot:['method','tarot']};
+var PASS=/^(?:q|lang|ref|utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|msclkid)$/;
+window.__cdExploreTarget=function(hash,search,path){
+  var h=String(hash||'').replace(/^#/,''),from=new URLSearchParams(search||''),to=new URLSearchParams(),safe=true;
+  from.forEach(function(v,k){
+    if(k==='action'&&v==='cdOpenAllFortunes')return;
+    if(!PASS.test(k))safe=false;
+    if(k!=='q')to.append(k,v);
+  });
+  if(!safe)return null;
+  var q=(from.get('q')||'').trim();
+  var finder=h==='services'||h.indexOf('services/')===0||h==='cdServiceIndex'||h==='cdFinder'||h==='homeFinder';
+  if(!finder&&from.get('action')!=='cdOpenAllFortunes'&&!(q&&!h))return null;
+  var pick=h.indexOf('services/')===0&&Object.prototype.hasOwnProperty.call(TOPIC,h.slice(9))?TOPIC[h.slice(9)]:null;
+  if(pick)to.set(pick[0],pick[1]);
+  if(q)to.set('q',q);else if(h==='homeFinder')to.set('focus','search');
+  var seg=/^\/(en|ja|zh|zh-tw)(?=\/|$)/.exec(path||'');
+  var app=false;try{app=!!(window.__cdAppContext&&window.__cdAppContext.isApp());}catch(e){}
+  var query=to.toString();
+  return (seg?seg[0]:'')+'/ggulggul/services/'+(app?'index.html':'')+(query?'?'+query:'');
+};
+var target=window.__cdExploreTarget(location.hash,location.search,location.pathname);
+if(target){window.__cdExploreLeaving=true;document.documentElement.classList.add('cd-explore-leaving');setTimeout(function(){document.documentElement.classList.remove('cd-explore-leaving');},4000);location.replace(target);}
+}catch(e){}})();</script>
 <!-- 조기 테마·모바일 런타임 클래스 확정 (FOUC 방지: 렌더차단 CSS 이전 · cd-early-runtime-class-hoist-v20260712)
      cd-mobile-runtime 과 mobile-safe-render 는 반드시 함께 붙인다 — 모바일 레이아웃 정본이
      두 클래스를 모두 요구하는데, mobile-lite.css 의 첫 페인트 레이어는 앞의 하나만으로 앱바를
@@ -602,12 +630,12 @@ var cdIsApp=false;try{var cdAppCtx=window.__cdAppContext;cdIsApp=!!(cdAppCtx&&ty
    🔴 이 커밋은 성능을 개선하지 않는다 — 점수를 8fc05dd53 이전으로 되돌릴 뿐이다.
       TBT 는 베일 뒤에 그대로 있고, Speed Index 는 8.0s -> 10.9s 로 나빠진다(8fc05dd53 기록값).
       사용자가 그 트레이드오프를 알고 선택했다. 근본 원인(Style & Layout 이 메인스레드의 59%)은 미해결. */
-/* The approved scene is limited to the service home; functional deep links keep their existing cover. */
+/* 기본 서비스 홈은 바로 연다(2026-11-24 결정). 기능 딥링크만 기존 덮개를 쓴다. 둘러보기로 나가는 방문은 덮개를 쓰지 않는다. */
 var cdEntryHome=/^\/(?:ggulggul\/?)?$/.test(location.pathname)&&!location.hash;
 try{new URLSearchParams(location.search).forEach(function(v,k){if(!/^(lang|ref|utm_[a-z_]+|gclid|fbclid)$/.test(k))cdEntryHome=false;});}catch(e){cdEntryHome=false;}
 var cdSkipEntry=false;try{cdSkipEntry=localStorage.getItem('cd:service-entry:skip')==='1';}catch(e){}
 var cdReduce=!!(mm&&mm('(prefers-reduced-motion: reduce)').matches);
-if(!cdEntryHome&&!["#homeStoryTitle","#homeFinder"].includes(location.hash)&&(cdTouch||cdAuthHint)&&!cdBooted&&cdNavType!=='back_forward'&&!cdSkipEntry&&!cdReduce){d.classList.add('cd-boot-gate');if(cdEntryHome)d.classList.add('cd-entry-home');try{sessionStorage.setItem('cdBootGateShownV1','1');}catch(e){}setTimeout(function(){d.classList.remove('cd-boot-gate','cd-boot-gate-out','cd-entry-home');},8000);}
+if(!cdEntryHome&&!window.__cdExploreLeaving&&!["#homeStoryTitle","#homeFinder"].includes(location.hash)&&(cdTouch||cdAuthHint)&&!cdBooted&&cdNavType!=='back_forward'&&!cdSkipEntry&&!cdReduce){d.classList.add('cd-boot-gate');if(cdEntryHome)d.classList.add('cd-entry-home');try{sessionStorage.setItem('cdBootGateShownV1','1');}catch(e){}setTimeout(function(){d.classList.remove('cd-boot-gate','cd-boot-gate-out','cd-entry-home');},8000);}
 /* 인증바(#authQuickLinks) 첫 페인트 높이 예약 — 확정 카드가 늦게 들어오며 히어로를 밀어내는 것을 막는다.
    실측 2026-08-29 (프로덕션 16b294592, 412x823 dpr1.75, CPU 4x, Playwright layout-shift sources):
    게스트 CLS 0.0000 / 캐시 로그인 CLS 0.5728. 히어로가 y166 -> y486 으로 320px 밀렸고,
@@ -1012,7 +1040,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
 <meta property="og:url" content="https://code-destiny.com/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-6a827d4c833e">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b51204b5d7d0">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
@@ -1021,7 +1049,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="대통령 운세를 미리 짚은 명리학자가 만든 운세 | 꿀꿀 운세">
 <meta name="twitter:description" content="꿀꿀 운세는 대통령 운세를 미리 짚은 명리학자 박병하(네오)가 만든 운세 서비스예요. 사주·자미두수·베다점·숙요점·타로·휴먼 디자인·MBTI를 만나보세요.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-6a827d4c833e">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b51204b5d7d0">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
 <script type="application/ld+json">
 {
@@ -1143,7 +1171,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-6a827d4c833e",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b51204b5d7d0",
       "width": 1200,
       "height": 630
     },
@@ -9643,7 +9671,7 @@ root.querySelector('[data-cd-free-promo-share]').addEventListener('click',functi
           <a class="moon-preview-link" href="#cdFortunePick" data-cd-scroll-target="cdFortunePick" data-cd-trans data-key="home.nav.astrologyHub">점성술</a>
           <a class="moon-preview-link" href="#cdAiFeatures" data-cd-scroll-target="cdAiFeatures" data-cd-trans data-key="home.nav.aiConsult">심층 상담</a>
           <a href="/codedestiny-novel.html" data-cd-trans data-key="home.nav.story">스토리</a>
-          <a href="#cdServiceIndex" data-cd-service-index-jump="1" data-cd-trans data-key="home.nav.allServices">전체 서비스</a>
+          <a href="/ggulggul/services/" data-cd-trans data-key="home.nav.allServices">전체 서비스</a>
         </nav>
       </div>
       <!-- 상단바 바로 아래 상시 노출 계정 진입 바(cd-auth-topbar-entry-v20260820).
@@ -19356,7 +19384,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
 <script defer src="/js/core/shell-sheet.js?v=build-da33f4e5c013"></script>
 <script defer src="/js/core/saju/reading-navigation.js"></script>
 <script defer src="/js/core/home-surface-motion.js"></script>
-<script defer src="/js/core/home-funnel.js?v=build-426acf829c6a"></script>
+<script defer src="/js/core/home-funnel.js?v=build-993f76762003"></script>
 <script type="module" src="/js/core/yehwa-home.mjs"></script>
 <script type="module" src="/js/core/home-yeoni.mjs?v=build-3f81a8f20c9a"></script>
 <script type="module" src="/js/core/home-story-library.mjs?v=build-36665a7f1d44"></script>
@@ -19490,7 +19518,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-6a827d4c833e';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-b51204b5d7d0';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -33658,7 +33686,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-6a827d4c833e',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-b51204b5d7d0',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},

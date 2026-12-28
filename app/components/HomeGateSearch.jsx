@@ -14,7 +14,7 @@ import s from './home-gate.module.css';
 import { ONE_QUESTION_HREF, matchesOneQuestion } from '@/lib/marketing/one-question-entry.mjs';
 
 // 브랜드 관문(/) 의 검색 한 칸(2026-12-22 사용자 요청 "진입화면과 꿀꿀운세가 너무 겹친다").
-// 결과는 그 자리에서 다섯 개까지만 보여 주고, 전체 목록은 꽃정원(/ggulggul/?q=…#homeFinder: 모든 운세를 같은 검색어로 연다)에 맡긴다.
+// 결과는 그 자리에서 다섯 개까지만 보여 주고, 전체 목록은 둘러보기(/ggulggul/services/?q=…: 같은 검색어로 연다)에 맡긴다.
 const campaignEnd = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
 const LIMIT = 5;
 const isYeongnyangi = item => (item.featureKey?.startsWith('yeongnyangi-') || item.href?.startsWith('/yeongnyangi/'));
@@ -62,7 +62,7 @@ export default function HomeGateSearch({ startPrice }) {
       <a href="/channel/">카카오톡으로 받기</a>
     </nav>}
     <h2 id="homeGateSearchTitle" className={s.searchTitle}>{words.title}</h2>
-    <form className={s.field} role="search" action="/ggulggul/#homeFinder" onSubmit={e => { if (!term) e.preventDefault(); }}>
+    <form className={s.field} role="search" action="/ggulggul/services/" onSubmit={e => { if (!term) e.preventDefault(); }}>
       <Search size={20} aria-hidden="true" />
       <input ref={input} type="search" name="q" aria-label={words.label} placeholder={words.hint} maxLength={90} value={typed} autoComplete="off"
         onCompositionStart={() => { composing.current = true; }}
@@ -80,7 +80,7 @@ export default function HomeGateSearch({ startPrice }) {
         <p className={s.nearby}>{words.nearby}</p>
         <ul>{nearby.map(item => <Result key={item.id} item={item} />)}</ul>
       </>}
-      <a className={s.all} href={`/ggulggul/?q=${encodeURIComponent(term)}#homeFinder`}>{words.more} <span aria-hidden="true">→</span></a>
+      <a className={s.all} href={`/ggulggul/services/?q=${encodeURIComponent(term)}`}>{words.more} <span aria-hidden="true">→</span></a>
     </div>}
   </section>;
 }
