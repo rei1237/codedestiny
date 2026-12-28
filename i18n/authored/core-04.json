@@ -29,18 +29,18 @@
     "ms": "Pick tarot, saju or compatibility and ask Yeoni about one worry"
   },
   "home.svcDesc.love-secret-ai": {
-    "ko": "우리 연애가 지금 어디쯤인지 사주로 꼼꼼한 연애 리포트를 받아요",
-    "en": "Get a detailed saju love report on where your relationship is right now",
-    "ja": "ふたりの恋がいまどこにいるのか、四柱推命で詳しい恋愛レポートを受け取れます",
-    "zh-CN": "用四柱看看你们的恋爱走到哪一步了，收到一份详细的恋爱报告",
-    "zh-TW": "用四柱看看你們的戀愛走到哪一步了，收到一份詳細的戀愛報告",
-    "vi": "Get a detailed saju love report on where your relationship is right now",
-    "hi": "Get a detailed saju love report on where your relationship is right now",
-    "es": "Get a detailed saju love report on where your relationship is right now",
-    "fr": "Get a detailed saju love report on where your relationship is right now",
-    "de": "Get a detailed saju love report on where your relationship is right now",
-    "nl": "Get a detailed saju love report on where your relationship is right now",
-    "ms": "Get a detailed saju love report on where your relationship is right now"
+    "ko": "나의 연애 성향부터 상대의 성격, 두 사람의 궁합까지 사주로 꼼꼼히 읽어요",
+    "en": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "ja": "あなたの恋愛傾向から相手の性格、ふたりの相性まで四柱推命で詳しく読み解きます",
+    "zh-CN": "从你的恋爱倾向到对方的性格、两人的合盘，用四柱细细解读",
+    "zh-TW": "從你的戀愛傾向到對方的性格、兩人的合盤，用四柱細細解讀",
+    "vi": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "hi": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "es": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "fr": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "de": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "nl": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
+    "ms": "Get a detailed saju reading of your love style, your partner's personality and your compatibility"
   },
   "home.svcDesc.compatibility": {
     "ko": "두 사람의 운명을 겹쳐 보는 궁합",

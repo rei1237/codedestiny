@@ -1565,7 +1565,7 @@
     "svcDesc": {
       "master-love-codex": "A whole book on why your love life keeps going the same way",
       "fortune-tea-house": "Pick tarot, saju or compatibility and ask Yeoni about one worry",
-      "love-secret-ai": "Get a detailed saju love report on where your relationship is right now",
+      "love-secret-ai": "Get a detailed saju reading of your love style, your partner's personality and your compatibility",
       "compatibility": "Compatibiliteit die twee levenslijnen over elkaar legt",
       "fortune-chat": "Just one question! Yeoni answers it right on point with saju, tarot and more",
       "neo-operation-room": "Tell Neo one worry and get a straight answer on what to do next",
@@ -2685,14 +2685,14 @@
       "lifeText19": "Relaties en werk volgens de tien sterren",
       "lifeText20": "Keuzes in lange en jaarlijkse cycli",
       "lifeText21": "Slotzin",
-      "loveText0": "30 liefdeshoofdstukken met Yeoni en Hanbi",
+      "loveText0": "34 liefdeshoofdstukken met Yeoni en Hanbi",
       "loveText1": "Je liefdesaard",
       "loveText2": "Liefdestrends en je vraag",
       "loveText3": "Sterktes, zwaktes en gevoelens",
-      "loveText4": "Partner, compatibiliteit en idealen",
+      "loveText4": "What your partner is like",
       "loveText5": "Conflict, trouw, hereniging en grenzen",
       "loveText6": "Lange cycli, dit jaar, data en huwelijk",
-      "loveText7": "Toenadering, gesprekken en oefening",
+      "loveText7": "Courtship, conversation, charm and where to meet",
       "loveText8": "Your natural love style — who you are in love",
       "loveText9": "Wanneer je hart eerst reageert",
       "loveText10": "Je relatie nu en de kernvraag",
@@ -2720,8 +2720,8 @@
       "loveText32": "Van flirten naar vertrouwen",
       "loveText33": "Acties voor elke relatiefase",
       "loveText34": "Woorden die een gesprek openen",
-      "loveText35": "Uitstraling, toon en stijl",
-      "loveText36": "Zeven dagen oefenen",
+      "loveText35": "Your charm in your chart — color, style, voice and first impression",
+      "loveText36": "Where and when to meet someone — direction, place and mood",
       "loveText37": "Een slotwoord van je adviseur",
       "warningText0": "4 delen · 27 hoofdstukken",
       "warningText1": "Zwarte Maan · Inhoudsvoorproefje",
@@ -2797,7 +2797,12 @@
       "askYeongnyangi": "One question to explore in depth? Ask Yeongnyangi",
       "warningText39": "Je tien jaren",
       "warningText40": "Tienjarige cycli, jaren om op te letten en het beeld van dit jaar",
-      "yearText23": "Werk en loopbaan"
+      "yearText23": "Werk en loopbaan",
+      "loveText38": "The two of you together",
+      "loveText39": "Your partner’s nature — who they are",
+      "loveText40": "Compatibility overview — what happens when you meet",
+      "loveText41": "Personality match — where you fit and where you clash",
+      "loveText42": "Lasting compatibility — daily life and a future together"
     },
     "neoEducation": {
       "alt": "Neo in menselijke gedaante opent een boek in een bibliotheek vol sterrenlicht",
@@ -13708,30 +13713,32 @@
       }
     },
     "love_secret_ai": {
-      "fallbackTitle": "Reads your love life through your Saju chart, split into six parts and twenty-eight sections.",
-      "tagline": "From love-fortune and temperament to compatibility, conflict, timing, and practice -- each item is split and written separately. Enter the other person's birth year and the compatibility items get calculated together.",
-      "premiumIntro": "Love Secret isn't a single overall review -- it splits the six parts above into twenty-eight sections and writes each one separately.",
+      "fallbackTitle": "Are the two of you a good match? From your love style to your compatibility, read it all through Saju.",
+      "tagline": "Your love style, your partner’s personality, your compatibility, favorable dates and good places to meet are written across 8 parts and 34 chapters. Enter your partner’s birth date and your compatibility is read from both Saju charts.",
+      "premiumIntro": "Love Secret isn’t a single overall review -- from your natural love temperament to your compatibility and good places to meet, it is split into eight parts and thirty-four chapters, each written separately.",
       "fallbackCta": "View Love Secret",
       "ctaNote": "The entire relationship analysis opens after payment.",
-      "feats": {
-        "0": "Read your love style, strengths, vulnerabilities and attachment patterns from your chart, topic by topic",
-        "1": "Enter your partner’s birth details to include compatibility, ideal-partner tendencies and emotional distance",
-        "2": "View this year’s love patterns alongside favorable dates selected from calculated daily cycles",
-        "3": "Separate sensitive topics, including conditions for reconciliation, infidelity tendencies and self-protection, into their own sections"
-      },
+      "feats": [
+        "Read your love style, strengths, vulnerabilities and attachment patterns from your chart, topic by topic",
+        "Enter your partner’s birth date to add 4 chapters on their personality and love style and 5 chapters on your compatibility",
+        "View this year’s love patterns alongside favorable dates selected from calculated daily cycles",
+        "Separate sensitive topics, including conditions for reconciliation, infidelity tendencies and self-protection, into their own sections"
+      ],
       "premiumAudience": {
         "0": "Those exhausted from having no way to confirm the other person's real feelings",
         "1": "Those who now need to decide the timing of a confession or reunion",
         "2": "Those who can't reach their own conclusion on whether to hold on or let go"
       },
-      "premiumChapters": {
-        "0": "Core love fortune and answers to your question",
-        "1": "Your own love temperament -- strengths, weaknesses, psychology",
-        "2": "The other person, compatibility, ideal type",
-        "3": "Conflict, infidelity, reunion, self-protection",
-        "4": "Grand Fortune, this year, good dates, marriage fortune",
-        "5": "Situationship strategy, conversation, charm, practice"
-      },
+      "premiumChapters": [
+        "Your natural love temperament",
+        "Core love fortune and the answer to your question",
+        "Your love style -- strengths, weaknesses, psychology",
+        "What kind of person your partner is",
+        "Your compatibility as a couple",
+        "Conflict, infidelity, reunion, self-protection",
+        "Grand Fortune, this year, good dates, marriage fortune",
+        "Dating strategy, conversation, charm, places to meet"
+      ],
       "premiumOutcomes": {
         "0": "It doesn't guarantee the other person's feelings or an outcome.",
         "1": "The expert consultation result is for reference only.",
@@ -13742,85 +13749,93 @@
         "1": "What's the love pattern I keep repeating?",
         "2": "Is it okay to keep this relationship going?"
       },
-      "valueCompare": {
-        "0": {
+      "valueCompare": [
+        {
           "axis": "Structure",
           "free": "A summary of temperament",
-          "premium": "A relationship analysis split into 6 parts, 28 sections"
+          "premium": "A love and compatibility analysis split into 8 parts, 34 chapters"
         },
-        "1": {
+        {
           "axis": "Perspective",
           "free": "You only",
-          "premium": "Includes the distance between you and the other person"
+          "premium": "You, your partner, and the distance between the two of you"
         },
-        "2": {
+        {
           "axis": "Guidance",
           "free": "General",
           "premium": "What to say now, and what to hold back"
         }
-      },
-      "faq": {
-        "0": {
+      ],
+      "faq": [
+        {
           "q": "Do you need the other person's information?",
-          "a": "With the other person's information, the relationship interpretation comes out far more concretely. Without it, your own love-pattern analysis is still possible."
+          "a": "Enter your partner’s birth date and the 9 chapters on their personality and your compatibility are read from both Saju charts. Without it, the same chapters are read for the kind of person who suits you, so no chapter is left out."
         },
-        "1": {
+        {
           "q": "Does it fix the other person's feelings?",
           "a": "No. It shows you the mood currently flowing and both the pull bringing you closer and the pull pushing you apart."
         },
-        "2": {
+        {
           "q": "What if the result hurts?",
           "a": "It doesn't cover things up with pleasant words. Instead, it also writes what would need to change for things to be different."
         }
-      },
-      "receives": {
-        "0": {
-          "title": "A 6-part, 28-section consultation",
-          "detail": "From love temperament to compatibility, conflict, timing, and action, split into twenty-eight sections written separately."
+      ],
+      "receives": [
+        {
+          "title": "An 8-part, 34-chapter consultation",
+          "detail": "From your love style to your partner’s personality, compatibility, conflict, timing, your charm and good places to meet, split into thirty-four chapters written separately."
         },
-        "1": {
-          "title": "Compatibility calculated with your partner",
-          "detail": "Enter your partner's birth details and get compatibility, ideal type, and emotional distance together."
+        {
+          "title": "Your partner’s personality and your compatibility",
+          "detail": "Enter your partner’s birth date to get 4 chapters on their personality and love style and 5 chapters on compatibility (overview, attraction, personality match, intimacy, and long-term match). If both birth times are known, the Zi Wei Dou Shu charts are read alongside."
         },
-        "2": {
+        {
           "title": "This year's love luck and lucky dates",
           "detail": "Covers lucky dates chosen from the calculated daily stem-branch and this year's love flow."
         },
-        "3": {
-          "title": "A 7-day action guide",
-          "detail": "You get love secrets you can act on starting today plus a day-by-day 7-day guide."
+        {
+          "title": "Your charm and good places to meet",
+          "detail": "You get the first impression, flattering colors and way of speaking found in your Saju, plus the directions, kinds of places and times of day that favor meeting someone."
         },
-        "4": {
+        {
           "title": "Save as PDF",
           "detail": "You can save the finished consultation as a PDF."
         }
-      },
-      "outline": {
-        "0": {
-          "title": "Core love luck and the answer to your question",
-          "detail": "Starts from where the relationship stands now and the answer to your free question."
+      ],
+      "outline": [
+        {
+          "title": "Your natural love temperament",
+          "detail": "Starts by showing what kind of person you are when you love."
         },
-        "1": {
-          "title": "Your love temperament — strengths, weaknesses, psychology",
+        {
+          "title": "Core love fortune and the answer to your question",
+          "detail": "Covers where the relationship stands now and the answer to your free question."
+        },
+        {
+          "title": "Your love style — strengths, weaknesses, psychology",
           "detail": "Splits attachment and expression style by day master and ten gods."
         },
-        "2": {
-          "title": "Your partner · compatibility · ideal type",
-          "detail": "Reads your partner's energy, the conditions for attraction, and your ideal type together."
+        {
+          "title": "What kind of person your partner is",
+          "detail": "Reads your partner’s personality and love style, the kind of relationship they want, and the ideal type you are drawn to."
         },
-        "3": {
+        {
+          "title": "Your compatibility as a couple",
+          "detail": "Reads the overview, attraction, personality match, intimacy and long-term match in five chapters."
+        },
+        {
           "title": "Conflict · wandering risk · reunion · self-protection",
           "detail": "Covers sensitive topics as separate sections too."
         },
-        "4": {
+        {
           "title": "Luck cycle · this year · lucky dates · marriage fortune",
           "detail": "Covers timing flow, calculated lucky dates, and marriage fortune."
         },
-        "5": {
-          "title": "Crush strategy · conversation · charm · action",
-          "detail": "Closes with lines you can use right now and a 7-day action guide."
+        {
+          "title": "Crush strategy · conversation · charm · places to meet",
+          "detail": "Closes with lines you can use right now, the charm found in your Saju, and good places to meet someone."
         }
-      }
+      ]
     },
     "fusion_fortune": {
       "fallbackTitle": "See where all six systems point to the same place, and where they diverge.",

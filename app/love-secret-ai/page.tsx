@@ -14,12 +14,12 @@ import { buildKrwOffer } from "@/lib/seo/paid-offer";
 const PAGE_PATH = "/love-secret-ai/";
 const PAGE_TITLE = "짝사랑 운세 | 재회·연애 마음 리딩 — 연애 비책";
 const PAGE_DESCRIPTION =
-  "생년월일 기반 사주 흐름으로 짝사랑, 썸, 재회, 이별 후 마음까지 읽어주는 연애 비책. 상대의 마음 결과 관계의 방향을 상담 문장으로 확인하세요.";
+  "생년월일 기반 사주 흐름으로 짝사랑, 썸, 재회, 이별 후 마음까지 읽어주는 연애 비책. 상대의 성격과 두 사람의 궁합, 관계의 방향을 상담 문장으로 확인하세요.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  keywords: ["연애운", "짝사랑 운세", "재회 가능성", "썸 운세", "연애 사주", "상대방 마음", "전문가 연애 상담"],
+  keywords: ["연애운", "짝사랑 운세", "재회 가능성", "썸 운세", "연애 사주", "연애 궁합", "상대방 마음", "전문가 연애 상담"],
   alternates: {
     canonical: `${siteSeo.siteUrl}${PAGE_PATH}`,
   },
@@ -49,7 +49,7 @@ const loveSecretFaqItems = [
   {
     question: "상대방 정보가 없어도 볼 수 있나요?",
     answer:
-      "네, 내 생년월일만으로도 지금 연애운의 큰 흐름을 볼 수 있습니다. 상대의 생년월일을 함께 입력하면 두 명식 사이의 궁합 결이 더해져 관계의 방향이 더 구체적으로 읽힙니다.",
+      "네, 내 생년월일만으로도 나의 연애 성향과 나와 잘 맞는 사람을 읽을 수 있습니다. 상대의 생년월일을 함께 입력하면 상대의 타고난 성격과 연애 성향, 두 사람의 궁합(끌림·성격·속궁합·오래가는 궁합)을 두 사주로 나란히 읽습니다. 상대의 태어난 시간은 몰라도 됩니다.",
   },
   {
     question: "재회 가능성도 알 수 있나요?",
@@ -191,7 +191,7 @@ export default function LoveSecretAiPage() {
         <ul>
           <li>상대가 지금 무슨 생각을 하는지 — 타인의 마음을 실시간으로 읽어 내지는 못합니다.</li>
           <li>재회 여부의 확답 — 다시 열릴 조건은 말씀드리지만 결과를 단정하지 않습니다.</li>
-          <li>정확한 날짜 — 흐름이 유리해지는 구간은 짚되, 특정 날짜를 찍지 않습니다.</li>
+          <li>그날의 결과 — 좋은 날짜는 계산해 짚어 드리지만, 그날 일어날 일까지 정해 드리지는 않습니다.</li>
           <li>상대를 바꾸는 방법 — 바꿀 수 있는 건 내가 관계를 운영하는 방식뿐입니다.</li>
         </ul>
         <h2 suppressHydrationWarning data-cd-copy="intro.love-secret-ai.faq">자주 묻는 질문</h2>
