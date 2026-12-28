@@ -5,7 +5,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards } from '../../lib/marketing/explore-cards.mjs';
 import { findCards, searchIndex } from '../../lib/marketing/explore-search.mjs';
-import { EMPTY, SHELF_IDS, SHELF_SIZE, TOPIC_IDS, WORRY_IDS, exploreQuery, filterCards, isFree, parseExploreState, pickScope, shelfCards } from '../../lib/marketing/explore-view.mjs';
+import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
+import { pickCandidates } from '../../lib/marketing/explore-picks.mjs';
+import { EMPTY, SHELF_IDS, SHELF_SIZE, TOPIC_IDS, WORRY_IDS, WORRY_SIZE, exploreQuery, filterCards, isFree, parseExploreState, pickScope, shelfCards } from '../../lib/marketing/explore-view.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -83,4 +85,32 @@ test('질문형 상담은 목록에 섞이지 않고, 서버가 판매 중이라
   assert.ok(concepts.length && concepts.every(card => card.concept && card.keys.length === 2 && !ids(cards).includes(card.id)));
   const view = read('app/components/explore/Explore.jsx');
   assert.match(view, /readOpenConcepts\(/);
+});
+
+test('판매가 열린 질문형 상담 넷은 고민·주제·검색·추천에 나오고, 닫히거나 앱이면 어디에도 없다', async () => {
+  const LIVE = { 'money-bowl':['money', 'work', '돈'], 'nine-charm':['self', 'love', '매력'], 'marriage-secret':['compat', 'love', '결혼'], 'reunion-reading':['reunion', 'love', '재회'] };
+  const NOT_FOR_SALE = ['saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle'];
+  const concepts = exploreConceptCards(json('public/i18n/ko/concept.json'));
+  const server = (open, app = false) => ({ AbortController, setTimeout, clearTimeout, __cdAppContext:{ isApp:() => app }, fetch:async () => ({ ok:true, json:async () => ({ open }) }) });
+  const shown = await readOpenConcepts(ids(concepts), server([...Object.keys(LIVE), ...NOT_FOR_SALE]));
+  assert.deepEqual([...shown].sort(), Object.keys(LIVE).sort());
+  const open = [...cards, ...concepts.filter(card => shown.includes(card.id))];
+  assert.equal(open.length, 108);
+  const keys = open.map(card => card.fk).filter(Boolean);
+  assert.equal(new Set(keys).size, keys.length, '상품 키');
+  const index = searchIndex({ registry, copy:catalog, cards:open, now:Date.parse('2026-12-28T00:00:00+09:00') });
+  const options = { promo:true, worries:WORRY_ITEMS };
+  const deep = ['people', 'work', 'year', 'self'].flatMap(concern => pickCandidates(open, concern, 'deep', true).map(({ card }) => card.id));
+  for (const [id, [worry, topic, query]] of Object.entries(LIVE)) {
+    const found = ids(filterCards(open, { ...EMPTY, worry }, options));
+    assert.equal(found[1], id, worry);
+    assert.ok(found.length >= 3 && found.length <= WORRY_SIZE, worry);
+    assert.ok(ids(filterCards(open, { ...EMPTY, topic }, options)).includes(id), topic);
+    assert.ok(findCards(index, query).matches.includes(id), query);
+    assert.ok(deep.includes(id), id);
+  }
+  for (const id of NOT_FOR_SALE) assert.ok(!ids(concepts).includes(id) && !ids(cards).includes(id) && !Object.values(WORRY_ITEMS).flat().includes(id), id);
+  for (const view of [server([]), server(Object.keys(LIVE), true), { ...server([]), fetch:async () => { throw new Error('offline'); } }]) {
+    assert.deepEqual(await readOpenConcepts(ids(concepts), view), []);
+  }
 });
