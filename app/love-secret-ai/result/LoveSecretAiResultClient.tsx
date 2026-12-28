@@ -1325,6 +1325,8 @@ function LoveSecretResultPageContent({
   const copy = useLoveSecretResultCopy();
   const topic = toText(consultation.topic) || copy.topicFallback;
   const groups = useMemo(() => groupLoveSections(sections), [sections]);
+  // 장 머리의 부 이름은 상담의 판(4판·5판)에 따라 달라 제목 목록을 함께 넘긴다.
+  const planTitles = useMemo(() => sections.map((section) => section.title), [sections]);
   const flowGroups = useMemo(() => groups.filter((group) => group.spec.placement === "flow"), [groups]);
   const deckGroups = useMemo(() => groups.filter((group) => group.spec.placement === "deck"), [groups]);
   const [activePage, setActivePage] = useState(0);
@@ -1365,13 +1367,13 @@ function LoveSecretResultPageContent({
         pages.push({
           id: `love-secret-${group.spec.id}-${index}`,
           label: toDisplayText(section.title).slice(0, 12) || copy.chapterFallback(pages.length + 1),
-          content: <LoveSecretResultSection index={pages.length} number={chapterNumberOf(section)} kicker={copy.speakerNames ? loveChapterKicker(section.title) : ""} section={section} speakerNames={names} />,
+          content: <LoveSecretResultSection index={pages.length} number={chapterNumberOf(section)} kicker={copy.speakerNames ? loveChapterKicker(section.title, planTitles) : ""} section={section} speakerNames={names} />,
           groupId: group.spec.id,
         });
       });
     });
     return pages;
-  }, [deckGroups, copy, chapterNumberOf, names]);
+  }, [deckGroups, copy, chapterNumberOf, names, planTitles]);
 
   const deckJumpTargets = useMemo(() => deckGroups.map((group) => ({
     id: group.spec.id,
@@ -1491,7 +1493,7 @@ function LoveSecretResultPageContent({
 
         {/* 요약 그룹은 히어로가 이미 담당하므로 흐름 배치에서 제외한다. */}
         {flowGroups.filter((group) => group.spec.id !== "summary" && group.spec.id !== "letter").map((group) => (
-          <LoveSecretGroupCard key={group.spec.id} group={group} expandForExport={expandForExport} chapterNumberOf={chapterNumberOf}>
+          <LoveSecretGroupCard key={group.spec.id} group={group} expandForExport={expandForExport} chapterNumberOf={chapterNumberOf} planTitles={planTitles}>
             {group.spec.id === "practice" && (secrets.length > 0 || (reading?.sevenDayGuide || []).length > 0) ? (
               <>
                 {/* 새 판은 7일 실천을 표로 그린다. 체크리스트는 비책만 맡아 같은 줄이 두 번 나오지 않게 한다. */}
@@ -1550,7 +1552,7 @@ function LoveSecretResultPageContent({
         )}
 
         {flowGroups.filter((group) => group.spec.id === "letter").map((group) => (
-          <LoveSecretGroupCard key={group.spec.id} group={group} expandForExport={expandForExport} chapterNumberOf={chapterNumberOf} />
+          <LoveSecretGroupCard key={group.spec.id} group={group} expandForExport={expandForExport} chapterNumberOf={chapterNumberOf} planTitles={planTitles} />
         ))}
 
         {consultation.finalLine && (
@@ -1594,11 +1596,13 @@ function LoveSecretGroupCard({
   group,
   expandForExport,
   chapterNumberOf,
+  planTitles,
   children,
 }: {
   group: LoveSectionGroup;
   expandForExport: boolean;
   chapterNumberOf?: (section: ResultSection) => number | undefined;
+  planTitles?: readonly string[];
   children?: ReactNode;
 }) {
   const copy = useLoveSecretResultCopy();
@@ -1636,7 +1640,7 @@ function LoveSecretGroupCard({
           <div className="grid gap-5">
             {group.sections.map((section, index) => {
               const number = chapterNumberOf?.(section);
-              const kicker = copy.speakerNames ? loveChapterKicker(section.title) : "";
+              const kicker = copy.speakerNames ? loveChapterKicker(section.title, planTitles) : "";
               return (
               <article key={`${group.spec.id}-${index}`} id={number ? `love-chapter-${number}` : undefined} className={styles.chapterArticle}>
                 {kicker && <p className={styles.chapterKicker}>{kicker}</p>}

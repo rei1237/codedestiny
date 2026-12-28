@@ -189,9 +189,10 @@ describe("정밀지표 영문 키 0건", () => {
 });
 
 describe("공동 마스터(연이·서한비) 화자 배정", () => {
-  test("7개 그룹 모두 화자가 있고, 상대·위험·시기는 서한비, 나머지는 연이다", () => {
-    expect(Object.keys(LOVE_SPEAKER_BY_GROUP).sort()).toEqual(LOVE_SECRET_AI_GROUPS.map((group) => group.key).sort());
-    expect(LOVE_SPEAKER_BY_GROUP).toEqual({ nature: "yeoni", core: "yeoni", self: "yeoni", partner: "hanbi", risk: "hanbi", timing: "hanbi", action: "yeoni" });
+  test("모든 부에 화자가 있고, 상대·궁합·위험·시기는 서한비, 나머지는 연이다", () => {
+    expect(Object.keys(LOVE_SPEAKER_BY_GROUP).sort()).toEqual(loveSecretGroupsForPlan(5).map((group) => group.key).sort());
+    for (const group of LOVE_SECRET_AI_GROUPS) expect(LOVE_SPEAKER_BY_GROUP[group.key]).toBeTruthy();
+    expect(LOVE_SPEAKER_BY_GROUP).toEqual({ nature: "yeoni", core: "yeoni", self: "yeoni", partner: "hanbi", compat: "hanbi", risk: "hanbi", timing: "hanbi", action: "yeoni" });
   });
 
   test("페르소나가 없으면 그룹 시스템 프롬프트는 예전과 바이트 단위로 같다", () => {

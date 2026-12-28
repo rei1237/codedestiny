@@ -35,10 +35,11 @@ export function buildLoveSecretPdfChapters(source: LoveSecretPdfSource, speakerN
     sections = splitLoveSecretAnswerByTitles(answer);
     if (!sections.length && answer) sections = [{ title: LOVE_SECRET_PDF_FALLBACK_TITLE, body: answer }];
   }
+  const planTitles = sections.map((section) => section.title);
   return sections.map((section) => {
     const speaker = resolveLoveSpeaker(section.title);
     return {
-      kicker: loveChapterKicker(section.title),
+      kicker: loveChapterKicker(section.title, planTitles),
       title: section.title.trim(),
       body: section.body,
       speaker: speakerNames[speaker],

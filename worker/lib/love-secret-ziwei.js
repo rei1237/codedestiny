@@ -148,8 +148,32 @@ function personBlock(title, person, names) {
   return [`[${title}]`, ...rows];
 }
 
-/** 부마다 필요한 명반 근거만 고른다. 이 부에 쓸 근거가 없으면 빈 배열. */
-export function loveSecretZiweiLines(ziwei, groupKey) {
+/** 두 명반을 겹쳐 본 자리와, 명식·명반이 함께 가리키는 것. */
+function pairOverlayLines(pair) {
+  const lines = [];
+  const overlay = [
+    landingLine('상대의 명궁은 손님 명반의', pair.partnerMingOntoMe),
+    landingLine('손님의 명궁은 상대 명반의', pair.myMingOntoPartner),
+    landingLine('상대의 부부궁은 손님 명반의', pair.partnerSpouseOntoMe),
+    landingLine('손님의 부부궁은 상대 명반의', pair.mySpouseOntoPartner),
+    pair.myIdealMatchesPartner.length ? `- 손님 부부궁의 별 ${join(pair.myIdealMatchesPartner)}이(가) 상대의 명궁에도 있음` : '',
+    pair.partnerIdealMatchesMe.length ? `- 상대 부부궁의 별 ${join(pair.partnerIdealMatchesMe)}이(가) 손님의 명궁에도 있음` : '',
+    pair.sharedSpouseStars.length ? `- 두 사람의 부부궁에 같은 별 ${join(pair.sharedSpouseStars)}이(가) 있음` : '',
+    ...transferLine('손님의', pair.giftsToPartner).map((line) => `${line}(상대 명반)`),
+    ...transferLine('상대의', pair.giftsToMe).map((line) => `${line}(손님 명반)`),
+  ].filter(Boolean);
+  if (overlay.length) lines.push('[두 명반을 겹쳐 본 자리]', ...overlay);
+  if (pair.themes.length) lines.push('[명식과 명반이 함께 가리키는 것]',
+    ...pair.themes.map((row) => `- ${row.theme}: 명식 ${row.saju} · 명반 ${row.ziwei}${row.agree ? ' — 두 쪽이 같은 말을 함' : ' — 두 쪽이 다르게 말함'}`));
+  return lines;
+}
+
+/**
+ * 부마다 필요한 명반 근거만 고른다. 이 부에 쓸 근거가 없으면 빈 배열.
+ * split(5판): 두 명반을 겹쳐 본 자리는 궁합 부(compat)가 맡고, 상대 부(partner)는 상대 한 사람의 명반만 읽는다.
+ * split 이 없으면 4판 출력 그대로다.
+ */
+export function loveSecretZiweiLines(ziwei, groupKey, { split = false } = {}) {
   if (!ziwei || ziwei.mode !== 'dual' || !ziwei.mine) return [];
   const { mine, partner, pair } = ziwei;
   const lines = [];
@@ -158,22 +182,12 @@ export function loveSecretZiweiLines(ziwei, groupKey) {
   if (groupKey === 'partner') {
     lines.push(...personBlock('손님의 자미두수 명반 — 인연의 자리', mine, ['spouse']));
     if (partner) lines.push(...personBlock(`상대의 자미두수 명반 — ${partner.bureau}`, partner, ['ming', 'spouse', 'fortune']));
-    if (pair) {
-      const overlay = [
-        landingLine('상대의 명궁은 손님 명반의', pair.partnerMingOntoMe),
-        landingLine('손님의 명궁은 상대 명반의', pair.myMingOntoPartner),
-        landingLine('상대의 부부궁은 손님 명반의', pair.partnerSpouseOntoMe),
-        landingLine('손님의 부부궁은 상대 명반의', pair.mySpouseOntoPartner),
-        pair.myIdealMatchesPartner.length ? `- 손님 부부궁의 별 ${join(pair.myIdealMatchesPartner)}이(가) 상대의 명궁에도 있음` : '',
-        pair.partnerIdealMatchesMe.length ? `- 상대 부부궁의 별 ${join(pair.partnerIdealMatchesMe)}이(가) 손님의 명궁에도 있음` : '',
-        pair.sharedSpouseStars.length ? `- 두 사람의 부부궁에 같은 별 ${join(pair.sharedSpouseStars)}이(가) 있음` : '',
-        ...transferLine('손님의', pair.giftsToPartner).map((line) => `${line}(상대 명반)`),
-        ...transferLine('상대의', pair.giftsToMe).map((line) => `${line}(손님 명반)`),
-      ].filter(Boolean);
-      if (overlay.length) lines.push('[두 명반을 겹쳐 본 자리]', ...overlay);
-      if (pair.themes.length) lines.push('[명식과 명반이 함께 가리키는 것]',
-        ...pair.themes.map((row) => `- ${row.theme}: 명식 ${row.saju} · 명반 ${row.ziwei}${row.agree ? ' — 두 쪽이 같은 말을 함' : ' — 두 쪽이 다르게 말함'}`));
-    }
+    if (pair && !split) lines.push(...pairOverlayLines(pair));
+  }
+  if (groupKey === 'compat' && split) {
+    lines.push(...personBlock('손님의 자미두수 명반', mine, ['ming', 'spouse']));
+    if (partner) lines.push(...personBlock(`상대의 자미두수 명반 — ${partner.bureau}`, partner, ['ming', 'spouse']));
+    if (pair) lines.push(...pairOverlayLines(pair));
   }
   if (groupKey === 'risk') {
     const spouse = personBlock('손님의 자미두수 명반 — 인연의 자리', mine, ['spouse']);
@@ -190,7 +204,7 @@ export function loveSecretZiweiLines(ziwei, groupKey) {
   return [...lines,
     '위 명반 근거는 명식과 나란히 읽습니다. 명식의 글자와 명반의 별이 같은 이야기를 하는 지점을 먼저 말하고, 다르게 말하는 지점은 명식의 말과 명반의 말을 나란히 놓습니다.',
     '궁과 별은 위에 적힌 것만 부르고, 별을 처음 부를 때 어떤 별인지 한마디로 풀어 줍니다.',
-    ...(groupKey === 'partner' && !partner ? ['상대의 명반은 없습니다. 상대의 궁과 별은 꺼내지 않고, 상대 이야기는 상대 명식의 글자로만 합니다.'] : []),
+    ...((groupKey === 'partner' || groupKey === 'compat') && !partner ? ['상대의 명반은 없습니다. 상대의 궁과 별은 꺼내지 않고, 상대 이야기는 상대 명식의 글자로만 합니다.'] : []),
   ];
 }
 

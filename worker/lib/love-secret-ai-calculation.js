@@ -577,16 +577,24 @@ function partnerReferenceBase(saju) {
   };
 }
 
+// 오행 이름(목·화·토·금·수)에 받침 유무에 맞는 조사를 붙인다.
+function withJosa(word, pair) {
+  const code = String(word || "").charCodeAt(String(word || "").length - 1);
+  const hasFinal = code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 !== 0;
+  const [withFinal, withoutFinal] = pair.split("/");
+  return `${word}${hasFinal ? withFinal : withoutFinal}`;
+}
+
 function relationBetweenElements(a, b) {
   if (!a || !b) return "정보가 제한되어 있어 입력된 명식의 큰 흐름을 중심으로 봅니다.";
   const aLabel = ELEMENT_LABELS[a] || a;
   const bLabel = ELEMENT_LABELS[b] || b;
   if (a === b) return `${aLabel} 기운이 겹쳐 서로의 감정 리듬을 빠르게 알아차리지만, 같은 예민함이 부딪힐 수 있습니다.`;
-  if (GENERATE_TO[a] === b) return `${aLabel}이 ${bLabel}을 살리는 흐름이라 한쪽이 관계의 불씨를 자연스럽게 키워 주기 쉽습니다.`;
-  if (GENERATE_TO[b] === a) return `${bLabel}이 ${aLabel}을 살리는 흐름이라 상대가 편안함을 느낄 때 관계가 부드럽게 열립니다.`;
-  if (CONTROL_TO[a] === b) return `${aLabel}이 ${bLabel}을 제어하는 흐름이라 주도권과 속도 조절에서 긴장이 생길 수 있습니다.`;
-  if (CONTROL_TO[b] === a) return `${bLabel}이 ${aLabel}을 제어하는 흐름이라 확인을 서두를수록 방어가 올라올 수 있습니다.`;
-  return `${aLabel}과 ${bLabel}의 흐름은 직접 겹치기보다 대화 방식과 생활 리듬에서 조율점이 드러납니다.`;
+  if (GENERATE_TO[a] === b) return `${withJosa(aLabel, "이/가")} ${withJosa(bLabel, "을/를")} 살리는 흐름이라 한쪽이 관계의 불씨를 자연스럽게 키워 주기 쉽습니다.`;
+  if (GENERATE_TO[b] === a) return `${withJosa(bLabel, "이/가")} ${withJosa(aLabel, "을/를")} 살리는 흐름이라 상대가 편안함을 느낄 때 관계가 부드럽게 열립니다.`;
+  if (CONTROL_TO[a] === b) return `${withJosa(aLabel, "이/가")} ${withJosa(bLabel, "을/를")} 제어하는 흐름이라 주도권과 속도 조절에서 긴장이 생길 수 있습니다.`;
+  if (CONTROL_TO[b] === a) return `${withJosa(bLabel, "이/가")} ${withJosa(aLabel, "을/를")} 제어하는 흐름이라 확인을 서두를수록 방어가 올라올 수 있습니다.`;
+  return `${withJosa(aLabel, "과/와")} ${bLabel}의 흐름은 직접 겹치기보다 대화 방식과 생활 리듬에서 조율점이 드러납니다.`;
 }
 
 const BRANCH_RELATION_TEXT = Object.freeze({
