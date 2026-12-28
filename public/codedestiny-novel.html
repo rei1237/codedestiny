@@ -1609,7 +1609,8 @@ function openScenePicker(){
   openOv("idxOv");
 }
 
-/* 반대 슬롯에 새 배경을 준비한 뒤 .show를 넘긴다. 중복은 표시 중인 슬롯의 dataset.bgKey로 판정한다.
+/* --- background swap (crossfade A/B) ---
+   반대 슬롯에 새 배경을 준비한 뒤 .show를 넘긴다. 중복은 표시 중인 슬롯의 dataset.bgKey로 판정한다.
    S.bgSlot은 최근 요청을, shownBg()는 실제 표시를 가리킨다. */
 var _bgReq=0;
 /* 들어오는 슬롯의 ken-burns 를 처음부터 돌린다. 숨은 채로 제 주기를 돌던 슬롯이 임의 위상(scale 1.02~1.12)
