@@ -52,9 +52,17 @@ test("홈 셸의 내부 링크에는 후행 슬래시가 붙어 있다", () => {
 });
 
 test("푸터 링크에는 후행 슬래시가 붙어 있다", () => {
-  // 두 파일이 같이 가야 한다 — locale-footer.static.test.js 가 두 집합이 일치하는지 본다.
-  const footer = offenders(read("app/components/SiteFooterHub.jsx"), '\\bhref:\\s*"([^"]*)"');
-  assert.deepEqual(footer, [], `SiteFooterHub 에 슬래시 없는 링크가 있다: ${footer.join(" ")}`);
+  // 한국어 푸터는 /ggulggul/services/ 로 보내고, 그 화면의 디렉터리가 예전 푸터 링크를 잇는다.
+  for (const [rel, pattern] of [
+    ["app/components/SiteFooterHub.jsx", '\\shref="([^"]*)"'],
+    ["lib/brand/site-footer.ts", "\\bhref:\\s*'([^']*)'"],
+    ["lib/catalog/services-directory.mjs", "\\bhref:\\s*'([^']*)'"],
+  ]) {
+    const source = read(rel);
+    assert.match(source, new RegExp(pattern), `${rel} 에서 링크를 읽지 못했다`);
+    const found = offenders(source, pattern);
+    assert.deepEqual(found, [], `${rel} 에 슬래시 없는 링크가 있다: ${found.join(" ")}`);
+  }
 
   const copy = offenders(read("lib/i18n/siteFooterHubCopy.ts"), '"(/[^"]*)"');
   assert.deepEqual(copy, [], `siteFooterHubCopy 에 슬래시 없는 링크가 있다: ${copy.join(" ")}`);

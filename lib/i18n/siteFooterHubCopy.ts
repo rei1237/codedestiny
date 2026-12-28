@@ -23,8 +23,8 @@ import { Locale } from "./locales";
 
 /**
  * 링크 구조(그룹 편성과 href)는 로케일과 무관하므로 여기 한 번만 둔다.
- * 🔴 `app/components/SiteFooterHub.jsx` 의 `SEO_LINK_GROUPS` 와 **같은 href 집합**이어야 한다 —
- * `__tests__/ui/locale-footer.static.test.js` 가 부분집합 관계를 단언한다.
+ * 한국어 푸터는 이 묶음 대신 `/ggulggul/services/` 링크 하나만 둔다(2026-12-28). 여기 있는 색인 주소는 그 화면의
+ * 카드나 디렉터리(`lib/catalog/services-directory.mjs`)에도 있어야 한다 — `__tests__/ui/locale-footer.static.test.js` 가 단언한다.
  * 후행 슬래시가 붙은 항목은 의도다(`trailingSlash: true` 라 없으면 308 을 한 번 탄다).
  */
 export const FOOTER_LINK_GROUPS = [
