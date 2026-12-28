@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {CLOSED_TOSS_RELEASE} from './mock-sale-module.mjs';
 const require=createRequire(import.meta.url),Module=require('node:module');
 const auth={_id:'identity',ownerId:'owner',userId:'owner',revision:1,userKey:'123',environment:'SANDBOX'};
 const product={approved:true,nativeService:'tea',sku:'offline-tea',featureKey:'fortune-tea-house-tarot-consultation',
@@ -94,7 +95,7 @@ test('native adapter preserves immutable input, proves live orders and rereads t
 
 test('closed sales reject new intents and fabricated orders before writes while verified paid retries survive',async()=>{
  const closedBundle=await build({entryPoints:[path.join(root,'worker/toss/native-tea.js')],bundle:true,platform:'node',format:'cjs',write:false,
- plugins:[{name:'closed-sales-offline',setup(b){b.onLoad({filter:/\.(js|ts)$/},args=>{const contents=stubs[path.relative(root,args.path).replaceAll('\\','/')];if(contents)return {contents,loader:'js'};});}}]});
+ plugins:[{name:'closed-sales-offline',setup(b){b.onLoad({filter:/[\\/]toss-release\.mjs$/},()=>({contents:CLOSED_TOSS_RELEASE,loader:'js'}));b.onLoad({filter:/\.(js|ts)$/},args=>{const contents=stubs[path.relative(root,args.path).replaceAll('\\','/')];if(contents)return {contents,loader:'js'};});}}]});
  const closed=new Module(path.join(root,'closed-native.cjs'));closed._compile(closedBundle.outputFiles[0].text,closed.id);const prepare=closed.exports.prepareNativeTea;
  state.rows=[];state.purchases=[];state.catalog.splice(0,state.catalog.length,product);state.identity=true;state.order=order;
  assert.equal(closed.exports.nativeTeaCatalog()[0].available,false);

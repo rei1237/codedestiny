@@ -11,10 +11,10 @@ import {NEW_PURCHASES_AVAILABLE} from '../../../lib/toss-release.mjs';
 import faceReading from '../canonical/face-reading.mjs';
 
 const config=MAYI_LISTING;
-test('only the registered Mayi SKU is available in the Worker catalog while general sales are closed',()=>{
+test('only the registered Mayi SKU is approved among the native services in the Worker catalog',()=>{
   assert.equal(MAYI_LISTING.sku,'ait.0000019957.1e361df5.76910b6d05.7555220693');
   assert.equal(MAYI_LISTING.priceEvidence,'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.1e361df5.76910b6d05.7555220693');
-  assert.equal(NEW_PURCHASES_AVAILABLE,false);
+  assert.equal(NEW_PURCHASES_AVAILABLE,true);
   assert.equal(isMayiSku(MAYI_LISTING.sku),true);
   assert.equal(isMayiSku('ait.other.product'),false);
   assert.equal(approvedNativeTeaProduct(MAYI_LISTING.sku),MAYI_SALE);

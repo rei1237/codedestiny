@@ -1,4 +1,4 @@
-import '../../../scripts/lib/mock-network-guard.cjs';import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';
+import '../../../scripts/lib/mock-network-guard.cjs';import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';import {CLOSED_TOSS_RELEASE} from './mock-sale-module.mjs';
 const root=path.resolve(import.meta.dirname,'../../..'),Module=createRequire(import.meta.url)('node:module');globalThis.__letterTest={calls:[],result:null,row:null,purchase:null,order:null,refunds:0};
 const mocks={
  'lib/toss-release.mjs':'export const NEW_PURCHASES_AVAILABLE=true;','worker/toss/models.js':`export const TossPurchase={findOne:q=>({lean:async()=>{globalThis.__letterTest.filter=q;return globalThis.__letterTest.purchase;}})};`,'worker/toss/partner.js':`export const lookupOrder=async()=>{const s=globalThis.__letterTest;if(s.partnerError)throw s.partnerError;return s.order;};`,'worker/toss/purchases.js':`export const recordTossRefund=async()=>{globalThis.__letterTest.refunds++};`,'worker/yeongnyangi/repository.js':`export const readRequest=async()=>globalThis.__letterTest.row;`,'worker/yeongnyangi/delivery.js':`export const readAndContinueFortune=async()=>{globalThis.__letterTest.continues=(globalThis.__letterTest.continues||0)+1;globalThis.__letterTest.afterDelivery?.();return globalThis.__letterTest.current||globalThis.__letterTest.row;};`,'worker/yeongnyangi/payments/catalog.ts':`export const resolveStoredProduct=id=>({id,priceKRW:5000});`,'worker/yeongnyangi/service.ts':`export const prepareFortune=(...args)=>{globalThis.__letterTest.calls.push(args);return globalThis.__letterTest.result;};export const presentFortune=row=>({id:row._id,productId:row.productId});`};
@@ -56,8 +56,8 @@ test('Neo preparation uses the original generator with the exact adviser and nev
 });
 
 
-test('production sales policy rejects a new approved letter without preparation writes',async()=>{
- const compiled=await build({entryPoints:[path.join(root,'worker/toss/letter.js')],bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'closed-letter',setup(b){b.onLoad({filter:/\.(js|ts)$/},a=>{const rel=path.relative(root,a.path).replaceAll('\\','/');if(mocks[rel])return {contents:mocks[rel],loader:'js'};});}}]});
+test('closed sales policy rejects a new approved letter without preparation writes',async()=>{
+ const compiled=await build({entryPoints:[path.join(root,'worker/toss/letter.js')],bundle:true,platform:'node',format:'cjs',write:false,plugins:[{name:'closed-letter',setup(b){b.onLoad({filter:/[\\/]toss-release\.mjs$/},()=>({contents:CLOSED_TOSS_RELEASE,loader:'js'}));b.onLoad({filter:/\.(js|ts)$/},a=>{const rel=path.relative(root,a.path).replaceAll('\\','/');if(mocks[rel])return {contents:mocks[rel],loader:'js'};});}}]});
  const closed=new Module(path.join(root,'closed-letter.cjs'));closed._compile(compiled.outputFiles[0].text,closed.id);globalThis.__letterTest.calls=[];
  await assert.rejects(closed.exports.prepareTossLetter({},auth,body,[sale]),/TOSS_PURCHASES_DISABLED/);
  assert.equal(globalThis.__letterTest.calls.length,0);
