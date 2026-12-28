@@ -1,0 +1,113 @@
+/* 웹 홈 전용. 꽃정원과 공유하는 진열대의 상품·가격·표시 순서는 그대로 둔다. */
+.shelf {
+  width: min(100%, 960px);
+  min-width: 0;
+  margin: clamp(20px, 4vw, 40px) auto 0;
+}
+
+.shelf > :global(.cd-qshelf) {
+  --qs-title: var(--hm-ivory, #fff8e8);
+  --qs-ring: #ffe0a2;
+  --qs-card: #28233f;
+  --qs-line: #5b5075;
+  --qs-line-strong: #d2bbeb;
+  --qs-ink: #fffaf5;
+  --qs-muted: #d3cbe3;
+  --qs-price: #ffdea2;
+}
+
+.shelf :global(.cd-qshelf__title) {
+  margin-bottom: clamp(16px, 2.5vw, 24px);
+  text-align: center;
+  text-shadow: 0 2px 8px #0e0924;
+}
+
+.shelf :global(.cd-qshelf__list) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 1.6vw, 16px);
+}
+
+/* 좁은 화면에서는 세로 삽화 옆에 질문과 비용을 함께 보여 준다. */
+.shelf :global(.cd-qshelf) :global(.cd-qshelf__card) {
+  display: grid;
+  grid-template-columns: clamp(72px, 29%, 116px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(10px, 3vw, 16px);
+  padding: 9px;
+  border-radius: 16px;
+  text-align: left;
+}
+
+.shelf :global(.cd-qshelf__art) {
+  width: 100%;
+  border-radius: 9px;
+}
+
+.shelf :global(.cd-qshelf__body) {
+  min-width: 0;
+  gap: 4px;
+  padding: 4px 3px 4px 0;
+}
+
+.shelf :global(.cd-qshelf__question) {
+  font-size: clamp(max(16px, 1rem), .93rem + .35vw, 1.125rem);
+  line-height: 1.45;
+  letter-spacing: -.025em;
+}
+
+.shelf :global(.cd-qshelf__meta) {
+  flex-direction: row;
+  gap: 2px 10px;
+  padding-top: 3px;
+}
+
+.shelf :global(.cd-qshelf__price) {
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf :global(.cd-qshelf__need) {
+  color: #c1b8d4;
+}
+
+.shelf :global(.cd-qshelf) :global(.cd-qshelf__more) {
+  gap: 9px;
+  margin-top: 16px;
+  text-decoration: none;
+}
+
+.shelf :global(.cd-qshelf__more)::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 700px) {
+  .shelf :global(.cd-qshelf__list) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 960px) {
+  .shelf :global(.cd-qshelf__list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .shelf :global(.cd-qshelf) :global(.cd-qshelf__card) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+  }
+  .shelf :global(.cd-qshelf__art) { border-radius: 0; }
+  .shelf :global(.cd-qshelf__body) { padding: 16px; }
+  .shelf :global(.cd-qshelf__meta) { justify-content: space-between; padding-top: 10px; }
+}
+
+@media (hover: hover) {
+  .shelf :global(.cd-qshelf__card):hover { background-color: #332d4e; }
+  .shelf :global(.cd-qshelf__more):hover { color: var(--qs-price); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shelf :global(.cd-qshelf__card) { transition: transform .2s ease-out; }
+  .shelf :global(.cd-qshelf__card):hover { transform: translateY(-3px); }
+}

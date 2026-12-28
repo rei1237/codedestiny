@@ -1,5 +1,5 @@
 {
-  "base": "eee739da43a9bbff867b958a2d25cc4bf8d893fb",
+  "base": "3584eb81db5eed93b250b4721582edc9fbb0ad6a",
   "products": [
     {
       "productId": "neo-education-career",
@@ -615,6 +615,7 @@
         "index.html",
         "js/core/home-service-finder.js",
         "js/core/popular-services.mjs",
+        "js/core/popular-top5.mjs",
         "js/core/service-registry.js",
         "lib/catalog/service-discovery.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
@@ -657,6 +658,7 @@
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
         "public/js/core/popular-services.mjs",
+        "public/js/core/popular-top5.mjs",
         "public/js/core/service-registry.js",
         "public/static/index.html",
         "public/zh-tw/index.html",
@@ -6834,6 +6836,7 @@
         "index.html",
         "js/core/home-service-finder.js",
         "js/core/popular-services.mjs",
+        "js/core/popular-top5.mjs",
         "js/core/service-registry.js",
         "js/recommendations-core.mjs",
         "lib/admin/prompt-lab-registry.mjs",
@@ -6868,6 +6871,7 @@
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
         "public/js/core/popular-services.mjs",
+        "public/js/core/popular-top5.mjs",
         "public/js/core/service-registry.js",
         "public/js/recommendations-core.mjs",
         "public/static/index.html",
@@ -11707,7 +11711,7 @@
     },
     {
       "file": "app/components/HomeLandingSections.tsx",
-      "sha256": "de806ddab97924ca487502b2519204beee591117cd50ce7c39d804e0d9319501",
+      "sha256": "d1b7fefb706b922ec3ed1b718e7a839a46703eb014de6431a588e305c839940a",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11889,7 +11893,7 @@
     },
     {
       "file": "app/components/QuestionJourney.tsx",
-      "sha256": "5b9551ec2ddf0eb298170bc2707f3626430b4f4b515bc74568c20042d6f00f43",
+      "sha256": "1aea2236a4710f0795f16ecc1e19251e0fa85d77b7aaa7e9dfed515f3073d51b",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13190,7 +13194,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionResult.tsx",
-      "sha256": "80b2536a5e3d19102de2487c1aa504e31a726df7920f228ad93930d9db6d673f",
+      "sha256": "92432edaa79e4180c119f6bd36c64a95d7b6226eaaceb32007d54ef01bbcfd18",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -15014,7 +15018,7 @@
     },
     {
       "file": "app/page.js",
-      "sha256": "ea652c51461032a8c09d02400b0a4148aeb99859b7a954077f997867c6206b89",
+      "sha256": "98b9e1974d93252ff5b2a49b7869cb5296bc60a57989a1a40681df7d57a3a4d6",
       "route": "/",
       "frontendType": "React",
       "features": [],
@@ -16162,7 +16166,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/HeavenLightCinema.tsx",
-      "sha256": "73edec99bb0b90a20c3e43a5042a2e638e7ce4a292a97cc6e656a78c75bc6b6c",
+      "sha256": "782cea8ee648ac992fb60a9f0539a5678533c2c568238d045dc5b10a6310bcdd",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16218,7 +16222,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/NightHero.tsx",
-      "sha256": "df4f1ab525265ed6eeba6228113c7d6fa83cd44084448a5b99e43a8108b5b214",
+      "sha256": "a966fe2bfba7277a2aea4fd7932d2b3f9b037c10313820b6efccb3de4fba2f38",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16378,7 +16382,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/YeongnyangiSampleMenu.tsx",
-      "sha256": "7222a42369fb0b96985645818463d5e25197c58870b98db226d837cc738d0544",
+      "sha256": "5e1eaab3be2833120f8bc4601e81e75a27a4ed9bc0540d1f8247f9981b5606b9",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16418,7 +16422,7 @@
     },
     {
       "file": "app/yeongnyangi/_home/FortuneHome.tsx",
-      "sha256": "a63e2ce7d73b59298df201fa940a45b31c68c55291ae52cd8e335d76ac9df95e",
+      "sha256": "9689c2b0f10362490edc740ff0435ca2ea944334c81d6ccd8906b042a4d7a210",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -20549,7 +20553,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "b3f1f20d205b2f75bab44f5ac6e88724de326918249058120200ae90c457257c",
+      "sha256": "6a0182e2fa227a5a2f6373966f1ccc73f288c2d7511bd1f43592c95d4428f000",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -26659,7 +26663,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "2f374a4f45de564a54ff940825c3b833168faeab5e6677e887730c0ad5bda56e",
+      "sha256": "d7d0afbc51295c8f4568455b1a99892362b252ff0e2edbf2b3b46190cc63c496",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -30767,10 +30771,19 @@
     },
     {
       "file": "js/core/popular-top5.mjs",
-      "sha256": "e51ea8d151c478947b8134501121e06254d58e7e28d47bcb0fa5de41bd8b8a29",
+      "sha256": "2ea19f3fb2eb906ec272588ed06d708bb1af704f3047f05d58bf363b9c54a822",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "master-love-codex",
+          "line": 36
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 46
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -33676,7 +33689,7 @@
     },
     {
       "file": "lib/cms/live-pages.mjs",
-      "sha256": "11931db4577558d09d2949169edf82845fa30784837043f1ad1b1988eddcee9f",
+      "sha256": "47e35b002f1a190a488c80e1e6b9952e493447c77e8ca3a23b300c69bb32c17c",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33825,7 +33838,7 @@
     },
     {
       "file": "lib/cms/live-registry.mjs",
-      "sha256": "e8a26c92b5eb3dd7950dd0a535c8c90a2bccfc0fbffa8f24b1fb16313a9bb592",
+      "sha256": "14dc265015f7526189eee32ebf37db687fb04e7c514b251f392b01ea098b9934",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -37132,7 +37145,7 @@
     },
     {
       "file": "lib/marketing/home-draw-copy.mjs",
-      "sha256": "00a6f61baac4eb0e994ed733d15e3632e11ee665aa232edd2e3c87769bb5f3ad",
+      "sha256": "3121d8f3609e365ab24fea2ac9f4edb51db06b82a70ac13d478270571cca5aeb",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -37547,7 +37560,7 @@
     },
     {
       "file": "lib/navigation/moon-card-draw.mjs",
-      "sha256": "8682ea87fc99c2c7495bbc9d34595659022170d596ecda64117ed60c36576767",
+      "sha256": "393da52b97fd42b2032a785e2ed5f40e719ed25bf73e2f979d7cdb3c1f90d573",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -40861,7 +40874,7 @@
     },
     {
       "file": "public/en/index.html",
-      "sha256": "82ceef161ba71fa07efbe85b30f99978fe285e1351d2700f51d235b447cd04b7",
+      "sha256": "c5b9c9a2f3823d09c800aa9aa829785d9488ad4a4423bbdfc34c02eb1a058b72",
       "route": "/en/",
       "frontendType": "static",
       "features": [
@@ -44925,7 +44938,7 @@
     },
     {
       "file": "public/ggulggul/index.html",
-      "sha256": "e31e0f0baa24dd458372156bdfb480ac775922a4f0413301c79556e8979a61df",
+      "sha256": "321972acda6b774771d11b8acf4fb477098fdb25d10f232bbc5f47dff66324b1",
       "route": "/ggulggul/",
       "frontendType": "static",
       "features": [
@@ -52305,7 +52318,7 @@
     },
     {
       "file": "public/index.html",
-      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
+      "sha256": "37fd6ef7102d9d81245dc5346d1f52116fd197c3e2d513df265007e5a8ed8b8a",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -54363,7 +54376,7 @@
     },
     {
       "file": "public/ja/index.html",
-      "sha256": "fd775102679cf217d901e8df6fbb8bc375a321d3895ae627cc45855a355fb0ef",
+      "sha256": "c02f62d479c8f0590ed0fa9a2fbb3b8d50fa109995a4019593360fb222c268f6",
       "route": "/ja/",
       "frontendType": "static",
       "features": [
@@ -58463,10 +58476,19 @@
     },
     {
       "file": "public/js/core/popular-top5.mjs",
-      "sha256": "e51ea8d151c478947b8134501121e06254d58e7e28d47bcb0fa5de41bd8b8a29",
+      "sha256": "2ea19f3fb2eb906ec272588ed06d708bb1af704f3047f05d58bf363b9c54a822",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "master-love-codex",
+          "line": 36
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 46
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -60881,7 +60903,7 @@
     },
     {
       "file": "public/static/index.html",
-      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
+      "sha256": "37fd6ef7102d9d81245dc5346d1f52116fd197c3e2d513df265007e5a8ed8b8a",
       "route": "/static/",
       "frontendType": "static",
       "features": [
@@ -63085,7 +63107,7 @@
     },
     {
       "file": "public/zh-tw/index.html",
-      "sha256": "1bc4752f843f395a9cadcf24bf12e3ef40ccedf4e4863a694f4f23746ce3994f",
+      "sha256": "6b409cdea81f26a0bbaae49f674fb99a66b4400b4cddf08314e257f85f03d7aa",
       "route": "/zh-tw/",
       "frontendType": "static",
       "features": [
@@ -65143,7 +65165,7 @@
     },
     {
       "file": "public/zh/index.html",
-      "sha256": "f78669b1c8929faf154bc227ea15cc2de048997ed05a61110bd69485c8bf3d95",
+      "sha256": "3a2a0cdda79ee0fd5f27ceb5d5b68efaf50d774bb60510c90081d20cdaccea59",
       "route": "/zh/",
       "frontendType": "static",
       "features": [
