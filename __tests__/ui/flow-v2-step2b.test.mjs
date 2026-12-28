@@ -24,8 +24,8 @@ test('FLOW_V2 tab set is home · explore · ask · library and the renderer foll
   assert.ok(read('index.html').includes('id="cdhAccountBtn"'));
 });
 
-test('footer directory: 42 links, byte-identical home slot while off, nine hub cards while on', () => {
-  assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 42);
+test('footer directory: 43 links, byte-identical home slot while off, nine hub cards while on', () => {
+  assert.equal(SERVICES_DIRECTORY.reduce((n, group) => n + group.links.length, 0), 43);
   assert.equal(renderHomeDirectorySlot({ enabled: false }), renderFooterDirectory());
   assert.equal(renderHomeDirectorySlot({ enabled: true }), renderHomeHubCards());
   const entry = new JSDOM(renderHomeHubCards()).window.document;
@@ -35,7 +35,7 @@ test('footer directory: 42 links, byte-identical home slot while off, nine hub c
   for (const a of entry.querySelectorAll('a')) assert.ok(a.querySelector('span[data-cd-trans]'), a.getAttribute('href') + ' keeps its shell translation key');
   const shell = new JSDOM(read('index.html')).window.document;
   const links = shell.querySelectorAll('.yh-footer-directory .cdh-directory a');
-  assert.equal(links.length, FLOW_V2 ? 0 : 42);
+  assert.equal(links.length, FLOW_V2 ? 0 : 43);
   assert.equal(shell.querySelectorAll(`a[href="${SERVICES_PAGE_PATH}"]:not([data-nav-key]):not([data-key="home.nav.allServices"])`).length, FLOW_V2 ? 1 : 0);
   assert.equal(shell.querySelectorAll('.gk-home-hubs a').length, FLOW_V2 ? HOME_HUB_HREFS.length : 0);
 });

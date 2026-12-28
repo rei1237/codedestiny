@@ -17,7 +17,11 @@ test("root layout does not globally preload route-specific Maya or display font 
 // 페이지에서 "preloaded but not used" 경고와 함께 헛다운로드가 발생했다.
 test("mobile bottom nav does not prefetch the static shell home", () => {
   const nav = fs.readFileSync(path.join(root, "app/components/MobileBottomNav.tsx"), "utf8");
-  assert.match(nav, /prefetch=\{IS_APP_BUILD \|\| targetsStaticShellHome\(tab\.href\) \? false : undefined\}/);
+  const items = fs.readFileSync(path.join(root, "app/components/ExploreNav.jsx"), "utf8");
+  // 네 칸은 ExploreItems 하나가 그린다. 일반 <a> 라서 어느 칸도 RSC 를 미리 받지 않는다.
+  assert.match(nav, /<ExploreItems\b/);
+  assert.match(items, /<a key=\{tab\.key\} href=\{tabHref\(/);
+  for (const file of [nav, items]) assert.doesNotMatch(file, /next\/link|router\.prefetch|prefetch=/);
 });
 
 test("today profile opens the static shell as a document without an RSC prefetch", () => {
