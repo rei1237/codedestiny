@@ -30,7 +30,7 @@ export function TopBar({ onBack }: { onBack?: () => void }) {
 }
 
 // 장마다 다루는 이야기를 쉬운 말로 줄인 이름. 앞에서부터 등급의 장 수만큼 쓴다.
-const CHAPTER_STORIES = ["타고난 성향", "이 고민이 걸리는 까닭", "질문의 답과 오늘 할 일", "강점과 부담이 되는 순간", "기회와 조심할 때", "두 선택 나란히 보기", "앞으로의 순서"];
+const CHAPTER_STORIES = ["타고난 성향", "이 고민이 걸리는 까닭", "질문의 답과 오늘 할 일", "기회와 조심할 때", "앞으로의 순서"];
 /** 앞 등급과 겹치는 장은 되풀이하지 않고 더해지는 이야기만 말한다. */
 export function planStories(plan: OneQuestionPlan): string {
   const before = ONE_QUESTION_PLAN_IDS[ONE_QUESTION_PLAN_IDS.indexOf(plan) - 1];
