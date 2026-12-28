@@ -372,7 +372,10 @@ export default function serviceCompat(){
    for(const ref of references){
     const path=resolve(publicRoot,'.'+ref);
     if(!path.startsWith(publicRoot+sep)||ref.startsWith(hatFolder))continue;
-    if(ref.startsWith('/assets/talismans/originals/')||ref.startsWith('/assets/talismans/widget/'))continue;
+    // WidgetPreview loads its art from assetOrigin. A directory reference would
+    // otherwise make collect() package every full-resolution wallpaper as well.
+    if(ref==='/assets/talismans/'||ref.startsWith('/assets/talismans/wishes/')||
+       ref.startsWith('/assets/talismans/originals/')||ref.startsWith('/assets/talismans/widget/'))continue;
     let info;try{info=await stat(path);}catch{/* Dynamic filename prefix. */}
     if(info?.isFile()){if(!Object.hasOwn(TOSS_WEBP_ART,ref)&&!emitted.has(path)){emitted.add(path);this.emitFile({type:'asset',fileName:ref.slice(1),source:await sourceBytes(path)});}continue;}
     const folder=info?.isDirectory()?path:dirname(path);
