@@ -1,0 +1,74 @@
+'use client';
+import { memo, useEffect, useRef, useState } from 'react';
+import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
+import s from './Explore.module.css';
+
+const SPARE = '/images/home/illustrated/yeoni-joy-160.webp';
+const set = (base, type) => `${base}-360.${type} 360w, ${base}-720.${type} 720w`;
+
+// 그림을 못 받으면 연이 그림으로, 그것도 안 되면 빈칸으로 둔다. 깨진 그림 표시는 보이지 않는다.
+export function Poster({ name, pos, sizes, eager }) {
+  const [broken, setBroken] = useState(0);
+  const image = useRef(null);
+  useEffect(() => {
+    const node = image.current;
+    if (node?.complete && node.currentSrc && !node.naturalWidth) setBroken(1);
+  }, []);
+  const base = '/images/posters/' + name;
+  return (
+    <picture>
+      {!broken && <source type="image/avif" srcSet={set(base, 'avif')} sizes={sizes} />}
+      <img
+        ref={image} src={broken ? SPARE : base + '-360.webp'} srcSet={broken ? undefined : set(base, 'webp')} sizes={broken ? undefined : sizes}
+        width="360" height="480" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" hidden={broken > 1}
+        style={pos ? { objectPosition:pos } : undefined} onError={() => setBroken(step => step + 1)}
+      />
+    </picture>
+  );
+}
+
+const hosts = (card, by) => card.by.map(id => by[id]).filter(name => name && !card.n.includes(name)).join('·');
+
+function Price({ card, copy, promo, until }) {
+  const { k, w } = accessOf(card, promo);
+  const text = copy.price;
+  const free = ['free', 'start', 'mostly'].includes(k);
+  const purchasable = k === 'won' || k === 'from';
+  const label = purchasable ? fill(text[k], { n:Number(w).toLocaleString('ko-KR') }) : text[k];
+  const need = copy.need[card.need];
+  const dated = free && card.after && promo !== false;
+  // 시각을 아직 모를 때(첫 HTML)는 무료 기간을 반드시 함께 적는다.
+  const notes = [k === 'start' && text.startNote, promo === null && dated ? until : need || (dated && until), purchasable && card.light && text.light].filter(Boolean);
+  return (
+    <span className={s.p}>
+      <b
+        className={free ? s.free : purchasable ? s.won : undefined} data-free={free}
+        data-cd-play-price={purchasable ? '' : undefined} data-cd-play-feature={card.fk} data-catalog-won={w || undefined}
+      >{label}</b>
+      {notes.map(note => <i key={note}>{note}</i>)}
+    </span>
+  );
+}
+
+function ExploreCard({ card, copy, promo, until, sizes, eager, why, order }) {
+  const poster = <Poster name={card.img || card.id} pos={card.pos} sizes={sizes} eager={eager} />;
+  const dealt = order !== undefined;
+  const by = hosts(card, copy.by);
+  return (
+    <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={dealt ? 'home.explore.pick.' + card.id : undefined} style={dealt ? { '--i':order } : undefined}>
+      {dealt ? (
+        <span className={s.flip}>
+          {poster}
+          {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
+          <img className={s.back} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" />
+        </span>
+      ) : poster}
+      <span className={s.q}>{tidy(card.q)}</span>
+      <span className={s.n}>{card.n}{by && <> · <span>{by}</span></>}</span>
+      <Price card={card} copy={copy} promo={promo} until={until} />
+      {why && <span className={s.why}>{why}</span>}
+    </a>
+  );
+}
+
+export default memo(ExploreCard);

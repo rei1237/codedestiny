@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { WORRY_ITEMS, exploreCards, exploreConceptCards, localizeCards } from '../../lib/marketing/explore-cards.mjs';
+import { findCards, searchIndex } from '../../lib/marketing/explore-search.mjs';
+import { EMPTY, SHELF_IDS, SHELF_SIZE, TOPIC_IDS, WORRY_IDS, exploreQuery, filterCards, isFree, parseExploreState, pickScope, shelfCards } from '../../lib/marketing/explore-view.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const json = file => JSON.parse(read(file));
+const registry = json('lib/marketing/yehwa-home.generated.json');
+const catalog = json('public/i18n/ko/catalog.json');
+const cards = exploreCards(registry, catalog);
+const ids = list => list.map(card => card.id);
+
+test('카드는 서비스 하나에 하나이고 그림 파일이 실제로 있다', () => {
+  assert.equal(cards.length, 104);
+  for (const key of ['id', 'q', 'href']) assert.equal(new Set(cards.map(card => card[key])).size, cards.length, key);
+  const keyed = cards.filter(card => card.fk);
+  assert.equal(new Set(keyed.map(card => card.fk)).size, keyed.length, '상품 키');
+  for (const card of cards) for (const size of ['360.webp', '360.avif', '720.webp', '720.avif']) {
+    assert.ok(fs.existsSync(path.join(root, `public/images/posters/${card.img || card.id}-${size}`)), `${card.id} ${size}`);
+  }
+});
+
+test('고른 조건은 주소에 남고 그대로 되살아난다', () => {
+  const states = [{}, { topic:'love', free:true }, { worry:'reunion' }, { shelf:'deep' }, { q:'이사 날짜' }, { method:'tarot', price:'low', sort:'price' }];
+  for (const part of states) {
+    const state = { ...EMPTY, ...part };
+    assert.deepEqual(parseExploreState(exploreQuery(state)), state);
+  }
+  assert.equal(exploreQuery(EMPTY), '');
+  assert.equal(parseExploreState('?view=consult').shelf, 'deep');
+  assert.deepEqual(parseExploreState('?topic=nope&worry=nope&method=nope&price=nope&sort=nope'), EMPTY);
+  assert.deepEqual({ ...EMPTY, ...pickScope({ worry:'money' }) }, { ...EMPTY, worry:'money' });
+});
+
+test('선반은 언제나 가득 차고, 무료 행사가 끝나면 유료 카드가 무료 선반과 무료만에서 빠진다', () => {
+  for (const promo of [true, false]) {
+    for (const shelf of SHELF_IDS) assert.ok(shelfCards(cards, shelf, promo).length >= SHELF_SIZE, `${shelf} ${promo}`);
+    const free = filterCards(cards, { ...EMPTY, free:true }, { promo, worries:WORRY_ITEMS });
+    assert.ok(free.length && free.every(card => isFree(card, promo)));
+    assert.ok(shelfCards(cards, 'free', promo).every(card => isFree(card, promo)));
+    assert.equal(ids(free).includes('tarot-reunion'), promo);
+  }
+});
+
+test('주제와 고민은 모두 카드로 이어지고 고민은 정한 순서를 지킨다', () => {
+  const options = { promo:true, worries:WORRY_ITEMS };
+  for (const topic of TOPIC_IDS) assert.ok(filterCards(cards, { ...EMPTY, topic }, options).length >= 4, topic);
+  for (const worry of WORRY_IDS) {
+    const found = ids(filterCards(cards, { ...EMPTY, worry }, options));
+    assert.ok(found.length >= 3, worry);
+    assert.deepEqual(found, WORRY_ITEMS[worry].filter(id => found.includes(id)), worry);
+  }
+});
+
+test('검색은 생활 속 말로 찾고, 없는 말에는 가까운 서비스 세 개를 준다', () => {
+  const index = searchIndex({ registry, copy:catalog, cards, now:Date.parse('2026-12-28T00:00:00+09:00') });
+  for (const [query, id] of [['남친', 'tarot-love-relationship'], ['남친', 'love-now'], ['퇴사', 'tarot-ijik'], ['이사', 'son-eomneun-nal'], ['태몽', 'dream'], ['로또', 'saju-lotto'], ['미니게임', 'mini-games'], ['뇌구조', 'destiny-anatomy']]) {
+    assert.ok(findCards(index, query).matches.includes(id), query);
+  }
+  const none = findCards(index, '우주여행');
+  assert.equal(none.matches.length, 0);
+  assert.equal(new Set(none.suggestions).size, 3);
+});
+
+test('외국어 화면은 같은 카드를 빠짐없이 옮긴다', () => {
+  const shape = (value, at = '') => (value && typeof value === 'object' ? Object.entries(value).flatMap(([key, next]) => shape(next, `${at}.${key}`)) : [at]);
+  const { explore } = json('public/i18n/ko/explore.json');
+  for (const locale of ['en', 'ja', 'zh-cn', 'zh-tw']) {
+    const { cards:texts, ...words } = json(`public/i18n/${locale}/explore.json`).explore;
+    assert.deepEqual(shape(words).sort(), shape(explore).sort(), locale);
+    assert.deepEqual(Object.keys(texts).sort(), ids(cards).sort(), locale);
+    assert.doesNotMatch(JSON.stringify([words, localizeCards(cards, texts, href => href)]), /[가-힣]/, locale);
+  }
+});
+
+test('질문형 상담은 목록에 섞이지 않고, 서버가 판매 중이라고 답한 것만 화면에 붙는다', () => {
+  const concepts = exploreConceptCards(json('public/i18n/ko/concept.json'));
+  assert.ok(concepts.length && concepts.every(card => card.concept && card.keys.length === 2 && !ids(cards).includes(card.id)));
+  const view = read('app/components/explore/Explore.jsx');
+  assert.match(view, /readOpenConcepts\(/);
+});

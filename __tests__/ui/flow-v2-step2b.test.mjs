@@ -48,8 +48,7 @@ test('/ggulggul/services/ is indexable and in the sitemap only while FLOW_V2 is 
   assert.ok(page.includes("const url='https://code-destiny.com/ggulggul/services/'"));
   assert.ok(page.includes('alternates:{canonical:url}'));
   assert.ok(page.includes('robots:FLOW_V2?undefined:{index:false,follow:true}'));
-  assert.ok(page.includes('<h1>꿀꿀 운세 전체 보기</h1>'));
-  for (const name of ['listCatalogByCategory', 'SERVICES_DIRECTORY']) assert.ok(page.includes(name), name);
+  assert.ok(page.includes('<ExplorePage copy={ko.explore} conceptCopy={concept} directory={SERVICES_DIRECTORY}/>'));
   assert.ok(read('scripts/generate-sitemap.mjs').includes('...(FLOW_V2 ? [{ path: "/ggulggul/services"'));
   for (const file of ['sitemap.xml', 'public/sitemap.xml']) {
     assert.equal(read(file).includes('<loc>https://code-destiny.com/ggulggul/services/</loc>'), FLOW_V2, file);

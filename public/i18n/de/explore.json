@@ -1,0 +1,641 @@
+{
+  "explore": {
+    "meta": {
+      "title": "Explore Ggulggul Fortune | Saju, Tarot, Compatibility",
+      "description": "Getting back together, love, money, a new job, your year ahead. Tap what's on your mind to see matching readings with prices, or show only free ones."
+    },
+    "title": "Explore",
+    "search": {
+      "placeholder": "What's on your mind?",
+      "label": "Find a reading",
+      "clear": "Clear"
+    },
+    "worriesLabel": "Find by concern",
+    "worry": {
+      "heart": "Their heart",
+      "reunion": "Reunion",
+      "compat": "Match",
+      "money": "Money",
+      "career": "Career",
+      "year": "This year",
+      "self": "Who I am",
+      "date": "Good dates"
+    },
+    "strip": {
+      "lead": "Not sure what to pick?",
+      "title": "Let Yeoni choose for you",
+      "note": "Just two taps to get three cards"
+    },
+    "topicsLabel": "Topics",
+    "topic": {
+      "all": "All",
+      "today": "Today",
+      "love": "Love",
+      "work": "Money & work",
+      "life": "Year & life",
+      "self": "Me & mind",
+      "family": "Family & dates",
+      "fun": "For fun"
+    },
+    "free": "Free only",
+    "tune": "Filter",
+    "tuneBox": {
+      "method": "Method",
+      "price": "Price",
+      "sort": "Sort",
+      "any": "Any",
+      "low": "Up to ₩5,000",
+      "high": "₩10,000 and up",
+      "suggested": "Suggested",
+      "byPrice": "Lowest price",
+      "reset": "Clear filters"
+    },
+    "method": {
+      "saju": "Saju",
+      "tarot": "Tarot",
+      "match": "Match",
+      "stars": "Stars",
+      "face": "Palm & face",
+      "mind": "Dream & mind",
+      "oracle": "Oracles",
+      "talk": "Chat & names",
+      "etc": "Fun & reading"
+    },
+    "shelf": {
+      "free": "Free right now",
+      "asked": "Often asked",
+      "friend": "With a friend",
+      "draw": "Fun to draw",
+      "deep": "Go deeper",
+      "read": "Read & listen",
+      "more": "See all",
+      "moreOf": "See all: {name}",
+      "prev": "Previous cards",
+      "next": "Next cards"
+    },
+    "read": {
+      "entry-webtoon": "Webtoon",
+      "novel": "Novel",
+      "music": "Music",
+      "famous-saju": "Famous Saju",
+      "guides": "Guides"
+    },
+    "count": "{n} items",
+    "more": "Want to see similar ones?",
+    "none": {
+      "title": [
+        "A perfect match",
+        "isn't here yet.",
+        "How about these?"
+      ],
+      "all": "See all",
+      "worries": "Browse by concern",
+      "filtered": "No readings match these filters."
+    },
+    "price": {
+      "free": "Free",
+      "start": "Free to start",
+      "startNote": "In-depth is paid",
+      "mostly": "Mostly free",
+      "until": "Until {date}",
+      "won": "₩{n}",
+      "from": "From ₩{n}",
+      "bundle": "In the Light Saju reading",
+      "owned": "View again",
+      "other": "See price",
+      "light": "Doesn't use your pass limit"
+    },
+    "need": {
+      "time": "Birth time needed",
+      "partner": "Their birthday needed",
+      "mbti": "Both MBTI types needed",
+      "photo": "Photo needed",
+      "dream": "Your dream needed",
+      "child": "Child's birthday needed",
+      "pet": "Pet's birthday needed"
+    },
+    "by": {
+      "yeoni": "Yeoni",
+      "neo": "Neo",
+      "yeongnyangi": "Yeongnyangi",
+      "seohanbi": "Seo Hanbi",
+      "yundal": "Yundal",
+      "museong": "Museong",
+      "heukwol": "Heukwol",
+      "master": "Master",
+      "council": "Five Masters"
+    },
+    "pick": {
+      "title": "How about one of these three?",
+      "asking": "Let me pick for you",
+      "concern": "What's on your mind?",
+      "mode": "How would you like it today?",
+      "concerns": {
+        "people": "Someone's heart",
+        "work": "Money and work",
+        "year": "This year",
+        "self": "Myself"
+      },
+      "modes": {
+        "free": "Free and light",
+        "friend": "With a friend",
+        "deep": "Go in depth"
+      },
+      "again": "Draw again",
+      "restart": "Start over",
+      "change": "{answer}, change answer"
+    },
+    "reason": {
+      "need": {
+        "none": "No birthday needed. You can start right away.",
+        "question": "No birthday, just one thing you wonder about.",
+        "time": "Try this one if you know your birth time.",
+        "partner": "Know their birthday? See the two of you.",
+        "mbti": "No birthday, just your MBTI types.",
+        "photo": "One photo is all it takes.",
+        "dream": "Remember a dream? Write it down now.",
+        "child": "A reading with your child in mind.",
+        "pet": "See the story of the pet you live with."
+      },
+      "free": {
+        "start": "It's free to start, so take a light look first.",
+        "birth": "Just add your birthday to see it free."
+      },
+      "by": {
+        "yeoni": "Yeoni walks you through it.",
+        "neo": "Neo points things out clearly.",
+        "seohanbi": "Seo Hanbi explains it kindly.",
+        "yundal": "Yundal explains it calmly.",
+        "heukwol": "Heukwol shows you when to take care.",
+        "museong": "Museong reads where your stars sit.",
+        "yeongnyangi": "Yeongnyangi puts it in easy words.",
+        "master": "The Master untangles things between you two.",
+        "council": "Five Masters read it together."
+      },
+      "method": {
+        "saju": "Reads your nature from your birth date.",
+        "tarot": "Pick cards to mirror how you feel now.",
+        "vedic": "Indian astrology, starting from your Moon.",
+        "astrology": "Reads the sky at the moment you were born.",
+        "ziwei": "Looks across a star chart of twelve houses.",
+        "sukuyo": "Looks at the star where your Moon rested.",
+        "oracle": "Put a light question to an old practice.",
+        "talk": "Talk your worry through, step by step.",
+        "match": "Sets the two of you side by side.",
+        "other": "A different angle from the usual ones."
+      },
+      "people": {
+        "free": "A light look for when they cross your mind.",
+        "friend": "Try it together and you'll have lots to say.",
+        "deep": "Worth a slow read if it's been weighing on you."
+      },
+      "work": {
+        "free": "Good for sorting out money and work lightly.",
+        "friend": "An easy way to talk money and jobs together.",
+        "deep": "Worth a slow read before a big decision."
+      },
+      "year": {
+        "free": "Take a light first peek at the days ahead.",
+        "friend": "Compare how you and your friend are doing.",
+        "deep": "Good for taking the long view ahead."
+      },
+      "self": {
+        "free": "A nice first step to knowing yourself.",
+        "friend": "Fun to take turns with a friend.",
+        "deep": "For when you want a closer look at yourself."
+      },
+      "near": {
+        "free": "A bit off topic, but easy to open.",
+        "friend": "Set the worry down and laugh with a friend.",
+        "deep": "A wider view may give you a clue."
+      },
+      "any": {
+        "free": "Peek first, then see more if you like it.",
+        "friend": "Nice for showing each other your results.",
+        "deep": "Good to come back to and read again."
+      }
+    },
+    "index": {
+      "title": "Find everything by name"
+    },
+    "pass": "About passes",
+    "cards": {
+      "new-year-2027": {
+        "q": "New year: when to move or rest?",
+        "n": "New Year Reading"
+      },
+      "saju-reading": {
+        "q": "What kind of person am I?",
+        "n": "My Saju Reading"
+      },
+      "tarot-three": {
+        "q": "What do the cards say now?",
+        "n": "Destiny Tea House"
+      },
+      "love-now": {
+        "q": "When will new love come?",
+        "n": "Love Insights"
+      },
+      "love-pattern": {
+        "q": "Why do my romances repeat?",
+        "n": "Master's Book of Bonds"
+      },
+      "compatibility": {
+        "q": "Are we a good match?",
+        "n": "Saju Compatibility"
+      },
+      "life-golden-map": {
+        "q": "When will my life shine most?",
+        "n": "Book of Life"
+      },
+      "year-caution": {
+        "q": "What should I watch this year?",
+        "n": "Black Moon Warning"
+      },
+      "six-arts-fusion": {
+        "q": "Readings disagree. Which to trust?",
+        "n": "Deep Fusion Reading"
+      },
+      "neo-direct-strategy": {
+        "q": "What should I do first?",
+        "n": "Neo's Straight-Talk Strategy Room"
+      },
+      "baby-naming": {
+        "q": "Which name would suit?",
+        "n": "Hunminjeongeum Naming Studio"
+      },
+      "fortune-chat": {
+        "q": "Ask just one question",
+        "n": "Conversational Reading"
+      },
+      "tarot-love-relationship": {
+        "q": "How do they see me?",
+        "n": "What Are We to Each Other?"
+      },
+      "tarot-reunion": {
+        "q": "Will we get back together?",
+        "n": "Reunion Tarot"
+      },
+      "tarot-mindscan": {
+        "q": "What do they really feel?",
+        "n": "Words-and-Actions Tarot"
+      },
+      "nakshatra-compat": {
+        "q": "Two star systems on us",
+        "n": "East–West Compatibility"
+      },
+      "destiny-compass": {
+        "q": "Which way should I go?",
+        "n": "Destiny Compass"
+      },
+      "saju-sibyl": {
+        "q": "When should I take care?",
+        "n": "Sibyl Annual Report"
+      },
+      "tarot-ijik": {
+        "q": "Stay or move on?",
+        "n": "Career Move Cards"
+      },
+      "karma-destiny-ai": {
+        "q": "Why the same kind of bond?",
+        "n": "Neo & Seo Hanbi: Red Thread"
+      },
+      "saju-guardian": {
+        "q": "Who guards my Saju?",
+        "n": "Saju Guardian Seal"
+      },
+      "tarot-year-fortune": {
+        "q": "How is my year flowing?",
+        "n": "Zodiac Year Tarot"
+      },
+      "tarot-celestial-harmony": {
+        "q": "What fills my inner corners?",
+        "n": "Celestial Harmony"
+      },
+      "nakshatra-muhurta": {
+        "q": "When is a good time?",
+        "n": "Muhurta Date Picker"
+      },
+      "saju": {
+        "q": "A free look at my Saju?",
+        "n": "Saju"
+      },
+      "tarot": {
+        "q": "Which card comes up today?",
+        "n": "Tarot"
+      },
+      "ziwei": {
+        "q": "What's in my 12 star houses?",
+        "n": "Zi Wei Dou Shu"
+      },
+      "sukuyo": {
+        "q": "This month's good days?",
+        "n": "Sukuyo"
+      },
+      "vedic": {
+        "q": "When does life change?",
+        "n": "Vedic Astrology"
+      },
+      "astrology": {
+        "q": "The sky when I was born?",
+        "n": "Astrology"
+      },
+      "human-design": {
+        "q": "How should I make decisions?",
+        "n": "Human Design"
+      },
+      "nakshatra": {
+        "q": "What is my Moon star?",
+        "n": "The Nakshatra Edition"
+      },
+      "maya": {
+        "q": "What's my birth-date symbol?",
+        "n": "Mayan Reading"
+      },
+      "daily-fortune": {
+        "q": "What kind of day is today?",
+        "n": "Today's Fortune"
+      },
+      "palm-reading": {
+        "q": "What do my palms say?",
+        "n": "Palm Reading"
+      },
+      "physiognomy": {
+        "q": "What impression do I give?",
+        "n": "Face Reading"
+      },
+      "dream": {
+        "q": "What did last night's dream mean?",
+        "n": "Dream Reading"
+      },
+      "psychotest": {
+        "q": "How's my mind lately?",
+        "n": "Personality Test"
+      },
+      "manse": {
+        "q": "What are my eight characters?",
+        "n": "Manse Calendar"
+      },
+      "famous-saju": {
+        "q": "What's that star's Saju?",
+        "n": "Celebrity Saju"
+      },
+      "animal-destiny": {
+        "q": "Which animal is like me?",
+        "n": "12-Stage Animal Reading"
+      },
+      "career-style": {
+        "q": "What work suits me?",
+        "n": "My Work Style"
+      },
+      "kemet-oracle": {
+        "q": "What do the gods advise?",
+        "n": "Egyptian Oracle"
+      },
+      "ifa-oracle": {
+        "q": "What lesson do I need now?",
+        "n": "IFÀ Oracle"
+      },
+      "juyuk-turtle": {
+        "q": "Should I or shouldn't I?",
+        "n": "I Ching Turtle Oracle"
+      },
+      "neville-meditation": {
+        "q": "Picture the scene you want?",
+        "n": "Neville Meditation Practice"
+      },
+      "yoga-guru": {
+        "q": "Which poses suit me?",
+        "n": "Divya Yoga"
+      },
+      "tarot-numerology": {
+        "q": "What does my birth number mean?",
+        "n": "Numerology Tarot"
+      },
+      "dream-psycho-analysis": {
+        "q": "What's hidden in my dream?",
+        "n": "Psychoanalytic Dream Reading"
+      },
+      "animal-totem": {
+        "q": "Which animal protects me?",
+        "n": "Animal Totem"
+      },
+      "mbti-animal-compat": {
+        "q": "Which animal duo are we?",
+        "n": "MBTI Animal Compatibility"
+      },
+      "tarot-crystal-soul": {
+        "q": "Which stone do I need now?",
+        "n": "Crystal Soul Tarot"
+      },
+      "royal-tea-oracle": {
+        "q": "What shape is in the teacup?",
+        "n": "Tea-Leaf Reading"
+      },
+      "geomancy-oracle": {
+        "q": "What answer is in the earth?",
+        "n": "Geomancy Earth Oracle"
+      },
+      "stonehenge-runes": {
+        "q": "What does today's rune mean?",
+        "n": "Stonehenge Runes"
+      },
+      "nakshatra-ai": {
+        "q": "Two star systems on me",
+        "n": "Sukuyo & Nakshatra Combined Reading"
+      },
+      "nakshatra-vvip-codex": {
+        "q": "A deeper look at my Moon star?",
+        "n": "Nakshatra VVIP Codex"
+      },
+      "omikuji": {
+        "q": "What lot did I draw today?",
+        "n": "Emoi Omikuji"
+      },
+      "neo-consultation": {
+        "q": "Neo answers you directly",
+        "n": "Ask Neo"
+      },
+      "saju-fpti": {
+        "q": "What type am I?",
+        "n": "Saju FPTI"
+      },
+      "luck-sync-diary": {
+        "q": "Keep track of your luck",
+        "n": "Luck Diary & Planner"
+      },
+      "music": {
+        "q": "Music from Yeoni",
+        "n": "Moonlight Music Player"
+      },
+      "novel": {
+        "q": "Yeoni and Neo's story",
+        "n": "Light Novel"
+      },
+      "samjae": {
+        "q": "Whose Samjae year is it?",
+        "n": "Samjae Sign Calculator"
+      },
+      "son-eomneun-nal": {
+        "q": "A good day to move house?",
+        "n": "Lucky Moving-Day Calendar"
+      },
+      "tti-compat": {
+        "q": "Do our zodiac signs match?",
+        "n": "Zodiac Compatibility Chart"
+      },
+      "hwatu": {
+        "q": "A hwatu hand: today's luck?",
+        "n": "Hwatu Fortune"
+      },
+      "sikojen-povailu": {
+        "q": "What shape will the tin take?",
+        "n": "Finnish Pig Tin Oracle"
+      },
+      "fortune-fish": {
+        "q": "What does the fish see in me?",
+        "n": "Fortune Teller Fish"
+      },
+      "olympus-oracle": {
+        "q": "Today's word from Olympus?",
+        "n": "Olympus Oracle"
+      },
+      "sukuyo-compatibility-ai": {
+        "q": "What do Moon stars say of us?",
+        "n": "Sukuyo Match Expert"
+      },
+      "destiny-meeting-place": {
+        "q": "Where might I meet someone?",
+        "n": "Place of Destiny"
+      },
+      "destiny-bias": {
+        "q": "How well do I click with my fave?",
+        "n": "Bias Destiny"
+      },
+      "life-fortune-ai": {
+        "q": "How does my whole life flow?",
+        "n": "Life's Journey"
+      },
+      "ziwei-ai": {
+        "q": "My life in 12 star houses?",
+        "n": "Zi Wei Expert Consult"
+      },
+      "astrology-ai": {
+        "q": "What does my birth sky say now?",
+        "n": "Astrology Expert Consult"
+      },
+      "vedic-ai": {
+        "q": "My timing in Indian astrology?",
+        "n": "Vedic Expert Consult"
+      },
+      "destiny-island": {
+        "q": "If my fate were an island?",
+        "n": "Isle of Destiny"
+      },
+      "past-life-face": {
+        "q": "What did past-life me look like?",
+        "n": "Past-Life Face Reading"
+      },
+      "yeon-star-hug": {
+        "q": "What words do I need right now?",
+        "n": "Yeon's Star Hug"
+      },
+      "cosmic-soul-meditation": {
+        "q": "Shall we rest a moment?",
+        "n": "Cosmic Soul Meditation"
+      },
+      "tarot-healing": {
+        "q": "How to soothe a tired heart?",
+        "n": "Healing Tarot"
+      },
+      "tarot-self-esteem": {
+        "q": "How can I like myself more?",
+        "n": "Self-Esteem Tarot"
+      },
+      "flower": {
+        "q": "Which flower is like me?",
+        "n": "Destiny Flower"
+      },
+      "blood-type": {
+        "q": "My blood type luck today?",
+        "n": "Blood Type Reading"
+      },
+      "tarot-prompt-maker": {
+        "q": "Read your drawn cards deeper?",
+        "n": "Tarot Oracle Consult"
+      },
+      "prompt-hub": {
+        "q": "How to ask AI about my fortune?",
+        "n": "Prompt Generator"
+      },
+      "pet-saju": {
+        "q": "What is my pet really like?",
+        "n": "Pet Saju"
+      },
+      "four-cut": {
+        "q": "My Saju as a 4-cut photo?",
+        "n": "Saju 4-Cut Photo"
+      },
+      "destiny-anatomy": {
+        "q": "What's filling my head?",
+        "n": "My Brain Map"
+      },
+      "teto-egen": {
+        "q": "Am I Teto or Egen?",
+        "n": "Teto–Egen Test"
+      },
+      "dopamine": {
+        "q": "What do I get hooked on?",
+        "n": "Dopamine Test"
+      },
+      "t-test": {
+        "q": "How much of a T am I?",
+        "n": "Extreme T Test"
+      },
+      "ai-prompt-card": {
+        "q": "My Saju as a card?",
+        "n": "AI Prompt Card"
+      },
+      "saju-lotto": {
+        "q": "Which numbers fit my Saju?",
+        "n": "Lucky Lotto Ritual"
+      },
+      "skill-tree": {
+        "q": "What are my inborn stats?",
+        "n": "Saju Skill Tree"
+      },
+      "season-rhythm": {
+        "q": "How should I spend this season?",
+        "n": "Seasonal Rhythm"
+      },
+      "neo-education": {
+        "q": "Which path suits me?",
+        "n": "Neo's Starlight Learning & Career Map"
+      },
+      "yeoni-beauty": {
+        "q": "What vibe suits me?",
+        "n": "Yeoni's Aura Photo Studio"
+      },
+      "hwatu-life": {
+        "q": "My life laid out in hwatu?",
+        "n": "Hwatu Life"
+      },
+      "moonlit-lotus": {
+        "q": "Float a wish on a lantern?",
+        "n": "Moonlit Lotus Lantern"
+      },
+      "mini-games": {
+        "q": "Bored? Up for a round?",
+        "n": "Mini Games"
+      },
+      "recipes": {
+        "q": "A meal for today's energy?",
+        "n": "Saju Recipes"
+      },
+      "entry-webtoon": {
+        "q": "Consultation tales as comics?",
+        "n": "Consultation Webtoon"
+      }
+    }
+  }
+}
