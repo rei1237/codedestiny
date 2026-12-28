@@ -129,14 +129,16 @@ export default function App({reviewHome,reviewRoute,consultationHref,verifiedRec
       next='home';query='';
     }
     purchaseEpoch.current++;if(stopPurchase()){setRecoveryBlocked(true);setRecoveryVerified(false);}setPurchasing(false);if(!query&&['catalog','product','birth','login','draw','purchase'].includes(next))query='?product='+encodeURIComponent(selected);history.pushState({},'',`/${next==='home'?'':next}${query||(next==='result'&&resultId?'?id='+encodeURIComponent(resultId):'')}`);depth.current++;setPage(next);setMessage('');window.scrollTo(0,0);}
-  function failure(error:unknown){
+  function failure(error:unknown,background=false){
     const code=error instanceof ApiError?error.code:typeof error==='object'&&error&&'code' in error?String(error.code):'REQUEST_FAILED';
     if(code==='SESSION_CHANGED')return;
     const status=typeof error==='object'&&error&&'status' in error?error.status:0;
     const forbidden=status===403||code==='ACCESS_DENIED';
     const unauthorized=status===401||['LOGIN_REQUIRED','SESSION_EXPIRED'].includes(code);
     const updateGuidance=code==='UNSUPPORTED_APP_VERSION'&&typeof error==='object'&&error&&'message' in error&&typeof error.message==='string'&&error.message.trim()&&error.message!==code?error.message:'';
-    setMessage((forbidden?'접근 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.':unauthorized?errors.SESSION_EXPIRED:updateGuidance||errors[code]||errors.REQUEST_FAILED)+(error instanceof ApiError&&!unauthorized&&!forbidden&&Object.hasOwn(errors,code)?`\n오류코드: ${code}`:'')+(error instanceof ApiError&&/^[a-f\d-]{36}$/i.test(error.errorId||'')?`\n오류번호: ${error.errorId}`:''));
+    const text=(forbidden?'접근 권한을 확인할 수 없어요. 구매한 계정과 주문 내역을 확인해 주세요.':unauthorized?errors.SESSION_EXPIRED:updateGuidance||errors[code]||errors.REQUEST_FAILED)+(error instanceof ApiError&&!unauthorized&&!forbidden&&Object.hasOwn(errors,code)?`\n오류코드: ${code}`:'')+(error instanceof ApiError&&/^[a-f\d-]{36}$/i.test(error.errorId||'')?`\n오류번호: ${error.errorId}`:'');
+    // A background product refresh must not replace the notice for what the user just did.
+    setMessage(current=>background&&!forbidden&&!unauthorized&&current?current:text);
     if(forbidden||['ORDER_REFUNDED','ORDER_NOT_PAID','PAYMENT_REVIEW_REQUIRED'].includes(code))setResult(null);
     if(unauthorized){authEpoch.current++;libraryEpoch.current++;setRecoveryVerified(false);setLoggedIn(false);setResult(null);setLibrary([]);setLibraryCursor(null);setDraft(null);setRestoredOrder(null);setTarotLibraryOrderId(currentPage()==='tarot-library'?tarotOrderFromQuery(location.search):'');setQuestion('');setBirth(emptyBirth());setPartner(emptyBirth());setScope({situation:'',options:'',period:'',constraints:'',relationshipType:''});}
   }
@@ -152,7 +154,7 @@ export default function App({reviewHome,reviewRoute,consultationHref,verifiedRec
     }
     previousAuthenticated.current=loggedIn;
   },[acceptedRevision,sessionRevision,loggedIn]);
-  useEffect(()=>{if(!catalogReload||acceptedRevision!==sessionRevision||!isToss())return;let live=true;const revision=sessionRevision,epoch=authEpoch.current,current=()=>live&&getTossSessionRevision()===revision&&authEpoch.current===epoch;void saleProducts().then(products=>{if(current())setProducts(products);}).catch(error=>{if(current())failure(error);});void tarotLibraryProducts().then(products=>{if(current())setTarotProducts(products);}).catch(error=>{if(current())failure(error);});return()=>{live=false;};},[catalogReload,acceptedRevision,sessionRevision]);
+  useEffect(()=>{if(!catalogReload||acceptedRevision!==sessionRevision||!isToss())return;let live=true;const revision=sessionRevision,epoch=authEpoch.current,current=()=>live&&getTossSessionRevision()===revision&&authEpoch.current===epoch;void saleProducts().then(products=>{if(current())setProducts(products);}).catch(error=>{if(current())failure(error,true);});void tarotLibraryProducts().then(products=>{if(current())setTarotProducts(products);}).catch(error=>{if(current())failure(error,true);});return()=>{live=false;};},[catalogReload,acceptedRevision,sessionRevision]);
   useEffect(()=>{if(catalogReload&&acceptedRevision===sessionRevision&&loggedIn)recoverForCurrentSession();},[catalogReload,acceptedRevision,sessionRevision,loggedIn]);
   // Session cleanup renders first; never carry its logout error into a later login.
   useEffect(()=>{if(!logoutFailure||acceptedRevision!==sessionRevision)return;setLogoutFailure(null);if(!hasTossSession()&&getTossSessionRevision()===logoutFailure.revision)failure(logoutFailure.error);},[logoutFailure,acceptedRevision,sessionRevision]);
@@ -169,8 +171,8 @@ export default function App({reviewHome,reviewRoute,consultationHref,verifiedRec
       offHome=graniteEvent.addEventListener('homeEvent',{onEvent:()=>{if(location.pathname!=='/'||location.search)location.assign('/');}});
       SERVICE_AVAILABLE&&void (verifiedReceipt?Promise.resolve(hasTossSession()):restoreSession()).then(authenticated=>{if(!live)return;setLoggedIn(authenticated);if(authenticated)recoverForCurrentSession();}).catch(error=>{if(live)failure(error);});
       const catalogRevision=getTossSessionRevision(),catalogCurrent=()=>live&&getTossSessionRevision()===catalogRevision;
-      void saleProducts().then(products=>{if(catalogCurrent())setProducts(products);}).catch(error=>{if(catalogCurrent())failure(error);});
-      void tarotLibraryProducts().then(products=>{if(catalogCurrent())setTarotProducts(products);}).catch(error=>{if(catalogCurrent())failure(error);});
+      void saleProducts().then(products=>{if(catalogCurrent())setProducts(products);}).catch(error=>{if(catalogCurrent())failure(error,true);});
+      void tarotLibraryProducts().then(products=>{if(catalogCurrent())setTarotProducts(products);}).catch(error=>{if(catalogCurrent())failure(error,true);});
     }
     event('home_view',{screen:'home'});
     return()=>{live=false;window.removeEventListener('popstate',pop);window.removeEventListener('pagehide',leave);purchaseEpoch.current++;offBack();offHome();offArea();offSession();stopPurchase();};
