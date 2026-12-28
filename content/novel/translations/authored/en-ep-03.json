@@ -10,15 +10,15 @@
   "beats": [
     {
       "id": "ep-03:1",
-      "source": "거울 회랑은 숨소리까지 되울리는 곳이었다. 연이의 짧은 콧숨이 사방 유리벽에 부딪혀, 몇 겹으로 겹쳐 되돌아왔다.",
-      "sourceHash": "d24d6e24e92893e093fca5ce689b1a3db60c3e29ef74fb974e061a1bceafac45",
-      "t": "Even breathing echoed in the mirror corridor. Yeoni's short nasal breaths struck the glass walls and returned in overlapping layers."
+      "source": "거울 속 연이가 왼쪽 볼을 쓱 문질렀다. 아까 영냥이가 밥풀을 떼어 준 바로 그 자리였다. 이쪽 연이는 앞발을 꼼짝도 하지 않았다.",
+      "sourceHash": "5b6cb9b07e09ac390e8f4ed64fb96e98b233997eeb4757699bb8f106aef40c2d",
+      "t": "The Yeoni in the mirror rubbed her left cheek, right where Yeongnyangi had brushed off the rice. This Yeoni hadn’t moved a hoof."
     },
     {
       "id": "ep-03:2",
-      "source": "맞은편에는 연이의 진짜 얼굴을 한 존재가 서 있었다. 젖은 앞머리, 낡은 후드티, 두 다리로 선 사람. 웃음이 걷힌 입가가 다시 천천히 올라갔다.",
-      "sourceHash": "8b15cbe762817b3203d163c9acdccf1a083972be017a567227009dfe3f4a8fed",
-      "t": "Opposite her stood someone wearing her real face. Damp bangs, an old hoodie, a human on two legs. The smile that had faded slowly returned."
+      "source": "저쪽은 손가락이 다섯 개였다. 연이가 빤히 쳐다보는 걸 눈치챘는지, 가위, 바위, 보를 차례로 내 보였다. 얄밉게도 셋 다 모양이 달랐다.",
+      "sourceHash": "7aabfe6811f83e8d49609850d4d78ac658aec67bc436d569173c3dfbf67b20a9",
+      "t": "The other girl had five fingers on that hand. Catching Yeoni staring, she made scissors, rock, paper. Infuriatingly, all three looked different."
     },
     {
       "id": "ep-03:3",
@@ -100,9 +100,9 @@
     },
     {
       "id": "ep-03:14",
-      "source": "연이의 앞발이 멈칫했다. 얼굴에서 능글맞은 웃음기가, 물 빠지듯 스르륵 사라졌다.",
-      "sourceHash": "c6050f4ff7cb1b2e0b04d888cebfa149e505640626233e4cb0bdcc77c7100c5d",
-      "t": "Yeoni's hoof paused. The easy grin drained slowly from their face."
+      "source": "거울 속 연이가 후드 주머니에 손을 찔렀다. 익숙한 자세였다. 연이는 긴장하면 왼쪽 주머니 안쪽 실밥을 감았다 풀었다 했다. 저쪽 손도 지금 그걸 하고 있었다.",
+      "sourceHash": "4bd640b0e256fb983b857fd02cb5b4cfba1c35a776bb74a3cdaca868e38af7a6",
+      "t": "The other Yeoni slipped a hand into her hoodie. Yeoni knew that motion. When she was nervous, she wound a loose thread inside the left pocket around a finger and let it go. That hand was doing it now."
     },
     {
       "id": "ep-03:15",
@@ -142,9 +142,9 @@
     },
     {
       "id": "ep-03:21",
-      "source": "거울 속 연이가 두 손을 활짝 펼쳤다. 손가락 열 개, 마디마디 멀쩡한 손가락이었다. 젖은 머리, 후드티, 두 다리, 원래의 얼굴. 전부 연이가 잃어버린 것들이었다.",
-      "sourceHash": "5e61100b723ca9616f0337c562b049666d7c068b10ed4126df3e7065cff84c9e",
-      "t": "The reflected Yeoni spread both hands. Ten fingers, every joint intact. Wet hair, a hoodie, two legs, the original face. Everything Yeoni had lost."
+      "source": "거울 속 연이가 두 손을 펼쳤다. 왼손 검지에 실밥 자국이 발갛게 감겨 있었다. 쟤도 무서운 거다. 그걸 알아 버리니 더 기분이 이상했다.",
+      "sourceHash": "f1ab139e968a112e6d29834984b0de5d9ce1c7d67ae43ce749a11aa85982cce4",
+      "t": "The other Yeoni opened both hands. A red line circled her left index finger. She was scared too. Somehow knowing that felt even stranger."
     },
     {
       "id": "ep-03:22",
