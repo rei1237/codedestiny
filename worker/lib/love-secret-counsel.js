@@ -8,6 +8,7 @@ import { SAJU_AUTHORITY_COUNSEL_RULES } from './saju-authority-consumer.js';
 import { expertSubchapterPromptLines } from './expert-subchapter-prompt.js';
 import { buildLoveSecretGroupFacts } from './love-secret-ai-facts.js';
 import { loveSecretZiweiFollowUpLines, loveSecretZiweiLines } from './love-secret-ziwei.js';
+import { loveCharmFacts, loveElementKeys, lovePlaceFacts } from './love-secret-places.js';
 
 export const LOVE_SECRET_COUNSEL_PLAN_VERSION = 3;
 // 4판(2026-12-25): 사주 명식에 자미두수 명반을 겹쳐 읽고, 성향·궁합 장의 제목을 손님 말로 바꾼다.
@@ -15,6 +16,11 @@ export const LOVE_SECRET_COUNSEL_PLAN_VERSION = 3;
 export const LOVE_SECRET_DUAL_PLAN_VERSION = 4;
 /** 끄면 새 세션이 3판으로 시작한다. 이미 4판으로 시작한 세션은 4판으로 끝난다(코드를 되돌리지 말고 이 값으로 끈다). */
 export const loveSecretDualOn = (env) => env?.LOVE_SECRET_DUAL_PLAN_ENABLED !== 'false';
+// 5판(2026-12-28): 궁합을 따로 한 부로 세우고(8부 34장), 상대의 평소 성격 장과 매력·만남 장소 장을 더한다.
+// 7일 실천 가이드와 sevenDayGuide 출력은 5판에 없다. 새 세션만 쓰고, 4판까지의 세션은 자기 계획으로 끝난다.
+export const LOVE_SECRET_COMPAT_PLAN_VERSION = 5;
+/** 끄면 새 세션이 4판으로 시작한다. 이미 5판으로 시작한 세션은 5판으로 끝난다(코드를 되돌리지 말고 이 값으로 끈다). */
+export const loveSecretCompatOn = (env) => env?.LOVE_SECRET_COMPAT_PLAN_ENABLED !== 'false';
 
 export const LOVE_SECRET_COUNSEL_SYSTEM_PROMPT = [
   '당신은 평생 사주로 인연을 풀어 온 연애 상담의 마스터입니다. 손님의 명식과 상대의 명식을 이미 다 읽었고, 지금부터 마주 앉아 사랑 이야기를 들려줍니다.',
@@ -87,6 +93,59 @@ export const deriveLoveDualGroups = (groups) => Object.freeze(groups.map((group)
   })),
 })));
 
+// ─── 5판 ─────────────────────────────────────────────────────────────────────
+const NO_PARTNER = '상대 명식이 없으면';
+const COMPAT_GUIDES = Object.freeze({
+  '상대의 타고난 성격 — 그 사람은 이런 사람': `상대 명식이 있으면 연애 이야기에 앞서 그 사람이 평소 어떤 사람인지부터 말해요. 첫 문단에서 한마디로 부르고, 일주와 태어난 달, 강한 기운과 눈에 띄는 십성으로 사람들 사이에 있을 때와 혼자 있을 때의 모습, 일과 돈을 대하는 태도, 스트레스를 받을 때 나오는 반응을 풀어요. 장점 둘과 곁에서 알아 두면 좋은 점 하나를 분명히 짚어요. 상대의 명반이 있으면 명궁의 별이 같은 모습을 어떻게 비추는지 이어요. 사랑할 때의 모습은 다음 장이 맡으니 여기서는 꺼내지 않아요. ${NO_PARTNER} 손님의 배우자 자리가 부르는 사람이 평소 어떤 성격인지 같은 순서로 말해요.`,
+  '궁합 총평 — 두 사람이 만나면 생기는 일': `첫 문장에서 두 사람의 궁합을 한마디로 불러요. 이어서 두 일간이 서로에게 어떤 사이인지, 배우자 자리인 두 일지가 손을 잡는지 부딪히는지, 다섯 기운이 서로 모자란 곳을 채우는지 같은 곳에 겹치는지, 힘이 되는 기운을 누가 누구에게 건네는지를 차례로 풀어요. 끌림·안정·소통·지속 가운데 가장 강한 것 하나와 가장 손이 가는 것 하나를 골라 까닭을 말해요. 점수와 등급 이름은 쓰지 않고 말로 풀어요. ${NO_PARTNER} 손님과 잘 맞는 사람의 결을 같은 순서로 말해요.`,
+  '성격 궁합 — 잘 맞는 점과 부딪히는 점': `두 사람의 성격이 맞물리는 자리 둘과 부딪히는 자리 둘을 골라요. 서로가 서로에게 어떤 십성으로 서는지와 실제로 놓인 합·충·형만 근거로 삼아요. 돈 쓰는 방식, 쉬는 방식, 연락 빈도, 결정하는 속도 가운데 근거가 있는 것만 생활 장면으로 그려요. 부딪히는 자리마다 맞추는 방법을 하나씩 줘요. 다툼이 번지는 순서와 화해의 말은 다른 부가 맡아요. ${NO_PARTNER} 손님과 성격이 잘 맞는 사람의 결과 부딪히기 쉬운 사람의 결을 말해요.`,
+  '오래가는 궁합 — 함께 지내는 생활과 미래': `사귄 지 한 해가 지났을 때와 함께 살 때의 장면을 그려요. 오래갈수록 좋아지는 점 하나, 시간이 갈수록 닳는 점 하나, 두 사람이 지키면 좋은 약속 하나를 말해요. 두 사람의 대운이 같은 쪽을 보는 때와 엇갈리는 때를 계산값에 적힌 나이와 연도 그대로 불러요. 결혼 시기를 고르는 일은 다른 부가 맡아요. ${NO_PARTNER} 손님이 오래가는 사람과 함께 지내는 모습을 말해요.`,
+  '사주로 찾는 나의 매력 — 색·스타일·말투·첫인상': '손님의 일간과 일주가 주는 첫인상을 한마디로 불러요. 도화와 홍염이 있으면 그 매력이 드러나는 자리를 말해요. 매력근거에 적힌 힘이 되는 기운의 색, 소재, 액세서리, 향을 적힌 그대로 써서 손님이 내일 바로 입고 뿌릴 수 있게 말해요. 목소리의 속도와 말버릇을 짚고, 사진과 첫 만남에서 살릴 점 하나와 덜어낼 점 하나를 골라요. 상대 명식이 있으면 그 사람 눈에 먼저 들어오는 점을 한 문단으로 말해요. 색과 향은 계산값에 없는 것을 새로 짓지 않아요.',
+  '인연을 만나기 좋은 장소와 시간 — 방위·공간·분위기': '만남장소근거에 적힌 힘이 되는 기운의 방위와 공간으로 장소 유형을 셋 이상 고르고, 장소마다 손님에게 맞는 까닭을 말해요. 잘 맞는 시간대와 요일, 계절을 말하고, 피할 공간이 적혀 있으면 하나를 짚어요. 역마와 도화가 있으면 어떻게 쓰는지 말해요. 상대 명식이 있으면 두 사람이 함께 가면 편한 데이트 장소로, 없으면 새 인연을 만나기 쉬운 장소로 풀어요. 가게 이름이나 주소는 쓰지 않고 장소의 종류로만 말해요.',
+  '30일 관계 흐름 처방': '앞으로 30일을 네 주로 나눠, 주마다 마음의 온도를 어떻게 맞출지 말해요.',
+});
+const COMPAT_TOPICS = Object.freeze({
+  nature: '타고난 연애 기질(사랑하는 방식의 원형과 생활 장면)', core: '질문의 핵심과 전체 연애운', self: '나의 연애 반복 패턴·장단점',
+  partner: '상대의 평소 성격·연애 성향·이상형', compat: '두 사람의 궁합(총평·끌림·성격 궁합·속궁합·오래가는 궁합)', risk: '갈등·바람기·재회',
+  timing: '타이밍·좋은 날짜·결혼운', action: '실행 전략·매력·만남 장소와 마무리',
+});
+const COMPAT_ORDER = Object.freeze(['nature', 'core', 'self', 'partner', 'compat', 'risk', 'timing', 'action']);
+
+/** 4판 그룹을 받아 5판(8부 34장)으로 바꾼다. 4판에 있던 장은 제목으로 찾아 필드를 그대로 쓴다 — 못 찾으면 로드에서 멈춘다. */
+export function deriveLoveCompatGroups(groups) {
+  const by = new Map(groups.map((group) => [group.key, group]));
+  const keep = (key, title) => {
+    const section = by.get(key)?.sections.find((item) => item.title === title);
+    if (!section) throw new Error(`love-secret v5: missing section "${title}" in ${key}`);
+    return Object.freeze({ ...section, guide: COMPAT_GUIDES[title] || section.guide });
+  };
+  const fresh = (title, field) => Object.freeze({ title, field, guide: COMPAT_GUIDES[title] });
+  const sections = {
+    partner: [fresh('상대의 타고난 성격 — 그 사람은 이런 사람', 'partnerCharacter'), keep('partner', '상대의 타고난 연애 성향 — 그 사람은 이렇게 사랑해요'),
+      keep('partner', '상대가 원하는 연애 스타일'), keep('partner', '이상형 분석 — 내 명식이 끌리는 사람')],
+    compat: [fresh('궁합 총평 — 두 사람이 만나면 생기는 일', 'compatOverview'), keep('partner', '끌림 포인트 — 서로에게 빠지는 순간'),
+      fresh('성격 궁합 — 잘 맞는 점과 부딪히는 점', 'personalityCompat'), keep('partner', '속궁합 — 친밀감과 스킨십 리듬'),
+      fresh('오래가는 궁합 — 함께 지내는 생활과 미래', 'longTermCompat')],
+    timing: by.get('timing').sections.map((section) => keep('timing', section.title)),
+    action: [keep('action', '썸에서 확신으로 가는 전략'), keep('action', '관계 단계별 실행 비책'), keep('action', '상대에게 다가가는 대화 문장'),
+      fresh('사주로 찾는 나의 매력 — 색·스타일·말투·첫인상', 'charmPresentation'), fresh('인연을 만나기 좋은 장소와 시간 — 방위·공간·분위기', 'meetingPlaces'),
+      keep('action', '마지막 상담사의 한마디')],
+  };
+  const labels = { partner: '상대는 어떤 사람인가', compat: '두 사람의 궁합', action: '썸 전략·대화·매력·만남' };
+  const perspectives = { partner: '상대를 바라보는 시선 — 그 사람이 평소 어떤 사람이고 어떻게 사랑하는지를 봅니다.', compat: '둘을 함께 보는 시선 — 두 명식이 만나면 무엇이 생기는지를 봅니다.' };
+  return Object.freeze(COMPAT_ORDER.map((key) => {
+    const base = by.get(key === 'compat' ? 'partner' : key);
+    return Object.freeze({
+      ...base, key, v5: true,
+      label: labels[key] || base.label,
+      perspective: perspectives[key] || base.perspective,
+      emits: key === 'compat' ? Object.freeze([]) : base.emits,
+      covered: COMPAT_ORDER.filter((other) => other !== key).map((other) => COMPAT_TOPICS[other]).join('/'),
+      sections: Object.freeze(sections[key] || base.sections),
+    });
+  }));
+}
+
 /** 2판 그룹을 그대로 받아 장마다 풀 이야기만 새 판으로 바꾼다. */
 export const deriveLoveCounselGroups = (groups) => Object.freeze(groups.map((group) => Object.freeze({
   ...group, counsel: true,
@@ -132,9 +191,73 @@ function dualPairFacts(sajuResult) {
       배우자자리관계: reference.spousePalaceRelations, 생활리듬관계: reference.lifeRhythmRelations } } : {}),
   };
 }
-export function loveCounselGroupFacts(sajuResult, groupKey, { dual = false } = {}) {
-  const facts = tidyFacts(pruneCounselData(buildLoveSecretGroupFacts(sajuResult, groupKey)));
-  if (dual && groupKey === 'partner') Object.assign(facts, pruneCounselData(dualPairFacts(sajuResult)));
+// ─── 5판 근거 ────────────────────────────────────────────────────────────────
+const ELEMENT_LABEL = Object.freeze({ wood: '목', fire: '화', earth: '토', metal: '금', water: '수' });
+// 명식 풀이 근거는 대운의 시작 나이만 싣는다. 끝 나이를 모델이 지어내지 않게 5판은 범위를 한 줄로 싣는다.
+const luckSpan = (cycle) => (Number(cycle?.startAge) > 0 && Number(cycle?.endAge) > 0 && Number(cycle?.startYear) > 0 && Number(cycle?.endYear) > 0
+  ? `${cycle.startAge}세~${cycle.endAge}세(${cycle.startYear}~${cycle.endYear})${cycle.pillar ? ` ${cycle.pillar} 대운` : ''}` : '');
+function luckSpans(chart) {
+  const current = chart?.majorLuck?.currentCycle;
+  const next = current ? (chart.majorLuck.cycles || []).find((cycle) => Number(cycle?.startAge) === Number(current.endAge) + 1) : null;
+  const spans = { 지금대운기간: luckSpan(current), 다음대운기간: luckSpan(next) };
+  return Object.fromEntries(Object.entries(spans).filter(([, value]) => value));
+}
+const LOVE_SIGNALS = Object.freeze({ 도화살: 'dohwa', 홍염살: 'hongyeom', 화개살: 'hwagae', 역마살: 'yeokma' });
+const loveSignals = (chart) => Object.entries(LOVE_SIGNALS)
+  .filter(([name]) => chart?.shinsal?.byName?.[name]?.present === true || (chart?.shinsal?.byName?.[name]?.hits || []).length > 0).map(([, key]) => key);
+/** 매력·장소 장의 근거. 힘이 되는 기운이 정해지지 않은 명식은 일간의 기운으로 싣는다. */
+function compatActionFacts(sajuResult) {
+  const my = sajuResult?.myChart || {};
+  const label = clean(my.approvedSaju?.yongshinLabel || my.reference?.yongshinElementLabel, 20);
+  const helpElements = loveElementKeys(label, my.reference?.yongshinElement);
+  const elements = helpElements.length ? helpElements : loveElementKeys(my.reference?.dayElement);
+  const signals = loveSignals(my);
+  return {
+    ...(helpElements.length ? { 힘이되는기운: label || helpElements.map((key) => ELEMENT_LABEL[key]).join('·') } : {}),
+    매력근거: loveCharmFacts({ dayMaster: my.dayMaster, helpElements: elements, signals }),
+    만남장소근거: lovePlaceFacts({ dayMaster: my.dayMaster, helpElements: elements, excessElement: my.reference?.dominantElement, signals, withPartner: Boolean(sajuResult?.partnerChart) }),
+  };
+}
+/** 상대의 평소 성격 장의 근거. 십성 성향은 [상대의 명식 풀이 근거]가 싣는다. */
+function compatPartnerFacts(sajuResult) {
+  const partner = sajuResult?.partnerChart;
+  if (!partner) return {};
+  const reference = partner.reference || {};
+  return { 상대의성격근거: { 일주: partner.dayPillar, 월주: partner.monthPillar, 강한기운: reference.dominantElementLabel, 모자란기운: reference.deficientElementLabel,
+    눈에띄는십성: reference.dominantTenGod, 일간의힘: typeof partner.strength === 'string' ? partner.strength : '' } };
+}
+const pairRow = (row) => `손님 ${row.selfPillar} ${row.selfBranch} · 상대 ${row.partnerPillar} ${row.partnerBranch} — ${row.type}`;
+/** 궁합 부의 근거. 점수는 싣지 않고, 계산이 말한 문장과 실제로 놓인 관계만 싣는다. */
+function compatPairFacts(sajuResult) {
+  const compat = sajuResult?.compatibility;
+  if (!compat || !sajuResult?.partnerChart) return luckSpans(sajuResult?.myChart);
+  const support = compat.yongshinSupport || {};
+  const give = (side, from, to) => (!side?.countHintElement ? ''
+    : side.supplied ? `${from}의 명식에 ${to}에게 모자란 ${side.countHintElement} 기운이 ${side.suppliedCount}자리 있어 채워 준다`
+      : `${from}의 명식에는 ${to}에게 모자란 ${side.countHintElement} 기운이 많지 않다`);
+  const pile = (side, who) => (side?.amplified && side.countExcessElement ? `함께 있으면 ${who}에게 이미 많은 ${side.countExcessElement} 기운이 더 짙어진다` : '');
+  const relations = Array.isArray(compat.branchRelations?.relations) ? compat.branchRelations.relations : [];
+  return {
+    궁합총평: { 한마디: compat.summary, 끌림: compat.attractionPattern, 부딪힘: compat.conflictPattern, 안정: compat.stability },
+    힘이되는기운주고받음: [give(support.self, '상대', '손님'), give(support.partner, '손님', '상대'), pile(support.self, '손님'), pile(support.partner, '상대')].filter(Boolean),
+    손잡는자리: relations.filter((row) => row.polarity === 'support').map(pairRow),
+    부딪히는자리: relations.filter((row) => row.polarity === 'tension').map(pairRow),
+    손님의대운: luckSpans(sajuResult.myChart), 상대의대운: luckSpans(sajuResult.partnerChart),
+  };
+}
+function compatGroupFacts(sajuResult, groupKey) {
+  const facts = tidyFacts(pruneCounselData(buildLoveSecretGroupFacts(sajuResult, groupKey === 'compat' ? 'partner' : groupKey)));
+  if (groupKey === 'partner') { delete facts.궁합; Object.assign(facts, compatPartnerFacts(sajuResult)); }
+  if (groupKey === 'compat') { delete facts.상대명식; Object.assign(facts, dualPairFacts(sajuResult), compatPairFacts(sajuResult)); }
+  if (groupKey === 'core' || groupKey === 'timing') Object.assign(facts, luckSpans(sajuResult?.myChart));
+  // 개운법은 일간의 기운으로 고른 값이라 힘이 되는 기운으로 고른 매력·장소 근거와 색이 엇갈린다. 5판 실행 부는 한 기준만 싣는다.
+  if (groupKey === 'action') { delete facts.개운법; Object.assign(facts, compatActionFacts(sajuResult)); }
+  return facts;
+}
+
+export function loveCounselGroupFacts(sajuResult, groupKey, { dual = false, v5 = false } = {}) {
+  const facts = v5 ? compatGroupFacts(sajuResult, groupKey) : tidyFacts(pruneCounselData(buildLoveSecretGroupFacts(sajuResult, groupKey)));
+  if (!v5 && dual && groupKey === 'partner') Object.assign(facts, pruneCounselData(dualPairFacts(sajuResult)));
   const age = Number(sajuResult?.myChart?.majorLuck?.currentAgeKoreanStyle) || 0;
   // 지나간 결혼 적기는 싣지 않는다(지난 때를 권하지 않게).
   if (facts.결혼적기 && Number(facts.결혼적기.end) < age) delete facts.결혼적기;
@@ -147,12 +270,26 @@ const SPEAKER_LINES = Object.freeze({
   other: '손님의 질문과 상황을 다시 인용하거나 요약하지 않습니다. 질문의 답은 다른 부가 이미 말했습니다.',
 });
 
+// 5판 지시. 2026-12-28 실호출 검수에서 나온 말끝 섞임·호칭 바뀜·지어낸 대운 범위·문맥 없는 구호를 막는다.
+const V5_LINES = Object.freeze([
+  '모든 문장을 "~해요", "~예요", "~이에요", "~돼요", "~거예요"로 끝냅니다. "~합니다", "~입니다", "~됩니다", "~습니다"로 끝나는 문장은 쓰지 않습니다.',
+  '손님을 부르는 말은 "손님" 하나만 씁니다. "당신", "그대", 이름으로 바꿔 부르지 않습니다.',
+  '대운의 나이와 연도는 계산값과 명식 풀이 근거에 적힌 숫자 그대로만 씁니다. 적히지 않은 나이 범위와 연도는 만들지 않습니다.',
+  '앞뒤 이야기와 이어지지 않는 구호나 격언은 끼우지 않습니다. 마음을 돈이나 빚에 빗대지 않습니다.',
+]);
+const V5_GROUP_LINES = Object.freeze({
+  core: '첫 장의 첫 문장은 손님의 질문에 "해도 돼요" 또는 "지금은 아니에요"처럼 되는지 안 되는지부터 말합니다. 조건과 까닭은 그다음 문장에 붙입니다.',
+  compat: '이 부는 장마다 1,200자 이상으로 넉넉히 씁니다. 두 사람의 글자를 나란히 놓고 손님이 겪을 장면으로 풉니다. 상대 명식이 없으면 장을 건너뛰지 않고 손님과 잘 맞는 사람의 결로 바꿔 씁니다.',
+  action: '매력근거와 만남장소근거의 색·소재·향·방위·장소는 손님에게 힘이 되는 기운으로 고른 값입니다. 적힌 그대로 쓰고 다른 색이나 방위를 더하지 않습니다.',
+});
+
 /** 3판 한 부의 지시문. 말투와 화자는 시스템 지시문과 페르소나가 정하고, 여기서는 맡을 이야기와 근거만 준다. */
 export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group, charRange, skeleton, repairLines = [], previousText = '' }) {
   const charts = loveCounselChartFacts(sajuResult, group.key);
   const relation = sajuResult?.compatibility?.spousePalaceRelation;
-  const groupFacts = loveCounselGroupFacts(sajuResult, group.key, { dual: group.dual === true });
-  const ziweiLines = group.dual ? loveSecretZiweiLines(sajuResult.ziwei, group.key) : [];
+  const v5 = group.v5 === true;
+  const groupFacts = loveCounselGroupFacts(sajuResult, group.key, { dual: group.dual === true, v5 });
+  const ziweiLines = group.dual ? loveSecretZiweiLines(sajuResult.ziwei, group.key, v5 ? { split: true } : undefined) : [];
   const per = Math.round(charRange[0] / Math.max(1, group.sections.length) / 100) * 100;
   const lines = [
     `[손님] ${JSON.stringify({ 성별: input.myInfo?.gender, 관계: input.relationshipStatus, 상담주제: input.topic, 질문: input.userQuestion || '' })}`,
@@ -175,6 +312,7 @@ export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group
     '장마다 다른 글자와 다른 장면에서 시작하고, 첫 문장과 마지막 문장의 모양을 바꿉니다.',
     '문단 사이는 빈 줄로 나누고, 핵심 문구만 **굵게** 표시합니다. 제목 기호(#), 표, 코드블록은 쓰지 않습니다.',
     ...expertSubchapterPromptLines({ feature: '연애 비책 상담', compact: true }),
+    ...(v5 ? [...V5_LINES, V5_GROUP_LINES[group.key] || ''] : []),
   ];
   if (group.emits.includes('header')) lines.push(
     'keywords 는 이 사랑을 부르는 말 세 개, strategy 는 지금 할 일을 한 문장으로, summaryTitle 은 상담의 제목입니다.',
@@ -183,7 +321,9 @@ export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group
     'monthlyHighlights 의 best 와 caution 은 월별흐름에서 하나 이상씩 고르고 까닭을 붙입니다.',
     'luckyDates 는 계산된좋은날짜에서 세 개 이상을 날짜와 간지 그대로 옮기고, why 에는 그 날 어울리는 일을 씁니다.');
   if (group.emits.includes('actions')) lines.push(
-    "actionSecrets 는 세 개에서 다섯 개입니다. 하나마다 '[난이도·타이밍] 할 일 한 문장 (근거: 명식의 글자가 들어간 이유)' 모양으로 씁니다. 난이도는 쉬움·보통·도전, 타이밍은 오늘·이번 주·이번 달 가운데 하나입니다.",
+    "actionSecrets 는 세 개에서 다섯 개입니다. 하나마다 '[난이도·타이밍] 할 일 한 문장 (근거: 명식의 글자가 들어간 이유)' 모양으로 씁니다. 난이도는 쉬움·보통·도전, 타이밍은 오늘·이번 주·이번 달 가운데 하나입니다.");
+  // 5판은 7일 실천 가이드를 내지 않는다.
+  if (group.emits.includes('actions') && !v5) lines.push(
     "sevenDayGuide 는 일곱 줄입니다. 줄마다 '1일차 무엇을 얼마나 하는지 한 문장 (근거: 명식의 글자가 들어간 이유)' 모양으로 쓰고, actionSecrets 와 겹치지 않게 합니다.");
   if (repairLines.length) {
     lines.push('[이번에 꼭 고칠 점]', ...repairLines.map((line) => (line.startsWith('-') ? line : `- ${line}`)));
@@ -220,9 +360,32 @@ const loveGroupRegister = (sections) => {
   const text = sections.map((section) => String(section?.body || '')).join('\n');
   return (text.match(/니다[.!?]/gu) || []).length > (text.match(/요[.!?]/gu) || []).length ? 'hapnida' : 'haeyo';
 };
+// 5판: 합니다체로 새어 나온 문장 끝을 해요체로 돌린다. 활용이 하나로 정해지는 끝만 바꾸고(하다·되다·ㅆ 받침·아래 표),
+// "보입니다"처럼 동사인지 '이다'인지 갈리는 끝과 그 밖의 'ㅂ니다'는 건드리지 않는다.
+const HAEYO_NOUNS = '것|때문|사람|뜻|편|셈|쪽|시기|자리|흐름|기운|관계|마음|궁합|인연|순간|신호|모습|이유|까닭';
+const HAEYO_SEUP = Object.freeze({ 같: '아요', 좋: '아요', 많: '아요', 않: '아요', 맞: '아요', 받: '아요', 찾: '아요', 남: '아요', 높: '아요', 싶: '어요', 없: '어요', 깊: '어요', 적: '어요', 넓: '어요' });
+const jong = (char) => { const code = char.charCodeAt(0) - 0xac00; return code >= 0 && code <= 11171 ? code % 28 : -1; };
+const HAEYO_END = '(?=[.!?])';
+const HAEYO_NOUN_RE = new RegExp(`(${HAEYO_NOUNS})입니다${HAEYO_END}`, 'gu');
+export function loveHaeyoEndings(value) {
+  return String(value ?? '')
+    .replace(new RegExp(`아닙니다${HAEYO_END}`, 'gu'), '아니에요')
+    .replace(new RegExp(`겁니다${HAEYO_END}`, 'gu'), '거예요')
+    .replace(HAEYO_NOUN_RE, (_, noun) => `${noun}${jong(noun.at(-1)) > 0 ? '이에요' : '예요'}`)
+    .replace(new RegExp(`([가-힣])습니다${HAEYO_END}`, 'gu'), (all, char) => (jong(char) === 20 ? `${char}어요` : HAEYO_SEUP[char] ? `${char}${HAEYO_SEUP[char]}` : all))
+    .replace(new RegExp(`합니다${HAEYO_END}`, 'gu'), '해요')
+    .replace(new RegExp(`됩니다${HAEYO_END}`, 'gu'), '돼요');
+}
+const haeyoRow = (row) => {
+  const extras = Object.fromEntries(Object.entries(row.extras || {}).map(([key, value]) => [key,
+    typeof value === 'string' ? loveHaeyoEndings(value) : Array.isArray(value) && value.every((item) => typeof item === 'string') ? value.map(loveHaeyoEndings) : value]));
+  return { ...row, sections: row.sections.map((section) => ({ ...section, body: loveHaeyoEndings(section.body) })), extras };
+};
+
 /** 생성한 부를 다듬는다. 장 제목과 필드 모양은 그대로 두고, 비게 되는 장은 원문을 남긴다. */
-export function finishLoveCounselGroup(group, row, { helps = [], groups = [] } = {}) {
-  if (!row?.ok || !group?.counsel) return row;
+export function finishLoveCounselGroup(group, received, { helps = [], groups = [] } = {}) {
+  if (!received?.ok || !group?.counsel) return received;
+  const row = group.v5 ? haeyoRow(received) : received;
   const no = Math.max(0, groups.findIndex((item) => item.key === group.key));
   const finisher = createSignatureFinisher({ register: loveGroupRegister(row.sections), helps, no, fallbacks: LOVE_HELP_FALLBACKS });
   const sections = row.sections.map((section, index) => ({ ...section, body: finisher.body(section.body, { chapterNo: no * 7 + index, withHelp: !LOVE_CLOSING_TITLE.test(section.title || '') }) || section.body }));

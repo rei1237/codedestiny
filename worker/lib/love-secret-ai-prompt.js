@@ -7,7 +7,7 @@ import { expertSubchapterPromptLines } from "./expert-subchapter-prompt.js";
 import { followupSolutionPromptLines } from "./followup-solution-prompt.js";
 import { compactFollowupMessages } from "./followup-context.js";
 import { sajuTraitFirstLines } from "./trait-profile/index.js";
-import { LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, buildLoveCounselGroupPrompt, deriveLoveCounselGroups, deriveLoveDualGroups, loveCounselFollowUpFacts } from "./love-secret-counsel.js";
+import { LOVE_SECRET_COMPAT_PLAN_VERSION, LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, buildLoveCounselGroupPrompt, deriveLoveCompatGroups, deriveLoveCounselGroups, deriveLoveDualGroups, loveCounselFollowUpFacts } from "./love-secret-counsel.js";
 
 // 🔴 /g 플래그를 쓰지 않는다. RegExp.test() 는 /g 일 때 lastIndex 를 기억해, 같은 패턴으로 두 번째
 //    호출하면 앞부분 일치를 건너뛰어 거짓 음성이 난다(같은 본문이 호출마다 다르게 판정된다).
@@ -136,7 +136,13 @@ export const LOVE_SECRET_AI_TARGET_MIN_TOTAL_BODY_CHARS = 28000;
 export const LOVE_SECRET_AI_TARGET_MAX_TOTAL_BODY_CHARS = 36400;
 export const LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS = 16000;
 export const LOVE_SECRET_AI_MAX_TOTAL_BODY_CHARS = 52000;
-const LOVE_SECRET_AI_PARSE_TEXT_MAX_CHARS = 52000;
+// 5판(8부)은 부마다 상한까지 쓰면 51,600자에 제목이 붙는다. 조립 본문이 끝에서 잘리지 않게 넉넉히 둔다.
+const LOVE_SECRET_AI_PARSE_TEXT_MAX_CHARS = 64000;
+// 5판(8부 34장) 전체 분량. 프롬프트가 부마다 요구하는 분량의 합이 목표이고(4,800×7 + 6,000 = 39,600 / 6,300×7 + 7,500 = 51,600),
+// 전달 하한은 위 16,000 그대로다(목표 하한의 80% 이하 — 짧게 와도 결과가 나간다).
+export const LOVE_SECRET_AI_V5_TARGET_MIN_TOTAL_BODY_CHARS = 39600;
+export const LOVE_SECRET_AI_V5_TARGET_MAX_TOTAL_BODY_CHARS = 51600;
+export const LOVE_SECRET_AI_V5_MAX_TOTAL_BODY_CHARS = 64000;
 
 function clean(value, maxLength = 0) {
   const text = String(value ?? "").trim();
@@ -233,7 +239,11 @@ export const LOVE_SECRET_AI_GROUP_MAX_CHARS = 5500;
 // 짧게 와도 실패하지 않는다. V1 그룹 프롬프트는 위 값을 그대로 쓴다(2026-11-27 하향으로 분량 줄만 바뀌었다).
 export const LOVE_SECRET_AI_V2_GROUP_MIN_CHARS = 4800;
 export const LOVE_SECRET_AI_V2_GROUP_MAX_CHARS = 6300;
+// 5판 궁합 부는 다섯 장을 장마다 1,200자 넘게 쓴다. 부당 출력 토큰 15,000 은 7,500자 기준으로 잡은 값이라 그대로 맞는다.
+export const LOVE_SECRET_AI_V5_COMPAT_GROUP_MIN_CHARS = 6000;
+export const LOVE_SECRET_AI_V5_COMPAT_GROUP_MAX_CHARS = 7500;
 export function loveSecretGroupCharRange(group) {
+  if (group?.v5 && group.key === "compat") return [LOVE_SECRET_AI_V5_COMPAT_GROUP_MIN_CHARS, LOVE_SECRET_AI_V5_COMPAT_GROUP_MAX_CHARS];
   return group?.perspective
     ? [LOVE_SECRET_AI_V2_GROUP_MIN_CHARS, LOVE_SECRET_AI_V2_GROUP_MAX_CHARS]
     : [LOVE_SECRET_AI_GROUP_MIN_CHARS, LOVE_SECRET_AI_GROUP_MAX_CHARS];
@@ -371,9 +381,12 @@ export const LOVE_SECRET_AI_GROUPS = Object.freeze([
 export const LOVE_SECRET_AI_COUNSEL_GROUPS = deriveLoveCounselGroups(LOVE_SECRET_AI_GROUPS);
 // V4(사주 + 자미두수, 2026-12-25): 새 세션만 쓴다. 그룹·필드·분량은 V3 그대로이고 성향·궁합 장 제목 다섯 개가 바뀐다.
 export const LOVE_SECRET_AI_DUAL_GROUPS = deriveLoveDualGroups(LOVE_SECRET_AI_COUNSEL_GROUPS);
+// V5(궁합 부 신설, 2026-12-28): 새 세션만 쓴다. 8부 34장이고 7일 실천 가이드와 sevenDayGuide 출력이 없다.
+export const LOVE_SECRET_AI_COMPAT_GROUPS = deriveLoveCompatGroups(LOVE_SECRET_AI_DUAL_GROUPS);
 
 /** 저장 세션의 groupPlanVersion 으로 그룹 계획을 고른다. 버전이 없으면(예전 세션) V1. */
 export function loveSecretGroupsForPlan(version) {
+  if (Number(version) >= LOVE_SECRET_COMPAT_PLAN_VERSION) return LOVE_SECRET_AI_COMPAT_GROUPS;
   if (Number(version) >= LOVE_SECRET_DUAL_PLAN_VERSION) return LOVE_SECRET_AI_DUAL_GROUPS;
   if (Number(version) >= LOVE_SECRET_COUNSEL_PLAN_VERSION) return LOVE_SECRET_AI_COUNSEL_GROUPS;
   return Number(version) >= 2 ? LOVE_SECRET_AI_GROUPS : LOVE_SECRET_AI_GROUPS_V1;
@@ -402,7 +415,8 @@ function groupJsonSkeleton(group) {
   }
   if (group.emits.includes("actions")) {
     lines.push('  "actionSecrets": ["[쉬움·오늘] 행동 문장 (근거: 명식 근거)", "[보통·이번 주] 행동 문장 (근거: 명식 근거)", "[도전·이번 달] 행동 문장 (근거: 명식 근거)"],');
-    lines.push('  "sevenDayGuide": ["1일차 …", "2일차 …", "3일차 …", "4일차 …", "5일차 …", "6일차 …", "7일차 …"],');
+    // 5판은 7일 실천 가이드를 내지 않는다.
+    if (!group.v5) lines.push('  "sevenDayGuide": ["1일차 …", "2일차 …", "3일차 …", "4일차 …", "5일차 …", "6일차 …", "7일차 …"],');
   }
   if (group.emits.includes("closing")) {
     lines.push('  "finalMessage": "마지막 상담사의 한마디",');
@@ -421,7 +435,7 @@ function groupJsonSkeleton(group) {
 // 연애 비책은 연이·서한비 공동 마스터다. 마음과 실천(nature·core·self·action)은 연이, 상대·위험·시기(partner·risk·timing)는 서한비가 쓴다.
 // 결과 화면 화자 칩(app/love-secret-ai/result/love-secret-sections.ts)이 이 매핑을 섹션 제목으로 따라간다.
 export const LOVE_SPEAKER_BY_GROUP = Object.freeze({
-  nature: "yeoni", core: "yeoni", self: "yeoni", partner: "hanbi", risk: "hanbi", timing: "hanbi", action: "yeoni",
+  nature: "yeoni", core: "yeoni", self: "yeoni", partner: "hanbi", compat: "hanbi", risk: "hanbi", timing: "hanbi", action: "yeoni",
 });
 const LOVE_SPEAKER_NAMES = Object.freeze({ yeoni: "연이", hanbi: "서한비" });
 
@@ -1190,7 +1204,8 @@ export function mapLoveSecretIssuesToGroups(quality = {}, groupResults = []) {
       return;
     }
     if (issue === "ACTION_GROUNDING_MISSING") {
-      push("action", "actionSecrets와 sevenDayGuide의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요.");
+      // 5판(궁합 부가 있는 계획)은 sevenDayGuide 를 내지 않는다.
+      push("action", byKey.has("compat") ? "actionSecrets의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요." : "actionSecrets와 sevenDayGuide의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요.");
       return;
     }
     if (issue === "ACTION_BADGE_FORMAT") {

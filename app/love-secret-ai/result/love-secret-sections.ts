@@ -99,7 +99,8 @@ export const LOVE_SECTION_GROUPS: readonly LoveSectionGroupSpec[] = Object.freez
     variant: "luck",
     placement: "flow",
     // "매력적으로 보이는 방법"이 곧 개운(색·이미지·분위기) 카드다 — 전략 덱이 아니라 여기에 둔다.
-    match: /행운|개운|부적|색상|방위|아이템|매력적으로/,
+    // 5판의 "사주로 찾는 나의 매력"과 "인연을 만나기 좋은 장소와 시간 — 방위…"도 이 카드다.
+    match: /행운|개운|부적|색상|방위|아이템|매력적으로|나의\s*매력/,
   },
   {
     id: "timing",
@@ -171,9 +172,9 @@ export function groupLoveSections(sections: readonly LoveSectionInput[] = []): L
 
 export type LoveSpeaker = "yeoni" | "hanbi";
 
-// 백엔드 LOVE_SPEAKER_BY_GROUP 의 partner·risk·timing 그룹 고정 제목 14개. 카드 그룹은 백엔드 그룹과
+// 백엔드 LOVE_SPEAKER_BY_GROUP 의 partner·compat·risk·timing 그룹 고정 제목(5판의 궁합 부 포함). 카드 그룹은 백엔드 그룹과
 // 1:1이 아니라서(예: 이상형은 insight, 결혼운은 strategy) 섹션 제목 단위로 판정한다.
-const HANBI_TITLE = /상대의\s*기운|상대의\s*타고난|끌림이\s*살아나는|끌림\s*포인트|싸움\s*패턴|속궁합|이상형|상대가\s*원하는|갈등|바람기|재회\s*가능성|피해야|자기\s*보호|타이밍|올해\s*연애운|좋은\s*날짜|결혼운|30일/;
+const HANBI_TITLE = /궁합|상대의\s*기운|상대의\s*타고난|끌림이\s*살아나는|끌림\s*포인트|싸움\s*패턴|속궁합|이상형|상대가\s*원하는|갈등|바람기|재회\s*가능성|피해야|자기\s*보호|타이밍|올해\s*연애운|좋은\s*날짜|결혼운|30일/;
 
 /** 그 섹션을 쓴 상담자. 제목만 보므로 화자 정보가 없는 예전 저장 결과에도 그대로 쓴다. */
 export function resolveLoveSpeaker(title: string): LoveSpeaker {
@@ -214,14 +215,46 @@ export const LOVE_SECRET_DUAL_TITLES: Readonly<Record<string, string>> = Object.
 /** 4판 계획의 섹션 제목 30개, 워커 순서 그대로. */
 export const LOVE_SECRET_SECTION_TITLES_DUAL: readonly string[] = Object.freeze(LOVE_SECRET_SECTION_TITLES.map((title) => LOVE_SECRET_DUAL_TITLES[title] || title));
 
+/**
+ * 5판(궁합 부 신설, 8부 34장) 계획. 워커 LOVE_SECRET_AI_COMPAT_GROUPS 와 같다(__tests__/ui/love-secret-compat-plan.test.mjs).
+ * 4판까지의 표는 그대로 둔다. 이미 받은 상담은 자기 제목 그대로 열려야 한다.
+ */
+const COMPAT_PARTNER_TITLES = ["상대의 타고난 성격 — 그 사람은 이런 사람", "상대의 타고난 연애 성향 — 그 사람은 이렇게 사랑해요", "상대가 원하는 연애 스타일", "이상형 분석 — 내 명식이 끌리는 사람"];
+const COMPAT_PAIR_TITLES = ["궁합 총평 — 두 사람이 만나면 생기는 일", "끌림 포인트 — 서로에게 빠지는 순간", "성격 궁합 — 잘 맞는 점과 부딪히는 점", "속궁합 — 친밀감과 스킨십 리듬", "오래가는 궁합 — 함께 지내는 생활과 미래"];
+const COMPAT_ACTION_TITLES = ["썸에서 확신으로 가는 전략", "관계 단계별 실행 비책", "상대에게 다가가는 대화 문장", "사주로 찾는 나의 매력 — 색·스타일·말투·첫인상", "인연을 만나기 좋은 장소와 시간 — 방위·공간·분위기", "마지막 상담사의 한마디"];
+export const LOVE_SECRET_CHAPTER_GROUPS_COMPAT: readonly LoveChapterGroup[] = Object.freeze(LOVE_SECRET_CHAPTER_GROUPS.flatMap((group): LoveChapterGroup[] => {
+  const dual = (titles: readonly string[]) => titles.map((title) => LOVE_SECRET_DUAL_TITLES[title] || title);
+  if (group.key === "partner") return [
+    { key: "partner", label: "상대는 어떤 사람인가", speaker: "hanbi", titles: COMPAT_PARTNER_TITLES },
+    { key: "compat", label: "두 사람의 궁합", speaker: "hanbi", titles: COMPAT_PAIR_TITLES },
+  ];
+  if (group.key === "action") return [{ key: "action", label: "썸 전략·대화·매력·만남", speaker: "yeoni", titles: COMPAT_ACTION_TITLES }];
+  return [{ ...group, titles: dual(group.titles) }];
+}).map((group) => Object.freeze({ ...group, titles: Object.freeze([...group.titles]) as readonly string[] }) as LoveChapterGroup));
+/** 5판 계획의 섹션 제목 34개, 워커 순서 그대로. */
+export const LOVE_SECRET_SECTION_TITLES_COMPAT: readonly string[] = Object.freeze(LOVE_SECRET_CHAPTER_GROUPS_COMPAT.flatMap((group) => group.titles));
+
+const COMPAT_GROUP_BY_TITLE = new Map(LOVE_SECRET_CHAPTER_GROUPS_COMPAT.flatMap((group) => group.titles.map((title) => [title, group] as const)));
+// 4판에 없던 제목. 상담에 이 가운데 하나라도 있으면 5판 상담이다.
+const COMPAT_ONLY_TITLES = new Set(LOVE_SECRET_SECTION_TITLES_COMPAT.filter((title) => !LOVE_SECRET_SECTION_TITLES_DUAL.includes(title)));
+/** 섹션 제목 목록이 5판 상담의 것인지. */
+export function isLoveCompatPlan(titles: readonly string[] = []): boolean {
+  return titles.some((title) => COMPAT_ONLY_TITLES.has(String(title || "").trim()));
+}
+
 const CHAPTER_GROUP_BY_TITLE = new Map(LOVE_SECRET_CHAPTER_GROUPS.flatMap((group) => group.titles.flatMap((title) => [
   [title, group] as const,
   ...(LOVE_SECRET_DUAL_TITLES[title] ? [[LOVE_SECRET_DUAL_TITLES[title], group] as const] : []),
 ])));
 
-/** 섹션이 속한 상담 부의 이름(장 머리의 작은 제목). 모르는 제목이면 빈 문자열. */
-export function loveChapterKicker(title: string): string {
-  return CHAPTER_GROUP_BY_TITLE.get(String(title || "").trim())?.label || "";
+/**
+ * 섹션이 속한 상담 부의 이름(장 머리의 작은 제목). 모르는 제목이면 빈 문자열.
+ * 4판과 5판이 함께 쓰는 제목(끌림 포인트·속궁합 등)은 부가 다르다. 같은 상담의 제목 목록을 넘기면 그 상담의 판으로 고른다.
+ */
+export function loveChapterKicker(title: string, planTitles: readonly string[] = []): string {
+  const key = String(title || "").trim();
+  const group = isLoveCompatPlan(planTitles) ? COMPAT_GROUP_BY_TITLE.get(key) || CHAPTER_GROUP_BY_TITLE.get(key) : CHAPTER_GROUP_BY_TITLE.get(key) || COMPAT_GROUP_BY_TITLE.get(key);
+  return group?.label || "";
 }
 
 /**
@@ -231,7 +264,7 @@ export function loveChapterKicker(title: string): string {
  */
 export function splitLoveSecretAnswerByTitles(text: string): LoveSectionInput[] {
   const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
-  const known = new Set([...LOVE_SECRET_SECTION_TITLES, ...LOVE_SECRET_SECTION_TITLES_DUAL]);
+  const known = new Set([...LOVE_SECRET_SECTION_TITLES, ...LOVE_SECRET_SECTION_TITLES_DUAL, ...LOVE_SECRET_SECTION_TITLES_COMPAT]);
   const parts: Array<{ title: string; lines: string[] }> = [];
   const preface: string[] = [];
   lines.forEach((line, index) => {

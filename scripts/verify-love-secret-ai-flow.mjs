@@ -262,7 +262,7 @@ function buildGroupPayload(group, { short = false } = {}) {
         "[보통·이번 주] 만남을 낮 시간으로 잡으세요 (근거: 용신 목)",
         "[도전·이번 달] 관계 정의를 먼저 물어보세요 (근거: 십성 비견)",
       ],
-      sevenDayGuide: Array.from({ length: 7 }, (_, index) => `${index + 1}일차 안부 한 줄 (근거: 일간 임수)`),
+      ...(group.v5 ? {} : { sevenDayGuide: Array.from({ length: 7 }, (_, index) => `${index + 1}일차 안부 한 줄 (근거: 일간 임수)`) }),
     });
   }
   if (group.emits.includes("closing")) {
@@ -298,6 +298,31 @@ assert(
   !promptModule.__loveSecretAiPromptTestUtils.hasUnsafeAdvice(assembled.answer),
   "mock quality result contains unsafe relationship advice",
 );
+
+// ── 5판(8부 34장, 궁합 부 신설): 7일 실천 표 없이도 조립·검증을 통과한다 ──────────
+const compatGroups = promptModule.LOVE_SECRET_AI_COMPAT_GROUPS;
+assert(promptModule.loveSecretGroupsForPlan(5) === compatGroups && promptModule.loveSecretGroupsForPlan(4) === promptModule.LOVE_SECRET_AI_DUAL_GROUPS, "plan 5 must resolve to the compat plan and plan 4 must stay the dual plan");
+assert(compatGroups.map((group) => group.key).join(",") === "nature,core,self,partner,compat,risk,timing,action", `unexpected plan 5 groups: ${compatGroups.map((group) => group.key).join(",")}`);
+assert(compatGroups.reduce((sum, group) => sum + group.sections.length, 0) === 34, "plan 5 must carry 34 sections");
+assert(!compatGroups.some((group) => group.sections.some((section) => section.field === "sevenDayGuide")), "plan 5 must not carry the seven-day guide section");
+const compatRanges = compatGroups.map((group) => promptModule.loveSecretGroupCharRange(group));
+assert(compatRanges.reduce((sum, [min]) => sum + min, 0) === promptModule.LOVE_SECRET_AI_V5_TARGET_MIN_TOTAL_BODY_CHARS, "plan 5 group minimums must add up to the plan 5 target minimum");
+assert(promptModule.LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS <= promptModule.LOVE_SECRET_AI_V5_TARGET_MIN_TOTAL_BODY_CHARS * 0.8, "delivery floor must stay at or below 80% of the plan 5 target minimum");
+const compatParsed = compatGroups.map((group) => {
+  const payload = buildGroupPayload(group);
+  assert(!("sevenDayGuide" in payload), "plan 5 mock payload must not include sevenDayGuide");
+  return { ...promptModule.parseLoveSecretGroupResponse(JSON.stringify(payload), group), key: group.key };
+});
+assert(compatParsed.every((result) => result.ok), `every plan 5 mock group must parse: ${compatParsed.filter((result) => !result.ok).map((result) => `${result.key}:${result.reason}`).join(",")}`);
+assert(promptModule.isLoveSecretComplete(compatParsed, compatGroups), "plan 5 mock groups must count as complete");
+const compatAssembled = promptModule.assembleLoveSecretConsultation(compatParsed, { input: {}, sajuResult: fixtureSajuResult });
+const compatChars = promptModule.countLoveSecretConsultationBodyChars(compatAssembled);
+assert(compatAssembled.sections.length === 34 && !compatAssembled.degraded, `plan 5 assembly must keep 34 sections, got ${compatAssembled.sections.length}`);
+assert(compatChars >= promptModule.LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS && compatChars <= promptModule.LOVE_SECRET_AI_V5_MAX_TOTAL_BODY_CHARS, `plan 5 body out of range: ${compatChars}`);
+const compatQuality = promptModule.validateLoveSecretConsultation(compatAssembled, { sajuResult: fixtureSajuResult, groundingTerms: promptModule.buildLoveSecretGroundingTerms(fixtureSajuResult) });
+assert(compatQuality.issues.length === 0, `plan 5 mock consultation reported issues: ${compatQuality.issues.join(", ")}`);
+assert((compatAssembled.reading?.sevenDayGuide || []).length === 0, "plan 5 assembly must leave the seven-day guide empty");
+console.log(`[verify-love-secret-ai-flow] plan5 groups=${compatGroups.length} sections=${compatAssembled.sections.length} body chars=${compatChars}`);
 
 // 그룹 2개가 죽어도 헤더 불변조건이 지켜지고 degraded 로 표시돼야 한다.
 const partialGroups = parsedGroups.map((result, index) => (

@@ -168,12 +168,12 @@ test('product guides carry only public examples and matching topics, leaving che
  new Function('require','module','exports',bundle.outputFiles[0].text)(require,mod,mod.exports);
  const {productGuide,FLOW_V2_EPISODES,previewCutNumbers}=mod.exports;
  // 가격 옆 숫자의 원본. fusion-followup.js 는 DB·모델을 불러오므로 import 하지 않고 상수 줄만 읽는다.
- const {LOVE_SECRET_AI_GROUPS}=await import('../../worker/lib/love-secret-ai-prompt.js');
+ const {LOVE_SECRET_AI_COMPAT_GROUPS}=await import('../../worker/lib/love-secret-ai-prompt.js');
  const {MASTER_LOVE_CODEX_CHAPTERS}=await import('../../worker/lib/master-love-codex-prompt.mjs');
  const {TEA_FOLLOW_UP_LIMIT}=await import('../../worker/lib/fortune-tea-follow-up-contract.js');
  const {NEO_REFINEMENT_LIMIT}=await import('../../worker/lib/neo-refinement-contract.js');
  const fusionLimit=Number(readFileSync('worker/lib/fusion-followup.js','utf8').match(/FUSION_FOLLOWUP_LIMIT = (\d+);/)?.[1]);
- const facts={'love-now':{chapters:LOVE_SECRET_AI_GROUPS.reduce((n,group)=>n+group.sections.length,0)},'love-pattern':{chapters:MASTER_LOVE_CODEX_CHAPTERS.length},
+ const facts={'love-now':{chapters:LOVE_SECRET_AI_COMPAT_GROUPS.reduce((n,group)=>n+group.sections.length,0)},'love-pattern':{chapters:MASTER_LOVE_CODEX_CHAPTERS.length},
   'tarot-three':{followUps:TEA_FOLLOW_UP_LIMIT},'six-arts-fusion':{followUps:fusionLimit},'neo-direct-strategy':{checkIns:NEO_REFINEMENT_LIMIT}};
  const {resolveReviewProductByFeatureKey}=await import('../../worker/lib/review-product-catalog.js');
  const {items}=JSON.parse(readFileSync('lib/marketing/feature-visual-details.generated.json','utf8'));

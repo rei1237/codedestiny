@@ -11,7 +11,7 @@ import { connectLifeBookSajuAuthority } from '../worker/lib/saju-authority-consu
 import { LIFE_BOOK_COUNSEL_PLAN_VERSION } from '../worker/lib/life-book-counsel.js';
 import { __lifeBookAiTestUtils as lifeBook } from '../worker/routes/life-book-ai.js';
 import { calculateLoveSecretAiSaju, normalizeLoveSecretAiInput } from '../worker/lib/love-secret-ai-calculation.js';
-import { LOVE_SECRET_AI_COUNSEL_GROUPS, LOVE_SPEAKER_BY_GROUP, assembleLoveSecretConsultation, buildLoveSecretGroupPrompt, dedupeLoveSecretSections, parseLoveSecretGroupResponse, validateLoveSecretConsultation } from '../worker/lib/love-secret-ai-prompt.js';
+import { LOVE_SECRET_AI_COUNSEL_GROUPS, LOVE_SPEAKER_BY_GROUP, loveSecretGroupsForPlan, assembleLoveSecretConsultation, buildLoveSecretGroupPrompt, dedupeLoveSecretSections, parseLoveSecretGroupResponse, validateLoveSecretConsultation } from '../worker/lib/love-secret-ai-prompt.js';
 import { finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows } from '../worker/lib/love-secret-counsel.js';
 import { NEW_YEAR_COUNSEL_PLAN_VERSION, finishNewYearCounselText, newYearCounselFacts, newYearPracticeRows } from '../worker/lib/new-year-counsel.js';
 import { connectNewYearTiming } from '../worker/lib/representative-consumer-facts.js';
@@ -58,15 +58,18 @@ export function rehearseLifeBook(consultationType = 'lifeBook', raw = LIFE_BOOK_
   };
 }
 
-/** 연애 비책. 생성 응답 파서·교정·조립·되풀이 정리까지 실제 코드를 지난다. */
-export function rehearseLoveSecret(raw = LOVE_MOCK) {
+/** 연애 비책. 생성 응답 파서·교정·조립·되풀이 정리까지 실제 코드를 지난다. 표본은 3판, plan 5 는 8부 34장(궁합 부, 7일 실천 표 없음)을 지난다. */
+export function rehearseLoveSecret(raw = LOVE_MOCK, { plan = 3 } = {}) {
   const normalized = normalizeLoveSecretAiInput(raw.body);
   const sajuResult = calculateLoveSecretAiSaju(normalized, { authorityEnabled: true, counselWording: true, nowMs: NOW });
-  const groups = LOVE_SECRET_AI_COUNSEL_GROUPS, helps = loveCounselHelps(sajuResult), prompts = {};
+  const groups = plan === 3 ? LOVE_SECRET_AI_COUNSEL_GROUPS : loveSecretGroupsForPlan(plan), helps = loveCounselHelps(sajuResult), prompts = {};
+  // 장 본문은 필드 이름으로 찾는다. 판이 바뀌어 장이 다른 부로 옮겨 가도 같은 원문을 쓴다.
+  const byField = { ...Object.fromEntries(LOVE_SECRET_AI_COUNSEL_GROUPS.flatMap((group) => group.sections.map((section, index) => [section.field, raw.groups[group.key].sections[index]]))), ...raw.compatSections };
   const rows = groups.map((group) => {
     prompts[group.key] = buildLoveSecretGroupPrompt(normalized.input, sajuResult, group);
-    const mock = raw.groups[group.key];
-    const text = JSON.stringify({ ...mock, sections: group.sections.map((section, index) => ({ title: section.title, body: mock.sections[index] })) });
+    const { sevenDayGuide, ...rest } = raw.groups[group.key] || {};
+    const mock = group.v5 ? rest : { ...rest, ...(sevenDayGuide ? { sevenDayGuide } : {}) };
+    const text = JSON.stringify({ ...mock, sections: group.sections.map((section) => ({ title: section.title, body: byField[section.field] })) });
     return finishLoveCounselGroup(group, parseLoveSecretGroupResponse(text, group, { lengthRepair: true }), { helps, groups });
   });
   const assembled = dedupeLoveSecretSections(assembleLoveSecretConsultation(rows, { input: normalized.input, sajuResult }));
