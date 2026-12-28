@@ -1,5 +1,4 @@
 'use client';
-import EntryOrnament from "@/app/components/service-intro/EntryOrnament";
 import {mascotName,mascotPrefix} from '../_lib/mascot-name.mjs';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
 import {ArrowRight} from 'lucide-react';
@@ -61,19 +60,18 @@ export default function NightHero(){
   {sceneReady && <NightBloomMotion className={styles.bloomMotion}/>}
   {arrival ? <span key={arrival} className={styles.arrival} aria-hidden="true" data-yn-arrival="stars">{ARRIVAL_STARS.map(([nx,ny,wx,wy,size,delay,drift],index)=><i key={index} data-dot={index%4===3?'':undefined} style={{'--nx':nx+'%','--ny':ny+'%','--wx':wx+'%','--wy':wy+'%','--ss':size+'px','--sd':delay+'ms','--dx':drift+'px'} as CSSProperties}/>)}</span> : null}
   <div className={styles.copy}>
-   <EntryOrnament fish />
    <h1 id="hero-title"><span className={styles.brandPrefix} suppressHydrationWarning data-cd-copy="yn.hero.prefix">{mascotPrefix}</span>{' '}<span className={styles.brandName} suppressHydrationWarning data-cd-copy="yn.hero.name">{mascotName}</span></h1>
-   <p className={styles.intro} suppressHydrationWarning data-cd-copy="yn.hero.intro">고민 하나를 골라 주면, 영냥이가 그 질문만 끝까지 파고들어요.</p>
+   <p className={styles.intro} suppressHydrationWarning data-cd-copy="yn.hero.intro">먼저 연락할까, 조금 더 기다릴까?{'\n'}망설이는 이유와 지금 할 수 있는 일을 짚어봐요.</p>
+   <p className={styles.price}>{planned!==null?<>선착순 {launchOffer.limit.toLocaleString('ko-KR')}명 체험가 · <LaunchPlannedPrice amount={planned}/> · </>:null}<span className={styles.keep}>질문 상담 {starter.priceKRW.toLocaleString('ko-KR')}원부터</span></p>
    {/* D3 A안(2026-12-14 승인): 채운 금색 버튼은 이 하나다. 상담 예시는 조용한 글자 링크로 둔다. 영냥이의 방은 하단 메뉴·고민 고르기 탐색 줄에 있다. */}
    <div className={styles.actions}>
     <a className={styles.primary} href="#questions" data-cd-business-entry="question"><span suppressHydrationWarning data-cd-copy="yn.hero.start">고민 고르러 가기</span><ArrowRight size={19} aria-hidden="true"/></a>
     <a className={styles.example} href="#yn-example" suppressHydrationWarning data-cd-copy="yn.hero.example">상담 예시 먼저 보기</a>
    </div>
-   <p className={styles.price}>{planned!==null?<>선착순 {launchOffer.limit.toLocaleString('ko-KR')}명 체험가 · <LaunchPlannedPrice amount={planned}/> · </>:null}<span className={styles.keep}>질문 상담 {starter.priceKRW.toLocaleString('ko-KR')}원부터</span></p>
    <TrustRecordLine variant="short" className={styles.trust}/>
   </div>
   <div className={styles.character}>
-   <PetMascot className={styles.cat} variant="landing" alt={imgAlt('yeongnyangiWaitingStoryHat','달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이')} sizes="(min-width: 900px) 420px, (max-width: 699px) 184px, 210px" onReact={()=>setGreeting(value=>(value+1)%greetings.length)}/>
+   <PetMascot className={styles.cat} variant="landing" alt={imgAlt('yeongnyangiWaitingStoryHat','달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이')} sizes="(min-width: 900px) 420px, (max-width: 699px) 224px, 340px" onReact={()=>setGreeting(value=>(value+1)%greetings.length)}/>
    <p key={greetings[greeting].id} aria-live="polite" suppressHydrationWarning data-cd-copy={`yn.greeting.${greetings[greeting].id}`} data-greeted={greeting ? true : undefined}>{greetings[greeting].line}</p>
   </div>
  </section>;

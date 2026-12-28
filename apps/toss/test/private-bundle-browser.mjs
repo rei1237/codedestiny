@@ -91,7 +91,7 @@ try{
   await page.getByRole('button',{name:/상담 전 자주 묻는 질문/}).click();
   await page.getByRole('heading',{name:'상담 전 자주 묻는 질문'}).waitFor();
   await page.getByText('상담을 새로 구매할 수 있나요?',{exact:true}).click();
-  await page.getByText(/지금은 새 상담 판매를 준비 중/).waitFor();
+  await page.getByText(/지금은 영냥이 사주 상담을 구매할 수 있어요/).waitFor();
   await page.evaluate(()=>{document.documentElement.style.fontSize='24px';});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.getByRole('button',{name:'영냥이 보관함 보기'}).click();

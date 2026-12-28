@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {fileURLToPath} from 'node:url';
+import {CLOSED_TOSS_RELEASE} from './mock-sale-module.mjs';
 import {createServiceFetch} from '../service/transport.mjs';
 import serviceCompat,{screenDeckManifest,localBrandFonts,sampleIntroductionArt,responsiveIntroductionArt,isTea640Reference,isYeongnyangi640Reference,privateNeoMethodArtWidth} from '../service/vite-service.mjs';
 import {readFile} from 'node:fs/promises';
@@ -103,6 +104,7 @@ test('canonical catalog is fail-closed; profiles use owner-scoped immutable retr
  globalThis.__canonicalProfileStore={findOneAndUpdate(filter,update){writes.push({filter,update});const key=String(filter.userId)+':'+filter.profileId;if(!saved.has(key))saved.set(key,update.$setOnInsert);return {lean:async()=>saved.get(key)};},find(filter){return {sort:()=>({lean:async()=>[...saved.values()].filter(row=>row.userId===filter.userId)})};}};
  globalThis.__canonicalProfileStore.findOne=filter=>({lean:async()=>saved.get(filter.userId+':'+filter.profileId)});
  const compiled=await build({entryPoints:[fileURLToPath(new URL('../../../worker/toss/canonical-yeongnyangi.js',import.meta.url))],bundle:true,write:false,platform:'node',format:'esm',plugins:[{name:'no-db-or-llm',setup(build){
+  build.onLoad({filter:/[\\/]toss-release\.mjs$/},()=>({contents:CLOSED_TOSS_RELEASE,loader:'js'}));
   build.onResolve({filter:/\/yeongnyangi\/service\.ts$/},()=>({path:'service',namespace:'isolate'}));
   build.onResolve({filter:/\/lib\/models\.js$/},()=>({path:'models',namespace:'isolate'}));
   build.onResolve({filter:/\/routes\/profile\.js$/},()=>({path:'profile',namespace:'isolate'}));

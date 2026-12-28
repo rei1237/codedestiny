@@ -1,7 +1,7 @@
 import { auth, grantFixture } from './consultation-grant-fixture.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mockSaleModule} from './mock-sale-module.mjs';
+import {closedSaleModule,mockSaleModule} from './mock-sale-module.mjs';
 const {grantVerifiedOrder}=await mockSaleModule('worker/toss/grant.js');
 const order={orderId:'01900000-1111-7111-8111-000000000001',sku:'approved-test-sku',status:'PAYMENT_COMPLETED',purchaserMatched:true};
 const product={sku:order.sku,productId:'saju_tuna',approvedPriceKRW:30000,priceEvidence:'mock-console-evidence'};
@@ -68,7 +68,7 @@ test('first attribution requires purchaserMatched true; false, null and absent n
  assert.equal((await grantVerifiedOrder({store:f.store,auth,order:{...order,purchaserMatched:undefined},product,enqueue:async()=>{}})).durable,true);
 });
 test('closed policy allows a first row only for a buyer-proven restore',async()=>{
- const {grantVerifiedOrder:closedGrant}=await import('../../../worker/toss/grant.js');
+ const {grantVerifiedOrder:closedGrant}=await closedSaleModule('worker/toss/grant.js');
  for(const purchaserMatched of [false,null,undefined]){const f=fixture();
   await assert.rejects(closedGrant({store:f.store,auth,order:{...order,purchaserMatched},product,enqueue:async()=>{},closedRestore:true}),/TOSS_PURCHASES_DISABLED/);
   assert.equal(Object.keys(f.get().purchases).length,0);}
@@ -78,7 +78,7 @@ test('closed policy allows a first row only for a buyer-proven restore',async()=
  assert.equal(Object.values(f.get().purchases)[0].buyerVerification,'PURCHASER_MATCHED');
 });
 test('closed policy rejects first attribution but preserves an already owned order',async()=>{
- const {grantVerifiedOrder:closedGrant}=await import('../../../worker/toss/grant.js');const f=fixture();
+ const {grantVerifiedOrder:closedGrant}=await closedSaleModule('worker/toss/grant.js');const f=fixture();
  const args={store:f.store,auth,order,product,enqueue:async()=>{}};
  await assert.rejects(closedGrant(args),/TOSS_PURCHASES_DISABLED/);assert.equal(Object.keys(f.get().purchases).length,0);
  await grantVerifiedOrder(args);assert.equal((await closedGrant(args)).durable,true);

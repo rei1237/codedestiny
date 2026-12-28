@@ -3,7 +3,7 @@
 import {
   buildConceptChapterTask, buildConceptFollowupPrompt, buildConceptSystemPrompt,
   conceptChapterEvidence, conceptChapterOutput, conceptExtendPrompt, conceptExtraCount, conceptParagraphCount, conceptPersona, conceptRepairNote, conceptResponseSchema, conceptVoiceNote,
-  extendConceptDraft, isCutConceptResponse, joinConceptParagraphs,
+  extendConceptDraft, isConceptActionChapter, isCutConceptResponse, joinConceptParagraphs,
 } from "../../worker/lib/concept-consult/prompt.js";
 import { HANBI_PERSONA_KO, MUSUNG_PERSONA_KO } from "../../worker/lib/expert-character-persona-text.js";
 
@@ -67,6 +67,15 @@ describe("buildConceptSystemPrompt", () => {
     expect(tone).not.toContain("무성은");
   });
 
+  test("서한비의 빚 비유는 한 사람 상담에서 막고, 두 사람 상담에서는 불어난다는 말만 막는다", () => {
+    const system = (extra) => buildConceptSystemPrompt({ product: { ...product, ...extra }, masterName: "이름" });
+    expect(system({})).toContain("빚·갚는 법·두 달집 비유는 쓰지 않습니다.");
+    const pair = system({ inputs: ["me", "partner"] });
+    expect(pair).toContain('"빚은 남겨 두면 불어나요"라는 문장은 쓰지 않습니다.');
+    expect(pair).not.toContain("이 상담은 한 사람의 이야기입니다.");
+    expect(system({ master: "musung" })).not.toContain("두 달집 비유는");
+  });
+
   test("분량·JSON 출력 지시는 넣지 않는다(서술 엔진 몫)", () => {
     const prompt = buildConceptSystemPrompt({ product, masterName: "서한비" });
     expect(prompt).not.toMatch(/최소\s*\d+자|JSON \{"body"/);
@@ -128,10 +137,36 @@ describe("buildConceptChapterTask", () => {
 
   test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
     const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-27" });
-    expect(task).toContain("오늘 날짜: 2026-12-27. 이미 지난 날과 달은 할 일의 기한이나 좋은 때로 권하지 않습니다.\n\n[근거 묶음]");
+    expect(task).toContain("오늘 날짜: 2026-12-27 (올해는 4일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로). 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.\n\n[근거 묶음]");
+    const early = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-03-02" });
+    expect(early).toContain("오늘 날짜: 2026-03-02. 할 일의 기한과");
     const rules = buildConceptSystemPrompt({ product, masterName: "서한비" });
     expect(rules).toContain("- 투자·매수·매도·대출을 권하는 말.");
     expect(rules).toContain("값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다.");
+  });
+
+  test("점수·밝기 괄호·지난 달은 말로 바꾸거나 빼고, 간지에 해와 달을 붙여 넘긴다", () => {
+    const spread = "십성은 겁재 3.2, 편재 1.8, 정관 0.4, 정인 0 흐름으로 읽힙니다.";
+    const raw = {
+      facts: [
+        { id: "tenGods", label: "십성 분포", value: spread, plain: spread },
+        { id: "spouse", label: "배우자궁", value: "무곡(묘), 문창(함). 괄호 안은 별의 밝기(묘·왕·득·리·평·불·함)입니다." },
+        { id: "dohwa", label: "도화", value: "월지(묘)" },
+      ],
+      derived: [],
+      timing: [{ id: "months", label: "월운", value: [
+        { month: "2026-11", pillar: "기해", past: true, score: 4 }, { month: "2027-02", pillar: "임인", past: false, score: 3 },
+      ] }],
+    };
+    const chapter = { id: "x", purpose: "p", evidence: ["tenGods", "spouse", "dohwa", "months"] };
+    const bundle = bundleOf(buildConceptChapterTask({ product, chapter, chapterTitle: "제목", evidence: raw }));
+    expect(bundle.facts).toEqual([
+      { label: "십성 분포", value: "가장 강함: 겁재 / 뚜렷함: 편재 / 약함: 정관 / 없음: 정인" },
+      { label: "배우자궁", value: "힘이 강한 무곡, 힘이 약한 문창." },
+      { label: "도화", value: "월지(묘)" },
+    ]);
+    expect(bundle.timing[0].value).toEqual([{ month: "2027년 2월", pillar: "임인월", past: false }]);
+    expect(raw.timing[0].value).toHaveLength(2);
   });
 
   test("unknown 과 lifeHistory 는 장과 무관하게 그대로 전한다", () => {
@@ -154,6 +189,17 @@ describe("장 분량과 출력 모양", () => {
     expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([4, 7, 8, 12, 12]);
     expect(conceptChapterOutput(900)).toContain("문단은 6개입니다");
     expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 6, items: { type: "STRING" } });
+  });
+
+  test("할 일 세 가지 장은 문단 계획과 보강에서 네 번째 할 일을 막는다", () => {
+    const chapter = { purpose: "할 일 세 가지와 기한" };
+    expect(isConceptActionChapter(chapter)).toBe(true);
+    expect(isConceptActionChapter(product.chapters[0])).toBe(false);
+    expect(conceptChapterOutput(900, { actions: true })).toContain("네 번째 할 일은 만들지 않습니다.");
+    expect(conceptChapterOutput(900)).not.toContain("네 번째 할 일");
+    expect(conceptChapterOutput(604, { actions: true })).toContain("문단은 5개입니다");
+    expect(conceptParagraphCount(604, { actions: true })).toBe(5);
+    expect(conceptExtendPrompt("초안", 2, { actions: true })).toContain("새 할 일을 더하지 않고");
   });
 
   test("보강 지시는 걸린 까닭마다 할 일을 말한다", () => {

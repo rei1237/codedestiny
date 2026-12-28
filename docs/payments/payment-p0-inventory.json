@@ -1,5 +1,5 @@
 {
-  "base": "73f52d8eb37484c681cf07e2e1b05b8b5b5196e3",
+  "base": "3584eb81db5eed93b250b4721582edc9fbb0ad6a",
   "products": [
     {
       "productId": "neo-education-career",
@@ -316,6 +316,7 @@
         "js/destiny-profile.js",
         "js/tarot-year-fortune-experience.js",
         "lib/catalog/service-discovery.mjs",
+        "lib/marketing/explore-view.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -331,17 +332,28 @@
         "public/feature-details/catalog.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -395,6 +407,7 @@
         "js/destiny-profile.js",
         "js/tarot-love-experience.js",
         "lib/catalog/service-discovery.mjs",
+        "lib/marketing/explore-view.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -408,17 +421,28 @@
         "public/feature-details/crafted/love-relationship-tarot/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
@@ -591,6 +615,7 @@
         "index.html",
         "js/core/home-service-finder.js",
         "js/core/popular-services.mjs",
+        "js/core/popular-top5.mjs",
         "js/core/service-registry.js",
         "lib/catalog/service-discovery.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
@@ -607,21 +632,33 @@
         "public/feature-details/crafted/mindscan-tarot/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
         "public/js/core/popular-services.mjs",
+        "public/js/core/popular-top5.mjs",
         "public/js/core/service-registry.js",
         "public/static/index.html",
         "public/zh-tw/index.html",
@@ -683,17 +720,28 @@
         "public/feature-details/crafted/celestial-harmony/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
@@ -859,6 +907,17 @@
         "public/feature-details/crafted/tarot-oracle-focus/manifest.json",
         "public/feature-details/tarot-prompt-maker.json",
         "public/ggulggul/index.html",
+        "public/i18n/de/explore.json",
+        "public/i18n/en/explore.json",
+        "public/i18n/es/explore.json",
+        "public/i18n/fr/explore.json",
+        "public/i18n/hi/explore.json",
+        "public/i18n/ja/explore.json",
+        "public/i18n/ms/explore.json",
+        "public/i18n/nl/explore.json",
+        "public/i18n/vi/explore.json",
+        "public/i18n/zh-cn/explore.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/static/index.html",
@@ -1072,6 +1131,7 @@
         "js/core/pass-verdict.js",
         "js/core/service-registry.js",
         "lib/catalog/service-discovery.mjs",
+        "lib/marketing/explore-view.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -1087,17 +1147,28 @@
         "public/feature-details/tarot-ijik.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -1147,6 +1218,7 @@
         "js/core/pass-verdict.js",
         "js/core/service-registry.js",
         "lib/catalog/service-discovery.mjs",
+        "lib/marketing/explore-view.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -1159,17 +1231,28 @@
         "public/feature-details/royal-tea-oracle.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -1230,17 +1313,28 @@
         "public/feature-details/crafted/ifa-oracle/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/ifa-oracle.html",
         "public/index.html",
         "public/ja/index.html",
@@ -1302,17 +1396,28 @@
         "public/feature-details/neville-meditation.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -1367,6 +1472,17 @@
         "public/cosmic-soul-meditation.html",
         "public/en/index.html",
         "public/ggulggul/index.html",
+        "public/i18n/de/explore.json",
+        "public/i18n/en/explore.json",
+        "public/i18n/es/explore.json",
+        "public/i18n/fr/explore.json",
+        "public/i18n/hi/explore.json",
+        "public/i18n/ja/explore.json",
+        "public/i18n/ms/explore.json",
+        "public/i18n/nl/explore.json",
+        "public/i18n/vi/explore.json",
+        "public/i18n/zh-cn/explore.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -1424,17 +1540,28 @@
         "public/feature-details/crafted/dream-psycho/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
@@ -2149,6 +2276,17 @@
         "public/feature-details/crafted/sukuyo-compatibility-expert/manifest.json",
         "public/feature-details/sukuyo-compatibility-ai.json",
         "public/ggulggul/index.html",
+        "public/i18n/de/explore.json",
+        "public/i18n/en/explore.json",
+        "public/i18n/es/explore.json",
+        "public/i18n/fr/explore.json",
+        "public/i18n/hi/explore.json",
+        "public/i18n/ja/explore.json",
+        "public/i18n/ms/explore.json",
+        "public/i18n/nl/explore.json",
+        "public/i18n/vi/explore.json",
+        "public/i18n/zh-cn/explore.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/saju/reading-depth.generated.js",
@@ -2645,17 +2783,28 @@
         "public/feature-details/master-love-codex.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -2775,17 +2924,28 @@
         "public/feature-details/nakshatra-muhurta.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -2847,17 +3007,28 @@
         "public/feature-details/crafted/nakshatra-vvip/manifest.json",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/core/free-fortune-policy.js",
@@ -4660,6 +4831,7 @@
         "js/core/pass-verdict.js",
         "js/core/service-registry.js",
         "lib/catalog/service-discovery.mjs",
+        "lib/marketing/explore-view.mjs",
         "lib/marketing/feature-marketing-copy.generated.json",
         "lib/marketing/feature-visual-details.generated.json",
         "lib/marketing/home-categories.mjs",
@@ -4670,17 +4842,28 @@
         "public/en/index.html",
         "public/ggulggul/index.html",
         "public/i18n/de.json",
+        "public/i18n/de/explore.json",
         "public/i18n/en.json",
+        "public/i18n/en/explore.json",
         "public/i18n/es.json",
+        "public/i18n/es/explore.json",
         "public/i18n/fr.json",
+        "public/i18n/fr/explore.json",
         "public/i18n/hi.json",
+        "public/i18n/hi/explore.json",
         "public/i18n/ja.json",
+        "public/i18n/ja/explore.json",
         "public/i18n/ko.json",
         "public/i18n/ms.json",
+        "public/i18n/ms/explore.json",
         "public/i18n/nl.json",
+        "public/i18n/nl/explore.json",
         "public/i18n/vi.json",
+        "public/i18n/vi/explore.json",
         "public/i18n/zh-cn.json",
+        "public/i18n/zh-cn/explore.json",
         "public/i18n/zh-tw.json",
+        "public/i18n/zh-tw/explore.json",
         "public/index.html",
         "public/ja/index.html",
         "public/js/astral-soul.js",
@@ -6653,6 +6836,7 @@
         "index.html",
         "js/core/home-service-finder.js",
         "js/core/popular-services.mjs",
+        "js/core/popular-top5.mjs",
         "js/core/service-registry.js",
         "js/recommendations-core.mjs",
         "lib/admin/prompt-lab-registry.mjs",
@@ -6687,6 +6871,7 @@
         "public/ja/index.html",
         "public/js/core/home-service-finder.js",
         "public/js/core/popular-services.mjs",
+        "public/js/core/popular-top5.mjs",
         "public/js/core/service-registry.js",
         "public/js/recommendations-core.mjs",
         "public/static/index.html",
@@ -11526,7 +11711,7 @@
     },
     {
       "file": "app/components/HomeLandingSections.tsx",
-      "sha256": "de806ddab97924ca487502b2519204beee591117cd50ce7c39d804e0d9319501",
+      "sha256": "d1b7fefb706b922ec3ed1b718e7a839a46703eb014de6431a588e305c839940a",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -11708,7 +11893,7 @@
     },
     {
       "file": "app/components/QuestionJourney.tsx",
-      "sha256": "5b9551ec2ddf0eb298170bc2707f3626430b4f4b515bc74568c20042d6f00f43",
+      "sha256": "1aea2236a4710f0795f16ecc1e19251e0fa85d77b7aaa7e9dfed515f3073d51b",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12037,6 +12222,38 @@
     {
       "file": "app/components/expert-consulting/MasterRoomScene.tsx",
       "sha256": "4a90afe96ff96d337044b68ff06b5834b6da4884982d68d497ed349674c9a997",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/components/explore/Explore.jsx",
+      "sha256": "5389a1300586f9a07b45ba6f1d51179d8dff55ce9ed302652fa74dcdfb7d62d4",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/components/explore/ExploreCard.jsx",
+      "sha256": "92a7e00254a7170056ee52b1799943721c27ae28ed3501bf3f4e36db46a26053",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/components/explore/ExplorePage.jsx",
+      "sha256": "bc81c6d7610afbb3854a21d91d5df4a7fc624e981b5946f261e6eded775f9712",
+      "route": null,
+      "frontendType": "React",
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "app/components/explore/ExplorePicker.jsx",
+      "sha256": "fa5c7951b4755880deee4958f3b0387dcc025560352e91f0a7e4fea61ecc8498",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12961,7 +13178,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionConsultClient.tsx",
-      "sha256": "412aa7b7a9e3b1540e42faf2720714847e4645d2a5606a899f01d56f40dfed41",
+      "sha256": "a037f04eab532efa513c9b551c4c4778a4e54849ec2d159c949eee2a2280b858",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12969,7 +13186,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionIntro.tsx",
-      "sha256": "7cdf8f4f79cfb4bd48968e915de7b6a52e268b0b40c202297bf2bbed5ec2c94b",
+      "sha256": "c66b6d6de859775b01444e63fd2092b60d9974bbeff3686c4a2081654670fb18",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12977,7 +13194,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionResult.tsx",
-      "sha256": "2985b3525b53cafc59e8987655de3f0ab98cc2fe1a46e19df3d093ecdae36aaa",
+      "sha256": "92432edaa79e4180c119f6bd36c64a95d7b6226eaaceb32007d54ef01bbcfd18",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12985,7 +13202,7 @@
     },
     {
       "file": "app/fortune-chat/question/QuestionSteps.tsx",
-      "sha256": "c87adeeea1c740d8ff296ebd609988671aff1b5b01e532abc5c8584f27b5b183",
+      "sha256": "86be1d8b48e653581a8d6541daceb0f219de1153d4c1cb5af18f671f7b73db42",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -12993,7 +13210,7 @@
     },
     {
       "file": "app/fortune-chat/question/page.tsx",
-      "sha256": "7d239183f5de66640af2e5bcad4148c7e405ff535e96740b5d5cb598d1bf1bcd",
+      "sha256": "48a271b7a7d70dc72e729f580616495945c1d8746a975d678e1c8fb144ffce7e",
       "route": "/fortune-chat/question/",
       "frontendType": "React",
       "features": [],
@@ -13001,7 +13218,7 @@
     },
     {
       "file": "app/fortune-chat/question/question-order.ts",
-      "sha256": "31a23e65a3c408ea125e45f563eca6ed7e32716b09f3ad8223fbf7f83f1c996c",
+      "sha256": "0217e7d8e06cc9fb444b6771150af2e8b061605e1d12c1777e4adb6a5b51cd7e",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -13236,14 +13453,6 @@
           "line": 39
         }
       ],
-      "apiPaths": []
-    },
-    {
-      "file": "app/ggulggul/services/page.tsx",
-      "sha256": "fbf577ed161effc97d14e71f1a295827bb172d1206367d7c5b5c8a50acb5dfb2",
-      "route": "/ggulggul/services/",
-      "frontendType": "React",
-      "features": [],
       "apiPaths": []
     },
     {
@@ -14809,7 +15018,7 @@
     },
     {
       "file": "app/page.js",
-      "sha256": "ea652c51461032a8c09d02400b0a4148aeb99859b7a954077f997867c6206b89",
+      "sha256": "98b9e1974d93252ff5b2a49b7869cb5296bc60a57989a1a40681df7d57a3a4d6",
       "route": "/",
       "frontendType": "React",
       "features": [],
@@ -15957,7 +16166,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/HeavenLightCinema.tsx",
-      "sha256": "73edec99bb0b90a20c3e43a5042a2e638e7ce4a292a97cc6e656a78c75bc6b6c",
+      "sha256": "782cea8ee648ac992fb60a9f0539a5678533c2c568238d045dc5b10a6310bcdd",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16013,7 +16222,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/NightHero.tsx",
-      "sha256": "df4f1ab525265ed6eeba6228113c7d6fa83cd44084448a5b99e43a8108b5b214",
+      "sha256": "a966fe2bfba7277a2aea4fd7932d2b3f9b037c10313820b6efccb3de4fba2f38",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16173,7 +16382,7 @@
     },
     {
       "file": "app/yeongnyangi/_components/YeongnyangiSampleMenu.tsx",
-      "sha256": "7222a42369fb0b96985645818463d5e25197c58870b98db226d837cc738d0544",
+      "sha256": "5e1eaab3be2833120f8bc4601e81e75a27a4ed9bc0540d1f8247f9981b5606b9",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -16213,7 +16422,7 @@
     },
     {
       "file": "app/yeongnyangi/_home/FortuneHome.tsx",
-      "sha256": "a63e2ce7d73b59298df201fa940a45b31c68c55291ae52cd8e335d76ac9df95e",
+      "sha256": "9689c2b0f10362490edc740ff0435ca2ea944334c81d6ccd8906b042a4d7a210",
       "route": null,
       "frontendType": "React",
       "features": [],
@@ -20344,7 +20553,7 @@
     },
     {
       "file": "config/sitemap-lastmod.json",
-      "sha256": "8feb0382632f85cae0a539a26761337fca64b1a34278952d429c9177455b39a2",
+      "sha256": "6a0182e2fa227a5a2f6373966f1ccc73f288c2d7511bd1f43592c95d4428f000",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -26454,7 +26663,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "2f374a4f45de564a54ff940825c3b833168faeab5e6677e887730c0ad5bda56e",
+      "sha256": "d7d0afbc51295c8f4568455b1a99892362b252ff0e2edbf2b3b46190cc63c496",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -30562,10 +30771,19 @@
     },
     {
       "file": "js/core/popular-top5.mjs",
-      "sha256": "e51ea8d151c478947b8134501121e06254d58e7e28d47bcb0fa5de41bd8b8a29",
+      "sha256": "2ea19f3fb2eb906ec272588ed06d708bb1af704f3047f05d58bf363b9c54a822",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "master-love-codex",
+          "line": 36
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 46
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -33306,7 +33524,7 @@
     },
     {
       "file": "lib/catalog/service-discovery.mjs",
-      "sha256": "31d36f3bde473c43db55bbde0ab421262a8ac7957bf9d772d9c8f42f7bf5f8c7",
+      "sha256": "8765d39ce8eabda644ea412550158bcd7966859dd862fd2db71ee88bfa246759",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33471,7 +33689,7 @@
     },
     {
       "file": "lib/cms/live-pages.mjs",
-      "sha256": "11931db4577558d09d2949169edf82845fa30784837043f1ad1b1988eddcee9f",
+      "sha256": "47e35b002f1a190a488c80e1e6b9952e493447c77e8ca3a23b300c69bb32c17c",
       "route": null,
       "frontendType": null,
       "features": [
@@ -33620,7 +33838,7 @@
     },
     {
       "file": "lib/cms/live-registry.mjs",
-      "sha256": "e8a26c92b5eb3dd7950dd0a535c8c90a2bccfc0fbffa8f24b1fb16313a9bb592",
+      "sha256": "14dc265015f7526189eee32ebf37db687fb04e7c514b251f392b01ea098b9934",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33684,7 +33902,7 @@
     },
     {
       "file": "lib/concept-consult/products/crush-reading.mjs",
-      "sha256": "cfd3ef2736bf9662bec5cb4afc4f1b0e5bd253a0c3ddda1a7630f3be6dc25c17",
+      "sha256": "7e4ecf15737684b7a6b549f3dfa29043d94e3f8facb3e37c219cb000d6679cb3",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33700,7 +33918,7 @@
     },
     {
       "file": "lib/concept-consult/products/feng-shui.mjs",
-      "sha256": "0caef8a5ef540581e00e51ded943e6d0f1f3796270adbb45ba0c04a07450383e",
+      "sha256": "5260ce4f9884e739ac769029d00442f90bd2caee3b6084ec1924be375d1ac98d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33708,7 +33926,7 @@
     },
     {
       "file": "lib/concept-consult/products/marriage-secret.mjs",
-      "sha256": "16f86307e611b3efc3bef92bcb2bef1d4adb86e6967b95d50be230e5d9c43635",
+      "sha256": "10baf1d3223b2df05d4d2fb7f286b317c385c39811399097f5a14764802cd2c6",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33716,7 +33934,7 @@
     },
     {
       "file": "lib/concept-consult/products/money-bowl.mjs",
-      "sha256": "94ba2806c281846caa9e907bcc87e9ad77e4108f20ec17df0c02b4f955849c60",
+      "sha256": "aff551d62216f8211adbd8261a17f7359b083d4dacbbfe5f2ed2b63fb16f2115",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33724,7 +33942,7 @@
     },
     {
       "file": "lib/concept-consult/products/nine-charm.mjs",
-      "sha256": "9b80ae3bfafe5561b878241e060c6ee48c7eb0f2e36513056c27b1fc0bb09735",
+      "sha256": "62befad2248490f125cd37d916cabcc5bf6b0f92e73c0b271d68825eccfa5ea5",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33740,7 +33958,7 @@
     },
     {
       "file": "lib/concept-consult/products/reunion-reading.mjs",
-      "sha256": "2f75739353279a46c4e9dcc47cfa800ef0b657de7137e4c156e11247d74e8fa0",
+      "sha256": "58bf0c304d983e9d556b84ba6d93e6eced1eb4f54dd4187b799dfc9b71e1307b",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33748,7 +33966,7 @@
     },
     {
       "file": "lib/concept-consult/products/saju-tier.mjs",
-      "sha256": "2b437af0f56086c54b612873f5da5fed69f9c8388e026c60a76003d6401b5ba5",
+      "sha256": "0a5c0c504d934a7cc17737857c5954b985f85842aaf5461c75e4270f408bc913",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -33756,7 +33974,7 @@
     },
     {
       "file": "lib/concept-consult/products/slump-reading.mjs",
-      "sha256": "03130a199c2bb08316db091885f146aeb01ba729d21df46a8377920aa2997069",
+      "sha256": "71987cee4537e2309effed651d62ec4e6440f9cb4fe85b8fb4d8302052cf986d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -34651,11 +34869,56 @@
       "apiPaths": []
     },
     {
+      "file": "lib/marketing/explore-cards.mjs",
+      "sha256": "65b456a0efebdffa0f19c8bd28de4774d4aec1edac1f8c52a44437f04d68a005",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
       "file": "lib/marketing/explore-catalog.mjs",
       "sha256": "2f6082252741a0af2fbb88c04735e3201a4b42a338ac0a73cf677ead7bc1c588",
       "route": null,
       "frontendType": null,
       "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/marketing/explore-picks.mjs",
+      "sha256": "7f891e97624e7cb21277c19e294499e36e370c623cc3e2b60fe43ab02a2552d2",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "lib/marketing/explore-view.mjs",
+      "sha256": "8678423c14998abff397eb73ed43df3710bcc07f5a6eaab63f545fd3b10c293b",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-ijik",
+          "line": 20
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 20
+        },
+        {
+          "key": "tarot-love-relationship",
+          "line": 21
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 22
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 23
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -35421,7 +35684,7 @@
     },
     {
       "file": "lib/marketing/feature-visual-details.generated.json",
-      "sha256": "d5bc240367d3792cac3ba2b8879ecbf5fced6a31e9641b0c8b1e9727501a0076",
+      "sha256": "f9256b19b8173ad73821888dab205d28b06ebcdb34db2bbadf35b8f8fcf94d42",
       "route": null,
       "frontendType": null,
       "features": [
@@ -36882,7 +37145,7 @@
     },
     {
       "file": "lib/marketing/home-draw-copy.mjs",
-      "sha256": "00a6f61baac4eb0e994ed733d15e3632e11ee665aa232edd2e3c87769bb5f3ad",
+      "sha256": "3121d8f3609e365ab24fea2ac9f4edb51db06b82a70ac13d478270571cca5aeb",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -37297,7 +37560,7 @@
     },
     {
       "file": "lib/navigation/moon-card-draw.mjs",
-      "sha256": "8682ea87fc99c2c7495bbc9d34595659022170d596ecda64117ed60c36576767",
+      "sha256": "393da52b97fd42b2032a785e2ed5f40e719ed25bf73e2f979d7cdb3c1f90d573",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -40611,7 +40874,7 @@
     },
     {
       "file": "public/en/index.html",
-      "sha256": "82ceef161ba71fa07efbe85b30f99978fe285e1351d2700f51d235b447cd04b7",
+      "sha256": "c5b9c9a2f3823d09c800aa9aa829785d9488ad4a4423bbdfc34c02eb1a058b72",
       "route": "/en/",
       "frontendType": "static",
       "features": [
@@ -44431,7 +44694,7 @@
     },
     {
       "file": "public/feature-details/love-secret-ai.json",
-      "sha256": "ca67d6aa9bc22f67274e931c70a8b2c55c81a3a396d706f6e71057a745f9a690",
+      "sha256": "270ce64d5eb6f6ef3b5b0f07f734f43a247d58cb511c30320e10d8c72ff5ff87",
       "route": null,
       "frontendType": null,
       "features": [
@@ -44675,7 +44938,7 @@
     },
     {
       "file": "public/ggulggul/index.html",
-      "sha256": "e31e0f0baa24dd458372156bdfb480ac775922a4f0413301c79556e8979a61df",
+      "sha256": "321972acda6b774771d11b8acf4fb477098fdb25d10f232bbc5f47dff66324b1",
       "route": "/ggulggul/",
       "frontendType": "static",
       "features": [
@@ -47063,6 +47326,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/de/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/de/guidedFlow.json",
       "sha256": "39c72d095493a67f616472e5c3eba47c7157ea8034950ccef379a0374a8ff2f2",
       "route": null,
@@ -47447,6 +47783,79 @@
       "route": null,
       "frontendType": null,
       "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/en/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -47837,6 +48246,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/es/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/es/guidedFlow.json",
       "sha256": "39c72d095493a67f616472e5c3eba47c7157ea8034950ccef379a0374a8ff2f2",
       "route": null,
@@ -48221,6 +48703,79 @@
       "route": null,
       "frontendType": null,
       "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/fr/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -48611,6 +49166,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/hi/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/hi/guidedFlow.json",
       "sha256": "39c72d095493a67f616472e5c3eba47c7157ea8034950ccef379a0374a8ff2f2",
       "route": null,
@@ -48964,6 +49592,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/ja/explore.json",
+      "sha256": "935d156e7a5eb9ffd559420c50569d54a37be62271fc4e78a09edaf86a7a554b",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/ja/lifeCalibration.json",
       "sha256": "6e48375bfffe386c9164a4fb741cfbf81b2905f77e065f0b77a61f48c53690b2",
       "route": null,
@@ -49285,6 +49986,14 @@
     {
       "file": "public/i18n/ko/ds.json",
       "sha256": "e2f7f7ea7a65ec3e126b66301a6692ee57ccdb72fc3fd66e4c80d644416e8786",
+      "route": null,
+      "frontendType": null,
+      "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/ko/explore.json",
+      "sha256": "dae77339c754e05d28c417821f96f82cfdfd978a00bf3846d5b2c59d8695cd0d",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -49659,6 +50368,79 @@
       "route": null,
       "frontendType": null,
       "features": [],
+      "apiPaths": []
+    },
+    {
+      "file": "public/i18n/ms/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -50049,6 +50831,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/nl/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/nl/guidedFlow.json",
       "sha256": "39c72d095493a67f616472e5c3eba47c7157ea8034950ccef379a0374a8ff2f2",
       "route": null,
@@ -50436,6 +51291,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/vi/explore.json",
+      "sha256": "63b293f6bb1a69e99efe50a1b5ec36c1ee3f8da7d9cd5f4b2ed03444d648139d",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/vi/guidedFlow.json",
       "sha256": "39c72d095493a67f616472e5c3eba47c7157ea8034950ccef379a0374a8ff2f2",
       "route": null,
@@ -50789,6 +51717,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/zh-cn/explore.json",
+      "sha256": "479a38f1c28a5c7266cea0400b092f3d672c04866b106de81e6304c96a815dff",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/zh-cn/lifeCalibration.json",
       "sha256": "aa0fa9cb60e317736a5d133d75818dec862d2692371426814770f271e5623474",
       "route": null,
@@ -51102,6 +52103,79 @@
       "apiPaths": []
     },
     {
+      "file": "public/i18n/zh-tw/explore.json",
+      "sha256": "d8b127c054b13412d65b2f254abb699b1e7f0b9c0894a912327e1c0b750352a6",
+      "route": null,
+      "frontendType": null,
+      "features": [
+        {
+          "key": "tarot-love-relationship",
+          "line": 271
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 279
+        },
+        {
+          "key": "nakshatra-compat",
+          "line": 283
+        },
+        {
+          "key": "tarot-ijik",
+          "line": 295
+        },
+        {
+          "key": "tarot-year-fortune",
+          "line": 307
+        },
+        {
+          "key": "tarot-celestial-harmony",
+          "line": 311
+        },
+        {
+          "key": "nakshatra-muhurta",
+          "line": 315
+        },
+        {
+          "key": "ifa-oracle",
+          "line": 395
+        },
+        {
+          "key": "neville-meditation",
+          "line": 403
+        },
+        {
+          "key": "dream-psycho-analysis",
+          "line": 415
+        },
+        {
+          "key": "mbti-animal-compat",
+          "line": 423
+        },
+        {
+          "key": "royal-tea-oracle",
+          "line": 431
+        },
+        {
+          "key": "nakshatra-vvip-codex",
+          "line": 447
+        },
+        {
+          "key": "sukuyo-compatibility-ai",
+          "line": 503
+        },
+        {
+          "key": "cosmic-soul-meditation",
+          "line": 543
+        },
+        {
+          "key": "tarot-prompt-maker",
+          "line": 563
+        }
+      ],
+      "apiPaths": []
+    },
+    {
       "file": "public/i18n/zh-tw/lifeCalibration.json",
       "sha256": "af92a30201347b6ca4c696bd13ab2beba85c641955922e90ea734e3c11bde984",
       "route": null,
@@ -51244,7 +52318,7 @@
     },
     {
       "file": "public/index.html",
-      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
+      "sha256": "37fd6ef7102d9d81245dc5346d1f52116fd197c3e2d513df265007e5a8ed8b8a",
       "route": "/",
       "frontendType": "static",
       "features": [
@@ -53302,7 +54376,7 @@
     },
     {
       "file": "public/ja/index.html",
-      "sha256": "fd775102679cf217d901e8df6fbb8bc375a321d3895ae627cc45855a355fb0ef",
+      "sha256": "c02f62d479c8f0590ed0fa9a2fbb3b8d50fa109995a4019593360fb222c268f6",
       "route": "/ja/",
       "frontendType": "static",
       "features": [
@@ -57402,10 +58476,19 @@
     },
     {
       "file": "public/js/core/popular-top5.mjs",
-      "sha256": "e51ea8d151c478947b8134501121e06254d58e7e28d47bcb0fa5de41bd8b8a29",
+      "sha256": "2ea19f3fb2eb906ec272588ed06d708bb1af704f3047f05d58bf363b9c54a822",
       "route": null,
       "frontendType": null,
-      "features": [],
+      "features": [
+        {
+          "key": "master-love-codex",
+          "line": 36
+        },
+        {
+          "key": "tarot-mindscan",
+          "line": 46
+        }
+      ],
       "apiPaths": []
     },
     {
@@ -59820,7 +60903,7 @@
     },
     {
       "file": "public/static/index.html",
-      "sha256": "1e893508cee823d488cd237613dac84a0bfbfd5431b9404eb46824516bb96774",
+      "sha256": "37fd6ef7102d9d81245dc5346d1f52116fd197c3e2d513df265007e5a8ed8b8a",
       "route": "/static/",
       "frontendType": "static",
       "features": [
@@ -62024,7 +63107,7 @@
     },
     {
       "file": "public/zh-tw/index.html",
-      "sha256": "1bc4752f843f395a9cadcf24bf12e3ef40ccedf4e4863a694f4f23746ce3994f",
+      "sha256": "6b409cdea81f26a0bbaae49f674fb99a66b4400b4cddf08314e257f85f03d7aa",
       "route": "/zh-tw/",
       "frontendType": "static",
       "features": [
@@ -64082,7 +65165,7 @@
     },
     {
       "file": "public/zh/index.html",
-      "sha256": "f78669b1c8929faf154bc227ea15cc2de048997ed05a61110bd69485c8bf3d95",
+      "sha256": "3a2a0cdda79ee0fd5f27ceb5d5b68efaf50d774bb60510c90081d20cdaccea59",
       "route": "/zh/",
       "frontendType": "static",
       "features": [
@@ -67916,7 +68999,7 @@
     },
     {
       "file": "worker/lib/concept-consult/prompt.js",
-      "sha256": "f204c87f66443240fd3fe3336944eb4df686fe57f1e087094bb50c6b66182dff",
+      "sha256": "de6cf3bd0b36c09234fbb889edc672ed43cc9d3c6b12d6a6ef96c54383f09019",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -69685,7 +70768,7 @@
     },
     {
       "file": "worker/lib/love-secret-ai-prompt.js",
-      "sha256": "7fad3c984e5e477536cccc2cbef0116d32131a8bd9b43528d102f1cfc6c48651",
+      "sha256": "67fd4d20f0b7913015265579df2c0ed75c833d03aa13bd164dec2beb12141f29",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -75874,7 +76957,7 @@
     },
     {
       "file": "worker/routes/concept-consult.js",
-      "sha256": "983f55dc771fa46dfd1cb55d2feae157db31ec422d379548aeb485b4b07e8926",
+      "sha256": "a44ab589d6651ab82a993d4500fdf7e819ccfae81084e099bf70a9e1c954f534",
       "route": null,
       "frontendType": null,
       "features": [],
@@ -79105,7 +80188,7 @@
     },
     {
       "file": "worker/yeongnyangi/service.ts",
-      "sha256": "212ff24c7d9395fda926b93bb6065ba561c09204b1067b655918edb57482dfbb",
+      "sha256": "e608c9b09b9502aa8a9cc9e4ed6153eb585458b15c7fd997ecc07a4489584784",
       "route": null,
       "frontendType": null,
       "features": [],

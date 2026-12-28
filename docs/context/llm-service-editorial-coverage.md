@@ -37,7 +37,7 @@
 | yeongnyangi | 별도 life-consultation 신규 목차. 저장 manifest와 v7 결론·사례·행동 이력 연결 |
 | neo-education | 고유 8장 유지: 기질 근거·학습·흥미·부모 대화·성장 계획. 전통 근거와 아이 관찰·부모 기대 구분, 진단·우열·확정 진로 금지 유지 |
 | fortune-chat-question | 영냥이 공유 생성기, 캐릭터별 질문 상담 연결 |
-| fortune-chat-one-question | 연이 한 질문 상담. 같은 공유 생성기에 3·5·7장 등급을 연결 |
+| fortune-chat-one-question | 연이 한 질문 상담. 같은 공유 생성기에 3·4·5장 등급을 연결 |
 | tarot-oracle | 카드·현재 선택·다른 의미·생활 점검; tarot-oracle-delivery에 symbolic scope |
 | love-tarot | 감정·표현·경계·일상; love-tarot-delivery에 relationship scope |
 | mindscan | 관계의 선택과 확인; mindscan-delivery에 relationship scope |

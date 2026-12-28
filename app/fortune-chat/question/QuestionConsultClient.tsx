@@ -16,10 +16,10 @@ import { CHAT_ONE_QUESTION_PATH as PATH } from "@/lib/fortune/chat-products";
 import { YEONI_QUESTION_PREFIX } from "@/worker/yeongnyangi/payments/catalog";
 import { canOfferCheckout, guardCheckout } from "../consultation-access";
 import { ConsultationApiError, consultationApi, isConsultationId, type ChatConsultation, type CreateConsultationInput } from "../consultation-api";
-import { BIRTH_DRAFT_KEY, DRAFT_KEY, birthDraftOf, checkQuestion, checkingKey, checkingOf, draftOf, missingInputs, orderBody, parseEntry, paymentStop, restoreBirthDraft, restoreChecking, restoreDraft, stageNotice, supportsPeriod } from "./question-order";
-import QuestionIntro, { TopBar } from "./QuestionIntro";
+import { BIRTH_DRAFT_KEY, DRAFT_KEY, birthDraftOf, checkQuestion, checkingKey, checkingOf, draftOf, guessTopic, missingInputs, orderBody, parseEntry, paymentStop, restoreBirthDraft, restoreChecking, restoreDraft, stageNotice, supportsPeriod, type TopicId } from "./question-order";
+import QuestionIntro, { QUESTION_FIELD, TopBar } from "./QuestionIntro";
 import QuestionResult from "./QuestionResult";
-import { BirthStep, ConfirmStep, DomainStep, PayPanel, QuestionStep, TarotDraw, type PayState, type QuestionForm } from "./QuestionSteps";
+import { ConfirmStep, PayPanel, TarotDraw, type AskedForm, type PayState, type QuestionForm } from "./QuestionSteps";
 import styles from "./question.module.css";
 
 const RESUME_KIND = "yeoni-one-question";
@@ -46,6 +46,13 @@ const storage = {
   drop(key: string) { try { window.sessionStorage.removeItem(key); } catch { /* 저장이 막힌 브라우저 */ } },
 };
 
+/** 화면이 준비되기 전에 첫 화면의 칸에 적기 시작한 글을 이어받는다. */
+function typedEarly() {
+  if (typeof document === "undefined") return { text: "", focused: false };
+  const field = document.getElementById(QUESTION_FIELD);
+  return { text: field instanceof HTMLTextAreaElement ? field.value : "", focused: field !== null && document.activeElement === field };
+}
+
 function same(row: ChatConsultation, id: string) {
   if (row.id !== id) throw new ConsultationApiError("RECOVERY_ID_MISMATCH", "원래 상담과 응답이 일치하지 않아요. 다시 결제하지 말고 문의해 주세요.", 409);
   return row;
@@ -71,8 +78,14 @@ async function waitForActivation(id: string) {
 export default function QuestionConsultClient() {
   const params = useSearchParams();
   const [entry] = useState(() => parseEntry(params?.toString() || ""));
-  const [form, setForm] = useState<QuestionForm>({ topic: null, question: "", period: "앞으로 1년", options: "", constraints: "", domain: entry.domain, plan: "core" });
+  const [early] = useState(typedEarly);
+  const [form, setForm] = useState<QuestionForm>({ topic: null, question: early.text, period: "앞으로 1년", options: "", constraints: "", domain: entry.domain, plan: "core" });
+  // 마지막으로 직접 고른 주제. 질문만으로 뚜렷하지 않을 때 쓴다.
+  const [hint, setHint] = useState<TopicId | null>(null);
+  const asked = useMemo<AskedForm>(() => ({ ...form, topic: form.topic || guessTopic(form.question, hint) }), [form, hint]);
+  // 0 은 질문을 적는 첫 화면, 1 은 확인하고 결제하는 화면이다.
   const [step, setStep] = useState(0);
+  const [moved, setMoved] = useState(false);
   const [row, setRow] = useState<ChatConsultation | null>(null);
   // 주소로 다시 열었거나 카드를 뽑은 미결제 상담은 단계 대신 결제 화면을 보인다.
   const [opened, setOpened] = useState(false);
@@ -86,7 +99,6 @@ export default function QuestionConsultClient() {
   const profiles = useProfiles();
   const { ensurePaidAccess } = useCoinGate();
   const person = profiles.profiles.find((item) => profileKey(item) === profiles.profileId) || null;
-  const total = form.domain === "tarot" ? 3 : 4;
 
   const mounted = useRef(true);
   const lock = useRef(false);
@@ -166,31 +178,32 @@ export default function QuestionConsultClient() {
     if (birth) setBirthDraft(birth);
     const draft = restoreDraft(storage.get(DRAFT_KEY));
     const resume = search.get("resume") === "1";
-    if (draft) {
+    if (draft && (resume || !early.text)) {
       const { topic, question, period, options, constraints, domain, plan } = draft;
       setForm({ topic, question, period, options, constraints, plan, domain: search.has("domain") && !resume ? entry.domain : domain });
       if (resume) setStep(draft.step);
     }
     if (resume) window.history.replaceState({ ...window.history.state, yeoniStep: draft?.step || 0 }, "", window.location.pathname);
-  }, [entry, open]);
+  }, [early, entry, open]);
 
   useEffect(() => { if (isMobileAppRuntime()) setClosed(true); void consultationApi.catalog().then((catalog) => { if (mounted.current && catalog) setClosed(isMobileAppRuntime() || !catalog.enabled || !catalog.oneQuestion?.length); }); }, []);
 
   useEffect(() => {
-    if (!step || !form.topic || row?.paid) return;
-    storage.set(DRAFT_KEY, draftOf({ ...form, topic: form.topic, profileId: profiles.profileId || "", step }));
-  }, [form, step, row?.paid, profiles.profileId]);
+    if (!asked.question.trim() || row?.paid) return;
+    storage.set(DRAFT_KEY, draftOf({ ...asked, profileId: profiles.profileId || "", step }));
+  }, [asked, step, row?.paid, profiles.profileId]);
 
   useEffect(() => {
     const onPop = (event: PopStateEvent) => {
       const { consultationId } = parseEntry(window.location.search);
-      const to = event.state?.yeoniStep;
+      const to = event.state?.yeoniStep ? 1 : 0;
+      setMoved(true);
       if (consultationId) {
-        if (current.current?.id === consultationId) { if (typeof to === "number") setStep(to); } else void open(consultationId);
+        if (current.current?.id === consultationId) setStep(to); else void open(consultationId);
         return;
       }
       visit.current += 1;
-      show(null); setOpened(false); setOpening(null); clearNotice(); setStep(typeof to === "number" ? to : 0);
+      show(null); setOpened(false); setOpening(null); clearNotice(); setStep(to);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -200,21 +213,25 @@ export default function QuestionConsultClient() {
     const state = window.history.state;
     window.history.pushState({ ...state, yeoniStep: to, yeoniDepth: (state?.yeoniDepth || 0) + 1 }, "", window.location.pathname);
     if (!paymentStageForbidsRepay(stage)) clearNotice();
-    setStep(to);
+    setMoved(true); setStep(to);
   };
+  // 카드 뽑기와 남은 결제는 확인 화면 위에 덮인다. 이전을 누르면 확인 화면으로 돌아간다.
+  const covered = Boolean(row) && (opened || row?.state === "AWAITING_DRAW");
   const back = () => {
-    if (window.history.state?.yeoniDepth > 0) window.history.back();
-    else { clearNotice(); setStep((now) => (now === 4 && form.domain === "tarot" ? 2 : now - 1)); }
+    if (covered) { clearNotice(); show(null); setOpened(false); setConsultationParam(""); }
+    else if (window.history.state?.yeoniDepth > 0) window.history.back();
+    else { clearNotice(); setMoved(true); setStep(0); }
   };
   const change = (patch: Partial<QuestionForm>) => {
     setForm((now) => ({ ...now, ...patch }));
+    if (patch.topic) setHint(patch.topic); else if (patch.question === "") setHint(null);
     clearNotice();
     if (current.current && !current.current.paid) { show(null); setOpened(false); setConsultationParam(""); }
   };
   const startNew = () => {
     attempt.current = null; storage.drop(DRAFT_KEY); visit.current += 1;
     setForm((now) => ({ ...now, topic: null, question: "", options: "", constraints: "" }));
-    show(null); setOpened(false); go(1);
+    setHint(null); show(null); setOpened(false); go(0);
   };
 
   const signedIn = async () => {
@@ -252,15 +269,15 @@ export default function QuestionConsultClient() {
 
   const submit = () => once(async () => {
     clearNotice();
-    const check = checkQuestion({ ...form, topic: form.topic || "self" });
-    if (!form.topic || check.gaps.length || check.safety) { go(1); return; }
-    if (!supportsPeriod(form.domain, form.period)) { go(2); return; }
-    const tarot = form.domain === "tarot";
+    // 빈 곳은 확인 화면이 펴서 보여 준다. 여기서는 모자란 주문이 나가지 않게만 막는다.
+    const check = checkQuestion(asked);
+    const tarot = asked.domain === "tarot";
+    if (check.gaps.length || check.safety || !supportsPeriod(asked.domain, asked.period)) return;
     if (!(await signedIn())) return;
-    if (!tarot && (!person || missingInputs(form.domain, person).length)) { go(3); return; }
+    if (!tarot && (!person || missingInputs(asked.domain, person).length)) return;
     try {
-      const spread = tarot ? plannedSpread(emptyTarotPlan, form.question, "mackerel") : null;
-      const input = { ...form, topic: form.topic, ...(spread ? { tarot: { tarotSpreadId: spread.id, tarotInputs: plannedInputs(emptyTarotPlan, spread) } } : { profileId: profiles.profileId || "" }) };
+      const spread = tarot ? plannedSpread(emptyTarotPlan, asked.question, "mackerel") : null;
+      const input = { ...asked, ...(spread ? { tarot: { tarotSpreadId: spread.id, tarotInputs: plannedInputs(emptyTarotPlan, spread) } } : { profileId: profiles.profileId || "" }) };
       const key = JSON.stringify(orderBody({ ...input, attemptId: "" }));
       // 같은 내용으로 다시 누르면 같은 상담이 열린다. 내용이 달라야 새 상담이다.
       if (attempt.current?.key !== key) attempt.current = { key, id: crypto.randomUUID() };
@@ -338,7 +355,7 @@ export default function QuestionConsultClient() {
   const openId = row?.id || opening?.id;
   const loginSheet = <LoginSheet open={sheet} productTitle="연이의 한 질문 상담" nextPath={openId ? `${PATH}?consultation=${openId}` : `${PATH}?resume=1`} onClose={() => setSheet(false)} />;
   const finished = row && (row.paid || row.state === "REFUNDED");
-  if (!row && !opening && step === 0) return <QuestionIntro onStart={() => go(1)} closed={closed} />;
+  if (!row && !opening && step === 0) return <QuestionIntro question={form.question} closed={closed} focus={moved ? "title" : early.focused ? "question" : undefined} onChange={change} onNext={() => go(1)} />;
 
   let body;
   if (opening && !row) {
@@ -354,15 +371,12 @@ export default function QuestionConsultClient() {
   } else if (row && finished) body = <QuestionResult row={row} busy={busy} notice={notice} onRow={show} onNew={startNew} onRetry={() => void retry()} />;
   else if (row?.state === "AWAITING_DRAW") body = <TarotDraw row={row} busy={busy} notice={notice} onDraw={(picked) => void draw(picked)} />;
   else if (row && opened) body = <PayPanel row={row} pay={{ ...pay, onCheck: () => void recheck() }} onPay={() => void payAgain()} />;
-  else if (step === 1) body = <QuestionStep form={form} total={total} onChange={change} onNext={() => go(2)} />;
-  else if (step === 2) body = <DomainStep form={form} total={total} onChange={change} onNext={() => go(form.domain === "tarot" ? 4 : 3)} />;
-  else if (step === 3) body = <BirthStep domain={form.domain} total={total} profiles={profiles} birthDraft={birthDraft} onDraftUsed={() => setBirthDraft(undefined)} onSaju={() => change({ domain: "saju" })} onLogin={login} onNext={() => go(4)} />;
-  else body = <ConfirmStep form={form} total={total} person={person} pay={{ ...pay, onCheck: () => void recheck() }} closed={closed} onEdit={go} onChange={change} onPay={() => void submit()} />;
+  else body = <ConfirmStep form={asked} profiles={profiles} birthDraft={birthDraft} onDraftUsed={() => setBirthDraft(undefined)} onLogin={login} pay={{ ...pay, onCheck: () => void recheck() }} closed={closed} onChange={change} onPay={() => void submit()} />;
 
   return (
     <>
       <div className={styles.page}>
-        <TopBar onBack={finished || opening ? undefined : back} />
+        <TopBar onBack={finished || opening || (covered && !step) ? undefined : back} />
         <main className={styles.flow}>{body}</main>
       </div>
       {loginSheet}

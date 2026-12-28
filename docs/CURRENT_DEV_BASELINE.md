@@ -33,6 +33,11 @@ Last curated: `2026-12-21`
 
 `status: done` 이 아닌 인수인계 161건을 코드·이력과 대조했다(2026-12-06, 읽기 전용 · 끝남 39 · 유효 96 · 무효 26). 근거와 전체 표는 [`docs/ux-audit/2026-12-06-open-handoff-triage.md`](ux-audit/2026-12-06-open-handoff-triage.md)에 있다. 결제·유료 전달·구매 여정에서 아직 유효한 것은 다음과 같다 — 선차감 취소가 차감분을 되돌리지 않음(`docs/handoff/paid-deduct-without-delivery-2026-09-07.md` F3), 생성 실패 때 결제 증빙 claim 미해제와 27항목 재판정(`docs/handoff/paid-access-followups-20261017.md`), PG 결제 완료인데 만료로 남은 이용권 주문 5건 보정(`docs/handoff/pass-grant-recovery.md`, 운영 DB 쓰기 승인 대기), 흑월 3판 production dispatch 보류(`docs/handoff/heukwol-v3-reliability-2026-12-03.md`), 9월 미완 연애 비책 8세션 운영 읽기 감사(`docs/handoff/2026-09-19-master-love-codex-partial-chapters.md`), 강등 완료된 초융합 주문의 빠진 장 재생성 경로(`docs/handoff/fusion-v2-home-followups-20261017.md`), 사주 계산 수정 전 유료 결과 정정 발행(`docs/handoff/saju-calculation-fix-20260930.md`), 손금 결제 복귀 보관소(`docs/handoff/paid-resume-wiring-fortune-tea-house.md`), Play 환불 회수 중간 실패(`docs/handoff/2026-10-10-birth-scope-unlock-followups.md` P1-1), Play Console SKU 미등록 3건(`docs/handoff/2026-11-04-pass-flat-pricing-release.md` · `docs/handoff/2026-11-04-saju-permanent-bundle.md` · `docs/handoff/premium-repricing-followups-20261012.md`). 이 단락은 분류 결과만 옮긴 것이며 각 항목의 운영 상태를 다시 조회한 것은 아니다.
 
+### 2026-12-28 앱인토스 신규 판매 개시 준비
+
+- 사용자 요청("다 판매하도록해줘")으로 `lib/toss-release.mjs`의 `NEW_PURCHASES_AVAILABLE`을 켰다. 대상은 콘솔에 등록된 6개 상품뿐이며 근거는 `PAYMENT_POLICY.md`의 2026-12-28 절이다. 아래 2026-11-16 기록의 신규 판매 차단 문장은 당시 상태다.
+- 여는 순서는 서버 배포 → 새 앱 검토·출시 → 콘솔 노출 ON, 닫는 순서는 콘솔 노출 OFF → 스위치 커밋 되돌리기 → 서버 배포다. 마의상법 심층 관상은 이 스위치와 별개라서 서버까지 닫으려면 `lib/toss-mayi-sale.mjs`의 `MAYI_LISTING.approved`도 `false`로 바꾼다.
+
 ### Latest verified delivery — 2026-11-16 (앱인토스 범위)
 
 - 앱인토스 진입은 `apps/toss/src/main.tsx` → `AppEntry.tsx` → `App.tsx`이며 네이티브 서비스는 `worker/toss/`에서 처리한다. 현재 출시 승인 범위는 무료 기능·기존 구매 기록이다. `lib/toss-release.mjs`의 서비스 활성화와 신규 판매 차단을 유지한다.

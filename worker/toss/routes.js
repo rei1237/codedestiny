@@ -22,7 +22,7 @@ import {LIBRARY_PAGE_SIZE,libraryFilter,libraryPage} from './library.js';
 import {questionDecision,questionTopic,assertQuestionOrder} from '../yeongnyangi/fortune/ask/question-policy.ts';
 import {prepareFortune,presentFortune,drawTarotSpread,experienceCheckFortune} from '../yeongnyangi/service.ts';
 import {publicTarotSpread} from '../yeongnyangi/fortune/tarot/spread-v3.ts';
-import {readRequest,resumeRequest} from '../yeongnyangi/repository.js';
+import {readRequest} from '../yeongnyangi/repository.js';
 import {enqueueConsultation} from '../yeongnyangi/queue.js';
 import {canonicalProducts,canonicalSale,canonicalProfiles,updateCanonicalProfile,prepareCanonicalFortune,drawCanonicalFortune,canonicalLibraryPage} from './canonical-yeongnyangi.js';
 import {forwardServiceResponse} from './service-response.js';
@@ -994,12 +994,13 @@ export async function handleTossRoutes(request,env) {
       if(!['PURCHASED','PAYMENT_COMPLETED'].includes(order.status))throw new TossError('ORDER_NOT_PAID',409);
       const assertDeliverable=row=>{const issue=tossFortuneAccessIssue(row);if(issue)throw new TossError(issue,409);return row;};
       assertDeliverable(owned);
-      if(canonical&&resultMatch[2]==='/resume'){
+      if(resultMatch[2]==='/resume'){
         // Keep the original held-chapter recovery and queue acknowledgement. The
         // Toss grant must already fund this row; never fall back to web payment.
         if(owned.accessMethod!=='TOSS_IAP')throw new TossError('RESULT_NOT_FOUND',404);
         const {retryFortune}=await import('../yeongnyangi/retry.js');
         const row=assertDeliverable(await retryFortune(env,auth.userId,resultMatch[1]));
+        if(!canonical)return reply({...presentFortune(row),serviceId:consultationService(purchase).id});
         return reply({fortune:presentFortune(row)},row.state==='COMPLETED'?200:202);
       }
       if(resultMatch[2]==='/follow-up'){
@@ -1017,8 +1018,7 @@ export async function handleTossRoutes(request,env) {
         const fortune=presentFortune(assertDeliverable(await questionConversation(env,auth.userId,resultMatch[1],checkedConsultationInput(await bodyOf(request)))));
         return reply(canonical?{fortune}:{...fortune,serviceId:consultationService(purchase).id});
       }
-      const row=assertDeliverable(resultMatch[2]?await resumeRequest(env,auth.userId,resultMatch[1]):await readRequest(env,auth.userId,resultMatch[1]));
-      if(resultMatch[2])await enqueueConsultation(env,row);
+      const row=assertDeliverable(await readRequest(env,auth.userId,resultMatch[1]));
       return reply(canonical?{fortune:presentFortune(row)}:{...presentFortune(row),serviceId:consultationService(purchase).id});
     }
     if(path==='/events'&&request.method==='POST') {

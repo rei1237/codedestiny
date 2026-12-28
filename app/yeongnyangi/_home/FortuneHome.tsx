@@ -128,7 +128,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
         질문 고르기로 건너뛰기
       </a>
       <div className="site-shell" id="home">
-        <header className="header">
+        <header className={`header ${homeStyle.landingHeader}`}>
           <a href="#home" className={`brand ${homeStyle.homeBrand}`}>
             <img src={imagePath("avatar")} width="42" height="34" alt="" />
             <span>
@@ -141,7 +141,7 @@ export default function FortuneHome({offers,guide,valueTable}:{offers:ProductOff
             <a href="/records/?source=yeongnyangi"><Image src="/assets/yeongnyangi/ui/nav-room.webp" width={28} height={28} alt=""/><span suppressHydrationWarning data-cd-copy="yn.home.library">내 상담</span></a>
           </nav>
           <div className="header-actions">
-            <a href="/contact/" className={homeStyle.supportLink}><CircleHelp size={17} aria-hidden="true" />고객센터</a>
+            <a href="/contact/" className={homeStyle.supportLink} aria-label="고객센터"><CircleHelp size={19} aria-hidden="true" /><span>고객센터</span></a>
             <LocaleSwitcher preservePath locale={siteLocale}/>
             <SessionControls compact onChoose={IS_APP_BUILD ? undefined : mode=>{setAuthMode(mode);setPanel("auth");}} />
           </div>

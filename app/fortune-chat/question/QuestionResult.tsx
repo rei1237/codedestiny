@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import BlockChartHints from "@/app/yeongnyangi/_components/BlockChartHints";
 import ReadingCharts from "@/app/yeongnyangi/_components/ReadingCharts";
+import { chapterEvidence } from "@/app/yeongnyangi/_lib/chapter-evidence";
 import { CHAT_ONE_QUESTION_PATH as HOME } from "@/lib/fortune/chat-products";
 import type { ChapterBody } from "@/worker/yeongnyangi/fortune/book-contracts";
 import { ConsultationApiError, consultationApi, type ChatConsultation } from "../consultation-api";
+import { PersonaAvatar } from "../PersonaAvatar";
 import { Art } from "./QuestionIntro";
-import { orderForReading, resultStatus } from "./question-order";
+import { DOMAINS, orderForReading, resultStatus } from "./question-order";
 import styles from "./question.module.css";
 
 const CARE_NOTE = "혼자 버겁게 느껴질 때는 주변 사람이나 전문가의 도움도 함께 받아 주세요.";
@@ -25,9 +27,55 @@ function ChapterText({ chapter, row }: { chapter: ChapterBody; row: ChatConsulta
         </div>
       ))
       : chapter.analysis.map((text, index) => <p key={index}>{text}</p>)}
-    {chapter.example && <p>{chapter.example}</p>}
-    {chapter.advice && <p className={styles.advice}>{chapter.advice}</p>}
+    {chapter.example && <div><h3>예를 들면</h3><p>{chapter.example}</p></div>}
+    {chapter.advice && <div className={styles.today}><h3>이렇게 해 보세요</h3><p>{chapter.advice}</p></div>}
   </>;
+}
+
+/** 장마다 저장된 근거와 정리를 본문 앞에, 연이의 한마디를 본문 뒤에 둔다. 저장되지 않은 것은 그리지 않는다. */
+function Chapter({ chapter, specId, row, last }: { chapter: ChapterBody; specId: string; row: ChatConsultation; last: boolean }) {
+  const chips = chapterEvidence(row.charts, specId, undefined, { perDomain: 3 });
+  return <>
+    {chapter.summary && <p className={styles.summaryLine}>{chapter.summary}</p>}
+    {chips.length > 0 && (
+      <dl className={styles.evidence} aria-label={row.tarotSpread ? "이 장에서 본 카드" : "이 장의 명식 근거"}>
+        {chips.map((chip) => <div key={chip.label}><dt>{chip.label}</dt><dd lang={chip.domain === "saju" ? "zh-Hant" : undefined}>{chip.value}</dd></div>)}
+      </dl>
+    )}
+    {Boolean(chapter.highlights?.length) && (
+      <div className={styles.points}>
+        <h3>핵심 정리</h3>
+        <ul>{chapter.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+      </div>
+    )}
+    <ChapterText chapter={chapter} row={row} />
+    {chapter.persona && (
+      <figure className={styles.saying}>
+        {last && <PersonaAvatar persona="yeoni" mood="cheer" decorative />}
+        <div><figcaption>연이의 한마디</figcaption><blockquote>{chapter.persona}</blockquote></div>
+      </figure>
+    )}
+  </>;
+}
+
+const PLACE_KEY = "yeoni:reading-position:";
+/** 읽는 장을 따라가고, 다음에 열었을 때 이어 읽을 자리를 이 기기에 남긴다. */
+function useReadingPlace(id: string, places: string) {
+  const [current, setCurrent] = useState("");
+  const [saved, setSaved] = useState("");
+  useEffect(() => { try { setSaved(window.localStorage.getItem(PLACE_KEY + id) || ""); } catch { /* 저장소가 막혀 있으면 첫 장부터 읽는다 */ } }, [id]);
+  useEffect(() => {
+    if (!places || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      const place = entries.find((entry) => entry.isIntersecting)?.target.id;
+      if (!place) return;
+      setCurrent(place);
+      try { window.localStorage.setItem(PLACE_KEY + id, place); } catch { /* 위치만 못 남긴다 */ }
+    }, { rootMargin: "-10% 0px -65% 0px" });
+    places.split(" ").forEach((place) => { const chapter = document.getElementById(place); if (chapter) observer.observe(chapter); });
+    return () => observer.disconnect();
+  }, [id, places]);
+  return { current, saved };
 }
 
 /** 이어 묻기. 답이 저장될 때까지 같은 번호로만 다시 보내므로 횟수가 두 번 줄지 않는다. */
@@ -82,8 +130,8 @@ function FollowUps({ row, onRow }: { row: ChatConsultation; onRow: (row: ChatCon
   return (
     <section className={styles.follow} aria-labelledby="yeoni-follow">
       <h2 id="yeoni-follow">이어 묻기</h2>
-      <p className={styles.quiet}>{open ? `${talk.limit}번 중 ${talk.remaining}번 남았어요. 답을 읽고 더 궁금한 것을 물어보세요.` : "이어 묻기를 모두 썼어요."}</p>
-      {talk.exchanges.length > 0 && <ol className={styles.exchanges}>{talk.exchanges.map((item) => <li key={item.id}><h3>{item.question}</h3>{paragraphs(item.text).map((part, index) => <p key={index}>{part}</p>)}</li>)}</ol>}
+      <p className={styles.quiet}>{open ? `${talk.remaining}번 더 물어볼 수 있어요. 답을 읽고 더 궁금한 것을 적어 주세요.` : "이어 묻기를 모두 썼어요."}</p>
+      {talk.exchanges.length > 0 && <ol className={styles.exchanges}>{talk.exchanges.map((item) => <li key={item.id}><h3>{item.question}</h3><div className={styles.reply}><PersonaAvatar persona="yeoni" mood="read" size="sm" decorative /><div>{paragraphs(item.text).map((part, index) => <p key={index}>{part}</p>)}</div></div></li>)}</ol>}
       {pending && (
         <div className={styles.notice} role="status">
           <p>“{pending.question}”</p>
@@ -110,6 +158,10 @@ function FollowUps({ row, onRow }: { row: ChatConsultation; onRow: (row: ChatCon
   );
 }
 
+function Cells({ total, written, halted }: { total: number; written: number; halted: boolean }) {
+  return <span className={styles.cells} aria-hidden="true">{Array.from({ length: total }, (_, index) => <i key={index} data-state={index < written ? "done" : index === written && !halted ? "now" : undefined} />)}</span>;
+}
+
 export type QuestionResultProps = { row: ChatConsultation; busy?: boolean; notice?: string; onRow?: (row: ChatConsultation) => void; onNew?: () => void; onRetry?: () => void };
 
 const HEADINGS: Record<string, string> = { paused: "답 쓰기가 잠깐 멈췄어요", held: "답이 늦어지고 있어요", stopped: "답 쓰기를 멈췄어요", refunding: "환불을 진행하고 있어요", refunded: "환불이 끝났어요" };
@@ -120,13 +172,21 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
   const total = row.manifest.length;
   const written = Math.min(row.chapters.length, total);
   const reading = useMemo(() => orderForReading(row.manifest, row.chapters), [row.manifest, row.chapters]);
-  const titleOf = (index: number) => row.chapters[index]?.title || row.manifest[index]?.title || "";
   const core = row.chapters.flatMap((chapter) => chapter.questionAnswers || [])[0];
   const question = row.consultation?.question || "";
+  // 첫 장 제목은 "질문 · 제목"으로 저장된다. 질문은 표지에 이미 있으니 뒤의 제목만 보여 준다.
+  const asked = `${question.trim().replace(/\s+/g, " ")} · `;
+  const titleOf = (index: number) => {
+    const title = row.chapters[index]?.title || row.manifest[index]?.title || "";
+    return question && title.startsWith(asked) ? title.slice(asked.length) : title;
+  };
   const writing = !["done", "refunded", "refunding", "stopped"].includes(status.kind);
   const halted = status.kind === "paused" || status.kind === "held";
   const heading = HEADINGS[status.kind] || "연이가 답을 쓰고 있어요";
   const asking = status.kind === "done" && Boolean(onRow) && row.conversation?.closed === false && row.conversation.remaining > 0;
+  const { current, saved } = useReadingPlace(row.id, reading.map(({ spec }) => `chapter-${spec.id}`).join(" "));
+  const at = Math.max(0, reading.findIndex(({ spec }) => `chapter-${spec.id}` === current));
+  const kept = reading.findIndex(({ spec }) => `chapter-${spec.id}` === saved);
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); top.current?.focus({ preventScroll: true }); }, [row.id]);
 
@@ -144,18 +204,19 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
     </nav>
   );
 
-  if (!written || !core) {
+  if (!written) {
     return (
       <div className={styles.waiting} ref={top} tabIndex={-1}>
         {writing && <Art name="wait-letter" widths={[360, 720]} width={720} height={720} sizes="(min-width: 600px) 340px, 240px" alt="등불 아래에서 붓으로 답장을 쓰는 꽃돼지 연이" className={styles.waitArt} />}
         <h1>{heading}</h1>
         {question && <blockquote>{question}</blockquote>}
         <div role="status" aria-live="polite">
-          {writing && <p className={styles.progress}>{total}장 중 {written}장을 썼어요</p>}
+          {writing && <p className={styles.progress}>{total}장 중 {halted ? "0장을 썼어요" : "첫 장을 쓰고 있어요"}</p>}
+          {writing && <Cells total={total} written={written} halted={halted} />}
           {state}
         </div>
         {writing && <>
-          <ol className={styles.chapterList}>{row.manifest.map((spec, index) => <li key={spec.id} data-state={index < written ? "done" : index === written ? "now" : undefined}><span>{spec.title}</span><small>{index < written ? "다 썼어요" : index === written ? (halted ? "멈췄어요" : "쓰는 중") : "기다려요"}</small></li>)}</ol>
+          <ol className={styles.chapterList}>{row.manifest.map((spec, index) => <li key={spec.id} data-state={index ? undefined : "now"}><span>{titleOf(index)}</span><small>{index ? "기다려요" : halted ? "멈췄어요" : "쓰는 중"}</small></li>)}</ol>
           <p className={styles.quiet}>{halted ? "이 상담은 보관함에 그대로 있어요." : "화면을 닫아도 계속 써 둘게요. 보관함에서 볼 수 있어요."}</p>
         </>}
         {!writing && ends}
@@ -163,38 +224,55 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
     );
   }
 
-  const facts = [["이렇게 본 까닭", core.reason], ["시기와 조심할 점", core.timing]] as const;
+  const facts = core ? ([["이렇게 본 까닭", core.reason], ["시기와 조심할 점", core.timing]] as const) : [];
+  const bought = row.createdAt ? new Date(row.createdAt).toLocaleDateString("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }) : "";
+  const system = DOMAINS.find((item) => item.id === row.product.domain)?.name;
+  const resume = kept > 0 ? (writing ? "읽던 장부터 이어 읽기" : `${kept + 1}장부터 이어 읽기`) : "첫 장부터 읽기";
   return (
     <article className={styles.result}>
-      <Art name="result-letter" widths={[720, 1280]} width={1280} height={853} sizes="(min-width: 760px) 760px, 100vw" className={styles.resultArt} />
-      <div ref={top} tabIndex={-1} className={styles.asked}>
-        <p className={styles.eyebrow}>내 질문</p>
-        <h1>{question}</h1>
-      </div>
+      <header className={styles.cover}>
+        <Art name="result-letter" widths={[720, 1280]} width={1280} height={853} sizes="(min-width: 760px) 760px, 100vw" className={styles.resultArt} />
+        <div ref={top} tabIndex={-1}>
+          <p className={styles.eyebrow}>{[system && `${system} 상담`, bought].filter(Boolean).join(" · ") || "내 질문"}</p>
+          <h1>{question}</h1>
+          <a className={styles.start} href={`#chapter-${reading[Math.max(0, kept)].spec.id}`}>{resume}</a>
+        </div>
+      </header>
       <div role="status" aria-live="polite">
-        {writing && <p className={styles.strip}><strong>{total}장 중 {written}장을 썼어요</strong><span>{halted ? "다 쓴 장은 지금 읽을 수 있어요. 보관함에도 그대로 있어요." : "다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써서 보관함에 넣어 둘게요."}</span></p>}
+        {writing && <div className={styles.strip}><strong>{total}장 중 {written}장을 썼어요</strong><Cells total={total} written={written} halted={halted} /><span>{halted ? "다 쓴 장은 지금 읽을 수 있어요. 보관함에도 그대로 있어요." : "다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써서 보관함에 넣어 둘게요."}</span></div>}
         {state}
       </div>
 
-      <section className={styles.answer} aria-labelledby="yeoni-answer">
-        <h2 id="yeoni-answer">연이의 답</h2>
-        <p className={styles.answerText}>{core.answer}</p>
-        <dl>
-          {facts.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          {core.action && <div className={styles.today}><dt>오늘 할 일 하나</dt><dd>{core.action}</dd></div>}
-        </dl>
-        {core.mode === "care" && <p className={styles.quiet}>{CARE_NOTE}</p>}
-      </section>
-
-      {reading.length > 3 && <details className={styles.toc}><summary>차례</summary><ol>{reading.map(({ spec, index }) => <li key={spec.id}><a href={`#chapter-${spec.id}`}>{titleOf(index)}</a></li>)}</ol></details>}
-      {reading.map(({ chapter, spec, index }, order) => (
-        <section key={spec.id} id={`chapter-${spec.id}`} className={styles.chapter}>
-          {!writing && <p className={styles.eyebrow}>{order + 1}장</p>}
-          <h2>{titleOf(index)}</h2>
-          {chapter.summary && <p className={styles.summaryLine}>{chapter.summary}</p>}
-          <ChapterText chapter={chapter} row={row} />
+      {core && (
+        <section className={styles.answer} aria-labelledby="yeoni-answer">
+          <div className={styles.speaker}><PersonaAvatar persona="yeoni" mood="read" decorative /><h2 id="yeoni-answer">연이의 답</h2></div>
+          <p className={styles.answerText}>{core.answer}</p>
+          <dl>
+            {facts.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+            {core.action && <div className={styles.today}><dt>오늘 할 일 하나</dt><dd>{core.action}</dd></div>}
+          </dl>
+          {core.mode === "care" && <p className={styles.quiet}>{CARE_NOTE}</p>}
         </section>
-      ))}
+      )}
+
+      <div className={styles.book}>
+        {reading.length > 1 && (
+          <nav className={styles.toc} aria-label="차례">
+            <details>
+              <summary><span>차례{!writing && ` ${at + 1} / ${reading.length}`}</span><strong>{titleOf(reading[at].index)}</strong></summary>
+              <ol>{reading.map(({ spec, index }, order) => <li key={spec.id}><a href={`#chapter-${spec.id}`} aria-current={order === at ? "location" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}>{titleOf(index)}</a></li>)}</ol>
+            </details>
+            {!writing && <i aria-hidden="true" style={{ transform: `scaleX(${(at + 1) / reading.length})` }} />}
+          </nav>
+        )}
+        {reading.map(({ chapter, spec, index }, order) => (
+          <section key={spec.id} id={`chapter-${spec.id}`} className={styles.chapter}>
+            {!writing && <p className={styles.eyebrow}>{order + 1}장</p>}
+            <h2>{titleOf(index)}</h2>
+            <Chapter chapter={chapter} specId={spec.id} row={row} last={!writing && order === reading.length - 1} />
+          </section>
+        ))}
+      </div>
 
       {Boolean(row.charts?.length) && (
         <details className={styles.charts}>

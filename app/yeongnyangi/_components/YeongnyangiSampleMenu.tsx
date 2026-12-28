@@ -43,7 +43,7 @@ export default function YeongnyangiSampleMenu({samples,tarotFeature}:{samples:Ex
       :'실제 결과 발췌가 아니라, 이런 질문을 어떤 순서로 살펴보는지 보여주는 예시예요.'}</p>
     </header>
    {i===active&&<>
-    {sample.key==='tarot'&&sample.kind==='result'?<YeongnyangiExampleToon {...sample}/>:
+    {sample.key==='tarot'&&sample.kind==='result'?<YeongnyangiExampleToon question={sample.question} visual={sample.visual} visualAlt={sample.visualAlt} excerpts={sample.excerpts}/>:
      <div className={styles.reading}>
       <p className={styles.ask}><small>이런 질문을 남겼어요</small>“{sample.question}”</p>
       <img src={sample.visual} width={960} height={640} alt={sample.visualAlt} loading="lazy" decoding="async"/>

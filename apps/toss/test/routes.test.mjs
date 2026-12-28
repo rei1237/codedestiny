@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {CLOSED_TOSS_RELEASE} from './mock-sale-module.mjs';
 import {getBillingFeaturePricing} from '../../../worker/lib/billing-feature-registry.js';
 const require=createRequire(import.meta.url),Module=require('node:module');
 const calls={profiles:[],prepared:[],followups:0};
@@ -100,7 +101,7 @@ const stubMap={
  'worker/lib/models.js':"export const ProfileCard={updateOne:globalThis.__tossRouteMocks.profile};export const PaidExecutionRecord={findOne:()=>({lean:async()=>null})};",
  'worker/lib/rate-limit.js':"export const incrementRateLimit=async args=>{const s=globalThis.__tossRouteMocks;(s.limits||=[]).push(args);if(s.tarotDeliverCounts&&args.endpoint==='toss:tarot-library-deliver'){const k=args.subjectHash;s.tarotDeliverCounts[k]=(s.tarotDeliverCounts[k]||0)+1;return {count:s.tarotDeliverCounts[k]};}return {count:args.endpoint==='toss:human-design-chart'&&s.humanDesignLimited?21:1};};",
  'worker/yeongnyangi/service.ts':"export const submitQuestionSkyFollowup=(...args)=>globalThis.__tossRouteMocks.skyFollowup(...args);export const experienceCheckFortune=async()=>({check:null});export const prepareFortune=globalThis.__tossRouteMocks.prepare;export const presentFortune=x=>x;export const drawTarotSpread=(...args)=>globalThis.__tossRouteMocks.draw(...args);",
- 'worker/yeongnyangi/repository.js':"export const readRequest=(...args)=>globalThis.__tossRouteMocks.read(...args);export const resumeRequest=()=>{};",
+ 'worker/yeongnyangi/repository.js':"export const readRequest=(...args)=>globalThis.__tossRouteMocks.read(...args);",
  'worker/yeongnyangi/queue.js':"export const enqueueConsultation=()=>{};",
  'worker/yeongnyangi/fortune/index.ts':"export const domains={};",
  'worker/toss/sukuyo-basic.js':"import {TossError} from './policy.js';export const calculateTossSukuyoBasic=async()=>{const state=globalThis.__tossRouteMocks;state.sukuyoBasicCalls++;if(state.nativeFailure)throw new TossError(state.nativeFailure.code,state.nativeFailure.status);return {stored:false};};",
@@ -721,6 +722,19 @@ test('inactive or refund-pending owned results never appear as readable or resum
  }finally{mocks.libraryRows=[];Object.assign(mocks,previous);}
 });
 
+test('the app resume button retries the owned held consultation without another payment',async()=>{
+ const previous={purchase:mocks.purchase,read:mocks.read,lookupOrder:mocks.lookupOrder,retry:mocks.retry};
+ const orderId='01900000-1111-7111-8111-000000000042',id='a'.repeat(64),purchase={_id:orderId,identityId:auth._id,ownerId:auth.ownerId,environment:auth.environment,sku:'sku',productId:'saju_mackerel',serviceId:'yeongnyangi',requestId:id,approvedPriceKRW:3000,tarotFlowId:'',status:'PURCHASED',grantedAt:new Date()};
+ const held={_id:id,paymentClaimOrderId:orderId,accessMethod:'TOSS_IAP',amountKRW:3000,productId:purchase.productId,state:'PARTIAL',errorCode:'GENERATION_REVIEW_REQUIRED',snapshot:{manifest:[],product:{id:purchase.productId}},chapters:[]};const retried=[];
+ try{
+  mocks.purchase=()=>({lean:async()=>purchase});mocks.lookupOrder=async()=>({orderId,sku:'sku',status:'PURCHASED'});mocks.read=async()=>held;
+  mocks.retry=async(_env,userId,requestId)=>{retried.push([userId,requestId]);return {...held,state:'PAID',errorCode:''};};
+  const response=await request({},'/results/'+id+'/resume');assert.equal(response.status,200);
+  const body=await response.json();assert.equal(body.state,'PAID');assert.equal(body.serviceId,'yeongnyangi');assert.deepEqual(retried,[[auth.userId,id]]);
+  held.accessMethod='PASS';assert.equal((await request({},'/results/'+id+'/resume')).status,404);assert.equal(retried.length,1);
+ }finally{Object.assign(mocks,previous);}
+});
+
 test('repeating a paid tarot draw verifies the matching live purchase before returning saved content',async()=>{
  const previous={purchase:mocks.purchase,read:mocks.read,lookupOrder:mocks.lookupOrder,draw:mocks.draw,product:mocks.product};
  const id='a'.repeat(64),orderId='01900000-1111-7111-8111-000000000042',price=getBillingFeaturePricing({featureKey:'yeongnyangi-tarot-mackerel'}).pricing.amountKRW;
@@ -850,8 +864,8 @@ test('public deterministic past-life report preserves mandatory login and uses t
 test('free Vedic compatibility and standalone Prashna remain login-required and use the authenticated owner',async()=>{for(const path of ['/vedic/compatibility','/vedic/prashna']){mocks.denyAuth=true;try{assert.equal((await request({ownerId:'foreign'},path)).status,401);}finally{mocks.denyAuth=false;}const reply=await request({ownerId:'foreign'},path);const result=await reply.json();assert.equal(reply.status,200);assert.equal(result.owner,auth.ownerId);assert.equal(result.accessSource,'public');}});
 
 
-test('production sales policy closes public catalogs and rejects raw prepare before profile writes',async()=>{
- const compiled=await build({entryPoints:[path.join(root,'worker/toss/routes.js')],bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'closed-routes',setup(b){b.onLoad({filter:/\.(js|ts)$/},args=>{const source=stubMap[path.relative(root,args.path).replaceAll('\\','/')];if(source)return {contents:source,loader:'js'};});}}]});
+test('closed sales policy closes public catalogs and rejects raw prepare before profile writes',async()=>{
+ const compiled=await build({entryPoints:[path.join(root,'worker/toss/routes.js')],bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},plugins:[{name:'closed-routes',setup(b){b.onLoad({filter:/[\\/]toss-release\.mjs$/},()=>({contents:CLOSED_TOSS_RELEASE,loader:'js'}));b.onLoad({filter:/\.(js|ts)$/},args=>{const source=stubMap[path.relative(root,args.path).replaceAll('\\','/')];if(source)return {contents:source,loader:'js'};});}}]});
  const closed=new Module(path.join(root,'closed-routes.cjs'));closed.paths=Module._nodeModulePaths(root);closed._compile(compiled.outputFiles[0].text,closed.id);
  const beforeProfiles=calls.profiles.length,beforePrepared=calls.prepared.length;
  const previousPurchase=mocks.purchase,previousOrder=mocks.lookupOrder;

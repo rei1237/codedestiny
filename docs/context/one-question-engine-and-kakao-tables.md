@@ -63,8 +63,8 @@
 
 ### 한 질문 상담 공통
 
-- 상품 정의: `worker/yeongnyangi/fortune/ask/one-question.ts`. `ONE_QUESTION_VERSION`(8행) = `one-question-20261223`, `ONE_QUESTION_PLANS`(9-13행), `oneQuestionFeatureKey`(17행) = `yeongnyangi-one-question-<plan>`, `oneQuestionManifest`(28행).
-- 가격: 핵심 3,000원(3장, 이어 묻기 0), 흐름 5,000원(5장, 이어 묻기 1), 심층 10,000원(7장, 이어 묻기 2). 6체계 공통이다.
+- 상품 정의: `worker/yeongnyangi/fortune/ask/one-question.ts`. `ONE_QUESTION_VERSION`(8행) = `one-question-20261228`, `ONE_QUESTION_PLANS`(9-13행), `oneQuestionFeatureKey`(17행) = `yeongnyangi-one-question-<plan>`, `oneQuestionManifest`(28행).
+- 가격: 핵심 3,000원(3장, 이어 묻기 0), 흐름 5,000원(4장, 이어 묻기 1), 심층 10,000원(5장, 이어 묻기 2). 6체계 공통이다.
 - 웹 단건 판매를 활성화했다. 실제 판매 상태는 등록소와 서버 상품 목록에서 확인한다.
 - 체계 판정: `ask/categories.ts:4` `canonicalAskEngine`(saju·ziwei·astrology·sukuyo·vedic·tarot, `western` 은 astrology 로 받음).
 - 주제 id: `worker/lib/question-intent.js:3-7` `ASK_CATEGORIES` 16개 — love, reunion, marriage, compatibility, career, job_change, business, money, study, health, relationships, family, move, timing, self, other. 화면 주제 목록은 `ask/question-policy.ts:23` `questionTopics` 15개(relationships 는 family 항목 "가족·대인관계"로 묶임).
@@ -140,8 +140,8 @@
 | 등급 | 상품 id | 결제 키 | 가격 | 장 | 총 질문 | 결제 수단 |
 |---|---|---|---|---|---|---|
 | 핵심 상담 | `yeoniq_<체계>_core` | `fortune-chat-one-question-core` | 3,000원 | 3 | 1회 | 단건만 |
-| 흐름 상담 | `yeoniq_<체계>_flow` | `fortune-chat-one-question-flow` | 5,000원 | 5 | 2회(이어 묻기 1) | 단건만 |
-| 심층 상담 | `yeoniq_<체계>_deep` | `fortune-chat-one-question-deep` | 10,000원 | 7 | 3회(이어 묻기 2) | 단건만 |
+| 흐름 상담 | `yeoniq_<체계>_flow` | `fortune-chat-one-question-flow` | 5,000원 | 4 | 2회(이어 묻기 1) | 단건만 |
+| 심층 상담 | `yeoniq_<체계>_deep` | `fortune-chat-one-question-deep` | 10,000원 | 5 | 3회(이어 묻기 2) | 단건만 |
 
 `<체계>` 는 표 B 에서 연결됨으로 적은 6개(saju·ziwei·astrology·sukuyo·vedic·tarot)다. 이용권·월정석·꿀방울은 받지 않는다(`paymentScope: direct_only`). 자동 결제·자동 갱신은 없다.
 
@@ -152,12 +152,12 @@
 | 1 | 타고난 성향 | ○ | ○ | ○ |
 | 2 | 이번 질문에서 걸리는 지점 | ○ | ○ | ○ |
 | 3 | 답과 오늘 할 행동 하나(보낼 말을 물으면 한 문장 예시) | ○ | ○ | ○ |
-| 4 | 반복되는 습관 |  | ○ | ○ |
-| 5 | 상황이 달라질 때 |  | ○ | ○ |
-| 6 | 두 선택을 나란히 놓고 보기 |  |  | ○ |
-| 7 | 내게 맞는 다음 순서 |  |  | ○ |
+| 4 | 상황이 달라질 때 |  | ○ | ○ |
+| 5 | 내게 맞는 다음 순서 |  |  | ○ |
 
-검산: `node --test __tests__/ui/yeoni-one-question-order.test.mjs __tests__/ui/yeongnyangi-one-question.test.mjs __tests__/ui/yeongnyangi-one-question-order.test.mjs`. 주문 스냅샷의 `questionContract.oneQuestion={version,plan,chapters}` 와 `questionContract.followups` 가 등급 값과 같은지, 장 수가 3·5·7 인지, 판매가 꺼지면 세 등급 모두 막히는지를 본다.
+2026-12-28 사용자 결정으로 장 수와 분량은 언제나 영냥이가 더 많다. 영냥이에서 가장 작은 고등어(10,000원)가 7장, 타로는 6장이므로 연이의 상한은 5장이다. 이어 묻기 답에는 `ONE_QUESTION_FOLLOWUP_TARGET` 700~1,000자를 안내해, 이어 묻기를 모두 써도 고등어의 목표 분량을 넘지 않는다. 이 관계는 `yeongnyangi-one-question.test.mjs` 가 여섯 체계에서 검사한다. 이미 산 상담은 주문에 고정된 장 구성을 그대로 쓴다.
+
+검산: `node --test __tests__/ui/yeoni-one-question-order.test.mjs __tests__/ui/yeongnyangi-one-question.test.mjs __tests__/ui/yeongnyangi-one-question-order.test.mjs`. 주문 스냅샷의 `questionContract.oneQuestion={version,plan,chapters}` 와 `questionContract.followups` 가 등급 값과 같은지, 장 수가 3·4·5 인지, 판매가 꺼지면 세 등급 모두 막히는지를 본다.
 
 ## 연이 한 질문의 답 장 근거 (2026-12-28)
 

@@ -24,5 +24,8 @@ test('web home shows the temple entry after the link back to the hero cards',()=
  const page=readFileSync('app/page.js','utf8');
  const back=page.indexOf('className={styles.backToCards}'),entry=page.indexOf('{!IS_APP_BUILD && <HomeMoonlitEntry />}');
  assert.ok(back>0&&entry>back,'lotus entry follows the back-to-cards link');
- assert.ok(entry<page.indexOf('<PopularTop5 />'),'lotus entry precedes the TOP5');
+ const picks=page.indexOf('<PopularTop5 />');
+ assert.ok(picks>0&&picks<back,'recommendations are in the landing above the return link');
+ assert.equal(page.match(/<PopularTop5 \/>/g)?.length,1);
+ assert.match(page,/!IS_APP_BUILD && <HomeLandingSections[^]*?POPULAR_TOP5_ENABLED && POPULAR_TOP5_HOME_BODY_ENABLED && <PopularTop5 \/>/);
 });

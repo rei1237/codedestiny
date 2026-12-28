@@ -61,9 +61,9 @@ test('create passes the persona as a server option and reports no new free use f
 });
 test('the catalog lists only the open one-question plans with their own follow-up counts',async()=>{
   expect((await (await handleFortuneChatRoutes(request('/catalog'),on)).json()).oneQuestion).toEqual([]);
-  openQuestions.mockReturnValueOnce([{id:'yeoniq_saju_flow',domain:'saju',questionPlan:'flow',cdFeatureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapterCount:5,fishId:'mackerel'}]);
+  openQuestions.mockReturnValueOnce([{id:'yeoniq_saju_flow',domain:'saju',questionPlan:'flow',cdFeatureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapterCount:4,fishId:'mackerel'}]);
   expect((await (await handleFortuneChatRoutes(request('/catalog'),on)).json()).oneQuestion).toEqual([
-    {id:'yeoniq_saju_flow',domain:'saju',plan:'flow',name:'흐름 상담',featureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapters:5,followups:1}]);
+    {id:'yeoniq_saju_flow',domain:'saju',plan:'flow',name:'흐름 상담',featureKey:'fortune-chat-one-question-flow',priceKRW:5000,chapters:4,followups:1}]);
 });
 test('a one-question order needs the current question decision and reports a closed sale in its own words',async()=>{
   const body={persona:'yeoni',domain:'saju',questionPlan:'core',question:'이직해도 될까요?'};

@@ -65,6 +65,8 @@ test('the end-of-video CTA closes the theatre and lands on the question box', ()
   const journey = read('app/components/QuestionJourney.tsx');
   assert.match(journey, /<section id="questions"/);
   assert.match(journey, /<textarea id="home-question"/);
+  assert.match(journey, /<button id="question-write-mode"[^>]*aria-controls="question-writer"/);
+  assert.match(cinema, /getElementById\('question-write-mode'\)\?\.click\(\);\s*requestAnimationFrame\([\s\S]*?getElementById\('home-question'\)\?\.focus\(/);
   assert.ok(cinema.includes("getElementById('questions')") && cinema.includes("getElementById('home-question')"));
   const docs = read('docs/analytics-kpi.md');
   for (const placement of ['theatre_end', 'theatre_footer']) {

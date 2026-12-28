@@ -11,6 +11,8 @@ import { tierNames } from "@/app/yeongnyangi/_lib/concern-pages";
 import { homeDrawText } from "@/lib/marketing/home-draw-copy.mjs";
 import MoonCardDraw, { type MoonDrawCard } from "./MoonCardDraw";
 import styles from "./home-landing.module.css";
+import shelfStyles from "./home-question-shelf.module.css";
+import shop from "./home-recommendations.module.css";
 import MoonriseEntry from "./MoonriseEntry";
 import QuestionShelfMount from "./QuestionShelfMount";
 import { renderQuestionShelf, shelfText } from "@/lib/catalog/render-question-shelf.mjs";
@@ -126,7 +128,11 @@ function Report({ item, charts, archive, outline }: { item: Sample; charts: stri
 // 질문 진열대(대표 네 장). `/ggulggul/` 과 같은 데이터·마크업이고, 전체와 고민 버튼은 그쪽에만 둔다.
 const QUESTION_SHELF = { __html: renderQuestionShelf({ surface: "home", text: shelfText(koConcept, koCatalog) }) };
 
-export default function HomeLandingSections({ drawCards, children }: { drawCards: MoonDrawCard[]; children?: React.ReactNode }) {
+export default function HomeLandingSections({ drawCards, recommendations, children }: {
+  drawCards: MoonDrawCard[];
+  recommendations?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   // 영냥이 시작 가격 줄은 app/page.js 가 결제 카탈로그에서 계산해 카드에 넘긴 값을 그대로 쓴다.
   const YN_PRICE = drawCards.find((card) => card.side === "yeongnyangi")?.price;
   const DAWN_PRICE = drawCards.find((card) => card.side === "ggulggul")?.price;
@@ -134,32 +140,38 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
   const CORE_PRICE = yeoniQuestionProducts().find(p => p.questionPlan === 'core')?.priceKRW;
   return <div className={styles.landing}>
     {/* 1. 제작자, 공개 원문, AI 해설 고지를 상담 선택과 한 구역에 둔다. */}
-    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle" id="home-cards">
+    <section className={`${styles.band} ${styles.hero}`} aria-labelledby="webServiceTitle">
       <div className={styles.garden}>
         <div className={`${styles.wrap} ${styles.heroGrid}`}>
+          <div className={styles.heroDraw} id="home-cards">
+            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
+            <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
+            <MoonCardDraw cards={drawCards} />
+          </div>
+          <div className={shop.showcase} id="home-picks" tabIndex={-1}>
+            <nav className={shop.concerns} aria-label="고민별 운세 바로가기">
+              {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+                {label}
+              </a>)}
+            </nav>
+            {recommendations}
+          </div>
+          <div className={shelfStyles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
+          <QuestionShelfMount />
           <div className={styles.intro}>
-            {/* 2026-12-22 사용자 요청 "명리학자 박병하의 기록이 부각": 승인 문구(trust-record.mjs) 그대로 맨 위에 얇은 한 줄로. */}
-            <div className={styles.evidence}>
-              <p className={styles.record}>{RECORD_LEAD}</p>
-              <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
-                {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
-              </Link>
-            </div>
-            {/* 2026-12-24 사용자 요청 "메인 진입화면부터 마케팅적으로": 큰 포스터 → 질문 한 줄 → 무료 시작 버튼 하나 → 가격 한 줄.
-                포스터는 장면이 꽉 차 글자를 얹지 않고 아래에 둔다. 오프닝 영상은 포스터 모서리의 작은 칩이다. */}
+            {/* 진열대 아래에 오늘의 운세와 소개 영상을 함께 둔다. */}
             <figure className={styles.poster} data-hero-poster="">
               <picture>
                 <source type="image/avif" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.avif 480w, /images/home/illustrated/root-duo-dusk-mobile-800.avif 800w" sizes="calc(100vw - 32px)" />
                 <source type="image/webp" media="(max-width: 640px)" srcSet="/images/home/illustrated/root-duo-dusk-mobile-480.webp 480w, /images/home/illustrated/root-duo-dusk-mobile-800.webp 800w" sizes="calc(100vw - 32px)" />
-                <source type="image/avif" srcSet="/images/home/illustrated/root-duo-dusk-768.avif 768w, /images/home/illustrated/root-duo-dusk-1280.avif 1280w, /images/home/illustrated/root-duo-dusk-1536.avif 1536w" sizes="(min-width: 1100px) 1000px, 92vw" />
+                <source type="image/avif" srcSet="/images/home/illustrated/root-duo-dusk-768.avif 768w, /images/home/illustrated/root-duo-dusk-1280.avif 1280w, /images/home/illustrated/root-duo-dusk-1536.avif 1536w" sizes="(min-width: 601px) 290px, 92vw" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/images/home/illustrated/root-duo-dusk-768.webp" srcSet="/images/home/illustrated/root-duo-dusk-768.webp 768w, /images/home/illustrated/root-duo-dusk-1280.webp 1280w, /images/home/illustrated/root-duo-dusk-1536.webp 1536w" sizes="(min-width: 1100px) 1000px, 92vw"
-                  width={1536} height={1024} alt={homeDrawText("home.hero.posterAlt")} decoding="async" fetchPriority="high" />
+                <img src="/images/home/illustrated/root-duo-dusk-768.webp" srcSet="/images/home/illustrated/root-duo-dusk-768.webp 768w, /images/home/illustrated/root-duo-dusk-1280.webp 1280w, /images/home/illustrated/root-duo-dusk-1536.webp 1536w" sizes="(min-width: 601px) 290px, 92vw"
+                  width={1536} height={1024} alt={homeDrawText("home.hero.posterAlt")} decoding="async" loading="lazy" />
               </picture>
               <MoonriseEntry className={styles.opening} />
             </figure>
-            <h1 id="webServiceTitle" tabIndex={-1} className={styles.heroTitle} suppressHydrationWarning data-cd-copy="home.hero.title">{homeDrawText("home.hero.title")}</h1>
-            <p className={styles.heroBody} suppressHydrationWarning data-cd-copy="home.hero.body">{homeDrawText("home.hero.body")}</p>
             <div className={styles.heroAction} data-cd-cross-sell="/">
               <a className={styles.heroCta} href="/today/" data-hero-cta="" data-cd-target-service="today" data-cd-cta-placement="hero-primary">
                 <span suppressHydrationWarning data-cd-copy="home.hero.cta">{homeDrawText("home.hero.cta")}</span> <span aria-hidden="true">→</span>
@@ -168,10 +180,11 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
               <p className={styles.heroPrice} data-hero-price="">{CORE_PRICE ? homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE.toLocaleString("ko-KR")}원부터` }) : DAWN_PRICE}</p>
             </div>
           </div>
-          <div className={styles.shelf} dangerouslySetInnerHTML={QUESTION_SHELF} suppressHydrationWarning />
-          <QuestionShelfMount />
-          <div className={styles.heroDraw}>
-            <MoonCardDraw cards={drawCards} />
+          <div className={styles.evidence}>
+            <p className={styles.record}>{RECORD_LEAD}</p>
+            <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>
+              {trustRecordCopy.publicLink} <span aria-hidden="true">↗</span>
+            </Link>
             <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
           </div>
         </div>
@@ -236,14 +249,6 @@ export default function HomeLandingSections({ drawCards, children }: { drawCards
 
     <details className={styles.meet}>
       <summary data-cd-copy="home.explore.more" suppressHydrationWarning>{homeDrawText("home.explore.more")}</summary>
-      <div className={`${styles.wrap} ${styles.shortcuts}`}>
-        <nav className={styles.concerns} aria-label="고민별 운세 바로가기">
-          {CONCERN_LINKS.map(([label, href, icon]) => <a key={href} href={href}>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-            {label}
-          </a>)}
-        </nav>
-      </div>
     {/* 2. 두 세계 한눈에(2026-12-14): 왼쪽 연이의 꽃정원(넓게) · 오른쪽 영냥이의 점술방(깊게). 역할·체계·등급은 정본에서 읽는다. */}
     <div className={styles.worlds} data-cd-cross-sell="/">
       <section className={`${styles.world} ${styles.worldDawn}`} aria-labelledby="homeWideTitle">
