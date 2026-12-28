@@ -12,7 +12,7 @@ export const BOWL_TYPES = Object.freeze([
   { id: "overflow", name: "넘치는 그릇", line: "기회는 많은데 감당이 먼저다", when: "재성 3개 이상, 일간의 힘 2 이하", test: (c) => c.wealth >= 3 && c.strength <= 2 },
   { id: "spring", name: "샘이 있는 그릇", line: "재주가 돈으로 바뀐다", when: "식상 2개 이상, 재성 1개 이상", test: (c) => c.output >= 2 && c.wealth >= 1 },
   { id: "deep", name: "깊은 그릇", line: "천천히 쌓고 오래 지킨다", when: "재성 1~2개, 인성 2개 이상", test: (c) => c.wealth >= 1 && c.wealth <= 2 && c.parent >= 2 },
-  { id: "empty", name: "빈 그릇", line: "돈보다 일·사람이 먼저 오고, 대운에서 재성이 올 때 찬다", when: "재성 0개", test: (c) => c.wealth === 0 },
+  { id: "empty", name: "때를 기다리는 그릇", line: "돈보다 일·사람이 먼저 오고, 대운에서 재성이 올 때 찬다", when: "재성 0개", test: (c) => c.wealth === 0 },
 ]);
 // 어디에도 안 맞을 때의 기본 유형.
 const FALLBACK = "deep";
