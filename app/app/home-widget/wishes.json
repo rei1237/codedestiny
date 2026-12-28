@@ -1,0 +1,106 @@
+{
+  "masters": [
+    {
+      "id": "yeoni",
+      "ko": "연이",
+      "en": "Yeoni"
+    },
+    {
+      "id": "hanbi",
+      "ko": "서한비",
+      "en": "Hanbi"
+    },
+    {
+      "id": "yun",
+      "ko": "윤달",
+      "en": "Yun"
+    },
+    {
+      "id": "yeongnyangi",
+      "ko": "영냥이",
+      "en": "Yeongnyangi"
+    },
+    {
+      "id": "neo",
+      "ko": "네오",
+      "en": "Neo"
+    }
+  ],
+  "wishes": [
+    {
+      "id": "wealth",
+      "ko": "재물",
+      "en": "Wealth",
+      "seal": "재물",
+      "paper": "#fff0cd",
+      "ink": "#773816",
+      "blessings": {
+        "yeoni": "작은 씨앗이\n풍요로 자라길",
+        "hanbi": "차곡차곡 쌓은\n수고가 결실을 맺길",
+        "yun": "당신의 곳간에도\n보름달이 뜨길",
+        "yeongnyangi": "오늘 모은 한 알이\n내일의 여유가 되길",
+        "neo": "지킬 몫부터 챙겨.\n그게 시작이야."
+      }
+    },
+    {
+      "id": "love",
+      "ko": "연애",
+      "en": "Love",
+      "seal": "연애",
+      "paper": "#ffe5dc",
+      "ink": "#902e47",
+      "blessings": {
+        "yeoni": "차 한 잔 사이로\n마음이 닿길",
+        "hanbi": "서로에게 편안한\n만큼 가까워지길",
+        "yun": "두 사람의 밤이\n다정하게 겹치길",
+        "yeongnyangi": "수줍은 한마디도\n잘 닿으면 좋겠다",
+        "neo": "눈치만 보지 마.\n안부부터 건네 봐."
+      }
+    },
+    {
+      "id": "relations",
+      "ko": "인간관계",
+      "en": "Friends",
+      "seal": "인연",
+      "paper": "#dcf1e6",
+      "ink": "#215449",
+      "blessings": {
+        "yeoni": "당신 곁에도 편히\n웃을 자리가 있길",
+        "hanbi": "어색했던 사이에\n말길이 열리길",
+        "yun": "다른 빛들이\n한자리에 어우러지길",
+        "yeongnyangi": "오늘은 오해 하나쯤\n풀리면 좋겠다",
+        "neo": "좋은 사이에도\n네 자리는 남겨 둬."
+      }
+    },
+    {
+      "id": "study",
+      "ko": "학업",
+      "en": "Study",
+      "seal": "학업",
+      "paper": "#e2ebff",
+      "ink": "#253863",
+      "blessings": {
+        "yeoni": "오늘 읽은 한 쪽이\n오래 남길",
+        "hanbi": "막막하던 문장에\n실마리가 보이길",
+        "yun": "짧은 몰입이\n차곡차곡 쌓이길",
+        "yeongnyangi": "딱 한 쪽만 더,\n같이 읽자",
+        "neo": "한 문제부터 끝내.\n다음은 그다음이야."
+      }
+    },
+    {
+      "id": "health",
+      "ko": "건강",
+      "en": "Health",
+      "seal": "건강",
+      "paper": "#edf3d6",
+      "ink": "#345635",
+      "blessings": {
+        "yeoni": "차가 식기 전,\n마음도 잠시 쉬어 가길",
+        "hanbi": "오늘은 어깨가\n한결 가벼워지길",
+        "yun": "하루 끝에\n편안한 숨이 깃들길",
+        "yeongnyangi": "오늘 밤엔 걱정도\n같이 재우자",
+        "neo": "쉬는 시간도\n일정에 넣어 둬."
+      }
+    }
+  ]
+}

@@ -41,3 +41,103 @@
 .cd-widget-wardrobe { margin:14px auto 0; max-width:330px; }
 .cd-widget-wardrobe legend { text-align:left; }
 .cd-widget-looks img { max-height:108px; object-position:50% 32%; }
+
+/* 소원 부적 화면은 옷장과 오늘의 운세가 쓰는 기존 색상 범위와 분리한다. */
+.cd-talisman-shell:has(.cd-wishes) { background: #fffbf5; }
+.cd-wishes {
+  --wish-ink: #422921;
+  --wish-accent: #963723;
+  --wish-border: #e7d8c9;
+  --wish-paper: #fffbf5;
+  min-height: 100%;
+  padding: env(safe-area-inset-top) clamp(14px, 4.7vw, 32px) 0;
+  color: var(--wish-ink);
+  background: var(--wish-paper);
+  word-break: keep-all;
+  letter-spacing: -.025em;
+}
+.cd-wishes *, .cd-wishes *::before, .cd-wishes *::after { box-sizing: border-box; }
+.cd-wishes button, .cd-wishes a, .cd-wish-return {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; gap: 4px; margin: 0; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer;
+}
+.cd-wishes :focus-visible, .cd-wish-row input:focus-visible + span { outline: 3px solid #854a14; outline-offset: 3px; }
+.cd-wishes button:disabled { opacity: .65; cursor: wait; }
+.cd-wish-top { display: flex; align-items: center; min-height: 62px; gap: 7px; padding-block: 6px; }
+.cd-wish-top a { width: 44px; margin-left: -12px; }
+.cd-wish-top h1 { margin: 0; color: var(--wish-ink); font: 700 clamp(1.1rem, 5vw, 1.4rem)/1.35 var(--font-serif, serif); letter-spacing: -.04em; }
+.cd-wish-top button { margin-left: auto; color: #7c493a; font-size: .875rem; }
+.cd-wish-stage {
+  position: relative; margin: 0; display: grid; place-items: center; isolation: isolate; overflow: hidden;
+  height: clamp(236px, 42svh, 452px); border-radius: 22px;
+  background-image: radial-gradient(ellipse at 50% 40%, #fffaf2dc, #fffcf628 68%, #93592a13);
+  color: #5d3a2d; text-align: center;
+}
+.cd-wish-stage img {
+  height: 100%; max-width: 94%; min-height: 0; object-fit: contain;
+  border-radius: 12px; box-shadow: 0 6px 22px #63331021;
+}
+.cd-wish-stage .is-wallpaper { height: calc(100% - 30px); aspect-ratio: 1 / 2; }
+.cd-wish-stage .is-widget { height: 80%; aspect-ratio: 7 / 9; }
+.cd-wishes .cd-wish-zoom, .cd-wish-detail button {
+  position: absolute; right: 6px; bottom: 6px; width: 44px; border-radius: 50%; background: #fffbf5e6;
+}
+.cd-wish-detail { margin: auto; padding: 0; border: 0; max-width: 94vw; max-height: 94dvh; background: transparent; }
+.cd-wish-detail::backdrop { background: #211712db; }
+.cd-wish-detail img { display: block; width: min(94vw, 47dvh); height: auto; max-width: none; }
+.cd-wishes .cd-wish-detail button { top: 6px; bottom: auto; color: var(--wish-ink); }
+.cd-wish-stage button, .cd-wish-action a { text-decoration: underline; text-underline-offset: 4px; }
+.cd-wish-controls { min-width: 0; }
+.cd-wishes fieldset { border: 0; min-width: 0; padding: 0; margin: 19px 0 0; }
+.cd-wishes legend { padding: 0; margin: 0 0 9px; font-size: .975rem; font-weight: 700; line-height: 1.4; color: var(--wish-ink); }
+.cd-wish-row { display: grid; gap: clamp(4px, 1.6vw, 9px); grid-template-columns: 1fr 1fr 1.55fr 1fr 1fr; }
+.cd-wish-row label { position: relative; cursor: pointer; min-width: 0; }
+.cd-wish-row input { position: absolute; width: 100%; height: 100%; inset: 0; margin: 0; cursor: inherit; opacity: 0; }
+.cd-wish-row span {
+  display: flex; height: 100%; min-height: 46px; justify-content: center; align-items: center;
+  padding: 4px 1px; line-height: 1.3; background: #fffefb; border-radius: 12px;
+  font-size: .9rem; font-weight: 500; border: 1px solid var(--wish-border); overflow-wrap: anywhere;
+}
+.cd-wish-row input:checked + span { border-color: var(--wish-accent); background: #ffefe2; color: #8d2c1c; font-weight: 700; box-shadow: inset 0 0 0 .5px var(--wish-accent); }
+.cd-wish-masters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cd-wish-masters span { flex-direction: column; gap: 5px; padding: 7px 2px; font-size: .85rem; }
+.cd-wish-masters img { width: min(90%, 52px); height: auto; aspect-ratio: 1; border-radius: 50%; }
+.cd-wish-masters svg { position: absolute; top: 3px; right: 3px; padding: 2px; border-radius: 50%; color: white; background: var(--wish-accent); stroke-width: 3px; pointer-events: none; }
+.cd-wish-action {
+  position: sticky; z-index: 1; bottom: 0; text-align: center; background: var(--wish-paper);
+  margin: 8px 0 0; padding: 12px 0 max(14px, env(safe-area-inset-bottom));
+  color: #754231; font-size: .875rem;
+}
+.cd-wish-action .cd-wish-primary {
+  min-height: 53px; padding: 10px; width: 100%; gap: 9px; color: white;
+  background: var(--wish-accent); font-size: 1.03rem; font-weight: 700; border-radius: 14px;
+}
+.cd-wish-action p { font-size: .84rem; color: #705145; line-height: 1.5; margin: 10px 0 0; }
+.cd-wish-action p:empty { display: none; }
+.cd-wish-return { color: var(--yn-gold); text-decoration: underline; text-underline-offset: 4px; margin-bottom: 8px; }
+@media (hover: hover) {
+  .cd-wish-row label:hover span { border-color: var(--wish-accent); }
+  .cd-wish-action .cd-wish-primary:hover { background: #782614; }
+}
+@media (max-width: 360px) {
+  .cd-wish-row span { font-size: .8rem; }
+  .cd-wish-top { gap: 2px; }
+}
+@media (max-height: 720px) and (max-width: 739px) {
+  .cd-wish-stage { height: max(210px, 34svh); }
+  .cd-wishes fieldset { margin-top: 12px; }
+  .cd-wish-top { min-height: 54px; }
+}
+@media (min-width: 740px) {
+  .cd-wish-top { border-bottom: 1px solid var(--wish-border); min-height: 76px; }
+  .cd-wish-layout { display: grid; grid-template-columns: .96fr 1.04fr; align-items: center; gap: clamp(24px, 4vw, 54px); padding: 36px 0; }
+  .cd-wish-stage { height: clamp(420px, 67svh, 680px); }
+  .cd-wish-stage .is-wallpaper { height: calc(100% - 64px); }
+  .cd-wish-stage .is-widget { height: auto; width: 78%; }
+  .cd-wishes fieldset { margin: 0 0 30px; }
+  .cd-wishes legend { font-size: 1.1rem; margin-bottom: 14px; }
+  .cd-wish-masters span { padding: 12px 1px; }
+  .cd-wish-masters img { width: min(95%, 62px); }
+  .cd-wish-action { position: static; }
+}
