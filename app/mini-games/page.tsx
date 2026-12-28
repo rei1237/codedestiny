@@ -15,10 +15,10 @@ const SITE = "https://code-destiny.com";
 
 const META = {
   path: "/mini-games",
-  title: "미니 운세 9종 | 데스티니 포커·오미쿠지·사주 FPTI 모음",
+  title: "미니 운세 모음 9종 | 데스티니 포커·오미쿠지·사주 FPTI 모음",
   description:
-    "데스티니 포커, 이모이 오미쿠지, 화투 인생 패, 사주 FPTI 등 짧게 해 보는 운세 9종을 한곳에 모았습니다. 대부분 무료로 바로 시작합니다.",
-  keywords: ["미니 운세", "오늘의 운세", "카드 운세", "데스티니 포커", "오미쿠지", "사주 FPTI", "화투 운세"],
+    "데스티니 포커, 이모이 오미쿠지, 화투 인생 패, 사주 FPTI 등 짧게 즐기는 운세 콘텐츠 9종을 한곳에 모았습니다. 대부분 무료로 바로 시작합니다.",
+  keywords: ["미니 운세", "무료 운세", "오늘의 운세", "카드 운세", "데스티니 포커", "오미쿠지", "사주 FPTI", "화투 운세"],
   featureList: GAMES.map((game) => game.name),
   applicationCategory: "EntertainmentApplication",
 } as const;
@@ -52,13 +52,13 @@ export default function MiniGamesPage() {
 
       <header className={styles.hero}>
         <p className={styles.eyebrow}>꿀꿀 운세</p>
-        <h1 className={styles.title}>미니 운세</h1>
+        <h1 className={styles.title}>미니 운세 모음</h1>
         <p className={styles.lead}>
-          카드 한 장, 질문 몇 개로 짧게 해 보는 운세 9종입니다. 카드를 누르면 바로 시작합니다.
+          카드 한 장, 질문 몇 개로 짧게 즐기는 운세 콘텐츠 9종입니다. 카드를 누르면 바로 시작합니다.
         </p>
       </header>
 
-      <ul className={styles.grid} aria-label="미니 운세 목록">
+      <ul className={styles.grid} aria-label="미니 운세 모음 목록">
         {GAMES.map((game) => (
           <li key={game.slug} className={styles.item}>
             <a className={styles.card} href={game.href}>
@@ -99,7 +99,7 @@ export default function MiniGamesPage() {
       </aside>
 
       <section className={styles.prose} aria-labelledby="miniGamesGuideTitle">
-        <h2 id="miniGamesGuideTitle">미니 운세, 어떻게 고를까요?</h2>
+        <h2 id="miniGamesGuideTitle">미니 운세 모음, 어떻게 고를까요?</h2>
         <h3>한 가지 상징으로 보는 짧은 운세</h3>
         <p>
           카드를 뽑고 싶은지, 질문에 답하고 싶은지에 따라 골라 보세요. 데스티니 포커와 포춘 피쉬는 카드와 물고기의 움직임을,

@@ -1,0 +1,308 @@
+{
+  "week": "2026-12-28",
+  "generator": "OpenAI ImageGen",
+  "reference": "docs/design/character-references/yeoni-profile-v1.png",
+  "optimization": "2열 3행 원화에서 장면을 3px 안쪽으로 잘라 WebP quality 86 effort 5로 저장. 마지막 컷을 3:2로 편집한 1200×800 대표 이미지.",
+  "entries": [
+    {
+      "slug": "lemon-cod-skillet",
+      "prompt": "Create a wordless full bleed recipe illustration sheet for lemon steamed white cod on sliced onions. Exact grid TWO equal columns THREE equal rows (six separate illustrations read left to right top to bottom). Overall square canvas, each scene landscape 3:2, straight boundaries at 50% x and 1/3 and 2/3 y, no gutters. Show these six beats: Yeoni holds a lemon by a snowy window; slicing onion rings on a board with lemon; spreading white onion rings on a skillet; laying a white skinless cod fillet and thin lemon rounds on top in skillet; checking opaque white flaky cooked cod with fork; serving plump white cod fillets on soft onions topped with lemon wheels on a blue plate. Official Yeoni character reference attached: keep pale pink piglet's round face, two floppy ears, pink layered lotus, dark eyes, lilac neck scarf, short hooves, add small ivory chef toque behind the blossom and simple apron. Show her in action, with two arms only. Quiet hand-painted Korean picture book 2D, soft warm colors, gentle winter light, minimal background, no extra characters or decorative clutter. Focus on exactly one action and matching utensil per scene. Final panel large delicious finished food centered with generous clear edge margins. Absolutely no letters, speech balloons, logos or numbers.",
+      "source": "exec-26897e3e-7cfd-4286-a5d7-5e89b931ac06.png",
+      "original": [
+        1254,
+        1254
+      ],
+      "files": [
+        {
+          "file": "yeoni-lemon-cod-skillet-1-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 34174
+        },
+        {
+          "file": "yeoni-lemon-cod-skillet-2-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 29094
+        },
+        {
+          "file": "yeoni-lemon-cod-skillet-3-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 31136
+        },
+        {
+          "file": "yeoni-lemon-cod-skillet-4-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 32312
+        },
+        {
+          "file": "yeoni-lemon-cod-skillet-5-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 35586
+        },
+        {
+          "file": "yeoni-lemon-cod-skillet-6-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 43606
+        },
+        {
+          "file": "lemon-cod-skillet-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 95302
+        }
+      ]
+    },
+    {
+      "slug": "doraji-perilla",
+      "prompt": "Create a wordless full bleed recipe illustration sheet for Korean stir fried bellflower root with ground perilla seeds. Exact grid TWO equal columns THREE equal rows (six separate illustrations read left to right top to bottom). Overall square canvas, each scene landscape 3:2, straight boundaries at 50% x and 1/3 and 2/3 y, no gutters. Show these six beats: Yeoni presents a basket of ivory bellflower roots; rinsing thin ivory julienned roots in bowl of water; sauteing thin white strips in oiled skillet; spooning beige ground perilla seed into skillet over white strips; lifting a flexible tender strip with chopsticks from skillet; serving mound of ivory julienned roots flecked with ground perilla in shallow green dish. Official Yeoni character reference attached: keep pale pink piglet's round face, two floppy ears, pink layered lotus, dark eyes, lilac neck scarf, short hooves, add small ivory chef toque behind the blossom and simple apron. Show her in action, with two arms only. Quiet hand-painted Korean picture book 2D, soft warm colors, gentle winter light, minimal background, no extra characters or decorative clutter. Focus on exactly one action and matching utensil per scene. Final panel large delicious finished food centered with generous clear edge margins. Absolutely no letters, speech balloons, logos or numbers.",
+      "source": "exec-803c4f4e-747f-4128-acc1-ee5c9b611a64.png",
+      "original": [
+        1254,
+        1254
+      ],
+      "files": [
+        {
+          "file": "yeoni-doraji-perilla-1-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 30522
+        },
+        {
+          "file": "yeoni-doraji-perilla-2-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 26028
+        },
+        {
+          "file": "yeoni-doraji-perilla-3-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 30556
+        },
+        {
+          "file": "yeoni-doraji-perilla-4-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 34868
+        },
+        {
+          "file": "yeoni-doraji-perilla-5-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 32202
+        },
+        {
+          "file": "yeoni-doraji-perilla-6-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 35616
+        },
+        {
+          "file": "doraji-perilla-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 75856
+        }
+      ]
+    },
+    {
+      "slug": "gotgam-walnut-roll",
+      "prompt": "Create a wordless full bleed recipe illustration sheet for Korean dried orange persimmon walnut rolls gotgam ssam. Exact grid TWO equal columns THREE equal rows (six separate illustrations read left to right top to bottom). Overall square canvas, each scene landscape 3:2, straight boundaries at 50% x and 1/3 and 2/3 y, no gutters. Show these six beats: Yeoni carrying tray of flattened orange dried persimmons and shelled walnuts; opening and flattening a dried persimmon on board; placing walnut halves along orange flattened persimmon; rolling orange dried persimmon sheet tightly around walnuts using transparent food wrap; slicing unwrapped orange log into round coins showing walnut centers; serving six orange round dried persimmon slices with distinct big walnut kernel centers on white plate with tea. Official Yeoni character reference attached: keep pale pink piglet's round face, two floppy ears, pink layered lotus, dark eyes, lilac neck scarf, short hooves, add small ivory chef toque behind the blossom and simple apron. Show her in action, with two arms only. Quiet hand-painted Korean picture book 2D, soft warm colors, gentle winter light, minimal background, no extra characters or decorative clutter. Focus on exactly one action and matching utensil per scene. Final panel large delicious finished food centered with generous clear edge margins. Absolutely no letters, speech balloons, logos or numbers.",
+      "source": "exec-76b039ef-6ada-4630-ad03-faffc5ad05d1.png",
+      "original": [
+        1254,
+        1254
+      ],
+      "files": [
+        {
+          "file": "yeoni-gotgam-walnut-roll-1-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 29772
+        },
+        {
+          "file": "yeoni-gotgam-walnut-roll-2-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 33636
+        },
+        {
+          "file": "yeoni-gotgam-walnut-roll-3-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 36042
+        },
+        {
+          "file": "yeoni-gotgam-walnut-roll-4-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 34826
+        },
+        {
+          "file": "yeoni-gotgam-walnut-roll-5-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 34148
+        },
+        {
+          "file": "yeoni-gotgam-walnut-roll-6-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 45932
+        },
+        {
+          "file": "gotgam-walnut-roll-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 98408
+        }
+      ]
+    },
+    {
+      "slug": "mustard-sprout-naengchae",
+      "prompt": "Create a wordless full bleed recipe illustration sheet for Korean yellow mustard soybean sprout cucumber cold salad. Exact grid TWO equal columns THREE equal rows (six separate illustrations read left to right top to bottom). Overall square canvas, each scene landscape 3:2, straight boundaries at 50% x and 1/3 and 2/3 y, no gutters. Show these six beats: Yeoni holds basket of white bean sprouts with yellow heads; cutting cucumber and carrot into matchsticks; boiling soybean sprouts in pot; whisking pale yellow mustard dressing in small bowl; tossing blanched soybean sprouts with cucumber and carrot matchsticks in mixing bowl; serving elegant mound of golden headed soybean sprouts and fine carrot cucumber matchsticks on white dish. Official Yeoni character reference attached: keep pale pink piglet's round face, two floppy ears, pink layered lotus, dark eyes, lilac neck scarf, short hooves, add small ivory chef toque behind the blossom and simple apron. Show her in action, with two arms only. Quiet hand-painted Korean picture book 2D, soft warm colors, gentle winter light, minimal background, no extra characters or decorative clutter. Focus on exactly one action and matching utensil per scene. Final panel large delicious finished food centered with generous clear edge margins. Absolutely no letters, speech balloons, logos or numbers.",
+      "source": "exec-d1839be3-6b94-42f3-8c2e-c69382418f53.png",
+      "original": [
+        1254,
+        1254
+      ],
+      "files": [
+        {
+          "file": "yeoni-mustard-sprout-naengchae-1-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 27288
+        },
+        {
+          "file": "yeoni-mustard-sprout-naengchae-2-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 25958
+        },
+        {
+          "file": "yeoni-mustard-sprout-naengchae-3-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 32810
+        },
+        {
+          "file": "yeoni-mustard-sprout-naengchae-4-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 23744
+        },
+        {
+          "file": "yeoni-mustard-sprout-naengchae-5-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 29760
+        },
+        {
+          "file": "yeoni-mustard-sprout-naengchae-6-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 33756
+        },
+        {
+          "file": "mustard-sprout-naengchae-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 72724
+        }
+      ]
+    },
+    {
+      "slug": "maesaengi-tteokguk",
+      "prompt": "Create a wordless full bleed recipe illustration sheet for Korean dark green fine hair seaweed rice cake soup. Exact grid TWO equal columns THREE equal rows (six separate illustrations read left to right top to bottom). Overall square canvas, each scene landscape 3:2, straight boundaries at 50% x and 1/3 and 2/3 y, no gutters. Show these six beats: Yeoni gazes out snowy window holding white sliced oval rice cakes; washing silky fine green maesaengi seaweed in fine strainer over bowl; simmering dried kelp sheet in clear water in saucepan; adding flat oval white rice cake slices to clear broth; stirring silky dark green hair seaweed into rice cake soup; serving a ceramic bowl of glossy deep green fine seaweed soup with white oval rice cake slices visible on top. Official Yeoni character reference attached: keep pale pink piglet's round face, two floppy ears, pink layered lotus, dark eyes, lilac neck scarf, short hooves, add small ivory chef toque behind the blossom and simple apron. Show her in action, with two arms only. Quiet hand-painted Korean picture book 2D, soft warm colors, gentle winter light, minimal background, no extra characters or decorative clutter. Focus on exactly one action and matching utensil per scene. Final panel large delicious finished food centered with generous clear edge margins. Absolutely no letters, speech balloons, logos or numbers.",
+      "source": "exec-464e7dd1-9a46-4da9-961b-e128799c8415.png",
+      "original": [
+        1254,
+        1254
+      ],
+      "files": [
+        {
+          "file": "yeoni-maesaengi-tteokguk-1-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 48496
+        },
+        {
+          "file": "yeoni-maesaengi-tteokguk-2-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 38934
+        },
+        {
+          "file": "yeoni-maesaengi-tteokguk-3-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 32086
+        },
+        {
+          "file": "yeoni-maesaengi-tteokguk-4-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 36064
+        },
+        {
+          "file": "yeoni-maesaengi-tteokguk-5-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 39974
+        },
+        {
+          "file": "yeoni-maesaengi-tteokguk-6-2d.webp",
+          "width": 621,
+          "height": 412,
+          "format": "webp",
+          "bytes": 51028
+        },
+        {
+          "file": "maesaengi-tteokguk-2d.webp",
+          "width": 1200,
+          "height": 800,
+          "format": "webp",
+          "bytes": 104690
+        }
+      ]
+    }
+  ]
+}
