@@ -77,7 +77,8 @@ const savedChapters=row=>Array.isArray(row.chapters)?row.chapters.length:Number(
 // A family order held before its first chapter restores its pass instead, so it never gets a buyer hold retry.
 // Access method and the saved count are pinned by the caller, so the decision holds at write time.
 // Yeoni's one question paid by card has no pass to restore, so it retries like a direct payment before any refund.
-const paidByCard=row=>requestAccessMethod(row)==='DIRECT_KRW'||(isChatOneQuestionKey(row.featureKey)&&row.accessMethod==='PER_USE'&&row.perUseSource==='payment');
+// A Toss in-app order has neither a pass to restore nor a partner refund API, so it gets the same retry.
+const paidByCard=row=>['DIRECT_KRW','TOSS_IAP'].includes(requestAccessMethod(row))||(isChatOneQuestionKey(row.featureKey)&&row.accessMethod==='PER_USE'&&row.perUseSource==='payment');
 const holdRetryLeft=(row,ordinal)=>hasChapterDeliveryContract(row)&&grantCount(row.manualRecoveryGrants,ordinal)<MANUAL_CHAPTER_RECOVERY_LIMIT&&hasRequestAccess(row)&&!(!paidByCard(row)&&!ordinal)&&
   grantCount(row.hold?.userRetries,ordinal)<USER_HOLD_RETRY_LIMIT;
 // A hold from a spent budget (never a deterministic rejection or the ask limit) that its buyer may still retry.

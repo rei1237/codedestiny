@@ -595,6 +595,20 @@ test('a tuna book preserves nine saved chapters when the unusable tenth exhausts
   expect(JSON.stringify(requests[0].chapters)).toBe(saved);expect(payments).toHaveLength(1);
 });
 
+test('a Toss order held before its first chapter gives the buyer real extra attempts without another payment',async()=>{
+  await repo.createRequest({},owner,'id',{...values,snapshot:{...book(3).snapshot,deliveryContract:deliveryVersion}});
+  Object.assign(requests[0],{state:'PAID',accessMethod:'TOSS_IAP',paymentClaimOrderId:'toss-order'});
+  await failCurrent(3);await repo.escalateStopped({},requests[0]);
+  await failCurrent(2);await repo.escalateStopped({},requests[0]);
+  expect(requests[0]).toMatchObject({errorCode:'GENERATION_REVIEW_REQUIRED',chapters:[]});
+  expect(repo.userCanRetryHold(requests[0])).toBe(true);
+  const before=repo.allowedChapterAttempts(requests[0],0);
+  await repo.resumeHeldByUser({},owner,'id');
+  expect(repo.allowedChapterAttempts(requests[0],0)).toBeGreaterThan(before);
+  requests[0].nextAttemptAt=null;
+  expect((await repo.claimChapter({},owner,'id','queue')).token).toBeTruthy();
+});
+
 test('buyer retries and fix epochs do not mint a new generation budget',async()=>{
   await repo.createRequest({},owner,'id',book(2));await repo.attachPayment({},owner,'id',1000);
   await failCurrent(3);await repo.escalateStopped({},requests[0]);
