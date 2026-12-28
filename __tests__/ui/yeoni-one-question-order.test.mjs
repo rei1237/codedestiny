@@ -37,7 +37,7 @@ async function load(open){
  const bundle=await build({stdin:{contents:[
   "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
   "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
-  "export {ONE_QUESTION_PLANS,ONE_QUESTION_PLAN_IDS,ONE_QUESTION_VERSION} from './worker/yeongnyangi/fortune/ask/one-question';",
+  "export {ONE_QUESTION_FOLLOWUP_TARGET,ONE_QUESTION_PLANS,ONE_QUESTION_PLAN_IDS,ONE_QUESTION_VERSION} from './worker/yeongnyangi/fortune/ask/one-question';",
   "export {conversationView,reserveConversation,finishConversation} from './worker/yeongnyangi/fortune/ask/conversation';",
   "export {yeoniQuestionProducts,oneQuestionProducts,resolveStoredProduct,getOrderProduct} from './worker/yeongnyangi/payments/catalog';",
   "export {getPaidFeaturePaymentPolicy} from './worker/lib/paid-feature-registry';",
@@ -105,7 +105,7 @@ test('판매가 닫혀 있으면 새 주문을 만들지 않고 저장된 상품
 
 test('여섯 운세의 세 등급은 정해진 가격·장 수·이어 묻기로 연이 상담이 된다',async t=>{
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
- const m=await loadOnce(true),expected={core:[3000,3,0],flow:[5000,5,1],deep:[10000,7,2]};
+ const m=await loadOnce(true),expected={core:[3000,3,0],flow:[5000,4,1],deep:[10000,5,2]};
  assert.equal(m.yeoniQuestionProducts().length,18);
  for(const domain of DOMAINS)for(const [plan,[price,chapters,followups]] of Object.entries(expected)){
   const row=await prepare(m,domain,plan),label=`${domain} ${plan}`;
@@ -117,6 +117,7 @@ test('여섯 운세의 세 등급은 정해진 가격·장 수·이어 묻기로
   assert.equal(row.snapshot.manifest.some(chapter=>String(chapter.id).startsWith('life-')),false,label);
   assert.equal(row.snapshot.questionContract.followups,followups,label);
   assert.deepEqual(row.snapshot.questionContract.oneQuestion,{version:m.ONE_QUESTION_VERSION,plan,chapters});
+  assert.deepEqual(row.snapshot.questionContract.readingBudget,followups?{followup:[...m.ONE_QUESTION_FOLLOWUP_TARGET]}:undefined,label);
   let conversation;
   for(let i=0;i<followups;i++)conversation=m.finishConversation(m.reserveConversation(conversation,followups,'id-'+i,'이어 묻기 '+i,100,'token'),'token',{kind:'answer',text:'답변'},followups);
   const view=m.conversationView({...row,state:'COMPLETED',accessMethod:'PER_USE',perUseSource:'payment',perUseEvidenceId:'paid',generationCheckpoint:{conversation}});
