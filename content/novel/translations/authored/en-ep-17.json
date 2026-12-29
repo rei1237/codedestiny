@@ -82,9 +82,9 @@
     },
     {
       "id": "ep-17:13",
-      "source": "아저씨 여기 와 봤어요?",
-      "sourceHash": "8b729f347f6027cda7a22591cd2860243d6ffe6bcaced9d8a300308357f5d1fe",
-      "t": "Mister, you've been here before?"
+      "source": "아저… 윤달, 여기 와 봤어요?",
+      "sourceHash": "36268b7a5098187211fb916e84444ead1a20f7bfeea9c825a3a2f0bb6eadc3e9",
+      "t": "Mis— Yundal, have you been here before?"
     },
     {
       "id": "ep-17:14",
@@ -244,9 +244,9 @@
     },
     {
       "id": "ep-17:39",
-      "source": "아저씨 책도 여기 있어요?",
-      "sourceHash": "41f200ff8040641d7468be0f5633d5cefdc71080b29d5da17d0915b831d08aac",
-      "t": "Is your book here, too, mister?"
+      "source": "윤달 책도 여기 있어요?",
+      "sourceHash": "20455a75e5fe00728a51c56373ca40f28c77ea385482e3611da9b541cfcbfbf3",
+      "t": "Is your book here too, Yundal?"
     },
     {
       "id": "ep-17:40",

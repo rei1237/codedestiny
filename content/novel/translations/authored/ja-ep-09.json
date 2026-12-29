@@ -290,58 +290,58 @@
     },
     {
       "id": "ep-09:36",
-      "source": "이의 있습니다. 감탄한 소리까지 노래로 칠 수는 없죠.",
-      "sourceHash": "393a0617b11d2204484b5f71b5c070031bb9fd7dde1a91edb870aee2af446852",
+      "source": "기록엔 ‘꾸우울’이라고만 적혀 있군요. 어떻게 울었는지 한 번 들려주시겠습니까?",
+      "sourceHash": "103454d986acc2cc0d813165352c63a20f043b29b1aef98b011ac47faff28060",
       "translations": {
-        "ja": "異議あり。感嘆の声まで歌に数えることはできません。"
+        "ja": "記録には「ブウー」としか。どんな鳴き方か、ここで実演していただけますか。"
       }
     },
     {
       "id": "ep-09:37",
-      "source": "피고가 낸 ‘꾸우울’은 솔로 시작해 미로 끝났다.",
-      "sourceHash": "076c166c5ae7ddff78c36bddcfea98dfb6b219db45fc9ee051df9e5c50343304",
+      "source": "꾸우울. 솔에서 미로, 이렇게.",
+      "sourceHash": "9827eadbabf491206d637c904c4b5ec7dc482f37c8abf545a7af5e7afbd2836e",
       "translations": {
-        "ja": "被告のブウーには音程があった。ソからミに下がる音程である。"
+        "ja": "ブウー。ソからミへ、こうだ。"
       }
     },
     {
       "id": "ep-09:38",
-      "source": "내 비명에 계이름까지 붙였어?",
-      "sourceHash": "56d2f1169e8c600ea3e5f9a452070683c15608cea06bd9b7e43c135284580f9a",
+      "source": "……판사님 방금 노래하셨죠?",
+      "sourceHash": "b91b8b9cc0e26e24f46f159488253f85d9f2bf9f73e0a7301b619e6d238d6926",
       "translations": {
-        "ja": "私の悲鳴に、階名までつけたの？"
+        "ja": "……裁判長、今、歌いましたよね？"
       }
     },
     {
       "id": "ep-09:39",
-      "source": "…듣고 보니 솔에서 미가 맞다.",
-      "sourceHash": "5c8c0a6d118d3a58049861a73a8491742fff906b9f341e468b1646185123d76d",
+      "source": "솔에서 미. 증인은 방청석에 있는 전원입니다.",
+      "sourceHash": "053d253ce5356aea00b0f05d1a1644587a6df63da46aa176f7e2b7c3556533bd",
       "translations": {
-        "ja": "……言われてみれば、ソからミだったな。"
+        "ja": "ソからミ。傍聴人全員を証人として申請します。"
       }
     },
     {
       "id": "ep-09:40",
-      "source": "영냥아! 너 누구 편이야!",
-      "sourceHash": "2e172a37869a90cbc75697bf36c85bdc1b9cf6eea1a7612ecf22a8b5628b5a33",
+      "source": "잠깐만요, 제가 좀 비킬게요. 그물 들어오실 때 부리 안 걸리게 조심하세요.",
+      "sourceHash": "091fcf6e116f62d580121ce274d884f36349a65700e34e1d86ab9cd93412be95",
       "translations": {
-        "ja": "Yeongnyangi！ どっちの味方なの！"
+        "ja": "ちょっと待って、私、詰めますね。網に入るとき、くちばし引っかけないでくださいね。"
       }
     },
     {
       "id": "ep-09:41",
-      "source": "재판장. 증거물의 보관 상태를 문제 삼겠다. 꼬치가 식었다.",
-      "sourceHash": "f04e6b8dbd9b3485ba63d4dfc2d57073a0ee066f81cd8d05657d58203a4d5a8d",
+      "source": "재판장께서 자리를 옮기시는 동안 두 번째 이의를 제기하죠. 증거물인 꼬치가 다 식었습니다.",
+      "sourceHash": "61f8da9514d76d1c6099516ba0de84f015fbf5192674e1fcdc619669e4f6e1aa",
       "translations": {
-        "ja": "裁判長。証拠物件の保管状態を問題とします。串が冷めている。"
+        "ja": "裁判長がお席を移られる間に、もう一点。証拠品の串がすっかり冷めています。"
       }
     },
     {
       "id": "ep-09:42",
-      "source": "그게 무슨 문제인가.",
-      "sourceHash": "9e02532eeb72ce429d2e6bd0f8f194907a1a7cdf8b1adc89f19aabe2fae5fff3",
+      "source": "……그게. 꼬치가 식은 게 무슨 문제인가.",
+      "sourceHash": "cb3f9fbb35da2ef1bb493e564cee1499871c44d752a96b49f1de8b7fc80e2271",
       "translations": {
-        "ja": "それのどこが問題なのか。"
+        "ja": "……それは。串が冷めて何が問題なのか。"
       }
     },
     {

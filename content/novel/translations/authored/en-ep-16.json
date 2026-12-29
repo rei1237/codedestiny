@@ -130,9 +130,9 @@
     },
     {
       "id": "ep-16:21",
-      "source": "잘게 떨리던 저울 바늘이 크게 한 번 휘청했다. 저게 어디까지 가려는 거지? 한 바퀴를 꼬박 돈 바늘이 72에 섰다.",
-      "sourceHash": "c7985a773154826d7e5f1a1112475a746019ef101fa136ba347465cd82620d15",
-      "t": "The scale's needle trembled. A little at first, then wildly. It made a full circle and stopped at seventy-two."
+      "source": "저울 위에서 12분이 한 겹씩 벗겨졌다. 연이가 전날 아침에 반죽을 접던 그 모양이었다. 마지막 한 겹이 채 풀리기 전에 바늘이 72를 찍었다.",
+      "sourceHash": "463fbb6cf4e9b6f8767a84ba8f77530b4173f182a97f140120014b69d8195dff",
+      "t": "The twelve minutes unfolded on the scale, layer by layer, just like the dough Yeoni had folded the previous morning. The needle hit 72 before the last fold came undone."
     },
     {
       "id": "ep-16:22",
@@ -142,9 +142,9 @@
     },
     {
       "id": "ep-16:23",
-      "source": "나왔다! 내 12분이 72시간이랑 같은 무게였어!",
-      "sourceHash": "584de0493754223f8ef4aefc8a6e0ba1277aa49881a01016af4fd61f70abe20d",
-      "t": "I'm out! My twelve minutes weighed the same as seventy-two hours!"
+      "source": "나왔어! 영냥아, 봤어? 나 반죽 접은 게 저 안에 다 들어 있었어!",
+      "sourceHash": "f895fc8c1cfa8273fe3672bc31d85919adc4838645092b6ddcfa35de01a0025a",
+      "t": "I’m out! Yeongnyangi, did you see? Every fold I put in that dough was in there!"
     },
     {
       "id": "ep-16:24",
@@ -154,9 +154,9 @@
     },
     {
       "id": "ep-16:25",
-      "source": "돼지 반죽 노동이 금고를 깼어. 이 섬 별 셋으로 올려 줄게.",
-      "sourceHash": "c6bfc0ec123d9f102fd8c8f5fc1e98c51cd56d6dd4e0d9a92b11b1c2995f2475",
-      "t": "A pig kneading dough broke the vault. I'll bump this island up to three stars."
+      "source": "이 섬, 별 셋. 빵집 취직하길 잘했지? 우리 가게 손님 면접은 떨어졌을걸. 돼지 너 벌써 꼬리 흔들잖아.",
+      "sourceHash": "c2c8347c9b1d49ff1a38e1fa22851eee9d58fa199a41887604c07d05cf4bf0ce",
+      "t": "Three stars for this island. Good thing you got that bakery job. You’d never have made it as my customer, pig. Look at that tail go."
     },
     {
       "id": "ep-16:26",
@@ -166,15 +166,15 @@
     },
     {
       "id": "ep-16:27",
-      "source": "어? 1분 남았네. 11분만 들었나 봐.",
-      "sourceHash": "57e4c5aa5c44988bcc6ef8137c00e151a090b4f78bc8df18a056b9c63360c40b",
-      "t": "Huh? One minute left. Guess it only cost eleven."
+      "source": "어? 마지막 한 겹이 도로 붙었어. 11분만 썼나 봐.",
+      "sourceHash": "769ec7df80ad58932aecf2b95770c71f6cb1786e0029165c12995438c5ac32a6",
+      "t": "Huh? The last fold’s back on my hoof. I guess it only took eleven minutes."
     },
     {
       "id": "ep-16:28",
-      "source": "이런 법이 어딨어요! 무게라니, 그건 반칙이에요!",
-      "sourceHash": "35be62e768d160a6e771c219c21c0fa38e8c4353e116417464b67c26ad5b73f8",
-      "t": "What kind of rule is that?! Weight? That's cheating!"
+      "source": "잠깐만요, 고객님! 금고를 부수고 거스름돈까지 받아 가시면 어떡해요!",
+      "sourceHash": "2e9a9daa7b2a94f260ce3228c39687e588f85b986e983dc9164e4c58037452b3",
+      "t": "Hold it, ma’am! You can’t smash up our vault and take the change!"
     },
     {
       "id": "ep-16:29",
@@ -274,9 +274,9 @@
     },
     {
       "id": "ep-16:45",
-      "source": "금고 전체가 흔들렸다. 위층에서 무언가 무너지는 소리가 났다. 기계가 멈추고, 일꾼들의 비명이 회랑을 타고 내려왔다.",
-      "sourceHash": "45e2032ae828478097728e54d524d99b9b2f6d3bd16467647faf6ce19b4a4d77",
-      "t": "The whole vault shook. Something collapsed upstairs. The machines stopped, and the workers' screams traveled down the corridors."
+      "source": "머리 위에서 우지끈, 기계 소리가 뚝 끊기고 비명이 터졌다. 모카가 모래시계를 끌어안고 승강기 줄에 매달렸다. “나 먼저 루나 데리러 간다!”",
+      "sourceHash": "7ace93a2a71188d68bd32b3aa4f0d864c1a3f752e572123df789f7ea72ff8574",
+      "t": "A crack overhead. The machinery cut out, and screams took its place. Moka hugged the hourglass close and grabbed the lift rope. “I’ll go on ahead and get Luna!”"
     },
     {
       "id": "ep-16:46",
@@ -376,21 +376,21 @@
     },
     {
       "id": "ep-16:62",
-      "source": "됐다. 이제 집에 가. 꼬치는 들고 가고.",
-      "sourceHash": "b8d91f70667c9d8953e8214af8f5d6ad46a42b8b69db0c3228138d4db36ba74a",
-      "t": "There. Go home now. Take your skewer with you."
+      "source": "자, 이제 엄마한테 가. 꼬치는 양손에 하나씩. 뛰다가 찔리지 말고.",
+      "sourceHash": "5d573e9f144bd5b2ce26bffdf4281127020a0fdede6df6087455d32d87067cf7",
+      "t": "There. Go on home to your mom. One skewer in each hand. And watch those sharp ends!"
     },
     {
       "id": "ep-16:63",
-      "source": "아이의 흐린 얼굴이 처음으로 또렷해졌다. 아이는 꼬치를 꼭 쥐고, 쪽문 바깥의 빛을 향해 뛰어갔다.",
-      "sourceHash": "1abf3cb3030df407fe0e90cd59be56cb035fc001e7f8b34e13a882347552ad15",
-      "t": "For the first time, the child's blurred face became clear. Clutching the skewer, the child ran toward the light beyond the narrow door."
+      "source": "아이는 쪽문까지 달려갔다가 도로 뛰어왔다. “근데 저, 꼬치 값은요?” 모카가 귀를 내밀었다. 아이가 거기다 대고 조그맣게 두 번 말했다. “맛있어요. 맛있어요.”",
+      "sourceHash": "1685a2c7e6fec90f7b3aa24589b86d1285967d44f90a2be7cb26cdfcdf17f20b",
+      "t": "The child ran to the hatch, then came pelting back. “But I haven’t paid for these!” Moka leaned in. Twice, very softly, the child whispered into Moka’s ear. “Delicious. Delicious.”"
     },
     {
       "id": "ep-16:64",
-      "source": "돼지 너 방금 액자 깼다. 마음속 액자.",
-      "sourceHash": "03924568a833bd11112d5e87566def09ff30f2a82bde3a45f89b5fa1803658cd",
-      "t": "Pig, you just broke your frame. The one inside your heart."
+      "source": "…두 꼬치라고 두 번을 해 주네. 야, 돼지. 너 방금 액자 깼다. 마음속 액자.",
+      "sourceHash": "bae34ffbf88e5cc3140f58fc99eb60464ba4b5361817df89368f9d24767ff035",
+      "t": "…Twice, ’cause there were two. Hey, pig. You just smashed that picture frame in your heart."
     },
     {
       "id": "ep-16:65",
@@ -484,9 +484,9 @@
     },
     {
       "id": "ep-16:80",
-      "source": "새벽. 섬의 해가 시계탑 바늘 끝에 걸렸다. 빵집 다락에서 모카가 품 안의 모래시계를 조심스럽게 꺼냈다.",
-      "sourceHash": "81fd96fdf1a049b0b5ed1585b78b617ba6890cbb717c64dbf698dfc4d9a7afb3",
-      "t": "Dawn. The island's sun caught on the tip of a clock tower hand. In the bakery attic, Moka carefully took the hourglass from his chest."
+      "source": "아직 해가 뜨려면 멀었다. 빵집 다락에 도착한 모카가 품에서 모래시계를 꺼냈다. 어찌나 세게 쥐었는지 손바닥에 동그랗게 자국이 남았다.",
+      "sourceHash": "3962aec3074c05c654888bb468437a6e755786f196972524ba9e05f4782b6df5",
+      "t": "Sunrise was still a long way off. Back in the bakery attic, Moka hunched over and eased out the hourglass. Its rim had left a deep imprint in one paw."
     },
     {
       "id": "ep-16:81",
@@ -514,9 +514,9 @@
     },
     {
       "id": "ep-16:85",
-      "source": "그거 좋은데. 이야기는 굽기 전에 반죽 맛이 나거든.",
-      "sourceHash": "b416a7832a4ffca8356a404913f5fd89485e3b2f180994c3c1813cd9a47bff56",
-      "t": "I like that. Stories taste like dough before it's baked."
+      "source": "그럼 나 방금 꼬치 두 개 값 받은 얘기 할래요. 잠깐, 그 꼬마 귀 한쪽만 접혔던가? 종이 좀 줘 봐요.",
+      "sourceHash": "ff082cef8689a73f4f4faa422b4ee418ea713c97267b7d996e1878519317d7f2",
+      "t": "Then I’ll tell you how I just got paid for two skewers. Hang on. Was it one floppy ear or two? Can I borrow some paper?"
     },
     {
       "id": "ep-16:86",
@@ -556,9 +556,9 @@
     },
     {
       "id": "ep-16:92",
-      "source": "그 말이 전부라고 믿지는 마라. 길을 고를 때 참고만 해라.",
-      "sourceHash": "78d923d9c55d0445e922533be49c3b72f7e1743cfcf78de333a73f2208faa9a3",
-      "t": "Don't believe that's the whole story. Just use it as a guide when choosing your path."
+      "source": "길잡이 한 명 구하는 데 궁합까지 봐야 하나. 길은 아나?",
+      "sourceHash": "665ff16a3cec5190adaa99514512dcf42deb89c87a40305255e9551fd738dbc6",
+      "t": "Do we need a compatibility reading to hire a guide? Do you know the way?"
     },
     {
       "id": "ep-16:93",

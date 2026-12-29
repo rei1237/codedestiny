@@ -2,7 +2,7 @@
 // - The account's edition decides the calculation and the natal-mansion rule together, exactly as worker/routes/sukuyo.js does.
 // - Edition 4 is the web edition-4 computation, byte for byte (canonical 三九 relation, judgeDayFortune scores, no hash values).
 // - Editions 1–3 are the original reading; edition 3 is byte-identical to what Toss served before this change.
-// User decision 2026-12-19 "토스는 일단 빼고 진행해": TOSS_SUKUYO_YEARLY_EDITION4 stays false until the Toss app with the null-score screen ships;
+// User decision 2026-12-19 "토스는 일단 빼고 진행해": TOSS_SUKUYO_YEARLY_EDITION4 stayed false until the Toss app with the null-score screen shipped (20261228-25, 2026-12-29); it is now true;
 // off, the route serves exactly the pre-edition-4 Toss reading. The edition tests below turn the switch on.
 // The ephemeris is the real engine, the dates are fixed, and nothing here depends on TZ or the clock.
 // The Toss route passes its public request URL, so the checked-in ephemeris files are served from a loopback origin (no network).
@@ -64,14 +64,14 @@ test('editions 1–3 are the original reading; edition 3 is exactly what Toss se
  }
 });
 
-test('switch off (the default until the app release) serves the pre-edition-4 Toss reading and never looks up the edition',async()=>{
- assert.equal(TOSS_SUKUYO_YEARLY_EDITION4,false);
+test('switch off (the rollback position; the default is on since the app release) serves the pre-edition-4 Toss reading and never looks up the edition',async()=>{
+ assert.equal(TOSS_SUKUYO_YEARLY_EDITION4,true);
  for(const person of PEOPLE){
   const profile=profileOf(person);
   // The Toss call before fc0daa10e4: no edition, the rollout switch's natal-mansion rule, the raw result.
   const before=JSON.stringify(await web(profile,{mansionRule:selectNatalMansionRule(ENV,SUKUYO_YEARLY_FEATURE)}));
   for(const pin of [{edition:4,mansionRule:NATAL_MANSION_META},{edition:1,mansionRule:null}]){
-   const {result}=await tossSukuyoYearly(ENV,{ownerId:'owner-A'},{profileId:profile.profileId,year:2027},{findProfile:async()=>profile,free:()=>true,edition:async()=>{throw new Error('edition lookup while off');}});
+   const {result}=await tossSukuyoYearly(ENV,{ownerId:'owner-A'},{profileId:profile.profileId,year:2027},{findProfile:async()=>profile,free:()=>true,edition4:false,edition:async()=>{throw new Error('edition lookup while off');}});
    assert.equal(JSON.stringify(result),before);
    assert.equal(JSON.stringify((await toss(profile,pin,{edition4:false})).result),before);
   }

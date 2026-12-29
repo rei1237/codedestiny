@@ -257,6 +257,11 @@ export default function serviceCompat(){
      // The Moonlit Lotus adapter resolves each original to its web or private art URL.
      if(ref.startsWith('/assets/moonlit-lotus/'))continue;
      if(recipeReader&&ref.startsWith('/images/five-elements/'))continue;
+    // ChemiCoreCard builds idol and emblem URLs from STAGE_BASE. Some builds
+    // retain its parent constant too, which would pull in the web share kit.
+    if(ref==='/images/destiny-bias'||ref==='/images/destiny-bias/'){
+     references.add('/images/destiny-bias/stage/');continue;
+    }
      const methodWidth=privateArt&&privateNeoMethodArtWidth(ref);
      if(methodWidth){privateMethodWidths.add(methodWidth);continue;}
      if(isTea640Reference(ref)){tea640=true;continue;}

@@ -200,9 +200,9 @@
     },
     {
       "id": "ep-01:33",
-      "source": "커다란 남색 모자 아래로 하얀 귀 두 개가 삐져나와 있었다. 별 하나가 어지간히 억울한지 왼쪽 귀만 바짝 섰다. 훗날 연이가 영냥이라고 부르게 될 고양이와의 첫 만남이었다.",
-      "sourceHash": "1f2fc6c81d0d34d8f546bd21119624f237eb73f83e84ae52a24668c078b5e077",
-      "t": "Two white ears stuck out under a huge navy hat. The left one pricked up, indignant at the single star. That was how Yeoni met the cat she would call Yeongnyangi."
+      "source": "커다란 남색 모자 아래로 하얀 귀 두 개가 삐져나와 있었다. 연이가 별 하나라고 할 때부터 왼쪽 귀만 바짝 서 있었다.",
+      "sourceHash": "76b89da9e34b55037ee7006ec8e085ec7db3c91898281e91bfbab18fd17c478e",
+      "t": "Two white ears poked out under a huge navy hat. The left one had been standing straight up ever since she said “one star.”"
     },
     {
       "id": "ep-01:34",
@@ -854,21 +854,21 @@
     },
     {
       "id": "ep-01:142",
-      "source": "잠깐. 나 약관 동의한 적 없는데.",
-      "sourceHash": "a5a40d64b1d0998aa0c87ebeeb83c31b068cb828b04ba4270c82aea2a5a6627c",
-      "t": "Wait. I never agreed to any terms."
+      "source": "나 태어나자마자 약관 동의했다며. 뭘로 했는데?",
+      "sourceHash": "33237a3c9e16af4e45812e8ded24a18293ecb332db1d5f119137c8b5149db1fd",
+      "t": "It says I agreed to the terms at birth. How, exactly?"
     },
     {
       "id": "ep-01:143",
-      "source": "동의 절차는 없다.",
-      "sourceHash": "4440edbe0f96da77ac7df20baa4a323023abef3259c0e8f28870beb2a02bf246",
-      "t": "There is no consent procedure."
+      "source": "발도장.",
+      "sourceHash": "9efe982744a103a82681afd0865176c19eea449f53f90e9403ed20ee82881795",
+      "t": "Footprint."
     },
     {
       "id": "ep-01:144",
-      "source": "중간에 환불은.",
-      "sourceHash": "3efd1f324317e39efebbfb7998fe0dad73eb6c3af3b1689ad855062c2b4611be",
-      "t": "Can I get a refund halfway through?"
+      "source": "……그걸 거기다 썼어? 철회는?",
+      "sourceHash": "d2c62766bcffc63840f39d41265d2e0e5876812f52c0020d1f76e8143c100db0",
+      "t": "…That’s what they used it for? Can I opt out?"
     },
     {
       "id": "ep-01:145",
@@ -896,15 +896,15 @@
     },
     {
       "id": "ep-01:149",
-      "source": "…나름 내가 있다.",
-      "sourceHash": "d2546f29d86b836646a7f11cb8b17dc0e3c4d2794565d5a42e1dd505d192e3e0",
-      "t": "…I am here, in my own way."
+      "source": "……말씀하십시오.",
+      "sourceHash": "c80a06810e12198ee016dbd79c974ad82e56c9b998176dc23c44b407b50227ee",
+      "t": "…How may I help you?"
     },
     {
       "id": "ep-01:150",
-      "source": "나 방금 제일 불안한 대답을 들은 것 같아.",
-      "sourceHash": "61d5703f27663aeacfcc9859dcff1bea3ce85cd03733f1acf449eef3de3bc80f",
-      "t": "...That makes me incredibly nervous."
+      "source": "어, 연결됐다. 방금까지 나랑 얘기하던 고양이 있죠?",
+      "sourceHash": "0bb18ba8b6169639b67687f628184bc42298d4d81d1d86e3ae23dae90d4d75c8",
+      "t": "Oh, I’m through. You know the cat I was just talking to?"
     },
     {
       "id": "ep-01:151",

@@ -10,15 +10,15 @@
   "beats": [
     {
       "id": "ep-29:1",
-      "source": "앱을 처음 봤던 날처럼 휴대폰 한가운데 버튼 하나가 떠 있었다. 그날은 비가 왔고 연이는 잔뜩 화가 나 있었고, 그러다 그만 손가락이 미끄러졌다.",
-      "sourceHash": "b24b74c7707c8b1a8738a98b8ec22cdd58f00e2b8f9822ab204787a46a3da2f2",
-      "t": "One button filled the phone screen. Like the day Yeoni first installed the app. That day, rain had fallen, Yeoni had been angry, and a finger had slipped."
+      "source": "화면 한가운데 버튼이 딱 하나였다. 지난번엔 그래도 두 개였는데. 왼쪽도 YES, 오른쪽도 YES.",
+      "sourceHash": "e673ad5040e03083bafbd634ed2c2c8f80732e2dcc7715328988208699a5a193",
+      "t": "One lone button sat in the middle of the screen. At least last time she’d had two. YES on the left, YES on the right."
     },
     {
       "id": "ep-29:2",
-      "source": "이번엔 미끄러지면 안 돼. 약관부터 읽자.",
-      "sourceHash": "f79cb1a30d733d253f41787e290d6ec18f70ae2b26723291960cd243d04e06f0",
-      "t": "No slipping this time. Read the terms first."
+      "source": "버튼은 줄었는데 선택지는 똑같네. 어디, 약관부터 좀 보자.",
+      "sourceHash": "c5a5e67d6b9ad5a7b0c0b82cd32f58ba655234c2c4358dd4f3b5018dcf1bea88",
+      "t": "Fewer buttons, same great selection. Let’s see those terms."
     },
     {
       "id": "ep-29:3",
@@ -52,9 +52,9 @@
     },
     {
       "id": "ep-29:8",
-      "source": "네오는 펼쳐 둔 가방 옆에 앉아 있었다. 밤새 모은 짐이 그의 무릎에 쌓여 있었다.",
-      "sourceHash": "58c04c8bb6d8b904e32f190bbf7ed433d56e86baec98788708a9dae7fbda4ab2",
-      "t": "Neo sat beside the open bag. Supplies gathered overnight piled on his knees."
+      "source": "그새 네오는 두 무릎 가득 짐을 쌓아 올렸다. 옆에 벌려 놓은 가방보다 한 뼘은 높았다.",
+      "sourceHash": "b0eb3c2a7361b7e903729609eb639c47331e207778101da85ea04e65b8ace69f",
+      "t": "In the meantime, Neo had piled their supplies on his lap. The stack stood a good handspan taller than the open bag beside him."
     },
     {
       "id": "ep-29:9",
@@ -70,15 +70,15 @@
     },
     {
       "id": "ep-29:11",
-      "source": "고객센터가 무임승차를 하네. 그래, 같이 가.",
-      "sourceHash": "00c998c55198671bf94c847e9622a2a3dbe692e9d57648c5eea2fd8d7aac4a28",
-      "t": "Customer Support's getting a free ride. Fine, come along."
+      "source": "반으로 접으면 무게도 반이 돼? …아, 됐어. 그 표정 짓지 마. 가져가자.",
+      "sourceHash": "2a16845a0a7c7755cb838dd77691e45ece920de565dec60997d41a358f5f9ca2",
+      "t": "Does folding it in half make it weigh half as much? …Oh, fine. Don’t give me that look. We’ll take it."
     },
     {
       "id": "ep-29:12",
-      "source": "테이프를 감은 우산에 메모장, 충전기까지 챙겨 넣고 맨 위에 편의점에서 사 온 단팥빵 두 개를 얹었다.",
-      "sourceHash": "c99d7f9f5f3bce32c50136da99b54abdf16878532eaaa19ba99634c6494ff306",
-      "t": "Yeoni packed things one by one. The taped umbrella. Notebook. Charger. Two red bean buns from the convenience store."
+      "source": "우산은 가방 옆에 매달고 메모장과 충전기를 챙겼다. 맨 위에 편의점에서 사 온 단팥빵 두 개를 나란히 얹었다.",
+      "sourceHash": "badff6a8c2ebbfca127be70002e5291a6b0ce3d9a15895f5b1d61dddc6f30e38",
+      "t": "She hung the umbrella from the side of the bag and packed her notebook and charger. On top, side by side, went two red bean buns from the convenience store."
     },
     {
       "id": "ep-29:13",
@@ -202,15 +202,15 @@
     },
     {
       "id": "ep-29:33",
-      "source": "(처음엔 억지로 끌려갔어. 우주한테 별점 하나 줬다고. 이번엔 아니야.)",
-      "sourceHash": "3fa8525ecc534ed881069771070106ba352f9e2cc69415ab19264aa6fffa566a",
-      "t": "(The first time, I was dragged away. For giving the universe one star. Not this time.)"
+      "source": "(그때 내가 누른 건 분명히 ‘나중에’였는데.)",
+      "sourceHash": "eddbf916cba42ce13f9e869e5678fd7ec2d166f1ae58d48fe4cfc1104280365d",
+      "t": "(I know I tapped “Later” that day.)"
     },
     {
       "id": "ep-29:34",
-      "source": "연이는 별 카드를 집어 들었다. 손톱으로 모서리를 들어 보았다. 꿈쩍도 하지 않았다.",
-      "sourceHash": "274d7aa5dd00d74ad9f601ac28162abcf6f0dd345e6f3c3a1ced9a32736fcd05",
-      "t": "Yeoni picked up the star card and tried lifting its corner with a nail. It did not budge."
+      "source": "별 카드를 집어 손안에서 휙 돌렸다. 손등이 위로 가도록 손목까지 꺾어 봤는데, 손바닥을 펴면 또 카드 뒷면이었다.",
+      "sourceHash": "90f24fe0c2df1d8268f10ea3755ad268812b8f6f111bdb3c3c693c73a87203b7",
+      "t": "She picked up the Star card and gave it a quick flip. She even turned her whole hand palm down. When she opened it, there was the back of the card again."
     },
     {
       "id": "ep-29:35",
@@ -220,9 +220,9 @@
     },
     {
       "id": "ep-29:36",
-      "source": "카드를 메모장 사이에 끼웠다. 그리고 메모장 첫 장에 큰 글씨로 적었다.",
-      "sourceHash": "5230fd8e19938384aaaf046c51f31b0f5fd059ff32a827f6f99df64667fea32f",
-      "t": "They slipped it between notebook pages, then wrote in large letters on the first page."
+      "source": "카드를 메모장에 끼우다 비워 둔 첫 장을 펼쳤다. 혹시 전부 잊어도 이건 제일 먼저 보라고, 글씨를 꾹꾹 눌러 썼다.",
+      "sourceHash": "dfa120bde55bc536bc120697a54ee937ed853452069474d725e3561d28125f0f",
+      "t": "As she slipped the card into her notebook, she opened it to the page she’d saved at the front. If she forgot everything, this was what she wanted to see first. She pressed hard with the pen."
     },
     {
       "id": "ep-29:37",
@@ -328,21 +328,21 @@
     },
     {
       "id": "ep-29:54",
-      "source": "처음엔 저 버튼이 손가락을 끌어당겼다. 이번엔 아무리 기다려도 손끝 하나 까딱하질 않았다. 이대로 안 눌러도 그만이었다.",
-      "sourceHash": "392a0b377f05d2d3e19e3c96157b32e1606522706fee30be6fe22567c78cadf1",
-      "t": "On that first day, the button had pulled Yeoni's finger toward it. Today, it pulled nothing. It simply waited. Leaving the choice to Yeoni."
+      "source": "연이는 버튼 바로 위에 엄지를 세우고 다섯까지 세어 봤다. 방은 멀쩡했다. 여섯. 일곱. 여전히 제 방이었다.",
+      "sourceHash": "6b6aae3bc9cc04ba24b0842668a285e8c3b146c0d6d4c8ba2d3fa6a9cc4c31c7",
+      "t": "Yeoni held her thumb just above the button and counted to five. Her room was intact. Six. Seven. Still her room."
     },
     {
       "id": "ep-29:55",
-      "source": "(아무도 억지로 누르게 안 해. 그러니까 진짜 내 선택이야.)",
-      "sourceHash": "9835916d26d1d1a93884b8a61a8b2538fa714fca68f0c75da7067f8bdcef182a",
-      "t": "(Nobody's forcing me to press. So this really is my choice.)"
+      "source": "(‘나중에’ 없다더니. 오늘이네, 그 나중에.)",
+      "sourceHash": "6ebb7d0b6a3ca359680ae7afdee6c0c31e74b91b2372903713306e7aa994e95b",
+      "t": "(You said there was no “Later.” Well, here it is.)"
     },
     {
       "id": "ep-29:56",
-      "source": "서한비 씨. 우산 돌려받으러 갈게요.",
-      "sourceHash": "b87251027c624baeeb7adadac5cfe8abf6edd750fe5754e52f03327e0478a8aa",
-      "t": "Seo Hanbi. I'm coming to get my umbrella back."
+      "source": "서한비 씨. 우산은 잘 받았어요. 이제 그쪽 데리러 갈게요.",
+      "sourceHash": "b32a86d9d3e02e06000e358dfec0bf067a8404b8055c22a2d01d11beb8cfe5e5",
+      "t": "Seo Hanbi. I got the umbrella back. Now I’m coming for you."
     },
     {
       "id": "ep-29:57",

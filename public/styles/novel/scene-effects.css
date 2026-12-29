@@ -1,0 +1,89 @@
+.ambientLayer{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s var(--ease);mix-blend-mode:screen}
+.ambientLayer[data-ambient="moonlight"]{opacity:1;background:radial-gradient(ellipse at 72% 15%,rgba(206,222,255,.22),transparent 36%),radial-gradient(ellipse at 42% 60%,rgba(128,176,255,.13),transparent 52%);animation:ambientDrift 12s ease-in-out infinite alternate}
+@keyframes ambientDrift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,-.8%,0)}}
+/* 배경만 물들인다. 인물과 대사창은 기존 색을 유지한다. */
+.bgLayer[data-light="ash"] .bgImg,.bgLayer[data-light="ember"] .bgImg{filter:saturate(.09) brightness(.7)}
+.bgLayer[data-light="ember"] .bgTint::after,.bgLayer[data-light="sun"] .bgTint::after{
+  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 32% 22% at 73% 53%,#ffb94e91,#ff681e45 48%,transparent)}
+.bgLayer[data-light="eclipse"] .bgImg{filter:saturate(.38) brightness(.68)}
+.bgLayer[data-light="sun"] .bgTint::after{background:linear-gradient(#0b1025ba,transparent 20%),radial-gradient(ellipse 62% 42% at 50% 24%,#fff1ac73,#ffb95d30 48%,transparent)}
+.bgLayer[data-light="iron"] .bgImg{filter:saturate(.14) brightness(.48)}
+.bgLayer[data-light="silver"] .bgImg{filter:saturate(.5) brightness(.72)}
+
+/* 읽던 대사가 끝나고 나타나는 소품. 짧은 화면에서도 얼굴과 대사창은 비워 둔다. */
+.storyProp{position:absolute;left:50%;top:max(27%,108px);transform:translate(-50%,-50%);width:min(46vw,25vh,218px);pointer-events:none;filter:drop-shadow(0 7px 12px #0b0e2859)}
+.storyProp svg{width:100%;height:auto;display:block;overflow:visible}
+.storyProp .bubble{fill:#fff5df;stroke:#d59e6c;stroke-width:1.5}
+.storyProp .ink{fill:#57415b}
+.storyProp .score{fill:#593950;text-anchor:middle;font:bold 44px Georgia,serif;font-variant-numeric:tabular-nums}
+.storyProp[data-cue="48"] .score{fill:#9e3338}
+.storyProp .star{fill:#ffe6a0;filter:drop-shadow(0 0 5px #ffc56a)}
+@media(max-height:470px){.storyProp{width:17vh;top:29%}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.reduce-motion) .storyProp svg{animation:propAppear .32s ease-out both}
+  body:not(.reduce-motion) .storyProp .dot{animation:penWait 1.15s ease-in-out 3}
+  body:not(.reduce-motion) .storyProp .dot:nth-child(2){animation-delay:.15s}
+  body:not(.reduce-motion) .storyProp .dot:nth-child(3){animation-delay:.3s}
+  body:not(.reduce-motion) .storyProp[data-cue="48"] .score{animation:stampMark .36s ease-out both;transform-origin:90px 58px}
+  body:not(.reduce-motion) .storyProp[data-cue="song"] .low{animation:propAppear .35s .3s both}
+  body:not(.reduce-motion) .storyProp[data-cue="feather"] .plume{animation:driftHome 1.5s ease-in-out both;transform-origin:center}
+}
+@keyframes propAppear{from{opacity:0;transform:translateY(6px)}}
+@keyframes penWait{0%,45%,100%{transform:translateY(0)}20%{transform:translateY(-6px)}}
+@keyframes stampMark{0%{opacity:0;transform:scale(1.6) rotate(-8deg)}60%{transform:scale(.9)}}
+@keyframes driftHome{0%{transform:translate(14px,-24px) rotate(-26deg)}55%{transform:translate(-9px,-10px) rotate(12deg)}}
+
+/* 소리를 꺼도 박자와 쉼표가 보이도록 바닥에 빛의 파문을 남긴다. */
+.storyPulse{position:absolute;left:50%;top:min(76%,calc(100% - 202px));width:clamp(64px,22vw,180px);aspect-ratio:5;
+  color:#ffd58a;border:2px solid;border-radius:50%;box-shadow:0 0 12px currentColor,inset 0 0 9px currentColor;
+  opacity:0;animation:pulseOut .68s ease-out both}
+.storyPulse.ember{left:73%;top:53%;aspect-ratio:2;color:#ffb256;border:0;background:radial-gradient(ellipse,#ffdd94,transparent 70%);box-shadow:none;animation-duration:1.3s}
+.storyPulse.gavel{top:42%;aspect-ratio:13;color:#c4d4f3;animation-duration:.48s}
+.storyPulse.bell,.storyPulse.chime{top:26%;aspect-ratio:1;width:clamp(110px,35vmin,300px);animation-duration:1.45s}
+.storyPulse.bell{color:#b3c8e6}
+.storyPulse.clap{top:32%;aspect-ratio:2;animation-duration:1.05s}
+@keyframes pulseOut{
+  from{transform:translate(-50%,-50%) scale(.28);opacity:0}
+  16%{opacity:.82}
+  to{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+}
+body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opacity:.45}
+
+/* effect keyframes */
+@keyframes flash{0%{opacity:0}20%{opacity:.92}100%{opacity:0}}
+@keyframes ringOut{from{transform:translate(-50%,-50%) scale(.1);opacity:.9}to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+@keyframes handRise{0%{transform:translateY(30%) scaleY(.6);opacity:0}30%{opacity:.95}100%{transform:translateY(-4%) scaleY(1);opacity:.9}}
+@keyframes fingerTremble{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
+@keyframes shake6{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(4px,-2px)}}
+@keyframes dashDraw{to{stroke-dashoffset:0}}
+@keyframes inkOut{from{clip-path:circle(0% at 50% 60%)}to{clip-path:circle(150% at 50% 60%)}}
+@keyframes veilDown{from{transform:translateY(-100%);opacity:0}30%{opacity:.7}to{transform:translateY(0);opacity:0}}
+@keyframes heartEdge{0%,100%{box-shadow:inset 0 0 0 rgba(139,30,45,0)}50%{box-shadow:inset 0 0 120px 30px rgba(139,30,45,.5)}}
+@keyframes dust{from{transform:translateY(-10px);opacity:0}20%{opacity:.6}to{transform:translateY(60vh);opacity:0}}
+.shakeScreen{animation:shake6 .5s ease-in-out}
+/* 변신 8프레임 시퀀스(사람→꽃돼지) + 스케일 팝 */
+@keyframes morphFrames{0%{background-position:100% 100%}16%{background-position:66.66% 100%}33%{background-position:33.33% 100%}50%{background-position:0% 100%}66%{background-position:100% 0%}80%{background-position:66.66% 0%}90%{background-position:33.33% 0%}100%{background-position:0% 0%}}
+@keyframes morphPop{0%{transform:translate(-50%,-50%) scale(.62) rotate(-6deg);opacity:0}18%{opacity:1}58%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:0}}
+/* 빨려들어감 */
+@keyframes suckIn{0%{transform:translateX(-50%) translateY(4%) scale(1) rotate(0);opacity:1}68%{opacity:1}100%{transform:translate(-42%,-46vh) scale(.05) rotate(660deg);opacity:0}}
+@keyframes suckSpin{from{transform:translate(-50%,-50%) rotate(0) scale(1)}to{transform:translate(-50%,-50%) rotate(400deg) scale(.15)}}
+.char.sucking{animation:suckIn 1.2s cubic-bezier(.5,0,.9,.55) forwards;transform-origin:58% 44%;z-index:4}
+
+/* ===== 오행 호흡(五行息) — fx 키프레임 ===== */
+@keyframes vineGrow{from{transform:scaleY(0);opacity:0}30%{opacity:.95}to{transform:scaleY(1);opacity:0}}
+@keyframes leafUp{from{transform:translateY(20px) rotate(0);opacity:0}25%{opacity:.85}to{transform:translateY(-58vh) rotate(320deg);opacity:0}}
+/* 완결부 기술 전용 이펙트 — 금선 그물·뿌리 균열·개찬 금문자·붉은 실·자미 성반 */
+@keyframes lineWeave{0%{transform:scaleX(0);opacity:0}18%{opacity:.95}72%{transform:scaleX(1);opacity:.85}100%{transform:scaleX(1);opacity:0}}
+@keyframes knotGlint{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.15)}}
+@keyframes rootCrack{0%{transform:scaleY(0);opacity:0}25%{opacity:.95}80%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1);opacity:0}}
+@keyframes soilPulse{0%{opacity:0}30%{opacity:.75}100%{opacity:0}}
+@keyframes glyphUp{0%{opacity:0;transform:translateY(14px) rotate(0)}25%{opacity:.95}100%{opacity:0;transform:translateY(-46px) rotate(8deg)}}
+@keyframes penSweep{0%{transform:translateX(-115%)}100%{transform:translateX(115%)}}
+@keyframes threadDraw{0%{transform:scaleX(0);opacity:0}22%{opacity:.95}78%{transform:scaleX(1);opacity:.9}100%{transform:scaleX(1);opacity:0}}
+@keyframes threadHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:.95;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@keyframes starPop{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.2)}70%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
+@keyframes constLine{0%{transform:scaleX(0);opacity:0}40%{opacity:.8}100%{transform:scaleX(1);opacity:0}}
+@keyframes emberRise{from{transform:translateY(0) scale(1);opacity:0}20%{opacity:.9}to{transform:translateY(-52vh) scale(.3);opacity:0}}
+@keyframes flameUp{from{transform:translateY(40%);opacity:0}35%{opacity:.85}to{transform:translateY(-10%);opacity:0}}
+@keyframes floodUp{from{transform:translateY(100%);opacity:0}40%{transform:translateY(0);opacity:.92}70%{transform:translateY(0);opacity:.85}to{transform:translateY(100%);opacity:0}}
+@keyframes frostGlint{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
