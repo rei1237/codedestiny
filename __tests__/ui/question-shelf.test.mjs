@@ -129,6 +129,11 @@ test('카드를 누르면 상품과 화면 이름만 기록한다', async () => 
   assert.deepEqual(events, [['question_shelf_click', { service_id: 'love-now', surface: 'home' }]]);
 });
 
+test('번역 스크립트는 정적 셸인 꽃정원에만 붙는다(홈은 React 가 번역한다)', () => {
+  const src = (surface) => (renderQuestionShelf({ surface, text }).match(/<script src="\/js\/core\/question-shelf-locale\.js[^"]*" defer>/g) || []).length;
+  assert.equal(src('garden'), 1);
+  assert.equal(src('home'), 0);
+});
 test('카드 하나는 링크 하나이고 그림 크기와 상품 화면 주소가 있다', () => {
   const root = new JSDOM(renderQuestionShelf({ surface: 'garden', text })).window.document;
   const questions = [...root.querySelector('template').content.children];

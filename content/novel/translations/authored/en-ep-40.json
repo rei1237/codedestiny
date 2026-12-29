@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-40:1",
-      "source": "물방울은 하나로 끝나지 않았다. 둘, 셋, 열. 일식의 하늘 아래로 비가 내리기 시작했다.",
-      "sourceHash": "cafde88b3d595fba0e65cd015fff8b3e01a2e3d0f5dec8d2f70ae2d1703e9cc7",
+      "source": "한비의 손바닥에 두 방울, 세 방울 떨어지던 물이 금세 셀 수 없이 많아졌다. 일식 아래 비가 내렸다.",
+      "sourceHash": "448d81101e749f5dab2cb2079baa950af97d9cf5b0568d8fd1ee1fc3a63d4725",
       "t": "The drop wasn't alone. Two, three, ten. Rain began falling beneath the eclipsed sky."
     },
     {
@@ -28,20 +28,20 @@
     },
     {
       "id": "ep-40:4",
-      "source": "서한비가 손을 내려다보았다. 빗방울이 손바닥에서 떨어지는 게 아니었다. 손바닥에서 솟아 하늘로 올라갔다가, 다시 내려오고 있었다.",
-      "sourceHash": "1e326c816812562c8b21cc3df08fb0b9c26b8bf48b06a6cd8d0da2081a6d9eed",
+      "source": "한비가 손바닥을 들여다봤다. 물방울이 거기서 솟아오르고 있었다. 하늘까지 올라간 물이 비가 되어 제 손으로 돌아왔다.",
+      "sourceHash": "2bfd4a29e1c5d384f0c115522b3e494332aea94b56442a513be7ea8c7a994f09",
       "t": "Seo Hanbi looked down. The droplets weren't falling from her palm. They rose from it into the sky, then fell again."
     },
     {
       "id": "ep-40:5",
-      "source": "그거, 흑월이 준 물이 아니에요. 원래 숙녀분 물이에요. 사주로 치면 癸. 빗물.",
-      "sourceHash": "2042fc61185d5616c78eb54fccac7bf9ede1cb3bd0735dab58739cbb0701cafe",
+      "source": "흑월한테 받으신 물이었으면 이렇게 안 오죠. 이건 원래 한비 씨 거예요. 사주에 있는 癸, 빗물이요.",
+      "sourceHash": "2b03f4bc4390a2d89f97b28864f297d2112d2e721b4216e063787d2ab5c14f90",
       "t": "That water isn't Black Moon's gift. It's yours by nature. In Four Pillars terms, Gye Water. Rainwater."
     },
     {
       "id": "ep-40:6",
-      "source": "제 물은 늘 사람을 빠뜨렸어요. 서고에서도, 그 애를.",
-      "sourceHash": "4645acca839b31762200cc5ede06230d7a93ceaa27b9a8389e847b42226d255b",
+      "source": "그런데 제 물에 사람들은 늘 빠졌어요. 서고에선 그 애까지요.",
+      "sourceHash": "68fde712210f6505c863c7637db10546eb3211e12c449a7df81516d7ea85c4ba",
       "t": "My water always drowned people. In the library, it drowned her too."
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "id": "ep-40:12",
-      "source": "연이의 메모장 위로 검은 연기가 내려앉았다. 연기가 빗물에 젖어 다시 글자가 되었다. 장보기. 과제 제출. 바다 가기. 조금 번졌지만 읽을 수 있었다.",
-      "sourceHash": "5a178d2d8f50bc402b769e5d50e8f50c7028cc88ad44867d479585d7d455f6a7",
+      "source": "연이의 메모장 위에 내려앉은 검은 연기가 빗물에 번져 글자로 돌아왔다. 장보기, 과제 제출, 바다 가기. 마지막 줄도 충분히 읽을 수 있었다.",
+      "sourceHash": "41bac386a0ca4089c3ad1334cf33c61201cca40aaf22c84649435fcee199f9e0",
       "t": "Black smoke settled on Yeoni's notebook. Soaked by rain, it became words again: Grocery shopping. Submit assignment. Go to the sea. A little blurred, but readable."
     },
     {
@@ -94,20 +94,20 @@
     },
     {
       "id": "ep-40:15",
-      "source": "그러니까 살려야지. 날짜 없는 약속이 제일 맛있다며. 그럼 날짜 박아서 맛없게 만들 거야.",
-      "sourceHash": "03c1d9d494eeb9747be52aa6e32fe88e7d5a7965062f3f354d459b5ecb878c60",
+      "source": "그러니까 살려야지. 날짜 안 잡은 약속이 제일 맛있다잖아. 딱 정해서 맛없게 만들어 줄 거야.",
+      "sourceHash": "dbc6072c183c72155b3fd33a9a00bcc8b284943d75eb55e255c1adb729616019",
       "t": "Exactly why it has to survive. Promises without dates taste best, right? Then I'll set a date and make it taste awful."
     },
     {
       "id": "ep-40:16",
-      "source": "라후가 몸 없는 머리를 흔들었다. 빗줄기가 굵어졌다. 머리가 뒤로 밀려났다. 하늘의 검은 원이 조금씩 작아졌다.",
-      "sourceHash": "7392c591e1c908ab59581951af6b36e3989f8cf9a4d65ba9f9621518d06ccf85",
+      "source": "빗줄기가 굵어질수록 몸통 없는 라후의 머리가 뒤로 밀려났다. 그만큼 하늘을 덮은 검은 원도 작아졌다.",
+      "sourceHash": "767c7b8b5d91203f38c81ebf5c925131d8708a4ed436fb64c06b0bc948a523be",
       "t": "Rahu shook its bodiless head. The rain thickened, pushing it backward. The black circle in the sky shrank little by little."
     },
     {
       "id": "ep-40:17",
-      "source": "그러나 비는 금세 가늘어졌다. 서한비의 손바닥에서 솟는 물줄기가 실처럼 얇아졌다. 라후가 다시 입을 벌렸다.",
-      "sourceHash": "183a64a11a41bde1ff0d5b2275ca69fba99567a948f2cb7ce0b627ca5b4fe53b",
+      "source": "그러다 한비의 손에서 솟던 물이 실 한 가닥만큼 가늘어졌다. 비가 약해진 틈에 라후가 다시 입을 벌렸다.",
+      "sourceHash": "8c90bb9e3f4af05800b9ed8730e53840c6dda8bed2c58db73753b72c20235dd8",
       "t": "But the rain soon weakened. The stream rising from Seo Hanbi's palm thinned to a thread. Rahu opened its mouth again."
     },
     {
@@ -130,8 +130,8 @@
     },
     {
       "id": "ep-40:21",
-      "source": "그릇이라며. 그럼 이렇게 쓸 거야. 받은 거 모았다가 다시 내보내는 데.",
-      "sourceHash": "8aca7a14d5b3399662e4066bf5a1ad5832eccdd38206e4cd1cff446fde4b1faf",
+      "source": "나더러 그릇이라며. 이왕 그릇인 거, 비나 좀 받아 두자. 쏟아 줄 데도 있겠다.",
+      "sourceHash": "f5294a7477359a5cfb03acda1b57aa7320567d22ab5563a677b24074b713ef54",
       "t": "You called me a vessel. Then this is how I'll use it. Gather what I receive, then send it back out."
     },
     {
@@ -238,8 +238,8 @@
     },
     {
       "id": "ep-40:39",
-      "source": "네오가 팔을 들어 보았다. 여전히 어깨까지 투명했다. 그런데 손을 움직일 때마다 짓던 찡그린 표정이 사라져 있었다. 그는 조심히 손가락을 한 번 더 굽혔다.",
-      "sourceHash": "9209187a087a039263be5cfa7998c6d1521fc85c095f4045cf32929a1987b5df",
+      "source": "네오가 팔을 들어 손가락을 굽혀 보았다. 어깨까지 투명한 건 그대로인데 이번엔 얼굴을 찡그리지 않았다. 그도 이상한지 조심스레 한 번 더 굽혀 봤다.",
+      "sourceHash": "23ee6f88e42489870cb9fea95b5ba1707b23640df2fc96aae48cadfcbfca5aba",
       "t": "Neo raised his arm. It was still transparent to the shoulder. But the grimace that had accompanied every movement was gone. Cautiously, he flexed his fingers once more."
     },
     {
@@ -250,14 +250,14 @@
     },
     {
       "id": "ep-40:41",
-      "source": "아픈 건 덜하다.",
-      "sourceHash": "36aa35d128b56e2c660a801dc04b3a50f56a7e4e174892f425329cc9a834d82d",
+      "source": "아픈 건 좀 덜해.",
+      "sourceHash": "98233cccc5bafc43e0ba74d3e5d7bd05f457f84ce6b9b735b518af4d1f3178c0",
       "t": "The pain is less."
     },
     {
       "id": "ep-40:42",
-      "source": "아픈 건? 그럼 안 덜한 건 뭔데.",
-      "sourceHash": "f3db0cd3d415fd754e0cde324b9a892bb07acb489eb626044b43b8bc305169e5",
+      "source": "아픈 건? 그럼 뭐가 또 불편해?",
+      "sourceHash": "e5f20c068fe0fd0f05cc06f90db372744ad32b399adf0b7a397a6212c05b85e1",
       "t": "The pain? Then what isn't less?"
     },
     {
@@ -298,8 +298,8 @@
     },
     {
       "id": "ep-40:49",
-      "source": "모카가 앞치마로 서한비의 머리를 닦았다. 거칠게, 그래도 꼼꼼하게. 서한비는 가만히 있었다. 누가 머리를 닦아 주는 게 아주 오랜만인 것처럼.",
-      "sourceHash": "0730666d6c40aad201af85d3ae1c66edb602c6bd6cddd5f9e48112ea83243cf0",
+      "source": "모카의 앞치마가 한비의 머리 위를 사정없이 문질렀다. 그렇게 거칠게 닦으면서도 젖은 데를 한 군데도 안 남겼다. 한비는 얌전히 머리를 맡겼다.",
+      "sourceHash": "6d775158d4c330786da1ff6fcace21493c2ed0a62cc7338b1d1bb47928c03055",
       "t": "Moka dried Seo Hanbi's hair with his apron. Roughly, but thoroughly. She stayed still, as though no one had dried her hair in a very long time."
     },
     {
@@ -316,8 +316,8 @@
     },
     {
       "id": "ep-40:52",
-      "source": "서한비가 코트 안주머니에 손을 넣었다. 젖은 장부가 아니었다. 작게 접힌 쪽지 하나였다. 끝에 북채 모양의 매듭이 묶여 있었다.",
-      "sourceHash": "1cac104441ef73bb1efb2c647e09da4a365d917ec30f6abb161786a899e9590a",
+      "source": "한비는 코트 안주머니에 손을 넣어 장부 대신 작게 접은 쪽지를 꺼냈다. 끝에 북채 모양 매듭이 달려 있었다.",
+      "sourceHash": "c84ef36a0611cd678b9991bd6c2d8896419ee72cc898b0900f79537375a4e41f",
       "t": "Seo Hanbi reached into her coat's inner pocket. Not for the soaked ledger. For a little folded note with a drumstick-shaped knot at its end."
     },
     {
@@ -328,8 +328,8 @@
     },
     {
       "id": "ep-40:54",
-      "source": "연이가 쪽지를 받았다. 매듭을 풀었다. 서툰 글씨로 두 글자가 적혀 있었다. 아이가 직접 쓴 글씨였다.",
-      "sourceHash": "fa47603748b096e8f1546caa72f1821cf81dc040ffa173dd3800b420af4e58fc",
+      "source": "연이가 쪽지를 받아 매듭을 풀자 서툰 글씨 두 글자가 나왔다. 아이가 제 손으로 쓴 이름이었다.",
+      "sourceHash": "431aa303415db271a9840f18f802363cbcf9d2ce85fa45bb7af7adcda7cdc5de",
       "t": "Yeoni took the note and untied the knot. A name was written in clumsy handwriting. The child's own hand."
     },
     {
@@ -340,9 +340,9 @@
     },
     {
       "id": "ep-40:56",
-      "source": "이름을 소리 내어 읽는 순간, 아주 멀리서 북소리가 났다. 둥. 둥. 서툴고 신난 박자. 비겁의 섬 쪽 하늘이었다.",
-      "sourceHash": "2a3bc01988415dc41f74957f1c84325314249e7b2c20f612d53c955f1644d82d",
-      "t": "The instant the name was spoken, a drum sounded far away. Boom. Boom. A clumsy, excited rhythm. From the sky toward the Island of Companions."
+      "source": "도담의 이름을 읽자 멀리 식상의 섬 쪽 하늘에서 북소리가 났다. 둥, 둥. 신이 나서 박자가 자꾸 앞질러 갔다.",
+      "sourceHash": "33b486b64a7184252efff3f86e642bee974b31871cd3d1b8186092ecee522505",
+      "t": "As she read Dodam’s name aloud, a drum sounded far away, from the direction of the Island of Expression. Boom, boom. The player kept getting excited and rushing the beat."
     },
     {
       "id": "ep-40:57",
@@ -370,14 +370,14 @@
     },
     {
       "id": "ep-40:61",
-      "source": "웃었어요. 장부가 한 줄 맞아서. 그 웃음도 제 거예요. 흑월 거 아니에요.",
-      "sourceHash": "6a68239c8db9927d1d3c8b8372fea2475eeb2d76f6d47ff624f358982227d649",
+      "source": "네. 장부가 한 줄 딱 맞아떨어져서, 좋아서 웃었어요. 흑월이 시켜서 웃은 것도 아니고요.",
+      "sourceHash": "8afe71f3599c3b2524c052706756211032769ec2a36dcb5208470260f1e94b50",
       "t": "I did. Because a line in my ledger balanced. That smile was mine too. Not Black Moon's."
     },
     {
       "id": "ep-40:62",
-      "source": "연이가 입술을 깨물었다. 모카가 고개를 돌렸다. 아무도 서한비의 편을 들지 않았다. 서한비도 누가 편들어 주기를 바라는 얼굴이 아니었다.",
-      "sourceHash": "d9809b4a71d1e80c932741c8a2badc428dab3db023e3795646185289ed93f6e1",
+      "source": "연이는 입술을 깨물었고 모카는 고개를 돌렸다. 한비는 제 편을 들어 달라는 말도, 그때는 어쩔 수 없었다는 말도 꺼내지 않았다.",
+      "sourceHash": "8a87e1a6db301ea3ea4fa3d9fcc1a26c50d980c7c62b8e3bd5216b2a6a77b476",
       "t": "Yeoni bit their lip. Moka turned away. No one took Seo Hanbi's side. She didn't look as though she expected anyone to."
     },
     {
@@ -448,8 +448,8 @@
     },
     {
       "id": "ep-40:74",
-      "source": "내가 계속 볼 거야. 네가 진짜 하나씩 돌려주는지. 다 돌려주면 그때 생각해 볼게. 용서.",
-      "sourceHash": "128910bb6e5a15213823313d0f9d5c99e10d11d2e55038e880339c179bffb954",
+      "source": "네가 한 사람씩 다 찾아가 돌려주는지 내가 지켜볼 거야. 용서할지는 그때 가서 생각할래.",
+      "sourceHash": "4d336952e9e3394c2145e7325f0cc25861cab0ba43101266aff435d54a61ca58",
       "t": "I'll keep watching. To see whether you really return them, one by one. Once you've returned everything, I'll consider it. Forgiveness."
     },
     {
@@ -466,8 +466,8 @@
     },
     {
       "id": "ep-40:77",
-      "source": "미수. 제 장부에서 제일 많이 쓴 말을 이제 제가 받네요.",
-      "sourceHash": "559c80daae15738c9084e1355c290b08fb08c856c43f52317401d911a4fc1c98",
+      "source": "맨날 남의 이름 옆에 쓰던 말인데. 이제 제 이름 옆에 붙겠네요.",
+      "sourceHash": "f4cf831ddbe7619c3df78cd4dd5eeeff95a1bd6c1a44f90191ddf0bc9b3e5c13",
       "t": "Outstanding. The word I wrote most in my ledger, now applied to me."
     },
     {
@@ -532,8 +532,8 @@
     },
     {
       "id": "ep-40:88",
-      "source": "그 애가 날 잊으면 네가 기억해라. 네. 유효해요. 저 원래 남한테 잊히는 쪽이라, 기억하는 쪽은 처음이지만요.",
-      "sourceHash": "040e6a920890b19cb69ac5231407d570097b67f6617aa25ea357262a3445505a",
+      "source": "‘그 애가 날 잊으면 네가 기억해라.’ 기억하죠. 늘 잊히는 쪽이었는데 누굴 기억해 달란 부탁은 처음이거든요.",
+      "sourceHash": "7af1c0eafa5a1ef5f00ad7e88d81dc29c7479a72b321d2b5a8d8397dc7368232",
       "t": "If they forget me, remember me. Yes. It stands. I'm usually the one forgotten, so remembering is new for me."
     },
     {
@@ -550,14 +550,14 @@
     },
     {
       "id": "ep-40:91",
-      "source": "네오는 대답하지 않았다. 연이 쪽을 오래 바라보았다. 연이는 서한비의 젖은 코트를 비틀어 짜 주며 잔소리를 하고 있었다.",
-      "sourceHash": "b7534ef590cff9e1a5d8040894431985163e2110e183306d1ff8285c7c1a2643",
+      "source": "네오의 시선은 한참 연이한테 가 있었다. 젖은 코트를 비틀어 짜 주는 와중에도 연이는 한비에게 잔소리를 쉴 새 없이 해 댔다.",
+      "sourceHash": "20b3895ab66e9c9597a25583abab5bcd35b3153095b4e0153796e5be4cd7c67a",
       "t": "Neo didn't answer. He watched Yeoni for a long time. They were wringing out Seo Hanbi's wet coat and scolding her."
     },
     {
       "id": "ep-40:92",
-      "source": "그때 하늘이 갈라졌다. 일식이 찢어지며 그 틈으로 커다란 종이 같은 것들이 쏟아져 내렸다. 카드였다. 하나하나가 문짝만 했다.",
-      "sourceHash": "6bd1abc514530fea16963bab064b757a41fa1006338692ccd4aad46f82fba0d0",
+      "source": "그때 일식으로 새까매진 하늘이 쩍 갈라졌다. 그 틈으로 문짝만 한 카드가 쏟아져 내렸다.",
+      "sourceHash": "3196af2e96ab820e7b475211574f3b18950f2f6a3e834c6ec888c4c92f45ec52",
       "t": "Then the sky split. The eclipse tore open, spilling enormous sheets of paper through the gap. Cards. Each as large as a door."
     },
     {
@@ -610,8 +610,8 @@
     },
     {
       "id": "ep-40:101",
-      "source": "카드 한 장이 연이의 발치에 떨어졌다. 뒷면이 위였다. 별 무늬가 박힌 남색 뒷면. 연이가 뒤집으려 했지만 카드는 바닥에 붙은 듯 꿈쩍도 하지 않았다.",
-      "sourceHash": "c2903cb681a647d725bb1b695f87857bbee2e2c83217fa1b0b04fe3a71514295",
+      "source": "연이의 발치에 카드 한 장이 뒤집혀 떨어졌다. 남색 바탕에 별무늬가 박힌 뒷면만 보였다. 앞면을 보려고 집어 드는데 바닥에 딱 붙어서 떨어지질 않았다.",
+      "sourceHash": "843b57ef8cfbd5f9412229b79c708250c59cdd95cf8f6ac9dda9e1253f4897fa",
       "t": "A card fell at Yeoni's feet, face down. A dark blue back patterned with stars. They tried to turn it over, but it wouldn't move, as though glued to the floor."
     },
     {

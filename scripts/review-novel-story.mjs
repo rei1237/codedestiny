@@ -11,8 +11,16 @@ function reviewEpisode({ no, title, beats }, following, pacing) {
   const seen = new Map();
   const phrases = [];
   const silences = [];
+  // 짧은 독백·대사·효과음은 제외한다. 지문 안에서 장단이 단조로운 곳만 재독 후보로 둔다.
+  const fragments = [];
   let quiet = 0;
   for (const [i, b] of beats.entries()) {
+    if (b.s === 'n') {
+      const sentences = b.t.split(/[.!?…]+(?:\s+|$)/u).filter(Boolean);
+      if (sentences.some((_, j) => j >= 3 && sentences.slice(j - 3, j + 1).every(s => s.trim().split(/\s+/u).length <= 4))) {
+        fragments.push(quote(b));
+      }
+    }
     quiet = b.s === 'sys' || b.s === 'n' ? quiet + 1 : 0;
     if (quiet >= 5 && !['n', 'sys'].includes(beats[i + 1]?.s)) {
       silences.push({ length: quiet, from: quote(beats[i + 1 - quiet]), to: quote(b) });
@@ -42,7 +50,7 @@ function reviewEpisode({ no, title, beats }, following, pacing) {
   const hook = !following.length ? '결말' : following.length > 1 ? '분기' :
     pacing.hooks.find(([, re]) => re.test(last.t))?.[0] ?? '여운 확인';
   return {
-    no, title, phrases, silences, hook, opening: quote(beats[0]), ending: quote(last),
+    no, title, phrases, silences, fragments, hook, opening: quote(beats[0]), ending: quote(last),
     obstacle: obstacle >= 0 ? quote(beats[obstacle]) : null,
     choice: choice >= 0 ? quote(beats[choice]) : null,
     after: choice >= 0 && beats[choice + 1] ? quote(beats[choice + 1]) : null,
@@ -192,6 +200,7 @@ export function formatReview(result, { episode, character } = {}) {
       `- 말미 (${hook}) · ${scene(ending)}`,
       ...next.map(b => `- 다음 화 첫 장면 · ${scene(b)}`),
       next.length ? '끝에서 생긴 질문이 다음 화에서도 이어지는가?' : '인물이 처음 원했던 것과 마지막 선택이 어떻게 달라졌는가?',
+      ...chapter.fragments.map(b => `\n짧은 지문이 잇따른다. 장면에 필요한 박자인가, 사건을 토막 내 나열했는가?\n- ${scene(b)}`),
       ...silences.map(g => `\n대사 없이 ${g.length}장면이 이어진다. 침묵이 긴장을 살리는가?\n- ${scene(g.from)}\n- ${scene(g.to)}`),
       ...phrases.map(p => `\n반복 구절 ‘${p.phrase}’ · 두 번째 장면에서 새로 알게 되는 것은?\n- ${scene(p.from)}\n- ${scene(p.to)}`),
     ].join('\n');
@@ -219,6 +228,7 @@ export function formatReview(result, { episode, character } = {}) {
   lines.push('\n## 회차별로 다시 읽을 곳', '단어로 찾은 후보이며 오류 판정에 쓰지 않는다. --episode EP.31처럼 회차를 지정하면 전후 장면을 함께 볼 수 있다.');
   for (const c of result.chapters) {
     const hints = [
+      ...c.fragments.map(b => `연속 단문(${b.id})`),
       ...c.silences.map(g => `대사 공백 ${g.length}장면(${g.from.id}~${g.to.id})`),
       ...c.phrases.map(p => `반복 ‘${p.phrase}’(${p.from.id}·${p.to.id})`),
     ];

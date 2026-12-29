@@ -2924,7 +2924,8 @@
         "celestialHarmony": "天體之旋律"
       },
       "featuredChaptersShort": "目錄",
-      "webtoonDesc": "六種占卜各自看的東西不同。了解之後，就能往更好的方向改變。"
+      "webtoonDesc": "六種占卜各自看的東西不同。了解之後，就能往更好的方向改變。",
+      "exploreAll": "瀏覽全部"
     },
     "install": {
       "iosNote": "在 iPhone 與部分 App 內建瀏覽器中，可能無法透過按鈕直接加入。請在 Safari 點按分享 →「加入主畫面」。"
@@ -8055,6 +8056,14 @@
         "consultV2": "諮詢",
         "consultV2Tab": {
           "ariaLabel": "選擇諮詢"
+        },
+        "explore": "探索",
+        "exploreTab": {
+          "ariaLabel": "探索服務"
+        },
+        "ask": "提問",
+        "askTab": {
+          "ariaLabel": "提問"
         }
       },
       "cdMobileBottomNavQuick": {

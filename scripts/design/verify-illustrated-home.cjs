@@ -9,7 +9,7 @@ const profile = { id:'home-art-fixture', name:'검증용 프로필', gender:'F',
 (async () => {
   const browser = await chromium.launch({headless:true});
   const results = [];
-  const { HOME_START_IDS } = await import('../../lib/marketing/yehwa-home.mjs');
+  const { FREE_PROMO_FEATURED } = await import('../../lib/marketing/free-promo.mjs');
   try {
     async function pageFor(width=390) {
       const page = await browser.newPage({viewport:{width,height:844},hasTouch:width<640,isMobile:width<640,reducedMotion:'reduce',serviceWorkers:'block'});
@@ -29,10 +29,10 @@ const profile = { id:'home-art-fixture', name:'검증용 프로필', gender:'F',
     }
     for(const width of [360,390,430,1440]) {
       const page=await pageFor(width);
-      // 2026-12-11 설계 B: 모든 폭에서 "오늘·무료로 바로 시작" 레일 하나가 오늘의 운세와 여섯 체계를 연다(좁은 화면은 가로로 넘긴다).
-      const services='#cdhStart a.gk-card';
-      const ids=await page.locator(services).evaluateAll(nodes=>nodes.map(n=>n.dataset.cdServiceId||n.getAttribute('href')));
-      assert.deepEqual(ids,HOME_START_IDS);
+      // 2026-12-28 홈 정리: 무료 레일이 빠지고, 달빛 운세 정원의 대표 카드가 무료 사주와 여러 체계를 연다.
+      const services='#cdQuickServices a[data-cd-free-promo-item]';
+      const ids=await page.locator(services).evaluateAll(nodes=>nodes.map(n=>n.dataset.cdFreePromoItem));
+      assert.deepEqual(ids,FREE_PROMO_FEATURED.map(item=>item.id));
       for(const mode of ['pig','neo']) {
         // 작은 화면에서는 테마 전환이 메뉴(접힘) 안에 있다.
         await page.locator('#cdhThemeSlot').evaluate(node=>{const fold=node.closest('details');if(fold)fold.open=true;});
@@ -61,7 +61,7 @@ const profile = { id:'home-art-fixture', name:'검증용 프로필', gender:'F',
     for(const target of [{id:'saju'}]) {
       const page=await pageFor();
       if(target.id!=='saju')await page.evaluate(async p=>{await window.__cdEnsureDestinyProfileLoaded();const s=window.DestinyProfileManager.storage;s.save([p]);s.setCurrent(p.id);await window.__cdEnsureBirthModalDepsLoaded();},profile);
-      await page.locator(`#cdhStart [data-cd-service-id="${target.id}"]`).click();
+      await page.locator(`#cdQuickServices [data-cd-service-id="${target.id}"]`).click();
       if(target.id==='saju')await page.locator('#destinyCardForm #nameInput').waitFor({state:'visible'});
       else if(target.id==='vedic'){await page.waitForURL(/\/vedic-astrology(?:\.html)?(?:[?#]|$)/);await page.locator('#vedicConsultation').waitFor({state:'visible',timeout:30000});}
       else await page.locator('#'+target.overlay).waitFor({state:'visible',timeout:30000});

@@ -10,14 +10,13 @@
 
 .items {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-inline: auto;
   max-width: 640px;
   align-items: stretch;
 }
 
-/* AppChrome 의 한국어 5탭은 접기 손잡이 없이 항상 펼친 띠다(저장된 접힘 상태는 MobileBottomNav 가
-   무시한다). 시트·모달이 열릴 때의 숨김과 safe area 는 기존 바를 그대로 쓴다. */
+/* AppChrome 의 4칸 메뉴는 항상 펼친 띠다. 시트·모달이 열릴 때의 숨김과 safe area 는 기존 바를 그대로 쓴다. */
 :global(.cd-mnav) > .items {
   /* 종이 스킨(fortune-landing)은 컨테이너가 flex 라, 이 값이 없으면 띠가 내용 폭으로 줄어든다. */
   flex: 1 1 auto;
@@ -33,7 +32,7 @@
   --cd-mnav-bar-h: calc(56px + 1.1375rem);
   --cd-mnav-offset: calc(var(--cd-mnav-bar-h) + env(safe-area-inset-bottom, 0px));
 }
-/* 라우트 스킨(0,2,1)보다 한 단계 구체적으로 써서, 한국어 띠의 색 토큰과 기하를 화면·폭마다 같게 한다. */
+/* 라우트 스킨(0,2,1)보다 한 단계 구체적으로 써서, 띠의 색 토큰과 기하를 화면·폭마다 같게 한다. */
 :global(body nav.cd-mnav):has(> .items) {
   --cd-nav-bg: #faf9f7;
   --cd-nav-muted: #696573;
@@ -106,9 +105,6 @@
 }
 .cat img { display: block; width: 38px; height: 38px; object-fit: contain; }
 .item[aria-current] .cat { box-shadow: 0 0 0 2px #7052aa; }
-@media (max-width: 360px) {
-  .items { grid-template-columns: .84fr 1fr 1.32fr .84fr 1fr; }
-}
 @media (hover: hover) {
   .items .item:hover { color: #65429f; background: #f1ecf7; }
 }

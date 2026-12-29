@@ -1,5 +1,5 @@
 /* 사이트 공용 최소 푸터(SiteFooterHub·LocaleFooterHub). 2026-10-16 "직관성" — 전문성 한 줄, 정책 링크,
-   안내 한 줄, 사업자 정보, 그리고 접힌 "전체 서비스 보기". 루트 `/` 푸터(app/home-main.module.css .footer)와
+   안내 한 줄, 사업자 정보, 그리고 "전체 서비스 보기"(한국어는 링크, 로케일은 접힌 묶음). 루트 `/` 푸터(app/home-main.module.css .footer)와
    같은 가운데 정렬·같은 위계를 쓴다. */
 .sfhRoot {
   /* 스테이징 정적 소개·정책 화면과 같은 꽃돼지 공용 팔레트.
@@ -134,7 +134,7 @@
   color: var(--sfh-muted);
 }
 
-/* 5. 전체 서비스 보기 — 기본은 접힘. 펼치면 그룹별 목록. */
+/* 5. 로케일 푸터(LocaleFooterHub)의 전체 서비스 묶음 — 기본은 접힘. 펼치면 그룹별 목록. */
 .sfhAll {
   width: 100%;
   margin-top: 4px;

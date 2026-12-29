@@ -2773,7 +2773,8 @@
         "celestialHarmony": "천체의 선율"
       },
       "featuredChaptersShort": "목차",
-      "webtoonDesc": "여섯 운세는 저마다 다른 것을 봐요. 알면 더 좋게 바꿀 수 있어요."
+      "webtoonDesc": "여섯 운세는 저마다 다른 것을 봐요. 알면 더 좋게 바꿀 수 있어요.",
+      "exploreAll": "전체 둘러보기"
     },
     "install": {
       "iosNote": "iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요."
@@ -5089,6 +5090,14 @@
         "consultV2": "상담",
         "consultV2Tab": {
           "ariaLabel": "상담 고르기"
+        },
+        "explore": "둘러보기",
+        "exploreTab": {
+          "ariaLabel": "서비스 둘러보기"
+        },
+        "ask": "질문하기",
+        "askTab": {
+          "ariaLabel": "영냥이에게 질문하기"
         }
       },
       "cdMobileBottomNavQuick": {

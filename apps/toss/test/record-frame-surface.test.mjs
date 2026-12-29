@@ -19,5 +19,5 @@ test('Toss record navigation stays within the app and the original web links rem
  const result=render('result','toss'),library=render('library','toss');
  assert.match(result,/href="\/records\/"/);assert.match(result,/href="\/"/);assert.doesNotMatch(result,/\/consultations\/|\/ggulggul\//);
  assert.match(library,/href="\/"/);assert.doesNotMatch(library,/\/consultations\/|\/ggulggul\//);
- assert.match(render('result','web'),/href="\/consultations\/"/);assert.match(render('library','web'),/href="\/ggulggul\/"/);
+ assert.match(render('result','web'),/href="\/ggulggul\/services\/\?view=consult"/);assert.match(render('library','web'),/href="\/ggulggul\/"/);
 });

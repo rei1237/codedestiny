@@ -34,14 +34,14 @@
     },
     {
       "id": "ep-25:5",
-      "source": "숙녀분. 저쪽이 원하는 건 고양이님이 아니에요. 숙녀분이에요. 고양이님은 미끼고요.",
-      "sourceHash": "8945d4d334db835b4717020a69a90743ef2bffd4b0e7d960b6674578d07f9831",
+      "source": "숙녀분, 저쪽이 누구더러 오라고 했나 생각해 보세요. 고양이님은 미끼예요. 노리는 건 숙녀분이라고요.",
+      "sourceHash": "5f99353c77558c159400d6f662faf8727971819eda7535c4e091a477086faa1e",
       "t": "My lady. It doesn't want Mr. Cat. It wants you. Mr. Cat is bait."
     },
     {
       "id": "ep-25:6",
-      "source": "그럼 미끼를 물어야지. 안 물면 미끼는 어떻게 되는데.",
-      "sourceHash": "ee276013ad67258c9a852e0c8eadf8a551ecb06c375c65537e49bb94fb3ce593",
+      "source": "알아요. 그래서 물어 주겠다는 거예요. 내가 안 물면 쟤들이 미끼를 어떻게 할 것 같아요?",
+      "sourceHash": "9b7d93858f418172bd1536c17e5be85f62afa8ff2b52d64eb089a58a8019eb46",
       "t": "Then I have to take the bait. What happens to the bait if I don't?"
     },
     {
@@ -96,8 +96,8 @@
     },
     {
       "id": "ep-25:15",
-      "source": "윤달의 손바닥 구멍이 거칠게 소용돌이쳤다. 윤달은 장갑을 다시 끼려다가, 손이 떨려 끼지 못했다.",
-      "sourceHash": "6e495dead111f401ab58b1e5bdc08b1ed29ec03f4d62d3e59aba4b7ae9e4abc9",
+      "source": "손바닥의 구멍이 사납게 소용돌이쳤다. 윤달은 장갑을 도로 끼려 했지만 떨리는 손가락이 좀체 제자리를 찾지 못했다.",
+      "sourceHash": "c24199a46184b85a0fe071ac4c2880c832184e47c30cc43e54f7ab5892247553",
       "t": "The hole in Yundal's palm swirled violently. He tried to put his glove back on, but his hand shook too badly."
     },
     {
@@ -108,8 +108,8 @@
     },
     {
       "id": "ep-25:17",
-      "source": "몰라요. 그런데 이 구멍은 알아요. 처음 생긴 날부터, 이 구멍은 저 이름 쪽으로만 당겨졌어요.",
-      "sourceHash": "fb63474eff9d4f7f6160976d7e5ecce489c591b18fc500ee4d6ed3374ce902af",
+      "source": "전 몰라요. 이 구멍이 알죠. 뚫린 첫날부터 줄곧 저 이름 있는 쪽으로 저를 잡아당겼거든요.",
+      "sourceHash": "bc109a890699974dc28c20e9a9ad50c322aace30080c1a7466be6d9650f5e93a",
       "t": "No. But this hole does. Since the day it appeared, it has only ever pulled toward that name."
     },
     {
@@ -150,8 +150,8 @@
     },
     {
       "id": "ep-25:24",
-      "source": "숙녀분 말이 맞아요. 계단은 긍정해도 부정해도 길이가 같아요. 제가 장담해요.",
-      "sourceHash": "034e6cb756d3f4c8998fd6a06725543865f484050a6fc61382e015a8ce45c404",
+      "source": "그건 제가 보증할게요. 아무리 비관해 봐도 이 계단 한 칸 안 줄어요. 물론 아무리 좋게 생각해도 그렇고요.",
+      "sourceHash": "b75fce9148176e977be26831366d0d9dc50d0c6fc0ba3ec79520e87250f7b812",
       "t": "Our lady is right. Positive or negative, the stairs stay the same length. I guarantee it."
     },
     {
@@ -168,8 +168,8 @@
     },
     {
       "id": "ep-25:27",
-      "source": "계단 끝은 다시 하늘이었다. 강물 밑에 거꾸로 걸린 하늘. 그 한가운데에 검은 원이 떠 있었고, 원 아래에 검은 실로 엮은 고치 하나가 매달려 있었다.",
-      "sourceHash": "61f4de39612a43cb7bfbdbddfa1342f74edb6261fdfb74cff360dc6ccae4b874",
+      "source": "계단은 강물 아래 거꾸로 걸린 하늘로 이어졌다. 그 하늘 한복판의 검은 원 아래로 검은 실로 짠 고치 하나가 늘어져 있었다.",
+      "sourceHash": "0fa2d70d1ee58f22531221b34a88ee974c75ebaaf347da36af22846d8ded784f",
       "t": "At the bottom was sky again. An upside-down sky hanging beneath the river. At its center floated the black disk, and below it hung a cocoon woven of black thread."
     },
     {
@@ -192,15 +192,15 @@
     },
     {
       "id": "ep-25:31",
-      "source": "살아 있네. 살아 있어. 말도 하네.",
-      "sourceHash": "bf71360fc4a51f85fccad01c55c438b062ccba4cb0b966374fb35525cf5e7217",
-      "t": "He's alive. He's alive. He can talk, too."
+      "source": "…말한다. 영냥이가 나한테 돌아가래. 살아 있네, 너.",
+      "sourceHash": "5f6bb935a2be04d308f713831d76d40c11c38f95dd7acbcd78391063094ebb9a",
+      "t": "…He’s talking. Yeongnyangi’s telling me to go back. You’re alive."
     },
     {
       "id": "ep-25:32",
-      "source": "내 말을 들어라. 이건 나를 잡으려는 게 아니다. 너를 잡으려는 거다.",
-      "sourceHash": "bf8ccef8134ffd83c61262ffe2f51ca4a2f4f24c69b72452478467937bb6d9ff",
-      "t": "Listen to me. This isn't to catch me. It's to catch you."
+      "source": "내 말 좀 들어라. 날 여기 매달아 둔 건 널 잡으려고 그런 거야!",
+      "sourceHash": "1274d5efa8f7574891d2f81d245931f095c93c817fd7ef5c6a7b099d60aab193",
+      "t": "Listen to me. They strung me up here to catch you!"
     },
     {
       "id": "ep-25:33",
@@ -300,8 +300,8 @@
     },
     {
       "id": "ep-25:49",
-      "source": "네가 태어날 때 받은 것. 아직 쓰지 않은 내일들. 좋은 날, 운 좋은 날, 우연히 잘 풀리는 날. 그걸 전부.",
-      "sourceHash": "d14e1ca18c353da489e62307a9afa6f8bd1ed500c7b4be4f3380c118f2c8452c",
+      "source": "태어날 때 네 몫으로 받아 놓고 여태 쓰지 않은 내일들 말이다. 유난히 운이 좋은 날도, 어쩌다 일이 술술 풀리는 날도 있겠지. 그걸 다 달라는 거다.",
+      "sourceHash": "296de2d3a8f3f11147277d9dec5bbe6bfc4865ef4c922bad0cd691eee9df0420",
       "t": "What you received at birth. The tomorrows you haven't used. Good days, lucky days, days when things happen to go well. All of them."
     },
     {
@@ -312,8 +312,8 @@
     },
     {
       "id": "ep-25:51",
-      "source": "점쟁이가 말이 많구나. 그래, 그릇이다. 숨기지 않으마. 이 아이의 乙목 덩굴은 남의 숨까지 받아 품는다. 그런 그릇은 흔하지 않지.",
-      "sourceHash": "6405f209f0715a83abe8506122e630d16f09122d750c89742bc3614b2f9147f8",
+      "source": "점쟁이야, 네가 아주 내 몫까지 다 떠드는구나. 그래, 그릇이다. 이 아이의 乙목 덩굴은 남의 숨까지 받아 품지. 그런 그릇을 또 어디서 구하겠느냐.",
+      "sourceHash": "632fa1311f6bc3d1efdd6ef2ff06e8f6abc8a69e76243f5d300c1437fafe8987",
       "t": "The fortune-teller talks too much. Yes, a vessel. I won't hide it. This child's Eul Wood vines can receive and hold even another's breath. Such vessels are rare."
     },
     {
@@ -336,8 +336,8 @@
     },
     {
       "id": "ep-25:55",
-      "source": "(운은 또 모으면 돼. 꼬치도 다시 굽고, 노래도 다시 부르면 돼. 영냥이는 하나야.)",
-      "sourceHash": "c2516d92e8cd19605f33ef11dc05cc534f1a3152810384f1699a004fda0742cf",
+      "source": "(괜찮아. 운은 또 모으면 되지. 꼬치 다시 굽고, 노래도 또 부르면… 근데 영냥이를 어디 가서 하나 더 구해.)",
+      "sourceHash": "f69d083ea62518d30e138e2d86b27bbe24b3ef00390d161696640fef13902c0e",
       "t": "(I can gather fortune again. Grill more skewers, sing again. There's only one Yeongnyangi.)"
     },
     {
@@ -366,8 +366,8 @@
     },
     {
       "id": "ep-25:60",
-      "source": "영냥아. 너는 맨날 나 대신 아팠잖아. 이번에 한 번만, 내가 할게.",
-      "sourceHash": "ced68c978f46e3bb1739cf9d1b47f412e91892be2b5a50d52172e9d962f91e1d",
+      "source": "나 대신 아픈 건 맨날 네가 했잖아. 영냥아, 딱 한 번만 나한테 양보해 줘.",
+      "sourceHash": "6002d0531ddc9ace15ba436fd213c9ae4095c2e2d0a9308dca37eaf009ac7539",
       "t": "Yeongnyangi. You always hurt in my place. Just this once, let me do it."
     },
     {
@@ -378,8 +378,8 @@
     },
     {
       "id": "ep-25:62",
-      "source": "그 말 그대로 돌려줄게. 소용없는지 아닌지는 내가 정해.",
-      "sourceHash": "a9c68123dbc8a17e38af0e75e1946d4e66990a290085df18bc7caa73b37dbfb1",
+      "source": "그러는 너도 내 일까지 정하지 마. 해 봐야 소용이 있을지 없을지, 그건 내가 정해.",
+      "sourceHash": "daab410246c0c326b139b0b393a58643beb37696fd14381ad629f90d85007b86",
       "t": "I'll give you those exact words back. I decide whether it helps."
     },
     {
@@ -462,8 +462,8 @@
     },
     {
       "id": "ep-25:76",
-      "source": "호랑이가 장부를 쥔 발에 힘을 주었다. 그 순간 오른 앞발의 고리가 저절로 한 칸 조여들었다. 호랑이는 표정 하나 바꾸지 않았다. 다만 장부 모서리가 조금 구겨졌다.",
-      "sourceHash": "164c174cf61373c9d4d67965ca67e5b9ff5a4fe4f5a8e023053eaafd54b553e0",
+      "source": "장부를 움켜쥐자마자 오른 앞발의 고리가 한 칸 조였다. 호랑이 낯빛은 그대로였다. 발톱이 닿은 장부 귀퉁이만 살짝 구겨졌다.",
+      "sourceHash": "98e6619e112cc0279029634634fe3d9c7bb6556fec0a90e962da9ad4e5a75259",
       "t": "The tiger tightened its grip on the ledger. At that moment, the ring on its right forepaw tightened one notch by itself. The tiger's expression did not change. Only the ledger's corner crumpled a little."
     },
     {
@@ -474,8 +474,8 @@
     },
     {
       "id": "ep-25:78",
-      "source": "축제 섬에서 처음 맛본 꼬치. 정오 무대의 박수. 루나가 나눠 준 빵 반쪽. 하나가 빠져나갈 때마다 연이의 눈이 한 번씩 깜빡였다.",
-      "sourceHash": "bef5ab70450f4caf1d10feb7ed6334c1c12aa81997bf3796033b31a84e7d833c",
+      "source": "한 번 깜빡이자 축제 섬에서 처음 맛본 꼬치가 빠져나갔다. 한 번 더, 정오 무대에 쏟아지던 박수. 그다음엔 루나가 떼어 준 빵 반쪽이었다.",
+      "sourceHash": "c1c819e8ceeb45ccf1666eaa0e10b81140b1565654cc90106ffaec4e83489ec8",
       "t": "The first skewer on the festival island. The noon concert's applause. Half a roll shared by Luna. Each time one left, Yeoni blinked."
     },
     {
@@ -558,8 +558,8 @@
     },
     {
       "id": "ep-25:92",
-      "source": "마지막 빛 하나가 연이의 앞발 끝에서 떨어져 나갔다. 아주 작은, 하얀 빛이었다. 연이는 그게 무엇이었는지 기억나지 않았다.",
-      "sourceHash": "7179cffc166d2e1bce0e6660274f380c5b54f95247da65786ee5a3429ee914e5",
+      "source": "마지막으로 앞발 끝에서 작은 흰빛 한 점이 떨어져 나갔다. 이건 뭐였더라. 연이는 아무리 생각해도 기억이 나지 않았다.",
+      "sourceHash": "55ce3ddf7a6e9edae87833e25519384a2bd7991245836b6e043a98010ef95eec",
       "t": "One last light fell from the tip of Yeoni's hoof. A very small white light. Yeoni could not remember what it had been."
     },
     {
@@ -582,8 +582,8 @@
     },
     {
       "id": "ep-25:96",
-      "source": "호랑이가 장부를 덮었다. 덮는 발이 아주 잠깐 떨렸다. 호랑이는 연이의 텅 빈 눈을 보았다. 그리고 고개를 돌렸다.",
-      "sourceHash": "18094515bff30fb51714ff3ad77496828b208bb7a369782db474a3d09422cf3c",
+      "source": "장부를 덮는 호랑이의 앞발이 잠시 떨렸다. 연이의 텅 빈 눈과 마주치자 호랑이는 이내 고개를 돌렸다.",
+      "sourceHash": "856e2d92edc9d6ca661678c5b06a53c8a1f6b1ef938a1dbbcff97379951a784b",
       "t": "The tiger closed the ledger. The paw closing it trembled for an instant. It looked into Yeoni's empty eyes, then turned away."
     },
     {
@@ -648,8 +648,8 @@
     },
     {
       "id": "ep-25:107",
-      "source": "그때 영냥이의 목덜미에서 검은 실 한 가닥이 다시 솟았다. 실은 풀린 적이 없었다. 땅 밑까지 이어져, 검은 원과 연결되어 있었다.",
-      "sourceHash": "f6822d10a8c180ad35d4b5e1f06996cad8690ef687903aaba0f7d9d551fa93d5",
+      "source": "영냥이의 목덜미에서 검은 실 한 가닥이 도로 팽팽해졌다. 땅 밑을 지나 검은 원에 닿아 있는 그 실만은 처음부터 풀리지 않았던 것이다.",
+      "sourceHash": "ca036bb7ee45e2a75e40b760a4cf38b3db11e1e9614bbd51f327ab2150c0ecce",
       "t": "Then a black thread rose again from the back of Yeongnyangi's neck. It had never been released. It ran beneath the ground, connected to the black disk."
     },
     {

@@ -2041,7 +2041,7 @@
     window.addEventListener('cd:locale-ready', invalidateCatalogue);
     // Warm source metadata before navigation when a pointer or keyboard approaches the real entry.
     function prepareEntry(event) {
-      if (event.target instanceof Element && event.target.closest('[data-action="cdOpenAllFortunes"],#cdMobileBottomNav [data-nav-key="fortunes"]')) warmCatalogue();
+      if (event.target instanceof Element && event.target.closest('[data-action="cdOpenAllFortunes"],#cdMobileBottomNav [data-nav-key="explore"]')) warmCatalogue();
     }
     document.addEventListener('pointerover', prepareEntry, { passive: true });
     document.addEventListener('focusin', prepareEntry);

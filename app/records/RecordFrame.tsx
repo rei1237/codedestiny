@@ -23,7 +23,7 @@ export default function RecordFrame({ title, lead, children, view = 'library', r
     <div className={styles.frame}>
       <nav className={styles.navigation} aria-label={title}>
         <a className={styles.back} href={view === 'result' ? '/records/' : paymentSurface === 'toss' ? '/' : '/ggulggul/'}><ArrowLeft size={18} aria-hidden />{view === 'result' ? c.back : c.home}</a>
-        {paymentSurface === 'toss' ? view === 'result' && <a className={styles.back} href="/"><ArrowLeft size={18} aria-hidden />{c.home}</a> : <a className={styles.back} href={view === 'hub' ? '/records/' : '/consultations/'}>{view === 'hub' ? <Archive size={18} aria-hidden /> : <MessageCircleHeart size={18} aria-hidden />}{view === 'hub' ? c.title : c.hub}</a>}
+        {paymentSurface === 'toss' ? view === 'result' && <a className={styles.back} href="/"><ArrowLeft size={18} aria-hidden />{c.home}</a> : <a className={styles.back} href={view === 'hub' ? '/records/' : '/ggulggul/services/?view=consult'}>{view === 'hub' ? <Archive size={18} aria-hidden /> : <MessageCircleHeart size={18} aria-hidden />}{view === 'hub' ? c.title : c.hub}</a>}
       </nav>
       <header className={styles.heading} data-reading-cover={cover}>
         <div><h1 suppressHydrationWarning={view === "library"} data-cd-copy={view === "library" ? "records.title" : undefined}>{title}</h1>{lead && (view !== 'result' || lead !== title) && <p suppressHydrationWarning={view === "library"} data-cd-copy={view === "library" ? "records.lead" : undefined}>{lead}</p>}</div>

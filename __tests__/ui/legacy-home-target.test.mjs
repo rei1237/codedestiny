@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { build, transformSync } from "esbuild";
-import { legacyHomeTarget } from "../../lib/navigation/legacy-home-target.mjs";
+import { exploreTarget, legacyHomeTarget } from "../../lib/navigation/legacy-home-target.mjs";
 import {RUNTIME_LOCALES} from '../../lib/i18n/locale-normalize.js';
 import { BRAND_FACTS } from "../../lib/brand/brand-facts.mjs";
 
@@ -101,6 +101,46 @@ test("home component prioritizes legacy payment returns over question guides", (
   assert.deepEqual(homeRedirects("?question=money&paymentId=original", "#questions"), [
     "/ggulggul/?question=money&paymentId=original#questions",
   ]);
+});
+
+test("the old home tabs open the matching Explore state and nothing else moves", () => {
+  assert.deepEqual(homeRedirects("", "#search"), ["/ggulggul/services/?focus=search"]);
+  assert.deepEqual(homeRedirects("", "#play"), ["/ggulggul/services/?topic=fun"]);
+  for (const [search, hash] of [["", ""], ["", "#home"], ["?paymentId=original", "#search"], ["?question=money", "#play"]]) {
+    assert.equal(exploreTarget(search, hash), null, search + hash);
+  }
+});
+
+// 셸 첫머리 스크립트를 그대로 돌린다. 모르는 값이 하나라도 붙으면 결제·로그인 복귀일 수 있어 옮기지 않는다.
+test("old shell list links open Explore before the shell paints", () => {
+  const shell = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  const code = shell.match(/<script data-marker="cd-explore-redirect-v20261228">([\s\S]*?)<\/script>/)[1];
+  const open = (path, search, hash, app = false) => {
+    const moved = [];
+    const window = { location: { pathname: path, search, hash, replace: to => moved.push(to) }, __cdAppContext: { isApp: () => app } };
+    if (app) window.Capacitor = { isNativePlatform: () => true };
+    runInNewContext(code, { window, location: window.location, URLSearchParams, decodeURIComponent, encodeURIComponent, setTimeout() {}, document: { documentElement: { classList: { add() {}, remove() {} } } } });
+    return moved[0] || null;
+  };
+  for (const [path, search, hash, expected] of [
+    ["/ggulggul/", "", "#services", "/ggulggul/services/"],
+    ["/ggulggul/", "", "#cdServiceIndex", "/ggulggul/services/"],
+    ["/ggulggul/", "", "#homeFinder", "/ggulggul/services/?focus=search"],
+    ["/ggulggul/", "", "#services/nope", "/ggulggul/services/"],
+    ["/ggulggul/", "", "#services/love", "/ggulggul/services/?topic=love"],
+    ["/ggulggul/", "", "#services/tarot", "/ggulggul/services/?method=tarot"],
+    ["/en/", "", "#services/work", "/en/ggulggul/services/?topic=work"],
+    ["/ggulggul/", "?action=cdOpenAllFortunes&utm_source=k", "", "/ggulggul/services/?utm_source=k"],
+    ["/ggulggul/", "?paymentId=x", "#services", null],
+    ["/ggulggul/", "?code=a&state=b", "", null],
+    ["/ggulggul/", "?action=openTarotModal", "", null],
+    ["/ggulggul/", "", "#today", null],
+    ["/ggulggul/", "", "#questionShelf", null],
+    ["/ggulggul/", "", "", null],
+  ]) assert.equal(open(path, search, hash), expected, path + search + hash);
+  assert.equal(new URLSearchParams(open("/ggulggul/", "?q=재회", "#homeFinder").split("?")[1]).get("q"), "재회");
+  // 설치 앱은 dist 를 그대로 열어서 폴더 주소가 통하지 않는다.
+  assert.equal(open("/index.html", "", "#services/love", true), "/ggulggul/services/index.html?topic=love");
 });
 
 test("static shell entries use document navigation instead of Next RSC prefetch", () => {

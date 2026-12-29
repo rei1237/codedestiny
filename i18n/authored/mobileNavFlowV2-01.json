@@ -1,5 +1,5 @@
 {
-  "_comment": "FLOW_V2 하단 탭 4개(홈·상담·오늘의 운세·보관함, 2026-12-19 확정)의 새 라벨. 상담 탭 라벨은 기존 kxro3 가 fr 에서 칸 예산(56px)을 넘어 짧은 전용 키를 둔다. 탭 칸 폭 때문에 라벨은 12자 이하.",
+  "_comment": "FLOW_V2 하단 탭 4개(홈·둘러보기·질문하기·보관함, 2026-12-28 확정)의 새 라벨. 상담 탭 라벨은 기존 kxro3 가 fr 에서 칸 예산(56px)을 넘어 짧은 전용 키를 둔다. 탭 칸 폭 때문에 라벨은 12자 이하.",
   "shell.cdMobileBottomNav.cdMobileBottomNavMain.consultV2": {
     "ko": "상담",
     "en": "Consult",
@@ -55,5 +55,61 @@
     "de": "Heutiges Horoskop ansehen",
     "nl": "Bekijk de voorspelling van vandaag",
     "ms": "Lihat ramalan hari ini"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.explore": {
+    "ko": "둘러보기",
+    "en": "Explore",
+    "ja": "探す",
+    "zh-CN": "探索",
+    "zh-TW": "探索",
+    "vi": "Explore",
+    "hi": "Explore",
+    "es": "Explore",
+    "fr": "Explore",
+    "de": "Explore",
+    "nl": "Explore",
+    "ms": "Explore"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.exploreTab.ariaLabel": {
+    "ko": "서비스 둘러보기",
+    "en": "Explore services",
+    "ja": "サービスを探す",
+    "zh-CN": "探索服务",
+    "zh-TW": "探索服務",
+    "vi": "Explore services",
+    "hi": "Explore services",
+    "es": "Explore services",
+    "fr": "Explore services",
+    "de": "Explore services",
+    "nl": "Explore services",
+    "ms": "Explore services"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.ask": {
+    "ko": "질문하기",
+    "en": "Ask",
+    "ja": "質問する",
+    "zh-CN": "提问",
+    "zh-TW": "提問",
+    "vi": "Ask",
+    "hi": "Ask",
+    "es": "Ask",
+    "fr": "Ask",
+    "de": "Ask",
+    "nl": "Ask",
+    "ms": "Ask"
+  },
+  "shell.cdMobileBottomNav.cdMobileBottomNavMain.askTab.ariaLabel": {
+    "ko": "영냥이에게 질문하기",
+    "en": "Ask a question",
+    "ja": "質問する",
+    "zh-CN": "提问",
+    "zh-TW": "提問",
+    "vi": "Ask a question",
+    "hi": "Ask a question",
+    "es": "Ask a question",
+    "fr": "Ask a question",
+    "de": "Ask a question",
+    "nl": "Ask a question",
+    "ms": "Ask a question"
   }
 }

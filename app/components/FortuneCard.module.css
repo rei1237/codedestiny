@@ -26,12 +26,10 @@
 }
 .art img[hidden] { display:none; }
 .art img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, 50% 44%); display:block; }
-/* 3:4 포스터는 위쪽에 대상이 있어 가로 칸에서는 윗부분을 보여 준다(포스터 카드 도입 전 임시 초점). */
-.art img[src*="/images/posters/"] { object-position:50% 2%; }
-.art img[src*="/posters/human-design-"] { object-position:50% 0; }
-.art img[src*="/posters/tarot-healing-"] { object-position:50% 16%; }
-/* 대상이 아래쪽까지 내려오는 그림. */
-.art img:is([src*="/posters/sikojen-povailu-"], [src*="/posters/past-life-face-"], [src*="/posters/pet-saju-"], [src*="/posters/fortune-fish-"]) { object-position:50% 28%; }
+/* 정사각 카드 그림을 가로 칸에 놓을 때 얼굴이 남는 높이. */
+.art img[src*="/images/explore/cards/"] { object-position:50% 25%; }
+/* 손에 든 사물이 아래쪽에 있는 그림. */
+.art img:is([src*="/cards/love-now-320"], [src*="/cards/love-pattern-320"], [src*="/cards/neo-direct-strategy-320"], [src*="/cards/neo-consultation-320"], [src*="/cards/neo-education-320"], [src*="/cards/physiognomy-320"], [src*="/cards/astrology-320"], [src*="/cards/ziwei-320"], [src*="/cards/tarot-320"], [src*="/cards/tarot-three-320"], [src*="/cards/tarot-ijik-320"], [src*="/cards/flower-320"], [src*="/cards/novel-320"], [src*="/cards/recipes-320"], [src*="/cards/entry-webtoon-320"], [src*="/cards/yeoni-one-question-320"]) { object-position:50% 55%; }
 .card strong { font-size: 1.0625rem; font-weight: 750; letter-spacing: -.035em; }
 .desc { color: var(--muted); font-size: .9rem; line-height: 1.55; }
 .price { margin-top: auto; padding-top: 3px; color: var(--ink); font-size: .9375rem; font-weight: 700; }

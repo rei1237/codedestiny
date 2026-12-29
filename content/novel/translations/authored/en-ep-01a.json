@@ -8,9 +8,9 @@
   "beats": [
     {
       "id": "ep-01a:1",
-      "source": "섬에 닿기 전, 연잎 배가 갈대 무더기에 걸렸다. 영냥이가 앞발로 물살을 눌렀다. 거울 조각들이 부딪히는 소리 사이로, 아주 작게 이를 가는 소리가 섞여 있었다. 연이는 돼지 귀를 세웠다. 누가 울음을 참는 소리 같기도 했다.",
-      "sourceHash": "ed7492d2c77dbb07d8b34f67394b1343ab1fb602a4a196d382003e0f33f3f5a2",
-      "t": "Before they reached the island, the lotus-leaf boat caught in a clump of reeds. Yeongnyangi pressed a paw against the current. Amid the clinking mirror shards came a faint grinding of teeth. Yeoni pricked up their pig ears. It almost sounded like someone holding back tears."
+      "source": "연잎 배가 갈대밭에 걸리는 바람에 하마터면 놓칠 뻔한 소리를 들었다. 거울 조각끼리 부딪히는 맑은 소리 틈에 누가 이를 악물고 끙끙대고 있었다.",
+      "sourceHash": "27b51b9dd7c722446fafdb322d36a491f12b208be0d5b3127fd1dffaeb19d597",
+      "t": "If the lotus-leaf boat hadn’t snagged in the reeds, Yeoni might have missed it. Beneath the clear chime of mirror shards knocking together, someone was grunting through clenched teeth."
     },
     {
       "id": "ep-01a:2",
@@ -20,9 +20,9 @@
     },
     {
       "id": "ep-01a:3",
-      "source": "금실을 두른 작은 망토가 갈대에 걸려 있었다. 망토 아래로 줄무늬 꼬리가 꿈틀거렸다. 검은 호랑이였다. 붉은 눈은 물에 젖어도 또렷했고, 이마의 문양은 상처처럼 붉었다. 오른 앞발에는 실보다 가는 검은 고리가 감겨 있었다.",
-      "sourceHash": "9e958bbd2d8edf5482beff467fa577de3a7f62a28799b153b6754873429a9b3b",
-      "t": "A little cloak edged with gold thread was tangled in the reeds. A striped tail wriggled beneath it. A black tiger. Even wet, its red eyes were bright, and the marking on its forehead glowed red as a wound. A black loop finer than thread encircled its right forepaw."
+      "source": "갈대에 금실 두른 망토 자락이 걸려 있었다. 줄무늬 꼬리를 따라 시선을 내리니 이마에 붉은 무늬가 있는 작은 검은 호랑이가 오른쪽 앞발을 빼려고 안간힘을 쓰고 있었다. 발목엔 실낱같이 가는 검은 고리가 감겨 있었다.",
+      "sourceHash": "4ab071decaad4830f083a6e6e30eedbaf4e950fd778e8de128d852c1aae76024",
+      "t": "A gold-trimmed cloak had caught on the reeds. Yeoni followed a striped tail down to a little black tiger with a red mark on her forehead, struggling to free her right forepaw. A thread-thin black ring dug into her ankle."
     },
     {
       "id": "ep-01a:4",
@@ -50,9 +50,9 @@
     },
     {
       "id": "ep-01a:7",
-      "source": "연이는 내민 앞발을 멈췄다. 돌아갈 몸도 길도 아직 확실하지 않았다. 그런데 호랑이가 숨을 쉴 때마다 고리가 조여드는 게 보였다. 저 발 하나를 두고 배를 돌리는 편이 더 무서웠다.",
-      "sourceHash": "2addd1ed42e491e6de7292101a9661557298b61277827ba04d73ec339e0567a2",
-      "t": "Yeoni stopped her outstretched hoof. Neither the body she could return to nor the way back was certain yet. But she could see the ring tighten with every breath the tiger took. Leaving that one paw behind felt more frightening than stopping."
+      "source": "연이도 내민 발을 도로 거둘 뻔했다. 아까 꽃잎 한 장이 어떻게 됐는지 벌써 잊었나. 그사이 호랑이가 숨을 한 번 들이켰고, 발목에 감긴 고리가 그만큼 더 파고들었다.",
+      "sourceHash": "51964cbb520f1875608315c623c7c8fedb9634091788ce83a2e9f2226f0d2d09",
+      "t": "Yeoni almost drew her hoof back. Had she already forgotten what happened to that petal? The tiger drew a breath, and the ring sank that much deeper into her ankle."
     },
     {
       "id": "ep-01a:8",
@@ -92,15 +92,15 @@
     },
     {
       "id": "ep-01a:11b",
-      "source": "나 삼각김밥 떨어뜨린 날도 이렇게 오래 협상 안 했어.",
-      "sourceHash": "d3ec5180449f49b9dad1447e5e50325f031aa76b55a2786ce03980993f86ccdc",
-      "t": "I didn't negotiate this long when I dropped my rice triangle."
+      "source": "나 오늘 삼각김밥도 제대로 못 뜯은 애야. 자꾸 움직이면 나도 장담 못 해.",
+      "sourceHash": "6e30a6fda59a85d36974afbae164cf93f1cc260c7271f1b21e177f438eafc0e4",
+      "t": "Hey, I lost half my lunch just unwrapping a rice triangle today. Keep squirming and I can’t promise anything."
     },
     {
       "id": "ep-01a:12",
-      "source": "영냥이의 발톱 끝에 금빛이 맺혔다. 곧장 베면 호랑이의 발도 다칠 각도였다. 영냥이는 칼날 같은 빛을 거두고 연잎을 비스듬히 눌렀다. 물살의 방향이 바뀌었다. 팽팽하던 고리가 아주 잠깐 느슨해졌다.",
-      "sourceHash": "ab5b66c6152f900e8a1383eb9156d2e8ed0aa10568f85ea6e80b5553f60af30a",
-      "t": "Gold gathered at the tips of Yeongnyangi's claws. A direct cut at that angle would injure the tiger's paw too. Yeongnyangi withdrew the blade-like light and tilted the leaf. The current changed direction. For one brief instant, the taut ring loosened."
+      "source": "영냥이의 발톱에 맺혔던 금빛이 사그라들었다. 저대로 그었다간 발까지 벨 판이었다. 영냥이가 연잎 한쪽을 지그시 밟아 물길을 틀자 고리 안에 잎자루 하나 들어갈 틈이 났다.",
+      "sourceHash": "79fbabe11da994b244a757e313dd10b5dff75fce95756158fdb2a1b8e0854734",
+      "t": "The gold at the tips of Yeongnyangi’s claws faded. A cut from here would slice right into the paw. He pressed one edge of the leaf down, shifting the current just enough to slip a leaf stem inside the ring."
     },
     {
       "id": "ep-01a:13",
@@ -116,9 +116,9 @@
     },
     {
       "id": "ep-01a:14",
-      "source": "연이가 제 이마로 호랑이의 어깨를 밀었다. 둘은 함께 젖은 연잎 위로 굴렀다. 고리만 강물에 남아 허공을 움켜쥐듯 오므라들었다. 방금까지 발이 있던 자리를 세 번 물더니, 검은 물거품으로 터졌다.",
-      "sourceHash": "e94ba0d500356d3235cc40573d85242ef8fb9bcde921800812ae97c465d95841",
-      "t": "Yeoni pressed their forehead against the tiger's shoulder. They rolled together onto the wet leaf. The ring stayed behind in the river and contracted, clutching at empty air. It bit three times at the place the paw had been, then burst into black foam."
+      "source": "연이가 이마로 호랑이 어깨를 들이받았다. 둘이 엉켜 연잎을 구르는 사이 빈 고리가 방금까지 발이 있던 자리를 세 번이나 물어뜯더니 검은 거품이 되어 터졌다.",
+      "sourceHash": "d3be8627aa7d7cc45673670d14911f63d96f7c36fa96d8f53c3e8c8719edfa98",
+      "t": "Yeoni rammed her forehead into the tiger’s shoulder. As they tumbled over each other across the leaf, the empty ring snapped three times at the spot where the paw had been, then burst into black foam."
     },
     {
       "id": "ep-01a:15",
@@ -146,14 +146,14 @@
     },
     {
       "id": "ep-01a:17",
-      "source": "호랑이는 연이의 코에 난 생채기를 보았다. 망토 끝을 당기며 붉은 눈이 가늘어졌다. 연이가 얼굴을 찡그릴 때마다 호랑이의 꼬리 끝이 한 번씩 까딱였다. 숫자를 세는 것처럼.",
-      "sourceHash": "87cee48e76894aab5c3e3289c884cdf058af3572babf26e26526d45d1f80d863",
-      "t": "The tiger studied the scrape on Yeoni's nose. Red eyes narrowed as she tugged her cloak. Each time Yeoni winced, the tip of the tiger's tail twitched, as though counting."
+      "source": "연이가 코를 찡그리면 망토 끝에 가려진 꼬리가 까딱했다. 혹시나 해서 한 번 더 찡그려 봤다. 또 까딱했다.",
+      "sourceHash": "c980446a4f94d50170815d722904fb1b9b5ee8c57685fc159ef45a56df846d66",
+      "t": "When Yeoni wrinkled her nose, a tail twitched beneath the edge of the cloak. Just to check, she tried it again. Another twitch."
     },
     {
       "id": "ep-01a:petal-1",
-      "source": "붉은 눈이 생채기에서 정수리로 올라갔다. 머리 위 꽃의 다섯 잎 가운데 한 장만 물이 빠진 듯 하얬다. 호랑이의 시선은 그 한 장에서 한참 머물렀다.",
-      "sourceHash": "91f0efa578ff0b8b5be1d6fc51c1cba3a07cb80b29772dd9cafdf270d1971cc8",
+      "source": "코에 난 생채기를 살피던 붉은 눈이 정수리에 가서 멎었다. 다섯 장 중 하얗게 바랜 꼭 그 한 장에.",
+      "sourceHash": "985d7e94a24dd1294420e10fe5c2ee3e012309e5e855bdffa5813cd703550355",
       "t": "The red eyes moved from the scrape to her crown. Of the flower's five petals, one alone was washed white. The tiger's gaze lingered there."
     },
     {
@@ -248,9 +248,9 @@
     },
     {
       "id": "ep-01a:27",
-      "source": "연이가 웃었다. 호랑이는 함께 웃는 대신 귀를 낮췄다. 붉어진 귀 안쪽을 망토로 감추자 연이는 목소리를 더 부드럽게 낮췄다. 호랑이의 꼬리 끝이 또 한 번 까딱였다.",
-      "sourceHash": "a7c2e2b0643cf9382058030875ac0571664f856095ca642ea6738495b35c4198",
-      "t": "Yeoni laughed. Rather than join in, the tiger lowered her ears, hiding their flushed insides under her cloak. Yeoni softened her voice. The tiger's tail twitched again."
+      "source": "연이가 웃자 호랑이가 망토를 잔뜩 끌어 올렸다. 귀 안쪽이 빨개진 걸 이미 봐 버렸지만 연이는 모르는 척해 줬다.",
+      "sourceHash": "ca30586d49358b4177ae5448d134674776f04529ef17081208f1185fb97faaad",
+      "t": "At Yeoni’s laugh, the tiger hauled her cloak up to her ears. Yeoni pretended she hadn’t already seen how red they were inside."
     },
     {
       "id": "ep-01a:28",
@@ -314,9 +314,9 @@
     },
     {
       "id": "ep-01a:36",
-      "source": "연이는 코에 남은 붉은 망토의 실오라기를 떼어 앞발 위에 올렸다. 어쩐지 버릴 수가 없었다. 섬의 안개 너머에서 검은 호랑이가 돌아보았다. 표정은 사라졌고, 붉은 눈만 물 위에 두 점 남았다.",
-      "sourceHash": "63d0d280e270807a94d19d3454e269131c05fcd20ffb3aa6db2d11d17f1218c0",
-      "t": "Yeoni pulled a red strand from the cloak off their nose and laid it on a hoof. Somehow, they could not throw it away. Beyond the island mist, the black tiger looked back. Its face had gone blank. Only two red points remained above the water."
+      "source": "코에 붙은 붉은 실오라기를 떼다가 연이가 고개를 들었다. 섬에 다다른 호랑이가 이제야 이쪽을 돌아보고 있었다. 안개에 가려 두 눈밖에 안 보였다.",
+      "sourceHash": "7c923e101e727c8b4051f0e13b4463834d425f2a557b63e3d1006242c607e6d2",
+      "t": "Peeling a strand of red thread off her nose, Yeoni looked up. The tiger had finally turned back to look at her from the island. Through the mist, all she could see were two eyes."
     },
     {
       "id": "ep-01a:37",
@@ -332,9 +332,9 @@
     },
     {
       "id": "ep-01a:38",
-      "source": "고리가 준 통증은 진짜였다. 망토에서 끊어진 검은 실 끝이 강으로 가라앉았다. 그 아래에서 누군가의 이름이 소리 없이 지워졌다. 연이는 그걸 보지 못했다. 앞발 위에 올려 둔 실오라기만 아직 이상하게 따뜻했다.",
-      "sourceHash": "ec4402bd6ae4cc25c4f6348c4001f98f13c456f07ce0c89e8742cfc3a18f6259",
-      "t": "The ring's pain had been real. A broken black thread sank from the cloak into the river. Beneath it, someone's name silently vanished. Yeoni didn't see. Only the scrap resting on her hoof remained strangely warm."
+      "source": "호랑이가 아파한 건 사실이었다. 다만 망토에서 끊어져 강바닥으로 가라앉은 검은 실 밑에서 이름 하나가 지워졌다는 걸 연이는 알 길이 없었다. 코에서 떼어 낸 붉은 실은 아직 따뜻했다.",
+      "sourceHash": "93f61e1db79ad9a94f1658f75f9ea321ecaf5c8c82b80b6be0140f5cb3b44a9b",
+      "t": "The tiger’s pain had been real. A black thread had snapped off her cloak and sunk to the riverbed. Beneath it, a name had been erased. Yeoni had no way of knowing. The red strand she’d peeled off her nose was still warm."
     }
   ],
   "sourceTitle": "이름 없는 검은 호랑이",

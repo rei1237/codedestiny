@@ -89,6 +89,17 @@ test('the URL decides the language: ?lang= and explicit cookie still redirect, p
   assert.equal(ko.status, 200);
 });
 
+// 언어판이 아직 noindex 라 아래 사이트맵 검사에는 들어가지 않는다. 화면이 실제로 있는지만 본다.
+test('an explicit language opens the matching Explore screen with its conditions', async () => {
+  const worker = edge();
+  const at = (path, lang) => worker.fetch(visit(path, 'US', { headers: { Cookie: 'cd_locale=' + lang + '; cd_locale_explicit=1' } }), asset);
+  const en = await at('/ggulggul/services/?view=consult', 'en');
+  assert.equal(en.status, 302);
+  assert.equal(en.headers.get('Location'), 'https://code-destiny.test/en/ggulggul/services/?view=consult');
+  assert.equal((await at('/ggulggul/services/?view=consult', 'vi')).status, 200);
+  assert.match(readFileSync('app/[locale]/ggulggul/services/page.jsx', 'utf8'), /index:\s*false/);
+});
+
 test('every public destination the ?lang= and explicit-cookie mapping can produce is a real sitemap URL', async () => {
   const locs = new Set([...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]));
   const topics = runInNewContext(source.slice(source.indexOf('const LOCALIZED_ENTRY_TOPICS'), source.indexOf('function visitorLanguage')) + ';[...LOCALIZED_ENTRY_TOPICS, ...CORE_LANGUAGE_ENTRY_TOPICS];');

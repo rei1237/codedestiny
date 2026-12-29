@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-36:1",
-      "source": "하늘배 갑판에 새벽빛이 번졌다. 별구름 아래로 옅은 금빛 길이 하나 열려 있었다. 아까까지 없던 길이었다.",
-      "sourceHash": "9c2cd187dafe4784fc063fb7a1d46607728f9f6d94361db09d8abf1e1cd78a1b",
+      "source": "하늘배에 새벽빛이 비칠 무렵, 별구름 밑으로 아까까지 없던 길이 났다. 옅은 금빛을 띤 길이었다.",
+      "sourceHash": "e8b71ab2f66f878565a8b968e5d2e2d04a4c5fc3080de29dbb7631553ab2475d",
       "t": "Dawn spread across the skyship's deck. Beneath the star clouds, a pale golden path had opened where none had been before."
     },
     {
@@ -40,8 +40,8 @@
     },
     {
       "id": "ep-36:6",
-      "source": "가면 이 손도 같이 가요. 그 동네 사람들은 저를 계속 잊고요. 엄마가 아들을 세 번째로 처음 보는 집이죠.",
-      "sourceHash": "8ec5df3cac7d865f93a47108bf20d28cc7641d3ca4a734dc667c2f9e2110cdb7",
+      "source": "가면 이 손도 같이 가죠. 그 동네 사람들은 또 절 잊을 테고요. 우리 엄마는 아들 얼굴을 세 번째로 처음 보시겠네요.",
+      "sourceHash": "25d1bbbbe9523cd2f78ea79489e7a8123449d1598f03609730217a879bb05b06",
       "t": "If I go, this hand goes with me. And the people there keep forgetting me. A home where my mother meets her son for the first time, for the third time."
     },
     {
@@ -52,8 +52,8 @@
     },
     {
       "id": "ep-36:8",
-      "source": "그건 아침 먹고 정할래요. 사람은 배가 고프면 비싼 결정을 해요.",
-      "sourceHash": "bfe003a78a0b5ed9e5c82c613b250d087ccb1a34f36ad0e124283914de625433",
+      "source": "그건 아침밥부터 먹고 정하죠. 배고플 때 뭘 결정하면 꼭 비싸게 치르더라고요.",
+      "sourceHash": "a4b343113925ffdc8181e2c00061c23d10b1c6f0aacf96e5eb98bebddb57b690",
       "t": "I'll decide after breakfast. Hungry people make expensive decisions."
     },
     {
@@ -64,8 +64,8 @@
     },
     {
       "id": "ep-36:10",
-      "source": "모카가 갑판 한쪽에 작은 화로를 피웠다. 별구름에서 건진 이슬로 죽을 끓였다. 냄새가 소박하고 따뜻했다.",
-      "sourceHash": "81cd387a9eb389bdb4731343477239575bf3a8cb54472f7a6c5cdab4886a1146",
+      "source": "모카는 갑판 한쪽에 작은 화로를 피우고 별구름에서 받아 둔 이슬로 죽을 쑤기 시작했다. 금세 구수한 냄새가 났다.",
+      "sourceHash": "3f5e76118e8ef3c12d721683801a9bf995328746f22bbee201c7287256ba151e",
       "t": "Moka lit a small brazier on one side of the deck. He cooked porridge with dew gathered from the star clouds. It smelled simple and warm."
     },
     {
@@ -106,14 +106,14 @@
     },
     {
       "id": "ep-36:17",
-      "source": "윤달은 웃으며 품에서 접힌 종이를 꺼냈다. 자기 명식이었다. 시 칸 하나가 오래 비어 있던 자리에 새 글자가 반듯하게 들어가 있었다.",
-      "sourceHash": "717bb1de17521e4d775f65dc0cd74d527ab2a4753d6ce65131f4e977f2603c40",
+      "source": "웃으며 품에서 꺼내 펼친 종이는 윤달 자신의 명식이었다. 오래도록 비어 있던 시 칸에 새 글자가 반듯하게 들어앉아 있었다.",
+      "sourceHash": "6b0c566d0384c0935ca52aef58e4e537859339891ee8c5c1c987b1700400562a",
       "t": "Smiling, Yundal drew a folded sheet from his clothes. His own Four Pillars chart. New characters sat neatly in the Hour column that had been empty for so long."
     },
     {
       "id": "ep-36:18",
-      "source": "여덟 글자가 다 찬 걸 보니까 이상해요. 남의 옷을 입은 것 같기도 하고, 드디어 맞는 옷 같기도 하고.",
-      "sourceHash": "cf8431317c2a7e8dce542e1ac615a418ff46bf010368e78d702e794535dde816",
+      "source": "여덟 글자가 다 있으니까 기분이 참 묘하네요. 꼭 남의 옷을 빌려 입은 것 같은데, 입어 보니 또 이렇게 잘 맞을 수가 없어요.",
+      "sourceHash": "9853c9e12984cc0059acd1beef7a7faa93e750fac11c43d06e0bf1bb4722c5ea",
       "t": "It's strange seeing all eight characters filled in. Like wearing someone else's clothes, and like finally wearing clothes that fit."
     },
     {
@@ -184,14 +184,14 @@
     },
     {
       "id": "ep-36:30",
-      "source": "계약서 제7조. 본인 입으로 시각을 말하랬는데 이름은 안 물어봤잖아요. 청토끼가 이름을 이미 갖고 있었던 거예요.",
-      "sourceHash": "6f4df5e6e9dca918571f9a9c948cd3fd71e59004b851f93a0f6144091132ded7",
+      "source": "계약서 제7조요. 몇 분에 태어났는지까지 본인 입으로 말하라면서 정작 이름은 안 물어봤잖아요. 청토끼가 이름은 벌써 갖고 있던 거죠?",
+      "sourceHash": "77a657db727c5134dd91569df22ea84b89c77b2ec4e7a4be555b1ea6e676353f",
       "t": "Article Seven. It said you had to state your birth time yourself, but it never asked your name. Blue Rabbit already had your name."
     },
     {
       "id": "ep-36:31",
-      "source": "숙녀분은 회계 감사를 했어야 해요.",
-      "sourceHash": "08f8bab427adf1a0db0d38424e012417fa6d62e9c6bcbbe0c3acbbfd251e8c63",
+      "source": "숙녀분, 왜 회계 감사 쪽으로 안 가셨어요?",
+      "sourceHash": "911fa8141de51e9bf17557c858d00fa129aa97994d579bf094297414ec556e07",
       "t": "My lady, you should have become an auditor."
     },
     {
@@ -214,8 +214,8 @@
     },
     {
       "id": "ep-36:35",
-      "source": "웃음 끝에 짧은 정적이 왔다. 화로의 숯이 탁 튀었다. 연이는 펜을 내려놓았다.",
-      "sourceHash": "f5a87236240985439dc94996ea5043f41414c8afe442babf3daa930b2e39a36c",
+      "source": "잠깐 웃음이 그쳤을 때 화로 안에서 숯이 탁 튀었다. 연이는 적던 펜을 내려놨다.",
+      "sourceHash": "d399342ec9766b813d3bf027dd31149fc616eb0009c3e4399289a92a6dad56b8",
       "t": "A brief silence followed his laugh. Charcoal cracked in the brazier. Yeoni put down their pen."
     },
     {
@@ -226,14 +226,14 @@
     },
     {
       "id": "ep-36:37",
-      "source": "적어 둬도 잊힐 거예요. 종이는 남는데 읽는 사람이 이상하다고 생각하겠죠. 이건 누구 이름이지.",
-      "sourceHash": "8ec76cedca969bf8f14caf5e412e292537e8c9a1e5b59c94cbb075d3568f9ba0",
+      "source": "써 놓으셔도 잊으실 텐데. 나중에 수첩을 펴 보곤 이상하다 하시겠죠. 이게 대체 누구 이름이지?",
+      "sourceHash": "a0c9fc2599727afff8e98a1cc4d34e8924b2f05764482d419b52a316f16334cf",
       "t": "Even written down, it'll be forgotten. The paper will remain, but whoever reads it will wonder: whose name is this?"
     },
     {
       "id": "ep-36:38",
-      "source": "그럼 계속 읽을게요. 이상하다고 생각할 때마다.",
-      "sourceHash": "e43670fa6a2f72952ba7c17be77ea3ada17b526339ec7dded6f314091f43c6b9",
+      "source": "그럼 이상하다 싶을 때마다 다시 읽을게요. 또 잊어버리면 또 읽고.",
+      "sourceHash": "7ccc9ce7b87f31b3f0a381117db178ee522ae278652bbd80cc39d35202afeecd",
       "t": "Then I'll keep reading it. Every time I wonder."
     },
     {
@@ -268,9 +268,9 @@
     },
     {
       "id": "ep-36:44",
-      "source": "아뇨, 길 막으러 온 거 아니에요. 저 보러 온 거예요. 제가 갈지 안 갈지.",
-      "sourceHash": "d49bc2bfcbb96cb9f7b768f5fe4db77f6c358ac6a3dbd3d75241915c53a05382",
-      "t": "No. It didn't come to block the road. It came to watch me. To see whether I go."
+      "source": "제가 저 길로 집에 가나 안 가나, 그걸 구경하러 오신 거예요.",
+      "sourceHash": "bda94b600b7507ab63aa970e056f732f6a9c69dce8d211b4b37920bbf967ea93",
+      "t": "It came to watch whether I’d take that road home."
     },
     {
       "id": "ep-36:45",
@@ -316,8 +316,8 @@
     },
     {
       "id": "ep-36:52",
-      "source": "이 구멍, 흑월이 죽어야 닫혀요. 그럼 흑월한테 가는 사람 옆에 있는 게 제일 빠른 길이죠.",
-      "sourceHash": "c68cd9e6316efc7cc63178c4096828858c3eeb8abaf8c607a31f99dd371c635a",
+      "source": "흑월이 죽어야 이 구멍도 닫힌다잖아요. 마침 여기 흑월을 찾아가겠다는 분이 계신데, 제가 어디로 가야 제일 빠르겠어요?",
+      "sourceHash": "c901c9130918fd87adeb7124cc497148d373925305de83b1a3359e575d04a602",
       "t": "This hole closes only when Black Moon dies. So the quickest way is to stay beside the person heading toward Black Moon."
     },
     {
@@ -328,8 +328,8 @@
     },
     {
       "id": "ep-36:54",
-      "source": "아뇨, 저 때문이에요. 이렇게 말하면 덜 미안하죠?",
-      "sourceHash": "e7c0668d84bf88a6af393885a2983172e7506de4fbb34943a3fbb6271cbe6b9d",
+      "source": "절 위해서라니까요. …제가 이렇게 말하면 조금은 덜 미안하시죠?",
+      "sourceHash": "8ef8e23e77e7355abd9b3defa53ddf5c128f31afe3e8f499f1d76e8edf02b85f",
       "t": "No, because of me. Does putting it that way make you feel less guilty?"
     },
     {
@@ -358,8 +358,8 @@
     },
     {
       "id": "ep-36:59",
-      "source": "윤달의 웃음이 멎었다. 네오의 손목 아래가 비어 있었다. 별빛이 그 손을 그냥 통과했다.",
-      "sourceHash": "8e4b1e237eb6bf521c0efb2f98a12f77f0a10a05b178a26dbfa6088769ad1d25",
+      "source": "윤달의 웃음이 멎었다. 네오의 손목 아래엔 별빛만 보였다. 손이 있어야 할 자리를 그대로 통과하고 있었다.",
+      "sourceHash": "c541df2e1613dfdbfea221147d895f6bb85717b5a3621f9c72853cd7cfc68111",
       "t": "Yundal stopped smiling. Below Neo's wrist was empty space. Starlight passed straight through that hand."
     },
     {
@@ -382,8 +382,8 @@
     },
     {
       "id": "ep-36:63",
-      "source": "메모장에 써 놨더라. 네오 손, 나중에 꼭 보기. 그때까지 미뤄 둘 수가 없어서.",
-      "sourceHash": "9cfc8d78c5e16d823d2e2be333ccd9c9da59537dee2b9e371526b79b6b134599",
+      "source": "메모장에 적어 놨더라. 네오 손, 나중에 꼭 보기. …그 애가 보자는 날까지 미뤄 둘 수가 없어서 그래.",
+      "sourceHash": "ef7a095e617e4cff4414ba6d29fe8be96edda9e4e6628386016f5f8bddb1784d",
       "t": "They wrote it in their notebook. Neo's hand. Must see it later. I can't leave this until then."
     },
     {
@@ -400,8 +400,8 @@
     },
     {
       "id": "ep-36:66",
-      "source": "궁합이 안 맞아요. 숙녀분이랑 저. 제가 봤거든요. 고양이님 자리는 고양이님이 지키세요.",
-      "sourceHash": "e16ee8e780b45b23d6c37e9946157bf843ece3f067383bad25e7f514ed5e688a",
+      "source": "저하고 숙녀분은 궁합이 안 맞거든요. 제가 직접 봤으니 틀림없어요. 고양이님 자리는 고양이님이 지키세요.",
+      "sourceHash": "27ce35084606aefde779d28a86dcddce6e7a0ebe50cfc6ade4966a616ea73e2a",
       "t": "Our compatibility is wrong. My lady and I. I've checked. Keep your own place, Mr. Cat."
     },
     {
@@ -412,8 +412,8 @@
     },
     {
       "id": "ep-36:68",
-      "source": "농담 아니에요. 사라질 생각부터 하는 수호자는 위험해요. 그 생각이 진짜 문을 열어요.",
-      "sourceHash": "f6918f0d36d95732525e7f0cab96620d84dac7b4a2ec36b64b9bfec6dfe6dd8a",
+      "source": "이럴 때 농담하겠어요? 수호자가 자꾸 자기가 사라진 다음 일부터 생각하면 위험해요. 그렇게 생각하다 정말로 문이 열리거든요.",
+      "sourceHash": "7790218ae37aaab4215c26c376c9ba5b98485eb25ac6f94d7cd4da3578d497c8",
       "t": "I'm not joking. A guardian whose first thought is to disappear is dangerous. That thought opens a real door."
     },
     {
@@ -424,8 +424,8 @@
     },
     {
       "id": "ep-36:70",
-      "source": "그럼 이것만. 그 애가 날 잊으면 네가 기억해 줘. 늘 잊히던 너한테 이런 부탁까지 해서 미안해.",
-      "sourceHash": "3c3352b510e22041e0911bf5da5728c885134835fd71ca2dfa9c54999786dee9",
+      "source": "그럼 부탁 하나만 바꾸자. 그 애가 날 잊거든 네가 좀 기억해 줘. …늘 잊히는 쪽이었던 너한테 미안하다.",
+      "sourceHash": "6f3fe666739062933149cc63fa5714783e979116faeccd8b50e8fe6df27ccf98",
       "t": "Then just this. If they forget me, remember me. I'm sorry to ask even that of you, when you've always been the forgotten one."
     },
     {
@@ -442,8 +442,8 @@
     },
     {
       "id": "ep-36:73",
-      "source": "할머니. 저 시 찾았어요. 닭보다 먼저 울었대요, 제가.",
-      "sourceHash": "f94c8a430ac7e52a34d956231947a890b9f02847d6687d48980c974e4ed4d7fa",
+      "source": "할머니, 저 태어난 시간 찾았어요. 제가 닭보다 먼저 울었다면서요.",
+      "sourceHash": "876e5b61da59b183bff116ff56ccc13dcb8b6c2e9101fe95fe3a55d1524cd146",
       "t": "Grandmother. I found my hour. They say I cried before the rooster."
     },
     {
@@ -508,8 +508,8 @@
     },
     {
       "id": "ep-36:84",
-      "source": "연이는 가까운 실 하나에 손을 대었다. 장면이 번쩍 떠올랐다. 비 오는 정류장. 우산 하나. 젖은 운동화 두 켤레.",
-      "sourceHash": "4f5ffbf3fdccfc556ae24a07b3faf5a176beeec7ffa468afaf2937c5c94dd8c7",
+      "source": "손 가까이 늘어진 실 하나를 건드리자 눈앞에 비 내리는 정류장이 번쩍 나타났다. 우산 하나 아래 운동화 두 켤레가 젖어 있었다.",
+      "sourceHash": "367cac4ff56090e69d3ad75851494dc3124c6c41cad13c6f6fdedcd78ba66823",
       "t": "Yeoni touched a nearby thread. A scene flashed up: a rainy bus stop. One umbrella. Two pairs of wet sneakers."
     },
     {
@@ -568,8 +568,8 @@
     },
     {
       "id": "ep-36:94",
-      "source": "모카가 슬쩍 다른 실을 건드렸다. 장면이 떠올랐다. 낯선 부엌, 김이 오르는 솥, 누군가의 웃음소리. 모카는 화들짝 손을 뺐다.",
-      "sourceHash": "fab7d3001e5cf1aa68502fb9c26112d546a3db6d0149065db60377f9559c8b04",
+      "source": "모카가 옆에 늘어진 실을 슬쩍 건드렸다가 화들짝 손을 뺐다. 낯선 부엌에서 솥에 김이 오르고 누군가 웃는 소리가 들리던 참이었다.",
+      "sourceHash": "307fc84064a255cb7040e67a8310ebce1975308e9b02c19eaf538c09ca367d5b",
       "t": "Moka furtively touched another thread. A scene appeared: an unfamiliar kitchen, a steaming pot, someone's laughter. He snatched his paw away."
     },
     {
@@ -658,8 +658,8 @@
     },
     {
       "id": "ep-36:109",
-      "source": "내려간 사람은 다 돌아왔어요. 제가 아는 한은요. 물론 제가 아는 게 별로 없죠.",
-      "sourceHash": "f93199395b9922bec239e2e51cada391ee0de9a59b4b9677233a5331bf758468",
+      "source": "제가 아는 분들은 다 돌아오셨는데요. 하긴, 제가 아는 분이 워낙 몇 안 되긴 하네요.",
+      "sourceHash": "168c21e6bbc5c1b76a97fd18b0a7760b011f8d19dd2d56a3d8798a88adf8c8e7",
       "t": "Everyone who went down came back. As far as I know. Admittedly, I don't know much."
     },
     {

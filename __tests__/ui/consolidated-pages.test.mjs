@@ -10,16 +10,35 @@ const worker = (await import('data:text/javascript;base64,' + Buffer.from(source
 // Policy canonical pages import these shared content modules; keep the source,
 // while every HTTP visit to its old public address permanently redirects.
 const policyAliases = new Map(STATIC_POLICY_ROUTES.flatMap(route => route.aliases.map(alias => [alias, route.canonical + '/'])));
+// ConsultationHub 를 지울 때까지만 허용하는, 화면 파일이 남아 있는 출발지
+const PAGE_STILL_BUILT = new Set(['/consultations']);
 test('every retired page redirects once to an existing destination and retains input', async () => {
   for (const [from, to] of Object.entries(map)) {
     for (const suffix of ['', '/']) {
       const response = await worker.fetch(new Request('https://code-destiny.com' + from + suffix + '?question=test&lang=ja'), {}, {});
       assert.equal(response.status, 301);
-      assert.equal(response.headers.get('location'), 'https://code-destiny.com' + to + '?question=test&lang=ja');
+      const [page, extra] = to.split('?');
+      assert.equal(response.headers.get('location'), 'https://code-destiny.com' + page + '?question=test&lang=ja' + (extra ? '&' + extra : ''));
     }
-    assert.equal(map[to.replace(/\/$/, '')], undefined);
-    if (to !== '/ggulggul/') assert.ok(['js', 'tsx'].some(ext => fs.existsSync(path.join(root, 'app', to, 'page.' + ext))));
-    if (!policyAliases.has(from)) assert.ok(!['js', 'tsx'].some(ext => fs.existsSync(path.join(root, 'app', from, 'page.' + ext))));
+    const page = to.split('?')[0];
+    assert.equal(map[page.replace(/\/$/, '')], undefined);
+    if (page !== '/ggulggul/') assert.ok(['js', 'tsx'].some(ext => fs.existsSync(path.join(root, 'app', page, 'page.' + ext))));
+    if (!policyAliases.has(from) && !PAGE_STILL_BUILT.has(from)) assert.ok(!['js', 'tsx'].some(ext => fs.existsSync(path.join(root, 'app', from, 'page.' + ext))));
+  }
+});
+
+test('the old consultation list opens Explore while every product screen stays put', async () => {
+  for (const [from, to] of [
+    ['/consultations/', '/ggulggul/services/?view=consult'],
+    ['/consultations/?utm_source=a&utm_campaign=x%20y', '/ggulggul/services/?utm_source=a&utm_campaign=x+y&view=consult'],
+  ]) {
+    const response = await worker.fetch(new Request('https://code-destiny.com' + from), {}, {});
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('location'), 'https://code-destiny.com' + to);
+  }
+  for (const from of ['/consultations/new-year/', '/consultations/money-bowl/?paymentId=x', '/consultations/reunion-reading', '/premium-unlock/']) {
+    const response = await worker.fetch(new Request('https://code-destiny.com' + from), assets, {});
+    assert.equal(response.headers.get('location'), null, from);
   }
 });
 
