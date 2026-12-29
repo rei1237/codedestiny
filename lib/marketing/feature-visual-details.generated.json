@@ -287,18 +287,18 @@
       "href": "/karma-destiny-ai/",
       "featureKey": "karma-destiny-ai-consultation",
       "accessType": "unknown",
-      "image": "/feature-details/assets/karma-destiny-ai-960.webp",
+      "image": "/feature-details/assets/karma-destiny-ai-v2-960.webp",
       "aliases": [
         "karma-destiny-ai-consultation",
         "karma-destiny-ai",
         "/karma-destiny-ai/",
         "/karma-destiny-ai"
       ],
-      "catalogImage": "/feature-details/assets/karma-destiny-ai-catalog-320.webp",
+      "catalogImage": "/feature-details/assets/karma-destiny-ai-v2-catalog-320.webp",
       "category": "사주·심층 상담",
       "description": "왜 비슷한 사람에게 계속 끌릴까요?",
       "verification": "verified",
-      "cardImage": "/feature-details/assets/karma-destiny-ai-320.webp"
+      "cardImage": "/feature-details/assets/karma-destiny-ai-v2-320.webp"
     },
     {
       "slug": "saju-guardian",
@@ -5680,7 +5680,7 @@
       "featureKey": "karma-destiny-ai-consultation",
       "featureKeyTo": "",
       "accessType": "unknown",
-      "image": "/feature-details/assets/karma-destiny-ai-960.webp",
+      "image": "/feature-details/assets/karma-destiny-ai-v2-960.webp",
       "aliases": [
         "karma-destiny-ai-consultation",
         "karma-destiny-ai",
@@ -5688,8 +5688,8 @@
         "/karma-destiny-ai"
       ],
       "category": "사주·심층 상담",
-      "headline": "반복되는 매듭을, 다른 선택으로 풀어 봅니다.",
-      "description": "비슷한 관계와 선택이 반복될 때, 사주를 통해 나의 패턴과 바꿔 볼 행동을 돌아보세요.",
+      "headline": "왜 우리는 매일 다툴까?\n전생의 원수일까?",
+      "description": "다툼을 부르는 습관과 대화를 바꿀 한마디를 짚어 봐요.\n두 사람의 사주 궁합도 함께 볼 수 있어요.",
       "panels": [],
       "ctaLabel": "붉은 실 상담 시작하기",
       "evidence": [
@@ -5698,7 +5698,7 @@
         "js/core/service-registry.js"
       ],
       "verification": "verified",
-      "imageAlt": "네오·서한비의 네오와 서한비의 붉은 실 상담 장면",
+      "imageAlt": "달빛 아래 서로를 바라보는 네오와 서한비의 옷깃 사이에 매듭진 붉은 실",
       "benefits": [
         "반복되는 감정의 주제",
         "인연을 보는 상징",
@@ -5759,12 +5759,12 @@
           "panels": [
             {
               "id": "editorial-1",
-              "title": "반복되는 매듭을, 다른 선택으로 풀어 봅니다.",
-              "text": "비슷한 관계와 선택이 반복될 때, 사주를 통해 나의 패턴과 바꿔 볼 행동을 돌아보세요.",
+              "title": "왜 우리는 매일 다툴까?\n전생의 원수일까?",
+              "text": "다툼을 부르는 습관과 대화를 바꿀 한마디를 짚어 봐요.\n두 사람의 사주 궁합도 함께 볼 수 있어요.",
               "src": "/images/service-introductions/karma-destiny-ai.webp",
               "width": 1536,
               "height": 1024,
-              "alt": "네오·서한비의 네오와 서한비의 붉은 실 상담 장면",
+              "alt": "달빛 아래 서로를 바라보는 네오와 서한비의 옷깃 사이에 매듭진 붉은 실",
               "variants": [
                 {
                   "src": "/images/service-introductions/karma-destiny-ai-320.webp",
@@ -5871,23 +5871,23 @@
           "priceKRW": 30000
         }
       ],
-      "catalogImage": "/feature-details/assets/karma-destiny-ai-catalog-320.webp",
+      "catalogImage": "/feature-details/assets/karma-destiny-ai-v2-catalog-320.webp",
       "basis": "실제 상담에 전달된 운세 근거를 바탕으로 반복되는 행동과 관계를 해석합니다. 전생이나 미래의 사건을 확인된 사실로 단정하지 않습니다.",
       "theme": "navy",
       "imageWidth": 1536,
       "imageHeight": 1024,
       "heroVariants": [
         {
-          "src": "/feature-details/assets/karma-destiny-ai-480.webp",
+          "src": "/feature-details/assets/karma-destiny-ai-v2-480.webp",
           "width": 480
         },
         {
-          "src": "/feature-details/assets/karma-destiny-ai-960.webp",
+          "src": "/feature-details/assets/karma-destiny-ai-v2-960.webp",
           "width": 960
         }
       ],
-      "cardImage": "/feature-details/assets/karma-destiny-ai-320.webp",
-      "ogImage": "/feature-details/assets/karma-destiny-ai-og.webp",
+      "cardImage": "/feature-details/assets/karma-destiny-ai-v2-320.webp",
+      "ogImage": "/feature-details/assets/karma-destiny-ai-v2-og.webp",
       "related": []
     },
     "saju-guardian": {

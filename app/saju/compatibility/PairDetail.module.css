@@ -28,7 +28,8 @@
   white-space: pre-line;
   text-wrap: balance;
 }
-.detail h1 { font-size: clamp(1.95rem, 3.35vw, 2.62rem); margin: 12px 0 16px; }
+.detail h1 { font-size: clamp(25px, 3.45vw, 42px); margin: 12px 0 16px; }
+.detail h1 > [data-cd-copy] { display: block; letter-spacing: -.05em; word-break: keep-all; }
 .detail h2 { font-size: clamp(1.52rem, 2.64vw, 2rem); margin-top: 10px; }
 .detail h3 { font-size: 1.35rem; }
 .detail :is(a, summary):focus-visible { outline: 3px solid var(--pair-rose); outline-offset: 3px; }
@@ -46,6 +47,10 @@
 }
 .intro { grid-area: 1 / 1; padding: var(--pair-space) 0 var(--pair-space) var(--pair-inset); position: relative; }
 .intro h1 + p, .spread > p { color: var(--pair-muted); text-wrap: pretty; }
+.intro h1 + p > span[data-cd-copy] { display: block; text-wrap: balance; word-break: keep-all; }
+@media (max-width: 374px) {
+  .intro h1 + p > span[data-cd-copy] { white-space: normal; }
+}
 .kicker { display: flex; align-items: center; gap: 10px; font-size: .875rem; font-weight: 700; color: var(--pair-rose); }
 .kicker::before { content: "✦"; color: #a35f30; }
 .kicker > span { display: block; width: 22px; border-top: 1px solid #b98661; }
@@ -125,7 +130,7 @@
   .hero, .spread, .letter, .plans { grid-template-columns: minmax(0,1fr); }
   .art { grid-area: auto; width: 100%; height: clamp(195px, 66vw, 340px); mask-image: linear-gradient(black 59%, transparent 100%); }
   .intro { grid-area: auto; padding: 0 var(--pair-inset) 28px; margin-top: -16px; }
-  .intro h1 { font-size: clamp(1.65rem, 8vw, 2.2rem); line-height: 1.35; }
+  .intro h1 { font-size: clamp(23px, 7.5vw, 41px); line-height: 1.35; }
   .nav a { font-size: clamp(.75rem, 3.5vw, .9rem); }
   .spread { gap: 20px; }
   .letter figure { min-height: 0; aspect-ratio: 3/2; }

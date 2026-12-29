@@ -129,3 +129,35 @@ body:has(:is(input,textarea,[contenteditable=true]):focus) .featureEdition .fort
 @media (forced-colors: active) {
   .featureEdition .featureDetailHero .fortuneAction a { border: 1px solid ButtonText; }
 }
+
+/* Keep the knot between the two pins above the mobile fade. */
+.featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > h2 {
+  font-size: clamp(24px, 7.45vw, 38px);
+  white-space: pre-line;
+  word-break: keep-all;
+  text-wrap: wrap;
+}
+.featureEdition[data-feature="karma-destiny-ai"] .featureScene h2 { white-space: pre-line; word-break: keep-all; }
+.featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > p {
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+@media (min-width: 380px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > p { white-space: pre-line; }
+}
+@media (max-width: 799px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero > .craftedHeroArt {
+    aspect-ratio: 3 / 2;
+    object-position: center;
+    mask-image: linear-gradient(#000 86%, transparent 100%);
+  }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero .featureDetailBody { margin-block-start: -12px; }
+}
+@media (min-width: 800px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero { min-height: clamp(470px, 40vw, 510px); }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > h2 { font-size: clamp(28px, 3.23vw, 42px); }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero > .craftedHeroArt {
+    object-position: 50% 8%;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+  }
+}
