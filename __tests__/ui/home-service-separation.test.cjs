@@ -7,7 +7,7 @@ const doc = new JSDOM(fs.readFileSync('index.html', 'utf8'), {virtualConsole: ne
 test('service chooser retains two real doors without service-home or affiliate content', () => {
   assert.match(source, /href: service.appEntryPath/);
   assert.match(source, /href: YEONGNYANGI.path/);
-  assert.ok(source.includes('root-card-${card.art}'));
+  assert.ok(source.includes('app-library-${card.art}'));
   assert.ok(source.includes('${art}-360.webp'));
   assert.match(source, /<LegacyHomeEntry\s*\/>/);
   assert.doesNotMatch(source, /RecommendationFooter|<HomeMusicVideo|<YehwaHome|<ConsultationDiscovery|styles.bottomNav|buildFaqPageJsonLd/);
