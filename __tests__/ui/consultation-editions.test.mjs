@@ -1,4 +1,5 @@
 import test from 'node:test';
+import conceptLocale from '../../public/i18n/ko/concept.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {listHomeCatalog, listConceptCatalog} from '../../lib/catalog/product-catalog.mjs';
@@ -39,6 +40,20 @@ test('public detail screens have their own scene, editorial copy and page-local 
     assert.equal(screenFields['detail.'+id+'.cta'].base,conceptPrompts[id][3]);
   }
 });
+test('newly available readings use the original web questions, first FAQ and input button', () => {
+  for (const id of ['saju-tier','crush-reading','slump-reading','noble-and-foe']) {
+    const [namespace, ...values] = conceptPrompts[id];
+    const {ui, [namespace]: book} = conceptLocale.concept;
+    const expected = [book.question, book.lead, ui.ctaStart, ui.faqNoviceQ, ui.faqNoviceA];
+    assert.deepEqual(values,[...expected, 'novice']);
+    for (const [index, part] of ['title','intro','cta','question','answer'].entries()) {
+      const f = screenFields['detail.'+id+'.'+part];
+      assert.equal(f.base,expected[index]);
+      assert.equal(f.page,'/consultations/'+id+'/');
+    }
+  }
+});
+
 test('details keep published keys and never bind billing and consent fields as editable copy', () => {
   for(const [key,f] of Object.entries(liveFields)) assert.equal(screenFields[key],f,key);
   for(const [key,f] of Object.entries(screenFields)){

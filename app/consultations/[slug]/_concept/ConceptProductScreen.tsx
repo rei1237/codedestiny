@@ -368,7 +368,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const fits = [1, 2, 3].map((n) => t(`${prefix}.fit${n}`)).filter(Boolean);
   const sample = t(`${prefix}.sample.body`).split("\n\n").filter(Boolean);
   const timeAnswer = needsTime ? "faqTimeRequiredA" : asksPartner ? "faqTimePairA" : needsGender ? "faqTimeOptionalA" : "faqTimeNoneA";
-  const faqs = [["faqNoviceQ", "faqNoviceA"], ["faqTimeQ", timeAnswer], ["faqWhereQ", "faqWhereA"]];
+  const faqs = [["faqTimeQ", timeAnswer], ["faqWhereQ", "faqWhereA"]];
+  if (copy?.[6] !== "novice") faqs.unshift(["faqNoviceQ", "faqNoviceA"]);
   const settled = paymentStageForbidsRepay(stage);
   const action = busy ? t("concept.ui.ctaBusy")
     : settled ? paymentFailureStageCopy(stage as PaymentFailureStage).action
