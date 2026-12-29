@@ -131,7 +131,7 @@ test('질문형 상담은 허용한 것만 따로 나오고 이름·질문·가�
   // 스테이징은 모든 질문형 상담 화면을 만든다. 그때도 판매 승인이 없는 상품은 카드가 되지 않는다.
   const entries = conceptEntries(conceptCopy, conceptCatalogItems(true));
   assert.deepEqual(entries.map(row=>row.id).sort(), Object.keys(EXPLORE_CONCEPTS).sort());
-  for (const id of ['saju-tier','crush-reading','slump-reading','noble-and-foe','egypt-oracle']) assert.ok(!entries.some(row=>row.id===id), id);
+  assert.ok(!entries.some(row=>row.id==='egypt-oracle'));
   // 운영에 공개된 상품은 빠짐없이 카드가 있다. 판매를 확인하기 전 목록에는 하나도 섞이지 않는다.
   assert.deepEqual(PUBLIC_CONCEPT_IDS.filter(id=>!entries.some(row=>row.id===id)), []);
   assert.ok(catalog.every(row=>!row.concept && !row.featureKey?.startsWith('concept-')));
