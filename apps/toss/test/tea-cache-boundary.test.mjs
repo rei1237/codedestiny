@@ -24,6 +24,7 @@ async function generate({ tossNative, attempts = 0 }) {
     TEA_MAX_ROUNDS: 3,
     FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS: 1024,
     FORTUNE_TEA_PROMPT_REV: 1,
+    usesTeaQuestionAdvice: request => request?.teaPromptRevision >= 10,
     hasGeminiKey: () => true,
     saveTeaCheckpoint: async (...args) => saves.push(args),
     runWithAiLocale: (_locale, fn) => fn(),
