@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-43:1",
-      "source": "탑은 가까이서 보니 더 높았다. 벽돌 틈마다 검은 물이 배어 나왔다. 꼭대기의 번개는 치지도 않고 사라지지도 않았다. 그냥 감겨 있었다.",
-      "sourceHash": "33e9863bd14c695388ccbd815e725b39c61118f54816f84017716dc4b880555a",
+      "source": "가까이 다가갈수록 탑은 더 높아 보였다. 벽돌 틈마다 검은 물이 배어 나오고 꼭대기엔 번개가 감겨 있었다. 저대로 내리치든가 사라지든가 할 것이지, 꼼짝도 안 했다.",
+      "sourceHash": "437537f723cc8076eebdfef6397443018da64c55039fcbe3a5255d6bbd938504",
       "t": "Up close, the tower looked taller still. Black water seeped between its bricks. Lightning at its summit neither struck nor vanished. It simply coiled there."
     },
     {
       "id": "ep-43:2",
-      "source": "16번, 탑. 갑자기 무너지는 카드예요. 쌓아 둔 게 한 번에.",
-      "sourceHash": "baa905ddb254f34bf83bdd793397d2bc9fcaf604905606cb73a8e5fb8ec41282",
+      "source": "16번, 탑이군요. 애써 쌓아 올린 게 예고도 없이 와르르 무너지는 카드예요.",
+      "sourceHash": "05b4ff280104573c6467a1102a8e6a094e782c4080de69c204b7a762a8bdfb1d",
       "t": "Sixteen, the Tower. Sudden collapse. Everything you've built, all at once."
     },
     {
@@ -88,8 +88,8 @@
     },
     {
       "id": "ep-43:14",
-      "source": "탑 안은 계단뿐이었다. 바깥벽을 따라 빙빙 돌아 올라가는 계단. 난간이 없었다. 한 칸 오를 때마다 아래가 더 깊어졌다.",
-      "sourceHash": "af3fd29c4a9e4398801d8a4101c2a6cebc9e4824913063c9f2160fb14d0a9591",
+      "source": "탑 안에는 바깥벽을 따라 굽이굽이 올라가는 계단뿐이었다. 난간도 없어 한 칸 오를 때마다 발아래가 얼마나 깊어졌는지 훤히 보였다.",
+      "sourceHash": "4da2b2e143ca199b4c565122ffac562972853f37400f633c241aafa84208538b",
       "t": "Inside the tower was nothing but stairs, spiraling upward along the outer wall. No railing. With every step, the drop below grew deeper."
     },
     {
@@ -106,8 +106,8 @@
     },
     {
       "id": "ep-43:17",
-      "source": "계단 한 칸이 무너졌다. 모카가 발을 헛디뎠다. 윤달이 장갑 낀 손으로 모카의 꼬리를 잡았다.",
-      "sourceHash": "ac7efc3c0aba5545d682e7d2885605d912f6385058d682e3292daa28c70a88bd",
+      "source": "갑자기 계단 한 칸이 푹 꺼졌다. 모카가 발을 헛디디는 순간 윤달의 장갑 낀 손이 꼬리를 낚아챘다.",
+      "sourceHash": "47d0a9a259791c20ac372d24df83e4e65081490726433c3afdfcd766b476de65",
       "t": "A step crumbled. Moka lost his footing. Yundal caught his tail with his gloved hand."
     },
     {
@@ -160,14 +160,14 @@
     },
     {
       "id": "ep-43:26",
-      "source": "계단이 우리 발을 세고 있어요. 뛰면 더 길어져요. 이 탑은 서두르는 사람한테 길어지는 탑이에요.",
-      "sourceHash": "80ec1b867a4ff220d105ca6974c813d747d2ed3bc4caa750c62b92b7d65ef5e1",
+      "source": "뛰면 계단도 늘어나요. 아까부터 우리 발을 세고 있거든요. 여기선 서두르는 사람만 손해예요.",
+      "sourceHash": "b45546f05ce62daa923a2840908f9f340ed16575f3f27bd99fa4811fd004600c",
       "t": "The stairs count our footsteps. Run, and they grow longer. This tower stretches for people in a hurry."
     },
     {
       "id": "ep-43:27",
-      "source": "일행은 숨을 맞춰 걸었다. 네오가 한 번 숨을 내쉬면 연이도 한 계단 올랐다. 모두 같은 속도가 되자 계단은 더 늘어나지 않았다.",
-      "sourceHash": "9642aef117a25f94b8c50563b9be78ea7015dc12134c4e7eff01bb83c32d759a",
+      "source": "네오가 숨을 한 번 내쉴 때마다 연이는 딱 한 칸씩만 올라갔다. 다른 일행까지 그 숨에 발을 맞추자 계단이 더는 늘어나지 않았다.",
+      "sourceHash": "b8cddf286a210166dc211a3d1d41ab952f1a86c792e07743cb9b46a6ce21dc00",
       "t": "They walked with their breathing matched. Each time Neo exhaled, Yeoni climbed one step. Once everyone shared the same pace, the stairs stopped lengthening."
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "id": "ep-43:31",
-      "source": "아파요. 그래서 앞에 서는 거예요. 아픈 쪽이 앞에 서야 뒤에 있는 사람이 덜 아프니까.",
-      "sourceHash": "0c3366375063ab7fcbba6c1fbbbaab6668cd9a2e9518ebbc7910e2a70ad18f73",
+      "source": "아프죠. 그러니까 제가 앞에 서겠다는 거예요. 뒤에 있는 애라도 좀 덜 아프게.",
+      "sourceHash": "df43e8c0dc6eb53e3ed6a53d8cf20acdbcc9985e58385771867f382e066d7e9f",
       "t": "It hurts. That's why I stand in front. If the one who hurts takes the front, the person behind hurts less."
     },
     {
@@ -268,14 +268,14 @@
     },
     {
       "id": "ep-43:44",
-      "source": "연이의 입이 닫혔다. 그 말 한 군데는 반박할 수가 없었다. 숨긴 건 맞았다. 다친 걸 숨기고, 이름을 숨기고, 첫 번째 봄을 숨겼다.",
-      "sourceHash": "f2d0b2170906ef580ce17b148bb451a85396cb15f0989e8ec7269694afad43aa",
+      "source": "그 말에는 차마 대꾸를 못 했다. 다친 것도, 이름도, 첫 번째 봄에 있었던 일도 네오가 연이한테 숨긴 게 맞았다.",
+      "sourceHash": "3141e7f09e1d11c9e793131597305f775e5b7e481f5302508afff39f14c17fa9",
       "t": "Yeoni's mouth closed. On that one point, they couldn't argue. He had hidden things: his wounds, his name, the first spring."
     },
     {
       "id": "ep-43:45",
-      "source": "숨긴 건 화나. 엄청 화나. 근데 그건 내가 따질 거야. 네가 따질 일이 아니야.",
-      "sourceHash": "d204b1cb41931476ad4a98ba531b1a967c7f1dd6774f06d3724d9c7fa297d8f3",
+      "source": "나도 화나. 나한텐 왜 한마디도 안 했냐고 따질 거야. 근데 그걸 왜 네가 대신 따져?",
+      "sourceHash": "c67da125b4e9f2763ef9958f9458b5d44d1ff813959a735e2612f95b728ec9df",
       "t": "I'm angry he hid it. Very angry. But that's for me to confront him about. Not you."
     },
     {
@@ -304,8 +304,8 @@
     },
     {
       "id": "ep-43:50",
-      "source": "그 아이는 그릇이 아니다. 내가 앉은 자리는 뚜껑이 아니라 의자다. 같이 앉으려고 가져다 놓은.",
-      "sourceHash": "58ea81833a2e66b0738faa1dbf8d30fb969775bf822b735ca4c8a69d609ea720",
+      "source": "그 아이더러 그릇 소리 그만해라. 내가 앉은 자리도 뚜껑 따위가 아니야. 옆에 같이 앉으려고 의자 하나 가져다 놓은 거다.",
+      "sourceHash": "8e28e3fa89903f4454acad6d4cc0048449695e92e579277c33b40d01cff35450",
       "t": "That child is not a vessel. The place where I sit isn't a lid. It's a chair. One I brought so we could sit together."
     },
     {
@@ -358,8 +358,8 @@
     },
     {
       "id": "ep-43:59",
-      "source": "바닥이 기울었다. 벽돌이 쏟아졌다. 연이의 발밑이 사라졌다. 서한비가 우산 손잡이를 내밀었다. 연이의 손가락이 손잡이 테이프에 닿았다가 미끄러졌다.",
-      "sourceHash": "435003e7b4002dae2e5be6870a5ce7918e4cd203aaf3134959ee7713eb360f80",
+      "source": "벽돌이 쏟아지며 바닥이 기울었다. 한비가 내민 우산 손잡이에 손가락이 닿았는데, 테이프를 감은 부분에서 그만 미끄러졌다. 발밑이 텅 비었다.",
+      "sourceHash": "bad42138d52bbda26432abc7670fe42cb6543806b4bf68318a572f7bf6756001",
       "t": "The floor tilted. Bricks rained down. The ground disappeared beneath Yeoni. Seo Hanbi held out the umbrella handle. Yeoni's fingers touched the tape, then slipped."
     },
     {
@@ -406,8 +406,8 @@
     },
     {
       "id": "ep-43:67",
-      "source": "연이는 그 이름만 불렀다. 다른 이름은 부르지 않았다. 입술까지 올라온 세 글자를, 이를 악물고 삼켰다.",
-      "sourceHash": "92159d7cdef2f3180e3bf7f42fdca43d78949b67fe026e194c8d2da9b87cbbb2",
+      "source": "연이는 그 이름만 불렀다. 입술까지 올라온 다른 이름 세 글자는 이를 악물고 도로 삼켰다.",
+      "sourceHash": "b1154fcda2d3ae690d4b08d768ecee4c77269f02a172c065da0213c83093a93e",
       "t": "Yeoni called only that name. No other. A three-syllable name rose to their lips; they clenched their teeth and swallowed it."
     },
     {
@@ -424,14 +424,14 @@
     },
     {
       "id": "ep-43:70",
-      "source": "검은 해가 벌어졌다. 네오가 그 안으로 끌려 들어갔다. 마지막까지 연이를 보던 얼굴이 어둠에 가렸다. 해가 닫혔다.",
-      "sourceHash": "acd60ef65610dad4ea9bb52b697efe377892ccdfff88f737088ad19369e1bfe5",
+      "source": "검은 해가 입을 벌려 네오를 끌어들였다. 마지막까지 연이를 보고 있던 얼굴마저 어둠에 잠기고 나서야 해가 닫혔다.",
+      "sourceHash": "5edf234168e329158b80eafe954458d9d85ec096ae2428423730eba4b2b24eba",
       "t": "The black sun opened. Neo was dragged inside. Darkness covered the face that watched Yeoni until the very end. The sun closed."
     },
     {
       "id": "ep-43:71",
-      "source": "조용했다. 탑은 반쯤 남아 있었다. 일행은 무너진 계단 끝에 엉켜 쓰러져 있었다. 하늘의 검은 해는 사라지고 없었다. 배가 부른 짐승처럼.",
-      "sourceHash": "1377442cbe1c404f0399c59354c33f399851ad73439a8358f1694ec2d499f26e",
+      "source": "반쯤 남은 탑에 정적이 내렸다. 무너진 계단 끝에 일행이 한데 엉켜 쓰러져 있었다. 방금까지 그들 머리 위를 차지하고 있던 검은 해는 온데간데없었다.",
+      "sourceHash": "ba8ea8cea1c04bad54b896bcdbec254242d495ad4d1d2a737b306d20f5f2a9ab",
       "t": "Silence. Half the tower remained. The others lay tangled at the end of the broken stairs. The black sun was gone. Like a beast with a full belly."
     },
     {
@@ -466,8 +466,8 @@
     },
     {
       "id": "ep-43:77",
-      "source": "서한비가 말을 멈췄다. 흰 우산. 정류장. 늦게 온 남자. 그 얼굴이 기억에서 다시 지우개질을 당하고 있었다.",
-      "sourceHash": "e1becf96ae1c11640f675fd3a5a162177259ebc0530f6b1cd4520cbf88fbe34c",
+      "source": "흰 우산에, 정류장에, 뒤늦게 뛰어온 남자까지 생각났는데. 한비가 말을 잇는 사이에도 그 남자의 얼굴이 다시 지워지고 있었다.",
+      "sourceHash": "e5ff48402e43f4aa8520c6d460c6deaa55444ae2be659a31c9b68238ba128a71",
       "t": "Seo Hanbi stopped. White umbrella. Bus stop. The man who arrived late. His face was being rubbed out of her memory again."
     },
     {
@@ -478,8 +478,8 @@
     },
     {
       "id": "ep-43:79",
-      "source": "서한비가 코트 안쪽 장부를 꺼냈다. 손바닥만 해진 장부를 급하게 넘겼다. 빈 줄, 빈 줄, 빈 줄. 비가 다 풀어 버린 장부에는 아무것도 남아 있지 않았다.",
-      "sourceHash": "e1d0f36a589167ba8d454415767e4d81cb30501c2368f8b52933576947777be1",
+      "source": "한비가 코트에서 손바닥만 해진 장부를 꺼내 다급히 넘겼다. 한 줄이라도 남았으면 좋으련만, 비가 말끔히 씻어 간 자리마다 빈칸뿐이었다.",
+      "sourceHash": "1c7672ec0cf41980843c3cf95a9c705da0a94c7a5659bef1199dc93c4cfbf928",
       "t": "She pulled the ledger from her coat and flipped urgently through its palm-sized pages. Blank line, blank line, blank line. Rain had unraveled everything. Nothing remained."
     },
     {
@@ -496,8 +496,8 @@
     },
     {
       "id": "ep-43:82",
-      "source": "모카가 소매로 코를 훔쳤다. 그러고는 연이 뒤로 손을 뻗었다. 누군가 당연히 거기 있을 줄 알고. 작은 앞발이 한참 허공에 매달려 있었다.",
-      "sourceHash": "a9e11a6d501d9b97e586b1be205d34122b16b18493be5ab2de8cc980fce577c9",
+      "source": "소매로 코를 훔친 모카가 연이 뒤로 앞발을 뻗었다. 거기 누가 있는 게 당연하다는 듯이. 작은 앞발은 잡아 주는 이 없이 한참을 허공에 떠 있었다.",
+      "sourceHash": "0f6f81d44e46cacbf1a84dcd8e7ef1ad72ba4f364fd235748f5f810f28c2219c",
       "t": "Moka wiped her nose on her sleeve, then reached past Yeoni as if someone would be standing there, of course they would. Her paw hung in the empty air."
     },
     {
@@ -526,8 +526,8 @@
     },
     {
       "id": "ep-43:87",
-      "source": "저는 잊히는 쪽이라서요. 잊히는 게 어떤 건지 알아서, 남이 잊히는 건 꽉 붙잡게 돼요.",
-      "sourceHash": "a926fd7a7d3a5374770af458f79e246ad74436013b1060784d77c1a0f270d435",
+      "source": "제가 늘 잊히는 쪽이었잖아요. 그게 어떤 기분인지 아니까, 다른 사람까지 그렇게 될까 봐 저도 모르게 꽉 붙잡았나 봐요.",
+      "sourceHash": "d8b77c24cc5c0241896f095bb02919cf5bc5e43d5eb17f3165ca7953c6ccd513",
       "t": "Because I'm the one forgotten. I know what that feels like, so when someone else is forgotten, I hold on tight."
     },
     {
@@ -556,14 +556,14 @@
     },
     {
       "id": "ep-43:92",
-      "source": "손끝으로 ‘내 편’을 짚었다. 한 장을 넘겨도 자국이 있었다. 그다음 장에도. 세 장째에선 ‘편’ 자의 마지막 획이 종이를 뚫고 나가 있었다.",
-      "sourceHash": "8785911bb6e25adf0d3de2e0087cb2769e857da0b7b0f5df8584e643fc1b97c3",
+      "source": "손끝으로 ‘내 편’을 짚다 한 장을 넘겨 보았다. 똑같은 자국이 나 있었다. 또 한 장을 넘기자 ‘편’ 자의 마지막 획이 종이를 뚫고 나와 있었다.",
+      "sourceHash": "c5e8b39f16e4557dc5ddf10dd741e6d4ce1aac4b32859b302ce4dbb2478c124e",
       "t": "She traced the words “on my side.” The next page bore the marks too. And the next. On the third, the last stroke had pierced the paper."
     },
     {
       "id": "ep-43:93",
-      "source": "왜 기억이 안 나. 이렇게 세게 썼는데. 내 편이라며. 내 편이 누군데.",
-      "sourceHash": "3216663b50289ed9090cd4b34f03d5fd117b6d507c3bd208fd50f11d634115bf",
+      "source": "내가 얼마나 세게 눌러 썼는데, 왜 생각이 안 나. 내 편이라며. 누군데, 내 편이.",
+      "sourceHash": "f77c5aeba507c54537520019b700cb77c5c666a693ebe1d7692ecafee8456584",
       "t": "Why can't I remember? I pressed so hard. It says on my side. Who was on my side?"
     },
     {

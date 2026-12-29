@@ -52,9 +52,9 @@
     },
     {
       "id": "ep-24:8",
-      "source": "들어가서 뭐 해요. 여기 있다가 오면 바로 보게.",
-      "sourceHash": "7ccc4aca5d2bd9c9571a0ecc8baa4f11787a7397fe24039df68fcc285cf31fd4",
-      "t": "What would I do inside? If I stay here, I'll see him as soon as he comes back."
+      "source": "영냥이가 돌아왔는데 내가 안 보이면 어떡해요. 여기 있으면 바로 볼 수 있잖아요.",
+      "sourceHash": "8c8a02edc75a1438f04a1283e3ec7be2aa34eff49245c854108e269c93707df3",
+      "t": "What if Yeongnyangi comes back and can’t see me? If I stay here we’ll see each other right away."
     },
     {
       "id": "ep-24:9",
@@ -64,8 +64,8 @@
     },
     {
       "id": "ep-24:10",
-      "source": "모카가 연이의 뒷덜미를 물고 끌었다. 삔 뒷발에 감긴 책갈피 리본이 젖은 돌 위에 끌렸다.",
-      "sourceHash": "41cd2fd42d87fdd872d89e693abd7537db0734e6e8f489f07a99307e3818eeca",
+      "source": "모카가 연이의 뒷덜미를 물고 끌어냈다. 삔 발목에 감아 놓은 책갈피 리본이 젖은 돌 위로 길게 끌렸다.",
+      "sourceHash": "e95a1698148cc5b8af306cdbe5c4aa3b806360823bc05430d43a8cefcd32dc03",
       "t": "Moka took her by the scruff and tugged. The bookmark ribbon around her injured leg dragged over wet stone."
     },
     {
@@ -136,8 +136,8 @@
     },
     {
       "id": "ep-24:22",
-      "source": "金克木이에요. 쇠는 나무를 이기니까 고양이님은 숙녀분 옆에서 늘 조심했어요.",
-      "sourceHash": "3b8fca1332c2d15008c6b59a72f7f0e39127785c02748d121b3fe782c22e874b",
+      "source": "쇠가 나무를 이기는 걸 金克木이라고 해요. 고양이님이 숙녀분 옆에서 늘 조심조심하신 것도 그 때문이고요.",
+      "sourceHash": "7f4cf5511695537ead46624969dc32f01cf170a4ca2f65c1bf50aca34445d497",
       "t": "Metal overcomes Wood. That's why Mr. Cat was always careful beside you, my lady."
     },
     {
@@ -160,8 +160,8 @@
     },
     {
       "id": "ep-24:26",
-      "source": "금은 물을 낳고, 물은 나무를 키워요. 사이에 물이 있으면 쇠가 나무를 베지 않고 먹여요.",
-      "sourceHash": "03b1b8fc4c43ad67316f1f7c8e5ad7757c99b13708abe94ce6f74b4b5160f6fd",
+      "source": "보세요. 금에서 물이 나고, 그 물을 먹고 나무가 자라잖아요. 중간에 물 하나만 있으면 나무를 베던 쇠도 나무를 먹여 살려요.",
+      "sourceHash": "9716b6253149c8c659105a782440808349d306387ac3b8e068c480496e1a078c",
       "t": "Metal generates Water, and Water nourishes Wood. With water between, metal feeds wood instead of cutting it."
     },
     {
@@ -190,8 +190,8 @@
     },
     {
       "id": "ep-24:31",
-      "source": "그냥 물이라서요. 고양이님한테 닿을 물은 숙녀분 명식 안에서 흘러야 해요.",
-      "sourceHash": "5cb6c4f0f90cc36fe9f6612ea517e936c6115ec7ef42f36b197aeebe758ded13",
+      "source": "주전자 물로는 안 돼요. 고양이님한테까지 가 닿으려면 숙녀분 명식 안에서부터 물이 흘러야 하거든요.",
+      "sourceHash": "b91170692c1f96590a097ed02d6eff133fcf160de4ab42eb157471ae944090d0",
       "t": "Because it's ordinary water. The water that reaches Mr. Cat must flow from within your chart."
     },
     {
@@ -244,8 +244,8 @@
     },
     {
       "id": "ep-24:40",
-      "source": "둘 다 찾을 거야. 영냥이가 돌아와도 내 물이 얼어 있으면 또 녹잖아.",
-      "sourceHash": "bafcf10e08481bb13670aea8fd63e8332f01a69fb13e6e81ac2e8e942fcd9917",
+      "source": "둘 다 찾아야지. 이대로 영냥이만 데려오면 어떡해. 내 물은 여전히 얼어 있고, 쟤는 또 녹을 텐데.",
+      "sourceHash": "54582888403a08601fc9357f8d9d618f174ca201f221aa0e4d426e890033b18a",
       "t": "Both. Even if he comes back, he'll melt again if my water stays frozen."
     },
     {
@@ -262,8 +262,8 @@
     },
     {
       "id": "ep-24:43",
-      "source": "아픈 건 내가 할게요. 지금 내가 할 수 있는 게 그거 하나예요.",
-      "sourceHash": "54bd06594ce3f6f432dae402a0f49e7ebf9d6b736699fa130d4b13c14b6e8d93",
+      "source": "그거야 제가 아프면 되잖아요. 지금은 그거라도 제가 할게요.",
+      "sourceHash": "259363ee660618bb474ad54302bc7d6a010b257b9242e875cac47b6be62a85b2",
       "t": "Then I'll do the hurting. It's the only thing I can do right now."
     },
     {
@@ -376,8 +376,8 @@
     },
     {
       "id": "ep-24:60",
-      "source": "그 사람 쪽으로 우산 하나가 반쯤 기울었다. 우산을 든 손은 작고 낯이 익었다. 연이 자신의 손이었다.",
-      "sourceHash": "f7ae6f4d1f4e7b29ee74524d4ae23e26170317a1b7a760d208fc606dcb1a1642",
+      "source": "그 사람 머리 위로 우산 하나가 비스듬히 기울었다. 손잡이를 쥔 작은 손이 낯익었다. 저거, 내 손이다.",
+      "sourceHash": "0b0e4871b1631e53efb57cab4ca8cd62c55bbefe83c22346d91d7923e25c9fc9",
       "t": "An umbrella tilted halfway toward that person. The hand holding it was small and familiar. Yeoni's own hand."
     },
     {
@@ -406,8 +406,8 @@
     },
     {
       "id": "ep-24:62",
-      "source": "장면이 끊겼다. 연이는 불을 놓쳤다. 김이 가라앉은 자리에 壬 자는 그대로 얼어 있었고, 금 간 자리는 오히려 더 검어졌다.",
-      "sourceHash": "045e88aed2d137e9a9f219e6bc8fa6aa353169575b4c1d28a2c7b02421cfdfad",
+      "source": "거기서 장면이 뚝 끊겼다. 어느새 불도 놓쳐 버렸다. 허연 김이 걷히자 꽝꽝 언 壬이 그대로 드러났다. 겨우 금을 낸 자리만 더 시커멓게 변했다.",
+      "sourceHash": "2315612a5ebee140a58fb3297732d102b15a79574608012bedbddb68100c1fcb",
       "t": "The scene broke off. Yeoni lost her fire. As the steam settled, 壬 was still frozen, the crack darker than before."
     },
     {
@@ -436,8 +436,8 @@
     },
     {
       "id": "ep-24:67",
-      "source": "불로 얼음을 녹이면 물은 끓어서 날아가요. 숙녀분을 먹이기 전에 다 타 버려요.",
-      "sourceHash": "2f7f960f5d9ddee4ec30fe53218638a335037129436eaea3b679c053bff3003a",
+      "source": "불로 녹이면 물이 끓다가 다 날아가 버려요. 목마른 숙녀분한텐 한 모금도 못 가고요.",
+      "sourceHash": "6c1ce028c4392630008a624fc0a58c3cc0756083cc2f3770dc36a4f91b58bc42",
       "t": "Melt ice with fire, and the water boils away. It burns up before it can nourish you."
     },
     {
@@ -496,8 +496,8 @@
     },
     {
       "id": "ep-24:77",
-      "source": "나는 강. 거기서 마지막으로 봤으니까.",
-      "sourceHash": "00025b6fc09c476620e0333b2fa8da3efd02ab267b22899e33a99078e5618ab6",
+      "source": "난 강으로 갈래. 마지막으로 흔적을 본 데가 거기니까.",
+      "sourceHash": "7e4da4184666848ae74c7b647f20719e646f97e7549a4be578cf67f4dfc5f583",
       "t": "I'll take the river. That's where I last saw him."
     },
     {
@@ -538,14 +538,14 @@
     },
     {
       "id": "ep-24:84",
-      "source": "금은 물을 낳는다. 물이 있으면 칼이 아니어도 된다.",
-      "sourceHash": "f08493c722374112d86d8a6ec790ca04417532349fa86db8af9878ddff3ad936",
+      "source": "금은 물을 낳는다… 그래, 물만 있으면 내가 꼭 칼일 필요는 없지.",
+      "sourceHash": "fb201c37fb81b3de950d911d31c24d8933bfc56d0f1ef80c3cb7c9fbec2b0e6a",
       "t": "Metal generates Water. With water, it needn't be a blade."
     },
     {
       "id": "ep-24:85",
-      "source": "윤달이 오전에 했던 말과 같은 말이었다. 영냥이는 녹이 풀린 앞발을 들어 한참 들여다보았다.",
-      "sourceHash": "4ac20b759cfae86d6d359fa63624e87db9584963d2a50e8017f4c520852b2486",
+      "source": "아침에 윤달이 한 말과 꼭 같았다. 영냥이는 강물에서 앞발을 건져 올려 녹이 풀려 나간 자리를 오래 들여다봤다.",
+      "sourceHash": "ff589033a595cbf71ae89b3231326a12c3a1c72e3cf387a02dd2b5854cdeb55e",
       "t": "The same words Yundal had spoken that morning. Yeongnyangi lifted his paw and studied the dissolved rust for a long time."
     },
     {
@@ -643,8 +643,8 @@
     },
     {
       "id": "ep-24:101",
-      "source": "영냥이는 그 이름을 부르다 말고 입을 다물었다. 부르면 그 애가 올 것이다. 오면, 그 애가 이 손들 앞에 서게 된다.",
-      "sourceHash": "17fb6b9edf8bf0541a7f7f795b5fa138de646881d892bed8136398cbdd80079c",
+      "source": "마저 부르려다 입을 다물었다. 들으면 연이는 올 것이다. 저 손들이 어디까지 뻗어 있는지도 모르고, 제 앞부터 막아서겠지.",
+      "sourceHash": "19113310f368594d0380e0c392b2c57131447fbf9657e003e71e459016ce9cdc",
       "t": "Halfway through calling the name, Yeongnyangi closed his mouth. If he called, Yeoni would come. And then that child would stand before these hands."
     },
     {
@@ -679,8 +679,8 @@
     },
     {
       "id": "ep-24:107",
-      "source": "물가의 진흙 위에 커다란 손바닥 자국이 찍혀 있었다. 사람 손보다 훨씬 컸고, 손가락이 너무 길었다. 그 손자국 한가운데에 하얀 털 한 가닥이 박혀 있었다.",
-      "sourceHash": "51b91e0cfa91c5503e11369465318975056ad68793fec18b6e5090c74aad9b93",
+      "source": "진흙에 손바닥 하나가 깊이 찍혀 있었다. 사람 손이라고 하기엔 터무니없이 크고 손가락이 길었다. 그 한복판에 하얀 털 한 가닥이 박혀 있었다.",
+      "sourceHash": "7e7222387375e43bbe618c1fc176be48915bd11457e4b6fb8e6a38725349a6f7",
       "t": "A large palmprint marked the mud beside the water. Much larger than a human hand, its fingers far too long. At its center lay a strand of white fur."
     },
     {
@@ -703,8 +703,8 @@
     },
     {
       "id": "ep-24:111",
-      "source": "연이는 말을 멈추었다. 모카의 발에 들린 하얀 털을 보았다. 그 아래 진흙 위의 커다란 손자국을 보았다.",
-      "sourceHash": "99d1ebb3855845ac45bbc81b92dba4c3c0727c09148ab5f9bbaa4ad431e1ee2f",
+      "source": "연이의 말이 끊겼다. 모카의 앞발에 하얀 털이 들려 있었다. 거기서 한 뼘만 눈을 내리면, 진흙에 찍힌 커다란 손자국이 보였다.",
+      "sourceHash": "4587e320e95dd42657e465dcbded9331d79ad25a1c5220904d85a83ad3f80a6b",
       "t": "Yeoni stopped. They saw the white fur in Moka's paw. And the great handprint in the mud beneath it."
     },
     {

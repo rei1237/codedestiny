@@ -70,27 +70,27 @@
     },
     {
       "id": "ep-16:11",
-      "source": "연이는 배 아래로 숨을 내려보냈다. 진한 시간 속에서도 숨 하나는 제자리에 내려앉았다. 머리가 조금 맑아졌다.",
-      "sourceHash": "759f2f0bf9161d6107441363245ab2bbb2b320a15d79ab12aaf0c1c6afc2aae4",
+      "source": "지붕 위에서 연습한 대로 숨을 배 아래에 내려놓았다. 눈 한 번 깜빡하기도 힘든데 숨은 거기 얌전히 있었다. 이제 좀 머리가 돌아갔다.",
+      "sourceHash": "eabe36154c69648d8898a0b6eac3277e048b7d4eea4d5270dfeb5aba65a01341",
       "t": "Yeoni lowered their breath beneath their belly. Even in the dense time, one breath settled into its proper place. Their head cleared a little."
     },
     {
       "id": "ep-16:12",
-      "source": "(덫이 재는 게 시간이라면, 나는 모자라. 그런데 이 섬은 처음부터 이상했어.)",
-      "sourceHash": "83b6f828abd19090d08a4439f8f97fca49138144ec9c6223b330ae032c7d429e",
-      "t": "(If the trap measures time, I don't have enough. But this island's been strange from the beginning.)"
+      "source": "(6분 51초를 어디서 구해. 이대로 시간만 재면 난 못 나가. 잠깐만, 이 섬에서 뭘 잴 때…)",
+      "sourceHash": "60d19e36be630be8fab47d5d49ff05415a91bb552c0a7c3e6a896c71317ef031",
+      "t": "(Where am I supposed to find six minutes and fifty-one seconds? If all it does is count time, I’m stuck. Wait. On this island, when they measure things…)"
     },
     {
       "id": "ep-16:13",
-      "source": "(빵 여섯 개랑 주문서 한 장이 같은 무게였지. 이 섬은 길이가 아니라 무게로 재.)",
-      "sourceHash": "5e99d3eefe05d46bc2001697b58bbb04899342eefb98bfdb80e4dae6651ba231",
-      "t": "(Six rolls and one order slip weighed the same. This island measures weight, not length.)"
+      "source": "(시장 저울! 그깟 종이 한 장이 빵 여섯 개만큼 나갔잖아. 주문서에 적힌 대로. 혹시 시간에도 무게가 있나?)",
+      "sourceHash": "79fbd4b94ef2ba75616789f854b807b6732e3925bea57af255fc8076bcd8078c",
+      "t": "(The scales at the market! That slip of paper weighed as much as six rolls, just like it said on the order. Could time have weight, too?)"
     },
     {
       "id": "ep-16:14",
-      "source": "호랑이. 이 덫, 시간을 몇 시간인지로 재? 아니면 얼마나 무거운지로 재?",
-      "sourceHash": "65263bd55cbc73178467a2f935f0c17cb55c484b8941ca08ab22d1ceee9f4ed1",
-      "t": "Tiger. Does this trap measure time by how many hours it is? Or how much it weighs?"
+      "source": "호랑이, 하나만 물어볼게. 이 덫도 시간을 달아서 재? 아니면 몇 시간인지 숫자만 세?",
+      "sourceHash": "db1017cd07129e4010b1f58da7db8fbca2f1daceeb741c4e99f7f67539a6ca82",
+      "t": "Tiger, tell me something. Does this trap weigh time, too? Or just count the hours?"
     },
     {
       "id": "ep-16:15",
@@ -112,9 +112,9 @@
     },
     {
       "id": "ep-16:18",
-      "source": "그럼 이걸로 할게. 빌린 거 말고, 받은 거 말고.",
-      "sourceHash": "7f6d0a35a1da114d14759a453d467f6b453a6db93ca7d949526d18f4f5043217",
-      "t": "Then I'll use this. Nothing borrowed, nothing given."
+      "source": "그럼 토끼한테 빌릴 것도 없네. 여기, 처음에 받은 시간도 빼고 이것만 달아 줘.",
+      "sourceHash": "4605a6d92975af13c60085d7237edf7b4c568150f8a85b85d88f6cfbe9784a4a",
+      "t": "Then I don’t need to borrow from the rabbit. Leave out the time I was given at the start, too. Just weigh this."
     },
     {
       "id": "ep-16:19",
@@ -130,8 +130,8 @@
     },
     {
       "id": "ep-16:21",
-      "source": "저울 바늘이 흔들렸다. 처음에는 조금, 다음에는 크게. 바늘이 한 바퀴를 돌아 72에서 멈췄다.",
-      "sourceHash": "854e99d726ca3c0accb855148c53885d4b8846104aa49ef9f705330bf3bac341",
+      "source": "잘게 떨리던 저울 바늘이 크게 한 번 휘청했다. 저게 어디까지 가려는 거지? 한 바퀴를 꼬박 돈 바늘이 72에 섰다.",
+      "sourceHash": "c7985a773154826d7e5f1a1112475a746019ef101fa136ba347465cd82620d15",
       "t": "The scale's needle trembled. A little at first, then wildly. It made a full circle and stopped at seventy-two."
     },
     {
@@ -208,14 +208,14 @@
     },
     {
       "id": "ep-16:34",
-      "source": "윤달의 손이 모래시계 쪽으로 반쯤 뻗었다. 그때 금 간 천장에서 돌덩이 하나가 연이 머리 위로 떨어졌다.",
-      "sourceHash": "3509490cca740a76a0deb502c3cfbf206cc929f077d34f1d51bc17925a76621b",
+      "source": "윤달이 모래시계를 향해 손을 뻗다 말았다. 금이 간 천장에서 돌덩이 하나가 연이의 머리 위로 떨어지고 있었다.",
+      "sourceHash": "712bb6a0145fcaa3d57beaeba995dc60cdac64e51f17345edc5d55aa280bad88",
       "t": "Yundal's hand reached halfway toward the hourglass. Just then, a chunk of stone fell from the cracked ceiling, straight toward Yeoni's head."
     },
     {
       "id": "ep-16:35",
-      "source": "윤달은 손을 돌렸다. 구멍이 돌덩이를 삼켰다. 그 사이 토끼는 환기구로 다시 튀어 올랐다.",
-      "sourceHash": "02ee07e1164f402dee0e73e5f2315d8f804efe7162fb185f04df7bee399a2911",
+      "source": "모래시계로 가던 손이 연이 쪽으로 꺾였다. 구멍이 돌덩이를 삼키는 동안 토끼는 환기구로 훌쩍 뛰어올랐다.",
+      "sourceHash": "123f10b07f3abaa3a19897aa220a299d7006e931bc01e88f597666f256367ac3",
       "t": "Yundal turned his hand. The hole swallowed the stone. In that instant, the rabbit bounded back into the vent."
     },
     {
@@ -232,8 +232,8 @@
     },
     {
       "id": "ep-16:38",
-      "source": "잡을 수 있었죠. 근데 그럼 숙녀분 머리가 납작해졌을 거예요. 그건 계산이 안 맞아요.",
-      "sourceHash": "e98e162eff3bee2365c862657a4452bc5adedcf581a1c32490c7103775743b5e",
+      "source": "그랬다간 숙녀분 머리가 납작해지잖아요. 제아무리 귀한 묘시라도 그건 계산이 안 맞죠.",
+      "sourceHash": "d1a7defc3c4bf4b24553fd9de857a74b819e9284d40cec5452d4d8dc9045769c",
       "t": "I could have. But then your head would have been flattened. Those numbers don't add up."
     },
     {
@@ -286,14 +286,14 @@
     },
     {
       "id": "ep-16:47",
-      "source": "(공장. 그 아이.)",
-      "sourceHash": "f062ba384eebff916b934d03febee37462593c76c90f6105459084f3e2695ae0",
-      "t": "(The factory. That child.)"
+      "source": "(그 꼬마, 아직 기계 앞에 있으면 어떡해. 공장으로 가야 돼.)",
+      "sourceHash": "4814b78dfb994ec8d9540fafaf268dcc8f046a5326f6b459c84988ae3b6c25fb",
+      "t": "(What if that kid’s still at the machine? I have to get to the factory.)"
     },
     {
       "id": "ep-16:48",
-      "source": "연이는 알을 한 번 보았다. 호랑이를 한 번 보았다. 그리고 뒤돌아 승강기 줄을 향해 달렸다.",
-      "sourceHash": "0bd0a514f31f405d8e68c209fe618817879e9220d01cb712fd29c86ac02f255f",
+      "source": "연이의 눈길이 금빛 알에서 그걸 밟고 선 호랑이에게 옮겨 갔다. 다음 순간 연이는 등을 돌려 승강기 줄 쪽으로 내달렸다.",
+      "sourceHash": "cd4296e01c6a57c4d6e91b32ade87db3c665f8028f252d9c758408e653848427",
       "t": "Yeoni looked once at the egg. Once at the tiger. Then they turned and ran toward the lift rope."
     },
     {
@@ -346,8 +346,8 @@
     },
     {
       "id": "ep-16:57",
-      "source": "아이가 고개를 저었다. 빚을 남기고 나가면 엄마 집 문이 안 열린다고, 우는 대신 기계를 붙잡았다.",
-      "sourceHash": "5b6242519dd292afd9600dde8c0420db89329810bd16de4e4421f27e67112ebf",
+      "source": "“빚 남기고 가면 엄마 집 문이 안 열려요.” 아이는 고개를 젓고는 멈춰 버린 기계에 매달렸다.",
+      "sourceHash": "77b3dac7b97ebc3b51bd66e1e60b25db9c635d238ffdbab2d7d937b3bf7fdbbc",
       "t": "The child shook their head. If they left a debt behind, their mother's door would not open. Instead of crying, they clung to the machine."
     },
     {
@@ -358,9 +358,9 @@
     },
     {
       "id": "ep-16:59",
-      "source": "연이는 제 앞발을 내려다보았다. 작은 글씨 하나가 깜빡였다. 액자에 넣으려던 12분의, 마지막 조각.",
-      "sourceHash": "a34619a8c298425ad63086541b5886b0252ca20585f4cf7beb15b9520ea10136",
-      "t": "Yeoni looked down at their hoof. One small line of writing blinked. The last fragment of the twelve minutes they had wanted to frame."
+      "source": "앞발에 조그맣게 1분이 깜빡였다. 액자에 넣겠다던 내 첫 시급, 이제 요만큼 남았네.",
+      "sourceHash": "c0bffd9006d7c22c2bf00da7483fbe846cb08c8aca0595d8d712b6d4b2599978",
+      "t": "A tiny “1 minute” blinked on her hoof. So this was all that was left of the first paycheck she’d planned to frame."
     },
     {
       "id": "ep-16:60",
@@ -394,8 +394,8 @@
     },
     {
       "id": "ep-16:65",
-      "source": "괜찮아. 액자는 비었어도 못은 남았잖아. 또 벌면 돼.",
-      "sourceHash": "11ed49b759139dc41dfb91d8eaf687226a5c297534b2bb7e4905a77261707b4c",
+      "source": "뭐 어때. 못은 그대로 있는데. 또 벌어서 거기 걸지, 뭐.",
+      "sourceHash": "e5a912e2c8923099804a50196cb9e383041ca55aa4e9053d92357cb189faa782",
       "t": "That's okay. The frame's empty, but the nail's still there. I can earn more."
     },
     {
@@ -412,8 +412,8 @@
     },
     {
       "id": "ep-16:68",
-      "source": "내 장부는 내가 써. 남는 1분을 어디 둘지도 내가 정해.",
-      "sourceHash": "e3c7a853f266f5be11abb05173abf0a440fdb8ca54668427dc51bbeac9080da8",
+      "source": "내 장부는 내가 쓸 거야. 마지막 1분을 어디다 쓸지도 내가 정하고.",
+      "sourceHash": "90ac96714700fb0e71970c292e14482bef1e79688a8043b507c5511e17dfdad1",
       "t": "I write my own ledger. And I decide where my last minute goes."
     },
     {

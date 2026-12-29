@@ -23,14 +23,14 @@
     },
     {
       "id": "ep-32:3",
-      "source": "그래? 그럼 문지기 씨. 오른발 엄지로 바닥 긁는 버릇은 언제 고칠 건데?",
-      "sourceHash": "167856721b8c092669dcd0a0ec6987ce3f6be0c9fbf5189860c17fb8273268b8",
+      "source": "그래요, 문지기 씨. 대답하기 전에 오른발 엄지로 바닥부터 긁는 버릇은 언제쯤 고치실 건데요?",
+      "sourceHash": "d8c09eef1731946ae3a76c38dcdb68c7d408a5712f42b47b8c8ffad192e30572",
       "t": "All right, Mr. Gatekeeper. When are you going to quit scuffing the floor with your right big toe?"
     },
     {
       "id": "ep-32:4",
-      "source": "문지기가 발을 뒤로 뺐다. 쇠바닥에 짧은 반달이 긁혀 있었다.",
-      "sourceHash": "db189074f0fb9a3a620ab576e1ccc5917bcaed522910b2ed1b6477b354417a52",
+      "source": "문지기가 황급히 발을 뒤로 뺐다. 구두코가 닿았던 쇠바닥에 반달만 한 흠집이 남았다.",
+      "sourceHash": "7c50634decd32f5877d87a451a8f282646ffa360f39cd44c53a1b1620052980c",
       "t": "The keeper drew his foot back. A little crescent was scratched into the iron."
     },
     {
@@ -48,8 +48,8 @@
     },
     {
       "id": "ep-32:7",
-      "source": "기억해. 나 좀 봐. 얼굴 보고 얘기하게.",
-      "sourceHash": "0ffd6e621295aae9aa4e59569da76553e05e835300ef92a42cc9a77220567921",
+      "source": "기억해. 그러니까 나 좀 봐. 이 얘기는 얼굴 보고 할래.",
+      "sourceHash": "2ce6c1ece01ead6f599815b2d58102848a2147c06ebb9574d0e9995aa026206d",
       "t": "I remember. Look at me. I want to say this to your face."
     },
     {
@@ -66,8 +66,8 @@
     },
     {
       "id": "ep-32:10",
-      "source": "수달 씨, 계속 불러요. 이름을. 대신 크게 말고, 똑바로.",
-      "sourceHash": "6a8cb246e49345a1d7ee6c305383f63797d5528a2be5e93db74b6817c3615aa1",
+      "source": "수달 씨, 계속 이름을 불러요. 크게 부를 필요 없어요. 그 애한테만 똑똑히 들리게.",
+      "sourceHash": "01d6a4d42e9085dbfdb0f98f2b0e7791ab2dce4543a3e76b2b3333dca3a7c4e9",
       "t": "Keep calling his name, Mr. Otter. Not loudly. Just clearly."
     },
     {
@@ -84,8 +84,8 @@
     },
     {
       "id": "ep-32:13",
-      "source": "무성아. 해맞이 무대 다음 날, 너네 집 앞까지 갔었어. 문을 못 두드렸어.",
-      "sourceHash": "0c3f328792de10e35cc00bf5ed85e8330624eb76f22fd5e5dffb34f06fcf2ebf",
+      "source": "무성아. 해맞이 무대 다음 날에, 나 너희 집 앞까지 갔었어. 가 놓고 문 한 번을 못 두드렸어.",
+      "sourceHash": "e59701e229f1077e553a66a24b9f68f7616a234b35890d05d6c19c59dd92ad4e",
       "t": "Museong. The day after the sunrise concert, I went to your house. I couldn't knock."
     },
     {
@@ -120,20 +120,20 @@
     },
     {
       "id": "ep-32:19",
-      "source": "모카의 꼬리가 바닥에 축 내려앉았다. 박자를 치던 꼬리가 아무 소리도 내지 않았다.",
-      "sourceHash": "aa6c0f970c4006ea911a9d876e9c38ee4f4ae4b3d0b5df5b5843e9c137368c1e",
+      "source": "모카의 꼬리가 소리 없이 바닥에 내려앉았다. 아까까지 그렇게 부지런히 박자를 맞추던 꼬리였다.",
+      "sourceHash": "4959b2e2d0c80532c538af8812356693534fbabe9224629188488ac085fcb5e1",
       "t": "Moka's tail slumped to the floor. The tail that always kept time made no sound."
     },
     {
       "id": "ep-32:20",
-      "source": "몇 해 전 식상의 섬. 해맞이 축제의 새벽 무대였다. 아직 해가 정오에 멈추기 전, 바다 끝이 막 붉어지던 때.",
-      "sourceHash": "552e43b7d179021ceddb75312bf8888119b0bf1ce32d0ad2560fe5a33907ab5a",
+      "source": "몇 해 전, 아직 식상의 섬에서 해가 멈추기 전이었다. 해맞이 축제 무대 너머로 새벽 바다가 막 붉어지고 있었다.",
+      "sourceHash": "7ddde7fd3467402e96259b09fa57d988e07514e94e28960d4830b4d06656d129",
       "t": "Years earlier, on the Island of Expression. The dawn stage at the Sunrise Festival. Before the sun had stopped at noon, when the far edge of the sea was just turning red."
     },
     {
       "id": "ep-32:21",
-      "source": "무대 위에 소년이 서 있었다. 눈을 감고 있었다. 객석은 꽉 차 있었다. 그는 객석을 보면 떨린다고 늘 눈을 감고 불렀다.",
-      "sourceHash": "109bcee4748977ce09e9f6adc775f13805fedb5e05a3c794345799646cc5a384",
+      "source": "무대 위 소년은 눈을 꼭 감고 있었다. 저렇게 꽉 찬 객석을 보면 떨린다며 노래를 부를 땐 늘 그랬다.",
+      "sourceHash": "449d3b3af4c7d9c02e2e1c064b7b87794c78fcbb9e2df036ea123bdb484b1467",
       "t": "A boy stood onstage with his eyes closed. The audience was packed. He always sang with his eyes closed because looking at the crowd made him nervous."
     },
     {
@@ -144,32 +144,32 @@
     },
     {
       "id": "ep-32:23",
-      "source": "북이 울렸다. 소년이 숨을 크게 들이마셨다. 그리고 첫 소절에서, 목소리가 갈라졌다. 닭 울음 같은 소리. 아주 크게. 새벽 바다 끝까지 들릴 만큼.",
-      "sourceHash": "ea57630e64c6584bcf5dfe4afe2b72dd0b73654993f4eff3080f7cd388c7aa6d",
+      "source": "북소리에 맞춰 소년이 숨을 한껏 들이켰다. 첫 소절이 닭 울음처럼 쩍 갈라졌다. 하필이면 저 멀리 바다 끝까지 다 들릴 만큼 크게.",
+      "sourceHash": "d10e06bcbb82a189f265597e1da5d964b04be4cfd4bda57c0f5da2a1f41e72ad",
       "t": "The drum sounded. The boy took a deep breath. And on the very first line, his voice cracked. Like a rooster crowing. Loud enough to carry to the farthest edge of the dawn sea."
     },
     {
       "id": "ep-32:24",
-      "source": "객석 맨 앞줄에서 웃음이 터졌다. 한 사람이 웃자 옆 사람이 웃었다. 웃음은 파도처럼 뒤로 번졌다.",
-      "sourceHash": "a3cf526cb4b7be9465707d3081aa96596302099fa0694d6c4b1f021cd454519d",
+      "source": "객석 맨 앞에서 누가 푸핫 웃음을 터뜨렸다. 그 옆 사람이 따라 웃고, 그 뒤가 웃고, 삽시간에 뒷줄까지 웃음이 번졌다.",
+      "sourceHash": "9d792bcddb5050fb534b1de487cdf69440620785feead92139e88c55a34c6997",
       "t": "Laughter burst from the front row. One person laughed, then the next. It spread backward like a wave."
     },
     {
       "id": "ep-32:25",
-      "source": "맨 앞줄 가운데에 작은 수달이 있었다. 꼬치를 든 채, 친구들 사이에서, 수달도 웃고 있었다.",
-      "sourceHash": "c9e73cf745378cc1f4b530b8cf9d94f7b2245debbee5906b2bce5f42598a3ee3",
+      "source": "맨 앞줄 한가운데, 꼬치를 든 작은 수달도 친구들 틈에 끼어 웃고 있었다.",
+      "sourceHash": "8818c66cf7599d1a9e2dd0b1dc9991affefcbee6dc62ddaeb5034b98700c8bac",
       "t": "A small otter sat in the middle of the front row, holding a skewer among his friends. He was laughing too."
     },
     {
       "id": "ep-32:26",
-      "source": "소년이 눈을 떴다. 무대에 선 뒤 한 번도 보지 않던 객석을 보았다. 웃는 얼굴들. 그리고 그 사이의 익숙한 수달 얼굴.",
-      "sourceHash": "5cbf7fd0dbe61cef6647bfa4eedcc71490e35af79c2c2e08f3cfbab0c339b18f",
+      "source": "소년이 눈을 떴다. 무대에 오르고 처음으로 내려다본 객석에 웃는 얼굴이 가득했다. 그 가운데 익숙한 수달 얼굴 하나가 보였다.",
+      "sourceHash": "52fb45af77440a61e0df7912f67246f5c5c43dc1d5ea7cd3eb53082eb9984bdd",
       "t": "The boy opened his eyes. For the first time since stepping onto the stage, he looked at the audience. Laughing faces. And among them, a familiar otter's face."
     },
     {
       "id": "ep-32:27",
-      "source": "소년은 마지막 소절까지 불렀다. 갈라진 목소리 그대로. 그리고 다시는 무대에 오르지 않았다.",
-      "sourceHash": "0e6eee6858a8837daf983b1850c60767cdca7da554dcd40eb95168b4be912a16",
+      "source": "목소리는 마지막 소절까지 갈라진 채였다. 소년은 그 목소리로 노래를 끝까지 불렀다. 그 뒤로 무대에 서는 일은 없었다.",
+      "sourceHash": "84156a43d4f29b37c37c018124924cbc0d00ccff2a7304eab55522c5ba2ae525",
       "t": "The boy sang to the final line, his voice still cracked. Then he never went onstage again."
     },
     {
@@ -186,8 +186,8 @@
     },
     {
       "id": "ep-32:30",
-      "source": "친구들이 다 웃는데 나만 안 웃으면 이상하잖아. 그래서 웃었어. 일 초. 아니, 이 초쯤.",
-      "sourceHash": "9f844034ea7da4fe4eba7c6d4c616c6e7ec2d040e1e54e7669aef0935debf1d6",
+      "source": "옆에서 다들 웃는데 나만 가만있으면 이상하잖아. 그래서 딱 일 초만… 아니, 한 이 초쯤 웃었어.",
+      "sourceHash": "53a86fe9e53078b4b959c2b1b460daeb00b9ed247950cae6c16a7a82f870b274",
       "t": "All my friends were laughing. Wouldn't it have been weird if I didn't? So I laughed. One second. No, maybe two."
     },
     {
@@ -204,8 +204,8 @@
     },
     {
       "id": "ep-32:33",
-      "source": "모카가 꼬챙이를 내려놓았다. 늘 손에서 놓지 않던 쇠꼬챙이였다. 그리고 소년을 똑바로 보았다.",
-      "sourceHash": "9c4483424d818ccf8bb51bc629c941f5f44d57025687a76a73ace7187164ae06",
+      "source": "모카가 손에 달고 살던 쇠꼬챙이를 내려놓고 무성을 똑바로 봤다.",
+      "sourceHash": "2ce5141c581ae74f4830339ade8898f84b7db106288552043ce213bec102530a",
       "t": "Moka set down his skewer. The metal skewer he never let out of his hand. Then he looked straight at the boy."
     },
     {
@@ -222,9 +222,9 @@
     },
     {
       "id": "ep-32:36",
-      "source": "무성의 입술이 떨렸다. 무언가 말하려 했다. 그런데 가슴의 깃털이 먼저 움직였다. 검은 실이 확 조였다.",
-      "sourceHash": "5c7fa181f1412bfc0cd1a89ab9f4334f1e14aeff269321b725e78f7ff784d9b3",
-      "t": "Museong's lips trembled. He tried to say something. But the feather in his chest moved first. The black threads jerked tight."
+      "source": "무성이 무슨 말인가 하려고 입술을 뗐다. 그보다 먼저 가슴의 깃털이 움직이더니 검은 실이 목을 확 조였다.",
+      "sourceHash": "f7af897d8ce4a1b117538576970bc3830288d46582898b54f4ae943b533bcde5",
+      "t": "Museong parted his lips to speak. The feather in his chest moved first, and the black thread jerked tight around his throat."
     },
     {
       "id": "ep-32:37",
@@ -234,9 +234,9 @@
     },
     {
       "id": "ep-32:38",
-      "source": "낮고 차가운 목소리가 깃털 속에서 흘러나왔다. 소년의 목소리가 아니었다.",
-      "sourceHash": "33ea5a403ab23139489bfe45d9678e9620bbc2d7269b3eb8228f5b9027e6908c",
-      "t": "A low, cold voice seeped from the feather. It wasn't the boy's voice."
+      "source": "깃털 속에서 누군가 낮고 서늘한 목소리로 말을 걸어왔다. 무성의 목소리와는 영 딴판이었다.",
+      "sourceHash": "658af087b07d17f4446de42759ac6c070bb5310e05b2806c8f0de5962253aeb6",
+      "t": "A low, cold voice spoke from inside the feather. It sounded nothing like Museong."
     },
     {
       "id": "ep-32:39",
@@ -270,8 +270,8 @@
     },
     {
       "id": "ep-32:44",
-      "source": "파도 소리 사이로 무언가 내려앉았다. 검은 깃털 하나. 바람도 없는데 소년의 무릎 위에 정확히 떨어졌다.",
-      "sourceHash": "c704578453f64e5460d5830756225059714ee77aa0105ac526c9ca2dbc112673",
+      "source": "바람 한 점 없는 바닷가였다. 파도 소리만 들리던 그곳에 검은 깃털 하나가 날아와 소년의 무릎 위에 사뿐히 내려앉았다.",
+      "sourceHash": "c527fd4b229931c315f3b69a85ea685094b79d3bb4f99a2aa24333bfb4602dfd",
       "t": "Something settled through the sound of the waves. A single black feather. Though there was no wind, it landed precisely on the boy's knees."
     },
     {
@@ -294,8 +294,8 @@
     },
     {
       "id": "ep-32:48",
-      "source": "소년은 깃털을 가슴에 꽂았다. 통증 대신 온기가 번졌다. 이제 아무도 자신을 알아보지 못할 것 같았다. 숨었던 어깨에서 힘이 풀렸다.",
-      "sourceHash": "804a4e6490ac6006dfca8a86fb9a90fdfbc5056a9e5f51d0f00f1f82be583659",
+      "source": "깃털을 가슴에 꽂았는데 아프기는커녕 따뜻했다. 이제 아무도 나를 못 알아보겠지. 그렇게 생각하니 잔뜩 움츠렸던 어깨에 힘이 풀렸다.",
+      "sourceHash": "b5ad29efb04d2ad4a322eeec940783d4fb67ffdfdea10d6d13c07d55e4fe0f7e",
       "t": "The boy pushed the feather into his chest. Warmth spread instead of pain. He felt as though no one would recognize him anymore. His hunched shoulders relaxed."
     },
     {
@@ -336,8 +336,8 @@
     },
     {
       "id": "ep-32:55",
-      "source": "무성은 거기까지 말하고 고개를 떨궜다. 모두 아무 말도 하지 않았다. 쇠벽에서 떨어지는 녹 소리만 들렸다.",
-      "sourceHash": "26bce75a913f260394d303927da0befaa4cafb35d5fb82eb2b92629bd9c83842",
+      "source": "거기까지 말한 무성이 고개를 떨궜다. 누구도 입을 열지 않아 쇠벽에서 녹이 부스러져 내리는 소리까지 들렸다.",
+      "sourceHash": "c7535b440d04073e9e9b853691ebc59eba96a096c7a8f90d83f12dfe99441546",
       "t": "Museong stopped there and lowered his head. No one spoke. Only the sound of rust falling from the iron walls remained."
     },
     {
@@ -360,8 +360,8 @@
     },
     {
       "id": "ep-32:59",
-      "source": "나라도 그랬겠다. 웃었던 손도 박수는 칠 수 있거든.",
-      "sourceHash": "d9c213e4d7d55d63dad3b7e2ec758959e64b173f6ffb0e2b4020d41ce94ce323",
+      "source": "나 같아도 궁금했겠다. 그날 널 보고 웃었던 애가 지금은 박수를 치고 있을지도 모르니까.",
+      "sourceHash": "4465afcd6f49a297e9a973fe75a9a27ab77e016347be0995a885a7a31dcf568e",
       "t": "I’d have wanted to see too. The same people who laughed can put their hands together for you."
     },
     {
@@ -372,8 +372,8 @@
     },
     {
       "id": "ep-32:61",
-      "source": "고양이 아저씨 말이 맞아. 그걸 알았을 땐 이미 깃털이 내 목에 뿌리를 내린 다음이었어.",
-      "sourceHash": "f3b4e2d5e528c8a5df7a02acdcd6452b2d343599c82cd70d70566ec321c1db4b",
+      "source": "고양이 아저씨 말이 맞아. 그걸 알고 나니까 이미 깃털이 목에 뿌리를 내렸더라.",
+      "sourceHash": "de5846fc628c5be506cbee60bc87cbac869477ec1b8732f1d6707231b2bf10e7",
       "t": "The cat mister is right. By the time I realized it, the feather had already put down roots in my throat."
     },
     {
@@ -426,8 +426,8 @@
     },
     {
       "id": "ep-32:70",
-      "source": "네오는 대답하지 않았다. 목덜미까지 번진 잿빛이 숨을 쉴 때마다 흔들렸다. 들숨 끝에 쇳소리가 섞여 나왔다.",
-      "sourceHash": "31f15ea15fd3252297e1130d152f71f03e080f8b456f8d1dd7bd5163da9c6e24",
+      "source": "네오가 대답 대신 숨을 들이쉬었다. 목덜미까지 번진 잿빛이 흔들리더니 숨 끝에서 쇳소리가 났다.",
+      "sourceHash": "52651509b893db2fc48f0d71fa67e02126c882179bca35ab9b9ff69cbbca3b48",
       "t": "Neo didn't answer. The gray spreading to his neck rippled with each breath. A metallic rasp mingled with the end of every inhalation."
     },
     {
@@ -468,8 +468,8 @@
     },
     {
       "id": "ep-32:77",
-      "source": "연이는 네오를 보았다. 그다음 무성을 보았다. 둘 다 같은 소리로 숨을 쉬고 있었다. 쇳소리. 무언가에 목을 졸리는 소리.",
-      "sourceHash": "ccb03f88b0e9f44698b46f6df5945e23f8397a07983bab4c913749cfa024a6e7",
+      "source": "연이는 네오와 무성을 번갈아 봤다. 목을 졸리는 듯한 저 쇳소리가 이젠 누구 숨에서 나는 건지 구별도 가지 않았다.",
+      "sourceHash": "c350deb72fde38516763e835404e029400b565d390189f7f9d915a6ca46470d1",
       "t": "Yeoni looked at Neo, then Museong. Their breathing made the same sound. Metal. The sound of something strangling them."
     },
     {
@@ -492,8 +492,8 @@
     },
     {
       "id": "ep-32:81",
-      "source": "연이는 지금까지 자기 불을 참아 왔다. 소리치면 네오가 다쳤으니까. 그런데 참는 동안, 무성은 뽑으라고 했고 네오는 제 걱정은 말라고 했다.",
-      "sourceHash": "d3a86016dbce51577b487c7fc3103cca05224d6ed361d0167f2ea4e3c0adc352",
+      "source": "소리를 지르면 네오가 다치니까 연이는 내내 불을 꾹 참았다. 그렇게 입을 다물고 있는 동안 한쪽에선 뽑으라 하고, 다른 한쪽에선 제 걱정은 말라고 했다.",
+      "sourceHash": "18ebcc2372bc6b21c76475cb82faa4278a0290d0eebc19c98c9dcfbfd54d93a6",
       "t": "Yeoni had been holding their fire back all this time. Shouting hurt Neo. But while they held it in, Museong told them to pull it out, and Neo told them not to worry about him."
     },
     {
@@ -534,8 +534,8 @@
     },
     {
       "id": "ep-32:88",
-      "source": "연이가 네오를 보았다. 그는 움찔하지 않았다. 잿빛도 더 번지지 않았다. 둘은 잠깐 눈을 마주쳤다. 다른 길이 있을지도 몰랐다.",
-      "sourceHash": "c5eaa77d77877934414dec2db2817147624bd1efdb6fec0f87ea51242510a511",
+      "source": "연이가 얼른 네오부터 살폈다. 움찔하지도 않았고 잿빛이 번진 흔적도 없었다. 두 사람의 눈이 마주쳤다. 어쩌면 다른 수가 있을지도 몰랐다.",
+      "sourceHash": "dd24c58396b7720a4388f228bf67014e9aa99f7c614fbee78f7f23d1dfd7e884",
       "t": "Yeoni looked at Neo. He hadn't flinched. The gray hadn't spread any farther either. Their eyes met for a moment. There might be another way."
     },
     {
@@ -594,8 +594,8 @@
     },
     {
       "id": "ep-32:98",
-      "source": "모두가 연이를 보았다. 무성까지. 연이는 모카의 등을 살짝 밀었다.",
-      "sourceHash": "8c91587d5cef2d15e2f6f39dc4093229edc9dffdffd2504ce9018cf1385eae67",
+      "source": "무성까지 고개를 들어 연이를 바라봤다. 연이는 제 옆에 서 있던 모카의 등을 슬쩍 밀어 줬다.",
+      "sourceHash": "412ebbfeb2646c8541139d7a78fab36c1a41b5c51a4635b5a212a87afa64c748",
       "t": "Everyone looked at Yeoni, even Museong. Yeoni gently nudged Moka's back."
     },
     {
@@ -612,8 +612,8 @@
     },
     {
       "id": "ep-32:101",
-      "source": "아뇨, 말이 돼요. 忌가 받을 걸 못 받은 자리라면, 받으면 풀려요. 다만 진짜여야 해요. 동정 박수는 장부에 안 찍혀요.",
-      "sourceHash": "d49bc24db0701d9dd55be6083d8683b529bddc045fc10ca4e1bcbcda3a0d7954",
+      "source": "잠깐만요, 되겠는데요? 기(忌)가 받을 걸 못 받아서 막힌 거라면, 이제라도 주면 되죠. 단, 불쌍해서 쳐 주는 박수는 장부에 안 찍혀요.",
+      "sourceHash": "ba4d843617081413cbece9a0a42c6c74aaa9926c3e94dd9eeaff7df47b949795",
       "t": "No, it makes sense. If Obstruction marks something unreceived, receiving it could release the blockage. But it has to be real. Pity applause doesn't enter the ledger."
     },
     {
@@ -642,8 +642,8 @@
     },
     {
       "id": "ep-32:106",
-      "source": "모카가 무성을 보았다. 오래. 그리고 꼬리로 바닥을 한 번 쳤다. 톡.",
-      "sourceHash": "49142c5abde20186943f33eaf654612bdd5a2a044f13b6730253757576c7fd2e",
+      "source": "모카가 한참 무성을 바라보더니 꼬리로 바닥을 딱 한 번 쳤다. 톡.",
+      "sourceHash": "c6b612589a58ad90d8b8b816ed946a9301e4739bb990ca4b2a14ee8d7b4f339e",
       "t": "Moka looked at Museong for a long time. Then he tapped the floor once with his tail. Tap."
     },
     {

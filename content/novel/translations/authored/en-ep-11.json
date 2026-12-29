@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-11:1",
-      "source": "지하 부엌의 불씨 단지 앞에 셋이 둘러앉았다. 아무도 먼저 입을 열지 않았다. 열어도 소리가 나는 쪽은 둘뿐이었다.",
-      "sourceHash": "f6a804900e4a010644216b6f82f0c6ef34be5a744234024bc25ea26c0d03008e",
+      "source": "지하 부엌 불씨 단지 앞에 셋이 모여 앉았다. 입을 열어 봐야 소리가 나는 건 둘뿐인데 그 둘마저 아무 말이 없었다.",
+      "sourceHash": "df7e3e55c52e32aeb6360b0331861087d47670024513a6371426afc3e6d3f8cc",
       "t": "The three sat around the ember jar in the underground kitchen. Nobody spoke first. Only two of them could have made a sound even if they tried."
     },
     {
@@ -58,9 +58,9 @@
     },
     {
       "id": "ep-11:9",
-      "source": "연이는 앞발로 모카를 가리켰다. 모카는 고개를 저었다. 연이가 다시 가리켰다. 모카가 더 세게 고개를 저었다.",
-      "sourceHash": "485d162acb80c41f325045550d9b198c05f4948388b56b5a1ccde27d34768ac6",
-      "t": "Yeoni pointed a hoof at Moka. He shook his head. Yeoni pointed again. He shook it harder."
+      "source": "연이가 앞발로 모카를 찍었다. 모카가 고개를 저었다. 연이가 이번엔 두 발로 가리키자 모카가 귀가 펄럭이도록 고개를 저었다.",
+      "sourceHash": "da8b5db69d66a15cfe0c1305866cd37af1e7ff3a7c9d5ff1afc29e9b9e07c5b4",
+      "t": "Yeoni pointed one hoof at Moka. He shook his head. She pointed both hooves at him. He shook his head so hard his ears flapped."
     },
     {
       "id": "ep-11:10",
@@ -76,8 +76,8 @@
     },
     {
       "id": "ep-11:12",
-      "source": "모카가 벽에 걸린 작은 칠판을 내렸다. 연이는 분필을 입에 물고 글자를 썼다. 모카 너 해.",
-      "sourceHash": "83082e38522b993cb84fde57f817ad49dba7e3e106f51c00d668cffa1c571a4f",
+      "source": "모카가 벽에 걸린 칠판을 내려 주자 연이는 분필을 입에 물었다. 꾹꾹 눌러 쓴 첫마디는 ‘모카 너 해.’",
+      "sourceHash": "9a01f4c5019ff2ec0406a003fa58efb8e0775db226cdaf293dde71d72cd686db",
       "t": "Moka took a small blackboard from the wall. With chalk in their mouth, Yeoni wrote: Moka, you do it."
     },
     {
@@ -118,8 +118,8 @@
     },
     {
       "id": "ep-11:19",
-      "source": "연이는 칠판을 다시 끌어당겼다. 이번에는 글자 대신 동그라미를 그렸다. 동그라미 둘레에 짧은 선을 여러 개 그었다. 해였다.",
-      "sourceHash": "9078653b308fb0bff4eea3c76345ba0de90bb2091733b6ed6e8db1337507b601",
+      "source": "연이가 칠판을 도로 끌어당겨 동그라미 하나를 그렸다. 삐죽삐죽 금을 둘러 놓으니 그럭저럭 해처럼 보였다.",
+      "sourceHash": "7411779297c29008a742a5792f19fdec1621393c4dd052a6e432dbfc856023a0",
       "t": "Yeoni pulled the board back. This time, instead of letters, they drew a circle with short lines around it. A sun."
     },
     {
@@ -160,8 +160,8 @@
     },
     {
       "id": "ep-11:26",
-      "source": "연이는 칠판에 그림을 더 그렸다. 시장. 석쇠. 줄 선 사람들. 그 사람들 손등의 도장이 조금씩 지워지는 그림.",
-      "sourceHash": "686873a8ed415a99611e9528aff3081688a3a8fc6bf0795d65c80c724f978acd",
+      "source": "그 밑에 시장을 그렸다. 석쇠 하나를 놓고 사람들을 줄 세웠다. 그리고 줄 맨 앞사람부터 손등의 도장을 조금씩 지워 나갔다.",
+      "sourceHash": "15ce6ecd385d1b1270766a6cebf06f63464f2ee171f8ce7db808d823ae2c6d75",
       "t": "Yeoni added more pictures. The market. A grill. People in a line. Stamps on their hands fading little by little."
     },
     {
@@ -214,8 +214,8 @@
     },
     {
       "id": "ep-11:35",
-      "source": "회색 시장 한가운데. 모카는 버려진 수레를 끌어다 석쇠를 올렸다. 연이는 수레 앞에 칠판을 세웠다. 해와 꼬치와 웃는 얼굴.",
-      "sourceHash": "f42b560338b0f3b47d73794c9c82f438535851851e4e8e347b9fccecc5e2ee54",
+      "source": "모카가 빈 수레를 회색 시장 한복판까지 끌어다 석쇠를 얹었다. 수레 앞에는 연이가 해랑 꼬치랑 웃는 얼굴을 그린 칠판을 내걸었다.",
+      "sourceHash": "6769b59f2ffcf6e5df0f18a2f9ff054cb13a8969979ee554ef0266b4c2e80017",
       "t": "In the middle of the gray market, Moka dragged over an abandoned cart and set a grill on it. Yeoni placed the blackboard at the front. Sun, skewer, smiling face."
     },
     {
@@ -262,8 +262,8 @@
     },
     {
       "id": "ep-11:43",
-      "source": "지나가던 아이 하나가 걸음을 멈췄다. 손등에 도장이 하나. 웃음을 빼앗긴 아이였다. 아이는 바닥에서 버둥거리는 돼지를 내려다보았다.",
-      "sourceHash": "a38c81c958558c49bff34b1d3fd5508da7087c201ef1cf9ea812f00c491e717c",
+      "source": "가장 먼저 멈춰 선 건 손등에 도장이 하나 찍힌 아이였다. 웃음을 빼앗긴 아이가 고개를 푹 숙이고 바닥에서 버둥대는 돼지를 구경했다.",
+      "sourceHash": "dc46715b828cb8e18b1f69d2988710e7137e9d4f13defc5a3c7e30a085cb524b",
       "t": "A passing child stopped. One stamp on their hand. A child whose laughter had been taken. They looked down at the flailing pig."
     },
     {
@@ -274,8 +274,8 @@
     },
     {
       "id": "ep-11:45",
-      "source": "아이가 한 입 베어 물었다. 손등의 회색 도장 귀퉁이가 그을린 종이처럼 옅어졌다. 아이가 웃었다. 소리는 없었지만 분명 웃었다.",
-      "sourceHash": "88f489691ad0fc4b0ecf7e7f044226eb41f6b0e64a7e557b8c78b87eca0df424",
+      "source": "아이가 한 입 베어 문 순간 손등의 도장 귀퉁이가 살짝 바랬다. 씹느라 오물거리던 입이 양쪽으로 길어졌다. 소리 없이도 알아볼 수 있었다.",
+      "sourceHash": "8eddf24e5d4ce55e3a34123779a79ba6e4ad2c343170b94a69fe7f2f8ac7e46a",
       "t": "The child took a bite. A corner of the gray stamp faded like singed paper. The child smiled. Silently, but unmistakably."
     },
     {
@@ -286,9 +286,9 @@
     },
     {
       "id": "ep-11:47",
-      "source": "그 장면을 본 사람들이 하나둘 수레 쪽으로 다가왔다. 처음에는 셋. 다음에는 열. 줄이 생겼다.",
-      "sourceHash": "72572fd16cca2518180629b7e43bcf5f7917dd89563e7c219b94019a0aa9b605",
-      "t": "People who had seen it approached the cart one by one. First three. Then ten. A line formed."
+      "source": "세 사람쯤 더 먹일 수 있겠다 싶어 수레 앞을 봤더니 줄이 벌써 열 명을 넘었다.",
+      "sourceHash": "24907b6b582778b3fc12a0158b14f5fa6d912e9ada73c6864e260ec8a02dd6e1",
+      "t": "Yeoni reckoned they could feed three more people. She glanced up at the front of the cart. More than ten were already in line."
     },
     {
       "id": "ep-11:48",
@@ -340,9 +340,9 @@
     },
     {
       "id": "ep-11:56",
-      "source": "연이는 줄 선 사람들에게 꼬치를 나눠 주었다. 말 대신 손짓을 했다. 뜨거우니까 호호. 맛있으면 엄지. 다 먹으면 꼬치는 여기.",
-      "sourceHash": "d214b0140922530c966de4565fa32844670fb210a98a5ed69dcc643c50b8c2d0",
-      "t": "Yeoni handed out skewers along the line. Gestures instead of words. Hot, so blow. Tasty, give a thumbs-up. Finished sticks go here."
+      "source": "연이는 꼬치를 건네면서 연신 입을 오므려 호호 불어 보였다. 맛있으면 엄지를 들어 달라고 하려다 제 앞발을 잠시 내려다봤다. 다 먹은 꼬치를 넣을 통부터 가리켰다.",
+      "sourceHash": "1adcc6d971566b9a22b2f92835a216aa64b336c91e5ddcdd35cfd76ba6a40bb5",
+      "t": "As she handed out skewers, Yeoni kept pursing her lips to show people how to blow on them. About to ask for a thumbs-up if they liked the food, she glanced down at her hooves and pointed to the bin for used sticks instead."
     },
     {
       "id": "ep-11:57",
@@ -430,8 +430,8 @@
     },
     {
       "id": "ep-11:71",
-      "source": "까마귀의 날개가 꼬치를 쳐 냈다. 꼬치가 바닥에 굴렀다. 연이는 꼬치를 줍지 않았다. 대신 칠판을 끌어왔다.",
-      "sourceHash": "61626fb69f8dd306ffddd571b233c23880059973d0906f8319535e5aac801136",
+      "source": "날개에 맞은 꼬치가 바닥을 굴렀다. 연이는 꼬치 대신 수레 앞에 세워 둔 칠판을 집어 왔다.",
+      "sourceHash": "96bb901275ab6c9992bdd155f3dd339c3437fb9f9a183f7ebd82ad2331b256ad",
       "t": "The crow's wing knocked it away. It rolled onto the ground. Yeoni did not pick it up. Instead, they brought over the blackboard."
     },
     {
@@ -442,9 +442,9 @@
     },
     {
       "id": "ep-11:73",
-      "source": "연이는 그림을 그렸다. 무대. 무대 위의 작은 사람. 무대 아래 웃는 사람들. 웃는 사람들의 얼굴을 지우고, 다시 그렸다. 이번에는 손뼉 치는 얼굴로.",
-      "sourceHash": "cdf17af20c5802ec1751407db5effd26fc227c3305d68a3ae76f9b6800c4fc70",
-      "t": "Yeoni drew. A stage. A small person onstage. Laughing people below. They erased the laughing faces and drew them again. This time, applauding faces."
+      "source": "무대를 그리고 그 위에 사람 하나를 세웠다. 아래에 웃는 얼굴들을 그려 넣다가 연이가 문질러 지웠다. 이번엔 얼굴마다 양옆에 손을 그려 줬다. 짝짝, 박수 치는 손을.",
+      "sourceHash": "5476985361e4f306a1a7bbc5ccff08da5791435fee2f823f25f64203344f4afc",
+      "t": "She drew a stage, then a figure standing on it. Halfway through drawing laughing faces below, Yeoni rubbed them out and started over. This time she gave each face a pair of hands. Hands clapping."
     },
     {
       "id": "ep-11:74",
@@ -454,8 +454,8 @@
     },
     {
       "id": "ep-11:75",
-      "source": "까마귀가 그림을 보았다. 가면이 흔들렸다. 쩍. 가면 한가운데에 금이 갔다.",
-      "sourceHash": "6ae1567617535656cbd1bde8ea8a74cda3c3990386bdbcffc387c8dc3437292d",
+      "source": "그림을 들여다보던 까마귀의 흰 가면 한가운데로 실금이 달렸다.",
+      "sourceHash": "6770f0322cf325bc7eebe2ede01ea8bc24b9e40cefbe286323ce2d0b962ffec7",
       "t": "The crow looked at the drawing. Its mask shook. Crack. A split opened down the middle."
     },
     {
@@ -490,21 +490,21 @@
     },
     {
       "id": "ep-11:81",
-      "source": "까마귀는 날아올랐다. 깃털 몇 개가 떨어졌다. 그중 하나가 연이의 칠판 위에 내려앉았다. 검은 깃털이 그림 속 무대를 덮었다.",
-      "sourceHash": "0e01ef37d8825c0d4dd4c0ed8167655a00ed38292be5edd8bbfcf0b7df04c26f",
+      "source": "까마귀가 훌쩍 날아올랐다. 날개에서 빠진 검은 깃털 하나가 하필 칠판 위로 떨어져 방금 그린 무대를 가렸다.",
+      "sourceHash": "f06413ce3cf860eda4f060c745267f6e8c1931a9fdf49063089c27c0c2338b4c",
       "t": "The crow took flight. A few feathers fell. One landed on Yeoni's blackboard, covering the drawn stage."
     },
     {
       "id": "ep-11:82",
-      "source": "시장 사람들은 수레 곁에 남아 있었다. 아무도 도망치지 않았다. 누군가 바닥에 굴러간 꼬치를 주워 털고 수레 위에 올려놓았다.",
-      "sourceHash": "bbbb385eb608167fffdddff63ead8e3ea477548ae8cae7a9343c02540c0233e2",
+      "source": "연이가 고개를 들었을 땐 시장 사람들이 아직 수레를 에워싸고 있었다. 누군가 바닥에 떨어진 꼬치를 주워 먼지를 털어 냈다.",
+      "sourceHash": "1c9ce30d5f39690677387d6ae3a0e6daf5c70a746dacd60870587dcb95243fb9",
       "t": "The market people stayed beside the cart. Nobody fled. Someone picked up the fallen skewer, dusted it off, and placed it on the cart."
     },
     {
       "id": "ep-11:83",
-      "source": "할머니였다. 도장 셋 중 하나가 옅어져 있었다. 할머니는 연이에게 엄지를 들어 보였다.",
-      "sourceHash": "70b6ed9462b1fed374e2392097b259d47c54aa0f9176ebc3e6658df11f04cb06",
-      "t": "The old woman. One of her three stamps had faded. She gave Yeoni a thumbs-up."
+      "source": "사탕을 주던 할머니였다. 손등의 도장 셋 중 하나가 흐릿해져 있었다. 할머니는 그 손으로 엄지를 번쩍 세워 보였다.",
+      "sourceHash": "3133970ce63cdae570a6d65170d9cf00ef489f279b80ecde691a8f60394fe67d",
+      "t": "It was the old woman who’d given her the candy. One of the three stamps on her hand had faded. With that very hand she gave Yeoni a big thumbs-up."
     },
     {
       "id": "ep-11:84",
@@ -514,9 +514,9 @@
     },
     {
       "id": "ep-11:85",
-      "source": "울지 마. 너 울면 나도…, 아니 나는 안 울어.",
-      "sourceHash": "faf1e0935ff17b6f341727da90ee5949ab63e09409f0e6e88d840665fcc39d0a",
-      "t": "Don't cry. If you cry, I'll... no, I won't cry."
+      "source": "야, 울지 마. 너 울면 나도…… 아, 난 원래 눈에 물이 많아.",
+      "sourceHash": "f03dcb8bc4fc677185013a678913553c7c23f4cc8a5d00a705d0b22667356b4a",
+      "t": "Hey, don’t cry. If you cry, I’ll… Look, my eyes are always this watery."
     },
     {
       "id": "ep-11:86",
@@ -526,8 +526,8 @@
     },
     {
       "id": "ep-11:87",
-      "source": "밤. 셋은 해시계 무대가 내려다보이는 지붕에 엎드려 있었다. 섬에서 가장 높은 무대 위에, 멈춘 해가 걸려 있었다.",
-      "sourceHash": "e090ba30c87f359ff8dc34dec9ad1a66f19f9f11f3b4893cb2e9472cc19691ff",
+      "source": "지붕에 엎드린 셋의 발아래로 섬에서 가장 높은 해시계 무대가 내려다보였다. 밤이 되도록 해는 거기 걸린 채였다.",
+      "sourceHash": "e2ad19b5245d71a3f26fead83abedad535ddcc83f45694c5844562b985d24033",
       "t": "Night. The three lay on a roof overlooking the Sundial Stage. Above the island's highest stage hung the stopped sun."
     },
     {
@@ -718,9 +718,9 @@
     },
     {
       "id": "ep-11:119",
-      "source": "까마귀는 금 간 틈을 날개 끝으로 더듬었다. 틈으로 바람이 들었다. 오래전 무대 위에서 맞았던 바람과 같은 냄새였다.",
-      "sourceHash": "6708eb3a5b9b73b8c6294e4b65f439735948f004585b8cd857d16086bc8596f4",
-      "t": "The crow traced the crack with a wingtip. Wind slipped through. It smelled like the wind that had struck its face onstage long ago."
+      "source": "까마귀가 날개 끝으로 가면의 금을 더듬었다. 좁은 틈으로 스미는 바람에 오래전 제가 섰던 무대 냄새가 났다.",
+      "sourceHash": "c96b5c70edde2863b418a0b2575ffd7954e0e92146119f91a97a0f1ebf620e36",
+      "t": "The crow traced the crack in his mask with a wingtip. A breeze slipped through, carrying the smell of the stage he’d once stood on long ago."
     },
     {
       "id": "ep-11:120",

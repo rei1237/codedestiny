@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-06a:1",
-      "source": "연잎 배에서 내리자 튀긴 설탕 냄새가 먼저 달려들었다. 섬 꼭대기의 가장 높은 무대는 검은 깃털이 내려앉은 뒤로 입을 다문 채였고, 그 빈 소리를 메우려는 듯 아래 골목에서는 노래하는 가게와 리듬을 두드리는 접시가 더 시끄러웠다. 연이의 배가 먼저 대답했다.",
-      "sourceHash": "24dba6ce103b60fe48815cff04bbb445f5540b4972005ace101c5425652feff3",
+      "source": "연잎 배에서 한 발 내디디자마자 달큰한 튀김 냄새에 배가 꼬르륵 울었다. 검은 깃털이 내려앉은 꼭대기 무대만 조용하고 아래쪽 골목에선 가게마다 노래를 부르고 접시까지 장단을 맞추고 있었다.",
+      "sourceHash": "72c7c2c2ea51aa60e4137cbe7ca62f8e2291e0cefc532c85cbbd29238562181b",
       "t": "Fried sugar greeted them as they stepped off the leaf boat. Since the black feather landed, the highest stage had stayed silent. Below, singing shops and clattering plates grew louder as though filling its absence. Yeoni's stomach answered first."
     },
     {
@@ -34,9 +34,9 @@
     },
     {
       "id": "ep-06a:4",
-      "source": "골목 안에서 아이가 작은 북을 치고 있었다. 꼭대기 무대가 멈춘 뒤로 섬의 박자를 혼자 떠맡은 소리였다. 사람들은 손뼉을 치다가도 북소리가 끝나면 표정을 잃었다. 아이 앞에는 동전 대신 투명한 조각들이 쌓였고, 조각마다 누군가의 웃는 입술이 잠깐씩 비쳤다.",
-      "sourceHash": "c1d8ead47417696f777d4de4e88c5bf40cd668ed4ef29d489fb724c0d3bd7aff",
-      "t": "A child beat a little drum in the alley, carrying the island's rhythm alone since the high stage stopped. People clapped, then lost expression when he stopped. Clear shards piled before him instead of coins, each briefly reflecting someone's smiling lips."
+      "source": "골목 안에서 아이 하나가 북을 쳤다. 사람들이 웃으며 손뼉을 치다 북소리가 멎자 일제히 무표정해졌다. 아이 발치에 쌓인 건 동전 대신 방금 웃던 입 모양이 비치는 투명한 조각들이었다.",
+      "sourceHash": "08dc3f52723a87c7e34a04873b4f36d5c4966801a6ac1078394796957e627a9f",
+      "t": "A child in the alley played a drum. People laughed and clapped, then went blank the instant the drumming stopped. Clear shards piled up at the child’s feet in place of coins, each reflecting the shape of a smiling mouth."
     },
     {
       "id": "ep-06a:5",
@@ -94,8 +94,8 @@
     },
     {
       "id": "ep-06a:10",
-      "source": "호랑이는 뛰어내렸다. 그 아래에는 마침 빈 접시가 있었고, 접시는 발이 닿기 전에 옆으로 비켜났다. 영냥이는 그 움직임을 보았지만 연이는 아이의 북채만 보고 있었다. 아이는 손잡이가 손바닥에 파고들 만큼 북채를 꽉 쥐고 있었다.",
-      "sourceHash": "391ccd48ebebd97491041c80ffc98a18f88a5eae407ffd7ba1f60802dbe4ad9a",
+      "source": "호랑이가 뛰어내리자 그 아래 있던 빈 접시가 알아서 자리를 비켰다. 영냥이만 그걸 봤다. 연이 눈엔 아이가 쥔 북채가 손바닥을 얼마나 깊이 파고들었는지만 보였다.",
+      "sourceHash": "954d9fb2d7e3a67a7d41e7e0d534c0632b4437e530f368cc6a951c680cdb41d2",
       "t": "The tiger jumped down. An empty plate happened to be beneath it, but slid aside before its paw landed. Yeongnyangi noticed. Yeoni was watching only the child's drumsticks. The child gripped them so tightly that the handles dug into small palms."
     },
     {
@@ -112,9 +112,9 @@
     },
     {
       "id": "ep-06a:12",
-      "source": "아이는 북을 멈추려다 다시 두드렸다. 목에 걸린 표찰이 떨렸다. 표찰에는 오늘의 박수를 미리 빌렸다는 문장이 작게 적혀 있었다. 박수를 갚기 전에는 무대를 떠날 수 없다는 줄은 뒷면에 있었다.",
-      "sourceHash": "a7a5bbe218d3870af052ceb23b03ccbe9ba7c3d6e2fe6c7b49f2c066898bd4a4",
-      "t": "The child tried to stop, then resumed drumming. A tag hanging around their neck trembled. Small print on it said they had borrowed today's applause in advance. The line saying they could not leave the stage until it was repaid was on the back."
+      "source": "북채를 내리려던 아이가 목에 걸린 표찰을 보고 다시 북을 쳤다. ‘오늘 받을 박수를 미리 빌렸습니다.’ 팔을 들 때마다 표찰이 뒤집혔다. 뒷면엔 다 갚기 전엔 무대를 떠날 수 없다고 적혀 있었다.",
+      "sourceHash": "b56a63b323a91ea143551b2e32c2f3ef940c64cce0f9b553a3383abe9977f7ce",
+      "t": "The child started to lower the drumsticks, caught sight of the tag around his neck and went on playing. “I borrowed today’s applause in advance.” Every time he raised his arms, the tag flipped over. On the back it said he couldn’t leave the stage until he’d paid it all back."
     },
     {
       "id": "ep-06a:13",
@@ -130,9 +130,9 @@
     },
     {
       "id": "ep-06a:14",
-      "source": "바란 건 박수였어. 피 나는 손까지 바란 적은 없잖아.",
-      "sourceHash": "25b03bb0700054818d1b47686e92e14c71ec7cb07543ea6adb816ffb837eb5ed",
-      "t": "He wished for applause. Not bleeding hands."
+      "source": "박수 좀 받고 싶었겠지. 손이 저렇게 될 줄 알았겠어?",
+      "sourceHash": "4eaac265ec156613cc197f0ec82b989989dd46bd34514974c535bafb9a7b54c0",
+      "t": "He probably wanted a little applause. How was he supposed to know what it would do to his hands?"
     },
     {
       "id": "ep-06a:14b",
@@ -172,9 +172,9 @@
     },
     {
       "id": "ep-06a:18",
-      "source": "연이는 북의 빠른 박자를 따라 하려다 두 번 넘어졌다. 구경꾼들이 웃었다. 연이는 바닥에서 일어나 다시 앞발로 바닥을 두드렸다. 두 번 넘어지고 나서야 북소리가 제대로 들렸다. 아이가 가장 힘들어하는 곳은 늘 후렴 직전이었다.",
-      "sourceHash": "03e1f316a1a4a393d9c2a2a4b504c159ad54c9bf7fa066cc7cafd0fecaf51ff7",
-      "t": "Yeoni tried to follow the quick drumbeat and fell twice. Onlookers laughed. They got up and tapped the ground again. Only after falling twice could they properly hear the drum. The child always struggled most just before the chorus."
+      "source": "앞발로 북소리를 따라가다 두 번이나 엎어졌다. 구경꾼들이 웃어 댔다. 바닥에 코를 박고 들으니 알겠다. 자꾸 엇나가는 데가 딱 한 군데였다. 후렴 직전, 아이가 제일 힘들어하는 곳.",
+      "sourceHash": "a477b642e7e2a44d3f3c7ca21099fece5922b4f0efd493525410181f4e06b911",
+      "t": "Trying to keep time with her hooves, Yeoni fell twice. The crowd howled. With her nose pressed to the ground, she could hear it. He kept missing the beat in exactly one place, just before the chorus, where he struggled most."
     },
     {
       "id": "ep-06a:19",
@@ -202,9 +202,9 @@
     },
     {
       "id": "ep-06a:22",
-      "source": "영냥이의 꼬리가 바닥을 쳤다. 느리고 정확한 소리가 아이의 손을 붙들었다. 구경꾼 한 명이 같은 박자를 따라 했다. 둘, 셋. 골목의 소리가 조금씩 바뀌었다. 빌린 환호 사이에 진짜 박수가 섞였다.",
-      "sourceHash": "7447ad370d1cac814d801cf885c13e8d04171057c19941bad64668c612f9655a",
-      "t": "Yeongnyangi's tail tapped the floor. Its slow, precise sound steadied the child's hands. One onlooker followed the same rhythm. Then two, three. The alley's sound gradually changed. Among borrowed cheers, real applause began to mingle."
+      "source": "영냥이가 꼬리로 천천히 박자를 짚어 줬다. 거기 맞춰 아이의 손이 느려졌다. 구경꾼 하나가 손뼉을 치자 옆 사람이 따라 쳤다. 이번에는 북이 쉬는 동안에도 박수가 이어졌다.",
+      "sourceHash": "d753f887001f154a24212cbfa3b779106e97c9422fb4aee08dc34f5dedb3bf55",
+      "t": "Yeongnyangi marked a slow beat with his tail. The child’s hands slowed to match it. One onlooker clapped along, then the next. This time the applause went on even when the drum fell silent."
     },
     {
       "id": "ep-06a:23",
@@ -220,8 +220,8 @@
     },
     {
       "id": "ep-06a:25",
-      "source": "호랑이는 아이의 표찰을 보았다. 앞면에 새겨진 빚이 한 획씩 옅어지고 있었다. 호랑이가 앞발로 표찰 모서리를 눌러 보았다. 획은 멈추지 않고 계속 옅어졌다.",
-      "sourceHash": "2d946bd3c0659065991560e183d20e6990999ae6871064d7fcb585bd192da694",
+      "source": "표찰 앞면에 새긴 빚이 한 획씩 바래 갔다. 호랑이가 급히 모서리를 눌렀지만 그 발밑에서도 글씨가 계속 흐려졌다.",
+      "sourceHash": "08676ba0f3eee0069d26b4d0ae3f8c9d530d7cd16c297d2951d34cb54b1ac459",
       "t": "The tiger watched the child's tag. The debt carved into its front faded stroke by stroke. She pressed a corner with her paw. The strokes kept fading."
     },
     {
@@ -256,8 +256,8 @@
     },
     {
       "id": "ep-06a:29",
-      "source": "아이는 구름 튀김 하나를 반으로 갈랐다. 반쪽은 연이에게 주고, 나머지 반쪽은 호랑이 앞에 놓았다. 호랑이는 음식보다 잘린 단면을 먼저 보았다. 어느 쪽이 더 큰지 재려는 듯했다. 아이는 크기를 보지도 않고 다시 웃었다.",
-      "sourceHash": "65133565f015cfce6f43adefb2e925a1ec09fe413d017b2738f8cdd59ec6afb9",
+      "source": "아이가 구름 튀김을 반으로 쪼개 연이와 호랑이에게 나눠 줬다. 호랑이가 잘린 단면을 번갈아 보며 어느 쪽이 더 큰지 가늠하는 동안 아이는 벌써 양손을 털고 웃고 있었다.",
+      "sourceHash": "f0b214883bf809329b31b58f177239a2275498efce676cbe212428dd1f4dec9d",
       "t": "The child broke a fried cloud in half. One half went to Yeoni; the other was placed before the tiger. The tiger looked first at the cut edges, as though measuring which portion was larger. The child smiled again without even looking at the sizes."
     },
     {
@@ -274,8 +274,8 @@
     },
     {
       "id": "ep-06a:31",
-      "source": "호랑이는 튀김을 한 입 베어 물었다. 아이는 고맙다며 웃었다. 호랑이는 그 웃음과 연이의 웃음을 번갈아 보았다. 망토 안쪽에서 무언가가 바스락 소리를 냈다.",
-      "sourceHash": "aef41424242b2ceef1a7a620406926943888db7fe065a56be04038cc9bcd9516",
+      "source": "호랑이가 한 입 베어 물자 아이가 고맙다고 했다. 받아먹은 건 이쪽인데. 연이까지 따라 웃는 사이 망토 안에서 바스락 소리가 났다.",
+      "sourceHash": "1dda41f0627564e6c8e02e190682594f985691629132eb31384e864b9a772914",
       "t": "The tiger bit into the fritter. The child smiled his thanks. She looked between his smile and Yeoni's. Something rustled inside her cloak."
     },
     {
@@ -310,9 +310,9 @@
     },
     {
       "id": "ep-06a:36",
-      "source": "호랑이는 아이의 이름을 원래 장부에서 지웠다. 없앤 것이 아니라 자기 망토 안쪽으로 옮겼다. 금실 하나가 검게 변했다. 뒤표지를 닫는 발은 떨리지 않았다. 연이에게 내일 보여 줄 표찰은 이제 깨끗했다.",
-      "sourceHash": "0d6e433791e146ad3acfac96081540ebd580353868ebf15edd700eeca52a5f5e",
-      "t": "The tiger erased the child's name from the original ledger. Not destroyed it: moved it into the lining of its own cloak. One golden thread turned black. The paw closing the back cover did not tremble. The tag it would show Yeoni tomorrow was clean now."
+      "source": "아이의 이름이 장부에서 사라져 호랑이의 망토 안감에 옮겨 붙었다. 금실 한 올이 검게 물들었다. 호랑이는 장부를 덮고 내일 연이에게 보여 줄 표찰을 앞뒤로 살폈다. 깨끗했다.",
+      "sourceHash": "d7c96f90a71a288e97c07a637df983336d085e6d9f70fa4cae2f60b21cee2137",
+      "t": "The child’s name vanished from the ledger and reappeared on the lining of the tiger’s cloak. One gold thread turned black. The tiger closed the ledger and checked both sides of the tag she’d show Yeoni tomorrow. Clean."
     }
   ]
 }

@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-02:1",
-      "source": "연잎 배가 비겁의 섬 선착장에 닿았다. 툭. 생각보다 작은 소리였다.",
-      "sourceHash": "ab1f7ffbff9fcc71967f7481973042656d3d6ac935fe1a3dc272a36b3f164f00",
+      "source": "연잎 배가 비겁의 섬 선착장에 옆구리를 툭 부딪치고 멎었다.",
+      "sourceHash": "4959295162a3832a3a87ebac327209138cf155aedd0b8867815df84f407f4858",
       "t": "The leaf boat touched the landing of the Island of Companions. Tap. Quieter than she'd expected."
     },
     {
@@ -22,8 +22,8 @@
     },
     {
       "id": "ep-02:3",
-      "source": "연이는 연잎 가장자리를 붙든 채 숨을 골랐다. 짧은 앞발에 힘이 잔뜩 들어가 있었다.",
-      "sourceHash": "680ee8cae3ad0330d9335c7a38784ef25ed77ac1947dfdc552ac2e947770d24b",
+      "source": "이제 놔도 되겠다 싶었는데 연잎을 붙든 발에 통 힘이 풀리지 않았다.",
+      "sourceHash": "80c99043850c843a01d613ea2f4874545c2b014b0511b05f9c7a7f29fd683fa3",
       "t": "Yeoni caught her breath, still gripping the leaf's edge. Her short forelegs were rigid with effort."
     },
     {
@@ -160,9 +160,9 @@
     },
     {
       "id": "ep-02:17",
-      "source": "연이는 조심스럽게 연잎에서 내려오려 했다. 앞발을 먼저 딛고 뒷다리를 옮기는 순간이었다.",
-      "sourceHash": "680022c86d7596999ae2f3edf3e9506839a04c599c2584fd3f058e831e990731",
-      "t": "Yeoni tried to climb carefully off the leaf. She set her forelegs down, then began moving her hind legs."
+      "source": "앞발 둘은 무사히 선착장에 올렸다. 문제는 그다음이었다.",
+      "sourceHash": "81be753e2d8624e950607094801fde97ea873db0520cbe74799a9c142aa308f6",
+      "t": "Both front hooves made it safely onto the dock. It was what came next that gave her trouble."
     },
     {
       "id": "ep-02:18",
@@ -172,14 +172,14 @@
     },
     {
       "id": "ep-02:19",
-      "source": "짧은 다리가 통 말을 안 들었다. 연이는 그대로 선착장 바닥에 코를 박았다. 퍽.",
-      "sourceHash": "517f5883f27e180a36f0f3aac4f9627015e17c15604daa0d5bfe99fbeeedf497",
-      "t": "Their short legs refused to cooperate. Yeoni landed nose-first on the dock. Thud."
+      "source": "뒷다리를 옮기려는 사이 앞발이 접혔다. 코부터 바닥에 처박혔다.",
+      "sourceHash": "27ade94d168bbe85eda87e9b568d1aa384aa60b218047663db412ef48aac6fef",
+      "t": "As she brought her hind legs over, her front ones buckled. She hit the dock nose first."
     },
     {
       "id": "ep-02:20",
-      "source": "코끝이 얼얼했다. 배는 멀쩡했다. 배 밑에 하얀 꼬리가 받쳐져 있었다. 연이가 내려다보자 꼬리는 아무 일도 없었다는 듯 주인 쪽으로 쏙 빠졌다.",
-      "sourceHash": "dc8bee087fe9824c4ef1757741ee1a517e1ca5d2ed26b04383e812f6f70265a0",
+      "source": "코는 얼얼한데 뒤따라 떨어진 배는 희한하게 푹신했다. 내려다보니 배 밑에 웬 흰 꼬리가 깔려 있었다. 눈이 마주치기도 전에 쏙 빠져나갔다.",
+      "sourceHash": "da4379a6b7b9fac36a1d3c6749c17bedccfdc70213af2d7e0143feb40884c00b",
       "t": "Her snout stung. Her belly was fine. A white tail had cushioned her belly. When she glanced down, it slipped back to its owner as if nothing had happened."
     },
     {
@@ -202,27 +202,27 @@
     },
     {
       "id": "ep-02:24",
-      "source": "항변 끝에 콧김이 팽 샜다. 꿀. 항의의 무게가 딱 절반으로 줄었다.",
-      "sourceHash": "3ce9ccf9aa09e00a77bdb0ef80d339fc343467e8b9ace9028801e8d6123950c3",
+      "source": "목청껏 항의한 끝에 또 꿀 소리가 났다. 기껏 힘줘서 말했는데.",
+      "sourceHash": "2f5b53e798278ba354a29dd03ef31ff510c410b81eee082b27aa6306a8c95554",
       "t": "A snort escaped at the end of her protest. Oink. It cut the weight of her objection neatly in half."
     },
     {
       "id": "ep-02:25",
-      "source": "비겁의 섬은 조용했다. 풀도 집도 사람도 없었다. 섬 전체가 거울 조각으로 지어진 것 같았다.",
-      "sourceHash": "74083d5fd8196bc3f6800caef225a18d9c29610a90f6e086c607bcd3200ae0ba",
+      "source": "선착장 너머로는 한참을 걸어도 집 한 채, 풀 한 포기 보이지 않았다.",
+      "sourceHash": "d3bff23a945c436991d2988e65c5d2ee1621cc3c6d91dbb784c5753c085dc4b5",
       "t": "The island was silent. No grass, houses, or people. It seemed built entirely of mirror fragments."
     },
     {
       "id": "ep-02:26",
-      "source": "바닥은 검은 유리처럼 반짝였고 크고 작은 거울이 공중에 떠 있었다. 손바닥만 한 것도 문짝만 한 것도 있었다. 거울마다 각도가 달랐다.",
-      "sourceHash": "5a4487784c8250d503c66c03baaa693f9e60b477ccd95e0881710e7179082afd",
+      "source": "발밑에는 검은 유리가 깔려 있고 허공에는 손바닥만 한 거울부터 문짝만 한 거울까지 비스듬히 떠 있었다.",
+      "sourceHash": "519026c74a233fbacdb25542167799a54818151a56c4d3a8419977a019357d0f",
       "t": "The floor shone like black glass. Mirrors large and small floated in the air, from palm-sized to door-sized, each tilted a different way."
     },
     {
       "id": "ep-02:27",
-      "source": "하늘을 비추는 거울. 강을 비추는 거울. 연잎 배를 비추는 거울. 그리고 연이를 비추는 거울.",
-      "sourceHash": "da003bd30a862fb52bb14e40afe482c38914aca4e1398b8969acc22fab41608a",
-      "t": "Mirrors reflecting the sky. The river. The leaf boat. And Yeoni."
+      "source": "고개를 조금만 틀어도 하늘과 강과 연잎 배가 뒤섞였다. 어느 쪽을 보든 그 한 귀퉁이에 분홍색이 끼어 있었다.",
+      "sourceHash": "6d7e8201d7ca8378b19852631be2091e4c5cd4af4622bff05a5a8ce6b5456503",
+      "t": "The slightest turn of her head jumbled the sky, the river and the leaf boat together. Wherever she looked, there was a bit of pink in one corner."
     },
     {
       "id": "ep-02:28",
@@ -232,9 +232,9 @@
     },
     {
       "id": "ep-02:29",
-      "source": "너무 귀여웠다. 그래서 마음에 안 들었다.",
-      "sourceHash": "83684f2673f84747671dc13a77ea0ee91e6e4cb3651c34d5ba5e5d5dcc43dfee",
-      "t": "Far too cute. She hated it."
+      "source": "남의 돼지였으면 벌써 사진부터 찍었을 거다. 얄밉게도 귀여웠다.",
+      "sourceHash": "cf0a69cd46f5df56aa49990d4b6ae2bfdebd46245098e6eb27e556299d2c1ad9",
+      "t": "If it had been anybody else’s pig, she’d have taken a picture by now. It was annoyingly cute."
     },
     {
       "id": "ep-02:30",
@@ -328,33 +328,33 @@
     },
     {
       "id": "ep-02:45",
-      "source": "연이는 대충 넘기고 섬 안쪽으로 걸었다. 안으로 갈수록 거울 조각이 촘촘해졌다. 그러다 연이의 걸음이 멈췄다.",
-      "sourceHash": "5845efaf2d6290ece07073f294f3b61bf904546386466f75cf6cc6bf2dc2b446",
-      "t": "She brushed it off and walked farther inland. The mirror shards grew denser as she went. Then she stopped."
+      "source": "대꾸할 말을 고르며 거울 사이를 비집고 들어가다 연이가 멎었다.",
+      "sourceHash": "7eb48053a7462132efc8b514d1ea279c14df507ff9d6b57fce7fa51ae9f4c75d",
+      "t": "Yeoni squeezed between the mirrors, working on a comeback. Then she stopped."
     },
     {
       "id": "ep-02:46",
-      "source": "어떤 거울은 꽃돼지를 비추지 않았다. 찾던 거울이었다.",
-      "sourceHash": "f77d58f97c55372597fe33233ae6f79396fd7aa1bdf1fd2f205c4ec7499c8a35",
-      "t": "One mirror wasn't reflecting a flower pig. It was the mirror she'd been looking for."
+      "source": "아까 배 위에서 본 그 거울이었다.",
+      "sourceHash": "43c75a481488120a8032807d49f797a7b98178bf081990ccc21e9c323e703c5f",
+      "t": "It was the mirror she’d seen from the boat."
     },
     {
       "id": "ep-02:47",
-      "source": "거울 속에는 사람이 있었다.",
-      "sourceHash": "33fad37297be0aebdb79c9da031139ba0bf2f9528edf7c895e66ec838b2be628",
-      "t": "There was a person inside."
+      "source": "제일 먼저 알아본 건 얼굴도 아니었다.",
+      "sourceHash": "ba4b200d90e25a1766954c787d9acea8a1ce03a5889a94525d3ab141d20b06ea",
+      "t": "It wasn’t the face she recognized first."
     },
     {
       "id": "ep-02:48",
-      "source": "젖은 머리. 헐렁한 후드티. 무릎 나온 트레이닝 바지. 침대에 던져 둔 충전기 케이블. 손에 쥔 휴대폰.",
-      "sourceHash": "c42601c579f37f4dc8de33011fdd33cd071b3f354a99151923de9fe5815f4c96",
-      "t": "Wet hair. A loose hoodie. Sweatpants baggy at the knees. A charger cable tossed on the bed. A phone in one hand."
+      "source": "무릎이 두 뼘은 튀어나온 트레이닝 바지. 버려야지 하면서도 빨래만 마르면 제일 먼저 꺼내 입는 바지였다.",
+      "sourceHash": "a60942c29376119044d20e7020b7076fa8adca540470d0131519055294c00da4",
+      "t": "It was the sweatpants, bagged out practically a foot at the knees. She kept meaning to throw them away, but the minute they came off the drying rack, she put them right back on."
     },
     {
       "id": "ep-02:49",
-      "source": "그리고 피곤한 얼굴로 화면을 내려다보는 스물셋 대학생. 원래의 연이였다. 너무 익숙해서 오히려 낯설었다.",
-      "sourceHash": "e80a5e222d7a8e011d56891b6ba93262da113b895d4a0020ee7613ab2bb0d6fd",
-      "t": "A twenty-three-year-old student looking wearily down at a screen. The original Yeoni. So familiar she seemed strange."
+      "source": "헐렁한 후드티에 젖은 머리를 대충 묶고 휴대폰을 들여다보는 스물셋 대학생이 그 안에 있었다.",
+      "sourceHash": "03d88f43ead4fa76311cb5339f39caaeb3f75694a619daeca623ea9b522a8b93",
+      "t": "Inside the mirror sat a twenty-three-year-old college student in a loose hoodie, her wet hair hastily tied back, looking down at her phone."
     },
     {
       "id": "ep-02:50",
@@ -364,21 +364,21 @@
     },
     {
       "id": "ep-02:51",
-      "source": "거울 속 연이는 침대에 앉아 있었다. 방금 전까지 현실에 있던 모습 그대로였다. 머리는 대충 묶었고 얼굴엔 지친 기색이 남아 있었다. 그래도 연이가 알던 자기 얼굴이었다.",
-      "sourceHash": "233c3cb7180d738b67a251e5a8b4c6127f65e7169f5bb12011bac298424b631e",
-      "t": "The Yeoni in the mirror sat on her bed, just as she'd been in reality. Hair loosely tied, fatigue still on her face. Still the face Yeoni knew as her own."
+      "source": "자세히 보니 제 방 침대에 앉아 있었다. 이불 위에 팽개쳐 둔 충전기 줄까지 나올 때 그대로였다.",
+      "sourceHash": "a78f0ff73999dd4bd364a46525803bc56f711606ebcfe2c9f0b9cb80fec4f37f",
+      "t": "A closer look told Yeoni she was sitting on her own bed. Even the charging cable lay on the covers just where she’d left it."
     },
     {
       "id": "ep-02:52",
-      "source": "사람의 손. 사람의 다리. 사람의 눈.",
-      "sourceHash": "bcc50f0705aa0d91ae7d2446587b2448a5e9b2b49eec61f97885b0c52b4554b8",
-      "t": "Human hands. Human legs. Human eyes."
+      "source": "엄지가 화면을 쓸어 올렸다.",
+      "sourceHash": "48b1cc4e49917cc31beee4fd1215d589bc91effc3d945b0c5ef01796cdb384ad",
+      "t": "A thumb swiped up the screen."
     },
     {
       "id": "ep-02:53",
-      "source": "연이는 제 앞발을 내려다봤다가 다시 거울을 봤다. 거울에서 눈을 떼지 못했다.",
-      "sourceHash": "686444e90de46e93acce6a6544404ac11f0446c563bdeef6883f706607e734d6",
-      "t": "She looked down at her forelegs, then back at the mirror. She couldn't look away."
+      "source": "연이도 무심코 엄지를 움직여 봤다. 분홍 앞발이 통째로 들렸다.",
+      "sourceHash": "38598b136e800dc6d0df1f7cde8eb76aa16a1d25c465b0248b8574b8ba310894",
+      "t": "Without thinking, Yeoni tried moving her thumb, too. Her whole pink hoof went up."
     },
     {
       "id": "ep-02:54",
@@ -394,15 +394,15 @@
     },
     {
       "id": "ep-02:56",
-      "source": "잊고 있던 것들이 한꺼번에 돌아왔다. 손가락으로 화면을 밀어 넘기던 감각. 머리 묶을 때 손목에 걸리던 머리끈.",
-      "sourceHash": "91bf62bcf4e36ccbc1486504a4cd05d91d06f5306d48a3d200c55ffa1d3e5508",
-      "t": "Forgotten sensations returned all at once. Swiping across a screen with a finger. The hair tie resting around their wrist before they tied their hair."
+      "source": "저 손으로는 휴대폰을 보다가도 머리끈을 손목에서 쓱 빼 머리를 묶을 수 있었다. 화면에서 눈 한 번 안 떼고도.",
+      "sourceHash": "af8e845a7be0b467633dbd4dc195803b8db0b1dcd0e20c02b7ac493d2667a166",
+      "t": "With hands like those, she could slip a hair tie off her wrist and put her hair up without once looking away from her phone."
     },
     {
       "id": "ep-02:57",
-      "source": "젖은 양말을 벗어 던지던 짜증. 날아간 과제 파일 앞에서 멍해지던 허탈함. 그 사소한 전부가 손 닿지 않는 데 있었다.",
-      "sourceHash": "b1b190ad2561a12c6ad0f2d51ed933965f574019e696b7172dd185f41caa041b",
-      "t": "The irritation of throwing off wet socks. The blank despair before a ruined assignment file. All those little things were now out of reach."
+      "source": "오늘 아침으로 돌아갈 수 있으면 좋겠다. 양말이야 두 짝 다 젖어도 되고 과제 파일도 한 번 더 살려 내면 그만인데.",
+      "sourceHash": "1ba38b572d8439d031c564fd5b7e543f95d277fe81742deedc48ba98f35a1a0f",
+      "t": "If only she could go back to this morning. Both socks could get soaked for all she cared. She could always rescue the project file again."
     },
     {
       "id": "ep-02:58",
@@ -412,15 +412,15 @@
     },
     {
       "id": "ep-02:59",
-      "source": "연이는 울컥했다. 정말로 돌아가고 싶었다.",
-      "sourceHash": "58364f6dcdb07baceff0547b9cd37195bd5b6eaaa3aafd55692fe9939f5023e6",
-      "t": "Tears rose in her throat. She truly wanted to go home."
+      "source": "유리에 닿은 앞발로 사람 손의 윤곽을 더듬었다. 새끼손가락 끝까지 가는 데도 한참 걸렸다.",
+      "sourceHash": "020bbd4535a2f446728e766b0a25ddb4a7768eb52acb8398ac13a00418ddafdd",
+      "t": "Hoof to glass, she traced the outline of the human hand. It took her ages just to get to the tip of the little finger."
     },
     {
       "id": "ep-02:60",
-      "source": "방금까지만 해도 집에 갈래는 반쯤 농담이었다.",
-      "sourceHash": "566a052f183cbb40a58438399c888d12b6cdc31589538ff0eac4902557ac14cf",
-      "t": "Until a moment ago, wanting to go home had been half a joke."
+      "source": "아까는 집에 보내 달라는 말이 퍽 쉽게도 나왔는데.",
+      "sourceHash": "53ccff09c8b7ab489abc30408d71a3a733ceb1dc9c6c7d1bf836617bc7f8892d",
+      "t": "It had been so easy to say “Send me home” earlier."
     },
     {
       "id": "ep-02:61",
@@ -508,21 +508,21 @@
     },
     {
       "id": "ep-02:75",
-      "source": "그때 거울 속 연이가 움직였다. 연이는 숨을 멈췄다.",
-      "sourceHash": "acff9ec3802a9586531ebdd38cd6113397cec4496dfbbc05ac2a1529d2687105",
-      "t": "Then the Yeoni in the mirror moved. Yeoni held her breath."
+      "source": "그런데 저쪽 손바닥은 유리에 그대로 붙어 있었다.",
+      "sourceHash": "cdaf9eaf57000498781266aa38eec130fe6e2cf70ff4768e21b64377c57fe74b",
+      "t": "But the palm on the other side stayed pressed against the glass."
     },
     {
       "id": "ep-02:76",
-      "source": "방금까진 거울이 연이를 따라 하고 있었다. 지금은 반대였다.",
-      "sourceHash": "42ba32f3c839d7c5f6b72f1932e380665655b23435acf77ed795df8e76e5dc8f",
-      "t": "Until now, the mirror had copied her. Now it was the other way around."
+      "source": "연이가 두 발을 다 내려놓고도 한참이나.",
+      "sourceHash": "8cdd83660471eb19a70ce398ab9c8d4dd64bd8f620633b8438600c5893f9dea2",
+      "t": "Long after Yeoni had put both hooves down."
     },
     {
       "id": "ep-02:77",
-      "source": "거울 속 인간 연이가 다른 표정을 짓고 있었다. 조금 더 차분하게, 조금 더 똑바로. 연이답지 않게 자신 있게.",
-      "sourceHash": "5c45a743e9fb94f79aa06e1c8d8e62ebd7d65e9c93aa9dfeab71289e3bd74225",
-      "t": "The human Yeoni wore a different expression: calmer, straighter, confident in a way Yeoni wasn't."
+      "source": "거울 속 연이가 고개를 숙여 아래를 내려다봤다. 눈을 피한 건 이쪽이었다.",
+      "sourceHash": "5aa8b3e71c910becc09aafd63af52ce39c9b60d9c7e3b37228ed66a6502f2044",
+      "t": "The girl in the mirror bent her head to look down at her. It was Yeoni on this side who looked away."
     },
     {
       "id": "ep-02:78",
@@ -550,15 +550,15 @@
     },
     {
       "id": "ep-02:82",
-      "source": "작은 말이었는데 손톱처럼 날카로웠다. 연이는 저도 모르게 뒤로 한 걸음 물러났다.",
-      "sourceHash": "7ca4818691add3f082041000d54cec63a1fd25cb61a8d6b3775ec62a1d147bcf",
-      "t": "A small remark, sharp as a nail. Yeoni stepped back before she knew it."
+      "source": "한 발 뒤로 물러나자 거울 속 연이가 꼭 그만큼 몸을 숙여 따라왔다.",
+      "sourceHash": "3d6d27e57476ea4c2d6d880f6d97a87233e8eadb220bf6b4cefac66c4de99159",
+      "t": "She took one step back. The girl in the mirror leaned forward just as far."
     },
     {
       "id": "ep-02:83",
-      "source": "알람도 늦고 답장도 늦고 사과도 늦고 기회도 늦고.",
-      "sourceHash": "2a3052d39d35906173879af9a6dac8c290205dc016aa7b9a4d0a98920a9e6ca2",
-      "t": "Late for alarms, late replying, late apologizing, late for every chance."
+      "source": "알람 맞춰 놓으면 뭐 해. 일어나는 것도 늦고, 답장하는 것도 늦고. 미안하단 말도 꼭 한참 있다 하잖아.",
+      "sourceHash": "ef60dc91cf10ae12cec1d1a0035faf2a8540905c2d345a5696f3f4dbc0ad8117",
+      "t": "Why bother setting alarms? You’re late getting up, late texting back. Even when you’re sorry, it takes you forever to say so."
     },
     {
       "id": "ep-02:84",
@@ -616,15 +616,15 @@
     },
     {
       "id": "ep-02:93",
-      "source": "거울 속 연이가 너무 자연스러웠다. 자기 방, 자기 목소리, 자기 얼굴, 자기 표정.",
-      "sourceHash": "a63359619cbe0e8a82133e9581b74c1085a904539a9dad35ea400c0923e40533",
-      "t": "The mirror Yeoni looked so natural. Her room, her voice, her face, her expression."
+      "source": "후드티 소매에 반쯤 파묻힌 손을 보았다. 옷을 저렇게 늘려 입는다고 얼마나 잔소릴 들었는데.",
+      "sourceHash": "68d9aab8cfa3512bd2c87ee754a2e00d2146689dde0f05255fa64f69f329e21c",
+      "t": "Her hand was half buried in the sleeve of her hoodie. How many times had she been scolded for stretching her sleeves out like that?"
     },
     {
       "id": "ep-02:94",
-      "source": "누가 둘 중 하나를 진짜 연이로 골라야 한다면 분홍 꽃돼지일까, 저 사람일까.",
-      "sourceHash": "50e73fa5670fc4681a6605f625b6cd05c72bfb4b694fc484178fd458ba33212b",
-      "t": "If someone had to choose the real Yeoni, would they choose the pink flower pig, or that person?"
+      "source": "저 애랑 나를 나란히 세워 놓고 누구더러 연이를 고르라고 하면, 과연 이쪽을 한 번이라도 볼까.",
+      "sourceHash": "898372ffdde1a7dad77cd284e3741ce7efdc24662bbd044ad915d1a8d3ea415a",
+      "t": "Stand the two of them side by side and ask someone to pick out Yeoni. Would they even glance her way?"
     },
     {
       "id": "ep-02:95",
@@ -682,15 +682,15 @@
     },
     {
       "id": "ep-02:104",
-      "source": "강의실 맨 뒷자리. 누군가 먼저 앉아 있는 자리. 조별 과제 채팅방에 늦게 올라간 연이의 메시지. 읽히지 않은 답장.",
-      "sourceHash": "40e8e4dede9bcbd6c0426e7cf311106f7eb245be58c62d2e93348ad69ec9a172",
-      "t": "The back row of a lecture hall. A seat someone else had already taken. Yeoni's message posted too late in the group-project chat. An unread reply."
+      "source": "늘 앉던 강의실 맨 뒷자리에 벌써 다른 애가 앉아 있었다. 옆 거울에선 조별 과제 단톡방을 채운 대화가 뚝 끊겼다. 연이의 말이 올라온 자리에서.",
+      "sourceHash": "265c0c58784266cda23a5372dc143cf23e76231e5ee31ccd2770a6b9454ebad3",
+      "t": "Someone else was already in her usual seat at the back of the lecture hall. In the next mirror, the busy group project chat came to a dead stop. Right at her message."
     },
     {
       "id": "ep-02:105",
-      "source": "면접 취소 문자. 제출에 실패한 공모전 화면. 그리고 편의점 바닥에 떨어진, 삼각김밥 하나.",
-      "sourceHash": "fe5298366add4a57cd20c28893d5aace5a27e8b1d425ac88fd15989c0d3dcde4",
-      "t": "A text canceling an interview. A contest entry that had failed to submit. And a single rice triangle lying on a convenience-store floor."
+      "source": "면접을 취소한다는 문자 옆으로 공모전 접수 마감 화면이 떴다. 그 밑에선 아까운 삼각김밥이 또 바닥에 엎어졌다.",
+      "sourceHash": "72399dd1df8bc25ed39e291b32d721d4c99501fb0daa2d446d3a0379bfdd6be3",
+      "t": "Beside the text canceling her interview, a screen flashed up. Submissions for the contest had closed. Below it, her perfectly good rice triangle hit the floor all over again."
     },
     {
       "id": "ep-02:106",
@@ -700,15 +700,15 @@
     },
     {
       "id": "ep-02:107",
-      "source": "장난처럼 던졌지만 목소리 끝이 흔들렸다. 하나하나는 웃어넘길 수 있는 일들이었다.",
-      "sourceHash": "a6c6a11ea59634416a46b15cd797723dfef64db269f5118b49a410191b4bd6ab",
-      "t": "She meant it as a joke, but her voice wavered. Each incident alone was something she could laugh off."
+      "source": "말끝이 자꾸 갈라졌다. 내일이면 웃으면서 얘기할 수 있을 줄 알았는데.",
+      "sourceHash": "f553ab05ce32f27e7f4e89f11284c72bbb30dd30a0db1adc0abb9c7ac7f368a4",
+      "t": "Her voice kept cracking. She’d thought she’d be laughing about it all by tomorrow."
     },
     {
       "id": "ep-02:108",
-      "source": "그게 쌓이니 자리가 좁아졌다. 조금씩 밀리고 늦고 놓치다가 결국 없는 사람이 될 것 같았다.",
-      "sourceHash": "c0436769b12d7d7c2779568a7222c14acd951a3ac7b27261270e43c4e4e88fad",
-      "t": "Together, they squeezed her space smaller and smaller. A little later, a little farther back, missing things until eventually she'd be no one at all."
+      "source": "하루쯤 더 늦어도 저 애들은 잘 지낼 거다. 이틀, 사흘이 지나도. 그러다 아무도 자기 빈자리를 기억 못 하면 어떡하지.",
+      "sourceHash": "0a45da0cc858ca5f488a123bf85fa9269290f20db40cd672e196094190e16a2a",
+      "t": "Her friends would do fine if she was a day late. Two days, three days, even. What if eventually no one remembered she’d ever sat there?"
     },
     {
       "id": "ep-02:109",
@@ -880,15 +880,15 @@
     },
     {
       "id": "ep-02:135",
-      "source": "연이는 숨이 막혔다. 거울 속 자신은 너무 그럴듯했다. 익숙한 얼굴, 정상적인 손, 정상적인 목소리.",
-      "sourceHash": "04dba17fe6d7644931427cb76095e13573c1fa13f5aad6eb85c5602cc67236d0",
-      "t": "Yeoni couldn't breathe. The reflection was so convincing: a familiar face, normal hands, a normal voice."
+      "source": "거울 속에 연이의 목소리로 말하는 연이의 얼굴이 있었다. 저 손으로는 집 현관 비밀번호도 단번에 누를 수 있을 것이다.",
+      "sourceHash": "039ce16f229fb0c7cab99478926b6322da6e1c2949e25584985a15785c297a89",
+      "t": "In the mirror was Yeoni’s face, speaking in Yeoni’s voice. Those fingers could punch in the code to her front door in one go."
     },
     {
       "id": "ep-02:136",
-      "source": "지금의 연이가 잃어버린 것을 저 애는 전부 가지고 있었다.",
-      "sourceHash": "80f4b8c23b7ad35ebb257f78fdbc0226d138cccc316c96946c8530b0ccf6d580",
-      "t": "That girl had everything Yeoni had lost."
+      "source": "여기서 저 애한테 없는 건 머리에 핀 꽃 하나뿐이었다.",
+      "sourceHash": "82d41a988807f4dbf2069cc970ee5233e32fe274c219df5e81d2111be4a01282",
+      "t": "The only thing that girl didn’t have was the flower on her head."
     },
     {
       "id": "ep-02:137",
@@ -898,21 +898,21 @@
     },
     {
       "id": "ep-02:138",
-      "source": "그 말이 목에 걸렸다. 연이는 제 앞발을 내려다봤다. 분홍빛. 짧고 둥근. 귀여운데, 자기 같지 않은 몸.",
-      "sourceHash": "5a859d3b02c8c5a1f207b9ccc4078893108f3a6123736566d39f642f894f680b",
-      "t": "The words lodged in Yeoni's throat. They looked down at their hooves. Pink. Short and round. Cute, but nothing like themself."
+      "source": "제 앞발을 내려다보았다. 거울 저편의 손보다 이 발이 훨씬 남의 것 같았다.",
+      "sourceHash": "d4d3e241a6b4bdbcb2602ea741eb93002eff617d48a42c7da8262ff1fef63c4d",
+      "t": "Yeoni looked down. These hooves felt far less like hers than the hands beyond the glass."
     },
     {
       "id": "ep-02:139",
-      "source": "정말 잠깐이었다. 저 애가 대신 돌아가면? 저게 나보다 낫다면?",
-      "sourceHash": "b54faf26d75965fbc94b68b9dab21a06b8d3fa397065de3e8ac60d36e686207e",
+      "source": "그럼 그냥 쟤가 돌아가면 되잖아. 어쩌면 나보다 잘할지도 모르고.",
+      "sourceHash": "82de3a7ef7a56549df1d59538fd025cfdcb19dd6b4c55c40c3e0991e2d600857",
       "t": "Just for a moment. What if that girl went back instead? What if she was better at being Yeoni?"
     },
     {
       "id": "ep-02:140",
-      "source": "그런 생각을 했다는 사실에 스스로도 서늘해졌다.",
-      "sourceHash": "7324416b5d327e46f3617047a757f372116dd7aed2ee37989dbeb86e268f60f6",
-      "t": "The thought itself chilled her."
+      "source": "연이는 그 생각이 너무도 쉽게 든 게 무서웠다.",
+      "sourceHash": "69aceda60db98c5961953764e260f7dbfa871a223c9808961d0a3bf9047a9d08",
+      "t": "What scared her was how easily the thought had come."
     },
     {
       "id": "ep-02:141",
@@ -1012,21 +1012,21 @@
     },
     {
       "id": "ep-02:157",
-      "source": "연이는 숨을 멈췄다. 꿈이라고 했다. 게임이라고 우겼다. 이세계 전이물이라고 밀어붙였다.",
-      "sourceHash": "1e90e1818271d13b45f2c6ea28c5a812da6750a31b2d9d2a810c774c12d25199",
-      "t": "Yeoni held her breath. She'd called it a dream. Insisted it was a game. Treated it as another-world fiction."
+      "source": "여태 꿈이라고 우겼다. 그러다 게임이라고도 해 봤다.",
+      "sourceHash": "b10f625c2fbf99930bd5d57287bae12ce564da2dbfb584e8e2bb9d3524a8311c",
+      "t": "She’d insisted it was a dream. Tried calling it a game, too."
     },
     {
       "id": "ep-02:158",
-      "source": "꽃돼지가 된 자신을 계속 밀어냈다. 인정하기 싫었고 무서웠다.",
-      "sourceHash": "b7c0e90c906ace664e06b6c955f32114cbbf41a263271a50e1c76f325b67a06f",
-      "t": "She'd kept pushing away the self that had become a flower pig. She didn't want to accept it. She was scared."
+      "source": "이 몸으로 계속 살아야 할지도 모른다는 생각만은 한 번도 끝까지 해 본 적이 없었다.",
+      "sourceHash": "87ae271b043554db78c45813dff452ab954e685f9502808c5990518cd2627b7a",
+      "t": "She’d never once let herself think all the way through what it would mean to live in this body for good."
     },
     {
       "id": "ep-02:159",
-      "source": "그리고 그 빈틈을 거울 속 연이가 야금야금 차지하고 있었다.",
-      "sourceHash": "505b1620dd7d34db5ac98675f32ddc7a388be4095cf6639ddeb03b90c10aa6b8",
-      "t": "And the mirror Yeoni had been taking over that gap, little by little."
+      "source": "연이가 제 앞발에서 눈을 돌릴 때마다 거울 속 손이 한 뼘씩 가까워지고 있었다.",
+      "sourceHash": "efbe7aed97af7eea43d1f940ab488d755c8d57dc67dc08702ea95c332f10f00f",
+      "t": "Each time Yeoni looked away from her hooves, the hand in the mirror crept another handspan closer."
     },
     {
       "id": "ep-02:160",

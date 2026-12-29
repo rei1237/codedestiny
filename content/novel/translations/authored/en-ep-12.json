@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-12:1",
-      "source": "종이 울리기 직전, 해시계 무대. 해는 가느다란 초승달처럼 먹혀 있었다. 무대 위 해시계의 바늘은 그림자를 거의 잃어 가고 있었다.",
-      "sourceHash": "43b9b786dfeae2e3a5a84bb434ae0e4dfd5497a4b551bc1583960ffae45e8ab6",
+      "source": "종이 울릴 무렵엔 해가 초승달만큼밖에 남지 않았다. 해시계 바늘 밑을 아무리 들여다봐도 그림자가 좀체 보이질 않았다.",
+      "sourceHash": "9fdeca2272504509716eecae717d2cfbd5a466433a58ce3cf8a8f4cbbcbac9fb",
       "t": "Just before the bell, at the Sundial Stage. The sun had been eaten down to a slender crescent. The sundial's pointer had almost lost its shadow."
     },
     {
@@ -28,8 +28,8 @@
     },
     {
       "id": "ep-12:2",
-      "source": "셋은 무대 뒤 계단을 기어올랐다. 연이의 목은 여전히 비어 있었고 등에는 시장에서 쓰던 칠판이 끈으로 묶여 있었다. 모카는 국자를 부러질 듯 꽉 쥐고 있었다.",
-      "sourceHash": "168d9bd2a80c7ac434d3ae35c9deb20af749b301b83783b6b9cc32d9a6b10b27",
+      "source": "연이는 시장에서 쓰던 칠판을 등에 동여매고 둘을 따라 무대 뒤 계단을 기어올랐다. 목소리는 아직 돌아오지 않았다. 앞서가는 모카가 국자를 어찌나 세게 쥐었는지 손잡이가 부러질까 걱정됐다.",
+      "sourceHash": "cc79a1c978e3bffdb0a0d92c94608e3f2e771f39b190ece4a366e75160f90b07",
       "t": "The three crawled up the backstage stairs. Yeoni's throat was still empty, and the market chalkboard was strapped to her back. Moka gripped the ladle hard enough to snap it."
     },
     {
@@ -94,8 +94,8 @@
     },
     {
       "id": "ep-12:13",
-      "source": "종이 울렸다. 첫 번째 종. 섬 전체가 그 소리에 몸을 떨었다. 무대 위 지붕마다 앉아 있던 까마귀들이 일제히 고개를 들었다.",
-      "sourceHash": "639467e9396f5d1d3041cf0e5066bf5777c0cec2868e17825a6acd86f22d2781",
+      "source": "첫 종이 울리자 무대 둘레 지붕마다 까맣게 앉았던 까마귀들이 한꺼번에 고개를 들었다.",
+      "sourceHash": "29568e01943d8792b2415e7d03d67e1e68c6628db0db58579066bd25e19d5f0d",
       "t": "The bell rang. The first bell. The entire island trembled at its sound. Crows perched on every roof over the stage lifted their heads together."
     },
     {
@@ -154,8 +154,8 @@
     },
     {
       "id": "ep-12:23",
-      "source": "북 대장이었다. 그 뒤로 할머니가 있었다. 그 뒤로 시장 사람들이 있었다. 지하 무대의 사람들도, 여울 누나도 있었다. 다들 손에 냄비 뚜껑을 하나씩 들고 있었다.",
-      "sourceHash": "dcb2a57922e56d9cd90cfb96c11160e8a446df308f9d9ad8d65ebccb74e83209",
+      "source": "북 대장이었다. 아이 뒤로 사탕을 팔던 할머니와 시장 사람들, 지하 무대에서 본 얼굴들이 올라왔다. 여울 누나도 보였다. 다들 한 손에 냄비 뚜껑을 들고 있었다.",
+      "sourceHash": "39dbfb6a377437f3d218121ddf4c5603a9aefca66154e2f2afbca98bb14f9260",
       "t": "Captain Drum. Behind him, the old woman. Behind her, the market people. The underground audience too, and Yeoul. Everyone held a pot lid."
     },
     {
@@ -184,8 +184,8 @@
     },
     {
       "id": "ep-12:28",
-      "source": "까마귀 떼가 광장 위로 내려앉았다. 사람들이 움찔했다. 하지만 누구도 돌아서지 않았다. 할머니가 맨 앞에 서서 뚜껑을 방패처럼 들었다.",
-      "sourceHash": "fe8795a432b9c31cf6948b0bd3cf7dc6c4633e3a6262c2a8b44494e77c2fd0d8",
+      "source": "까마귀 떼가 내려앉자 앞줄이 주춤했다. 할머니가 맨 앞에서 뚜껑을 방패 삼아 치켜들었다. 뒤로 빠지는 사람은 하나도 없었다.",
+      "sourceHash": "01ddb91378c51eccbbf94808dd7a5e6233031a76e709d0646599bbe5ea8dbc70",
       "t": "The flock descended over the square. People flinched, but nobody turned away. The old woman stood at the front, holding her lid like a shield."
     },
     {
@@ -214,14 +214,14 @@
     },
     {
       "id": "ep-12:33",
-      "source": "모카는 무대 한가운데로 걸어 나갔다. 다리가 나무 막대 같았다. 광장의 백 개가 넘는 눈이 한꺼번에 그를 보았다.",
-      "sourceHash": "7c7b02d6c26e59806a68dece1dab4d248b1a6ad2fb760c9c625265e754e36a9a",
+      "source": "사람들 사이로 길이 터졌다. 그 짧은 길을 걸어 나가는 동안 모카가 어디를 봐도 사람 눈이 있었다.",
+      "sourceHash": "eaddd79095f71452272548b1794c1c74ddb39c9c8046534be00af5725d803124",
       "t": "Moka walked to the center of the stage. His legs felt like wooden sticks. More than a hundred eyes in the square turned to him at once."
     },
     {
       "id": "ep-12:34",
-      "source": "입을 열었다. 아무 소리도 나오지 않았다. 도장도 없는데. 까마귀가 먹은 것도 아닌데.",
-      "sourceHash": "fe61a7048be3197b9c38823379c67050a2856afe744f0b485287878a4b6c9f49",
+      "source": "입을 벌려 봤다. 도장이 찍힌 것도, 까마귀한테 목소리를 먹힌 것도 아닌데 바람만 샜다.",
+      "sourceHash": "6d3c88a22d66a1be2d908e0fb6637ee83b0cb0916a0b12398d4a404fde70d1e4",
       "t": "He opened his mouth. Nothing came out. No stamp on him. Nothing the crow had eaten."
     },
     {
@@ -232,8 +232,8 @@
     },
     {
       "id": "ep-12:36",
-      "source": "모카의 등 뒤에서 연이가 다가왔다. 냄비 뚜껑을 하나 들고 있었다. 뚜껑을 모카의 얼굴 앞에 받쳐 들었다.",
-      "sourceHash": "0b5632ed3d9900924abbb01c0e916d6bdc86be34c074a25332c149d7a4414f08",
+      "source": "뒤에서 누가 냄비 뚜껑을 쑥 내밀었다. 연이가 두 발로 받쳐 들고 모카 눈앞을 가려 줬다.",
+      "sourceHash": "142abc9b7ef2ce61a2410dbabb11a7a86a3448c56837cacdae08e08944c59012",
       "t": "Yeoni approached from behind with a pot lid. They held it up in front of Moka's face."
     },
     {
@@ -244,8 +244,8 @@
     },
     {
       "id": "ep-12:38",
-      "source": "모카는 뚜껑을 보았다. 뚜껑에 비친 자기 얼굴을 보았다. 그 뒤로 비치는 돼지의 웃는 얼굴도.",
-      "sourceHash": "5ca63d8df3bbcf05066093a792c1cc1cec506d489f8b005fa95d9a2fc7472b6b",
+      "source": "뚜껑에 제 얼굴이 둥글게 늘어나 비쳤다. 턱 밑으로는 더 동그래진 분홍 돼지 하나가 씩 웃고 있었다.",
+      "sourceHash": "467ba517cbb12ea3edec7220b244249b40bca6d931fcea50e212e095f256dfa1",
       "t": "Moka looked at the lid. At his reflected face. And behind it, the pig's smiling face."
     },
     {
@@ -256,8 +256,8 @@
     },
     {
       "id": "ep-12:40",
-      "source": "작은 목소리였다. 광장 맨 앞의 할머니만 겨우 들었을 것이다.",
-      "sourceHash": "b08244b276c6f08b1aec6d3ed8d623b40c0c88b9ecf7d7bfa2f136539590896d",
+      "source": "맨 앞줄 할머니가 귀를 쫑긋 기울였다. 거기까지나 겨우 닿을 목소리였다.",
+      "sourceHash": "1722fdd189f66dfc6e1b6ef12456a78e65d8c82fdf166a0c3f9442f8b7a9671b",
       "t": "A small voice. Perhaps only the old woman at the front could hear."
     },
     {
@@ -280,14 +280,14 @@
     },
     {
       "id": "ep-12:44",
-      "source": "박자가 꼬였다. 마지막 소절에서 모카의 목소리가 삑 하고 뒤집혔다.",
-      "sourceHash": "3edc99368ff00b0185ee84482b685ce995f4588b052ff4e73bb6f2a18d60e7db",
-      "t": "The rhythm tangled. On the final line, Moka's voice cracked with a squeak."
+      "source": "마지막 ‘돌려’에서 박자를 놓쳤다. 목소리가 엉뚱하게 높은 데로 삑 솟구쳤다.",
+      "sourceHash": "e279366e0656e5ff8c40eea716641e188a16e86cc4d34d7ee7858aa0eb7d44a2",
+      "t": "On the last “turn,” Moka missed the beat and his voice shot up in a squeak."
     },
     {
       "id": "ep-12:45",
-      "source": "광장 어딘가에서 웃음이 터졌다. 한 사람. 두 사람. 웃음소리가 번졌다.",
-      "sourceHash": "84753ad422200fb3c359c94a4b3d2785e21f831deaa88565c03f30d5f4081bff",
+      "source": "광장 한쪽에서 누가 풋 웃었다. 웃음이 옆으로 옮겨붙더니 금세 모카가 선 데까지 올라왔다.",
+      "sourceHash": "038a3b2903e74c4234d1c18a805ba4f25d8f442c9a7c00b9aef2c5be1fdeb4f9",
       "t": "Laughter burst from somewhere in the square. One person. Two. It spread."
     },
     {
@@ -304,9 +304,9 @@
     },
     {
       "id": "ep-12:48",
-      "source": "모카가 멈췄다. 얼굴이 새빨개졌다. 그리고 그도 웃었다. 뒤집힌 제 목소리가 너무 웃겨서 웃었다.",
-      "sourceHash": "1307b21334aa69a71c33498d77238bf978798e9f8ad5ce93861114ecb96f4cc4",
-      "t": "Moka stopped. His face went bright red. Then he laughed too. His cracked voice was simply too funny not to."
+      "source": "모카가 입을 다물었다. 귀까지 새빨개졌다. 그러더니 그 삑 소리가 제 귀에도 어이가 없었던지 제일 크게 웃음을 터뜨렸다.",
+      "sourceHash": "c8d9e733629ee85d9d2ed3d56b9e28e7297d37905ab9da73d4325f164f213e06",
+      "t": "Moka clamped his mouth shut, red to the tips of his ears. Then, as if he couldn’t quite believe that squeak himself, he burst out laughing louder than anyone."
     },
     {
       "id": "ep-12:49",
@@ -322,9 +322,9 @@
     },
     {
       "id": "ep-12:51",
-      "source": "광장이 따라 외쳤다. 간장 두 숟갈! 웃으면서. 박자도 안 맞게. 뚜껑을 두드리며.",
-      "sourceHash": "eb8d900ca483030f608687d065ca96ed7b11b3321ee7253b2861731390868c39",
-      "t": "The square shouted along. Two spoons of soy! Laughing, offbeat, tapping lids."
+      "source": "“간장 두 숟갈!” 광장이 받아쳤다. 웃느라 한 박자씩 놓쳐 가면서도 다들 부지런히 뚜껑을 두드렸다.",
+      "sourceHash": "f1147092e498e996531bb44a8c2f241bb8bbd96a7227422708b5561a59773976",
+      "t": "“Two spoons of soy sauce!” the square shouted back. People kept drumming on their lids, laughing so hard they missed a beat here and there."
     },
     {
       "id": "ep-12:52",
@@ -334,9 +334,9 @@
     },
     {
       "id": "ep-12:53",
-      "source": "그건 노래였다. 엉망진창이고 음정도 없는 노래. 백 명이 한 박자씩 늦게 따라 부르는 레시피.",
-      "sourceHash": "706466b4dea068de5d5dead5ea9ea994a2b4fba9e8705e229e969b6d0215afda",
-      "t": "It was a song. A chaotic, tuneless song. A recipe followed by a hundred people, each a beat late."
+      "source": "백 사람이 제각각 늦게 들어오니 간장만 한 바가지가 들어갔다. 그런데 그 엉터리 레시피가 제법 노래로 들렸다.",
+      "sourceHash": "a460dbf1fac38688d51b77fd2d1c699ed92a03ca5b70585d92136122f0ae1338",
+      "t": "With a hundred people each coming in late on their own cue, that was a whole bucket of soy sauce. Somehow the mangled recipe was beginning to sound like a song."
     },
     {
       "id": "ep-12:54",
@@ -346,15 +346,15 @@
     },
     {
       "id": "ep-12:55",
-      "source": "까마귀의 목소리가 떨렸다. 가면의 금이 한 줄 더 늘었다.",
-      "sourceHash": "233a596b659a499b0472467bc1640fef62eef92d346ad4cbb3e1338cd7101a49",
+      "source": "까마귀의 목소리도 끝이 조금 갈라졌다. 가면에 금이 한 줄 더 갔다.",
+      "sourceHash": "24379779706661b170dbfeffade0233592509b6123e8407e5f682cab912c4760",
       "t": "The crow's voice trembled. Another crack spread through the mask."
     },
     {
       "id": "ep-12:56",
-      "source": "틀렸는데 왜 아무도 화내지 않지.",
-      "sourceHash": "de405846d0b0bab3c1bb25036328034494f9944cc0ac43ca17b91b10daf77238",
-      "t": "They're wrong. Why is no one angry?"
+      "source": "저렇게 틀렸는데…… 아무도 화를 안 내?",
+      "sourceHash": "5405ed46253e33691c9731299104bfefeb9ed5271717729881a9c97522ab5a5a",
+      "t": "They got it so wrong… Why isn’t anyone angry?"
     },
     {
       "id": "ep-12:57",
@@ -364,8 +364,8 @@
     },
     {
       "id": "ep-12:58",
-      "source": "연이는 칠판에 내려앉은 검은 깃털을 털어 냈다. 손뼉 치는 사람들. 무대 한구석에 그려 둔 작은 새. 날개 끝에 분필 가루가 조금 남아 있었다.",
-      "sourceHash": "fa1884d3c244e3ad1dd0d7ee6d3dcceb0c5d6ff04ba74e74f3b44a24a572c1dd",
+      "source": "연이는 칠판에 붙은 검은 깃털을 털어 냈다. 손뼉 치는 사람들 앞에 아까 그린 새가 아직 있었다. 한쪽 날개에 분필 가루를 잔뜩 묻힌 채였다.",
+      "sourceHash": "81ec82630d277c8d9c1d1060822c2b6dcbdebba4605d3b94a725c121888729e5",
       "t": "Yeoni brushed the black feather off the board. There was the clapping crowd, and in one corner of the stage, a little bird with chalk dust on its wingtip."
     },
     {
@@ -394,14 +394,14 @@
     },
     {
       "id": "ep-12:knot-5",
-      "source": "글자는 칠판에 쓰는 순간 바랜다. 연이는 분필로 칠판 귀퉁이에 짧은 획 하나만 그었다. 가장 짧고 가장 정확한 날이었다.",
-      "sourceHash": "c9365f55e56b552c3fccdb01b185be91fc367a5b2013e703a6086c02acb0fd2e",
-      "t": "Letters faded as soon as she wrote them. Yeoni drew one short stroke in a corner. The shortest, most precise blade."
+      "source": "글자를 쓰면 또 지워질 테니까. 연이는 칠판 귀퉁이에 짧게 금 하나를 그었다. 영냥이가 밧줄을 매달아 놓고 시킨 대로, 가장 짧고 정확하게.",
+      "sourceHash": "d5ea8dd642d70b5f46e7baec468bdeb1b9bced2bb57360fea0e2b1996fa4389e",
+      "t": "Anything she wrote would only vanish again. Yeoni drew one short stroke in the corner of the board, as short and precise as she could make it. Just the way Yeongnyangi had taught her with the hanging rope."
     },
     {
       "id": "ep-12:knot-6",
-      "source": "소리 없는 입 모양으로 끊어, 하고 입김을 불었다. 분필 획에 불이 붙더니 바늘만큼 가늘게 날아가 검은 매듭 하나만 끊었다.",
-      "sourceHash": "b4efea56157c744e0382f7cfb026423638c726d9cee70e01fc39df2663f818e3",
+      "source": "‘끊어.’ 입 모양을 만들고 그 위에 후, 불었다. 분필 자국에 붙은 불이 바늘처럼 가늘게 뻗어 검은 매듭만 잘랐다.",
+      "sourceHash": "f12489fd39ae7aae580f43bd6812c1f177c62c630696521d886d2f0112737aa7",
       "t": "Her silent lips shaped cut, and she blew. The chalk stroke caught fire, flew thin as a needle, and severed only the black knot."
     },
     {
@@ -430,9 +430,9 @@
     },
     {
       "id": "ep-12:61",
-      "source": "미는 제자리에 있었다. 솔이 나와야 할 자리에서는 목이 바람 빠진 풍선처럼 갈라졌다. 높은 음 한 칸이 비어 있었다.",
-      "sourceHash": "e8df922fa690d3455b2cd1e7139933894a4cd2d623657e5997b1a003b15b8646",
-      "t": "Mi was back where it belonged. Where sol should have sounded, her throat cracked like a deflating balloon. One high note was empty."
+      "source": "미는 나왔다. 솔을 내려니 바람 새는 소리만 났다. 연이는 목을 한 번 가다듬고 또 해 봤다. 딱 그 높이에서만 소리가 샜다.",
+      "sourceHash": "2efe755d80ecf6323cc00bde0e7bba1f073e08916f3008d69129602146776abc",
+      "t": "Mi came out fine. When she tried for sol, all she got was a puff of air. Yeoni cleared her throat and tried again. Only at that exact pitch did the sound give out."
     },
     {
       "id": "ep-12:62",
@@ -514,9 +514,9 @@
     },
     {
       "id": "ep-12:73",
-      "source": "연이는 숨을 들이켰다. 재판정에서 말이 불이 되던 감각이 떠올랐다. 그때는 화가 났었다. 지금은 아니었다.",
-      "sourceHash": "23927d20f4af94d2f8450d0201fa2b9431dd62a2483a7bfb4e2e0215836e9165",
-      "t": "Yeoni drew breath. They remembered how their words had become fire in court. Then, they had been angry. Not now."
+      "source": "연이는 재판정에서 가위를 녹여 버린 날처럼 숨을 한껏 들이켰다. 그때와 달리 이번엔 누구한테도 소리를 지르고 싶지 않았다.",
+      "sourceHash": "65a15c34f64083333e47d9090ec1ad3960f2d7e1331d1555850a29729dc748f0",
+      "t": "Yeoni filled her lungs the way she had the day she’d melted the scissors in court. This time she didn’t feel like shouting at anyone."
     },
     {
       "id": "ep-12:74",
@@ -548,8 +548,8 @@
     },
     {
       "id": "ep-12:78",
-      "source": "그늘이 찢어졌다. 그 틈으로 빛이 쏟아졌다. 해시계의 바늘이 짧은 그림자를 바닥에 정확히 꽂았다. 정오였다.",
-      "sourceHash": "5191256a8afd4a1b666e7893d78e70d2a8476c4142eaa5a8e8584c246505a758",
+      "source": "찢어진 그늘 사이로 햇빛이 쏟아졌다. 해시계 바늘 밑에 짧고 뚜렷한 그림자가 박혔다. 정오였다.",
+      "sourceHash": "5153b4fb719c4f10b92f555f87210071e65dea3562f2d6e1eaec29cdadf7b060",
       "t": "The shadow tore. Light poured through. The sundial's pointer planted a short shadow precisely on the ground. Noon."
     },
     {
@@ -622,14 +622,14 @@
     },
     {
       "id": "ep-12:90",
-      "source": "해가 섬 한가운데로 올라왔다. 지붕과 골목과 바다가 제 색을 되찾았다. 파도가 철썩, 소리를 냈다. 오랜만에 듣는 소리였다.",
-      "sourceHash": "33e9cd50a2330184da0f53683e7d8da3e3aac2c38579aab4ad5ea57140163a2a",
-      "t": "The sun rose over the island's center. Roofs, alleys, and sea regained their colors. A wave crashed with a splash. A sound unheard for so long."
+      "source": "해가 섬 한가운데 뜨자 지붕이며 골목이 제 색을 찾았다. 그때 멀리서 철썩, 모카가 입을 다물었다던 파도 소리가 들렸다.",
+      "sourceHash": "8e1abacbe11c177f89a309e6f3a1436249318306d1f89ea418cbbb0d45c3c73e",
+      "t": "With the sun high over the heart of the island, color returned to the rooftops and alleys. Far off, a wave crashed. The very waves Moka had said had fallen silent."
     },
     {
       "id": "ep-12:91",
-      "source": "광장 사람들의 손등에서 회색 도장이 녹아내렸다. 할머니가 입을 열었다. 쉰 목소리였지만 분명한 말이었다.",
-      "sourceHash": "3e9ada62305166d1a2ea16ba7300308fd7b0642073b9f3f3f0ab0408530bbf9b",
+      "source": "광장 여기저기서 손등에 찍힌 회색 도장이 흘러내렸다. 할머니가 목을 두어 번 가다듬고 쉰 소리로 입을 열었다.",
+      "sourceHash": "5a95dac179f4987390815a99659d29939d212d4245d9e86a99442597d5e09f72",
       "t": "Gray stamps melted from the hands of people in the square. The old woman opened her mouth. A hoarse voice, but unmistakable words."
     },
     {
@@ -772,8 +772,8 @@
     },
     {
       "id": "ep-12:115",
-      "source": "해가 기울기 시작했다. 오랜만에 제대로 지는 해였다. 강가에 연잎 배가 떠올랐다. 다음 섬으로 가는 배였다.",
-      "sourceHash": "4bcb161c287fbd2c05f10422461d6ec187e60f89e9044e37f2f0e01464b7ceb3",
+      "source": "해가 천천히 기울었다. 이번엔 정말로 저물고 있었다. 강가에 다음 섬으로 갈 연잎 배가 떠올랐다.",
+      "sourceHash": "cacb4109a1b49a4e8b2744ce28d4b452da8101a09cfb2b74f9a428883d177a07",
       "t": "The sun began to descend. Properly setting at last. The lotus-leaf boat floated up beside the river, ready for the next island."
     },
     {
@@ -790,9 +790,9 @@
     },
     {
       "id": "ep-12:118",
-      "source": "공범이잖아. 공범이 공범 버리면 그게 무슨 공범이야.",
-      "sourceHash": "0113f2bb4be8be35a874e9310c2f1641c45c245c7ea6f0dd87349fd09ad3cf9f",
-      "t": "We're accomplices. What kind of accomplice abandons another accomplice?"
+      "source": "우리 공범이잖아. 네가 여기 남으면 난 다음에 누구랑 해?",
+      "sourceHash": "ff93ffdea169066032788a467357e2dbfb81b60a1d47100dba05308a24fd474e",
+      "t": "We’re accomplices, remember? If you stay here, who do I team up with next time?"
     },
     {
       "id": "ep-12:119",
@@ -802,8 +802,8 @@
     },
     {
       "id": "ep-12:120",
-      "source": "모카는 불씨 단지를 앞치마로 감쌌다. 할머니의 국자도 챙겼다. 북 대장이 배 앞까지 따라와 상자를 두드렸다. 쿵, 톡톡, 쿵.",
-      "sourceHash": "4b0b5a6b035f20d4c2dd9f4304484857dce9eb279ac12cd025c1ab691f0cf6b3",
+      "source": "모카는 할머니 국자를 챙기고 불씨 단지를 앞치마로 둘둘 감쌌다. 북 대장이 배까지 배웅을 나와 상자를 두드렸다. 쿵, 톡톡, 쿵.",
+      "sourceHash": "a17bf3e611b83a1472e260514a2a701c2fff7b0bb930113e34d47bf3ae7ee6c1",
       "t": "Moka wrapped the ember jar in his apron and packed his grandmother's ladle too. Captain Drum followed them to the boat, beating his box. Boom, tap-tap, boom."
     },
     {
@@ -904,9 +904,9 @@
     },
     {
       "id": "ep-12:137",
-      "source": "언덕 위. 지는 해를 등지고 검은 호랑이가 앉아 있었다. 바람이 광장에서 회색 깃털 하나를 실어 오자 호랑이는 앞발로 눌러 망토 안에 넣었다.",
-      "sourceHash": "437da78489e80f97ad667588b67cb61bd53a220b074194f035fac0d80d4d860e",
-      "t": "A black tiger sat on the hill against the setting sun. The wind carried a gray feather from the square. She pinned it with a paw and tucked it into her cloak."
+      "source": "언덕 위에서 검은 호랑이가 앞발을 들었다. 강가에서 바람을 타고 온 회색 깃털이 발밑에 잡혔다. 호랑이는 깃털을 주워 망토 안에 넣었다.",
+      "sourceHash": "d4f18a75a9b3f1629480bd98538216e63dcd08f492f62c9a7b6cc1f756257eb4",
+      "t": "On the hill, the black tiger raised a paw and pinned down a gray feather blown up from the riverbank. The tiger tucked it into the cloak."
     },
     {
       "id": "ep-12:138",

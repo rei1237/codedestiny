@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-21a:1",
-      "source": "영냥이는 잠든 방을 소리 없이 빠져나왔다. 문을 닫기 전에 한 번 뒤를 돌아보았다. 연이는 이불을 차 낸 채 입을 벌리고 자고 있었다.",
-      "sourceHash": "a71ea59a4b8cfa66bae116aee8fcef92afebd48c50891c4c335412e34a5dcbb0",
+      "source": "잠든 일행을 깨우지 않으려 문간까지 소리 없이 간 영냥이가 뒤를 돌아봤다. 그새 이불을 걷어찬 연이가 입까지 헤 벌리고 자고 있었다.",
+      "sourceHash": "6c1d85f07710ded42c6677e6e20dc18de5333244cf8c1d7d8ccb5242a2c30307",
       "t": "Yeongnyangi slipped silently out of the sleeping room. Before closing the door, he looked back once. Yeoni slept with their mouth open, having kicked away the blanket."
     },
     {
@@ -22,8 +22,8 @@
     },
     {
       "id": "ep-21a:3",
-      "source": "그는 앞발로 이불 끝을 물어 연이의 어깨까지 끌어 올렸다. 연이가 뒤척이며 그 앞발을 베개처럼 끌어안았다.",
-      "sourceHash": "601b0920a1a627e342a0cffae0ec3c2962ae3cc104f3b7978627828db8e23906",
+      "source": "앞발로 이불 끝을 끌어다 연이 어깨에 덮어 주는데, 뒤척이던 연이가 그만 앞발까지 베개 삼아 끌어안았다.",
+      "sourceHash": "c1ad9d1a9d13e6c5c0bad073bb4622dc1b78fbf26acb9641f0f630aed8b79e63",
       "t": "He caught the blanket's edge with his paw and pulled it up to Yeoni's shoulders. Turning in their sleep, Yeoni hugged that paw like a pillow."
     },
     {
@@ -34,8 +34,8 @@
     },
     {
       "id": "ep-21a:5",
-      "source": "연이는 놓지 않았다. 영냥이는 한참을 그렇게 엎드려 있다가, 아주 천천히 앞발을 빼냈다. 그 자리에 책 한 권을 대신 밀어 넣었다.",
-      "sourceHash": "91cd8b34bddd96a030a07afbea020f7ea2a29e376c25d6b5765d7440b787ce07",
+      "source": "놓아 줄 리가 있나. 한참을 그대로 엎드려 있던 영냥이가 조금씩 앞발을 빼내고 빈자리에 책 한 권을 밀어 넣었다.",
+      "sourceHash": "28d245a3e314f992d3f191c2c2e0aa051d61e699ce5608228059ea58525820e8",
       "t": "Yeoni did not let go. Yeongnyangi lay there for a long time, then very slowly freed his paw. He slid a book into its place."
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "id": "ep-21a:7",
-      "source": "대답은 없었다. 대신 연이가 잠꼬대로 별 하나, 하고 중얼거렸다. 영냥이는 아주 작게 웃었다.",
-      "sourceHash": "f9c7239a4d0f2f8cee6363d8e5ac390406cda3225de0b40813ff675e6c9490c4",
+      "source": "“별 하나.” 잠꼬대로도 꼬박꼬박 평가가 돌아왔다. 영냥이가 소리 죽여 웃었다.",
+      "sourceHash": "95b06c78832ff32086e65bc7924f7d1af5dfe98e71e0049a3d7bbefd499ca508",
       "t": "There was no answer. Instead, Yeoni mumbled one star in their sleep. Yeongnyangi smiled very faintly."
     },
     {
@@ -70,15 +70,15 @@
     },
     {
       "id": "ep-21a:11",
-      "source": "그는 녹을 망토 자락으로 덮었다. 내일 아침에도 연이가 보지 못하게. 모카와 윤달에게는 이미 들켰지만, 그 둘은 입이 무거웠다.",
-      "sourceHash": "b816118de39ba891c4bd8b4a121987515149a9ef5556657eda0a0538e49be375",
+      "source": "내일 아침에도 연이 눈에 띄지 않도록 망토 자락으로 녹을 가렸다. 모카하고 윤달한테야 벌써 들켰지만, 둘 다 입은 무거운 편이니…",
+      "sourceHash": "0cf1c375c4e531293f2df2a25eafd32f270f2bac17bf17d434b247fc7a8a7305",
       "t": "He covered the rust with his cloak. So Yeoni wouldn't see it tomorrow morning, either. Moka and Yundal had already noticed, but both could keep a secret."
     },
     {
       "id": "ep-21a:12",
-      "source": "아니, 수달은 무겁지 않았다. 오늘 오후 그 꼬리가 다 말해 버렸을 것이다.",
-      "sourceHash": "da27433263a122ac5fe75bec51726ec0af4f8318e3be5ccac27a5778967cce22",
-      "t": "No, the otter couldn't. That tail had probably told everything this afternoon."
+      "source": "가만. 그 수달, 입만 무거워서 어디에 쓰지. 오늘 낮에 꼬리로 다 불었을 텐데.",
+      "sourceHash": "166f1fb3a07254cd67254ff7828eacddf2ddb58c1640819d980b76a2c772aad7",
+      "t": "Wait. What good was the otter keeping his mouth shut? His tail had probably told her everything this afternoon."
     },
     {
       "id": "ep-21a:13",
@@ -154,8 +154,8 @@
     },
     {
       "id": "ep-21a:25",
-      "source": "그는 계단 창에 비친 자기 모습을 보았다. 남색 모자, 금빛으로 번지는 보랏빛 눈, 녹슨 앞발. 모자 쓴 고양이의 얼굴이었다.",
-      "sourceHash": "67a92d8aa893b8836b66b24e1e8c4c18835ea9fc80f5089fe2275d76ec2381e2",
+      "source": "계단 창에 남색 모자가 비쳤다. 보라색 눈에는 금빛이 번지고 앞발엔 녹이 슬었다. 그래 봤자 모자 쓴 고양이였다.",
+      "sourceHash": "54d5aa06f11da0fcd570e1185c9d1d16040408446d1a53359319231b9807d4cf",
       "t": "He looked at his reflection in the stairwell window. Navy hat, violet eyes spreading into gold, rusted paw. The face of a cat in a hat."
     },
     {
@@ -166,8 +166,8 @@
     },
     {
       "id": "ep-21a:27",
-      "source": "그리고 별점을 매겼다. 하나. 영냥이는 그날 받은 별 하나를 아직도 정확히 기억했다.",
-      "sourceHash": "bc4859ee55e1bdface90282f2089cd8e8c23c2473d226ce0b8b08e3b3b1b0546",
+      "source": "그러고는 별점을 줬다. 하필 하나. 영냥이는 그날 연이가 매긴 점수를 아직도 또렷하게 기억했다.",
+      "sourceHash": "4ef1ea430e54a14946035f22416231fbf9920dbdfd2a86ae04b9763eda596a26",
       "t": "Then she rated him. One star. Yeongnyangi still remembered that single star exactly."
     },
     {
@@ -202,8 +202,8 @@
     },
     {
       "id": "ep-21a:33",
-      "source": "돼지한테도 존댓말, 나한테도 존댓말. 진심은 누구한테 쓰지.",
-      "sourceHash": "df36ce291d595d88777f955534399fd146e19bb67eb153ca36bc9b44a5488bff",
+      "source": "돼지한테도 깍듯하고 나한테도 깍듯하군. 넌 누구 앞에서 진심을 말하지?",
+      "sourceHash": "e4cbccc348966554d02b0b21e5eed0d0758453a8edc98444ea023f6de1a62d41",
       "t": "Polite to the pig, polite to me. So who gets your honesty?"
     },
     {
@@ -262,8 +262,8 @@
     },
     {
       "id": "ep-21a:43",
-      "source": "건드리는 건 고양이 씨예요. 그 애 불이 커질수록 고양이 씨는 녹고, 버티실수록 그 애는 작아져요.",
-      "sourceHash": "65666e9731b18fbec1e2b24bbf902595548eeebf5957b31a1c71d83277b043a8",
+      "source": "제가요? 거기 무게를 더하는 분은 고양이 씨잖아요. 그 애 불이 커지면 고양이 씨가 녹고, 녹아 가면서도 옆에서 버티시니 그 애가 자꾸 작아지죠.",
+      "sourceHash": "e8ee5dd33fd5e5a5cdae4de6fdb43e3cb82d00c64ca203d3eeacc6afa497853c",
       "t": "You're the one affecting her. As her fire grows, you melt; as you endure, she grows smaller."
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-21a:48",
-      "source": "나도 장부는 못 봐도 하늘은 본다. 저 먹힌 해가 원하는 게 뭔지쯤은.",
-      "sourceHash": "9cee375a116331bf0c163e1b9190d0078f739a7866e2c832f7e630f3b76110f0",
+      "source": "네 장부야 못 봐도 하늘은 보인다. 저 해를 반이나 먹어 치운 게 뭘 노리는지도.",
+      "sourceHash": "2858bf9d30656e1a2084d9c04f454755b76a8767321a430dfb1b13049fbf8c96",
       "t": "I can't read the ledger, but I can read the sky. Enough to know what that eaten sun wants."
     },
     {
@@ -346,8 +346,8 @@
     },
     {
       "id": "ep-21a:57",
-      "source": "호랑이는 더 말하지 않았다. 대신 앞발을 들어 목의 고리를 꽉 쥐었다. 고리는 아무 짓도 하지 않았는데도.",
-      "sourceHash": "1342940e3c14323e20c373166a91239f169fa9f9ef754650cfabee499ccb01ef",
+      "source": "호랑이는 거기서 말을 끊고 목의 고리를 앞발로 꽉 움켜쥐었다. 이번엔 고리가 조여 오지도 않았는데.",
+      "sourceHash": "dc6c1db6a5d57a4af21c8e57a6803bb80cd59d14629eb94f40ad5e4cc93b8cc4",
       "t": "The tiger said nothing more. Instead she clutched the ring at her neck with one paw, though the ring had done nothing."
     },
     {
@@ -382,8 +382,8 @@
     },
     {
       "id": "ep-21a:63",
-      "source": "영냥이의 앞발이 움찔했다. 녹이 번진 자리가 갑자기 화끈거렸다. 회장님이라는 말에 녹이 쑤셨다.",
-      "sourceHash": "3c77a52ce81642c4f6152128575ee050b551ddcb8ab386afc564fdb4505de2fb",
+      "source": "‘회장님’ 소리에 녹이 슨 자리가 확 달아올랐다. 영냥이의 앞발이 절로 움찔했다.",
+      "sourceHash": "7aa0b5ead50860120791d18f5ae07b294579df5320d7f1397a0a695f36c2ea7a",
       "t": "His paw twitched. The rusted place suddenly burned. At the word Chairman, the rust ached."
     },
     {
@@ -442,8 +442,8 @@
     },
     {
       "id": "ep-21a:73",
-      "source": "그때 아래쪽에서 창문 여는 소리가 났다. 아주 조심스럽게, 그러나 돼지답게 조금 시끄럽게.",
-      "sourceHash": "a75dab95211b5571f0c7e5dc8894b94006e7a3fa8e09b5fb487e202a1e2632af",
+      "source": "아래쪽에서 누가 살살 창문을 밀어 올렸다. 나름 조심한 모양인데, 돼지 하나가 빠져나올 만큼 열려니 제법 소리가 났다.",
+      "sourceHash": "b06ac17c742647c9121a6e3d78bbfe91d4847630150dc1c1f9c2df72c9a2f9cc",
       "t": "Then a window opened below. Very carefully, but a little noisily, as a pig would."
     },
     {

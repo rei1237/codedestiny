@@ -34,8 +34,8 @@
     },
     {
       "id": "ep-27:neo-return-5",
-      "source": "영냥이의 하얀 털끝마다 빛이 번지더니 작은 몸이 빛에 폭 싸였다. 모자 아래 이마의 네 문양이 차례로 밝아졌다가 손목 쪽으로 가라앉았고, 연이 손안의 작은 앞발이 분홍 발바닥부터 천천히 길어졌다.",
-      "sourceHash": "b8224d342cf0bb139737a957419c1c92ceda8ddd5c4913420cae129a70089a87",
+      "source": "이마가 환해졌다. 모자 밑에 숨었던 문양 넷이 차례로 켜지며 온몸의 흰 털에 빛이 번졌다. 빛이 손목 쪽으로 가라앉자 연이가 쥐고 있던 작은 앞발이 분홍 발바닥부터 길어지기 시작했다.",
+      "sourceHash": "2fcd9ea1c3db9d87cb005bdf80227364a4fad27c81f63d329b5bc6aa0ebe7b85",
       "t": "Light spread along every white hair and enfolded his small body. Four marks beneath his hat brightened in turn, then sank toward his wrist. In her hand, his little paw slowly lengthened from its pink pads."
     },
     {
@@ -46,8 +46,8 @@
     },
     {
       "id": "ep-27:neo-return-7",
-      "source": "빛이 걷히자 은빛 머리의 남자가 배 바닥에 앉아 있었다. 작은 남색 망토는 금실이 수놓인 은빛 외투로 길어졌고, 연이가 쥔 것은 이제 사람의 손이었다.",
-      "sourceHash": "87309035fd92257098d3a2acda4fe01a4d27c6d29c4840dc840b955d9a60b340",
+      "source": "빛이 걷히자 은발의 남자가 배 바닥에 앉아 있었다. 작은 남색 망토가 금실로 수놓은 은빛 외투로 길게 늘어져 있었다. 연이가 여전히 꼭 쥐고 있는 건 사람의 손이었다.",
+      "sourceHash": "f492aeffadf411e7b8614e59936917c92e5049b86f3358807446df755eb67fd3",
       "t": "As the light receded, a silver-haired man sat on the boat's floor. His little navy cloak had lengthened into a silver coat embroidered in gold. What Yeoni held was now a human hand."
     },
     {
@@ -58,8 +58,8 @@
     },
     {
       "id": "ep-27:neo-return-9",
-      "source": "나다. 이 모습일 땐 네가 붙인 이름, 네오로 불러.",
-      "sourceHash": "68d34fd2c552f40428a264b713919165f082efc9e063fc7205a32476c6c8ecd0",
+      "source": "그래. 이런 모습일 땐 네오라고 불러 다오. 네가 지어 준 이름 있잖아.",
+      "sourceHash": "1e41cd21cb0ed10f998a2fcf3164cecb078b64cbd49500dbcc3d2248ae772ba8",
       "t": "It's me. In this form, use the name you gave me. Neo."
     },
     {
@@ -82,14 +82,14 @@
     },
     {
       "id": "ep-27:neo-return-13",
-      "source": "연이가 자리를 비켜 주자 네오는 낯선 무릎을 굽혀 앉았다. 둘의 어깨가 처음으로 같은 높이에서 닿았다.",
-      "sourceHash": "b4e5ab03775b2d097300bd60a5454e8226619d2d022ac6266d619aa50febe327",
+      "source": "연이가 옆으로 비켜 주자 네오가 제 것 같지 않은 무릎을 어색하게 접고 앉았다. 같은 높이에서 어깨와 어깨가 닿은 건 처음이었다.",
+      "sourceHash": "68699852f233ba40117636eee29344e98554568f1d0fa01668ae4d9291624c09",
       "t": "Yeoni made room. Neo folded unfamiliar knees and sat. For the first time, their shoulders touched at the same height."
     },
     {
       "id": "ep-27:neo-return-14",
-      "source": "그럼 천천히 익숙해지자. 나도 방금 돌아왔잖아.",
-      "sourceHash": "bc098a4d37e2d748eaeed66419ab0216a5873c97316425308465ad2f26c82fc2",
+      "source": "나도 조금 전에야 돌아왔는걸. 우리 천천히 익숙해지자.",
+      "sourceHash": "3cfe4ca414250502e6b771afe88a88c05141ef3b9ae585837061c6da278365bb",
       "t": "Then let's get used to it slowly. I only just came back, too."
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "id": "ep-27:neo-return-18",
-      "source": "연이가 웃자 네오도 작게 웃었다. 얼굴은 낯설어도 곤란할 때 시선을 피하는 버릇은 그대로여서, 연이는 그제야 잡고 있던 손에서 힘을 뺐다.",
-      "sourceHash": "2b827b0611b50db064dd69079d1981efd074c1eacb2795bc9dd833587b7e3cc2",
+      "source": "연이가 웃으니 네오도 따라 웃었다. 그러고는 어디를 봐야 할지 모르겠다는 듯 눈을 피했다. 아, 영냥이 맞네. 그제야 연이는 꼭 쥐고 있던 손에서 힘을 풀었다.",
+      "sourceHash": "1570e0ad32b45bdb8352b96cbd8638a4de15d39d913f42b2a260040535da15c5",
       "t": "When Yeoni laughed, Neo smiled faintly too. His face was strange, but he still looked away when embarrassed. Only then did her grip on his hand ease."
     },
     {
@@ -202,8 +202,8 @@
     },
     {
       "id": "ep-27:cat-6",
-      "source": "루나가 외투 자락을 들추며 꼬리를 찾았다. 네오는 굳은 채 연이를 보았고, 연이는 웃음을 참느라 고개를 돌렸다.",
-      "sourceHash": "c818da8983dd5b0b0a243e59e0e5a4ad81310c0027a740f0fba199f3b8d956c8",
+      "source": "루나가 꼬리를 찾겠다고 외투 자락을 들추자 네오가 뻣뻣하게 굳어 연이를 쳐다봤다. 연이는 얼른 고개를 돌렸다. 조금만 더 보고 있다간 웃음이 터질 참이었다.",
+      "sourceHash": "eef6e33e712783de749e4eb095052609d80ccbd37f0fafe30f8349ef5a6af0a0",
       "t": "Luna lifted his coat hem to search for a tail. Neo froze and looked at Yeoni. She turned away to contain her laughter."
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-27:luck-3",
-      "source": "두 번째 빵도 세 번째 빵도 같은 면으로 떨어졌다. 모카가 집은 빵도 네오가 집은 빵도 멀쩡했다.",
-      "sourceHash": "cf0193bf445b26a3f0a15c6cc294071be51692db23289149d235066e7f13d78e",
+      "source": "두 번째도 버터 쪽. 세 번째도 버터 쪽. 모카가 집어 가는 빵이랑 네오 손에 들린 빵은 저렇게 얌전한데.",
+      "sourceHash": "86d2adeb579bc162d00aca6b69455581c8803d5ae2775e04fbbc9e39f8da8300",
       "t": "The second and third pieces landed the same way. Moka's bread and Neo's bread were perfectly fine."
     },
     {
@@ -304,8 +304,8 @@
     },
     {
       "id": "ep-27:18",
-      "source": "루나 언니가 빵 하나를 접시째 연이 앞에 놓았다. 연이는 한 입 베어 물고 그대로 멈췄다. 빵은 따뜻했고, 녹은 버터의 단맛이 혀끝에서 천천히 퍼졌다.",
-      "sourceHash": "a6be77a7525e1845750ccddcc80b1a7e60ac089d34cc19f0e26e187a1493756a",
+      "source": "루나 언니가 이번엔 빵이 담긴 접시를 통째로 연이 앞에 내려놓았다. 한 입 베어 물고 연이는 가만히 있었다. 따끈한 빵 사이에서 녹아 나온 버터가 혀끝까지 달았다.",
+      "sourceHash": "0e172516266de0e9f55ddcd6bd09d3a72f611a5125443a4eb3f10f0dcf783d57",
       "t": "Luna's sister set bread on a plate before her. Yeoni bit into it and went still. Warm bread, melted butter slowly sweetening her tongue."
     },
     {
@@ -322,14 +322,14 @@
     },
     {
       "id": "ep-27:21",
-      "source": "몰라. 운은 장부가 다 가져갔는데 맛은 두고 갔나 봐.",
-      "sourceHash": "e195761ae873ce09800ad34f0840a3cde73f32354032c1a231391f287c91c22f",
+      "source": "나도 모르겠어. 장부가 내 운은 싹 가져갔잖아. 근데 맛은… 이것까진 안 가져갔나 봐.",
+      "sourceHash": "923a740a9f3bb48c4639ac06af8484d57dc73bdb2305f76b80aa8a5a030e6542",
       "t": "I don't know. The ledger took all my luck, but apparently left the flavor."
     },
     {
       "id": "ep-27:22",
-      "source": "루나 언니가 말없이 빵 하나를 더 접시에 놓았다. 연이는 그것도 먹으면서 계속 울었고, 아무도 웃지 않았다.",
-      "sourceHash": "fff05a6fcafe469c2c3319163a70355fd8dd181daefb5c1757f790a403865157",
+      "source": "접시에 빵이 하나 더 놓였다. 루나 언니가 말없이 놓아 준 그 빵까지 다 먹는 동안 연이는 줄곧 울었다. 아무도 웃지 않았다.",
+      "sourceHash": "fef05fb212ef3c620cb78b68b4b91566ba08811158957716471b7528a239aa8e",
       "t": "Luna's sister silently added another piece. Yeoni ate it and kept crying. No one laughed."
     },
     {
@@ -388,14 +388,14 @@
     },
     {
       "id": "ep-27:32",
-      "source": "비키라고 한 거, 취소야. 그거 말하려고 강까지 갔었어.",
-      "sourceHash": "7fd01e571503c6f27a95516073e942428ba1cb961777987fc98671ea0e981b6e",
+      "source": "나 그 말 취소하려고 강까지 쫓아갔어. 옆에서 비키라고 한 거.",
+      "sourceHash": "df4203886beaa76a268957547364db20ec4a113715ba2770b0e1436bd07f6df9",
       "t": "I take back telling you to step aside. That's what I went to the river to say."
     },
     {
       "id": "ep-27:33",
-      "source": "안다. 들었다.",
-      "sourceHash": "1d74ed6f8b4f356fb26a1f9602d231df211271abf0a9d97e017ad4bb8bd22ea9",
+      "source": "안다. 나도 들었어.",
+      "sourceHash": "86a6389552a5118366e8a89073358747ee3973382e6c7a3f40373e741c59ec51",
       "t": "I know. I heard."
     },
     {
@@ -406,8 +406,8 @@
     },
     {
       "id": "ep-27:35",
-      "source": "강 하류에서. 물소리보다 네 목소리가 더 컸다.",
-      "sourceHash": "85b8fa63c33f769fb180c69a9241b019ec97959d1cb1ce08065df6f7a04b6545",
+      "source": "저 아래, 강 하류에서도 물소리보다 네 목소리가 더 잘 들리더군.",
+      "sourceHash": "12c93f918339db7cc23e46efa8ed797432374bf39bf5ecfed8ea362fafa34ba7",
       "t": "Downstream. Your voice was louder than the water."
     },
     {
@@ -418,8 +418,8 @@
     },
     {
       "id": "ep-27:37",
-      "source": "나도 약속하지. 아프면 숨기지 않고 말하겠다.",
-      "sourceHash": "03eb76cd9dcedd21dacaa71d98f5047e6243090d875651cffe52dbd951c74c7e",
+      "source": "그럼 나도 약속 하나 하마. 앞으로 아플 땐 아프다고 말할게. 감추지 않고.",
+      "sourceHash": "cb0524f12c4a3c19788131a42b9af6926b301bd7d24f2f1da7f9031f63f1ae5e",
       "t": "I'll promise too. If it hurts, I'll tell you instead of hiding it."
     },
     {
@@ -430,8 +430,8 @@
     },
     {
       "id": "ep-27:39",
-      "source": "그러지. 너도 불은 끄지 마라, 얼음이 녹을 때까지 같이 버티자.",
-      "sourceHash": "4a43de0b7eab506249d5a1812ed71d0f0caf0a98e4bc702d79793294be6b44a2",
+      "source": "그래. 대신 너도 불은 끄지 마. 얼음이 녹을 때까지 같이 버텨 보자.",
+      "sourceHash": "f5a2605c5c86e920b12aae38da60d2c9f29c51d1bc298c98b0b5218657e9b77d",
       "t": "Agreed. Don't put out your fire either. We'll hold on together until the ice melts."
     },
     {
@@ -508,8 +508,8 @@
     },
     {
       "id": "ep-27:45",
-      "source": "호랑이는 빵집 쪽을 보고 있지 않았다. 보고 있지 않은 척하고 있었다. 코끝만 빵 냄새 쪽으로 아주 조금 기울어 있었다.",
-      "sourceHash": "38520784d8d1c3266dddc6089c236362e663ebcfd9b5650d8c99ada5578ad3a3",
+      "source": "호랑이는 빵집 따위엔 관심도 없는 척 딴 데를 보고 있었다. 빵 냄새를 따라 이쪽으로 살짝 기운 코끝만 아니었어도 연이는 깜빡 속을 뻔했다.",
+      "sourceHash": "549b548b643a09455719c7bda42b66cb74f1ab86900de679e2e1f25a13a69ebe",
       "t": "The tiger wasn't looking at the bakery. It was pretending not to. Only the tip of its nose tilted ever so slightly toward the bread."
     },
     {
@@ -550,8 +550,8 @@
     },
     {
       "id": "ep-27:52",
-      "source": "그래요. 지나가다 배고픈 길이죠.",
-      "sourceHash": "9b8864260e737d5edf4739a096a4df1d117d33bd3f73dc12acb10f0b3d4fbe6a",
+      "source": "그래 보여요. 지나가다 배가 좀 고파진 것 같기도 하고.",
+      "sourceHash": "17678df4291832cf9453b2c4289467c5ff767666c64a768c6b377cbb500312a8",
       "t": "Of course. Passing through hungry."
     },
     {
@@ -580,14 +580,14 @@
     },
     {
       "id": "ep-27:57",
-      "source": "있어요. 지금 여기 하나.",
-      "sourceHash": "6fa25b9e09307157405c4cd80c2f9bcfed3a0146496036bb546ef1adaff062b6",
+      "source": "있잖아요. 여기 딱 하나.",
+      "sourceHash": "66d3b5bc9fc780e3412bedf8a1872d7d10906fe5c69dd6416eca7083d986fc75",
       "t": "Something is. One thing, right here."
     },
     {
       "id": "ep-27:58",
-      "source": "호랑이는 손을 내밀지 않았고, 루나 언니는 기다리지 않았다. 호랑이의 앞발을 직접 펴서 빵을 올리고, 떨어지지 않게 발을 다시 접어 주었다.",
-      "sourceHash": "602edcb1f7789348957daab1e21bd554b610f14cc1f9b1675093377fa9791861",
+      "source": "호랑이가 끝내 앞발을 내밀지 않자 루나 언니가 손수 그 발을 폈다. 거기다 빵을 얹고는 떨어뜨리지 않게 도로 오므려 주었다.",
+      "sourceHash": "209dd38bbea5ae227462ec8ebd2d5c577c0b356b1769ae033fdfa077c7fe089a",
       "t": "The tiger didn't reach out; Luna's sister didn't wait. She opened the tiger's paw herself, set the bread inside, then closed it so the bread wouldn't fall."
     },
     {
@@ -604,8 +604,8 @@
     },
     {
       "id": "ep-27:61",
-      "source": "호랑이는 오래 그 자리에 서 있었다. 앞발 안의 빵이 따뜻했고, 검은 고리는 조이지 않고 가만히 있었다.",
-      "sourceHash": "e5f3b3216fa87e746d3f89ac1d4887f130c403a9c45e9af0ba1c18e894df2e76",
+      "source": "앞발에 빵의 온기가 고루 밸 만큼 오래, 호랑이는 그 자리를 떠나지 못했다. 이만큼 시간이 지났는데도 검은 고리는 조금도 조여 오지 않았다.",
+      "sourceHash": "59ecf00c2fc1e52d6c7329437aa13704fe04a4f9436fa5abee6dc77cb8222434",
       "t": "The tiger stood there a long time. The bread was warm in her paw. The black ring stayed still and did not tighten."
     },
     {
@@ -742,8 +742,8 @@
     },
     {
       "id": "ep-27:83",
-      "source": "여덟 글자 중에 하나가 빠진 사람은 이 문 기준으로 아직 덜 된 사람이래요. 서운하네요.",
-      "sourceHash": "176b77b5f97d5b71599aa873e135de2c5a4f16897229345efd555341e765fce6",
+      "source": "글자 하나 없다고 이 문은 절 아직 덜 된 사람 취급하네요. 일곱 개나 갖춰 왔는데. 좀 서운한걸요.",
+      "sourceHash": "96b341579b869ce299772eb1440d4c989202cacd24bcfebbec2854d053116b93",
       "t": "To this door, missing one of eight characters means I'm not quite a finished person. Rather hurtful."
     },
     {
@@ -784,8 +784,8 @@
     },
     {
       "id": "ep-27:90",
-      "source": "난 원래 이쪽 수달이야. 이 불씨 들고 축제 섬 가서 불 지켜야 돼.",
-      "sourceHash": "63f7001735ea26a3c35dd382e124193ebf0f03a1150a6a9ea192d1153cc1dadf",
+      "source": "여기가 내 세상이잖아. 축제 섬으로 이 불씨 들고 돌아가야지. 가서 다시는 불 안 꺼지게 지켜야 돼.",
+      "sourceHash": "9d0a55e62b78a8944e01b1fb473f3fd81656a214378dfeab229ffe3f974b118c",
       "t": "I'm an otter from this side to begin with. I've got to take these embers to the festival island and keep the fire."
     },
     {
@@ -802,8 +802,8 @@
     },
     {
       "id": "ep-27:92",
-      "source": "그래도는 무슨. 내 랩 듣는 사람 하나 줄어서 아쉬운 거, 그거 하나야.",
-      "sourceHash": "4bc5efe9e4efe1f4ccff39feaa26281107fa90f00648e0505926e72f41797c82",
+      "source": "그래도는 무슨. 네가 가 버리면 내 랩 들어 줄 사람이 하나 줄잖아. 난 그게 딱 하나 아쉬워.",
+      "sourceHash": "2690af5603223d01f6d381daf76688f694fcb0350a1bc0bd657bfcd53cac9ea4",
       "t": "No buts. One less person to hear my rap. That's the only shame."
     },
     {
@@ -838,8 +838,8 @@
     },
     {
       "id": "ep-27:98",
-      "source": "나는 빌린 칸이다. 칸이 가면 따라가야지, 고객센터는 출장도 한다.",
-      "sourceHash": "9ec5f4b2a159603cf78bbc5ee6b6b52fa69180fad7b7786af9a4a9d27bdd453d",
+      "source": "네가 빌린 칸이 나잖아. 그 칸이 저쪽으로 간다는데 내가 따라가야지. 고객센터는 출장도 한다.",
+      "sourceHash": "0c77cd7e4e6244211e32228cfac4aabd0eee42b2f68b33a608b63901b24dc068",
       "t": "I'm a borrowed space. Where the space goes, I follow. Customer service makes house calls too."
     },
     {
@@ -928,8 +928,8 @@
     },
     {
       "id": "ep-27:109",
-      "source": "윤달은 그렇게 말하고 장갑 낀 손을 주머니에 넣었다. 루나 언니가 오늘 아침에도 그의 이름을 물었다는 것은 말하지 않았다.",
-      "sourceHash": "69a8cf2a00075d50263fae58b64a4346d61a191ea4f5d69d10ca1f55a63e6c2e",
+      "source": "그렇게 대답한 윤달은 장갑 낀 손을 주머니에 넣었다. 오늘 아침에도 루나 언니가 제 이름을 다시 물었다는 얘기는 삼켰다.",
+      "sourceHash": "e9794c8c9f313cfa5ed62ee9417d115e53f4fa980d0b1e6cd314a2b54d43717c",
       "t": "He put his gloved hand in his pocket. He didn't mention that Luna's sister had asked his name again that morning."
     },
     {
@@ -940,8 +940,8 @@
     },
     {
       "id": "ep-27:111",
-      "source": "문턱을 넘는 순간 연이는 뒤에서 무언가를 들은 것 같았다. 윤달이 아주 작게, 자기 이름이 아닌 다른 이름을 중얼거리는 소리였다. 그러나 바람이 그 소리를 덮었다.",
-      "sourceHash": "291a0a8b95d6d8b625c92acf17d40d4b97fae1f71ffa4b852313c6de8e092842",
+      "source": "문턱을 넘는 순간 뒤쪽에서 윤달이 이름 하나를 중얼거렸다. ‘윤달’ 말고 다른 이름을. 연이가 귀를 기울였을 땐 이미 바람이 그 소리를 덮어 버린 뒤였다.",
+      "sourceHash": "baaffa087aeeeade6166f79d642ff75ccadf2e2edd9f2137a51d2998d0bf6c87",
       "t": "As she crossed the threshold, she thought she heard something behind her. Yundal murmuring a name other than his own. The wind covered it."
     },
     {
