@@ -766,6 +766,8 @@ html body:has(#cdHomeFunnel) #inputPage{padding-bottom:0!important}
 /* Keep pass discovery near the home introduction without changing checkout controls. */
 #cdHomeFunnel .cdh-nav{flex-wrap:wrap;gap:8px}
 #cdHomeFunnel .cdh-nav>a{border-radius:var(--cd-r-pill);min-height:44px}
+#cdHomeFunnel .cdh-brand small{white-space:nowrap}
+@media(min-width:641px) and (max-width:1100px){#cdHomeFunnel .cdh-brand small{display:none}#cdHomeFunnel .cdh-nav{flex-wrap:nowrap;white-space:nowrap}}
 @media(max-width:640px){#cdHomeFunnel .cdh-top .cdh-nav{min-width:0;justify-content:flex-end}#cdHomeFunnel .cdh-nav>a{font-size:12px;padding-inline:8px}}
 
 /* The featured chapter stays visible above the swipeable consultation deck. */
@@ -1303,6 +1305,10 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   font-size: 13px;
   font-weight: 600;
 }
+/* 목차 단추의 글자색(--cd-pass-ink)은 밝은 종이용이다. 어두운 테마에서는 카드 본문색을 쓴다. */
+:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(.yh-webtoon-action, .yh-chapter-preview__toggle) { color: var(--gk-ink-body); }
+:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions .yh-chapter-preview__toggle > small { color: var(--gk-ink-muted); }
+:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(svg, .yh-webtoon-action span:last-child) { color: var(--gk-ink-body); }
 #cdHomeFunnel .gk-home-featured .yh-featured-actions .yh-chapter-preview__toggle::after { margin: 0 2px 3px auto; }
 #cdHomeFunnel .gk-home-featured .yh-featured-actions :is(summary, a):focus-visible { outline: 2px solid var(--gk-ring); outline-offset: -3px; }
 #cdHomeFunnel .gk-home-featured .yh-chapter-preview :is(small, .yh-chapter-preview__number, .yh-chapter-preview__kicker, .yh-chapter-preview__note) { font-size: max(12px, 0.9em); }
@@ -1370,6 +1376,8 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
   color: var(--gk-ink-title);
   text-decoration: none;
 }
+/* 어두운 테마의 --cd-gold-soft 는 밝은 글자용 금색이라 밝은 글자와 겹친다. 바탕만 카드색으로 둔다. */
+:is(html.neo-mode, html[data-cd-theme="neo"], body.neo-mode) #cdHomeFunnel .gk-home-featured__pass { background: var(--gk-surface-card); }
 #cdHomeFunnel .gk-home-featured__pass > img { width: 48px; height: 48px; object-fit: contain; }
 #cdHomeFunnel .gk-home-featured__pass-title { font-family: var(--font-display); font-size: 18px; font-weight: 400; line-height: 1.3; }
 #cdHomeFunnel .gk-home-featured__pass-cta { color: var(--gk-ink-accent); font-size: 14px; font-weight: 700; white-space: nowrap; }
