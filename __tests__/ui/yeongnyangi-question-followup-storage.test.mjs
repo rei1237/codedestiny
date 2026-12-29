@@ -435,6 +435,22 @@ for(const fishId of ['tuna','assorted','omakase']) test(fishId+' delayed worker 
  assert.equal(t.calls,2);
 });
 
+test('yeoni one-question followups resume on the queue and hand the question back after the last failure',async()=>{
+ const t=globalThis.__conversationTest, sent=[];
+ t.row.snapshot.product={};t.row.featureKey='fortune-chat-one-question-flow';t.providerFailed=true;
+ const env={YEONGNYANGI_QUEUE:{send:async msg=>sent.push(msg)}};
+ const expire=()=>{const p=t.row.generationCheckpoint.conversation.pending;p.until=p.recoverAt=Date.now()-1;};
+ await assert.rejects(questionConversation(env,user,id,body),/PROVIDER_FAILED/);
+ assert.equal(sent[0].followupRequestId,id);
+ for(let attempt=2;attempt<=3;attempt++){expire();await assert.rejects(loaded.exports.recoverPremiumFollowup(env,id),/PROVIDER_FAILED/);}
+ let c=t.row.generationCheckpoint.conversation;
+ assert.equal(c.pending,undefined);assert.equal(c.used,0);assert.deepEqual(c.draft,{id:body.id,question:body.question});
+ t.providerFailed=false;
+ await questionConversation(env,user,id,{id:'99999999-9999-4999-8999-999999999999',question:'그럼 무엇부터 준비하면 좋을까요?'});
+ c=t.row.generationCheckpoint.conversation;
+ assert.equal(c.used,1);assert.equal(c.exchanges.length,1);
+});
+
 test('long omakase reports preserve every chapter reference and calculation when submitting a followup',async()=>{
  const t=globalThis.__conversationTest;
  t.row.snapshot.product={fishId:'omakase'}; t.row.chapters=bigChapters(65);

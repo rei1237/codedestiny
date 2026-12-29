@@ -79,6 +79,19 @@ test('이어 묻기 횟수는 서버 값이고, 이어 묻기가 없는 등급�
  assert.ok(document.querySelector('textarea'));assert.match(text(),/1번 더 물어볼 수 있어요/);
 });
 
+test('이어 묻기 답을 끝내 못 받으면 질문이 입력칸으로 돌아오고 횟수는 그대로다',async()=>{
+ const row=consultation({plan:'flow'}),asked='언제 움직이면 좋을까요?';row.conversation.pending={id:'q1',question:asked,retryAt:Date.now()+60000};
+ const back=consultation({plan:'flow'});back.conversation.draft={id:'q1',question:asked};
+ const realApi=globalThis.__api,realTimeout=window.setTimeout;let poll;
+ globalThis.__api=async()=>Response.json({ok:true,consultation:back});window.setTimeout=(run,ms)=>ms===5000?(poll=run,1):realTimeout(run,ms);
+ const Holder=()=>{const [now,setNow]=React.useState(row);return React.createElement(Result,{row:now,onRow:setNow,onNew(){}});};
+ try{
+  await mount(React.createElement(Holder));assert.equal(document.querySelector('textarea'),null);
+  await act(async()=>{poll();await new Promise(done=>realTimeout(done,20));});
+  assert.equal(document.querySelector('textarea').value,asked);assert.match(text(),/횟수는 줄지 않았으니/);assert.match(text(),/1번 더 물어볼 수 있어요/);
+ }finally{globalThis.__api=realApi;window.setTimeout=realTimeout;}
+});
+
 test('결과는 표지에서 첫 장으로 가고, 차례와 저장된 근거·정리·한마디로 읽힌다',async()=>{
  localStorage.clear();
  const row=consultation({plan:'flow',createdAt:'2026-12-28T03:00:00.000Z',charts:[{domain:'saju',title:'사주',limitations:[],groups:[{id:'day',label:'일주',items:[{label:'일주',value:'무오'}],chapterIds:['c2']}]}]});
