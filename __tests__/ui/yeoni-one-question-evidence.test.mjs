@@ -30,10 +30,11 @@ const SALE_LINES=/("(?:fortune-chat|yeongnyangi)-one-question-\w+": \{ )saleEnab
 const bundle=await build({stdin:{contents:[
  "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
  "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
- "export {ONE_QUESTION_PLAN_IDS,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
+ "export {ONE_QUESTION_PLAN_IDS,YEONI_ANSWER_VERSION,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
  "export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';",
  "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
  "export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",
+ "export {finishCounselChapter} from './worker/yeongnyangi/fortune/counsel-finish';",
  "export {mockReadingV5} from './__tests__/fixtures/yeongnyangi-chapter';",
 ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
  plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
@@ -84,7 +85,10 @@ test('영냥이 한 질문의 장과 근거는 그대로이고 연이는 답 장
   const args=[domain,plan,decision(),domain==='tarot'?spread:undefined,CONTACT];
   const base=m.oneQuestionManifest(...args),yeoni=m.yeoniQuestionManifest(...args);
   assert.equal(yeoni.length,base.length);
-  base.forEach((chapter,i)=>{
+  assert.ok(base.every(chapter=>!('answerVersion' in chapter)));
+  base.forEach((source,i)=>{
+   // 연이의 모든 장에는 답변 규칙 표시가 하나 더 붙는다(2026-12-30).
+   const chapter={...source,answerVersion:m.YEONI_ANSWER_VERSION};
    if(chapter.layoutRole!=='answer')return assert.deepEqual(yeoni[i],chapter,`${domain} ${plan} ${i}`);
    assert.ok(meaningOf(yeoni[i]).startsWith(meaningOf(chapter)));
    assert.deepEqual({...yeoni[i],factSelectors:0,sections:yeoni[i].sections.map(s=>({...s,instruction:0}))},{...chapter,factSelectors:0,sections:chapter.sections.map(s=>({...s,instruction:0}))});
@@ -115,6 +119,32 @@ test('연이에게 가는 요청에는 연이의 말투만 있고 영냥이 이�
   const foreign=[...text.matchAll(/.{0,60}(?:영냥이|고등어|냥체|했냥|이냥|다냥).{0,40}/g)].map(match=>match[0]);
   assert.deepEqual(foreign,[],domain);
  }
+});
+
+test('답 장의 요청은 결론부터 쓰고 근거를 이름으로 부르라는 규칙으로 끝난다',async()=>{
+ const names={saju:'일간',ziwei:'명궁',vedic:'라그나',astrology:'상승',sukuyo:'본명숙',tarot:'카드'};
+ for(const domain of DOMAINS){
+  const row=await prepare(domain),sent=await capture(requestOf(row)),rules=JSON.parse(sent.domainRules);
+  assert.equal(Object.keys(rules).at(-1),'yeoniAnswer',domain);
+  assert.ok(sent.system.endsWith(rules.yeoniAnswer.firstSentence),domain);
+  assert.match(rules.yeoniAnswer.priority,/readingDepth/);
+  assert.ok(rules.yeoniAnswer.evidence.includes(names[domain]),domain);
+  // 다른 장과 표시가 없는 옛 주문에는 들어가지 않는다.
+  const other=row.snapshot.manifest.find(chapter=>chapter.layoutRole!=='answer'),{answerVersion,...stored}=answerOf(row);
+  assert.ok(answerVersion);
+  for(const chapter of [other,stored])assert.doesNotMatch(JSON.stringify(await capture({...requestOf(row),chapter})),/yeoniAnswer/,domain);
+ }
+ const cat=await prepare('saju',{persona:''});
+ assert.doesNotMatch(JSON.stringify(await capture({...requestOf(cat),persona:undefined})),/yeoniAnswer/);
+});
+
+test('연이 한 질문의 답에는 이음말이 자동으로 끼어들지 않는다',async()=>{
+ const row=await prepare('saju'),input={...requestOf(row),analysis:{...row.snapshot.analysis,traitReading:undefined}},chapter=input.chapter;
+ const body={summary:'먼저 안부를 보내 보세요.',blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:i?['두 기운이 부딪혀요.']:['네, 가볍게 안부부터 보내 보세요.','서운함을 오래 쌓아 두면 말이 날카로워지기 쉬워요.','오늘 저녁 여덟 시에 안부 한 줄을 보내 보세요.']}))};
+ const text=value=>value.blocks.flatMap(block=>block.paragraphs).join('\n');
+ const {answerVersion,...stored}=chapter;
+ assert.notEqual(text(m.finishCounselChapter(body,{...input,chapter:stored},()=>false)),text(body),'옛 주문에서는 지금처럼 끼어든다');
+ assert.equal(text(m.finishCounselChapter(body,input,()=>false)),text(body));
 });
 
 test('같은 명식이라도 질문이 다르면 답 장의 지시와 근거가 달라진다',async()=>{

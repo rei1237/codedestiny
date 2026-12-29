@@ -30,6 +30,25 @@ const YEONI_ANSWER=' 첫 문장에서 질문에 바로 답하고, 그렇게 보�
 const YEONI_TIMED=' 언제를 물으면 계산된 시기 근거에 있는 구간으로 답하고, 근거에 없는 날짜는 만들지 않는다. 앞 장에서 푼 흐름은 되풀이하지 않고 이번 질문에 닿는 부분만 쓴다.';
 const YEONI_UNTIMED=' 언제를 물으면 날짜나 달을 지어내지 않고, 움직여도 좋은 조건과 기다려야 할 신호로 답한다.';
 
+/** 새 연이 한 질문 주문의 모든 장에 붙는 표시. 저장된 옛 주문과 영냥이 상담에는 없다. */
+export const YEONI_ANSWER_VERSION='yeoni-answer-20261230';
+const YEONI_BASIS:Record<DomainId,string>={
+ saju:'일간, 이번 질문에 닿는 합이나 충, 지금 지나는 대운',
+ ziwei:'명궁의 주성, 이번 질문에 닿는 궁이나 사화, 지금 지나는 대한',
+ vedic:'라그나, 달의 나크샤트라, 지금 지나는 다샤',
+ astrology:'태양·달·상승 별자리, 이번 질문에 닿는 행성의 각도',
+ sukuyo:'본명숙의 이름과 그 숙이 가진 성질',
+ tarot:'뽑힌 카드의 이름과 그 카드가 놓인 자리',
+};
+/** 답 장의 요청 맨 끝에 놓는 규칙. 앞의 공통 문단 순서와 "용어는 최소로"가 답과 근거를 밀어내지 않게 한다. */
+export function yeoniAnswerContract(domain:DomainId){return {
+ priority:'이 장에서는 이 규칙이 readingDepth의 문단 순서, 공감을 먼저 전하라는 지시, 전문 용어를 줄이라는 지시보다 먼저다. 문단 수와 분량은 그대로 지킨다.',
+ firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. 할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다. 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
+ summary:'summary와 questionAnswers도 같은 결론을 말하고 서로 어긋나지 않는다.',
+ evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다.`,
+ split:'meaning에서는 결론과 가장 강한 근거 하나, 달라지는 조건, 오늘 할 행동을 쓴다. evidence 소절에서는 나머지 근거를 하나씩 풀고 meaning에서 한 말을 되풀이하지 않는다.',
+};}
+
 export function oneQuestionManifest(domain:DomainId,plan:OneQuestionPlan,...rest:Parameters<typeof questionManifest> extends [any,any,...infer R]?R:never):Manifest{
  const base=questionManifest(domain,'mackerel',...rest);
  const role=(name:string)=>base.filter(chapter=>chapter.layoutRole===name);
@@ -46,7 +65,7 @@ export function yeoniQuestionManifest(...args:Parameters<typeof oneQuestionManif
  const [domain,,decision]=args,timing=timingSelectors[domain];
  // 옮겨 가는 시기를 묻는 질문은 questionTiming 이 같은 주기를 이미 담는다.
  const added=decision.horizon==='transition'?[]:(timing||[]).map(selector=>domain==='saju'&&selector==='majorLuck'?'majorLuck.currentCycle':selector);
- return oneQuestionManifest(...args).map(chapter=>chapter.layoutRole!=='answer'?chapter:{...chapter,
+ return oneQuestionManifest(...args).map(chapter=>({...chapter,answerVersion:YEONI_ANSWER_VERSION})).map(chapter=>chapter.layoutRole!=='answer'?chapter:{...chapter,
   factSelectors:{...chapter.factSelectors,[domain]:[...new Set([...(chapter.factSelectors?.[domain]||[]),...added])]},
   sections:chapter.sections?.map(section=>section.id==='meaning'?{...section,instruction:section.instruction+YEONI_ANSWER+(timing?YEONI_TIMED:YEONI_UNTIMED)}:section)});
 }
