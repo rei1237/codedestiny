@@ -694,15 +694,15 @@
     },
     {
       "id": "ep-11:115",
-      "source": "수달이 고양이를 협박하는군.",
-      "sourceHash": "81f724092310bf2be0f34acd924467a8fd3ad3a6263d32379951b5605cfb89ce",
-      "t": "An otter threatening a cat."
+      "source": "고양이 목에 방울 달겠다는 수달은 처음 보는군.",
+      "sourceHash": "4a3bce8800a82ff6a766ee69bdfd90864685ba7b980c55191a5d0bfb2e65a756",
+      "t": "First otter I’ve seen volunteer to bell the cat."
     },
     {
       "id": "ep-11:116",
-      "source": "요리사는 원래 협박을 잘해. 불 앞에서 오래 버티려면.",
-      "sourceHash": "ae6fa8ba1b3c511a2506a9bc3221db34d88b29cde0d641d9cfb92db21c22e8dc",
-      "t": "Cooks are good at threats. Have to be, to last in front of a fire."
+      "source": "방울 달면 쟤 깨잖아. 목소리 낮춰.",
+      "sourceHash": "1d6d3fe60cee774dcee1592b5a848a3119f8e711c0edd1635c99d4bea8470660",
+      "t": "A bell would wake her. Keep it down."
     },
     {
       "id": "ep-11:117",
@@ -712,15 +712,15 @@
     },
     {
       "id": "ep-11:118",
-      "source": "그 돼지는 노래를 몰라. 그런데 왜.",
-      "sourceHash": "696b2c2bf5c3f65b39c3e87857be9e6542a3671faf1ef30a5dff9ffd8fe89a00",
-      "t": "That pig knows nothing about singing. So why?"
+      "source": "……꾸우울.",
+      "sourceHash": "28ff9fc99a7050ed4c902033f35f319626ce3517a66751ae130955453c3e39e1",
+      "t": "…Oiiink."
     },
     {
       "id": "ep-11:119",
-      "source": "까마귀가 날개 끝으로 가면의 금을 더듬었다. 좁은 틈으로 스미는 바람에 오래전 제가 섰던 무대 냄새가 났다.",
-      "sourceHash": "c96b5c70edde2863b418a0b2575ffd7954e0e92146119f91a97a0f1ebf620e36",
-      "t": "The crow traced the crack in his mask with a wingtip. A breeze slipped through, carrying the smell of the stage he’d once stood on long ago."
+      "source": "이번엔 미에서 멈추지 않았다. 한 소절을 다 부르고 나서야 까마귀는 피고석을 내려다봤다. 잘린 그물 반쪽이 늘어져 있었다. 돼지가 제게 내준 쪽이었다.",
+      "sourceHash": "a2656438671a46ec775ffd45791c316965dcdeb14293f21aa2636627a278e0da",
+      "t": "This time he went on past mi. Only when he’d sung a whole line did Crow look down at the dock. Half the cut net still dangled there. His half."
     },
     {
       "id": "ep-11:120",

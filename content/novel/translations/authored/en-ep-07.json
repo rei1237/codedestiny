@@ -328,9 +328,9 @@
     },
     {
       "id": "ep-07:54",
-      "source": "끝음이 올라갔다. 노래다.",
-      "sourceHash": "49445dfceae08555c1a995e6428ab137ef3cd95339de94b2d6ff0661d18b0826",
-      "t": "The final note rose. Singing."
+      "source": "끝을 낮춰 불렀다. 노래다.",
+      "sourceHash": "0320bddc274cfef0ca6a157b8fded8988f9f81e708f0470a4e9a0cc7d4040281",
+      "t": "You sang the last bit lower. That counts."
     },
     {
       "id": "ep-07:55",
@@ -340,15 +340,15 @@
     },
     {
       "id": "ep-07:56",
-      "source": "내 발! 내 귀여운 발에 낙인 찍혔어!",
-      "sourceHash": "64a7584eecb33ea5bac490289cbb1e0a185b1ce1ff7e71ca52f11c9efd388d41",
-      "t": "My hoof! My cute little hoof's been branded!"
+      "source": "야, 지워! 나 이걸로 밥 먹는단 말이야!",
+      "sourceHash": "c7234bd948c4dab3ab0fabc617c009b3b415d9bc8cc4ab76289383f09baac30c",
+      "t": "Hey, wipe that off! I eat with that hoof!"
     },
     {
       "id": "ep-07:57",
-      "source": "이 아이는 다른 섬에서 왔다. 여기 규칙을 알리지도 않고 도장부터 찍을 순 없지.",
-      "sourceHash": "133738f8f4278e712f19c2219b0eae1a3dd83b7fe87040d94a4f16238677faea",
-      "t": "This child came from another island. You can't stamp them before even explaining the rules here."
+      "source": "아까 금지 목록에 돼지 울음은 없던데.",
+      "sourceHash": "fb8baa85e8676ab7ac7448fcdfbd1375dc73009e7b9ef3d849ecc0089450e744",
+      "t": "I heard your list. Oinking wasn’t on it."
     },
     {
       "id": "ep-07:58",

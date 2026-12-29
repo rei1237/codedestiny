@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "sourceHash": "88cd12ecc8c45bcb0085f0ed7ef791baffd95e77e8856aa28cc2a7493a99d2b6",
+  "sourceHash": "00d61a43cb3b94aaf65374816f91bbb841592b5664d79662e0f16721f93294fe",
   "note": "정본 비트에서 생성한 연출 검수 매트릭스입니다. 목적과 갈등은 각 화 제목/사건 신호를 보존하며, 장면·감정 호흡·접근성 큐를 한 곳에서 검수합니다.",
   "episodes": [
     {
@@ -7202,7 +7202,7 @@
           "transition": "hold",
           "tone": "natural",
           "ambient": null,
-          "eventEffect": null,
+          "eventEffect": "stars",
           "camera": "drift",
           "accessibility": "jae 배경에서 진행되는 서술"
         },
@@ -10432,7 +10432,7 @@
           "transition": "hold",
           "tone": "natural",
           "ambient": null,
-          "eventEffect": null,
+          "eventEffect": "stars",
           "camera": "focus",
           "accessibility": "skyship 배경에서 진행되는 서술"
         },
@@ -12567,6 +12567,16 @@
           "accessibility": "clearMoonWater 배경에서 진행되는 yeon의 대사"
         },
         {
+          "beatId": "ep-44:90",
+          "background": "clearMoonWater",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": "moonlight",
+          "eventEffect": "water",
+          "camera": "drift",
+          "accessibility": "clearMoonWater 배경에서 진행되는 서술"
+        },
+        {
           "beatId": "ep-44:91",
           "background": "clearMoonWater",
           "transition": "hold",
@@ -13636,8 +13646,8 @@
         },
         {
           "phase": "압력·전환",
-          "beatId": "ep-50:43",
-          "pacing": "impact"
+          "beatId": "ep-50:38",
+          "pacing": "normal"
         },
         {
           "phase": "정리·다음 걸음",
@@ -13704,6 +13714,16 @@
           "ambient": "moonlight",
           "eventEffect": null,
           "camera": "focus",
+          "accessibility": "fateTarot 배경에서 진행되는 서술"
+        },
+        {
+          "beatId": "ep-50:38",
+          "background": "fateTarot",
+          "transition": "hold",
+          "tone": "dark",
+          "ambient": "moonlight",
+          "eventEffect": "heart",
+          "camera": "drift",
           "accessibility": "fateTarot 배경에서 진행되는 서술"
         },
         {
@@ -13962,6 +13982,16 @@
           "accessibility": "rainStop 배경에서 진행되는 서술"
         },
         {
+          "beatId": "ep-51:89",
+          "background": "rainStop",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": null,
+          "eventEffect": "water",
+          "camera": "drift",
+          "accessibility": "rainStop 배경에서 진행되는 서술"
+        },
+        {
           "beatId": "ep-51:90",
           "background": "rainStop",
           "transition": "hold",
@@ -14195,6 +14225,16 @@
           "eventEffect": null,
           "camera": "focus",
           "accessibility": "river 배경에서 진행되는 시스템 메시지"
+        },
+        {
+          "beatId": "ep-52:106",
+          "background": "river",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": "moonlight",
+          "eventEffect": "heart",
+          "camera": "drift",
+          "accessibility": "river 배경에서 진행되는 서술"
         }
       ]
     },
@@ -14415,6 +14455,16 @@
           "eventEffect": "veil",
           "camera": "drift",
           "accessibility": "cherryMoonPortal 배경에서 진행되는 서술"
+        },
+        {
+          "beatId": "ep-51s:extra-34",
+          "background": "cherryMoonPortal",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": "moonlight",
+          "eventEffect": "stars",
+          "camera": "drift",
+          "accessibility": "cherryMoonPortal 배경에서 진행되는 서술"
         }
       ]
     },
@@ -14422,7 +14472,7 @@
       "id": "ep-52s",
       "title": "열린 문의 편지",
       "purpose": "열린 문의 편지",
-      "conflictBeatId": "ep-52s:14",
+      "conflictBeatId": "ep-52s:13",
       "emotionPath": [
         {
           "phase": "진입",
@@ -14448,6 +14498,16 @@
           "tone": "natural",
           "ambient": null,
           "eventEffect": null,
+          "camera": "drift",
+          "accessibility": "foundation 배경에서 진행되는 서술"
+        },
+        {
+          "beatId": "ep-52s:13",
+          "background": "foundation",
+          "transition": "hold",
+          "tone": "natural",
+          "ambient": null,
+          "eventEffect": "stars",
           "camera": "drift",
           "accessibility": "foundation 배경에서 진행되는 서술"
         },

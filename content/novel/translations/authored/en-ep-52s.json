@@ -100,9 +100,9 @@
     },
     {
       "id": "ep-52s:16",
-      "source": "‘어디에 있든 밥은 먹고 다니니.’ 역시 첫 줄은 밥 얘기였다. 둘째 줄 첫머리엔 펜을 대고 한참 망설인 듯 잉크가 진하게 배어 있었다.",
-      "sourceHash": "6fbfa090e3454b89dbc05d5142292724937698aa82ae791983d523f096648ccf",
-      "t": "Wherever you are, are you eating properly? Of course, food came first. Before the second line, the ink had paused for a long time."
+      "source": "‘밥은 먹고 다니니?’ 내기는 연이가 이겼다. 둘째 줄을 읽다가 그만 울었다. ‘딸, 엄마도 너 다섯 개야.’ 별이 다섯 개 그려져 있었다. 마지막 별은 줄 밖에다.",
+      "sourceHash": "2b791dd1826bedf315d0a1cfb2d725b0760a6c0a56d0c00f255432b7de4a3d8d",
+      "t": "‘Are you eating properly?’ Yeoni won the bet. The second line made her cry. ‘Sweetheart, you get five from me, too.’ Mom had drawn five stars. The last one spilled into the margin."
     },
     {
       "id": "ep-52s:mom-1",
@@ -124,15 +124,15 @@
     },
     {
       "id": "ep-52s:17",
-      "source": "엄마, 그건 반칙이지. 내 별점 주는 버릇까지 엄마 거라고 하면 어떡해.",
-      "sourceHash": "2d82c5c0de36dc73ef57f7810d9b7483f86409e64d01d8020b1171fe1c9f8b8a",
-      "t": "Mom, that's cheating. Taking even my star ratings."
+      "source": "엄마 진짜 치사해. 나 울 때마다 이거 그려 주면 금방 그친다고 그랬으면서. 나 지금 안 그치잖아.",
+      "sourceHash": "2f493c794da8461379181b83aa5fb08aa0a9bb3a276d77bf48f8e33c57861eb8",
+      "t": "Mom, that’s cheating. You said drawing these always made me stop crying. It’s not working this time."
     },
     {
       "id": "ep-52s:18",
-      "source": "답장할 때 양말은 내가 챙겨 주고 있다고도 써라.",
-      "sourceHash": "f708123c515c8a9b6dffdd66c1e5dad2b9263a327dd58fdd25343c741141fc62",
-      "t": "And write that I take care of your socks."
+      "source": "내가 졌군. 그래도 답장에 양말 얘기는 한 줄 넣어 줘라. 내가 잘 챙기고 있다고.",
+      "sourceHash": "5d4102d32e1df37423ecb61ac7bb71cd6c81dedadc978f59c05cdf1e136fe4fb",
+      "t": "I lose. Still, spare a line for the socks when you write back. Tell her I keep an eye on them."
     },
     {
       "id": "ep-52s:19",
@@ -184,9 +184,9 @@
     },
     {
       "id": "ep-52s:27",
-      "source": "연이야, 우리도 집 짓자. 찻집까진 걸어갈 만하고 아침마다 모카가 냄비 두드리는 소리는 좀 멀리서 들리는 데다가.",
-      "sourceHash": "1086e019f9f9900937f59794f6e6b71ca240cb4a708da7f4b27488c406149cc7",
-      "t": "Yeoni. Let's build a house, too. Not too far from the teahouse, and a little farther from Moka's morning beat."
+      "source": "그날 봐 둔 터 있지. 오늘 아침에 거기 한 시간 서 있어 봤다. 냄비 소리 딱 두 번 들리더라. 거기다 짓자, 우리 집.",
+      "sourceHash": "595b2a89ffb1023837d2b49cbd53285d5bdaac1c24a1e216f13853c81f9fff84",
+      "t": "That spot we picked out? I stood there for an hour this morning. Only heard the pot twice. Let’s build our house there."
     },
     {
       "id": "ep-52s:28",
@@ -208,27 +208,27 @@
     },
     {
       "id": "ep-52s:extra-31",
-      "source": "한 손님이 날짜를 콕 집어 달라고 했다. 연이는 날짜 대신 오행의 흐름을 펼쳐 보이고, 고를 수 있는 길을 손님과 같이 짚었다.",
-      "sourceHash": "ff9cbc61d2095477e6b2a411eb6fb6b97c5c37e5a36cc942fd3b980459b3660d",
-      "t": "One guest asked her to name the exact date. Instead of a date, Yeoni laid out the flow of the Five Elements and traced the paths they could choose, together with the guest."
+      "source": "가게 문을 열기에 좋은 날을 골라 달라는 손님이 왔다. 달력을 펼치니 다음 달 날짜 절반에 동그라미가 쳐져 있었다. 전부 좋은 날이랬다. 열 군데쯤 물어봤다고 했다.",
+      "sourceHash": "a8e5c47ffe7d1bc2d9ccf00af3e97b97460251772bda19a1afc9a7d073823ab8",
+      "t": "A visitor wanted a lucky day to open a shop. Half the dates on next month’s calendar were circled. All auspicious, apparently. This was stop number eleven."
     },
     {
       "id": "ep-52s:extra-32",
-      "source": "물 기운이 많다고 다 부드러운 건 아니에요. 너무 많으면 마음이 흘러갈 곳을 못 찾을 때도 있어요. 오늘은 작은 그릇 하나를 만들어 봐요.",
-      "sourceHash": "5fd00fdd2a1dbdc6bbd565e266c5bd6c2b5af0eb64bd53934a246847e9c4d97d",
-      "t": "Having a lot of Water energy doesn't always make someone gentle. When there's too much, your feelings may have trouble finding somewhere to flow. Today, let's make one small vessel for them."
+      "source": "그럼 저랑은 좀 지워 봐요. 첫날 꼭 와 줬으면 하는 분 있으세요? 그분 쉬는 날부터 남겨 볼까요?",
+      "sourceHash": "89ec2e243c656c35c25e24f3650e5a95bd0585a04d29a76447bccfbb58447f22",
+      "t": "How about we cross a few off together? Who do you really want there on opening day? Let’s start with their days off."
     },
     {
       "id": "ep-52s:extra-33",
-      "source": "병하는 찻집 뒤편에서 깨진 문고리와 낡은 풍경 거울을 고쳐 달았다. 한 번 못을 박을 때마다 연이는 별점을 한 개씩 예고했다.",
-      "sourceHash": "c9539ed29db975d8f2fac3f169b246dbabb1a65e6f8565ab884bbe7679cc256a",
-      "t": "At the back of the teahouse, Byeongha repaired and rehung a broken door handle and an old wind-chime mirror. With every nail he drove, Yeoni promised another star in his review."
+      "source": "마지막 못을 박던 날, 병하는 새집 현관에 문고리를 달았다. 시험 삼아 문을 닫고 밖에서 돌려 보더니 한참 소식이 없었다. 안에서 열어 주러 연이가 달려갔다.",
+      "sourceHash": "1b7a41b532a950eb31463994f7c703602d09b248ee68312f82434d5c65a4d89e",
+      "t": "On the day the last nail went in, Byeongha fitted the front doorknob. He stepped outside to test it. A rattle, then silence. Yeoni ran to let him in."
     },
     {
       "id": "ep-52s:extra-34",
-      "source": "문고리 하나 고치는 게 문 지키는 것보다 어렵군. 그래도 우리 집 문이다.",
-      "sourceHash": "8c7ea042d10579c2a7cfd874a6468c8eddc57f8edf8dc4de16562cb1e36ad9ec",
-      "t": "Harder fixing a doorknob than guarding a door. Still, it's our door."
+      "source": "고장 안 났어. 그냥 한 번쯤은 네가 안에서 문 열어 주는 거, 이쪽에서 보고 싶었다.",
+      "sourceHash": "bedb61f4716f66fab992c85adc92a599ea81afc7e85883450a81a77cfe9fe268",
+      "t": "It works. Just wanted to see it from this side for once. You opening the door for me."
     },
     {
       "id": "ep-52s:extra-35",
@@ -238,21 +238,21 @@
     },
     {
       "id": "ep-52s:extra-36",
-      "source": "실패한 요리도 백업 불가능이야. 그러니까 오늘의 맛을 기억하고 내일 다른 비트로 볶는 거지.",
-      "sourceHash": "3205e0b8646b6932bcec553a9013f6a113896b30b51f96b52a49b1094ce92e00",
-      "t": "You can't back up a failed dish, either. So you remember today's flavor and stir-fry tomorrow to a different beat."
+      "source": "오늘 우리 중에 물 기운 부족한 사람? 이거 한 숟갈이면 물 세 컵씩은 거뜬해.",
+      "sourceHash": "7483503f219361b0ff42e31ec3f7df67546efb8b639e43e6686b980f4501baca",
+      "t": "Anybody short on Water today? One spoonful of this and you’ll put away three glasses, easy."
     },
     {
       "id": "ep-52s:extra-37",
-      "source": "맛없는 걸 왜 운명 탓으로 돌려? 네가 볶았잖아.",
-      "sourceHash": "f93c74a495c0f6565272571741f0d434193c7fb522b75670e1ee3e619b4671fe",
-      "t": "Why blame destiny for the taste? You’re the one who cooked it."
+      "source": "모카야, 간장 또 국자로 넣었지.",
+      "sourceHash": "974a8dbfb28d790a8242aaed8b4a4cdf467dc7a605d7d0f88da91fbcd0b3d40c",
+      "t": "Moka. Did you measure the soy sauce with a ladle again?"
     },
     {
       "id": "ep-52s:extra-38",
-      "source": "다만 연이는 그 말이 싫지 않았다.",
-      "sourceHash": "cdc3b6dee5d583502ced2f4b85fd87eedf020f6495f8df410277b0d6efce4434",
-      "t": "Yet Yeoni did not dislike what he had said."
+      "source": "모카가 아무 말 없이 국자를 등 뒤로 숨겼다. 병하는 벌써 넉 잔째였다.",
+      "sourceHash": "fd6456d2603f6b7647073a7531e1e6084ee593d74a829bc4241b4b56f9653bce",
+      "t": "The ladle quietly disappeared behind Moka’s back. Byeongha was already on his fourth glass."
     },
     {
       "id": "ep-52s:extra-39",
@@ -280,21 +280,21 @@
     },
     {
       "id": "ep-52s:extra-43",
-      "source": "그럼 내 선택도 하나 들어 줘라.",
-      "sourceHash": "24d026c3b436419927627d7b8468382b169319b500d7a83344ea3ba9ab46c17a",
-      "t": "Then hear one choice of mine too."
+      "source": "연이야. 집 다 지으면 할 말 있다고 했잖아.",
+      "sourceHash": "f3a4dc551e28cdce890daf75b7ef47eb03c32c31a0fc50b4958ac9addcf3dac9",
+      "t": "Yeoni. I told you I had something to say once the house was built."
     },
     {
       "id": "ep-52s:extra-44",
-      "source": "뭔데? 또 혼자서 위험한 계획 짜놓은 거면 무효야.",
-      "sourceHash": "867c4c578603e6ebaadc5b815f3ae6ae17f7a2f3e3b200f770d092f946b522d2",
-      "t": "What is it? If you've secretly made another dangerous plan on your own, it doesn't count."
+      "source": "응. 내가 괜히 하루에 세 번씩 문고리를 닦았겠어? 거기까지 가면 네가 말할 줄 알았지.",
+      "sourceHash": "4f4c98135220858ba564b7851e101919bfe0c631678663fdb5b9bc0e059798b1",
+      "t": "Yes. Why else do you think I polish that doorknob three times a day? I thought if I stood there, you’d say it."
     },
     {
       "id": "ep-52s:extra-45",
-      "source": "우리 결혼 준비하자. 서류에 둘이 나란히 서명하고, 다들 보는 앞에서 약속하자. 이 집이 너하고 내 주소가 되도록.",
-      "sourceHash": "245f3ab39315b11897755383226b26010336174bf2090b2b04d7e18eab58bef2",
-      "t": "Let's prepare to get married. Sign the papers, make our promises in front of everyone, and turn this house into an address that belongs to us both."
+      "source": "나랑 결혼해 줘. 서류에 우리 둘 주소를 똑같이 적고 싶다. 집에 올 때마다 네가 문 열어 줬으면 좋겠고. 내가 먼저 온 날은 내가 열어 줄게.",
+      "sourceHash": "a99669cff6d653f5a5cbd89a0b062c693739e8c6615c68f9997c15d505b2e72d",
+      "t": "Marry me. I want to put the same address on both our forms. I want you to open the door when I come home. When I get here first, I’ll open it for you."
     },
     {
       "id": "ep-52s:extra-46",

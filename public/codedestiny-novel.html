@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow" />
 <title>Code Destiny Novel · 연이의 운명 노벨</title>
 <link rel="stylesheet" href="/styles/novel/cover-fonts.css?v=build-58c13bc0a306">
+<link rel="stylesheet" href="/styles/novel/scene-effects.css?v=build-8f2eeb35d0f6">
 <style>
 /* ============ RESET / TOKENS ============ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -178,7 +179,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 /* focus는 .bgStage만 확대해 사진 애니메이션의 점프를 막고 조명 위치를 고정한다. */
 .bgStage{position:absolute;inset:0;transform:scale(1);transition:transform 2.6s var(--ease);will-change:transform}
 .bgLayer[data-camera="focus"] .bgStage{transform:scale(1.05)}
-.bgImg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease),filter 1s var(--ease);
+.bgImg{position:absolute;inset:-4%;width:108%;max-width:none;height:108%;object-fit:cover;opacity:0;transition:opacity 1s var(--ease),filter 1s var(--ease);
   will-change:auto;animation:kenburns 18s ease-in-out infinite alternate;animation-play-state:paused}
 .bgImg.show{animation-play-state:running}
 .bgImg.show{opacity:1}
@@ -187,17 +188,6 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 @keyframes kenburns{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
 .bgTint{position:absolute;inset:0;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,rgba(5,6,12,.28),rgba(5,6,12,.05) 30%,rgba(5,6,12,.32) 72%,rgba(5,6,12,.72) 100%)}
-.ambientLayer{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s var(--ease);mix-blend-mode:screen}
-.ambientLayer[data-ambient="moonlight"]{opacity:1;background:radial-gradient(ellipse at 72% 15%,rgba(206,222,255,.22),transparent 36%),radial-gradient(ellipse at 42% 60%,rgba(128,176,255,.13),transparent 52%);animation:ambientDrift 12s ease-in-out infinite alternate}
-@keyframes ambientDrift{from{transform:translate3d(-1%,0,0)}to{transform:translate3d(1%,-.8%,0)}}
-/* 배경만 물들인다. 인물과 대사창은 기존 색을 유지한다. */
-.bgLayer[data-light="ash"] .bgImg,.bgLayer[data-light="ember"] .bgImg{filter:saturate(.09) brightness(.7)}
-.bgLayer[data-light="ember"] .bgTint::after,.bgLayer[data-light="sun"] .bgTint::after{
-  content:"";position:absolute;inset:0;background:radial-gradient(ellipse 32% 22% at 73% 53%,#ffb94e91,#ff681e45 48%,transparent)}
-.bgLayer[data-light="eclipse"] .bgImg{filter:saturate(.38) brightness(.68)}
-.bgLayer[data-light="sun"] .bgTint::after{background:linear-gradient(#0b1025ba,transparent 20%),radial-gradient(ellipse 62% 42% at 50% 24%,#fff1ac73,#ffb95d30 48%,transparent)}
-.bgLayer[data-light="iron"] .bgImg{filter:saturate(.14) brightness(.48)}
-.bgLayer[data-light="silver"] .bgImg{filter:saturate(.5) brightness(.72)}
 /* L1 characters */
 .charLayer{position:absolute;inset:0;z-index:2;pointer-events:none}
 .char{position:absolute;bottom:0;height:82vh;max-height:820px;object-fit:contain;object-position:bottom;opacity:0;
@@ -284,21 +274,6 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
   .char.muTrue{height:min(35vh,42vw);bottom:clamp(190px,24vh,238px)}}
 /* L2 effects */
 .fxLayer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-/* 소리를 꺼도 박자와 쉼표가 보이도록 바닥에 빛의 파문을 남긴다. */
-.storyPulse{position:absolute;left:50%;top:min(76%,calc(100% - 202px));width:clamp(64px,22vw,180px);aspect-ratio:5;
-  color:#ffd58a;border:2px solid;border-radius:50%;box-shadow:0 0 12px currentColor,inset 0 0 9px currentColor;
-  opacity:0;animation:pulseOut .68s ease-out both}
-.storyPulse.ember{left:73%;top:53%;aspect-ratio:2;color:#ffb256;border:0;background:radial-gradient(ellipse,#ffdd94,transparent 70%);box-shadow:none;animation-duration:1.3s}
-.storyPulse.gavel{top:42%;aspect-ratio:13;color:#c4d4f3;animation-duration:.48s}
-.storyPulse.bell,.storyPulse.chime{top:26%;aspect-ratio:1;width:clamp(110px,35vmin,300px);animation-duration:1.45s}
-.storyPulse.bell{color:#b3c8e6}
-.storyPulse.clap{top:32%;aspect-ratio:2;animation-duration:1.05s}
-@keyframes pulseOut{
-  from{transform:translate(-50%,-50%) scale(.28);opacity:0}
-  16%{opacity:.82}
-  to{transform:translate(-50%,-50%) scale(1.6);opacity:0}
-}
-body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opacity:.45}
 /* L3 dialogue */
 .dlgWrap{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:0 clamp(12px,4vw,64px) calc(env(safe-area-inset-bottom,0) + clamp(14px,3vw,30px));
   display:flex;justify-content:center;pointer-events:none}
@@ -327,6 +302,7 @@ body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opa
 .dlg[data-done="true"] .next{opacity:1;animation:nextPulse 1.6s ease-in-out infinite}
 @keyframes nextPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 .dlg .leaf{position:absolute;right:18px;bottom:16px;width:20px;height:20px;opacity:.5}
+.dlg[data-done="true"] .leaf{display:none}
 .dlg[data-typing="true"] .leaf{animation:spin 2.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 /* speaker variants */
@@ -447,45 +423,6 @@ body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opa
   background:rgba(9,12,30,.9);border:1px solid rgba(233,196,106,.4);color:var(--gold-soft);font-size:.86rem;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-/* effect keyframes */
-@keyframes flash{0%{opacity:0}20%{opacity:.92}100%{opacity:0}}
-@keyframes ringOut{from{transform:translate(-50%,-50%) scale(.1);opacity:.9}to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
-@keyframes handRise{0%{transform:translateY(30%) scaleY(.6);opacity:0}30%{opacity:.95}100%{transform:translateY(-4%) scaleY(1);opacity:.9}}
-@keyframes fingerTremble{0%,100%{transform:rotate(0)}50%{transform:rotate(1.4deg)}}
-@keyframes shake6{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(4px,-2px)}}
-@keyframes dashDraw{to{stroke-dashoffset:0}}
-@keyframes inkOut{from{clip-path:circle(0% at 50% 60%)}to{clip-path:circle(150% at 50% 60%)}}
-@keyframes veilDown{from{transform:translateY(-100%);opacity:0}30%{opacity:.7}to{transform:translateY(0);opacity:0}}
-@keyframes heartEdge{0%,100%{box-shadow:inset 0 0 0 rgba(139,30,45,0)}50%{box-shadow:inset 0 0 120px 30px rgba(139,30,45,.5)}}
-@keyframes dust{from{transform:translateY(-10px);opacity:0}20%{opacity:.6}to{transform:translateY(60vh);opacity:0}}
-.shakeScreen{animation:shake6 .5s ease-in-out}
-/* 변신 8프레임 시퀀스(사람→꽃돼지) + 스케일 팝 */
-@keyframes morphFrames{0%{background-position:100% 100%}16%{background-position:66.66% 100%}33%{background-position:33.33% 100%}50%{background-position:0% 100%}66%{background-position:100% 0%}80%{background-position:66.66% 0%}90%{background-position:33.33% 0%}100%{background-position:0% 0%}}
-@keyframes morphPop{0%{transform:translate(-50%,-50%) scale(.62) rotate(-6deg);opacity:0}18%{opacity:1}58%{transform:translate(-50%,-50%) scale(1.12) rotate(4deg);opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:0}}
-/* 빨려들어감 */
-@keyframes suckIn{0%{transform:translateX(-50%) translateY(4%) scale(1) rotate(0);opacity:1}68%{opacity:1}100%{transform:translate(-42%,-46vh) scale(.05) rotate(660deg);opacity:0}}
-@keyframes suckSpin{from{transform:translate(-50%,-50%) rotate(0) scale(1)}to{transform:translate(-50%,-50%) rotate(400deg) scale(.15)}}
-.char.sucking{animation:suckIn 1.2s cubic-bezier(.5,0,.9,.55) forwards;transform-origin:58% 44%;z-index:4}
-
-/* ===== 오행 호흡(五行息) — fx 키프레임 ===== */
-@keyframes vineGrow{from{transform:scaleY(0);opacity:0}30%{opacity:.95}to{transform:scaleY(1);opacity:0}}
-@keyframes leafUp{from{transform:translateY(20px) rotate(0);opacity:0}25%{opacity:.85}to{transform:translateY(-58vh) rotate(320deg);opacity:0}}
-/* 완결부 기술 전용 이펙트 — 금선 그물·뿌리 균열·개찬 금문자·붉은 실·자미 성반 */
-@keyframes lineWeave{0%{transform:scaleX(0);opacity:0}18%{opacity:.95}72%{transform:scaleX(1);opacity:.85}100%{transform:scaleX(1);opacity:0}}
-@keyframes knotGlint{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.15)}}
-@keyframes rootCrack{0%{transform:scaleY(0);opacity:0}25%{opacity:.95}80%{transform:scaleY(1);opacity:.9}100%{transform:scaleY(1);opacity:0}}
-@keyframes soilPulse{0%{opacity:0}30%{opacity:.75}100%{opacity:0}}
-@keyframes glyphUp{0%{opacity:0;transform:translateY(14px) rotate(0)}25%{opacity:.95}100%{opacity:0;transform:translateY(-46px) rotate(8deg)}}
-@keyframes penSweep{0%{transform:translateX(-115%)}100%{transform:translateX(115%)}}
-@keyframes threadDraw{0%{transform:scaleX(0);opacity:0}22%{opacity:.95}78%{transform:scaleX(1);opacity:.9}100%{transform:scaleX(1);opacity:0}}
-@keyframes threadHeart{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:.95;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
-@keyframes starPop{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.2)}70%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(.6)}}
-@keyframes constLine{0%{transform:scaleX(0);opacity:0}40%{opacity:.8}100%{transform:scaleX(1);opacity:0}}
-@keyframes emberRise{from{transform:translateY(0) scale(1);opacity:0}20%{opacity:.9}to{transform:translateY(-52vh) scale(.3);opacity:0}}
-@keyframes flameUp{from{transform:translateY(40%);opacity:0}35%{opacity:.85}to{transform:translateY(-10%);opacity:0}}
-@keyframes floodUp{from{transform:translateY(100%);opacity:0}40%{transform:translateY(0);opacity:.92}70%{transform:translateY(0);opacity:.85}to{transform:translateY(100%);opacity:0}}
-@keyframes frostGlint{0%{opacity:0}25%{opacity:.85}100%{opacity:0}}
-
 /* ===== 기술명 카드(技) ===== */
 #skillCard{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;pointer-events:none;z-index:6}
 .skWrap{position:relative;margin-right:8vw;display:flex;flex-direction:column;align-items:center;gap:10px;
@@ -509,9 +446,10 @@ body.reduce-motion .storyPulse{animation:none;transform:translate(-50%,-50%);opa
 
 /* ===== 모바일 최적화 (세로) ===== */
 @media (max-width:720px){
-  #ctl{gap:6px;flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 64px);padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  body.novel-playing #bgmBtn{width:36px;height:36px;top:calc(env(safe-area-inset-top,0) + 14px);right:10px}
+  #ctl{left:10px;gap:clamp(3px,calc((100vw - 350px)/7),6px);flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 62px);padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   #ctl::-webkit-scrollbar{display:none}
-  .cbtn{width:36px;height:36px;border-radius:10px;font-size:.6rem;flex:0 0 auto}
+  .cbtn{width:clamp(29px,calc((100vw - 83px)/8),36px);height:36px;border-radius:10px;font-size:.6rem;flex:0 0 auto}
   .cbtn .lbl{display:none}
   #epTag{top:calc(env(safe-area-inset-top,0) + 58px);font-size:.74rem;letter-spacing:.1em;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dlg{min-height:130px;padding:18px 18px 24px;border-radius:20px 20px 20px 8px}
@@ -619,6 +557,48 @@ body.novel-playing #nebula{display:none}
 
 </div>
 
+<!-- 고정 그림만 복제한다. 번역 대사는 대사창과 로그에서만 읽힌다. -->
+<template id="propChat">
+  <svg viewBox="0 0 180 112">
+    <path class="bubble" d="M53 24h74a29 29 0 0 1 0 58H72c-6 7-18 11-30 10 6-4 9-8 10-10a29 29 0 0 1 1-58Z"/>
+    <g class="ink"><circle class="dot" cx="68" cy="54" r="5"/><circle class="dot" cx="90" cy="54" r="5"/><circle class="dot" cx="112" cy="54" r="5"/></g>
+    <path class="star" d="m148 6 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z"/>
+  </svg>
+</template>
+<template id="propLetter">
+  <svg viewBox="0 0 180 112">
+    <g transform="rotate(-7 90 56)" stroke="#bf8656" stroke-width="1.6" stroke-linejoin="round">
+      <rect x="34" y="23" rx="5" width="112" height="70" fill="#f1d5af"/>
+      <path fill="#fff2d6" d="m35 91 52-36h6l52 36Z"/>
+      <path fill="#fff8e6" d="M35 25h110L95 63q-5 4-10 0Z"/>
+      <circle fill="#b54855" cx="90" cy="62" r="11"/><path fill="#ffdfa0" stroke="none" d="m90 55 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+    </g>
+    <g class="badge"><circle fill="#f6c76d" stroke="#fff6d5" stroke-width="2" cx="143" cy="23" r="18"/><text x="143" y="32" font-size="26" font-weight="bold" text-anchor="middle" class="ink">1</text></g>
+  </svg>
+</template>
+<template id="propCourt">
+  <svg viewBox="0 0 180 112">
+    <g class="ticket" transform="rotate(-5 90 56)">
+      <path fill="#ffeac4" stroke="#b28953" d="M32 21h116v71H32Z"/>
+      <path fill="none" stroke="#c09e6d" d="M38 32q5 0 5-5h94q0 5 5 5v49q-5 0-5 5H43q0-5-5-5Z"/>
+      <path fill="#b58a58" d="m48 51 2 4 4 2-4 2-2 4-2-4-4-2 4-2Zm84 0 2 4 4 2-4 2-2 4-2-4-4-2 4-2Z"/>
+      <text class="score" x="90" y="70"></text>
+    </g>
+    <g class="plume" stroke="#e1c082" stroke-width="1.3" stroke-linejoin="round">
+      <path fill="#282239" d="M116 82Q115 61 131 45L132 57 137 40Q152 26 171 21L165 43 153 49 163 48Q153 74 116 82Z"/>
+      <path fill="none" d="M106 96Q124 68 159 34M133 62l1-7M137 58l12-4M124 72l17-4"/>
+    </g>
+  </svg>
+</template>
+<template id="propSong">
+  <svg viewBox="0 0 180 112" stroke="#f9d997" stroke-linecap="round">
+    <path fill="none" opacity=".68" d="M6 32h168M6 44h168M6 56h168M6 68h168M6 80h168"/>
+    <g transform="translate(0 12)" fill="#ffe8aa" stroke-width="3">
+      <path d="M67 54V20"/><ellipse cx="60" cy="56" rx="8" ry="5" transform="rotate(-20 60 56)"/>
+      <g class="low"><path d="M126 66V32"/><ellipse cx="119" cy="68" rx="8" ry="5" transform="rotate(-20 119 68)"/></g>
+    </g>
+  </svg>
+</template>
 <!-- PLAYER -->
 <div id="player" class="hidden">
   <div class="bgLayer" id="bgLayer">
@@ -1038,7 +1018,8 @@ function spriteFor(who,expr,form,neoForm){
   if(mobileArt()&&MOBILE_SPRITES[key])return {url:MOBILE_SPRITES[key],cls:sp.cls+" mobileFrame"};
   return sp;
 }
-function bgUrl(key){return mobileArt()&&BG[key]?"/images/novel/mobile/"+key+".webp":(BG[key]||key);}
+function localBackground(key){return BG[key]?"/images/novel/mobile/"+key+".webp":null;}
+function bgUrl(key){return mobileArt()&&BG[key]?localBackground(key):(BG[key]||key);}
 /* ============================================================
    상태 (메모리 전용 — localStorage 미사용)
    ============================================================ */
@@ -1154,9 +1135,13 @@ function setBgm(on){
 /* ============================================================
    이미지 로더 (onerror → SVG 폴백)
    ============================================================ */
-function setImg(imgEl,url,svgFallback){
+function setImg(imgEl,url,svgFallback,retryUrl){
   imgEl.decoding="async";
-  imgEl.onerror=function(){imgEl.onerror=null;if(svgFallback)imgEl.src=svgFallback;};
+  imgEl.onerror=function(){
+    imgEl.onerror=null;
+    if(retryUrl&&retryUrl!==url){setImg(imgEl,retryUrl,svgFallback);return;}
+    if(svgFallback)imgEl.src=svgFallback;
+  };
   imgEl.src=url;
 }
 function svgData(inner,w,h){return "data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(w||1200)+' '+(h||800)+'">'+inner+'</svg>');}
@@ -1337,7 +1322,7 @@ function buildCtl(){
   ];
   ctl.innerHTML="";
   items.forEach(function(it){
-    var b=document.createElement("button");b.className="cbtn";b.dataset.k=it.k;b.innerHTML=it.t+'<span class="lbl">'+nt(it.lbl)+'</span>';
+    var b=document.createElement("button");b.className="cbtn";b.dataset.k=it.k;b.setAttribute("aria-label",it.lbl);b.innerHTML=it.t+'<span class="lbl">'+nt(it.lbl)+'</span>';
     b.addEventListener("click",function(e){e.stopPropagation();ctlAct(it.k,b);});
     ctl.appendChild(b);
   });
@@ -1639,7 +1624,8 @@ function setBg(key,tone,instant){
   var token=++_bgReq;
   applyBgTone(next,tone);
   next.dataset.bgKey=key;
-  setImg(next,url,SVGBG);
+  // 원본을 읽지 못해도 같은 장면의 경량 배경을 먼저 사용한다.
+  setImg(next,url,SVGBG,localBackground(key));
   restartKenburns(next);
   S.curBg=key;
   S.bgSlot=(next===a)?"A":"B";
@@ -1843,6 +1829,7 @@ function finishType(){
   stopAtelierSpeech();
   clearTimeout(typeTimer);shownLen=fullText.length;dlgBody.textContent=fullText;
   dlg.dataset.typing="false";dlg.dataset.done="true";S.typing=false;
+  revealStoryProp(curBeat);
   if(S.auto)scheduleAuto();
   if(S.skip&&!_inSkipStep)scheduleSkipStep();
 }
@@ -1939,6 +1926,29 @@ function playSfx(key){
     }
   }catch(e){}
 }
+/* 숫자와 단서는 대사를 다 읽었을 때만 드러낸다. 타이머는 대사 진행과 공유한다. */
+var STORY_PROPS={
+  "prologue:26":"typing","prologue:34":"unread","ep-06:90":"unread","ep-06:97":"unread",
+  "ep-09:8":"47","ep-09:9":"47","ep-09:10":"48","ep-09:37":"song","ep-10:126":"song",
+  "ep-11:118":"song","ep-12:89":"feather","ep-20:48":"feather","ep-28:47":"typing",
+  "ep-50:57":"feather"
+};
+function revealStoryProp(beat){
+  var cue=beat&&STORY_PROPS[beat.id];
+  if(!cue||S.skip||document.hidden||fxLayer.querySelector(".storyProp"))return;
+  var tpl=cue==="typing"?"propChat":cue==="song"?"propSong":
+    cue==="unread"?"propLetter":"propCourt";
+  var prop=document.createElement("div");
+  prop.className="storyProp";prop.dataset.cue=cue;
+  prop.setAttribute("aria-hidden","true");
+  prop.appendChild(document.getElementById(tpl).content.cloneNode(true));
+  if(cue==="feather"){
+    prop.querySelector(".ticket").remove();
+    prop.querySelector("svg").setAttribute("viewBox","54 0 164 112");
+  }
+  if(cue==="47"||cue==="48")prop.querySelector(".score").textContent=cue;
+  fxLayer.appendChild(prop);
+}
 /* 번역본도 공유하는 대사 ID로 조명을 전환한다. 빈 값은 원래 배경으로 복귀한다. */
 var STORY_LIGHT={
   "ep-07:108":"ash","ep-07:115":"ember","ep-07:131":"ash",
@@ -1951,7 +1961,8 @@ var STORY_PULSES={
   "ep-10:24":"box","ep-11:59":"box","ep-12:13":"bell","ep-12:22":"box","ep-12:66":"bell",
   "ep-31:65":"pair","ep-31:106":"tail","ep-31:107":"tap","ep-32:14":"tap",
   "ep-32:106":"tap","ep-32:107":"bell","ep-32:110":"bell",
-  "ep-32a:1":"bell","ep-32a:6":"bell","ep-32a:13":"tail","ep-32a:25":"clap","ep-32a:26":"clap","ep-32a:40":"chime"
+  "ep-32a:1":"bell","ep-32a:6":"bell","ep-32a:13":"tail","ep-32a:25":"clap","ep-32a:26":"clap","ep-32a:40":"chime",
+  "ep-16:60":"tap","ep-53:48":"tail","ep-53:50":"clap"
 };
 var PULSE_TIMES={box:[0,360,540],pair:[0,260],tail:[0,240,480,960],clap:[0,180,360,650]};
 function showBeatEffects(beat,restore){
