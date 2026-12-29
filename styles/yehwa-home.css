@@ -204,7 +204,14 @@ html:not([lang="ko"]) .yh-situations{display:none}
  #cdHomeFunnel .yh-menu-panel .cdh-tools{margin:0}
 }
 
-@media(min-width:700px){.yh-menu .yh-featured-link{display:none}}
+@media(min-width:700px){.yh-menu .yh-featured-link{display:none}
+ /* 테마·언어 단추가 들어오기 전에도 같은 크기를 잡아 머리글이 자라지 않게 한다. */
+ .yh-menu #cdhThemeSlot:empty{width:171px;height:48px}
+ .yh-menu #cdhLanguageSlot:empty{width:129px;height:48px}
+ .yh-menu .cdh-nav:not(:has(>.cd-first))::after{content:"";width:48px;height:48px}
+}
+/* 이 폭부터 완성된 머리글은 한 줄이다. 글꼴이 바뀌기 전 넓은 글자가 두 줄로 접히지 않게, 단추가 들어올 때까지만 막는다. */
+@media(min-width:1000px){#cdHomeFunnel .yh-menu-panel :is(.cdh-tools:has(>:empty),.cdh-nav:not(:has(>.cd-first))){flex-wrap:nowrap}}
 
 .yh-secondary{min-width:0;width:100%;border-block-end:1px solid var(--cd-line)}
 .yh-secondary>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 12px;font-weight:700;cursor:pointer;list-style:none}

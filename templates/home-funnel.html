@@ -17,6 +17,8 @@
     </nav>
     <div class="cdh-tools"><div id="cdhThemeSlot"></div><div id="cdhLanguageSlot"></div></div>
     </div></details>
+    <!-- PC 는 메뉴가 늘 펼쳐져 있다(yehwa-home.mjs adaptLayout). 스크립트를 기다리면 머리글이 72→125px 로 자라 본문이 밀리므로 그리기 전에 펼친다. -->
+    <script>if(window.matchMedia&&matchMedia('(min-width:700px)').matches)document.currentScript.parentNode.querySelector('.yh-menu').open=true</script>
   </header>
   <dialog class="cd-sheet" id="cdAccountSheet" data-cd-sheet aria-labelledby="cdAccountSheetTitle">
     <div class="cd-sheet__panel">
@@ -104,6 +106,8 @@
   {{featured}}
 
   <div id="cdhCookieSlot"></div>
+  <!-- home-funnel.js move() 와 같은 자리다. 스크립트를 기다리는 동안 화면 아래에 떠서 자리가 여러 번 바뀌므로 바로 옮긴다. -->
+  <script>(function(c,s){if(c&&s)s.appendChild(c)})(document.getElementById('cdCookieConsent'),document.getElementById('cdhCookieSlot'))</script>
   <div class="cdh-flow">
 
 <div class="cdh-slot" id="cdhFusionSignatureSlot">{{fusionSignature}}</div>
