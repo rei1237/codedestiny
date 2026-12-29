@@ -142,6 +142,14 @@ describe("스프레드 총합수(Quintessence)", () => {
 });
 
 describe("포지션 문구", () => {
+  test("일반 질문에는 다음 행동을 안내하고, 7일 계획을 요청하면 일정을 함께 준다", () => {
+    const normal = buildReading("career", "이직을 준비해도 될까요?").reading.conclusion;
+    const requested = buildReading("career", "이직 준비를 위한 7일 계획을 알려 주세요.").reading.conclusion;
+    expect(normal.doThis.length).toBeGreaterThan(0);
+    expect(normal.sevenDayPlan).toEqual([]);
+    expect(requested.sevenDayPlan).toHaveLength(7);
+  });
+
   test("9개 주제 모두 자기 스프레드 이름을 쓴다 (연애 문구 하드코딩 회귀 방지)", () => {
     const topics = ["love", "reunion", "feelings", "career", "money", "relationship", "health", "move", "general"];
     for (const topic of topics) {

@@ -34,6 +34,15 @@ export const POPULAR_SERVICES = Object.freeze([
   { id: "neo-consultation", featureKey: "neo-email-consultation", name: "네오에게 물어봐", href: "/neo-consultation/", image: img("neo-consultation-320.webp"), price: 30000, paymentKeys: ["neo-email-consultation"] },
 ]);
 
+// 홈과 둘러보기는 상세 화면과 같은 가로 표지를 공유한다.
+export function serviceArtwork(id) {
+  const service = POPULAR_SERVICES.find(item => item.id === id);
+  if (!service) return null;
+  const at = width => service.image.replace('-320.webp', width ? '-' + width + '.webp' : '.webp');
+  const large = id === 'fusion-fortune' ? 1200 : 1536;
+  return { src: at(640), srcSet: [320, 640, large].map(w => at(w === large ? null : w) + ' ' + w + 'w').join(', ') };
+}
+
 const BY_FEATURE_KEY = new Map(POPULAR_SERVICES.map((service) => [service.featureKey, service]));
 
 /** featureKey(대표 키) → 화면용 서비스 정보. 모르는 키면 null. */
@@ -77,3 +86,21 @@ export function rankPopularServices(rows, { minOrders = POPULAR_MIN_ORDERS, topN
     ...curated.map((service) => ({ featureKey: service.featureKey, source: "curated" })),
   ].map((item, index) => ({ featureKey: item.featureKey, rank: index + 1, source: item.source }));
 }
+
+export const SHOWCASE_QUESTIONS = Object.freeze({
+  'love-secret-ai': '먼저 연락해도 될까요?',
+  'new-year-ai': '올해 일과 돈은 어떻게 풀릴까요?',
+  'life-book-ai': '내게 맞는 일은 무엇일까요?',
+  'master-love-codex': '나는 어떤 사람에게 끌릴까요?',
+  'fortune-tea-house': '멀어진 사이, 다시 다가갈까요?',
+  'neo-operation-room': '지금 제일 먼저 할 일은 뭘까요?',
+  'fusion-fortune': '일과 연애, 어디에 힘을 쏟을까요?',
+  'heukwol': '어느 달에 여유를 두면 좋을까요?',
+  'karma-destiny-ai': '왜 비슷한 갈등이 반복될까요?',
+  'fortune-chat': '얽힌 고민을 어디서부터 풀까요?',
+  'naming-ai': '아이에게 어떤 이름이 어울릴까요?',
+  'saju-sibyl': '올해 직장에서 뭘 준비할까요?',
+  'nakshatra-ai': '우리는 왜 마음 쓰는 게 다를까요?',
+  'tarot-mindscan': '그 사람은 왜 말과 행동이 다를까요?',
+  'neo-consultation': '회사를 옮길까요, 더 다닐까요?',
+});

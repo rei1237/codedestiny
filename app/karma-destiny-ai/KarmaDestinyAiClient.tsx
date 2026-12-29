@@ -12,7 +12,7 @@ import BirthTimeInput from "@/app/components/BirthTimeInput";
 
 import ConsultationMasterIntro, { masterPreparationLabel } from "@/app/components/ConsultationMasterIntro";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
-import { KarmaRelationshipFields, KarmaRelationshipGuide, emptyRelationshipContext, type RelationshipContext } from "./KarmaRelationshipGuide";
+import { KarmaRelationshipFields, KarmaRelationshipGuide, emptyRelationshipContext, karmaModeCopy, type RelationshipContext } from "./KarmaRelationshipGuide";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { CalendarDays, Download, Loader2, MapPin, Maximize2, Send, Sparkles, WalletCards, X } from "lucide-react";
@@ -28,6 +28,7 @@ import {
   primePaymentEligibility,
 } from "@/app/_lib/billing-client";
 import { authFetch } from "@/app/_lib/auth-client";
+import { getAuthState } from "@/app/_lib/auth-store";
 import { usePaidDeliveryScope } from "@/app/hooks/usePaidDeliveryScope";
 import { packPaidResumeArg, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
@@ -54,6 +55,18 @@ type BirthPlace = {
   timezone: string;
 };
 
+type PartnerInput = {
+  birthDate: string;
+  calendarType: CalendarType;
+  isLeapMonth: boolean;
+  birthTime: string;
+  birthTimeUnknown: boolean;
+  place: string;
+  longitude: string;
+  timezone: string;
+  consent: boolean;
+};
+
 type ConsultationForm = {
   name: string;
   gender: GenderType;
@@ -65,6 +78,9 @@ type ConsultationForm = {
   focusArea: FocusAreaType;
   question: string;
   relationshipContext: RelationshipContext;
+  isLeapMonth: boolean;
+  consultationMode: "personal" | "pair";
+  partner: PartnerInput;
 };
 
 type ChatMessage = {
@@ -425,8 +441,8 @@ const KARMA_DESTINY_COPY: Partial<Record<LoadingLocale, KarmaDestinyCopy>> = {
       "별자리의 심리를 읽는 중...", "베다의 업을 헤아리는 중...", "다섯 관점을 하나로 모으는 중...",
     ],
     premiumValueCards: [
-      "반복되는 관계의 업", "돈과 생존의 패턴", "직업과 사명의 방향", "원가족과 감정의 빚",
-      "앞으로 1년의 해소 흐름", "3년 장기 운명 전략", "상담가의 최종 편지",
+      "습관이 시작되는 순간", "반복되는 선택의 이유", "두 사람의 사주 궁합 (선택)",
+      "마음을 전하는 말", "다음에 해 볼 행동", "다시 흔들릴 때의 대안",
     ],
     focusAreaLabel: {
       overall: "전체 운명의 업", lifePattern: "반복되는 인생 패턴", love: "사랑과 이별의 업",
@@ -460,12 +476,12 @@ const KARMA_DESTINY_COPY: Partial<Record<LoadingLocale, KarmaDestinyCopy>> = {
     statusIdle: "운명의 실을 펼칠 준비가 되어 있습니다",
     accessTypeLabelPrefix: "이용 방식: ",
     heroAriaLabel: "운명의 업 상담",
-    heroTitle: "운명의 업 상담",
-    heroDescription: "반복되는 인생의 흐름 속에서, 지금 끊어내야 할 패턴과 새롭게 열어야 할 길을 읽어드립니다.",
+    heroTitle: "네오와 서한비의 붉은 실",
+    heroDescription: "되풀이하는 습관을 바꾸고 싶나요? 두 사람의 사주를 비교해 관계에서 자꾸 어긋나는 순간도 함께 살펴봐요.",
     premiumMapAriaLabel: "운명의 업 상담 구성",
     premiumMapHeading: "다섯 관점으로 읽는 운명의 업 리포트",
-    premiumMapDesc: "사주·자미두수·숙요·서양 점성술·베다의 관점과 현실 행동 전략을 15장 흐름으로 엮습니다.",
-    formHeading: "운명의 실을 읽기 위한 정보",
+    premiumMapDesc: "내 성향은 사주·자미두수·숙요·서양 점성술·베다의 관점에서 읽고, 두 사람의 궁합은 사주로 비교해요.",
+    formHeading: "나의 출생 정보",
     profileLoadAria: "프로필 카드에서 출생 정보 불러오기",
     profileLoadCta: "프로필 카드에서 불러오기",
     nameOrNicknameLabel: "이름 또는 닉네임",
@@ -491,12 +507,12 @@ const KARMA_DESTINY_COPY: Partial<Record<LoadingLocale, KarmaDestinyCopy>> = {
     longitudeLabel: "경도",
     timezoneLabel: "시간대",
     topicLabel: "상담 주제",
-    questionLabel: "현재 가장 궁금한 질문",
-    questionPlaceholderCustom: "지금 가장 풀고 싶은 운명의 매듭을 적어 주세요.",
-    questionPlaceholderDefault: "비워두면 선택한 주제를 중심으로 상담이 이어집니다.",
+    questionLabel: "이번 상담에서 묻고 싶은 한 가지",
+    questionPlaceholderCustom: "지금 가장 궁금한 일을 적어 주세요.",
+    questionPlaceholderDefault: "예를 들어, 힘든 일을 자꾸 미루게 될 때 무엇부터 바꿔야 할까요?",
     priceLabelPrefix: "상담 이용 가격 ",
     submitBusyLabel: "운명의 실을 따라가는 중...",
-    submitCta: "운명의 업 상담 받기",
+    submitCta: "붉은 실 상담 시작하기",
     resultCardHeading: "상담 카드",
     fullscreenCta: "전체화면",
     summaryKeywordLabel: "업의 핵심 키워드",
@@ -1819,6 +1835,11 @@ const PLACE_PRESETS = [
   { label: "파리, 프랑스", city: "Paris", country: "France", latitude: "48.8566", longitude: "2.3522", timezone: "Europe/Paris" },
 ];
 
+const emptyPartner = (): PartnerInput => ({
+  birthDate: "", calendarType: "solar", isLeapMonth: false, birthTime: "", birthTimeUnknown: false,
+  place: PLACE_PRESETS[0].city, longitude: PLACE_PRESETS[0].longitude, timezone: PLACE_PRESETS[0].timezone, consent: false,
+});
+
 const defaultForm = (): ConsultationForm => ({
   name: "",
   gender: "",
@@ -1836,6 +1857,9 @@ const defaultForm = (): ConsultationForm => ({
   focusArea: "overall",
   question: "",
   relationshipContext: emptyRelationshipContext(),
+  isLeapMonth: false,
+  consultationMode: "personal",
+  partner: emptyPartner(),
 });
 
 function applyProfileSeedToForm(form: ConsultationForm, profile: AiPrefillSeed): ConsultationForm {
@@ -1858,6 +1882,7 @@ function applyProfileSeedToForm(form: ConsultationForm, profile: AiPrefillSeed):
     birthTimeUnknown: profile.birthTimeUnknown ?? form.birthTimeUnknown,
     birthTime: profile.birthTimeUnknown === true ? "" : profile.birthTime ?? form.birthTime,
     calendarType: profile.calendarType || form.calendarType,
+    isLeapMonth: false,
     birthPlace: {
       ...form.birthPlace,
       ...birthplace,
@@ -1904,6 +1929,19 @@ function buildConsultationPayload(form: ConsultationForm) {
     timezone: birthPlace.timezone,
     focusArea: form.focusArea,
     question: form.question.trim(),
+    ...(form.calendarType === "lunar" && form.isLeapMonth ? { isLeapMonth: true } : {}),
+    ...(form.consultationMode === "pair" ? {
+      consultationMode: "pair",
+      partnerConsent: form.partner.consent,
+      partnerBirthInfo: {
+        birthDate: form.partner.birthDate,
+        calendarType: form.partner.calendarType,
+        ...(form.partner.calendarType === "lunar" && form.partner.isLeapMonth ? { isLeapMonth: true } : {}),
+        birthTime: form.partner.birthTimeUnknown ? "" : form.partner.birthTime,
+        birthTimeUnknown: form.partner.birthTimeUnknown,
+        birthPlace: { longitude: toNumberOrUndefined(form.partner.longitude), timezone: form.partner.timezone.trim() },
+      },
+    } : {}),
     ...(Object.values(form.relationshipContext).some(value => value.trim()) ? { relationshipContext: form.relationshipContext } : {}),
     locale: detectLocale(),
     birthInfo: {
@@ -1921,6 +1959,11 @@ function buildConsultationPayload(form: ConsultationForm) {
 function validateConsultationForm(form: ConsultationForm, copy: KarmaDestinyCopy) {
   if (!form.birthDate || !form.gender || !form.calendarType) return copy.requiredInputMessage;
   if (!form.birthTimeUnknown && !form.birthTime) return copy.birthTimeRequiredMessage;
+  if (form.consultationMode === "pair") {
+    const { birthDate, birthTime, birthTimeUnknown, consent, longitude, timezone } = form.partner;
+    if (!birthDate || !consent || !longitude.trim() || !timezone.trim() || !Number.isFinite(Number(longitude)) || Math.abs(Number(longitude)) > 180) return copy.requiredInputMessage;
+    if (!birthTimeUnknown && !birthTime) return copy.birthTimeRequiredMessage;
+  }
   if (form.focusArea === "custom" && form.question.trim().length < 2) return copy.customQuestionRequiredMessage;
   return "";
 }
@@ -2270,6 +2313,8 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
   useEffect(() => { setClientReady(true); }, []);
   const locale = getCurrentLoadingLocale();
   const [form, setForm] = useState<ConsultationForm>(() => paymentSurface === "toss" ? defaultForm() : buildInitialForm());
+  const modeCopy = karmaModeCopy(locale);
+  const paired = form.consultationMode === "pair";
   const [tossLeapMonth,setTossLeapMonth] = useState(false);
   const [status, setStatus] = useState<FlowStatus>("idle");
   const [notice, setNotice] = useState("");
@@ -2295,7 +2340,20 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
   // 서버에서 프로필 카드가 뒤늦게 도착해도, 사용자가 입력을 시작하기 전이라면 폼에 반영
   const [recoveryEpoch, setRecoveryEpoch] = useState(0);
   const [checkingHistory, setCheckingHistory] = useState(paymentSurface !== "toss");
-  const captureOwner = usePaidDeliveryScope(() => { setMessages([]); setSessionId(""); setIntegratedResult(null); setSummaryCards(null); setError(""); setNotice(""); startLockRef.current = false; if(paymentSurface === "toss"){setForm(defaultForm());setTossLeapMonth(false);idempotencyKeyRef.current=createIdempotencyKey();} setRecoveryEpoch(value => value + 1); });
+  // Keep the same-tab draft during initial sign-in. Once an account is known,
+  // a sign-out or switch must also clear the second person's information.
+  const hadOwner = useRef(Boolean(getAuthState().user));
+  const captureOwner = usePaidDeliveryScope(() => {
+    setMessages([]); setSessionId(""); setIntegratedResult(null); setSummaryCards(null);
+    setFollowUp(""); setSending(false); setError(""); setNotice(""); setStatus("idle");
+    startLockRef.current = false;
+    if (paymentSurface === "toss" || hadOwner.current) {
+      setForm(defaultForm()); setTossLeapMonth(false);
+      idempotencyKeyRef.current = createIdempotencyKey();
+    }
+    hadOwner.current = Boolean(getAuthState().user);
+    setRecoveryEpoch(value => value + 1);
+  });
   useEffect(() => {
     if (paymentSurface === "toss") return;
     const restore = async () => {
@@ -2372,7 +2430,24 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
     const target = event.target;
     const value = target instanceof HTMLInputElement && target.type === "checkbox" ? target.checked : target.value;
     if (paymentSurface === "toss" && field === "calendarType") setTossLeapMonth(false);
-    setForm((prev) => ({ ...prev, [field]: value } as ConsultationForm));
+    setForm((prev) => ({ ...prev, [field]: value, ...(field === "calendarType" ? { isLeapMonth: false } : {}) } as ConsultationForm));
+    resetAttempt();
+  };
+
+  const selectConsultationMode = (consultationMode: ConsultationForm["consultationMode"]) => {
+    if (form.consultationMode === consultationMode) return;
+    setForm(current => ({ ...current, consultationMode, partner: emptyPartner() }));
+    resetAttempt();
+  };
+
+  const updatePartner = (change: Partial<PartnerInput>) => {
+    setForm(current => {
+      const changed = (Object.keys(change) as (keyof PartnerInput)[])
+        .some(key => key !== "consent" && change[key] !== current.partner[key]);
+      const partner = { ...current.partner, ...change };
+      if (changed) partner.consent = false;
+      return { ...current, partner };
+    });
     resetAttempt();
   };
 
@@ -2409,11 +2484,15 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
     payload: ReturnType<typeof buildConsultationPayload>,
     idempotencyKey: string,
     access: Record<string, unknown>,
+    isCurrent: () => boolean,
   ) => {
-    const isCurrent = captureOwner();
+    // Keep the owner captured before ensure-access or resume. A new snapshot
+    // here could submit the previous account's details with a new cookie.
+    if (!isCurrent()) return false;
     setStatus("reading");
     // 다음 화면(생성 로딩)이 마운트되는 시점 — 게이트 오버레이 hold를 해제한다.
     releasePaidFeatureGate(idempotencyKey);
+    if (!isCurrent()) return false;
     const { payload: result } = await postJson<ConsultationResult>("/api/karma-destiny-ai/start", {
       ...payload,
       ...access,
@@ -2442,7 +2521,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
     if (result.reason === "PAYMENT_VERIFY_FAILED") throw new Error(copy.paymentVerifyFailedMessage);
     if (result.reason === "LLM_ERROR") throw new Error(copy.llmErrorMessage);
     throw new Error(result.message || copy.serverErrorMessage);
-  }, [copy, captureOwner]);
+  }, [copy]);
 
   /* 모바일 PortOne 은 상단 프레임을 리다이렉트해 runBillingCoinGate 의 await 가 페이지와 함께
      죽는다. 그러면 /start 가 영영 안 불려 결제한 사용자가 빈 폼으로 돌아온다. grant.payload 는
@@ -2451,17 +2530,20 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
     const idempotencyKey = typeof args.idempotencyKey === "string" ? args.idempotencyKey : "";
     const payload = unpackPaidResumeArg<ReturnType<typeof buildConsultationPayload>>(args.payload);
     if (!idempotencyKey || !payload) return false;
+    const isCurrent = captureOwner();
     startLockRef.current = true;
     setError("");
     setNotice("");
     try {
-      return await startConsultation(payload, idempotencyKey, { billingGate: asRecord(grant?.payload) }) === true;
+      const completed = await startConsultation(payload, idempotencyKey, { billingGate: asRecord(grant?.payload) }, isCurrent);
+      return isCurrent() && completed === true;
     } catch (caught) {
+      if (!isCurrent()) return false;
       setError(caught instanceof Error ? caught.message : copy.serverErrorMessage);
       setStatus("error");
       return false;
     } finally {
-      startLockRef.current = false;
+      if (isCurrent()) startLockRef.current = false;
     }
   });
 
@@ -2515,6 +2597,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
     if (paymentSurface === "toss") return handleTossSubmit(event);
     event.preventDefault();
     if (startLockRef.current || isBusy) return;
+    const isCurrent = captureOwner();
     const validationMessage = validateConsultationForm(form, copy);
     if (validationMessage) {
       setNotice("");
@@ -2547,6 +2630,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
 
     try {
       const { payload: access } = await postJson<EnsureAccessResult>("/api/karma-destiny-ai/ensure-access", payload, idempotencyKey);
+      if (!isCurrent()) return;
       if (access.ok) {
         completePaidFeatureGateCheck({
           featureKey: FEATURE_KEY,
@@ -2556,7 +2640,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
           paymentMode: "MEMBERSHIP_PASS",
           message: copy.gateCheckCompleteMessage,
         });
-        await startConsultation(payload, idempotencyKey, { accessToken: access.accessToken });
+        await startConsultation(payload, idempotencyKey, { accessToken: access.accessToken }, isCurrent);
         return;
       }
       const denied = access as Exclude<EnsureAccessResult, { ok: true }>;
@@ -2571,11 +2655,13 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
         setStatus("payment");
         const gatePayload = ("paymentPayload" in denied ? denied.paymentPayload : {}) as BillingGatePayload;
         const billingEvidence = await runCommonBillingGate(gatePayload, idempotencyKey, buildResume({ idempotencyKey, payload: packPaidResumeArg(payload) }));
-        await startConsultation(payload, idempotencyKey, billingEvidence);
+        if (!isCurrent()) return;
+        await startConsultation(payload, idempotencyKey, billingEvidence, isCurrent);
         return;
       }
       throw new Error("message" in denied ? denied.message || copy.serverErrorMessage : copy.serverErrorMessage);
     } catch (caught) {
+      if (!isCurrent()) return;
       const message = caught instanceof Error ? caught.message : copy.serverErrorMessage;
       const paymentCancelled = message === copy.paymentCancelledMessage;
       setError(
@@ -2603,7 +2689,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
         cancelled: paymentCancelled,
       });
     } finally {
-      startLockRef.current = false;
+      if (isCurrent()) startLockRef.current = false;
     }
   };
 
@@ -2633,7 +2719,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
       if (!isCurrent()) return;
       setError(caught instanceof Error ? caught.message : copy.llmErrorMessage);
     } finally {
-      setSending(false);
+      if (isCurrent()) setSending(false);
     }
   };
 
@@ -2653,9 +2739,9 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
         theme="karma"
         ariaLabel={paymentSurface === "toss" ? copy.premiumMapAriaLabel : undefined}
         points={paymentSurface === "toss" && locale !== "ko" ? copy.premiumValueCards.slice(0,3).map(title=>({title,description:""})) : [
-          { title: "반복되는 관계 패턴", description: "같은 장면에서 마음이 흔들리는 이유를 정리합니다." },
-          { title: "일과 돈의 막힘", description: "노력의 방향을 막는 습관과 선택의 결을 살핍니다." },
-          { title: "다시 선택할 방향", description: "놓아도 되는 감정의 매듭과 다음 행동을 찾습니다." },
+          { title: "반복되는 습관", description: "일과 돈, 관계에서 같은 선택을 하는 이유를 짚어요." },
+          { title: "두 사람의 궁합", description: "각자의 사주를 비교해 잘 맞는 점과 조율이 필요한 부분을 찾아요." },
+          { title: "다음에 해 볼 일", description: "내 질문에 맞는 행동을 찾고 결과에서 이어서 물어볼 수 있어요." },
         ]}
       />
 
@@ -2680,6 +2766,14 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
       <section className="kdai-workspace">
         <form data-moonlit-form="" ref={focusStoryStart} id="karma-destiny-consultation" className="kdai-form kdai-panel" onSubmit={event=>{if(price.confirm(event))void handleSubmit(event);}}>
           <MasterInputGuide service="karma" topicId="karma-destiny-ai"/>
+          <fieldset className={polish.choice} disabled={isBusy}>
+            <legend>{modeCopy.mode}</legend>
+            <div>
+              <button type="button" aria-pressed={!paired} onClick={() => selectConsultationMode("personal")}>{modeCopy.personal}</button>
+              <button type="button" aria-pressed={paired} onClick={() => selectConsultationMode("pair")}>{modeCopy.pair}</button>
+            </div>
+            <p aria-live="polite">{paired ? modeCopy.pairHint : modeCopy.selfHint}</p>
+          </fieldset>
           <div className="kdai-panel-title kdai-panel-title--split">
             <div>
               <CalendarDays size={18} />
@@ -2717,6 +2811,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
           </div>
 
           {paymentSurface === "toss" && form.calendarType === "lunar" && <label className="kdai-check"><input type="checkbox" checked={tossLeapMonth} onChange={event=>{setTossLeapMonth(event.target.checked);resetAttempt();}}/><span>{TOSS_LEAP_LABEL[locale]}</span></label>}
+          {paymentSurface !== "toss" && form.calendarType === "lunar" && <label className="kdai-check"><input type="checkbox" checked={form.isLeapMonth} onChange={updateField("isLeapMonth")} /><span>{TOSS_LEAP_LABEL[locale]}</span></label>}
 
           <div className="kdai-time-row">
             <label>
@@ -2764,6 +2859,51 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
             <input value={form.birthPlace.timezone} onChange={updatePlaceField("timezone")} placeholder="Asia/Seoul" />
           </label>
 
+          {paired && <fieldset className={polish.partner} disabled={isBusy}>
+            <legend>{modeCopy.partnerTitle}</legend>
+            <p>{modeCopy.partnerHint}</p>
+            <div className="kdai-grid">
+              <label>{copy.birthDateLabel}
+                <input {...birthDateTextInputProps(form.partner.birthDate, birthDate => updatePartner({ birthDate }))} autoComplete="off" required />
+              </label>
+              <label>{copy.calendarTypeLabel}
+                <select value={form.partner.calendarType} onChange={event => updatePartner({ calendarType: event.target.value as CalendarType, isLeapMonth: false })}>
+                  <option value="solar">{copy.calendarSolarOption}</option>
+                  <option value="lunar">{copy.calendarLunarOption}</option>
+                </select>
+              </label>
+            </div>
+            {form.partner.calendarType === "lunar" && <label className="kdai-check">
+              <input type="checkbox" checked={form.partner.isLeapMonth} onChange={event => updatePartner({ isLeapMonth: event.target.checked })} />
+              <span>{TOSS_LEAP_LABEL[locale]}</span>
+            </label>}
+            <div className="kdai-time-row">
+              <label>{copy.birthTimeLabel}
+                <BirthTimeInput value={form.partner.birthTime} onChange={event => updatePartner({ birthTime: event.target.value })} disabled={form.partner.birthTimeUnknown} required={!form.partner.birthTimeUnknown} />
+              </label>
+              <label className="kdai-check">
+                <input type="checkbox" checked={form.partner.birthTimeUnknown} onChange={event => updatePartner({ birthTimeUnknown: event.target.checked, birthTime: "" })} />
+                <span>{copy.birthTimeUnknownLabel}</span>
+              </label>
+            </div>
+            <label className="kdai-topic">{copy.birthPlaceHeading}
+              <select value={form.partner.place} onChange={event => {
+                const preset = PLACE_PRESETS.find(item => item.city === event.target.value);
+                updatePartner({ place: preset?.city ?? "", timezone: preset?.timezone ?? "", longitude: preset?.longitude ?? "" });
+              }}>
+                {PLACE_PRESETS.map(preset => <option key={preset.city} value={preset.city}>{copy.placePresetLabel[preset.city] || preset.label}</option>)}
+                <option value="">{copy.customInputOrSelectOption}</option>
+              </select>
+            </label>
+            {!form.partner.place && <div className="kdai-grid">
+              <label>{copy.longitudeLabel}<input value={form.partner.longitude} inputMode="decimal" placeholder="126.9780" onChange={event => updatePartner({ longitude: event.target.value })} required /></label>
+              <label>{copy.timezoneLabel}<input value={form.partner.timezone} placeholder="Asia/Seoul" maxLength={80} onChange={event => updatePartner({ timezone: event.target.value })} required /></label>
+            </div>}
+            <label className="kdai-check">
+              <input type="checkbox" required checked={form.partner.consent} onChange={event => updatePartner({ consent: event.target.checked })} />
+              <span>{modeCopy.permission}</span>
+            </label>
+          </fieldset>}
           <label className="kdai-topic">
             {copy.topicLabel}
             <select value={form.focusArea} onChange={updateField("focusArea")} required>
@@ -2776,7 +2916,7 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
             <textarea
               value={form.question}
               onChange={updateField("question")}
-              placeholder={form.focusArea === "custom" ? copy.questionPlaceholderCustom : copy.questionPlaceholderDefault}
+              placeholder={paired ? modeCopy.pairQuestion : form.focusArea === "custom" ? copy.questionPlaceholderCustom : copy.questionPlaceholderDefault}
               minLength={form.focusArea === "custom" ? 2 : undefined}
               maxLength={1600}
               required={form.focusArea === "custom"}
@@ -2800,8 +2940,9 @@ export default function KarmaDestinyAiPage({paymentSurface="web",ProfilePicker,T
           {checkingHistory ? <p role="status">지난 상담을 확인하고 있어요.</p> : <>
           <div className="flex items-center justify-end">
             {paymentSurface === "toss" ? TossPrice && <TossPrice featureKey="karma-destiny-ai-consultation" onPrice={price.onPrice}/> : locale === "ko" ? (
-              <PurchaseSummary compact featureKey={FEATURE_KEY} service="운명의 업" readers={["서한비", "네오"]}
-                before={[{ label: "상담 대상", value: birthSummary(form) }]} receives={["되풀이하는 선택과 다음에 바꿀 행동"]} />
+              <PurchaseSummary compact featureKey={FEATURE_KEY} service="붉은 실" readers={["서한비", "네오"]}
+                before={[{ label: "나", value: birthSummary(form) }, ...(paired ? [{ label: "상대", value: birthSummary(form.partner) }] : [])]}
+                receives={[paired ? "두 사람의 사주 궁합과 갈등을 풀 대화법" : "반복되는 습관과 다음에 바꿀 행동"]} />
             ) : <PriceBadge featureKey="karma-destiny-ai-consultation" prefix={copy.priceLabelPrefix} />}
           </div>
           <button className="kdai-primary" type="submit" disabled={isBusy || !price.canStart}>

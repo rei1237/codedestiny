@@ -58,6 +58,7 @@ import {
   validateLoveSecretConsultation,
 } from "../lib/love-secret-ai-prompt.js";
 import { LOVE_SECRET_COMPAT_PLAN_VERSION, LOVE_SECRET_COUNSEL_PLAN_VERSION, LOVE_SECRET_COUNSEL_SYSTEM_PROMPT, LOVE_SECRET_DUAL_PLAN_VERSION, finishLoveCounselGroup, loveCounselHelps, loveCounselPracticeRows, loveSecretCompatOn, loveSecretDualOn } from "../lib/love-secret-counsel.js";
+import { loveAdviceKey } from "../lib/love-secret-advice.js";
 import { signatureCounselOn } from "../lib/signature-counsel.js";
 import { buildLoveSecretGroundingFacts } from "../lib/love-secret-ai-facts.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
@@ -1001,7 +1002,7 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
   // 빈 그룹은 하드 한도(3바퀴 × 4회)까지 다시 대기로 돌아가고, 품질 수리는 그룹당 2회차까지다(S16).
   // 🔴 빈 문자열이면 더 쓸 그룹이 없다 — 미완료로 두면 세션이 partial 로 영구히 남으므로 종결 판정으로 넘긴다.
   const nextCheckpointKey = (rows, quality) => {
-    const repairKeys = mapLoveSecretIssuesToGroups({ ...quality, issues: contentIssues(quality) }, rows);
+    const repairKeys = mapLoveSecretIssuesToGroups({ ...quality, issues: contentIssues(quality) }, rows, planGroups);
     const pending = key => (attempts[key] || 0) < LOVE_SECRET_AI_GROUP_HARD_CAP;
     const repairable = key => (attempts[key] || 0) < LOVE_SECRET_AI_QUALITY_REPAIR_ATTEMPTS;
     const key = rows.find(row => !row.ok && pending(row.key))?.key || [...repairKeys.keys()].find(repairable);
@@ -1081,7 +1082,7 @@ async function generateFirstConsultation(env, input, sajuResult, logContext = {}
   let quality = validateLoveSecretConsultation(assembled, { sajuResult, groundingTerms });
 
   // Wave 2 — 책임 그룹만 다시 쓴다(전체 재생성 금지).
-  const targets = mapLoveSecretIssuesToGroups({ ...quality, issues: contentIssues(quality) }, results);
+  const targets = mapLoveSecretIssuesToGroups({ ...quality, issues: contentIssues(quality) }, results, planGroups);
   if (checkpointed) for (const key of targets.keys()) if (!selected.some(group => group.key === key)) targets.delete(key);
   if (!checkpointed && targets.size && budgetedTimeout(LOVE_SECRET_AI_REPAIR_TIMEOUT_MS) > 0) {
     logLoveSecretAi("Group Repair", { ...logContext, issues: quality.issues, targets: [...targets.keys()] }, "warn");
@@ -1424,7 +1425,7 @@ function publicSession(doc) {
   const raw = typeof doc?.toObject === "function" ? doc.toObject() : doc;
   const storedMeta = raw?.llmMeta || {};
   // groupPlanVersion 이 없는 예전 세션은 V1(6개 그룹) 계획이다.
-  const planGroups = loveSecretGroupsForPlan(storedMeta.delivery?.groupPlanVersion);
+  const planGroups = loveSecretGroupsForPlan(storedMeta.delivery?.groupPlanVersion, storedMeta.delivery?.adviceKey);
   const meta = storedMeta;
   const progress = {
     ok: true,
@@ -1711,7 +1712,7 @@ async function saveLoveSecretCheckpoint(userId, id, delivery) {
 export function isStuckDeliveryComplete(doc) {
   const delivery = doc?.llmMeta?.delivery;
   const assistant = (doc?.messages || []).find(message => message?.role === "assistant");
-  return isLoveSecretComplete(delivery?.groups, loveSecretGroupsForPlan(delivery?.groupPlanVersion))
+  return isLoveSecretComplete(delivery?.groups, loveSecretGroupsForPlan(delivery?.groupPlanVersion, delivery?.adviceKey))
     && Array.isArray(doc?.llmMeta?.sections) && doc.llmMeta.sections.length > 0
     && Boolean(clean(assistant?.content));
 }
@@ -1890,6 +1891,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
         attempts: existing?.llmMeta?.delivery?.attempts || {},
         // 그룹 계획 버전. 이어 쓰는 예전 세션(버전 없음)은 V1 6개 그룹으로 끝까지 간다.
         groupPlanVersion: existing ? (Number(existing?.llmMeta?.delivery?.groupPlanVersion) || 1) : compatPlan ? LOVE_SECRET_COMPAT_PLAN_VERSION : dualPlan ? LOVE_SECRET_DUAL_PLAN_VERSION : counselPlan ? LOVE_SECRET_COUNSEL_PLAN_VERSION : LOVE_SECRET_AI_GROUP_PLAN_VERSION,
+        ...(!existing && { adviceKey: loveAdviceKey(normalized.input) }),
         // 생성 도중 플래그가 바뀌어도 부마다 문체가 섞이지 않게 시작 시점 값을 고정한다.
         answerVoice: pinAnswerVoice(existing?.llmMeta?.delivery, env),
         // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.
@@ -1933,7 +1935,7 @@ async function handleStart(request, env, route = "/api/love-secret-ai/generate",
     const generated = await runWithAiLocale(storedAiLocale(seed), () => generateFirstConsultation(env, normalized.input, sajuResult, logContext, {
       deadlineAt: requestStartedAt + ggulNativeBudgetMs(LOVE_SECRET_AI_LLM_DEADLINE_MS),
       savedGroups: seed.llmMeta.delivery.groups,
-      groups: loveSecretGroupsForPlan(seed.llmMeta.delivery.groupPlanVersion),
+      groups: loveSecretGroupsForPlan(seed.llmMeta.delivery.groupPlanVersion, seed.llmMeta.delivery.adviceKey),
       attempts: seed.llmMeta.delivery.attempts,
       answerVoice: seed.llmMeta.delivery.answerVoice,
       traitFirst: seed.llmMeta.delivery.traitFirst ?? null,

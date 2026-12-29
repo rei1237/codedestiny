@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createRequire} from 'node:module';
 import path from 'node:path';
+import {calculateNatalSaju} from '../../lib/korean-calendar/index.js';
 const require=createRequire(import.meta.url), Module=require('node:module');
 const built=await build({stdin:{contents:`export * from './worker/yeongnyangi/fortune/daily-cross'; export {consultationClock,createConsultation,professionalEvidenceNames} from './worker/yeongnyangi/fortune/consultation'; export {questionFactSelectors,readingManifest} from './worker/yeongnyangi/fortune/reading-manifest'; export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter'; export {products} from './worker/yeongnyangi/payments/catalog';`,resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,logLevel:'silent',loader:{'.wasm':'binary'}});
 const loaded=new Module(path.resolve('daily-cross-tests.cjs'));loaded.paths=Module._nodeModulePaths(process.cwd());loaded._compile(built.outputFiles[0].text,loaded.id);
@@ -36,6 +37,32 @@ test('cross labels are selected only for the first system and never add major lu
 test('a failed daily calculation yields no facts instead of blocking the consultation',async()=>{
  const facts=await computeCrossDaily({},{personA:{birthDate:'1990-05-14',birthTime:'09:30',calendarType:'solar',gender:'female'}},'2026-09-25',['vedic']);
  assert.ok(Array.isArray(facts));
+});
+
+test('fusion daily evidence keeps the supplied birth clock and the consultation date on separate axes', async () => {
+  const civil = {birthDate:'2000-01-01', birthTime:'23:25', calendarType:'solar', gender:'male'};
+  const instant = new Date('2026-12-28T15:01:00Z');
+  const read = async (personA, timezone) => {
+    const {asOf} = consultationClock(timezone, instant);
+    const facts = await computeCrossDaily({}, {personA}, asOf, ['saju','ziwei']);
+    const daily = facts.find(f => f.id === 'saju.todaySaju');
+    assert.ok(daily, 'the daily calculation must produce a saju card');
+    assert.doesNotMatch(JSON.stringify(daily), /longitude|latitude|Asia\/Seoul|129\.0756/);
+    return daily.value;
+  };
+  const busan = {...civil, birthPlace:{longitude:129.0756, latitude:35.1796, timezone:'Asia/Seoul'}};
+  // Same civil time, but 22:53 in Seoul and 23:01 in Busan after correction.
+  assert.equal(calculateNatalSaju(civil).pillars.day, '戊午');
+  assert.equal(calculateNatalSaju(busan).pillars.day, '己未');
+  const seoul = await read(civil, 'Asia/Seoul');
+  const local = await read(busan, 'Asia/Seoul');
+  const abroad = await read(busan, 'America/New_York');
+  assert.match(seoul.detail, /무\(戊\)/);
+  assert.match(local.detail, /기\(己\)/);
+  assert.match(abroad.detail, /기\(己\)/);
+  assert.equal(seoul.anchor, local.anchor);
+  assert.match(local.anchor, /정축/);
+  assert.match(abroad.anchor, /병자/);
 });
 
 test('question chapter prompt carries cross facts as citable evidence',async()=>{

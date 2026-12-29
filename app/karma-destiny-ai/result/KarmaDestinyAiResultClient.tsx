@@ -833,7 +833,7 @@ async function requestJson<T>(url: string, init: RequestInit | undefined, copy: 
     const error = new Error(payload?.message || copy.loadFailed) as Error & { retryable?: boolean; status?:number; code?:string };
     error.status = response.status;
     error.code = payload?.code || payload?.reason || payload?.error?.code || (strict && response.ok ? "RESULT_UNAVAILABLE" : undefined);
-    error.retryable = response.status === 503 && typeof payload?.retryable === "boolean" ? payload.retryable : undefined;
+    error.retryable = typeof payload?.retryable === "boolean" ? payload.retryable : undefined;
     throw error;
   }
   return payload as T;
@@ -1007,27 +1007,45 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
   const sendTossFollowUp = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const question = followQuestion.trim(), originalId = result?.sessionId;
-    if (paymentSurface !== "toss" || result?.status !== "completed" || !originalId || question.length < 2 || followLockRef.current) return;
+    if (result?.status !== "completed" || !originalId || question.length < 2 || followLockRef.current) return;
+    if (paymentSurface !== "toss" && !result.saved) return;
     const owner = captureOwner(), revision = authorityRevisionRef.current, attempt = followLockRef.current = Symbol("karma-follow-up");
     const current = () => owner() && revision === authorityRevisionRef.current && followLockRef.current === attempt;
     setFollowSending(true); setFollowError("");
     try {
       let payload: KarmaResult | undefined;
       for (let count = 0; count < 4 && current(); count += 1) {
-        payload = await requestJson<KarmaResult>("/api/karma-destiny-ai/message", {method:"POST",body:JSON.stringify({sessionId:originalId,message:question})}, copy, true);
+        try {
+          payload = await requestJson<KarmaResult>("/api/karma-destiny-ai/message", {method:"POST",body:JSON.stringify({sessionId:originalId,message:question})}, copy, true);
+        } catch (error) {
+          const { status, retryable } = (error || {}) as { status?: number; retryable?: boolean };
+          const pending = status === 409 && retryable === true;
+          if (paymentSurface === "toss" || count === 3 || retryable === false ||
+            (!(error instanceof TypeError) && !pending && ![202, 429, 503].includes(status || 0))) throw error;
+          if (!current()) return;
+          await new Promise(resolve => window.setTimeout(resolve, 1200));
+          continue;
+        }
         if (payload.status === "completed" && Array.isArray(payload.messages)) break;
         if (payload.retryable === false) { if (current()) setFollowError(TOSS_FOLLOW_FAILURE[tossLocale][1]); return; }
         if (count < 3) await new Promise(resolve => window.setTimeout(resolve, 1200));
       }
       if (!current()) return;
       if (payload?.status !== "completed" || !Array.isArray(payload.messages)) { setFollowError(TOSS_FOLLOW_FAILURE[tossLocale][0]); return; }
+      if (paymentSurface !== "toss" && (!payload.saved || payload.sessionId !== originalId)) {
+        setFollowError(TOSS_FOLLOW_FAILURE[tossLocale][0]);
+        return;
+      }
       setResult(payload); setFollowQuestion("");
     } catch (caught) {
       if (!current()) return;
       const {status,code,retryable} = (caught || {}) as {status?:number;code?:string;retryable?:boolean};
-      if ([401,403,409,402].includes(status || 0)) {
-        authorityRevisionRef.current++; setResult(null); setTossDenied(true);
-        setError(status === 401 ? tossLogin : status === 403 ? tossDeniedMessage : ["ORDER_REFUNDED","PAYMENT_REVOKED"].includes(code || "") ? tossRefunded : tossUncertain);
+      if ([401,403,402].includes(status || 0) || (status === 409 && (paymentSurface === "toss" || retryable !== true))) {
+        authorityRevisionRef.current++; setResult(null);
+        if (paymentSurface === "toss") {
+          setTossDenied(true);
+          setError(status === 401 ? tossLogin : status === 403 ? tossDeniedMessage : ["ORDER_REFUNDED","PAYMENT_REVOKED"].includes(code || "") ? tossRefunded : tossUncertain);
+        } else setError(friendlyErrorMessage(caught, copy.loadFailed));
       } else setFollowError(TOSS_FOLLOW_FAILURE[tossLocale][status === 503 && retryable === false ? 1 : 0]);
     } finally {
       if (followLockRef.current === attempt) { followLockRef.current = null; if (owner()) setFollowSending(false); }
@@ -1250,6 +1268,11 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
 
   const isGenerating = ["generating", "partial", "delivery_pending"].includes(result?.status || "");
   const isCompleted = result?.status === "completed";
+  const canAsk = isCompleted && result?.sessionId && (paymentSurface === "toss" || result.saved === true);
+  const analysis = result?.integratedResult?.relationshipAnalysis;
+  const shortcuts = analysis?.version === 2 ? report?.categories.filter(chapter =>
+    chapter.id === "chapter-01" || chapter.id === "chapter-12" ||
+    chapter.id === (analysis.partnerChartAvailable ? "chapter-05" : "chapter-04")) : null;
   // 웹 결제 건의 보류된 실패만: 추가 결제·차감 없는 다시 시도와 환불 요청을 보인다. Toss 는 기존 흐름.
   const retryHold = paymentSurface === "toss" || result?.status !== "generation_failed" ? null : expertRetryHoldOf(result, sessionId);
   const shareChoices = isCompleted && paymentSurface !== "toss" ? karmaShareChoices(result) : [];
@@ -1344,6 +1367,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
               <p>{result?.userInput?.topic || copy.defaultTopic} · {formatDate(result?.generatedAt, getCurrentLoadingLocale())}</p>
               <div className="kdai-report-actions">
                 <button type="button" onClick={() => setTocOpen(true)}><Menu size={17} /> {copy.tocButton}</button>
+                {canAsk && <button type="button" onClick={() => document.getElementById("karma-follow-question")?.focus()}>{TOSS_FOLLOW_UP[tossLocale][0]}</button>}
                 <button type="button" onClick={() => void copyAll()}><Copy size={17} /> {copy.copyAllButton}</button>
                 {paymentSurface !== "toss" && <button type="button" onClick={handleDownload} disabled={downloading || !isCompleted}>
                   {downloading ? <Loader2 size={17} className="kdai-spin" /> : <Download size={17} />}
@@ -1354,6 +1378,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
 
             {/* ① 운명의 핵심 문장 */}
             <section id="kdo-core" data-kdai-spy="section" data-kdo-reveal className="kdo-core kdo-pane kdo-pane--aurora" data-kdai-pdf-page>
+              {analysis?.version === 2 && result?.userInput?.question && <p className="kdo-question">{result.userInput.question}</p>}
               <span className="kdo-kicker">{copy.coreKicker}</span>
               <p className="kdo-core__line">{report.heroSentence}</p>
               <div className="kdo-core__meta">
@@ -1361,6 +1386,12 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
                 <span><NorthStarIcon className="kdo-core__icon" /> {copy.chapterCountSuffix(chapters.length)}</span>
                 <span className="kdo-core__keywords">{keywords.map((keyword) => <em key={keyword}>{keyword}</em>)}</span>
               </div>
+              {shortcuts?.length && !exporting ? <div className="kdai-report-actions">
+                {shortcuts.map(chapter => <button key={chapter.id} type="button" onClick={() => {
+                  setOpenChapters(previous => new Set(previous).add(chapter.id));
+                  requestAnimationFrame(() => document.getElementById(chapter.id)?.querySelector("button")?.focus());
+                }}>{chapter.title}</button>)}
+              </div> : null}
             </section>
 
             {/* ② 영역별 에너지 강도 */}
@@ -1568,10 +1599,15 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
               </section>
             )}
 
-            {paymentSurface === "toss" && isCompleted && result?.sessionId && (
-              <section className="kdo-pane" style={{padding:20,marginTop:24}} aria-labelledby="karma-follow-up-title">
+            {canAsk && !exporting && (
+              <section className="kdo-pane kdo-follow" aria-labelledby="karma-follow-up-title">
                 <h2 id="karma-follow-up-title">{TOSS_FOLLOW_UP[tossLocale][0]}</h2>
-                {(result.messages || []).slice(2).map((message,index)=><p key={index} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><strong>{message.role === "user" ? copy.defaultUserName : TOSS_FOLLOW_UP[tossLocale][0]}:</strong> {message.content}</p>)}
+                <div aria-live="polite">
+                  {(result?.messages || []).slice(2).map((message,index) => <div key={index} className="kdo-question">
+                    {message.role === "user" ? <strong>{message.content}</strong> :
+                      <ConsultationReading kind="karma" value={message.content} index={index} className="kdo-prose" />}
+                  </div>)}
+                </div>
                 <form onSubmit={sendTossFollowUp} style={{display:"grid",gap:12}}>
                   <label htmlFor="karma-follow-question">{TOSS_FOLLOW_UP[tossLocale][1]}</label>
                   <textarea id="karma-follow-question" value={followQuestion} onChange={event=>setFollowQuestion(event.target.value)} maxLength={1200} disabled={followSending} style={{minHeight:88,width:"100%"}} />

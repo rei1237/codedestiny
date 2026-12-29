@@ -73,6 +73,10 @@ export default function ResultStyles() {
           background: rgba(255, 255, 255, 0.09);
         }
         .kdai-result-page button:disabled { opacity: 0.6; cursor: default; }
+        .kdo-question { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin: 0 0 18px; }
+        .kdo-follow { padding: clamp(18px, 4vw, 32px); margin-top: 24px; }
+        .kdo-follow h2 { font-size: 1.2rem; margin-bottom: 16px; }
+        .kdo-follow textarea { box-sizing: border-box; padding: 14px; background: #ffffff08; border: 1px solid var(--kdo-line); color: inherit; border-radius: 8px; font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }
         .kdai-result-page :focus-visible {
           outline: 2px solid var(--kdo-line-strong);
           outline-offset: 2px;

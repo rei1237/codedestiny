@@ -707,6 +707,34 @@ describe('trait packs', () => {
   expect([hash(m.NEO_INITIAL_SECTIONS,m.buildNeoInitialSectionPrompt,frozen),hash(m.neoCompatInitialSections('saju'),m.buildNeoInitialSectionPrompt,frozen),hash(m.NEO_REFINED_SECTIONS,m.buildNeoRefinedSectionPrompt,refined)])
    .toEqual(['f9b9ed4ae0147bca','dd2bd0d9b1ffb05f','0601b71335b43e5d']);
  });
+ it('pins question advice even without traits and preserves old checkpoints on resume', async () => {
+  await call('start', body, OFF);
+  const saved = docs[0].llmMeta;
+  expect(saved.neoPromptVersion).toBe('neo-v4');
+  expect(saved).not.toHaveProperty('traitPacks');
+  const firstParts = Object.keys(saved.sections);
+  expect(firstParts.length).toBeGreaterThan(0);
+  const firstPrompts = provider.mock.calls.map(([,prompt])=>prompt);
+  expect(firstPrompts.every(prompt=>prompt.includes('요청한 기간과 계산 근거'))).toBe(true);
+  // A paid pre-v4 order retains its completed parts and has no revision pin.
+  delete saved.neoPromptVersion;
+  provider.mockClear();
+  const initialProvider = provider.getMockImplementation();
+  const oldTitle = '7일 전투 계획';
+  const mission = definitions.find(section=>section.id==='sevenDayMission');
+  provider.mockImplementation((env,prompt,options)=>initialProvider(env,
+    prompt.replace('제목: '+oldTitle+'\n', '제목: '+mission.title+'\n'),options));
+  await finish(ON);
+  const resumed = provider.mock.calls.map(([,prompt])=>prompt);
+  const sentTitles = resumed.map(prompt=>prompt.match(/\[이번 챕터\]\n제목: ([^\n]+)/)?.[1]);
+  // 근거 인용 검증으로 한 장을 다시 시도할 수 있다. 완료한 장은 재호출하지 않는다.
+  expect([...new Set(sentTitles)].sort()).toEqual(definitions.filter(section=>!firstParts.includes(section.id))
+    .map(section=>section.id==='sevenDayMission' ? oldTitle : section.title).sort());
+  expect(resumed.join('\n')).toContain('제목: 7일 전투 계획');
+  expect(resumed.join('\n')).not.toContain('요청한 기간과 계산 근거');
+  expect(docs[0].llmMeta).not.toHaveProperty('neoPromptVersion');
+  expect(refund).not.toHaveBeenCalled();
+ });
  it('a pair session uses both people and names whose trait it is', async()=>{
   chart.mockImplementation(info=>clone(info?.gender==='male'?{...sajuChart,yearPillar:'戊辰',monthPillar:'丁巳',dayPillar:'乙亥',hourPillar:'辛巳',dayMaster:'乙'}:sajuChart));
   await call('start',{...body,topic:'연애 / 재회',partnerBirthInput:partner,partnerBirthInfo:partner},ON);

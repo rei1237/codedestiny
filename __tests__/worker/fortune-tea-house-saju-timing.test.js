@@ -25,7 +25,7 @@ const SECTION_TITLES = [
   "삐걱대는 결 — 소비가 새는 패턴",
   "지금 이 시기 — 금전 흐름이 움직이는 지점",
   "돈을 지키는 현실 기준",
-  "찻집의 처방 — 30일 금전 회복 플랜",
+  "찻집의 처방 — 지킬 돈과 써도 되는 돈",
   "월별 흐름 — 석 달 동안 돈의 물길",
   "관계 처방 — 돈 앞에서 지킬 관계의 선",
   "실행 체크리스트 — 지출 전에 확인할 것",
@@ -338,6 +338,8 @@ describe("운명 찻집 사주 — 신살 사실 블록(SAJU_SHINSAL_FACTS_V1)",
     expect(on.statuses.every(status => status === 202 || status === 200)).toBe(true);
     expect({ status: on.response.status, quality: on.checkpoint.qualityError }).toEqual({ status: 200, quality: undefined });
     expect(on.checkpoint.shinsalFacts).toBe("shinsal-facts-v1");
+    expect(on.checkpoint.request.teaPromptRevision).toBe(10);
+    expect(onRun.prompts.every(raw => JSON.parse(raw).adviceRule.includes("요청한 기간"))).toBe(true);
     expect(onRun.prompts).toHaveLength(offRun.prompts.length);
     expect(on.statuses).toEqual(off.statuses);
     expect(onRun.prompts.every(raw => headerCount(raw) === 1)).toBe(true);

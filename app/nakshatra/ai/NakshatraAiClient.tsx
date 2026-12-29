@@ -1,4 +1,5 @@
 "use client";
+import ServiceCover from "@/app/components/ServiceCover";
 import CraftedProductDisclosure from "@/app/components/CraftedProductDisclosure";
 import { detectLocale } from "@/lib/i18n/dictionary";
 import library from '../library.module.css';
@@ -431,11 +432,9 @@ export default function NakshatraAiClient() {
     return (
       <main className={`grid place-items-center ${bgClass}`}>
         <div className="w-full max-w-lg text-center motion-safe:animate-fade-in-up">
+          <div className="mb-5 overflow-hidden rounded-2xl"><ServiceCover id="nakshatra-ai" /></div>
           <NakshatraProfilePicker context={profilePicker} copy={copy} />
           <div className="mx-auto max-w-sm">
-          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(232,213,163,0.32),rgba(20,16,42,0.5)_70%)] shadow-moon-glow" aria-hidden="true">
-            <span className="text-2xl text-amber-100">✶</span>
-          </div>
           <p className="text-lg font-bold text-slate-50">{copy.aiNeedBirthTitle}</p>
           <p className="mt-3 text-sm leading-7 text-slate-300">
             {copy.aiNeedBirthText}
@@ -492,6 +491,7 @@ export default function NakshatraAiClient() {
         <WaitingView phase={phase} statusMsg={statusMsg} identity={identity} progress={progress} copy={copy} />
       ) : (
         <div className="mx-auto grid w-full max-w-lg gap-4">
+          <div className="overflow-hidden rounded-2xl"><ServiceCover id="nakshatra-ai" /></div>
           {detectLocale() === "ko" && <div style={{width:"100%",maxWidth:540,minWidth:0,margin:"0 auto",background:"#eee7dc",color:"#463a31",borderRadius:12}}><CraftedProductDisclosure featureKey="nakshatra-ai-consultation" summaryLabel="나크샤트라 AI 심화 상담 상세 안내" /></div>}
           <NakshatraProfilePicker context={profilePicker} copy={copy} disabled={working || profilePicker.selecting} />
           <IntroView

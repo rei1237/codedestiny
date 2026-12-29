@@ -2,27 +2,39 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
 import s from './Explore.module.css';
+import { findPopularService, serviceArtwork } from '@/js/core/popular-services.mjs';
 
 const SPARE = '/images/home/illustrated/yeoni-joy-160.webp';
 
-// 그림을 못 받으면 연이 그림으로, 그것도 안 되면 빈칸으로 둔다. 깨진 그림 표시는 보이지 않는다.
-// 카드 그림은 정사각, 질문형 상담(concept)만 3:4 포스터다.
-export function CardArt({ id, concept, pos, sizes, eager, first }) {
+// 새 표지를 공유하는 여섯 상담만 가로로 펼친다. 나머지는 둘러보기 전용 그림과 질문형 포스터를 유지한다.
+const SHARED_COVERS = new Set(['karma-destiny-ai', 'heukwol', 'naming-ai', 'saju-sibyl', 'tarot-mindscan', 'nakshatra-ai']);
+
+// 둘러보기에서 이름과 id가 바뀐 상담도 대표 키로 같은 표지를 찾는다.
+export function CardArt({ card, sizes, eager, first }) {
+  const { id, concept, pos, fk } = card;
   const [broken, setBroken] = useState(0);
   const image = useRef(null);
   useEffect(() => {
     const node = image.current;
     if (node?.complete && node.currentSrc && !node.naturalWidth) setBroken(1);
   }, []);
+  const serviceId = findPopularService(fk)?.id || id;
+  const artwork = !broken && !concept && SHARED_COVERS.has(serviceId) && serviceArtwork(serviceId);
   const base = (concept ? '/images/posters/' : '/images/explore/cards/') + id;
   const [small, large] = concept ? [360, 720] : [320, 640];
+  const src = artwork?.src || (broken ? SPARE : `${base}-${small}.webp`);
+  const srcSet = artwork?.srcSet || (broken ? undefined : `${base}-${small}.webp ${small}w, ${base}-${large}.webp ${large}w`);
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp
-    <img
-      ref={image} src={broken ? SPARE : `${base}-${small}.webp`} srcSet={broken ? undefined : `${base}-${small}.webp ${small}w, ${base}-${large}.webp ${large}w`}
-      sizes={broken ? undefined : sizes} width={small} height={concept ? 480 : small} alt="" loading={eager || first ? 'eager' : 'lazy'}
-      fetchPriority={first ? 'high' : undefined} decoding="async" hidden={broken > 1} style={pos ? { objectPosition:pos } : undefined} onError={() => setBroken(step => step + 1)}
-    />
+    <picture>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
+      <img
+        ref={image} src={src} srcSet={srcSet} sizes={broken ? undefined : sizes}
+        width={artwork ? 480 : small} height={artwork ? 320 : concept ? 480 : small} data-wide={artwork ? '' : undefined}
+        alt="" loading={eager || first ? 'eager' : 'lazy'} {...(first && { fetchPriority:'high' })} decoding="async"
+        hidden={broken > 1} style={pos && !artwork ? { objectPosition:pos } : undefined}
+        onError={() => setBroken(step => step + 1)}
+      />
+    </picture>
   );
 }
 
@@ -49,23 +61,16 @@ function Price({ card, copy, promo, until }) {
   );
 }
 
-function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, order }) {
-  const art = <CardArt id={card.id} concept={card.concept} pos={card.pos} sizes={sizes} eager={eager} first={first} />;
-  const dealt = order !== undefined;
+function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, recommended, action }) {
   const by = hosts(card, copy.by);
   return (
-    <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={dealt ? 'home.explore.pick.' + card.id : undefined} style={dealt ? { '--i':order } : undefined}>
-      {dealt ? (
-        <span className={s.flip}>
-          {art}
-          {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
-          <img className={s.back} src="/images/explore/card-back-256.webp" width="256" height="256" alt="" />
-        </span>
-      ) : art}
+    <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={recommended ? 'home.explore.pick.' + card.id : undefined}>
+      <CardArt card={card} sizes={sizes} eager={eager} first={first} />
       <span className={s.q}>{tidy(card.q)}</span>
       <span className={s.n}>{card.n}{by && <> · <span>{by}</span></>}</span>
       <Price card={card} copy={copy} promo={promo} until={until} />
       {why && <span className={s.why}>{why}</span>}
+      {action && <span className={s.primary}>{action}</span>}
     </a>
   );
 }

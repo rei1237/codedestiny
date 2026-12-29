@@ -45,7 +45,7 @@ import { countPaidReportBodyChars, dropRepeatedReportSentences, hasRepeatedRepor
 import { tokensRequiredForChars } from "../lib/llm-budget.js";
 import {clampSyncLlmTimeoutMs, PAID_LLM_PARTS_PER_REQUEST } from "../lib/sync-llm-timeout.js";
 import { runWithConcurrency } from "../lib/concurrency.js";
-import { normalizeRelationshipContext, buildRelationshipAnalysis, buildRelationshipPrompt, RELATIONSHIP_PRINCIPLES } from "../lib/karma-relationship-analysis.js";
+import { normalizeRelationshipContext, prepareKarmaPair, buildRelationshipAnalysis, buildRelationshipPrompt, RELATIONSHIP_PRINCIPLES } from "../lib/karma-relationship-analysis.js";
 
 // 결정적(생년월일+질문 기반) 생성 → 캐시 + in-flight dedup으로 재시도/새로고침 중복 과금 방지.
 // 초기 생성이 최대 3회(생성→교정→확장) 순차 호출이라 각 단계에 개별 키로 캐시를 건다.
@@ -463,8 +463,32 @@ function karmaPlanVersion(doc) {
   return Number(doc?.llmMeta?.chapterPlanVersion || 1) === KARMA_CHAPTER_PLAN_VERSION ? KARMA_CHAPTER_PLAN_VERSION : 1;
 }
 
-function karmaChaptersForPlan(version) {
-  return Number(version) === KARMA_CHAPTER_PLAN_VERSION ? PREMIUM_CHAPTERS_V2 : PREMIUM_CHAPTERS;
+// Keep chapter IDs/order and the paid length contract. Older saved reports keep
+// their original outline, including when resumed midway through generation.
+function karmaChaptersForPlan(version, analysis) {
+  const chapters = Number(version) === KARMA_CHAPTER_PLAN_VERSION ? PREMIUM_CHAPTERS_V2 : PREMIUM_CHAPTERS;
+  if (analysis?.version !== 2) return chapters;
+  return chapters.map(chapter => {
+    if (chapter.id === "chapter-01") return {
+      ...chapter, title: analysis.partnerChartAvailable ? "두 사람의 질문과 관계의 흐름" : "지금의 고민과 반복되는 선택",
+      required: ["상담 질문에 대한 직접적인 답", "그 답을 뒷받침하는 계산 근거와 생활 속 징후", "지금 바꿀 수 있는 선택 한 가지"],
+      relay: "보고된 상황과 계산에서 읽은 가능성을 구분하고, 질문에 필요한 근거만 골라 설명한다.",
+    };
+    if (chapter.id === "chapter-04") return { ...chapter, title: "습관이 되풀이되는 이유" };
+    if (chapter.id === "chapter-05" && analysis.partnerChartAvailable) return {
+      ...chapter, title: "두 사람의 궁합과 맞춰 갈 부분",
+      leadLens: "saju", supportLens: ["sukuyo", "ziwei", "western"],
+      required: ["두 사람의 사주를 비교한 근거", "서로 편안해지는 상황과 충돌하기 쉬운 상황", "각자의 반응이 만드는 반복과 조율할 대화"],
+      evidenceKeys: ["saju.dayMaster", "saju.fiveElements"],
+      notCovered: "상대의 속마음 단정, 궁합 점수, 결혼과 이별의 시기 예측",
+      relay: "사주 비교 자료로 두 사람의 차이를 읽는다. 다른 관점은 본인의 반응을 보충하는 데만 쓴다.",
+    };
+    if (chapter.id === "chapter-12") return {
+      ...chapter, title: "같은 상황에서 다르게 해 볼 일",
+      required: ["반복이 시작되는 신호와 멈출 행동", "그 자리에서 시도할 대체 행동과 실제로 쓸 말", "변화가 있었는지 확인할 기준", "다시 흔들릴 때 조정할 방법"],
+    };
+    return chapter;
+  });
 }
 
 function upperTargetChars(definition) {
@@ -702,11 +726,12 @@ function normalizeConsultationInput(body = {}) {
     locale: clean(body.locale || "ko", 10),
   };
 
-  return {
-    ok: true,
-    input: normalized,
-    inputHash: sha256(stableJson(normalized)),
-  };
+  const pair = prepareKarmaPair(body, normalized.birthInfo);
+  if (!pair.ok) return pair;
+  // A personal request retains its exact legacy idempotency hash. Bind a pair
+  // request to the second birth input, never to client-supplied chart results.
+  const input = pair.input ? { ...normalized, ...pair.input } : normalized;
+  return { ok: true, input, inputHash: sha256(stableJson(input)), ...(pair.pair ? { pair: pair.pair } : {}) };
 }
 
 function invalidInput(message, status = 422) {
@@ -802,6 +827,29 @@ function readBillingContext(body = {}) {
   const accessGrant = asObject(body.billingAccessGrant || body.accessGrant || billing.accessGrant);
   const pricing = asObject(body.pricing || billing.pricing);
   return { billing, consume, accessGrant, pricing };
+}
+
+// Replays use only the scalar evidence read by collectBillingTokens,
+// readBillingAccessSignal and findBillingGateEvidence. Do not persist arbitrary
+// request fields, nested client data or access tokens in the recovery record.
+function karmaResumeEvidence(body, idempotencyKey, accessType) {
+  const pick = (object, keys) => Object.fromEntries(keys
+    .filter(key => typeof object[key] === "string" || typeof object[key] === "number")
+    .map(key => [key, object[key]]));
+  const context = readBillingContext(body);
+  const evidence = {
+    ...pick(body, ["billingRequestId", "paymentId", "transactionId", "purchaseId", "requestId", "accessMethod", "paymentMode"]),
+    idempotencyKey, accessType,
+  };
+  const keys = ["featureKey", "executionId", "requestId", "purchaseId", "accessType", "accessMethod", "paymentMethod"];
+  const fields = {
+    billingGate: pick(context.billing, [...keys, "transactionId", "paymentId", "paymentMode"]),
+    billingConsume: pick(context.consume, [...keys, "transactionId", "receiptId", "pointHistoryId", "ledgerId", "monthlyCreditLedgerId", "transactionType", "paymentMode"]),
+    billingAccessGrant: pick(context.accessGrant, [...keys, "evidenceId", "paymentId"]),
+    pricing: pick(context.pricing, ["featureKey"]),
+  };
+  for (const [name, values] of Object.entries(fields)) if (Object.keys(values).length) evidence[name] = values;
+  return evidence;
 }
 
 function collectBillingTokens(body = {}, idempotencyKey = "") {
@@ -1110,7 +1158,7 @@ export async function buildAdminLabPrompt(body = {}, options = {}) {
     normalized.input.birthInfo,
     { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: options.requestUrl || "" },
   );
-  integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses);
+  integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses, normalized.pair);
 
   return {
     systemPrompt: buildSystemPrompt("initial"),
@@ -1301,7 +1349,7 @@ function buildFollowUpPrompt(consultation, question) {
     "[새 질문]",
     question,
     "",
-    ...followupSolutionPromptLines({ feature: "인생의 책 후속 상담" }),
+    ...followupSolutionPromptLines({ feature: "서한비와 네오의 붉은 실 후속 상담" }),
     "",
     `${PREMIUM_CHAPTERS.length}개 장을 반복하지 말고, 짧은 근거 공감 직후 새 질문에 직접 답하세요.`,
     "이전 상담 흐름을 이어받되 필요한 부분만 짚고, 업을 죄나 벌이 아닌 반복 패턴과 성장 과제로 풀어주세요.",
@@ -1583,6 +1631,13 @@ function formatEvidenceValue(value, maxLength = 240) {
  */
 function buildChapterEvidence(integratedResult, definition) {
   const lenses = asObject(integratedResult?.lenses);
+  if (definition?.id === "chapter-05" && integratedResult?.relationshipAnalysis?.partnerChartAvailable) {
+    return safeArray(integratedResult.relationshipAnalysis.pair?.facts).map(fact => ({
+      lens: "saju", lensLabel: "두 사람의 사주", path: fact.source,
+      value: fact.id === "pairClash" ? [fact.value, fact.plain].join(" · ") : fact.plain || fact.value,
+      confidence: "full", provisional: false,
+    }));
+  }
   return safeArray(definition?.evidenceKeys).map((path) => {
     const [lensId, ...rest] = clean(path).split(".");
     const tail = rest.join(".");
@@ -1901,7 +1956,7 @@ async function generateConsultationText(env, prompt, options = {}) {
 function buildGenerationProgress(doc = {}, overrides = {}) {
   const chapters = safeArray(overrides.chapters || doc.chapters);
   const completedChapters = chapters.length;
-  const plan = karmaChaptersForPlan(karmaPlanVersion(overrides.llmMeta ? overrides : doc));
+  const plan = karmaChaptersForPlan(karmaPlanVersion(overrides.llmMeta ? overrides : doc), doc.integratedResult?.relationshipAnalysis);
   const totalChapters = plan.length;
   const nextDefinition = plan[Math.min(completedChapters, totalChapters - 1)] || plan[totalChapters - 1];
   const basePercent = Math.min(96, Math.round((completedChapters / totalChapters) * 96));
@@ -2102,8 +2157,8 @@ function buildLensDigest(integratedResult, definition) {
 }
 
 /** 다른 장이 다루는 주제를 자동으로 나열해 중복 서술을 막는다. */
-function buildCoveredHint(definition) {
-  return (definition?.perspective ? PREMIUM_CHAPTERS_V2 : PREMIUM_CHAPTERS)
+function buildCoveredHint(definition, analysis) {
+  return karmaChaptersForPlan(definition?.perspective ? KARMA_CHAPTER_PLAN_VERSION : 1, analysis)
     .filter((other) => other.id !== definition.id)
     .map((other) => `${other.order}장 ${other.title}`)
     .join(" / ");
@@ -2317,7 +2372,7 @@ function buildChapterPrompt(consultation, definition, context = {}) {
     "",
     "[다른 장이 담당하므로 여기서 쓰지 않을 것]",
     definition.notCovered ? `특히: ${definition.notCovered}` : "",
-    `전체 목차: ${buildCoveredHint(definition)}`,
+    `전체 목차: ${buildCoveredHint(definition, consultation.integratedResult?.relationshipAnalysis)}`,
     siblingTitles.length ? `같은 묶음에서 함께 쓰이는 장: ${siblingTitles.join(" / ")}` : "",
     "",
     "[반복하지 않을 표현]",
@@ -2741,7 +2796,7 @@ async function handleEnsureAccess(request, env) {
 
   const auth = await getOptionalUserFromRequest(request, env, { surfaceDbInfraError: true });
   if (!auth) return loginRequired();
-  await registerPreparedGgulDelivery(env, { service: 'karma-destiny-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body });
+  await registerPreparedGgulDelivery(env, { service: 'karma-destiny-ai', userId: auth.userId, featureKey: FEATURE_KEY, requestId: idempotencyKey, inputHash: normalized.inputHash, body: normalized.input });
 
   const pricing = getPricing();
   logKarmaAi("LLM Access Check Start", safeLogPayload({ route, requestId: idempotencyKey, body, normalized, access: "checking", env }));
@@ -2925,9 +2980,10 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
   if (existing?.status === "generating" && !resumable) {
     logKarmaAi("Report Schema Changed", { requestId: idempotencyKey, sessionId: clean(existing.id), from: Number(existing?.schemaVersion || 1), to: REPORT_SCHEMA_VERSION }, "warn");
   }
-  const resumeBody = { ...body, idempotencyKey, accessType: access.accessType }; delete resumeBody.accessToken;
+  const resumeEvidence = karmaResumeEvidence(existing?.llmMeta?.resumeBody || body, idempotencyKey, access.accessType);
+  const resumeBody = { ...normalized.input, ...resumeEvidence };
   const seed = {
-    llmMeta: { ...existing?.llmMeta, resumeBody: existing?.llmMeta?.resumeBody || resumeBody, ...(!existing?.llmMeta && selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}),
+    llmMeta: { ...existing?.llmMeta, resumeBody, ...(!existing?.llmMeta && selectAnswerVoice(env) ? { answerVoice: selectAnswerVoice(env) } : {}),
       // Trait-First(TRAIT_FIRST_SAJU): 새 세션만 생성 시작 때 고정한다. 기존·진행 중 문서는 키가 없어 끝까지 OFF.
       ...(!existing?.llmMeta && selectTraitFirst(env) ? { traitFirst: selectTraitFirst(env) } : {}),
       // 신살 사실 블록(SAJU_SHINSAL_FACTS_V1, id 'karma'): 새 세션만 시작 때 고정한다. 블록 문자열은 저장하지 않고 장 프롬프트 때만 만든다.
@@ -3003,7 +3059,7 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
     const integratedResult = (resumable && existing?.integratedResult)
       || await buildKarmaDestinyIntegratedResult(env, normalized.input.birthInfo, { lensUsageWeights: LENS_USAGE_WEIGHTS, requestUrl: request.url, authorityEnabled: !existing && sajuAuthorityOn(env), mansionRule: existing ? null : selectNatalMansionRule(env, "karma"), omitUnknownZiwei: !existing, ...(traitSource ? { onTraitSource: traitSource.onTraitSource } : {}) });
     if (!resumable || !existing?.integratedResult) {
-      integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses);
+      integratedResult.relationshipAnalysis = buildRelationshipAnalysis(normalized.input.relationshipContext, integratedResult.lenses, normalized.pair);
     }
     // 다섯 렌즈가 모두 계산되지 않았을 때만 실패다. 구 검사는 사주·서양·베다 세 개만 봐서
     // 좌표 미상으로 자미·숙요만 살아남은 정상 케이스를 실패로 오판했다.
@@ -3018,8 +3074,15 @@ async function handleStart(request, env, recoveryAuth = null, options = {}) {
     const lensContribution = integratedResult?.lensContribution
       || computeLensContribution(asObject(integratedResult?.lenses), LENS_USAGE_WEIGHTS);
     const traitPack = traitSource ? karmaTraitPack(normalized.input.topic, traitSource.profiles()) : null;
+    // A pre-calculation retry needs birth details. Once the chart is stored,
+    // batches and retries use that chart plus the original hash and receipts.
+    // Discard the second person's raw inputs atomically with the chart write.
+    const storedMeta = {
+      ...seed.llmMeta, ...(normalized.pair ? { resumeBody: resumeEvidence } : {}),
+      ...(traitPack ? { answerVoice: TRAIT_PACK_VOICE, traitFirst: TRAIT_FIRST_META_V2, traitPack } : {}),
+    };
     const prepared = await saveKarmaDelivery({ id: sessionId, userId: clean(auth.userId), status: { $ne: "completed" } }, {
-      ...(traitPack ? { llmMeta: { ...seed.llmMeta, answerVoice: TRAIT_PACK_VOICE, traitFirst: TRAIT_FIRST_META_V2, traitPack } } : {}),
+      ...(traitPack || normalized.pair ? { llmMeta: storedMeta } : {}),
       status: "generating", integratedResult, summaryCards, schemaVersion: REPORT_SCHEMA_VERSION, lensContribution,
       lensAvailability: integratedResult?.lensAvailability || null, generationProgress: buildGenerationProgress({ ...seed, integratedResult, summaryCards }), generationError: null,
     }, sessionId);
@@ -3153,7 +3216,7 @@ async function handleGenerateBatch(request, env, recoveryAuth = null) {
     let chapters = safeArray(consultation.chapters);
     if (consultation.status !== "delivery_pending") {
       const planVersion = karmaPlanVersion(consultation);
-      const definitions = karmaChaptersForPlan(planVersion);
+      const definitions = karmaChaptersForPlan(planVersion, consultation.integratedResult?.relationshipAnalysis);
       const question = clean(consultation.userQuestion);
       const lengthAcceptedIds = new Set(definitions.map(def => def.id));
       const qualityOptions = { lengthAcceptedIds, acceptUsableDrafts: true, definitions };

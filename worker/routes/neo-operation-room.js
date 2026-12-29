@@ -74,6 +74,7 @@ import { scopeConnection } from "../lib/db-scope-connection.js";
 import { claimRequestBillingEvidence, evidenceClaimErrorBody, releaseRequestBillingEvidence } from "../lib/billing-evidence-claim.js";
 import {
   NEO_SHINSAL_PROMPT_BUDGET,
+  NEO_PROMPT_VERSION,
   buildPreviousAdviceLog,
   neoCompatInitialSections,
   NEO_INITIAL_SECTIONS,
@@ -754,15 +755,10 @@ function summarizeSaju(chart) {
 
 const ZIWEI_TRANSFORMATION_LABELS = { huaLu: "화록", huaQuan: "화권", huaKe: "화과", huaJi: "화기" };
 
-// 궁의 별 이름 배열에 brightness(강약) 표기를 붙인다. 표에 없는 별은 이름만(가짜 강약 생성 금지).
-function ziweiStarsWithBrightness(palace) {
+// 명궁의 주성은 보좌성·살성과 별도로 적는다. 주성이 빈 명궁에도 다른 별이 있을 수 있다.
+function ziweiMainStarsWithBrightness(palace) {
   const brightness = palace?.brightness && typeof palace.brightness === "object" ? palace.brightness : {};
-  const stars = [
-    ...safeArray(palace?.mainStars),
-    ...safeArray(palace?.assistantStars),
-    ...safeArray(palace?.maleficStars),
-  ];
-  return stars.map((name) => formatStarWithBrightness(name, brightness[name]));
+  return safeArray(palace?.mainStars).map((name) => formatStarWithBrightness(name, brightness[name]));
 }
 
 // evidenceSummary는 900자로 잘리므로(normalizeEvidence), 심볼만 붙인 한 줄 압축 표기를 쓴다.
@@ -795,7 +791,8 @@ function summarizeZiwei(chart) {
   const brightnessSummaryLine = palaces
     .map((palace) => {
       const stars = ziweiStarsWithBrightnessCompact(palace);
-      return stars ? `${palace.name}:${stars}` : "";
+      const seat = palace?.earthlyBranch ? `(${palace.earthlyBranch})` : "";
+      return palace?.name ? `${palace.name}${seat}:${stars || "무주성"}` : "";
     })
     .filter(Boolean)
     .join(" / ");
@@ -803,7 +800,7 @@ function summarizeZiwei(chart) {
     method: "ziwei",
     summary: clean(chart?.chartSummary || "자미두수 엔진이 산출한 명궁, 신궁, 사화, 주요 별 배치와 궁위 흐름을 근거로 삼는다.", 900),
     evidenceSummary: [
-      lifePalaceName ? `명궁: ${lifePalaceName}${lifePalaceDetail?.earthlyBranch ? `(${lifePalaceDetail.earthlyBranch}궁)` : ""}${lifePalaceDetail ? ` — 주성: ${ziweiStarsWithBrightness(lifePalaceDetail).join(", ") || "무주성"}` : ""}` : "",
+      lifePalaceName ? `명궁: ${lifePalaceName}${lifePalaceDetail?.earthlyBranch ? `(${lifePalaceDetail.earthlyBranch}궁)` : ""}${lifePalaceDetail ? ` — 주성: ${ziweiMainStarsWithBrightness(lifePalaceDetail).join(", ") || "무주성"}` : ""}` : "",
       bodyPalaceName ? `신궁: ${bodyPalaceName}` : "",
       transformationLine ? `생년 사화 — ${transformationLine}` : "",
       yearlyLuck?.year ? `올해(${yearlyLuck.year}년) 유년궁: ${yearlyLuck.palaceName || yearlyLuck.earthlyBranch || ""}${safeArray(yearlyLuck.mainStars).length ? ` (주성: ${safeArray(yearlyLuck.mainStars).join(", ")})` : ""}` : "",
@@ -1221,6 +1218,7 @@ async function generateNeoSectionOnce(env, section, prompt, cacheConfig, deadlin
 
 async function generateBriefing(env, normalized, methodSummary) {
   const ctx = {
+    neoPromptVersion: NEO_PROMPT_VERSION,
     selectedMethod: normalized.input.selectedMethod,
     topic: normalized.input.topic,
     intensity: normalized.input.intensity,
@@ -1247,9 +1245,8 @@ async function generateBriefing(env, normalized, methodSummary) {
       store: cacheStore,
       deterministic: true,
       ttlSeconds: 30 * 24 * 60 * 60,
-      // v3(2026-08-19): 자미두수 챕터 프롬프트에 성향 Context 지침을 추가했다. 버전은 4개 술수가
-      // 공유하지만, 캐시 무효화 부작용은 "추가 LLM 비용 없는 재생성"뿐이라 전체를 함께 올린다.
-      keyExtra: `neo-operation-room-v3-init-${section.id}`,
+      // v4: 질문별 행동과 선택 기준, 자미두수의 별별 위치·세기를 반영한 신규 브리핑.
+      keyExtra: `neo-operation-room-v4-init-${section.id}`,
       // 🔴 minChars 없이 저장하면 llm-cache 가 !truncated 만 보므로, 폴백이 30% 게이트를 겨우
       //    넘긴 짧은 응답이 TTL 30일 동안 고착된다.
       //    llm-cache 의 관례값은 "라우트의 미달 판정 문턱"인데, 네오에는 챕터 단위 분량 판정이
@@ -1317,6 +1314,7 @@ function normalizeRealityCheckInput(body = {}) {
 
 async function generateRefinedOrder(env, consultation, realityCheck) {
   const ctx = {
+    neoPromptVersion: consultation?.llmMeta?.neoPromptVersion,
     selectedMethod: clean(consultation?.selectedMethod || consultation?.initialBriefing?.selectedMethod, 30),
     topic: consultation?.topic || "",
     intensity: consultation?.intensity || "",
@@ -1324,7 +1322,7 @@ async function generateRefinedOrder(env, consultation, realityCheck) {
     methodSummary: consultation?.methodSummary || {},
     initialBriefing: consultation?.initialBriefing || {},
     realityCheck,
-    previousAdviceLog: buildPreviousAdviceLog(consultation?.initialBriefing),
+    previousAdviceLog: buildPreviousAdviceLog(consultation?.initialBriefing, consultation),
     answerVoice: selectAnswerVoice(env),
   };
   // 8챕터 ÷ 동시성 4 = 2웨이브, 웨이브마다 최대 2시도 × 45s → 최악 180s 로 엣지(100s)를 넘긴다.
@@ -1942,7 +1940,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
       await NeoOperationRoomConsultation.create({ id: sessionId, userId: auth.userId, idempotencyKey, inputHash: normalized.inputHash,
         ...(initialZiweiSummary ? { methodSummary: initialZiweiSummary } : {}),
         ...normalized.input, accessType: access.accessType, paymentId: access.paymentId || "", status: "generating",
-        llmMeta: { locale, resumeBody, sections: {}, attempts: {}, ...(lifePin ? {...lifePin,historyProfileId} : {}), answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}), ...(traitOn ? { traitFirst: TRAIT_FIRST_META_V2 } : {}), ...traitMeta,
+        llmMeta: { locale, resumeBody, neoPromptVersion: NEO_PROMPT_VERSION, sections: {}, attempts: {}, ...(lifePin ? {...lifePin,historyProfileId} : {}), answerVoice: selectAnswerVoice(env), ...(auth.tossNative?{tossNative:true}:{}), ...(traitOn ? { traitFirst: TRAIT_FIRST_META_V2 } : {}), ...traitMeta,
           // 신살 블록 핀(사주 세션만). 생성·재시도·현실 점검 수정은 shinsalFactsPinned 로 읽는다. 키 없는 옛 세션은 계속 꺼진다.
           ...(normalized.input.selectedMethod === 'saju' && selectShinsalFacts(env, 'neo') ? { shinsalFacts: selectShinsalFacts(env, 'neo') } : {}) } });
       existing = await NeoOperationRoomConsultation.findOne({ id: sessionId, userId: auth.userId }).lean();
@@ -2002,7 +2000,7 @@ async function handleStart(request, env, ctx = null, recoveryAuth = null) {
       });
       doc = await saveNeoDelivery(filter, { llmMeta: { ...doc.llmMeta, resumeBody, attempts } }, sessionId);
       await startRefundableExecution(env, auth, access, idempotencyKey, sessionId, pricing);
-      const context = { ...normalized.input, birthTimeUnknown: normalized.input.birthInfo?.birthTimeUnknown === true, methodSummary: doc.methodSummary, answerVoice: pinAnswerVoice(doc.llmMeta, env), ...(doc.llmMeta.traitPacks ? { traitPacks: doc.llmMeta.traitPacks } : {}),
+      const context = { ...normalized.input, neoPromptVersion: doc.llmMeta.neoPromptVersion, birthTimeUnknown: normalized.input.birthInfo?.birthTimeUnknown === true, methodSummary: doc.methodSummary, answerVoice: pinAnswerVoice(doc.llmMeta, env), ...(doc.llmMeta.traitPacks ? { traitPacks: doc.llmMeta.traitPacks } : {}),
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };
       let queue = Promise.resolve();
       const outcomes = await Promise.allSettled(selected.map(async section => {
@@ -2230,8 +2228,8 @@ async function handleRefine(request, env) {
         attempts[section.id] = Number(attempts[section.id] || 0) + 1;
       });
       doc = await saveNeoDelivery(filter, { refinementStatus: "generating", refinementError: null, llmMeta: { ...doc.llmMeta, refinement: { ...state, attempts } } }, sessionId);
-      const context = { selectedMethod: doc.selectedMethod, topic: doc.topic, intensity: doc.intensity, question: doc.question, methodSummary: doc.methodSummary,
-        initialBriefing: doc.llmMeta.sections?.repeatedChoice?.usedLifeHistory ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing),
+      const context = { neoPromptVersion: doc.llmMeta.neoPromptVersion, selectedMethod: doc.selectedMethod, topic: doc.topic, intensity: doc.intensity, question: doc.question, methodSummary: doc.methodSummary,
+        initialBriefing: doc.llmMeta.sections?.repeatedChoice?.usedLifeHistory ? {...doc.initialBriefing,repeatedPattern:undefined} : doc.initialBriefing, realityCheck: state.realityCheck, previousAdviceLog: buildPreviousAdviceLog(doc.initialBriefing, doc),
         previousRefinements: neoRefinementHistory(doc).map(entry=>entry.usedLifeHistory ? {...entry,order:{...entry.order,thisWeekFirstStep:undefined}} : entry), answerVoice: pinAnswerVoice(state, env), ...(doc.llmMeta.traitPacks ? { traitPacks: doc.llmMeta.traitPacks } : {}),
         // 수정 명령서도 상담 시작 때의 핀을 따른다(플래그를 끄면 다음 챕터부터 블록 없이).
         ...(shinsalFactsPinned(doc.llmMeta, env, 'neo') ? { shinsalFacts: true } : {}) };

@@ -1,4 +1,5 @@
 "use client";
+import ServiceCover from "@/app/components/ServiceCover";
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
@@ -2480,12 +2481,18 @@ export default function NamingAiClient({native}:{native?:NamingPlatform}={}) {
       <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-7">
         {/* 히어로 */}
         <header className={`${PANEL} relative overflow-hidden p-7 sm:p-10`}>
-          <span
-            className="pointer-events-none absolute -right-3 -top-9 select-none text-[8.5rem] font-black leading-none text-[color:var(--nm-t-c4b5fd-7)] [font-family:var(--font-display)] sm:text-[11rem]"
-            aria-hidden="true"
-          >
-            名
-          </span>
+          {native ? (
+            <span
+              className="pointer-events-none absolute -right-3 -top-9 select-none text-[8.5rem] font-black leading-none text-[color:var(--nm-t-c4b5fd-7)] [font-family:var(--font-display)] sm:text-[11rem]"
+              aria-hidden="true"
+            >
+              名
+            </span>
+          ) : (
+            <div className="mb-5 overflow-hidden rounded-2xl sm:float-right sm:mb-2 sm:ml-7 sm:w-2/5">
+              <ServiceCover id="naming-ai" />
+            </div>
+          )}
           <span className="inline-flex w-max items-center gap-2 rounded-full border border-[color:var(--nm-l-c4b5fd-30)] bg-[color:var(--nm-b-c4b5fd-10)] px-3.5 py-1.5 text-xs font-bold text-[color:var(--nm-t-dcd2fb)]">
             {copy.heroBadge}
           </span>

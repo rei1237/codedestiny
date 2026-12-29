@@ -30,7 +30,7 @@ function matches(doc, filter) {
   });
 }
 function load(ctx, file, names) {
-  Object.assign(ctx, require('../../worker/lib/ggul-native-delivery.js'), require('../../worker/lib/ggul-prepared-delivery.js'));
+  Object.assign(ctx, require('../../worker/lib/ggul-native-delivery.js'), require('../../worker/lib/ggul-prepared-delivery.js'), require('../../worker/lib/love-secret-advice.js'));
   const ast = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   for (const name of names) {
     const fn = ast.statements.find(row => ts.isFunctionDeclaration(row) && row.name?.text === name);
@@ -694,6 +694,21 @@ test('새 상담은 7개 그룹 계획(V2)으로, 버전 없는 예전 상담은
   delete legacy.doc.llmMeta.delivery.groupPlanVersion;
   await legacy.post({ resumeSessionId: legacy.doc.id });
   assert.equal(legacy.doc.llmMeta.delivery.groupPlanVersion, 1);
+});
+
+test('상담을 이어 쓸 때는 새 질문으로 주제와 목차를 바꾸거나 구 상담에 주제를 덧붙이지 않는다', async () => {
+  const f = fixture();
+  const keys = [];
+  f.ctx.loveSecretGroupsForPlan = (version, key) => { keys.push(key); return 'v2'; };
+  await f.post();
+  assert.equal(f.doc.llmMeta.delivery.adviceKey, 'overall');
+  f.ctx.loveAdviceKey = () => 'reunion';
+  await f.post({resumeSessionId: f.doc.id});
+  assert.equal(f.doc.llmMeta.delivery.adviceKey, 'overall');
+  delete f.doc.llmMeta.delivery.adviceKey;
+  await f.post({resumeSessionId: f.doc.id});
+  assert.equal(f.doc.llmMeta.delivery.adviceKey, undefined);
+  assert.deepEqual(keys, ['overall', 'overall', undefined]);
 });
 
 test('S5: 카드 단건으로 연 상담이 본문 없이 실패하면 공용 단건 자동 환불로 PG 취소한다', async () => {

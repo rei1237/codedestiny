@@ -41,6 +41,13 @@ test("시각 브리핑은 원문 발췌만 사용하며 없는 수치와 날짜�
   assert.equal(empty, "");
 });
 
+test("기존 조언 본문과 순서는 그대로 두고 없는 날짜를 붙이지 않는다", () => {
+  const html = renderToStaticMarkup(React.createElement(visuals.default, { locale: "ko", refined: null,
+    briefing: { sevenDayMission: [{ day: 1, mission: "다음 달 조건 확인" }, { day: 2, mission: "먼저 보류할 때" }] } }));
+  assert.match(html, /상황에 따른 선택.*1번.*다음 달 조건 확인.*2번.*먼저 보류할 때/);
+  assert.doesNotMatch(html, /일차|7일 작전/);
+});
+
 test("궁합 양방향 신호와 실제 대화가 표시되고 2차 결과는 수정된 실행안을 우선한다", () => {
   const html = renderToStaticMarkup(React.createElement(visuals.default, { locale: "ko",
     briefing: { mutualRead: { towardPartner: { signals: ["상대를 보는 신호"] }, towardMe: { description: "나를 보는 해석" } },

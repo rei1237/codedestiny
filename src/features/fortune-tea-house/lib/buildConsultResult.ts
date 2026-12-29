@@ -181,12 +181,12 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     actionQuestion: "지금 연락해도 되는가",
     messageGuide: "보낸다면 감정 호소가 아니라 부담 없는 확인이어야 해요. 예시는 '부담 주고 싶진 않아. 언젠가 차분히 이야기할 수 있으면 알려줘.' 정도가 안전합니다.",
     forbiddenActions: ["장문으로 지난 감정을 모두 설명하기", "답이 없다는 이유로 다시 확인하기", "SNS나 주변 사람을 통해 상대의 마음을 캐내기"],
-    planLabel: "7일 관계 정리/접근 플랜",
+    planLabel: "연락을 건넬 때와 멈출 때",
     planItems: [
-      { id: "day-1", title: "1일차", subtitle: "연락문을 보내지 말고 먼저 식히기", result: "하고 싶은 말을 메모장에만 적고 보내지 마세요. 오늘 떠오르는 문장은 상대에게 보여 줄 문장이 아니라, 손님 마음이 어디에서 제일 아픈지 확인하는 문장입니다.", caution: "밤에 쓴 문장은 다음 날 낮에 다시 읽기 전까지 보내지 마세요." },
-      { id: "day-2-3", title: "2~3일차", subtitle: "미련과 가능성 분리하기", result: "상대가 실제로 보인 말과 행동, 내가 상상한 장면을 두 줄로 나누세요. 가능성은 상상보다 확인된 신호 위에서만 봅니다.", caution: "좋았던 기억만 근거로 결론을 만들지 마세요." },
-      { id: "day-4-5", title: "4~5일차", subtitle: "짧은 확인 문장만 남기기", result: "연락한다면 안부와 대화 가능 여부만 묻고, 관계 결론은 요구하지 않는 편이 좋습니다. 상대에게 선택지를 남기는 문장이 되어야 합니다.", caution: "한 번 보낸 뒤에는 반응을 기다리는 시간까지 계획에 포함하세요." },
-      { id: "day-6-7", title: "6~7일차", subtitle: "반응 없는 경우 다시 밀지 않기", result: "답이 없다면 가능성이 사라졌다고 단정하지 말고, 지금 방식은 멈춰야 한다고 읽으세요. 내 리듬을 회복하는 쪽이 다음 문을 남깁니다.", caution: "침묵을 시험하거나 확인 강박으로 두 번째 메시지를 보내지 마세요." },
+      { id: "day-1", title: "연락하고 싶을 때", subtitle: "연락문을 보내지 말고 먼저 식히기", result: "하고 싶은 말을 메모장에만 적고 보내지 마세요. 오늘 떠오르는 문장은 상대에게 보여 줄 문장이 아니라, 손님 마음이 어디에서 제일 아픈지 확인하는 문장입니다.", caution: "밤에 쓴 문장은 다음 날 낮에 다시 읽기 전까지 보내지 마세요." },
+      { id: "day-2-3", title: "미련이 남을 때", subtitle: "미련과 가능성 분리하기", result: "상대가 실제로 보인 말과 행동, 내가 상상한 장면을 두 줄로 나누세요. 가능성은 상상보다 확인된 신호 위에서만 봅니다.", caution: "좋았던 기억만 근거로 결론을 만들지 마세요." },
+      { id: "day-4-5", title: "안부를 묻고 싶을 때", subtitle: "짧은 확인 문장만 남기기", result: "연락한다면 안부와 대화 가능 여부만 묻고, 관계 결론은 요구하지 않는 편이 좋습니다. 상대에게 선택지를 남기는 문장이 되어야 합니다.", caution: "한 번 보낸 뒤에는 반응을 기다리는 시간까지 계획에 포함하세요." },
+      { id: "day-6-7", title: "답이 없을 때", subtitle: "반응 없는 경우 다시 밀지 않기", result: "답이 없다면 가능성이 사라졌다고 단정하지 말고, 지금 방식은 멈춰야 한다고 읽으세요. 내 리듬을 회복하는 쪽이 다음 문을 남깁니다.", caution: "침묵을 시험하거나 확인 강박으로 두 번째 메시지를 보내지 마세요." },
     ],
     gauges: [
       { label: "기대", tone: "gold", min: 44, max: 76, basis: "재회 질문에서는 원하는 답을 보고 싶은 향이 먼저 올라오지만, 카드의 방향이 조건 확인을 요구합니다." },
@@ -195,7 +195,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "망설임", tone: "blue", min: 42, max: 76, basis: "다가가고 싶은 마음과 다시 다치고 싶지 않은 마음이 같은 자리에서 숨을 고릅니다." },
       { label: "회복", tone: "green", min: 34, max: 70, basis: "상대 반응보다 손님의 하루를 되찾을 기준이 생기면 회복의 빛이 올라옵니다." },
     ],
-    requiredTerms: ["재회 가능성", "지금 연락", "금지 행동", "7일"],
+    requiredTerms: ["재회 가능성", "지금 연락", "금지 행동"],
     closingMotif: "달빛 연꽃차의 가장자리에 남은 향",
   },
   "honey-peach": {
@@ -212,12 +212,12 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     actionQuestion: "연락과 대화의 좋은 리듬",
     messageGuide: "오늘 보내기 좋은 문장은 가볍고 닫히지 않아야 해요. 예시는 '오늘 이야기한 거 생각나서 웃었어. 다음에 또 편하게 얘기하자.' 정도입니다.",
     forbiddenActions: ["상대 반응을 호감의 확정 증거로 몰아가기", "너무 빠른 고백으로 상대의 도망갈 길을 없애기", "답장 속도만으로 마음을 판정하기"],
-    planLabel: "7일 썸 리듬 플랜",
+    planLabel: "호감에 맞춰 다가가는 법",
     planItems: [
-      { id: "day-1", title: "1일차", subtitle: "호감 신호를 과장하지 않기", result: "상대가 실제로 한 말, 먼저 보낸 연락, 만남에서 보인 태도를 세 줄로만 적어보세요. 설렘은 살리고 판정은 늦추는 날입니다.", caution: "상상한 장면을 근거로 마음을 확정하지 마세요." },
-      { id: "day-2-3", title: "2~3일차", subtitle: "가벼운 대화 명분 만들기", result: "상대가 부담 없이 답할 수 있는 주제를 하나만 고르세요. 질문은 짧고, 대화가 이어지지 않아도 어색하지 않은 문장이 좋습니다.", caution: "대답을 끌어내려고 질문을 여러 개 쌓지 마세요." },
-      { id: "day-4-5", title: "4~5일차", subtitle: "다음 만남의 작은 문 열기", result: "공통 관심사나 지난 대화에서 자연스럽게 이어지는 만남 명분을 하나 제안해 볼 수 있습니다. 핵심은 가볍게, 거절해도 어색하지 않게입니다.", caution: "상대가 망설이면 바로 해명을 길게 붙이지 마세요." },
-      { id: "day-6-7", title: "6~7일차", subtitle: "온도 차이 확인하기", result: "상대가 먼저 이어 오는지, 질문을 되돌려 주는지, 만남 제안에 여지를 두는지 보세요. 답보다 리듬이 더 정확한 신호가 됩니다.", caution: "일주일 안에 관계 이름을 정하려고 밀어붙이지 마세요." },
+      { id: "day-1", title: "호감이 헷갈릴 때", subtitle: "호감 신호를 과장하지 않기", result: "상대가 실제로 한 말, 먼저 보낸 연락, 만남에서 보인 태도를 세 줄로만 적어보세요. 설렘은 살리고 판정은 늦추는 날입니다.", caution: "상상한 장면을 근거로 마음을 확정하지 마세요." },
+      { id: "day-2-3", title: "말을 걸고 싶을 때", subtitle: "가벼운 대화 명분 만들기", result: "상대가 부담 없이 답할 수 있는 주제를 하나만 고르세요. 질문은 짧고, 대화가 이어지지 않아도 어색하지 않은 문장이 좋습니다.", caution: "대답을 끌어내려고 질문을 여러 개 쌓지 마세요." },
+      { id: "day-4-5", title: "만남을 제안할 때", subtitle: "다음 만남의 작은 문 열기", result: "공통 관심사나 지난 대화에서 자연스럽게 이어지는 만남 명분을 하나 제안해 볼 수 있습니다. 핵심은 가볍게, 거절해도 어색하지 않게입니다.", caution: "상대가 망설이면 바로 해명을 길게 붙이지 마세요." },
+      { id: "day-6-7", title: "서로 속도가 다를 때", subtitle: "온도 차이 확인하기", result: "상대가 먼저 이어 오는지, 질문을 되돌려 주는지, 만남 제안에 여지를 두는지 보세요. 답보다 리듬이 더 정확한 신호가 됩니다.", caution: "서로의 마음을 확인하기 전에 관계를 정하자고 재촉하지 마세요." },
     ],
     gauges: [
       { label: "설렘", tone: "pink", min: 52, max: 86, basis: "복숭아빛 질문에서는 작은 반응도 마음 안에서 크게 번질 수 있습니다." },
@@ -226,7 +226,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "기대", tone: "green", min: 44, max: 78, basis: "반복되는 작은 대화가 생기면 기대의 향이 조금 더 선명해집니다." },
       { label: "타이밍", tone: "purple", min: 36, max: 70, basis: "카드의 방향은 지금 당장 확정하기보다 다음 만남의 리듬을 보라고 합니다." },
     ],
-    requiredTerms: ["호감", "설렘", "인연", "7일"],
+    requiredTerms: ["호감", "설렘", "인연"],
     closingMotif: "꿀복숭아차의 달콤한 김",
   },
   "star-black-tea": {
@@ -240,15 +240,15 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     patternLens: "막막할수록 선택지를 크게 벌려 놓고도 실행은 늦어지는 패턴이 비칩니다. 별가루 홍차는 큰 결론보다 작은 검증을 먼저 세웁니다.",
     possibilityLens: "확장 가능성은 준비된 재료, 검증 가능한 고객/시장 신호, 손님이 반복해서 해낼 수 있는 실행 리듬이 맞을 때 열립니다.",
     closingRisk: "기세만 믿고 확장하거나, 계약·비용·시간표를 확인하지 않은 채 방향을 바꾸는 행동은 길 위의 별을 흐리게 만듭니다.",
-    actionQuestion: "이번 주 실행 우선순위",
+    actionQuestion: "지금 먼저 확인할 일",
     messageGuide: "오늘의 한 문장은 누군가에게 보내는 고백보다 스스로에게 남기는 기준에 가깝습니다. '이번 주에는 확장보다 검증을 먼저 한다.'",
     forbiddenActions: ["성공 예감만으로 비용을 먼저 키우기", "준비되지 않은 확장을 발표하기", "리스크 체크 없이 계약이나 약속을 확정하기"],
-    planLabel: "14일 실행 플랜",
+    planLabel: "더 시도할지 멈출지 가르는 기준",
     planItems: [
-      { id: "day-1-2", title: "1~2일차", subtitle: "막막함의 정체 나누기", result: "불안, 자금, 실력, 시장, 체력 중 어디가 가장 막히는지 하나만 고르세요. 막막함을 한 덩어리로 두면 어떤 카드도 길을 선명하게 비추기 어렵습니다.", caution: "모든 문제를 한 번에 해결하려 하지 마세요." },
-      { id: "day-3-5", title: "3~5일차", subtitle: "작은 실험 설계하기", result: "가장 돈과 시간이 적게 드는 검증 하나를 정하세요. 문의 한 번, 샘플 한 개, 포트폴리오 한 장처럼 결과가 보이는 실험이어야 합니다.", caution: "반응을 보기 전에 완성도를 과하게 끌어올리지 마세요." },
-      { id: "day-6-10", title: "6~10일차", subtitle: "리스크 체크리스트 쓰기", result: "계약, 비용, 일정, 체력, 협업자, 고객 반응을 표로 나누세요. 카드는 손님의 가능성만큼 놓치기 쉬운 구멍도 함께 비춥니다.", caution: "좋은 말만 해 주는 사람의 반응만 근거로 삼지 마세요." },
-      { id: "day-11-14", title: "11~14일차", subtitle: "확장 또는 보류 결정하기", result: "실험 결과가 숫자나 실제 반응으로 남았다면 다음 단계로 넓히고, 반응이 흐리다면 방향을 다듬으세요. 보류도 실패가 아니라 별을 더 선명하게 닦는 시간입니다.", caution: "자존심 때문에 이미 어긋난 방향을 계속 밀지 마세요." },
+      { id: "day-1-2", title: "무엇이 막막한지 모를 때", subtitle: "막막함의 정체 나누기", result: "불안, 자금, 실력, 시장, 체력 중 어디가 가장 막히는지 하나만 고르세요. 막막함을 한 덩어리로 두면 어떤 카드도 길을 선명하게 비추기 어렵습니다.", caution: "모든 문제를 한 번에 해결하려 하지 마세요." },
+      { id: "day-3-5", title: "가능성을 확인할 때", subtitle: "작은 실험 설계하기", result: "가장 돈과 시간이 적게 드는 검증 하나를 정하세요. 문의 한 번, 샘플 한 개, 포트폴리오 한 장처럼 결과가 보이는 실험이어야 합니다.", caution: "반응을 보기 전에 완성도를 과하게 끌어올리지 마세요." },
+      { id: "day-6-10", title: "제안을 검토할 때", subtitle: "리스크 체크리스트 쓰기", result: "계약, 비용, 일정, 체력, 협업자, 고객 반응을 표로 나누세요. 카드는 손님의 가능성만큼 놓치기 쉬운 구멍도 함께 비춥니다.", caution: "좋은 말만 해 주는 사람의 반응만 근거로 삼지 마세요." },
+      { id: "day-11-14", title: "더 투자할지 고민될 때", subtitle: "확장 또는 보류 결정하기", result: "실험 결과가 숫자나 실제 반응으로 남았다면 다음 단계로 넓히고, 반응이 흐리다면 방향을 다듬으세요. 보류도 실패가 아니라 별을 더 선명하게 닦는 시간입니다.", caution: "자존심 때문에 이미 어긋난 방향을 계속 밀지 마세요." },
     ],
     gauges: [
       { label: "방향감", tone: "gold", min: 40, max: 78, basis: "카드의 상징이 길 위에서 먼저 비추는 것은 성공 보장보다 방향의 윤곽입니다." },
@@ -257,7 +257,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "리스크", tone: "blue", min: 34, max: 72, basis: "준비되지 않은 확장과 확인된 기회의 차이를 볼 때 이 게이지가 올라갑니다." },
       { label: "가능성", tone: "pink", min: 42, max: 80, basis: "작은 검증이 실제 반응으로 이어질 여지를 카드가 함께 비춥니다." },
     ],
-    requiredTerms: ["진로", "사업", "리스크", "14일"],
+    requiredTerms: ["진로", "사업", "리스크"],
     closingMotif: "별가루 홍차 위의 작은 별",
   },
   "gold-cinnamon": {
@@ -274,12 +274,12 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     actionQuestion: "이번 달 돈 관리 기준",
     messageGuide: "오늘 붙잡을 문장은 '새 수입을 기다리기 전에 새는 돈부터 이름 붙인다.'입니다.",
     forbiddenActions: ["불안해서 충동 결제하기", "확정 수익처럼 들리는 말에 기대어 돈을 맡기기", "이번 달 고정 지출을 보지 않고 새 계획부터 세우기"],
-    planLabel: "30일 금전 회복 플랜",
+    planLabel: "지킬 돈과 써도 되는 돈",
     planItems: [
-      { id: "day-1-3", title: "1~3일차", subtitle: "돈이 새는 자리 표시하기", result: "최근 지출을 고정비, 위로비, 충동비, 필요투자로 나누세요. 카드는 돈 자체보다 돈을 흘려보내는 마음의 습관을 먼저 비춥니다.", caution: "자책으로 정리하지 말고 항목 이름만 붙이세요." },
-      { id: "day-4-10", title: "4~10일차", subtitle: "작은 누수 막기", result: "이번 주 줄일 수 있는 자동결제, 반복 구매, 감정성 소비를 하나만 고르세요. 작게 막은 구멍이 금전 안정감의 첫 온기가 됩니다.", caution: "한 번에 모든 소비를 끊겠다고 세게 조이지 마세요." },
-      { id: "day-11-20", title: "11~20일차", subtitle: "수입화 가능한 행동 찾기", result: "손님이 이미 할 수 있는 일 중 돈으로 바뀔 가능성이 있는 행동을 하나 실험하세요. 판매, 제안, 포트폴리오, 견적처럼 실제 반응을 남기는 일이 좋습니다.", caution: "반응이 오기 전부터 큰 비용을 들이지 마세요." },
-      { id: "day-21-30", title: "21~30일차", subtitle: "현실 기준 고정하기", result: "수입 예상, 고정 지출, 남길 돈, 쓸 돈을 한 장에 적으세요. 금전운은 막연한 기대가 아니라 반복 가능한 기준에서 살아납니다.", caution: "누군가의 수익담을 내 기준으로 착각하지 마세요." },
+      { id: "day-1-3", title: "지출이 늘었을 때", subtitle: "돈이 새는 자리 표시하기", result: "최근 지출을 고정비, 위로비, 충동비, 필요투자로 나누세요. 카드는 돈 자체보다 돈을 흘려보내는 마음의 습관을 먼저 비춥니다.", caution: "자책으로 정리하지 말고 항목 이름만 붙이세요." },
+      { id: "day-4-10", title: "고정비가 부담될 때", subtitle: "작은 누수 막기", result: "이번 주 줄일 수 있는 자동결제, 반복 구매, 감정성 소비를 하나만 고르세요. 작게 막은 구멍이 금전 안정감의 첫 온기가 됩니다.", caution: "한 번에 모든 소비를 끊겠다고 세게 조이지 마세요." },
+      { id: "day-11-20", title: "수입을 늘리고 싶을 때", subtitle: "수입화 가능한 행동 찾기", result: "손님이 이미 할 수 있는 일 중 돈으로 바뀔 가능성이 있는 행동을 하나 실험하세요. 판매, 제안, 포트폴리오, 견적처럼 실제 반응을 남기는 일이 좋습니다.", caution: "반응이 오기 전부터 큰 비용을 들이지 마세요." },
+      { id: "day-21-30", title: "예산을 짤 때", subtitle: "현실 기준 고정하기", result: "수입 예상, 고정 지출, 남길 돈, 쓸 돈을 한 장에 적으세요. 금전운은 막연한 기대가 아니라 반복 가능한 기준에서 살아납니다.", caution: "누군가의 수익담을 내 기준으로 착각하지 마세요." },
     ],
     gauges: [
       { label: "안정감", tone: "gold", min: 36, max: 76, basis: "금전 질문에서는 손에 남는 돈의 감각이 마음의 안정과 곧장 이어집니다." },
@@ -288,7 +288,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "기회감", tone: "pink", min: 34, max: 72, basis: "카드가 보여주는 기회는 특정 투자보다 손님이 실제로 움직일 수 있는 수익화 행동에 가깝습니다." },
       { label: "현실감", tone: "blue", min: 44, max: 84, basis: "지출, 계약, 일정처럼 확인 가능한 항목을 볼수록 이 향이 선명해집니다." },
     ],
-    requiredTerms: ["금전", "소비", "30일", "투자"],
+    requiredTerms: ["금전", "소비", "투자"],
     closingMotif: "황금 계피차의 따뜻한 금빛",
   },
   "white-lotus-healing": {
@@ -305,12 +305,12 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     actionQuestion: "오늘 바로 가능한 회복 행동",
     messageGuide: "나에게 해도 되는 말은 '나는 지금 망가진 게 아니라 너무 오래 버틴 중이야.'입니다.",
     forbiddenActions: ["스스로를 몰아붙이는 말 반복하기", "쉬어야 하는 신호를 게으름으로 부르기", "위험한 생각이 올라오는데 혼자만 견디기"],
-    planLabel: "7일 회복 루틴",
+    planLabel: "기운이 없을 때 나를 돌보는 법",
     planItems: [
-      { id: "day-1", title: "1일차", subtitle: "몸의 신호 먼저 확인하기", result: "잠, 식사, 물, 움직임 중 가장 무너진 하나만 확인하세요. 마음의 회복은 몸이 버티는 바닥에서 시작됩니다.", caution: "오늘의 상태를 성격 문제로 몰아가지 마세요." },
-      { id: "day-2-3", title: "2~3일차", subtitle: "자기 비난 문장 멈추기", result: "자주 반복하는 차가운 문장을 하나 적고, 그 옆에 덜 아픈 표현을 하나 붙이세요. 말이 바뀌면 마음의 향도 조금 누그러집니다.", caution: "억지로 밝은 말을 만들 필요는 없습니다." },
-      { id: "day-4-5", title: "4~5일차", subtitle: "작은 회복 행동 고정하기", result: "10분 산책, 따뜻한 물, 알림 끄기, 방 한 곳 정리처럼 몸이 바로 느끼는 행동을 고르세요. 회복은 큰 결심보다 반복 가능한 숨입니다.", caution: "한 번 못 했다고 루틴 전체를 버리지 마세요." },
-      { id: "day-6-7", title: "6~7일차", subtitle: "도움을 요청할 신호 정하기", result: "혼자 감당하기 어려운 생각, 수면 붕괴, 식사 어려움, 위험한 충동이 오면 연락할 사람과 도움 경로를 적어두세요.", caution: "위험 신호가 선명하면 운세처럼 넘기지 말고 바로 도움을 요청하세요." },
+      { id: "day-1", title: "몸이 무거울 때", subtitle: "몸의 신호 먼저 확인하기", result: "잠, 식사, 물, 움직임 중 가장 무너진 하나만 확인하세요. 마음의 회복은 몸이 버티는 바닥에서 시작됩니다.", caution: "오늘의 상태를 성격 문제로 몰아가지 마세요." },
+      { id: "day-2-3", title: "생각이 멈추지 않을 때", subtitle: "자기 비난 문장 멈추기", result: "자주 반복하는 차가운 문장을 하나 적고, 그 옆에 덜 아픈 표현을 하나 붙이세요. 말이 바뀌면 마음의 향도 조금 누그러집니다.", caution: "억지로 밝은 말을 만들 필요는 없습니다." },
+      { id: "day-4-5", title: "힘을 되찾고 싶을 때", subtitle: "작은 회복 행동 고정하기", result: "10분 산책, 따뜻한 물, 알림 끄기, 방 한 곳 정리처럼 몸이 바로 느끼는 행동을 고르세요. 회복은 큰 결심보다 반복 가능한 숨입니다.", caution: "한 번 못 했다고 루틴 전체를 버리지 마세요." },
+      { id: "day-6-7", title: "혼자 버겁게 느껴질 때", subtitle: "도움을 요청할 신호 정하기", result: "혼자 감당하기 어려운 생각, 수면 붕괴, 식사 어려움, 위험한 충동이 오면 연락할 사람과 도움 경로를 적어두세요.", caution: "위험 신호가 선명하면 운세처럼 넘기지 말고 바로 도움을 요청하세요." },
     ],
     gauges: [
       { label: "피로", tone: "purple", min: 50, max: 88, basis: "회복 질문에서는 마음이 이미 오래 버틴 흔적이 먼저 향으로 올라옵니다." },
@@ -319,7 +319,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "회복", tone: "green", min: 34, max: 76, basis: "작게 반복할 수 있는 돌봄이 생기면 회복의 결이 살아납니다." },
       { label: "자기돌봄", tone: "pink", min: 30, max: 72, basis: "손님이 자신에게 해도 되는 말을 허락할수록 부드러운 향이 남습니다." },
     ],
-    requiredTerms: ["회복", "자기돌봄", "7일"],
+    requiredTerms: ["회복", "자기돌봄"],
     closingMotif: "백련 치유차의 조용한 숨",
   },
   "black-moon-brown-rice": {
@@ -336,12 +336,12 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
     actionQuestion: "지금 대화해도 되는가",
     messageGuide: "위험 신호나 거절이 있었다면 보낼 문장을 만들지 않는 편이 맞아요. 대화가 가능하더라도 '지금은 서로 흥분한 것 같아. 시간을 두고 필요한 말만 정리하자.'처럼 압력을 낮춰야 합니다.",
     forbiddenActions: ["차단을 우회해서 연락하기", "마지막이라며 반복해서 붙잡기", "분노로 상대를 시험하거나 위협적인 말을 하기"],
-    planLabel: "72시간 안정 플랜",
+    planLabel: "안전한 거리와 대화의 조건",
     planItems: [
-      { id: "hour-0-12", title: "0~12시간", subtitle: "즉시 압력 낮추기", result: "연락, 확인, 추궁을 멈추고 몸의 긴장을 먼저 낮추세요. 위기에서는 첫 반응이 관계의 방향을 크게 바꿉니다.", caution: "화가 난 상태에서 보내는 문장은 대부분 손님을 더 불리하게 만듭니다." },
-      { id: "hour-12-24", title: "12~24시간", subtitle: "위험 신호 체크하기", result: "차단, 거절, 두려움, 통제, 위협, 반복 갈등이 있었는지 적으세요. 하나라도 선명하면 설득보다 경계가 먼저입니다.", caution: "상대의 거절을 사랑의 시험처럼 해석하지 마세요." },
-      { id: "hour-24-48", title: "24~48시간", subtitle: "지킬 것과 놓을 것 나누기", result: "관계에서 지켜야 할 내 안전, 존엄, 생활 리듬을 먼저 쓰고, 붙잡고 싶은 감정은 그 다음에 놓으세요.", caution: "상처를 줄이는 기준 없이 재대화를 시작하지 마세요." },
-      { id: "hour-48-72", title: "48~72시간", subtitle: "대화 여부 결정하기", result: "서로 경계를 지킬 수 있고 압박 없는 짧은 대화가 가능할 때만 문을 여세요. 그 조건이 없으면 정리가 더 안전한 선택입니다.", caution: "불안해서 문을 여는 것과 실제로 대화가 가능한 것은 다릅니다." },
+      { id: "hour-0-12", title: "감정이 격해질 때", subtitle: "즉시 압력 낮추기", result: "연락, 확인, 추궁을 멈추고 몸의 긴장을 먼저 낮추세요. 위기에서는 첫 반응이 관계의 방향을 크게 바꿉니다.", caution: "화가 난 상태에서 보내는 문장은 대부분 손님을 더 불리하게 만듭니다." },
+      { id: "hour-12-24", title: "두려움이 느껴질 때", subtitle: "위험 신호 체크하기", result: "차단, 거절, 두려움, 통제, 위협, 반복 갈등이 있었는지 적으세요. 하나라도 선명하면 설득보다 경계가 먼저입니다.", caution: "상대의 거절을 사랑의 시험처럼 해석하지 마세요." },
+      { id: "hour-24-48", title: "내 경계가 흔들릴 때", subtitle: "지킬 것과 놓을 것 나누기", result: "관계에서 지켜야 할 내 안전, 존엄, 생활 리듬을 먼저 쓰고, 붙잡고 싶은 감정은 그 다음에 놓으세요.", caution: "상처를 줄이는 기준 없이 재대화를 시작하지 마세요." },
+      { id: "hour-48-72", title: "다시 대화하고 싶을 때", subtitle: "대화 여부 결정하기", result: "서로 경계를 지킬 수 있고 압박 없는 짧은 대화가 가능할 때만 문을 여세요. 그 조건이 없으면 정리가 더 안전한 선택입니다.", caution: "불안해서 문을 여는 것과 실제로 대화가 가능한 것은 다릅니다." },
     ],
     gauges: [
       { label: "긴장", tone: "purple", min: 54, max: 90, basis: "위기 질문에서는 마음보다 몸의 경계 신호가 먼저 올라옵니다." },
@@ -350,7 +350,7 @@ const tarotTeaCategoryRules: Record<TarotTeaCategoryId, TarotTeaCategoryRule> = 
       { label: "정리 필요", tone: "gold", min: 38, max: 82, basis: "계속 붙잡는 마음과 실제 안전 조건을 나눌 때 올라오는 게이지입니다." },
       { label: "안전감", tone: "green", min: 22, max: 66, basis: "압박이 줄고 도움을 요청할 길이 보일수록 안전감이 천천히 회복됩니다." },
     ],
-    requiredTerms: ["위기", "경계", "72시간", "금지 행동"],
+    requiredTerms: ["위기", "경계", "금지 행동"],
     closingMotif: "흑월 현미차의 어두운 고소함",
   },
 };
@@ -459,15 +459,15 @@ function buildTarotChoiceSimulation(profile: TarotCounsel, rule: TarotTeaCategor
     ...item,
     result: `${item.result} ${[
       `${profile.nameKr} ${orientationLabel(profile.orientation)}의 첫 흐름은 ${profile.timingNuance}`,
-      "이 단계에서는 카드의 결론보다 실제로 확인 가능한 반응을 남기는 일이 더 중요합니다.",
+      "실제로 확인할 수 있는 반응을 기준으로 살펴보세요.",
       `${profile.nameKr}의 조언은 여기서 ${profile.advice}`,
-      "마지막 단계에서는 결과를 재촉하기보다 다음 기준을 손님 쪽에 남기는 편이 안전합니다.",
+      "어떤 변화가 생기면 다시 고민해 볼지도 정해 두세요.",
     ][rule.planItems.indexOf(item)]}`,
     caution: `${item.caution} ${[
-      "이 시점의 금지 행동은 마음이 급해져 첫 단계를 건너뛰는 일입니다.",
+      "마음이 급할수록 상황을 확인하기 전에 결론부터 내리기 쉬워요.",
       "비교와 상상으로 증거를 부풀리면 찻잔의 향이 쉽게 흐려집니다.",
       `카드가 특히 피하라고 하는 그림자는 ${profile.avoidAction}`,
-      "계획의 끝에서는 다시 원점으로 돌아가 같은 행동을 반복하지 않는 것이 중요합니다.",
+      "같은 선택을 반복하게 된다면 잠시 멈춰 이유를 살펴보세요.",
     ][rule.planItems.indexOf(item)]}`,
   }));
 }
@@ -480,7 +480,7 @@ function buildTarotActionPrescription(request: FortuneTeaHouseConsultRequest, pr
     return `지금 연락해도 되는가: 감정 호소나 답 요구가 들어간다면 며칠 더 기다리세요. 짧고 부담 없는 확인만 가능하다면 한 번은 열 수 있습니다. 예시: "부담 주고 싶진 않아. 언젠가 차분히 이야기할 수 있으면 알려줘." 반응이 없으면 다시 밀지 않는 것이 오늘의 핵심입니다. ${profile.nameKr} ${orientationLabel(profile.orientation)}은 가능성을 닫지 않되, 압력을 높이지 않는 방식을 고르라고 말합니다.`;
   }
   const firstPlan = rule.planItems[0];
-  return `${rule.actionQuestion}: ${tarotQuestionTypeLabel(questionType)} 질문을 한 문장으로 줄이고, 오늘 할 수 있는 기준으로 좁히세요. 실행 전에는 ${profile.avoidAction}을 피해야 흐름이 덜 거칠어집니다. 해도 되는 행동은 ${rule.planLabel}의 첫 단계인 '${firstPlan.title} - ${firstPlan.subtitle}'처럼 작고 확인 가능한 움직임입니다. 결과를 크게 예측하기보다, 카드가 보여준 상징을 오늘의 판단 기준 하나로 바꾸는 편이 안전합니다.`;
+  return `${rule.actionQuestion}: ${tarotQuestionTypeLabel(questionType)} 질문을 한 문장으로 줄이고, 오늘 할 수 있는 기준으로 좁히세요. 실행 전에는 ${profile.avoidAction}을 피해야 흐름이 덜 거칠어집니다. ‘${rule.planLabel}’에서 지금 상황에 가까운 조언을 골라보세요. ${firstPlan.title}는 ‘${firstPlan.subtitle}’부터 해 볼 수 있어요. 결과를 크게 예측하기보다, 카드가 보여준 상징을 오늘의 판단 기준 하나로 바꾸는 편이 안전합니다.`;
 }
 
 function buildTarotClosingLine(profile: TarotCounsel, rule: TarotTeaCategoryRule) {
