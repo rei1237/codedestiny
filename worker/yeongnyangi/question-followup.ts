@@ -20,6 +20,7 @@ import {deliveryRefundPending} from './terminal-refund-policy.js';
 import {connectDb,withMongoRetry} from '../lib/db.js';
 import {YeongnyangiRequest,ownerId,readRequest} from './repository.js';
 import {hasRequestAccess} from './access-methods.js';
+import {isChatOneQuestionKey} from '../../lib/fortune/chat-products.js';
 import {FortuneError, type Evidence} from './fortune/shared/contracts';
 import {QUESTION_POLICY_VERSION} from './fortune/ask/question-policy';
 import {selectChapterFacts} from './fortune/chapter-facts';
@@ -147,7 +148,8 @@ export async function questionConversation(env:any,userId:string,id:string,body:
   throw new FortuneError('QUESTION_FOLLOWUP_SUPPORT',409);
  }
  const input=escapeAskData(JSON.parse(context.input));
- const recoverable = durable && env.YEONGNYANGI_QUEUE && ['tuna','assorted','omakase'].includes(snapshot.product?.fishId);
+ // Yeoni's one-question follow-ups are paid per question, so a lost answer resumes and then hands the question back.
+ const recoverable = env.YEONGNYANGI_QUEUE && (durable && ['tuna','assorted','omakase'].includes(snapshot.product?.fishId) || isChatOneQuestionKey(row.featureKey));
  if(recoverable) next.pending!.recoverAt=next.pending!.until;
  row=await saveConversation(env,userId,id,current,next);
  if(recoverable) {

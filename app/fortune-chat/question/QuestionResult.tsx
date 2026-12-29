@@ -93,7 +93,12 @@ function FollowUps({ row, onRow }: { row: ChatConsultation; onRow: (row: ChatCon
   useEffect(() => {
     if (!early || busy) return undefined;
     let alive = true;
-    const timer = window.setTimeout(() => { consultationApi.read(row.id).then((next) => { if (alive) onRow(next); }).catch(() => undefined); }, 5000);
+    const timer = window.setTimeout(() => { consultationApi.read(row.id).then((next) => {
+      if (!alive) return;
+      const back = !next.conversation?.pending && next.conversation?.draft;
+      if (back) { setText(back.question); setError("답을 받지 못했어요. 횟수는 줄지 않았으니 다시 물어봐 주세요."); }
+      onRow(next);
+    }).catch(() => undefined); }, 5000);
     return () => { alive = false; window.clearTimeout(timer); };
   }, [early, busy, row, onRow]);
 
