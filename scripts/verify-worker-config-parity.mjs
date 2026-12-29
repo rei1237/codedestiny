@@ -83,8 +83,9 @@ const MUST_DIFFER_KEYS = new Set([
 ]);
 
 /** 스테이징에만 있어야 하는 키. 프로덕션에 나타나면 실패한다. */
-// 운영 판매를 사용자가 승인한 컨셉 상담(2026-12-28). 늘리려면 별도 승인이 필요하다.
-const APPROVED_CONCEPT_SALES = ['concept-feng-shui', 'concept-money-bowl', 'concept-nine-charm', 'concept-reunion-reading', 'concept-marriage-secret'];
+// 운영 판매를 사용자가 승인한 컨셉 상담(2026-12-28, 신규 4종 2026-12-30). 늘리려면 별도 승인이 필요하다.
+const APPROVED_CONCEPT_SALES = ['concept-feng-shui', 'concept-money-bowl', 'concept-nine-charm', 'concept-reunion-reading', 'concept-marriage-secret',
+  'concept-saju-tier', 'concept-crush-reading', 'concept-slump-reading', 'concept-noble-and-foe'];
 
 const STAGING_ONLY_KEYS = new Set([
   "vars.APP_ENV",
@@ -577,7 +578,7 @@ function withExtraVar(fixture, line) {
 
 function runSelfTest() {
   const cases = [
-    ...['0', APPROVED_CONCEPT_SALES.join(','), '', 'true', 'on', 'concept-feng-shui,concept-saju-tier'].map(value => ({
+    ...['0', APPROVED_CONCEPT_SALES.join(','), '', 'true', 'on', 'concept-feng-shui,concept-egypt-oracle'].map(value => ({
       name: '컨셉 상담 운영 판매 범위 ' + value,
       production: BASE_PRODUCTION.replace('CONCEPT_CONSULT_V1 = "concept-feng-shui"', 'CONCEPT_CONSULT_V1 = "' + value + '"'),
       staging: BASE_STAGING,
