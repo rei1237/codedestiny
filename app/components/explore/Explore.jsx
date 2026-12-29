@@ -45,6 +45,8 @@ const Icon = {
 function useWords(locale, copy) {
   const current = useLocale();
   const [other, setOther] = useState(null);
+  // 렌더마다 새 객체를 주면 카드 → 검색 → 렌더가 끝없이 돌아 화면이 멈춘다.
+  const own = useMemo(() => ({ lang:locale, copy, concept:null }), [locale, copy]);
   const wanted = locale === 'ko' && current !== 'ko' ? current : null;
   useEffect(() => {
     if (!wanted) return undefined;
@@ -54,7 +56,7 @@ function useWords(locale, copy) {
     });
     return () => { live = false; };
   }, [wanted]);
-  return wanted && other?.lang === wanted ? other : { lang:locale, copy, concept:null };
+  return wanted && other?.lang === wanted ? other : own;
 }
 
 function translate(card, words) {

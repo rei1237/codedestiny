@@ -52,9 +52,9 @@
     },
     {
       "id": "ep-15:8",
-      "source": "(4분. 이 섬에선 4분이면 빵 하나 반이야.)",
-      "sourceHash": "6a279c3af6ddb5fc817c4426a9ef3d436c88ead948b5f7a7b695fad18ebd7697",
-      "t": "(Four minutes. On this island, that's a roll and a half.)"
+      "source": "(4분이면 여기선 빵 하나 반이 채 안 되네. 아, 나 벌써 이 섬 사람처럼 계산해.)",
+      "sourceHash": "9404d051101faceff27571806a3db144b700ceef649e649860317fa0d451d744",
+      "t": "(Four minutes won’t quite buy a roll and a half here. Look at me, already doing the math like a local.)"
     },
     {
       "id": "ep-15:9",
@@ -94,8 +94,8 @@
     },
     {
       "id": "ep-15:15",
-      "source": "일꾼들의 얼굴은 하나같이 흐렸다. 누구는 아이였고 누구는 노인이었다. 흐린 얼굴들 가운데 커다란 판다 하나가 졸음을 참고 있었다.",
-      "sourceHash": "e56263cf76de2babd6f4e8d136a08b062eb8ea23062a1f0132b460cee44bb393",
+      "source": "아이도 노인도 예외 없이 얼굴이 흐려져 있었다. 그 틈에서 유난히 덩치 큰 판다 하나가 졸음과 싸우고 있었다.",
+      "sourceHash": "23d498cc2eb0822d7d7aef46b88d2dceb5b435ab7b9b47791e3ca8a91f3b0c68",
       "t": "Every worker's face was blurred. Some were children, others elderly. Among the indistinct faces, one large panda struggled to stay awake."
     },
     {
@@ -106,8 +106,8 @@
     },
     {
       "id": "ep-15:17",
-      "source": "계획 바꿀게. 홀리는 게 아니라 먹일 거야. 냄새 교란은 덤.",
-      "sourceHash": "6da5b9d633d831ef35cbc905b620dc06813d68ad325faa7a3aaa2abbacc2cb4b",
+      "source": "나 계획 좀 바꾼다. 일단 먹일래. 그러다 냄새로 경비까지 홀리면 좋고.",
+      "sourceHash": "9929a866c1add8b1274dc20c3f6909fa9f7c7ce4ca85c7374ddfa6e9c58c33b1",
       "t": "Change of plan. I'm feeding them, not luring them. The scent diversion is a bonus."
     },
     {
@@ -118,14 +118,14 @@
     },
     {
       "id": "ep-15:19",
-      "source": "기계 소리가 하나씩 멈췄다. 일꾼들이 고개를 들었다. 흐린 얼굴들 사이로 침 삼키는 소리가 번졌다.",
-      "sourceHash": "f434b58e0db16b5cae3e0bf7835b3aa9f18af68bdc5e7a01c810b6679067d59b",
+      "source": "지글거리는 소리가 점점 더 잘 들렸다. 기계가 하나씩 멎고 있었다. 고개를 든 일꾼들 사이에서 누군가 꿀꺽, 침을 삼켰다.",
+      "sourceHash": "3e4e9b24b4a130cfd46cda7d4f04200b7c63ddb021a5494bcd792bbf2b9be27a",
       "t": "One by one, the machines fell silent. The workers raised their heads. The sound of swallowing spread among the blurred faces."
     },
     {
       "id": "ep-15:20",
-      "source": "줄 서. 값은 안 받아. 대신 맛있으면 맛있다고 말해. 그게 값이야.",
-      "sourceHash": "a73b89f59cd7c811c652dceb762263b7ca64be89df680db2f776f01ae60bc3dc",
+      "source": "줄 서! 돈 안 받아. 대신 맛있으면 맛있다고 한마디씩만 해 줘. 그걸로 받을게.",
+      "sourceHash": "b32f81b65342e50a0c2de42e4250ffa6a8151b94ce179516d8610cf1555fdb0c",
       "t": "Line up. No charge. But if it's good, tell me it's good. That's your payment."
     },
     {
@@ -148,8 +148,8 @@
     },
     {
       "id": "ep-15:24",
-      "source": "꼬치 줄 맨 끝에 작은 아이 하나가 서 있었다. 귀가 접힌 아기 토끼였다. 아이는 꼬치를 받고도 먹지 않고 손목만 들여다보았다.",
-      "sourceHash": "5349da88056d742c36eae1452caa1de8020175e277aecb2bd7534cbe8436fd6a",
+      "source": "줄 맨 끝에 섰던 귀 접힌 아기 토끼는 꼬치를 받아 들고도 좀처럼 입에 대지 않았다. 손목에 뭐가 있나?",
+      "sourceHash": "b5f5e13a84694a258696f7b7b184d5b514fb374e8ffedd4d1d9d0730f41ced7f",
       "t": "A small child stood at the end of the skewer line, a baby rabbit with folded ears. Even after receiving a skewer, the child only stared at their wrist without eating."
     },
     {
@@ -172,20 +172,20 @@
     },
     {
       "id": "ep-15:28",
-      "source": "아이는 고개를 끄덕였다. 1분만 더 일하면 엄마한테 간다고, 꼬치 냄새 너머로 작게 말했다.",
-      "sourceHash": "0c65a4956487de701cf30fa974401c7982493f064c04f01da2385d95b433c466",
+      "source": "아이가 끄덕였다. “1분만 더 일하면 엄마한테 가요.” 꼬치를 사이에 두고 겨우 들릴 만큼 작은 목소리였다.",
+      "sourceHash": "4011103ce2da5d4f08847b42472d7aa375e273636e2ff34a984adb887e049f12",
       "t": "The child nodded. Just one more minute of work, and they could go to their mother, they said softly through the smell of skewers."
     },
     {
       "id": "ep-15:29",
-      "source": "(1분. 내가 번 12분이면…)",
-      "sourceHash": "9fff5b96e811eef967a57889942920c0f5365bf9726be627684e5d6dcc1a4925",
-      "t": "(One minute. With the twelve I earned...)"
+      "source": "(내 12분에서 딱 1분만 떼 주면 지금이라도…)",
+      "sourceHash": "f12259536ffe3fce0efde43b6c062d76e83a8261cc17f0e128969fbc0285fa14",
+      "t": "(If I gave up just one of the twelve minutes I earned, even now…)"
     },
     {
       "id": "ep-15:30",
-      "source": "숙녀분, 지금은 안 돼요. 일곱째 칸 문값이에요. 돌아오는 길에 다시 봐요.",
-      "sourceHash": "4fb85df72468b67ad8f35a21321f7c4b23b22293aeb853d5abc985ec053327a0",
+      "source": "숙녀분, 안 돼요. 그 12분이 일곱째 칸 문값인 거 잊으셨어요? 돌아오는 길에 다시 들러요.",
+      "sourceHash": "fb3a8c5be463d9ce5b679355ec09eeab0b8d7e85b8ea230a4077e4428a98de5a",
       "t": "Not now, my lady. That's the price of the seventh chamber's door. We'll see them again on the way back."
     },
     {
@@ -256,8 +256,8 @@
     },
     {
       "id": "ep-15:42",
-      "source": "셋째 층 문 앞에서 회랑이 덜컹 흔들렸다. 바닥 판이 뒤집히며 금속 팔들이 솟구쳤다. 경보도 없이 조용한 함정이었다.",
-      "sourceHash": "15ade6f5cdf92af5a20e90823b05b454ecdcf48d9e0fae437c75b9e99d0aab04",
+      "source": "셋째 층 문 앞에서 회랑이 덜컹했다. 경보 한 번 울리지 않고 바닥이 뒤집히며 금속 팔들이 불쑥 솟았다.",
+      "sourceHash": "6006d3683c72e7d67e5b574923dea8c1e504449e684b3f0343f1de4178b5cbf7",
       "t": "Before the third-level door, the corridor jolted. Floor panels flipped, and metal arms shot upward. A silent trap, without even an alarm."
     },
     {
@@ -376,8 +376,8 @@
     },
     {
       "id": "ep-15:62",
-      "source": "모래시계마다 아주 작은 소리가 났다. 아이 웃음소리, 밥 짓는 소리, 누군가 이름을 부르는 소리. 팔려 온 하루의 소리였다.",
-      "sourceHash": "079287b960240df1041524e74859b7a793508ea863573e8aac9e0cd44fb90c36",
+      "source": "모래시계마다 안에서 작은 소리가 났다. 여기선 아이가 웃고 저기선 밥이 끓었다. 그 옆에선 누군가를 이름으로 불렀다. 하루를 팔면 이런 소리까지 딸려 오는구나.",
+      "sourceHash": "02ca1dff3560453a0a6556657fe3dc8c9ab7f9c14d72725321d58c65c5a268a1",
       "t": "Each hourglass made a tiny sound. A child's laughter, rice cooking, someone calling a name. The sounds of days that had been sold."
     },
     {
@@ -412,14 +412,14 @@
     },
     {
       "id": "ep-15:68",
-      "source": "윤달은 반대편 벽으로 달려갔다. 맨 아래 서랍 하나에 이름 대신 빈 이름표가 붙어 있었다. 서랍은 비어 있었다.",
-      "sourceHash": "9c1607ed63cbe780ea019858b808182bf3e0ddda3a64eb956cd2d84cfaf89c22",
+      "source": "반대편 벽으로 달려간 윤달이 맨 아래 서랍을 열었다. 이름표가 비어 있었다. 서랍 안도 그랬다.",
+      "sourceHash": "7644dd614c43c6e0b42a878f6357fa08c3737725c320ccbd53f2e38fb2b8c148",
       "t": "Yundal ran to the opposite wall. One drawer at the very bottom had a blank label instead of a name. The drawer was empty."
     },
     {
       "id": "ep-15:69",
-      "source": "없네요. 묘시가 있어야 할 자리가.",
-      "sourceHash": "bfc562bcc5881ed3d7c62aa9c1a3d0842ef934ea0de11efc73aa4b97b6122747",
+      "source": "여기 있어야 하는데. 제 묘시가… 없네요.",
+      "sourceHash": "6a3ac80ea54aed7f4ff7e9a16cb58112711d80acc063393198220721501dffae",
       "t": "It's gone. The place where my birth hour should be."
     },
     {
@@ -460,8 +460,8 @@
     },
     {
       "id": "ep-15:76",
-      "source": "오는 손님을 막는 금고지기는 없어요. 나가는 손님을 막지요.",
-      "sourceHash": "b8ac7d67204b205478941f4039bf078657ac0bbbaa253f4927b3973ab2be2c9b",
+      "source": "금고지기가 들어오시는 손님을 왜 막겠어요. 나가실 때라면 모를까.",
+      "sourceHash": "8d66e1242d776392b3d6a352c878c2b2e8984b3f763d55ecad05750e825e538e",
       "t": "No vault keeper stops arriving guests. Only those leaving."
     },
     {
@@ -502,8 +502,8 @@
     },
     {
       "id": "ep-15:83",
-      "source": "호랑이의 꼬리가 멈췄다. 장부를 넘기던 앞발이 아주 잠깐 허공에 걸렸다.",
-      "sourceHash": "c7997c9744f7b3ceb4bdb9c04deddd87f49102485edf9c5bffee59a4ace97b54",
+      "source": "호랑이 꼬리가 딱 멎었다. 다음 장을 넘기려던 앞발도 잠깐 허공에 머물렀다.",
+      "sourceHash": "8efb3e31901b3e04e5853edf75985733adbb4ca27d8b73968b86822be26ea98c",
       "t": "The tiger's tail stopped. Its page-turning paw hung in the air for the briefest moment."
     },
     {
@@ -544,8 +544,8 @@
     },
     {
       "id": "ep-15:90",
-      "source": "숙녀분, 그 알이에요. 辰. 숙녀분 시지의 글자. 진토는 창고예요. 이 금고 전체가 그 알 위에 지어진 거예요.",
-      "sourceHash": "3171dc2a795d79fe9ddd053b79162939f2ab4985bdf8ddcba60b5afc2e51563d",
+      "source": "숙녀분, 저 알이 辰이에요! 숙녀분 시지, 태어난 시에 들어갈 글자요. 진토는 창고거든요. 저 알 위에 이만한 금고를 통째로 지어 놓은 거예요.",
+      "sourceHash": "e9726d09ca09d3f6593ead74bf202af0138c0dad441cc6eca38581c0fdf8bc87",
       "t": "My lady, that egg. 辰, Chen. The character for your Hour Branch. Chen Earth is a storehouse. This entire vault was built on that egg."
     },
     {
@@ -568,8 +568,8 @@
     },
     {
       "id": "ep-15:94",
-      "source": "시간이 비어 있는 명식은 창고가 열려 있는 집이에요. 누구든 들어와서 쌓아 둘 수 있지요.",
-      "sourceHash": "556237ecc083d05ee52ddd011678c24cbef1512c4c32b31e931a40d24d7a4dda",
+      "source": "명식에서 시간이 비었다는 게 그래요. 창고 문을 활짝 열어 둔 집 같아서, 지나가던 누구라도 제 물건을 가져다 쌓을 수 있거든요.",
+      "sourceHash": "0641551ada14c56cf8ff005d6211e9b08613ba9d78cc14d02a2ba2bcb58cdf10",
       "t": "A chart with an empty hour is a house with its storeroom open. Anyone can enter and pile things inside."
     },
     {

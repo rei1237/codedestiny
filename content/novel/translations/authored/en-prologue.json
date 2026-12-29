@@ -10,15 +10,15 @@
   "beats": [
     {
       "id": "prologue:1",
-      "source": "눈을 뜨자마자 연이는 검색창에 한 줄을 쳤다. 알람도 고소할 수 있나요.",
-      "sourceHash": "8054813dc8d6f4e8deb0801e2416b07aa4c88d2eb4c426b26c2e599125060037",
-      "t": "The moment Yeoni woke up, she typed a question into her phone. Can I sue my alarms?"
+      "source": "눈을 떴을 때 연이는 이불 속에서 한참을 꼼짝도 안 했다. 커튼에 저만큼 해가 들려면 적어도 아홉 시였다. 아홉 시 수업인데.",
+      "sourceHash": "e2de0a461f9cb335b828931e84f8eba06ed60a1d3d226a8261248e78f19905af",
+      "t": "When Yeoni opened her eyes, she lay perfectly still under the covers. If the sun was that far up the curtains, it had to be at least nine. Her class started at nine."
     },
     {
       "id": "prologue:2",
-      "source": "일곱 시 십 분, 십오 분, 이십 분. 셋 다 켜져 있었다. 어젯밤의 연이는 오늘 아침의 연이를 잘 알아서, 이름까지 갈수록 다급해졌다.",
-      "sourceHash": "a7f484257b5c8e954386c9e39706529f50f170ac3cb5a2b2f9db9624251089a4",
-      "t": "Seven ten, seven fifteen, seven twenty. All switched on. Last night’s Yeoni knew this morning’s Yeoni well enough to give them increasingly desperate names."
+      "source": "일곱 시 십 분부터 오 분 간격으로 맞춘 알람이 세 개나 있었다. 어제 자기 전에 이름까지 일일이 붙여 놨다.",
+      "sourceHash": "cf0bb2cddd89d1553b3221f79b6adfef780280dd3828d3687478a179cdf67d52",
+      "t": "She’d set three alarms, five minutes apart, starting at seven ten. Just look at what she’d named them."
     },
     {
       "id": "prologue:3",
@@ -28,69 +28,69 @@
     },
     {
       "id": "prologue:4",
-      "source": "하나도 울리지 않았다. 눈을 떴을 때 커튼 틈으로 들어온 빛은 이미 노랬다. 딱 '늦었다'의 색이었다.",
-      "sourceHash": "9a59ead25d07f58197cb92a9929e3b6b921fe52a52affcf8c70ad71015ef6b37",
-      "t": "Not one had rung. By the time Yeoni opened her eyes, the light through the curtains was already yellow. Exactly the color of being late."
+      "source": "마지막 건 쓰면서도 좀 심한가 싶었는데. 연이는 이불을 걷어차고 일어났다.",
+      "sourceHash": "28a1aa3215ac04f130afa0cceb05bac79666102346c9629c6662b3b29b8798e8",
+      "t": "Yeoni glared at the last one. Last night, she’d wondered if she was being a little harsh."
     },
     {
       "id": "prologue:5",
-      "source": "휴대폰은 1퍼센트였다. 충전기는 콘센트에 얌전히 꽂혀 있었고, 빠진 건 휴대폰 쪽이었다. 잠금 화면에 처음 보는 알림이 한 줄 떠 있었다. [ 운세 손상 감지 · 알림을 끄시겠습니까? ] 연이는 광고인 줄 알고 옆으로 밀어 버렸다.",
-      "sourceHash": "4e6e0df0f45acf69341066fb4a35a73cf9a403671eb1cd3c552f465db6322aef",
-      "t": "Her phone was at one percent. The charger sat neatly in the outlet; the loose end was the one for her phone. An unfamiliar notification glowed on the lock screen. [ Fortune damage detected · Turn off notifications? ] Assuming it was an ad, Yeoni swiped it away."
+      "source": "밤새 충전한 휴대폰에 배터리가 1퍼센트 남아 있었다. 어쩐지 자는 내내 허리가 배기더라니, 충전기 끝이 거기 깔려 있었다. [ 운세 손상 감지 · 알림을 끄시겠습니까? ] 화면을 가린 광고부터 밀어 냈다.",
+      "sourceHash": "f5b9cf5d1946a0e1c478ae3be099f6f0b8ba329a917f5a48cd8f47d37e582d56",
+      "t": "After a whole night on the charger, her phone had one percent left. She pulled back the covers. The loose end of the cable was under her back. [ Fortune damage detected · Turn off notifications? ] She swiped the ad out of the way."
     },
     {
       "id": "prologue:6",
-      "source": "…너도 나랑 손절했냐?",
-      "sourceHash": "b97ecc3e140524e8ed6dee5960fdc7ffc5a759643873f96102690f398acc5811",
-      "t": "…You cutting me off too?"
+      "source": "야, 버스 몇 분 남았는지만 좀……",
+      "sourceHash": "497c63b01dbf18ea5f80246938d4d6ea6dd8b5ac590a6a8233ccfaf9ceddcaa0",
+      "t": "Come on, just let me see how long till the bus…"
     },
     {
       "id": "prologue:7",
-      "source": "그 말을 끝으로 휴대폰까지 꺼졌다. 보조 배터리를 찾아 헤매는 사이 버스가 두 정거장 앞으로 다가왔다. 알람 세 개는 증거 불충분으로 일단 무죄였다.",
-      "sourceHash": "bba3914d8521b7dfd34356855ea55192e8b61e609ce92b3eb9411040a36e0725",
-      "t": "Her phone died. By the time she found her power bank, the bus was two stops away. For lack of evidence the alarms got off."
+      "source": "꺼졌다. 보조 배터리를 찾아 겨우 켰을 땐 타야 할 버스가 벌써 두 정거장 앞까지 와 있었다.",
+      "sourceHash": "af0f5b96b328bff33339cf3a86a1b3d8a88d9e0a39f6a7710da70b3980c5ac52",
+      "t": "The screen went black. By the time she found her power bank and got the phone back on, her bus was two stops away."
     },
     {
       "id": "prologue:8",
-      "source": "신고 나온 양말은 왼쪽 흰색, 오른쪽 회색. 무늬까지 달랐다. 발을 내려다보는 데 3초쯤 걸렸다.",
-      "sourceHash": "1bff15dd48ecb1bf4d24539554e7f0162d8f931e9fc78c683dd65223d805a226",
-      "t": "The sock on the left was white; the one on the right, gray. Even the patterns were different. Yeoni stared down for about three seconds."
+      "source": "정류장까지 뛰어가서야 양말을 짝짝이로 신은 걸 알았다. 왼쪽은 흰색, 오른쪽은 회색.",
+      "sourceHash": "d48dc0bf3f7c1c440017ab3ee0f14b68eac6862893d0df70b35e019791cc6b71",
+      "t": "Only after sprinting to the bus stop did she notice her socks didn’t match. White on the left, gray on the right."
     },
     {
       "id": "prologue:9",
-      "source": "…요즘은 믹스매치도 패션이라던데.",
-      "sourceHash": "5c4321314da6490376e3d834b4abcafc0eeaef2fbca9efab11b4265baa198724",
-      "t": "…They say mixing and matching is fashionable these days."
+      "source": "뭐, 누가 남의 양말까지 보겠어.",
+      "sourceHash": "19f376382c51a5f719bb18fe4bd1482a234d3c1e6199c5f6a0cf24d91f578457",
+      "t": "Oh well. Who looks at other people’s socks?"
     },
     {
       "id": "prologue:10",
-      "source": "버스 정류장 유리에 비친 걸 보니 왼쪽만 발목까지 올라왔다. 그건 아무래도 유행시키기 힘들 것 같았다.",
-      "sourceHash": "e9389e6f3a7139cc2fa7644f55e4956bbae38cae285af594434903d1d3a53c44",
-      "t": "In the glass of the bus shelter she saw that only the left one reached her ankle. That might be a tough trend to start."
+      "source": "정류장 유리에 비친 왼쪽 양말을 슬그머니 끌어 내렸다. 기왕이면 길이라도 맞춰 보려고.",
+      "sourceHash": "781d08fcc2fabdf6bdddcfec3e2cbebd8a67d290097f650299d90427cc7d4e6c",
+      "t": "Watching her reflection in the glass of the bus shelter, she discreetly tugged the left sock down. At least they could be the same length."
     },
     {
       "id": "prologue:11",
-      "source": "문제는 버스였다. 카드를 댔다. 삑. 다시 대주세요.",
-      "sourceHash": "666d72d1dc3fc04e3752cebb84500fbc1313597fa04cff822fcdf7be234ee5f4",
-      "t": "The problem was the bus. She tapped her card. Beep. Please try again."
+      "source": "버스에 올라 교통카드를 갖다 댔다. ‘다시 대 주세요.’",
+      "sourceHash": "e9cf38c4864fc03c130c88a13d336d31dc426be34cbbdf3e8f7f9bf960301114",
+      "t": "She boarded and tapped her transit card. “Beep. Please try again.”"
     },
     {
       "id": "prologue:12",
-      "source": "다시 댔다. 삑, 다시 대주세요. 또 댔다. 삑, 다시 대주세요. 뒤에 선 사람들이 아무 말 없이 연이를 봤다.",
-      "sourceHash": "6504abebd50052d2a53951ff3faaebd6e2d41eb0e74168f7c10a64afd54a5a0a",
-      "t": "She tapped again. Beep, please try again. Once more. Beep, please try again. The people behind her watched without a word."
+      "source": "두 번째도, 세 번째도 같은 소리가 났다. 뒤에 선 사람이 버스 손잡이를 바꿔 쥐는 소리가 그렇게 잘 들릴 수가 없었다.",
+      "sourceHash": "1009f4634e2a747765c64d5d3292bdd157931776c752974f52339ece0b34d1e6",
+      "t": "Same thing on the second tap. And the third. She could hear, with excruciating clarity, the passenger behind her switching hands on the grab strap."
     },
     {
       "id": "prologue:13",
-      "source": "(그 침묵이 제일 무서웠다.) …너 어제까진 멀쩡했잖아.",
-      "sourceHash": "7d38a0f388bd928920daef59833151b404909f908e812ae4e4d69de4544b47e0",
-      "t": "(That silence was the worst part.) …You worked fine yesterday."
+      "source": "어제까진 잘됐는데요. 잠시만요, 진짜 금방……",
+      "sourceHash": "8f6648a88ea9230ac7653aa6cc7657e533fa332087a97b8076b564e868560b9f",
+      "t": "It worked fine yesterday. Sorry, just a second, I’ll be right…"
     },
     {
       "id": "prologue:14",
-      "source": "카드는 네 번째에야 찍혔지만, 둘 사이엔 이미 금이 가 있었다. 연이는 속으로 별점을 매겼다.",
-      "sourceHash": "ad91dc9e76b18812e87b8a9fbb7f22b80876195dbda3981674a2998c4751c75a",
-      "t": "The card finally worked on the fourth tap, but something between them had already cracked. Yeoni rated it in her head."
+      "source": "네 번째에 찍혔다. 자리에 앉고 나서야 억울했다. 잘못은 얘가 했는데 왜 내가 사과하고 다녀.",
+      "sourceHash": "575ab4ddb29133f3660fe2b8b2d10da3f1b6ba98d94d628454c8ff558ed76034",
+      "t": "It went through on the fourth try. Only once she’d sat down did the injustice of it hit her. The card screwed up. How come I’m the one apologizing?"
     },
     {
       "id": "prologue:15",
@@ -100,57 +100,57 @@
     },
     {
       "id": "prologue:16",
-      "source": "점심엔 참치마요 삼각김밥을 샀다. 뜯자마자 바닥으로 엎어졌다. 밥알이 흩어지고 김이 반쯤 벗겨진 얼굴이 처참했다.",
-      "sourceHash": "9be7e91c8e9778bda9a95b585415ffcfa7460b1e0768f437b42a5f3c0959aaa0",
-      "t": "At lunch, she bought a tuna-mayo rice triangle. The moment she unwrapped it, it fell face-first onto the floor. Scattered rice and half-stripped seaweed made a sorry sight."
+      "source": "점심으로 산 참치마요 삼각김밥은 비닐에 적힌 ②를 잡아당기자마자 김만 쏙 남기고 바닥으로 떨어졌다.",
+      "sourceHash": "9086cfd3a32e0644628e90b934f91e09ddf3ba856d020d3805e9a411bfe5fb62",
+      "t": "For lunch she bought a tuna-mayo rice triangle. One tug on the tab marked ② and the rice hit the floor, leaving her holding the seaweed."
     },
     {
       "id": "prologue:17",
-      "source": "(제 운명을 못 받아들인 얼굴이었다.) …미안하다, 넌 좋은 참치마요였어.",
-      "sourceHash": "129c3662c0db68e7df995e3ce224c6c55a6ae347714ccf5688d797394f292052",
-      "t": "(It looked unable to accept its fate.) …Sorry. You were good tuna mayo."
+      "source": "……아깝다. 참치도 많이 들었는데.",
+      "sourceHash": "4989dad37a16103e0a21596b1672d5040ab041b962c09bd2979a4ad92c512b62",
+      "t": "…What a waste. That one had so much tuna in it."
     },
     {
       "id": "prologue:18",
-      "source": "다시 샀고, 떨어뜨리지 않았다. 그런데 한입 물자마자 입안이 불탔다. 매운 제육이었다. 포장엔 분명 참치마요라고 적혀 있었다.",
-      "sourceHash": "3d26a4aba00f259b9419465b256699c37a49a9fdb2615175fd88f30e889d1933",
-      "t": "She bought another and kept hold of it. But the first bite set her mouth on fire. Spicy pork. The wrapper clearly said tuna mayo."
+      "source": "하나 더 사서 이번엔 두 손으로 받치고 먹었다. 첫입에 눈물이 핑 돌았다. 매운 제육이었다.",
+      "sourceHash": "497abf93d4726d3e8e18134f98a62b1ce6d845543619d1057932f0144daad8a6",
+      "t": "She bought another and cradled it in both hands. The first bite brought tears to her eyes. Spicy pork."
     },
     {
       "id": "prologue:19",
-      "source": "아니, 이제 삼각김밥도 나를 속이네?",
-      "sourceHash": "0291d66c2cdbb461c8ec342f82f1d069f8f157db2858db504c06e3d700570b89",
-      "t": "Seriously? Even the rice triangles are lying to me now?"
+      "source": "나 참치마요 집었는데?",
+      "sourceHash": "78078decd2a4f372c3d023b247c3cde95af41ac370b6a31883c75416cc93f594",
+      "t": "But I picked up tuna mayo?"
     },
     {
       "id": "prologue:20",
-      "source": "영수증도 한패였다. 참치마요 두 개. 심지어 그 밑에 ‘두 개 사면 하나 더’라고 적혀 있었다. 연이는 세 번째 것의 정체까지 알고 싶지는 않았다.",
-      "sourceHash": "a8c33dd8c3b1ef57844104fec7a6417caf565175e64f60f0d12f76296d699225",
-      "t": "The receipt was in on it. Two tuna mayo. Then, below that, “Buy two, get one free.” Yeoni didn’t want to find out what was in the third."
+      "source": "포장에도, 영수증에도 참치마요. 그것도 두 개. 그 아래 조그맣게 ‘두 개 사면 하나 더’라고 적혀 있었다.",
+      "sourceHash": "840a9df0afb2b4d069dab85d86b855bcd67eb713fbab06ae4a328ce2180b7780",
+      "t": "The wrapper said tuna mayo. So did the receipt. Twice. In tiny print underneath, “Buy two, get one free.”"
     },
     {
       "id": "prologue:21",
-      "source": "포장은 참치마요, 속은 매운 제육. 이거 허위광고잖아, 소비자원에 민원 넣는다.",
-      "sourceHash": "d6173a053c5c764e1bf31969882683f56189ac5d7b651a820889111e318597ed",
-      "t": "Tuna mayo outside, spicy pork inside. That's false advertising. I'm filing a consumer complaint."
+      "source": "하나 더 준다는데 겁나긴 처음이네.",
+      "sourceHash": "14c929d6c9fe71077ac9a34e788beead597f9e7ae92e65e6ff1561f1f5869d17",
+      "t": "First time I’ve ever been scared to get something for free."
     },
     {
       "id": "prologue:22",
-      "source": "평소 같으면 사진부터 찍었을 거다. 단톡방에 ‘나 오늘 장르가 사기극이야’ 한 줄 붙여서.",
-      "sourceHash": "9328ab2cc117ffcd9f5837b02b447e46bffba7879620215680bd8a4cfc40b208",
-      "t": "Normally she’d have snapped a photo and sent it to the group chat. Today’s genre: con artist thriller."
+      "source": "김밥을 반으로 갈라 속이 잘 보이게 찍었다. 포장지에 적힌 ‘순한 맛’도 같이 나오도록.",
+      "sourceHash": "cce4958c4ad2ef23aceb2d0cdae05eb246d60f3a079c1735debb58923ec92ded",
+      "t": "She split the rice triangle open for a clear shot of the filling, making sure to get the word “Mild” on the wrapper in the frame."
     },
     {
       "id": "prologue:23",
-      "source": "전송 버튼에 엄지를 얹었다가 사진만 저장했다. 어제 보낸 말이 아직도 그 방 맨 밑에 있었다.",
-      "sourceHash": "5a61f66cbcda657298ef5a19b9705b2245e92d6ed6b755467aba6e9c4a92a57c",
-      "t": "Her thumb hovered over Send. She saved the picture instead. Yesterday’s message was still the last one there."
+      "source": "단톡방에 올리려고 사진을 골랐다가 도로 손을 뗐다. 어제 자기가 보낸 말이 아직도 맨 밑에 있었다.",
+      "sourceHash": "70a388f8bc5f6cace1ba22e4d9403ca78df5fcc85a4fc63492a4e718d4e60988",
+      "t": "She attached the photo in the group chat, then took it off again. The last message was still hers, from yesterday."
     },
     {
       "id": "prologue:24",
-      "source": "‘나 먼저 갈게.’ 딱 다섯 글자. 조별 과제 파일이 깨져서 겨우 복구해 놨더니 아르바이트 면접까지 취소된 날이었다. 그날은 한마디만 더 하면 울 것 같았다.",
-      "sourceHash": "a2d11c5d43a27a6f9d54e559871218b9bb1dd824e3249e61864d928182a98814",
-      "t": "“I’ll head out first.” Five little syllables. She’d barely recovered a corrupted group assignment when her job interview got canceled. One more word and she’d have cried."
+      "source": "‘나 먼저 갈게.’ 조별 과제 파일이 깨져서 겨우 살려 놓고 나니 알바 면접이 취소됐다는 문자가 왔다. 그 자리에서 누가 한마디만 더 걸었어도 울었을 거다.",
+      "sourceHash": "45ab494a12321e31a7f13852b03e5d87e259f44e77791f5f40319cbc3a9f7d27",
+      "t": "“I’ll head out first.” She’d barely managed to recover a corrupted group project file when a text came in canceling her interview for a part-time job. One more word from anyone and she’d have burst into tears."
     },
     {
       "id": "prologue:25",
@@ -160,81 +160,81 @@
     },
     {
       "id": "prologue:26",
-      "source": "밤에 따로 미안하다고 보냈다. 말풍선 아래 점 세 개가 깜빡였다. 답장을 쓰고 있다는 표시. 연이는 얼른 자판을 띄웠다.",
-      "sourceHash": "f5cc224e6627e1aea192daca3fd02fc09ab2d88525734f798c8ffb6f8f2dda65",
-      "t": "That night she’d sent a private apology. Three dots blinked beneath it. Her friend was typing. Yeoni hurried to bring up her keyboard."
+      "source": "밤에 그 애한테 따로 ‘아까 그냥 가서 미안해’ 하고 보냈다. 금세 말풍선에 점 세 개가 떴다. 연이도 얼른 자판을 띄웠다.",
+      "sourceHash": "59a290a1ac497cf50b61ba53b8f2cd078b8ab11ef17bae7477260b52a95dd77f",
+      "t": "That night she’d messaged her friend privately. “Sorry I just left like that.” Three dots appeared almost at once. Yeoni hurried to bring up her keyboard, too."
     },
     {
       "id": "prologue:27",
-      "source": "점 세 개가 사라졌다. 연이는 빈 자판 위로 손가락만 한참 구부리고 있었다.",
-      "sourceHash": "0dcbee02ea819c2966e63fabd7c5f383502b62283c46a9c9876702a070061adf",
-      "t": "The dots vanished. She stayed like that, fingers curled above the empty keyboard."
+      "source": "한참을 깜빡이던 점들이 사라졌다. 자판은 연이 쪽에만 남았다.",
+      "sourceHash": "ab310ee747ce5ad25806072f24932e3fcf02f921c336950931e7148a1f03d439",
+      "t": "The dots blinked for a long time, then disappeared. Yeoni was the only one still sitting there with her keyboard open."
     },
     {
       "id": "prologue:28",
-      "source": "어젯밤엔 이불 속에서 그 일을 열아홉 번쯤 돌려 봤다. 스무 번째는 편의점 창가에서, 매운 제육을 씹으면서였다.",
-      "sourceHash": "12a184309610dcd6e8c75c31f966a3082efe86344df3cc1107dad4444165295e",
-      "t": "She’d replayed that moment nineteen times under the covers. The twentieth was here by the convenience store window, chewing spicy pork."
+      "source": "그 뒤로 자꾸 그게 궁금했다. 걔는 뭘 쓰다가 지웠을까.",
+      "sourceHash": "ee1a5d708694cf609dbb34962394c58ae6089da4d1ad77d258a07f84fc3ef648",
+      "t": "Ever since, she’d kept wondering. What had her friend typed and then erased?"
     },
     {
       "id": "prologue:29",
-      "source": "…요즘 왜 이렇게 꼬이지. 내가 뭘 잘못했나.",
-      "sourceHash": "9638669ad2aea7e6c64ae927431098d5e43fad68abe1806e6cd7e207afda11fa",
-      "t": "…Why does everything keep going wrong? Did I do something?"
+      "source": "……그냥 내가 먼저 한 번 더 보낼까.",
+      "sourceHash": "e9b3bfbbe1e46b502c29ed4835ac0cd4e345f189d51842a5c5e8d44c21ccead3",
+      "t": "…Should I try texting her again?"
     },
     {
       "id": "prologue:30",
-      "source": "편의점 유리문이 열릴 때마다 휴대폰에 얼굴을 묻었다. 아는 사람이라도 들어오면 울고 있냐고 물어볼까 봐. 매워서 그렇다고 하면 되는데.",
-      "sourceHash": "0e5f1648534501c69af62567438f357bab2fca142b03592c8818922e86bf6c8d",
-      "t": "Every time the door chimed, she bent over her phone. What if someone she knew walked in and asked if she’d been crying? She could always blame the pork."
+      "source": "유리문이 열릴 때마다 김밥을 한입씩 크게 베어 물었다. 아는 애라도 들어와서 왜 우냐고 물으면 이거 진짜 맵다고, 바로 보여 줄 수 있게.",
+      "sourceHash": "c8d1cd8b03a0420733efc97451ea3645ad37fb4315a2b02974d489686017d1a9",
+      "t": "Every time the glass door swung open, she took a big bite. If someone she knew came in and asked why she was crying, she could show them just how spicy it was."
     },
     {
       "id": "prologue:31",
-      "source": "채팅방 맨 위에 친구가 지난주에 보낸 운세 링크가 남아 있었다. ‘이번 주, 멀어질 인연은 떠나보내세요.’",
-      "sourceHash": "cfc1103a1dfe17fe944afdce88f5b57246e37c88c009ffcf62018766545f1f02",
-      "t": "At the top of the chat sat a horoscope her friend had sent last week. “This week, let go of those who drift away.”"
+      "source": "채팅방을 올리다 지난주에 그 애가 보내 준 운세 링크를 잘못 눌렀다. ‘이번 주, 멀어질 인연은 떠나보내세요.’",
+      "sourceHash": "4b1f2fec0c40651a3c3e390264b902be5b6406558d2cd2dd26e3da87b95f4c07",
+      "t": "Scrolling back through their chat, she accidentally opened a horoscope link her friend had sent last week. “This week, let go of those who drift away.”"
     },
     {
       "id": "prologue:32",
-      "source": "망하면 운명, 헤어지면 인연 아님, 늦으면 때가 아님. 그런 말은 늘 나만 제자리에 남겨 두더라.",
-      "sourceHash": "1cdbf4e6b2a6c2f30577b1ef91f2a804aa521f29b5a1824d0c4680e112c2abf9",
-      "t": "Fail, and it's fate. Break up, and we weren't meant to be. Run late, and it wasn't the right time. Those words always leave me standing in the same place."
+      "source": "너나 보내. 난 내일도 걔 옆에 앉아야 돼.",
+      "sourceHash": "d7c3e19ffaa92cea3191efdc3ff1e6314757c17765454656130eb0cbc7bd75f6",
+      "t": "You let go. I have to sit next to her again tomorrow."
     },
     {
       "id": "prologue:33",
-      "source": "연이는 링크를 지웠다. 친구랑 같이 찍은 사진이 프로필에서 사라졌나 한 번 확인하고, 딱 한 번만 더 확인했다.",
-      "sourceHash": "d80d918dcfd0a567de5b7a20dd1afe2a9e187d1114b99c1adbd665fe18a0180a",
-      "t": "Yeoni deleted the link. She checked that their photo was still her friend’s profile picture. Then she checked just once more."
+      "source": "링크를 닫고 이번엔 그 애한테만 사진을 보냈다. ‘참치마요에 제육 들었음. 이거 허위광고 아님?’",
+      "sourceHash": "7dead48ca0cb79a05308b515e349d66ead2e932decbe246fade560bd610a9543",
+      "t": "She closed the link and sent the photo to her friend alone. “Spicy pork in my tuna mayo. Isn’t this false advertising?”"
     },
     {
       "id": "prologue:34",
-      "source": "그날 밤, 연이는 비에 젖은 양말을 벗어 던지고 침대에 쓰러졌다. 오늘 일은 더 생각하고 싶지 않았다.",
-      "sourceHash": "5ca1948b59e33f02dda832453a00659bc3def81f3210b5ee869fd2a4a89d6942",
-      "t": "That night, Yeoni peeled off the rain-soaked socks, tossed them aside, and collapsed onto the bed. Enough thinking about today."
+      "source": "밤늦게 집에 와 비에 젖은 양말을 벗으면서도 확인했다. 사진 옆의 작은 1이 그대로였다. 연이는 그제야 삼각김밥에 별 하나를 줬다.",
+      "sourceHash": "eca8afb2f34e647f0ad551e7a223aa0357c17a4bdc4600833187231bc94ecafa",
+      "t": "Late that night, peeling off her wet socks, she checked again. The little unread 1 was still beside the picture. Only then did she give the rice ball one star."
     },
     {
       "id": "prologue:35",
-      "source": "오늘은… 진짜 레전드였다.",
-      "sourceHash": "488fc83d48c52b4b2ecc8c0b6d2eee8ca91928e1e5564d4b5adb965dd7d6d9cf",
-      "t": "Today was… one for the history books."
+      "source": "……진짜 안 웃긴가.",
+      "sourceHash": "c37f2e7cf73d2765d3098f216cfd550a9a1de71915e8c24a36af70e468aae127",
+      "t": "…Was it really that unfunny?"
     },
     {
       "id": "prologue:36",
-      "source": "배터리 4퍼센트. 충전기를 꽂으려는데 화면이 혼자 켜졌다.",
-      "sourceHash": "c37909f5f969dd1869985ff2118092d7fa8c789b46e628417fb0a9aada9a5745",
+      "source": "4퍼센트 남은 휴대폰을 충전기에 꽂으려는데 화면이 저절로 켜졌다.",
+      "sourceHash": "3c8b3a58da0867ca665b0a6da01f43a6dbbd8e7ee3959cd3223da5aed5b6cb7e",
       "t": "Battery: four percent. As she reached for the charger, the screen lit up by itself."
     },
     {
       "id": "prologue:37",
-      "source": "…뭐야?",
-      "sourceHash": "e7d7ac295636526b963885c6d3d28bc606643ae5f8f5006b495faac1c6869b44",
-      "t": "…What?"
+      "source": "답장 왔나?",
+      "sourceHash": "2a1d73cba9122eb22f0c541298a4687887ef2705ce22d9a8f01570032f77dbad",
+      "t": "Did she write back?"
     },
     {
       "id": "prologue:38",
-      "source": "홈 화면 한가운데 처음 보는 앱이 있었다. 검은 밤하늘, 달빛으로 그려진 문, 작은 별 하나. 그리고 두 단어.",
-      "sourceHash": "6f72bd43ff5048cb36e6dd93450a0d5a5577777664e6a0366900851bde905157",
-      "t": "An unfamiliar app sat in the middle of her home screen. A black night sky, a door drawn in moonlight, a tiny star. And two words."
+      "source": "기다리던 말풍선은 없었다. 대신 홈 화면 한복판에 처음 보는 아이콘이 하나 생겨 있었다. 달빛으로 그린 문 위에 작은 별이 박혀 있었다.",
+      "sourceHash": "3b55c38e2c706747f9b9ac892736fbc12b863d93a689b903efd43a985da4b92f",
+      "t": "No notifications. But in a spot that had been empty yesterday sat a new icon, a door drawn in moonlight."
     },
     {
       "id": "prologue:39",
@@ -244,14 +244,14 @@
     },
     {
       "id": "prologue:40",
-      "source": "내가… 이런 걸 깔았나?",
-      "sourceHash": "aed857b6d78701a238261d4d2926f1c3547162324301a81af1f2682d658871bd",
-      "t": "Did I… install this?"
+      "source": "나 이거 언제 깔았지?",
+      "sourceHash": "7781a81268b46f5c2368e494524e041171b7b586d9d104f11df1ed1c3d369b54",
+      "t": "When did I install this?"
     },
     {
       "id": "prologue:41",
-      "source": "기억에 없었다. 삭제하려고 앱을 길게 눌렀더니 화면이 대답했다.",
-      "sourceHash": "72894013d9ed4e67dce1ab7bd2a41d174c52df04455bbb3371ed78be6a516519",
+      "source": "꾹 누르고 있으면 뜰 줄 알았던 삭제 버튼 대신 웬 안내문이 떴다.",
+      "sourceHash": "4b6e89aec9a7925e0cd6b68b1f544dfd879bf241b892f75d64be049a2fa16f59",
       "t": "She had no memory of it. When she held it down to delete it, the screen answered."
     },
     {
@@ -262,20 +262,20 @@
     },
     {
       "id": "prologue:43",
-      "source": "요즘 앱, 진짜 기세 미쳤네.",
-      "sourceHash": "0bec290b3c64eed3e5dea7ab3d7eff552811eff7d547dceb917a5ef8968fd4a7",
-      "t": "Apps these days have some serious nerve."
+      "source": "나 원 참.",
+      "sourceHash": "71c2c114989791a9353cc4d0923bcceb4c59968e3745ad9892448e33806ae876",
+      "t": "Oh, give me a break."
     },
     {
       "id": "prologue:44",
-      "source": "삭제 버튼 누른 사람한테 운명이 어쩌고 하는 거, 그거 좀 구질구질하지 않니?",
-      "sourceHash": "beccf77ad4f86054f0f9f03550c1bac4a1e33948eaf0292f82e3b80329221dbb",
-      "t": "Isn’t it a little clingy to bring up destiny when someone’s trying to delete you?"
+      "source": "헤어지자는 사람 붙들고 운명 얘기하는 건 또 처음 보네.",
+      "sourceHash": "e6118a78bdeb8257d0723d6710fbeee8d088d6ce1c4407c109b35f73cfcad6b3",
+      "t": "Never had anyone play the destiny card to stop me breaking up with them before."
     },
     {
       "id": "prologue:45",
-      "source": "설정으로 들어가 봤다. 앱 목록에도 저장 공간에도 없었다. 그런데 홈 화면에는 너무 당당하게 있었다. 원래부터 제 자리였다는 듯이.",
-      "sourceHash": "2a0a79d6b631ca49c64cc962df656d51cbd5566e439180d4fa8bd761ac0211a3",
+      "source": "설정까지 뒤졌다. 앱 목록엔 없고, 저장 공간도 차지하지 않았다. 홈으로 돌아오면 아까 그 자리에 멀쩡히 앉아 있었다.",
+      "sourceHash": "a931946cb96b909333b1d546c3e63ae34ec0f3305ef04c8aedfb03b77905a7a0",
       "t": "She checked Settings. It wasn't in the app list or storage. Yet there it sat on her home screen, brazen as anything, as though it had always belonged there."
     },
     {
@@ -298,9 +298,9 @@
     },
     {
       "id": "prologue:49",
-      "source": "내… 내 이름이랑 나이를 어떻게 알아?",
-      "sourceHash": "4e0b723c057225d6318e35d13c72135771dccd377128f421b229dedecf7aaeb2",
-      "t": "How… how do you know my name and age?"
+      "source": "잠깐만. 나 여기 가입한 적 없는데 어떻게 내 이름을 알아?",
+      "sourceHash": "801adf9dcc6c0cbeba43b29bfe636f26e6d42cad1982a6d2ee528b87e6dd7484",
+      "t": "Hang on. I never signed up for this. How do you know my name?"
     },
     {
       "id": "prologue:50",
@@ -310,14 +310,14 @@
     },
     {
       "id": "prologue:51",
-      "source": "아니, 말투가 더 무섭잖아!",
-      "sourceHash": "44d6d19903d288e8a41347f7d8b9305a7e58122b667e4e4cdd8b788458867671",
-      "t": "That makes it even creepier!"
+      "source": "대답도 하네?",
+      "sourceHash": "76010e77c689b4175a92f9b95e739451cd1701c8a90935cdb1e6529e6738208c",
+      "t": "You can talk back?"
     },
     {
       "id": "prologue:52",
-      "source": "됐고, 고객센터 어디야. 상담원 연결, 지금 당장.",
-      "sourceHash": "3c9d5772008b4b5bc60346869e5be9e101e1636ea91d2cea49f331c0256000c8",
+      "source": "그러면 사람 좀 바꿔 봐. 고객센터 있을 거 아냐.",
+      "sourceHash": "d8a734ba1957977956e549e59b7e48577b4108a0f0bea5988358361fba9c4b2d",
       "t": "Enough. Where's customer service? Put me through to a person. Now."
     },
     {
@@ -340,9 +340,9 @@
     },
     {
       "id": "prologue:54",
-      "source": "연이는 휴대폰을 베개 위로 던졌다. 휴대폰은 통통 튀더니 다시 화면을 밝혔다.",
-      "sourceHash": "48966e4ade749650cf32122a38007d781f94ac9f6bec5a92fe8d8948774d50f6",
-      "t": "Yeoni threw the phone onto her pillow. It bounced twice, then lit up again."
+      "source": "연이가 집어던진 휴대폰이 베개에 부딪혀 엎어졌다. 한참 뒤 모서리만 살짝 들어 보았다.",
+      "sourceHash": "85c37fa2639ce609c45f24a12c1a14e2c7c9fc491f0a724458a63fb9c170f23c",
+      "t": "Yeoni flung the phone at her pillow. It landed facedown. After a long while, she lifted one corner for a peek."
     },
     {
       "id": "prologue:55",
@@ -352,8 +352,8 @@
     },
     {
       "id": "prologue:56",
-      "source": "연이는 당연히 [나중에]를 눌렀다. 화면이 바뀌었다.",
-      "sourceHash": "abfc4d23b93aaa08e646ba5f75d7c740bb778cab3d8aac95ada7efdd2158faec",
+      "source": "[나중에]를 눌렀다.",
+      "sourceHash": "9a871d70fd83d2270785c8430770744960d17b99d39a1025892ffd09773b578f",
       "t": "Naturally, Yeoni pressed [Later]. The screen changed."
     },
     {
@@ -376,9 +376,9 @@
     },
     {
       "id": "prologue:60",
-      "source": "이건 선택지가 아니라 납치 예고잖아.",
-      "sourceHash": "e560c61c153da412e37594d34e437da6b6855960c5bd04c5ea96ac97a30060ca",
-      "t": "That isn’t a choice. That’s a kidnapping notice."
+      "source": "둘 중에 뭐가 취소예요.",
+      "sourceHash": "68a1e34534ecbba961a17181fb326e2097260cf332c7e3bdf1976b791ddbda39",
+      "t": "Which one’s Cancel?"
     },
     {
       "id": "prologue:61",
@@ -400,15 +400,15 @@
     },
     {
       "id": "prologue:64",
-      "source": "카드 속 문이 열렸다. 끼이이익. 소리는 휴대폰이 아니라 방 안에서 났다.",
-      "sourceHash": "313288d9fe3906c794e70127a8b9018405236241c4cfb92e99bf39407787b964",
-      "t": "The door in the card opened. Creeeeak. The sound came from her room, not her phone."
+      "source": "문이 삐걱거렸다. 연이가 제일 먼저 돌아본 건 현관이었다.",
+      "sourceHash": "913f217caa02d960340eb2ca50853b5921d9b53ad2ebfd19715c7851253a3c5e",
+      "t": "A door creaked. Yeoni turned straight toward her front door."
     },
     {
       "id": "prologue:65",
-      "source": "침대 앞 허공에 진짜 달빛 문이 서 있었다. 문틈 너머로 낯선 밤하늘이 소용돌이쳤다.",
-      "sourceHash": "9259992594d4a5dc8f5df2c6e4aec22e566063973895b0a364ababa607d6c3ff",
-      "t": "A real door of moonlight stood in the air before her bed. Beyond the crack, an unfamiliar night sky swirled."
+      "source": "현관은 잠겨 있었다. 대신 좁은 침대와 책상 사이에 문이 하나 더 생겼다. 열린 틈으로 낯선 밤하늘이 보였다.",
+      "sourceHash": "0459c7996a084a836a71a9bc9acda3e4953d5b1b77f3bb9579a2658680920aa8",
+      "t": "Locked. But a second door had appeared in the narrow gap between her bed and desk. Through the crack she could see an unfamiliar night sky."
     },
     {
       "id": "prologue:66",
@@ -418,15 +418,15 @@
     },
     {
       "id": "prologue:67",
-      "source": "대답 대신 문 안에서 카드들이 쏟아져 나왔다. 별, 달, 태양, 운명의 수레바퀴. 책상 위 과제물과 뒤집힌 우산, 먹다 만 컵라면까지 방 안을 빙글빙글 돌았다. 우산 옆에 엎어진 별 카드 한 장만은 돌지 않고 가만히 떠 있었다.",
-      "sourceHash": "69623cadcbf565ff6c16c7546cf09bddf89e795cffc0dcb0c1c4951b447cf757",
+      "source": "문틈에서 별과 달, 태양과 운명의 수레바퀴 카드가 튀어나왔다. 책상 위 과제물부터 먹다 만 컵라면까지 휩쓸려 빙빙 도는데 뒤집힌 우산 옆에 엎어진 별 카드 한 장만 제자리에 떠 있었다.",
+      "sourceHash": "ae835334fe57de7eb7d6e1526ef4d8dd5c5a5a1dcba16f4662f91211eaca141e",
       "t": "Instead of an answer, cards poured from the doorway: the Star, the Moon, the Sun, the Wheel of Fortune. Her assignment, an inside-out umbrella, and half-finished cup noodles spun around the room. Only a facedown Star card beside the umbrella floated still."
     },
     {
       "id": "prologue:68",
-      "source": "내 과제, 내 우산, 내 컵라면. …아니 컵라면은 됐고!",
-      "sourceHash": "1badf2f5672599fd9b3e2b67b23b15f936bc39b01352a2fd6af117dc11a2b37f",
-      "t": "My assignment, my umbrella, my noodles… Actually, forget the noodles!"
+      "source": "아, 과제! 젖으면 안 돼. 야, 국물! 국물부터 어떻게 좀 해 봐!",
+      "sourceHash": "2983a9fe6cc3a30e14ed842cf999152fd7cbc0a10f452aa4a667490b5716b453",
+      "t": "My assignment! Don’t let it get wet! Hey, the broth! Somebody do something about the broth!"
     },
     {
       "id": "prologue:69",
@@ -436,9 +436,9 @@
     },
     {
       "id": "prologue:70",
-      "source": "닫으라고! 강은 무슨, 여긴 원룸인데!",
-      "sourceHash": "8970bfc995877ca29e1784aa207c5955b5344b116d85ef52058dfa6546689170",
-      "t": "I said close! What river? This is a studio apartment!"
+      "source": "강 같은 소리 하네. 여기 월세 내는 사람 나야! 문 닫아!",
+      "sourceHash": "4cd1cf15447aceb4d7e54d3a6c7f0f359ae06cf273f2e47131c19878eeec023c",
+      "t": "What do you mean, river? I pay the rent here! Shut that door!"
     },
     {
       "id": "prologue:71",
@@ -448,9 +448,9 @@
     },
     {
       "id": "prologue:72",
-      "source": "문 안쪽에서 빛이 터졌다. 연이는 끝까지 침대 헤드를 붙잡았다. 침대 헤드는 생각보다 의리가 없었다. 뚝.",
-      "sourceHash": "fa8b844472ee2186fddb79c630ef3f748c9f224068df9900a3530f8e8c6096f5",
-      "t": "Light burst from the doorway. Yeoni held on to the headboard until the very end. It was less loyal than she had hoped. Snap."
+      "source": "눈앞이 하얘졌다. 양손으로 붙들고 버틴 침대 머리맡에서 뚝, 나무 쪼개지는 소리가 났다.",
+      "sourceHash": "ea24ddf5f42653d3e1b377c3b4f5b27f0f7f387d7d10114ff3a53f22e49c4e56",
+      "t": "Everything went white. From the wooden headboard she was clinging to with both hands came a sharp, splintering crack."
     },
     {
       "id": "prologue:73",
@@ -460,15 +460,15 @@
     },
     {
       "id": "prologue:74",
-      "source": "연이는 그대로 타로의 문 안으로 빨려 들어갔다.",
-      "sourceHash": "82e16d8b391ec44c47087dd84d54abec39404ad367226e36bdfb7d377115aa71",
-      "t": "Yeoni was sucked straight through the tarot door."
+      "source": "연이는 침대에서 떨어져 나온 나무토막과 함께 문 안으로 빨려 들어갔다.",
+      "sourceHash": "f2e2401644aca46008585f2d426dda3c6363577925e78a6fc440a6c422b3c656",
+      "t": "Still clutching a chunk of wood, Yeoni was sucked through the door."
     },
     {
       "id": "prologue:75",
-      "source": "문 너머는 끝없는 밤이었다. 위도 밤, 아래도 밤. 별자리들이 강물처럼 흐르고 수많은 타로 카드가 연이 주변을 돌며 속삭였다. 선택. 추락. 시작. 변신.",
-      "sourceHash": "e672413df98fcfb4dc3f7865937e2d1b8f27dc27c4c6b8c4d314728dce511d4e",
-      "t": "Beyond it lay endless night. Night above, night below. Constellations flowed like a river, while countless tarot cards circled her and whispered. Choice. Fall. Beginning. Transformation."
+      "source": "발밑에 별자리가 흘러갔다. 위아래가 뒤집힐 때마다 카드들이 귓가를 스치며 제멋대로 한마디씩 했다. 누군가는 시작이라고 했고, 바로 다음 녀석은 추락이라고 했다.",
+      "sourceHash": "7e03c39a05073d70434356ad6f3fea4d454f2e35ef91eff3e19f0e971c1f3033",
+      "t": "Constellations streamed beneath her feet. Every time she tumbled head over heels, cards brushed past her ears, each with something to say. One called it a beginning. The very next one called it a fall."
     },
     {
       "id": "prologue:76",

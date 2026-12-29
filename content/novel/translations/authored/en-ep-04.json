@@ -10,15 +10,15 @@
   "beats": [
     {
       "id": "ep-04:1",
-      "source": "첨벙. 발끝이 수면을 뚫었다. 그리고 세상이 검게 접혔다.",
-      "sourceHash": "0351e646c46ce2b0af614e074aef514506a5ab2ad79a6a7c17adce375635282c",
-      "t": "Splash. Their feet broke the surface. Then the world folded into blackness."
+      "source": "발끝이 수면을 뚫자마자 머리 위로 물이 덮쳤다.",
+      "sourceHash": "beb3c5b84bc0ab9273c882607051971d89c53625c4d3f3b27d2c7ea20bc7d914",
+      "t": "The instant her toes broke the surface, water closed over her head."
     },
     {
       "id": "ep-04:2",
-      "source": "차갑고, 검고, 끝이 없는 물이었다. 이상하게도 숨은 쉬어졌다. 그게 더 무서웠다. 연이는 떨어지는 게 아니라, 허공에 매달린 것처럼 아주 천천히 가라앉고 있었다.",
-      "sourceHash": "3a5846dc928c17f1da9a810e92e46c7bba72f459abbd95a3b76de3677db94c0e",
-      "t": "Cold, black, endless water. Strangely, Yeoni could breathe. That made it more frightening. Rather than falling, they were sinking very slowly, as though suspended in empty air."
+      "source": "눈도 못 뜨고 버티다 그만 숨을 들이켜 버렸다. 이상했다. 물이 코며 입으로 다 들어오는데도 멀쩡히 숨이 쉬어졌다. 몸은 자꾸 아래로 가라앉고 있었다.",
+      "sourceHash": "305c1176909e7bdcdb32d7660b994c7d5a06948f8412dce3ed7941e5faf2d647",
+      "t": "Eyes squeezed shut, she held out as long as she could, then gasped. Strange. Water filled her nose and mouth, but she could breathe just fine. She was still sinking."
     },
     {
       "id": "ep-04:3",
@@ -58,9 +58,9 @@
     },
     {
       "id": "ep-04:9",
-      "source": "위도 아래도 똑같이 어두웠다. 멀리서 오래된 기억 같은 빛들이 떠다녔다. 읽지 못한 메시지. 보내지 못한 문장. 삼켜버린 말. 울컥했지만 웃어넘긴 순간들.",
-      "sourceHash": "4a694ec0573c2e7b8359234753bbe1a6614533768d0a22140b47103eb317da21",
-      "t": "Above and below were equally dark. Distant lights drifted like old memories. Unread messages. Unsent sentences. Swallowed words. Moments when tears had risen, only to be laughed away."
+      "source": "위아래를 가늠하려고 눈을 떴다. 저 멀리 휴대폰 화면만 한 불빛들이 떠다녔다. 가까이 스쳐 가는 것마다 다 읽기도 전에 닫아 버린 메시지거나 쓰다 만 제 말이었다.",
+      "sourceHash": "628a6a2a9732fe39342cee12ab699788b5fcb53342fad301b190bcf2ad52105a",
+      "t": "She opened her eyes to work out which way was up. Lights the size of phone screens drifted in the distance. Each one that passed close by held a message she’d closed before finishing it or words she’d left half written."
     },
     {
       "id": "ep-04:10",
@@ -166,15 +166,15 @@
     },
     {
       "id": "ep-04:27",
-      "source": "푸학— 코로 물 한 바가지 원샷했네. 이 돼지코, 흡입력 하나는 아주 프리미엄이야.",
-      "sourceHash": "aae969ce978381e3b4fdeef434e734cf52428d474931d1b73dcd844ac704f897",
+      "source": "푸하! 이 코로 숨 한 번 쉬었다간 강물 다 마시겠네.",
+      "sourceHash": "0e15a8fa6e2299aa752b98856fbb9ce74b59163dac45b27133ec1bcd2afe9ede",
       "t": "Pff—just inhaled a bucket through my nose. This pig snout has premium suction, I'll give it that."
     },
     {
       "id": "ep-04:28",
-      "source": "이 몸 진짜 완전체 하자품이네. 돼지가 수영을 못 하는 게 말이 돼?",
-      "sourceHash": "c1bfa768fc46296c52d480ec4a6467cea63d232e42213ccd9f06d3923a33adac",
-      "t": "This body is a complete package of defects. What kind of pig can't swim?"
+      "source": "개헤엄은 개만 하는 건가? 돼지도 뜨긴 뜰 거 아냐!",
+      "sourceHash": "f92e1792894d0a4eea2c8d6edbf8bfae2641843def5d17ce29ccc39c0a0887a0",
+      "t": "Do you have to be a dog to dog-paddle? Surely a pig can float!"
     },
     {
       "id": "ep-04:29",
@@ -202,8 +202,8 @@
     },
     {
       "id": "ep-04:33",
-      "source": "검은 물결을 가르고 거울 속 연이가 나타났다. 인간의 모습 그대로였다. 젖지도 않았고 머리카락 한 올 흐트러지지 않았다. 너무 멀쩡해서 오히려 소름이 돋았다.",
-      "sourceHash": "b3228153785c86db4509b58480119ed04ceb0d285c15f441b6171e721ae74290",
+      "source": "검은 물을 헤치고 거울 속 연이가 걸어 나왔다. 연이는 눈에 물이 들어와 연신 깜빡이는데 저쪽은 앞머리 한 올 젖지 않았다.",
+      "sourceHash": "9f7e977c5b3334fd5a699aae5e73a9e08b513c2bce4729dd53eeee45c9016f2a",
       "t": "The reflected Yeoni emerged through the black ripples. Still human. Not wet, not a single hair out of place. So perfectly untouched it was chilling."
     },
     {
@@ -292,9 +292,9 @@
     },
     {
       "id": "ep-04:48",
-      "source": "침대에 누워 휴대폰을 든 연이. 답장이 오지 않는 채팅방. 썼다가 지우고, 또 썼다가 지운 문장 하나.",
-      "sourceHash": "2f73b70ab542ee0c2b9a073caf0949f663371c7ebf6259ba243137c3186aeb30",
-      "t": "Yeoni lying in bed with a phone. A chat with no reply. One sentence, written and erased, then written and erased again."
+      "source": "침대에 누운 연이가 휴대폰을 들었다. 몇 번이나 썼다가 지운 문장이 이번엔 끝까지 남아 있었다.",
+      "sourceHash": "b545c4bc8dbedfa94fb7e4d2cbb281a5ccc5840b526c41ef62d3e66c07f04386",
+      "t": "There she was in bed, phone in hand. This time the sentence she’d typed and erased so many times was still there, right to the end."
     },
     {
       "id": "ep-04:49",
@@ -304,9 +304,9 @@
     },
     {
       "id": "ep-04:50",
-      "source": "‘서운했어’에서 ‘어’가 지워졌다. ‘했’도, ‘운’도. 연이의 엄지가 물속에서 뒤늦게 전송 버튼을 눌렀다. 빈 말풍선 하나가 뽀글, 떠올랐다.",
-      "sourceHash": "71a4ce4b68b5da9581df69d6d98de5760a6e4dbbe533e98f52c0c75034faf50c",
-      "t": "The last letter vanished. Then the next. By the time Yeoni’s thumb found Send underwater, all she got was an empty speech bubble that floated past her nose."
+      "source": "‘서운했어’에서 ‘어’가 지워졌다. ‘했’도, ‘운’도. 연이가 다급히 앞발로 전송 버튼을 눌렀을 때는 이미 늦었다. 빈 말풍선 하나가 뽀글 떠올랐다.",
+      "sourceHash": "0f5344c281ec32ea0e33594ece3f5195714599973444cf30a00b1b3421485cf2",
+      "t": "The last letter of “hurt” disappeared. Then the r, then the u. By the time Yeoni jabbed a hoof at Send, it was too late. An empty speech bubble floated up."
     },
     {
       "id": "ep-04:51",
@@ -322,8 +322,8 @@
     },
     {
       "id": "ep-04:53",
-      "source": "또 다른 장면. 친구들 앞에서 활짝 웃는 연이.",
-      "sourceHash": "774e3340c1ac03268a65341cf8137e3a67621fd9b613f071bef413c0207445a4",
+      "source": "그 너머로 친구들 앞에서 활짝 웃는 제 얼굴이 비쳤다.",
+      "sourceHash": "8dedd8bf88a99ed60857c7fb7ee31722a15b861841710b74fcfec0aa430d5f6c",
       "t": "Another scene. Yeoni smiling brightly in front of friends."
     },
     {
@@ -334,14 +334,14 @@
     },
     {
       "id": "ep-04:55",
-      "source": "그렇게 말하고 돌아서던 옆얼굴. 입꼬리는 올라가 있었지만, 눈은 하나도 웃고 있지 않았다.",
-      "sourceHash": "308c580602b43a26c9e8b8b366741683bdb5dbe1fa8c9a8ff97689ef36d5b769",
-      "t": "Their face in profile as they turned away. The corners of their mouth were raised, but their eyes were not smiling at all."
+      "source": "그 자리를 벗어나서도 한참 동안 입꼬리가 올라가 있었다. 혼자서도 저러고 다녔구나.",
+      "sourceHash": "9a1002e93d3838268ba2d5e79302f485bfee87ffa126477c1b2bf704d946fe7d",
+      "t": "Long after she’d left them, the corners of her mouth were still turned up. So that was how she walked around even when she was alone."
     },
     {
       "id": "ep-04:56",
-      "source": "다음 장면. 밤새 쓴 과제 파일이 통째로 날아간 새벽. 연이는 텅 빈 화면을 보며 혼자 픽 웃었다.",
-      "sourceHash": "e6405965f145859fdf2cd8818a84af53dba9f1b3f841ce89eaeaa64abf904e6d",
+      "source": "밤새 쓴 과제 파일이 통째로 날아간 새벽에도 혼자 픽 웃었다.",
+      "sourceHash": "2e3003a6acce3aab9116019a41a7d988ee4c24a4a8fbabb0131348c7d6b03556",
       "t": "The next scene. Dawn, after an entire assignment they had worked on all night vanished. Yeoni gave a small, lonely laugh at the empty screen."
     },
     {
@@ -352,15 +352,15 @@
     },
     {
       "id": "ep-04:58",
-      "source": "그리고 몇 초 뒤, 그 웃음이 조용히 지워졌다. 방 안에 자판 두드리는 소리도 멎었다.",
-      "sourceHash": "d224d46045edbb15eb144e5e74bf7a1e9ff5f5945b5898882a89864a874a9c6d",
-      "t": "A few seconds later, the smile quietly disappeared. The sound of typing in the room stopped too."
+      "source": "다시 고쳐 보겠다고 자판을 몇 번 두드리다 두 손으로 얼굴을 가렸다.",
+      "sourceHash": "03d409e389c897fc4ea8e03dd76b01785f36b6cd5a30a33e7b30ae90082da203",
+      "t": "She tapped a few keys, trying to get the file back, then covered her face with both hands."
     },
     {
       "id": "ep-04:59",
-      "source": "다음 장면. 면접이 취소됐다는 문자. 그걸 받고 친구에게 보낸 메시지.",
-      "sourceHash": "b4ad59e3f8cd0dd506fb37f5c287f5af974c64ac96fda45dd16f3896450f905e",
-      "t": "The next scene. A text saying an interview was canceled. The message Yeoni sent a friend afterward."
+      "source": "면접 취소 문자를 받았을 땐 그걸 또 캡처해서 친구한테 보냈다.",
+      "sourceHash": "f8aa943dee7b3937f0b553e51f4265524e829d1adc9bc9986f6bb40fec3edb02",
+      "t": "When the text came canceling her interview, she’d even taken a screenshot and sent it to her friend."
     },
     {
       "id": "ep-04:60",
@@ -382,15 +382,15 @@
     },
     {
       "id": "ep-04:63",
-      "source": "연이는 눈을 감았다. 가볍게 넘긴 줄 알았다. 웃어서 지나간 줄 알았다. 그런데 전부 여기 있었다. 검은 물 밑바닥에, 하나도 지워지지 않은 채로 가라앉아 있었다.",
-      "sourceHash": "187e8c2d33b31b52c2e11425f16a294db6d9fa8a908c731ed629511dee3ee717",
-      "t": "Yeoni closed their eyes. They thought they had brushed it off. Thought laughter had carried them past it. But everything was here. Settled at the bottom of the black water, not one thing erased."
+      "source": "연이는 눈을 감아 버렸다. 보낸 적도 없는데. 쓰고 지운 말까지 여긴 다 남아 있었다.",
+      "sourceHash": "fb0c29002aa885e0519405827dd9e8972708f38d05859dab46a352bb67d576c4",
+      "t": "Yeoni shut her eyes. She’d never even sent that. Down here they kept everything, right down to the words she’d typed and erased."
     },
     {
       "id": "ep-04:64",
-      "source": "너는 항상 말끝을 웃음으로 틀어막아. 아프면 아프다고 하면 되는데, 꼭 드립부터 쳐.",
-      "sourceHash": "47fd8ccffca272cd6360957c53bbedc5569a86bcc92b4ee7673dba3774f9d57e",
-      "t": "You always stop your sentences with laughter. You could say it hurts when it hurts, but you have to crack a joke first."
+      "source": "네가 저렇게 웃으면서 보내면 걔가 어떻게 알아. 너 지금 울고 있는 거.",
+      "sourceHash": "869f19131d0882c66a4b73436ae54f3a2e5dc7bd15ca2326230a17a634deea90",
+      "t": "How’s she supposed to know you’re crying if all you send her is a laugh?"
     },
     {
       "id": "ep-04:65",
@@ -460,9 +460,9 @@
     },
     {
       "id": "ep-04:76",
-      "source": "검은 물 위쪽에 금빛이 아득하게 어른거렸다. 영냥이였다. 그는 물속으로 들어오지 못한 채, 수면 위에서 발톱으로 물결만 긁어 대고 있었다. 해수의 심연은 닫힌 물이라, 바깥의 힘은 이 안까지 쉽게 닿지 못했다.",
-      "sourceHash": "669a5b64f1472624614e5912cc9bdec47d8a46f444704573c94e6ff8d6988fd2",
-      "t": "Far overhead, gold shimmered in the black water. Yeongnyangi. Unable to enter, he could only scrape the ripples with his claws from above. The Abyss of Hae Water was sealed water; outside power could not easily reach within."
+      "source": "저 위로 금빛 발톱이 보였다. 영냥이가 같은 자리를 몇 번이고 긁어 대는데도 수면엔 흠집 하나 나지 않았다. 닫힌 물이라더니 저렇게 가까이 있는 발도 닿질 않았다.",
+      "sourceHash": "299c7116ae9d7b0ec15417ab545118304e4bca2e9effff1c32a72662032408f4",
+      "t": "Above her, golden claws scraped the same spot over and over without leaving a scratch. So this was what Yeongnyangi had meant by sealed water. His paw was so close, and he still couldn’t reach her."
     },
     {
       "id": "ep-04:77",
@@ -550,9 +550,9 @@
     },
     {
       "id": "ep-04:91",
-      "source": "내 얼굴로, 내 목소리로, 내 말투로. 풀세트로 팩트를 두들겨 맞는 기분, 너는 모르지.",
-      "sourceHash": "2ce61583056e5254e781f51258840de225743c0b538afde0351457bce0a800c8",
-      "t": "My face, my voice, my way of talking. You have no idea how it feels to get beaten up by a whole matching set of facts."
+      "source": "내 목소리로 내 흉 보니까 좋냐? 말대꾸를 하려니까 내가 양쪽 다 해 본 소리야.",
+      "sourceHash": "ee473f6c269e62f18ebd5b5782e467722a3e311cf7d347ba3d4bd0ce2e44f601",
+      "t": "Having fun running me down in my own voice? Every time I try to argue back, I realize I’ve said both sides of this before."
     },
     {
       "id": "ep-04:92",
@@ -592,8 +592,8 @@
     },
     {
       "id": "ep-04:98",
-      "source": "검은 물속에 또 하나의 장면이 떠올랐다. 불 꺼진 방. 연이가 혼자 앉아, 아무 일도 없다는 듯 휴대폰을 만지작거리고 있었다. 그런데 화면은 꺼져 있었다.",
-      "sourceHash": "69c8c43ea6a99c2798398856a591e5aa30bba6504ad0d3dcfc26a4d0d8209632",
+      "source": "불 꺼진 제 방이 또 보였다. 연이는 한참이나 휴대폰 화면을 문지르고 있었다. 새까맣게 꺼진 화면을.",
+      "sourceHash": "c8207680e51df0ad0bf50363b8c8792d84b06d3968564e6aa3e08e879b2be22d",
       "t": "Another scene appeared in the dark water. An unlit room. Yeoni sat alone, fiddling with a phone as though nothing was wrong. But the screen was off."
     },
     {
@@ -670,8 +670,8 @@
     },
     {
       "id": "ep-04:111",
-      "source": "기포들이 뚝 멈췄다. 거울 속 연이도 돌던 걸음을 멈췄다. 연이는 천천히 고개를 들고 젖은 앞발로 가슴을 짚었다. 심장이 거기서 뛰고 있었다.",
-      "sourceHash": "4c9ddba6be233c29321ddb9e0c683451d63b9994f6b7a79a994e301881c51c8a",
+      "source": "쉴 새 없이 올라오던 기포가 멎었다. 가슴을 짚으니 머리끝까지 울리던 두근거림이 고스란히 앞발에 전해졌다.",
+      "sourceHash": "9bb1d945657a09e116ee0b40833c9d61516dba7604154479cb1a26c5b6af4352",
       "t": "The bubbles stopped dead. The reflected Yeoni stopped circling too. Yeoni slowly raised their head and touched their chest with a wet hoof. Their heart was beating there."
     },
     {
@@ -694,9 +694,9 @@
     },
     {
       "id": "ep-04:115",
-      "source": "별일 아니라고 했는데. 나한테는, 진짜 별일이었어.",
-      "sourceHash": "3bf5c927263a203490433825bdec097e841c9545171a1ca412be3b8065a98334",
-      "t": "I said it was nothing. But to me, it really was something."
+      "source": "별일 아니라고 했지. 근데 나한텐 그날 제일 큰일이었어.",
+      "sourceHash": "629a2ee196165e0906ff49b38400c283a152000632e54d5bd5adb84467269fbd",
+      "t": "I said it was no big deal. It was the biggest thing that happened to me that day."
     },
     {
       "id": "ep-04:116",
@@ -712,14 +712,14 @@
     },
     {
       "id": "ep-04:118",
-      "source": "신경 안 쓴다고 했는데. 사실 밤마다 그 생각만 했어.",
-      "sourceHash": "18f5d3c746bc71f2e1eb894a2b218d7328ba8d2471b2f361f93960ee265f7cdf",
-      "t": "I said I didn't care. Actually, it was all I thought about every night."
+      "source": "신경 안 쓴다고 해 놓고 밤마다 다 생각났어. 그때 뭐라고 대답할걸, 하고.",
+      "sourceHash": "9bc8ec2153045a186be612a9259d394f3f0928a72a5dc810899e55a139d515e5",
+      "t": "I said I didn’t care. Then every night I’d go over it all again, thinking of what I should’ve said."
     },
     {
       "id": "ep-04:119",
-      "source": "퐁. 검은 물이, 아주 조금 가벼워졌다. 어깨를 누르던 무게가 한 겹 벗겨졌다.",
-      "sourceHash": "401d780b05c5e43977276d407eb31bccabf9386f628027adaddec61a57ba35a0",
+      "source": "어깨를 짓누르던 물이 기포 하나 터질 때마다 조금씩 가벼워졌다.",
+      "sourceHash": "46b8c1bb3480dde6a14b5ca4a58670337be2bbf3e49e6dbf82118596ece2723d",
       "t": "Pop. The black water grew a little lighter. A layer of weight lifted from their shoulders."
     },
     {
@@ -730,9 +730,9 @@
     },
     {
       "id": "ep-04:121",
-      "source": "연이는 눈을 감았다. 이 다음 한마디만은 하고 싶지 않았다. 입 밖에 내는 순간 진짜가 되어버릴 것 같아서. 그런데 삼키면, 영영 이 바닥에 남을 것 같아서. 연이는 눈을 떴다.",
-      "sourceHash": "ef57865e9d1b1a8cfd58aa664cc0be7c10db342a7132f5cb4f601c4690fe558a",
-      "t": "Yeoni closed their eyes. This next sentence was the one they did not want to say. Speaking it felt as though it would make it real. But swallowing it felt as though they would remain on this bottom forever. Yeoni opened their eyes."
+      "source": "마지막 말이 목에 걸렸다. 이것까지 꺼내면 내일도 모레도 계속 그럴 것 같았다. 연이는 아까 빈 말풍선이 떠올라 사라진 쪽을 보았다.",
+      "sourceHash": "25ea6f42f8f08088e04567b59a268b3498f96b322bdaddf44d783fbcbb2bdf29",
+      "t": "The last words stuck in her throat. If she said this much, maybe tomorrow would be the same, and the day after. She looked toward the spot where the empty speech bubble had drifted away."
     },
     {
       "id": "ep-04:122",
@@ -748,14 +748,14 @@
     },
     {
       "id": "ep-04:124",
-      "source": "계속 안 풀릴까 봐 무서웠고, 내가 뭔가 크게 잘못한 건가 싶어서 무서웠고,",
-      "sourceHash": "200393075c241e4cb1c407cdeec95dec22c9b3ae5e2a563c714ad77a68a0a334",
-      "t": "I was scared things would keep going wrong. Scared I'd done something terribly wrong without knowing it."
+      "source": "내일도 이러면 어떡하지. 내가 뭘 그렇게 잘못했나. 매일 그 생각만 했어.",
+      "sourceHash": "985b287dfd5cb17c287daef34152eb5a5e940ca770edb074cd0614e87c15433a",
+      "t": "What if tomorrow’s like this, too? What did I do that was so wrong? That’s all I could think about, every day."
     },
     {
       "id": "ep-04:125",
-      "source": "웃고 넘기면 진짜로 괜찮아질 줄 알았는데, 안 괜찮아서 더 무서웠어.",
-      "sourceHash": "0e9a568064880b7c8f08645f4f9c6c9a641e26e074a0c2c80b518f63515d0d67",
+      "source": "웃다 보면 언젠간 괜찮아질 줄 알았거든. 근데 그게 안 되더라.",
+      "sourceHash": "55c4df5c02b8b068ef9d9b713630de2438d3045f245eec0fd3ad4d2dcc0d079a",
       "t": "I thought laughing it off would make me really okay. But I wasn't okay, and that scared me even more."
     },
     {
@@ -790,15 +790,15 @@
     },
     {
       "id": "ep-04:131",
-      "source": "물을 밀어내지 않았다. 도망치지도 않았다. 덩굴은 검은 물 아래로 천천히 뿌리를 내렸다. 그리고 아주 작게 파르르 떨었다. 마치, 물을 처음으로 마셔보는 것처럼.",
-      "sourceHash": "d349bcf48fd0172f7e5ebcf71bde6aee4324894b564ec6f6e9a737623b7c179e",
-      "t": "It did not repel the water. It did not run. The vine slowly put down roots into the black depths, then trembled just a little, as though drinking water for the first time."
+      "source": "덩굴 끝에서 돋은 잔뿌리가 물을 한 모금씩 빨아들였다. 연이의 앞발을 타고 잘게 떨리는 감촉이 올라왔다.",
+      "sourceHash": "b874885422a541e4af50beccf206961c092e9ef47e0a2beb5054bb0b435367f6",
+      "t": "Fine roots sprouted from the tip of the vine and took little sips of water. A tremor ran up through Yeoni’s hoof."
     },
     {
       "id": "ep-04:132",
-      "source": "연이는 그 감각을 온몸으로 느꼈다. 차가운 물이 전부 적은 아니었다. 그 안엔 외로움도, 무서움도, 끝내 못 보낸 말들도 있었다. 하지만 그건 자기를 죽이려는 물만은 아니었다. 그 물이 있었기에, 이 작은 새싹도 목을 축이며 자랄 수 있었다.",
-      "sourceHash": "d5d7d9f4979139fc8dc760f4de3a3bd3188ca3edab8af650a574edb76be0da35",
-      "t": "Yeoni felt it throughout their body. Not all the cold water was an enemy. It held loneliness, fear, words never sent. But it was not only water that meant to kill them. Because it existed, this tiny shoot could drink and grow."
+      "source": "종일 물 한 모금 못 마시고 돌아와 컵에 코를 박고 마실 때처럼 속까지 서늘해졌다. 어떻게 이렇게 달지. 자기를 여기까지 끌고 내려온 바로 그 물인데.",
+      "sourceHash": "312d1b8f39e59b525660109ed369216aef109b5acdbbf801dee4c0d9a2b8087f",
+      "t": "The coolness went right through her, like burying her nose in a glass after a whole day without a drink. How could it taste so sweet? This was the very water that had dragged her down here."
     },
     {
       "id": "ep-04:133",
@@ -820,9 +820,9 @@
     },
     {
       "id": "ep-04:136",
-      "source": "그 말이 이상하게도 명치 아래에 콕 박혔다. 연이의 웃음 밑엔 늘 깊은 물이 고여 있었다. 귀찮고 무겁고 차가운 물. 그래도 그 안에, 뿌리가 있었다.",
-      "sourceHash": "1c313266fd843693c28b08e950929b62bb2ad8705f4c1412e823d52bd709ff53",
-      "t": "The words landed strangely beneath Yeoni's ribs. Beneath their smile, deep water had always gathered. Tiresome, heavy, cold water. Yet there were roots inside it."
+      "source": "제 웃음 밑에 저런 물이 고인 줄은 몰랐다. 새싹의 뿌리는 연이보다 먼저 거길 찾아갔다.",
+      "sourceHash": "c6c4933e6465a2f789a7c456cfaa05a1e2660f92a209bcddc3fbe9245ef7adcc",
+      "t": "She’d had no idea so much water had pooled beneath her smile. The little shoot’s roots had found it before she did."
     },
     {
       "id": "ep-04:137",
@@ -880,9 +880,9 @@
     },
     {
       "id": "ep-04:146",
-      "source": "처음으로 그런 생각이 들었다. 무섭기만 하던 물이 조금 다르게 보였다. 차갑지만 맑았고, 어둡지만 비어 있지 않았다. 그 안엔 버리지 못한 날들이 가라앉아 있었다.",
-      "sourceHash": "6cf1891232d339e08d6c83317ab903e9d072c2b847f23c60179bcef9e66385a1",
-      "t": "For the first time, Yeoni thought so. Water that had only frightened them began to look different. Cold, but clear. Dark, but not empty. Days they had never been able to let go of lay sunk within it."
+      "source": "물이 맑아지니 바닥까지 다 보였다. 없애고 싶었던 날들 사이사이를 뿌리가 벌써 저만큼이나 헤집고 다녔다.",
+      "sourceHash": "5afb712b24df2afc0b0a7b2d04af40d2198a7dac21bf3cf58b4d9574bf4e8fbe",
+      "t": "The water cleared all the way to the bottom. The roots had already wound their way deep among the days she’d wished she could erase."
     },
     {
       "id": "ep-04:147",
@@ -910,20 +910,20 @@
     },
     {
       "id": "ep-04:151",
-      "source": "그리고 작은 꽃이 피었다. 검은 심연 한복판에서. 말도 안 되게 작지만, 분명히 살아 있는 꽃이었다.",
-      "sourceHash": "de908a559b9857385c4fe680ca8d19dd00b0e2a29c41c97a2045325697f90774",
+      "source": "깊은 물 밑에서 꽃 한 송이가 막 벙글고 있었다. 눈을 떼면 다시는 못 찾을 만큼 조그마했다.",
+      "sourceHash": "bd81944a4713a6cae3834da66f2e9b8428bb34b6a717d3245191aaa937bca9ea",
       "t": "Then a small flower bloomed in the center of the black abyss. Absurdly small, but undeniably alive."
     },
     {
       "id": "ep-04:152",
-      "source": "연이는 그 꽃을 보며 숨을 멈췄다. 아직 약하고, 아직 작고, 아직도 많이 무섭지만—그래도 살아 있는 것.",
-      "sourceHash": "e68eb95e672ff476569f573a4a9e640084bd5ce4d05bbe4fd7b67f67ca5df045",
-      "t": "Yeoni held their breath at the flower. Still weak, still small, still terribly frightened—yet alive."
+      "source": "연이는 숨도 살살 쉬었다. 코에서 기포라도 하나 올라가면 꽃잎이 다칠까 봐.",
+      "sourceHash": "1f10f6cae2f1fd3cb9b017cd7679811203238c5d8b8c3bbf249bc30a21b453fa",
+      "t": "Yeoni barely dared to breathe. One bubble from her nose might bruise a petal."
     },
     {
       "id": "ep-04:153",
-      "source": "위에서 영냥이의 목소리가 쏟아졌다. 금빛 발톱이 수면을 갈랐다. 빛이 폭포처럼 밀려들었다. 연이는 위로 떠올랐다. 물이 끌어내리지 않고, 등을 밀어 올려주었다.",
-      "sourceHash": "82ce75b8920d040144902f2329d196276c52e5a521164fa4e9a52f3d9a3e8d46",
+      "source": "머리 위에서 영냥이가 불렀다. 금빛 발톱 사이로 빛이 쏟아져 들어오고 등 밑으로 물살이 받쳐 들었다. 연이는 헤엄 한 번 안 치고도 떠올랐다.",
+      "sourceHash": "c48df67a92c6010d06051d6ff204caa8ad040d8a36bdb92f9a54e6c309f26ea2",
       "t": "Yeongnyangi's voice poured down from above. Golden claws parted the surface. Light rushed in like a waterfall. Yeoni rose. Instead of pulling them under, the water pushed their back upward."
     },
     {
@@ -1000,9 +1000,9 @@
     },
     {
       "id": "ep-04:166",
-      "source": "그건 이제 단순한 글자 두 개가 아니었다. 작은 꽃과 깊은 물.",
-      "sourceHash": "78376184bbf10f5deae13273ca5c0e3cae90d1d15e0561256d5e795417460446",
-      "t": "They were no longer merely two characters. A small flower and deep water."
+      "source": "한 글자에는 방금 전 제 앞발을 감은 새싹이, 다른 한 글자에는 등 밑을 받쳐 올린 물살이 보였다.",
+      "sourceHash": "31d4b5141f3791d3b4ff61b4f6550dc3251879a3c88d58a40e3517691671a027",
+      "t": "In one character she could see the shoot that had just curled around her hoof. In the other, the current that had lifted her up by the back."
     },
     {
       "id": "ep-04:167",
@@ -1060,9 +1060,9 @@
     },
     {
       "id": "ep-04:176",
-      "source": "거울 속 연이가 손을 치켜들었다. 수많은 거울 조각이 그녀 뒤로 병풍처럼 떠올랐다. 조각마다 다른 연이의 얼굴이 비쳤다. 질투하는 연이. 포기하는 연이. 남과 비교하는 연이. 억지로 웃는 연이. 자기 자신조차 믿지 못하는 연이.",
-      "sourceHash": "504b8cb2583c97fc45100a43db6b60e248036c20ea5f8392ed556696c0e5ddb0",
-      "t": "The reflected Yeoni raised a hand. Countless mirror shards floated behind like a folding screen. Each reflected a different Yeoni. Jealous Yeoni. Giving-up Yeoni. Yeoni comparing themself to others. Yeoni forcing a smile. Yeoni unable to trust even themself."
+      "source": "거울 속 연이가 손을 들자 뒤로 거울 조각들이 병풍처럼 펼쳐졌다. 남이 잘되는 꼴에 속이 꼬여 입만 웃고 있던 날이 하필 맨 앞에 걸렸다. 그 뒤에도 연이가 보고 싶지 않은 얼굴들이 줄을 서 있었다.",
+      "sourceHash": "1d49bc18e42d90e5118d53d8fe5fd06e63a136b99c43bd2c8b6811f3c5de9e77",
+      "t": "The girl in the mirror lifted a hand. Shards fanned out behind her like a folding screen. Right at the front, of all things, was the day Yeoni had smiled through a nasty pang of envy at someone else’s good news. More faces she didn’t want to see lined up behind it."
     },
     {
       "id": "ep-04:177",
@@ -1072,8 +1072,8 @@
     },
     {
       "id": "ep-04:178",
-      "source": "연이는 숨을 들이켰다. 조금 전까지였다면 겁부터 났을 것이다. 지금도 겁은 났다. 하지만 아까와 똑같은 겁은 아니었다. 앞발 안쪽엔 乙의 온기가, 가슴 깊은 곳엔 亥의 물이 고여 있었다.",
-      "sourceHash": "1d3b7694a11fccc633c82e694f9711a4fb5f508e850162cb6c9344c311a74a99",
+      "source": "무섭기로는 여전했다. 연이는 앞발에 고인 乙의 온기를 느끼며 숨을 깊게 들이쉬었다. 가슴속에서 亥의 물이 따라 움직였다.",
+      "sourceHash": "4063efce59f3e767824d8289b358c59ef5c14fe59cd10c733cee6305d201ffba",
       "t": "Yeoni drew breath. A moment ago, fear would have come first. They were still afraid. But it was not quite the same fear. Eul's warmth rested in their hooves; Hae's water gathered deep in their chest."
     },
     {

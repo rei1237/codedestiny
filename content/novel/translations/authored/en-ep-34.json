@@ -10,14 +10,14 @@
   "beats": [
     {
       "id": "ep-34:1",
-      "source": "발밑이 흔들렸다. 연이는 눈을 떴다. 나무 갑판이었다. 갑판 너머로 별이 강물처럼 흘러갔다.",
-      "sourceHash": "23a49642572f72566815cfc2f329d8b34d7918cef007ca9e01b042dca07d74a1",
+      "source": "발밑이 기우뚱해서 눈을 떠 보니 나무 갑판 위였다. 뱃전 너머로 별들이 강물처럼 흘러가고 있었다.",
+      "sourceHash": "e0fb72c786461eec5bd5fcdbd19f42bb46c7eacbf6c1cb3c3571145545283eb2",
       "t": "The ground beneath them rocked. Yeoni opened their eyes to a wooden deck. Beyond it, stars flowed like a river."
     },
     {
       "id": "ep-34:2",
-      "source": "배였다. 돛 대신 커다란 놋쇠 고리가 겹겹이 돌았다. 고리마다 별자리 그림이 새겨져 있었다.",
-      "sourceHash": "0e27f4396a1aa62640dd1386678bb9782f99e0070de8c64944cbc2741a3aa8e1",
+      "source": "돛이 있어야 할 자리엔 큼직한 놋쇠 고리들이 겹겹이 맞물려 돌았다. 하나하나에 별자리가 새겨져 있었다.",
+      "sourceHash": "b065db144e0e5b7241ae93c964606a245059e86ecf0c14704fcd85a61df35b14",
       "t": "It was a ship. Instead of sails, great brass rings rotated in overlapping layers. Constellations were engraved on every ring."
     },
     {
@@ -52,8 +52,8 @@
     },
     {
       "id": "ep-34:8",
-      "source": "모카가 난간으로 뛰어갔다. 별바다에 대고 무언가를 쏟으려다, 아무것도 안 나와서 더 괴로워했다.",
-      "sourceHash": "4db17ee34005d872c8fa6c93de9793218650349981aceb1cae4266769d4849d6",
+      "source": "모카는 난간까지 달려가 별바다 위로 고개를 쑥 내밀었다. 속은 뒤집히는데 나오는 게 없어 더 죽을 맛이었다.",
+      "sourceHash": "129ba7103efa2848fac819bdc5ffd14d50cf1048427b60dfe22a02420ba2fd61",
       "t": "Moka ran to the railing and tried to empty his stomach into the starry sea. Nothing came out, which only made him more miserable."
     },
     {
@@ -94,8 +94,8 @@
     },
     {
       "id": "ep-34:15",
-      "source": "연이는 메모장을 폈다. 서한비, 끌려감, 꼭 찾기. 그 위에 한 줄을 더 적었다. 네오 손, 나중에 꼭 보기.",
-      "sourceHash": "f5a02cb8171d886deb92a07e1d9cd339fe5486e66b091961282b6b1cd1c72d8a",
+      "source": "연이는 메모장을 펴서 ‘서한비, 끌려감, 꼭 찾기’ 바로 위에 한 줄을 끼워 넣었다. 네오 손, 나중에 꼭 보기.",
+      "sourceHash": "092d224e157c6e3992cd2a8033602037465a3d85656c6cd47b134cc0597d1d23",
       "t": "Yeoni opened their notebook. Seo Hanbi. Dragged away. Must find her. Above that, they added: Neo's hand. Must see it later."
     },
     {
@@ -118,8 +118,8 @@
     },
     {
       "id": "ep-34:19",
-      "source": "열두 조각 피자 맞아요. 조각마다 집이라고 불러요.",
-      "sourceHash": "d675389c86be15cbeb7564b2c4b1b8b52f93e0b22577be8427405cccc515617a",
+      "source": "그럼 열두 조각짜리로 하죠. 여기선 그 한 조각을 집이라고 부르거든요.",
+      "sourceHash": "f9574087da7088f9b76f21af0ea3d18ff0528d8a3356555b70cff7b4c210d425",
       "t": "Yes, a twelve-slice pizza. Each slice is called a house."
     },
     {
@@ -160,20 +160,20 @@
     },
     {
       "id": "ep-34:26",
-      "source": "첫 번째 집, 상승궁 사자자리예요. 숙녀분 현관에 고양이님이 서 계시네요.",
-      "sourceHash": "1f1a3ccee9a2f3e01e95f75b7fad2e3463c88854b1423d413c51b004ef9a0169",
+      "source": "첫 번째 집, 상승궁이 사자자리네요. 어라, 숙녀분 현관 앞에 고양이님이 버티고 계신데요?",
+      "sourceHash": "9e2a34cffe261eaa8da02987869c6d2b1a1d8916a512bcaa6d83ff02e8143027",
       "t": "First house. Leo rising. Mr. Cat stands in your front entrance."
     },
     {
       "id": "ep-34:27",
-      "source": "네오가 외투 깃을 고쳐 세웠다. 아무 말도 하지 않았다. 귓바퀴만 조금 붉어졌다.",
-      "sourceHash": "62dcfc1d29c21c942edc4e40be14a4caaf509d46ab505b3b0563860cb8958b16",
+      "source": "네오가 말없이 외투 깃을 추켜세웠다. 귓바퀴에 살짝 오른 붉은 기까지 가리기엔 깃이 좀 짧았다.",
+      "sourceHash": "9bb851958d15daed2af4117cd4d63b5873dd67a8b71d1404d374198543b48fbf",
       "t": "Neo adjusted his coat collar. He said nothing. Only the rims of his ears reddened."
     },
     {
       "id": "ep-34:28",
-      "source": "바로 옆엔 금성, 사랑의 별이에요. 현관에 딱 붙어 있네요.",
-      "sourceHash": "74ae5e16d9d83120f2f7f8e96541cf8f7be82c0206c23d3f69972af6b591d2d6",
+      "source": "바로 옆에는 사랑의 별 금성이… 이것 참, 현관에 아주 딱 붙어 있네요.",
+      "sourceHash": "0bccb794edcfc545a1a6f492d9379dffaf24b9d49eeae414130a79ce08fb7379",
       "t": "Right beside it, Venus, the planet of love. Snug against the entrance."
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "id": "ep-34:32",
-      "source": "고리는 돌지 않았다. 대신 배가 뒤로 한 뼘 밀려났다. 유리 아래 어딘가에서 쇠사슬이 한 마디 감기는 소리가 났다.",
-      "sourceHash": "7abcc49549e062d3b258347568aa2f6007fbecebcf4c3044bead27b5f10ff5f2",
+      "source": "고리는 꿈쩍도 않고 배만 뒤로 한 뼘 밀렸다. 철컥. 유리판 밑 어딘가에서 사슬이 한 마디 감겼다.",
+      "sourceHash": "44a41f517878b95d8c2453a4151413c56451d9c12931de0937f649f7bcdafc89",
       "t": "The rings didn't turn. Instead, the ship slid back a handspan. Somewhere beneath the glass, a chain wound one link tighter."
     },
     {
@@ -244,8 +244,8 @@
     },
     {
       "id": "ep-34:40",
-      "source": "연이는 유리판에 귀를 댔다. 소리는 원의 아래쪽, 동쪽 문턱 바로 위에서 났다. 그곳만 유리 아래가 흐렸다.",
-      "sourceHash": "40b9483f63cc63287c8f6286002e135c69c8ade87b10b704a7868699068a57a4",
+      "source": "유리판에 귀를 대고 소리가 나는 쪽을 짚어 봤다. 원의 아래쪽, 동쪽 문턱 바로 위였다. 그 자리만 유리 밑이 뿌옇게 흐려 있었다.",
+      "sourceHash": "57becc33887e1f85f4e70f1b0180f66ecc35a17cebcdce63b9bfc793a340a451",
       "t": "She pressed her ear to the glass. The sound came from below the circle, just above the eastern threshold. Only there was the glass cloudy."
     },
     {
@@ -310,8 +310,8 @@
     },
     {
       "id": "ep-34:51",
-      "source": "현관에 큰 고양이가 서 있대. 내 차트.",
-      "sourceHash": "0afe50f10702451e5d2683cf234ae6df2e1986c474a26685b1c06f49b2c01ee8",
+      "source": "그나저나 내 차트에 말이야. 현관에 웬 커다란 고양이가 한 마리 서 있다던데.",
+      "sourceHash": "d6b0b5714007707d87f99b8b506f23e7dc61ced9165d3b7687ff334a51a38684",
       "t": "They say there's a big cat at the entrance. In my chart."
     },
     {
@@ -322,32 +322,32 @@
     },
     {
       "id": "ep-34:53",
-      "source": "좋아하는 거 다 보여. 귀가 빨개졌는데?",
-      "sourceHash": "3c8f392288b0ad020bee931fdf7f0f3874d2debd8ec73ec7380ac9f0e10c4489",
+      "source": "너 그거 좋았지? 귀 빨개진 거 다 봤어.",
+      "sourceHash": "139b611dc8e8b386aa682dbaf9f2cdb670fe791cd1609b2b535168096193087c",
       "t": "I can tell you like that. Your ears are red."
     },
     {
       "id": "ep-34:54",
-      "source": "바람이 차서 그래. 얼굴 붉어진 건.",
-      "sourceHash": "bda4b3deab2cb10d6cd16e2ff65514aa57696ea4b1b41f33fd788bd11cfbe414",
+      "source": "얼굴 좀 붉어진 걸 가지고. 바람이 차서 그래.",
+      "sourceHash": "1aeff73a5f4807bf94195e169b897bafdea5c4af2e205a35b2b8615d5abd4180",
       "t": "The wind is cold. That's why I'm flushed."
     },
     {
       "id": "ep-34:55",
-      "source": "바람은 반대쪽에서 불고 있었다. 연이는 굳이 말하지 않고 네오 옆에 앉았다.",
-      "sourceHash": "9a94aed796601b506b6c80329e9950e0e58acfca29ff13cb618c95f31f1716e7",
+      "source": "바람은 반대쪽에서 불어오고 있었다. 연이는 그 얘기까진 안 하고 네오 옆에 앉았다.",
+      "sourceHash": "8072ae9fdf06d0bfe235c75da6f4ed6075a2f83e3786f6bf2aa3bb9244c77242",
       "t": "The wind was blowing from the other side. Yeoni chose not to mention it and sat beside Neo."
     },
     {
       "id": "ep-34:56",
-      "source": "네오. 나 처음 봤을 때, 너도 내 현관 봤어? 첫인상 같은 거.",
-      "sourceHash": "32e0fe27b174d9c078881adc72924ffa01b8495466729f4b530bb9911955332d",
+      "source": "너도 처음 만났을 때 내 현관 같은 거 봤어? 그러니까, 내 첫인상 어땠어?",
+      "sourceHash": "38a5a516975fd9a8b28ca44a4119ced3532ec4d9edb18b86dc775818b7da24f2",
       "t": "Neo. When you first saw me, did you see my front entrance too? My first impression, I mean."
     },
     {
       "id": "ep-34:57",
-      "source": "봤다. 우산이 뒤집힌 채로 화를 내고 있었다.",
-      "sourceHash": "fdbeaab97db9f750897037ab82a79a324fb2c6ff7cf9991d2ca97532f94c7f2f",
+      "source": "봤지. 우산이 뒤집혀서 잔뜩 화가 나 있더군.",
+      "sourceHash": "466f2513f62af06eed9700c9d41652e3d1b889014df8ca5132efd69db3ad133a",
       "t": "I did. You were angry, holding an umbrella that had blown inside out."
     },
     {
@@ -358,14 +358,14 @@
     },
     {
       "id": "ep-34:59",
-      "source": "뒤집힌 우산을 끝까지 들고 있더라. 그게 처음 기억나는 모습이야.",
-      "sourceHash": "efb150780db45676de683fa59f548cbf9716b6cb2c14aaa6a3ce65323acf934c",
+      "source": "그런데 그 우산을 끝까지 들고 가더라. 널 처음 봤을 때를 생각하면, 난 그게 제일 먼저 생각나.",
+      "sourceHash": "09e2b800c2a950853849059c67177bb2e0bd51ff7aa23349205b009c8bdfc3a1",
       "t": "You kept holding that inside-out umbrella until the end. That's the first image I remember."
     },
     {
       "id": "ep-34:60",
-      "source": "연이가 무릎을 끌어안자 네오의 어깨가 닿았다. 따뜻했다. 오른손만 여전히 소매 안에 숨어 있었다.",
-      "sourceHash": "8c4149da329378b27f895bc991080a629a65ea71326443a51953188877325840",
+      "source": "무릎을 끌어안고 앉으니 네오와 어깨가 닿았다. 이렇게 따뜻한데 오른손만은 여태 소매 안에 꼭 감춰 두고 있었다.",
+      "sourceHash": "fe5bf8fe483cc5caeeabc2827aca56e432e13512e17976b9452f14fb8ce1eaba",
       "t": "Yeoni hugged their knees, brushing against Neo's shoulder. It was warm. Only his right hand stayed hidden inside his sleeve."
     },
     {
@@ -544,8 +544,8 @@
     },
     {
       "id": "ep-34:90",
-      "source": "윤달이 말을 멈췄다. 장갑 낀 오른손을 탁자 위에 올려놓았다. 장갑 끝에서 검은 금이 팔꿈치 쪽으로 기어가고 있었다.",
-      "sourceHash": "99c01fc0a7480220305f640b5a6918e37338a9d0b7798866c05d49944642dd7a",
+      "source": "그 말을 끝으로 윤달이 탁자에 오른손을 올려놓았다. 장갑 끝에서 삐져나온 검은 금이 팔꿈치 쪽으로 길어지고 있었다.",
+      "sourceHash": "33267537d1202c54d423d3666e2081a992635cfe81725a4cf4e1c7011b87b100",
       "t": "Yundal stopped. He laid his gloved right hand on the table. From the edge of the glove, a black crack crept toward his elbow."
     },
     {
@@ -568,8 +568,8 @@
     },
     {
       "id": "ep-34:94",
-      "source": "탁자 위로 윤달의 그림자가 흐려졌다. 연이는 눈을 비볐다. 그래도 흐렸다.",
-      "sourceHash": "60c811c46d0f4f1a03820e9b94a7ad361e71e7eb60db191086d2233179c559e3",
+      "source": "탁자 위에 드리운 윤달의 그림자가 희미해졌다. 눈을 비비고 다시 봐도 마찬가지였다.",
+      "sourceHash": "1d248c5aad89c461905dba068a0482b901957456340a4a3c536903801f033a9d",
       "t": "Yundal's shadow faded across the table. Yeoni rubbed their eyes. It was still faint."
     },
     {
@@ -580,14 +580,14 @@
     },
     {
       "id": "ep-34:96",
-      "source": "청토끼가 들고 튀었잖아요. 이 넓은 하늘 어디로 튀었는지.",
-      "sourceHash": "caa10e344a2daee05895c321396ee02b1453f2e0805c53dbf810d70669574c87",
+      "source": "그걸 들고 냅다 튄 게 청토끼잖아요. 이 넓은 하늘 어디 가서 그 토끼를 찾겠어요.",
+      "sourceHash": "d528094dbe0bd56cd885ae5ab707e806e90319fa82fab43a8ff7438e2124b69a",
       "t": "Blue Rabbit ran off with it. Who knows where in this enormous sky?"
     },
     {
       "id": "ep-34:97",
-      "source": "그 순간 배 옆구리에서 경쾌한 종소리가 울렸다. 딩동. 문 열리는 가게 종소리.",
-      "sourceHash": "ae7032c03a540afdd9b3e4f372d52d5ea19c2f2169f10b902d5ecda1622e45bb",
+      "source": "그 말이 떨어지기가 무섭게 배 옆구리에서 딩동, 가게 문 열릴 때나 들을 법한 소리가 났다.",
+      "sourceHash": "fc2fcb7dd00611bae1bfa2bc0e8c6deeb7f121f31d9c0c835946a698003de3b6",
       "t": "At that instant, a cheerful bell rang alongside the ship. Ding-dong. The bell of a shop door opening."
     },
     {
@@ -682,8 +682,8 @@
     },
     {
       "id": "ep-34:112",
-      "source": "윤달은 웃으며 말했다. 웃는 얼굴의 가장자리가 별빛에 조금씩 번져 있었다. 연이는 그 얼굴을 오래 보았다. 잊지 않으려고.",
-      "sourceHash": "005d44b6c27bbf8412377b5bb0a46d8c40f49186531a81a99ed4a0b182bbafa5",
+      "source": "윤달은 웃으면서 말했지만 그 얼굴은 벌써 가장자리부터 별빛에 녹아들고 있었다. 연이는 오래도록 그를 바라봤다. 지금 웃는 얼굴을 잊지 않으려고.",
+      "sourceHash": "a38f4a27cccf330f97bfcdc0bb29f864284b15f1368a94a3d12bd1bb7745b43c",
       "t": "Yundal smiled as he spoke. The edges of his smiling face blurred little by little into the starlight. Yeoni studied it for a long time, determined not to forget."
     },
     {

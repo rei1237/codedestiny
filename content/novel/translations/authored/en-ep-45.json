@@ -52,8 +52,8 @@
     },
     {
       "id": "ep-45:8",
-      "source": "웅덩이마다 달이 비쳤다. 그리고 웅덩이마다 연이가 비쳤다. 연이가 걸음을 멈춰도 물속의 연이는 반 박자 늦게 멈췄다.",
-      "sourceHash": "a2efa30f26fe573baf5d558f9722d9cdfbbf628a9aadf34e684bd40abfade4db",
+      "source": "웅덩이마다 달과 연이가 나란히 비쳤다. 연이가 걸음을 멈추고 반 박자가 더 지나서야 물속의 연이도 멈춰 섰다.",
+      "sourceHash": "1a6f8ce270f172cfd050fb5f1fca80ef0b9e0d0f921512338ba5ae28ee7d78e2",
       "t": "Every puddle reflected a moon. Every puddle reflected Yeoni. Even when Yeoni stopped, the Yeoni in the water stopped half a beat late."
     },
     {
@@ -70,8 +70,8 @@
     },
     {
       "id": "ep-45:11",
-      "source": "그때 안개가 내려왔다. 발목에서 무릎으로, 무릎에서 어깨로. 순식간이었다.",
-      "sourceHash": "e39ad0532b5234841987d18bffd58102b4ad3bae9fecc8ef537cc81799d71653",
+      "source": "발목께에 안개가 낀다 싶더니 눈 깜짝할 새 무릎을 지나 어깨까지 차올랐다.",
+      "sourceHash": "2546403ce14623dc89c32b624df171829d117db4abc214ffb126c8fdb415457d",
       "t": "Then mist descended. Ankles to knees, knees to shoulders. In an instant."
     },
     {
@@ -82,8 +82,8 @@
     },
     {
       "id": "ep-45:13",
-      "source": "연이가 손을 뻗었다. 손끝에 무언가가 스쳤다. 그리고 놓쳤다. 안개 속에서 모두의 목소리가 멀어졌다.",
-      "sourceHash": "39133113bf09754794a7e2417caa2694fe0f17af6073a666008cbfabf7d66d85",
+      "source": "연이의 손끝에 누군가의 손이 스쳤다. 잡기도 전에 놓쳐 버렸다. 바로 옆에서 들리던 목소리들이 안개 속으로 멀어졌다.",
+      "sourceHash": "72c1ddd2ea3130832df4f36956377467b4bf483e9daba68555f1501987ccb09d",
       "t": "Yeoni reached out. Something brushed their fingertips, then slipped away. Everyone's voices receded into the mist."
     },
     {
@@ -124,8 +124,8 @@
     },
     {
       "id": "ep-45:20",
-      "source": "서한비가 반 걸음 앞으로 나가려다 멈췄다. 연이의 운동화가 말라 있었다. 웅덩이를 그렇게 지나왔는데.",
-      "sourceHash": "1717c0ca8b626b7a05eb3a0a3a0d10bcb28ef508937bd6f801496ccbde202518",
+      "source": "한비는 반 걸음도 채 못 가서 멈춰 섰다. 이 많은 웅덩이를 지나왔는데 연이의 운동화가 보송보송했다.",
+      "sourceHash": "b2f415e025d1609d2d1895ee78aba519646a23e0ecb515d5bb3a09d67c4ec40b",
       "t": "Seo Hanbi began stepping forward, then stopped. Yeoni's sneakers were dry. After all those puddles."
     },
     {
@@ -178,8 +178,8 @@
     },
     {
       "id": "ep-45:29",
-      "source": "서한비의 우산 끝이 떨렸다. 대답하려는 입술이 움직였지만 소리가 나오지 않았다.",
-      "sourceHash": "21655d8c6dcf0d03ee00bca486ba403dc8bc063089e3fd40c517a58e3273eb9b",
+      "source": "한비의 우산 끝이 가늘게 떨렸다. 입술로는 벌써 몇 마디나 대답을 했는데 소리가 안 났다.",
+      "sourceHash": "d7ca7ee8a1d3226d68807a6b50abdf4afa4a5ab2e2f5cdafb1faecc0e4ee3098",
       "t": "Seo Hanbi's umbrella tip trembled. Her lips moved to answer, but no sound emerged."
     },
     {
@@ -196,8 +196,8 @@
     },
     {
       "id": "ep-45:32",
-      "source": "비가 내리기 시작했다. 달빛 속의 비였다. 그때 안개를 가르고 또 다른 발소리가 달려왔다. 첨벙, 첨벙. 웅덩이를 그대로 밟는 소리였다.",
-      "sourceHash": "babcba8090c8b6b6199f48fee5f8ff1bf890c99112435fb5e331e5567cc0f476",
+      "source": "달빛 사이로 비가 내리고 안개 너머에서 다시 발소리가 났다. 첨벙, 첨벙. 이번엔 아예 웅덩이를 밟고 달려오고 있었다.",
+      "sourceHash": "fa53b82999bd7e457c5b0a586c428d0715abded46a8798ac19695ffa78848e96",
       "t": "Rain began falling through the moonlight. Then more footsteps ran through the mist. Splash, splash. Straight through the puddles."
     },
     {
@@ -220,8 +220,8 @@
     },
     {
       "id": "ep-45:36",
-      "source": "젖은 연이가 마른 연이를 보았다. 마른 연이도 젖은 연이를 보았다. 둘의 얼굴은 똑같았다. 눈 밑의 부기까지.",
-      "sourceHash": "bf09d87b57d10dbbba729b1de7148c6bbf79f059934aa5099ebbc1b1099a9f27",
+      "source": "두 연이가 마주 봤다. 한쪽은 흠뻑 젖고 한쪽은 말랐는데, 얼굴만은 눈 밑이 부은 모양까지 똑같았다.",
+      "sourceHash": "8315dfece17faba75dd50950b4d5650aaaaafab0dbcc90e40d04b548ee17c67b",
       "t": "Wet Yeoni looked at dry Yeoni. Dry Yeoni looked back. Their faces were identical, down to the swelling beneath their eyes."
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-45:48",
-      "source": "비가 굵어졌다. 젖은 연이는 이를 딱딱 부딪쳤다. 마른 연이는 비를 맞는데도 젖지 않았다. 아무도 그걸 가리킬 만큼 침착하지 않았다.",
-      "sourceHash": "4dbbfdd6a9bff178050199c8a272f29d8658dc6da857d925af1678a861364691",
+      "source": "비가 굵어질수록 젖은 연이는 이를 더 심하게 딱딱거렸다. 그 비를 고스란히 맞으면서도 다른 연이는 여태 말라 있었다. 누구 하나 그걸 짚어 낼 정신이 없었다.",
+      "sourceHash": "d5ab34b5696765b81767879dec65a958770a2eca1f21b4a4e4d17a218286c4b1",
       "t": "The rain thickened. Wet Yeoni's teeth chattered. Dry Yeoni stood in the rain without getting wet. No one was calm enough to point it out."
     },
     {
@@ -322,8 +322,8 @@
     },
     {
       "id": "ep-45:53",
-      "source": "마른 연이가 손을 뻗었다. 서한비의 손에 든 우산을 향해서였다.",
-      "sourceHash": "b4ab85423ad82fcf9db4d7c0544a1f12937f066bd0f49dce0f744176ddb9b7d5",
+      "source": "그걸 기다리기라도 한 듯 마른 연이가 한비 손에 들린 우산으로 손을 뻗었다.",
+      "sourceHash": "9822c260b7c128c628684b6b8f6f6a6fd9660935b970ed59309c6982f8de225f",
       "t": "Dry Yeoni reached toward the umbrella in her hand."
     },
     {
@@ -334,8 +334,8 @@
     },
     {
       "id": "ep-45:55",
-      "source": "젖은 연이도 움직였다. 이를 부딪치며, 비틀거리며 서한비 쪽으로 걸어왔다. 그리고 가방을 머리 위로 들어 서한비의 머리를 가렸다. 자기 머리는 비에 그대로 둔 채로.",
-      "sourceHash": "40d32a516743a06954ec090131af0406b705ac2201f024512f6b2fb14d3b6f94",
+      "source": "젖은 연이도 이를 딱딱거리며 한비 쪽으로 비틀비틀 걸어왔다. 제 가방을 번쩍 들어 한비의 머리부터 가려 줬다. 자기 머리 위로는 빗물이 줄줄 흘렀다.",
+      "sourceHash": "da4403d5f336d8d0e67fb4388d5c9fcadac707b2ee4ffadcbb26173b53fd3079",
       "t": "Wet Yeoni moved too. Teeth chattering, staggering toward Seo Hanbi. Then they raised their bag to cover her head, leaving their own in the rain."
     },
     {
@@ -346,20 +346,20 @@
     },
     {
       "id": "ep-45:57",
-      "source": "노란 가방 아래로 빗물이 갈라졌다. 서한비의 머리 위에 작은 지붕이 생겼다. 서툴고 비뚤어진, 반쪽짜리 지붕이었다.",
-      "sourceHash": "228d4d806a7191df4dca18bc68dc045faa2084c9a3ab32cfea2a7f71c3b408a4",
+      "source": "노란 가방을 타고 빗물이 양쪽으로 갈라졌다. 한비의 머리 하나 겨우 가려 주는 삐뚤빼뚤한 반쪽 지붕이었다.",
+      "sourceHash": "64b5856b2c9bf1408ff31b5c350f7a2f10f0d92f02def8ff6585a857a67a77eb",
       "t": "Rain parted around the yellow bag. A small roof formed above Seo Hanbi. Clumsy, crooked, only half a roof."
     },
     {
       "id": "ep-45:58",
-      "source": "진짜 연이는 우산을 먼저 내밀어요. 달라고 하지 않아요.",
-      "sourceHash": "ac5335b7e359b4059d3cf4a1ffdae0d31927132f252933626b3dc9ecb4a0ac0b",
+      "source": "내가 아는 연이는 우산부터 내밀어요. 자기 거니까 달라는 말은 안 해요.",
+      "sourceHash": "8e69a8bf893c9dc4888b3d35626d4332ab564f2a862a49431fa512e6d7079b25",
       "t": "The real Yeoni offers an umbrella first. Never asks to take one."
     },
     {
       "id": "ep-45:59",
-      "source": "우산이 없으면 가방이라도요.",
-      "sourceHash": "d18bc33dc7de3d9a6bbad505a95ebaf45fe559015e7d446b4eeb84b882ba7374",
+      "source": "우산이 없으면 저렇게, 가방이라도 내밀어요.",
+      "sourceHash": "246b2b8fff19db99d53bf9f40e82bbf4bee7d7bd56dae2305db00b149a355fc5",
       "t": "And if there's no umbrella, even a bag."
     },
     {
@@ -412,20 +412,20 @@
     },
     {
       "id": "ep-45:68",
-      "source": "이름이 먼저 입 밖으로 나왔다. 누구인지 떠올릴 수 없는데, 은빛 외투 자락을 보자 발이 먼저 그쪽으로 갔다.",
-      "sourceHash": "4d1384e0db266324ff135a0bb510c73e406fa7705b288727f71e52cff9872ffa",
+      "source": "누군지 기억도 안 나는데 이름이 튀어나왔다. 은빛 외투 자락을 보니 벌써 발이 그쪽으로 향하고 있었다.",
+      "sourceHash": "ec857d53256ecf17825d0d124c51656777f54c14b807009a6baa46642ef54a68",
       "t": "The name escaped first. Yeoni couldn't recall who he was, but at the sight of the silver coat hem, their feet moved toward him first."
     },
     {
       "id": "ep-45:69",
-      "source": "연이 씨, 저건 가짜예요. 진짜는 옷이 저렇게 멀쩡하지 않았어요. 다친 팔을 가리느라 소매 끝이 다 해졌었어요.",
-      "sourceHash": "2172c35b5b6fe057d4234c657378d7c767ffd72861574e6f184d83315e10361f",
+      "source": "연이 씨, 저 옷 보세요. 진짜 고양이님 소매가 저렇게 멀쩡할 리 없어요. 다친 팔을 가리느라 끝이 다 해졌었거든요.",
+      "sourceHash": "bb61f547c8a025ae8f09fcde476115cc8821dbf8abebe2c6e7d42686ceb97c37",
       "t": "Yeoni, that's a fake. The real one's clothes weren't that intact. His cuffs were frayed from hiding his injured arm."
     },
     {
       "id": "ep-45:70",
-      "source": "그걸 왜 지금 알려 줘. 더 보고 싶어지잖아.",
-      "sourceHash": "ab05194d700ba3650be13d0a10508fccc9def0eeaee5363d2b73311591cc87f5",
+      "source": "그런 건 왜 이제야 말해 줘. 그 얘기 들으니까 더 보고 싶잖아.",
+      "sourceHash": "5a8727b8163b96ba5faf394765556206388247438635355e29705c4ff9478f42",
       "t": "Why tell me that now? It makes me want to see him more."
     },
     {
@@ -484,8 +484,8 @@
     },
     {
       "id": "ep-45:80",
-      "source": "서한비는 대답 대신 젖은 머리를 털었다. 그리고 연이 쪽으로 손을 내밀었다. 연이가 그 손을 잡았다. 둘 다 아직 젖어 있었다.",
-      "sourceHash": "7e3cdbc92327c37f6c9b160ebaaa1eab7a48aace1e23f4acb9b6fdbc948f714f",
+      "source": "한비는 젖은 머리를 털고 연이 쪽으로 손을 내밀었다. 맞잡은 두 손이 아직 축축했다.",
+      "sourceHash": "ea1e0e499ff8684b6ababc4f4685d88c6f68590edfabe32cbca3fa54bd2fb888",
       "t": "Instead of answering, Seo Hanbi shook out her wet hair and offered Yeoni a hand. Yeoni took it. Both were still drenched."
     },
     {
@@ -520,8 +520,8 @@
     },
     {
       "id": "ep-45:86",
-      "source": "하늘의 천사가 나팔을 불 때마다 땅에서 이름이 하나씩 떠올랐다. 흑월에게 먹힌 이름들이었다. 하지만 이름들은 다시 가라앉았다. 부를 사람이 없었다.",
-      "sourceHash": "1539d0e9cd7f94faf98a234a0d17282f2044f4e78e73dea82a2a89543545918f",
+      "source": "하늘에서 천사가 나팔을 불 때마다 흑월에게 먹힌 이름이 하나씩 땅 위로 솟았다. 기껏 떠오른 이름도 불러 줄 사람이 없으니 금방 다시 가라앉았다.",
+      "sourceHash": "e6fdc9e2b97536a3b5d010df9074c0367f0b983e61575ddb02b571b81ef929d4",
       "t": "Each time the angel in the sky blew its trumpet, a name rose from the ground. Names Black Moon had eaten. But they sank again. No one was there to call them."
     },
     {
@@ -574,8 +574,8 @@
     },
     {
       "id": "ep-45:95",
-      "source": "원래는 21장에서 끝나요. 바보가 0번이니까 스물두 장. 근데 보세요.",
-      "sourceHash": "dee3a10a83dc50b3330ee0f32d1cbcf68d3cc5cff86d0139cd677a504251b06a",
+      "source": "바보가 0번이니까 21번까지 하면 스물두 장, 그걸로 끝나야 하거든요. 근데 저기 좀 보세요.",
+      "sourceHash": "0fa20755d7eb96a9bac824156ee5727fddfb88543a3b9bc9d7eabd9ddf0f524b",
       "t": "Normally it ends at Twenty-One. With the Fool as Zero, that's twenty-two cards. But look."
     },
     {
@@ -670,8 +670,8 @@
     },
     {
       "id": "ep-45:111",
-      "source": "연이의 손이 손잡이 위에서 굳었다. 누구의 목소리인지 몰랐다. 그런데 대답하려고 입이 먼저 열렸다. 연이는 자기 발을 내려다보았다. 짝이 다른 양말이었다.",
-      "sourceHash": "677644fa16af479b6b3cef2f254d2d8765794f70aa686f2c4167e2e72ed8906f",
+      "source": "차가운 손잡이를 쥔 채 연이가 굳었다. 누구 목소린지도 모르는데 벌써 대꾸하려고 입을 벌리고 있었다. 내려다보니 또 양말 짝이 달랐다.",
+      "sourceHash": "25d9ff1738d9511c33cc03ee51ad02f9df8649ad49caa742c6d45ac3b8b12255",
       "t": "Yeoni's hand froze on the handle. They didn't know whose voice it was. But their mouth opened to answer first. They looked down at their feet. Mismatched socks."
     }
   ]

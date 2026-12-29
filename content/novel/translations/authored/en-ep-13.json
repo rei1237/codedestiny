@@ -28,8 +28,8 @@
     },
     {
       "id": "ep-13:4",
-      "source": "내리기 전에 한 가지만. 여긴 재성의 섬이다. 뭘 벌고 쓰고 남길지, 섬이 계속 물을 거다.",
-      "sourceHash": "81ad7e2677db80d97191c48b3783f34266d3e00dda8acf05b1966dd0b0202d3e",
+      "source": "내리기 전에 잘 들어 둬. 여긴 재성의 섬이다. 뭘 해서 벌 거냐, 어디다 쓸 거냐, 그러고도 남는 게 있느냐. 가는 데마다 그걸 물을 거다.",
+      "sourceHash": "7e8ab650ce35ef31a54ace9262f9369e70ff12cea33ffad233dd9ca991f271c9",
       "t": "One thing before we disembark. This is the Island of Wealth. The island will keep asking what you earn, spend, and leave behind."
     },
     {
@@ -64,20 +64,20 @@
     },
     {
       "id": "ep-13:10",
-      "source": "잠깐. 그럼 요리하는 데 쓴 시간은? 그것도 깎여?",
-      "sourceHash": "c1b664b30877499c8eb0b0897e490b175ac1631c72e0b4f50e90ab85787a68e5",
+      "source": "그럼 꼬치 굽는 동안은? 불 앞에 서 있는 것도 내 시간에서 까?",
+      "sourceHash": "c920ad64fb8aa4a4b562311a142cd5e6b4e7419e94ffaf92f069837f520fc068",
       "t": "Wait. What about time spent cooking? Does that get deducted too?"
     },
     {
       "id": "ep-13:11",
-      "source": "남이 사 주면 늘어나겠지.",
-      "sourceHash": "18c5d7b5a34fc3f1defa8ca31e2f50c875198f321ffe80c003270736da8b4868",
+      "source": "누가 그 꼬치를 사 먹으면 도로 벌겠지.",
+      "sourceHash": "5e4706d58216241853ca457b0e9680fb03d2d7068545c3129601d7a6a6745730",
       "t": "If somebody buys what you make, it should increase."
     },
     {
       "id": "ep-13:12",
-      "source": "그럼 이 섬에서 내가 제일 부자 되겠네.",
-      "sourceHash": "db8e03106ee499592aad9fa4f494e0a417208a32d8cc4c8b509765caae83bc3d",
+      "source": "뭐야. 나 여기서 제일 부자 되겠는데?",
+      "sourceHash": "926bbaceaf175adba8894aa7f03fe47a862a95924c414300f80f4c750b708cad",
       "t": "Then I'll be the richest one here."
     },
     {
@@ -136,8 +136,8 @@
     },
     {
       "id": "ep-13:22",
-      "source": "첫 손님이 반신반의하며 손목을 내밀었다. 째깍. 꼬치를 문 손님의 눈이 동그래졌고, 곧 두 번째 손목이 내밀어졌다.",
-      "sourceHash": "ead4c1e50f6a617b6e5df52bdcff1054af913bc43ef0df62028ac7d84708a518",
+      "source": "손님 하나가 미심쩍은 얼굴로 손목을 내밀었다. 째깍. 그가 꼬치를 한 입 베어 물고 눈을 동그랗게 뜨자, 뒤에서 얼른 손목 하나가 더 나왔다.",
+      "sourceHash": "5a69c46f310a26aca7014a0e1dc355bb5f1e9e13cc23c1a8b77af17a5ea56bf1",
       "t": "The first customer offered a wrist skeptically. Tick. One bite made the customer's eyes widen. Soon a second wrist extended."
     },
     {
@@ -148,9 +148,9 @@
     },
     {
       "id": "ep-13:24",
-      "source": "그게 정재다.",
-      "sourceHash": "430a6b30efb17fb832d4ac548b8cbe32145024d972e87d5eb012a6e014125292",
-      "t": "That is Direct Wealth."
+      "source": "그렇게 일한 만큼 꼬박꼬박 들어오는 걸 정재라고 해.",
+      "sourceHash": "4d3e76d7088baa6544a044260fa03ea090850e3301f2739153e60dadcbd59b2c",
+      "t": "A steady return for the work you put in. That’s what we call Direct Wealth."
     },
     {
       "id": "ep-13:25",
@@ -160,8 +160,8 @@
     },
     {
       "id": "ep-13:26",
-      "source": "리뷰로 누가 시간을 줘. 줄 서는 거나 도와.",
-      "sourceHash": "4aaaf15b0b31f36f7b8d36d09a03bb907c26575e24b528f594c9c167c3550869",
+      "source": "네가 리뷰 쓰는 동안 누가 시간 준대? 이리 와서 줄이나 세워.",
+      "sourceHash": "17a9cfcc86593f58ac58a5e542b3f9c5321a616fc4d8358a196e41df7f4a13ff",
       "t": "Who gives time for reviews? Help manage the line."
     },
     {
@@ -208,8 +208,8 @@
     },
     {
       "id": "ep-13:34",
-      "source": "군중이 아이를 둥글게 에워쌌다. 저 집 요새 망했다던데. 망한 집 애가 훔치는 건 순서지. 수군거림이 원을 좁혔다.",
-      "sourceHash": "80bbfd595193f0ade073872420123c292c160006e9fb297abac6df453b7b83c8",
+      "source": "‘저 집 요새 망했다던데.’ ‘그럼 애가 훔치지, 별수 있나.’ 한마디씩 거드는 사람들이 어느새 아이를 빙 둘러쌌다.",
+      "sourceHash": "5132e7db17a67f47b10377afcd104c9048f7f91efc30f235187f05263115decd",
       "t": "The crowd encircled the child. Heard that household went broke lately. Broke family's kid stealing—only natural. Murmurs narrowed the circle."
     },
     {
@@ -232,15 +232,15 @@
     },
     {
       "id": "ep-13:38",
-      "source": "영냥이는 빵을 저울 한쪽에 올리고, 바구니 밑에 끼어 있던 주문서를 다른 쪽에 올렸다. 저울이 정확히 가운데서 멈췄다.",
-      "sourceHash": "860856724ffecc4e4c3de556d751bcac871e549dc3186f57ab8f70e2fc6bd5bf",
-      "t": "Yeongnyangi placed the bread on one side and the order slip tucked under the basket on the other. The scales stopped perfectly level."
+      "source": "바구니 밑에 주문서 한 장이 끼어 있었다. 영냥이가 빵 여섯 개를 저울에 올리고 반대편에 그 종이 한 장을 얹자, 기울었던 저울이 수평을 이뤘다.",
+      "sourceHash": "453fd2fcae60f558380019397727b3fca1df1025ddc8602f9434b11fdf80ae65",
+      "t": "An order slip was tucked under the basket. Yeongnyangi put six rolls on one pan of the scales and that single piece of paper on the other. The pans came level."
     },
     {
       "id": "ep-13:39",
-      "source": "주문서의 무게와 빵의 무게가 같습니다. 훔친 물건에 주문서를 넣어 다니는 도둑은 제 기록에 없습니다.",
-      "sourceHash": "d8f8e53d379701c1a4da2f687933c463c97bf6f288edeb2c39522f1196f5f868",
-      "t": "The order slip weighs exactly the same as the bread. I know of no thief who carries an order slip with stolen goods."
+      "source": "보시죠. 주문서 한 장이 저 빵 여섯 개하고 무게가 딱 맞습니다. 제 기록엔 주문서까지 꼬박꼬박 챙겨 다니는 도둑은 없던데요.",
+      "sourceHash": "e10396f80c4ed96497539f4b969e1055147bc3a0dba0e60983e43e48b66b6c5c",
+      "t": "See? One order slip weighs exactly as much as those six rolls. I have no record of a thief conscientious enough to carry the order slip, too."
     },
     {
       "id": "ep-13:40",
@@ -274,8 +274,8 @@
     },
     {
       "id": "ep-13:45",
-      "source": "원가는 몰라. 근데 언니는 요새 잠을 안 자. 밤새 반죽하고, 아침마다 얼굴이 조금씩 흐려져.",
-      "sourceHash": "fff7ff3c3dfc6e1ed64312b228a57c9d125e0edd7648caea9b2594fe15bb3d11",
+      "source": "몇 초인지는 몰라. 근데 언니가 밤새 안 자고 반죽하거든. 아침에 보면 어제보다 얼굴이 더 흐려져 있어.",
+      "sourceHash": "d401e61c555a75fdd0c3861bae139874f0a0c32d1b4037ea366cd2bd1fe160f0",
       "t": "Don't know the cost. But my sister doesn't sleep lately. She kneads all night, and every morning her face is a little blurrier."
     },
     {
@@ -292,8 +292,8 @@
     },
     {
       "id": "ep-13:48",
-      "source": "몰라. 언니는 괜찮대. 괜찮다는 말을 하루에 열 번 해.",
-      "sourceHash": "7e71827f044db35be5bbd9f01aca7f96aede18a20d40127a541ceb275cd2edfb",
+      "source": "몰라. 물어보면 자꾸 괜찮대. 하루에 열 번도 넘게 괜찮다고 그래.",
+      "sourceHash": "0c32606d4023414143eb26a1b00a71ce867bc34c20b727e815d00807c07a13bb",
       "t": "I don't know. She says she's fine. She says it ten times a day."
     },
     {
@@ -340,20 +340,20 @@
     },
     {
       "id": "ep-13:56",
-      "source": "영냥이 지금 질투해? 귀가 뒤로 젖혀졌어.",
-      "sourceHash": "7a4258346f25ebfa026b3659bbdbbdcac13b25f58cac0c8af3f73c4fee2abf2f",
+      "source": "영냥아, 귀가 왜 그렇게 뒤로 넘어가? 혹시 지금 질투해?",
+      "sourceHash": "293d39c12a97fdcab8da799d50d95e3ae1b921275aef35f692c2a81a9088c2bc",
       "t": "Yeongnyangi, are you jealous? Your ears went flat."
     },
     {
       "id": "ep-13:57",
-      "source": "경계다. 수상한 인간이니까.",
-      "sourceHash": "821cedead026b1640a5deead17d6a7345a2276d60cf316e8562df8bcb4572439",
+      "source": "경계하는 거다. 너 저 인간 안 수상하냐?",
+      "sourceHash": "8c8ee4a19de36770ee161ae9072f3d1417784fefdacf6fc5d8d8933a826d885e",
       "t": "Caution. He is suspicious."
     },
     {
       "id": "ep-13:58",
-      "source": "수상한 건 맞아. 사람인데 이 섬에서 안 흐려. 저 사람만 선명해.",
-      "sourceHash": "0934ee5f63d44276e06fa1d15706f3fa3b7f10163af98f53b25066819aed281e",
+      "source": "수상하긴 해. 여기 사람들 얼굴 좀 봐. 저 사람만 하나도 안 흐리잖아.",
+      "sourceHash": "7b27a60c9694c53edbf47f01d83d10dad783e14584f3b0dae65f64dfa1f2cc95",
       "t": "Suspicious, yes. He's human but not fading on this island. He's the only sharp one."
     },
     {
@@ -370,8 +370,8 @@
     },
     {
       "id": "ep-13:61",
-      "source": "수달한테 궁합 보지 마.",
-      "sourceHash": "91caa6ec3d026efd3bad1d0862c9c6a497505ebfb3d013e2a81c865b9d89179e",
+      "source": "수달은 궁합 사절이야.",
+      "sourceHash": "f339892787daa82727e658e92c77683bcb6f0d515a42da0a155e959630ba0a84",
       "t": "Don't give an otter a compatibility reading."
     },
     {
@@ -418,8 +418,8 @@
     },
     {
       "id": "ep-13:69",
-      "source": "여름 한낮에 태어난 덩굴이네요. 乙亥 일주, 丙午 월주. 그런데.",
-      "sourceHash": "b8009c00eba4fafb008786519a8c4885d894bda738a3cc3848a85d4410d2de6a",
+      "source": "여름 한낮 같은 볕을 받는 덩굴이네요. 乙亥 일주에 丙午 월주라… 어라.",
+      "sourceHash": "5913ce9bcd064b2f5f5775ac5e570d3d729f5f1442557547c31c66c96c3913ec",
       "t": "A vine born in summer's midday. Eulhae Day Pillar, Byeong-o Month Pillar. But..."
     },
     {
@@ -544,8 +544,8 @@
     },
     {
       "id": "ep-13:90",
-      "source": "반죽 결이 좋아. 손이 정직해. 근데 언니, 잠은 언제 자?",
-      "sourceHash": "c6fe758988714f9e7d6cc34bbb7c1812b1780b25ed21485e18ad3dc49d583a09",
+      "source": "반죽 접은 결 좀 봐. 이건 손으로 꼬박꼬박 해 줘야 나오는데. 언니, 대체 잠은 언제 자?",
+      "sourceHash": "1f84dcf10e2389c1e85849f825d87a41646c809885108784691b449c730ea266",
       "t": "Good dough texture. Honest hands. But when do you sleep?"
     },
     {
@@ -562,8 +562,8 @@
     },
     {
       "id": "ep-13:93",
-      "source": "언니, 공짜 빵은 못 받겠어요. 대신 일할게요. 저 반죽 접는 거 잘해요.",
-      "sourceHash": "a8d4515403ac407d247ab227dd45cac2d8e308fb4db3811942cee5e3d60326bb",
+      "source": "저, 빵은 일해서 받아 갈게요. 반죽 접는 거라면 저도 잘해요.",
+      "sourceHash": "fd421fcfd797472a2f8d8f4d60bb8eace6c6d93a5f885a4d8ccfbf8ab193a07b",
       "t": "I can't take free bread. Let me work instead. I'm good at folding dough."
     },
     {
@@ -664,8 +664,8 @@
     },
     {
       "id": "ep-13:110",
-      "source": "그때 빵집 문이 열렸다. 보랏빛 천막의 남자가 숨을 몰아쉬며 서 있었다. 오른손 장갑을 이로 물어 벗기면서.",
-      "sourceHash": "0b682abec8eaa29dfadb2059c47dfe0a764e38192e78e36fa1a697c85b14a305",
+      "source": "빵집 문이 벌컥 열렸다. 문간에서 보랏빛 천막의 남자가 가쁜 숨을 몰아쉬며 오른손 장갑을 이로 물어 벗겼다.",
+      "sourceHash": "a33edb0f0b28813e1c4bbb18645933479b7b4562ffeaf5c361dc743952f89642",
       "t": "Then the bakery door opened. The man from the purple tent stood there, breathing hard, pulling off his right glove with his teeth."
     },
     {

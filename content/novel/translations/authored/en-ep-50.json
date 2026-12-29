@@ -10,8 +10,8 @@
   "beats": [
     {
       "id": "ep-50:1",
-      "source": "신호음이 두 번 울렸다. 세 번째 신호음 대신 딸깍 소리가 났다. 세계수의 잎들이 일제히 바스락거리다 멈췄다.",
-      "sourceHash": "b52c72e35591701d417cba5fdc8b1b3c6b1005966b30d7f48a0fee7e19dbc80e",
+      "source": "두 번째 신호음이 끊기고 세 번째를 기다리는데 딸깍, 누가 전화를 받았다. 일제히 바스락거리던 세계수의 잎들도 잠잠해졌다.",
+      "sourceHash": "863d02cbe04e6c74dcfa421cdba7d0bb70a5a134a17ea9fccaa05c621d53570c",
       "t": "The phone rang twice. Instead of a third ring came a click. Every leaf of the World Tree rustled at once, then stopped."
     },
     {
@@ -23,8 +23,8 @@
     },
     {
       "id": "ep-50:3",
-      "source": "목소리는 사방에서 들렸다. 나무에서도, 땅에서도, 연이의 휴대폰에서도. 지나치게 친절한 목소리였다.",
-      "sourceHash": "3e77b1aa1f23d05203a30ec9469b669db295c3232783577f6b6a0a385fdf0774",
+      "source": "나무며 땅이며 손에 든 휴대폰에서 똑같이 상냥한 목소리가 흘러나왔다. 하도 상냥해서 탈이었다.",
+      "sourceHash": "132f241526381cdd4492f9d697bc42ef086512dc42075614e0b239a1ac73bcb4",
       "t": "The voice came from everywhere: tree, earth, Yeoni's phone. Excessively polite."
     },
     {
@@ -80,8 +80,8 @@
     },
     {
       "id": "ep-50:12",
-      "source": "네오가 낮게 투덜거렸다. 연이는 하마터면 웃을 뻔했다. 지금 이 순간 그 말을 할 자격은 네오에게 제일 없었다.",
-      "sourceHash": "f8350b7cca453cfa0de4a1e2a4ac023e51d01441766ea85c923c5d079a255946",
+      "source": "낮게 투덜대는 네오를 보며 연이는 하마터면 웃을 뻔했다. 늦었다고 누굴 탓할 거면 여기서 네가 제일 먼저 빠져야지.",
+      "sourceHash": "42445ea2db806d3b40fb81e9d7509e2bca4d4bf88f7a6a2b1bb5e00cbaada261",
       "t": "Neo grumbled under his breath. Yeoni almost laughed. At this particular moment, he had the least right to say that."
     },
     {
@@ -131,14 +131,14 @@
     },
     {
       "id": "ep-50:20",
-      "source": "빈 카드가 연이 앞으로 내려왔다. 펜도 함께였다. 연이의 메모장에 꽂혀 있던 그 볼펜이었다.",
-      "sourceHash": "83f1074d85502a72b14d8a196c547b13af46d02e5684eea5d721e4da0072a115",
+      "source": "빈 카드가 연이 앞까지 내려왔다. 웬 펜이 같이 내려오나 했더니 늘 메모장에 꽂고 다니던 그 볼펜이었다.",
+      "sourceHash": "ac422f132073f872a2ab201533185334e10650393bf6c6b141c41742f20b47be",
       "t": "The blank card descended before Yeoni, along with a pen. The very ballpoint clipped to their notebook."
     },
     {
       "id": "ep-50:21",
-      "source": "내가 써요? 뭘 써요? 맞춤법 틀리면요?",
-      "sourceHash": "2f538143d4f2cd77d788c8275767770400cb2083541736e7b44ad7a5bb93110c",
+      "source": "제가요? 저기다 뭘 쓰는데요? 맞춤법이라도 틀리면 어떡해요?",
+      "sourceHash": "ecb6242af9d90e12ca7d8a7b0abc4a1e5ec3b3ec9c083b9906c8d31a4e440432",
       "t": "I write it? Write what? What if I misspell something?"
     },
     {
@@ -156,8 +156,8 @@
     },
     {
       "id": "ep-50:24",
-      "source": "연이는 펜을 쥐었다. 머릿속에 하고 싶은 말이 너무 많았다. 엄마의 일 년. 윤달의 이름. 서한비의 첫 번째 봄. 그리고 네오.",
-      "sourceHash": "f731bf2c61a3fccfa9503171b4469a2dd4d978fd85378726f6b97258383d74c2",
+      "source": "엄마의 일 년, 윤달 씨의 이름, 한비의 첫 번째 봄. 연이는 펜을 쥐고도 한참 첫 글자를 못 썼다. 거기다 네오까지, 어떻게 한 줄에 다 넣지.",
+      "sourceHash": "8c60bb3873cf42489506c09571ba96c3fe7ff08ac6434f97602149cddd4712ae",
       "t": "Yeoni took the pen. Too many wishes crowded their mind: their mother's year, Yundal's name, Seo Hanbi's first spring. And Neo."
     },
     {
@@ -181,8 +181,8 @@
     },
     {
       "id": "ep-50:28",
-      "source": "처음부터. 돌아가면 나는 박 뭐시기다. 너를 모르는.",
-      "sourceHash": "26221e5a496fdf784ace06a427daaeca4b698283869bc8c2b1825ce31b736da7",
+      "source": "처음부터 알았다. 돌아가면 널 기억도 못 하는 그냥 박 뭐시기로 살게 되는 거지.",
+      "sourceHash": "16949438ac5e45b294e96a8b3b9090253625b2786099b1e46e7c93cd0e41cf62",
       "t": "From the beginning. When I return, I'm Park-whatever. Someone who doesn't know you."
     },
     {
@@ -217,14 +217,14 @@
     },
     {
       "id": "ep-50:34",
-      "source": "연이는 말을 잇지 못했다. 위를 보았다. 세계수의 가지에서 떨어진 종이 잎들이 아직 땅에 흩어져 있었다. 이름이 지워진 채로.",
-      "sourceHash": "e9de47e8e8fd8c0667fef75098e90bba5f438d5598d4bc7fcfb60db03d716c0e",
+      "source": "마저 말하려다 연이는 주위를 둘러봤다. 세계수 가지에서 떨어진 종이 잎들이 아직도 땅에 흩어져 있었다. 이름이 지워진 잎들이었다.",
+      "sourceHash": "7d2d195358e0620a1804159797f9920d2dd2b16e5e1feaefa951b3b21f35d3bc",
       "t": "Yeoni couldn't finish. They looked up. Paper leaves fallen from the World Tree still scattered the ground, their names erased."
     },
     {
       "id": "ep-50:35",
-      "source": "네 이름만 쓰면, 저 이름들은 또 남겨져. 너도 데려가고 싶고, 저 사람들도 돌려보내고 싶어.",
-      "sourceHash": "d3dcea3d0455af5c18c64546887da4050e1e53fda1f57dc1ac620c3e746ab8e5",
+      "source": "네 이름 하나만 적으면 저 사람들 이름은 누가 돌려줘? 난 너랑 같이 가고 싶어. 근데 저 사람들도 집에 갔으면 좋겠어.",
+      "sourceHash": "7b4485effdfbeb52346bb5435622e95668e2f1eefd74dc48adf6e275fb049b26",
       "t": "If I write only your name, those names get left behind again. I want to take you with me, and send those people home too."
     },
     {
@@ -241,21 +241,21 @@
     },
     {
       "id": "ep-50:38",
-      "source": "네오가 연이의 어깨에 이마를 기댔다. 따뜻한 숨이 닿았다. 은빛 머리카락 끝이 볼을 간질였다.",
-      "sourceHash": "a0e57af13fc79da359140971ff2e3faad773bbbce78eda119e585629c30c45d8",
+      "source": "네오가 연이 어깨에 이마를 기댔다. 뺨에 따뜻한 숨이 닿을 때마다 은빛 머리카락 끝이 따라 흔들려 간질거렸다.",
+      "sourceHash": "a847f2284610c3d6fa5be71e3cd95637a04aefec2adcf056973c3c22fab6fd12",
       "t": "Neo rested his forehead against Yeoni's shoulder. Warm breath touched them. The ends of his silver hair tickled their cheek."
     },
     {
       "id": "ep-50:39",
-      "source": "나도 너를 기억하고 싶어. 괜찮다고는 안 하겠다. 둘 다 놓지 않는 말을 같이 찾자.",
-      "sourceHash": "62f852e5b911904a03ae513a99ebc1faf5796307903a1706fc89e85684490599",
-      "t": "I want to remember you too. I won’t say I’m fine. Let’s find words that don’t leave either behind."
+      "source": "나도 널 기억하고 싶어. 괜찮다고 했다간 또 네가 화내겠지. 그러니 같이 찾아보자. 너도 저 사람들도 놓치지 않을 한 줄을.",
+      "sourceHash": "4242fc9b6570dd63c900b07b88847ebd85a6ddceef76cd83c5f0c894385ecb49",
+      "t": "I want to remember you, too. If I tell you I’m fine, you’ll get mad at me again, won’t you? So let’s find that one line together. One that won’t leave you or any of those people behind."
     },
     {
       "id": "ep-50:40",
-      "source": "…이제야 네가 원하는 걸 말하네.",
-      "sourceHash": "8763c7342318aa5e1ccbe00588272ec05eeeed02b108cfe26b3b8cd5e10e05ff",
-      "t": "…At last, you’re telling me what you want."
+      "source": "그 말 듣는 데 참 오래 걸렸다. 너도 기억하고 싶다는 말.",
+      "sourceHash": "fc3d15e1c420e0eeff6efe473ecc1b9537386692d29f9366a3437c2a1239a41c",
+      "t": "I’ve waited so long to hear you say that. That you want to remember, too."
     },
     {
       "id": "ep-50:41",
@@ -265,14 +265,14 @@
     },
     {
       "id": "ep-50:42",
-      "source": "연이가 그의 어깨에 얼굴을 묻었다. 비와 햇볕이 섞인 냄새가 났다. 모습이 달라지기 전부터 곁에 있던 냄새였다.",
-      "sourceHash": "ac0b872f65444c7abe1b7408fa6822c3a6735c0a483eac1a26b6117bd0912121",
+      "source": "연이는 네오의 어깨에 얼굴을 묻었다. 비 냄새와 햇볕 냄새가 같이 났다. 그가 사람으로 돌아오기 훨씬 전부터 알고 있던 냄새였다.",
+      "sourceHash": "8d9c3da7346982a03a20a5dab6631c6e49d33d5b98b7b24875542bb99e7b9ee4",
       "t": "Yeoni buried their face in his shoulder. He smelled of rain mixed with sunlight. A scent that had been beside them before his appearance changed."
     },
     {
       "id": "ep-50:43",
-      "source": "내가 다시 찾으면. 그때는 모른 척하지 마.",
-      "sourceHash": "38b4de04f2a72f9302d8818cddeb28c951c2afe06bc99c4b3c30c6169a05bfde",
+      "source": "내가 널 또 찾아내면 말이야. 그땐 모르는 척하지 마.",
+      "sourceHash": "a8be0946330b4a3e2075df6f8c4b1225b701fbe5da46fce048da20f3005cd047",
       "t": "If I find you again, don't pretend you don't know me."
     },
     {
@@ -295,9 +295,9 @@
     },
     {
       "id": "ep-50:47",
-      "source": "연이는 종이 잎의 이름들과 네오의 손을 번갈아 보았다. 돌려받아야 할 이름에 그의 이름도 있었다. 누구 하나 골라 남기는 말 대신, 모두를 가리킬 말을 찾았다.",
-      "sourceHash": "b640a5acdc117d84b9b00ad17b180eb52d604136702f8b6e6a6cd61d8e9ce25d",
-      "t": "Yeoni looked from the names on the paper leaves to Neo’s hand. His was a name that deserved to return too. Instead of choosing someone to leave behind, she searched for words that would include everyone."
+      "source": "연이는 이름이 사라진 종이 잎을 보고 네오의 손을 봤다. 돌려받아야 할 이름이라면 이 사람 것도 마찬가지였다. 따로따로 쓰지 않고 한꺼번에 부를 수 있는 말이 없을까.",
+      "sourceHash": "fe72787f17fecd456de81480fdc9d5e08eaa74f9aa245e6c7f5c19ea291f2e17",
+      "t": "Yeoni looked from the paper leaves where names had vanished to Neo’s hand. His name deserved to come back, too. Was there a way to call them all at once instead of writing them out one by one?"
     },
     {
       "id": "ep-50:leaf-1",
@@ -319,8 +319,8 @@
     },
     {
       "id": "ep-50:49",
-      "source": "마지막 글자를 쓰자 카드가 빛났다. 그림이 생겨났다. 문 하나. 반쯤 열린 나무 문. 문 앞에 우산 하나가 기대어 있었다.",
-      "sourceHash": "b715ba74152ab8d8ade5564ca45f370364370909c1ebfe50f2be556778718928",
+      "source": "연이가 마지막 글자를 마치자 카드가 환해지더니 나무 문 하나가 그려졌다. 문은 반쯤 열려 있었고 앞에는 우산 한 자루가 기대어 있었다.",
+      "sourceHash": "d503b9033474cd32ad816c121ac3b1d38c1a19e727ed868ca6d47269bb053d9f",
       "t": "As the final word was written, the card shone. An illustration formed: one door. A half-open wooden door, with an umbrella leaning beside it."
     },
     {
@@ -345,8 +345,8 @@
     },
     {
       "id": "ep-50:53",
-      "source": "네오가 고개를 들었다. 연이를 보는 눈이 오래 머물렀다. 박 뭐시기 소리는 다시 하지 않았다.",
-      "sourceHash": "6ddaa4690a4a0d1df0bcd74fccbc27cb088aeeb60940914ed23a8c0787df9706",
+      "source": "네오는 고개를 들어 한참 연이를 바라봤다. 그 뒤론 박 뭐시기 소리를 한 번도 하지 않았다.",
+      "sourceHash": "c692cdc410e570ce18c4feec2f7762adb0f233a1f60e854177a77e040535f6c3",
       "t": "Neo lifted his head and looked at her for a long time. He didn't call himself Park Something again."
     },
     {
@@ -357,9 +357,9 @@
     },
     {
       "id": "ep-50:55",
-      "source": "멀리서 북소리가 들렸다. 작은 손으로 치는 서툰 북소리. 연이는 그 박자를 알았다. 식상의 섬에서 들었던 박자였다.",
-      "sourceHash": "7cc5ada112ae517125606f439fe858a55fe5ac6d5a5f15e541771bd026b3ea3e",
-      "t": "A drum sounded far away. Small hands playing a clumsy rhythm. Yeoni knew it, a rhythm heard on the Island of Expression."
+      "source": "멀리서 북소리가 들려왔다. 신이 나면 꼭 박자보다 한발 먼저 나가는, 식상의 섬에서 듣던 그 북소리였다.",
+      "sourceHash": "6c1a15237d356b7c75bcbf2abd98e15da813f56bdd6327dcb49062a72cdc18ed",
+      "t": "A drum sounded in the distance. There it was, that familiar beat from the Island of Expression, always a little fast when the drummer got excited."
     },
     {
       "id": "ep-50:56",
@@ -369,8 +369,8 @@
     },
     {
       "id": "ep-50:57",
-      "source": "무성이 첫 소절을 뽑았다. 한 박자 늦었다. 연이가 따라 부르자 이번엔 높은 솔이 났다. 검은 호랑이의 망토에 꿰매져 있던 회색 깃털이 풀려나며, 까악, 한 소절을 더 보탰다.",
-      "sourceHash": "613f3999c9942e9ab6fdbf2e36028ff483327e382d925dbf657724ce95ff8cdf",
+      "source": "무성이 한 박자 늦게 첫 소절을 뽑았다. 따라 부르던 연이의 입에서 이번엔 높은 솔이 났다. 그때 검은 호랑이의 망토에 꿰매져 있던 회색 깃털이 풀려나더니 까악, 한 소절을 더 보탰다.",
+      "sourceHash": "f3ae1007d75107402ec18ad1dd702e86ca8c3adbbe7d15bce57d6dffa4d4b117",
       "t": "Museong came in a beat late. Yeoni sang along and hit the high sol this time. The gray feather stitched into the black tiger’s cloak came loose and added a line of its own. Caw!"
     },
     {
@@ -495,8 +495,8 @@
     },
     {
       "id": "ep-50:78",
-      "source": "윤달, 아니 강새벽이 손을 내밀었다. 연이가 그 손을 잡았다. 장갑 없는 손이었다. 따뜻했다.",
-      "sourceHash": "d3dca730ebe812cc490cde84f27890079301c1f8cc2521b893ddb643612d28ae",
+      "source": "윤달이, 아니, 강새벽이 내민 손을 연이가 잡았다. 장갑을 벗은 손이 이렇게 따뜻했다.",
+      "sourceHash": "219b137e884e8555fa76615162a834f91057c348858029e528f69899b6a574f6",
       "t": "Yundal—no, Kang Saebyeok—offered his hand. Yeoni took it. A hand without a glove. Warm."
     },
     {
@@ -537,8 +537,8 @@
     },
     {
       "id": "ep-50:85",
-      "source": "서한비가 연이 옆에 섰다. 테이프 세 겹 감긴 우산은 연이가 쥐고 있었다. 서한비도 같은 문으로 돌아가는 사람이었다. 이름이 주인에게 돌아가면, 서한비도 현실의 제 이름으로 돌아갈 것이었다.",
-      "sourceHash": "2b4e1dc0b7ccdc7f8534928614ea0f28586cb1fe4dffceeeeb32e7d8adff25f7",
+      "source": "세 겹으로 테이프를 감은 우산은 연이가 들고 있었다. 그 옆에 한비가 나란히 섰다. 한비 역시 저 문을 지나 현실에서 제 이름으로 살아갈 사람이었다.",
+      "sourceHash": "f8aba7962cc009eb7465950b6e0938bfaa126baea6c138381f90334c8dea0ff2",
       "t": "Seo Hanbi stood beside Yeoni. The umbrella with three layers of tape was in Yeoni's hand. Hanbi too would return through the same door. Once names went back to their owners, she would return to reality under her own name."
     },
     {
@@ -561,14 +561,14 @@
     },
     {
       "id": "ep-50:choice-rule",
-      "source": "고객님이 쓴 카드는 귀환만을 명령하지 않습니다. 이제 삶의 터전을 선택하실 수 있습니다.",
-      "sourceHash": "d1c60a67dd55a08dfacc1a54105df3bc512b9a16b54c66edddf0722e234ddf0f",
-      "t": "The card you wrote does not command only a return. You may now choose where to make your life."
+      "source": "고객님이 정하신 규칙에는 꼭 돌아가야 한다는 조항이 없어요. 앞으로 어느 쪽에서 사실지도 고르실 수 있습니다.",
+      "sourceHash": "c1958cbb093de71fde18c25fb405103547a996aaea962fad9c2bfcb3a7beba9f",
+      "t": "The rules you wrote don’t require you to return. You can choose which world to live in from now on."
     },
     {
       "id": "ep-50:choice-memory",
-      "source": "어느 쪽을 골라도 우리 기억은 남아요? 또 누군가를 잃어버리는 조건은 없죠?",
-      "sourceHash": "75987b8d4952000e6c1efe8214743b048f6377bc31310c0265e935ce0e2d5e8d",
+      "source": "어디서 살든 우린 서로 기억하는 거죠? 나중에 또 누구 하나를 잊어야 한다는 말, 안 하실 거죠?",
+      "sourceHash": "4f48555be980959a8b61b6e75a77323bb5644011850dde67395dfe7265400ddc",
       "t": "Whichever we choose, our memories remain? No condition that makes us lose someone again?"
     },
     {
@@ -591,8 +591,8 @@
     },
     {
       "id": "ep-50:doorstep-1",
-      "source": "문턱 아래로 두 세계의 빛이 흘렀다. 연이는 한쪽 발을 들었다가 다시 나란히 놓았다. 엄마에게 못 한 말도, 모카에게 더 듣고 싶은 잔소리도 아직 많았다.",
-      "sourceHash": "d9700e4a6b42884bfe49319bcd579c19317e2828aabbccce8eba7d6a218b00df",
+      "source": "두 세계에서 흘러나온 빛이 문턱 밑에 섞였다. 연이는 한 발을 들었다가 도로 제자리에 놓았다. 엄마한테 못 한 말이 얼마나 많은데. 모카한테는 아직 잔소리도 더 듣고 싶은데.",
+      "sourceHash": "c6da2d6fbc3bca4802f63e7105dc50016073c622b9860a552b048cbda92f908c",
       "t": "Light from two worlds flowed beneath the threshold. Yeoni lifted one foot, then set it beside the other again. There was so much left to tell Mom, so much more scolding she wanted to hear from Moka."
     },
     {
@@ -633,8 +633,8 @@
     },
     {
       "id": "ep-50:close-3",
-      "source": "연이는 카드에 손바닥을 얹었다. 잡아당기지 않았다. 밀었다.",
-      "sourceHash": "d37fcfa0a49530fc769d68af949a2ac99b3368a69b2d83399b202146f0e8d50b",
+      "source": "연이는 카드에 손바닥을 얹었다. 잡아당기지 말고, 밀어. 배운 대로 가만히 밀었다.",
+      "sourceHash": "29bdec44234c73b46549df987436d6580ebee94a5155435ef165bbf90776b15c",
       "t": "Yeoni laid her palm on the card. She didn't pull. She pushed."
     },
     {

@@ -4,7 +4,7 @@
   "routes": {
     "/": {
       "signature": "f1ad1beeeb729b3b",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/about/": {
       "signature": "058a6fbb85992f06",
@@ -16,11 +16,11 @@
     },
     "/animal/mbti/": {
       "signature": "f453e35c88480f15",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/animal/totem/": {
       "signature": "78b02906b8822bde",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/astrology/": {
       "signature": "ce785933fa00fdcb",
@@ -28,7 +28,7 @@
     },
     "/astrology/guide/": {
       "signature": "d83a8b427899d0c9",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/business/api/": {
       "signature": "e893b4d1153ae3db",
@@ -71,7 +71,7 @@
       "lastmod": "2026-12-17"
     },
     "/contents/": {
-      "signature": "35fe18c67ee3ba6f",
+      "signature": "7131d0e9a8cce07f",
       "lastmod": "2026-12-28"
     },
     "/destiny-compass/": {
@@ -88,11 +88,11 @@
     },
     "/dream/psycho/": {
       "signature": "5cc1a45fc702e989",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/dream/tarot/": {
       "signature": "290e91a19c6ee9b2",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/editorial-policy/": {
       "signature": "24447e9ec2693bc2",
@@ -100,7 +100,7 @@
     },
     "/en/": {
       "signature": "fab5e1898cccfcda",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/en/about/": {
       "signature": "6189c485a65057fb",
@@ -600,7 +600,7 @@
     },
     "/en/yeongnyangi/": {
       "signature": "cf3eb4e8ec544902",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/en/ziwei/": {
       "signature": "876457d1b201e641",
@@ -608,7 +608,7 @@
     },
     "/entry-webtoon/": {
       "signature": "7a9fc04864c77b70",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/faq/": {
       "signature": "27402fb4c8c84fa2",
@@ -616,7 +616,7 @@
     },
     "/fortune-tea-house/": {
       "signature": "a065a45b6c9a6725",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/fortune/": {
       "signature": "741d9d89e2d40a47",
@@ -1096,11 +1096,11 @@
     },
     "/ggulggul/": {
       "signature": "6bf3645111f5902c",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/ggulggul/services/": {
-      "signature": "906f80b8bbed4472",
-      "lastmod": "2026-12-28"
+      "signature": "92c49290d8e20c41",
+      "lastmod": "2026-12-29"
     },
     "/guides/": {
       "signature": "95bebde8ba5538eb",
@@ -1116,7 +1116,7 @@
     },
     "/heukwol/": {
       "signature": "65e6477255c6550d",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/human-design/guide/": {
       "signature": "1b6bf80666c5fcc5",
@@ -1176,7 +1176,7 @@
     },
     "/ja/": {
       "signature": "fab5e1898cccfcda",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/ja/about/": {
       "signature": "6189c485a65057fb",
@@ -1680,7 +1680,7 @@
     },
     "/ja/yeongnyangi/": {
       "signature": "cf3eb4e8ec544902",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/ja/ziwei/": {
       "signature": "876457d1b201e641",
@@ -1688,15 +1688,15 @@
     },
     "/karma-destiny-ai/": {
       "signature": "b5538a259ef41ca6",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/life-book-ai/": {
       "signature": "4bdfa85c93bed958",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/love-secret-ai/": {
       "signature": "2a1e06d896db976d",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/love/": {
       "signature": "1c623a49d28dbf35",
@@ -1708,7 +1708,7 @@
     },
     "/master-love-codex/": {
       "signature": "4d8da4ef8aab43fa",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/mayan-calendar/guide/": {
       "signature": "28fd53ba515f7fca",
@@ -1836,35 +1836,35 @@
     },
     "/naming-ai/": {
       "signature": "a5bfe70281138672",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/neo-operation-room/": {
       "signature": "a38f90a09684a25a",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/new-year-ai-consultation/": {
       "signature": "4bfcff727ae692d7",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/geomancy/": {
       "signature": "05e18a92092f98a6",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/hwatu-life/": {
       "signature": "c8db7044779e7a13",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/ifa/": {
       "signature": "21248b300de62175",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/juyuk/": {
       "signature": "656deae6bd90c24d",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/kemet/": {
       "signature": "e5da46318c48c1cb",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/oracle/rune/": {
       "signature": "6f8bf86df90ce423",
@@ -2104,7 +2104,7 @@
     },
     "/saju/ai-prompt-card/": {
       "signature": "5991a52b9e862c42",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/animal-destiny/": {
       "signature": "4b773048ec2378c9",
@@ -2112,7 +2112,7 @@
     },
     "/saju/career-style/": {
       "signature": "827bda09dc00a75c",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/compatibility/": {
       "signature": "477386f83d63878b",
@@ -2136,7 +2136,7 @@
     },
     "/saju/dopamine/": {
       "signature": "aff77d8f57559094",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/five-elements/": {
       "signature": "78c2daaa4aa2cebe",
@@ -2144,7 +2144,7 @@
     },
     "/saju/four-cut/": {
       "signature": "eff6d3996ecb0c0e",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/free/": {
       "signature": "49591f94bc931565",
@@ -2152,11 +2152,11 @@
     },
     "/saju/guide/": {
       "signature": "112c55b7e2e018b1",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/lotto-ritual/": {
       "signature": "6d282d65985b17bd",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/monthly/2026-09/": {
       "signature": "35e08058380726f8",
@@ -2204,15 +2204,15 @@
     },
     "/saju/natal-chart/": {
       "signature": "06ed444f31053466",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/season-rhythm/": {
       "signature": "ceed640d17889f94",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/sibyl/": {
       "signature": "fd52fbb4bed09dd8",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/sinsal/": {
       "signature": "7414a3db7e35cc33",
@@ -2220,11 +2220,11 @@
     },
     "/saju/skill-tree/": {
       "signature": "1d9ba80836971de2",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/t-test/": {
       "signature": "7b5593b20f393d6a",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/saju/ten-gods/": {
       "signature": "21f8c0f1bb1a0991",
@@ -2232,307 +2232,307 @@
     },
     "/saju/teto-egen/": {
       "signature": "55c0387fe34948bb",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/stories/": {
-      "signature": "d7e266d39478ea4e",
+      "signature": "a4ae6469297013e1",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-01/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-01a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-02/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-03/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-04/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-05/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-06/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-06a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-07/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-08/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-09/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-10/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-11/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-12/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-12a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-13/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-14/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-14a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-15/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-16/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-17/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-18/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-19/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-20/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-21/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-21a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-22/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-23/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-24/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-25/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-26/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-27/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-27a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-27b/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-28/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-28a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-28b/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-28c/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-28d/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-29/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-30/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-31/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-32/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-32a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-33/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-34/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-35/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-36/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-36a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-37/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-38/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-38a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-39/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-40/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-41/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-41a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-42/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-42a/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-43/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-44/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-45/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-46/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-47/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-48/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-49/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-50/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-51/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-51s/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-52/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-52s/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-53/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/ep-53s/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/stories/prologue/": {
-      "signature": "6e6af69d4789f5b4",
+      "signature": "84c842bd5ce7312e",
       "lastmod": "2026-12-28"
     },
     "/sukuyo-compatibility-ai/": {
       "signature": "f7ac017912ae742f",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/sukuyo/": {
       "signature": "18b61be3cf141321",
@@ -2548,7 +2548,7 @@
     },
     "/sukuyo/guide/": {
       "signature": "75e8d7e18a0d3dde",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/": {
       "signature": "9a0f67cb4c8322ab",
@@ -2556,27 +2556,27 @@
     },
     "/tarot/guide/": {
       "signature": "375f8f0cada91a4f",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/healing/": {
       "signature": "d30ada7eef313aff",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/love/": {
       "signature": "f36fa187194231c5",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/mindscan/": {
       "signature": "2da87729a18b0262",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/mingri/": {
       "signature": "9c964172605017f0",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/numerology/": {
       "signature": "ea76d7a3d6770fe8",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/tarot/prompt-maker/": {
       "signature": "919192054604b918",
@@ -2592,7 +2592,7 @@
     },
     "/tarot/year/": {
       "signature": "08df720d7bdcd321",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/terms/": {
       "signature": "85f462065664c40a",
@@ -2604,7 +2604,7 @@
     },
     "/vedic-ai/": {
       "signature": "3289eae736c00635",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/vedic/": {
       "signature": "025db6bf7864769c",
@@ -2612,7 +2612,7 @@
     },
     "/vedic/guide/": {
       "signature": "1534cdde1bf140e5",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/world/": {
       "signature": "ea7064839f9661fa",
@@ -2624,19 +2624,19 @@
     },
     "/yeongnyangi/": {
       "signature": "829f1e430596cc13",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/yeongnyangi/1000-won-fortune/": {
       "signature": "a933a9350bfc19c7",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/yeongnyangi/faq/": {
       "signature": "52fe51b1d078c1d2",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/zh-tw/": {
       "signature": "fab5e1898cccfcda",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/zh-tw/astrology/": {
       "signature": "f2d9bc073e08726f",
@@ -3104,7 +3104,7 @@
     },
     "/zh-tw/yeongnyangi/": {
       "signature": "cf3eb4e8ec544902",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/zh-tw/ziwei/": {
       "signature": "876457d1b201e641",
@@ -3112,7 +3112,7 @@
     },
     "/zh/": {
       "signature": "fab5e1898cccfcda",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/zh/about/": {
       "signature": "6189c485a65057fb",
@@ -3612,7 +3612,7 @@
     },
     "/zh/yeongnyangi/": {
       "signature": "cf3eb4e8ec544902",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/zh/ziwei/": {
       "signature": "876457d1b201e641",
@@ -3620,7 +3620,7 @@
     },
     "/ziwei-ai/": {
       "signature": "e1f3c6b8c585fa35",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/ziwei/": {
       "signature": "07ae5f44e71dccc9",
@@ -3632,11 +3632,11 @@
     },
     "/ziwei/chart/": {
       "signature": "3c80daa8bccd8fea",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     "/ziwei/guide/": {
       "signature": "57eb98ba8b9f00d2",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     }
   }
 }

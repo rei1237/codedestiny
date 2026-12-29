@@ -127,3 +127,21 @@ test('문답은 두 사람 사이의 행동을 살리고, 다른 화자와 배�
   assert.throws(() => readExchanges(draft, 'moka,모카'));
   assert.throws(() => readExchanges(draft, 'moka,missing'));
 });
+
+test('짧은 지문이 겹치는 곳은 회차 재독 후보로만 표시한다', () => {
+  const text = '문이 열렸다. 바람이 불었다. 모자가 날아갔다. 모두 뛰었다.';
+  const draft = source(beat('1', 'n', text), beat('2', 'moka', text), beat('3', 'sys', text),
+    beat('4', 'n', '길 하나를 사이에 두고 사람들로 가득 찬 가게들이 마주 보고 있었다. 비가 왔다. 셋은 뛰었다. 가게에 들어갔다.'));
+  const report = reviewStory(draft, rules);
+  assert.deepEqual(report.issues, []);
+  assert.deepEqual(report.chapters[0].fragments.map(b => b.id), ['1']);
+  assert.match(formatReview(report, { episode: 'EP.01' }), /짧은 지문/);
+});
+
+test('사진을 보내지 않거나 감탄사를 센 날이 달라지면 해당 장면을 찾는다', () => {
+  const draft = JSON.parse(readFileSync(new URL('../content/novel/episodes.source.json', import.meta.url), 'utf8'));
+  const scenes = new Map(draft.episodes.flatMap(ep => ep.beats.map(b => [b.id, b])));
+  scenes.get('prologue:33').t = '사진만 저장했다.';
+  scenes.get('ep-09:59').t = '오늘 감탄사 수와 같군.';
+  assert.deepEqual(reviewStory(draft).issues.map(i => i.id).sort(), ['ep-09:59', 'prologue:33']);
+});
