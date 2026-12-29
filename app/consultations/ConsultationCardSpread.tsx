@@ -80,7 +80,7 @@ export default function ConsultationCardSpread({ picks, from }: { picks: SpreadP
     </div>
     <p className={styles.tools}>
       {picked !== null && <button type="button" onClick={shuffle}>카드 다시 섞기</button>}
-      <a href="/consultations/">모든 상담 보기</a>
+      <a href="/ggulggul/services/?view=consult">모든 상담 보기</a>
     </p>
   </section>;
 }

@@ -3576,6 +3576,12 @@ function __cdRunRouteActionOnce() {
     return;
   }
   var actionEl = __cdFindRouteActionElement(action);
+  // 무료 홈 진입과 '모든 운세' 열기는 홈 카드 배치에 기대지 않는다. 홈에서 카드가 빠져도 ?action= 주소는 그대로 열려야 한다.
+  // 잠금·가격 속성이 없는 무료 액션만 여기에 둔다(유료 액션은 타일의 결제 속성이 있어야 게이트가 선다).
+  if (!actionEl && /^cd(?:Home(?:Ziwei|Sukuyo|Vedic|Astro|Tarot)Entry|OneStepFreeSajuEntry|OpenAllFortunes)$/.test(action)) {
+    actionEl = document.createElement('a');
+    actionEl.setAttribute('data-action', action);
+  }
   if (!actionEl) {
     // 🔴 여기서 __cdRouteActionHandled 를 세우면 안 된다. 그 플래그는
     // legacy-action-launcher.js 의 폴백을 세우는 단일비행 신호라, 타일을 못 찾은 채로 세우면

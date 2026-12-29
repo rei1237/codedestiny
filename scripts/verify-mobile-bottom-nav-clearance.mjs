@@ -12,9 +12,9 @@
  * .cd-sticky-cta 가 safe=0 에서 13px, safe=47 에서 52px(자기 높이 전부) 가려져 있었다.
  *
  * 판정:
- *  1) 탭바와 탭 5개가 있다                                  (없으면 실패 — 잴 대상이 없다)
+ *  1) 탭바와 탭 4개가 있다                                  (없으면 실패 — 잴 대상이 없다)
  *  2) 탭바보다 z-index 가 낮은 하단 고정 UI 는 탭바와 겹치지 않는다
- *  3) 탭 5개는 전부 그 좌표에서 자기 자신이 잡힌다           (다른 fixed UI 가 탭을 훔치지 않는다)
+ *  3) 탭 4개는 전부 그 좌표에서 자기 자신이 잡힌다           (다른 fixed UI 가 탭을 훔치지 않는다)
  *
  * safe-area-inset-bottom 을 0 과 47 두 값으로 돌린다. 47 은 갤럭시 M15 5G 웹뷰의 실측값이다
  * (그 값에서 탭바 높이가 118px 로 재현된다 — 2026-08-29 기기 실측과 같다).
@@ -243,8 +243,8 @@ async function main() {
         failures.push(`${where}: document.visibilityState=${result.visibilityState} — 레이아웃이 멈춰 판정이 무효다.`);
         continue;
       }
-      if (result.tabCount < 5) {
-        failures.push(`${where}: 탭이 ${result.tabCount}개뿐이다(5개 기대) — 셀렉터가 낡았거나 렌더가 덜 됐다.`);
+      if (result.tabCount < 4) {
+        failures.push(`${where}: 탭이 ${result.tabCount}개뿐이다(4개 기대) — 셀렉터가 낡았거나 렌더가 덜 됐다.`);
         continue;
       }
       if (!result.candidates.length) {
@@ -284,7 +284,7 @@ async function main() {
         "  calc(max(6px, env(safe-area-inset-bottom, 0px)) + var(--cd-mobile-nav-h, calc(91px + env(safe-area-inset-bottom, 0px))) + 8px)\n" +
         "  (탭바 bottom + 실측 높이 + 여유 8px. 🔴 높이를 상수로 박지 말 것 — 2026-09-03 에 손잡이 줄이\n" +
         "   붙으면서 71px 이 91px 이 됐고 박아 둔 상수 세 곳이 한꺼번에 모자라졌다. --cd-mobile-nav-h 는\n" +
-        "   index.html 의 ResizeObserver 가 실측해 흘리는 값이라 접힘(50px)까지 따라온다. 그 변수는\n" +
+        "   index.html 의 ResizeObserver 가 실측해 흘리는 값이라 높이가 바뀌면 따라온다. 그 변수는\n" +
         "   탭바의 padding-bottom safe-area 를 이미 포함하고 자기 bottom 오프셋은 포함하지 않는다.)",
     );
     process.exit(1);

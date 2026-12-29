@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { legacyHomeTarget } from "@/lib/navigation/legacy-home-target.mjs";
+import { exploreTarget, legacyHomeTarget } from "@/lib/navigation/legacy-home-target.mjs";
 import { SHELL_HOME_PATH } from "@/lib/navigation/shellHome";
 // `/` is the brand home (2026-10-15). It stays put for plain visits and campaign links.
 // Installed apps also start on the two-service home. Only legacy returns, question
@@ -8,6 +8,8 @@ import { SHELL_HOME_PATH } from "@/lib/navigation/shellHome";
 export default function LegacyHomeEntry() {
   useEffect(() => {
     const { search, hash } = window.location;
+    const explore = exploreTarget(search, hash);
+    if (explore) { window.location.replace(explore); return; }
     const pageAnchor = hash.length > 1 && document.getElementById(hash.slice(1)) !== null;
     const appHash = pageAnchor ? "" : hash;
     const legacyTarget = legacyHomeTarget(search, appHash);

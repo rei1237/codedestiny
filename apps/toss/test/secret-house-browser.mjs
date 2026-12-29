@@ -23,7 +23,7 @@ try {
   assert.equal(await page.locator('.directory-list button').count(),0);
   await page.getByRole('button',{name:'검색어 지우기'}).click();
   await search.fill('사주 리포트');
-  await page.getByRole('button',{name:/^사주 리포트/}).click();
+  await page.getByRole('button',{name:/사주 리포트$/}).click();
   const readings=page.getByLabel('풀이 선택');
   await readings.waitFor();
   assert.ok(await readings.getByRole('option',{name:'사주 원국 풀이',exact:true}).count());

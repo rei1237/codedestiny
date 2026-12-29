@@ -37,14 +37,14 @@ const sample = (id: string) => (RESULT_SAMPLES as unknown as Sample[]).find((ite
 
 const RECORD_LEAD = trustRecordCopy.home.title;
 
-// 꽃정원은 정적 셸이다. 해시 선택은 기존 카탈로그에 맡기고, 앱 전용 진입은 바꾸지 않는다.
+// 주제 선택은 둘러보기 주소의 조건으로 넘긴다. 앱 전용 진입은 바꾸지 않는다.
 const CONCERN_LINKS = [
   ["오늘의 운세", "/today/", "M3 18h18M5 21h14M6 15a6 6 0 0 1 12 0M12 3v3M3 7l2 2M21 7l-2 2M1 14h2M21 14h2"],
-  ["연애·궁합", "/ggulggul/#services/love", "M12 21S2 14 2 8.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.5C22 14 12 21 12 21Z"],
-  ["재물·일", "/ggulggul/#services/work", "M3 8h18v12H3zM8 8V4h8v4M3 12l9 2 9-2M12 13v3"],
-  ["인생 흐름", "/ggulggul/#services/flow", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2ZM16 8l-2.5 5.5L8 16l2.5-5.5Z"],
+  ["연애·궁합", "/ggulggul/services/?topic=love", "M12 21S2 14 2 8.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.5C22 14 12 21 12 21Z"],
+  ["재물·일", "/ggulggul/services/?topic=work", "M3 8h18v12H3zM8 8V4h8v4M3 12l9 2 9-2M12 13v3"],
+  ["인생 흐름", "/ggulggul/services/?topic=life", "M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2ZM16 8l-2.5 5.5L8 16l2.5-5.5Z"],
   ["타로", "/tarot/", "M5 2h14v20H5zM12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5Z"],
-  ["전체 보기", "/ggulggul/#services", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
+  ["전체 보기", "/ggulggul/services/", "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"],
 ] as const;
 
 // 만든 사람 구역의 네오 1:1 후기 3건. 문장은 말풍선 원문에서 문단 단위로만 고른다(고치거나 합치지 않는다).
@@ -188,7 +188,7 @@ export default function HomeLandingSections({ drawCards, recommendations, childr
         <p className={styles.heroPrice} data-hero-price="">{CORE_PRICE ? homeDrawText("home.hero.price", { free: DAWN_PRICE, price: `${CORE_PRICE.toLocaleString("ko-KR")}원부터` }) : DAWN_PRICE}</p>
       </div>
       <p className={styles.disclaimer}>{homeDrawText("home.hero.disclaimer")}</p>
-      {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 꽃정원(/ggulggul/?q=)에 맡긴다. */}
+      {/* 검색 한 칸: 결과는 그 자리에서 다섯 개, 전체 목록은 둘러보기(/ggulggul/services/?q=)에 맡긴다. */}
       <div className={styles.gateSearch}><HomeGateSearch startPrice={CORE_PRICE} questions={conceptEntries(koConcept)} /></div>
     </section>
 

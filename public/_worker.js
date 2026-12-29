@@ -14,8 +14,9 @@ const CONSOLIDATED_PAGE_REDIRECTS = {
   "/recommendations/daily-life": "/",
   "/recommendations/pets": "/",
   "/recommendations/fandom": "/",
-  "/premium": "/consultations/",
-  "/premium-reports": "/consultations/",
+  "/consultations": "/ggulggul/services/?view=consult",
+  "/premium": "/ggulggul/services/?view=consult",
+  "/premium-reports": "/ggulggul/services/?view=consult",
   "/premium/saju-lifebook": "/life-book-ai/",
   "/premium/saju-love-bible": "/love-secret-ai/",
   "/saju/lifebook": "/life-book-ai/",
@@ -72,6 +73,8 @@ const LANGUAGE_PATHS = { ko: "", en: "en", ja: "ja", "zh-CN": "zh", "zh-TW": "zh
 // explicit cd_locale cookie (country and browser language never pick one); the "every public
 // destination is a real sitemap URL" test in __tests__/ui/visitor-country-routing.test.mjs checks each
 // destination against sitemap.xml, so a locale prefix cannot create a silent 404.
+// 화면은 있지만 번역 검수 전이라 noindex 이고 사이트맵에 없는 언어판
+const NOINDEX_LANGUAGE_ENTRY_TOPICS = new Set(["ggulggul/services"]);
 const LOCALIZED_ENTRY_TOPICS = new Set(["astrology", "compatibility", "fortune", "insights", "saju", "sukuyo", "tarot", "today", "vedic", "yeongnyangi", "ziwei", "privacy-policy", "terms-of-service", "refund-policy"]);
 const CORE_LANGUAGE_ENTRY_TOPICS = new Set(["about", "contact", "faq", "disclaimer", "destiny-compass", "fortune-tea-house", "psychotest", "sukuyo-compatibility-ai"]);
 
@@ -127,7 +130,7 @@ function localizedEntryPath(pathname, locale) {
   if (!prefix) return null;
   if (["/ggulggul", "/static"].includes(path)) return `/${prefix}/`;
   const topic = ({ "/privacy": "privacy-policy", "/terms": "terms-of-service", "/refund": "refund-policy", "/saju/compatibility": "saju-compatibility", "/sukuyo/compatibility": "sukuyo-compatibility" })[path] || path.slice(1);
-  if (LOCALIZED_ENTRY_TOPICS.has(topic) || ["saju-compatibility", "sukuyo-compatibility"].includes(topic)
+  if (LOCALIZED_ENTRY_TOPICS.has(topic) || NOINDEX_LANGUAGE_ENTRY_TOPICS.has(topic) || ["saju-compatibility", "sukuyo-compatibility"].includes(topic)
       || (locale !== "zh-TW" && CORE_LANGUAGE_ENTRY_TOPICS.has(topic))) return `/${prefix}/${topic}/`;
   return null;
 }
@@ -853,9 +856,20 @@ export default {
     const consolidatedPath = url.pathname.replace(/\/$/, '');
     const consolidatedTarget = Object.hasOwn(CONSOLIDATED_PAGE_REDIRECTS, consolidatedPath) ? CONSOLIDATED_PAGE_REDIRECTS[consolidatedPath] : null;
     if (consolidatedTarget) {
-      url.pathname = consolidatedTarget;
+      const target = new URL(consolidatedTarget, url);
+      url.pathname = target.pathname;
+      target.searchParams.forEach((value, key) => url.searchParams.set(key, value));
       removePublicContentVersion(request, url);
       return new Response(null, { status: 301, headers: { Location: url.toString(), 'Cache-Control': 'no-store' } });
+    }
+    // 옛 "모든 운세" 팝업 링크만 둘러보기로 보낸다. 결제·로그인 복귀 키가 하나라도 붙으면 손대지 않는다.
+    if (["GET", "HEAD"].includes(request.method) && /^\/ggulggul\/?$/.test(url.pathname)
+        && url.searchParams.get("action") === "cdOpenAllFortunes"
+        && [...url.searchParams.keys()].every(key => key === "action" || key === "q" || HOME_GUIDE_KEY.test(key))) {
+      url.pathname = "/ggulggul/services/";
+      url.searchParams.delete("action");
+      removePublicContentVersion(request, url);
+      return new Response(null, { status: 301, headers: { Location: url.toString(), "Cache-Control": "no-store" } });
     }
     const canonical = await canonicalRedirect(request, env, url, pathCollapsed);
     if (canonical) return canonical;

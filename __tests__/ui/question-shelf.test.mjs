@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 import { mountQuestionShelf } from '../../js/core/question-shelf.mjs';
 import { renderQuestionShelf, shelfText } from '../../lib/catalog/render-question-shelf.mjs';
 import { searchCatalog } from '../../lib/marketing/explore-catalog.mjs';
-import { renderYehwaHome } from '../../lib/marketing/yehwa-home.mjs';
+import { renderHomeWorries, renderYehwaHome } from '../../lib/marketing/yehwa-home.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { POPULAR_SERVICES } from '../../js/core/popular-services.mjs';
 
@@ -33,11 +33,13 @@ async function shelf(surface, { open = [], page = 200, app = false, before } = {
   return { dom, view, section, mounted, visible, calls, known: section.dataset.qsKnown.split(' ') };
 }
 
-test('꽃정원 첫 화면 다음에 질문별 상담이 한 번 나오고 카테고리 탐색이 이어진다', () => {
+test('꽃정원 첫 화면 다음에 고민으로 찾기와 질문별 상담이 한 번씩 이어진다', () => {
   const questionShelf = renderQuestionShelf({ surface: 'garden', text });
-  const root = JSDOM.fragment(renderYehwaHome([], { questionShelf }));
+  const worries = renderHomeWorries(dictionary('ko', 'explore').explore);
+  const root = JSDOM.fragment(renderYehwaHome({ worries, questionShelf }));
+  assert.equal(root.querySelectorAll('#homeExplore').length, 1);
   assert.equal(root.querySelectorAll('[data-question-shelf]').length, 1);
-  assert.ok(root.querySelector('[data-home-hero] + [data-question-shelf="garden"] + #homeExplore'));
+  assert.ok(root.querySelector('[data-home-hero] + #homeExplore + [data-question-shelf="garden"]'));
 });
 
 for (const surface of ['home', 'garden']) {
@@ -137,6 +139,11 @@ test('카드를 누르면 상품과 화면 이름만 기록한다', async () => 
   assert.deepEqual(events, [['question_shelf_click', { service_id: 'love-now', surface: 'home' }]]);
 });
 
+test('번역 스크립트는 정적 셸인 꽃정원에만 붙는다(홈은 React 가 번역한다)', () => {
+  const src = (surface) => (renderQuestionShelf({ surface, text }).match(/<script src="\/js\/core\/question-shelf-locale\.js[^"]*" defer>/g) || []).length;
+  assert.equal(src('garden'), 1);
+  assert.equal(src('home'), 0);
+});
 test('카드 하나는 링크 하나이고 그림 크기와 상품 화면 주소가 있다', () => {
   const root = new JSDOM(renderQuestionShelf({ surface: 'garden', text })).window.document;
   const questions = [...root.querySelector('template').content.children];

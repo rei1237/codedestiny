@@ -2924,7 +2924,8 @@
         "celestialHarmony": "天体之旋律"
       },
       "featuredChaptersShort": "目录",
-      "webtoonDesc": "六种占卜各自看的东西不同。了解之后，就能往更好的方向改变。"
+      "webtoonDesc": "六种占卜各自看的东西不同。了解之后，就能往更好的方向改变。",
+      "exploreAll": "浏览全部"
     },
     "install": {
       "iosNote": "在 iPhone 和部分应用内浏览器中，可能无法通过按钮直接添加。请在 Safari 中点按分享 →“添加到主屏幕”。"
@@ -8055,6 +8056,14 @@
         "consultV2": "咨询",
         "consultV2Tab": {
           "ariaLabel": "选择咨询"
+        },
+        "explore": "探索",
+        "exploreTab": {
+          "ariaLabel": "探索服务"
+        },
+        "ask": "提问",
+        "askTab": {
+          "ariaLabel": "提问"
         }
       },
       "cdMobileBottomNavQuick": {

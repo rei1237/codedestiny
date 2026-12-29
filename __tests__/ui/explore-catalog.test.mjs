@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { catalogEntries, conceptEntries, displayService, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
+import { catalogEntries, conceptEntries, displayService, exploreOnlyEntries, searchCatalog, inGroup } from '../../lib/marketing/explore-catalog.mjs';
 import { fortuneReturnOffer } from '../../lib/marketing/fortune-return-offer.mjs';
 import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { conceptCatalogItems } from '../../lib/concept-consult/catalog.mjs';
 import { PUBLIC_CONCEPT_IDS } from '../../lib/concept-consult/flags.mjs';
 import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
+import { ONE_QUESTION_HREF } from '../../lib/marketing/one-question-entry.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
 import { liveFields } from '../../lib/cms/live-registry.mjs';
 import { CONCERNS, DIRECT_SERVICES, EXPLORE_CONCEPTS, EXPLORE_FOLDS, EXPLORE_MASTERS, EXPLORE_NEEDS, EXPLORE_TOPICS, FREE_TOOLS } from '../../lib/catalog/service-discovery.mjs';
@@ -145,6 +146,20 @@ test('질문형 상담은 허용한 것만 따로 나오고 이름·질문·가�
   for (const term of ['풍수','인테리어','가구 배치']) assert.equal(searchCatalog([...entries,...catalog],term)[0].id,'feng-shui',term);
 });
 
+test('한 질문 상담은 둘러보기에만 더하고 가격은 등록소의 가장 낮은 금액을 읽는다', () => {
+  const [item, ...rest] = exploreOnlyEntries();
+  assert.equal(rest.length, 0);
+  assert.equal(item.href, ONE_QUESTION_HREF);
+  const lowest = Math.min(...Object.entries(FEATURE_KEY_PRICE_TABLE).filter(([key,row])=>key.startsWith('fortune-chat-one-question-') && row.saleEnabled).map(([,row])=>row.amountKRW));
+  assert.equal(FEATURE_KEY_PRICE_TABLE[item.featureKey].amountKRW, lowest);
+  assert.equal(item.price, lowest.toLocaleString('ko-KR')+'원부터');
+  assert.ok(item.purchasable && !item.free);
+  assert.ok(item.topicIds.every(id=>EXPLORE_TOPICS.some(topic=>topic.id===id)) && item.by.every(id=>EXPLORE_MASTERS[id]));
+  // 홈 검색(HomeGateSearch)은 이 상품을 스스로 보여 준다. 목록에 섞이면 두 번 나온다.
+  assert.ok(!catalog.some(row=>row.id===item.id || row.href===item.href || row.question===item.question));
+  assert.deepEqual(exploreOnlyEntries({ app:true }), []);
+});
+
 test('질문형 상담은 웹에서 판매가 열린 것만 보인다', async () => {
   const view = (body, { app = false, page = true } = {}) => {
     const calls = [];
@@ -180,15 +195,15 @@ test('홈 CMS는 실제 추천 카드 ID를 사용하고 가격은 편집하지 
 test('운세마다 원본과 실제 표시 그림이 있으며 서로 다른 장면을 쓴다', () => {
   const variants = JSON.parse(read('app/components/explore-images.json'));
   const scenes = new Map();
-  for (const item of catalog) {
+  for (const item of [...catalog, ...exploreOnlyEntries()]) {
     assert.ok(item.image, item.id);
     const file = path => readFileSync(new URL('../../public'+path, import.meta.url));
     const original = file(item.image);
     const thumb = variants[item.image] ? file(variants[item.image]) : original;
     // 둘러보기 카드의 새 축소본과 기존 대체 경로를 함께 검증한다.
     if (FLOW_V2) {
-      // 3:4 탐색 포스터(957d9bb2ec)는 그 자체가 축소본이라 변형 없이 그대로 보인다.
-      assert.ok(item.kind === 'pass' ? variants[item.image] : item.image.startsWith('/images/posters/'), item.id);
+      // 카드 그림(scripts/images/build-explore-art.mjs)은 그 자체가 축소본이라 변형 없이 그대로 보인다. 사물 포스터는 가리키지 않는다.
+      assert.ok(item.kind === 'pass' ? variants[item.image] : item.image === `/images/explore/cards/${item.id}-320.webp`, item.id);
       assert.ok(thumb.length <= 40000, item.id + ' thumbnail exceeds 40 kB');
       assert.equal(thumb.toString('ascii', 8, 12), 'WEBP', item.id);
     }

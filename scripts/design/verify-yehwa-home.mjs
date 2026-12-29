@@ -6,10 +6,10 @@ import { runInNewContext } from 'node:vm';
 import { execFileSync } from 'node:child_process';
 const baseline = process.argv.includes('--baseline');
 const committed = file => execFileSync('git',['show','HEAD:'+file],{encoding:'utf8'});
-const {renderYehwaHome, HOME_START_IDS} = baseline
+const {renderYehwaHome, renderHomeWorries} = baseline
  ? await import('data:text/javascript;base64,'+Buffer.from(committed('lib/marketing/yehwa-home.mjs')).toString('base64'))
  : await import('../../lib/marketing/yehwa-home.mjs');
-const {HOME_CATEGORIES} = await import('../../lib/marketing/home-categories.mjs');
+const {WORRY_IDS} = await import('../../lib/marketing/explore-view.mjs');
 const registry = {};
 runInNewContext(baseline ? committed('js/core/service-registry.js') : readFileSync('js/core/service-registry.js','utf8'),{window:registry});
 const catalog = registry.__cdServiceRegistry;
@@ -29,7 +29,7 @@ try {
    const url=new URL(route.request().url());
    if(url.hostname!=='yehwa.local')return route.abort();
    if(baseline && ['/styles/yehwa-home.css','/js/core/yehwa-home.mjs'].includes(url.pathname))return route.fulfill({body:committed(url.pathname.slice(1)),contentType:mime[path.extname(url.pathname)]});
-   if(url.pathname==='/fixture')return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/styles/theme-tokens.css"><link rel="stylesheet" href="/styles/yehwa-motifs.css"><link rel="stylesheet" href="/styles/ggulggul-kit.css"><link rel="stylesheet" href="/styles/home-funnel.css"><link rel="stylesheet" href="/styles/yehwa-home.css"><link rel="stylesheet" href="/styles/home-finder.css"><style>@font-face{font-family:CodeDestinySerifKR;src:url('/fonts/NanumMyeongjo-Bold.woff2')}body{margin:0;padding:20px;background:var(--cd-bg);--font-serif:CodeDestinySerifKR,serif;--font-body:Arial,sans-serif}*{box-sizing:border-box}</style></head><body><div id="cdHomeFunnel">${renderYehwaHome(catalog)}</div><script type="module" src="/js/core/yehwa-home.mjs"></script></body></html>`});
+   if(url.pathname==='/fixture')return route.fulfill({contentType:'text/html',body:`<!doctype html><html lang="ko"><head><meta charset="utf-8"><link rel="stylesheet" href="/styles/theme-tokens.css"><link rel="stylesheet" href="/styles/yehwa-motifs.css"><link rel="stylesheet" href="/styles/ggulggul-kit.css"><link rel="stylesheet" href="/styles/home-funnel.css"><link rel="stylesheet" href="/styles/yehwa-home.css"><link rel="stylesheet" href="/styles/home-finder.css"><style>@font-face{font-family:CodeDestinySerifKR;src:url('/fonts/NanumMyeongjo-Bold.woff2')}body{margin:0;padding:20px;background:var(--cd-bg);--font-serif:CodeDestinySerifKR,serif;--font-body:Arial,sans-serif}*{box-sizing:border-box}</style></head><body><div id="cdHomeFunnel">${baseline ? renderYehwaHome(catalog) : renderYehwaHome({worries: renderHomeWorries(JSON.parse(readFileSync('public/i18n/ko/explore.json','utf8')).explore)})}</div><script type="module" src="/js/core/yehwa-home.mjs"></script></body></html>`});
    const file=path.resolve(publicRoot,'.'+decodeURIComponent(url.pathname==='/'||url.pathname==='/ggulggul/'?'/static/index.html':url.pathname));
    if(!file.startsWith(publicRoot+path.sep)||!existsSync(file))return route.fulfill({status:404,body:''});
    return route.fulfill({body:readFileSync(file),contentType:mime[path.extname(file)]||'application/octet-stream'});
@@ -43,12 +43,9 @@ try {
    assert.match(await free.getAttribute('href'),/[?&]action=cdOneStepFreeSajuEntry(?:&|$)/);
    assert.ok(await free.evaluate(node=>{const r=node.getBoundingClientRect();return r.height>=48&&r.bottom<innerHeight;}),'free start visible without scrolling');
    await free.focus();assert.equal(await free.evaluate(node=>node===document.activeElement),true);
-   assert.deepEqual(JSON.parse(await page.locator('#cdHomeCategoryMap').textContent()).categories.map(c=>c.id),HOME_CATEGORIES.map(c=>c.id),'category map island lists every category');
-   assert.deepEqual(await page.locator('.gk-home-cats__tile[data-cd-home-category]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),HOME_CATEGORIES.map(c=>c.id==='today'?'/today/':'#services/'+c.id),'one crawlable tile per category');
-   assert.equal(await page.locator('.gk-home-cats__all').count(),1);
-   assert.deepEqual(await page.locator('#cdhStart a.gk-card').evaluateAll(nodes=>nodes.map(node=>node.dataset.cdServiceId)),HOME_START_IDS);
-   for(const id of HOME_START_IDS)assert.ok(catalog.some(item=>item.id===id),`start rail ${id} comes from the registry`);
-   for(const box of await page.locator('.gk-home-cats__tile, .gk-home-cats__all, #cdhStart a.gk-card').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return [r.width,r.height];})))assert.ok(box[0]>=44&&box[1]>=44,'taps at least 44px');
+   assert.deepEqual(await page.locator('#homeExplore .gk-home-worries__tile').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),WORRY_IDS.map(id=>'/ggulggul/services/?worry='+id),'one crawlable tile per worry');
+   assert.equal(await page.locator('#homeExplore .gk-home-worries__all').getAttribute('href'),'/ggulggul/services/');
+   for(const box of await page.locator('.gk-home-worries__tile, .gk-home-worries__all').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return [r.width,r.height];})))assert.ok(box[0]>=44&&box[1]>=44,'taps at least 44px');
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`${width}px no overflow`);
   await page.locator('.yh-hero img').first().evaluate(image=>image.decode());
@@ -85,7 +82,8 @@ try {
   if (process.env.YEHWA_FULL_SHELL) {
    const allIds=await page.evaluate(()=>window.CodeDestinyAllFortunes.filter({}).map(item=>item.id));
    for(const item of catalog)assert.ok(allIds.includes(item.id),`full search retains ${item.id}`);
-   await page.locator('.gk-home-cats__all').click();
+   // 2026-12-28 홈 정리로 홈의 '전체 보기' 타일이 빠졌다. '모든 운세' 창은 딥링크와 같은 함수로 연다.
+   await page.evaluate(()=>window.cdOpenAllFortunes());
    const search=page.locator('#cdAllFortunesSearch');
    await search.fill('검색되지않는없는운세');
    await page.locator('#cdAllFortunesResults .cd-af__empty-title').waitFor({state:'visible'});

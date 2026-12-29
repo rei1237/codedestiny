@@ -121,9 +121,9 @@ function translateShell(html, dictionary) {
   return { output, textReplaced, attrReplaced };
 }
 
-// FLOW_V2 홈 그리드(lib/catalog/render-flow-v2-home.mjs)는 catalog 네임스페이스 사전을 쓴다. 셸 코어 사전에
+// 질문 진열대(lib/catalog/render-question-shelf.mjs)와 고민 타일은 catalog·concept 네임스페이스 사전을 쓴다. 셸 코어 사전에
 // 없는 키라 data-cd-trans 대신 data-catalog-key / data-catalog-won / data-catalog-attr 로 표시돼 있고,
-// 런타임은 js/core/flow-v2-home.js 가 같은 키로 바꾼다. 원문은 data-catalog-ko 에 남겨 한국어 복원이 된다.
+// 런타임은 js/core/question-shelf-locale.js 가 같은 키로 바꾼다. 원문은 data-catalog-ko 에 남겨 한국어 복원이 된다.
 const CATALOG_KEY_ELEMENT = /<([a-z][a-z0-9]*)((?:[^<>]*?)\sdata-catalog-key="([^"]+)"(?:[^<>]*?))>([^<]*)<\/\1>/gi;
 const CATALOG_WON_ELEMENT = /<([a-z][a-z0-9]*)((?:[^<>]*?)\sdata-catalog-won="(\d+)"(?:[^<>]*?))>([^<]*)<\/\1>/gi;
 const decodeHtmlText = (value) => String(value).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
@@ -199,14 +199,14 @@ for (const baseDir of ["dist", "out", ".open-next/assets"]) {
       }
     }
     const { output: translated, textReplaced, attrReplaced } = translateShell(html, dictionary);
-    // FLOW_V2 홈 그리드가 셸에 있으면 catalog 사전이 반드시 있어야 한다(fail-closed). 중첩 마크업이 생기면
+    // data-catalog-* 표식이 셸에 있으면(질문 진열대·고민 타일) 아래 사전이 반드시 있어야 한다(fail-closed). 중첩 마크업이 생기면
     // 정규식이 조용히 건너뛰므로 마커 수와 맞지 않을 때도 멈춘다.
     let output = translated;
     let catalogReplaced = 0;
     const catalogMarkers = (markupOnly.match(/\sdata-catalog-(?:key|won)="/g) || []).length;
     if (catalogMarkers > 0) {
-      // concept.json 은 질문 진열대 카드 문구다(#questionShelf).
-      const catalogPaths = ["catalog", "concept"].map((name) => resolve(rootDir, "public", "i18n", dictionaryName, `${name}.json`));
+      // concept.json 은 질문 진열대(#questionShelf), explore.json 은 고민 타일(#homeExplore) 문구다.
+      const catalogPaths = ["catalog", "concept", "explore"].map((name) => resolve(rootDir, "public", "i18n", dictionaryName, `${name}.json`));
       for (const catalogPath of catalogPaths) {
         if (!existsSync(catalogPath)) {
           console.error(`[locale-prerender] missing catalog dictionary: ${catalogPath}`);

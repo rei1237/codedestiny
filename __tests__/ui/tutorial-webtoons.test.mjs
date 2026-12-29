@@ -57,7 +57,7 @@ test('그림과 초상은 public 에 있는 기존 파일이고, 잘라 쓰는 �
 test('마지막 버튼은 실제 화면으로 간다', () => {
   for (const id of TUTORIAL_IDS) {
     const { href } = TUTORIAL_WEBTOONS[id].cta;
-    const [, route, anchor] = /^\/([a-z0-9-]+)\/(?:#([a-z0-9-]+))?$/.exec(href) || [];
+    const [, route, anchor] = /^\/([a-z0-9/-]+)\/(?:\?[a-z]+=[a-z]+)?(?:#([a-z0-9-]+))?$/.exec(href) || [];
     assert.ok(route, `${id}: ${href}`);
     assert.ok(['page.tsx', 'page.js', 'page.jsx'].some((file) => exists(`app/${route}/${file}`)), `${id}: app/${route}/ 화면이 없다`);
     if (anchor) {

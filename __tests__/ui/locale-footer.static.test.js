@@ -100,7 +100,7 @@ test("푸터 카피는 5개 로케일이 모두 채워져 있고 ko 외에는 �
   );
 });
 
-test("LocaleFooterHub 는 SiteFooterHub 의 내부 링크를 하나도 잃지 않는다", () => {
+test("한국어 푸터는 전체 서비스 링크 하나로 줄고 로케일 푸터의 색인 주소는 그 화면에 남는다", async () => {
   const koFooter = read("app/components/SiteFooterHub.jsx");
   const koFooterSpec = read("lib/brand/site-footer.ts");
   const localeCopy = read("lib/i18n/siteFooterHubCopy.ts");
@@ -109,7 +109,9 @@ test("LocaleFooterHub 는 SiteFooterHub 의 내부 링크를 하나도 잃지 �
   assert.match(koFooter, /FOOTER_LINKS\.map/, "SiteFooterHub 가 정책 링크를 렌더하지 않는다");
   assert.match(koFooter, /FOOTER_TRUST_LINKS\.map/, "SiteFooterHub 가 신뢰 링크를 렌더하지 않는다");
 
-  const koSeo = hrefsIn(sliceBalanced(koFooter, "const SEO_LINK_GROUPS", "[", "]"));
+  // 2026-12-28: 접힌 링크 묶음 대신 웹에서만 보이는 링크 하나. 앱 빌드에는 나가지 않는다.
+  assert.match(koFooter, /\{!IS_APP_BUILD && \(\s*<a [^>]*href="\/ggulggul\/services\/" data-cd-trans="footer\.allServices">/);
+  assert.doesNotMatch(koFooter, /<details/);
   const koPolicy = new Set([
     ...hrefsIn(sliceBalanced(koFooterSpec, "export const FOOTER_LINKS", "[", "]")),
     ...hrefsIn(sliceBalanced(koFooterSpec, "export const FOOTER_TRUST_LINKS", "[", "]")),
@@ -120,10 +122,17 @@ test("LocaleFooterHub 는 SiteFooterHub 의 내부 링크를 하나도 잃지 �
     ...hrefsIn(sliceBalanced(localeCopy, "export const FOOTER_TRUST_HREFS", "[", "]")),
   ]);
 
-  assert.ok(koSeo.size >= 40, `SiteFooterHub SEO 링크가 ${koSeo.size}개뿐이다 — 파싱이 깨졌다`);
+  assert.ok(localeSeo.size >= 40, `로케일 푸터 링크가 ${localeSeo.size}개뿐이다 — 파싱이 깨졌다`);
 
-  const missingSeo = [...koSeo].filter((href) => !localeSeo.has(href));
-  assert.deepEqual(missingSeo, [], `로케일 푸터에 빠진 SEO 링크: ${missingSeo.join(", ")}`);
+  // 예전에 모든 한국어 화면 푸터가 잇던 주소(= 로케일 푸터 묶음)는 둘러보기 카드·디렉터리·머리글·정책 줄 중 하나에 남아야 한다.
+  // 사이트맵에 없는 주소(색인 제외·이전된 주소)만 빠질 수 있다.
+  const { exploreCards } = await import("../../lib/marketing/explore-cards.mjs");
+  const { SERVICES_DIRECTORY } = await import("../../lib/catalog/services-directory.mjs");
+  const cards = exploreCards(JSON.parse(read("lib/marketing/yehwa-home.generated.json")), JSON.parse(read("public/i18n/ko/catalog.json")));
+  const reachable = new Set(["/", ...koPolicy, ...cards.map((card) => card.href), ...SERVICES_DIRECTORY.flatMap((group) => group.links.map((link) => link.href))]);
+  const sitemap = read("sitemap.xml");
+  const lost = [...localeSeo].filter((href) => !reachable.has(href) && sitemap.includes(`<loc>https://code-destiny.com${href}</loc>`));
+  assert.deepEqual(lost, [], `전체 서비스 화면에 없는 색인 주소: ${lost.join(", ")}`);
 
   const missingPolicy = [...koPolicy].filter((href) => !localePolicy.has(href));
   assert.deepEqual(missingPolicy, [], `로케일 푸터에 빠진 정책 링크: ${missingPolicy.join(", ")}`);

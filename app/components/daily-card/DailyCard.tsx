@@ -307,7 +307,7 @@ function HoneyUses({ journey }: { journey: DailyJourney }) {
     </li>)}</ul>}
     <p>기존 꿀방울 {honey.legacyBalance}방울만 직접 쓸 수 있어요. 새로 모은 꿀방울은 출석 이벤트 월정석으로 교환해 주세요.</p>
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-    <a href="/ggulggul/?action=cdOpenAllFortunes">꿀꿀 운세 전체 보기 <ArrowRight size={15} aria-hidden="true" /></a>
+    <a href="/ggulggul/services/">꿀꿀 운세 전체 보기 <ArrowRight size={15} aria-hidden="true" /></a>
   </section>;
 }
 

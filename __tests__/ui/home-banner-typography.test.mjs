@@ -9,7 +9,10 @@ import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.
 import { assertFeatureEnabled } from '../../worker/lib/billing-feature-registry.js';
 
 const html = readFileSync('index.html', 'utf8');
-const hero = html.slice(html.indexOf('<div class="yh-hero yh-entry-scene"'), html.indexOf('<nav class="gk-home-band gk-home-cats"'));
+const heroStart = html.indexOf('<div class="yh-hero yh-entry-scene"');
+const heroEnd = html.indexOf('<nav class="gk-home-band gk-home-worries"');
+assert.ok(heroStart > 0 && heroEnd > heroStart, '히어로 구간의 시작과 끝 표식을 찾지 못했다');
+const hero = html.slice(heroStart, heroEnd);
 const document = new JSDOM(hero).window.document;
 test('꽃정원은 판매 중인 한 질문 상담의 시작가를 표시하고 앱인토스와 판매 중지 시 기존 동선을 지킨다', () => {
   const prices = Object.entries(FEATURE_KEY_PRICE_TABLE)
@@ -22,9 +25,8 @@ test('꽃정원은 판매 중인 한 질문 상담의 시작가를 표시하고 
     assert.equal(link.firstElementChild.textContent, `한 질문 상담 · ${Math.min(...prices).toLocaleString('ko-KR')}원부터`);
     assert.equal(link.querySelector('[data-cd-copy="garden.home.shelf.askYeoni"]').textContent, '한 질문 상담');
   }
-  const registry = JSON.parse(readFileSync('lib/marketing/yehwa-home.generated.json', 'utf8'));
   for (const options of [{ paymentSurface: 'toss', oneQuestionPrice: 6789 }, { oneQuestionPrice: Infinity }]) {
-    const fallback = renderYehwaHome(registry, options);
+    const fallback = renderYehwaHome(options);
     assert.match(fallback, /class="yh-space-swap" href="\/fortune-chat\/"/);
     assert.doesNotMatch(fallback, /oneQuestion=1|\/fortune-chat\/question\//);
   }
@@ -104,7 +106,7 @@ test('banner typography and layout stay fluid instead of clipping enlarged or tr
 
 
 test('the welcome action remains available without catalog data or character frames', () => {
-  const rendered = new JSDOM(renderYehwaHome([])).window.document;
+  const rendered = new JSDOM(renderYehwaHome()).window.document;
   const link = rendered.querySelector('.yh-hero-cta');
   assert.match(link.getAttribute('href'), /^\/ggulggul\/\?action=cdOneStepFreeSajuEntry/);
 });

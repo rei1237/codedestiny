@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PICK_CONCERNS, PICK_MODES, drawPicks, pickCandidates, pickReasons } from '@/lib/marketing/explore-picks.mjs';
 import { fill } from '@/lib/marketing/explore-view.mjs';
-import ExploreCard, { Poster } from './ExploreCard';
+import ExploreCard, { CardArt } from './ExploreCard';
 import s from './Explore.module.css';
 
 const at = (tree, path) => path.split('.').reduce((node, key) => node?.[key], tree);
@@ -45,7 +45,7 @@ function Deck({ picks, pick, text, onReveal, onAll }) {
             <button type="button" key={card.id} disabled={busy} data-selected={turn === card.id || undefined}
               aria-label={known ? card.n : fill(text.openCard, { n:index + 1 })} onClick={() => reveal(card.id)}>
               {known
-                ? <Poster portrait name={card.img || card.id} sizes="138px" eager />
+                ? <CardArt card={card} sizes="138px" eager />
                 : <span className={s.lotus} />}
             </button>
           );

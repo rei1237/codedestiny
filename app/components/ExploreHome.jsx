@@ -173,7 +173,7 @@ export default function ExploreHome({ children, gate = false }) {
           <a key={id} href={id==='cards'?'#home-cards':byId(id).href}>
             <ExploreArtwork width="52" height="52" decoding="async" src={id==='cards'?'/assets/yeongnyangi/expressions/curious.webp':byId(id).image}/>{label}
           </a>)}</div>
-        <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.hash='search';}}/>
+        <Section recommended title={<Copy name="recommended"/>} items={pick(featured)} more={()=>{location.assign('/ggulggul/services/?focus=search');}}/>
         <details className={s.access}>
           <summary>무료 범위와 이용권 혜택</summary>
           <p>‘무료 시작’은 기본 풀이까지 무료예요. 심화 풀이를 선택할 때 이용 조건을 확인해 주세요.</p>
@@ -185,7 +185,7 @@ export default function ExploreHome({ children, gate = false }) {
         <Section title="연애와 인연" items={pick(['compatibility','love-pattern','tarot-love-relationship','tarot-mindscan'])} more={()=>choose('love')}/>
         <Section title="재물과 일" items={pick(['tarot-ijik','neo-direct-strategy','life-golden-map','saju-sibyl'])} more={()=>choose('work')}/>
         <Section title={<Copy name="reports"/>} items={pick(['fortune-chat','neo-consultation'])}/>
-        <JourneyLink href="#play" art="/images/home/illustrated/root-duo-dusk-mobile-480.webp"
+        <JourneyLink href="/ggulggul/services/?topic=fun" art="/images/home/illustrated/root-duo-dusk-mobile-480.webp"
           title="놀이터에서 가볍게 즐기기" detail="웹툰부터 미니게임, 달빛 음악까지"/>
       </>}
       {tab==='play' ? <>
