@@ -54,6 +54,8 @@ export function supplementCounselHelp(source:ChapterBody,input:CounselHelpInput)
  if(!eligible(input)||!Array.isArray(source.blocks))return {body:source,added:{lead:0,sentence:0}};
  const body={...source,blocks:withoutQuotedHelp(source.blocks,ending(registerOf(input,source)))};
  const none={body,added:{lead:0,sentence:0}};
+ // 연이 한 질문은 행동을 바로 말한다. 내용 없는 이음말이 답의 흐름을 끊지 않게 넣지 않는다.
+ if(input.chapter.answerVersion)return none;
  const cells:Cell[]=body.blocks.flatMap((block,b)=>(Array.isArray(block?.paragraphs)?block.paragraphs:[]).flatMap((paragraph,p)=>typeof paragraph!=='string'?[]
   :counselSentences(paragraph).map((part:{text:string},index:number)=>({block:b,paragraph:p,index,text:part.text.trim()})).filter((cell:Cell)=>cell.text)));
  const register=registerOf(input,body),ordinal=input.chapter.ordinal||0;
