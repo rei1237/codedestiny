@@ -59,13 +59,15 @@ export default function MasterEpisode({ id, detailPrompt, startHref, action = 'ì
       {coverArt ?? <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
         loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined}/>}
       <div className={styles.caption}>
-        <Title id={anchor + '-title'} suppressHydrationWarning data-cd-copy={`episode.${id}.name`}>{episode.name}</Title>
+        {detailPrompt ? <>
+          <div className={styles.productName} suppressHydrationWarning data-cd-copy={`episode.${id}.name`}>{episode.name}</div>
+          <Title id={anchor + '-title'} suppressHydrationWarning data-cd-copy={`detail.${id}.concern`}>{detailPrompt[0]}</Title>
+        </> : <Title id={anchor + '-title'} suppressHydrationWarning data-cd-copy={`episode.${id}.name`}>{episode.name}</Title>}
         <p suppressHydrationWarning data-cd-copy={`episode.${id}.summary`}>{episode.summary}</p>
         {price && <div className={styles.price}>{price}</div>}
       </div>
     </header>
     {detailPrompt && <div className={styles.reading}>
-      <h2 suppressHydrationWarning data-cd-copy={`detail.${id}.concern`}>{detailPrompt[0]}</h2>
       <p suppressHydrationWarning data-cd-copy={`detail.${id}.reason`}>{detailPrompt[1]}</p>
     </div>}
     {!primary && story}

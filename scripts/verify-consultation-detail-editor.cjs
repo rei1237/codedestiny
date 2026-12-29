@@ -406,21 +406,27 @@ async function run() {
       const target = new URL(frame.src);
       assert.equal(target.pathname, route);
       assert.equal(target.searchParams.get('cd-preview'), '1');
-      // jsdom does not navigate iframes. Deliver the draft to a separate same-origin preview.
+      // jsdom does not load shadow-root iframes. Relay the editor’s real, page-scoped message.
       const preview = setup(route, true, true);
       preview.open(pages[route]);
       await waitFor(() => preview.w.cdScreen && preview.doc.readyState !== 'loading', 'preview frame');
-      const {
-        draft
-      } = await json('', opt);
+      let payload;
+      Object.defineProperty(frame, 'contentWindow', { value: preview.w, configurable: true });
+      frame.contentWindow.postMessage = (message, targetOrigin) => {
+        if (message.type === 'cd-preview' && targetOrigin === origin) payload = structuredClone(message);
+      };
+      w.dispatchEvent(new w.MessageEvent('message', {
+        origin,
+        source: frame.contentWindow,
+        data: { type: 'cd-preview-ready' }
+      }));
+      await waitFor(() => payload, '화면별 미리보기 응답');
       preview.w.dispatchEvent(new preview.w.MessageEvent('message', {
         origin,
         source: preview.w.parent,
-        data: {
-          type: 'cd-preview',
-          values: draft
-        }
+        data: payload
       }));
+      if (id === 'pair') assert.equal(preview.doc.querySelector('#pair-topics + div header strong').textContent, local);
       for (const [i, k] of keys.entries()) actual(preview.doc, k, values[i]);
       assert.deepEqual(safety(preview.doc), fixed);
       getBtn(nav, '미리보기').click();

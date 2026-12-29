@@ -5,7 +5,7 @@ import type {DomainId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import {questionGuides,contextualQuestionGuides,questionGuideHref} from '@/lib/fortune/question-journey';
 import {productCuriosity} from '../_lib/product-curiosity';
 import {ReadingCover, ReadingFaq} from './ReadingIntro';
-import {readingIntros} from '../_lib/reading-intros.mjs';
+import {readingGuideIntros} from '../_lib/reading-intros.mjs';
 import {systemNames} from '@/worker/yeongnyangi/payments/catalog';
 import {trackEvent} from '@/lib/analytics';
 import styles from './product-guide.module.css';
@@ -54,7 +54,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
  const questions=[...questionGuides,...contextualQuestionGuides].filter(q=>q.productId.startsWith(domain+'_'));
  const startHref='/yeongnyangi/fortune/?domain='+domain;
  const detailId='guide.'+domain;
- const intro=readingIntros[domain];
+ const intro=readingGuideIntros[domain];
  return <div className={styles.guide}>
   <ReadingCover id={detailId} label={'영냥이 · '+systemNames[domain]} art={domain} copy={intro} href={startHref}
     price={<><strong>{Math.min(...offers.map(p=>p.price)).toLocaleString('ko-KR')}원부터</strong><span>상담 범위별 가격</span></>}>

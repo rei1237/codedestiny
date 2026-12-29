@@ -61,3 +61,25 @@ test('Escaped prompts never appear in promo pending screens or cross-page purcha
   assert.equal(fragment.querySelector('.featureScene h2').textContent, '<a>읽기</a>');
   assert.equal(fragment.querySelector('.featureScene script, .featureScene a'), null);
 });
+
+test('Each feature question and introduction reaches its original editor fields and public detail', () => {
+  const copy = JSON.parse(fs.readFileSync('lib/marketing/feature-introduction-copy.json', 'utf8'));
+  const overrides = JSON.parse(fs.readFileSync('app/_content/cms.generated.json', 'utf8')).entries?.['feature-detail'] || {};
+  // The red thread has its own approved two-question cover in the editorial source.
+  const routes = details.filter(d => d.slug !== 'karma-destiny-ai').map(d => d.slug);
+  assert.deepEqual(Object.keys(copy).sort(), routes.sort());
+  assert.equal(new Set(Object.values(copy).map(row => row.headline)).size, routes.length);
+  for (const slug of routes) {
+    assert.match(copy[slug].headline, /^[^?]+\?$/, slug);
+    const published = JSON.parse(fs.readFileSync('public/feature-details/' + slug + '.json', 'utf8'));
+    for (const field of ['headline', 'description']) {
+      const key = 'service.' + slug + '.' + field;
+      const override = overrides[slug]?.record?.[field]?.text;
+      const expected = override?.trim() ? override : copy[slug][field];
+      assert.ok(copy[slug][field].trim() && copy[slug][field].length <= liveFields[key].max, key);
+      assert.equal(items[slug][field], expected, key);
+      assert.equal(published[field], expected, key);
+      assert.equal(liveFields[key].base, expected, key);
+    }
+  }
+});

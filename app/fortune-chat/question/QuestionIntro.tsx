@@ -6,7 +6,7 @@ import { getYeoniQuestionProduct } from "@/worker/yeongnyangi/payments/catalog";
 import { ONE_QUESTION_PLANS, ONE_QUESTION_PLAN_IDS, type OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
 import type { ChatDomain } from "../consultation-api";
 import { TOPICS, checkQuestion, type TopicId } from "./question-order";
-import { questionLead } from "./intro-copy.mjs";
+import { questionLead, questionTitle } from "./intro-copy.mjs";
 import styles from "./question.module.css";
 
 const ART = "/images/fortune-chat/question/";
@@ -101,7 +101,7 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
           </picture>
           <form className={styles.heroText} onSubmit={submit} noValidate>
             <p className={styles.eyebrow}>연이의 한 질문 상담</p>
-            <h1 id="yeoni-question-title" ref={title} tabIndex={-1} suppressHydrationWarning data-cd-copy="ui.2d54c47f775be0fe">마음에 걸린 질문 하나, 연이에게 들려주세요</h1>
+            <h1 id="yeoni-question-title" ref={title} tabIndex={-1} suppressHydrationWarning data-cd-copy="ui.2d54c47f775be0fe">{questionTitle}</h1>
             {closed ? <p className={styles.notice} role="status">새 질문은 잠시 쉬고 있어요. 이미 산 상담은 보관함에서 그대로 볼 수 있어요.</p> : <>
               <p className={styles.letterLead} suppressHydrationWarning data-cd-copy="detail.yeoni-question.intro">{questionLead}</p>
               <div className={styles.field}>
