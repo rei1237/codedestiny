@@ -11,6 +11,7 @@ const uid = "64b7f2a1c3d4e5f601234567";
 const body = { name: "검사", gender: "female", birthDate: "1993-07-21", birthTime: "09:00", birthPlace: { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" }, topic: "전체 운명의 업", calendarType: "solar", focusArea: "overall", accessType: "pass" };
 let settleStuck, settleDue, recordCancel, utils, route, docs, provider, chart, fault, blocked, mode, userId, usage, refund, fetchBlock, lostConfirmation, passRefund, consume, accessQueue, passOrder, withdrawn, sharedRefund;
 const clone = value => value == null ? value : structuredClone(value);
+const registerPrepared = jest.fn();
 function query(value) { const result = Promise.resolve(value); result.lean = async () => clone(value); result.select = result.sort = () => result; return result; }
 const get = (doc, key) => key.split(".").reduce((value, field) => value?.[field], doc);
 function assign(doc, fields) { for (const [key,value] of Object.entries(fields)) { const keys=key.split("."); let target=doc; for(const part of keys.slice(0,-1)) target=target[part] ||= {}; target[keys.at(-1)]=clone(value); } }
@@ -62,6 +63,9 @@ function prose(seed, length) {
   return value;
 }
 beforeAll(async () => {
+  const prepared = await import("../../worker/lib/ggul-prepared-delivery.js");
+  registerPrepared.mockImplementation(prepared.registerPreparedGgulDelivery);
+  jest.unstable_mockModule("../../worker/lib/ggul-prepared-delivery.js", () => ({ ...prepared, registerPreparedGgulDelivery: registerPrepared }));
   const deliveryRefund = await import("../../worker/lib/consultation-delivery-refund.js");
   const pass = await import("../../worker/lib/pass-consumption.js");
   jest.unstable_mockModule("../../worker/lib/pass-consumption.js", () => ({ ...pass,
@@ -246,6 +250,84 @@ it('keeps empty relationship input compatible, but binds a changed scene to its 
   expect(prompt).toContain('saju');
   expect(prompt).not.toContain('"confidence":"none","basisPaths"');
   expect(utils.buildSystemPrompt()).toContain('개인 relationAxis는 특정 상대와의 궁합이 아닙니다');
+});
+
+it('keeps only validated partner fields during preparation and drops birth details after successful calculation without losing receipts', async () => {
+  const partnerBirthInfo = { birthDate: '1994-05-16', birthTime: '', birthTimeUnknown: true, calendarType: 'solar', birthPlace: { longitude: 126.978, timezone: 'Asia/Seoul' } };
+  const input = { ...body, consultationMode: 'pair', partnerConsent: true,
+    partnerBirthInfo: { ...partnerBirthInfo, name: 'UNTRUSTED', birthTime: '13:37', arbitrary: 'UNTRUSTED' },
+    extra: 'UNTRUSTED', billingGate: { requestId: 'billing-reference', pricing: { featureKey: utils.FEATURE_KEY }, consume: { receiptId: 'receipt', secret: 'UNTRUSTED' }, accessGrant: { evidenceId: 'evidence' } } };
+  const initialHash = utils.normalizeConsultationInput(input).inputHash;
+  const entry = new Request('https://mock.test/api/karma-destiny-ai/ensure-access', {
+    method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': 'original-paid-request' }, body: JSON.stringify(input),
+  });
+  await route(entry, {});
+  const prepared = registerPrepared.mock.calls.at(-1)[1];
+  expect(prepared.inputHash).toBe(initialHash);
+  expect(prepared.body.partnerBirthInfo).toEqual(partnerBirthInfo);
+  expect(JSON.stringify(prepared.body)).not.toContain('UNTRUSTED');
+  expect(utils.normalizeConsultationInput(prepared.body).inputHash).toBe(initialHash);
+  const calculate = chart.getMockImplementation();
+  let before;
+  chart.mockImplementationOnce((...args) => {
+    before = clone(docs[0].llmMeta.resumeBody);
+    return calculate(...args);
+  });
+  expect((await start(input)).status).toBe(202);
+  expect(before.partnerBirthInfo).toEqual(partnerBirthInfo);
+  expect(JSON.stringify(before)).not.toContain('UNTRUSTED');
+  expect(utils.normalizeConsultationInput(before).inputHash).toBe(initialHash);
+  const receipt = docs[0].llmMeta.resumeBody;
+  expect(receipt).toMatchObject({ idempotencyKey: 'original-paid-request', billingGate: { requestId: 'billing-reference' },
+    billingConsume: { receiptId: 'receipt' }, billingAccessGrant: { evidenceId: 'evidence' }, pricing: { featureKey: utils.FEATURE_KEY } });
+  expect(JSON.stringify(docs[0])).not.toMatch(/1994-05-16|UNTRUSTED|partnerBirthInfo/);
+  expect((await batch()).status).toBe(202);
+  expect(chart).toHaveBeenCalledTimes(1);
+  expect(docs[0].llmMeta.resumeBody).toEqual(receipt);
+});
+
+it('binds two-person consultation, saved evidence, question, and follow-ups to one authorized report', async () => {
+  const partnerBirthInfo = { birthDate: '1994-05-16', birthPlace: { longitude: 126.978, timezone: 'Asia/Seoul' }, calendarType: 'solar', birthTimeUnknown: true };
+  const input = { consultationMode: 'pair', partnerConsent: true, partnerBirthInfo, question: '다툰 뒤 언제 이야기를 꺼내면 좋을까요?' };
+  expect(utils.normalizeConsultationInput({ ...body, consultationMode: 'personal' }).inputHash).toBe(utils.normalizeConsultationInput(body).inputHash);
+  const invalid = await start({ ...input, partnerConsent: false });
+  expect(invalid.status).toBe(422);
+  expect(docs).toHaveLength(0);
+  expect(usage).not.toHaveBeenCalled();
+  const response = await start(input);
+  expect(response.status).toBe(202);
+  const first = await response.json();
+  expect(first.userInput.question).toBe(input.question);
+  expect(JSON.stringify(first)).not.toContain(partnerBirthInfo.birthDate);
+  const analysis = first.integratedResult.relationshipAnalysis;
+  expect(analysis.partnerChartAvailable).toBe(true);
+  const evidence = analysis.pair.facts.find(row => row.id === 'pairDayMasters');
+  expect(evidence.detail.partner).toBe('임');
+  expect((await start({ ...input, partnerBirthInfo: { ...partnerBirthInfo, birthDate: '1994-05-17' } })).status).toBe(409);
+  expect((await start({ ...input, question: '다른 질문' })).status).toBe(409);
+  expect(chart).toHaveBeenCalledTimes(1);
+  const defs = utils.karmaChaptersForPlan(2, analysis);
+  const chapter = id => defs.find(row => row.id === id);
+  const prompt = utils.buildChapterPrompt(docs[0], chapter('chapter-01'));
+  expect(prompt).toContain(input.question);
+  expect(prompt).toContain(evidence.value);
+  const pairPrompt = utils.buildChapterPrompt(docs[0], chapter('chapter-05'));
+  expect(pairPrompt).toContain('두 사람의 궁합과 맞춰 갈 부분');
+  expect(pairPrompt).not.toContain('연인 관계를 다루지 않는다');
+  expect(pairPrompt).not.toContain(partnerBirthInfo.birthDate);
+  const follow = utils.karmaFollowUpCall(docs[0], '제가 먼저 할 말은요?').prompt;
+  expect(follow).toContain('제가 먼저 할 말은요?');
+  expect(follow).toContain(evidence.value);
+  expect(follow).not.toContain(partnerBirthInfo.birthDate);
+  for (let i = 0; i < 6 && docs[0].status !== 'completed'; i++) await batch();
+  expect(docs[0].status).toBe('completed');
+  expect(JSON.stringify(docs[0].llmMeta)).not.toContain(partnerBirthInfo.birthDate);
+  const saved = docs[0].chapters.find(row => row.id === 'chapter-05');
+  expect(saved.title).toBe(chapter('chapter-05').title);
+  expect(saved.evidence.find(row => row.path === evidence.source).value).toBe(evidence.plain);
+  expect((await start(input)).status).toBe(200);
+  expect(provider).toHaveBeenCalledTimes(16);
+  expect(refund).not.toHaveBeenCalled();
 });
 
 for (const paid of ["paid", "monthly", "deferred"]) it(`${paid}: the same billing evidence cannot open a second report under a new key`, async () => {

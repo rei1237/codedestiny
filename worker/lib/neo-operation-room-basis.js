@@ -16,6 +16,7 @@
 // 그룹만 받으므로, 14개 챕터가 같은 12궁 표를 각자 다시 푸는 일이 구조적으로 불가능해진다.
 
 import { basisGroup, basisItem } from "./analysis-basis-contract.js";
+import { formatStarWithBrightness } from "./ziwei-ai-chart.js";
 
 /** 챕터가 `basisGroups` 로 선언할 수 있는 그룹 키. 술수 4종이 같은 어휘를 쓴다. */
 export const NEO_BASIS_GROUP_KEYS = Object.freeze(["core", "strength", "topic", "timing", "compat"]);
@@ -159,11 +160,18 @@ function sajuGroups(summary) {
 // ─── 자미두수 ──────────────────────────────────────────────────────────────
 const ZIWEI_TRANSFORMATION_LABELS = Object.freeze({ huaLu: "화록", huaQuan: "화권", huaKe: "화과", huaJi: "화기" });
 
-function ziweiPalaceLine(palace) {
-  const stars = [...asArray(palace?.mainStars), ...asArray(palace?.assistantStars), ...asArray(palace?.maleficStars)]
-    .filter(Boolean)
-    .join(" · ");
-  return stars ? `${palace?.name || ""}: ${stars}`.trim() : "";
+// 저장된 궁의 별과 강약만 사용한다. 보좌성·살성이 있어도 주성은 비어 있을 수 있다.
+export function neoZiweiStars(palace, { withBranch = true, mainOnly = false } = {}) {
+  const line = (label, stars) => {
+    const names = asArray(stars).filter(Boolean).map(star => formatStarWithBrightness(star, palace.brightness?.[star]));
+    return names.length ? `${label} ${names.join("·")}` : "";
+  };
+  return [
+    withBranch && palace.earthlyBranch && `${palace.earthlyBranch}궁`,
+    line("주성", palace.mainStars) || "주성 없음",
+    !mainOnly && line("보좌성", palace.assistantStars),
+    !mainOnly && line("살성", palace.maleficStars),
+  ].filter(Boolean).join(", ");
 }
 
 function sanFangLine(node) {
@@ -185,7 +193,7 @@ function ziweiGroups(summary) {
   const yearly = summary.yearlyLuck || null;
   return [
     group("core", [
-      item("명궁", lifePalace ? ziweiPalaceLine(lifePalace) || summary.mingGong : summary.mingGong),
+      item("명궁", lifePalace ? neoZiweiStars(lifePalace) : summary.mingGong),
       item("신궁", summary.shenGong),
       item("생년 사화", Object.entries(ZIWEI_TRANSFORMATION_LABELS)
         .map(([key, label]) => (sihua[key] ? `${label} ${sihua[key]}` : ""))
@@ -194,10 +202,12 @@ function ziweiGroups(summary) {
     ]),
     group("strength", [
       item("핵심 별", asArray(summary.keyStars).map((star) => valuesOf(star)).filter(Boolean).join(" · ")),
-      item("가장 강한 궁", asArray(summary.strongestPalaces).map((palace) => valuesOf(palace)).filter(Boolean).join(" · ")),
+      item("주성별 강약", palaces.filter(p => p?.mainStars?.length)
+        .map(p => `${p.name} ${neoZiweiStars(p, { mainOnly: true })}`).join(" / ")),
     ]),
     group("topic", [
-      item("12궁 주성", palaces.map(ziweiPalaceLine).filter(Boolean).join(" / ")),
+      // 근거 한 칸은 300자로 제한된다. 12궁을 한 줄에 합치면 끝의 궁들이 잘린다.
+      ...palaces.filter(p => p?.name).map(p => item(`${p.name} 배치`, neoZiweiStars(p))),
       // 🔴 여기가 "sanFangSiZheng.lifePalace.mainStars" 가 새어 나오던 지점이다.
       //    valuesOf 로 뭉개면 어느 값이 대궁이고 어느 값이 주성인지 알 수 없어져 근거가 못 되므로
       //    이 구조만은 라벨을 직접 붙인다.

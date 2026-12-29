@@ -594,7 +594,7 @@ function resolveFeatureTag(
 ═══════════════════════════════════════════ */
 // inlineFlow: 이 랜딩 안에서 바로 실행하는 무료 플로우(/tarot/mingri/ 5단계 ①). 있으면 주 CTA 가 그 자리로 내려간다. 없으면 기존과 같다.
 export const FEATURE_INLINE_FLOW_ID = "feature-inline-flow";
-export default function FeatureLandingPage({ service, inlineFlow }: { service?: ServiceLike; inlineFlow?: React.ReactNode }) {
+export default function FeatureLandingPage({ service, inlineFlow, coverArt }: { service?: ServiceLike; inlineFlow?: React.ReactNode; coverArt?: React.ReactNode }) {
   useMobileFortuneRenderTrace("FeatureLandingPage");
   const pathname = usePathname() || "/";
   const basePath = resolveFeatureBasePath(pathname);
@@ -870,7 +870,7 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
         </header>
 
         {/* OG Image */}
-        {activeService?.ogImage && (
+        {coverArt ?? (activeService?.ogImage && (
           <div className="flp-in flp-d2 flp-img-wrap" style={{
             borderRadius:"20px", overflow:"hidden", marginBottom:"26px",
             border:`1px solid ${t.border}`,
@@ -899,7 +899,7 @@ export default function FeatureLandingPage({ service, inlineFlow }: { service?: 
               color:"rgba(255,255,255,0.7)", textTransform:"uppercase",
             }}>{cfg.badge}</div>
           </div>
-        )}
+        ))}
 
         {/* Description */}
         <div className="flp-in flp-d2" style={{

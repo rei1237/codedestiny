@@ -24,17 +24,29 @@ test("30초 소개 영상의 자막 시작·끝 프레임과 글로 읽는 순�
   assert.match(player, /caption\.split\("\\n"\)/);
 });
 
-test("웹 홈의 정적 제목·링크를 보존하고 사용자가 눌러야 플레이어와 매체를 가져온다", () => {
+test("웹 홈에서 티저와 별개로 30초 본편은 사용자가 눌러야 불러온다", () => {
   assert.match(read("app/page.js"), /!IS_APP_BUILD && <HomeLandingSections/);
   const landing = read("app/components/HomeLandingSections.tsx");
-  // 두 상담 카드에서 바로 입장한다. 영상과 기록, 질문 진열대도 같은 화면에 유지한다.
-  assert.match(landing, /id="home-cards"[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw[\s\S]*id="home-picks"[\s\S]*\{recommendations\}[\s\S]*<QuestionShelfMount[\s\S]*<MoonriseEntry[\s\S]*trustRecordCopy.href/);
+  assert.match(landing, /id="home-cards"[\s\S]*<h1 id="webServiceTitle"[\s\S]*<MoonCardDraw[\s\S]*trustRecordCopy.href[\s\S]*<MasterForms[\s\S]*id="home-picks"[\s\S]*\{recommendations\}[\s\S]*<MoonriseEntry/);
+  assert.doesNotMatch(landing, /QuestionShelfMount|renderQuestionShelf/);
+  assert.match(landing, /questions=\{conceptEntries\(koConcept\)\}/);
+  assert.match(entry, /<HomeTeaser suspended=/);
   assert.doesNotMatch(landing + entry, /<video|\.mp4|rel="preload"|from "\.\/MoonrisePlayer"/);
   assert.match(entry, /if \(!loading\) return;[\s\S]*import\("\.\/MoonrisePlayer"\)/);
   assert.match(player, /if \(!dialog\.current\?\.open \|\| !started \|\| failed\) return;[\s\S]*player\.src = movie/);
   assert.match(player, /\[muted, setMuted\] = useState\(true\)/);
   assert.match(player, /muted=\{muted\} preload="none"/);
   assert.doesNotMatch(player, /autoPlay|localStorage\.setItem|pushState/);
+});
+
+test("짧은 티저는 보일 때만 음소거로 재생하고 저데이터·동작 줄이기·일시정지를 존중한다", () => {
+  const teaser = read("app/components/HomeTeaser.tsx");
+  assert.match(teaser, /muted playsInline loop preload="none"/);
+  for (const part of ["ENTRY_SKIP_KEY", "prefers-reduced-motion", "saveData", "IntersectionObserver",
+    "document.hidden", "visibilitychange", "pagehide", "film.pause()", "film.muted = true", "미리보기 일시정지", "미리보기 재생"]) {
+    assert.ok(teaser.includes(part), part);
+  }
+  assert.match(teaser, /if \(!visible[\s\S]+return pause\(\);[\s\S]*film.src = "[^"]*moon-letter/);
 });
 
 test("기존 건너뛰기·동작 줄이기와 진행 중인 동작을 우선하고 종료할 때 재생을 해제한다", () => {

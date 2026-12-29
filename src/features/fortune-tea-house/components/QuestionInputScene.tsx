@@ -850,7 +850,7 @@ export default function QuestionInputScene({ paymentSurface = "web", TossPrice, 
           {paymentSurface !== "toss" && consultationMode === "saju" && <PriceBadge featureKey={jointSaju ? "fortune-tea-house-saju-joint-consultation" : "fortune-tea-house-saju-consultation"} prefix={jointSaju ? "공동 상담 · 단건 " : "연이 사주 상담 · 단건 "} className="inline-flex rounded-full border border-[var(--cd-border)] bg-[var(--cd-surface)] px-3 py-2 text-sm font-bold text-[var(--cd-text)]" />}
           <p className={styles.chosenTea}>{selectedCup.name} · {selectedCup.topic}</p>
           <h2 id="teaQuestionTitle">{jointSaju ? "연이·네오 공동 사주 상담" : consultationMode === "saju" ? "연이의 사주 상담" : copy.questionTitle}</h2>
-          <p>{jointSaju ? "연이는 마음과 반복 패턴을, 네오는 선택의 이득과 부담을 짚어요. 내 질문과 명식의 근거를 연결해 직업·재물·관계·회복 리듬부터 30일 실행 계획까지 함께 정리합니다." : consultationMode === "saju" ? "연이가 내 질문과 명식의 근거를 연결해 현재의 흐름과 현실적인 선택을 함께 살펴봐요." : copy.welcomeNote}</p>
+          <p>{jointSaju ? "연이는 마음과 반복 패턴을, 네오는 선택의 이득과 부담을 짚어요. 내 질문과 명식의 근거를 연결해 직업·재물·관계·회복 리듬부터 지금 해 볼 수 있는 선택까지 함께 정리합니다." : consultationMode === "saju" ? "연이가 내 질문과 명식의 근거를 연결해 현재의 흐름과 현실적인 선택을 함께 살펴봐요." : copy.welcomeNote}</p>
         </div>
       </div>
       <form data-moonlit-form="" id="tea-question-form" className={`${styles.questionPanel}`} onSubmit={handleSubmit}>

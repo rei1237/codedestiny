@@ -10,7 +10,7 @@ import { sajuTemperamentPromptLines } from '../lib/saju-temperament.js';
 import { buildTarotPack, missingTarotTraits, settleTarotPrompt, tarotPackPin, tarotTraitPrompt } from "../lib/tarot-trait-reading.js";
 import { TRAIT_PACK_VOICE, buildTraitPack, followUpTraitLines, missingTraitText, traitPackOf, traitPackOn, traitPairLines } from "../lib/consultation-trait-pack.js";
 import { systemTraitProfile } from "../lib/consultation-trait-source.js";
-import { specialistSections, specialistTarget, specialistRules, isTeaSajuSpecialist, specialistCheckpointGroups, hasSajuHealthPrediction } from "../lib/tea-saju-specialist.js";
+import { TEA_SAJU_JOINT_SECTIONS, specialistSections, specialistTarget, specialistRules, isTeaSajuSpecialist, specialistCheckpointGroups, hasSajuHealthPrediction } from "../lib/tea-saju-specialist.js";
 import { buildTeaSajuMonthlyRows } from "../lib/tea-saju-monthly.js";
 import { buildTeaSukuyoMonthlyRhythm } from "../lib/tea-sukuyo-monthly.js";
 import { buildTeaCompatRelations, buildTeaNatalRelations } from "../lib/tea-saju-relations.js";
@@ -153,7 +153,7 @@ const SAJU_REQUIRED_SECTION_TITLES = [
   "실행 체크리스트 — 오늘부터 확인할 것",
   "연이의 한마디",
 ];
-const TAROT_LOVE_REQUIRED_TERMS = ["지금 연락", "금지 행동", "7일"];
+const TAROT_LOVE_REQUIRED_TERMS = ["지금 연락", "금지 행동"];
 const TAROT_REUNION_REQUIRED_TERMS = ["재회 가능성"];
 const SAJU_FORBIDDEN_COPY_PATTERN = /긍정적으로 생각|마음을 차분히 바라보|대화가 중요|모든 것은 당신의 선택|작은 행동 하나만|인간 상담사 연이로서|무조건 잘 됩니다|반드시 재회|절대 안 됩니다|정해진 운명|타로 카드|카드 상징|점성술|숙요점|자미두수/i;
 const yeoniPersonaPrompt = [
@@ -226,7 +226,7 @@ const tarotSafetyRules = [
 ];
 const tarotNarrativeOwnershipRules = [
   "각 타로 카드 상세는 역할을 나눠 쓴다. coreMeaning은 카드 상징과 정·역방향 근거, currentSituation은 그 카드가 놓인 자리의 현재 장면, questionLink는 손님의 질문에만 답한다.",
-  "tarotCardReadings[].advice와 caution은 카드 고유의 한 가지 방향 또는 경계만 짧게 쓴다. 전역 행동 목록, 7일 플랜, 같은 금지 문구는 actionPrescription과 choiceSimulation에만 둔다.",
+  "tarotCardReadings[].advice와 caution은 카드 고유의 한 가지 방향 또는 경계만 짧게 쓴다. 구체 행동과 금지 행동은 actionPrescription에, 선택에 따른 차이는 choiceSimulation에만 둔다.",
   "tarot.reading은 카드별 상세를 다시 나열하지 않는 스프레드의 첫 장면이고, cardInteractions는 두 카드가 만날 때만 생기는 새 의미만 쓴다.",
   "synthesis와 yeoniReading.main은 spreadDigest의 배열·수트·원소 흐름을 읽는다. 개별 카드 설명과 손님의 행동 처방을 다시 쓰지 않는다.",
   "yeoniReading.intro는 환영 인사 한 번만, actionPrescription은 오늘의 구체 행동과 피할 행동만, closingLine은 새로운 여운만 맡는다.",
@@ -264,7 +264,7 @@ const teaCategorySajuPromptMap = {
     concept: "미련과 가능성 사이에서 내 사주의 관계 패턴과 현재 운의 흐름을 통해 가장 덜 다치는 다음 걸음을 찾는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["일간의 관계 방식", "배우자성/관성/재성의 작동", "식상 표현 방식", "인성의 미련과 회상", "비겁의 자존심", "현재 대운·세운의 관계 흐름", "합충형해파가 만드는 거리감"],
-    requiredSections: ["타고난 결 — 내 일간이 사랑을 붙잡는 방식", "첫 잔 — 이 질문이 찻집까지 온 이유", "마음의 물길 — 미련과 가능성을 가르는 십성", "잘 풀리는 결 — 이 관계에서 살아 있는 힘", "삐걱대는 결 — 재회를 닫아버리는 반복 패턴", "지금 이 시기 — 운이 관계를 다시 여는 조건", "지금 연락해도 되는가", "찻집의 처방 — 7일 관계 정리 플랜", "월별 흐름 — 석 달 동안 관계의 바람", "관계 처방 — 다시 마주할 때의 말과 거리", "실행 체크리스트 — 연락 전에 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 일간이 사랑을 붙잡는 방식", "첫 잔 — 이 질문이 찻집까지 온 이유", "마음의 물길 — 미련과 가능성을 가르는 십성", "잘 풀리는 결 — 이 관계에서 살아 있는 힘", "삐걱대는 결 — 재회를 닫아버리는 반복 패턴", "지금 이 시기 — 운이 관계를 다시 여는 조건", "지금 연락해도 되는가", "찻집의 처방 — 연락을 건넬 때와 멈출 때", "월별 흐름 — 석 달 동안 관계의 바람", "관계 처방 — 다시 마주할 때의 말과 거리", "실행 체크리스트 — 연락 전에 확인할 것", "연이의 한마디"],
     gauges: [
       ["미련", "pink", 64, "인성과 관계 질문의 반복성이 오래 남은 장면을 되짚게 합니다."],
       ["관계 압박", "purple", 58, "관성 흐름이 강하면 관계에서 책임과 부담을 크게 느낄 수 있습니다."],
@@ -272,7 +272,7 @@ const teaCategorySajuPromptMap = {
       ["기다림", "blue", 62, "수 기운과 인성의 결은 서두르기보다 더 확인하려는 흐름을 키웁니다."],
       ["회복 가능성", "green", 50, "보완 후보 방향과 현재 운이 맞을수록 관계를 덜 다치게 정리할 힘이 올라옵니다."],
     ],
-    requiredTerms: ["재회", "미련", "가능성", "연락", "7일"],
+    requiredTerms: ["재회", "미련", "가능성", "연락"],
   },
   "honey-peach": {
     id: "honey-peach",
@@ -282,7 +282,7 @@ const teaCategorySajuPromptMap = {
     concept: "아직 이름 붙지 않은 설렘이 내 사주에서 어떻게 피어나는지, 인연의 속도와 접근 방식을 읽는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["일간의 호감 표현", "식상으로 드러나는 매력", "재성/관성의 관계 욕구", "도화·홍염·천희 신살이 있으면 참고", "비겁의 경쟁심", "인성의 신중함", "새 인연이 들어오기 쉬운 운"],
-    requiredSections: ["타고난 결 — 내 일간이 호감을 표현하는 방식", "첫 잔 — 설렘이 피어난 자리", "마음의 물길 — 설렘을 키우거나 망설이게 하는 십성", "잘 풀리는 결 — 이 인연에서 살아 있는 힘", "삐걱대는 결 — 속도가 어긋나기 쉬운 지점", "지금 이 시기 — 인연이 커지는 타이밍", "좋은 연락 리듬과 만남 전략", "찻집의 처방 — 7일 썸 리듬 플랜", "월별 흐름 — 석 달 동안 인연의 온도", "관계 처방 — 호감을 지키는 속도", "실행 체크리스트 — 만나기 전에 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 일간이 호감을 표현하는 방식", "첫 잔 — 설렘이 피어난 자리", "마음의 물길 — 설렘을 키우거나 망설이게 하는 십성", "잘 풀리는 결 — 이 인연에서 살아 있는 힘", "삐걱대는 결 — 속도가 어긋나기 쉬운 지점", "지금 이 시기 — 인연이 커지는 타이밍", "좋은 연락 리듬과 만남 전략", "찻집의 처방 — 호감에 맞춰 다가가는 법", "월별 흐름 — 석 달 동안 인연의 온도", "관계 처방 — 호감을 지키는 속도", "실행 체크리스트 — 만나기 전에 확인할 것", "연이의 한마디"],
     gauges: [
       ["설렘", "pink", 66, "식상과 화 기운은 마음이 밖으로 피어나는 속도를 보여줍니다."],
       ["호감 표현력", "gold", 57, "식상이 살아 있으면 호감을 말과 행동으로 옮기기 쉽습니다."],
@@ -290,7 +290,7 @@ const teaCategorySajuPromptMap = {
       ["인연 타이밍", "green", 52, "현재 운의 방향이 새 만남을 열어 주는지를 함께 봅니다."],
       ["관계 확장성", "purple", 50, "비겁과 재성/관성의 균형이 관계의 자연스러운 확장을 좌우합니다."],
     ],
-    requiredTerms: ["설렘", "호감", "인연", "7일"],
+    requiredTerms: ["설렘", "호감", "인연"],
   },
   "star-black-tea": {
     id: "star-black-tea",
@@ -300,7 +300,7 @@ const teaCategorySajuPromptMap = {
     concept: "막막한 길 위에서 내 명식이 가진 일의 방향, 재능, 실행력, 확장 타이밍을 읽는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["일간의 일하는 방식", "월령과 격국의 사회적 방향", "식상·재성·관성 연결", "인성의 공부와 보호막", "비겁의 독립성/협업", "현재 대운·세운의 확장/전환/정체 신호"],
-    requiredSections: ["타고난 결 — 내 명식이 일하는 방식", "첫 잔 — 막막함이 찾아온 이유", "마음의 물길 — 식상·재성·관성이 만드는 일의 구조", "잘 풀리는 결 — 강하게 써야 할 재능", "삐걱대는 결 — 확장을 막는 패턴과 피해야 할 선택", "지금 이 시기 — 움직여도 되는 운의 신호", "리스크 체크리스트", "찻집의 처방 — 14일 실행 플랜", "월별 흐름 — 석 달 동안 일의 바람", "관계 처방 — 함께 일하는 사람과의 거리", "실행 체크리스트 — 결정 전에 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 명식이 일하는 방식", "첫 잔 — 막막함이 찾아온 이유", "마음의 물길 — 식상·재성·관성이 만드는 일의 구조", "잘 풀리는 결 — 강하게 써야 할 재능", "삐걱대는 결 — 확장을 막는 패턴과 피해야 할 선택", "지금 이 시기 — 움직여도 되는 운의 신호", "리스크 체크리스트", "찻집의 처방 — 더 시도할지 멈출지 가르는 기준", "월별 흐름 — 석 달 동안 일의 바람", "관계 처방 — 함께 일하는 사람과의 거리", "실행 체크리스트 — 결정 전에 확인할 것", "연이의 한마디"],
     gauges: [
       ["방향감", "gold", 54, "월령과 일간의 결은 사회적으로 힘을 쓰는 방향을 비춥니다."],
       ["실행력", "green", 56, "식상과 비겁 흐름은 실제로 밀고 나가는 힘을 보여줍니다."],
@@ -308,7 +308,7 @@ const teaCategorySajuPromptMap = {
       ["압박감", "blue", 58, "관성이 강하면 책임과 기준이 커져 막막함으로 느껴질 수 있습니다."],
       ["준비도", "pink", 52, "인성과 현재 운의 보완이 준비의 밀도를 가리킵니다."],
     ],
-    requiredTerms: ["진로", "사업", "식상", "재성", "관성", "14일"],
+    requiredTerms: ["진로", "사업", "식상", "재성", "관성"],
   },
   "gold-cinnamon": {
     id: "gold-cinnamon",
@@ -318,7 +318,7 @@ const teaCategorySajuPromptMap = {
     concept: "내 명식의 돈 흐름, 수익화 방식, 소비 패턴, 회복 전략을 읽는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["재성의 강약과 위치", "식상이 재성을 생하는지", "비겁이 재성을 나누는지", "관성이 재성을 지키는지", "인성이 재성 흐름을 막거나 안정시키는지", "현재 대운·세운의 재물 흐름"],
-    requiredSections: ["타고난 결 — 내 명식의 돈 그릇", "첫 잔 — 돈 걱정이 놓인 자리", "마음의 물길 — 재성을 살리고 새게 하는 십성", "잘 풀리는 결 — 돈이 들어오는 방식", "삐걱대는 결 — 소비가 새는 패턴", "지금 이 시기 — 금전 흐름이 움직이는 지점", "돈을 지키는 현실 기준", "찻집의 처방 — 30일 금전 회복 플랜", "월별 흐름 — 석 달 동안 돈의 물길", "관계 처방 — 돈 앞에서 지킬 관계의 선", "실행 체크리스트 — 지출 전에 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 명식의 돈 그릇", "첫 잔 — 돈 걱정이 놓인 자리", "마음의 물길 — 재성을 살리고 새게 하는 십성", "잘 풀리는 결 — 돈이 들어오는 방식", "삐걱대는 결 — 소비가 새는 패턴", "지금 이 시기 — 금전 흐름이 움직이는 지점", "돈을 지키는 현실 기준", "찻집의 처방 — 지킬 돈과 써도 되는 돈", "월별 흐름 — 석 달 동안 돈의 물길", "관계 처방 — 돈 앞에서 지킬 관계의 선", "실행 체크리스트 — 지출 전에 확인할 것", "연이의 한마디"],
     gauges: [
       ["재물 감각", "gold", 58, "재성의 흐름은 돈을 알아보고 다루는 감각을 비춥니다."],
       ["수익화 가능성", "green", 52, "식상이 재성을 돕는 구조일수록 재능이 수익으로 이어지기 쉽습니다."],
@@ -326,7 +326,7 @@ const teaCategorySajuPromptMap = {
       ["안정성", "blue", 50, "관성은 돈을 지키는 기준과 장치를 만들어 줍니다."],
       ["회복력", "pink", 53, "현재 운과 보완 기운은 금전 루틴을 되살릴 힘을 보여줍니다."],
     ],
-    requiredTerms: ["재성", "돈", "소비", "30일"],
+    requiredTerms: ["재성", "돈", "소비"],
   },
   "white-lotus-healing": {
     id: "white-lotus-healing",
@@ -336,7 +336,7 @@ const teaCategorySajuPromptMap = {
     concept: "내 명식 안에서 반복되는 소모 패턴을 보고 스스로에게 돌아오는 회복의 숨을 찾는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["일간의 피로 방식", "오행 과다/부족의 정서적 긴장", "인성의 생각 과부하", "식상의 표현/해소", "관성의 압박", "비겁의 비교와 버티기", "재성의 현실 부담", "회복에 필요한 오행 균형"],
-    requiredSections: ["타고난 결 — 내 명식이 지치는 방식", "첫 잔 — 무거워진 마음이 앉는 자리", "마음의 물길 — 생각을 붙드는 십성", "잘 풀리는 결 — 회복에 쓸 수 있는 기운", "삐걱대는 결 — 반복되는 자기 소모 패턴", "지금 이 시기 — 숨을 고를 수 있는 운", "나에게 해도 되는 말", "찻집의 처방 — 7일 회복 루틴", "월별 흐름 — 석 달 동안 마음의 날씨", "관계 처방 — 곁에 둘 사람과 거리 둘 사람", "실행 체크리스트 — 하루를 마치며 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 명식이 지치는 방식", "첫 잔 — 무거워진 마음이 앉는 자리", "마음의 물길 — 생각을 붙드는 십성", "잘 풀리는 결 — 회복에 쓸 수 있는 기운", "삐걱대는 결 — 반복되는 자기 소모 패턴", "지금 이 시기 — 숨을 고를 수 있는 운", "나에게 해도 되는 말", "찻집의 처방 — 기운이 없을 때 나를 돌보는 법", "월별 흐름 — 석 달 동안 마음의 날씨", "관계 처방 — 곁에 둘 사람과 거리 둘 사람", "실행 체크리스트 — 하루를 마치며 확인할 것", "연이의 한마디"],
     gauges: [
       ["피로도", "purple", 64, "관성과 재성의 부담은 몸과 마음의 피로를 함께 올립니다."],
       ["생각 과부하", "blue", 60, "인성이 강하면 지나간 장면을 오래 복기할 수 있습니다."],
@@ -344,7 +344,7 @@ const teaCategorySajuPromptMap = {
       ["안정감", "gold", 50, "토와 관성의 균형은 마음을 현실에 고정하는 힘을 줍니다."],
       ["회복 흐름", "pink", 52, "현재 운이 보완 기운과 닿으면 다시 숨을 고를 여지가 열립니다."],
     ],
-    requiredTerms: ["회복", "오행", "십성", "7일"],
+    requiredTerms: ["회복", "오행", "십성"],
   },
   "black-moon-brown-rice": {
     id: "black-moon-brown-rice",
@@ -354,7 +354,7 @@ const teaCategorySajuPromptMap = {
     concept: "끝내야 할 것과 지켜야 할 것 사이에서 내 사주의 관계 위기 패턴과 안전한 판단 기준을 찾는 상담",
     minChars: SAJU_MIN_RESULT_CHARS,
     focus: ["일간이 위기에서 반응하는 방식", "관성/재성의 관계 압박", "식상의 말의 날카로움 또는 표현 부족", "인성의 집착/회상", "비겁의 자존심 싸움", "합충형해파가 만드는 단절과 충돌", "현재 운에서 위기가 커지는 이유"],
-    requiredSections: ["타고난 결 — 내 일간이 위기에서 반응하는 방식", "첫 잔 — 위기가 커진 장면", "마음의 물길 — 긴장을 키우는 십성", "잘 풀리는 결 — 나를 지키는 힘", "삐걱대는 결 — 더 다치게 하는 반복 패턴", "지금 이 시기 — 흔들림이 지나가는 운", "지금 대화해도 되는가, 지켜야 할 경계선", "찻집의 처방 — 72시간 안전 플랜", "월별 흐름 — 석 달 동안 흔들림의 결", "관계 처방 — 부딪힌 사람과 다시 서는 법", "실행 체크리스트 — 결정을 내리기 전에 확인할 것", "연이의 한마디"],
+    requiredSections: ["타고난 결 — 내 일간이 위기에서 반응하는 방식", "첫 잔 — 위기가 커진 장면", "마음의 물길 — 긴장을 키우는 십성", "잘 풀리는 결 — 나를 지키는 힘", "삐걱대는 결 — 더 다치게 하는 반복 패턴", "지금 이 시기 — 흔들림이 지나가는 운", "지금 대화해도 되는가, 지켜야 할 경계선", "찻집의 처방 — 안전한 거리와 대화의 조건", "월별 흐름 — 석 달 동안 흔들림의 결", "관계 처방 — 부딪힌 사람과 다시 서는 법", "실행 체크리스트 — 결정을 내리기 전에 확인할 것", "연이의 한마디"],
     gauges: [
       ["긴장도", "purple", 66, "충돌 신호와 관성 압박은 관계의 긴장을 높입니다."],
       ["충돌 가능성", "pink", 58, "식상이 날카롭게 쓰이면 말의 온도가 쉽게 올라갈 수 있습니다."],
@@ -362,7 +362,7 @@ const teaCategorySajuPromptMap = {
       ["정리 필요성", "gold", 56, "금 기운과 관성은 관계에서 남길 것과 덜어낼 것을 가릅니다."],
       ["안전감", "green", 46, "회복 가능성보다 먼저 나를 지키는 안정감을 확인해야 합니다."],
     ],
-    requiredTerms: ["위기", "경계", "72시간", "안전"],
+    requiredTerms: ["위기", "경계", "안전"],
   },
 };
 const teaCategoryTarotPromptMap = {
@@ -373,10 +373,10 @@ const teaCategoryTarotPromptMap = {
     category: "연애 · 재회",
     concept: "미련과 가능성 사이에서 지금 연락, 기다림, 정리, 재회 조건을 구분하는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["미련과 실제 가능성 분리", "상대의 침묵·거리두기 존중", "과거 방식 그대로의 재회 경계", "연락 가능 조건", "재회를 닫는 행동", "7일 관계 정리/접근 플랜"],
-    requiredSections: ["카드가 비춘 관계의 현재 장면", "아직 남아 있는 마음과 현실 가능성의 차이", "두 사람 사이에서 반복된 패턴", "재회 가능성이 열리는 조건", "재회 가능성을 닫는 행동", "지금 연락해도 되는가", "보낸다면 어떤 톤이어야 하는가", "오늘 하지 말아야 할 행동 3가지", "7일 행동 플랜", "앞으로 한 달, 관계의 흐름", "관계 처방 — 다시 마주할 때의 거리", "연락 전 실행 체크리스트", "연이의 마지막 한마디"],
+    focus: ["미련과 실제 가능성 분리", "상대의 침묵·거리두기 존중", "과거 방식 그대로의 재회 경계", "연락 가능 조건", "재회를 닫는 행동", "연락을 건넬 때와 멈출 때"],
+    requiredSections: ["카드가 비춘 관계의 현재 장면", "아직 남아 있는 마음과 현실 가능성의 차이", "두 사람 사이에서 반복된 패턴", "재회 가능성이 열리는 조건", "재회 가능성을 닫는 행동", "지금 연락해도 되는가", "보낸다면 어떤 톤이어야 하는가", "오늘 하지 말아야 할 행동 3가지", "연락을 건넬 때와 멈출 때", "앞으로 한 달, 관계의 흐름", "관계 처방 — 다시 마주할 때의 거리", "연락 전 실행 체크리스트", "연이의 마지막 한마디"],
     gauges: ["기대", "불안", "미련", "망설임", "회복"],
-    requiredTerms: ["재회 가능성", "지금 연락", "금지 행동", "7일"],
+    requiredTerms: ["재회 가능성", "지금 연락", "금지 행동"],
   },
   "honey-peach": {
     id: "honey-peach",
@@ -385,10 +385,10 @@ const teaCategoryTarotPromptMap = {
     category: "썸 · 인연",
     concept: "아직 이름 붙지 않은 설렘의 온도, 호감 신호, 다가가도 좋은 속도를 읽는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["호감 단정 금지", "관찰 가능한 신호", "다가가는 속도", "어색해지기 쉬운 행동", "연락과 대화의 리듬", "7일 썸 리듬 플랜"],
-    requiredSections: ["카드가 비춘 설렘의 첫 장면", "이 인연의 현재 온도", "상대와 나 사이의 신호 읽기", "가까워질 가능성을 키우는 행동", "어색해지기 쉬운 행동", "연락/대화의 좋은 리듬", "다음 만남 또는 대화에서 쓸 사인", "오늘 보내기 좋은 가벼운 문장 예시", "7일 썸 리듬 플랜", "앞으로 한 달, 인연의 흐름", "관계 처방 — 호감을 지키는 속도", "만남 전 실행 체크리스트", "연이의 마지막 한마디"],
+    focus: ["호감 단정 금지", "관찰 가능한 신호", "다가가는 속도", "어색해지기 쉬운 행동", "연락과 대화의 리듬", "호감에 맞춰 다가가는 법"],
+    requiredSections: ["카드가 비춘 설렘의 첫 장면", "이 인연의 현재 온도", "상대와 나 사이의 신호 읽기", "가까워질 가능성을 키우는 행동", "어색해지기 쉬운 행동", "연락/대화의 좋은 리듬", "다음 만남 또는 대화에서 쓸 사인", "오늘 보내기 좋은 가벼운 문장 예시", "호감에 맞춰 다가가는 법", "앞으로 한 달, 인연의 흐름", "관계 처방 — 호감을 지키는 속도", "만남 전 실행 체크리스트", "연이의 마지막 한마디"],
     gauges: ["설렘", "호기심", "조심스러움", "기대", "타이밍"],
-    requiredTerms: ["호감", "설렘", "인연", "7일"],
+    requiredTerms: ["호감", "설렘", "인연"],
   },
   "star-black-tea": {
     id: "star-black-tea",
@@ -397,10 +397,10 @@ const teaCategoryTarotPromptMap = {
     category: "진로 · 사업",
     concept: "막막한 길 위에서 방향, 준비도, 실행 순서, 리스크를 나누어 읽는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["막연한 성공 예언 금지", "현재 길의 정체", "확장 가능성", "아직 부족한 준비", "이번 주 실행 우선순위", "리스크 체크", "14일 실행 플랜"],
-    requiredSections: ["카드가 비춘 현재 진로의 장면", "지금 막막함의 정체", "가능성이 있는 방향", "아직 준비가 부족한 부분", "올해/이번 달 선택 기준", "이번 주 실행 우선순위", "리스크 체크리스트", "작은 실험으로 검증할 방법", "14일 실행 플랜", "앞으로 한 달, 일의 흐름", "관계 처방 — 함께 일하는 사람과의 거리", "결정 전 실행 체크리스트", "연이의 마지막 한마디"],
+    focus: ["막연한 성공 예언 금지", "현재 길의 정체", "확장 가능성", "아직 부족한 준비", "지금 먼저 확인할 일", "리스크 체크", "더 시도할지 멈출지 가르는 기준"],
+    requiredSections: ["카드가 비춘 현재 진로의 장면", "지금 막막함의 정체", "가능성이 있는 방향", "아직 준비가 부족한 부분", "올해/이번 달 선택 기준", "지금 먼저 확인할 일", "리스크 체크리스트", "작은 실험으로 검증할 방법", "더 시도할지 멈출지 가르는 기준", "앞으로 한 달, 일의 흐름", "관계 처방 — 함께 일하는 사람과의 거리", "결정 전 실행 체크리스트", "연이의 마지막 한마디"],
     gauges: ["방향감", "막막함", "실행력", "리스크", "가능성"],
-    requiredTerms: ["진로", "사업", "리스크", "14일"],
+    requiredTerms: ["진로", "사업", "리스크"],
   },
   "gold-cinnamon": {
     id: "gold-cinnamon",
@@ -409,10 +409,10 @@ const teaCategoryTarotPromptMap = {
     category: "금전운",
     concept: "수입, 지출, 누수, 현실 기준, 금전 회복 루틴을 나누어 읽는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["금전 확정 예언 금지", "현재 돈의 온도", "수입 기회", "충동 소비와 손실 위험", "이번 달 관리 기준", "투자 판단 단정 금지", "30일 금전 회복 플랜"],
-    requiredSections: ["카드가 비춘 돈의 현재 온도", "지금 돈이 새는 지점", "수입 기회가 열리는 방향", "충동 소비 또는 손실 위험", "이번 달 돈 관리 기준", "지금 하면 좋은 정리", "하지 말아야 할 금전 행동", "30일 금전 회복 플랜", "현실 체크리스트", "앞으로 한 달, 돈의 흐름", "관계 처방 — 돈 앞에서 지킬 관계의 선", "지출 전 실행 체크리스트", "연이의 마지막 한마디"],
+    focus: ["금전 확정 예언 금지", "현재 돈의 온도", "수입 기회", "충동 소비와 손실 위험", "이번 달 관리 기준", "투자 판단 단정 금지", "지킬 돈과 써도 되는 돈"],
+    requiredSections: ["카드가 비춘 돈의 현재 온도", "지금 돈이 새는 지점", "수입 기회가 열리는 방향", "충동 소비 또는 손실 위험", "이번 달 돈 관리 기준", "지금 하면 좋은 정리", "하지 말아야 할 금전 행동", "지킬 돈과 써도 되는 돈", "현실 체크리스트", "앞으로 한 달, 돈의 흐름", "관계 처방 — 돈 앞에서 지킬 관계의 선", "지출 전 실행 체크리스트", "연이의 마지막 한마디"],
     gauges: ["안정감", "소비 충동", "회복력", "기회감", "현실감"],
-    requiredTerms: ["금전", "소비", "30일", "투자"],
+    requiredTerms: ["금전", "소비", "투자"],
   },
   "white-lotus-healing": {
     id: "white-lotus-healing",
@@ -421,10 +421,10 @@ const teaCategoryTarotPromptMap = {
     category: "마음회복",
     concept: "예언보다 회복, 정리, 자기 돌봄, 안전한 감정 루틴을 먼저 찾는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["회복 중심", "자기 비난 완화", "지친 마음의 반복 패턴", "오늘 멈춰야 할 마음 습관", "작은 회복 행동", "도움을 요청해야 할 신호", "7일 회복 루틴"],
-    requiredSections: ["카드가 비춘 마음의 현재 상태", "가장 지친 부분", "반복되는 자기 소모 패턴", "지금 멈춰야 할 마음 습관", "회복을 여는 작은 행동", "나에게 해도 되는 말", "오늘 피해야 할 감정 소비", "7일 회복 루틴", "연이가 건네는 짧은 위로", "앞으로 한 달, 마음의 흐름", "관계 처방 — 곁에 둘 사람과 거리 둘 사람", "하루를 마치며 확인할 실행 체크리스트", "마지막 한마디"],
+    focus: ["회복 중심", "자기 비난 완화", "지친 마음의 반복 패턴", "오늘 멈춰야 할 마음 습관", "작은 회복 행동", "도움을 요청해야 할 신호", "기운이 없을 때 나를 돌보는 법"],
+    requiredSections: ["카드가 비춘 마음의 현재 상태", "가장 지친 부분", "반복되는 자기 소모 패턴", "지금 멈춰야 할 마음 습관", "회복을 여는 작은 행동", "나에게 해도 되는 말", "오늘 피해야 할 감정 소비", "기운이 없을 때 나를 돌보는 법", "연이가 건네는 짧은 위로", "앞으로 한 달, 마음의 흐름", "관계 처방 — 곁에 둘 사람과 거리 둘 사람", "하루를 마치며 확인할 실행 체크리스트", "마지막 한마디"],
     gauges: ["피로", "자책", "안정", "회복", "자기돌봄"],
-    requiredTerms: ["회복", "자기돌봄", "7일"],
+    requiredTerms: ["회복", "자기돌봄"],
   },
   "black-moon-brown-rice": {
     id: "black-moon-brown-rice",
@@ -433,10 +433,10 @@ const teaCategoryTarotPromptMap = {
     category: "이별 · 위기",
     concept: "끝내야 할 것과 지켜야 할 것 사이에서 안전, 경계, 정리 기준을 먼저 확인하는 타로 상담",
     minChars: TAROT_MIN_RESULT_CHARS,
-    focus: ["안전과 경계 우선", "무조건 붙잡으라는 조언 금지", "위험 신호 확인", "관계 회복 조건", "악화시키는 행동", "지금 대화 가능 여부", "72시간 안정 플랜"],
-    requiredSections: ["카드가 비춘 위기의 장면", "지금 가장 위험한 반복 패턴", "지켜야 할 것과 내려놓아야 할 것", "관계 회복 가능성을 여는 조건", "더 악화시키는 행동", "지금 대화해도 되는가", "대화한다면 지켜야 할 경계선", "오늘 하면 안 되는 행동", "72시간 안정 플랜", "앞으로 한 달, 흔들림의 흐름", "관계 처방 — 부딪힌 사람과 다시 서는 법", "결정 전 실행 체크리스트", "연이의 마지막 한마디"],
+    focus: ["안전과 경계 우선", "무조건 붙잡으라는 조언 금지", "위험 신호 확인", "관계 회복 조건", "악화시키는 행동", "지금 대화 가능 여부", "안전한 거리와 대화의 조건"],
+    requiredSections: ["카드가 비춘 위기의 장면", "지금 가장 위험한 반복 패턴", "지켜야 할 것과 내려놓아야 할 것", "관계 회복 가능성을 여는 조건", "더 악화시키는 행동", "지금 대화해도 되는가", "대화한다면 지켜야 할 경계선", "오늘 하면 안 되는 행동", "안전한 거리와 대화의 조건", "앞으로 한 달, 흔들림의 흐름", "관계 처방 — 부딪힌 사람과 다시 서는 법", "결정 전 실행 체크리스트", "연이의 마지막 한마디"],
     gauges: ["긴장", "상처", "경계", "정리 필요", "안전감"],
-    requiredTerms: ["위기", "경계", "72시간", "금지 행동"],
+    requiredTerms: ["위기", "경계", "금지 행동"],
   },
 };
 const sajuResultSchemaByCategory = Object.fromEntries(Object.values(teaCategorySajuPromptMap).map((rule) => [rule.id, { resultKey: rule.resultKey, requiredSections: rule.requiredSections }]));
@@ -1898,6 +1898,19 @@ function resolveSajuCategoryRule(value = {}) {
   };
 }
 
+// r10 이전에 시작한 유료 상담은 체크포인트에 장 제목을 그대로 저장했다.
+// 병합·검증 때만 이전 제목을 대응시킨다. 저장한 원문과 제목은 다시 쓰지 않는다.
+const priorSajuSectionTitles = new Map([
+  ["찻집의 처방 — 7일 관계 정리 플랜", "lotus-moon"],
+  ["찻집의 처방 — 7일 썸 리듬 플랜", "honey-peach"],
+  ["찻집의 처방 — 14일 실행 플랜", "star-black-tea"],
+  ["찻집의 처방 — 30일 금전 회복 플랜", "gold-cinnamon"],
+  ["찻집의 처방 — 7일 회복 루틴", "white-lotus-healing"],
+  ["찻집의 처방 — 72시간 안전 플랜", "black-moon-brown-rice"],
+].map(([title, cup]) => [title, teaCategorySajuPromptMap[cup].requiredSections.find(item => item.startsWith("찻집의 처방"))]));
+priorSajuSectionTitles.set("함께 정리하는 30일 — 실행과 재점검 계획", TEA_SAJU_JOINT_SECTIONS.at(-1));
+const sajuSectionMatchKey = title => priorSajuSectionTitles.get(title) || title;
+
 function getSajuRequiredSectionTitles(value) {
   const titles = resolveSajuCategoryRule(value).requiredSections;
   return isTeaSajuSpecialist(value) ? [...titles, ...specialistSections(value)] : titles;
@@ -2137,7 +2150,38 @@ const FORTUNE_TEA_SEWOON_YEARS_AHEAD = 5;
 // r6: 해외 출생 경도 미입력 시 서울 경도 대신 그 시간대 표준 자오선.
 // r7: 분량 목표 +15%(하한 그대로).
 // r9: 승인 격국·용신 후보(신규 상담).
-const FORTUNE_TEA_PROMPT_REV = 9;
+// r10: 행동 조언은 질문 속 선택과 조건을 중심으로 작성한다.
+const FORTUNE_TEA_PROMPT_REV = 10;
+// r10 이전 체크포인트는 저장한 목차와 같은 시기·문구를 사용한다. 사용자 입력은 변환하지 않는다.
+const usesTeaQuestionAdvice = request => request?.teaPromptRevision >= 10;
+const legacyTeaTitles = new Map([...priorSajuSectionTitles].map(([old, current]) => [current, old]));
+legacyTeaTitles.set("연이의 해석·네오의 전략·함께 정리하는 선택", "연이의 해석·네오의 전략·30일 계획");
+const legacyTeaTitle = title => legacyTeaTitles.get(title) || title;
+function legacyTeaGroup(group) {
+  if (!group) return group;
+  return { ...group, label: legacyTeaTitle(group.label), sectionTitle: legacyTeaTitle(group.sectionTitle),
+    sectionTitles: group.sectionTitles?.map(legacyTeaTitle), handledElsewhere: group.handledElsewhere?.map(legacyTeaTitle) };
+}
+
+// 이전판에서 달라진 타로 조언의 제목과 키워드만 복원한다.
+const legacyTarotPlans = {
+  "lotus-moon": ["7일 행동 플랜", "7일", "7일 관계 정리/접근 플랜"],
+  "honey-peach": ["7일 썸 리듬 플랜", "7일"],
+  "star-black-tea": ["14일 실행 플랜", "14일"],
+  "gold-cinnamon": ["30일 금전 회복 플랜", "30일"],
+  "white-lotus-healing": ["7일 회복 루틴", "7일"],
+  "black-moon-brown-rice": ["72시간 안정 플랜", "72시간"],
+};
+function legacyTeaTarotRule(rule) {
+  const [title, period, focus = title] = legacyTarotPlans[rule.id];
+  const action = rule.focus.at(-1);
+  const adapt = (item, label) => item === action ? label : item === "지금 먼저 확인할 일" ? "이번 주 실행 우선순위" : item;
+  const requiredTerms = [...rule.requiredTerms];
+  requiredTerms.splice(["gold-cinnamon", "black-moon-brown-rice"].includes(rule.id) ? -1 : requiredTerms.length, 0, period);
+  return { ...rule, requiredTerms, focus: rule.focus.map(item => adapt(item, focus)),
+    requiredSections: rule.requiredSections.map(item => adapt(item, title)) };
+}
+
 
 function buildFortuneTeaTimingFacts(saju, todayKst = kstDate()) {
   const dayGanji = fortuneTeaSajuPillarGanji(saju, "day");
@@ -2423,7 +2467,9 @@ function buildTarotFactInput(request, fallback, rule, balance = "") {
     consultationMode: "tarot",
     question: cleanMultiline(request?.question || fallback?.questionSummary, 700),
     todayKst: kstDate(),
-    dateRule: "todayKst는 오늘(한국 시각)이다. 7일 플랜처럼 날짜를 세는 조언은 오늘부터 센다. 카드는 특정 날의 사건을 정하지 않으므로 날짜를 단정하지 않는다.",
+    dateRule: usesTeaQuestionAdvice(request)
+      ? "todayKst는 오늘(한국 시각)이다. 질문에 기간이 있다면 이 기준으로 읽는다. 카드는 특정 날의 사건을 정하지 않으므로 날짜를 단정하지 않는다."
+      : "todayKst는 오늘(한국 시각)이다. 7일 플랜처럼 날짜를 세는 조언은 오늘부터 센다. 카드는 특정 날의 사건을 정하지 않으므로 날짜를 단정하지 않는다.",
     category: rule.category,
     concept: rule.concept,
     spread,
@@ -3063,7 +3109,7 @@ function normalizeDraftResult(candidate, request) {
   const normalizedDeepSections = normalizeDeepSections(mergedSaju.deepSections);
   const normalizedDeepLength = normalizedDeepSections.map((section) => section.body).join("\n").replace(/\s/g, "").length;
   const requiredSajuSections = getSajuRequiredSectionTitles(request);
-  const hasRequiredSajuTitles = requiredSajuSections.every((title) => normalizedDeepSections.some((section) => section.title === title));
+  const hasRequiredSajuTitles = requiredSajuSections.every((title) => normalizedDeepSections.some((section) => sajuSectionMatchKey(section.title) === title));
   if (isSajuFamilyMode(request.consultationMode)) {
     mergedSaju.guests = buildFortuneTeaSajuMyeongsikFacts(request, mergedSaju, true)?.guestManifest || [];
     mergedSaju.deepSections = normalizedDeepSections.length >= requiredSajuSections.length && normalizedDeepLength >= getSajuMinResultChars(request) && hasRequiredSajuTitles
@@ -3254,12 +3300,12 @@ function mergeDeepSections(parsedSections, fallbackSections, { lengthRepair = fa
   const usable = parsed.filter((section) => cleanMultiline(section?.body, 1800).length >= (lengthRepair ? 1 : FORTUNE_TEA_SECTION_BODY_FLOOR));
   const byTitle = new Map();
   for (const section of usable) {
-    const title = cleanText(section?.title, 80);
+    const title = sajuSectionMatchKey(cleanText(section?.title, 80));
     if (title && !byTitle.has(title)) byTitle.set(title, section);
   }
   const consumed = new Set();
   const merged = base.map((fallbackSection) => {
-    const match = byTitle.get(cleanText(fallbackSection?.title, 80));
+    const match = byTitle.get(sajuSectionMatchKey(cleanText(fallbackSection?.title, 80)));
     if (!match) return fallbackSection;
     consumed.add(match);
     return { ...fallbackSection, body: match.body, tone: match.tone || fallbackSection.tone };
@@ -3498,7 +3544,7 @@ function assertSajuDeepQuality(result, fallback, { lengthRepair = false, content
   if (sections.length < requiredSectionTitles.length) {
     fail("fortune tea house quality failed: saju deepSections count");
   }
-  const titles = new Set(sections.map((section) => section.title));
+  const titles = new Set(sections.map((section) => sajuSectionMatchKey(section.title)));
   const missing = requiredSectionTitles.filter((title) => !titles.has(title));
   if (missing.length) {
     if (errors) missing.forEach(item => fail(`fortune tea house quality failed: saju missing sections ${item}`));
@@ -3685,7 +3731,7 @@ function assertTarotDeepQuality(result, fallback, { lengthRepair = false, conten
     else fail(`fortune tea house quality failed: tarot missing category terms ${missingCategoryTerms.join(",")}`);
   }
   if (!Array.isArray(result.choiceSimulation) || result.choiceSimulation.length < 4) {
-    fail("fortune tea house quality failed: tarot category action plan");
+    fail("fortune tea house quality failed: tarot category choices");
   }
   if (isLoveTarotQuestion(result, fallback)) {
     const missing = TAROT_LOVE_REQUIRED_TERMS.filter((term) => !joined.includes(term));
@@ -3697,9 +3743,6 @@ function assertTarotDeepQuality(result, fallback, { lengthRepair = false, conten
     if (missingReunion.length) {
       if (errors) missingReunion.forEach(item => fail(`fortune tea house quality failed: tarot missing reunion terms ${item}`));
       else fail(`fortune tea house quality failed: tarot missing reunion terms ${missingReunion.join(",")}`);
-    }
-    if (!Array.isArray(result.choiceSimulation) || result.choiceSimulation.length < 4) {
-      fail("fortune tea house quality failed: tarot 7day plan");
     }
   }
 }
@@ -3873,7 +3916,7 @@ export function buildAdminLabPrompt(body = {}, options = {}) {
   };
 }
 
-function buildSystemPrompt(consultationMode = "tarot") {
+function buildSystemPrompt(consultationMode = "tarot", questionAdvice = true) {
   if (isSajuFamilyMode(consultationMode)) {
     const compatLines = consultationMode === "sajuCompatibility"
       ? [
@@ -3922,7 +3965,8 @@ function buildSystemPrompt(consultationMode = "tarot") {
     "이번 상담은 타로 상담이다. 사주, 점성술, 숙요점, 자미두수는 언급하지도 근거로 쓰지도 않는다.",
     ...baseTarotSystemPrompt,
     ...tarotSafetyRules,
-    ...tarotNarrativeOwnershipRules,
+    ...tarotNarrativeOwnershipRules.map(line => !questionAdvice && line.startsWith("tarotCardReadings[].advice")
+      ? "tarotCardReadings[].advice와 caution은 카드 고유의 한 가지 방향 또는 경계만 짧게 쓴다. 전역 행동 목록, 7일 플랜, 같은 금지 문구는 actionPrescription과 choiceSimulation에만 둔다." : line),
     "전달받은 타로 cardId, nameKo, nameEn, orientation, keywords, meaning은 절대 바꾸지 않는다.",
     "타로 상담은 전달받은 카드의 전통 의미와 정방향/역방향 의미를 중심 근거로 삼고, 카드 이미지의 상징을 사용자가 이해할 수 있는 현실 언어로 번역한다.",
     "타로 상담에서는 질문을 먼저 연애, 재회, 상대방 마음, 연락운, 관계 지속 가능성, 짝사랑, 이별 후 정리, 일·직장, 돈·재물, 진로, 인간관계, 오늘의 운세, 선택 고민, 마음 정리 중 하나로 분류하고 그 관점으로 쓴다.",
@@ -4308,14 +4352,19 @@ function supplementTeaTarotTraits(result, state) {
 }
 
 function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", group = null, options = {}) {
+  const questionAdvice = usesTeaQuestionAdvice(request);
+  if (!questionAdvice) group = legacyTeaGroup(group);
   const consultationMode = normalizeConsultationMode(request.consultationMode);
   // 신살 블록은 checkpoint 를 만들 때 핀이 있고 플래그가 켜진 상담에서만 붙는다. 꺼지면 프롬프트 바이트가 그대로다.
   const shinsalFacts = consultationMode === "saju" && options?.shinsalFacts === true ? fortuneTeaShinsalBlock(request, fallback?.saju, options.familyReading) : "";
   // 액땜 블록도 같은 조건(핀 + 플래그)의 사주 단독 상담에서 '찻집의 처방' 그룹에만 붙는다. 케이스는 checkpoint 에 고정된 값을 받는다.
   const remedyFacts = consultationMode === "saju" && options?.remedyCases ? fortuneTeaRemedyBlock(options.remedyCases, group) : "";
   const sajuRule = resolveSajuCategoryRule(request);
-  const tarotRule = resolveTarotCategoryRule(request);
-  const requiredSajuSections = getSajuRequiredSectionTitles(request);
+  const currentTarotRule = resolveTarotCategoryRule(request);
+  const tarotRule = questionAdvice ? currentTarotRule : legacyTeaTarotRule(currentTarotRule);
+  const titles = getSajuRequiredSectionTitles(request);
+  const requiredSajuSections = questionAdvice ? titles : titles.map(legacyTeaTitle);
+  const sajuSchema = sajuResultSchemaByCategory[sajuRule.id];
   const isSajuCompat = consultationMode === "sajuCompatibility";
   const partnerName = cleanText(fallback?.sajuCompatibility?.partner?.name, 40) || "상대";
   const sajuFactInput = isSajuFamilyMode(consultationMode) ? buildSajuFactInput(request, fallback.saju, sajuRule, fallback) : undefined;
@@ -4340,6 +4389,7 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
   const promptText = JSON.stringify(
     applyFortuneTeaGroupScope({
       task: "운명의 찻집 상담 결과를 연이의 목소리로 자연스럽고 깊게 다듬는다.",
+      adviceRule: questionAdvice ? "손님이 실제로 묻는 선택과 망설이는 이유에 답한다. 행동은 어떤 상황에 시도하고 어떤 신호가 보이면 멈출지 구체적으로 쓴다. 질문에 없는 일차별·주차별 일정표를 만들지 않는다. 손님이 기간을 묻거나 운세 시기를 다루는 장에서는 요청한 기간과 제공된 시기 근거를 살린다." : undefined,
       consultationMode,
       focusRule,
       bridgeRule,
@@ -4359,10 +4409,10 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
             resultKey: sajuRule.resultKey,
             minimumKoreanChars: getSajuMinResultChars(request),
             targetKoreanChars: isTeaSajuSpecialist(request) ? specialistTarget(request) : SAJU_TARGET_RESULT_CHARS,
-            ...(isTeaSajuSpecialist(request) ? { specialistRules: specialistRules(request) } : {}),
+            ...(isTeaSajuSpecialist(request) ? { specialistRules: specialistRules(request, questionAdvice) } : {}),
             lengthRule: `공백 제외 ${getSajuMinResultChars(request)}자 이상, 전체 ${isTeaSajuSpecialist(request) ? specialistTarget(request) : SAJU_TARGET_RESULT_CHARS}자 안팎으로 쓴다. 챕터 구분은 requiredDeepSections의 부드러운 소제목으로 하고, 각 챕터는 호흡이 있는 문단으로 채운다.`,
             requiredDeepSections: requiredSajuSections,
-            categorySchema: isSajuCompat ? undefined : sajuResultSchemaByCategory[sajuRule.id],
+            categorySchema: isSajuCompat ? undefined : questionAdvice || !sajuSchema ? sajuSchema : { ...sajuSchema, requiredSections: sajuSchema.requiredSections.map(legacyTeaTitle) },
             compatibilityRule: isSajuCompat
               ? `본인(selfProfile)과 상대(partnerProfile, ${partnerName})의 두 명식을 각각 해석한 뒤 대조한다. deepSections 안에서 상대 명식(일간·오행·십성) 해석을 본인과 동등한 분량으로 반드시 다루고, 두 일간의 상생·상극·동류·보완과 십성 대조로 궁합을 푼다. 상대를 요약만 하고 본인 위주로 흐르면 실패다.`
               : undefined,
@@ -4405,7 +4455,9 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
               "잘 풀리는 결: 강점 2~3가지. 각각에 명리 근거를 명시한다.",
               "삐걱대는 결: 주의점 2~3가지. 개고·도충(myeongsikFacts)이나 오행 치우침 근거를 붙이되 위협이 아니라 '이 부분만 알고 있으면 돼요'의 온도로 말한다.",
               "지금 이 시기: timingFacts.daewoonRows/sewoonRows에 실제로 있는 대운 구간과 세운 연도를 인용해 서두를 때와 기다릴 때를 구분한다. 표에 없는 연·월은 쓰지 않는다.",
-              "찻집의 처방: 실천 가능한 행동 플랜을 준다. 날짜를 붙일 때는 timingFacts에 있는 연도·구간만 쓴다.",
+              questionAdvice
+                ? "찻집의 처방: 질문에 맞춰 할 수 있는 행동과 판단을 바꿀 신호를 짚는다. 날짜를 붙일 때는 timingFacts에 있는 연도·구간만 쓴다."
+                : "찻집의 처방: 실천 가능한 행동 플랜을 준다. 날짜를 붙일 때는 timingFacts에 있는 연도·구간만 쓴다.",
               "연이의 한마디: 실천 가능한 따뜻한 제안 하나로 마무리한다.",
             ],
             qualityChecklist: isSajuCompat
@@ -4422,7 +4474,9 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
                   "손님이 읽고 위로받았다고 느낄 수 있는가.",
                 ],
             sectionRule: "saju.deepSections는 requiredDeepSections의 제목을 정확히 title로 쓰고, 각 body는 실제 입력값·일간·월지/계절·오행·십성·천간/지지 관계·현재 운의 흐름·질문 중 확인된 근거를 2개 이상 자연스럽게 연결한다.",
-            repetitionRule: "같은 조언과 같은 문장을 여러 챕터·필드에서 반복하지 않는다. 구체 행동·금지 행동 목록은 actionPrescription에만, 단계 플랜은 choiceSimulation에만 두고, '찻집의 처방' 챕터는 그 플랜을 손님의 생활 장면으로 풀어내는 서사에 집중한다. 나머지 챕터는 해석과 명리 근거에 집중한다.",
+            repetitionRule: questionAdvice
+              ? "같은 조언과 같은 문장을 여러 챕터·필드에서 반복하지 않는다. 구체 행동·금지 행동 목록은 actionPrescription에만, 선택별 차이는 choiceSimulation에만 두고, '찻집의 처방' 챕터는 손님이 실제로 부딪힐 장면을 풀어낸다. 나머지 챕터는 해석과 명리 근거에 집중한다."
+              : "같은 조언과 같은 문장을 여러 챕터·필드에서 반복하지 않는다. 구체 행동·금지 행동 목록은 actionPrescription에만, 단계 플랜은 choiceSimulation에만 두고, '찻집의 처방' 챕터는 그 플랜을 손님의 생활 장면으로 풀어내는 서사에 집중한다. 나머지 챕터는 해석과 명리 근거에 집중한다.",
             sectionLengthRule: "각 deepSection body는 그룹 호출이면 groupRule.minimumKoreanChars를 넘기도록, 한 번에 쓰는 호출이면 lengthRule의 전체 분량을 장마다 고르게 나눠 쓰되, 분량은 아래 evidenceDistribution의 서로 다른 근거로 채운다. 같은 명식 사실을 여러 챕터에서 되풀이해 길이를 늘리지 않는다.",
             evidenceDistribution: isSajuCompat
               ? "섹션마다 서로 다른 근거를 나눠 쓴다: '당신의 사주'=selfProfile의 일간·월지/계절·오행·selfProfile.myeongsikFacts 십성 확정표, '상대방의 사주'=partnerProfile의 일간·월지/계절·오행·partnerProfile.myeongsikFacts 십성 확정표, '두 사람의 궁합'=compatRelations(일간 관계·같은 자리 지지끼리의 합충형파해)와 오행 보완·충돌·십성 대조, '미리 알아둘 주의점'=compatRelations의 충·형·파·해·원진과 각자의 natalRelations, '지금 이 시기 관계의 운'=timingFacts(본인)·partnerTimingFacts(상대)의 대운/세운 순풍·역풍, '월별 흐름'=timingFacts.monthlyRows와 partnerTimingFacts.monthlyRows(각자 명식 기준 절기월)의 간지·십성·원국 관계. 본인 근거와 상대 근거를 섞지 않는다."
@@ -4460,7 +4514,7 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
             resultKey: tarotRule.resultKey,
             minimumKoreanChars: getTarotMinResultChars(request),
             requiredDeepSections: tarotRule.requiredSections,
-            categorySchema: tarotResultSchemaByCategory[tarotRule.id],
+            categorySchema: { ...tarotResultSchemaByCategory[tarotRule.id], requiredSections: tarotRule.requiredSections },
             lengthRule: `공백 제외 ${getTarotMinResultChars(request)}자 이상, 전체 ${fortuneTeaTargetChars(getTarotMinResultChars(request))}자 안팎으로, requiredDeepSections 의 장을 빠짐없이 담아 쓴다. 카드 나열이 아니라 하나의 서사로 이어지게 한다.`,
             resultFlow: [
               "카드를 펼치며: 분위기와 전체 그림을 한눈에 담아 짧게 연다. 메이저/마이너 비율, 수트 편중, 코트 카드 등장이 만드는 전체 흐름을 먼저 느끼게 한다.",
@@ -4500,7 +4554,9 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
               "yeoniReading.main": "카드들이 함께 만드는 이야기와 이번 질문에서의 의미. 카드별 전통 의미를 여기서 다시 정의하지 않는다(이미 tarot.reading과 카드별 리딩에 있다). 새로 더할 것은 spreadDigest(비율·수트 편중·원소 흐름·firstToLast·sequenceRule)가 그리는 배치 서사와, 그 서사가 이번 질문에 주는 답의 결이다. 권장 분량: 280~380자.",
               "yeoniReading.advice": "연이의 방향 제시. 지금 움직일지 기다릴지의 판단 기준과 그 이유(카드·질문 근거)를 다정하게 건네되, 구체적인 할 행동/금지 행동 목록은 나열하지 않는다(그 목록은 actionPrescription 한 곳에만 둔다). 권장 분량: 160~240자.",
               "yeoniReading.caution": "감정이 만들 수 있는 위험 신호를, 이 카드·이 질문에 고유하게 짚는다(희망 고문, 단정, 충동 — 왜 이 카드에서 그 위험이 커지는지 근거와 함께). actionPrescription이나 choiceSimulation과 같은 금지 문구를 반복하면 실패다. 권장 분량: 130~200자.",
-              choiceSimulation: "카테고리별 행동 플랜의 유일한 단계 목록. 4개 item으로 각 단계의 행동, 기대되는 변화, 조심할 점을 카드 근거와 함께 쓴다. 각 item의 조심할 점은 그 단계 고유의 리스크만 쓰고 전역 금지 문구를 되풀이하지 않는다. 각 item result 권장 분량: 120~180자.",
+              choiceSimulation: questionAdvice
+                ? "질문에 맞는 서로 다른 상황과 선택 4개를 쓴다. 각 item의 title은 손님이 마주할 상황으로 짧게 쓰고 행동, 기대되는 변화, 조심할 점을 카드 근거와 연결한다. 각 item의 조심할 점은 그 선택 고유의 리스크만 쓰고 전역 금지 문구를 되풀이하지 않는다. 각 item result 권장 분량: 120~180자."
+                : "카테고리별 행동 플랜의 유일한 단계 목록. 4개 item으로 각 단계의 행동, 기대되는 변화, 조심할 점을 카드 근거와 함께 쓴다. 각 item의 조심할 점은 그 단계 고유의 리스크만 쓰고 전역 금지 문구를 되풀이하지 않는다. 각 item result 권장 분량: 120~180자.",
               actionPrescription: "오늘 바로 할 수 있는 행동과 하지 말아야 할 행동을 4-6문장으로 정리한다. 결과 전체에서 구체 행동·금지 행동 목록을 담는 유일한 자리다. 권장 분량: 260~360자.",
               closingLine: "연이의 마지막 메시지. 찻집의 차와 카드 이미지를 담아 한두 문장으로 마무리한다. 위 조언을 요약 반복하지 않는다. 권장 분량: 80~140자.",
             },
@@ -4508,7 +4564,9 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
               "감정의 흐름: 질문자가 지금 어디에서 가장 크게 흔들리는지, 카드가 비추는 마음의 온도. (주로 emotionAnalysis·yeoniReading.intro가 담당)",
               "카드 배치 서사: spreadDigest의 비율·수트 편중·원소 흐름·firstToLast·sequenceRule이 만드는 전체 그림. (주로 yeoniReading.main·synthesis가 담당)",
               "현실 조건과 근거: 상황을 실제로 움직이거나 막는 조건, 카드 상징이 현실 언어로 무엇을 가리키는지. (주로 tarot.reading·choiceSimulation이 담당)",
-              "타이밍과 순서: 지금 할 것과 기다릴 것, 단계의 순서. (주로 choiceSimulation·actionPrescription이 담당)",
+              questionAdvice
+                ? "타이밍과 판단 기준: 지금 할 것과 기다릴 것, 판단을 바꿀 신호. (주로 choiceSimulation·actionPrescription이 담당)"
+                : "타이밍과 순서: 지금 할 것과 기다릴 것, 단계의 순서. (주로 choiceSimulation·actionPrescription이 담당)",
               "자기 돌봄과 경계: 질문자가 덜 다치기 위해 지켜야 할 선. (주로 yeoniReading.caution·actionPrescription이 담당)",
             ],
             depthStrategyRule: "요구 분량은 같은 말을 늘려서가 아니라, 위 depthLenses의 서로 다른 각도를 각기 다른 필드에서 새 근거로 풀어 채운다. 한 필드에서 이미 한 말을 다른 필드에서 되풀이하지 말고, 각 필드는 자기 렌즈의 깊이를 더하는 방식으로 분량 목표를 채운다.",
@@ -4646,7 +4704,9 @@ function buildUserPrompt(request, fallback, attempt = 0, lastQualityError = "", 
         emotionAnalysis: "4-5 items with label/value/description/tone",
         yeoniReading: "intro/main/advice/caution",
         synthesis: "title/summary/sajuTarotBridge",
-        choiceSimulation: consultationMode === "tarot" ? `4 items for ${tarotRule.requiredSections.find((section) => /플랜/.test(section)) || "category-specific action plan"}` : isSajuFamilyMode(consultationMode) ? "3-4 category-specific practical choices; include the plan window named in saju.deepSections" : "3-4 sukuyo relationship operation choices",
+        choiceSimulation: questionAdvice
+          ? consultationMode === "tarot" ? "4 distinct practical choices for the question and category" : isSajuFamilyMode(consultationMode) ? "3-4 practical choices with conditions specific to the question" : "3-4 sukuyo relationship operation choices"
+          : consultationMode === "tarot" ? `4 items for ${tarotRule.requiredSections.find((section) => /플랜/.test(section)) || "category-specific action plan"}` : isSajuFamilyMode(consultationMode) ? "3-4 category-specific practical choices; include the plan window named in saju.deepSections" : "3-4 sukuyo relationship operation choices",
         actionPrescription: "string",
         luckyKeywords: "string[]",
         closingLine: "string",
@@ -4680,7 +4740,7 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
     const promptWith = (traitLines = null) => buildUserPrompt(request, fallback, attempt, qualityHint, group, { shinsalFacts: shinsalFacts === true, remedyCases, familyReading: isChartReadingVoice(answerVoice), traitLines, tarotBalance: tarotPack?.balance });
     const settle = (text) => (tarotPack ? settleTarotPrompt(tarotPack, text, TEA_TAROT_SETTLEMENTS) : text);
     let userPrompt = settle(promptWith());
-    const systemPrompt = appendAnswerVoice(settle(buildSystemPrompt(consultationMode)), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
+    const systemPrompt = appendAnswerVoice(settle(buildSystemPrompt(consultationMode, usesTeaQuestionAdvice(request))), answerVoice, { service:"fortune-tea-house", domains:[consultationMode], question:request.question, owner:"yeoniReading.intro (brief); yeoniReading.main (detail); actionPrescription (actions)", master: "yeoni" });
     const responseSchema = fortuneTeaGroupResponseSchema(group);
     const fits = (text) => workersAiInputTokenUpperBound([{ role: "system", content: systemPrompt + JSON.stringify(responseSchema) }, { role: "user", content: text }]) <= FORTUNE_TEA_SHINSAL_PROMPT_BUDGET;
     if (tarotPack) {
@@ -4731,7 +4791,7 @@ async function generateFortuneTeaGroup(env, { request, fallback, group, consulta
         // 버전을 그대로 두면 캐시된 구버전 응답이 재생되어 테스트는 통과하는데 프로덕션 효과가 0이 된다.
         // v2: timingFacts(대운·다년 세운) 도입 + 시기 규칙 + 합충형해파 요구 제거.
         // r: FORTUNE_TEA_PROMPT_REV — 사실값·프롬프트를 바꾸는 커밋마다 올린다(되돌릴 때도 올린다).
-        keyExtra: `tea-house-${consultationMode}-${group.key}-${request.consultationVersion === "tea-v2" ? "yeoni-evidence-v2" : isSajuFamilyMode(consultationMode) ? "v5" : "v4"}-r${FORTUNE_TEA_PROMPT_REV}${answerVoice ? `-${answerVoice}` : ""}`,
+        keyExtra: `tea-house-${consultationMode}-${group.key}-${request.consultationVersion === "tea-v2" ? "yeoni-evidence-v2" : isSajuFamilyMode(consultationMode) ? "v5" : "v4"}-r${request.teaPromptRevision || 9}${answerVoice ? `-${answerVoice}` : ""}`,
         minChars: group.minChars,
       } : undefined,
     });
@@ -4945,6 +5005,8 @@ async function loadTeaHistory(env,args) {
     return (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env,args);
 }
 async function initialTeaCheckpoint(request, fallback, env, { auth, body, created, recovered }) {
+    // 주문 해시·입력에는 손대지 않고 처음 만드는 체크포인트에만 버전을 고정한다.
+    request = { ...request, teaPromptRevision: FORTUNE_TEA_PROMPT_REV };
     const lifePin = created && env?.LIFE_CALIBRATION_V1 && request.consultationMode === "saju"
         ? await pinConsultationHistory(env, "tea-house", auth.userId, request.profileId, loadTeaHistory) : null;
     return { ...(lifePin || {}), ...(recovered ? { recoveredAt: new Date() } : {}), version: 1, request, fallback, groups: buildTeaCheckpointGroups(request, fallback), locale: getAmbientAiLocale() || 'ko', answerVoice: teaStartVoice(request, env),

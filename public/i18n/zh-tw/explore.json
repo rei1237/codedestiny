@@ -143,7 +143,20 @@
       },
       "again": "重新抽",
       "restart": "從頭開始",
-      "change": "{answer}，重新選"
+      "change": "{answer}，重新選",
+      "modeNotes": {
+        "free": "可以免費開始的占卜",
+        "friend": "適合和朋友一起體驗的占卜",
+        "deep": "深入探討煩惱的付費諮詢"
+      },
+      "deck": "請選一張牌",
+      "deckNote": "牌裡有為你挑選的諮詢。",
+      "openCard": "翻開第{n}張牌",
+      "all": "查看全部推薦",
+      "chosen": "Yeoni為你挑選的諮詢",
+      "open": "查看諮詢",
+      "back": "返回上一步",
+      "close": "關閉推薦"
     },
     "reason": {
       "need": {

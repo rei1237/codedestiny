@@ -13,7 +13,7 @@ import { buildKrwOffer } from "@/lib/seo/paid-offer";
 const PAGE_PATH = "/karma-destiny-ai/";
 const PAGE_TITLE = "네오와 서한비의 붉은 실 | 운명의 업 전문가 상담";
 const PAGE_DESCRIPTION =
-  "네오와 서한비의 붉은 실. 사주·자미두수·점성술·베다·숙요로 타고난 성향과 반복되는 관계를 살피고, 경계의 말과 인연을 풀어갈 행동을 정리합니다.";
+  "네오와 서한비의 붉은 실에서 반복하는 습관과 바꿀 행동을 찾아보세요. 두 사람의 사주 궁합을 비교하고 상담 결과에 이어 질문할 수 있어요.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -41,8 +41,12 @@ export const metadata: Metadata = {
 
 const karmaFaqItems = [
   {
-    question: "특정 상대와 되풀이되는 나쁜 관계도 살펴볼 수 있나요?",
-    answer: "상대의 별칭과 관계, 반복되는 장면, 나와 상대의 반응을 선택 입력할 수 있습니다. 본인의 계산된 성향과 보고한 상황을 연결해 반복 고리, 초기 신호, 경계의 말과 거리 조절 기준을 살핍니다. 상대의 속마음이나 전생의 빚을 단정하거나 상대 명식 없이 궁합을 계산하지 않습니다.",
+    question: "상대의 생일을 몰라도 상담할 수 있나요?",
+    answer: "‘나의 반복 습관’을 선택하고 실제로 겪은 일을 적어 주세요. 내 반응과 바꿀 행동을 중심으로 살펴봅니다. 두 사람의 사주 궁합을 보려면 상대에게 동의를 받고 출생 정보를 입력해 주세요. 시간을 모르면 그 시간에 해당하는 기둥은 비교에서 제외합니다.",
+  },
+  {
+    question: "결과를 읽다가 더 궁금한 게 생기면 어떻게 하나요?",
+    answer: "완료된 상담 결과에서 ‘추가 질문’을 누르면 앞서 살펴본 내용에 이어 질문할 수 있습니다.",
   },
   {
     question: "운명의 업 전문가 상담은 무엇을 봐주나요?",
@@ -114,10 +118,9 @@ export default function KarmaDestinyAiPage() {
             <ServiceIntroSection label="운명의 업 상담 안내">
         <h1 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.title">네오와 서한비의 붉은 실 — 운명의 업 상담</h1>
         <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.lead">
-          네오와 서한비의 붉은 실은 삶에서 되풀이되는 문양을 읽는 운명의 업 상담입니다. 다섯 개의 운세를 각각
-          보여 드리는 것이 아니라, 하나의 운명을 다섯 개의 렌즈로 바라봅니다. 사주 명식에서 힘이
-          몰린 십성의 자리가 기질과 결정 구조를 세우고, 자미두수의 명궁과 12궁이 그 구조가 펼쳐지는
-          무대를 지정하며, 숙요 27수가 사람과 사람 사이에서 서게 되는 자리를 알려 줍니다.
+          부탁을 또 떠맡거나 다툴 때마다 말을 닫게 되나요? 네오와 서한비가 반복을 알아차릴 신호와
+          다음에 해 볼 행동을 함께 짚습니다. 두 사람의 궁합을 선택하면 각자의 사주를 비교해
+          잘 맞는 부분과 대화를 조율할 방법을 살펴봅니다.
         </p>
         <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.astrology">
           여기에 서양 점성술이 그 선택을 붙드는 무의식의 이유를, 베다 다샤가 지금 시기가 요구하는

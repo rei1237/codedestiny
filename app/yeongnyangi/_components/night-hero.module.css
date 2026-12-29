@@ -186,3 +186,5 @@ a.supportLink {
 @media (max-width:359px) {
   .landingHeader .homeBrand img { display: none; }
 }
+
+.hero .identity {color:#eed8ae;font-size:.85rem;line-height:1.55;letter-spacing:.045em;margin:4px 0 8px;}

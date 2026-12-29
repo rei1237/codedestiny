@@ -207,7 +207,7 @@ describe('paid tea queue admission', () => {
       })}),
     };
     vm.createContext(context);
-    vm.runInContext(ROUND_HELPERS+'\n'+['initialTeaCheckpoint','saveTeaCheckpoint','deferTeaGeneration','teaCheckpointProgress',
+    vm.runInContext(ROUND_HELPERS+'\n'+constant('FORTUNE_TEA_PROMPT_REV').getText(ast)+'\n'+['initialTeaCheckpoint','saveTeaCheckpoint','deferTeaGeneration','teaCheckpointProgress',
       'handleFortuneTeaHousePending','verifyFortuneTeaHouseConsultAccess'].map(name=>declaration(name).getText(ast)).join('\n'), context);
     return {results,publish,context,evidence};
   }
@@ -218,6 +218,8 @@ describe('paid tea queue admission', () => {
     expect(publish).toHaveBeenCalledTimes(1);
     const state=(await read(results)).generationCheckpoint;
     expect(Boolean(state.recoveredAt)).toBe(missingCheckpoint && trusted);
+    expect(state.request.teaPromptRevision).toBe(10);
+    expect(state.requestBody).not.toHaveProperty("teaPromptRevision");
     expect(context.teaCheckpointProgress(state,'tea')).toMatchObject({resultId:'tea',totalSections:1,completedCount:0});
     expect(context.teaCheckpointProgress({},'tea').status).toBe('generating');
     expect(state.attempts).toEqual({});
@@ -225,6 +227,7 @@ describe('paid tea queue admission', () => {
       await context.deferTeaGeneration(env,{auth},generation,'tea',{}, {},body,{requireExisting:true});
       const restored=(await read(results)).generationCheckpoint;
       expect(restored.recoveredAt).toBeTruthy();
+      expect(restored.request.teaPromptRevision).toBe(state.request.teaPromptRevision);
       expect(restored.awaitingRecoveryProof).toBeUndefined();
       expect(restored.attempts).toEqual({});
     }

@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { trackEvent } from "@/lib/analytics";
 import { attachMoonCardDraw, DRAW_TIMING } from "@/lib/navigation/moon-card-draw.mjs";
 import { homeDrawText as t } from "@/lib/marketing/home-draw-copy.mjs";
-import { MasterPetals } from "@/app/components/master-motion/MasterMotion";
 import { useSpritePlaybackGate } from "@/src/hooks/useSpritePlaybackGate";
 import styles from "./moon-card-draw.module.css";
 
@@ -15,9 +14,8 @@ import styles from "./moon-card-draw.module.css";
 // 카드는 서버 HTML 에서 실제 <a href> 다(크롤러·JS 없는 환경은 바로 이동). 누른 뒤 연출은 lib/navigation/moon-card-draw.mjs.
 // 추적: 카드 목록의 data-cd-cross-sell 이 cross_sell_click 을(카드 클릭 한 번), 컨트롤러가 home_card_pick 을 남긴다.
 export type MoonDrawSide = "ggulggul" | "yeongnyangi";
-export type MoonDrawCard = { side: MoonDrawSide; href: string; artBase: string; artRev: string; price: string };
+export type MoonDrawCard = { side: MoonDrawSide; href: string; art: string; price: string };
 
-const ART_SIZES = "(min-width: 680px) 284px, 43vw";
 // 화면을 덮는 순간 흩날리는 꽃잎(연이)·별가루(영냥이) 개수.
 const BITS = Array.from({ length: 14 }, (_, index) => index);
 
@@ -124,6 +122,7 @@ export function CharacterGreeting({ side }: { side: MoonDrawSide }) {
 
 export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   const motion = useHeroMotion();
+  const [forms, setForms] = useState<Partial<Record<MoonDrawSide, boolean>>>({});
   const root = motion.ref;
   const router = useRouter();
   // 덮는 층은 첫 화면 구역(isolation)의 쌓임 맥락을 벗어나 머리 띠·동의 배너까지 덮어야 해서 body 에 그린다.
@@ -154,7 +153,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}
     style={{ "--md-shuffle": `${DRAW_TIMING.shuffle}ms` } as CSSProperties}>
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
-      {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
+      {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} data-animal={forms[card.side] || undefined} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
@@ -164,16 +163,17 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
               <span className={styles.flipper}>
                 <span className={styles.front} data-draw-art="">
                   <picture>
-                    <source type="image/avif" srcSet={`${card.artBase}-360.avif${card.artRev} 360w, ${card.artBase}-600.avif${card.artRev} 600w`} sizes={ART_SIZES} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img data-cd-image={`home.draw.${card.side}.image`} src={`${card.artBase}-360.webp${card.artRev}`} srcSet={`${card.artBase}-360.webp${card.artRev} 360w, ${card.artBase}-600.webp${card.artRev} 600w`} sizes={ART_SIZES} width={360} height={card.side === "ggulggul" ? 480 : 540} alt="" decoding="async" loading="eager" fetchPriority="high" />
+                    <img data-cd-image={`home.draw.${card.side}.image`} src={card.art} srcSet={`${card.art} 576w, ${card.art.replace("-576.webp", "-960.webp")} 960w`} sizes="(max-width: 600px) 47vw, 350px" width={576} height={720} alt="" decoding="async" loading="eager" fetchPriority="high" />
                   </picture>
-                  {motion.on && card.side === "ggulggul" ? <MasterPetals variant="ggulggul" density="sm" /> : null}
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>
               </span>
             </span>
           </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.apparition} width={192} height={192} alt="" decoding="async"
+            src={card.side === "ggulggul" ? "/images/home/atelier-v2/yeoni-mascot.webp" : "/assets/yeongnyangi/original/hero-480.webp"} />
           <span className={styles.label}>
             <strong suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.label`}>{t(`home.draw.${card.side}.label`)}</strong>
             <span className={styles.tagline} suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.tagline`}>{t(`home.draw.${card.side}.tagline`)}</span>
@@ -186,19 +186,16 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
             </span>
           </span>
         </a>
-        <CharacterGreeting side={card.side} />
+        <button type="button" className={styles.formButton} aria-pressed={!!forms[card.side]}
+          aria-label={t(`home.draw.${card.side}.switch`)}
+          onClick={() => setForms(m => ({ ...m, [card.side]: !m[card.side] }))}>
+          {forms[card.side] ? t("home.draw.human") : t(`home.draw.${card.side}.animal`)}
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d="M4 10A8.5 8.5 0 0 1 19 7l1.5 3M21 4v6h-6M20 14a8.5 8.5 0 0 1-15 3l-1.5-3M3 20v-6h6"/>
+          </svg>
+        </button>
       </li>)}
     </ul>
-    <div className={styles.options}>
-      <button type="button" className={styles.random} data-draw-random="" data-live-shuffle={t("home.draw.live.shuffle")}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7h3.5c2.2 0 3.6 1 4.8 2.8l1.4 2.4c1.2 1.8 2.6 2.8 4.8 2.8H21m0 0-3-3m3 3-3 3M3 17h3.5c1.4 0 2.5-.4 3.4-1.2M21 7h-3.5c-1.4 0-2.5.4-3.4 1.2M21 7l-3-3m3 3-3 3" /></svg>
-        <span suppressHydrationWarning data-cd-copy="home.draw.random">{t("home.draw.random")}</span>
-      </button>
-      <a className={styles.browse} href="#home-picks">
-        <span suppressHydrationWarning data-cd-copy="home.draw.browse">{t("home.draw.browse")}</span>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg>
-      </a>
-    </div>
     {/* 「카드 속으로」 층: 고른 카드 그림이 화면을 덮고, 도착 화면 색으로 이어진다. 평소에는 보이지 않는다. */}
     {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true"
       style={{ "--md-spin": `${DRAW_TIMING.spin}ms`, "--md-dive": `${DRAW_TIMING.dive}ms` } as CSSProperties}>

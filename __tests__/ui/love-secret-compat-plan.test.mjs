@@ -7,7 +7,9 @@ import {
   LOVE_SECRET_AI_COMPAT_GROUPS, LOVE_SECRET_AI_DUAL_GROUPS, LOVE_SECRET_AI_MIN_TOTAL_BODY_CHARS, LOVE_SECRET_AI_V5_MAX_TOTAL_BODY_CHARS,
   LOVE_SECRET_AI_V5_TARGET_MAX_TOTAL_BODY_CHARS, LOVE_SECRET_AI_V5_TARGET_MIN_TOTAL_BODY_CHARS, LOVE_SPEAKER_BY_GROUP,
   buildLoveSecretGroupPrompt, buildLoveSecretGroupResponseSchema, loveSecretGroupCharRange, loveSecretGroupsForPlan, mapLoveSecretIssuesToGroups,
+  assembleLoveSecretConsultation, isLoveSecretComplete, parseLoveSecretGroupResponse,
 } from '../../worker/lib/love-secret-ai-prompt.js';
+import {LOVE_ADVICE_TITLES, loveAdviceKey} from '../../worker/lib/love-secret-advice.js';
 import {LOVE_HELP_FALLBACKS, LOVE_SECRET_COMPAT_PLAN_VERSION, LOVE_V5_HELP_POOL, finishLoveCounselGroup, loveCounselPracticeRows, loveHaeyoEndings, loveSecretCompatOn} from '../../worker/lib/love-secret-counsel.js';
 
 const bundle = await build({entryPoints: ['app/love-secret-ai/result/love-secret-sections.ts'], bundle: true, platform: 'node', format: 'esm', write: false});
@@ -25,6 +27,53 @@ const scene = (withPartner) => {
 };
 const titlesOf = (groups) => groups.flatMap((group) => group.sections.map((section) => section.title));
 const schemaKeys = (groups, key) => Object.keys(buildLoveSecretGroupResponseSchema(groups.find((group) => group.key === key)).properties);
+
+test('새 상담의 선택 주제와 직접 쓴 질문이 조언 장을 정하고 저장된 판은 그대로 열린다', () => {
+  assert.equal(loveAdviceKey({focusArea: 'pattern', userQuestion: '다시 만나도 될까요?'}), 'pattern');
+  assert.equal(loveAdviceKey({focusArea: 'custom', userQuestion: '다시 만나도 될까요?'}), 'reunion');
+  assert.equal(loveAdviceKey({topic: '전체 연애 흐름', userQuestion: '결혼할 수 있을까요?'}), 'longTerm');
+  assert.equal(loveAdviceKey({focusArea: '__proto__', userQuestion: '마음이 복잡해요.'}), 'overall');
+  assert.equal(loveSecretGroupsForPlan(1, 'pattern'), loveSecretGroupsForPlan(1));
+  const prompt = scene(true);
+  for (const version of [2, 3, 4, 5]) {
+    const legacy = loveSecretGroupsForPlan(version);
+    const fresh = loveSecretGroupsForPlan(version, 'longTerm');
+    assert.equal(loveSecretGroupsForPlan(version, '__proto__'), legacy);
+    assert.ok(titlesOf(legacy).includes('30일 관계 흐름 처방'));
+    assert.equal(titlesOf(legacy).includes('7일 실천 가이드'), version !== 5);
+    assert.deepEqual(fresh.map(loveSecretGroupCharRange), legacy.map(loveSecretGroupCharRange));
+    assert.deepEqual(fresh.map(group => group.sections.length), legacy.map(group => group.sections.length));
+    assert.ok(titlesOf(fresh).includes(LOVE_ADVICE_TITLES.longTerm.timing));
+    assert.equal(titlesOf(fresh).includes(LOVE_ADVICE_TITLES.longTerm.action), version !== 5);
+    assert.doesNotMatch(prompt(fresh, 'timing') + prompt(fresh, 'action'), /30일 관계 흐름|앞으로 30일|7일 실천|sevenDayGuide|1일차/);
+    assert.ok(!schemaKeys(fresh, 'action').includes('sevenDayGuide'));
+    const rows = fresh.map(({key, sections}) => ({key, ok: true, sections: sections.map(({title}) => ({title, body: title + '에 맞춘 상담입니다.'}))}));
+    assert.equal(isLoveSecretComplete(rows, fresh), true);
+    assert.equal(isLoveSecretComplete(rows, legacy), false);
+    const repair = mapLoveSecretIssuesToGroups({issues: ['ACTION_GROUNDING_MISSING']}, rows, fresh).get('action');
+    assert.doesNotMatch(repair[0], /sevenDayGuide/);
+    const assembled = assembleLoveSecretConsultation(rows);
+    assert.match(assembled.reading.thirtyDayFlow, /함께할 미래/);
+    assert.deepEqual(assembled.reading.sevenDayGuide, []);
+    const action = rows.find(row => row.key === 'action');
+    const parsed = parseLoveSecretGroupResponse(JSON.stringify({...action, sevenDayGuide: ['1일차']}), fresh.find(group => group.key === 'action'), {lastChance: true});
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.extras.sevenDayGuide, undefined);
+  }
+});
+
+test('모든 조언 제목이 보관함 본문에서도 같은 장·실천 카드·화자로 돌아온다', () => {
+  for (const [key, titles] of Object.entries(LOVE_ADVICE_TITLES)) {
+    const groups = loveSecretGroupsForPlan(4, key);
+    const sections = titlesOf(groups).map(title => ({ title, body: '상담 본문입니다.' }));
+    assert.deepEqual(ui.splitLoveSecretAnswerByTitles(sections.map(({title, body}) => title + '\n' + body).join('\n\n')), sections);
+    assert.deepEqual(ui.groupLoveSections(sections).find(group => group.spec.id === 'practice').sections.map(section => section.title), [titles.timing, titles.action]);
+    for (const [part, title] of Object.entries(titles)) {
+      assert.equal(ui.resolveLoveSpeaker(title), LOVE_SPEAKER_BY_GROUP[part]);
+      assert.equal(ui.loveChapterKicker(title), groups.find(group => group.key === part).label);
+    }
+  }
+});
 
 test('5판은 8부 34장이고 궁합 부를 따로 둔다. 플래그를 끄면 4판으로 돌아간다', () => {
   assert.equal(LOVE_SECRET_COMPAT_PLAN_VERSION, 5);

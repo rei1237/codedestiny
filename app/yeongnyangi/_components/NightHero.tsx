@@ -61,6 +61,7 @@ export default function NightHero(){
   {arrival ? <span key={arrival} className={styles.arrival} aria-hidden="true" data-yn-arrival="stars">{ARRIVAL_STARS.map(([nx,ny,wx,wy,size,delay,drift],index)=><i key={index} data-dot={index%4===3?'':undefined} style={{'--nx':nx+'%','--ny':ny+'%','--wx':wx+'%','--wy':wy+'%','--ss':size+'px','--sd':delay+'ms','--dx':drift+'px'} as CSSProperties}/>)}</span> : null}
   <div className={styles.copy}>
    <h1 id="hero-title"><span className={styles.brandPrefix} suppressHydrationWarning data-cd-copy="yn.hero.prefix">{mascotPrefix}</span>{' '}<span className={styles.brandName} suppressHydrationWarning data-cd-copy="yn.hero.name">{mascotName}</span></h1>
+   <p className={styles.identity}>네오의 또 다른 모습</p>
    <p className={styles.intro} suppressHydrationWarning data-cd-copy="yn.hero.intro">먼저 연락할까, 조금 더 기다릴까?{'\n'}망설이는 이유와 지금 할 수 있는 일을 짚어봐요.</p>
    <p className={styles.price}>{planned!==null?<>선착순 {launchOffer.limit.toLocaleString('ko-KR')}명 체험가 · <LaunchPlannedPrice amount={planned}/> · </>:null}<span className={styles.keep}>질문 상담 {starter.priceKRW.toLocaleString('ko-KR')}원부터</span></p>
    {/* D3 A안(2026-12-14 승인): 채운 금색 버튼은 이 하나다. 상담 예시는 조용한 글자 링크로 둔다. 영냥이의 방은 하단 메뉴·고민 고르기 탐색 줄에 있다. */}

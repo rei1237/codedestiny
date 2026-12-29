@@ -295,7 +295,8 @@ describe("성향 묶음 (TRAIT_PROFILE_V2, id karma)", () => {
     const doc = version => ({ userId: "u", locale: "ko", topic: "재능과 사명의 방향", userQuestion: "이직해도 될까요?", birthInfo: { gender: "female", birthDate: "1990-05-15", birthTime: "10:30", calendarType: "solar", birthPlace: { city: "서울", country: "KR", timezone: "Asia/Seoul" } },
       integratedResult: { lenses: { saju: lens({ pillars, dayMaster: "庚" }), ziwei: lens({ lifePalace: "파군" }), western: lens({ sun: "황소자리" }), vedic: lens({ moonSign: "사수자리" }), sukuyo: lens({ name: "두" }) } }, llmMeta: { chapterPlanVersion: version, traitFirst: "v1", answerVoice: "answer-voice-v5" } });
     const hash = version => createHash("sha256").update(utils.karmaChaptersForPlan(version).map(def => utils.buildSystemPrompt("initial", "answer-voice-v5", version) + utils.buildKarmaChapterPrompt({}, doc(version), def, {}, "")).join("\n")).digest("hex").slice(0, 16);
-    expect([hash(2), hash(1)]).toEqual(["8033f11348b068d3", "7ac86cd616f1c62e"]);
+    // 붉은 실 상담 원칙과 습관별 행동 지침을 적용한 뒤의 두 장 구성 기준선.
+    expect([hash(2), hash(1)]).toEqual(["56b60b11e79b6a25", "ad655275dfbf2c28"]);
   });
 });
 

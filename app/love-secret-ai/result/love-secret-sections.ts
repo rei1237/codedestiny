@@ -11,6 +11,14 @@
  *   3. 빈 그룹은 렌더하지 않는다(백엔드가 주제를 줄여도 빈 카드가 남지 않는다).
  */
 
+import { LOVE_ADVICE_TITLES } from "@/worker/lib/love-secret-advice.js";
+
+const ADVICE_GROUPS = new Map<string, "timing" | "action">();
+for (const { timing, action } of Object.values(LOVE_ADVICE_TITLES)) {
+  ADVICE_GROUPS.set(timing, "timing");
+  ADVICE_GROUPS.set(action, "action");
+}
+
 export type LoveCardVariant =
   | "nature"
   | "summary"
@@ -149,6 +157,8 @@ const FALLBACK_SPEC = LOVE_SECTION_GROUPS.find((spec) => spec.fallback) || LOVE_
 
 function resolveSpec(title: string): LoveSectionGroupSpec {
   const value = String(title || "");
+  // 실천 카드에 붙는 비책 목록을 주제별 조언과 함께 유지한다.
+  if (ADVICE_GROUPS.has(value)) return SPEC_BY_ID.get("practice")!;
   for (const id of MATCH_ORDER) {
     const spec = SPEC_BY_ID.get(id);
     if (spec && !spec.fallback && spec.match.test(value)) return spec;
@@ -178,6 +188,8 @@ const HANBI_TITLE = /궁합|상대의\s*기운|상대의\s*타고난|끌림이\s
 
 /** 그 섹션을 쓴 상담자. 제목만 보므로 화자 정보가 없는 예전 저장 결과에도 그대로 쓴다. */
 export function resolveLoveSpeaker(title: string): LoveSpeaker {
+  const group = ADVICE_GROUPS.get(title);
+  if (group) return group === "timing" ? "hanbi" : "yeoni";
   return HANBI_TITLE.test(String(title || "")) ? "hanbi" : "yeoni";
 }
 
@@ -253,6 +265,8 @@ const CHAPTER_GROUP_BY_TITLE = new Map(LOVE_SECRET_CHAPTER_GROUPS.flatMap((group
  */
 export function loveChapterKicker(title: string, planTitles: readonly string[] = []): string {
   const key = String(title || "").trim();
+  const adviceGroup = ADVICE_GROUPS.get(key);
+  if (adviceGroup) return LOVE_SECRET_CHAPTER_GROUPS.find((group) => group.key === adviceGroup)?.label || "";
   const group = isLoveCompatPlan(planTitles) ? COMPAT_GROUP_BY_TITLE.get(key) || CHAPTER_GROUP_BY_TITLE.get(key) : CHAPTER_GROUP_BY_TITLE.get(key) || COMPAT_GROUP_BY_TITLE.get(key);
   return group?.label || "";
 }
@@ -264,7 +278,7 @@ export function loveChapterKicker(title: string, planTitles: readonly string[] =
  */
 export function splitLoveSecretAnswerByTitles(text: string): LoveSectionInput[] {
   const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
-  const known = new Set([...LOVE_SECRET_SECTION_TITLES, ...LOVE_SECRET_SECTION_TITLES_DUAL, ...LOVE_SECRET_SECTION_TITLES_COMPAT]);
+  const known = new Set([...LOVE_SECRET_SECTION_TITLES, ...LOVE_SECRET_SECTION_TITLES_DUAL, ...LOVE_SECRET_SECTION_TITLES_COMPAT, ...ADVICE_GROUPS.keys()]);
   const parts: Array<{ title: string; lines: string[] }> = [];
   const preface: string[] = [];
   lines.forEach((line, index) => {

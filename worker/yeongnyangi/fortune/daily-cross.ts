@@ -38,7 +38,13 @@ export async function computeCrossDaily(env: Record<string, unknown>, raw: any, 
   try {
     const [year, month, day] = asOf.split('-').map(Number);
     const person = raw.personA;
-    const fortunes = await buildTodayFortunes(env, person ? hubInput(person) : null, {year, month, day}, {wantDetail:true});
+    // Keep the original civil date for the other systems. Only the natal saju
+    // clock needs the same longitude and time zone as calculateScreenSaju.
+    const place = person?.birthPlace;
+    const fortunes = await buildTodayFortunes(env, person ? hubInput(person) : null, {year, month, day}, {
+      wantDetail:true,
+      ...(place && {sajuBirthPlace:{longitude:place.longitude, timezone:place.timezone}}),
+    });
     let sajuLuck: Evidence[] = [];
     if (person && !systems.includes('saju')) {
       try {

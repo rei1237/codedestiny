@@ -51,6 +51,10 @@ function useEvidenceDisclosureCopy(): EvidenceDisclosureCopy {
 }
 
 const EVIDENCE_LABELS: Record<string, string> = {
+  "saju.pair.dayMasters": "각자의 기질을 보는 일간",
+  "saju.pair.elementFit": "두 일간의 오행 관계",
+  "saju.pair.branches": "같은 자리에서 만나는 기운",
+  "saju.pair.tenGods": "서로의 일간을 기준으로 본 십성",
   "saju.dayMaster": "일간",
   "saju.pillars": "사주 네 기둥",
   "saju.fiveElements": "오행 분포",

@@ -1,9 +1,11 @@
+import ServiceCover from "@/app/components/ServiceCover";
 import MasterEpisode from '@/app/components/webtoon/MasterEpisode';
 import styles from './fate-warning.module.css';
 
 export default function FateWarningEpisode({priceLabel}: {priceLabel: string}) {
   return (
     <MasterEpisode id="heukwol" anchor="heukwol-story" primary eager guideArt={false}
+      coverArt={<ServiceCover id="heukwol" alt="일식이 드리운 밤의 흑월" />}
       price={<span>단건 {priceLabel} · 27장 리포트 · PDF</span>}
       startHref="#heukwol-profile">
       <div className={styles.ending}>

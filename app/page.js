@@ -85,8 +85,8 @@ const CARDS = [
 ];
 // 첫 화면 두 장 카드(2026-12-14 「두 세계의 문」). 카드는 첫 화면에 한 번만 그린다. 가격 줄은 위 계산 그대로다.
 const DRAW_CARDS = [
-  { side: "ggulggul", href: service.appEntryPath, artBase: `${ART}/root-card-yeoni`, artRev: CARD_ART_REV, price: YEONI_STARTER_LABEL },
-  { side: "yeongnyangi", href: YEONGNYANGI.path, artBase: `${ART}/root-card-yn-joy`, artRev: "", price: YN_STARTER_LABEL },
+  { side: "ggulggul", href: service.appEntryPath, art: "/images/home/atelier-v2/yeoni-576.webp", price: YEONI_STARTER_LABEL },
+  { side: "yeongnyangi", href: YEONGNYANGI.path, art: "/images/home/atelier-v2/neo-576.webp", price: YN_STARTER_LABEL },
 ];
 const CARD_ART_SIZES = "(min-width: 800px) 306px, (min-width: 641px) 38vw, 42vw";
 const WEB_CARD_ART_SIZES = "(min-width: 780px) 272px, (min-width: 420px) 42vw, 40vw";
@@ -110,6 +110,10 @@ export default function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.brandMark} src={IS_APP_BUILD ? "/fuctionassets/%EC%97%B0%EC%9D%B4.webp" : "/images/home/illustrated/yeoni-joy-160.webp"} width={96} height={96} alt="" decoding="async" />
         <span className={styles.wordmark}>{service.name}</span>
+        {!IS_APP_BUILD && <nav className={styles.desktopLinks} aria-label="상담 안내">
+          <a href="#masters">마스터 소개</a><a href="#home-picks">추천 상담</a>
+          <a href="/ggulggul/">연이의 꽃정원</a><a href="#catalog">상담 둘러보기</a>
+        </nav>}
         <a href="/points/#moonlight-plans" className={styles.passes}>이용권</a>
         <HomeAccountEntry />
       </header>
@@ -134,7 +138,7 @@ export default function HomePage() {
           {CARDS.map((card, index) => {
             const CardSurface = IS_APP_BUILD ? "div" : "a";
             const linkProps = { href: card.href, className: styles.cardLink, "aria-describedby": `${card.key}CardTag`, ...discoveryTracking(card.key === "yeoni" ? "ggulggul" : "yeongnyangi", "primary") };
-            const art = IS_APP_BUILD ? `${ART}/app-library-${card.art}` : `${ART}/root-card-${card.art}`;
+            const art = `${ART}/app-library-${card.art}`;
             const revision = IS_APP_BUILD ? "" : CARD_ART_REV;
             return <li key={card.key} data-home-card={card.key} className={`${styles.card} ${styles[card.className]}${IS_APP_BUILD ? ` ${styles.nativeCard}` : ""}`} data-yn-night={card.night ? "" : undefined}>
 
@@ -142,7 +146,7 @@ export default function HomePage() {
               <picture className={styles.cardArt}>
                 {!IS_APP_BUILD && <source type="image/avif" srcSet={`${art}-360.avif${revision} 360w, ${art}-600.avif${revision} 600w`} sizes={WEB_CARD_ART_SIZES} />}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${art}-360.webp${revision}`} srcSet={`${art}-360.webp${revision} 360w, ${art}-600.webp${revision} 600w`} sizes={IS_APP_BUILD ? CARD_ART_SIZES : WEB_CARD_ART_SIZES} width={360} height={480} alt="" decoding="async" loading={IS_APP_BUILD ? undefined : "lazy"} fetchPriority={IS_APP_BUILD && index === 0 ? "high" : undefined} />
+                <img src={`${art}-360.webp${revision}`} srcSet={`${art}-360.webp${revision} 360w, ${art}-600.webp${revision} 600w`} sizes={IS_APP_BUILD ? CARD_ART_SIZES : WEB_CARD_ART_SIZES} width={360} height={450} alt="" decoding="async" loading={IS_APP_BUILD ? undefined : "lazy"} fetchPriority={IS_APP_BUILD && index === 0 ? "high" : undefined} />
               </picture>
               <div className={styles.cardCopy}>
               {!IS_APP_BUILD && <span id={`${card.key}CardBrand`} className={styles.cardBrand}>{card.webEyebrow}</span>}
