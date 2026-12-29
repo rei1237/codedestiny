@@ -11,7 +11,7 @@ import styles from './activation.module.css';
 
 export default function ActivationEntry() {
   const { userKey } = useUserAccess(), path = usePathname();
-  const excluded = /^\/(checkout|login|signup|onboarding|snu|admin|gift)(\/|$)/.test(path || '');
+  const excluded = /^\/(checkout|login|signup|onboarding|snu|admin|gift|fortune-chat\/question)(\/|$)/.test(path || '');
   const [data, setData] = useState<ActivationState | null>(null), [campus, setCampus] = useState<CampusState | null>(null), [closed, setClosed] = useState(false);
   useEffect(() => {
     setData(null); setCampus(null); setClosed(false);

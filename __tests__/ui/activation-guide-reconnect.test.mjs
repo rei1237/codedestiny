@@ -9,7 +9,7 @@ import { JSDOM } from 'jsdom';
 const adapters = {
   'next/image': 'export default function Image(props){return React.createElement("img",props)}',
   'next/link': 'export default function Link(props){return React.createElement("a",props)}',
-  'next/navigation': 'export const usePathname=()=>"/saju/";',
+  'next/navigation': 'export const usePathname=()=>window.testPath||"/saju/";',
   '@/app/_lib/user-session-cache': 'export const useUserAccess=()=>({userKey:window.testAccount.accountId});',
   '@/app/_lib/auth-client': 'export const authFetch=(...args)=>window.fetch(...args);',
 };
@@ -31,11 +31,11 @@ const scripts = { react: reactBundle.outputFiles[0].text, legacy: legacyBundle.o
 const now = Date.parse('2026-11-02T12:00:00+09:00');
 const midnight = Date.parse('2026-11-03T00:00:00+09:00');
 const newcomer = id => ({ ok: true, accountId: id, tutorial: { eligible: true, guideEligible: true, legacySignupReceived: false, receipt: null }, wallet: { balance: 0 } });
-async function page(renderer, account, stored = {}, time = now) {
+async function page(renderer, account, stored = {}, time = now, path = '/saju/') {
   const originalAccount = JSON.stringify(account);
   const dom = new JSDOM('<html lang="ko"><body><div id="root"></div></body></html>', { url: 'https://example.test/saju/', runScripts: 'outside-only', pretendToBeVisual: true });
   const win = dom.window, calls = [];
-  win.testAccount = account; win.Date.now = () => time; win.__cdDestinyProfileServerReady = true;
+  win.testAccount = account; win.testPath = path; win.Date.now = () => time; win.__cdDestinyProfileServerReady = true;
   for (const [key, value] of Object.entries(stored)) win.localStorage.setItem(key, value);
   win.fetch = async (url, init = {}) => {
     const method = init.method || 'GET'; calls.push({ url, method });
@@ -60,6 +60,15 @@ async function page(renderer, account, stored = {}, time = now) {
     },
   };
 }
+
+test('react: the gift card never covers the paid one-question screen', async () => {
+  const view = await page('react', newcomer('one-question-buyer'), {}, now, '/fortune-chat/question/');
+  try { assert.equal(view.guide(), null); assert.equal(view.calls.length, 0); }
+  finally { view.close(); }
+  const chat = await page('react', newcomer('chat-visitor'), {}, now, '/fortune-chat/');
+  try { assert.ok(chat.guide()); }
+  finally { chat.close(); }
+});
 
 for (const renderer of ['legacy', 'react']) {
   test(`${renderer}: previous grant with zero current balance never shows a reward invitation`, async () => {
