@@ -1,20 +1,19 @@
 @import './pillar-almanac.css';
-/* Moonlight Yehwa: canonical floral line art, ivory paper and champagne edges. */
+/* Moonlight Yehwa: 웹 둘러보기와 같은 한 벌 팔레트. surface=화면 바탕(크림), paper=카드 면(흰색). 마스터는 강조색만 바꾼다. */
 :root{
-  --toss-serif:'Noto Serif KR','AppleMyungjo','Batang',Georgia,serif;
-  --moon-paper:#fcf8f0;
-  --moon-line:#d7bf92;
-  --moon-line-soft:#eee1c9;
-  --moon-ink:#47364f;
-  --moon-muted:#776477;
-  --moon-gold:#947344;
-  --moon-surface:#fffdf9;
-  --moon-accent:#4b395c;
-  --moon-focus:#76539a;
+  --moon-paper:#fff;
+  --moon-line:#e3d8ce;
+  --moon-line-soft:#ece4da;
+  --moon-ink:#302733;
+  --moon-muted:#675961;
+  --moon-gold:#83502b;
+  --moon-surface:#fcfaf5;
+  --moon-accent:#302733;
+  --moon-focus:#843d50;
 }
 main{background:var(--moon-surface);color:var(--moon-ink);--line:#e8ddce;--brand:var(--moon-accent)}
-main.adviser-yeongnyangi{--moon-accent:#285a87;--moon-focus:#346ea1;--moon-paper:#eef5fb;--moon-surface:#fbfdff;--moon-ink:#263e55;--moon-muted:#536b80;--moon-line:#a9c4da;--moon-line-soft:#d9e6f1}
-main.adviser-yeoni,main.adviser-ggulggul{--moon-accent:#914663;--moon-focus:#a34b70;--moon-paper:#fff0f5;--moon-surface:#fffbfd;--moon-ink:#543341;--moon-muted:#805968;--moon-line:#d9aabd;--moon-line-soft:#f0d9e2}
+main.adviser-yeongnyangi{--moon-accent:#285a87;--moon-focus:#346ea1}
+main.adviser-yeoni,main.adviser-ggulggul{--moon-accent:#914663;--moon-focus:#a34b70}
 main.adviser-neo{--moon-accent:#34455d;--moon-focus:#4e6689}
 main::selection{background:#e4d3c5;color:#352b40}
 main input,main textarea{caret-color:var(--moon-accent)}
@@ -111,7 +110,7 @@ main>.moon-button+.moon-button,.paper>.moon-button+.moon-button{margin-top:12px}
 .moonlight-navigation-pair .moonlight-action{padding:18px 14px;gap:4px}
 .moonlight-example{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:12px;padding:12px 8px;border:0;background:transparent;color:#72566e;font-size:13px;font-weight:600}
 .moonlight-example svg{width:16px}
-.moonlight-action:focus-visible,.moonlight-example:focus-visible{outline:3px solid #7054b3;outline-offset:4px}
+.moonlight-action:focus-visible,.moonlight-example:focus-visible{outline:3px solid var(--moon-focus);outline-offset:4px}
 .moonlight-action:active{transform:translateY(1px)}
 @media(hover:hover){.moonlight-action:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 3px #fffdf9,inset 0 0 0 4px var(--moon-line-soft),0 10px 20px -15px #7c5e3c}.moonlight-action-primary:hover{box-shadow:inset 0 0 0 3px var(--moon-accent),inset 0 0 0 4px #b9a176,0 10px 20px -15px #413451}}
 @media(max-width:360px){.moonlight-navigation{padding-inline:12px}.moonlight-seal{width:32px;height:36px}.moonlight-action-primary strong{font-size:18px}.moonlight-navigation-pair{gap:8px}.moonlight-action small{font-size:12px}}
