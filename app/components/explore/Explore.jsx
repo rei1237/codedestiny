@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import '@/styles/fonts-yeongnyangi.css';
 import { useFortunePromoActive } from '@/app/hooks/useFortunePromo';
@@ -11,6 +11,7 @@ import {
   EMPTY, METHOD_GROUPS, PRICE_IDS, SHELVES, SHELF_SIZE, TOPIC_IDS, WORRY_IDS,
   exploreQuery, fill, filterCards, isFiltered, parseExploreState, pickScope, shelfCards,
 } from '@/lib/marketing/explore-view.mjs';
+import { noteRecent, readSaved, savedCards, toggleKept } from '@/lib/marketing/explore-saved.mjs';
 import ExploreCard, { CardArt } from './ExploreCard';
 import s from './Explore.module.css';
 
@@ -29,6 +30,7 @@ const NEAR = {
 };
 const NO_RESULT = { q:'', matches:null, suggestions:[] };
 const PICK_HASH = '#yeoni-card-pick';
+const NOTHING_SAVED = { kept:[], ids:[] };
 const FIRST_PICK = { concern:null, mode:null, ids:[], seen:[], round:1 };
 const wordOf = text => text.replace(/[ㄱ-ㅎㅏ-ㅣ]+$/, '').trim();
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,6 +41,7 @@ const Icon = {
   close:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>,
   tune:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></svg>,
   prev:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5" /></svg>,
+  star:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z" /></svg>,
   next:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5" /></svg>,
 };
 
@@ -118,11 +121,13 @@ function Shelf({ id, name, copy, onMore, children }) {
     <section className={s.shelf} aria-labelledby={'explore-shelf-' + id}>
       <header>
         <h2 id={'explore-shelf-' + id}>{name}</h2>
-        <div className={s.steps}>
-          <button type="button" aria-label={copy.shelf.prev} disabled={edge === 'start'} onClick={() => step(-1)}>{Icon.prev}</button>
-          <button type="button" aria-label={copy.shelf.next} disabled={edge === 'end'} onClick={() => step(1)}>{Icon.next}</button>
-        </div>
-        <a href={exploreQuery({ ...EMPTY, shelf:id })} aria-label={fill(copy.shelf.moreOf, { name })} onClick={event => { if (plainClick(event)) { event.preventDefault(); onMore(id); } }}>{copy.shelf.more}</a>
+        {children.length > 4 && (
+          <div className={s.steps}>
+            <button type="button" aria-label={copy.shelf.prev} disabled={edge === 'start'} onClick={() => step(-1)}>{Icon.prev}</button>
+            <button type="button" aria-label={copy.shelf.next} disabled={edge === 'end'} onClick={() => step(1)}>{Icon.next}</button>
+          </div>
+        )}
+        {onMore && <a href={exploreQuery({ ...EMPTY, shelf:id })} aria-label={fill(copy.shelf.moreOf, { name })} onClick={event => { if (plainClick(event)) { event.preventDefault(); onMore(id); } }}>{copy.shelf.more}</a>}
       </header>
       <div className={s.row} ref={row} data-row={id} onScroll={watch}>{children}</div>
     </section>
@@ -155,6 +160,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const [pick, setPick] = useState(null);
   const [tune, setTune] = useState(false);
   const [ready, setReady] = useState(false);
+  const [mine, setMine] = useState(NOTHING_SAVED);
   const live = useRef({ state:EMPTY, pick:null });
   const saved = useRef(null);
   const reveal = useRef(false);
@@ -172,7 +178,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const remember = useCallback(() => {
     const rows = {};
     results.current?.querySelectorAll('[data-row]').forEach(row => { if (row.scrollLeft) rows[row.dataset.row] = Math.round(row.scrollLeft); });
-    history.replaceState({ ...history.state, explore:{ y:Math.round(scrollY), rows, pick:live.current.pick } }, '');
+    history.replaceState({ ...history.state, explore:{ y:Math.round(scrollY), rows, pick:live.current.pick, mine:Boolean(results.current?.querySelector('[data-row=mine]')) } }, '');
   }, []);
 
   const go = useCallback((patch, { show = true } = {}) => {
@@ -196,16 +202,20 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
       setState(next);
       setText(next.q);
       setPick(memory?.pick ? { ...memory.pick, round:0 } : (location.hash === PICK_HASH ? FIRST_PICK : null));
+      setMine(readSaved());
       setReady(true);
     };
     const forget = () => { if (history.state?.explore) history.replaceState({ ...history.state, explore:null }, ''); };
     read();
     if (new URLSearchParams(location.search).get('focus') === 'search') input.current?.focus({ preventScroll:true });
+    const note = event => { const card = event.target.closest?.('[data-explore-service]'); if (card) noteRecent(card.dataset.exploreService); };
+    document.addEventListener('click', note);
     window.addEventListener('popstate', read);
     window.addEventListener('pagehide', remember);
     window.addEventListener('cd:auth-changed', forget);
     return () => {
       clearTimeout(typing.current);
+      document.removeEventListener('click', note);
       window.removeEventListener('popstate', read);
       window.removeEventListener('pagehide', remember);
       window.removeEventListener('cd:auth-changed', forget);
@@ -219,7 +229,11 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     saved.current = null;
     if (memory) {
       Object.entries(memory.rows || {}).forEach(([id, left]) => { const row = results.current?.querySelector(`[data-row="${id}"]`); if (row) row.scrollLeft = left; });
-      window.scrollTo({ top:memory.y, behavior:'instant' });
+      // 떠날 때 없던 내 선반이 새로 생겼으면 그만큼 내려야 보던 카드가 그 자리에 온다.
+      const own = !memory.mine && results.current?.querySelector('[data-row=mine]')?.closest('section');
+      const added = own ? own.nextElementSibling.getBoundingClientRect().top - own.getBoundingClientRect().top : 0;
+      const above = own && own.getBoundingClientRect().top + scrollY < memory.y + innerHeight / 2;
+      window.scrollTo({ top:memory.y + (above ? added : 0), behavior:'instant' });
       return;
     }
     if (!reveal.current) return;
@@ -276,6 +290,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const nothing = searching && !found.matches.length;
   const scope = (state.worry && copy.worry[state.worry]) || (state.shelf && copy.shelf[state.shelf]) || (state.topic && copy.topic[state.topic]) || (searching && state.q);
   const cardProps = { copy, promo, until };
+  const own = savedCards(cards, mine.ids);
   const byId = id => cards.find(card => card.id === id);
 
   const tiles = (
@@ -347,9 +362,22 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
 
       <div className={s.results} ref={results}>
         {!filtered && SHELVES.map((shelf, row) => (
-          <Shelf key={shelf.id} id={shelf.id} name={copy.shelf[shelf.id]} copy={copy} onMore={chooseShelf}>
-            {shelfCards(cards, shelf.id, promo).slice(0, SHELF_SIZE).map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.shelf} first={!row && index < 2} eager={!row && index < 3} />)}
-          </Shelf>
+          <Fragment key={shelf.id}>
+            <Shelf id={shelf.id} name={copy.shelf[shelf.id]} copy={copy} onMore={chooseShelf}>
+              {shelfCards(cards, shelf.id, promo).slice(0, SHELF_SIZE).map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.shelf} first={!row && index < 2} eager={!row && index < 3} />)}
+            </Shelf>
+            {/* 기록이 있는 사람에게만 보인다. 첫 화면을 밀지 않도록 첫 선반 다음에 둔다. */}
+            {!row && own.length > 0 && (
+              <Shelf id="mine" name={copy.shelf.mine} copy={copy}>
+                {own.map(card => (
+                  <div key={card.id} className={s.kept}>
+                    <ExploreCard card={card} {...cardProps} sizes={SIZES.shelf} />
+                    <button type="button" className={s.star} aria-pressed={mine.kept.includes(card.id)} aria-label={fill(copy.shelf.keep, { name:card.n })} onClick={() => setMine({ ...mine, kept:toggleKept(card.id) })}>{Icon.star}</button>
+                  </div>
+                ))}
+              </Shelf>
+            )}
+          </Fragment>
         ))}
         {filtered && list.length > 0 && (
           <div className={s.grid}>{list.map((card, index) => <ExploreCard key={card.id} card={card} {...cardProps} sizes={SIZES.grid} first={index < 2} />)}</div>

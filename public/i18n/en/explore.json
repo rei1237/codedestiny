@@ -70,6 +70,8 @@
       "read": "Read & listen",
       "more": "See all",
       "moreOf": "See all: {name}",
+      "mine": "Favorites & recent",
+      "keep": "Favorite: {name}",
       "prev": "Previous cards",
       "next": "Next cards"
     },

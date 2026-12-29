@@ -69,6 +69,12 @@
 .p b{font-size:14.5px}.p .won{color:var(--gold)}.p .free{color:var(--accent)}
 .p i{font-style:normal}
 
+.kept{display:grid;position:relative;grid-template-columns:minmax(0,1fr);grid-row:1/-1;grid-template-rows:subgrid;scroll-snap-align:start}
+.star{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:44px;height:44px}
+.star svg{width:32px;height:32px;padding:7px;border-radius:50%;background:#fffaf2;color:var(--gold);box-shadow:0 1px 5px #2b1f4040}
+.star[aria-pressed=true] svg{fill:currentColor}
+.star:focus-visible{outline-offset:-3px}
+
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:20px}
 .more{margin-top:12px;font-size:15px;color:var(--muted)}
 .chips{display:flex;gap:8px;margin-top:10px}
@@ -87,7 +93,7 @@
 .sub{margin-top:38px;font:400 19px/1.35 var(--serif)}
 
 /* 휴대폰 선반은 두 장씩 보이므로 화면 밖 카드의 두 줄 제목에 높이를 맞추지 않는다 */
-@media(max-width:899px){.row{grid-template-rows:auto}.row .card{grid-row:auto;grid-template-rows:none}}
+@media(max-width:899px){.row{grid-template-rows:auto}.row .card{grid-row:auto;grid-template-rows:none}.kept{grid-row:auto;grid-template-rows:none}}
 @media(min-width:768px){.page{--head:calc(67px + env(safe-area-inset-top,0px))}}
 @media(min-width:900px){
  .page{padding-bottom:20px;--foot:98px}
@@ -269,7 +275,7 @@
 
 @media(min-width:900px){
  .results>.shelf:first-child{margin-top:28px}
- .steps{display:flex;gap:8px;margin:0 20px 0 auto}
+ .steps{display:flex;gap:8px;margin:0 20px 0 auto}.steps:last-child{margin-right:0}
  .steps button{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:22px;background:#fff}
  .steps button:disabled{opacity:.35;cursor:default}
  .panel{max-height:calc(100dvh - var(--head) - 62px - var(--foot));inset:calc(100% + 8px) 0 auto auto;width:440px;padding:22px 24px;border:1px solid var(--line);border-radius:18px}
