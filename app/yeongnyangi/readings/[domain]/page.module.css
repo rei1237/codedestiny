@@ -1,4 +1,8 @@
-.page {max-width:680px;margin:0 auto;padding:24px 20px 48px;color:var(--yn-ivory);background:var(--yn-night);border-radius:20px}
+.page {max-width:1120px;margin:0 auto;padding:24px 24px 52px;color:var(--yn-ivory)}
+.page[lang]{max-width:680px}
+.film {max-width:660px;margin:0 auto;padding:0 16px}
+.film summary {cursor:pointer;color:var(--yn-gold);min-height:48px;padding-block:14px}
+@media(max-width:600px){.page:not([lang]){padding:0 0 42px}}
 .page h1 {font-family:var(--font-display),serif;color:var(--yn-gold);font-size:clamp(27px,6vw,40px);line-height:1.4;word-break:keep-all;text-wrap:balance;margin:0 0 16px}
 .page>p {line-height:1.7;margin:0 0 20px}
 .art {display:block;width:100%;height:auto;max-height:220px;object-fit:contain;border-radius:12px}

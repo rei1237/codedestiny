@@ -128,24 +128,27 @@ test('문구 묶음은 렌더마다 새로 만들지 않는다(새로 만들면 
   assert.match(words, /return wanted && other\?\.lang === wanted \? other : own;/);
 });
 
-test('판매가 열린 질문형 상담 넷은 고민·주제·검색·추천에 나오고, 닫히거나 앱이면 어디에도 없다', async () => {
-  const LIVE = { 'money-bowl':['money', 'work', '돈'], 'nine-charm':['self', 'love', '매력'], 'marriage-secret':['compat', 'love', '결혼'], 'reunion-reading':['reunion', 'love', '재회'] };
-  const NOT_FOR_SALE = ['saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle'];
+test('판매가 열린 질문형 상담은 고민·주제·검색·추천에 나오고, 닫히거나 앱이면 어디에도 없다', async () => {
+  const LIVE = { 'money-bowl':['money', 'work', '돈'], 'nine-charm':['self', 'love', '매력'], 'marriage-secret':['compat', 'love', '결혼'], 'reunion-reading':['reunion', 'love', '재회'],
+    'crush-reading':['heart', 'love', '썸'], 'slump-reading':[null, 'love', '권태기'], 'saju-tier':[null, 'self', '티어'], 'noble-and-foe':[null, 'self', '귀인'] };
+  const NOT_FOR_SALE = ['egypt-oracle'];
   const concepts = exploreConceptCards(json('public/i18n/ko/concept.json'));
   const server = (open, app = false) => ({ AbortController, setTimeout, clearTimeout, __cdAppContext:{ isApp:() => app }, fetch:async () => ({ ok:true, json:async () => ({ open }) }) });
   const shown = await readOpenConcepts(ids(concepts), server([...Object.keys(LIVE), ...NOT_FOR_SALE]));
   assert.deepEqual([...shown].sort(), Object.keys(LIVE).sort());
   const open = [...cards, ...concepts.filter(card => shown.includes(card.id))];
-  assert.equal(open.length, 109);
+  assert.equal(open.length, 113);
   const keys = open.map(card => card.fk).filter(Boolean);
   assert.equal(new Set(keys).size, keys.length, '상품 키');
   const index = searchIndex({ registry, copy:catalog, cards:open, now:Date.parse('2026-12-28T00:00:00+09:00') });
   const options = { promo:true, worries:WORRY_ITEMS };
   const deep = ['people', 'work', 'year', 'self'].flatMap(concern => pickCandidates(open, concern, 'deep', true).map(({ card }) => card.id));
   for (const [id, [worry, topic, query]] of Object.entries(LIVE)) {
-    const found = ids(filterCards(open, { ...EMPTY, worry }, options));
-    assert.equal(found[1], id, worry);
-    assert.ok(found.length >= 3 && found.length <= WORRY_SIZE, worry);
+    if (worry) {
+      const found = ids(filterCards(open, { ...EMPTY, worry }, options));
+      assert.equal(found[1], id, worry);
+      assert.ok(found.length >= 3 && found.length <= WORRY_SIZE, worry);
+    }
     assert.ok(ids(filterCards(open, { ...EMPTY, topic }, options)).includes(id), topic);
     assert.ok(findCards(index, query).matches.includes(id), query);
     assert.ok(deep.includes(id), id);

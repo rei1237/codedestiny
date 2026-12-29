@@ -1,0 +1,163 @@
+/* Reading page only. Keep the static and in-app purchase sheets on their own surfaces. */
+.featureIntroductionPage.featureEdition {
+  padding: 0 0 calc(112px + env(safe-area-inset-bottom));
+  --font-serif: "Yeongnyangi Myeongjo", "Nanum Myeongjo", "AppleMyungjo", Batang, serif;
+  font-family: var(--font-body, system-ui, sans-serif);
+  overflow-wrap: anywhere;
+}
+.featureEditionInner { max-width: 1240px; margin: auto; }
+.featureEditionMasthead {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: 12px; padding: 7px clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--fd-line);
+}
+.featureEdition .featureIntroductionTitle {
+  grid-column: 1; grid-row: 1; margin: 0; max-width: 53vw; word-break: keep-all;
+  color: var(--fd-ink); font-size: clamp(16px, 2vw, 21px); text-wrap: balance;
+}
+.featureEdition .featureIntroductionNav { grid-column: 2; margin: 0; justify-content: flex-end; gap: clamp(12px, 2vw, 26px); }
+.featureEdition .featureIntroductionNav a { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.featureEdition .featureVisualDetail {
+  max-width: none;
+  --ed-base: #121d35; --ed-ink: #fff8ec; --ed-body: #e5e6ed; --ed-gold: #f5d292;
+  --ed-button: linear-gradient(105deg,#efd099,#ffedc9 54%,#e7bd79); --ed-label: #352209;
+}
+.featureEdition [data-fortune-theme=emerald] { --ed-base: #172f2b; }
+.featureEdition [data-fortune-theme=indigo] { --ed-base: #1f203f; }
+.featureEdition [data-fortune-theme=burgundy] { --ed-base: #381c2b; }
+.featureEdition [data-fortune-theme=saffron] { --ed-base: #36251f; }
+.featureEdition[data-feature=life-book-ai] .featureVisualDetail { --ed-base: #301820; }
+.featureEdition[data-feature=new-year-ai] .featureVisualDetail { --ed-base: #121d35; }
+.featureEdition[data-feature=karma-destiny-ai] .featureVisualDetail { --ed-base: #311521; }
+.featureEdition [data-fortune-theme=rose], .featureEdition[data-feature=fortune-tea-house] .featureVisualDetail {
+  --ed-base: #f8e9dc; --ed-ink: #471e2d; --ed-body: #6f4451; --ed-gold: #852c45;
+  --ed-button: linear-gradient(105deg,#6b1d34,#903c4f); --ed-label: #fff9ef;
+}
+.featureEdition .featureVisualDetail .featureDetailHero {
+  display: grid; grid-template-columns: minmax(0,1fr); background: var(--ed-base);
+  border-radius: 0; border: none; margin: 0; isolation: isolate;
+}
+.featureEdition .featureVisualDetail .featureDetailHero:before { content: none; }
+.featureEdition .featureVisualDetail .featureDetailHero > :is(.featureDetailArt,.craftedHeroArt) {
+  width: 100%; height: auto; aspect-ratio: 1.62; object-fit: cover; object-position: 50% 38%;
+  margin: 0; border-radius: 0; mask-image: linear-gradient(to bottom,#000 62%,transparent 100%);
+}
+.featureEdition .featureVisualDetail .featureDetailHero .featureDetailBody {
+  margin-block-start: -28px; padding: 0 clamp(20px,5.4vw,42px) 28px; color: var(--ed-ink);
+}
+.featureEdition .featureDetailHero .featureDetailBody > h2 {
+  max-width: 19em; color: var(--ed-ink); margin-bottom: 13px;
+  font: 700 clamp(26px,7.55vw,38px)/1.36 var(--font-serif, Georgia, serif);
+  letter-spacing: -.045em; text-wrap: balance;
+}
+.featureEdition .featureDetailHero .featureDetailBody > p { color: var(--ed-body); line-height: 1.7; font-size: 15px; margin-block-end: 12px; }
+.featureEdition .featureDetailHero .featureDetailBody > .fortuneCategory {
+  font: 700 13px/1.5 var(--font-body, system-ui); color: var(--ed-gold);
+}
+.featureEdition .featureDetailHero .featureDetailBody > :is(.fortuneEdition,.craftedBadge) { font-size: 13px; margin-bottom: 8px; }
+.featureEdition .featureDetailHero .fortuneAction { margin-top: 16px; }
+.featureEdition .featureDetailHero .fortuneAction > p:first-child { color: var(--ed-ink); font-size: 17px; font-weight: 750; }
+.featureEdition .featureDetailHero .fortuneAction a {
+  isolation: isolate; color: var(--ed-label); background: var(--ed-button); border: 0; border-radius: 10px;
+  box-shadow: inset 0 0 0 4px transparent, inset 0 0 0 1px rgb(166 108 41 / .3);
+  min-height: 54px; font-size: 17px;
+}
+.featureEdition .featureDetailHero .fortuneAction a:after { border-color: currentColor; }
+.featureEdition .featureDetailHero .fortuneAction a:focus-visible { outline-color: var(--ed-gold); }
+.featureEdition .featureChapterNav {
+  display: flex; justify-content: center; flex-wrap: wrap; padding: 4px 8px; gap: 0 clamp(13px,4vw,44px);
+  background: var(--fd-raised); border-block-end: 1px solid var(--fd-line);
+}
+.featureEdition .featureChapterNav a {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--fd-text); font-size: 14px; font-weight: 650;
+}
+.featureEdition .featureScene {
+  display: grid; gap: 18px 42px; margin: auto; padding: clamp(42px,6vw,80px) 22px 24px;
+  max-width: 920px; align-items: center;
+}
+.featureEdition .featureScene h2 {
+  margin: 0; font-size: clamp(23px,3vw,31px); letter-spacing: -.047em;
+}
+.featureEdition .featureScene h2:before {
+  content: ''; display: block; margin-block-end: 15px; width: 14px; height: 14px; background: var(--fd-gold); clip-path: var(--fd-sparkle);
+}
+.featureEdition .featureScene p { margin: 0; text-wrap: pretty; line-height: 1.9; }
+.featureEdition .featureChapter {
+  scroll-margin-top: 76px; margin: auto; max-width: 880px;
+}
+.featureEdition .featureChapter + .featureChapter { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.featureEdition .featureReadMore {
+  border-block: 1px solid var(--fd-line); max-width: 720px; margin: 20px auto;
+}
+.featureEdition .featureReadMore > summary { padding: 18px 22px; cursor: pointer; color: var(--fd-ink); font-weight: 650; }
+.featureEdition .featureReadMore[open] > summary { background: var(--fd-tint); }
+.featureEdition .fortuneSamplePage { box-shadow: 0 12px 26px -24px rgb(82 45 16 / .4); }
+main.featureEdition .featureEditionInner :is(h1.featureIntroductionTitle,.featureDetailHero h2,.featureScene h2,.featureChapter h2) {
+  font-family: "Yeongnyangi Myeongjo", "Nanum Myeongjo", "AppleMyungjo", Batang, serif;
+}
+body:has(#cdMobileBottomNav:not([hidden])):not(.cd-mobile-nav-hidden) .featureEdition .fortuneSticky {
+  bottom: var(--cd-mobile-nav-h, 91px); padding-bottom: 12px;
+}
+body:has(:is(input,textarea,[contenteditable=true]):focus) .featureEdition .fortuneSticky { display:none; }
+@media (max-width: 600px) {
+  .featureEdition .featureChapterNav { gap: 0 14px; }
+  .featureEdition .featureChapterNav a { font-size: 13px; }
+  .featureEdition .featureIntroductionNav a:first-child { font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .featureEdition .featureIntroductionTitle { max-width: 46vw; }
+  .featureEdition .featureIntroductionNav { gap: 9px; }
+  .featureEdition .featureIntroductionNav a { font-size: 12px; }
+  .featureEdition .featureChapterNav { gap: 0 11px; }
+}
+@media (min-width: 800px) {
+  .featureEdition .featureVisualDetail:not([data-fortune-material]) .featureDetailHero {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); min-height: 470px;
+  }
+  .featureEdition .featureVisualDetail .featureDetailHero > :is(.featureDetailArt,.craftedHeroArt) {
+    position: absolute; inset: 0 0 0 auto; width: 61%; height: 100%;
+    mask-image: linear-gradient(90deg, transparent, #000 30%); object-position: 50% 36%;
+  }
+  .featureEdition .featureVisualDetail .featureDetailHero .featureDetailBody {
+    grid-column: 1; align-self: center; margin: 0;
+    padding: clamp(40px,5vw,68px) 12px clamp(40px,5vw,68px) clamp(32px,5vw,72px);
+  }
+  .featureEdition .featureDetailHero .featureDetailBody > h2 { font-size: clamp(30px,3.28vw,43px); line-height: 1.35; margin-bottom: 20px; }
+  .featureEdition .featureDetailHero .featureDetailBody > p { font-size: 16px; }
+  .featureEdition .featureDetailHero .fortuneAction { max-width: 400px; margin-top: 26px; }
+  .featureEdition .featureScene { grid-template-columns: 41fr 59fr; }
+}
+@media (forced-colors: active) {
+  .featureEdition .featureDetailHero .fortuneAction a { border: 1px solid ButtonText; }
+}
+
+/* Keep the knot between the two pins above the mobile fade. */
+.featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > h2 {
+  font-size: clamp(24px, 7.45vw, 38px);
+  white-space: pre-line;
+  word-break: keep-all;
+  text-wrap: wrap;
+}
+.featureEdition[data-feature="karma-destiny-ai"] .featureScene h2 { white-space: pre-line; word-break: keep-all; }
+.featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > p {
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+@media (min-width: 380px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > p { white-space: pre-line; }
+}
+@media (max-width: 799px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero > .craftedHeroArt {
+    aspect-ratio: 3 / 2;
+    object-position: center;
+    mask-image: linear-gradient(#000 86%, transparent 100%);
+  }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero .featureDetailBody { margin-block-start: -12px; }
+}
+@media (min-width: 800px) {
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero { min-height: clamp(470px, 40vw, 510px); }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureDetailHero .featureDetailBody > h2 { font-size: clamp(28px, 3.23vw, 42px); }
+  .featureEdition[data-feature="karma-destiny-ai"] .featureVisualDetail .featureDetailHero > .craftedHeroArt {
+    object-position: 50% 8%;
+    mask-image: linear-gradient(90deg, transparent, #000 22%);
+  }
+}

@@ -6,6 +6,7 @@ import { getYeoniQuestionProduct } from "@/worker/yeongnyangi/payments/catalog";
 import { ONE_QUESTION_PLANS, ONE_QUESTION_PLAN_IDS, type OneQuestionPlan } from "@/worker/yeongnyangi/fortune/ask/one-question";
 import type { ChatDomain } from "../consultation-api";
 import { TOPICS, checkQuestion, type TopicId } from "./question-order";
+import { questionLead, questionTitle } from "./intro-copy.mjs";
 import styles from "./question.module.css";
 
 const ART = "/images/fortune-chat/question/";
@@ -87,7 +88,8 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
     if (empty) field.current?.focus(); else if (!check.safety) onNext?.();
   };
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-yeoni-letter="">
+      <link rel="stylesheet" href="/styles/service-intro-fonts.css" />
       <TopBar />
       <main>
         <section className={styles.hero} aria-labelledby="yeoni-question-title">
@@ -99,8 +101,9 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
           </picture>
           <form className={styles.heroText} onSubmit={submit} noValidate>
             <p className={styles.eyebrow}>연이의 한 질문 상담</p>
-            <h1 id="yeoni-question-title" ref={title} tabIndex={-1}>마음에 걸린 질문 하나, 연이에게 들려주세요</h1>
+            <h1 id="yeoni-question-title" ref={title} tabIndex={-1} suppressHydrationWarning data-cd-copy="ui.2d54c47f775be0fe">{questionTitle}</h1>
             {closed ? <p className={styles.notice} role="status">새 질문은 잠시 쉬고 있어요. 이미 산 상담은 보관함에서 그대로 볼 수 있어요.</p> : <>
+              <p className={styles.letterLead} suppressHydrationWarning data-cd-copy="detail.yeoni-question.intro">{questionLead}</p>
               <div className={styles.field}>
                 <label htmlFor={QUESTION_FIELD}>지금 가장 궁금한 것</label>
                 <textarea id={QUESTION_FIELD} ref={field} rows={3} maxLength={1000} value={question} placeholder="겪고 있는 상황과 가장 알고 싶은 것을 편하게 적어 주세요."
@@ -109,8 +112,8 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
                 {tried && empty && <p id="yeoni-question-error" className={styles.error}>궁금한 것을 한 문장으로 적어 주세요.</p>}
               </div>
               {check.safety ? <p className={styles.notice} role="alert">{check.safety}</p>
-                : <button type="submit" ref={next} className={styles.primary} disabled={!onNext}>상담 방식과 가격 확인하기</button>}
-              <p className={styles.price}>한 번만 결제해요. <strong>{planPrice("saju", "core")}부터</strong></p>
+                : <button type="submit" ref={next} className={styles.primary} disabled={!onNext}><span suppressHydrationWarning data-cd-copy="ui.29743c469eb8de4a">상담 방식과 가격 확인하기</span></button>}
+              <p className={styles.price} data-price="">한 번만 결제해요. <strong>{planPrice("saju", "core")}부터</strong></p>
             </>}
           </form>
         </section>
@@ -131,7 +134,7 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
               </div>
               {theme && (
                 <div className={styles.examples}>
-                  <p id="yeoni-examples">이렇게 물어보는 분이 많아요</p>
+                  <p id="yeoni-examples" suppressHydrationWarning data-cd-copy="ui.bd7f466b932b15b7">마음에 가까운 질문을 고르면 문장이 채워져요.</p>
                   <ul aria-labelledby="yeoni-examples">{examples.map((example) => <li key={example}><button type="button" onClick={() => choose(example, theme)}>{example}</button></li>)}</ul>
                 </div>
               )}
@@ -147,15 +150,15 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
         )}
 
         <section className={styles.sample} aria-labelledby="yeoni-question-sample">
-          <p className={styles.eyebrow}>예시</p>
+          <p className={styles.eyebrow} suppressHydrationWarning data-cd-copy="ui.d21b41b6160be247">사주 상담 · 가상 예시</p>
           <h2 id="yeoni-question-sample">이런 답을 받아요</h2>
           <blockquote>이직 준비를 지금 시작해도 될까요?</blockquote>
-          <p className={styles.sampleAnswer}>네, 준비는 지금 시작하셔도 좋아요. 다만 옮기는 날짜는 서두르지 않는 편이 당신에게 더 잘 맞아요.</p>
+          <p className={styles.sampleAnswer} suppressHydrationWarning data-cd-copy="ui.62dee917da5b3dbb">준비는 지금부터 시작해 보세요. 옮길 날짜는 내 경험을 살릴 수 있는 자리가 어떤 곳인지 살핀 뒤 정해도 괜찮아요.</p>
           <dl>
-            <div><dt>이렇게 본 까닭</dt><dd>당신은 익숙한 자리에서 실력을 쌓은 다음 움직일 때 힘이 나는 사주예요. 올해는 그동안 쌓은 것을 밖으로 꺼내 보이는 기운이 들어와 있어요.</dd></div>
+            <div><dt>이렇게 본 까닭</dt><dd suppressHydrationWarning data-cd-copy="ui.c10ee91053e1410d">익숙한 일을 깊이 익히는 힘이 보여요. 올해는 그동안 쌓은 실력을 다른 사람에게 설명하고 보여 주는 쪽으로 관심이 옮겨 갈 수 있어요.</dd></div>
             <div><dt>오늘 할 일 하나</dt><dd>지금 회사에서 꼭 얻고 싶은 것 하나와, 다음 회사에서 포기할 수 없는 것 하나를 적어 보세요.</dd></div>
           </dl>
-          <p className={styles.quiet}>이해를 돕는 예시예요. 실제 답은 당신의 생년월일로 계산한 내용으로 써요.</p>
+          <p className={styles.quiet} suppressHydrationWarning data-cd-copy="ui.9e256b40ff65ef82">이해를 돕기 위한 예시예요. 실제 답은 선택한 상담 방식과 적어 주신 질문에 따라 달라져요.</p>
         </section>
 
         <section className={styles.volumes} aria-labelledby="yeoni-question-plans">

@@ -16,7 +16,7 @@ const screen = read('app/consultations/[slug]/_concept/ConceptProductScreen.tsx'
 const result = read('app/consultations/[slug]/_concept/ConceptResultView.tsx');
 const count = (text, needle) => text.split(needle).length - 1;
 
-const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'feng-shui'];
+const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui'];
 
 test('production build: only the approved products get a catalog item and a static path, none a sitemap path', () => {
   const items = conceptCatalogItems(false);
@@ -26,7 +26,7 @@ test('production build: only the approved products get a catalog item and a stat
   assert.deepEqual(conceptSitemapPaths(false), [], 'the purchase and result URL stays out of search');
   assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 10 : LIVE.length);
   assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'nine-charm'), true);
-  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'saju-tier'), CONCEPT_CONSULT_SCREENS);
+  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'egypt-oracle'), CONCEPT_CONSULT_SCREENS);
   assert.equal(listHomeCatalog().some((item) => item.concept), false, 'home grid never lists concept items');
 });
 

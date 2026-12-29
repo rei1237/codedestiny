@@ -29,13 +29,13 @@ export const metadata: Metadata = {
     siteName: siteSeo.brandName,
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: [{ url: "/feature-details/assets/karma-destiny-ai-og.webp", width: 1200, height: 630, alt: "네오와 서한비의 붉은 실 · 운명의 업 상담" }],
+    images: [{ url: "/feature-details/assets/karma-destiny-ai-v2-og.webp", width: 1200, height: 630, alt: "네오와 서한비의 붉은 실 · 운명의 업 상담" }],
   },
   twitter: {
     card: siteSeo.twitterCard,
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
-    images: ["/feature-details/assets/karma-destiny-ai-og.webp"],
+    images: ["/feature-details/assets/karma-destiny-ai-v2-og.webp"],
   },
 };
 

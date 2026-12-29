@@ -36,6 +36,8 @@ import { CURRENT_PASS_PLANS } from "@/lib/payment/pass-policy.js";
 import ConceptResultView, { ConceptResultHead } from "./ConceptResultView";
 import EgyptCardDraw from "./EgyptCardDraw";
 import { createConceptApi, toConceptPartner, toConceptProfile, type ConceptApi, type ConceptCard, type ConceptFact, type ConceptInput, type ConceptProfile, type ConceptProgress } from "./concept-api";
+import { useLocale } from "@/lib/i18n/useT";
+import { conceptPrompts } from "@/lib/marketing/story-prompts.mjs";
 import { useConceptText } from "./concept-text";
 import styles from "./concept.module.css";
 import { FengShuiStory } from "./FengShuiArt";
@@ -113,6 +115,9 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const prefix = product.nameKey.replace(/\.name$/, "");
   const draftKey = `cd_concept_draft:${productId}`;
   const t = useConceptText();
+  const copy = useLocale()==="ko" ? conceptPrompts[productId] : undefined;
+  const edit = (part:string) => copy ? { "data-cd-copy": "detail."+productId+"."+part, suppressHydrationWarning:true } : {};
+  const lead = copy ? <span {...edit("intro")}>{copy[2]}</span> : t(`${prefix}.lead`);
   // 상품이 따로 적어 둔 문구가 있으면 그것을, 없으면 공용 문구를 쓴다(사주를 쓰지 않는 상품의 입력·맛보기 안내).
   const ui = (key: string) => t(`${prefix}.${key}`) || t(`concept.ui.${key}`);
   const api = useMemo(() => injected || createConceptApi(productId), [injected, productId]);
@@ -363,7 +368,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const fits = [1, 2, 3].map((n) => t(`${prefix}.fit${n}`)).filter(Boolean);
   const sample = t(`${prefix}.sample.body`).split("\n\n").filter(Boolean);
   const timeAnswer = needsTime ? "faqTimeRequiredA" : asksPartner ? "faqTimePairA" : needsGender ? "faqTimeOptionalA" : "faqTimeNoneA";
-  const faqs = [["faqNoviceQ", "faqNoviceA"], ["faqTimeQ", timeAnswer], ["faqWhereQ", "faqWhereA"]];
+  const faqs = [["faqTimeQ", timeAnswer], ["faqWhereQ", "faqWhereA"]];
+  if (copy?.[6] !== "novice") faqs.unshift(["faqNoviceQ", "faqNoviceA"]);
   const settled = paymentStageForbidsRepay(stage);
   const action = busy ? t("concept.ui.ctaBusy")
     : settled ? paymentFailureStageCopy(stage as PaymentFailureStage).action
@@ -373,8 +379,9 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
           : passCovers ? t("concept.ui.ctaPassStart") : price.label ? t("concept.ui.ctaPay", { price: price.label }) : t("concept.ui.ctaPayUnknown");
 
   return (
-    <main className={isHome ? `${styles.page} ${home.detail}` : styles.page} data-concept-product={productId} data-cd-master={product.master}>
+    <main data-portrait={copy ? productId : undefined} className={isHome ? `${styles.page} ${home.detail}` : styles.page} data-concept-product={productId} data-cd-master={product.master}>
       {nav}
+      {copy && <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>}
       <header className={isHome ? home.cover : poster ? styles.hero : styles.head}>
         {isHome ? (
           <img src="/images/feng-shui/cover.webp" width={1080} height={720} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
@@ -386,7 +393,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         ) : null}
         <div className={styles.headText}>
           <p className={styles.name}>{t(product.nameKey)}</p>
-          <h1 className={styles.question}>{t(product.questionKey)}</h1>
+          <h1 className={styles.question} {...edit("title")}>{copy?.[1] ?? t(product.questionKey)}</h1>
           {/* 첫 화면에서 얼마에 무엇을 받는지 보인다. 결제 전 확인 칸의 금액은 그대로 둔다. */}
           <p className={styles.meta}>
             <PriceTag featureKey={featureKey} passCovers={passCovers} />{" "}
@@ -398,17 +405,17 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       {/* 표정 그림이 없는 마스터(네오)는 말풍선 대신 글만 싣는다. */}
       {isHome ? (
         <>
-          <p className={home.intro}><strong>{ui("masters")}</strong>{t(`${prefix}.lead`)}</p>
+          <p className={home.intro}><strong>{ui("masters")}</strong>{lead}</p>
           <FengShuiStory t={t} />
         </>
       ) : isExpertCharacterEnabled(product.master as never)
-        ? <MasterBubble master={product.master as never}>{t(`${prefix}.lead`)}</MasterBubble>
-        : <p className={styles.lead}>{t(`${prefix}.lead`)}</p>}
+        ? <MasterBubble master={product.master as never}>{lead}</MasterBubble>
+        : <p className={styles.lead}>{lead}</p>}
 
       {fits.length ? (
         <section className={styles.section} aria-labelledby="concept-fit">
           <h2 id="concept-fit" className={styles.sectionTitle}>{t("concept.ui.fitTitle")}</h2>
-          <ul className={styles.fits}>{fits.map((line) => <li key={line}>{line}</li>)}</ul>
+          <ul className={styles.fits}>{fits.map((line, i) => <li key={line} {...edit("fit"+(i+1))}>{line}</li>)}</ul>
         </section>
       ) : null}
 
@@ -425,7 +432,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
 
       <section className={styles.section} aria-labelledby="concept-learn">
         <h2 id="concept-learn" className={styles.sectionTitle}>{t("concept.ui.learnTitle")}</h2>
-        <ol className={isHome ? `${styles.learn} ${home.contents}` : styles.learn}>{titles.map((title: string) => <li key={title}>{title}</li>)}</ol>
+        <ol className={isHome ? `${styles.learn} ${home.contents}` : styles.learn}>{titles.map((title: string, i:number) => <li key={title} {...edit(product.chapters[i].titleKey.slice(prefix.length+1))}>{title}</li>)}</ol>
         <p className={styles.note}>{t(`${prefix}.diff`)}</p>
       </section>
 
@@ -494,6 +501,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <section className={styles.section} aria-labelledby="concept-faq">
         <h2 id="concept-faq" className={styles.sectionTitle}>{t("concept.ui.faqTitle")}</h2>
         <div className={styles.faq}>
+          {copy && <details><summary><span {...edit("question")}>{copy[4]}</span></summary><p className={styles.para} {...edit("answer")}>{copy[5]}</p></details>}
           {faqs.map(([q, a]) => <details key={q}><summary>{t(`concept.ui.${q}`)}</summary><p className={styles.para}>{isHome && q === "faqTimeQ" ? ui("timeNote") : ui(a)}</p></details>)}
         </div>
         <p className={styles.note}>{t("concept.ui.trust")}</p>
@@ -504,7 +512,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       <div className={styles.startBar}>
         {notice ? <p className={styles.alert} role="alert" data-payment-stage={stage || undefined}>{notice}</p>
           : unfinished ? <p className={styles.resume}>{t("concept.ui.resumeNote")} <button type="button" className={styles.link} onClick={() => { request.current = { input: "", id: "" }; setUnfinished(""); }}>{t("concept.ui.startNew")}</button></p> : null}
-        <Button tier="primary" size="lg" block loading={busy} href={settled ? "/records/" : undefined} data-concept-pay onClick={press}>{action}</Button>
+        <Button tier="primary" size="lg" block loading={busy} href={settled ? "/records/" : undefined} data-concept-pay onClick={press}>{copy && !busy && !settled && !unfinished && !profile ? <span {...edit("cta")}>{copy[3]}</span> : action}</Button>
       </div>
 
       <LoginSheet open={sheet} productTitle={t(product.nameKey)} nextPath={`/consultations/${productId}/`} onClose={() => setSheet(false)} />

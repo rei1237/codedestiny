@@ -2,6 +2,9 @@
    문구·경로·색인 여부는 lib/marketing/free-feature-details.mjs 한곳에서 읽는다.
    이 화면은 기능을 직접 열지 않는다. 시작 버튼은 셸의 사주 입력(cdOneStepFreeSajuEntry)으로 보내고,
    결과 화면의 어느 카드에서 열리는지를 그대로 알려 준다. */
+import StandaloneCover from "../StandaloneCover";
+import cover from "../standalone-cover.module.css";
+import { standaloneDetails } from "@/lib/cms/standalone-detail.mjs";
 import { Fragment } from "react";
 import Link from "next/link";
 import { targetsStaticShellHome } from "@/lib/navigation/shellHome";
@@ -81,6 +84,7 @@ function HeroVisual({ detail }: { detail: (typeof FREE_FEATURE_DETAILS)[number] 
 export default function FreeFeatureDetail({ slug }: { slug: string }) {
   const detail = getFreeFeatureDetail(slug);
   const copy = resolveFreeFeatureCopy(detail);
+  const entry = standaloneDetails[detail.path];
   const freeUntil = freeFeatureFreeUntilLabel();
   const others = FREE_FEATURE_DETAILS.filter((item) => item.slug !== detail.slug);
   const openNote = `사주 결과 화면의 '${detail.cardName}' 카드에서 열려요.`;
@@ -99,7 +103,7 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
       data-free-feature-detail={detail.id}
       className="relative isolate min-h-[100dvh] bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10"
     >
-      <div className="mx-auto w-full max-w-5xl">
+      <div className={`${cover.freePage} mx-auto w-full max-w-5xl`}>
         <nav aria-label="Breadcrumb" className="-my-2 flex flex-wrap items-center gap-x-2 text-[0.8rem] text-[var(--cd-text-muted)]">
           {breadcrumb.map((item, index) => (
             <Fragment key={item.path}>
@@ -119,7 +123,16 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
           ))}
         </nav>
 
-        <header className="mt-[clamp(1.75rem,5vw,3rem)] grid items-center gap-[clamp(2rem,5vw,3.5rem)] border-b border-[var(--cd-border)] pb-[clamp(2.5rem,6vw,4rem)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        {entry ? <>
+          <StandaloneCover page={detail.path} entry={entry} title={detail.h1} artwork={<HeroVisual detail={detail} />}
+            badge={detail.staysFree ? '무료' : <FortunePromoCopy after="사주 결과에서 이용 방법 확인">{freeUntil}</FortunePromoCopy>}>
+            <StartButton detail={detail} placement="free_feature_hero" />
+            <p>{openNote}</p>
+          </StandaloneCover>
+          <nav className={cover.sections} aria-label="카드 안내 바로가기">
+            <a href="#ffPreview">미리 보기</a><a href="#ffGets">내용</a><a href="#ffSteps">읽는 순서</a><a href="#ffFaq">자주 묻는 질문</a>
+          </nav>
+        </> : <header className="mt-[clamp(1.75rem,5vw,3rem)] grid items-center gap-[clamp(2rem,5vw,3.5rem)] border-b border-[var(--cd-border)] pb-[clamp(2.5rem,6vw,4rem)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
           <div>
             <p className="flex items-center gap-2.5 text-[0.85rem] font-semibold text-[var(--cd-text-muted)]">
               <MoonMark />
@@ -142,10 +155,11 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
             </div>
           </div>
           <HeroVisual detail={detail} />
-        </header>
+        </header>}
 
         <section aria-labelledby="ffPreview" className={SECTION_GAP}>
           <SectionHead id="ffPreview" title="미리 보기" />
+          {entry && <div className={cover.teaser}><p>{copy.headline}</p>{copy.subheadline && <p>{copy.subheadline}</p>}</div>}
           {copy.previewText ? <p className={`mt-5 ${BODY_TEXT}`}>{copy.previewText}</p> : null}
           {copy.answersQuestions.length ? (
             <>

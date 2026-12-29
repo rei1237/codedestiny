@@ -164,7 +164,8 @@ function buildRelatedServices(page, topicClusterLinks) {
 export default function SeoLandingTemplate({ page, hero = null, services = null, children = null }) {
   const fortuneLanding = hasFortuneLanding(page.path);
   const EditorialSection = fortuneLanding ? "details" : "section";
-  const ReadingGuide = fortuneLanding ? "details" : "div";
+  const guideSummary = page.guideSummary || (fortuneLanding ? "이용 방법과 제공 범위" : null);
+  const ReadingGuide = guideSummary ? "details" : "div";
   const landingHero = hero || (fortuneLanding ? <FortuneLandingHero path={page.path} /> : null);
   const intent = getIntentCopy(page?.path);
   const copy = page?.templateCopy || SEO_LANDING_TEMPLATE_COPY.ko;
@@ -309,10 +310,10 @@ export default function SeoLandingTemplate({ page, hero = null, services = null,
         {/* 히어로 바로 아래의 서비스 목록(선택). /saju/ 의 사주 서비스 모아보기가 쓴다. */}
         {services}
 
-        <ReadingGuide id={fortuneLanding ? "landing-guide" : undefined} className={fortuneLanding ? landingStyles.guide : undefined}>
-        {fortuneLanding && <summary>이용 방법과 제공 범위<span aria-hidden="true">+</span></summary>}
+        <ReadingGuide id={guideSummary ? "landing-guide" : undefined} className={guideSummary ? landingStyles.guide : undefined}>
+        {guideSummary && <summary>{guideSummary}<span aria-hidden="true">+</span></summary>}
         {hero && <section aria-labelledby="sajuIntroduction" className="mt-10 max-w-[68ch]">
-          <h2 id="sajuIntroduction" className="font-[family-name:var(--font-serif)] text-2xl font-bold">사주, 나를 이해하는 여덟 글자</h2>
+          <h2 id="sajuIntroduction" className="font-[family-name:var(--font-serif)] text-2xl font-bold">{page.guideHeading || "사주, 나를 이해하는 여덟 글자"}</h2>
           <p className="mt-4 break-keep text-[0.98rem] leading-[1.9] text-[var(--cd-text-muted)]">{page.intro || page.description}</p>
         </section>}
 

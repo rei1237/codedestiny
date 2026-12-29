@@ -6,12 +6,12 @@
   "panels": [
     {
       "id": "editorial-1",
-      "title": "반복되는 매듭을, 다른 선택으로 풀어 봅니다.",
-      "text": "비슷한 관계와 선택이 반복될 때, 사주를 통해 나의 패턴과 바꿔 볼 행동을 돌아보세요.",
+      "title": "왜 우리는 매일 다툴까?\n전생의 원수일까?",
+      "text": "다툼을 부르는 습관과 대화를 바꿀 한마디를 짚어 봐요.\n두 사람의 사주 궁합도 함께 볼 수 있어요.",
       "src": "/images/service-introductions/karma-destiny-ai.webp",
       "width": 1536,
       "height": 1024,
-      "alt": "네오·서한비의 네오와 서한비의 붉은 실 상담 장면",
+      "alt": "달빛 아래 서로를 바라보는 네오와 서한비의 옷깃 사이에 매듭진 붉은 실",
       "variants": [
         {
           "src": "/images/service-introductions/karma-destiny-ai-320.webp",

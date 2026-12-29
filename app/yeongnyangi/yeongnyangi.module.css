@@ -815,6 +815,8 @@
 .pickerRoom .consultationHeader { padding-block:22px; border-bottom-color:var(--yn-line); }
 .pickerSeal { display:grid; place-items:center; align-content:center; gap:1px; flex:0 0 62px; aspect-ratio:1; margin-inline-end:4px; border:1px solid var(--yn-line); border-radius:50%; color:var(--yn-gold); background:var(--yn-surface); }
 .pickerSeal svg:first-child { margin-inline-start:13px; }
+.pickerRoom .optionsHeading { margin:30px 0 8px; padding:24px 0 0; border-top:1px solid var(--yn-line); font-size:var(--yn-t-section); }
+.pickerRoom :is(.optionsHeading, .consultationForm,.selectionHeading,textarea) { scroll-margin-top:24px; }
 .pickerHeading { margin:26px 0 10px; color:var(--yn-ivory); font-family:var(--font-display); font-size:var(--cd-t-card,1.1rem); }
 .pickerRoom .spiritEntry { min-height:76px; background:var(--yn-surface); color:var(--yn-ivory); border-color:var(--yn-line); }
 .pickerRoom .spiritEntry:hover { background:var(--yn-raised); border-color:var(--yn-gold); }

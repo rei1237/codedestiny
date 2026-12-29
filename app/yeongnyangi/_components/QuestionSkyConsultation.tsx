@@ -15,6 +15,8 @@ import {symbolicCityName} from '../_lib/symbolic-locales';
 import {readingLocationCopy} from '../_lib/current-location-copy';
 import CraftedProductDisclosure from '@/app/components/CraftedProductDisclosure';
 import ReadingLanguageSelect from './ReadingLanguageSelect';
+import {ReadingCover,ReadingSample} from './ReadingIntro';
+import {skyIntros} from '../_lib/reading-intros.mjs';
 export default function QuestionSkyConsultation({mode,paymentSurface="web",loadTossOffer,example}:{example?:{question:string;questionSky:{relationship:string;situation:string;topic:keyof typeof skyTopics;cityId:string;localTime:string;boundary:boolean}};mode:SkyMode;paymentSurface?:"toss"|"web";loadTossOffer?:()=>Promise<string|undefined>}){
   const {locale,setLocale,siteLocale,fallback}=useReadingLanguage();
   const copy=questionSkyCopyFor(siteLocale).input,extra=spiritExtraCopy(siteLocale);
@@ -61,9 +63,16 @@ export default function QuestionSkyConsultation({mode,paymentSurface="web",loadT
     }catch(e){if(e instanceof FortuneApiError&&e.status===401)loginForCurrentPage();else setError(siteLocale==='ko'&&e instanceof Error?e.message:copy.initialError);}
     finally{lock.current=false;setBusy(false);}
   }
+  const pageId=free?'horary':'prashna';
+  const showIntro=siteLocale==='ko'&&paymentSurface==='web';
   return <section lang={siteLocale} className={`${styles.consultation} ${styles.spirit}`}>
+    {showIntro?<><ReadingCover id={pageId} label={free?copy.horaryTitle:copy.title} copy={skyIntros[pageId]}
+      illustration={<img src={SKY_IMAGE} width={640} height={640} alt={copy.imageAlt}/>} href="#sky-question"
+      price={free?<strong>{copy.freePrice}</strong>:<><strong>{readingPrice(product.priceKRW,siteLocale)}</strong><span>{copy.paidPrice}</span></>}/>
+      <ReadingSample id={pageId} copy={skyIntros[pageId]} title={free?'외부 AI에 전달할 질문문':'프라슈나 풀이'}/>
+    </>:<>
     <header className={styles.spiritIntro}><img src={SKY_IMAGE} width={640} height={640} alt={copy.imageAlt}/><div><h1>{mode==='prashna-v1'?copy.title:copy.horaryTitle}</h1><p>{copy.intro}</p></div></header>
-    <p>{copy.description}</p>
+    <p>{copy.description}</p></>}
     {siteLocale==='ko'?<details className={styles.readingSettings}><summary>별의 기운은 어떻게 풀이하나요?</summary><p>영냥 신점은 인도 질문 점성술인 프라슈나로 질문 순간의 행성과 별자리 배치를 계산해요. 이 근거와 손님이 적은 상황을 함께 읽고, 영냥이의 말투로 AI가 답과 행동 조언을 풀어드려요.</p><p>서양 질문 점성술인 호라리는 별도의 영냥 호라리에서 행성 사이의 각도와 달의 움직임을 살펴요. 계산 결과와 외부 AI 상담용 프롬프트를 제공하는 방식이에요. 두 체계를 한 결과로 섞지는 않아요.</p><p>{copy.notice}</p><a href={free?'/yeongnyangi/fortune/?mode=spirit':'/yeongnyangi/fortune/?mode=horary'}>{free?'영냥 신점으로 상담하기':'영냥 호라리 살펴보기'}</a></details>:<p>{copy.notice}</p>}
     {!free&&siteLocale==='ko'&&<CraftedProductDisclosure featureKey={product.cdFeatureKey} variant="prashna"/>}
     {example&&<aside><p>이 비공개 모의 앱에서는 서울에서 묻는 업무 질문 예시로 결과를 확인해요.</p><button type="button" onClick={()=>{const sky=example.questionSky;consultationAttemptId.current='';setLocale('ko');setLocation(null);setQuestion(example.question);setTopic(sky.topic);setCityId(sky.cityId);setLocalTime(sky.localTime);setRelationship(sky.relationship);setSituation(sky.situation);setBoundary(sky.boundary);setError('');setReading(null);}}>모의 예시 입력하기</button></aside>}

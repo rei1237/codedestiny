@@ -21,7 +21,7 @@ export default function PremiumCompatEntry({ detail = false, paymentLabel = `단
         <p className={styles.description}>
           두 사람의 사주를 보며 서로 끌리는 이유와 다툰 뒤 건넬 말을 함께 찾아봐요.
         </p>
-        <p className={styles.price}>풀이 {CHAPTER_TOTAL}장{paymentLabel ? ` · ${paymentLabel}` : ""}</p>
+        <p className={styles.price} data-price="">풀이 {CHAPTER_TOTAL}장{paymentLabel ? ` · ${paymentLabel}` : ""}</p>
         <a className={styles.start} href={detail ? "#compat-form" : "/saju/compatibility/premium/#compat-form"}>
           <DestinyIcon name="heart" size={18} variant="filled" />
           {detail ? "두 사람 정보 입력하기" : "고급 궁합 보기"}

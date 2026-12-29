@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useServerPrice } from "@/app/hooks/useServerPrice";
-import { renderFeatureDetailPanels, revealCraftedTranscript, type VisualDetail } from "@/js/feature-detail-panels.mjs";
+import { renderFeatureDetailPanels, revealCraftedTranscript, type VisualDetail, type FeatureEdition } from "@/js/feature-detail-panels.mjs";
 import { useFortunePromoActive } from "../hooks/useFortunePromo";
 import { isFreeFortuneFeatureKey, normalizeFreeFortuneFeatureKey } from "@/lib/payment/free-fortune-policy.mjs";
 import { fortuneReturnOffer } from "@/lib/marketing/fortune-return-offer.mjs";
 
-export default function FeatureIntroductionActions({ detail, panel }: { detail: Pick<VisualDetail, "slug" | "featureKey" | "featureKeyTo" | "priceFrom" | "accessType" | "href" | "ctaLabel">; panel?: VisualDetail }) {
+export default function FeatureIntroductionActions({ detail, panel, edition }: { edition?: FeatureEdition; detail: Pick<VisualDetail, "slug" | "featureKey" | "featureKeyTo" | "priceFrom" | "accessType" | "href" | "ctaLabel">; panel?: VisualDetail }) {
   const price = useServerPrice({ featureKey: detail.featureKey || undefined });
   const upper = useServerPrice({ featureKey: detail.priceFrom ? undefined : detail.featureKeyTo || undefined });
   const [sticky, setSticky] = useState(false);
@@ -52,7 +52,7 @@ export default function FeatureIntroductionActions({ detail, panel }: { detail: 
   return <>
     {panel && <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: renderFeatureDetailPanels(
       { ...panel, ctaLabel: cta },
-      { liveCopy: true, liveCta, introOnly: promo === null, headingLevel: 2, startPriceLabel: label }
+      { edition, liveCopy: true, liveCta, introOnly: promo === null, headingLevel: 2, startPriceLabel: label }
     ) }} />}
     <section ref={bottom} aria-label="기능 시작하기" className="featureIntroductionActions fortuneAction">
       <p role="status">{label}</p><a suppressHydrationWarning data-cd-copy={ctaCopy} href={detail.href}>{cta}</a>
