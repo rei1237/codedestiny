@@ -276,15 +276,15 @@
     },
     {
       "id": "ep-28a:44",
-      "source": "연이는 소파에 앉아 메모장을 열었다. 사흘 전에 적은 목록이 있었다. 빵. 루나. 모카. 윤달. 검은 호랑이.",
-      "sourceHash": "b19f9c791c2aa940ecf7afbbdba796a65542a50369b1eb8e5026514388557257",
-      "t": "Yeoni sat on the sofa and opened their notes. The list from three days ago. Bread. Luna. Moka. Yundal. Black tiger."
+      "source": "소파에 앉아 사흘 전 휴대폰에 적어 둔 목록을 열었다. 빵, 루나, 모카, 윤달, 검은 호랑이. 빵은 봉지에 코를 박고 맡던 냄새까지 생생했다.",
+      "sourceHash": "aa60bf23cdedfc7a4881de48cf0a9da32c1e8bbec2f2d5affa74bbcacd01b5e7",
+      "t": "On the sofa, Yeoni pulled up the list she’d typed on her phone three days ago. Bread, Luna, Moka, Yundal, black tiger. She could still smell the bread, as if she had her nose in the bag."
     },
     {
       "id": "ep-28a:45",
-      "source": "전부 아는 이름인데 얼굴이 잘 떠오르지 않았다. 모카 꼬리가 무슨 색이었지? 윤달 씨는 어느 손에 장갑을 꼈더라?",
-      "sourceHash": "de5de5476c4b0da2c6505681759a6beb4d2b37a4a5e35d73384f7b48319b7c2c",
-      "t": "But reading it did not clearly bring back their faces. What color was Moka's tail? Which hand wore Yundal's glove?"
+      "source": "그다음부터가 문제였다. 모카 꼬리가 무슨 색이었지? 윤달 씨는 어느 손에 장갑을 꼈더라?",
+      "sourceHash": "93920df84069a6f8d85b84b38448e64dbc609f52a63e2512e0bb16261dc4b1c8",
+      "t": "It was the rest of the list that gave her trouble. What color was Moka’s tail? Which hand did Yundal wear his glove on?"
     },
     {
       "id": "ep-28a:46",
@@ -306,9 +306,9 @@
     },
     {
       "id": "ep-28a:49",
-      "source": "연이는 목록 아래에 한 줄씩 덧붙였다. 모카, 수달, 랩 못함. 윤달, 장갑 한 짝, 궁합 사기. 검은 호랑이, 붉은 눈, 이름은 빚.",
-      "sourceHash": "f4add3e9684a86deca5725bcab0da4d2db50a630b7d38ea546096b458d1bd113",
-      "t": "Yeoni added lines beneath the list. Moka, otter, bad at rap. Yundal, a single glove, compatibility scams. Black tiger, red eyes, a name is a debt."
+      "source": "연이는 종이 메모장을 꺼냈다. 첫 장을 비워 두고 두 번째 장부터 써 내려갔다. 모카, 수달, 랩 못함. 윤달, 장갑 한 짝, 궁합 사기. 검은 호랑이, 붉은 눈, 이름은 빚.",
+      "sourceHash": "5221e9649ab79c74678a73b79ab4747ed42faf4ea635224b89750262ce5d84a6",
+      "t": "Yeoni got out a paper notebook. She left the first page blank and started on the second. Moka, otter, bad at rap. Yundal, one glove, compatibility scams. Black tiger, red eyes, a name is a debt."
     },
     {
       "id": "ep-28a:50",
@@ -336,9 +336,9 @@
     },
     {
       "id": "ep-28a:54",
-      "source": "연이는 마지막 단어에 밑줄을 그었다. 옆에 놓인 휴대폰이 짧게 울렸다. 메모를 찍어 둔 화면 위로 작은 우산 표시가 깜빡였다. 처음 보는 표시였다.",
-      "sourceHash": "cb14714a64fb8e230c9270bf150ef271cb4c1e90233acd5156b7363bbfc407ea",
-      "t": "Yeoni underlined the last word. The phone beside them gave a brief chime. Over a captured image of the notes, a tiny umbrella icon blinked. An unfamiliar symbol."
+      "source": "마지막 단어에 밑줄을 긋고 휴대폰으로 한 장 찍었다. 사진 속 밑줄 끝에 조그만 우산이 깜빡거렸다. 종이엔 분명 없었다.",
+      "sourceHash": "f9bea274c8dfbebd01f0fe0690fc434dc440138ed27a11f72dfb89dd228bdecf",
+      "t": "She underlined the last word and snapped a photo. In the picture, a tiny umbrella blinked at the end of the line. She checked the page. No umbrella."
     },
     {
       "id": "ep-28a:55",

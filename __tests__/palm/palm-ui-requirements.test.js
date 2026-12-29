@@ -296,6 +296,16 @@ describe("Palm UI requirements", () => {
     expect(source).toContain("cards: uniqueCards");
   });
 
+  test("손금 조언은 기존 결과 필드를 읽되 새 제목과 카드에 고정 기간을 넣지 않는다", () => {
+    const copy = fs.readFileSync(copyPath, "utf8");
+    const mapper = fs.readFileSync(path.join(process.cwd(), "lib", "palm", "palm-narrative-mapper.ts"), "utf8");
+    const headings = copy.match(/sevenDayPracticeHeading:\s*"[^"]+"/g);
+    expect(headings.length).toBeGreaterThanOrEqual(5);
+    expect(headings.join(" ")).not.toMatch(/7[- ]?day|7[일日天]|seven.day/i);
+    expect(mapper).not.toMatch(/7일 동안|[1-7]일차/);
+    expect(fs.readFileSync(mainPath, "utf8")).toContain("card.sevenDayPractice");
+  });
+
   test("Test T: 손금 화면에 전체화면 토글 버튼이 존재해야 한다", () => {
     // 🔴 2026-08-22 다국어화(_lib/copy.ts 도입)로 이 문구가 클라이언트 소스가 아니라 카피 모듈로 이동했다.
     const copySource = fs.readFileSync(copyPath, "utf8");

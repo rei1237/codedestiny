@@ -27,6 +27,11 @@ const METHOD_LABELS = Object.freeze({
   astrology: "점성술",
 });
 
+// 새 상담에서만 고정한다. 버전이 없는 기존 주문의 재시도와 후속 답변은 같은 지시문을 쓴다.
+export const NEO_PROMPT_VERSION = "neo-v4";
+const usesQuestionAdvice = ctx => (ctx?.neoPromptVersion ?? ctx?.llmMeta?.neoPromptVersion) === NEO_PROMPT_VERSION;
+const NEO_QUESTION_ADVICE = "질문에 대한 답과 판단을 바꿀 신호를 중심으로 쓴다. 상담을 임의의 일차별·주차별 일정표로 만들지 않는다. 사용자가 기간을 묻거나 운세 시기를 다루는 장에서는 요청한 기간과 계산 근거를 살린다.";
+
 const NEO_STRENGTH_CONVERSION_RULES = Object.freeze([
   "상담의 목표는 단점을 찾아 끝내는 것이 아니라, 사용자의 고민과 연결된 반복 패턴을 분석해 강점으로 활용할 조건과 실행 전략을 찾는 것이다.",
   "약점을 짚을 때는 '실제 계산 근거 → 약점이 드러나기 쉬운 상황과 행동 → 같은 성향이 유리하게 쓰이는 조건 → 바꿀 행동 → 확인할 변화'를 연결한다. 사람의 본질이나 결함으로 낙인찍지 않는다.",
@@ -250,6 +255,7 @@ export function buildNeoOperationRoomInitialPrompt(input, methodSummary) {
   };
   return [
     "너는 '네오의 팩폭 작전실'의 장군 네오다.",
+    NEO_QUESTION_ADVICE,
     ...NEO_STRENGTH_CONVERSION_RULES,
     "역할은 위로가 아니라 진단과 작전 재정비다.",
     "말투는 직설적이고 차갑지만, 사용자를 깎아내리거나 조롱하지 않는다.",
@@ -319,15 +325,15 @@ export function buildNeoOperationRoomInitialPrompt(input, methodSummary) {
       },
       actionOrders: ["바로 해야 할 작전 1", "바로 해야 할 작전 2", "바로 해야 할 작전 3"],
       sevenDayMission: [
-        { day: 1, mission: "1일차 작전" },
-        { day: 2, mission: "2일차 작전" },
-        { day: 3, mission: "3일차 작전" },
-        { day: 4, mission: "4일차 작전" },
-        { day: 5, mission: "5일차 작전" },
-        { day: 6, mission: "6일차 작전" },
-        { day: 7, mission: "7일차 작전" },
+        { day: 1, mission: "판단에 필요한 사실" },
+        { day: 2, mission: "확인되지 않은 추측" },
+        { day: 3, mission: "먼저 시도할 행동" },
+        { day: 4, mission: "반응을 살피는 기준" },
+        { day: 5, mission: "다르게 해 볼 행동" },
+        { day: 6, mission: "멈춰야 할 신호" },
+        { day: 7, mission: "다시 선택할 조건" },
       ],
-      thirtyDayStrategy: ["1주차 전략", "2주차 전략", "3주차 전략", "4주차 전략"],
+      thirtyDayStrategy: ["시도해 볼 선택", "보류할 선택", "이어 갈 신호", "방향을 바꿀 신호"],
       realityCheckQuestions: [
         {
           question: "현실 점검 질문",
@@ -348,14 +354,14 @@ export function buildNeoOperationRoomInitialPrompt(input, methodSummary) {
     "methodEvidence의 각 summary에는 [계산 확정값]에 실제로 존재하는 구체 값(간지, 일간, 십성, 궁 이름, 별 이름, 사화, 행성-사인-하우스, 나크샤트라, 다샤 이름과 기간 중 해당 술수의 것)을 최소 1개 그대로 인용한다.",
     "팩폭 본문은 정찰 보고에서 인용한 계산값과 연결해서 쓴다. 계산 근거 없이 성격 일반론만으로 팩폭하지 않는다.",
     "대운/세운/다샤/트랜짓 등 시기 데이터가 계산 요약에 있으면 frontlineSummary 또는 thirtyDayStrategy에서 그 시기를 구체적으로 언급한다.",
-    "전체 흐름은 진단 → 반복 선택 → 술수 근거 → 금지 행동 → 7일 작전 → 30일 전략 순서로 자연스럽게 이어지게 한다.",
+    "전체 흐름은 진단 → 반복 선택 → 술수 근거 → 금지 행동 → 상황별 대응 → 판단을 바꿀 신호 순서로 자연스럽게 이어지게 한다.",
     "선택 술수 작성 지침의 '짚을 것' 중 계산 확정값에서 확인 가능한 항목을 우선 반영한다.",
     "methodEvidence는 선택한 술수의 실제 계산 요약 근거만 1~4개로 만든다.",
     "realityCheckQuestions는 2~4개로 만든다.",
     "keyRules는 3~5개로 만든다.",
     "actionOrders는 정확히 3개로 만든다.",
-    "sevenDayMission은 day 1부터 7까지 반드시 7개로 만든다.",
-    "thirtyDayStrategy는 4개로 만든다.",
+    "sevenDayMission은 상황별 조언 7개이며 day는 1부터 7까지의 항목 번호다. 실제 질문에 맞는 상황과 대응을 한 쌍으로 쓴다.",
+    "thirtyDayStrategy는 시도와 보류의 조건, 유지와 전환의 신호를 담은 4개로 만든다.",
     "tsundereClosing은 반드시 현실 점검과 2차 수정 작전 명령서로 이어지게 쓴다.",
   ].join("\n");
 }
@@ -465,7 +471,7 @@ function summarizeInitialBriefingForRefine(initialBriefing) {
   };
 }
 
-export function buildPreviousAdviceLog(initialBriefing) {
+export function buildPreviousAdviceLog(initialBriefing, ctx) {
   const briefing = firstObject(initialBriefing);
   const items = [];
   const push = (prefix, value) => {
@@ -473,8 +479,8 @@ export function buildPreviousAdviceLog(initialBriefing) {
     if (text) items.push(`- [${prefix}] ${text}`);
   };
   safeArray(briefing.actionOrders).forEach((item) => push("바로 작전", item));
-  safeArray(briefing.sevenDayMission).forEach((item) => push("7일 미션", firstObject(item).mission));
-  safeArray(briefing.thirtyDayStrategy).forEach((item) => push("30일 전략", item));
+  safeArray(briefing.sevenDayMission).forEach((item) => push(usesQuestionAdvice(ctx) ? "상황별 대응" : "7일 미션", firstObject(item).mission));
+  safeArray(briefing.thirtyDayStrategy).forEach((item) => push(usesQuestionAdvice(ctx) ? "선택 기준" : "30일 전략", item));
   safeArray(firstObject(briefing.originalStrategy).keyRules).forEach((item) => push("본래 전략", item));
   push("금지 행동", firstObject(briefing.forbiddenAction).title);
   return items.slice(0, 20).join("\n");
@@ -486,13 +492,14 @@ export function buildNeoOperationRoomRefinedPrompt(consultation, realityCheck, p
   const writingGuide = METHOD_WRITING_GUIDES[selectedMethod] || {
     title: methodLabel,
     concept: "선택한 술수의 계산 요약과 사용자 현실 답변을 다시 맞춰 본다.",
-    focus: ["사용자 답변에서 실제로 흔들린 자리", "버려야 할 선택 방식", "7일 안에 바꿀 행동"],
+    focus: ["사용자 답변에서 실제로 흔들린 자리", "버려야 할 선택 방식", "지금 바꿀 수 있는 행동"],
     tone: ["이제 같은 흐름을 다른 방식으로 다룰 때다."],
   };
   const topicLabel = clean(consultation?.topic, 120) || "선택 주제";
   return [
     "너는 '네오의 팩폭 작전실'의 장군 네오다.",
     "지금은 1차 작전 브리핑 이후, 사용자의 현실 점검 답변을 반영해 2차 수정 작전 명령서를 작성한다.",
+    NEO_QUESTION_ADVICE,
     ...NEO_STRENGTH_CONVERSION_RULES,
     "사용자의 현실과 계산 근거를 묶은 1~2문장의 전술 공감 직후, 현재 방향에 대한 판단과 그 근거를 설명한다. 성향 해석을 확정 사실로 바꾸지 않는다.",
     "v2는 v1의 반복이 아니다. 사용자가 인정한 부분, 반박한 부분, 더 중요하다고 밝힌 현실 문제를 반드시 반영해 진단을 보정한다.",
@@ -557,7 +564,7 @@ export function buildNeoOperationRoomRefinedPrompt(consultation, realityCheck, p
       verdictBasis: "판정 근거(계산 요약의 구체 값 최소 1개 인용, 1~2문장)",
       actionAlternatives: [
         {
-          timing: "언제부터 언제까지(구체 시기)",
+          timing: "행동에 나설 조건 또는 질문한 시기",
           action: "무엇을 어떻게(구체 행동)",
           rationale: "왜 지금 이 행동이 흐름에 맞는지(계산 근거 연결)",
         },
@@ -573,7 +580,7 @@ export function buildNeoOperationRoomRefinedPrompt(consultation, realityCheck, p
         title: "오늘 금지 행동",
         reason: "금지 이유",
       },
-      thisWeekFirstStep: "이번 주 안에 실행 가능한 가장 작은 첫 걸음 하나",
+      thisWeekFirstStep: "지금 실천할 수 있는 가장 작은 첫 걸음 하나",
       badge: {
         name: "휘장 이름",
         description: "휘장 설명",
@@ -585,7 +592,7 @@ export function buildNeoOperationRoomRefinedPrompt(consultation, realityCheck, p
     "verdictBasis에는 [계산 확정값]의 구체 값(오행/십성/대운·세운/궁/별/사화/행성-사인-하우스/나크샤트라/다샤 중 해당 술수의 것)을 최소 1개 그대로 인용한다.",
     "actionAlternatives는 3~5개로 만들고, 각 항목에 timing/action/rationale 셋을 모두 채운다. [이미 제시한 조언]과 겹치지 않게 새로 만든다.",
     "peopleToMeet은 2~3개로 만들고, 각 항목에 role/complementaryEnergy/whereToFind 셋을 모두 채운다. '좋은 사람을 만나라' 같은 막연한 표현 금지.",
-    "thisWeekFirstStep은 이번 주 안에 실행 가능한 가장 작은 한 걸음 하나만 쓴다. 거창한 계획 금지.",
+    "thisWeekFirstStep은 지금 실천할 수 있는 가장 작은 한 걸음 하나만 쓴다. 거창한 계획 금지.",
     "badge.name은 오늘의 사자 휘장 이름처럼 짧고 상징적으로 쓴다.",
     "결과는 네오가 사용자에게 직접 말하는 상담 문장으로 쓴다.",
     "모든 문장의 어조는 [팩폭 강도 지침]의 rules를 따른다.",
@@ -758,6 +765,7 @@ function neoSectionCommonLines(section, ctx) {
     `너는 지금 '${methodLabel}' 전문가로서, 아래 [이번 챕터]만 집중해 깊이 있게 작성한다.`,
     coverage,
     ...(starRule ? [starRule] : []),
+    ...(usesQuestionAdvice(ctx) ? [NEO_QUESTION_ADVICE] : []),
     ...NEO_COMMON_RULES,
     CONSULTATION_COUNSEL_GUIDE,
     "",
@@ -772,7 +780,7 @@ function neoSectionCommonLines(section, ctx) {
     ...compatGuideLines(ctx),
     "",
     ...neoBasisLines(section, ctx),
-    ...otherChapterScopeLines(section),
+    ...otherChapterScopeLines(section, ctx),
     ...ziweiPersonalityContextLinesFor(method, ctx.methodSummary),
     ...neoTraitLines(section, ctx),
     ...answerVoiceLines(ctx.answerVoice, ctx.selectedMethod),
@@ -905,10 +913,11 @@ function neoBasisLines(section, ctx) {
 
 // 다른 챕터가 맡는 범위를 레지스트리에서 파생해 알려준다(손으로 쓴 목록이 아니다).
 // 🔴 section.id 를 쓰지 말 것 — camelCase 가 프롬프트에 들어가면 모델이 그대로 에코한다. title 만 쓴다.
-function otherChapterScopeLines(section) {
+function otherChapterScopeLines(section, ctx) {
   const registry = [NEO_INITIAL_SECTIONS, ...Object.values(NEO_COMPAT_SECTIONS_BY_METHOD), NEO_REFINED_SECTIONS]
     .find((entries) => entries.some((entry) => entry.id === section.id)) || NEO_REFINED_SECTIONS;
-  const others = registry.filter((entry) => entry.id !== section.id).map((entry) => entry.title);
+  const others = registry.filter((entry) => entry.id !== section.id)
+    .map((entry) => (usesQuestionAdvice(ctx) ? entry : legacyNeoSection(entry)).title);
   if (!others.length) return [];
   return [
     "",
@@ -987,7 +996,43 @@ export function neoRegisterDrift(text) {
 }
 
 // 챕터 공통 마무리(분량·JSON 지시).
-function neoSectionClosingLines(section) {
+function legacyNeoSection(section) {
+  // 이전판에서 표현이 다른 필드만 복원한다. 장 ID·개수·분량과 결과 구조는 공용이다.
+  switch (section.id) {
+    case "innateStrength": return { ...section, rules: ["자미두수라면 강한 궁(◎·O에 앉은 주성)과 약한 궁(X 함)을 구체적으로 대비해 밀 자리/지킬 자리를 나눈다.", ...section.rules.slice(1)] };
+    case "todayOrders": return { ...section, rules: ["actionOrders는 정확히 3개, 각각 오늘~이번 주에 실행 가능한 구체 행동으로 쓴다."], };
+    case "sevenDayMission": return { ...section,
+      title: "7일 전투 계획",
+      scope: "1일차부터 7일차까지 하루 단위 작전을 설계한다.",
+      schema: { sevenDayMission: [{ day: 1, mission: "1일차 작전" }] },
+      rules: ["sevenDayMission은 day 1부터 7까지 반드시 7개, 각 mission은 그날 실행할 구체 행동으로 쓴다. 1~2일차는 방아쇠와 반응 관찰, 3~5일차는 강점 전환 행동의 작은 실험, 6~7일차는 변화 확인과 조정으로 잇는다. 시간·횟수 같은 실행 기준과 관찰할 변화를 담는다."],
+    };
+    case "actionAlternatives": return { ...section, schema: {
+      actionAlternatives: [{ ...section.schema.actionAlternatives[0], timing: "언제부터 언제까지(구체 시기)" }],
+    } };
+    case "thirtyDayWeek12": return { ...section,
+      title: "30일 장기 작전 Ⅰ — 1·2주차",
+      scope: "30일 전략의 1주차·2주차를, 주차별 목표·근거·구체 행동으로 두텁게 설계한다.",
+      schema: { thirtyDayWeek12: ["1주차: 목표·근거·구체 행동", "2주차: 목표·근거·구체 행동"] },
+      rules: ["thirtyDayWeek12는 정확히 2개(1주차, 2주차). 각 항목에 그 주의 목표·계산 근거·구체 행동을 담는다."],
+    };
+    case "thirtyDayWeek34": return { ...section,
+      title: "30일 장기 작전 Ⅱ — 3·4주차",
+      scope: "30일 전략의 3주차·4주차를, 주차별 목표·근거·구체 행동으로 두텁게 설계한다.",
+      schema: { thirtyDayWeek34: ["3주차: 목표·근거·구체 행동", "4주차: 목표·근거·구체 행동"] },
+      rules: ["thirtyDayWeek34는 정확히 2개(3주차, 4주차). 1·2주차와 이어지되 반복하지 않는다."],
+    };
+    case "thisWeekFirstStep": return { ...section,
+      title: "이번 주 첫 진격",
+      scope: "이번 주 안에 실행 가능한 가장 작은 첫 걸음 하나와 오늘 금지 행동을 준다.",
+      schema: { thisWeekFirstStep: "이번 주 안에 실행 가능한 가장 작은 첫 걸음 하나", forbiddenAction: { title: "오늘 금지 행동", reason: "금지 이유" } },
+    };
+    default: return section;
+  }
+}
+
+function neoSectionClosingLines(definition, ctx) {
+  const section = usesQuestionAdvice(ctx) ? definition : legacyNeoSection(definition);
   return [
     "",
     "[이번 챕터]",
@@ -1045,7 +1090,7 @@ export const NEO_INITIAL_SECTIONS = Object.freeze([
     schema: { innateStrength: { title: "타고난 강점과 약점", description: "강한 기운/약한 기운 심층 해석", strongPoints: ["강점1", "강점2"], weakPoints: ["약점1", "약점2"] } },
     counts: { "innateStrength.strongPoints": 2, "innateStrength.weakPoints": 2 },
     rules: [
-      "자미두수라면 강한 궁(◎·O에 앉은 주성)과 약한 궁(X 함)을 구체적으로 대비해 밀 자리/지킬 자리를 나눈다.",
+      "자미두수라면 실제 궁과 지지, 주성마다 적힌 강약(묘·왕·득·리·평·불·함)을 짚는다. 주성이 둘이면 각각의 작용을 나눠 설명한다. 묘·왕은 성질이 선명한 조건, 불·함은 보완이 필요한 조건을 동궁의 별과 사화에 비추어 살핀다. 공궁이나 미등급 별의 강약은 추정하지 않는다.",
       "사주라면 오행 과다·결핍과 십성 강약으로, 베다·점성술이라면 디그니티/애스펙트로 강약을 판단한다.",
       "strongPoints·weakPoints는 각 2~4개.",
       "각 weakPoints에는 약점이 드러나는 상황과 조절할 행동을 함께 쓴다. description에서 같은 성향이 강점으로 작동할 조건을 연결하고 strongPoints와 모순되지 않게 설명한다.",
@@ -1155,17 +1200,17 @@ export const NEO_INITIAL_SECTIONS = Object.freeze([
     scope: "오늘 당장 금지할 행동 하나와, 바로 실행할 작전 3개를 준다.",
     schema: { forbiddenAction: { title: "오늘 금지 행동", reason: "왜 금지해야 하는지" }, actionOrders: ["바로 해야 할 작전 1", "바로 해야 할 작전 2", "바로 해야 할 작전 3"] },
     counts: { actionOrders: 3 },
-    rules: ["actionOrders는 정확히 3개, 각각 오늘~이번 주에 실행 가능한 구체 행동으로 쓴다."],
+    rules: ["actionOrders는 정확히 3개, 각각 질문자의 상황에 맞춰 바로 시도할 수 있는 구체 행동으로 쓴다."],
   },
   {
     id: "sevenDayMission",
     basisGroups: ["core", "strength", "timing"],
-    title: "7일 전투 계획",
+    title: "상황에 따라 달라지는 선택",
     minChars: 2150,
-    scope: "1일차부터 7일차까지 하루 단위 작전을 설계한다.",
-    schema: { sevenDayMission: [{ day: 1, mission: "1일차 작전" }] },
+    scope: "질문자에게 생길 수 있는 서로 다른 상황마다 무엇을 선택하고 언제 멈출지 제시한다.",
+    schema: { sevenDayMission: [{ day: 1, mission: "판단에 필요한 사실" }] },
     counts: { sevenDayMission: 7 },
-    rules: ["sevenDayMission은 day 1부터 7까지 반드시 7개, 각 mission은 그날 실행할 구체 행동으로 쓴다. 1~2일차는 방아쇠와 반응 관찰, 3~5일차는 강점 전환 행동의 작은 실험, 6~7일차는 변화 확인과 조정으로 잇는다. 시간·횟수 같은 실행 기준과 관찰할 변화를 담는다."],
+    rules: ["sevenDayMission은 정확히 7개이며 day는 1부터 7까지의 항목 번호다. 각 mission에 질문 속 상황, 확인할 신호, 그때 해 볼 행동과 이유를 담는다. 앞 장의 즉시 작전과 겹치지 않게 시도·보류·조정의 기준을 구별한다."],
   },
   {
     id: "meta",
@@ -1436,7 +1481,7 @@ export const NEO_REFINED_SECTIONS = Object.freeze([
     title: "전선 조정 — 대안 행동",
     minChars: 1800,
     scope: "시기·행동·근거가 붙은 구체 대안 행동 3~5개를 준다.",
-    schema: { actionAlternatives: [{ timing: "언제부터 언제까지(구체 시기)", action: "무엇을 어떻게(구체 행동)", rationale: "왜 지금 이 행동이 흐름에 맞는지(계산 근거 연결)" }] },
+    schema: { actionAlternatives: [{ timing: "행동에 나설 조건 또는 질문한 시기", action: "무엇을 어떻게(구체 행동)", rationale: "왜 지금 이 행동이 흐름에 맞는지(계산 근거 연결)" }] },
     counts: { actionAlternatives: 3 },
     rules: [
       "actionAlternatives는 3~5개, 각 항목에 timing/action/rationale 셋을 모두 채운다.",
@@ -1456,30 +1501,30 @@ export const NEO_REFINED_SECTIONS = Object.freeze([
   {
     id: "thirtyDayWeek12",
     basisGroups: ["timing", "strength"],
-    title: "30일 장기 작전 Ⅰ — 1·2주차",
+    title: "선택의 갈림길 — 시도할 때와 보류할 때",
     minChars: 1550,
-    scope: "30일 전략의 1주차·2주차를, 주차별 목표·근거·구체 행동으로 두텁게 설계한다.",
-    schema: { thirtyDayWeek12: ["1주차: 목표·근거·구체 행동", "2주차: 목표·근거·구체 행동"] },
+    scope: "현실 점검에서 확인한 제약을 반영해, 지금 실행할 때와 잠시 보류할 때를 비교한다.",
+    schema: { thirtyDayWeek12: ["시도할 조건과 첫 행동", "보류할 조건과 그동안 확인할 것"] },
     counts: { thirtyDayWeek12: 2 },
-    rules: ["thirtyDayWeek12는 정확히 2개(1주차, 2주차). 각 항목에 그 주의 목표·계산 근거·구체 행동을 담는다."],
+    rules: ["thirtyDayWeek12는 정확히 2개다. 시도와 보류 각각의 조건·계산 근거·구체 행동과 감수할 부담을 설명한다."],
   },
   {
     id: "thirtyDayWeek34",
     basisGroups: ["timing", "strength"],
-    title: "30일 장기 작전 Ⅱ — 3·4주차",
+    title: "결정을 다시 살펴볼 신호",
     minChars: 1550,
-    scope: "30일 전략의 3주차·4주차를, 주차별 목표·근거·구체 행동으로 두텁게 설계한다.",
-    schema: { thirtyDayWeek34: ["3주차: 목표·근거·구체 행동", "4주차: 목표·근거·구체 행동"] },
+    scope: "선택한 뒤 관찰할 변화를 짚고, 계속할 때와 방향을 바꿀 때의 대응을 나눠 제시한다.",
+    schema: { thirtyDayWeek34: ["계속할 신호와 근거", "방향을 바꿀 신호와 대안"] },
     counts: { thirtyDayWeek34: 2 },
-    rules: ["thirtyDayWeek34는 정확히 2개(3주차, 4주차). 1·2주차와 이어지되 반복하지 않는다."],
+    rules: ["thirtyDayWeek34는 정확히 2개다. 유지와 전환 각각의 신호·계산 근거·구체 행동을 설명하고, 앞서 제시한 선택 기준을 반복하지 않는다."],
   },
   {
     id: "thisWeekFirstStep",
     basisGroups: ["core", "timing"],
-    title: "이번 주 첫 진격",
+    title: "지금 할 수 있는 한 가지",
     minChars: 1050,
-    scope: "이번 주 안에 실행 가능한 가장 작은 첫 걸음 하나와 오늘 금지 행동을 준다.",
-    schema: { thisWeekFirstStep: "이번 주 안에 실행 가능한 가장 작은 첫 걸음 하나", forbiddenAction: { title: "오늘 금지 행동", reason: "금지 이유" } },
+    scope: "지금 실천할 수 있는 가장 작은 첫 걸음 하나와 오늘 금지 행동을 준다.",
+    schema: { thisWeekFirstStep: "지금 실천할 수 있는 가장 작은 첫 걸음 하나", forbiddenAction: { title: "오늘 금지 행동", reason: "금지 이유" } },
     rules: ["thisWeekFirstStep은 가장 작은 한 걸음 하나만. 거창한 계획 금지."],
   },
   {
@@ -1530,7 +1575,7 @@ function neoInitialSectionPrompt(section, ctx) {
     "",
     "[상담 맥락]",
     ...contextLines(ctx, { questionLabel: "질문" }),
-    ...neoSectionClosingLines(section),
+    ...neoSectionClosingLines(section, ctx),
   ].join("\n");
 }
 
@@ -1551,7 +1596,7 @@ function neoRefinedSectionPrompt(section, ctx) {
     `- 고른 항목: ${safeArray(ctx.realityCheck?.selectedChecks).map((entry) => clean(entry, 220)).filter(Boolean).join(" / ") || "(없음)"}`,
     `- 직접 쓴 답: ${clean(ctx.realityCheck?.freeform, 1800) || "(없음)"}`,
     "위 답변을 이번 챕터의 내용에 반드시 반영한다. 답변이 이번 챕터와 직접 닿지 않더라도, 답변이 드러낸 상황·제약·감정을 전제로 삼아 쓴다.",
-    "사용자가 기존 약점 해석과 다르다고 답하면 저항이나 자기합리화로 몰지 말고 그 해석을 수정한다. 실행한 행동과 관찰한 변화가 있으면 강점 전환 조건과 30일 계획을 보정하고, 실행하지 않았다면 제약에 맞게 행동의 크기를 줄인다.",
+    `사용자가 기존 약점 해석과 다르다고 답하면 저항이나 자기합리화로 몰지 말고 그 해석을 수정한다. 실행한 행동과 관찰한 변화가 있으면 강점 전환 조건과 ${usesQuestionAdvice(ctx) ? "선택 기준" : "30일 계획"}을 보정하고, 실행하지 않았다면 제약에 맞게 행동의 크기를 줄인다.`,
     "",
     "[1차 작전 브리핑 요약 (고쳐 쓸 대상)]",
     ...refineDigestLines(ctx.initialBriefing),
@@ -1561,7 +1606,7 @@ function neoRefinedSectionPrompt(section, ctx) {
     "[이미 제시한 조언 (반복 금지)]",
     clean(ctx.previousAdviceLog) || "(없음)",
     "이 목록에 있는 조언·행동·표현은 그대로 다시 쓰지 않는다. 주제가 겹치면 반드시 다른 각도로 새로 만든다.",
-    ...neoSectionClosingLines(section),
+    ...neoSectionClosingLines(section, ctx),
   ].join("\n");
 }
 

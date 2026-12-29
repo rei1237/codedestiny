@@ -264,7 +264,7 @@ const getNeoTransparentTalkFrameAsset = (sheetIndex: number, frameIndex: number)
 const entryBriefingItems = [
   { label: "상담 방식", value: "사주 · 자미두수 · 베다 · 점성술" },
   { label: "입력 흐름", value: "출생 좌표, 현재 전선, 핵심 질문" },
-  { label: "결과 구성", value: "진단, 반복 패턴, 7일 행동 기준" },
+  { label: "결과 구성", value: "진단, 반복 패턴, 상황별 선택 기준" },
   { label: "접근 방식", value: "이용권 확인 후 전략 브리핑" },
 ] as const;
 
@@ -272,25 +272,25 @@ const ENTRY_BRIEFING_ITEMS_BY_LOCALE: Partial<Record<Exclude<LoadingLocale, "ko"
   en: [
     { label: "Consultation method", value: "Saju · Ziwei · Vedic · Astrology" },
     { label: "Input flow", value: "Birth coordinates, current front, core question" },
-    { label: "Result composition", value: "Diagnosis, repeating pattern, 7-day action standard" },
+    { label: "Result composition", value: "Diagnosis, repeating pattern, choices for your situation" },
     { label: "Access method", value: "Strategy briefing after pass verification" },
   ],
   ja: [
     { label: "相談方式", value: "四柱推命・紫微斗数・ヴェーダ占星術・西洋占星術" },
     { label: "入力フロー", value: "出生座標、現在の戦線、核心の質問" },
-    { label: "結果構成", value: "診断、繰り返しパターン、7日間の行動基準" },
+    { label: "結果構成", value: "診断、繰り返しパターン、状況別の判断基準" },
     { label: "アクセス方式", value: "利用券確認後の戦略ブリーフィング" },
   ],
   "zh-CN": [
     { label: "咨询方式", value: "四柱・紫微・吠陀占星・西洋占星" },
     { label: "输入流程", value: "出生坐标、当前战线、核心问题" },
-    { label: "结果构成", value: "诊断、反复模式、7日行动标准" },
+    { label: "结果构成", value: "诊断、反复模式、不同情况下的选择" },
     { label: "接入方式", value: "确认利用券后进行战略简报" },
   ],
   "zh-TW": [
     { label: "諮詢方式", value: "四柱・紫微・吠陀占星・西洋占星" },
     { label: "輸入流程", value: "出生座標、當前戰線、核心問題" },
-    { label: "結果構成", value: "診斷、反覆模式、7日行動標準" },
+    { label: "結果構成", value: "診斷、反覆模式、不同情況下的選擇" },
     { label: "接入方式", value: "確認利用券後進行戰略簡報" },
   ],
 };
@@ -759,7 +759,7 @@ const localPreviewBriefing: NeoBriefing = {
     { day: 4, mission: "마음이 흔들린 순간과 이유를 한 줄로 남겨라." },
     { day: 5, mission: "남의 반응을 확인하기 전에 네 기준을 먼저 읽어라." },
     { day: 6, mission: "버릴 선택지 하나를 조용히 지워라." },
-    { day: 7, mission: "일주일 뒤에도 남는 기준만 작전표에 남겨라." },
+    { day: 7, mission: "상황이 달라지면 어떤 선택을 다시 살필지 적어라." },
   ],
   realityCheckQuestions: [
     { question: "지금 네가 미루는 선택은 정말 정보가 부족해서냐?", whyItMatters: "부족한 정보와 피하고 싶은 책임은 전혀 다르다." },
@@ -816,12 +816,12 @@ const localPreviewRefinedOrder: NeoRefinedOrder = {
     reason: "상대 반응을 핑계로 내 결정을 다시 무르는 것.",
   },
   thirtyDayStrategy: [
-    "1주차: 미룬 결정 목록을 만들고 그중 하나를 기준 세 줄로 정리해 실행 여부만 정한다. 판단을 멈추는 회로를 눈으로 확인하는 주다.",
-    "2주차: 남의 반응을 확인하기 전에 내 기준부터 읽는 순서를 고정한다. 흔들림의 방아쇠를 순서로 눌러 둔다.",
-    "3주차: 매주 버릴 선택지를 하나씩 지워 선택지를 좁힌다. 운이 새는 틈을 좁히는 주다.",
-    "4주차: 3주간 남은 기준만 작전표에 남기고, 반복되던 불안에 이름을 붙여 다음 국면 기준으로 삼는다.",
+    "망설이는 이유가 정보 부족이라면 결정에 필요한 사실 하나부터 확인해라.",
+    "남의 반응이 걱정된다면 네가 감당할 수 있는 부담부터 정해라.",
+    "새 정보가 들어와도 네 기준을 충족한다면 선택을 이어 가라.",
+    "처음 정한 한계를 넘는다면 진행을 멈추고 조건을 다시 조율해라.",
   ],
-  thisWeekFirstStep: "가장 오래 미룬 결정 하나를 오늘 세 문장으로 적어라. 그게 이번 주 첫 걸음이다.",
+  thisWeekFirstStep: "가장 오래 미룬 결정 하나를 오늘 세 문장으로 적어라. 거기서 네가 바꿀 수 있는 조건을 하나 골라라.",
   badge: {
     name: "안개 절단 휘장",
     description: "흐린 마음을 핑계로 쓰지 않고, 기준을 다시 세운 사람에게 주는 휘장이다.",
@@ -3106,7 +3106,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                 </div>
                 ) : null}
                 {/* 브리핑 카드 8장이 연달아 나오는 구간 뒤에 삽화 1컷 — 시선이 쉬는 지점.
-                    기존 .missionBust 크롭과 로컬 투명 스프라이트(약 65KB)를 재사용한다. 7일 작전 중간에
+                    기존 .missionBust 크롭과 로컬 투명 스프라이트(약 65KB)를 재사용한다. 상황별 대응 중간에
                     들어가는 반신상과 다른 포즈를 써서 같은 그림이 두 번 나오지 않게 한다. */}
                 {briefingRevealStep >= 2 && displayBriefing.methodEvidence?.length ? (
                   <NeoWarRoomAssetImage
@@ -3163,7 +3163,7 @@ export default function NeoOperationRoomPage({ paymentSurface = "web", TossPrice
                     {displayBriefing.sevenDayMission.map((item, idx, arr) => (
                       <Fragment key={`${item.day}-${item.mission}`}>
                         <article>
-                          <span>DAY {item.day}</span>
+                          <span>{String(item.day || idx + 1).padStart(2, "0")}</span>
                           <p>{item.mission}</p>
                         </article>
                         {idx === Math.floor(arr.length / 2) - 1 ? (

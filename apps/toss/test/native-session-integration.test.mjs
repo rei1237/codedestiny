@@ -31,7 +31,7 @@ const bundle=await build({
  b.onResolve({filter:/.*/},a=>a.kind==='entry-point'?null:/^react(?:\/jsx-runtime)?$/.test(a.path)?{path:a.path,external:true}:{path:a.path,namespace:'mock'});
     b.onLoad({filter:/.*/,namespace:'mock'},({path:p})=>({contents:
       p==='./release'?'export const SERVICE_AVAILABLE=true;export const NEW_PURCHASES_AVAILABLE=true;':
-      p==='@apps-in-toss/web-framework'?`const supported=fn=>Object.assign(fn,{isSupported:()=>true});export const Environment={environment:'sandbox'},isMinVersionSupported=()=>true,TossAuth={login:async()=>({authorizationCode:'mock',referrer:'SANDBOX'})},Storage={getItem:async()=>globalThis.__nativeIntegration.stored,setItem:async(_key,value)=>{globalThis.__nativeIntegration.stored=value},removeItem:async()=>{if(globalThis.__nativeIntegration.removeError)throw globalThis.__nativeIntegration.removeError;globalThis.__nativeIntegration.stored=null}},Share={},IAP={getProductItemList:supported(async()=>({products:[]})),getPendingOrders:supported(async()=>({orders:[]})),completeProductGrant:supported(async()=>true)},SafeArea={get:()=>({bottom:0}),subscribe:()=>()=>{}},Screen={close:()=>{}},graniteEvent={addEventListener:()=>()=>{}};`:
+      p==='@apps-in-toss/web-framework'?`const supported=fn=>Object.assign(fn,{isSupported:()=>true});export const Environment={environment:'sandbox'},isMinVersionSupported=()=>true,TossAuth={login:async()=>({authorizationCode:'mock',referrer:'SANDBOX'})},Storage={getItem:async()=>globalThis.__nativeIntegration.stored,setItem:async(_key,value)=>{globalThis.__nativeIntegration.stored=value},removeItem:async()=>{if(globalThis.__nativeIntegration.removeError)throw globalThis.__nativeIntegration.removeError;globalThis.__nativeIntegration.stored=null}},Share={},IAP={getProductItemList:supported(async()=>{if(globalThis.__nativeIntegration.catalogError)throw globalThis.__nativeIntegration.catalogError;return {products:[]}}),getPendingOrders:supported(async()=>({orders:[]})),completeProductGrant:supported(async()=>true)},SafeArea={get:()=>({bottom:0}),subscribe:()=>()=>{}},Screen={close:()=>{}},graniteEvent={addEventListener:()=>()=>{}};`:
       p==='./content'?`export const readings=[{id:'saju_mackerel',domain:'saju',serviceId:'yeongnyangi'}],errors={REQUEST_FAILED:'오류',SESSION_EXPIRED:'로그인 시간이 만료되었어요.'},questions=[],birthSystems=[],consultationServices=[],selectionFor=()=>'';`:
       p.includes('question-policy')?`export const QUESTION_POLICY_VERSION='test',questionTopics=[],recommendQuestion=()=>({missing:[],unsupported:false,fish:'mackerel'});`:
       p.includes('yeongnyangi-spread-catalog')?`export const yeongnyangiSpreads=[{id:'test'}];`:
@@ -50,8 +50,8 @@ loaded.paths=Module._nodeModulePaths(path.join(repo,'apps/toss'));loaded._compil
 const {platform,App}=loaded.exports;
 const result=summary=>({id:'result-1',state:'COMPLETED',chapters:[{title:'결과',summary}],manifest:[{title:'결과'}],recovery:{savedChapters:1,totalChapters:1,canRetryNow:false,reviewRequired:false}});
 
-async function mount(readResult){
-  const originalFetch=globalThis.fetch;globalThis.__nativeIntegration={stored:'account-a',reads:[]};
+async function mount(readResult,state={}){
+  const originalFetch=globalThis.fetch;globalThis.__nativeIntegration={stored:'account-a',reads:[],...state};
   globalThis.fetch=async(url,options={})=>{
     const pathname=new URL(url).pathname.replace('/api/toss',''),authorization=options.headers?.Authorization;
     if(pathname==='/login')return Response.json({token:'account-b'});
@@ -101,6 +101,22 @@ test('a failed logout cannot leave the app displaying an authenticated session',
     assert.equal(platform.hasTossSession(),false);
     assert.ok([...document.querySelectorAll('button')].some(button=>button.textContent==='토스 로그인'));
     assert.ok(![...document.querySelectorAll('button')].some(button=>button.textContent==='로그아웃'));
+  }finally{await view.close();history.replaceState({},'','/result?id=result-1');}
+});
+
+test('a failed background product refresh is shown but cannot replace the logout notice',async()=>{
+  history.replaceState({},'','/settings');
+  const view=await mount(()=>{throw new Error('unexpected result request');},{catalogError:new Error('store unavailable'),logoutResponse:()=>Response.json({})});
+  try{
+    assert.match(document.body.textContent,/오류/);
+    const logout=[...document.querySelectorAll('button')].find(button=>button.textContent==='로그아웃');
+    assert.ok(logout);
+    // act() would flush the session change after the logout notice; a browser renders it first.
+    globalThis.IS_REACT_ACT_ENVIRONMENT=false;
+    try{logout.click();await new Promise(resolve=>setTimeout(resolve,100));}finally{globalThis.IS_REACT_ACT_ENVIRONMENT=true;}
+    assert.equal(platform.hasTossSession(),false);
+    assert.match(document.body.textContent,/로그아웃했어요\./);
+    assert.doesNotMatch(document.body.textContent,/오류/);
   }finally{await view.close();history.replaceState({},'','/result?id=result-1');}
 });
 

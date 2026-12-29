@@ -133,15 +133,15 @@
     },
     {
       "id": "ep-53s:7",
-      "source": "신부 등장 전에 한 곡 간다. 달은 두 개, 사랑은 한 팀. 돌아온 시간 위에 새로 쓴 리듬!",
-      "sourceHash": "9f44c66680d35ad287c43977ee19c23ed66718878364a61d3b65280459639c50",
-      "t": "One song before the bride comes in. Two moons, one team in love. A brand-new rhythm over time returned!"
+      "source": "신부 입장 전에 음향 확인하겠습니다. 하나, 둘. 뒤에 계신 분, 제 냄비가 혹시 그쪽에 있나요?",
+      "sourceHash": "4fba9285d0357324600a9e6a7e58e570e6543005a4b4c816355c4a8fc4fcfa53",
+      "t": "Quick sound check before the bride comes in. One, two. You in the back, have you seen my pot?"
     },
     {
       "id": "ep-53s:8",
-      "source": "모카가 마이크를 들자 요정들이 발로 박자를 맞춰 날았다. 냄비와 국자도 오늘만은 조용히 무대 옆을 지켰다.",
-      "sourceHash": "bae81da615804a92e20166099a62b1ad1d425fca47cd5ef9cc9cfe6e91e16ab7",
-      "t": "When Moka raised the microphone, the fairies flew while tapping the rhythm with their feet. For this one day, even the saucepan and ladle waited quietly beside the stage."
+      "source": "맨 뒷줄에서 냄비 뚜껑이 번쩍 들렸다. 그 옆에서 국자가 올라왔다. 정작 냄비는 세 줄쯤 떨어진 곳에서 발견됐다.",
+      "sourceHash": "0c1c915dc4681e23d31a0e34507aeb8a2b32cdc8628ebf8013425f287efdbc32",
+      "t": "A lid flashed in the back row. A ladle went up beside it. The pot itself turned up three rows away."
     },
     {
       "id": "ep-53s:9",
@@ -175,9 +175,9 @@
     },
     {
       "id": "ep-53s:extra-51",
-      "source": "달빛이 드는 자리에 서니 세계수의 심장 뛰는 소리가 들렸다. 처음 이 세계에 떨어졌을 땐 저 소리가 그렇게 무서웠는데, 이젠 집에서 늘 듣던 시계 소리 같았다.",
-      "sourceHash": "f446db712af35f596b21a34577d85e3683e6f08ca54ae492e43e3cbe71ca0752",
-      "t": "Standing in the moonlit place, Yeoni heard the World Tree's heartbeat. The sound that had frightened them on first falling into this world was now as comforting as the clock at home."
+      "source": "드레스 밑으로 바닥이 울렸다. 세계수의 심장 소리였다. 연이는 눈을 감고 몇 번 세어 보았다. 저쪽이 한 번 뛸 때 제 가슴은 세 번씩 뛰었다.",
+      "sourceHash": "5ed813d7f918ccfe9aad7a596a510109c50b9079e5ce00a57e5ee855bbb2b377",
+      "t": "A pulse ran through the ground under her gown. The World Tree’s heartbeat. Yeoni closed her eyes and counted. For every beat of the tree, her own heart managed three."
     },
     {
       "id": "ep-53s:extra-52",
@@ -253,33 +253,33 @@
     },
     {
       "id": "ep-53s:22",
-      "source": "지금부터 축하 랩 시작! 운명은 판결문 말고, 둘이 매일 고쳐 쓰는 가사!",
-      "sourceHash": "d2f17d7bd6c32cc3d19d62129e9d382182b4de9bd33716f2201cb45e4a594032",
-      "t": "Congratulations rap, starting now! Fate isn't a verdict—it's lyrics you two rewrite every day!"
+      "source": "자, 신랑 신부한테 박수! 그리고 뒷줄부터 앞으로, 제 냄비 좀 부탁드립니다!",
+      "sourceHash": "cecf4148a7909de403ea9485de18251c878e619f1199ce8650e82b96cf5d694b",
+      "t": "Give it up for the newlyweds! And folks in the back, could you pass my pot to the front?"
     },
     {
       "id": "ep-53s:23",
-      "source": "오늘 두 분 오행이 참 고르게 흐르네요. 내일은 또 어느 한쪽으로 기울지도 몰라요. 그때마다 둘이서 맞춰 가시면 돼요.",
-      "sourceHash": "791c59171975bb9fca96d825d927229549d4e092e89900e28dbf8056448a1ef4",
-      "t": "The five elements are flowing without tilting to one side. But balance isn't something finished once today. Keep adjusting it together."
+      "source": "제가 저 셋을 다 다른 줄에 앉힌 보람이 없네요.",
+      "sourceHash": "433399281b32c7490baf79a66aba81d23242a03efc836c158e2c9c13800ade23",
+      "t": "And I went to all that trouble to seat the three of them in different rows."
     },
     {
       "id": "ep-53s:24",
-      "source": "그거야 우리 둘이 제일 잘하지. 한바탕 싸우고, 얘기하고, 다시 손잡고.",
-      "sourceHash": "8c7e1bb4c413d50471e6bb0e59f1ea2c46ded20838fb81391ec417d6ca6d6412",
-      "t": "That's our specialty. Arguing, talking, and taking each other's hands again."
+      "source": "잠깐, 우리 결혼식에 냄비랑 뚜껑이랑 국자가 한 자리씩 차지했다고?",
+      "sourceHash": "fa201549aeda6fb1d4b1a03c2597d39666f99e5c9224cf82c619e96c45cfac58",
+      "t": "Wait. The pot, the lid and the ladle each got a seat at our wedding?"
     },
     {
       "id": "ep-53s:25",
-      "source": "별점을 협박 수단으로 쓰는 것도 빼지 마.",
-      "sourceHash": "f3555f3497644f733aadecc04716316a8332b0b8b04f7de9cc69b0a8e342db3c",
-      "t": "Don't leave out using star ratings as a threat."
+      "source": "어쩐지. 하객 명단에 모카 외 세 명이라고 돼 있더라.",
+      "sourceHash": "89919399efadab40028d2d4c47ea1c912134b8271b338b039a339f1aa51f6d41",
+      "t": "That explains ‘Moka, party of four’ on the guest list."
     },
     {
       "id": "ep-53s:26",
-      "source": "끝내 맨 앞줄의 바람 요정이 울음을 터뜨렸다. 연이가 찻집에서 처음으로 상담을 맡았던 손님이었다. 모카는 박수를 치는 대신 국자로 냄비를 신나게 두드렸다.",
-      "sourceHash": "598449cf404b8c7f13da72ba110fe7a5c794f77612b71972e411256ff69f2814",
-      "t": "In the front row, a wind fairy burst into tears: Yeoni's first consultation guest. Moka beat a pot with the ladle in place of applause."
+      "source": "맨 앞줄 바람 요정이 손수건으로 코를 풀었다. 찻집 첫 손님이었다. 울면서도 머리 위로 건너온 냄비를 두 손으로 받아 모카에게 건넸다. 그날 축하 랩은 한 소절도 박자가 안 틀렸다.",
+      "sourceHash": "568674b4d0627c7927c5de23dc3cf5d25e424fe96b68651c8ae984182697afae",
+      "t": "The wind fairy in front blew her nose. Yeoni’s very first guest at the teahouse. Still in tears, she took the pot in both hands as it came overhead and passed it to Moka. The wedding rap didn’t miss a beat."
     },
     {
       "id": "ep-53s:27",

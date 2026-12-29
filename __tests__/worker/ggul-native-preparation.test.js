@@ -17,7 +17,7 @@ function handler(file, name, overrides = {}) {
     CELESTIAL_FEATURE_KEY: 'tarot-celestial-harmony', CELESTIAL_RESULT_VERSION: 'test', MESSAGES: {},
     readJson: request => request.json(), getOptionalUserFromRequest: async () => ({ userId: 'owner' }), requireAuth: async () => ({ userId: 'owner' }),
     nativeTossContext: () => null, registerPreparedGgulDelivery: denied,
-    normalizeInput: () => input, normalizeConsultationInput: () => input, normalizeCompassReportInput: () => input,
+    normalizeInput: () => input, normalizeConsultationInput: body => ({ ...input, input: body }), normalizeCompassReportInput: () => input,
     normalizeBirthBody: body => body.birth, isValidBirth: () => true, computeInputHash: async () => 'hash',
     normalize: () => input, calculateLoveSecretAiSaju: () => ({}),
     normalizeId: String, clean: value => String(value || ""), text: value => String(value || ""), readIdempotencyKey: (_request, body) => body.requestId,

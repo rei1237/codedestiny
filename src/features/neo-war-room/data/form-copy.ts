@@ -312,7 +312,7 @@ const NEO_FORM_COPY_KO: NeoFormCopyTable = {
   "partner.launchBadge": "궁합 모드",
   "briefing.forbiddenActionFallback": "오늘 금지 행동",
   "briefing.actionOrdersLabel": "바로 해야 할 작전",
-  "briefing.sevenDayLabel": "7일 작전",
+  "briefing.sevenDayLabel": "상황별 대응",
   "briefing.realityQuestionsLabel": "현실 점검 질문",
   "realityPanel.eyebrow": "현실 점검",
   "realityPanel.title": "너, 진짜 그렇게 살고 있냐?",
@@ -330,8 +330,8 @@ const NEO_FORM_COPY_KO: NeoFormCopyTable = {
   "refinedOrder.alternativesLabel": "구체적 실행 대안",
   "refinedOrder.peopleLabel": "만나야 할 사람",
   "refinedOrder.whereToFindPrefix": "만날 곳",
-  "refinedOrder.thirtyDayLabel": "30일 전략",
-  "refinedOrder.thisWeekLabel": "이번 주 첫 걸음",
+  "refinedOrder.thirtyDayLabel": "선택과 재검토 기준",
+  "refinedOrder.thisWeekLabel": "지금 할 수 있는 한 가지",
   "refinedOrder.closingLabel": "NEO · 마무리 한마디",
 };
 
@@ -478,7 +478,7 @@ const NEO_FORM_COPY_EN: NeoFormCopyTable = {
   "partner.launchBadge": "Compatibility mode",
   "briefing.forbiddenActionFallback": "Forbidden action for today",
   "briefing.actionOrdersLabel": "Orders to act on now",
-  "briefing.sevenDayLabel": "7-Day Operation",
+  "briefing.sevenDayLabel": "How to respond",
   "briefing.realityQuestionsLabel": "Reality check questions",
   "realityPanel.eyebrow": "Reality Check",
   "realityPanel.title": "Are you really living like that?",
@@ -496,8 +496,8 @@ const NEO_FORM_COPY_EN: NeoFormCopyTable = {
   "refinedOrder.alternativesLabel": "Concrete alternative actions",
   "refinedOrder.peopleLabel": "People you should meet",
   "refinedOrder.whereToFindPrefix": "Where to find",
-  "refinedOrder.thirtyDayLabel": "30-Day Strategy",
-  "refinedOrder.thisWeekLabel": "This week's first step",
+  "refinedOrder.thirtyDayLabel": "When to reconsider",
+  "refinedOrder.thisWeekLabel": "Your first step",
   "refinedOrder.closingLabel": "NEO · Closing word",
 };
 
@@ -644,7 +644,7 @@ const NEO_FORM_COPY_JA: NeoFormCopyTable = {
   "partner.launchBadge": "相性モード",
   "briefing.forbiddenActionFallback": "今日の禁止行動",
   "briefing.actionOrdersLabel": "今すぐやるべき作戦",
-  "briefing.sevenDayLabel": "7日間作戦",
+  "briefing.sevenDayLabel": "状況別の対応",
   "briefing.realityQuestionsLabel": "現実点検の質問",
   "realityPanel.eyebrow": "現実点検",
   "realityPanel.title": "お前、本当にそう生きてるのか？",
@@ -662,8 +662,8 @@ const NEO_FORM_COPY_JA: NeoFormCopyTable = {
   "refinedOrder.alternativesLabel": "具体的な実行代案",
   "refinedOrder.peopleLabel": "会うべき人",
   "refinedOrder.whereToFindPrefix": "見つけられる場所",
-  "refinedOrder.thirtyDayLabel": "30日戦略",
-  "refinedOrder.thisWeekLabel": "今週の第一歩",
+  "refinedOrder.thirtyDayLabel": "選択と見直しの目安",
+  "refinedOrder.thisWeekLabel": "今できる一歩",
   "refinedOrder.closingLabel": "NEO・締めの一言",
 };
 
@@ -810,7 +810,7 @@ const NEO_FORM_COPY_ZH_CN: NeoFormCopyTable = {
   "partner.launchBadge": "合盘模式",
   "briefing.forbiddenActionFallback": "今日禁止行动",
   "briefing.actionOrdersLabel": "现在就该执行的作战",
-  "briefing.sevenDayLabel": "7日作战",
+  "briefing.sevenDayLabel": "不同情况下的应对",
   "briefing.realityQuestionsLabel": "现实检验问题",
   "realityPanel.eyebrow": "现实检验",
   "realityPanel.title": "你，真的是这样过日子的吗？",
@@ -828,8 +828,8 @@ const NEO_FORM_COPY_ZH_CN: NeoFormCopyTable = {
   "refinedOrder.alternativesLabel": "具体执行方案",
   "refinedOrder.peopleLabel": "该去见的人",
   "refinedOrder.whereToFindPrefix": "可以找到的地方",
-  "refinedOrder.thirtyDayLabel": "30日战略",
-  "refinedOrder.thisWeekLabel": "本周第一步",
+  "refinedOrder.thirtyDayLabel": "选择与调整的依据",
+  "refinedOrder.thisWeekLabel": "现在能做的第一步",
   "refinedOrder.closingLabel": "NEO · 结语",
 };
 
@@ -976,7 +976,7 @@ const NEO_FORM_COPY_ZH_TW: NeoFormCopyTable = {
   "partner.launchBadge": "合盤模式",
   "briefing.forbiddenActionFallback": "今日禁止行動",
   "briefing.actionOrdersLabel": "現在就該執行的作戰",
-  "briefing.sevenDayLabel": "7日作戰",
+  "briefing.sevenDayLabel": "不同情況下的應對",
   "briefing.realityQuestionsLabel": "現實檢驗問題",
   "realityPanel.eyebrow": "現實檢驗",
   "realityPanel.title": "你，真的是這樣過日子的嗎？",
@@ -994,8 +994,8 @@ const NEO_FORM_COPY_ZH_TW: NeoFormCopyTable = {
   "refinedOrder.alternativesLabel": "具體執行方案",
   "refinedOrder.peopleLabel": "該去見的人",
   "refinedOrder.whereToFindPrefix": "可以找到的地方",
-  "refinedOrder.thirtyDayLabel": "30日戰略",
-  "refinedOrder.thisWeekLabel": "本週第一步",
+  "refinedOrder.thirtyDayLabel": "選擇與調整的依據",
+  "refinedOrder.thisWeekLabel": "現在能做的第一步",
   "refinedOrder.closingLabel": "NEO · 結語",
 };
 

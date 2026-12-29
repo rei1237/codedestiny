@@ -94,7 +94,7 @@ function buildGeomancyPrompt({ question, theme, cause, flow, judge, locale }) {
 const ORACLE_SECTIONS = [
   ["answer", "질문과 세 형상의 종합 해석"], ["keyJudgement", "핵심 판단의 근거와 반대 조건"],
   ["energyFlow", "원인에서 현재 흐름으로 이어지는 패턴"], ["risk", "주의점과 선택의 대안"],
-  ["timing", "7일·21일·40일 실천 계획: 예언이 아닌 점검 시점"],
+  ["timing", "선택을 이어 갈 때와 다시 살필 신호"],
   ["actionTip", "생활에 적용할 구체적인 행동과 점검 방법"], ["advice", "전체 해석을 연결한 성찰과 마무리"],
 ];
 // 브라우저가 보낸 원자료(16행 점수나 어머니 형상 넷)로 증인과 판관을 다시 낸다.
@@ -157,7 +157,13 @@ export function geomancyNarrativeAdapter(env) {
     reportType: "geomancyOracle",
     produce: async (task, state, { finalAttempt = false } = {}) => {
       const scope = task.id === "answer" ? "" : " 세 형상의 기본 상징 설명은 앞 부분에서 했으니 반복하지 말고 이번 범위로 바로 들어가세요.";
-      const timingScope = task.id === "timing" ? "\n7일·21일·40일을 각각 하나의 점검 단계로 쓰세요. 각 단계에는 확인할 현실 자료, 실행할 작은 행동, 중단하거나 수정할 조건을 넣으세요. 형상의 뜻·불의 충동·질문 요약으로 시작하지 말고 '7일 동안'의 행동부터 시작하세요. 세 단계가 끝나면 마무리하며 종합 해석을 다시 쓰지 마세요." : "";
+      // 기존 주문은 저장된 장 제목과 함께 준비했던 시기별 안내를 끝까지 유지한다.
+      let timingScope = "";
+      if (task.id === "timing") {
+        timingScope = task.prompt === "7일·21일·40일 실천 계획: 예언이 아닌 점검 시점"
+          ? "\n7일·21일·40일을 각각 하나의 점검 단계로 쓰세요. 각 단계에는 확인할 현실 자료, 실행할 작은 행동, 중단하거나 수정할 조건을 넣으세요. 형상의 뜻·불의 충동·질문 요약으로 시작하지 말고 '7일 동안'의 행동부터 시작하세요. 세 단계가 끝나면 마무리하며 종합 해석을 다시 쓰지 마세요."
+          : "\n질문 속 결정을 바꿀 만한 관찰 가능한 신호부터 설명하세요. 7일·21일·40일을 각각 하나의 점검 단계로 삼되, 날짜별 숙제는 만들지 마세요. 신호가 보이는 경우와 보이지 않는 경우 어떤 선택을 유지하거나 바꿀지 실제 장면으로 보여 주세요. 형상의 뜻이나 종합 해석을 다시 쓰지 마세요.";
+      }
       const prompt = `${state.prompt}\n[이번 호출 범위] ${task.id}: ${task.prompt}${narrativePriorDigest(state, task)}\n이번 부분만 JSON {"body":"본문"}로 출력하세요. 제목·목차·마크다운·공백 제외 최소 ${task.minChars}자, 목표 ${Math.ceil(task.minChars * 1.3)}~${Math.ceil(task.minChars * 1.5)}자입니다.${scope} 세 형상의 실제 근거와 적용 조건을 연결하세요. 시간은 실천 점검 시점이며 확정 예언이 아닙니다.${timingScope}`;
       const ai = await callGeminiText(env, prompt, clippedRetryOptions(state.rawResponses?.[task.id], { model: clean(env.GEOMANCY_GEMINI_MODEL), temperature: 0.65,
         timeoutMs: Math.min(45000, Math.max(15000, Number(env.GEOMANCY_PROVIDER_TIMEOUT_MS) || 45000)),

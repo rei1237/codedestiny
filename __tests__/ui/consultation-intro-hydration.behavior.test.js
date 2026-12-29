@@ -6,6 +6,7 @@ const ts = require('typescript');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const { JSDOM } = require('jsdom');
+const karmaScreen = 'app/karma-destiny-ai/KarmaDestinyAiClient.tsx';
 
 // Execute the actual screen and locale hook. Leaf UI and I/O are fixture-only;
 // payment, generation and profile network requests cannot escape this fixture.
@@ -53,7 +54,6 @@ function screenFixture(file) {
     '@/app/consultations/[slug]/_flow-v2/PaymentSheet': { default: leaf, usePaymentSheetGate: () => ({ openPaymentSheet: forbidden, paymentSheet: null }) },
     '@/lib/birthDateInputProps': { birthDateTextInputProps: value => ({ value, readOnly: true }) },
     '@/components/fortune/master-profiles': { masterProfiles: { yun: {}, hanbi: {}, neoNewYear: {} }, productMasters: { newYear: [] } },
-    './KarmaRelationshipGuide': { emptyRelationshipContext: () => ({}), KarmaRelationshipGuide: leaf, KarmaRelationshipFields: leaf },
     '@/lib/marketing/service-introduction-art.json': { default: require('../../lib/marketing/service-introduction-art.json') },
     // 입장 영상 부품은 서버 렌더에서 포스터 그림을 먼저 내보낸다(ConsultationScene). 픽스처는 그 포스터 경로만 남긴다.
     '@/app/components/expert-consulting/MasterRoomScene': { default: ({ master }) => React.createElement('img', { src: `/images/consultation-rooms/${master}.webp`, alt: '' }) },
@@ -83,6 +83,14 @@ function screenFixture(file) {
       return new Proxy({ __esModule: true, default: leaf }, { get: (target, key) => target[key] || leaf });
     },
   };
+  if (file === karmaScreen) {
+    // The parent reads the real mode labels and initial context from this module.
+    // Model the owner becoming available after SSR without touching the auth store.
+    mocks['@/app/_lib/auth-store'] = { getAuthState: () => ({ user: state.seed.name ? { id: 'cached-owner' } : null }) };
+    const guide = {};
+    vm.runInNewContext('(function(exports){' + compile(fs.readFileSync('app/karma-destiny-ai/KarmaRelationshipGuide.tsx', 'utf8')) + '})', scope)(guide);
+    mocks['./KarmaRelationshipGuide'] = guide;
+  }
   // A ref receives an element on mount and null on detach, so it cannot use the leaf-component stub.
   // Run the same hash and login-return guards as the screen, with an empty same-tab draft.
   for (const [name, path] of [
@@ -147,9 +155,25 @@ for (const config of [
     if (config.profileName !== false) assert.ok(values.includes('Cached owner'));
     assert.ok(values.includes('1993-02-04'));
     if (config.title) assert.match(dom.window.document.querySelector(config.heading).textContent, config.title);
+    if (config.file === karmaScreen) {
+      const modes = [...dom.window.document.querySelectorAll('#karma-destiny-consultation button[aria-pressed]')];
+      assert.deepEqual(modes.map(button => button.textContent), ['My habits', 'Compatibility']);
+      assert.deepEqual(modes.map(button => button.getAttribute('aria-pressed')), ['true', 'false']);
+      await React.act(async () => modes[1].click());
+      assert.deepEqual(modes.map(button => button.getAttribute('aria-pressed')), ['false', 'true']);
+      assert.match(dom.window.document.getElementById(config.anchor).textContent, /Their birth details/);
+    }
     fixture.state.locale = 'ja';
     await React.act(async () => dom.window.dispatchEvent(new dom.window.Event('cd:locale-ready')));
     if (config.title) assert.doesNotMatch(dom.window.document.querySelector(config.heading).textContent, config.title);
+    if (config.file === karmaScreen) {
+      const modes = [...dom.window.document.querySelectorAll('#karma-destiny-consultation button[aria-pressed]')];
+      assert.deepEqual(modes.map(button => button.textContent), ['自分の習慣', '二人の相性']);
+      assert.deepEqual(modes.map(button => button.getAttribute('aria-pressed')), ['false', 'true']);
+      assert.match(dom.window.document.getElementById(config.anchor).textContent, /お相手の出生情報/);
+      assert.ok([...dom.window.document.querySelectorAll('input')].some(input => input.value === '1993-02-04'));
+      assert.deepEqual(errors, []);
+    }
     if (config.profileName !== false) assert.ok([...dom.window.document.querySelectorAll('input')].some(input => input.value === 'Cached owner'));
     assert.ok(fixture.state.requests.every(request => request.method === 'GET'));
   } finally {

@@ -20,7 +20,11 @@ const teaDoc = (mode, checkpoint = {}) => ({ consultationMode: mode, result: { c
 const teaCall = (doc) => { const call = tea.teaFollowUpCall(doc, question, env, ''); return [call.systemPrompt, call.prompt]; };
 
 test('묶음이 없는 상담의 후속 질문 지시문은 바꾸기 전과 글자까지 같다', () => {
-  assert.equal(sha(karmaCall(consultation)), '0726d84ca99f085b326cb4403a98eba9e9800257ae994bbfb468f08825bc1fe9');
+  // 붉은 실은 2인 사주 비교의 허용 범위와 개인 상담의 후속 질문 지침을 적용한 판으로 고정한다.
+  const karmaFollowUp = karmaCall(consultation);
+  assert.match(karmaFollowUp[1], /특정 상대의 자료가 없습니다/u);
+  assert.doesNotMatch(karmaFollowUp[1], /인생의 책 후속 상담/u);
+  assert.equal(sha(karmaFollowUp), '7bce8a1eed0106c693d8fea1f3d583ffab31a5dded3802c092bf8647df6a6cb5');
   const old = { saju: 'c74adbc36a3d28677e4a414e57a84ad30068a013d2eae4fda81addb71ec12f89', sajuCompatibility: '2d025b9b1d501561f5eb6383daf1b5c45d2657f59e1d79778efbdce27021870b',
     sukuyo: 'b737205743c3523a28fd54bb12d59202b1f85530c40117cff65db1b17b329bce', tarot: '4537be8ad27b0ce07edbb97d0d08dc5195798ed88d8f1d4b217e3fcfb4380983' };
   for (const [mode, hash] of Object.entries(old)) assert.equal(sha(teaCall(teaDoc(mode))), hash, mode);

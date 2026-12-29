@@ -1,49 +1,155 @@
-/* 질문 진열대 — `/` 와 `/ggulggul/` 이 함께 쓰는 정본 한 장(마크업: lib/catalog/render-question-shelf.mjs).
-   `/ggulggul/` 은 ds 토큰을 불러오지 않으므로 색은 두 화면에 모두 있는 --cd-* 만 쓰고, `/` 는 --qs-* 를 덮어쓴다
-   (app/components/home-landing.module.css 의 .shelf). 셸의 rem 은 14px 이라 읽는 글자는 px 하한을 둔다. */
-.cd-qshelf{
-  --qs-title:var(--cd-text);--qs-ink:var(--cd-text);--qs-muted:var(--cd-text-muted);--qs-price:var(--cd-primary);
-  --qs-card:var(--cd-card-surface,var(--cd-bg));--qs-line:var(--cd-card-border,var(--cd-line));--qs-line-strong:var(--cd-card-border-strong,var(--cd-line-strong));
-  --qs-ring:var(--cd-focus-ring);
-  box-sizing:border-box;scroll-margin-top:84px;font-family:var(--font-body);
+/* 꽃정원 첫 장면 아래의 질문 상담. 상품·가격과 준비 정보는 render-question-shelf.mjs에서 함께 그린다. */
+.cd-qshelf {
+  --qs-ink: var(--cdh-ink, var(--cd-text));
+  --qs-muted: var(--cdh-muted, var(--cd-text-muted));
+  --qs-paper: var(--cdh-bg, var(--cd-bg));
+  --qs-card: color-mix(in srgb, var(--qs-paper) 68%, var(--cdh-card, var(--cd-surface)));
+  --qs-line: color-mix(in srgb, var(--qs-ink) 16%, var(--qs-paper));
+  --qs-accent: var(--cdh-gold, var(--cd-primary));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  box-sizing: border-box;
+  scroll-margin-top: 84px;
+  font-family: var(--font-body);
 }
-/* 셸의 `.cdh :is(h2)` 여백 초기화보다 한 단계 높게 둔다 */
-.cd-qshelf .cd-qshelf__title{margin:0 0 16px;font-family:var(--font-display,var(--font-body));font-size:clamp(1.375rem,1.1rem + 1.4vw,1.75rem);font-weight:400;line-height:1.35;color:var(--qs-title);text-wrap:balance}
-/* 다섯 고민이 늘 다 보이게 한다: 좁은 화면은 칩 안쪽 여백을 줄여 한 줄에 넣고, 글자가 긴 언어는 다음 줄로 넘긴다 */
-.cd-qshelf .cd-qshelf__filters{flex-wrap:wrap;margin-block-end:14px}
-@media (max-width:429px){.cd-qshelf .cd-qshelf__filters{gap:4px}.cd-qshelf .cd-qshelf__filters .gk-chip{padding-inline:8px}}
-.cd-qshelf__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.cd-qshelf__item[hidden],.cd-qshelf__filters[hidden],.cd-qshelf__filters [hidden]{display:none}
-.cd-qshelf__item{display:flex;min-width:0}
-.cd-qshelf .cd-qshelf__card{
-  display:flex;flex:1;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--qs-line);border-radius:var(--cd-r-card,16px);
-  background:var(--qs-card);color:var(--qs-ink);text-decoration:none;-webkit-tap-highlight-color:transparent;
+.cd-qshelf .cd-qshelf__title {
+  margin: 0;
+  color: var(--qs-ink);
+  font: 700 clamp(21px, 1.2rem + 1vw, 28px)/1.45 "CodeDestinySerifKR", "Nanum Myeongjo", "AppleMyungjo", Batang, serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
-.cd-qshelf .cd-qshelf__card:focus-visible{outline:3px solid var(--qs-ring);outline-offset:3px}
-.cd-qshelf__art{display:block;overflow:hidden;aspect-ratio:4/5;background:var(--qs-line)}
-/* 셸의 `img[width][height]{height:auto}` 보다 높아야 3:2 그림이 4:5 칸을 채운다 */
-.cd-qshelf .cd-qshelf__art img[width]{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-.cd-qshelf__body{display:flex;flex:1;flex-direction:column;gap:6px;padding:12px 12px 14px}
-.cd-qshelf__question{font-size:max(16px,1rem);font-weight:700;line-height:1.4;color:var(--qs-ink);word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
-/* 질문이 두 줄이든 세 줄이든 이름·가격 줄은 카드 아래에서 맞춘다 */
-.cd-qshelf__meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-block-start:auto;padding-block-start:4px;font-size:max(14px,.875rem);line-height:1.45}
-.cd-qshelf__name{color:var(--qs-muted)}
-.cd-qshelf__price{font-weight:700;color:var(--qs-price);white-space:nowrap}
-.cd-qshelf__need{font-size:max(13px,.8125rem);line-height:1.45;color:var(--qs-muted);word-break:keep-all;text-wrap:balance}
-.cd-qshelf .cd-qshelf__more{
-  display:flex;align-items:center;justify-content:center;width:fit-content;min-height:48px;margin:14px auto 0;padding:0 16px;
-  font-size:max(16px,1rem);font-weight:600;color:var(--qs-title);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;
+
+/* 다섯 고민이 좁은 화면에서도 보이도록 두고 번역이 길면 다음 줄에 놓는다. */
+.cd-qshelf .cd-qshelf__filters {
+  flex-wrap: wrap;
+  gap: 5px;
+  overflow: visible;
+  padding: 0;
 }
-.cd-qshelf .cd-qshelf__more:focus-visible{outline:3px solid var(--qs-ring);outline-offset:2px;border-radius:8px}
-@media (hover:hover){.cd-qshelf .cd-qshelf__card:hover{border-color:var(--qs-line-strong);text-decoration:none}}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .cd-qshelf__art img{transition:transform .35s ease}
-  .cd-qshelf__card:hover .cd-qshelf__art img{transform:scale(1.03)}
+.cd-qshelf .gk-chip {
+  max-width: 100%;
+  gap: 5px;
+  padding: 6px clamp(7px, 2vw, 14px);
+  border-color: var(--qs-line);
+  border-radius: var(--cd-r-pill);
+  color: var(--qs-ink);
+  background: var(--qs-card);
+  font-size: max(14px, 1rem);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-/* 좁은 화면: 이름 길이에 따라 가격이 어떤 카드만 다음 줄로 가지 않게 늘 두 줄로 둔다 */
-@media (max-width:479px){.cd-qshelf__meta{flex-direction:column}}
-@media (min-width:760px){
-  .cd-qshelf__list{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .cd-qshelf__body{padding:14px 14px 16px}
-  .cd-qshelf__question{font-size:max(17px,1.0625rem)}
+.cd-qshelf .gk-chip[aria-selected="true"] {
+  background: var(--qs-ink);
+  border-color: var(--qs-ink);
+  box-shadow: none;
+  color: var(--qs-card);
+  font-weight: 700;
+}
+
+.cd-qshelf__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cd-qshelf__item[hidden], .cd-qshelf__filters[hidden], .cd-qshelf__filters [hidden] { display: none; }
+.cd-qshelf__item { display: flex; min-width: 0; }
+
+/* 휴대폰에서는 그림 옆에 질문과 비용을 묶어 한눈에 비교할 수 있다. */
+.cd-qshelf .cd-qshelf__card {
+  display: grid;
+  flex: 1;
+  grid-template-columns: clamp(80px, 31%, 116px) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 16px);
+  align-items: center;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid var(--qs-line);
+  border-radius: 14px;
+  background: var(--qs-card);
+  color: var(--qs-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cd-qshelf .cd-qshelf__card:focus-visible { outline: 3px solid var(--cd-focus-ring); outline-offset: 3px; }
+.cd-qshelf__art {
+  display: block;
+  aspect-ratio: 4/5;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--qs-line);
+}
+.cd-qshelf .cd-qshelf__art img[width] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.83);
+}
+.cd-qshelf__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-block: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cd-qshelf__question {
+  color: var(--qs-ink);
+  font-size: max(16px, 1.125rem);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+.cd-qshelf__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 8px;
+  margin-block-start: auto;
+  padding-block-start: 5px;
+  color: var(--qs-muted);
+  font-size: max(14px, 1rem);
+  line-height: 1.45;
+}
+.cd-qshelf__price {
+  color: var(--qs-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cd-qshelf__need {
+  font-size: max(13px, .93rem);
+  line-height: 1.45;
+  color: var(--qs-muted);
+  word-break: keep-all;
+}
+@media (hover: hover) {
+  .cd-qshelf .cd-qshelf__card:hover { border-color: var(--qs-accent); text-decoration: none; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cd-qshelf__art img { transition: transform .35s ease; }
+  .cd-qshelf__card:hover .cd-qshelf__art img { transform: scale(1.03); }
+}
+@media (min-width: 700px) {
+  .cd-qshelf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+  .cd-qshelf .cd-qshelf__filters { justify-content: flex-end; }
+  .cd-qshelf__list { grid-column: 1/-1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1000px) {
+  .cd-qshelf__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cd-qshelf__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cd-qshelf .cd-qshelf__card { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .cd-qshelf__body { flex: 1; padding: 12px 4px 6px; }
+  .cd-qshelf__question { font-size: max(17px, 1.15rem); }
+  .cd-qshelf__meta { padding-block-start: 10px; }
 }

@@ -115,8 +115,8 @@ export interface AdvancedZiweiCopy {
   chapterSectionsHeading: string;
   glossaryHeading: string;
   doNowHeading: string;
-  thisWeekHeading: string;
-  thisMonthHeading: string;
+  firstStepHeading: string;
+  lookBackHeading: string;
 
   overallSummaryHeading: string;
   strongTop3Heading: string;
@@ -311,8 +311,8 @@ const ADVANCED_ZIWEI_COPY_EN: AdvancedZiweiCopy = {
   chapterSectionsHeading: "Read it one part at a time",
   glossaryHeading: "Words used here",
   doNowHeading: "What you can do now",
-  thisWeekHeading: "This week",
-  thisMonthHeading: "This month",
+  firstStepHeading: "A first step",
+  lookBackHeading: "What to revisit",
 
   overallSummaryHeading: "Your whole chart in one paragraph",
   strongTop3Heading: "Three palaces with the most strength",
@@ -500,8 +500,8 @@ const ADVANCED_ZIWEI_COPY: Partial<Record<LoadingLocale, AdvancedZiweiCopy>> = {
     chapterSectionsHeading: "하나씩 펼쳐 읽기",
     glossaryHeading: "이 글에 나온 말",
     doNowHeading: "지금 할 수 있는 것",
-    thisWeekHeading: "이번 주",
-    thisMonthHeading: "이번 달",
+    firstStepHeading: "먼저 해 볼 일",
+    lookBackHeading: "다시 살펴볼 점",
 
     overallSummaryHeading: "명반 전체를 한 문단으로",
     strongTop3Heading: "힘이 가장 잘 실린 궁 셋",
@@ -687,8 +687,8 @@ const ADVANCED_ZIWEI_COPY: Partial<Record<LoadingLocale, AdvancedZiweiCopy>> = {
     chapterSectionsHeading: "ひとつずつ開いて読む",
     glossaryHeading: "ここで使った言葉",
     doNowHeading: "いまできること",
-    thisWeekHeading: "今週",
-    thisMonthHeading: "今月",
+    firstStepHeading: "まず試すこと",
+    lookBackHeading: "あとで振り返ること",
 
     overallSummaryHeading: "命盤全体をひと段落で",
     strongTop3Heading: "力が最もよく乗っている宮 3つ",
@@ -874,8 +874,8 @@ const ADVANCED_ZIWEI_COPY: Partial<Record<LoadingLocale, AdvancedZiweiCopy>> = {
     chapterSectionsHeading: "逐节展开阅读",
     glossaryHeading: "本文出现的词",
     doNowHeading: "现在可以做的事",
-    thisWeekHeading: "本周",
-    thisMonthHeading: "本月",
+    firstStepHeading: "先试试这一步",
+    lookBackHeading: "值得回顾的地方",
 
     overallSummaryHeading: "一段话看懂整张命盘",
     strongTop3Heading: "力量最足的三个宫位",
@@ -1061,8 +1061,8 @@ const ADVANCED_ZIWEI_COPY: Partial<Record<LoadingLocale, AdvancedZiweiCopy>> = {
     chapterSectionsHeading: "逐節展開閱讀",
     glossaryHeading: "本文出現的詞",
     doNowHeading: "現在可以做的事",
-    thisWeekHeading: "本週",
-    thisMonthHeading: "本月",
+    firstStepHeading: "先試試這一步",
+    lookBackHeading: "值得回顧的地方",
 
     overallSummaryHeading: "一段話看懂整張命盤",
     strongTop3Heading: "力量最足的三個宮位",

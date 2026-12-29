@@ -31,3 +31,11 @@ test('the public record is reachable in context and service selection stays uncl
   assert.ok(!shell.includes(trustRecordCopy.full));
   assert.ok(readFileSync('app/components/conversion/TrustRecordLine.tsx', 'utf8').includes('trustRecordCopy.publicLink'));
 });
+
+test('홈의 기록은 같은 공개 기록과 시점만 인용하고 차이가 난 부분도 명시한다', () => {
+  const { home, full, short } = trustRecordCopy;
+  assert.equal(home.title, '두 대통령의 2025년을 미리 짚은');
+  assert.ok(full.includes(home.title) && short.includes(home.title));
+  assert.match(home.scope, /집권 과정은 글과 달랐습니다/);
+  assert.doesNotMatch(Object.values(home).join(' '), /적중|보장|유일/);
+});

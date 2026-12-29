@@ -265,6 +265,12 @@ async function verifyBackgroundStability() {
     assert.deepEqual(showing.length, 1, `${showing.length} background slots are visible (must be 1)`);
     assert.equal(win.shownBg().dataset.bgKey, "campus", "a stale background request overwrote the newer one");
 
+    const campus = win.shownBg();
+    campus.dispatchEvent(new win.Event("error"));
+    assert.equal(campus.getAttribute("src"), "/images/novel/mobile/campus.webp");
+    campus.dispatchEvent(new win.Event("error"));
+    assert.equal(campus.getAttribute("src"), win.SVGBG);
+    assert.equal(campus.onerror, null, "backup image must not retry indefinitely");
     assert.deepEqual(errors, [], "background stability checks emitted runtime errors");
   } finally {
     dom.window.close();
@@ -707,6 +713,10 @@ async function verifyMobileAssetsAndCache() {
     assert.match(win.spriteFor("yeon", "base", "pig").url, /\/mobile\/yeon-/);
     assert.equal(win.spriteFor("tiger", "angry", "pig").url, "/images/novel/hanbi/angry.webp");
     assert.equal(win.bgUrl("rainStop"), "/images/novel/mobile/rainStop.webp");
+    win.setBg("campus", null, true);
+    const campus = win.shownBg();
+    campus.dispatchEvent(new win.Event("error"));
+    assert.equal(campus.getAttribute("src"), win.SVGBG, "do not retry the same mobile image");
     for (let ep = 0; ep < 12; ep++) { await win.hydrateTo(ep, 0); }
     assert.ok(win.EPISODES.filter(e => Array.isArray(e.beats)).length <= 4, "episode cache grew past four chapters");
     assert.equal(Object.keys(win.NOVEL_EPISODE_LOADS).length, 0, "settled promises retained chapter data");
@@ -803,7 +813,7 @@ async function verifyFestivalLighting() {
     const pulses = () => Array.from(win.document.querySelectorAll(".storyPulse"));
     const points = new Map();
     canonical.forEach((episode, ep) => episode.beats.forEach((beat, bi) => points.set(beat.id, [ep, bi])));
-    for (const id of [...Object.keys(win.STORY_LIGHT), ...Object.keys(win.STORY_PULSES)]) {
+    for (const id of [...Object.keys(win.STORY_LIGHT), ...Object.keys(win.STORY_PULSES), ...Object.keys(win.STORY_PROPS)]) {
       assert.ok(points.has(id), `Missing stage cue ${id}`);
     }
     await win.hydrateTo(...points.get("ep-07:114"));
@@ -827,7 +837,30 @@ async function verifyFestivalLighting() {
     await win.hydrateTo(...points.get("ep-32a:25"));
     assert.equal(light(), undefined);
     assert.equal(pulses().length, 1, "reduced motion requires a single still cue");
+    const prop = () => win.document.querySelector(".storyProp");
+    win.S.reduce = false;
+    win.applyReduceMotion();
+    await win.hydrateTo(...points.get("ep-09:9"));
+    win.finishType();
+    assert.equal(prop().textContent.trim(), "47");
+    win.S.bi++;
+    win.runBeat();
+    assert.equal(prop(), null, "the punchline appeared before the judge finished speaking");
+    win.finishType();
+    assert.equal(prop().textContent.trim(), "48");
+    win.S.reduce = true;
+    win.applyReduceMotion();
+    for (const [id, cue] of Object.entries(win.STORY_PROPS)) {
+      await win.hydrateTo(...points.get(id));
+      assert.equal(prop()?.dataset.cue, cue, id);
+      assert.equal(prop().getAttribute("aria-hidden"), "true");
+      assert.equal(win.document.querySelectorAll(".storyProp").length, 1);
+    }
+    await win.hydrateTo(...points.get("ep-28:48"));
+    assert.equal(prop(), null);
     win.S.skip = true;
+    await win.hydrateTo(...points.get("ep-09:10"));
+    assert.equal(prop(), null, "skip must clear the previous prop");
     win.runBeat();
     assert.equal(pulses().length, 0);
     assert.deepEqual(errors, [], "festival lighting emitted runtime errors");

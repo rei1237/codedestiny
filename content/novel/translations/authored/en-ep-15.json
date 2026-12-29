@@ -16,9 +16,9 @@
     },
     {
       "id": "ep-15:2",
-      "source": "언니가 매일 새벽 여기로 빵을 내려보냈어. 금고 경비 아저씨들 아침밥.",
-      "sourceHash": "6f528b07ca3638b3e47177a13f265da5db08a07cc6b165776b0767db47a4f49f",
-      "t": "My sister sends bread down here every morning before dawn. Breakfast for the vault guards."
+      "source": "여기가 경비 아저씨들 아침 빵 내려보내던 데야. 근데 요새는 줄을 도로 당기면 빵이 고스란히 남아 있대.",
+      "sourceHash": "3f8cc39109812a4229b43c89797307bb15d7da1569b5d0a4a0797da9ca44289a",
+      "t": "This is where my sister used to send the guards their breakfast. Lately, she’d pull the rope back up and all the rolls would still be there."
     },
     {
       "id": "ep-15:3",
@@ -46,9 +46,9 @@
     },
     {
       "id": "ep-15:7",
-      "source": "숙여라. 순찰은 정각마다 돈다. 다음 정각까지 4분.",
-      "sourceHash": "3397edea1c04e09a7e8b8e942391ed72bec38063078fd2de2b8a665112febbac",
-      "t": "Get down. The patrol comes around on the hour. Four minutes until the next one."
+      "source": "숙여. 저 모퉁이를 돌고 나면 다시 여기까지 오는 데 4분이다.",
+      "sourceHash": "95c3fc5e823956a450f0bf95d0d73866dd7a9ba7d078b6f5d4864cf9e5e29048",
+      "t": "Get down. Once that patrol turns the corner, we’ve got four minutes before it comes back around."
     },
     {
       "id": "ep-15:8",
@@ -142,9 +142,9 @@
     },
     {
       "id": "ep-15:23",
-      "source": "당연하지. 이번엔 진짜 맛이니까.",
-      "sourceHash": "d19af705a62db6903deb856fe4b2864c67a548f3f2ec534aaffa11b74b4e47d6",
-      "t": "Of course. This time, the flavor is real."
+      "source": "쉿. 다음 손님이 못 들었나 봐. 한 번 더 해 주시면 안 돼요? 나도 한 번만 더 듣게.",
+      "sourceHash": "056420c441cba3f0077d7fd7c369d454d58b16a70f236ac892df50ac8a3fdb45",
+      "t": "Shh. I don’t think the next customer caught that. Could you say it again? I’d like to hear it again, too."
     },
     {
       "id": "ep-15:24",
@@ -172,9 +172,9 @@
     },
     {
       "id": "ep-15:28",
-      "source": "아이가 끄덕였다. “1분만 더 일하면 엄마한테 가요.” 꼬치를 사이에 두고 겨우 들릴 만큼 작은 목소리였다.",
-      "sourceHash": "4011103ce2da5d4f08847b42472d7aa375e273636e2ff34a984adb887e049f12",
-      "t": "The child nodded. Just one more minute of work, and they could go to their mother, they said softly through the smell of skewers."
+      "source": "아이가 고개를 끄덕였다. “1분만 더 일하면 엄마한테 가요.” 꼬치에 꽂힌 고기를 세더니 작은 것 두 점을 제 쪽으로 밀었다.",
+      "sourceHash": "7dfae6c066cb74cfd1ff9a74b1410a7729b624323b801673c6214d0d5ea4b3f3",
+      "t": "The child nodded. “One more minute of work and I can go home to Mom.” A tiny finger counted the pieces of meat on the skewer, then slid the two smallest ones closer to the handle."
     },
     {
       "id": "ep-15:29",
@@ -184,15 +184,15 @@
     },
     {
       "id": "ep-15:30",
-      "source": "숙녀분, 안 돼요. 그 12분이 일곱째 칸 문값인 거 잊으셨어요? 돌아오는 길에 다시 들러요.",
-      "sourceHash": "fb3a8c5be463d9ce5b679355ec09eeab0b8d7e85b8ea230a4077e4428a98de5a",
-      "t": "Not now, my lady. That's the price of the seventh chamber's door. We'll see them again on the way back."
+      "source": "숙녀분, 문값이 얼마나 들지 몰라요. 1분이 모자라면 우리 중 한 사람은 못 돌아와요. 올라올 때 다시 들르죠.",
+      "sourceHash": "9a27edf0aae5cb81b763b847b949fbb3a4614c0bb4f1bebee9ba743e9445cb02",
+      "t": "We don’t know what the door will cost, miss. A minute short and one of us might not make it back. Let’s stop here on our way up."
     },
     {
       "id": "ep-15:31",
-      "source": "기다려. 돌아올 때 꼭 들를게. 꼬치 식기 전에 먹고 있어.",
-      "sourceHash": "823ad92fb69edc715ff8fd36e480498b3446d444188fc3dec4f4b6477fca1c88",
-      "t": "Wait for me. I'll make sure to stop here on our way back. Eat your skewer before it gets cold."
+      "source": "엄마랑 나눠 먹게? 그럼 여기, 내 것도 가져. 나 올라올 때 꼭 들를게. 약속.",
+      "sourceHash": "d4e792ca1c7d4b43e57e9b60421b1b5bdeac19807c12dc23a89482500ca0b42f",
+      "t": "Saving some for your mom? Here, take mine too. I’ll come see you on the way up. Promise."
     },
     {
       "id": "ep-15:32",
@@ -316,9 +316,9 @@
     },
     {
       "id": "ep-15:52",
-      "source": "넷째, 다섯째, 여섯째 층. 내려갈수록 시간이 짙어졌다. 떨어지는 물방울이 공중에 멈춰 진주처럼 걸려 있었다.",
-      "sourceHash": "6a99d3785b9821da9ea84e26f60b22eda5ea6bb386efdfc765c026229410bcc5",
-      "t": "The fourth, fifth, and sixth levels. Time thickened as they descended. Falling drops of water hung suspended like pearls."
+      "source": "넷째 층에서 꼬치 냄새가 따라붙었다. 모카였다. 다섯째 층에선 물방울 하나가 천장에 한참 매달려 있더니, 여섯째 층에선 아예 허공에 멎어 있었다.",
+      "sourceHash": "af3ef96f357d0460cca8dd0c6f72cddb352c844055347de19a16c85d7c91aab5",
+      "t": "On the fourth level, the smell of skewers caught up with them. So did Moka. On the fifth, a drop of water took forever to fall from the ceiling. On the sixth, the drops hung in midair."
     },
     {
       "id": "ep-15:53",
@@ -358,9 +358,9 @@
     },
     {
       "id": "ep-15:59",
-      "source": "일곱째 칸. 거대한 원형 금고가 열려 있었다. 벽을 따라 수천 개의 모래시계가 층층이 꽂혀 있었다.",
-      "sourceHash": "76e3badd060f6ea20013ecc40ccd66738d89616ab5eb595fc1e07f9e99122c55",
-      "t": "The seventh chamber. A vast circular vault stood open. Thousands of hourglasses lined the walls in tier upon tier."
+      "source": "일곱째 칸. 거대한 원형 금고가 활짝 열려 있었다. 손잡이는 바깥에만 달려 있었다. 안쪽 벽엔 수천 개의 모래시계가 빼곡했다.",
+      "sourceHash": "c360ed5f94caebd55fd7b48e3819a01ff6a690e338bcb62ad7ac075833951847",
+      "t": "The seventh chamber. The great round vault stood wide open. The only handle was on the outside. Inside, thousands of hourglasses lined the walls."
     },
     {
       "id": "ep-15:60",

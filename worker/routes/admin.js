@@ -37,7 +37,7 @@ import { buildZiweiAIPromptWithDomain } from "../lib/ziwei-ai-prompt.js";
 // 베다는 프로덕션(/api/fortune/vedic/ai-prompt)과 같은 빌더를 쓴다.
 // buildVedicAIPromptWithDomain 은 래퍼가 아니라 별도 구현이라 출력이 달라진다.
 import { buildVedicAIPrompt } from "../lib/vedic-ai-prompt.js";
-import { calculateZiweiAiChart, describeBrightness } from "../lib/ziwei-ai-chart.js";
+import { calculateZiweiAiChart, describeBrightness, rankZiweiMainPalaces } from "../lib/ziwei-ai-chart.js";
 import { primePromptTemplateOverrides } from "../lib/cms-prompts.js";
 import { buildPromptLabResult, hasPromptLabLoader } from "../lib/admin-prompt-lab-loaders.js";
 import { getAdminPromptLabService, isBuiltInPromptLabService, promptLabServiceNeeds, promptLabServiceNeedsCoordinates } from "../../lib/admin/prompt-lab-registry.mjs";
@@ -1548,15 +1548,8 @@ export function buildAdminZiweiChartFromEngine(profile) {
 
   const strongestPalaces = Array.isArray(chart?.keyFeatures?.strongestPalaces) ? chart.keyFeatures.strongestPalaces : [];
   const strongestName = strongestPalaces[0]?.palace || "";
-  // keyFeatures.strongestPalaces 는 상위 3개만 담기므로 그 마지막을 "가장 약한 궁"으로 쓰면 라벨과 내용이 어긋난다.
-  // 엔진과 같은 점수식(주성*3 + 보조성 - 살성)을 12궁 전체에 적용해 실제 최약궁을 고른다.
-  const scoredPalaces = (Array.isArray(chart.palaces) ? chart.palaces : []).map((palace) => ({
-    name: palace?.name || "",
-    score: (palace?.mainStars?.length || 0) * 3 + (palace?.assistantStars?.length || 0) - (palace?.maleficStars?.length || 0),
-  }));
-  const weakestName = scoredPalaces.length
-    ? scoredPalaces.slice().sort((a, b) => a.score - b.score)[0].name
-    : "";
+  // 상위 세 궁으로는 마지막 자리를 알 수 없다. 상담과 같은 기준으로 전체를 본다.
+  const weakestName = rankZiweiMainPalaces(chart.palaces).at(-1)?.palace || "";
   const sihua = chart.fourTransformations && typeof chart.fourTransformations === "object" ? chart.fourTransformations : {};
 
   return {

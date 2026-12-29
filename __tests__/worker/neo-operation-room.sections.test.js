@@ -4,6 +4,7 @@
  */
 import {
   NEO_INITIAL_SECTIONS,
+  NEO_PROMPT_VERSION,
   NEO_REFINED_SECTIONS,
   buildNeoInitialSectionPrompt,
   buildNeoRefinedSectionPrompt,
@@ -43,6 +44,24 @@ describe("neo section registries", () => {
     const initIds = NEO_INITIAL_SECTIONS.map((s) => s.id);
     expect(initIds).toEqual(expect.arrayContaining(["topicStyle", "topicAreaBreakdown", "topicTiming"]));
   });
+});
+
+test("상황별 조언은 기존 항목 수를 지키고 사용자가 물은 기간을 남긴다", () => {
+  const ctx = { ...input, neoPromptVersion: NEO_PROMPT_VERSION, methodSummary, question: "다음 달에 이직을 해도 될까?" };
+  const initial = NEO_INITIAL_SECTIONS.find(s => s.id === "sevenDayMission");
+  expect(initial.counts.sevenDayMission).toBe(7);
+  const first = buildNeoInitialSectionPrompt(initial, ctx);
+  expect(first).toContain("다음 달에 이직");
+  expect(first).toContain("항목 번호");
+  expect(first).toContain("요청한 기간");
+  const followUps = ["thirtyDayWeek12", "thirtyDayWeek34"].map(id => {
+    const section = NEO_REFINED_SECTIONS.find(s => s.id === id);
+    expect(section.counts[id]).toBe(2);
+    return buildNeoRefinedSectionPrompt(section, { ...ctx, initialBriefing: {}, realityCheck: { freeform: "면접을 마쳤어" } });
+  });
+  expect(followUps[0]).toContain("시도와 보류");
+  expect(followUps[1]).toContain("유지와 전환");
+  expect([first, ...followUps].join(" ")).not.toMatch(/7일 전투|30일 장기|[1-7](일차|주차)/);
 });
 
 describe("buildNeoInitialSectionPrompt", () => {

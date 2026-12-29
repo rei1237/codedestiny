@@ -212,6 +212,7 @@ test("tea compares all content errors so fixing one issue does not hide another"
   const ctx = {
     ...specialist,
     resolveSajuCategoryRule: () => ({ requiredTerms: [] }), getSajuRequiredSectionTitles: () => ["required"],
+    sajuSectionMatchKey: title => title, // 이 검사의 가상 제목 required에는 구버전 별칭이 없다.
     normalizeDeepSections: rows => rows, assertText: value => { if (!value) throw Error("empty"); },
     collectConsultText: value => value.saju.deepSections[0].body,
     getSajuMinResultChars: () => 20000,
@@ -256,7 +257,7 @@ test("tea sukuyo candidate comparison omits total length but final delivery stil
 
 test("tea reading passes the optional block only to a consented bounded group request", async () => {
   const sent = [];
-  const ctx = {setTimeout, clearTimeout, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS: 12000, FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:50000,
+  const ctx = {setTimeout, clearTimeout, usesTeaQuestionAdvice: request => request.teaPromptRevision >= 10, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS: 12000, FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:50000,
     buildUserPrompt: ()=>'{"facts":["kept"]}', buildSystemPrompt:()=>'system', appendAnswerVoice: x=>x,
     callGeminiText: async (_env, text, opts) => {sent.push({text,opts});return {ok:true,provider:'gemini',model:'flash',text:'{"emotionAnalysis":"2015년 직업은 힘들었어요."}'};},
     workersAiInputTokenUpperBound:()=>100, clampSyncLlmTimeoutMs:x=>x, fortuneTeaGroupResponseSchema:()=>({}),
@@ -293,7 +294,7 @@ test.each(["on","off","revoked","revision","other","insufficient","engine-error"
  const h=teaHarness(state);
  const calibration={engines:{saju:{status:"available",overall:{status:scenario==="insufficient"?"insufficient":"applied"},used:[{year:2015,domain:"career",outcome:"good"},{year:2016,domain:"money",outcome:"bad"}]}}};
  Object.assign(h.ctx, require('../../worker/lib/consultation-life-history.js'), require('../../lib/fortune-tea-house/saju-category.js'), {
-   setTimeout,clearTimeout, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS:12000,FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:47500,
+   setTimeout,clearTimeout, usesTeaQuestionAdvice: request => request.teaPromptRevision >= 10, FORTUNE_TEA_GROUP_MAX_OUTPUT_TOKENS:12000,FORTUNE_TEA_SHINSAL_PROMPT_BUDGET:47500,
    buildUserPrompt:()=>JSON.stringify({question:state.request.question,chart:"calculated"}), buildSystemPrompt:()=>"system",appendAnswerVoice:x=>x,
    guardLifeHistoryContradiction:require('../../lib/life-calibration/personal-history-block.mjs').guardLifeHistoryContradiction,
    loadTeaHistory:jest.fn(async(_env,args)=>{

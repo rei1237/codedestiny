@@ -143,7 +143,20 @@
       },
       "again": "Draw again",
       "restart": "Start over",
-      "change": "{answer}, change answer"
+      "change": "{answer}, change answer",
+      "modeNotes": {
+        "free": "Readings you can start for free",
+        "friend": "Readings to explore together",
+        "deep": "A paid reading about your concern"
+      },
+      "deck": "Pick a card",
+      "deckNote": "Each card holds a reading chosen for you.",
+      "openCard": "Reveal card {n}",
+      "all": "See all recommendations",
+      "chosen": "A reading chosen by Yeoni",
+      "open": "View reading",
+      "back": "Previous step",
+      "close": "Close recommendations"
     },
     "reason": {
       "need": {

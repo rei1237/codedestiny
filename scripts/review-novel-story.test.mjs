@@ -35,6 +35,18 @@ test('현재 정본에서 초상, 시점, 회수 장면을 하나씩 뒤바꾸�
   ]);
 });
 
+test('대사는 남아도 음정·답장·시간 정산·축가의 결과가 뒤집히면 잡는다', () => {
+  const draft = JSON.parse(readFileSync(new URL('../content/novel/episodes.source.json', import.meta.url), 'utf8'));
+  const edits = {
+    'ep-07:54': '끝음이 올라갔다. 노래다.',
+    'ep-16:61': '[ 꽃돼지 → 아기 토끼 00:01:00 ] [ 집까지 남은 빚 00:01:00 ]',
+    'ep-28:47': '사진 옆에도 서운했어 옆에도 1이 남아 있었다.',
+    'ep-53:50': '모카 씨가 랩을 했어요.',
+  };
+  for (const b of draft.episodes.flatMap(ep => ep.beats)) if (edits[b.id]) b.t = edits[b.id];
+  assert.deepEqual(reviewStory(draft).issues.map(i => i.id).sort(), Object.keys(edits).sort());
+});
+
 test('재판관과 문지기를 분리한다. 등불 압수와 섬의 침묵은 다르다', () => {
   const draft = source(
     beat('1', 'n', '까마귀는 무성이었다.'),
@@ -144,4 +156,54 @@ test('사진을 보내지 않거나 감탄사를 센 날이 달라지면 해당 
   scenes.get('prologue:33').t = '사진만 저장했다.';
   scenes.get('ep-09:59').t = '오늘 감탄사 수와 같군.';
   assert.deepEqual(reviewStory(draft).issues.map(i => i.id).sort(), ['ep-09:59', 'prologue:33']);
+});
+
+test('결심처럼 보이는 감상보다 행동과 변화가 함께 있는 대목을 먼저 제시한다', () => {
+  const draft = source(
+    beat('a', 'mu', '안 돼.'), beat('b', 'moka', '갚기 힘들겠다.'),
+    beat('c', 'n', '돌문이 안 열려요.'), beat('d', 'neo', '열쇠는?'),
+    beat('e', 'moka', '하나 남았어.'), beat('f', 'n', '모카가 마지막 열쇠를 건넸다.'),
+    beat('g', 'sys', '봉인 해제'), beat('h', 'neo', '문이 열린다!'));
+  const result = reviewStory(draft, rules);
+  const [window] = result.chapters[0].decisions;
+  assert.equal(window.actor, 'moka');
+  assert.deepEqual(window.leadIn.map(b => b.id), ['d', 'e']);
+  assert.deepEqual([window.obstacle.id, window.choice.id, window.change.id, window.response.id], ['c', 'f', 'g', 'h']);
+  const page = formatReview(result, { episode: 'EP.01' });
+  assert.match(page, /행동 · 모카/);
+  assert.match(page, /다른 인물의 반응 · h/);
+  assert.equal(page.split('봉인 해제').length, 2);
+});
+
+test('배경과 분기, 먼 대사, 같은 인물의 독백은 갈등이나 상대의 반응으로 엮지 않는다', () => {
+  for (const gap of [[{ bg: 'sea' }], [{ choice: [] }], [{}, {}, {}]]) {
+    const draft = source(beat('a', 'neo', '안 돼.'),
+      ...gap.map((extra, i) => ({ ...beat(String(i), 'n', '날이 밝았다.'), ...extra })),
+      beat('b', 'moka', '내가 먼저 갈게.'), beat('c', 'moka', '갈 수 있어.'),
+      { ...beat('d', 'neo', '어디로?'), bg: 'boat' });
+    const [chapter] = reviewStory(draft, rules).chapters;
+    assert.equal(chapter.obstacle, null);
+    assert.equal(chapter.choice.id, 'b');
+    assert.equal(chapter.after.id, 'c');
+    assert.equal(chapter.decisions[0].response, null);
+  }
+});
+
+test('16화에는 알을 두고 달린 행동과 아이에게 직접 시간을 건넨 결과가 함께 남는다', () => {
+  const draft = JSON.parse(readFileSync(new URL('../content/novel/episodes.source.json', import.meta.url), 'utf8'));
+  const chapter = reviewStory(draft).chapters.find(c => c.no === 'EP.16');
+  assert.deepEqual([chapter.obstacle.id, chapter.choice.id, chapter.after.id], ['ep-16:57', 'ep-16:60', 'ep-16:61']);
+  assert.equal(chapter.decisions[0].actor, 'yeon');
+  assert.ok(chapter.decisions.some(d => d.choice.id === 'ep-16:48' && d.response.id === 'ep-16:49'));
+});
+
+test('인용 속 행동을 지문의 주어에게 돌리지 않고 실제 행위자의 대답까지 보여 준다', () => {
+  const draft = source(
+    beat('1', 'ln', '못 나가.'), beat('2', 'n', '“윤달이 열쇠를 건넸다.” 루나가 책을 읽었다.'),
+    beat('3', 'n', '모카가 열쇠를 내밀었다.'), beat('4', 'mu', '왜 줘?'), beat('5', 'moka', '가져.'));
+  const result = reviewStory(draft, rules);
+  const [chapter] = result.chapters;
+  assert.deepEqual(chapter.decisions.map(d => d.actor), ['moka']);
+  assert.equal(chapter.decisions[0].reply.id, '5');
+  assert.match(formatReview(result, { episode: 'EP.01' }), /이어진 대답 · 5/);
 });

@@ -183,6 +183,31 @@ describe("운명 찻집 타로 — 카드별 해석", () => {
     expectEveryCardExplained(payload.result, count);
   });
 
+  test.each([true, false])("질문별 조언 버전은 최초 생성 때 고정되고 재개할 때 달라지지 않는다 (기존 상담 %s)", async (legacy) => {
+    callGeminiTextMock.mockResolvedValue({ ok: true, provider: "gemini", model: "fixture", text: JSON.stringify(buildLlmPayload("three")) });
+    const body = { ...consultBody({ attemptId: "tarot-advice-" + legacy }), teaPromptRevision: 9 };
+    expect((await postConsultOnce(body)).status).toBe(202);
+    const collection = fakeDb.collection("fortune_tea_house_results");
+    const saved = await collection.find({}).next();
+    expect(saved.generationCheckpoint.request.teaPromptRevision).toBe(10);
+    const retained = Object.keys(saved.generationCheckpoint.parts);
+    expect(retained.length).toBeGreaterThan(0);
+    const firstGroups = callGeminiTextMock.mock.calls.map(([,raw]) => JSON.parse(raw).groupRule.group);
+    if (legacy) await collection.updateOne({ _id: saved._id }, { $unset: { "generationCheckpoint.request.teaPromptRevision": 1 } });
+    callGeminiTextMock.mockClear();
+    const { status, payload } = await postConsult({ ...body, teaPromptRevision: legacy ? 10 : 9 });
+    expect(status).toBe(200);
+    expect(payload.result.choiceSimulation).toHaveLength(4);
+    expect(callGeminiTextMock.mock.calls.length).toBeGreaterThan(0);
+    for (const [,raw] of callGeminiTextMock.mock.calls) {
+      const prompt = JSON.parse(raw);
+      expect(firstGroups).not.toContain(prompt.groupRule.group);
+      expect(Boolean(prompt.adviceRule)).toBe(!legacy);
+      expect(prompt.tarotQualityRule.requiredCategoryTerms.includes("30일")).toBe(legacy);
+      expect(prompt.tarotQualityRule.requiredDeepSections).toContain(legacy ? "30일 금전 회복 플랜" : "지킬 돈과 써도 되는 돈");
+    }
+  });
+
   test("새 상담은 태도 묶음을 저장하고 끝까지 그 묶음만 읽어 여는 말을 보강한다", async () => {
     callGeminiTextMock.mockImplementation(async () => ({ ok: true, provider: "gemini", model: "gemini-2.5-flash", text: JSON.stringify(buildLlmPayload("five")) }));
     const { status, payload } = await postConsult(consultBody({ spread: "five", attemptId: "cardwise-traits" }), { TRAIT_PROFILE_V2: "tea-house-tarot" });

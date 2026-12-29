@@ -15,7 +15,7 @@
 // 두 홈 본문 복귀(2026-11-24 사용자 결정 "두 홈 모두 복귀"): POPULAR_TOP5_HOME_BODY_ENABLED=false 면 `/` 와
 // `/ggulggul/` 본문에서만 빠지고 '모든 운세' 시트 안 랭킹은 남는다(복귀 전 화면). 끈 뒤 sync:public.
 
-import { findPopularService, POPULAR_SERVICES, POPULAR_TOP_N, POPULAR_WINDOW_DAYS, rankPopularServices } from './popular-services.mjs';
+import { SHOWCASE_QUESTIONS, serviceArtwork, findPopularService, POPULAR_SERVICES, POPULAR_TOP_N, POPULAR_WINDOW_DAYS, rankPopularServices } from './popular-services.mjs';
 
 export const POPULAR_TOP5_ENABLED = true;
 export const POPULAR_TOP5_HOME_BODY_ENABLED = true;
@@ -29,23 +29,7 @@ export const POPULAR_TOP5_CURATED_TITLE = '운영진이 고른 상담';
 export const POPULAR_TOP5_SHOWCASE_TITLE = `추천 상담 ${POPULAR_TOP_N}선`;
 
 // 순서가 바뀌어도 질문은 상품을 따라간다. id는 popular-services.mjs의 화면용 id다.
-const SHOWCASE_QUESTIONS = Object.freeze({
-  'love-secret-ai': '먼저 연락해도 될까요?',
-  'new-year-ai': '올해 일과 돈은 어떻게 풀릴까요?',
-  'life-book-ai': '내게 맞는 일은 무엇일까요?',
-  'master-love-codex': '나는 어떤 사람에게 끌릴까요?',
-  'fortune-tea-house': '멀어진 사이, 다시 다가갈까요?',
-  'neo-operation-room': '지금 제일 먼저 할 일은 뭘까요?',
-  'fusion-fortune': '일과 연애, 어디에 힘을 쏟을까요?',
-  'heukwol': '어느 달에 여유를 두면 좋을까요?',
-  'karma-destiny-ai': '왜 비슷한 갈등이 반복될까요?',
-  'fortune-chat': '얽힌 고민을 어디서부터 풀까요?',
-  'naming-ai': '아이에게 어떤 이름이 어울릴까요?',
-  'saju-sibyl': '올해 직장에서 뭘 준비할까요?',
-  'nakshatra-ai': '우리는 왜 마음 쓰는 게 다를까요?',
-  'tarot-mindscan': '그 사람은 왜 말과 행동이 다를까요?',
-  'neo-consultation': '회사를 옮길까요, 더 다닐까요?',
-});
+
 
 function curatedTitle(showcase) {
   return showcase ? POPULAR_TOP5_SHOWCASE_TITLE : POPULAR_TOP5_CURATED_TITLE;
@@ -148,9 +132,14 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
     link.dataset.cdPop5Service = row.service.id;
     const thumb = el(doc, 'span', 'cd-pop5__thumb');
     const img = el(doc, 'img', 'cd-pop5__img');
-    img.src = row.service.image;
-    img.width = 44;
-    img.height = 44;
+    const cover = showcase && serviceArtwork(row.service.id);
+    img.src = cover ? cover.src : row.service.image;
+    if (cover) {
+      img.srcset = cover.srcSet;
+      img.sizes = '(max-width: 800px) 36vw, 212px';
+    }
+    img.width = cover ? 480 : 44;
+    img.height = cover ? 320 : 44;
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -184,6 +173,7 @@ export function renderPopularTop5(section, payload, { surface = 'home', fallback
 export function popularFallbackPayload() {
   return { ok: true, asOf: '', windowDays: POPULAR_WINDOW_DAYS, items: rankPopularServices([]) };
 }
+
 
 function kstDate(now = Date.now()) {
   return new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);

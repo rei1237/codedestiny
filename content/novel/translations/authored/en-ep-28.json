@@ -154,9 +154,9 @@
     },
     {
       "id": "ep-28:25",
-      "source": "(그날 진짜 최악이었지. 우산 뒤집히고, 버스 놓치고, 별점 테러하고.)",
-      "sourceHash": "48b74ec5f7b8b3f5e75f53d580172be9209ef255f99db0ceb6dbb692184297dc",
-      "t": "(That day really was the worst. Umbrella flipped, bus missed, angry ratings posted.)"
+      "source": "(아, 그날. 버스에서 카드 네 번 찍은 날. 우산은 뒤집히고 삼각김밥은 더럽게 맵고.)",
+      "sourceHash": "311aabf93e2c9c78414b985cb7c086f0bd92e288fb87cec1d77815711114c266",
+      "t": "(Oh, that day. Four taps to get on the bus, an inside-out umbrella, and a rice ball hot enough to take the skin off my tongue.)"
     },
     {
       "id": "ep-28:26",
@@ -190,9 +190,9 @@
     },
     {
       "id": "ep-28:31",
-      "source": "카드 대신 우산을 집어 들었다. 부러진 살에 테이프를 감고 휜 곳은 천천히 손으로 폈다. 이번에도 잡아당기지 않고 밀어서.",
-      "sourceHash": "1077a4c6fdebc7c3ebbec40a55802e7a2ea20a35dbbff69c9c8a5f6bcc699182",
-      "t": "Instead of the card, Yeoni picked up the umbrella. They taped the broken ribs and slowly straightened the bent ones by hand. Not pulling. Pushing."
+      "source": "카드는 두고 우산을 집었다. 부러진 살 두 대에 테이프를 감고, 남은 한 뼘은 손잡이에 둘렀다. 휜 살은 이번에도 잡아당기지 않고 밀어서 폈다.",
+      "sourceHash": "e86a7f11e36c5314afdaa52df253cbc216a5d44ad2f0c036f298ade38054af19",
+      "t": "Yeoni left the card where it was and picked up the umbrella. She taped up the two broken ribs and wound the last few inches around the handle. Just like before, she pushed the bent rib straight instead of pulling it."
     },
     {
       "id": "ep-28:32",
@@ -202,9 +202,9 @@
     },
     {
       "id": "ep-28:33",
-      "source": "우산이 펴졌다. 조금 삐뚤었지만 비는 막을 수 있었다. 연이는 그게 마음에 들었다.",
-      "sourceHash": "78d37abd2ba170207c2e445c8f9017117a977ec53c1d70f90563bee0841f37fe",
-      "t": "The umbrella opened. A little crooked, but it would keep out rain. Yeoni liked it."
+      "source": "버튼을 누르자 삐딱하게나마 우산이 펴졌다. 어젯밤부터 누른 버튼 중에 이게 제일 말을 잘 들었다.",
+      "sourceHash": "84b4e5cd56d4b9f6162fc36b28fc28429c025bbbe762bcb82e4e7ad1db9d74ae",
+      "t": "The umbrella popped open at a slight angle. Of all the buttons she’d pressed since last night, this one was by far the best behaved."
     },
     {
       "id": "ep-28:34",
@@ -268,63 +268,63 @@
     },
     {
       "id": "ep-28:44",
-      "source": "학교 가는 길은 이상할 만큼 순조로웠다. 버스는 정시에 왔고, 앞자리가 비어 있었다.",
-      "sourceHash": "d654fe1aef0e28ff3aa083ef8abb75fd65659cb8956c93138f85d8687e754463",
-      "t": "The trip to school was strangely smooth. The bus came on time, with a front seat empty."
+      "source": "정류장에 도착하자마자 버스가 왔다. 교통카드가 단번에 찍혔다. 심지어 앉았다.",
+      "sourceHash": "db1e83fd8b0c54b92292d9e390e1fcd7553c5790aa56f5e5347d5cb36e6f507c",
+      "t": "The bus pulled up as she reached the stop. Her pass worked on the first tap. She even got a seat."
     },
     {
       "id": "ep-28:45",
-      "source": "자판기에 동전을 넣자 음료가 하나 떨어졌다. 교수님은 지각한 연이를 보고도 웃으며 출석을 불러 주었다.",
-      "sourceHash": "1ad2d57c8fc250b06f3f6c93f597d0d86d2d411fb01259c6805ce8e797953634",
-      "t": "She put a coin in a vending machine; one drink fell out. Though she was late, her professor smiled and marked her present."
+      "source": "강의실까지 냅다 뛰었더니 교수님도 저쪽 복도에서 뛰어오고 계셨다. 눈이 마주치자 둘 다 걷기 시작했다.",
+      "sourceHash": "e692229e4056f41aefadbeff8dfe00cbb1ded9a478a20aaee85113dc7a1a981b",
+      "t": "She sprinted to class. So did the professor, from the other end of the hall. They made eye contact and both slowed to a walk."
     },
     {
       "id": "ep-28:46",
-      "source": "이상해. 너무 이상해. 오늘 아무도 내 발을 안 밟았어.",
-      "sourceHash": "debf1780165f21ff4b58702fadd4c40a8942baf8b32f76a0caa2efbb07fb39e6",
-      "t": "Weird. So weird. Nobody stepped on my foot today."
+      "source": "오늘 내 불운 결근했나 봐. 이따 복권 사야지.",
+      "sourceHash": "3e1e20fda38919b81dae32bf585c1fb132bfda4e9d7ed83f2f6886f41699ad17",
+      "t": "My bad luck called in sick. I’m buying a lottery ticket after class."
     },
     {
       "id": "ep-28:47",
-      "source": "강의실 앞에서 동기 하나가 연이를 붙잡았다. 조별 과제 자료를 날린 줄 알았는데, 연이 파일만 멀쩡히 살아 있다고 했다.",
-      "sourceHash": "ef104ef56a7c0a6266a00b1436544c5fcccc00e45f13b80e7f6d4ad1e1b7841f",
-      "t": "Outside the classroom, a classmate caught Yeoni. They thought the group-project materials were lost, but Yeoni's file alone had survived intact."
+      "source": "늘 앉던 자리에 그 애가 있었다. 휴대폰에 점 세 개가 깜빡였다. 사진 옆에도, ‘서운했어’ 옆에도 1이 없었다.",
+      "sourceHash": "7add1db99e41905aefff91ae4ee199e3cc3862247b50817c118b9c2c6bdf6ea0",
+      "t": "Her friend was in their usual spot. Three dots pulsed on Yeoni’s phone. Both little 1s were gone, beside the photo and beside “I felt a little hurt.”"
     },
     {
       "id": "ep-28:48",
-      "source": "내 파일만? 원래 내 파일이 제일 먼저 날아가는 게 국룰인데.",
-      "sourceHash": "054fb6bf4130cf8eaf80a3cff9fdbe3c0a84b1df8ae74fe6966bb32091efd178",
-      "t": "Only my file? Usually mine is the first one to vanish. That's practically a law of nature."
+      "source": "너 지금 나 옆에 앉았는데 톡으로 대답하려고?",
+      "sourceHash": "64b17f332bc09b1d4f7bc0a23f2436c122a418ea940ea238585796fcc70ea943",
+      "t": "I’m sitting right here. You’re gonna text me?"
     },
     {
       "id": "ep-28:49",
-      "source": "동기는 연이를 구세주 보듯 보았다. 연이는 어색하게 웃었다. 칭찬받는 쪽은 익숙하지 않았다.",
-      "sourceHash": "812e3471fc7f806e95418e5040786b7b169c0c702f9bcbe7d50cb9bfc0307595",
-      "t": "The classmate looked at Yeoni like a savior. Yeoni smiled awkwardly. Being the one praised was unfamiliar."
+      "source": "‘말로 하면 울 것 같아서.’ 곧 한 줄이 더 왔다. ‘미안해. 근데 너 그날 왜 자꾸 문 닫았어? 나 밖에서 계속 아래 버튼 눌렀는데.’",
+      "sourceHash": "ba16db64ca2a727e93dd05ed7b9efac44a6a701fcf0f414051388c9f7c081025",
+      "t": "“I’ll cry if I say it.” Then another bubble. “I’m sorry. But why’d you keep closing the doors that day? I was outside pressing Down the whole time.”"
     },
     {
       "id": "ep-28:50",
-      "source": "오늘 불운이 결근했나 봐. 복권 사야 하나.",
-      "sourceHash": "2125688fbd71981c87d9914c9eb81499edd03c99121e325f8aefb3e03c9e7718",
-      "t": "Bad luck called in sick today. Should I buy a lottery ticket?"
+      "source": "……그게 너였어?",
+      "sourceHash": "fea83bff27a47cb395912436baee37cf59ebbb550259fe6f34d1aec6903009bf",
+      "t": "…That was you?"
     },
     {
       "id": "ep-28:51",
-      "source": "가방 속에서 휴대폰이 진동했다. 메시지 미리보기 창에 한 줄이 떠 있었다. 발신자는 없었다.",
-      "sourceHash": "30b283964ca6240f6632632f1e2cdb67fb3e4fe22d72ffcab9b0724f60fe0ed7",
-      "t": "The phone in their bag vibrated. One line appeared in the message preview. No sender."
+      "source": "그 애가 고개를 끄덕였다. 연이는 책상 밑으로 손을 뻗어 그 애 손을 잡았다. 한 손씩 남아서 둘 다 한참을 엄지로만 쳤다.",
+      "sourceHash": "afe4cd1fc9398136e3c01694d51f3c7f7908f8c51a6559bd04a6bf8bc4511081",
+      "t": "Her friend nodded. Under the desk, Yeoni took her hand. They kept texting for a good while, down to one thumb apiece."
     },
     {
       "id": "ep-28:52",
-      "source": "「고객센터입니다. 고객님 운 잔고는 0입니다. 복권은 권장하지 않습니다.」",
-      "sourceHash": "04eba721c3dc4fbf2da0c000b563fc92a540cdd8cbe169f5c5df88c52a89543b",
-      "t": "'Customer service. Your luck balance is zero. Lottery tickets are not recommended.'"
+      "source": "그 애가 두 손 다 꺼내 코를 푸는데도 답장이 하나 더 왔다. 「고객센터입니다. 고객님 운 잔고는 0입니다. 복권은 권장하지 않습니다.」",
+      "sourceHash": "60190ccfdfeb654806e1f597d2b18aaccb8e49ad3967930b064f0f3a82186315",
+      "t": "Her friend had both hands busy blowing her nose when one more reply came in. “Customer Support here. Your luck balance is zero. We advise against the lottery.”"
     },
     {
       "id": "ep-28:53",
-      "source": "(언제 문자를 보냈지? 고객센터면 비밀번호쯤은 다 아는 건가.)",
-      "sourceHash": "67afc619a066df7667d69f7f1d6f6008d5e78672a4b08c3504d062af62bc7225",
-      "t": "(When did he text? Does customer service know passwords too?)"
+      "source": "(복권 얘긴 혼잣말이었는데. 얘네 어디부터 듣고 있었어?)",
+      "sourceHash": "140f922a6aff4caef05e63b66f20c5dbede329736ea8c1895b58da5947f7c55a",
+      "t": "(I said that out loud. How long have these guys been listening?)"
     },
     {
       "id": "ep-28:54",

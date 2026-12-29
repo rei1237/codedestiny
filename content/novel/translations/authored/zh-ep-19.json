@@ -188,11 +188,11 @@
     },
     {
       "id": "ep-19:20",
-      "source": "아저씨. 0쪽이에요.",
-      "sourceHash": "5edc7553bd146a692484a12ef3e52564a6b87f2ef5ea9a334bd9088bc6cf8598",
+      "source": "윤달. 이거 쪽수가… 0쪽이에요.",
+      "sourceHash": "fe868bca6ddc0c8c65a40be51480fe39b9878e866ef4f0ad9c1d8fdaf56ea338",
       "translations": {
-        "zh-CN": "叔叔。是零页。",
-        "zh-TW": "叔叔。是零頁。"
+        "zh-CN": "闰月，这本书的页数是……零。",
+        "zh-TW": "閏月，這本書的頁數是……零。"
       }
     },
     {
@@ -744,11 +744,11 @@
     },
     {
       "id": "ep-19:80",
-      "source": "아저씨, 그만해요! 구멍이 커지잖아요!",
-      "sourceHash": "d2714fbc7eaddbc821efd4c07013214ca1acf50893298d7b5193315e7201f770",
+      "source": "윤달, 손 내려요! 벌써 손목까지 왔잖아요!",
+      "sourceHash": "a3e9d0a7d114ee19af28b443b52b16c928bb8f1f8bcde7e2d780abea4b567816",
       "translations": {
-        "zh-CN": "叔叔，停下！洞在变大啊！",
-        "zh-TW": "叔叔，停下！洞在變大啊！"
+        "zh-CN": "闰月，把手放下！那个洞都快到手腕了！",
+        "zh-TW": "閏月，把手放下！那個洞都快到手腕了！"
       }
     },
     {

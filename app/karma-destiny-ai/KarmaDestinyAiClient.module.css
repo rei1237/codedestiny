@@ -1,2 +1,11 @@
 .page { padding-bottom: max(104px, calc(env(safe-area-inset-bottom) + 88px)); }
+.choice, .partner { min-width: 0; margin: 22px 0; padding: 0; border: 0; color: #fff2df; }
+.choice legend, .partner legend { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.choice > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choice button { min-height: 48px; padding: 8px; border-radius: 10px; background: #ffffff08; color: #e9dce0; border: 1px solid #af8d924d; font: inherit; cursor: pointer; word-break: keep-all; }
+.choice button[aria-pressed="true"] { color: #ffedc8; border-color: #dfbe83; background: #d1a15e24; font-weight: 700; }
+.choice button:focus-visible { outline: 2px solid #f9ce87; outline-offset: 2px; }
+.choice p, .partner p { color: #e0ccd2; font-size: 14px; line-height: 1.65; margin: 10px 0 12px; word-break: keep-all; }
+.partner { border-top: 1px solid #876b76; padding-top: 4px; }
+.partner legend { padding-right: 12px; margin-bottom: 0; }
 @media (max-width: 900px) { .page { padding: 12px 12px max(94px, calc(env(safe-area-inset-bottom) + 78px)); } }

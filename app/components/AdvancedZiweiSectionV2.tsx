@@ -1026,8 +1026,8 @@ export default function AdvancedZiweiSectionV2({
     ),
   ].slice(0, 6);
   const routineBlocks = [
-    { heading: copy.thisWeekHeading, items: activeChapter.routine7Days || [] },
-    { heading: copy.thisMonthHeading, items: activeChapter.routine30Days || [] },
+    { heading: copy.firstStepHeading, items: activeChapter.routine7Days || [] },
+    { heading: copy.lookBackHeading, items: activeChapter.routine30Days || [] },
   ].filter((block) => block.items.length);
 
   const activePalaceSihua = activePalace
@@ -1386,7 +1386,7 @@ export default function AdvancedZiweiSectionV2({
               </div>
             ) : null}
 
-            {/* (4) 읽고 나서 할 것 - 처방/실천 + 7일·30일 루틴. */}
+            {/* (4) 지금 할 수 있는 일과 다시 살펴볼 점. */}
             <div className="mt-5 grid gap-3 lg:grid-cols-2">
               {doNowItems.length ? (
                 <div className="rounded-2xl border border-emerald-200/20 bg-emerald-200/8 p-4">

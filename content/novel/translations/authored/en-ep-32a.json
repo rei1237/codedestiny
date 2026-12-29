@@ -40,9 +40,9 @@
     },
     {
       "id": "ep-32a:6",
-      "source": "다섯 번째 종이 울렸다. 네오가 한쪽 무릎을 꿇고 바닥을 짚었다. 잿빛이 턱밑까지 올라와 있었다.",
-      "sourceHash": "1fd8fea0154c27bf902bcc66b298102e7bf4dce0f31de3a8a6419535fcdcd2b4",
-      "t": "The fifth bell rang. Neo dropped to one knee and braced a hand on the floor. The gray had reached beneath his chin."
+      "source": "다섯 번째 종이 울리자 무릎을 꿇은 네오의 몸이 앞으로 쏠렸다. 두 손으로 겨우 바닥을 짚었다. 잿빛이 턱밑까지 올라왔다.",
+      "sourceHash": "f1e307098ca403b693b87bb0ae2206647b290b83952a49bd5fa7c862976f53f6",
+      "t": "At the fifth chime Neo pitched forward on his knees, barely catching himself on both hands. The gray had crept up under his chin."
     },
     {
       "id": "ep-32a:7",
@@ -244,9 +244,9 @@
     },
     {
       "id": "ep-32a:40",
-      "source": "일곱 번째 종이 울렸다. 여태껏 쇠를 내려치던 둔탁한 소리와 달리 맑고 길게 퍼져 나갔다. 문이 열렸다는 신호였다.",
-      "sourceHash": "c9b8d28a01c0984d014db5b08ac3622bcbf10344bbac423846662835ad96fca8",
-      "t": "The seventh bell rang. But the sound had changed. It spread clear and bright instead of clanging against metal. It announced an open door."
+      "source": "일곱 번째 종소리가 유난히 맑고 길었다. 다들 숨을 죽이고 여덟 번째를 기다렸다. 철컥. 문빗장이 풀렸다.",
+      "sourceHash": "1083d9471b335087f2f7f3f27d1c2df736c71eccb6512f20dc75fd092a82230c",
+      "t": "The seventh note rang out long and clear. Everyone held their breath for the eighth. Click. The bolt on the door slid back."
     },
     {
       "id": "ep-32a:41",

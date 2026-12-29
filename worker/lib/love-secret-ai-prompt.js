@@ -1,4 +1,5 @@
 import { salvageTruncatedJsonObject } from "../../lib/llm-text.js";
+import { LOVE_ADVICE_TITLES } from "./love-secret-advice.js";
 import { jsonSchemaFromExample } from "./json-text-repair.js";
 import { countPaidReportBodyChars, dropRepeatedReportSentences, hasRepeatedReportPassage } from "./paid-report-quality.js";
 import { buildLoveSecretGroupFacts, buildLoveSecretLuckJudgement, compactSajuForFollowUp } from "./love-secret-ai-facts.js";
@@ -385,11 +386,29 @@ export const LOVE_SECRET_AI_DUAL_GROUPS = deriveLoveDualGroups(LOVE_SECRET_AI_CO
 export const LOVE_SECRET_AI_COMPAT_GROUPS = deriveLoveCompatGroups(LOVE_SECRET_AI_DUAL_GROUPS);
 
 /** 저장 세션의 groupPlanVersion 으로 그룹 계획을 고른다. 버전이 없으면(예전 세션) V1. */
-export function loveSecretGroupsForPlan(version) {
+function baseGroupsForPlan(version) {
   if (Number(version) >= LOVE_SECRET_COMPAT_PLAN_VERSION) return LOVE_SECRET_AI_COMPAT_GROUPS;
   if (Number(version) >= LOVE_SECRET_DUAL_PLAN_VERSION) return LOVE_SECRET_AI_DUAL_GROUPS;
   if (Number(version) >= LOVE_SECRET_COUNSEL_PLAN_VERSION) return LOVE_SECRET_AI_COUNSEL_GROUPS;
   return Number(version) >= 2 ? LOVE_SECRET_AI_GROUPS : LOVE_SECRET_AI_GROUPS_V1;
+}
+
+// 새 상담만 조언 주제를 고정한다. 장 수와 분량, 이미 발급한 판의 제목과 지시문은 그대로 둔다.
+export function loveSecretGroupsForPlan(version, adviceKey) {
+  const groups = baseGroupsForPlan(version);
+  if (groups === LOVE_SECRET_AI_GROUPS_V1 || !Object.hasOwn(LOVE_ADVICE_TITLES, adviceKey)) return groups;
+  const titles = LOVE_ADVICE_TITLES[adviceKey];
+  return groups.map((group) => {
+    if (group.key !== "timing" && group.key !== "action") return group;
+    const sections = group.sections.map((section) => {
+      if (section.field !== "thirtyDayFlow" && section.field !== "sevenDayGuide") return section;
+      const guide = group.key === "timing"
+        ? "질문 속 상황에 맞춰 살펴볼 말과 행동을 짚고, 그 신호에 따라 어떤 선택을 할지 설명해요. 상대의 속마음을 단정하지 않아요."
+        : "질문 속 상황이 다시 찾아오면 시도할 행동 하나와 그 이유를 생활 속 장면으로 풀어요. 상대의 의사와 나의 경계를 존중해요.";
+      return { ...section, title: titles[group.key], guide: guide + " 손님이 물은 기간을 존중하고 일차별·주차별 계획표는 만들지 않아요." };
+    });
+    return { ...group, adviceKey, sections };
+  });
 }
 
 export function findLoveSecretGroup(key, version = LOVE_SECRET_AI_GROUP_PLAN_VERSION) {
@@ -416,7 +435,7 @@ function groupJsonSkeleton(group) {
   if (group.emits.includes("actions")) {
     lines.push('  "actionSecrets": ["[쉬움·오늘] 행동 문장 (근거: 명식 근거)", "[보통·이번 주] 행동 문장 (근거: 명식 근거)", "[도전·이번 달] 행동 문장 (근거: 명식 근거)"],');
     // 5판은 7일 실천 가이드를 내지 않는다.
-    if (!group.v5) lines.push('  "sevenDayGuide": ["1일차 …", "2일차 …", "3일차 …", "4일차 …", "5일차 …", "6일차 …", "7일차 …"],');
+    if (!group.v5 && !group.adviceKey) lines.push('  "sevenDayGuide": ["1일차 …", "2일차 …", "3일차 …", "4일차 …", "5일차 …", "6일차 …", "7일차 …"],');
   }
   if (group.emits.includes("closing")) {
     lines.push('  "finalMessage": "마지막 상담사의 한마디",');
@@ -580,6 +599,8 @@ export function buildLoveSecretGroupPrompt(input = {}, sajuResult = {}, group, o
   if (group.emits.includes("actions")) {
     lines.push(
       "actionSecrets는 오늘부터 실행 가능한 연애 비책 3~7가지입니다. 각 항목은 반드시 '[난이도·타이밍] 행동 문장 (근거: 명식 근거 한 줄)' 형식으로 씁니다. 난이도는 쉬움/보통/도전 중 하나, 타이밍은 오늘/이번 주/이번 달 중 하나입니다. 예: '[쉬움·오늘] 답장 속도를 상대 리듬에 맞춰 반 박자 늦추세요 (근거: 상대 일간 갑목은 재촉당하면 닫히는 결)'.",
+    );
+    if (!group.adviceKey) lines.push(
       "sevenDayGuide는 7일 동안 실행할 수 있는 현실적인 가이드입니다. 각 일차 항목도 명식 근거와 연결된 구체 행동으로 쓰고 '(근거: …)'를 붙입니다. 막연한 덕담('마음을 여세요' 류)은 금지합니다.",
     );
   }
@@ -642,6 +663,8 @@ const STRUCTURED_SECTION_FIELDS = Object.freeze(
 );
 
 export const LOVE_SECRET_AI_SECTION_TITLES = Object.freeze(STRUCTURED_SECTION_FIELDS.map(([title]) => title));
+// 새 제목의 본문도 기존 reading.thirtyDayFlow 필드로 전달한다.
+const FIELD_BY_TITLE = new Map([...STRUCTURED_SECTION_FIELDS, ...Object.values(LOVE_ADVICE_TITLES).map(({ timing }) => [timing, "thirtyDayFlow"])]);
 
 function normalizeTextList(value, maxItems = 8) {
   if (!Array.isArray(value)) return [];
@@ -953,7 +976,7 @@ export function parseLoveSecretGroupResponse(text, group, { lengthRepair = false
       }
       if (emit === "actions") {
         extras.actionSecrets = parsed.actionSecrets;
-        extras.sevenDayGuide = parsed.sevenDayGuide;
+        if (!group.adviceKey) extras.sevenDayGuide = parsed.sevenDayGuide;
       }
       if (emit === "closing") {
         extras.finalMessage = parsed.finalMessage;
@@ -1049,9 +1072,8 @@ export function assembleLoveSecretConsultation(groupResults = [], context = {}) 
 
   const sections = usable.flatMap((result) => result.sections);
   // reading 의 개별 필드는 섹션 제목 ↔ 필드 매핑을 되짚어 채운다.
-  const fieldByTitle = new Map(STRUCTURED_SECTION_FIELDS);
   sections.forEach((section) => {
-    const field = fieldByTitle.get(section.title);
+    const field = FIELD_BY_TITLE.get(section.title);
     if (field && !merged[field]) merged[field] = section.body;
   });
 
@@ -1101,7 +1123,6 @@ export function assembleLoveSecretConsultation(groupResults = [], context = {}) 
 export function dedupeLoveSecretSections(assembled) {
   if (!assembled || !Array.isArray(assembled.sections) || !assembled.sections.length) return assembled;
   let prior = "";
-  const fieldByTitle = new Map(STRUCTURED_SECTION_FIELDS);
   const reading = { ...(assembled.reading || {}) };
   let changed = false;
   const sections = assembled.sections.map((section) => {
@@ -1116,7 +1137,7 @@ export function dedupeLoveSecretSections(assembled) {
     prior = prior ? `${prior}\n\n${next}` : next;
     if (next === body) return section;
     changed = true;
-    const field = fieldByTitle.get(section.title);
+    const field = FIELD_BY_TITLE.get(section.title);
     if (field && reading[field] === body) reading[field] = next;
     return { ...section, body: next };
   });
@@ -1185,7 +1206,7 @@ export function validateLoveSecretConsultation(result = {}, context = {}) {
  * 이슈 → 책임 그룹. 전체 재생성을 막고 문제가 난 그룹만 다시 쓰기 위한 매핑이다.
  * 반환: Map<groupKey, issueLine[]>
  */
-export function mapLoveSecretIssuesToGroups(quality = {}, groupResults = []) {
+export function mapLoveSecretIssuesToGroups(quality = {}, groupResults = [], planGroups = []) {
   const issues = Array.isArray(quality.issues) ? quality.issues : [];
   const targets = new Map();
   const byKey = new Map(groupResults.map((result) => [result?.key, result]));
@@ -1215,8 +1236,9 @@ export function mapLoveSecretIssuesToGroups(quality = {}, groupResults = []) {
       return;
     }
     if (issue === "ACTION_GROUNDING_MISSING") {
-      // 5판(궁합 부가 있는 계획)은 sevenDayGuide 를 내지 않는다.
-      push("action", byKey.has("compat") ? "actionSecrets의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요." : "actionSecrets와 sevenDayGuide의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요.");
+      // 5판과 주제별 조언을 쓰는 새 상담은 sevenDayGuide 를 내지 않는다.
+      const noDailyPlan = byKey.has("compat") || planGroups.some((group) => group.adviceKey);
+      push("action", noDailyPlan ? "actionSecrets의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요." : "actionSecrets와 sevenDayGuide의 각 항목에 '(근거: …)' 형태로 명식 근거를 붙이세요.");
       return;
     }
     if (issue === "ACTION_BADGE_FORMAT") {

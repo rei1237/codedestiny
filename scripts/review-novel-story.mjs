@@ -7,7 +7,72 @@ import * as rules from './lib/novel-story-rules.mjs';
 const quote = ({ id, s, t }) => ({ id, speaker: s, text: t });
 const ends = list => list.length > 1 ? [list[0], list.at(-1)] : list;
 
-function reviewEpisode({ no, title, beats }, following, pacing) {
+// 발화의 어미만으로 결심을 추정하지 않는다. 지문은 주어와 행동이 한 문장 안에 있을 때만 인물을 붙인다.
+const actionVerb = /건넸|내밀었|잡았|던졌|뛰어들었|내달렸|눌렀|막아섰|감쌌|돌려줬|내려놓았|밀어냈|넘겼|잘랐|끊었|찢었|골랐|선택했|포기했|(?:을|를) 댔다/;
+const block = /안 (?:열리|열려|나와|나오)|갇혀|막혀|무너지고|못 (?:가|나가|돌아|열|움직)/;
+const consequence = /열렸|닫혔|사라졌|멈췄|돌아왔|풀렸|바뀌었|끊어졌|터졌|깨어났/;
+const stateChange = /→|완료|해제|취소|성공|실패|중단|소멸|획득/;
+
+function actorNames(cast) {
+  // 긴 이름부터 찾아 '거울 연이'가 '연이'로도 잡히지 않게 한다.
+  return Object.entries(cast).flatMap(([key, [names]]) => names.split('·').map(name => [name, key]))
+    .sort(([a], [b]) => b.length - a.length);
+}
+
+function actingSpeaker(text, names) {
+  for (const sentence of text.replace(/“[^”]*”/gu, ' ').split(/[.!?…]+/u)) {
+    if (!actionVerb.test(sentence)) continue;
+    for (const [name, key] of names) {
+      const pos = sentence.indexOf(name);
+      if (pos < 0 || (pos && !/\s/u.test(sentence[pos - 1]))) continue;
+      const rest = sentence.slice(pos + name.length);
+      if (/^[은는이가]\s/u.test(rest) && actionVerb.test(rest)) return key;
+    }
+  }
+}
+
+// 최대 앞 세 장면, 뒤 두 장면만 읽는다. 배경이나 독자 선택지가 바뀌면 한 묶음으로 잇지 않는다.
+function reviewDecisions(beats, pacing, names) {
+  const windows = [];
+  let obstacle = -1;
+  for (const [i, b] of beats.entries()) {
+    if (b.bg || b.choice) obstacle = -1;
+    const action = b.s === 'n' && actingSpeaker(b.t, names);
+    const intent = b.s !== 'sys' && pacing.choice.test(b.t) &&
+      !/(?:힘들|좋|무겁|맛있|맛없|쫄깃하|모르|아프)겠다[.!]/u.test(b.t);
+    if (!b.choice && (action || intent)) {
+      const actor = action || (b.s === 'n' ? null : b.s);
+      const before = obstacle >= 0 && i - obstacle <= 3 ? obstacle : -1;
+      const tail = [];
+      for (const next of beats.slice(i + 1, i + 3)) {
+        if (next.bg || next.choice) break;
+        tail.push(next);
+      }
+      const change = tail.find(line => line.s === 'sys' ? stateChange.test(line.t) :
+        line.s === 'n' && consequence.test(line.t));
+      const response = tail.find(line => !['n', 'sys', actor].includes(line.s));
+      const reply = response && tail[0] === response && tail[1]?.s === actor ? tail[1] : null;
+      windows.push({
+        actor, kind: action ? '행동' : '의사 표현',
+        obstacle: before < 0 ? null : quote(beats[before]),
+        leadIn: before < 0 ? [] : beats.slice(before + 1, i).map(quote),
+        choice: quote(b), after: tail.length ? quote(tail[0]) : null,
+        change: change ? quote(change) : null, response: response ? quote(response) : null,
+        reply: reply ? quote(reply) : null,
+      });
+    }
+    if (!b.choice && (pacing.obstacle.test(b.t) || block.test(b.t))) obstacle = i;
+  }
+  // 숫자로 중요도를 매기지 않는다. 막힌 일에 직접 손을 대고 결과까지 보이는 대목을 먼저 읽는다.
+  const paired = windows.filter(w => w.obstacle);
+  const actions = paired.filter(w => w.kind === '행동');
+  const primary = actions.find(w => w.change) ?? actions.find(w => w.response) ??
+    paired.find(w => w.change || w.response) ?? paired[0] ??
+    windows.find(w => w.kind === '행동' && w.change) ?? windows.find(w => w.kind === '의사 표현') ?? windows[0];
+  return primary ? [primary, ...paired.filter(w => w !== primary)] : [];
+}
+
+function reviewEpisode({ no, title, beats }, following, pacing, names) {
   const seen = new Map();
   const phrases = [];
   const silences = [];
@@ -41,19 +106,16 @@ function reviewEpisode({ no, title, beats }, following, pacing) {
       phrases.push({ phrase, from: quote(a), to: quote(b) });
     }
   }
-  // 갈등이 나오자마자 누군가 반응한 대목을 우선한다. 멀리 떨어진 문장의 인과를 단정하지 않는다.
-  const isChoice = b => b.s !== 'sys' && pacing.choice.test(b.t);
-  const adjacent = beats.findIndex((b, i) => i > 0 && pacing.obstacle.test(beats[i - 1].t) && isChoice(b));
-  const obstacle = adjacent > 0 ? adjacent - 1 : beats.findIndex(b => pacing.obstacle.test(b.t));
-  const choice = adjacent > 0 ? adjacent : beats.findIndex((b, i) => i > obstacle && isChoice(b));
+  const decisions = reviewDecisions(beats, pacing, names);
+  const [primary] = decisions;
+  const obstacle = !primary && beats.find(b => pacing.obstacle.test(b.t) || block.test(b.t));
   const last = beats.at(-1);
   const hook = !following.length ? '결말' : following.length > 1 ? '분기' :
     pacing.hooks.find(([, re]) => re.test(last.t))?.[0] ?? '여운 확인';
   return {
     no, title, phrases, silences, fragments, hook, opening: quote(beats[0]), ending: quote(last),
-    obstacle: obstacle >= 0 ? quote(beats[obstacle]) : null,
-    choice: choice >= 0 ? quote(beats[choice]) : null,
-    after: choice >= 0 && beats[choice + 1] ? quote(beats[choice + 1]) : null,
+    obstacle: primary?.obstacle ?? (obstacle ? quote(obstacle) : null),
+    choice: primary?.choice ?? null, after: primary?.after ?? null, decisions,
     next: following.map(ep => quote(ep.beats[0])),
   };
 }
@@ -125,9 +187,10 @@ export function reviewStory(source, { cast, conflicts, threads, pacing = rules.p
   });
   const echoes = [...repeated.values()].filter(group => group.length > 1);
   const byNo = new Map(source.episodes.map(ep => [ep.no, ep]));
+  const names = actorNames(cast);
   const chapters = source.episodes.map((ep, i) => {
     const following = pacing.next[ep.no]?.map(key => byNo.get(key)) ?? [source.episodes[i + 1]];
-    return reviewEpisode(ep, following.filter(Boolean), pacing);
+    return reviewEpisode(ep, following.filter(Boolean), pacing, names);
   });
   return { episodes: source.episodes.length, beats: byId.size, issues, arcs, characters, echoes, chapters };
 }
@@ -192,11 +255,30 @@ export function formatReview(result, { episode, character } = {}) {
     const chapter = result.chapters.find(c => c.no === episode);
     if (!chapter) throw Error(`회차를 찾을 수 없습니다. ${episode}`);
     const { no, title, opening, obstacle, choice, after, ending, hook, next, silences, phrases } = chapter;
+    const [main, ...others] = chapter.decisions ?? [];
+    const actor = d => characters.find(p => p.speaker === d.actor)?.name ?? d.actor ?? '주체 확인';
+    const reactions = d => {
+      const lines = [];
+      for (const b of [d.after, d.change, d.response, d.reply]) {
+        if (!b || lines.some(item => item.id === b.id)) continue;
+        const label = b.id === d.change?.id ? '변화 후보' : b.id === d.response?.id ? '다른 인물의 반응' :
+          b.id === d.reply?.id ? '이어진 대답' : '바로 다음 장면';
+        lines.push({ id: b.id, text: `- ${label} · ${scene(b)}` });
+      }
+      return lines.map(line => line.text);
+    };
     return [
       `# ${no} ${title}`, `- 시작 · ${scene(opening)}`,
       `- 갈등 후보 · ${obstacle ? scene(obstacle) : '인물이 하려는 일을 무엇이 막는가?'}`,
+      ...(main?.leadIn ?? []).map(b => `- 선택 직전 · ${scene(b)}`),
       `- 선택 후보 · ${choice ? scene(choice) : '상황을 바꾼 인물의 말이나 행동이 보이는가?'}`,
-      ...(after ? [`- 바로 다음 장면 · ${scene(after)}`] : []),
+      ...(main ? [`- ${main.kind} · ${actor(main)}`, ...reactions(main)] : after ? [`- 바로 다음 장면 · ${scene(after)}`] : []),
+      ...others.flatMap(d => [
+        `\n다른 선택 후보 · ${actor(d)}의 ${d.kind}`,
+        `- 갈등 · ${scene(d.obstacle)}`, ...d.leadIn.map(b => `- 선택 직전 · ${scene(b)}`),
+        `- 선택 · ${scene(d.choice)}`, ...reactions(d),
+      ]),
+      ...(main ? ['앞 세 장면과 뒤 두 장면 안에서 고른 후보입니다. 인물의 선택으로 달라진 것이 무엇인지 확인하세요.'] : []),
       `- 말미 (${hook}) · ${scene(ending)}`,
       ...next.map(b => `- 다음 화 첫 장면 · ${scene(b)}`),
       next.length ? '끝에서 생긴 질문이 다음 화에서도 이어지는가?' : '인물이 처음 원했던 것과 마지막 선택이 어떻게 달라졌는가?',
@@ -227,7 +309,10 @@ export function formatReview(result, { episode, character } = {}) {
   }
   lines.push('\n## 회차별로 다시 읽을 곳', '단어로 찾은 후보이며 오류 판정에 쓰지 않는다. --episode EP.31처럼 회차를 지정하면 전후 장면을 함께 볼 수 있다.');
   for (const c of result.chapters) {
+    const decision = c.decisions?.[0];
     const hints = [
+      ...(decision?.obstacle ? [`${decision.kind}(${decision.actor ?? '주체 확인'}) · ${decision.obstacle.id} → ${decision.choice.id}` +
+        (decision.change || decision.response ? ` → ${(decision.change ?? decision.response).id}` : '')] : []),
       ...c.fragments.map(b => `연속 단문(${b.id})`),
       ...c.silences.map(g => `대사 공백 ${g.length}장면(${g.from.id}~${g.to.id})`),
       ...c.phrases.map(p => `반복 ‘${p.phrase}’(${p.from.id}·${p.to.id})`),

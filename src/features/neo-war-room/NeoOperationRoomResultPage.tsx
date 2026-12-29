@@ -239,7 +239,7 @@ const localPreviewBriefing: NeoBriefing = {
     { day: 4, mission: "마음이 흔들린 순간과 이유를 한 줄로 남겨라." },
     { day: 5, mission: "남의 반응을 확인하기 전에 네 기준을 먼저 읽어라." },
     { day: 6, mission: "버릴 선택지 하나를 조용히 지워라." },
-    { day: 7, mission: "일주일 뒤에도 남는 기준만 작전표에 남겨라." },
+    { day: 7, mission: "상황이 달라지면 어떤 선택을 다시 살필지 적어라." },
   ],
   realityCheckQuestions: [
     { question: "지금 네가 미루는 선택은 정말 정보가 부족해서냐?", whyItMatters: "부족한 정보와 피하고 싶은 책임은 전혀 다르다." },
@@ -273,12 +273,12 @@ const localPreviewRefinedOrder: NeoRefinedOrder = {
     title: "오늘 금지 행동",
     reason: "상대 반응을 핑계로 내 결정을 다시 무르는 것.",
   },
-  thisWeekFirstStep: "가장 오래 미룬 결정 하나를 오늘 세 문장으로 적어라. 그게 이번 주 첫 걸음이다.",
+  thisWeekFirstStep: "가장 오래 미룬 결정 하나를 오늘 세 문장으로 적어라. 거기서 네가 바꿀 수 있는 조건을 하나 골라라.",
   thirtyDayStrategy: [
-    "1주차: 미룬 결정 목록을 만들고 그중 하나를 기준 세 줄로 정리해 실행 여부만 정한다.",
-    "2주차: 남의 반응을 확인하기 전에 내 기준부터 읽는 순서를 고정한다.",
-    "3주차: 매주 버릴 선택지를 하나씩 지워 선택지를 좁힌다.",
-    "4주차: 남은 기준만 작전표에 남기고 반복되던 불안에 이름을 붙인다.",
+    "망설이는 이유가 정보 부족이라면 결정에 필요한 사실 하나부터 확인해라.",
+    "남의 반응이 걱정된다면 네가 감당할 수 있는 부담부터 정해라.",
+    "새 정보가 들어와도 네 기준을 충족한다면 선택을 이어 가라.",
+    "처음 정한 한계를 넘는다면 진행을 멈추고 조건을 다시 조율해라.",
   ],
   badge: {
     name: "안개 절단 휘장",
@@ -1319,7 +1319,7 @@ function InitialBriefingDocument({
               <strong>{formCopy["briefing.sevenDayLabel"]}</strong>
               {briefing.sevenDayMission.map((item, index) => (
                 <section key={`${item.day}-${index}`}>
-                  <span>DAY {item.day}</span>
+                  <span>{String(item.day || index + 1).padStart(2, "0")}</span>
                   <p>{toDisplayText(item.mission)}</p>
                 </section>
               ))}

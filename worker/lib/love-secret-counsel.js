@@ -325,7 +325,7 @@ export function buildLoveCounselGroupPrompt({ input = {}, sajuResult = {}, group
   if (group.emits.includes('actions')) lines.push(
     "actionSecrets 는 세 개에서 다섯 개입니다. 하나마다 '[난이도·타이밍] 할 일 한 문장 (근거: 명식의 글자가 들어간 이유)' 모양으로 씁니다. 난이도는 쉬움·보통·도전, 타이밍은 오늘·이번 주·이번 달 가운데 하나입니다.");
   // 5판은 7일 실천 가이드를 내지 않는다.
-  if (group.emits.includes('actions') && !v5) lines.push(
+  if (group.emits.includes('actions') && !v5 && !group.adviceKey) lines.push(
     "sevenDayGuide 는 일곱 줄입니다. 줄마다 '1일차 무엇을 얼마나 하는지 한 문장 (근거: 명식의 글자가 들어간 이유)' 모양으로 쓰고, actionSecrets 와 겹치지 않게 합니다.");
   if (repairLines.length) {
     lines.push('[이번에 꼭 고칠 점]', ...repairLines.map((line) => (line.startsWith('-') ? line : `- ${line}`)));

@@ -1,0 +1,33 @@
+.masters {max-width:1050px; margin:0 auto; border-top:1px solid #cfbe9b; padding:30px 0 36px;scroll-margin-top:84px}
+.masters button{color:inherit;border:0;background:none;font:inherit;padding:0;cursor:pointer}
+.heading,.heading button,.cast button,.pair,.service {display:flex;align-items:center}
+.heading {justify-content:space-between;margin-bottom:16px;gap:4px}
+.masters .heading h2,.masters .dialog h2{font:700 24px/1.44 var(--hl-serif);letter-spacing:-.05em;color:#28232a}
+.heading button{gap:6px;min-height:44px;font-size:14px;color:#684b35}
+.cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cast button{justify-content:center;gap:16px;text-align:left}
+.faces{display:block;position:relative;flex:none;width:clamp(64px,5.9vw,82px);aspect-ratio:1}
+.faces img,.pair img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 24%;box-shadow:0 0 0 2px #fffbef,0 0 0 3px #b596649c;background:#f4e4c9}
+.faces .animal,.pair .animal{object-fit:contain;object-position:center}
+.faces img:last-child{width:47%;height:47%;position:absolute;right:-6%;bottom:-3%;box-shadow:0 0 0 2px #fff7eb}
+.cast b,.cast small,.service small{display:block}
+.cast b{font:700 20px/1.4 var(--hl-serif)}.cast small{color:#765943;font-size:14px}
+.dialog{padding:0;position:fixed;inset:0;margin:auto;border:1px solid #bf9c61;border-radius:18px;background:#fffaf0;color:#322626;width:min(92vw,500px);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.dialog::backdrop{background:#121828ae;backdrop-filter:blur(5px)}
+.dialog>div{padding:43px clamp(18px,5vw,32px) 26px;text-align:center}
+.dialog .close{position:absolute;right:9px;top:9px;width:44px;height:44px;display:grid;place-items:center}
+.pair{justify-content:center;position:relative;margin:20px auto}
+.pair img{width:49%;border-radius:50% 50% 8px 8px;aspect-ratio:5/6;box-shadow:0 0 0 1px #b08c55;height:auto}
+.pair svg{position:absolute;border-radius:50%;padding:8px;background:#fffaf0;color:#85463d;width:36px;height:36px}
+.dialog p{font-size:15px;line-height:1.65;margin:0 0 18px}
+.dialog .service{padding:9px 0;text-decoration:none;text-align:left;border-top:1px solid #dccfb9;gap:12px;font-size:15px;font-weight:650}
+.service img{width:28%;max-width:96px;height:auto;border-radius:6px}
+.service svg{margin-left:auto;flex:none}.service small{color:#85463d;font-size:14px}
+.masters :is(a,button):focus-visible{outline:2px solid #8c4c38;outline-offset:4px}
+@media(max-width:850px){
+ .masters{padding:16px 0 23px;max-width:540px}.heading{margin-bottom:10px}
+ .masters .heading h2{font-size:clamp(16px,4.65vw,22px)}.heading button{font-size:12px;gap:4px}
+ .cast{gap:3px}.cast button{flex-direction:column;text-align:center;gap:10px}
+ .faces{width:clamp(39px,13vw,72px)}.faces img:last-child{width:51%;height:51%;right:-8%}
+ .cast b{font-size:16px}.cast small{font-size:clamp(10.5px,3.14vw,14px);letter-spacing:-.04em}
+}

@@ -39,6 +39,12 @@ test('웹 홈의 추천 제목과 출처는 정상 응답과 오류를 구별하
     assert.equal(section.querySelectorAll('.cd-pop5__tag').length, ranked ? 2 : 0);
     assert.equal(section.querySelectorAll('.cd-pop5__question').length, 5);
     assert.equal(section.querySelector('[data-cd-pop5-service="love-secret-ai"] .cd-pop5__question').textContent, '먼저 연락해도 될까요?');
+    for (const row of section.querySelectorAll('[data-cd-pop5-service]')) {
+      const image = row.querySelector('img');
+      assert.equal(image.getAttribute('src'), `/images/service-introductions/${row.dataset.cdPop5Service}-640.webp`);
+      assert.equal(image.width / image.height, 1.5);
+      assert.match(image.srcset, /320w, .*640w, .*1536w/);
+    }
     assert.equal(section.hasAttribute('data-cd-pop5-fallback'), count === null);
     const period = section.querySelector('.cd-pop5__period').textContent;
     if (count === null) assert.match(period, /순위를 불러오지 못했어요.*운영진이 고른 추천 상담/);

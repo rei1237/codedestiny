@@ -591,7 +591,7 @@ const PALM_DESTINY_COPY_EN: PalmDestinyCopy = {
   strengthHeading: "Strengths to build on",
   cautionHeading: "Points to adjust",
   todayAdviceHeading: "Today's advice",
-  sevenDayPracticeHeading: "7-day practice",
+  sevenDayPracticeHeading: "Something to try",
 
   palmInputBadge: "Palm input",
   palmInputDescription: "Please upload or take a clear photo of your palm.",
@@ -954,7 +954,7 @@ const PALM_DESTINY_COPY: Partial<Record<LoadingLocale, PalmDestinyCopy>> = {
     strengthHeading: "살릴 힘",
     cautionHeading: "조율할 점",
     todayAdviceHeading: "오늘의 조언",
-    sevenDayPracticeHeading: "7일 실천법",
+    sevenDayPracticeHeading: "이렇게 해 보세요",
 
     palmInputBadge: "손바닥 입력",
     palmInputDescription: "손바닥이 선명하게 보이는 사진을 업로드하거나 촬영해 주세요.",
@@ -1316,7 +1316,7 @@ const PALM_DESTINY_COPY: Partial<Record<LoadingLocale, PalmDestinyCopy>> = {
     strengthHeading: "活かせる力",
     cautionHeading: "調整すべき点",
     todayAdviceHeading: "今日のアドバイス",
-    sevenDayPracticeHeading: "7日間の実践法",
+    sevenDayPracticeHeading: "試してみたいこと",
 
     palmInputBadge: "手のひら入力",
     palmInputDescription: "手のひらがはっきり見える写真をアップロードするか撮影してください。",
@@ -1678,7 +1678,7 @@ const PALM_DESTINY_COPY: Partial<Record<LoadingLocale, PalmDestinyCopy>> = {
     strengthHeading: "可发挥的优势",
     cautionHeading: "需调整之处",
     todayAdviceHeading: "今日建议",
-    sevenDayPracticeHeading: "7天实践法",
+    sevenDayPracticeHeading: "可以这样试试",
 
     palmInputBadge: "手掌输入",
     palmInputDescription: "请上传或拍摄手掌清晰可见的照片。",
@@ -2040,7 +2040,7 @@ const PALM_DESTINY_COPY: Partial<Record<LoadingLocale, PalmDestinyCopy>> = {
     strengthHeading: "可發揮的優勢",
     cautionHeading: "需調整之處",
     todayAdviceHeading: "今日建議",
-    sevenDayPracticeHeading: "7天實踐法",
+    sevenDayPracticeHeading: "可以這樣試試",
 
     palmInputBadge: "手掌輸入",
     palmInputDescription: "請上傳或拍攝手掌清晰可見的照片。",

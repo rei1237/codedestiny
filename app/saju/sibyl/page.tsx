@@ -1,3 +1,4 @@
+import ServiceCover from "@/app/components/ServiceCover";
 import FeatureLandingPage from "../../components/FeatureLandingPage";
 import RouteMetadataLocaleSync from "../../components/RouteMetadataLocaleSync";
 import { pageOpenGraph } from "../../../lib/seo/page-open-graph";
@@ -5,7 +6,7 @@ import { pageOpenGraph } from "../../../lib/seo/page-open-graph";
 const SERVICE = {
   h1: "시빌라 시스템 — 나의 연간 대비 리포트",
   description: "사주에 담긴 기질과 선택한 연도의 흐름을 읽고 금전·연애·인간관계·직장과 일을 미리 준비하세요.",
-  ogImage: "/images/feature-details/saju-sibyl-observatory.webp",
+  ogImage: "/images/service-introductions/saju-sibyl.webp",
   landingPoints: ["선택 연도의 주의 분야와 시기", "타고난 장점과 그림자", "생활에서 실천하는 개운 행동", "완성된 리포트는 보관함에서 재열람"],
   seoText: "시빌라는 미래의 사건을 확정하는 판정표가 아니라, 내 사주의 패턴과 시간의 흐름을 함께 살피는 개인 분석실입니다.",
   valueGuideTitle: "운을 기다리기보다, 선택을 준비하세요",
@@ -190,7 +191,11 @@ export default function SajuSibylLandingPage() {
   return (
     <>
       <RouteMetadataLocaleSync entries={SAJU_SIBYL_METADATA_COPY} />
-      <FeatureLandingPage service={SERVICE} />
+      <FeatureLandingPage service={SERVICE} coverArt={
+        <div style={{ maxWidth:480, margin:"0 auto 26px", overflow:"hidden", borderRadius:18 }}>
+          <ServiceCover id="saju-sibyl" />
+        </div>
+      } />
     </>
   );
 }

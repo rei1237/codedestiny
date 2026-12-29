@@ -125,11 +125,11 @@
     },
     {
       "id": "ep-17:13",
-      "source": "아저씨 여기 와 봤어요?",
-      "sourceHash": "8b729f347f6027cda7a22591cd2860243d6ffe6bcaced9d8a300308357f5d1fe",
+      "source": "아저… 윤달, 여기 와 봤어요?",
+      "sourceHash": "36268b7a5098187211fb916e84444ead1a20f7bfeea9c825a3a2f0bb6eadc3e9",
       "translations": {
-        "zh-CN": "叔叔来过这里？",
-        "zh-TW": "叔叔來過這裡？"
+        "zh-CN": "叔……闰月，你来过这儿？",
+        "zh-TW": "叔……閏月，你來過這裡？"
       }
     },
     {
@@ -368,11 +368,11 @@
     },
     {
       "id": "ep-17:39",
-      "source": "아저씨 책도 여기 있어요?",
-      "sourceHash": "41f200ff8040641d7468be0f5633d5cefdc71080b29d5da17d0915b831d08aac",
+      "source": "윤달 책도 여기 있어요?",
+      "sourceHash": "20455a75e5fe00728a51c56373ca40f28c77ea385482e3611da9b541cfcbfbf3",
       "translations": {
-        "zh-CN": "叔叔的书也在这里吗？",
-        "zh-TW": "叔叔的書也在這裡嗎？"
+        "zh-CN": "闰月，你的书也在这儿吗？",
+        "zh-TW": "閏月，你的書也在這裡嗎？"
       }
     },
     {

@@ -226,7 +226,7 @@ function natalTemperament(natal) {
   return parts ? { label: parts.label, line: parts.scene } : null;
 }
 
-function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyCase = false, remedyElement = false, favoured = false, temperament = false } = {}) {
+function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyCase = false, remedyElement = false, favoured = false, temperament = false, sajuBirthPlace } = {}) {
   const dayPillar = todayDayPillar(today);
   if (!input) {
     const publicCard = buildTodaySajuPublic(dayPillar);
@@ -251,6 +251,7 @@ function buildSaju(input, today, wantDetail, { approvedStrength = false, remedyC
     birthDate: input.birthDate,
     birthTime: input.birthTime,
     birthTimeUnknown: input.timeUnknown,
+    ...(sajuBirthPlace && { birthPlace: sajuBirthPlace }),
     calendarType: input.calendarType === "solar" ? "solar" : "lunar",
     isLeapMonth: input.calendarType === "lunar_leap",
     gender: input.gender,
@@ -437,25 +438,15 @@ async function buildTodayHubPayload(request, env, input, wantDetail, onlyNumber 
 // remedy 는 한국어 허브 화면만 켠다 — 보완할 기운(saju.remedy)은 늘 붙고, 액땜 섹션은 SAJU_REMEDY_FACTS_V1 의 today-saju 가 켜졌을 때 detail=1 개인 응답에만 붙고,
 // 영냥이 자유질문 근거(daily-cross)는 이 옵션을 넘기지 않아 섹션이 들어가지 않는다.
 // 타고난 결 한 줄(saju.temperament)은 한국어 허브 화면에서 4판(고정 판정 판)이 팔리기 시작한 뒤에만 붙는다(3-1b).
-export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false, hub = false, now = Date.now() } = {}) {
+export async function buildTodayFortunes(env, input, today, { requestUrl, wantDetail = false, remedy = false, hub = false, now = Date.now(), sajuBirthPlace } = {}) {
   // 숙요 본명수별 조언 표의 CMS 오버라이드를 judgeDayFortune 호출 전에 채운다.
   // 실패해도 내부에서 삼키고 코드 기본값으로 진행한다(기본 숙요점과 같은 관례).
   await primeCmsRecords(env);
 
-  const todayLunar = toLunarParts({ ...today, hour: 12, minute: 0, calendarType: "solar" });
-  const mansionRule = selectNatalMansionRule(env, hub ? "fortune-today" : "yeongnyangi");
-  const natalSukuyo = input
-    ? await calculateSukuyoForMoment(env, {
-      ...input,
-      timezoneOffset: 9,
-      birthTimeKnown: !input.timeUnknown,
-    }, { requestUrl, mansionRule })
-    : null;
-  const natalIndex = Number.isInteger(Number(natalSukuyo?.index)) ? Number(natalSukuyo.index) : null;
-
   let saju = null;
   try {
     saju = buildSaju(input, today, wantDetail, {
+      sajuBirthPlace,
       approvedStrength: sajuAuthorityOn(env),
       remedyCase: remedy && remedyFactsOn(env, "today-saju"),
       remedyElement: remedy,
@@ -466,12 +457,29 @@ export async function buildTodayFortunes(env, input, today, { requestUrl, wantDe
     console.warn("[today-hub-saju-skip]", String(error?.message || error).slice(0, 200));
   }
 
-  const sky = await resolveTodaySky(env, today, natalIndex, requestUrl, natalSukuyo?.rule ? natalSukuyo.nakshatraIndex : null);
-  const todaySukuyo = sky?.moonLon != null
-    ? applyMansionRule(buildSukuyoFromMoonLongitude(sky.moonLon, { lunarMonth: todayLunar.month, lunarDay: todayLunar.day, isLeapMonth: todayLunar.isLeap }), mansionRule, { ...today, birthTimeKnown: false })
-    : null;
-  const sukuyo = buildSukuyo(natalIndex, natalSukuyo, todaySukuyo, wantDetail);
-  const vedic = buildVedic(sky, natalSukuyo?.nameKo ? `${natalSukuyo.nameKo}수` : "", wantDetail);
+  // 본명숙 계산도 천문 자료를 읽는다. 이 단계가 실패해도 독립적인 사주와 수비학은 유지한다.
+  let sukuyo = null;
+  let vedic = null;
+  try {
+    const todayLunar = toLunarParts({ ...today, hour: 12, minute: 0, calendarType: "solar" });
+    const mansionRule = selectNatalMansionRule(env, hub ? "fortune-today" : "yeongnyangi");
+    const natalSukuyo = input
+      ? await calculateSukuyoForMoment(env, {
+        ...input,
+        timezoneOffset: 9,
+        birthTimeKnown: !input.timeUnknown,
+      }, { requestUrl, mansionRule })
+      : null;
+    const natalIndex = Number.isInteger(Number(natalSukuyo?.index)) ? Number(natalSukuyo.index) : null;
+    const sky = await resolveTodaySky(env, today, natalIndex, requestUrl, natalSukuyo?.rule ? natalSukuyo.nakshatraIndex : null);
+    const todaySukuyo = sky?.moonLon != null
+      ? applyMansionRule(buildSukuyoFromMoonLongitude(sky.moonLon, { lunarMonth: todayLunar.month, lunarDay: todayLunar.day, isLeapMonth: todayLunar.isLeap }), mansionRule, { ...today, birthTimeKnown: false })
+      : null;
+    sukuyo = buildSukuyo(natalIndex, natalSukuyo, todaySukuyo, wantDetail);
+    vedic = buildVedic(sky, natalSukuyo?.nameKo ? `${natalSukuyo.nameKo}수` : "", wantDetail);
+  } catch {
+    console.warn("[today-hub-astronomy-skip]");
+  }
   let number = null;
   try {
     number = buildNumber(input, today, wantDetail);
