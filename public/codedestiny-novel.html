@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-cd-no-trans="" translate="no">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -543,7 +543,7 @@ body.novel-playing #nebula{display:none}
     <h2><span>연이의</span><span>운명 노벨</span></h2>
     <p class="tag">꽃돼지가 된 연이와 비밀을 품은 영냥이. 낯선 세계를 건너며, 정해진 운명 너머의 답을 함께 찾아가는 이야기.</p>
     <nav id="menu" aria-label="소설 읽기"></nav>
-    <label class="novelLanguage" for="novelLanguage"><span>언어 · Language</span>
+    <label class="novelLanguage" for="novelLanguage"><span>읽기 언어</span>
       <select id="novelLanguage"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option></select>
       <small id="novelLanguageStatus" role="status" aria-live="polite"></small>
     </label>
@@ -639,8 +639,8 @@ body.novel-playing #nebula{display:none}
 <script src="/data/novel/ui-copy.js"></script>
 <script>
 "use strict";
-function nt(source){
-  var dictionary=window.NOVEL_UI_COPY,locale=typeof NOVEL_LOCALE==='string'?NOVEL_LOCALE:requestedNovelLocale();
+function nt(source,language){
+  var dictionary=window.NOVEL_UI_COPY,locale=language||(typeof NOVEL_LOCALE==='string'?NOVEL_LOCALE:requestedNovelLocale());
   if(locale==='ko'||!dictionary)return source;
   var row=dictionary.copy[source],index=dictionary.locales.indexOf(locale);
   return row&&index>=0?row[index]:source;
@@ -661,6 +661,8 @@ function applyNovelUiCopy(){
       });
     });
   });
+  var world=document.querySelector('.novelWorld');
+  if(world)world.href='/world/?novelLang='+encodeURIComponent(NOVEL_LOCALE);
   document.title='Code Destiny Novel · '+nt('연이의 운명 노벨');
 }
 /* ============================================================
@@ -2364,7 +2366,7 @@ function openLog(){
   var list=document.getElementById("logList");list.innerHTML="";
   LOG.slice(-60).forEach(function(r){
     var d=document.createElement("div");d.className="logRow "+(r.s==="n"||r.s==="sys"?"n":"");
-    d.innerHTML='<span class="who">'+escapeHtml(r.nm||NAME[r.s]||"")+'</span>'+escapeHtml(r.t);
+    d.innerHTML='<span class="who">'+escapeHtml(r.nm||nt(NAME[r.s]||""))+'</span>'+escapeHtml(r.t);
     list.appendChild(d);
   });
   openOv("logOv");list.scrollTop=list.scrollHeight;
@@ -2404,10 +2406,10 @@ var _episodeLRU=[];
 var NOVEL_LOCALE='ko';
 var NOVEL_ROOT_MANIFEST=null;
 function requestedNovelLocale(){
-  var saved='';try{saved=localStorage.getItem('cd:novel:language')||'';}catch(_){}
+  var saved='',stored='';try{saved=localStorage.getItem('cd:novel:language');stored=localStorage.getItem('cd_lang');}catch(_){}
   var cookies=document.cookie.split(';').map(function(value){return value.trim();});
   function cookie(name){var item=cookies.find(function(value){return value.indexOf(name+'=')===0;});return item?decodeURIComponent(item.slice(name.length+1)):'';}
-  var site=window.__cdAppLanguage||new URLSearchParams(location.search).get('lang')||(cookie('cd_locale_explicit')==='1'?cookie('cd_locale'):'')||cookie('cd_locale');
+  var site=window.__cdAppLanguage||new URLSearchParams(location.search).get('lang')||stored||cookie('cd_locale');
   var tag=(new URLSearchParams(location.search).get('novelLang')||saved||site||navigator.language||'en').toLowerCase().replace(/_/g,'-');
   if(/^ko(?:-|$)/.test(tag))return 'ko';if(/^ja(?:-|$)/.test(tag))return 'ja';
   if(/^zh(?:-|$)/.test(tag))return /(?:^|-)(?:hant|tw|hk|mo)(?:-|$)/.test(tag)?'zh-TW':'zh-CN';
@@ -2426,9 +2428,9 @@ function selectNovelEdition(manifest){
       var url=new URL(location.href);url.searchParams.set('novelLang',select.value);url.hash='';location.assign(url.href);
     };
   }
-  if(status)status.textContent=requested!==NOVEL_LOCALE?'This edition is being prepared. The Korean original is shown.':'한국어 · English · 日本語 · 简体中文 · 繁體中文';
   document.documentElement.lang=NOVEL_LOCALE;
   applyNovelUiCopy();
+  if(status){status.lang=requested;status.textContent=requested!==NOVEL_LOCALE?nt('이 언어는 준비 중이라 한국어 원문을 보여 드립니다.',requested):'';}
   if(NOVEL_LOCALE==='ko')return manifest;
   return fetch('/data/novel/'+NOVEL_LOCALE+'/manifest.json',{cache:'no-cache'}).then(function(response){
     if(!response.ok)throw new Error('Novel edition unavailable');return response.json();
@@ -2524,7 +2526,7 @@ function ensureEpisodeLoaded(index){
     NOVEL_EPISODE_LOADS[index]=fetch(episode.chunkPath,{cache:"no-cache"}).then(function(response){
       if(!response.ok)throw new Error("episode HTTP "+response.status);return response.json();
     }).then(function(chunk){
-      if(!chunk||chunk.id!==episode.id||chunk.sourceHash!==NOVEL_MANIFEST.sourceHash||!Array.isArray(chunk.beats))throw new Error("invalid episode chunk "+episode.id);
+      if(!chunk||chunk.id!==episode.id||(chunk.locale||"ko")!==NOVEL_LOCALE||chunk.sourceHash!==NOVEL_MANIFEST.sourceHash||!Array.isArray(chunk.beats))throw new Error("invalid episode chunk "+episode.id);
       // Keep the archived manuscript intact; the reader exposes narrative only.
       chunk.beats=chunk.beats.map(function(beat){
         if(!beat.choice)return beat;

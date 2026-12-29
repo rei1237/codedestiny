@@ -19,31 +19,35 @@ function formatKoreanDate(value) {
   return date.toLocaleDateString("ko-KR", { year: "numeric", month: "2-digit", day: "2-digit" });
 }
 
-export default function EditorNote({ note, className = "" }) {
+function OriginalText({ children }) {
+  return children;
+}
+
+export default function EditorNote({ note, className = "", Text = OriginalText, Aside = "aside" }) {
   if (!note || !note.lede || !Array.isArray(note.tips) || note.tips.length === 0) return null;
 
   const updated = formatKoreanDate(note.updatedAt);
 
   return (
-    <aside
+    <Aside
       data-cd-editor-note=""
       className={`rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-sm leading-7 text-slate-300 md:p-6 ${className}`}
       aria-label="편집자 노트"
     >
-      <p className="font-semibold text-amber-100">편집자 노트</p>
-      <p className="mt-2 break-keep">{note.lede}</p>
+      <p className="font-semibold text-amber-100"><Text>편집자 노트</Text></p>
+      <p className="mt-2 break-keep"><Text>{note.lede}</Text></p>
 
       <ul className="mt-4 space-y-2">
         {note.tips.map((tip) => (
           <li key={tip.label} className="break-keep">
-            <span className="font-semibold text-slate-100">{tip.label}</span>
+            <span className="font-semibold text-slate-100"><Text>{tip.label}</Text></span>
             {" — "}
-            {tip.body}
+            <Text>{tip.body}</Text>
           </li>
         ))}
       </ul>
 
-      {updated ? <p className="mt-3 text-xs text-slate-400">노트 갱신 {updated}</p> : null}
-    </aside>
+      {updated ? <p className="mt-3 text-xs text-slate-400"><Text>노트 갱신</Text> {updated}</p> : null}
+    </Aside>
   );
 }

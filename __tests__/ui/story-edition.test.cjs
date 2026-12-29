@@ -9,7 +9,7 @@ const {JSDOM}=require('jsdom');
 const base=path.resolve(__dirname,'../..');
 const compiled=ts.transpileModule(fs.readFileSync(path.join(base,'app/stories/StoryEdition.tsx'),'utf8'),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
 
-async function mount({stale=false,available=['ko','en','ja']}={}){
+async function mount({stale=false,wrongLanguage=false,available=['ko','en','ja']}={}){
   const dom=new JSDOM('<div id="root"></div>',{url:'https://novel.test/stories/prologue/?lang=fr'});
   const saved={window:global.window,document:global.document,act:global.IS_REACT_ACT_ENVIRONMENT};
   global.window=dom.window;global.document=dom.window.document;global.IS_REACT_ACT_ENVIRONMENT=true;
@@ -22,7 +22,7 @@ async function mount({stale=false,available=['ko','en','ja']}={}){
     let data;
     if(url==='/data/novel/manifest.json')data={sourceHash:'current',availableLocales:available,episodes:[{id:'prologue'}]};
     else if(url.endsWith('manifest.json'))data={sourceHash:stale?'old':'current',locale,episodes:[{id:'prologue',no:'PROLOGUE',title:'Opening',tag:'Chapter',path:`/data/novel/${locale}/episodes/prologue.json`}]};
-    else data={sourceHash:'current',id:'prologue',no:'PROLOGUE',title:'Opening',tag:'Chapter',beats:[{id:first.id,s:'n',t:first.translations[locale]}]};
+    else data={sourceHash:'current',locale:wrongLanguage?'ja':locale,id:'prologue',no:'PROLOGUE',title:'Opening',tag:'Chapter',beats:[{id:first.id,s:'n',t:first.translations[locale]}]};
     return {ok:true,json:async()=>data};
   };
   const testModule={exports:{}};
@@ -37,6 +37,7 @@ test('text reader defaults French to English and keeps its language separate fro
   try{
     assert.ok(f.dom.window.document.querySelector('article').textContent.includes(f.first.translations.en));
     const select=f.dom.window.document.querySelector('select');
+    assert.equal(select.closest('[data-cd-no-trans]').lang, 'en');
     await React.act(async()=>{select.value='ja';select.dispatchEvent(new f.dom.window.Event('change',{bubbles:true}));});
     assert.ok(f.dom.window.document.querySelector('article').textContent.includes(f.first.translations.ja));
     assert.equal(f.dom.window.localStorage.getItem('cd:novel:language'),'ja');
@@ -67,4 +68,12 @@ test('late native language updates the automatic edition but preserves a manual 
     assert.equal(f.requested.length,requests);
     assert.ok(f.dom.window.document.querySelector('article').textContent.includes(f.first.translations.en));
   }finally{await f.close();}
+});
+
+test('a chapter in another language is rejected even if its source hash matches',async()=>{
+  const f=await mount({wrongLanguage:true});
+  try {
+    assert.equal(f.dom.window.document.querySelector('article'),null);
+    assert.ok(f.dom.window.document.querySelector('[role=alert]'));
+  } finally {await f.close();}
 });

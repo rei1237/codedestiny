@@ -38,3 +38,19 @@ for (const locale of ["en", "ja", "zh-CN", "zh-TW"]) {
     assert.ok(!copy[loglines["ep-32"]].includes(copy["까마귀"]));
   });
 }
+
+test("회차와 대화 기록의 화자 이름은 등장인물·세계관 소개와 일치한다", () => {
+  const ui = JSON.parse(read("content/novel/ui-copy.json"));
+  const names = ["연이", "네오", "무성", "거울 속 연이", "모카", "까마귀", "루나", "청토끼", "서한비", "윤달", "흑월"];
+  for (const [index, locale] of ui.locales.entries()) {
+    const copy = JSON.parse(read(`content/novel/hub-${locale}.json`));
+    const world = JSON.parse(read(`content/novel/world-${locale}.json`));
+    for (const name of names) {
+      assert.equal(ui.copy[name][index], copy[name], locale + " " + name);
+      if (world[name]) assert.equal(world[name], copy[name], locale + " " + name);
+    }
+    const source = read(`content/novel/translations/${locale}.json`);
+    assert.doesNotMatch(source, /Heukwol|Seohanbi/);
+    if (locale.startsWith("zh-")) assert.doesNotMatch(source, /Hanbi|Moka/);
+  }
+});

@@ -20,6 +20,15 @@ for(const locale of copy.locales){
         element.querySelectorAll('option').forEach(option=>option.remove());
         assert.doesNotMatch(element.textContent,/[가-힣]/,selector);
       }
+      assert.equal(w.document.querySelector('.novelWorld').getAttribute('href'), '/world/?novelLang='+locale);
+      Object.assign(w, {
+        LOG:[{s:'yeon', t:'…'}, {s:'crow', t:'…'}, {s:'mu', t:'…'}, {s:'neo', nm:'?', t:'…'}],
+        NAME:{yeon:'연이',crow:'까마귀',mu:'무성',neo:'네오'}, openOv:()=>{}, escapeHtml:value=>value,
+      });
+      w.eval(html.slice(html.indexOf('function openLog('),html.indexOf('function toast(')));
+      w.openLog();
+      const names = Array.from(w.document.querySelectorAll('#logList .who'), node=>node.textContent);
+      assert.deepEqual(names, ['연이','까마귀','무성'].map(key=>copy.copy[key][copy.locales.indexOf(locale)]).concat('?'));
       // Reverting the edition restores the source labels, not a previous translation.
       w.NOVEL_LOCALE='ko';w.applyNovelUiCopy();
       assert.equal(w.document.querySelector('#mainSettings').textContent,'설정');
