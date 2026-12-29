@@ -1,4 +1,4 @@
-import {StoryHubText, StoryHubEpisodeTitle, StoryHubLink as Link} from "./StoryHubCopy";
+import {StoryCharacterCount, StoryHubText, StoryHubEpisodeTitle, StoryHubLink as Link} from "./StoryHubCopy";
 import StoryEdition from "./StoryEdition";
 import { StoryContinueLink } from "./StoryReaderTools";
 import StoryIntegrityNote from "../components/StoryIntegrityNote";
@@ -68,12 +68,12 @@ export default function StoriesHubPage() {
           “나는 동의한 적이—” 항의가 끝나기도 전에 대학생 연이는 꽃돼지가 됐습니다. 고객센터 대기 순번은 무한대. 집에 가는 길을 아는 건 제 이름도 안 알려 주는 흰 고양이 한 마리뿐입니다.
         </StoryHubText></p>
         <p><StoryHubText>
-          전체 분량은 한글 약 </StoryHubText>{Math.round(TOTAL_KOREAN / 10000)}<StoryHubText>만 자, 처음부터 끝까지 읽는 데
+          전체 분량은 한글 약 </StoryHubText><StoryCharacterCount tenThousands={Math.round(TOTAL_KOREAN / 10000)} /><StoryHubText>만 자, 처음부터 끝까지 읽는 데
           대략 </StoryHubText>{Math.round(TOTAL_MINUTES / 60)}<StoryHubText>시간 남짓 걸립니다. 아래 목차에서 원하는 화로 바로
           들어갈 수 있고, 연출과 음악이 함께 흐르는</StoryHubText>{" "}
-          <a href="/codedestiny-novel.html" className="text-amber-100 underline"><StoryHubText>
+          <Link href="/codedestiny-novel.html" className="text-amber-100 underline"><StoryHubText>
             비주얼 노벨 버전
-          </StoryHubText></a><StoryHubText>
+          </StoryHubText></Link><StoryHubText>
           으로도 같은 이야기를 읽을 수 있습니다.
         </StoryHubText></p>
       </YehwaCard>

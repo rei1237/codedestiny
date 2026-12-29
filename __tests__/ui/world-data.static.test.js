@@ -84,3 +84,27 @@ test("검은 호랑이는 원본 이미지로 표시하고 정체를 노출하�
   assert.ok(seo);
   assert.ok(!seo[0].includes("서한비"));
 });
+
+test("세계관의 본문·인물·장소·링크·이미지 설명과 편집자 노트가 모든 소설 언어에 있다", async () => {
+  const page = read("app/world/page.js");
+  const notes = read("app/_content/editor-notes.js").split('"/world": {')[1].split('"/methodology":')[0];
+  const world = await loadWorld();
+  const keys = new Set(["편집자 노트", "노트 갱신", "읽기 언어"]);
+  function collect(value) {
+    if (value && typeof value === "object") Object.values(value).forEach(collect);
+    if (typeof value === "string" && /[가-힣]/.test(value)) keys.add(value.replace(/\s+/g, " ").trim());
+  }
+  collect([world.STORY_MAP, world.CHARACTER_GROUPS, world.PLACES]);
+  for (const [, value] of page.matchAll(/<T>([^<{}]+)<\/T>/g)) collect(value);
+  for (const [, value] of (page + notes).matchAll(/(?:alt=|aria-label=|(?:text|lede|label|body): )"([^"]+)"/g)) collect(value);
+  const { NOVEL_LOCALES } = await import("../../lib/stories/vn/locales.mjs");
+  for (const locale of NOVEL_LOCALES.filter(lang => lang !== "ko")) {
+    const copy = JSON.parse(read(`content/novel/world-${locale}.json`));
+    const hub = JSON.parse(read(`content/novel/hub-${locale}.json`));
+    for (const key of keys) {
+      assert.ok(copy[key]?.trim(), locale + " 번역 누락 " + key);
+      assert.doesNotMatch(copy[key], /[가-힣]/);
+      if (hub[key]) assert.equal(copy[key], hub[key]);
+    }
+  }
+});

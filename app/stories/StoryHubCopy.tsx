@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import {createContext, useContext, type ReactNode} from 'react';
+import {novelHref} from '../../lib/stories/vn/locales.mjs';
 import english from '../../content/novel/hub-en.json';
 import japanese from '../../content/novel/hub-ja.json';
 import simplifiedChinese from '../../content/novel/hub-zh-CN.json';
@@ -17,6 +18,10 @@ export function StoryHubLocaleProvider({locale, episodes, children}: {locale:str
 /** 지금 보고 있는 소설 언어. Provider 밖(한국어 원문)에서는 'ko'. */
 export function useStoryLocale() {
   return useContext(HubEdition).locale;
+}
+
+export function StoryCharacterCount({tenThousands}: {tenThousands:number}) {
+  return useStoryLocale()==='en' ? (tenThousands * 10000).toLocaleString('en-US') : tenThousands;
 }
 
 export function StoryHubText({children}: {children:string}) {
@@ -36,6 +41,7 @@ export function StoryHubEpisodeTitle({id,children}: {id:string;children:string})
 
 export function StoryHubLink({href,children,className}: {href:string;children:ReactNode;className?:string}) {
   const {locale}=useContext(HubEdition);
-  const target=locale!=='ko'&&href.startsWith('/stories/')?`${href}?novelLang=${encodeURIComponent(locale)}`:href;
+  const target=novelHref(href,locale);
+  if(href.startsWith('/codedestiny-novel'))return <a href={target} className={className}>{children}</a>;
   return <Link href={target} className={className}>{children}</Link>;
 }

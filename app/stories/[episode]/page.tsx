@@ -1,4 +1,4 @@
-import Link from "next/link";
+import {StoryHubLink as Link} from "../StoryHubCopy";
 import StoryEdition from "../StoryEdition";
 import StoryReaderTools from "../StoryReaderTools";
 import { notFound } from "next/navigation";
@@ -174,12 +174,12 @@ export default async function StoryEpisodePage({ params }: { params: Promise<{ e
         >
           {STORY_CONSULT_LINK.label}
         </Link>
-        <a
+        <Link
           href="/codedestiny-novel.html"
           className="rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-sm text-slate-100 hover:border-amber-200/40 hover:text-amber-100"
         >
           비주얼 노벨로 읽기
-        </a>
+        </Link>
       </div>
 
       <StoryIntegrityNote />
