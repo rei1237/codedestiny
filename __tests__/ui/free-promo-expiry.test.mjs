@@ -158,7 +158,7 @@ test('standalone reading buttons change from free to the price of the actual pro
 test('a statically exported /free/ only promises lasting entries before hydration and updates its mounted catalog at expiry', async t => {
   const { outputFiles } = buildSync({
     entryPoints:['app/free/page.tsx'], outfile:'page.js', bundle:true, write:false, format:'cjs',
-    platform:'node', packages:'external', jsx:'automatic', loader:{'.css':'empty'},
+    platform:'node', packages:'external', jsx:'automatic', loader:{'.css':'empty','.module.css':'empty'},
     alias:{'@':process.cwd()},
   });
   const require = createRequire(import.meta.url);
@@ -166,9 +166,12 @@ test('a statically exported /free/ only promises lasting entries before hydratio
   const load = id => id === 'next/image' ? () => null : require(id);
   compileFunction(outputFiles.find(file => file.path.endsWith('.js')).text, ['require','module','exports'])(load,pageModule,pageModule.exports);
   const Page = pageModule.exports.default;
-  const items = FREE_PROMO_GROUPS.flatMap(group => group.items);
-  const lasting = items.filter(freePromoItemStaysFree).length;
-  assert.equal(JSDOM.fragment(renderToStaticMarkup(React.createElement(Page))).querySelectorAll('[data-cd-free-promo-item]').length, lasting);
+  const first = JSDOM.fragment(renderToStaticMarkup(React.createElement(Page)));
+  const total = first.querySelectorAll('[data-explore-service]').length;
+  const lasting = [...first.querySelectorAll('[data-explore-service]')].filter(card => !card.closest('[data-dated]')).length;
+  assert.ok(lasting > 30 && total > lasting, `${lasting}/${total}`);
+  assert.ok(first.querySelector('[data-dated] [data-explore-service="destiny-bias"]'));
+  assert.ok(!first.querySelector('main').hasAttribute('data-promo-hold'));
   const dom = new JSDOM('<div id="root"></div>', {url:'http://localhost/free/'});
   const prior = [globalThis.window, globalThis.document, globalThis.IS_REACT_ACT_ENVIRONMENT];
   let now = cutoff - 60000;
@@ -178,14 +181,18 @@ test('a statically exported /free/ only promises lasting entries before hydratio
   const root = createRoot(mount);
   try {
     await act(async () => { root.render(React.createElement(Page)); });
-    assert.equal(mount.querySelectorAll('[data-cd-free-promo-item]').length, items.length);
-    assert.ok(mount.querySelector('[data-cd-free-promo-item="bias"]'));
+    assert.equal(mount.querySelectorAll('[data-explore-service]').length, total);
+    assert.equal(mount.querySelectorAll('[data-dated]').length, 0);
+    assert.ok(mount.querySelector('[data-explore-service="destiny-bias"]'));
     now = cutoff;
     await act(async () => { dom.window.dispatchEvent(new dom.window.Event('pageshow')); });
-    assert.equal(mount.querySelectorAll('[data-cd-free-promo-item]').length, lasting);
-    assert.equal(mount.querySelector('[data-cd-free-promo-item="bias"]'), null);
-    assert.equal(mount.querySelector('[data-cd-free-promo-item="manse"]').getAttribute('href'), '/manse/');
+    assert.equal(mount.querySelectorAll('[data-explore-service]').length, lasting);
+    assert.equal(mount.querySelector('[data-explore-service="destiny-bias"]'), null);
+    assert.equal(mount.querySelector('[data-explore-service="manse"]').getAttribute('href'), '/manse/');
     assert.ok(!mount.textContent.includes('기간 한정'));
+    // 묶음이 사라지면 그 묶음으로 가는 버튼도 사라진다.
+    const jumps = [...mount.querySelectorAll('nav a[href^="#"]')].map(link => link.getAttribute('href').slice(1));
+    assert.deepEqual(jumps, [...mount.querySelectorAll('section[id]')].map(section => section.id));
   } finally {
     await act(async () => { root.unmount(); });
     [globalThis.window, globalThis.document, globalThis.IS_REACT_ACT_ENVIRONMENT] = prior;

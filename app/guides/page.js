@@ -70,7 +70,7 @@ export default function HighValueHubPage() {
         </p>
         {FREE_LIST_PAGE_ENABLED && (
           <p data-cd-korean-only>
-            배운 내용을 직접 확인해 보고 싶다면 <Link href="/free/">무료 운세 목록</Link>에서 풀이 주제와 예상 소요 시간을 비교해 보세요.
+            배운 내용을 직접 확인해 보고 싶다면 <Link href="/free/">무료 운세 목록</Link>에서 풀이 주제와 필요한 정보를 비교해 보세요.
           </p>
         )}
         <h2>{HIGH_VALUE_PAGE_COPY.ko.categoryHeading}</h2>
