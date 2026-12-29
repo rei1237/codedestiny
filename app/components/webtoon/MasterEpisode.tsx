@@ -33,14 +33,14 @@ export function EpisodeCuts({ id, chapterLinks, eager }: { id: string; chapterLi
 }
 
 type Props = {
-  id: string; startHref: string; action?: string; price?: ReactNode; primary?: boolean; showAction?: boolean;
+  id: string; detailPrompt?: [string,string,string]; startHref: string; action?: string; price?: ReactNode; primary?: boolean; showAction?: boolean;
   prepare?: string; anchor?: string; children?: ReactNode; eager?: boolean;
   /** 아래 웹툰과 같은 그림이 되풀이되지 않게 상담 구성을 글로만 보인다. */
   guideArt?: boolean;
   coverArt?: ReactNode;
 };
 
-export default function MasterEpisode({ id, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager, guideArt = true, coverArt }: Props) {
+export default function MasterEpisode({ id, detailPrompt, startHref, action = '상담 시작하기', price, primary, showAction = true, prepare, anchor = 'story', children, eager, guideArt = true, coverArt }: Props) {
   const episode = editions[id];
   const Title = primary ? 'h1' : 'h2';
   const Subtitle = primary ? 'h2' : 'h3';
@@ -53,7 +53,7 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
     </div>
     <EpisodeCuts id={id} chapterLinks={anchor === 'story' && id.startsWith('basic-')} />
   </>;
-  return <section id={anchor} className={styles.episode} data-product-cover={primary || undefined} data-episode={id} lang="ko" data-cd-no-trans
+  return <section id={anchor} className={styles.episode} data-product-cover={primary || undefined} data-reading={detailPrompt ? id : undefined} data-episode={id} lang="ko" data-cd-no-trans
     aria-labelledby={anchor + '-title'}>
     <header className={styles.cover}>
       {coverArt ?? <Image data-cd-image={`episode.${id}.cover`} unoptimized src={cover.src} alt={cover.alt} width={cover.w} height={cover.h}
@@ -64,6 +64,10 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
         {price && <div className={styles.price}>{price}</div>}
       </div>
     </header>
+    {detailPrompt && <div className={styles.reading}>
+      <h2 suppressHydrationWarning data-cd-copy={`detail.${id}.concern`}>{detailPrompt[0]}</h2>
+      <p suppressHydrationWarning data-cd-copy={`detail.${id}.reason`}>{detailPrompt[1]}</p>
+    </div>}
     {!primary && story}
     <section className={styles.guide} id="detail-receive" aria-labelledby={anchor + '-guide-title'}>
       <Subtitle id={anchor + '-guide-title'}>{id.startsWith('basic-') ? '이 풀이로 알 수 있는 것' : '이 상담에서 받는 것'}</Subtitle>
@@ -72,7 +76,10 @@ export default function MasterEpisode({ id, startHref, action = '상담 시작�
         {episode.points.map(({cut, title, description}) =>
           <li key={cut}>
             {guideArt && <Image unoptimized src={episode.cuts[cut - 1].src} alt="" width={96} height={96} loading="lazy" />}
-            <div><strong>{title}</strong><p>{description}</p></div>
+            <div>
+              <strong suppressHydrationWarning data-cd-copy={detailPrompt ? `detail.${id}.point.${cut}.title` : undefined}>{title}</strong>
+              <p suppressHydrationWarning data-cd-copy={detailPrompt ? `detail.${id}.point.${cut}.body` : undefined}>{description}</p>
+            </div>
           </li>
         )}
       </ol>

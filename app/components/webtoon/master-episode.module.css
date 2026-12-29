@@ -251,3 +251,23 @@
 }
 .episode .readStory summary span { display:block; font-size:15px; font-weight:400; color:var(--ink); }
 .episode .readStory summary:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+
+/* These reading notes belong to the independent story details only. */
+.episode[data-reading] {--type-reading:"Yeongnyangi Myeongjo",Batang,serif;max-width:100%;}
+.episode[data-reading] .caption :is(h1,h2),.episode[data-reading] .guide h2,.episode[data-reading] .reading h2 {font-family:var(--type-reading);letter-spacing:-.04em;line-height:1.46;}
+.episode[data-reading] .cover {min-height:0;}
+.episode[data-reading] .caption {padding:52px 20px 30px;}
+.episode[data-reading] .caption h1 {font-size:clamp(29px,7vw,42px);}
+.reading {padding:44px clamp(22px,6vw,52px);background:linear-gradient(125deg,var(--voice),var(--ground));border-block:1px solid color-mix(in srgb,var(--gold) 27%,transparent);}
+.reading h2 {font-size:clamp(22px,4vw,30px);color:var(--gold);text-wrap:balance;margin:0 0 16px;}
+.reading p {font-size:17px;line-height:1.9;color:var(--ink);margin:0;}
+.episode[data-reading] :is(.reading,.guide,.readStory) {max-width:760px;margin-inline:auto;}
+@media(min-width:820px) {
+  .episode[data-reading] .cover {display:grid;grid-template-columns:49% 51%;align-items:center;min-height:540px;}
+  .episode[data-reading] .cover > img {position:absolute;width:56%;height:100%;inset:0 0 0 auto;object-position:50% 28%;mask-image:linear-gradient(to right,transparent,#000 25%);}
+  .episode[data-reading] .cover::after {display:block;background:linear-gradient(to right,var(--ground) 43%,transparent 61%);}
+  .episode[data-reading] .caption {margin:0;padding:40px 0 40px 46px;text-align:left;background:none;}
+  .episode[data-reading] .caption p {margin:0;font-size:18px;line-height:1.8;}
+  .episode[data-reading] .price {justify-content:flex-start;}
+  .episode[data-reading] .reading {padding-block:48px;text-align:center;}
+}

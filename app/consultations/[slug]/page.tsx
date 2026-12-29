@@ -29,6 +29,8 @@ import {keepDotRuns} from '@/app/components/keep-dot-runs';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
 import koCatalog from '@/public/i18n/ko/catalog.json';
+import { storyPrompts } from '@/lib/marketing/story-prompts.mjs';
+import { editions } from '@/lib/marketing/consultation-editions.mjs';
 import { productGuide } from './_flow-v2/product-guide';
 import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
 import {listConceptCatalog} from '@/lib/catalog/product-catalog';
@@ -114,7 +116,13 @@ const consultationPicks=(currentId:string,featureKey='')=>pickConsultations(cata
 export default async function ConsultationStory({params}:Props){
  if(conceptItem((await params).slug))return <ConceptProductScreen productId={(await params).slug}/>;
  const catalogItem=flowV2Item((await params).slug);
- if(catalogItem)return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)} picks={consultationPicks(catalogItem.id)}/>;
+ if(catalogItem){
+  const sampleId=catalogItem.id==='new-year-2027'?'new-year':catalogItem.id==='life-golden-map'?'life-book':null;
+  const pages=sampleId?resultSamples.find(entry=>entry.id===sampleId)?.guide?.examples
+    ?.filter(row=>row.kind==='result').map(({title,text})=>({title,text})):undefined;
+  return <FlowV2ProductScreen catalogId={catalogItem.id} guide={productGuide(catalogItem)}
+    edition={editions[catalogItem.id]} pages={pages} picks={consultationPicks(catalogItem.id)}/>;
+ }
  const {slug}=await params,story=consultationStories[slug],service=RECORD_SERVICES.find(item=>item.id===slug),webtoon=webtoons[slug];
  if(!story||!service||!webtoon)notFound();
  const detail=consultationDetails[slug];
@@ -141,7 +149,8 @@ export default async function ConsultationStory({params}:Props){
  const readers=(detail?.readers||[]).map(key=>profiles[key]).filter(Boolean);
  const fill=(text:string)=>text.replace('{name}',service.name).replace('{price}',facts?.price||'').replace('{passTier}',facts?.passTier||'');
  const faq=(detail?.faq||[]).filter(item=>!item.a.includes('{passTier}')||facts?.passTier);
- const ctaLabel=slug==='tea'?'상담 고르기':'상담 시작하기';
+ const prompt=storyPrompts[slug];
+ const ctaLabel=prompt?.[2]??(slug==='tea'?'상담 고르기':'상담 시작하기');
  return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-detail-theme={detail?.theme} data-cd-no-trans
   style={themeVars?{...themeVars,colorScheme:theme?.scheme} as CSSProperties:undefined}>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
@@ -153,7 +162,7 @@ export default async function ConsultationStory({params}:Props){
     <a href="#detail-start">이용 안내</a>
     <a href="/records/">보관함</a>
   </nav>
-  <MasterEpisode id={slug} primary eager showAction={false} prepare={(preparation as Record<string,string>)[slug]} startHref={startHref} action={ctaLabel} price={<>
+  <MasterEpisode id={slug} detailPrompt={prompt} primary eager showAction={false} prepare={(preparation as Record<string,string>)[slug]} startHref={startHref} action={ctaLabel} price={<>
     {slug==='new-year'&&<span><TargetYear initial={defaultNewYearTargetYear()}/>년</span>}
     {slug==='tea'?<TeaPriceRange/>:<>
       <PriceBadge className={styles.coverPrice} featureKey={priceKey} prefix={slug==='codex'?'개인판 · ':''}/>
@@ -213,6 +222,6 @@ export default async function ConsultationStory({params}:Props){
    <ConsultationCardSpread picks={consultationPicks(slug,priceKey)} from={`/consultations/${slug}/`}/>
   </div>
  </div>
-  <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}>{ctaLabel}</a></div>
+  <div className={styles.startBar} data-cd-cross-sell={`/consultations/${slug}/`}><a className={styles.startButton} href={startHref}><span suppressHydrationWarning data-cd-copy={prompt ? `detail.${slug}.cta` : undefined}>{ctaLabel}</span></a></div>
  </main>;
 }

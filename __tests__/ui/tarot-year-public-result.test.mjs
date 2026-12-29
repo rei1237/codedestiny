@@ -103,6 +103,7 @@ test('the annual landing shows the public price and explains where a reading can
   assert.equal(isFreeFortuneFeatureKey('tarot-year-fortune'), true);
   const { outputFiles } = buildSync({
     entryPoints: ['app/tarot/year/page.tsx'], bundle: true, write: false, format: 'cjs',
+    outdir: 'out', loader: { '.css': 'local-css' },
     platform: 'node', packages: 'external', jsx: 'automatic', alias: { '@': process.cwd() },
   });
   let pathname = '/tarot/year';

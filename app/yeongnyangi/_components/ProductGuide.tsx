@@ -4,6 +4,9 @@ import {useEffect, useId, useState} from 'react';
 import type {DomainId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import {questionGuides,contextualQuestionGuides,questionGuideHref} from '@/lib/fortune/question-journey';
 import {productCuriosity} from '../_lib/product-curiosity';
+import {ReadingCover, ReadingFaq} from './ReadingIntro';
+import {readingIntros} from '../_lib/reading-intros.mjs';
+import {systemNames} from '@/worker/yeongnyangi/payments/catalog';
 import {trackEvent} from '@/lib/analytics';
 import styles from './product-guide.module.css';
 import {useReadingLanguage} from '../_lib/use-reading-language';
@@ -50,14 +53,20 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
  // 숫자는 fishRows(결제 카탈로그·질문 정책)에서만 읽고, 예시는 기존 데이터만 쓴다.
  const questions=[...questionGuides,...contextualQuestionGuides].filter(q=>q.productId.startsWith(domain+'_'));
  const startHref='/yeongnyangi/fortune/?domain='+domain;
+ const detailId='guide.'+domain;
+ const intro=readingIntros[domain];
  return <div className={styles.guide}>
+  <ReadingCover id={detailId} label={'영냥이 · '+systemNames[domain]} art={domain} copy={intro} href={startHref}
+    price={<><strong>{Math.min(...offers.map(p=>p.price)).toLocaleString('ko-KR')}원부터</strong><span>상담 범위별 가격</span></>}>
+    <a href={'#'+sampleId}>결과 예시</a>
+    <a href="#yn-value">가격 비교</a>
+    <a href="#yn-reading-faq">자주 묻는 질문</a>
+  </ReadingCover>
+  <div className={styles.body}>
   <section className={styles.offer} aria-label="질문 상담 시작">
-   <Heading>내 질문부터 들려주세요</Heading>
-   <p>{copy.hook}</p><p>질문의 대상과 기간에 맞는 상담을 안내해요. 생선 이름을 먼저 고를 필요는 없어요.</p>
+   <Heading>{copy.cardTitle}</Heading>
+   <p>{copy.method}</p>
    {questions.length>0&&<><p className={styles.questionsLead}>이런 질문을 가져오면 돼요</p><ul className={styles.questions}>{questions.map(q=><li key={q.id}><a href={questionGuideHref(q.id)}>{q.question} — 이 고민에 맞는 상담 보기 →</a></li>)}</ul></>}
-   <p><strong>{Math.min(...offers.map(p=>p.price)).toLocaleString('ko-KR')}원부터</strong> · 다룰 범위를 정한 뒤 가격 확인</p>
-   <a className={styles.cta} href={startHref}>내 고민 상담하기</a>
-   <a href={'#'+sampleId}>결제 전 상담 예시 읽기</a>
   </section>
   <section className={styles.sample} id={sampleId} aria-label="결과 미리보기">
    <Heading>어떤 글을 받는지 먼저 읽어보세요</Heading>
@@ -68,10 +77,14 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
     <img src="/assets/yeongnyangi/report-preview/sample-chapters.webp" width={720} height={1040} loading="lazy" alt={imgAlt('reportSampleChapters','영냥이 이미지 리포트 예시: 장별 하이라이트 카드')}/>
     <figcaption>{YEONGNYANGI_REPORT_PROMISE} 실제 리포트에는 내 결과의 장과 처방이 담겨요.</figcaption>
    </figure>
-   <div className={styles.sampleMethod}><strong>내 상담에서는 무엇이 달라질까요?</strong><p>{copy.method}</p><p>질문 상담을 선택하면 질문에 맞춰 답·근거·해볼 행동을 정리해요.</p></div>
+   <div className={styles.sampleMethod}><strong>내 상담에서는 무엇이 달라질까요?</strong><p>질문 상담을 선택하면 질문에 맞춰 답·근거·해볼 행동을 정리해요.</p></div>
   </section>
   {["saju","tarot","ziwei","astrology"].includes(domain)&&<ResultSamples ids={[`yn-${domain}`]} prefix={`product-sample-${surface}`}/>}
-  <div className={styles.valueTable}><FishValueTable/></div>
+  <div id="yn-value" className={styles.valueTable}>
+   <p className={styles.note}>아래 표는 질문에 맞춰 범위를 정하는 상담 기준이에요. {systemNames[domain]}의 종류를 직접 고르면 목차가 달라질 수 있어요. 시작 화면에서 선택한 상담의 목차와 가격을 확인해 주세요.</p>
+   <FishValueTable/>
+  </div>
+  <ReadingFaq id={detailId} copy={intro}/>
   <section aria-label="결과를 받은 뒤 이어 묻기">
    <Heading>결과를 받은 뒤 이어 묻기</Heading>
    <p>추가 질문이 포함된 등급은 상담이 완성된 뒤 결과 화면의 ‘이 상담에 이어 질문하기’에서 영냥이에게 이어서 물어요.</p>
@@ -98,14 +111,14 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
     <li>{copy.limit}</li>
    </ul>
   </section>
-  <div className={styles.closing}><a className={styles.cta} href={startHref}>내 고민 상담하기</a></div>
+  <div className={styles.closing}><a className={styles.cta} href={startHref}><span data-cd-copy={'detail.cat.'+detailId+'.cta'}>{intro.cta}</span></a></div>
   <details className={styles.legacyReport}>
-  <summary>질문 없이 전체 성향 리포트 고르기</summary>
-  <p>내 질문의 답을 찾는 상담과 달리, 정해진 목차에 따라 성향과 삶의 여러 분야를 읽는 리포트예요.</p>
+  <summary>분야별 상담 목차와 가격 보기</summary>
+  <p>{domain==='tarot'?'‘지금의 선택’을 예로 들어 등급별 목차를 보여 드려요. 실제 목차는 고른 주제와 카드 배열에 따라 달라져요.':systemNames[domain]+'의 기본 해석을 기준으로 등급별 목차를 살펴보세요.'} 다음 화면에서 궁금한 내용을 적고 세부 구성을 확인할 수 있어요.</p>
   <div className={styles.offer}><p className={styles.offerHook}>{copy.hook}</p><p>{copy.description}</p><p><LaunchPlannedPrice amount={planned}/><strong>{offer.price.toLocaleString('ko-KR')}원</strong> · {offer.fishName} · {offer.chapters.length}개 챕터</p><a className={styles.ctaSecondary} href={`#${sampleId}`} onClick={()=>trackProductStep('product_sample_open',domain,offer.itemId,surface)}>결과 예시 먼저 읽기</a><a href={`#${optionsId}`}>상담 구성과 결제 조건 확인하기</a></div>
   <Heading>이런 상황에 잘 맞아요</Heading><p>나의 성향이나 반복되는 선택을 이해하고, 다음 행동의 기준을 정리하고 싶을 때 살펴보세요.</p>
   <Heading>확인할 수 있는 내용</Heading><ul>{offer.chapters.slice(0,3).map(title=><li key={title}>{title}</li>)}</ul>
-  <Heading>어떤 방식으로 읽을까?</Heading><p>{copy.detail}</p><p>{copy.method}</p>
+  <Heading>어떤 방식으로 읽을까?</Heading><p>{copy.detail}</p>
   <Heading>결제 후 펼쳐질 이야기</Heading>
   <p>목차와 깊이를 비교해 필요한 리포트를 골라주세요.</p>
   <div id={optionsId} className={styles.tiers} role="group" aria-label="성향 리포트 구성">{offers.map(p=><button key={p.id} type="button" aria-pressed={offer.id===p.id} onClick={()=>{setFish(p.fish);trackProductStep('product_tier_select',domain,p.itemId,surface);}}>{p.fishName}<span>{p.price.toLocaleString('ko-KR')}원</span><span className={styles.tierDepth}>{p.chapters.length}개 챕터 · {p.chapters[0]}</span></button>)}</div>
@@ -113,12 +126,12 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
   <p aria-live="polite"><strong>{offer.price.toLocaleString('ko-KR')}원 · {offer.chapters.length}개 챕터</strong> <span>{offer.fishName}</span><br/><span data-reading-tier-depth={offer.fish}>{offer.chapters.slice(0,2).join(' · ')}</span>{reportSummary(offer.fish,offer.chapters.length)&&<><br/><span data-report-summary={offer.fish}>{reportSummary(offer.fish,offer.chapters.length)}</span></>}</p>
   <CraftedProductDisclosure featureKey={offer.itemId}/>
   <a className={styles.cta} href={`/yeongnyangi/fortune/?flow=legacy&domain=${domain}&fish=${offer.fish}`} onClick={()=>trackProductStep('product_start_click',domain,offer.itemId,surface)}>이 구성으로 상담 준비하기 →</a>
-  <p className={styles.note}>아래는 기본 해석의 목차예요. 다음 화면에서 궁합·질문 등 상담 종류를 바꾸면 그에 맞는 목차를 다시 확인할 수 있어요.</p>
   <ol className={styles.chapters}>{offer.chapters.map((title,i)=><li key={`${offer.id}-${i}`}>{title}</li>)}</ol>
   <Heading>무료와 유료, 무엇이 다를까?</Heading><p>무료 운세에서는 요약된 흐름을 살펴봐요. 유료 상담은 선택한 체계와 등급에 맞춘 챕터별 해석을 받고, 같은 계정의 영냥이 보관함에서 이어 읽어요. 유료 결과는 결과 화면이나 보관함에서 여러 장의 이미지 리포트로 저장할 수 있고, 무료 운세는 한 장짜리 글귀 카드로 저장해요.</p>
   <a href="/today/">오늘의 무료 흐름 먼저 살펴보기 →</a>
   <div className={styles.offer}><p><LaunchPlannedPrice amount={planned}/><strong>{offer.price.toLocaleString('ko-KR')}원</strong> · {offer.fishName} · {offer.chapters.length}개 챕터</p><p>{offer.paymentLabel}. 다음 화면에서 상담 종류와 프로필을 고르고, 로그인 후 결제창에서 적용 수단과 총액을 확인해요.</p><a href={`/yeongnyangi/fortune/?flow=legacy&domain=${domain}&fish=${offer.fish}`} onClick={()=>trackProductStep('product_start_click',domain,offer.itemId,surface)}>이 구성으로 상담 준비하기 →</a></div>
   </details>
   {surface==='home_catalog'&&<a href={`/yeongnyangi/readings/${domain}/`}>공유할 수 있는 상품 안내 열기 →</a>}
+  </div>
  </div>;
 }

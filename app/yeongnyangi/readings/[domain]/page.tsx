@@ -24,9 +24,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function ReadingGuide({params}:Props){
  const {domain}=await params;if(!validDomain(domain))notFound();
  return <LocalizedGuideScreen domain={domain}><article className={styles.page}>
-  <h1>{productCuriosity[domain].hook}</h1>
-  <p>{systemNames[domain]} · 사주보는 고양이 영냥이</p>
-  <YeongnyangiRoomScene domain={domain} shot="intro"/>
   <ProductGuide domain={domain} offers={productOffers[domain]} surface="product_page"/>
+  <details className={styles.film}><summary>영냥이의 {systemNames[domain]} 상담실 둘러보기</summary><YeongnyangiRoomScene domain={domain} shot="intro"/></details>
  </article></LocalizedGuideScreen>;
 }

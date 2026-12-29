@@ -1,8 +1,9 @@
 .guide {color:var(--yn-ivory);text-align:left;line-height:1.75;font-size:16px;overflow-wrap:anywhere}
-.guide > :is(h2,h3), .guide > section > :is(h2,h3) {font-size:var(--yn-t-card);line-height:1.5;color:var(--yn-ivory);margin:30px 0 10px;font-family:var(--serif)}
-.guide > section > :is(h2,h3) {font-size:var(--yn-t-section);line-height:1.4}
+.body {max-width:760px;margin-inline:auto;padding:8px 18px 32px;word-break:keep-all}
+.guide > :is(h2,h3), .guide > section > :is(h2,h3), .body > :is(h2,h3), .body > section > :is(h2,h3) {font-size:var(--yn-t-card);line-height:1.5;color:var(--yn-ivory);margin:30px 0 10px;font-family:var(--serif)}
+.guide > section > :is(h2,h3), .body > section > :is(h2,h3) {font-size:var(--yn-t-section);line-height:1.4}
 /* 금 제목은 첫 상담 안내 하나만. */
-.guide > .offer > :is(h2,h3) {color:var(--yn-gold)}
+.guide > .offer > :is(h2,h3), .body > .offer > :is(h2,h3) {margin-top:0;color:var(--yn-gold)}
 .guide p {margin:12px 0;line-height:1.75}
 .guide .offerHook {margin:16px 0 8px;color:var(--yn-ivory);font:700 24px/1.45 var(--serif);text-wrap:balance}
 .guide a {color:var(--yn-gold);text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 0}

@@ -1,6 +1,22 @@
-.chapters { margin: 1rem auto; padding: 0 1.5rem 1rem; max-width: 36rem; color: var(--ink); border-block: 1px solid var(--voice); }
-.chapters summary { min-height: 48px; padding-top: 1rem; cursor: pointer; font-weight: 700; color: var(--gold); }
-.chapters ol { padding-inline-start: 1.35rem; }
-.chapters li { margin: .9rem 0; }
-.chapters li p { margin: .15rem 0; line-height: 1.65; color: var(--muted); }
-.chapters summary:focus-visible { outline: 2px solid var(--gold); }
+.chapters {
+  margin: 20px auto;
+  max-width: 760px;
+  color: var(--ink);
+  padding: 0 clamp(18px, 5vw, 36px);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.chapters summary {
+  min-height: 52px;
+  padding: 16px 0;
+  cursor: pointer;
+  border-block: 1px solid color-mix(in srgb, var(--gold) 32%, transparent);
+  font: 700 1.1rem/1.65 "Yeongnyangi Myeongjo", Batang, serif;
+  color: var(--gold);
+}
+.chapters ol { padding-inline-start: 1.8rem; margin: 0; list-style-type: decimal-leading-zero; }
+.chapters li { padding: 18px 0 18px 8px; border-bottom: 1px solid var(--voice); }
+.chapters li::marker { font: 700 .9rem/1.6 "Yeongnyangi Myeongjo", Batang, serif; color: var(--gold); }
+.chapters li strong { font: 700 1.1rem/1.55 "Yeongnyangi Myeongjo", Batang, serif; }
+.chapters li p { margin: 5px 0 0; line-height: 1.75; color: var(--muted); }
+.chapters summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
