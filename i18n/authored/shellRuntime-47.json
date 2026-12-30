@@ -15,7 +15,7 @@
     "ms": "Guesswork to stop — a thought you keep holding on to with no way of confirming it"
   },
   "shellRuntime.f2440": {
-    "ko": "다시 닿을 수 있는 거리 — 재접근의 타이밍과 속도, 안전한 거리",
+    "ko": "다시 닿을 수 있는 거리 — 언제, 얼마나 천천히, 어디까지 다가가도 되는지",
     "en": "The distance you could reach again — the timing and speed of re-approach, and a safe distance",
     "ja": "再び届きうる距離——再接近のタイミングと速度、安全な距離",
     "zh-CN": "还能重新触及的距离——再靠近的时机与速度，以及安全的距离",
@@ -43,7 +43,7 @@
     "ms": "Questions to check before talking — one or two sentences to confirm with yourself before you ask"
   },
   "shellRuntime.f2442": {
-    "ko": "아직 남아 있는 마음 — 내 감정의 온도와 미완의 감정 잔여량",
+    "ko": "아직 남아 있는 마음 — 내 마음이 얼마나 남았고, 무엇을 아직 끝내지 못했는지",
     "en": "The feeling still left — the temperature of your emotion and how much unfinished feeling remains",
     "ja": "まだ残っている心——自分の感情の温度と、未完のまま残る感情の量",
     "zh-CN": "还留着的心意——你情绪的温度，与尚未了结的情绪余量",
@@ -57,7 +57,7 @@
     "ms": "The feeling still left — the temperature of your emotion and how much unfinished feeling remains"
   },
   "shellRuntime.f2443": {
-    "ko": "관계 회복의 조건과 기준 — 반복 패턴을 끊기 위한 내부 조건",
+    "ko": "관계 회복의 조건과 기준 — 같은 일을 되풀이하지 않으려면 내가 먼저 갖출 것",
     "en": "Conditions and standards for repairing the relationship — the inner conditions for breaking the repeating pattern",
     "ja": "関係修復の条件と基準——繰り返すパターンを断つための内側の条件",
     "zh-CN": "修复关系的条件与标准——为了断掉重复模式所需的内在条件",
@@ -141,7 +141,7 @@
     "ms": "We classify the theme of your question sentence together with its numeric rhythm."
   },
   "shellRuntime.f2449": {
-    "ko": "상대가 보이는 마음의 결 — 겉표현과 속마음의 간극",
+    "ko": "상대가 보이는 마음의 결 — 겉으로 하는 말과 속마음이 얼마나 다른지",
     "en": "The grain of feeling they show — the gap between outward expression and inner mind",
     "ja": "相手が見せる心の質——表向きの表現と本心の隔たり",
     "zh-CN": "对方显出的心的纹理——表面表达与内心之间的落差",
@@ -351,7 +351,7 @@
     "ms": "If a bad card comes up, does that mean my luck is bad?"
   },
   "shellRuntime.f2464": {
-    "ko": "연락이 멈춘 현실 신호 — 감정적·현실적 변수",
+    "ko": "연락이 멈춘 현실 신호 — 마음 때문인지, 상황 때문인지",
     "en": "Real-world signals behind the silence — emotional and practical variables",
     "ja": "連絡が止まった現実の合図——感情的・現実的な変数",
     "zh-CN": "联系停下来的现实信号——情绪层面与现实层面的变量",

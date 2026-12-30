@@ -29,5 +29,5 @@
  .masters .heading h2{font-size:clamp(16px,4.65vw,22px)}.heading button{font-size:12px;gap:4px}
  .cast{gap:3px}.cast button{flex-direction:column;text-align:center;gap:10px}
  .faces{width:clamp(39px,13vw,72px)}.faces img:last-child{width:51%;height:51%;right:-8%}
- .cast b{font-size:16px}.cast small{font-size:clamp(10.5px,3.14vw,14px);letter-spacing:-.04em}
+ .cast b{font-size:16px}.cast small{font-size:clamp(12px,3.14vw,14px);letter-spacing:-.04em}
 }

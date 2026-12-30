@@ -16,7 +16,7 @@ export default function HomeMoonlitEntry(){
  const locale=useLocale()==='ja'?'ja':'ko',copy=MOONLIT_ENTRY_COPY[locale],invite=INVITATION[locale];
  const titleId=useId(),welcomeId=useId();
  if(!MOONLIT_LOTUS_ENABLED)return null;
- return <div className={styles.group}><Link href={locale==='ja'?'/moonlit-lotus/?lang=ja':'/moonlit-lotus/'} className={styles.entry} aria-labelledby={`${titleId} ${welcomeId}`} data-moonlit-entry lang={locale} data-cd-no-trans>
+ return <div className={IS_APP_BUILD?styles.group:`${styles.group} ${styles.paper}`}><Link href={locale==='ja'?'/moonlit-lotus/?lang=ja':'/moonlit-lotus/'} className={styles.entry} aria-labelledby={`${titleId} ${welcomeId}`} data-moonlit-entry lang={locale} data-cd-no-trans>
   <span className={styles.art}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src="/assets/moonlit-lotus/entry-v2/yeoni-768.webp" srcSet="/assets/moonlit-lotus/entry-v2/yeoni-480.webp 480w, /assets/moonlit-lotus/entry-v2/yeoni-768.webp 768w" sizes="(max-width:600px) calc(100vw - 62px), 320px" width={768} height={512} loading="lazy" decoding="async" alt={copy.image}/>

@@ -203,15 +203,33 @@
   --cd-yehwa-line-deep: var(--record-gold);
 }
 .letterFrame .readingActions a:hover { border-color: var(--record-rose); }
+/* 보관함 목록은 한지 한 장이다: 바탕은 종이 결, 표면은 같은 종이에 가는 선, 강조는 테마 주색 하나. */
 .lightFrame {
-  --record-ink: #302039;
-  --record-secondary: #624e68;
-  --record-wash: #f8f3fc;
-  --record-rose: #704495;
-  --record-blush: #e8daf4;
-  --record-border: #e7dcec;
+  --record-serif: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "AppleMyungjo", serif;
+  --record-paper: var(--cd-hanji-paper);
+  --record-wash: var(--cd-hanji-paper-rose);
+  --record-surface: var(--cd-hanji-paper);
+  --record-ink: var(--cd-hanji-ink);
+  --record-secondary: var(--cd-hanji-ink-soft);
+  --record-rose: var(--cd-accent);
+  --record-blush: var(--cd-hanji-paper-deep);
+  --record-gold: var(--cd-hanji-thread);
+  --record-border: var(--cd-hanji-line);
   --cd-surface: var(--record-surface);
   --cd-border: var(--record-border);
+  background: var(--cd-hanji-grain), var(--record-paper);
+}
+/* 화면 밖으로 드러나는 body 도 같은 종이색으로 둔다(둘러보기와 같은 방법). 저장된 결과 화면은 대상이 아니다. */
+:global(body):has(.lightFrame) { background: var(--cd-hanji-paper); }
+/* 계정 상태 카드(공용)도 이 화면에서는 같은 종이 표면·가는 선·테마 주색을 쓴다. 색 세트만 바꾸고 모양은 그대로다. */
+.lightFrame [data-tone="garden"] {
+  --as-surface: var(--record-surface);
+  --as-line: var(--record-border);
+  --as-ink: var(--record-ink);
+  --as-cta: var(--cd-accent);
+  --as-cta-hover: color-mix(in srgb, var(--cd-accent) 86%, var(--cd-hanji-ink));
+  --as-on-cta: var(--cd-hanji-paper);
+  --as-focus: var(--cd-accent);
 }
 .lightFrame .navigation { margin-bottom: 18px; }
 .lightFrame .back { color: var(--record-secondary); }
@@ -226,7 +244,6 @@
   border: 1px solid var(--record-border);
   border-radius: var(--cd-r-section);
   background: var(--record-wash);
-  box-shadow: 0 18px 42px -22px var(--record-border);
 }
 .lightFrame .heading::before {
   content: '';
@@ -237,7 +254,7 @@
   background: linear-gradient(90deg, var(--record-paper) 10%, var(--record-wash) 42%, transparent 70%);
 }
 .lightFrame .heading > div { position: relative; z-index: 2; max-width: 48%; }
-.lightFrame .heading h1 { font-size: var(--cd-t-display); font-weight: 400; line-height: 1.35; color: var(--record-ink); }
+.lightFrame .heading h1 { font-family: var(--record-serif); font-size: var(--cd-t-display); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; color: var(--record-ink); }
 .lightFrame .heading p { max-width: 32ch; color: var(--record-secondary); }
 .lightFrame .libraryArt {
   position: absolute;
@@ -260,11 +277,10 @@
 .lightFrame .tools { gap: 14px; margin-bottom: 20px; }
 .lightFrame .search {
   min-height: 56px;
-  border-color: var(--record-border);
-  border-radius: var(--cd-r-pill);
+  border-color: var(--record-gold);
+  border-radius: var(--cd-r-control);
   background: var(--record-surface);
   color: var(--record-rose);
-  box-shadow: 0 8px 20px -16px var(--record-secondary);
 }
 .lightFrame .search input { color: var(--record-ink); caret-color: var(--record-rose); }
 .lightFrame .search input::placeholder { color: var(--record-secondary); opacity: 1; }
@@ -294,14 +310,13 @@
   border-radius: var(--cd-r-card);
   background: var(--record-surface);
   padding: 18px;
-  box-shadow: 0 4px 12px -8px rgba(73, 41, 92, .18);
 }
 .lightFrame .recordArt { border: 1px solid var(--record-border); background: var(--record-wash); }
 .lightFrame .recordSymbol { border-color: var(--record-border); color: var(--record-rose); background: var(--record-wash); }
 .lightFrame .recordMeta { gap: 6px 10px; color: var(--record-secondary); }
 .recordStatus { padding: 2px 9px; border-radius: var(--cd-r-pill); background: var(--record-wash); color: var(--record-rose); font-weight: 600; line-height: 1.6; }
 .lightFrame .recordMeta strong { color: var(--record-rose); }
-.lightFrame .record h2 { color: var(--record-ink); font-weight: 700; word-break: keep-all; }
+.lightFrame .record h2 { font-family: var(--record-serif); color: var(--record-ink); font-weight: 700; word-break: keep-all; }
 .lightFrame .recordQuestion, .lightFrame .recordFooter time { color: var(--record-secondary); }
 .recordActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-inline-start: auto; gap: 8px 14px; }
 .recordOpen, .recordReview {
@@ -315,7 +330,7 @@
 }
 .recordOpen {
   padding: 8px 16px;
-  border-radius: var(--cd-r-pill);
+  border-radius: var(--cd-r-control);
   background: var(--record-rose);
   color: var(--record-paper);
   text-decoration: none;

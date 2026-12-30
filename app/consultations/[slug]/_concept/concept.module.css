@@ -18,6 +18,8 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+/* 560px 한 열 밖으로 드러나는 body 도 화면과 같은 바탕색으로 둔다(둘러보기와 같은 방법). 테마가 바뀌면 함께 바뀐다. */
+:global(body):has(.page) { background: var(--cd-bg); }
 .head,
 .headText,
 .section { display: flex; flex-direction: column; gap: var(--cd-space-3); }
