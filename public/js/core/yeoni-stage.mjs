@@ -341,8 +341,9 @@ export function createYeoni({ board, art, faces, newCanvas }) {
     });
   }
   function paintFrame(dt) {
-    dt = clamp(dt, 0, 0.18);
+    // Keep the scene clock in sync even after a slow frame. Bound only the motion integration.
     clock += dt;
+    dt = clamp(dt, 0, 0.18);
     const t = clock,
       age = clock - started,
       h = t - petStart;
@@ -508,22 +509,21 @@ export function mountYeoni({
     age = 0,
     petLeft = 0;
   let raf = 0,
-    last = 0,
-    carry = 0,
+    last = null,
     queued = null,
     drag = null,
     loadId = 0;
   const notify = () => onChange({ scene, auto, slow, paused, petting: petLeft > 0, playing: !!player });
   const visible = () => !disposed && !suspended && seen && !document.hidden;
   const speech = () => gardenMoments[scene].join(' ');
-  function select(index, manual = true) {
+  function select(index, manual = true, offset = 0) {
     if (manual) {
       auto = false;
-      last = carry = 0;
+      last = null;
     }
     scene = index;
-    age = 0;
-    player?.say(scene, speech());
+    age = offset;
+    player?.say(scene, speech(), age);
     notify();
   }
   function release() {
@@ -531,6 +531,7 @@ export function mountYeoni({
     player?.dispose();
     player = queued = drag = null;
     petLeft = 0;
+    last = null;
     board.width = board.height = 1;
     poster.style.removeProperty('visibility');
     delete tap.dataset.yeoniPlaying;
@@ -544,15 +545,13 @@ export function mountYeoni({
   function frame(now) {
     raf = 0;
     if (paused || !player || !visible()) return;
-    const interval = 1000 / (player.active || queued ? 60 : 15);
-    if (!last) last = now;
-    const backlog = Math.min(240, Math.max(0, now - last) + carry);
-    if (backlog + 0.6 >= interval) {
-      // Limit accumulated lag to a single frame while keeping the speech and the scene in sync.
-      const span = Math.min(backlog, Math.max(interval, backlog - interval));
-      const dt = (span / 1000) * (slow ? sceneSeconds / slowerSeconds : 1);
+    const interval = 1000 / (player.active || queued ? 30 : 15);
+    if (last === null) last = now;
+    const elapsed = now - last;
+    // Skip redundant paints, never elapsed time. No burst of catch-up frames after a stall.
+    if (elapsed + 0.6 >= interval) {
+      const dt = (elapsed / 1000) * (slow ? sceneSeconds / slowerSeconds : 1);
       last = now;
-      carry = backlog - span;
       age += dt;
       if (queued) {
         const r = board.getBoundingClientRect();
@@ -560,18 +559,23 @@ export function mountYeoni({
           player.engage(((queued.x - r.x) / r.width) * 2 - 1, ((queued.y - r.y) / r.height) * 2 - 0.84);
         queued = null;
       }
-      if (petLeft > 0) {
+      const petting = petLeft > 0;
+      if (petting) {
         petLeft = Math.max(0, petLeft - dt);
         if (!petLeft) notify();
       }
-      if (auto && age >= sceneSeconds && !petLeft) select((scene + 1) % gardenMoments.length, false);
       player.paintFrame(dt);
+      if (auto && age + 1e-8 >= sceneSeconds && !petLeft) {
+        // Carry a late frame into the next scene, but give it full time after a cuddle.
+        const offset = petting ? 0 : Math.max(0, age - sceneSeconds) % sceneSeconds;
+        select((scene + 1) % gardenMoments.length, false, offset);
+      }
     }
     raf = requestAnimationFrame(frame);
   }
   async function schedule() {
     cancelAnimationFrame(raf);
-    raf = last = carry = 0;
+    raf = 0;
     if (disposed) return;
     if (!visible()) {
       release();
@@ -579,6 +583,7 @@ export function mountYeoni({
       return;
     }
     if (paused) {
+      last = null;
       notify();
       return;
     }
@@ -590,6 +595,7 @@ export function mountYeoni({
     );
     if (player && Math.abs(edge - board.width) <= 32) {
       raf = requestAnimationFrame(frame);
+      notify();
       return;
     }
     release();

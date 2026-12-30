@@ -78,6 +78,7 @@ export function startLandingPortrait(
   const faceX = spring(), faceY = spring(), eyeX = spring(), eyeY = spring();
   const tilt = spring(), bob = spring(), swing = spring();
   let now = 0, last = 0, frame = 0, nextLook = 1.9, focusUntil = 0;
+  let nextPaint = 0;
   let blinkAt = 1.5, blinkLength = .19, blinkTwice = false, earAt = 2.1;
   let x = 0, y = 0, gesture: Gesture = 'speak', gestureAt = -5;
   let paused = false, disposed = false;
@@ -173,8 +174,9 @@ export function startLandingPortrait(
   }
 
   function fit() {
-    const size = Math.round(clamp(surface.clientWidth * Math.min(2.5, window.devicePixelRatio || 1), mobile ? 560 : 800, mobile ? 672 : 896));
-    if (surface.width !== size) surface.width = surface.height = size;
+    const size = Math.round(clamp(surface.clientWidth * Math.min(2.5, window.devicePixelRatio || 1), mobile ? 352 : 800, mobile ? 560 : 896));
+    if (surface.width === size) return;
+    surface.width = surface.height = size;
     if (!paused && !disposed) paint(0);
   }
   function point(e: PointerEvent) {
@@ -184,10 +186,15 @@ export function startLandingPortrait(
   function tick(ms: number) {
     if (paused || disposed || document.hidden) return;
     frame = window.requestAnimationFrame(tick);
-    const active = pointer || now < focusUntil || now - gestureAt < 1.6 || Math.abs(now - blinkAt) < .26;
-    // Only sample the newest pointer coordinate once per frame, regardless of the device poll rate.
-    if (last && ms - last < (active ? 15 : 31)) return;
-    const dt = last ? Math.min((ms - last) / 1000, .05) : 0;
+    const active = pointer || now < focusUntil || now - gestureAt < 1.6 ||
+      Math.abs(now - blinkAt) < .26 || (now >= earAt && now < earAt + .48);
+    // Follow the animation clock on both 60 and 120 Hz screens. An interaction
+    // can shorten the idle deadline, but repeated pointer events cannot bypass it.
+    const interval = 1000 / (active ? 30 : 15);
+    const due = Math.min(nextPaint, last + interval);
+    if (ms + .5 < due) return;
+    nextPaint = (ms - due < interval ? due : ms) + interval;
+    const dt = last ? Math.min((ms - last) / 1000, .09) : 0;
     last = ms;
     now += dt;
     if (pointer) {
@@ -218,6 +225,7 @@ export function startLandingPortrait(
     window.cancelAnimationFrame(frame);
     if (!value) {
       last = 0;
+      nextPaint = 0;
       frame = window.requestAnimationFrame(tick);
     }
   }

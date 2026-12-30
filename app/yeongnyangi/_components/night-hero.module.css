@@ -188,3 +188,43 @@ a.supportLink {
 }
 
 .hero .identity {color:#eed8ae;font-size:.85rem;line-height:1.55;letter-spacing:.045em;margin:4px 0 8px;}
+
+/* One quiet title line, in the same type used in consultation headings. */
+.hero .copy { --room-serif: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif; }
+.hero .copy h1 .brandName {
+  font: 700 clamp(2rem,4.4vw,3.75rem)/1.32 var(--room-serif);
+  letter-spacing: .035em;
+}
+.hero .copy h1 .brandPrefix {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--yn-ivory);
+  font: 700 1rem/1.6 var(--room-serif);
+  letter-spacing: .08em;
+}
+.hero .brandPrefix::after, .hero .brandPrefix::before {
+  content: ""; width: 36px; height: 1px;
+  background: linear-gradient(90deg, var(--yn-gold), transparent);
+}
+.hero .brandPrefix::before { display: none; transform: rotate(180deg); }
+.hero .copy .intro { color: var(--yn-ivory); line-height: 1.7; text-wrap: pretty; }
+.hero .actions .primary {
+  background: var(--yn-gold);
+  color: var(--yn-deep);
+  border-radius: var(--cd-r-sm,8px);
+  box-shadow: inset 0 0 0 3px var(--yn-gold), inset 0 0 0 4px color-mix(in srgb,var(--yn-night) 52%,transparent);
+  border-color: var(--yn-gold);
+  font: 700 1.075rem/1.5 var(--room-serif);
+  letter-spacing: .025em;
+}
+.hero .actions .primary:hover { background: var(--yn-gold-hover); }
+.hero .actions .primary:active { background: var(--yn-gold); }
+.hero .actions .example { text-underline-offset: 6px; font-weight: 500; }
+@media (max-width:699px) {
+  .hero .copy h1 .brandPrefix { justify-content:center; font-size:.9rem; }
+  .hero .brandPrefix::before { display:block; }
+  .hero .copy { padding-top: 12px; }
+  .hero .copy h1 { margin-bottom: 4px; }
+  .hero .copy .identity { color: var(--yn-gold-hover); letter-spacing: .02em; margin: 2px 0 9px; }
+  .hero .copy .intro { margin-bottom: 12px; }
+  .hero .copy .price { margin-block: 10px 14px; }
+}

@@ -366,3 +366,9 @@
   .recognize h2 {margin:0;}
   .recognize h2::before {display:none;}
 }
+
+.page[data-edition] .sceneText h1 { letter-spacing: -.035em; text-wrap: balance; }
+.page[data-edition] .firstStep, .page[data-edition] .startButton {
+  border-radius: var(--cd-r-sm,8px);
+  font-family: var(--serif); font-weight: 700; letter-spacing: .01em;
+}
