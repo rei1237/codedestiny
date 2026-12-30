@@ -148,7 +148,8 @@ if (!runningInCi) {
 // 🔴 낡은 베이스로 배포하면 그 사이 머지된 남의 워커 커밋이 조용히 사라진다. 여기서 막는다.
 assertWorkerBaseIsFresh(rootDir, { argv: process.argv });
 
-const args = ["wrangler", "deploy", "--config", "worker/wrangler.toml"];
+// wrangler 4.150+ 는 observability 가 켜져 있으면 소스맵을 기본 업로드한다. 지금까지처럼 올리지 않는다.
+const args = ["wrangler", "deploy", "--config", "worker/wrangler.toml", "--no-upload-source-maps"];
 if (workerName.trim()) {
   args.push("--name", workerName.trim());
   console.log(`[deploy-worker] Using Worker name override: ${workerName.trim()}`);
