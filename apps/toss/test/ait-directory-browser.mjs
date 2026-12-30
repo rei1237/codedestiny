@@ -23,8 +23,8 @@ try{
  const failures=[],evidence=[];
  async function openHome(){await page.goto(origin,{waitUntil:'domcontentloaded'});await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').waitFor();}
  await openHome();
- await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();
- const titles=await page.locator('.directory-list button:visible strong').allTextContents();
+
+ const titles=await page.locator('.directory-list button:visible small').allTextContents();
  const counts=await page.locator('.directory-group-count').allTextContents();
  assert.ok(titles.length>0,'the release directory must contain destinations');
  assert.equal(titles.length,counts.reduce((sum,label)=>sum+Number.parseInt(label,10),0),'every destination on screen must be exercised');

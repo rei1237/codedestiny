@@ -58,7 +58,7 @@ test('Maya is reachable from the Toss home without starting payment',async()=>{
  });
  const root=createRoot(document.getElementById('root')),opened=[];
  try{await React.act(async()=>root.render(React.createElement(Home,{onOpen:value=>opened.push(value),onConsult:()=>{}})));
-  const world=document.querySelector('button.world-entry-ggulggul');assert.ok(world);await React.act(async()=>world.click());await React.act(async()=>document.querySelector('.directory-fortune .directory-heading button').click());await React.act(async()=>document.querySelector('.directory-methods button').click());
+  const world=document.querySelector('button.world-entry-ggulggul');assert.ok(world);await React.act(async()=>world.click());await React.act(async()=>document.querySelector('.directory-methods button').click());
   const maya=[...document.querySelectorAll('button')].find(button=>button.textContent.includes('마야 달력'));assert.ok(maya);assert.equal(maya.closest('[hidden]'),null);await React.act(async()=>maya.click());assert.deepEqual(opened,['maya']);
  }finally{await React.act(async()=>root.unmount());dom.window.close();}
 });

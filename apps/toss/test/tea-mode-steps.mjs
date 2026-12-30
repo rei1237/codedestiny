@@ -7,7 +7,7 @@ export const teaModeQuestion='새 직무에서 무엇을 먼저 준비할까요?
 export async function teaModeSteps(page,origin,mode=selectedTeaMode){
  assert.ok(modes.includes(mode));
  const button=name=>page.getByRole('button',{name,exact:true});
- await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();
+ await page.goto(origin);await page.locator('.world-entry-ggulggul').click();
  await page.getByRole('button',{name:/연이 · 운명의 찻집/}).click();
  await page.getByRole('link',{name:'계정',exact:true}).click();await button('토스로 로그인하기').click();
  if(mode==='sajuJoint')await page.getByRole('link',{name:'연이·네오 공동 사주 상담 시작하기'}).click();

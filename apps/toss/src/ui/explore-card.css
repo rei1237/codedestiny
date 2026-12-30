@@ -1,17 +1,23 @@
 /* 웹 둘러보기 카드(app/components/explore/Explore.module.css)와 같은 종이·선·글자색. */
-.explore-card{display:flex;flex-direction:column;width:100%;min-width:0;padding:0;overflow:hidden;border:1px solid #e3d8ce;border-radius:16px;background:#fff;color:#302733;text-align:left;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(48,39,51,.04)}
+.explore-card{display:flex;flex-direction:column;width:100%;min-width:0;padding:0;border:0;border-radius:0;background:none;color:#302733;text-align:left;font:inherit;cursor:pointer}
 .explore-card:active{transform:scale(.985)}
 .explore-card:focus-visible{outline:2px solid #843d50;outline-offset:2px}
-.explore-card-art{display:block;aspect-ratio:4/3;background:#f3ede4;overflow:hidden}
+.explore-card-art{display:block;aspect-ratio:1/1;background:#f3ede4;border-radius:16px;overflow:hidden}
 .explore-card-art img{display:block;width:100%;height:100%;object-fit:cover}
 .explore-card-art img.is-cutout{object-fit:contain;padding:8px}
 .explore-card.is-wide .explore-card-art{aspect-ratio:16/9}
-.explore-card-copy{display:flex;flex-direction:column;gap:3px;padding:11px 12px 13px}
+.explore-card-copy{display:flex;flex-direction:column;gap:3px;padding:10px 2px 0}
 .explore-card-copy strong{font-size:15px;font-weight:700;line-height:1.38;letter-spacing:-.01em;word-break:keep-all}
 .explore-card-copy small{color:#675961;font-size:13px;line-height:1.4}
-.explore-price{align-self:flex-start;margin-top:5px;padding:2px 8px;border-radius:999px;background:#f6efe6;color:#83502b;font-size:12px;font-weight:700;line-height:1.5}
-.explore-price.is-free,.explore-price.is-start,.explore-price.is-mostly{background:#eef4ec;color:#3f6b45}
-.explore-price.is-ended,.explore-price.is-check{background:#f3eff0;color:#675961;font-weight:600}
-.explore-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.explore-price{align-self:flex-start;margin-top:4px;color:#83502b;font-size:14px;font-weight:700;line-height:1.5}
+.explore-price.is-free,.explore-price.is-start,.explore-price.is-mostly{color:#843d50}
+.explore-price.is-ended,.explore-price.is-check{color:#675961;font-size:13px;font-weight:600}
+.explore-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
 @media (min-width:560px){.explore-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.explore-card:active{transform:none}}
+
+.directory-filters{display:flex;gap:8px;margin:28px 0 4px}
+.directory-filters button{min-height:40px;padding:8px 16px;border:1px solid #e3d8ce;border-radius:999px;background:#fff;color:#302733;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.directory-filters button[aria-pressed=true]{background:#302733;border-color:#302733;color:#fcfaf5}
+.directory-filters button:focus-visible{outline:2px solid #843d50;outline-offset:2px}
+.directory-group .explore-card-grid{margin-top:16px}

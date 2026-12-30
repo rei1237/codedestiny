@@ -10,7 +10,7 @@ try{
  async function open(){
   await page.goto(origin);
   await page.locator('.world-entry-ggulggul').click();
-  await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();
+
   await page.locator('.directory-list button').filter({has:page.getByText('자미두수 명반',{exact:true})}).click();
  }
  async function chart(){await page.getByLabel('태어난 날짜').fill('1991-05-12');await page.getByLabel('태어난 시각',{exact:true}).fill('14:10');await page.getByLabel('계산에 사용하는 성별').selectOption('F');await page.getByLabel('출생 도시').selectOption({index:1});await page.getByRole('button',{name:'명반 펼치기'}).click();}

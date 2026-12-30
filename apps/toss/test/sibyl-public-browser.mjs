@@ -11,7 +11,7 @@ try{
   if(req.method()==='POST')extra.push(u.pathname);return route.abort();
  });
  const p=await ctx.newPage();p.setDefaultTimeout(60000);
- await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:'전체 펼치기',exact:true}).click();await p.getByRole('button',{name:/^사주 리포트/}).click();
+ await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:/^사주 리포트/}).click();
  await p.getByRole('button',{name:'시빌라 연간 대비 리포트'}).click();await p.getByLabel('태어난 날짜').fill('1990-05-15');await p.getByRole('checkbox').check();await p.getByLabel('계산에 사용하는 성별').selectOption('F');await p.getByLabel('출생 도시').selectOption('서울');
  await connectPublicReading(p,{'/canonical/sibyl/preview':async input=>{
   const response=await handleSibylRoutes(new Request('https://local.invalid/api/sibyl/preview',{method:'POST',body:JSON.stringify(input)}),{});
