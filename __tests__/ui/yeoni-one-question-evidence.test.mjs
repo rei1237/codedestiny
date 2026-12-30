@@ -138,6 +138,16 @@ test('답 장의 요청은 결론부터 쓰고 근거를 이름으로 부르라�
  assert.doesNotMatch(JSON.stringify(await capture({...requestOf(cat),persona:undefined})),/yeoniAnswer/);
 });
 
+test('사주 답 장은 계산된 근거의 이름을 짚어 주고 예고 문장을 시키지 않는다',async()=>{
+ const row=await prepare('saju'),sent=await capture(requestOf(row)),rules=JSON.parse(sent.domainRules);
+ assert.deepEqual(rules.yeoniAnswer.namedBasis,['일간 계수','축미충(년주와 일주)','정계충(년주와 일주)','지금 지나는 을사 대운']);
+ assert.deepEqual(Object.keys(rules.readingDepth),['rule','sections']);
+ for(const domain of DOMAINS.filter(x=>x!=='saju'))assert.equal('namedBasis' in JSON.parse((await capture(requestOf(await prepare(domain)))).domainRules).yeoniAnswer,false,domain);
+ // 다른 장은 공통 문단 순서를 그대로 받는다.
+ const other=row.snapshot.manifest.find(chapter=>chapter.layoutRole!=='answer');
+ assert.ok(JSON.parse((await capture({...requestOf(row),chapter:other})).domainRules).readingDepth.flow);
+});
+
 test('연이 한 질문의 답에는 이음말이 자동으로 끼어들지 않는다',async()=>{
  const row=await prepare('saju'),input={...requestOf(row),analysis:{...row.snapshot.analysis,traitReading:undefined}},chapter=input.chapter;
  const body={summary:'먼저 안부를 보내 보세요.',blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:i?['두 기운이 부딪혀요.']:['네, 가볍게 안부부터 보내 보세요.','서운함을 오래 쌓아 두면 말이 날카로워지기 쉬워요.','오늘 저녁 여덟 시에 안부 한 줄을 보내 보세요.']}))};

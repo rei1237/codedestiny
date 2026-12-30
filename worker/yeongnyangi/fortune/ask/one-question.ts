@@ -40,12 +40,33 @@ const YEONI_BASIS:Record<DomainId,string>={
  sukuyo:'본명숙의 이름과 그 숙이 가진 성질',
  tarot:'뽑힌 카드의 이름과 그 카드가 놓인 자리',
 };
+const STEMS:Record<string,string>={甲:'갑목',乙:'을목',丙:'병화',丁:'정화',戊:'무토',己:'기토',庚:'경금',辛:'신금',壬:'임수',癸:'계수'};
+const BRANCHES:Record<string,string>={子:'자',丑:'축',寅:'인',卯:'묘',辰:'진',巳:'사',午:'오',未:'미',申:'신',酉:'유',戌:'술',亥:'해'};
+type Fact={label:string;value:unknown};
+type Relation={label?:string;pillars?:string[];pillarLabels?:string[]};
+/** 이 손님의 사주에서 이미 계산된 이름만 뽑는다. 자료가 길어 모델이 종류만 말하고 이름을 빼먹는 일을 막는다(2026-12-30 실호출). */
+export function yeoniNamedBasis(domain:DomainId,facts:readonly Fact[]):string[]{
+ if(domain!=='saju')return [];
+ const value=(label:string)=>facts.find(fact=>fact.label===label)?.value as any;
+ const stem=STEMS[String(value('dayMaster')||'')],interactions=(value('natalInteractions')||{}) as Record<string,Relation[]>;
+ // 나를 뜻하는 일주가 낀 관계를 먼저, 그 안에서는 충을 합보다 먼저 본다.
+ const relations=['branchClashes','stemClashes','branchCombinations','stemCombinations'].flatMap(key=>interactions[key]||[])
+  .filter(relation=>relation.label).sort((a,b)=>Number(Boolean(b.pillars?.includes('day')))-Number(Boolean(a.pillars?.includes('day'))));
+ const named=relations.filter((relation,i)=>relations.findIndex(other=>other.label===relation.label)===i).slice(0,2);
+ const luck=String(value('majorLuck')?.currentCycle?.pillar||''),luckName=STEMS[luck[0]]&&BRANCHES[luck[1]]?STEMS[luck[0]][0]+BRANCHES[luck[1]]:'';
+ return [...(stem?[`일간 ${stem}`]:[]),...named.map(relation=>`${relation.label}(${(relation.pillarLabels||[]).join('와 ')})`),...(luckName?[`지금 지나는 ${luckName} 대운`]:[])];
+}
+/** 답 장에서는 공통 문단 순서와 "이렇게 하면 도움이 된다" 문구 지시를 빼고 문단 수와 분량만 남긴다. */
+export const yeoniReadingDepth=<T extends object>(depth:T)=>{const {flow,help,...rest}=depth as T&{flow?:unknown;help?:unknown};return rest;};
 /** 답 장의 요청 맨 끝에 놓는 규칙. 앞의 공통 문단 순서와 "용어는 최소로"가 답과 근거를 밀어내지 않게 한다. */
-export function yeoniAnswerContract(domain:DomainId){return {
+export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[]){const named=yeoniNamedBasis(domain,facts);return {
  priority:'이 장에서는 이 규칙이 readingDepth의 문단 순서, 공감을 먼저 전하라는 지시, 전문 용어를 줄이라는 지시보다 먼저다. 문단 수와 분량은 그대로 지킨다.',
  firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. 할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다. 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
  summary:'summary와 questionAnswers도 같은 결론을 말하고 서로 어긋나지 않는다.',
  evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다.`,
+ ...(named.length?{namedBasis:named,namedBasisRule:'namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않는다.'}:{}),
+ oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 "이럴 때는 달라져요"라는 조건 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다.',
+ plainWords:'눈앞의 한 사람에게 이야기하듯 손님이 적은 상황을 짚어 말한다. 데이터, 계산된 근거, 명반, 천문학, 신호와 조건들 같은 보고서 말투와 뜻이 불분명한 비유를 쓰지 않는다. "이렇게 하면 도움이 됩니다" 같은 예고 문장 없이 할 일을 바로 말한다. 앞에서 한 조언을 말만 바꾸어 되풀이하지 않는다.',
  split:'meaning에서는 결론과 가장 강한 근거 하나, 달라지는 조건, 오늘 할 행동을 쓴다. evidence 소절에서는 나머지 근거를 하나씩 풀고 meaning에서 한 말을 되풀이하지 않는다.',
 };}
 
