@@ -37,7 +37,7 @@
   border: 1px solid var(--yn-line);
   background:
     radial-gradient(ellipse at center, #44325933, #16102cad 85%),
-    url('/assets/yeongnyangi/night/consultation-room-mobile.webp') center 60% / cover;
+    var(--yn-scene-image, none) center 60% / cover;
 }
 .room::before,
 .stage::before {

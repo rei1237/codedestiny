@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useSpritePlaybackGate } from '@/src/hooks/useSpritePlaybackGate';
 import type { ConsultationPose } from '../_lib/consultation-motion';
 import styles from './consultation-motion.module.css';
 
 declare const __TOSS_BUILD_ID__: string | undefined;
 const poseRoot = typeof __TOSS_BUILD_ID__ === 'undefined' ? '/assets/yeongnyangi/consult-motion-v1/' : '';
+const roomStyle = {
+  '--yn-scene-image': "url('/assets/yeongnyangi/night/consultation-room-mobile.webp')",
+} as CSSProperties;
 const loadMotion = typeof __TOSS_BUILD_ID__ === 'undefined' ? () => import('../_lib/consultation-motion') : null;
 type Props = {
   pose: ConsultationPose;
@@ -54,6 +57,7 @@ function Portrait({ pose, line, children, size = 'portrait', className = '' }: P
   return (
     <span
       className={[styles.motion, styles[size], className].join(' ')}
+      style={size === 'room' || size === 'stage' ? roomStyle : undefined}
       data-yn-pose={pose}
       data-playing={running || undefined}
       aria-hidden="true"
