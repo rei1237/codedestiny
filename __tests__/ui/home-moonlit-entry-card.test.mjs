@@ -20,6 +20,19 @@ test('notice has a defined light foreground; link exposes both title and invitat
  assert.match(css,/\.entry:focus-visible\s*\{\s*outline:3px solid/);
  assert.match(css,/\.entry b\s*\{[^}]*min-height:48px/);
 });
+test('web home draws the entry as one paper sheet: ink text, hairline button, no gold fill; the app keeps the night panel',()=>{
+ assert.match(src,/className=\{IS_APP_BUILD\?styles\.group:\x60\$\{styles\.group\} \$\{styles\.paper\}\x60\}/);
+ const paper=css.slice(css.indexOf('.paper .entry {'));
+ assert.ok(paper.length>0&&paper.length<css.length,'paper overrides follow the app rules');
+ assert.match(paper,/\.paper \.entry \{[^}]*background:var\(--cd-hanji-grain,none\),var\(--hm-sheet,/);
+ assert.match(paper,/\.paper \.entry \.copy \.welcome \{ color:var\(--ml-home-ink\); \}/);
+ assert.match(paper,/\.paper \.entry b \{[^}]*background:transparent;[^}]*color:var\(--ml-home-action\)/);
+ assert.match(paper,/\.paper \.entry:focus-visible \{ outline-color:var\(--ml-home-action\); \}/);
+ assert.doesNotMatch(paper,/gradient\(|#[0-9a-f]{3,8}\b/i,'paper sheet takes its colours from the home variables');
+ const home=readFileSync('app/home-main.module.css','utf8');
+ assert.match(home,/--hm-sheet:#f4ecdd; --hm-sheet-line:#d9ccb6; --hm-sheet-ink:#2a302f; --hm-sheet-soft:#5a5148;/);
+ assert.match(home,/--hm-sheet-seal:#8a382f; --hm-sheet-action:#263f3f;/);
+});
 test('web home shows the temple entry after the link back to the hero cards',()=>{
  const page=readFileSync('app/page.js','utf8');
  const back=page.indexOf('className={styles.backToCards}'),entry=page.indexOf('{!IS_APP_BUILD && <HomeMoonlitEntry />}');
