@@ -256,7 +256,8 @@ test('답에 쓴 근거 표는 계산된 이름과 쉬운 뜻이고, 새 연이 
  const chartsOf=(row,manifest=row.snapshot.manifest)=>m.readingCharts(row.snapshot.analysis,manifest,undefined,'ko');
  const row=await prepare('saju'),[chart]=chartsOf(row),rules=JSON.parse((await capture(requestOf(row))).domainRules).yeoniAnswer;
  assert.deepEqual(chart.basis.map(item=>[item.name,item.place]),[['일간 계수','태어난 날'],['축미충','태어난 해·날 사이'],['정계충','태어난 해·날 사이'],['을사 대운','지금 지나는 구간']]);
- assert.match(chart.basis[0].meaning,/비와 이슬/);assert.match(chart.basis[1].meaning,/맞부딪혀/);
+ assert.match(chart.basis[0].meaning,/비와 이슬/);assert.match(chart.basis[1].meaning,/속마음.*맞부딪혀/);
+ assert.match(chart.basis[2].meaning,/겉으로 드러나는.*맞부딪히/);
  // 표와 요청문은 같은 계산에서 나온다.
  chart.basis.forEach((item,index)=>assert.ok(rules.namedBasis[index].includes(item.name),item.name));
  assert.equal(rules.dayMasterImage,'비와 이슬');

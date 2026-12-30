@@ -53,7 +53,7 @@ function yeoniBasis(domain:DomainId,facts:readonly Fact[]){
  const value=(label:string)=>facts.find(fact=>fact.label===label)?.value as any;
  const stem=STEMS[String(value('dayMaster')||'')],interactions=(value('natalInteractions')||{}) as Record<string,Relation[]>;
  // 나를 뜻하는 일주가 낀 관계를 먼저, 그 안에서는 충을 합보다 먼저 본다.
- const relations=['branchClashes','stemClashes','branchCombinations','stemCombinations'].flatMap(key=>interactions[key]||[])
+ const relations=['branchClashes','stemClashes','branchCombinations','stemCombinations'].flatMap(key=>(interactions[key]||[]).map(relation=>({...relation,outer:key.startsWith('stem')})))
   .filter(relation=>relation.label).sort((a,b)=>Number(Boolean(b.pillars?.includes('day')))-Number(Boolean(a.pillars?.includes('day'))));
  const named=relations.filter((relation,i)=>relations.findIndex(other=>other.label===relation.label)===i).slice(0,2);
  const luck=String(value('majorLuck')?.currentCycle?.pillar||''),luckName=STEMS[luck[0]]&&BRANCHES[luck[1]]?STEMS[luck[0]][0]+BRANCHES[luck[1]]:'';
@@ -64,14 +64,19 @@ export function yeoniNamedBasis(domain:DomainId,facts:readonly Fact[]):string[]{
  const basis=yeoniBasis(domain,facts);if(!basis)return [];
  return [...(basis.stem?[`일간 ${basis.stem}`]:[]),...basis.named.map(relation=>`${relation.label}(${(relation.pillarLabels||[]).join('와 ')})`),...(basis.luckName?[`지금 지나는 ${basis.luckName} 대운`]:[])];
 }
-/** 결과 화면의 "답에 쓴 근거" 표. 요청문의 namedBasis와 같은 계산에서 나오며 AI가 쓰지 않는다. */
+/** 천간은 밖으로 드러나는 쪽, 지지는 안쪽과 생활 바탕으로 읽는다. 충 두 개가 같은 풀이로 보이지 않게 나눈다. */
+function relationMeaning(label:string,outer:boolean){
+ if(label.endsWith('충'))return outer?'겉으로 드러나는 생각과 말이 맞부딪히기 쉬워요.':'속마음과 생활 습관이 맞부딪혀 변화나 긴장이 생기기 쉬워요.';
+ return outer?'겉으로 드러나는 생각과 말이 서로 끌리기 쉬워요.':'속마음과 생활 습관이 서로 끌어당겨 가까워지기 쉬워요.';
+}
+/** 결과 화면의 "답에 참고한 근거" 표. 요청문의 namedBasis와 같은 계산에서 나오며 AI가 쓰지 않는다. */
 export function yeoniBasisRows(domain:DomainId,facts:readonly Fact[]):YeoniBasisRow[]{
  const basis=yeoniBasis(domain,facts);if(!basis)return [];
  return [
   ...(basis.stem?[{name:`일간 ${basis.stem}`,place:'태어난 날',meaning:`나를 뜻하는 글자예요. 자연에 빗대면 ${basis.image}에 가까워요.`}]:[]),
   ...basis.named.map(relation=>{
    const place=(relation.pillarLabels||[]).map(label=>PILLAR_PLACE[label]).filter(Boolean).join('·');
-   return {name:String(relation.label),...(place?{place:`태어난 ${place} 사이`}:{}),meaning:String(relation.label).endsWith('충')?'두 글자가 맞부딪혀 변화나 긴장이 생기기 쉬운 자리예요.':'두 글자가 서로 끌어당겨 가까워지거나 묶이기 쉬운 자리예요.'};
+   return {name:String(relation.label),...(place?{place:`태어난 ${place} 사이`}:{}),meaning:relationMeaning(String(relation.label),relation.outer)};
   }),
   ...(basis.luckName?[{name:`${basis.luckName} 대운`,place:'지금 지나는 구간',meaning:'약 10년마다 바뀌는 큰 흐름이에요.'}]:[]),
  ];
@@ -92,7 +97,7 @@ export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],tod
  firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
  summary:'summary에는 결론을 다시 적지 않고, 같은 방향에서 그 결론을 받치는 가장 큰 이유와 결론이 달라지는 조건을 쓴다. fixedConclusions가 있으면 meaning의 첫 문장도 그 결론과 같은 쪽을 새 말로 말한다.',
  evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다. 앞 장에서 이미 푼 근거라도 이름은 다시 부르고, 뜻은 한 문장으로만 짚은 뒤 이번 질문에 닿는 의미를 새로 쓴다.`,
- ...(named.length?{namedBasis:named,namedBasisRule:'namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않고, "원국의 합·충·형 관계"나 "대운의 흐름" 같은 묶음 이름 대신 이 이름을 쓴다. 괄호 안은 그 관계가 놓인 자리이니 옮겨 적지 않고 "태어난 해와 태어난 날 사이"처럼 풀어 말한다. sources에 넣을 id는 일간이면 saju.dayMaster, 합이나 충이면 saju.natalInteractions, 대운이면 saju.majorLuck이다.'}:{}),
+ ...(named.length?{namedBasis:named,namedBasisRule:'대운이 끝나는 연도는 화면의 표가 날짜로 보여 주므로 본문에 적지 않는다. namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않고, "원국의 합·충·형 관계"나 "대운의 흐름" 같은 묶음 이름 대신 이 이름을 쓴다. 괄호 안은 그 관계가 놓인 자리이니 옮겨 적지 않고 "태어난 해와 태어난 날 사이"처럼 풀어 말한다. sources에 넣을 id는 일간이면 saju.dayMaster, 합이나 충이면 saju.natalInteractions, 대운이면 saju.majorLuck이다.'}:{}),
  ...yeoniImageRule(domain,facts),
  oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 결론이 달라지는 조건을 말하는 문장 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다. highlights와 persona도 같은 결론만 말한다. 기다리라는 결론이면 보낼 문장을 제안하지 않는다.',
  ...(todayAction?{todayAction,todayActionRule:'todayAction은 앞에서 손님에게 이미 권한 오늘 할 일이다. 다른 행동을 새로 권하지 않고, 같은 행동을 언제 어떻게 하면 되는지 더 구체적으로 풀어 준다.'}:{}),

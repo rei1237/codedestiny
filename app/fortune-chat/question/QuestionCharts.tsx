@@ -59,7 +59,7 @@ function Times({ rows }: { rows: TimingRow[] }) {
         const notes = (row.notes || []).filter((note) => note.label !== "해석 근거");
         return <li key={row.id}>
           <p><strong>{read(row.label)}</strong> {long ? `${Math.round(to - from)}년 흐름 가운데 ${Math.floor(now - from) + 1}년째` : "올해의 흐름"}</p>
-          <div className={styles.span} aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, ((now - from) / (to - from)) * 100))}%` }} /></div>
+          {long && <div className={styles.span} aria-hidden="true"><i style={{ width: `${Math.min(100, Math.max(0, ((now - from) / (to - from)) * 100))}%` }} /></div>}
           <p className={styles.ticks}>{long ? <><span>{day(row.start)}</span><span>{day(row.end)}</span></> : <span>{day(row.start)}</span>}</p>
           {notes.length > 0 && <dl>{notes.map((note) => <div key={note.label}><dt>{note.label}</dt><dd>{note.value}</dd></div>)}</dl>}
         </li>;
@@ -127,14 +127,14 @@ export default function QuestionCharts({ row }: { row: ChatConsultation }) {
       )}
       {basis.length > 0 && (
         <table className={styles.facts}>
-          <caption>답에 쓴 근거</caption>
+          <caption>답에 참고한 근거</caption>
           <thead><tr><th scope="col">이름</th><th scope="col">쉬운 뜻</th></tr></thead>
           <tbody>{basis.map((item) => <tr key={item.name}><th scope="row">{item.name}{item.place && <small>{item.place}</small>}</th><td>{item.meaning}</td></tr>)}</tbody>
         </table>
       )}
       {places.length > 0 && (
         <table className={styles.facts}>
-          <caption>답에 쓴 {tarot ? "카드" : "자리"}</caption>
+          <caption>답에 참고한 {tarot ? "카드" : "자리"}</caption>
           <thead><tr><th scope="col">자리</th><th scope="col">{tarot ? "카드" : "내 값"}</th></tr></thead>
           <tbody>{places.map((item) => <tr key={item.label}><th scope="row">{item.label}{meanings && meaningOf(item.label) && <small>{meaningOf(item.label)}</small>}</th><td>{item.value}</td></tr>)}</tbody>
         </table>

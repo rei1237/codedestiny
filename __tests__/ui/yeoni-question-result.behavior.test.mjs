@@ -178,6 +178,7 @@ test('답 바로 아래에 네 기둥 표, 다섯 기운 막대, 근거 표, 지
  assert.match(basis.textContent,/축미충태어난 해·날 사이두 글자가 맞부딪혀요\./);
  const times=[...glance.querySelectorAll('ul')].at(-1);
  assert.equal(times.children.length,2);assert.match(times.textContent,/을사 10년 흐름 가운데 3년째/);assert.match(times.textContent,/병오 올해의 흐름/);
+ assert.equal(times.querySelectorAll('i').length,1,'올해에는 점수처럼 보이는 막대를 그리지 않는다');
  assert.doesNotMatch(glance.textContent,/정재으로|기축/);
 });
 
