@@ -66,7 +66,8 @@ function Price({ card, copy, promo, until }) {
 function EntryCard({ card, by, copy, promo, until, first, eager }) {
   const [failed, setFailed] = useState(false);
   const { href, title, intro, art } = card.entry;
-  const sizes = '(min-width: 920px) 324px, (min-width: 640px) 44vw, 84vw';
+  // 휴대폰에서는 실제 폭(84vw)보다 작게 알려 480px 그림(약 41KB)을 받게 한다. 그대로 두면 960px(약 115KB)을 받아 첫 화면이 늦다.
+  const sizes = '(min-width: 920px) 324px, (min-width: 640px) 44vw, (min-resolution: 2.5dppx) 40vw, 60vw';
   return (
     <article className={s.entry} aria-label={card.n}>
       <a className={s.entryGuide} href={href} data-explore-service={card.id} aria-label={card.n + ' 상담 내용 보기'}>
