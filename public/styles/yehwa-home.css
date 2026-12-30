@@ -633,3 +633,25 @@ html body .yh-greeting a.yh-finder-cta:visited {
     100% { opacity: 0; background-position: 0% 0; }
   }
 }
+
+/* Both forms lead to the same garden. Keep the mobile actions in the free space beside the portrait. */
+.yh-character-art[data-form="pig"] { touch-action: pan-y pinch-zoom; }
+.yh-character-art[data-yeoni-playing] img { visibility: hidden; }
+.yh-character .yh-garden-invite {
+  min-height: 44px; padding: 7px 14px; border: 1px solid #e2bd90; border-radius: 22px;
+  background: #653046; color: #fff3db; font: 600 14px/1.4 var(--font-body);
+  letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; z-index: 1;
+}
+.yh-garden-invite::after { content: '›'; margin-left: 7px; color: #f5d499; }
+.yh-garden-invite:focus-visible { outline: 3px solid #ad603a; outline-offset: 3px; }
+.yh-garden-invite[aria-busy] { cursor: progress; }
+@media (max-width: 699px) {
+  .yh-character .yh-garden-invite {
+    position: absolute; right: 0; top: 12%; width: 44%; font-size: 13px; padding-inline: 4px;
+  }
+}
+
+
+@media (max-width: 360px) {
+  #cdHomeFunnel .yh-character-art[data-form="pig"] { max-height: 46vw; }
+}
