@@ -64,3 +64,34 @@ test('the Toss mini-app stays on its existing static fallback',async()=>{
  const result=await build({entryPoints:[file('app/yeongnyangi/_components/ConsultationMotion.tsx')],bundle:true,write:false,platform:'browser',format:'esm',jsx:'automatic',external:['react','react/jsx-runtime','*.css'],define:{__TOSS_BUILD_ID__:'"test"'},minify:true});
  assert.doesNotMatch(result.outputFiles[0].text,/consult-motion-v1|pointermove/);
 });
+
+test('a cached sample that loaded before hydration starts without another image event',async()=>{
+ const {JSDOM}=require('jsdom'),{act,createElement}=require('react');
+ const {renderToString}=require('react-dom/server'),{hydrateRoot}=require('react-dom/client');
+ const result=await build({
+  entryPoints:[file('app/yeongnyangi/_components/ConsultationMotion.tsx')],
+  bundle:true,platform:'node',format:'cjs',write:false,outdir:'build-cache/pose-hydration',
+  jsx:'automatic',external:['react','react/*'],plugins:[{name:'mock-paint',setup(ctx){
+   ctx.onLoad({filter:/consultation-motion\.ts$/},()=>({contents:'export const animatePose=()=>()=>{}'}));
+  }}],
+ });
+ const mod={exports:{}};
+ new Function('module','exports','require',result.outputFiles.find(f=>f.path.endsWith('.js')).text)(mod,mod.exports,require);
+ const view=createElement(mod.exports.default,{size:'sample',pose:'read',line:'사주 예시'});
+ const dom=new JSDOM('<div id="sample">'+renderToString(view)+'</div>',{pretendToBeVisual:true});
+ const host=dom.window.document.getElementById('sample'),sprite=host.querySelector('img');
+ Object.defineProperties(sprite,{complete:{value:true},naturalWidth:{value:512}});
+ const globals={window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true};
+ const saved=Object.keys(globals).map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+ let root;
+ try {
+  Object.assign(globalThis,globals);
+  await act(async()=>{root=hydrateRoot(host,view)});
+  assert.equal(host.querySelector('img'),sprite);
+  assert.equal(host.firstElementChild.dataset.playing,'true');
+ } finally {
+  await act(async()=>root?.unmount());
+  dom.window.close();
+  for(const [key,descriptor] of saved)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
+ }
+});
