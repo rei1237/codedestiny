@@ -1,4 +1,5 @@
 'use client';
+import ConsultationMotion from './ConsultationMotion';
 import ResultSamples from "@/app/components/ResultSamples";
 import {useEffect, useId, useState} from 'react';
 import type {DomainId} from '@/worker/yeongnyangi/fortune/shared/contracts';
@@ -69,6 +70,7 @@ export default function ProductGuide({domain,offers,surface='home_catalog'}:{dom
    {questions.length>0&&<><p className={styles.questionsLead}>이런 질문을 가져오면 돼요</p><ul className={styles.questions}>{questions.map(q=><li key={q.id}><a href={questionGuideHref(q.id)}>{q.question} — 이 고민에 맞는 상담 보기 →</a></li>)}</ul></>}
   </section>
   <section className={styles.sample} id={sampleId} aria-label="결과 미리보기">
+   <ConsultationMotion size="sample" pose={domain==='saju'?'read':domain==='tarot'?'tarot':domain==='sukuyo'?'comfort':'discover'} line={copy.example}/>
    <Heading>어떤 글을 받는지 먼저 읽어보세요</Heading>
    <p className={styles.note}>형식을 보여주는 가상의 편집 예시예요. 실제 고객 결과나 지금 방문한 분의 운세가 아니에요.</p>
    <blockquote>{copy.example}</blockquote>
