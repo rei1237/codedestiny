@@ -105,17 +105,25 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     cfg = rig[i];
   const bounds = board.getBoundingClientRect();
   if (!cfg || !bounds.width || !c.naturalWidth || typeof Path2D !== 'function') return;
-  const scale = Math.min(2.5, Math.max(2, window.devicePixelRatio || 1));
   // Two passes (cutout and rotation) soften small faces at 1x. Supersample up to the source size.
-  const pixels = Math.min(512, Math.max(128, Math.ceil(bounds.width * scale)));
+  const pixelsFor = (width: number) => {
+    const scale = Math.min(2.5, Math.max(2, window.devicePixelRatio || 1));
+    return Math.min(512, Math.max(128, Math.ceil(width * scale)));
+  };
+  let pixels = pixelsFor(bounds.width);
   board.width = board.height = pixels;
   const pen = board.getContext('2d')!;
   if (!pen) return;
-  const layers: HTMLCanvasElement[] = [];
+  const layers: { layer: HTMLCanvasElement; repaint: () => void }[] = [];
   function piece(full: HTMLImageElement, outline: Path2D | null, except: Path2D[] = []) {
     const layer = document.createElement('canvas');
+    const repaint = () => paintPiece(layer, full, outline, except);
+    layers.push({ layer, repaint });
+    repaint();
+    return layer;
+  }
+  function paintPiece(layer: HTMLCanvasElement, full: HTMLImageElement, outline: Path2D | null, except: Path2D[]) {
     layer.width = layer.height = pixels;
-    layers.push(layer);
     const p = layer.getContext('2d')!;
     p.scale(pixels / 512, pixels / 512);
     p.save();
@@ -141,7 +149,6 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
       p.stroke(path);
       p.restore();
     }
-    return layer;
   }
   const headMask = new Path2D('M0 0 V219 ' + cfg.edge + ' H512 V0 Z');
 
@@ -195,6 +202,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
 
   const p = { body, ear, ax, ay, face, bob: piece(c, tassel), tail: piece(c, tail), arm: arm && piece(c, arm) };
   const script = speechTiming(line);
+  const speechEnd = script[script.length - 1]?.end || 0;
   let clock = 0,
     prev = 0,
     request = 0,
@@ -290,6 +298,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
   }
 
   function speech(i: number, t: number) {
+    if (t > speechEnd + 0.7) return [0, 0];
     let open = 0,
       nod = 0;
     for (const line of script) {
@@ -413,27 +422,47 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
   const tracking = (event: PointerEvent) => {
     target = { x: event.clientX, y: event.clientY };
   };
+  // Coalesce orientation and container changes. Only recut after the layout settles;
+  // keep the same layers, gaze, speech clock and single animation loop.
+  let resizeAfter: number | null = null;
+  const queueResize = () => { resizeAfter = prev + 100; };
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(queueResize) : null;
+  observer?.observe(board);
+  window.addEventListener('resize', queueResize);
+  let nextPaint = 0;
   function frame(time: number) {
     if (document.hidden) return;
-    // Coalesce touch/mouse input and do at most one layout read per frame.
-    if (target) {
-      const box = board.getBoundingClientRect();
-      if (box.width && box.height) {
-        dx = max((target.x - box.left - box.width * 0.5) / (0.55 * box.width), -1, 1);
-        dy = max((target.y - box.top - box.height * 0.38) / (0.58 * box.height), -1, 1);
-        lastLook = clock;
-        fixUntil = clock;
-      }
-      target = null;
-    }
     const elapsed = prev ? time - prev : 16;
-    // Keep 60Hz while interacting, speaking, or blinking. Rest at 30Hz.
+    // Keep 60Hz for expressions and touch. Slow breathing needs only 20Hz.
     const engaged =
-      clock < Math.max(0.8, script[script.length - 1]?.end || 0) ||
+      !!target ||
+      clock < Math.max(0.8, speechEnd) ||
       clock - lastLook < 0.9 ||
       Math.abs(nextBlink - clock) < 0.22 ||
       clock - previousEar < 0.35;
-    if (elapsed >= (engaged ? 15 : 32)) {
+    const interval = 1000 / (engaged ? 60 : 20);
+    if (time + 0.5 >= nextPaint || (engaged && elapsed + 0.5 >= interval)) {
+      nextPaint = nextPaint && Math.abs(time - nextPaint) < interval ? nextPaint + interval : time + interval;
+      const resize = resizeAfter !== null && time >= resizeAfter;
+      if (target || resize) {
+        const box = board.getBoundingClientRect();
+        if (resize) {
+          resizeAfter = null;
+          const size = pixelsFor(box.width);
+          if (box.width && size !== pixels) {
+            pixels = size;
+            board.width = board.height = pixels;
+            for (const { repaint } of layers) repaint();
+          }
+        }
+        if (target && box.width && box.height) {
+          dx = max((target.x - box.left - box.width * 0.5) / (0.55 * box.width), -1, 1);
+          dy = max((target.y - box.top - box.height * 0.38) / (0.58 * box.height), -1, 1);
+          lastLook = clock;
+          fixUntil = clock;
+        }
+        target = null;
+      }
       const dt = Math.min(0.05, elapsed * 0.001);
       prev = time;
       clock += dt;
@@ -467,9 +496,11 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
   request = requestAnimationFrame(frame);
   return () => {
     cancelAnimationFrame(request);
+    observer?.disconnect();
+    window.removeEventListener('resize', queueResize);
     window.removeEventListener('pointermove', tracking);
     window.removeEventListener('pointerdown', tracking);
-    for (const layer of layers) layer.width = layer.height = 0;
+    for (const { layer } of layers) layer.width = layer.height = 0;
     board.width = board.height = 0;
   };
 }

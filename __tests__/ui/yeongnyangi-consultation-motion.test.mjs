@@ -24,28 +24,35 @@ test('the mobile companion uses independent transparent poses with the approved 
 test('a visible pose releases its layers and pointer handlers on suspension',async()=>{
  const result=await build({entryPoints:[file('app/yeongnyangi/_lib/consultation-motion.ts')],bundle:true,write:false,platform:'node',format:'cjs'});
  const layers=[],events=new Map(),frames=new Map();
- let next=0,paints=0;
+ let next=0,paints=0,cuts=0,onResize;
+ class ResizeObserver {
+  constructor(callback){onResize=callback}
+  observe(element){assert.equal(element,board)}
+  disconnect(){onResize=null}
+ }
  const window={devicePixelRatio:4,addEventListener(name,fn){events.set(name,fn)},removeEventListener(name,fn){assert.equal(events.get(name),fn);events.delete(name)}};
  const brush={addColorStop(){}};
- const pen=new Proxy({globalAlpha:1,drawImage(){paints++},createLinearGradient(){return brush},createRadialGradient(){return brush}},{get:(o,k)=>o[k]??(()=>{})});
+ const pen=new Proxy({globalAlpha:1,drawImage(image){paints++;if(image.naturalWidth)cuts++},createLinearGradient(){return brush},createRadialGradient(){return brush}},{get:(o,k)=>o[k]??(()=>{})});
  const board={getContext:()=>pen,getBoundingClientRect:()=>({width:96,height:96,left:24,top:60})};
  const document={hidden:false,createElement(tag){assert.equal(tag,'canvas');const layer={...board};layers.push(layer);return layer}};
  const mod={exports:{}};
- new Function('module','exports','window','document','Path2D','requestAnimationFrame','cancelAnimationFrame',result.outputFiles[0].text)(mod,mod.exports,window,document,class {},callback=>{frames.set(++next,callback);return next},id=>frames.delete(id));
+ new Function('module','exports','window','document','Path2D','requestAnimationFrame','cancelAnimationFrame','ResizeObserver',result.outputFiles[0].text)(mod,mod.exports,window,document,class {},callback=>{frames.set(++next,callback);return next},id=>frames.delete(id),ResizeObserver);
+ const tick=time=>{
+   assert.equal(frames.size,1);
+   const [id,frame]=frames.entries().next().value;
+   frames.delete(id);
+   frame(time);
+ };
  for(const pose of poses) {
   const dispose=mod.exports.animatePose(board,{naturalWidth:512},pose,'별을 따라, 오늘의 흐름을 읽어볼게.');
   assert.equal(board.width,240);
-  assert.equal(events.size,2);
+  assert.deepEqual([...events.keys()].sort(),['pointerdown','pointermove','resize']);
   events.get('pointerdown')({clientX:95,clientY:89});
   const before=paints;
-  for(let tick=1;tick<240;tick++){
-    assert.equal(frames.size,1);
-    const [id,frame]=frames.entries().next().value;
-    frames.delete(id);
-    frame(tick*1000/60);
-  }
+  for(let n=1;n<240;n++)tick(n*1000/60);
   assert.ok(paints>before);
   dispose();
+  assert.equal(onResize,null);
   assert.equal(events.size,0);
   assert.equal(frames.size,0);
   assert.equal(board.width,0);
@@ -58,6 +65,40 @@ test('a visible pose releases its layers and pointer handlers on suspension',asy
   assert.equal(board.width,expected);
   dispose();
  }
+ // One change after rotation, no recuts on transient or already-capped widths.
+ let width=86;
+ board.getBoundingClientRect=()=>({width,height:width,left:0,top:0});
+ const initial=layers.length;
+ const dispose=mod.exports.animatePose(board,{naturalWidth:512},'read','');
+ const count=layers.length-initial,initialCuts=cuts;
+ assert.equal(board.width,172);
+ tick(10);
+ width=123;onResize();tick(50);
+ width=320;onResize();tick(90);
+ assert.equal(cuts,initialCuts);
+ tick(170);
+ assert.equal(board.width,512);
+ assert.equal(cuts,initialCuts+count);
+ width=380;onResize();tick(280);
+ assert.equal(cuts,initialCuts+count);
+ width=86;events.get('resize')();tick(400);
+ assert.equal(board.width,172);
+ assert.equal(cuts,initialCuts+2*count);
+ assert.equal(layers.length,initial+count);
+ assert.ok(layers.slice(initial).every(c=>c.width===172&&c.height===172));
+ // 120Hz panel, after the greeting and before the first blink.
+ let idle=0;
+ for(let n=1;n<=108;n++){
+   const before=paints;
+   tick(400+n*1000/120);
+   if(n>84&&paints>before)idle++;
+ }
+ assert.ok(idle>=3&&idle<=5,'rest at 20 Hz');
+ width=200;onResize();
+ dispose();
+ assert.equal(frames.size,0);
+ assert.equal(events.size,0);
+ assert.equal(onResize,null);
 });
 
 test('the Toss mini-app stays on its existing static fallback',async()=>{

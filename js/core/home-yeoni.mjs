@@ -47,6 +47,11 @@ if (art) {
   ];
   let nextAct = 0;
   let activeAct;
+  let portrait;
+  let stageUnavailable = false;
+  let garden;
+  let opening = false;
+  const korean = () => /^ko(?:-|$)/i.test(document.documentElement.lang || 'ko');
   const hero = art.closest('[data-home-hero]');
   const petals = document.createElement('span');
   petals.className = 'yh-drifting-petals';
@@ -100,9 +105,27 @@ if (art) {
     patch.hidden = true;
     effect.hidden = true;
     if (toggle) toggle.checked = enabled;
-    const moving = visible && enabled && !document.hidden && !preference.matches && !constrained();
+    const moving = !garden && !opening && visible && enabled && !document.hidden && !preference.matches && !constrained();
     petals.hidden = !moving;
+    if (portrait) {
+      portrait.suspend(!moving);
+      if (moving) portrait.pause(false);
+      if (reaction) portrait.stroke();
+      return;
+    }
     if (!moving) return;
+    if (ggulggul && form === 'pig' && !stageUnavailable) {
+      import('./yeoni-stage.mjs').then(({mountYeoni}) => {
+        if (current !== turn) return;
+        portrait = mountYeoni({
+          tap: art, poster: art.querySelector('img'), compact: true,
+          onError() { portrait = null; stageUnavailable = true; refresh(); },
+        });
+      }).catch(() => {
+        if (current === turn) { stageUnavailable = true; refresh(reaction); }
+      });
+      return;
+    }
     if (reaction?.action && art.animate) { void perform(reaction.action, current); return; }
     if (ggulggul && form === 'human') return;
     frames(form).then(info => {
@@ -160,6 +183,41 @@ if (art) {
     setHomeLabel(speech, 'home.shelf.' + reaction.name, reaction.text);
     refresh(reaction);
   }
+  // Both portraits offer the same garden. Opening it suspends the small portrait.
+  if (ggulggul && hero && korean() && typeof HTMLDialogElement !== 'undefined') {
+    const invite = document.createElement('button');
+    invite.type = 'button';
+    invite.className = 'yh-garden-invite';
+    invite.setAttribute('data-cd-korean-only', '');
+    invite.setAttribute('aria-haspopup', 'dialog');
+    invite.textContent = '연이의 꽃정원';
+    art.closest('.yh-character')?.appendChild(invite);
+    invite.addEventListener('click', async () => {
+      if (garden || opening || !korean()) return;
+      opening = true;
+      invite.setAttribute('aria-busy', 'true');
+      refresh();
+      try {
+        const {openGarden} = await import('./yeoni-garden.mjs');
+        if (!document.hidden && invite.isConnected) {
+          garden = openGarden({
+            paused: !enabled || preference.matches || constrained(),
+            onClose() {
+              garden = null;
+              refresh();
+              invite.focus({preventScroll: true});
+            },
+          });
+        }
+      } catch {
+        speech.textContent = '꽃정원을 다시 눌러 주세요.';
+      } finally {
+        opening = false;
+        invite.removeAttribute('aria-busy');
+        if (!garden) refresh();
+      }
+    });
+  }
   art.addEventListener("click", greet);
   document.querySelector("[data-yeoni-greet]")?.addEventListener("click", greet);
   toggle?.addEventListener('change', () => {
@@ -167,13 +225,16 @@ if (art) {
     try { localStorage.setItem('cd:yeoni:motion', enabled ? 'on' : 'off'); } catch {}
     refresh();
   });
-  const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
+  const observer = new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; refresh(); });
   observer.observe(art);
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pagehide', () => { ++turn; clearTimeout(timer); activeAct?.remove(); petals.hidden = true; patch.hidden = true; });
   window.addEventListener('pageshow', refresh);
   preference.addEventListener('change', refresh);
-  connection?.addEventListener('change', refresh);
+  connection?.addEventListener('change', () => {
+    if (constrained()) garden?.stop();
+    refresh();
+  });
   refresh();
 }
 
