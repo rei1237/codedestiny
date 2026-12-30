@@ -1,6 +1,6 @@
 // The approved six poses use individual, transparent WebPs. Only the active pose
 // owns compositing surfaces. All joints use the original 512px coordinates.
-const max = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const max = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const poses = ['greet', 'listen', 'read', 'tarot', 'discover', 'comfort'] as const;
 export type ConsultationPose = (typeof poses)[number];
 // Anchors are in the local coordinate system of each hand-illustrated 512px pose.
@@ -212,7 +212,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
   let lastLook = -10,
     irisX = 0,
     irisY = 0;
-  function joint(x, y, r, ox, oy, draw) {
+  function joint(x: number, y: number, r: number, ox: number, oy: number, draw: () => void) {
     pen.save();
     pen.translate(x + ox, y + oy);
     pen.rotate(r);
@@ -220,7 +220,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     draw();
     pen.restore();
   }
-  function light(x, y, size, strength, color) {
+  function light(x: number, y: number, size: number, strength: number, color: string) {
     pen.save();
     pen.globalCompositeOperation = 'screen';
     pen.globalAlpha *= strength;
@@ -231,7 +231,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     pen.fillRect(x - size, y - size, size * 2, size * 2);
     pen.restore();
   }
-  function sparkle(x, y, s, a) {
+  function sparkle(x: number, y: number, s: number, a: number) {
     pen.save();
     pen.translate(x, y);
     pen.globalAlpha *= max(a);
@@ -246,7 +246,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     pen.fill();
     pen.restore();
   }
-  function lid(eye, s) {
+  function lid(eye: readonly number[] | undefined, s: number) {
     if (!eye || s < 0.001) return;
     const [x, y, w, h, a] = eye;
     pen.save();
@@ -289,7 +289,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     pen.restore();
   }
 
-  function speech(i, t) {
+  function speech(i: number, t: number) {
     let open = 0,
       nod = 0;
     for (const line of script) {
@@ -301,7 +301,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     return [open * (i === 5 ? 0.6 : 1), nod * (i === 5 ? 0.5 : 1)];
   }
 
-  function breathe(i, t, age) {
+  function breathe(i: number, t: number, age: number) {
     const breath = Math.sin(t * 2.12),
       sway = Math.sin(t * 1.35);
     const [voice, nod] = speech(i, age);
