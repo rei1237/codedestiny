@@ -46,7 +46,11 @@ test('the home prices live in one "consultation size" block with one table, read
 // 2026-12-07 서비스 완성 Phase 4: 영냥이 상세 틀 "이렇게 답한다" ①~⑧. 등급표는 위 표를 그대로 다시 쓰고 숫자를 새로 적지 않는다.
 test('the yeongnyangi product guide follows the "how Yeongnyangi answers" frame',()=>{
  const guide=readFileSync('app/yeongnyangi/_components/ProductGuide.tsx','utf8').replace(/^\s*\/\/.*$/gm,'');
- const steps=['내 질문부터 들려주세요','questionGuideHref(q.id)','>내 고민 상담하기<','어떤 글을 받는지 먼저 읽어보세요','<FishValueTable/>','결과를 받은 뒤 이어 묻기','결제부터 결과까지','{YEONGNYANGI_DELIVERY_PROMISE}','이런 편지가 도착했어요','이용 전에 알아 두세요','{copy.limit}','>내 고민 상담하기<','질문 없이 전체 성향 리포트 고르기'];
+ // The lead CTA and the closing CTA use the same editable text and the same domain link.
+ const cover=readFileSync('app/yeongnyangi/_components/ReadingIntro.tsx','utf8');
+ assert.match(cover,/<a href=\{href\}[^>]*><span data-cd-copy=\{'detail\.cat\.'\+id\+'\.cta'\}>\{copy\.cta\}<\/span>/);
+ assert.ok(guide.includes("const startHref='/yeongnyangi/fortune/?domain='+domain;"));
+ const steps=['<ReadingCover id={detailId}','copy={intro} href={startHref}','questionGuideHref(q.id)','어떤 글을 받는지 먼저 읽어보세요','<FishValueTable/>','결과를 받은 뒤 이어 묻기','결제부터 결과까지','{YEONGNYANGI_DELIVERY_PROMISE}','이런 편지가 도착했어요','이용 전에 알아 두세요','{copy.limit}',"href={startHref}><span data-cd-copy={'detail.cat.'+detailId+'.cta'}>{intro.cta}</span>",'분야별 상담 목차와 가격 보기'];
  let at=-1;for(const step of steps){const next=guide.indexOf(step,at+1);assert.ok(next>at,`${step} comes after the previous step`);at=next;}
  assert.match(guide,/fishRows\.map\(row=>`\$\{row\.name\} \$\{row\.followups\?`\$\{row\.followups\}회`:'없음'\}`\)/,'follow-up counts come from the value table rows');
  assert.doesNotMatch(guide,/\d+회|\d{1,3},\d{3}원/,'no typed counts or prices');

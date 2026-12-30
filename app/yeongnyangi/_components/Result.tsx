@@ -1,4 +1,5 @@
 "use client";
+import ConsultationMotion from './ConsultationMotion';
 import { chapterAdviceTopics } from '@/js/recommendations-context.mjs';
 import { RecommendationResult } from "@/app/components/recommendations/RecommendationResult";
 import {useCallback,useEffect,useRef,useState} from 'react';
@@ -282,7 +283,7 @@ export default function Result({paymentSurface}:{paymentSurface?:"toss"}={}){
     {row.completedAt && !Number.isNaN(Date.parse(row.completedAt)) && <time className={styles.coverDate} dateTime={row.completedAt}>{new Date(row.completedAt).toLocaleDateString(locale)}</time>}
     {row.consultation?.relationship?.participants?.self && <p className={styles.coverMeta}>{row.consultation.relationship.participants.self}</p>}
     {row.consultation?.question && <p className={styles.coverQuestion}>{row.consultation.question}</p>}
-    {justCompleted?<YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={`${styles.primaryAction} ${styles.coverAction}`} href={`#chapter-${row.manifest[0].id}`} suppressHydrationWarning data-cd-copy="yn.reading.open">첫 장 읽기</a>}</>}
+    {justCompleted?<ConsultationMotion size="stage" pose="discover" line={stateCopy.result}><YeongnyangiRoomScene domain={row.product.readingKind === "single" ? row.product.domain : "fusion"} shot="complete"/></ConsultationMotion>:<ReportIllustration scene="cover" header/>}{locale==='ko'&&row.manifest[0]&&<a className={`${styles.primaryAction} ${styles.coverAction}`} href={`#chapter-${row.manifest[0].id}`} suppressHydrationWarning data-cd-copy="yn.reading.open">첫 장 읽기</a>}</>}
   </header>}
   {/* While the paid reading is being written the waiting card leads; the order number moves below it (2026-12-06). */}
   {row&&row.state!=='COMPLETED'&&!(row.paid&&loading)&&<OrderReference id={row.id} locale={row.locale}/>}

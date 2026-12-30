@@ -15,6 +15,7 @@ const cleanPath = value => String(value || '').replace(/\/+$/, '');
 const craftedCatalog = JSON.parse(fs.readFileSync(path.join(root, 'content/product-details/catalog.json'), 'utf8'));
 const consultationSamples = JSON.parse(fs.readFileSync(path.join(root, 'lib/marketing/result-samples.json'), 'utf8'));
 const introductionArt = JSON.parse(fs.readFileSync(path.join(root, 'lib/marketing/service-introduction-art.json'), 'utf8'));
+const introductionCopy = JSON.parse(fs.readFileSync(path.join(root, 'lib/marketing/feature-introduction-copy.json'), 'utf8'));
 let resolvePricing;
 // Same resolver as the page's start price, so a card never disagrees with the checkout.
 const priceKRWFor = featureKey => (resolvePricing ||= loadTsModule('lib/payment/server-feature-pricing.ts').resolveServerFeaturePricing)({ featureKey })?.amountKRW;
@@ -364,6 +365,14 @@ export function buildVisualDetails(html, book) {
     ...(final.catalogImage ? { catalogImage: final.catalogImage } : {}),
     category: final.category, description: final.journey?.questions?.[0] || final.description, verification: final.verification,
   }));
+  // Keep card summaries independent of the detail page, including the description fallback.
+  // Existing CMS edits still take precedence in writeVisualDetails.
+  for (const [slug, { headline, description }] of Object.entries(introductionCopy)) {
+    const detail = items[slug];
+    if (detail?.verification !== 'verified') throw new Error(`Missing verified feature introduction: ${slug}`);
+    detail.headline = headline;
+    detail.description = description;
+  }
   return { index, items };
 }
 

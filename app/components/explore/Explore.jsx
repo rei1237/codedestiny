@@ -208,7 +208,10 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     const forget = () => { if (history.state?.explore) history.replaceState({ ...history.state, explore:null }, ''); };
     read();
     if (new URLSearchParams(location.search).get('focus') === 'search') input.current?.focus({ preventScroll:true });
-    const note = event => { const card = event.target.closest?.('[data-explore-service]'); if (card) noteRecent(card.dataset.exploreService); };
+    const note = event => {
+      const card = event.target.closest?.('[data-explore-service], [data-explore-direct]');
+      if (card) noteRecent(card.dataset.exploreService || card.dataset.exploreDirect);
+    };
     document.addEventListener('click', note);
     window.addEventListener('popstate', read);
     window.addEventListener('pagehide', remember);
@@ -312,7 +315,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const strip = pick ? <ExplorePicker cards={cards} {...cardProps} pick={pick} onPick={setPick} onClose={closePicker} /> : (
     <button type="button" id="yeoni-card-pick" className={s.yeoni} onClick={() => setPick(FIRST_PICK)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- 연이의 추천 가이드 */}
-      <img className={s.face} src="/images/explore/yeoni-mascot.webp" width="768" height="768" alt="" decoding="async" />
+      <img className={s.face} src="/images/explore/yeoni-mascot-320.webp" width="320" height="320" alt="" decoding="async" />
       <span className={s.say}><b>{copy.strip.lead}</b><em>{copy.strip.title}</em><small>{copy.strip.note}</small></span>
       <span className={s.fan} aria-hidden="true"><i /><i /><i /></span>
     </button>

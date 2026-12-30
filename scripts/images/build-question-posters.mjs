@@ -5,7 +5,7 @@
 // 자르기 좌표와 원본 이름의 정본은 docs/design/question-shelf-art.json 이다. 크기와 원본 해시도 거기에 되쓴다.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -43,8 +43,11 @@ for (const asset of assets) {
   const bytes = readFileSync(join(src, asset.source));
   const { width, height } = await sharp(bytes).metadata();
   const [left, top, right, bottom] = asset.wideCrop;
-  if (right > width || bottom > height) throw new Error(`${asset.id}: 자르기 좌표가 원본(${width}x${height})을 벗어납니다.`);
-  const wide = await sharp(bytes).extract({ left, top, width: right - left, height: bottom - top }).png().toBuffer();
+  // 세로 원화로는 두 얼굴을 3:2 에 담을 수 없는 상품은 따로 그린 가로판을 쓴다.
+  const wideBytes = asset.wideSource ? readFileSync(resolve(src, asset.wideSource)) : bytes;
+  const wideMeta = await sharp(wideBytes).metadata();
+  if (right > wideMeta.width || bottom > wideMeta.height) throw new Error(`${asset.id}: 자르기 좌표가 원본(${wideMeta.width}x${wideMeta.height})을 벗어납니다.`);
+  const wide = await sharp(wideBytes).extract({ left, top, width: right - left, height: bottom - top }).png().toBuffer();
   const poster = [];
   for (const target of POSTER_WIDTHS.filter((value) => value <= width)) {
     const targetHeight = Math.round((target * height) / width);

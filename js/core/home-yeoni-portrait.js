@@ -12,6 +12,7 @@
   image.fetchPriority = 'high';
   image.sizes = '(max-width:600px) 136px, 220px';
   if (human && /^\/ggulggul(?:\/|$)/.test(location.pathname)) {
+    stage.dataset.crop = 'bust';
     image.width = image.height = 256;
     image.src = '/images/fortune-tea-house/hanbok-yeoni/portrait.webp';
   } else if (human) {

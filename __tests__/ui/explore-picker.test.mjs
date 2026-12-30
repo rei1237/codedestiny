@@ -6,6 +6,7 @@ import { compileFunction } from 'node:vm';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
+import { cardArtUrl } from '../../lib/catalog/question-shelf.mjs';
 import { exploreCards, exploreConceptCards } from '../../lib/marketing/explore-cards.mjs';
 
 const require = createRequire(import.meta.url);
@@ -40,7 +41,7 @@ test('통합된 상담 6종은 상세 가로 표지, 일반 카드는 전용 원
   all.forEach(({ id, concept }, index) => {
     const img = images[index];
     const expected = wide.has(id) ? '/images/service-introductions/' + wide.get(id) + '-640.webp'
-      : concept ? '/images/posters/' + id + '-360.webp' : '/images/explore/cards/' + id + '-320.webp';
+      : concept ? cardArtUrl(id, 360) : '/images/explore/cards/' + id + '-320.webp';
     assert.equal(img.getAttribute('src'), expected, id);
     assert.equal(img.hasAttribute('data-wide'), wide.has(id), id);
     if (wide.has(id)) assert.equal(img.width / img.height, 1.5);
@@ -72,7 +73,7 @@ test('연이의 추천은 섞는 동안 탭을 막고 한 장과 전체 보기 �
   const linkIds = () => [...document.querySelectorAll('a')].map(link => link.dataset.exploreService);
   try {
     await act(async () => render(first));
-    assert.equal(document.querySelector('img').getAttribute('src'), '/images/explore/yeoni-mascot.webp');
+    assert.equal(document.querySelector('img').getAttribute('src'), '/images/explore/yeoni-mascot-320.webp');
     await press(copy.pick.concerns.people);
     await press(copy.pick.modes.deep);
     assert.equal(stage(), 'deck');

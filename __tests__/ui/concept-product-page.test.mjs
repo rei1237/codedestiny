@@ -8,7 +8,7 @@ import { CONCEPT_CONSULT_FLAG, conceptFeatureKey, isConceptSaleOpen, listConcept
 import { PRODUCT_CATALOG, listConceptCatalog, listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { PAID_DELIVERY_PROMISE } from '../../js/core/delivery-promise.mjs';
-import { questionPoster, questionThumb } from '../../lib/catalog/question-shelf.mjs';
+import { cardArtUrl, questionPoster, questionThumb } from '../../lib/catalog/question-shelf.mjs';
 import { FENG_SHUI_PRODUCT } from '../../lib/concept-consult/products/feng-shui.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -16,7 +16,7 @@ const screen = read('app/consultations/[slug]/_concept/ConceptProductScreen.tsx'
 const result = read('app/consultations/[slug]/_concept/ConceptResultView.tsx');
 const count = (text, needle) => text.split(needle).length - 1;
 
-const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'feng-shui'];
+const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui'];
 
 test('production build: only the approved products get a catalog item and a static path, none a sitemap path', () => {
   const items = conceptCatalogItems(false);
@@ -26,7 +26,7 @@ test('production build: only the approved products get a catalog item and a stat
   assert.deepEqual(conceptSitemapPaths(false), [], 'the purchase and result URL stays out of search');
   assert.equal(listConceptCatalog().length, CONCEPT_CONSULT_SCREENS ? 10 : LIVE.length);
   assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'nine-charm'), true);
-  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'saju-tier'), CONCEPT_CONSULT_SCREENS);
+  assert.equal(PRODUCT_CATALOG.some((item) => item.id === 'egypt-oracle'), CONCEPT_CONSULT_SCREENS);
   assert.equal(listHomeCatalog().some((item) => item.concept), false, 'home grid never lists concept items');
 });
 
@@ -116,10 +116,18 @@ test('feng shui has a four-panel story and one illustration per paid chapter', (
 test('question art exists for every offered size and never repeats the alt text source', () => {
   for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui']) {
     for (const art of [questionPoster(id), questionThumb(id)]) {
-      for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(' ')[0]}`, import.meta.url)), entry);
+      for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(/[ ?]/)[0]}`, import.meta.url)), entry);
     }
   }
   assert.equal(questionPoster('egypt-oracle'), null, 'no art keeps the text header');
+  // 같은 이름으로 다시 그린 그림은 모든 크기에 새 번호가 붙어야 옛 그림이 캐시에서 다시 나오지 않는다.
+  for (const { src, avif, webp } of [questionPoster('crush-reading'), questionThumb('crush-reading')]) {
+    for (const url of [src, ...`${avif}, ${webp}`.split(', ').map(entry => entry.split(' ')[0])]) assert.match(url, /\?v=2$/);
+  }
+  assert.doesNotMatch(questionPoster('slump-reading').src, /\?/);
+  // 두 얼굴이 떨어진 그림만 16:9 카드에서 가로 그림을 쓴다.
+  assert.match(cardArtUrl('noble-and-foe', 360), /noble-and-foe-wide-360\.webp/);
+  assert.match(cardArtUrl('saju-tier', 360), /saju-tier-360\.webp/);
 });
 
 test('delivery promise and founder line stay word for word with their source', () => {

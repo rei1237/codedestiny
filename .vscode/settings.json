@@ -18,6 +18,7 @@
     "**/.worktrees/**": true,
     "**/.delivery-worktrees/**": true,
     "**/.codex-tmp/**": true,
+    "**/.tmp/**": true,
     "**/outputs/**": true,
     "**/docs/product-details/verification/**": true
   },
@@ -40,6 +41,7 @@
     "**/.worktrees": true,
     "**/.delivery-worktrees": true,
     "**/.codex-tmp": true,
+    "**/.tmp": true,
     "**/outputs": true,
     "**/docs/product-details/verification": true
   },

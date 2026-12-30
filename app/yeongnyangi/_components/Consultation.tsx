@@ -1,10 +1,12 @@
 "use client";
+import ConsultationMotion from './ConsultationMotion';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
 import dynamic from 'next/dynamic';
 const CheckoutClient = dynamic(() => import('@/app/checkout/CheckoutClient'), { ssr: false });
 import {fusionIntroductionArt} from '../_lib/introduction-art';
 import QuestionCheckout from './QuestionCheckout';
+import ReadingIntro from './ReadingIntro';
 import {getQuestionGuide,questionScopeEntry} from "@/lib/fortune/question-journey";
 import {CONSULTATION_DRAFT_KEY as loginDraftKey} from '@/lib/fortune/question-entry';
 import {type PreparationStep} from './QuestionCheckout';
@@ -337,10 +339,15 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
 
  if(!sajuOnly&&relationshipStage&&relationshipStage!=='consultation')return <RelationshipJourney locale={siteLocale} stage={relationshipStage} setStage={setRelationshipStage} questionId={relationshipQuestionId} onQuestion={(id,text)=>{setRelationshipQuestionId(id);setQuestion(text);}} participants={participants} onParticipants={setParticipants} profileState={profileState} partnerId={partnerId} onPartner={setPartnerId} onEngine={chooseRelationshipEngine}/>;
  const premiumPicker=paymentSurface==='web'&&!sajuOnly&&!questionActive;
+ const showReadingIntro=premiumPicker&&siteLocale==='ko'&&!relationshipStage;
+ const chapterTitles=()=>[...preview.map(chapter=>v7Label(chapter.titleKey,siteLocale)||chapter.title),...(fusionPreview?[PREVENTION_TITLE]:[])];
  return <section className={`${styles.consultation} ${styles.consultationRoom}${premiumPicker?' '+styles.pickerRoom:''}`}>
   {relationshipStage&&<button onClick={()=>setRelationshipStage('question')}>{relationshipCopy.change}</button>}
-  <header className={styles.consultationHeader}><div><h1>{ui.title}</h1><p>{ui.intro}</p></div>{premiumPicker?<span className={styles.pickerSeal} aria-hidden="true"><Moon size={15}/><Fish size={27} strokeWidth={1.3}/></span>:<Moon size={36} strokeWidth={1} aria-hidden="true"/>}</header>
+  {showReadingIntro?<ReadingIntro domain={domain} productId={product.id} kind={kind.id}
+   label={'영냥이 '+(domain==='fusion'?'복합 운세':systemNames[domain as DomainId])+' · '+kindLabel(kind.id)}
+   tier={tierLabel(product)} amount={productPrice(product)} contents={chapterTitles()}/>:<header className={styles.consultationHeader}><div><h1>{ui.title}</h1><p>{ui.intro}</p></div>{premiumPicker?<span className={styles.pickerSeal} aria-hidden="true"><Moon size={15}/><Fish size={27} strokeWidth={1.3}/></span>:<Moon size={36} strokeWidth={1} aria-hidden="true"/>}</header>}
   {questionActive&&<div className={styles.systemDescription}><h2>{questionScopes[product.fishId as QuestionFish]}</h2><p>{question}</p><p>기본 상담 + 추가 질문 {FOLLOWUP_LIMITS[product.fishId as QuestionFish]}회 · {productPrice(product)}</p><button onClick={()=>{setScopeDraft(decision);setDecision(undefined);}}>질문 범위 다시 선택하기</button></div>}
+  {showReadingIntro&&<h2 className={styles.optionsHeading} tabIndex={-1} id="yn-reading-options">상담 선택</h2>}
   {(()=>{const settings=<><ReadingLanguageSelect locale={locale} siteLocale={siteLocale} fallback={fallback} disabled={busy||kind.koOnly} onChange={value=>{setLocale(value);setError('');}}/></>;
   // 한국어 화면은 결과 언어를 기본값으로 접어 두고, 상담 종류와 생선 선택을 먼저 보인다.
   return siteLocale==='ko'?<details className={styles.readingSettings}><summary>세부 설정 · {readingLanguageNames[locale]}</summary>{settings}</details>:settings;})()}
@@ -350,18 +357,20 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
 
   </>}
   {relationship&&<div className={styles.systemDescription}><h2>{kindLabel(kind.id)}</h2><p>{relationshipAdvice[domain as DomainId]}</p>{domain==='ziwei'&&<><p>{relationshipCopy.timeHint} <a href="/yeongnyangi/fortune/?domain=tarot&consultationKind=compatibility">{localizedSystem('tarot',siteLocale)} · {relationshipCopy.entry}</a></p><p>{relationshipCopy.overseas}</p></>}</div>}
-  {siteLocale!=='ko'?<div className={styles.systemDescription}><strong>{localizedSystem(domain,siteLocale)}</strong><p>{ui.method}</p></div>:domain==='fusion'?<p className={styles.systemDescription}>{fusionDescription(product)||'서로 다른 운세 체계의 공통점과 차이점을 구분해 깊이 읽어요.'}</p>:<div className={styles.systemDescription}><strong>{systemCopy?.cardTitle}</strong><p>{systemCopy?.description}</p><p>{systemCopy?.detail}</p></div>}
+  {showReadingIntro?null:siteLocale!=='ko'?<div className={styles.systemDescription}><strong>{localizedSystem(domain,siteLocale)}</strong><p>{ui.method}</p></div>:domain==='fusion'?<p className={styles.systemDescription}>{fusionDescription(product)||'서로 다른 운세 체계의 공통점과 차이점을 구분해 깊이 읽어요.'}</p>:<div className={styles.systemDescription}><strong>{systemCopy?.cardTitle}</strong><p>{systemCopy?.description}</p><p>{systemCopy?.detail}</p></div>}
   {domain==='fusion'&&<p className={styles.systemDescription}>{ui.afterPayment}</p>}
   {tarotOnly&&!tarotSpread&&<TarotConsultationGuide locale={siteLocale} kindId={kind.id} tier={product.fishId} chapterCount={previewCount}/>}
   <div className={styles.consultationDesk}>
    <aside className={styles.consultationGuide} aria-label={ui.summary}>
-    <img className={styles.guideCat} src="/assets/yeongnyangi/profiles/welcome.webp" width={168} height={171} alt="Yeongnyangi"/>
+    <ConsultationMotion className={styles.guideCat} pose={tarotOnly?'tarot':question.trim()?'listen':domain==='saju'?'read':'greet'} line={ui.guideIntro}>
+     <img className={styles.guideCat} src="/assets/yeongnyangi/profiles/welcome.webp" width={168} height={171} alt="Yeongnyangi"/>
+    </ConsultationMotion>
     <h2>{ui.guideTitle}</h2><p>{ui.guideIntro}</p>
     <dl className={styles.consultationSummary}><div><dt>{ui.summary}</dt><dd>{tarotSpreadView?.title||kindLabel(kind.id)} · {tierLabel(product)}</dd></div><div><dt>{ui.profile}</dt><dd>{tarotOnly?localizedSystem('tarot',siteLocale):selectedProfile?.name||inputCopy.pickerPrompt}</dd></div><div><dt>{ui.structure}</dt><dd>{previewCount} {ui.chapters}</dd></div><div><dt>{ui.methodTitle}</dt><dd>{siteLocale==='ko'?readingFeatures[domain]:localizedSystem(domain,siteLocale)}</dd></div><div><dt>{ui.paymentTitle}</dt><dd>{ui.payment} · {productPrice(product)}</dd></div></dl>
     <p className={styles.guideNote}><Sparkles size={16} aria-hidden="true"/>{ui.about}</p>
     {siteLocale==='ko'&&hasReviews&&<details className={styles.consultationReviews}><summary>네오 1:1 상담 실제 후기 보기</summary><p>네오가 사람 1:1 상담에서 받은 후기예요. 여기서 고르는 상담은 AI가 작성해요.</p><CustomerReviews limit={2} variant="inline"/></details>}
    </aside>
-   <div className={`${styles.form} ${styles.consultationForm}`}>
+   <div className={`${styles.form} ${styles.consultationForm}`} id={showReadingIntro?'yn-reading-input':undefined} tabIndex={showReadingIntro?-1:undefined}>
    {relationship&&tarotOnly&&<><label>{relationshipCopy.self}<input maxLength={40} value={participants.self} onChange={e=>setParticipants({...participants,self:e.target.value})}/></label><label>{relationshipCopy.partner}<input maxLength={40} value={participants.partner} onChange={e=>setParticipants({...participants,partner:e.target.value})}/></label><p>{relationshipCopy.symbolism}</p></>}
    {tarotSpread?<>{guest&&<p>{inputCopy.loginHint}</p>}<TarotSpreadPlanner locale={siteLocale} question={question} onQuestion={setQuestion} plan={tarotPlan} onPlan={plan=>{setTarotPlan(plan);setTierNotice('');}} tier={product.fishId} purposeMode={questionActive} disabled={busy} notice={tierNotice}
     onTier={(fishId,cards)=>{const next=choices.find(item=>item.fishId===fishId);if(next){setProductId(next.id);setTierNotice(tarotSpreadCopy.tierRaised(fishName(fishId,siteLocale),cards));}}}/></>:tarotOnly?<section className={styles.questionIntro} lang={siteLocale}><h2>{inputCopy.tarotHeading}</h2><p>{inputCopy.tarotIntro}</p>{guest&&<p>{inputCopy.loginHint}</p>}</section>:<>
@@ -380,7 +389,7 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
    <label htmlFor="consultation-question">{askCopy.question}</label><textarea {...fieldProps('question')} required rows={4} maxLength={1000} value={question} onChange={e=>setQuestion(e.target.value)} placeholder={siteLocale==='ko'?tarotSpec?.prompt||askCopy.placeholder:askCopy.placeholder}/>{fieldNote('question')}
    {kind.id==='ask'&&siteLocale==='ko'&&<AskPeriodPicker question={question} onQuestion={setQuestion} disabled={busy}/>}
    </section>}
-  {!questionActive&&<><h2 className={styles.selectionHeading} lang={siteLocale}>{ui.depth}</h2>
+  {!questionActive&&<><h2 className={styles.selectionHeading} id={showReadingIntro?'yn-reading-tiers':undefined} tabIndex={showReadingIntro?-1:undefined} lang={siteLocale}>{ui.depth}</h2>
   <p lang={siteLocale}>{ui.depthHint} {ui.questionHint}</p>
   {domain!=='fusion'&&<p lang={siteLocale} data-reading-depth-note>{readingDepthCopy(siteLocale).sharedTopics}</p>}
   <div className={`${styles.fishes} ${domain==='fusion'?styles.fusionChoices:''}`} role="group" aria-label={siteLocale==='ko'?'생선 상품':ui.depth}>{choices.map(item=><button key={item.id} onClick={()=>{setProductId(item.id);setTierNotice('');}} aria-pressed={productId===item.id} disabled={!!tarotSpread&&!tierAllowsSpread(item.fishId,tarotSpread)}>

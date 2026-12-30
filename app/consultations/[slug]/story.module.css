@@ -174,3 +174,10 @@
 .page .readers img, .page .master img { object-fit: cover; object-position: 50% 23%; }
 .page .nav a { text-decoration: none; }
 .page .nav a:hover { text-decoration: underline; }
+
+@media(min-width:820px) {
+  .page[data-consultation-story] {max-width:1080px;}
+  .page[data-consultation-story] :is(.body,.startBar) {max-width:760px;margin-inline:auto;}
+  .page[data-consultation-story] .nav {padding-inline:clamp(32px,6vw,70px);}
+}
+.page[data-consultation-story] :is(.sectionTitle,.premiumTitle) {font-family:"Yeongnyangi Myeongjo",Batang,serif;line-height:1.5;letter-spacing:-.025em;}

@@ -1,5 +1,6 @@
 'use client';
 import { memo, useEffect, useRef, useState } from 'react';
+import { cardArtUrl } from '@/lib/catalog/question-shelf.mjs';
 import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
 import s from './Explore.module.css';
 import { findPopularService, serviceArtwork } from '@/js/core/popular-services.mjs';
@@ -20,10 +21,10 @@ export function CardArt({ card, sizes, eager, first }) {
   }, []);
   const serviceId = findPopularService(fk)?.id || id;
   const artwork = !broken && !concept && SHARED_COVERS.has(serviceId) && serviceArtwork(serviceId);
-  const base = (concept ? '/images/posters/' : '/images/explore/cards/') + id;
+  const cover = width => concept ? cardArtUrl(id, width) : `/images/explore/cards/${id}-${width}.webp`;
   const [small, large] = concept ? [360, 720] : [320, 640];
-  const src = artwork?.src || (broken ? SPARE : `${base}-${small}.webp`);
-  const srcSet = artwork?.srcSet || (broken ? undefined : `${base}-${small}.webp ${small}w, ${base}-${large}.webp ${large}w`);
+  const src = artwork?.src || (broken ? SPARE : cover(small));
+  const srcSet = artwork?.srcSet || (broken ? undefined : `${cover(small)} ${small}w, ${cover(large)} ${large}w`);
   return (
     <picture>
       {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
@@ -62,8 +63,41 @@ function Price({ card, copy, promo, until }) {
   );
 }
 
+function EntryCard({ card, by, copy, promo, until, first, eager }) {
+  const [failed, setFailed] = useState(false);
+  const { href, title, intro, art } = card.entry;
+  // 휴대폰에서는 실제 폭(84vw)보다 작게 알려 480px 그림(약 41KB)을 받게 한다. 그대로 두면 960px(약 115KB)을 받아 첫 화면이 늦다.
+  const sizes = '(min-width: 920px) 324px, (min-width: 640px) 44vw, (min-resolution: 2.5dppx) 40vw, 60vw';
+  return (
+    <article className={s.entry} aria-label={card.n}>
+      <a className={s.entryGuide} href={href} data-explore-service={card.id} aria-label={card.n + ' 상담 내용 보기'}>
+        {failed ? <CardArt card={card} sizes={sizes} eager={eager} first={first} /> : (
+          <picture>
+            {/* eslint-disable-next-line @next/next/no-img-element -- approved responsive covers */}
+            <img src={art[0].src} srcSet={art.map(image => image.src + ' ' + image.width + 'w').join(', ')}
+              width={480} height={270} sizes={sizes} alt="" decoding="async"
+              loading={first || eager ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'}
+              onError={() => setFailed(true)} />
+          </picture>
+        )}
+        <span className={s.entryName}>{card.n}{by && <> · {by}</>}</span>
+        <strong>{tidy(title)}</strong>
+        <span className={s.entryIntro}>{intro}</span>
+        <Price card={card} copy={copy} promo={promo} until={until} />
+        <span className={s.guideButton}>상담 내용 보기</span>
+      </a>
+      <a className={s.start} href={card.href} data-explore-direct={card.id} aria-label={card.n + ' 바로 시작하기'}>
+        바로 시작하기
+      </a>
+    </article>
+  );
+}
+
 function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, recommended, action }) {
   const by = hosts(card, copy.by);
+  if (card.entry && !recommended && !action) {
+    return <EntryCard card={card} by={by} copy={copy} promo={promo} until={until} first={first} eager={eager} />;
+  }
   return (
     <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={recommended ? 'home.explore.pick.' + card.id : undefined}>
       <CardArt card={card} sizes={sizes} eager={eager} first={first} />

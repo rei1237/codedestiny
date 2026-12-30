@@ -592,7 +592,7 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^0.577.0",
     "mongoose": "^9.13.6",
-    "next": "^15.5.28",
+    "next": "^15.5.31",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "sonner": "^2.0.7",
@@ -603,10 +603,10 @@
     "zustand": "^5.0.13"
   },
   "devDependencies": {
-    "@capacitor/cli": "~8.4.3",
+    "@capacitor/cli": "~8.7.2",
     "@jest/globals": "^30.4.1",
     "@next/bundle-analyzer": "^15.5.28",
-    "@opennextjs/cloudflare": "^1.19.4",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@playwright/test": "^1.61.1",
     "@types/node": "^20.14.8",
     "@types/react": "^18.3.3",
@@ -617,13 +617,13 @@
     "eslint-config-next": "^15.5.28",
     "jest": "^30.4.2",
     "jsdom": "^29.1.1",
-    "lighthouse": "^13.1.0",
+    "lighthouse": "^13.9.1",
     "lunar-javascript": "^1.7.7",
     "postcss": "^8.4.39",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.5.2",
-    "wrangler": "^4.73.0"
+    "wrangler": "^4.177.0"
   },
   "description": "",
   "main": "AnalysisEngine.js",
@@ -646,6 +646,13 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.23"
+    },
+    "glob@^10.5.0": {
+      ".": "^14.0.6",
+      "minimatch": "^11.0.8"
+    },
+    "@node-minify/terser": {
+      "terser": "^5.51.3"
     }
   }
 }

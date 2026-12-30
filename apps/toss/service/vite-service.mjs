@@ -65,6 +65,13 @@ export function screenDeckManifest(manifest){
  return {...deck,cards:manifest.cards.map(screen),back:screen(manifest.back)};
 }
 
+// ReadingIntro builds sample URLs from a card id. A literal directory prefix
+// must resolve to the same mobile deck as the reader, not the entire web archive.
+export function resolveScreenDeckReferences(refs,manifest){
+ const {cards,back}=screenDeckManifest(manifest);
+ for(const card of [...cards,back])refs.add(card.files.std);
+}
+
 // The sample renderer only compares its own visual paths and the tea artwork.
 // Keep their original records, while leaving the shared web registry untouched.
 export function sampleIntroductionArt(registry,samples){
@@ -128,6 +135,13 @@ export default function serviceCompat(){
     if(!code.includes(image)||!code.includes(download)||!code.includes('`${brand}-character.png`'))throw new Error('Report guide image contract changed');
     const projection=fileURLToPath(new URL('./bundle-art.mjs',import.meta.url)).replaceAll('\\','/');
     code=`import {tossImageSource as tossReportImageSource} from ${JSON.stringify(projection)};\n`+code.replace(image,'src={tossReportImageSource(art.image)}').replace(download,'href={tossReportImageSource(file)}').replace('`${brand}-character.png`','`${brand}-character.webp`');
+   }
+   // Toss displays the same phone artwork as the reading picker. A dynamic
+   // responsive prefix would otherwise include all desktop and thumbnail variants.
+   if(id.replaceAll('\\','/').endsWith('/app/yeongnyangi/_components/ReadingIntro.tsx')){
+    const hero=/src=\{'\/images\/service-introductions\/yeongnyangi-'\+art\+'-960\.webp'\}\s+srcSet=\{\[640,960\]\.map\([^\n]+?\)\}\s+sizes="[^"]+"/;
+    if(!hero.test(code))throw Error('Reading cover responsive image contract changed');
+    code=code.replace(hero,'src={`/images/service-introductions/yeongnyangi-${art}-640.webp`}');
    }
    // Miniapp samples retain the original fallback and the highest responsive
    // candidate. Tea keeps its shared hero sizes to avoid a second decode.
@@ -283,6 +297,11 @@ export default function serviceCompat(){
      const prefix=ref.split('${')[0];
      if(prefix.length>8&&prefix!=='/neo-operation-room/')references.add(prefix);
     }
+   }
+   const deckFolder='/assets/yeongnyangi/tarot/v1/';
+   if(references.delete(deckFolder)){
+    const manifest=JSON.parse(await readFile(resolve(publicRoot,'.'+deckFolder+'manifest.json'),'utf8'));
+    resolveScreenDeckReferences(references,manifest);
    }
    // Original named LOVE CODE character portraits (including Korean spaces) are used by the web engine.
    if(Object.values(bundle).some(entry=>entry.type==='chunk'&&entry.code.includes('/fuctionassets/러브 코드/'))){

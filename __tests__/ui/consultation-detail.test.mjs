@@ -6,6 +6,8 @@ import {createHash} from 'node:crypto';
 import {build} from 'esbuild';
 import {JSDOM} from 'jsdom';
 import {listHomeCatalog} from '../../lib/catalog/product-catalog.mjs';
+import {storyPrompts} from '../../lib/marketing/story-prompts.mjs';
+import {directPrompts} from '../../lib/marketing/direct-detail.mjs';
 import {masterEpisodes} from '../../lib/brand/master-episodes.mjs';
 import {storyPriceKey} from '../../app/consultations/[slug]/story-edits.mjs';
 import {consultationStories,storyBenefits,consultationDetails,detailThemes} from '../../lib/brand/consultation-stories.mjs';
@@ -30,6 +32,23 @@ test('each master episode delivers its cover, labelled panels, HTML dialogue and
  const clean=value=>value.replace(/[\s\u200b]+/g,'');
  for(const [id,episode] of Object.entries(masterEpisodes)){
   const anchor=id==='heukwol'?'heukwol-story':'story',startHref=id==='heukwol'?'#heukwol-profile':'/test/'+id+'/';
+  const direct=directPrompts[id];
+  const detailPrompt=storyPrompts[id] || (direct && [direct.concern,direct.reason,'상담 시작하기']);
+  if(detailPrompt){
+   const detail=JSDOM.fragment(renderToStaticMarkup(React.createElement(MasterEpisode,{id,startHref,primary:true,detailPrompt})));
+   const one=key=>{
+    const fields=detail.querySelectorAll('[data-cd-copy="'+key+'"]');
+    assert.equal(fields.length,1,key);
+    return fields[0];
+   };
+   const head=one('detail.'+id+'.concern');
+   assert.equal(detail.querySelectorAll('h1').length,1,id);
+   assert.equal(head,detail.querySelector('header h1'),id);
+   assert.equal(head.textContent,detailPrompt[0],id);
+   assert.equal(one('episode.'+id+'.name').textContent,episode.name,id);
+   assert.equal(one('episode.'+id+'.summary').textContent,episode.summary,id);
+   assert.equal(one('detail.'+id+'.reason').textContent,detailPrompt[1],id);
+  }
   const html=renderToStaticMarkup(React.createElement(MasterEpisode,{
    id,startHref,primary:true,eager:true,...(id==='heukwol'?{anchor}:{}),
   }));

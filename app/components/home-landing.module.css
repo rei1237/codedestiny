@@ -2,7 +2,10 @@
 .landing {
   --font-display: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "AppleMyungjo", serif;
   --hl-pearl: #fffcf7;
-  --hl-sheet: #fff6f3;
+  /* 종이 위에 겹쳐 놓는 한 장과 그 가는 선. 값은 공용 --cd-hanji-paper-deep·--cd-hanji-line 과 같다.
+     이 화면은 네오 테마에서도 밝은 종이로 고정이라, 네오에서 어두워지는 공용 토큰을 직접 가리키지 않는다. */
+  --hl-sheet: #f4ecdd;
+  --hl-sheet-line: #d9ccb6;
   --hl-ink: #372437;
   --hl-muted: #634e5e;
   --hl-rose: #933555;
@@ -50,7 +53,7 @@
 .kicker::before { content: ""; flex: none; width: 32px; border-top: 1px solid var(--hl-gold-deep); }
 .lead { max-width: 36em; margin-top: 20px !important; font-size: 1.0625rem; line-height: 1.75; color: var(--hl-muted); text-wrap: pretty; }
 .note { max-width: 46em; margin-top: 32px !important; font-size: .875rem; line-height: 1.75; color: var(--hl-muted); text-wrap: pretty; }
-.note a { font-weight: 700; color: var(--hl-ink); }
+.note a { display: inline-block; padding-block: 10px; margin-block: -10px; font-weight: 700; color: var(--hl-ink); }
 .landing .more { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 24px; font-weight: 700; color: var(--hl-ink); text-decoration: underline; text-decoration-color: var(--hl-gold-deep); }
 .landing .more span { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 .landing .more:hover span { transform: translateX(4px); }
@@ -117,7 +120,7 @@
 .evidence {margin-top:25px;padding-top:18px;border-top:1px solid #bea37f99}
 .landing .record {color:#503930;font:700 clamp(16px,1.36vw,19px)/1.56 var(--hl-serif);letter-spacing:-.04em}
 .record strong {display:block;font-weight:700}
-.landing .proof {display:inline-flex;gap:5px;align-items:center;min-height:40px;font-weight:550;font-size:.84rem;color:#78462c}
+.landing .proof {display:inline-flex;gap:5px;align-items:center;min-height:44px;font-weight:550;font-size:.84rem;color:#78462c}
 .scope {font-size:.77rem;color:#67544a;line-height:1.55}
 .landing .heroTitle {text-align:left;color:#242a2c;font:700 clamp(35px,3.6vw,52px)/1.36 var(--hl-serif);letter-spacing:-.055em;max-width:8em}
 .landing .heroBody {display:flex;gap:10px;align-items:center;font:700 clamp(14px,1.3vw,16px)/1.42 var(--hl-serif);letter-spacing:.06em;color:#86463d;margin:0 0 18px}
@@ -137,18 +140,18 @@
   .start{justify-items:center;margin-top:13px}
   .landing .pick{width:100%;min-height:50px;font-size:15px}
   .evidence {margin-top:16px;padding:0;border:0}
-  .landing .proof {font-size:.8rem;min-height:36px}
-  .landing .scope {font-size:.72rem}
+  .landing .proof {font-size:.8rem}
+  .landing .scope {font-size:.75rem}
   .cinema{display:flex;flex-direction:column-reverse;text-align:center;gap:16px;max-width:550px;padding:18px 12px}
   .cinema p{font-size:14px;margin-top:8px}
   .poster{aspect-ratio:16/9}
-  .opening, .playback {top:0;min-height:40px;font-size:.78rem}
+  .opening, .playback {top:0;font-size:.78rem}
   .opening{left:0;padding:0 10px}.playback{right:0}
 }
 .meet { text-align:center; }
 .meet > summary {
-  cursor:pointer; padding:15px; background:#f5edf6;
-  font-weight:700; color:#533780; border:1px solid #dfd0e5; border-radius:16px;
+  cursor:pointer; padding:15px; background:var(--hl-sheet);
+  font-weight:700; color:var(--hl-ink); border:1px solid var(--hl-sheet-line); border-radius:16px;
 }
 .meet > summary:focus-visible { outline-offset:-3px; }
 .landing .disclaimer { max-width: 34em; text-align: center; font-size: .875rem; line-height: 1.65; color: var(--hl-muted); text-wrap: balance; }
@@ -209,7 +212,9 @@
 .reviewCols > div { min-width: 0; display: flex; flex-direction: column; }
 .colLabel { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px !important; font-family: var(--font-display); font-size: 1.25rem; color: var(--hl-ink); }
 .colLabel small { font-family: var(--font-body); font-size: .875rem; font-weight: 700; letter-spacing: .04em; color: var(--hl-muted); }
-.reviewCols :global(.cd-public-reviews) { --pr-line: var(--hl-rule); --pr-accent: var(--hl-rose); --pr-muted: var(--hl-muted); --pr-ink: var(--hl-ink); flex: 1; display: flex; flex-direction: column; width: auto; margin: 0; padding: 28px 24px 16px; border: 1px solid var(--hl-rule); border-radius: 16px; background: var(--hl-sheet); }
+.reviewCols :global(.cd-public-reviews) { --pr-line: var(--hl-sheet-line); --pr-accent: var(--hl-rose); --pr-muted: var(--hl-muted); --pr-ink: var(--hl-ink); flex: 1; display: flex; flex-direction: column; width: auto; margin: 0; padding: 28px 24px 16px; border: 1px solid var(--hl-sheet-line); border-radius: 16px; background: var(--hl-sheet); }
+/* 꿀꿀 쪽 판 안의 버튼·적립 안내도 분홍 대신 밝은 종이로 둔다. 영냥이 판은 자기 밤 색을 그대로 쓴다. */
+.reviewCols :global(.cd-public-reviews:not([data-service="yeongnyangi"])) { --pr-tint: var(--hl-pearl); }
 .reviewCols :global(.cd-public-reviews[data-service="yeongnyangi"]) { --pr-line: var(--yn-line); --pr-accent: var(--yn-gold); --pr-muted: var(--yn-muted); --pr-ink: var(--yn-ivory); border-color: var(--yn-line); background: var(--yn-night); }
 .reviewCols :global(.cd-public-reviews [data-review-content]) { flex: 1; }
 .reviewCols :global(.cd-public-reviews .cd-public-reviews__head) { margin-bottom: 16px; }
@@ -274,7 +279,7 @@
 .reportToc { padding-left: 20px !important; line-height: 1.8; }
 .reportToc li::marker { color: var(--hl-muted); }
 .reportQuote figcaption { font-size: .875rem; line-height: 1.6; color: var(--hl-muted); }
-.reportQuote blockquote { margin-top: 8px; padding-left: 16px; border-left: 2px solid var(--hl-gold); line-height: 1.8; }
+.reportQuote blockquote { margin-top: 8px; padding-left: 16px; border-left: 1px solid var(--hl-sheet-line); line-height: 1.8; }
 .reportLinks { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .landing :is(.reportLinks, .archiveLinks) a { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; font-weight: 700; color: var(--hl-ink); text-decoration: underline; text-decoration-color: var(--hl-gold-deep); }
 .archive { display: grid; gap: 12px; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--hl-gold-deep); }
@@ -387,4 +392,35 @@
   .compareTable a { scroll-margin-top: 126px; }
   .systems { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .sysIcon { width: 48px; height: 48px; }
+}
+
+/* The heading and card draw share the serif face and fine rule of the printed page. */
+.landing .heroTitle {
+  letter-spacing: -.035em;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.landing .heroBody { gap: 12px; color: var(--hl-gold-deep); }
+.landing .heroBody::after {
+  content: ""; width: 3em; height: 1px;
+  background: linear-gradient(to right, var(--hl-gold), transparent);
+}
+.landing .pick {
+  border-radius: var(--cd-r-sm, 8px);
+  font: 700 1.0625rem/1.5 var(--hl-serif);
+  letter-spacing: .025em;
+  min-height: 56px;
+  padding-inline: 24px;
+  box-shadow: inset 0 0 0 1px var(--hl-gold-deep), inset 0 0 0 4px #18403e,
+    inset 0 0 0 5px color-mix(in srgb, var(--hl-gold) 85%, transparent),
+    0 5px 12px rgb(23 46 47 / 9%);
+}
+.landing .pick:active { background: #123532; }
+.landing .record { letter-spacing: -.025em; }
+@media (max-width: 850px) {
+  .landing .heroBody { margin-block: 2px 8px; }
+  .landing .heroBody::after { display: none; }
+  .landing .heroTitle { font-size: clamp(1.31rem, 6.5vw, 1.94rem); margin-bottom: 19px; }
+  .start { margin-top: 16px; }
+  .evidence { margin-top: 19px; }
 }

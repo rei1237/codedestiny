@@ -34,7 +34,7 @@
 /* D3 A안: 상담 예시는 금색 버튼 옆(좁은 화면은 아래) 조용한 글자 링크 — 버튼 모양·채움 없음. */
 .actions .example{min-height:44px;padding:0 6px;border-radius:8px;background:none;color:var(--yn-ivory);font-size:15px;font-weight:500;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--yn-gold) 70%,transparent);text-underline-offset:5px}
 .actions .example:hover{color:var(--yn-gold-hover)}
-.character{min-width:0;text-align:center;align-self:end}.cat{display:block;width:min(100%,420px);padding:0;margin:auto;border:0;background:transparent;cursor:pointer;border-radius:20px;transform-origin:50% 90%}.cat img{display:block;width:100%;height:auto}.character p{font-size:14px;line-height:1.6;color:var(--yn-ivory);margin:8px 0 0;min-height:24px}.petted{animation:nuzzle 360ms ease-out}.mobileBreak{display:none}
+.character{position:relative;min-width:0;text-align:center;align-self:end}.cat{display:block;width:min(100%,420px);padding:0;margin:auto;border:0;background:transparent;cursor:pointer;border-radius:20px;transform-origin:50% 90%}.cat img{display:block;width:100%;height:auto}.character p{font-size:14px;line-height:1.6;color:var(--yn-ivory);margin:8px 0 0;min-height:24px}.petted{animation:nuzzle 360ms ease-out}.mobileBreak{display:none}
 .hero :is(a,button):focus-visible{outline:3px solid var(--yn-gold);outline-offset:5px}
 @keyframes nuzzle{50%{transform:rotate(-2deg) translateY(-3px)}}
 @media(max-width:899px){.hero{padding:40px 24px;gap:16px;min-height:440px}.copy h1{font-size:2rem}.copy>p{font-size:16px}.actions a{width:100%;font-size:16px}.actions .example{width:auto}.character{align-self:center}}
@@ -52,9 +52,9 @@
  .room img { object-position: center 38%; }
  .hero::before { display: none; }
  .hero::after { inset: 0 0 auto; height: var(--scene-height); background: linear-gradient(transparent 72%, var(--yn-deep)); }
- .character { order: -1; position: relative; width: 100%; height: var(--scene-height); display: grid; place-items: center; }
+ .character { order: -1; width: 100%; display: grid; place-items: center; grid-template-rows: var(--scene-height) auto; }
  .cat { width: calc(var(--scene-height) - 16px); }
- .character p { position:absolute; inset:auto 8px 0; margin:0; text-align:center; border-radius:16px; background:var(--yn-deep); }
+ .character p { position:absolute; inset:calc(var(--scene-height) - 28px) 8px auto; margin:0; text-align:center; border-radius:16px; background:var(--yn-deep); pointer-events:none; }
  .character p:not([data-greeted]) { clip-path:inset(50%); }
  .copy { text-align: center; }
  .copy h1 { margin: 0 0 10px; }
@@ -188,3 +188,43 @@ a.supportLink {
 }
 
 .hero .identity {color:#eed8ae;font-size:.85rem;line-height:1.55;letter-spacing:.045em;margin:4px 0 8px;}
+
+/* One quiet title line, in the same type used in consultation headings. */
+.hero .copy { --room-serif: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif; }
+.hero .copy h1 .brandName {
+  font: 700 clamp(2rem,4.4vw,3.75rem)/1.32 var(--room-serif);
+  letter-spacing: .035em;
+}
+.hero .copy h1 .brandPrefix {
+  display: flex; align-items: center; gap: 12px;
+  color: var(--yn-ivory);
+  font: 700 1rem/1.6 var(--room-serif);
+  letter-spacing: .08em;
+}
+.hero .brandPrefix::after, .hero .brandPrefix::before {
+  content: ""; width: 36px; height: 1px;
+  background: linear-gradient(90deg, var(--yn-gold), transparent);
+}
+.hero .brandPrefix::before { display: none; transform: rotate(180deg); }
+.hero .copy .intro { color: var(--yn-ivory); line-height: 1.7; text-wrap: pretty; }
+.hero .actions .primary {
+  background: var(--yn-gold);
+  color: var(--yn-deep);
+  border-radius: var(--cd-r-sm,8px);
+  box-shadow: inset 0 0 0 3px var(--yn-gold), inset 0 0 0 4px color-mix(in srgb,var(--yn-night) 52%,transparent);
+  border-color: var(--yn-gold);
+  font: 700 1.075rem/1.5 var(--room-serif);
+  letter-spacing: .025em;
+}
+.hero .actions .primary:hover { background: var(--yn-gold-hover); }
+.hero .actions .primary:active { background: var(--yn-gold); }
+.hero .actions .example { text-underline-offset: 6px; font-weight: 500; }
+@media (max-width:699px) {
+  .hero .copy h1 .brandPrefix { justify-content:center; font-size:.9rem; }
+  .hero .brandPrefix::before { display:block; }
+  .hero .copy { padding-top: 12px; }
+  .hero .copy h1 { margin-bottom: 4px; }
+  .hero .copy .identity { color: var(--yn-gold-hover); letter-spacing: .02em; margin: 2px 0 9px; }
+  .hero .copy .intro { margin-bottom: 12px; }
+  .hero .copy .price { margin-block: 10px 14px; }
+}

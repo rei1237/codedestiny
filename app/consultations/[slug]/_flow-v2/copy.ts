@@ -64,7 +64,7 @@ export const FLOW_V2_COPY = {
   savedProfile: '저장한 프로필에서 고르기',
   savedProfileOnly: '저장한 프로필을 선택하거나 다음 화면에서 내 정보를 확인해 주세요.',
   neoIntake: '다음 화면에서 네오에게 물어볼 고민과 내 정보를 함께 입력해 주세요.',
-  compatIntake: '기본 풀이는 다음 화면에서 두 사람의 정보를 입력해요.',
+  compatIntake: '두 사람의 정보를 입력해 무료 점수와 한 줄 요약을 본 뒤 라이트 풀이를 선택할 수 있어요.',
   teaIntake: '찻잔을 고르고 질문을 적으면 출생 정보도 함께 이어져요.',
   ctaSuffix: '다음 단계로',
   ctaPass: '이용권으로 0원',

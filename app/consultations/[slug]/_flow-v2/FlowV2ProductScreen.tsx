@@ -12,6 +12,7 @@ import ReviewProof from '@/app/components/ReviewProof';
 import CutReader from '@/app/components/webtoon/CutReader';
 import TrustRecordLine from '@/app/components/conversion/TrustRecordLine';
 import { exploreTopics } from '@/lib/marketing/explore-topics.mjs';
+import type { Edition } from '@/lib/marketing/consultation-editions.mjs';
 import type { ProductGuide } from './product-guide';
 import { benefitGuide } from './benefit-guide.mjs';
 import koCatalog from '@/public/i18n/ko/catalog.json';
@@ -259,9 +260,31 @@ function PersonFields({ title, hint, person, onChange, withPicker, order = 0 }: 
   </fieldset>;
 }
 
-export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { catalogId: string; guide: ProductGuide; picks?: SpreadPick[] }) {
+export default function FlowV2ProductScreen({ catalogId, guide, picks = [], edition, pages }: { catalogId: string; guide: ProductGuide; picks?: SpreadPick[]; edition?: Edition; pages?: {title:string; text:string}[] }) {
   const item = getCatalogItem(catalogId) as CatalogItem;
   const t = useCatalogT();
+  const copy = useLocale() === 'ko' ? edition : undefined;
+  const edit = (part:string) => ({ 'data-cd-copy': 'detail.'+catalogId+'.'+part, suppressHydrationWarning: true });
+  const [pageIndex, setPageIndex] = useState(0);
+  const [atForm, setAtForm] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const [form, setForm] = useState<HTMLDivElement|null>(null);
+  useEffect(() => {
+    if (!form || !copy) return;
+    const updateBar = () => setAtForm(form.getBoundingClientRect().top < window.innerHeight * .86);
+    const focus = () => setKeyboard(Boolean(form.querySelector('input:focus, textarea:focus, select:focus')));
+    updateBar();
+    window.addEventListener('scroll', updateBar, {passive:true});
+    window.addEventListener('resize', updateBar);
+    form.addEventListener('focusin', focus);
+    form.addEventListener('focusout', focus);
+    return () => {
+      window.removeEventListener('scroll',updateBar);
+      window.removeEventListener('resize',updateBar);
+      form.removeEventListener('focusin',focus);
+      form.removeEventListener('focusout',focus);
+    };
+  }, [form,copy]);
   const { draft, update, ready } = useCatalogDraft(catalogId);
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<{ nextPath: string; token: string | null } | null>(null);
@@ -337,13 +360,47 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
     setSheet({ nextPath: (token && buildResumeNextPath(item.id, token)) || `/consultations/${item.id}/`, token });
   };
 
-  return <main className={styles.page} lang="ko" data-flow-v2-product={item.id} data-fv-master={item.narrator === 'yeongnyangi' || item.narrator === 'neo' ? item.narrator : 'yeoni'} data-yn-night={item.narrator === 'yeongnyangi' ? '' : undefined} data-cd-no-trans>
+  const art = copy && '/images/service-introductions/'+copy.art;
+  const author = item.host==='yeoni+seohanbi' ? C.hosts[item.host] : item.id==='love-pattern' ? '서한비'
+    : item.id==='year-caution' ? '연이·네오' : narrator;
+  const portrait = item.id==='love-pattern'?'hanbi-profile':item.host==='yun'?'yun-profile':item.narrator==='neo'?'neo-profile'
+    : item.narrator==='yeongnyangi'?'neo-mascot':item.narrator==='yeoni'&&!item.host?'yeoni-profile':null;
+  const samplePage = pages?.[pageIndex];
+  const startLink = copy && <a className={styles.firstStep} href="#flowv2-prepare">
+    <span {...edit('cta')}>{copy.cta}</span><span aria-hidden="true">→</span>
+  </a>;
+  return <main data-edition={copy?.tone} className={styles.page} lang="ko" data-flow-v2-product={item.id} data-fv-master={item.narrator === 'yeongnyangi' || item.narrator === 'neo' ? item.narrator : 'yeoni'} data-yn-night={item.narrator === 'yeongnyangi' ? '' : undefined} data-cd-no-trans>
     <nav className={styles.nav} aria-label="상담 둘러보기">
       <a href="/">운세 홈</a>
       <a href="#flowv2-faq">이용 안내</a>
       <a href={item.narrator === 'yeongnyangi' ? '/yeongnyangi/library/' : '/records/'}>보관함</a>
     </nav>
-    <header className={styles.header}>
+    {copy && art ? <>
+      <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
+      <header className={styles.scene}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.sceneImage} src={art+'.webp'} srcSet={art+'-640.webp 640w, '+art+'.webp '+(item.id==='six-arts-fusion'?1200:1536)+'w'}
+          sizes="(min-width: 1120px) 660px, (min-width: 760px) 58vw, 100vw" width={1536} height={1024} alt="" fetchPriority="high" decoding="async"/>
+        <div className={styles.sceneText}>
+          <p className={styles.seal}>{author && <>{author}　·　</>}{t(item.titleKey)}</p>
+          <h1 {...edit('title')}>{copy.title}</h1>
+          <p {...edit('intro')}>{copy.intro}</p>
+          <div className={styles.quote}><span>{item.deep ? depthLabel : '단건 결제'} <strong>{won(price)}</strong></span>
+            {item.deep ? <a href="#flowv2-depth">풀이 범위 비교 ↓</a> : receipt && <span>{receipt}</span>}</div>
+          {startLink}
+        </div>
+      </header>
+      <nav className={styles.index} aria-label="이 상담 살펴보기">
+        {guide.sample && <a href="#flowv2-sample">결과 예시</a>}
+        <a href="#flowv2-outline">풀이 구성</a>
+        {guide.episode && <a href="#flowv2-comic" onClick={() => { const comic=document.getElementById("flowv2-comic"); if (comic instanceof HTMLDetailsElement) comic.open=true; }}>소개 웹툰</a>}
+        <a href="#flowv2-steps">이용 방법</a><a href="#flowv2-faq">자주 묻는 질문</a>
+      </nav>
+      <section className={styles.recognize}>
+        <h2 {...edit('concern')}>{copy.concern}</h2>
+        <p {...edit('reason')}>{copy.reason}</p>
+      </section>
+    </> : <header className={styles.header}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {guide.image && <img className={styles.cover} src={guide.image} srcSet={guide.imageSrcSet} sizes={guide.imageSrcSet ? '(max-width:560px) 55vw, 290px' : undefined}
         alt="" width={120} height={120} loading="eager" fetchPriority="high" decoding="async"/>}
@@ -354,22 +411,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       {themes.length > 0 && <ul className={styles.themes} aria-label="풀이 주제">
         {themes.map(topic => <li key={topic}>{topic}</li>)}
       </ul>}
-    </header>
-
-    {/* 만든 사람: 정본 한 줄(lib/marketing/trust-record.mjs)에 근거 글과 제작자 소개 링크를 붙인다. 이 화면에는 여기 한 번만 둔다. */}
-    <aside className={styles.maker} aria-label={C.makerTitle} data-flow-v2-maker>
-      <p className={styles.makerHead}><span>{C.makerTitle}</span><a href={C.makerAboutHref}>{C.makerAbout}</a></p>
-      <TrustRecordLine variant="short"/>
-    </aside>
-
-    {/* 상세 순서(stage 4 E): 첫 장면 → 소개 웹툰 → 결과 예시 → 받는 것·진행 → 구매 인증 후기 → 깊이·입력·결제(그대로). */}
-    {guide.episode && <section className={styles.story} aria-labelledby="flowv2-story" data-flow-v2-episode={guide.episode.id}>
-      <div className={styles.storyHead}>
-        <h2 id="flowv2-story">{C.storyTitle} <span>{guide.episode.title}</span></h2>
-        <p>{C.storyNote}</p>
-      </div>
-      <CutReader label={guide.episode.title} cuts={guide.episode.cuts} tone="night" eager={0}/>
-    </section>}
+    </header>}
 
     {guide.sample && <section className={styles.card} aria-labelledby="flowv2-sample" data-flow-v2-sample>
       <h2 id="flowv2-sample" className={styles.blockTitle}>{C.sampleTitle} <span className={styles.badge}>{C.sampleBadge}</span></h2>
@@ -378,8 +420,46 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
         <p>{guide.sample.text}</p>
         {guide.sample.action && <p>{guide.sample.action}</p>}
       </figure>
+      {copy && pages && samplePage && <div className={styles.excerpts}>
+        <div aria-live="polite">
+          <p className={styles.folio}>가상 사례　/　{String(pageIndex+1).padStart(2,'0')} — {String(pages.length).padStart(2,'0')}</p>
+          <h3>{samplePage.title}</h3><p>{samplePage.text}</p>
+        </div>
+        <div className={styles.turn}>
+          <button type="button" disabled={!pageIndex} onClick={()=>setPageIndex(pageIndex-1)}>← 이전 예시</button>
+          <button type="button" disabled={pageIndex+1===pages.length} onClick={()=>setPageIndex(pageIndex+1)}>다음 예시 →</button>
+        </div>
+      </div>}
       <p className={styles.groupLabel}>{C.sampleNote}</p>
     </section>}
+
+    {copy && <>
+      <section className={styles.outline} id="flowv2-outline">
+        <h2>{item.id==='tarot-three'?'찻집 이용 순서':'함께 살펴볼 주제'}</h2>
+        <ol>{Object.entries(copy.chapters).map(([id,[label,body]])=><li key={id}>
+          <div><h3 {...edit('chapter.'+id+'.title')}>{label}</h3>
+          <p {...edit('chapter.'+id+'.body')}>{body}</p></div>
+        </li>)}</ol>
+      </section>
+      <section className={styles.author}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {portrait && <img loading="lazy" decoding="async" src={'/images/home/atelier-v2/'+portrait+'.webp'} alt="" width="84" height="84"/>}
+        <div><h2>{author ? author+'의 풀이' : '풀이의 기준'}</h2><p {...edit('voice')}>{copy.voice}</p></div>
+      </section>
+    </>}
+    {/* 만든 사람: 정본 한 줄(lib/marketing/trust-record.mjs)에 근거 글과 제작자 소개 링크를 붙인다. 이 화면에는 여기 한 번만 둔다. */}
+    <aside className={styles.maker} aria-label={C.makerTitle} data-flow-v2-maker>
+      <p className={styles.makerHead}><span>{C.makerTitle}</span><a href={C.makerAboutHref}>{C.makerAbout}</a></p>
+      <TrustRecordLine variant="short"/>
+    </aside>
+
+    {guide.episode && <details id="flowv2-comic" className={styles.story} aria-labelledby="flowv2-story" data-flow-v2-episode={guide.episode.id}>
+      <summary className={styles.storyHead}>
+        <h2 id="flowv2-story">{C.storyTitle} <span>{guide.episode.title}</span></h2>
+        <p>{C.storyNote}</p>
+      </summary>
+      <CutReader label={guide.episode.title} cuts={guide.episode.cuts} tone="night" eager={0}/>
+    </details>}
 
     {/* 받는 것은 그림 카드로, 진행은 입력 → 풀이 → 결과 세 그림으로 보여 준다. 그림·문구 키는 benefit-guide.mjs 한 곳에 있다. */}
     {benefits.cards.length > 0 && <section className={`${styles.card} ${styles.guideCard}`} aria-labelledby="flowv2-delivery">
@@ -410,6 +490,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
     {guide.reviewProductId && <ReviewProof brand={item.narrator === 'yeongnyangi' ? 'yeongnyangi' : 'ggulggul'} productId={guide.reviewProductId}
       headingLevel={2} factsFallback={false}/>}
 
+    <div id="flowv2-prepare" ref={setForm} tabIndex={-1} className={styles.prepare}>
     {item.deep && <section className={styles.card} aria-labelledby="flowv2-depth">
       <h2 id="flowv2-depth" className={styles.blockTitle}>{C.depthLegend}</h2>
       <div role="radiogroup" aria-labelledby="flowv2-depth" className={styles.segment}>
@@ -449,21 +530,23 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [] }: { 
       {item.inputs === 'me+partner' && <PersonFields title={C.partnerTitle} person={draft.partner || {}} order={8} onChange={(partner) => update({ partner })}/>}
     </RiseContext.Provider></section>}
 
+    </div>
     <section className={styles.below} aria-labelledby="flowv2-faq">
       <h2 id="flowv2-faq" className={styles.blockTitle}>{C.faqTitle}</h2>
+      {copy && <details className={styles.faq}><summary><span {...edit('question')}>{copy.question}</span></summary><p {...edit('answer')}>{copy.answer}</p></details>}
       {C.faq.map((row) => <details key={row.q} className={styles.faq}><summary>{row.q}</summary><p>{row.a}</p></details>)}
       <p className={styles.links}><a href={C.refundHref}>{C.refund}</a><a href={C.termsHref}>{C.terms}</a></p>
     </section>
 
     <ConsultationCardSpread picks={picks} from={`/consultations/${item.id}/`}/>
 
-    <div className={styles.startBar} data-flow-v2-cta>
+    <div className={styles.startBar} data-dock={copy && (!atForm || keyboard) && !resume && !authNotice ? "inline" : undefined} data-flow-v2-cta>
       {resume === 'restored' && <div className={styles.resume} role="status" data-flow-v2-resume="restored">
         <strong>{C.resumeTitle}</strong><p>{C.resumeBody}</p></div>}
       {resume === 'expired' && <p className={styles.resume} role="status" data-flow-v2-resume="expired">{C.resumeExpired}</p>}
       {authNotice && <p className={styles.authNotice} role="alert" data-flow-v2-auth-retry>{authNotice}</p>}
       <p className={styles.ctaNote} id="flowv2-cta-note" role={blocked ? 'status' : undefined}>
-        {blocked ? <a href="#flowv2-tea-cup">{blocked}</a> : C.ctaNote}
+        {blocked ? <a href="#flowv2-tea-cup">{blocked}</a> : item.id==='compatibility' && depth==='base' ? C.compatIntake : C.ctaNote}
       </p>
       <button ref={ctaRef} type="button" className={styles.startButton} disabled={busy || Boolean(blocked)} aria-describedby="flowv2-cta-note"
         onClick={() => { void onStart(); }}>{busy ? C.ctaBusy : `${passCovers ? C.ctaPass : won(price)} · ${C.ctaSuffix}`}</button>

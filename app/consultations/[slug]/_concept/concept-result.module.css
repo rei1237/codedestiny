@@ -1,9 +1,6 @@
 /* 컨셉 상담 결과 화면. 표지(질문과 답) → 한 장씩 읽기 → 이어 묻기 순서다. 360px 기준 모바일 우선.
    색·간격은 --cd-*, 긴 글은 styles/brand-typography.css 의 --type-reading-* 를 쓴다. */
 
-/* 사이트의 어두운 바탕이 비치는 넓은 화면의 양옆과 본문 아래(쿠키 안내 자리)를 결과 화면 바탕색으로 채운다. 스크롤 길이는 늘지 않는다. */
-main:has(.head) { border-image: linear-gradient(var(--cd-bg), var(--cd-bg)) 0 fill / 0 / 0 100vmax 100vmax; }
-
 /* 표지: 상품 그림이 화면 폭을 채우고, 그 아래로 질문과 답을 가운데에 놓는다. 그림은 자르거나 덮지 않는다. */
 .head { display: flex; flex-direction: column; gap: var(--cd-space-5); margin-block-end: calc(-1 * var(--cd-space-4)); text-align: center; }
 .head picture { display: block; margin-inline: calc(-1 * var(--cd-space-4)); }

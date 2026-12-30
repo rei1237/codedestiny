@@ -1,4 +1,4 @@
-import { Miniflare } from 'miniflare';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import { readFile } from 'node:fs/promises';
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
@@ -6,14 +6,14 @@ import test from 'node:test';
 test('anonymous Pages HTML and private administrator paths stay separate', {skip:process.env.SCREEN_EDGE!=='1',timeout:60000},async()=>{
   const script=await readFile('public/_worker.js','utf8');
   const requests=[];
-  const mf=new Miniflare({modules:true,script,compatibilityDate:'2025-06-01',
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script,compatibilityDate:'2025-06-01',
     bindings:{API_WORKER_ORIGIN:'https://api.example.test'},
     serviceBindings:{ ASSETS:()=>new Response('<!doctype html><html><head></head><body><h1 data-cd-copy="home.hero.title">before</h1></body></html>',{headers:{'content-type':'text/html;charset=UTF-8'}}) },
     outboundService: req=>{
       const url=new URL(req.url);
       requests.push([url.pathname,url.searchParams.get('page'),req.headers.has('cookie'),req.headers.has('authorization')]);
       return Response.json({release:3,entries:{'home.hero.title':{text:'공개 <제목>'}}});
-    }});
+    }}));
   try{
     const root='https://code-destiny.com';
     for(const owner of [false,true]){

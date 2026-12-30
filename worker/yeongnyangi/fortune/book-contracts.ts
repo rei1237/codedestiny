@@ -39,6 +39,8 @@ export interface ChapterSpec {
   supplementVersion?: string;
   /** 2.1g: READING_DEPTH_VERSION on new Korean manifests — paragraph plan, weakness → help, named timing (fortune/reading-depth.ts). */
   depthVersion?: string;
+  /** YEONI_ANSWER_VERSION on new 연이 한 질문 orders only (ask/one-question.ts): the answer chapter opens with its conclusion and no shared help lead-in is inserted. */
+  answerVersion?: string;
   questionPolicy?: string;
   // QUESTION_LAYOUT_VERSION / FUSION_LAYOUT_VERSION and the chapter's role in that layout (foundation, question, bonus, life, synthesis).
   consultationLayout?: string;

@@ -134,7 +134,8 @@
     },
     {
       "id": "crush-reading",
-      "source": "짝사랑.png",
+      "source": "짝사랑-성인.png",
+      "origin": "2026-12-30 교체. 운영자 원본 짝사랑.png 의 구도와 얼굴을 참조해 두 사람의 옷과 뒤쪽 배경만 성인용으로 다시 그린 ImageGen 일러스트. 이 PNG 는 저장소 밖(D:/Development/codedestiny-review/question-eight-2026-12-27/crush-reading-adult-2026-12-30)에 있다.",
       "wideCrop": [
         0,
         100,
@@ -145,7 +146,7 @@
         1122,
         1402
       ],
-      "sourceSha256": "fd94bcac08050b42a3da58420eca740ea4994c33dfef43357ebeb45a19bbe217",
+      "sourceSha256": "d648dcce958a5d8e2dbe3e9fdf6aac21336bdaa53df4edc54947733cea79fbcc",
       "posterSizes": [
         [
           360,
@@ -168,9 +169,9 @@
       "source": "내사주티어.png",
       "wideCrop": [
         0,
-        180,
+        230,
         1122,
-        928
+        978
       ],
       "sourceSize": [
         1122,
@@ -197,11 +198,13 @@
     {
       "id": "noble-and-foe",
       "source": "내사주속귀인은.png",
+      "wideSource": "D:/Development/codedestiny-review/question-eight-2026-12-27/noble-and-foe-wide-2026-12-30/noble-wide.png",
+      "wideOrigin": "2026-12-30 추가. 운영자 원본 내사주속귀인은.png 의 두 인물과 자세를 참조해 배경만 넓힌 ImageGen 가로판. 공유 그림과 둘러보기 카드에만 쓰고 세로 포스터는 원본 그대로다.",
       "wideCrop": [
-        0,
-        165,
-        1122,
-        913
+        228,
+        60,
+        1308,
+        780
       ],
       "sourceSize": [
         1122,

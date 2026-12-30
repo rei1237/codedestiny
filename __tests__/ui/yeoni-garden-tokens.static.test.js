@@ -3,7 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// 연이 정원 팔레트(2026-10-02): 아이보리 #FFF9F4 · 분홍 표면 #F8E4EA · 주색 #B53660 · 본문 #402A38.
+// 연이 정원 팔레트(2026-10-02) 주색 #B53660 · 본문 #402A38 은 그대로 두고,
+// 바탕만 한지풍(2026-12-30)으로 옮겼다: 한지 #FCF9F2 · 옅은 장밋빛 한지 표면 #F5E6E1 (theme-tokens.css --cd-hanji-paper / -paper-rose 와 같은 값).
 // 색을 바꿀 때 대비가 떨어지면 여기서 숫자로 막는다(본문 4.5, 큰 글자·UI 3).
 const css = fs.readFileSync(path.resolve(__dirname, "../../styles/home-funnel.css"), "utf8");
 const block = (css.match(/(?:^|[}\s])\.cdh\{(--cdh-bg[^}]*)\}/) || [])[1] || "";
@@ -19,8 +20,8 @@ const lum = (hex) => {
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
 test("연이 토큰은 요청 팔레트 값이다", () => {
-  assert.equal(token("bg").toLowerCase(), "#fff9f4");
-  assert.equal(token("surface").toLowerCase(), "#f8e4ea");
+  assert.equal(token("bg").toLowerCase(), "#fcf9f2");
+  assert.equal(token("surface").toLowerCase(), "#f5e6e1");
   assert.equal(token("accent").toLowerCase(), "#b53660");
   assert.equal(token("ink").toLowerCase(), "#402a38");
 });

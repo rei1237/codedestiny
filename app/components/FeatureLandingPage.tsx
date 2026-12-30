@@ -1,5 +1,8 @@
 "use client";
 
+import StandaloneCover from "./StandaloneCover";
+import cover from "./standalone-cover.module.css";
+import { standaloneDetails } from "@/lib/cms/standalone-detail.mjs";
 import { usePathname } from "next/navigation";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { stripLocalePrefix } from "../_lib/localePath";
@@ -705,6 +708,53 @@ export default function FeatureLandingPage({ service, inlineFlow, coverArt }: { 
   const valueGuideTitle = resolveFeatureText(activeService?.valueGuideTitle, copy.valueGuideTitle, locale);
   const seoText = resolveFeatureOptionalText(activeService?.seoText, locale);
   const isFlower = category === "flower";
+  const entry = locale === 'ko' ? standaloneDetails[basePath] : undefined;
+  // The early and closing links both follow the existing action, pricing
+  // and inline reading branch. Only their non-policy copy is editable.
+  if (entry) {
+    const start = <>
+      <a className={cover.primary} href={inlineFlow ? `#${FEATURE_INLINE_FLOW_ID}` : runHref}>
+        <span suppressHydrationWarning data-cd-copy={entry.prefix + '.cta'}>{entry.cta}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      {isPaidFeature && <p>{copy.paidNotice}</p>}
+      {passEligibility && <p>{passEligibility.label}</p>}
+    </>;
+    const badge = isPaidFeature
+      ? (isUnlockFeature ? copy.unlockCta : copy.paidCta)(paidPrice.label || pricePendingLabel)
+      : publicFeature ? freeReadingCopy(locale).badge : undefined;
+    return <main className={cover.article}>
+      <nav className={cover.nav} aria-label="서비스 탐색"><a href="/">꿀꿀 운세</a><a href="/ggulggul/services/">서비스 둘러보기</a></nav>
+      <StandaloneCover page={basePath} entry={entry} title={title} artwork={coverArt} badge={badge}>{start}</StandaloneCover>
+      {inlineFlow ? <section id={FEATURE_INLINE_FLOW_ID} className={cover.inline}>{inlineFlow}</section> : null}
+      <div className={cover.reading}>
+        {points.length > 0 && <section>
+          <h2>{copy.corePoints}</h2>
+          <ol>{points.map(point => <li key={point}>{point}</li>)}</ol>
+        </section>}
+        <section className={cover.sample}>
+          <h2>이렇게 읽어 보세요</h2>
+          <p suppressHydrationWarning data-cd-copy={entry.prefix + '.example'}>{entry.example}</p>
+          <small>이해를 돕기 위한 가상 예시입니다.</small>
+        </section>
+        <section>
+          <h2>{valueGuideTitle}</h2>
+          <p>{description}</p>
+          {valueSections.map((section, index) => <details key={section.title + index}>
+            <summary>{section.title}</summary><p>{section.body}</p>
+          </details>)}
+          {seoText && <p>{seoText}</p>}
+        </section>
+        <div className={cover.end}>{badge && <strong>{badge}</strong>}{start}</div>
+        <nav className={cover.nav} aria-label="관련 서비스"><a href="/insights/">{copy.insights}</a><a href="/">{copy.mainBrand} · {copy.mainDescription}</a></nav>
+        <div ref={shareMountRef}>
+          {shareReady && <Suspense fallback={null}><ShareWidget title={title} description={description}
+            path={basePath} image={activeService?.ogImage} contentType="software" contentId={basePath} /></Suspense>}
+        </div>
+      </div>
+    </main>;
+  }
+
 
   return (
     <main style={{ minHeight:"100dvh", background:t.bg, color:"#f1f5f9", position:"relative", overflow:"hidden" }}>

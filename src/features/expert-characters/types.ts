@@ -35,6 +35,8 @@ export type ExpertCharacter = {
   spriteFit: ExpertSpriteFit;
   /** CSS aspect-ratio 값. 레이아웃 흔들림을 막기 위해 스프라이트 원본 비율로 고정한다. */
   spriteAspect: string;
+  /** 말풍선처럼 작은 자리에서 얼굴만 크게 보일 정사각 영역(스프라이트 원본 px). 없으면 그림 전체를 쓴다. */
+  faceCrop?: { x: number; y: number; size: number; spriteWidth: number };
   moods: Record<ExpertMood, ExpertSprite>;
   hero: ExpertSprite & { width: number; height: number };
   /** 말하기 프레임. idle 표정과 같은 캔버스에서 입만 바뀐 컷이며, 대사가 바뀔 때 잠깐 돌린다. */

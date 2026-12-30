@@ -1,4 +1,6 @@
 import registry from '@/lib/marketing/yehwa-home.generated.json';
+import details from '@/lib/marketing/feature-visual-details.generated.json';
+import { addExploreEntries } from '@/lib/marketing/explore-entries.mjs';
 import light from '@/lib/payment/light-fortunes.generated.json';
 import catalog from '@/public/i18n/ko/catalog.json';
 import { IS_APP_BUILD } from '@/lib/app-build-target';
@@ -23,7 +25,8 @@ export default function ExplorePage({ locale = 'ko', runtime = locale, copy, con
     return localizedShellHref(href, localeUrlSegment(locale)) || getLocalizedPublicHref(href, locale);
   };
   const source = exploreCards(registry, catalog, { app:IS_APP_BUILD }).map(card => (lightKeys.has(card.fk) ? { ...card, light:true } : card));
-  const cards = copy.cards ? localizeCards(source, copy.cards, localizeHref) : source;
+  const localized = copy.cards ? localizeCards(source, copy.cards, localizeHref) : source;
+  const cards = addExploreEntries(localized, details.items, { locale: runtime, app: IS_APP_BUILD });
   const { index, pass, ...words } = copy;
   const byId = new Map(cards.map(card => [card.id, card]));
   const reads = READS.map(id => (id === 'guides' ? { id, href:localizeHref('/guides/') } : { id, href:byId.get(id).href }));

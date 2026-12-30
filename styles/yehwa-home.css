@@ -212,6 +212,10 @@ html:not([lang="ko"]) .yh-situations{display:none}
 }
 /* 이 폭부터 완성된 머리글은 한 줄이다. 글꼴이 바뀌기 전 넓은 글자가 두 줄로 접히지 않게, 단추가 들어올 때까지만 막는다. */
 @media(min-width:1000px){#cdHomeFunnel .yh-menu-panel :is(.cdh-tools:has(>:empty),.cdh-nav:not(:has(>.cd-first))){flex-wrap:nowrap}}
+/* 태블릿 폭에서는 로고·계정과 메뉴를 두 줄로 가르고, 960 부터는 간격을 줄여 한 줄에 담는다. 글자가 단추 안에서 접히지 않게 한다. */
+@media(min-width:700px) and (max-width:1100px){#cdHomeFunnel .cdh-brand{flex:none;white-space:nowrap}#cdHomeFunnel .yh-account-entry{flex-wrap:nowrap;white-space:nowrap}}
+@media(min-width:700px) and (max-width:949px){#cdHomeFunnel .cdh-top:has(.yh-menu){flex-wrap:wrap}#cdHomeFunnel .yh-menu{flex:1 0 100%}#cdHomeFunnel .yh-menu-panel{justify-content:space-between}}
+@media(min-width:950px) and (max-width:1023px){#cdHomeFunnel .cdh-top:has(.yh-menu){gap:4px}#cdHomeFunnel .yh-menu-panel{gap:6px}#cdHomeFunnel .yh-menu-panel :is(.cdh-tools,.cdh-nav){gap:6px}}
 
 .yh-secondary{min-width:0;width:100%;border-block-end:1px solid var(--cd-line)}
 .yh-secondary>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 12px;font-weight:700;cursor:pointer;list-style:none}
@@ -291,6 +295,9 @@ html:not([lang="ko"]) .yh-trustbar,html:not([lang="ko"]) .yh-compare{display:non
 .yh-portrait-stage { height:clamp(136px,19vw,220px); width:100%; display:grid; place-items:center; }
 .yh-character-art { height:100%; max-width:100%; position:relative; aspect-ratio:1; }
 .yh-character-art[data-form="human"] { aspect-ratio:5/6; }
+/* 꽃정원의 한복 연이는 허리에서 끝나는 정사각 상반신이다. 비율을 지키고, 잘린 아래 끝은 정원으로 스미게 한다. */
+.yh-character-art[data-crop="bust"] { aspect-ratio:1; }
+.yh-character-art[data-crop="bust"] :is(img,.yh-human-performance) { -webkit-mask-image:linear-gradient(#000 88%,transparent 100%); mask-image:linear-gradient(#000 88%,transparent 100%); }
 .yh-character-art img { display:block; width:100%; height:100%; }
 .yh-character-art [data-face] { position:absolute; pointer-events:none; background-repeat:no-repeat; }
 .yh-motion-setting { min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
@@ -626,3 +633,56 @@ html body .yh-greeting a.yh-finder-cta:visited {
     100% { opacity: 0; background-position: 0% 0; }
   }
 }
+
+/* Both forms lead to the same garden. Keep the mobile actions in the free space beside the portrait. */
+.yh-character-art[data-form="pig"] { touch-action: pan-y pinch-zoom; }
+.yh-character-art[data-yeoni-playing] img { visibility: hidden; }
+.yh-character .yh-garden-invite {
+  min-height: 44px; padding: 7px 14px; border: 1px solid #e2bd90; border-radius: 22px;
+  background: #653046; color: #fff3db; font: 600 14px/1.4 var(--font-body);
+  letter-spacing: -.02em; cursor: pointer; touch-action: manipulation; z-index: 1;
+}
+.yh-garden-invite::after { content: '›'; margin-left: 7px; color: #f5d499; }
+.yh-garden-invite:focus-visible { outline: 3px solid #ad603a; outline-offset: 3px; }
+.yh-garden-invite[aria-busy] { cursor: progress; }
+@media (max-width: 699px) {
+  .yh-character .yh-garden-invite {
+    position: absolute; right: 0; top: 12%; width: 44%; font-size: 13px; padding-inline: 4px;
+  }
+}
+
+
+@media (max-width: 360px) {
+  #cdHomeFunnel .yh-character-art[data-form="pig"] { max-height: 46vw; }
+}
+
+/* Keep the original garden painting and separate its entrance from the reading action. */
+#cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 {
+  letter-spacing: -.025em; line-height: 1.36; text-wrap: balance;
+}
+#cdHomeFunnel .yh-greeting .yh-hero-cta {
+  --garden-wine: #65283c;
+  --garden-foil: #daba86;
+  background: var(--garden-wine);
+  color: #fff8e9;
+  font-family: var(--cdh-serif,var(--font-display,serif));
+  font-weight: 700; letter-spacing: .015em;
+  border: 1px solid var(--garden-wine); border-radius: var(--cd-r-sm,8px);
+  box-shadow: inset 0 0 0 3px var(--garden-wine), inset 0 0 0 4px var(--garden-foil);
+}
+#cdHomeFunnel .yh-greeting .yh-hero-cta:is(:hover,:active) { background: #512335; }
+#cdHomeFunnel .yh-character .yh-garden-invite {
+  color: #552237; background: #fff7e9;
+  border: 1px solid #b18a5d;
+  border-radius: var(--cd-r-sm,8px);
+  font-family: var(--cdh-serif, var(--font-display,serif)); font-weight: 700;
+  box-shadow: inset 0 0 0 3px #fff7e9, inset 0 0 0 4px #e3cba6;
+}
+#cdHomeFunnel .yh-character .yh-garden-invite::after { color: #754021; }
+#cdHomeFunnel .yh-character .yh-garden-invite:hover { background: #f6e6ce; }
+
+#cdHomeFunnel .yh-home .yh-greeting .yh-hero-cta > span {
+  font-family: "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif;
+  font-weight: 700; font-size: 1.0625rem;
+}
+#cdHomeFunnel .yh-home .yh-entry-scene .yh-space-swap { color: var(--gk-ink-title); }

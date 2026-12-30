@@ -285,3 +285,71 @@
  .card:hover img,.reads a:hover img,.w:hover img{filter:brightness(1.05)}
  .w:hover img{transform:translateY(-3px)}
 }
+
+/* A reading with a verified guide has two independent links. The cover and the
+   question share the first link, leaving the original destination one tap away. */
+.entry {
+  --inset:clamp(14px,2vw,21px);
+  display:grid;
+  position:relative;
+  min-width:0;
+  border:1px solid #dfcfb6;
+  background:#fffcf6;
+  box-shadow:0 5px 15px #4f2a1007;
+  border-radius:20px;
+  padding:var(--inset);
+  scroll-snap-align:start;
+  scroll-margin-block:calc(var(--head) + 100px) var(--foot);
+}
+.entryGuide {display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.entryGuide img {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center 36%;border-radius:12px}
+.entryName {margin-top:14px;color:#84492d;font-size:13px;font-weight:600}
+.entryGuide strong {font-size:clamp(20px,2vw,23px);letter-spacing:-.047em;line-height:1.38;font-weight:700;text-wrap:balance;margin:6px 0 11px;white-space:pre-line}
+.entryIntro {text-wrap:pretty;font-size:15px;line-height:1.66;color:#55483f;letter-spacing:-.02em;margin-bottom:15px}
+.entry .p {margin-top:auto;padding-bottom:13px}
+.entry .p b {font-size:16px}
+.guideButton,.entry .start {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:48px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:650;
+  letter-spacing:-.02em;
+  line-height:1.3;
+  touch-action:manipulation;
+}
+.guideButton {width:calc(54% - 5px);background:#173f3b;color:#fff9e9}
+.entry .start {position:absolute;right:var(--inset);bottom:var(--inset);width:calc((100% - 2 * var(--inset)) * .46 - 5px);color:#21443e;background:#fffcf6;border:1px solid #bda985}
+.entry .start:focus-visible,.entry .entryGuide:focus-visible {outline:3px solid #905622;outline-offset:4px;border-radius:12px}
+.row:has(.entry) {grid-auto-columns:min(88%,342px);grid-template-rows:auto;padding-bottom:9px}
+.row:has(.entry) .kept,.row:has(.entry) .card {grid-row:auto;grid-template-rows:none}
+.row:has(.entry) .kept {align-items:stretch}
+.grid:has(.entry),.none .three:has(.entry) {grid-template-columns:1fr;grid-template-rows:auto;gap:18px}
+.grid:has(.entry) .card,.none .three:has(.entry) .card {grid-row:auto;grid-template-rows:none;margin-bottom:0}
+:is(.grid,.row,.three):has(.entry) .card img {aspect-ratio:16/9;object-position:center 30%}
+@media(min-width:640px) {
+  .grid:has(.entry),.none .three:has(.entry) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row:has(.entry) {grid-auto-columns:min(45%,342px)}
+}
+@media(min-width:960px) {
+  .grid:has(.entry),.none .three:has(.entry) {grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .row:has(.entry) {grid-auto-columns:calc((100% - 40px)/3)}
+}
+@media(max-width:365px) {
+  .guideButton,.entry .start {font-size:13px}
+  .row:has(.entry) {grid-auto-columns:96%}
+}
+@media(hover:hover) {
+  .entryGuide:hover .guideButton {background:#24534e}
+  .entry .start:hover {background:#f4ead8}
+}
+
+.entryGuide strong { font-family: var(--serif); letter-spacing: -.03em; line-height:1.48; }
+.entryGuide .guideButton, .entry .start {
+  font-weight: 650; letter-spacing: -.015em; border-radius: var(--cd-r-sm, 8px);
+}
+.entryGuide .guideButton {
+  box-shadow: inset 0 0 0 3px #173f3b, inset 0 0 0 4px color-mix(in srgb,var(--paper) 52%,transparent);
+}

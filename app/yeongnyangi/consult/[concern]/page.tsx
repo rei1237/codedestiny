@@ -19,8 +19,6 @@ export default async function ConcernPage({params}:Props){
  const {concern}=await params;if(!isConcernId(concern))notFound();
  const copy=concernPages[concern];
  return <LocalizedGuideScreen domain="saju"><article className={styles.page}>
-  <h1>{copy.hook}</h1>
-  <p>{copy.title} · 사주보는 고양이 영냥이</p>
   <ConcernGuide id={concern} copy={copy} tiers={concernTiers()} recommended={concernRecommended(concern)} startHref={concernStartHref(concern)}/>
  </article></LocalizedGuideScreen>;
 }

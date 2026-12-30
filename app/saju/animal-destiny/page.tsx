@@ -7,8 +7,8 @@ import { ROBOTS_META } from "../../../lib/seo/index-policy.mjs";
 
 const ANIMAL_DESTINY_PAGE_TEXT_TRANSLATIONS = {
   ko: {
-    title: "십이운성 동물점 무료 | 내 십이운성 계산·운명의 동물 도감",
-    description: "생년월일로 세운 사주의 십이운성 흐름에서 나만의 운명 동물을 무료로 찾아 드립니다. 핵심 성향과 관계, 일과 재물 감각, 지금 단계의 성장 미션을 봅니다.",
+    title: "십이운성 동물점 | 내 십이운성 무료 계산·운명의 동물 도감",
+    description: "생년월일로 사주의 십이운성을 계산해 나만의 운명 동물을 무료로 찾아 드려요. 성향과 관계, 일과 재물, 성장 미션을 담은 상세 풀이는 유료예요.",
   },
   en: {
     title: "Destiny Animal Codex | Twelve Growth Animal Reading | 꿀꿀 운세",

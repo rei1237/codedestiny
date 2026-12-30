@@ -791,7 +791,7 @@ async function uploadWorker(value) {
   const budget = assertWorkerBindingBudget(fs.readFileSync(path.join(root, target.workerConfig), "utf8"), secrets);
   console.log(`[deploy-safe] Worker text bindings: ${budget.total}/128 (${budget.remaining} spare).`);
   const alias = "preview-" + value.git.head.slice(0, 12);
-  const text = capture("Worker preview version upload", npxCommand(), wrangler(["versions", "upload", "--config", target.workerConfig, "--name", value.cf.worker, "--tag", alias, "--preview-alias", alias, "--message", deployLabel(value.git, "preview"), "--var", "COMMIT_SHA:" + value.git.head]), { env: envForChecks() });
+  const text = capture("Worker preview version upload", npxCommand(), wrangler(["versions", "upload", "--config", target.workerConfig, "--name", value.cf.worker, "--tag", alias, "--preview-alias", alias, "--message", deployLabel(value.git, "preview"), "--var", "COMMIT_SHA:" + value.git.head, "--no-upload-source-maps"]), { env: envForChecks() });
   const versionId = lastUuid(text);
   const previewUrl = parseUrls(text).find((item) => /workers\.dev/i.test(item)) || process.env.CD_WORKER_PREVIEW_ORIGIN || "";
   if (!versionId) throw new Error("Worker preview upload returned no version ID.");
