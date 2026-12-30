@@ -34,6 +34,12 @@ function Portrait({ pose, line, children, size = 'portrait', className = '' }: P
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
+    // The server-rendered image can finish loading before hydration binds onLoad.
+    const sprite = image.current;
+    if (sprite?.complete && sprite.naturalWidth > 0) setLoaded(true);
+  }, []);
+
+  useEffect(() => {
     if (!loadMotion || !loaded || !gate.canAnimate || missing) return;
     let cancelled = false;
     let dispose: (() => void) | undefined;
