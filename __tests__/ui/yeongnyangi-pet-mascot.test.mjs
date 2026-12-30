@@ -123,8 +123,8 @@ test('landing keeps the original picture and announces reactions when motion is 
 // the mobile 4×4 sheets only when requested, without hitting any real network.
 function motionEnvironment(dom) {
  const w=dom.window, callbacks=new Map(), requests=[];
- let request=0, visibility, draws=0;
- const context=new Proxy({drawImage(){draws++;}}, {get:(target,key)=>target[key]??(()=>{})});
+ let request=0, visibility, draws=0, paints=0;
+ const context=new Proxy({drawImage(){draws++;},clearRect(){paints++;}}, {get:(target,key)=>target[key]??(()=>{})});
  w.HTMLCanvasElement.prototype.getContext=()=>context;
  Object.defineProperty(w.HTMLImageElement.prototype,'naturalWidth',{get(){return 800;},configurable:true});
  w.HTMLImageElement.prototype.decode=async()=>{};
@@ -141,8 +141,8 @@ function motionEnvironment(dom) {
   set src(value) {
    requests.push(value);
    const blink=value.endsWith('mascot-sheet.webp');
-   this.naturalWidth=blink?972:2304;
-   this.naturalHeight=blink?160:2304;
+   this.naturalWidth=blink?972:1408;
+   this.naturalHeight=blink?160:1408;
   }
   decode(){return Promise.resolve();}
   removeAttribute(){}
@@ -157,6 +157,7 @@ function motionEnvironment(dom) {
   }),
   pending:()=>callbacks.size,
   drawn:()=>draws,
+  painted:()=>paints,
  };
 }
 
@@ -206,7 +207,7 @@ test('each landing action loads just its mobile sheet and then returns to the id
   assert.deepEqual([...actions].map(button=>button.textContent),['인사하기','말 걸기','간식 주기','놀아 주기']);
   for(const [n,name] of ['wave','tilt','hug','hop'].entries()){
    await act(async()=>actions[n].click());
-   assert.equal(clock.requests.at(-1),'/assets/yeongnyangi/original/pet-v2/'+name+'-mobile.webp');
+   assert.equal(clock.requests.at(-1),'/assets/yeongnyangi/original/pet-v2/'+name+'-352.webp');
    assert.equal(host.querySelector('[data-pet-sprite]').dataset.petSprite,'active');
    assert.equal(host.querySelector('[data-pet-rig]').dataset.petRig,'idle');
    assert.equal(clock.pending(),1);
@@ -220,4 +221,87 @@ test('each landing action loads just its mobile sheet and then returns to the id
   assert.equal(clock.requests.length,5);
  },{variant:'landing',setup:dom=>clock=motionEnvironment(dom)});
  assert.equal(clock.pending(),0);
+});
+
+test('landing replays only requested, downsized sheets and closes all bitmaps offscreen',async()=>{
+ for(const memory of [4,8]){
+  let clock, released=0;
+  await harness(async({host})=>{
+   await clock.visible(true);
+   const actions=host.querySelectorAll('[role="group"] button');
+   const sprite=host.querySelector('[data-pet-sprite]');
+   assert.equal(clock.requests.length,1);
+   for(const [index,action] of [0,1,2,3,3,2].entries()){
+    await act(async()=>actions[action].click());
+    assert.equal(sprite.width,memory===4?288:352);
+    assert.equal(sprite.dataset.petSprite,'active');
+    await clock.step(index*2000+10);
+    await clock.step(index*2000+1700);
+    assert.equal(sprite.width,1);
+   }
+   assert.equal(clock.requests.length,5);
+   assert.equal(released,memory===4?2:0);
+   await clock.visible(false);
+   assert.equal(released,4);
+   assert.equal(clock.pending(),0);
+  },{variant:'landing',setup:dom=>{
+   clock=motionEnvironment(dom);
+   Object.defineProperty(dom.window.navigator,'deviceMemory',{value:memory});
+   dom.window.createImageBitmap=async(_,options)=>({
+    width:options.resizeWidth,height:options.resizeHeight,close(){released++;},
+   });
+  }});
+  assert.equal(released,4);
+ }
+});
+
+test('landing responds on the rig before the first sheet is ready and drops a late bitmap after pause',async()=>{
+ let clock,resolveBitmap,released=0;
+ await harness(async({host,press,calls})=>{
+  await clock.visible(true);
+  await clock.step(100);
+  const start=clock.painted();
+  await press();
+  assert.deepEqual(calls,[0]);
+  assert.equal(host.querySelector('[data-pet-rig]').dataset.petRig,'ready');
+  await clock.step(134);
+  assert.equal(clock.painted(),start+1);
+  await clock.hidden(true);
+  await act(async()=>resolveBitmap({width:1408,height:1408,close(){released++;}}));
+  assert.equal(released,1);
+  assert.equal(clock.pending(),0);
+  assert.equal(host.querySelector('[data-pet-sprite]').dataset.petSprite,'idle');
+ },{variant:'landing',setup:dom=>{
+  clock=motionEnvironment(dom);
+  dom.window.createImageBitmap=()=>new Promise(resolve=>{resolveBitmap=resolve;});
+ }});
+});
+
+test('landing paints at 15 Hz while resting and 30 Hz during touch even on a 120 Hz clock',async()=>{
+ let clock;
+ await harness(async()=>{
+  await clock.visible(true);
+  await clock.step(100);
+  const rest=clock.painted();
+  for(let n=1;n<=120;n++)await clock.step(100+n*1000/120);
+  assert.equal(clock.painted()-rest,15);
+  const active=clock.painted();
+  for(let n=1;n<=120;n++){
+   const event=new window.MouseEvent('pointermove',{clientX:n,clientY:70});
+   Object.defineProperty(event,'isPrimary',{value:true});
+   document.dispatchEvent(event);
+   await clock.step(1100+n*1000/120);
+  }
+  assert.equal(clock.painted()-active,30);
+ },{variant:'landing',setup:dom=>clock=motionEnvironment(dom)});
+});
+
+test('mobile web reactions deliver 16 transparent frames under the transfer budget',async()=>{
+ const sharp=require('sharp');
+ for(const action of ['tilt','wave','hug','hop']){
+  const file='public/assets/yeongnyangi/original/pet-v2/'+action+'-352.webp';
+  const info=await sharp(file).metadata();
+  assert.deepEqual([info.width,info.height,info.hasAlpha],[1408,1408,true]);
+  assert.ok(fs.statSync(file).size < 460*1024);
+ }
 });

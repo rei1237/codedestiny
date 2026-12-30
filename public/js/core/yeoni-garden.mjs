@@ -89,6 +89,17 @@ dialog::backdrop{background:rgba(36,15,29,.62)}
 .actions{gap:8px}#close{width:44px;height:44px;border-radius:50%}
 @media(max-width:849px){dialog{border-radius:0;min-height:100dvh}header{padding: max(10px,env(safe-area-inset-top)) 12px 10px 16px;position:sticky;top:0;z-index:4;background:#faf5eb}.actions{gap:4px}}
 @media(max-width:360px){header{padding-inline:10px 4px}b{font-size:16px;gap:5px}#pause{padding-inline:8px}}
+
+/* Garden controls share a continuous paper rail. */
+dialog { --garden-title: "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif; }
+b,h1,h2,.serif { font-family:var(--garden-title); letter-spacing:-.03em; }
+#pause { border-radius:8px; }
+nav { gap:0; padding:4px 0; border-block:1px solid #c6a67c; }
+nav button { position:relative; border-radius:4px; border:none; background:transparent; font-weight:600; }
+nav button + button::before { content:""; position:absolute; left:0; top:20%; bottom:20%; width:1px; background:#d9c4ac; }
+nav button[aria-pressed=true] { box-shadow:inset 0 0 0 3px #68293b, inset 0 0 0 4px #bc9359; }
+nav button[aria-pressed=true]::before,nav button[aria-pressed=true]+button::before { display:none; }
+nav button:focus-visible { z-index:1; }
 </style><dialog aria-labelledby="title" lang="ko">
 <header><b><svg viewBox="0 0 32 32"><path d="M16 26Q5 18 16 4Q27 18 16 26M16 26Q3 28 3 10Q10 11 12 15M16 26Q29 28 29 10Q22 11 20 15M2 23Q16 34 30 23"/><path d="M16 24v-7"/></svg>꿀꿀운세</b>
 <div class="actions"><button type="button" id="pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="stop" d="M8 5v14m8-14v14"/><path class="resume" d="M7 4l12 8-12 8z"/></svg><span>동작 멈추기</span></button><button type="button" id="close" aria-label="꽃정원 닫기" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div></header>

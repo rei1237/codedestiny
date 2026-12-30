@@ -393,3 +393,34 @@
   .systems { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .sysIcon { width: 48px; height: 48px; }
 }
+
+/* The heading and card draw share the serif face and fine rule of the printed page. */
+.landing .heroTitle {
+  letter-spacing: -.035em;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.landing .heroBody { gap: 12px; color: var(--hl-gold-deep); }
+.landing .heroBody::after {
+  content: ""; width: 3em; height: 1px;
+  background: linear-gradient(to right, var(--hl-gold), transparent);
+}
+.landing .pick {
+  border-radius: var(--cd-r-sm, 8px);
+  font: 700 1.0625rem/1.5 var(--hl-serif);
+  letter-spacing: .025em;
+  min-height: 56px;
+  padding-inline: 24px;
+  box-shadow: inset 0 0 0 1px var(--hl-gold-deep), inset 0 0 0 4px #18403e,
+    inset 0 0 0 5px color-mix(in srgb, var(--hl-gold) 85%, transparent),
+    0 5px 12px rgb(23 46 47 / 9%);
+}
+.landing .pick:active { background: #123532; }
+.landing .record { letter-spacing: -.025em; }
+@media (max-width: 850px) {
+  .landing .heroBody { margin-block: 2px 8px; }
+  .landing .heroBody::after { display: none; }
+  .landing .heroTitle { font-size: clamp(1.31rem, 6.5vw, 1.94rem); margin-bottom: 19px; }
+  .start { margin-top: 16px; }
+  .evidence { margin-top: 19px; }
+}

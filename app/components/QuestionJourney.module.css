@@ -215,3 +215,13 @@
 
 .entry .specialJump { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 2px; margin:-2px 0 5px; font-size:.875rem; }
 .entry .systemCard:is(:hover,:has(input:focus-visible)) img { box-shadow:inset 0 0 0 1px var(--qj-accent); filter:brightness(1.04); }
+
+.entry .intro h2, .entry :is(.writeFooter button,a.primary) {
+  font-family: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif;
+  font-weight: 700;
+}
+.entry :is(.writeFooter button,a.primary) { border-radius: var(--cd-r-sm,8px); }
+.entry :is(.writeFooter button:enabled,a.primary):not(:hover,:active) {
+  background: var(--qj-accent);
+  box-shadow: inset 0 0 0 3px var(--qj-accent), inset 0 0 0 4px color-mix(in srgb,var(--yn-night) 52%,transparent);
+}
