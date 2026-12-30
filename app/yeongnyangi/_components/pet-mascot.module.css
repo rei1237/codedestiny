@@ -61,3 +61,69 @@
  .button:focus-visible,.invitation { border-color:ButtonText; outline-color:Highlight; }
  .invitation { background:ButtonFace; color:ButtonText; }
 }
+
+.button[data-pet-placement="landing"] {
+ touch-action:pan-y pinch-zoom;
+ user-select:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.button[data-pet-placement="landing"] img { pointer-events:none; }
+.button[data-pet-placement="landing"][data-reaction] .invitation { visibility:hidden; }
+.landingSprite[data-pet-rig] {
+ /* 48 extra pixels per side around the 800px drawing to accommodate the raised ear. */
+ inset:-6%;
+ width:112%;
+ height:112%;
+}
+.landingSprite[data-pet-rig="ready"] { visibility:visible; }
+.petActions {
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+ width:min(100%,392px);
+ margin:6px auto 0;
+}
+:global(.ynOriginal) .petActions button, :global(.ynOriginal) button.pause {
+ border:1px solid #efcf9066;
+ border-radius:13px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ color:var(--yn-ivory);
+ font:500 13px/1.25 var(--font-body,system-ui);
+ letter-spacing:-.035em;
+ min-height:44px;
+ background:linear-gradient(150deg,#393046e8,#17172df5 78%);
+ padding:6px 2px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+:global(.ynOriginal) .petActions button { flex-direction:column; min-height:56px; }
+.petActions svg, :global(.ynOriginal) button.pause svg { color:var(--yn-gold); }
+:global(.ynOriginal) .petActions [data-playing],:global(.ynOriginal) .petActions button:active,:global(.ynOriginal) button.pause:active {
+ background:linear-gradient(145deg,#ffe0a5,#deb87e);
+ color:#241931;
+ border-color:#ffeec3;
+}
+:global(.ynOriginal) .petActions [data-playing] svg,:global(.ynOriginal) .petActions button:active svg,:global(.ynOriginal) button.pause:active svg { color:inherit; }
+:global(.ynOriginal) button.pause {
+ position:absolute;
+ inset:5px 0 auto auto;
+ width:44px;
+ border-radius:50%;
+}
+@media(hover:hover) {
+ :global(.ynOriginal) .petActions button:hover,:global(.ynOriginal) button.pause:hover { border-color:var(--yn-gold); }
+}
+@media(forced-colors:active) {
+ :global(.ynOriginal) .petActions button,:global(.ynOriginal) button.pause { color:ButtonText; border-color:ButtonText; }
+}
+@media(max-width:699px) {
+ .petActions {margin-top:0}
+ :global(.ynOriginal) .petActions button {font-size:13px;}
+}
+@media(max-width:699px) and (max-height:735px) {
+ :global(.ynOriginal) .petActions button {flex-direction:row;min-height:44px;}
+ .petActions svg {display:none}
+}

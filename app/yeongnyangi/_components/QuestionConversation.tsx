@@ -1,4 +1,5 @@
 "use client";
+import ConsultationMotion from './ConsultationMotion';
 import {useRef,useState} from 'react';
 import {fortuneApi,type FortuneRecord} from '../_lib/api';
 import {conversationCopy} from '../_lib/question-conversation-copy';
@@ -60,7 +61,7 @@ export default function QuestionConversation({row,onRow,request,advisor='영냥�
    <div className={styles.actions}><button type="button" disabled={busy||(!c.pending&&!c.draft&&question.trim().length<2)} onClick={()=>void send()}>{busy?copy.busy:c.pending?copy.retry:copy.send}</button></div>
  </>;
  return <section id="question-conversation" lang={row.locale||'ko'} className={styles.conversation} aria-labelledby="question-conversation-title">
-  <header className={styles.heading}>{advisor==='영냥이'&&<img src="/assets/yeongnyangi/profiles/welcome.webp" width={72} height={72} alt=""/>}<div><h2 id="question-conversation-title">{c.closed?copy.history:quick?copy.quickTitle:copy.title}</h2>
+  <header className={styles.heading}>{advisor==='영냥이'&&<ConsultationMotion size="badge" pose={c.closed?'comfort':waiting?'listen':c.exchanges.length?'discover':'greet'} line={c.closed?copy.complete:waiting?copy.waiting:quick?copy.quickTitle:copy.title}><img src="/assets/yeongnyangi/profiles/welcome.webp" width={72} height={72} alt=""/></ConsultationMotion>}<div><h2 id="question-conversation-title">{c.closed?copy.history:quick?copy.quickTitle:copy.title}</h2>
   <p>{c.closed?copy.complete:copy.count(c.remaining,c.limit)}</p></div></header>
   {c.limit>0&&!quick&&<ol className={styles.steps} aria-label={copy.usage}>{Array.from({length:c.limit},(_,i)=><li key={i} data-done={i<c.used} aria-current={!c.closed&&i===c.used?'step':undefined}>{copy.step(i+1,i<c.used,!c.closed&&i===c.used)}</li>)}</ol>}
   {c.archivedThreads?.map(thread=><details key={thread.id}><summary>{copy.archived(thread.index+1,thread.exchanges.length)}</summary>{thread.exchanges.map(e=><article key={e.id} className={styles.exchange}><div className={styles.question}><span>{copy.question}</span><h3>{e.question}</h3></div><div className={styles.answer}>{e.text.split(/\n\s*\n/).filter(Boolean).map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div></article>)}</details>)}
