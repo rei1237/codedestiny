@@ -13,7 +13,7 @@ try{
     await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     page=await context.newPage();page.setDefaultTimeout(18000);
     const open=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('searchbox').fill(label);await page.getByRole('button',{name:new RegExp(label)}).first().click();};
-    const login=async()=>{await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:/로그인/}).first().click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();};
+    const login=async()=>{await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:/로그인/}).first().click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();};
     await login();await open();
     const form=page.locator('form[data-moonlit-form]').first();
     if(service==='love-secret'){
@@ -50,13 +50,13 @@ try{
     }
     await page.waitForURL(url=>[...url.searchParams.values()].includes(row.result.id),{timeout:18000});
     const resultUrl=page.url();await page.goto(origin);
-    await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+    await page.getByRole('link',{name:'내 정보',exact:true}).click();
     await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();
     await page.locator('button.record').first().click();await page.waitForURL(resultUrl);
     await page.reload();await page.waitForURL(resultUrl);
     const visible=page.getByText(/테스트 전용 예시/).first();
     await visible.waitFor();assert.deepEqual((await state()).intents,first.intents);
-    await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+    await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
     await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await login();await page.goto(resultUrl);
     await page.getByRole('heading',{name:'구매 기록 확인'}).waitFor();assert.equal(await visible.count(),0);
     console.log('PASS',service,'home, original form, mock purchase, stored result, relaunched history, account B denied');

@@ -22,14 +22,14 @@ try{
  await open();await page.getByRole('button',{name:'명반 펼치기'}).click();assert.equal(await page.getByLabel('궁금한 질문').inputValue(),question);
  await page.evaluate(()=>localStorage.setItem('toss-offline-generation-delay-ms','700'));
  await page.getByRole('button',{name:/심층 리포트 열기/}).click();await page.waitForURL(/ziwei\/chart\?resultId=/);const result=page.url();
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();await page.locator('button.record').first().click();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();await page.locator('button.record').first().click();
  await page.waitForURL(result);await page.getByText('15 / 15개 장 저장').waitFor();
  assert.equal(await page.locator('[data-ziwei-pdf-section]').count(),15);
  await page.locator('[data-ziwei-pdf-section] summary').last().click();const last=await page.locator('[data-ziwei-pdf-section] details p').last().innerText();
  await page.reload();await page.getByText('15 / 15개 장 저장').waitFor();await page.locator('[data-ziwei-pdf-section] summary').last().click();
  assert.equal(await page.locator('[data-ziwei-pdf-section] details p').last().innerText(),last);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await open();await chart();await page.getByRole('button',{name:/토스 로그인하고 심층/}).click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
  await page.getByRole('button',{name:/심층 리포트 열기/}).waitFor();await page.goto(result);await page.getByRole('heading',{name:'구매 기록 확인'}).waitFor();assert.equal(await page.locator('[data-ziwei-pdf-section]').count(),0);
  console.log('PASS 360px Ziwei: guest 12 palaces → eight focus options and draft → mock login and one IAP → interrupted job → 15 saved chapters → second account denied.');

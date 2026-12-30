@@ -27,6 +27,7 @@ const bundle=await build({
     b.onResolve({filter:/toss-letter-recovery-link\.mjs$/},()=>({path:path.join(repo,'lib/fortune/toss-letter-recovery-link.mjs')}));
     b.onResolve({filter:/^\.\/initial-selection\.mjs$/},()=>({path:path.join(repo,'apps/toss/src/initial-selection.mjs')}));
     b.onResolve({filter:/native-back\.mjs$/},()=>({path:path.join(repo,'apps/toss/service/native-back.mjs')}));
+    b.onResolve({filter:/^\.\/ui\/scroll-memory$/},()=>({path:path.resolve(import.meta.dirname,'../src/ui/scroll-memory.ts')}));
     b.onResolve({filter:/LoginPanel$/},()=>({path:path.resolve(import.meta.dirname,'../src/LoginPanel.tsx')}));
  b.onResolve({filter:/.*/},a=>a.kind==='entry-point'?null:/^react(?:\/jsx-runtime)?$/.test(a.path)?{path:a.path,external:true}:{path:a.path,namespace:'mock'});
     b.onLoad({filter:/.*/,namespace:'mock'},({path:p})=>({contents:

@@ -45,7 +45,7 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
  };
  const signIn=async()=>{
   await page.goto(origin);
-  await button('설정·고객지원').click();
+  await page.getByRole('link',{name:'내 정보',exact:true}).click();
   const login=button('토스 로그인'),logout=button('로그아웃');
   await login.or(logout).waitFor();
   if(await login.isVisible()){await login.click();await button('토스로 로그인하기').click();}
@@ -102,7 +102,7 @@ export async function verifyMoonlitLotus(origin,context,{privateAccounts=true}={
    await signIn();await enter();await feature('records');await empty();
    await pray('A 연화당 기도');await switchAccount('B',true);await empty();await pray('B 연화당 기도');
    await switchAccount('A');await page.getByText('A 연화당 기도',{exact:true}).waitFor();assert.equal(await page.getByText('B 연화당 기도',{exact:true}).count(),0);
-   await page.goto(origin);await button('설정·고객지원').click();await button('연결 해제와 탈퇴').click();await button('토스 연결 해제').click();
+   await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await button('연결 해제와 탈퇴').click();await button('토스 연결 해제').click();
    await page.getByText('토스 연결을 해제했어요.',{exact:true}).waitFor();await signIn();await enter();await feature('records');await empty();
    await switchAccount('B');await page.getByText('B 연화당 기도',{exact:true}).waitFor();
   }

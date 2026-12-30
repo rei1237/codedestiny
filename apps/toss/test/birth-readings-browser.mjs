@@ -18,7 +18,7 @@ try{
  await p.getByLabel('상담할 프로필').selectOption('mock-profile');await p.getByRole('button',{name:'토스로 시빌라 심층 리포트 열기'}).click();
  await p.waitForURL('**/*intentId=*');const sibylUrl=p.url();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).intents.some(([,v])=>v.service==='sibyl'&&Object.values(v.waves||{}).includes(1)));
- await p.close();p=await ctx.newPage();await home(p);await p.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+ await p.close();p=await ctx.newPage();await home(p);await p.getByRole('link',{name:'보관함',exact:true}).click();
  await p.locator('article').filter({hasText:'시빌라'}).getByRole('link').last().click();
  await p.getByRole('heading',{name:'모의 상담 10장',exact:true}).waitFor();
  const current=Number(await p.getByLabel('리포트 연도').inputValue());
@@ -28,7 +28,7 @@ try{
  await p.reload();await p.getByRole('heading',{name:'모의 상담 10장'}).waitFor();
  const store=await p.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
  assert.equal(store.orders.length,2);assert.deepEqual(Object.values(store.intents.find(([,v])=>v.service==='sibyl')[1].waves),[2,2]);
- await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
+ await p.goto(origin);await p.getByRole('link',{name:'내 정보',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
  await p.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await p.goto(origin+'/login/?next=/records/');await p.getByRole('button',{name:'토스로 로그인하기'}).click();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')||'{}').loggedIn===true);

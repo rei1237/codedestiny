@@ -35,14 +35,14 @@ try{
     await page.close();
     const reopen=await context.newPage();
     await home(reopen);
-    await reopen.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+    await reopen.getByRole('link',{name:'보관함',exact:true}).click();
     await reopen.locator('article').filter({hasText:question}).getByRole('link',{name:'다시 보기'}).click();
     await reopen.getByText(text,{exact:true}).first().waitFor();
     assert.ok(await reopen.locator('[data-persona="'+persona+'"]').count());
     if(persona==='yeoni'){
       const ownedUrl=reopen.url();
       await reopen.goto(origin);
-      await reopen.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+      await reopen.getByRole('link',{name:'내 정보',exact:true}).click();
       await reopen.getByRole('button',{name:'로그아웃',exact:true}).click();
       await reopen.getByText('로그아웃했어요.').waitFor();
       await reopen.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));

@@ -23,14 +23,14 @@ try{
   await p.getByText('1 / 2부분 저장').waitFor();
   const href=p.url();await p.close();
   const again=await context.newPage();await home(again);
-  await again.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+  await again.getByRole('link',{name:'보관함',exact:true}).click();
   await again.locator('article').filter({hasText:dream}).getByRole('link').last().click();
   await again.getByText(saved,{exact:true}).waitFor();
   assert.equal(again.url(),href);
   await again.reload();
   await again.getByText(saved,{exact:true}).waitFor();
   assert.deepEqual(await again.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.length,s.intents[0][1].generationCount];}),[1,1,1]);
-  await again.goto(origin);await again.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+  await again.goto(origin);await again.getByRole('link',{name:'내 정보',exact:true}).click();
   await again.getByRole('button',{name:'로그아웃',exact:true}).click();
   await again.getByText('로그아웃했어요.').waitFor();
   await again.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));

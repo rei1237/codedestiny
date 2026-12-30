@@ -53,7 +53,7 @@ export async function verifyPromptHub(origin,context){
   assert.equal(await orderCount(),0);
   await page.getByLabel('모의 계정').selectOption('A');
   assert.equal(await (await openLibrary()).getByRole('button',{name:/프롬프트 불러오기/}).count(),outputs.size);
-  await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원'}).click();
+  await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();
   await page.getByRole('button',{name:'연결 해제와 탈퇴'}).click();await page.getByRole('button',{name:'토스 연결 해제',exact:true}).click();
   await page.getByText('토스 연결을 해제했어요.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>Object.keys(localStorage).filter(key=>key.startsWith('cd:promptHub:library:v1:')).length),0);

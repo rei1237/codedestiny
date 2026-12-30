@@ -21,7 +21,7 @@ try{
   await page.waitForFunction(mode=>JSON.parse(localStorage.getItem('toss-offline-fixture')).intents.some(([,r])=>r.input.mode===mode&&r.progress===1),mode);
   const href=page.url();links.push(href);await page.close();page=await ctx.newPage();
   const label='마스터 인연의 서 · '+(mode==='compat'?'궁합':'개인');
-  await home(page);await page.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+  await home(page);await page.getByRole('link',{name:'보관함',exact:true}).click();
   await page.locator('article').filter({hasText:label}).getByRole('link').last().click();
   const body='[테스트 전용] '+(mode==='compat'?'궁합판':'개인판')+'에 저장된 인연의 서 원문입니다.';
   await page.getByText(body,{exact:true}).first().waitFor();assert.equal(page.url(),href);
@@ -30,7 +30,7 @@ try{
  }
  const tally=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.map(([,r])=>[r.featureKey,r.generationCount])];});
  assert.deepEqual(tally,[2,[['master-love-codex',1],['master-love-codex-compat',1]]]);
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.getByText('로그아웃했어요.').waitFor();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();await page.getByText('로그아웃했어요.').waitFor();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await enter(page);await login(page);
  await page.waitForURL('**/master-love-codex/');await page.getByRole('button',{name:'여성',exact:true}).first().waitFor();
  assert.equal(await page.locator('#codex-birth-date').inputValue(),'');

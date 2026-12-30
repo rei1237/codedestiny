@@ -77,7 +77,7 @@ test('prices come only from the free policy and approved Toss products',()=>{
 test('price labels: promo ends on the deadline, a sale shows the Toss amount only when it was read',()=>{
   assert.deepEqual(priceLabel({promo:'openJuyukModal'},{now:deadline-1}),{kind:'free',label:'무료'});
   assert.deepEqual(priceLabel({promo:'openJuyukModal'},{now:deadline}),{kind:'ended',label:'무료 기간 종료'});
-  assert.deepEqual(priceLabel({sale:'yeoni:chat_saju'},{products:[{id:'yeoni:chat_saju',displayAmount:'4,950원'}]}),{kind:'won',label:'4,950원'});
+  assert.deepEqual(priceLabel({sale:'yeoni:chat_saju'},{products:[{id:'yeoni:chat_saju',displayAmount:'5,000원'}]}),{kind:'won',label:'5,000원'});
   assert.deepEqual(priceLabel({sale:'yeoni:chat_saju'}),{kind:'check',label:'가격 확인하기'});
   assert.deepEqual(priceLabel('paid'),{kind:'check',label:'가격 확인하기'});
   assert.deepEqual(priceLabel('start'),{kind:'start',label:'무료로 시작'});

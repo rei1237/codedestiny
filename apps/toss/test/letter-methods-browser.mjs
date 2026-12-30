@@ -22,7 +22,7 @@ try{
    const text='[테스트 전용] '+name+'의 상담 편지 원문입니다.';await room.getByText(text,{exact:true}).first().waitFor();
    const id=new URL(p.url()).searchParams.get('consultation');
    await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:'전체 펼치기',exact:true}).click();
-   await p.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();await p.locator('article').filter({hasText:q}).getByRole('link',{name:'다시 보기'}).click();
+   await p.getByRole('link',{name:'보관함',exact:true}).click();await p.locator('article').filter({hasText:q}).getByRole('link',{name:'다시 보기'}).click();
    await room.getByText(text,{exact:true}).first().waitFor();assert.equal(new URL(p.url()).searchParams.get('consultation'),id);
    const row=await p.evaluate(id=>JSON.parse(localStorage.getItem('toss-offline-fixture')).letters.find(([key])=>key===id)[1],id);
    assert.equal(row.persona,persona);assert.equal(row.productId,'chat_'+domain);console.log('PASS '+name+' '+method+' 기본 편지 재열람');

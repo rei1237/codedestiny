@@ -30,13 +30,13 @@ try{
   await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).intents?.[0]?.[1]?.progress===1);
   const href=p.url();await p.close();
   const again=await context.newPage();await home(again);
-  await again.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+  await again.getByRole('link',{name:'보관함',exact:true}).click();
   await again.locator('article').filter({hasText:'김 작명첩'}).getByRole('link').last().click();
   const body='[테스트 전용] 저장된 작명 상담 원문입니다.';
   await again.getByText(body,{exact:true}).first().waitFor();
   assert.equal(again.url(),href);await again.reload();await again.getByText(body,{exact:true}).first().waitFor();
   assert.deepEqual(await again.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.length,s.intents[0][1].generationCount];}),[1,1,1]);
-  await again.goto(origin);await again.getByRole('button',{name:'설정·고객지원',exact:true}).click();await again.getByRole('button',{name:'로그아웃',exact:true}).click();await again.getByText('로그아웃했어요.').waitFor();
+  await again.goto(origin);await again.getByRole('link',{name:'내 정보',exact:true}).click();await again.getByRole('button',{name:'로그아웃',exact:true}).click();await again.getByText('로그아웃했어요.').waitFor();
   await again.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
   await enter(again);await login(again);await again.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')||'{}').loggedIn===true);
   await again.goto(href);await again.getByRole('heading',{name:'구매 기록 확인'}).waitFor();await again.waitForLoadState('networkidle');assert.equal(await again.getByText(body,{exact:true}).count(),0);
