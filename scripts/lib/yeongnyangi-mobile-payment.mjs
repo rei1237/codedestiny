@@ -616,7 +616,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
      await f.page.goto(base+'/yeongnyangi/fortune/');
      await f.page.getByRole('button',{name:'필수만 사용',exact:true}).click();
      const question='업무 부탁을 거절할 때 어떻게 말하면 좋을까?';
-     await f.page.getByRole('heading',{level:1,name:'오늘은 어떤 이야기가 궁금하세요?',exact:true}).waitFor();
+     await f.page.getByRole('heading',{level:1,name:'딱 한 가지만 물어본다면 뭘 묻고 싶어?',exact:true}).waitFor();
      await f.page.getByLabel('상담 질문',{exact:true}).fill(question);
      await f.page.getByRole('button',{name:'상담 방식과 가격 확인하기',exact:true}).click();
      await f.page.getByRole('heading',{level:2,name:'이렇게 상담할게요',exact:true}).waitFor();
@@ -769,7 +769,7 @@ export async function verifyMobilePayments({base,products,systemNames}){
        assert.equal(f.state.creates,1);
        await f.page.locator('a').filter({hasText:/← 영냥이 방|영냥이로 돌아가기/}).click();
        await f.page.waitForURL(url=>url.pathname==='/yeongnyangi/fortune/');
-       await f.page.getByRole('heading',{name:'무엇부터 읽어볼까?',exact:true}).waitFor();
+       await f.page.getByRole('heading',{name:'상담 선택',exact:true}).waitFor();
        assert.equal(f.state.creates,1);assert.equal(f.state.sdk.length,0);
        assert.equal(f.state.activates,0,'Leaving before paying must not open the unpaid result screen');
        assert.deepEqual(f.state.visited.filter(path=>path.startsWith('/yeongnyangi/result')),[],'Unpaid result must not be visited');return;
