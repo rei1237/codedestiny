@@ -121,7 +121,7 @@ function distinctSurfaces(body:ChapterBody,previous:readonly Partial<ChapterBody
 const CHART_JOSA:Record<string,string>={은:'는',이:'가',을:'를',과:'와',으로:'로'};
 const plainTerms=(text:string)=>text
  .replace(/(?<![가-힣])원국(으로|은|이|을|과)?(?=[^가-힣]|에|의|도|만|안|속|$)/gu,(_,josa='')=>'타고난 사주'+(CHART_JOSA[josa]||''))
- .replace(/(?<![가-힣])([갑을병정무기경신임계][자축인묘진사오미신유술해](?:\([^)]{2}\))?)년?\s*세운/gu,'$1년 운');
+ .replace(/(?<![가-힣])([갑을병정무기경신임계][자축인묘진사오미신유술해](?:\([^)]{2}\))?)(?:년의?)?\s*세운/gu,'$1년 운');
 function plainChapter(body:ChapterBody):ChapterBody{
  const lines=(value:string[])=>value.map(text=>typeof text==='string'?plainTerms(text):text);
  return {...body,...(typeof body.summary==='string'?{summary:plainTerms(body.summary)}:{}),

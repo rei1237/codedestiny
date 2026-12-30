@@ -30,7 +30,7 @@ const SALE_LINES=/("(?:fortune-chat|yeongnyangi)-one-question-\w+": \{ )saleEnab
 const bundle=await build({stdin:{contents:[
  "export {prepareFortune,drawTarotSpread} from './worker/yeongnyangi/service';",
  "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
- "export {ONE_QUESTION_PLAN_IDS,YEONI_ANSWER_VERSION,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
+ "export {ONE_QUESTION_PLAN_IDS,YEONI_ANSWER_VERSION,yeoniVerdictSide,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
  "export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';",
  "export {readingCharts} from './worker/yeongnyangi/fortune/reading-presentation';",
  "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
@@ -143,8 +143,13 @@ test('답 장의 요청은 결론부터 쓰고 근거를 이름으로 부르라�
 test('사주 답 장은 계산된 근거의 이름을 짚어 주고 예고 문장을 시키지 않는다',async()=>{
  const row=await prepare('saju'),sent=await capture(requestOf(row)),rules=JSON.parse(sent.domainRules);
  assert.deepEqual(rules.yeoniAnswer.namedBasis,['일간 계수','축미충(년주와 일주)','정계충(년주와 일주)','지금 지나는 을사 대운']);
- // 묶음 이름으로 뭉뚱그리지 말라는 예는 실제로 함께 보내는 이름이어야 한다.
- for(const key of ['natalInteractions','majorLuck'])assert.ok(rules.yeoniAnswer.namedBasisRule.includes(rules.professionalEvidenceNames[key]),key);
+ // 모델이 묶음 이름을 본문에 옮겼으므로(2026-12-31 실호출) 연이의 모든 장에는 계산된 이름을 보낸다. 옛 주문은 그대로다.
+ assert.equal(rules.professionalEvidenceNames.natalInteractions,'축미충, 정계충');assert.equal(rules.professionalEvidenceNames.majorLuck,'을사 대운');
+ for(const chapter of row.snapshot.manifest){
+  const {sajuYearlyLuck,...sent}=JSON.parse((await capture({...requestOf(row),chapter})).domainRules).professionalEvidenceNames,names=JSON.stringify(sent),{answerVersion,...stored}=chapter;
+  assert.doesNotMatch(names,/합·충·형 관계|대운의 흐름|세운의 흐름|십성의 구성/);
+  assert.equal(JSON.parse((await capture({...requestOf(row),chapter:stored})).domainRules).professionalEvidenceNames.natalInteractions,'원국의 합·충·형 관계');
+ }
  assert.deepEqual(Object.keys(rules.readingDepth),['rule','sections']);
  for(const domain of DOMAINS.filter(x=>x!=='saju'))assert.equal('namedBasis' in JSON.parse((await capture(requestOf(await prepare(domain)))).domainRules).yeoniAnswer,false,domain);
  // 성향을 맡은 첫 장만 공통 문단 순서를 그대로 받는다.
@@ -162,7 +167,8 @@ test('결과 맨 위에 놓이는 첫 장의 짧은 답도 결론과 근거 이�
   assert.ok(short.reason.includes(BASIS[domain]),domain);
   assert.deepEqual(short.namedBasis,domain==='saju'?['일간 계수','축미충(년주와 일주)','정계충(년주와 일주)','지금 지나는 을사 대운']:undefined,domain);
   // 옛 주문의 첫 장은 연이의 규칙만 없고 나머지는 같다. 질문이 배정되지 않은 장과 답 장에는 붙지 않는다.
-  const {lifeChapterCarry,...before}=await rulesOf(stored);assert.deepEqual(before,rest,domain);
+  const {lifeChapterCarry,professionalEvidenceNames:oldNames,...before}=await rulesOf(stored),{professionalEvidenceNames:names,...same}=rest;assert.deepEqual(before,same,domain);
+  if(domain!=='saju')assert.deepEqual(names,oldNames,domain);
   for(const chapter of [second,answerOf(row)])assert.equal('yeoniShortAnswer' in await rulesOf(chapter),false,domain);
  }
  const cat=await prepare('saju',{persona:''});
@@ -287,6 +293,22 @@ test('연이의 장은 저마다 다른 이야기를 맡고 앞 장의 문장 �
  assert.doesNotMatch(sent,/yeoniRole|chartFacts/);assert.match(sent,/앞 장 요약 문장입니다/);
 });
 
+test('결론의 방향에 따라 신호의 뜻이 정해지고 뒤 장이 결론을 그대로 받는다',async()=>{
+ for(const [text,side] of [
+  ['네, 가벼운 내용으로 먼저 연락해 보셔도 괜찮습니다.','go'],['네, 먼저 안부를 보내 보세요. 답은 기다려 보세요.','go'],['기다리는 것보다 먼저 연락해 보세요.','go'],['네, 연락하셔도 좋지만 답을 재촉하지 마세요.','go'],
+  ['지금은 조금 더 기다려 보세요.','stop'],['지금은 먼저 연락하지 않는 편이 좋아요.','stop'],['네, 지금은 기다리는 편이 좋아요.','stop'],['아직은 연락하지 마세요.','stop'],
+  ['네, 먼저 연락하고 답은 천천히 기다려 보세요.',''],['서로 말할 때를 놓친 것이 가장 큰 원인이에요.',''],['','']])assert.equal(m.yeoniVerdictSide(text),side,text);
+ const row=await prepare('saju',{plan:'deep'}),told=answer=>[{summary:'요약',example:'',topics:[],highlights:[],blocks:[],questionAnswers:[{questionId:'Q1',answer,reason:'',timing:'',action:''}]}];
+ const go='네, 먼저 안부를 보내 보세요.',stop='지금은 조금 더 기다려 보세요.';
+ for(const chapter of row.snapshot.manifest.slice(1)){
+  const rulesOf=async previous=>{const rules=JSON.parse((await capture({...requestOf(row,previous),chapter})).domainRules);return rules.yeoniRole||rules.yeoniAnswer;};
+  const yes=await rulesOf(told(go)),no=await rulesOf(told(stop));
+  assert.equal(yes.verdict,go);assert.match(yes.verdictRule,/잠시 멈출 신호/);assert.doesNotMatch(yes.verdictRule,/이제 움직여도 되는 신호/);
+  assert.equal(no.verdict,stop);assert.match(no.verdictRule,/이제 움직여도 되는 신호/);assert.doesNotMatch(no.verdictRule,/잠시 멈출 신호/);
+  assert.equal('verdict' in await rulesOf([]),false);
+ }
+});
+
 test('사주의 모든 장에 계산된 개수와 관계가 실리고 다른 운세에는 실리지 않는다',async()=>{
  const row=await prepare('saju'),input={...requestOf(row),analysis:{...row.snapshot.analysis,consultation:{...row.snapshot.analysis.consultation,asOf:'2026-12-30'}}};
  for(const chapter of row.snapshot.manifest){
@@ -306,11 +328,11 @@ test('연이의 요약과 핵심 정리는 다른 자리의 문장을 옮기지 
  const previous=[{summary:'곧장 마음을 전하기보다 호흡을 먼저 가다듬는 것이 안전합니다.',highlights:['마음의 기준을 먼저 세우는 것이 실수를 줄입니다.'],blocks:[],questionAnswers:[answer]}];
  const body={summary:'지금은 조금 더 기다려 보는 편이 좋습니다. 부딪히는 기운이 겹쳐 있어 호흡을 챙기는 편이 안전하기 때문입니다. 답장의 길이가 길어지면 그때 안부를 건네도 좋습니다.',
   highlights:['마음의 기준을 먼저 세우는 것이 실수를 줄입니다.',answer.answer,'답장이 짧아도 먼저 온 연락이면 신호입니다.'],
-  blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:[i?'병오(丙午) 세운에는 새 계획을 세운 사람이 움직입니다.':'원국은 흙이 많고, 원국과 만나는 해가 다가옵니다.']}))};
+  blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:[i?'병오(丙午) 세운에는 새 계획을 세운 사람이 움직입니다. 병오년의 세운은 뜨겁습니다.':'원국은 흙이 많고, 원국과 만나는 해가 다가옵니다.']}))};
  const fixed=m.finishCounselChapter(body,{...input,previous},()=>false),text=fixed.blocks.flatMap(block=>block.paragraphs).join(' ');
  assert.equal(fixed.summary,'답장의 길이가 길어지면 그때 안부를 건네도 좋습니다.');
  assert.deepEqual(fixed.highlights,['답장이 짧아도 먼저 온 연락이면 신호입니다.']);
- assert.match(text,/타고난 사주는 흙이 많고, 타고난 사주와 만나는/);assert.match(text,/병오\(丙午\)년 운에는 새 계획을 세운 사람/);
+ assert.match(text,/타고난 사주는 흙이 많고, 타고난 사주와 만나는/);assert.match(text,/병오\(丙午\)년 운에는 새 계획을 세운 사람/);assert.match(text,/병오년 운은 뜨겁습니다/);
  const empty=m.finishCounselChapter({...body,summary:'이번 해석은 네 기둥의 배치를 바탕으로 합니다.',highlights:[answer.answer]},{...input,previous},()=>false);
  assert.equal(empty.summary,'');assert.deepEqual(empty.highlights,[]);
  const {answerVersion,...stored}=chapter,old=m.finishCounselChapter(body,{...input,chapter:stored,previous},()=>false);
