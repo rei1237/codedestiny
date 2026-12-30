@@ -39,12 +39,25 @@ async function write(base, file, format, maxBytes = MAX_BYTES) {
   throw new Error(`${maxBytes}바이트 안에 들어오지 않습니다: ${file}`);
 }
 
+// 배경만 있는 왼쪽 띠를 뒤집어 늘이고 흐리게 이어 붙인다. 오른쪽까지 채우면 인물의 옷이 반사돼 보인다.
+async function extendLeft(cut, width, height, side, strip = 100) {
+  const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><linearGradient id="f"><stop offset="0" stop-opacity="0"/><stop offset="${Math.round((strip / width) * 100)}%"/></linearGradient><rect width="100%" height="100%" fill="url(#f)"/></svg>`);
+  const front = await sharp(cut).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
+  const fill = await sharp(cut).extract({ left: 0, top: 0, width: strip, height }).flop().resize({ width: side, height, fit: 'fill' }).png().toBuffer();
+  const back = await sharp(cut).extend({ left: side }).composite([{ input: fill, left: 0, top: 0 }]).png().toBuffer();
+  return sharp(back).blur(14).composite([{ input: front, left: side, top: 0 }]).png().toBuffer();
+}
+
 for (const asset of assets) {
   const bytes = readFileSync(join(src, asset.source));
   const { width, height } = await sharp(bytes).metadata();
   const [left, top, right, bottom] = asset.wideCrop;
   if (right > width || bottom > height) throw new Error(`${asset.id}: 자르기 좌표가 원본(${width}x${height})을 벗어납니다.`);
-  const wide = await sharp(bytes).extract({ left, top, width: right - left, height: bottom - top }).png().toBuffer();
+  const cut = await sharp(bytes).extract({ left, top, width: right - left, height: bottom - top }).png().toBuffer();
+  // 3:2 보다 좁게 자른 그림(머리와 손을 함께 담으려면 원본 폭이 모자란다)은 왼쪽 배경을 이어 채운다.
+  const fullWidth = Math.round(((bottom - top) * 3) / 2);
+  const side = fullWidth - (right - left);
+  const wide = side < 4 ? cut : await extendLeft(cut, right - left, bottom - top, side);
   const poster = [];
   for (const target of POSTER_WIDTHS.filter((value) => value <= width)) {
     const targetHeight = Math.round((target * height) / width);

@@ -124,7 +124,7 @@ test('question art exists for every offered size and never repeats the alt text 
   for (const { src, avif, webp } of [questionPoster('crush-reading'), questionThumb('crush-reading')]) {
     for (const url of [src, ...`${avif}, ${webp}`.split(', ').map(entry => entry.split(' ')[0])]) assert.match(url, /\?v=2$/);
   }
-  assert.doesNotMatch(questionPoster('saju-tier').src, /\?/);
+  assert.doesNotMatch(questionPoster('slump-reading').src, /\?/);
 });
 
 test('delivery promise and founder line stay word for word with their source', () => {

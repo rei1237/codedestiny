@@ -182,7 +182,7 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
   .page[data-portrait] > .startBar {padding-inline:0;}
   .page[data-portrait] .hero {display:grid;grid-template-columns:47% 53%;align-items:center;min-height:460px;background:var(--cd-surface-2);}
   .page[data-portrait] .hero picture {grid-column:2;grid-row:1;}
-  .page[data-portrait] .hero img {height:clamp(460px,48vw,570px);max-height:none;object-position:50% 32%;}
+  .page[data-portrait] .hero img {height:clamp(460px,48vw,570px);max-height:none;object-position:50% var(--hero-focus, 32%);}
   .page[data-portrait] .hero .headText {position:static;grid-column:1;grid-row:1;padding:38px;gap:20px;background:var(--cd-bg);color:var(--cd-text);min-height:100%;justify-content:center;}
   .page[data-portrait] .hero .headText :is(.question,.meta,.name,.link) {color:inherit;}
   .page[data-portrait] .hero .headText {--cd-text:var(--reading-ink);--cd-text-muted:var(--reading-muted);}

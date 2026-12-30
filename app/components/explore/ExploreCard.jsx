@@ -1,6 +1,6 @@
 'use client';
 import { memo, useEffect, useRef, useState } from 'react';
-import { posterUrl } from '@/lib/catalog/question-shelf.mjs';
+import { cardArtUrl } from '@/lib/catalog/question-shelf.mjs';
 import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
 import s from './Explore.module.css';
 import { findPopularService, serviceArtwork } from '@/js/core/popular-services.mjs';
@@ -21,7 +21,7 @@ export function CardArt({ card, sizes, eager, first }) {
   }, []);
   const serviceId = findPopularService(fk)?.id || id;
   const artwork = !broken && !concept && SHARED_COVERS.has(serviceId) && serviceArtwork(serviceId);
-  const cover = width => concept ? posterUrl(id, width) : `/images/explore/cards/${id}-${width}.webp`;
+  const cover = width => concept ? cardArtUrl(id, width) : `/images/explore/cards/${id}-${width}.webp`;
   const [small, large] = concept ? [360, 720] : [320, 640];
   const src = artwork?.src || (broken ? SPARE : cover(small));
   const srcSet = artwork?.srcSet || (broken ? undefined : `${cover(small)} ${small}w, ${cover(large)} ${large}w`);
