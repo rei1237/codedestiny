@@ -208,7 +208,10 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     const forget = () => { if (history.state?.explore) history.replaceState({ ...history.state, explore:null }, ''); };
     read();
     if (new URLSearchParams(location.search).get('focus') === 'search') input.current?.focus({ preventScroll:true });
-    const note = event => { const card = event.target.closest?.('[data-explore-service]'); if (card) noteRecent(card.dataset.exploreService); };
+    const note = event => {
+      const card = event.target.closest?.('[data-explore-service], [data-explore-direct]');
+      if (card) noteRecent(card.dataset.exploreService || card.dataset.exploreDirect);
+    };
     document.addEventListener('click', note);
     window.addEventListener('popstate', read);
     window.addEventListener('pagehide', remember);
