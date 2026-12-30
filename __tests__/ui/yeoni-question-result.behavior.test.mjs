@@ -102,7 +102,8 @@ test('결과는 표지에서 첫 장으로 가고, 차례와 저장된 근거·�
  assert.match(cover.textContent,/사주 상담/);assert.match(cover.textContent,/2026년 12월 28일/);
  const start=cover.querySelector('a');assert.deepEqual([start.textContent,start.getAttribute('href')],['첫 장부터 읽기','#chapter-c2']);
  assert.deepEqual([...document.querySelectorAll('nav[aria-label="차례"] a')].map(item=>item.getAttribute('href')),['#chapter-c2','#chapter-c0','#chapter-c1','#chapter-c3']);
- assert.deepEqual(headings().slice(0,2),['연이의 답','남을지 옮길지'],'표지에 있는 질문을 장 제목에서 되풀이하지 않는다');
+ assert.deepEqual(headings().slice(0,2),['연이의 답','한눈에 보는 내 사주'],'답 바로 아래에 표가 온다');
+ assert.equal(headings()[2],'남을지 옮길지','표지에 있는 질문을 장 제목에서 되풀이하지 않는다');
  assert.deepEqual([...document.querySelectorAll('figure')].map(item=>Boolean(item.querySelector('img'))),[false,true],'연이 얼굴은 마지막 한마디에만 나온다');
  const answer=document.getElementById('chapter-c2').textContent,other=document.getElementById('chapter-c0').textContent;
  for(const part of ['무오','먼저 남는 쪽을 보세요','연이가 곁에서 함께 볼게요.'])assert.ok(answer.includes(part),part);
@@ -156,4 +157,37 @@ test('산 상담을 다시 열면 읽기만 하고, 다른 질문은 새 번호�
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
  assert.match(orders[0].consultationAttemptId,uuid);
  await act(async()=>root.unmount());root=null;
+});
+
+const item=(label,value)=>({label,value});
+test('답 바로 아래에 네 기둥 표, 다섯 기운 막대, 근거 표, 지금 지나는 때를 저장된 값으로 그린다',async()=>{
+ const pillar=(label,ganji)=>({id:label,label,items:[item('천간·지지',ganji)],chapterIds:['c2']});
+ const year=new Date().getFullYear();
+ const timing=(id,label,...items)=>({id,label,kind:'timing',items,chapterIds:['c2']});
+ const luck=[item('주기','乙巳'),item('시작',(year-2)+'-01-01'),item('끝',(year+8)+'-01-01'),item('수월한 일','꾸준히 만들기'),item('해석 근거','정재으로 읽혀요')];
+ const groups=[pillar('년주','丁丑'),pillar('월주','壬寅'),pillar('일주','癸未'),pillar('시주','미상'),
+  {id:'five',label:'오행 분포 · 보이는 글자 기준',items:[item('목','1'),item('화','1'),item('토','4'),item('금','0'),item('수','2')],chapterIds:['c2']},
+  timing('l1','대운',...luck),timing('l2','대운',...luck),timing('y','세운',item('주기','丙午'),item('연도',String(year))),timing('m','월운',item('주기','己丑'),item('절입일',year+'-01-05'))];
+ const row=consultation({charts:[{domain:'saju',title:'사주',limitations:[],groups,basis:[{name:'축미충',place:'태어난 해·날 사이',meaning:'두 글자가 맞부딪혀요.'}]}]});
+ await mount(React.createElement(Result,{row,onRow(){},onNew(){}}));
+ assert.deepEqual(headings().slice(0,2),['연이의 답','한눈에 보는 내 사주']);
+ const glance=document.querySelector('[aria-labelledby="yeoni-glance"]'),[pillars,basis]=glance.querySelectorAll('table');
+ assert.deepEqual([...pillars.querySelectorAll('th')].map(cell=>cell.textContent),['태어난 시','태어난 날','태어난 달','태어난 해']);
+ assert.deepEqual([...pillars.querySelectorAll('td')].map(cell=>cell.textContent),['모름','癸계 · 물나','壬임 · 물','丁정 · 불','모름','未미 · 흙','寅인 · 나무','丑축 · 흙']);
+ assert.match(glance.textContent,/흙 기운이 가장 많아요\. 품고 지키는 힘이 두드러지는 사주예요\. 쇠 기운은 겉에 보이는 글자에는 없어요\./);
+ assert.match(basis.textContent,/축미충태어난 해·날 사이두 글자가 맞부딪혀요\./);
+ const times=[...glance.querySelectorAll('ul')].at(-1);
+ assert.equal(times.children.length,2);assert.match(times.textContent,/을사 10년 흐름 가운데 3년째/);assert.match(times.textContent,/병오 올해의 흐름/);
+ assert.doesNotMatch(glance.textContent,/정재으로|기축/);
+});
+
+test('사주가 아닌 상담은 답 장의 자리를 표로 보여 주고, 자료가 없으면 구역을 만들지 않는다',async()=>{
+ const groups=[['명궁','천량'],['재백궁','태음']].map(([label,star])=>({id:label,label,items:[item('주성',star)],chapterIds:['c2']}));
+ await mount(React.createElement(Result,{row:consultation({charts:[{domain:'ziwei',title:'자미두수',limitations:[],groups}]}),onRow(){},onNew(){}}));
+ assert.ok(headings().includes('한눈에 보는 내 자미두수'));
+ assert.match(document.querySelector('[aria-labelledby="yeoni-glance"]').textContent,/명궁나의 중심천량재백궁돈을 벌고 쓰는 방식태음/);
+ for(const charts of [[],undefined]){
+  await mount(React.createElement(Result,{row:consultation({charts}),onRow(){},onNew(){}}));
+  assert.equal(document.querySelector('[aria-labelledby="yeoni-glance"]'),null);
+ }
 });

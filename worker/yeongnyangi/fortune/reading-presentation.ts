@@ -15,12 +15,15 @@ import { starStrength } from '../../../lib/ziwei-star-strength.js';
 import { ZIWEI_HANJA } from '../../lib/ziwei-hanja.js';
 import { enrichZiweiPalaces } from './ziwei/reading-facts';
 import { ELEMENT_KO, PLANET_KO } from './block-anchors';
+import {yeoniBasisRows,type YeoniBasisRow} from './ask/one-question';
 
 /** 자미 명반 한 칸. 저장 명반으로 표시할 때마다 다시 계산한다 — 강약 정본(lib/ziwei-star-strength.js)이 바뀌면 옛 결과 화면도 따라온다. */
 export interface ReadingZiweiStar{name:string;hanja:string|null;kind:'main'|'assistant'|'malefic';grade:string|null;gradeHanja:string|null;basis:'classical'|'modern-confirmed'|'disputed'|'modern-single'|null;hua?:string}
 export interface ReadingZiweiPalace{name:string;hanja:string|null;branch:number;body:boolean;stars:ReadingZiweiStar[];notes:string[]}
 export interface ReadingChart extends ChartView {
   relationship?: boolean;
+  /** 연이의 새 한 질문 주문에만 있는 "답에 쓴 근거" 표. */
+  basis?: YeoniBasisRow[];
   groups: (ChartView['groups'][number] & {id:string;chapterIds:string[];longitude?:number;kind?:'timing';cardCode?:string;positionKey?:string;ziwei?:ReadingZiweiPalace})[];
   cusps?: number[];
 }
@@ -113,6 +116,7 @@ export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[], an
         ...(term ? [{label:'절입일',value:term}] : key==='yearlyLuck'&&r.year&&!start&&!end?[{label:'연도',value:text(r.year)}]:[{label:'시작',value:text(start)},{label:'끝',value:text(end)}]), ...(showPeriodNotes&&d==='saju'?sajuPeriodNotes(r):[])],{kind:'timing'});
       }
     }
-    return {domain:d,title:titles[d],groups,...(d==='saju'&&f.tombAnalysis?{sajuTombs:storedSajuTombs(f.tombAnalysis)}:{}),limitations:d!=='saju'?context.limitations:context.engineVersion!==SAJU_ENGINE_VERSION?[...context.limitations,'이 보고서는 이전 계산 기준으로 작성되었습니다. 원국과 관련 해석의 정정 여부를 확인해야 합니다.']:context.natalCore?.version!==NATAL_CORE_VERSION?[...context.limitations,NATAL_BASIS_NOTE]:context.limitations,...(f.spreadId==='yeongnyangi_compatibility_six'?{relationship:true}:{}),source:d==='tarot'?'서버에 저장된 카드 배열':'구매 당시 저장된 계산 근거',...(d==='astrology'?{cusps:Array.isArray(f.houseCusps)?f.houseCusps.filter((n:unknown)=>typeof n==='number'):[]}: {})};
+    const basis=manifest.some(chapter=>chapter.answerVersion)?yeoniBasisRows(d,context.facts):[];
+    return {domain:d,title:titles[d],groups,...(basis.length?{basis}:{}),...(d==='saju'&&f.tombAnalysis?{sajuTombs:storedSajuTombs(f.tombAnalysis)}:{}),limitations:d!=='saju'?context.limitations:context.engineVersion!==SAJU_ENGINE_VERSION?[...context.limitations,'이 보고서는 이전 계산 기준으로 작성되었습니다. 원국과 관련 해석의 정정 여부를 확인해야 합니다.']:context.natalCore?.version!==NATAL_CORE_VERSION?[...context.limitations,NATAL_BASIS_NOTE]:context.limitations,...(f.spreadId==='yeongnyangi_compatibility_six'?{relationship:true}:{}),source:d==='tarot'?'서버에 저장된 카드 배열':'구매 당시 저장된 계산 근거',...(d==='astrology'?{cusps:Array.isArray(f.houseCusps)?f.houseCusps.filter((n:unknown)=>typeof n==='number'):[]}: {})};
   });
 }

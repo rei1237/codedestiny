@@ -32,6 +32,7 @@ const bundle=await build({stdin:{contents:[
  "export {QUESTION_POLICY_VERSION} from './worker/yeongnyangi/fortune/ask/question-policy';",
  "export {ONE_QUESTION_PLAN_IDS,YEONI_ANSWER_VERSION,oneQuestionManifest,yeoniQuestionManifest} from './worker/yeongnyangi/fortune/ask/one-question';",
  "export {selectChapterFacts} from './worker/yeongnyangi/fortune/chapter-facts';",
+ "export {readingCharts} from './worker/yeongnyangi/fortune/reading-presentation';",
  "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
  "export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",
  "export {finishCounselChapter} from './worker/yeongnyangi/fortune/counsel-finish';",
@@ -249,4 +250,20 @@ test('짧거나 소절 순서가 뒤바뀐 답도 다시 사지 않고 고쳐서
  assert.equal(delivered.complete,true);
  assert.deepEqual(delivered.blocks.map(block=>block.id),chapter.sections.map(section=>section.id));
  assert.equal(chapterDeliveryFailure(delivered,chapter),'');
+});
+
+test('답에 쓴 근거 표는 계산된 이름과 쉬운 뜻이고, 새 연이 주문의 사주에만 실린다',async()=>{
+ const chartsOf=(row,manifest=row.snapshot.manifest)=>m.readingCharts(row.snapshot.analysis,manifest,undefined,'ko');
+ const row=await prepare('saju'),[chart]=chartsOf(row),rules=JSON.parse((await capture(requestOf(row))).domainRules).yeoniAnswer;
+ assert.deepEqual(chart.basis.map(item=>[item.name,item.place]),[['일간 계수','태어난 날'],['축미충','태어난 해·날 사이'],['정계충','태어난 해·날 사이'],['을사 대운','지금 지나는 구간']]);
+ assert.match(chart.basis[0].meaning,/비와 이슬/);assert.match(chart.basis[1].meaning,/맞부딪혀/);
+ // 표와 요청문은 같은 계산에서 나온다.
+ chart.basis.forEach((item,index)=>assert.ok(rules.namedBasis[index].includes(item.name),item.name));
+ assert.equal(rules.dayMasterImage,'비와 이슬');
+ const old=chartsOf(row,row.snapshot.manifest.map(({answerVersion,...chapter})=>chapter));
+ assert.equal('basis' in old[0],false);assert.deepEqual({...chart,basis:undefined},{...old[0],basis:undefined});
+ for(const domain of DOMAINS.filter(x=>x!=='saju')){
+  const other=await prepare(domain);assert.equal(chartsOf(other).some(item=>'basis' in item),false,domain);
+  assert.equal('dayMasterImage' in JSON.parse((await capture(requestOf(other))).domainRules).yeoniAnswer,false,domain);
+ }
 });

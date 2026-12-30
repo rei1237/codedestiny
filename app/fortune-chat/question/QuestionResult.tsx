@@ -9,6 +9,7 @@ import { CHAT_ONE_QUESTION_PATH as HOME } from "@/lib/fortune/chat-products";
 import type { ChapterBody } from "@/worker/yeongnyangi/fortune/book-contracts";
 import { ConsultationApiError, consultationApi, type ChatConsultation } from "../consultation-api";
 import { PersonaAvatar } from "../PersonaAvatar";
+import QuestionCharts from "./QuestionCharts";
 import { Art } from "./QuestionIntro";
 import { DOMAINS, orderForReading, resultStatus } from "./question-order";
 import styles from "./question.module.css";
@@ -259,6 +260,8 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
           {core.mode === "care" && <p className={styles.quiet}>{CARE_NOTE}</p>}
         </section>
       )}
+
+      {core && <QuestionCharts row={row} />}
 
       <div className={styles.book}>
         {reading.length > 1 && (
