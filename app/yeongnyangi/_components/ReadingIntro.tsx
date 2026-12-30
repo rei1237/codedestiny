@@ -1,5 +1,6 @@
 'use client';
 
+import ConsultationMotion from './ConsultationMotion';
 import {useState, type ReactNode} from 'react';
 import {readingIntros, readingTopics, topicSamples} from '../_lib/reading-intros.mjs';
 import styles from './reading-intro.module.css';
@@ -45,6 +46,7 @@ export function ReadingSample({id,copy,title}:{id:string;copy:SampleCopy;title:s
   const tarot=reversed||Boolean(copy.card);
   return <section id="yn-reading-sample" className={styles.sample}>
     <div className={styles.story}>
+      <ConsultationMotion size="sample" pose={tarot?(turned?'discover':'tarot'):id.startsWith('saju')?'read':id.startsWith('sukuyo')?'comfort':'discover'} line={tarot&&!turned?copy.question:copy.example}/>
       <span className={styles.label}>{title} · 가상 예시</span>
       <h2 data-cd-copy={'detail.cat.'+id+'.question'}>{copy.question}</h2>
       {tarot && <button type="button" className={styles.card} aria-expanded={turned} onClick={()=>setTurned(!turned)}>

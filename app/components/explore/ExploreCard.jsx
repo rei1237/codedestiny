@@ -63,8 +63,40 @@ function Price({ card, copy, promo, until }) {
   );
 }
 
+function EntryCard({ card, by, copy, promo, until, first, eager }) {
+  const [failed, setFailed] = useState(false);
+  const { href, title, intro, art } = card.entry;
+  const sizes = '(min-width: 920px) 324px, (min-width: 640px) 44vw, 84vw';
+  return (
+    <article className={s.entry} aria-label={card.n}>
+      <a className={s.entryGuide} href={href} data-explore-service={card.id} aria-label={card.n + ' 상담 내용 보기'}>
+        {failed ? <CardArt card={card} sizes={sizes} eager={eager} first={first} /> : (
+          <picture>
+            {/* eslint-disable-next-line @next/next/no-img-element -- approved responsive covers */}
+            <img src={art[0].src} srcSet={art.map(image => image.src + ' ' + image.width + 'w').join(', ')}
+              width={480} height={270} sizes={sizes} alt="" decoding="async"
+              loading={first || eager ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'}
+              onError={() => setFailed(true)} />
+          </picture>
+        )}
+        <span className={s.entryName}>{card.n}{by && <> · {by}</>}</span>
+        <strong>{tidy(title)}</strong>
+        <span className={s.entryIntro}>{intro}</span>
+        <Price card={card} copy={copy} promo={promo} until={until} />
+        <span className={s.guideButton}>상담 내용 보기</span>
+      </a>
+      <a className={s.start} href={card.href} data-explore-direct={card.id} aria-label={card.n + ' 바로 시작하기'}>
+        바로 시작하기
+      </a>
+    </article>
+  );
+}
+
 function ExploreCard({ card, copy, promo, until, sizes, eager, first, why, recommended, action }) {
   const by = hosts(card, copy.by);
+  if (card.entry && !recommended && !action) {
+    return <EntryCard card={card} by={by} copy={copy} promo={promo} until={until} first={first} eager={eager} />;
+  }
   return (
     <a className={s.card} href={card.href} data-explore-service={card.id} data-cd-card={recommended ? 'home.explore.pick.' + card.id : undefined}>
       <CardArt card={card} sizes={sizes} eager={eager} first={first} />
