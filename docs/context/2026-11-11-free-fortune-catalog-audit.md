@@ -26,7 +26,7 @@ This is an enumeration of these target catalogues and their linked products, not
 | premium-fpti-report | worker/routes/fpti.js buildLocalReport/toDeepPayload | New authenticated POST /api/fpti/deep-report/free, owned ProfileCard and exact birthInput match, same real pure adapter; public/saved:false |
 | daily-fortune-reading | TodayHubClient.tsx old gate; worker/routes/fortune-today.js buildTodayFortunes | Existing public calculation/cache unchanged, deeper AI links remain separate |
 | flower-fc | index.html five-system flower tile retains old lock; worker/routes/destiny-flower.js already free/authenticated | Reconcile old CTA/new-sale policy with existing free server; no paid archive creation |
-| olympus-fc | index.html wrongly classified only as etc; js/olympus-oracle.js Swiss placements; OlympusVIPLounge.jsx calcPlacements/DAILY_ORACLES | Astrology-based fixed text. Direct app already had no paywall; reconcile old main entry gate, preserve selected-input/auth lifecycle |
+| olympus-fc | index.html wrongly classified only as etc; js/olympus-oracle.js Swiss placements; OlympusVIPLounge.jsx calcPlacements/DAILY_ORACLES | Astrology-based fixed text. Direct app had no paywall until 2026-12-30 (since then `/olympus` manual input checks `olympus-fc` once the campaign ends); reconcile old main entry gate, preserve selected-input/auth lifecycle |
 
 The first three have a separate actual AI product, destiny-compass-deep-report. Do not free it. Compass historical save/resume uses compat-result-archive and its original owner/evidence/refund rules.
 

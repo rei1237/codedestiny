@@ -1600,7 +1600,7 @@ function Intro({onStart,onOracle}){
   );
 }
 
-function Input({onSubmit,onBack}){
+function Input({onSubmit,onExample,onBack,price=null,busy=false,notice=null}){
   const [name,setName]=useState('');
   const [date,setDate]=useState('');
   const [time,setTime]=useState('');
@@ -1649,8 +1649,14 @@ function Input({onSubmit,onBack}){
         </div>
         {err&&<p style={{color:'#E85D1B',fontSize:11,marginTop:8,textAlign:'center'}}>{err}</p>}
         <Divider/>
-        <button className="btn-g" onClick={go}>올림포스에 입장하기</button>
-        <p style={{fontSize:10,color:'rgba(239,228,192,.18)',textAlign:'center',marginTop:10,cursor:'pointer',textDecoration:'underline'}} onClick={()=>onSubmit({name:'아무개',date:'1995-06-15',time:'09:00'})}>테스트 데이터로 시작</p>
+        {price&&<p style={{fontSize:12.5,lineHeight:1.7,color:'rgba(239,228,192,.72)',textAlign:'center',marginBottom:12,wordBreak:'keep-all',textWrap:'balance'}}>
+          <strong style={{color:'#E8C96A'}}>올림푸스 신탁 <span data-cd-play-price="" data-cd-play-feature="olympus-fc">{price}</span></strong><br/>이용권으로도 볼 수 있어요. 이미 열어 두셨다면 추가 결제 없이 열려요.
+        </p>}
+        {notice&&<p role="status" style={{fontSize:12.5,lineHeight:1.7,color:'#F0B48C',textAlign:'center',marginBottom:12,wordBreak:'keep-all'}}>
+          {notice.text}{notice.login&&<> <a href="/login?next=%2Folympus" style={{color:'#E8C96A',textDecoration:'underline',display:'inline-block',padding:'10px 4px'}}>로그인하기</a></>}
+        </p>}
+        <button className="btn-g" onClick={go} disabled={busy} aria-busy={busy}>{busy?'이용 확인 중…':'올림포스에 입장하기'}</button>
+        <p style={{fontSize:10,color:'rgba(239,228,192,.18)',textAlign:'center',marginTop:10,cursor:'pointer',textDecoration:'underline'}} onClick={()=>onExample({name:'아무개',date:'1995-06-15',time:'09:00'})}>테스트 데이터로 시작</p>
       </div>
     </div>
   );
@@ -2819,7 +2825,8 @@ function OracleTab({result,loadTransit}){
 /* ════════════════════════════════════════════════════════
    MAIN APP
 ════════════════════════════════════════════════════════ */
-// A main-shell handoff belongs to one account and selected profile. Manual input is public.
+// A main-shell handoff belongs to one account and selected profile.
+// Manual input is public during the free campaign; afterwards the route supplies `manualAccess` to unlock it.
 function olympusAccountScope() {
   try {
     const user=JSON.parse(localStorage.getItem('fortune_auth_user')||'null');
@@ -2876,24 +2883,41 @@ async function verifyOlympusHandoff(owner) {
   } catch (_) { return false; }
 }
 
-export default function OlympusVIPLounge(){
+function olympusManualNotice(outcome) {
+  const code=outcome&&outcome.code;
+  if (code==='PAYMENT_CANCELLED'||code==='PAYMENT_IN_PROGRESS') return null;
+  if (code==='AUTH_REQUIRED') return {text:'로그인하면 이어서 볼 수 있어요.',login:true};
+  if (code==='OWNERSHIP_UNKNOWN') return {text:'이미 열어 두셨는지 확인하지 못해 결제창을 열지 않았어요. 잠시 뒤 다시 눌러 주세요.'};
+  if (code==='PRICE_CHANGED') return {text:'무료 기간이 끝났어요. 가격을 확인하고 다시 눌러 주세요.'};
+  return {text:(outcome&&outcome.message)||'이용 확인을 마치지 못했어요. 잠시 뒤 다시 눌러 주세요.'};
+}
+
+/** @param {{ manualAccess?: any }} [props] */
+export default function OlympusVIPLounge({manualAccess=null}={}){
   const [screen,setScreen]=useState('intro');
   const [result,setResult]=useState(null);
   const [dailyData,setDailyData]=useState(null);
   const [accessError,setAccessError]=useState('');
-  const reading=useRef({epoch:0,mounted:true,owner:null});
+  const reading=useRef({epoch:0,mounted:true,owner:null,manual:null});
   const handoff=useRef(null);
+  const [unlocking,setUnlocking]=useState(false);
+  const [notice,setNotice]=useState(null);
+  const unlockPending=useRef(false);
   const resetReading=()=>{
     reading.current.epoch++;
     reading.current.owner=null;
+    reading.current.manual=null;
+    setNotice(null);
     handoff.current=null;
     setResult(null);setDailyData(null);setAccessError('');setScreen('intro');
     try { sessionStorage.removeItem('OLYMPUS_ORACLE_PROFILE'); } catch (_) {}
   };
-  const handleInput=({name,date,time,sunKey,placements,timeKnown},owner=null)=>{
+  const handleInput=({name,date,time,sunKey,placements,timeKnown},owner=null,manual=null)=>{
     const epoch=++reading.current.epoch;
     reading.current.owner=owner;
+    reading.current.manual=manual;
     const current=()=>reading.current.mounted&&epoch===reading.current.epoch
+      &&(!manual||!manual.accountId||manual.accountId===olympusAccountScope())
       &&(!owner||(owner.accountId===olympusAccountScope()&&owner.storageIdentity===olympusStoredIdentity(owner.accountId)));
     setResult(null);setDailyData(null);setAccessError('');setScreen('loading');
     const real=placements&&typeof placements==='object'?{...placements}:null;
@@ -2923,17 +2947,53 @@ export default function OlympusVIPLounge(){
       }
       if (!allowed) {
         resetReading();
-        setAccessError('저장된 프로필의 이용 권한을 확인하지 못했어요. 메인에서 올림푸스 신탁을 다시 열어 주세요. 직접 입력은 계속 이용할 수 있어요.');
+        setAccessError('저장된 프로필의 이용 권한을 확인하지 못했어요. 메인에서 올림푸스 신탁을 다시 열어 주세요.'
+          +(isFreeFortuneFeatureKey('olympus-fc')?' 직접 입력은 계속 이용할 수 있어요.':''));
         return;
       }
       setResult(calcPlacements(date,time,name||'당신',sunKey,realPlacements));
       setScreen('result');
     });
   };
+  // 무료 기간이 끝나면 직접 입력도 타일과 같은 상품이다. 확인은 화면을 넘기기 전에 해서 취소해도 입력이 남는다.
+  const submitManual=async input=>{
+    if (unlockPending.current) return;
+    if (isFreeFortuneFeatureKey('olympus-fc')) { handleInput(input); return; }
+    const epoch=++reading.current.epoch;
+    const manual={accountId:olympusAccountScope()};
+    reading.current.owner=null;
+    reading.current.manual=manual;
+    unlockPending.current=true;
+    setNotice(null);setUnlocking(true);
+    let outcome=null;
+    try { outcome=manualAccess?await manualAccess.unlock(input):null; } catch (_) {}
+    unlockPending.current=false;
+    if (!reading.current.mounted) return;
+    setUnlocking(false);
+    if (epoch!==reading.current.epoch) return;
+    if (!outcome||outcome.ok!==true) { setNotice(olympusManualNotice(outcome)); return; }
+    if (!manual.accountId) manual.accountId=olympusAccountScope();
+    if (manual.accountId!==olympusAccountScope()) { resetReading(); return; }
+    handleInput(input,null,manual);
+  };
   useEffect(()=>{
     reading.current.mounted=true;
+    // 결제 확인 중에는 로그인 정보 새로 고침·프로필 동기화·결제창의 뒤로 가기 기록이 함께 온다.
+    // 같은 계정이면 입력과 결과를 지우지 않는다. 로그아웃과 계정 전환은 그대로 지운다.
+    const keepsManual=(event,detail)=>{
+      const manual=reading.current.manual;
+      if (!manual||!event||event.type==='cd:auth-session-invalidated'||event.type==='pagehide') return false;
+      const scope=olympusAccountScope();
+      if (!manual.accountId) { manual.accountId=scope; return true; }
+      if (detail&&(detail.event==='logout'||detail.authenticated===false)) return false;
+      const announced=detail&&(detail.user||detail);
+      const announcedId=event.type==='cd:auth-changed'
+        ?String(announced&&(announced.id||announced.userId||announced._id||announced.uid)||'').trim().toLowerCase():'';
+      return manual.accountId===scope&&(!announcedId||announcedId===scope);
+    };
     const clear=event=>{
       const detail=event&&event.detail;
+      if (keepsManual(event,detail)) return;
       if (detail&&(detail.source==='subscription-sync'||detail.source==='membership-cache')&&(detail.event||detail.type)==='subscription') return;
       const owner=reading.current.owner;
       const announced=detail&&(detail.user||detail);
@@ -2964,6 +3024,12 @@ export default function OlympusVIPLounge(){
   // The lifetime listeners read refs; rerendering must not consume a handoff twice.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[]);
+  const resumed=manualAccess&&manualAccess.resumed;
+  useEffect(()=>{
+    // 결제하고 돌아온 입력. 이용 확인은 이미 끝났으므로 다시 묻지 않는다.
+    if (resumed) handleInput(resumed,null,{accountId:olympusAccountScope()});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[resumed]);
   return(
     <div className="ov">
       <style>{CSS}</style>
@@ -2971,7 +3037,8 @@ export default function OlympusVIPLounge(){
       <Cosmos/>
       {accessError&&<p role="status" className="ov-body">{accessError}</p>}
       {screen==='intro'        && <Intro onStart={()=>setScreen('input')} onOracle={()=>setScreen('oracle-input')}/>}
-      {screen==='input'        && <Input onSubmit={handleInput} onBack={resetReading}/>}
+      {screen==='input'        && <Input onSubmit={submitManual} onExample={input=>handleInput(input)} onBack={resetReading}
+        price={manualAccess&&manualAccess.price} busy={unlocking} notice={notice}/>}
       {screen==='oracle-input' && <OracleInput onSubmit={d=>{resetReading();setDailyData(d);setScreen('daily');}} onBack={resetReading}/>}
       {screen==='loading'      && <Loading/>}
       {screen==='result'       && result && <TabResult result={result} onReset={resetReading}/>}
