@@ -36,7 +36,7 @@ import {astrologyPromptValue} from '../fortune/astrology/derived';
 import {hasPrevention,allowsPreventionBalance,preventionTierRule,PREVENTION_RULES,PREVENTION_VERSION} from '../fortune/prevention';
 import {ASK_COUNSEL_PRINCIPLES, ASK_FOCUS_GUIDE, ASK_PERIOD_ANSWER_CHARS, ASK_PERIOD_ANSWER_SLOTS, ASK_PERIOD_GUIDE, ASK_PROMPT_VIEW_GUIDE, ASK_JUDGEMENT_GUIDE, askPromptView, buildAskFirstChapterPrompt, isAskPeriodGuide} from '../fortune/ask/prompt';
 import {ASK_GUIDE_V4} from '../fortune/ask/contracts';
-import {yeoniAnswerContract} from '../fortune/ask/one-question';
+import {yeoniAnswerContract,yeoniReadingDepth} from '../fortune/ask/one-question';
 import {buildAskMonthlyEvidence, ASK_MONTHLY_GUIDE, ASK_MONTHLY_GUIDE_V4} from '../fortune/ask/monthly';
 import {validateAskChapter} from '../fortune/ask/validate';
 import {blockAnchorNames,sanitizeBlockAnchors,withBlockAnchorsSchema} from '../fortune/block-anchors';
@@ -745,7 +745,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     if (JSON.stringify(facts).length > 180000)
       throw new FortuneError("CHAPTER_CONTEXT_TOO_LARGE", 503);
     // 연이 한 질문의 답 장만: 결론부터 말하는 규칙을 요청 맨 끝에 둔다.
-    const yeoniAnswer=input.chapter.answerVersion&&input.chapter.layoutRole==='answer'&&locale==='ko'?yeoniAnswerContract(contexts[0].domain):undefined;
+    const yeoniAnswer=input.chapter.answerVersion&&input.chapter.layoutRole==='answer'&&locale==='ko'?yeoniAnswerContract(contexts[0].domain,contexts[0].facts):undefined;
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
     const symbolicReading=Boolean(sky||spirit)||locale!=='ko';
     const timingVoice=symbolicReading?undefined:timingVoicePrompt(input),readingDepth=symbolicReading?undefined:readingDepthPrompt(input,{cardsOnly:contexts.every(c=>c.domain==='tarot'),traits:Boolean(traits)});
@@ -887,7 +887,7 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
         ...(input.chapter.practiceVersion?{practicePlan:practicePlanContract(contexts.map(c=>c.domain),readingDepth?{asOf:input.analysis.consultation?.asOf,timed:Boolean(timingVoice?.names)}:{})}:{}),
         // 2.1g: marked chapters only, after everything above: the calculated periods by name, then the paragraph plan and the weakness → help order.
         ...(timingVoice?{timingVoice}:{}),
-        ...(readingDepth?{readingDepth}:{}),
+        ...(readingDepth?{readingDepth:yeoniAnswer?yeoniReadingDepth(readingDepth):readingDepth}:{}),
         ...(suggestFollowUps?{followUpSuggestContract:followUpSuggestContract(input.persona||input.voiceStyle==='honorific'?'haeyo':'hae')}:{}),
         ...(yeoniAnswer?{yeoniAnswer}:{}),
       })),
