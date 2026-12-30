@@ -1,4 +1,5 @@
 "use client";
+import ConsultationMotion from './ConsultationMotion';
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
 import dynamic from 'next/dynamic';
@@ -361,7 +362,9 @@ export default function Consultation({initialQuestion='',sajuOnly=false,inputNot
   {tarotOnly&&!tarotSpread&&<TarotConsultationGuide locale={siteLocale} kindId={kind.id} tier={product.fishId} chapterCount={previewCount}/>}
   <div className={styles.consultationDesk}>
    <aside className={styles.consultationGuide} aria-label={ui.summary}>
-    <img className={styles.guideCat} src="/assets/yeongnyangi/profiles/welcome.webp" width={168} height={171} alt="Yeongnyangi"/>
+    <ConsultationMotion className={styles.guideCat} pose={tarotOnly?'tarot':question.trim()?'listen':domain==='saju'?'read':'greet'} line={ui.guideIntro}>
+     <img className={styles.guideCat} src="/assets/yeongnyangi/profiles/welcome.webp" width={168} height={171} alt="Yeongnyangi"/>
+    </ConsultationMotion>
     <h2>{ui.guideTitle}</h2><p>{ui.guideIntro}</p>
     <dl className={styles.consultationSummary}><div><dt>{ui.summary}</dt><dd>{tarotSpreadView?.title||kindLabel(kind.id)} · {tierLabel(product)}</dd></div><div><dt>{ui.profile}</dt><dd>{tarotOnly?localizedSystem('tarot',siteLocale):selectedProfile?.name||inputCopy.pickerPrompt}</dd></div><div><dt>{ui.structure}</dt><dd>{previewCount} {ui.chapters}</dd></div><div><dt>{ui.methodTitle}</dt><dd>{siteLocale==='ko'?readingFeatures[domain]:localizedSystem(domain,siteLocale)}</dd></div><div><dt>{ui.paymentTitle}</dt><dd>{ui.payment} · {productPrice(product)}</dd></div></dl>
     <p className={styles.guideNote}><Sparkles size={16} aria-hidden="true"/>{ui.about}</p>
