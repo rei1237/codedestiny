@@ -173,7 +173,9 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
 .page[data-portrait] .sample {padding:22px;border-inline-start:3px double var(--cd-gold);}
 @media(min-width:820px) {
   .page[data-portrait] {width:100%;max-width:1040px;}
-  .page[data-portrait] > :is(.section,.startBar) {width:min(100%,700px);margin-inline:auto;box-sizing:border-box;}
+  /* 표지 아래는 모두 같은 700px 칸이다. 마스터 말풍선과 소개 문장이 빠지면 왼쪽 끝이 어긋난다. */
+  .page[data-portrait] > :is(.section,.startBar,.lead,aside) {width:min(100%,700px);margin-inline:auto;box-sizing:border-box;}
+  .page[data-portrait] > .startBar {padding-inline:0;}
   .page[data-portrait] .hero {display:grid;grid-template-columns:47% 53%;align-items:center;min-height:460px;background:var(--cd-surface-2);}
   .page[data-portrait] .hero picture {grid-column:2;grid-row:1;}
   .page[data-portrait] .hero img {height:clamp(460px,48vw,570px);max-height:none;object-position:50% 32%;}
