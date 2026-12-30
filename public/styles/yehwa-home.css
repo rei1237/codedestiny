@@ -295,6 +295,9 @@ html:not([lang="ko"]) .yh-trustbar,html:not([lang="ko"]) .yh-compare{display:non
 .yh-portrait-stage { height:clamp(136px,19vw,220px); width:100%; display:grid; place-items:center; }
 .yh-character-art { height:100%; max-width:100%; position:relative; aspect-ratio:1; }
 .yh-character-art[data-form="human"] { aspect-ratio:5/6; }
+/* 꽃정원의 한복 연이는 허리에서 끝나는 정사각 상반신이다. 비율을 지키고, 잘린 아래 끝은 정원으로 스미게 한다. */
+.yh-character-art[data-crop="bust"] { aspect-ratio:1; }
+.yh-character-art[data-crop="bust"] :is(img,.yh-human-performance) { -webkit-mask-image:linear-gradient(#000 88%,transparent 100%); mask-image:linear-gradient(#000 88%,transparent 100%); }
 .yh-character-art img { display:block; width:100%; height:100%; }
 .yh-character-art [data-face] { position:absolute; pointer-events:none; background-repeat:no-repeat; }
 .yh-motion-setting { min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
