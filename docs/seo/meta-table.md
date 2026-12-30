@@ -72,7 +72,7 @@
 - `lib/seo/entity-registry.mjs`의 제목 두 개: "꿀꿀 운세 | 사주·타로·별자리 운세 – 코드 데스티니", "천원 운세·천원사주 안내 — 라이트 사주 풀이". llms.txt 목록에 쓰인다.
 - 정적 HTML 파일의 제목: `destiny-island.html`, `myungwun_final.html`, `pet-saju.html`, `public/ifa-oracle.html`, `public/codedestiny-novel.html`이 "Code Destiny"·"코드 데스티니"로 끝난다.
 - 홈 카드 이름 "꽃돼지 꿀꿀운세"(붙여 쓴 표기). 테스트와 11개 언어 번역이 이 이름을 고정하고 있어 이번에는 건드리지 않았다.
-- 화면 안의 "운세보는 영냥이" 표기: `app/yeongnyangi/_components/ServiceEntryScene.tsx`(입장 장면 라벨), `lib/fortune/consultation-match.mjs`(추천 카드 제목), `app/yeongnyangi/_components/YeongnyangiGuide.tsx`(FAQ 질문). 설명 문장으로 볼 수 있는 곳이라 두었다. 이름 자리로 판단되면 "영냥이 상담"으로 바꾼다.
+- 화면 안의 "운세보는 영냥이" 표기: `app/yeongnyangi/_components/ServiceEntryScene.tsx`(입장 장면 라벨), `app/yeongnyangi/_components/YeongnyangiGuide.tsx`(FAQ 질문). 설명 문장으로 볼 수 있는 곳이라 두었다. 이름 자리로 판단되면 "영냥이 상담"으로 바꾼다.
 - 운영 404 응답의 제목이 "Code Destiny"로 보였다는 Phase 0 기록: 소스(`app/not-found.js`)는 이미 "페이지를 찾을 수 없습니다 | 꿀꿀 운세"다. 빌드 결과에서 다시 확인한다.
 - 전체 색인 페이지의 title·description 표는 묶음 2-2에서 만든다.
 

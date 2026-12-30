@@ -116,10 +116,15 @@ test('feng shui has a four-panel story and one illustration per paid chapter', (
 test('question art exists for every offered size and never repeats the alt text source', () => {
   for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui']) {
     for (const art of [questionPoster(id), questionThumb(id)]) {
-      for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(' ')[0]}`, import.meta.url)), entry);
+      for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(/[ ?]/)[0]}`, import.meta.url)), entry);
     }
   }
   assert.equal(questionPoster('egypt-oracle'), null, 'no art keeps the text header');
+  // 같은 이름으로 다시 그린 그림은 모든 크기에 새 번호가 붙어야 옛 그림이 캐시에서 다시 나오지 않는다.
+  for (const { src, avif, webp } of [questionPoster('crush-reading'), questionThumb('crush-reading')]) {
+    for (const url of [src, ...`${avif}, ${webp}`.split(', ').map(entry => entry.split(' ')[0])]) assert.match(url, /\?v=2$/);
+  }
+  assert.doesNotMatch(questionPoster('saju-tier').src, /\?/);
 });
 
 test('delivery promise and founder line stay word for word with their source', () => {

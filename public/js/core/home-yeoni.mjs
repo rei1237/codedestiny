@@ -28,7 +28,7 @@ if (art) {
   const reactions = [
     {name:"wink", text:"우리만 아는 비밀로 할까요?", face:"wink"},
     {name:"hum", text:"따뜻한 차가 기다려요. 라라라♪", face:"hum"},
-    {name:"petals", text:"오늘은 꽃잎 한 장 선물할게요.", face:"smileClosed"}
+    {name:"petals", text:"오늘은 꽃잎 한\u00a0장 선물할게요.", face:"smileClosed"}
   ];
   let nextReaction = Math.floor(Math.random() * reactions.length);
   const patch = art.querySelector('[data-face]');

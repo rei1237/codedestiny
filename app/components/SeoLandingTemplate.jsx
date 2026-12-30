@@ -221,7 +221,7 @@ export default function SeoLandingTemplate({ page, hero = null, services = null,
   const faqJsonLd = buildFaqPageJsonLd(faqs);
 
   return (
-    <main data-fortune-landing={fortuneLanding ? "editorial" : undefined} className={`${fortuneLanding ? landingStyles.page : ""} relative isolate min-h-[100dvh] overflow-hidden bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10`}>
+    <main data-fortune-landing={fortuneLanding ? "editorial" : undefined} className={`${landingStyles.surface} ${fortuneLanding ? landingStyles.page : ""} relative isolate min-h-[100dvh] overflow-hidden bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10`}>
       <div className="mx-auto w-full max-w-5xl">
         <nav
           aria-label="Breadcrumb"

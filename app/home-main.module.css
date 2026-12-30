@@ -309,7 +309,7 @@
 .backToCards a span { color: var(--hm-gold-ink); }
 .backToCards a:focus-visible { outline: 3px solid var(--cd-text); outline-offset: 3px; border-radius: 6px; }
 .entryTrust { max-width:34em; margin:-8px auto 0; text-align:center; text-wrap:balance; color:var(--hm-gold-ink); font-size:.875rem; line-height:1.7; }
-.entryTrust a { display:inline-block; padding-block:10px; margin-block:-10px; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+.entryTrust a { display:inline-block; padding-block:11px; margin-block:-11px; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
 .entryTrust a:focus-visible { outline:3px solid var(--cd-text); outline-offset:3px; border-radius:4px; }
 
 /* 2026-12-10 웹 랜딩의 카드 구역: 랜딩 아래 이어지는 달빛 밤 띠(전폭). 앱 분기(.nativeSpread)는 손대지 않는다. */
@@ -504,7 +504,15 @@
   background:linear-gradient(to bottom,transparent 64%,#fcf9f2 100%) top center / 100% 830px no-repeat,
     url("/images/home/moon-paper-v1.webp") center top/auto 830px no-repeat,#fcf9f2;
   --font-body: "CodeDestinyBody", system-ui, sans-serif;
+  /* 종이 위에 놓는 한 장(연화당 입구·홈 화면 꾸미기). 값은 공용 --cd-hanji-paper-deep·line·ink·ink-soft·seal 과 같다.
+     이 화면은 네오 테마에서도 밝은 종이로 고정이라, 네오에서 어두워지는 공용 토큰을 직접 가리키지 않는다. */
+  --hm-sheet:#f4ecdd; --hm-sheet-line:#d9ccb6; --hm-sheet-ink:#2a302f; --hm-sheet-soft:#5a5148;
+  --hm-sheet-seal:#8a382f; --hm-sheet-action:#263f3f;
 }
+.discovery.webNight .widgetEntry { border-color:var(--hm-sheet-line); border-radius:16px; background:var(--hm-sheet); color:var(--hm-sheet-ink); }
+.discovery.webNight .widgetEntry strong { color:var(--hm-sheet-ink); }
+.discovery.webNight .widgetEntry small { color:var(--hm-sheet-soft); }
+.discovery.webNight .widgetEntry:hover { border-color:var(--hm-sheet-action); }
 .discovery.webNight .brandRow {
   --cd-cta-primary-bg: #263f3f;
   --cd-cta-primary-ink: #fff4dc;

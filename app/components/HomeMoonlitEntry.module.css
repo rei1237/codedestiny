@@ -1,5 +1,5 @@
-/* 달빛 연화당 입구: 밤하늘 남색 판, 초승달, 금빛 이중 가는 테두리와 연꽃 선(2026-11-25). */
-/* 웹 홈의 밤 색상만 상속하고 앱에서는 원래 색과 폭으로 그린다. */
+/* 달빛 연화당 입구. 앱: 밤하늘 남색 판, 초승달, 금빛 이중 가는 테두리와 연꽃 선(2026-11-25). */
+/* 웹 홈: 파일 끝 .paper 가 같은 구조를 종이 한 장으로 바꾼다(2026-12-30). 폭만 홈에서 상속한다. */
 .group { display:grid; justify-items:center; gap:2px; width:var(--hm-reading-width,min(100%,38rem)); margin:4px auto 0; }
 .entry {
   --ml-home-night:var(--hm-night,#0f1830);
@@ -106,3 +106,30 @@
   .storyLink small { margin-left:0; }
   .storyLink small::before { content:none; }
 }
+/* 웹 홈(2026-12-30): 종이 화면 위에 놓는 한 장. 밤하늘 판·금박·그라디언트 버튼을 종이 표면·가는 선·먹색 글자로 바꾼다.
+   색은 홈이 주는 --hm-sheet-* 를 받고(네오 테마에서도 밝은 종이 고정), 앱 빌드는 .paper 가 붙지 않아 위 밤하늘 판 그대로다.
+   이 화면에서 가장 강한 버튼은 첫 화면의 청록 단색 하나이므로 여기 버튼은 가는 선으로 둔다. */
+.paper .entry {
+  --ml-home-ink:var(--hm-sheet-ink,var(--cd-hanji-ink));
+  --ml-home-muted:var(--hm-sheet-soft,var(--cd-hanji-ink-soft));
+  --ml-home-line:var(--hm-sheet-line,var(--cd-hanji-line));
+  --ml-home-action:var(--hm-sheet-action,var(--cd-hanji-ink));
+  background:var(--cd-hanji-grain,none),var(--hm-sheet,var(--cd-hanji-paper-deep));
+  border-color:var(--ml-home-line); border-radius:16px; box-shadow:none;
+}
+.paper .entry::before { border-color:var(--ml-home-line); border-radius:12px; }
+.paper .art { border-color:transparent; border-radius:9px; background:transparent; box-shadow:none; }
+.paper .copy::before { content:none; }
+.paper .eyebrow { padding-right:0; color:var(--ml-home-muted); }
+.paper .entry .copy strong { font-family:var(--paper-display,var(--font-body),serif); font-weight:700; letter-spacing:0; }
+.paper .entry .copy .welcome { color:var(--ml-home-ink); }
+.paper .entry .copy .welcome::after { background:var(--hm-sheet-seal,var(--cd-hanji-seal)); }
+.paper .features { color:var(--ml-home-muted); }
+.paper .entry b { border-color:var(--ml-home-action); border-radius:9px; background:transparent; box-shadow:none; color:var(--ml-home-action); }
+.paper .entry:hover { border-color:var(--ml-home-action); box-shadow:none; }
+.paper .entry:focus-visible { outline-color:var(--ml-home-action); }
+.paper .storyLink { color:var(--hm-sheet-ink,var(--cd-hanji-ink)); border-color:var(--hm-sheet-line,var(--cd-hanji-line)); border-radius:9px; background:var(--hm-sheet,var(--cd-hanji-paper-deep)); box-shadow:none; }
+.paper .storyLink>svg { color:var(--hm-sheet-soft,var(--cd-hanji-ink-soft)); }
+.paper .storyLink small { color:var(--hm-sheet-action,var(--cd-hanji-ink)); }
+.paper .storyLink:hover { border-color:var(--hm-sheet-action,var(--cd-hanji-ink)); }
+.paper .storyLink:focus-visible { outline-color:var(--hm-sheet-action,var(--cd-hanji-ink)); }

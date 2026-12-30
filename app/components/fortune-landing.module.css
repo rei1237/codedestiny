@@ -1,4 +1,8 @@
 /* Editorial landing: service artwork and quiet typography share one surface. */
+/* 공통 SEO 랜딩의 바탕. 화면 밖으로 드러나는 body(쿠키 안내 뒤·화면 아래)를 화면과 같은 색으로 둔다
+   (둘러보기와 같은 방법). 테마가 바뀌면 --cd-bg 를 따라 함께 바뀐다. */
+.surface { background: var(--cd-bg); }
+:global(body):has(.surface) { background: var(--cd-bg); }
 .page { --fl-rule: var(--cd-border); }
 .hero { display: grid; grid-template-areas: "title" "copy" "art"; gap: 22px; padding: 30px 0 42px; color: var(--cd-text); }
 .hero h1 { grid-area: title; margin: 0; font-family: var(--font-serif); font-size: clamp(30px, 3.8vw, 49px); font-weight: 500; line-height: 1.42; letter-spacing: -.035em; word-break: keep-all; text-wrap: balance; }
@@ -7,7 +11,7 @@
 .input { margin: 0 0 var(--cd-sp-lg); max-width: 65ch; color: var(--cd-text-muted); font-size: 14px; line-height: 1.8; word-break: keep-all; }
 .input strong { display: block; margin-bottom: var(--cd-sp-xs); color: var(--cd-text); font-weight: 600; }
 .entryScope { margin: var(--cd-sp-md) 0 0; max-width: 65ch; color: var(--cd-text-muted); font-size: 13px; line-height: 1.9; word-break: keep-all; }
-.start { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 52px; padding: 14px 22px; border-radius: var(--cd-r-sm); background: var(--cd-cta-primary-bg); color: var(--cd-cta-primary-ink); font-size: 15px; font-weight: 600; transition: background-color .18s ease; }
+.start { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 52px; padding: 14px 22px; border-radius: var(--cd-r-control); background: var(--cd-cta-primary-bg); color: var(--cd-cta-primary-ink); font-size: 15px; font-weight: 600; transition: background-color .18s ease; }
 .start:hover { background: var(--cd-cta-primary-bg-2); }
 .start svg { flex-shrink: 0; }
 .start:focus-visible { outline: 2px solid var(--cd-focus-ring); outline-offset: 4px; }

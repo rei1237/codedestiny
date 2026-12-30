@@ -148,6 +148,8 @@
 @media (min-width: 1000px) {
   .cd-qshelf__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cd-qshelf__list:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* 9장은 4열이면 한 장이 혼자 남는다. 3열로 3줄을 꽉 채운다. */
+  .cd-qshelf__list:has(> :nth-child(9):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cd-qshelf .cd-qshelf__card { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .cd-qshelf__body { flex: 1; padding: 12px 4px 6px; }
   .cd-qshelf__question { font-size: max(17px, 1.15rem); }
