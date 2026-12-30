@@ -127,3 +127,27 @@
  :global(.ynOriginal) .petActions button {flex-direction:row;min-height:44px;}
  .petActions svg {display:none}
 }
+
+/* Group the small actions under the illustration. The reading stays the primary action. */
+.petActions {
+  gap: 0; border-block: 1px solid color-mix(in srgb,var(--yn-gold) 42%,transparent);
+  background: color-mix(in srgb,var(--yn-night) 75%,transparent);
+  padding: 5px 0;
+}
+:global(.ynOriginal) .petActions button {
+  position: relative; border: 0; border-radius: 0;
+  background: transparent; color: var(--yn-ivory);
+  letter-spacing: -.01em;
+}
+.petActions button + button::before {
+  content: ""; position: absolute; left: 0; top: 21%; bottom: 21%;
+  width: 1px; background: color-mix(in srgb,var(--yn-gold) 28%,transparent);
+}
+:global(.ynOriginal) .petActions button:is(:hover,:active,[data-playing]) {
+  background: var(--yn-raised); color: var(--yn-gold-hover);
+}
+:global(.ynOriginal) .petActions button:is(:active,[data-playing]) svg { color: var(--yn-gold-hover); }
+:global(.ynOriginal) .petActions button:focus-visible { outline: 2px solid var(--yn-gold); outline-offset:-2px; }
+@media (min-width: 370px) {
+  :global(.ynOriginal) .petActions button { font-size: .875rem; }
+}

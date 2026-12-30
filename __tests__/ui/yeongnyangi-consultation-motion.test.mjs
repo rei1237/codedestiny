@@ -93,7 +93,15 @@ test('a visible pose releases its layers and pointer handlers on suspension',asy
    tick(400+n*1000/120);
    if(n>84&&paints>before)idle++;
  }
- assert.ok(idle>=3&&idle<=5,'rest at 20 Hz');
+ assert.ok(idle>=2&&idle<=4,'rest at 15 Hz');
+ let tracking=0;
+ for(let n=109;n<=168;n++){
+   events.get('pointermove')({clientX:20+n,clientY:100});
+   const before=paints;
+   tick(400+n*1000/120);
+   if(paints>before)tracking++;
+ }
+ assert.ok(tracking>=14&&tracking<=16,'continuous tracking stays near 30 Hz on a 120 Hz panel');
  width=200;onResize();
  dispose();
  assert.equal(frames.size,0);

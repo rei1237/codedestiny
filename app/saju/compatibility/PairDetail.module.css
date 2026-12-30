@@ -146,3 +146,6 @@
   .offer strong { font-size: 1.04rem; }
   .plans h3 { font-size: 1.125rem; }
 }
+
+.detail h1 > [data-cd-copy] { letter-spacing: -.035em; }
+.detail .cta, .plans a { font-family: var(--pair-serif); letter-spacing: .01em; }

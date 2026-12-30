@@ -655,3 +655,34 @@ html body .yh-greeting a.yh-finder-cta:visited {
 @media (max-width: 360px) {
   #cdHomeFunnel .yh-character-art[data-form="pig"] { max-height: 46vw; }
 }
+
+/* Keep the original garden painting and separate its entrance from the reading action. */
+#cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 {
+  letter-spacing: -.025em; line-height: 1.36; text-wrap: balance;
+}
+#cdHomeFunnel .yh-greeting .yh-hero-cta {
+  --garden-wine: #65283c;
+  --garden-foil: #daba86;
+  background: var(--garden-wine);
+  color: #fff8e9;
+  font-family: var(--cdh-serif,var(--font-display,serif));
+  font-weight: 700; letter-spacing: .015em;
+  border: 1px solid var(--garden-wine); border-radius: var(--cd-r-sm,8px);
+  box-shadow: inset 0 0 0 3px var(--garden-wine), inset 0 0 0 4px var(--garden-foil);
+}
+#cdHomeFunnel .yh-greeting .yh-hero-cta:is(:hover,:active) { background: #512335; }
+#cdHomeFunnel .yh-character .yh-garden-invite {
+  color: #552237; background: #fff7e9;
+  border: 1px solid #b18a5d;
+  border-radius: var(--cd-r-sm,8px);
+  font-family: var(--cdh-serif, var(--font-display,serif)); font-weight: 700;
+  box-shadow: inset 0 0 0 3px #fff7e9, inset 0 0 0 4px #e3cba6;
+}
+#cdHomeFunnel .yh-character .yh-garden-invite::after { color: #754021; }
+#cdHomeFunnel .yh-character .yh-garden-invite:hover { background: #f6e6ce; }
+
+#cdHomeFunnel .yh-home .yh-greeting .yh-hero-cta > span {
+  font-family: "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif;
+  font-weight: 700; font-size: 1.0625rem;
+}
+#cdHomeFunnel .yh-home .yh-entry-scene .yh-space-swap { color: var(--gk-ink-title); }

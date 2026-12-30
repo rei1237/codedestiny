@@ -345,3 +345,11 @@
   .entryGuide:hover .guideButton {background:#24534e}
   .entry .start:hover {background:#f4ead8}
 }
+
+.entryGuide strong { font-family: var(--serif); letter-spacing: -.03em; line-height:1.48; }
+.entryGuide .guideButton, .entry .start {
+  font-weight: 650; letter-spacing: -.015em; border-radius: var(--cd-r-sm, 8px);
+}
+.entryGuide .guideButton {
+  box-shadow: inset 0 0 0 3px #173f3b, inset 0 0 0 4px color-mix(in srgb,var(--paper) 52%,transparent);
+}
