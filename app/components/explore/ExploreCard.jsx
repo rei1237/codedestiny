@@ -1,5 +1,6 @@
 'use client';
 import { memo, useEffect, useRef, useState } from 'react';
+import { posterUrl } from '@/lib/catalog/question-shelf.mjs';
 import { accessOf, fill, tidy } from '@/lib/marketing/explore-view.mjs';
 import s from './Explore.module.css';
 import { findPopularService, serviceArtwork } from '@/js/core/popular-services.mjs';
@@ -20,10 +21,10 @@ export function CardArt({ card, sizes, eager, first }) {
   }, []);
   const serviceId = findPopularService(fk)?.id || id;
   const artwork = !broken && !concept && SHARED_COVERS.has(serviceId) && serviceArtwork(serviceId);
-  const base = (concept ? '/images/posters/' : '/images/explore/cards/') + id;
+  const cover = width => concept ? posterUrl(id, width) : `/images/explore/cards/${id}-${width}.webp`;
   const [small, large] = concept ? [360, 720] : [320, 640];
-  const src = artwork?.src || (broken ? SPARE : `${base}-${small}.webp`);
-  const srcSet = artwork?.srcSet || (broken ? undefined : `${base}-${small}.webp ${small}w, ${base}-${large}.webp ${large}w`);
+  const src = artwork?.src || (broken ? SPARE : cover(small));
+  const srcSet = artwork?.srcSet || (broken ? undefined : `${cover(small)} ${small}w, ${cover(large)} ${large}w`);
   return (
     <picture>
       {/* eslint-disable-next-line @next/next/no-img-element -- 크기별로 미리 만든 webp */}
