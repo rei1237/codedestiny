@@ -117,7 +117,7 @@
 .page .inputCard :global([data-master-guide][data-lead="avatar"] span[data-group="false"] img) {width:60px;height:60px}
 .page .person + .person {margin-top:30px}
 .page .startBar {background:color-mix(in srgb,var(--fv-paper) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -6px 24px color-mix(in srgb,var(--fv-ink) 5%,transparent);}
-.page .startButton {background:var(--fv-cta);color:var(--fv-cta-ink);border-radius:16px;
+.page .startButton {background:var(--fv-cta);color:var(--fv-cta-ink);border-radius:var(--cd-r-control);
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fv-gold) 46%,transparent),0 6px 16px color-mix(in srgb,var(--fv-accent) 24%,transparent);}
 .page .startButton:active {filter:brightness(.92)}
 .page .ctaNote a {color:var(--fv-accent-deep);font-weight:700;text-decoration:underline;text-underline-offset:3px}
@@ -270,6 +270,26 @@
   --gold:var(--yn-gold); --rule:var(--yn-line); --fv-accent:var(--yn-gold); --fv-accent-deep:var(--yn-gold-hover);
   --fv-cta:linear-gradient(105deg,var(--yn-gold),var(--yn-gold-hover)); --fv-cta-ink:var(--yn-deep);
 }
+/* 밝은 판은 종이·먹·선을 공용 한지 토큰에서 받고 카드도 같은 종이에 선으로만 나눈다.
+   영냥이 밤 판과, 값이 고정된 네오 마스터 판의 네오 테마는 위 값을 그대로 쓴다. */
+:global(html:not([data-cd-theme="neo"])) .page[data-edition]:not([data-edition="night"]),
+:global(html[data-cd-theme="neo"]) .page[data-edition]:not([data-edition="night"],[data-fv-master="neo"]) {
+  --paper:var(--cd-hanji-paper); --print:var(--cd-hanji-ink); --quiet:var(--cd-hanji-ink-soft); --rule:var(--cd-hanji-line);
+  --fv-card:var(--cd-hanji-paper);
+  background:var(--cd-hanji-grain),var(--paper);
+}
+/* 네오 테마에서는 카드·입력 칸이 이미 어두운 전역 토큰을 따라가므로, 판의 먹·금·강조도 함께 뒤집어 글자가 묻히지 않게 한다. */
+:global(html[data-cd-theme="neo"]) .page[data-edition]:not([data-edition="night"],[data-fv-master="neo"]) {
+  --gold:var(--cd-hanji-thread); --fv-card:var(--cd-hanji-paper-deep); --fv-accent:var(--cd-accent); --fv-accent-deep:var(--cd-accent);
+  --fv-night:var(--cd-hanji-paper-deep); --fv-night-2:var(--cd-hanji-paper-rose); --fv-night-ink:var(--cd-hanji-ink); --fv-night-muted:var(--cd-hanji-ink-soft);
+}
+/* 밝은 꽃물 표지(rose)만 네오 테마에서 밝게 남으므로 표지 바탕·글자·시작 버튼도 같은 토큰으로 뒤집는다. */
+:global(html[data-cd-theme="neo"]) .page[data-edition="rose"]:not([data-fv-master="neo"]) {
+  --veil:var(--cd-hanji-paper-rose); --silk:var(--cd-hanji-ink); --foil:var(--cd-hanji-thread); --action:var(--cd-hanji-paper);
+}
+/* 판 밖으로 드러나는 body 도 같은 종이색으로 둔다(둘러보기와 같은 방법). */
+:global(html:not([data-cd-theme="neo"]) body):has(.page[data-edition]:not([data-edition="night"])),
+:global(html[data-cd-theme="neo"] body):has(.page[data-edition]:not([data-edition="night"],[data-fv-master="neo"])) { background:var(--cd-hanji-grain),var(--cd-hanji-paper); }
 .page[data-edition] > :not(.scene,.index,link,script,style,.startBar,[role="dialog"]) {
   width:min(calc(100% - 36px),740px);margin-inline:auto;box-sizing:border-box;
 }
@@ -287,7 +307,7 @@
 .quote {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;justify-content:space-between;margin:18px 0 10px;font-size:14px;font-weight:550;}
 .quote strong {font-size:22px;letter-spacing:-.025em;margin-left:.25em;}
 .quote a {text-decoration:underline;text-underline-offset:4px;color:var(--foil);padding-block:6px;}
-.firstStep {display:flex;align-items:center;justify-content:center;min-height:55px;gap:14px;color:var(--action);background:var(--foil);font-size:17px;line-height:1.4;font-weight:750;text-decoration:none;border-radius:9px;padding:8px 16px;text-align:center;box-sizing:border-box;outline:1px solid color-mix(in srgb,var(--action) 28%,transparent);outline-offset:-5px;box-shadow:0 4px 18px #0002;}
+.firstStep {display:flex;align-items:center;justify-content:center;min-height:55px;gap:14px;color:var(--action);background:var(--foil);font-size:17px;line-height:1.4;font-weight:750;text-decoration:none;border-radius:var(--cd-r-control);padding:8px 16px;text-align:center;box-sizing:border-box;outline:1px solid color-mix(in srgb,var(--action) 28%,transparent);outline-offset:-5px;box-shadow:0 4px 18px #0002;}
 .firstStep span:last-child {font-size:22px;}
 .page[data-edition] :is(a,button,summary):focus-visible {outline:3px solid currentColor;outline-offset:3px;}
 .page[data-edition] .firstStep:focus-visible {outline-color:var(--silk);}
@@ -325,7 +345,7 @@
 .story summary p {grid-column:1/-1;}
 .page[data-edition] .startBar {margin:18px auto 0;max-width:774px;box-sizing:border-box;}
 .page[data-edition] .startBar[data-dock="inline"] {position:relative;box-shadow:none;}
-.page[data-edition] .startButton {border-radius:10px;}
+.page[data-edition] .startButton {border-radius:var(--cd-r-control);}
 .page[data-edition] :where([id]) {scroll-margin-top:20px;}
 .prepare:focus {outline:none;}
 @media(max-width:359px) {

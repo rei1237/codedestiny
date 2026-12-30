@@ -1,7 +1,7 @@
 {
   "_comment": "서비스 페이지 고유 산문. tmp-build-from-dump.mjs 가 렌더 덤프의 원문과 번역표를 합쳐 만든다. ko 는 화면 원문 그대로다.",
   "shellRuntime.f2412": {
-    "ko": "상대의 겉표현과 속마음 사이의 간극, 연락이 멈춘 현실적인 이유를 각각 다른 자리에서 확인합니다.",
+    "ko": "상대가 겉으로 하는 말과 속마음이 얼마나 다른지, 연락이 왜 멈췄는지를 각각 다른 자리에서 확인합니다.",
     "en": "We check the gap between the other person's outward expression and their inner mind, and the real reason contact stopped, each in a different position.",
     "ja": "相手の表向きの表現と本心のあいだの隔たり、連絡が止まった現実的な理由を、それぞれ別の位置で確認します。",
     "zh-CN": "把对方表面的表达与内心之间的落差，以及联系停下来的现实原因，分别放在不同的位置上确认。",
@@ -43,7 +43,7 @@
     "ms": "When contact continues but the direction of feeling is not visible, it is useful for reading the gap between expression and attitude."
   },
   "shellRuntime.f2415": {
-    "ko": "내 마음에 아직 남아 있는 것과 이미 지나간 것을 나눠 봅니다. 첫 번째 자리가 그 잔여량을 다룹니다.",
+    "ko": "내 마음에 아직 남은 것과 이미 지나간 것을 나눠 봅니다. 첫 번째 자리가 남은 마음을 보여 줍니다.",
     "en": "We separate what still remains in your heart from what has already passed. The first position deals with that residue.",
     "ja": "自分の心にまだ残っているものと、すでに過ぎ去ったものを分けて見ます。最初の位置がその残量を扱います。",
     "zh-CN": "把还留在你心里的东西与已经过去的分开来看。第一个位置处理的就是这份余量。",

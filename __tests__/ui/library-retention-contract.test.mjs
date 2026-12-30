@@ -13,7 +13,7 @@ test('Yeongnyangi and Ggulggul entry points stay distinct while sharing one read
  assert.match(await read('app/yeongnyangi/library/LibraryRedirect.tsx'),/location\.replace\(recordsHrefFrom\(window\.location\.search\)/);
  assert.match(await read('js/core/shell-sheet.js'),/cdOpenLibrary = function \(\) \{ window.location.assign\('\/records\/'\)/);
  assert.match(await read('app/yeongnyangi/_lib/reading-copy.ts'),/library:'영냥이 보관함'/);
- assert.match(await read('lib/records/copy.ts'),/title: '꿀꿀운세 보관함'/);
+ assert.match(await read('lib/records/copy.ts'),/title: '꿀꿀 운세 보관함'/);
 });
 test('purchase-bearing stores and writers never set a deletion deadline',async()=>{
  const models=await import('../../worker/lib/models.js');
