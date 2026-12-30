@@ -16,6 +16,7 @@ import { ZIWEI_HANJA } from '../../lib/ziwei-hanja.js';
 import { enrichZiweiPalaces } from './ziwei/reading-facts';
 import { ELEMENT_KO, PLANET_KO } from './block-anchors';
 import {yeoniBasisRows,type YeoniBasisRow} from './ask/one-question';
+import {yeoniDirection} from './ask/yeoni-direction';
 
 /** 자미 명반 한 칸. 저장 명반으로 표시할 때마다 다시 계산한다 — 강약 정본(lib/ziwei-star-strength.js)이 바뀌면 옛 결과 화면도 따라온다. */
 export interface ReadingZiweiStar{name:string;hanja:string|null;kind:'main'|'assistant'|'malefic';grade:string|null;gradeHanja:string|null;basis:'classical'|'modern-confirmed'|'disputed'|'modern-single'|null;hua?:string}
@@ -117,6 +118,7 @@ export function readingCharts(analysis:MasterAnalysis,manifest:ChapterSpec[], an
       }
     }
     const basis=manifest.some(chapter=>chapter.answerVersion)?yeoniBasisRows(d,context.facts):[];
+    const decided=basis.length?yeoniDirection(analysis)?.row:undefined;if(decided)basis.unshift(decided);
     return {domain:d,title:titles[d],groups,...(basis.length?{basis}:{}),...(d==='saju'&&f.tombAnalysis?{sajuTombs:storedSajuTombs(f.tombAnalysis)}:{}),limitations:d!=='saju'?context.limitations:context.engineVersion!==SAJU_ENGINE_VERSION?[...context.limitations,'이 보고서는 이전 계산 기준으로 작성되었습니다. 원국과 관련 해석의 정정 여부를 확인해야 합니다.']:context.natalCore?.version!==NATAL_CORE_VERSION?[...context.limitations,NATAL_BASIS_NOTE]:context.limitations,...(f.spreadId==='yeongnyangi_compatibility_six'?{relationship:true}:{}),source:d==='tarot'?'서버에 저장된 카드 배열':'구매 당시 저장된 계산 근거',...(d==='astrology'?{cusps:Array.isArray(f.houseCusps)?f.houseCusps.filter((n:unknown)=>typeof n==='number'):[]}: {})};
   });
 }

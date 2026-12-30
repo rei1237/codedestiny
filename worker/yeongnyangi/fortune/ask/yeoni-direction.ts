@@ -5,12 +5,12 @@ import type {AskCategory} from './contracts';
 import type {ChapterBody,ChapterSpec} from '../book-contracts';
 import {sexagenaryYearOfDate} from '../saju/sexagenary-year';
 import {JUDGEMENT_RULES} from './judgement-rules';
-import {yeoniBasisRows,yeoniGanji,yeoniHoldsBack,yeoniVerdictSide} from './one-question';
+import {yeoniBasisRows,yeoniGanji,yeoniHoldsBack,yeoniVerdictSide,type YeoniBasisRow} from './one-question';
 
 type Fact={label:string;value:unknown};
 type Side='go'|'stop';
 type Signal='combine'|'clash'|'none';
-export interface YeoniDirection {side:Side;name:string;verdict:string;reason:string;timing:string;action:string}
+export interface YeoniDirection {side:Side;name:string;verdict:string;reason:string;timing:string;action:string;row?:YeoniBasisRow}
 
 /** 정본의 시기·답 형태를 옮긴 표. 연애는 태어난 날과 부딪히는 해에만 멈추고, 재회는 태어난 날을 다시 잇는 합이 있어야 움직인다.
  * 결혼·이직·이사처럼 되돌리기 어려운 결정은 올해 운 하나로 가르지 않으므로 넣지 않는다. */
@@ -53,7 +53,9 @@ export function yeoniDirection(analysis:Analysis|undefined,told=''):YeoniDirecti
   :signal==='clash'?`${luck}이 태어난 날과 ${name}으로 부딪혀, 가까운 사이에서 말과 감정이 맞서기 쉬운 해예요.`
   :`${luck}은 태어난 날과 부딪히거나 이어지는 관계가 없어, ${category==='love'?'먼저 다가가는 일을 막아서는 기운이 보이지 않아요.':'끊어진 사이를 다시 이어 주는 힘이 아직 약해요.'}`;
  if(told&&yeoniVerdictSide(told)&&yeoniVerdictSide(told)!==side)return;
- return {side,name,reason,...lines(/연락|톡|문자|전화|안부|메시지/u.test(question),side)};
+ // 결과 화면의 근거 표에도 결론을 정한 관계를 싣는다.
+ const basisRow=name?{row:{name,place:`${year}년 운과 태어난 날 사이`,meaning:signal==='combine'?'가까운 사람과 서로 끌어당기는 힘이 생기는 해예요.':'가까운 사이에서 말과 감정이 맞서기 쉬운 해예요.'}}:{};
+ return {side,name,reason,...basisRow,...lines(/연락|톡|문자|전화|안부|메시지/u.test(question),side)};
 }
 /** 세 계약에 같이 싣는다. 결론을 모델에게 묻지 않고 알려 준다. */
 export const yeoniDirectionRule=(direction:YeoniDirection|undefined)=>direction?{settledAnswer:direction.verdict,settledReason:direction.reason,

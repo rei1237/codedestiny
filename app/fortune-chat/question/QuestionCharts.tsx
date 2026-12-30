@@ -129,7 +129,7 @@ export default function QuestionCharts({ row }: { row: ChatConsultation }) {
         <table className={styles.facts}>
           <caption>답에 참고한 근거</caption>
           <thead><tr><th scope="col">이름</th><th scope="col">쉬운 뜻</th></tr></thead>
-          <tbody>{basis.map((item) => <tr key={item.name}><th scope="row">{item.name}{item.place && <small>{item.place}</small>}</th><td>{item.meaning}</td></tr>)}</tbody>
+          <tbody>{basis.map((item) => <tr key={`${item.name}-${item.place || ""}`}><th scope="row">{item.name}{item.place && <small>{item.place}</small>}</th><td>{item.meaning}</td></tr>)}</tbody>
         </table>
       )}
       {places.length > 0 && (
