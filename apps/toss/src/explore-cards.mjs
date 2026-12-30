@@ -15,6 +15,7 @@ export function exploreCard(item){
 }
 
 // products: platform.saleProducts() 결과(토스에서 승인 가격이 읽힌 상품만 들어 있다).
+/** @param {any} price @param {{now?:number,products?:Array<{id:string,displayAmount?:string}>}} [options] */
 export function priceLabel(price,{now=Date.now(),products=[]}={}){
   if(price==='free')return {kind:'free',label:'무료'};
   if(price==='start')return {kind:'start',label:'무료로 시작'};
