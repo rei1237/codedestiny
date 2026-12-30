@@ -18,6 +18,7 @@ export const hanbiCharacter: ExpertCharacter = {
   title: { ko: "두 달집 사이의 거리를 재는 사람", en: "She measures the distance between two lunar mansions" },
   spriteFit: "card",
   spriteAspect: "2 / 3",
+  faceCrop: { x: 85, y: 125, size: 240, spriteWidth: 400 },
   moods: {
     idle: sprite("composed", "장부를 덮고 차분히 기다리는 서한비"),
     greet: sprite("smile", "부드럽게 맞이하는 서한비"),

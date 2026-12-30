@@ -37,5 +37,5 @@
 .entryExamples button { text-align:left; line-height:1.45; }
 .entry h1[data-cd-copy] { font-family:'Yeongnyangi Myeongjo',serif !important; font-weight:700; text-wrap:balance; word-break:keep-all; }
 .entry .entryLead { text-wrap:pretty; word-break:keep-all; }
-@media (max-height:640px) { .entry .entryFilm { display:none; } }
+@media (max-height:640px) { .entry .entryFilm { display:none; } .entry .entryFilm:has([data-yn-pose]) { display:block; max-width:128px; margin-bottom:8px; } }
 .entry .shortLink{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:var(--yn-gold);text-decoration:underline;text-underline-offset:4px;text-align:center}

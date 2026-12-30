@@ -1235,9 +1235,10 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
     --yh-shade: linear-gradient(180deg, color-mix(in srgb, var(--cd-bg) 10%, transparent) 0%, color-mix(in srgb, var(--cd-bg) 34%, transparent) 30%, color-mix(in srgb, var(--cd-bg) 90%, transparent) 47%, var(--cd-bg) 62%);
   }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting { text-align: center; }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-character { grid-area: art; position: relative; width: 100%; align-self: start; }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-portrait-stage { height: clamp(172px, 48vw, 212px); }
-  #cdHomeFunnel .yh-home .yh-entry-scene .yh-character-caption { position: absolute; right: 0; bottom: 4px; max-width: min(58%, 16em); font-size: 13px; text-wrap: balance; }
+  /* 캐릭터(사람·꽃돼지)는 왼쪽, 말풍선은 오른쪽에 나란히 둔다 — 말풍선이 소매·발·책을 덮지 않게 폭을 나눈다. */
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-character { grid-area: art; position: relative; width: min(100%, 400px); align-self: start; }
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-portrait-stage { height: clamp(172px, 48vw, 212px); justify-items: start; }
+  #cdHomeFunnel .yh-home .yh-entry-scene .yh-character-caption { position: absolute; right: 0; bottom: 4px; max-width: 44%; font-size: 13px; text-wrap: balance; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule { grid-area: rule; justify-self: center; width: 140px; margin: 4px 0 0; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-moon-rule::before { content: ""; height: 1px; flex: 1; background: currentColor; }
   #cdHomeFunnel .yh-home .yh-entry-scene .yh-greeting h1 { grid-area: title; margin: 0; font-size: clamp(28px, 8vw, 34px); line-height: 1.24; letter-spacing: -0.01em; }

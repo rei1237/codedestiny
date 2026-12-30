@@ -1,4 +1,5 @@
 'use client';
+import ConsultationMotion from '../ConsultationMotion';
 import {useEffect,useRef,useState} from 'react';
 import {fortuneApi,FortuneApiError,loginForCurrentPage,checkoutPath,type FortuneRecord,type PublicTarotSpread} from '../../_lib/api';
 import type {ReadingLocale} from '@/worker/yeongnyangi/fortune/reading-locale';
@@ -63,7 +64,7 @@ export default function TarotCardPick({row,spread:source,siteLocale,onRow,submit
    <p>{drawn?copy.sealed:ritual.intro}</p>
    <p className={styles.progress} role="status" aria-live="polite">{copy.pickProgress(drawn?count:picks.length,count)}{current?` · ${copy.pickNow(current.label)}`:picks.length===count||drawn?` · ${copy.pickDone}`:''}</p>
   </header>
-  {!drawn&&!advisor&&<div className={styles.ritualGuide}><img src="/assets/yeongnyangi/profiles/welcome.webp" width={56} height={56} alt=""/><p>{ritual.guide}</p></div>}
+  {!drawn&&!advisor&&<div className={styles.ritualGuide}><ConsultationMotion size="badge" pose={picks.length===count?'discover':'tarot'} line={shuffling?ritual.shuffling:current?.question||ritual.guide}><img src="/assets/yeongnyangi/profiles/welcome.webp" width={56} height={56} alt=""/></ConsultationMotion><p>{ritual.guide}</p></div>}
   <div className={styles.readingTable}>
   <TarotSpreadLayout locale={locale} spread={spread} cards={cards} active={current?.id} list={false} numbering="draw"/>
   </div>

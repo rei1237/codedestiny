@@ -1,5 +1,6 @@
 'use client';
 
+import ConsultationMotion from './ConsultationMotion';
 import YeongnyangiRoomScene from './YeongnyangiRoomScene';
 import YeongnyangiReadingSprite from './YeongnyangiReadingSprite';
 import type {Product} from '@/worker/yeongnyangi/payments/catalog';
@@ -43,8 +44,10 @@ export default function ReadingLoading({stage='fetching',saved=0,total=0,product
  const chapterTitle=spec?(ko?spec.title:v7Label(spec.titleKey,locale)):undefined;
  const elapsed=useElapsed(timing&&stage!=='fetching');
  return <div className={[styles.loading,compact?styles.compact:''].join(' ')} data-reading-stage={stage} data-reading-domain={domain} data-reading-count={counted?'determinate':'indeterminate'}>
-  {/* While the server writes, Yeongnyangi reads from a sprite sheet; the room film stays as the fallback (2026-11-25). */}
-  {timing && product ? <YeongnyangiReadingSprite domain={domain} fallback={<YeongnyangiRoomScene domain={domain}/>}/> : <div className={styles.scene} aria-hidden="true">
+  {/* Keep all existing domain-specific sprites and room films as fallbacks. */}
+  {timing && product ? <ConsultationMotion size="stage" pose={stage==='verifying'?'discover':domain==='tarot'?'tarot':domain==='saju'?'read':'discover'} line={chapterTitle||title}>
+    <YeongnyangiReadingSprite domain={domain} fallback={<YeongnyangiRoomScene domain={domain}/>}/>
+   </ConsultationMotion> : <div className={styles.scene} aria-hidden="true">
    <picture><source media="(max-width: 600px)" srcSet="/assets/yeongnyangi/night/consultation-room-mobile.webp"/><img src="/assets/yeongnyangi/night/consultation-room.webp" alt="" decoding="async"/></picture>
    <img className={styles.master} src="/images/brand/yeongnyangi-meditating-v2.webp" alt="" width="480" height="480"/>
   </div>}

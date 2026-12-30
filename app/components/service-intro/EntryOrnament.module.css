@@ -15,4 +15,5 @@
   content: ""; width: min(8%, 44px); height: 4px;
   border-block: 1px solid #ae9ac488; border-radius: 50%;
 }
-.school img { width: clamp(25px, 5vw, 44px); height: 24px; object-fit: contain; }
+/* 틀이 좁으면(영냥이 질문 화면 260px) 물고기가 함께 줄어든다. */
+.school img { flex: 0 1 clamp(25px, 5vw, 44px); min-width: 0; height: 24px; object-fit: contain; }

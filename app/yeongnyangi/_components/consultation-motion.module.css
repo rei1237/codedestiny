@@ -1,0 +1,76 @@
+.motion {
+  position: relative;
+  display: block;
+  flex: none;
+  pointer-events: none;
+  isolation: isolate;
+  aspect-ratio: 1;
+}
+.motion[data-yn-pose] > :is(img, canvas) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.motion[data-yn-pose] > img {
+  transform: scale(0.95);
+}
+.motion[data-playing] > img,
+.motion:not([data-playing]) > canvas {
+  visibility: hidden;
+}
+
+.room,
+.stage {
+  width: 100%;
+  aspect-ratio: 3/2;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid var(--yn-line);
+  background:
+    radial-gradient(ellipse at center, #44325933, #16102cad 85%),
+    var(--yn-scene-image, none) center 60% / cover;
+}
+.room::before,
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  margin: auto;
+  height: 90%;
+  aspect-ratio: 1;
+  border: 1px solid #eacf9796;
+  border-radius: 50%;
+  box-shadow: inset 0 0 24px #eacc924d;
+  background: radial-gradient(ellipse, #7561a240, #1a123b82);
+}
+.stage {
+  max-width: 30rem;
+}
+.badge {
+  width: clamp(72px, 19vw, 100px);
+}
+.sample {
+  float: right;
+  width: clamp(86px, 24vw, 130px);
+  margin: 0 0 6px 12px;
+}
+.portrait[data-yn-pose] {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .motion[data-yn-pose] > img {
+    visibility: visible;
+  }
+  .motion[data-yn-pose] > canvas {
+    visibility: hidden;
+  }
+}

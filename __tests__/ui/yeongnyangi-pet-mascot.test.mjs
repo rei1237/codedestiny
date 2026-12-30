@@ -20,16 +20,19 @@ function loadTs(input){
  vm.runInThisContext('(function(require,module,exports){'+js+'\n})')((id)=>id.endsWith('.css')?new Proxy({},{get:(_,key)=>key==='__esModule'?false:key}):stubs[id]??require(id.startsWith('@/')?'../../'+id.slice(2):id),mod,mod.exports);
  return mod.exports;
 }
+stubs['@/src/hooks/useSpritePlaybackGate']=loadTs(fs.readFileSync('src/hooks/useSpritePlaybackGate.ts','utf8'));
+stubs['./landingPetRig']=loadTs(fs.readFileSync(root+'/landingPetRig.ts','utf8'));
 stubs['./useLandingPetMotion']=loadTs(fs.readFileSync(root+'/useLandingPetMotion.ts','utf8'));
 const {default:PetMascot,RoomPetMascot}=loadTs(source);
-async function harness(run,{variant,reducedMotion=false,component=PetMascot}={}){
+async function harness(run,{variant,reducedMotion=false,component=PetMascot,setup}={}){
  const dom=new JSDOM('<div id="root"></div>',{url:'https://test.invalid'});
- dom.window.matchMedia=query=>({matches:reducedMotion&&query==='(prefers-reduced-motion: reduce)'});
- const saved=Object.fromEntries(['window','document','IS_REACT_ACT_ENVIRONMENT'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
+ dom.window.matchMedia=query=>({matches:reducedMotion&&query==='(prefers-reduced-motion: reduce)',addEventListener(){},removeEventListener(){}});
+ const saved=Object.fromEntries(['window','document','IS_REACT_ACT_ENVIRONMENT','Image','Path2D','IntersectionObserver'].map(k=>[k,Object.getOwnPropertyDescriptor(globalThis,k)]));
  Object.assign(globalThis,{window:dom.window,document:dom.window.document,IS_REACT_ACT_ENVIRONMENT:true});
  const host=document.getElementById('root'),root=createRoot(host);
  const calls=[];
  try{
+  setup?.(dom);
   await act(async()=>root.render(React.createElement(component,{variant,alt:'기다리는 영냥이',onReact:row=>calls.push(row)})));
   const btn=host.querySelector('button');
   const image=()=>btn.querySelector('[data-pet-sprite] img');
@@ -115,3 +118,106 @@ test('landing keeps the original picture and announces reactions when motion is 
  assert.match(host.querySelector('[role=status]').textContent,/앞발을 들어 인사/);
  assert.deepEqual(calls,[0,1]);
 },{variant:'landing',reducedMotion:true}));
+
+// Keep the browser clock under test control. Decode the existing blink strip and
+// the mobile 4×4 sheets only when requested, without hitting any real network.
+function motionEnvironment(dom) {
+ const w=dom.window, callbacks=new Map(), requests=[];
+ let request=0, visibility, draws=0;
+ const context=new Proxy({drawImage(){draws++;}}, {get:(target,key)=>target[key]??(()=>{})});
+ w.HTMLCanvasElement.prototype.getContext=()=>context;
+ Object.defineProperty(w.HTMLImageElement.prototype,'naturalWidth',{get(){return 800;},configurable:true});
+ w.HTMLImageElement.prototype.decode=async()=>{};
+ Object.defineProperty(w.document,'hidden',{value:false,writable:true,configurable:true});
+ w.matchMedia=query=>({matches:query==='(max-width: 699px)',addEventListener(){},removeEventListener(){}});
+ w.requestAnimationFrame=cb=>{callbacks.set(++request,cb);return request;};
+ w.cancelAnimationFrame=id=>callbacks.delete(id);
+ globalThis.IntersectionObserver=class {
+  constructor(cb){visibility=cb;}
+  observe(){} disconnect(){}
+ };
+ globalThis.Path2D=class {};
+ globalThis.Image=class {
+  set src(value) {
+   requests.push(value);
+   const blink=value.endsWith('mascot-sheet.webp');
+   this.naturalWidth=blink?972:2304;
+   this.naturalHeight=blink?160:2304;
+  }
+  decode(){return Promise.resolve();}
+  removeAttribute(){}
+ };
+ return {
+  requests,
+  visible:value=>act(async()=>visibility([{isIntersecting:value}])),
+  hidden:value=>act(async()=>{document.hidden=value;document.dispatchEvent(new w.Event('visibilitychange'));}),
+  step:ms=>act(async()=>{
+   const ticks=[...callbacks.values()];callbacks.clear();
+   for(const cb of ticks)cb(ms);
+  }),
+  pending:()=>callbacks.size,
+  drawn:()=>draws,
+ };
+}
+
+test('landing moves the original on demand, pauses offscreen, and releases its canvas on motion opt-out',async()=>{
+ let clock;
+ await harness(async({host,btn,calls})=>{
+  const idle=host.querySelector('[data-pet-rig]');
+  const still=host.querySelector('button[aria-pressed]');
+  assert.deepEqual(clock.requests,[]);
+  await clock.visible(true);
+  assert.equal(idle.dataset.petRig,'ready');
+  assert.ok(idle.width>1&&idle.width<=672);
+  assert.equal(clock.requests.length,1);
+  assert.match(clock.requests[0],/mascot-sheet\.webp$/);
+  const first=clock.drawn();
+  await clock.step(16);await clock.step(50);
+  assert.ok(clock.drawn()>first);
+  await clock.visible(false);
+  assert.equal(idle.dataset.petRig,'idle');
+  assert.equal(idle.width,1);
+  assert.equal(clock.pending(),0);
+  await clock.visible(true);
+  assert.equal(clock.pending(),1);
+  await clock.hidden(true);
+  assert.equal(clock.pending(),0);
+  await clock.hidden(false);
+  assert.equal(clock.pending(),1);
+  await act(async()=>still.click());
+  assert.equal(clock.pending(),0);
+  assert.equal(still.getAttribute('aria-pressed'),'true');
+  assert.ok(btn.querySelector('img:not(.inactive)'));
+  const saved=clock.requests.length;
+  await act(async()=>btn.click());
+  assert.deepEqual(calls,[0]);
+  assert.equal(clock.requests.length,saved);
+  await act(async()=>still.click());
+  assert.equal(clock.pending(),1);
+ },{variant:'landing',setup:dom=>clock=motionEnvironment(dom)});
+ assert.equal(clock.pending(),0);
+});
+
+test('each landing action loads just its mobile sheet and then returns to the idle rig',async()=>{
+ let clock;
+ await harness(async({host,calls})=>{
+  await clock.visible(true);
+  const actions=host.querySelectorAll('[role="group"] button');
+  assert.deepEqual([...actions].map(button=>button.textContent),['인사하기','말 걸기','간식 주기','놀아 주기']);
+  for(const [n,name] of ['wave','tilt','hug','hop'].entries()){
+   await act(async()=>actions[n].click());
+   assert.equal(clock.requests.at(-1),'/assets/yeongnyangi/original/pet-v2/'+name+'-mobile.webp');
+   assert.equal(host.querySelector('[data-pet-sprite]').dataset.petSprite,'active');
+   assert.equal(host.querySelector('[data-pet-rig]').dataset.petRig,'idle');
+   assert.equal(clock.pending(),1);
+   await clock.step(n*2000+10);
+   await clock.step(n*2000+1700);
+   assert.equal(host.querySelector('[data-pet-rig]').dataset.petRig,'ready');
+   assert.equal(host.querySelector('[data-pet-sprite]').width,1);
+   assert.equal(clock.pending(),1);
+  }
+  assert.deepEqual(calls,[1,0,2,3]);
+  assert.equal(clock.requests.length,5);
+ },{variant:'landing',setup:dom=>clock=motionEnvironment(dom)});
+ assert.equal(clock.pending(),0);
+});
