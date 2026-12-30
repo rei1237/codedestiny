@@ -58,16 +58,34 @@ export function yeoniNamedBasis(domain:DomainId,facts:readonly Fact[]):string[]{
 }
 /** 답 장에서는 공통 문단 순서와 "이렇게 하면 도움이 된다" 문구 지시를 빼고 문단 수와 분량만 남긴다. */
 export const yeoniReadingDepth=<T extends object>(depth:T)=>{const {flow,help,...rest}=depth as T&{flow?:unknown;help?:unknown};return rest;};
+// 손님이 맨 먼저 읽는 첫 장의 짧은 답과 답 장이 같은 문장으로 지시를 받는다.
+const YEONI_VERDICT='할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다.';
+/** 답 장이 아닌 연이의 장에도 거는 말투 규칙. 약점을 도움 행동으로 잇는 공통 흐름은 막지 않는다. */
+const YEONI_VOICE='눈앞의 한 사람에게 이야기하듯 손님이 적은 상황을 짚어 말한다. 데이터, 계산된 근거, 명반, 천문학, 신호와 조건들 같은 보고서 말투와 뜻이 불분명한 비유를 쓰지 않는다.';
+/** 약점 다음에 도움 행동을 말하는 순서는 지키고, 그 순서를 알리는 문구만 막는다. */
+export const YEONI_CHAPTER_VOICE=YEONI_VOICE+' 약점을 말한 뒤 도움이 되는 행동으로 잇는 순서는 지키되, "이렇게 하면 도움이 된다"는 말을 그대로 쓰지 않고 할 일을 바로 말한다. 다른 지시가 그 말을 쓰라고 해도 이 규칙을 따른다.';
+const YEONI_PLAIN_WORDS=YEONI_VOICE+' "이렇게 하면 도움이 됩니다" 같은 예고 문장 없이 할 일을 바로 말한다. 앞에서 한 조언을 말만 바꾸어 되풀이하지 않는다.';
 /** 답 장의 요청 맨 끝에 놓는 규칙. 앞의 공통 문단 순서와 "용어는 최소로"가 답과 근거를 밀어내지 않게 한다. */
-export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[]){const named=yeoniNamedBasis(domain,facts);return {
- priority:'이 장에서는 이 규칙이 readingDepth의 문단 순서, 공감을 먼저 전하라는 지시, 전문 용어를 줄이라는 지시보다 먼저다. 문단 수와 분량은 그대로 지킨다.',
- firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. 할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다. 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
- summary:'summary와 questionAnswers도 같은 결론을 말하고 서로 어긋나지 않는다.',
- evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다.`,
- ...(named.length?{namedBasis:named,namedBasisRule:'namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않는다.'}:{}),
- oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 "이럴 때는 달라져요"라는 조건 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다.',
- plainWords:'눈앞의 한 사람에게 이야기하듯 손님이 적은 상황을 짚어 말한다. 데이터, 계산된 근거, 명반, 천문학, 신호와 조건들 같은 보고서 말투와 뜻이 불분명한 비유를 쓰지 않는다. "이렇게 하면 도움이 됩니다" 같은 예고 문장 없이 할 일을 바로 말한다. 앞에서 한 조언을 말만 바꾸어 되풀이하지 않는다.',
- split:'meaning에서는 결론과 가장 강한 근거 하나, 달라지는 조건, 오늘 할 행동을 쓴다. evidence 소절에서는 나머지 근거를 하나씩 풀고 meaning에서 한 말을 되풀이하지 않는다.',
+export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],todayAction=''){const named=yeoniNamedBasis(domain,facts);return {
+ priority:'이 장에서는 이 규칙이 다른 공통 지시보다 먼저다. 공감을 먼저 전하라, 전문 용어를 줄여라, 성향과 약점을 말한 뒤 "이렇게 하면 도움이 된다"로 이어라, 근거를 professionalEvidenceNames의 묶음 이름으로 불러라, 앞 장에서 푼 근거는 한 줄로만 가리켜라, 먼저 할 때와 기다릴 때의 조건을 나란히 적어라 같은 지시와 부딪히면 이 규칙을 따른다. 문단 수와 분량은 readingDepth를, 출력 형식과 근거에 없는 사실을 쓰지 않는 규칙은 그대로 지킨다. 손님은 화면에서 이 장을 앞 장보다 먼저 읽는다. "앞에서 본 것처럼"처럼 앞 장을 가리키지 않으며, 이미 답한 결론과 같은 결론으로 시작해도 된다.',
+ firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
+ summary:'summary에는 결론을 다시 적지 않고, 같은 방향에서 그 결론을 받치는 가장 큰 이유와 결론이 달라지는 조건을 쓴다. fixedConclusions가 있으면 meaning의 첫 문장도 그 결론과 같은 쪽을 새 말로 말한다.',
+ evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다. 앞 장에서 이미 푼 근거라도 이름은 다시 부르고, 뜻은 한 문장으로만 짚은 뒤 이번 질문에 닿는 의미를 새로 쓴다.`,
+ ...(named.length?{namedBasis:named,namedBasisRule:'namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않고, "원국의 합·충·형 관계"나 "대운의 흐름" 같은 묶음 이름 대신 이 이름을 쓴다. 괄호 안은 그 관계가 놓인 자리이니 옮겨 적지 않고 "태어난 해와 태어난 날 사이"처럼 풀어 말한다. sources에 넣을 id는 일간이면 saju.dayMaster, 합이나 충이면 saju.natalInteractions, 대운이면 saju.majorLuck이다.'}:{}),
+ oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 결론이 달라지는 조건을 말하는 문장 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다. highlights와 persona도 같은 결론만 말한다. 기다리라는 결론이면 보낼 문장을 제안하지 않는다.',
+ ...(todayAction?{todayAction,todayActionRule:'todayAction은 앞에서 손님에게 이미 권한 오늘 할 일이다. 다른 행동을 새로 권하지 않고, 같은 행동을 언제 어떻게 하면 되는지 더 구체적으로 풀어 준다.'}:{}),
+ plainWords:YEONI_PLAIN_WORDS,
+ split:'meaning의 문단은 차례로 결론과 공감, 가장 강한 근거 하나, 결론이 달라지는 조건, 오늘 할 행동을 맡는다. evidence 소절의 문단은 차례로 나머지 근거 하나의 뜻과 손님에게 나타나는 모습, 또 다른 근거의 뜻과 모습, 그 근거들이 함께 결론을 받치는 까닭, 지금 시기에 특히 살필 점을 맡는다. 근거가 모자라면 없는 것을 만들지 않고 같은 근거가 잘 쓰일 때와 지나칠 때를 나누어 푼다. 문단마다 맡은 이야기만 하고 meaning에서 한 말을 되풀이하지 않는다.',
+};}
+/** 첫 장에 실리는 짧은 답의 규칙. 결과 화면 맨 위 "연이의 답"이 이 글이다. 본문 규칙은 그대로 두고 questionAnswers에만 답 장과 같은 기준을 건다. */
+export function yeoniShortAnswerContract(domain:DomainId,facts:readonly Fact[]=[]){const named=yeoniNamedBasis(domain,facts);return {
+ scope:'이 규칙은 questionAnswers에만 적용한다. 손님이 결과 화면에서 가장 먼저 읽는 연이의 답이다. 전문 용어를 줄이라는 지시, professionalEvidenceNames의 묶음 이름, 공감을 먼저 짚으라는 지시, timing에 기준일과 요청 기간과 한계를 적으라는 지시와 부딪히면 questionAnswers에서는 이 규칙을 따른다. 본문 소절은 sectionContract와 readingDepth를, 항목마다의 분량은 answerLength를 그대로 따른다.',
+ answer:'answer의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 결론은 하나만 고른다. 손님의 상황을 되풀이하는 말, 위로, 성향 설명으로 시작하지 않는다.',
+ reason:`reason에서는 calculatedData에 실제로 있는 근거 두 가지를 이름 그대로 부르고, 쉬운 뜻과 이번 질문에 닿는 의미를 잇는다. 근거가 하나뿐이면 하나만 쓴다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 않는다.${named.length?' namedBasis는 이 손님의 사주에서 계산된 이름이다. 이 가운데 두 가지를 적힌 이름 그대로 부르되, 괄호 안의 자리는 "태어난 해와 태어난 날 사이"처럼 풀어 말한다.':''}`,
+ ...(named.length?{namedBasis:named}:{}),
+ timing:'timing은 timingVoice의 names가 있으면 이번 질문에 닿는 시기 하나를 이름과 기간으로 부르고, 그때 조심할 점이나 결론이 달라지는 조건 하나를 잇는다. names가 없으면 달라지는 조건만 적는다. 근거에 없는 날짜는 만들지 않는다.',
+ action:'action은 결론과 같은 방향의 행동 하나다. 결론과 반대되는 행동은 권하지 않는다.',
+ plainWords:YEONI_PLAIN_WORDS,
 };}
 
 export function oneQuestionManifest(domain:DomainId,plan:OneQuestionPlan,...rest:Parameters<typeof questionManifest> extends [any,any,...infer R]?R:never):Manifest{

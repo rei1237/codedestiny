@@ -44,6 +44,7 @@ const filename=path.resolve('yeoni-one-question-evidence-tests.cjs'),loaded=new 
 const m=loaded.exports;
 const env={...ENGINE_ROLLOUT_FLAGS,GEMINIF_API_KEY:'mock-never-sent',LLM_DRY_RUN:'false'};
 const DOMAINS=['saju','ziwei','sukuyo','vedic','astrology','tarot'];
+const BASIS={saju:'일간',ziwei:'명궁',vedic:'라그나',astrology:'상승',sukuyo:'본명숙',tarot:'카드'};
 const decision=(extra={})=>({version:m.QUESTION_POLICY_VERSION,category:'love',target:'self',horizon:'current',situation:'연락을 망설이고 있어요',options:'',period:'',constraints:'',confirmed:true,...extra});
 const CONTACT='그 사람에게 먼저 연락해도 될지 궁금해요';
 async function prepare(domain,{question=CONTACT,scope={},persona='yeoni',plan='core'}={}){globalThis.__yeoniEvidence.rows=new Map();
@@ -122,13 +123,13 @@ test('연이에게 가는 요청에는 연이의 말투만 있고 영냥이 이�
 });
 
 test('답 장의 요청은 결론부터 쓰고 근거를 이름으로 부르라는 규칙으로 끝난다',async()=>{
- const names={saju:'일간',ziwei:'명궁',vedic:'라그나',astrology:'상승',sukuyo:'본명숙',tarot:'카드'};
  for(const domain of DOMAINS){
   const row=await prepare(domain),sent=await capture(requestOf(row)),rules=JSON.parse(sent.domainRules);
   assert.equal(Object.keys(rules).at(-1),'yeoniAnswer',domain);
   assert.ok(sent.system.endsWith(rules.yeoniAnswer.firstSentence),domain);
-  assert.match(rules.yeoniAnswer.priority,/readingDepth/);
-  assert.ok(rules.yeoniAnswer.evidence.includes(names[domain]),domain);
+  // 요청 안에서 부딪히는 공통 지시를 하나씩 짚어 어느 쪽을 따를지 밝힌다.
+  for(const phrase of ['readingDepth','공감을 먼저','전문 용어를 줄여라','professionalEvidenceNames','앞 장에서 푼 근거'])assert.ok(rules.yeoniAnswer.priority.includes(phrase),`${domain} ${phrase}`);
+  assert.ok(rules.yeoniAnswer.evidence.includes(BASIS[domain]),domain);
   // 다른 장과 표시가 없는 옛 주문에는 들어가지 않는다.
   const other=row.snapshot.manifest.find(chapter=>chapter.layoutRole!=='answer'),{answerVersion,...stored}=answerOf(row);
   assert.ok(answerVersion);
@@ -141,11 +142,62 @@ test('답 장의 요청은 결론부터 쓰고 근거를 이름으로 부르라�
 test('사주 답 장은 계산된 근거의 이름을 짚어 주고 예고 문장을 시키지 않는다',async()=>{
  const row=await prepare('saju'),sent=await capture(requestOf(row)),rules=JSON.parse(sent.domainRules);
  assert.deepEqual(rules.yeoniAnswer.namedBasis,['일간 계수','축미충(년주와 일주)','정계충(년주와 일주)','지금 지나는 을사 대운']);
+ // 묶음 이름으로 뭉뚱그리지 말라는 예는 실제로 함께 보내는 이름이어야 한다.
+ for(const key of ['natalInteractions','majorLuck'])assert.ok(rules.yeoniAnswer.namedBasisRule.includes(rules.professionalEvidenceNames[key]),key);
  assert.deepEqual(Object.keys(rules.readingDepth),['rule','sections']);
  for(const domain of DOMAINS.filter(x=>x!=='saju'))assert.equal('namedBasis' in JSON.parse((await capture(requestOf(await prepare(domain)))).domainRules).yeoniAnswer,false,domain);
  // 다른 장은 공통 문단 순서를 그대로 받는다.
  const other=row.snapshot.manifest.find(chapter=>chapter.layoutRole!=='answer');
  assert.ok(JSON.parse((await capture({...requestOf(row),chapter:other})).domainRules).readingDepth.flow);
+});
+
+test('결과 맨 위에 놓이는 첫 장의 짧은 답도 결론과 근거 이름으로 답하고 본문 규칙은 그대로다',async()=>{
+ for(const domain of DOMAINS){
+  const row=await prepare(domain),[first,second]=row.snapshot.manifest,rulesOf=async chapter=>JSON.parse((await capture({...requestOf(row),chapter})).domainRules);
+  assert.equal(row.snapshot.analysis.consultation.questions[0].chapterId,first.id,domain);
+  const {answerVersion,...stored}=first,rules=await rulesOf(first),{yeoniShortAnswer:short,yeoniVoice,...rest}=rules;
+  assert.equal(Object.keys(rules).at(-1),'yeoniShortAnswer',domain);
+  for(const key of ['answer','reason','timing','action'])assert.ok(short[key].startsWith(key),`${domain} ${key}`);
+  assert.ok(short.reason.includes(BASIS[domain]),domain);
+  assert.deepEqual(short.namedBasis,domain==='saju'?['일간 계수','축미충(년주와 일주)','정계충(년주와 일주)','지금 지나는 을사 대운']:undefined,domain);
+  // 옛 주문의 첫 장은 이 규칙만 없고 나머지는 같다. 질문이 배정되지 않은 장과 답 장에는 붙지 않는다.
+  assert.deepEqual(await rulesOf(stored),rest,domain);
+  for(const chapter of [second,answerOf(row)])assert.equal('yeoniShortAnswer' in await rulesOf(chapter),false,domain);
+ }
+ const cat=await prepare('saju',{persona:''});
+ assert.doesNotMatch(JSON.stringify(await capture({...requestOf(cat),chapter:cat.snapshot.manifest[0],persona:undefined})),/yeoniShortAnswer/);
+});
+
+test('답 장이 아닌 연이의 장에도 보고서 말투를 쓰지 말라는 규칙이 가고 상담 흐름은 그대로다',async()=>{
+ const row=await prepare('saju'),rulesOf=async(chapter,extra={})=>JSON.parse((await capture({...requestOf(row),...extra,chapter})).domainRules);
+ for(const chapter of row.snapshot.manifest){
+  const rules=await rulesOf(chapter),{answerVersion,...stored}=chapter;
+  assert.equal('yeoniVoice' in await rulesOf(stored),false,'옛 주문에는 없다');
+  if(chapter.layoutRole==='answer'){assert.equal('yeoniVoice' in rules,false);continue;}
+  for(const word of ['데이터','명반','천문학','비유'])assert.ok(rules.yeoniVoice.includes(word),word);
+  assert.match(rules.yeoniVoice,/약점을 말한 뒤 도움이 되는 행동으로 잇는 순서는 지키되/);
+  assert.ok(rules.readingDepth.flow);
+ }
+ const cat=await prepare('saju',{persona:''});
+ assert.doesNotMatch(JSON.stringify(await capture({...requestOf(cat),chapter:cat.snapshot.manifest[1],persona:undefined})),/yeoniVoice/);
+});
+
+test('결과에서 먼저 읽는 두 글이 공통 지시와 부딪혀도 결론·행동·근거가 한 방향으로 이어진다',async()=>{
+ const row=await prepare('saju'),[first]=row.snapshot.manifest,rulesOf=async input=>JSON.parse((await capture(input)).domainRules);
+ const short=(await rulesOf({...requestOf(row),chapter:first})).yeoniShortAnswer;
+ for(const phrase of ['공감을 먼저','기준일','한계'])assert.ok(short.scope.includes(phrase),phrase);
+ assert.match(short.reason,/근거 두 가지/);
+ const previous=[{chapterId:first.id,summary:'요약',example:'',topics:[],highlights:[],blocks:[],questionAnswers:[{questionId:'q1',answer:'네, 먼저 안부를 보내 보세요.',reason:'이유',timing:'조건',action:'오늘 안부 한 줄을 보내 보세요.'}]}];
+ const answer=(await rulesOf(requestOf(row,previous))).yeoniAnswer;
+ assert.equal(answer.todayAction,'오늘 안부 한 줄을 보내 보세요.');
+ assert.equal('todayAction' in (await rulesOf(requestOf(row))).yeoniAnswer,false);
+ assert.match(answer.priority,/앞 장보다 먼저 읽는다/);
+ for(const phrase of ['highlights','persona','보낼 문장'])assert.ok(answer.oneVerdict.includes(phrase),phrase);
+ assert.doesNotMatch(answer.oneVerdict,/이럴 때는 달라져요/);
+ // 이름을 부른 근거의 id 는 실제로 이 장에 실린 id 여야 한다.
+ const ids=m.selectChapterFacts(row.snapshot.analysis.contexts.saju,answerOf(row),'general').map(fact=>fact.id),told=answer.namedBasisRule.match(/saju\.\w+/g);
+ assert.deepEqual(told,['saju.dayMaster','saju.natalInteractions','saju.majorLuck']);
+ for(const id of told)assert.ok(ids.includes(id),id);
 });
 
 test('연이 한 질문의 답에는 이음말이 자동으로 끼어들지 않는다',async()=>{
@@ -155,6 +207,18 @@ test('연이 한 질문의 답에는 이음말이 자동으로 끼어들지 않�
  const {answerVersion,...stored}=chapter;
  assert.notEqual(text(m.finishCounselChapter(body,{...input,chapter:stored},()=>false)),text(body),'옛 주문에서는 지금처럼 끼어든다');
  assert.equal(text(m.finishCounselChapter(body,input,()=>false)),text(body));
+});
+
+test('첫 장의 짧은 답에는 연도 문장이 자동으로 붙지 않고 시기는 요청에서 이름으로 부르게 한다',async()=>{
+ const row=await prepare('saju'),[first]=row.snapshot.manifest,input={...requestOf(row),chapter:first},{answerVersion,...stored}=first;
+ const answer={questionId:'q1',answer:'네, 먼저 안부를 보내 보세요.',reason:'일간 계수는 서운함을 오래 담아 두는 편이에요.',timing:'답이 짧게라도 오면 이어 가고, 답이 없으면 거기서 멈추세요.',action:'오늘 안부 한 줄을 보내 보세요.'};
+ const body={summary:'먼저 안부를 보내 보세요.',questionAnswers:[answer],blocks:first.sections.map(section=>({id:section.id,title:'제목',paragraphs:['일간 계수는 조용히 스며드는 물이에요.']}))};
+ const timingOf=chapter=>m.finishCounselChapter(body,{...input,chapter},()=>false).questionAnswers[0].timing;
+ assert.match(timingOf(stored),/세운의 해/,'옛 주문에서는 지금처럼 붙는다');
+ assert.equal(timingOf(first),answer.timing);
+ const rules=JSON.parse((await capture(input)).domainRules);
+ assert.ok(rules.timingVoice.names.length);
+ assert.match(rules.yeoniShortAnswer.timing,/timingVoice의 names/);
 });
 
 test('같은 명식이라도 질문이 다르면 답 장의 지시와 근거가 달라진다',async()=>{
