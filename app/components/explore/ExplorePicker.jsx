@@ -119,7 +119,7 @@ export default function ExplorePicker({ cards, copy, promo, until, pick, onPick,
       {step === 'concern' && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- 공용 추천 안내 그림 */}
-          <img className={s.guide} src="/images/explore/yeoni-mascot.webp" width="768" height="768" alt="" decoding="async" />
+          <img className={s.guide} src="/images/explore/yeoni-mascot-320.webp" width="320" height="320" alt="" decoding="async" />
           <div className={s.suits}>
             {PICK_CONCERNS.map(({ id }) => (
               <button key={id} type="button" onClick={() => move({ concern:id })}>

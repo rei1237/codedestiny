@@ -72,7 +72,7 @@ test('연이의 추천은 섞는 동안 탭을 막고 한 장과 전체 보기 �
   const linkIds = () => [...document.querySelectorAll('a')].map(link => link.dataset.exploreService);
   try {
     await act(async () => render(first));
-    assert.equal(document.querySelector('img').getAttribute('src'), '/images/explore/yeoni-mascot.webp');
+    assert.equal(document.querySelector('img').getAttribute('src'), '/images/explore/yeoni-mascot-320.webp');
     await press(copy.pick.concerns.people);
     await press(copy.pick.modes.deep);
     assert.equal(stage(), 'deck');

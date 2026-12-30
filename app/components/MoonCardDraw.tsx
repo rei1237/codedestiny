@@ -164,7 +164,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                 <span className={styles.front} data-draw-art="">
                   <picture>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img data-cd-image={`home.draw.${card.side}.image`} src={card.art} srcSet={`${card.art} 576w, ${card.art.replace("-576.webp", "-960.webp")} 960w`} sizes="(max-width: 600px) 47vw, 350px" width={576} height={720} alt="" decoding="async" loading="eager" fetchPriority="high" />
+                    <img data-cd-image={`home.draw.${card.side}.image`} src={card.art} srcSet={`${card.art.replace("-576.webp", "-384.webp")} 384w, ${card.art} 576w, ${card.art.replace("-576.webp", "-960.webp")} 960w`} sizes="(max-width: 600px) 47vw, 350px" width={576} height={720} alt="" decoding="async" loading="eager" fetchPriority="high" />
                   </picture>
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>
