@@ -51,6 +51,13 @@ test('a visible pose releases its layers and pointer handlers on suspension',asy
   assert.equal(board.width,0);
   assert.ok(layers.every(c=>c.width===0&&c.height===0));
  }
+ window.devicePixelRatio=1;
+ for(const [width,expected] of [[96,192],[237,474],[400,512]]) {
+  board.getBoundingClientRect=()=>({width,height:width,left:0,top:0});
+  const dispose=mod.exports.animatePose(board,{naturalWidth:512},'greet','안녕');
+  assert.equal(board.width,expected);
+  dispose();
+ }
 });
 
 test('the Toss mini-app stays on its existing static fallback',async()=>{

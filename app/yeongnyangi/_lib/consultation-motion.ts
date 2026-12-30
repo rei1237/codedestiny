@@ -105,8 +105,8 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
     cfg = rig[i];
   const bounds = board.getBoundingClientRect();
   if (!cfg || !bounds.width || !c.naturalWidth || typeof Path2D !== 'function') return;
-  const scale = Math.min(2.5, window.devicePixelRatio || 1);
-  // At 2x a 96px portrait needs 192px layers, not six full-size canvases.
+  const scale = Math.min(2.5, Math.max(2, window.devicePixelRatio || 1));
+  // Two passes (cutout and rotation) soften small faces at 1x. Supersample up to the source size.
   const pixels = Math.min(512, Math.max(128, Math.ceil(bounds.width * scale)));
   board.width = board.height = pixels;
   const pen = board.getContext('2d')!;
