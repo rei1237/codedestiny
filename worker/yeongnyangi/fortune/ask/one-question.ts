@@ -5,6 +5,7 @@
 // 저장된 주문은 snapshot 의 manifest·questionContract 를 읽으므로 이 표를 바꿔도 이미 산 상담은 달라지지 않는다.
 import type {DomainId} from '../shared/contracts';
 import {timingSelectors} from '../consultation-layout';
+import {sexagenaryYearOfDate} from '../saju/sexagenary-year';
 import {questionManifest} from './question-policy';
 
 export const ONE_QUESTION_VERSION='one-question-20261228';
@@ -64,6 +65,26 @@ export function yeoniNamedBasis(domain:DomainId,facts:readonly Fact[]):string[]{
  const basis=yeoniBasis(domain,facts);if(!basis)return [];
  return [...(basis.stem?[`일간 ${basis.stem}`]:[]),...basis.named.map(relation=>`${relation.label}(${(relation.pillarLabels||[]).join('와 ')})`),...(basis.luckName?[`지금 지나는 ${basis.luckName} 대운`]:[])];
 }
+const LUCK_RELATIONS=['stemClashes','branchClashes','stemCombinations','branchCombinations','branchHarms','branchBreaks'];
+const luckRelations=(row:any)=>LUCK_RELATIONS.flatMap(key=>(row?.natalInteractions?.[key]||[]) as Relation[]).filter(relation=>relation.label);
+/** 계산된 개수와 관계를 문장으로 적어 준다. 모델이 하나뿐인 글자를 '여럿'이라 하거나, 관계가 없는 대운에 충돌을 지어내는 일을 막는다(2026-12-30 실호출). */
+export function yeoniChartFacts(domain:DomainId,facts:readonly Fact[],asOf=''):string[]{
+ if(domain!=='saju')return [];
+ const value=(label:string)=>facts.find(fact=>fact.label===label)?.value as any,out:string[]=[];
+ const counts=(value('elementProfile')?.elements||[]) as {label:string;count:number}[];
+ if(counts.length===5)out.push(`여덟 글자의 오행: ${counts.map(row=>`${row.label} ${row.count}개`).join(', ')}`);
+ const line=(name:string,row:any)=>{
+  const found=luckRelations(row),labels=[...new Set(found.map(relation=>String(relation.label)))];
+  const placed=labels.map(label=>`${label}(${[...new Set(found.filter(relation=>relation.label===label).flatMap(relation=>(relation.pillarLabels||[]).filter(place=>place!=='운')))].join('·')})`);
+  return `${name}${placed.length?`: 태어난 사주와 ${placed.join(', ')}`:': 태어난 사주와 맺는 합·충 없음'}${placed.length&&!labels.some(label=>label.endsWith('충'))?', 충은 없음':''}`;
+ };
+ const cycle=value('majorLuck')?.currentCycle,ganji=(row:any)=>{const [stem,branch]=[...String(row?.pillar||'')];return STEMS[stem]&&BRANCHES[branch]?STEMS[stem][0]+BRANCHES[branch]:'';};
+ if(ganji(cycle))out.push(line(`지금 지나는 ${ganji(cycle)} 대운`,cycle));
+ const rows=value('yearlyLuck'),year=/^\d{4}-\d{2}-\d{2}$/.test(asOf)?sexagenaryYearOfDate(asOf):0;
+ const now=Array.isArray(rows)?rows.find((row:any)=>row?.year===year):undefined;
+ if(ganji(now))out.push(line(`${year}년 ${ganji(now)}년의 운`,now));
+ return out;
+}
 /** 천간은 밖으로 드러나는 쪽, 지지는 안쪽과 생활 바탕으로 읽는다. 충 두 개가 같은 풀이로 보이지 않게 나눈다. */
 function relationMeaning(label:string,outer:boolean){
  if(label.endsWith('충'))return outer?'겉으로 드러나는 생각과 말이 맞부딪히기 쉬워요.':'속마음과 생활 습관이 맞부딪혀 변화나 긴장이 생기기 쉬워요.';
@@ -81,7 +102,7 @@ export function yeoniBasisRows(domain:DomainId,facts:readonly Fact[]):YeoniBasis
   ...(basis.luckName?[{name:`${basis.luckName} 대운`,place:'지금 지나는 구간',meaning:'약 10년마다 바뀌는 큰 흐름이에요.'}]:[]),
  ];
 }
-/** 답 장에서는 공통 문단 순서와 "이렇게 하면 도움이 된다" 문구 지시를 빼고 문단 수와 분량만 남긴다. */
+/** 첫 장이 아닌 장에서는 공통 문단 순서와 "이렇게 하면 도움이 된다" 문구 지시를 빼고 문단 수와 분량만 남긴다. */
 export const yeoniReadingDepth=<T extends object>(depth:T)=>{const {flow,help,...rest}=depth as T&{flow?:unknown;help?:unknown};return rest;};
 // 손님이 맨 먼저 읽는 첫 장의 짧은 답과 답 장이 같은 문장으로 지시를 받는다.
 const YEONI_VERDICT='할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다.';
@@ -92,15 +113,18 @@ export const YEONI_CHAPTER_VOICE=YEONI_VOICE+' 약점을 말한 뒤 도움이 �
 const YEONI_PLAIN_WORDS=YEONI_VOICE+' "이렇게 하면 도움이 됩니다" 같은 예고 문장 없이 할 일을 바로 말한다. 앞에서 한 조언을 말만 바꾸어 되풀이하지 않는다.';
 const yeoniImageRule=(domain:DomainId,facts:readonly Fact[])=>{const image=yeoniBasis(domain,facts)?.image;return image?{dayMasterImage:image,dayMasterImageRule:'dayMasterImage는 이 손님의 일간을 자연에 빗대는 전통적인 그림이다. 일간을 풀 때 이 그림을 손님의 평소 행동 한 장면과 이어 쉽게 말한다. 다른 자연물로 바꾸지 않고, 같은 그림을 여러 번 되풀이하지 않는다.'}:{};};
 /** 답 장의 요청 맨 끝에 놓는 규칙. 앞의 공통 문단 순서와 "용어는 최소로"가 답과 근거를 밀어내지 않게 한다. */
-export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],todayAction=''){const named=yeoniNamedBasis(domain,facts);return {
+export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],todayAction='',asOf=''){const named=yeoniNamedBasis(domain,facts);return {
  priority:'이 장에서는 이 규칙이 다른 공통 지시보다 먼저다. 공감을 먼저 전하라, 전문 용어를 줄여라, 성향과 약점을 말한 뒤 "이렇게 하면 도움이 된다"로 이어라, 근거를 professionalEvidenceNames의 묶음 이름으로 불러라, 앞 장에서 푼 근거는 한 줄로만 가리켜라, 먼저 할 때와 기다릴 때의 조건을 나란히 적어라 같은 지시와 부딪히면 이 규칙을 따른다. 문단 수와 분량은 readingDepth를, 출력 형식과 근거에 없는 사실을 쓰지 않는 규칙은 그대로 지킨다. 손님은 화면에서 이 장을 앞 장보다 먼저 읽는다. "앞에서 본 것처럼"처럼 앞 장을 가리키지 않으며, 이미 답한 결론과 같은 결론으로 시작해도 된다.',
  firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
- summary:'summary에는 결론을 다시 적지 않고, 같은 방향에서 그 결론을 받치는 가장 큰 이유와 결론이 달라지는 조건을 쓴다. fixedConclusions가 있으면 meaning의 첫 문장도 그 결론과 같은 쪽을 새 말로 말한다.',
+ summary:'summary에는 결론을 다시 적지 않고, 같은 방향에서 그 결론을 받치는 가장 큰 이유와 결론이 달라지는 조건을 쓴다. "때문입니다"로 끝내지 않고 그 문장만 읽어도 뜻이 통하게 쓴다. highlights에는 fixedConclusions의 문장과 본문 문장을 옮기지 않고, 조건과 행동을 짧게 새로 쓴다. fixedConclusions가 있으면 meaning의 첫 문장도 그 결론과 같은 쪽을 새 말로 말한다.',
  evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다. 앞 장에서 이미 푼 근거라도 이름은 다시 부르고, 뜻은 한 문장으로만 짚은 뒤 이번 질문에 닿는 의미를 새로 쓴다.`,
  ...(named.length?{namedBasis:named,namedBasisRule:'대운이 끝나는 연도는 화면의 표가 날짜로 보여 주므로 본문에 적지 않는다. namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않고, "원국의 합·충·형 관계"나 "대운의 흐름" 같은 묶음 이름 대신 이 이름을 쓴다. 괄호 안은 그 관계가 놓인 자리이니 옮겨 적지 않고 "태어난 해와 태어난 날 사이"처럼 풀어 말한다. sources에 넣을 id는 일간이면 saju.dayMaster, 합이나 충이면 saju.natalInteractions, 대운이면 saju.majorLuck이다.'}:{}),
  ...yeoniImageRule(domain,facts),
  oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 결론이 달라지는 조건을 말하는 문장 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다. highlights와 persona도 같은 결론만 말한다. 기다리라는 결론이면 보낼 문장을 제안하지 않는다.',
  ...(todayAction?{todayAction,todayActionRule:'todayAction은 앞에서 손님에게 이미 권한 오늘 할 일이다. 다른 행동을 새로 권하지 않고, 같은 행동을 언제 어떻게 하면 되는지 더 구체적으로 풀어 준다.'}:{}),
+ scene:'공감하는 자리에서 손님이 적은 상황에 있을 법한 생활 장면 하나를 두세 문장으로 보여 준다. 실제로 겪은 일처럼 단정하지 않는다.',
+ condition:'결론이 달라지는 조건은 손님이 눈이나 귀로 확인할 수 있는 신호 하나로 쓰고, 그 신호가 보이면 무엇을 해도 되는지까지 말한다. "마음이 편해지면"처럼 확인하기 어려운 조건은 쓰지 않는다.',
+ ...yeoniPlainChart(domain,yeoniChartFacts(domain,facts,asOf)),
  plainWords:YEONI_PLAIN_WORDS,
  split:'meaning의 문단은 차례로 결론과 공감, 가장 강한 근거 하나, 결론이 달라지는 조건, 오늘 할 행동을 맡는다. evidence 소절의 문단은 차례로 나머지 근거 하나의 뜻과 손님에게 나타나는 모습, 또 다른 근거의 뜻과 모습, 그 근거들이 함께 결론을 받치는 까닭, 지금 시기에 특히 살필 점을 맡는다. 근거가 모자라면 없는 것을 만들지 않고 같은 근거가 잘 쓰일 때와 지나칠 때를 나누어 푼다. 문단마다 맡은 이야기만 하고 meaning에서 한 말을 되풀이하지 않는다.',
 };}
@@ -115,6 +139,38 @@ export function yeoniShortAnswerContract(domain:DomainId,facts:readonly Fact[]=[
  action:'action은 결론과 같은 방향의 행동 하나다. 결론과 반대되는 행동은 권하지 않는다.',
  plainWords:YEONI_PLAIN_WORDS,
 };}
+
+type RoleChapter={layoutRole?:string;sections?:readonly {id:string}[]};
+/** 답 장이 아닌 장의 몫(2026-12-30). 앞 장의 문장 목록을 받으면 모델이 그 문장을 베꼈으므로, 목록 대신 장마다 할 이야기를 나누어 준다. */
+export function yeoniChapterRole(chapter:RoleChapter,domain:DomainId,facts:readonly Fact[]=[],asOf=''){
+ const has=(id:string)=>Boolean(chapter.sections?.some(section=>section.id===id)),chart=yeoniChartFacts(domain,facts,asOf),saju=domain==='saju';
+ const kind=chapter.layoutRole==='foundation'?'nature':chapter.layoutRole==='synthesis'?'sequence':has('opportunity')?'shift':'why';
+ const job={
+  nature:'이 장은 손님이 어떤 사람인지만 말한다. 타고난 성향의 좋은 점과 지나칠 때의 모습, 그 성향 때문에 이번 고민이 왜 더 크게 느껴지는지를 푼다. 질문의 결론과 연락·선택에 대한 조언은 questionAnswers에만 쓰고 blocks, summary, highlights, persona에는 쓰지 않는다. 약점 다음에 잇는 도움 행동은 평소 생활 습관 하나로 쓴다.',
+  why:'이 장은 결론의 이유와 결론이 바뀌는 신호만 말한다. 손님의 성향은 이미 다른 장에서 설명했으므로 다시 설명하지 않는다. evidence 소절은 아직 풀지 않은 근거를 골라 왜 지금 그런 답이 나왔는지 밝힌다. '+(has('pattern')?'pattern 소절은':'자리 이름이 붙은 소절은 그 자리의 카드만 그 자리의 뜻으로 읽고, 마지막 소절에서')+' 손님이 눈이나 귀로 확인할 수 있는 신호 두세 가지를 든다. 신호마다 무엇을 보면 되는지와, 그 신호가 보이면 결론이 어떻게 달라지는지를 짝지어 쓴다. 마음가짐이나 감정 상태는 신호로 들지 않는다. 신호가 보이기 전에는 fixedConclusions와 반대되는 행동을 권하지 않는다.',
+  shift:'이 장은 앞으로 상황이 움직일 때의 이야기만 한다. 기회가 될 장면 하나와 조심할 장면 하나를 나누어 보여 주고, 각각 어떻게 대응할지 쓴다. 성향 설명과 결론의 이유는 다시 말하지 않는다.',
+  sequence:'이 장은 순서만 말한다. 이미 나온 결론을 지키면서 먼저 할 일, 그다음 할 일, 멈출 때를 차례로 쓴다. 성향과 근거 설명은 되풀이하지 않고, 앞에서 권한 행동은 이름만 짚은 뒤 다음 단계로 넘어간다.',
+ }[kind];
+ const basis={
+  nature:saju?'일간과 여덟 글자의 오행 가운데 가장 많은 기운으로 성향을 푼다. 지금 지나는 대운은 current-flow 소절에서 풀고, 올해의 운은 한 문장으로만 짚는다.':'타고난 성향을 보여 주는 근거로 푼다.',
+  why:saju?'올해의 운이 태어난 사주와 맺는 관계를 중심에 두고, 태어난 사주의 역할(tenGodsByPillar)이나 많은 기운 하나를 더한다. 일간과 태어난 사주 안의 충은 이름만 짚는다.':'explainedEvidence에 없는 근거를 중심에 두고, 이미 푼 근거는 이름만 짚는다.',
+  shift:'explainedEvidence에 없는 근거가 있으면 그것을 쓰고, 없으면 같은 근거의 다른 쪽 모습을 푼다.',
+  sequence:'새 근거를 늘어놓지 않는다. 순서를 그렇게 잡은 까닭이 되는 근거 하나만 짚는다.',
+ }[kind];
+ const scene={nature:'손님이 평소 가까운 사람을 대하는 모습',why:'신호를 실제로 알아차리는 순간',shift:'상황이 움직이는 날의 모습',sequence:'오늘 하루 가운데 한때'}[kind];
+ return {
+  priority:'이 규칙은 다른 공통 지시보다 먼저다. 문단 수와 분량, 출력 형식, 근거에 없는 사실을 쓰지 않는 규칙은 그대로 지킨다.',
+  job,basis,
+  scene:`본문에 생활 장면 하나를 꼭 넣는다: ${scene}. 장소나 물건, 손의 움직임이 보이게 두세 문장으로 쓰고, 손님이 실제로 겪은 일처럼 단정하지 않는다.`,
+  fresh:'summary, highlights, persona, topics에는 이 장에서 새로 나온 이야기만 쓴다. highlights는 본문 문장을 옮기지 말고 짧게 새로 쓴다. summary는 그 문장만 읽어도 뜻이 통해야 한다. summary와 본문 어디에서도 "이번 해석은"이나 "근거로 삼았습니다"처럼 풀이를 소개하지 않고 바로 이야기한다. 같은 낱말로 된 조언을 두 번 넘게 쓰지 않는다.',
+  ...yeoniPlainChart(domain,chart),
+ };
+}
+/** 사주 용어를 쉬운 말로 부르고, 개수와 관계는 계산된 것만 말하게 한다. */
+const yeoniPlainChart=(domain:DomainId,chart:string[])=>({
+ ...(domain==='saju'?{plainTerms:'원국은 "타고난 사주", 세운은 "올해의 운", 십성은 "사주 안의 역할"로 쓴다. 관성, 재성, 식상, 비겁, 인성 같은 말은 부르지 않고 책임감, 돈을 다루는 힘, 표현하는 힘처럼 뜻으로만 쓴다.'}:{}),
+ ...(chart.length?{chartFacts:chart,chartFactsRule:'chartFacts는 계산이 끝난 사실이다. 글자의 많고 적음과 합·충은 여기와 namedBasis에 적힌 대로만 말한다. 한 개뿐인 기운을 여럿이나 강하다고 하지 않는다. 대운과 올해의 운은 서로 다른 것이므로 한쪽의 관계를 다른 쪽에 붙이지 않고, 충이 없다고 적힌 시기에는 부딪힌다거나 충돌한다고 쓰지 않는다.'}:{}),
+});
 
 export function oneQuestionManifest(domain:DomainId,plan:OneQuestionPlan,...rest:Parameters<typeof questionManifest> extends [any,any,...infer R]?R:never):Manifest{
  const base=questionManifest(domain,'mackerel',...rest);
