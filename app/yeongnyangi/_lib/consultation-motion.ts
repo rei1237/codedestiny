@@ -440,7 +440,7 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
       clock - lastLook < 0.9 ||
       Math.abs(nextBlink - clock) < 0.22 ||
       clock - previousEar < 0.35;
-    const interval = 1000 / (engaged ? 60 : 20);
+    const interval = 1000 / (engaged ? 30 : 15);
     if (time + 0.5 >= nextPaint || (engaged && elapsed + 0.5 >= interval)) {
       nextPaint = nextPaint && Math.abs(time - nextPaint) < interval ? nextPaint + interval : time + interval;
       const resize = resizeAfter !== null && time >= resizeAfter;
@@ -463,7 +463,8 @@ export function animatePose(board: HTMLCanvasElement, c: HTMLImageElement, pose:
         }
         target = null;
       }
-      const dt = Math.min(0.05, elapsed * 0.001);
+      // Keep the idle clock at wall speed even when a frame spans 67ms.
+      const dt = Math.min(0.08, elapsed * 0.001);
       prev = time;
       clock += dt;
       if (clock > nextBlink + 0.16) nextBlink = clock + 2.2 + Math.random() * 3.1;

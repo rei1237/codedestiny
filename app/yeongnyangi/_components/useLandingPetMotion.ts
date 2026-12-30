@@ -15,6 +15,19 @@ const LOAD_WINDOW_MS = 2600;
 const ASSET_DIR = '/assets/yeongnyangi/original/pet-v2';
 
 type Reaction = { row: number; turn: number };
+type Sheet = { source: ImageBitmap | HTMLImageElement; cell: number; release: () => void };
+
+// Keep only requested, display-sized reactions while the character is visible.
+// Four 352px mobile sheets together occupy at most 30.25 MiB (RGBA).
+function keepSheet(cache: Map<number, Sheet>, row: number, sheet: Sheet, limit: number) {
+  while (cache.size >= limit) {
+    const oldest = cache.keys().next().value;
+    if (oldest === undefined) break;
+    cache.get(oldest)?.release();
+    cache.delete(oldest);
+  }
+  cache.set(row, sheet);
+}
 
 export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => void, blinkSheet?: string) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -33,6 +46,7 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
   const [awake, setAwake] = useState(false);
   const portrait = useRef<HTMLImageElement>(null);
   const rig = useRef<LandingRig | null>(null);
+  const sheets = useRef(new Map<number, Sheet>());
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const active = painted !== null && painted === reaction;
   const playing = canAnimate && !paused;
@@ -71,10 +85,12 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
   }, [active, awake]);
 
   useEffect(() => {
-    if (!active && feedback) {
-      rig.current?.respond(feedback.row === 2 ? 'cheek' : feedback.row === 1 ? 'wink' : 'speak');
-    }
-  }, [active, feedback]);
+    const cache = sheets.current;
+    return () => {
+      for (const sheet of cache.values()) sheet.release();
+      cache.clear();
+    };
+  }, [playing, isMobile]);
 
   function startDrag(e: PointerEvent<HTMLButtonElement>) {
     if (e.isPrimary && e.button === 0) drag.current = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false};
@@ -110,6 +126,8 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
       return;
     }
 
+    // Acknowledge on the next rig frame, without waiting for an atlas or React's effects.
+    rig.current?.respond(next.row === 2 ? 'cheek' : next.row === 1 ? 'wink' : 'speak');
     running.current = true;
     setReaction(next);
   }
@@ -127,9 +145,12 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
     const duration = PLAY_MS[reaction.row];
     const context = surface.getContext('2d');
     const reducedMotion = window.matchMedia(MOTION_QUERY);
-    const mobile = window.matchMedia(MOBILE_QUERY).matches;
-    const cell = mobile ? 576 : 896;
-    const image = new Image();
+    const mobile = isMobile;
+    const originalCell = mobile ? 352 : 896;
+    const cache = sheets.current;
+    const row = reaction.row;
+    let sheet: Sheet | undefined;
+    let loading: HTMLImageElement | null = null;
     let live = true;
     let raf = 0;
     let start: number | undefined;
@@ -152,10 +173,11 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
     }
 
     function paint(frame: number) {
-      if (!context || frame === lastFrame) return;
+      if (!context || !sheet || frame === lastFrame) return;
       lastFrame = frame;
+      const { cell, source } = sheet;
       context.clearRect(0, 0, cell, cell);
-      context.drawImage(image, (frame % COLUMNS) * cell, Math.floor(frame / COLUMNS) * cell,
+      context.drawImage(source, (frame % COLUMNS) * cell, Math.floor(frame / COLUMNS) * cell,
         cell, cell, 0, 0, cell, cell);
     }
 
@@ -181,21 +203,54 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
     if (document.hidden || reducedMotion.matches || !context) {
       finish(true);
     } else {
-      image.src = `${ASSET_DIR}/${REACTION_NAMES[reaction.row]}-${mobile ? 'mobile' : 'desktop'}.webp`;
-      void image.decode().then(() => {
-        if (!live) return;
-        if (image.naturalWidth !== cell * COLUMNS || image.naturalHeight !== cell * COLUMNS) {
-          finish();
-          return;
-        }
-
+      const play = (ready: Sheet) => {
         window.clearTimeout(timeout);
-        surface.width = cell;
-        surface.height = cell;
+        sheet = ready;
+        surface.width = surface.height = ready.cell;
         paint(0);
         setPainted(reaction);
         raf = window.requestAnimationFrame(tick);
-      }, () => finish());
+      };
+      const cached = cache.get(row);
+      if (cached) {
+        cache.delete(row);
+        cache.set(row, cached);
+        play(cached);
+      } else {
+        const image = new Image();
+        loading = image;
+        image.decoding = 'async';
+        image.src = `${ASSET_DIR}/${REACTION_NAMES[row]}-${mobile ? '352' : 'desktop'}.webp`;
+        void image.decode().then(async () => {
+          if (!live) return;
+          if (image.naturalWidth !== originalCell * COLUMNS || image.naturalHeight !== originalCell * COLUMNS) {
+            finish();
+            return;
+          }
+          const constrained = ((window.navigator as Navigator & {deviceMemory?: number}).deviceMemory ?? 8) <= 4;
+          const cell = mobile ? (constrained ? 288 : 352) : 672;
+          let ready: Sheet | undefined;
+          if (typeof window.createImageBitmap === 'function') {
+            try {
+              const bitmap = await window.createImageBitmap(image, {
+                resizeWidth: cell * COLUMNS, resizeHeight: cell * COLUMNS, resizeQuality: 'low',
+              });
+              if (!live || bitmap.width !== cell * COLUMNS || bitmap.height !== cell * COLUMNS) {
+                bitmap.close();
+              } else {
+                ready = { source: bitmap, cell, release: () => bitmap.close() };
+                image.removeAttribute('src');
+              }
+            } catch { /* Older WebViews support decode but not bitmap resizing. */ }
+          }
+          if (!live) return;
+          loading = null;
+          const limit = ready && mobile ? (constrained ? 2 : 4) : 1;
+          ready ??= { source: image, cell: originalCell, release: () => image.removeAttribute('src') };
+          keepSheet(cache, row, ready, limit);
+          play(ready);
+        }).catch(() => finish());
+      }
     }
 
     return () => {
@@ -204,11 +259,11 @@ export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => 
       window.cancelAnimationFrame(raf);
       reducedMotion.removeEventListener('change', stopForPreference);
       document.removeEventListener('visibilitychange', stopForPreference);
-      image.removeAttribute('src');
+      loading?.removeAttribute('src');
       surface.width = 1;
       surface.height = 1;
     };
-  }, [reaction, playing]);
+  }, [reaction, playing, isMobile]);
 
   return {
     canvas, active, feedback, pet, idleCanvas, portrait, react, startDrag, stroke, still,
