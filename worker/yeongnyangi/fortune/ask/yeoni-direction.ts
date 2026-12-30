@@ -69,7 +69,7 @@ const INTRO=/연이(?:입니다|이에요|예요|랍니다)|상담(?:가|사|자
 const SPOKEN=/(?:요|다|죠|까)[.!?…~"”’']*$/u;
 /** 손님에게 건네는 말이 아닌 자기소개나 명사형 별명이면 빈칸으로 둔다. 화면은 빈 한마디를 그리지 않는다. */
 export const yeoniSaying=(text:string)=>INTRO.test(text)||!SPOKEN.test(text.trim())?'':text;
-export const yeoniTidy=(text:string)=>text.replace(/때\s일수록/gu,'때일수록').replace(/(?<![가-힣])판정(?=[을이은과의]|\s|$)/gu,'결론');
+export const yeoniTidy=(text:string)=>text.replace(/때\s일수록/gu,'때일수록').replace(/(?<![가-힣])계산된\s+(?=흐름|운|기운)/gu,'').replace(/(?<![가-힣])판정(?=[을이은과의]|\s|$)/gu,'결론');
 
 /** 모델이 정해진 결론을 어겼거나 근거 이름을 빠뜨렸을 때의 마지막 교정. 거부하거나 다시 부르지 않는다. */
 export function settleYeoniChapter(body:ChapterBody,chapter:Pick<ChapterSpec,'layoutRole'|'sections'>,analysis:Analysis|undefined,told=''):{body:ChapterBody;fixed:string[]}{

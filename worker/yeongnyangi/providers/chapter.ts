@@ -37,6 +37,7 @@ import {hasPrevention,allowsPreventionBalance,preventionTierRule,PREVENTION_RULE
 import {ASK_COUNSEL_PRINCIPLES, ASK_FOCUS_GUIDE, ASK_PERIOD_ANSWER_CHARS, ASK_PERIOD_ANSWER_SLOTS, ASK_PERIOD_GUIDE, ASK_PROMPT_VIEW_GUIDE, ASK_JUDGEMENT_GUIDE, askPromptView, buildAskFirstChapterPrompt, isAskPeriodGuide} from '../fortune/ask/prompt';
 import {ASK_GUIDE_V4} from '../fortune/ask/contracts';
 import {yeoniDirection,yeoniDirectionRule} from '../fortune/ask/yeoni-direction';
+import {politeProfileFacts} from '../fortune/ask/yeoni-speech';
 import {YEONI_CHAPTER_VOICE,yeoniAnswerContract,yeoniChapterRole,yeoniEvidenceNames,yeoniReadingDepth,yeoniShortAnswerContract} from '../fortune/ask/one-question';
 import {buildAskMonthlyEvidence, ASK_MONTHLY_GUIDE, ASK_MONTHLY_GUIDE_V4} from '../fortune/ask/monthly';
 import {validateAskChapter} from '../fortune/ask/validate';
@@ -702,7 +703,10 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     // 2026-12-17: an order that pinned its trait profile (fortune/trait-reading.ts) reads temperament from there, not from natalProfile.
     const traits=sky||spirit?undefined:traitReadingOf(input.analysis);
     const natal=traits?combined.facts.filter(f=>f.label!=='natalProfile'):[];
-    const facts = spirit ? spiritEvidence(input.analysis.contexts.saju!) : explanationFacts(natal.length?{...combined,facts:natal}:combined) as DomainContext;
+    const explained = spirit ? spiritEvidence(input.analysis.contexts.saju!) : explanationFacts(natal.length?{...combined,facts:natal}:combined) as DomainContext;
+    // 성향 자료는 영냥이의 반말로 적혀 있다. 연이의 새 한 질문 주문에는 같은 내용을 해요체로 넘긴다.
+    const politeMaterial=Boolean(input.chapter.answerVersion)&&locale==='ko';
+    const facts = politeMaterial&&!spirit ? {...explained,facts:politeProfileFacts(explained.facts)} as DomainContext : explained;
     const assignedQuestions=input.analysis.consultation?.questions.filter(q=>q.chapterId===input.chapter.id) || [];
     const consultationEvidence=input.ask&&input.analysis.consultation
       ? buildAskFirstChapterPrompt(input.analysis.consultation,input.ask.analysis,input.ask.evidence) : undefined;

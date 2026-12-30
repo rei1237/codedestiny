@@ -37,6 +37,7 @@ const bundle=await build({stdin:{contents:[
  "export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",
  "export {finishCounselChapter} from './worker/yeongnyangi/fortune/counsel-finish';",
  "export {yeoniDirection,settleYeoniChapter} from './worker/yeongnyangi/fortune/ask/yeoni-direction';",
+ "export {yeoniPolite,withoutMindReading} from './worker/yeongnyangi/fortune/ask/yeoni-speech';",
  "export {mockReadingV5} from './__tests__/fixtures/yeongnyangi-chapter';",
 ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
  plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
@@ -388,4 +389,40 @@ test('모델이 정해진 결론을 어기면 다시 부르지 않고 결론·�
  const closing=m.settleYeoniChapter({summary:wrong,persona:'천천히 가도 괜찮아요.',blocks:[block('meaning',wrong+' 많이 망설이셨죠.'),block('evidence','오미합과 축미충이 있어요.')]},last,analysis).body;
  assert.equal(closing.blocks[0].paragraphs[0],'네, 먼저 연락해 보셔도 괜찮아요. 많이 망설이셨죠.');
  assert.equal(closing.summary,'네, 먼저 연락해 보셔도 괜찮아요.');assert.equal(closing.persona,'천천히 가도 괜찮아요.');
+});
+
+// 2026-12-31 실호출: 영냥이 반말로 적힌 성향 자료를 첫 장이 그대로 옮겨 한 장이 통째로 반말이 됐다.
+test('반말 문장은 해요체로 바뀌고 인용문·수를 세는 말·대답·명사는 그대로다',()=>{
+ for(const [from,to] of [
+  ['네 바탕에서 보이는 건 표현하려는 욕구야. 강점은 돌파하는 힘이야.','타고난 바탕에서 보이는 건 표현하려는 욕구예요. 강점은 돌파하는 힘이에요.'],
+  ['일 쪽부터 짚어 볼게. 결과물을 살펴봐. 하나만 정해 봐. 구체적이 돼.','일 쪽부터 짚어 볼게요. 결과물을 살펴보세요. 하나만 정해 보세요. 구체적이 돼요.'],
+  ['격국은 상관격(일반격)으로 봐.','격국은 상관격(일반격)으로 봐요.'],
+  ['성격 차이야. 서두르지 마. 그래도 괜찮다. 좋은 신호가 아니다.','성격 차이예요. 서두르지 마세요. 그래도 괜찮아요. 좋은 신호가 아니에요.'],
+  ['네가 지닌 기질은 네 마음을 지켜. 너에게 맞아. 생각이 살아나. 자주 이끌어내지.','손님이 지닌 기질은 손님의 마음을 지켜요. 손님께 맞아요. 생각이 살아나요. 자주 이끌어내죠.'],
+ ])assert.equal(m.yeoniPolite(from),to);
+ for(const same of ['네, 먼저 연락해 보셔도 괜찮아요.','네 먼저 연락해도 좋아요.','네 기둥과 네 가지 이유를 봤어요.','"오늘 어때? 나 여기 있어."라고 보내 보세요.','너무 급해요.','짧은 편지. 단단한 의지. 새로운 분야.','좋습니다. 그렇습니까?'])assert.equal(m.yeoniPolite(same),same);
+});
+
+test('새 연이 주문에는 성향 자료가 해요체로 가고 옛 주문은 원문 그대로 받는다',async()=>{
+ const row=await prepare('saju'),analysis={...row.snapshot.analysis,traitReading:undefined},BANMAL=/(?:거야|이야|욕구야|봐|줄게|볼게|있어|쉬워|보여|구체적이 돼)\./u;
+ const profile=sent=>JSON.stringify(sent).match(/(?:네|타고난) 바탕(?=에서 가장 먼저)/u)?.[0];
+ for(const chapter of row.snapshot.manifest){
+  const sent=JSON.stringify(await capture({...requestOf(row),chapter,analysis}));
+  assert.match(sent,/타고난 바탕에서 가장 먼저 보이는/u);assert.doesNotMatch(sent.replaceAll('으로 봐.',''),BANMAL,'격국 고정 문장은 공용 규칙이라 그대로 가고 완성된 글에서 고친다');assert.doesNotMatch(sent,/네 바탕에서/u);
+ }
+ const {answerVersion,...stored}=row.snapshot.manifest[0];
+ assert.equal(profile(await capture({...requestOf(row),chapter:stored,analysis})),'네 바탕');
+});
+
+test('생성된 글에 남은 반말과 상대 마음 짐작은 새 연이 주문에서만 고친다',async()=>{
+ const row=await prepare('saju'),chapter=row.snapshot.manifest[1],input={...requestOf(row),chapter,analysis:{...row.snapshot.analysis,traitReading:undefined}};
+ const guess='상대방 역시 거리를 좁히고 싶어 하면서도 조심스러워하고 있을 가능성이 높아요.';
+ const body={summary:'먼저 다가가는 힘이 강해.',highlights:['그 사람도 그리워하고 있을 거예요.','짧은 안부가 어울려.'],
+  blocks:chapter.sections.map(section=>({id:section.id,title:'제목',paragraphs:[`정계충이 있어 말이 앞서기 쉬워. ${guess} 그러니 내가 먼저 안부를 건네는 편이 좋아.`]}))};
+ const fixed=m.finishCounselChapter(body,input,()=>false),text=JSON.stringify(fixed);
+ assert.match(text,/말이 앞서기 쉬워요\. 내가 먼저 안부를 건네는 편이 좋아요\./u);assert.doesNotMatch(text,/가능성이 높아요|그리워하고/u);assert.match(text,/짧은 안부가 어울려요/u);
+ assert.equal(m.withoutMindReading(guess),guess,'문단이 비지 않게 하나뿐인 문장은 남긴다');
+ for(const kept of ['인사를 건네요. 상대가 망설인다면 기다려요.','인사를 건네요. 상대의 마음이 있는지는 알 수 없어요.'])assert.equal(m.withoutMindReading(kept),kept);
+ const {answerVersion,...stored}=chapter,old=m.finishCounselChapter(body,{...input,chapter:stored},()=>false);
+ assert.match(JSON.stringify(old),/가능성이 높아요/u);assert.match(JSON.stringify(old),/앞서기 쉬워\./u);
 });
