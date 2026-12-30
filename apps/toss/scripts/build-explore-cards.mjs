@@ -30,6 +30,6 @@ export function buildExploreCards(){
 if(process.argv[1]&&fileURLToPath(import.meta.url)===fs.realpathSync(process.argv[1])){
   const output=buildExploreCards();
   if(process.argv.includes('--check')){
-    if(fs.readFileSync(target,'utf8')!==output)throw new Error('explore-cards.generated.mjs 가 웹 카드와 다르다. node apps/toss/scripts/build-explore-cards.mjs 로 다시 만든다.');
+    if(fs.readFileSync(target,'utf8').replace(/\r\n/g,'\n')!==output)throw new Error('explore-cards.generated.mjs 가 웹 카드와 다르다. node apps/toss/scripts/build-explore-cards.mjs 로 다시 만든다.');
   }else fs.writeFileSync(target,output);
 }

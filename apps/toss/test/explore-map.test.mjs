@@ -22,7 +22,7 @@ const file=path=>{
 };
 
 test('the generated card file matches the web explore cards (regenerate with build-explore-cards.mjs)',()=>{
-  assert.equal(readFileSync(new URL('../src/explore-cards.generated.mjs',import.meta.url),'utf8'),buildExploreCards(),
+  assert.equal(readFileSync(new URL('../src/explore-cards.generated.mjs',import.meta.url),'utf8').replace(/\r\n/g,'\n'),buildExploreCards(),
     'node apps/toss/scripts/build-explore-cards.mjs 로 다시 만든다');
 });
 
