@@ -198,11 +198,13 @@
     {
       "id": "noble-and-foe",
       "source": "내사주속귀인은.png",
+      "wideSource": "D:/Development/codedestiny-review/question-eight-2026-12-27/noble-and-foe-wide-2026-12-30/noble-wide.png",
+      "wideOrigin": "2026-12-30 추가. 운영자 원본 내사주속귀인은.png 의 두 인물과 자세를 참조해 배경만 넓힌 ImageGen 가로판. 공유 그림과 둘러보기 카드에만 쓰고 세로 포스터는 원본 그대로다.",
       "wideCrop": [
-        0,
-        0,
-        1122,
-        936
+        228,
+        60,
+        1308,
+        780
       ],
       "sourceSize": [
         1122,
