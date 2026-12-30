@@ -3,7 +3,7 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "d3943f8c53c15857",
+      "signature": "3059a257705b804c",
       "lastmod": "2026-12-29"
     },
     "/about/": {
@@ -99,7 +99,7 @@
       "lastmod": "2026-12-17"
     },
     "/en/": {
-      "signature": "0b4a88c364de8a50",
+      "signature": "86716ebb3148b123",
       "lastmod": "2026-12-29"
     },
     "/en/about/": {
@@ -1095,11 +1095,11 @@
       "lastmod": "2026-12-29"
     },
     "/ggulggul/": {
-      "signature": "909cb4a05022591e",
+      "signature": "cc67e97c27580d4f",
       "lastmod": "2026-12-29"
     },
     "/ggulggul/services/": {
-      "signature": "57a0b08ff92f5285",
+      "signature": "3c27d5e41d59742e",
       "lastmod": "2026-12-29"
     },
     "/guides/": {
@@ -1175,7 +1175,7 @@
       "lastmod": "2026-12-29"
     },
     "/ja/": {
-      "signature": "0b4a88c364de8a50",
+      "signature": "86716ebb3148b123",
       "lastmod": "2026-12-29"
     },
     "/ja/about/": {
@@ -2635,7 +2635,7 @@
       "lastmod": "2026-12-29"
     },
     "/zh-tw/": {
-      "signature": "0b4a88c364de8a50",
+      "signature": "86716ebb3148b123",
       "lastmod": "2026-12-29"
     },
     "/zh-tw/astrology/": {
@@ -3111,7 +3111,7 @@
       "lastmod": "2026-12-28"
     },
     "/zh/": {
-      "signature": "0b4a88c364de8a50",
+      "signature": "86716ebb3148b123",
       "lastmod": "2026-12-29"
     },
     "/zh/about/": {

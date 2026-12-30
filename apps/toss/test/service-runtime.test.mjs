@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 import {fileURLToPath} from 'node:url';
 import {CLOSED_TOSS_RELEASE} from './mock-sale-module.mjs';
 import {createServiceFetch} from '../service/transport.mjs';
-import serviceCompat,{screenDeckManifest,localBrandFonts,sampleIntroductionArt,responsiveIntroductionArt,isTea640Reference,isYeongnyangi640Reference,privateNeoMethodArtWidth} from '../service/vite-service.mjs';
+import serviceCompat,{screenDeckManifest,resolveScreenDeckReferences,localBrandFonts,sampleIntroductionArt,responsiveIntroductionArt,isTea640Reference,isYeongnyangi640Reference,privateNeoMethodArtWidth} from '../service/vite-service.mjs';
 import {readFile} from 'node:fs/promises';
 import {geocodePlace} from '../../../worker/lib/geocode.js';
 
@@ -16,6 +16,21 @@ test('release fonts retain original families while resolving identical local byt
  await plugin.Declaration(latin);assert.equal(latin.value,'url("/fonts/serif-latin/09941fb1c169.woff2")');
  const bytes=await readFile(new URL('../public/fonts/serif-latin/09941fb1c169.woff2',import.meta.url));
  assert.ok(bytes.length>0);
+});
+
+test('Yeongnyangi detail preview uses one mobile cover and the playable deck',async()=>{
+ const id='/app/yeongnyangi/_components/ReadingIntro.tsx';
+ const source=await readFile(new URL('../../..'+id,import.meta.url),'utf8');
+ const projected=serviceCompat().transform(source,id);
+ assert.match(source,/srcSet=\{\[640,960\]/);
+ assert.ok(projected.includes('/images/service-introductions/yeongnyangi-${art}-640.webp'));
+ assert.ok(!projected.includes('srcSet={[640,960]'));
+ const deck=JSON.parse(await readFile(new URL('../../../public/assets/yeongnyangi/tarot/v1/manifest.json',import.meta.url),'utf8'));
+ const refs=new Set([deck.back.files.std]);
+ resolveScreenDeckReferences(refs,deck);
+ assert.equal(refs.size,79);
+ assert.ok(deck.cards.every(card=>refs.has(card.files.std)));
+ assert.ok([...refs].every(path=>path.endsWith('-600.webp')));
 });
 
 test('release deck preserves the exact displayed artwork and does not include unused resolution variants',async()=>{
