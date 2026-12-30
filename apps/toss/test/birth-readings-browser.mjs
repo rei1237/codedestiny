@@ -4,7 +4,7 @@ const origin='http://127.0.0.1:'+Number(process.env.TOSS_TEST_PORT||4392);
 const browser=await chromium.launch({channel:'chrome'});
 const ctx=await browser.newContext({viewport:{width:360,height:740},isMobile:true,serviceWorkers:'block'});
 ctx.setDefaultTimeout(45000);await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-const home=async p=>{await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:'전체 펼치기',exact:true}).click();};
+const home=async p=>{await p.goto(origin);await p.locator('.world-entry-ggulggul').click();};
 const open=async(p,label)=>{await home(p);await p.getByRole('button',{name:/^사주 리포트/}).click();await p.getByRole('button',{name:label,exact:true}).click();};
 try{
  let p=await ctx.newPage();p.on('pageerror',e=>console.error(e.message));
@@ -18,7 +18,7 @@ try{
  await p.getByLabel('상담할 프로필').selectOption('mock-profile');await p.getByRole('button',{name:'토스로 시빌라 심층 리포트 열기'}).click();
  await p.waitForURL('**/*intentId=*');const sibylUrl=p.url();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).intents.some(([,v])=>v.service==='sibyl'&&Object.values(v.waves||{}).includes(1)));
- await p.close();p=await ctx.newPage();await home(p);await p.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+ await p.close();p=await ctx.newPage();await home(p);await p.getByRole('link',{name:'보관함',exact:true}).click();
  await p.locator('article').filter({hasText:'시빌라'}).getByRole('link').last().click();
  await p.getByRole('heading',{name:'모의 상담 10장',exact:true}).waitFor();
  const current=Number(await p.getByLabel('리포트 연도').inputValue());
@@ -28,7 +28,7 @@ try{
  await p.reload();await p.getByRole('heading',{name:'모의 상담 10장'}).waitFor();
  const store=await p.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')));
  assert.equal(store.orders.length,2);assert.deepEqual(Object.values(store.intents.find(([,v])=>v.service==='sibyl')[1].waves),[2,2]);
- await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
+ await p.goto(origin);await p.getByRole('link',{name:'내 정보',exact:true}).click();await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
  await p.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await p.goto(origin+'/login/?next=/records/');await p.getByRole('button',{name:'토스로 로그인하기'}).click();
  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('toss-offline-fixture-2')||'{}').loggedIn===true);

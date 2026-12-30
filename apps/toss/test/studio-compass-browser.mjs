@@ -7,7 +7,7 @@ try{
  const context=await browser.newContext({viewport:{width:360,height:740},serviceWorkers:'block',reducedMotion:'reduce'});
  const external=[];await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin===origin)return route.continue();external.push(url.href);return route.abort();});
  const page=await context.newPage();page.on('pageerror',e=>console.error(e.message));
- const open=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();await page.getByRole('button',{name:/운명의 나침반/}).click();};
+ const open=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:/운명의 나침반/}).click();};
  async function chart(testDraft=false){
    await page.locator('#compass-birth-date').fill('19900512');await page.locator('#compass-gender').selectOption('female');await page.getByRole('checkbox').first().check();
    await page.getByRole('button',{name:'이 정보로 나침반 맞추기'}).click();
@@ -48,7 +48,7 @@ try{
  await page.getByRole('button',{name:/심층 리포트 열기/}).click();
  await page.waitForURL(/destiny-compass\?resultId=/);
  const result=page.url();
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();
  await page.getByRole('button',{name:/기록 보관함|구매 기록/}).first().click();await page.locator('button.record').first().click();
  await page.waitForURL(result);await page.getByText('10 / 10개 장 저장').waitFor();
  assert.equal(await page.locator('[data-saved-compass-chapter]').count(),10);
@@ -56,7 +56,7 @@ try{
  await page.reload();await page.getByText('10 / 10개 장 저장').waitFor();
  assert.deepEqual(await page.locator('[data-saved-compass-chapter]').allInnerTexts(),original);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  await open();await chart();await page.getByRole('button',{name:/토스 로그인하고 심층/}).click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
  await page.getByRole('button',{name:/심층 리포트 열기/}).waitFor();

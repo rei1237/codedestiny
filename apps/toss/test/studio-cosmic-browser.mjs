@@ -12,7 +12,7 @@ try{
  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin)return route.abort();requests.push(url.pathname);return route.continue();});
  const page=await context.newPage();
  async function enter(){
-   await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();
+   await page.goto(origin);await page.locator('.world-entry-ggulggul').click();
    await page.getByRole('button',{name:/코스믹 소울 명상/}).click();
    const login=page.getByRole('button',{name:'토스 로그인하고 명상하기'});
    await login.click();await page.getByRole('button',{name:'토스로 로그인하기'}).click();
@@ -40,7 +40,7 @@ try{
  await page.reload();await page.getByText('저장한 명상 저널').click();
  await page.getByText('계정 A의 clarity 명상 기록',{exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
- await page.goto(origin);await page.getByRole('button',{name:'설정·고객지원',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
+ await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await page.getByRole('button',{name:'로그아웃',exact:true}).click();
  await page.getByText('로그아웃했어요.').waitFor();
  await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));await enter();
  assert.equal(await page.getByText('저장한 명상 저널').count(),0);

@@ -29,7 +29,7 @@ try{
   await page.close();
   const reopened=await context.newPage();
   await home(reopened,origin);
-  await reopened.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+  await reopened.getByRole('link',{name:'보관함',exact:true}).click();
   await reopened.locator('article').filter({hasText:question}).getByRole('link',{name:'다시 보기'}).click();
   await reopened.getByText(text,{exact:true}).first().waitFor();
   await reopened.reload();

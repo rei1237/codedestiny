@@ -7,7 +7,7 @@ context.setDefaultTimeout(90000);
 await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
 const dream='직장 변화에 앞서 무엇을 점검할까요?';
 const saved='[테스트 전용] 저장한 토템 질문 답변입니다.';
-async function home(p){await p.goto(origin);await p.locator('.world-entry-ggulggul').click();await p.getByRole('button',{name:'전체 펼치기',exact:true}).click();}
+async function home(p){await p.goto(origin);await p.locator('.world-entry-ggulggul').click();}
 async function login(p){
   await home(p);await p.getByRole('button',{name:'애니멀 토템'}).click();
   await p.getByRole('link',{name:'토스로 로그인하기'}).click();
@@ -25,14 +25,14 @@ try{
   await p.waitForURL('**/animal-totem/totem-deep/?intentId=*');
   const href=p.url();await p.close();
   const again=await context.newPage();await home(again);
-  await again.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+  await again.getByRole('link',{name:'보관함',exact:true}).click();
   await again.locator('article').filter({hasText:dream}).getByRole('link').last().click();
   await again.getByText(saved,{exact:true}).waitFor();
   assert.equal(again.url(),href);
   await again.reload();
   await again.getByText(saved,{exact:true}).waitFor();
   assert.deepEqual(await again.evaluate(()=>{const s=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [s.orders.length,s.intents.length,s.intents[0][1].generationCount];}),[1,1,1]);
-  await again.goto(origin);await again.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+  await again.goto(origin);await again.getByRole('link',{name:'내 정보',exact:true}).click();
   await again.getByRole('button',{name:'로그아웃',exact:true}).click();
   await again.getByText('로그아웃했어요.').waitFor();
   await again.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));

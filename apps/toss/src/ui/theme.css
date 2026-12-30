@@ -1,0 +1,11 @@
+/* 토스 앱 서체: 웹 둘러보기(app/components/explore/Explore.module.css .page)와 같은 본문·제목 서체.
+   글꼴 파일은 main.tsx 에서 styles/fonts-ui.generated.css·fonts-yeongnyangi.css 로 불러온다. */
+:root{
+  --cd-font-body:"CodeDestinyBody","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --cd-font-serif:"Yeongnyangi Myeongjo","CodeDestinySerifKR","Nanum Myeongjo","AppleMyungjo",serif;
+  --cd-font-round:"CodeDestinyRounded",var(--cd-font-body);
+  --toss-sans:var(--cd-font-body);
+  --toss-serif:var(--cd-font-serif);
+}
+/* TDS 전역 리셋 body{font-family:'Toss Product Sans'…} 과 명시도가 같아 html 을 붙여 이긴다. */
+html body{font-family:var(--cd-font-body);-webkit-font-smoothing:antialiased}

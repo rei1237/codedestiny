@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {directory} from '../src/home-directory.ts';
 const origin='http://127.0.0.1:'+Number(process.env.TOSS_TEST_PORT||4394);
-const roomTitles=directory.find(group=>group.kind==='rooms').entries.map(entry=>entry.title);
+const roomTitles=directory.find(group=>group.kind==='rooms').entries.map(entry=>entry.title.replace(/ 둘러보기$/u,''));
 const browser=await chromium.launch({channel:'chrome'});
 try{
  const ctx=await browser.newContext({viewport:{width:360,height:740},isMobile:true,serviceWorkers:'block'});
@@ -10,16 +10,17 @@ try{
  const page=await ctx.newPage();page.setDefaultTimeout(60000);
  async function catalog(){await page.goto(origin);await page.locator('.world-entry-ggulggul').click();return page.getByRole('searchbox',{name:'운세 찾기'});}
  async function verifyInitialRooms(){
-   const shown=page.locator('.directory-group>div:not([hidden]) .directory-list button:not([hidden]) strong');
+   const shown=page.locator('.directory-rooms .directory-list small');
    assert.deepEqual(await shown.allTextContents(),roomTitles);
  }
  let input=await catalog();
  await verifyInitialRooms();
- await page.locator('.directory-fortune .directory-heading button').click();
- assert.equal(await page.locator('.directory-fortune .directory-list button:not([hidden])').count(),9);
+ await page.getByRole('button',{name:/^사주 \d+$/}).click();
+ assert.equal(await page.locator('.directory-fortune .directory-list button').count(),9);
  await page.getByRole('button',{name:/^숙요·베다·점성술/}).click();
- assert.equal(await page.locator('.directory-fortune .directory-list button:not([hidden])').count(),12);
- await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();
+ assert.equal(await page.locator('.directory-fortune .directory-list button').count(),12);
+ await page.getByRole('button',{name:/^전체 \d+$/}).click();
+
  for(const kind of ['rooms','books','reports']){
    const section=page.locator('.directory-'+kind);await section.scrollIntoViewIfNeeded();
    await section.locator('img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));

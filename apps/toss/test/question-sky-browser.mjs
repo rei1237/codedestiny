@@ -33,7 +33,6 @@ try{
  const question='새 업무를 맡기 전에 어떤 점을 확인해야 할까요?';
  async function enter(label){
   await p.goto(origin);await p.locator('.world-entry-yeongnyangi').click({timeout:10000}).catch(async error=>{console.error((await p.locator('body').innerText()).slice(0,600));throw error;});
-  await p.locator('.world-disclosure>summary').nth(1).click();
   await p.getByRole('button',{name:new RegExp('^'+label)}).click();
  }
  async function fill(){
@@ -68,7 +67,7 @@ try{
   await switched;assert.equal(await p.locator('#private-simulation-person').inputValue(),'B');
  }
  else{
-  await p.goto(origin);await p.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+  await p.goto(origin);await p.getByRole('link',{name:'내 정보',exact:true}).click();
   await p.getByRole('button',{name:'로그아웃',exact:true}).click();await p.getByText('로그아웃했어요.').waitFor();
   await p.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
  }

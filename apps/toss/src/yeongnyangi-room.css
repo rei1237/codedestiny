@@ -12,7 +12,7 @@
   --yn-t-caption: .85rem;
   --gold: var(--yn-gold);
   --ivory: var(--yn-ivory);
-  --serif: "Noto Serif KR", Georgia, serif;
+  --serif: var(--toss-serif);
 }
 .toss-yn-room .room-header { justify-content:flex-start;gap:14px;height:auto;min-height:58px }
 .toss-yn-room .room-header h1 { margin:0 }

@@ -1,0 +1,28 @@
+/* 토스 홈: 웹 홈(app/page.js)과 같은 순서 — 제목 → 마스터 카드 → 영냥이에게 질문 → 바로가기 → 추천 상담 → 무료로 시작. */
+.unified-home .world-opening p{margin:6px 0 0;color:#675961;font-size:15px;line-height:1.5}
+.unified-home .world-entry .explore-price{margin-top:8px}
+.home-ask{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:14px 16px;border:0;border-radius:16px;background:#302733;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.home-ask img{flex:none;width:44px;height:44px;border-radius:50%;background:#fcfaf5;object-fit:cover}
+.home-ask>span:not([aria-hidden]){display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.home-ask strong{font-size:16px;font-weight:700;line-height:1.35}
+.home-ask small{color:rgb(255 255 255 / 76%);font-size:13px;line-height:1.4}
+.home-ask:focus-visible,.home-shortcuts button:focus-visible,.home-free:focus-visible,.home-browse:focus-visible{outline:2px solid #843d50;outline-offset:2px}
+.home-section{margin-top:32px}
+.home-section h2{margin:0 0 12px;color:#302733;font-family:var(--toss-serif);font-size:19px;font-weight:600;line-height:1.4}
+.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+.home-shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:8px 4px;border:0;border-radius:14px;background:transparent;color:#302733;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.home-shortcuts svg{box-sizing:content-box;padding:9px;border-radius:50%;background:#f6efe6;color:#83502b}
+.home-browse{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:24px;border:1px solid #e3d8ce;border-radius:14px;background:#fcfaf5;color:#302733;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.home-free{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:24px;padding:16px;border:1px solid #d9e4d6;border-radius:16px;background:#f5f9f3;color:#302733;font:inherit;text-align:left;cursor:pointer}
+.home-free span{display:flex;flex-direction:column;gap:2px}
+.home-free strong{font-size:16px;font-weight:700}
+.home-free small{color:#675961;font-size:13px}
+/* 마스터 카드: 웹 홈처럼 그림이 카드 전체를 덮고 글자는 아래 그라데이션 위에 놓는다. */
+.unified-home .world-entry[class*="world-master-"]{position:relative;aspect-ratio:4/5;border:0;border-radius:20px;background:#30263c;color:#fff}
+.unified-home .world-entry[class*="world-master-"] img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;border:0}
+.unified-home .world-entry[class*="world-master-"]::after{content:"";position:absolute;inset:6px;border:1px solid rgb(243 217 168 / 45%);border-radius:15px;pointer-events:none}
+.unified-home .world-entry[class*="world-master-"]>span{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:3px;padding:44px 12px 14px;background:linear-gradient(to top,rgb(36 27 40 / 92%) 0%,rgb(36 27 40 / 70%) 55%,rgb(36 27 40 / 0%) 100%);text-align:left}
+.unified-home .world-entry[class*="world-master-"] strong{color:#fff;font-size:15px;line-height:1.35;word-break:keep-all}
+.unified-home .world-entry[class*="world-master-"] small{order:-1;color:#f3d9a8;font-size:12px;font-weight:700;letter-spacing:.02em}
+.unified-home .world-entry[class*="world-master-"] b{color:#f3d9a8;font-size:13px;font-weight:700;margin-top:4px}
+.unified-home .world-entry[class*="world-master-"] .explore-price{background:rgb(255 255 255 / 16%);color:#fff}

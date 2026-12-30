@@ -53,3 +53,15 @@ test('a worry filters the directory, survives Back, clears on a second press, an
   await click($('.directory-suggestions button')[0]);assert.deepEqual(opened,[directoryDestination(suggestions[0])]);
  }finally{await React.act(()=>root.unmount());dom.window.close();}
 });
+test('explore lists every group open and the free filter keeps only free cards',async()=>{
+ const {dom,React,createRoot,Component}=await chartFixture('FortuneDirectory.tsx','/');
+ const $=selector=>[...document.querySelectorAll(selector)];let root;
+ try{
+  root=createRoot(document.getElementById('chart'));await React.act(()=>root.render(React.createElement(Component,{onOpen(){},onConsult(){}})));
+  assert.equal($('.directory-group [hidden]').length,0);assert.equal($('[aria-expanded]').length,0);
+  const all=$('.directory-group .explore-card').length;assert.equal(all,directory.reduce((sum,group)=>sum+group.entries.length,0));
+  await React.act(()=>$('.directory-filters button').find(button=>button.textContent==='무료만').click());
+  const prices=$('.directory-group .explore-price');assert.ok(prices.length>0&&prices.length<all);
+  assert.ok(prices.every(node=>/is-(free|start|mostly)\b/.test(node.className)),'only free cards remain');
+ }finally{await React.act(()=>root.unmount());dom.window.close();}
+});

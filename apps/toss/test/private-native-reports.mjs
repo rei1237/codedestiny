@@ -14,7 +14,7 @@ export async function verifyNativeReports(origin,context,key=process.argv[proces
   // Close the document as soon as the grant is durable. A saved partial report
   // must resume from the regular home archive without a second order.
   await page.close();page=await fresh();await nativeHome(page,origin);
-  await page.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();await page.locator('article a[href*="'+id+'"]').last().click();
+  await page.getByRole('link',{name:'보관함',exact:true}).click();await page.locator('article a[href*="'+id+'"]').last().click();
   await reveal();
   if(key.startsWith('codex')){
    assert.equal(await page.getByText(/50,000원|30,000원/).count(),0,'web prices must not appear on Toss reports');

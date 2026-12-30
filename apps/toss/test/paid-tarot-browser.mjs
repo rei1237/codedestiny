@@ -8,7 +8,7 @@ try{
   await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
   page.setDefaultTimeout(20000);
   const button=name=>page.getByRole('button',{name});
-  const library=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();await button(/타로 리딩/).first().click();};
+  const library=async()=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await button(/타로 리딩/).first().click();};
   await library();await button(/레노먼드 6장 흐름/).click();await page.getByLabel('레노먼드에 묻고 싶은 질문').fill('반복되는 신호가 무엇인가요?');
   await button('카드 펼치기').click();for(let i=1;i<=6;i++)await page.getByRole('button',{name:i+'번째 레노먼드 카드',exact:true}).click();
   await button('프롬프트 만들기').click();assert.match(await page.getByLabel('레노먼드 프롬프트 원문').inputValue(),/반복되는 신호가 무엇인가요/);
@@ -24,7 +24,7 @@ try{
   await button(/토스 로그인하고/).click();await button('토스로 로그인하기').click();
   await button(/1원 단건 리딩 시작/).click();
   await button('추가 결제 없이 이어서 생성').waitFor();
-  await page.goto(origin);await button('설정·고객지원').click();await button(/기록 보관함|구매 기록/).first().click();
+  await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await button(/기록 보관함|구매 기록/).first().click();
   await page.locator('button.record').first().click();
   await button('추가 결제 없이 이어서 생성').click({timeout:10000}).catch(async error=>{console.error(page.url(),(await page.locator('main').innerText()).slice(-1200));throw error;});
   await page.getByRole('heading',{name:'오라클의 답장'}).waitFor();
@@ -36,7 +36,7 @@ try{
   assert.deepEqual(await page.locator('.tarot-service-sections article').allTextContents(),chapters);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('toss-offline-fixture')).orders.length),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
-  await page.goto(origin);await button('설정·고객지원').click();await button('로그아웃').click();
+  await page.goto(origin);await page.getByRole('link',{name:'내 정보',exact:true}).click();await button('로그아웃').click();
   await page.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
   await library();await button(/말과 행동 사이 타로/).click();await page.locator('.tarot-library textarea').fill('상대의 마음이 궁금합니다.');
   await button('카드 펼치기').click();for(let i=1;i<=10;i++)await page.getByRole('button',{name:i+'번째 카드',exact:true}).click();

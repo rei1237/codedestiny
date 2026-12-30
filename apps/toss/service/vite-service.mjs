@@ -98,6 +98,20 @@ export async function screenTarotBytes(source,quality=85){
  return encoded.length<source.length?encoded:source;
 }
 
+// Phone screens show the remaining art at most about 430 CSS pixels wide.
+// Keep each URL and format. Never resize sheets whose code reads pixel offsets,
+// frame cells or exact sizes, nor art a share canvas draws at full size.
+export const PHONE_ART_WIDTH=780;
+export const KEEP_ART_SIZE=/sprite|atlas|sheet|strip|map|-print|frames?\b|tiles?|expressions|tutorial|reactions|motion|pet-tree|스프라이트|시트|^images\/fortune-tea-house\/|^neo-operation-room\/sprites\/|^assets\/yeongnyangi\/original\/|^assets\/sharing\//i;
+export async function phoneArtBytes(ref,source){
+ if(KEEP_ART_SIZE.test(ref)||!/\.(?:webp|png|jpe?g)$/i.test(ref))return source;
+ let meta;try{meta=await sharp(source,{animated:true}).metadata();}catch{return source;}
+ if((meta.pages||1)>1||!(meta.width>PHONE_ART_WIDTH))return source;
+ const image=sharp(source).resize({width:PHONE_ART_WIDTH});
+ const encoded=meta.format==='png'?await image.png({compressionLevel:9}).toBuffer():meta.format==='jpeg'?await image.jpeg({quality:80,mozjpeg:true}).toBuffer():meta.format==='webp'?await image.webp({quality:72,alphaQuality:90}).toBuffer():source;
+ return encoded.length<source.length?encoded:source;
+}
+
 // Settings shows this so a reviewer can match the running bundle to its commit.
 // CI passes GITHUB_SHA; local builds ask git; the date is the KST build day.
 export function tossBuildId(sha=process.env.GITHUB_SHA,now=Date.now()){
@@ -379,7 +393,7 @@ export default function serviceCompat(){
      if(width>800)return sharp(source).resize({width:800}).webp({quality:88,alphaQuality:100}).toBuffer();
      return source;
     }
-    return readFile(path);
+    return phoneArtBytes(ref,await readFile(path));
    }
    const collect=async(folder,prefix)=>{
     for(const entry of await readdir(folder,{withFileTypes:true})){

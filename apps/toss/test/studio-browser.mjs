@@ -77,7 +77,7 @@ try{
  const counts=()=>reopened.evaluate(()=>{const data=JSON.parse(localStorage.getItem('toss-offline-fixture'));return [data.orders.length,data.fortunes.length,data.fortunes[0][1].generationCount];});
  assert.deepEqual(await counts(),[1,1,1]);
  await reopened.goto(origin);
- await reopened.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+ await reopened.getByRole('link',{name:'내 정보',exact:true}).click();
  await reopened.getByRole('button',{name:'로그아웃',exact:true}).click();
  await reopened.getByText('로그아웃했어요.').waitFor();
  await reopened.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));

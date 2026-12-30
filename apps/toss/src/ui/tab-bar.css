@@ -1,0 +1,16 @@
+/* 토스 UX 가이드 "3. 탭바" 그림 판독(375 기준): 떠 있는 알약 폭 351·높이 59·반경 29.5·흰 바탕, 바 아래 끝은 화면 끝에서 22.
+   색은 웹 둘러보기(app/components/explore/Explore.module.css .page)의 잉크·보조 글자색. */
+/* 앱 화면(App.tsx)은 --safe-bottom, 원본 화면(service/Screens.jsx)은 --toss-service-bottom 에 기기 아래 여백을 넣는다. */
+.tab-bar,.tab-bar-space{--tab-inset:max(var(--safe-bottom, 0px), var(--toss-service-bottom, 0px))}
+.tab-bar-space{height:calc(59px + max(12px, calc(var(--tab-inset) - 12px)) + 12px)}
+.tab-bar{position:fixed;z-index:40;left:50%;bottom:max(12px, calc(var(--tab-inset) - 12px));display:grid;grid-template-columns:repeat(5,1fr);width:min(calc(100% - 24px),560px);height:59px;padding:0 4px;border-radius:30px;background:#fff;box-shadow:0 10px 28px rgba(48,39,51,.12),0 2px 6px rgba(48,39,51,.06);transform:translateX(-50%);transition:transform .2s ease,opacity .2s ease}
+.tab-bar.is-hidden{opacity:0;pointer-events:none;transform:translate(-50%,calc(100% + 32px))}
+.tab-bar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;color:#7d7077;font:600 11px/1.2 var(--cd-font-body);letter-spacing:-.01em;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tab-bar a svg{width:24px;height:24px;color:#b2a7ad}
+.tab-bar a img{width:26px;height:26px;border-radius:50%;object-fit:cover;opacity:.66;filter:saturate(.6)}
+.tab-bar a[aria-current=page]{color:#302733;font-weight:700}
+.tab-bar a[aria-current=page] svg{color:#302733}
+.tab-bar a[aria-current=page] img{opacity:1;filter:none;box-shadow:0 0 0 1.5px #302733}
+.tab-bar a:active svg,.tab-bar a:active img{transform:scale(.92)}
+.tab-bar a:focus-visible{outline:2px solid #843d50;outline-offset:-5px;border-radius:24px}
+@media (prefers-reduced-motion:reduce){.tab-bar{transition:none}}

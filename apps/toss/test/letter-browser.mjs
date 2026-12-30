@@ -5,7 +5,7 @@ const browser=await chromium.launch({channel:'chrome'});
 const context=await browser.newContext({viewport:{width:360,height:740},isMobile:true,serviceWorkers:'block'});
 context.setDefaultTimeout(90000);
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
-const home=async page=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();await page.getByRole('button',{name:'전체 펼치기',exact:true}).click();};
+const home=async page=>{await page.goto(origin);await page.locator('.world-entry-ggulggul').click();};
 try{
   for(const [persona,name] of [['neo','네오'],['yeoni','연이']]){
     const question=name+'에게 묻습니다. 이직 전에 무엇부터 정리할까요?';
@@ -35,14 +35,14 @@ try{
     await page.close();
     const reopen=await context.newPage();
     await home(reopen);
-    await reopen.getByRole('link',{name:'꿀꿀운세 구매 기록'}).click();
+    await reopen.getByRole('link',{name:'보관함',exact:true}).click();
     await reopen.locator('article').filter({hasText:question}).getByRole('link',{name:'다시 보기'}).click();
     await reopen.getByText(text,{exact:true}).first().waitFor();
     assert.ok(await reopen.locator('[data-persona="'+persona+'"]').count());
     if(persona==='yeoni'){
       const ownedUrl=reopen.url();
       await reopen.goto(origin);
-      await reopen.getByRole('button',{name:'설정·고객지원',exact:true}).click();
+      await reopen.getByRole('link',{name:'내 정보',exact:true}).click();
       await reopen.getByRole('button',{name:'로그아웃',exact:true}).click();
       await reopen.getByText('로그아웃했어요.').waitFor();
       await reopen.evaluate(()=>localStorage.setItem('toss-offline-login-person','second'));
