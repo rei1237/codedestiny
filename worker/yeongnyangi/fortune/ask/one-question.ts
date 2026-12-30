@@ -44,6 +44,7 @@ const YEONI_BASIS:Record<DomainId,string>={
 const STEMS:Record<string,string>={甲:'갑목',乙:'을목',丙:'병화',丁:'정화',戊:'무토',己:'기토',庚:'경금',辛:'신금',壬:'임수',癸:'계수'};
 const BRANCHES:Record<string,string>={子:'자',丑:'축',寅:'인',卯:'묘',辰:'진',巳:'사',午:'오',未:'미',申:'신',酉:'유',戌:'술',亥:'해'};
 type Fact={label:string;value:unknown};
+export const yeoniGanji=(pillar:unknown)=>{const [stem,branch]=[...String(pillar||'')];return STEMS[stem]&&BRANCHES[branch]?STEMS[stem][0]+BRANCHES[branch]:'';};
 type Relation={label?:string;pillars?:string[];pillarLabels?:string[]};
 export interface YeoniBasisRow {name:string;place?:string;meaning:string}
 // 일간의 전통 물상. 본문 비유와 화면 표가 같은 그림을 쓰게 한다.
@@ -72,22 +73,27 @@ export function yeoniEvidenceNames(domain:DomainId,facts:readonly Fact[]):Record
   natalInteractions:basis.named.map(relation=>relation.label).join(', ')||'타고난 사주 안의 관계',
   majorLuck:basis.luckName?`${basis.luckName} 대운`:'지금 지나는 대운'};
 }
+/** "먼저 연락하기보다는 마음을 정돈하고 …해 보세요"는 끝말이 권하는 꼴이어도 멈추라는 말이다(2026-12-31 실호출). */
+export const yeoniHoldsBack=(text:string)=>/(?:연락하기|연락|고백하기|다가가기|다가서기|움직이기)보다|서두르기보다.*(?:정돈|정리|가라앉|기다)/.test(text);
 /** 앞에서 고른 결론이 움직이는 쪽인지 멈추는 쪽인지. 먼저 나온 권하는 말로 가르고, 분명하지 않으면 비워 둔다. */
 export function yeoniVerdictSide(verdict:string):'go'|'stop'|''{
  const first=verdict.trim().split(/(?<=[.!?])\s+/)[0]||'',yes=/^네(?=[,.\s])/.test(first);
  const at=(pattern:RegExp)=>{const index=first.search(pattern);return index<0?Infinity:index;};
  const lean=at(/(?:않는|기다리는|미루는|멈추는|보류하는|쉬는|삼가는) (?:편|쪽|것|게)(?!보다)/),wait=at(/(?:기다려|미뤄|멈춰|참아) ?(?:보|주|두)?(?:세요|시는|셔도)|(?:기다리|미루|멈추|보류하|삼가)(?:세요|시는)|지 (?:마세요|않으)/);
  const go=at(/(?:셔|아|어|해)도 (?:괜찮|좋|돼|됩|되)|(?<!기다려|미뤄|멈춰|참아)(?:(?<=[아어해가내려꿔눠춰펴]) ?보세요)/);
+ if(yeoniHoldsBack(first))return 'stop';
  if(go<Math.min(lean,wait))return 'go';
  if(lean<Infinity)return 'stop';
  // "네, 연락하고 답을 기다려 보세요"처럼 두 쪽으로 읽히면 단정하지 않는다.
  if(wait<Infinity)return yes?'':'stop';
  return yes?'go':'';
 }
+/** 계산으로 정해진 결론(yeoni-direction.ts). 없으면 지금까지처럼 앞 장의 답에서 방향을 읽는다. */
+type YeoniSettled={side?:'go'|'stop';rule?:object};
 /** 결론을 장마다 직접 싣고, "달라지는 신호"가 어느 쪽 신호인지 알려 준다. 3장이 결론을 뒤집어 "상대가 먼저 신호를 보여야 한다"고 쓴 일을 막는다(2026-12-31 실호출). */
-function yeoniVerdictRule(verdict:string){
+function yeoniVerdictRule(verdict:string,settled:''|'go'|'stop'=''){
  if(!verdict.trim())return {};
- const side=yeoniVerdictSide(verdict);
+ const side=settled||yeoniVerdictSide(verdict);
  return {verdict:verdict.trim(),verdictRule:'verdict는 손님이 화면 맨 위에서 이미 읽은 답이다. 이 장의 모든 문장은 이 답과 같은 쪽을 가리킨다. '+({
   go:'이 답은 움직여도 된다는 쪽이다. 손님은 지금 바로 해도 되며, 먼저 확인할 신호나 상대의 허락이 필요하지 않다. 따라서 이 장에서 말하는 신호는 이미 움직인 뒤에 보이는 "잠시 멈출 신호"다. 신호가 안 보이면 하던 대로 이어 간다고 쓴다. "상대가 먼저 신호를 보여야 한다", "아직은 기다려야 한다", "섣불리 움직이면 부담이 된다"는 뜻의 문장은 쓰지 않는다. 조심할 점은 하지 말라는 말이 아니라 어떻게 하면 부드럽게 할 수 있는지로 쓴다.',
   stop:'이 답은 지금은 멈추거나 기다리는 쪽이다. 따라서 이 장에서 말하는 신호는 "이제 움직여도 되는 신호"다. 신호가 보이기 전에는 움직이라고 권하지 않고, 기다리는 동안 손님이 할 일을 쓴다.',
@@ -107,7 +113,7 @@ export function yeoniChartFacts(domain:DomainId,facts:readonly Fact[],asOf=''):s
   const placed=labels.map(label=>`${label}(${[...new Set(found.filter(relation=>relation.label===label).flatMap(relation=>(relation.pillarLabels||[]).filter(place=>place!=='운')))].join('·')})`);
   return `${name}${placed.length?`: 태어난 사주와 ${placed.join(', ')}`:': 태어난 사주와 맺는 합·충 없음'}${placed.length&&!labels.some(label=>label.endsWith('충'))?', 충은 없음':''}`;
  };
- const cycle=value('majorLuck')?.currentCycle,ganji=(row:any)=>{const [stem,branch]=[...String(row?.pillar||'')];return STEMS[stem]&&BRANCHES[branch]?STEMS[stem][0]+BRANCHES[branch]:'';};
+ const cycle=value('majorLuck')?.currentCycle,ganji=(row:any)=>yeoniGanji(row?.pillar);
  if(ganji(cycle))out.push(line(`지금 지나는 ${ganji(cycle)} 대운`,cycle));
  const rows=value('yearlyLuck'),year=/^\d{4}-\d{2}-\d{2}$/.test(asOf)?sexagenaryYearOfDate(asOf):0;
  const now=Array.isArray(rows)?rows.find((row:any)=>row?.year===year):undefined;
@@ -136,20 +142,21 @@ export const yeoniReadingDepth=<T extends object>(depth:T)=>{const {flow,help,..
 // 손님이 맨 먼저 읽는 첫 장의 짧은 답과 답 장이 같은 문장으로 지시를 받는다.
 const YEONI_VERDICT='할지 말지를 물으면 "네, …해 보세요"나 "지금은 …하지 않는 편이 좋아요"처럼 어느 쪽인지, 언제를 물으면 근거에 있는 시기나 움직일 조건을, 왜를 물으면 가장 큰 원인을, 어떻게를 물으면 가장 먼저 할 일을 말한다. 짧고 분명한 한 문장으로 쓰고 예시는 그대로 베끼지 않는다.';
 /** 답 장이 아닌 연이의 장에도 거는 말투 규칙. 약점을 도움 행동으로 잇는 공통 흐름은 막지 않는다. */
-const YEONI_VOICE='눈앞의 한 사람에게 이야기하듯 손님이 적은 상황을 짚어 말한다. 데이터, 계산된 근거, 명반, 천문학, 신호와 조건들 같은 보고서 말투와 뜻이 불분명한 비유를 쓰지 않는다. 한 문장에는 한 이야기만 담아 짧게 끊는다. 명리나 별자리 용어를 부르면 바로 뒤에 그 뜻이 곧장 떠오르는 생활 장면이나 비유 하나를 붙인다. 이런 비유는 한 장에 한두 개만 쓰고, 어떤 행동이나 마음을 말하는지 같은 문장에서 밝힌다. 읽는 재미는 손님이 "내 얘기네" 하고 알아볼 구체적인 장면에서 나오게 하고, 고민을 농담거리로 만들지 않는다. 글자의 개수와 기간의 날짜는 화면의 표에 따로 나오므로 길게 늘어놓지 않는다. "조급해하지 마세요", "호흡을 가다듬으세요", "마음의 온도"처럼 누구에게나 할 수 있는 말로 자리를 채우지 않고, 언제 무엇을 어떻게 할지를 쓴다.';
+const YEONI_VOICE='눈앞의 한 사람에게 이야기하듯 손님이 적은 상황을 짚어 말한다. 데이터, 계산된 근거, 명반, 천문학, 신호와 조건들 같은 보고서 말투와 뜻이 불분명한 비유를 쓰지 않는다. 한 문장에는 한 이야기만 담아 짧게 끊는다. 명리나 별자리 용어를 부르면 바로 뒤에 그 뜻이 곧장 떠오르는 생활 장면이나 비유 하나를 붙인다. 이런 비유는 한 장에 한두 개만 쓰고, 어떤 행동이나 마음을 말하는지 같은 문장에서 밝힌다. 읽는 재미는 손님이 "내 얘기네" 하고 알아볼 구체적인 장면에서 나오게 하고, 고민을 농담거리로 만들지 않는다. 글자의 개수와 기간의 날짜는 화면의 표에 따로 나오므로 길게 늘어놓지 않는다. "조급해하지 마세요", "호흡을 가다듬으세요", "마음의 온도"처럼 누구에게나 할 수 있는 말로 자리를 채우지 않고, 언제 무엇을 어떻게 할지를 쓴다. 문장 끝은 "~예요", "~해요", "~보세요"로 맞추고 "~입니다"를 섞지 않는다. persona 항목에는 연이가 손님에게 직접 건네는 완결된 한 문장을 쓴다. 자기소개, "다정한 상담가" 같은 별명, 명사로 끝나는 말은 쓰지 않는다. "판정", "규칙", "자료", "앞서 살핀 사실" 같은 말은 손님에게 쓰지 않는다.';
 /** 약점 다음에 도움 행동을 말하는 순서는 지키고, 그 순서를 알리는 문구만 막는다. */
 export const YEONI_CHAPTER_VOICE=YEONI_VOICE+' 약점을 말한 뒤 도움이 되는 행동으로 잇는 순서는 지키되, "이렇게 하면 도움이 된다"는 말을 그대로 쓰지 않고 할 일을 바로 말한다. 다른 지시가 그 말을 쓰라고 해도 이 규칙을 따른다.';
 const YEONI_PLAIN_WORDS=YEONI_VOICE+' "이렇게 하면 도움이 됩니다" 같은 예고 문장 없이 할 일을 바로 말한다. 앞에서 한 조언을 말만 바꾸어 되풀이하지 않는다.';
 const yeoniImageRule=(domain:DomainId,facts:readonly Fact[])=>{const image=yeoniBasis(domain,facts)?.image;return image?{dayMasterImage:image,dayMasterImageRule:'dayMasterImage는 이 손님의 일간을 자연에 빗대는 전통적인 그림이다. 일간을 풀 때 이 그림을 손님의 평소 행동 한 장면과 이어 쉽게 말한다. 다른 자연물로 바꾸지 않고, 같은 그림을 여러 번 되풀이하지 않는다.'}:{};};
 /** 답 장의 요청 맨 끝에 놓는 규칙. 앞의 공통 문단 순서와 "용어는 최소로"가 답과 근거를 밀어내지 않게 한다. */
-export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],todayAction='',asOf='',verdict=''){const named=yeoniNamedBasis(domain,facts);return {
+export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],todayAction='',asOf='',verdict='',settled:YeoniSettled={}){const named=yeoniNamedBasis(domain,facts);return {
  priority:'이 장에서는 이 규칙이 다른 공통 지시보다 먼저다. 공감을 먼저 전하라, 전문 용어를 줄여라, 성향과 약점을 말한 뒤 "이렇게 하면 도움이 된다"로 이어라, 근거를 professionalEvidenceNames의 묶음 이름으로 불러라, 앞 장에서 푼 근거는 한 줄로만 가리켜라, 먼저 할 때와 기다릴 때의 조건을 나란히 적어라 같은 지시와 부딪히면 이 규칙을 따른다. 문단 수와 분량은 readingDepth를, 출력 형식과 근거에 없는 사실을 쓰지 않는 규칙은 그대로 지킨다. 손님은 화면에서 이 장을 앞 장보다 먼저 읽는다. "앞에서 본 것처럼"처럼 앞 장을 가리키지 않으며, 이미 답한 결론과 같은 결론으로 시작해도 된다.',
  firstSentence:'meaning 소절 첫 문단의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 손님의 상황을 되풀이하는 말, 위로, 성향 설명, 풀이 예고로 시작하지 않는다. 공감은 그다음 문장부터 전한다. 조건은 결론을 말한 뒤에 붙인다.',
  summary:'summary에는 결론을 다시 적지 않고, 같은 방향에서 그 결론을 받치는 가장 큰 이유와 결론이 달라지는 조건을 쓴다. "때문입니다"로 끝내지 않고 그 문장만 읽어도 뜻이 통하게 쓴다. highlights에는 fixedConclusions의 문장과 본문 문장을 옮기지 않고, 조건과 행동을 짧게 새로 쓴다. fixedConclusions가 있으면 meaning의 첫 문장도 그 결론과 같은 쪽을 새 말로 말한다.',
  evidence:`결론의 이유로 calculatedData에 실제로 있는 근거 두세 가지를 이름 그대로 부르고, 바로 이어 쉬운 말로 무슨 뜻인지와 이번 질문에 어떻게 닿는지 푼다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 말고 있는 것만 쓴다. 근거가 한 가지뿐이면 그 한 가지를 깊게 푼다. 이름만 늘어놓지 않으며, 본문에서 부른 근거의 id는 sources에도 넣는다. 앞 장에서 이미 푼 근거라도 이름은 다시 부르고, 뜻은 한 문장으로만 짚은 뒤 이번 질문에 닿는 의미를 새로 쓴다.`,
  ...(named.length?{namedBasis:named,namedBasisRule:'대운이 끝나는 연도는 화면의 표가 날짜로 보여 주므로 본문에 적지 않는다. namedBasis는 이 손님의 사주에서 계산된 이름이다. 본문에서 이 가운데 두세 가지를 적힌 이름 그대로 부르고, 각각 무슨 뜻인지 한 문장, 이번 질문에서 어떻게 나타날 수 있는지 한두 문장으로 푼다. "합과 충의 작용"처럼 이름 없이 뭉뚱그리지 않고, "합·충·형 관계"나 "대운의 흐름" 같은 묶음 이름 대신 이 이름을 쓴다. 괄호 안은 그 관계가 놓인 자리이니 옮겨 적지 않고 "태어난 해와 태어난 날 사이"처럼 풀어 말한다. sources에 넣을 id는 일간이면 saju.dayMaster, 합이나 충이면 saju.natalInteractions, 대운이면 saju.majorLuck이다.'}:{}),
  ...yeoniImageRule(domain,facts),
- ...yeoniVerdictRule(verdict),
+ ...settled.rule,
+ ...yeoniVerdictRule(verdict,settled.side),
  oneVerdict:'결론은 하나다. 첫 문장에서 고른 쪽을 끝까지 지키고, 반대쪽 행동은 결론이 달라지는 조건을 말하는 문장 안에서만 한 번 말한다. 오늘 할 행동은 결론과 같은 방향의 한 가지만 쓴다. highlights와 persona도 같은 결론만 말한다. 기다리라는 결론이면 보낼 문장을 제안하지 않는다.',
  ...(todayAction?{todayAction,todayActionRule:'todayAction은 앞에서 손님에게 이미 권한 오늘 할 일이다. 다른 행동을 새로 권하지 않고, 같은 행동을 언제 어떻게 하면 되는지 더 구체적으로 풀어 준다.'}:{}),
  scene:'공감하는 자리에서 손님이 적은 상황에 있을 법한 생활 장면 하나를 두세 문장으로 보여 준다. 실제로 겪은 일처럼 단정하지 않는다.',
@@ -159,9 +166,10 @@ export function yeoniAnswerContract(domain:DomainId,facts:readonly Fact[]=[],tod
  split:'meaning의 문단은 차례로 결론과 공감, 가장 강한 근거 하나, 결론이 달라지는 조건, 오늘 할 행동을 맡는다. evidence 소절의 문단은 차례로 나머지 근거 하나의 뜻과 손님에게 나타나는 모습, 또 다른 근거의 뜻과 모습, 그 근거들이 함께 결론을 받치는 까닭, 지금 시기에 특히 살필 점을 맡는다. 근거가 모자라면 없는 것을 만들지 않고 같은 근거가 잘 쓰일 때와 지나칠 때를 나누어 푼다. 문단마다 맡은 이야기만 하고 meaning에서 한 말을 되풀이하지 않는다.',
 };}
 /** 첫 장에 실리는 짧은 답의 규칙. 결과 화면 맨 위 "연이의 답"이 이 글이다. 본문 규칙은 그대로 두고 questionAnswers에만 답 장과 같은 기준을 건다. */
-export function yeoniShortAnswerContract(domain:DomainId,facts:readonly Fact[]=[]){const named=yeoniNamedBasis(domain,facts);return {
+export function yeoniShortAnswerContract(domain:DomainId,facts:readonly Fact[]=[],settled:YeoniSettled={}){const named=yeoniNamedBasis(domain,facts);return {
  scope:'이 규칙은 questionAnswers에만 적용한다. 손님이 결과 화면에서 가장 먼저 읽는 연이의 답이다. 전문 용어를 줄이라는 지시, professionalEvidenceNames의 묶음 이름, 공감을 먼저 짚으라는 지시, timing에 기준일과 요청 기간과 한계를 적으라는 지시와 부딪히면 questionAnswers에서는 이 규칙을 따른다. 본문 소절은 sectionContract와 readingDepth를, 항목마다의 분량은 answerLength를 그대로 따른다.',
  answer:'answer의 첫 문장은 손님 질문에 대한 결론이다. '+YEONI_VERDICT+' 결론은 하나만 고른다. 손님의 상황을 되풀이하는 말, 위로, 성향 설명으로 시작하지 않는다.',
+ ...settled.rule,
  reason:`reason에서는 calculatedData에 실제로 있는 근거 두 가지를 이름 그대로 부르고, 쉬운 뜻과 이번 질문에 닿는 의미를 잇는다. 근거가 하나뿐이면 하나만 쓴다. 이 운세에서 먼저 볼 근거는 ${YEONI_BASIS[domain]}이다. 없는 근거는 만들지 않는다.${named.length?' namedBasis는 이 손님의 사주에서 계산된 이름이다. 이 가운데 두 가지를 적힌 이름 그대로 부르되, 괄호 안의 자리는 "태어난 해와 태어난 날 사이"처럼 풀어 말한다.':''}`,
  ...(named.length?{namedBasis:named}:{}),
  ...yeoniImageRule(domain,facts),
@@ -172,7 +180,7 @@ export function yeoniShortAnswerContract(domain:DomainId,facts:readonly Fact[]=[
 
 type RoleChapter={layoutRole?:string;sections?:readonly {id:string}[]};
 /** 답 장이 아닌 장의 몫(2026-12-30). 앞 장의 문장 목록을 받으면 모델이 그 문장을 베꼈으므로, 목록 대신 장마다 할 이야기를 나누어 준다. */
-export function yeoniChapterRole(chapter:RoleChapter,domain:DomainId,facts:readonly Fact[]=[],asOf='',verdict=''){
+export function yeoniChapterRole(chapter:RoleChapter,domain:DomainId,facts:readonly Fact[]=[],asOf='',verdict='',settled:YeoniSettled={}){
  const has=(id:string)=>Boolean(chapter.sections?.some(section=>section.id===id)),chart=yeoniChartFacts(domain,facts,asOf),saju=domain==='saju';
  const kind=chapter.layoutRole==='foundation'?'nature':chapter.layoutRole==='synthesis'?'sequence':has('opportunity')?'shift':'why';
  const job={
@@ -191,7 +199,8 @@ export function yeoniChapterRole(chapter:RoleChapter,domain:DomainId,facts:reado
  return {
   priority:'이 규칙은 다른 공통 지시보다 먼저다. 문단 수와 분량, 출력 형식, 근거에 없는 사실을 쓰지 않는 규칙은 그대로 지킨다.',
   job,basis,
-  ...yeoniVerdictRule(verdict),
+  ...settled.rule,
+  ...yeoniVerdictRule(verdict,settled.side),
   scene:`본문에 생활 장면 하나를 꼭 넣는다: ${scene}. 장소나 물건, 손의 움직임이 보이게 두세 문장으로 쓰고, 손님이 실제로 겪은 일처럼 단정하지 않는다.`,
   fresh:'summary, highlights, persona, topics에는 이 장에서 새로 나온 이야기만 쓴다. highlights는 본문 문장을 옮기지 말고 짧게 새로 쓴다. summary는 그 문장만 읽어도 뜻이 통해야 한다. summary와 본문 어디에서도 "이번 해석은"이나 "근거로 삼았습니다"처럼 풀이를 소개하지 않고 바로 이야기한다. 같은 낱말로 된 조언을 두 번 넘게 쓰지 않는다.',
   ...yeoniPlainChart(domain,chart),

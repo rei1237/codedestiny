@@ -36,6 +36,7 @@ import {astrologyPromptValue} from '../fortune/astrology/derived';
 import {hasPrevention,allowsPreventionBalance,preventionTierRule,PREVENTION_RULES,PREVENTION_VERSION} from '../fortune/prevention';
 import {ASK_COUNSEL_PRINCIPLES, ASK_FOCUS_GUIDE, ASK_PERIOD_ANSWER_CHARS, ASK_PERIOD_ANSWER_SLOTS, ASK_PERIOD_GUIDE, ASK_PROMPT_VIEW_GUIDE, ASK_JUDGEMENT_GUIDE, askPromptView, buildAskFirstChapterPrompt, isAskPeriodGuide} from '../fortune/ask/prompt';
 import {ASK_GUIDE_V4} from '../fortune/ask/contracts';
+import {yeoniDirection,yeoniDirectionRule} from '../fortune/ask/yeoni-direction';
 import {YEONI_CHAPTER_VOICE,yeoniAnswerContract,yeoniChapterRole,yeoniEvidenceNames,yeoniReadingDepth,yeoniShortAnswerContract} from '../fortune/ask/one-question';
 import {buildAskMonthlyEvidence, ASK_MONTHLY_GUIDE, ASK_MONTHLY_GUIDE_V4} from '../fortune/ask/monthly';
 import {validateAskChapter} from '../fortune/ask/validate';
@@ -750,12 +751,14 @@ export class StructuredChapterProvider implements FortuneChapterProvider {
     const yeoniFacts=profile?[...contexts[0].facts,profile]:contexts[0].facts;
     // 앞에서 이미 나간 답. 장마다 따로 부르므로, 결론이 어느 쪽인지 직접 알려 주지 않으면 뒤 장이 반대로 쓴다.
     const told=input.previous.flatMap(p=>p.questionAnswers||[])[0],verdict=String(told?.answer||'').slice(0,300);
-    const yeoniAnswer=input.chapter.answerVersion&&input.chapter.layoutRole==='answer'&&locale==='ko'?yeoniAnswerContract(contexts[0].domain,yeoniFacts,told?.action?.slice(0,300),input.analysis.consultation?.asOf||input.analysis.asOf,verdict):undefined;
+    // 할지 말지를 묻는 사주 질문의 결론은 모델이 고르지 않고 계산된 관계에서 정한다.
+    const direction=input.chapter.answerVersion&&locale==='ko'?yeoniDirection(input.analysis,verdict):undefined,settled={side:direction?.side,rule:yeoniDirectionRule(direction)};
+    const yeoniAnswer=input.chapter.answerVersion&&input.chapter.layoutRole==='answer'&&locale==='ko'?yeoniAnswerContract(contexts[0].domain,yeoniFacts,told?.action?.slice(0,300),input.analysis.consultation?.asOf||input.analysis.asOf,verdict,settled):undefined;
     // 질문의 짧은 답이 실리는 첫 장: 결과 화면 맨 위에 놓이는 이 글에만 같은 기준을 건다. 본문 규칙은 바꾸지 않는다.
-    const yeoniShortAnswer=input.chapter.answerVersion&&input.chapter.layoutRole!=='answer'&&questionCount&&locale==='ko'?yeoniShortAnswerContract(contexts[0].domain,contexts[0].facts):undefined;
+    const yeoniShortAnswer=input.chapter.answerVersion&&input.chapter.layoutRole!=='answer'&&questionCount&&locale==='ko'?yeoniShortAnswerContract(contexts[0].domain,contexts[0].facts,settled):undefined;
     // 답 장이 아닌 연이의 장은 저마다 맡은 이야기를 받는다. 앞 장의 문장 목록은 모델이 그대로 베꼈으므로(2026-12-30 실호출) 싣지 않는다.
     const yeoniChapter=Boolean(input.chapter.answerVersion)&&locale==='ko';
-    const yeoniRole=yeoniChapter&&!yeoniAnswer?yeoniChapterRole(input.chapter,contexts[0].domain,yeoniFacts,input.analysis.consultation?.asOf||input.analysis.asOf,verdict):undefined;
+    const yeoniRole=yeoniChapter&&!yeoniAnswer?yeoniChapterRole(input.chapter,contexts[0].domain,yeoniFacts,input.analysis.consultation?.asOf||input.analysis.asOf,verdict,settled):undefined;
     const languageContract=readingLanguageInstruction(locale,Boolean(sky||spirit));
     const symbolicReading=Boolean(sky||spirit)||locale!=='ko';
     const timingVoice=symbolicReading?undefined:timingVoicePrompt(input),readingDepth=symbolicReading?undefined:readingDepthPrompt(input,{cardsOnly:contexts.every(c=>c.domain==='tarot'),traits:Boolean(traits)});

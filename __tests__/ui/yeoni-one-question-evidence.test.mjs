@@ -36,6 +36,7 @@ const bundle=await build({stdin:{contents:[
  "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
  "export {deliverChapter} from './worker/yeongnyangi/providers/delivery';",
  "export {finishCounselChapter} from './worker/yeongnyangi/fortune/counsel-finish';",
+ "export {yeoniDirection,settleYeoniChapter} from './worker/yeongnyangi/fortune/ask/yeoni-direction';",
  "export {mockReadingV5} from './__tests__/fixtures/yeongnyangi-chapter';",
 ].join('\n'),resolveDir:process.cwd(),loader:'ts'},bundle:true,platform:'node',format:'cjs',write:false,loader:{'.wasm':'binary'},
  plugins:[{name:'mock-boundaries',setup(b){b.onLoad({filter:/worker[\\/](?:lib|yeongnyangi)[\\/]/},args=>{const p=args.path.replaceAll('\\','/');
@@ -209,7 +210,7 @@ test('결과에서 먼저 읽는 두 글이 공통 지시와 부딪혀도 결론
 
 test('연이 한 질문의 답에는 이음말이 자동으로 끼어들지 않는다',async()=>{
  const row=await prepare('saju'),input={...requestOf(row),analysis:{...row.snapshot.analysis,traitReading:undefined}},chapter=input.chapter;
- const body={summary:'먼저 안부를 보내 보세요.',blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:i?['두 기운이 부딪혀요.']:['네, 가볍게 안부부터 보내 보세요.','서운함을 오래 쌓아 두면 말이 날카로워지기 쉬워요.','오늘 저녁 여덟 시에 안부 한 줄을 보내 보세요.']}))};
+ const body={summary:'먼저 안부를 보내 보세요.',blocks:chapter.sections.map((section,i)=>({id:section.id,title:'제목',paragraphs:i?['오미합은 끌어당기고 축미충은 부딪혀요.']:['네, 가볍게 안부부터 보내 보세요.','서운함을 오래 쌓아 두면 말이 날카로워지기 쉬워요.','오늘 저녁 여덟 시에 안부 한 줄을 보내 보세요.']}))};
  const text=value=>value.blocks.flatMap(block=>block.paragraphs).join('\n');
  const {answerVersion,...stored}=chapter;
  assert.notEqual(text(m.finishCounselChapter(body,{...input,chapter:stored},()=>false)),text(body),'옛 주문에서는 지금처럼 끼어든다');
@@ -345,4 +346,43 @@ test('요약과 핵심 정리가 비어도 연이의 장은 전달된다',async(
  const provider=new m.StructuredChapterProvider({generate:async()=>({result:{...whole,summary:whole.blocks[0].paragraphs[0].split('. ')[0],highlights:[]},provider:'mock',model:'fixture'})});
  const delivered=m.deliverChapter(await provider.generateChapter(input),input);
  assert.equal(delivered.complete,true);assert.equal(chapterDeliveryFailure(delivered,chapter),'');
+});
+
+test('연락해도 될지 묻는 연애·재회 질문의 결론은 모델이 아니라 올해 운과 태어난 날의 합·충이 정한다',async()=>{
+ const row=await prepare('saju'),base=row.snapshot.analysis;
+ const ask=(question,category='love',relations)=>{const analysis=structuredClone(base);analysis.consultation.questions[0].text=question;analysis.consultation.questionDecision.category=category;
+  if(relations)analysis.contexts.saju.facts.find(fact=>fact.label==='yearlyLuck').value.forEach(item=>{item.natalInteractions={...item.natalInteractions,branchCombinations:[],branchClashes:[],...relations};});
+  return m.yeoniDirection(analysis);};
+ const clash={branchClashes:[{type:'지지충',label:'축미충',pillars:['luck','day'],pillarLabels:['운','일주']}]};
+ for(const question of [CONTACT,'먼저 연락할까요','고백해도 괜찮을까요']){
+  assert.equal(ask(question).side,'go',question);assert.match(ask(question).reason,/2026년 병오년의 운이 태어난 날과 오미합/);
+  for(const [category,none] of [['love','go'],['reunion','stop']]){assert.equal(ask(question,category,clash).side,'stop');assert.equal(ask(question,category,{}).side,none);
+   for(const relations of [undefined,clash,{}]){const made=ask(question,category,relations);assert.equal(m.yeoniVerdictSide(made.verdict),made.side);}}
+ }
+ // 방향이 뒤집히거나 안전이 먼저인 질문, 되돌리기 어려운 결정, 할지 말지가 아닌 질문은 정하지 않는다.
+ for(const question of ['헤어져도 될까요','연락을 그만해도 될까요','언제 연락해도 될까요','그 사람이 연락할까요','스토킹 신고 뒤 연락해도 될까요','속마음이 궁금해요'])assert.equal(ask(question),undefined,question);
+ assert.equal(ask('이직해도 될까요','job_change'),undefined);
+ assert.equal(m.yeoniDirection(base,'지금은 연락하지 않는 편이 좋아요.'),undefined,'이미 반대로 답한 상담은 그 답을 따른다');
+ const [first,why,last]=row.snapshot.manifest;
+ for(const [chapter,key] of [[first,'yeoniShortAnswer'],[why,'yeoniChapter'],[last,'yeoniAnswer']]){
+  const sent=JSON.stringify(await capture({...requestOf(row),chapter}));assert.ok(sent.includes('settledAnswer')&&sent.includes('네, 먼저 연락해 보셔도 괜찮아요.'),key);
+  const {answerVersion,...stored}=chapter;assert.ok(!JSON.stringify(await capture({...requestOf(row),chapter:stored})).includes('settledAnswer'),'옛 주문에는 없다');
+ }
+});
+
+test('모델이 정해진 결론을 어기면 다시 부르지 않고 결론·이유·근거 이름을 바로잡는다',async()=>{
+ const row=await prepare('saju'),[first,why,last]=row.snapshot.manifest,analysis=row.snapshot.analysis;
+ const wrong='지금 당장 먼저 연락하기보다는, 며칠 동안 마음을 정돈하고 가볍게 방향을 가늠해 보세요.';
+ const block=(id,...paragraphs)=>({id,title:'제목',paragraphs});
+ const opened=m.settleYeoniChapter({summary:'요약이에요.',persona:'당신의 마음을 함께 헤아리는 연이입니다.',blocks:[],questionAnswers:[{questionId:'q1',answer:wrong,reason:'거리 조절이 필요해요.',timing:'신중한 것이 좋아요.',action:'가벼운 안부 한 문장을 보내 보세요.'}]},first,analysis).body;
+ assert.equal(opened.persona,'');
+ assert.equal(opened.questionAnswers[0].answer,'네, 먼저 연락해 보셔도 괜찮아요.');
+ assert.match(opened.questionAnswers[0].reason,/오미합/);
+ assert.equal(opened.questionAnswers[0].action,'가벼운 안부 한 문장을 보내 보세요.','같은 방향의 행동은 남긴다');
+ const reasons=m.settleYeoniChapter({summary:wrong,blocks:[block('evidence','올해의 운이 맞물려요. 연락하기보다 기다리는 편이 좋아요.'),block('pattern','답이 없으면 더 다가가기보다 쉬어 가세요.')]},why,analysis).body;
+ assert.match(reasons.blocks[0].paragraphs[0],/오미합.*축미충/);assert.doesNotMatch(reasons.blocks[0].paragraphs[0],/연락하기보다/);
+ assert.equal(reasons.blocks[1].paragraphs[0],'답이 없으면 더 다가가기보다 쉬어 가세요.','조건을 단 문장은 남긴다');
+ const closing=m.settleYeoniChapter({summary:wrong,persona:'천천히 가도 괜찮아요.',blocks:[block('meaning',wrong+' 많이 망설이셨죠.'),block('evidence','오미합과 축미충이 있어요.')]},last,analysis).body;
+ assert.equal(closing.blocks[0].paragraphs[0],'네, 먼저 연락해 보셔도 괜찮아요. 많이 망설이셨죠.');
+ assert.equal(closing.summary,'네, 먼저 연락해 보셔도 괜찮아요.');assert.equal(closing.persona,'천천히 가도 괜찮아요.');
 });
