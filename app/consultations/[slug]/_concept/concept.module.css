@@ -9,6 +9,8 @@
   margin: 0 auto;
   padding: var(--cd-space-6) var(--cd-space-4) 0;
   background: var(--cd-bg);
+  /* 사이트의 어두운 바탕이 비치는 넓은 화면의 양옆과 본문 아래(쿠키 안내 자리)도 같은 색으로 채운다. 스크롤 길이는 늘지 않는다. */
+  border-image: linear-gradient(var(--cd-bg), var(--cd-bg)) 0 fill / 0 / 0 100vmax 100vmax;
   color: var(--cd-text);
   font-family: var(--font-body);
   font-size: var(--cd-fs-body);
