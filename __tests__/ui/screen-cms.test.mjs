@@ -82,13 +82,13 @@ test('QA uses isolated drafts, revisions and anonymous responses, including drop
 test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rollback', {
   skip:process.env.SCREEN_QA!=='1',timeout:100000
 },async()=>{
-  const {Miniflare}=await import('miniflare');
+  const {Miniflare,convertV4MiniflareOptions}=await import('miniflare');
   const {chromium}=await import('playwright');
   const {db,run}=fixture();
   const source=await readFile('dist/index.html','utf8');
   const writes=[];
   const origin='https://code-destiny.com';
-  const mf=new Miniflare({modules:true,script:await readFile('public/_worker.js','utf8'),
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:await readFile('public/_worker.js','utf8'),
     compatibilityDate:'2025-06-01',bindings:{API_WORKER_ORIGIN:'https://api.example.test'},
     serviceBindings:{ASSETS:req=>new URL(req.url).pathname==='/' ?
       new Response(source,{headers:{'content-type':'text/html; charset=utf-8'}}):new Response(null,{status:404})},
@@ -101,7 +101,7 @@ test('QA exercises the actual Pages HTML, editor, anonymous confirmation and rol
         return liveCms(req,env,actor,action,db);
       }
       return new Response(null,{status:404});
-    }});
+    }}));
   let browser;
   try {
     browser=await chromium.launch({headless:true});

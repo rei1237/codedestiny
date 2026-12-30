@@ -8,7 +8,7 @@ import { CONCEPT_CONSULT_FLAG, conceptFeatureKey, isConceptSaleOpen, listConcept
 import { PRODUCT_CATALOG, listConceptCatalog, listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { FEATURE_KEY_PRICE_TABLE } from '../../worker/lib/paid-feature-registry.js';
 import { PAID_DELIVERY_PROMISE } from '../../js/core/delivery-promise.mjs';
-import { questionPoster, questionThumb } from '../../lib/catalog/question-shelf.mjs';
+import { cardArtUrl, questionPoster, questionThumb } from '../../lib/catalog/question-shelf.mjs';
 import { FENG_SHUI_PRODUCT } from '../../lib/concept-consult/products/feng-shui.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -124,7 +124,10 @@ test('question art exists for every offered size and never repeats the alt text 
   for (const { src, avif, webp } of [questionPoster('crush-reading'), questionThumb('crush-reading')]) {
     for (const url of [src, ...`${avif}, ${webp}`.split(', ').map(entry => entry.split(' ')[0])]) assert.match(url, /\?v=2$/);
   }
-  assert.doesNotMatch(questionPoster('saju-tier').src, /\?/);
+  assert.doesNotMatch(questionPoster('slump-reading').src, /\?/);
+  // 두 얼굴이 떨어진 그림만 16:9 카드에서 가로 그림을 쓴다.
+  assert.match(cardArtUrl('noble-and-foe', 360), /noble-and-foe-wide-360\.webp/);
+  assert.match(cardArtUrl('saju-tier', 360), /saju-tier-360\.webp/);
 });
 
 test('delivery promise and founder line stay word for word with their source', () => {

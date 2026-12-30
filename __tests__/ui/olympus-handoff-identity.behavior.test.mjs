@@ -12,7 +12,7 @@ function storage(){const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(
 function events(){const map=new Map();return {addEventListener(n,f){const s=map.get(n)||new Set();s.add(f);map.set(n,s)},removeEventListener(n,f){map.get(n)?.delete(f)},dispatch(n,extra={}){for(const f of [...(map.get(n)||[])])f({type:n,...extra})}};}
 const placements={sun:{key:'aries',deg:1}};
 const input={name:'private A',date:'1990-05-15',time:'12:00',placements};
-function fixture({handoff=false,now=cutoff-1,response={ok:true,json:async()=>({ok:true,authenticated:true,user:{id:'user-one'}})},access}={}){
+function fixture({handoff=false,manualAccess,now=cutoff-1,response={ok:true,json:async()=>({ok:true,authenticated:true,user:{id:'user-one'}})},access}={}){
   const state=[],refs=[],effects=[],timers=[],calls=[];let slot=0,refSlot=0,mounted=false;
   const localStorage=storage(),sessionStorage=storage(),window=events(),document=events();
   localStorage.setItem('fortune_auth_user',JSON.stringify({id:'user-one'}));
@@ -30,9 +30,9 @@ function fixture({handoff=false,now=cutoff-1,response={ok:true,json:async()=>({o
   vm.runInContext(code,c);
   if(handoff){const owner={accountId:'user-one',storageIdentity:c.olympusStoredIdentity('user-one')};sessionStorage.setItem('OLYMPUS_ORACLE_PROFILE',JSON.stringify({...input,readingOwner:owner}));}
   let cleanups=[];
-  const render=()=>{slot=0;refSlot=0;const tree=c.exports.default();if(!mounted){mounted=true;cleanups=effects.map(f=>f())}return tree};
+  const render=()=>{slot=0;refSlot=0;const tree=c.exports.default(manualAccess===undefined?undefined:{manualAccess});if(!mounted){mounted=true;cleanups=effects.map(f=>f())}return tree};
   function child(type){const walk=n=>{if(!n||typeof n!=='object')return null;if(n.type===type)return n;for(const v of n.children||[]){const found=walk(v);if(found)return found}return null};const n=walk(render());assert.ok(n,type+' must render');return n.props;}
-  return {c,state,refs,window,document,localStorage,sessionStorage,calls,render,child,timers,runWait(){for(const t of timers.splice(0))t.fn()},cleanup(){cleanups.forEach(f=>f())},replay(){cleanups.forEach(f=>f());cleanups=effects.map(f=>f())}};
+  return {c,state,refs,window,document,localStorage,sessionStorage,calls,render,child,timers,runWait(){for(const t of timers.splice(0))t.fn()},cleanup(){cleanups.forEach(f=>f?.())},replay(){cleanups.forEach(f=>f?.());cleanups=effects.map(f=>f())}};
 }
 function settle(){return new Promise(resolve=>setImmediate(resolve))}
 test('handoff-bound Olympus renders only after fresh exact-owner auth and clears result/daily on identity/navigation events',async()=>{
@@ -61,7 +61,7 @@ test('StrictMode effect replay preserves only the current handoff; public direct
   const h=fixture({handoff:true});h.render();h.replay();h.runWait();await settle();assert.equal(h.state[0],'result');assert.equal(h.state[1].name,'private A');
   const direct=fixture();direct.render();assert.equal(direct.calls.length,0);assert.equal(direct.state[0],'intro');
 });
-test('at the cutoff a profile handoff requires fresh access for Olympus, while manual readings stay public',async()=>{
+test('at the cutoff a profile handoff requires fresh access for Olympus, and manual input without a verifier stays locked',async()=>{
   for(const [decision,expected] of [[{pricing:{featureKey:'olympus-fc'},canAccess:true},'result'],[{pricing:{featureKey:'olympus-fc'},canAccess:false},'intro'],[{pricing:{featureKey:'flower-fc'},canAccess:true},'intro'],[null,'intro']]){
     const access=decision?{ok:true,json:async()=>({ok:true,data:decision})}:{ok:false,status:503};
     const h=fixture({handoff:true,now:cutoff,access});
@@ -72,7 +72,33 @@ test('at the cutoff a profile handoff requires fresh access for Olympus, while m
   }
   const direct=fixture({now:cutoff});direct.render();
   direct.child('Intro').onStart();direct.child('Input').onSubmit(input);direct.runWait();await settle();
-  assert.equal(direct.state[0],'result');assert.equal(direct.calls.length,0);
+  assert.equal(direct.state[0],'input');assert.equal(direct.state[1],null);assert.ok(direct.state[5].text);
+  direct.child('Input').onExample(input);direct.runWait();await settle();
+  assert.equal(direct.state[0],'result','the fixed example stays free');assert.equal(direct.calls.length,0);
+});
+const manualFixture=(unlock,extra={})=>{const h=fixture({now:cutoff,manualAccess:{price:'5,000원',unlock,resumed:null},...extra});h.render();h.child('Intro').onStart?.();return h;};
+test('after the cutoff manual input calculates only when unlocked and keeps the form otherwise',async()=>{
+  const ok=manualFixture(async()=>({ok:true}));ok.child('Input').onSubmit(input);await settle();ok.runWait();await settle();
+  assert.equal(ok.state[0],'result');assert.equal(ok.state[1].name,'private A');
+  for(const [code,login,silent] of [['PAYMENT_CANCELLED',false,true],['AUTH_REQUIRED',true,false],['OWNERSHIP_UNKNOWN',false,false],['PRICE_CHANGED',false,false],['OTHER',false,false]]){
+    const h=manualFixture(async()=>({ok:false,code}));h.child('Input').onSubmit(input);await settle();h.runWait();await settle();
+    assert.equal(h.state[0],'input',code);assert.equal(h.state[1],null,code);assert.equal(h.state[4],false,code);
+    assert.equal(h.state[5]===null,silent,code);assert.equal(Boolean(h.state[5]?.login),login,code);
+  }
+});
+test('a pending unlock ignores repeat taps and checkout events, but never crosses accounts',async()=>{
+  for(const [event,extra,expected] of [['popstate',{},'result'],['cd:profile-changed',{},'result'],['cd:auth-changed',{detail:{event:'login',user:{id:'user-one'}}},'result'],
+    ['cd:auth-changed',{detail:{event:'logout'}},'intro'],['cd:auth-changed',{detail:{authenticated:true,user:{id:'other'}}},'intro'],['cd:auth-session-invalidated',{},'intro'],['silent-account',{},'intro']]){
+    let done,asked=0;const h=manualFixture(()=>{asked++;return new Promise(r=>done=r)});const submit=h.child('Input').onSubmit;submit(input);submit(input);
+    assert.equal(asked,1);assert.equal(h.child('Input').busy,true);
+    if(event==='silent-account')h.localStorage.setItem('fortune_auth_user',JSON.stringify({id:'two'}));else h.window.dispatch(event,extra);
+    done({ok:true});await settle();h.runWait();await settle();
+    assert.equal(h.state[0],expected,event+JSON.stringify(extra));assert.equal(h.state[1]===null,expected==='intro',event);assert.equal(h.state[4],false);
+  }
+});
+test('returning from checkout calculates the restored input without asking for access again',async()=>{
+  const h=fixture({now:cutoff,manualAccess:{price:'5,000원',unlock:()=>assert.fail('must not unlock twice'),resumed:input}});
+  h.render();h.runWait();await settle();assert.equal(h.state[0],'result');assert.equal(h.state[1].name,'private A');
 });
 test('an ownership read finishing in another account cannot display the previous profile',async()=>{
   let complete;const h=fixture({handoff:true,now:cutoff,access:()=>new Promise(r=>complete=r)});

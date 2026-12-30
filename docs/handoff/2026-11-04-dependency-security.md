@@ -1,7 +1,7 @@
 ---
 status: active
-updated: 2026-11-04
-next: "development 경고를 메이저 업데이트 없이 풀리는 것부터 묶고, 스토어 재배포 일정은 사용자가 정하면 진행한다"
+updated: 2026-12-30
+next: "남은 1건(satori)은 workers-og 새 버전이 나오면 올린다. 스토어 재배포 일정은 사용자가 정한다"
 ---
 
 # 의존성 보안 경고 정리
@@ -11,6 +11,19 @@ next: "development 경고를 메이저 업데이트 없이 풀리는 것부터 �
 GitHub Dependabot 경고가 127건 열려 있었다. 사용자가 2026-11-04에 `package-lock.json` 수정을 포함한 업그레이드를 승인했다("니가 직접 진행해", "승인할께").
 
 ## 지금 상태
+
+### 2026-12-30
+
+사용자가 `package-lock.json` 수정을 다시 승인했다("남은 작업들도 모두 승인할테니 진행해", "최약점 수정과 올림푸스도 제대로 추천안으로 고친 이후에 배포해야지").
+
+- 작업 전 Dependabot 열린 경고 100건. 작업 트리의 `npm audit`는 critical 0, high 0, moderate 2다. 두 건은 `satori`와 그것을 묶은 `workers-og`로 원인이 하나다. `apps/toss`는 0건이다.
+- 직접 올린 것: next 15.5.31, `@capacitor/cli` 8.7.2, `@opennextjs/cloudflare` 1.21.2, lighthouse 13.9.1, sharp 0.35.6, wrangler 4.177.0(miniflare 5). `mongoose`는 9.13.6이다.
+- `overrides`: next 내부 postcss, jest 30.4 내부 glob(10 → 14)과 minimatch, `@node-minify/terser` 내부 terser. jest를 30.5로 올리면 `test-exclude`가 취약한 glob을 다시 끌어와 경고가 늘어나므로 30.4.2를 유지했다.
+- wrangler 4.177은 소스맵을 기본으로 올린다. 워커 소스가 함께 올라가지 않도록 배포 스크립트 두 개에 `--no-upload-source-maps`를 넣었다.
+- miniflare 5는 옛 옵션을 거부한다. 테스트 3개는 miniflare가 제공하는 `convertV4MiniflareOptions`로 감쌌다.
+- **남긴 1건: `satori`(moderate, GHSA-wx4j-mvgx-mqwp).** 최신 `workers-og` 0.0.27이 satori를 자기 파일 안에 묶어 두어 `overrides`로 바뀌지 않는다. 취약점은 SVG 속성에 신뢰할 수 없는 값이 들어갈 때 생긴다. 우리 코드는 `worker/lib/og-card.js`의 `parseOgParams`와 `worker/lib/destiny-bias-share.js`의 색상 표가 허용 목록 값만 넘기고, 제목·설명은 이스케이프한 글자로만 들어가며, 결과는 PNG다. 코드로 본 판단이고 침투 시험은 아니다.
+
+### 2026-11-04 기록
 
 2026-11-04 실측이다.
 
@@ -41,8 +54,8 @@ GitHub Dependabot 경고가 127건 열려 있었다. 사용자가 2026-11-04에 
 - [ ] **2. Capacitor 8.4.3.** 의존성은 올렸다. 안드로이드·iOS 네이티브 빌드와 스토어 재배포는 실행하지 않았고 일정은 사용자가 정한다. 그 전까지 설치된 앱에는 수정이 닿지 않는다.
 - [x] **3. Next 15.5.29.** `check:fast`(node 4,248, Jest 7,282)와 `build:cf`(verify-dist 실패 0) 통과.
 - [x] **4. DOMPurify 3.4.17.** 같은 `check:fast`로 확인.
-- [ ] **5. 나머지 runtime 경고.** 위 표의 `sharp`, `mongoose`, `satori`가 남았다. 각각 제외 사유의 검증을 갖춘 뒤 올린다.
-- [ ] **6. development 경고.** `proxy-addr`(critical), `@opennextjs/cloudflare`, `lighthouse` 등이다. 메이저 업데이트 없이 풀리는 것만 묶는다.
+- [ ] **5. 나머지 runtime 경고.** `sharp`, `mongoose`는 2026-12-30에 올렸다. `satori`는 고칠 수 있는 `workers-og` 버전이 나오면 올린다.
+- [x] **6. development 경고.** 2026-12-30에 모두 풀었다.
 
 ## 정본 예시
 

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildSync} from 'esbuild';
-import {Miniflare} from 'miniflare';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {fileURLToPath} from 'node:url';
 
 test('partner login runs in Workers and rejects redirects without forwarding credentials',async()=>{
@@ -13,7 +13,7 @@ test('partner login runs in Workers and rejects redirects without forwarding cre
     }};`,resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'browser'}).outputFiles[0].text;
   let redirect=false;
   const calls=[];
-  const mf=new Miniflare({modules:true,script,compatibilityDate:'2026-01-01',
+  const mf=new Miniflare(convertV4MiniflareOptions({modules:true,script,compatibilityDate:'2026-01-01',
     bindings:{TOSS_MTLS_EXPIRES_AT:'2099-01-01'},
     outboundService:()=>{throw new Error('External network forbidden');},
     serviceBindings:{TOSS_MTLS:async request=>{
@@ -21,7 +21,7 @@ test('partner login runs in Workers and rejects redirects without forwarding cre
       if(redirect)return new Response(null,{status:302,headers:{Location:'https://forbidden.invalid/'}});
       return Response.json({resultType:'SUCCESS',success:request.url.endsWith('generate-token')
         ?{accessToken:'mock-token'}:{userKey:123,email:null}});
-    }}});
+    }}}));
   try {
     const response=await mf.dispatchFetch('http://localhost/');
     assert.equal(response.status,200);

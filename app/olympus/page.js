@@ -1,11 +1,5 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-const OlympusVIPLounge = dynamic(() => import('../../OlympusVIPLounge'), {
-  ssr: false,
-});
+import OlympusRouteClient from './OlympusRouteClient';
 
 export default function OlympusPage() {
-  return <OlympusVIPLounge />;
+  return <OlympusRouteClient />;
 }

@@ -6,7 +6,7 @@
 // 입력은 상품 정의(engines·inputs)가 정한다: 내 생일은 늘 받고, 상대 생일·고민·카드 세 장은 정의가 요구할 때만 받는다.
 // 결제는 기존 장치만 부른다: 주문 의도 등록 → useCoinGate(이용권이면 바로 차감, 아니면 단건) → 생성 요청.
 // 주소에 ?resultId= 가 있으면 저장된 결과를 연다(결제·생성 없음).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import BirthFields from "@/app/components/ds/BirthFields/BirthFields";
 import Button from "@/app/components/ds/Button/Button";
 import MasterBubble from "@/app/components/ds/MasterBubble/MasterBubble";
@@ -388,7 +388,7 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
         ) : poster ? (
           <picture>
             <source type="image/avif" srcSet={poster.avif} sizes={POSTER_SIZES} />
-            <img src={poster.src} srcSet={poster.webp} sizes={POSTER_SIZES} width={poster.width} height={poster.height} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
+            <img src={poster.src} srcSet={poster.webp} sizes={POSTER_SIZES} width={poster.width} height={poster.height} style={poster.focus ? { "--hero-focus": poster.focus } as CSSProperties : undefined} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
           </picture>
         ) : null}
         <div className={styles.headText}>

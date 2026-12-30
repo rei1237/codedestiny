@@ -58,7 +58,7 @@ VS Code 설정은 개인 경로·자동승인을 제외한 항목만 공유한�
 
 check:fast는 커밋 전 검사다. 커밋 후 push 전에는 `npm run check:pre-push`(커밋된 트리, 약 15s)만 돈다. check:all은 pr-ci guards+critical의 로컬 재현이라 일상 흐름에서 쓰지 않고 수동 조사용으로만 남긴다([delivery-and-ci](context/delivery-and-ci.md#전달-흐름과-위험-영역-검증)). check:all은 clean HEAD를 요구하는 기존 public-mirror-fresh 검사를 초반에 실행한다. 검사의 clean 조건을 약화하지 않는다. push 후에는 main CI(`CI required`) 결과만 확인하고, 스테이징 SHA·응답 확인은 필요한 경우에만 한다. 프로덕션 승격은 별도 명시 승인 때만 한다.
 
-독립 설치 시 npm audit는 기존 lockfile에 취약점 경고 77건(높음 22건)을 보고했다. 도달 가능성·운영 영향은 미분석이며 의존성 자동 업데이트는 하지 않았다. 별도 보안 검토 대상으로 남긴다.
+독립 설치 시 npm audit는 기존 lockfile에 취약점 경고 77건(높음 22건)을 보고했다. 도달 가능성·운영 영향은 미분석이며 의존성 자동 업데이트는 하지 않았다. 별도 보안 검토 대상으로 남긴다. 2026-12-30 정리 뒤 `npm audit`는 높음 0건, 중간 2건이다([의존성 보안 경고 정리](handoff/2026-11-04-dependency-security.md)).
 
 최종 통합 검증: 최신 main을 격리 브랜치에 통합한 뒤 lint·typecheck·public-mirror-fresh·guard-wiring 통과. 초기 전체 계획에서 env 키 등록 누락을 발견해 정본에 추가하고 재검사했으며, 이미 통과한 정적 검사에 이어 추가/잔여 47개 검사와 Worker dry-run 빌드가 통과했다. Jest는 217 suites / 2401 tests 통과(100.216초), 종료 후 타이머 지연은 별도 진단한다. CI critical 정적 명령을 YAML과 대조한 로컬 계획의 누락은 0개다. CI 전용 설치·캐시·배포 단계까지 로컬에서 재현한다는 의미는 아니다.
 

@@ -6,7 +6,7 @@ import { compileFunction } from 'node:vm';
 import { buildSync } from 'esbuild';
 import { JSDOM } from 'jsdom';
 import React, { act } from 'react';
-import { posterUrl } from '../../lib/catalog/question-shelf.mjs';
+import { cardArtUrl } from '../../lib/catalog/question-shelf.mjs';
 import { exploreCards, exploreConceptCards } from '../../lib/marketing/explore-cards.mjs';
 
 const require = createRequire(import.meta.url);
@@ -41,7 +41,7 @@ test('통합된 상담 6종은 상세 가로 표지, 일반 카드는 전용 원
   all.forEach(({ id, concept }, index) => {
     const img = images[index];
     const expected = wide.has(id) ? '/images/service-introductions/' + wide.get(id) + '-640.webp'
-      : concept ? posterUrl(id, 360) : '/images/explore/cards/' + id + '-320.webp';
+      : concept ? cardArtUrl(id, 360) : '/images/explore/cards/' + id + '-320.webp';
     assert.equal(img.getAttribute('src'), expected, id);
     assert.equal(img.hasAttribute('data-wide'), wide.has(id), id);
     if (wide.has(id)) assert.equal(img.width / img.height, 1.5);
