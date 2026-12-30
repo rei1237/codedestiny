@@ -10,6 +10,7 @@ import './ui/theme.css';
 import './ui/tab-bar.css';
 import './ui/explore-card.css';
 import './ui/home.css';
+import './ui/ask.css';
 import './free-fortune.css';
 const App=lazy(()=>import('./AppEntry'));
 const ServiceScreens=lazy(()=>import('../service/Screens.jsx'));

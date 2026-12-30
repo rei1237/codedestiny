@@ -1,0 +1,20 @@
+/* 질문하기: 짧은 배너 → 고민 고르기·검색·추천 질문 → 점술 방식 → 더 살펴보기 */
+.ask-banner{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:0 12px;margin:16px 0 36px;padding:22px 20px 20px;border-radius:20px;background:#30263c;color:#f4ece0}
+.unified-home .ask-banner h1{margin:0;color:#fff8ee;font:700 22px/1.4 var(--toss-serif);letter-spacing:-.02em}
+.unified-home .ask-banner p{margin:6px 0 0;color:rgba(255,249,240,.78);font-size:14px;line-height:1.6}
+.ask-banner .world-cat{position:static;width:92px;height:92px;object-fit:contain}
+.ask-banner .moon-button{grid-column:1/-1;margin-top:18px}
+.moonlight-questions h2,.ask-section>h2{margin:0;color:#302733;font:700 20px/1.45 var(--toss-serif);letter-spacing:-.02em}
+.ask-groups{flex-wrap:wrap;margin:14px 0 18px}
+.ask-section{margin-top:44px}
+.ask-section>p{margin:4px 0 0;color:#675961;font-size:13px;line-height:1.6}
+.ask-section>h3{margin:28px 0 0;color:#302733;font:700 16px/1.5 var(--toss-serif)}
+.ask-section .world-services{margin:14px 0 0}
+.ask-more>h2{margin-bottom:6px}
+.ask-more .daily-entry{min-height:64px;margin:0;padding:16px 2px;border:0;border-bottom:1px solid #e3d8ce;border-radius:0;background:none;box-shadow:none;color:#302733}
+.ask-more .daily-entry strong{font-size:16px;line-height:1.5}
+.ask-more .moon-button{width:100%;margin-top:24px}
+.ask-more .world-crosslink{margin-top:16px}
+.ask-more .daily-entry>span:first-child{flex:1;min-width:0}.ask-more .daily-entry>span:last-child{flex:none;margin-left:auto;color:#675961}
+.unified-home .ask-section .world-services button{border:1px solid #e3d8ce;background:#fff;color:#302733;box-shadow:none}
+.unified-home .ask-section .world-services small{color:#675961}
