@@ -1,19 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
+import { MASTER_MOTION_ENABLED } from '@/lib/master-motion/flags.mjs';
+import { useSpritePlaybackGate } from '@/src/hooks/useSpritePlaybackGate';
+import type { LandingRig } from './landingPetRig';
 
 const REACTION_NAMES = ['tilt', 'wave', 'hug', 'hop'] as const;
 const MOBILE_QUERY = '(max-width: 699px)';
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const FRAME_COUNT = 16;
 const COLUMNS = 4;
-const PLAY_MS = 900;
+const PLAY_MS = [1250, 1120, 1510, 940] as const;
 const LOAD_WINDOW_MS = 2600;
 const ASSET_DIR = '/assets/yeongnyangi/original/pet-v2';
 
 type Reaction = { row: number; turn: number };
 
-export function useLandingPetMotion(onReact: (row: number) => void) {
+export function useLandingPetMotion(onReact: (row: number, direct?: boolean) => void, blinkSheet?: string) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const turn = useRef(0);
   const running = useRef(false);
@@ -22,13 +25,85 @@ export function useLandingPetMotion(onReact: (row: number) => void) {
   const [painted, setPainted] = useState<Reaction | null>(null);
   const [feedback, setFeedback] = useState<Reaction | null>(null);
 
-  function pet() {
-    const motionAllowed = !window.matchMedia(MOTION_QUERY).matches && !document.hidden;
+  const { ref: idleCanvas, canAnimate, isMobile, prefersReducedMotion } = useSpritePlaybackGate<HTMLCanvasElement>({
+    rootMargin: '0px',
+    mobileQuery: MOBILE_QUERY,
+  });
+  const [paused, setPaused] = useState(false);
+  const [awake, setAwake] = useState(false);
+  const portrait = useRef<HTMLImageElement>(null);
+  const rig = useRef<LandingRig | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
+  const active = painted !== null && painted === reaction;
+  const playing = canAnimate && !paused;
+  const still = paused || prefersReducedMotion;
+
+  // Wait for the original responsive portrait. Never download another full-size image for idle motion.
+  useEffect(() => {
+    const image = portrait.current;
+    const surface = idleCanvas.current;
+    if (!playing || !image || !surface || !blinkSheet || !MASTER_MOTION_ENABLED ||
+        typeof window.requestAnimationFrame !== 'function' || typeof Path2D !== 'function' || !image.decode) return;
+    let live = true;
+    const eyes = new Image();
+    eyes.decoding = 'async';
+    eyes.src = blinkSheet;
+    void Promise.all([import('./landingPetRig'), image.decode(), eyes.decode()]).then(([module]) => {
+      if (!live) return;
+      rig.current = module.startLandingPortrait(surface, image, eyes, isMobile);
+      setAwake(true);
+    }).catch(() => {
+      // Keep the static portrait and its established blink patch if a chunk, layer or canvas is unavailable.
+    });
+    return () => {
+      live = false;
+      rig.current?.dispose();
+      rig.current = null;
+      setAwake(false);
+      eyes.removeAttribute('src');
+    };
+  }, [playing, idleCanvas, isMobile, blinkSheet]);
+
+  useEffect(() => {
+    const current = rig.current;
+    if (!current) return;
+    current.pause(active);
+  }, [active, awake]);
+
+  useEffect(() => {
+    if (!active && feedback) {
+      rig.current?.respond(feedback.row === 2 ? 'cheek' : feedback.row === 1 ? 'wink' : 'speak');
+    }
+  }, [active, feedback]);
+
+  function startDrag(e: PointerEvent<HTMLButtonElement>) {
+    if (e.isPrimary && e.button === 0) drag.current = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false};
+  }
+
+  function stroke(e: PointerEvent<HTMLButtonElement>) {
+    const start = drag.current;
+    if (!start || start.id !== e.pointerId || start.moved || !e.buttons) return;
+    const dx = Math.abs(e.clientX - start.x);
+    if (dx < 13 || dx < Math.abs(e.clientY - start.y)) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (start.x - rect.left) / rect.width, y = (start.y - rect.top) / rect.height;
+    start.moved = true;
+    rig.current?.respond(x > .74 && y > .4 ? 'tail' : y > .73 ? 'paw' : 'cheek');
+  }
+
+  function pet(event: MouseEvent<HTMLButtonElement>) {
+    const stroked = drag.current?.moved;
+    drag.current = null;
+    if (!event.detail || !stroked || !rig.current) react();
+  }
+
+  function react(row?: number) {
+    const motionAllowed = playing && !document.hidden;
     if (motionAllowed && running.current && queued.current) return;
 
-    const next = { row: turn.current % REACTION_NAMES.length, turn: turn.current++ };
+    const next = { row: row ?? turn.current % REACTION_NAMES.length, turn: turn.current++ };
     setFeedback(next);
-    onReact(next.row);
+    onReact(next.row, row !== undefined);
     if (!motionAllowed) return;
     if (running.current) {
       queued.current = next;
@@ -42,6 +117,14 @@ export function useLandingPetMotion(onReact: (row: number) => void) {
   useEffect(() => {
     const surface = canvas.current;
     if (!reaction || !surface) return;
+    if (!playing) {
+      running.current = false;
+      queued.current = null;
+      setReaction(null);
+      setPainted(null);
+      return;
+    }
+    const duration = PLAY_MS[reaction.row];
     const context = surface.getContext('2d');
     const reducedMotion = window.matchMedia(MOTION_QUERY);
     const mobile = window.matchMedia(MOBILE_QUERY).matches;
@@ -80,12 +163,14 @@ export function useLandingPetMotion(onReact: (row: number) => void) {
       if (!live) return;
       start ??= now;
       const elapsed = now - start;
-      if (elapsed >= PLAY_MS) {
+      if (elapsed >= duration) {
         finish();
         return;
       }
 
-      paint(Math.floor(elapsed * FRAME_COUNT / PLAY_MS));
+      const phase = elapsed / duration;
+      const eased = duration === PLAY_MS[3] ? phase : phase + .032 * Math.sin(Math.PI * 2 * phase);
+      paint(Math.floor(eased * FRAME_COUNT));
       raf = window.requestAnimationFrame(tick);
     }
 
@@ -123,7 +208,12 @@ export function useLandingPetMotion(onReact: (row: number) => void) {
       surface.width = 1;
       surface.height = 1;
     };
-  }, [reaction]);
+  }, [reaction, playing]);
 
-  return { canvas, active: painted !== null && painted === reaction, feedback, pet };
+  return {
+    canvas, active, feedback, pet, idleCanvas, portrait, react, startDrag, stroke, still,
+    toggle: () => setPaused(value => !value), prefersReducedMotion,
+    playingRow: active ? painted.row : undefined,
+    awake: playing && awake && !active,
+  };
 }

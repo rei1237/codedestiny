@@ -14,6 +14,13 @@ import {useImageAlt} from '@/lib/i18n/useImageAlt';
 const starter=products.find(product=>product.id==='saju_mackerel')!;
 const planned=plannedPriceFor(starter.fishId,starter.priceKRW);
 const greetings=[{id:'welcome',line:'무슨 고민이야? 편하게 앉아.'},{id:'pat',line:'쓰다듬는 건… 딱 한 번만이야.'},{id:'read',line:'네 속도에 맞춰, 함께 읽어보자.'}];
+// The four optional actions use the same row order as the existing landing sprite sheets.
+const petReplies = [
+ ['무슨 일이야?', '제일 마음에 남은 말부터 들려줘.'],
+ ['왔구나.', '네가 올 줄 알고 한 자리 비워 뒀어.'],
+ ['생선을 챙겨 왔어?', '흠. 오늘은 네가 좀 더 마음에 드네.'],
+ ['저 별, 봤어?', '방금 내가 잡을 뻔했는데.'],
+] as const;
 // 2026-12-15 도착 별가루(D1-T 영냥이): `/` 카드 다이브(lib/navigation/moon-card-draw.mjs)가 남긴 표식을 한 번만 읽고 지운다.
 // 별가루가 방 그림 위·글과 버튼·고양이 아래(z -1)로 내려앉고 사라진다 — 늦춤 120 + 560 = 680ms, transform·opacity 만, 누르기를 막지 않는다.
 // 바로 들어온 방문·새로고침(표식 없음)·모션 줄이기면 그리지 않는다. 내려앉는 자리는 글·버튼·고양이가 없는 빈 곳이다(실측):
@@ -37,6 +44,15 @@ export default function NightHero(){
   return ()=>window.clearTimeout(timer);
  },[arrival]);
  const [greeting,setGreeting]=useState(0);
+ const [reply,setReply]=useState<{row:number;line:number}|null>(null);
+ function respond(row:number,direct=false){
+  if(direct){
+   setReply(last=>({row,line:last?.row===row ? 1-last.line : 0}));
+   return;
+  }
+  setReply(null);
+  setGreeting(value=>(value+1)%greetings.length);
+ }
  const room = useRef<HTMLImageElement>(null);
  const [sceneReady, setSceneReady] = useState(false);
  useEffect(() => {
@@ -72,8 +88,9 @@ export default function NightHero(){
    <TrustRecordLine variant="short" className={styles.trust}/>
   </div>
   <div className={styles.character}>
-   <PetMascot className={styles.cat} variant="landing" alt={imgAlt('yeongnyangiWaitingStoryHat','달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이')} sizes="(min-width: 900px) 420px, (max-width: 699px) 224px, 340px" onReact={()=>setGreeting(value=>(value+1)%greetings.length)}/>
-   <p key={greetings[greeting].id} aria-live="polite" suppressHydrationWarning data-cd-copy={`yn.greeting.${greetings[greeting].id}`} data-greeted={greeting ? true : undefined}>{greetings[greeting].line}</p>
+   <PetMascot className={styles.cat} variant="landing" alt={imgAlt('yeongnyangiWaitingStoryHat','달빛 모자를 쓰고 이야기를 기다리는 흰 고양이 영냥이')} sizes="(min-width: 900px) 420px, (max-width: 699px) 224px, 340px" onReact={respond}/>
+   {reply ? <p aria-live="polite" data-greeted>{petReplies[reply.row][reply.line]}</p> :
+   <p key={greetings[greeting].id} aria-live="polite" suppressHydrationWarning data-cd-copy={`yn.greeting.${greetings[greeting].id}`} data-greeted={greeting ? true : undefined}>{greetings[greeting].line}</p>}
   </div>
  </section>;
 }
