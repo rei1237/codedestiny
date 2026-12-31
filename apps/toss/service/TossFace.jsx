@@ -5,6 +5,7 @@ import {getAuthState,useAuthStore} from '@/app/_lib/auth-store';
 import {api,nativeSaleProducts,paymentRequiresReview} from '../src/platform';
 import {checkoutReport} from './native-report-checkout';
 import {MAYI_FEATURE,MAYI_SALE} from '../../../lib/toss-mayi-sale.mjs';
+import LoadingArt from '../src/ui/LoadingArt';
 
 function ownerId(){
  const {user,isAuthenticated}=getAuthState();
@@ -35,7 +36,7 @@ function SavedMayi({id,owner}){
  return <main style={{maxWidth:620,margin:'auto',padding:'24px 20px',background:'#fff7eb',color:'#452d26',lineHeight:1.8,wordBreak:'keep-all'}}>
   <a href="/library">기록 보관함으로 돌아가기</a>
   <h1>연이의 마의상법 심층 관상</h1>
-  {failed?<p role="alert">구매한 계정과 주문 내역을 확인해 주세요.</p>:!sections?<p role="status">상담 글을 불러오고 있어요.</p>:
+  {failed?<p role="alert">구매한 계정과 주문 내역을 확인해 주세요.</p>:!sections?<LoadingArt text="상담 글을 불러오고 있어요."/>:
    sections.map(({title,body},i)=><section key={i}><h2 style={{fontSize:'1.15rem'}}>{title}</h2><p style={{whiteSpace:'pre-line'}}>{body}</p></section>)}
  </main>;
 }
@@ -87,7 +88,7 @@ function FaceFrame({owner,past,orderId}){
   window.addEventListener('message',receive);window.addEventListener('code-destiny:toss-back',back);
   return()=>{live=false;dispose?.();window.removeEventListener('message',receive);window.removeEventListener('code-destiny:toss-back',back);};
  },[attempt,owner,past,orderId]);
- if(!source)return <main><h1>{past?'전생 관상':'전문가 동물 관상'}</h1>{error?<><p role="alert">{error}</p><button onClick={()=>setAttempt(n=>n+1)}>다시 열기</button></>:<p role="status">사진 분석 화면을 열고 있어요.</p>}</main>;
+ if(!source)return <main><h1>{past?'전생 관상':'전문가 동물 관상'}</h1>{error?<><p role="alert">{error}</p><button onClick={()=>setAttempt(n=>n+1)}>다시 열기</button></>:<LoadingArt text="사진 분석 화면을 열고 있어요."/>}</main>;
  const doc='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#171428}</style></head><body><script>window.__tossFaceMode="'+(past?'past':'animal')+'";'+source.replace(/<\/script/gi,'<\\/script')+'</script></body></html>';
  const login=!past&&!owner&&Boolean(MAYI_SALE);
  return <>{login&&<a style={{display:'block',textAlign:'center',lineHeight:'48px'}} href="/login/?next=%2Fanimal%2Fphysio%2F">심층 관상 상담은 토스로 로그인하기</a>}

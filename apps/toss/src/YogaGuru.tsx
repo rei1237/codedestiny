@@ -4,6 +4,7 @@ import {checkoutNativeInput} from './checkoutNativeInput';
 import {Button} from './Button';
 import TossSessionScope from './TossSessionScope';
 import reader from 'virtual:toss-yoga-reader';
+import LoadingArt from './ui/LoadingArt';
 
 const feature='yoga-guru-per-use';
 type Draft={mood:string;duration:number;requestId:string};
@@ -81,7 +82,7 @@ function Intake({owner}:{owner:string}){
   }
   return <form className="form" onSubmit={start}><label>오늘의 몸과 마음<textarea rows={4} required value={draft.mood} maxLength={7500} disabled={busy} onChange={e=>save({...draft,mood:e.target.value,requestId:''})} placeholder="몸의 느낌과 오늘 수련에서 바라는 점을 알려주세요."/></label>
     <fieldset disabled={busy}><legend>수련 시간</legend>{([30,60] as const).map(n=><label key={n}><input type="radio" name="duration" checked={draft.duration===n} required onChange={()=>save({...draft,duration:n,requestId:''})}/>{n}분 · {n===30?'가네샤의 깨어남':'시바의 변형'}</label>)}</fieldset>
-    {!orderId&&(catalog==='loading'?<p role="status">토스 상품을 확인하고 있어요.</p>:catalog==='error'?<Button type="button" onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:!sale?<p>토스 상품 등록을 기다리고 있어요.</p>:<p>토스 단건 결제 · {sale.displayAmount}</p>)}
+    {!orderId&&(catalog==='loading'?<LoadingArt text="토스 상품을 확인하고 있어요."/>:catalog==='error'?<Button type="button" onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:!sale?<p>토스 상품 등록을 기다리고 있어요.</p>:<p>토스 단건 결제 · {sale.displayAmount}</p>)}
     {(orderId||sale)&&<Button type="submit" disabled={busy||(!orderId&&paymentRequiresReview())}>{orderId?'결제한 코스 이어가기':'나의 수련 코스 만들기'}</Button>}
     {error&&<p role="alert">{error}</p>}</form>;
 }
@@ -89,7 +90,7 @@ function Account(){
   const id=new URLSearchParams(location.search).get('resultId');
   const [owner,setOwner]=useState(''),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
   useEffect(()=>{let live=true;setError(false);api<{user:{id:string}}>('/canonical/auth/me').then(r=>{if(!r.user?.id)throw Error();if(live)setOwner(r.user.id);}).catch(()=>{if(live)setError(true);});return()=>{live=false;};},[attempt]);
-  return owner?<>{id?<Delivery id={id} owner={owner}/>:<Intake owner={owner}/>}<a href="/library">꿀꿀운세 구매 기록</a></>:error?<Button onClick={()=>setAttempt(n=>n+1)}>계정 다시 확인하기</Button>:<p role="status">계정을 확인하고 있어요.</p>;
+  return owner?<>{id?<Delivery id={id} owner={owner}/>:<Intake owner={owner}/>}<a href="/library">꿀꿀운세 구매 기록</a></>:error?<Button onClick={()=>setAttempt(n=>n+1)}>계정 다시 확인하기</Button>:<LoadingArt text="계정을 확인하고 있어요."/>;
 }
 export default function YogaGuru({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){
   return <section><h1>디비야 요가</h1><p>지금의 몸과 마음에 맞춘 자세와 호흡, 명상을 한 코스로 따라가요.</p>{loggedIn?<TossSessionScope><Account/></TossSessionScope>:<Button onClick={onLogin}>토스 로그인하고 수련 입력하기</Button>}</section>;

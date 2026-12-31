@@ -12,6 +12,7 @@ import {analyzeFptiFromSajuSource,calculateSajuSourceFromBirth} from '@/lib/fpti
 import './toss-fpti.css';
 import WebPurchaseHistory from '../src/WebPurchaseHistory';
 import {saveReportPdf} from '../src/media';
+import LoadingArt from '../src/ui/LoadingArt';
 const DeepReport=lazy(()=>import('@/components/fpti/FptiResultCard'));
 const nativeDeep={savePdf:saveReportPdf};
 
@@ -66,7 +67,7 @@ export default function TossFpti(){
  <section><h3>나의 행동 패턴</h3><p>{shown.behaviorSummary}</p><dl>{Object.entries(shown.tenGodGroupScores).map(([key,value])=><div key={key}><dt>{tenGodLabels[key]||key}</dt><dd>{value}</dd></div>)}</dl></section>
  <section><h3>관계의 흐름</h3><p>{shown.relationshipSummary}</p><p>{shown.relationStyle.description}</p>{rows('잘 맞는 관계',shown.goodMatch)}{rows('서로 살펴볼 관계',shown.cautionMatch)}</section>
  {rows('강점',shown.strengths)}{rows('살펴볼 점',shown.weaknesses)}<section><h3>일과 재물</h3><p>{shown.careerMoneySummary}</p>{rows('일을 위한 제안',shown.careerTips)}</section><section><h3>연애의 흐름</h3><p>{shown.loveSummary}</p>{rows('관계를 위한 제안',shown.loveTips)}</section><section><h3>선택을 위한 조언</h3><p>{shown.strategySummary}</p></section>{rows('성장을 위한 제안',shown.growthTips)}
- {currentOwner&&linkedProfile?<Suspense fallback={<p role="status">심층 리포트를 준비하고 있어요.</p>}><div className="fpti-deep"><DeepReport result={shown} savedProfileId={linkedProfile} birthInput={form} nativeDeep={nativeDeep}/></div></Suspense>:<section><h3>FPTI 심층 리포트</h3><p>로그인 후 저장한 출생 프로필을 선택해 분석하면 심층 리포트 전체를 읽을 수 있어요.</p>{!currentOwner&&<a href="/login/?next=%2Fsaju-fpti%2F">토스로 로그인하기</a>}</section>}
+ {currentOwner&&linkedProfile?<Suspense fallback={<LoadingArt text="심층 리포트를 준비하고 있어요."/>}><div className="fpti-deep"><DeepReport result={shown} savedProfileId={linkedProfile} birthInput={form} nativeDeep={nativeDeep}/></div></Suspense>:<section><h3>FPTI 심층 리포트</h3><p>로그인 후 저장한 출생 프로필을 선택해 분석하면 심층 리포트 전체를 읽을 수 있어요.</p>{!currentOwner&&<a href="/login/?next=%2Fsaju-fpti%2F">토스로 로그인하기</a>}</section>}
  <details><summary>계산 기준과 참고 사항</summary>{rows('계산 참고',shown.evidence.calculationNotes)}</details>
  <div className="fpti-actions"><button type="button" disabled={bridgeBusy} onClick={copy}>결과 문구 복사하기</button><button type="button" disabled={bridgeBusy} onClick={share}>결과 공유하기</button></div>{notice&&<p role="status">{notice}</p>}{permissionDenied&&<button type="button" disabled={bridgeBusy} onClick={requestPermission}>클립보드 권한 확인하기</button>}
  <button type="button" onClick={()=>{phase.current=false;resultOwner.current='';bridgeEpoch.current++;setNotice('');setPermissionDenied(false);setResult(null);if(directRef.current){history.replaceState({},'','/saju-fpti/');directRef.current=false;setDirect(false);}window.scrollTo(0,0);}}>입력 수정하기</button></article>}

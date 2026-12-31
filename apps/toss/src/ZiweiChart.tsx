@@ -10,6 +10,7 @@ import TossSessionScope from './TossSessionScope';
 import './ziwei-chart.css';
 import {ZiweiDeepDelivery,ZiweiDeepOffer,useZiweiOwner} from './ZiweiDeep';
 import {ZiweiBirthTimeRequired,ZiweiBirthTimeStatement} from '@/app/components/ziwei/ZiweiBirthTimeNotice';
+import LoadingArt from './ui/LoadingArt';
 type Props={loggedIn:boolean;onLogin:()=>void};
 const continuation='toss.ziwei-deep.login';
 
@@ -20,7 +21,7 @@ export default function ZiweiChart(props:Props){
 function AccountChart({loggedIn,onLogin}:Props){
   const account=useZiweiOwner(loggedIn);
   const id=new URLSearchParams(location.search).get('resultId');
-  if(!account.owner)return account.failed?<Button onClick={account.retry}>계정 다시 확인하기</Button>:<p role="status">계정을 확인하고 있어요.</p>;
+  if(!account.owner)return account.failed?<Button onClick={account.retry}>계정 다시 확인하기</Button>:<LoadingArt text="계정을 확인하고 있어요."/>;
   if(id)return loggedIn?<ZiweiDeepDelivery id={id}/>:<Button onClick={onLogin}>토스로 로그인하기</Button>;
   return <ChartForm key={account.owner} owner={account.owner} onLogin={onLogin}/>;
 }

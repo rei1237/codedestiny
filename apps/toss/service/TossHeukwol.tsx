@@ -12,6 +12,7 @@ import {useRecentStoryPurchase} from '../src/useRecentStoryPurchase';
 import TossTeaPrice from './TossTeaPrice';
 import {heukwolFeature as feature} from './story-product-keys.mjs';
 import type {TossTeaPriceSelection} from '@/src/features/fortune-tea-house/lib/tossPriceSelection';
+import LoadingArt from '../src/ui/LoadingArt';
 
 const account=()=>{const user=getAuthState().user;return String(user?.id||user?.userId||user?._id||user?.uid||'');};
 type Input={profileId:string;year:number;question:string;requestId:string};
@@ -165,9 +166,9 @@ function Reading({owner}:{owner:string}){
         {!busy&&<button className={styles.secondary} onClick={()=>setRetry(n=>n+1)}>저장한 상담 이어서 확인하기</button>}
       </>}
     </section>:confirming?<>
-      {busy?<p role="status">결제한 주문을 확인하고 있어요.</p>
+      {busy?<LoadingArt text="결제한 주문을 확인하고 있어요."/>
         :<button className={styles.primary} onClick={checkAgain}>같은 주문 다시 확인하기</button>}
-    </>:recent.checking?<p role="status">최근 구매 기록을 확인하고 있어요.</p>
+    </>:recent.checking?<LoadingArt text="최근 구매 기록을 확인하고 있어요."/>
     :recent.error?<><p role="alert">이전 구매를 확인하지 못했어요. 다시 확인하거나 구매 기록에서 상담을 열어 주세요.</p>
       <button className={styles.primary} onClick={recent.retry}>구매 기록 다시 확인하기</button></>
     :showRecent&&recent.item?<div className={styles.formHeading}>

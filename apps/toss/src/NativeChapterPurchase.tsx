@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {nativeSaleProducts,paymentRequiresReview,type NativeSaleProduct} from './platform';
 import {checkoutNativeInput} from './checkoutNativeInput';
 import {Button} from './Button';
+import LoadingArt from './ui/LoadingArt';
 
 type Props={service:'compass'|'ziwei-deep'|'saju-compat-premium';feature:string;prefix:string;route:string;owner:string;onLogin:()=>void;keyInput:unknown[];makePayload:(id:string)=>unknown;disabled?:boolean};
 export default function NativeChapterPurchase({service,feature,prefix,route,owner,onLogin,keyInput,makePayload,disabled=false}:Props){
@@ -31,6 +32,6 @@ export default function NativeChapterPurchase({service,feature,prefix,route,owne
     finally{if(isCurrent()){setBusy(false);flight.current=false;}}
   }
   return <>
-    {owner==='guest'?<Button onClick={onLogin}>토스 로그인하고 심층 리포트 확인하기</Button>:orderId||sale?<Button disabled={disabled||busy||(!orderId&&paymentRequiresReview())} onClick={()=>void start()}>{orderId?'결제한 리포트 이어가기':'심층 리포트 열기 · '+sale!.displayAmount}</Button>:loaded?<p>토스 상품 등록을 기다리고 있어요.</p>:error?<Button onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:<p role="status">토스 상품을 확인하고 있어요.</p>}
+    {owner==='guest'?<Button onClick={onLogin}>토스 로그인하고 심층 리포트 확인하기</Button>:orderId||sale?<Button disabled={disabled||busy||(!orderId&&paymentRequiresReview())} onClick={()=>void start()}>{orderId?'결제한 리포트 이어가기':'심층 리포트 열기 · '+sale!.displayAmount}</Button>:loaded?<p>토스 상품 등록을 기다리고 있어요.</p>:error?<Button onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:<LoadingArt text="토스 상품을 확인하고 있어요."/>}
     {error&&<p role="alert">{error}</p>}</>;
 }

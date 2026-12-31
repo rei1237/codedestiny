@@ -2,6 +2,7 @@ import '../../../scripts/lib/mock-network-guard.cjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {JSDOM} from 'jsdom';import {build} from 'esbuild';import {createRequire} from 'node:module';import path from 'node:path';import fs from 'node:fs';
 const require=createRequire(new URL('../package.json',import.meta.url)),Module=require('node:module'),React=require('react'),{createRoot}=require('react-dom/client'),root=path.resolve(import.meta.dirname,'../../..');
 const mocks={
+ '../src/ui/LoadingArt':"import {jsx} from 'react/jsx-runtime';export default ({text})=>jsx('p',{role:'status',children:text});",
  './LetterQuestionScope':"export const initialLetterScope={fish:'',decision:{},tarotPlan:{},partnerId:''};export const restoreLetterScope=()=>initialLetterScope;export const letterScopeLabel=id=>id;export default ()=>null;",
  '../../../lib/fortune/chat-products':"export const chatProductId=(domain,fish)=>'chat_'+domain+(fish?'_'+fish:'');export const chatFishForDomain=()=>[];",
  '../../../worker/yeongnyangi/fortune/ask/question-policy':"export const recommendQuestion=()=>({missing:[]});",

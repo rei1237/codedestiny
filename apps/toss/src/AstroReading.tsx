@@ -6,6 +6,7 @@ import TossSessionScope from './TossSessionScope';
 import AstroReadingBody from './AstroReadingBody';
 import AstroChartView,{type AstroChart} from './AstroChartView';
 import {TOSS_ASTRO_SECTIONS,isTossAstroSection} from '../../../lib/fortune/toss-astro-sections.mjs';
+import LoadingArt from './ui/LoadingArt';
 
 type Key=keyof typeof TOSS_ASTRO_SECTIONS;
 type Result={ok:boolean;accessSource:string;featureKey:Key;html:string;asOf?:string};
@@ -37,6 +38,6 @@ function Reading({request=api,exampleBirth}:Props){
  <nav style={{display:'flex',flexWrap:'wrap',gap:8,marginBlock:20}} aria-label="점성술 풀이 선택" className="mode-tabs">{(Object.keys(TOSS_ASTRO_SECTIONS) as Key[]).filter(isTossAstroSection).map(key=><Button key={key} disabled={busy} variant={result?.featureKey===key?'fill':'weak'} aria-pressed={result?.featureKey===key} onClick={()=>void open(key,submitted)}>{TOSS_ASTRO_SECTIONS[key]}</Button>)}</nav>
  {result&&<><h2>{TOSS_ASTRO_SECTIONS[result.featureKey]}</h2>{result.asOf&&<p>{result.asOf} 기준</p>}<AstroReadingBody html={result.html} title={TOSS_ASTRO_SECTIONS[result.featureKey]}/></>}
  <Button variant="weak" display="block" disabled={busy} onClick={()=>{setSubmitted(null);setResult(null);}}>출생정보 다시 보기</Button></>}
- {busy&&<p role="status">별의 흐름을 읽고 있어요.</p>}{error&&<p role="alert">{error}</p>}</section>;
+ {busy&&<LoadingArt text="별의 흐름을 읽고 있어요."/>}{error&&<p role="alert">{error}</p>}</section>;
 }
 export default function AstroReading(props:Props){return <TossSessionScope><Reading {...props}/></TossSessionScope>;}

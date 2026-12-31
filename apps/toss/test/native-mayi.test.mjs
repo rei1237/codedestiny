@@ -11,7 +11,7 @@ import {NEW_PURCHASES_AVAILABLE} from '../../../lib/toss-release.mjs';
 import faceReading from '../canonical/face-reading.mjs';
 
 const config=MAYI_LISTING;
-test('only the registered Mayi SKU is approved among the native services in the Worker catalog',()=>{
+test('the Worker catalog sells Mayi and the console-registered fixed-price consultations',()=>{
   assert.equal(MAYI_LISTING.sku,'ait.0000019957.1e361df5.76910b6d05.7555220693');
   assert.equal(MAYI_LISTING.priceEvidence,'https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.1e361df5.76910b6d05.7555220693');
   assert.equal(NEW_PURCHASES_AVAILABLE,true);
@@ -22,6 +22,12 @@ test('only the registered Mayi SKU is approved among the native services in the 
   assert.deepEqual(nativeTeaCatalog().filter(item=>item.available),[{
     id:'native:mayi:'+MAYI_FEATURE,name:'연이의 마의상법 심층 관상',
     sku:MAYI_LISTING.sku,featureKey:MAYI_FEATURE,approvedPriceKRW:9999,available:true,
+  },{
+    id:'native:new-year:new-year-ai-consultation',name:'신년운세 전문가 상담',
+    sku:'ait.0000019957.ab912d15.2d4f90a19a.8708946445',featureKey:'new-year-ai-consultation',approvedPriceKRW:29997,available:true,
+  },{
+    id:'native:heukwol:heukwol-warning-consultation',name:'흑월의 경고',
+    sku:'ait.0000019957.46e8ab7c.5576ec1ead.8708989231',featureKey:'heukwol-warning-consultation',approvedPriceKRW:49995,available:true,
   }]);
 });
 test('only console-confirmed Mayi SKU at the approved Toss price qualifies',()=>{

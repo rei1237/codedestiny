@@ -1,4 +1,5 @@
 import {tossExpertResultHref} from '../../lib/fortune/toss-expert-result.mjs';
+import {NEW_YEAR_SALE} from '../../lib/toss-fixed-native-sales.mjs';
 import {withMongoRetry} from '../lib/db.js';
 import {TossNativeConsultation,TossIdentity} from './models.js';
 import {TossError} from './policy.js';
@@ -13,6 +14,8 @@ const ownerFilter=auth=>nativeOwnerFilter(auth,'new-year');
 export async function prepareNativeNewYear(env,auth,input,orderId){
   let contract;
   try{contract=nativeNewYearContract(input);}catch(error){if(error?.status)throw new TossError(error.code||'INVALID_INPUT',error.status);throw error;}
+  // Toss sells the new-year consultation at its own console price, not the web price.
+  contract={...contract,pricing:{...contract.pricing,amountKRW:NEW_YEAR_SALE?.approvedPriceKRW}};
   const frozen={...input,idempotencyKey:contract.requestId};
   const intent=await prepareNativeConsultation(env,auth,frozen,orderId,contract,'new-year');
   try{await prepareNativeNewYearCalculation(env,auth,frozen);}catch(error){if(error?.status&&error?.code)throw new TossError(error.code,error.status);throw error;}

@@ -19,13 +19,20 @@ const bundled=await build({
       '../lib/heukwol-analysis.js':'export const buildHeukwolAnalysis=()=>{},heukwolProfileBirth=()=>{};',
       '../lib/heukwol-report.js':`export const HEUKWOL_CHAPTERS=[{key:"a"},{key:"b"}],HEUKWOL_FEATURE_KEY="heukwol-warning-consultation",HEUKWOL_DELIVERY_PLAN_VERSION=2,HEUKWOL_MIN_CHARS=40000,HEUKWOL_TRANSIENT_ATTEMPTS=4,isHeukwolTransientError=e=>e?.heukwolTransient===true,heukwolDeliveryV2Enabled=()=>true,generateHeukwolChapter=(...args)=>globalThis.__tossHeukwol.generate(...args);`,
       './models.js':'export const TossNativeConsultation=globalThis.__tossHeukwol;',
-      './native-tea.js':`export const prepareNativeConsultation=()=>{},nativeOwnerFilter=(auth,nativeService)=>({ownerId:auth.ownerId,nativeService}),verifiedIntent=async(env,auth,row)=>{if(!row||row.ownerId!==auth.ownerId||!globalThis.__tossHeukwol.active)throw Error("NO_ACCESS");return row;};`,
+      './native-tea.js':`export const prepareNativeConsultation=(...args)=>args[4],nativeOwnerFilter=(auth,nativeService)=>({ownerId:auth.ownerId,nativeService}),verifiedIntent=async(env,auth,row)=>{if(!row||row.ownerId!==auth.ownerId||!globalThis.__tossHeukwol.active)throw Error("NO_ACCESS");return row;};`,
     };
     build.onResolve({filter:/.*/},args=>args.importer.endsWith('native-heukwol.js')&&Object.hasOwn(stubs,args.path)?{path:args.path,namespace:'offline'}:null);
     build.onLoad({filter:/.*/,namespace:'offline'},args=>({contents:stubs[args.path]}));
   }}],
 });
-const {heukwolWave,heukwolLibraryItem,retryHeukwolGeneration}=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
+const {prepareHeukwol,heukwolWave,heukwolLibraryItem,retryHeukwolGeneration}=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
+
+test('a Toss heukwol order is priced at the console listing, not the web price',async()=>{
+  mocks.findOne=()=>({lean:async()=>({requestId:'heukwol-request-1'})});
+  const contract=await prepareHeukwol({},{ownerId:'test-a'},{requestId:'heukwol-request-1',profileId:'p1',year:2027,question:'올해 조심할 시기를 알려 주세요.'});
+  assert.equal(contract.featureKey,'heukwol-warning-consultation');
+  assert.equal(contract.pricing.amountKRW,49995);
+});
 
 test('paid waves freeze chapter evidence, fence competing writers and recheck ownership after generation',async()=>{
   const auth={ownerId:'test-a'},row={_id:'test-intent',orderId:'test-order',nativeService:'heukwol',...auth,status:'paid',

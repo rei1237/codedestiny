@@ -1,4 +1,5 @@
 import {ProfileCard} from '../lib/models.js';
+import {HEUKWOL_SALE} from '../../lib/toss-fixed-native-sales.mjs';
 import {getBillingFeaturePricing} from '../lib/billing-feature-registry.js';
 import {buildHeukwolAnalysis,heukwolProfileBirth} from '../lib/heukwol-analysis.js';
 import {HEUKWOL_FEATURE_KEY,HEUKWOL_CHAPTERS,HEUKWOL_MIN_CHARS,HEUKWOL_DELIVERY_PLAN_VERSION,HEUKWOL_TRANSIENT_ATTEMPTS,heukwolDeliveryV2Enabled,generateHeukwolChapter,isHeukwolTransientError} from '../lib/heukwol-report.js';
@@ -14,7 +15,8 @@ export async function prepareHeukwol(env,auth,body,orderId){
   if(!/^[A-Za-z0-9:_-]{8,120}$/.test(requestId)||!profileId||!Number.isInteger(year)||question.length<12||question.length>3000)throw new TossError('INVALID_INPUT',400);
   const input={requestId,profileId,year,question},inputHash=await hash(JSON.stringify(input));
   const previous=await TossNativeConsultation.findOne({...owner(auth),requestId}).lean();
-  const pricing=getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing;
+  // Toss sells heukwol at its own console price, not the web price.
+  const pricing={...getBillingFeaturePricing({featureKey:HEUKWOL_FEATURE_KEY}).pricing,amountKRW:HEUKWOL_SALE?.approvedPriceKRW};
   const contract={requestId,inputHash,resultId:requestId,featureKey:HEUKWOL_FEATURE_KEY,pricing};
   if(previous)return prepareNativeConsultation(env,auth,input,orderId,contract,'heukwol');
   const card=await ProfileCard.findOne({userId:auth.ownerId,profileId}).lean();

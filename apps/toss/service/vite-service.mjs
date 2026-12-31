@@ -273,10 +273,16 @@ export default function serviceCompat(){
     const source=entry.type==='chunk'?entry.code:entry.fileName.endsWith('.css')?String(entry.source):'';
     if(source.includes('/fuctionassets/%EC%97%B0%EC%9D%B4%20%EC%BA%90'))references.add('/fuctionassets/연이 캐릭터 스프라이트 시트.webp');
     if(source.includes('/fuctionassets/saju-relationship-temptation-768.webp'))references.add('/fuctionassets/saju-relationship-temptation-768.webp');
+    // The new-year hero paints this phone backdrop from CSS; Toss is phone-only, so the desktop copy stays out.
+    if(source.includes('/fuctionassets/new-year-almanac-v1-960.webp'))references.add('/fuctionassets/new-year-almanac-v1-960.webp');
     // Recipe cards render public originals or separately packaged private mobile copies.
     // The shared recipe data builds these URLs dynamically. A directory prefix is not a file request.
     const recipeReader=entry.type==='chunk'&&Object.keys(entry.modules).some(id=>id.replaceAll('\\','/').endsWith('/src/RecipeReader.jsx'));
     const lotusReader=entry.type==='chunk'&&Object.keys(entry.modules).some(id=>id.replaceAll('\\','/').endsWith('/service/TossMoonlitLotus.jsx'));
+    // The Yeongnyangi FAQ webtoon renders ReadingComic with its default local root, unlike the story library.
+    if(entry.type==='chunk'&&Object.keys(entry.modules).some(id=>id.replaceAll('\\','/').endsWith('/YeongnyangiFaqToon.tsx'))){
+     for(const name of await readdir(resolve(publicRoot,'images/story-comics/faq')))if(name.endsWith('.webp'))references.add('/images/story-comics/faq/'+name);
+    }
     for(const match of source.matchAll(asset)){
      const ref=match[1];
      // The shared web reader streams these images, the simulation emits only its selected stories above.
@@ -321,6 +327,11 @@ export default function serviceCompat(){
    // The relationship report uses five scene records from the shared web
    // compatibility registry; the other compatibility flows are not in this shell.
    if(references.delete('/images/compat-story/'))for(const art of Object.values(COMPAT_ART))references.add(art.src);
+   // The free list (lib/marketing/free-promo.mjs) joins its poster names onto SI/FL prefixes, so the URL scan sees only the folders.
+   if(references.has('/images/free-list/')){
+    const promo=await readFile(resolve(publicRoot,'../lib/marketing/free-promo.mjs'),'utf8');
+    for(const match of promo.matchAll(/\b(SI|FL) \+ '([a-z0-9-]+\.webp)'/g))references.add((match[1]==='SI'?'/images/service-introductions/':'/images/free-list/')+match[2]);
+   }
    const artwork=JSON.parse(await readFile(resolve(publicRoot,'../lib/marketing/service-introduction-art.json'),'utf8'));
    const samples=JSON.parse(await readFile(resolve(publicRoot,'../lib/marketing/result-samples.json'),'utf8'));
    for(const ref of responsiveIntroductionArt(artwork,samples))references.add(ref);

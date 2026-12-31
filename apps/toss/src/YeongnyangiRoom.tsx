@@ -8,6 +8,7 @@ import '../../../app/yeongnyangi/_home/room.css';
 import '../../../app/yeongnyangi/_home/room-story.css';
 import styles from '../../../app/yeongnyangi/_home/room-shelf.module.css';
 import './yeongnyangi-room.css';
+import LoadingArt from './ui/LoadingArt';
 
 declare const __TOSS_ROOM_PREVIEW__:boolean;
 const StoryPanel=lazy(()=>import('../../../app/yeongnyangi/_home/StoryPanel'));
@@ -50,6 +51,6 @@ export default function YeongnyangiRoom(){
    <RoomInteractions/>
    <RoomDaily/>
   </div>
-  {story&&<Suspense fallback={<p role="status">프롤로그를 펼치고 있어요.</p>}><StoryPanel inRoom sourceLinks={!__TOSS_ROOM_PREVIEW__} onMood={setMood} onClose={closeStory} onDaily={()=>requestAnimationFrame(()=>document.getElementById('daily')?.scrollIntoView())} soundControls={<RoomSoundControls sound={sound}/>}/></Suspense>}
+  {story&&<Suspense fallback={<LoadingArt text="프롤로그를 펼치고 있어요."/>}><StoryPanel inRoom sourceLinks={!__TOSS_ROOM_PREVIEW__} onMood={setMood} onClose={closeStory} onDaily={()=>requestAnimationFrame(()=>document.getElementById('daily')?.scrollIntoView())} soundControls={<RoomSoundControls sound={sound}/>}/></Suspense>}
  </section></div>;
 }

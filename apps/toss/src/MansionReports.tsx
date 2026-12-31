@@ -5,6 +5,7 @@ import {useNakshatraCopy} from '../../../app/nakshatra/_lib/copy';
 import {Button} from './Button';
 import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
+import LoadingArt from './ui/LoadingArt';
 
 export type MansionKind='muhurta'|'vvip-codex'|'lord-report'|'dasha-map';
 const titles={muhurta:'나크샤트라 택일', 'vvip-codex':'나크샤트라 VVIP 코덱스','lord-report':'나크샤트라 지배성 리포트','dasha-map':'나크샤트라 다샤 인생지도'};
@@ -64,7 +65,7 @@ function Profiles({kind}:{kind:MansionKind}){
       setProfiles(data.profiles);setSelected(data.profiles.find(p=>p.profileId===data.currentId)?.profileId||data.profiles[0]?.profileId||'');
     }).catch(()=>{if(live)setError(true);});return ()=>{live=false;};
   },[retry]);
-  return <section><h1>{titles[kind]}</h1>{error?<p role="alert">프로필을 불러오지 못했어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></p>:!profiles?<p role="status">프로필을 확인하고 있어요.</p>:profiles.length===0?<div><p>점술방에서 출생 프로필을 저장한 뒤 다시 열어 주세요.</p><a href="/yeongnyangi/fortune/?flow=question">점술방에서 프로필 등록하기</a></div>:<><div className="form"><label>출생 프로필<select value={selected} onChange={e=>setSelected(e.target.value)}>{profiles.map(p=><option key={p.profileId} value={p.profileId}>{p.name}</option>)}</select></label></div><Reading key={selected+kind} kind={kind} profileId={selected}/></>}</section>;
+  return <section><h1>{titles[kind]}</h1>{error?<p role="alert">프로필을 불러오지 못했어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></p>:!profiles?<LoadingArt text="프로필을 확인하고 있어요."/>:profiles.length===0?<div><p>점술방에서 출생 프로필을 저장한 뒤 다시 열어 주세요.</p><a href="/yeongnyangi/fortune/?flow=question">점술방에서 프로필 등록하기</a></div>:<><div className="form"><label>출생 프로필<select value={selected} onChange={e=>setSelected(e.target.value)}>{profiles.map(p=><option key={p.profileId} value={p.profileId}>{p.name}</option>)}</select></label></div><Reading key={selected+kind} kind={kind} profileId={selected}/></>}</section>;
 }
 export default function MansionReports({kind,loggedIn,onLogin}:{kind:MansionKind;loggedIn:boolean;onLogin:()=>void}){
   return loggedIn?<TossSessionScope><Profiles kind={kind}/></TossSessionScope>:<section><h1>{titles[kind]}</h1><p>{kind==='muhurta'?'목적에 맞는 날을 숙요와 타라발라로 함께 살펴봐요.':'내 별의 성향과 시기 흐름을 장별로 읽어요.'}</p><Button onClick={onLogin}>토스 로그인하고 리포트 보기</Button></section>;

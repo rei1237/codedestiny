@@ -6,6 +6,7 @@ import {api,nativeSaleProducts,purchase,paymentRequiresReview} from '../src/plat
 import {Button} from '../src/Button';
 import TossTeaPrice from './TossTeaPrice';
 import './saju-compat.css';
+import LoadingArt from '../src/ui/LoadingArt';
 
 const Guardian=lazy(()=>import('@/app/saju-guardian/SajuGuardianClient').then(m=>({default:m.ResultCard})));
 const Sibyl=lazy(()=>import('@/app/records/view/SavedSibylReading'));
@@ -84,6 +85,6 @@ function Result({product,service,id,owner}){
  {service==='sibyl'&&state&&<label>리포트 연도<select value={state.year} onChange={e=>{const value=e.target.value;sessionStorage.setItem(key,value);setState(null);setYear(value);}}>
  {[...new Set([...years(),...(state.years||[])])].sort().map(n=><option key={n}>{n}</option>)}</select></label>}
  {error?<><p role="alert">구매한 계정과 연결을 확인한 뒤 같은 결과를 다시 열어 주세요.</p><Button onClick={()=>setRetry(n=>n+1)}>저장한 결과 다시 확인</Button></>:state?.archive?
- <Suspense fallback={<p>원문을 열고 있어요.</p>}>{service==='guardian'?<Guardian data={state.archive.reading} storedPrompt={state.archive.prompt} birthYear="" birthMonth="" birthDay="" birthHour="" onReset={()=>location.assign(product.page)} tx={value=>value}/>:<Sibyl value={state.archive}/>}</Suspense>:<p role="status">구매한 프로필의 결과를 준비하고 있어요.</p>}
+ <Suspense fallback={<LoadingArt text="원문을 열고 있어요."/>}>{service==='guardian'?<Guardian data={state.archive.reading} storedPrompt={state.archive.prompt} birthYear="" birthMonth="" birthDay="" birthHour="" onReset={()=>location.assign(product.page)} tx={value=>value}/>:<Sibyl value={state.archive}/>}</Suspense>:<LoadingArt text="구매한 프로필의 결과를 준비하고 있어요."/>}
  <a href="/records/">꿀꿀운세 구매 기록</a></section>;
 }

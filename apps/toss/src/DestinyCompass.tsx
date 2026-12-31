@@ -17,6 +17,7 @@ import {Button} from './Button';
 import {CompassPurchase,CompassDelivery} from './CompassDeep';
 import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
+import LoadingArt from './ui/LoadingArt';
 
 const previous:Partial<Record<CompassStep,CompassStep>>={map:'hub',reveal:'map',result:'reveal',today:'result',arrival:'today',crossroad:'result',voyage:'result',futureSim:'result'};
 const loginContinuation='toss.compass.continue-after-login';
@@ -86,7 +87,7 @@ function Journey({owner,loggedIn,onLogin}:{owner:string;loggedIn:boolean;onLogin
 function Account({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){
   const [owner,setOwner]=useState(''),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
   useEffect(()=>{if(!loggedIn)return;let live=true;api<{user:{id:string}}>('/canonical/auth/me').then(r=>{if(!r.user?.id)throw Error();if(live)setOwner(r.user.id);}).catch(()=>{if(live)setError(true);});return()=>{live=false;};},[loggedIn,attempt]);
-  if(loggedIn&&!owner)return error?<Button onClick={()=>{setError(false);setAttempt(n=>n+1);}}>계정 다시 확인하기</Button>:<p role="status">계정을 확인하고 있어요.</p>;
+  if(loggedIn&&!owner)return error?<Button onClick={()=>{setError(false);setAttempt(n=>n+1);}}>계정 다시 확인하기</Button>:<LoadingArt text="계정을 확인하고 있어요."/>;
   const id=new URLSearchParams(location.search).get('resultId');
   if(id)return loggedIn?<CompassDelivery id={id}/>:<Button onClick={onLogin}>토스로 로그인하기</Button>;
   return <Journey key={loggedIn?owner:'guest'} owner={loggedIn?owner:'guest'} loggedIn={loggedIn} onLogin={onLogin}/>;

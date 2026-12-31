@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react';
 import {Button} from './Button';
 import {api} from './platform';
+import LoadingArt from './ui/LoadingArt';
 
 const systems={saju:'사주 일진',sukuyo:'숙요 27수',vedic:'베다 판창가',number:'수비학 개인일수'} as const;
 type System=keyof typeof systems;
@@ -49,7 +50,7 @@ export default function TodayPersonal({period,day}:{period:'today'|'tomorrow';da
    </select></label><label>해석 체계<select value={system} onChange={event=>selectSystem(event.target.value as System)}>
      {Object.entries(systems).map(([id,title])=><option key={id} value={id}>{title}</option>)}
    </select></label></div>
-   {failure?<p role="alert">{failure} <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></p>:!data?<p role="status">날짜와 프로필을 확인하고 있어요.</p>:!card?<p role="status">이 체계의 계산이 지연되고 있어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 계산하기</Button></p>:<article aria-live="polite">
+   {failure?<p role="alert">{failure} <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></p>:!data?<LoadingArt text="날짜와 프로필을 확인하고 있어요."/>:!card?<p role="status">이 체계의 계산이 지연되고 있어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 계산하기</Button></p>:<article aria-live="polite">
      <p>{data.date} · {card.anchor}</p><h3>{card.headline}</h3>
      {card.tierLabel&&<p>{card.tierLabel}{card.score!=null?' · '+card.score+'점':''}</p>}
      <p>{card.body}</p>

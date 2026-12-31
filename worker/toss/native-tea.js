@@ -1,5 +1,6 @@
 import {MAYI_SALE,isMayiSku} from '../../lib/toss-mayi-sale.mjs';
 import {NEW_PURCHASES_AVAILABLE} from '../../lib/toss-release.mjs';
+import {fixedNativeSale} from '../../lib/toss-fixed-native-sales.mjs';
 import {withMongoRetry} from "../lib/db.js";
 import {TossNativeConsultation,TossPurchase,TossIdentity} from './models.js';
 import {APPROVED_TOSS_NATIVE_PRODUCTS,assertUniqueApprovedSaleSkus} from './catalog.js';
@@ -21,7 +22,7 @@ const view=row=>({id:row._id,sku:row.sku,amountKRW:row.approvedPriceKRW,paid:row
 export function approvedNativeTeaProduct(sku){
   const item=APPROVED_TOSS_NATIVE_PRODUCTS.find(product=>product.sku===sku);
   const pricing=getBillingFeaturePricing({featureKey:item?.featureKey});
-  return nativeProduct(item,{featureKey:item?.featureKey,pricing:item?.nativeService==='mayi'?{amountKRW:MAYI_SALE?.approvedPriceKRW}:item?.nativeService==='music'?{amountKRW:item.approvedPriceKRW}:pricing.pricing||{}});
+  return nativeProduct(item,{featureKey:item?.featureKey,pricing:item?.nativeService==='mayi'?{amountKRW:MAYI_SALE?.approvedPriceKRW}:(item?.nativeService==='music'||fixedNativeSale(item?.nativeService)?.sku===item?.sku)?{amountKRW:item.approvedPriceKRW}:pricing.pricing||{}});
 }
 export function nativeTeaCatalog(){
   assertUniqueApprovedSaleSkus();

@@ -5,6 +5,7 @@ import {Button} from './Button';
 import {File,Share} from '@apps-in-toss/web-framework';
 import {APP_NAME,api,hasTossSession,isToss} from './platform';
 import {SERVICE_AVAILABLE} from './release';
+import LoadingArt from './ui/LoadingArt';
 
 const BrainReading=lazy(()=>import('./BrainReading.jsx'));
 const readings=[
@@ -85,7 +86,7 @@ export default function SajuDashboard({pillars,lotto,layerBirth,onBrainLogin,ini
         {active==='fourCut'&&<div id="reportDashboardCard"><div id="sajuFourCutResult"/></div>}
         {active==='dopamine'&&<div id="dopamineCard"><div id="dopamineResult"/></div>}
       </div>
-      {active==='brain'&&brainScope&&<Suspense fallback={<p role="status">뇌구조를 펼치고 있어요.</p>}><BrainReading scope={brainScope} birth={layerBirth} onLogin={onBrainLogin}/></Suspense>}
+      {active==='brain'&&brainScope&&<Suspense fallback={<LoadingArt text="뇌구조를 펼치고 있어요."/>}><BrainReading scope={brainScope} birth={layerBirth} onLogin={onBrainLogin}/></Suspense>}
       {active==='prompts'&&prompts.length>0&&<ImagePrompts items={prompts}/>}
       {notice&&<p role="status">{notice}</p>}
       <Button variant="weak" display="block" onClick={()=>{setActive(null);setNotice('');requestAnimationFrame(()=>document.getElementById('dashboard-'+trigger.current)?.focus());}}>다른 사주 풀이 보기</Button>

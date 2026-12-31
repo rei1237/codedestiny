@@ -2,6 +2,7 @@ import {useRef,useState} from 'react';
 import {TextArea} from '@toss/tds-mobile';
 import {Button} from './Button';
 import {api} from './platform';
+import LoadingArt from './ui/LoadingArt';
 export type Conversation={limit:number;remaining:number;closed:boolean;ready:boolean;pending?:{id:string;question:string;retryAt:number};exchanges:{id:string;question:string;kind:string;text:string}[];suggestions?:string[]};
 export function Followup({id,conversation,onResult,onError}:{id:string;conversation:Conversation;onResult:(result:any)=>void;onError:(error:unknown)=>void}){
  const [question,setQuestion]=useState(''),[busy,setBusy]=useState(false),intent=useRef(crypto.randomUUID());
@@ -19,7 +20,7 @@ export function Followup({id,conversation,onResult,onError}:{id:string;conversat
   {conversation.suggestions!.filter(text=>!conversation.exchanges.some(e=>e.question===text)).map(text=><Button key={text} variant="weak" disabled={busy} onClick={()=>void send(text)}>{text}</Button>)}
   <p style={{margin:0,fontSize:13}}>누르면 그 질문으로 바로 답을 받아요 · 추가 질문 1회를 써요</p>
  </div>}
- {!conversation.closed&&conversation.ready&&<>{conversation.pending?<p role="status">이전 질문의 답변을 확인하고 있어요. 새 질문 대신 같은 요청으로 확인해 주세요.</p>:<TextArea variant="box" label="이 상담에서 더 궁금한 점" labelOption="sustain" value={question} onChange={e=>{setQuestion(e.target.value);intent.current=crypto.randomUUID();}} maxLength={1200}/>}
+ {!conversation.closed&&conversation.ready&&<>{conversation.pending?<LoadingArt text="이전 질문의 답변을 확인하고 있어요. 새 질문 대신 같은 요청으로 확인해 주세요."/>:<TextArea variant="box" label="이 상담에서 더 궁금한 점" labelOption="sustain" value={question} onChange={e=>{setQuestion(e.target.value);intent.current=crypto.randomUUID();}} maxLength={1200}/>}
  <Button loading={busy} disabled={busy||(!conversation.pending&&question.trim().length<2)} onClick={()=>void send()}>{conversation.pending?'이전 질문 다시 확인':'이 질문으로 이어서 상담'}</Button></>}
  </section>;
 }

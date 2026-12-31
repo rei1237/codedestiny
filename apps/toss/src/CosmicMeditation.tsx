@@ -5,6 +5,7 @@ import {getCourse,ACTION_CODES,ACTION_DESCS,JOURNAL_PROMPTS,R2_TRACK_GROUPS} fro
 import {Button} from './Button';
 import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
+import LoadingArt from './ui/LoadingArt';
 
 const intentions={wealth:'부의 렌더링',clarity:'정신 명료화',love:'관계 인력장',health:'휴식의 감각'};
 const sounds={mystic:'별빛 사원',healing:'고요한 성소',deep:'깊은 밤'};
@@ -72,7 +73,7 @@ function OwnedPractice(){
   const [owner,setOwner]=useState(''),[error,setError]=useState(false),[retry,setRetry]=useState(0);
   useEffect(()=>{let live=true;setError(false);api<{user:{id:string}}>('/canonical/auth/me').then(data=>{if(!data.user?.id)throw Error();if(live)setOwner(data.user.id);}).catch(()=>{if(live)setError(true);});return ()=>{live=false;};},[retry]);
   if(error)return <div role="alert">계정을 확인하지 못했어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></div>;
-  return owner?<Practice key={owner} owner={owner}/>:<p role="status">계정을 확인하고 있어요.</p>;
+  return owner?<Practice key={owner} owner={owner}/>:<LoadingArt text="계정을 확인하고 있어요."/>;
 }
 export default function CosmicMeditation({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){
   return loggedIn?<TossSessionScope><OwnedPractice/></TossSessionScope>:<section><h1>코스믹 소울 명상</h1><p>로그인하고 오늘의 명상 의도를 선택해 주세요.</p><Button onClick={onLogin}>토스 로그인하고 명상하기</Button></section>;
