@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import page from 'virtual:destiny-island';
 import {api,hasTossSession} from './platform';
 import {Button} from './Button';
+import LoadingArt from './ui/LoadingArt';
 
 const stateKeys=['cdIsland:v1','cdIsland:blueprint:v3'];
 type Scope={prefix:string|null;document:string};
@@ -41,6 +42,6 @@ export default function IslandReading({onBack}:{onBack:()=>void}){
   return ()=>{active=false;window.removeEventListener('message',dispatch);window.removeEventListener('code-destiny:toss-back',back);};
  },[scope,onBack]);
  return <section>{scope?<iframe sandbox="allow-scripts allow-forms" ref={frame} title="운명의 섬" srcDoc={scope.document}
-   style={{width:'100%',height:'78svh',display:'block',border:0,borderRadius:16}}/>:<p role="status">섬을 열고 있어요.</p>}
+   style={{width:'100%',height:'78svh',display:'block',border:0,borderRadius:16}}/>:<LoadingArt text="섬을 열고 있어요."/>}
    <Button variant="weak" display="block" onClick={onBack}>다른 풀이 보기</Button></section>;
 }

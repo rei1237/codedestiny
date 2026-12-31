@@ -8,6 +8,7 @@ import {nativeSaleProducts} from './platform';
 import {useRecentStoryPurchase} from './useRecentStoryPurchase';
 import {Button} from './Button';
 import './story-library.css';
+import LoadingArt from './ui/LoadingArt';
 
 type Art = {src:string; alt:string; w:number; h:number};
 type Episode = {
@@ -89,7 +90,7 @@ function EpisodeReader({id,episode,href,label,loggedIn,close,heading}:{
       <Button variant="weak" onClick={close}>다른 이야기 읽기</Button>
     </div>}
     <footer>
-      {recent.checking?<p role="status">최근 구매 기록을 확인하고 있어요.</p>
+      {recent.checking?<LoadingArt text="최근 구매 기록을 확인하고 있어요."/>
         :recent.error?<><Button onClick={recent.retry}>구매 기록 다시 확인하기</Button><a className="story-new" href="/records/">구매 기록 보기</a></>
         :recent.item?<><a href={recent.item.href}>{recent.item.label}</a><a className="story-new" href={href}>새 상담 준비하기</a></>
         :href?<a href={href}>{price&&<span className="story-amount">단건 결제 {price}</span>}{label}<span aria-hidden="true"> →</span></a>

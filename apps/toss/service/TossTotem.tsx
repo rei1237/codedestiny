@@ -5,6 +5,7 @@ import '@/js/services/animal-totem-content-engine.js';
 import TossTeaPrice from './TossTeaPrice';
 import {useNarrativeRoom,type NarrativeState} from './useNarrativeRoom';
 import styles from '@/app/heukwol/heukwol.module.css';
+import LoadingArt from '../src/ui/LoadingArt';
 
 type Mode='one'|'three'|'five';
 type Draft={requestId:string;question:string;mode:Mode;animalIds:string[];birth?:{birthDate:string;gender:string}};
@@ -35,7 +36,7 @@ function TotemRoom({owner}:{owner:string}){
   return <main className={styles.page}><section className={styles.form}><h1>애니멀 토템</h1>
     {id?state?.saved&&n?<article><h2>동물들이 건네는 메시지</h2><p>{state.question}</p><p>{n.opening}</p><p style={{whiteSpace:'pre-line'}}>{n.question_answer}</p>
       {state.cards?.map(({slot,animalId})=>{const animal=engine.getAnimalById(animalId);return animal&&<section key={slot}><h3>{animal.emoji} {engine.slotLabels[slot]} · {animal.name_ko}</h3><p>{n.card_bridges?.find(b=>b.slot===slot)?.line}</p><details><summary>수호의 본질과 작은 실천</summary><p>{animal.essence_poetic}</p><p>{animal.direct_message_deep_dive}</p><ul>{animal.today_deep_advice.map((line:string)=><li key={line}>{line}</li>)}</ul><p>{animal.integration_ritual_5min}</p><p>{animal.shadow_warning}</p><p>{animal.affirmation}</p>{animal.journaling_prompts.map((line:string)=><p key={line}>{line}</p>)}</details></section>;})}
-      <p>{n.shadow_gift_synthesis}</p><ul>{n.action_plan?.map(line=><li key={line}>{line}</li>)}</ul><p>{n.closing}</p></article>:<><p role="status">저장한 토템 리딩을 확인하고 있어요.</p><button onClick={retry} disabled={busy}>토템 리딩 이어서 열기</button></>:<>
+      <p>{n.shadow_gift_synthesis}</p><ul>{n.action_plan?.map(line=><li key={line}>{line}</li>)}</ul><p>{n.closing}</p></article>:<><LoadingArt text="저장한 토템 리딩을 확인하고 있어요."/><button onClick={retry} disabled={busy}>토템 리딩 이어서 열기</button></>:<>
       <label>카드 펼침<select disabled={busy} value={draft.mode} onChange={e=>change({...draft,mode:e.target.value as Mode})}>{Object.entries(names).map(([v,title])=><option key={v} value={v}>{title}</option>)}</select></label>
       <label>동물들에게 묻고 싶은 질문 (선택)<textarea maxLength={300} disabled={busy} value={draft.question} onChange={e=>change({...draft,question:e.target.value})}/></label>
       <label>생년월일 (선택)<input type="date" value={draft.birth?.birthDate||''} disabled={busy} onChange={e=>change({...draft,birth:e.target.value?{birthDate:e.target.value,gender:draft.birth?.gender||''}:undefined})}/></label>

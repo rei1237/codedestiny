@@ -4,6 +4,7 @@ import {GAMES} from '../../../app/mini-games/games';
 import {miniGameRoutes,gameStorageKeys,fullGameShelf,publicMiniGameSlugs} from '../canonical/mini-games.mjs';
 import TossSessionScope from './TossSessionScope';
 import {api,hasTossSession} from './platform';
+import LoadingArt from './ui/LoadingArt';
 
 const documents={
  'destiny-poker':()=>import('virtual:toss-mini-game/destiny-poker'),
@@ -44,7 +45,7 @@ function Game({slug,name}){
  },[slug,attempt,name]);
  return <><a className="daily-entry" href={fullGameShelf?"/mini-games/":"/?world=ggulggul"}>{fullGameShelf?"미니 운세 목록으로":"꿀꿀운세로 돌아가기"}</a><h1>{name}</h1>
   {issue&&<p role="alert">{issue} <button onClick={()=>retry(n=>n+1)}>다시 시도하기</button></p>}
-  {content?<iframe ref={frame} sandbox="allow-scripts" title={name} name={content.initialState} src={content.source} style={{width:'100%',height:'82svh',border:0,borderRadius:14}}/>:<p role="status">운세를 여는 중이에요.</p>}</>;
+  {content?<iframe ref={frame} sandbox="allow-scripts" title={name} name={content.initialState} src={content.source} style={{width:'100%',height:'82svh',border:0,borderRadius:14}}/>:<LoadingArt text="운세를 여는 중이에요."/>}</>;
 }
 export default function MiniGames(){
  const slug=new URLSearchParams(location.search).get('play');

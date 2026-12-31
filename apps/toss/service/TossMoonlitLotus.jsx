@@ -6,6 +6,7 @@ import {clearTossSpaceOwner} from '@/app/moonlit-lotus/_lib/private-store';
 import {useAuthStore} from '@/app/_lib/auth-store';
 import {api,getTossSessionRevision,hasTossSession} from '../src/platform';
 import TossSessionScope from '../src/TossSessionScope';
+import LoadingArt from '../src/ui/LoadingArt';
 
 const Story=lazy(()=>import('@/app/moonlit-lotus/story/page'));
 const Review=lazy(()=>import('@/app/moonlit-lotus/model-review/ModelReview'));
@@ -44,9 +45,9 @@ function VerifiedSpace(){
   window.addEventListener('code-destiny:toss-overlay-back',back);
   return ()=>window.removeEventListener('code-destiny:toss-overlay-back',back);
  },[]);
- if(!ownerScope)return error?<p role="alert">연화당 기록의 계정을 확인하지 못했어요. <button onClick={()=>setAttempt(n=>n+1)}>다시 확인하기</button></p>:<p role="status">연화당 기록의 계정을 확인하고 있어요.</p>;
+ if(!ownerScope)return error?<p role="alert">연화당 기록의 계정을 확인하지 못했어요. <button onClick={()=>setAttempt(n=>n+1)}>다시 확인하기</button></p>:<LoadingArt text="연화당 기록의 계정을 확인하고 있어요."/>;
  const path=location.pathname;
- return <SpacePlatformContext.Provider value={tools}><Suspense fallback={<p role="status">연화당을 열고 있어요.</p>}>
+ return <SpacePlatformContext.Provider value={tools}><Suspense fallback={<LoadingArt text="연화당을 열고 있어요."/>}>
   {path.includes('/model-review')?<Review/>:path.includes('/story')?<Story/>:<MoonlitEntry/>}
  </Suspense></SpacePlatformContext.Provider>;
 }

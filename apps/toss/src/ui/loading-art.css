@@ -1,0 +1,5 @@
+.toss-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px 20px;text-align:center}
+.toss-loading img{display:block;width:min(200px,52vw);height:auto;aspect-ratio:2/3;border-radius:24px;object-fit:cover;box-shadow:0 12px 32px rgb(48 39 51 / 14%);animation:toss-loading-breathe 2.4s ease-in-out infinite}
+.toss-loading p{margin:0;color:var(--moon-muted,#675961);font-size:15px;line-height:1.5;word-break:keep-all}
+@keyframes toss-loading-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.toss-loading img{animation:none}}

@@ -11,6 +11,7 @@ import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
 import {Button} from './Button';
 import TodayPersonal from './TodayPersonal';
+import LoadingArt from './ui/LoadingArt';
 
 const cards=TAROT_CARDS.filter(card=>card.arcana==='major').map((card,id)=>{
   const image=yeongnyangiCardArt(card.code,'ko').src;
@@ -30,7 +31,7 @@ function SignedInTarot(){
     return ()=>{live=false;};
   },[retry]);
   if(failed)return <p role="alert">계정을 확인하지 못했어요. <Button onClick={()=>{setFailed(false);setRetry(value=>value+1);}}>다시 확인하기</Button></p>;
-  return owner?<DailyTarot key={owner} cards={cards} tossOwner={owner}/>:<p role="status">오늘의 카드를 열고 있어요.</p>;
+  return owner?<DailyTarot key={owner} cards={cards} tossOwner={owner}/>:<LoadingArt text="오늘의 카드를 열고 있어요."/>;
 }
 
 export default function TodayPublic({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){

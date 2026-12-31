@@ -6,6 +6,7 @@ import TarotResultActions from './TarotResultActions';
 import {shareTarotResultSummary} from './media';
 import '../service/core-tarot.css';
 import 'virtual:sun-tarot.css';
+import LoadingArt from './ui/LoadingArt';
 
 function listenBack(callback:()=>void) {
   const handle=(event:Event)=>{if(!event.defaultPrevented){event.preventDefault();callback();}};
@@ -49,6 +50,6 @@ const OneCard=lazy(async()=>{
 export default function CoreTarot({id,onBack}:{id:string;onBack:()=>void}){
   const [notice,setNotice]=useState('');
   const share=async(title:string,text:string)=>{try{await shareTarotResultSummary(title,text);setNotice('공유 화면을 닫았어요.');}catch{setNotice('이 리딩의 공유는 토스 공개 출시 후 이용할 수 있어요.');}};
-  return <Suspense fallback={<p role="status">카드를 준비하고 있어요.</p>}>{id==='tarot-healing'?<div className="sun-toss-reading"><LazyMotion features={domAnimation}><Healing onExit={onBack} onShare={share} listenBack={listenBack}/></LazyMotion></div>:id==='tarot-self-esteem'?<SelfEsteem onBack={onBack} onShare={share}/>:<OneCard onBack={onBack}/>}
+  return <Suspense fallback={<LoadingArt text="카드를 준비하고 있어요."/>}>{id==='tarot-healing'?<div className="sun-toss-reading"><LazyMotion features={domAnimation}><Healing onExit={onBack} onShare={share} listenBack={listenBack}/></LazyMotion></div>:id==='tarot-self-esteem'?<SelfEsteem onBack={onBack} onShare={share}/>:<OneCard onBack={onBack}/>}
     {notice&&<p role="status">{notice}</p>}</Suspense>;
 }

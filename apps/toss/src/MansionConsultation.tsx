@@ -9,6 +9,7 @@ import {PersonFields,birth,emptyPerson,type Person} from './MansionBirth';
 import {api,nativeSaleProducts,paymentRequiresReview,type NativeSaleProduct} from './platform';
 import {Button} from './Button';
 import TossSessionScope from './TossSessionScope';
+import LoadingArt from './ui/LoadingArt';
 
 const feature='nakshatra-ai-consultation';
 type Draft={person:Person;question:string;requestId:string};
@@ -68,7 +69,7 @@ function Intake({owner}:{owner:string}){
     <MansionProfile disabled={busy} onSelect={person=>save({...draft,person,requestId:''})}/>
     <PersonFields title="나의 출생 정보" disabled={busy} value={draft.person} onChange={person=>save({...draft,person,requestId:''})}/>
     <label>상담에서 묻고 싶은 질문 (선택)<textarea rows={4} maxLength={1200} value={draft.question} disabled={busy} onChange={e=>save({...draft,question:e.target.value,requestId:''})}/></label>
-    {!orderId&&(catalog==='loading'?<p role="status">토스 상품을 확인하고 있어요.</p>:catalog==='error'?<Button type="button" onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:!sale?<p>토스 상품 등록을 기다리고 있어요.</p>:<p>토스 단건 결제 · {sale.displayAmount}</p>)}
+    {!orderId&&(catalog==='loading'?<LoadingArt text="토스 상품을 확인하고 있어요."/>:catalog==='error'?<Button type="button" onClick={()=>setRefresh(n=>n+1)}>상품 다시 확인하기</Button>:!sale?<p>토스 상품 등록을 기다리고 있어요.</p>:<p>토스 단건 결제 · {sale.displayAmount}</p>)}
     {(orderId||sale)&&<Button type="submit" disabled={busy||(!orderId&&paymentRequiresReview())}>{orderId?'결제한 상담 이어가기':'두 별 통합 상담 시작하기'}</Button>}
     {error&&<p role="alert">{error}</p>}</form>;
 }
@@ -76,7 +77,7 @@ function Account(){
   const id=new URLSearchParams(location.search).get('resultId');
   const [owner,setOwner]=useState(''),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
   useEffect(()=>{let live=true;setError(false);api<{user:{id:string}}>('/canonical/auth/me').then(r=>{if(!r.user?.id)throw Error();if(live)setOwner(r.user.id);}).catch(()=>{if(live)setError(true);});return()=>{live=false;};},[attempt]);
-  return owner?<>{id?<Delivery id={id}/>:<Intake owner={owner}/>}<a href="/library">꿀꿀운세 구매 기록</a></>:error?<Button onClick={()=>setAttempt(n=>n+1)}>계정 다시 확인하기</Button>:<p role="status">계정을 확인하고 있어요.</p>;
+  return owner?<>{id?<Delivery id={id}/>:<Intake owner={owner}/>}<a href="/library">꿀꿀운세 구매 기록</a></>:error?<Button onClick={()=>setAttempt(n=>n+1)}>계정 다시 확인하기</Button>:<LoadingArt text="계정을 확인하고 있어요."/>;
 }
 export default function MansionConsultation({loggedIn,onLogin}:{loggedIn:boolean;onLogin:()=>void}){
   return <section><h1>나크샤트라 개인 심화 상담</h1>{loggedIn?<TossSessionScope><Account/></TossSessionScope>:<Button onClick={onLogin}>토스 로그인하고 상담 입력하기</Button>}</section>;

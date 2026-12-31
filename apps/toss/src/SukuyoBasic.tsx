@@ -4,6 +4,7 @@ import {Button} from './Button';
 import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
 import SukuyoYearly from './SukuyoYearly';
+import LoadingArt from './ui/LoadingArt';
 
 type TextCard={label:string;value:string;note:string};
 type Relation={label:string;han:string;essence:string;light:string;shadow:string;guide:string};
@@ -61,7 +62,7 @@ function SukuyoBasicContent({loggedIn,onLogin,onError,request=api,renderAtlas}:P
  return <section><h1>달이 머문 자리, 나의 숙요점</h1><p>태어난 날의 숙이 비추는 기질과 관계의 리듬을 살펴봐요. 본명숙은 음력 생일로 정하며, 예전에 본 숙과 다를 수 있어요.</p>
   <p className="muted">기본 풀이는 로그인 없이 볼 수 있어요. 현재 결과는 보관함에 저장되지 않으며 화면을 나가면 사라져요.</p>
   <form className="form" onSubmit={submit}><BirthFields showGender={false} title="본명숙을 살펴볼 출생정보" value={birth} onChange={value=>{epoch.current++;setBirth(value);setResult(null);setIssue('');}} disabled={busy}/><Button type="submit" display="block" loading={busy}>{issue?'다시 계산하기':'본명숙 살펴보기'}</Button></form>
-  {busy&&<p role="status">태어난 날의 숙을 읽고 있어요.</p>}{issue&&<p role="alert">{issue}</p>}{result&&<SukuyoBasicResult result={result} onOpenAtlas={renderAtlas?()=>setAtlas(null):undefined}/>}
+  {busy&&<LoadingArt text="태어난 날의 숙을 읽고 있어요."/>}{issue&&<p role="alert">{issue}</p>}{result&&<SukuyoBasicResult result={result} onOpenAtlas={renderAtlas?()=>setAtlas(null):undefined}/>}
   {loggedIn?<SukuyoYearly request={request} onError={onError}/>:<section><h2>올해의 숙요 흐름</h2><p>저장한 내 프로필로 연간 흐름을 살펴봐요.</p><Button variant="weak" display="block" onClick={onLogin}>토스 로그인하고 연간 흐름 보기</Button></section>}
  </section>;
 }

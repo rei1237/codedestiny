@@ -3,6 +3,7 @@ import {readDailyOracle} from '../../../lib/fortune/olympus-daily.mjs';
 import {Button} from './Button';
 
 import TossSessionScope from './TossSessionScope';
+import LoadingArt from './ui/LoadingArt';
 const OlympusProfile=lazy(()=>import('./OlympusProfile'));
 export default function OlympusDaily({profile,loggedIn,openProfile,closeProfile}:{profile:boolean;loggedIn:boolean;openProfile:()=>void;closeProfile:()=>void}){
   const [birthDate,setBirthDate]=useState('');
@@ -15,7 +16,7 @@ export default function OlympusDaily({profile,loggedIn,openProfile,closeProfile}
     return ()=>window.removeEventListener('code-destiny:toss-back',back);
   },[result]);
 
-  if(profile)return loggedIn?<TossSessionScope><Suspense fallback={<p role="status">신탁을 열고 있어요.</p>}><OlympusProfile onBack={closeProfile}/></Suspense></TossSessionScope>:<Button onClick={openProfile}>토스 로그인하고 내 신탁 보기</Button>;
+  if(profile)return loggedIn?<TossSessionScope><Suspense fallback={<LoadingArt text="신탁을 열고 있어요."/>}><OlympusProfile onBack={closeProfile}/></Suspense></TossSessionScope>:<Button onClick={openProfile}>토스 로그인하고 내 신탁 보기</Button>;
   if(!result)return <section>
     <h1>올림푸스 오늘의 신탁</h1>
     <p>생년월일을 입력하면 별자리의 수호신이 오늘의 지령을 전해요.</p>

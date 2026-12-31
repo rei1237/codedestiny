@@ -5,6 +5,7 @@ import {INTENTS,readRoyalTea,certificateStyles} from 'virtual:toss-royal-tea';
 import {api} from './platform';
 import TossSessionScope from './TossSessionScope';
 import {Button} from './Button';
+import LoadingArt from './ui/LoadingArt';
 
 function guestKey(){
   try{
@@ -51,6 +52,6 @@ function AccountTea({loggedIn}:{loggedIn:boolean}){
     return ()=>{live=false;};
   },[loggedIn,retry]);
   if(error)return <p role="alert">계정을 확인하지 못했어요. <Button onClick={()=>setRetry(n=>n+1)}>다시 확인하기</Button></p>;
-  return owner?<TeaRoom key={owner} drinker={owner}/>:<p role="status">찻잔을 준비하고 있어요.</p>;
+  return owner?<TeaRoom key={owner} drinker={owner}/>:<LoadingArt text="찻잔을 준비하고 있어요."/>;
 }
 export default function RoyalTea({loggedIn}:{loggedIn:boolean}){return <TossSessionScope><AccountTea key={String(loggedIn)} loggedIn={loggedIn}/></TossSessionScope>;}

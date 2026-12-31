@@ -13,6 +13,7 @@ import TossSessionScope from './TossSessionScope';
 
 import {loadTravelHistory,saveTravelHistory,type TravelHistory} from './travel-history';
 import {fullGameShelf} from '../canonical/mini-games.mjs';
+import LoadingArt from './ui/LoadingArt';
 const IslandReading=lazy(()=>import('./IslandReading'));
 const SecretHouseReading=lazy(()=>import('./SecretHouseReading'));
 type SectionKey=keyof typeof TOSS_PUBLIC_SECTIONS;
@@ -135,8 +136,8 @@ function Reading({kind,onLogin}:{kind:'saju'|'ziwei';onLogin:()=>void}){
     }catch{if(epoch.current===id)setError('풀이를 불러오지 못했어요. 입력과 연결 상태를 확인한 뒤 다시 시도해 주세요.');}
     finally{if(epoch.current===id)setBusy(false);}
   }
-  if(island)return <Suspense fallback={<p>섬을 열고 있어요.</p>}><IslandReading onBack={()=>setIsland(false)}/></Suspense>;
-  if(house)return <Suspense fallback={<p>합숙소를 열고 있어요.</p>}><SecretHouseReading onBack={()=>setHouse(false)}/></Suspense>;
+  if(island)return <Suspense fallback={<LoadingArt text="섬을 열고 있어요."/>}><IslandReading onBack={()=>setIsland(false)}/></Suspense>;
+  if(house)return <Suspense fallback={<LoadingArt text="합숙소를 열고 있어요."/>}><SecretHouseReading onBack={()=>setHouse(false)}/></Suspense>;
   if(result)return <section><h1 tabIndex={-1} ref={title}>{TOSS_PUBLIC_SECTIONS[result.input.featureKey]}</h1>
     {birth.unknown&&<p>출생 시각을 몰라 정오를 기준으로 계산했어요.</p>}
     {result.input.featureKey==='saju_natal_reading'&&<NatalPillars chart={readChart(birth)} unknown={birth.unknown}/>}

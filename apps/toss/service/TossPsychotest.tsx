@@ -8,6 +8,7 @@ import {tossPsychotestMeta} from '../../../src/features/psychotest/toss-psychote
 import TestPlayer from '../../../src/features/psychotest/TestPlayer';
 import '../../../src/features/psychotest/psychotest.css';
 import './toss-psychotest.css';
+import LoadingArt from '../src/ui/LoadingArt';
 
 function route(){const found=location.pathname.match(/^\/psychotest(?:\/([^/]+))?\/?$/);return found?(found[1]||''):null;}
 let psychotestCopyPending=false;
@@ -27,4 +28,4 @@ function Psychotest(){
  {id?<TestPlayer key={id} testId={id} onBack={toCatalog} toss={{savedResult:saved[id],onComplete:result=>setSaved(previous=>({...previous,[id]:result})),onPhase:stablePhase,onCopy:copy,requestCopyPermission}}/>:<div className="psy-gallery"><section className="psy-hero"><div><h1>나는 어떤<br/><em>장면</em>을 닮았을까.</h1><p>마음이 가는 테스트를 골라, 가볍게 시작해 보세요.</p><span className="psy-free">{ALL_TESTS.length}가지 심리테스트 · 모두 무료</span></div></section><p>결과는 이 화면을 닫으면 저장되지 않아요.</p><div className="psy-filter" role="group" aria-label="테스트 주제">{CATEGORIES.map(item=><button key={item} aria-pressed={category===item} onClick={()=>setCategory(item)}>{item}</button>)}</div><p role="status">{tests.length}개</p><div className="psy-grid">{tests.map(item=><a key={item.id} className="psy-test" href={'/psychotest/'+encodeURIComponent(item.id)+'/'} onClick={event=>{event.preventDefault();move(item.id);}}><TestArtwork id={item.id}/><div className="psy-test-copy"><p>{item.categories.join(' · ')}<span>{item.time}</span></p><h2>{item.name}</h2><p className="psy-description">{item.desc}</p><span className="psy-card-action">테스트 만나보기</span>{saved[item.id]&&<span>이전 결과 있음</span>}</div></a>)}</div><PsychotestGuide onSelect={move}/></div>}
  </main>;
 }
-export default function TossPsychotestGate(){const auth=useAuthStore();const account=String(auth.user?.id||auth.user?.userId||auth.user?._id||auth.user?.uid||'');if(auth.isAuthenticated&&!account)return <p role="status">계정을 확인하고 있어요.</p>;return <Psychotest key={auth.isAuthenticated?'user:'+account:'guest'}/>;}
+export default function TossPsychotestGate(){const auth=useAuthStore();const account=String(auth.user?.id||auth.user?.userId||auth.user?._id||auth.user?.uid||'');if(auth.isAuthenticated&&!account)return <LoadingArt text="계정을 확인하고 있어요."/>;return <Psychotest key={auth.isAuthenticated?'user:'+account:'guest'}/>;}

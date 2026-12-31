@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
 import {api,onSessionInvalidated} from '../src/platform';
 import './toss-sukuyo-recovery.css';
+import LoadingArt from '../src/ui/LoadingArt';
 
 type Person={name:string;birthDate:string;birthTime:string;calendarType:string;gender:string;isLeapMonth:boolean;timezone:string;timezoneOffset:string|number|null;latitude:number|null;longitude:number|null};
 type Draft={id:string;input:{consultationType:'personal'|'compatibility';personA:Person;personB:Person|null;question:string;topic:string;relationshipType:string};createdAt:string};
@@ -67,7 +68,7 @@ export default function TossSukuyoRecovery({orderId,owner,renderInput}:{orderId:
  useEffect(()=>{const back=(event:Event)=>{if(event.defaultPrevented)return;if(busyRef.current){event.preventDefault();return;}if(inputMode){event.preventDefault();setInputMode(false);void load();}};window.addEventListener('code-destiny:toss-back',back);return()=>window.removeEventListener('code-destiny:toss-back',back);},[inputMode,load]);
  if(inputMode&&loaded&&rowsOwner===owner&&renderInput)return <>{renderInput(attachNew)}</>;
  return <section className="toss-sukuyo-recovery"><div className="toss-sukuyo-recovery__content"><h1>결제한 숙요 상담 확인</h1><p>다시 결제하지 말고, 이 주문에 연결할 이전 입력을 선택해 주세요.</p>
-  {busy&&<p role="status">주문과 저장된 입력을 확인하고 있어요.</p>}
+  {busy&&<LoadingArt text="주문과 저장된 입력을 확인하고 있어요."/>}
   {error&&<div role="alert"><p>{error}</p><button type="button" disabled={busy} onClick={()=>void load()}>다시 확인하기</button></div>}
   {!busy&&loaded&&rowsOwner===owner&&rows.length===0&&<p>{renderInput?'저장된 이전 입력이 없어요. 새 입력을 작성해 이 주문에 연결할 수 있어요.':'연결할 저장 입력을 찾지 못했어요. 기록 보관함이나 고객지원에서 주문을 확인해 주세요.'}</p>}
   {!busy&&rowsOwner===owner&&rows.length>0&&<ul>{rows.map(row=><li key={row.id}><p>{row.input.personA.name||'나'} · {personDetails(row.input.personA)}</p>{row.input.personB&&<p>{row.input.personB.name||'상대'} · {personDetails(row.input.personB)}</p>}<p>{row.input.relationshipType} · {row.input.topic}</p><p>{row.input.question}</p><p>{new Date(row.createdAt).toLocaleString('ko-KR')}</p><button type="button" disabled={busy} onClick={()=>void attach(row.id)}>이 입력으로 상담 이어가기</button></li>)}</ul>}

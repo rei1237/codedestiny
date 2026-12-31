@@ -15,6 +15,7 @@ import {TextArea} from '@toss/tds-mobile';
 import {Button} from './Button';
 import {TOSS_TAROT_LIBRARY_FLOWS} from '../../../lib/tarot/toss-library-flows.mjs';
 import {TAROT_CARDS} from '../../../lib/tarot/tarot-cards.mjs';
+import LoadingArt from './ui/LoadingArt';
 const CoreTarot=lazy(()=>import('./CoreTarot'));
 import {api,getTossSessionRevision,onTossSessionRevisionChanged,purchaseTarotLibrary,paymentRequiresReview,tarotLibraryProducts,type TarotLibraryProduct} from './platform';
 import TarotResultActions from './TarotResultActions';
@@ -157,13 +158,13 @@ export default function TarotLibrary({products,loggedIn,onLogin,onError,onBack,o
   useEffect(()=>{const back=(event:Event)=>{if(event.defaultPrevented)return;if(buyingRef.current){event.preventDefault();return;}const state=backState.current;if(state.result||state.retryOrderId||state.restoring)return;if(state.paidReady){event.preventDefault();setPaidReady(false);return;}if(state.drawStarted){event.preventDefault();setDrawStarted(false);return;}if(state.flow&&!state.recoveredOrderId){event.preventDefault();state.reset();}};window.addEventListener('code-destiny:toss-back',back);return()=>window.removeEventListener('code-destiny:toss-back',back);},[]);
   const sessionLost=previousLogin.current&&!loggedIn;
   useEffect(()=>{if(previousLogin.current&&!loggedIn){const cleanupFailed=clearReading();setVisibleProducts([]);setPaymentBlocked(cleanupFailed||paymentRequiresReview());}previousLogin.current=loggedIn;},[loggedIn]);
-  if(previousLogin.current&&acceptedRevision!==sessionRevision)return <section className="tarot-library"><p role="status">계정 상태를 다시 확인하고 있어요.</p></section>;
+  if(previousLogin.current&&acceptedRevision!==sessionRevision)return <section className="tarot-library"><LoadingArt text="계정 상태를 다시 확인하고 있어요."/></section>;
   if(sessionLost)return <section className="tarot-library"><p role="status">로그인 상태가 종료되어 이전 결과를 닫고 있어요.</p></section>;
-  if(restoring)return <section className="tarot-library"><p role="status">저장된 타로 리딩을 다시 열고 있어요.</p></section>;
+  if(restoring)return <section className="tarot-library"><LoadingArt text="저장된 타로 리딩을 다시 열고 있어요."/></section>;
   if(result)return <Result result={result} onRestart={reset}/>;
   if(retryOrderId)return <section className="tarot-library"><h1>{flow?.name||'타로 리딩'}</h1><p className="notice" role="status">{canResume?'구매한 리딩을 이어서 만들 수 있어요. 추가 결제는 필요하지 않아요.':'저장된 결과와 진행 상태를 다시 확인해 주세요. 결제 내역과 접근 권한을 확인해 주세요.'}</p><Button display="block" loading={buying} disabled={buying} onClick={()=>void resumeReading(retryOrderId,canResume?{}:undefined)}>{canResume?'추가 결제 없이 이어서 생성':'진행 상태 확인하기'}</Button><Button variant="weak" display="block" disabled={buying} onClick={reset}>리딩 목록</Button></section>;
-  if(flow?.access==='free-local'&&!recoveredOrderId)return <Suspense fallback={<p role="status">카드를 준비하고 있어요.</p>}><CoreTarot id={flow.id} onBack={reset}/></Suspense>;
-  if(flowId==='lenormand')return <Suspense fallback={<p role="status">카드를 준비하고 있어요.</p>}><Lenormand onBack={reset}/></Suspense>;
+  if(flow?.access==='free-local'&&!recoveredOrderId)return <Suspense fallback={<LoadingArt text="카드를 준비하고 있어요."/>}><CoreTarot id={flow.id} onBack={reset}/></Suspense>;
+  if(flowId==='lenormand')return <Suspense fallback={<LoadingArt text="카드를 준비하고 있어요."/>}><Lenormand onBack={reset}/></Suspense>;
   if(!flow)return <section className="tarot-library"><TarotCover/><h1>카드에 담긴, 나의 이야기</h1><p className="intro">마음에 걸리는 질문을 고르고, 카드가 비추는 흐름과 현실적인 다음 행동을 살펴보세요.</p><div className="tarot-library-list">
     {flows.map(item=><button className="tarot-library-item" key={item.id} onClick={()=>{setShuffledDeck(shuffleTarotDeck(deck));setFlowId(item.id);setQuestion('');setDrawStarted(false);setPicks([]);setPaidReady(false);}}><img className="tarot-list-art" src={`/assets/${item.id}-320.webp`} alt="" width={88} height={72} loading="lazy" decoding="async"/><span><strong>{item.name}</strong><small>{item.resultKind==='oracle'?'1~14':item.cardCount}장 펼침 · {isFree(item)?'바로 펼치는 리딩':'단건 리딩'}</small></span><span aria-hidden>›</span></button>)}
     <button className="tarot-library-item" onClick={()=>setFlowId('lenormand')}><img className="tarot-list-art" src="/assets/tarot-prompt-maker-320.webp" alt="" width={88} height={72}/><span><strong>레노먼드 6장 흐름</strong><small>36장의 상징 · 무료 프롬프트</small></span><span aria-hidden>›</span></button>
