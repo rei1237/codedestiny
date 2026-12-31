@@ -16,7 +16,7 @@ const screen = read('app/consultations/[slug]/_concept/ConceptProductScreen.tsx'
 const result = read('app/consultations/[slug]/_concept/ConceptResultView.tsx');
 const count = (text, needle) => text.split(needle).length - 1;
 
-const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui'];
+const LIVE = ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'success-path', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui'];
 
 test('production build: only the approved products get a catalog item and a static path, none a sitemap path', () => {
   const items = conceptCatalogItems(false);
@@ -57,7 +57,7 @@ test('all locale files cover the complete feng shui reading and illustration des
 
 test('staging build: every product opens at the server price and stays out of the sitemap', () => {
   const items = conceptCatalogItems(true);
-  assert.deepEqual(items.map((item) => item.id), ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
+  assert.deepEqual(items.map((item) => item.id), ['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'success-path', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
   for (const item of items) assert.equal(item.price, FEATURE_KEY_PRICE_TABLE[item.legacy.productId].amountKRW);
   assert.equal(items[0].legacy.productId, 'concept-nine-charm');
   assert.equal(items[0].price, FEATURE_KEY_PRICE_TABLE['concept-nine-charm'].amountKRW);
@@ -114,7 +114,7 @@ test('feng shui has a four-panel story and one illustration per paid chapter', (
 });
 
 test('question art exists for every offered size and never repeats the alt text source', () => {
-  for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui']) {
+  for (const id of ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'success-path', 'crush-reading', 'slump-reading', 'noble-and-foe', 'feng-shui']) {
     for (const art of [questionPoster(id), questionThumb(id)]) {
       for (const entry of [...art.avif.split(', '), ...art.webp.split(', ')]) assert.ok(existsSync(new URL(`../../public${entry.split(/[ ?]/)[0]}`, import.meta.url)), entry);
     }
@@ -127,7 +127,7 @@ test('question art exists for every offered size and never repeats the alt text 
   assert.doesNotMatch(questionPoster('slump-reading').src, /\?/);
   // 두 얼굴이 떨어진 그림만 16:9 카드에서 가로 그림을 쓴다.
   assert.match(cardArtUrl('noble-and-foe', 360), /noble-and-foe-wide-360\.webp/);
-  assert.match(cardArtUrl('saju-tier', 360), /saju-tier-360\.webp/);
+  assert.match(cardArtUrl('success-path', 360), /success-path-360\.webp/);
 });
 
 test('delivery promise and founder line stay word for word with their source', () => {

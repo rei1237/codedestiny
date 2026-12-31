@@ -82,7 +82,7 @@ certificate_id = "54538b62-1dfb-4189-a7af-9b1356c536bb"
 
 [vars]
 # 신규 판매는 승인된 상품 키만 쉼표로 적는다. "true"는 미승인 상품까지 모두 여니 쓰지 않는다. "0"으로 중지해도 결제한 상담의 복구와 재열람은 유지된다.
-CONCEPT_CONSULT_V1 = "concept-feng-shui,concept-money-bowl,concept-nine-charm,concept-reunion-reading,concept-marriage-secret,concept-saju-tier,concept-crush-reading,concept-slump-reading,concept-noble-and-foe"
+CONCEPT_CONSULT_V1 = "concept-feng-shui,concept-money-bowl,concept-nine-charm,concept-reunion-reading,concept-marriage-secret,concept-success-path,concept-crush-reading,concept-slump-reading,concept-noble-and-foe"
 # Approved Toss service activation; new sales remain closed in lib/toss-release.mjs.
 TOSS_RELEASE_READY = "true"
 NODE_ENV = "production"

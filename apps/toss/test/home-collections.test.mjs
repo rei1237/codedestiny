@@ -28,7 +28,7 @@ test('each of the eight worries offers at least three services this app has, wit
 });
 test('web-only question consultations never enter the mini-app directory',()=>{
  const reachable=[...searchDirectory(''),...worries.flatMap(worry=>worry.entries),...suggestions].map(directoryDestination).join('\n');
- for(const id of ['concept','fortune-chat','money-bowl','nine-charm','marriage-secret','reunion-reading','feng-shui','saju-tier','crush-reading','slump-reading','noble-and-foe','egypt-oracle'])assert.ok(!reachable.includes(id),id);
+ for(const id of ['concept','fortune-chat','money-bowl','nine-charm','marriage-secret','reunion-reading','feng-shui','success-path','saju-tier','crush-reading','slump-reading','noble-and-foe','egypt-oracle'])assert.ok(!reachable.includes(id),id);
 });
 test('everyday words find services by meaning and an unknown word finds none',()=>{
  for(const [word,title] of [['남친','연애 비책'],['퇴사','타로 리딩 · 이직 운명의 카드'],['이직','타로 리딩 · 이직 운명의 카드'],['이사','나크샤트라 택일'],['태몽','드림 타로'],['로또','퀀텀 로또 리포트'],['재회','타로 리딩 · 재회운 등대 타로']])assert.ok(searchDirectory(word).map(serviceName).includes(title),word);

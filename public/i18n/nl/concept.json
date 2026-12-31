@@ -497,42 +497,42 @@
       "goldenMap": "Map of your golden years"
     },
     "sajuTier": {
-      "name": "Saju Tier Reading",
-      "question": "How far can my birth chart take me?",
-      "lead": "I'll give you a straight answer in five steps, from SS to C. A tier is not your rank as a person; it is how well your chart's strength gathers. I'll show what lifts it, what drags it down, and when it rises.",
-      "diff": "The Life Skill Tree shows your abilities like a game character. This reading talks you through why you are at your tier and when it rises, over five chapters.",
+      "name": "What Will Make Me Succeed? (earlier reading)",
+      "question": "Where does the strength in my chart gather?",
+      "lead": "You can reopen the reading you already have. New readings continue in “What Will Make Me Succeed?”.",
+      "diff": "The new reading adds fitting work and Zi Wei insights in six chapters.",
       "relatedTitle": "Map of your golden years",
       "relatedLine": "If you want to see your brightest years across your whole life",
       "loading": "Neo is writing your five chapters",
-      "share": "My birth chart is tier {main}, and my weapon is “{sub}”.",
-      "shareSolo": "My birth chart is tier {main}.",
+      "share": "The strongest power in my chart: “{main}”.",
+      "shareSolo": "The strongest power in my chart: “{main}”.",
       "c1": {
-        "title": "My tier and why it came out that way"
+        "title": "The strength in my chart and why"
       },
       "c2": {
-        "title": "The weapon that lifts my tier"
+        "title": "The strength that lifts me"
       },
       "c3": {
-        "title": "The habit that drags my tier down"
+        "title": "The habit that drains my strength"
       },
       "c4": {
-        "title": "The years my tier rises"
+        "title": "The years my strength rises"
       },
       "c5": {
         "title": "Three things to do starting today"
       },
       "seo": {
-        "title": "Saju Tier Reading — how far can your birth chart take you",
-        "description": "A five-chapter reading that places your birth chart on one of five tiers, then explains why, which strength lifts it, which habit drags it down, and which years it rises."
+        "title": "What Will Make Me Succeed? — reopen an earlier reading",
+        "description": "Reopen the birth chart reading you already have."
       },
       "fit1": "You want a straight answer about how strong your chart is",
       "fit2": "You have strengths but are not sure where to spend them",
       "fit3": "You want to know which years your momentum picks up",
       "sample": {
-        "title": "My tier and why it came out that way",
-        "body": "Your chart is tier SS. Its strength gathers in one direction, so the more you grow what you already do, the bigger it gets.\n\nAll five elements (wood, fire, earth, metal, water) are present, and Xu, the sign of your birth year, joins hands with Mao, the sign of your birth month. What cost you points is a lean to one side: plenty of energy going out, little coming in to support you. So before you take on more, choose one person you can lean on."
+        "title": "The strength in my chart and why",
+        "body": "You move closer to success when you turn ideas into something people can see. A day spent showing a rough draft helps you more than a day spent polishing alone.\n\nThe main reason is that the Output stars, the power of making things, are the most common in your birth chart. Your Career Palace holds Tan Lang, a star that draws people in, and it points the same way. So this week, show one person what you have been making."
       },
-      "posterAlt": "A woman holding a glowing card in surprise before a staircase of constellations"
+      "posterAlt": "Neo reaching for the brightest of five skills, a brush, on a glowing tree"
     },
     "crushReading": {
       "name": "Crush Reading",
@@ -665,6 +665,47 @@
         "body": "The person who helps you is “the one who tells you first.” They share what they know before you ask, and they wait while you find your feet.\n\nYour day stem (the character of the day you were born, your core self) is Geng metal, solid iron. What strengthens this metal is the Resource energy, the energy of teaching and care, and your chart holds two of them. The Heavenly Noble, the character that stands for a helper, sits in the hour you were born, so you are more likely to meet them where something new begins than in a familiar circle. Next year (Ding-Wei) that character comes around again. This week, pick one thing you have wanted to learn and send a short question to someone who has already done it."
       },
       "posterAlt": "A man reaching out his hand to a woman on riverside steps at sunset"
+    },
+    "successPath": {
+      "name": "What Will Make Me Succeed?",
+      "question": "What am I good at, and which years bring results?",
+      "lead": "I use your birth chart and Zi Wei chart to name one clear path that brings you closer to success. You will see the skills you already have, the ones still locked, the work that fits, the places to avoid, and the years that bring results.",
+      "diff": "Life Skill Tree shows your abilities like a game character. This reading explains in six chapters what work to use them for and when results come.",
+      "relatedTitle": "Map of your golden years",
+      "relatedLine": "If you want to see your brightest years across your whole life",
+      "loading": "Neo is writing your six chapters",
+      "share": "My path to success: “{main}”. My strength: “{sub}”.",
+      "shareSolo": "My path to success: “{main}”.",
+      "c1": {
+        "title": "What will make me succeed"
+      },
+      "c2": {
+        "title": "Skills already on, skills still locked"
+      },
+      "c3": {
+        "title": "Three kinds of work that fit, two places that do not"
+      },
+      "c4": {
+        "title": "The habit that slows my success"
+      },
+      "c5": {
+        "title": "The years that bring results"
+      },
+      "c6": {
+        "title": "Three things to do starting today"
+      },
+      "seo": {
+        "title": "What Will Make Me Succeed? — My Path in Saju and Zi Wei",
+        "description": "Neo reads your birth chart and Zi Wei chart in six chapters: your strengths, the work that fits, the skills to unlock, the habit that slows you down, and the years that bring results."
+      },
+      "fit1": "You work hard but are not sure this is the right path",
+      "fit2": "You have a talent but cannot see what work to turn it into",
+      "fit3": "You want to know by year when to push",
+      "sample": {
+        "title": "What will make me succeed",
+        "body": "You move closer to success when you turn ideas into something people can see. A day spent showing a rough draft helps you more than a day spent polishing alone.\n\nThe main reason is that the Output stars, the power of making things, are the most common in your birth chart. Your Career Palace holds Tan Lang, a star that draws people in, and it points the same way. So this week, show one person what you have been making."
+      },
+      "posterAlt": "Neo reaching for the brightest of five skills, a brush, on a glowing tree"
     }
   }
 }

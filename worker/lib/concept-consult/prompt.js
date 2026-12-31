@@ -120,7 +120,7 @@ const ROW_NAMES = Object.freeze({
   bowlType: "돈그릇 유형", wealthWindows: "돈이 들어오기 좋은 해", wealthCautionYears: "돈을 조심할 해",
   charmTail: "꼬리 유형", spouseType: "배우자 유형", marriageWindows: "결혼하기 좋은 해", marriageCautionYears: "결혼을 조심할 해",
   reunionVerdict: "재회 판독", crushStage: "썸 판정", slumpVerdict: "권태기 판정", contactWindows: "먼저 움직이기 좋은 달",
-  sajuTier: "사주 티어", tierWindows: "티어가 오르는 해", nobleType: "귀인 유형", nobleWindows: "귀인을 만나기 좋은 해",
+  sajuTier: "타고난 힘의 짜임", tierWindows: "힘이 오르는 해", successPath: "성공으로 가는 길", successWindows: "성과가 나는 해", nobleType: "귀인 유형", nobleWindows: "귀인을 만나기 좋은 해",
   verdict: "카드 판정", luckFlow: "지금 운의 흐름",
 });
 
@@ -207,7 +207,8 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
   void budget;
   const bundle = conceptChapterEvidence(evidence, chapter);
   const home = product?.id === "feng-shui";
-  const withoutTime = home && bundle.unknown.includes("birthTime");
+  // 시각을 몰라도 여는 상품(풍수·성공의 길)은 그때 쓰는 장 목적을 따로 갖는다.
+  const withoutTime = (home || product?.optionalBirthTime) && bundle.unknown.includes("birthTime");
   if (home) bundle.facts = bundle.facts.map((row) => homePromptFact(row, chapter.promptFields?.[row.id]));
   return [
     "[이번 장]",

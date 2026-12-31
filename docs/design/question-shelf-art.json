@@ -165,19 +165,22 @@
       "objectPosition": "50% 50%"
     },
     {
-      "id": "saju-tier",
-      "source": "내사주티어.png",
+      "id": "success-path",
+      "source": "success-path.png",
+      "origin": "2027-01-01 네오 공식 그림을 참조해 새로 그린 ImageGen 세로판. 원본은 D:/Development/codedestiny-review/success-path-2027-01-01/ 에 둔다. 빌드할 때 --src 로 이 폴더를 준다.",
+      "wideSource": "D:/Development/codedestiny-review/success-path-2027-01-01/success-path-wide.png",
+      "wideOrigin": "같은 장면의 ImageGen 가로판(2027-01-01).",
       "wideCrop": [
         0,
-        230,
-        1122,
-        978
+        0,
+        1536,
+        1024
       ],
       "sourceSize": [
-        1122,
-        1402
+        1024,
+        1280
       ],
-      "sourceSha256": "9c423d6c381e104ad9c61452cf2f7151e414aacdf6e09b04753193993fb23934",
+      "sourceSha256": "e900916f2ef541fb96e80877a6080ff402253dd94fbbdbfa003a817a415cb724",
       "posterSizes": [
         [
           360,
@@ -192,8 +195,8 @@
           1280
         ]
       ],
-      "alt": "별자리 계단 앞에서 빛나는 카드를 들고 놀라는 여자",
-      "objectPosition": "50% 50%"
+      "alt": "빛나는 나무 앞에서 다섯 능력 가운데 가장 밝은 붓에 손을 뻗는 네오",
+      "objectPosition": "50% 40%"
     },
     {
       "id": "noble-and-foe",

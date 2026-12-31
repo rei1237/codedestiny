@@ -240,7 +240,7 @@ test('연습용 글은 스테이징에서만 받는다', async () => {
 
 test('홀림 사주: 플래그가 켜진 요청만 결제 전 의도 → 결제 확인 → 장별 생성 → 저장까지 간다', async () => {
   products = registered;
-  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
+  expect(products.map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'success-path', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
   const featureKey = 'concept-nine-charm';
   const body = original();
 
@@ -297,7 +297,7 @@ const payloadFor = (product, requestId = 'concept-request-0001') => {
     ...(inputs.includes('cards') ? { cards: EGYPT_POSITIONS.map((position, index) => ({ position: position.id, id: EGYPT_DECK[index].id })) } : {}),
   };
 };
-describe.each(listConceptProducts().map((product) => [product.id, product]))('전달 시나리오: %s', (id, product) => {
+describe.each(listConceptProducts().filter((product) => !product.retired).map((product) => [product.id, product]))('전달 시나리오: %s', (id, product) => {
   const featureKey = conceptFeatureKey(id);
   const chapterIds = product.chapters.map((chapter) => chapter.id);
   const register = (requestId, env = on()) => intents.registerPaidNarrativeIntent(env, { userId: owner, featureKey, body: payloadFor(product, requestId) });
@@ -453,6 +453,27 @@ describe.each(listConceptProducts().map((product) => [product.id, product]))('�
   });
 });
 
+test('판매를 마친 사주 티어는 새로 살 수 없고, 이미 산 결과는 생성 없이 그대로 열린다', async () => {
+  products = registered;
+  const product = registered.find((item) => item.id === 'saju-tier');
+  expect(await intents.registerPaidNarrativeIntent(on(), { userId: owner, featureKey: 'concept-saju-tier', body: payloadFor(product) })).toMatchObject({ status: 400 });
+  expect((await post(payloadFor(product), on(), 'saju-tier')).status).toBe(404);
+  expect((await post({ profile }, on(), 'saju-tier/preview')).status).toBe(404);
+  expect(docs).toHaveLength(0);
+  // 판매하던 때 완성된 기록: 다른 상품으로 만든 완성본의 상품 표시만 바꿔 옛 기록처럼 둔다.
+  const bought = { ...payloadFor(registered[0]) };
+  let response = await post(bought, on(), 'nine-charm');
+  const madeId = docs[0].executionKey;
+  for (let i = 0; i < 40 && response.status === 202; i += 1) response = await post({ resumeResultId: madeId }, on(), 'nine-charm');
+  expect(response.status).toBe(200);
+  Object.assign(docs[0], { featureKey: 'concept-saju-tier' });
+  docs[0].metadata.paidNarrative.product.id = 'saju-tier';
+  const calls = provider.mock.calls.length;
+  const opened = await route(new Request(`https://mock.test/api/concept-consult/saju-tier?resultId=${encodeURIComponent(madeId)}`), on());
+  expect(opened.status).toBe(200);
+  expect(provider.mock.calls).toHaveLength(calls);
+});
+
 test('판매 상태는 로그인·저장 없이 지금 살 수 있는 상품만 알려 준다', async () => {
   products = registered;
   const open = async (value) => {
@@ -462,7 +483,7 @@ test('판매 상태는 로그인·저장 없이 지금 살 수 있는 상품만 
   };
   expect(await open()).toEqual([]);
   expect(await open('false')).toEqual([]);
-  expect(await open('1')).toEqual(registered.map((product) => product.id));
+  expect(await open('1')).toEqual(registered.filter((product) => !product.retired).map((product) => product.id));
   expect(await open('concept-money-bowl, concept-nine-charm')).toEqual(['nine-charm', 'money-bowl']);
   expect(await open('concept-feng-shui')).toEqual(['feng-shui']);
   expect(docs).toHaveLength(0);

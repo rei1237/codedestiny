@@ -41,7 +41,7 @@ test('public detail screens have their own scene, editorial copy and page-local 
   }
 });
 test('newly available readings use the original web questions, first FAQ and input button', () => {
-  for (const id of ['saju-tier','crush-reading','slump-reading','noble-and-foe']) {
+  for (const id of ['success-path','crush-reading','slump-reading','noble-and-foe']) {
     const [namespace, ...values] = conceptPrompts[id];
     const {ui, [namespace]: book} = conceptLocale.concept;
     const expected = [book.question, book.lead, ui.ctaStart, ui.faqNoviceQ, ui.faqNoviceA];

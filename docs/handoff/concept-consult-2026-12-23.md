@@ -1,6 +1,6 @@
 ---
 status: in-progress
-updated: 2026-12-31
+updated: 2027-01-01
 next: 사용자 결정 대기 — 규칙 표 4개 명리 검수, 분량 목표 미달과 재회·결혼 비책 재생성 여부, 스테이징 테스트 결제 완주 확인
 ---
 
@@ -23,7 +23,7 @@ next: 사용자 결정 대기 — 규칙 표 4개 명리 검수, 분량 목표 �
 | 재회 판독 | `reunion-reading` | 9 | 서한비 | 기존 |
 | 결혼 비책 | `marriage-secret` | 12 | 연이 | 기존 |
 | 썸 판독 | `crush-reading` | 7 | 서한비 | `crushStage` — [정의서](../plans/concept-consult/03-products/crush-reading.md) |
-| 사주 티어 | `saju-tier` | 5 | 네오 | `sajuTier` — [정의서](../plans/concept-consult/03-products/saju-tier.md) |
+| 뭘 하면 나는 성공할까? | `success-path` | 6 | 네오 | `successPath`·`successWindows` — [정의서](../plans/concept-consult/03-products/success-path.md). 2027-01-01 에 판매를 마친 사주 티어(`saju-tier`)를 잇는다. 사주 티어는 산 결과만 열린다(`lib/payment/sale-flag.mjs` 의 `RETIRED_SALE_KEYS`) |
 | 귀인과 악연 | `noble-and-foe` | 7 | 윤달 | `nobleType`·`nobleWindows` — [정의서](../plans/concept-consult/03-products/noble-and-foe.md) |
 | 권태기 판독 | `slump-reading` | 9 | 연이 | `slumpVerdict` — [정의서](../plans/concept-consult/03-products/slump-reading.md) |
 
@@ -65,6 +65,7 @@ next: 사용자 결정 대기 — 규칙 표 4개 명리 검수, 분량 목표 �
 | 2026-12-30 | "이미지 했지 않았어? 고칠것들은 모두 진행시켜" | 직전 보고의 화면 결함 5개 수정과 main push. 운영 배포와 신규 4종 실제 생성은 승인 없음 |
 | 2026-12-31 | "검사 통과하면 push하고 운영에도 배포해줘" + "응 CI 통과하면 함께 배포해줘" + "응 그 커밋들까지 포함해서 배포해줘" | 사주 티어 둘러보기 카드 수정의 push 와 운영 배포 1회(그때까지 main 에 오른 다른 세션의 화면·문구·그림 커밋 포함). 같은 커밋을 다른 세션이 먼저 배포해 이 승인은 끝난 것으로 본다 |
 | 2026-12-31 | "신규 4종 한 번씩 생성 후 통과하면 운영에 반영시켜줘" | 신규 4종 실제 생성 각 1회(소진), 글에서 찾은 결함 수정, 통과 시 운영 배포 1회. 재회·결혼 비책 재생성, 실결제, 앱·토스 판매, 검색 색인은 승인 없음 |
+| 2027-01-01 | "내 서비스에 사주 티어같은것은 없어야해 이 서비스는 이미지를 포함해서 다른 기능으로 수정해서 빠르게 운영까지 반영해주도록해줘 … 뭘하면 나는 성공할까? 이걸 사주와 자미두수를 통해서" | 사주 티어 판매 종료와 `success-path` 교체, main push, 운영 배포 1회. 이미 산 사주 티어 결과는 그대로 열린다. 실제 생성은 승인 없음 |
 
 ## 작업 규칙과 함정
 

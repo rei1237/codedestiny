@@ -35,6 +35,7 @@ import { productGuide } from './_flow-v2/product-guide';
 import FlowV2ProductScreen from './_flow-v2/FlowV2ProductScreen';
 import {listConceptCatalog} from '@/lib/catalog/product-catalog';
 import {getConceptProduct} from '@/lib/concept-consult/registry.mjs';
+import {PUBLIC_CONCEPT_IDS} from '@/lib/concept-consult/flags.mjs';
 import koConcept from '@/public/i18n/ko/concept.json';
 import ConceptProductScreen from './_concept/ConceptProductScreen';
 import {conceptLookup} from './_concept/concept-lookup';
@@ -70,8 +71,10 @@ const profiles = masterProfiles as unknown as Record<string,{name:string;role:st
 // FLOW_V2 가 켜졌을 때만 홈 카탈로그 상품 화면(/consultations/<catalogId>/)을 함께 만든다. 꺼져 있으면 이야기 슬러그뿐이다.
 const flowV2Item=(slug:string)=>{const item=FLOW_V2?getCatalogItem(slug):null;return item?.homeVisible&&!consultationStories[slug]?item:null;};
 // 컨셉 상담은 listConceptCatalog() 에 오른 상품만 경로가 생긴다(운영에서 연 목록: lib/concept-consult/flags.mjs).
-const conceptItem=(slug:string)=>(!consultationStories[slug]&&listConceptCatalog().find(item=>item.id===slug))||null;
-export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[]),...listConceptCatalog().map(item=>item.id).filter(id=>!consultationStories[id])].map(slug=>({slug}));}
+// 판매를 마친 상품(retired)은 진열하지 않지만, 산 사람이 결과를 다시 열 경로는 계속 만든다.
+const conceptIds=():string[]=>[...listConceptCatalog().map(item=>item.id),...PUBLIC_CONCEPT_IDS.filter(id=>(getConceptProduct(id) as {retired?:boolean}|null)?.retired)];
+const conceptItem=(slug:string)=>!consultationStories[slug]&&conceptIds().includes(slug);
+export function generateStaticParams(){return [...Object.keys(consultationStories),...(FLOW_V2?listHomeCatalog().map(item=>item.id).filter(id=>!consultationStories[id]):[]),...conceptIds().filter(id=>!consultationStories[id])].map(slug=>({slug}));}
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const {slug}=await params;
  if(conceptItem(slug)){

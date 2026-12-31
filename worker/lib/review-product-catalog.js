@@ -448,7 +448,8 @@ export const REVIEW_EXCLUDED_FEATURE_KEYS = Object.freeze([
   "concept-money-bowl",
   "concept-marriage-secret",
   "concept-reunion-reading",
-  "concept-saju-tier",
+  "concept-success-path",
+  "concept-saju-tier", // 판매를 마친 상품. 새 후기를 받지 않는다.
   "concept-crush-reading",
   "concept-slump-reading",
   "concept-noble-and-foe",

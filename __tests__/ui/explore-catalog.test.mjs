@@ -9,6 +9,7 @@ import { FREE_FORTUNE_FEATURE_KEYS, FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../
 import { listHomeCatalog } from '../../lib/catalog/product-catalog.mjs';
 import { conceptCatalogItems } from '../../lib/concept-consult/catalog.mjs';
 import { PUBLIC_CONCEPT_IDS } from '../../lib/concept-consult/flags.mjs';
+import { getConceptProduct } from '../../lib/concept-consult/registry.mjs';
 import { readOpenConcepts } from '../../js/core/question-shelf.mjs';
 import { ONE_QUESTION_HREF } from '../../lib/marketing/one-question-entry.mjs';
 import { FLOW_V2 } from '../../lib/flow-v2/flags.mjs';
@@ -133,7 +134,8 @@ test('질문형 상담은 허용한 것만 따로 나오고 이름·질문·가�
   assert.deepEqual(entries.map(row=>row.id).sort(), Object.keys(EXPLORE_CONCEPTS).sort());
   assert.ok(!entries.some(row=>row.id==='egypt-oracle'));
   // 운영에 공개된 상품은 빠짐없이 카드가 있다. 판매를 확인하기 전 목록에는 하나도 섞이지 않는다.
-  assert.deepEqual(PUBLIC_CONCEPT_IDS.filter(id=>!entries.some(row=>row.id===id)), []);
+  // 판매를 마친 상품은 화면만 남고 카드는 없다.
+  assert.deepEqual(PUBLIC_CONCEPT_IDS.filter(id=>!getConceptProduct(id)?.retired && !entries.some(row=>row.id===id)), []);
   assert.ok(catalog.every(row=>!row.concept && !row.featureKey?.startsWith('concept-')));
   for (const row of entries) {
     const priced = FEATURE_KEY_PRICE_TABLE[row.featureKey];
@@ -168,7 +170,7 @@ test('질문형 상담은 웹에서 판매가 열린 것만 보인다', async ()
         return url.endsWith('/status') ? { ok:true, json:async () => body } : { ok:page }; } };
   };
   const known = ['feng-shui'];
-  assert.deepEqual(await readOpenConcepts(known, view({ open:['feng-shui','saju-tier'] })), ['feng-shui']);
+  assert.deepEqual(await readOpenConcepts(known, view({ open:['feng-shui','success-path'] })), ['feng-shui']);
   for (const closed of [view({ open:[] }), view(null), view({}), view({ open:['feng-shui'] }, { page:false })])
     assert.deepEqual(await readOpenConcepts(known, closed), []);
   const app = view({ open:['feng-shui'] }, { app:true });

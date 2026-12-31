@@ -31,6 +31,7 @@ export const INTENT_PRODUCTS = Object.freeze({
   "concept-money-bowl": "conceptConsult",
   "concept-marriage-secret": "conceptConsult",
   "concept-reunion-reading": "conceptConsult",
+  "concept-success-path": "conceptConsult",
   "concept-saju-tier": "conceptConsult",
   "concept-crush-reading": "conceptConsult",
   "concept-slump-reading": "conceptConsult",

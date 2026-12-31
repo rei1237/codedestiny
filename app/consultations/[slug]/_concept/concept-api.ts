@@ -19,7 +19,7 @@ export type ConceptResult = {
   homeFacts?: Array<{ id: string; label: string; value: string | Record<string, unknown>; detail?: { main?: { name: string }[] } }>;
   resultId: string;
   chapters: ConceptChapter[];
-  /** 공유 카드에 넣는 판정: 홀림 사주의 주·부 꼬리, 사주 티어의 단계와 무기. 없으면 카드를 그리지 않는다. */
+  /** 공유 카드에 넣는 판정: 홀림 사주의 주·부 꼬리, 성공의 길 이름(예전 풀이는 가장 강한 힘). 없으면 카드를 그리지 않는다. */
   tail: { main: string; sub: string } | null;
   followUpLimit: number;
   /** 맨 위 요약. 저장된 판정과 마지막 장에서만 뽑는다. */
@@ -84,11 +84,12 @@ function failure(status: number, data: Json): ConceptApiError {
 }
 
 function toResult(data: Json): ConceptResult {
-  const evidence = (data.evidence || {}) as { facts?: ConceptResult["homeFacts"]; derived?: { id?: string; value?: { main?: string; sub?: string; type?: string; weapon?: { name?: string } } }[] };
+  const evidence = (data.evidence || {}) as { facts?: ConceptResult["homeFacts"]; derived?: { id?: string; value?: { main?: string; sub?: string; type?: string; weapon?: { name?: string }; mainSkill?: { name?: string } } }[] };
   const valueOf = (id: string) => (evidence.derived || []).find((item) => item?.id === id)?.value;
-  const tier = valueOf("sajuTier");
-  // "A 티어"에서 단계 글자만 뽑는다. "티어"라는 말은 공유 문장이 언어마다 붙인다.
-  const tail = tier?.type ? { main: tier.type.split(" ")[0], sub: tier.weapon?.name } : valueOf("charmTail");
+  const path = valueOf("successPath");
+  // 예전에 산 풀이(sajuTier)는 단계 이름을 화면에 내지 않고 가장 강한 힘만 보인다.
+  const power = valueOf("sajuTier")?.weapon?.name;
+  const tail = path?.type ? { main: path.type, sub: path.mainSkill?.name } : power ? { main: power, sub: "" } : valueOf("charmTail");
   return {
     resultId: text(data.resultId),
     chapters: (Array.isArray(data.chapters) ? data.chapters : []).map((chapter: Json) => ({ id: text(chapter.id), titleKey: text(chapter.titleKey), body: text(chapter.body) })),

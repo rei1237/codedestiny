@@ -85,7 +85,7 @@ const MUST_DIFFER_KEYS = new Set([
 /** 스테이징에만 있어야 하는 키. 프로덕션에 나타나면 실패한다. */
 // 운영 판매를 사용자가 승인한 컨셉 상담(2026-12-28, 신규 4종 2026-12-30). 늘리려면 별도 승인이 필요하다.
 const APPROVED_CONCEPT_SALES = ['concept-feng-shui', 'concept-money-bowl', 'concept-nine-charm', 'concept-reunion-reading', 'concept-marriage-secret',
-  'concept-saju-tier', 'concept-crush-reading', 'concept-slump-reading', 'concept-noble-and-foe'];
+  'concept-success-path', 'concept-crush-reading', 'concept-slump-reading', 'concept-noble-and-foe'];
 
 const STAGING_ONLY_KEYS = new Set([
   "vars.APP_ENV",

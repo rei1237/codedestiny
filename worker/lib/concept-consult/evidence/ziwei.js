@@ -1,4 +1,4 @@
-// 컨셉 상담 자미두수 근거 — 부부궁·재백궁(기본), 교우궁·천이궁(사람), 전택궁·복덕궁(집)과 그 궁의 별.
+// 컨셉 상담 자미두수 근거 — 부부궁·재백궁(기본), 교우궁·천이궁(사람), 전택궁·복덕궁(집), 명궁·관록궁(일)과 그 궁의 별.
 // 정의서: docs/plans/concept-consult/03-products/money-bowl.md 2절, marriage-secret.md 2절, noble-and-foe.md 2절.
 // 명반은 태어난 시간이 있어야 선다. 시간을 모르면 근거를 내지 않고 unknown 에 birthTime 만 적는다(짐작으로 채우지 않는다).
 // 🔴 주성이 없는 궁은 "빈 궁"이라고만 적고 맞은편 궁의 주성을 사실로 붙인다. 어떻게 풀지는 여기서 정하지 않는다.
@@ -23,6 +23,13 @@ export const ZIWEI_HOME_TARGETS = Object.freeze([
   { palace: "복덕궁", key: "rest", palaceId: "ziweiRestPalace", starsId: "ziweiRestStars", about: "어떻게 쉬어야 마음이 편안해지는지 살피는 자리" },
 ]);
 export const CONCEPT_ZIWEI_HOME_FIELDS = Object.freeze(ZIWEI_HOME_TARGETS.flatMap(({ palaceId, starsId }) => [palaceId, starsId]));
+
+// 성공으로 가는 길(success-path)이 쓰는 두 궁. 재백궁은 기본 추출기가 이미 낸다.
+export const ZIWEI_CAREER_TARGETS = Object.freeze([
+  { palace: "명궁", key: "self", palaceId: "ziweiSelfPalace", starsId: "ziweiSelfStars", about: "타고난 기질과 삶의 중심을 보는 자리" },
+  { palace: "관록궁", key: "career", palaceId: "ziweiCareerPalace", starsId: "ziweiCareerStars", about: "일하는 방식과 맡는 역할을 보는 자리" },
+]);
+export const CONCEPT_ZIWEI_CAREER_FIELDS = Object.freeze(ZIWEI_CAREER_TARGETS.flatMap(({ palaceId, starsId }) => [palaceId, starsId]));
 
 const list = (value) => (Array.isArray(value) ? value.map((item) => String(item || "").trim()).filter(Boolean) : []);
 

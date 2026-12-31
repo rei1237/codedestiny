@@ -25,7 +25,8 @@ import { SPOUSE_TYPE_RULE, spouseTypeRule } from "../lib/concept-consult/rules/s
 import { MARRIAGE_WINDOWS_RULE, marriageWindowsRule } from "../lib/concept-consult/rules/marriage-windows.js";
 import { MARRIAGE_CAUTION_YEARS_RULE, marriageCautionYearsRule } from "../lib/concept-consult/rules/marriage-caution-years.js";
 import { SAJU_TIER_RULE, sajuTierRule } from "../lib/concept-consult/rules/saju-tier.js";
-import { TIER_WINDOWS_RULE, tierWindowsRule } from "../lib/concept-consult/rules/tier-windows.js";
+import { SUCCESS_PATH_RULE, successPathRule } from "../lib/concept-consult/rules/success-path.js";
+import { SUCCESS_WINDOWS_RULE, TIER_WINDOWS_RULE, successWindowsRule, tierWindowsRule } from "../lib/concept-consult/rules/tier-windows.js";
 import { CRUSH_STAGE_RULE, crushStageRule } from "../lib/concept-consult/rules/crush-stage.js";
 import { SLUMP_VERDICT_RULE, slumpVerdictRule } from "../lib/concept-consult/rules/slump-verdict.js";
 import { NOBLE_TYPE_RULE, nobleTypeRule } from "../lib/concept-consult/rules/noble-type.js";
@@ -65,6 +66,8 @@ export const CONCEPT_RULES = Object.freeze({
   [MARRIAGE_CAUTION_YEARS_RULE]: marriageCautionYearsRule,
   [SAJU_TIER_RULE]: sajuTierRule,
   [TIER_WINDOWS_RULE]: tierWindowsRule,
+  [SUCCESS_PATH_RULE]: successPathRule,
+  [SUCCESS_WINDOWS_RULE]: successWindowsRule,
   [CRUSH_STAGE_RULE]: crushStageRule,
   [SLUMP_VERDICT_RULE]: slumpVerdictRule,
   [NOBLE_TYPE_RULE]: nobleTypeRule,

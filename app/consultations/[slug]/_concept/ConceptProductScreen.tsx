@@ -64,7 +64,7 @@ const LOVE_SECRET = { href: "/consultations/love-secret/", image: { src: "/image
 const RELATED: Record<string, typeof LOVE_SECRET> = {
   "feng-shui": { href: "/consultations/life-book/", image: { src: "/images/service-introductions/life-book-ai-640.webp", width: 640, height: 427 } },
   "money-bowl": { href: "/consultations/new-year/", image: { src: "/images/service-introductions/new-year-ai-640.webp", width: 640, height: 427 } },
-  "saju-tier": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
+  "success-path": { href: "/consultations/life-golden-map/", image: { src: "/images/home/explore-v2/life-golden-map-640.webp", width: 640, height: 426 } },
   "slump-reading": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
   "noble-and-foe": { href: "/consultations/compatibility/", image: { src: "/images/home/explore-v2/compatibility-640.webp", width: 640, height: 426 } },
   "egypt-oracle": { href: "/tarot/mindscan/", image: { src: "/images/service-introductions/tarot-mindscan-640.webp", width: 640, height: 427 } },
@@ -88,7 +88,7 @@ function usePassCovers(featureKey: string, priceKRW: number) {
   return covers;
 }
 
-type Product = NonNullable<ReturnType<typeof getConceptProduct>> & { engines?: readonly string[]; inputs?: readonly string[]; optionalBirthTime?: boolean };
+type Product = NonNullable<ReturnType<typeof getConceptProduct>> & { engines?: readonly string[]; inputs?: readonly string[]; optionalBirthTime?: boolean; retired?: boolean; successor?: string };
 type Draft = { seed: AiPrefillSeed; partnerSeed: AiPrefillSeed; question: string; cards: ConceptCard[] };
 type InputSection = "concept-input" | "concept-partner" | "concept-question" | "concept-cards";
 const dated = (value?: string) => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
@@ -108,6 +108,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   // 서버(worker/routes/concept-consult.js conceptInput)와 같은 기준이다.
   const needsGender = engines.includes("saju") || engines.includes("ziwei");
   const isHome = productId === "feng-shui";
+  // 판매를 마친 상품은 이미 산 결과만 연다. 새로 온 사람이 갈 곳(뒤를 이은 상담)이 있으면 그 주소.
+  const retiredTo = product.retired && product.successor ? `/consultations/${product.successor}/` : "";
   const needsTime = engines.includes("ziwei") && !product.optionalBirthTime;
   const asksPartner = inputs.includes("partner");
   const asksQuestion = inputs.includes("question");
@@ -197,15 +199,22 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
 
   // 미완성 주문은 우선 이어 주고, 완료한 풍수 상담은 본인이 링크를 선택할 때만 다시 연다.
   useEffect(() => {
+    if (retiredTo && auth.authReady && !auth.isAuthenticated && view.kind === "product" && !new URLSearchParams(window.location.search).has("resultId")) { window.location.replace(retiredTo); return undefined; }
     if (!authed || view.kind !== "product") { setPrevious(""); return undefined; }
     let alive = true;
     api.latest().then((found) => {
       if (!alive) return;
       setUnfinished(found && !found.result ? found.resultId : "");
+      if (retiredTo) {
+        // 판매를 마친 상품: 산 사람은 저장된 결과로, 나머지는 뒤를 이은 상담으로 보낸다.
+        if (found) { rememberResult(found.resultId); showResult(found.resultId, () => api.open(found.resultId)); }
+        else window.location.replace(retiredTo);
+        return;
+      }
       if (isHome && found?.result) setPrevious(found.resultId);
     }).catch(() => { /* 못 읽으면 새 상담 화면 그대로 */ });
     return () => { alive = false; };
-  }, [api, authed, view.kind, isHome]);
+  }, [api, authed, auth.authReady, auth.isAuthenticated, view.kind, isHome, retiredTo, rememberResult, showResult]);
 
   // 입력이 처음 다 찬 순간을 한 번 센다. 로그인·결제창에서 돌아와 되살린 입력은 다시 세지 않는다.
   useEffect(() => {
@@ -377,6 +386,18 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
       : !profile ? ui("ctaStart")
         : missing.partner ? t("concept.ui.ctaPartner") : missing.question ? t("concept.ui.ctaQuestion") : missing.cards ? t("concept.ui.ctaCards")
           : passCovers ? t("concept.ui.ctaPassStart") : price.label ? t("concept.ui.ctaPay", { price: price.label }) : t("concept.ui.ctaPayUnknown");
+
+  // 판매를 마친 상품에는 입력과 결제를 두지 않는다. 산 결과가 있으면 위에서 바로 열린다.
+  if (retiredTo) return (
+    <main className={styles.page} data-concept-product={productId} data-retired="">
+      {nav}
+      <section className={styles.section}>
+        <h1 className={styles.sectionTitle}>{t(`${prefix}.name`)}</h1>
+        <p>{t(`${prefix}.lead`)}</p>
+        <a className={styles.link} href={retiredTo}>{t("concept.successPath.name")}</a>
+      </section>
+    </main>
+  );
 
   return (
     <main data-portrait={copy ? productId : undefined} className={isHome ? `${styles.page} ${home.detail}` : styles.page} data-concept-product={productId} data-cd-master={product.master}>

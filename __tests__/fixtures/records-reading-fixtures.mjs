@@ -54,6 +54,7 @@ export const sharedFeatureFixtures = {
  'concept-marriage-secret':{chapters:[{id:'action-three',titleKey:'concept.marriageSecret.c12.title',body:finalBody}]},
  'concept-reunion-reading':{chapters:[{id:'three-actions',titleKey:'concept.reunionReading.c9.title',body:finalBody}]},
  'concept-saju-tier':{chapters:[{id:'action-three',titleKey:'concept.sajuTier.c5.title',body:finalBody}]},
+ 'concept-success-path':{chapters:[{id:'action-three',titleKey:'concept.successPath.c6.title',body:finalBody}]},
  'concept-crush-reading':{chapters:[{id:'three-actions',titleKey:'concept.crushReading.c7.title',body:finalBody}]},
  'concept-slump-reading':{chapters:[{id:'action-three',titleKey:'concept.slumpReading.c9.title',body:finalBody}]},
  'concept-noble-and-foe':{chapters:[{id:'action-three',titleKey:'concept.nobleAndFoe.c7.title',body:finalBody}]},

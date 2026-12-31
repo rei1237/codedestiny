@@ -92,11 +92,11 @@ test('홈은 네 장까지만, 꽃정원은 열린 질문을 모두 보인다', 
   assert.equal(home.section.querySelector('[data-qs-filters]'), null);
 });
 
-test('신규 상품이 열리면 홈은 사주 티어를 결혼 비책 자리에 두고, 꽃정원은 고민 버튼으로 거른다', async () => {
-  const open = ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'saju-tier'];
+test('신규 상품이 열리면 홈은 성공 스킬트리를 결혼 비책 자리에 두고, 꽃정원은 고민 버튼으로 거른다', async () => {
+  const open = ['money-bowl', 'nine-charm', 'reunion-reading', 'marriage-secret', 'success-path'];
   const home = await shelf('home', { open });
   await home.mounted;
-  assert.deepEqual(home.visible(), ['money-bowl', 'nine-charm', 'reunion-reading', 'saju-tier']);
+  assert.deepEqual(home.visible(), ['money-bowl', 'nine-charm', 'reunion-reading', 'success-path']);
   for (const card of home.section.querySelectorAll('[data-qs-list] > li')) {
     assert.equal(card.querySelector('a').getAttribute('href'), `/consultations/${card.dataset.qsId}/`);
   }
@@ -105,7 +105,7 @@ test('신규 상품이 열리면 홈은 사주 티어를 결혼 비책 자리에
   assert.equal(garden.section.querySelector('[data-qs-filters]').hidden, false, '카드가 네 장보다 많으면 고민 버튼이 보인다');
   const press = (value) => garden.section.querySelector(`[data-qs-filter="${value}"]`).click();
   press('me');
-  assert.deepEqual(garden.visible(), ['saju-tier']);
+  assert.deepEqual(garden.visible(), ['success-path']);
   press('love');
   assert.deepEqual(garden.visible(), ['nine-charm', 'reunion-reading']);
   press('all');

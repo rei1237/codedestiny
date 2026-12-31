@@ -56,7 +56,7 @@ test('등록소는 잘못된 정의와 겹치는 상품 id 에 던진다', () =>
 });
 
 test('등록 상품은 가격 키와 대응하고 플래그 기본값은 꺼짐이다', () => {
-  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
+  expect(listConceptProducts().map((item) => item.id)).toEqual(['nine-charm', 'money-bowl', 'marriage-secret', 'reunion-reading', 'success-path', 'saju-tier', 'crush-reading', 'slump-reading', 'noble-and-foe', 'egypt-oracle', 'feng-shui']);
   expect(getConceptProduct('nine-charm')).toMatchObject({ master: 'hanbi', brand: 'ggulggul', tier: 'basic' });
   expect(getConceptProduct('test-saju')).toBeFalsy();
   expect(isConceptSaleOpen({}, 'nine-charm')).toBe(false);
@@ -71,7 +71,10 @@ test('판매 플래그는 전체 또는 적힌 상품만 열고, 모르는 값�
     expect(assertFeatureEnabled({ featureKey: conceptFeatureKey(id) }, env).ok).toBe(open);
     return open;
   });
-  const all = listConceptProducts().map((item) => item.id);
+  // 판매를 마친 상품은 전체 열림에도, 직접 적어도 열리지 않는다.
+  const all = listConceptProducts().filter((item) => !item.retired).map((item) => item.id);
+  expect(all).not.toContain('saju-tier');
+  expect(sold('concept-saju-tier')).toEqual([]);
   for (const value of ['1', 'true', ' ON ']) expect(sold(value)).toEqual(all);
   expect(sold('concept-money-bowl, concept-nine-charm')).toEqual(['nine-charm', 'money-bowl']);
   expect(sold('1,concept-money-bowl')).toEqual(['money-bowl']);
