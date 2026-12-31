@@ -66,7 +66,15 @@ try {
     await expect(consultationPopup).toBeVisible({ timeout: 30000 });
     await consultationPopup.locator('[data-signature-letter-close]').click();
     await expect(consultationPopup).not.toBeVisible();
-    await page.locator('[data-moon-contents]').click();
+    const contents = page.locator('[data-moon-contents]');
+    // Back can restore the expanded grid from bfcache or load a new, collapsed home.
+    async function showFeaturedCards() {
+      await expect(contents).toBeVisible();
+      if (await contents.getAttribute('aria-expanded') === 'false') await contents.click();
+      await expect(contents).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#moonContents')).toBeVisible();
+    }
+    await showFeaturedCards();
     await expect(page.locator('#cdSignatureConsult')).toBeVisible();
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);
@@ -89,6 +97,7 @@ try {
     const count = await cards.count();
     assert.ok(count >= 3);
     for (let i = 0; i < count; i++) {
+      if (i > 0) await showFeaturedCards();
       const card = cards.nth(i);
       const id = await card.getAttribute('data-cd-service-id');
       const href = await card.getAttribute('href');
