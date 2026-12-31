@@ -353,3 +353,103 @@
 .entryGuide .guideButton {
   box-shadow: inset 0 0 0 3px #173f3b, inset 0 0 0 4px color-mix(in srgb,var(--paper) 52%,transparent);
 }
+
+/* 달빛 예화. 검색과 추천은 같은 정원에 두고, 목록과 필터는 한지 위에 이어진다. */
+.page {
+  --paper:#fbf4e8; --ink:#302729; --muted:#675047; --accent:#7b2b40; --line:#dcc3a1;
+  --paper-grain:linear-gradient(#fffaf37a,#fffaf37a),url('/images/home/moon-paper-v1.webp');
+  background:var(--paper-grain) center top/auto 820px repeat;
+}
+.page:has(.garden) .wrap{max-width:1280px}
+.garden {
+  isolation:isolate;position:relative;display:grid;align-items:center;
+  grid-template-columns:1fr 1fr;grid-template-areas:'info scene';
+  margin:0 calc(-1 * var(--gutter));background:#fff4e6;
+  overflow:hidden;border-block-end:1px solid #c49864;
+}
+.garden::before,.garden::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+.garden::before{background:url('/images/home/illustrated/yeoni-moon-garden-1280.webp') right center/cover no-repeat}
+.garden::after{background:linear-gradient(90deg,#fff8eefa 0%,#fff5eae8 32%,#fff2e58c 49%,transparent 74%),linear-gradient(0deg,#5c202523,transparent 21%)}
+.gardenHost{grid-area:scene;align-self:stretch;display:grid;align-items:end;justify-items:center;min-width:0;position:relative;min-height:530px}
+.gardenPortrait{position:absolute;display:block;width:min(100%,555px);bottom:1%;aspect-ratio:1;touch-action:pan-y pinch-zoom;user-select:none;border-radius:50%}
+.gardenPortrait img{position:absolute;inset:6.38% auto auto 7.45%;width:85.1%;height:auto}
+.gardenPortrait:disabled{cursor:default}
+.pauseGarden{position:absolute;top:18px;right:20px;width:44px;height:44px;display:grid;place-items:center;color:#6b2c40;background:#fffaedec;border:1px solid #c09e77;border-radius:50%}
+.pauseGarden svg{width:18px;stroke-width:2}
+.gardenInfo{grid-area:info;position:relative;padding:38px 0 38px clamp(32px,5vw,76px);z-index:1;min-width:0}
+.gardenName{display:flex;align-items:center;gap:7px;letter-spacing:.085em;color:#84354a;font-size:15px;font-weight:650}
+.gardenName svg{width:18px;fill:#ab7535;stroke:none}
+.gardenName::after{content:'';width:43px;height:1px;background:#c49760}
+.garden h1{margin:12px 0 8px;color:#442433;font:700 clamp(28px,2.8vw,39px)/1.37 var(--serif);letter-spacing:-.04em;text-wrap:balance;outline:0}
+.advice{font-size:16px;color:#653e45;line-height:1.6}
+.garden .search{background:#fffdf7e8;border:1px solid #bb9056;border-radius:10px;margin-top:20px;box-shadow:inset 0 0 0 3px #fffaf1,inset 0 0 0 4px #dfc7a485}
+.garden .search:focus-within{outline:2px solid #862947;outline-offset:2px}
+.garden .search input::placeholder{color:#795751}
+.garden .worries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 9px;margin:24px 0 0}
+.garden .w{font-size:15px;font-weight:700;white-space:normal;color:#472634;transition:color .2s}
+.garden .w img{width:min(100%,94px);border-radius:50%;border:2px solid #fff8e9;outline:1px solid #bd915e;box-shadow:0 4px 10px #6127381f}
+.garden .w:is(:hover,:focus-visible) img{outline:2px solid #842f45}
+.gardenList{margin-top:16px;display:grid;gap:9px}
+.gardenList a{display:grid;grid-template-columns:118px 1fr 20px;align-items:center;gap:13px;min-height:98px;background:#fffcf4f2;border:1px solid #d3ac77;border-radius:12px;padding:9px 12px 9px 9px;text-align:left;color:#65424a;font-size:14px;line-height:1.55}
+.gardenList a:hover{border-color:#934555;background:#fffdf7}
+.gardenList img{width:100%;height:82px;object-fit:cover;object-position:center 30%;border-radius:7px}
+.gardenList strong{display:block;color:#3e1c2b;font:700 20px/1.36 var(--serif);margin-bottom:4px}
+.gardenList svg,.gardenBack svg{width:16px;height:16px}
+.gardenBack{display:flex;justify-content:space-between;gap:4px;margin-top:12px}
+.gardenBack button{display:flex;align-items:center;gap:4px;min-height:44px;color:#70213a;font-weight:700}
+.garden[data-view=search] .gardenHost{min-height:194px}
+.garden[data-view=search] .gardenPortrait{width:205px}
+.garden[data-view=search] .gardenInfo{padding-block:18px}
+.garden[data-view=search] .gardenName{display:none}
+.garden + .yeoni{background:#231831 url('/assets/yeongnyangi/original/room-780.webp') 50% 24%/cover;isolation:isolate;border:1px solid #b78f57;box-shadow:inset 0 0 0 3px #2d1739,inset 0 0 0 4px #e7c693}
+.garden + .yeoni::before{content:'';position:absolute;inset:4px;z-index:-1;background:#170e28c9;border-radius:inherit}
+.page .bar{background:var(--paper-grain) center top/auto 820px repeat;border-color:#c7a678}
+.page .tabs button[aria-pressed=true]{color:#7c293d;border-color:#7c293d}
+.page .shelf h2,.page .sub{font-family:var(--serif);color:#4b2535}
+.page .entry{border-color:#c69e6b;background:#fffaf0d9;box-shadow:inset 0 0 0 4px #fffaf0,inset 0 0 0 5px #e6cfab}
+@media(min-width:900px){
+ .garden{min-height:clamp(535px,70svh,672px)}
+ .garden[data-view=search]{min-height:0}
+ .garden .gardenHost{align-self:stretch}
+ .gardenPortrait{bottom:4%}
+}
+@media(max-width:899px) {
+ .garden{display:block;background:var(--paper-grain) center top/auto 820px repeat;--scene:clamp(218px,31svh,338px)}
+ .garden::before{height:calc(var(--scene) + 44px);background-image:url('/images/home/illustrated/yeoni-moon-garden-640.webp');background-position:83% 46%;mask-image:linear-gradient(#000 62%,transparent)}
+ .garden::after{display:none}
+ .gardenHost{min-height:0;height:var(--scene)}
+ .gardenPortrait{width:min(calc(var(--scene) * 1.1),97vw);bottom:-6%}
+ .pauseGarden{top:12px;right:var(--gutter)}
+ .gardenInfo{text-align:center;padding:6px var(--gutter) 18px}
+ .gardenName{justify-content:center;font-size:13px}
+ .gardenName::before{content:'';width:32px;height:1px;background:#c49760}
+ .gardenName::after{width:32px}
+ .garden h1{margin:6px 0;font-size:clamp(21px,5.85vw,28px)}
+ .advice{font-size:clamp(13px,3.65vw,16px)}
+ .garden .search{height:49px;margin:14px auto 0;max-width:550px}
+ .garden .worries{max-width:510px;margin:16px auto 0;gap:12px 5px}
+ .garden .w{font-size:clamp(12px,3.4vw,15px);gap:6px;letter-spacing:-.04em}
+ .garden .w img{width:min(16vw,78px)}
+ .garden[data-view=guide]{--scene:clamp(150px,23svh,225px)}
+ .garden[data-view=guide] .gardenName{display:none}
+ .gardenList{margin:14px auto 0;max-width:560px}
+ .gardenList a{grid-template-columns:clamp(72px,24vw,118px) 1fr 16px;padding:7px;gap:10px;min-height:85px;font-size:14px;line-height:1.45}
+ .gardenList img{height:74px}
+ .gardenList strong{font-size:18px}
+ .gardenBack{max-width:560px;margin:6px auto 0;font-size:14px}
+ .garden[data-view=search]{--scene:116px;display:grid;grid-template-columns:95px minmax(0,1fr);grid-template-areas:'scene info'}
+ .garden[data-view=search] .gardenHost{min-height:0}
+ .garden[data-view=search] .gardenPortrait{width:105px;bottom:0}
+ .garden[data-view=search] .pauseGarden{top:5px;left:calc(100vw - var(--gutter) - 44px);right:auto;z-index:2}
+ .garden[data-view=search] .gardenInfo{padding:10px var(--gutter) 15px 0;text-align:left}
+ .garden[data-view=search] .search{margin-top:4px;max-width:100%;padding-inline:10px}
+ .garden[data-view=search] input{font-size:16px}
+ .garden[data-view=search] button{margin-right:-5px}
+ .garden + .yeoni{margin-top:15px;min-height:78px;grid-template-columns:minmax(0,1fr) 80px;padding:0 17px}
+ .garden + .yeoni .face{display:none}
+}
+@media(max-height:705px) and (max-width:899px){
+ .garden{--scene:170px}
+ .garden .w img{width:min(14vw,60px)}
+ .garden .worries{row-gap:10px}
+}

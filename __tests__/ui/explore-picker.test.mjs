@@ -26,10 +26,11 @@ function loadComponent(name) {
   return mod.exports;
 }
 
-test('통합된 상담 6종은 상세 가로 표지, 일반 카드는 전용 원화, 질문형 상담은 포스터를 쓴다', () => {
+test('통합된 상담 8종은 상세 가로 표지, 일반 카드는 전용 원화, 질문형 상담은 포스터를 쓴다', () => {
   const { CardArt } = loadComponent('ExploreCard');
   const { renderToStaticMarkup } = require('react-dom/server');
   const wide = new Map([
+    ['new-year-2027', 'new-year-ai'], ['six-arts-fusion', 'fusion-fortune-masters-v3'],
     ['baby-naming', 'naming-ai'], ['year-caution', 'heukwol'], ['saju-sibyl', 'saju-sibyl'],
     ['tarot-mindscan', 'tarot-mindscan'], ['nakshatra-ai', 'nakshatra-ai'], ['karma-destiny-ai', 'karma-destiny-ai'],
   ]);

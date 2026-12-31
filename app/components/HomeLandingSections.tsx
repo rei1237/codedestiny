@@ -15,6 +15,7 @@ import styles from "./home-landing.module.css";
 import shop from "./home-recommendations.module.css";
 import MoonriseEntry from "./MoonriseEntry";
 import ConsultationGallery from "./ConsultationGallery";
+import { POPULAR_SERVICES } from "@/js/core/popular-services.mjs";
 import MasterForms from "./MasterForms";
 import { GalleryVerticalEnd } from "lucide-react";
 import { conceptEntries } from "@/lib/marketing/explore-catalog.mjs";
@@ -151,6 +152,18 @@ export default function HomeLandingSections({ drawCards, recommendations, childr
           <a className={styles.pick} href="/ggulggul/services/#yeoni-card-pick">
             <GalleryVerticalEnd aria-hidden="true" size={21}/>상담 카드 뽑기 <span aria-hidden="true">→</span>
           </a>
+          <nav className={styles.signatureLinks} aria-label="대표 상담">
+            <div><strong>대표 상담</strong><a href="/ggulggul/#cdSignatureConsult">한 장씩 보기 <span aria-hidden="true">→</span></a></div>
+            <ul>{["fusion-fortune","new-year-ai","heukwol"].map(id => {
+              const item = POPULAR_SERVICES.find(service => service.id === id);
+              if (!item) return null;
+              return <li key={id}><a href={item.href} aria-label={item.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.image} alt="" width="160" height="108" decoding="async" loading="lazy"/>
+                <span>{id === "fusion-fortune" ? "초융합" : item.name}</span>
+              </a></li>;
+            })}</ul>
+          </nav>
           <div className={styles.evidence}>
             <p className={styles.record}>{RECORD_LEAD}<strong>{trustRecordCopy.home.author}</strong></p>
             <Link className={styles.proof} href={trustRecordCopy.href} prefetch={false}>

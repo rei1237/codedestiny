@@ -24,6 +24,8 @@ const LEAKED_PHRASES = Object.freeze([
   /이\s*장의\s*목적에\s*따라,?\s*/gu,
   /(?:당장\s*)?(?:앞서\s*요약한\s*(?:대로|것처럼)|앞\s*부분\s*요지에서\s*(?:보듯이?|말했듯이?|본\s*것처럼)),?\s*/gu,
   /이미\s*지난\s*(?:날|달|해)[은는]\s*권하지\s*않(?:으므로|으니|고),?\s*/gu,
+  // 연말 상담의 날짜 메모(2026-12-31 실호출: "올해는 0일 남았으니", "올해는 남은 날이 없으므로").
+  /(?:이미\s*)?(?:(?:\d{4}년\s*)?12월\s*\d{1,2}일인\s*)?올\s*(?:한\s*)?해는\s*(?:이제\s*)?(?:더\s*이상\s*)?(?:0일(?:이|밖에)?\s*(?:남았|남지\s*않았)|남은\s*날이\s*(?:0일이|없))(?:으므로|으니|기\s*때문에),?\s*/gu,
   /(?<=자미|천기|태양|무곡|천동|염정|천부|태음|탐랑|거문|천상|천량|칠살|파군|문창|문곡|경양|타라|화성|영성)\((?:묘|왕|득|리|평|불|함)\)/gu,
 ]);
 
@@ -55,6 +57,24 @@ const personalValues = (text) => text.split(/[,·]/u).map((part) => part.trim())
 const citeTokens = (item) => [item.label, ...valueStrings(item.value).flatMap((text) => [text, ...personalValues(text)])]
   .map(compact).filter((token) => token.length >= 2);
 
+// 두 사람의 십성을 서로 바꿔 부른 곳을 근거 값으로 고친다(2026-12-31 실호출: 상대에게 당신은 편재인데 "편관으로"라고 썼다).
+const TEN_GOD = "(비견|겁재|식신|상관|편재|정재|편관|정관|편인|정인)";
+const PARTICLES = Object.freeze([["으로", "로"], ["이라", "라"], ["이", "가"], ["은", "는"], ["을", "를"], ["과", "와"]]);
+function fixPairTenGods(text, evidence) {
+  const pair = (Array.isArray(evidence?.facts) ? evidence.facts : []).find((row) => row?.id === "pairTenGods")?.detail;
+  if (!pair?.partnerToMe || !pair?.meToPartner || pair.partnerToMe === pair.meToPartner) return text;
+  const swap = (source, who, right, wrong) => source.replace(
+    new RegExp(`(${who}\\s*)${TEN_GOD}(으로|로|이라|라|이|가|은|는|을|를|과|와)?`, "gu"),
+    (all, head, god, particle = "") => {
+      if (god !== wrong) return all;
+      const forms = PARTICLES.find((row) => row.includes(particle));
+      return head + right + (forms ? forms[right.endsWith("재") ? 1 : 0] : particle);
+    },
+  );
+  const mine = swap(text, "상대에게\\s*(?:는\\s*)?당신(?:은|이)", pair.meToPartner, pair.partnerToMe);
+  return swap(mine, "당신에게\\s*(?:는\\s*)?상대(?:는|가)", pair.partnerToMe, pair.meToPartner);
+}
+
 /** 금지 문장을 지운다. 문단이 비면 문단째 지우고, 본문이 통째로 비면 원문을 그대로 둔다. */
 export function dropBannedConceptSentences(text) {
   if (typeof text !== "string" || !text.trim()) return text;
@@ -79,7 +99,7 @@ export function checkConceptChapter({ body, chapter, budget, evidence, measure =
   // 근거 값이 든 문장은 면책 교정에서도 지우지 않는다.
   const scrubber = createHedgeScrubber({ facts: items.flatMap((item) => [item.label, ...valueStrings(item.value)]).filter(Boolean) });
   const scrubbed = scrubber.scrub(String(body ?? "")).text;
-  const text = dropBannedConceptSentences(LEAKED_PHRASES.reduce((all, pattern) => all.replace(pattern, ""), scrubbed));
+  const text = fixPairTenGods(dropBannedConceptSentences(LEAKED_PHRASES.reduce((all, pattern) => all.replace(pattern, ""), scrubbed)), evidence);
   const flat = compact(text);
   const issues = [];
 

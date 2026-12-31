@@ -11,7 +11,7 @@ const topics: Record<string, string[]> = {
   "나의 기질": ["life-book-ai","fusion-fortune","fortune-chat","naming-ai","karma-destiny-ai"],
   "타로": ["tarot-mindscan","fortune-tea-house"],
 };
-const first = ["karma-destiny-ai","tarot-mindscan","nakshatra-ai","neo-operation-room","fortune-chat","fusion-fortune","naming-ai","heukwol","saju-sibyl","neo-consultation"];
+const first = ["fusion-fortune","new-year-ai","heukwol","karma-destiny-ai","tarot-mindscan","nakshatra-ai","neo-operation-room","fortune-chat","naming-ai","saju-sibyl","neo-consultation"];
 const ordered = [...first, ...POPULAR_SERVICES.map(service => service.id).filter(id => !first.includes(id))];
 
 export default function ConsultationGallery() {

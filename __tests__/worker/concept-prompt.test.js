@@ -136,8 +136,11 @@ describe("buildConceptChapterTask", () => {
   });
 
   test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
-    const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-27" });
-    expect(task).toContain("오늘 날짜: 2026-12-27 (올해는 4일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로). 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.\n\n[근거 묶음]");
+    const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-10" });
+    expect(task).toContain("오늘 날짜: 2026-12-10 (올해는 21일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로). 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.\n\n[근거 묶음]");
+    const last = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-31" });
+    expect(last).toContain("오늘 날짜: 2026-12-31 (다가올 해를 중심으로");
+    expect(last).not.toMatch(/\d+일 남음/u);
     const early = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-03-02" });
     expect(early).toContain("오늘 날짜: 2026-03-02. 할 일의 기한과");
     const rules = buildConceptSystemPrompt({ product, masterName: "서한비" });

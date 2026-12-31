@@ -44,10 +44,10 @@ const WEBTOONS: Entry[] = [
   {href: '/moonlit-lotus/story/', title: t.webtoonLotusTitle, desc: t.webtoonLotusDesc, tag: t.webtoonLotusTag, image: '/assets/moonlit-lotus/story-v1/cut-01-640.webp', width: 640, height: 320, alt: t.webtoonLotusAlt},
 ];
 const NOVELS: Entry[] = [
-  {href: '/stories/', title: t.novelStoriesTitle, desc: t.novelStoriesDesc.replace('{count}', String(STORY_EPISODES.length)), tag: t.novelStoriesTag, image: '/images/novel/yeongnyangi-cover-640.webp', width: 640, height: 427, alt: t.novelStoriesAlt},
+  {href: '/stories/', title: t.novelStoriesTitle, desc: t.novelStoriesDesc.replace('{count}', String(STORY_EPISODES.length)), tag: t.novelStoriesTag, image: '/images/home/illustrated/yeoni-book-240.webp', width: 240, height: 240, alt: t.novelStoriesAlt},
 ];
 const MUSIC: Entry[] = [
-  {href: '/music/', title: t.musicPlaylistTitle, desc: t.musicPlaylistDesc, tag: t.musicPlaylistTag, image: '/images/home/mv/moonlight-destiny-poster-640.webp', width: 640, height: 360, alt: t.musicPlaylistAlt},
+  {href: '/music/', title: t.musicPlaylistTitle, desc: t.musicPlaylistDesc, tag: t.musicPlaylistTag, image: '/music-covers/yeoni-1st-album.webp', width: 900, height: 900, alt: t.musicPlaylistAlt},
 ];
 const CONTINUE_EPISODES = STORY_EPISODES.map(({slug, no}) => ({slug, no}));
 

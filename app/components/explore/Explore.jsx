@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { guideChoices, guideLines } from '@/lib/marketing/garden-guide.mjs';
 import dynamic from 'next/dynamic';
 import '@/styles/fonts-yeongnyangi.css';
 import { useFortunePromoActive } from '@/app/hooks/useFortunePromo';
@@ -145,6 +146,57 @@ function Choice({ title, value, options, onChoose }) {
   );
 }
 
+// The original garden scene shares the search page with the catalogue.
+// It never owns navigation or replaces the search input while typing.
+function GardenHost({ topic, searching }) {
+  const portrait = useRef(null);
+  const actor = useRef(null);
+  const [paused, setPaused] = useState(false);
+  const [quiet, setQuiet] = useState(true);
+  const scene = searching ? 1 : !topic ? 0 : ['heart','compat','reunion'].includes(topic) ? 2 : 3;
+  const latest = useRef(scene);
+  useEffect(() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = navigator.connection;
+    const sync = () => setQuiet(reduce.matches || Boolean(connection?.saveData) || /(^|-)2g$/.test(connection?.effectiveType || ''));
+    sync();
+    try { setPaused(localStorage.getItem('cd:yeoni:motion') === 'off'); } catch {}
+    reduce.addEventListener?.('change', sync);
+    connection?.addEventListener?.('change', sync);
+    return () => {
+      reduce.removeEventListener?.('change', sync);
+      connection?.removeEventListener?.('change', sync);
+    };
+  }, []);
+  useEffect(() => {
+    latest.current = scene;
+    actor.current?.select(scene);
+  }, [scene, topic]);
+  useEffect(() => {
+    const tap = portrait.current;
+    if (!tap || paused || quiet) return;
+    let stopped = false;
+    import('@/js/core/yeoni-stage.mjs').then(({ mountYeoni }) => {
+      if (stopped) return;
+      actor.current = mountYeoni({ tap, poster:tap.querySelector('img'), compact:true });
+      if (latest.current) actor.current.select(latest.current);
+    }).catch(() => {}); // Keep the poster if the optional motion layer is unavailable.
+    return () => { stopped = true; actor.current?.dispose(); actor.current = null; };
+  }, [paused, quiet]);
+  return <div className={s.gardenHost}>
+    <button ref={portrait} className={s.gardenPortrait} onClick={() => actor.current?.stroke()}
+      disabled={quiet || paused} type="button" aria-label="연이 쓰다듬기">
+      {/* eslint-disable-next-line @next/next/no-img-element -- 표정에 맞춘 원화 */}
+      <img src="/images/home/illustrated/yeoni-character-480.webp" srcSet="/images/home/illustrated/yeoni-character-320.webp 320w, /images/home/illustrated/yeoni-character-480.webp 480w, /images/home/illustrated/yeoni-character-800.webp 800w" sizes="(min-width:900px) 450px, 235px" width="800" height="800" alt="꽃돼지 연이" decoding="async" />
+    </button>
+    {!quiet && <button type="button" className={s.pauseGarden} aria-label={paused ? '연이 움직임 재생' : '연이 움직임 멈추기'} onClick={() => {
+      setPaused(!paused);
+      try { localStorage.setItem('cd:yeoni:motion', paused ? 'on' : 'off'); } catch {}
+    }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={paused ? 'M7 4v16l12-8Z' : 'M8 5v14M16 5v14'}/></svg></button>}
+  </div>;
+}
+
+
 export default function Explore({ locale, copy:pageCopy, cards:pageCards, concepts, worries, reads }) {
   const words = useWords(locale, pageCopy);
   const { copy, lang } = words;
@@ -167,6 +219,7 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
   const typing = useRef(0);
   const input = useRef(null);
   const marker = useRef(null);
+  const gardenTitle = useRef(null);
   const tabs = useRef(null);
   const tuneBox = useRef(null);
   const results = useRef(null);
@@ -279,7 +332,11 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     clearTimeout(typing.current);
     setText('');
     setPick(null);
-    go({ ...pickScope({ worry:live.current.state.worry === id ? null : id }), q:'' });
+    go({ ...pickScope({ worry:live.current.state.worry === id ? null : id }), q:'' }, {show:lang !== 'ko'});
+    if (lang === 'ko') requestAnimationFrame(() => {
+      window.scrollTo({top:0, behavior:'instant'});
+      gardenTitle.current?.focus({ preventScroll:true });
+    });
   };
   const chooseShelf = useCallback(id => go(pickScope({ shelf:id })), [go]);
   const reset = () => { setText(''); setTune(false); go(EMPTY); };
@@ -321,18 +378,51 @@ export default function Explore({ locale, copy:pageCopy, cards:pageCards, concep
     </button>
   );
 
+  const garden = lang === 'ko';
+  const suggestions = !searching && state.worry && garden ? guideChoices[state.worry]
+    .map(([id,reason]) => ({card:list.find(item => item.id === id), reason})).filter(row => row.card) : [];
+  const searchBox = (
+    <form className={s.search} role="search" onSubmit={event => { event.preventDefault(); search(text); input.current?.blur(); }}>
+      {Icon.search}
+      <input ref={input} type="search" value={text} onChange={type} placeholder={garden ? '흑월, 초융합, 신년운세 검색' : copy.search.placeholder} aria-label={copy.search.label} maxLength={90} autoComplete="off" enterKeyHint="search" />
+      {text && <button type="button" aria-label={copy.search.clear} onClick={() => { setText(''); search(''); input.current?.focus(); }}>{Icon.close}</button>}
+    </form>
+  );
   return (
     <>
-      <div className={s.head}>
-        <h1>{copy.title}</h1>
-        <form className={s.search} role="search" onSubmit={event => { event.preventDefault(); search(text); input.current?.blur(); }}>
-          {Icon.search}
-          <input ref={input} type="search" value={text} onChange={type} placeholder={copy.search.placeholder} aria-label={copy.search.label} maxLength={90} autoComplete="off" enterKeyHint="search" />
-          {text && <button type="button" aria-label={copy.search.clear} onClick={() => { setText(''); search(''); input.current?.focus(); }}>{Icon.close}</button>}
-        </form>
-      </div>
-      {!searching && tiles}
+      {garden ? (
+        <section className={s.garden} data-view={searching ? 'search' : state.worry ? 'guide' : 'choose'} aria-labelledby="garden-title">
+          <GardenHost topic={state.worry} searching={searching} />
+          <div className={s.gardenInfo}>
+            <div className={s.gardenName}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2a10 10 0 1 0 8 14A10 10 0 0 1 14 2Z M19 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>
+              연이의 꽃정원
+            </div>
+            <h1 id="garden-title" tabIndex={-1} ref={gardenTitle}>
+              {searching ? '운세 찾기' : state.worry ? copy.worry[state.worry] + ' · 연이의 추천' : '오늘은 어떤 고민이 있으세요?'}
+            </h1>
+            {!searching && <p className={s.advice}>{state.worry ? guideLines[state.worry] : '하나만 골라 주세요. 어울리는 운세를 찾아드릴게요.'}</p>}
+            {state.worry && !searching ? <>
+              <div className={s.gardenList}>
+                {suggestions.map(({card,reason}) =>
+                  <a key={card.id} href={card.entry?.href || card.href} data-explore-service={card.id}>
+                    <CardArt card={card} sizes="(min-width:900px) 126px, 92px" eager />
+                    <span><strong>{card.n}</strong>{reason}</span>{Icon.next}
+                  </a>)}
+              </div>
+              <div className={s.gardenBack}>
+                <button type="button" onClick={() => chooseWorry(state.worry)}>{Icon.prev}다른 고민 고르기</button>
+                <button type="button" onClick={() => raise(belowHeader(marker.current))}>목록에서 비교하기{Icon.next}</button>
+              </div>
+            </> : <>{searchBox}{!searching && tiles}</>}
+          </div>
+        </section>
+      ) : <>
+        <div className={s.head}><h1>{copy.title}</h1>{searchBox}</div>
+        {!searching && tiles}
+      </>}
       {!searching && !state.worry && strip}
+
 
       <div className={s.mark} ref={marker} />
       {!nothing && (

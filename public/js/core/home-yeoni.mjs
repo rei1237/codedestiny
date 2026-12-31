@@ -49,9 +49,6 @@ if (art) {
   let activeAct;
   let portrait;
   let stageUnavailable = false;
-  let garden;
-  let opening = false;
-  const korean = () => /^ko(?:-|$)/i.test(document.documentElement.lang || 'ko');
   const hero = art.closest('[data-home-hero]');
   const petals = document.createElement('span');
   petals.className = 'yh-drifting-petals';
@@ -63,7 +60,7 @@ if (art) {
   async function perform(action, current) {
     const sheet = new Image();
     sheet.src = '/images/fortune-tea-house/hanbok-yeoni/' + action + '.webp';
-    try { await sheet.decode(); } catch { return; }
+    try { await sheet.decode(); } catch { if (turn === current) refresh(); return; }
     if (turn !== current) return;
     const ratio = sheet.naturalWidth / sheet.naturalHeight;
     const count = Number.isFinite(ratio) && Math.round(ratio) > 1 ? Math.round(ratio) : 6;
@@ -105,12 +102,13 @@ if (art) {
     patch.hidden = true;
     effect.hidden = true;
     if (toggle) toggle.checked = enabled;
-    const moving = !garden && !opening && visible && enabled && !document.hidden && !preference.matches && !constrained();
+    const moving = visible && enabled && !document.hidden && !preference.matches && !constrained();
     petals.hidden = !moving;
+    if (form === 'human') art.toggleAttribute('data-yeoni-awake', moving);
     if (portrait) {
       portrait.suspend(!moving);
       if (moving) portrait.pause(false);
-      if (reaction) portrait.stroke();
+      if (reaction?.face) portrait.stroke();
       return;
     }
     if (!moving) return;
@@ -127,7 +125,7 @@ if (art) {
       return;
     }
     if (reaction?.action && art.animate) { void perform(reaction.action, current); return; }
-    if (ggulggul && form === 'human') return;
+    // Human and pig share the expression atlas timing when the full stage is not mounted.
     frames(form).then(info => {
       if (current !== turn) return;
       const { left, top, width, height } = info.face;
@@ -183,41 +181,6 @@ if (art) {
     setHomeLabel(speech, 'home.shelf.' + reaction.name, reaction.text);
     refresh(reaction);
   }
-  // Both portraits offer the same garden. Opening it suspends the small portrait.
-  if (ggulggul && hero && korean() && typeof HTMLDialogElement !== 'undefined') {
-    const invite = document.createElement('button');
-    invite.type = 'button';
-    invite.className = 'yh-garden-invite';
-    invite.setAttribute('data-cd-korean-only', '');
-    invite.setAttribute('aria-haspopup', 'dialog');
-    invite.textContent = '연이의 꽃정원';
-    art.closest('.yh-character')?.appendChild(invite);
-    invite.addEventListener('click', async () => {
-      if (garden || opening || !korean()) return;
-      opening = true;
-      invite.setAttribute('aria-busy', 'true');
-      refresh();
-      try {
-        const {openGarden} = await import('./yeoni-garden.mjs');
-        if (!document.hidden && invite.isConnected) {
-          garden = openGarden({
-            paused: !enabled || preference.matches || constrained(),
-            onClose() {
-              garden = null;
-              refresh();
-              invite.focus({preventScroll: true});
-            },
-          });
-        }
-      } catch {
-        speech.textContent = '꽃정원을 다시 눌러 주세요.';
-      } finally {
-        opening = false;
-        invite.removeAttribute('aria-busy');
-        if (!garden) refresh();
-      }
-    });
-  }
   art.addEventListener("click", greet);
   document.querySelector("[data-yeoni-greet]")?.addEventListener("click", greet);
   toggle?.addEventListener('change', () => {
@@ -225,16 +188,16 @@ if (art) {
     try { localStorage.setItem('cd:yeoni:motion', enabled ? 'on' : 'off'); } catch {}
     refresh();
   });
-  const observer = new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; refresh(); });
+  const observer = new IntersectionObserver(entries => {
+    const next = entries.at(-1).isIntersecting;
+    if (next !== visible) { visible = next; refresh(); }
+  });
   observer.observe(art);
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pagehide', () => { ++turn; clearTimeout(timer); activeAct?.remove(); petals.hidden = true; patch.hidden = true; });
   window.addEventListener('pageshow', refresh);
   preference.addEventListener('change', refresh);
-  connection?.addEventListener('change', () => {
-    if (constrained()) garden?.stop();
-    refresh();
-  });
+  connection?.addEventListener('change', () => refresh());
   refresh();
 }
 

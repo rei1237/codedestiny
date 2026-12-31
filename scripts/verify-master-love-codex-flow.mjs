@@ -549,10 +549,10 @@ const entryPage = read("app/master-love-codex/page.tsx");
 assertIncludes("app/master-love-codex/page.tsx", entryPage, "ServiceIntroSection");
 
 // 메인 화면 대표 상담 카드 — 루트 셸과 5개 미러 전부
-// 2026-12-29: "모든 운세" 팝업의 비교 카드(cd-picker-main)를 없앴다. 상품 8개는 홈 카드 4장과 상담 편지 7장으로,
+// 2026-12-29: "모든 운세" 팝업의 비교 카드(cd-picker-main)를 없앴다. 상품 8개는 홈 카드 4장과 상담 편지 8장으로,
 // 소개 2장은 둘러보기 대화 상담 카드와 홈의 영냥이 링크로 들어간다. 장수만 세지 않고 id·주소를 그대로 대조한다.
 const HOME_CARDS = { 'love-secret-ai': '/love-secret-ai/', 'new-year-ai': '/new-year-ai-consultation/', 'life-book-ai': '/life-book-ai/', heukwol: '/heukwol/' };
-const HOME_LETTERS = { 'love-secret-ai': '/love-secret-ai/', 'new-year-ai': '/new-year-ai-consultation/', 'life-book-ai': '/life-book-ai/', 'neo-operation-room': '/neo-operation-room/',
+const HOME_LETTERS = { heukwol: '/heukwol/', 'love-secret-ai': '/love-secret-ai/', 'new-year-ai': '/new-year-ai-consultation/', 'life-book-ai': '/life-book-ai/', 'neo-operation-room': '/neo-operation-room/',
   'fortune-tea-house': '/fortune-tea-house/', 'master-love-codex': '/master-love-codex/', 'fusion-fortune': '/fusion-fortune/?from=home_signature' };
 const entries = pairs => pairs.map(pair => pair.join(' ')).sort().join('\n');
 const attrOf = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1] || '';
@@ -588,7 +588,7 @@ for (const shell of [
   const sectionHtml = [...cards, ...letters.map(([slide]) => slide)].join('\n');
   const homeCards = entries(cards.map(tag => [attrOf(tag, 'data-cd-service-id'), hrefOf(tag)]));
   assert(homeCards === entries(Object.entries(HOME_CARDS)), shell + ': 대표 상담 카드 4장의 id·주소가 다릅니다\n' + homeCards);
-  assert(entries(letterLinks) === entries(Object.entries(HOME_LETTERS)), shell + ': 상담 편지 7장의 id·주소가 다릅니다\n' + entries(letterLinks));
+  assert(entries(letterLinks) === entries(Object.entries(HOME_LETTERS)), shell + ': 상담 편지 8장의 id·주소가 다릅니다\n' + entries(letterLinks));
   assert(!source.includes('cd-picker-main'), shell + ': 없앤 팝업의 비교 카드가 다시 들어왔습니다');
   assert([...source.matchAll(/<a class="cdh-choice-card__cta[^>]*>/g)].some(([tag]) => hrefOf(tag) === '/yeongnyangi/'), shell + ': 홈에서 영냥이로 가는 링크가 필요합니다');
   // 2026-10-17 "직관성": 대표 상담 아래 초융합 추천 블록은 홈에서 뺐다(초융합은 전체 운세 시트에서 들어간다).

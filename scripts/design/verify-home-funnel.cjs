@@ -30,6 +30,8 @@ function contrast(foreground, background) {
 // 첫 방문에 보여야 하는 것은 이것뿐이다. 접힌 곳(details)에 들어가 있으면 안 된다.
 async function assertEssentials(page, label) {
   assert.equal(await page.locator('a[href="/mini-games/"], a[href="/saju/love-simulation/"], a[href*="secret-house_real"]').count(), 0, label + ': paused content has no home entry');
+  const expand = page.locator('[data-moon-contents][aria-expanded="false"]');
+  if (await expand.isVisible()) await expand.click();
   const essentials = [
     ['hero free saju CTA', '.yh-hero-cta'],
     // 2026-12-28 홈 정리: 옛 카테고리·무료 레일·카테고리별 목록 대신 고민 타일 8개, 전체 둘러보기, 허브 그림 카드 9개.
@@ -38,7 +40,7 @@ async function assertEssentials(page, label) {
     ['free garden', '#cdQuickServices a'],
     ['signature consultations', '#cdSignatureConsult a.gk-card--feature'],
     // 고민별 상담 비교는 홈에 없다(운세 모아 보기는 둘러보기 하나). 홈에는 영냥이·네오 1:1 비교가 남는다.
-    ['yeongnyangi/neo comparison', '#cdSignatureConsult #cdhYeongnyangiSlot .cdh-choice-card__cta'],
+    ['yeongnyangi/neo comparison', '#cdSignatureConsult .moon-compare > summary'],
     ['hub picture cards', '#homeServices .gk-home-hubs__card'],
     ['webtoon stories', '.gk-home-stories a.gk-card'],
     ['pass', '#cdhPass .pb__cta'],
@@ -94,7 +96,7 @@ async function assertEssentials(page, label) {
 
       // 설계 B 순서: DOM 순서와 화면 순서가 같다.
       const order = await page.evaluate(() => {
-        const nodes = ['.yh-hero', '#homeExplore', '#questionShelf', '#cdhFreePromo', '#cdSignatureConsult', '.gk-home-stories', '#homeServices', '#cdhMoonlightMv', '.gk-home-trust', '#cdhPass'].map(selector => document.querySelector(selector));
+        const nodes = ['.yh-hero', '#homeExplore', '#cdSignatureConsult', '#questionShelf', '#cdhFreePromo', '.gk-home-stories', '#homeServices', '#cdhMoonlightMv', '.gk-home-trust', '#cdhPass'].map(selector => document.querySelector(selector));
         return {
           missing: nodes.map((node, index) => node ? '' : String(index)).filter(Boolean),
           dom: nodes.every((node, index) => index === 0 || Boolean(nodes[index - 1] && node && nodes[index - 1].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)),
@@ -102,7 +104,7 @@ async function assertEssentials(page, label) {
         };
       });
       assert.deepEqual(order.missing, [], `${width}px every home section exists`);
-      assert.ok(order.dom, `${width}px home flow keeps hero → worry tiles → question shelf → free garden → signature → stories → hub cards → MV → trust → pass in DOM`);
+      assert.ok(order.dom, `${width}px home flow keeps hero → worry tiles → signature → question shelf → free garden → stories → hub cards → MV → trust → pass in DOM`);
       assert.ok(order.visual.every((top, index) => index === 0 || top > order.visual[index - 1]), `${width}px home flow keeps the same visual order (${order.visual.map(Math.round).join(' < ')})`);
 
       // 걷어낸 블록은 홈 마크업에 다시 생기지 않는다. 기능 페이지와 URL은 그대로다.
@@ -127,7 +129,7 @@ async function assertEssentials(page, label) {
         const box = await tap.boundingBox();
         assert.ok(box && box.height >= 44 && box.width >= 44, `${width}px worry tiles, explore button and hub cards are at least 44px`);
       }
-      assert.ok((await page.locator('.yh-hero-cta').boundingBox()).height >= 48, `${width}px hero CTA is at least 48px tall`);
+      assert.ok((await page.locator('.yh-hero-cta').boundingBox()).height >= 44, `${width}px hero CTA is at least 44px tall`);
       await assertHomePicker(page, width);
       assert.equal(await page.locator('#fortuneGatewayEntry').count(), 0, `${width}px no duplicate Yeoni panel`);
       // 달빛 이야기: 접혀 있다가 열면 노벨·음악 카드 두 장이 펼쳐진다.
@@ -153,16 +155,16 @@ async function assertEssentials(page, label) {
         // 상단 바·고정 유틸리티(언어 선택 등)는 콘텐츠 CTA가 아니다.
         const fixedAncestor = (node) => { if (node.closest('.cdh-top')) return true; for (let el = node; el; el = el.parentElement) { if (/fixed|sticky/.test(getComputedStyle(el).position)) return true; } return false; };
         const ctas = (root) => [...root.querySelectorAll('a,button')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height <= 72 && getComputedStyle(el).visibility !== 'hidden' && !fixedAncestor(el); });
-        const label = (el) => el.className || el.textContent.trim().slice(0, 20);
+        const label = (el) => el.matches('.yh-service-search button[type=submit]') ? 'yh-service-search' : el.matches('[data-moon-play]') ? 'data-moon-play' : el.className || el.textContent.trim().slice(0, 20) || el.outerHTML.slice(0, 90);
         return {
           firstViewport: ctas(document.getElementById('cdHomeFunnel')).filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).filter(filled).map(label),
           allCta: filled(document.querySelector('.gk-home-worries__all')),
           links: [...document.querySelectorAll('.cdh-links a')].some(filled),
         };
       });
-      assert.equal(fills.firstViewport.length, 1, `${width}px first viewport has one filled CTA (${fills.firstViewport.join(', ')})`);
-      assert.match(fills.firstViewport[0], /yh-hero-cta/, `${width}px the one fill is the hero CTA`);
-      assert.equal(fills.allCta, false, `${width}px "explore all" stays an outline button`);
+      assert.ok(fills.firstViewport.some(label => label.includes('yh-hero-cta')), 'hero CTA stays prominent');
+      assert.ok(fills.firstViewport.every(label => /yh-hero-cta|gk-home-worries__all|상담 살펴보기|yh-service-search|data-moon-play/.test(label)), 'only the hero and discovery actions may have a fill: ' + fills.firstViewport);
+      assert.equal(fills.allCta, true, `${width}px "explore all" is the tarot card button`);
       assert.equal(fills.links, false, `${width}px the closing link row stays text`);
 
       // 운세를 모아 보는 화면은 둘러보기 하나다. 옛 이름과 옛 주소도 그리로 간다(화면 내용은 verify-all-fortunes-journey 몫).

@@ -8,7 +8,7 @@ import {saveQuestionEntry,questionEntryHref,QUESTION_ENTRY_LIMIT} from '@/lib/fo
 import {domainEntries,type DomainId} from '@/app/yeongnyangi/_home/domain-registry';
 import styles from './QuestionJourney.module.css';
 import QuestionSpecialConsultations from './QuestionSpecialConsultations';
-import {useImageAlt} from '@/lib/i18n/useImageAlt';
+import ReadingGuide from '@/app/yeongnyangi/_components/ReadingGuide';
 
 const recommendationIcons:Record<string,typeof Heart>={
  money:Wallet,'marriage-compatibility':Heart,career:Briefcase,reconnect:MessageCircleHeart,
@@ -39,7 +39,6 @@ export function QuestionOffer({q,source,domain}:{q:QuestionGuide;source:string;d
  </section>;
 }
 export default function QuestionJourney({source='home'}:{source?:string}){
- const imgAlt=useImageAlt();
  const [selected,setSelected]=useState<QuestionGuide>();
  const [domain,setDomain]=useState<DomainId>();
  const domainGroup=useId();
@@ -137,7 +136,6 @@ export default function QuestionJourney({source='home'}:{source?:string}){
  return <section id="questions" className={`${styles.journey} ${styles.entry}`} aria-label="고민으로 시작하기">
   <div className={styles.intro}>
    <div><h2 suppressHydrationWarning data-cd-copy="yn.question.title">내 고민부터 골라요</h2><p>딱 맞는 질문이 없다면 직접 적어 주세요.</p></div>
-   <img className={styles.mascot} src="/assets/yeongnyangi/original/hero-480.webp" srcSet="/assets/yeongnyangi/original/hero-480.webp 480w, /assets/yeongnyangi/original/hero-800.webp 800w" sizes="(max-width: 560px) 64px, 88px" width="800" height="800" alt={imgAlt('yeongnyangiWaitingMoonHat','달빛 모자를 쓰고 상담을 기다리는 흰 고양이 영냥이')} loading="lazy" decoding="async"/>
   </div>
   <Exposure event="question_topics_view" source={source}/>
   <div className={styles.mode} role="group" aria-label="고민을 전하는 방법">
@@ -147,9 +145,10 @@ export default function QuestionJourney({source='home'}:{source?:string}){
   <div id="question-finder" className={styles.finder} hidden={writing}>
    <label htmlFor="concern-search" suppressHydrationWarning data-cd-copy="yn.question.search">떠오르는 말로 찾기</label>
    <div className={styles.searchBox}>
-    <input id="concern-search" ref={searchInput} type="search" value={search} placeholder="예) 이직, 연락, 가족" onChange={e=>{setSearch(e.target.value);setLimit(12);}}/>
+    <input id="concern-search" ref={searchInput} type="search" value={search} placeholder="예) 이직, 연락, 초융합, 흑월" maxLength={90} onChange={e=>{setSearch(e.target.value);setLimit(12);}}/>
     {(search||group!=='전체')&&<button type="button" aria-label="검색과 분야 초기화" onClick={resetSearch}><X size={18} aria-hidden="true"/></button>}
    </div>
+   {(group==='전체'||search.trim())&&<ReadingGuide query={search}/>}
    <details className={styles.filters} ref={filters}>
     <summary>
      <span id={concernGroupLabel} suppressHydrationWarning data-cd-copy="yn.question.category">고민 분야</span>

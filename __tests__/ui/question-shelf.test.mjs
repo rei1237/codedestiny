@@ -34,12 +34,14 @@ async function shelf(surface, { open = [], page = 200, app = false, before } = {
 }
 
 test('꽃정원 첫 화면 다음에 고민으로 찾기와 질문별 상담이 한 번씩 이어진다', () => {
-  const questionShelf = renderQuestionShelf({ surface: 'garden', text });
   const worries = renderHomeWorries(dictionary('ko', 'explore').explore);
-  const root = JSDOM.fragment(renderYehwaHome({ worries, questionShelf }));
+  const hero = JSDOM.fragment(renderYehwaHome({ worries }));
+  assert.ok(hero.querySelector('[data-home-hero] + #homeExplore'));
+  assert.equal(hero.querySelectorAll('[data-question-shelf]').length, 0);
+  const root = JSDOM.fragment(fs.readFileSync('index.html','utf8'));
   assert.equal(root.querySelectorAll('#homeExplore').length, 1);
-  assert.equal(root.querySelectorAll('[data-question-shelf]').length, 1);
-  assert.ok(root.querySelector('[data-home-hero] + #homeExplore + [data-question-shelf="garden"]'));
+  assert.equal(root.querySelectorAll('[data-question-shelf="garden"]').length, 1);
+  assert.ok(root.querySelector('#cdSignatureConsult').compareDocumentPosition(root.querySelector('#questionShelf')) & 4);
 });
 
 for (const surface of ['home', 'garden']) {
