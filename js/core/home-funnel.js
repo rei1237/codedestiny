@@ -111,48 +111,63 @@
     }
     if (slot && document.documentElement.lang.indexOf('ko') === 0) {
       var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var play = showcase.querySelector('[data-moon-play]');
       var count = showcase.querySelector('[data-moon-count]');
       var select = showcase.querySelector('select');
       var shortcuts = showcase.querySelectorAll('[data-moon-index]');
+      var delay = 5500;
       var timer, startTouch;
-      var paused = motion.matches || Boolean(navigator.connection && navigator.connection.saveData);
-      var visible = false, hovering = false;
+      var visible = !window.IntersectionObserver;
+      var pressing = false;
+      var keyboardFocus = false;
+      showcase.style.setProperty('--moon-delay', delay + 'ms');
       syncControls = function () {
         count.textContent = position.textContent;
         select.value = String(index);
         shortcuts.forEach(function (button, i) { button.setAttribute('aria-pressed', String(i === index)); });
       };
+      // 손을 떼거나 직접 고른 뒤에는 그 상담의 읽을 시간을 처음부터 다시 센다.
+      // 마우스가 지나가거나 터치한 버튼에 포커스가 남아도 정지 상태를 저장하지 않는다.
       refreshShowcase = function () {
         clearTimeout(timer);
-        play.setAttribute('aria-label', paused ? '자동 넘김 재생' : '자동 넘김 멈추기');
-        play.dataset.paused = String(paused);
-        var running = !paused && visible && !document.hidden && !letter.open && !hovering && !stage.contains(document.activeElement);
+        var running = visible && !motion.matches && !document.hidden && !letter.open && !pressing && !keyboardFocus;
         stage.setAttribute('aria-live', running ? 'off' : 'polite');
         if (running) timer = setTimeout(function () {
           if (!blocked()) render(index + 1);
           refreshShowcase();
-        }, 7500);
+        }, delay);
       };
       function choose(i) {
-        paused = true;
-        refreshShowcase();
         render(i);
+        refreshShowcase();
       }
       showcase.querySelectorAll('[data-moon-step]').forEach(function (button) {
         button.addEventListener('click', function () { choose(index + Number(button.dataset.moonStep)); });
       });
       shortcuts.forEach(function (button, i) { button.addEventListener('click', function () { choose(i); }); });
       select.addEventListener('change', function () { choose(Number(select.value)); });
-      play.addEventListener('click', function () { paused = !paused; hovering = false; refreshShowcase(); });
-      stage.addEventListener('mouseenter', function () { hovering = true; refreshShowcase(); });
-      stage.addEventListener('mouseleave', function () { hovering = false; refreshShowcase(); });
       showcase.addEventListener('focusin', function (event) {
-        if (event.target !== play) { paused = true; refreshShowcase(); }
+        keyboardFocus = !pressing && event.target.matches(':focus-visible');
+        refreshShowcase();
       });
+      showcase.addEventListener('focusout', function () {
+        keyboardFocus = false;
+        refreshShowcase();
+      });
+      showcase.addEventListener('pointerdown', function () {
+        keyboardFocus = false;
+        pressing = true;
+        refreshShowcase();
+      });
+      function release() {
+        if (!pressing) return;
+        pressing = false;
+        refreshShowcase();
+      }
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+      window.addEventListener('blur', release);
       slot.addEventListener('touchstart', function (event) {
         startTouch = event.touches.length === 1 ? event.touches[0] : null;
-        clearTimeout(timer);
       }, { passive: true });
       slot.addEventListener('touchend', function (event) {
         if (startTouch) {
@@ -160,18 +175,17 @@
           if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(end.clientY - startTouch.clientY)) choose(index + (dx < 0 ? 1 : -1));
         }
         startTouch = null;
-        refreshShowcase();
       }, { passive: true });
-      slot.addEventListener('touchcancel', refreshShowcase, { passive: true });
+      slot.addEventListener('touchcancel', function () { startTouch = null; }, { passive: true });
       if (window.IntersectionObserver) {
         new IntersectionObserver(function (entries) {
-          visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .35;
+          var inView = entries[entries.length - 1].isIntersecting;
+          if (visible === inView) return;
+          visible = inView;
           refreshShowcase();
-        }, { threshold: [0, .35] }).observe(showcase);
-      } else paused = true;
-      if (motion.addEventListener) motion.addEventListener('change', function () {
-        if (motion.matches) { paused = true; refreshShowcase(); }
-      });
+        }).observe(showcase);
+      }
+      if (motion.addEventListener) motion.addEventListener('change', refreshShowcase);
       document.addEventListener('visibilitychange', refreshShowcase);
       window.addEventListener('pageshow', refreshShowcase);
       window.addEventListener('pagehide', function () { clearTimeout(timer); });

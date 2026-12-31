@@ -60,6 +60,70 @@ test.afterEach(() => {
   }
 });
 
+test("대표 상담은 마우스를 올려 두거나 버튼으로 고른 뒤에도 순환하고, 화면 밖과 편지에서는 멈춘다", () => {
+  const jobs = new Set();
+  const media = { matches:false, addEventListener(event, handler) { this.change = handler; } };
+  let observe;
+  const window = boot({ before(win) {
+    win.matchMedia = () => media;
+    win.IntersectionObserver = class {
+      constructor(callback) { this.callback = callback; }
+      observe(node) { if (node.hasAttribute("data-moon-showcase")) observe = this.callback; }
+      disconnect() {}
+    };
+    const schedule = win.setTimeout.bind(win), clear = win.clearTimeout.bind(win);
+    win.setTimeout = (fn, delay, ...args) => {
+      if (delay !== 5500) return schedule(fn, delay, ...args);
+      jobs.add(fn);
+      return fn;
+    };
+    win.clearTimeout = key => { if (!jobs.delete(key)) clear(key); };
+    const doc = win.document;
+    for (const slide of doc.querySelectorAll("[data-signature-letter-slide]")) slide.prepend(doc.createElement("img"));
+    doc.getElementById("cdSignatureConsult").insertAdjacentHTML("afterbegin",
+      '<div data-moon-showcase hidden><span data-moon-count></span><button data-moon-step="1">다음</button>' +
+      '<select><option value="0">처음</option></select><div data-moon-slot></div></div>');
+  } });
+  const doc = window.document;
+  const advance = () => {
+    assert.equal(jobs.size, 1);
+    const [fn] = jobs;
+    jobs.delete(fn);
+    fn();
+  };
+  assert.equal(jobs.size, 0);
+  observe([{ isIntersecting:true, intersectionRatio:0.2 }]);
+  const stage = doc.querySelector("[data-moon-slot] [data-signature-letter-stage]");
+  stage.dispatchEvent(new window.MouseEvent("mouseenter"));
+  advance();
+  assert.equal(visibleTitle(window), "상담 2");
+  const button = doc.querySelector("[data-moon-step]");
+  button.dispatchEvent(new window.Event("pointerdown", { bubbles:true }));
+  assert.equal(jobs.size, 0);
+  button.focus();
+  window.dispatchEvent(new window.Event("pointerup"));
+  button.click();
+  assert.equal(visibleTitle(window), "상담 3");
+  advance();
+  assert.equal(visibleTitle(window), "상담 4");
+  doc.querySelector("[data-signature-open]").click();
+  assert.equal(jobs.size, 0);
+  doc.querySelector("[data-signature-letter-close]").click();
+  button.blur();
+  advance();
+  assert.equal(visibleTitle(window), "상담 5");
+  media.matches = true;
+  media.change();
+  assert.equal(jobs.size, 0);
+  media.matches = false;
+  media.change();
+  advance();
+  advance();
+  assert.equal(visibleTitle(window), "상담 1");
+  observe([{ isIntersecting:false }]);
+  assert.equal(jobs.size, 0);
+});
+
 test("첫 방문의 인라인 쿠키 안내는 상담 편지를 막지 않고 실제 모달은 보호한다", () => {
   const window = boot();
   const doc = window.document;

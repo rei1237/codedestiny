@@ -83,7 +83,7 @@ assert.deepEqual(
 );
 assert.deepEqual([...signatureLetter.querySelectorAll('[data-signature-letter-slide]')].slice(0,3).map(node=>node.dataset.cdService),['fusion-fortune','new-year-ai','heukwol']);
 assert.equal(signatureLetter.querySelector('[data-cd-service="heukwol"] a').hasAttribute('data-pvw-paid'),false);
-assert.ok(homeDocument.querySelector('[data-moon-showcase] [data-moon-play]'));
+assert.equal(homeDocument.querySelector('[data-moon-showcase] [data-moon-play]'), null);
 assert.equal(homeDocument.querySelectorAll('[data-moon-showcase] option').length,8);
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['love-secret-ai','new-year-ai','life-book-ai','heukwol']);
