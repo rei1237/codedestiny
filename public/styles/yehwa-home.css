@@ -748,7 +748,7 @@ html:not([lang="ko"]) #homeExplore .yh-service-search { display: none; }
 
 /* 세로가 짧은 폰에서 고민 타일 둘째 줄이 고정 하단 메뉴에 가리지 않게 위쪽 여백과 그림만 줄인다. */
 @media(max-width:699px) and (max-height:880px) {
-  #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] .yh-portrait-stage { height:min(41vw,174px); }
+  #cdHomeFunnel .yh-home [data-home-hero] .yh-character > .yh-portrait-stage { height:min(41vw,174px); }
   #cdHomeFunnel .yh-home #homeExplore { margin-top:12px; }
   #cdHomeFunnel .yh-home #homeExplore .gk-home-worries__all { min-height:54px; padding-block:3px; margin-bottom:12px; }
   #homeExplore .yh-service-search { margin-bottom:10px; }
