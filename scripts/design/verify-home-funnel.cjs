@@ -155,7 +155,7 @@ async function assertEssentials(page, label) {
         // 상단 바·고정 유틸리티(언어 선택 등)는 콘텐츠 CTA가 아니다.
         const fixedAncestor = (node) => { if (node.closest('.cdh-top')) return true; for (let el = node; el; el = el.parentElement) { if (/fixed|sticky/.test(getComputedStyle(el).position)) return true; } return false; };
         const ctas = (root) => [...root.querySelectorAll('a,button')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height <= 72 && getComputedStyle(el).visibility !== 'hidden' && !fixedAncestor(el); });
-        const label = (el) => el.matches('.yh-service-search button[type=submit]') ? 'yh-service-search' : el.matches('[data-moon-play]') ? 'data-moon-play' : el.className || el.textContent.trim().slice(0, 20) || el.outerHTML.slice(0, 90);
+        const label = (el) => el.matches('.yh-service-search button[type=submit]') ? 'yh-service-search' : el.className || el.textContent.trim().slice(0, 20) || el.outerHTML.slice(0, 90);
         return {
           firstViewport: ctas(document.getElementById('cdHomeFunnel')).filter((el) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }).filter(filled).map(label),
           allCta: filled(document.querySelector('.gk-home-worries__all')),
@@ -163,7 +163,7 @@ async function assertEssentials(page, label) {
         };
       });
       assert.ok(fills.firstViewport.some(label => label.includes('yh-hero-cta')), 'hero CTA stays prominent');
-      assert.ok(fills.firstViewport.every(label => /yh-hero-cta|gk-home-worries__all|상담 살펴보기|yh-service-search|data-moon-play/.test(label)), 'only the hero and discovery actions may have a fill: ' + fills.firstViewport);
+      assert.ok(fills.firstViewport.every(label => /yh-hero-cta|gk-home-worries__all|상담 살펴보기|yh-service-search/.test(label)), 'only the hero and discovery actions may have a fill: ' + fills.firstViewport);
       assert.equal(fills.allCta, true, `${width}px "explore all" is the tarot card button`);
       assert.equal(fills.links, false, `${width}px the closing link row stays text`);
 
