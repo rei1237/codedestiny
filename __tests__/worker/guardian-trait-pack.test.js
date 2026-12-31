@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { settleRecognitionRequest } from "../../lib/fortune/consultation-counsel.mjs";
 import { GEMINI_INPUT_TOKEN_HARD_LIMIT } from "../../lib/gemini-input-token-limit.mjs";
 import { __guardianShinsalTestUtils as utils, generateGuardianFortuneWithRealLLM } from "../../worker/lib/guardian-fortune-llm.js";
+import { calculateLifeBookAiSaju } from "../../worker/lib/life-book-ai-saju.js";
 import { seedGuardianPaidNarrative } from "../../worker/lib/guardian-paid-delivery.js";
 
 const { buildGuardianFortuneCallPrompt: build, estimateGuardianPromptTokens: tokens, supplementGuardianTraits: supplement } = utils;
@@ -12,7 +13,9 @@ const env = { NODE_ENV: "test", SAJU_GYEOKGUK_AUTHORITY_V2: "true", NATAL_TRAIT_
 const off = { ...env, TRAIT_PROFILE_V2: "" };
 const person = { birthDate: "1990-05-15", birthTime: "10:30", hasBirthTime: true, calendarType: "solar", gender: "female", topic: "money_work", mode: "yeoni", locale: "ko", targetDate: "2026-12-17", concern: "이직해도 될까요?",
   birthPlace: { city: "서울", country: "KR", latitude: 37.5665, longitude: 126.978, timezone: "Asia/Seoul" } };
-const seed = (category, flags = env, extra = {}) => seedGuardianPaidNarrative(flags, { ...person, category, ...extra }, "u", undefined, { tarotSeed: "fixed", env: flags });
+// Match the saved consultation year when generating the annual rows for the prompt fixtures.
+const calculators = { saju: birth => calculateLifeBookAiSaju(birth, { year: Number(person.targetDate.slice(0, 4)) }) };
+const seed = (category, flags = env, extra = {}) => seedGuardianPaidNarrative(flags, { ...person, category, ...extra }, "u", undefined, { tarotSeed: "fixed", env: flags, calculators });
 const call = (state, flags = env, extra = {}) => build({ input: state.input, context: state.context, env: flags, singleAttempt: true, acceptShortDraft: true, ...extra });
 // 기준 커밋 b4a46ba2e1 에서 잰 지시문. 시작한 상담과 예전 방식의 지시문은 한 글자도 바뀌지 않는다.
 const EXPECTED = { saju: "8e25f8a16b7ad2b7", ziwei: "55ba6e33f34cd8cc", tarot: "f8d016fe7445026b" };

@@ -613,7 +613,8 @@ describe("근거 경로 정규화(모든 판)", () => {
 
 // 2026-12-16 consultation-voice 2.4-0 의도 변경: 공통 레이어(추론 계약·페르소나·소단락·자미 맥락)의 면책·유보 지시를 걷어 내 모든 판의 해시를 다시 쟀다.
 test("판 1·2 프롬프트 바이트는 바뀌지 않는다(sha256 고정)", () => {
-  const saju = calculateLifeBookAiSaju(birthInfo);
+  // Keep the five yearly rows used when the 2026-12-16 prompt fixtures were recorded.
+  const saju = calculateLifeBookAiSaju(birthInfo, { year: 2026 });
   const hashOf = ({ consultationType }, version) => {
     const input = { consultationType, topic: "전체", birthInfo };
     const hash = createHash("sha256");
