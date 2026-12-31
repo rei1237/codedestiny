@@ -91,6 +91,14 @@ describe("checkConceptChapter", () => {
     expect(check(`${good} 무곡(묘)이 월지(묘)를 비춥니다.`).body).toBe(`${good} 무곡이 월지(묘)를 비춥니다.`);
   });
 
+  test("연말 날짜 메모를 빼고, 두 사람의 십성을 바꿔 부르면 근거 값으로 고친다", () => {
+    expect(check(`${good} 올해는 0일 남았으니 다가올 해를 봅니다. 이미 2026년 12월 31일인 올해는 남은 날이 없으므로, 2027년을 봅니다.`).body).toBe(`${good} 다가올 해를 봅니다. 2027년을 봅니다.`);
+    const pair = { ...evidence, facts: [...evidence.facts, { id: "pairTenGods", label: "서로에게 놓인 십성", value: "나에게 상대는 편관, 상대에게 나는 편재", detail: { partnerToMe: "편관", meToPartner: "편재" } }] };
+    const right = `${good} 상대에게 당신이 편재로 작용하고 당신에게 상대는 편관으로 놓입니다.`;
+    expect(check(`${good} 상대에게 당신이 편관으로 작용하고 당신에게 상대는 편재로 놓입니다.`, { evidence: pair }).body).toBe(right);
+    expect(check(right, { evidence: pair }).body).toBe(right);
+  });
+
   test("교정으로 줄어든 본문을 기준으로 분량을 잰다", () => {
     const padded = `${good}\n\n이 풀이는 재미로 보는 것이니 가볍게 참고해 주세요.`;
     const seen = [];
