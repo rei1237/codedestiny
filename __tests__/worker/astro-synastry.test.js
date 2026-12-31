@@ -2,6 +2,7 @@
 import { jest } from "@jest/globals";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from "../../lib/payment/free-fortune-policy.mjs";
 import { TEST_USER_ID, OTHER_USER_ID, testCard, profileCardModel } from "../fixtures/profile-card-model.mjs";
 
 // 점성술 시나스트리 궁합(유명인 compat-astro-synastry · 직접 입력 compat-astro-direct-synastry) — 회당 결제 50코인(/api/astro/synastry).
@@ -171,22 +172,30 @@ test("a direct partner name is text, never markup", async () => {
   expect(result.body.llmPayload.partnerName).toBe(name);
 });
 
-test.each([CELEB,DIRECT])('public %s accepts explicit pair and never spends or claims',async featureKey=>{
- auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
- verifyPerUsePayment.mockRejectedValue(new Error('must not spend'));claimRequestBillingEvidence.mockRejectedValue(new Error('must not claim'));
- const body=featureKey===CELEB?celebBody({profileId:'x1',requestId:''}):directBody({profileId:'x1',requestId:''});
- const result=await request(body);expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
- // 결제 요청 번호가 없는 공개 계산은 새 계산이라 가장 새 판(4판)이다(worker/lib/compat-request-edition.js).
- const options={temperamentFirst:true,myTimeKnown:true,partnerTimeKnown:true};
- const expected=featureKey===CELEB?syn.buildAstroCelebSynastry({chart:OTHER_CHART,celebChart:OTHER_CHART,celeb:syn.findAstroSynastryCeleb(HANNI),lang:'ko'},options):syn.buildAstroDirectSynastry({chart:OTHER_CHART,partnerChart:OTHER_CHART,partner:PARTNER,lang:'ko'},options);
- expect(result.body.html).toBe(expected.html);expect(result.body.result).toEqual(expected.result);
- expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:16,hour:3,minute:0});
- expect((await request({...body,requestId:'another-paid-request',partner:featureKey===DIRECT?{...PARTNER,time:'09:11'}:undefined})).status).toBe(200);
- expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();expect(claimRequestBillingEvidence).not.toHaveBeenCalled();
+describe("public readings during the free promotion", () => {
+  beforeEach(() => {
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test.each([CELEB,DIRECT])('public %s accepts explicit pair and never spends or claims',async featureKey=>{
+   auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
+   verifyPerUsePayment.mockRejectedValue(new Error('must not spend'));claimRequestBillingEvidence.mockRejectedValue(new Error('must not claim'));
+   const body=featureKey===CELEB?celebBody({profileId:'x1',requestId:''}):directBody({profileId:'x1',requestId:''});
+   const result=await request(body);expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
+   // 결제 요청 번호가 없는 공개 계산은 새 계산이라 가장 새 판(4판)이다(worker/lib/compat-request-edition.js).
+   const options={temperamentFirst:true,myTimeKnown:true,partnerTimeKnown:true};
+   const expected=featureKey===CELEB?syn.buildAstroCelebSynastry({chart:OTHER_CHART,celebChart:OTHER_CHART,celeb:syn.findAstroSynastryCeleb(HANNI),lang:'ko'},options):syn.buildAstroDirectSynastry({chart:OTHER_CHART,partnerChart:OTHER_CHART,partner:PARTNER,lang:'ko'},options);
+   expect(result.body.html).toBe(expected.html);expect(result.body.result).toEqual(expected.result);
+   expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:16,hour:3,minute:0});
+   expect((await request({...body,requestId:'another-paid-request',partner:featureKey===DIRECT?{...PARTNER,time:'09:11'}:undefined})).status).toBe(200);
+   expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();expect(claimRequestBillingEvidence).not.toHaveBeenCalled();
+  });
+  test.each([{date:'invalid'},{timezone:99},{partner:{...PARTNER,time:'25:00'}},{partner:{...PARTNER,latitude:91}}])('invalid explicit synastry input stays 400: %j',async patch=>{
+   const result=await request(directBody(patch));expect(result.status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();
+  });
 });
-test.each([{date:'invalid'},{timezone:99},{partner:{...PARTNER,time:'25:00'}},{partner:{...PARTNER,latitude:91}}])('invalid explicit synastry input stays 400: %j',async patch=>{
- const result=await request(directBody(patch));expect(result.status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(verifyPerUsePayment).not.toHaveBeenCalled();
-});
+
 test('unknown celebrity is rejected before calculation',async()=>{expect((await request(celebBody({celeb:{name:'unknown',birth:'2000-01-01'}}))).status).toBe(400);expect(swiss).not.toHaveBeenCalled();});
 test('astronomy failure remains retryable without leaked internals or a charge',async()=>{swiss.mockRejectedValue(new Error('private wasm path'));const result=await request(directBody());expect(result.status).toBe(503);expect(JSON.stringify(result)).not.toContain('private wasm');expect(verifyPerUsePayment).not.toHaveBeenCalled();});
 

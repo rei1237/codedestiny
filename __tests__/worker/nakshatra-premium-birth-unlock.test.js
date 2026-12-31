@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 // 나크샤트라 영구 해금 리포트 2종(지배성·다샤 인생지도) — 출생 기반(userId + birthKey + contentKey) 해금 배달 계약.
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from "@jest/globals";
@@ -188,12 +189,16 @@ test("per-use products keep their existing contract and need no profile", async 
   expect(findOne).not.toHaveBeenCalled();
 });
 
+afterEach(() => jest.restoreAllMocks());
+
 test.each(KINDS)('%s: own profile renders without any purchase, without modifying historical grants',async(kind,featureKey)=>{
+ jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
  const original=JSON.stringify(grants);const result=await request(kind);expect(result.status).toBe(200);expect(result.body.report).toBeTruthy();
  expect(swiss.mock.calls[0][1]).toMatchObject({year:1990,month:5,day:17});expect(JSON.stringify(grants)).toBe(original);expect(write).not.toHaveBeenCalled();
  expect((await request(kind,{...INPUT,profileId:'p3'})).status).toBe(200);expect(swiss.mock.calls.at(-1)[1].day).toBe(18);
 });
 test.each(KINDS)('%s: expired or refunded grants neither block new free calculations nor grant another account profile',async(kind,key)=>{
+ jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
  grant(key,{status:'REFUNDED'});const original=JSON.stringify(grants);
  expect((await request(kind)).status).toBe(200);expect((await request(kind,{...INPUT,profileId:'x1'})).status).toBe(403);
  expect(JSON.stringify(grants)).toBe(original);expect(write).not.toHaveBeenCalled();

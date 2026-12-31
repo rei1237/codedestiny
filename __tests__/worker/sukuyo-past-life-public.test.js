@@ -1,5 +1,6 @@
 /** @jest-environment node */
 import { jest } from '@jest/globals';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { TEST_USER_ID, OTHER_USER_ID, testCard, profileCardModel } from '../fixtures/profile-card-model.mjs';
 import { HttpError } from '../../worker/lib/http.js';
 import { buildSukuyoFromMoonLongitude } from '../../worker/lib/sukuyo-coordinate.js';
@@ -20,7 +21,9 @@ beforeEach(()=>{jest.clearAllMocks();auth.mockReset().mockResolvedValue({userId:
  archive.mockReset().mockImplementation(()=>{const q={sort:()=>q,lean:async()=>null};return q;});});
 const call=(patch={})=>route(new Request('https://example.test/api/sukuyo/past-life-reading',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profileId:'p1',partnerBirthDate:'1992-03-16',partnerName:'Partner',...patch})}),{});
 test('new past-life report keeps owned profile input and produces static result without payment or archive write',async()=>{
- const r=await call({userBirthDate:'2001-01-01'});expect(r.status).toBe(200);const body=await r.json();expect(body.source).toBe('public');expect(body.data.pastLifeStory).toBeTruthy();
+ const clock=jest.spyOn(Date,'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT)-1);
+ const r=await call({userBirthDate:'2001-01-01'}).finally(()=>clock.mockRestore());
+ expect(r.status).toBe(200);const body=await r.json();expect(body.source).toBe('public');expect(body.data.pastLifeStory).toBeTruthy();
  expect(profile).toHaveBeenCalledWith({userId:TEST_USER_ID,profileId:'p1'});expect(archive.mock.calls[0][0].userId).toBe(TEST_USER_ID);expect(astronomy.mock.calls[0][1].year).not.toBe(2001);expect(payment).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
 });
 test('past-life still requires login and refuses another account profile',async()=>{auth.mockRejectedValueOnce(new HttpError(401,'login'));expect((await call()).status).toBe(401);const r=await call({profileId:'x1'});expect(r.status).toBe(404);expect(astronomy).not.toHaveBeenCalled();expect(payment).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});

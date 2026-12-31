@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 // 나크샤트라 회당 상품(무후르타·VVIP 코덱스)은 결제 증빙이 없으면 본문을 주지 않는다.
 import { withSettle } from "../fixtures/per-use-settle-mock.mjs";
 import { jest } from "@jest/globals";
@@ -37,6 +38,10 @@ const call = (kind, body) => route(new Request(`https://example.test/api/nakshat
 }));
 
 
-test.each(['muhurta','vvip-codex'])('%s builds a deterministic report without payment calls',async kind=>{const response=await call(kind);expect(response.status).toBe(200);expect((await response.json()).report).toBeTruthy();expect(requireAuth).toHaveBeenCalledTimes(1);expect(verifyPerUsePayment).not.toHaveBeenCalled();});
+test.each(['muhurta','vvip-codex'])('%s builds a deterministic report without payment calls',async kind=>{
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+  const response=await call(kind);expect(response.status).toBe(200);expect((await response.json()).report).toBeTruthy();expect(requireAuth).toHaveBeenCalledTimes(1);expect(verifyPerUsePayment).not.toHaveBeenCalled();});
 test.each(['muhurta','vvip-codex'])('%s keeps login and input validation',async kind=>{requireAuth.mockRejectedValueOnce(new HttpError(401,'login required'));expect((await call(kind)).status).toBe(401);expect(swiss).not.toHaveBeenCalled();expect((await call(kind,{year:0})).status).toBe(400);expect(verifyPerUsePayment).not.toHaveBeenCalled();});
-test.each(['muhurta','vvip-codex'])('%s calculation failure does not trigger payment',async kind=>{swiss.mockResolvedValue(null);const response=await call(kind);expect(response.status).toBe(502);expect((await response.json()).reason).toBe('SWISS_MOON_UNAVAILABLE');expect(verifyPerUsePayment).not.toHaveBeenCalled();});
+test.each(['muhurta','vvip-codex'])('%s calculation failure does not trigger payment',async kind=>{
+  jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+  swiss.mockResolvedValue(null);const response=await call(kind);expect(response.status).toBe(502);expect((await response.json()).reason).toBe('SWISS_MOON_UNAVAILABLE');expect(verifyPerUsePayment).not.toHaveBeenCalled();});

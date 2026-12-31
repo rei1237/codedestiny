@@ -1,7 +1,7 @@
 /** @jest-environment node */
-import '../fixtures/free-fortune-campaign-clock.cjs';
 import { readFileSync } from 'node:fs';
 import { jest } from '@jest/globals';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { CURRENT_READING_EDITION, LUNAR_MANSION_EDITION, READING_EDITIONS } from '../../lib/consultation/reading-edition.mjs';
 
 // 문구 판 핀: 옛 글을 산 사람은 옛 글, 산 적 없는 사람은 새 글. 모르면 옛 글.
@@ -40,6 +40,9 @@ beforeEach(() => { jest.clearAllMocks(); queries.length = 0; for (const key of O
 const call = (path, body, headers = { Authorization: 'Bearer t' }) => new Request(`https://example.test${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 const KEY = 'rpt_quantumCard';
 const NEW = new Date(READING_EDITIONS[0].startsAt); const OLD = new Date(NEW.getTime() - 1);
+// The timeout test restores real timers. Pin only the free-route cases, independently of test order.
+const duringPromotion = () => jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+afterEach(() => jest.restoreAllMocks());
 
 test('the cookie names are the ones auth.js uses', () => {
   const source = readFileSync('worker/lib/auth.js', 'utf8');
@@ -47,6 +50,7 @@ test('the cookie names are the ones auth.js uses', () => {
 });
 
 test('a visitor without credentials gets the new copy and is never looked up', async () => {
+  duringPromotion();
   for (const headers of [{}, { Authorization: 'Bearer ' }, { Authorization: 'Bearer null' }, { Cookie: 'theme=dark; fortune_auth_token=' }]) {
     expect(hasCredentials(call('/x', {}, headers))).toBe(false);
     expect(await resolveReadingEdition(call('/x', {}, headers), {}, KEY)).toBe(CURRENT_READING_EDITION);
@@ -70,6 +74,7 @@ test('legacy feature arrays have no time, so they keep the original copy', async
 });
 
 test('a purchase after the cutoff, or no purchase at all, gets the new copy', async () => {
+  duringPromotion();
   expect(await resolveReadingEdition(call('/x', {}), {}, KEY)).toBe(CURRENT_READING_EDITION);
   rows.ContentEntitlement = [{ unlockedAt: NEW, createdAt: NEW }];
   expect(await resolveReadingEdition(call('/x', {}), {}, KEY)).toBe(2);
@@ -97,6 +102,7 @@ test('a lookup that hangs falls back to the original copy', async () => {
 
 const section = async (body, headers) => (await (await handleSajuSection(call('/api/saju/section', { birth: { date: '1990-05-15' }, ...body }, headers), {})).json()).html;
 test('the free public route serves new copy to visitors and the original to earlier buyers', async () => {
+  duringPromotion();
   expect(await section({ featureKey: KEY }, {})).toBe('<p>새 글입니다.</p>');
   expect(await section({ featureKey: KEY })).toBe('<p>새 글입니다.</p>');
   rows.ContentEntitlement = [{ createdAt: OLD }];
@@ -108,6 +114,7 @@ test('the free public route serves new copy to visitors and the original to earl
 });
 
 test('/api/reading-edition rewrites only what the page sent, and only for the new edition', async () => {
+  const clock = duringPromotion();
   const ask = async (body, headers) => { const response = await handleReadingEdition(call('/api/reading-edition', body, headers), {}); expect(response.headers.get('Cache-Control')).toContain('no-store'); return [response.status, await response.json()]; };
   const body = { featureKey: 'vedic_basic_reading', texts: ['옛 글입니다.', '제목'] };
   expect(await ask(body, {})).toEqual([200, { ok: true, featureKey: 'vedic_basic_reading', edition: CURRENT_READING_EDITION, texts: ['새 글입니다.', '제목'] }]);
@@ -115,6 +122,7 @@ test('/api/reading-edition rewrites only what the page sent, and only for the ne
   expect(await ask(body)).toEqual([200, { ok: true, featureKey: 'vedic_basic_reading', edition: 1 }]);
   for (const bad of [{ ...body, featureKey: KEY }, { ...body, texts: [] }, { ...body, texts: [1] }, { ...body, texts: ['가'.repeat(2_001)] }, { ...body, texts: Array(31).fill('가'.repeat(2_000)) }]) expect((await ask(bad, {}))[0]).toBe(400);
   // 지금도 파는 상품은 기준 뒤 구매 기록이 있어야 새 문구를 받는다.
+  clock.mockRestore();
   const sold = { featureKey: 'saju-guardian-unlock', texts: ['옛 글입니다.'] };
   delete rows.Payment;
   expect((await ask(sold, {}))[1].edition).toBe(1); expect((await ask(sold))[1].edition).toBe(1);
@@ -138,6 +146,7 @@ test('every route that renders an editioned product passes through the edition',
 });
 
 test('the lunar mansion table reaches only readings bought from its edition on', async () => {
+  duringPromotion();
   const { editionMansionRule } = await import('../../worker/lib/reading-edition.js');
   const on = { NATAL_MANSION_LUNAR_TABLE_V1: 'true' }, key = 'sukuyo-nature-deep-dive';
   const since = new Date(READING_EDITIONS.find(({ edition }) => edition === LUNAR_MANSION_EDITION).startsAt);

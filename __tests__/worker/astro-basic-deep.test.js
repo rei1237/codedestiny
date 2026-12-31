@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { jest } from "@jest/globals";
 import { readFileSync } from "node:fs";
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from "../../lib/payment/free-fortune-policy.mjs";
 import { TEST_USER_ID, OTHER_USER_ID, testCard, profileCardModel } from "../fixtures/profile-card-model.mjs";
 import { computeBirthKey, toBirthEntitlementProfileId } from "../../worker/lib/birth-key.js";
 
@@ -176,13 +177,20 @@ test.each(["section_summary", "life-book-ai-consultation", "unknown"])("account 
   expect(findOne).not.toHaveBeenCalled();
 });
 
-test.each(['', 'x1', '__user__', 'p1'])('public basic reading ignores profile %s and uses explicit birth', async profileId => {
- auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
- const result=await request({...INPUT,profileId,date:'2001-01-01',time:'03:00',chart:{forged:true}});
- expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
- expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:1,hour:3,minute:0});expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
- const original=await request({...INPUT,profileId});
- const expected=natalReading.build(fixture.chart,{name:INPUT.name,birth:fixture.birth,today:original.body.asOf,timeKnown:true});
- expect(original.body.report).toEqual(expected);expect(original.body.html).toBe(natalReading.render(expected)+natalReading.renderDeep(expected));
+describe("public readings during the free promotion", () => {
+  beforeEach(() => {
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test.each(['', 'x1', '__user__', 'p1'])('public basic reading ignores profile %s and uses explicit birth', async profileId => {
+   auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
+   const result=await request({...INPUT,profileId,date:'2001-01-01',time:'03:00',chart:{forged:true}});
+   expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
+   expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:1,hour:3,minute:0});expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
+   const original=await request({...INPUT,profileId});
+   const expected=natalReading.build(fixture.chart,{name:INPUT.name,birth:fixture.birth,today:original.body.asOf,timeKnown:true});
+   expect(original.body.report).toEqual(expected);expect(original.body.html).toBe(natalReading.render(expected)+natalReading.renderDeep(expected));
+  });
+  test('a profile id alone cannot supply birth data',async()=>{expect((await request({profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
 });
-test('a profile id alone cannot supply birth data',async()=>{expect((await request({profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});

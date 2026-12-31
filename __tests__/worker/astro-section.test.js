@@ -2,6 +2,7 @@
 import { jest } from "@jest/globals";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from "../../lib/payment/free-fortune-policy.mjs";
 import { createRequire } from "node:module";
 import { TEST_USER_ID, OTHER_USER_ID, testCard, profileCardModel } from "../fixtures/profile-card-model.mjs";
 import { computeBirthKey, toBirthEntitlementProfileId } from "../../worker/lib/birth-key.js";
@@ -194,54 +195,61 @@ describe("astro_yearly_transit (앞으로 12개월)", () => {
   });
 });
 
-test.each(ASTRO_SECTION_FEATURE_KEYS)('public %s calculates explicit birth without any database access',async featureKey=>{
- auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
- const result=await request({...INPUT,featureKey,profileId:'x1',date:'2001-01-01',time:'03:00',chart:{forged:true}});
- expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
- // 로그인 정보가 없는 요청은 지금 처음 보는 사람이다 — 가장 새 판(4판)이라 Placidus 하우스 본문에 2판 문구를 입히고 "타고난 결"을 앞에 둔다(3-2).
- // 1판(PARITY, 홀사인) 본문은 렌더러 기본값으로 그대로 남는다.
- const first=buildAstroSectionHtml({featureKey,chart:swissChart(FIXTURES.b1.chart)});expect(sha(first.html)).toBe(PARITY['ko|b1|chart|'+featureKey]);
- const placidus=buildAstroSectionHtml({featureKey,chart:swissChart(FIXTURES.b1.chart),houses:'placidus'});
- expect(result.body.html).toBe(withAstroTemperament(applyReadingCopy(featureKey,placidus).html,astroSectionTemperament({featureKey,chart:swissChart(FIXTURES.b1.chart)})));
- expect(result.body.html).toContain('data-astro-temperament="v4"');
- expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:1,hour:3,minute:0});expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
-});
-test('public yearly reading uses explicit birth and server date, without payment or profile lookup',async()=>{
- jest.spyOn(Date,'now').mockReturnValue(Date.parse('2026-10-04T03:00:00Z'));
- try{const result=await request({...INPUT,featureKey:YEARLY,profileId:'x1',transitTz:9,today:'2030-01-01'});
- expect(result.status).toBe(200);const expected=buildAstroYearlyReading({chart:swissChart(FIXTURES.b1.chart),timeKnown:true,birth:FIXTURES.b1.birth,today:'2026-10-04',tz:9,lonsAt});
- expect(result.body.html).toBe(applyReadingCopy(YEARLY,expected).html);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();}finally{jest.restoreAllMocks();}
-});
-test('profile-only public input is invalid rather than reading the private card',async()=>{expect((await request({featureKey:KEY,profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
+describe("public readings during the free promotion", () => {
+  beforeEach(() => {
+    jest.spyOn(Date, "now").mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1);
+  });
+  afterEach(() => jest.restoreAllMocks());
 
-// 태어난 시각을 모르는 사람(1990-10-14 서울). 달은 이날 16:20 무렵 사자자리(150도 앞)에서 처녀자리로 넘어간다(JPL Horizons).
-const UNKNOWN = { date: '1990-10-14', time: '', timeKnown: false };
-const moonByHour = () => swiss.mockImplementation(async (_env, input) => {
-  const sky = swissChart(FIXTURES.b1.noon);
-  sky.planets.Moon = { longitude: 147.63 + (input.hour + input.minute / 60 - 12) * 0.5475 };
-  return sky;
-});
-test.each(ASTRO_SECTION_FEATURE_KEYS)('%s read without a birth time rests on the sun and planets, never on houses or angles of the hour', async (featureKey) => {
-  moonByHour();
-  const { status, body } = await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey });
-  expect(status).toBe(200);
-  expect(body.html).not.toMatch(/하우스|상승|천정|\bASC\b|\bMC\b|\d+H\b|undefined|NaN|\[object/);
-  expect(body.html).not.toMatch(/<(p|strong|span|article|h4)[^>]*>\s*<\/\1>/);
-  expect(body.html).toMatch(/천칭자리|염소자리/);
-  // 문단마다 다른 말을 한다.
-  const lines = body.html.replace(/<[^>]+>/g, '\n').split(/\n|(?<=\.)\s/).map((line) => line.trim()).filter((line) => line.length > 14);
-  expect(lines.filter((line, index) => lines.indexOf(line) !== index)).toEqual([]);
-});
-test('the moon that changed signs on an unknown-hour birthday is told as both signs', async () => {
-  moonByHour();
-  const body = (await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey: 'astro_relationship_deep' })).body;
-  expect(body.html).toContain('사자자리에서 처녀자리로 건너갔습니다');
-});
-test('someone who may have bought before reopens the same words, without a birth time too', async () => {
-  // 로그인 흔적이 있는데 구매 기록을 읽지 못하면 옛 구매자로 본다.
-  moonByHour();
-  const response = await handleAstroRoutes(new Request('https://example.test/api/astro/section', {
-    method: 'POST', body: JSON.stringify({ ...INPUT, ...UNKNOWN, profileId: undefined }), headers: { 'content-type': 'application/json', authorization: 'Bearer old-buyer' },
-  }), {});
-  expect(sha((await response.json()).html)).toBe(PARITY[`ko|b1|noon|${KEY}`]);
+  test.each(ASTRO_SECTION_FEATURE_KEYS)('public %s calculates explicit birth without any database access',async featureKey=>{
+   auth.mockRejectedValue(new Error('must not authenticate'));connectDb.mockRejectedValue(new Error('must not read DB'));
+   const result=await request({...INPUT,featureKey,profileId:'x1',date:'2001-01-01',time:'03:00',chart:{forged:true}});
+   expect(result.status).toBe(200);expect(result.body.accessSource).toBe('public');
+   // 로그인 정보가 없는 요청은 지금 처음 보는 사람이다 — 가장 새 판(4판)이라 Placidus 하우스 본문에 2판 문구를 입히고 "타고난 결"을 앞에 둔다(3-2).
+   // 1판(PARITY, 홀사인) 본문은 렌더러 기본값으로 그대로 남는다.
+   const first=buildAstroSectionHtml({featureKey,chart:swissChart(FIXTURES.b1.chart)});expect(sha(first.html)).toBe(PARITY['ko|b1|chart|'+featureKey]);
+   const placidus=buildAstroSectionHtml({featureKey,chart:swissChart(FIXTURES.b1.chart),houses:'placidus'});
+   expect(result.body.html).toBe(withAstroTemperament(applyReadingCopy(featureKey,placidus).html,astroSectionTemperament({featureKey,chart:swissChart(FIXTURES.b1.chart)})));
+   expect(result.body.html).toContain('data-astro-temperament="v4"');
+   expect(swiss.mock.calls[0][1]).toMatchObject({year:2001,month:1,day:1,hour:3,minute:0});expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();
+  });
+  test('public yearly reading uses explicit birth and server date, without payment or profile lookup',async()=>{
+   jest.spyOn(Date,'now').mockReturnValue(Date.parse('2026-10-04T03:00:00Z'));
+   try{const result=await request({...INPUT,featureKey:YEARLY,profileId:'x1',transitTz:9,today:'2030-01-01'});
+   expect(result.status).toBe(200);const expected=buildAstroYearlyReading({chart:swissChart(FIXTURES.b1.chart),timeKnown:true,birth:FIXTURES.b1.birth,today:'2026-10-04',tz:9,lonsAt});
+   expect(result.body.html).toBe(applyReadingCopy(YEARLY,expected).html);expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();}finally{jest.restoreAllMocks();}
+  });
+  test('profile-only public input is invalid rather than reading the private card',async()=>{expect((await request({featureKey:KEY,profileId:'p1'})).status).toBe(400);expect(swiss).not.toHaveBeenCalled();expect(auth).not.toHaveBeenCalled();expect(connectDb).not.toHaveBeenCalled();expect(findOne).not.toHaveBeenCalled();expect(write).not.toHaveBeenCalled();});
+
+  // 태어난 시각을 모르는 사람(1990-10-14 서울). 달은 이날 16:20 무렵 사자자리(150도 앞)에서 처녀자리로 넘어간다(JPL Horizons).
+  const UNKNOWN = { date: '1990-10-14', time: '', timeKnown: false };
+  const moonByHour = () => swiss.mockImplementation(async (_env, input) => {
+    const sky = swissChart(FIXTURES.b1.noon);
+    sky.planets.Moon = { longitude: 147.63 + (input.hour + input.minute / 60 - 12) * 0.5475 };
+    return sky;
+  });
+  test.each(ASTRO_SECTION_FEATURE_KEYS)('%s read without a birth time rests on the sun and planets, never on houses or angles of the hour', async (featureKey) => {
+    moonByHour();
+    const { status, body } = await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey });
+    expect(status).toBe(200);
+    expect(body.html).not.toMatch(/하우스|상승|천정|\bASC\b|\bMC\b|\d+H\b|undefined|NaN|\[object/);
+    expect(body.html).not.toMatch(/<(p|strong|span|article|h4)[^>]*>\s*<\/\1>/);
+    expect(body.html).toMatch(/천칭자리|염소자리/);
+    // 문단마다 다른 말을 한다.
+    const lines = body.html.replace(/<[^>]+>/g, '\n').split(/\n|(?<=\.)\s/).map((line) => line.trim()).filter((line) => line.length > 14);
+    expect(lines.filter((line, index) => lines.indexOf(line) !== index)).toEqual([]);
+  });
+  test('the moon that changed signs on an unknown-hour birthday is told as both signs', async () => {
+    moonByHour();
+    const body = (await request({ ...INPUT, ...UNKNOWN, profileId: undefined, featureKey: 'astro_relationship_deep' })).body;
+    expect(body.html).toContain('사자자리에서 처녀자리로 건너갔습니다');
+  });
+  test('someone who may have bought before reopens the same words, without a birth time too', async () => {
+    // 로그인 흔적이 있는데 구매 기록을 읽지 못하면 옛 구매자로 본다.
+    moonByHour();
+    const response = await handleAstroRoutes(new Request('https://example.test/api/astro/section', {
+      method: 'POST', body: JSON.stringify({ ...INPUT, ...UNKNOWN, profileId: undefined }), headers: { 'content-type': 'application/json', authorization: 'Bearer old-buyer' },
+    }), {});
+    expect(sha((await response.json()).html)).toBe(PARITY[`ko|b1|noon|${KEY}`]);
+  });
 });

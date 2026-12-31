@@ -1,4 +1,11 @@
 /** @jest-environment node */
+import { jest } from '@jest/globals';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
+
+// 토스의 나크샤트라 리포트는 무료 행사 중에만 프로필 조회 단계로 진입한다.
+beforeEach(() => { jest.spyOn(Date, 'now').mockReturnValue(Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 1); });
+afterEach(() => jest.restoreAllMocks());
+
 let readOwnedMansionReport;
 beforeAll(async()=>{({readOwnedMansionReport}=await import('../../worker/toss/mansion-reports.js'));});
 const request=new Request('https://code-destiny.com/api/toss/nakshatra/muhurta',{method:'POST'});
