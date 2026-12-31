@@ -11,7 +11,8 @@ export function kstWall(at: Date): KstWall {
 /** The 세운 year in force at an instant. It turns at 입춘 (around 4 February), not on 1 January. */
 export function sexagenaryYearAt(at: Date): number {
   const wall = kstWall(at);
-  return ganji(wall)?.meta.sexagenaryYear ?? wall.year;
+  const meta = ganji(wall)?.meta as { sexagenaryYear?: number } | undefined;
+  return meta?.sexagenaryYear ?? wall.year;
 }
 
 /** Same, for a consultation date (YYYY-MM-DD) read at KST noon. */
