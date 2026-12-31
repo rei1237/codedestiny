@@ -2,6 +2,7 @@ import {workersAiInputTokenUpperBound} from "../../lib/workers-ai-input-token-li
 import {readConsultationHistory} from "../lib/consultation-life-history.js";
 import {guardLifeHistoryContradiction} from "../../lib/life-calibration/personal-history-block.mjs";
 import type {LifeHistoryLoader} from "./service";
+import {politeProfileFacts,yeoniPolite} from './fortune/ask/yeoni-speech';
 import {followupTopic,prioritizeFollowupFacts,followupTopicPrompt} from './fortune/ask/followup-topic';
 import {escapeAskData} from '../lib/question-intent.js';
 import {TAROT_SAFETY_NOTICE} from '../../lib/tarot/paid-reading-contract.mjs';
@@ -107,7 +108,9 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  const traits=traitReadingOf(snapshot.analysis);
  // Preserve each chapter's fact IDs, domain and time scope while collecting its permitted evidence.
  const permitted=Object.values(snapshot.analysis.contexts).flatMap((ctx:any)=>snapshot.manifest.flatMap((chapter:any)=>selectChapterFacts(ctx,chapter,snapshot.analysis.topicId,snapshot.answerVoice)));
- const {facts,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.filter((fact:Evidence)=>!traits||fact.label!=='natalProfile').map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
+ const politeYeoni=locale==='ko'&&snapshot.manifest.some((chapter:any)=>chapter.answerVersion);
+ const {facts:picked,focusFactIds}=prioritizeFollowupFacts([...new Map<string,Evidence>(permitted.filter((fact:Evidence)=>!traits||fact.label!=='natalProfile').map((fact:Evidence)=>[JSON.stringify(fact),fact] as const)).values()],topic.intent.primary);
+ const facts=politeYeoni?politeProfileFacts(picked):picked;
  const budget=contract.readingBudget?.followup;
  const budgetGuide=Array.isArray(budget)&&budget.length===2&&budget.every((n:unknown)=>Number.isSafeInteger(n)&&Number(n)>0)?budget:null;
  const {contract:recognitionContract,delivery:recognitionDelivery,...recognition}=traits?traitRecognition(traits,'followup'):buildRecognition(explanationFacts(facts) as Evidence[],Object.keys(snapshot.analysis.contexts),'followup');
@@ -193,6 +196,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
     reply.text=guardLifeHistoryContradiction(reply.text,usedHistory.facts).text;
     Object.assign(reply,{usedLifeHistory:true});
   }
+  if(politeYeoni&&!crisis&&!blocked)reply.text=yeoniPolite(reply.text);
   const funded=await readRequest(env,userId,id); // Recheck funding/revocation before persisting.
   if(funded.state!=='COMPLETED'||deliveryRefundPending(funded)||!hasRequestAccess(funded))throw new FortuneError('FOLLOWUP_NOT_AVAILABLE',409);
   await saveConversation(env,userId,id,next,finishConversation(next,token,reply,contract.followups,intent));

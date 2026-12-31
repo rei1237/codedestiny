@@ -172,7 +172,8 @@ export function supplementTimingVoice(body:ChapterBody,input:TimingInput):{body:
   return {body:{...body,blocks:body.blocks.map((block,index)=>index!==at?block:{...block,paragraphs:[...paragraphs,...block.paragraphs],...(ids.length&&Array.isArray(block.sources)?{sources:[...new Set([...block.sources,...ids])]}:{})})},added:missing.map(row=>row.name)};
  }
  // The opening chapter answers the question: its timing slot names the year the answer is about.
- if(chapter.ordinal!==0||!Array.isArray(body.questionAnswers)||!body.questionAnswers.length)return none;
+ // 연이 한 질문의 짧은 답은 결과 화면 맨 위에 그대로 놓인다. 시기는 요청에서 부르게 하고(yeoniShortAnswer), 뜻 없는 연도 문장을 뒤에 붙이지 않는다.
+ if(chapter.answerVersion||chapter.ordinal!==0||!Array.isArray(body.questionAnswers)||!body.questionAnswers.length)return none;
  const years=(input.analysis?.consultation?.period?.years||[]).map((row:any)=>Number(row?.year)).filter(Boolean) as number[];
  const base=yearOf(String(input.analysis?.consultation?.asOf||''));
  const wanted:TimingScope=years.includes(base+1)&&!years.includes(base)?'nextYear':'year';
