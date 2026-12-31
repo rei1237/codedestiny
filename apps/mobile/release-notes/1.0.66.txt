@@ -1,0 +1,42 @@
+<ko-KR>
+둘러보기 화면을 새로 만들었습니다. 고민이나 주제를 고르면 맞는 운세를 그림 카드로 보여 드려요.
+무엇을 볼지 모르겠다면 연이가 카드 세 장을 골라 드립니다.
+즐겨찾기한 운세와 최근 본 운세를 한곳에서 다시 열 수 있어요.
+영냥이가 영냥이 첫 화면에서 움직이고 손짓에 반응합니다.
+글자와 그림이 더 잘 보이도록 화면을 차분하게 다듬었습니다.
+</ko-KR>
+<en-US>
+The Explore screen is new. Pick a worry or topic to see matching readings as picture cards.
+Not sure where to start? Yeoni picks three cards for you.
+Reopen your favorites and recently viewed readings in one place.
+Yeongnyangi the cat now moves and responds to touch on its home screen.
+Calmer screens make text and artwork easier to see.
+</en-US>
+<en-GB>
+The Explore screen is new. Pick a worry or topic to see matching readings as picture cards.
+Not sure where to start? Yeoni picks three cards for you.
+Reopen your favorites and recently viewed readings in one place.
+Yeongnyangi the cat now moves and responds to touch on its home screen.
+Calmer screens make text and artwork easier to see.
+</en-GB>
+<en-AU>
+The Explore screen is new. Pick a worry or topic to see matching readings as picture cards.
+Not sure where to start? Yeoni picks three cards for you.
+Reopen your favorites and recently viewed readings in one place.
+Yeongnyangi the cat now moves and responds to touch on its home screen.
+Calmer screens make text and artwork easier to see.
+</en-AU>
+<en-CA>
+The Explore screen is new. Pick a worry or topic to see matching readings as picture cards.
+Not sure where to start? Yeoni picks three cards for you.
+Reopen your favorites and recently viewed readings in one place.
+Yeongnyangi the cat now moves and responds to touch on its home screen.
+Calmer screens make text and artwork easier to see.
+</en-CA>
+<ja-JP>
+「探す」画面を新しくしました。悩みやテーマを選ぶと、合う占いを絵のカードで表示します。
+迷ったときは、ヨニがカードを3枚選びます。
+お気に入りと最近見た占いを、まとめて開き直せます。
+猫のヨンニャンイが専用トップ画面で動き、タッチに反応します。
+文字と絵が見やすいよう、画面を落ち着いた雰囲気に整えました。
+</ja-JP>
