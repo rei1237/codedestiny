@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import { buildCrystalSoulV3Reading } from '../../lib/tarot/crystal-soul-reading.mjs';
 import { getYeongnyangiDeckText } from '../../lib/tarot/yeongnyangi-deck-copy.mjs';
 
@@ -76,6 +77,8 @@ test('a late app language updates the crystal reader, retains card identity and 
   }
 
   try {
+    // This fixture exercises the translated promotional CTA. Only the page clock is fixed.
+    win.Date.now = () => Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT) - 60_000;
     win.eval(bundle.outputFiles[0].text);
     await waitFor(() => one('.crystal-title-row h1')?.textContent === '원석 소울 타로', 'Korean query before the Android locale arrives');
     assert.equal(one('#crystal-reading-language'), null);

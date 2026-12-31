@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { FREE_FORTUNE_PROMO_EXPIRES_AT } from '../../lib/payment/free-fortune-policy.mjs';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { dailyConsultations, isDailyConsultationOnSale } from '../../components/fortune/scroll/daily-consultations.mjs';
@@ -25,7 +26,7 @@ test('recommendations use current sale entries and published consultation covers
     assert.equal(row.image, '/images/story-comics/'+id+'/cover-640.webp');
     assert.ok(existsSync(new URL('../../public'+row.image, import.meta.url)));
   }
-  for (const id of ['missing','daily-fortune-reading','tarot-myeongri-three-card']) assert.equal(isDailyConsultationOnSale(id),false);
+  for (const id of ['missing','tarot-myeongri-three-card']) assert.equal(isDailyConsultationOnSale(id),false);
 });
 
 test('prioritize the reading, cap and deduplicate, never forward the signal', () => {
@@ -35,4 +36,12 @@ test('prioritize the reading, cap and deduplicate, never forward the signal', ()
   assert.deepEqual(dailyConsultations('tarot',['안부','연락']).map(row=>row.id),['tea','karma']);
   assert.equal(dailyConsultations('zodiac',['별자리']).length,1);
   assert.equal(dailyConsultations('saju',[]).length,0);
+});
+
+test('the daily reading returns to sale at the configured end of the promotion', t => {
+  const end = Date.parse(FREE_FORTUNE_PROMO_EXPIRES_AT);
+  t.mock.timers.enable({apis: ['Date'], now: end - 1});
+  assert.equal(isDailyConsultationOnSale('daily-fortune-reading'), false);
+  t.mock.timers.setTime(end);
+  assert.equal(isDailyConsultationOnSale('daily-fortune-reading'), true);
 });
