@@ -24,7 +24,7 @@ export default function MoonlightSeason(){
     return ()=>window.removeEventListener('code-destiny:toss-back',back);
   },[chapter]);
   if(!chapter||!page)return <section><h1>{season.title}</h1>
-    <p>엉킨 운을 풀어 가는 연이와 영냥이의 이야기를 읽어 보세요.</p>
+    <p>{season.chapters.length?'엉킨 운을 풀어 가는 연이와 영냥이의 이야기를 읽어 보세요.':'지금 공개된 웹툰 회차가 없어요.'}</p>
     {season.chapters.map(item=><article className="paper" key={item.slug}><h2>{item.no}화 · {item.title}</h2><p>{item.logline}</p><Button onClick={()=>open(item.slug)}>{item.no}화 읽기 · {item.pages.length}쪽</Button>{savedPage(item.slug,item.pages.length)>0&&<Button variant="weak" onClick={()=>open(item.slug,savedPage(item.slug,item.pages.length))}>{savedPage(item.slug,item.pages.length)}쪽부터 이어 보기</Button>}</article>)}
     {season.next&&<p>다음 공개 예정 {season.next}</p>}</section>;
   return <section><h1>{chapter.no}화 · {chapter.title}</h1>

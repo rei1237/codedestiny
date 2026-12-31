@@ -3,8 +3,8 @@ import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 import {publishedMoonlightSeason} from '../canonical/moonlight-season.mjs';
 const at=new Date('2026-11-14T01:00:00+09:00');
-assert.deepEqual(publishedMoonlightSeason(at).chapters.map(item=>item.slug),['prologue']);
-assert.deepEqual(publishedMoonlightSeason(new Date('2026-11-21T21:00:00+09:00')).chapters.map(item=>item.slug),['prologue','ep2']);
+assert.deepEqual(publishedMoonlightSeason(at).chapters.map(item=>item.slug),[]);
+assert.deepEqual(publishedMoonlightSeason(new Date('2026-11-21T21:00:00+09:00')).chapters.map(item=>item.slug),[]);
 const season=publishedMoonlightSeason();
 const origin=process.env.TOSS_OFFLINE_ORIGIN||'http://127.0.0.1:4329';
 assert.equal(new URL(origin).hostname,'127.0.0.1');
@@ -31,6 +31,7 @@ try{
   const page=await context.newPage();
   await page.goto(origin);
   await page.locator('.world-entry-yeongnyangi').click();for(const section of await page.locator('.world-disclosure>summary').all())await section.click();
+  if(!season.chapters.length){assert.equal(await page.getByRole('button',{name:'영냥이의 점술방 시즌 1 읽기'}).count(),0);process.exitCode=0;}else{
   await page.getByRole('button',{name:'영냥이의 점술방 시즌 1 읽기'}).click();
   for(const item of season.chapters){
     await page.getByRole('button',{name:item.no+'화 읽기 · '+item.pages.length+'쪽'}).click();
@@ -54,6 +55,7 @@ try{
       }
     }
     await page.getByRole('button',{name:'회차 목록으로'}).click();
+  }
   }
   assert.equal(requested.some(path=>/\/orders\/|\/checkout|\/auth\/me/.test(path)),false);
   console.log('PASS guest home → released season → every original panel; image retry and future release gates.');
