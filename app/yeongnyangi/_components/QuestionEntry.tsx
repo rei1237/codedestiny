@@ -5,6 +5,7 @@ import type {DomainId} from '@/worker/yeongnyangi/fortune/shared/contracts';
 import {refineQuestion} from '@/worker/yeongnyangi/fortune/ask/question-refine';
 import FirstVisitProgress from './FirstVisitProgress';
 import OneQuestionLink from './OneQuestionLink';
+import ReadingGuide from './ReadingGuide';
 import YeongnyangiRoomScene from './YeongnyangiRoomScene';
 import styles from './question-checkout.module.css';
 import {questionIntro,directedQuestions,questionPrompts} from '../_lib/question-intros.mjs';
@@ -27,7 +28,9 @@ export default function QuestionEntry({question,onQuestion,onOpen,busy=false,dom
  const pick=(text:string)=>{onQuestion(text);setChecked('');};
  return <form className={styles.entry} onSubmit={event=>{event.preventDefault();if(!question.trim()||busy)return;onOpen();}}>
   <FirstVisitProgress ready={false}/>
-  <div className={styles.entryFilm}><ConsultationMotion size="room" pose={question.trim()?'listen':domain==='tarot'?'tarot':'greet'} line={question.trim()||!allowOneQuestion?'':intro.intro}><YeongnyangiRoomScene domain={domain} shot="intro"/></ConsultationMotion></div>
+  {allowOneQuestion && domain==='fusion' && !question.trim()
+   ? <ReadingGuide quickEntry/>
+   : <div className={styles.entryFilm}><ConsultationMotion size="room" pose={question.trim()?'listen':domain==='tarot'?'tarot':'greet'} line={question.trim()||!allowOneQuestion?'':intro.intro}><YeongnyangiRoomScene domain={domain} shot="intro"/></ConsultationMotion></div>}
   {allowOneQuestion?<><h1 data-cd-copy={field+'title'}>{intro.title}</h1><p className={styles.entryLead} data-cd-copy={field+'intro'}>{intro.intro}</p></>:<><h1>오늘은 어떤 이야기가 궁금하세요?</h1><p className={styles.entryLead}>한 문장으로 시작해 보세요. 다음 화면에서 AI 상담 방식과 가격을 확인할 수 있어요.</p></>}
   <label htmlFor="yn-question">상담 질문</label><textarea id="yn-question" maxLength={1000} rows={3} value={question} onChange={event=>onQuestion(event.target.value)} placeholder="지금 겪고 있는 상황과 가장 알고 싶은 것을 편하게 적어주세요."/>
   {!question.trim() && <div className={styles.entryExamples} role="group" aria-label="질문 예시">{examples.map(example=>

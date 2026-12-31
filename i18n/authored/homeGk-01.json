@@ -1,7 +1,7 @@
 {
   "_comment": "2026-12-11 꿀꿀 홈 재구성(설계 B) 새 문구. ko 원문은 lib/marketing/yehwa-home.mjs · home-consultation-picker.mjs · templates/home-funnel.html. en·ja·zh-CN·zh-TW 저작, 나머지 7개는 영어 복사.",
   "home.gk.heroLead": {
-    "ko": "생일만 알려 주면 연이가 사주부터 오늘 운세까지 차근차근 풀어 줘요.",
+    "ko": "고민을 하나 골라 주세요. 어울리는 상담을 제가 찾아드릴게요.",
     "en": "Tell us your birthday and Yeoni walks you through it step by step, from your birth chart to today’s fortune.",
     "ja": "誕生日を教えるだけで、ヨニが命式から今日の運勢までひとつずつ読み解きます。",
     "zh-CN": "只要告诉我们生日，Yeoni就会从命盘到今日运势，一步步为你解读。",

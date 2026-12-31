@@ -81,10 +81,10 @@
     var index = 0;
     function dayKey() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
     function write(store, key, value) { try { window[store].setItem(key, value); return true; } catch (_) { return false; } }
-    function blocked() {
+    function blocked(inline) {
       if (document.documentElement.classList.contains('cdh-input-open')) return true;
       return Array.prototype.some.call(document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"],.payment-modal.active,#cdCookieConsent.is-visible,#tarotModalOverlay'), function (node) {
-        return node !== letter && !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none';
+        return !(inline && node.id === 'cdCookieConsent') && node !== letter && !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none';
       });
     }
     function render(nextIndex) {
@@ -92,7 +92,106 @@
       slides.forEach(function (slide, slideIndex) { slide.hidden = slideIndex !== index; });
       dots.forEach(function (dot, dotIndex) { dot.setAttribute('aria-pressed', String(dotIndex === index)); });
       position.textContent = (index + 1) + ' / ' + slides.length;
+      if (syncControls) syncControls();
     }
+    // One set of slides owns the configured artwork, price hooks and destination.
+    // Move the stage back into its dialog only for the expanded reading.
+    var showcase = home.querySelector('[data-moon-showcase]');
+    var slot = showcase && showcase.querySelector('[data-moon-slot]');
+    var frame = stage.parentNode;
+    var footer = stage.nextElementSibling;
+    var refreshShowcase, syncControls;
+    function presentInline() {
+      if (!slot || letter.open) return;
+      slot.appendChild(stage);
+      stage.scrollTop = 0;
+      refreshShowcase();
+    }
+    if (slot && document.documentElement.lang.indexOf('ko') === 0) {
+      var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var play = showcase.querySelector('[data-moon-play]');
+      var count = showcase.querySelector('[data-moon-count]');
+      var select = showcase.querySelector('select');
+      var shortcuts = showcase.querySelectorAll('[data-moon-index]');
+      var timer, startTouch;
+      var paused = motion.matches || Boolean(navigator.connection && navigator.connection.saveData);
+      var visible = false, hovering = false;
+      syncControls = function () {
+        count.textContent = position.textContent;
+        select.value = String(index);
+        shortcuts.forEach(function (button, i) { button.setAttribute('aria-pressed', String(i === index)); });
+      };
+      refreshShowcase = function () {
+        clearTimeout(timer);
+        play.setAttribute('aria-label', paused ? '자동 넘김 재생' : '자동 넘김 멈추기');
+        play.dataset.paused = String(paused);
+        var running = !paused && visible && !document.hidden && !letter.open && !hovering && !stage.contains(document.activeElement);
+        stage.setAttribute('aria-live', running ? 'off' : 'polite');
+        if (running) timer = setTimeout(function () {
+          if (!blocked(true)) render(index + 1);
+          refreshShowcase();
+        }, 7500);
+      };
+      function choose(i) {
+        paused = true;
+        refreshShowcase();
+        render(i);
+      }
+      showcase.querySelectorAll('[data-moon-step]').forEach(function (button) {
+        button.addEventListener('click', function () { choose(index + Number(button.dataset.moonStep)); });
+      });
+      shortcuts.forEach(function (button, i) { button.addEventListener('click', function () { choose(i); }); });
+      select.addEventListener('change', function () { choose(Number(select.value)); });
+      play.addEventListener('click', function () { paused = !paused; hovering = false; refreshShowcase(); });
+      stage.addEventListener('mouseenter', function () { hovering = true; refreshShowcase(); });
+      stage.addEventListener('mouseleave', function () { hovering = false; refreshShowcase(); });
+      showcase.addEventListener('focusin', function (event) {
+        if (event.target !== play) { paused = true; refreshShowcase(); }
+      });
+      slot.addEventListener('touchstart', function (event) {
+        startTouch = event.touches.length === 1 ? event.touches[0] : null;
+        clearTimeout(timer);
+      }, { passive: true });
+      slot.addEventListener('touchend', function (event) {
+        if (startTouch) {
+          var end = event.changedTouches[0], dx = end.clientX - startTouch.clientX;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > 1.5 * Math.abs(end.clientY - startTouch.clientY)) choose(index + (dx < 0 ? 1 : -1));
+        }
+        startTouch = null;
+        refreshShowcase();
+      }, { passive: true });
+      slot.addEventListener('touchcancel', refreshShowcase, { passive: true });
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting && entries[0].intersectionRatio >= .35;
+          refreshShowcase();
+        }, { threshold: [0, .35] }).observe(showcase);
+      } else paused = true;
+      if (motion.addEventListener) motion.addEventListener('change', function () {
+        if (motion.matches) { paused = true; refreshShowcase(); }
+      });
+      document.addEventListener('visibilitychange', refreshShowcase);
+      window.addEventListener('pageshow', refreshShowcase);
+      window.addEventListener('pagehide', function () { clearTimeout(timer); });
+      letter.addEventListener('close', presentInline);
+      slides.forEach(function (slide) {
+        slide.querySelector('img').sizes = '(max-width: 699px) 90vw, 540px';
+      });
+      var expand = home.querySelector('[data-moon-contents]');
+      var contents = document.getElementById('moonContents');
+      if (expand && contents) {
+        expand.hidden = false;
+        expand.setAttribute('aria-expanded','false');
+        contents.hidden = true;
+        expand.addEventListener('click', function () {
+          contents.hidden = !contents.hidden;
+          expand.setAttribute('aria-expanded', String(!contents.hidden));
+        });
+      }
+      showcase.hidden = false;
+      presentInline();
+    } else slot = null;
+
     var desktopLetterEntry = false;
     window.addEventListener('popstate', function () {
       if (!desktopLetterEntry) return;
@@ -102,6 +201,7 @@
     function closeLetter(restore) {
       if (!letter.open) return;
       letter.close();
+      presentInline();
       if (desktopLetterEntry) {
         desktopLetterEntry = false;
         if (history.state && history.state.cdSignatureLetter && restore !== false) history.back();
@@ -117,6 +217,7 @@
       memorySeen = dayKey();
       write('sessionStorage', seenKey, memorySeen);
       render(index);
+      if (slot) { clearTimeout(timer); frame.insertBefore(stage, footer); stage.setAttribute('aria-live', 'polite'); }
       letter.showModal();
       // The mobile shell already owns its history guard. Desktop needs one entry per open letter.
       if (!window.__cdMobileNav && window.matchMedia && window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)').matches) {
@@ -132,7 +233,8 @@
     stage.addEventListener('keydown', function (event) {
       var nextIndex = event.key === 'ArrowRight' ? index + 1 : event.key === 'ArrowLeft' ? index - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? slides.length - 1 : null;
       if (nextIndex === null) return;
-      event.preventDefault(); render(nextIndex);
+      event.preventDefault();
+      if (slot && !letter.open) choose(nextIndex); else render(nextIndex);
     });
     opener.addEventListener('click', function () { openLetter(); });
     closeButton.addEventListener('click', function () { closeLetter(true); });
@@ -163,7 +265,7 @@
       letter.removeAttribute('open');
       letter.style.visibility = '';
     }
-    if (window.IntersectionObserver) {
+    if (!slot && window.IntersectionObserver) {
       var prewarmObserver = new IntersectionObserver(function (entries) {
         if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
         prewarmObserver.disconnect();

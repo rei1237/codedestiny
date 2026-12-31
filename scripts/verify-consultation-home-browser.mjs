@@ -34,7 +34,7 @@ for (const channel of ['chrome', 'msedge']) {
       // 2026-12-11 설계 B: 히어로 금색 CTA 하나 → 고민 타일 → 질문 진열대 → 무료 정원 → 대표 상담 → 이야기·허브 카드 → 뮤직비디오 → 후기·안내 → 이용권.
       assert.equal(await main.locator('.yh-hero .yh-hero-cta').getAttribute('data-action'), 'cdOneStepFreeSajuEntry');
       assert.equal(await page.locator('#cdhMore').count(), 0, 'no folded catalog on home');
-      const order = await page.evaluate(() => ['.yh-hero','#homeExplore','#questionShelf','#cdhFreePromo','#cdSignatureConsult','.gk-home-stories','#homeServices','#cdhMoonlightMv','.gk-home-trust','#cdhPass'].map(sel => document.querySelector(sel)).filter(Boolean).filter(item => item.closest('.yh-secondary:not([open])') || item.getClientRects().length).map(item => { /* 700px 미만에서 숨긴 무료로 먼저는 화면 순서에서 뺀다 */ return (item.closest('.yh-secondary:not([open])') || item).getBoundingClientRect().top + scrollY; }));
+      const order = await page.evaluate(() => ['.yh-hero','#homeExplore','#cdSignatureConsult','#questionShelf','#cdhFreePromo','.gk-home-stories','#homeServices','#cdhMoonlightMv','.gk-home-trust','#cdhPass'].map(sel => document.querySelector(sel)).filter(Boolean).filter(item => item.closest('.yh-secondary:not([open])') || item.getClientRects().length).map(item => { /* 700px 미만에서 숨긴 무료로 먼저는 화면 순서에서 뺀다 */ return (item.closest('.yh-secondary:not([open])') || item).getBoundingClientRect().top + scrollY; }));
       assert(order.every((top,i) => i===0 || top>order[i-1]), JSON.stringify(order));
       await assertHomePicker(page, width);
       const letter = main.locator('.cd-consult-letter');

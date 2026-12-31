@@ -7,8 +7,8 @@ import { findPopularService, serviceArtwork } from '@/js/core/popular-services.m
 
 const SPARE = '/images/home/illustrated/yeoni-joy-160.webp';
 
-// 새 표지를 공유하는 여섯 상담만 가로로 펼친다. 나머지는 둘러보기 전용 그림과 질문형 포스터를 유지한다.
-const SHARED_COVERS = new Set(['karma-destiny-ai', 'heukwol', 'naming-ai', 'saju-sibyl', 'tarot-mindscan', 'nakshatra-ai']);
+// 새 표지를 공유하는 상담만 가로로 펼친다. 나머지는 둘러보기 전용 그림과 질문형 포스터를 유지한다.
+const SHARED_COVERS = new Set(['fusion-fortune','new-year-ai','karma-destiny-ai', 'heukwol', 'naming-ai', 'saju-sibyl', 'tarot-mindscan', 'nakshatra-ai']);
 
 // 둘러보기에서 이름과 id가 바뀐 상담도 대표 키로 같은 표지를 찾는다.
 export function CardArt({ card, sizes, eager, first }) {

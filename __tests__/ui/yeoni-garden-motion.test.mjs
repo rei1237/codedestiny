@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { setImmediate as flush } from 'node:timers/promises';
 import { JSDOM } from 'jsdom';
 
-test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직인다', async (t) => {
+test('꽃정원은 인라인 연이 한 명만 그리고 장면과 쓰다듬기를 유지한다', async (t) => {
   const { window } = new JSDOM(`<section data-home-hero><div class="yh-character">
     <button data-home-yeoni data-form="pig"><img><span data-face></span><span class="yh-reaction-art"></span></button>
     <button data-yeoni-greet><span data-yeoni-speech></span></button>
@@ -21,8 +21,6 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
   window.IntersectionObserver = IntersectionObserver;
   window.Path2D = class { moveTo() {} lineTo() {} quadraticCurveTo() {} closePath() {} };
   window.HTMLImageElement.prototype.decode = async () => {};
-  window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  window.HTMLDialogElement.prototype.close = function () { this.dispatchEvent(new window.Event('close')); };
   Object.defineProperty(window.HTMLElement.prototype, 'clientWidth', { get: () => 390 });
   // Stub raster operations only. The real renderer creates and releases all its own layers.
   const gradient = () => ({ addColorStop() {} });
@@ -66,22 +64,26 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
     return paints - before;
   }
 
-  await import('../../js/core/yeoni-garden.mjs');
+  const { mountYeoni } = await import('../../js/core/yeoni-stage.mjs');
   await import('../../js/core/home-yeoni.mjs');
   const portrait = document.querySelector('[data-home-yeoni]');
   await visible(portrait, true);
   await visible(portrait, true); // the lazy compact stage now observes the same button
   assert.equal(portrait.dataset.yeoniPlaying, 'true');
   assert.ok(portrait.querySelector('canvas').width <= 512, '홈 그림은 최대 512px');
-  const invite = document.querySelector('.yh-garden-invite');
-  invite.click();
-  await flush();
+  assert.equal(document.querySelector('.yh-garden-invite, dialog'), null);
+  await visible(portrait, false);
   assert.equal(frames.size, 0);
   assert.equal(portrait.querySelector('canvas').width, 1);
-  const host = document.querySelector('[data-yeoni-garden]');
-  const get = (selector) => host.shadowRoot.querySelector(selector);
-  const tap = get('#tap'), board = get('canvas');
-  const scene = () => get('nav [aria-pressed=true]').textContent.trim();
+  // Exercise the same compact renderer independently to check scene timing and resource ownership.
+  const tap = document.createElement('button');
+  const poster = document.createElement('img');
+  tap.append(poster);
+  document.body.append(tap);
+  let state;
+  const stage = mountYeoni({ tap, poster, compact:true, onChange: next => { state = next; } });
+  const board = tap.querySelector('canvas');
+  const scene = () => ['인사하기','이야기하기','차 한 잔','책 펼치기'][state.scene];
   await visible(tap, true);
   assert.ok(board.width >= tap.clientWidth && board.width <= tap.clientWidth * 2, '3배율에서도 최대 2배로 그린다');
 
@@ -90,12 +92,12 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
     assert.equal(scene(), '인사하기');
     advance(300);
     assert.equal(scene(), '이야기하기');
-    get('#slow').click();
+    stage.changeSpeed();
     advance(15600);
     assert.equal(scene(), '이야기하기');
     advance(400);
     assert.equal(scene(), '차 한 잔');
-    get('#slow').click();
+    stage.changeSpeed();
   });
 
   await t.test('쓰다듬기와 정지 중에 장면을 넘기지 않고 이어 본다', () => {
@@ -103,50 +105,46 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
     for (const [type, clientX] of [['pointerdown', 20], ['pointermove', 55]]) {
       tap.dispatchEvent(Object.assign(new window.MouseEvent(type, { clientX }), { isPrimary: true }));
     }
-    assert.ok(get('#hint').hasAttribute('data-pet'));
+    assert.ok(state.petting);
     advance(1100);
     assert.equal(scene(), '차 한 잔');
-    get('#pause').click();
+    stage.pause(!state.paused);
     assert.equal(frames.size, 0);
     now += 60000;
-    get('#pause').click();
+    stage.pause(!state.paused);
     advance(300);
     assert.equal(scene(), '차 한 잔');
     advance(1300);
     assert.equal(scene(), '책 펼치기');
-    assert.ok(!get('#hint').hasAttribute('data-pet'));
+    assert.ok(!state.petting);
   });
 
   await t.test('같은 화면에서 동작을 다시 켜면 버튼과 쓰다듬기도 즉시 복구된다', () => {
-    const pause = get('#pause');
     const width = board.width;
-    pause.click();
+    stage.pause(true);
     assert.equal(frames.size, 0);
-    assert.equal(pause.getAttribute('aria-pressed'), 'true');
-    assert.equal(tap.disabled, true);
-    pause.click();
+    assert.equal(state.paused, true);
+    stage.pause(false);
     assert.equal(frames.size, 1);
     assert.equal(board.width, width);
-    assert.equal(tap.disabled, false, '다시 켜면 장면이 바뀌기 전에도 쓰다듬을 수 있다');
-    assert.equal(pause.getAttribute('aria-pressed'), 'false');
-    assert.equal(get('#pause span').textContent, '동작 멈추기');
-    tap.click();
-    assert.ok(get('#hint').hasAttribute('data-pet'));
+    assert.equal(state.paused, false);
+    stage.stroke();
+    assert.ok(state.petting);
     advance(2500);
-    assert.ok(!get('#hint').hasAttribute('data-pet'));
+    assert.ok(!state.petting);
   });
 
   await t.test('120Hz 화면에서 대사와 쓰다듬기는 초당 30회, 대기는 15회까지만 그린다', () => {
     const hz120 = 1000 / 120;
     const layers = surfaces.size;
-    get('nav button:first-child').click();
+    stage.select(0);
     const speaking = advance(1000, hz120);
     assert.ok(speaking >= 29 && speaking <= 30, '대사 ' + speaking);
     advance(9000);
     const idle = advance(1000, hz120);
     assert.ok(idle >= 12 && idle <= 15, '대기 ' + idle);
     const before = closedEyes;
-    tap.click();
+    stage.stroke();
     const petting = advance(1000, hz120);
     assert.ok(petting >= 29 && petting <= 30, '터치 ' + petting);
     assert.ok(closedEyes > before, '쓰다듬으면 눈웃음을 그린다');
@@ -157,9 +155,9 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
   await t.test('그리기가 늦어져도 여러 장면의 12초 및 16초 기준이 밀리지 않는다', () => {
     const scenes = ['인사하기', '이야기하기', '차 한 잔', '책 펼치기'];
     for (const duration of [12000, 16000]) {
-      get('nav button:first-child').click();
-      if (duration === 16000) get('#slow').click();
-      get('#auto').click();
+      stage.select(0);
+      if (duration === 16000) stage.changeSpeed();
+      stage.changeAuto();
       advance(1);
       const start = now;
       for (let i = 0; i < scenes.length; i++) {
@@ -171,11 +169,11 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
         assert.equal(scene(), scenes[(i + 1) % scenes.length]);
       }
     }
-    get('#slow').click();
+    stage.changeSpeed();
   });
 
   await t.test('화면 밖에서 레이어 해제, 돌아오면 선택한 장면 복구, 닫으면 홈 재개', async () => {
-    get('nav button:nth-child(2)').click();
+    stage.select(1);
     await visible(tap, false);
     assert.equal(frames.size, 0);
     assert.ok(surfaces.size > 2 && [...surfaces].every(c => c.width === 1 && c.height === 1));
@@ -184,11 +182,11 @@ test('꽃정원 진입부터 닫기까지 한 화면에서만 연이가 움직�
     advance(13000);
     assert.equal(scene(), '이야기하기');
     assert.ok(board.width > 1);
-    get('#close').click();
-    await flush();
-    assert.ok(!host.isConnected && !observers.has(tap));
+    stage.dispose();
+    assert.ok(!board.isConnected && !observers.has(tap));
     assert.equal(board.width, 1);
-    assert.equal(document.activeElement, invite);
+    await visible(portrait, true);
+    await visible(portrait, true);
     assert.equal(portrait.dataset.yeoniPlaying, 'true');
     advance(100);
   });

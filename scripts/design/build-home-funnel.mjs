@@ -1,3 +1,4 @@
+import { basicEpisodeArtRevision } from '../../lib/brand/master-episodes.mjs';
 import { markLiveGarden } from "./mark-live-garden.mjs";
 import { renderReviewShell } from '../../js/public-reviews.mjs';
 import { renderHomeDirectorySlot } from '../../lib/catalog/services-directory.mjs';
@@ -82,7 +83,7 @@ const signatureProducts = [
   {
     id: 'heukwol', href: '/heukwol/', title: '흑월의 경고',
     question: '해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 미리 알려줘요',
-    popupCopy: '해를 고르면 열두 달 중 언제 조심하고 뭘 준비할지 미리 알려줘요',
+    popupCopy: '일과 돈, 관계에서 한 번 더 살필 때는 언제일까요? 달마다 놓치기 쉬운 신호와 미리 준비할 일을 짚어 드려요.',
     featureKey: 'heukwol-warning-consultation', cta: '내가 주의할 시기 보기',
     resultFormat: '사주 × 자미두수 · 월별 흐름과 대응 조언'
   },
@@ -105,7 +106,7 @@ const signatureProducts = [
     href: '/new-year-ai-consultation/',
     title: '신년운세',
     question: '올해 판세는 내가 먼저 읽는다. 어디서 밀고, 언제 멈출까?',
-    popupCopy: '올해 어디서 밀고 언제 멈출지, 시기별 판세와 행동 기준을 정리해요.',
+    popupCopy: '이직이나 새 출발을 몇 월로 잡을지 고민이라면, 열두 달의 흐름을 따라 움직일 때와 쉬어 갈 때를 살펴보세요.',
     image: '/images/home/new-year-neo-v1-1200.webp',
     imageSrcset: '/images/home/new-year-neo-v1-600.webp 600w, /images/home/new-year-neo-v1-1200.webp 1200w',
     imageAlt: '새해 첫 해가 드는 작전실에서 열두 달 작전판을 짚는 네오와 백사자',
@@ -170,7 +171,7 @@ const signatureProducts = [
   {
     id: 'fusion-fortune', href: '/fusion-fortune/?from=home_signature', title: '초융합 운세',
     question: '다섯 마스터가 여섯 체계로 교차해 읽는 한 권. 타고난 성향부터 시기·연애·결혼·재물까지 영역별로 짚어 드려요.',
-    popupCopy: '다섯 마스터가 사주·자미두수·숙요·베다·점성술·타로를 교차해 읽어요.',
+    popupCopy: '운세마다 풀이가 다를 때, 다섯 마스터가 여섯 가지 풀이에서 같은 답이 나온 부분과 서로 다른 이유를 짚어 드려요.',
     featureKey: 'fusion-fortune-consultation', cta: '상담 살펴보기',
     resultFormat: '여섯 체계의 개별 해석 · 겹치는 흐름과 다른 관점 · 생활 영역별 실천 방향'
   },
@@ -296,8 +297,8 @@ const readKo = file => JSON.parse(readFileSync(`public/i18n/ko/${file}.json`, 'u
 vars.yehwaHome = renderYehwaHome({
   oneQuestionPrice: Math.min(...oneQuestionPrices),
   worries: renderHomeWorries(readKo('explore').explore),
-  questionShelf: renderQuestionShelf({ surface: 'garden', text: shelfText(readKo('concept'), readKo('catalog')) }),
 });
+vars.gardenQuestions = renderQuestionShelf({ surface: 'garden', text: shelfText(readKo('concept'), readKo('catalog')) });
 vars.install = "<aside class=\"cd-home-install-entry\" data-pwa-install-entry hidden aria-label=\"홈 화면에 추가\" lang=\"ko\" data-cd-no-trans><span class=\"cd-home-install-entry__icon\"><img src=\"/icons/moonlight-garden-v1-48.png\" srcset=\"/icons/moonlight-garden-v1-96.png 2x, /icons/moonlight-garden-v1-192.png 4x\" width=\"48\" height=\"48\" alt=\"\" loading=\"lazy\"></span><div><strong>다음에도 바로 찾아오세요</strong><p>홈 화면의 아이콘으로 꿀꿀 운세를 열어요.</p><p class=\"cd-home-install-entry__note\">iPhone·일부 앱 안 브라우저에서는 버튼으로 바로 추가되지 않을 수 있어요. Safari의 공유 버튼 → ‘홈 화면에 추가’로 담아 주세요.</p></div><button type=\"button\" data-pwa-install>홈 화면에 추가하기</button></aside>";
 vars.reviews = '<link rel="stylesheet" href="/styles/public-reviews.css?v=build-000000000000"><section class="cd-public-reviews" data-service="ggulggul" data-public-review-service="ggulggul" data-cd-korean-only aria-labelledby="public-reviews-ggulggul">' + renderReviewShell('ggulggul') + '</section><script type="module" src="/js/core/public-reviews.js?v=build-000000000000"></script>';
 vars.passSlot = '<div class="cdh-slot cdh-slot--pass" id="cdhPass"><div id="cdhPassSlot">' + vars.pass + '</div></div>';
@@ -407,7 +408,9 @@ if (!updated.includes('<meta name="keywords"')) updated = updated.replace('<meta
 if (process.argv.includes('--check')) {
   // The generator emits ?v=build-000000000000 placeholders; sync:public/restamp later
   // replaces them with the real asset hash, so compare with stamps normalized.
-  const unstamp = html => html.replace(/\?v=build-[0-9a-f]{12}/g, '?v=build-000000000000');
+  // The six story covers start with an editorial revision, then receive a build hash too.
+  const unstamp = html => html.replace(/(\/images\/story-comics\/basic-[\w-]+\/cover-(?:320|640)\.webp)\?v=([\w-]+)/g,
+    (url, path, revision) => revision === basicEpisodeArtRevision ? path + '?v=build-000000000000' : url).replace(/\?v=build-[0-9a-f]{12}/g, '?v=build-000000000000');
   if (unstamp(original) !== unstamp(updated)) throw new Error('Home funnel needs regeneration');
   console.log('[home-funnel] current');
 } else {

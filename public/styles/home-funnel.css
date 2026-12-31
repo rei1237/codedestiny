@@ -303,9 +303,9 @@ html.neo-mode .cdh-hero { --cdh-scene-image: url('/images/home/illustrated/yeoni
 #cdHomeFunnel .cdh-method img { width: 64px; height: 64px; background: none; }
 @media(max-width: 640px) { #cdHomeFunnel .cdh-method img { width: 52px; height: 52px; } }
 /* Moonlight floral endpaper: one compressed raster, no fixed paint layer. */
-#cdHomeFunnel { position: relative; --cdh-page-art: url('/images/home/illustrated/moon-floral-light-1280.webp'); background-color:var(--cdh-bg);background-image:radial-gradient(circle at 7% 30%,color-mix(in srgb,var(--cdh-surface) 44%,transparent),transparent 18%),radial-gradient(circle at 94% 70%,color-mix(in srgb,var(--cdh-gold-soft) 62%,transparent),transparent 20%); }
+#cdHomeFunnel { position: relative; --cdh-page-art: url('/images/home/illustrated/moon-floral-light-1280.webp'); background-color:transparent;background-image:radial-gradient(circle at 7% 30%,color-mix(in srgb,var(--cdh-surface) 44%,transparent),transparent 18%),radial-gradient(circle at 94% 70%,color-mix(in srgb,var(--cdh-gold-soft) 62%,transparent),transparent 20%); }
 #cdHomeFunnel::before { content: ''; position: absolute; inset: 0 0 auto; z-index: -1; aspect-ratio: 2 / 3; background: var(--cdh-page-art) center top / 100% auto no-repeat; opacity: .5; -webkit-mask-image: linear-gradient(#000 50%, transparent 96%); mask-image: linear-gradient(#000 50%, transparent 96%); pointer-events: none; }
-html.neo-mode #cdHomeFunnel { --cdh-page-art: url('/images/home/illustrated/moon-floral-dark-1280.webp'); }
+html.neo-mode #cdHomeFunnel { background-color:var(--cdh-bg); --cdh-page-art: url('/images/home/illustrated/moon-floral-dark-1280.webp'); }
 /* 최애 케미 진입 카드: 밤 무대 그림 위에 문구. 색은 카드 안에서만 쓰는 사설 값이다. */
 #cdHomeFunnel .cdh-yn-portal { grid-column: 1 / -1; grid-template-columns: minmax(0,1fr) 38%; min-height: 252px; }
 /* 네오 저자 소개: 확인된 경력과 동의된 후기 원문. */
@@ -564,8 +564,8 @@ html.neo-mode .cdh,body.neo-mode .cdh{--cdh-glass-line:color-mix(in srgb,var(--c
 #cdHomeFunnel .cdh-story__card:focus-visible{outline:3px solid var(--cdh-accent);outline-offset:4px}
 #cdHomeFunnel .cdh-story__window{display:block;width:100%;aspect-ratio:3/2;overflow:hidden;background:#111321}
 #cdHomeFunnel .cdh-story__window img{display:block;width:100%;height:100%;object-fit:contain;background:none}
-#cdHomeFunnel .cdh-story__card--music .cdh-story__window{aspect-ratio:3/2}
-#cdHomeFunnel .cdh-story__card--music .cdh-story__window img{object-fit:cover}
+#cdHomeFunnel .cdh-story__card--novel .cdh-story__window{background:#ffd6cd}
+#cdHomeFunnel .cdh-story__card--music .cdh-story__window img{object-fit:cover;object-position:center bottom}
 #cdHomeFunnel .cdh-story__name{display:block;width:100%;padding:22px 24px 0;font:700 22px/1.4 var(--cdh-serif);letter-spacing:-.02em}
 #cdHomeFunnel .cdh-story__note{padding:8px 24px 24px;color:var(--cdh-muted);font-size:14px;line-height:1.65;word-break:keep-all}
 @media(max-width:640px){#cdHomeFunnel .cdh-story__spread{grid-template-columns:1fr;gap:20px;max-width:440px}#cdHomeFunnel :is(.cdh-all-cta__btn,.cdh-story__toggle,.yh-footer-directory>summary){padding-inline:20px;gap:16px}#cdHomeFunnel .cdh-story__name{padding:20px 20px 0}#cdHomeFunnel .cdh-story__note{padding:7px 20px 22px}}
@@ -1498,10 +1498,10 @@ html body #inputPage #cdHomeFunnel :is(h1, h2):not(.cdh-sr-only) * { font-family
 #cdHomeFunnel .gk-cta { border-radius: 12px; }
 
 /* 큰 구획만 종이로: 결 한 겹 + 가는 이중 선. 여러 겹 그림자는 쓰지 않는다.
-   페이지 바탕에는 결을 깔지 않는다(본문 기둥만 어두워져 좌우 여백·푸터와 이음매가 생긴다).
+   본문과 좌우 여백은 같은 한지 바탕으로 잇는다.
    네오 공간은 쪽빛 표면 그대로 둔다. */
 html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel .yh-hero {
-  background: var(--cdh-grain), linear-gradient(180deg, var(--cdh-card), var(--cdh-bg));
+  background: linear-gradient(#fffaf1ba,#fffbf285), url("/images/home/moon-paper-v1.webp") center / auto 820px var(--cdh-bg);
   box-shadow: inset 0 0 0 5px var(--cdh-card), inset 0 0 0 6px var(--cd-hanji-line);
 }
 /* 히어로 그림과 흰 가림막(--yh-shade)이 위 종이를 덮는다. 곱하기로 겹쳐 흰 판 대신 종이와 안쪽 선이 비치게 한다. */
@@ -1519,4 +1519,81 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel
 /* 모바일 셸 규칙(html:not(.neo-mode) body{background:#fffaf7!important}, html.cd-mobile-runtime{background:#fffaf7})이
    body:has 바탕을 덮어 좌우 여백과 푸터에 다른 색이 남는다. body 는 같은 속성의 기존 !important 라서 여기서만 !important 로 맞춘다. */
 html:not(.neo-mode):not([data-cd-theme="neo"]):has(#cdHomeFunnel) { background: var(--cd-hanji-paper); }
-html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode):has(#cdHomeFunnel) { background: var(--cd-hanji-paper) !important; }
+html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode):has(#cdHomeFunnel) { background: linear-gradient(#fffbf275,#fffbf275), url("/images/home/moon-paper-v1.webp") center top / auto 820px repeat var(--cd-hanji-paper) !important; }
+
+/* 대표 상담 편지는 기본 화면과 상세 대화상자 사이에서 한 번에 한 곳에만 놓인다. */
+#cdHomeFunnel :is(.moon-showcase, #moonContents, [data-moon-contents])[hidden] { display:none }
+#cdHomeFunnel .moon-showcase {
+  --moon-ink:#fffaf1; --moon-gold:#f0cf91; --moon-line:#c4a975;
+  background:linear-gradient(180deg,#100a2161,#1a102b9c 38%,#150c23e8),url('/assets/yeongnyangi/original/room-1440.webp') center 35%/cover;
+  color:var(--moon-ink); border:1px solid var(--moon-line); border-radius:22px;
+  padding:0 clamp(16px,4vw,48px) 7px; min-width:0;
+}
+#cdHomeFunnel .moon-showcase :is(button,label) { display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:inherit }
+#cdHomeFunnel .moon-showcase :is(button,a,label):focus-within { outline:2px solid var(--moon-gold);outline-offset:2px }
+#cdHomeFunnel .moon-showcase :is(button,a,label):hover { color:var(--moon-gold) }
+#cdHomeFunnel .moon-showcase__head, #cdHomeFunnel .moon-showcase__shortcuts, #cdHomeFunnel .moon-showcase__controls, #cdHomeFunnel .moon-showcase__title { display:flex;align-items:center }
+#cdHomeFunnel .moon-showcase__head { justify-content:space-between;min-height:83px }
+#cdHomeFunnel .moon-showcase__title { gap:12px;color:var(--moon-ink);font:700 30px/1.4 var(--cdh-title-font);text-shadow:0 2px 6px #160d24 }
+#cdHomeFunnel .moon-showcase__title svg { color:var(--moon-gold) }
+#cdHomeFunnel .moon-showcase__controls { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums }
+#cdHomeFunnel .moon-showcase__controls svg, #cdHomeFunnel .moon-showcase label svg { fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round }
+#cdHomeFunnel .moon-showcase [data-moon-play] { border-radius:50%;border:1px solid #ebcd91ab;background:#170d24ab }
+#cdHomeFunnel [data-moon-play][data-paused=false] path:last-child, #cdHomeFunnel [data-moon-play][data-paused=true] path:first-child { display:none }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__stage { margin:0; overflow:hidden; border:1px solid var(--moon-line); border-radius:16px; background:#16182e; touch-action:pan-y; }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__slide:not([hidden]) { position:relative; display:flex;align-items:center;min-height:300px;isolation:isolate;animation:moon-arrive .58s ease-out }
+@keyframes moon-arrive { from {opacity:.3;transform:translateY(5px)} to {opacity:1;transform:none} }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__visual { position:absolute;inset:0 0 0 auto;display:block;width:61%;padding:0;border:0;min-height:0;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 25%) }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__visual::before,#cdHomeFunnel .moon-showcase .cd-consult-letter__portrait::before {content:none}
+#cdHomeFunnel .moon-showcase .cd-consult-letter__portrait { width:100%;height:100%;padding:0;transform:none;border:none;background:none;box-shadow:none;border-radius:0 }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__portrait img { object-position:50% 29%;border-radius:0 }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__visual > span, #cdHomeFunnel .moon-showcase .cd-consult-letter__copy :is(dl,.cd-consult-letter__result) { display:none }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__copy { width:48%;padding:28px 0 28px 4%;text-align:left }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__copy h3 { font:700 clamp(28px,3.1vw,40px)/1.4 var(--cdh-title-font);color:var(--moon-ink) }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__description { color:#f8e8d5;font-size:16px;line-height:1.75;text-wrap:pretty;max-width:345px;margin:12px 0 }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__action { flex-direction:row;justify-content:flex-start;align-items:center;gap:16px;flex-wrap:wrap }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__price { color:var(--moon-ink);width:auto }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__action > a { width:auto;padding:0 18px;border-radius:10px;color:#1c1429;background:var(--moon-gold);box-shadow:none;font-size:16px }
+#cdHomeFunnel .moon-showcase .cd-consult-letter__action > a:hover { background:#ffdf9d;color:#20162b }
+#cdHomeFunnel .moon-showcase__shortcuts { gap:24px;min-height:58px; font-size:16px;font-weight:700 }
+#cdHomeFunnel .moon-showcase__shortcuts button { position:relative }
+#cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true] { color:var(--moon-gold) }
+#cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true]::after { content:''; position:absolute; left:0;right:0;bottom:1px;height:2px;background:currentColor }
+#cdHomeFunnel .moon-showcase__shortcuts label { position:relative;margin-left:auto;gap:4px }
+#cdHomeFunnel .moon-showcase__shortcuts select { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color:#29162b;background:white;font-size:16px }
+#cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head .gk-section-head__text { position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px }
+#cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head { display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;margin:6px 0;gap:6px }
+#cdHomeFunnel [data-moon-contents], #cdHomeFunnel .moon-compare > summary { background:transparent;border:0;padding:0;line-height:1.5;color:inherit;font:inherit;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px }
+#cdHomeFunnel [data-moon-contents]::after, #cdHomeFunnel .moon-compare > summary::after { content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-4px 3px 0 }
+#cdHomeFunnel [data-moon-contents][aria-expanded=true]::after, #cdHomeFunnel .moon-compare[open] > summary::after { transform:rotate(225deg);margin-top:4px }
+#cdHomeFunnel .moon-compare { margin-top:12px }
+#cdHomeFunnel .moon-compare > summary { justify-content:space-between;font-size:15px }
+#cdHomeFunnel .moon-compare #cdhYeongnyangiSlot { margin:0 }
+#cdHomeFunnel .moon-compare .cdh-consult-choice__head { position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;min-height:0 }
+@media(max-width:760px) {
+  #cdHomeFunnel .moon-showcase { padding:0 12px 4px; border-radius:18px; background-image:linear-gradient(180deg,#100a215c,#1a102b9c 40%,#150c23e8),url('/assets/yeongnyangi/original/room-780.webp') }
+  #cdHomeFunnel .moon-showcase__head { min-height:65px }
+  #cdHomeFunnel .moon-showcase__title { font-size:clamp(18px,5.6vw,23px);gap:5px }
+  #cdHomeFunnel .moon-showcase__title svg { width:19px }
+  #cdHomeFunnel .moon-showcase__controls { font-size:13px }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__slide:not([hidden]) { display:block;min-height:0 }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__visual { position:relative;inset:auto;width:100%;height:clamp(140px,45vw,255px);mask-image:linear-gradient(180deg,black 66%,transparent) }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__copy { width:100%;padding:0 16px 17px;margin-top:-15px }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__copy h3 { font-size:25px }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__description { font-size:14px;line-height:1.6;min-height:4.8em;margin:7px 0;max-width:none }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__action { padding-top:5px;gap:8px;justify-content:space-between }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__action > a { padding:0 12px;font-size:14px;min-height:44px;gap:5px }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__price { font-size:14px }
+  #cdHomeFunnel .moon-showcase__shortcuts { gap:6px;justify-content:space-between;font-size:clamp(13px,3.5vw,15px);min-height:50px }
+  #cdHomeFunnel .moon-showcase__shortcuts label { margin-left:0 }
+  #cdHomeFunnel [data-moon-contents] { font-size:14px }
+}
+@media(max-width:360px) {
+  #cdHomeFunnel .moon-showcase__title svg { display:none }
+  #cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head :is(button,[data-moon-contents]) {font-size:12px;gap:3px}
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__copy { padding-inline:10px }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__action > a { padding:0 7px;font-size:13px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__slide:not([hidden]) { animation:none }
+}

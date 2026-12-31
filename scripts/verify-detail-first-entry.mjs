@@ -66,7 +66,7 @@ try {
     await expect(consultationPopup).toBeVisible({ timeout: 30000 });
     await consultationPopup.locator('[data-signature-letter-close]').click();
     await expect(consultationPopup).not.toBeVisible();
-    // 대표 상담은 고정 비교 카드다. 여섯 유료 서비스는 둘러보기 카드에서 이어진다.
+    await page.locator('[data-moon-contents]').click();
     await expect(page.locator('#cdSignatureConsult')).toBeVisible();
     await expect(page.locator('[data-picker-featured]')).toHaveCount(4);
     await expect(page.locator('[data-picker-featured] a[href="/heukwol/"]')).toHaveCount(1);

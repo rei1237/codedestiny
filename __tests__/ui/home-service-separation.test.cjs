@@ -12,11 +12,11 @@ test('service chooser retains two real doors without service-home or affiliate c
   assert.match(source, /<LegacyHomeEntry\s*\/>/);
   assert.doesNotMatch(source, /RecommendationFooter|<HomeMusicVideo|<YehwaHome|<ConsultationDiscovery|styles.bottomNav|buildFaqPageJsonLd/);
 });
-// 2026-12-28 홈 정리: 히어로 → 고민 타일 → 질문 진열대 → 내 공간 → 대표 상담 → 이야기(색인 허브 카드 포함) → 도움·이용권.
+// 2026-12-28 홈 정리: 히어로 → 고민 타일 → 대표 상담 → 질문 진열대 → 내 공간 → 이야기(색인 허브 카드 포함) → 도움·이용권.
 test('service home owns discovery, passes, saved results, help and the open film in order', () => {
   // 2026-12-28: '모든 운세' 창과 그 안의 고민별 상담·화면 안내는 둘러보기(/ggulggul/services/)로 합쳤다.
   for (const gone of ['#cdAllFortunesRoot', '.yh-more-consults', '#cdAllFortunesSearch', '[data-yh-guide]']) assert.equal(doc.querySelectorAll(gone).length, 0, gone);
-  const selectors = ['.yh-hero','.gk-home-worries','#questionShelf','.gk-home-mine','#cdSignatureConsult','.yh-featured-grid','.gk-home-stories','#homeServices','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass'];
+  const selectors = ['.yh-hero','.gk-home-worries','#cdSignatureConsult','.yh-featured-grid','#questionShelf','.gk-home-mine','.gk-home-stories','#homeServices','.yh-story-entry','.yh-library','#cdhMoonlightMv','.cd-help-entry','#cdhPass'];
   const nodes = selectors.map(selector => {
     assert.equal(doc.querySelectorAll(selector).length, 1, selector);
     return doc.querySelector(selector);

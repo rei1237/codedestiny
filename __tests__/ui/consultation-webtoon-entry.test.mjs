@@ -106,3 +106,17 @@ test('unsupported and in-app browsers use existing guidance and restore focus',a
     try{const button=w.document.querySelector('button');button.focus();button.click();const dialog=w.document.querySelector('dialog');assert.ok(dialog.textContent.includes(inApp?'외부 브라우저':'브라우저의 공유'));dialog.dispatchEvent(new w.Event('cancel',{cancelable:true}));assert.equal(w.document.activeElement,button);}finally{w.close();}
   }
 });
+
+test('흑월은 말하는 인물이 아닌 검은 달로 남고, 세 장면의 모든 해상도가 연결된다', async () => {
+  const {cuts} = consultationWebtoons.heukwol;
+  assert.ok(cuts.every(cut => cut.lines.every(line => line.speaker !== '흑월')));
+  for (const index of [1, 2, 10]) {
+    const cut = cuts[index];
+    assert.match(cut.alt, /검은 달/);
+    for (const [width,ext] of [...cut.widths.map(w => [w,'avif']), [cut.fallback,'webp']]) {
+      const image = await sharp('public' + cut.src + '-' + width + '.' + ext).metadata();
+      assert.equal(image.width, Math.min(cut.w, width));
+      assert.equal(image.height, Math.round(image.width * cut.h / cut.w));
+    }
+  }
+});

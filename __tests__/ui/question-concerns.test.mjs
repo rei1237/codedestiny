@@ -74,6 +74,45 @@ test('home question links quote the same recommended product as the question ent
  // 2026-10-17 "직관성": 홈의 질문 링크는 걷어냈다. 다시 생기면 질문 입구와 같은 상품을 가리켜야 한다.
  for(const [,id,key] of links)assert.equal(key,m.questionScopeEntry(m.getQuestionGuide(id)).product.cdFeatureKey,id);
 });
+test('영냥이는 고민을 한 번 고르면 상담 세 가지와 이유를 보여 주고 검색 전 선택을 유지한다',async()=>{
+ const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/yeongnyangi/'});
+ globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__events=[];
+ const React=require('react'),{act}=React,{createRoot}=require('react-dom/client');
+ const root=createRoot(document.getElementById('root'));
+ try{
+  await act(async()=>root.render(React.createElement(m.QuestionJourney)));
+  const panel=document.querySelector('[aria-label="영냥이의 상담 추천"]');
+  const links=()=>[...panel.querySelectorAll('li a')].map(a=>a.pathname);
+  assert.deepEqual(links(),['/new-year-ai-consultation/','/heukwol/','/fusion-fortune/']);
+  assert.equal(panel.querySelector('[data-yn-pose]').dataset.ynPose,'greet');
+  const poses={'올해 흐름':'read','연애·재회':'tarot','일과 돈':'discover','나의 기질':'comfort'};
+  for(const button of panel.querySelectorAll('button')){
+   await act(async()=>button.click());
+   assert.equal(button.getAttribute('aria-pressed'),'true');
+   assert.equal(panel.querySelectorAll('[data-yn-pose]').length,1);
+   assert.equal(panel.querySelector('[data-yn-pose]').dataset.ynPose,poses[button.textContent]);
+   assert.equal(new Set(links()).size,3);
+   assert.equal(panel.querySelectorAll('li small').length,3);
+  }
+  const previous=links();
+  const search=document.getElementById('concern-search');
+  const type=async text=>act(async()=>{
+   Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,'value').set.call(search,text);
+   search.dispatchEvent(new window.Event('input',{bubbles:true}));
+  });
+  for(const [query,path] of [['흑 월','/heukwol/'],['초융합 운세','/fusion-fortune/'],['신년','/new-year-ai-consultation/']]){
+   await type(query);
+   assert.deepEqual(links(),[path]);
+   assert.equal(new URL(panel.querySelector('a').href).searchParams.get('q'),query);
+  }
+  await type('');
+  assert.deepEqual(links(),previous);
+  assert.equal(panel.querySelector('button[aria-pressed="true"]').textContent,'나의 기질');
+ }finally{
+  await act(async()=>root.unmount());
+  dom.window.close();
+ }
+});
 test('search, empty state, categories, pagination and selected consultation work without logging search text',async()=>{
  const dom=new JSDOM('<div id="root"></div>',{url:'https://example.test/yeongnyangi/'});
  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.HTMLElement=dom.window.HTMLElement;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__events=[];

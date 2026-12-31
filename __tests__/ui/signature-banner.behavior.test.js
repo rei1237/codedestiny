@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있다', () => {
+test('대표 상담 편지의 첫 세 장과 웹툰 네 장은 스크립트 없이도 원래 경로를 보존한다', () => {
   const dom = new JSDOM(fs.readFileSync('public/ggulggul/index.html', 'utf8'), {virtualConsole: new VirtualConsole()});
   try {
     const section = dom.window.document.getElementById('cdSignatureConsult');
@@ -31,7 +31,14 @@ test('대표 상담은 첫 렌더부터 네 장 모두 직접 선택할 수 있�
       assert.ok(card.querySelector('img[width][height]'));
     }
     assert.equal(section.querySelector('[data-sig-banner]'), null);
-    assert.equal(section.querySelectorAll('a[data-feature-key="heukwol-warning-consultation"]').length, 1);
+    const slides = [...section.querySelectorAll('[data-signature-letter-slide]')];
+    assert.deepEqual(slides.slice(0, 3).map(el => el.dataset.cdService), ['fusion-fortune', 'new-year-ai', 'heukwol']);
+    const warning = section.querySelectorAll('a[data-feature-key="heukwol-warning-consultation"]');
+    assert.equal(warning.length, 2);
+    for (const link of warning) {
+      assert.equal(link.getAttribute('href'), '/heukwol/');
+      assert.equal(link.hasAttribute('data-pvw-paid'), false);
+    }
     const education = section.querySelectorAll('[data-neo-education-entry]');
     assert.equal(education.length, 1);
     assert.equal(education[0].querySelector('a').getAttribute('href'), '/neo-education/');

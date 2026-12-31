@@ -1,7 +1,7 @@
 {
-  "_comment": "2026-12-28 꿀꿀 홈 정리: 고민 그림 타일 아래 둘러보기 버튼. ko 원문은 lib/marketing/yehwa-home.mjs renderHomeWorries. en·ja·zh-CN·zh-TW 저작, 나머지 7개는 영어 복사.",
+  "_comment": "2026-12-28 꿀꿀 홈 정리: 고민 그림 타일 위 운세 찾기 버튼. ko 원문은 lib/marketing/yehwa-home.mjs renderHomeWorries. en·ja·zh-CN·zh-TW 저작, 나머지 7개는 영어 복사.",
   "home.gk.exploreAll": {
-    "ko": "전체 둘러보기",
+    "ko": "운세 찾기",
     "en": "See all readings",
     "ja": "すべて見る",
     "zh-CN": "浏览全部",

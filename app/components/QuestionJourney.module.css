@@ -56,13 +56,11 @@
 }
 .entry p { font-size: var(--yn-t-body); line-height: 1.7; }
 .entry .note { font-size: var(--yn-t-caption)!important; }
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 12px; align-items: center; }
 .entry .intro h2 {
   font-family: var(--font-serif, serif); font-size: clamp(1.4rem, 4vw, 2rem);
   font-weight: 500; line-height: 1.36; letter-spacing: -.035em; margin-bottom: 6px; word-break: keep-all;
 }
 .entry .intro p { font-size: .95rem; line-height: 1.6; margin: 0; text-wrap: pretty; word-break: keep-all; }
-.mascot { display: block; width: 100%; height: auto; pointer-events: none; }
 .mode {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
   margin-top: 16px; padding: 4px; border-radius: 15px; background: var(--yn-deep);
@@ -144,7 +142,6 @@
 .entry ::selection { color: var(--yn-deep); background: var(--qj-accent); }
 @media (max-width: 560px) {
   .entry { padding: 18px 16px; border-radius: var(--cd-r-card); }
-  .intro { grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; }
   .entry .intro p { font-size: .9rem; }
   .mode button { font-size: .92rem; gap: 5px; padding: 5px; }
   .write { padding: 0; margin-bottom: var(--cd-sp-lg); }

@@ -12,6 +12,6 @@ module.exports = async function assertHomePicker(page) {
   assert.equal(await all.isVisible(), true, 'explore-all link visible');
   assert.equal(await all.getAttribute('href'), '/ggulggul/services/', 'explore-all opens Explore');
   assert.equal(await page.locator('#cdhFreePromo').isVisible(), true, 'free garden visible on every width');
-  assert.ok(await page.locator('#cdhFreePromo').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdSignatureConsult')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'free comes before consultation');
-  assert.equal(await page.locator('[data-sig-next],[data-sig-pause]').count(), 0, 'comparison stays still');
+  assert.ok(await page.locator('#cdSignatureConsult').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('#cdhFreePromo')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'consultation comes before free');
+  assert.equal(await page.locator('[data-moon-slot] [data-signature-letter-slide]:visible').count(), 1, 'one letter is visible inline');
 };

@@ -61,13 +61,13 @@ const signatureLetter=homeDocument.querySelector('[data-signature-letter]');
 assert.ok(signatureLetter,'대표 상담 달빛 편지를 찾지 못했습니다');
 assert.equal(signatureLetter.tagName,'DIALOG','대표 상담 편지는 실제 팝업 대화상자로 표시합니다');
 assert.ok(signatureLetter.classList.contains('cd-signature-popup'));
-assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-slide]').length,7);
+assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-slide]').length,8);
 assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-slide]:not([hidden])').length,1);
 assert.ok(homeDocument.querySelector('[data-signature-open][aria-haspopup="dialog"]'),'닫은 상담 편지를 다시 여는 버튼을 유지합니다');
 assert.ok(signatureLetter.querySelector('[data-signature-letter-close]'));
 assert.ok(signatureLetter.querySelector('[data-signature-letter-today]'));
-assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-dot]').length,7);
-assert.equal(signatureLetter.querySelector('[data-signature-letter-position]').textContent,'1 / 7');
+assert.equal(signatureLetter.querySelectorAll('[data-signature-letter-dot]').length,8);
+assert.equal(signatureLetter.querySelector('[data-signature-letter-position]').textContent,'1 / 8');
 
 const signatureSection = homeDocument.querySelector('#cdSignatureConsult')?.outerHTML || '';
 assert.ok(homeDocument.querySelector('#cdhMoonlightMv'), 'Music video stays on the home');
@@ -81,7 +81,10 @@ assert.deepEqual(
   ['heukwol', 'life-book-ai', 'love-secret-ai', 'new-year-ai'],
   '홈 대표 상담은 상품마다 한 번씩만 나옵니다(나머지 네 상담은 아래 둘러보기 카드가 맡습니다)',
 );
-assert.doesNotMatch(signatureSection,/data-sig-next|data-sig-pause/,'featured consultations do not move automatically');
+assert.deepEqual([...signatureLetter.querySelectorAll('[data-signature-letter-slide]')].slice(0,3).map(node=>node.dataset.cdService),['fusion-fortune','new-year-ai','heukwol']);
+assert.equal(signatureLetter.querySelector('[data-cd-service="heukwol"] a').hasAttribute('data-pvw-paid'),false);
+assert.ok(homeDocument.querySelector('[data-moon-showcase] [data-moon-play]'));
+assert.equal(homeDocument.querySelectorAll('[data-moon-showcase] option').length,8);
 const featured = [...homeDocument.querySelectorAll('.yh-featured-grid [data-picker-featured] > a.gk-card')];
 assert.deepEqual(featured.map(link => link.dataset.cdServiceId), ['love-secret-ai','new-year-ai','life-book-ai','heukwol']);
 // 기본 여섯 체계의 웹툰 안내는 9번 '이야기' 섹션의 표준 카드 레일이다(예전 덱 '운세별' 카드).
@@ -106,7 +109,7 @@ for (const id of basicIds) {
   assert.ok(freeEntryPattern.test(action) || homeDocument.querySelector('[data-action="' + action + '"]'), id + " 은 홈 타일 없이도 열려야 합니다");
 }
 assert.equal(homeDocument.querySelectorAll(".yh-featured-grid > article").length, 4);
-assert.equal(homeDocument.querySelector("[data-featured-carousel]"), null, '대표 상담은 자동 넘김 덱이 아니라 가로 레일이다');
+assert.equal(homeDocument.querySelectorAll('[data-moon-index]').length,3);
 // Chapter counts follow each report's own table of contents (aura v5 has ten chapters).
 for (const [id, chapters] of [["neo-education", 11], ["yeoni-beauty", 10]]) {
   const tile = homeDocument.querySelector("[data-" + id + "-entry]");

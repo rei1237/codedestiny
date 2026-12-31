@@ -30,7 +30,7 @@ test('홈에 옛 목록 구역 여섯 개와 그 코드가 남아 있지 않다'
   assert.ok(!existsSync(new URL('../../js/core/flow-v2-home.js', import.meta.url)));
 });
 
-test('고민 타일 8개가 둘러보기의 고민 목록으로 가고 바로 아래에 전체 둘러보기가 있다', () => {
+test('운세 찾기와 고민 타일 8개가 같은 전체 화면의 기본·고민별 목록으로 간다', () => {
   assert.equal(WORRY_IDS.length, 8);
   for (const [file, doc] of shells) {
     const nav = doc.querySelector('nav#homeExplore');
@@ -51,9 +51,14 @@ test('고민 타일 8개가 둘러보기의 고민 목록으로 가고 바로 �
       assert.equal(sources.length, 2, id);
       for (const src of sources) assert.ok(existsSync(fileOf(src)), src);
     });
-    const all = nav.querySelector('ul').nextElementSibling;
+    const all = nav.firstElementChild;
+    assert.ok(all.matches('a.gk-home-worries__all'));
+    assert.equal(all.textContent.trim(), '운세 찾기');
+    assert.equal(nav.querySelectorAll('a[href="/ggulggul/services/"]').length, 1);
+    assert.equal(nav.querySelector('form[role="search"]').getAttribute('action'), '/ggulggul/services/');
+    assert.equal(nav.querySelector('input[type="search"]').name, 'q');
     assert.equal(all.getAttribute('href'), '/ggulggul/services/');
-    assert.equal(all.getAttribute('data-cd-trans'), 'home.gk.exploreAll');
+    assert.equal(all.querySelector('[data-cd-trans]').getAttribute('data-cd-trans'), 'home.gk.exploreAll');
     assert.equal(all.hasAttribute('data-action'), false);
     assert.ok(doc.querySelector('.yh-hero').compareDocumentPosition(nav) & 4, file + ': 히어로 다음');
     assert.ok(nav.compareDocumentPosition(doc.querySelector('#questionShelf')) & 4, file + ': 질문 진열대 앞');
