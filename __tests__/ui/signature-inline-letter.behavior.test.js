@@ -60,6 +60,32 @@ test.afterEach(() => {
   }
 });
 
+test("첫 방문의 인라인 쿠키 안내는 상담 편지를 막지 않고 실제 모달은 보호한다", () => {
+  const window = boot();
+  const doc = window.document;
+  const home = doc.getElementById("cdHomeFunnel");
+  home.insertAdjacentHTML("beforeend", '<div id="cdhCookieSlot"><div id="cdCookieConsent" class="is-visible"></div></div>');
+  const notice = doc.getElementById("cdCookieConsent");
+  notice.getClientRects = () => [{}];
+  const openLetter = () => doc.querySelector("[data-signature-open]").click();
+  openLetter();
+  assert.equal(popupOpen(window), true);
+  doc.querySelector("[data-signature-letter-close]").click();
+  assert.equal(notice.classList.contains("is-visible"), true);
+  assert.equal(notice.hidden, false);
+
+  const modal = doc.createElement("dialog");
+  modal.open = true;
+  modal.getClientRects = () => [{}];
+  doc.body.append(modal);
+  openLetter();
+  assert.equal(popupOpen(window), false);
+  modal.remove();
+  doc.body.append(notice);
+  openLetter();
+  assert.equal(popupOpen(window), false);
+});
+
 test("일반 홈에선 편지를 열 때만 첫 상담과 모달을 보여 준다", () => {
   const window = boot();
   assert.equal(popupOpen(window), false);

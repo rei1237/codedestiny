@@ -81,10 +81,12 @@
     var index = 0;
     function dayKey() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
     function write(store, key, value) { try { window[store].setItem(key, value); return true; } catch (_) { return false; } }
-    function blocked(inline) {
+    function blocked() {
       if (document.documentElement.classList.contains('cdh-input-open')) return true;
       return Array.prototype.some.call(document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"],.payment-modal.active,#cdCookieConsent.is-visible,#tarotModalOverlay'), function (node) {
-        return !(inline && node.id === 'cdCookieConsent') && node !== letter && !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none';
+        // 홈 안의 쿠키 안내 카드는 일반 본문이다. 별도 동의 창과 다른 모달은 계속 보호한다.
+        if (node.id === 'cdCookieConsent' && node.closest('#cdhCookieSlot') && !node.matches('[aria-modal="true"],dialog[open]')) return false;
+        return node !== letter && !node.hidden && node.getClientRects().length > 0 && getComputedStyle(node).visibility !== 'hidden' && getComputedStyle(node).display !== 'none';
       });
     }
     function render(nextIndex) {
@@ -128,7 +130,7 @@
         var running = !paused && visible && !document.hidden && !letter.open && !hovering && !stage.contains(document.activeElement);
         stage.setAttribute('aria-live', running ? 'off' : 'polite');
         if (running) timer = setTimeout(function () {
-          if (!blocked(true)) render(index + 1);
+          if (!blocked()) render(index + 1);
           refreshShowcase();
         }, 7500);
       };
