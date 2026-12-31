@@ -3,6 +3,7 @@ import { validateConceptProduct } from '../../lib/concept-consult/registry.mjs';
 import { chapterBudgets, followUpLimit, tierFor } from '../../lib/concept-consult/tiers.mjs';
 import { REUNION_READING_PRODUCT } from '../../lib/concept-consult/products/reunion-reading.mjs';
 import { CONCEPT_SAJU_EVIDENCE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju.js';
+import { CONCEPT_SAJU_DEPTH_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-depth.js';
 import { CONCEPT_SAJU_PAIR_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-pair.js';
 import { CONCEPT_SUKUYO_PAIR_FIELDS } from '../../worker/lib/concept-consult/evidence/sukuyo-pair.js';
 import { REUNION_VERDICT_RULE, reunionVerdictRule } from '../../worker/lib/concept-consult/rules/reunion-verdict.js';
@@ -11,7 +12,7 @@ import { CONTACT_WINDOWS_RULE, contactWindowsRule } from '../../worker/lib/conce
 // 재회 판독 상품 정의 — 등록소 검증을 그대로 통과해야 한다(등록·결제 배선은 따로 한다).
 const RULES = [REUNION_VERDICT_RULE, CONTACT_WINDOWS_RULE];
 const options = {
-  evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS, ...CONCEPT_SAJU_PAIR_FIELDS], sukuyo: [...CONCEPT_SUKUYO_PAIR_FIELDS] },
+  evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS, ...CONCEPT_SAJU_PAIR_FIELDS, ...CONCEPT_SAJU_DEPTH_FIELDS], sukuyo: [...CONCEPT_SUKUYO_PAIR_FIELDS] },
   rules: RULES,
 };
 const used = new Set(REUNION_READING_PRODUCT.chapters.flatMap((chapter) => chapter.evidence));

@@ -1,6 +1,6 @@
 /** @jest-environment node */
 // 컨셉 상담 장 단위 품질 검사 — 분량·근거 인용·입력 모순은 issues, 금지 표현은 결정적 교정. LLM 을 부르지 않는다.
-import { checkConceptChapter, dropBannedConceptSentences, repairBudget } from "../../worker/lib/concept-consult/quality.js";
+import { checkConceptChapter, dropBannedConceptSentences, dropRepeatedConceptSentences, repairBudget } from "../../worker/lib/concept-consult/quality.js";
 
 const chapter = { id: "first", purpose: "첫인상", evidence: ["dayMaster", "dohwa", "tailType"] };
 const evidence = {
@@ -107,12 +107,45 @@ describe("checkConceptChapter", () => {
   });
 });
 
+describe("오타와 되풀이 교정", () => {
+  test("뜻이 하나뿐인 오타만 고친다", () => {
+    expect(check(`${good}\n\n스스스로 짋어진 짐을 내려놓으면 되요. 첫째, 첫 번째 할 일은 쉬는 것입니다.`).body)
+      .toContain("스스로 짊어진 짐을 내려놓으면 돼요. 첫째 할 일은 쉬는 것입니다.");
+    expect(check(`${good}\n\n바램을 말해도 되고, 안 되고는 나중 일입니다.`).body).toContain("바램을 말해도 되고, 안 되고는 나중 일입니다.");
+  });
+
+  test("깨진 글자가 든 문장은 지우고 한자·로마자는 둔다", () => {
+    expect(dropBannedConceptSentences("오래 ꈰ어먹듯 남습니다. 갑목(甲木)은 A처럼 곧습니다.")).toBe("갑목(甲木)은 A처럼 곧습니다.");
+  });
+
+  test("문장꼴 판정 이름에 조사가 바로 붙으면 작은따옴표로 묶는다", () => {
+    const verdict = { ...evidence, derived: [...evidence.derived, { id: "v", rule: "v@1", value: { label: "다시 맞춘다" } }] };
+    expect(check(`${good}\n\n지금은 다시 맞춘다의 때입니다. '다시 맞춘다'로 답합니다.`, { evidence: verdict }).body)
+      .toContain("지금은 '다시 맞춘다'의 때입니다. '다시 맞춘다'로 답합니다.");
+  });
+
+  test("앞 장에서 한 말을 되풀이한 문장을 지우고, 장의 첫 문장과 짧은 문장은 남긴다", () => {
+    const said = "당신은 모임이 끝난 뒤에 혼자 조용히 하루를 정리해야 마음이 편안해지는 사람입니다.";
+    expect(dropRepeatedConceptSentences(`새로운 답입니다. ${said} 이어지는 말입니다.`, [said])).toBe("새로운 답입니다. 이어지는 말입니다.");
+    expect(dropRepeatedConceptSentences(said, [said])).toBe(said);
+    const years = "2027년에는 새로운 자리를 제안받을 때 조건부터 차분히 확인하는 편이 좋습니다. 2028년에는 새로운 자리를 제안받을 때 조건부터 차분히 확인하는 편이 좋습니다.";
+    expect(dropRepeatedConceptSentences(years)).toBe(years);
+    expect(dropRepeatedConceptSentences("그렇습니다. 답입니다. 그렇습니다.")).toBe("그렇습니다. 답입니다. 그렇습니다.");
+  });
+
+  test("되풀이를 지우면 근거 인용이 모자라는 장은 그대로 둔다", () => {
+    const result = check(good, { prior: [good] });
+    expect(result.body).toBe(good);
+    expect(result.ok).toBe(true);
+  });
+});
+
 describe("repairBudget", () => {
-  test("보강 횟수는 장 수의 절반(내림)이다", () => {
+  test("보강 횟수는 장 수와 같다(장마다 최대 한 번)", () => {
     const chapters = (count) => ({ chapters: Array.from({ length: count }, (_, index) => ({ id: `c${index}` })) });
-    expect(repairBudget(chapters(4))).toBe(2);
-    expect(repairBudget(chapters(7))).toBe(3);
-    expect(repairBudget(chapters(1))).toBe(0);
+    expect(repairBudget(chapters(4))).toBe(4);
+    expect(repairBudget(chapters(7))).toBe(7);
+    expect(repairBudget(chapters(1))).toBe(1);
     expect(repairBudget({})).toBe(0);
   });
 });

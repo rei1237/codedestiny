@@ -24,17 +24,17 @@
 
 | # | 장 | 근거 필드 | 비고 |
 |---|---|---|---|
-| 1 | 내가 결혼에서 바라는 것 | `dayMaster`, `tenGods` | |
+| 1 | 내가 결혼에서 바라는 것 | `dayMaster`, `tenGods`, `dayPower` | |
 | 2 | 내 배우자 자리의 모습 | `spouseSeat`🆕, `dayPillar` | 일지와 그 십성 |
 | 3 | 잘 맞는 배우자 유형 | `spouseType`🆕(규칙), `spouseStar`🆕 | 결정 규칙 3절 |
 | 4 | 끌리지만 같이 살기 어려운 유형 | `spouseType`, `relation` | |
-| 5 | 자미두수가 보는 배우자 | `ziweiSpousePalace`🆕, `ziweiSpouseStars`🆕 | 부부궁 주성·보좌성 |
+| 5 | 자미두수가 보는 배우자 | `ziweiSpousePalace`🆕, `ziweiSpouseStars`🆕, `ziweiSpouseTriad` | 부부궁 주성·보좌성 |
 | 6 | 두 방법이 같은 말을 하는 곳, 다른 곳 | `spouseSeat`, `ziweiSpousePalace` | |
 | 7 | 인연이 들어오는 시기 | `marriageWindows`🆕(규칙), `luckCycle`🆕 | 대운 10년 단위 |
 | 8 | 앞으로 3년, 해마다 | `yearFlow`🆕, `marriageWindows` | 세운 |
 | 9 | 서두르면 안 되는 때 | `cautionYears`🆕(규칙), `relation` | 일지 충·형 |
 | 10 | 결혼 뒤 돈과 살림 | `tenGods`, `elementBalance` | |
-| 11 | 내가 조심할 습관 | `tenGods`, `spouseSeat` | 단점 → 도움 행동 |
+| 11 | 내가 조심할 습관 | `tenGods`, `spouseSeat`, `starPlaces` | 단점 → 도움 행동 |
 | 12 | 오늘부터 할 일 3가지 | `spouseType`, `marriageWindows` | |
 
 🆕 = 지금 근거 추출기에 없는 필드. 사주 쪽은 `evidence/saju.js` 에 더하고, 자미두수는 `evidence/ziwei.js` 를 새로 만든다(기존 어댑터 `worker/lib/guardian-fortune/adapters/ziwei.js` 의 부부궁 값을 읽기만 한다).

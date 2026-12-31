@@ -27,12 +27,12 @@
 
 | # | 장 | 근거 필드 |
 |---|---|---|
-| 1 | 나를 돕는 사람의 모습 | `nobleType`🆕(규칙), `nobleStars`🆕, `tenGods`, `dayMaster` |
+| 1 | 나를 돕는 사람의 모습 | `nobleType`🆕(규칙), `nobleStars`🆕, `tenGods`, `dayMaster`, `starPlaces` |
 | 2 | 귀인을 만나기 쉬운 자리 | `nobleType`(값의 `place`), `nobleStars`, `ziweiTravelPalace`🆕, `ziweiTravelStars`🆕 |
-| 3 | 자미두수가 보는 내 사람들 | `ziweiFriendsPalace`🆕, `ziweiFriendsStars`🆕, `ziweiTravelStars` |
+| 3 | 자미두수가 보는 내 사람들 | `ziweiFriendsPalace`🆕, `ziweiFriendsStars`🆕, `ziweiTravelStars`, `ziweiFriendsTriad` |
 | 4 | 나를 지치게 하는 사람의 유형 | `nobleType`(값의 `foe`), `tenGods`, `relation`, `ziweiFriendsStars` |
 | 5 | 귀인이 들어오는 해 | `nobleWindows`🆕(규칙), `yearFlow`, `luckCycle`, `nobleStars` |
-| 6 | 귀인을 놓치는 내 버릇 | `nobleType`(값의 `habit`), `dayMaster`, `elementBalance`, `nobleStars` |
+| 6 | 귀인을 놓치는 내 버릇 | `nobleType`(값의 `habit`), `dayMaster`, `elementBalance`, `nobleStars`, `dayPower` |
 | 7 | 오늘부터 할 일 3가지 | `nobleType`, `nobleWindows` |
 
 새 추출기 둘:

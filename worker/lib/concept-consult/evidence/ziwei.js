@@ -31,6 +31,17 @@ export const ZIWEI_CAREER_TARGETS = Object.freeze([
 ]);
 export const CONCEPT_ZIWEI_CAREER_FIELDS = Object.freeze(ZIWEI_CAREER_TARGETS.flatMap(({ palaceId, starsId }) => [palaceId, starsId]));
 
+// 네 궁을 함께 보는 근거(삼방사정). 궁 하나의 별만으로 단정하지 않도록 맞은편 궁과 도와주는 두 궁의 주성을 따로 낸다.
+export const ZIWEI_TRIAD_TARGETS = Object.freeze([
+  { palace: "부부궁", id: "ziweiSpouseTriad", key: "spouse" },
+  { palace: "재백궁", id: "ziweiWealthTriad", key: "wealth" },
+  { palace: "노복궁", id: "ziweiFriendsTriad", key: "friends" },
+  { palace: "관록궁", id: "ziweiCareerTriad", key: "career" },
+]);
+export const CONCEPT_ZIWEI_TRIAD_FIELDS = Object.freeze(ZIWEI_TRIAD_TARGETS.map(({ id }) => id));
+const PALACE_TITLES = Object.freeze({ 노복궁: "교우궁" });
+const titleOf = (name) => PALACE_TITLES[name] || name;
+
 const list = (value) => (Array.isArray(value) ? value.map((item) => String(item || "").trim()).filter(Boolean) : []);
 
 /**
@@ -113,6 +124,41 @@ export function buildZiweiEvidence({ chart, timeKnown = true, targets = TARGETS 
         main, assistant, malefic, transformations: natal, selfTransformations: self,
         ...(opposite ? { opposite: { palace: opposite.name, main: oppositeMain } } : {}),
       },
+    });
+  }
+  return { facts, timing: [], unknown: [] };
+}
+
+/**
+ * 고른 궁의 맞은편 궁과 삼합 두 궁에 든 주성을 한 근거로 낸다. 순수 함수다.
+ * 엔진이 준 삼방사정(sanFangSiZheng)만 읽는다. 세 궁을 모두 찾지 못하면 그 근거를 내지 않는다.
+ * @param {{ chart?: object|null, timeKnown?: boolean, targets?: ReadonlyArray<object> }} args
+ * @returns {{ facts: object[], timing: object[], unknown: string[] }}
+ */
+export function buildZiweiTriadEvidence({ chart, timeKnown = true, targets = ZIWEI_TRIAD_TARGETS } = {}) {
+  if (!timeKnown || chart?.uncertainty?.birthTimeUnknown === true) return { facts: [], timing: [], unknown: ["birthTime"] };
+  const palaces = Array.isArray(chart?.palaces) ? chart.palaces : [];
+  const showBrightness = chart?.uncertainty?.brightnessUnavailable !== true;
+  const facts = [];
+  for (const target of targets) {
+    const frame = chart?.sanFangSiZheng?.byPalace?.[target.palace];
+    const names = list(frame?.palaceNames).filter((name) => name !== target.palace);
+    const rows = names.map((name) => palaces.find((palace) => palace?.name === name)).filter(Boolean).map((palace) => ({
+      palace: titleOf(palace.name), role: palace.name === frame.opposite ? "맞은편" : "돕는 자리",
+      main: list(palace.mainStars).map((name) => {
+        const brightness = showBrightness ? String(palace.brightness?.[name] || "").trim() : "";
+        return { name, ...(brightness ? { brightness } : {}) };
+      }),
+    }));
+    if (rows.length !== 3 || !rows.some((row) => row.role === "맞은편")) continue;
+    const title = titleOf(target.palace);
+    const text = (row) => row.main.map((star) => (star.brightness ? `${star.name}(${star.brightness})` : star.name)).join(", ") || "주성 없음";
+    facts.push({
+      id: target.id, label: `${title}을 둘러싼 세 궁`,
+      value: rows.map((row) => `${row.role} ${row.palace} ${text(row)}`).join(" · "),
+      plain: `${title}만 따로 떼어 보지 않고 맞은편 궁과 돕는 두 궁을 함께 봅니다. 맞은편은 겉으로 드러나는 모습, 돕는 자리는 그 일을 밀어 주거나 흔드는 사정입니다.`,
+      source: `ziwei.palaces.${target.key}.triad`,
+      detail: { palace: title, rows },
     });
   }
   return { facts, timing: [], unknown: [] };

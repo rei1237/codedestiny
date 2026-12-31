@@ -4,8 +4,9 @@ import { tierFor } from '../../lib/concept-consult/tiers.mjs';
 import { MONEY_BOWL_PRODUCT } from '../../lib/concept-consult/products/money-bowl.mjs';
 import { MARRIAGE_SECRET_PRODUCT } from '../../lib/concept-consult/products/marriage-secret.mjs';
 import { CONCEPT_SAJU_EVIDENCE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju.js';
+import { CONCEPT_SAJU_DEPTH_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-depth.js';
 import { buildSajuLifeEvidence, CONCEPT_SAJU_LIFE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-life.js';
-import { buildZiweiEvidence, CONCEPT_ZIWEI_FIELDS } from '../../worker/lib/concept-consult/evidence/ziwei.js';
+import { buildZiweiEvidence, CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_TRIAD_FIELDS } from '../../worker/lib/concept-consult/evidence/ziwei.js';
 import { finalizeConceptEvidence } from '../../worker/lib/concept-consult/evidence/compose.js';
 import { BOWL_TYPE_RULE, bowlTypeRule } from '../../worker/lib/concept-consult/rules/bowl-type.js';
 import { WEALTH_WINDOWS_RULE, wealthWindowsRule } from '../../worker/lib/concept-consult/rules/wealth-windows.js';
@@ -20,7 +21,7 @@ const RULES = {
   [SPOUSE_TYPE_RULE]: spouseTypeRule, [MARRIAGE_WINDOWS_RULE]: marriageWindowsRule, [MARRIAGE_CAUTION_YEARS_RULE]: marriageCautionYearsRule,
 };
 const options = {
-  evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS, ...CONCEPT_SAJU_LIFE_FIELDS], ziwei: [...CONCEPT_ZIWEI_FIELDS] },
+  evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS, ...CONCEPT_SAJU_LIFE_FIELDS, ...CONCEPT_SAJU_DEPTH_FIELDS], ziwei: [...CONCEPT_ZIWEI_FIELDS, ...CONCEPT_ZIWEI_TRIAD_FIELDS] },
   rules: Object.keys(RULES),
 };
 const CASES = [

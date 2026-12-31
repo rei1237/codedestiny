@@ -5,6 +5,7 @@
 import { buildSajuAdapter } from "../../guardian-fortune/adapters/saju.js";
 import { finalizeConceptEvidence } from "./compose.js";
 import { CONCEPT_SAJU_EVIDENCE_FIELDS, collectSajuEvidence } from "./saju.js";
+import { CONCEPT_SAJU_DEPTH_FIELDS, buildSajuDepthEvidence } from "./saju-depth.js";
 import { CONCEPT_SAJU_LIFE_FIELDS, buildSajuLifeEvidence } from "./saju-life.js";
 import { CONCEPT_SAJU_HOME_FIELDS, buildSajuHomeEvidence } from "./saju-home.js";
 import { CONCEPT_SAJU_LUCK_PATH_FIELDS, buildSajuLuckPathEvidence } from "./saju-luck-path.js";
@@ -14,7 +15,8 @@ import { CONCEPT_SAJU_PARTNER_FIELDS, buildSajuPartnerEvidence } from "./saju-pa
 import {
   CONCEPT_ZIWEI_FIELDS, CONCEPT_ZIWEI_PEOPLE_FIELDS, ZIWEI_PEOPLE_TARGETS,
   CONCEPT_ZIWEI_HOME_FIELDS, ZIWEI_HOME_TARGETS,
-  CONCEPT_ZIWEI_CAREER_FIELDS, ZIWEI_CAREER_TARGETS, buildZiweiEvidence, loadZiweiChart,
+  CONCEPT_ZIWEI_CAREER_FIELDS, ZIWEI_CAREER_TARGETS,
+  CONCEPT_ZIWEI_TRIAD_FIELDS, buildZiweiEvidence, buildZiweiTriadEvidence, loadZiweiChart,
 } from "./ziwei.js";
 import { CONCEPT_SUKUYO_PAIR_FIELDS, buildSukuyoPairEvidence, loadSukuyoPair } from "./sukuyo-pair.js";
 import { CONCEPT_EGYPT_FIELDS, buildEgyptEvidence } from "./egypt.js";
@@ -71,6 +73,13 @@ const EXTRACTORS = Object.freeze([
         pillars: adapter.pillars, timeKnown: Boolean(ctx.input.hasBirthTime),
       }) };
     } },
+  { engine: "saju", name: "saju-depth", fields: CONCEPT_SAJU_DEPTH_FIELDS,
+    run: async (ctx) => {
+      const adapter = await ctx.saju("me");
+      return { engine: "saju", source: "saju-depth", timing: [], unknown: [], ...buildSajuDepthEvidence({
+        pillars: adapter.pillars, timeKnown: Boolean(ctx.input.hasBirthTime),
+      }) };
+    } },
   { engine: "ziwei", name: "ziwei", fields: CONCEPT_ZIWEI_FIELDS,
     run: async (ctx) => {
       const chart = await ctx.ziwei();
@@ -94,6 +103,10 @@ const EXTRACTORS = Object.freeze([
       engine: "ziwei", source: "ziwei-career", ...buildZiweiEvidence({
         chart: await ctx.ziwei(), timeKnown: Boolean(ctx.input.hasBirthTime), targets: ZIWEI_CAREER_TARGETS,
       }),
+    }) },
+  { engine: "ziwei", name: "ziwei-triad", fields: CONCEPT_ZIWEI_TRIAD_FIELDS,
+    run: async (ctx) => ({
+      engine: "ziwei", source: "ziwei-triad", ...buildZiweiTriadEvidence({ chart: await ctx.ziwei(), timeKnown: Boolean(ctx.input.hasBirthTime) }),
     }) },
   { engine: "sukuyo", name: "sukuyo-pair", needs: "partner", fields: CONCEPT_SUKUYO_PAIR_FIELDS,
     run: async (ctx) => buildSukuyoPairEvidence(await (ctx.loaders.sukuyo || loadSukuyoPair)(ctx.input, { env: ctx.env })) },

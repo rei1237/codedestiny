@@ -1,6 +1,7 @@
 import { charmTailRule, CHARM_TAIL_TYPES } from '../../worker/lib/concept-consult/rules/charm-tail.js';
 import { buildSajuCharmEvidence, CONCEPT_SAJU_CHARM_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-charm.js';
 import { CONCEPT_SAJU_EVIDENCE_FIELDS } from '../../worker/lib/concept-consult/evidence/saju.js';
+import { CONCEPT_SAJU_DEPTH_FIELDS } from '../../worker/lib/concept-consult/evidence/saju-depth.js';
 import { buildConceptRegistry } from '../../lib/concept-consult/registry.mjs';
 import { NINE_CHARM_PRODUCT } from '../../lib/concept-consult/products/nine-charm.mjs';
 import { CONCEPT_RULES } from '../../worker/routes/concept-consult.js';
@@ -42,5 +43,5 @@ test('시간을 몰라도 세 기둥으로 판정하고, 기둥이 모자라면 
 
 test('상품 정의는 등록소 검증을 통과하고 규칙은 라우트에 등록돼 있다', () => {
   expect(CONCEPT_SAJU_CHARM_FIELDS.every((field) => CONCEPT_SAJU_EVIDENCE_FIELDS.includes(field))).toBe(true);
-  expect(() => buildConceptRegistry([NINE_CHARM_PRODUCT], { evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS] }, rules: Object.keys(CONCEPT_RULES) })).not.toThrow();
+  expect(() => buildConceptRegistry([NINE_CHARM_PRODUCT], { evidenceFields: { saju: [...CONCEPT_SAJU_EVIDENCE_FIELDS, ...CONCEPT_SAJU_DEPTH_FIELDS] }, rules: Object.keys(CONCEPT_RULES) })).not.toThrow();
 });

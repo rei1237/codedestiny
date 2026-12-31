@@ -197,9 +197,10 @@ export function conceptNarrativeAdapter(env) {
     // 검사 결과와 무관하게 가진 것 중 나은 본문을 낸다(분량 미달만으로 결과를 거부하지 않는다).
     produce: async (task, state, { finalAttempt = false } = {}) => {
       const draft = state.conceptDrafts?.[task.id] || null;
+      const prior = Object.entries(state.parts || {}).filter(([id, text]) => id !== task.id && typeof text === "string").map(([, text]) => text);
       const check = ({ body, cut } = {}) => {
         if (!body) return null;
-        const checked = checkConceptChapter({ body, chapter: { id: task.id, evidence: task.evidence }, budget: task, evidence: state.conceptEvidence });
+        const checked = checkConceptChapter({ body, chapter: { id: task.id, evidence: task.evidence }, budget: task, evidence: state.conceptEvidence, prior });
         return cut ? { ...checked, ok: false, issues: [...checked.issues, { kind: "cut", detail: "" }] } : checked;
       };
       let fresh = null;
@@ -213,8 +214,8 @@ export function conceptNarrativeAdapter(env) {
         state.conceptRepairs = used + 1;
         return null;
       }
-      const prior = check({ body: draft, cut: state.conceptIssues?.[task.id]?.some((issue) => issue.kind === "cut") });
-      const best = [fresh, prior].filter(Boolean).sort((a, b) => a.issues.length - b.issues.length || b.body.length - a.body.length)[0];
+      const saved = check({ body: draft, cut: state.conceptIssues?.[task.id]?.some((issue) => issue.kind === "cut") });
+      const best = [fresh, saved].filter(Boolean).sort((a, b) => a.issues.length - b.issues.length || b.body.length - a.body.length)[0];
       return best ? accept(best) : null;
     },
     render: (state) => ({

@@ -19,10 +19,10 @@
 
 | # | 장 | 근거 |
 |---|---|---|
-| 1 | 답: 이 길로 가면 된다 | `successPath`(규칙), 일간, 월주, 십성, 명궁, 관록궁 |
+| 1 | 답: 이 길로 가면 된다 | `successPath`(규칙), 일간, 월주, 십성, 명궁, 관록궁, `dayPower`, `ziweiCareerTriad` |
 | 2 | 스킬 트리: 켜진 능력·잠긴 능력·키울 순서 | `successPath`, 오행, 십성, 네 기둥 |
-| 3 | 맞는 일 셋, 맞지 않는 자리 둘 | `successPath`, 십성, 관록궁, 재백궁 |
-| 4 | 성공을 늦추는 버릇 하나 | `successPath`, 합충 |
+| 3 | 맞는 일 셋, 맞지 않는 자리 둘 | `successPath`, 십성, 관록궁, 재백궁, `starPlaces` |
+| 4 | 성공을 늦추는 버릇 하나 | `successPath`, 합충, `dayPower` |
 | 5 | 성과가 나는 해 | `successWindows`(규칙), 세운, 대운 |
 | 6 | 오늘부터 할 일 셋 | `successPath`, `successWindows` |
 

@@ -17,6 +17,8 @@ const BANNED_SENTENCE_PATTERNS = Object.freeze([
   /이미\s*지난\s*(?:날|달|해)[^.!?]*권하지\s*않습니다/u,
   /(?:이|앞)\s*장의\s*(?:목적|근거)|근거\s*묶음/u,
   /빚은\s*남겨\s*두면\s*불어/u,
+  // 한글·한자·로마자가 아닌 글자가 섞인 문장(실호출의 "ꈰ어먹듯"). 무슨 뜻이었는지 되살릴 수 없다.
+  /(?![\p{Script=Hangul}\p{Script=Han}\p{Script=Latin}\p{Script=Common}])\p{L}/u,
 ]);
 
 // 뜻이 있는 문장에 메모 말이 끼면 그 말만 뺀다. 별 이름 뒤 밝기 괄호도 뺀다.
@@ -28,6 +30,51 @@ const LEAKED_PHRASES = Object.freeze([
   /(?:이미\s*)?(?:(?:\d{4}년\s*)?12월\s*\d{1,2}일인\s*)?올\s*(?:한\s*)?해는\s*(?:이제\s*)?(?:더\s*이상\s*)?(?:0일(?:이|밖에)?\s*(?:남았|남지\s*않았)|남은\s*날이\s*(?:0일이|없))(?:으므로|으니|기\s*때문에),?\s*/gu,
   /(?<=자미|천기|태양|무곡|천동|염정|천부|태음|탐랑|거문|천상|천량|칠살|파군|문창|문곡|경양|타라|화성|영성)\((?:묘|왕|득|리|평|불|함)\)/gu,
 ]);
+
+// 뜻이 하나뿐인 확실한 오타만 고친다. 다른 낱말일 수 있는 것("바램"·"안느라")은 건드리지 않는다.
+const TYPO_FIXES = Object.freeze([
+  [/스스스로/gu, "스스로"], [/짋어/gu, "짊어"], [/됬/gu, "됐"], [/되요(?![가-힣])/gu, "돼요"], [/몇일/gu, "며칠"],
+  [/할께/gu, "할게"], [/금새(?=\s)/gu, "금세"], [/오랫만/gu, "오랜만"], [/일일히/gu, "일일이"], [/곰곰히/gu, "곰곰이"], [/희안/gu, "희한"], [/(?<![가-힣])웬지/gu, "왠지"],
+  // "첫째, 첫 번째 할 일은" 처럼 차례를 두 번 센 곳.
+  [/첫째,\s*첫\s*번째(?=\s)/gu, "첫째"], [/둘째,\s*두\s*번째(?=\s)/gu, "둘째"], [/셋째,\s*세\s*번째(?=\s)/gu, "셋째"],
+  [/첫째,\s*첫\s*번째(?:로는|로|는|,)\s*/gu, "첫째, "], [/둘째,\s*두\s*번째(?:로는|로|는|,)\s*/gu, "둘째, "], [/셋째,\s*세\s*번째(?:로는|로|는|,)\s*/gu, "셋째, "],
+]);
+const fixTypos = (text) => TYPO_FIXES.reduce((all, [pattern, word]) => all.replace(pattern, word), text);
+
+// "다시 맞춘다의", "놓아준다로"처럼 문장꼴 판정 이름에 조사가 바로 붙은 곳은 작은따옴표로 묶는다.
+function quoteVerdictNames(text, evidence) {
+  const names = (Array.isArray(evidence?.derived) ? evidence.derived : []).map((row) => row?.value?.label)
+    .filter((label) => typeof label === "string" && label.endsWith("다"));
+  return names.reduce((all, name) => all.replace(
+    new RegExp(`(?<!['‘"“가-힣])${escapeRegExp(name)}(?=(?:로|의|가|를|와|에|에서)(?![가-힣]))`, "gu"), `'${name}'`), text);
+}
+
+// 앞에서 한 말을 거의 그대로 되풀이한 문장. 해·달·나이 같은 숫자가 다르면 틀이 같아도 다른 말이다. 글자 세 개 묶음이 앞 문장 하나에 이만큼 들어 있으면 같은 말로 본다.
+const REPEAT_RATIO = 0.8;
+const REPEAT_MIN_CHARS = 25;
+const grams = (text) => {
+  const flat = String(text).replace(/[^\p{L}\p{N}]/gu, "");
+  if (flat.length < REPEAT_MIN_CHARS) return null;
+  return { numbers: String(text).match(/\d+/gu) || [], set: new Set(Array.from({ length: flat.length - 2 }, (_, at) => flat.slice(at, at + 3))) };
+};
+const sentencesOf = (text) => String(text ?? "").split(/\n[ \t]*\n\s*/).flatMap((paragraph) => splitSentences(paragraph).map((part) => part.text));
+
+/** 같은 장이나 앞서 완성된 장(prior)의 문장을 되풀이한 문장을 지운다. 장의 첫 문장은 답이므로 남긴다. */
+export function dropRepeatedConceptSentences(text, prior = []) {
+  if (typeof text !== "string" || !text.trim()) return text;
+  const seen = prior.flatMap(sentencesOf).map(grams).filter(Boolean);
+  let first = true;
+  return filterSentences(text, (sentence) => {
+    const own = grams(sentence);
+    const lead = first;
+    first = false;
+    if (!own) return true;
+    const repeated = !lead && seen.some((other) => own.numbers.every((number) => other.numbers.includes(number))
+      && [...own.set].filter((gram) => other.set.has(gram)).length / own.set.size >= REPEAT_RATIO);
+    if (!repeated) seen.push(own);
+    return !repeated;
+  });
+}
 
 const compact = (text) => String(text ?? "").replace(/\s+/g, "");
 const escapeRegExp = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -75,14 +122,12 @@ function fixPairTenGods(text, evidence) {
   return swap(mine, "당신에게\\s*(?:는\\s*)?상대(?:는|가)", pair.partnerToMe, pair.meToPartner);
 }
 
-/** 금지 문장을 지운다. 문단이 비면 문단째 지우고, 본문이 통째로 비면 원문을 그대로 둔다. */
-export function dropBannedConceptSentences(text) {
-  if (typeof text !== "string" || !text.trim()) return text;
+// 문단이 비면 문단째 지우고, 본문이 통째로 비면 원문을 그대로 둔다.
+function filterSentences(text, keep) {
   const pieces = text.split(/(\n[ \t]*\n\s*)/);
   const kept = [];
   for (let index = 0; index < pieces.length; index += 2) {
-    const parts = splitSentences(pieces[index])
-      .filter((part) => !BANNED_SENTENCE_PATTERNS.some((pattern) => pattern.test(part.text)));
+    const parts = splitSentences(pieces[index]).filter((part) => keep(part.text));
     const paragraph = parts.map((part, at) => part.text + (at < parts.length - 1 ? (part.sep || " ") : "")).join("").trim();
     if (paragraph) kept.push({ text: paragraph, sep: pieces[index + 1] ?? "" });
   }
@@ -90,16 +135,28 @@ export function dropBannedConceptSentences(text) {
   return kept.map((unit, index) => unit.text + (index < kept.length - 1 ? (unit.sep || "\n\n") : "")).join("");
 }
 
+/** 금지 문장을 지운다. */
+export function dropBannedConceptSentences(text) {
+  if (typeof text !== "string" || !text.trim()) return text;
+  return filterSentences(text, (sentence) => !BANNED_SENTENCE_PATTERNS.some((pattern) => pattern.test(sentence)));
+}
+
 /**
- * 장 하나를 교정하고 검사한다.
+ * 장 하나를 교정하고 검사한다. prior 는 이미 완성된 다른 장의 본문들이다.
  * @returns {{ ok: boolean, issues: Array<{kind:"length"|"evidence"|"contradiction", detail:string}>, body: string }}
  */
-export function checkConceptChapter({ body, chapter, budget, evidence, measure = countPaidReportBodyChars } = {}) {
+export function checkConceptChapter({ body, chapter, budget, evidence, prior = [], measure = countPaidReportBodyChars } = {}) {
   const items = chapterEvidenceItems(evidence, chapter);
   // 근거 값이 든 문장은 면책 교정에서도 지우지 않는다.
   const scrubber = createHedgeScrubber({ facts: items.flatMap((item) => [item.label, ...valueStrings(item.value)]).filter(Boolean) });
   const scrubbed = scrubber.scrub(String(body ?? "")).text;
-  const text = fixPairTenGods(dropBannedConceptSentences(LEAKED_PHRASES.reduce((all, pattern) => all.replace(pattern, ""), scrubbed)), evidence);
+  const cleaned = fixTypos(dropBannedConceptSentences(LEAKED_PHRASES.reduce((all, pattern) => all.replace(pattern, ""), scrubbed)));
+  const full = quoteVerdictNames(fixPairTenGods(cleaned, evidence), evidence);
+  const required = Math.min(CONCEPT_MIN_CITED_EVIDENCE, items.length);
+  const citedIn = (value) => items.filter((item) => citeTokens(item).some((token) => compact(value).includes(token)));
+  // 되풀이를 지우다 근거 인용이 모자라게 되면 지우지 않는다.
+  const trimmed = dropRepeatedConceptSentences(full, prior);
+  const text = citedIn(trimmed).length < Math.min(required, citedIn(full).length) ? full : trimmed;
   const flat = compact(text);
   const issues = [];
 
@@ -107,8 +164,7 @@ export function checkConceptChapter({ body, chapter, budget, evidence, measure =
   const chars = measure(text);
   if (minChars > 0 && chars < minChars) issues.push({ kind: "length", detail: `${chars}/${minChars}` });
 
-  const required = Math.min(CONCEPT_MIN_CITED_EVIDENCE, items.length);
-  const cited = items.filter((item) => citeTokens(item).some((token) => flat.includes(token)));
+  const cited = citedIn(text);
   if (cited.length < required) {
     issues.push({ kind: "evidence", detail: `${cited.length}/${required} (${cited.map((item) => item.id).join(",") || "없음"})` });
   }
@@ -127,7 +183,7 @@ export function checkConceptChapter({ body, chapter, budget, evidence, measure =
   return { ok: issues.length === 0, issues, body: text };
 }
 
-/** 상담 전체에서 허용하는 보강 횟수 = 장 수의 절반(내림). */
+/** 상담 전체에서 허용하는 보강 횟수 = 장 수(장마다 최대 한 번). 절반일 때는 뒤쪽 장이 짧은 채로 나갔다. */
 export function repairBudget(product) {
-  return Math.floor((product?.chapters?.length || 0) / 2);
+  return product?.chapters?.length || 0;
 }

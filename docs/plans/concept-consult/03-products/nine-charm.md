@@ -27,9 +27,9 @@
 
 | # | 장 | 근거 필드 | 판정 규칙 |
 |---|---|---|---|
-| 1 | 사람들이 나를 처음 볼 때 느끼는 분위기 | `dayMaster`, `season`, `elementBalance` | |
+| 1 | 사람들이 나를 처음 볼 때 느끼는 분위기 | `dayMaster`, `season`, `elementBalance`, `dayPower` | |
 | 2 | 아홉 꼬리 중 내 꼬리 (주 유형 1 · 부 유형 1, 근거 표시) | `charmTail`, `dohwa`, `hongyeom`, `tenGods` | `charmTail` |
-| 3 | 내가 모르는 내 매력 | `tenGods`, `dayPillar`, `charmTail` | |
+| 3 | 내가 모르는 내 매력 | `tenGods`, `dayPillar`, `charmTail`, `starPlaces` | |
 | 4 | 매력이 죽는 순간과 습관 | `relation`, `elementBalance`, `charmTail` | |
 | 5 | 나에게 끌리는 사람의 유형 | `dayPillar`, `tenGods`, `dohwa` | |
 | 6 | 매력이 가장 강해지는 시기 (올해·내년, 달 단위) | `monthLuck`, `luckFlow`, `dohwa`, `hongyeom` | |

@@ -187,11 +187,20 @@ describe("buildConceptChapterTask", () => {
   });
 });
 
+describe("근거를 읽는 순서", () => {
+  test("강약·계절을 먼저 보라는 지시를 상담마다 싣고, 자체 규칙이 있는 풍수에는 싣지 않는다", () => {
+    const system = (id) => buildConceptSystemPrompt({ product: { ...product, id }, masterName: "연이", persona: "말투" });
+    expect(system(product.id)).toContain("[근거를 읽는 순서]");
+    expect(system(product.id)).toContain("서로 다른 근거 두 개");
+    expect(system("feng-shui")).not.toContain("[근거를 읽는 순서]");
+  });
+});
+
 describe("장 분량과 출력 모양", () => {
   test("문단 수를 지시문과 응답 스키마에 같은 수로 건다", () => {
-    expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([4, 7, 8, 12, 12]);
-    expect(conceptChapterOutput(900)).toContain("문단은 6개입니다");
-    expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 6, items: { type: "STRING" } });
+    expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([6, 9, 12, 12, 12]);
+    expect(conceptChapterOutput(900)).toContain("문단은 9개입니다");
+    expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 9, items: { type: "STRING" } });
   });
 
   test("할 일 세 가지 장은 문단 계획과 보강에서 네 번째 할 일을 막는다", () => {
@@ -200,8 +209,8 @@ describe("장 분량과 출력 모양", () => {
     expect(isConceptActionChapter(product.chapters[0])).toBe(false);
     expect(conceptChapterOutput(900, { actions: true })).toContain("네 번째 할 일은 만들지 않습니다.");
     expect(conceptChapterOutput(900)).not.toContain("네 번째 할 일");
-    expect(conceptChapterOutput(604, { actions: true })).toContain("문단은 5개입니다");
-    expect(conceptParagraphCount(604, { actions: true })).toBe(5);
+    expect(conceptChapterOutput(604, { actions: true })).toContain("문단은 6개입니다");
+    expect(conceptParagraphCount(604, { actions: true })).toBe(6);
     expect(conceptExtendPrompt("초안", 2, { actions: true })).toContain("새 할 일을 더하지 않고");
   });
 
@@ -214,7 +223,7 @@ describe("장 분량과 출력 모양", () => {
   });
 
   test("분량만 모자란 초안에는 새 문단만 받아 마지막 문단 앞에 끼운다", () => {
-    expect([-50, 300, 700, 5000].map(conceptExtraCount)).toEqual([2, 2, 5, 8]);
+    expect([-50, 300, 700, 5000].map(conceptExtraCount)).toEqual([2, 3, 7, 8]);
     const prompt = conceptExtendPrompt("답.\n\n행동.", 3);
     expect(prompt).toContain("[이미 쓴 본문]\n답.\n\n행동.");
     expect(prompt).toContain("새 문단만 3개 씁니다.");

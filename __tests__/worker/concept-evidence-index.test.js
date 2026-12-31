@@ -56,11 +56,15 @@ test.each(CASES.map(([product, body]) => [product.id, product, body]))('%s: 장�
   expect(await seed(product, body)).toEqual(seeded);
 });
 
-test('홀림 사주의 입력과 근거 묶음은 조립기를 거쳐도 처음과 같다', async () => {
+test('홀림 사주의 입력과 기본 근거는 조립기를 거쳐도 처음과 같고, 보강 근거 두 개만 더해진다', async () => {
   const seeded = await seed(NINE_CHARM_PRODUCT, { profile });
   expect(Object.keys(seeded.input)).toEqual(['birthDate', 'birthTime', 'hasBirthTime', 'calendarType', 'gender', 'birthPlace', 'isLeapMonth', 'targetDate']);
   const adapterResult = await buildSajuAdapter({ ...seeded.input, topic: 'daily' });
-  expect(seeded.conceptEvidence).toEqual(buildSajuConceptEvidence({ product: NINE_CHARM_PRODUCT, input: seeded.input, adapterResult, rules: CONCEPT_RULES }));
+  const base = buildSajuConceptEvidence({ product: NINE_CHARM_PRODUCT, input: seeded.input, adapterResult, rules: CONCEPT_RULES });
+  const added = ['dayPower', 'starPlaces'];
+  const { facts, derived, timing, unknown } = seeded.conceptEvidence;
+  expect(facts.filter((row) => added.includes(row.id)).map((row) => row.id)).toEqual(added);
+  expect({ facts: facts.filter((row) => !added.includes(row.id)), derived, timing, unknown }).toEqual({ facts: base.facts, derived: base.derived, timing: base.timing, unknown: base.unknown });
   expect(seeded.tasks.some((task) => task.prompt.includes('question-fit-v1'))).toBe(false);
 });
 

@@ -25,10 +25,10 @@
 | # | 장 | 근거 필드 |
 |---|---|---|
 | 1 | 내 돈그릇의 모양 | `bowlType`🆕(규칙), `tenGods` |
-| 2 | 돈이 들어오는 길 | `wealthStar`🆕, `outputStar`🆕 |
-| 3 | 돈이 새는 자리 | `tenGods`, `relation` |
-| 4 | 나에게 맞는 버는 방식 | `bowlType`, `outputStar`, `dayMaster` |
-| 5 | 자미두수가 보는 재물 | `ziweiWealthPalace`🆕, `ziweiWealthStars`🆕 |
+| 2 | 돈이 들어오는 길 | `wealthStar`🆕, `outputStar`🆕, `starPlaces` |
+| 3 | 돈이 새는 자리 | `tenGods`, `relation`, `dayPower` |
+| 4 | 나에게 맞는 버는 방식 | `bowlType`, `outputStar`, `dayMaster`, `dayPower` |
+| 5 | 자미두수가 보는 재물 | `ziweiWealthPalace`🆕, `ziweiWealthStars`🆕, `ziweiWealthTriad` |
 | 6 | 그릇이 차는 시기 | `wealthWindows`🆕(규칙), `luckCycle`🆕 |
 | 7 | 앞으로 3년, 해마다 | `yearFlow`🆕, `wealthWindows` |
 | 8 | 지켜야 할 때 | `cautionYears`🆕(규칙), `relation` |

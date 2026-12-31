@@ -27,7 +27,7 @@
 | 1 | 두 사람이 끌린 이유 | `pairDayMasters`🆕, `pairElementFit`🆕 |
 | 2 | 멀어진 진짜 이유 | `pairClash`🆕, `pairTenGods`🆕 |
 | 3 | 그 사람이 관계에서 힘들었던 것 | `partnerTenGods`🆕, `pairClash` |
-| 4 | 내가 놓친 신호 | `tenGods`, `pairTenGods` |
+| 4 | 내가 놓친 신호 | `tenGods`, `pairTenGods`, `dayPower`, `starPlaces` |
 | 5 | 카드가 보는 지금 그 사람 쪽 흐름 | `cardTheirSide`🆕, `pairElementFit` |
 | 6 | 다시 만나면 달라지는 것, 그대로인 것 | `pairClash`, `cardBetween`🆕 |
 | 7 | 판독: 기다린다 · 다가간다 · 거리를 둔다 · 놓아준다 | `reunionVerdict`🆕(규칙), `cardOutcome`🆕 |

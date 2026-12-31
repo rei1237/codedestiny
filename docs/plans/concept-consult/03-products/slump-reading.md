@@ -30,7 +30,7 @@
 | 1 | 처음엔 왜 그렇게 좋았을까 | `pairDayMasters`, `pairElementFit`, `partnerCharm`, `dohwa` |
 | 2 | 식은 건 마음일까, 생활일까 | `slumpVerdict`🆕(값의 `cooled`), `pairElementFit`, `pairClash`, `partnerSeat` |
 | 3 | 그 사람이 지친 지점 | `partnerPace`, `partnerSeat`, `partnerElements`, `partnerTenGods` |
-| 4 | 내가 지친 지점 | `spouseSeat`, `tenGods`, `elementBalance`, `pairTenGods` |
+| 4 | 내가 지친 지점 | `spouseSeat`, `tenGods`, `elementBalance`, `pairTenGods`, `dayPower` |
 | 5 | 같은 일로 자꾸 싸우는 이유 | `pairClash`, `pairTenGods`, `pairElementFit`, `partnerSeat` |
 | 6 | 지나가는 때일까, 굳어지는 때일까 | `slumpVerdict`🆕(규칙), `pairElementFit`, `pairClash`, `yearFlow` |
 | 7 | 다시 가까워지기 좋은 달 | `contactWindows`(재회 판독 규칙 재사용), `monthLuck`, `slumpVerdict` |

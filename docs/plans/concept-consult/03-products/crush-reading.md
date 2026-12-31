@@ -29,7 +29,7 @@
 |---|---|---|
 | 1 | 처음 눈이 간 이유 | `pairDayMasters`, `pairElementFit`, `partnerCharm`🆕, `dohwa` |
 | 2 | 그 사람이 끌리는 사람의 모습 | `partnerSeat`🆕, `partnerElements`🆕, `partnerTenGods` |
-| 3 | 그 사람 눈에 비친 나 | `pairTenGods`, `partnerElements`, `pairDayMasters`, `dayMaster` |
+| 3 | 그 사람 눈에 비친 나 | `pairTenGods`, `partnerElements`, `pairDayMasters`, `dayMaster`, `dayPower` |
 | 4 | 지금 우리 사이, 어디쯤일까 | `crushStage`🆕(규칙), `pairElementFit`, `pairClash`, `partnerPace`🆕 |
 | 5 | 먼저 연락하기 좋은 달 | `contactWindows`(재회 판독 규칙 재사용), `monthLuck`, `crushStage` |
 | 6 | 이 사람에게 하면 멀어지는 행동 | `partnerSeat`, `partnerPace`, `pairClash`, `partnerTenGods` |
