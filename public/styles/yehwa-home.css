@@ -756,8 +756,16 @@ html:not([lang="ko"]) #homeExplore .yh-service-search { display: none; }
   #cdHomeFunnel .yh-home #homeExplore .gk-home-worries__grid { row-gap:6px; }
 }
 
+/* 좁은 폰에서 상담 버튼이 한 줄에 들어가도록 칸을 글자 길이에 맞춘다. */
+@media(min-width:340px) and (max-width:374px) {
+  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] { grid-template-columns:minmax(0,1fr) fit-content(54%); }
+}
+@media(min-width:340px) and (max-width:350px) {
+  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] .yh-space-swap { font-size:12px; }
+  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] .yh-hero-cta { padding-inline:4px; }
+}
 @media(max-width:360px) {
-  html[lang="ko"] #cdHomeFunnel .cdh-top:has(.yh-menu) { gap:3px; padding-inline:0; }
+  html[lang="ko"] #cdHomeFunnel .cdh-top:has(.yh-menu) { gap:3px; }
   html[lang="ko"] #cdHomeFunnel .yh-menu>summary { padding-inline:4px; white-space:nowrap; }
   html[lang="ko"] #cdHomeFunnel .yh-account-entry > a { padding-inline:5px; }
 }
