@@ -1,5 +1,7 @@
 import {counselSentences,helpKind,isActionSentence} from '../../../lib/consultation/weakness-help.mjs';
 import type {ChapterBody,ChapterSpec} from './book-contracts';
+import {settleYeoniChapter,yeoniTidy} from './ask/yeoni-direction';
+import {readsOtherMind,withoutMindReading,yeoniPolite} from './ask/yeoni-speech';
 import {supplementCounselHelp} from './counsel-help';
 import {supplementTraitReading,traitReadingOf} from './trait-reading';
 import {bodyCharacterCount} from './reading-quality';
@@ -96,6 +98,42 @@ function dropSpokenRepeats(body:ChapterBody,previous:readonly Partial<ChapterBod
  return {body:removed?{...body,blocks}:body,removed};
 }
 
+/**
+ * 연이 한 질문은 짧아서 요약과 핵심 정리가 다른 자리의 문장을 옮기면 바로 눈에 띈다(2026-12-30 실호출: 2장이 1장의 것을 그대로 실었다).
+ * 이미 나온 문장과 앞말 없이는 뜻이 안 통하는 문장을 빼고, 비어도 본문에서 다시 채우지 않는다. 화면은 빈 자리를 그리지 않는다.
+ */
+const ANNOUNCING=/^(?:이번|이)\s*(?:해석|풀이|상담|장|글)(?:은|는|에서는|에서)\s/u;
+const BECAUSE=/때문(?:입니다|이에요|이죠|이지요)[.!]?$/u;
+function distinctSurfaces(body:ChapterBody,previous:readonly Partial<ChapterBody>[]):{body:ChapterBody;removed:number}{
+ const cache=new Map<string,Set<string>>(),rows=[...previous,body];
+ const answers=rows.flatMap(row=>row.questionAnswers||[]).flatMap(answer=>[answer.answer,answer.reason,answer.timing,answer.action]).flatMap(sentencesOf);
+ const said=[...answers,...paragraphsOf(body).flat().flatMap(sentencesOf),...previous.flatMap(row=>[row.summary,...(row.highlights||[])]).flatMap(sentencesOf)];
+ const repeated=(text:string,lines:readonly string[])=>lines.some(line=>alike(text,line,.8,cache));
+ const own=sentencesOf(body.summary),summary:string[]=[];
+ own.forEach((text,at)=>{
+  const orphan=(BECAUSE.test(text)||LEANING.test(text))&&(!at||summary.at(-1)!==own[at-1]);
+  if(!orphan&&!ANNOUNCING.test(text)&&!repeated(text,said))summary.push(text);
+ });
+ const listed=Array.isArray(body.highlights)?body.highlights:[],highlights:string[]=[];
+ for(const text of listed)if(typeof text==='string'&&!ANNOUNCING.test(text)&&!repeated(text,[...said,...summary,...highlights]))highlights.push(text);
+ const removed=own.length-summary.length+listed.length-highlights.length;
+ return removed?{body:{...body,summary:summary.join(' '),...(Array.isArray(body.highlights)?{highlights}:{})},removed}:{body,removed};
+}
+/** 풀이 없이 나온 사주 용어 둘을 쉬운 말로 바꾼다. '세운'은 간지 바로 뒤에서만 바꾼다("계획을 세운"은 그대로). */
+const CHART_JOSA:Record<string,string>={은:'는',이:'가',을:'를',과:'와',으로:'로'};
+const plainTerms=(text:string)=>withoutMindReading(yeoniPolite(yeoniTidy(text)))
+ .replace(/(?<![가-힣])원국(으로|은|이|을|과)?(?=[^가-힣]|에|의|도|만|안|속|$)/gu,(_,josa='')=>'타고난 사주'+(CHART_JOSA[josa]||''))
+ .replace(/(?<![가-힣])([갑을병정무기경신임계][자축인묘진사오미신유술해](?:\([^)]{2}\))?)(?:년의?)?\s*세운/gu,'$1년 운');
+function plainChapter(body:ChapterBody):ChapterBody{
+ const lines=(value:string[])=>value.map(text=>typeof text==='string'?plainTerms(text):text);
+ return {...body,...(typeof body.summary==='string'?{summary:plainTerms(body.summary)}:{}),
+  ...(typeof body.persona==='string'?{persona:plainTerms(body.persona)}:{}),
+  ...(Array.isArray(body.highlights)?{highlights:lines(body.highlights).filter(text=>typeof text!=='string'||!readsOtherMind(text))}:{}),
+  ...(Array.isArray(body.analysis)?{analysis:lines(body.analysis)}:{}),
+  ...(Array.isArray(body.blocks)?{blocks:body.blocks.map(block=>Array.isArray(block?.paragraphs)?{...block,paragraphs:lines(block.paragraphs)}:block)}:{}),
+  ...(Array.isArray(body.questionAnswers)?{questionAnswers:body.questionAnswers.map(answer=>Object.fromEntries(Object.entries(answer).map(([name,text])=>[name,name!=='questionId'&&typeof text==='string'?plainTerms(text):text])) as typeof answer)}:{})};
+}
+
 // Against the last eight chapters a restated sentence starts at .53~.60 (2.1f live books); independent ones stay under .5.
 const RESTATED=.6,WINDOW=8;
 export function finishCounselChapter(value:ChapterBody,input:FinishInput,repeatedSummary:(a:string,b:string)=>boolean):ChapterBody{
@@ -109,13 +147,19 @@ export function finishCounselChapter(value:ChapterBody,input:FinishInput,repeate
  const restated=pruneRestatements(body,input.previous,{minimumChars:keep,targetChars:[keep*2,keep*2]},{previousDice:RESTATED,window:WINDOW});body=restated.body;
  const spoken=dropSpokenRepeats(body,input.previous);body=spoken.body;
  const repeats=copied.exact+restated.exact+restated.near+restated.previous+spoken.removed;if(repeats)log.repeats=repeats;
+ // 연이 한 질문의 새 주문만 표식(answerVersion)이 있다.
+ const yeoni=Boolean(input.chapter.answerVersion);
+ if(yeoni){const surfaces=distinctSurfaces(body,input.previous);body=surfaces.body;if(surfaces.removed)log.surfaces=surfaces.removed;}
+ else{
  const fresh=(text:string)=>!input.previous.some(row=>repeatedSummary(text,String(row.summary||'')));
  const summarized=distinctSummary(body,fresh);if(summarized!==body){body=summarized;log.summary=true;}
  const points=freshHighlights(body,input.previous);body=points.body;if(points.removed)log.highlights=points.removed;
+ }
  const halves=alignChapterHalfYears(body,asOf);body=halves.body;if(halves.count)log.halfYears=halves.count;
  const timing=supplementTimingVoice(body,input);body=timing.body;if(timing.added.length)log.timing=timing.added;
  // An order with a pinned trait profile gets its own help sentence (trait-reading.ts) instead of the shared lead-ins.
  if(!traitReadingOf(input.analysis)){const help=supplementCounselHelp(body,input);body=help.body;if(help.added.lead||help.added.sentence)log.help=help.added;}
+ if(yeoni){const settled=settleYeoniChapter(plainChapter(body),input.chapter,input.analysis,String(input.previous.flatMap(item=>item.questionAnswers||[])[0]?.answer||''));body=settled.body;if(settled.fixed.length)log.settled=settled.fixed;}
  if(Object.keys(log).length)console.log('[yeongnyangi-counsel-finish]',JSON.stringify({chapter:input.chapter.ordinal,...log}));
  return withTraits(body,input);
 }
