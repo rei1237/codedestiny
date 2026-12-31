@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
+import {kstYear} from '../../../worker/lib/sibyl-annual.js';
 import {profileCardSolarBirth} from '../../../worker/lib/paid-content-read-access.js';
 import {guardianPromptForBirth} from '../../../worker/routes/guardian-image.js';
 import {nativeProduct} from '../../../worker/toss/native-consultation.js';
@@ -28,7 +29,7 @@ const out=await build({entryPoints:[fileURLToPath(mod)],bundle:true,write:false,
  b.onLoad({namespace:'fixture',filter:/.*/},a=>({contents:stubs[a.path]}));
 }}]});
 const adapter=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].contents).toString('base64'));
-const auth={_id:'user-a',ownerId:'owner-a',environment:'SANDBOX'},id='a'.repeat(64),year=new Date().getFullYear();
+const auth={_id:'user-a',ownerId:'owner-a',environment:'SANDBOX'},id='a'.repeat(64),year=kstYear();
 const card={userId:auth.ownerId,profileId:'p1',birth:{year:1990,month:5,day:17,hour:9,minute:30,calType:'solar'},gender:'M'};
 const ready=(service,prepared)=>({...prepared.contract,input:prepared.input,ownerId:auth.ownerId,identityId:auth._id,environment:auth.environment,nativeService:service,_id:id,orderId:'owner-order',status:'paid',savedResult:null});
 test('original Guardian archive uses the verified stored birth and preserves the first copy',async()=>{
