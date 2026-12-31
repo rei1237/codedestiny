@@ -886,6 +886,12 @@ export async function verifyMobilePayments({base,products,systemNames}){
        // The old library URL replaces itself with /records/ after load; finish that move first,
        // or WebKit interrupts the next goto with the late redirect.
        await f.page.goto(base+'/yeongnyangi/library/');await f.page.waitForURL(url=>url.pathname==='/records/');
+       // WebKit can cancel the records page's Korean dictionary fetch if we navigate
+       // at load. Finish its pending reads before returning to the interrupted result.
+       if(engine.name()==='webkit'){
+        await f.page.locator('[data-cd-copy="records.emptyState"]').waitFor();
+        await f.page.waitForLoadState('networkidle');
+       }
        f.state.holdGeneration=false;f.row.state='PAID';
        await f.page.goto(base+resultPath(f.row.id));await f.page.getByRole('heading',{name:`${f.row.product.name} · ${f.row.product.fishName}`,exact:true}).waitFor();
       }
