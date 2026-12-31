@@ -1,10 +1,9 @@
-import { WORRY_ITEMS as comparisonItems } from '../../lib/marketing/explore-cards.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { exploreCards } from '../../lib/marketing/explore-cards.mjs';
-import { WORRY_IDS } from '../../lib/marketing/explore-view.mjs';
+import { WORRY_ITEMS, exploreCards } from '../../lib/marketing/explore-cards.mjs';
+import { EMPTY, WORRY_IDS, filterCards } from '../../lib/marketing/explore-view.mjs';
 import { guideChoices, guideLines } from '../../lib/marketing/garden-guide.mjs';
 import { renderHomeWorries } from '../../lib/marketing/yehwa-home.mjs';
 
@@ -26,11 +25,12 @@ test('연이의 추천은 공개 카탈로그에 있는 상담과 고민별 설�
   for (const id of WORRY_IDS) {
     assert.ok(guideLines[id].trim(), id);
     const entries = guideChoices[id];
+    const visible = filterCards(cards, { ...EMPTY, worry:id }, { promo:true, worries:WORRY_ITEMS });
     assert.ok(entries.length >= 2 && entries.length <= 3);
     for (const [key, reason] of entries) {
       assert.ok(cards.some(card => card.id === key && card.href && card.n), key);
       assert.ok(reason.trim());
-      assert.ok(comparisonItems[id].includes(key), key);
+      assert.ok(visible.some(card => card.id === key), id + ' 비교 목록에서 누락된 추천 ' + key);
     }
   }
   assert.deepEqual(guideChoices.year.map(([key]) => key), ['new-year-2027', 'year-caution', 'six-arts-fusion']);
