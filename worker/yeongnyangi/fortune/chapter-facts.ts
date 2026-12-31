@@ -44,8 +44,8 @@ function tenGodsSummary(value:unknown){
  return Object.fromEntries(Object.entries(value as Record<string,any>).filter(([,p])=>p&&typeof p==='object').map(([key,p])=>[key,
   {label:p.label,pillar:p.pillar,stemTenGod:p.stemTenGod,branchMainTenGod:p.primaryHiddenTenGod,branchTenGods:p.branchTenGods}]));
 }
-// 4: the years a chapter reads. Question chapters carry the requested period (timeScope); 올해 장은 저장된 첫 연도,
-// 내년 예고 장은 그다음 연도를 읽는다. Other chapters keep the old default (the first stored yearly row).
+// A requested period takes priority. Life chapters use the consultation calendar year,
+// falling back to the first yearly row for snapshots without a reference date.
 function scopeYears(chapter:ChapterSpec,first:unknown):number[]|undefined{
  if(chapter.timeScope?.years?.length)return chapter.timeScope.years;
  if(typeof first!=='number'||!Number.isInteger(first))return undefined;
@@ -150,7 +150,9 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec,chartReading:bo
   if(f.label==='questionTiming'&&context.domain==='saju'&&value&&typeof value==='object')value=compactQuestionTiming(value as QuestionTiming,context);
   if((!chapter.questionPolicy||scopeLifeTime)&&context.domain==='saju'&&['yearlyLuck','monthlyLuck','luckOverlap'].includes(f.label)){
    const yearly=context.facts.find(x=>x.label==='yearlyLuck')?.value,first=Array.isArray(yearly)?yearly[0]?.year:undefined;
-   const baseYear=chartReading ? context.baseLuckYear ?? first : first;
+   // Before 입춘 the first 세운 still belongs to the previous calendar year.
+   const asOfYear=scopeLifeTime ? Number(chapter.questionTier?.asOf?.slice(0,4)) : undefined;
+   const baseYear=chartReading ? context.baseLuckYear ?? first : asOfYear || first;
    const years=scopeYears(chapter,baseYear);
    const pickYears=(rows:any[])=>years?rows.filter(r=>years.includes(r.year)):rows.slice(0,1);
    if(f.label==='yearlyLuck'&&Array.isArray(value))value=pickYears(value);
@@ -160,7 +162,7 @@ function selectedFacts(context:DomainContext,chapter:ChapterSpec,chartReading:bo
     const stored=context.facts.find(x=>x.label==='monthlyLuck')?.value;
     const selectedMonths=chartReading && Array.isArray(stored)
       ? new Set(monthsInScope(stored,chapter,baseYear,true).map(r=>dayOf(r.start).slice(0,7))) : null;
-    const months=selectedMonths ? v.months.filter(m=>selectedMonths.has(`${m.year}-${String(m.month).padStart(2,'0')}`)) : monthsInScope(v.months.map(m=>({...m,start:{year:m.year,month:m.month,day:1}})),chapter,first).map(({start:_start,...m})=>m);
+    const months=selectedMonths ? v.months.filter(m=>selectedMonths.has(`${m.year}-${String(m.month).padStart(2,'0')}`)) : monthsInScope(v.months.map(m=>({...m,start:{year:m.year,month:m.month,day:1}})),chapter,baseYear).map(({start:_start,...m})=>m);
     value={rule:v.rule,years:pickYears(v.years),months};
    }
   }

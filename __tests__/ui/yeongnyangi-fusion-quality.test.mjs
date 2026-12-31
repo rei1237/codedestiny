@@ -30,7 +30,7 @@ const bundle=await build({stdin:{contents:[
   "export {askPromptView} from './worker/yeongnyangi/fortune/ask/prompt';",
   "export {analyzeAsk} from './worker/yeongnyangi/fortune/ask/analysis';",
   "export {StructuredChapterProvider} from './worker/yeongnyangi/providers/chapter';",
-  "export {fitChapterFacts,estimateRequestTokens,CHAPTER_INPUT_TOKEN_TARGET} from './worker/yeongnyangi/providers/input-budget';",
+  "export {fitChapterFacts,estimateRequestTokens,CHAPTER_INPUT_TOKEN_TARGET,estimateBilledRequestTokens,BILLED_INPUT_TOKEN_TARGET} from './worker/yeongnyangi/providers/input-budget';",
   "export {readerEvidence} from './worker/yeongnyangi/prompts/domain/reader-counsel';",
   "export {ASK_PERIOD_GUIDE} from './worker/yeongnyangi/fortune/ask/prompt';",
   "export {preventionFacts} from './worker/yeongnyangi/fortune/prevention';",
@@ -136,7 +136,7 @@ test('3A saju base: tenGodsByPillar summary in a chapter without the full table'
 // 4: each chapter reads its own year. A 내년 상반기 question no longer turns every chapter into 2027.
 test('4 scope: 올해·내년 예고·10년 주기 장이 각자의 시기를 읽는다',async()=>{
  const row=await prepare('fusion_all');
- const saju=row.snapshot.analysis.contexts.saju,first=fact(saju.facts,'yearlyLuck')[0].year;
+ const saju=row.snapshot.analysis.contexts.saju,first=Number(row.snapshot.analysis.consultation.asOf.slice(0,4));
  const years=key=>fact(m.selectChapterFacts(saju,key==='life-next-year'?legacyNextYear(row.snapshot.manifest):byKey(row.snapshot.manifest,key)),'yearlyLuck')?.map(r=>r.year);
  assert.deepEqual(years('life-current'),[first]);
  assert.deepEqual(years('life-next-year'),[first+1]);
@@ -243,6 +243,8 @@ test('13A token ladder drops the 기준일 하루 근거 first and keeps one fac
  assert.ok(fitted.request.calculatedData.facts.some(f=>f.id==='ziwei.yearlyTimeline'),'the last ziwei fact stays');
 });
 test('13A both ask openings stay at or under 40,000 estimated input tokens with no today rows outside the period',async(t)=>{
+ // A rolling next-year question changes the period facts. Use the same reference as the input-budget fixtures.
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-18T03:00:00Z')});
  // The tarot draw is real randomness and moves fusion_all by about 200 tokens; pin it so the budget check is deterministic.
  t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
  for(const productId of ['fusion_saju_ziwei','fusion_all']){
@@ -257,6 +259,16 @@ test('13A both ask openings stay at or under 40,000 estimated input tokens with 
   const palaceRows=askView.evidence.facts.filter(e=>e.source.factId==='ziwei.palaces'&&chapter.factSelectors.ziwei.some(s=>s.includes(e.source.path)));
   assert.ok(palaceRows.length&&palaceRows.every(e=>e.valueInCalculatedData),'palaces in CALCULATED_DATA are not sent twice');
  }
+});
+
+test('the New Year fusion opening stays within the billed input budget before 입춘',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-01T03:00:00Z')});
+ t.mock.method(globalThis.crypto,'getRandomValues',array=>array.fill(0));
+ const row=await prepare('fusion_all','ask');
+ const request=await captureRequest(row,row.snapshot.manifest[0],true);
+ const tokens=m.estimateBilledRequestTokens(request);
+ t.diagnostic(`fusion_all: ${tokens} estimated billed input tokens`);
+ assert.ok(tokens<=m.BILLED_INPUT_TOKEN_TARGET);
 });
 
 // 14A: 신궁 is forced in only where the reader's own nature or money is the subject.
@@ -383,13 +395,16 @@ test('v3 direct answer carries review conditions, distinct foundation facts and 
 
 // Single-system questions retain tier permissions without leaking their requested
 // period into the independent current-flow chapter.
-test('new single-system question current flow keeps its own native year and months',async()=>{
+test('in January the current chapter uses the calendar year and retains the pre-Ipchun pillar',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2027-01-16T03:00:00Z')});
  const row=await prepare('saju_tuna','ask',{questionDecision:{version:'question-consultation-20261007',category:'job_change',target:'self',horizon:'current',situation:'이직 준비',options:'이직 또는 유지',period:'2027년 상반기',constraints:'없음',confirmed:true}}),saju=row.snapshot.analysis.contexts.saju;
  const current=byKey(row.snapshot.manifest,'life-current'),answer=byKey(row.snapshot.manifest,'life-answer');
  assert.ok(current.questionPolicy);
  assert.equal(current.timeScope,undefined);
  assert.equal(current.factSelectors.saju.includes('questionTiming'),false);
- const first=fact(saju.facts,'yearlyLuck')[0].year;
+ const first=Number(row.snapshot.analysis.consultation.asOf.slice(0,4));
+ assert.equal(first,2027);
+ assert.equal(fact(saju.facts,'yearlyLuck')[0].year,2026,'입춘 전 세운은 전년으로 시작한다');
  const selected=m.selectChapterFacts(saju,current);
  assert.deepEqual(fact(selected,'yearlyLuck').map(r=>r.year),[first]);
  const months=fact(selected,'monthlyLuck');
@@ -397,6 +412,7 @@ test('new single-system question current flow keeps its own native year and mont
  assert.deepEqual(fact(m.selectChapterFacts(saju,answer),'yearlyLuck').map(r=>r.year),answer.timeScope.years);
  const currentRules=await rulesOf(row,current),answerRules=await rulesOf(row,answer);
  assert.equal(currentRules.consultation.period.kind,'default');
+ assert.match(currentRules.timeContract,/입춘 전/);
  assert.match(currentRules.timeContract,new RegExp(`기준 연도 ${first}년`));
  assert.equal(answerRules.consultation.period.kind,'requested');
  assert.ok(answerRules.timeContract.includes(answer.timeScope.start)&&answerRules.timeContract.includes(answer.timeScope.end));
