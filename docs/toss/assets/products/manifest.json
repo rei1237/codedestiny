@@ -79,6 +79,36 @@
       "imageSha256": "43c265ecfa58fb131a130fa3d8a281c77845975e156769b7b5e99c6c3abd2cb7",
       "sourceAsset": "apps/toss/public/assets/fish/tuna.webp",
       "consoleEvidence": "https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.dbefe89f.1ddf9cc158.4555586416"
+    },
+    {
+      "productId": "native:new-year:new-year-ai-consultation",
+      "serviceId": "new-year",
+      "name": "신년운세 전문가 상담",
+      "sku": "ait.0000019957.ab912d15.2d4f90a19a.8708946445",
+      "type": "CONSUMABLE",
+      "supplyPriceKRW": 27270,
+      "salePriceKRW": 29997,
+      "description": "한 해의 흐름과 열두 달 운세를 풀이하는 신년운세 상담 1건이에요.",
+      "image": "new-year-ai-consultation.png",
+      "imageBytes": 2737322,
+      "imageSha256": "9c6cb807993d7a7ff696f33467ac75d3de26e5099c5935218e5d481eb8708f4b",
+      "sourceAsset": "public/feature-details/assets/new-year-ai-960.webp",
+      "consoleEvidence": "https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.ab912d15.2d4f90a19a.8708946445"
+    },
+    {
+      "productId": "native:heukwol:heukwol-warning-consultation",
+      "serviceId": "heukwol",
+      "name": "흑월의 경고",
+      "sku": "ait.0000019957.46e8ab7c.5576ec1ead.8708989231",
+      "type": "CONSUMABLE",
+      "supplyPriceKRW": 45450,
+      "salePriceKRW": 49995,
+      "description": "한 해에 조심할 시기와 대비 방법을 풀이하는 흑월의 경고 상담 1건이에요.",
+      "image": "heukwol-warning-consultation.png",
+      "imageBytes": 2182733,
+      "imageSha256": "7c04a67796efd76a0c094a3a5003fb5d6d61ccf60366deecc33b926c5bd33a9f",
+      "sourceAsset": "public/images/consultation-webtoons/heukwol/01-1080.avif",
+      "consoleEvidence": "https://apps-in-toss.toss.im/workspace/21957/mini-app/ai-saju-studio/in-app-purchase/list?tab=products&inAppProductId=ait.0000019957.46e8ab7c.5576ec1ead.8708989231"
     }
   ]
 }
