@@ -11,11 +11,12 @@ import ServiceIntroSection from "../components/ServiceIntroSection";
 import ImmersiveRelatedLinks from "../components/ImmersiveRelatedLinks";
 import Link from "next/link";
 import { buildKrwOffer } from "@/lib/seo/paid-offer";
+import { NEW_YEAR_SEASON_YEAR } from "@/lib/fortune/new-year-target-year.mjs";
 
 const PAGE_PATH = "/new-year-ai-consultation/";
-// 🔴 시즌 연도. 상담 화면의 기본 대상 연도(NewYearAiClient: 올해+1)와 같은 해를 적는다.
-//    2027 신년운세·토정비결 2027·정미년 운세 자동완성 근거(docs/seo/keyword-research-2026-10). 2027년 입춘 뒤 다음 해로 갱신한다.
-const SEASON_YEAR = "2027";
+// 🔴 시즌 연도. 상담 화면의 기본 대상 연도와 같은 상수(lib/fortune/new-year-target-year.mjs)를 쓴다.
+//    2027 신년운세·토정비결 2027·정미년 운세 자동완성 근거(docs/seo/keyword-research-2026-10). 다음 시즌에는 상수와 이 파일의 간지·FAQ 문구를 함께 갱신한다.
+const SEASON_YEAR = String(NEW_YEAR_SEASON_YEAR);
 const PAGE_TITLE = `${SEASON_YEAR} 신년운세 보는 곳 | 정미년 월별·재물·연애운 풀이`;
 const PAGE_DESCRIPTION =
   `${SEASON_YEAR}년 정미년, 나에게 가장 중요한 일은 뭘까? 정미년 세운이 내 명식과 만나는 자리와 재물·연애·월별 흐름을 짚는 신년운세입니다.`;
@@ -68,7 +69,7 @@ const newYearFaqItems = [
   {
     question: "2027년 신년운세는 언제부터 보면 되나요?",
     answer:
-      "지금 바로 볼 수 있습니다. 상담 화면의 기본 대상 연도가 다가올 해로 맞춰져 있어 연말에 미리 한 해를 준비할 수 있습니다. 사주에서 해가 바뀌는 기준은 양력 1월 1일이 아니라 입춘(2027년은 2월 4일 무렵)이라, 1월은 아직 2026년 병오년 세운의 끝자락으로 읽습니다.",
+      "지금 바로 볼 수 있습니다. 상담 화면의 기본 연도가 2027년으로 맞춰져 있어 바로 한 해의 흐름을 살필 수 있습니다. 사주에서 해가 바뀌는 기준은 양력 1월 1일이 아니라 입춘(2027년은 2월 4일 무렵)이라, 1월은 아직 2026년 병오년 세운의 끝자락으로 읽습니다.",
   },
   {
     question: "연말이 아니어도 볼 수 있나요?",
