@@ -2432,3 +2432,63 @@
 .ynOriginal .ggulggul-bridge__actions>a{display:inline-flex;align-items:center;min-height:44px}
 /* 주아(CodeDestinyRounded)는 400 한 굵기뿐이다(DESIGN.md) — 영냥이 홈에서 주아로 그리는 제목·이름의 굵기 선언을 400 으로 맞춘다(D3 A안, 2026-12-15) */
 .ynOriginal :is(.brand strong,.ggulggul-bridge__copy h2,.cd-public-reviews h2){font-weight:400}
+
+/* 네오의 점술방. Only the Korean landing shell owns these inks, not the reading or checkout. */
+.ynOriginal #home.site-shell {
+  --room-landscape: url("/images/consultation/moonlit-reflection-v1-640.webp");
+  --room-rule: color-mix(in srgb, var(--yn-gold) 48%, var(--yn-night));
+  --room-serif: "Yeongnyangi Myeongjo", "CodeDestinySerifKR", "Nanum Myeongjo", Batang, serif;
+  background: var(--yn-deep);
+}
+.ynOriginal #home.site-shell .header {
+  background: var(--yn-deep);
+  border-bottom-color: var(--room-rule);
+}
+.ynOriginal #home.site-shell .brand strong {
+  font-family: var(--room-serif);
+  color: var(--yn-ivory);
+  letter-spacing: .04em;
+}
+.ynOriginal #home.site-shell .desktop-nav > a {
+  background: transparent;
+  color: var(--yn-ivory);
+  border-color: transparent;
+  border-radius: var(--cd-r-sm, 8px);
+  box-shadow: none;
+}
+.ynOriginal #home.site-shell .desktop-nav > a:is(:hover,:focus-visible) {
+  background: var(--yn-night);
+  border-color: var(--room-rule);
+  color: var(--yn-gold-hover);
+}
+.ynOriginal #home.site-shell :is(#questions,#yn-prices) {
+  border-color: var(--room-rule);
+  border-radius: var(--cd-r-control, 12px);
+}
+.ynOriginal #home.site-shell #yn-prices {
+  background: var(--yn-night);
+}
+.ynOriginal #home.site-shell #yn-prices h2 {
+  font-family: var(--room-serif);
+  font-weight: 700;
+  color: var(--yn-ivory);
+}
+.ynOriginal #home.site-shell #yn-prices thead th {
+  color: var(--yn-gold-hover);
+  border-bottom-color: var(--room-rule);
+}
+@media (min-width: 900px) {
+  .ynOriginal #home.site-shell {
+    --room-landscape: url("/images/consultation/moonlit-reflection-v1-1280.webp");
+  }
+  /* Leave the page behind the question sheet uninterrupted at short and long result lengths. */
+  .ynOriginal #home.site-shell > main {
+    background:
+      linear-gradient(to bottom, var(--yn-deep) 0% 24%, transparent 46%, transparent 65%, var(--yn-deep)),
+      linear-gradient(color-mix(in srgb, var(--yn-deep) 58%, transparent),color-mix(in srgb, var(--yn-deep) 65%, transparent)),
+      var(--room-landscape);
+    background-repeat: no-repeat;
+    background-position: center 410px;
+    background-size: 100% clamp(740px, 68vw, 1020px);
+  }
+}

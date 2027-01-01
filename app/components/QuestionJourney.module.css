@@ -222,3 +222,82 @@
   background: var(--qj-accent);
   box-shadow: inset 0 0 0 3px var(--qj-accent), inset 0 0 0 4px color-mix(in srgb,var(--yn-night) 52%,transparent);
 }
+
+/* A short landscape at the head of the question sheet. Keep the shared consultation form unchanged elsewhere. */
+:global(#home) .journey.entry {
+  --qj-rule: color-mix(in srgb, var(--yn-gold) 30%, var(--yn-night));
+  background:
+    linear-gradient(0deg, var(--yn-night) 1%, transparent 88%) top / 100% 180px no-repeat,
+    linear-gradient(90deg, var(--yn-night) 2%,color-mix(in srgb,var(--yn-night) 80%,transparent) 40%, transparent 85%) right top / 270px 180px no-repeat,
+    var(--room-landscape) right top / auto 180px no-repeat var(--yn-night);
+  box-shadow: none;
+}
+:global(#home) .entry .intro h2 {
+  color: var(--yn-ivory);
+  letter-spacing: .01em;
+}
+:global(#home) .entry .intro p {
+  color: var(--yn-ivory);
+  max-width: 76%;
+  font-weight: 500;
+  word-break: keep-all;
+}
+:global(#home) .entry .mode {
+  gap: 0;
+  padding: 0;
+  background: var(--yn-deep);
+  border-radius: var(--cd-r-sm,8px);
+  border-bottom: 1px solid var(--room-rule);
+}
+:global(#home) .entry .mode button {
+  border-radius: var(--cd-r-sm,8px) var(--cd-r-sm,8px) 0 0;
+  font: 700 1rem/1.5 var(--room-serif);
+}
+:global(#home) .entry .mode button[aria-pressed=true] {
+  color: var(--yn-gold-hover);
+  background: var(--yn-surface);
+  border-color: transparent;
+  box-shadow: inset 0 -2px var(--yn-gold);
+}
+:global(#home) .entry :is(.searchBox input, .write textarea) {
+  border-radius: var(--cd-r-sm,8px);
+  border-color: color-mix(in srgb,var(--yn-gold) 54%,var(--yn-night));
+}
+:global(#home) .entry :is(.searchBox input,.write textarea):focus {
+  outline: 2px solid var(--yn-gold-hover);
+  outline-offset: 2px;
+}
+:global(#home) .entry h3 {
+  font-family: var(--room-serif);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+:global(#home) .entry .choices button {
+  border-radius: var(--cd-r-sm,8px);
+}
+:global(#home) .entry .choices button:is(:hover,:focus-visible) {
+  border-color: var(--yn-gold);
+}
+@media (min-width:700px) {
+  :global(#home) .entry .intro p { max-width: 66%; }
+}
+@media (min-width:900px) {
+  :global(#home) .journey.entry {
+    background: linear-gradient(160deg,var(--yn-surface),var(--yn-night) 320px);
+  }
+  :global(#home) .entry .intro { position: relative; }
+  :global(#home) .entry .intro::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 22%;
+    height: 100%;
+    pointer-events: none;
+    background-color: var(--yn-gold);
+    mask: var(--yn-yehwa-mask-branch-h) right center / contain no-repeat;
+  }
+}
+@media (forced-colors:active) {
+  :global(#home) .entry .mode button[aria-pressed=true] { border: 2px solid Highlight; }
+}

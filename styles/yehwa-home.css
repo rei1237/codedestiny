@@ -780,3 +780,161 @@ html:not([lang="ko"]) #homeExplore .yh-service-search { display: none; }
   .yh-home .yh-character-art[data-yeoni-awake] { animation:yh-welcome-nod 2.3s ease-in-out; transform-origin:50% 90%; }
   @keyframes yh-welcome-nod { 35% { transform: translateY(2px) rotate(-1deg); } 75% { transform: translateY(-1px); } }
 }
+
+/* 연이의 꽃정원 · 창 안의 인물과 바깥 화첩. 어두운 테마와 다른 언어의 셸은 별도 구성이다. */
+html[lang="ko"]:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #cdHomeFunnel {
+  --garden-paper: var(--cd-hanji-paper);
+  --garden-brass: var(--cd-hanji-thread);
+  --garden-rule: color-mix(in srgb, var(--garden-brass) 58%, var(--garden-paper));
+  --garden-bloom: url("/images/consultation/destiny-flower-editorial-v1-480.webp");
+  --garden-night: url("/images/consultation/moonlit-reflection-v1-640.webp");
+  --garden-ink: color-mix(in srgb, var(--cdh-ink) 60%, var(--cd-entry-ink));
+
+  @media (min-width: 1100px) {
+    & {
+      --garden-bloom: url("/images/consultation/destiny-flower-editorial-v1-960.webp");
+      --garden-night: url("/images/consultation/moonlit-reflection-v1-1280.webp");
+    }
+  }
+
+  /* Keep the painting underneath the original expression layers and out of their hit areas. */
+  & .yh-home .yh-hero {
+    border-radius: var(--cd-r-control);
+    border-color: var(--garden-rule);
+    background:
+      var(--cd-hanji-grain),
+      var(--garden-paper);
+    box-shadow: inset 0 0 0 5px var(--garden-paper), inset 0 0 0 6px var(--garden-rule);
+  }
+  & .yh-garden-picture::after {
+    background:
+      linear-gradient(90deg,var(--garden-paper) 2%,color-mix(in srgb,var(--garden-paper) 90%, transparent) 29%,transparent 67%),
+      linear-gradient(0deg,color-mix(in srgb,var(--garden-paper) 40%, transparent),transparent 18%);
+    box-shadow: inset 0 0 0 5px var(--garden-paper), inset 0 0 0 6px var(--garden-rule);
+  }
+  & .yh-garden-picture::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 36% 6px auto;
+    width: 34%;
+    aspect-ratio: 1.5;
+    background: var(--garden-bloom) center / cover no-repeat;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(ellipse 50% 68% at 50% 70%, currentColor 30%, transparent 98%);
+    opacity: .76;
+  }
+  & .yh-entry-scene .yh-greeting > p {
+    color: var(--cdh-ink);
+    letter-spacing: -.01em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  & .yh-home .yh-character-caption {
+    border: 1px solid var(--garden-rule);
+    background-color: var(--garden-paper);
+    color: var(--cdh-ink);
+    border-radius: var(--cd-r-sm);
+  }
+  & .yh-moon-rule {
+    color: var(--garden-brass);
+    width: 112px;
+  }
+  @media (max-width:699px) {
+    & .yh-garden-picture::after {
+      background: linear-gradient(180deg,transparent 12%,color-mix(in srgb,var(--garden-paper) 25%,transparent) 33%,var(--garden-paper) 55%);
+    }
+    & .yh-garden-picture::before {
+      width: 47%;
+      right: -6%;
+      bottom: 8%;
+      opacity: .44;
+    }
+    & .yh-home .yh-entry-scene[data-home-hero] .yh-space-swap {
+      background: color-mix(in srgb, var(--garden-paper) 90%, transparent);
+      border-color: var(--garden-rule);
+    }
+  }
+
+  /* Moon windows keep the same eight links, image dimensions and keyboard order. */
+  & #homeExplore {
+    --garden-field: color-mix(in srgb, var(--cdh-card) 84%, var(--garden-paper));
+  }
+  & .yh-home #homeExplore .gk-home-worries__all {
+    background:
+      linear-gradient(90deg,var(--garden-ink) 0%,color-mix(in srgb,var(--garden-ink) 92%,transparent) 44%,color-mix(in srgb,var(--garden-ink) 54%,transparent)),
+      var(--garden-night) right 24% / cover;
+    border-color: var(--garden-brass);
+    border-radius: var(--cd-r-sm);
+    box-shadow: inset 0 0 0 3px var(--garden-ink), inset 0 0 0 4px var(--garden-rule);
+  }
+  & #homeExplore .yh-service-search {
+    background: var(--garden-field);
+    border-color: var(--garden-brass);
+  }
+  & #homeExplore .yh-service-search input::placeholder {
+    color: var(--cdh-muted);
+  }
+  & #homeExplore .yh-service-search button {
+    color: var(--cd-entry-ink);
+  }
+  & #homeExplore .gk-home-worries__tile img {
+    box-sizing: border-box;
+    background: var(--garden-paper);
+    border: 1px solid var(--garden-rule);
+    border-radius: 50%;
+    padding: 2px;
+    box-shadow: none;
+  }
+  & #homeExplore .gk-home-worries__tile:is(:hover,:focus-visible,:active) img {
+    border-color: var(--cd-entry-ink);
+    background: var(--cd-entry-petal);
+  }
+  & #homeExplore .gk-home-worries__label {
+    color: var(--cdh-ink);
+    font: 650 clamp(13px, 1.08vw, 16px)/1.35 var(--font-body);
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  @media (max-width:699px) {
+    & #gkHomeWorriesTitle { font-size: clamp(18px, 4.7vw, 22px); }
+    & .yh-home .yh-entry-scene[data-home-hero] .yh-hero-cta > span {
+      font-family: var(--font-body);
+      font-size: clamp(13px, 3.8vw, 16px);
+      line-height: 1.4;
+      letter-spacing: -.025em;
+      word-break: keep-all;
+    }
+    & .yh-home .yh-entry-scene[data-home-hero] .yh-space-swap {
+      color: var(--cd-entry-ink);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    & #homeExplore .gk-section-head__text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+    & #homeExplore .gk-section-head__text::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg,var(--garden-rule), transparent);
+    }
+  }
+  @media (min-width:700px) and (max-width:960px) {
+    & .yh-home #homeExplore .gk-home-worries__all {
+      padding-inline: 10px;
+      gap: 8px;
+      font-size: 16px;
+    }
+    & #gkHomeWorriesTitle { font-size: 22px; }
+    & #homeExplore { column-gap: 12px; }
+  }
+  & .moon-showcase {
+    --moon-room: var(--garden-night);
+    border-radius: var(--cd-r-control);
+    background: linear-gradient(180deg, color-mix(in srgb,var(--garden-ink) 68%,transparent), color-mix(in srgb,var(--garden-ink) 86%,transparent)),var(--moon-room) center / cover;
+  }
+}
