@@ -62,9 +62,9 @@
 - 그림은 LLM이 만들지 않는다. LLM은 장면 태그만 고르고, 규칙 엔진이 작품 팩의 에셋 목록에서 고른다.
 - 디자인은 [design-canon](design-canon.md)의 달빛 예화 기본 UI 계약과 `app/components/ds/`를 따른다. 화면 너비는 DESIGN.md의 760/1280/1440 규칙을 따른다.
 
-## 6. 운명 프로필 매핑 — 승인 필요
+## 6. 운명 프로필 매핑 — 승인됨(2027-01-01)
 
-새 명리 규칙을 만들지 않는다. 아래는 **기존 함수 출력을 어디에 쓰는지**와, 화면 표시용 환산 규칙이다. 환산 규칙은 기존 코드에 없으므로 네오 승인 대상이다.
+새 명리 규칙을 만들지 않는다. 아래는 **기존 함수 출력을 어디에 쓰는지**와, 화면 표시용 환산 규칙이다. 환산 규칙은 기존 코드에 없는 표시 규칙이며, 네오가 2027-01-01 "추천안대로"로 승인했다(①②③④ 전부). 구현: `lib/destiny-story/profile/compile.mjs`, 테스트: `__tests__/ui/destiny-story-profile.test.mjs`.
 
 ### 6.1 서사용 요약
 
@@ -117,6 +117,9 @@
 
 - 위치: `lib/destiny-story/profile/`(순수 함수). 엔진 파일은 수정하지 않는다.
 - 검증: 표본 명식 6개 이상에서 같은 입력 → 같은 `inputHash`와 프로필. 시간 미상, 상대 있음/없음 포함.
+- 구현된 출력(2027-01-01): `stats[{key, base, growth, evidence}]`(키 will·expression·acumen·duty·insight·momentum), `timing{eras[{range, pillar, current, yearInEra, wind, verdict, reasons, recalled}], year, recalled}`(기류 키 tailwind·crosswind·headwind), `relationship{bonds[{key, value}], evidence}`. 화면 이름은 i18n에서 붙인다.
+- `asOf`(기준 연도)는 필수다. 없으면 현재 시각으로 대신하지 않고 거부한다. 인생 경험의 메모는 프로필에 싣지 않는다.
+- 알려 둘 점: 다섯 무리 능력치는 "전체 대비 비율" 환산이라 실제 값이 20~70 사이에 몰린다(표본 7개 실측 20~70). 화면에서 밋밋하면 환산 구간만 다시 정하면 된다(순위는 그대로).
 
 ## 7. 보유 삽화 목록
 
@@ -169,3 +172,4 @@
 | 2027-01-01 | Phase 0 진단, 계획 승인(트랙 L + Phase 1) |
 | 2027-01-01 | 트랙 L: 입력 화면 켬, 처리방침 고지, 영냥이·연이/네오 한 질문·신년운세 총운 장에 적용(워크트리 커밋, 운영 미배포) |
 | 2027-01-01 | 크랙 앱 관찰, 이 문서 초안 |
+| 2027-01-01 | 트랙 L main 반영(`cc04bdf093`), 매핑 표 승인, Phase 1 운명 프로필 컴파일러 구현·테스트 8건 통과 |
