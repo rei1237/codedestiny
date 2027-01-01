@@ -1,4 +1,4 @@
-import {pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
+import {lifeHistoryConsumer,pinConsultationHistory,readConsultationHistory} from '../lib/consultation-life-history.js';
 import { isChartReadingVoice } from '../lib/consultation-chart-reading.js';
 import { selectAnswerVoice, selectRecognitionVoice } from '../lib/consultation-answer-contract.js';
 import {buildTraitReading,pendingTraitReading,traitProductId,traitReadingApplies,withTarotStance,withTraitInstructions} from './fortune/trait-reading';
@@ -441,8 +441,9 @@ export async function prepareFortune(env: Record<string, unknown>, userId: strin
   const inputBudget=getEnv(env,'YEONGNYANGI_BILLED_INPUT_BUDGET_V1')==='true'?INPUT_BUDGET_VERSION:undefined;
   // 2-7: new Korean question orders pin the follow-up suggestion contract (lib/fortune/follow-up-suggestions.mjs); without it the order keeps today's screen.
   const followUpSuggest=getEnv(env,FOLLOWUP_SUGGEST_FLAG)==='true'&&locale==='ko'&&!body.mode&&!spiritInput?FOLLOWUP_SUGGEST_VERSION:undefined;
-  const lifePin = !experience && !persona && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
-    ? await pinConsultationHistory(env, "yeongnyangi", userId, body.profileId, loadLifeHistory) : undefined;
+  // 연이·네오 한 질문 상담도 같은 조건으로 고정한다. 소비처 id 만 따로 둬서 영냥이와 따로 끌 수 있다.
+  const lifePin = !experience && !partner && !participants && !kind?.partner && !body.mode && profile.isSelf === true
+    ? await pinConsultationHistory(env, lifeHistoryConsumer(persona), userId, body.profileId, loadLifeHistory) : undefined;
   return createRequest(env,userId,id,{profileId:body.profileId,productId:product.id,featureKey:product.cdFeatureKey,
     amountKRW,fingerprint,...(persona?{persona}:{}),
     ...(askEvidence?{generationCheckpoint:{version:'ask-generation-v1',analysisVersion:ASK_ANALYSIS_VERSION,evidence:askEvidence}}:{}),
@@ -623,7 +624,7 @@ export async function generateNextChapter(env: Record<string, unknown>, userId: 
       if(Array.isArray(tarotFacts)&&tarotFacts.some((f:any)=>f?.label==='drawPending'&&f.value===true)&&!tarotFacts.some((f:any)=>f?.label==='cards'&&Array.isArray(f.value)&&f.value.length))
         throw new FortuneError('TAROT_DRAW_REQUIRED',409);
       const historyReader = row.snapshot.lifeHistoryRevision && ordinal === row.snapshot.manifest.length - 1
-        ? () => readConsultationHistory(env, "yeongnyangi", row.snapshot, row.userId, row.profileId, loadLifeHistory, row.snapshot.analysis?.consultation?.questionDecision?.category, row.snapshot.product?.systems?.every((system:string)=>system==="tarot")) : undefined;
+        ? () => readConsultationHistory(env, lifeHistoryConsumer(row.snapshot.persona), row.snapshot, row.userId, row.profileId, loadLifeHistory, row.snapshot.analysis?.consultation?.questionDecision?.category, row.snapshot.product?.systems?.every((system:string)=>system==="tarot")) : undefined;
       sharedProvider=new CodeDestinyProvider(env,{serviceId:row.featureKey,requestId,
         access:row.accessMethod || (row.paymentId?'DIRECT_KRW':''),sectionGroup:String(ordinal+1),
         attempt:Number(row.chapterAttempts?.[ordinal] || 1),generationSource:source},

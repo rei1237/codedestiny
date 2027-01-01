@@ -9,7 +9,7 @@ import path from 'node:path';
 const require=createRequire(import.meta.url),Module=require('node:module');
 globalThis.__personaTest={rows:new Map()};
 const replacements={
-  'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:()=>({lean:async()=>({updatedAt:null,birth:{year:1997,month:2,day:10,hour:12,minute:0,timeUnknown:false,calType:'solar'},gender:'F',location:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
+  'worker/lib/models.js':`export const CmsEntry={find:()=>({limit:()=>({lean:async()=>[]})})};export const ProfileCard={findOne:()=>({lean:async()=>({updatedAt:null,isSelf:true,birth:{year:1997,month:2,day:10,hour:12,minute:0,timeUnknown:false,calType:'solar'},gender:'F',location:{label:'서울',lat:37.5665,lng:126.978,tz:'Asia/Seoul'}})})};`,
   'worker/lib/db.js':`export const connectDb=async()=>{};export const withMongoRetry=async(e,fn)=>fn();`,
   'worker/yeongnyangi/repository.js':`export const commitTarotDraw=async()=>{throw new Error('unexpected tarot draw');};export const reserveQuestionSkyFollowup=async()=>{throw new Error('unexpected followup');};export const allowedChapterAttempts=()=>3;export const holdAutoResumes=()=>false;export const userCanRetry=()=>false;export const saveChapterDraft=async()=>{};export const saveAskAnalysis=async()=>{};export const ownerId=x=>x;export const createRequest=async(e,u,id,v)=>{const m=globalThis.__personaTest.rows;if(!m.has(id))m.set(id,{...v,_id:id,userId:u,state:'CREATED',chapters:[]});return m.get(id)};export const readRequest=async(e,u,id)=>{const row=globalThis.__personaTest.rows.get(id);if(!row)throw Object.assign(new Error('not found'),{code:'FORTUNE_NOT_FOUND'});return row;};export const attachPayment=async()=>{};export const claimChapter=async()=>{throw new Error('unexpected claim');};export const finishChapter=async()=>{};export const failChapter=async()=>{};`,
   'worker/yeongnyangi/queue.js':`export const enqueueConsultation=async()=>{};`,
@@ -191,6 +191,22 @@ test('new chat questions persist the tier contract and separate personas on one 
  assert.notEqual(a._id,b._id);assert.equal(a.featureKey,'fortune-chat-question-mackerel');assert.equal(a.snapshot.questionContract.followups,0);
  assert.equal(a.snapshot.manifest.length,1);assert.equal(a.snapshot.manifest[0].questionPolicy,questionDecision.version);
  assert.equal((await m.prepareFortune(env,'tier-owner',body,{persona:'yeoni'}))._id,a._id);
+});
+
+test('chat questions pin the life-history revision only under their own consumer id',async()=>{
+ const body={domain:'saju',fishId:'mackerel',profileId:'self',timezone:'Asia/Seoul',question:'부탁을 어떻게 거절할까?',questionDecision,consultationAttemptId:'22222222-2222-4222-8222-222222222222'};
+ const calls=[];
+ const loadLifeHistory=async(_env,params)=>{calls.push(params);return {status:'ok',sourceHash:'owned-revision'};};
+ const fresh=()=>{globalThis.__personaTest.rows=new Map();};
+ fresh();const off=await m.prepareFortune(env,'history-owner',body,{persona:'yeoni',loadLifeHistory});
+ fresh();const other=await m.prepareFortune({...env,LIFE_CALIBRATION_V1:'yeongnyangi'},'history-owner',body,{persona:'yeoni',loadLifeHistory});
+ assert.equal(calls.length,0);assert.equal(off.snapshot.lifeHistoryRevision,undefined);assert.equal(other.snapshot.lifeHistoryRevision,undefined);
+ fresh();const on=await m.prepareFortune({...env,LIFE_CALIBRATION_V1:'fortune-chat'},'history-owner',body,{persona:'yeoni',loadLifeHistory});
+ assert.deepEqual(calls,[{uid:'history-owner',profileId:'self'}]);
+ assert.equal(on.snapshot.lifeHistoryRevision,'owned-revision');
+ assert.equal(on._id,off._id);assert.equal(on.fingerprint,off.fingerprint);assert.equal(on.amountKRW,off.amountKRW);
+ assert.deepEqual(on.snapshot.manifest,off.snapshot.manifest);
+ fresh();
 });
 
 test('all four chat tiers persist their question scope and followup allowance',async()=>{

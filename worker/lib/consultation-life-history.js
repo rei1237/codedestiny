@@ -1,6 +1,9 @@
 import { selectLifeCalibration, lifeCalibrationPinned } from './engine-rollout.js';
 import { buildPersonalHistoryBlock, lifeHistoryGuardFacts } from '../../lib/life-calibration/personal-history-block.mjs';
 
+/** 영냥이 상담 엔진을 함께 쓰는 상품의 소비처 id. 화자(연이·네오)가 있으면 한 질문 상담이다. */
+export const lifeHistoryConsumer = persona => persona ? 'fortune-chat' : 'yeongnyangi';
+
 export async function pinConsultationHistory(env, consumer, owner, profileId, load) {
   const version = selectLifeCalibration(env, consumer);
   if (!version || !owner || !profileId || !load) return undefined;

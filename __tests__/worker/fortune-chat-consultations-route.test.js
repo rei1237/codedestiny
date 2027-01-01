@@ -55,7 +55,7 @@ test('reading one consultation reports how it was opened',async()=>{
 test('create passes the persona as a server option and reports no new free use for unpaid rows',async()=>{
   const response=await handleFortuneChatRoutes(request('','POST',{persona:'neo',question:'이직해도 될까요?',fishId:'salmon',questionDecision:decision}),on);
   expect(response.status).toBe(201);
-  expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({question:'이직해도 될까요?'}),{persona:'neo'});
+  expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({question:'이직해도 될까요?'}),{persona:'neo',loadLifeHistory:expect.any(Function)});
   expect((await response.json()).consultation).toMatchObject({paidFeatureKey:'fortune-chat-consultation',paymentRequestId:`fc-${id}`,freeTrialAvailable:false});
   expect((await handleFortuneChatRoutes(request('','POST',{persona:'yeongnyangi'}),on)).status).toBe(400);
 });
@@ -70,7 +70,7 @@ test('a one-question order needs the current question decision and reports a clo
   const missing=await handleFortuneChatRoutes(request('','POST',body),on);
   expect(missing.status).toBe(400);expect((await missing.json()).code).toBe('QUESTION_SCOPE_REQUIRED');expect(prepare).not.toHaveBeenCalled();
   await handleFortuneChatRoutes(request('','POST',{...body,questionDecision:decision}),on);
-  expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({questionPlan:'core'}),{persona:'yeoni'});
+  expect(prepare).toHaveBeenCalledWith(on,userId,expect.objectContaining({questionPlan:'core'}),{persona:'yeoni',loadLifeHistory:expect.any(Function)});
   prepare.mockRejectedValueOnce(Object.assign(new Error('PRODUCT_SALE_DISABLED'),{code:'PRODUCT_SALE_DISABLED',status:409}));
   const closed=await handleFortuneChatRoutes(request('','POST',{...body,questionDecision:decision}),on);
   expect(closed.status).toBe(409);
@@ -120,7 +120,7 @@ test('new requests require current scope before preparing any consultation',asyn
 test.each(['draw','conversation'])('question action %s verifies chat identity before execution',async action=>{
  read.mockResolvedValue({...chatRow,featureKey:'fortune-chat-question-salmon'});
  expect((await handleFortuneChatRoutes(request('/'+id+'/'+action,'POST',{}),on)).status).toBe(200);
- const operation=action==='draw'?draw:conversation;expect(operation).toHaveBeenCalledWith(on,userId,id,{});
+ const operation=action==='draw'?draw:conversation;expect(operation).toHaveBeenCalledWith(on,userId,id,{},...(action==='draw'?[]:[expect.any(Function)]));
  operation.mockClear();read.mockResolvedValue({...chatRow,featureKey:'yeongnyangi-saju-salmon'});
  expect((await handleFortuneChatRoutes(request('/'+id+'/'+action,'POST',{}),on)).status).toBe(404);
  expect(operation).not.toHaveBeenCalled();
@@ -130,6 +130,6 @@ test('conversation continuation stays in the owned consultation and never opens 
  const continuationId='44444444-4444-4444-8444-444444444444';
  const response=await handleFortuneChatRoutes(request('/'+id+'/conversation/continue','POST',{id:continuationId}),on);
  expect(response.status).toBe(200);
- expect(conversation).toHaveBeenCalledWith(on,userId,id,{id:continuationId,action:'continue'});
+ expect(conversation).toHaveBeenCalledWith(on,userId,id,{id:continuationId,action:'continue'},expect.any(Function));
  expect(prepare).not.toHaveBeenCalled();expect(activate).not.toHaveBeenCalled();
 });

@@ -19,6 +19,8 @@ import { chatQuestionProducts, yeoniQuestionProducts } from '../yeongnyangi/paym
 import { ONE_QUESTION_PLANS } from '../yeongnyangi/fortune/ask/one-question.ts';
 import { questionConversation } from '../yeongnyangi/question-followup.ts';
 import { QUESTION_POLICY_VERSION, FOLLOWUP_LIMITS, questionScopes } from '../yeongnyangi/fortune/ask/question-policy.ts';
+// 인생 보정(docs/context/life-calibration.md): 소비처 id 'fortune-chat'. 로더는 쓸 때만 불러온다.
+const loadChatHistory = async (env, args) => (await import('../lib/life-calibration-compute.js')).loadSelfLifeCalibration(env, args);
 
 const PERSONAS = ['yeoni', 'neo'];
 const readOptions = { retries: 1, retryOnOperationTimeout: true, retryAdmissionOnOverload: true };
@@ -145,7 +147,7 @@ export async function handleFortuneChatConsultations(request, env, path) {
       if((body.questionDecision!==undefined||body.fishId!==undefined||body.questionPlan!==undefined)&&body.questionDecision?.version!==QUESTION_POLICY_VERSION)throw createHttpError(400,'질문과 상담 범위를 먼저 확인해 주세요.',{code:'QUESTION_SCOPE_REQUIRED'});
       const chosen = persona(body.persona);
       if (!chosen) throw createHttpError(400, messages.INVALID_PERSONA, { code: 'INVALID_PERSONA' });
-      const row = await prepareFortune(env, auth.userId, body, { persona: chosen });
+      const row = await prepareFortune(env, auth.userId, body, { persona: chosen, loadLifeHistory: loadChatHistory });
       return json({ ok: true, consultation: await present(env, auth.userId, row) }, { status: 201, ...noStore });
     }
     if (!id) return notFound();
@@ -166,7 +168,7 @@ export async function handleFortuneChatConsultations(request, env, path) {
     if ((action === 'draw' || action === 'conversation') && method === 'POST') {
       await readChat(env, auth.userId, id);
       const body = await readJson(request);
-      const row = action === 'draw' ? await drawTarotSpread(env, auth.userId, id, body) : await questionConversation(env, auth.userId, id, conversationAction === 'continue' ? { ...body, action: 'continue' } : body);
+      const row = action === 'draw' ? await drawTarotSpread(env, auth.userId, id, body) : await questionConversation(env, auth.userId, id, conversationAction === 'continue' ? { ...body, action: 'continue' } : body, loadChatHistory);
       return json({ok:true,consultation:await present(env,auth.userId,row)},noStore);
     }
     if (action === 'generate' && method === 'POST') {

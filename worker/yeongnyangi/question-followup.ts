@@ -1,5 +1,5 @@
 import {workersAiInputTokenUpperBound} from "../../lib/workers-ai-input-token-limit.mjs";
-import {readConsultationHistory} from "../lib/consultation-life-history.js";
+import {lifeHistoryConsumer,readConsultationHistory} from "../lib/consultation-life-history.js";
 import {guardLifeHistoryContradiction} from "../../lib/life-calibration/personal-history-block.mjs";
 import type {LifeHistoryLoader} from "./service";
 import {politeProfileFacts,yeoniPolite} from './fortune/ask/yeoni-speech';
@@ -165,7 +165,7 @@ export async function questionConversation(env:any,userId:string,id:string,body:
  try{
   const continuationGuide=isChartReadingVoice(snapshot.answerVoice) ? '\n'+chartReadingGuide(Object.keys(snapshot.analysis.contexts))+'\n앞서 어떤 결정을 고민했는지 짧게 기억해 주고, 새 질문에서 달라지는 기간·조건과 확인할 행동부터 답한다.' : '';
   const systemPrompt=personaPrompt(snapshot.persona,snapshot.voiceStyle,snapshot.answerVoice)+continuationGuide+"\n"+SYSTEM+"\n"+followupSolutionPromptText({feature:'후속 상담'})+"\n"+followupTopicPrompt(topic,locale)+"\n"+CONSULTATION_COUNSEL_GUIDE+"\n"+recognitionContract+"\n"+recognitionDelivery+"\n"+[counsel.numbers,counsel.opening,counsel.counseling].join("\n")+"\n"+readingLanguageInstruction(locale);
-  const readHistory=()=>readConsultationHistory(env,"yeongnyangi",snapshot,userId,row.profileId,loadLifeHistory,topic.intent.primary,Object.keys(snapshot.analysis.contexts).every(system=>system==="tarot"));
+  const readHistory=()=>readConsultationHistory(env,lifeHistoryConsumer(snapshot.persona),snapshot,userId,row.profileId,loadLifeHistory,topic.intent.primary,Object.keys(snapshot.analysis.contexts).every(system=>system==="tarot"));
   let sendInput=input;
   let usedHistory: Awaited<ReturnType<typeof readConsultationHistory>> = null;
   if (!crisis && !topic.intent.vague && topic.intent.target==="self" && topic.relation!=="needs_new" && snapshot.lifeHistoryRevision) {
