@@ -50,19 +50,19 @@ function fixture(t, { reduced = false, fine = true, random = () => 0.9 } = {}) {
   return { win, doc, root, yeoni, yn, click, advance, navigations, prefetched, events, portal: doc.querySelector('[data-draw-portal]'), portalArt: doc.querySelector('[data-draw-portal-art]'), live: doc.querySelector('[data-draw-live]') };
 }
 
-test('picking a card spins it, dives into its art and moves on within 0.7s', t => {
+test('picking a card reveals the animal, then moves on within 650ms', t => {
   const f = fixture(t);
   assert.equal(f.root.hasAttribute('data-home-card-motion'), true, 'the shell hard-nav guard must leave the deck alone');
   const event = new f.win.MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
   f.yeoni.dispatchEvent(event);
   assert.equal(event.defaultPrevented, true);
-  assert.equal(f.root.dataset.drawState, 'spinning');
+  assert.equal(f.root.dataset.drawState, 'revealing');
   assert.ok('selected' in f.yeoni.dataset);
   assert.ok('dimmed' in f.yn.dataset);
   assert.equal(f.live.textContent, '꽃정원으로');
   assert.deepEqual(f.events, [{ name: 'home_card_pick', side: 'ggulggul', method: 'pick', variant: 'hero' }]);
   assert.deepEqual(f.prefetched, ['/ggulggul/'], 'the destination is warmed at the tap');
-  f.advance(DRAW_TIMING.spin);
+  f.advance(DRAW_TIMING.reveal);
   assert.equal(f.root.dataset.drawState, 'diving');
   assert.equal(f.portal.getAttribute('data-side'), 'ggulggul', 'the arrival colour follows the drawn world');
   assert.equal(f.portalArt.style.left, '20px', 'the dive starts exactly where the card is');
@@ -72,7 +72,7 @@ test('picking a card spins it, dives into its art and moves on within 0.7s', t =
   f.advance(DRAW_TIMING.dive);
   assert.deepEqual(f.navigations, ['/ggulggul/']);
   assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), 'ggulggul', 'the garden plays its petal landing only after this dive');
-  assert.ok(DRAW_TIMING.spin + DRAW_TIMING.dive <= 700, 'tap to navigation stays within 0.7s');
+  assert.ok(DRAW_TIMING.reveal + DRAW_TIMING.dive <= 650, 'tap to navigation stays within 650ms');
   f.click(f.yn);
   f.advance(5000);
   assert.deepEqual(f.navigations, ['/ggulggul/'], 'a second card cannot be drawn');
@@ -88,12 +88,12 @@ test('shuffle draws one card at random, then enters it the same way', t => {
   f.advance(DRAW_TIMING.shuffle);
   assert.ok('selected' in f.yn.dataset);
   assert.equal(f.events.at(-1).method, 'random');
-  f.advance(DRAW_TIMING.spin + DRAW_TIMING.dive);
+  f.advance(DRAW_TIMING.reveal + DRAW_TIMING.dive);
   assert.deepEqual(f.navigations, ['/yeongnyangi/']);
   assert.equal(f.win.sessionStorage.getItem('cd-draw-arrival'), 'yeongnyangi', 'the night room plays its star-dust arrival only after this dive');
 });
 
-test('the chosen illustration turns over and opens in the viewport, even after scrolling', t => {
+test('the chosen illustration opens without flipping, even after scrolling', t => {
   const f = fixture(t);
   let animation;
   f.portalArt.animate = (frames, settings) => {
@@ -102,17 +102,35 @@ test('the chosen illustration turns over and opens in the viewport, even after s
   };
   f.click(f.yn);
   const { frames, settings } = animation;
-  assert.equal(settings.duration, DRAW_TIMING.spin + DRAW_TIMING.dive);
+  assert.equal(settings.duration, DRAW_TIMING.reveal + DRAW_TIMING.dive);
   assert.match(frames[0].transform, /translate3d\(0px,0px,0\)/);
-  assert.match(frames[1].transform, /rotateY\(-174deg\)/);
+  assert.ok(frames.every(frame => !frame.transform.includes('rotateY')), 'the portrait stays face up during the reveal');
   const open = frames.at(-2);
-  assert.equal(open.offset, DRAW_TIMING.spin / settings.duration);
+  assert.equal(open.offset, DRAW_TIMING.reveal / settings.duration);
   assert.ok(open.transform.startsWith(`translate3d(${f.win.innerWidth / 2 - 280}px,${f.win.innerHeight / 2 - 420}px,0)`));
-  assert.match(open.transform, /rotateY\(-360deg\)/);
+  assert.equal(f.portal.hasAttribute('data-from-animal'), false);
+  const finalScale = Number(frames.at(-1).transform.match(/scale\(([\d.]+)\)$/)?.[1]);
+  assert.ok(160 * finalScale >= f.win.innerWidth && 240 * finalScale >= f.win.innerHeight, 'portal fills the viewport');
   f.win.dispatchEvent(new f.win.Event('pageshow'));
   assert.equal(animation, null);
   f.advance(1000);
   assert.deepEqual(f.navigations, []);
+});
+
+test('selecting an animal keeps its form and returning clears only the portal', t => {
+  const f = fixture(t);
+  f.yn.parentElement.dataset.animal = 'true';
+  f.click(f.yn);
+  assert.equal(f.portal.hasAttribute('data-from-animal'), true);
+  assert.equal(f.portal.getAttribute('data-side'), 'yeongnyangi');
+  f.advance(DRAW_TIMING.reveal + DRAW_TIMING.dive);
+  assert.deepEqual(f.navigations, ['/yeongnyangi/']);
+  f.win.dispatchEvent(new f.win.Event('pageshow'));
+  assert.equal(f.portal.hasAttribute('data-from-animal'), false);
+  assert.equal(f.yn.parentElement.dataset.animal, 'true');
+  f.yeoni.parentElement.dataset.animal = 'false';
+  f.click(f.yeoni);
+  assert.equal(f.portal.hasAttribute('data-from-animal'), false);
 });
 
 test('a failed animation still opens the original link once', t => {
@@ -123,7 +141,7 @@ test('a failed animation still opens the original link once', t => {
   assert.deepEqual(f.navigations, ['/ggulggul/']);
 });
 
-test('reduced motion skips the spin and dive and moves on at the tap', t => {
+test('reduced motion skips the reveal and dive and moves on at the tap', t => {
   const f = fixture(t, { reduced: true });
   f.click(f.yeoni);
   assert.deepEqual(f.navigations, ['/ggulggul/']);
@@ -143,7 +161,7 @@ test('Space draws, modified clicks stay native, and pageshow lifts the covering 
   assert.equal(meta.defaultPrevented, false);
   f.yn.dispatchEvent(new f.win.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
   assert.ok('selected' in f.yn.dataset);
-  f.advance(DRAW_TIMING.spin);
+  f.advance(DRAW_TIMING.reveal);
   assert.equal(f.portal.getAttribute('data-side'), 'yeongnyangi');
   // 뒤로가기로 돌아온 화면(bfcache)이 덮인 채 남지 않는다.
   f.win.dispatchEvent(new f.win.Event('pageshow'));
@@ -173,8 +191,8 @@ test('the hero keeps record, proof link and disclaimer together and draws the tw
   // 반복 움직임은 MoonCardDraw 가 게이트(useSpritePlaybackGate·쉬는 틈·저사양 제외) 뒤에 붙이는 data-motion="on" 아래에만 둔다(F, 2026-12-23).
   const ungated = css.replace(/\.draw\[data-motion="on"\][^{]*\{[^}]*\}/g, '');
   assert.doesNotMatch(ungated, /\binfinite\b/, 'no ungated endlessly repeating motion on the entry cards');
-  assert.match(css, /\.draw\[data-motion="on"\] \.front img \{[^}]*infinite/, 'breathing lives behind the motion gate');
-  assert.match(css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)')), /\.front picture, \.front img \{ transform: none !important; animation: none !important; \}/, 'reduced motion stops the gated motion');
+  assert.match(css, /\.draw\[data-motion="on"\] \.front picture img \{[^}]*infinite/, 'breathing lives behind the motion gate');
+  assert.match(css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)')), /\.front picture, \.front picture img \{ transform: none !important; animation: none !important; \}/, 'reduced motion stops the gated motion');
   assert.match(draw, /useSpritePlaybackGate/);
   assert.match(draw, /requestIdleCallback/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);

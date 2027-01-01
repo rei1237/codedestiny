@@ -19,6 +19,34 @@ export type MoonDrawCard = { side: MoonDrawSide; href: string; art: string; pric
 // 화면을 덮는 순간 흩날리는 꽃잎(연이)·별가루(영냥이) 개수.
 const BITS = Array.from({ length: 14 }, (_, index) => index);
 
+// 카드 안과 선택 후 확대되는 층에서 같은 그림과 테두리를 사용한다.
+function AnimalReveal({ side }: { side: MoonDrawSide }) {
+  const garden = side === "ggulggul";
+  return <span className={styles.reveal} data-form-side={side} aria-hidden="true">
+    <span className={styles.room}>
+      <span className={styles.companion}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img width={480} height={480} alt="" decoding="async" fetchPriority="low"
+          src={garden ? "/images/home/illustrated/yeoni-character-480.webp" : "/assets/yeongnyangi/original/hero-480.webp"} />
+      </span>
+    </span>
+    <svg className={styles.halo} viewBox="-120 -120 240 240" fill="none" stroke="currentColor" strokeWidth="1.5">
+      {garden ? <>
+        <circle r="101" strokeWidth="8" opacity=".32" />
+        {Array.from({ length: 8 }, (_, i) => <g key={i} transform={`rotate(${45 * i})`}>
+          <path d="M-39 -94 Q0 -119 39 -94" />
+          <path fill="currentColor" stroke="none" d="M0 -108 Q-11 -119 -1 -117 L0 -115 Q9 -120 0 -108Z" />
+        </g>)}
+      </> : <>
+        <circle r="102" />
+        <path fill="currentColor" stroke="none" d="M-97 -28 A101 101 0 0 0 99 20 A104 104 0 0 1 -97 -28Z" />
+        {Array.from({ length: 12 }, (_, i) => <path key={i} transform={`rotate(${30 * i})`}
+          fill="currentColor" stroke="none" d="M0 -119 Q1 -111 7 -110 Q1 -109 0 -102 Q-1 -109 -7 -110 Q-1 -111 0 -119Z" />)}
+      </>}
+    </svg>
+  </span>;
+}
+
 function Ornament({ side }: { side: MoonDrawSide }) {
   return <svg className={styles.ornament} viewBox="0 0 100 150" aria-hidden="true" focusable="false">
     <g fill="none" stroke="currentColor" strokeWidth=".8" strokeLinecap="round" strokeLinejoin="round">
@@ -153,7 +181,7 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
   return <div ref={root} className={styles.draw} data-draw-root="" data-draw-variant="hero" data-draw-state="idle" data-motion={motion.on ? "on" : "off"}
     style={{ "--md-shuffle": `${DRAW_TIMING.shuffle}ms` } as CSSProperties}>
     <ul className={styles.deck} aria-label={t("home.draw.listLabel")} data-cd-cross-sell="/">
-      {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} data-animal={forms[card.side] || undefined} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
+      {cards.map((card, index) => <li key={card.side} data-cd-card={`home.draw.${card.side}`} data-animal={forms[card.side]} className={`${styles.slot} ${card.side === "ggulggul" ? styles.yeoni : styles.yn}`} style={{ "--md-i": index } as CSSProperties}>
         <a href={card.href} className={styles.card}
           data-draw-card="" data-home-card="" data-side={card.side}
           data-cd-target-service={card.side} data-cd-cta-placement="hero"
@@ -166,14 +194,12 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img data-cd-image={`home.draw.${card.side}.image`} src={card.art} srcSet={`${card.art.replace("-576.webp", "-384.webp")} 384w, ${card.art} 576w, ${card.art.replace("-576.webp", "-960.webp")} 960w`} sizes="(max-width: 600px) 47vw, 350px" width={576} height={720} alt="" decoding="async" loading="eager" fetchPriority="high" />
                   </picture>
+                  <AnimalReveal side={card.side} />
                 </span>
                 <span className={styles.back}><Ornament side={card.side} /></span>
               </span>
             </span>
           </span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.apparition} width={192} height={192} alt="" decoding="async"
-            src={card.side === "ggulggul" ? "/images/home/atelier-v2/yeoni-mascot.webp" : "/assets/yeongnyangi/original/hero-480.webp"} />
           <span className={styles.label}>
             <strong suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.label`}>{t(`home.draw.${card.side}.label`)}</strong>
             <span className={styles.tagline} suppressHydrationWarning data-cd-copy={`home.draw.${card.side}.tagline`}>{t(`home.draw.${card.side}.tagline`)}</span>
@@ -186,8 +212,8 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
             </span>
           </span>
         </a>
-        <button type="button" className={styles.formButton} aria-pressed={!!forms[card.side]}
-          aria-label={t(`home.draw.${card.side}.switch`)}
+        <button type="button" className={styles.formButton}
+          aria-label={t(`home.draw.${card.side}.${forms[card.side] ? "restore" : "switch"}`)}
           onClick={() => setForms(m => ({ ...m, [card.side]: !m[card.side] }))}>
           {forms[card.side] ? t("home.draw.human") : t(`home.draw.${card.side}.animal`)}
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -198,9 +224,9 @@ export default function MoonCardDraw({ cards }: { cards: MoonDrawCard[] }) {
     </ul>
     {/* 「카드 속으로」 층: 고른 카드 그림이 화면을 덮고, 도착 화면 색으로 이어진다. 평소에는 보이지 않는다. */}
     {portalHost && createPortal(<div className={styles.portal} data-draw-portal="" aria-hidden="true"
-      style={{ "--md-spin": `${DRAW_TIMING.spin}ms`, "--md-dive": `${DRAW_TIMING.dive}ms` } as CSSProperties}>
+      style={{ "--md-reveal": `${DRAW_TIMING.reveal}ms`, "--md-dive": `${DRAW_TIMING.dive}ms` } as CSSProperties}>
       <span className={styles.portalArt} data-draw-portal-art="">
-        {cards.map(({ side }) => <span className={styles.back} key={side} data-back={side}><Ornament side={side} /></span>)}
+        {cards.map(({ side }) => <AnimalReveal key={side} side={side} />)}
       </span>
       <span className={styles.veil} />
       <span className={styles.bits}>{BITS.map((i) => <i key={i} style={{ "--md-b": i } as CSSProperties} />)}</span>

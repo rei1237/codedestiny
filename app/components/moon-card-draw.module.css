@@ -1,5 +1,5 @@
 /* 웹 홈의 두 상담. 연이와 영냥이의 색은 두 버튼과 원화로 구분한다.
-   움직임은 transform·opacity 만 쓴다. 게이트 밖 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번). 숨쉬기만 data-motion="on" 아래(F, 2026-12-23).
+   변신할 때만 원형으로 장면을 드러낸다. 게이트 밖 무한 반복 애니메이션은 두지 않는다(첫 등장 한 번, 누른 뒤 연출 한 번). 숨쉬기만 data-motion="on" 아래(F, 2026-12-23).
    셔플은 원래 자리에서, 선택과 확대는 화면에 고정한 한 장으로 이어진다. 시간은 DRAW_TIMING 에서 받는다. */
 .draw, .portal {
   --md-gold: var(--cd-yehwa-line, #c9a45c);
@@ -141,15 +141,15 @@
 .front, .back { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--md-radius); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .front { background: var(--md-plum-deep); }
 .yn .front { background: var(--md-navy); }
-.front picture, .front img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.front picture, .front picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* 첫 화면 모션(F): MoonCardDraw 가 쉬는 틈 뒤에만 data-motion="on" 을 붙인다. 시차 ±3px, 숨쉬기 1.2%, transform 만. */
 .front picture { transition: transform 700ms var(--md-ease); }
 .draw[data-motion="on"] .card[data-hovered] .front picture { transform: translate3d(calc(var(--md-px, 0) * 2px), calc(var(--md-py, 0) * 2px), 0) scale(1.025); }
-.draw[data-motion="on"] .front img { transform-origin: 50% 100%; animation: md-breathe 6s ease-in-out infinite; }
-.draw[data-motion="on"] .yn .front img { animation-delay: -3s; }
+.draw[data-motion="on"] .front picture img { transform-origin: 50% 100%; animation: md-breathe 6s ease-in-out infinite; }
+.draw[data-motion="on"] .yn .front picture img { animation-delay: -3s; }
 .back { transform: rotateY(180deg); border: 1px solid transparent; }
-.yeoni .back, .portal[data-side="ggulggul"] [data-back="ggulggul"] { display: block; color: var(--md-champagne); background: radial-gradient(120% 70% at 50% 34%, #43173a 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-plum) 0%, var(--md-plum-deep) 100%) padding-box, var(--md-foil) border-box; }
-.yn .back, .portal[data-side="yeongnyangi"] [data-back="yeongnyangi"] { display: block; color: var(--md-silver); background: radial-gradient(120% 70% at 50% 34%, #26315f 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-navy) 0%, #0c1029 100%) padding-box, var(--md-silver-foil) border-box; }
+.yeoni .back { display: block; color: var(--md-champagne); background: radial-gradient(120% 70% at 50% 34%, #43173a 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-plum) 0%, var(--md-plum-deep) 100%) padding-box, var(--md-foil) border-box; }
+.yn .back { display: block; color: var(--md-silver); background: radial-gradient(120% 70% at 50% 34%, #26315f 0%, transparent 68%) padding-box, linear-gradient(165deg, var(--md-navy) 0%, #0c1029 100%) padding-box, var(--md-silver-foil) border-box; }
 .ornament { display: block; width: 100%; height: 100%; }
 .seal rect { fill: color-mix(in srgb, currentColor 14%, transparent); stroke: currentColor; stroke-width: .8; }
 /* SVG 좌표 단위다. 카드 폭(172px 이상)에 맞춰 1.7배 이상으로 그려져 실제 16px 안팎이다. */
@@ -165,38 +165,72 @@
 .card::after { inset: 6px; z-index: 3; border: 1px solid #ffe6afad; border-radius: calc(var(--md-radius) - 4px); }
 .label {
   display: grid; position: absolute; z-index:2; inset:auto 8% 5.5%; color:#fff9ef;
-  grid-template-columns: 1fr auto; text-align:left; gap: 3px 0; line-height: 1.4;
+  justify-items:center; text-align:center; gap: 4px 0; line-height: 1.4;
 }
 .label strong { font: 700 clamp(19px,2.1vw,30px)/1.38 var(--hl-serif); letter-spacing: -.055em; }
 .tagline { grid-row:2; grid-column: 1 / -1; font-size:clamp(13px,1.25vw,15px); letter-spacing: -.04em; color:#fff3e6; }
-.action { grid-column: 2; grid-row: 1; display:flex; align-items:center; color:#ffe4b6; }
-.action span, .label small { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
-.action svg { width:clamp(16px,1.6vw,23px); height:auto; }
+.action, .label small { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
 .formButton {
-  position:absolute; bottom:25%; left:8%; z-index:3; display:flex; align-items:center; gap:5px;
+  position:absolute; bottom:32%; left:50%; transform:translate(-50%,50%); white-space:nowrap; touch-action:manipulation; z-index:3; display:flex; align-items:center; gap:5px;
   background:rgb(var(--shade) / .8); color:#fff7e9; border:1px solid #f9dba692;
   min-height:38px; padding:4px 12px; font:500 14px/1.4 var(--font-body); border-radius:40px; cursor:pointer;
 }
 .formButton::before { content:""; position:absolute; inset:-6px -3px; }
 .formButton:focus-visible { outline:2px solid white; outline-offset:2px; }
-.apparition {
-  position:absolute; z-index:2; right:5%; bottom:24%; width:25%; height:auto;
-  opacity:.78; filter:brightness(0) invert(90%) sepia(25%) saturate(700%) hue-rotate(330deg) drop-shadow(0 2px 3px #24142680);
+/* 같은 원화를 카드와 이동용 포털 양쪽에서 재사용한다. 뒷면은 무작위 선택에서만 쓴다. */
+.reveal, .room { display:block; position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.reveal { --md-duration:1300ms; --md-iris:cubic-bezier(.42,0,.32,1); }
+.room { clip-path:circle(0% at 50% 31%); }
+.reveal[data-form-side="ggulggul"] .room {
+  background:linear-gradient(transparent 32%, #572032 81%), #f4d5c2 url('/images/home/illustrated/yeoni-moon-garden-640.webp') 97% center / cover;
 }
-.face, .apparition { transition: opacity .32s, transform .42s; }
-.slot[data-animal] .face { opacity:0; }
-.slot[data-animal] .apparition { z-index:0; width:91%; right:4.5%; top:1.5%; bottom:auto; opacity:1; filter:none; }
-.draw:not([data-draw-state="idle"]) .formButton, .draw:not([data-draw-state="idle"]) .apparition { opacity:0; pointer-events:none; }
-.draw:not([data-draw-state="idle"]) .face { opacity:1; }
+.reveal[data-form-side="yeongnyangi"] .room {
+  background:linear-gradient(#14133244 32%, #11132b 82%), #131837 url('/assets/yeongnyangi/original/room-780.webp') 39% center / cover;
+}
+.companion { display:block; position:absolute; width:78%; left:11%; top:6.6%; }
+.companion::before {
+  content:""; position:absolute; left:1%; right:1%; bottom:0; height:13%;
+  border-radius:50%; box-shadow:0 4px 0 #28152573, inset 0 -2px 0 #d29a5d;
+  background:linear-gradient(#724985,#1c1432 80%);
+}
+.reveal[data-form-side="ggulggul"] .companion::before {
+  left:-5%; right:-5%; background:linear-gradient(#eda780,#72372d 78%);
+}
+.companion img { position:relative; display:block; width:100%; height:auto; }
+.reveal[data-form-side="yeongnyangi"] .companion img { transform:translateY(-4%); }
+.halo {
+  display:block; position:absolute; width:242%; height:auto; left:50%; top:31%;
+  color:#fff4cc; opacity:0; filter:drop-shadow(0 0 4px #ff9e93);
+  transform:translate(-50%,-50%) scale(0);
+}
+.reveal[data-form-side="yeongnyangi"] .halo { filter:drop-shadow(0 0 4px #c2dbff); }
+.slot[data-animal="true"] .room, .portal .room { clip-path:circle(85% at 50% 31%); }
+.slot[data-animal="true"] .halo { transform:translate(-50%,-50%) scale(1); }
+.draw:not([data-draw-state="idle"]) .formButton { visibility:hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .slot .room { transition:clip-path var(--md-duration) var(--md-iris); }
+  .slot .halo { transition:transform var(--md-duration) var(--md-iris); }
+  .slot[data-animal="true"] .halo { animation:md-bloom var(--md-duration) linear; }
+  .slot[data-animal="false"] .halo { animation:md-fade var(--md-duration) linear; }
+  .slot[data-animal="true"] .companion { animation:md-greet 900ms ease-in-out 420ms; }
+  .portal[data-active]:not([data-from-animal]) .room { animation:md-open var(--md-reveal) var(--md-iris); }
+  .portal[data-active]:not([data-from-animal]) .halo {
+    animation:md-ring var(--md-reveal) var(--md-iris), md-bloom var(--md-reveal) linear;
+  }
+}
+@keyframes md-open { from { clip-path:circle(0 at 50% 31%); } }
+@keyframes md-ring { to { transform:translate(-50%,-50%) scale(1); } }
+@keyframes md-bloom { 10%, 72% { opacity:0; } 25%, 49% { opacity:1; } }
+@keyframes md-fade { 20%, 96% { opacity:0; } 47%, 78% { opacity:1; } }
+@keyframes md-greet { 0%,100% { transform:none; } 40% { transform:translateY(2%) rotate(-2deg); } }
 @media(max-width:600px) {
   .deck { --gap:10px; }
   .card { aspect-ratio:1 / 1.57; }
   .label strong { font-size:clamp(15px,4.62vw,22px); }
   .tagline { font-size:clamp(12px,3.27vw,15px); }
-  .formButton { padding:3px 8px; min-height:32px; font-size:clamp(12px,3.1vw,14px); bottom:26%; }
+  .formButton { bottom:36%; padding:3px 8px; min-height:32px; font-size:clamp(12px,3.1vw,14px); }
   /* 보이는 높이는 32px 로 두고 누르는 영역만 위아래로 넓혀 44px 를 넘긴다(안쪽 30px + 16px). */
   .formButton::before { inset:-8px -3px; }
-  .apparition { bottom:26%; }
 }
 .draw[data-draw-state="shuffling"] .card { animation: md-shuffle var(--md-shuffle) var(--md-ease); }
 .draw[data-draw-state="shuffling"] .label, .draw[data-draw-state="shuffling"] .bubble { opacity: .28; }
@@ -212,10 +246,13 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse closest-side, var(--halo), #090e21 100%);
-  animation: md-stage var(--md-spin) ease-out both;
+  animation: md-stage var(--md-reveal) ease-out both;
 }
-.portalArt { position: fixed; display: block; background-size: 0 0; transform-style: preserve-3d; }
-.portalArt .back { display: none; border-radius: var(--md-radius); }
+.portalArt { position: fixed; display: block; background-size: 0 0; transform-style: preserve-3d; border-radius:var(--md-radius); overflow:hidden; }
+.portalArt .reveal { display:none; }
+.portal[data-side="ggulggul"] [data-form-side="ggulggul"],
+.portal[data-side="yeongnyangi"] [data-form-side="yeongnyangi"] { display:block; }
+.portalArt .companion { top:18%; width:92%; left:4%; }
 .portalArt::before {
   content: "";
   position: absolute;
@@ -229,7 +266,7 @@
   backface-visibility: hidden;
 }
 .veil { position: fixed; inset: 0; background: var(--md-arrive); opacity: 0; }
-.portal[data-active] .veil { animation: md-veil var(--md-dive) ease-in var(--md-spin) forwards; }
+.portal[data-active] .veil { animation: md-veil var(--md-dive) ease-in var(--md-reveal) forwards; }
 .bits { position: fixed; left: 50%; top: 50%; width: 0; height: 0; }
 .bits i { --md-d: 34vmin; position: absolute; opacity: 0; }
 .bits i:nth-child(3n) { --md-d: 48vmin; }
@@ -241,7 +278,7 @@
 .portal[data-side="yeongnyangi"] .bits i:nth-child(3n) { width: 12px; height: 12px; margin: -6px; border-radius: 0; background: var(--md-yn-gold); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
 .portal[data-active] .bits i {
   animation: md-bit calc(var(--md-dive) + 30ms) cubic-bezier(.12, .58, .32, 1) both;
-  animation-delay: calc(var(--md-spin) - 85ms + var(--md-b) * 4ms);
+  animation-delay: calc(var(--md-reveal) - 85ms + var(--md-b) * 4ms);
 }
 
 .srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -273,23 +310,23 @@
 
 }
 @media (prefers-reduced-motion: reduce) {
-  .face, .apparition {transition:none;}
   .slot, .bubble, .bits i, .veil, .draw[data-draw-state="shuffling"] :is(.card,.flipper) { animation: none !important; }
   .tilt, .card[data-selected] .flipper { transform: none !important; transition: none; }
   .card, .card:is([data-hovered], :focus-visible, [data-pressed]) { transform: none; transition: none; }
   .card[data-dimmed] { transform: none; }
   .draw .card .action svg { transform: none; transition: none; }
   .portal { display: none; }
-  .front picture, .front img { transform: none !important; animation: none !important; }
+  .front picture, .front picture img { transform: none !important; animation: none !important; }
 }
 
 .draw .slot { --md-radius: 10px; }
 .draw .label strong { letter-spacing: -.03em; }
 .draw .tagline { font-weight: 500; letter-spacing: -.025em; }
-.draw .formButton { border-radius: 6px; background: rgb(var(--shade) / .86); }
+.draw .formButton { background: rgb(var(--shade) / .86); }
 .draw .card::after { border-color: color-mix(in srgb, var(--md-champagne) 82%, transparent); }
 .draw .yn .card::after { border-color: color-mix(in srgb, var(--md-silver) 85%, transparent); }
 @media (max-width: 360px) {
   .draw .label strong { letter-spacing: -.04em; }
-  .draw .formButton { bottom: 28%; padding-inline: 6px; }
+  .draw .formButton { padding-inline: 6px; }
+  .companion { width:76%; left:12%; }
 }
