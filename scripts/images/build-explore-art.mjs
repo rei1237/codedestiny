@@ -116,7 +116,7 @@ export const CARD_ART = {
   'pet-saju':[intro + 'pet-saju', .15],
   'four-cut':[episode + 'yeoni-beauty/06'],
   'destiny-anatomy':['images/destiny-anatomy/moonlit-brain-v1-768', 0, 0, 1, '#4a3f73'],
-  'teto-egen':[quiz + 'chihuahua-960', .17],
+  'teto-egen':[extra + '테토VS에겐', 0, .108, .377],
   dopamine:[quiz + 'dopamine-960', .25],
   't-test':[quiz + 'ttest-960', .2],
   'ai-prompt-card':[scene + 'chibi-tarot-rise', .1],
