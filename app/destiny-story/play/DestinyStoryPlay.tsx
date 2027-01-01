@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import Button from "@/app/components/ds/Button/Button";
 import ProfilePicker from "@/app/yeongnyangi/_components/ProfilePicker";
 import { useProfiles, profileKey } from "@/app/yeongnyangi/_lib/use-profiles";
@@ -39,6 +39,15 @@ type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "bir
 const copy: Record<string, string> = PLAY_COPY_KO;
 const readingCopy: Record<string, string> = READING_COPY_KO;
 const PARTS: Part[] = ["strength", "balance", "steadiness"];
+const FRESH_LINES = 8;
+const TOAST_MS = 2800;
+// 본문 한 줄을 지문과 대사로 나눈다. 대사는 따옴표로 감싼 줄이고, 앞에 `이름:` 이 붙으면 화자로 읽는다.
+const SAY = /^(?:([^\s"“”「」｢｣:：┃|]{1,12})\s*[:：┃|]\s*)?(["“「｢].+["”」｣])$/;
+type Line = { say: boolean; speaker: string; text: string };
+const readLines = (narration: string): Line[] => narration.split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => {
+  const match = SAY.exec(line);
+  return match ? { say: true, speaker: match[1] || "", text: match[2] } : { say: false, speaker: "", text: line };
+});
 const PATH = "/destiny-story/play/";
 const API = "/api/destiny-story/sessions";
 const work = DESTINY_STORY_WORKS.find((item) => item.key === PLAY_PACK_KEY);
@@ -58,6 +67,51 @@ const setUrlSession = (sessionId: string) => {
   window.history.replaceState(null, "", sessionId ? `${PATH}?s=${encodeURIComponent(sessionId)}` : PATH);
 };
 
+/** 엔딩 점수. 총점은 0 에서 세어 올라가고 부문 막대는 왼쪽에서 자란다(움직임 줄이기 설정이면 바로 보인다). */
+function EndingScore({ ending }: { ending: Ending }) {
+  const total = clamp(ending.score.total);
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const duration = prefersReducedMotion() ? 0 : 900;
+    const from = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const progress = duration ? Math.min(1, (now - from) / duration) : 1;
+      setCount(Math.round(total * (1 - (1 - progress) ** 4)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [total]);
+  return (
+    <div className={styles.score}>
+      <h3 className={styles.blockTitle}>{readingCopy["score.title"]}</h3>
+      <p className={styles.total} aria-label={fillCopy(copy.totalAria, { total: String(total) })}>
+        <span className={styles.totalValue} data-play="total" data-total={total}>{count}</span>
+        <span className={styles.totalUnit} aria-hidden="true">{copy.totalUnit}</span>
+      </p>
+      <p className={styles.grade} data-play="grade">{readingCopy[ending.score.grade] || ""}</p>
+      <ul className={styles.stats}>
+        {PARTS.map((part, index) => {
+          const max = Math.max(1, Math.round(ending.score.max?.[part] || 0));
+          const value = Math.max(0, Math.min(max, Math.round(ending.score.parts?.[part] || 0)));
+          const name = readingCopy[`score.${part}`];
+          return (
+            <li key={part} className={styles.stat} data-play="part">
+              <span className={styles.statName}>{name}</span>
+              <span className={styles.statValue} aria-hidden="true">{fillCopy(copy.partValue, { value: String(value), max: String(max) })}</span>
+              <span className={styles.bar} role="img" aria-label={fillCopy(copy.partAria, { part: name, value: String(value), max: String(max) })}>
+                <span className={`${styles.gain} ${styles.grow}`} style={{ width: `${(value / max) * 100}%`, animationDelay: `${300 + index * 140}ms` }} />
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.sub}>{readingCopy["score.note"]}</p>
+    </div>
+  );
+}
+
 /** 운명 서사 개발용 플레이 화면. 서버 스위치가 꺼져 있으면(404) "준비 중" 한 줄만 그린다. */
 export default function DestinyStoryPlay() {
   const state = useProfiles({ forceFreshOnMount: true, skipBillingSync: true });
@@ -75,7 +129,27 @@ export default function DestinyStoryPlay() {
   const sessionRef = useRef<Session | null>(null);
   const busy = useRef(false);
   const latestRef = useRef<HTMLLIElement | null>(null);
-  const shown = useRef({ id: "", count: 0 });
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const shown = useRef<{ id: string; count: number; act: number; stats: Record<string, number> }>({ id: "", count: 0, act: 0, stats: {} });
+  // 방금 도착한 장면만 문단이 차례로 나타난다. 이어 읽기로 한꺼번에 그린 장면은 움직이지 않는다.
+  const [freshTurn, setFreshTurn] = useState<number | null>(null);
+  const [toasts, setToasts] = useState<string[]>([]);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const [siteTop, setSiteTop] = useState(0);
+
+  // 사이트 머리글이 화면 위에 붙어 있으면 그 높이만큼 내려서 붙는다.
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>("body header");
+    if (!header) return;
+    const measure = () => {
+      const pinned = ["sticky", "fixed"].includes(getComputedStyle(header).position);
+      setSiteTop(pinned ? Math.round(header.getBoundingClientRect().height) : 0);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   const selected = state.profiles.find((profile) => profileKey(profile) === state.profileId);
   const ready = !state.loading && !state.guest && !state.error && Boolean(selected);
@@ -136,12 +210,35 @@ export default function DestinyStoryPlay() {
   useEffect(() => {
     const count = session?.scenes.length || 0;
     const previous = shown.current;
-    shown.current = { id: session?.sessionId || "", count };
-    if (!session || count < 2 || (previous.id === session.sessionId && previous.count >= count)) return;
+    const stats: Record<string, number> = {};
+    for (const stat of session?.stats || []) stats[stat.key] = clamp(stat.now);
+    shown.current = { id: session?.sessionId || "", count, act: session?.position.actIndex || 0, stats };
+    if (!session || count < 2 || (previous.id === session.sessionId && previous.count >= count)) return undefined;
     const grew = previous.id === session.sessionId;
     latestRef.current?.scrollIntoView({ block: "start", behavior: grew && !prefersReducedMotion() ? "smooth" : "auto" });
-    if (grew) setLive(session.status === "ended" ? copy.endedLive : copy.arrived);
+    if (!grew) return undefined;
+    // 이번 턴에 자란 힘과 새로 열린 막을 잠깐 띄운다.
+    const notes = session.stats
+      .filter((stat) => clamp(stat.now) > (previous.stats[stat.key] ?? clamp(stat.now)))
+      .map((stat) => fillCopy(copy.gain, { stat: statName(stat.key), n: String(clamp(stat.now) - previous.stats[stat.key]) }));
+    if (session.status === "active" && session.position.actIndex > previous.act) {
+      notes.unshift(fillCopy(copy.actOpen, { n: String(session.position.actIndex + 1), title: session.position.actTitle }));
+    }
+    setFreshTurn(session.scenes[count - 1].turn);
+    setToasts(notes);
+    setLive([session.status === "ended" ? copy.endedLive : copy.arrived, ...notes].join(" "));
+    if (!notes.length) return undefined;
+    const timer = window.setTimeout(() => setToasts([]), TOAST_MS);
+    return () => window.clearTimeout(timer);
   }, [session]);
+
+  // 입력 줄은 한 줄로 시작해 쓴 만큼 자란다.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
+  }, [draft]);
 
   const start = async () => {
     if (busy.current || !profileId) return;
@@ -171,6 +268,9 @@ export default function DestinyStoryPlay() {
     setSending(true);
     setNotice(null);
     setLive(copy.sending);
+    setToasts([]);
+    // 보낸 말은 바로 말풍선으로 옮기고 입력 줄은 비운다. 다시 보낼 수 없는 실패면 쓴 말을 돌려놓는다.
+    if (intent.text !== undefined) setDraft("");
     const { requestId, revision, choiceIndex, text } = intent;
     try {
       const response = await authFetch(`${API}/${encodeURIComponent(current.sessionId)}/turns`, {
@@ -180,7 +280,7 @@ export default function DestinyStoryPlay() {
       const outcome = await settle(response, "retry");
       // 화면이 새 장면으로 바뀌었거나 다시 보내도 같은 실패면 이 전송 의도는 끝난 것이다. 그 밖에는 남겨 두고 "다시 보내기"를 보여 준다.
       if (outcome !== "retryable") setPending(null);
-      if (outcome === "updated" && text !== undefined) setDraft("");
+      if (outcome === "failed" && text !== undefined) setDraft(text);
     } catch { setNotice("retry"); } finally { busy.current = false; setSending(false); }
   };
 
@@ -194,6 +294,12 @@ export default function DestinyStoryPlay() {
     if (!session) return;
     if (!text) { setNotice("empty"); return; }
     void send({ requestId: crypto.randomUUID(), revision: session.revision, label: text, text });
+  };
+  const onKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Enter 는 보내기, Shift+Enter 는 줄바꿈. 한글 조합 중의 Enter 는 글자를 확정하는 것이라 보내지 않는다.
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
   };
   const restart = () => {
     if (profileId) { void start(); return; }
@@ -217,6 +323,14 @@ export default function DestinyStoryPlay() {
         <p className={styles.note} role="status">{copy.checking}</p>
       ) : !session ? (
         <section className={styles.column} aria-labelledby="destiny-play-title">
+          {work?.cover ? (
+            <div className={styles.cover} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element -- 책장 표지와 같은 기존 원본 그림을 그대로 쓴다(변형 금지). */}
+              <img className={styles.coverBack} src={work.cover.backdrop} alt="" style={{ objectPosition: work.cover.backdropPosition }} decoding="async" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- 위와 같다. */}
+              <img className={styles.coverHero} src={work.cover.src} alt="" decoding="async" />
+            </div>
+          ) : null}
           <header className={styles.head}>
             <p className={styles.kicker}>{copy.kicker}</p>
             <h1 className={styles.title} id="destiny-play-title">{title}</h1>
@@ -239,142 +353,158 @@ export default function DestinyStoryPlay() {
           )}
         </section>
       ) : (
-        <article className={styles.column} aria-labelledby="destiny-play-title">
+        <article className={styles.room} style={{ "--dsp-top": `${siteTop}px` } as CSSProperties} aria-labelledby="destiny-play-title">
           {position ? (
-            <header className={styles.stage}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 준 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다. */}
-              <img className={styles.sceneArt} src={position.scene} width={960} height={640} alt={position.actTitle} decoding="async" />
-              <div className={styles.stageText}>
-                <p className={styles.kicker}>{title}</p>
-                <h1 className={styles.actTitle} id="destiny-play-title">{position.actTitle}</h1>
-                {session.status === "active" ? (
-                  <div className={styles.progress}>
-                    <span className={styles.turns} data-play="turns-left">
-                      {position.turnsLeft <= 1 ? copy.lastTurn : fillCopy(copy.turnsLeft, { n: String(position.turnsLeft) })}
-                    </span>
-                    <span
-                      className={styles.track} role="progressbar" aria-valuemin={0} aria-valuemax={position.totalTurns} aria-valuenow={position.turn}
-                      aria-label={fillCopy(copy.progressAria, { total: String(position.totalTurns), turn: String(position.turn) })}
-                    >
-                      <span className={styles.trackFill} style={{ width: `${clamp((position.turn / Math.max(1, position.totalTurns)) * 100)}%` }} />
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-            </header>
-          ) : null}
-
-          <ol className={styles.scenes} aria-label={copy.scenesLabel}>
-            {session.scenes.map((scene, index) => {
-              const latest = index === session.scenes.length - 1;
-              return (
-                <li key={scene.turn} ref={latest ? latestRef : undefined} className={styles.scene} data-latest={latest || undefined} data-play="scene">
-                  {scene.userText ? (
-                    <p className={styles.bubble}><span className={styles.srOnly}>{copy.youSaid}: </span>{scene.userText}</p>
-                  ) : null}
-                  {scene.narration.split(/\n+/).filter(Boolean).map((line, lineIndex) => <p key={lineIndex} className={styles.narration}>{line}</p>)}
-                </li>
-              );
-            })}
-            {pending ? (
-              <li className={styles.scene} data-play="pending">
-                <p className={styles.bubble}><span className={styles.srOnly}>{copy.youSaid}: </span>{pending.label}</p>
-                {sending ? <p className={styles.writing} data-play="writing" aria-hidden="true">{copy.sending}</p> : null}
-              </li>
-            ) : null}
-          </ol>
-
-          {notice ? <p className={styles.alert} role="alert" data-play="notice">{copy[`error.${notice}`]}</p> : null}
-          {pending && !sending ? (
-            <Button tier="primary" size="lg" block onClick={() => void send(pending)} data-play="retry">{copy.retry}</Button>
-          ) : null}
-
-          {session.status === "active" && !pending ? (
-            <section className={styles.actions} aria-label={copy.choicesLabel}>
-              <ul className={styles.choices}>
-                {session.choices.map((choice, index) => (
-                  <li key={`${session.revision}-${index}`}>
-                    <button type="button" className={styles.choice} disabled={locked} onClick={() => choose(index, choice.label)} data-play="choice">{choice.label}</button>
-                  </li>
-                ))}
-              </ul>
-              <form className={styles.write} onSubmit={submit}>
-                <label className={styles.writeLabel} htmlFor="destiny-play-text">{copy.writeLabel}</label>
-                <textarea
-                  id="destiny-play-text" className={styles.textarea} rows={2} maxLength={PLAY_TEXT_MAX} value={draft} disabled={locked}
-                  placeholder={copy.writePlaceholder} aria-describedby="destiny-play-count" onChange={(event) => setDraft(event.target.value.slice(0, PLAY_TEXT_MAX))}
-                />
-                <div className={styles.writeRow}>
-                  <span className={styles.count} id="destiny-play-count">{fillCopy(copy.counter, { n: String(draft.length), max: String(PLAY_TEXT_MAX) })}</span>
-                  <Button tier="secondary" type="submit" disabled={locked || !draft.trim()} data-play="send">{copy.send}</Button>
+            <header className={styles.topbar}>
+              <div className={styles.barRow}>
+                <div className={styles.barText}>
+                  <p className={styles.barWork}>{title}</p>
+                  <h1 className={styles.barAct} id="destiny-play-title">
+                    {fillCopy(copy.actOpen, { n: String(position.actIndex + 1), title: position.actTitle })}
+                  </h1>
                 </div>
-              </form>
-            </section>
-          ) : null}
-
-          {ending ? (
-            <section className={styles.ending} aria-labelledby="destiny-play-ending" data-play="ending">
-              <p className={styles.kicker}>{copy.endingLabel}</p>
-              <h2 className={styles.endingTitle} id="destiny-play-ending">{ending.ending.title}</h2>
-              <div className={styles.score}>
-                <h3 className={styles.blockTitle}>{readingCopy["score.title"]}</h3>
-                <p className={styles.total} aria-label={fillCopy(copy.totalAria, { total: String(clamp(ending.score.total)) })}>
-                  <span className={styles.totalValue} data-play="total">{clamp(ending.score.total)}</span>
-                  <span className={styles.totalUnit} aria-hidden="true">{copy.totalUnit}</span>
-                </p>
-                <p className={styles.grade} data-play="grade">{readingCopy[ending.score.grade] || ""}</p>
+                {session.status === "active" ? (
+                  <span className={styles.turns} data-play="turns-left" data-last={position.turnsLeft <= 1 || undefined}>
+                    {position.turnsLeft <= 1 ? copy.lastTurn : fillCopy(copy.turnsLeft, { n: String(position.turnsLeft) })}
+                  </span>
+                ) : null}
+                <button
+                  type="button" className={styles.statsToggle} aria-expanded={statsOpen} aria-controls="destiny-play-stats"
+                  onClick={() => setStatsOpen((open) => !open)} data-play="stats-toggle"
+                >
+                  {copy.statsLabel}
+                </button>
+              </div>
+              {session.status === "active" ? (
+                <span
+                  className={styles.track} role="progressbar" aria-valuemin={0} aria-valuemax={position.totalTurns} aria-valuenow={position.turn}
+                  aria-label={fillCopy(copy.progressAria, { total: String(position.totalTurns), turn: String(position.turn) })}
+                >
+                  <span className={styles.trackFill} style={{ transform: `scaleX(${clamp((position.turn / Math.max(1, position.totalTurns)) * 100) / 100})` }} />
+                </span>
+              ) : null}
+              <div className={styles.statsPanel} id="destiny-play-stats" hidden={!statsOpen} data-play="stats">
+                <p className={styles.sub}>{copy.statsHint}</p>
                 <ul className={styles.stats}>
-                  {PARTS.map((part) => {
-                    const max = Math.max(1, Math.round(ending.score.max?.[part] || 0));
-                    const value = Math.max(0, Math.min(max, Math.round(ending.score.parts?.[part] || 0)));
-                    const name = readingCopy[`score.${part}`];
+                  {session.stats.map((stat) => {
+                    const base = clamp(stat.base);
+                    const now = clamp(stat.now);
+                    const delta = now - base;
+                    const name = statName(stat.key);
                     return (
-                      <li key={part} className={styles.stat} data-play="part">
-                        <span className={styles.statName}>{name}</span>
-                        <span className={styles.statValue} aria-hidden="true">{fillCopy(copy.partValue, { value: String(value), max: String(max) })}</span>
-                        <span className={styles.bar} role="img" aria-label={fillCopy(copy.partAria, { part: name, value: String(value), max: String(max) })}>
-                          <span className={styles.gain} style={{ width: `${(value / max) * 100}%` }} />
+                      <li key={stat.key} className={styles.stat} data-up={delta > 0 || undefined}>
+                        <span className={styles.statName}>
+                          {name}
+                          {stat.growth ? <span className={styles.badge}>{readingCopy.growthBadge}</span> : null}
+                        </span>
+                        <span className={styles.statValue} aria-hidden="true">
+                          {now}{delta > 0 ? <span className={styles.delta}> +{delta}</span> : null}
+                        </span>
+                        <span
+                          className={styles.meter} role="img"
+                          aria-label={delta ? fillCopy(copy.statAria, { stat: name, value: String(now), delta: String(delta) }) : fillCopy(copy.statAriaSame, { stat: name, value: String(now) })}
+                        >
+                          <span className={styles.base} style={{ width: `${Math.min(base, now)}%` }} />
+                          {delta > 0 ? <span className={styles.gain} style={{ width: `${delta}%` }} /> : null}
                         </span>
                       </li>
                     );
                   })}
                 </ul>
-                <p className={styles.sub}>{readingCopy["score.note"]}</p>
               </div>
-              <Button tier="primary" size="lg" block loading={starting} onClick={restart} data-play="restart">{copy.restart}</Button>
-            </section>
+              {toasts.length ? (
+                <ul className={styles.toasts} aria-hidden="true" data-play="toasts">
+                  {toasts.map((text, index) => <li key={text} className={styles.toast} style={{ animationDelay: `${index * 90}ms` }}>{text}</li>)}
+                </ul>
+              ) : null}
+            </header>
           ) : null}
 
-          <details className={styles.statsPanel} data-play="stats">
-            <summary>{copy.statsLabel}</summary>
-            <p className={styles.sub}>{copy.statsHint}</p>
-            <ul className={styles.stats}>
-              {session.stats.map((stat) => {
-                const base = clamp(stat.base);
-                const now = clamp(stat.now);
-                const delta = now - base;
-                const name = statName(stat.key);
+          <div className={styles.log}>
+            {position ? (
+              // eslint-disable-next-line @next/next/no-img-element -- 서버가 준 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다.
+              <img key={position.scene} className={styles.sceneArt} src={position.scene} width={960} height={640} alt={position.actTitle} decoding="async" />
+            ) : null}
+
+            <ol className={styles.scenes} aria-label={copy.scenesLabel}>
+              {session.scenes.map((scene, index) => {
+                const latest = index === session.scenes.length - 1;
+                const fresh = scene.turn === freshTurn;
                 return (
-                  <li key={stat.key} className={styles.stat} data-up={delta > 0 || undefined}>
-                    <span className={styles.statName}>
-                      {name}
-                      {stat.growth ? <span className={styles.badge}>{readingCopy.growthBadge}</span> : null}
-                    </span>
-                    <span className={styles.statValue} aria-hidden="true">
-                      {now}{delta > 0 ? <span className={styles.delta}> +{delta}</span> : null}
-                    </span>
-                    <span
-                      className={styles.bar} role="img"
-                      aria-label={delta ? fillCopy(copy.statAria, { stat: name, value: String(now), delta: String(delta) }) : fillCopy(copy.statAriaSame, { stat: name, value: String(now) })}
-                    >
-                      <span className={styles.base} style={{ width: `${Math.min(base, now)}%` }} />
-                      {delta > 0 ? <span className={styles.gain} style={{ width: `${delta}%` }} /> : null}
-                    </span>
+                  <li
+                    key={scene.turn} ref={latest ? latestRef : undefined} className={styles.scene}
+                    data-latest={latest || undefined} data-fresh={fresh || undefined} data-play="scene"
+                    onClick={fresh ? () => setFreshTurn(null) : undefined}
+                  >
+                    {scene.userText ? (
+                      <p className={styles.bubble}><span className={styles.srOnly}>{copy.youSaid}: </span>{scene.userText}</p>
+                    ) : null}
+                    {readLines(scene.narration).map((line, lineIndex) => (
+                      <p
+                        key={lineIndex} className={line.say ? styles.say : styles.narration}
+                        style={fresh ? { animationDelay: `${Math.min(lineIndex, FRESH_LINES) * 260}ms` } : undefined}
+                      >
+                        {line.speaker ? <span className={styles.speaker}>{line.speaker}</span> : null}
+                        {line.text}
+                      </p>
+                    ))}
                   </li>
                 );
               })}
-            </ul>
-          </details>
+              {pending ? (
+                <li className={styles.scene} data-latest data-play="pending">
+                  <p className={`${styles.bubble} ${styles.sent}`}><span className={styles.srOnly}>{copy.youSaid}: </span>{pending.label}</p>
+                  {sending ? (
+                    <p className={styles.writing} data-play="writing">
+                      <span className={styles.srOnly}>{copy.sending}</span>
+                      <span className={styles.dots} aria-hidden="true"><i /><i /><i /></span>
+                    </p>
+                  ) : null}
+                </li>
+              ) : null}
+            </ol>
+
+            {notice ? <p className={styles.alert} role="alert" data-play="notice">{copy[`error.${notice}`]}</p> : null}
+            {pending && !sending ? (
+              <Button tier="primary" size="lg" block onClick={() => void send(pending)} data-play="retry">{copy.retry}</Button>
+            ) : null}
+
+            {session.status === "active" && !pending ? (
+              <ul className={styles.choices} aria-label={copy.choicesLabel}>
+                {session.choices.map((choice, index) => (
+                  <li key={`${session.revision}-${index}`} style={{ animationDelay: `${(freshTurn === null ? 0 : 500) + index * 70}ms` }}>
+                    <button type="button" className={styles.choice} disabled={locked} onClick={() => choose(index, choice.label)} data-play="choice">{choice.label}</button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {ending ? (
+              <section className={styles.ending} aria-labelledby="destiny-play-ending" data-play="ending">
+                <p className={styles.kicker}>{copy.endingLabel}</p>
+                <h2 className={styles.endingTitle} id="destiny-play-ending">{ending.ending.title}</h2>
+                <EndingScore ending={ending} />
+                <Button tier="primary" size="lg" block loading={starting} onClick={restart} data-play="restart">{copy.restart}</Button>
+              </section>
+            ) : null}
+          </div>
+
+          {session.status === "active" ? (
+            <form className={styles.composer} onSubmit={submit}>
+              <label className={styles.srOnly} htmlFor="destiny-play-text">{copy.writeLabel}</label>
+              <textarea
+                ref={inputRef} id="destiny-play-text" className={styles.textarea} rows={1} maxLength={PLAY_TEXT_MAX} value={draft} disabled={locked}
+                placeholder={copy.writePlaceholder} enterKeyHint="send" onKeyDown={onKey}
+                onChange={(event) => setDraft(event.target.value.slice(0, PLAY_TEXT_MAX))}
+              />
+              {draft.length >= PLAY_TEXT_MAX * 0.8 ? (
+                <span className={styles.count} role="status">{fillCopy(copy.counter, { n: String(draft.length), max: String(PLAY_TEXT_MAX) })}</span>
+              ) : null}
+              <button type="submit" className={styles.sendButton} disabled={locked || !draft.trim()} aria-label={copy.send} data-play="send">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            </form>
+          ) : null}
         </article>
       )}
     </main>
