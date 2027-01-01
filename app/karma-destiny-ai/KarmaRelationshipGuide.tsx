@@ -1,6 +1,7 @@
 "use client";
 
 import styles from "./karma-relationship-guide.module.css";
+import { serviceArtwork } from "@/js/core/popular-services.mjs";
 
 export type RelationshipContext = { person: string; relationship: string; scene: string; myResponse: string; theirResponse: string; wish: string };
 export const emptyRelationshipContext = (): RelationshipContext => ({ person: "", relationship: "", scene: "", myResponse: "", theirResponse: "", wish: "" });
@@ -90,7 +91,7 @@ export function KarmaRelationshipFields({ value, onChange, locale, disabled }: {
 export function KarmaRelationshipGuide({ locale }: { locale: string }) {
   const text = locale === "ko" ? copy.ko : locale === "ja" ? copy.ja : copy.en;
   return <div className={styles.guide}>
-    <img src="/images/expert-consulting/karma-red-thread-karmic-768.webp" width={768} height={512} alt="" loading="lazy" />
+    <img {...serviceArtwork("karma-destiny-ai")} sizes="(max-width: 780px) 90vw, 640px" width={1536} height={1024} alt="" loading="lazy" />
     <h3>{text.guideTitle}</h3><p>{text.guideText}</p>
     <ol>{text.steps.map(([title, description]) => <li key={title}><strong>{title}</strong><p>{description}</p></li>)}</ol>
   </div>;

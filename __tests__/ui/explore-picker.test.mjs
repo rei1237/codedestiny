@@ -43,7 +43,13 @@ test('통합된 상담 8종은 상세 가로 표지, 일반 카드는 전용 원
     const img = images[index];
     const expected = wide.has(id) ? '/images/service-introductions/' + wide.get(id) + '-640.webp'
       : concept ? cardArtUrl(id, 360) : '/images/explore/cards/' + id + '-320.webp';
-    assert.equal(img.getAttribute('src'), expected, id);
+    const version = id === 'karma-destiny-ai' ? '?v=collar-2' : '';
+    assert.equal(img.getAttribute('src'), expected + version, id);
+    if (id === 'karma-destiny-ai') {
+      const base = '/images/service-introductions/karma-destiny-ai';
+      assert.equal(img.getAttribute('srcset'),
+        `${base}-320.webp${version} 320w, ${base}-640.webp${version} 640w, ${base}.webp${version} 1536w`);
+    }
     assert.equal(img.hasAttribute('data-wide'), wide.has(id), id);
     if (wide.has(id)) assert.equal(img.width / img.height, 1.5);
   });

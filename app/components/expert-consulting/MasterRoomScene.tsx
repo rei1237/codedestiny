@@ -1,5 +1,6 @@
 import EntryOrnament from "@/app/components/service-intro/EntryOrnament";
 import ConsultationScene from "./ConsultationScene";
+import { responsiveServiceArtwork } from "@/js/core/popular-services.mjs";
 
 import styles from "./ConsultationScene.module.css";
 
@@ -7,10 +8,10 @@ export type RoomMaster = "neo" | "neo-decision" | "yun" | "musung" | "hanbi" | "
 
 export default function MasterRoomScene({ master, still = false, shot = "wait" }: { master: RoomMaster; still?: boolean; shot?: "intro" | "wait" | "complete" }) {
   if (master === "karma" && shot === "intro") {
-    const artwork = "/images/service-introductions/karma-destiny-ai";
+    const artwork = responsiveServiceArtwork("/images/service-introductions/karma-destiny-ai-320.webp", [480, 960, 1536]);
     return <div className={styles.roomFrame} data-shot={shot}>
-      <img src={artwork + "-640.webp"} srcSet={`${artwork}-480.webp 480w, ${artwork}-960.webp 960w, ${artwork}.webp 1536w`} sizes="(max-width: 780px) 94vw, 736px"
-        width={1536} height={1024} style={{width:"100%",height:"auto",borderRadius:14}} alt="두 사람의 손목을 잇는 붉은 실" fetchPriority="high" />
+      <img {...artwork} sizes="(max-width: 780px) 94vw, 736px"
+        width={1536} height={1024} style={{width:"100%",height:"auto",borderRadius:14}} alt="달빛 아래 서로를 바라보는 네오와 서한비의 옷깃 사이에 매듭진 붉은 실" fetchPriority="high" />
     </div>;
   }
   const base = `/images/consultation-rooms/${master}`;

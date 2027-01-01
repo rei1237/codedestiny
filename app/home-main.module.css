@@ -501,8 +501,17 @@
 .greetings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; width:min(100%,640px); justify-items:center; }
 .discovery.webNight {
   --paper-display:"Yeongnyangi Myeongjo","CodeDestinySerifKR","AppleMyungjo",serif;
-  background:linear-gradient(to bottom,transparent 64%,#fcf9f2 100%) top center / 100% 830px no-repeat,
-    url("/images/home/moon-paper-v1.webp") center top/auto 830px no-repeat,#fcf9f2;
+  /* 달빛 예화. 모바일에서는 제목 양옆에 솔과 매화가 남도록 화폭 전체를 보인다. */
+  --ink-top: 65px;
+  --ink-height: 33.3334vw;
+  --ink-painting: url("/images/home/moon-ink-1080.webp");
+  --ink-wash: linear-gradient(90deg,transparent 4%,#fcf2df99 12%,#fcf2df73 23%,#fcf2df45 77%,transparent 94%);
+  --ink-size: 100% var(--ink-height);
+  background:
+    var(--ink-wash) center var(--ink-top) / var(--ink-size) no-repeat,
+    linear-gradient(#fcf2df,transparent 16%,transparent 77%,#fcf2df) center var(--ink-top) / var(--ink-size) no-repeat,
+    var(--ink-painting) center var(--ink-top) / var(--ink-size) no-repeat,
+    linear-gradient(#fcf2df calc(var(--ink-top) + var(--ink-height)),#fcf9f2) top / 100% calc(var(--ink-top) + var(--ink-height) + 360px) no-repeat,#fcf9f2;
   --font-body: "CodeDestinyBody", system-ui, sans-serif;
   /* 종이 위에 놓는 한 장(연화당 입구·홈 화면 꾸미기). 값은 공용 --cd-hanji-paper-deep·line·ink·ink-soft·seal 과 같다.
      이 화면은 네오 테마에서도 밝은 종이로 고정이라, 네오에서 어두워지는 공용 토큰을 직접 가리키지 않는다. */
@@ -518,12 +527,14 @@
   --cd-cta-primary-ink: #fff4dc;
   padding-block: 10px; border-bottom:1px solid #ab865562;
 }
-@media(min-width: 1100px) {
+@media(min-width: 851px) {
   .discovery.webNight {
-    background:
-      linear-gradient(to bottom,#fcf3e4 0%,#fcf3e4 5%,#fcf3e43b 35%,#fcf9f233 81%,#fcf9f2 100%) 50% 6vw/100% 33.34vw no-repeat,
-      url("/images/home/moon-paper-v1.webp") center 6vw/100% auto no-repeat,
-      linear-gradient(#fcf3e4 0 21vw,#fcf9f2 32vw);
+    --ink-painting: url("/images/home/moon-ink-2172.webp");
+    --ink-top: clamp(70px, 475px - 19vw, 312px);
+    /* 1060px인 본문 안으로 들어오는 먹선만 옅게 씻는다. */
+    --ink-wash: linear-gradient(90deg,
+      transparent max(0px, 50% - 620px), #fcf2dfe8 max(40px, 50% - 527px),
+      #fcf2dfbb 34%, #fcf2df30 55%, #fcf2df30 83%,transparent 95%);
   }
 }
 .discovery.webNight .wordmark { color:#2a302f; font:700 1.22rem/1.35 var(--paper-display); letter-spacing:.035em; }

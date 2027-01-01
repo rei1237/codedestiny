@@ -3,10 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { getCurrentLoadingLocale, type LoadingLocale } from "@/constants/loadingMessages";
 import { productMasters } from "@/components/fortune/master-profiles";
 import MasterRoomScene from "@/app/components/expert-consulting/MasterRoomScene";
+import { responsiveServiceArtwork } from "@/js/core/popular-services.mjs";
 import styles from "./consultation-master-intro.module.css";
 
 const rooms = {
-  karma: { title: "네오와 서한비의 붉은 실", label: "운명의 업 · 공동 마스터 상담", image: "karma-destiny-ai", alt: "네오와 서한비가 반복되는 관계를 상징하는 붉은 실의 매듭을 살피는 상담", lead: "반복되는 선택과 관계의 매듭을 살피고, 지금 바꿀 수 있는 한 걸음을 찾습니다." },
+  karma: { title: "네오와 서한비의 붉은 실", label: "운명의 업 · 공동 마스터 상담", image: "karma-destiny-ai", alt: "달빛 아래 서로를 바라보는 네오와 서한비의 옷깃 사이에 매듭진 붉은 실", lead: "반복되는 선택과 관계의 매듭을 살피고, 지금 바꿀 수 있는 한 걸음을 찾습니다." },
   vedic: { title: "윤달의 베다점 상담실", label: "베다점 상담 · 마스터 윤달", image: "vedic-ai", alt: "윤달이 베다 차트와 달의 별자리, 시기의 흐름을 살피는 상담", lead: "라그나·나크샤트라·다샤를 삶의 언어로 풀어, 지금 지나가는 시기와 선택의 방향을 읽습니다." },
 };
 
@@ -38,11 +39,12 @@ export default function ConsultationMasterIntro({ kind, compact = false, childre
     return () => { window.removeEventListener("languagechange", sync); window.removeEventListener("cd:locale-ready", sync); };
   }, []);
   const room = rooms[kind];
+  const artwork = responsiveServiceArtwork(`/images/service-introductions/${room.image}-320.webp`, [320, 400, 480, 640, 960, 1536]);
   const isKo = locale === "ko";
   const copy = translated[locale];
   const title = copy[kind === "karma" ? 0 : 1];
   return <section className={styles.room} data-master-room={kind} data-compact={compact || undefined} aria-label={title}>
-    {compact ? <img className={styles.art} src={`/images/service-introductions/${room.image}-640.webp`} srcSet={`/images/service-introductions/${room.image}-320.webp 320w, /images/service-introductions/${room.image}-400.webp 400w, /images/service-introductions/${room.image}-480.webp 480w, /images/service-introductions/${room.image}-640.webp 640w, /images/service-introductions/${room.image}-960.webp 960w, /images/service-introductions/${room.image}.webp 1536w`} sizes={compact ? "160px" : "(max-width: 960px) 100vw, 52vw"} width={1536} height={1024} alt={isKo ? room.alt : title} fetchPriority={compact ? "auto" : "high"} decoding="async" /> : <MasterRoomScene master={kind === "karma" ? "karma" : "yun"} shot="intro" />}
+    {compact ? <img className={styles.art} {...artwork} sizes="160px" width={1536} height={1024} alt={isKo ? room.alt : title} fetchPriority={compact ? "auto" : "high"} decoding="async" /> : <MasterRoomScene master={kind === "karma" ? "karma" : "yun"} shot="intro" />}
     <div className={styles.copy}>
       <p className={styles.eyebrow}>{isKo ? room.label : label || (kind === "karma" ? "Neo · Seo Hanbi" : "Yun-dal")}</p>
       <h2>{title}</h2>

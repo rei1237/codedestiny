@@ -104,7 +104,10 @@ export default function HomePage() {
   ];
   return <>
     {/* CSS 배경이라 늦게 발견된다. 홈의 가장 큰 그림이므로 먼저 받는다. */}
-    {!IS_APP_BUILD && <link rel="preload" as="image" href="/images/home/moon-paper-v1.webp" fetchPriority="high" />}
+    {!IS_APP_BUILD && <>
+      <link rel="preload" as="image" media="(width < 851px)" href="/images/home/moon-ink-1080.webp" fetchPriority="high" />
+      <link rel="preload" as="image" media="(min-width: 851px)" href="/images/home/moon-ink-2172.webp" fetchPriority="high" />
+    </>}
     <LegacyHomeEntry />
     {/* This public Korean entry stays visible regardless of a saved reading language. */}
     <NativeHomeRoot className={`${styles.page} ${IS_APP_BUILD ? "" : styles.webNight} ${styles.discovery}`}>

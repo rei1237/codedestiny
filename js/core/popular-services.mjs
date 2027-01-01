@@ -34,13 +34,24 @@ export const POPULAR_SERVICES = Object.freeze([
   { id: "neo-consultation", featureKey: "neo-email-consultation", name: "네오에게 물어봐", href: "/neo-consultation/", image: img("neo-consultation-320.webp"), price: 30000, paymentKeys: ["neo-email-consultation"] },
 ]);
 
+// 옷깃을 잇는 새 원화는 이전 손목 그림과 파일명이 같다. 이미지 캐시만 구분한다.
+export function versionedArtwork(src) {
+  return /\/karma-destiny-ai(?:-\d+)?\.webp$/.test(src) ? src + '?v=collar-2' : src;
+}
+
+// 너비 목록의 마지막 항목은 크기 접미사가 없는 원화다.
+export function responsiveServiceArtwork(thumbnail, widths) {
+  const at = width => versionedArtwork(thumbnail.replace('-320.webp', width ? '-' + width + '.webp' : '.webp'));
+  const srcSet = widths.map((w, i) => at(i === widths.length - 1 ? null : w) + ' ' + w + 'w').join(', ');
+  return { src: at(640), srcSet };
+}
+
 // 홈과 둘러보기는 상세 화면과 같은 가로 표지를 공유한다.
 export function serviceArtwork(id) {
   const service = POPULAR_SERVICES.find(item => item.id === id);
   if (!service) return null;
-  const at = width => service.image.replace('-320.webp', width ? '-' + width + '.webp' : '.webp');
   const large = id === 'fusion-fortune' ? 1200 : 1536;
-  return { src: at(640), srcSet: [320, 640, large].map(w => at(w === large ? null : w) + ' ' + w + 'w').join(', ') };
+  return responsiveServiceArtwork(service.image, [320, 640, large]);
 }
 
 const BY_FEATURE_KEY = new Map(POPULAR_SERVICES.map((service) => [service.featureKey, service]));
