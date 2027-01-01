@@ -69,7 +69,7 @@ async function submit({ failAccessOnce = false, generationError = false, denied 
   visit(ast);
   const calls = { checks: [], starts: [], failed: [], errors: [], kept: [], cleared: 0, login: [] };
   const ctx = vm.createContext({
-    paymentSurface: 'web',
+    paymentSurface: 'web', historySeedRef: { current: null }, LIFE_CALIBRATION_INPUT_ENABLED: true,
     setTimeout, clearTimeout,
     captureDeliveryScope: () => () => true, startLockRef: { current: false }, isBusy: false,
     pendingGenerationRef: { current: null }, readDevPreviewState: () => null, retryOffer: '', handleFreeRetry: async () => { throw new Error('unexpected free retry'); },

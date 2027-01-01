@@ -34,6 +34,8 @@ import { normalizeConsultAccessType, resolveCanonicalEntitlement, resolveFeature
 import { consumePassForFeature, passDenialCode } from "../lib/pass-consumption.js";
 import { lateAccessDenialSettlement, lateUsageSettlementFailure, usageSettlementSetFields } from "../lib/late-usage-settlement.js";
 import { callGeminiText } from "../lib/gemini.js";
+import { pinConsultationHistory, readConsultationHistory } from "../lib/consultation-life-history.js";
+import { guardLifeHistoryContradiction } from "../../lib/life-calibration/personal-history-block.mjs";
 import { safeGeminiFailure } from "../../lib/gemini-provider-errors.mjs";
 import { reserveSupportRecoveryAttempt, supportRecoveryGenerationOptions, assertSupportRecoveryPreserved } from "../lib/support-recovery-budget.js";
 import { consultationRefundResponse } from "../lib/consultation-refund-state.js";
@@ -1897,6 +1899,14 @@ const NEW_YEAR_REMEDY_MAX_CHARS = 600;
 // 글자 수를 토큰 수의 상한으로 본다(한글은 한 글자 한 토큰 이하). 실제 상한 판정은 gemini 쪽 countTokens 가 한다.
 const NEW_YEAR_REMEDY_PROMPT_BUDGET = Math.floor(GEMINI_INPUT_TOKEN_HARD_LIMIT * 0.95);
 
+// 인생 보정(docs/context/life-calibration.md): 새 세션만 llmMeta 에 개정(lifeHistoryRevision)을 고정하고, 총운 장의 첫 생성에만 블록을 붙인다.
+// 핀이 없거나 동의 철회·내용 변경으로 개정이 달라지면 리더가 null 을 돌려 블록 없는 프롬프트(OFF 와 같은 바이트)로 간다.
+const loadNewYearHistory = async (env, args) => (await import("../lib/life-calibration-compute.js")).loadSelfLifeCalibration(env, args);
+function newYearHistoryReader(env, doc) {
+  if (!doc?.llmMeta?.lifeHistoryRevision) return null;
+  return () => readConsultationHistory(env, "new-year", doc.llmMeta, doc.userId, doc.llmMeta.historyProfileId, loadNewYearHistory);
+}
+
 // 섹션 프롬프트를 만든다. 액땜 블록 때문에 시스템 프롬프트 + 섹션 프롬프트가 예산을 넘으면 블록만 뺀다
 // (블록 없는 프롬프트 = OFF 와 같은 바이트). 블록이 없으면 한 번만 만든다.
 function newYearSectionPromptWithinBudget(systemPrompt, build, traitOptions = {}) {
@@ -2305,7 +2315,14 @@ async function generateConsultationSection(env, options) {
     const traitOptions = { traitFirst: options.traitFirst ?? null, seed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "" };
     const systemPrompt = await appendExpertPersona(env, "neoNewYear", buildSystemPrompt(null, { planVersion: section.planVersion }), { answerVoice: options.answerVoice ?? null });
     const prompt = newYearSectionPromptWithinBudget(systemPrompt, opts => buildSectionPrompt(input, fortuneData, section, repairLines, previousText, priorSections, opts), traitOptions);
-    const ai = await callGeminiText(env, prompt, {
+    // 인생 보정 블록: 총운 장을 처음 쓸 때만(이전 본문이 없을 때). 보완·분량 보강은 이미 쓴 본문을 다루고 지원 복구는 승인된 조건으로만 돌므로 붙이지 않는다.
+    const history = options.historyReader && section.key === "overview" && !previousText && !options.supportRecovery?.active
+      ? await options.historyReader() : null;
+    const withHistory = history ? `${prompt}\n\n${history.block}` : prompt;
+    let usedHistory = history && String(systemPrompt || "").length + withHistory.length <= NEW_YEAR_REMEDY_PROMPT_BUDGET ? history : null;
+    const ai = await callGeminiText(env, usedHistory ? withHistory : prompt, {
+      // 호출 직전에 다시 확인해, 그 사이 철회됐으면 블록 없는 프롬프트로 보낸다.
+      ...(usedHistory ? { optionalPrompt: { baseline: prompt, allow: async () => Boolean(await options.historyReader()), onOmitted: () => { usedHistory = null; } } } : {}),
       systemPrompt,
       taskType: "fortune",
       temperature: repairLines.length ? 0.62 : 0.72,
@@ -2316,7 +2333,8 @@ async function generateConsultationSection(env, options) {
       // 40%(1,600자)는 실측 폴백과 100자 차이라 조금 짧은 폴백이 시도만 태웠다(분량은 목표, 배달이 먼저).
       // 🔴 섹션 하한을 5,600자 이상으로 올리면 문턱이 1,700자를 넘어 폴백이 다시 무용지물이 된다.
       fallbackMinChars: Math.round(section.minChars * 0.3),
-      cache,
+      // 개인 경험이 든 프롬프트는 공용 캐시에 올리지 않는다.
+      ...(history ? {} : { cache }),
       logContext,
       ...recoveryOptions,
     });
@@ -2324,7 +2342,9 @@ async function generateConsultationSection(env, options) {
     const isMock = (/mock/i.test(provider) || ai?.isMock === true) && !isStagingLlmMockEnabled(env);
     // 3판은 실천표를 떼어 따로 들고, 본문의 유보 문장과 작업 용어를 걷는다(거부하지 않는다).
     const finished = section.counsel && ai?.ok ? finishNewYearCounselText(clean(ai?.text), { helps: newYearCounselFacts(fortuneData).helps, no: Math.max(0, NEW_YEAR_AI_SECTIONS_V3.findIndex((row) => row.key === section.key)), withHelp: section.key !== "monthly" }) : null;
-    const text = finished ? finished.text : clean(ai?.text);
+    const writtenText = finished ? finished.text : clean(ai?.text);
+    // 사용자가 적은 해의 체감과 어긋나는 단정만 고친다(거부하지 않는다).
+    const text = usedHistory && ai?.ok ? guardLifeHistoryContradiction(writtenText, usedHistory.facts).text : writtenText;
     if (!ai?.ok || isMock || (options.allowShortDraft ? typeof ai?.text !== "string" || !countPaidReportBodyChars(text) : text.length < NEW_YEAR_AI_SECTION_MIN_LENGTH)) {
       const failure = !ai?.ok ? { code: /^[A-Z][A-Z0-9_]{0,79}$/.test(ai?.error || "") ? ai.error : "LLM_PROVIDER_UNAVAILABLE", ...safeGeminiFailure(ai) } : null;
       return { ...base, text: previousText, ok: false, isMock, reason: failure?.code || (isMock ? "MOCK_PROVIDER_BLOCKED" : "SECTION_CONTENT_EMPTY"), failure };
@@ -2409,7 +2429,7 @@ async function generateConsultationText(env, input, fortuneData, options = {}) {
     input,
     fortuneData,
     answerVoice: options.answerVoice ?? null,
-    traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "",
+    traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "", historyReader: options.historyReader ?? null,
     section,
     cache: newYearLlmCache,
     timeoutMs: wave1TimeoutMs,
@@ -2427,7 +2447,7 @@ async function generateConsultationText(env, input, fortuneData, options = {}) {
         input,
         fortuneData,
         answerVoice: options.answerVoice ?? null,
-        traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "",
+        traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "", historyReader: options.historyReader ?? null,
         section: row.section,
         cache: newYearLlmCache,
         timeoutMs: wave2TimeoutMs,
@@ -2892,7 +2912,7 @@ async function generateNewYearWave(env, input, fortuneData, options) {
       const generated = await generateConsultationSection(env, {
         input, fortuneData, section: candidate.section, allowShortDraft: true,
         answerVoice: options.answerVoice ?? null,
-        traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "",
+        traitFirst: options.traitFirst ?? null, traitSeed: options.traitSeed || "", shinsalFacts: options.shinsalFacts || "", remedyFacts: options.remedyFacts || "", historyReader: options.historyReader ?? null,
         supportRecovery: recovery,
         priorSections: results.filter(row => row.key !== candidate.key && row.ok && !row.truncated && !row.isMock),
         timeoutMs: Math.min(ggulNativeBudgetMs(NEW_YEAR_AI_SECTION_TIMEOUT_MS), remaining),
@@ -3127,12 +3147,15 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   }
   if (!existing) {
     const remedyPin = selectRemedyFacts(env, 'new-year');
+    // 인생 보정도 새 기록만 고정한다. 저장 프로필을 고른 본인 상담(웹)만 해당하고, 로더가 본인 프로필·동의를 확인한다.
+    const historyProfileId = clean(body.historyProfileId, 80);
+    const lifePin = nativeTossContext(request) ? undefined : await pinConsultationHistory(env, 'new-year', auth.userId, historyProfileId, loadNewYearHistory);
     const remedyCases = remedyPin ? newYearRemedyCases(fortuneData) : null;
     try {
       await NewYearAiConsultation.create({ id: sessionId, userId: clean(auth.userId), year: normalized.input.year,
         birthInfo: normalized.input.birthInfo, topic: normalized.input.topic, accessType: access.accessType, paymentId: clean(access.paymentId, 160), ...(nativeTossContext(request) ? {accessSource:'toss'} : {}),
         messages: [], idempotencyKey, inputHash: normalized.inputHash, status: 'partial', generationError: null,
-        llmMeta: { fortuneData, resumeBody: { ...body, paymentId: clean(access.paymentId, 160) || body.paymentId, accessToken: undefined },
+        llmMeta: { fortuneData, resumeBody: { ...body, paymentId: clean(access.paymentId, 160) || body.paymentId, accessToken: undefined, historyProfileId: undefined },
           savedSections: [], attempts: {}, lockedAt: null, lockToken: '', answerVoice: selectAnswerVoice(env),
           // Trait-First: 새 세션만 생성 시작 때 고정. 키 없는 기존 세션은 끝까지 OFF.
           ...(selectTraitFirst(env) ? { traitFirst: selectTraitFirst(env) } : {}),
@@ -3140,6 +3163,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
           ...(selectShinsalFacts(env, 'new-year') ? { shinsalFacts: selectShinsalFacts(env, 'new-year') } : {}),
           // 액땜도 새 기록만 고정한다. 카드는 같은 때 최상위 remedyCases 에 한 번 저장하고, 결과·보관함은 저장값만 읽는다.
           ...(remedyPin ? { remedyFacts: remedyPin } : {}),
+          ...(lifePin ? { ...lifePin, historyProfileId } : {}),
           sectionPlanVersion: counselPlan ? NEW_YEAR_COUNSEL_PLAN_VERSION : NEW_YEAR_AI_SECTION_PLAN_VERSION },
         ...(remedyCases ? { remedyCases } : {}) });
     } catch (error) {
@@ -3160,7 +3184,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
   const claimed = await NewYearAiConsultation.findOneAndUpdate({ id: sessionId, userId: clean(auth.userId), status: { $in: ['generating', 'partial'] },
     $or: [{ 'llmMeta.lockedAt': null }, { 'llmMeta.lockedAt': { $exists: false } }, { 'llmMeta.lockedAt': { $lt: staleBefore } }] },
     { $set: { status: 'generating', 'llmMeta.lockedAt': new Date().toISOString(), 'llmMeta.lockToken': lockToken,
-      'llmMeta.resumeBody': existing?.llmMeta?.resumeBody || { ...body, paymentId: clean(access.paymentId, 160) || body.paymentId, accessToken: undefined },
+      'llmMeta.resumeBody': existing?.llmMeta?.resumeBody || { ...body, paymentId: clean(access.paymentId, 160) || body.paymentId, accessToken: undefined, historyProfileId: undefined },
       'llmMeta.fortuneData': fortuneData,
     } }, { new: true }).lean().catch(() => { throw resultStorageUnavailable(sessionId); });
   if (!claimed) {
@@ -3184,6 +3208,7 @@ async function handleStart(request, env, _routeContext = null, recoveryAuth = nu
       traitFirst: pinTraitFirst(claimed.llmMeta ?? {}, env), traitSeed: `${clean(auth.userId)}|new-year-ai`,
       shinsalFacts: shinsalFactsPinned(claimed.llmMeta, env, 'new-year') ? newYearShinsalBlock(fortuneData) : "",
       remedyFacts: remedyFactsPinned(claimed.llmMeta, env, 'new-year') ? newYearRemedyBlock(fortuneData) : "",
+      historyReader: newYearHistoryReader(env, claimed),
       supportRecovery: claimed.llmMeta?.supportRecovery,
       onReserve: async (key, lengthRepair) => {
         await reserveSupportRecoveryAttempt({ Model: NewYearAiConsultation, id: sessionId, userId: auth.userId, lockToken });

@@ -116,3 +116,26 @@ it('later sections receive the accepted opening decision without another provide
  expect(prompt).toContain(decision);
  expect(prompt).toContain('병행·준비 단계와 최종 선택을 구분');
 });
+
+it('life history joins only the first overview draft; without a reader the prompt is unchanged', async () => {
+  const run = async (key, extra = {}) => {
+    const saved = filled(); const target = saved.find(row => row.key === key); target.text = ''; target.ok = false;
+    provider.mockReset(); provider.mockResolvedValue({ ok: true, provider: 'gemini', text: text(key, 5000, key === 'monthly' ? pillars.join(' ') : anchors) });
+    await utils.generateConsultationText({}, input, facts, { ...options(saved), ...extra });
+    return provider.mock.calls[0];
+  };
+  const [, plain, plainOptions] = await run('overview');
+  const historyReader = jest.fn(async () => ({ block: '[PERSONAL_HISTORY]\n2024년 직업: 좋았다', facts: [] }));
+  const [, personal, personalOptions] = await run('overview', { historyReader });
+  expect(personal).toBe(plain + '\n\n[PERSONAL_HISTORY]\n2024년 직업: 좋았다');
+  expect(personalOptions.optionalPrompt.baseline).toBe(plain);
+  expect(personalOptions.cache).toBeUndefined();
+  expect(plainOptions.optionalPrompt).toBeUndefined();
+  historyReader.mockClear();
+  const [, monthly] = await run('monthly', { historyReader });
+  expect(historyReader).not.toHaveBeenCalled();
+  expect(monthly).not.toContain('[PERSONAL_HISTORY]');
+  // 핀이 없거나 개정이 달라져 리더가 null 을 주면 블록 없는 프롬프트 그대로다.
+  const [, withdrawn, withdrawnOptions] = await run('overview', { historyReader: async () => null });
+  expect(withdrawn).toBe(plain); expect(withdrawnOptions.optionalPrompt).toBeUndefined();
+});

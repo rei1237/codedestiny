@@ -36,6 +36,7 @@ import { FLOW_V2 } from "@/lib/flow-v2/flags.mjs";
 import { usePaymentSheetGate } from "@/app/consultations/[slug]/_flow-v2/PaymentSheet";
 import { packPaidResumeArg, reportPaidResumeOutcome, unpackPaidResumeArg, usePaidResume } from "@/app/hooks/usePaidResume";
 import { readAiProfileSeed, type AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
+import { LIFE_CALIBRATION_INPUT_ENABLED } from "@/lib/life-calibration/flags.mjs";
 import { authFetch } from "@/app/_lib/auth-client";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
 import { isRetriableResultPollFailure, runAccessCheckWithTransientRetry } from "@/app/_lib/consultationResultPolling";
@@ -1720,6 +1721,8 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
   const resultRef = useRef<HTMLDivElement | null>(null);
   const { seed: profileSeed, seedVersion, reload: reloadProfileSeed } = useAiProfileSeed({enabled:paymentSurface !== 'toss'});
   const formTouchedRef = useRef(false);
+  // 인생 보정: 저장 프로필을 골라 그대로 상담할 때만 그 프로필 id 를 함께 보낸다(서버가 본인·동의를 확인한다).
+  const historySeedRef = useRef<AiPrefillSeed | null>(null);
 
   // 정적 내보내기용 서버 HTML은 그대로 유지하고, 폼이 보이기 전 광고/시즌 링크의 연도를 반영한다.
   // Toss 및 연도 없는 일반 진입은 기존 기본값, 로그인 왕복은 아래의 사용자 입력 복원이 우선한다.
@@ -1765,6 +1768,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
 
   function loadFormFromProfileCard(selectedSeed?: AiPrefillSeed) {
     if (selectedSeed) formTouchedRef.current = true;
+    historySeedRef.current = selectedSeed || null;
     void (selectedSeed ? Promise.resolve(selectedSeed) : reloadProfileSeed()).then((seed) => {
       if (seed) setForm((prev) => applyProfileSeedToForm(prev, seed));
     });
@@ -2257,8 +2261,13 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
     startLockRef.current = true;
     keepLoginWallDraft(FEATURE_KEY, form);
     const idempotencyKey = idempotencyKeyRef.current;
+    const historySeed = historySeedRef.current;
+    const sameSelectedBirth = LIFE_CALIBRATION_INPUT_ENABLED && Boolean(historySeed?.profileId)
+      && historySeed?.birthDate === form.birthDate && (historySeed?.birthTimeUnknown ? "" : historySeed?.birthTime || "") === form.birthTime
+      && !historySeed?.isLeapMonth && historySeed?.calendarType === form.calendarType && historySeed?.gender === form.gender;
     const payload = {
       ...buildConsultationPayload(form),
+      ...(sameSelectedBirth ? { historyProfileId: historySeed?.profileId } : {}),
       requestId: idempotencyKey,
     };
     let paymentAttempted = false;
