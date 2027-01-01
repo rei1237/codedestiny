@@ -756,6 +756,13 @@ html:not([lang="ko"]) #homeExplore .yh-service-search { display: none; }
   #cdHomeFunnel .yh-home #homeExplore .gk-home-worries__grid { row-gap:6px; }
 }
 
+/* 화면 높이 780px 이상이면 둘째 줄과 하단 메뉴 사이에 약 16px 이 남도록 그림을 높이에도 맞춘다.
+   그보다 낮으면 줄여도 둘째 줄이 다 보이지 않으므로 원래 크기를 둔다(뒤쪽 항이 커져 min 에서 빠진다).
+   svh 라서 스크롤로 주소창이 접혀도 그림 크기가 바뀌지 않는다. */
+@media(max-width:480px) and (max-height:880px) {
+  #cdHomeFunnel .yh-home [data-home-hero] .yh-character > .yh-portrait-stage { height:min(41vw,174px,max(100svh - 659px,(780px - 100svh) * 999)); }
+}
+
 /* 좁은 폰에서 상담 버튼이 한 줄에 들어가도록 칸을 글자 길이에 맞춘다. */
 @media(min-width:340px) and (max-width:374px) {
   html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] { grid-template-columns:minmax(0,1fr) fit-content(54%); }
