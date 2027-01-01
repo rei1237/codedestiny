@@ -135,6 +135,12 @@ describe("buildConceptChapterTask", () => {
     expect(task(0, ["me"])).not.toContain("[이 상담의 판정]");
   });
 
+  test("동사 \"나는\"은 사람을 가리키는 말이 아니라 바꾸지 않는다", () => {
+    const task = buildConceptChapterTask({ product: { inputs: ["me"] }, chapter: { id: "years", purpose: "성과", evidence: ["successWindows"] }, chapterTitle: "제목",
+      evidence: { derived: [{ id: "successWindows", value: { summary: "성과가 나는 해: 2028년" } }] } });
+    expect(bundleOf(task).derived).toEqual([{ label: "성과가 나는 해", value: { summary: "성과가 나는 해: 2028년" } }]);
+  });
+
   test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
     const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-10" });
     expect(task).toContain("오늘 날짜: 2026-12-10 (올해는 21일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로). 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.\n\n[근거 묶음]");

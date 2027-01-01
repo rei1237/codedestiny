@@ -84,6 +84,13 @@ function careerOf(facts, held) {
   };
 }
 
+// 수가 같은 묶음이 있으면 "가장 많다"고 하지 않는다. 십성 분포와 어긋난 말이 본문에 나온다.
+function mainBasis({ group, top, season }) {
+  const tied = KINDS.filter((kind) => kind !== top && group[kind] === group[top]).map((kind) => GROUP[kind]);
+  if (!tied.length) return `${GROUP[top]} ${group[top]}개로 가장 많다`;
+  return `${GROUP[top]} ${group[top]}개로 ${tied.join("·")}과 수가 같${season === top ? "고, 태어난 달의 힘이라 앞세운다" : "아 함께 가장 많다"}`;
+}
+
 /**
  * @param {{ facts: Array<{ id: string, value: unknown, detail?: object }> }} args
  * @returns {{ id: string, version: number, value: object, from: string[], counts: object }}
@@ -107,7 +114,7 @@ export function successPathRule({ facts = [] } = {}) {
     value: {
       type: path.type,
       line: `${METHOD[second].way}, ${path.action} 성공에 가까워진다`,
-      mainSkill: { ...skill(top), basis: `${GROUP[top]} ${group[top]}개로 가장 많다` },
+      mainSkill: { ...skill(top), basis: mainBasis(read) },
       supportSkill: { ...skill(second), basis: second === season ? `태어난 달의 글자가 ${BRANCH_KO[month.branch]}, 곧 ${GROUP[second]}이다` : group[second] ? `${GROUP[second]} ${group[second]}개가 뒤를 받친다` : `${GROUP[second]}이 없어 먼저 키울 힘이다` },
       openSkills: others.filter((kind) => kind !== second).map((kind) => SKILL[kind].name),
       lockedSkills: locked.map((kind) => ({ ...skill(kind), basis: `${GROUP[kind]}이 원국의 천간과 지지 본기에 없다`, open: UNLOCK[kind] })),
