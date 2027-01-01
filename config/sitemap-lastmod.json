@@ -3,8 +3,8 @@
   "note": "사이트맵 lastmod 원장. scripts/lib/sitemap-lastmod.mjs 가 라우트별 소스 서명을 계산해 다시 쓴다. 손으로 고치지 말고 npm run sitemap:generate 로 갱신할 것.",
   "routes": {
     "/": {
-      "signature": "d8433c91d7569263",
-      "lastmod": "2026-12-31"
+      "signature": "09e9f7cdc300f96b",
+      "lastmod": "2027-01-01"
     },
     "/about/": {
       "signature": "058a6fbb85992f06",
@@ -615,8 +615,8 @@
       "lastmod": "2026-12-31"
     },
     "/fortune-tea-house/": {
-      "signature": "bbf869b12503b442",
-      "lastmod": "2026-12-31"
+      "signature": "aea95625c0bdf5ab",
+      "lastmod": "2027-01-01"
     },
     "/fortune/": {
       "signature": "741d9d89e2d40a47",
@@ -1091,16 +1091,16 @@
       "lastmod": "2027-01-01"
     },
     "/free/": {
-      "signature": "19298dd4abf15ce2",
-      "lastmod": "2026-12-31"
+      "signature": "0875aa7b5daed35e",
+      "lastmod": "2027-01-01"
     },
     "/ggulggul/": {
       "signature": "535e9c685bbf4e3c",
       "lastmod": "2026-12-31"
     },
     "/ggulggul/services/": {
-      "signature": "ccb1ec7b897c286b",
-      "lastmod": "2026-12-31"
+      "signature": "65702d495950a345",
+      "lastmod": "2027-01-01"
     },
     "/guides/": {
       "signature": "4498868cb0b3d747",
@@ -1115,8 +1115,8 @@
       "lastmod": "2026-12-28"
     },
     "/heukwol/": {
-      "signature": "c3ee5d14650de5e8",
-      "lastmod": "2026-12-31"
+      "signature": "a30f27947ce43668",
+      "lastmod": "2027-01-01"
     },
     "/human-design/guide/": {
       "signature": "e72a0930c9558769",
@@ -1843,8 +1843,8 @@
       "lastmod": "2026-12-31"
     },
     "/new-year-ai-consultation/": {
-      "signature": "1d30337c8beb3d98",
-      "lastmod": "2026-12-31"
+      "signature": "e913e88df7ed6aa7",
+      "lastmod": "2027-01-01"
     },
     "/oracle/geomancy/": {
       "signature": "2282fa773ea2f114",
@@ -2115,8 +2115,8 @@
       "lastmod": "2026-12-31"
     },
     "/saju/compatibility/": {
-      "signature": "33e9b25a42d2ea16",
-      "lastmod": "2026-12-31"
+      "signature": "36c236d35b5593c6",
+      "lastmod": "2027-01-01"
     },
     "/saju/crystals/": {
       "signature": "6d1bd898f2204c87",
@@ -2147,8 +2147,8 @@
       "lastmod": "2026-12-29"
     },
     "/saju/free/": {
-      "signature": "b7e83383026da02e",
-      "lastmod": "2026-12-31"
+      "signature": "27b00d4995adcff9",
+      "lastmod": "2027-01-01"
     },
     "/saju/guide/": {
       "signature": "6be0f383be1d5f2e",
