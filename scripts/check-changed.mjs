@@ -6,6 +6,8 @@ import { dirname, resolve } from "node:path";
 import { collectChanges, createVerificationPlan, expandCiGuards, nothingToVerify } from "./lib/verification-plan.mjs";
 import { lintTargets } from "./lib/lint-targets.mjs";
 import { selfTest as riskSelfTest } from "./lib/change-risk.mjs";
+import { relatedNodeTests } from "./lib/related-node-tests.mjs";
+import { mockTestInvocation } from "./run-mock-tests.mjs";
 
 const root = process.cwd();
 const require = createRequire(resolve(root, "package.json"));
@@ -51,6 +53,8 @@ function main() {
     const workflow = require("js-yaml").load(readFileSync(resolve(root, ".github/workflows/pr-ci.yml"), "utf8"));
     plan = expandCiGuards(plan, workflow, scripts);
   }
+  // 계획 출력에서 어떤 node 테스트가 골라졌는지 보이도록 여기서 푼다(계획 함수는 디스크를 읽지 않는다).
+  plan = { ...plan, steps: plan.steps.map((step) => step.kind === "node-related" ? { ...step, tests: relatedNodeTests(plan.files, { root }) } : step) };
   if (changes.embeddedRepos?.length) console.log(`[check:changed] 별도 저장소라 변경에서 뺀 미추적 폴더: ${changes.embeddedRepos.join(", ")}`);
   console.log(JSON.stringify(plan, null, 2));
   if (ci) {
@@ -74,6 +78,16 @@ function main() {
       const files = lintTargets(plan.files, { root });
       if (files.length) run(process.execPath, [resolve(dirname(require.resolve("eslint/package.json")), "bin/eslint.js"), "--quiet", "--cache", "--cache-strategy", "content", "--cache-location", "build-cache/eslint/", "--", ...files]);
     }
+    if (step.kind === "node-related") {
+      if (!step.tests.length) { console.log("[check:changed] 관련 node 테스트 없음 — 전체는 CI에서"); continue; }
+      console.log(`[check:changed] 관련 node 테스트 ${step.tests.length}개만 실행 — 전체는 CI에서`);
+      // 윈도우 명령줄 길이 한도(약 32k) 때문에 나눠 돌린다.
+      for (let index = 0; index < step.tests.length; index += 80) {
+        const invocation = mockTestInvocation("node", [], env, { files: step.tests.slice(index, index + 80) });
+        const result = spawnSync(process.execPath, invocation.args, { cwd: root, env: invocation.env, windowsHide: true, stdio: "inherit" });
+        if (result.status !== 0) throw new Error(`related node tests failed (${result.status ?? result.error?.code})`);
+      }
+    }
     if (step.kind === "jest-related") {
       const files = lintTargets(plan.files, { root });
       if (!files.length) continue;
@@ -81,7 +95,7 @@ function main() {
       const flags = ["--experimental-vm-modules", cli, "--runInBand", "--testEnvironment=node", "--cacheDirectory=build-cache/jest", "--findRelatedTests", ...files];
       const tests = JSON.parse(run(process.execPath, [...flags, "--listTests", "--json"], true));
       if (tests.length) run(process.execPath, ["--experimental-vm-modules", cli, "--runInBand", "--testEnvironment=node", "--cacheDirectory=build-cache/jest", "--runTestsByPath", ...tests]);
-      else console.log("[check:changed] No Jest import dependents; source-reading static guards already ran.");
+      else console.log("[check:changed] No Jest import dependents; related source-reading static guards already ran.");
     }
   }
 }

@@ -194,7 +194,7 @@ export function createVerificationPlan(changes, { profile = "fast", skipBuild = 
   const critical = failClosed || sourceRemoval || shared || forceCritical || deep.required || risk.level === "high" || ["payment", "all"].includes(profile);
   const docsOnly = !critical && profile === "fast" && files.every((file) => /(?:\.mdx?$|^docs\/)/i.test(file));
   // CSS·이미지·문서는 tsc 입력이 아니다(`*.module.css` 는 types/css-modules.d.ts 의 와일드카드 선언).
-  // 그래서 결과가 바뀔 수 없는 typecheck 만 뺀다. 소스를 텍스트로 읽는 test:node 는 그대로 돈다.
+  // 그래서 결과가 바뀔 수 없는 typecheck 만 뺀다. 소스를 텍스트로 읽는 node 정적 가드는 관련 테스트로 그대로 돈다.
   const presentationOnly = files.every((file) => /\.(?:css|scss|sass|less|svg|png|jpe?g|webp|gif|ico|avif|mdx?)$/i.test(file));
   const tier = critical ? "critical" : risk.level === "low" ? "fast" : "standard";
   const needsBuild = !docsOnly && tier !== "fast";
@@ -224,7 +224,10 @@ export function createVerificationPlan(changes, { profile = "fast", skipBuild = 
     npm("verify:sitemap-drift");
     if (critical || !presentationOnly) npm("typecheck");
     // Static guards read source as text, outside Jest's import graph.
-    npm("test:node");
+    // 전체 test:node 는 로컬에서 약 20분이다(2027-01-01 실측 1,221초). critical 만 전체를 돌리고, 그 밖에는
+    // 변경 파일을 언급하는 node 테스트만 돈다(scripts/lib/related-node-tests.mjs). 전체는 CI 가 매 push 돌린다.
+    if (critical) npm("test:node");
+    else add({ kind: "node-related" });
     if (critical) {
       for (const step of criticalSteps(scripts)) {
         if (step.name === "smoke:core" && fullSuitesCoverSmoke(scripts, jestConfig)) continue;

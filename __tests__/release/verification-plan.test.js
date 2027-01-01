@@ -90,16 +90,72 @@ test('missing base and empty diff select full checks', async () => {
   }
 });
 
-test('presentation-only changes skip typecheck but keep static guards', async () => {
+test('presentation-only changes skip typecheck but keep related static guards', async () => {
   const { createVerificationPlan } = await load();
-  const names = (files) => createVerificationPlan(input(files), { scripts }).steps.map((step) => step.name);
+  const steps = (files) => createVerificationPlan(input(files), { scripts }).steps;
+  const names = (files) => steps(files).map((step) => step.name);
   for (const files of [['styles/site.css'], ['app/channel/page.module.css'], ['styles/site.css', 'public/images/a.webp']]) {
     assert.equal(names(files).includes('typecheck'), false, files.join());
-    assert.equal(names(files).includes('test:node'), true, files.join());
+    // 전체 test:node(약 20분)는 CI 와 critical 몫이다. 그 밖에는 관련 node 테스트만 돈다.
+    assert.equal(names(files).includes('test:node'), false, files.join());
+    assert.equal(steps(files).filter((step) => step.kind === 'node-related').length, 1, files.join());
   }
   for (const files of [['app/components/Button.tsx'], ['styles/site.css', 'app/components/Button.tsx'], ['styles/site.css', 'lib/payment/portone.ts']]) {
     assert.equal(names(files).includes('typecheck'), true, files.join());
   }
+});
+
+test('the full node suite runs exactly when the plan is critical', async () => {
+  const { createVerificationPlan } = await load();
+  for (const [files, options, full] of [
+    [['app/components/Button.tsx'], {}, false],
+    [['app/components/Button.tsx', 'config/sitemap-lastmod.json'], {}, false],
+    [['app/components/Button.tsx'], { profile: 'ui' }, false],
+    [['app/components/Button.tsx'], { forceCritical: true }, true],
+    [['app/components/Button.tsx'], { profile: 'all' }, true],
+    [['worker/routes/payments.js'], {}, true],
+    [['lib/shared.ts'], {}, true],
+    [['new-unclassified.xyz'], {}, true],
+    [['__tests__/ui/example.test.mjs'], {}, true],
+    [[], {}, true],
+  ]) {
+    const plan = createVerificationPlan(input(files), { scripts, ...options });
+    assert.equal(plan.tier === 'critical', full, files.join());
+    assert.equal(plan.steps.filter((step) => step.name === 'test:node').length, full ? 1 : 0, files.join());
+    assert.equal(plan.steps.filter((step) => step.kind === 'node-related').length, full ? 0 : 1, files.join());
+  }
+  assert.equal(createVerificationPlan(input(['docs/a.md']), { scripts }).steps.some((step) => step.kind === 'node-related' || step.name === 'test:node'), false);
+});
+
+test('related node tests are the changed tests plus the tests that mention a changed source', async () => {
+  const { relatedNodeTests, listNodeTestFiles, needlesFor } = await import('../../scripts/lib/related-node-tests.mjs');
+  const bodies = {
+    '__tests__/ui/a.test.mjs': "readFileSync('app/components/Button.tsx')",
+    '__tests__/ui/b.test.mjs': "import x from '../../js/core/access-store.js'",
+    '__tests__/ui/c.test.js': "const dir = 'app/destiny/'; require('../../src/features/thing')",
+    '__tests__/ui/d.test.js': 'nothing relevant',
+  };
+  const options = { tests: Object.keys(bodies), read: (file) => bodies[file] };
+  assert.deepEqual(relatedNodeTests(['app/components/Button.tsx'], options), ['__tests__/ui/a.test.mjs']);
+  assert.deepEqual(relatedNodeTests(['public/js/core/access-store.js'], options), ['__tests__/ui/b.test.mjs']);
+  assert.deepEqual(relatedNodeTests(['app/destiny/page.tsx', 'src/features/thing.ts'], options), ['__tests__/ui/c.test.js']);
+  assert.deepEqual(relatedNodeTests(['__tests__/ui/d.test.js', 'app/components/Button.tsx'], options), ['__tests__/ui/a.test.mjs', '__tests__/ui/d.test.js']);
+  assert.deepEqual(relatedNodeTests(['app/unmentioned/page.tsx'], options), []);
+  // 흔한 이름(page·index)은 파일명만으로 고르지 않는다 — 경로와 폴더로만 고른다.
+  assert.equal(needlesFor('app/x/page.tsx').includes('page.tsx'), false);
+  const all = listNodeTestFiles();
+  assert.ok(all.includes('__tests__/release/verification-plan.test.js'));
+  assert.ok(all.length > 100);
+  assert.throws(() => listNodeTestFiles(process.cwd(), ['__tests__/*/x.test.js']), /Unsupported/);
+});
+
+test('the node runner runs only the given files and refuses an empty list', async () => {
+  const { mockTestInvocation } = await import('../../scripts/run-mock-tests.mjs');
+  const { NODE_TEST_PATTERNS } = await import('../../scripts/lib/mock-test-config.mjs');
+  assert.deepEqual(mockTestInvocation('node', [], {}, { files: ['__tests__/ui/a.test.mjs'] }).args, ['--test', '__tests__/ui/a.test.mjs']);
+  assert.deepEqual(mockTestInvocation('node', [], {}).args, ['--test', ...NODE_TEST_PATTERNS]);
+  assert.throws(() => mockTestInvocation('node', [], {}, { files: [] }), /non-empty/);
+  assert.throws(() => mockTestInvocation('jest', [], {}, { files: ['a'] }), /non-empty/);
 });
 
 test('only a complete empty diff counts as nothing to verify', async () => {
