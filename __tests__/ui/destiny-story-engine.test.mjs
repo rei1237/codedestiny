@@ -97,6 +97,13 @@ test('서사 생성기 출력은 고쳐 쓰고, 본문이 비었을 때만 다�
   assert.deepEqual(normalizeTurnOutput(raw, state, { lastTurn: true }).choices, []);
   assert.deepEqual(normalizeTurnOutput({ ...raw, narration: '  ' }, state), { ok: false, code: 'EMPTY_NARRATION' });
   assert.equal(normalizeTurnOutput({ narration: '본문', choices: 'x' }, state).ok, true);
+  // 문단 없이 한 덩어리로 온 본문만 문장 경계에서 나눈다. 따옴표 안에서는 끊지 않고, 이미 나뉜 본문은 그대로 둔다.
+  const lump = '문을 열자 은빛 향이 감돌아요. 바닥에는 푸른 모래가 깔려 있어요. '.repeat(4) + '"어서 와요. 오래 기다렸어요. 천천히 들어와요." 영냥이가 말해요. ' + '수호령이 곁에서 빛나요. 당신은 숨을 골라요. '.repeat(8);
+  const split = normalizeTurnOutput({ ...raw, narration: lump }, state).narration;
+  assert.ok(split.split('\n\n').length >= 3);
+  assert.equal(split.replace(/\n\n/g, ' '), lump.trim());
+  assert.ok(split.split('\n\n').every((p) => (p.match(/"/g) || []).length % 2 === 0));
+  assert.equal(normalizeTurnOutput({ ...raw, narration: '첫 문단이에요.\n\n둘째 문단이에요.' }, state).narration, '첫 문단이에요.\n\n둘째 문단이에요.');
   assert.equal(clipUserMessage('  '), null);
   assert.equal(clipUserMessage('a'.repeat(999)).length, STORY_TURN_LIMITS.userMessage);
   assert.deepEqual(STORY_TURN_RESPONSE_SCHEMA.required, ['judgment', 'narration', 'choices']);
