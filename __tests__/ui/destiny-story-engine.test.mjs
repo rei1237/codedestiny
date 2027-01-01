@@ -10,6 +10,7 @@ import { MOONLIT_GUARDIAN_PACK as pack } from '../../lib/destiny-story/packs/moo
 import { DESTINY_STORY_WORKS } from '../../lib/destiny-story/catalog.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import fs from 'node:fs';
+import { buildStoryTurnPrompt } from '../../lib/destiny-story/engine/turn-prompt.mjs';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
 const profile = compileDestinyProfile({ calendarType: 'solar', birthPlace: place, birthDate: '1992-08-15', birthTime: '14:30', gender: 'F' }, { asOf: '2027-01-02' });
@@ -107,4 +108,16 @@ test('서사 생성기 출력은 고쳐 쓰고, 본문이 비었을 때만 다�
   assert.equal(clipUserMessage('  '), null);
   assert.equal(clipUserMessage('a'.repeat(999)).length, STORY_TURN_LIMITS.userMessage);
   assert.deepEqual(STORY_TURN_RESPONSE_SCHEMA.required, ['judgment', 'narration', 'choices']);
+});
+
+test('턴 프롬프트는 뒤 막의 사건을 따로 알려 이 막에서 앞당겨 쓰지 않게 한다', () => {
+  const work = DESTINY_STORY_WORKS.find((item) => item.key === pack.key);
+  const brief = { nature: '결', growStat: 'will', grow: '장점', mend: '', help: '' };
+  const build = (state) => buildStoryTurnPrompt({ pack, work, state, brief, statNames: {}, scenes: [] });
+  const first = build(createStoryState(profile, pack));
+  assert.match(first.user, /\[뒤 막의 사건\][\s\S]*3막 「이름을 붙이는 새벽」/);
+  assert.match(first.system, /\[뒤 막의 사건\]에 적힌 일은 이 막에서 일어나지 않는다/);
+  let state = createStoryState(profile, pack);
+  while (storyPosition(state, pack).actIndex < pack.acts.length - 1) state = applyStoryTurn(state, pack, { stat: 'will', stance: 'lean', intensity: 1 });
+  assert.doesNotMatch(build(state).user, /\[뒤 막의 사건\]/);
 });

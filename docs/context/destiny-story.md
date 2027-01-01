@@ -293,7 +293,7 @@
 
 ### 12.4 생성기 출력 계약
 
-`{ judgment{stat, stance, intensity}, narration, choices[{label, stat, stance, intensity}] }` — `STORY_TURN_RESPONSE_SCHEMA`를 Gemini responseSchema로 넘긴다. `normalizeTurnOutput`이 본문 1,400자·선택지 60자·3개로 자르고, 중복·빈 선택지를 버린다. 선택지가 모자라도 자유 입력으로 이어 갈 수 있어 실패가 아니다. 본문이 비었을 때만 `EMPTY_NARRATION`으로 돌려 호출부가 다시 요청한다. 문단 없이 한 덩어리로 온 본문은 `splitNarrationParagraphs`가 문장 경계에서 나눈다(따옴표 안은 끊지 않음). 프롬프트 2판(`destiny-story-turn-prompt-v2`, 2027-01-02 실호출 2회로 확인)은 해요체 통일·대사 따옴표·문단 나눔·약점 단정 금지·되묻는 끝맺음 금지·못박는 표현 금지를 지시한다.
+`{ judgment{stat, stance, intensity}, narration, choices[{label, stat, stance, intensity}] }` — `STORY_TURN_RESPONSE_SCHEMA`를 Gemini responseSchema로 넘긴다. `normalizeTurnOutput`이 본문 1,400자·선택지 60자·3개로 자르고, 중복·빈 선택지를 버린다. 선택지가 모자라도 자유 입력으로 이어 갈 수 있어 실패가 아니다. 본문이 비었을 때만 `EMPTY_NARRATION`으로 돌려 호출부가 다시 요청한다. 문단 없이 한 덩어리로 온 본문은 `splitNarrationParagraphs`가 문장 경계에서 나눈다(따옴표 안은 끊지 않음). 프롬프트 2판(`destiny-story-turn-prompt-v2`, 2027-01-02 실호출 2회로 확인)은 해요체 통일·대사 따옴표·문단 나눔·약점 단정 금지·되묻는 끝맺음 금지·못박는 표현 금지를 지시한다. 3판(`destiny-story-turn-prompt-v3`, 실호출 미검증)은 뒤 막의 사건을 `[뒤 막의 사건]`으로 따로 알려 앞당겨 쓰지 않게 하고(1막에서 이름을 받아 버린 사례), 조용히 살피는 행동을 lean 으로 못박았다. 공용 호출부(`lib/llm-client.ts` `applyOutputLocale`)가 상담용 원칙 문단을 모든 요청에 덧붙이는 것은 끄는 장치가 없어 그대로다.
 
 ### 12.5 작품 팩 형식
 
