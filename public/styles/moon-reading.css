@@ -3,7 +3,7 @@
 html:lang(ko) [data-moon-theme] {
   --moon-sans: var(--font-body, "CodeDestinyBody", "Pretendard", "Malgun Gothic", sans-serif);
   --moon-serif: "Yeongnyangi Myeongjo", "Nanum Myeongjo", "CodeDestinySerifKR", "Batang", serif;
-  --moon-read-size: 1.0625rem;
+  --moon-read-size: max(17px, 1.0625rem);
   --moon-lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 30' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M1 18h39m60 0h39M70 25Q58 15 70 2Q82 15 70 25ZM70 25Q53 23 54 7Q63 10 65 15M70 25Q87 23 86 7Q77 10 75 15M67 25Q54 28 47 15L56 17M73 25Q86 28 93 15L84 17'/%3E%3Cpath fill='black' d='M40 18l3-2 3 2-3 2zm54 0 3-2 3 2-3 2zM70 21l-2-5 2-4 2 4z'/%3E%3C/svg%3E");
 }
 
@@ -66,7 +66,7 @@ html:lang(ko) [data-moon-theme] .moon-ornament {
   mask: var(--moon-lotus) center / contain no-repeat;
   pointer-events: none;
 }
-html:lang(ko) [data-moon-theme][data-moon-size="large"] { --moon-read-size: 1.25rem; }
+html:lang(ko) [data-moon-theme][data-moon-size="large"] { --moon-read-size: max(20px, 1.25rem); }
 
 .moon-reading-size { display: none; }
 html:lang(ko) [data-moon-theme] .moon-reading-size {
@@ -103,7 +103,7 @@ html:lang(ko) [data-moon-theme] .moon-reading-size:focus-visible {
     margin-block: 12px;
     gap: 8px;
     width: fit-content;
-    font-size: .9375rem;
+    font-size: max(15px, .9375rem);
   }
   html:lang(ko) [data-moon-theme] .moon-static-size input {
     appearance: auto;
@@ -114,7 +114,7 @@ html:lang(ko) [data-moon-theme] .moon-reading-size:focus-visible {
     accent-color: var(--moon-wine);
   }
   html:lang(ko) [data-moon-theme]:has(.moon-static-size input:checked) {
-    --moon-read-size: 1.25rem;
+    --moon-read-size: max(20px, 1.25rem);
   }
   html:lang(ko) #tarotResultContainer:not(.tarot-master-result) .moon-static-size,
   html:lang(ko) #tarotResultContainer.is-empty .moon-static-size,
@@ -175,7 +175,7 @@ html:lang(ko) [data-moon-theme] .moon-reading-size:focus-visible {
   html:lang(ko) #tarotModalOverlay [data-moon-tarot] .verdict small,
   html:lang(ko) [data-moon-vedic] .result-hero-sub,
   html:lang(ko) .fr-report[data-moon-theme] .fr-caption {
-    font-size: .875rem;
+    font-size: max(14px, .875rem);
     line-height: 1.7;
     color: var(--moon-muted);
   }

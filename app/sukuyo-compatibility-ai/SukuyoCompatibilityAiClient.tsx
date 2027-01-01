@@ -16,7 +16,7 @@ import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { m, useReducedMotion } from "framer-motion";
 import { CalendarDays, Download, HeartHandshake, Loader2, Moon, Orbit, Sparkles, X } from "lucide-react";
@@ -35,7 +35,7 @@ import AnalysisBasisLoading from "@/components/fortune/AnalysisBasisLoading";
 import AnalysisBasisPanel from "@/components/fortune/AnalysisBasisPanel";
 import ResultReference from '@/components/fortune/ResultReference';
 import { fetchAnalysisBasis, type AnalysisBasis } from "@/lib/fortune/analysis-basis";
-import PagedResultViewer, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
+import ReadingPages, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
 import {
   beginPaidFeatureGateCheck,
   completePaidFeatureGateCheck,
@@ -699,6 +699,16 @@ function toReadableAssistantText(content: string): string {
   return text;
 }
 
+// 두 결과 형식 모두 쪽을 넘겨도 읽기 크기를 유지한다. 내보내기용 원본에는 조작부를 넣지 않는다.
+function PagedResultViewer(props: ComponentProps<typeof ReadingPages>) {
+  return (
+    <div data-moon-theme="night" data-moon-reader="sukuyo">
+      <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+      <ReadingPages {...props} />
+    </div>
+  );
+}
+
 // 구조화 파싱이 실패한 폴백 원문을 소제목 없는 장문 상담으로 보고, 문단을 묶어 책장 페이지로 나눈다.
 // 각 페이지 본문은 정상 챕터와 동일한 .readingBody 타이포(볼드=골드)로 렌더한다.
 const FALLBACK_PARAGRAPHS_PER_PAGE = 4;
@@ -1192,8 +1202,7 @@ function CompatResultModal({ result, onClose, onDownloadError, basis = null, com
         </div>
       </header>
 
-      <div className={styles.modalBody} data-moon-theme="night" data-moon-reader="sukuyo">
-          <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+      <div className={styles.modalBody}>
         <ExpertCharacterStage character="hanbi" mood={hanbiOpen.mood} line={hanbiOpen.text} placement="result" locale={locale} />
         {mounted && !hasSeenQuote && (
           <QuoteWelcomeCard quote={pickWelcomeQuote(meta.person_a.name, meta.person_b.name)} />
@@ -2153,8 +2162,7 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
               )}
             </>
           ) : !result ? (
-            <div className={styles.resultPanel} data-moon-theme="night" data-moon-reader="sukuyo">
-              {fallbackPages.length > 0 && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
+            <div className={styles.resultPanel}>
               {consultation?.status === "completed" && <ReviewRewardBanner afterResult reviewProductId="sukuyo"/>}
               <div className={styles.resultHeader}>
                 <p><Moon size={15} /> 상담실이 열렸습니다</p>
