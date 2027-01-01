@@ -217,11 +217,12 @@
 | # | 표지 그림(기존) | 크기 | 비고 |
 |---|---|---|---|
 | 1 | `public/images/master-webtoon/yeoni/key-cut.webp` | 720x1080 | |
-| 2 | `public/images/master-webtoon/neo/key-cut.webp` | 720x1080 | 팔 벌린 과시 포즈면 쓰지 않는다 |
+| 2 | `public/images/novel/neo-lion/neutral.webp`(투명) + `public/images/novel/mobile/river.webp` 배경 | — | `master-webtoon/neo/key-cut.webp` 와 네오 초상 2종은 인간형이라 쓰지 않는다(원작 스포일러) |
 | 3 | `public/images/master-webtoon/hanbi/key-cut.webp` | 720x1080 | 악역 컷 금지 |
-| 4 | `public/images/master-webtoon/yun/key-cut.webp` | 720x1080 | 고통 표정 금지 |
+| 4 | `public/images/master-webtoon/yun/key-cut.webp` | 720x1080 | 고통 표정 금지. 인물이 좌하단에 있어 아래쪽 기준으로 자른다 |
 | 5 | `public/images/master-webtoon/musung/key-cut.webp` | 720x1080 | |
 | 6 | `public/assets/yeongnyangi/original/hero-800.webp`(투명) + 점술방 배경 | 800x800 | 원본 변형 금지, 분홍 톤 금지 |
 
 - 2:3 그림을 3:4 판형에 넣을 때는 위쪽 기준으로 자른다(`object-position: top`).
-- **미확인**: 위 그림들의 화풍 통일 여부와 그림 안에 박힌 글자는 아직 열어 보지 않았다. 리더 화면 단계에서 실제 화면으로 검수하고, 안 맞는 그림은 같은 인물의 다른 기존 그림(`master-profiles/*-portrait.webp`, `expert-characters/*/hero-portrait`)으로 바꾼다.
+- 책장 시안(2027-01-01): `/destiny-story/`(noindex, 사이트맵 제외, 링크 없음). 작품 데이터 `lib/destiny-story/catalog.mjs`, 화면 `app/destiny-story/`. 표지를 누르면 펼쳐져 작품 소개와 "준비 중"이 나온다.
+- 확인된 한계: 웹툰풍 4장(연이·서한비·윤달·무성)과 마스코트풍 2장(네오 사자·영냥이)이 섞인다. 기존 그림만으로는 화풍을 통일할 수 없다. 영냥이 원화에는 이름표 글자가 들어 있다. 부제와 "운세로 이어지는 곳" 문구는 초안이다.

@@ -20,6 +20,7 @@ import * as robotsPolicy from "../../lib/seo/robots-policy.mjs";
 // 원장으로 옮기기 직전(2026-11-08) lib/seo/siteSeo.ts noindexPathPrefixes 리터럴. 순서까지 고정한다.
 const SITE_SEO_NOINDEX_PREFIXES_BEFORE = [
   "/moonlit-lotus", // 2026-11-15 공개 접근 가능한 제작 검수 화면
+  "/destiny-story", // 2027-01-01 운명 서사 책장 시안
   "/saju/love-simulation", "/secret-house_real", "/destiny-poker", "/mini-games", "/fortune/date",
   "/saju/crystals/start", // 2026-11-11 사주 원석 추천 질문·결과 화면
   "/saju/compatibility/premium", // 2026-11-20 사주 고급 궁합 입력·결과 화면
@@ -40,6 +41,7 @@ const SITEMAP_EXCLUDED_EXACT_BEFORE = [
 ];
 const SITEMAP_NOINDEX_PREFIXES_BEFORE = [
   "/moonlit-lotus", // 2026-11-15
+  "/destiny-story", // 2027-01-01
   "/saju/love-simulation", "/secret-house_real", "/destiny-poker", "/mini-games", "/fortune/date",
   "/saju/crystals/start", // 2026-11-11
   "/saju/compatibility/premium", // 2026-11-20

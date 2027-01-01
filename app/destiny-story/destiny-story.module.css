@@ -1,0 +1,438 @@
+/* 운명 서사 책장 시안. 화면 색·간격은 --cd-* 토큰, 표지(책이라는 사물)의 색만 사설 --dst-* 로 작품마다 정한다.
+   모듈 안에서 --cd-* 를 다시 선언하지 않는다(DESIGN.md: 커스텀 프로퍼티는 해시가 걸리지 않아 전역으로 샌다).
+   폭은 읽기 폭(--cd-w-prose) 하나만 쓴다. 960px 고정폭을 만들지 않는다. */
+
+.page {
+  --dst-serif: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  min-height: 100dvh;
+  padding: var(--cd-space-8) var(--cd-space-4) var(--cd-space-16);
+  background: var(--cd-bg);
+  color: var(--cd-text);
+}
+
+.head,
+.shelf {
+  width: 100%;
+  max-width: var(--cd-w-prose, 760px);
+  margin-inline: auto;
+}
+
+.head {
+  margin-bottom: var(--cd-space-6);
+}
+
+.kicker {
+  margin: 0 0 var(--cd-space-2);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  letter-spacing: 0.14em;
+  color: var(--cd-accent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--dst-serif);
+  font-size: var(--cd-fs-display);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  word-break: keep-all;
+}
+
+.lead {
+  margin: var(--cd-space-3) 0 0;
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+  word-break: keep-all;
+}
+
+/* ── 책장 ── */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cd-space-6) var(--cd-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  min-width: 0;
+}
+
+.book {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 4px 12px 12px 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.book:focus-visible {
+  outline: 2px solid var(--cd-focus-ring);
+  outline-offset: 4px;
+}
+
+.status {
+  margin: var(--cd-space-2) 0 0;
+  padding-top: var(--cd-space-2);
+  border-top: 1px solid var(--cd-line);
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-medium);
+  color: var(--cd-text-muted);
+  text-align: center;
+}
+
+/* ── 표지 ── */
+.cover {
+  --dst-plate: #3b2a33;
+  --dst-ink: #fff6e2;
+  --dst-soft: #ecdcc0;
+  --dst-gilt: #f0d79a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 4px 12px 12px 4px;
+  background: var(--dst-plate);
+  box-shadow: var(--cd-shade-2);
+  container-type: inline-size;
+}
+
+/* 작품별 표지 색. 그림의 어두운 쪽 색에 맞춘다. 영냥이는 분홍이 아니라 밤빛이다. */
+.cover[data-work="flower-love-class"] { --dst-plate: #6a3148; }
+.cover[data-work="that-year-again"] { --dst-plate: #14224a; }
+.cover[data-work="red-thread-ledger"] { --dst-plate: #33222c; --dst-gilt: #f1b7ae; }
+.cover[data-work="letter-from-ten-years"] { --dst-plate: #2a2d5e; }
+.cover[data-work="gatekeeper-trial"] { --dst-plate: #3d3148; }
+.cover[data-work="moonlit-guardian"] { --dst-plate: #1d1542; --dst-gilt: #f2d07a; }
+
+.art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  background-color: var(--dst-plate);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.art img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 투명 인물(사자 네오·영냥이): 원본은 그대로 두고 배경 위에 올린다. */
+.art[data-fit="contain"] img {
+  object-fit: contain;
+  padding: 15% 8% 0;
+  filter: drop-shadow(0 6px 10px rgba(6, 6, 24, 0.5));
+}
+
+.art[data-fit="contain"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 38, 0.34);
+}
+
+/* 그림 아래쪽을 제목 판 색으로 잇는다. */
+.art::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 26%;
+  background: linear-gradient(to bottom, transparent, var(--dst-plate));
+  pointer-events: none;
+}
+
+.band {
+  position: absolute;
+  top: 8cqi;
+  left: 0;
+  padding: 3px 10px 3px 16px;
+  border-radius: 0 999px 999px 0;
+  background: var(--dst-plate);
+  color: var(--dst-gilt);
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-bold);
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 10px 12px 18px;
+}
+
+.coverTitle {
+  font-family: var(--dst-serif);
+  font-size: clamp(1rem, 9.6cqi, 1.75rem);
+  font-weight: var(--cd-fw-bold);
+  line-height: 1.28;
+  color: var(--dst-ink);
+  word-break: keep-all;
+}
+
+.coverSub {
+  font-size: clamp(0.75rem, 5.4cqi, 0.95rem);
+  line-height: 1.4;
+  color: var(--dst-soft);
+  word-break: keep-all;
+}
+
+.coverGuide {
+  margin-top: 3px;
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-medium);
+  letter-spacing: 0.08em;
+  color: var(--dst-gilt);
+}
+
+/* 책등과 안쪽 금박 테두리(가는 이중 테두리). 얼굴·글자·터치를 가리지 않는다. */
+.spine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0.34) 6px, rgba(255, 255, 255, 0.16) 7px, transparent 10px);
+  box-shadow: inset 0 0 0 1px rgba(240, 215, 154, 0.38);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .book .cover {
+    transition: transform var(--cd-dur-base, 220ms) cubic-bezier(0.16, 1, 0.3, 1), box-shadow var(--cd-dur-base, 220ms) ease;
+  }
+  .book:hover .cover {
+    transform: translateY(-4px);
+    box-shadow: var(--cd-shade-2), 0 18px 28px -18px rgba(40, 16, 30, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book:active .cover {
+    transform: scale(0.98);
+  }
+}
+
+/* ── 펼친 표지 ── */
+.dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--cd-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--cd-text);
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.dialog::backdrop {
+  background: var(--cd-scrim, rgba(20, 8, 16, 0.56));
+}
+
+.opened {
+  position: relative;
+  width: min(360px, 100%);
+  perspective: 1600px;
+}
+
+.leaf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-3);
+  max-height: calc(100dvh - var(--cd-space-8));
+  padding: var(--cd-space-6) var(--cd-space-5) var(--cd-space-5) var(--cd-space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--cd-line-strong);
+  border-radius: 6px 16px 16px 6px;
+  /* --cd-surface 는 반투명이라 불투명한 --cd-bg 를 밑에 깐다(뒤 책장이 비치지 않게). */
+  background: linear-gradient(var(--cd-surface), var(--cd-surface)), var(--cd-bg);
+  box-shadow: var(--cd-shade-2), inset 0 0 0 5px var(--cd-line);
+}
+
+.leaf:focus {
+  outline: none;
+}
+
+/* 펼치는 동안에는 속지도 표지와 같은 3:4 다. 펼친 뒤에 글 길이만큼 늘어난다. */
+.dialog[data-phase="opening"] .leaf {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.leafKicker {
+  margin: 0;
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-bold);
+  letter-spacing: 0.1em;
+  color: var(--cd-accent);
+}
+
+.leafTitle {
+  margin: 0;
+  font-family: var(--dst-serif);
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  word-break: keep-all;
+}
+
+.leafSub {
+  margin: calc(var(--cd-space-2) * -1) 0 0;
+  font-size: var(--cd-fs-sm);
+  color: var(--cd-text-muted);
+}
+
+.leafStatus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cd-space-1);
+  margin: 0;
+  padding: var(--cd-space-3);
+  border-radius: var(--cd-r-sm, 8px);
+  background: var(--cd-surface-2);
+  font-size: var(--cd-fs-label);
+  line-height: var(--cd-lh-ui);
+  color: var(--cd-text-muted);
+  word-break: keep-all;
+}
+
+.leafStatus b {
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-text);
+}
+
+.facts {
+  display: grid;
+  gap: var(--cd-space-2);
+  margin: 0;
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1fr);
+  gap: var(--cd-space-3);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+}
+
+.facts dt {
+  font-weight: var(--cd-fw-medium);
+  color: var(--cd-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+  word-break: keep-all;
+}
+
+.leafLabel {
+  margin: var(--cd-space-1) 0 var(--cd-space-1);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-text-muted);
+}
+
+.leafBody {
+  margin: 0;
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+  word-break: keep-all;
+}
+
+.leafLabel + .leafBody {
+  margin-top: calc(var(--cd-space-3) * -1);
+}
+
+.memo {
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-sm, 8px);
+  background: var(--cd-surface-quiet, var(--cd-surface-2));
+}
+
+.memo .leafLabel + .leafBody {
+  margin-top: 0;
+  font-size: var(--cd-fs-sm);
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: dstCoverOpen 820ms cubic-bezier(0.65, 0, 0.35, 1) 120ms both;
+}
+
+.flap .cover {
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.5);
+}
+
+.skip {
+  position: absolute;
+  top: calc(100% + var(--cd-space-3));
+  left: 50%;
+  min-height: 44px;
+  padding: 0 22px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(244, 208, 122, 0.5);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #f6e2b6;
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-medium);
+  cursor: pointer;
+}
+
+.skip:focus-visible {
+  outline: 2px solid #f6e2b6;
+  outline-offset: 3px;
+}
+
+@keyframes dstCoverOpen {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-165deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap,
+  .book .cover {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (min-width: 760px) {
+  .page {
+    padding-top: var(--cd-space-12);
+  }
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cd-space-8) var(--cd-space-5);
+  }
+  .plate {
+    padding: 2px 14px 16px 22px;
+  }
+}
