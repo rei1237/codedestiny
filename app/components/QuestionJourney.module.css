@@ -228,7 +228,8 @@
   --qj-rule: color-mix(in srgb, var(--yn-gold) 30%, var(--yn-night));
   background:
     linear-gradient(0deg, var(--yn-night) 1%, transparent 88%) top / 100% 180px no-repeat,
-    linear-gradient(90deg, var(--yn-night) 2%,color-mix(in srgb,var(--yn-night) 80%,transparent) 40%, transparent 85%) right top / 270px 180px no-repeat,
+    /* Overlap the WebP edge at fractional Android device scales. */
+    linear-gradient(90deg, var(--yn-night) 2%,color-mix(in srgb,var(--yn-night) 80%,transparent) 40%, transparent 85%) right top / 274px 180px no-repeat,
     var(--room-landscape) right top / auto 180px no-repeat var(--yn-night);
   box-shadow: none;
 }

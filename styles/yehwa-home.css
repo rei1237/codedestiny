@@ -856,6 +856,13 @@ html[lang="ko"]:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode) #c
     }
   }
 
+  /* Keep the first row of labels above the dock on short phone viewports. */
+  @media (max-width:480px) and (max-height:740px) {
+    & .yh-home [data-home-hero] .yh-character > .yh-portrait-stage {
+      height: min(41vw, 174px, max(124px, 100svh - 570px));
+    }
+  }
+
   /* Moon windows keep the same eight links, image dimensions and keyboard order. */
   & #homeExplore {
     --garden-field: color-mix(in srgb, var(--cdh-card) 84%, var(--garden-paper));
