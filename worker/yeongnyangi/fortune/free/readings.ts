@@ -16,9 +16,15 @@ import {buildKuseiPromptPayload} from '../../../../app/fortune/prompt-hub/kusei-
 import {buildMeihuaPrompt,calculateBasicMeihua} from '../../../../app/fortune/prompt-hub/meihua-calc';
 import dangsaju from './dangsaju-data.json';
 import {koreanCivilProfile} from '../shared/korean-time';
+import {TEN_GOD_MEANINGS,dayMasterOf} from '../../../../lib/saju/plain-terms.mjs';
 import {NUMEROLOGY_DATA,calculateLifePath,calculatePersonalDay} from '../../../../lib/tarot/numerology-tarot.mjs';
 
 export const FREE_VERSION='anchovy-free-v2';
+// 일간은 자연의 모습으로, 십성은 쉬운 뜻으로 한 번 풀어 준다.
+const plainTerms=(dayMaster:string,tg:string)=>{
+ const me=dayMasterOf(dayMaster),meaning=(TEN_GOD_MEANINGS as Record<string,string>)[tg];
+ return (me?` 너는 ${me.image}의 기운을 타고났어.`:'')+(meaning?` ${tg}${/재$/.test(tg)?'는':'은'} ${meaning}이야.`:'');
+};
 const tenGodAdvice:Record<string,[string,string]>={
  비견:['네 기준을 지키면서도 다른 사람의 방식이 들어올 자리를 남겨봐.','혼자 끝낼 일과 함께 결정할 일을 나누면 힘을 덜 낭비할 수 있어.'],
  겁재:['비교가 자극이 될 수 있지만, 다른 사람의 속도를 네 기준으로 삼을 필요는 없어.','함께 쓰는 돈과 시간의 경계를 먼저 정해봐.'],
@@ -90,7 +96,7 @@ export async function calculateFree(category:string,input:FortuneInput,draft:Rec
   const pillar=formatPillar(today.day.stemIndex,today.day.branchIndex,'hanja'),tg=tenGodFor(f.dayMaster,pillar[0]);
   const advice=tenGodAdvice[tg]||tenGodAdvice['정인'];
   basis=[{label:'나의 일간',value:String(f.dayMaster)},{label:'오늘의 일주 · KST 정오 기준',value:pillar},{label:'오늘 천간과의 십성',value:String(tg)}];
-  paragraphs=[advice[0],advice[1],`이렇게 읽은 근거는 네 일간 ${f.dayMaster}와 오늘 일주 ${pillar}의 천간이 이루는 '${tg}' 관계야.`,`이건 오늘의 사건을 확정하는 말이 아니라, 서로 다른 기운의 관계를 선택의 관점으로 풀어본 거야. 타고난 장점도 과해지면 부담이 될 수 있다는 점은 기억해.`];
+  paragraphs=[advice[0],advice[1],`이렇게 읽은 근거는 네 일간 ${f.dayMaster}와 오늘 일주 ${pillar}의 천간이 이루는 '${tg}' 관계야.${plainTerms(String(f.dayMaster),String(tg))}`,`이건 오늘의 사건을 확정하는 말이 아니라, 서로 다른 기운의 관계를 선택의 관점으로 풀어본 거야. 타고난 장점도 과해지면 부담이 될 수 있다는 점은 기억해.`];
   limitations=c.limitations;kind='calculated';
   if(traits&&category==='basic'){paragraphs=[...freeTraitLead('saju',c),`오늘은 이렇게 해 봐. ${advice[0]}`,advice[1],paragraphs[2]],summary=`${advice[0]} ${advice[1]}`;}
   if(category==='dangsaju') {

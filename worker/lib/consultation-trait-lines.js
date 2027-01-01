@@ -1,6 +1,7 @@
 // 저장된 성향 묶음을 읽는 쪽(2026-12-17). 만드는 쪽은 consultation-trait-pack.js 다.
 // 지시문 파일들이 불러 쓰므로 성향 원고와 역법 계산기를 끌어오지 않는다.
 import { counselSentences } from '../../lib/consultation/weakness-help.mjs';
+import { SAJU_TERMS_RULE, SAJU_TERMS_VERSION } from '../../lib/saju/plain-terms.mjs';
 import { RECOGNITION_VOICE } from './consultation-chart-reading.js';
 import { findTraitInText } from './trait-profile/frame.js';
 
@@ -28,6 +29,7 @@ export function traitPackLines(pack, id, { level = 0, whose = '', then = '이어
     whose ? lines[0].replace(']', `: ${whose}]`) : lines[0], ...lines.slice(1),
     `- 쓰는 법: ${level ? HOW_SHORT : HOW}`,
     ...(lead ? [`- ${saved.subject === 'partner' ? FIRST_PARTNER : `${FIRST}${then}`}`] : told),
+    ...(lead && saved.terms === SAJU_TERMS_VERSION ? [`- ${SAJU_TERMS_RULE}`] : []),
     ...(lead && saved.systems.length > 1 ? ['- 여러 체계가 함께 가리킨다는 말은 이 장에서 한 번만 한다. 드문 일치라거나 특별한 운명이라고 부풀리지 않는다.'] : []),
     ...(!isDrawPack(saved) && saved.systems.includes('tarot') ? ['- 타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.'] : []),
   ];

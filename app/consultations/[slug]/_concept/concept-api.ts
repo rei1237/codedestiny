@@ -1,6 +1,7 @@
 // 컨셉 상담 화면이 부르는 서버 창구(worker/routes/concept-consult.js). 개발 확인 화면은 같은 모양의 mock 을 넣는다.
 import type { AiPrefillSeed } from "@/app/_lib/ai-prefill-seed";
 import { conceptSummary } from "@/lib/concept-consult/summary.mjs";
+import { natalTerms } from "@/lib/saju/plain-terms.mjs";
 import paidNarrativeRetry, { type PaidNarrativeHold } from "@/js/core/paid-narrative-retry.js";
 
 export type ConceptProfile = {
@@ -19,6 +20,8 @@ export type ConceptResult = {
   homeFacts?: Array<{ id: string; label: string; value: string | Record<string, unknown>; detail?: { main?: { name: string }[] } }>;
   resultId: string;
   chapters: ConceptChapter[];
+  /** 일간과 십성을 쉬운 말로 푼 칸. 명식을 세우지 않는 상품은 null. */
+  natal: ReturnType<typeof natalTerms>;
   /** 공유 카드에 넣는 판정: 홀림 사주의 주·부 꼬리, 성공의 길 이름(예전 풀이는 가장 강한 힘). 없으면 카드를 그리지 않는다. */
   tail: { main: string; sub: string } | null;
   followUpLimit: number;
@@ -94,6 +97,7 @@ function toResult(data: Json): ConceptResult {
     resultId: text(data.resultId),
     chapters: (Array.isArray(data.chapters) ? data.chapters : []).map((chapter: Json) => ({ id: text(chapter.id), titleKey: text(chapter.titleKey), body: text(chapter.body) })),
     tail: tail?.main ? { main: tail.main, sub: text(tail.sub) } : null,
+    natal: natalTerms(evidence.facts),
     followUpLimit: Number((data.followUps as { limit?: number } | undefined)?.limit) || 0,
     summary: conceptSummary(data as Parameters<typeof conceptSummary>[0]),
     ...((data.product as { id?: string } | undefined)?.id === "feng-shui" && Array.isArray(evidence.facts)

@@ -18,6 +18,7 @@ import { SLUMP_READING_PRODUCT } from "@/lib/concept-consult/products/slump-read
 import { NOBLE_AND_FOE_PRODUCT } from "@/lib/concept-consult/products/noble-and-foe.mjs";
 import { followUpLimit } from "@/lib/concept-consult/tiers.mjs";
 import styles from "@/app/consultations/[slug]/_concept/concept.module.css";
+import { natalTerms } from "@/lib/saju/plain-terms.mjs";
 
 type DemoProduct = typeof NINE_CHARM_PRODUCT & { engines?: readonly string[]; inputs?: readonly string[] };
 const PRODUCTS = [NINE_CHARM_PRODUCT, MONEY_BOWL_PRODUCT, MARRIAGE_SECRET_PRODUCT, REUNION_READING_PRODUCT, SUCCESS_PATH_PRODUCT, CRUSH_READING_PRODUCT, SLUMP_READING_PRODUCT, NOBLE_AND_FOE_PRODUCT, EGYPT_ORACLE_PRODUCT] as unknown as DemoProduct[];
@@ -39,6 +40,10 @@ function mockApi(product: DemoProduct, view: DemoView): ConceptApi {
     const written = {
       resultId: "mock-result", followUpLimit: limit,
       tail: SHARE[product.id] || null,
+      natal: natalTerms((product.id as string) === EGYPT_ORACLE_PRODUCT.id ? [] : [
+        { id: "dayMaster", value: "병화" }, { id: "tenGods", value: "비견 1 / 겁재 0 / 식신 2 / 편재 1.5 / 정관 1 / 편인 0.5" },
+        ...(product.inputs?.includes("partner") ? [{ id: "pairDayMasters", value: "", detail: { me: "병", partner: "신" } }] : []),
+      ]),
       chapters: product.chapters.map((chapter: { id: string; titleKey: string }, index: number) => ({ id: chapter.id, titleKey: chapter.titleKey, body: index < completed ? SAMPLE : "" })),
       summary: { verdict: "확인용 결론", detail: "결론을 풀어 쓴 한 줄", years: [2027, 2029], months: [], action: completed < total ? "" : "확인용 할 일 한 가지" },
     };

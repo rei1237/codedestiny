@@ -200,6 +200,7 @@ test('an order without the pin and no refusal sends exactly the earlier input',a
  const out=[];
  for(const [productId,kind,question] of [['saju_mackerel','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요'],['saju_tuna','ask','앞으로 5년 일의 흐름과 이직 시기가 궁금해요']]){
   const row=await prepare(unpinnedFlags,productId,kind,question);
+  delete row.snapshot.analysis.traitReading.terms; // an order prepared before the saju-terms pin (2027-01-01)
   for(const chapter of row.snapshot.manifest){
    let calls=0;
    const sent=await new m.StructuredChapterProvider({generate:async request=>{calls++;return {provider:'mock',model:'fixture',result:JSON.stringify(request)};}}).generateChapter(chapterInput(row,chapter));

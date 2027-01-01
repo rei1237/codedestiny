@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useGuidedT } from "@/app/components/guided-flow/useGuidedT";
 import { readDateAnswer, sijinForValue, splitBirthDate } from "@/app/components/guided-flow/birth/birth-steps";
 import { useLocale } from "@/lib/i18n/useT";
+import { TEN_GOD_MEANINGS, tenGodsIn } from "@/lib/saju/plain-terms.mjs";
 import { getCatalogItem } from "@/lib/catalog/product-catalog.mjs";
 import {
   BRANCHES, ELEMENTS, STEMS, branchElement, stemElement, tenGodOf,
@@ -71,6 +72,7 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
       bottom: tenGod(BRANCH_MAIN_STEM[BRANCHES.indexOf(branch)] as HeavenlyStem),
     } };
   });
+  const tenGods = ko ? tenGodsIn(columns.map(({ cell }) => cell ? `${cell.top} ${cell.bottom}` : "").join(" ")) : [];
   const total = ELEMENTS.reduce((sum, key) => sum + reading.elements[key], 0) || 1;
   const shinsal = reading.shinsal || [];
   const readings = ko && reading.shinsalReading?.items.length ? reading.shinsalReading : null;
@@ -128,6 +130,9 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
       {marked ? <p className={styles.marked} aria-live="polite">테두리를 두른 글자가 {marked.name}의 근거예요.</p> : null}
       {reading.pillars.hour ? null : <p className={styles.quiet}>{t("freeSaju.guideTimeBody")}</p>}
       <p className={styles.quiet}>{t("freeSaju.chartHint")}</p>
+      {tenGods.length ? <dl className={styles.meanings} data-free-saju-ten-gods>
+        {tenGods.map((name) => <div key={name}><dt>{name}</dt><dd>{TEN_GOD_MEANINGS[name as keyof typeof TEN_GOD_MEANINGS]}</dd></div>)}
+      </dl> : null}
     </section>
 
     <section>

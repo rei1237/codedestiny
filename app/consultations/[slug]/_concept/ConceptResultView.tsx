@@ -16,7 +16,7 @@ import Button from "@/app/components/ds/Button/Button";
 import button from "@/app/components/ds/Button/Button.module.css";
 import { trackEvent } from "@/lib/analytics";
 import { questionThumb } from "@/lib/catalog/question-shelf.mjs";
-import { useTPick } from "@/lib/i18n/useT";
+import { useLocale, useTPick } from "@/lib/i18n/useT";
 import { splitIntoParagraphs } from "@/lib/llm-text";
 import "@/components/fortune/reader/chapter-reader-size.css";
 import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptProgress, type ConceptResult } from "./concept-api";
@@ -24,6 +24,7 @@ import type { ConceptText } from "./concept-text";
 import shared from "./concept.module.css";
 import styles from "./concept-result.module.css";
 import { FengShuiInsight } from "./FengShuiInsight";
+import { NatalTerms } from "./NatalTerms";
 import home from "./feng-shui.module.css";
 import { fengShuiIllustration } from "./FengShuiArt";
 
@@ -192,6 +193,7 @@ export default function ConceptResultView({ api, t, prefix, master, productId = 
 type ChaptersProps = { api: ConceptApi; t: ConceptText; prefix: string; productId: string; result: ConceptResult; finished: boolean; waiting: boolean; status: ReactNode; footer?: ReactNode };
 function ConceptChapters({ api, t, prefix, productId, result, finished, waiting, status, footer }: ChaptersProps) {
   const pick = useTPick("ds", "ko");
+  const ko = useLocale() === "ko";
   const { scale, change, size } = useReaderSize();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const total = result.chapters.length;
@@ -212,6 +214,7 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
   return (
     <article className={styles.result} data-concept-result data-concept-compact={index > 0 ? "" : undefined} data-cd-reader-size={size}>
       {index === 0 ? <Summary t={t} summary={{ ...result.summary, detail }} /> : null}
+      {index === 0 && ko && result.natal ? <NatalTerms natal={result.natal} /> : null}
       {status}
       <section key={chapter.id} className={art ? [styles.chapter, home.page].join(" ") : styles.chapter}>
         <header className={styles.chapterHead}>

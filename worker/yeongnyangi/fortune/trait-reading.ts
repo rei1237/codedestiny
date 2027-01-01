@@ -7,6 +7,7 @@ import {natalMansionFromSukuyo} from '../../lib/natal-mansion.js';
 import {toNatalReadingChart} from '../../lib/astro-basic-deep-report.js';
 import {RECOGNITION_VOICE} from '../../lib/consultation-chart-reading.js';
 import {counselSentences,helpKind,isActionSentence,isWeaknessSentence} from '../../../lib/consultation/weakness-help.mjs';
+import {SAJU_TERMS_RULE,SAJU_TERMS_VERSION} from '../../../lib/saju/plain-terms.mjs';
 import type {ChapterBody,ChapterSpec,MasterAnalysis,Theme} from './book-contracts';
 import type {DomainContext,DomainId} from './shared/contracts';
 import {natureOverview} from './ask/question-editorial';
@@ -47,6 +48,8 @@ export interface TraitReading {
  version:string;kbVersion?:string;systems:string[];speech:Speech;
  /** TAROT_STANCE_VERSION on tarot-only orders prepared from 2-6d on. */
  stance?:string;
+ /** SAJU_TERMS_VERSION on orders with a saju chart prepared from 2027-01-01 on. */
+ terms?:string;
  /** Tarot spreads are drawn after the order exists; the draw fills the rest in. */
  pending?:boolean;topic:Topic;
  /** The trait that decides the buyer's own question. */
@@ -155,7 +158,7 @@ export function buildTraitReading(input:Input):TraitReading|null{
  const main=own.length>1?crossTraitProfileV2(own):own[0];
  const mansion=systems.includes('sukuyo')&&!profiles.has('sukuyo')?mansionLines(contexts.sukuyo):[];
  if(!main&&!mansion.length)return null;
- const reading=empty(input),asked=reading.topic,used=new Set<string>(),connectives=new Set<string>();
+ const reading:TraitReading={...empty(input),...(systems.includes('saju')?{terms:SAJU_TERMS_VERSION}:{})},asked=reading.topic,used=new Set<string>(),connectives=new Set<string>();
  const scope=main?.system==='tarot'?'draw':'birth';
  const plan=new Map<string,{profile:Profile;row:any}>();
  const single=(chapter:ChapterSpec)=>systems.length>1&&chapter.systems?.length===1?chapter.systems[0]:undefined;
@@ -245,6 +248,7 @@ export function traitRecognition(reading:TraitReading,placement:'opening'|'detai
   '약점을 말하면 바로 뒤에 언제 무엇을 할지 행동으로 잇는다. "이렇게 하면 도움이 돼" 같은 이음말은 이 상담 전체에서 되풀이하지 않는다.',
   '근거는 괄호 속 체계 이름 그대로 부른다. 한 체계의 근거를 다른 체계의 이름으로 말하지 않는다. 전문 용어는 한 번만 쓰고 곧바로 쉬운 뜻을 붙인다.',
   `이름만 바꾸면 누구에게나 맞는 말, 상처나 고생을 미리 있다고 보는 말은 쓰지 않는다. 한 번 말한 ${word}은 다시 설명하지 않고 새 주제에서 달라지는 모습만 말한다.`,
+  ...(placement==='opening'&&reading.terms===SAJU_TERMS_VERSION?[SAJU_TERMS_RULE]:[]),
   ...(reading.systems.length>1?['여러 체계가 함께 가리킨다는 말은 첫 장에서 한 번만 한다. 흔치 않은 일치라거나 특별한 운명이라고 부풀리지 않는다.']:[]),
   ...(!draw&&reading.systems.includes('tarot')?['타로 근거는 지금 취하고 있는 태도다. 타고난 성향이라고 말하지 않는다.']:[]),
   ...(draw?['카드로 타고난 성격을 말하지 않는다.',...(reading.stance===TAROT_STANCE_VERSION?[TAROT_STANCE_RULE]:[])]:[]),

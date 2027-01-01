@@ -94,6 +94,7 @@ updated: 2026-12-18
 
 - 만드는 쪽: [consultation-trait-pack.js](../../worker/lib/consultation-trait-pack.js) `buildTraitPack({ profiles, chapters, speech, subject })`. 프로필이 둘 이상이면 교차 일치가 첫 장에 온다. 계산에서 프로필을 모으는 일은 [consultation-trait-source.js](../../worker/lib/consultation-trait-source.js)가 한다. 만들지 못하면 묶음 없이 시작한다. 초융합과 카르마는 숙요 성향도 넣는다. 월숙표로 정한 본명숙만 받고, 교차 일치에서는 베다와 한 근거로 센다.
 - 읽는 쪽: [consultation-trait-lines.js](../../worker/lib/consultation-trait-lines.js) `traitPackLines`(한 사람)·`traitPairLines`(두 사람)·`missingTraitText`(빠진 성향 문장). 🔴 지시문 파일은 이쪽만 import 한다. 만드는 쪽은 원고까지 끌고 온다.
+- 사주가 든 묶음의 첫 장에는 일간을 자연 모습으로, 십성을 쉬운 뜻으로 한 번 풀라는 줄이 붙는다(2027-01-01, `SAJU_TERMS_RULE`, [plain-terms.mjs](../../lib/saju/plain-terms.mjs)). 묶음에 `terms: SAJU_TERMS_VERSION` 표시가 저장된 새 상담에만 붙고, 표시가 없는 기록(묶음이 있어도)의 지시문은 글자까지 그대로다. 영냥이 `traitReading.terms`도 같다.
 
 | 상품 | 저장 위치 | 첫 장 | 궁합에서 상대 |
 |---|---|---|---|

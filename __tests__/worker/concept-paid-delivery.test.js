@@ -176,7 +176,7 @@ test('맛보기는 정의가 고른 사실만 돌려주고 결제 확인·LLM·�
   products = [{ ...PRODUCT, preview: { facts: ['dayMaster'], chapters: 0 } }];
   const response = await post({ profile }, on(), 'test-saju/preview');
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ ok: true, facts: [{ id: 'dayMaster', label: '일간', value: '경금' }] });
+  expect(await response.json()).toEqual({ ok: true, facts: [{ id: 'dayMaster', label: '일간', value: '경금', plain: expect.stringContaining('강철의 기운을 타고난 사람') }] });
   expect((await post({ profile }, {}, 'test-saju/preview')).status).toBe(404);
   expect(accessCalls).toHaveLength(0);
   expect(provider).not.toHaveBeenCalled();

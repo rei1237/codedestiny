@@ -63,7 +63,8 @@ describe("guardian trait pack", () => {
     for (const line of [once, verdict, invent]) expect(prompt).toContain(line);
     expect(prompt.includes(clash)).toBe(category === "saju");
     expect(prompt).not.toContain(old);
-    const { counsel, ...started } = state.context.traitPack;
+    const { counsel, terms, ...started } = state.context.traitPack;
+    expect(terms).toBe(category === "saju" ? "saju-terms-20270101" : undefined);
     const before = call({ ...state, context: { ...state.context, traitPack: started } });
     expect(counsel).toBeTruthy();
     for (const line of [once, verdict, invent, clash]) expect(before.userPrompt).not.toContain(line);

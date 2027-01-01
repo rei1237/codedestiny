@@ -180,6 +180,19 @@ function plainWords(value, stars) {
   }));
 }
 
+// 일간은 자연의 모습으로, 십성은 이름과 쉬운 뜻으로 풀어 준다(뜻은 근거의 plain 에 있다). 처음 나오는 장에서만 풀고 뒤에서는 되풀이하지 않는다.
+const TERM_FACTS = Object.freeze([
+  [["dayMaster", "pairDayMasters"], "일간: \"당신은 태양의 기운을 타고났습니다\"처럼 근거에 적힌 자연의 모습으로 먼저 말하고, 그 모습이 생활에서 어떻게 드러나는지 이어 줍니다."],
+  [["tenGods", "pairTenGods", "partnerTenGods"], "십성: 이름을 부를 때마다 근거에 적힌 쉬운 뜻을 같은 문장이나 바로 다음 문장에 붙입니다. 이 장의 이야기에 필요한 것만 골라 부르고 목록처럼 늘어놓지 않습니다."],
+]);
+function termNote(product, chapter) {
+  const uses = (row, ids) => ids.some((id) => (row?.evidence || []).includes(id));
+  const lines = TERM_FACTS.filter(([ids]) => uses(chapter, ids)).map(([ids, line]) => ((product?.chapters || []).find((row) => uses(row, ids))?.id === chapter.id ? line
+    : ids[0] === "dayMaster" ? "일간: 자연의 모습은 이미 풀었으니 다시 소개하지 않고 이름이나 비유만 짧게 부릅니다."
+      : "십성: 이미 푼 뜻은 되풀이하지 않고, 처음 부르는 십성에만 쉬운 뜻을 짧게 붙입니다."));
+  return lines.length ? ["", "[용어 풀기]", ...lines.map((line) => `- ${line}`)] : [];
+}
+
 const CODE_KEYS = new Set(["id", "label", "rule", "from", "source"]);
 const rowName = (row) => toYou(row.label || ROW_NAMES[row.id] || row.id);
 // 손님이 직접 적은 고민(question)은 손님 말 그대로 둔다.
@@ -241,6 +254,7 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
     `이 장의 목적: ${withoutTime && chapter.withoutTime ? chapter.withoutTime : chapter.purpose}`,
     `이 장의 근거: ${[...bundle.facts, ...bundle.derived, ...bundle.timing].map(rowName).join(", ")}`,
     ...verdictNote(product, chapter, evidence),
+    ...termNote(product, chapter),
     ...(today ? [todayNote(today)] : []),
     "",
     "[근거 묶음]",

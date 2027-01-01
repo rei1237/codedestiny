@@ -3,6 +3,7 @@
 // saju-charm.js 가 정본 신살·절기표로 따로 낸다. 그 밖(다른 신살·구조화된 대운)은 내지 않는다.
 import { buildSajuCharmEvidence } from "./saju-charm.js";
 import { CONCEPT_EVIDENCE_SCHEMA, finalizeConceptEvidence } from "./compose.js";
+import { dayMasterPlain, tenGodsPlain } from "../../../../lib/saju/plain-terms.mjs";
 
 export { CONCEPT_EVIDENCE_SCHEMA };
 
@@ -46,7 +47,8 @@ export function collectSajuEvidence({ input, adapterResult, year } = {}) {
   const facts = [];
 
   const dayMaster = textOf(adapterResult.dayMaster);
-  if (dayMaster) facts.push({ id: "dayMaster", label: "일간", value: dayMaster, source: "saju.dayMaster" });
+  const dayMasterWords = dayMasterPlain(dayMaster);
+  if (dayMaster) facts.push({ id: "dayMaster", label: "일간", value: dayMaster, ...(dayMasterWords ? { plain: dayMasterWords } : {}), source: "saju.dayMaster" });
   for (const [id, key, label] of PILLARS) {
     if (key === "hour" && !timeKnown) continue;
     const value = pillarText(adapterResult.pillars?.[key]);
@@ -54,7 +56,7 @@ export function collectSajuEvidence({ input, adapterResult, year } = {}) {
   }
   for (const [id, label, key, flag] of SUMMARIES) {
     const value = textOf(adapterResult[key]);
-    if (value && flags.has(flag)) facts.push({ id, label, value, plain: value, source: flag });
+    if (value && flags.has(flag)) facts.push({ id, label, value, plain: (id === "tenGods" && tenGodsPlain(value)) || value, source: flag });
   }
 
   const timing = [];

@@ -25,7 +25,7 @@ test('고정 입력에서 근거 묶음을 만든다', () => {
   expect(evidence).toMatchObject({ schema: CONCEPT_EVIDENCE_SCHEMA, product: 'test-saju', unknown: [], derived: [], lifeHistory: null });
   // 어댑터가 계산 표시를 붙이지 않은 요약(relation)은 근거가 아니다.
   expect(ids(evidence.facts)).toEqual(['dayMaster', 'yearPillar', 'monthPillar', 'dayPillar', 'hourPillar', 'elementBalance', 'tenGods', 'season', 'dohwa', 'hongyeom']);
-  expect(evidence.facts[0]).toEqual({ id: 'dayMaster', label: '일간', value: '경금', source: 'saju.dayMaster' });
+  expect(evidence.facts[0]).toEqual({ id: 'dayMaster', label: '일간', value: '경금', plain: expect.stringContaining('강철의 기운을 타고난 사람'), source: 'saju.dayMaster' });
   expect(evidence.facts.find((fact) => fact.id === 'monthPillar').value).toBe('신사');
   expect(evidence.timing[0]).toEqual({ id: 'luckFlow', value: '병오 대운이 흐르는 시기입니다.', from: ['saju.currentFlow'] });
   expect(ids(evidence.timing)).toEqual(['luckFlow', 'monthLuck']);

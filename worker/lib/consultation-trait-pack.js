@@ -4,6 +4,7 @@
 // 🔴 묶음이 곧 판 고정이다. 묶음이 없는 기록은 예전 지시문을 글자 그대로 쓴다.
 // 🔴 순수 모듈이다(DB·LLM 없음). 장을 거부하지 않는다. 빠진 성향은 저장한 문장으로 채우고, 실패하면 본문을 그대로 둔다.
 import { counselSentences } from '../../lib/consultation/weakness-help.mjs';
+import { SAJU_TERMS_VERSION } from '../../lib/saju/plain-terms.mjs';
 import { TRAIT_PACK_VERSION } from './consultation-trait-lines.js';
 import { traitProfileV2On } from './engine-rollout.js';
 import { crossTraitProfileV2 } from './trait-profile/index.js';
@@ -77,7 +78,7 @@ export function buildTraitPack({ profiles = [], chapters = [], speech = 'haeyo',
       const rest = { ...profile, headline: fresh[0], facts: fresh, lead: fresh.slice(0, rows[0].deep ? 2 : 1), tensions: [] };
       for (const row of assignTraitFacts(rest, rows)) plan.set(row.id, { profile: rest, row: row.role === 'lead' ? { ...row, role: 'fact' } : row });
     }
-    const pack = { version: TRAIT_PACK_VERSION, kbVersion: main.kbVersion, systems: own.map((profile) => profile.system), speech, ...(subject === 'partner' ? { subject } : {}), opening: chapters[0].id, lead: leadFacts(main)[0].label, head: compactLines(leadFacts(main).slice(0, 1), main.system)[0], rows: {} };
+    const pack = { version: TRAIT_PACK_VERSION, kbVersion: main.kbVersion, systems: own.map((profile) => profile.system), ...(own.some((profile) => profile.system === 'saju') ? { terms: SAJU_TERMS_VERSION } : {}), speech, ...(subject === 'partner' ? { subject } : {}), opening: chapters[0].id, lead: leadFacts(main)[0].label, head: compactLines(leadFacts(main).slice(0, 1), main.system)[0], rows: {} };
     let later = 0;
     for (const { id, speech: voice = speech } of chapters) {
       const hit = plan.get(id);

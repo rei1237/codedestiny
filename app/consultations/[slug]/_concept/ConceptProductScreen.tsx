@@ -32,6 +32,7 @@ import { conceptFeatureKey, conceptInputs, getConceptProduct } from "@/lib/conce
 import { EGYPT_POSITIONS } from "@/lib/concept-consult/egypt-deck.mjs";
 import { consultationSafetyCode, consultationSafetyMessages } from "@/lib/fortune/toss-consultation-safety.mjs";
 import { conceptPriceKRW, followUpLimit } from "@/lib/concept-consult/tiers.mjs";
+import { dayMasterOf, dayMasterSentence } from "@/lib/saju/plain-terms.mjs";
 import { CURRENT_PASS_PLANS } from "@/lib/payment/pass-policy.js";
 import ConceptResultView, { ConceptResultHead } from "./ConceptResultView";
 import EgyptCardDraw from "./EgyptCardDraw";
@@ -117,7 +118,8 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   const prefix = product.nameKey.replace(/\.name$/, "");
   const draftKey = `cd_concept_draft:${productId}`;
   const t = useConceptText();
-  const copy = useLocale()==="ko" ? conceptPrompts[productId] : undefined;
+  const ko = useLocale() === "ko";
+  const copy = ko ? conceptPrompts[productId] : undefined;
   const edit = (part:string) => copy ? { "data-cd-copy": "detail."+productId+"."+part, suppressHydrationWarning:true } : {};
   const lead = copy ? <span {...edit("intro")}>{copy[2]}</span> : t(`${prefix}.lead`);
   // 상품이 따로 적어 둔 문구가 있으면 그것을, 없으면 공용 문구를 쓴다(사주를 쓰지 않는 상품의 입력·맛보기 안내).
@@ -364,8 +366,13 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
     );
   }
 
+  // 일간은 한자 한 글자로 오므로 자연의 모습으로 풀어 보인다.
+  const factLine = (fact: ConceptFact) => {
+    const row = ko && fact.id === "dayMaster" ? dayMasterOf(fact.value) : null;
+    return row ? `${row.name}. ${dayMasterSentence(row)}` : fact.value;
+  };
   const titles = product.chapters.map((chapter: { titleKey: string }) => t(chapter.titleKey));
-  const facts = preview.state === "ready" ? preview.facts.map((fact) => ({ title: t(`concept.ui.fact${fact.id[0].toUpperCase()}${fact.id.slice(1)}`) || fact.label, line: fact.value })) : [];
+  const facts = preview.state === "ready" ? preview.facts.map((fact) => ({ title: t(`concept.ui.fact${fact.id[0].toUpperCase()}${fact.id.slice(1)}`) || fact.label, line: factLine(fact) })) : [];
   const previewNote = !authed ? ui("previewLogin") : !profile ? ui(needsTime ? "previewNeedInputTime" : "previewNeedInput")
     : preview.state === "loading" ? ui("previewLoading") : preview.state === "error" ? t("concept.ui.previewError") : "";
   const poster = questionPoster(productId);

@@ -10,6 +10,7 @@ import {
   BRANCH_LIUHE, BRANCH_CHUNG, SAMHAP, tenGod,
 } from "../../../../lib/saju/natal-core/tables.mjs";
 import { getBranchPairRelations } from "../../saju-shinsal.js";
+import { dayMasterPlain, tenGodsPlain } from "../../../../lib/saju/plain-terms.mjs";
 
 // 이 추출기가 낼 수 있는 근거 id.
 export const CONCEPT_SAJU_PAIR_FIELDS = Object.freeze(["pairDayMasters", "pairElementFit", "pairClash", "pairTenGods", "partnerTenGods"]);
@@ -67,7 +68,7 @@ export function buildSajuPairEvidence({ me, partner, meTimeKnown = true, partner
   const stemPair = STEM_HAP[a]?.[0] === b ? "천간합" : STEM_CHUNG[a] === b ? "천간충" : "없음";
   out.facts.push({
     id: "pairDayMasters", label: "두 사람의 일간", value: `나 ${STEM_KO[a]}${elA}, 상대 ${STEM_KO[b]}${elB}`,
-    plain: `내 일간은 ${STEM_KO[a]}${elA}, 상대 일간은 ${STEM_KO[b]}${elB}입니다.${stemPair === "없음" ? "" : ` 두 일간은 ${stemPair} 관계입니다.`}`,
+    plain: `내 일간은 ${STEM_KO[a]}${elA}, 상대 일간은 ${STEM_KO[b]}${elB}입니다.${stemPair === "없음" ? "" : ` 두 일간은 ${stemPair} 관계입니다.`} 내 쪽: ${dayMasterPlain(a)}. 상대 쪽: ${dayMasterPlain(b)}.`,
     source: "saju.pair.dayMasters",
     detail: { me: STEM_KO[a], partner: STEM_KO[b], meElement: elA, partnerElement: elB, stemPair },
   });
@@ -105,6 +106,7 @@ export function buildSajuPairEvidence({ me, partner, meTimeKnown = true, partner
   const meToPartner = tenGod(b, a);
   out.facts.push({
     id: "pairTenGods", label: "서로에게 놓인 십성", value: `나에게 상대는 ${partnerToMe}, 상대에게 나는 ${meToPartner}`,
+    plain: tenGodsPlain(`${partnerToMe} ${meToPartner}`),
     source: "saju.pair.tenGods",
     detail: { partnerToMe, meToPartner },
   });
@@ -112,7 +114,7 @@ export function buildSajuPairEvidence({ me, partner, meTimeKnown = true, partner
   // 상대의 십성 분포는 어댑터가 실제 계산값으로 만들었을 때(표시가 있을 때)만 낸다.
   const summary = textOf(partner?.tenGodsSummary);
   if (summary && flagsOf(partner).has("saju.tenGods")) {
-    out.facts.push({ id: "partnerTenGods", label: "상대의 십성 분포", value: summary, plain: summary, source: "saju.partner.tenGods" });
+    out.facts.push({ id: "partnerTenGods", label: "상대의 십성 분포", value: summary, plain: tenGodsPlain(summary) || summary, source: "saju.partner.tenGods" });
   }
   return out;
 }

@@ -467,13 +467,13 @@ test('new concise preparations preserve calculation and identity contracts acros
 // 2026-12-17 2-2 타고난 성향 먼저: a new order with TRAIT_PROFILE_V2 on pins traitReading, so it gets its own rows below. The table above runs
 // without the switch and did not move: a started or stored order, and a product taken out of the switch, keeps its earlier prompt exactly.
 const EXPECTED_TRAITS = {
- "saju_mackerel:ask": "1284fddae164 0bf4ebf7d71b d78dffcddff6 0b342746e488 -",
+ "saju_mackerel:ask": "1284fddae164 0bf4ebf7d71b 193858c24f8a 0b342746e488 -",
  "ziwei_salmon:personal": "0b7feeb06fb7 6dd453577ee6 cd28ee72ea50 608080afbb1d -",
  "vedic_flounder:personal": "e3fed513a49f 914dfddafb9c 490fb1760ad9 a297a10c3154 -",
  "astrology_tuna:personal": "12b4149e79e3 fdac40691e49 9ddb0d7acc54 d8edcb56866d -",
  "sukuyo_mackerel:ask": "d565cc5384bc a3461bf0e0ba 8e0f4410989d 353fb8ddfbba -",
- "fusion_saju_ziwei:ask": "f3f3931e2b47 b7e0bdf690ae 778f69c7d88f b735c96c065e -",
- "fusion_all:legacy": "dce6cef7628a aaf69e9006ae f40262e32be7 edc080e3f9a1 -"
+ "fusion_saju_ziwei:ask": "f3f3931e2b47 b7e0bdf690ae f50ccd523d40 b735c96c065e -",
+ "fusion_all:legacy": "dce6cef7628a aaf69e9006ae 39ca55efe40c edc080e3f9a1 -"
 };
 test('orders with the pinned trait profile have their own rows', async () => {
   const flags={...env,CONSULTATION_ANSWER_VOICE_V1:'true',TRAIT_PROFILE_V2:'true',YEONGNYANGI_NATAL_PROFILE_V1:'true'},actual={};

@@ -205,6 +205,26 @@
   background: var(--el);
 }
 
+/* 원국표에 나온 십성의 쉬운 뜻 */
+.meanings {
+  margin: 0;
+}
+.meanings > div {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: var(--cd-sp-sm);
+  padding-block: var(--cd-sp-xs);
+  border-bottom: 1px solid var(--cd-border);
+}
+.meanings dt {
+  font-weight: 700;
+}
+.meanings dd {
+  margin: 0;
+  color: var(--cd-text-muted);
+  text-wrap: balance;
+}
+
 .names h4 {
   font-size: 1rem;
   font-weight: 700;

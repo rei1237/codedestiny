@@ -36,10 +36,21 @@ main:has([data-concept-compact]) .question { font-size: var(--cd-fs-sm); }
 .facts > div + div { border-block-start: 1px solid var(--cd-line); }
 .facts dd { font-weight: var(--cd-fw-medium); line-height: var(--cd-lh-ui); }
 .facts b { font-weight: var(--cd-fw-bold); white-space: nowrap; }
+/* 타고난 기운: 일간 한 문장은 펼쳐 두고, 십성 뜻은 필요할 때 연다. */
+.natal { display: flex; flex-direction: column; gap: var(--cd-space-4); }
+.natal p { display: flex; flex-direction: column; gap: var(--cd-space-1); margin: 0; line-height: var(--cd-lh-ui); }
+.natal strong { font-weight: var(--cd-fw-bold); text-wrap: balance; }
+.natal p span, .natal dd { color: var(--cd-text-muted); text-wrap: balance; }
+.natal summary { min-block-size: 44px; align-content: center; font-weight: var(--cd-fw-medium); cursor: pointer; }
+.natal dl { margin: 0; border-block-start: 1px solid var(--cd-line); }
+.natal dl > div { display: grid; grid-template-columns: 3em minmax(0, 1fr); gap: var(--cd-space-3); padding-block: var(--cd-space-3); border-block-end: 1px solid var(--cd-line); line-height: var(--cd-lh-ui); }
+.natal dt { font-weight: var(--cd-fw-bold); }
+.natal dd { margin: 0; }
 /* 읽는 사람이 고른 글자 크기를 표지와 장 제목에도 적용한다. 비율은 chapter-reader-size.css 의 본문과 같고, 제목은 줄이 늘지 않게 절반만 키운다. */
 .result[data-cd-reader-size="lg"] { --concept-reader-scale: 1.12; }
 .result[data-cd-reader-size="xl"] { --concept-reader-scale: 1.24; }
 .result[data-cd-reader-size] .summary :is(span, .facts dd) { font-size: calc(var(--cd-fs-body) * var(--concept-reader-scale)); }
+.result[data-cd-reader-size] .natal { font-size: calc(var(--cd-fs-body) * var(--concept-reader-scale)); }
 .result[data-cd-reader-size] .summary dt { font-size: calc(var(--cd-fs-sm) * var(--concept-reader-scale)); }
 
 /* 본문 한 장 */
