@@ -11339,8 +11339,8 @@
      저장·동의·로그인은 기존 dpSaveProfile 그대로다. 결과(점성술 모달·유료 패널)는 바뀌지 않는다.
      false 면 지금처럼 프로필 폼으로 간다. lib/guided-flow/flags.mjs 와 값을, lib/guided-flow/astro-draft.mjs 와 키·만료를 함께 바꾼다(테스트가 묶는다). */
   /* 인생 보정 P2(2026-11-28): 프로필 저장 뒤 "한 걸음 더" 링크로 /profile/life/ 입력 화면을 연다.
-     처리방침 시행 전까지 false — false 면 아무것도 그리지 않는다. lib/life-calibration/flags.mjs LIFE_CALIBRATION_INPUT_ENABLED 와 값을 함께 바꾼다(테스트가 묶는다). */
-  var LIFE_CALIBRATION_INPUT_ENABLED = false;
+     2027-01-01 처리방침 개정 시행과 함께 켰다 — false 면 아무것도 그리지 않는다. lib/life-calibration/flags.mjs LIFE_CALIBRATION_INPUT_ENABLED 와 값을 함께 바꾼다(테스트가 묶는다). */
+  var LIFE_CALIBRATION_INPUT_ENABLED = true;
   // Bind markers to the saved card used for this calculation, not a later selection.
   if (LIFE_CALIBRATION_INPUT_ENABLED) {
     window.cdLifeChartProfile = function(date, hour, minute, calendar, gender) {

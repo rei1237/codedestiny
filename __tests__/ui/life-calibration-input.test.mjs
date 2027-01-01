@@ -99,14 +99,12 @@ test('note caution, self hint and pattern summary', () => {
   assert.deepEqual(patternSummary([createEntry(2010, { domain: 'money' }), createEntry(2014, { domain: 'study', outcome: 'bad' })]), { kind: 'spread' });
 });
 
-// ── 플래그 OFF: 사용자가 보는 것이 바뀌지 않는다 ──
-test('flag is off and the dev-only preview cannot open it in a production build', () => {
-  assert.equal(LIFE_CALIBRATION_INPUT_ENABLED, false);
-  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'production', search: '?lcPreview=1' }), false);
-  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'test', search: '?lcPreview=1' }), false);
-  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'development', search: '' }), false);
-  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'development', search: '?lcPreview=true' }), false);
-  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'development', search: '?lcPreview=1' }), true);
+// ── 플래그 ON(2027-01-01 처리방침 개정 시행과 함께 켬): 앱 상수와 정적 셸 상수가 함께 움직인다 ──
+test('flag is on in every build and the static shell constant agrees', () => {
+  assert.equal(LIFE_CALIBRATION_INPUT_ENABLED, true);
+  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'production', search: '' }), true);
+  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'test', search: '?lcPreview=1' }), true);
+  assert.equal(lifeCalibrationInputEnabled({ nodeEnv: 'development', search: '' }), true);
   const shell = read('js/destiny-profile.js');
   const m = shell.match(/^\s*var LIFE_CALIBRATION_INPUT_ENABLED = (true|false);$/m);
   assert.ok(m, 'static shell constant is bound');
@@ -153,31 +151,28 @@ async function renderRoute(nodeEnv, search) {
   return { dom, win, calls };
 }
 
-test('flag off: the route renders the placeholder, never loads the input screen, and makes no API call', async () => {
-  for (const search of ['', '?lcPreview=1', '?profileId=p1']) {
-    const { dom, win, calls } = await renderRoute('production', search);
-    assert.ok(win.document.querySelector('[data-life-calibration="off"]'), `placeholder for ${search || '(none)'}`);
-    assert.equal(win.__lcScreenRendered, undefined);
-    assert.equal(calls.length, 0);
+test('flag on: the production route loads the input screen instead of the placeholder', async () => {
+  for (const search of ['', '?profileId=p1']) {
+    const { dom, win } = await renderRoute('production', search);
+    assert.equal(win.document.querySelector('[data-life-calibration="off"]'), null, `no placeholder for ${search || '(none)'}`);
+    assert.equal(win.__lcScreenRendered, true);
     dom.window.close();
   }
-  const dev = await renderRoute('development', '?lcPreview=1');
-  assert.equal(dev.win.__lcScreenRendered, true, 'the check is not vacuous: the local preview does open the screen');
-  dev.dom.window.close();
 });
 
-test('flag off: saving a profile in the static shell draws no new link', () => {
+test('saving a profile in the static shell draws the link only while the flag is on', () => {
   const shell = read('js/destiny-profile.js');
-  const start = shell.indexOf('  var LIFE_CALIBRATION_INPUT_ENABLED = false;');
+  const start = shell.indexOf('  var LIFE_CALIBRATION_INPUT_ENABLED = true;');
+  assert.ok(start > 0, 'static shell flag is on');
   const end = shell.indexOf('\n  }\n', shell.indexOf('function _dpShowLifeCalibrationNudge')) + 4;
   const snippet = shell.slice(start, end);
   const dom = new JSDOM('<body><div><button id="dpSaveBtn"></button></div></body>', { runScripts: 'outside-only' });
   const win = dom.window;
   win._dpText = () => 'nudge';
-  win.eval(`${snippet}\nwindow.__nudge = _dpShowLifeCalibrationNudge;`);
+  win.eval(`${snippet.replace('var LIFE_CALIBRATION_INPUT_ENABLED = true;', 'var LIFE_CALIBRATION_INPUT_ENABLED = false;')}\nwindow.__nudge = _dpShowLifeCalibrationNudge;`);
   assert.equal(win.__nudge('p1'), null);
   assert.equal(win.document.getElementById('dpLifeCalibrationNudge'), null);
-  win.eval(`${snippet.replace('var LIFE_CALIBRATION_INPUT_ENABLED = false;', 'var LIFE_CALIBRATION_INPUT_ENABLED = true;')}\nwindow.__nudgeOn = _dpShowLifeCalibrationNudge;`);
+  win.eval(`${snippet}\nwindow.__nudgeOn = _dpShowLifeCalibrationNudge;`);
   const link = win.__nudgeOn('p 1');
   assert.equal(link.getAttribute('href'), '/profile/life/?profileId=p%201');
   dom.window.close();

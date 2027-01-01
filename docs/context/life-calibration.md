@@ -82,9 +82,9 @@
 
 ## 출시 선행 조건과 롤백
 
-`worker/lib/engine-rollout.js`의 `LIFE_CALIBRATION_V1`은 기본 OFF이며 CSV의 `api,saju-ai,neo,tea-house,love-codex,fusion,yeongnyangi`를 구분한다. `true`는 전체 허용이므로 소비자별 출시에 사용하지 않는다. 입력 화면은 `lib/life-calibration/flags.mjs`와 `js/destiny-profile.js`의 `LIFE_CALIBRATION_INPUT_ENABLED=false`가 기본이다. 배포 SHA나 저장소 기본값만으로 실제 운영 환경 설정을 확정할 수 없다.
+**2027-01-01 활성화(네오 지시).** `worker/lib/engine-rollout.js`의 `ENGINE_ROLLOUT_FLAGS.LIFE_CALIBRATION_V1`은 `api,yeongnyangi,tea-house,saju-ai`다. 네오가 정한 범위는 "신년운세나 영냥이나 연이 상담, 라이트 사주 등 직접적으로 운의 길흉을 묻는 서비스에만"이므로 배선이 있는 `neo`·`love-codex`·`fusion`은 넣지 않았다. `true`는 전체 허용이므로 쓰지 않는다. 입력 화면은 `lib/life-calibration/flags.mjs`와 `js/destiny-profile.js`의 `LIFE_CALIBRATION_INPUT_ENABLED=true`다. 이 값들은 코드 표에 있어 배포될 때 스테이징과 운영에 함께 적용된다. 운영 환경변수에 같은 이름이 있으면 그 값이 표를 덮는다.
 
-처리방침 소스에는 2026-11-28 시행일 및 Google LLC Gemini API의 미국 국외 이전이 기재돼 있다. 인생 경험의 수집·전송·보유에 대한 별도 법무 검토·고지 시행과 운영 활성화 승인은 확인해야 한다. 초안과 기존 고지의 범위는 [선행 검토 문서](../security/privacy-drafts-2026-11-26.md)와 [인생 경험 문구 초안](../security/life-calibration-legal-draft-2026-11-28.md)을 따른다.
+처리방침은 2027-01-01 시행본에 인생 경험의 선택 수집, Gemini 전송 항목(선택 메모 제외), 보유·철회를 넣었다(`app/privacy-policy/PrivacyPolicyContent.jsx`). 네오가 시행일을 정했고 전문가 법무 검토는 받지 않은 상태다. 다국어 처리방침(`lib/legal/legalContent.ts`)에는 아직 없다. 초안과 기존 고지의 범위는 [선행 검토 문서](../security/privacy-drafts-2026-11-26.md)와 [인생 경험 문구 초안](../security/life-calibration-legal-draft-2026-11-28.md)을 따른다.
 
 1. 활성화 승인이 있을 때 `api`와 해당 소비자만 선택하고 입력·동의·철회·기존 구매 복구를 확인한다. 입력 화면의 정적 미러도 함께 검증한다.
 2. 소비자 롤백은 해당 ID를 제거한다. 이후 새 선택과 기존 핀의 추가 전송이 중단된다. 사용자가 철회·삭제할 수 있도록 API 운영 상태는 별도로 관리한다.
