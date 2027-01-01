@@ -298,3 +298,39 @@
 ### 12.5 작품 팩 형식
 
 `{ key(카탈로그 작품 키), version, goal, acts[{ key, title, turns, scene(기존 그림 경로), brief(작가 지시), branches?{능력치 6개: 지시문} }], endings[{ key, title, minScore, brief }] }`. `validateStoryPack`이 검증한다. 첫 팩 초안은 `moonlit-guardian`(3막 12턴, 엔딩 3개, 영냥이 장면 그림 사용)이며 문구는 네오 검수 전이다.
+
+## 13. 턴 루프 — 저장·API·플래그 (2027-01-02 네오 승인, 기본 꺼짐)
+
+승인 범위: 새 컬렉션·마이그레이션 파일(작성만), 턴 API, 개발용 화면. 검증은 mock 만 했다. Gemini 실호출·마이그레이션 실행·결제 연결은 하지 않았다.
+
+### 13.1 API
+
+| 요청 | 하는 일 |
+|---|---|
+| `POST /api/destiny-story/sessions` `{ profileId, packKey }` | 프로필을 컴파일하고 첫 장면을 생성해 이야기를 만든다 |
+| `GET /api/destiny-story/sessions/:id` | 이어 읽기(LLM 호출 없음) |
+| `POST /api/destiny-story/sessions/:id/turns` `{ requestId, revision, choiceIndex \| text }` | 한 턴 진행 |
+
+라우트는 `worker/routes/destiny-story.js` `handleDestinyStoryPlay`, 진행 로직은 `worker/destiny-story/play.js`(저장과 생성기를 인자로 받아 `__tests__/ui/destiny-story-play.test.mjs`가 가짜로 검증한다). 응답은 `storySessionView` 모양이고 선택지의 판정·작가 지시·팔자 요약은 화면에 내보내지 않는다.
+
+### 13.2 한 턴의 순서
+
+1. `requestId`가 직전에 저장된 요청과 같으면 저장된 결과를 그대로 돌려준다(응답을 못 받은 재시도가 턴을 두 번 쓰지 않는다).
+2. 끝난 이야기는 `STORY_ENDED`, 화면이 낡았으면 `STALE_REVISION`(둘 다 최신 화면을 함께 준다), 빈 입력은 `EMPTY_INPUT`.
+3. 턴 예약: revision 이 같고 다른 요청이 잡고 있지 않을 때만(임대 90초, 지나면 다시 잡을 수 있다). 못 잡으면 `TURN_IN_PROGRESS`.
+4. 생성 최대 2회. 본문이 비었거나 공급자가 실패하면 한 번 더 시도하고, 그래도 안 되면 예약을 풀고 503(`STORY_GENERATION_FAILED`·`STORY_GENERATION_EMPTY`)으로 돌려 같은 `requestId`로 다시 보낼 수 있게 한다. 턴은 쓰이지 않는다.
+5. 규칙 엔진 적용 → 마지막 턴이면 엔딩·점수 확정 → revision 과 예약한 요청이 맞을 때만 저장.
+
+프롬프트(`lib/destiny-story/engine/turn-prompt.mjs`)의 재료는 작품 팩, 저장된 팔자 요약(결정론 해설 문장), 최근 장면 2개와 선택 기록이다. 이용자가 쓴 말은 "주인공이 보낸 말" 칸에만 들어가며, 그 안의 지시는 따르지 않도록 시스템 지시에 적었다. 점수는 12.3의 규칙이 계산하므로 이용자가 글로 점수를 요구해도 바뀌지 않는다.
+
+### 13.3 저장
+
+컬렉션 `destinyStorySessions`(모델 `DestinyStorySession`). `state`(엔진 상태), `brief`(팔자 요약 문장 — 명식 원자료는 저장하지 않는다), `scenes[]`(보낸 말·판정·본문·선택지), `ending`, `revision`, 예약 필드. 인덱스는 `sessionId` unique 와 `{ userId, updatedAt }` 둘이며 `scripts/migrations/20270102-add-destiny-story-indexes.mjs`가 만든다(**아직 실행하지 않았다**, `--check`는 읽기만). 삭제 기한(TTL)은 두지 않는다. 이용자당 이야기는 20개까지다.
+
+### 13.4 플래그와 켜기 전 조건
+
+`DESTINY_STORY_PLAY_V1 === 'true'`일 때만 열리고 그 밖에는 404다. `ENGINE_ROLLOUT_FLAGS`에 넣지 않았으므로 스테이징·운영 모두 꺼져 있다. 화면은 `/destiny-story/play/`(noindex)이다.
+
+🔴 결제가 붙기 전이라 운영에서 켜면 로그인 이용자가 LLM 을 무료로 쓴다. 켜기 전 필요한 것: ① 인덱스 마이그레이션 실행(승인) ② Gemini 실호출 1회 검수(승인) ③ 스테이징에서만 켜기. 운영 공개는 결제·안전 장치(Phase 5: 이용권, 위기 대응, safetySettings 명시, 신고) 뒤다.
+
+롤백: 플래그를 켜지 않으면 동작이 없다. 코드는 해당 커밋을 revert 한다. 컬렉션은 인덱스를 만들기 전이라 남는 것이 없다.

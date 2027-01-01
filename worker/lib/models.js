@@ -1906,6 +1906,26 @@ fortuneChatSessionSchema.index({ userId: 1, updatedAt: -1 });
 // 동적 필터라 정적 가드가 못 보므로 마이그레이션 20260906-reconcile-index-drift 의 DYNAMIC_READERS 가 만든다.
 fortuneChatSessionSchema.index({ anonymousSessionId: 1, updatedAt: -1 });
 
+// 운명 서사 이야기 진행(docs/context/destiny-story.md 13.3). 🔴 삭제 기한(TTL)을 두지 않는다 — 읽은 이야기는 지우지 않는다.
+// 인덱스는 scripts/migrations/20270102-add-destiny-story-indexes.mjs 가 만든다.
+const destinyStorySessionSchema = new mongoose.Schema({
+  sessionId: { type: String, required: true, unique: true, trim: true, maxlength: 80, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  profileId: { type: String, required: true, trim: true, maxlength: 120 },
+  packKey: { type: String, required: true, trim: true, maxlength: 80 },
+  packVersion: { type: Number, required: true, min: 1 },
+  status: { type: String, enum: ["active", "ended"], default: "active" },
+  revision: { type: Number, default: 0, min: 0 },
+  state: { type: mongoose.Schema.Types.Mixed, required: true },
+  brief: { type: mongoose.Schema.Types.Mixed, required: true },
+  scenes: { type: [mongoose.Schema.Types.Mixed], default: [] },
+  ending: { type: mongoose.Schema.Types.Mixed, default: null },
+  pendingRequestId: { type: String, default: "", maxlength: 80 },
+  pendingLeaseUntil: { type: Date, default: null },
+  lastRequestId: { type: String, default: "", maxlength: 80 },
+}, { timestamps: true, minimize: false, collection: "destinyStorySessions" });
+destinyStorySessionSchema.index({ userId: 1, updatedAt: -1 });
+
 const guardianFortuneGenerationAttemptSchema = new mongoose.Schema({
   requestId: { type: String, required: true, unique: true, trim: true, maxlength: 120, index: true },
   userId: { type: mongoose.Schema.Types.ObjectId, default: null },
@@ -2240,6 +2260,8 @@ export const GuardianFortuneAccountUsage = scopedModel(mongoose.models.GuardianF
   || mongoose.model("GuardianFortuneAccountUsage", guardianFortuneAccountUsageSchema));
 export const GuardianFortuneAnonymousMerge = scopedModel(mongoose.models.GuardianFortuneAnonymousMerge
   || mongoose.model("GuardianFortuneAnonymousMerge", guardianFortuneAnonymousMergeSchema));
+export const DestinyStorySession = scopedModel(mongoose.models.DestinyStorySession
+  || mongoose.model("DestinyStorySession", destinyStorySessionSchema));
 export const FortuneChatSession = scopedModel(mongoose.models.FortuneChatSession
   || mongoose.model("FortuneChatSession", fortuneChatSessionSchema));
 export const GuardianFortuneGenerationAttempt = scopedModel(mongoose.models.GuardianFortuneGenerationAttempt

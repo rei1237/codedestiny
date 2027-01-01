@@ -1,0 +1,56 @@
+// 운명 서사 — 개발용 플레이 화면(/destiny-story/play/)의 화면 문구 원문(ko).
+// 능력치 이름·점수·등급 문구는 reading-copy.mjs 것을 그대로 쓴다(여기에 다시 적지 않는다).
+// 시안 단계라 한국어만 둔다. 안내자는 영냥이라 말투는 차분한 해요체다.
+// 겁주는 말·확정 예언·결과 보장·결제를 재촉하는 말을 쓰지 않는다.
+export const PLAY_COPY_KO = Object.freeze({
+  metaTitle: "달빛 점술방의 수호령 · 운명 서사",
+  metaDescription: "내 명식을 설정으로 삼아 선택하며 읽는 이야기입니다. 준비 중인 화면입니다.",
+  kicker: "운명 서사",
+  intro: "선택지를 고르거나 하고 싶은 말을 직접 쓰면, 그 태도에 따라 다음 장면이 이어져요.",
+  unavailable: "준비 중이에요.",
+  checking: "이야기를 펼치고 있어요.",
+  loginNote: "내 명식으로 이야기를 쓰려면 로그인이 필요해요.",
+  loginCta: "로그인하고 이야기 시작",
+  start: "이야기 시작",
+  starting: "첫 장면을 쓰는 중이에요.",
+  pickProfile: "이야기의 주인공이 될 프로필을 골라 주세요.",
+  goalLabel: "이번 이야기의 목표",
+  turnsLeft: "남은 기한 {n}턴",
+  lastTurn: "마지막 턴이에요",
+  progressAria: "전체 {total}턴 가운데 {turn}턴 진행",
+  scenesLabel: "이야기 본문",
+  youSaid: "내가 한 말",
+  choicesLabel: "다음 행동 고르기",
+  writeLabel: "직접 쓰기",
+  writePlaceholder: "하고 싶은 말이나 행동을 써 보세요.",
+  counter: "{n}/{max}",
+  send: "보내기",
+  sending: "다음 장면을 쓰는 중이에요.",
+  arrived: "새 장면이 도착했어요.",
+  endedLive: "이야기가 끝났어요. 태도 점수를 확인해 보세요.",
+  retry: "다시 보내기",
+  statsLabel: "내 능력치",
+  statsHint: "이야기에서 고른 태도만큼 힘이 자라요.",
+  statAria: "{stat} {value}점, 처음보다 {delta}점 변화",
+  statAriaSame: "{stat} {value}점",
+  endingLabel: "이야기의 끝",
+  totalAria: "총점 {total}점, 100점 만점",
+  totalUnit: "/ 100",
+  partAria: "{part} {value}점, {max}점 만점",
+  partValue: "{value} / {max}",
+  restart: "처음부터 다시",
+  "error.start": "첫 장면을 쓰지 못했어요. 잠시 뒤에 다시 시작해 주세요.",
+  "error.retry": "다음 장면을 쓰지 못했어요. 같은 내용으로 다시 보낼 수 있어요.",
+  "error.busy": "앞서 보낸 내용을 아직 쓰고 있어요. 잠시 뒤에 다시 보내 주세요.",
+  "error.stale": "다른 화면에서 이야기가 더 진행되어 있었어요. 최신 장면으로 맞췄어요.",
+  "error.empty": "보낼 말을 한 글자 이상 써 주세요.",
+  "error.limit": "진행 중인 이야기가 많아요. 잠시 뒤에 다시 시작해 주세요.",
+  "error.birth": "출생 정보가 조금 더 필요해요. 프로필을 채운 뒤 다시 시작해 주세요.",
+  "error.profile": "선택한 프로필을 찾지 못했어요. 프로필을 다시 골라 주세요.",
+  "error.notFound": "이어 읽을 이야기를 찾지 못했어요. 새 이야기를 시작할 수 있어요.",
+  "error.load": "지금은 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
+});
+
+// 서버 계약(worker/destiny-story/play.js clipUserMessage)과 같은 직접 입력 상한.
+export const PLAY_TEXT_MAX = 300;
+export const PLAY_PACK_KEY = "moonlit-guardian";

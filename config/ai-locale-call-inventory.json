@@ -343,7 +343,7 @@
         "symbol": "../gemini.js"
       },
       {
-        "line": 54,
+        "line": 56,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -418,7 +418,7 @@
         "symbol": "./structured-consultation.js"
       },
       {
-        "line": 1077,
+        "line": 1078,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       }
@@ -493,12 +493,12 @@
         "symbol": "generate"
       },
       {
-        "line": 655,
+        "line": 729,
         "kind": "call",
         "symbol": "generate"
       },
       {
-        "line": 657,
+        "line": 731,
         "kind": "call",
         "symbol": "generate"
       }
@@ -738,7 +738,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 4290,
+        "line": 4283,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -793,12 +793,12 @@
     "file": "worker/routes/concept-consult.js",
     "matches": [
       {
-        "line": 5,
+        "line": 6,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 76,
+        "line": 174,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -850,6 +850,21 @@
     ]
   },
   {
+    "file": "worker/routes/destiny-story.js",
+    "matches": [
+      {
+        "line": 15,
+        "kind": "import-or-injected-call",
+        "symbol": "../lib/gemini.js"
+      },
+      {
+        "line": 55,
+        "kind": "call",
+        "symbol": "callGeminiText"
+      }
+    ]
+  },
+  {
     "file": "worker/routes/dream.js",
     "matches": [
       {
@@ -873,17 +888,17 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 4705,
+        "line": 4765,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 6272,
+        "line": 6337,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 6609,
+        "line": 6675,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -938,37 +953,37 @@
     "file": "worker/routes/karma-destiny-ai.js",
     "matches": [
       {
-        "line": 14,
+        "line": 15,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 34,
+        "line": 35,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 1726,
+        "line": 1782,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1753,
+        "line": 1809,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1841,
+        "line": 1897,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 1881,
+        "line": 1937,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2349,
+        "line": 2405,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1008,12 +1023,12 @@
         "symbol": "../lib/structured-consultation.js"
       },
       {
-        "line": 848,
+        "line": 850,
         "kind": "call",
         "symbol": "callGeminiJsonWithRetry"
       },
       {
-        "line": 1205,
+        "line": 1207,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1083,7 +1098,7 @@
         "symbol": "../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 1163,
+        "line": 1160,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1098,22 +1113,22 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 37,
+        "line": 39,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-provider-errors.mjs"
       },
       {
-        "line": 47,
+        "line": 49,
         "kind": "import-or-injected-call",
         "symbol": "../../lib/gemini-input-token-limit.mjs"
       },
       {
-        "line": 2308,
+        "line": 2323,
         "kind": "call",
         "symbol": "callGeminiText"
       },
       {
-        "line": 2462,
+        "line": 2482,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1128,7 +1143,7 @@
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 162,
+        "line": 168,
         "kind": "call",
         "symbol": "callGeminiText"
       }
@@ -1358,12 +1373,12 @@
     "file": "worker/yeongnyangi/question-followup.ts",
     "matches": [
       {
-        "line": 27,
+        "line": 29,
         "kind": "import-or-injected-call",
         "symbol": "../lib/gemini.js"
       },
       {
-        "line": 176,
+        "line": 181,
         "kind": "call",
         "symbol": "callGeminiText"
       }

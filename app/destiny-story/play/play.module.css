@@ -1,0 +1,497 @@
+/* 운명 서사 — 개발용 플레이 화면. 안내자가 영냥이라 밤 테마(data-cd-theme="night")다.
+   색·간격은 --cd-* 토큰만 쓰고 여기서 다시 선언하지 않는다. 장식 없이 여백과 가는 선으로 나눈다(reading.module.css 와 같은 방침). */
+
+.page {
+  --dsp-serif: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  min-height: 100dvh;
+  /* 아래 여백은 하단 내비(.cd-mnav)가 마지막 줄을 가리지 않게 넉넉히 둔다. */
+  padding: 0 0 var(--cd-space-16);
+  background: var(--cd-bg);
+  color: var(--cd-text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.column {
+  display: grid;
+  gap: var(--cd-space-5);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-inline: var(--cd-space-4);
+}
+
+.column > * {
+  min-width: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.note {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--cd-space-12) var(--cd-space-4);
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+  text-align: center;
+}
+
+/* ── 시작 전 ─────────────────────────────────────────── */
+
+.head {
+  padding-top: var(--cd-space-8);
+}
+
+.kicker {
+  margin: 0 0 var(--cd-space-2);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--dsp-serif);
+  font-size: var(--cd-fs-display);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: var(--cd-space-3) 0 0;
+  font-size: 1.0625rem;
+  line-height: var(--cd-lh-body);
+}
+
+.sub {
+  margin: var(--cd-space-2) 0 0;
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.startBox {
+  display: grid;
+  gap: var(--cd-space-4);
+  padding-top: var(--cd-space-4);
+  border-top: 1px solid var(--cd-line);
+}
+
+.startBox > .sub {
+  margin: 0;
+}
+
+.alert {
+  margin: 0;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-sm, 8px);
+  background: var(--cd-surface);
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+}
+
+/* ── 진행: 장면 그림과 막 ─────────────────────────────── */
+
+.stage {
+  display: grid;
+  gap: var(--cd-space-4);
+  /* 그림은 열의 좌우 여백까지 꽉 채운다. */
+  margin-inline: calc(var(--cd-space-4) * -1);
+}
+
+.sceneArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--cd-surface);
+}
+
+.stageText {
+  padding-inline: var(--cd-space-4);
+}
+
+.actTitle {
+  margin: 0;
+  font-family: var(--dsp-serif);
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.progress {
+  display: grid;
+  gap: var(--cd-space-2);
+  margin-top: var(--cd-space-3);
+}
+
+.turns {
+  font-size: var(--cd-fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-text-muted);
+}
+
+.track,
+.bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--cd-r-pill, 999px);
+  background: var(--cd-surface-2);
+  box-shadow: inset 0 0 0 1px var(--cd-text-muted);
+}
+
+.track {
+  height: 4px;
+}
+
+.trackFill {
+  display: block;
+  height: 100%;
+  background: var(--cd-accent);
+}
+
+/* ── 장면 본문 ───────────────────────────────────────── */
+
+.scenes {
+  display: grid;
+  gap: var(--cd-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene {
+  display: grid;
+  gap: var(--cd-space-3);
+  /* 새 장면으로 옮길 때 상단 머리말에 가려지지 않게 한다. */
+  scroll-margin-top: var(--cd-space-16);
+  color: var(--cd-text-muted);
+}
+
+.scene + .scene {
+  padding-top: var(--cd-space-6);
+  border-top: 1px solid var(--cd-line);
+}
+
+.scene[data-latest] {
+  color: var(--cd-text);
+}
+
+.narration {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: var(--cd-lh-body);
+}
+
+.bubble {
+  justify-self: end;
+  max-width: 85%;
+  margin: 0;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-accent);
+  border-radius: var(--cd-r-md, 16px);
+  border-bottom-right-radius: var(--cd-r-sm, 4px);
+  background: var(--cd-surface-2);
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-ui);
+  color: var(--cd-text);
+}
+
+.writing {
+  margin: 0;
+  font-size: var(--cd-fs-sm);
+  color: var(--cd-text-muted);
+}
+
+/* ── 선택지와 직접 쓰기 ──────────────────────────────── */
+
+.actions {
+  display: grid;
+  gap: var(--cd-space-5);
+  padding-top: var(--cd-space-5);
+  border-top: 1px solid var(--cd-line-strong);
+}
+
+.choices {
+  display: grid;
+  gap: var(--cd-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  font: inherit;
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-medium);
+  line-height: var(--cd-lh-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.choice:hover:not(:disabled) {
+  border-color: var(--cd-accent);
+}
+
+.choice:focus-visible,
+.textarea:focus-visible,
+.statsPanel summary:focus-visible {
+  outline: 2px solid var(--cd-focus-ring);
+  outline-offset: 2px;
+}
+
+.choice:disabled,
+.textarea:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.write {
+  display: grid;
+  gap: var(--cd-space-2);
+}
+
+.writeLabel {
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-line-strong);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-surface);
+  color: var(--cd-text);
+  font: inherit;
+  /* 16px 아래면 iOS 가 입력할 때 화면을 확대한다. */
+  font-size: max(1rem, var(--cd-fs-body));
+  line-height: var(--cd-lh-ui);
+  resize: vertical;
+}
+
+.textarea::placeholder {
+  color: var(--cd-text-muted);
+}
+
+.writeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cd-space-3);
+}
+
+.count {
+  font-size: var(--cd-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-text-muted);
+}
+
+/* ── 능력치·점수 막대 ────────────────────────────────── */
+
+.statsPanel {
+  padding-top: var(--cd-space-2);
+  border-top: 1px solid var(--cd-line);
+}
+
+.statsPanel summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-bold);
+  cursor: pointer;
+  list-style: none;
+}
+
+.statsPanel summary::-webkit-details-marker {
+  display: none;
+}
+
+.statsPanel summary::after {
+  content: '▾';
+  color: var(--cd-text-muted);
+}
+
+.statsPanel[open] summary::after {
+  content: '▴';
+}
+
+.statsPanel > .sub {
+  margin: 0 0 var(--cd-space-4);
+}
+
+.stats {
+  display: grid;
+  gap: var(--cd-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--cd-space-2) var(--cd-space-3);
+}
+
+.statName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-2);
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-medium);
+}
+
+.badge {
+  padding: 2px var(--cd-space-2);
+  border: 1px solid var(--cd-accent);
+  border-radius: var(--cd-r-pill, 999px);
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-medium);
+  color: var(--cd-accent);
+}
+
+.statValue {
+  font-size: var(--cd-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-text-muted);
+}
+
+.delta {
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.bar {
+  grid-column: 1 / -1;
+}
+
+.base,
+.gain {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+.base {
+  background: var(--cd-text-muted);
+}
+
+.gain {
+  background: var(--cd-accent);
+}
+
+/* ── 엔딩 ────────────────────────────────────────────── */
+
+.ending {
+  display: grid;
+  gap: var(--cd-space-4);
+  padding-top: var(--cd-space-6);
+  border-top: 1px solid var(--cd-line-strong);
+}
+
+.ending > * {
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.endingTitle {
+  font-family: var(--dsp-serif);
+  font-size: var(--cd-fs-display);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  text-wrap: balance;
+}
+
+.score {
+  display: grid;
+  gap: var(--cd-space-4);
+  padding: var(--cd-space-5) var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-surface);
+}
+
+.score > * {
+  margin: 0;
+}
+
+.blockTitle {
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cd-space-2);
+}
+
+.totalValue {
+  font-family: var(--dsp-serif);
+  font-size: 3rem;
+  font-weight: var(--cd-fw-bold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.totalUnit {
+  font-size: var(--cd-fs-body);
+  color: var(--cd-text-muted);
+}
+
+.grade {
+  font-size: 1.0625rem;
+  font-weight: var(--cd-fw-medium);
+  line-height: var(--cd-lh-body);
+}
+
+@media (min-width: 760px) {
+  .page {
+    padding-top: var(--cd-space-8);
+  }
+
+  .stage {
+    margin-inline: 0;
+  }
+
+  .sceneArt {
+    border-radius: var(--cd-r-md, 16px);
+  }
+
+  .stageText {
+    padding-inline: 0;
+  }
+}

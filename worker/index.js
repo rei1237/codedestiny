@@ -1775,6 +1775,11 @@ const app = {
         return withCorsHeaders(request, env, await handleYogaGuruRoutes(request, env));
       }
 
+      if (url.pathname === "/api/destiny-story/sessions" || url.pathname.startsWith("/api/destiny-story/sessions/")) {
+        const { handleDestinyStoryPlay } = await import("./routes/destiny-story.js");
+        return withCorsHeaders(request, env, await handleDestinyStoryPlay(request, env));
+      }
+
       if (url.pathname === "/api/destiny-story/preview") {
         const { handleDestinyStoryPreview } = await import("./routes/destiny-story.js");
         return withCorsHeaders(request, env, await handleDestinyStoryPreview(request, env));
