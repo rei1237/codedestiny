@@ -295,11 +295,15 @@ html:not([lang="ko"]) .yh-trustbar,html:not([lang="ko"]) .yh-compare{display:non
 .yh-portrait-stage { height:clamp(136px,19vw,220px); width:100%; display:grid; place-items:center; }
 .yh-character-art { height:100%; max-width:100%; position:relative; aspect-ratio:1; }
 .yh-character-art[data-form="human"] { aspect-ratio:5/6; }
-/* The 5:6 poster carries the expression atlas. The greeting sprites are square busts. */
-.yh-home .yh-character-art[data-form="human"] .yh-human-performance {
-  inset: auto 0 0;
-  aspect-ratio: 1;
-  mask-image: linear-gradient(#000 88%, transparent);
+/* The 600 × 720 rig and the resting portrait share a single crop and anchor. */
+.yh-home .yh-character-art[data-form="human"] canvas.yh-human-performance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 5/6;
+  pointer-events: none;
+  border-radius: 0;
 }
 .yh-character-art img { display:block; width:100%; height:100%; }
 .yh-character-art [data-face] { position:absolute; pointer-events:none; background-repeat:no-repeat; }

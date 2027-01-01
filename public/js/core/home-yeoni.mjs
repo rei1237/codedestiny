@@ -57,48 +57,60 @@ if (art) {
     for (let i=0; i<4; i++) petals.appendChild(document.createElement('i'));
     hero.appendChild(petals);
   }
+  let performanceReady;
+  let actingFrame;
+  function clearHumanAct() {
+    if (actingFrame !== undefined) cancelAnimationFrame(actingFrame);
+    actingFrame = undefined;
+    activeAct?.remove();
+    activeAct = undefined;
+  }
+  function releaseHumanAct() {
+    const pending = performanceReady;
+    performanceReady = undefined;
+    pending?.then(player => player.destroy(), () => {});
+  }
   async function perform(action, current) {
-    const sheet = new Image();
-    sheet.src = '/images/fortune-tea-house/hanbok-yeoni/' + action + '.webp';
-    try { await sheet.decode(); } catch { if (turn === current) refresh(); return; }
-    if (turn !== current) return;
-    const ratio = sheet.naturalWidth / sheet.naturalHeight;
-    const count = Number.isFinite(ratio) && Math.round(ratio) > 1 ? Math.round(ratio) : 6;
-    const layer = document.createElement('span');
-    layer.className = 'yh-human-performance';
-    layer.setAttribute('aria-hidden','true');
-    const cells = [0,1].map(() => {
-      const cell = document.createElement('span');
-      cell.style.cssText = 'position:absolute;inset:0;border-radius:inherit;background-repeat:no-repeat;opacity:0';
-      cell.style.backgroundImage = 'url(' + sheet.src + ')';
-      cell.style.backgroundSize = count*100 + '% auto';
-      layer.appendChild(cell);
-      return cell;
-    });
-    art.appendChild(layer);
-    activeAct = layer;
-    const forward = Array.from({length:count}, (_, frame) => frame);
-    const order = action === 'offer' ? forward.concat(forward.slice(0, -1).reverse()) : forward;
-    const hold = action === 'offer' ? 200 : 320;
-    const fades = [];
-    function show(step) {
-      if (turn !== current) return;
-      if (step >= order.length) { timer = setTimeout(() => refresh(), 650); return; }
-      const cell = cells[step % 2];
-      cells[(step + 1) % 2].style.zIndex = '1';
-      cell.style.zIndex = '2';
-      cell.style.backgroundPosition = order[step]*100/(count-1) + '% 50%';
-      fades[step % 2]?.cancel();
-      fades[step % 2] = cell.animate([{opacity:step ? 0 : 1},{opacity:1}],{duration:120,easing:'ease-out',fill:'forwards'});
-      timer = setTimeout(() => show(step + 1), hold);
+    // Only download the larger existing portrait when a greeting requests it.
+    if (!performanceReady) {
+      const request = import('./home-yeoni-motion.mjs').then(({ prepareHumanAct }) =>
+        prepareHumanAct(base, () => {
+          if (performanceReady !== request) return;
+          releaseHumanAct();
+          refresh();
+        })
+      );
+      performanceReady = request;
     }
-    show(0);
+    let player;
+    try { player = await performanceReady; }
+    catch {
+      // Retain the expression response on devices without a working WebGL context.
+      if (current === turn) { releaseHumanAct(); refresh({ face: 'smile', name: 'petals' }); }
+      return;
+    }
+    if (current !== turn) return;
+    const start = performance.now();
+    function render(now) {
+      if (turn !== current) return;
+      const elapsed = Math.max(0, now - start) / 1000;
+      if (elapsed >= 3 || document.hidden || preference.matches || !enabled || !visible || constrained()) {
+        refresh();
+        return;
+      }
+      try { player.draw(action, elapsed); }
+      catch { releaseHumanAct(); refresh({ face: 'smile', name: 'petals' }); return; }
+      actingFrame = requestAnimationFrame(render);
+    }
+    render(start);
+    if (current !== turn) return;
+    activeAct = player.canvas;
+    art.appendChild(activeAct);
   }
   function refresh(reaction) {
     const current = ++turn;
     clearTimeout(timer);
-    activeAct?.remove();
-    activeAct = undefined;
+    clearHumanAct();
     patch.hidden = true;
     effect.hidden = true;
     if (toggle) toggle.checked = enabled;
@@ -124,7 +136,7 @@ if (art) {
       });
       return;
     }
-    if (reaction?.action && art.animate) { void perform(reaction.action, current); return; }
+    if (reaction?.action && form === 'human') { void perform(reaction.action, current); return; }
     // Human and pig share the expression atlas timing when the full stage is not mounted.
     frames(form).then(info => {
       if (current !== turn) return;
@@ -194,7 +206,14 @@ if (art) {
   });
   observer.observe(art);
   document.addEventListener('visibilitychange', refresh);
-  window.addEventListener('pagehide', () => { ++turn; clearTimeout(timer); activeAct?.remove(); petals.hidden = true; patch.hidden = true; });
+  window.addEventListener('pagehide', () => {
+    ++turn;
+    clearTimeout(timer);
+    clearHumanAct();
+    releaseHumanAct();
+    petals.hidden = true;
+    patch.hidden = true;
+  });
   window.addEventListener('pageshow', refresh);
   preference.addEventListener('change', refresh);
   connection?.addEventListener('change', () => refresh());
