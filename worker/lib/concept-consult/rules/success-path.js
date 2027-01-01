@@ -53,7 +53,7 @@ const METHOD = Object.freeze({
 const UNLOCK = Object.freeze({
   self: "같은 목표를 가진 사람 한 명을 정해 매주 진행을 나눈다",
   output: "배운 것이나 만든 것을 일주일에 한 번 남에게 보여 준다",
-  wealth: "한 달 수입과 지출을 적고, 내 일의 값을 숫자로 말해 본다",
+  wealth: "한 달 수입과 지출을 적고, 내가 한 일의 값을 숫자로 말해 본다",
   officer: "작은 약속 하나를 정한 날에 끝내는 기록을 쌓는다",
   parent: "한 가지 주제를 정해 매일 같은 시간에 읽고 한 줄로 정리한다",
 });
@@ -84,6 +84,13 @@ function careerOf(facts, held) {
   };
 }
 
+// 수가 같은 묶음이 있으면 "가장 많다"고 하지 않는다. 십성 분포와 어긋난 말이 본문에 나온다.
+function mainBasis({ group, top, season }) {
+  const tied = KINDS.filter((kind) => kind !== top && group[kind] === group[top]).map((kind) => GROUP[kind]);
+  if (!tied.length) return `${GROUP[top]} ${group[top]}개로 가장 많다`;
+  return `${GROUP[top]} ${group[top]}개로 ${tied.join("·")}과 수가 같${season === top ? "고, 태어난 달의 힘이라 앞세운다" : "아 함께 가장 많다"}`;
+}
+
 /**
  * @param {{ facts: Array<{ id: string, value: unknown, detail?: object }> }} args
  * @returns {{ id: string, version: number, value: object, from: string[], counts: object }}
@@ -107,11 +114,13 @@ export function successPathRule({ facts = [] } = {}) {
     value: {
       type: path.type,
       line: `${METHOD[second].way}, ${path.action} 성공에 가까워진다`,
-      mainSkill: { ...skill(top), basis: `${GROUP[top]} ${group[top]}개로 가장 많다` },
+      mainSkill: { ...skill(top), basis: mainBasis(read) },
       supportSkill: { ...skill(second), basis: second === season ? `태어난 달의 글자가 ${BRANCH_KO[month.branch]}, 곧 ${GROUP[second]}이다` : group[second] ? `${GROUP[second]} ${group[second]}개가 뒤를 받친다` : `${GROUP[second]}이 없어 먼저 키울 힘이다` },
       openSkills: others.filter((kind) => kind !== second).map((kind) => SKILL[kind].name),
-      lockedSkills: locked.map((kind) => ({ ...skill(kind), basis: `${GROUP[kind]}이 원국의 천간과 지지 본기에 없다`, open: UNLOCK[kind] })),
-      growOrder: need.map((kind, at) => ({ order: at + 1, name: SKILL[kind].name, practice: UNLOCK[kind] })),
+      lockedSkills: locked.map((kind) => ({ ...skill(kind), basis: `${GROUP[kind]}이 원국의 천간과 지지 본기에 없다` })),
+      growOrder: need.map((kind, at) => ({ order: at + 1, name: SKILL[kind].name, state: group[kind] ? "이미 켜져 있어 더 키울 힘" : "아직 잠겨 있어 새로 열 힘" })),
+      // 연습은 할 일 장만 읽는다. 능력 설명에 붙여 두면 장마다 같은 연습을 권한다.
+      practices: need.map((kind) => ({ name: SKILL[kind].name, practice: UNLOCK[kind] })),
       fits: [...path.fields, METHOD[second].field],
       avoids: [...path.avoid],
       habit: tierHabitOf(read),

@@ -50,6 +50,11 @@ var SajuReadingDepth = (() => {
     // 정본 액땜 케이스(lib/saju/remedy/) 주입·카드. 값은 소비처 id CSV(today-saju, natal-static, samjae, new-year, heukwol,
     // tea-house, ziwei-ai), 'true' 는 전부 켠다. 빈 값이면 전부 끈다. 소비처는 remedyFactsOn(env, id) 로만 읽는다.
     SAJU_REMEDY_FACTS_V1: "today-saju,natal-static,samjae,new-year,heukwol,tea-house,ziwei-ai",
+    // 인생 보정(좋았던 해·힘들었던 해, docs/context/life-calibration.md). 2027-01-01 처리방침 개정 시행과 함께 켰다(네오 지시).
+    // 값은 소비처 id CSV. api 는 입력·철회·삭제 API 이므로 소비처를 꺼도 남긴다. 'true' 는 쓰지 않는다 — 운의 길흉을 직접 묻는
+    // 상품에만 싣는다(영냥이, 연이·네오 한 질문 상담 fortune-chat, 신년운세 new-year 총운 장, 연이 찻집 사주, 사주 AI 상담). neo·love-codex·fusion 은 배선은 있지만 일부러 넣지 않았다.
+    // 새 기록에만 고정되고, id 를 지우면 저장된 핀이 있어도 그 소비처는 꺼진다(lifeCalibrationPinned).
+    LIFE_CALIBRATION_V1: "api,yeongnyangi,fortune-chat,new-year,tea-house,saju-ai",
     // 승인 판정 주문에 타고난 성향 근거를 판정 규칙과 함께 싣는다(worker/lib/natal-trait-evidence.js, 2026-12-17). 값은 소비처 id CSV, 'true' 는 전부.
     // 새 기록을 시작할 때만 읽고, 만든 줄을 기록에 그대로 저장한다. 비우면 새 기록부터 빠지고 저장된 줄은 그 기록이 끝날 때까지 쓴다.
     NATAL_TRAIT_FACTS_V1: "fusion,guardian,love-codex",

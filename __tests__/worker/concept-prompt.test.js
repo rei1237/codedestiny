@@ -39,7 +39,7 @@ describe("buildConceptSystemPrompt", () => {
     expect(prompt).toContain('- 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").');
     expect(prompt).toContain('- "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.');
     expect(prompt).toContain("- 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.");
-    expect(prompt).toContain('9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고');
+    expect(prompt).toContain('9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신의 일", "당신이 거둔 성과"처럼 바꿔 부르고');
     expect(prompt).toContain("10. 근거는 문장 속에 풀어 씁니다.");
     expect(prompt).toContain("영어로 적힌 항목 이름은 본문에 쓰지 않습니다.");
     expect(prompt).toContain('연·월·일은 "2027년 3월"처럼 숫자로 씁니다.');
@@ -135,6 +135,12 @@ describe("buildConceptChapterTask", () => {
     expect(task(0, ["me"])).not.toContain("[이 상담의 판정]");
   });
 
+  test("동사 \"나는\"은 사람을 가리키는 말이 아니라 바꾸지 않는다", () => {
+    const task = buildConceptChapterTask({ product: { inputs: ["me"] }, chapter: { id: "years", purpose: "성과", evidence: ["successWindows"] }, chapterTitle: "제목",
+      evidence: { derived: [{ id: "successWindows", value: { summary: "성과가 나는 해: 2028년" } }] } });
+    expect(bundleOf(task).derived).toEqual([{ label: "성과가 나는 해", value: { summary: "성과가 나는 해: 2028년" } }]);
+  });
+
   test("오늘 날짜를 알려 이미 지난 때를 권하지 않게 하고, 투자 권유를 막는다", () => {
     const task = buildConceptChapterTask({ product, chapter: product.chapters[1], chapterTitle: "제목", evidence, today: "2026-12-10" });
     expect(task).toContain("오늘 날짜: 2026-12-10 (올해는 21일 남음 — 올해 이야기는 한 문장으로 줄이고 다가올 때를 중심으로). 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.\n\n[근거 묶음]");
@@ -201,6 +207,23 @@ describe("장 분량과 출력 모양", () => {
     expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([6, 9, 12, 12, 12]);
     expect(conceptChapterOutput(900)).toContain("문단은 9개입니다");
     expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 9, items: { type: "STRING" } });
+  });
+
+  test("장이 정한 마지막 문단이 있으면 첫 생성과 보강이 그 말만 따른다", () => {
+    const closing = "버릇이 나오기 직전의 신호 하나.";
+    expect(conceptChapterOutput(900, { closing })).toContain(`- 마지막 문단: ${closing}`);
+    expect(conceptChapterOutput(900, { closing })).not.toContain("오늘 할 행동 하나");
+    expect(conceptExtendPrompt("초안", 2, { closing })).toContain("오늘 할 일·연습·숙제를 넣지 않습니다");
+    expect(conceptExtendPrompt("초안", 2)).not.toContain("연습·숙제");
+    expect(conceptChapterOutput(900, { closing: "" })).toBe(conceptChapterOutput(900));
+  });
+
+  test("판정도 promptFields 로 그 장이 쓸 칸만 넘긴다", () => {
+    const chapter = { ...product.chapters[1], promptFields: { charmTail: ["main"] } };
+    const task = buildConceptChapterTask({ product, chapter, chapterTitle: "제목", budget: { targetChars: 700, minChars: 500 }, evidence, today: "2027-01-01" });
+    const text = JSON.stringify(task);
+    expect(text).toContain("달빛 꼬리");
+    expect(text).not.toContain("바람 꼬리");
   });
 
   test("할 일 세 가지 장은 문단 계획과 보강에서 네 번째 할 일을 막는다", () => {

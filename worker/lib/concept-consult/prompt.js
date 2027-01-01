@@ -26,10 +26,10 @@ const RULES = `[지킬 것]
 6. 같은 문장과 같은 근거 설명을 다른 장에서 되풀이하지 않습니다. [앞 부분 요지]에 있는 내용은 한 줄로만 잇습니다.
 7. derived 의 값(예: 유형)은 이미 정해진 결과입니다. 바꾸거나 다른 유형을 제안하지 않습니다. 값에 해나 달이 여럿이면 앞의 몇 개만 고르지 않고 모두 말합니다. 유형·판정 이름은 문장에 그대로 잇지 않고 작은따옴표로 묶어 부릅니다.
 8. lifeHistory 가 있으면 좋았던 해·힘들었던 해를 예시와 행동 조언에만 씁니다. 계산 결과를 그것에 맞춰 바꾸지 않습니다.
-9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고, "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
+9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신의 일", "당신이 거둔 성과"처럼 바꿔 부르고 "내 일", "나의 가치"라고 쓰지 않습니다. "나"·"내"는 상담하는 자신을 말할 때만 씁니다.
 10. 근거는 문장 속에 풀어 씁니다. 값 목록이나 소수점 점수를 그대로 옮기지 않고 "가장 강하다", "거의 없다"처럼 말하며, 용어는 처음 나올 때 쉬운 말로 바로 풉니다. 영어로 적힌 항목 이름은 본문에 쓰지 않습니다.
 11. 연·월·일은 "2027년 3월"처럼 숫자로 씁니다. 정미년처럼 "년"이 붙은 간지는 그 해의 이름, 임인월처럼 "월"이 붙은 간지는 그 달의 이름이니 서로 바꿔 쓰지 않습니다.
-12. 이 장의 목적, note, 오늘 날짜, [앞 부분 요지], 판정 안내는 상담자만 보는 메모입니다. 그 문장을 본문에 옮기지 않고, 본문에서 "이 장", "앞 장", "요지", "근거 묶음"을 말하지 않습니다.
+12. 이 장의 목적, note, 오늘 날짜, [앞 부분 요지], 판정 안내는 상담자만 보는 메모입니다. 그 문장을 본문에 옮기지 않고, 본문에서 "이 장", "앞 장", "요지", "근거 묶음"을 말하지 않습니다. 근거는 글자·십성·별 이름으로 짚고, "성과가 나는 해에서 알려 주듯"처럼 근거의 항목 제목을 출처로 대지 않습니다.
 
 [하지 않는 것]
 - 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").
@@ -41,10 +41,10 @@ const RULES = `[지킬 것]
 
 // 용어 하나에 고정된 성격을 붙이는 풀이를 막는다. 풍수는 자체 규칙(HOME_RULES)이 같은 일을 하므로 붙이지 않는다.
 const DEPTH_RULES = `[근거를 읽는 순서]
-1. 먼저 일간이 힘이 있는지와 태어난 계절을 보고, 그다음 십성·합충·신살을 그 위에 얹습니다. 같은 십성도 일간의 힘과 놓인 자리(연·월·일·시, 겉으로 드러났는지 속에 숨었는지)에 따라 다르게 풉니다. 십성 하나에 정해진 성격을 붙이지 않습니다.
+1. 먼저 일간이 힘이 있는지와 태어난 계절을 보고, 그다음 십성·합충·신살을 그 위에 얹습니다. 같은 십성도 일간의 힘과 놓인 자리(연·월·일·시, 겉으로 드러났는지 속에 숨었는지)에 따라 다르게 풉니다. 십성 하나에 정해진 성격을 붙이지 않되 기본 뜻은 바꾸지 않습니다. 비견·겁재는 스스로 밀고 나가는 힘, 식신·상관은 만들고 표현하는 힘, 편재·정재는 값과 기회를 챙기는 힘, 편관·정관은 책임과 기준을 지키는 힘, 편인·정인은 배우고 받아들이는 힘입니다.
 2. 중요한 결론은 서로 다른 근거 두 개가 같은 쪽을 가리킬 때 세웁니다. 근거가 엇갈리면 한쪽을 숨기지 않고, 어떤 때 어느 쪽이 나오는지로 말합니다.
 3. 오행이 적거나 없다는 이유만으로 그 오행을 채우라고 하지 않습니다. 많아도 쓰임이 있고 적어도 탈이 없을 수 있으니 생활에서 드러나는 모습으로 말합니다.
-4. 자미두수의 별은 그 자체로 좋거나 나쁘지 않습니다. 궁의 주제, 별의 힘, 근거에 적힌 맞은편·함께 보는 궁을 묶어 풉니다. 근거에 없는 궁이나 별은 꺼내지 않습니다.
+4. 자미두수의 별은 그 자체로 좋거나 나쁘지 않습니다. 궁의 주제, 별의 힘, 근거에 적힌 맞은편·함께 보는 궁을 묶어 풉니다. 근거에 없는 궁이나 별은 꺼내지 않습니다. 별 이름을 줄지어 늘어놓지 않고, 처음 나올 때 쉬운 뜻을 붙입니다.
 5. 때를 말할 때는 그때 할 선택과 미룰 선택을 짝으로 말합니다.
 6. 덕담으로 덮거나 겁을 주지 않습니다. 잘 쓰면 어떻게 되고 지나치면 어떻게 되는지를 같은 근거에서 말합니다.
 
@@ -130,7 +130,8 @@ export function conceptChapterEvidence(evidence, chapter) {
 }
 
 // 근거 id 는 코드에서만 쓴다. 지시문에 id 를 그대로 넣은 2026-12-27 실호출에서 "contactWindows 데이터가" 같은 문장이 나왔다.
-const ROW_NAMES = Object.freeze({
+// quality.js 는 이 이름이 본문에 출처처럼 나온 곳을 뺀다.
+export const ROW_NAMES = Object.freeze({
   bowlType: "돈그릇 유형", wealthWindows: "돈이 들어오기 좋은 해", wealthCautionYears: "돈을 조심할 해",
   charmTail: "꼬리 유형", spouseType: "배우자 유형", marriageWindows: "결혼하기 좋은 해", marriageCautionYears: "결혼을 조심할 해",
   reunionVerdict: "재회 판독", crushStage: "썸 판정", slumpVerdict: "권태기 판정", contactWindows: "먼저 움직이기 좋은 달",
@@ -139,9 +140,10 @@ const ROW_NAMES = Object.freeze({
 });
 
 // 근거의 "나"·"내"는 상담받는 사람이다. 상담하는 쪽의 "나"와 섞이지 않게 "당신"으로 바꿔 넘긴다.
+// "성과가 나는 해"의 "나는"은 동사라 그대로 둔다(앞말이 "가·이"로 끝난다).
 const SELF_WORDS = Object.freeze([
   [/(?<![가-힣])내(?=\s쪽)/gu, "당신"],
-  [/(?<![가-힣])(?:나의|내)(?=\s)/gu, "당신의"], [/(?<![가-힣])내가(?=\s)/gu, "당신이"], [/(?<![가-힣])나는(?=\s)/gu, "당신은"],
+  [/(?<![가-힣])(?:나의|내)(?=\s)/gu, "당신의"], [/(?<![가-힣])내가(?=\s)/gu, "당신이"], [/(?<![가-힣]|[가이] )나는(?=\s)/gu, "당신은"],
   [/(?<![가-힣])나를(?=\s)/gu, "당신을"], [/(?<![가-힣])나와(?=\s)/gu, "당신과"], [/(?<![가-힣])나(?=\s|에게|부터)/gu, "당신"],
 ]);
 function toYou(value) {
@@ -161,16 +163,17 @@ function distributionWords(text) {
   return ["가장 강함", "뚜렷함", "약함", "없음"].map((name) => [name, rows.filter(([, count]) => level(count) === name).map(([star]) => star)])
     .filter(([, names]) => names.length).map(([name, names]) => `${name}: ${names.join("·")}`).join(" / ");
 }
-const BRIGHTNESS = Object.freeze({ 묘: "강한", 왕: "강한", 득: "보통인", 리: "보통인", 평: "보통인", 불: "약한", 함: "약한" });
+// 보통인 별은 이름만 넘긴다. "힘이 보통인 천부"가 문장마다 되풀이됐다(2027-01-01 실호출).
+const BRIGHTNESS = Object.freeze({ 묘: "강한", 왕: "강한", 득: "보통", 리: "보통", 평: "보통", 불: "약한", 함: "약한" });
 function plainWords(value, stars) {
   if (typeof value === "string") {
     const text = distributionWords(value).replace(/ \d+(?:\.\d+)?점$/u, "");
-    return stars ? text.replace(/\s*괄호 안은 별의 밝기\([^)]*\)입니다\./gu, "").replace(/([가-힣]{2})\(([묘왕득리평불함])\)/gu, (_, star, grade) => `힘이 ${BRIGHTNESS[grade]} ${star}`) : text;
+    return stars ? text.replace(/\s*괄호 안은 별의 밝기\([^)]*\)입니다\./gu, "").replace(/([가-힣]{2})\(([묘왕득리평불함])\)/gu, (_, star, grade) => (BRIGHTNESS[grade] === "보통" ? star : `힘이 ${BRIGHTNESS[grade]} ${star}`)) : text;
   }
   if (Array.isArray(value)) return value.filter((item) => item?.past !== true).map((item) => plainWords(item, stars));
   if (!value || typeof value !== "object") return value;
   return Object.fromEntries(Object.entries(value).filter(([key]) => key !== "score" || "max" in value).map(([key, item]) => {
-    if (key === "brightness") return [key, `힘이 ${BRIGHTNESS[item] || item}`];
+    if (key === "brightness") return [key, BRIGHTNESS[item] === "보통" ? "보통" : `힘이 ${BRIGHTNESS[item] || item}`];
     if (key === "pillar" && /^[가-힣]{2}$/u.test(item) && (value.month || value.year)) return [key, `${item}${value.month ? "월" : "년"}`];
     if (key === "month" && /^\d{4}-\d{2}$/u.test(item)) return [key, `${item.slice(0, 4)}년 ${Number(item.slice(5))}월`];
     return [key, plainWords(item, stars)];
@@ -202,12 +205,15 @@ function todayNote(today) {
   return `오늘 날짜: ${today}${yearEnd}. 할 일의 기한과 좋은 때는 오늘 이후에서만 고릅니다.`;
 }
 
-// 풍수의 근거 한 건에는 여러 장의 조언이 함께 있다. 그림·요약·모순 검사용 원본은 보존한다.
+// 근거 한 건에 여러 장의 조언이 함께 있으면 그 장이 맡은 칸만 넘긴다(promptFields). 그림·요약·모순 검사용 원본은 보존한다.
+// 통째로 넘긴 성공 상담은 여는 연습 하나를 여섯 장이 모두 권했다(2027-01-01 실호출).
+function pickFields(row, fields) {
+  if (!fields) return row;
+  return { id: row.id, label: row.label, value: Object.fromEntries(fields.filter((key) => row.value?.[key] != null).map((key) => [key, row.value[key]])) };
+}
+
 function homePromptFact(row, fields) {
-  if (fields) {
-    const value = Object.fromEntries(fields.filter((key) => row.value?.[key] != null).map((key) => [key, row.value[key]]));
-    return { id: row.id, label: row.label, value };
-  }
+  if (fields) return pickFields(row, fields);
   if (row.plain && row.plain === row.value) return { id: row.id, label: row.label, value: row.value };
   return row;
 }
@@ -223,6 +229,7 @@ export function buildConceptChapterTask({ product, chapter, chapterTitle, budget
   const home = product?.id === "feng-shui";
   // 시각을 몰라도 여는 상품(풍수·성공의 길)은 그때 쓰는 장 목적을 따로 갖는다.
   const withoutTime = (home || product?.optionalBirthTime) && bundle.unknown.includes("birthTime");
+  bundle.derived = bundle.derived.map((row) => pickFields(row, chapter.promptFields?.[row.id]));
   if (home) bundle.facts = bundle.facts.map((row) => homePromptFact(row, chapter.promptFields?.[row.id]));
   return [
     "[이번 장]",
@@ -258,8 +265,11 @@ export const conceptResponseSchema = (count) => ({
 /** 할 일 세 가지를 주는 장인가. 문단 수만 정해 주면 할 일이 다섯 가지로 늘어나므로 문단 계획을 따로 준다. */
 export const isConceptActionChapter = (chapter) => /할 일 세 가지/u.test(chapter?.purpose || "");
 
+// 할 일을 한 장에 모은 상품은 다른 장의 마지막 문단을 closing 으로 따로 정한다. 공통 지시(규칙 3·실행 조언 원칙)가 장마다 행동을 요구해 같은 조언이 되풀이됐다.
+const CLOSING_ONLY = "- 이 장의 목적과 위에 적힌 것 말고는 오늘 할 일·연습·숙제를 권하지 않습니다. 행동 조언을 쓰라는 다른 지시보다 이 줄이 먼저입니다. 권하고 싶은 자리에는 생활 장면이나 까닭을 더 씁니다.";
+
 /** 장 지시 맨 끝에 붙이는 문단 계획과 출력 모양. */
-export function conceptChapterOutput(targetChars, { actions = false } = {}) {
+export function conceptChapterOutput(targetChars, { actions = false, closing = "" } = {}) {
   const count = conceptParagraphCount(targetChars, { actions });
   return [
     "[쓰는 방법]",
@@ -270,15 +280,15 @@ export function conceptChapterOutput(targetChars, { actions = false } = {}) {
       "- 마지막 문단: 셋 가운데 오늘 먼저 시작할 하나와 그 까닭.",
     ] : [
     `- 가운데 문단 ${count - 2}개: 이 장의 목적에 적힌 내용을 하나씩 나눠 맡습니다. 문단마다 근거 하나가 드러나는 생활 장면을 그리고, 그때의 마음과 그렇게 되는 이유를 이어서 말합니다. 앞 문단의 장면을 되풀이하지 않습니다.`,
-    "- 마지막 문단: 이 장의 주제에서만 나오는 오늘 할 행동 하나와, 잘되고 있는지 알아보는 방법.",
+    ...(closing ? [`- 마지막 문단: ${closing}`, CLOSING_ONLY] : ["- 마지막 문단: 이 장의 주제에서만 나오는 오늘 할 행동 하나와, 잘되고 있는지 알아보는 방법."]),
     ]),
-    "근거가 적어도 문단을 줄이거나 합치지 않습니다. 그 문단이 맡은 장면과 행동을 더 구체적으로 씁니다.",
+    `근거가 적어도 문단을 줄이거나 합치지 않습니다. 그 문단이 맡은 장면과 ${closing ? "까닭" : "행동"}을 더 구체적으로 씁니다.`,
     `JSON {"body":["첫 문단","다음 문단"]} 모양 하나만 출력하세요. 전체 목표는 공백 제외 약 ${targetChars}자이고 제목·목차·번호·마크다운은 넣지 않습니다.`,
   ].join("\n");
 }
 
 /** 분량만 모자랄 때: 초안은 두고 사이에 넣을 문단만 받는다. 전체를 다시 쓰게 하면 초안을 그대로 베껴 냈다. */
-export function conceptExtendPrompt(draft, count, { actions = false } = {}) {
+export function conceptExtendPrompt(draft, count, { actions = false, closing = "" } = {}) {
   return [
     "[이미 쓴 본문]", draft,
     "[쓰는 방법]",
@@ -286,6 +296,7 @@ export function conceptExtendPrompt(draft, count, { actions = false } = {}) {
     actions
       ? "- 할 일은 이미 쓴 세 가지뿐입니다. 새 할 일을 더하지 않고, 문단마다 그 가운데 하나를 골라 막히기 쉬운 순간과 푸는 방법을 말합니다."
       : "- 이 장의 목적 가운데 이미 쓴 본문이 덜 다룬 내용을 문단마다 하나씩 맡습니다. 근거가 드러나는 새로운 생활 장면, 그때의 마음, 그렇게 되는 이유를 이어서 말합니다.",
+    ...(closing ? ["- 새 문단에는 오늘 할 일·연습·숙제를 넣지 않습니다. 행동 조언을 쓰라는 다른 지시보다 이 줄이 먼저입니다."] : []),
     "- 새 문단은 이 장의 답이나 까닭을 다시 요약하며 시작하지 않습니다. 첫 문장부터 아직 나오지 않은 생활 장면으로 들어갑니다.",
     "- 이미 쓴 문장과 장면, 답과 행동 제안은 되풀이하지 않습니다. 이미 풀어 준 용어·해·달의 뜻도 다시 설명하지 않고 이름만 부릅니다. 이미 쓴 답과 어긋나는 말도 하지 않습니다.",
     'JSON {"body":["새 문단","다음 새 문단"]} 모양 하나만 출력하세요. 제목·목차·번호·마크다운은 넣지 않습니다.',

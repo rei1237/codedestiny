@@ -228,3 +228,62 @@ a.supportLink {
   .hero .copy .intro { margin-bottom: 12px; }
   .hero .copy .price { margin-block: 10px 14px; }
 }
+
+/* The plum tree fades into the existing room, behind the text and clear of the cat. */
+:global(#home) .hero .room::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 54%;
+  background: linear-gradient(90deg,transparent, color-mix(in srgb,var(--yn-deep) 68%,transparent) 25%,var(--yn-deep) 62%), var(--room-landscape) left center / cover no-repeat;
+  mask-image: linear-gradient(90deg, currentColor, transparent 98%);
+  opacity: .68;
+  pointer-events: none;
+}
+:global(#home) .hero .copy .brandName {
+  color: var(--yn-gold-hover);
+}
+:global(#home) .hero .copy .identity {
+  color: var(--yn-gold);
+  font: 700 .94rem/1.55 var(--room-serif);
+}
+:global(#home) .hero .copy .trust {
+  color: color-mix(in srgb,var(--yn-ivory) 45%,var(--yn-muted));
+  font-size: .875rem;
+  text-wrap: pretty;
+}
+:global(#home) .hero .copy .trust a {
+  color: var(--yn-ivory);
+}
+@media (max-width:899px) {
+  :global(#home) .hero .room::after { display: none; }
+}
+@media (max-width:699px) {
+  :global(#home) .hero .copy {
+    position: relative;
+    isolation: isolate;
+  }
+  :global(#home) .hero .copy::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    inset: 0 -18px auto;
+    aspect-ratio: 3 / 2;
+    max-height: 100%;
+    background:
+      radial-gradient(ellipse 41% 55% at 50% 47%,var(--yn-deep) 20%,transparent),
+      linear-gradient(to bottom,var(--yn-deep),transparent 19%,var(--yn-deep) 98%),
+      var(--room-landscape) center top / cover no-repeat;
+    opacity: .45;
+  }
+  :global(#home) .hero .copy .intro {
+    font-size: clamp(.9375rem, 3.85vw, 1rem);
+    line-height: 1.65;
+    font-weight: 500;
+    word-break: keep-all;
+    text-wrap: balance;
+  }
+  :global(#home) .hero .copy .brandName { font-size: clamp(2rem, 8.9vw, 2.4rem); }
+  :global(#home) .hero .copy .trust { border-color: var(--room-rule); }
+}
