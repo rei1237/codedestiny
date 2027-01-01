@@ -10,6 +10,7 @@ import { MOONLIT_GUARDIAN_PACK as pack } from '../../lib/destiny-story/packs/moo
 import { DESTINY_STORY_WORKS } from '../../lib/destiny-story/catalog.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import fs from 'node:fs';
+import { buildStoryTurnPrompt } from '../../lib/destiny-story/engine/turn-prompt.mjs';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
 const profile = compileDestinyProfile({ calendarType: 'solar', birthPlace: place, birthDate: '1992-08-15', birthTime: '14:30', gender: 'F' }, { asOf: '2027-01-02' });
@@ -97,7 +98,26 @@ test('서사 생성기 출력은 고쳐 쓰고, 본문이 비었을 때만 다�
   assert.deepEqual(normalizeTurnOutput(raw, state, { lastTurn: true }).choices, []);
   assert.deepEqual(normalizeTurnOutput({ ...raw, narration: '  ' }, state), { ok: false, code: 'EMPTY_NARRATION' });
   assert.equal(normalizeTurnOutput({ narration: '본문', choices: 'x' }, state).ok, true);
+  // 문단 없이 한 덩어리로 온 본문만 문장 경계에서 나눈다. 따옴표 안에서는 끊지 않고, 이미 나뉜 본문은 그대로 둔다.
+  const lump = '문을 열자 은빛 향이 감돌아요. 바닥에는 푸른 모래가 깔려 있어요. '.repeat(4) + '"어서 와요. 오래 기다렸어요. 천천히 들어와요." 영냥이가 말해요. ' + '수호령이 곁에서 빛나요. 당신은 숨을 골라요. '.repeat(8);
+  const split = normalizeTurnOutput({ ...raw, narration: lump }, state).narration;
+  assert.ok(split.split('\n\n').length >= 3);
+  assert.equal(split.replace(/\n\n/g, ' '), lump.trim());
+  assert.ok(split.split('\n\n').every((p) => (p.match(/"/g) || []).length % 2 === 0));
+  assert.equal(normalizeTurnOutput({ ...raw, narration: '첫 문단이에요.\n\n둘째 문단이에요.' }, state).narration, '첫 문단이에요.\n\n둘째 문단이에요.');
   assert.equal(clipUserMessage('  '), null);
   assert.equal(clipUserMessage('a'.repeat(999)).length, STORY_TURN_LIMITS.userMessage);
   assert.deepEqual(STORY_TURN_RESPONSE_SCHEMA.required, ['judgment', 'narration', 'choices']);
+});
+
+test('턴 프롬프트는 뒤 막의 사건을 따로 알려 이 막에서 앞당겨 쓰지 않게 한다', () => {
+  const work = DESTINY_STORY_WORKS.find((item) => item.key === pack.key);
+  const brief = { nature: '결', growStat: 'will', grow: '장점', mend: '', help: '' };
+  const build = (state) => buildStoryTurnPrompt({ pack, work, state, brief, statNames: {}, scenes: [] });
+  const first = build(createStoryState(profile, pack));
+  assert.match(first.user, /\[뒤 막의 사건\][\s\S]*3막 「이름을 붙이는 새벽」/);
+  assert.match(first.system, /\[뒤 막의 사건\]에 적힌 일은 이 막에서 일어나지 않는다/);
+  let state = createStoryState(profile, pack);
+  while (storyPosition(state, pack).actIndex < pack.acts.length - 1) state = applyStoryTurn(state, pack, { stat: 'will', stance: 'lean', intensity: 1 });
+  assert.doesNotMatch(build(state).user, /\[뒤 막의 사건\]/);
 });
