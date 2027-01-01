@@ -147,7 +147,7 @@ export async function seedConceptConsult(product, original, { today = kstToday()
     const title = chapterTitle(chapter);
     const prompt = buildConceptChapterTask({ product, chapter, chapterTitle: title, budget: budgets[index], evidence, today });
     return { id: chapter.id, title, titleKey: chapter.titleKey, evidence: [...chapter.evidence],
-      minChars: budgets[index].minChars, targetChars: budgets[index].targetChars, actions: isConceptActionChapter(chapter),
+      minChars: budgets[index].minChars, targetChars: budgets[index].targetChars, actions: isConceptActionChapter(chapter), closing: chapter.closing || "",
       prompt: owner ? appendQuestionFit(prompt, {
         service: "concept-consult", question, locale: "ko", includeQuestion: true,
         owner: chapter === owner ? "이번 장" : `다른 장(${chapterTitle(owner)}) — 이번 장은 제 역할만 한다`,

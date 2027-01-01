@@ -140,6 +140,39 @@ describe("오타와 되풀이 교정", () => {
   });
 });
 
+describe("말투와 근거 표기 교정", () => {
+  const fix = (body, id = "successPath") => checkConceptChapter({
+    body, chapter: { id: "c", evidence: [id] }, budget: {},
+    evidence: { facts: [], derived: [{ id, value: { type: "한 분야를 깊이 파는 길" } }], timing: [] },
+  }).body;
+
+  test("깨진 낱말을 바로잡는다", () => {
+    expect(fix("일을 끝낸 홀조함 속에서 시간을 숫자로 환상해 봅니다.")).toBe("일을 끝낸 홀가분함 속에서 시간을 숫자로 환산해 봅니다.");
+  });
+
+  test("근거 제목을 출처처럼 댄 말만 빼고, 뜻으로 쓴 문장은 둔다", () => {
+    expect(fix("성공으로 가는 길에서 알려주듯 당신은 준비가 깊습니다.")).toBe("당신은 준비가 깊습니다.");
+    const kept = "이 행동이 성공으로 가는 길을 받쳐 줍니다.";
+    expect(fix(kept)).toBe(kept);
+  });
+
+  test("상담받는 사람을 당신으로 부르고, 혼잣말과 '내다'는 둔다", () => {
+    expect(fix("내가 거둔 성과와 내 몫을 적습니다.")).toBe("당신이 거둔 성과와 당신의 몫을 적습니다.");
+    for (const kept of ['"내 몫은 얼마인가요?"라고 묻습니다.', "시간을 내 일을 정리합니다.", "한 달 내 성과를 봅니다."]) expect(fix(kept)).toBe(kept);
+  });
+
+  test("별의 힘은 강하거나 약할 때 처음 한 번만 말한다", () => {
+    expect(fix("힘이 보통인 천부와 힘이 약한 천상이 있습니다. 힘이 약한 천상은 조율합니다.")).toBe("천부와 힘이 약한 천상이 있습니다. 천상은 조율합니다.");
+  });
+
+  test("궁과 그 궁의 별을 한 문장에서 풀어 쓰면 근거 인용으로 센다", () => {
+    const row = { id: "ziweiCareerStars", label: "관록궁의 별", value: "주성 천상(함)", detail: { main: [{ name: "천상" }] } };
+    const run = (body) => checkConceptChapter({ body, chapter: { id: "c", evidence: [row.id] }, budget: {}, evidence: { facts: [row] } }).ok;
+    expect(run("관록궁에 자리한 천상은 조율하는 힘입니다.")).toBe(true);
+    expect(run("관록궁을 봅니다. 천상은 조율하는 힘입니다.")).toBe(false);
+  });
+});
+
 describe("repairBudget", () => {
   test("보강 횟수는 장 수와 같다(장마다 최대 한 번)", () => {
     const chapters = (count) => ({ chapters: Array.from({ length: count }, (_, index) => ({ id: `c${index}` })) });

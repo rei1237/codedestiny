@@ -26,10 +26,15 @@ test('수가 같은 묶음이 있으면 가장 많다고 하지 않고 태어난
   expect(basis).toBe('인성 2개로 식상·비겁과 수가 같고, 태어난 달의 힘이라 앞세운다');
 });
 
-test('원국에 없는 십성은 잠긴 능력이고 여는 연습이 붙는다', () => {
-  const [locked] = judge().lockedSkills;
+test('원국에 없는 십성은 잠긴 능력이고, 키울 순서는 켜짐과 잠김을 밝히며 연습은 따로 담는다', () => {
+  const out = judge();
+  const [locked] = out.lockedSkills;
   expect(locked.basis).toBe('비겁이 원국의 천간과 지지 본기에 없다');
-  expect(locked.open).toBeTruthy();
+  const lockedNames = out.lockedSkills.map((row) => row.name);
+  out.growOrder.forEach((row) => expect(row.state).toContain(lockedNames.includes(row.name) ? '아직 잠겨' : '이미 켜져'));
+  expect(out.practices.map((row) => row.name)).toEqual(out.growOrder.map((row) => row.name));
+  expect(out.practices.every((row) => row.practice)).toBe(true);
+  expect(JSON.stringify([out.lockedSkills, out.growOrder])).not.toContain(out.practices[0].practice);
 });
 
 test('태어난 시간을 모르면 세 기둥으로 답하고 자미두수를 쓰지 않았다고 밝힌다', () => {

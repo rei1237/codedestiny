@@ -39,7 +39,7 @@ describe("buildConceptSystemPrompt", () => {
     expect(prompt).toContain('- 불행을 단정하는 예언("반드시 헤어진다", "크게 다친다").');
     expect(prompt).toContain('- "참고용입니다", "정확하지 않을 수 있습니다" 같은 면책·유보 문장, 글자 수 언급.');
     expect(prompt).toContain("- 운명이 정해져 바꿀 수 없다는 말. 흐름을 말하고 선택은 사람에게 둡니다.");
-    expect(prompt).toContain('9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신"으로 바꿔 부르고');
+    expect(prompt).toContain('9. 질문과 목적에 적힌 "나"·"내"는 상담받는 사람을 가리킵니다. 본문에서는 "당신의 일", "당신이 거둔 성과"처럼 바꿔 부르고');
     expect(prompt).toContain("10. 근거는 문장 속에 풀어 씁니다.");
     expect(prompt).toContain("영어로 적힌 항목 이름은 본문에 쓰지 않습니다.");
     expect(prompt).toContain('연·월·일은 "2027년 3월"처럼 숫자로 씁니다.');
@@ -207,6 +207,23 @@ describe("장 분량과 출력 모양", () => {
     expect([604, 972, 1263, 1872, 4000].map(conceptParagraphCount)).toEqual([6, 9, 12, 12, 12]);
     expect(conceptChapterOutput(900)).toContain("문단은 9개입니다");
     expect(conceptResponseSchema(conceptParagraphCount(900)).properties.body).toEqual({ type: "ARRAY", minItems: 9, items: { type: "STRING" } });
+  });
+
+  test("장이 정한 마지막 문단이 있으면 첫 생성과 보강이 그 말만 따른다", () => {
+    const closing = "버릇이 나오기 직전의 신호 하나.";
+    expect(conceptChapterOutput(900, { closing })).toContain(`- 마지막 문단: ${closing}`);
+    expect(conceptChapterOutput(900, { closing })).not.toContain("오늘 할 행동 하나");
+    expect(conceptExtendPrompt("초안", 2, { closing })).toContain("오늘 할 일·연습·숙제를 넣지 않습니다");
+    expect(conceptExtendPrompt("초안", 2)).not.toContain("연습·숙제");
+    expect(conceptChapterOutput(900, { closing: "" })).toBe(conceptChapterOutput(900));
+  });
+
+  test("판정도 promptFields 로 그 장이 쓸 칸만 넘긴다", () => {
+    const chapter = { ...product.chapters[1], promptFields: { charmTail: ["main"] } };
+    const task = buildConceptChapterTask({ product, chapter, chapterTitle: "제목", budget: { targetChars: 700, minChars: 500 }, evidence, today: "2027-01-01" });
+    const text = JSON.stringify(task);
+    expect(text).toContain("달빛 꼬리");
+    expect(text).not.toContain("바람 꼬리");
   });
 
   test("할 일 세 가지 장은 문단 계획과 보강에서 네 번째 할 일을 막는다", () => {
