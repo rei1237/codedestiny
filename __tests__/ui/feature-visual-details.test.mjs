@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { renderFeatureDetailPanels } from '../../js/feature-detail-panels.mjs';
 import { currentFreeCraftedPanel, FREE_CRAFTED_NOTICE } from '../../js/free-crafted-panel-policy.mjs';
 import { isFreeFortuneFeatureKey } from '../../js/core/free-fortune-policy.mjs';
+import { createAssetCacheKeys } from '../../scripts/lib/asset-cache-keys.mjs';
 import { getBillingFeaturePricing } from '../../worker/lib/billing-feature-registry.js';
 
 const catalog = JSON.parse(fs.readFileSync('public/feature-details/catalog.json', 'utf8'));
@@ -141,6 +142,8 @@ test('restored hero artwork, catalog reuse, and collection previews stay in sync
   const clean = value => String(value || '').replace(/\/$/, '');
   const verified = Object.values(generated.items).filter(item => item.verification === 'verified');
   const wrappers = [...fragment.querySelectorAll('.tarot-tile__img-wrap')];
+  const cacheKeys = createAssetCacheKeys(process.cwd());
+  const versioned = path => `${path}?v=${cacheKeys.resolve(path, 'index.html').key}`;
   let mappedCards = 0;
 
   assert.equal(wrappers.length, 56);
@@ -177,9 +180,14 @@ test('restored hero artwork, catalog reuse, and collection previews stay in sync
     }
     if (!expected) continue;
     mappedCards++;
+    const thumbnail = expected;
+    if (slug === 'karma-destiny-ai') expected = versioned(thumbnail);
     assert.equal(wrapper.getAttribute('data-img-src'), expected, `${slug}: collection preview is stale`);
     const staticImage = wrapper.querySelector('img');
     if (staticImage) assert.equal(staticImage.getAttribute('src'), expected, `${slug}: static and deferred previews differ`);
+    if (slug === 'karma-destiny-ai') {
+      assert.equal(staticImage?.getAttribute('srcset'), `${expected} 320w, ${versioned(thumbnail.replace('-320.webp', '-640.webp'))} 640w`);
+    }
   }
   assert.equal(mappedCards, 47);
   assert.equal(wrappers.length - mappedCards, 9);
