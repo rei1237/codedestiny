@@ -168,7 +168,12 @@ afterEach(() => {
 });
 
 describe("운명 찻집 사주 — 시기 근거 테이블", () => {
-  test("대운·다년 세운이 프롬프트의 timingFacts 로 전달된다", async () => {
+  // 세운은 입춘(2월 4일 전후)에 바뀐다. 1월은 아직 지난해 간지다.
+  test.each([
+    ["입춘 전", "2027-01-15T03:00:00Z", 2026],
+    ["입춘 뒤", "2027-03-01T03:00:00Z", 2027],
+  ])("대운·다년 세운이 프롬프트의 timingFacts 로 전달된다 (%s)", async (_label, now, sewoonYear) => {
+    jest.useFakeTimers({ now: new Date(now), doNotFake: ['performance', 'nextTick', 'queueMicrotask', 'setImmediate', 'clearImmediate'] });
     callGeminiTextMock.mockImplementation(async () => ({ ok: false, error: "blocked" }));
 
     await postConsult(consultBody());
@@ -181,13 +186,13 @@ describe("운명 찻집 사주 — 시기 근거 테이블", () => {
     expect(timingFacts.daewoonRows).toHaveLength(8);
     expect(timingFacts.daewoonRows[0]).toMatchObject({ pillar: "갑자", startYear: 2000, endYear: 2009 });
     expect(timingFacts.daewoonRows.some((row) => row.isCurrent === true)).toBe(true);
-    // 세운은 올해부터 +5년, 총 6행.
+    // 세운은 지금의 사주 해부터 +5년, 총 6행.
     expect(timingFacts.sewoonRows).toHaveLength(6);
-    expect(timingFacts.sewoonRows[0].year).toBe(new Date().getUTCFullYear());
+    expect(timingFacts.sewoonRows[0].year).toBe(sewoonYear);
     timingFacts.sewoonRows.forEach((row) => expect(row.pillar).toMatch(/^[가-힣]{2}$/));
     // 대운이 있으면 구간(PERIOD) 해상도까지 답할 수 있다.
     expect(timingFacts.resolution).toBe("PERIOD");
-    expect(timingFacts.availableYears).toContain(new Date().getUTCFullYear());
+    expect(timingFacts.availableYears).toContain(2027);
     expect(prompt.guestReading.todayKst).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(prompt.guestReading.guests.length).toBeGreaterThan(0);
     expect(prompt.guestReading.guests.length).toBeLessThanOrEqual(12);
