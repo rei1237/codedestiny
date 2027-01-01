@@ -68,6 +68,7 @@ test('other service presentation changes preserve named payment, storage and par
     // 베다 resumeSavedConsultation은 확인할 기록과 조회 실패를 표시한다. 기존 pollVedicResult 호출과 오류 전달은 유지한다.
     // 숙요 loadRecentConsultation은 웹에도 조회 중·해제 상태를 표시한다. SukuyoCompatibilityAiClient는 웹툰에서 두 사람의 입력으로
     // 연결하고, 로그인 복귀·구매 요약과 기존 상담 확인을 구분한다. 웹은 링크의 cid를 먼저 열고 조회 중 새 결제 버튼을 숨긴다.
+    // 신년 loadFormFromProfileCard 기준은 고른 프로필을 인생 경험 보정용으로 기억하는 한 줄을 포함한다(2027-01-01). 폼 채우기는 같다.
     // 결제 제출·권한 판정·저장·파싱 함수 및 그 밖의 기존 해시는 그대로 보존한다.
     const previous = JSON.parse(fs.readFileSync('__tests__/fixtures/result-presentation-preservation.json', 'utf8')).functions[file];
     const current = functions(fs.readFileSync(file,'utf8'));
