@@ -31,7 +31,7 @@ Code Destiny는 한국어 운세·상담 서비스다. 한국어로 보고한다
 | 등급 | 범위 | 검증 |
 |---|---|---|
 | 경량 | 문구·CSS·마크업 | 관련 파일만 수정 → `check:fast` 1회. 전체 빌드·전체 테스트를 따로 돌리지 않는다 |
-| 일반 | 컴포넌트·라우트·스크립트 | `check:fast`(standard 자동) |
+| 일반 | 컴포넌트·라우트 | `check:fast`(standard 자동, node 테스트는 변경 파일 관련분만 — 전체는 CI). lib/·scripts/·config/ 는 critical 승격 |
 | 고위험 | 결제·인증·DB·배포 | 자동 critical + CLAUDE.md 의 RED 절차 |
 
 - 최종 보고: 수정 파일·의도·유지 정책·명령과 출력·남은 확인. 실행하지 않은 검사는 미검증.

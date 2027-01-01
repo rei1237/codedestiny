@@ -313,7 +313,8 @@ async function verifyMainGate() {
   }
   const aggregate = jobBody(workflow, "ci-required");
   assert(/if:\s*\$\{\{\s*always\(\)\s*\}\}/.test(aggregate), `${prWorkflow} ci-required must report even when an upstream lane fails.`);
-  for (const dependency of ["classify", "fast", "guards", "build", "critical"]) {
+  // node-tests·jest-tests 는 test:node·test:jest 를 나눠 도는 샤드 잡이다. 집계에서 빠지면 테스트 실패가 초록불이 된다.
+  for (const dependency of ["classify", "fast", "guards", "node-tests", "build", "critical", "jest-tests"]) {
     assert(new RegExp(`needs:\\s*\\[[^\\]]*\\b${dependency.replace("-", "\\-")}\\b`).test(aggregate), `${prWorkflow} ci-required must depend on ${dependency}.`);
   }
 }

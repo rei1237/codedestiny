@@ -655,7 +655,7 @@ jobs:
   #    (36fc7373ef · 7642022208 · c6dcf87c60). 테스트는 그대로 두고 샤드로 나눠 동시에 돌린다.
   #    샤드가 빠지면 테스트가 조용히 사라지므로 __tests__/release/paid-flow-test-shards.test.js 가
   #    1/N~N/N 이 모두 있는지 본다.
-  # critical 은 pr-ci 가 test:jest(critical 잡)와 test:node(guards 잡)를 이미 돌린다. 판정이 비면 돌린다.
+  # critical 은 pr-ci 가 test:jest(jest-tests 잡)와 test:node(node-tests 잡)를 이미 돌린다. 판정이 비면 돌린다.
   # 수동 실행은 pr-ci 가 함께 돌지 않으므로 티어와 상관없이 돌린다.
   paid-flow-tests:
     name: paid-flow-tests (${{ matrix.suite }} ${{ matrix.shard }})

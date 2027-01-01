@@ -28,12 +28,16 @@ import { fileURLToPath } from "node:url";
 
 import { TIERS } from "./resolve-ci-tier.mjs";
 
-/** 워크플로의 `needs` 순서와 같다. runsKey 가 없는 lane 은 티어로 기대값을 유도할 수 없다. */
+/** 워크플로 ci-required 의 `needs` 와 같은 집합이다. runsKey 가 없는 lane 은 티어로 기대값을 유도할 수 없다. */
 const LANES = [
   { label: "Typecheck and lint", runsEnv: "RUNS_FAST", resultEnv: "FAST_RESULT", tierKey: null },
   { label: "Static guards", runsEnv: "RUNS_GUARDS", resultEnv: "GUARDS_RESULT", tierKey: null },
+  // test:node 샤드 잡(매트릭스). 결론은 샤드 전체의 집계다 — 하나라도 실패·취소면 success 가 아니다.
+  { label: "Node tests", runsEnv: "RUNS_GUARDS", resultEnv: "NODE_TESTS_RESULT", tierKey: null },
   { label: "Build Pages and Worker", runsEnv: "RUNS_BUILD", resultEnv: "BUILD_RESULT", tierKey: "runsBuild" },
   { label: "Critical checks", runsEnv: "RUNS_CRITICAL", resultEnv: "CRITICAL_RESULT", tierKey: "runsCritical" },
+  // test:jest 샤드 잡(매트릭스).
+  { label: "Jest tests", runsEnv: "RUNS_CRITICAL", resultEnv: "JEST_TESTS_RESULT", tierKey: "runsCritical" },
 ];
 
 function read(env, key) {
@@ -185,6 +189,32 @@ function selfTest() {
       ok({ TIER: "fast", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "false", RUNS_CRITICAL: "false", FAST_RESULT: "failure", GUARDS_RESULT: "success", BUILD_RESULT: "skipped", CRITICAL_RESULT: "skipped" }),
       1,
     ],
+    // ── 샤드 잡(2027-01-01): 테스트는 guards·critical 잡 밖에서 돈다 ────────
+    [
+      "node 테스트 샤드가 실패 — guards 잡은 성공",
+      ok({ TIER: "fast", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "false", RUNS_CRITICAL: "false", FAST_RESULT: "success", GUARDS_RESULT: "success", NODE_TESTS_RESULT: "failure", BUILD_RESULT: "skipped", CRITICAL_RESULT: "skipped" }),
+      1,
+    ],
+    [
+      "node 테스트 샤드가 돌아야 하는데 skipped",
+      ok({ TIER: "fast", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "false", RUNS_CRITICAL: "false", FAST_RESULT: "success", GUARDS_RESULT: "success", NODE_TESTS_RESULT: "skipped", BUILD_RESULT: "skipped", CRITICAL_RESULT: "skipped" }),
+      1,
+    ],
+    [
+      "node 테스트 샤드 결론이 집계에 전달되지 않음(needs·env 누락)",
+      ok({ TIER: "fast", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "false", RUNS_CRITICAL: "false", FAST_RESULT: "success", GUARDS_RESULT: "success", NODE_TESTS_RESULT: "", BUILD_RESULT: "skipped", CRITICAL_RESULT: "skipped" }),
+      1,
+    ],
+    [
+      "jest 샤드가 취소 — critical 잡은 성공",
+      ok({ TIER: "critical", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "true", RUNS_CRITICAL: "true", FAST_RESULT: "success", GUARDS_RESULT: "success", BUILD_RESULT: "success", CRITICAL_RESULT: "success", JEST_TESTS_RESULT: "cancelled" }),
+      1,
+    ],
+    [
+      "jest 샤드 결론이 집계에 전달되지 않음(needs·env 누락)",
+      ok({ TIER: "critical", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "true", RUNS_CRITICAL: "true", FAST_RESULT: "success", GUARDS_RESULT: "success", BUILD_RESULT: "success", CRITICAL_RESULT: "success", JEST_TESTS_RESULT: "" }),
+      1,
+    ],
     [
       "워크플로 취소 — cancelled 는 통과가 아니다",
       ok({ TIER: "critical", RUNS_FAST: "true", RUNS_GUARDS: "true", RUNS_BUILD: "true", RUNS_CRITICAL: "true", FAST_RESULT: "success", GUARDS_RESULT: "success", BUILD_RESULT: "cancelled", CRITICAL_RESULT: "success" }),
@@ -192,10 +222,16 @@ function selfTest() {
     ],
   ];
 
-  for (const [label, env, minProblems] of cases) {
+  for (const [label, base, minProblems] of cases) {
+    // 샤드 잡은 같은 조건으로 도는 옆 lane 과 같은 결론을 기본값으로 둔다. 사례가 직접 적은 값이 우선한다.
+    const env = { ...(base.GUARDS_RESULT === undefined ? {} : { NODE_TESTS_RESULT: base.GUARDS_RESULT }), ...(base.CRITICAL_RESULT === undefined ? {} : { JEST_TESTS_RESULT: base.CRITICAL_RESULT }), ...base };
     const problems = auditLanes(env);
     if (minProblems === 0 && problems.length !== 0) {
       throw new Error(`self-test "${label}" 는 합격해야 하는데 ${problems.length}건 걸렸습니다: ${problems.join(" / ")}`);
+    }
+    // 샤드 사례는 샤드 lane 하나만 어긋나게 만들었다. 다른 이유로 걸리면 사례가 낡은 것이다.
+    if (/샤드/.test(label) && !(problems.length === 1 && /(?:Node|Jest) tests lane/.test(problems[0]))) {
+      throw new Error(`self-test "${label}" 는 샤드 lane 한 건만 잡아야 하는데: ${problems.join(" / ") || "(없음)"}`);
     }
     if (minProblems > 0 && problems.length < minProblems) {
       throw new Error(`self-test "${label}" 는 최소 ${minProblems}건을 잡아야 하는데 ${problems.length}건입니다.`);

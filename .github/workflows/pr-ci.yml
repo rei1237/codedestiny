@@ -272,10 +272,12 @@ jobs:
       #
       # fast 잡에 두는 이유: 이 가드들의 입력은 index.html·js/·styles/ 라 티어가 fast 로
       # 잡히는 변경에서도 깨어나야 한다. 실측 13.7초 / 296 tests (2026-08-23).
+      #
+      # 🔴 `npm run test:node` 는 2027-01-01 에 아래 node-tests 잡(3샤드)으로 옮겼다. 스위트가 1,000개
+      # 파일을 넘어 이 잡 안에서 922초를 썼다. 실행 조건(runs_guards)과 대상 파일은 그대로다.
       - name: Run the static UI guards the release runs
         run: |
           npm run fortune:build-data
-          npm run test:node
           npm run verify:neo-consultation-ui
           npm run verify:quantum-card-cascade
           # 종합 사주 풀이 해금 본문이 모바일·데스크탑 두 셸에서 실제로 보이는지 확인한다.
@@ -1123,12 +1125,8 @@ jobs:
         if: needs.classify.outputs.runs_critical == 'true'
         run: npm ci
 
-      # 전체 스위트는 60초 안팎이다. 파일 목록을 손으로 관리하면 새 테스트가 조용히
-      # 실행되지 않는 상태로 남는다(2026-08 에 48개 파일이 그랬다).
-      - name: Test
-        if: needs.classify.outputs.runs_critical == 'true'
-        # test:node already runs in the required guards lane for every tier.
-        run: npm run test:jest
+      # `npm run test:jest` 는 2027-01-01 에 아래 jest-tests 잡(2샤드)으로, test:node 는 node-tests 잡으로
+      # 옮겼다. 둘 다 CI required 가 요구한다. 실행 조건(runs_critical)과 대상 파일은 그대로다.
 
       - name: Verify Toss miniapp and offline platform contracts
         if: needs.classify.outputs.runs_critical == 'true'
@@ -1328,12 +1326,105 @@ jobs:
           retention-days: 1
           compression-level: 0
 
+  # 🔴 test:node 를 guards 잡에서 떼어 3샤드로 동시에 돌린다(2027-01-01). guards 잡 안에서 922초를 써
+  #    CI 전체가 약 24분이었다. 검사는 줄이지 않았다 — `node --test --test-shard=i/n` 은 같은 파일 목록을
+  #    순서대로 나눠 모든 파일이 정확히 한 샤드에서 돈다. 샤드가 빠지거나 겹치면 테스트가 조용히
+  #    사라지므로 모든 샤드가 먼저 __tests__/release/ci-test-shards.test.js 를 샤드 없이 돌려
+  #    1/N~N/N 구성·CI required 연결·실제 분할(합집합 = 전체, 겹침 없음)을 확인한다.
+  #    준비 단계는 guards 잡과 같다: 일부 테스트가 git·Chromium·오늘자 운세 데이터를 쓴다.
+  node-tests:
+    name: Node tests (${{ matrix.shard }})
+    needs: classify
+    if: needs.classify.outputs.runs_guards == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify Playwright APT source is safe for browser guards
+        run: node scripts/verify-playwright-apt-source.mjs
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright Chromium for browser guards
+        run: npx playwright install --with-deps chromium
+
+      # __tests__/fortune/* 는 KST 오늘자 fortune/data/daily-*.json 을 읽는다(.gitignore 대상).
+      - name: Build daily fortune data for the tests
+        run: npm run fortune:build-data
+
+      - name: Verify the shards cover every test exactly once
+        run: node --test __tests__/release/ci-test-shards.test.js
+
+      - name: Run node test shard
+        env:
+          CD_NODE_TEST_SHARD: ${{ matrix.shard }}
+        run: npm run test:node
+
+  # critical 잡의 `npm run test:jest` 를 2샤드로 나눈다. `jest --shard=i/n` 도 전체 목록을 나눌 뿐이고,
+  # 위 테스트가 --listTests 로 합집합과 겹침을 실제로 대조한다.
+  jest-tests:
+    name: Jest tests (${{ matrix.shard }})
+    needs: classify
+    if: needs.classify.outputs.runs_critical == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/2", "2/2"]
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build daily fortune data for the tests
+        run: npm run fortune:build-data
+
+      - name: Verify the shards cover every test exactly once
+        run: node --test __tests__/release/ci-test-shards.test.js
+
+      - name: Run jest shard
+        run: npm run test:jest -- --shard=${{ matrix.shard }}
+
   # 브랜치 룰셋은 내부 잡 이름 여럿 대신 이 한 이름만 요구한다. 내부 병렬화나 잡 분리는
   # ruleset 변경 없이 가능하다.
   ci-required:
     name: CI required
     if: ${{ always() }}
-    needs: [classify, fast, guards, build, critical]
+    needs: [classify, fast, guards, node-tests, build, critical, jest-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1369,6 +1460,8 @@ jobs:
           GUARDS_RESULT: ${{ needs.guards.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           CRITICAL_RESULT: ${{ needs.critical.result }}
+          NODE_TESTS_RESULT: ${{ needs.node-tests.result }}
+          JEST_TESTS_RESULT: ${{ needs.jest-tests.result }}
           TIER: ${{ needs.classify.outputs.tier }}
           RUNS_FAST: ${{ needs.classify.outputs.runs_fast }}
           RUNS_GUARDS: ${{ needs.classify.outputs.runs_guards }}

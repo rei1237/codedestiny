@@ -52,11 +52,13 @@ GREEN은 관련 파일부터 수정하고, RED는 위험·검증·롤백을 먼�
 5~15파일은 목표이며 필요한 회귀 확인을 막지 않는다. 관련 없는 전체 탐색·로그 전문·반복 읽기를 피한다.
 Do not scan or read the entire repository unless explicitly required. Use git grep/rg/git ls-files to locate relevant files first.
 npm run check:fast로 변경 기반 검사를 한 번 실행한다. 계획은 --plan. 위험 변경은 자동 승격되며 typecheck는 전체 incremental 1회다.
+check:fast의 node 테스트는 변경 파일을 언급하는 것만 돈다(0개면 "관련 node 테스트 없음 — 전체는 CI에서"). 전체 test:node(로컬 약 20분)는 critical 승격과 CI만 돌린다 — 로컬에서 따로 돌리지 않는다.
 경량(문구·CSS·마크업): 관련 파일만 수정 → check:fast 1회, 전체 빌드·전체 테스트를 따로 돌리지 않는다.
-일반(컴포넌트·라우트·스크립트): check:fast(standard 자동).
+일반(컴포넌트·라우트): check:fast(standard 자동). lib/·scripts/·config/ 등 공유 경로는 critical로 승격된다.
 고위험(결제·인증·DB·배포): 자동 critical + 위 RED 절차.
 로컬 Pages 빌드는 기존 --skip-build 계약을 유지한다. CI build 조건을 줄이려면 이 근거도 함께 갱신한다.
-CI 선택 실행은 10회 push 비교 전까지 shadow다. 기존 검사를 삭제하지 않는다.
+pr-ci 선택 실행의 shadow 10회 비교는 끝났다(2026-11-04). 새 차단 검사는 10회 push 비교 전까지 shadow로 둔다. 기존 검사를 삭제하지 않는다.
+CI는 test:node를 3샤드, Jest를 2샤드로 나눠 돌리고 `CI required`가 전부 요구한다. 샤드 수를 바꾸면 __tests__/release/ci-test-shards.test.js를 함께 고친다.
 결과: 수정 파일·의도·유지 정책·명령/출력·남은 위험. 실제 미실행은 미검증.
 검증한 변경 파일만 커밋한다. `git add .` 전에 `git status`와 `git diff --stat`을 반드시 본다. 멈출 때도 인수인계 문서만 남기고 로컬 변경을 방치하지 않는다. [전달 완료 필수 규칙](docs/context/delivery-and-ci.md#전달-완료-필수-규칙)을 따른다.
 push를 배포 승인으로 확대 해석하지 않는다. push는 스테이징까지이며, 프로덕션 승격은 명시적 1회 승인 때만 진행한다.
