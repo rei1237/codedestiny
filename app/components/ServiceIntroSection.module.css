@@ -493,3 +493,41 @@
     padding: 2.25rem 2.25rem 2.4rem;
   }
 }
+
+/* The product introduction follows its cover. Other YehwaCard consumers
+   keep their own palette, including plain cards and the review policy. */
+:global(html:lang(ko)) .section[data-moon-theme] .card {
+  --si-bg-top: var(--moon-sheet);
+  --si-bg: var(--moon-sheet);
+  --si-glow: transparent;
+  --si-border: var(--moon-edge);
+  --si-border-inner: var(--moon-rule);
+  --si-hi: transparent;
+  --si-shade: rgb(32 18 14 / .12);
+  --si-heading: var(--moon-ink);
+  --si-eyebrow: var(--moon-wine);
+  --si-text: var(--moon-text);
+  --si-strong: var(--moon-ink);
+  --si-ink: var(--moon-wine);
+  --si-moon-mid: var(--moon-metal);
+  --si-moon-lo: var(--moon-edge);
+  border-radius: 11px;
+  font-family: var(--moon-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:global(html:lang(ko)) .section[data-moon-theme] .card::before {
+  border-radius: 6px;
+}
+:global(html:lang(ko)) .section[data-moon-theme] .body :is(h1, h2, dt):not([class]) {
+  font-family: var(--moon-serif);
+  line-height: 1.5;
+}
+:global(html:lang(ko)) .section[data-moon-theme] .body :is(li, p, dd):not([class]) {
+  font-size: var(--moon-read-size);
+  line-height: 1.82;
+  text-wrap: pretty;
+}
+:global(html:lang(ko)) .section[data-moon-theme] .body > p:not([class]):first-child:has(+ h1) {
+  font-size: .9375rem;
+}

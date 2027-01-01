@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 
 import TodayMoonCard from "./TodayMoonCard";
 import { useEffect, useState } from "react";
@@ -189,13 +190,13 @@ export default function NakshatraResultClient() {
   const showUnified = view === "both" || view === "unified";
 
   return (
-    <main className={library.page}>
+    <main data-moon-theme="night" data-moon-reader="stars" className={library.page}>
 
       <div className="mx-auto w-full max-w-4xl">
         <nav className={library.nav}><Link href="/nakshatra/">달빛 서고로</Link><Link href="/records/">나의 기록</Link></nav>
         <img className={library.banner} src="/images/nakshatra/moonlight-library-960.webp" srcSet="/images/nakshatra/moonlight-library-480.webp 480w, /images/nakshatra/moonlight-library-960.webp 960w, /images/nakshatra/moonlight-library-1672.webp 1672w" sizes="(max-width: 760px) calc(100vw - 40px), 900px" width="1672" height="941" alt={imgAlt("nakshatraResultLibrary", "달빛과 별의 책이 놓인 서고")} />
         {/* 요약 헤더 */}
-        <header className="rounded-2xl border border-amber-200/20 bg-white/[0.03] p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.4)] md:p-8">
+        <header data-moon-cover className="rounded-2xl border border-amber-200/20 bg-white/[0.03] p-6 text-center shadow-[0_20px_60px_rgba(0,0,0,0.4)] md:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-amber-100/70">{copy.resultHeaderEyebrow}</p>
           <h1 className="mt-3 break-keep text-3xl font-bold leading-tight text-slate-50 md:text-4xl">
             <span className="text-blue-100">{dongyang.nameHan}宿</span>
@@ -213,6 +214,7 @@ export default function NakshatraResultClient() {
             <Chip>{copy.resultGanaChipPrefix}{india.ganaKo}</Chip>
           </div>
         </header>
+        <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
 
         {transparency.uncertainty && <p className={library.notice}>{transparency.uncertainty.note}<br />가능한 나크샤트라: {transparency.uncertainty.possibleNakshatras.join(' · ')}</p>}
         {data.lifeReading && <LifeReading topics={data.lifeReading} />}
@@ -240,8 +242,8 @@ export default function NakshatraResultClient() {
         {/* 동양 / 인도 2열 */}
         <div className={`mt-6 grid gap-4 ${view === "both" ? "md:grid-cols-2" : ""}`}>
           {showEast && (
-            <section className="rounded-2xl border border-blue-400/20 bg-blue-500/[0.06] p-5 md:p-6" aria-labelledby="east-h">
-              <h2 id="east-h" className="flex items-center gap-2 text-lg font-bold text-blue-100">
+            <section data-moon-page className="rounded-2xl border border-blue-400/20 bg-blue-500/[0.06] p-5 md:p-6" aria-labelledby="east-h">
+              <h2 data-moon-title id="east-h" className="flex items-center gap-2 text-lg font-bold text-blue-100">
                 <span aria-hidden="true">☯</span> {copy.resultEastSectionTitle} <span className="text-sm font-normal text-blue-200/80">{copy.resultEastSuffix}</span>
               </h2>
               <p className="mt-1 text-sm text-slate-200">{dongyang.archetypeTitle}</p>
@@ -280,8 +282,8 @@ export default function NakshatraResultClient() {
           )}
 
           {showIndia && (
-            <section className="rounded-2xl border border-amber-300/20 bg-amber-500/[0.05] p-5 md:p-6" aria-labelledby="india-h">
-              <h2 id="india-h" className="flex items-center gap-2 text-lg font-bold text-amber-100">
+            <section data-moon-page className="rounded-2xl border border-amber-300/20 bg-amber-500/[0.05] p-5 md:p-6" aria-labelledby="india-h">
+              <h2 data-moon-title id="india-h" className="flex items-center gap-2 text-lg font-bold text-amber-100">
                 <span aria-hidden="true">🕉</span> {copy.resultIndiaSectionTitle} <span className="text-sm font-normal text-amber-200/80">{copy.resultIndiaSuffix}</span>
               </h2>
               <p className="mt-1 break-keep text-sm text-slate-200">{india.deity} — {india.deityRole}</p>
@@ -321,8 +323,8 @@ export default function NakshatraResultClient() {
         {/* 통합 */}
         {showUnified && <NakshatraSay sectionKey="unified" />}
         {showUnified && (
-          <section className="mt-6 rounded-2xl border border-rose-300/25 bg-rose-500/[0.06] p-6 md:p-8" aria-labelledby="unified-h">
-            <h2 id="unified-h" className="text-lg font-bold text-rose-100">{copy.resultUnifiedTitle}</h2>
+          <section data-moon-page className="mt-6 rounded-2xl border border-rose-300/25 bg-rose-500/[0.06] p-6 md:p-8" aria-labelledby="unified-h">
+            <h2 data-moon-title id="unified-h" className="text-lg font-bold text-rose-100">{copy.resultUnifiedTitle}</h2>
             {unified.boundaryNote && (
               <p className="mt-3 rounded-xl border border-amber-300/30 bg-amber-400/10 px-4 py-3 text-sm leading-7 text-amber-50">
                 <span className="font-semibold">{copy.resultBoundaryLabel}</span>

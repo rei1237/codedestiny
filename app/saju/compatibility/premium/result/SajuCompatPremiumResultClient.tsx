@@ -28,6 +28,7 @@ import {
   type RetryOffer,
   type SessionPayload,
 } from "../_lib/premium-delivery";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import styles from "../premium.module.css";
 import ResultNextSteps from "@/components/fortune/ResultNextSteps";
 
@@ -180,8 +181,9 @@ export function SajuCompatPremiumReading({ result, saved = false }: { result: Pr
   const chapters = list(result.chapters).map(rec);
   const Title = saved ? "h2" : "h1";
   return (
-    <article className={styles.result}>
-      <header className={styles.hero}>
+    <article className={styles.result} data-moon-theme="paper" data-moon-reader="pair">
+      <header className={styles.hero} data-moon-cover>
+        <span className="moon-ornament" aria-hidden="true" />
         <p className={styles.eyebrow}>사주 고급 궁합{text(cards.relationLabel) ? ` · ${text(cards.relationLabel)}` : ""}</p>
         <Title className={styles.title}>{text(result.summaryTitle) || "두 사람의 고급 궁합"}</Title>
         {text(result.oneLine) ? <p className={styles.lead}>{text(result.oneLine)}</p> : null}
@@ -195,29 +197,30 @@ export function SajuCompatPremiumReading({ result, saved = false }: { result: Pr
             ))}
           </nav>
         ) : null}
+        <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
       </header>
       <StaticCards cards={cards} />
       {chapters.map((chapter, index) => (
-        <section key={text(chapter.key) || index} className={styles.chapter} aria-labelledby={`scp-ch-${index}`}>
-          <h2 id={`scp-ch-${index}`} tabIndex={-1} className={styles.chapterTitle}>
+        <section key={text(chapter.key) || index} className={styles.chapter} data-moon-page aria-labelledby={`scp-ch-${index}`}>
+          <h2 id={`scp-ch-${index}`} tabIndex={-1} className={styles.chapterTitle} data-moon-title>
             <span className={styles.cardEyebrow}>{index + 1}장</span>
             {text(chapter.label)}
           </h2>
           {list(chapter.sections).map(rec).map((section, sectionIndex) => (
             <div key={sectionIndex} className={styles.section}>
               <h3>{text(section.title)}</h3>
-              {text(section.body).split(/\n{2,}/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}
+              {text(section.body).split(/\n{2,}/).filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex} data-moon-text>{paragraph}</p>)}
             </div>
           ))}
         </section>
       ))}
       {list(result.actionTips).length ? (
-        <section className={styles.card} aria-labelledby="scp-tips">
+        <section data-moon-note className={styles.card} aria-labelledby="scp-tips">
           <h2 id="scp-tips" className={styles.cardTitle}>함께 해 볼 작은 실천</h2>
           <ul className={styles.plainList}>{list(result.actionTips).map(text).filter(Boolean).map((tip) => <li key={tip}>{tip}</li>)}</ul>
         </section>
       ) : null}
-      {text(result.finalMessage) ? <p className={styles.finalMessage}>{text(result.finalMessage)}</p> : null}
+      {text(result.finalMessage) ? <p className={styles.finalMessage} data-moon-text>{text(result.finalMessage)}</p> : null}
       {text(result.temperamentCaution) ? <p className={styles.caution}>{text(result.temperamentCaution)}</p> : null}
       {saved ? null : <p className={styles.footerLinks}>
         <a href="/records/">보관함에서 다시 보기</a>

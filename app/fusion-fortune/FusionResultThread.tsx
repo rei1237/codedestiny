@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 
 /**
  * 결과 본문 — 스트림으로 막 받은 결과와 보관본에서 다시 연 결과가 같은 경로로 렌더된다.
@@ -97,6 +98,7 @@ export function FusionResultThread({ result, openSections, onToggleSection, expo
 
   return <>
     {!exporting && !readOnly && <li className="flex flex-wrap gap-3 text-[var(--fx-ink-1)]">
+      <MoonReadingSize />
       <button type="button" onClick={() => onToggleSection("all")} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{premiumCopy.expandAll}</button>
       <button type="button" onClick={() => onToggleSection("none")} className="min-h-11 rounded-full border border-white/20 px-4 text-sm">{premiumCopy.collapseAll}</button>
     </li>}

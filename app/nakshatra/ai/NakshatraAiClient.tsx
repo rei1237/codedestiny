@@ -459,6 +459,7 @@ export default function NakshatraAiClient() {
         <div ref={exportRootRef}>
           {phase === "done" && <ReviewRewardBanner afterResult reviewProductId="nakshatra"/>}
           <AiConsultDecks
+              pdfBusy={pdfBusy}
             decks={decks}
             natal={identity}
             question={askedQuestion}

@@ -11,6 +11,7 @@ import { Fragment, Suspense, useCallback, useEffect, useMemo, useRef, useState, 
 import { ArrowLeft, ChevronDown, ChevronUp, Copy, Download, Loader2, Menu, RefreshCw, X } from "lucide-react";
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
 import {tossConsultationCopy} from "@/app/_lib/toss-consultation-copy";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
 import ResultReference from "@/components/fortune/ResultReference";
 import ConsultationShare from "@/components/fortune/ConsultationShare";
@@ -1356,7 +1357,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
             </nav>
           </aside>
 
-          <section id="karma-premium-report" className="kdai-report" data-kdai-exporting={exporting ? "true" : undefined}>
+          <section id="karma-premium-report" className="kdai-report" data-moon-theme="paper" data-moon-reader={exporting ? undefined : "karma"} data-kdai-exporting={exporting ? "true" : undefined}>
             <Starfield />
 
             <header className="kdai-report-hero kdo-pane kdo-pane--aurora" data-kdai-pdf-page>
@@ -1366,6 +1367,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
               <h1>{userName} · {copy.tabMap}</h1>
               <p>{result?.userInput?.topic || copy.defaultTopic} · {formatDate(result?.generatedAt, getCurrentLoadingLocale())}</p>
               <div className="kdai-report-actions">
+                {!exporting && <MoonReadingSize />}
                 <button type="button" onClick={() => setTocOpen(true)}><Menu size={17} /> {copy.tocButton}</button>
                 {canAsk && <button type="button" onClick={() => document.getElementById("karma-follow-question")?.focus()}>{TOSS_FOLLOW_UP[tossLocale][0]}</button>}
                 <button type="button" onClick={() => void copyAll()}><Copy size={17} /> {copy.copyAllButton}</button>
@@ -1423,7 +1425,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
                 <span className="kdo-kicker">{copy.synthesisKicker}</span>
                 <h2>{report.synthesis.title}</h2>
                 <div className="kdo-synthesis__body">
-                  <div className="kdo-synthesis__prose">
+                  <div className="kdo-synthesis__prose" data-moon-page>
                     {report.synthesis.highlightQuotes?.[0] && (
                       <blockquote className="kdo-quote">{report.synthesis.highlightQuotes[0]}</blockquote>
                     )}
@@ -1523,7 +1525,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
                           )}
                           {!summaryMode && (
                             <>
-                              <div className={`kdai-chapter__prose ${clamp ? "is-clamped" : ""}`.trim()}>
+                              <div data-moon-page className={`kdai-chapter__prose ${clamp ? "is-clamped" : ""}`.trim()}>
                                 <ConsultationReading kind="karma" index={index}
                                   value={chapter.content}
                                   highlight={chapter.highlightQuotes}
@@ -1575,7 +1577,7 @@ function KarmaDestinyResultInner({paymentSurface}:{paymentSurface:"web"|"toss"})
                   </ul>
                 )}
                 {report.letter && (
-                  <div className="kdo-letter">
+                  <div className="kdo-letter" data-moon-page>
                     <span className="kdo-kicker">{report.letter.title}</span>
                     <ConsultationReading kind="karma" value={report.letter.content} index={1} className="kdo-prose" />
                   </div>

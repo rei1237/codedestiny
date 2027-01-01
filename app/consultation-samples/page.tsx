@@ -17,12 +17,13 @@ export const metadata: Metadata = {
 };
 
 export default function ConsultationSamplesPage() {
-  return <main className="samples-landing" lang="ko">
+  return <main className="samples-landing moon-paper-field" lang="ko" data-moon-theme="paper">
+    <link rel="stylesheet" href="/styles/service-intro-fonts.css" />
     <nav className="samples-landing__nav" aria-label="상담 예시 탐색">
       <a href="/ggulggul/">꿀꿀 운세</a><a href="#compare-readings">상담 비교하기</a><a href="#neo-email">네오 이메일 상담</a><a href="/yeongnyangi/room/#sorting-hat">영냥이 만나기</a>
     </nav>
     <header className="samples-landing__hero">
-      <div><h1>사주·운세 상담,<br/>내 고민에 맞게 골라요.</h1>
+      <div><span className="moon-ornament" aria-hidden="true" /><h1>사주·운세 상담,<br/>내 고민에 맞게 골라요.</h1>
         <p>비슷하게 끝나는 연애, 자꾸 엇갈리는 두 사람, 결정하기 어려운 일.<br/>지금 풀고 싶은 질문부터 고르고, 결제 전에 결과 예시와 상담 방식을 확인해 보세요.</p>
         <a className="samples-landing__button" href="#compare-readings">일곱 가지 상담 비교하기 <span aria-hidden="true">↓</span></a>
       </div>
@@ -32,7 +33,7 @@ export default function ConsultationSamplesPage() {
       {samples.filter(item => item.group === '대표 상담').map(item => <a key={item.id} href={'#landing-sample-' + item.id}>{item.title}</a>)}
     </nav>
     <div id="compare-readings"><ResultSamples prefix="landing-sample" mode="comparison"/></div>
-    <section className="samples-landing__email" id="neo-email" aria-labelledby="neo-email-title">
+    <section className="samples-landing__email" id="neo-email" data-moon-theme="night" aria-labelledby="neo-email-title">
       <div><h2 id="neo-email-title">내 사정까지 읽어 줬으면 한다면,<br/>네오 작전 결정서.</h2>
         <p>운세를 읽고도 결정이 서지 않을 때가 있어요. 지금 처한 상황과 고민을 적어 보내면, 네오가 접수 내용을 직접 읽고 답변을 검수해요.</p>
         <a className="samples-landing__button" href="/neo-consultation/">이메일 상담 조건 확인하기 →</a>

@@ -13,7 +13,7 @@ export default function SajuGuardianPage() {
           🔴 이 섹션에 H1 을 두지 말 것 — 페이지의 H1 은 클라이언트가 이미 소유하고 있다.
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
-      <ServiceIntroSection label="사주 가디언 소환진 안내">
+      <ServiceIntroSection label="사주 가디언 소환진 안내" service="saju-guardian">
         <h2 suppressHydrationWarning data-cd-copy="intro.saju-guardian.title">사주 가디언 소환진 — 일주·월지·시지로 여는 수호 인장</h2>
         <p suppressHydrationWarning data-cd-copy="intro.saju-guardian.lead">
           사주를 본다는 것은 대개 좋고 나쁨을 듣는 일이 되기 쉽습니다. 사주 가디언은 그 방향을 뒤집어,

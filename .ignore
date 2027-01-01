@@ -168,6 +168,7 @@
 /public/js/core/home-service-finder.js
 /public/js/core/home-story-library.mjs
 /public/js/core/home-surface-motion.js
+/public/js/core/home-yeoni-motion.mjs
 /public/js/core/home-yeoni-portrait.js
 /public/js/core/home-yeoni.mjs
 /public/js/core/index-inline-runtime.js
@@ -405,6 +406,7 @@
 /public/styles/mobile-bottom-nav.css
 /public/styles/mobile-lite.css
 /public/styles/mobile-totem-flower-fix.css
+/public/styles/moon-reading.css
 /public/styles/moonlit-birth-form.css
 /public/styles/my-garden.css
 /public/styles/pass-benefits.css

@@ -28,7 +28,7 @@ function writeStore(key: string, id: string, value: unknown) {
 }
 
 function Passage({ text }: { text: string }) {
-  return <>{readingParagraphs(cleanTerms(text)).map((p, i) => <p key={i}>{p.split(/(\*\*[^*\n]+\*\*)/g).map((part, j) => part.startsWith('**') && part.endsWith('**') ? <strong key={j}>{part.slice(2, -2)}</strong> : part)}</p>)}</>;
+  return <>{readingParagraphs(cleanTerms(text)).map((p, i) => <p key={i} data-moon-text>{p.split(/(\*\*[^*\n]+\*\*)/g).map((part, j) => part.startsWith('**') && part.endsWith('**') ? <strong key={j}>{part.slice(2, -2)}</strong> : part)}</p>)}</>;
 }
 
 function Voice({ voice }: { voice: 'yeoni' | 'neo' }) {
@@ -59,9 +59,9 @@ export function HeukwolV3ChapterView({ chapter, total, analysis, checked, onChec
   const month = chapterMonth(chapter), part = chapterPart(chapter);
   const header = month && analysis ? monthHeader(analysis.monthsV3?.find(m => m.month === month)) : null;
   const plan = chapter.strategyPlan;
-  return <article id={`chapter-${chapter.key}`} className={styles.chapter} data-part={part}>
+  return <article id={`chapter-${chapter.key}`} className={styles.chapter} data-part={part} data-moon-page>
     <p className={styles.kicker}>{chapter.no || ''} / {total}장{PART_LABELS[part] ? ` · ${PART_LABELS[part]}` : ''}</p>
-    <h2>{cleanTerms(chapter.title)}</h2>
+    <h2 data-moon-title>{cleanTerms(chapter.title)}</h2>
     {chapter.fallback && <p className={styles.fallback}><span>근거 기반 요약</span>{FALLBACK_NOTE}</p>}
     {header && <MonthBand header={header} />}
     <figure className={styles.darkQuote}>
@@ -86,7 +86,7 @@ export function HeukwolV3ChapterView({ chapter, total, analysis, checked, onChec
 /** 생성 중 3판: 서버가 저장을 마친 장만 차례로 보여 준다(새 요청·생성 없음). 완성되면 전체 화면으로 바뀐다. */
 export function HeukwolV3Partial({ chapters, total }: { chapters: HeukwolV3Chapter[]; total: number }) {
   if (!chapters.length) return null;
-  return <section className={styles.v3} aria-label={`지금까지 완성된 ${chapters.length}장`}>
+  return <section className={styles.v3} data-moon-theme="night" data-moon-reader="heukwol" aria-label={`지금까지 완성된 ${chapters.length}장`}>
     <p className={styles.partialNote}>완성된 장부터 먼저 읽을 수 있어요. 표지·경보표·PDF는 모든 장이 완성되면 열려요.</p>
     {chapters.map(chapter => <HeukwolV3ChapterView key={chapter.key} chapter={chapter} total={total} />)}
   </section>;
@@ -137,7 +137,7 @@ export default function HeukwolV3Result({ report, isCurrent = () => true }: { re
     return out;
   }, []);
 
-  return <section id={ROOT_ID} className={styles.v3} aria-label="저장된 흑월 상담서">
+  return <section id={ROOT_ID} className={styles.v3} data-moon-theme="night" data-moon-reader="heukwol" aria-label="저장된 흑월 상담서">
     <header className={styles.verdict}>
       <div className={styles.verdictHead}>
         <Image className={styles.verdictMoon} src={blackMoonAvatar.src} alt="흑월 — 검은 달" width={88} height={88} sizes="88px" priority />

@@ -79,3 +79,76 @@
 @media (max-width: 799px) {
   :global([data-free-feature-detail]) .cover { margin-inline: -16px; }
 }
+
+/* A single illustrated title page for the editorial covers, outside the interactive reading. */
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover {
+  max-width: min(70rem, calc(100% - 14px));
+  border: 1px solid var(--moon-edge);
+  border-radius: 10px;
+  background: var(--moon-sheet);
+  color: var(--moon-ink);
+  overflow: hidden;
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--moon-sand);
+  border-radius: 6px;
+  pointer-events: none;
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy h1::before {
+  content: "";
+  display: block;
+  width: 104px;
+  height: 24px;
+  margin-bottom: 8px;
+  mask: var(--moon-lotus) center / contain no-repeat;
+  background: var(--moon-metal);
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy h1,
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .badge { color: var(--moon-wine); }
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy h2 { font-family: var(--moon-serif); }
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy > p {
+  color: var(--moon-text);
+  font-size: clamp(1rem,1.5vw,1.125rem);
+  line-height: 1.75;
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .actions > a {
+  color: var(--moon-on);
+  background: var(--moon-accent);
+  outline-color: var(--moon-metal);
+  font-size: 1.0625rem;
+  border-radius: 6px;
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .cover .actions p {
+  font-size: .875rem;
+  color: var(--moon-muted);
+}
+:global(html:lang(ko)) .article[data-moon-theme="paper"] .reading {
+  width: min(48rem, calc(100% - 1.5rem));
+  margin-top: clamp(1.25rem,3.4vw,2.5rem);
+  color: var(--moon-text);
+  background-color: var(--moon-sheet);
+  border-block: 1px solid var(--moon-edge);
+  padding-bottom: 1.5rem;
+  box-sizing: border-box;
+  font-size: 1.0625rem;
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .freePage {
+  --cd-text: var(--moon-text);
+  --cd-text-muted: var(--moon-muted);
+  --cd-accent: var(--moon-accent);
+  --cd-bg: var(--moon-base);
+  --cd-border: var(--moon-edge);
+  --cd-surface: var(--moon-sheet);
+}
+:global(html:lang(ko) [data-moon-theme="paper"]) .sections a { font-size: .875rem; }
+@media (max-width:799px) {
+  :global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy { text-align: center; margin-top: -12px; }
+  :global(html:lang(ko) [data-moon-theme="paper"]) .cover .copy h1::before { margin-inline: auto; }
+  :global(html:lang(ko) [data-free-feature-detail][data-moon-theme="paper"]) .cover {
+    margin-inline: -9px;
+    max-width: none;
+  }
+}

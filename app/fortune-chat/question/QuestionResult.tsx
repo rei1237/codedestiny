@@ -12,6 +12,7 @@ import { PersonaAvatar } from "../PersonaAvatar";
 import QuestionCharts from "./QuestionCharts";
 import { Art } from "./QuestionIntro";
 import { DOMAINS, orderForReading, resultStatus } from "./question-order";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import styles from "./question.module.css";
 
 const CARE_NOTE = "혼자 버겁게 느껴질 때는 주변 사람이나 전문가의 도움도 함께 받아 주세요.";
@@ -29,7 +30,7 @@ function ChapterText({ chapter, row }: { chapter: ChapterBody; row: ChatConsulta
       ))
       : chapter.analysis.map((text, index) => <p key={index}>{text}</p>)}
     {chapter.example && <div><h3>예를 들면</h3><p>{chapter.example}</p></div>}
-    {chapter.advice && <div className={styles.today}><h3>이렇게 해 보세요</h3><p>{chapter.advice}</p></div>}
+    {chapter.advice && <div className={styles.today} data-moon-note><h3>이렇게 해 보세요</h3><p>{chapter.advice}</p></div>}
   </>;
 }
 
@@ -235,14 +236,16 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
   const system = DOMAINS.find((item) => item.id === row.product.domain)?.name;
   const resume = kept > 0 ? (writing ? "읽던 장부터 이어 읽기" : `${kept + 1}장부터 이어 읽기`) : "첫 장부터 읽기";
   return (
-    <article className={styles.result}>
+    <article className={styles.result} data-moon-theme="paper" data-moon-reader="letter" data-moon-page>
       <header className={styles.cover}>
         <Art name="result-letter" widths={[720, 1280]} width={1280} height={853} sizes="(min-width: 760px) 760px, 100vw" className={styles.resultArt} />
-        <div ref={top} tabIndex={-1}>
+        <div ref={top} tabIndex={-1} data-moon-cover>
+          <span className="moon-ornament" aria-hidden="true" />
           <p className={styles.eyebrow}>{[system && `${system} 상담`, bought].filter(Boolean).join(" · ") || "내 질문"}</p>
           <h1>{question}</h1>
           <a className={styles.start} href={`#chapter-${reading[Math.max(0, kept)].spec.id}`}>{resume}</a>
         </div>
+        <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
       </header>
       <div role="status" aria-live="polite">
         {writing && <div className={styles.strip}><strong>{total}장 중 {written}장을 썼어요</strong><Cells total={total} written={written} halted={halted} /><span>{halted ? "다 쓴 장은 지금 읽을 수 있어요. 보관함에도 그대로 있어요." : "다 쓴 장부터 읽을 수 있어요. 화면을 닫아도 계속 써서 보관함에 넣어 둘게요."}</span></div>}
@@ -255,7 +258,7 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
           <p className={styles.answerText}>{core.answer}</p>
           <dl>
             {facts.map(([label, value]) => value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-            {core.action && <div className={styles.today}><dt>오늘 할 일 하나</dt><dd>{core.action}</dd></div>}
+            {core.action && <div className={styles.today} data-moon-note><dt>오늘 할 일 하나</dt><dd>{core.action}</dd></div>}
           </dl>
           {core.mode === "care" && <p className={styles.quiet}>{CARE_NOTE}</p>}
         </section>
@@ -276,7 +279,7 @@ export default function QuestionResult({ row, busy = false, notice = "", onRow, 
         {reading.map(({ chapter, spec, index }, order) => (
           <section key={spec.id} id={`chapter-${spec.id}`} className={styles.chapter}>
             {!writing && <p className={styles.eyebrow}>{order + 1}장</p>}
-            <h2>{titleOf(index)}</h2>
+            <h2 data-moon-title>{titleOf(index)}</h2>
             <Chapter chapter={chapter} specId={spec.id} row={row} last={!writing && order === reading.length - 1} />
           </section>
         ))}

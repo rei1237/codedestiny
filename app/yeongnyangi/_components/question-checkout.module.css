@@ -47,3 +47,28 @@
   letter-spacing: .01em; border-radius: var(--cd-r-sm,8px);
   box-shadow: inset 0 0 0 3px var(--yn-gold), inset 0 0 0 4px color-mix(in srgb,var(--yn-night) 52%,transparent);
 }
+
+/* Place the initial question on a legible sheet. The transactional checkout is separate. */
+:global([data-moon-theme="night"]) .entry {
+  width: min(calc(100% - 14px),40rem);
+  margin-top: .875rem;
+  padding: clamp(1rem,4vw,2rem);
+  border: 1px solid var(--moon-edge);
+  border-radius: 10px;
+  outline: 1px solid var(--moon-sand);
+  outline-offset: -6px;
+  background: linear-gradient(0deg,var(--moon-sheet),transparent 11rem),
+    linear-gradient(#121e30c9,#121e30c9),
+    var(--moon-wash) center top / 100% auto no-repeat var(--moon-sheet);
+}
+:global([data-moon-theme="night"]) .entry h1 {
+  color: var(--moon-ink);
+  font-size: clamp(1.5rem,4.8vw,2rem);
+  font-family: var(--moon-serif);
+}
+:global([data-moon-theme="night"]) .entry .entryLead { font-size: 1rem; color: var(--moon-text); }
+:global([data-moon-theme="night"]) .entry button[type=submit] {
+  color: var(--moon-on);
+  font: 700 1.0625rem/1.55 var(--moon-sans);
+  border-radius: 6px;
+}

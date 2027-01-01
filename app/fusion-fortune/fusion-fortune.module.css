@@ -1962,3 +1962,19 @@
 }
 
 .councilCrest { grid-area: crest; margin: calc(-1 * clamp(18px, 3.5vw, 44px)) calc(-1 * clamp(18px, 3.5vw, 44px)) 0; }
+
+@media screen {
+  :global(html:lang(ko) [data-moon-reader="fusion"]) .reading,
+  :global(html:lang(ko) [data-moon-reader="fusion"]) .readingBullet {
+    font-family: var(--moon-sans);
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+    overflow-wrap: anywhere;
+  }
+  :global(html:lang(ko) [data-moon-reader="fusion"]) .readingTitle {
+    font-family: var(--moon-serif);
+  }
+  :global(html:lang(ko) [data-moon-reader="fusion"]) .chapterKeyPoint > q {
+    font-size: var(--moon-read-size);
+  }
+}

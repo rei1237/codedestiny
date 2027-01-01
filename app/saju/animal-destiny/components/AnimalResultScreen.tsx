@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import type { RefObject } from "react";
 import { getFourPillarStageItems } from "../lib/twelveStages";
 import type { FourPillarStageItem } from "../lib/twelveStages";
@@ -301,10 +302,10 @@ export default function AnimalResultScreen({
         <>
           <TwelveAnimalTabs animalName={reading.result.animalName} sections={reading.sections} />
 
-          <section className="rounded-[30px] border border-[#c7dceb] bg-[linear-gradient(160deg,#fbfeff_0%,#f6fbff_58%,#fff8ea_100%)] p-5 shadow-[0_14px_34px_rgba(42,83,121,0.13)] sm:p-6">
+          <section data-moon-theme="paper" data-moon-reader="" data-moon-page="" className="rounded-[30px] border border-[#c7dceb] bg-[linear-gradient(160deg,#fbfeff_0%,#f6fbff_58%,#fff8ea_100%)] p-5 shadow-[0_14px_34px_rgba(42,83,121,0.13)] sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h3 className="text-lg font-black text-[#224c70]">{copy.deepReportTitle}</h3>
+                <h3 data-moon-title="" className="text-lg font-black text-[#224c70]">{copy.deepReportTitle}</h3>
                 <p className="mt-1 text-xs font-semibold leading-relaxed text-[#507491]">
                   {copy.deepReportDesc}
                 </p>
@@ -312,13 +313,14 @@ export default function AnimalResultScreen({
               <span className="rounded-full border border-[#c9deef] bg-white px-3 py-1 text-xs font-black text-[#426d90]">
                 {animal.animal_ko} · {representativeStage}
               </span>
+              <MoonReadingSize />
             </div>
 
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {detailedReportSections.map((section) => (
-                <article key={section.key} className="rounded-2xl border border-[#c8def0] bg-white/88 p-4">
-                  <p className="text-xs font-black text-[#3e6d93]">{section.title}</p>
-                  <p className="mt-2 text-sm font-semibold leading-[1.85] text-[#315d82]">
+                <article key={section.key} data-moon-note="" className="rounded-2xl border border-[#c8def0] bg-white/88 p-4">
+                  <p className="text-base font-bold text-[var(--moon-wine,#3e6d93)]">{section.title}</p>
+                  <p data-moon-text="" className="mt-2 text-sm font-semibold leading-[1.85] text-[var(--moon-text,#315d82)]">
                     {cleanReportText(reading.detailed[section.key])}
                   </p>
                 </article>
@@ -329,7 +331,7 @@ export default function AnimalResultScreen({
               <p className="text-xs font-black text-[#806e2e]">{copy.growthRoutineTitle}</p>
               <div className="mt-2 grid gap-2 md:grid-cols-3">
                 {reading.detailed.growthMissions.map((mission, index) => (
-                  <p key={`${index}-${mission}`} className="rounded-xl bg-white/85 p-3 text-xs font-semibold leading-relaxed text-[#6a5425]">
+                  <p key={`${index}-${mission}`} data-moon-text="" className="rounded-xl bg-white/85 p-3 text-xs font-semibold leading-relaxed text-[#6a5425]">
                     <span className="mr-1 font-black">{index + 1}.</span>{mission}
                   </p>
                 ))}

@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 
 import AiResultProse from "@/components/fortune/AiResultProse";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
@@ -40,6 +41,7 @@ interface AiConsultDecksProps {
   totalChars?: number;
   /** Embedded readers already have a platform main landmark and surface. */
   embedded?: boolean;
+  pdfBusy?: boolean;
 }
 
 function legacySections(decks: Decks) {
@@ -80,7 +82,7 @@ function TwoStars({ natal }: { natal: NatalIdentity | null }) {
   );
 }
 
-export default function AiConsultDecks({ decks, natal, question, totalChars = 0, embedded = false }: AiConsultDecksProps) {
+export default function AiConsultDecks({ decks, natal, question, totalChars = 0, embedded = false, pdfBusy = false }: AiConsultDecksProps) {
   const Root = embedded ? "section" : "main";
   const copy = useNakshatraCopy();
   const modernSections = Array.isArray(decks.consultation) ? decks.consultation : [];
@@ -93,9 +95,10 @@ export default function AiConsultDecks({ decks, natal, question, totalChars = 0,
   ].filter(Boolean).join(" · ");
 
   return (
-    <Root className={styles.vars}>
+    <Root data-moon-theme="night" data-moon-reader={pdfBusy ? undefined : "stars"} className={styles.vars}>
       <div className={styles.wrap}>
-        <header className={styles.hero} data-nakai-pdf-section>
+        {!pdfBusy && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
+        <header data-moon-cover className={styles.hero} data-nakai-pdf-section>
           <p className={styles.heroTitle}>하나의 별, 두 개의 언어</p>
           <TwoStars natal={natal} />
           <h1 className={styles.headline}>
@@ -113,10 +116,10 @@ export default function AiConsultDecks({ decks, natal, question, totalChars = 0,
             <article
               key={section.id}
               className={section.id === "closingMessage" ? styles.closing : styles.chapter}
-              data-nakai-pdf-section
+              data-nakai-pdf-section data-moon-page
             >
               <p className={styles.chapterLabel} aria-label={`상담 장 ${index + 2}`}>{String(index + 1).padStart(2, "0")}</p>
-              <h2>{section.title}</h2>
+              <h2 data-moon-title>{section.title}</h2>
               {section.keyInsight ? <p className={styles.chapterInsight}>{section.keyInsight}</p> : null}
               <div className={styles.chapterBody}><ConsultationReading kind="vedic" value={section.body} index={index} /></div>
             </article>

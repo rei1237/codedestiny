@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import MasterInputGuide from '@/app/components/MasterInputGuide';
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
@@ -2791,11 +2792,12 @@ export function StructuredReadingResult({
   const dashaMeta = getGrahaMeta(String(currentMahadasha.lord || dasha.currentLord || ""));
 
   return (
-    <div className={`${styles.structuredResult} ${savedOnly ? styles.savedReading : ""}`} id="vedic-result-body">
+    <div className={`${styles.structuredResult} ${savedOnly ? styles.savedReading : ""}`} id="vedic-result-body" data-moon-theme="night" data-moon-reader={isExportingPdf ? undefined : "vedic"}>
+      {!isExportingPdf && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
       <div className={styles.structuredHeader}>
         <div className={styles.structuredHeaderTitle}>
           <p>{copy.jyotishEyebrow}</p>
-          <h2>{copy.resultTitle(name || copy.defaultConsultantName)}</h2>
+          <h2 data-moon-title>{copy.resultTitle(name || copy.defaultConsultantName)}</h2>
         </div>
         <button type="button" className={styles.pdfButton} onClick={() => void handlePdfDownload()} disabled={isExportingPdf || !completed} aria-label={copy.pdfButtonAriaLabel}>
           {isExportingPdf ? <Loader2 className={styles.spin} size={16} aria-hidden="true" /> : <Download size={16} aria-hidden="true" />}
@@ -2810,11 +2812,11 @@ export function StructuredReadingResult({
         const mainKeys = sectionEntries.map(([entryKey]) => entryKey).filter((entryKey) => !['reading_guide', 'calculation_basis'].includes(entryKey));
         const mainIndex = mainKeys.indexOf(key);
         const article = (
-          <article className={`${styles.structuredSection} ${styles.revealItem}`} style={{ animationDelay: `${index * 70}ms` }} key={key}>
+          <article data-moon-page className={`${styles.structuredSection} ${styles.revealItem}`} style={{ animationDelay: `${index * 70}ms` }} key={key}>
             <div className={styles.structuredSectionHead}>
               <span className={styles.sectionBadge} aria-hidden="true">{SECTION_GLYPHS[key] || "✦"}</span>
               <h3>
-                <span className={styles.sectionTitleKo}>{ko}</span>
+                <span data-moon-title className={styles.sectionTitleKo}>{ko}</span>
                 {sans ? <em className={styles.sectionTitleSans}>{sans}</em> : null}
               </h3>
             </div>
@@ -3758,10 +3760,11 @@ export default function VedicAiClient({paymentSurface="web", ProfilePicker, Toss
                     );
                   }
                   return message.role === "assistant" ? (
-                    <div className={styles.sectionGrid} key={`${message.role}-${index}`}>
-                      {splitAssistantSections(message.content, copy).map((section, sectionIndex, allSections) => (
-                        <article className={styles.sectionCard} key={`${section.title}-${sectionIndex}`}>
-                          <span>{section.title}</span>
+                    <div data-moon-theme="night" data-moon-reader="vedic" className={styles.sectionGrid} key={`${message.role}-${index}`}>
+                      <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+                        {splitAssistantSections(message.content, copy).map((section, sectionIndex, allSections) => (
+                        <article data-moon-page className={styles.sectionCard} key={`${section.title}-${sectionIndex}`}>
+                          <span data-moon-title>{section.title}</span>
                           <ConsultationReading kind="vedic" value={section.body} index={sectionIndex} say={{ index: sectionIndex, total: allSections.length }} />
                         </article>
                       ))}

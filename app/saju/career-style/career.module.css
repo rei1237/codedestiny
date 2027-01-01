@@ -109,3 +109,28 @@
  .voiceLead .chapterLead { padding:12px 14px; }
  .item { padding:18px 16px; }
 }
+
+:global(html:lang(ko)) .report[data-moon-theme] > :global(.moon-reading-size) {
+  display: flex;
+  margin: 0 0 .75rem auto;
+}
+:global(html:lang(ko)) .report[data-moon-theme] .chapter {
+  color: var(--moon-text);
+  background: var(--moon-sheet);
+  border-color: var(--moon-edge);
+  --cd-primary: var(--moon-wine);
+  --cd-text: var(--moon-text);
+  --cd-text-muted: var(--moon-muted);
+  --cd-border: var(--moon-rule);
+  --cd-surface: var(--moon-sheet);
+  --cd-surface-2: var(--moon-rest);
+  --cd-bg: var(--moon-base);
+}
+:global(html:lang(ko)) .report[data-moon-theme] .chapter :is(h3,h4) {
+  font-family: var(--moon-serif);
+  color: var(--moon-ink);
+}
+:global(html:lang(ko)) .report[data-moon-theme] .chapter p {
+  font-size: var(--moon-read-size);
+  line-height: 1.84;
+}

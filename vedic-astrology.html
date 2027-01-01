@@ -11,6 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="/styles/fortune-consultation-entry.css?v=build-9917572be0ca">
 <link rel="stylesheet" href="/styles/fortune-reading-actions.css?v=build-b18d5fc933c0">
+<link rel="stylesheet" href="/styles/moon-reading.css?v=build-5ecb62456397">
 <script src="/js/core/free-fortune-policy.js?v=build-77c80fd1d326"></script>
 <script src="/js/core/feature-pricing-store.js"></script>
 <script src="/js/core/fortune-consultation-ui.js?v=build-680c1f3034e0"></script>
@@ -767,12 +768,14 @@ button,input,select,textarea{font-family:var(--font-body)!important}
   </div>
 
   <!-- PAGE: RESULT -->
-  <div id="page-result" class="page">
+  <div id="page-result" class="page" data-moon-theme="night" data-moon-vedic>
+    <label class="moon-reading-size moon-static-size"><input type="checkbox" autocomplete="off">큰 글자</label>
     <div id="result-content"></div>
   </div>
 
   <!-- PAGE: DETAIL -->
-  <div id="page-detail" class="page">
+  <div id="page-detail" class="page" data-moon-theme="night" data-moon-vedic>
+    <label class="moon-reading-size moon-static-size"><input type="checkbox" autocomplete="off">큰 글자</label>
     <div id="detail-content"></div>
   </div>
 </div>
@@ -3127,6 +3130,11 @@ function initReveal(){
 }
 
 // ─── ACCORDION ────────────────────────────────────────────
+document.addEventListener('change', function(event) {
+  if (event.target.matches('[data-moon-vedic] .moon-static-size input')) {
+    syncOpenAccordions(event.target.closest('[data-moon-vedic]'));
+  }
+});
 function syncOpenAccordions(root){
   const host=root&&root.querySelectorAll?root:document;
   host.querySelectorAll('.acc-body').forEach(function(body){

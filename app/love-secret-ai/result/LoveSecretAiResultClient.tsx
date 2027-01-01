@@ -1396,12 +1396,13 @@ function LoveSecretResultPageContent({
 
   return (
     <div
-      id="love-secret-result-document"
+      id="love-secret-result-document" data-moon-theme="paper" data-moon-reader={expandForExport ? undefined : "love"}
       data-ls-export={expandForExport ? "true" : "false"}
       className={styles.resultDocument}
     >
       <div className="relative">
-        <header className={styles.cardSummary}>
+        <header className={styles.cardSummary} data-moon-cover>
+          {!expandForExport && <span className="moon-ornament" aria-hidden="true" />}
           <h1 className={styles.reportTitle}>
             {summaryTitle}
           </h1>
@@ -1646,7 +1647,7 @@ function LoveSecretGroupCard({
                 {kicker && <p className={styles.chapterKicker}>{kicker}</p>}
                 <div className={styles.sectionHead}>
                   {number ? <span className={styles.chapterNumber}>{String(number).padStart(2, "0")}</span> : null}
-                  <h3 className="text-base font-black text-[var(--ls-text)]">{section.title}</h3>
+                  <h3 data-moon-title className="text-base font-black text-[var(--ls-text)]">{section.title}</h3>
                   <LoveSpeakerChip title={section.title} names={names} />
                 </div>
                 <ConsultationReading kind="love" value={section.body} index={index} speaker={resolveLoveSpeaker(section.title)} className={`${styles.chapterProse} mt-2 text-[var(--ls-text-muted)]`} />

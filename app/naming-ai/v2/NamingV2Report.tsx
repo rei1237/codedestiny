@@ -343,12 +343,12 @@ export default function NamingV2Report({ engine, narration, tier, exportExpand =
         </div>
 
         {selectedNarration ? (
-          <div className={styles.narration}>
+          <div data-moon-note className={styles.narration}>
             <h3 className={styles.subTitle}>{copy.narrationTitle}</h3>
             <dl>
-              <div><dt>{copy.meaningLabel}</dt><dd>{selectedNarration.meaning}</dd></div>
-              <div><dt>{copy.sajuSupportLabel}</dt><dd>{selectedNarration.sajuSupport}</dd></div>
-              <div><dt>{copy.soundFeelLabel}</dt><dd>{selectedNarration.soundFeel}</dd></div>
+              <div><dt>{copy.meaningLabel}</dt><dd data-moon-text>{selectedNarration.meaning}</dd></div>
+              <div><dt>{copy.sajuSupportLabel}</dt><dd data-moon-text>{selectedNarration.sajuSupport}</dd></div>
+              <div><dt>{copy.soundFeelLabel}</dt><dd data-moon-text>{selectedNarration.soundFeel}</dd></div>
             </dl>
           </div>
         ) : null}
@@ -416,7 +416,7 @@ export default function NamingV2Report({ engine, narration, tier, exportExpand =
         <section data-naming-pdf-page className={styles.block}>
           <HanjiFrame medallion={false} className={styles.letterFrame}>
             <h2 className={styles.blockTitle}>{copy.lettersTitle}</h2>
-            <p className={styles.letter}>{letter.letter}</p>
+            <p data-moon-text className={styles.letter}>{letter.letter}</p>
             <div className={styles.letterSeal}><Seal text={copy.sealNaming} size={44} tilt={-3} /></div>
           </HanjiFrame>
         </section>

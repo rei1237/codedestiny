@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -930,7 +931,7 @@ function ChapterReadingArticle({ sectionKey, section, chapterLabel = "", speak =
   // 마지막 편지에만 서명한다 — 화면과 PDF 가 같은 컴포넌트를 쓰므로 둘 다 남는다.
   const signoff = sectionKey === "closingLetter" && isExpertCharacterEnabled("hanbi") ? getExpertLine("hanbi", "result.signoff", locale).text : "";
   return (
-    <article className={styles.readingSection}>
+    <article data-moon-page className={styles.readingSection}>
       {chapterLabel && (
         <p className={styles.chapterKicker}>
           <span>{chapterLabel}</span>
@@ -939,7 +940,7 @@ function ChapterReadingArticle({ sectionKey, section, chapterLabel = "", speak =
       )}
       <div>
         <span>{SECTION_ICONS[sectionKey] || "✦"}</span>
-        <h3>{section.title}</h3>
+        <h3 data-moon-title>{section.title}</h3>
       </div>
       <div className={styles.readingBody}><ConsultationReading kind="sukuyo" value={section.body} index={sectionKey === "closingLetter" ? 1 : 0} say={speak ? { sectionKey } : undefined} /></div>
       {signoff && <p className={styles.hanbiSignoff}>{signoff}</p>}
@@ -1191,7 +1192,8 @@ function CompatResultModal({ result, onClose, onDownloadError, basis = null, com
         </div>
       </header>
 
-      <div className={styles.modalBody}>
+      <div className={styles.modalBody} data-moon-theme="night" data-moon-reader="sukuyo">
+          <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
         <ExpertCharacterStage character="hanbi" mood={hanbiOpen.mood} line={hanbiOpen.text} placement="result" locale={locale} />
         {mounted && !hasSeenQuote && (
           <QuoteWelcomeCard quote={pickWelcomeQuote(meta.person_a.name, meta.person_b.name)} />
@@ -2151,7 +2153,8 @@ export default function SukuyoCompatibilityAiClient({paymentSurface="web",draftO
               )}
             </>
           ) : !result ? (
-            <div className={styles.resultPanel}>
+            <div className={styles.resultPanel} data-moon-theme="night" data-moon-reader="sukuyo">
+              {fallbackPages.length > 0 && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
               {consultation?.status === "completed" && <ReviewRewardBanner afterResult reviewProductId="sukuyo"/>}
               <div className={styles.resultHeader}>
                 <p><Moon size={15} /> 상담실이 열렸습니다</p>

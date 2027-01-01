@@ -12,6 +12,7 @@ import type { ChapterBody } from "@/worker/yeongnyangi/fortune/book-contracts";
 import type { ChatConsultation } from "./consultation-api";
 import { RESULT_ORDER, SECTION_LABEL, type ResultSection } from "./consultation-world";
 import { PersonaAvatar } from "./PersonaAvatar";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import styles from "./consultation.module.css";
 import salon from "./yeoni-salon.module.css";
 
@@ -65,13 +66,15 @@ export default function ConsultationResult({ row, onNew, readOnly = false }: { r
 
   const sections: Record<ResultSection, () => ReactNode> = {
     core: () => (
-      <section key="core" className={styles.core} aria-labelledby="consultation-core">
+      <section key="core" className={styles.core} data-moon-cover aria-labelledby="consultation-core">
+        <span className="moon-ornament" aria-hidden="true" />
         <p className={styles.kicker} id="consultation-core">{label.core}</p>
         {(core && questionText(core)) || row.consultation?.question
           ? <blockquote className={styles.question}>{(core && questionText(core)) || row.consultation?.question}</blockquote>
           : null}
         {core && core === careAnswer && <p className={styles.modeNote} role="note">{CARE_NOTE}</p>}
         <p className={styles.coreAnswer}>{core?.answer || first.summary}</p>
+        <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
       </section>
     ),
     summary: () => (
@@ -144,7 +147,7 @@ export default function ConsultationResult({ row, onNew, readOnly = false }: { r
   };
 
   return (
-    <div className={`${styles.result} ${row.persona === "yeoni" ? salon.result : ""}`} data-consultation-result data-persona={row.persona}>
+    <div className={`${styles.result} ${row.persona === "yeoni" ? salon.result : ""}`} data-consultation-result data-persona={row.persona} data-moon-reader="chat" data-moon-theme={row.persona === "neo" ? "night" : "paper"}>
       {order.map((key) => sections[key]())}
 
       {!readOnly && shouldInvitePaidReview(row) && <ReviewRewardBanner afterResult reviewProductId="fortune-chat"/>}

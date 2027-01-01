@@ -187,3 +187,66 @@ button.link { padding: 0; border: 0; background: none; font: inherit; cursor: po
   .page[data-portrait] .hero .headText :is(.question,.meta,.name,.link) {color:inherit;}
   .page[data-portrait] .hero .headText {--cd-text:var(--reading-ink);--cd-text-muted:var(--reading-muted);}
 }
+
+/* A result shares .page, so bind the palette to the product view only. */
+:global(html:lang(ko)) main.page[data-moon-detail="concept"] {
+  --cd-bg: var(--moon-base);
+  --cd-surface: var(--moon-sheet);
+  --cd-surface-2: var(--moon-rest);
+  --cd-text: var(--moon-text);
+  --cd-text-muted: var(--moon-muted);
+  --cd-gold: var(--moon-wine);
+  --cd-line: var(--moon-rule);
+  --cd-line-strong: var(--moon-edge);
+  --cd-primary: var(--moon-accent);
+  --cd-primary-ink: var(--moon-on);
+  --reading-serif: var(--moon-serif);
+  max-width: none;
+  width: 100%;
+  gap: 24px;
+  border-image: none;
+  padding-inline: 0;
+  font-family: var(--moon-sans);
+  font-size: 1rem;
+  line-height: 1.8;
+  & > .nav {
+    align-items: center;
+    width: var(--cover-width);
+    min-height: 58px;
+    margin: 0 auto -24px;
+    font-size: .9375rem;
+  }
+  & > .nav a { color: var(--moon-muted); }
+  & > header { --cd-text: var(--moon-text); --cd-text-muted: var(--moon-muted); }
+  & > header .headText :is(.name,.meta,.link) { color: var(--moon-wine); font-size: .9375rem; }
+  & > header .headText :is(.meta,.link) { justify-content: center; }
+  & > header .headText .question { color: var(--moon-ink); }
+  & > :is(section,aside,p,div):not(.startBar,[role="dialog"]) {
+    width: min(94%, 740px);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+  & > .section, & > .lead {
+    padding: clamp(18px, 4vw, 32px);
+    background: var(--moon-sheet);
+    border-block-start: 1px solid var(--moon-edge);
+  }
+  & .sectionTitle {
+    color: var(--moon-wine);
+    font: 700 clamp(1.35rem, 2.4vw, 1.65rem)/1.5 var(--moon-serif);
+    letter-spacing: -.03em;
+  }
+  & :is(.sample, .fits, .lead, .para) { font-size: 1.0625rem; line-height: 1.82; }
+  & .sample { padding: 14px 18px; background: var(--moon-rest); }
+  & :is(.note, .check dt, .resume, .alert) { font-size: .9375rem; line-height: 1.7; }
+  & > .startBar {
+    width: min(100%, 740px);
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding-inline: var(--cd-space-4);
+    background: var(--moon-sheet);
+  }
+  @media (min-width: 820px) {
+    & > header .headText :is(.meta,.link) { justify-content: flex-start; }
+  }
+}

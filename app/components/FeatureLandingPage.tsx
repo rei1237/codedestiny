@@ -723,7 +723,7 @@ export default function FeatureLandingPage({ service, inlineFlow, coverArt }: { 
     const badge = isPaidFeature
       ? (isUnlockFeature ? copy.unlockCta : copy.paidCta)(paidPrice.label || pricePendingLabel)
       : publicFeature ? freeReadingCopy(locale).badge : undefined;
-    return <main className={cover.article}>
+    return <main className={`${cover.article} moon-paper-field`} data-moon-theme="paper">
       <nav className={cover.nav} aria-label="서비스 탐색"><a href="/">꿀꿀 운세</a><a href="/ggulggul/services/">서비스 둘러보기</a></nav>
       <StandaloneCover page={basePath} entry={entry} title={title} artwork={coverArt} badge={badge}>{start}</StandaloneCover>
       {inlineFlow ? <section id={FEATURE_INLINE_FLOW_ID} className={cover.inline}>{inlineFlow}</section> : null}

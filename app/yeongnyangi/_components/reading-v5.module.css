@@ -68,3 +68,77 @@
 .why{margin:1.5rem 0;padding:0 1rem;border:1px solid var(--yn-line);border-radius:12px;background:var(--yn-night)}
 .why>summary{display:flex;align-items:center;min-height:48px;cursor:pointer;color:var(--gold);font-weight:600;line-height:1.5}
 .why[open]>summary{border-bottom:1px solid var(--yn-line)}
+
+/* Retain the table of contents and its saved position, with a single centered text measure. */
+:global([data-moon-theme="night"]) .book {
+  --book-caption: max(.875rem, calc(var(--moon-read-size) - .1875rem));
+  --book-heading: max(1.125rem, var(--moon-read-size));
+  overflow-wrap: anywhere;
+}
+:global([data-moon-theme="night"]) .book > :is(.overview,.me,.body) {
+  width: min(100%, var(--yn-reading-width));
+  margin-inline: auto;
+  min-width: 0;
+}
+:global([data-moon-theme="night"]) .overview .focusAnswer {
+  font-size: calc(var(--moon-read-size) + .1875rem);
+  font-weight: 600;
+  line-height: 1.72;
+  color: var(--moon-ink);
+}
+:global([data-moon-theme="night"]) .overview .focusDetails dd,
+:global([data-moon-theme="night"]) .overview .focusAction p,
+:global([data-moon-theme="night"]) .book .meList li,
+:global([data-moon-theme="night"]) .chapter blockquote {
+  font-size: var(--moon-read-size);
+  line-height: var(--type-reading-leading);
+}
+:global([data-moon-theme="night"]) .overview .focusAction {
+  margin-top: .625rem;
+  background: var(--moon-rest);
+  padding: 1.125rem;
+  border: none;
+  border-radius: 5px;
+}
+:global([data-moon-theme="night"]) .chapter h3,
+:global([data-moon-theme="night"]) .overview .focusAction h3,
+:global([data-moon-theme="night"]) .book .reference > summary {
+  color: var(--moon-wine);
+  font: 700 var(--book-heading)/1.55 var(--moon-serif);
+}
+:global([data-moon-theme="night"]) .book :is(.chapterNumber,.chapterStatus,.partHeading,.tocTag,.tocSummary,.eyebrow),
+:global([data-moon-theme="night"]) .overview .focusDetails[data-clamped] dt,
+:global([data-moon-theme="night"]) .book .chart button span {
+  font-size: var(--book-caption);
+  line-height: 1.55;
+}
+:global([data-moon-theme="night"]) .book .palaces button {
+  font-size: max(.9375rem,var(--book-caption));
+  gap: .15rem;
+}
+:global([data-moon-theme="night"]) .book .wheel text {
+  font-size: 12px;
+  paint-order: stroke;
+  stroke: var(--moon-sheet);
+  stroke-width: 3;
+}
+:global([data-moon-theme="night"]) .book .me {
+  background: var(--moon-rest);
+  border-color: var(--moon-rule);
+  border-radius: 6px;
+}
+:global([data-moon-theme="night"]) .book .navigation {
+  background: var(--moon-sheet);
+  box-shadow: 0 5px 15px #03091530;
+  border-color: var(--moon-edge);
+  border-radius: 6px;
+}
+:global([data-moon-theme="night"]) .book .navigation nav a {
+  font-size: max(.9375rem,var(--book-caption));
+  line-height: 1.6;
+}
+@media (max-width: 520px) {
+  :global([data-moon-theme="night"]) .book { grid-template-columns: minmax(0,1fr); gap: 1.35rem; }
+  :global([data-moon-theme="night"]) .overview .focusDetails[data-clamped] > div { grid-template-columns: minmax(0,1fr); gap: .35rem; }
+  :global([data-moon-theme="night"]) .book .chartDetail dl > div { grid-template-columns: minmax(0,1fr); gap: .3rem; }
+}

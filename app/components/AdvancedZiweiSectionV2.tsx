@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
@@ -1139,12 +1140,13 @@ export default function AdvancedZiweiSectionV2({
           </StagePanel>
           </section>
 
-          <section id="ziwei-result-palace" className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))]">
+          <section id="ziwei-result-palace" data-moon-theme="night" data-moon-reader="ziwei" className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))]">
           <StagePanel className="p-4 sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+              <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold tracking-[0.24em] text-[var(--zw-muted)]/80">{activeTrack.title}</p>
-                <h2 className="mt-2 text-2xl font-black text-white">{activeChapter.title}</h2>
+                <h2 data-moon-title className="mt-2 text-2xl font-black text-white">{activeChapter.title}</h2>
                 {activeChapter.subtitle ? <p className="mt-2 text-sm text-slate-300">{activeChapter.subtitle}</p> : null}
               </div>
               <button

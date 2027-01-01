@@ -88,7 +88,7 @@ export default function QuestionIntro({ question = "", closed = false, focus, on
     if (empty) field.current?.focus(); else if (!check.safety) onNext?.();
   };
   return (
-    <div className={styles.page} data-yeoni-letter="">
+    <div className={`${styles.page} moon-paper-field`} data-yeoni-letter="" data-moon-theme="paper">
       <link rel="stylesheet" href="/styles/service-intro-fonts.css" />
       <TopBar />
       <main>

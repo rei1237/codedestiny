@@ -454,6 +454,7 @@
     if(header&&locale()==='ko'&&!header.querySelector('.saju-reading-toc')){
       var toc=document.createElement('details');toc.className='saju-reading-toc';
       toc.innerHTML='<summary>풀이 목차</summary><nav aria-label="사주 풀이 목차"><a href="#sajuCard">명식과 상세 풀이</a><a href="#summaryCard">라이트 사주 풀이</a><a href="#daewunCard">대운의 흐름</a><a href="#reportDashboardCard">관련 콘텐츠</a></nav>';
+      header.insertAdjacentHTML('beforeend','<label class="moon-reading-size moon-static-size"><input type="checkbox" autocomplete="off">큰 글자</label>');
       header.appendChild(toc);
     }
     var form=document.getElementById('destinyCardForm');

@@ -60,3 +60,22 @@
 .guide > .notice > :is(h2,h3) {margin-top:16px}
 .guide .notice p {font-size:15px;color:var(--yn-muted)}
 .closing {margin:28px 0 8px}
+
+:global([data-moon-theme="night"]) .guide {
+  --serif: var(--moon-serif);
+  padding-inline: 7px;
+}
+:global([data-moon-theme="night"]) .guide .body {
+  margin-top: clamp(1.4rem,3vw,2.25rem);
+  padding: clamp(1.3rem,4vw,2.5rem) clamp(1rem,4.5vw,3rem);
+  background: var(--moon-sheet);
+  border-block: 1px solid var(--moon-edge);
+  font-size: clamp(1rem,1.6vw,1.0625rem);
+}
+:global([data-moon-theme="night"]) .body :is(h2,h3) {
+  font-family: var(--moon-serif);
+  text-wrap: balance;
+  line-height: 1.5;
+}
+:global([data-moon-theme="night"]) .guide .cta { border-radius: 6px; color: var(--moon-on); }
+:global([data-moon-theme="night"]) .body .sample blockquote { line-height: 1.85; color: var(--moon-text); }

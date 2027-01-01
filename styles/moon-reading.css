@@ -1,0 +1,198 @@
+/* The same palette is used in the reading and its service introduction.
+   Values are scoped to the product surface, never the outer app or checkout. */
+html:lang(ko) [data-moon-theme] {
+  --moon-sans: var(--font-body, "CodeDestinyBody", "Pretendard", "Malgun Gothic", sans-serif);
+  --moon-serif: "Yeongnyangi Myeongjo", "Nanum Myeongjo", "CodeDestinySerifKR", "Batang", serif;
+  --moon-read-size: 1.0625rem;
+  --moon-lotus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 30' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M1 18h39m60 0h39M70 25Q58 15 70 2Q82 15 70 25ZM70 25Q53 23 54 7Q63 10 65 15M70 25Q87 23 86 7Q77 10 75 15M67 25Q54 28 47 15L56 17M73 25Q86 28 93 15L84 17'/%3E%3Cpath fill='black' d='M40 18l3-2 3 2-3 2zm54 0 3-2 3 2-3 2zM70 21l-2-5 2-4 2 4z'/%3E%3C/svg%3E");
+}
+
+html:lang(ko) [data-moon-theme="paper"] {
+  --moon-base: #f9f0e0;
+  --moon-sheet: #fff9ef;
+  --moon-ink: #321c25;
+  --moon-text: #483039;
+  --moon-muted: #704d48;
+  --moon-wine: #812c40;
+  --moon-accent: #762139;
+  --moon-on: #fffaf1;
+  --moon-metal: #9b6a3b;
+  --moon-edge: #bca182;
+  --moon-rule: #ddcbb5;
+  --moon-rest: #f5e8d7;
+  --moon-sand: #dbc5a6;
+  --moon-wash: url("/images/home/moon-ink-1080.webp");
+}
+
+html:lang(ko) [data-moon-theme="night"] {
+  --moon-base: #0b121f;
+  --moon-sheet: #121e30;
+  --moon-ink: #fff1d6;
+  --moon-text: #f0eee8;
+  --moon-muted: #bdcadd;
+  --moon-wine: #f4d599;
+  --moon-accent: #f3d19b;
+  --moon-on: #261c1a;
+  --moon-metal: #c59c62;
+  --moon-edge: #826e53;
+  --moon-rule: #3e495b;
+  --moon-rest: #1a293e;
+  --moon-sand: #70604c;
+  --moon-wash: url("/images/consultation/moonlit-reflection-v1-640.webp");
+}
+
+@media (min-width: 800px) {
+  html:lang(ko) [data-moon-theme="paper"] { --moon-wash: url("/images/home/moon-ink-2172.webp"); }
+  html:lang(ko) [data-moon-theme="night"] { --moon-wash: url("/images/consultation/moonlit-reflection-v1-1280.webp"); }
+}
+
+html:lang(ko) [data-moon-theme].moon-paper-field {
+  --moon-veil: color-mix(in srgb, var(--moon-base) 74%, transparent);
+  color: var(--moon-ink);
+  background: linear-gradient(var(--moon-veil), var(--moon-veil)) center / cover no-repeat,
+    var(--moon-wash) center bottom / 100% auto no-repeat var(--moon-base);
+}
+html:lang(ko) [data-moon-theme="night"].moon-paper-field {
+  background-size: cover, cover;
+  background-position: center, center top;
+}
+html:lang(ko) [data-moon-theme] .moon-ornament {
+  display: block;
+  width: 104px;
+  height: 24px;
+  flex: none;
+  background: var(--moon-metal);
+  -webkit-mask: var(--moon-lotus) center / contain no-repeat;
+  mask: var(--moon-lotus) center / contain no-repeat;
+  pointer-events: none;
+}
+html:lang(ko) [data-moon-theme][data-moon-size="large"] { --moon-read-size: 1.25rem; }
+
+.moon-reading-size { display: none; }
+html:lang(ko) [data-moon-theme] .moon-reading-size {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--moon-edge);
+  border-radius: 5px;
+  background: var(--moon-sheet);
+  color: var(--moon-wine);
+  font: 600 .9375rem/1.45 var(--moon-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+html:lang(ko) [data-moon-theme] .moon-reading-size[aria-pressed="true"] {
+  color: var(--moon-on);
+  background: var(--moon-accent);
+}
+html:lang(ko) [data-moon-theme] .moon-reading-size:focus-visible {
+  outline: 3px solid var(--moon-wine);
+  outline-offset: 3px;
+}
+@media print {
+  html:lang(ko) [data-moon-theme] .moon-reading-size { display: none; }
+}
+
+/* The static readers own their checkboxes. Keep the state local to each open report.
+   Preserve the existing colour keys for element charts and for the selected saju voice. */
+@media screen {
+  html:lang(ko) [data-moon-theme] .moon-static-size {
+    margin-block: 12px;
+    gap: 8px;
+    width: fit-content;
+    font-size: .9375rem;
+  }
+  html:lang(ko) [data-moon-theme] .moon-static-size input {
+    appearance: auto;
+    flex: none;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--moon-wine);
+  }
+  html:lang(ko) [data-moon-theme]:has(.moon-static-size input:checked) {
+    --moon-read-size: 1.25rem;
+  }
+  html:lang(ko) #tarotResultContainer:not(.tarot-master-result) .moon-static-size,
+  html:lang(ko) #tarotResultContainer.is-empty .moon-static-size,
+  html:lang(ko) [data-moon-vedic]:not(:has(.body-text, .acc-inner .info-box, #vedicAiAnswer:not(:empty))) .moon-static-size {
+    display: none;
+  }
+  html:lang(ko) .fr-report[data-moon-theme] {
+    --fr-ink: var(--moon-text);
+    --fr-muted: var(--moon-muted);
+    --fr-rule: var(--moon-rule);
+    --fr-accent: var(--moon-wine);
+    --fr-surface: var(--moon-sheet);
+  }
+  html:lang(ko) #resultPage[data-moon-theme] :is(.saju-reading, #sajuReadingHeader) {
+    --type-reading-size: var(--moon-read-size);
+    --type-reading-leading: 1.84;
+    --type-reading-measure: 40.25rem;
+  }
+  html:lang(ko):not(.neo-mode) body:not(.neo-mode) #resultPage[data-moon-theme] .saju-reading[data-reading-mode="pig"] {
+    --reading-ink: var(--moon-text);
+    --reading-muted: var(--moon-muted);
+    --reading-accent: var(--moon-wine);
+    --reading-paper: var(--moon-sheet);
+    --reading-line: var(--moon-rule);
+    --cd-speaker-bubble: var(--moon-rest);
+    color: var(--moon-text);
+    background: var(--moon-sheet);
+    border: 1px solid var(--moon-rule);
+  }
+  html:lang(ko) [data-moon-theme] :is(.fr-title, .fr-heading, .fr-reading-item h4),
+  html:lang(ko) [data-moon-tarot] :is(.tarot-love-reading-title, .tarot-reunion-reading-title, #tarotFreeBody h2),
+  html:lang(ko) [data-moon-vedic] :is(.result-hero-name, .section-head-kr) {
+    font-family: var(--moon-serif);
+    color: var(--moon-wine);
+    text-wrap: balance;
+  }
+  html:lang(ko) #resultPage :is(#sajuReadingHeader h2, .saju-reading h3) {
+    font-family: var(--moon-serif);
+    color: var(--reading-accent);
+  }
+  html:lang(ko) .fr-report[data-moon-theme] .fr-profile,
+  html:lang(ko) [data-moon-vedic] .result-hero {
+    padding: clamp(16px, 4vw, 28px);
+    border-block: 3px double var(--moon-edge);
+    background: linear-gradient(90deg, #0b121ffc 20%, #0b121fd6), var(--moon-wash) center / cover var(--moon-base);
+    color: var(--moon-text);
+  }
+  html:lang(ko) :is(.fr-report[data-moon-theme] .fr-profile, [data-moon-vedic] .result-hero, [data-moon-tarot] .verdict)::before {
+    content: "";
+    display: block;
+    width: 102px;
+    height: 24px;
+    margin: 0 auto 10px;
+    background: var(--moon-metal);
+    -webkit-mask: var(--moon-lotus) center / contain no-repeat;
+    mask: var(--moon-lotus) center / contain no-repeat;
+  }
+  html:lang(ko) #tarotModalOverlay [data-moon-tarot] .verdict small,
+  html:lang(ko) [data-moon-vedic] .result-hero-sub,
+  html:lang(ko) .fr-report[data-moon-theme] .fr-caption {
+    font-size: .875rem;
+    line-height: 1.7;
+    color: var(--moon-muted);
+  }
+  html:lang(ko) #resultPage[data-moon-theme] .saju-reading :is(.saju-reading__body p, .saju-reading__evidence p),
+  html:lang(ko) [data-moon-vedic] :is(.acc-inner > .info-box, .acc-inner .body-text, #vedicAiAnswer p),
+  html:lang(ko) .fr-report[data-moon-theme] :is(.fr-reading-item p, .sy-house-article-body p, .fr-chart-guide p, .fr-palace-summary p, #zwDetailPanel p),
+  html:lang(ko) #astroBodyWrap[data-moon-theme] .as-reading :is(.as-para p, .as-scene, .as-today-moon > p, .as-today-hit, .as-bullets > li, .as-fit dd),
+  html:lang(ko) #tarotModalOverlay .tarot-master-result :is(#destinyFortune, #tarotFreeBody p:not(.verdict p)),
+  html:lang(ko) [data-moon-tarot] :is(.tse-opening-text, .tse-card-body, .tse-closing-text, .tse-levelup-body,
+    .tarot-love-position-text, .tarot-love-focus-text, .tarot-love-advice-list li, .tarot-love-delivery-body, .tarot-love-final-advice-item p,
+    .tarot-reunion-position-body, .tarot-reunion-section-text, .tarot-reunion-typing-text, .ty-month-category-text, .ty-advice-text) {
+    font-family: var(--moon-sans);
+    font-size: var(--moon-read-size) !important;
+    line-height: 1.84 !important;
+    max-inline-size: min(100%, 40.25rem);
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}

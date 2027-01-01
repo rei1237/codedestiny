@@ -9,6 +9,8 @@ import "../styles/feature-marketing-detail.css";
 import "../styles/mobile-bottom-nav.css";
 import "../styles/yehwa-motifs-nav.css";
 import "../styles/fortune-reading-actions.css";
+import "../styles/moon-reading.css";
+import "./components/moon-result-reader.css";
 import { ToastProvider } from "./components/Toast";
 import { PaymentProcessingProvider } from "./components/PaymentProcessingContext";
 import Script from "next/script";

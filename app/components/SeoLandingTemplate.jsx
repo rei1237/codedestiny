@@ -163,6 +163,7 @@ function buildRelatedServices(page, topicClusterLinks) {
 
 export default function SeoLandingTemplate({ page, hero = null, services = null, children = null }) {
   const fortuneLanding = hasFortuneLanding(page.path);
+  const moonReading = ["/saju", "/saju/free", "/saju/compatibility", "/tarot", "/tarot/reunion", "/dream"].includes(page.path);
   const EditorialSection = fortuneLanding ? "details" : "section";
   const guideSummary = page.guideSummary || (fortuneLanding ? "이용 방법과 제공 범위" : null);
   const ReadingGuide = guideSummary ? "details" : "div";
@@ -221,7 +222,7 @@ export default function SeoLandingTemplate({ page, hero = null, services = null,
   const faqJsonLd = buildFaqPageJsonLd(faqs);
 
   return (
-    <main data-fortune-landing={fortuneLanding ? "editorial" : undefined} className={`${landingStyles.surface} ${fortuneLanding ? landingStyles.page : ""} relative isolate min-h-[100dvh] overflow-hidden bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10`}>
+    <main data-fortune-landing={fortuneLanding ? "editorial" : undefined} data-moon-theme={moonReading ? "paper" : undefined} className={`${landingStyles.surface} ${fortuneLanding ? landingStyles.page : ""} relative isolate min-h-[100dvh] overflow-hidden bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10`}>
       <div className="mx-auto w-full max-w-5xl">
         <nav
           aria-label="Breadcrumb"

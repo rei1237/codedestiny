@@ -48,3 +48,36 @@
 .samples-landing__questions summary { cursor: pointer; min-height: 44px; padding-block: 8px; font-weight: 700; }
 .samples-landing__questions details p { margin-top: 16px; }
 @media (max-width:700px) { .samples-landing__email { grid-template-columns: minmax(0,1fr); gap: 28px; } }
+
+html:lang(ko) .samples-landing :is(.samples-landing__hero, .samples-landing__email) {
+  border: 1px solid var(--moon-edge);
+  border-radius: 10px;
+  padding: clamp(20px, 4vw, 48px);
+  background: var(--moon-sheet);
+  outline: 1px solid var(--moon-rule);
+  outline-offset: -6px;
+}
+html:lang(ko) .samples-landing__hero { margin-block: 24px; }
+html:lang(ko) .samples-landing__hero h1 {
+  margin-top: 12px;
+  font-size: clamp(1.6875rem, 3.3vw, 2.875rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+html:lang(ko) .samples-landing__portrait img { border-radius: 6px; }
+html:lang(ko) .samples-landing__hero p,
+html:lang(ko) .samples-landing__email p { color: var(--moon-text); }
+html:lang(ko) .samples-landing .samples-landing__button {
+  border-radius: 8px;
+  min-height: 54px;
+  color: var(--moon-on);
+  background: var(--moon-accent);
+}
+@media (max-width: 700px) {
+  html:lang(ko) .samples-landing { padding-inline: 14px; }
+  html:lang(ko) .samples-landing__nav { font-size: .9375rem; }
+  html:lang(ko) .samples-landing__hero .moon-ornament { margin-inline: auto; }
+  html:lang(ko) .samples-landing__hero h1 { text-align: center; }
+  html:lang(ko) .samples-landing__portrait { max-width: 460px; }
+  html:lang(ko) .samples-landing__button { padding-inline: 16px; }
+}

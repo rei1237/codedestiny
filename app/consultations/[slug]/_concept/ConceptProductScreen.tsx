@@ -40,6 +40,7 @@ import { createConceptApi, toConceptPartner, toConceptProfile, type ConceptApi, 
 import { useLocale } from "@/lib/i18n/useT";
 import { conceptPrompts } from "@/lib/marketing/story-prompts.mjs";
 import { useConceptText } from "./concept-text";
+import { detailTheme } from "../../detail-theme";
 import styles from "./concept.module.css";
 import { FengShuiStory } from "./FengShuiArt";
 import home from "./feng-shui.module.css";
@@ -407,10 +408,11 @@ function ConceptScreen({ productId, api: injected, product }: ScreenProps & { pr
   );
 
   return (
-    <main data-portrait={copy ? productId : undefined} className={isHome ? `${styles.page} ${home.detail}` : styles.page} data-concept-product={productId} data-cd-master={product.master}>
+    <main data-portrait={copy ? productId : undefined} className={`${styles.page}${isHome ? ' ' + home.detail : ''}${ko ? ' moon-paper-field' : ''}`} data-concept-product={productId} data-cd-master={product.master}
+      data-moon-detail={ko ? 'concept' : undefined} data-moon-theme={ko ? detailTheme(productId) : undefined}>
       {nav}
       {copy && <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>}
-      <header className={isHome ? home.cover : poster ? styles.hero : styles.head}>
+      <header className={isHome ? home.cover : poster ? styles.hero : styles.head} data-moon-cover="">
         {isHome ? (
           <img src="/images/feng-shui/cover.webp" width={1080} height={720} alt={t(`${prefix}.posterAlt`)} fetchPriority="high" decoding="async" />
         ) : poster ? (

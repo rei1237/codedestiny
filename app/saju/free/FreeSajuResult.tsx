@@ -3,6 +3,7 @@
 // 무료 만세력 결과(2026-12-27 승인 순서): 입력 줄 → 한 줄 결론 → 원국표 → 오행 막대 → 신살 → 올해 한 문장 → 다음 상품 하나.
 // 계산은 하지 않는다. computeFreeSaju 가 준 값과 같은 정본의 십성 규칙(tenGodOf)만 읽는다.
 import { useState } from "react";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import Link from "next/link";
 import { useGuidedT } from "@/app/components/guided-flow/useGuidedT";
 import { readDateAnswer, sijinForValue, splitBirthDate } from "@/app/components/guided-flow/birth/birth-steps";
@@ -91,11 +92,12 @@ export default function FreeSajuResult({ reading, answers, temperament, onEdit, 
     <small>{ko ? `${reads} · ${elementName(element)}` : elementName(element)}</small>
   </span>;
 
-  return <div className={styles.result}>
+  return <div className={styles.result} data-moon-theme={ko ? "paper" : undefined}>
     <section className={styles.input} aria-label={t("freeSaju.editLabel")}>
       <p><span>{dateText}</span><button type="button" onClick={() => onEdit("date")}>{t("freeSaju.editDate")}</button></p>
       <p><span>{timeText}</span><button type="button" onClick={() => onEdit("time")}>{t("freeSaju.editTime")}</button></p>
       <small>{t("birth.localNote")}</small>
+      {ko && <MoonReadingSize />}
     </section>
 
     <section className={styles.lead} aria-live="polite">

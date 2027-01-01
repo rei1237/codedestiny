@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import SavedBirthProfilePicker from "@/app/components/SavedBirthProfilePicker";
 import BirthTimeInput from "@/app/components/BirthTimeInput";
 
@@ -895,7 +896,7 @@ export default function IslandConsultClient() {
         id: "__intro",
         label: intro.title,
         content: (
-          <div className="ic-rpt-page" data-ic-report-pdf-page>
+          <div data-moon-page className="ic-rpt-page" data-ic-report-pdf-page>
             <h3 className="ic-rpt-page__title"><span className="ic-rpt-page__mark" aria-hidden="true">✦</span> {intro.title}</h3>
             <p className="ic-rpt-page__meta">{intro.focus}</p>
             {intro.sections.map((sec) => (
@@ -918,7 +919,7 @@ export default function IslandConsultClient() {
         id: name,
         label: `${name} · ${entry.title}`,
         content: (
-          <div className="ic-rpt-page" data-ic-report-pdf-page>
+          <div data-moon-page className="ic-rpt-page" data-ic-report-pdf-page>
             <h3 className="ic-rpt-page__title">{meta ? <PalaceBadge palace={meta} size="small" /> : <span className="ic-rpt-page__mark" aria-hidden="true">✦</span>} {name} · {entry.title}</h3>
             <p className="ic-rpt-page__meta">{entry.tierLabel} · {entry.focus}</p>
             {entry.sections.map((sec) => (
@@ -936,13 +937,14 @@ export default function IslandConsultClient() {
   function renderReportSection(current: Palace) {
     if (reportUnlocked && report) {
       return (
-        <section className="ic-report ic-report--open" ref={reportRef} aria-label={copy.reportOpenAria}>
+        <section className="ic-report ic-report--open" ref={reportRef} data-moon-theme="night" data-moon-reader={reportExporting ? undefined : "island"} aria-label={copy.reportOpenAria}>
           <div className="ic-report__visual"><Image src={CONSULT_REPORT_COVER} alt={copy.reportCoverAlt} width={720} height={960} loading="lazy" /></div>
           <div className="ic-report__head">
             <span className="ic-report__tag">열람 중</span>
-            <h2 className="ic-report__title">12궁 전체 심층 리포트</h2>
+            <h2 data-moon-title className="ic-report__title">12궁 전체 심층 리포트</h2>
             <p className="ic-report__lead">{report.biome?.label ? `${report.biome.label} · ` : ""}열두 궁을 명반에서 정밀 판독한 결과예요.</p>
           </div>
+          {!reportExporting && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
           <PagedResultViewer
             pages={reportPages(current)}
             deckLabel="12궁 전체 심층 리포트"
@@ -1125,18 +1127,19 @@ export default function IslandConsultClient() {
       )}
 
       {phase === "ready" && result && (
-        <article className="ic-result" data-delivery-status={result.status || "completed"}>
+        <article className="ic-result" data-moon-theme="night" data-moon-reader={consultPdfBusy ? undefined : "island"} data-delivery-status={result.status || "completed"}>
           <div className="ic-result__hero"><Image src={CONSULT_READING} alt={copy.resultHeroAlt} width={720} height={720} loading="lazy" /></div>
-          <div className="ic-result__heading"><PalaceBadge palace={PALACES.find((p) => p.name === result.palaceKey) || PALACES[0]} size="result" /><div><p className="ic-result__eyebrow">당신의 궁이 보내온 편지</p><h2 className="ic-result__title">{result.palaceKey} · {result.palaceTitle}</h2></div></div>
+          <div className="ic-result__heading"><PalaceBadge palace={PALACES.find((p) => p.name === result.palaceKey) || PALACES[0]} size="result" /><div><p className="ic-result__eyebrow">당신의 궁이 보내온 편지</p><h2 data-moon-title className="ic-result__title">{result.palaceKey} · {result.palaceTitle}</h2></div></div>
           {result.result?.meta?.daeun ? <p className="ic-result__meta">{toText(result.result.meta.daeun)}</p> : null}
+          {!consultPdfBusy && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
           <nav aria-label="상담 목차">{(result.sectionKeys || []).map(key => <a className="ic-back-btn" key={key} href={`#island-section-${key}`}>{result.result?.sections?.[key]?.title || key}</a>)}</nav>
           {(result.sectionKeys || []).map((key) => {
             const sec = result.result?.sections?.[key];
             if (!sec || !sec.body) return null;
             return (
-              <section key={key} id={`island-section-${key}`} className="ic-sec" data-ic-pdf-section>
-                <h3>{sec.title || key}</h3>
-                {String(sec.body).split(/\n{2,}|\n/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
+              <section key={key} id={`island-section-${key}`} className="ic-sec" data-ic-pdf-section data-moon-page>
+                <h3 data-moon-title>{sec.title || key}</h3>
+                {String(sec.body).split(/\n{2,}|\n/).filter(Boolean).map((para, i) => <p data-moon-text key={i}>{para}</p>)}
               </section>
             );
           })}

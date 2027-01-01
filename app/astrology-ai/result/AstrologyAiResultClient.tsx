@@ -15,6 +15,7 @@ import { extractReadableTextFromJsonLike, looksLikeRawJson, toDisplayText } from
 import { friendlyErrorMessage } from "@/app/_lib/friendly-error";
 import { isRetriableResultPollFailure } from "@/app/_lib/consultationResultPolling";
 import ExpertRetryPanel, { expertRetryHoldOf, type ExpertRetryHold } from "@/app/components/ExpertRetryPanel";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import PagedResultViewer, { usePagedViewerMode } from "@/components/fortune/PagedResultViewer";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
 import AnalysisBasisPanel from "@/components/fortune/AnalysisBasisPanel";
@@ -788,13 +789,15 @@ export default function AstrologyAiResultClient({paymentSurface = "web"}: {payme
 
         {paymentSurface === "toss" && !loading && consultation?.messages?.length ? <p role="note">AI가 작성한 상담 결과예요.</p> : null}
         {!loading && consultation && (
-          <div id="astrology-ai-result-document" className="relative grid gap-6 rounded-lg border border-white/10 bg-[#060817] p-4 shadow-2xl shadow-black/40 ring-1 ring-white/[0.03] sm:p-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div id="astrology-ai-result-document" data-moon-theme="night" data-moon-reader={exportExpand ? undefined : "astrology"} className="relative grid gap-6 rounded-lg border border-white/10 bg-[#060817] p-4 shadow-2xl shadow-black/40 ring-1 ring-white/[0.03] sm:p-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <article className="space-y-6">
-              <header className={`${RESULT_PANEL_CLASS} overflow-hidden p-6 sm:p-8`}>
+              <header data-moon-cover className={`${RESULT_PANEL_CLASS} overflow-hidden p-6 sm:p-8`}>
+                {!exportExpand && <span className="moon-ornament" aria-hidden="true" />}
                 <p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#f5d487]">꿀꿀운세 Astrology</p>
                 <h1 className="mt-3 break-keep text-3xl font-black leading-tight text-white [font-family:var(--font-premium)] sm:text-5xl">
                   {userName}님의 별자리 상담
                 </h1>
+                {!exportExpand && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
                 <p className="mt-4 max-w-3xl text-base leading-8 text-slate-200">
                   태어난 하늘과 지금의 하늘이 만나는 자리에서, {toText(consultation.topic) || "현재 질문"}의 흐름을 차분히 비춥니다.
                 </p>
@@ -839,8 +842,8 @@ export default function AstrologyAiResultClient({paymentSurface = "web"}: {payme
                     id: `astrology-section-${index}`,
                     label: toText(section.title).slice(0, 12) || `${index + 1}장`,
                     content: (
-                      <div className={`${RESULT_PANEL_CLASS} p-5 sm:p-6`}>
-                        <h3 className="break-keep text-lg font-black leading-7 text-[#f5d487]">{section.title}</h3>
+                      <div data-moon-page className={`${RESULT_PANEL_CLASS} p-5 sm:p-6`}>
+                        <h3 data-moon-title className="break-keep text-lg font-black leading-7 text-[#f5d487]">{section.title}</h3>
                         <ConsultationReading kind="astrology" value={section.body} index={index} say={{ index, total: sections.length }} className="mt-5 text-slate-100" />
                       </div>
                     ),

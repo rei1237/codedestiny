@@ -1,0 +1,32 @@
+/* Both flows use this delivered text. No styles for card draw, motion or prompt editing. */
+:global(html:lang(ko)) .reading[data-moon-theme] {
+  background: var(--moon-sheet);
+  color: var(--moon-text);
+  border: 1px solid var(--moon-edge);
+  box-shadow: inset 0 0 0 4px var(--moon-sheet), inset 0 0 0 5px var(--moon-sand);
+  overflow-wrap: anywhere;
+}
+:global(html:lang(ko)) .reading > :global(.moon-reading-size) {
+  display: flex;
+  margin-inline-start: auto;
+}
+:global(html:lang(ko)) .reading > section:first-of-type {
+  background: var(--moon-rest);
+  border-color: var(--moon-rule);
+  box-shadow: none;
+}
+:global(html:lang(ko)) .reading > section:not(:has(textarea)) :is(h3,h4) {
+  font-family: var(--moon-serif);
+  color: var(--moon-wine);
+  line-height: 1.5;
+}
+:global(html:lang(ko)) .reading > section:not(:has(textarea)) p {
+  font-size: var(--moon-read-size);
+  color: var(--moon-text);
+  line-height: 1.8;
+}
+:global(html:lang(ko)) .reading > section > p:first-child,
+:global(html:lang(ko)) .reading > p {
+  font-size: .9rem;
+  color: var(--moon-muted);
+}

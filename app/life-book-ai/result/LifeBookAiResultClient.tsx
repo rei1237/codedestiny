@@ -1975,10 +1975,11 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
         </div>
         {pdfError && <div className="mb-4 rounded-2xl border border-rose-200/25 bg-rose-950/30 px-4 py-3 text-sm font-bold text-rose-100">{pdfError}</div>}
 
-        <article id="life-book-result-document" className={styles.document}>
+        <article id="life-book-result-document" className={styles.document} data-moon-theme="night" data-moon-reader={exportExpand ? undefined : "life"}>
           {paymentSurface === 'toss' && <p role="note">AI가 작성한 상담 결과예요.</p>}
           <header data-life-book-pdf-page className={styles.reportCover}>
             <div className={styles.coverIntroduction}>
+              {!exportExpand && <span className="moon-ornament" aria-hidden="true" />}
               <h1 ref={documentHeadingRef} tabIndex={-1} className={styles.coverTitle}>{report.title}</h1>
               <p className={styles.coverSubtitle}>{report.subtitle}</p>
               <p className={styles.coverSignature}>{userName} · 꿀꿀운세</p>
@@ -2076,13 +2077,13 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
             <section className="grid gap-4">
               {!ANSWER_FIRST_LAYOUT_V1 && basicChart}
               {report.coreSummary && (
-                <section data-life-book-pdf-page className={`rounded-3xl p-5 ${styles.paperPage} ${styles.paperTexture}`}>
+                <section data-life-book-pdf-page data-moon-page className={`rounded-3xl p-5 ${styles.paperPage} ${styles.paperTexture}`}>
                   <p className={`text-xs font-bold uppercase tracking-[0.18em] ${styles.paperAccent}`}>Core Summary</p>
-                  <h2 className={`mt-2 text-2xl font-semibold ${styles.chapterTitle}`}>{report.coreSummary.oneLine || copy.coreSummaryHeadlineDefault}</h2>
+                  <h2 data-moon-title className={`mt-2 text-2xl font-semibold ${styles.chapterTitle}`}>{report.coreSummary.oneLine || copy.coreSummaryHeadlineDefault}</h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                    <div className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{report.coreSummary.lifeTheme || copy.coreSummaryThemeDefault}</div>
-                    <div className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{copy.coreSummaryStrongPrefix}{report.coreSummary.strongestElement || copy.coreSummaryStrongDefault}</div>
-                    <div className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{copy.coreSummaryBalancePrefix}{report.coreSummary.neededBalance || copy.coreSummaryBalanceDefault}</div>
+                    <div data-moon-text className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{report.coreSummary.lifeTheme || copy.coreSummaryThemeDefault}</div>
+                    <div data-moon-text className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{copy.coreSummaryStrongPrefix}{report.coreSummary.strongestElement || copy.coreSummaryStrongDefault}</div>
+                    <div data-moon-text className={`rounded-2xl border p-3 text-sm ${styles.paperMuted} ${styles.paperDivider}`}>{copy.coreSummaryBalancePrefix}{report.coreSummary.neededBalance || copy.coreSummaryBalanceDefault}</div>
                   </div>
                 </section>
               )}
@@ -2094,17 +2095,17 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
                     id: `chapter-page-${index + 1}`,
                     label: copy.chapterPageLabel(chapter.chapterNumber || index + 1),
                     content: (
-                      <section id={`chapter-${index + 1}`} data-life-book-pdf-page data-chapter-lead={index === 0 ? "true" : undefined} className={`scroll-mt-6 rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture} ${index === 0 ? styles.chapterLead : ""}`}>
-                        <div className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b pb-4" style={{ borderColor: "rgba(43,28,16,0.16)" }}>
+                      <section id={`chapter-${index + 1}`} data-life-book-pdf-page data-moon-page data-chapter-lead={index === 0 ? "true" : undefined} className={`scroll-mt-6 rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture} ${index === 0 ? styles.chapterLead : ""}`}>
+                        <div data-moon-heading className="mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b pb-4" style={{ borderColor: "rgba(43,28,16,0.16)" }}>
                           <span className={styles.chapterNumeral} aria-hidden="true">{toRoman(chapter.chapterNumber || index + 1)}</span>
                           <div className="grid min-w-0 gap-1">
                             {lifeBookChapterKicker(chapter.title || "") && <span className={styles.chapterKicker}>{lifeBookChapterKicker(chapter.title || "")}</span>}
-                            <h2 className={`text-2xl font-semibold leading-snug ${styles.chapterTitle}`}>{chapter.title}</h2>
+                            <h2 data-moon-title className={`text-2xl font-semibold leading-snug ${styles.chapterTitle}`}>{chapter.title}</h2>
                             <YunSpeakerChip copy={copy} />
                           </div>
                         </div>
                         {chapter.summary && (
-                          <p className={`mb-4 rounded-2xl border px-4 py-3 text-sm font-semibold leading-6 ${styles.paperDivider}`} style={{ background: "rgba(43,28,16,0.05)" }}>
+                          <p data-moon-text className={`mb-4 rounded-2xl border px-4 py-3 text-sm font-semibold leading-6 ${styles.paperDivider}`} style={{ background: "rgba(43,28,16,0.05)" }}>
                             {toText(chapter.summary)}
                           </p>
                         )}
@@ -2118,7 +2119,7 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
                             {chapter.advice.map((advice, adviceIndex) => (
                               <div key={`advice-${adviceIndex}`} className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-bold ${styles.paperDivider}`} style={{ background: "rgba(43,28,16,0.05)" }}>
                                 <Lightbulb className={`mt-0.5 h-4 w-4 shrink-0 ${styles.paperAccent}`} aria-hidden="true" />
-                                <span>{toText(advice)}</span>
+                                <span data-moon-text>{toText(advice)}</span>
                               </div>
                             ))}
                           </div>
@@ -2139,22 +2140,22 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
               </div>
 
               {report.expertReadings.length > 0 && (
-                <section data-life-book-pdf-page className={`rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture}`}>
+                <section data-life-book-pdf-page data-moon-page className={`rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture}`}>
                   <div className={`flex items-center gap-2 ${styles.paperAccent}`}>
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
-                    <h2 className={`text-xl font-semibold ${styles.chapterTitle}`}>{copy.deepReadingHeading}</h2>
+                    <h2 data-moon-title className={`text-xl font-semibold ${styles.chapterTitle}`}>{copy.deepReadingHeading}</h2>
                   </div>
                   <div className="mt-4 grid gap-5">
                     {report.expertReadings.map((reading, index) => (
                       <div key={`${reading.title || "reading"}-${index}`} className={`rounded-2xl border p-4 ${styles.paperDivider}`} style={{ background: "rgba(43,28,16,0.04)" }}>
-                        <h3 className={`text-lg font-semibold ${styles.chapterTitle}`}>{reading.title || copy.deepReadingFallbackTitle(index + 1)}</h3>
+                        <h3 data-moon-title className={`text-lg font-semibold ${styles.chapterTitle}`}>{reading.title || copy.deepReadingFallbackTitle(index + 1)}</h3>
                         <ConsultationReading kind="lifeBook" value={reading.content} className="mt-3" />
                         {Array.isArray(reading.guidance) && reading.guidance.length > 0 && (
                           <div className="mt-4 grid gap-2">
                             {reading.guidance.map((guide, guideIndex) => (
                               <div key={`${guide}-${guideIndex}`} className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-bold ${styles.paperDivider}`} style={{ background: "rgba(43,28,16,0.06)" }}>
                                 <Lightbulb className={`mt-0.5 h-4 w-4 shrink-0 ${styles.paperAccent}`} aria-hidden="true" />
-                                <span>{guide}</span>
+                                <span data-moon-text>{guide}</span>
                               </div>
                             ))}
                           </div>
@@ -2170,10 +2171,10 @@ function LifeBookResultContent({ paymentSurface }: { paymentSurface?: "toss" }) 
               )}
 
               {report.finalMessage && (
-                <section data-life-book-pdf-page className={`rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture}`}>
+                <section data-life-book-pdf-page data-moon-page className={`rounded-3xl p-5 sm:p-7 ${styles.paperPage} ${styles.paperTexture}`}>
                   <div className={`flex items-center gap-2 ${styles.paperAccent}`}>
                     <Sparkles className="h-5 w-5" aria-hidden="true" />
-                    <h2 className={`text-xl font-semibold ${styles.chapterTitle}`}>{copy.finalMessageHeading}</h2>
+                    <h2 data-moon-title className={`text-xl font-semibold ${styles.chapterTitle}`}>{copy.finalMessageHeading}</h2>
                   </div>
                   <ConsultationReading kind="lifeBook" value={report.finalMessage} index={1} className="mt-3" />
                 </section>
