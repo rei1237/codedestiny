@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { compileDestinyProfile } from '../../lib/destiny-story/profile/compile.mjs';
 import { buildDestinyReading, DestinyReadingInputError, DESTINY_ATTITUDE_KEYS } from '../../lib/destiny-story/reading/healing.mjs';
 import { DESTINY_STORY_WORKS } from '../../lib/destiny-story/catalog.mjs';
+import { buildDestinyStoryPreview } from '../../lib/destiny-story/preview.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
@@ -56,4 +57,17 @@ test('화면 문구: 모든 키가 채워져 있고 겁주는 말·확정 예언
   for (const stat of known.stats) assert.ok(READING_COPY_KO[`stat.${stat.key}`], stat.key);
   const all = Object.values(READING_COPY_KO).join(' ');
   assert.doesNotMatch(all, /반드시|무조건|큰일|망|불행|재앙|흉|청토끼|공망|흑월|깃털/);
+});
+
+test('미리보기는 해설·능력치·작품별 초점만 내보내고 명식 원자료는 내보내지 않는다', () => {
+  const birth = { calendarType: 'solar', birthPlace: place, birthDate: '1992-08-15', birthTime: '14:30', gender: 'F' };
+  const preview = buildDestinyStoryPreview(birth, { asOf: '2027-01-02' });
+  assert.deepEqual(preview, buildDestinyStoryPreview(birth, { asOf: '2027-01-02' }));
+  assert.deepEqual(Object.keys(preview).sort(), ['reading', 'stats', 'version', 'works']);
+  assert.equal(preview.works.length, DESTINY_STORY_WORKS.length);
+  assert.equal(preview.stats.length, 6);
+  assert.ok(!('focus' in preview.reading) && !JSON.stringify(preview).includes('"pillars"'));
+  // 장소·성별이 없는 프로필 카드도 읽힌다(대운만 빠진다)
+  const bare = buildDestinyStoryPreview({ calendarType: 'solar', birthDate: '1990-03-02', birthTime: null, birthTimeUnknown: true, gender: null }, { asOf: '2027-01-02' });
+  assert.ok(bare.reading.grow && bare.reading.dataGaps.length > 0);
 });

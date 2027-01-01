@@ -248,3 +248,53 @@
 - 키울 장점의 능력치는 값이 가장 큰 것, 살펴볼 점의 능력치는 용신 쪽 표식(`growth`)이 붙은 것이다. 표시용 선택이며 새 명리 규칙이 아니다.
 - `focus` 는 작품의 `profileRefs`(카탈로그)에서 고른 주제 한 줄과 능력치다.
 - 화면 문구(능력치 이름·바람 이름·태도 한 줄)는 `app/destiny-story/reading-copy.mjs`(ko). 테스트 `__tests__/ui/destiny-story-reading.test.mjs`.
+
+### 11.3 미리보기 (2027-01-02, 플래그 기본 꺼짐)
+
+- 조립: `lib/destiny-story/preview.mjs` `buildDestinyStoryPreview(birthInfo, { asOf })` → 해설 + 능력치 6개 + 작품별 초점. 명식 원자료(간지·십성)는 내보내지 않는다.
+- 라우트: `GET /api/destiny-story/preview?profileId=…`(`worker/routes/destiny-story.js`). 로그인 필수, 본인 프로필 카드만 읽는다. DB 쓰기·LLM 호출 없음, `Cache-Control: private, no-store`.
+- 플래그: `DESTINY_STORY_PREVIEW_V1`. `worker/lib/engine-rollout.js` `ENGINE_ROLLOUT_FLAGS` 표에 줄이 없어 꺼져 있고, 꺼져 있으면 404다. 켜려면 표에 `DESTINY_STORY_PREVIEW_V1: 'true'` 한 줄(네오 승인 뒤).
+- 화면: `app/destiny-story/DestinyReadingPreview.tsx`(책장 `DestinyStoryShelf.tsx` 안). 라우트가 404면 아무것도 그리지 않는다.
+
+## 12. 서사 규칙 — 보낸 말이 전개를 바꾸고, 끝에 점수가 나온다 (2027-01-02 네오 지시)
+
+네오 원문: "고객이 어떤 채팅 내용을 보내는가에 따라서 전개가 달라져야해 그리고 마지막에 점수가 나오도록해줘"
+
+구현: `lib/destiny-story/engine/play.mjs`(상태·갈래·점수·엔딩), `engine/turn-output.mjs`(생성기 출력 계약), 작품 팩 `lib/destiny-story/packs/<작품 키>.mjs`, 테스트 `__tests__/ui/destiny-story-engine.test.mjs`. 전부 순수 함수이고 DB·LLM·난수·현재 시각을 쓰지 않는다. 턴 루프(저장·LLM 호출)는 아직 없다(Phase 2 나머지, RED).
+
+### 12.1 한 턴의 흐름
+
+1. 이용자가 선택지를 누르거나 자유롭게 써서 보낸다(300자까지).
+2. 서사 생성기가 그 말을 읽고 **판정** 하나를 낸다: 어느 힘(능력치 6개 중 하나)을, 어떤 태도로(`practice` 써 봄 / `lean` 익숙한 쪽에 기댐 / `avoid` 미루거나 피함), 얼마나(1~3).
+3. 엔진이 판정을 허용 범위로 고정한다(`normalizeJudgment`). 모르는 값은 거부하지 않고 가장 약한 판정(`lean` 1)으로 바꾼다. 선택지를 눌렀다면 서버가 보관한 그 선택지의 판정이 생성기 판정보다 우선한다.
+4. 엔진이 상태를 바꾼다(`applyStoryTurn`): `practice`만 그 능력치를 강도×2 올리고, 채우면 균형이 잡히는 능력치(프로필 `growth`)는 1을 더 올린다. 한 턴에 바뀌는 폭이 고정이라, 이용자가 "점수를 올려 줘"라고 써도 점수는 그 말의 태도만큼만 움직인다.
+5. 생성기는 같은 응답에서 다음 장면 본문과 다음 선택지 3개(각각 판정이 붙음)를 낸다.
+
+### 12.2 전개가 달라지는 방식
+
+- **턴 단위**: 다음 장면 본문은 이용자가 방금 보낸 말과 그 판정을 받아 쓴다.
+- **막 단위**: 막이 끝나면 그 막에서 `practice` 강도 합이 가장 큰 능력치가 **갈래(route)** 가 된다(동률은 능력치 순서, `practice`가 한 번도 없으면 타고난 가장 높은 능력치). 다음 막은 팩의 `branches[갈래]` 지시문으로 사건이 달라진다. 갈래는 작품마다 6개다.
+- **엔딩**: 마지막 점수로 팩의 엔딩 가운데 하나가 정해진다. 어떤 점수로도 엔딩 하나에는 닿는다(팩 검증이 하한 0인 엔딩을 요구).
+- 기한: 팩의 막별 턴 수 합이 전체 기한이다. `storyPosition`이 지금 막·남은 턴·갈래를 준다.
+
+### 12.3 마지막 점수 (0~100)
+
+팔자의 좋고 나쁨에 매기는 점수가 아니다. 이야기에서 고른 **태도**를 센다. 같은 진행이면 항상 같은 점수가 나온다.
+
+| 항목 | 배점 | 세는 것 |
+|---|---|---|
+| 장점 쓰기 | 35 | 타고난 가장 높은 능력치를 `practice`한 강도 합 ÷ (전체 턴 × 3 × 0.3), 1에서 끊음 |
+| 모자란 힘 채우기 | 35 | `growth` 능력치를 `practice`한 강도 합, 같은 식. `growth`가 없는 명식은 `practice`해 본 능력치 종류 ÷ 6 |
+| 피하지 않기 | 30 | (`practice` 턴 + `lean` 턴 × 0.5) ÷ 전체 턴 |
+
+- 등급 문구(`app/destiny-story/reading-copy.mjs`): 80 이상 `grade.bloom`, 55 이상 `grade.grow`, 30 이상 `grade.sprout`, 그 아래 `grade.seed`. 가장 낮은 등급도 나무라지 않는다.
+- 결과에는 항목별 점수와 능력치별 성장 폭(`growth`)이 함께 나온다.
+- 배점·만점 기준(0.3)·등급 경계는 초안이다. 실제 이야기를 돌려 본 뒤 네오가 조정한다.
+
+### 12.4 생성기 출력 계약
+
+`{ judgment{stat, stance, intensity}, narration, choices[{label, stat, stance, intensity}] }` — `STORY_TURN_RESPONSE_SCHEMA`를 Gemini responseSchema로 넘긴다. `normalizeTurnOutput`이 본문 1,400자·선택지 60자·3개로 자르고, 중복·빈 선택지를 버린다. 선택지가 모자라도 자유 입력으로 이어 갈 수 있어 실패가 아니다. 본문이 비었을 때만 `EMPTY_NARRATION`으로 돌려 호출부가 다시 요청한다.
+
+### 12.5 작품 팩 형식
+
+`{ key(카탈로그 작품 키), version, goal, acts[{ key, title, turns, scene(기존 그림 경로), brief(작가 지시), branches?{능력치 6개: 지시문} }], endings[{ key, title, minScore, brief }] }`. `validateStoryPack`이 검증한다. 첫 팩 초안은 `moonlit-guardian`(3막 12턴, 엔딩 3개, 영냥이 장면 그림 사용)이며 문구는 네오 검수 전이다.

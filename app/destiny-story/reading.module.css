@@ -1,0 +1,276 @@
+/* 운명 서사 — "내 팔자 이야기" 미리보기. 안내자가 영냥이라 이 판만 밤 테마(data-cd-theme="night")다.
+   색·간격은 --cd-* 토큰만 쓰고 여기서 다시 선언하지 않는다. 장식 없이 여백과 가는 선으로 나눈다. */
+
+.panel {
+  width: 100%;
+  max-width: 720px;
+  /* 이 판 아래로 전역 푸터가 이어져서 하단 내비(.cd-mnav)가 마지막 줄을 가리지 않는다(390px 실측). */
+  margin: var(--cd-space-12) auto 0;
+  padding: var(--cd-space-6) var(--cd-space-4) var(--cd-space-8);
+  border-radius: var(--cd-r-card, 20px);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.guide {
+  display: flex;
+  align-items: center;
+  gap: var(--cd-space-3);
+  margin-bottom: var(--cd-space-5);
+}
+
+.guide > div {
+  min-width: 0;
+}
+
+.portrait {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid var(--cd-line-strong);
+  background: var(--cd-surface);
+  object-fit: cover;
+}
+
+.title {
+  margin: 0;
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.guideLine {
+  margin: var(--cd-space-1) 0 0;
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-ui);
+  color: var(--cd-text-muted);
+}
+
+.picker {
+  padding-top: var(--cd-space-2);
+  border-top: 1px solid var(--cd-line);
+}
+
+.note {
+  margin: var(--cd-space-4) 0 0;
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.reading {
+  display: grid;
+  gap: var(--cd-space-5);
+  margin-top: var(--cd-space-6);
+  padding-top: var(--cd-space-6);
+  border-top: 1px solid var(--cd-line);
+}
+
+.reading > .note {
+  margin-top: 0;
+}
+
+.label {
+  margin: 0 0 var(--cd-space-2);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.natureText {
+  margin: 0;
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  font-size: var(--cd-fs-display);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  text-wrap: balance;
+}
+
+.card {
+  padding: var(--cd-space-5) var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-surface);
+}
+
+.block {
+  padding-top: var(--cd-space-5);
+  border-top: 1px solid var(--cd-line);
+}
+
+.cardTitle {
+  margin: 0 0 var(--cd-space-3);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: var(--cd-lh-body);
+}
+
+.sub {
+  margin: var(--cd-space-3) 0 0;
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.help {
+  margin-top: var(--cd-space-4);
+  padding: var(--cd-space-3) var(--cd-space-4);
+  border: 1px solid var(--cd-accent);
+  border-radius: var(--cd-r-sm, 8px);
+  background: var(--cd-surface-2);
+}
+
+.helpLabel {
+  margin: 0 0 var(--cd-space-1);
+  font-size: var(--cd-fs-label);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.help .body {
+  font-weight: var(--cd-fw-medium);
+}
+
+.stats {
+  display: grid;
+  gap: var(--cd-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--cd-space-2) var(--cd-space-3);
+}
+
+.statName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cd-space-2);
+  font-size: var(--cd-fs-body);
+  font-weight: var(--cd-fw-medium);
+}
+
+.badge {
+  padding: 2px var(--cd-space-2);
+  border: 1px solid var(--cd-accent);
+  border-radius: var(--cd-r-pill, 999px);
+  font-size: var(--cd-fs-caption);
+  font-weight: var(--cd-fw-medium);
+  color: var(--cd-accent);
+}
+
+.statValue {
+  font-size: var(--cd-fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-text-muted);
+}
+
+.bar {
+  grid-column: 1 / -1;
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--cd-r-pill, 999px);
+  background: var(--cd-surface-2);
+  box-shadow: inset 0 0 0 1px var(--cd-text-muted);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cd-text-muted);
+}
+
+.stat[data-growth] .fill {
+  background: var(--cd-accent);
+}
+
+.windName {
+  margin: 0 0 var(--cd-space-2);
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  font-size: var(--cd-fs-section);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+}
+
+.evidence {
+  margin-top: var(--cd-space-3);
+  font-size: var(--cd-fs-label);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.reading > .evidence {
+  margin-top: 0;
+}
+
+.evidence summary {
+  display: inline-flex;
+  gap: var(--cd-space-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.evidence summary::after {
+  content: '▾';
+}
+
+.evidence[open] summary::after {
+  content: '▴';
+}
+
+.evidence summary:focus-visible {
+  outline: 2px solid var(--cd-focus-ring);
+  outline-offset: 2px;
+}
+
+.evidence p {
+  margin: 0 0 var(--cd-space-1);
+}
+
+.closing {
+  padding-top: var(--cd-space-6);
+  border-top: 1px solid var(--cd-line-strong);
+  text-align: center;
+}
+
+.attitude {
+  margin: 0 auto;
+  max-width: 32rem;
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.motto {
+  margin: var(--cd-space-4) 0 0;
+  font-family: 'CodeDestinySerifKR', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  font-size: var(--cd-fs-display);
+  font-weight: var(--cd-fw-bold);
+  line-height: var(--cd-lh-tight);
+  color: var(--cd-accent);
+  text-wrap: balance;
+}
+
+@media (min-width: 760px) {
+  .panel {
+    padding: var(--cd-space-8) var(--cd-space-8) var(--cd-space-10);
+  }
+}

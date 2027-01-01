@@ -6,6 +6,7 @@ import Button from "@/app/components/ds/Button/Button";
 import { lockBodyScroll } from "@/app/components/ds/Sheet/sheet-lock.mjs";
 import { listDestinyStoryShelf } from "@/lib/destiny-story/catalog.mjs";
 import { SHELF_COPY_KO as copy, fillCopy } from "./shelf-copy";
+import DestinyReadingPreview from "./DestinyReadingPreview";
 import styles from "./destiny-story.module.css";
 
 type Work = ReturnType<typeof listDestinyStoryShelf>[number];
@@ -119,6 +120,8 @@ export default function DestinyStoryShelf() {
           </li>
         ))}
       </ul>
+
+      <DestinyReadingPreview />
 
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- 바깥 누르기는 보조 수단이다. 키보드는 Esc 와 닫기 버튼으로 닫는다. */}
       <dialog
