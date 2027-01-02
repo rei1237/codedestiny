@@ -7,6 +7,11 @@
 .pass{font-size:13px}
 
 .summary{width:100%;min-width:0;box-sizing:border-box;padding:16px 16px 6px;border:1px solid var(--pe-line,color-mix(in srgb,currentColor 24%,transparent));border-radius:var(--cd-r-card,20px)}
+/* 머리 그림: 카드 안쪽 액자. 가는 바깥 선과 안쪽 헤어라인 두 겹, 글자는 그림 위에 올리지 않는다. */
+.summaryArt{position:relative;margin:0 0 16px;aspect-ratio:2/1;overflow:hidden;border-radius:calc(var(--cd-r-card,20px) - 8px);border:1px solid var(--pe-line,color-mix(in srgb,currentColor 24%,transparent))}
+.summaryArt img{display:block;width:100%;height:100%;object-fit:cover}
+.summaryArt::after{content:"";position:absolute;inset:5px;border-radius:calc(var(--cd-r-card,20px) - 13px);border:1px solid color-mix(in srgb,var(--pe-line,currentColor) 55%,transparent);pointer-events:none}
+@media (min-width:640px){.summaryArt{aspect-ratio:9/4}}
 .summary h3{margin:0 0 8px;font:400 20px/1.4 var(--font-display);color:var(--pe-ink);word-break:keep-all}
 /* 행마다 따로 grid 를 두면 이름 칸 폭이 줄마다 달라진다 — dl 하나를 두 칸으로 나누고 행 상자는 풀어 둔다. */
 .summary dl{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:0}
