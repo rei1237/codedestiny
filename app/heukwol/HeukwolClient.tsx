@@ -40,9 +40,15 @@ const REFUND_NOTICE={
 // 생성 중 안내(2026-12-03 문구 확정). 창을 닫아도 서버 큐가 이어 쓰고 보관함에 저장한다.
 const LEAVE_NOTICE='창을 닫아도 괜찮아요. 완성되면 보관함(/records/)에 저장되고 알림을 보내 드려요.';
 const RETRY_NOTICE='상담서 작성이 중간에 멈췄어요. 완성된 장은 그대로 두고 남은 장만 다시 써 드려요. 추가 결제·차감은 없어요.';
+// 서버의 일반 500 본문은 영문 고정이다. 고객에게는 한국어 안내와 문의용 번호만 보여 준다.
+function serverMessage(data:{message?:string;code?:string;requestId?:string;error?:{requestId?:string}}){
+ if(String(data.code||'')!=='INTERNAL_SERVER_ERROR')return data.message||'';
+ const ref=String(data.requestId||data.error?.requestId||'').slice(0,40);
+ return `일시적인 오류가 생겼어요. 잠시 후 다시 시도해 주세요.${ref?` (문의 번호 ${ref})`:''}`;
+}
 async function api(path:string,body?:unknown){
  const response=await authFetch(`/api/heukwol/${path}`,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
- const data=await response.json();if(!response.ok)throw Object.assign(new Error(data.message||'상담 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'),{code:String(data.code||''),status:response.status});return data;
+ const data=await response.json();if(!response.ok)throw Object.assign(new Error(serverMessage(data)||'상담 정보를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'),{code:String(data.code||''),status:response.status});return data;
 }
 export default function HeukwolClient(){
  const [year,setYear]=useState(()=>Number(new Intl.DateTimeFormat('en',{timeZone:'Asia/Seoul',year:'numeric'}).format(new Date())));
