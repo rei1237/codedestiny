@@ -160,7 +160,7 @@ export default function MasterLoveCodexPageRoute() {
       />
       <MasterLoveCodexRouteClient />
       <ResultSamples ids={["codex"]}/>
-      <ServiceIntroSection label="마스터 인연의 서 안내">
+      <ServiceIntroSection label="마스터 인연의 서 안내" service="master-love-codex">
         <h1><span suppressHydrationWarning data-cd-copy="intro.master-love-codex.title">사주와 자미두수로 읽는 연애 리포트</span>사람은 바뀌는데, 연애의 고민은 왜 비슷할까?</h1>
         <p suppressHydrationWarning data-cd-copy="intro.master-love-codex.lead">
           마스터 인연의 서는 Code Destiny가 제공하는 최상위 프리미엄 상담입니다. 사주 명식(일간과

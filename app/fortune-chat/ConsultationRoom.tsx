@@ -425,7 +425,8 @@ export default function ConsultationRoom({ initialId = "", initialPersona = "yeo
   const held = writing && HELD.includes(row?.errorCode || "");
   const rowDomain = row?.product?.systems?.[0];
   return (
-    <main className={`${base.room}${persona === "neo" ? ` ${styles.starlight}` : ` ${salon.room}`}`} data-consultation-room data-persona={persona}>
+    <main className={`${base.room}${persona === "neo" ? ` ${styles.starlight}` : ` ${salon.room}`}`} data-consultation-room data-persona={persona}
+      data-moon-theme={!row && persona === "yeoni" ? "paper" : undefined}>
       <header className={`${base.header} ${salon.header}`}>
         <button type="button" className={`${base.backButton} ${styles.backButton}`} aria-label="뒤로" onClick={() => (row ? startNew() : window.history.length > 1 ? window.history.back() : window.location.assign("/fortune-tea-house/"))}>←</button>
         <div className={base.brand}>

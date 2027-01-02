@@ -64,7 +64,7 @@ export function SavedFusionReading({ result, id, locale = 'ko' }: { result: Resu
   return <div ref={scopeRef} className={`${styles.page} rounded-[var(--cd-r-card)] p-3`}>
     <SavedFusionPdfButton result={result} locale={locale} onExporting={setExporting} />
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_224px] lg:gap-6">
-      <ol className="m-0 grid min-w-0 list-none gap-5 p-0">
+      <ol data-moon-theme="night" data-moon-reader={exporting ? undefined : "fusion"} className="m-0 grid min-w-0 list-none gap-5 p-0">
         <FusionResultThread result={result} openSections={openSections} onToggleSection={toggleSection} exporting={exporting} />
       </ol>
       <FusionResultRail result={result} generating={false} exporting={exporting} onOpenSection={openSection} scopeRef={scopeRef} storageKey={result.expertMeta?.identity ? `cdFusionReading:${result.expertMeta.identity}` : ''} />

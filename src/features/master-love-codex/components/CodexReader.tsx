@@ -369,7 +369,7 @@ export default function CodexReader({
       {/* data-codex-exporting: 캡처 중 문서 전체의 모션을 정지시키는 안전망(codex.module.css) */}
       <div
         ref={documentRef}
-        id="master-love-codex-document"
+        id="master-love-codex-document" data-moon-theme="night" data-moon-reader={isExporting ? undefined : "codex"}
         className={styles.document}
         data-codex-exporting={isExporting ? "true" : undefined}
         data-codex-large-text={largeText && !isExporting ? "true" : undefined}

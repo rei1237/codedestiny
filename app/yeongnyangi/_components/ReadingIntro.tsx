@@ -23,7 +23,7 @@ export function ReadingCover({id, titleId=id, copy, title, intro, art, illustrat
         sizes="(min-width: 820px) 600px, 100vw" alt="" width={960} height={640} loading="eager"/>}
     </div>
     <div className={styles.caption}>
-      <Label className={styles.label}>{label}</Label>
+      <Label className={styles.label}><span className="moon-ornament" aria-hidden="true"/>{label}</Label>
       <Title className={styles.title} data-cd-copy={'detail.cat.'+titleId+'.title'}>{title || copy.title}</Title>
       <p data-cd-copy={'detail.cat.'+titleId+'.intro'}>{intro || copy.intro}</p>
       <div className={styles.price} data-price="">{price}</div>

@@ -112,7 +112,7 @@ export default function NamingAiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(namingAiJsonLd) }}
       />
             <div id="naming-start"><NamingAiRouteClient /></div>
-            <ServiceIntroSection label="훈민정음 작명소 안내">
+            <ServiceIntroSection label="훈민정음 작명소 안내" service="naming-ai">
         <h1 suppressHydrationWarning data-cd-copy="intro.naming-ai.title">이름 추천과 사주 작명 — 훈민정음 작명소</h1>
         <p>
           훈민정음 작명소는 출생 정보와 원하는 조건을 바탕으로 이름 후보와 작명 해설을 제공하는

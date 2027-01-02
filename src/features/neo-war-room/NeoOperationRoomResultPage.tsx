@@ -40,6 +40,7 @@ import {
   getNeoResultGeneratingBody,
   getNeoResultVerdictWithStatus,
 } from "./data/result-copy";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import styles from "./neo-operation-room-result.module.css";
 
 // 궁합 모드 챕터 4종. 1인 상담에서는 서버가 이 키들을 빈 값으로 실어 보내므로(궁합 챕터가 아예 안 돈다)
@@ -907,7 +908,7 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
             </div>
           </aside>
 
-          <section id="neo-operation-result-document" ref={documentRef} className={styles.documentStack}>
+          <section id="neo-operation-result-document" ref={documentRef} className={styles.documentStack} data-moon-theme="night" data-moon-reader={exportExpand ? undefined : "strategy"}>
             <ResultSummaryCover
               session={session}
               methodName={methodLabel(selectedMethod, dialogueLocale)}
@@ -915,6 +916,7 @@ export default function NeoOperationRoomResultPage({ availability, paymentSurfac
               badgeIndex={badgeAward.currentBadgeIndex}
             />
             {!exportExpand && <MasterKeyCut master="neo" locale={dialogueLocale} />}
+            {!exportExpand && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
             <nav className={styles.readerNav} aria-label={resultCopy.actionBarAria}>
               <a href="#neo-result-details">{getNeoVisualCopy(dialogueLocale).details}</a>
               <Link href="/neo-operation-room/strategy-books/"><BookOpen size={17} aria-hidden />{getNeoBookCopy(dialogueLocale).title}</Link>
@@ -1051,7 +1053,7 @@ function BadgeVaultPanel({ badgeAward, locale }: { badgeAward: NeoBadgeAwardStat
 function NeoSincereLetter({ letter, locale }: { letter: string; locale: LoadingLocale }) {
   const resultCopy = getNeoResultCopy(locale);
   return (
-    <article className={styles.neoLetterCard} data-neo-pdf-page>
+    <article className={styles.neoLetterCard} data-neo-pdf-page data-moon-page>
       <header className={styles.documentHeader}>
         <h2>{resultCopy.letterOpenedTitle}</h2>
       </header>
@@ -1075,7 +1077,7 @@ function ResultSummaryCover({ session, methodName, locale }: {
   const judgement = toDisplayText(refined?.verdict?.statement || getBriefingFrontline(briefing));
   const firstAction = toDisplayText(refined?.thisWeekFirstStep || refined?.actionAlternatives?.[0]?.action || briefing?.actionOrders?.[0]);
   return (
-    <article className={`${styles.documentCard} ${styles.summaryCover}`} data-neo-pdf-page>
+    <article className={`${styles.documentCard} ${styles.summaryCover}`} data-neo-pdf-page data-moon-page>
       {session.question ? <div className={styles.summaryQuestion}><strong>{copy.question}</strong><p>{neoBriefingExcerpt(session.question, 150)}</p></div> : null}
       <div className={styles.briefingSummary}>
           <h2>{copy.verdict}</h2>
@@ -1376,7 +1378,7 @@ function InitialBriefingDocument({
     .filter((page) => page.when)
     .map((page) => ({ id: page.id, label: page.label, content: page.content }));
   return (
-    <article id="neo-result-details" className={styles.documentCard} data-neo-pdf-page>
+    <article id="neo-result-details" className={styles.documentCard} data-neo-pdf-page data-moon-page>
       <header className={styles.documentHeader}>
         <h2>{visualCopy.details}</h2>
       </header>
@@ -1556,7 +1558,7 @@ function RefinedOrderDocument({
     .filter((page) => page.when)
     .map((page) => ({ id: page.id, label: page.label, content: page.content }));
   return (
-    <article className={styles.documentCard} data-version="v2" data-neo-pdf-page>
+    <article className={styles.documentCard} data-version="v2" data-neo-pdf-page data-moon-page>
       <header className={styles.documentHeader}>
         <h2>{toDisplayText(refined.operationTitle) || formCopy["refinedOrder.fallbackTitle"]}</h2>
       </header>

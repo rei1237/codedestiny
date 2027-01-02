@@ -57,7 +57,7 @@ export default function SunHealingTarotPage() {
           H1 이 2개가 되면 verify:seo-heading-integrity 가 실패한다.
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
-      <ServiceIntroSection label="힐링 타로 4카드 안내">
+      <ServiceIntroSection label="힐링 타로 4카드 안내" service="tarot/healing">
         <h2>힐링 라이징 타로 — 네 자리로 나눠 읽는 회복 리딩</h2>
         <p>
           마음이 지쳤을 때 가장 어려운 일은 감정을 없애는 것이 아니라, 지금 무엇이 나를 소모시키고 있는지

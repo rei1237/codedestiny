@@ -25,6 +25,8 @@ import TargetYear from './TargetYear';
 import {defaultNewYearTargetYear} from '@/lib/fortune/new-year-target-year.mjs';
 import '@/styles/fonts-serif.css';
 import styles from './story.module.css';
+import {detailTheme} from '../detail-theme';
+import '../moon-detail.css';
 import {keepDotRuns} from '@/app/components/keep-dot-runs';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import {getCatalogItem,listHomeCatalog} from '@/lib/catalog/product-catalog';
@@ -154,7 +156,8 @@ export default async function ConsultationStory({params}:Props){
  const faq=(detail?.faq||[]).filter(item=>!item.a.includes('{passTier}')||facts?.passTier);
  const prompt=storyPrompts[slug];
  const ctaLabel=prompt?.[2]??(slug==='tea'?'상담 고르기':'상담 시작하기');
- return <main className={`${entryStyles.page} ${styles.page}`} lang="ko" data-consultation-story={slug} data-detail-theme={detail?.theme} data-cd-no-trans
+ return <main className={`${entryStyles.page} ${styles.page} moon-paper-field`} lang="ko" data-consultation-story={slug} data-detail-theme={detail?.theme} data-cd-no-trans
+  data-moon-detail="story" data-moon-theme={detailTheme(slug)}
   style={themeVars?{...themeVars,colorScheme:theme?.scheme} as CSSProperties:undefined}>
   <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
   {themeCanvas&&<style>{themeCanvas}</style>}

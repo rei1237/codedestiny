@@ -70,7 +70,7 @@ export default function LoveSimulationPage() {
           보므로 ssr:false 인 이 클라이언트의 h1 을 애초에 세지 못한다.
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
-      <ServiceIntroSection label="LOVE CODE 사주 연애 시뮬레이션 안내">
+      <ServiceIntroSection label="LOVE CODE 사주 연애 시뮬레이션 안내" service="saju/love-simulation">
         <h1>LOVE CODE — 사주 일간으로 만든 인물과 걸어 보는 연애 시뮬레이션</h1>
         <p>
           궁합을 점수로 듣고 나면 대개 두 가지가 남습니다. 숫자 하나와, 그래서 어떻게 하라는 건지 모르겠다는

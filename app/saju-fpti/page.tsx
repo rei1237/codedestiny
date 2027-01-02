@@ -57,7 +57,7 @@ export default function SajuFptiPage() {
           verifyBlockedIndexableSitemapRouteQuality 가 렌더 텍스트 1,800자를 요구한다.
           2026-08-30: sr-only 였던 본문을 ServiceIntroSection 으로 가시화했다(성장 계획 1-D) — 본문 전체를
           숨긴 형태는 Google 의 Hidden text 정책 소지가 있고 AdSense 검수자에게도 보이지 않는다. 배치는 앱 아래. */}
-      <ServiceIntroSection label="사주 FPTI 테스트 안내">
+      <ServiceIntroSection label="사주 FPTI 테스트 안내" service="saju-fpti">
         <h2 suppressHydrationWarning data-cd-copy="intro.saju-fpti.title">사주 FPTI — 오행과 십성으로 읽는 네 개의 성향 축</h2>
         <p suppressHydrationWarning data-cd-copy="intro.saju-fpti.lead">
           FPTI는 사주 명식에 담긴 오행(목·화·토·금·수)의 균형과 십성(비견·겁재·식신·상관·편재·정재·편관·정관·편인·정인)의

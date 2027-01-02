@@ -356,6 +356,29 @@
   padding-inline-start: var(--cd-sp-sm);
   border-inline-start: 3px solid var(--cd-accent);
 }
+
+/* Increase the interpretation text, preserving the four columns and five element scale. */
+:global(html:lang(ko)) .result[data-moon-theme] .input > :global(.moon-reading-size) {
+  justify-self: end;
+  margin-top: .6rem;
+  text-decoration: none;
+}
+:global(html:lang(ko)) .result[data-moon-theme] .lead {
+  padding: clamp(1.125rem,4vw,1.8rem);
+  border-radius: 10px;
+  border: 1px solid var(--moon-edge);
+  color: var(--moon-text);
+  background: linear-gradient(to bottom,var(--moon-sheet),#fff9efde),
+    var(--moon-wash) center bottom / 100% auto no-repeat var(--moon-sheet);
+}
+:global(html:lang(ko)) .result[data-moon-theme] .eyebrow { color: var(--moon-wine); }
+:global(html:lang(ko)) .result[data-moon-theme] :is(h3,h4) { font-family: var(--moon-serif); }
+:global(html:lang(ko)) .result[data-moon-theme] > section:not(.input) > p,
+:global(html:lang(ko)) .result[data-moon-theme] .meanings dd,
+:global(html:lang(ko)) .result[data-moon-theme] details p {
+  font-size: var(--moon-read-size);
+  line-height: 1.8;
+}
 .rest button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

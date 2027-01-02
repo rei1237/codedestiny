@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 
 // 휴먼 디자인 프리미엄 리포트 — 읽기 화면.
 //
@@ -261,7 +262,8 @@ export default function HumanDesignReportClient({ locale: localeOverride }: { lo
               activeKey={activeKey}
               label={say("contents", locale)}
             />
-            <article className={styles.article} lang={bodyLocale}>
+            <article className={styles.article} lang={bodyLocale} data-moon-theme="night" data-moon-reader={bodyLocale === "ko" ? "human-design" : undefined}>
+              {bodyLocale === "ko" && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
               {plan.chapters.map((chapter) => (
                 <ReportChapter key={chapter.key} chapter={chapter} chart={chart} locale={bodyLocale} />
               ))}

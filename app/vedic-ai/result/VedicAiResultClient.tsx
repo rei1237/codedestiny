@@ -16,6 +16,7 @@ import type { AnalysisBasis } from "@/lib/fortune/analysis-basis";
 import PagedResultViewer, { usePagedViewerMode } from "@/components/fortune/PagedResultViewer";
 import ConsultationReading from "@/components/fortune/ConsultationReading";
 import { StructuredReadingResult, parseStructuredReading, splitAssistantSections, pollVedicResult } from "../VedicAiClient";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import styles from "../VedicAiClient.module.css";
 import { readDevPreviewState } from "@/lib/dev-preview/core";
 import { buildVedicPreviewPayload } from "@/lib/dev-preview/fixtures/vedic";
@@ -232,6 +233,7 @@ export default function VedicAiResultClient() {
     <main className={styles.shell} data-vedic-ai-page="result-route-v20260704">
       <ConsultationMasterIntro kind="vedic" compact />
       <section className={styles.resultPanel}>
+
         {consultation.status !== "completed" && <div className={styles.resumeStatus} role="status"><h2>{COPY.resumeTitle}</h2><p>{COPY.resumeBody}</p><button type="button" className={styles.resultListItem} onClick={() => setResumeEpoch(value => value + 1)}>{COPY.resumeButton}</button></div>}
         <div className={styles.chatList}>
           {consultation.messages.map((message, index) => {
@@ -249,12 +251,14 @@ export default function VedicAiResultClient() {
               );
             }
             return message.role === "assistant" ? (
-              <AssistantSectionsView
-                key={`${message.role}-${index}`}
-                content={message.content}
-                viewAll={viewAll}
-                onViewAllChange={setViewAll}
-              />
+              <div data-moon-theme="night" data-moon-reader="vedic" key={`${message.role}-${index}`}>
+                <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+                <AssistantSectionsView
+                  content={message.content}
+                  viewAll={viewAll}
+                  onViewAllChange={setViewAll}
+                />
+              </div>
             ) : (
               <article className={styles.userMsg} key={`${message.role}-${index}`}>
                 <span>{COPY.myQuestion}</span>
@@ -296,8 +300,8 @@ export default function VedicAiResultClient() {
 function AssistantSectionsView({ content, viewAll, onViewAllChange }: { content: string; viewAll: boolean; onViewAllChange: (viewAll: boolean) => void }) {
   const sections = splitAssistantSections(content);
   const renderSection = (section: { title: string; body: string }, sectionIndex: number) => (
-    <article className={styles.sectionCard} key={`${section.title}-${sectionIndex}`}>
-      <span>{section.title}</span>
+    <article data-moon-page className={styles.sectionCard} key={`${section.title}-${sectionIndex}`}>
+      <span data-moon-title>{section.title}</span>
       <ConsultationReading kind="vedic" value={section.body} index={sectionIndex} />
     </article>
   );

@@ -41,3 +41,21 @@
 .mini i[data-on]{background:var(--zw-accent);border-color:var(--zw-accent)}
 .hint figcaption{min-width:0;font-size:max(12px,.85rem);line-height:1.5;color:var(--zw-muted);word-break:keep-all;overflow-wrap:anywhere}
 .hint figcaption b{color:var(--zw-ink);font-weight:700}
+
+/* Retain the twelve positions of the chart. The assistant chat uses a different layout. */
+:global([data-yn-night][data-moon-theme="night"]) .root {
+  --zw-caption: max(.875rem, calc(var(--moon-read-size) - .1875rem));
+}
+:global([data-yn-night][data-moon-theme="night"]) .root .grid button.cell,
+:global([data-yn-night][data-moon-theme="night"]) .root .grid button.cell small,
+:global([data-yn-night][data-moon-theme="night"]) .root :is(.tag,.center,.star small,.detail h4 small) {
+  font-size: var(--zw-caption);
+}
+:global([data-yn-night][data-moon-theme="night"]) .root .grid button.cell b,
+:global([data-yn-night][data-moon-theme="night"]) .root .center b {
+  font-size: calc(var(--zw-caption) + .0625rem);
+}
+:global([data-yn-night][data-moon-theme="night"]) .root .detail :is(p,li) {
+  font-size: var(--moon-read-size);
+  line-height: var(--type-reading-leading);
+}

@@ -18,6 +18,7 @@ import { formatKrwFromMonthlyCredits } from "@/lib/payment/coin-pricing";
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { authFetch } from "../../_lib/auth-client";
 import styles from "./numerology-tarot.module.css";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import {
   NUMEROLOGY_DATA,
   TOPIC_LABELS,
@@ -1920,13 +1921,14 @@ export default function NumerologyTarotClient() {
                 },
               ];
               return (
-                <section className={styles.resultCard}>
+                <section className={styles.resultCard} data-moon-theme="night">
                   <div className={styles.resultHeader}>
                     <div className={styles.resultTitleBlock}>
                       <p className={styles.promptToolKicker}>{TOPIC_LABELS[topic]}</p>
                       <h3>{sitterName}님의 달빛 수비학 타로 상담</h3>
                       <p className={styles.resultSubtitle}>{resultSubtitle}</p>
                     </div>
+                    <MoonReadingSize />
                   </div>
                   <div className={styles.resultMoonPanel}>
                     {resultMoonHighlights.filter((item) => item.value).map((item) => (

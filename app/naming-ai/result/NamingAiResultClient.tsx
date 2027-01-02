@@ -23,6 +23,7 @@ import { withCharacterBreaks, yeoniBreaks } from "@/components/fortune/result-ch
 import dynamic from "next/dynamic";
 import { isV2Engine, type V2Engine, type V2Narration } from "../v2/namingV2Types";
 import { readNamingEngineOptIn } from "../v2/engineOptIn";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import tone from "../naming-tone.module.css";
 
 // v2 작명서(엔진 결과가 있는 회차)만 받는다 — 기존 v1 결과는 아래 legacy 섹션이 그대로 그린다.
@@ -484,7 +485,8 @@ export default function NamingAiResultClient({nativeRead}:{nativeRead?:NamingNat
         )}
 
         {result && (
-          <div id="naming-ai-result-document" className="relative space-y-6">
+          <div id="naming-ai-result-document" data-moon-theme="paper" data-moon-reader={exportExpand ? undefined : "naming"} className="relative space-y-6">
+            {!exportExpand && <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>}
             {/* 표지 — 작명첩의 첫 장 */}
             <header data-naming-pdf-page className={`${PANEL} relative overflow-hidden p-7 sm:p-10`}>
               <span
@@ -752,8 +754,8 @@ function NameCardPills({ card, tone, className = "" }: { card: NamingNameCard; t
 
 function NamingResultSection({ title, body }: { title: string; body: string }) {
   return (
-    <article data-naming-pdf-page className={`${PANEL} p-6 sm:p-8`}>
-      <h2 className="text-xl font-black text-[color:var(--nm-t-f4eeff)] [font-family:var(--font-display)] [text-wrap:balance] sm:text-2xl">{title}</h2>
+    <article data-naming-pdf-page data-moon-page className={`${PANEL} p-6 sm:p-8`}>
+      <h2 data-moon-title className="text-xl font-black text-[color:var(--nm-t-f4eeff)] [font-family:var(--font-display)] [text-wrap:balance] sm:text-2xl">{title}</h2>
       <div className="mt-4 border-t border-[#c4b5fd]/12 pt-4">
         <AiResultProse value={body} className="text-[color:var(--nm-t-e6ddfa)]" />
       </div>

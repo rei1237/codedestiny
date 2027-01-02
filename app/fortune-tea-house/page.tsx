@@ -68,7 +68,7 @@ export default function Page() {
   return (
     <FortuneTeaHouseClient landing={<TeaHouseExperience />}>
       <link rel="preload" as="image" href="/images/service-introductions/fortune-tea-house-960.webp" imageSrcSet="/images/service-introductions/fortune-tea-house-320.webp 320w, /images/service-introductions/fortune-tea-house-480.webp 480w, /images/service-introductions/fortune-tea-house-640.webp 640w, /images/service-introductions/fortune-tea-house-960.webp 960w" imageSizes="(max-width:700px) 100vw,60vw" fetchPriority="high" />
-      <div className={roomStyles.publicGuide}><ResultSamples ids={['yeoni']}/><ServiceIntroSection label="운명의 찻집 안내" tone="yeoni">
+      <div className={roomStyles.publicGuide}><ResultSamples ids={['yeoni']}/><ServiceIntroSection label="운명의 찻집 안내" tone="yeoni" service="fortune-tea-house">
         <h2 suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.title">연이의 운명 찻집 이용 안내</h2>
         <p suppressHydrationWarning data-cd-copy="intro.fortune-tea-house.lead">
           운명의 찻집은 달빛이 머무는 자리에 놓인 작은 상담소입니다. 문을 열면 꽃돼지 연이가 손님을

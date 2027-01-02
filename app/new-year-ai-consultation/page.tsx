@@ -131,7 +131,7 @@ export default function NewYearAiConsultationPage() {
       />
             <NewYearAiRouteClient />
       <ResultSamples ids={["new-year"]}/>
-            <ServiceIntroSection label="신년운세 안내">
+            <ServiceIntroSection label="신년운세 안내" service="new-year-ai-consultation">
         {/* 문서 H1은 이 서버 영역의 하나뿐이다. 공개 상담 소개도 서버 HTML에 포함하며, 그 화면 제목을 h1로 올리면 하이드레이션 뒤 H1이 2개가 된다(verify:hydrated-h1-integrity). 그래서 화면 제목은 h2로 둔다. */}
         <h1><span>{SEASON_YEAR} 신년운세 보는 곳 — 정미년 흐름과 월별 운세 풀이</span>올해 나에게 가장 중요한 일은 뭘까?</h1>
         <p>

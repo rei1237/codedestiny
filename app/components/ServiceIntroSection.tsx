@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./ServiceIntroSection.module.css";
 import YehwaCard from "./service-intro/YehwaCard";
+import {detailTheme} from "../consultations/detail-theme";
 
 // AI 상담 라우트 8개는 서비스 설명·이용 상황·진행 순서·FAQ 전체를
 // <section className="sr-only"> 안에 넣어 화면에는 보이지 않게 두고 있었다.
@@ -19,15 +20,18 @@ import YehwaCard from "./service-intro/YehwaCard";
 // tone="yeoni" 는 연이(꽃돼지) 화면용 딥 플럼 변주다 — 구조·서체는 같고 표면·글자·선 색만 한 세트로 바뀐다.
 export default function ServiceIntroSection({
   label,
+  service,
   tone = "night",
   children,
 }: {
   label: string;
+  service?: string;
   tone?: "night" | "yeoni";
   children: ReactNode;
 }) {
   return (
-    <section aria-label={label} className={styles.section}>
+    <section aria-label={label} className={styles.section}
+      data-moon-theme={service ? detailTheme(service) : undefined}>
       {/* 좌우 여백은 좁은 화면에서만 줄인다(#1435 와 같은 처방 — 글자를 줄이는 대신 열을 넓힌다).
           실측 2026-09-02 /neo-operation-room/ 360x800: 바깥 px-4(16) + 카드 px-5(20) + ul pl-5(20)
           이 겹쳐 li 본문 열이 266px 였다(#1435 기준선: 254px 문제 · 274px 수용). 카드 안쪽만

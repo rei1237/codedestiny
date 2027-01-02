@@ -115,7 +115,7 @@ export default function KarmaDestinyAiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(karmaJsonLd) }}
       />
             <KarmaDestinyAiRouteClient />
-            <ServiceIntroSection label="운명의 업 상담 안내">
+            <ServiceIntroSection label="운명의 업 상담 안내" service="karma-destiny-ai">
         <h1 suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.title">네오와 서한비의 붉은 실 — 운명의 업 상담</h1>
         <p suppressHydrationWarning data-cd-copy="intro.karma-destiny-ai.lead">
           부탁을 또 떠맡거나 다툴 때마다 말을 닫게 되나요? 네오와 서한비가 반복을 알아차릴 신호와

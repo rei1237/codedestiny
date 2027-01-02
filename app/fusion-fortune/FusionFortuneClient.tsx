@@ -3294,7 +3294,7 @@ export function FusionFortuneClient({ seoContent, valuePreview, paymentNotice, T
       {/* 🔴 sticky 레일: 부모 section 이 overflow-hidden 이면 sticky 가 죽는다 — overflow-clip 을 쓴다.
           레일은 PDF 캡처 대상(data-fusion-pdf-section) 바깥이고 lg 미만에서는 진행선만 남는다. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_224px] lg:gap-7 lg:pr-9">
-      <ol className="relative m-0 grid list-none gap-5 px-3 py-7 max-[430px]:px-2 sm:px-9 sm:py-9">
+      <ol data-moon-theme="night" data-moon-reader={result && !exporting ? "fusion" : undefined} className="relative m-0 grid list-none gap-5 px-3 py-7 max-[430px]:px-2 sm:px-9 sm:py-9">
         {/* 대화의 척추. 좌표 = 목록 좌우 여백(12/36px) + 아바타 반지름(14/18px). */}
 
         {/* 🔴 진행 카운터(composeProgress) 안에 있던 안내다. 거기 두면 첫 진행 이벤트가 오기

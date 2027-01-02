@@ -1,0 +1,425 @@
+/* The result reader is opt-in. Do not style intake, billing, chart glyphs, or export copies. */
+@media screen {
+  html:lang(ko) [data-moon-reader][data-moon-theme] {
+    --moon-leading: 1.84;
+    --moon-chapter-size: clamp(1.375rem, 4.8vw, 1.625rem);
+    --moon-inset: clamp(1rem, 4vw, 2rem);
+    --moon-cover-wash: var(--moon-wash);
+    --moon-cover-veil: color-mix(in srgb, var(--moon-sheet) 82%, transparent);
+  }
+  html:lang(ko) [data-moon-reader][data-moon-theme="paper"] {
+    --moon-cover-wash: url("/images/consultation/destiny-flower-editorial-v1-480.webp");
+  }
+
+  /* Existing three-step chapter controls keep their own persisted size. */
+  html:lang(ko) [data-moon-reader][data-cd-reader-size="lg"],
+  html:lang(ko) [data-moon-reader] [data-cd-reader-size="lg"] { --moon-read-size: 1.1875rem; }
+  html:lang(ko) [data-moon-reader][data-cd-reader-size="xl"],
+  html:lang(ko) [data-moon-reader] [data-cd-reader-size="xl"] { --moon-read-size: 1.3125rem; }
+
+  html:lang(ko) [data-moon-reader] [data-moon-page],
+  html:lang(ko) [data-moon-reader][data-moon-page] {
+    color: var(--moon-text);
+    background: var(--moon-sheet);
+    border: 1px solid var(--moon-edge);
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 4px var(--moon-sheet), inset 0 0 0 5px color-mix(in srgb, var(--moon-edge) 64%, transparent);
+    min-width: 0;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-cover] {
+    text-align: center;
+    color: var(--moon-ink);
+    background:
+      linear-gradient(0deg, var(--moon-sheet), transparent 62%),
+      linear-gradient(90deg, var(--moon-cover-veil), var(--moon-sheet) 42%, var(--moon-cover-veil)),
+      var(--moon-cover-wash) center 35% / cover no-repeat var(--moon-sheet);
+    border-radius: 8px;
+    padding: clamp(1.375rem, 4vw, 2.625rem) var(--moon-inset) 1.25rem;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-cover] > .moon-ornament,
+  html:lang(ko) [data-moon-reader] .moon-ornament { margin: 0 auto .75rem; }
+  html:lang(ko) [data-moon-reader] [data-moon-cover] :is(h1, h2) {
+    font: 700 clamp(1.5rem, 6.5vw, 2.25rem)/1.43 var(--moon-serif);
+    color: var(--moon-ink);
+    letter-spacing: -.034em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-title] {
+    font: 700 var(--moon-chapter-size)/1.5 var(--moon-serif);
+    color: var(--moon-ink);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-tools] {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .75rem;
+    border-block: 1px solid var(--moon-rule);
+    min-width: 0;
+    padding-block: 2px;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-text],
+  html:lang(ko) [data-moon-reader] [data-reading-prose] {
+    font-family: var(--moon-sans);
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+    letter-spacing: -.007em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  html:lang(ko) [data-moon-reader] [data-reading-prose] {
+    max-width: min(100%, 40.25rem);
+    margin-inline: auto;
+    gap: 1.1em;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-page] [data-reading-prose],
+  html:lang(ko) [data-moon-reader][data-moon-page] [data-reading-prose] {
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader] [data-reading-prose] > :is(h3, blockquote) {
+    font-family: var(--moon-serif);
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-page] [data-reading-prose] :is(h3, strong, mark),
+  html:lang(ko) [data-moon-reader][data-moon-page] [data-reading-prose] :is(h3, strong, mark) {
+    color: var(--moon-wine);
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-note] {
+    background: var(--moon-rest);
+    color: var(--moon-text);
+    border-radius: 5px;
+    border: 0;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader] [data-moon-note] > :is(h3, dt) {
+    color: var(--moon-wine);
+    font: 700 1.125rem/1.55 var(--moon-serif);
+  }
+}
+@media screen and (max-width: 600px) {
+  html:lang(ko) [data-moon-reader][data-moon-theme] { --moon-leading: 1.77; }
+}
+@media screen and (min-width: 768px) {
+  html:lang(ko) [data-moon-reader][data-cd-reader-size="lg"],
+  html:lang(ko) [data-moon-reader] [data-cd-reader-size="lg"] { --moon-read-size: 1.25rem; }
+  html:lang(ko) [data-moon-reader][data-cd-reader-size="xl"],
+  html:lang(ko) [data-moon-reader] [data-cd-reader-size="xl"] { --moon-read-size: 1.375rem; }
+}
+
+/* The tool strip may sit in a flex or grid header. Keep it out of non-Korean and print layouts. */
+[data-moon-reader] [data-moon-tools] { display: none; }
+
+@media screen {
+  html:lang(ko) [data-moon-reader="letter"] {
+    --cd-samples-ink: var(--moon-ink);
+    --cd-samples-muted: var(--moon-muted);
+    --cd-samples-rose: var(--moon-wine);
+    --cd-samples-line: var(--moon-rule);
+    --cd-samples-blush: var(--moon-rest);
+    --cd-samples-lilac: var(--moon-rest);
+    --cd-samples-paper: var(--moon-sheet);
+    font: 400 var(--moon-read-size)/var(--moon-leading) var(--moon-sans);
+    padding: var(--moon-inset);
+    gap: 1.75rem;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="letter"] > header {
+    margin: calc(6px - var(--moon-inset)) calc(6px - var(--moon-inset)) 0;
+    gap: 0;
+  }
+  html:lang(ko) [data-moon-reader="letter"] > header img { border-radius: 6px 6px 0 0; }
+  html:lang(ko) [data-moon-reader="letter"] [data-moon-tools] { margin-inline: .875rem; }
+  html:lang(ko) [data-moon-reader="letter"] :is(h2, h3) {
+    color: var(--moon-wine);
+    font-family: var(--moon-serif);
+  }
+  html:lang(ko) [data-moon-reader="chat"] {
+    --ink: var(--moon-ink);
+    --muted: var(--moon-muted);
+    --line: var(--moon-rule);
+    --bubble: var(--moon-sheet);
+    --rose: var(--moon-wine);
+    --rose-soft: var(--moon-rest);
+    --salon-line: var(--moon-edge);
+    --salon-surface: var(--moon-sheet);
+  }
+  html:lang(ko) [data-moon-reader="chat"][data-persona] > section {
+    color: var(--moon-text);
+    font-family: var(--moon-sans);
+    line-height: var(--moon-leading);
+    border-color: var(--moon-edge);
+    border-radius: 10px;
+  }
+  html:lang(ko) [data-moon-reader="chat"] > section :is(h3, h4, blockquote) {
+    font-family: var(--moon-serif);
+    line-height: 1.55;
+  }
+  html:lang(ko) [data-moon-reader="chat"][data-persona] > section :is(article, li, div) > p,
+  html:lang(ko) [data-moon-reader="chat"][data-persona] > section > p:not([id]):not([role]) {
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+    text-wrap: pretty;
+  }
+  html:lang(ko) :is([data-moon-reader="concept"], [data-moon-reader="concept-head"], [data-moon-reader="pair"]) {
+    --cd-text: var(--moon-text);
+    --cd-text-muted: var(--moon-muted);
+    --cd-line: var(--moon-rule);
+    --cd-line-strong: var(--moon-edge);
+    --cd-border: var(--moon-edge);
+    --cd-primary: var(--moon-wine);
+    --cd-card-surface: var(--moon-sheet);
+    --cd-accent-soft: var(--moon-rest);
+    --cd-gold: var(--moon-metal);
+    --font-display: var(--moon-serif);
+    --cd-fs-body: 1.0625rem;
+    --cd-lh-ui: 1.7;
+  }
+  html:lang(ko) main:has([data-concept-compact]) [data-moon-reader="concept-head"] [data-moon-cover] {
+    padding: .5rem .75rem;
+    min-width: 0;
+    text-align: start;
+    background: var(--moon-sheet);
+  }
+  html:lang(ko) main:has([data-concept-compact]) [data-moon-reader="concept-head"] .moon-ornament { display: none; }
+  html:lang(ko) main:has([data-concept-compact]) [data-moon-reader="concept-head"] h1 { font-size: 1.125rem; }
+  html:lang(ko) [data-moon-reader="concept"][data-concept-result] {
+    padding: var(--moon-inset) var(--moon-inset) calc(var(--cd-space-16) + var(--cd-space-10));
+  }
+  html:lang(ko) [data-moon-reader="concept"] > section > header > h2,
+  html:lang(ko) [data-moon-reader="pair"] :is(h2, h3) {
+    font-family: var(--moon-serif);
+    color: var(--moon-ink);
+    line-height: 1.5;
+  }
+  html:lang(ko) [data-moon-reader="concept"] [data-concept-summary] strong {
+    font-size: clamp(1.375rem, 5.5vw, 1.875rem);
+    line-height: 1.5;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="pair"] :is([data-moon-page], [data-moon-note]) { padding: var(--moon-inset); }
+  html:lang(ko) [data-moon-reader="pair"] [data-moon-tools] { margin-top: 1.125rem; }
+  html:lang(ko) [data-moon-reader="pair"] :is([data-moon-note] li, [data-moon-cover] p:not(:first-of-type)) {
+    color: var(--moon-text);
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+  }
+}
+
+/* Chaptered consultations keep the controls, illustrations and charts of each reader. */
+@media screen {
+  html:lang(ko) [data-moon-reader="year"] [data-moon-page] {
+    --nyai-text: var(--moon-text);
+    --nyai-gold-bright: var(--moon-wine);
+    --nyai-gold: var(--moon-metal);
+    --nyai-line: var(--moon-rule);
+  }
+  html:lang(ko) [data-moon-reader="year"] [data-moon-page] .nyai-report-body {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: var(--moon-inset);
+    font: 400 var(--moon-read-size)/var(--moon-leading) var(--moon-sans);
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="life"] [data-moon-page] {
+    --book-reading-accent: var(--moon-wine);
+    padding: var(--moon-inset);
+  }
+  html:lang(ko) [data-moon-reader="life"] [data-moon-page] [data-moon-text] {
+    color: var(--moon-text);
+    border-color: var(--moon-rule);
+    font-weight: 500;
+  }
+  html:lang(ko) [data-moon-reader="life"] [data-moon-heading] span {
+    color: var(--moon-wine);
+  }
+  html:lang(ko) [data-moon-reader="life"] [data-moon-heading] > span {
+    font-family: var(--moon-serif);
+  }
+  html:lang(ko) [data-moon-reader="life"] > header h1,
+  html:lang(ko) [data-moon-reader="love"] :is(h1, h2, blockquote) {
+    font-family: var(--moon-serif);
+  }
+  html:lang(ko) [data-moon-reader="love"] {
+    --ls-surface: var(--moon-sheet);
+    --ls-surface-2: var(--moon-rest);
+    --ls-surface-sunken: var(--moon-rest);
+    --ls-text: var(--moon-ink);
+    --ls-text-muted: var(--moon-text);
+    --ls-line: var(--moon-rule);
+    --ls-line-control: var(--moon-metal);
+    --ls-accent: var(--moon-wine);
+    --ls-accent-ink: var(--moon-on);
+    --ls-rose: var(--moon-sand);
+    color: var(--moon-text);
+    background-color: var(--moon-base);
+  }
+  html:lang(ko) [data-moon-reader="love"] [data-moon-cover] {
+    min-height: auto;
+    padding: clamp(1.5rem, 6vw, 4rem) var(--moon-inset);
+  }
+  html:lang(ko) [data-moon-reader="love"] [data-moon-cover] :is(h1, blockquote) {
+    margin-inline: auto;
+  }
+  html:lang(ko) [data-moon-reader="karma"] [data-moon-page] {
+    --kdo-gold: var(--moon-wine);
+    --kdo-ink: var(--moon-ink);
+    --kdo-line: var(--moon-rule);
+    padding: var(--moon-inset);
+  }
+  html:lang(ko) [data-moon-reader="karma"] [data-moon-page] :is(.kdo-quote, h2, h3) {
+    font-family: var(--moon-serif);
+    color: var(--moon-wine);
+    background-color: var(--moon-rest);
+  }
+  html:lang(ko) [data-moon-reader="heukwol"] [data-moon-page] {
+    --hw-paper: var(--moon-sheet);
+    --hw-ink: var(--moon-text);
+    --hw-line: var(--moon-rule);
+    --hw-blush: var(--moon-rest);
+    --hw-cream: var(--moon-rest);
+    --hw-muted: var(--moon-muted);
+    --hw-rose: var(--moon-wine);
+    --hw-neo: var(--moon-wine);
+    --hw-tan: var(--moon-rest);
+    --hw-gold-deep: var(--moon-metal);
+    margin-block: 1.25rem;
+    padding: var(--moon-inset);
+  }
+  html:lang(ko) [data-moon-reader="codex"] {
+    --codex-ink: var(--moon-base);
+    --codex-ink-2: var(--moon-rest);
+    --codex-ink-text: var(--moon-text);
+    --codex-ink-text-muted: var(--moon-muted);
+    --codex-gold: var(--moon-wine);
+    --codex-gold-dim: var(--moon-metal);
+    --codex-rule: var(--moon-rule);
+    --font-serif: var(--moon-serif);
+    background-color: var(--moon-base);
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="codex"][data-codex-large-text="true"] {
+    --moon-read-size: 1.25rem;
+  }
+  html:lang(ko) [data-moon-reader="codex"] [data-codex-chapter] {
+    background-color: var(--moon-sheet);
+    border-color: var(--moon-edge);
+  }
+  html:lang(ko) [data-moon-reader="strategy"] {
+    --nr-bg: var(--moon-base);
+    --nr-surface: var(--moon-sheet);
+    --nr-text: var(--moon-text);
+    --nr-muted: var(--moon-muted);
+    --nr-accent: var(--moon-ink);
+    --nr-gold: var(--moon-wine);
+    --nr-border: var(--moon-rule);
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="strategy"] [data-neo-pdf-page] :is(h2, h3) {
+    font-family: var(--moon-serif);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="strategy"] [data-neo-pdf-page] :is(p, li) {
+    font-family: var(--moon-sans);
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen {
+  /* Protect the reader controls from fixed paragraph sizes inherited from older cards. */
+  html:lang(ko) [data-moon-reader] [data-reading-prose] > :is(p, ul, ol, blockquote),
+  html:lang(ko) [data-moon-reader] [data-reading-prose] > :is(ul, ol) > li {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  html:lang(ko) [data-moon-reader="stars"] [data-moon-page],
+  html:lang(ko) [data-moon-reader="sukuyo"] [data-moon-page] {
+    padding: var(--moon-inset);
+    margin-top: 1.25rem;
+  }
+  html:lang(ko) [data-moon-reader="stars"] [data-moon-title] {
+    flex-wrap: wrap;
+  }
+  html:lang(ko) [data-moon-reader="stars"] [data-moon-page] :is(p.break-keep, dd),
+  html:lang(ko) [data-moon-reader="ziwei"] :is(p.font-premium, p.leading-7, ul.leading-7),
+  html:lang(ko) [data-moon-reader="heukwol"] [data-moon-page] dd {
+    font-family: var(--moon-sans);
+    font-size: var(--moon-read-size);
+    line-height: var(--moon-leading);
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="stars"] [data-moon-page] :is(p.break-keep, dd) {
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="ziwei"] [data-moon-tools] { margin-bottom: 1rem; }
+  html:lang(ko) [data-moon-reader="ziwei"] [data-reading-prose],
+  html:lang(ko) [data-moon-reader="vedic"] [data-moon-page] [data-reading-prose] > p {
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="fusion"] [data-fusion-pdf-section] {
+    --fx-ink-1: var(--moon-ink);
+    --fx-ink-2: var(--moon-text);
+    --fx-ink-3: var(--moon-muted);
+    --fx-line: var(--moon-rule);
+    --fx-gold-2: var(--moon-wine);
+  }
+  html:lang(ko) [data-moon-reader="fusion"] [data-fusion-pdf-section] :is(h2, h3, h4) {
+    font-family: var(--moon-serif);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen {
+  html:lang(ko) [data-moon-reader="island"] [data-moon-page],
+  html:lang(ko) [data-moon-reader="human-design"] [data-chapter] {
+    padding: var(--moon-inset);
+    margin-top: 1.25rem;
+    background-color: var(--moon-sheet);
+    border-radius: 10px;
+  }
+  html:lang(ko) [data-moon-reader="island"] [data-moon-page] p,
+  html:lang(ko) [data-moon-reader="education"] [data-moon-text] {
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="education"] {
+    background-color: var(--moon-sheet);
+    color: var(--moon-text);
+  }
+  html:lang(ko) [data-moon-reader="human-design"] [data-chapter] > p {
+    font: 400 var(--moon-read-size)/var(--moon-leading) var(--moon-sans);
+    color: var(--moon-text);
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-reader="human-design"] [data-chapter] :is(h2, h3),
+  html:lang(ko) [data-moon-reader="island"] [data-moon-page] :is(h3, h4),
+  html:lang(ko) [data-moon-reader="education"] details h4 {
+    color: var(--moon-ink);
+    font-family: var(--moon-serif);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* Compass switches data-export directly on the capture root. */
+  html:lang(ko) [data-moon-compass]:not([data-export]) > .moon-reading-size { justify-self: end; }
+  html:lang(ko) [data-moon-compass][data-export] > .moon-reading-size { display: none; }
+  html:lang(ko) [data-moon-compass]:not([data-export]) [data-reading-prose] {
+    color: var(--moon-text);
+    font: 400 var(--moon-read-size)/1.82 var(--moon-sans);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  html:lang(ko) [data-moon-compass]:not([data-export]) [data-section] > header :is(h1, h2) {
+    font-family: var(--moon-serif);
+    line-height: 1.5;
+  }
+}

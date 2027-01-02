@@ -1,4 +1,5 @@
 "use client";
+import MoonReadingSize from "@/app/components/MoonReadingSize";
 import { birthSummary, PurchaseSummary } from "@/app/components/purchase-flow/PurchaseFacts";
 import { focusStoryStart } from "@/app/consultations/story-start";
 import { InputLogin, useRestoreInput } from "@/app/components/purchase-flow/InputLogin";
@@ -15,7 +16,7 @@ import MasterKeyCut from "@/app/components/webtoon/MasterKeyCut";
 
 import { birthDateTextInputProps } from "@/lib/birthDateInputProps";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { m, useReducedMotion } from "framer-motion";
 import { CalendarDays, Download, HeartHandshake, Loader2, Moon, Orbit, Sparkles, X } from "lucide-react";
@@ -34,7 +35,7 @@ import AnalysisBasisLoading from "@/components/fortune/AnalysisBasisLoading";
 import AnalysisBasisPanel from "@/components/fortune/AnalysisBasisPanel";
 import ResultReference from '@/components/fortune/ResultReference';
 import { fetchAnalysisBasis, type AnalysisBasis } from "@/lib/fortune/analysis-basis";
-import PagedResultViewer, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
+import ReadingPages, { usePagedViewerMode, type ResultViewerPage } from "@/components/fortune/PagedResultViewer";
 import {
   beginPaidFeatureGateCheck,
   completePaidFeatureGateCheck,
@@ -698,6 +699,16 @@ function toReadableAssistantText(content: string): string {
   return text;
 }
 
+// 두 결과 형식 모두 쪽을 넘겨도 읽기 크기를 유지한다. 내보내기용 원본에는 조작부를 넣지 않는다.
+function PagedResultViewer(props: ComponentProps<typeof ReadingPages>) {
+  return (
+    <div data-moon-theme="night" data-moon-reader="sukuyo">
+      <div data-moon-tools data-pdf-skip="true"><MoonReadingSize /></div>
+      <ReadingPages {...props} />
+    </div>
+  );
+}
+
 // 구조화 파싱이 실패한 폴백 원문을 소제목 없는 장문 상담으로 보고, 문단을 묶어 책장 페이지로 나눈다.
 // 각 페이지 본문은 정상 챕터와 동일한 .readingBody 타이포(볼드=골드)로 렌더한다.
 const FALLBACK_PARAGRAPHS_PER_PAGE = 4;
@@ -930,7 +941,7 @@ function ChapterReadingArticle({ sectionKey, section, chapterLabel = "", speak =
   // 마지막 편지에만 서명한다 — 화면과 PDF 가 같은 컴포넌트를 쓰므로 둘 다 남는다.
   const signoff = sectionKey === "closingLetter" && isExpertCharacterEnabled("hanbi") ? getExpertLine("hanbi", "result.signoff", locale).text : "";
   return (
-    <article className={styles.readingSection}>
+    <article data-moon-page className={styles.readingSection}>
       {chapterLabel && (
         <p className={styles.chapterKicker}>
           <span>{chapterLabel}</span>
@@ -939,7 +950,7 @@ function ChapterReadingArticle({ sectionKey, section, chapterLabel = "", speak =
       )}
       <div>
         <span>{SECTION_ICONS[sectionKey] || "✦"}</span>
-        <h3>{section.title}</h3>
+        <h3 data-moon-title>{section.title}</h3>
       </div>
       <div className={styles.readingBody}><ConsultationReading kind="sukuyo" value={section.body} index={sectionKey === "closingLetter" ? 1 : 0} say={speak ? { sectionKey } : undefined} /></div>
       {signoff && <p className={styles.hanbiSignoff}>{signoff}</p>}

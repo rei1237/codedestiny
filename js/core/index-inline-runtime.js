@@ -2307,7 +2307,7 @@ function __cdEnsureSajuCoreLoaded() {
       /* 숙요 정본(Swiss 항성 달 황경). quantum.js 의 calcSukuyoData 가 이것 없이는 수(宿)를 내지 않는다. */
       '/js/core/sukuyo-astronomy.js?v=build-fd867ce17692',
       '/js/saju-engine-tarot-sukuyo-quantum.js?v=build-532686d584cf',
-    '/js/core/saju/basicFortunePresentation.js?v=build-65da0ae29068',
+    '/js/core/saju/basicFortunePresentation.js?v=build-da28b8fe8b5d',
     '/js/core/saju/modalProfileState.js?v=build-616f0203c0aa',
     '/js/core/saju/reportDashboard.js?v=build-df45487c8792',
     '/js/saju-engine-continuation.js?v=build-a13f7270489a',
@@ -9207,7 +9207,7 @@ function __cdEnsureBirthModalDepsLoaded() {
   if (__cdBirthModalDepsLoadPromise) return __cdBirthModalDepsLoadPromise;
   var presentationReady = window.BasicFortunePresentation
     ? Promise.resolve()
-    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-65da0ae29068');
+    : __cdLoadScriptOnce('/js/core/saju/basicFortunePresentation.js?v=build-da28b8fe8b5d');
   var tasks = [presentationReady];
   if (
     typeof _ModalProfileState === 'undefined' ||

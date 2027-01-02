@@ -108,7 +108,12 @@
     if (!root || root.querySelector(':scope > .fr-profile')) return false;
     root.dataset.fortuneLibrary = type;
     root.classList.add('fr-report');
-    root.prepend(profileHeader(type));
+    var profile = profileHeader(type);
+    if (/^ko(?:-|$)/i.test(document.documentElement.lang || 'ko')) {
+      root.dataset.moonTheme = 'night';
+      profile.insertAdjacentHTML('beforeend', '<label class="moon-reading-size moon-static-size"><input type="checkbox" autocomplete="off">큰 글자</label>');
+    }
+    root.prepend(profile);
     // A deep-link CTA can target a node inside a disclosure. Open its ancestors first.
     if (!root.dataset.libraryBound) root.addEventListener('click', function (event) {
       var trigger = event.target.closest('[data-astro-jump],a[href^="#"]');

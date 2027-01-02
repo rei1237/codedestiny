@@ -36,6 +36,7 @@ import { decideCheckoutAuth } from '@/lib/catalog/checkout-auth-gate';
 import { buildResumeNextPath, LOGIN_RESUME_QUERY, saveLoginResumeDraft, takeLoginResumeDraft } from '@/app/_lib/login-resume-draft';
 import LoginSheet from '@/app/components/auth/LoginSheet';
 import styles from './flow-v2.module.css';
+import { detailTheme } from '../../detail-theme';
 import ConsultationCardSpread, { type SpreadPick } from '../../ConsultationCardSpread';
 import TutorialWebtoon from '@/components/tutorial/TutorialWebtoon';
 import PassPaymentTutorial from '@/components/tutorial/PassPaymentTutorial';
@@ -369,7 +370,8 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [], edit
   const startLink = copy && <a className={styles.firstStep} href="#flowv2-prepare">
     <span {...edit('cta')}>{copy.cta}</span><span aria-hidden="true">→</span>
   </a>;
-  return <main data-edition={copy?.tone} className={styles.page} lang="ko" data-flow-v2-product={item.id} data-fv-master={item.narrator === 'yeongnyangi' || item.narrator === 'neo' ? item.narrator : 'yeoni'} data-yn-night={item.narrator === 'yeongnyangi' ? '' : undefined} data-cd-no-trans>
+  return <main data-edition={copy?.tone} className={copy ? `${styles.page} moon-paper-field` : styles.page} lang="ko" data-flow-v2-product={item.id} data-fv-master={item.narrator === 'yeongnyangi' || item.narrator === 'neo' ? item.narrator : 'yeoni'} data-yn-night={item.narrator === 'yeongnyangi' ? '' : undefined} data-cd-no-trans
+    data-moon-detail={copy ? 'flow' : undefined} data-moon-theme={copy ? detailTheme(item.id) : undefined}>
     <nav className={styles.nav} aria-label="상담 둘러보기">
       <a href="/">운세 홈</a>
       <a href="#flowv2-faq">이용 안내</a>
@@ -377,7 +379,7 @@ export default function FlowV2ProductScreen({ catalogId, guide, picks = [], edit
     </nav>
     {copy && art ? <>
       <link rel="stylesheet" href="/styles/service-intro-fonts.css"/>
-      <header className={styles.scene}>
+      <header className={styles.scene} data-moon-cover="">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.sceneImage} src={art+'.webp'} srcSet={art+'-640.webp 640w, '+art+'.webp '+(item.id==='six-arts-fusion'?1200:1536)+'w'}
           sizes="(min-width: 1120px) 660px, (min-width: 760px) 58vw, 100vw" width={1536} height={1024} alt="" fetchPriority="high" decoding="async"/>

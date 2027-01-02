@@ -181,3 +181,57 @@
   .page[data-consultation-story] .nav {padding-inline:clamp(32px,6vw,70px);}
 }
 .page[data-consultation-story] :is(.sectionTitle,.premiumTitle) {font-family:"Yeongnyangi Myeongjo",Batang,serif;line-height:1.5;letter-spacing:-.025em;}
+
+/* Keep alternate story URLs consistent with the product cover. Map the
+   inline legacy theme on its children, retaining all story price fields. */
+:global(html:lang(ko)) main.page[data-moon-detail="story"] {
+  max-width: none;
+  width: 100%;
+  padding-inline: 0;
+  border-image: none;
+  font-family: var(--moon-sans);
+  & > :is(nav,div) {
+    --dt-paper: var(--moon-base);
+    --dt-sheet: var(--moon-sheet);
+    --dt-ink: var(--moon-text);
+    --dt-muted: var(--moon-muted);
+    --dt-heading: var(--moon-ink);
+    --dt-accent: var(--moon-accent);
+    --dt-on-accent: var(--moon-on);
+    --dt-link: var(--moon-wine);
+    --dt-link-hover: var(--moon-accent);
+    --dt-line: var(--moon-rule);
+    --dt-line-strong: var(--moon-edge);
+    --dt-gold: var(--moon-metal);
+    --dt-gold-ink: var(--moon-wine);
+    --dt-on-gold: var(--moon-on);
+    --dt-blush: var(--moon-rest);
+    --dt-focus: var(--moon-accent);
+    color: var(--moon-text);
+  }
+  & .nav { margin-inline: auto; width: var(--cover-width); padding-inline: 0; border: 0; }
+  & .nav a { font-size: .875rem; }
+  & > [data-product-cover] {
+    --ground: var(--moon-sheet);
+    --voice: var(--moon-rest);
+    --ink: var(--moon-ink);
+    --muted: var(--moon-text);
+    --gold: var(--moon-wine);
+    --pen: var(--moon-on);
+    --type-reading: var(--moon-serif);
+    max-width: none;
+    background: transparent;
+  }
+  & > [data-product-cover] > :not(header) {
+    box-sizing: border-box;
+    width: min(94%, 760px);
+    margin-inline: auto;
+    background: var(--moon-sheet);
+  }
+  & > [data-product-cover] > header + div { margin-top: 26px; padding-block: 24px; }
+  & .body { width: min(94%, 760px); margin-inline: auto; background: var(--moon-sheet); }
+  & .startBar { margin-inline: auto; max-width: 760px; }
+  & :is(.sectionTitle, .premiumTitle, .sheetTitle, .invitation h2) { font-family: var(--moon-serif); font-weight: 700; }
+  & .caption, & .invitation .caption { font-size: .875rem; }
+  & :is(.reading, .faq, .sheetLead) { line-height: 1.8; }
+}

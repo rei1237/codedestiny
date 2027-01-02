@@ -77,3 +77,18 @@
 }
 
 .cardChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:580px;margin:24px auto}.cardChoices button{position:relative;min-width:0;min-height:44px;padding:0;border:2px solid transparent;border-radius:8px;background:transparent}.cardChoices button[aria-pressed=true]{border-color:#f1d59c;transform:translateY(-5px)}.cardChoices button:focus-visible{outline:3px solid #7dd3fc;outline-offset:3px}.cardChoices img{display:block;width:100%;height:auto;border-radius:6px}.cardChoices span{position:absolute;right:-5px;top:-8px;min-width:22px;border-radius:50%;background:#f1d59c;color:#201329;font-weight:700}.cardChoices span:empty{display:none}
+
+:global([data-moon-theme="night"]) .journey {
+  width: min(calc(100% - 14px), 70rem);
+  margin: 1.25rem auto 3rem;
+  background: var(--moon-sheet);
+  border: 1px solid var(--moon-edge);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+:global([data-moon-theme="night"]) .heading h1 {
+  font-family: var(--moon-serif);
+  color: var(--moon-ink);
+  line-height: 1.45;
+  text-wrap: balance;
+}

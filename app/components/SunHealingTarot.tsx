@@ -1,6 +1,8 @@
 "use client";
 
 import { AnimatePresence, m, MotionConfig, useReducedMotion } from "framer-motion";
+import MoonReadingSize from "./MoonReadingSize";
+import moon from "./healing-reading.module.css";
 import {
   ChevronDown,
   Clipboard,
@@ -517,7 +519,8 @@ export function SunHealingResultBody({ reading, cards, copy }: { reading: Healin
   }, [aiPromptText]);
 
   return (
-    <div className="min-w-0 space-y-5 rounded-lg border border-white/80 bg-white/76 p-4 shadow-[0_30px_90px_rgba(180,120,35,0.18)] backdrop-blur-2xl md:p-6">
+    <div data-moon-theme="paper" className={`${moon.reading} min-w-0 space-y-5 rounded-lg border border-white/80 bg-white/76 p-4 shadow-[0_30px_90px_rgba(180,120,35,0.18)] backdrop-blur-2xl md:p-6`}>
+      {reading && <MoonReadingSize />}
       <section className="rounded-lg border border-amber-200/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.96),rgba(254,243,199,0.82),rgba(255,237,213,0.68),rgba(204,251,241,0.4))] p-5 shadow-inner">
         <p className="text-xs font-semibold tracking-normal text-amber-700/78">{copy.adviceEyebrow}</p>
         <h3 className="mt-2 font-serif text-2xl font-semibold leading-tight text-amber-950">{copy.adviceHeading}</h3>

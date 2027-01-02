@@ -169,3 +169,79 @@ body:has(:is(input,textarea,[contenteditable=true]):focus) .featureEdition .fort
 .featureEdition .featureDetailHero .fortuneAction a:not(:focus-visible) {
   outline: 1px solid color-mix(in srgb,var(--ed-label) 42%,transparent); outline-offset: -5px;
 }
+
+/* Keep the feature copy, the live offer and the gallery on one sheet.
+   Book and letter objects retain their own proportions. */
+html:lang(ko) main.featureEdition[data-moon-detail] {
+  --fd-paper: var(--moon-base);
+  --fd-raised: var(--moon-sheet);
+  --fd-ink: var(--moon-ink);
+  --fd-text: var(--moon-text);
+  --fd-quiet: var(--moon-muted);
+  --fd-gold: var(--moon-wine);
+  --fd-line: var(--moon-rule);
+  --fd-line-soft: var(--moon-rule);
+  --fd-tint: var(--moon-rest);
+  --fd-frame: var(--moon-edge);
+  --fd-frame-inner: var(--moon-rule);
+  --fd-ring: var(--moon-wine);
+  --font-serif: var(--moon-serif);
+  & .featureEditionInner { max-width: 1196px; }
+  & .featureEditionMasthead {
+    width: var(--cover-width);
+    margin: auto;
+    padding: 7px 2px;
+    border: 0;
+    box-sizing: border-box;
+  }
+  & .featureIntroductionNav { justify-self: end; gap: clamp(8px, 3vw, 26px); }
+  & .featureIntroductionNav a, & .featureChapterNav a { font-size: .875rem; }
+  & .featureIntroductionTitle { font-size: clamp(1rem, 3vw, 1.25rem); margin: 0; }
+  & .featureVisualDetail {
+    --ed-base: var(--moon-sheet);
+    --ed-ink: var(--moon-ink);
+    --ed-body: var(--moon-text);
+    --ed-gold: var(--moon-wine);
+    --ed-button: var(--moon-accent);
+    --ed-label: var(--moon-on);
+    --fortune-accent: var(--moon-wine);
+    background: transparent;
+    font-family: var(--moon-sans);
+  }
+  & .featureVisualDetail:not([data-fortune-material]) .featureDetailHero .featureDetailBody {
+    & > :is(.fortuneEdition, .fortuneCategory, .craftedBadge) {
+      justify-content: center;
+      font-size: .875rem;
+      color: var(--moon-wine);
+      letter-spacing: .01em;
+    }
+    & .fortuneAction { margin-inline: auto; }
+    & .fortuneAction > p:first-child { color: var(--moon-text); font-size: 1rem; }
+  }
+  & .featureChapterNav {
+    margin-inline: auto;
+    max-width: calc(var(--cover-width) - 16px);
+    background: var(--moon-sheet);
+    border-bottom: 1px solid var(--moon-edge);
+    border-radius: 0 0 7px 7px;
+  }
+  & .featureScene, & .featureChapter {
+    width: min(94%, 910px);
+    box-sizing: border-box;
+    background: var(--moon-sheet);
+  }
+  & .featureScene {
+    margin-top: 26px;
+    padding: clamp(20px, 4.8vw, 38px);
+    border-block: 1px solid var(--moon-edge);
+  }
+  & .featureScene h2 { color: var(--moon-wine); }
+  & .featureScene h2::before { display: none; }
+  & .featureScene p { color: var(--moon-text); font-size: 1.0625rem; line-height: 1.82; }
+  @media (min-width: 820px) {
+    & .featureVisualDetail:not([data-fortune-material]) .featureDetailHero .featureDetailBody {
+      & > :is(.fortuneEdition, .fortuneCategory, .craftedBadge) { justify-content: start; }
+      & .fortuneAction { margin-inline: 0; }
+    }
+  }
+}

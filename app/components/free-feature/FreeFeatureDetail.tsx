@@ -101,7 +101,8 @@ export default function FreeFeatureDetail({ slug }: { slug: string }) {
   return (
     <main
       data-free-feature-detail={detail.id}
-      className="relative isolate min-h-[100dvh] bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10"
+      data-moon-theme="paper"
+      className="moon-paper-field relative isolate min-h-[100dvh] bg-[var(--cd-bg)] px-4 pb-16 pt-6 text-[var(--cd-text)] md:px-6 md:pb-24 md:pt-10"
     >
       <div className={`${cover.freePage} mx-auto w-full max-w-5xl`}>
         <nav aria-label="Breadcrumb" className="-my-2 flex flex-wrap items-center gap-x-2 text-[0.8rem] text-[var(--cd-text-muted)]">

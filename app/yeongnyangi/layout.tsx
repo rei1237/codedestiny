@@ -1,5 +1,6 @@
 "use client";
 import EntryOrnament from "@/app/components/service-intro/EntryOrnament";
+import MoonReadingSize from '@/app/components/MoonReadingSize';
 import {useEffect,useState,type ReactNode} from 'react';
 import {usePathname} from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -51,8 +52,9 @@ export default function Layout({children}:{children:ReactNode}){
  // 프롤로그 웹툰은 리더가 화면 전체를 쓰므로 공통 내비·푸터를 두르지 않는다.
  if(['/yeongnyangi','/yeongnyangi/','/yeongnyangi/room','/yeongnyangi/room/'].includes(pagePath))return <>{resume}{children}</>;
  const readingResult=/^\/yeongnyangi\/result\/?$/.test(pagePath);
+ const moonPage=siteLocale==='ko' && /^\/yeongnyangi\/(?:fortune|result|(?:readings|consult)\/[^/]+)\/?$/.test(pagePath);
  const libraryLink=<a href={`/records/?source=yeongnyangi&lang=${siteLocale}`}>{copy.library}</a>;
- return <main className={styles.page} data-reading-result={readingResult || undefined} data-yn-night lang={siteLocale}>{resume}<nav className={styles.nav} aria-label={copy.home}><a href={`/yeongnyangi/?lang=${siteLocale}`}>{copy.home}</a><div>{!readingResult && libraryLink}<a href={`/?lang=${siteLocale}`}>꿀꿀운세</a><LocaleSwitcher preservePath locale={siteLocale}/></div></nav>
-  {readingResult && <div className={styles.readingReturn}>{libraryLink}</div>}
+ return <main className={moonPage ? `${styles.page} moon-paper-field` : styles.page} data-moon-theme={moonPage?'night':undefined} data-reading-result={readingResult || undefined} data-yn-night lang={siteLocale}>{resume}<nav className={styles.nav} aria-label={copy.home}><a href={`/yeongnyangi/?lang=${siteLocale}`}>{copy.home}</a><div>{!readingResult && libraryLink}<a href={`/?lang=${siteLocale}`}>꿀꿀운세</a><LocaleSwitcher preservePath locale={siteLocale}/></div></nav>
+  {readingResult && <div className={styles.readingReturn}>{libraryLink}{moonPage&&<MoonReadingSize/>}</div>}
   {children}<footer className={styles.footer}><EntryOrnament fish /><p>Yeongnyangi · 꿀꿀운세</p><a href={`/terms/?lang=${siteLocale}`}>{copy.terms}</a> · <a href={`/privacy-policy/?lang=${siteLocale}`}>{copy.privacy}</a> · <a href={`/refund-policy/?lang=${siteLocale}`}>{copy.refund}</a> · <a href={`/contact/?lang=${siteLocale}`}>{copy.contact}</a></footer></main>;
 }

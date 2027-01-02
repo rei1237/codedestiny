@@ -10,6 +10,7 @@ import {careerShare,CAREER_URL} from '@/lib/saju/career-style/share.mjs';
 import {YEONI_GUIDE_ART} from '@/lib/brand/yeoni-guide-art';
 import {SPEAKER_ART,speakerFor} from '@/lib/saju/speaker/index.mjs';
 import styles from './career.module.css';
+import MoonReadingSize from '@/app/components/MoonReadingSize';
 import {useImageAlt} from '@/lib/i18n/useImageAlt';
 
 const login=()=>{const next='/saju/career-style/';window.location.assign(`/login/?next=${encodeURIComponent(next)}&returnTo=${encodeURIComponent(next)}`);};
@@ -170,8 +171,9 @@ export default function CareerStyleClient({purchaseBundle}:{purchaseBundle?:Bund
    </button>
   </div>
   {error&&<p role="alert">{error}</p>}
-  {result?.report&&<article className={styles.report} aria-label="나의 일 스타일 리포트" data-career-voice={reportVoice}>
+  {result?.report&&<article className={styles.report} aria-label="나의 일 스타일 리포트" data-career-voice={reportVoice} data-moon-theme={reportVoice==='neo'?'night':'paper'}>
    {!busy&&reportVoice!==voice&&<p className={styles.analysisNote} role="status">저장된 원문은 처음 받은 {VOICES[reportVoice].name} 말투로 보관돼 있어 그대로 보여 드려요.</p>}
+   <MoonReadingSize/>
    <header className={styles.reportHeader}>
     {reportVoice==='neo'
      ?<img className={`${styles.reportPortrait} ${styles.neoPortrait}`} src="/images/saju/yeongnyangi-320.webp" alt={imgAlt('yeongnyangiCareerStyle','나의 일 스타일을 짚어 주는 흰 고양이 영냥이')} width={320} height={320} loading="lazy" decoding="async"/>

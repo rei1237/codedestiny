@@ -18,6 +18,7 @@ import { trackEvent } from "@/lib/analytics";
 import { questionThumb } from "@/lib/catalog/question-shelf.mjs";
 import { useLocale, useTPick } from "@/lib/i18n/useT";
 import { splitIntoParagraphs } from "@/lib/llm-text";
+import { detailTheme } from "@/app/consultations/detail-theme";
 import "@/components/fortune/reader/chapter-reader-size.css";
 import { ConceptApiError, type ConceptApi, type ConceptFollowUps, type ConceptProgress, type ConceptResult } from "./concept-api";
 import type { ConceptText } from "./concept-text";
@@ -82,9 +83,10 @@ function Prose({ text, lead = false, figure, insight }: { text: string; lead?: b
 /** 결과 화면 머리말. 상품 그림과 질문을 표지로 보여 준다. 그림이 없는 상품은 글만 둔다. */
 export function ConceptResultHead({ t, product }: { t: ConceptText; product: { id: string; nameKey: string; questionKey: string } }) {
   return (
-    <header className={product.id === "feng-shui" ? [styles.head, home.book].join(" ") : styles.head}>
+    <header data-moon-reader="concept-head" data-moon-theme={detailTheme(product.id)} className={product.id === "feng-shui" ? [styles.head, home.book].join(" ") : styles.head}>
       {product.id === "feng-shui" ? <picture><img src="/images/feng-shui/cover.webp" width={1080} height={720} alt="" decoding="async" /></picture> : <WideArt id={product.id} />}
-      <div className={styles.headText}>
+      <div className={styles.headText} data-moon-cover>
+        <span className="moon-ornament" aria-hidden="true" />
         <h1 className={styles.name}>{t(product.nameKey)}</h1>
         <p className={styles.question}>{t(product.questionKey)}</p>
       </div>
@@ -212,12 +214,13 @@ function ConceptChapters({ api, t, prefix, productId, result, finished, waiting,
   // 설명이 이름 하나뿐이면(숨은 꼬리) 무엇의 이름인지 알 수 있게 공유 문장으로 풀어 쓴다.
   const detail = result.tail && result.summary.detail === result.tail.sub ? t(`${prefix}.share`, result.tail) : result.summary.detail;
   return (
-    <article className={styles.result} data-concept-result data-concept-compact={index > 0 ? "" : undefined} data-cd-reader-size={size}>
+    <article className={styles.result} data-concept-result data-concept-compact={index > 0 ? "" : undefined} data-cd-reader-size={size} data-moon-reader="concept" data-moon-theme={detailTheme(productId)} data-moon-page>
       {index === 0 ? <Summary t={t} summary={{ ...result.summary, detail }} /> : null}
       {index === 0 && ko && result.natal ? <NatalTerms natal={result.natal} /> : null}
       {status}
       <section key={chapter.id} className={art ? [styles.chapter, home.page].join(" ") : styles.chapter}>
         <header className={styles.chapterHead}>
+          <span className="moon-ornament" aria-hidden="true" />
           {art ? <div className={home.folio}><span>{String(chapter.at).padStart(2, "0")}</span> / {total}</div> : <div className={styles.place}>
             <div className={styles.steps} aria-hidden="true">
               {result.chapters.map((item, at) => <span key={item.id} data-read={at < chapter.at ? "" : undefined} data-empty={item.body ? undefined : ""} />)}

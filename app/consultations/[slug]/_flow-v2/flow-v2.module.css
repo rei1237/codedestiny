@@ -372,3 +372,84 @@
   border-radius: var(--cd-r-sm,8px);
   font-family: var(--serif); font-weight: 700; letter-spacing: .01em;
 }
+
+/* Only a localized public edition has a moon cover. The checkout sheet
+   continues to use the design system's own palette. */
+:global(html:lang(ko)) main.page[data-edition][data-moon-detail][data-moon-theme] {
+  --paper: var(--moon-base);
+  --print: var(--moon-ink);
+  --quiet: var(--moon-text);
+  --rule: var(--moon-rule);
+  --gold: var(--moon-wine);
+  --foil: var(--moon-accent);
+  --veil: var(--moon-sheet);
+  --silk: var(--moon-text);
+  --action: var(--moon-on);
+  --serif: var(--moon-serif);
+  --fv-card: var(--moon-sheet);
+  --fv-paper: var(--moon-base);
+  --fv-ink: var(--moon-text);
+  --fv-muted: var(--moon-muted);
+  --fv-line: var(--moon-rule);
+  --fv-field: var(--moon-sheet);
+  --fv-control: var(--moon-muted);
+  --fv-accent: var(--moon-accent);
+  --fv-accent-deep: var(--moon-wine);
+  --fv-on-accent: var(--moon-on);
+  --fv-cta: var(--moon-accent);
+  --fv-cta-ink: var(--moon-on);
+  --fv-badge: var(--moon-wine);
+  --fv-soft: var(--moon-rest);
+  --fv-valid: var(--moon-accent);
+  --fv-alert: var(--moon-wine);
+  --fv-night: var(--moon-sheet);
+  --fv-night-ink: var(--moon-ink);
+  --fv-night-muted: var(--moon-muted);
+  --fv-night-gold: var(--moon-wine);
+  max-width: none;
+  background-color: var(--moon-base);
+  background-image: linear-gradient(var(--moon-veil), var(--moon-veil)), var(--moon-wash);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% auto;
+  background-position: center, center top;
+  font-family: var(--moon-sans);
+  color: var(--moon-text);
+}
+:global(html:lang(ko)) .page[data-moon-detail][data-edition] {
+  & > .nav { width: var(--cover-width); min-height: 58px; border: 0; }
+  & .nav a { color: var(--moon-muted); font-size: .9375rem; }
+  & .nav a:first-child { color: var(--moon-ink); font-size: 1.0625rem; }
+  & .sceneText .seal { color: var(--moon-wine); font-size: .9375rem; line-height: 1.48; }
+  & .sceneText .seal::before, & .recognize h2::before { display: none; }
+  & .quote { color: var(--moon-text); font-size: .9375rem; justify-content: center; margin-block: 12px; }
+  & .quote strong { font-size: 1.125rem; }
+  & .quote a { min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; }
+  & .firstStep { outline: none; font-family: var(--moon-sans); }
+  & .index {
+    background: var(--moon-sheet);
+    box-sizing: border-box;
+    width: var(--cover-width);
+    margin-inline: auto;
+    gap: 0 clamp(14px, 3vw, 38px);
+    border-radius: 0 0 7px 7px;
+    border-bottom: 1px solid var(--moon-edge);
+  }
+  & .index a { font-size: clamp(.875rem, 1.6vw, 1rem); }
+  & > .recognize {
+    background: var(--moon-sheet);
+    margin-block: 26px;
+    padding: clamp(18px, 4vw, 38px);
+    border-block: 1px solid var(--moon-edge);
+    width: min(94%, 910px);
+  }
+  & .recognize h2 { color: var(--moon-wine); }
+  & :is(.receipt, .makerHead, .badge, .folio, .ctaNote, .sampleShot figcaption) { font-size: .875rem; }
+  & :is(.example, .excerpts, .faq) p { font-size: 1.0625rem; line-height: 1.82; }
+  & :is(.faq summary, .turn button) { font-size: 1rem; }
+  & .startButton { font-family: var(--moon-sans); }
+  & :is(.firstStep, .startButton):focus-visible { outline: 3px solid var(--moon-accent); outline-offset: 3px; }
+  @media (min-width: 820px) {
+    & .quote { justify-content: flex-start; }
+    & .sceneText p:not(.seal) { max-width: 96%; }
+  }
+}

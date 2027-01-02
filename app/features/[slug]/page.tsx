@@ -10,6 +10,9 @@ import { editionDetail } from "../edition-detail.mjs";
 import { featureEditions } from "@/lib/cms/feature-detail.mjs";
 import "@/styles/feature-visual-detail.css";
 import "../feature-edition.css";
+import { detailTheme } from "@/app/consultations/detail-theme";
+import "@/app/consultations/moon-detail.css";
+import "@/app/components/moon-samples.css";
 
 const items = catalog.items as unknown as Record<string, VisualDetail>;
 export const dynamicParams = false;
@@ -43,7 +46,8 @@ export default async function FeatureIntroduction({ params }: { params: Promise<
   const priceLabel = detail.accessType === 'free' ? '무료' : price ? `${price.toLocaleString('ko-KR')}원${detail.priceFrom ? '부터' : upper && upper > price ? ` ~ ${upper.toLocaleString('ko-KR')}원` : ''}` : '시작 화면에서 이용 조건 확인';
   const edition = featureEditions[detail.slug];
   const checksPromo = normalizeFreeFortuneFeatureKey(detail.featureKey);
-  return <main className="featureIntroductionPage featureEdition" data-feature={detail.slug}>
+  return <main className="featureIntroductionPage featureEdition moon-paper-field" data-feature={detail.slug}
+    data-moon-detail="feature" data-moon-theme={detailTheme(detail.slug)}>
     <link rel="stylesheet" href="/styles/service-intro-fonts.css" />
     <div className="featureEditionInner">
       <div className="featureEditionMasthead">

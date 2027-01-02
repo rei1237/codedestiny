@@ -632,6 +632,7 @@ function DomainConsultationCards({ bodies, monthly, reader = false, afterLead = 
         <RevealBlock index={index}>
           <section
             id={`nyai-chapter-${index + 1}`}
+            data-moon-page
             className={`nyai-report-card${chapter.key === "nature" || chapter.key === "opening" ? " nyai-report-card--lead" : ""}`}
             data-pdf-section={chapter.key === MONTHLY_CHAPTER.key ? "monthly-chapter" : `domain-${chapter.key}`}
           >
@@ -641,7 +642,7 @@ function DomainConsultationCards({ bodies, monthly, reader = false, afterLead = 
                 <span className="nyai-report-glyph" aria-hidden="true">{chapter.glyph}</span>
                 <span className="nyai-report-heading">
                   <span className="nyai-chapter-kicker">{chapter.kicker}</span>
-                  <strong>{chapter.label}</strong>
+                  <strong data-moon-title>{chapter.label}</strong>
                   <small>{chapter.hint}</small>
                   <NeoSpeakerChip />
                 </span>
@@ -2795,7 +2796,7 @@ export default function NewYearAiConsultationPage({paymentSurface="web",ProfileP
                 </RevealBlock>
               ) : null;
               return (
-                <div className="nyai-result-bundle" key={`${message.role}-${index}`}>
+                <div className="nyai-result-bundle" data-moon-theme="night" data-moon-reader={isDownloading ? undefined : "year"} key={`${message.role}-${index}`}>
                   {/* 맨 위 요약은 저장된 달별 흐름·실천표에서만 뽑는다. 한 줄 결론과 키워드는 이 상품이 저장하지 않아 비운다. */}
                   {index === 0 && (
                     <ResultSummaryHeader

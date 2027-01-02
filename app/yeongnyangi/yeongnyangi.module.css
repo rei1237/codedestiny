@@ -906,3 +906,138 @@
 .reader :global(.room-sound) label { display:flex; align-items:center; gap:10px; margin:0; color:var(--yn-muted); font-size:.8rem; font-weight:500; }
 .reader :global(.room-sound) input[type="range"] { display:inline-block; width:112px; min-height:44px; margin:0; padding:0; border:0; background:transparent; accent-color:var(--yn-gold); }
 .reader :global(.room-sound) [role="status"] { flex-basis:100%; margin:0; color:var(--yn-muted); font-size:.8rem; }
+
+/* Keep the illustration behind the paper. Only the reading routes opt into this palette. */
+.page[data-moon-theme="night"] {
+  --yn-night: var(--moon-sheet);
+  --yn-ivory: var(--moon-text);
+  --yn-muted: var(--moon-muted);
+  --yn-gold: var(--moon-accent);
+  --yn-surface: var(--moon-rest);
+  --yn-reading-width: 40.25rem;
+  --type-reading-size: var(--moon-read-size);
+  --type-reading-leading: 1.84;
+  --font-reading: var(--moon-sans);
+  font-family: var(--moon-sans);
+  overflow-wrap: anywhere;
+}
+.page[data-moon-theme] .nav {
+  gap: .25rem .75rem;
+  padding-block: .4rem;
+  font-size: .9375rem;
+  border-bottom-color: var(--moon-sand);
+}
+.page[data-moon-theme] .nav > a {
+  font-family: var(--moon-serif);
+  color: var(--moon-ink);
+}
+.page[data-moon-theme] .nav > div { gap: .4rem 1rem; }
+.page[data-moon-theme] .nav a { min-height: 44px; }
+.page[data-moon-theme] .readingReturn {
+  max-width: 63rem;
+  margin-inline: auto;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-inline: clamp(1rem,3vw,2rem);
+  border-block: 1px solid var(--moon-rule);
+  font-size: .9375rem;
+}
+.page[data-moon-theme] .readingReturn button {
+  background: transparent;
+  border: none;
+  min-height: 44px;
+  padding: .35rem .5rem;
+  font-size: .9375rem;
+  color: var(--moon-muted);
+}
+.page[data-moon-theme]:not(:has([data-reading-focus], .spirit .chapter)) .readingReturn button {
+  display: none;
+}
+.page[data-moon-theme] .consultation,
+.page[data-moon-theme] .reader {
+  width: min(calc(100% - 14px), 70rem);
+  margin: 1.25rem auto 3rem;
+  padding: clamp(1.375rem,3.6vw,2.75rem) clamp(1rem,4vw,2.5rem);
+  border: 1px solid var(--moon-edge);
+  border-radius: 10px;
+  background-color: var(--moon-sheet);
+  color: var(--moon-text);
+  word-break: keep-all;
+}
+.page[data-moon-theme] .consultation :is(h1,h2),
+.page[data-moon-theme] .reader :is(h1,h2) {
+  font-family: var(--moon-serif);
+  color: var(--moon-ink);
+  letter-spacing: -.03em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.page[data-moon-theme] .consultationSummary dt,
+.page[data-moon-theme] .consultationGuide .guideNote,
+.page[data-moon-theme] .orderQuiet,
+.page[data-moon-theme] .orderQuiet button,
+.page[data-moon-theme] .reader :global(.room-sound) :is(label,[role="status"]) {
+  font-size: .875rem;
+}
+.page[data-moon-theme] .reader {
+  width: min(calc(100% - 14px), 63rem);
+  padding-inline: clamp(1rem,5vw,2.5rem);
+  padding-top: 1.25rem;
+  outline: 1px solid var(--moon-sand);
+  outline-offset: -6px;
+  line-height: var(--type-reading-leading);
+}
+.page[data-moon-theme] .reader :is(.bookCover,.spiritIntro[data-complete]) {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.25rem,3vw,2.125rem) 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--moon-rule);
+  border-radius: 0;
+  box-shadow: none;
+}
+.page[data-moon-theme] .reader :is(.bookCover,.spiritIntro[data-complete])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: none;
+  pointer-events: none;
+  background: var(--moon-wash) center 25% / cover no-repeat;
+  opacity: .24;
+  mask-image: linear-gradient(to bottom,#000 40%,transparent 100%);
+}
+.page[data-moon-theme] .reader .bookCover h1 { font-size: clamp(1.6rem,3vw,2.25rem); }
+.page[data-moon-theme] .reader :is(.bookCover,.spiritIntro[data-complete]) h1::before {
+  content: "";
+  display: block;
+  width: 104px;
+  height: 24px;
+  margin-bottom: .5rem;
+  mask: var(--moon-lotus) center / contain no-repeat;
+  background: var(--moon-metal);
+}
+.page[data-moon-theme] .reader :is([data-question-memo] p:not([id$="-label"]),:global(#question-conversation) article p) {
+  font-size: var(--moon-read-size);
+  line-height: var(--type-reading-leading);
+}
+.page[data-moon-theme] .reader .coverDate { font-size: .875rem; letter-spacing: .05em; }
+.page[data-moon-theme] .reader .coverQuestion,
+.page[data-moon-theme] .reader .spirit :is(.chapter p,.questionContext p,.spiritIntro p) {
+  font-size: var(--moon-read-size);
+  line-height: var(--type-reading-leading);
+}
+.page[data-moon-theme] .reader .spirit :is(.chapter,.questionContext) {
+  max-width: var(--yn-reading-width);
+  margin-inline: auto;
+}
+@media (max-width:700px) {
+  .page[data-moon-theme="night"] { --type-reading-leading: 1.77; }
+  .page[data-moon-theme] .nav { font-size: .875rem; padding-inline: .875rem; }
+  .page[data-moon-theme] .nav > div { gap: .625rem; }
+  .page[data-moon-theme] .consultation, .page[data-moon-theme] .reader { margin-top: .75rem; }
+  .page[data-moon-theme] .reader .bookCover { padding-block: .75rem 1.25rem; text-align: center; }
+  .page[data-moon-theme] .reader .bookCover h1::before { margin-inline: auto; }
+  .page[data-moon-theme] .reader .coverQuestion { margin-top: .75rem; padding-top: .75rem; }
+}
