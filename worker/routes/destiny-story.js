@@ -11,6 +11,7 @@ import { buildDestinyStoryPreview } from '../../lib/destiny-story/preview.mjs';
 import { DestinyProfileInputError, compileDestinyProfile } from '../../lib/destiny-story/profile/compile.mjs';
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
 import { STORY_TURN_RESPONSE_SCHEMA } from '../../lib/destiny-story/engine/turn-output.mjs';
+import { STORY_TURN_GENERATION } from '../../lib/destiny-story/engine/turn-prompt.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import { callGeminiText } from '../lib/gemini.js';
 import { createDestinyStoryStore } from '../lib/destiny-story-store.js';
@@ -57,11 +58,7 @@ const storyGenerator = (env) => async (prompt) => {
     locale: 'ko',
     responseMimeType: 'application/json',
     responseSchema: STORY_TURN_RESPONSE_SCHEMA,
-    // 본문 상한 1,400자 + 선택지 3개 + JSON 틀. 넉넉히 잡아 잘림을 막는다(분량을 올리면 이 값도 올린다).
-    maxOutputTokens: 4096,
-    thinkingBudget: 0,
-    temperature: 0.9,
-    timeoutMs: 45000,
+    ...STORY_TURN_GENERATION,
     logContext: { feature: 'destiny-story-turn', promptVersion: prompt.version },
   });
   if (!result.ok) return { ok: false, code: result.error || 'LLM_FAILED' };

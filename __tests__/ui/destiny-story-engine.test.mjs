@@ -31,7 +31,7 @@ test('팩 초안은 형식을 지키고, 카탈로그 작품·실제 그림 파�
 test('보낸 말의 판정에 따라 다음 막의 갈래가 달라진다', () => {
   const viaExpression = play(() => ({ stat: 'expression', stance: 'practice', intensity: 2 }));
   const viaDuty = play(() => ({ stat: 'duty', stance: 'practice', intensity: 2 }));
-  assert.deepEqual(viaExpression.routes, ['expression', 'expression', 'expression']);
+  assert.deepEqual(viaExpression.routes, pack.acts.map(() => 'expression'));
   assert.notDeepEqual(viaExpression.routes, viaDuty.routes);
   let state = createStoryState(profile, pack);
   for (let i = 0; i < pack.acts[0].turns; i += 1) state = applyStoryTurn(state, pack, { stat: 'insight', stance: 'practice', intensity: 1 });
@@ -77,7 +77,7 @@ test('서사 생성기 출력은 고쳐 쓰고, 본문이 비었을 때만 다�
   const state = createStoryState(profile, pack);
   const raw = {
     judgment: { stat: 'insight', stance: 'practice', intensity: 9 },
-    narration: '가'.repeat(2000),
+    narration: '가'.repeat(3000),
     choices: [
       { label: '먼저 인사한다', stat: 'expression', stance: 'practice', intensity: 2 },
       { label: '먼저 인사한다', stat: 'will', stance: 'lean', intensity: 1 },
@@ -115,7 +115,7 @@ test('턴 프롬프트는 뒤 막의 사건을 따로 알려 이 막에서 앞�
   const brief = { nature: '결', growStat: 'will', grow: '장점', mend: '', help: '' };
   const build = (state) => buildStoryTurnPrompt({ pack, work, state, brief, statNames: {}, scenes: [] });
   const first = build(createStoryState(profile, pack));
-  assert.match(first.user, /\[뒤 막의 사건\][\s\S]*3막 「이름을 붙이는 새벽」/);
+  assert.match(first.user, /\[뒤 막의 사건\][\s\S]*5막 「이름에 뜻을 담는 새벽」/);
   assert.match(first.system, /\[뒤 막의 사건\]에 적힌 일은 이 막에서 일어나지 않는다/);
   let state = createStoryState(profile, pack);
   while (storyPosition(state, pack).actIndex < pack.acts.length - 1) state = applyStoryTurn(state, pack, { stat: 'will', stance: 'lean', intensity: 1 });
