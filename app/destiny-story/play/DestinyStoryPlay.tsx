@@ -39,6 +39,10 @@ type Session = {
 type Intent = { requestId: string; revision: number; label: string; choiceIndex?: number; text?: string };
 type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load" | "packChanged";
 
+// 이어 보기 목록의 한 줄(서버 storySessionSummary).
+type Summary = { sessionId: string; title: string; status: "active" | "ended"; actIndex: number; actTitle: string; turn: number; totalTurns: number; updatedAt: string | null; ending: { title: string; total: number } | null };
+const RESUME_SHOWN = 3;
+
 const copy: Record<string, string> = PLAY_COPY_KO;
 const consultCopy: Record<string, string> = CONSULT_COPY_KO;
 const readingCopy: Record<string, string> = READING_COPY_KO;
@@ -60,6 +64,14 @@ const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(Number(val
 const isSession = (value: unknown): value is Session => {
   const session = value as Session | null;
   return Boolean(session && typeof session.sessionId === "string" && session.position && Array.isArray(session.scenes) && Array.isArray(session.stats) && Array.isArray(session.choices));
+};
+const isSummary = (value: unknown): value is Summary => {
+  const row = value as Summary | null;
+  return Boolean(row && typeof row.sessionId === "string" && typeof row.title === "string" && typeof row.actTitle === "string");
+};
+const dayLabel = (iso: string | null) => {
+  const date = iso ? new Date(iso) : null;
+  return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date) : "";
 };
 const prefersReducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const loginHref = () => {
@@ -143,6 +155,8 @@ export default function DestinyStoryPlay() {
   const [toasts, setToasts] = useState<string[]>([]);
   const [statsOpen, setStatsOpen] = useState(false);
   const [siteTop, setSiteTop] = useState(0);
+  const [resume, setResume] = useState<Summary[]>([]);
+  const [opening, setOpening] = useState("");
 
   // 사이트 머리글이 화면 위에 붙어 있으면 그 높이만큼 내려서 붙는다.
   useEffect(() => {
@@ -212,6 +226,45 @@ export default function DestinyStoryPlay() {
       .catch(() => { if (!cancelled) { setAvailable(true); if (sessionId) setNotice("load"); } });
     return () => { cancelled = true; };
   }, [state.loading, state.guest, show]);
+
+  // 이어 읽을 이야기 목록. 시작 화면에서만 묻는다(목록을 못 받아도 새 이야기는 시작할 수 있다).
+  useEffect(() => {
+    if (available !== true || guest || state.loading || session) return undefined;
+    let cancelled = false;
+    void authFetch(API, { cache: "no-store" }, { retryOn401: false })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => { if (!cancelled && Array.isArray(data?.sessions)) setResume(data.sessions.filter(isSummary)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [available, guest, state.loading, session]);
+
+  const openSession = async (sessionId: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    setOpening(sessionId);
+    setNotice(null);
+    setLive(copy.resumeOpening);
+    try {
+      const response = await authFetch(API + "/" + encodeURIComponent(sessionId), { cache: "no-store" });
+      if ((await settle(response, "load")) === "updated") {
+        setUrlSession(sessionId);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    } catch { setNotice("load"); } finally { busy.current = false; setOpening(""); }
+  };
+  const resumeRow = (row: Summary) => (
+    <li key={row.sessionId}>
+      <button type="button" className={styles.resumeRow} disabled={Boolean(opening) || starting || consulting} aria-busy={opening === row.sessionId} onClick={() => void openSession(row.sessionId)} data-play="resume-row">
+        <span className={styles.resumeName}>{row.title}</span>
+        <span className={styles.resumeWhere}>
+          {row.status === "ended" && row.ending
+            ? fillCopy(copy.resumeEnded, { ending: row.ending.title, score: String(clamp(row.ending.total)) })
+            : fillCopy(copy.resumeActive, { n: String(row.actIndex + 1), title: row.actTitle })}
+        </span>
+        <span className={styles.resumeMeta}>{fillCopy(copy.resumeMeta, { turn: String(row.turn), total: String(row.totalTurns), date: dayLabel(row.updatedAt) })}</span>
+      </button>
+    </li>
+  );
 
   // 새 장면이 오면 그 장면 머리로 옮긴다. 이어 읽기로 처음 그릴 때는 움직임 없이 옮긴다.
   useEffect(() => {
@@ -389,6 +442,18 @@ export default function DestinyStoryPlay() {
             <p className={styles.sub}>{copy.intro}</p>
           </header>
           {notice && guest ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+          {!guest && resume.length ? (
+            <section className={styles.resume} aria-labelledby="destiny-play-resume" data-play="resume">
+              <h2 className={styles.resumeTitle} id="destiny-play-resume">{copy.resumeTitle}</h2>
+              <ul className={styles.resumeList}>{resume.slice(0, RESUME_SHOWN).map(resumeRow)}</ul>
+              {resume.length > RESUME_SHOWN ? (
+                <details className={styles.resumeMore}>
+                  <summary>{fillCopy(copy.resumeMore, { n: String(resume.length - RESUME_SHOWN) })}</summary>
+                  <ul className={styles.resumeList}>{resume.slice(RESUME_SHOWN).map(resumeRow)}</ul>
+                </details>
+              ) : null}
+            </section>
+          ) : null}
           {guest ? (
             <div className={styles.startBox}>
               <p className={styles.sub}>{copy.loginNote}</p>

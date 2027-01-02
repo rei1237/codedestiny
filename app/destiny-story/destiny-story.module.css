@@ -88,6 +88,10 @@
   text-align: center;
 }
 
+.status[data-open] {
+  color: var(--cd-text);
+}
+
 /* ── 표지 ── */
 .cover {
   --dst-plate: #3b2a33;

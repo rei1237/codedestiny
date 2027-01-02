@@ -7,6 +7,7 @@ import { lockBodyScroll } from "@/app/components/ds/Sheet/sheet-lock.mjs";
 import { listDestinyStoryShelf } from "@/lib/destiny-story/catalog.mjs";
 import { SHELF_COPY_KO as copy, fillCopy } from "./shelf-copy";
 import DestinyReadingPreview from "./DestinyReadingPreview";
+import { PLAY_PACK_KEY } from "./play/play-copy.mjs";
 import styles from "./destiny-story.module.css";
 
 type Work = ReturnType<typeof listDestinyStoryShelf>[number];
@@ -50,6 +51,19 @@ function Cover({ work, eager = false }: { work: Work; eager?: boolean }) {
 export default function DestinyStoryShelf() {
   const [active, setActive] = useState<Work | null>(null);
   const [phase, setPhase] = useState<Phase>("open");
+  // 플레이 스위치가 켜진 환경에서만 읽을 수 있는 작품을 연다. 꺼져 있으면 코드 없는 404 가 오고, 켜져 있으면 401(비로그인)이나 코드 있는 응답이 온다.
+  const [playable, setPlayable] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/destiny-story/sessions/none", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json().catch(() => null);
+        if (!cancelled) setPlayable(response.status === 401 || response.ok || (response.status === 404 && Boolean(data?.code)));
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  const canRead = (work: Work) => playable && work.key === PLAY_PACK_KEY;
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const skipRef = useRef<HTMLButtonElement | null>(null);
@@ -116,7 +130,7 @@ export default function DestinyStoryShelf() {
             >
               <Cover work={work} eager={index < 4} />
             </button>
-            <p className={styles.status}>{copy.statusComing}</p>
+            <p className={styles.status} data-open={canRead(work) || undefined}>{canRead(work) ? copy.statusOpen : copy.statusComing}</p>
           </li>
         ))}
       </ul>
@@ -134,7 +148,9 @@ export default function DestinyStoryShelf() {
               <p className={styles.leafKicker}>{copy.pageKicker}</p>
               <h2 className={styles.leafTitle} id="destiny-story-open-title">{active.title}</h2>
               <p className={styles.leafSub}>{active.subtitle}</p>
-              <p className={styles.leafStatus}><b>{copy.statusComing}</b>{copy.comingNote}</p>
+              {canRead(active)
+                ? <p className={styles.leafStatus}><b>{copy.statusOpen}</b>{copy.openNote}</p>
+                : <p className={styles.leafStatus}><b>{copy.statusComing}</b>{copy.comingNote}</p>}
               <dl className={styles.facts}>
                 <div><dt>{copy.setting}</dt><dd>{active.setting}</dd></div>
                 <div><dt>{copy.guide}</dt><dd>{active.guide.name}</dd></div>
@@ -146,6 +162,7 @@ export default function DestinyStoryShelf() {
                 <h3 className={styles.leafLabel}>{copy.fortune}</h3>
                 <p className={styles.leafBody}>{active.fortuneLink}</p>
               </div>
+              {canRead(active) ? <Button tier="primary" size="lg" block href="/destiny-story/play/" data-story-open>{copy.openCta}</Button> : null}
               <Button tier="secondary" block onClick={requestClose}>{copy.close}</Button>
             </div>
             {phase === "opening" ? (
