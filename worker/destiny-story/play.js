@@ -59,6 +59,27 @@ export function storySessionView(session) {
   };
 }
 
+/** 이어 보기 목록의 한 줄. 본문·능력치·판정은 싣지 않는다. 팩이 사라진 이야기는 목록에서 뺀다(null). */
+export function storySessionSummary(session) {
+  const pack = getStoryPack(session.packKey);
+  const work = workOf(session.packKey);
+  if (!pack || !work) return null;
+  const position = storyPosition(session.state, pack);
+  const actIndex = Math.min(position.actIndex, pack.acts.length - 1);
+  return {
+    sessionId: session.sessionId,
+    packKey: session.packKey,
+    title: work.title,
+    status: session.status,
+    actIndex,
+    actTitle: pack.acts[actIndex].title,
+    turn: session.state.turn,
+    totalTurns: totalTurns(pack),
+    updatedAt: session.updatedAt ? new Date(session.updatedAt).toISOString() : null,
+    ending: session.ending ? { title: session.ending.ending.title, total: session.ending.score.total } : null,
+  };
+}
+
 async function generateScene({ generate, prompt, state, pickedChoice, lastTurn }) {
   let failure = "STORY_GENERATION_FAILED";
   for (let attempt = 1; attempt <= STORY_PLAY_LIMITS.generateAttempts; attempt += 1) {

@@ -6,7 +6,7 @@ import { compileDestinyProfile } from '../../lib/destiny-story/profile/compile.m
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
 import { totalTurns } from '../../lib/destiny-story/engine/play.mjs';
 import { MOONLIT_GUARDIAN_PACK as pack } from '../../lib/destiny-story/packs/moonlit-guardian.mjs';
-import { startStory, playStoryTurn, mockTurnRaw, StoryPlayError, STORY_PLAY_LIMITS } from '../../worker/destiny-story/play.js';
+import { startStory, playStoryTurn, storySessionSummary, mockTurnRaw, StoryPlayError, STORY_PLAY_LIMITS } from '../../worker/destiny-story/play.js';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
 const profile = compileDestinyProfile({ calendarType: 'solar', birthPlace: place, birthDate: '1992-08-15', birthTime: '14:30', gender: 'F' }, { asOf: '2027-01-02' });
@@ -20,6 +20,7 @@ function memoryStore() {
   return {
     rows,
     countByUser: async (userId) => [...rows.values()].filter((row) => row.userId === userId).length,
+    listByUser: async (userId, limit) => [...rows.values()].filter((row) => row.userId === userId).slice(0, limit).map(({ scenes, brief, ...rest }) => structuredClone(rest)),
     findOwned: async (sessionId, userId) => copy([...rows.values()].find((row) => row.sessionId === sessionId && row.userId === userId)),
     create: async (doc) => { rows.set(doc.sessionId, { pendingRequestId: '', pendingLeaseUntil: null, lastRequestId: '', ...structuredClone(doc) }); return copy(rows.get(doc.sessionId)); },
     reserve: async ({ sessionId, userId, revision, requestId, now, leaseUntil }) => {
@@ -139,6 +140,24 @@ test('끝까지 가면 점수와 등급이 붙은 엔딩이 저장되고, 더 �
   assert.equal(last.scenes.length, totalTurns(pack) + 1);
   assert.ok(seen.at(-1).last && seen.filter((prompt) => prompt.user.includes('새 막이 열린다')).length === pack.acts.length - 1);
   await rejects(turn(store, await load(), { requestId: 'req-after-end', revision: last.revision, choiceIndex: 0 }), 'STORY_ENDED');
+});
+
+test('이어 보기 목록은 본문과 판정 없이 어디까지 읽었는지만 내보낸다', async () => {
+  const store = memoryStore();
+  const { view } = await begin(store);
+  await turn(store, await store.findOwned(view.sessionId, 'u1'), { requestId: 'req-list-1', revision: 0, choiceIndex: 0 });
+  const rows = (await store.listByUser('u1', STORY_PLAY_LIMITS.sessionsPerUser)).map(storySessionSummary);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(Object.keys(rows[0]).sort(), ['actIndex', 'actTitle', 'ending', 'packKey', 'sessionId', 'status', 'title', 'totalTurns', 'turn', 'updatedAt']);
+  assert.equal(rows[0].sessionId, view.sessionId);
+  assert.equal(rows[0].turn, 1);
+  assert.equal(rows[0].actTitle, pack.acts[0].title);
+  assert.equal(rows[0].totalTurns, totalTurns(pack));
+  assert.equal(rows[0].ending, null);
+  assert.doesNotMatch(JSON.stringify(rows), /"narration"|"stance"|"judgment"|"brief"/);
+  assert.equal(storySessionSummary({ ...(await store.findOwned(view.sessionId, 'u1')), packKey: 'gone' }), null);
+  assert.deepEqual(await store.listByUser('u2', 20), []);
+  assert.match(fs.readFileSync('worker/lib/destiny-story-store.js', 'utf8'), /find\(\{ userId \}\)\.sort\(\{ updatedAt: -1 \}\)\.limit\(limit\)\.select\("-scenes -brief"\)/);
 });
 
 test('저장 모델은 삭제 기한 없이 소유자·순번 조건으로만 쓰고, 플래그는 기본 꺼짐이다', async () => {

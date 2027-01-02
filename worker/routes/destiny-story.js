@@ -16,7 +16,7 @@ import { STORY_TURN_GENERATION } from '../../lib/destiny-story/engine/turn-promp
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import { callGeminiText } from '../lib/gemini.js';
 import { createDestinyStoryStore } from '../lib/destiny-story-store.js';
-import { startStory, playStoryTurn, storySessionView, mockTurnRaw, StoryPlayError } from '../destiny-story/play.js';
+import { startStory, playStoryTurn, storySessionView, storySessionSummary, STORY_PLAY_LIMITS, mockTurnRaw, StoryPlayError } from '../destiny-story/play.js';
 
 export const destinyStoryPreviewOn = (env) => String(env?.DESTINY_STORY_PREVIEW_V1 ?? '').trim() === 'true';
 
@@ -93,7 +93,11 @@ export async function handleDestinyStoryPlay(request, env) {
     await connectDb(env);
     const store = createDestinyStoryStore(env);
     const generate = storyGenerator(env);
-    if (parts.length === 0) {
+    if (parts.length === 0 && request.method === 'GET') {
+      // 이어 보기 목록(읽기 전용). 한 사람의 이야기는 sessionsPerUser 를 넘지 않으므로 그 수만큼만 읽는다.
+      const rows = await store.listByUser(userId, STORY_PLAY_LIMITS.sessionsPerUser);
+      response = json({ ok: true, sessions: rows.map(storySessionSummary).filter(Boolean) });
+    } else if (parts.length === 0) {
       if (request.method !== 'POST') return methodNotAllowed();
       const body = await readJson(request);
       const { profileId, profile } = await loadDestinyProfile(env, userId, body?.profileId);
