@@ -457,6 +457,11 @@ async function routeHeukwol(request,env,recoveryAuth) {
   }
 }
 export async function resumeConsultationOnServer(env,doc) { return advanceHeukwol(env,String(doc.userId),doc.executionKey); }
+// 토스 인앱결제 흑월(TossNativeConsultation)은 웹 실행 원장이 없어 위 선택에 안 걸린다. 같은 크론 틱에서 따로 이어 쓴다.
+export async function recoverUnstartedNativeConsultations(env,options) {
+  const {advanceNativeHeukwolOrders} = await import('../toss/native-heukwol.js');
+  return advanceNativeHeukwolOrders(env,options);
+}
 
 export async function startPreparedConsultationOnServer(env,intent) {
   if(intent?.service!=='heukwol'||!intent.userId)throw new Error('PREPARED_DELIVERY_OWNER_REQUIRED');
