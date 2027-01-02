@@ -89,7 +89,7 @@ export const exploreCardData={
   "tags": [
    "deep"
   ],
-  "order": 58
+  "order": 59
  },
  "/saju/destiny-meeting-place/": {
   "web": "destiny-meeting-place",
@@ -103,7 +103,7 @@ export const exploreCardData={
   "m": "saju",
   "need": "birth",
   "tags": [],
-  "order": 71
+  "order": 72
  },
  "diary": {
   "web": "luck-sync-diary",
@@ -117,7 +117,7 @@ export const exploreCardData={
   "m": "mind",
   "need": "birth",
   "tags": [],
-  "order": 60
+  "order": 61
  },
  "meditation/cosmic": {
   "web": "cosmic-soul-meditation",
@@ -145,7 +145,7 @@ export const exploreCardData={
   "m": "mind",
   "need": "none",
   "tags": [],
-  "order": 45
+  "order": 46
  },
  "today": {
   "web": "daily-fortune",
@@ -161,7 +161,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 33
+  "order": 34
  },
  "saju/basic/play": {
   "web": "saju",
@@ -177,7 +177,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 24
+  "order": 25
  },
  "saju/career-style": {
   "web": "career-style",
@@ -194,7 +194,7 @@ export const exploreCardData={
    "asked",
    "friend"
   ],
-  "order": 41
+  "order": 42
  },
  "saju/animal-destiny": {
   "web": "animal-destiny",
@@ -212,7 +212,7 @@ export const exploreCardData={
    "asked",
    "friend"
   ],
-  "order": 40
+  "order": 41
  },
  "manse": {
   "web": "manse",
@@ -226,7 +226,7 @@ export const exploreCardData={
   "m": "saju",
   "need": "birth",
   "tags": [],
-  "order": 38
+  "order": 39
  },
  "insights/famous-saju": {
   "web": "famous-saju",
@@ -238,7 +238,7 @@ export const exploreCardData={
   "m": "saju",
   "need": "birth",
   "tags": [],
-  "order": 39
+  "order": 40
  },
  "ziwei/chart": {
   "web": "ziwei",
@@ -256,7 +256,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 26
+  "order": 27
  },
  "astrology": {
   "web": "astrology",
@@ -274,7 +274,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 29
+  "order": 30
  },
  "vedic": {
   "web": "vedic",
@@ -290,7 +290,7 @@ export const exploreCardData={
   "m": "stars",
   "need": "birth",
   "tags": [],
-  "order": 28
+  "order": 29
  },
  "sukuyo": {
   "web": "sukuyo",
@@ -308,7 +308,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 27
+  "order": 28
  },
  "human-design": {
   "web": "human-design",
@@ -324,7 +324,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 30
+  "order": 31
  },
  "pet-saju": {
   "web": "pet-saju",
@@ -357,7 +357,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 69
+  "order": 70
  },
  "oracle/turtle": {
   "web": "juyuk-turtle",
@@ -373,7 +373,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 44
+  "order": 45
  },
  "oracle/royal-tea": {
   "web": "royal-tea-oracle",
@@ -390,7 +390,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 52
+  "order": 53
  },
  "oracle/kemet": {
   "web": "kemet-oracle",
@@ -406,7 +406,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 42
+  "order": 43
  },
  "nakshatra/muhurta": {
   "web": "nakshatra-muhurta",
@@ -422,7 +422,7 @@ export const exploreCardData={
   "tags": [
    "asked"
   ],
-  "order": 23
+  "order": 24
  },
  "nakshatra/vvip-codex": {
   "web": "nakshatra-vvip-codex",
@@ -436,7 +436,7 @@ export const exploreCardData={
   "m": "stars",
   "need": "birth",
   "tags": [],
-  "order": 56
+  "order": 57
  },
  "nakshatra/resolve": {
   "web": "nakshatra",
@@ -450,7 +450,7 @@ export const exploreCardData={
   "m": "stars",
   "need": "birth",
   "tags": [],
-  "order": 31
+  "order": 32
  },
  "nakshatra/compat": {
   "web": "nakshatra-compat",
@@ -483,7 +483,7 @@ export const exploreCardData={
   "tags": [
    "deep"
   ],
-  "order": 55
+  "order": 56
  },
  "yoga-guru": {
   "web": "yoga-guru",
@@ -497,7 +497,7 @@ export const exploreCardData={
   "m": "mind",
   "need": "question",
   "tags": [],
-  "order": 46
+  "order": 47
  },
  "destiny-compass": {
   "web": "destiny-compass",
@@ -528,7 +528,7 @@ export const exploreCardData={
   "m": "mind",
   "need": "dream",
   "tags": [],
-  "order": 36
+  "order": 37
  },
  "oracle/sikojen-povailu": {
   "web": "sikojen-povailu",
@@ -544,7 +544,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 67
+  "order": 68
  },
  "oracle/ifa": {
   "web": "ifa-oracle",
@@ -560,7 +560,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 43
+  "order": 44
  },
  "oracle/rune": {
   "web": "stonehenge-runes",
@@ -576,7 +576,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 54
+  "order": 55
  },
  "tarot-library": {
   "web": "tarot",
@@ -594,7 +594,7 @@ export const exploreCardData={
    "friend",
    "draw"
   ],
-  "order": 25
+  "order": 26
  },
  "flower": {
   "web": "flower",
@@ -629,7 +629,7 @@ export const exploreCardData={
   "tags": [
    "friend"
   ],
-  "order": 72
+  "order": 73
  },
  "maya": {
   "web": "maya",
@@ -643,7 +643,7 @@ export const exploreCardData={
   "m": "stars",
   "need": "none",
   "tags": [],
-  "order": 32
+  "order": 33
  },
  "omikuji": {
   "web": "omikuji",
@@ -661,7 +661,7 @@ export const exploreCardData={
    "friend",
    "draw"
   ],
-  "order": 57
+  "order": 58
  },
  "mbti/animals": {
   "web": "mbti-animal-compat",
@@ -679,7 +679,7 @@ export const exploreCardData={
    "asked",
    "friend"
   ],
-  "order": 50
+  "order": 51
  },
  "psychotest": {
   "web": "psychotest",
@@ -696,7 +696,7 @@ export const exploreCardData={
   "tags": [
    "friend"
   ],
-  "order": 37
+  "order": 38
  },
  "saju-fpti": {
   "web": "saju-fpti",
@@ -713,7 +713,7 @@ export const exploreCardData={
   "tags": [
    "friend"
   ],
-  "order": 59
+  "order": 60
  },
  "/mini-games/?play=fortune-fish": {
   "web": "fortune-fish",
@@ -730,7 +730,7 @@ export const exploreCardData={
    "friend",
    "draw"
   ],
-  "order": 68
+  "order": 69
  },
  "/mini-games/?play=blood-type": {
   "web": "blood-type",
@@ -815,7 +815,7 @@ export const exploreCardData={
   "m": "etc",
   "need": "birth",
   "tags": [],
-  "order": 61
+  "order": 62
  },
  "novel": {
   "web": "novel",
@@ -827,7 +827,7 @@ export const exploreCardData={
   "m": "etc",
   "need": "birth",
   "tags": [],
-  "order": 62
+  "order": 63
  },
  "/saju/compatibility/premium/": {
   "web": "compatibility",
@@ -863,7 +863,7 @@ export const exploreCardData={
   "m": "face",
   "need": "photo",
   "tags": [],
-  "order": 34
+  "order": 35
  },
  "/animal/physio/": {
   "web": "physiognomy",
@@ -879,7 +879,7 @@ export const exploreCardData={
   "m": "face",
   "need": "photo",
   "tags": [],
-  "order": 35
+  "order": 36
  },
  "/past-life-face/": {
   "web": "past-life-face",
@@ -930,7 +930,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 49
+  "order": 50
  },
  "/geomancy/": {
   "web": "geomancy-oracle",
@@ -946,7 +946,7 @@ export const exploreCardData={
   "tags": [
    "draw"
   ],
-  "order": 53
+  "order": 54
  },
  "/naming-ai/": {
   "web": "baby-naming",
@@ -977,7 +977,7 @@ export const exploreCardData={
   "m": "mind",
   "need": "dream",
   "tags": [],
-  "order": 48
+  "order": 49
  },
  "/heukwol/?consult=1": {
   "web": "year-caution",
@@ -1089,10 +1089,12 @@ export const exploreCardData={
  },
  "room:ziwei": {
   "web": "ziwei-ai",
-  "q": "별자리 12칸이 말하는 내 인생은?",
+  "q": "일과 관계에서 왜 비슷한 고민이 반복될까?",
   "n": "자미두수 상담",
   "img": "/images/explore/cards/ziwei-ai-320.webp",
-  "by": [],
+  "by": [
+   "museong"
+  ],
   "t": [
    "life"
   ],
@@ -1101,7 +1103,7 @@ export const exploreCardData={
   "tags": [
    "deep"
   ],
-  "order": 73
+  "order": 21
  },
  "room:new-year": {
   "web": "new-year-2027",
@@ -1158,6 +1160,6 @@ export const exploreCardData={
    "friend",
    "deep"
   ],
-  "order": 70
+  "order": 71
  }
 };
