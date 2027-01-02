@@ -170,6 +170,7 @@
 /public/js/core/home-surface-motion.js
 /public/js/core/home-yeoni-motion.mjs
 /public/js/core/home-yeoni-portrait.js
+/public/js/core/home-yeoni-worker.mjs
 /public/js/core/home-yeoni.mjs
 /public/js/core/index-inline-runtime.js
 /public/js/core/init.js

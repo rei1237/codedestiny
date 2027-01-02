@@ -4,5 +4,12 @@ export function setHomeLabel(element, key, source, vars = {}) {
   element.dataset.cdTrans = key;
   element.dataset.cdVars = JSON.stringify(vars);
   element.dataset.cdOriginText = fallback;
-  element.textContent = element.ownerDocument.defaultView.cdTranslate?.(key, vars, fallback) || fallback;
+  const text = element.ownerDocument.defaultView.cdTranslate?.(key, vars, fallback) || fallback;
+  // Keep the live region intact without waking document-wide childList observers.
+  const node = element.firstChild;
+  if (element.hasAttribute('data-yeoni-speech') && node?.nodeType === 3 && !node.nextSibling) {
+    node.data = text;
+  } else {
+    element.textContent = text;
+  }
 }
