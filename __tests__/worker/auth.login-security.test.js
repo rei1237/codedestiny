@@ -127,9 +127,8 @@ describe("auth production secret guard", () => {
   });
 
   // 2027-01-02 운영 장애: 관리자 화면에 로그인했던 브라우저는 flower_admin_token 쿠키를 모든 /api 요청에 싣는다.
-  // 흑월 라우트에는 관리자 처리 경로가 없어, 관리자 신원("flower-admin:<jti>")이 ObjectId 조회에서 CastError → 500 이었다.
-  test("흑월 결제 경로는 관리자 쿠키가 있어도 회원 신원으로 인증한다", async () => {
-    const { signJwt } = await import("../../worker/lib/jwt.js");
+  // 관리자 신원("flower-admin:<jti>")은 ObjectId 가 아니라서, 회원으로 결제·생성하려던 요청이 ObjectId 조회에서 CastError → 500 이었다.
+  describe("관리자 쿠키가 남은 브라우저의 유료 경로 인증", () => {
     const env = {
       NODE_ENV: "test",
       FLOWER_ADMIN_SECRET: "test-flower-admin-secret-0123456789",
@@ -137,21 +136,48 @@ describe("auth production secret guard", () => {
       JWT_REFRESH_SECRET: "test-refresh-secret-0123456789",
     };
     const userId = "507f1f77bcf86cd799439011";
-    const memberToken = await signJwt(
-      { userId, sub: userId, role: "user" },
-      authLib.getAccessTokenSecret(env),
-      { expiresIn: "10m", issuer: authLib.JWT_ISSUER, audience: authLib.getJwtAudience(env) },
-    );
-    const headers = { authorization: `Bearer ${memberToken}`, cookie: `flower_admin_token=${signFlowerAdminToken(env.FLOWER_ADMIN_SECRET)}` };
     const missingMongo = () => new Error("Mongo URI is required (MONGO_URI, MONGODB_URI, MONGO_URL, or DATABASE_URL)");
+    const adminToken = () => signFlowerAdminToken(env.FLOWER_ADMIN_SECRET);
+    async function memberBearer() {
+      const { signJwt } = await import("../../worker/lib/jwt.js");
+      const token = await signJwt(
+        { userId, sub: userId, role: "user" },
+        authLib.getAccessTokenSecret(env),
+        { expiresIn: "10m", issuer: authLib.JWT_ISSUER, audience: authLib.getJwtAudience(env) },
+      );
+      return `Bearer ${token}`;
+    }
+    const authOf = (path, headers) => authLib.getOptionalUserFromRequest(new Request(`https://example.com${path}`, { method: "POST", headers }), env);
 
-    mockFindOne.mockRejectedValueOnce(missingMongo());
-    const heukwol = await authLib.getOptionalUserFromRequest(new Request("https://example.com/api/heukwol/prepare", { method: "POST", headers }), env);
-    expect(heukwol?.userId).toBe(userId);
+    test.each([
+      "/api/heukwol/prepare",
+      "/api/celestial-harmony/prepare",
+      "/api/fpti/deep-report",
+      "/api/sukuyo/past-life-reading",
+      "/api/life-book-ai/start",
+      "/api/tarot/reading",
+    ])("회원 로그인이 있으면 %s 는 회원 신원으로 인증한다", async (path) => {
+      mockFindOne.mockRejectedValueOnce(missingMongo());
+      const auth = await authOf(path, { authorization: await memberBearer(), cookie: `flower_admin_token=${adminToken()}` });
+      expect(auth?.userId).toBe(userId);
+    });
 
-    // 관리자 처리 경로가 있는 상품은 그대로 관리자 신원을 받는다.
-    const lifeBook = await authLib.getOptionalUserFromRequest(new Request("https://example.com/api/life-book-ai", { headers }), env);
-    expect(lifeBook?.role).toBe("admin");
+    test("회원 로그인이 없으면 관리자 처리 경로가 있는 상품은 쿠키로 관리자 신원을 받는다", async () => {
+      const auth = await authOf("/api/life-book-ai", { cookie: `flower_admin_token=${adminToken()}` });
+      expect(auth?.role).toBe("admin");
+    });
+
+    test("직접 실어 보낸 관리자 토큰은 회원 로그인보다 먼저 본다", async () => {
+      const auth = await authOf("/api/life-book-ai", { authorization: await memberBearer(), "x-admin-token": adminToken() });
+      expect(auth?.role).toBe("admin");
+    });
+
+    test.each(["/api/heukwol/prepare", "/api/celestial-harmony", "/api/fpti/deep-report", "/api/sukuyo/past-life-reading"])(
+      "관리자 처리 경로가 없는 %s 는 관리자 쿠키만으로 인증되지 않는다",
+      async (path) => {
+        expect(await authOf(path, { cookie: `flower_admin_token=${adminToken()}` })).toBeNull();
+      },
+    );
   });
 
   describe("Mongo URI 누락 시 JWT claim-only 인증", () => {

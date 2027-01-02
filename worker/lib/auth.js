@@ -48,7 +48,6 @@ const PAID_SERVICE_ADMIN_AUTH_PATHS = Object.freeze([
   "/api/ziwei-ai",
   "/api/astrology-ai",
   "/api/neo-operation-room",
-  "/api/sukuyo",
   "/api/sukuyo-compatibility-ai",
   "/api/astro",
   "/api/vedic",
@@ -58,8 +57,7 @@ const PAID_SERVICE_ADMIN_AUTH_PATHS = Object.freeze([
   // "/api/heukwol" 은 넣지 않는다(2027-01-02 운영 장애). 흑월 라우트에는 관리자 처리 경로가 없어,
   // 관리자 쿠키가 남은 브라우저의 요청이 관리자 신원("flower-admin:<jti>")으로 ObjectId 조회에 들어가 500 이었다.
   // 목록에 없으면 같은 브라우저도 회원 로그인으로 인증된다. 다시 넣으려면 라우트에 관리자 분기부터 만든다.
-  "/api/fpti",
-  "/api/celestial-harmony",
+  // 같은 이유로 "/api/sukuyo", "/api/fpti", "/api/celestial-harmony" 도 뺐다(세 라우트 모두 관리자 분기 0줄).
   "/api/tarot",
   "/api/fortune/ziwei/ai-prompt",
   "/api/fortune/sukuyo/ai-prompt",
@@ -208,7 +206,12 @@ function isPaidServiceAdminAuthPath(request) {
   }
 }
 
-function extractFlowerAdminToken(request) {
+// source "explicit": 요청이 직접 실어 보낸 토큰(x-admin-token 헤더·Bearer). "cookie": 브라우저에 남아 저절로 실리는 쿠키.
+function extractFlowerAdminToken(request, source) {
+  if (source === "cookie") {
+    const cookieToken = cookieValue(request, "flower_admin_token");
+    return FLOWER_ADMIN_TOKEN_RE.test(cookieToken) ? cookieToken : "";
+  }
   const headerToken = String(request.headers.get("x-admin-token") || "").trim();
   if (FLOWER_ADMIN_TOKEN_RE.test(headerToken)) return headerToken;
 
@@ -217,9 +220,7 @@ function extractFlowerAdminToken(request) {
     const bearer = auth.slice(7).trim();
     if (FLOWER_ADMIN_TOKEN_RE.test(bearer)) return bearer;
   }
-
-  const cookieToken = cookieValue(request, "flower_admin_token");
-  return FLOWER_ADMIN_TOKEN_RE.test(cookieToken) ? cookieToken : "";
+  return "";
 }
 
 function timingSafeEqualText(a, b) {
@@ -255,9 +256,9 @@ async function hmacSha256Hex(text, secret) {
   return bytesToHex(new Uint8Array(signature));
 }
 
-async function verifyFlowerAdminTokenForPaidService(request, env) {
+async function verifyFlowerAdminTokenForPaidService(request, env, source) {
   if (!isPaidServiceAdminAuthPath(request)) return null;
-  const token = extractFlowerAdminToken(request);
+  const token = extractFlowerAdminToken(request, source);
   if (!token) return null;
 
   const dotIdx = token.lastIndexOf(".");
@@ -573,7 +574,10 @@ export async function getOptionalUserFromRequest(request, env, options = {}) {
     const markAuthPath = (path) => { if (authTimings) authTimings.path = path; };
     const verifyOptions = { allowDbFallback: allowTokenDbFallback, surfaceDbInfraError, userProjection: options?.userProjection || null, timings: authTimings };
 
-    const flowerAdminAuth = await verifyFlowerAdminTokenForPaidService(request, env);
+    // 직접 실어 보낸 관리자 토큰만 회원 로그인보다 먼저 본다. 쿠키는 관리자 화면에 한 번 로그인한 브라우저의
+    // 모든 /api 요청에 저절로 실리므로, 회원 로그인이 있으면 회원이 이긴다(아래에서 회원 인증이 모두 실패한 뒤에 본다).
+    // 관리자 신원("flower-admin:<jti>")은 ObjectId 가 아니라서, 회원으로 결제·생성하려던 요청이 500 이 됐다(2027-01-02).
+    const flowerAdminAuth = await verifyFlowerAdminTokenForPaidService(request, env, "explicit");
     if (flowerAdminAuth) { markAuthPath("flower-admin"); return flowerAdminAuth; }
 
     const bearerAuth = await verifyAccessTokenToAuth(bearerToken, env, verifyOptions);
@@ -588,6 +592,9 @@ export async function getOptionalUserFromRequest(request, env, options = {}) {
       const refreshAuth = await verifyRefreshSessionToAuth(request, env, verifyOptions);
       if (refreshAuth) { markAuthPath("refresh-fallback"); return refreshAuth; }
     }
+
+    const flowerAdminCookieAuth = await verifyFlowerAdminTokenForPaidService(request, env, "cookie");
+    if (flowerAdminCookieAuth) { markAuthPath("flower-admin"); return flowerAdminCookieAuth; }
 
     const devAuth = await getDevAuthUserFromEnv(env);
     if (devAuth) { markAuthPath("dev"); return devAuth; }
