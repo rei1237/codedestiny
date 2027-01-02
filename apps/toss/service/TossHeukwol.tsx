@@ -4,6 +4,7 @@ import {selectedBirthProfileSeed} from '@/app/_lib/ai-prefill-seed';
 import {profileKey,useProfiles} from '@/app/yeongnyangi/_lib/use-profiles';
 import ProfileForm from '@/app/yeongnyangi/_components/ProfileForm';
 import HeukwolResult from '@/app/heukwol/HeukwolResult';
+import {HeukwolV3Partial} from '@/app/heukwol/v3/HeukwolV3Result';
 import type {HeukwolState} from '@/app/heukwol/types';
 import styles from '@/app/heukwol/heukwol.module.css';
 import summary from '@/app/components/purchase-flow/purchase-flow.module.css';
@@ -163,6 +164,7 @@ function Reading({owner}:{owner:string}){
         <a className={styles.secondary} href="/support">고객지원에서 문의하기</a>
       </>:<>
         {state&&<progress aria-label="저장한 상담 분량" max={state.totalChapters} value={state.completedChapters}/>}
+        {state?.partialChapters?.length?<HeukwolV3Partial chapters={state.partialChapters} total={state.totalChapters||27}/>:null}
         {!busy&&<button className={styles.secondary} onClick={()=>setRetry(n=>n+1)}>저장한 상담 이어서 확인하기</button>}
       </>}
     </section>:confirming?<>

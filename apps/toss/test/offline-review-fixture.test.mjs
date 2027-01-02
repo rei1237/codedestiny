@@ -15,9 +15,9 @@ function fixture(){
 }
 const makeBody=id=>({productId:id,profileId:'mock-profile',question:'합성 진로 질문',consultationAttemptId:'test-attempt-'+id});
 
-test('the mock SDK and fixture verify the original five product prices',async()=>{
+test('the mock SDK and fixture verify the nine registered product prices',async()=>{
   const f=fixture(),catalog=(await (await f.request('/catalog',null,false)).json()).products;
-  assert.equal(reviewCatalog.length,5);
+  assert.equal(reviewCatalog.length,9);
   assert.equal(catalog.length,[prashnaProduct].length+reviewCatalog.length+unsoldFixtureProducts.length+unsoldLetters.length+tieredLetters.length);
   for(const item of reviewCatalog){
     const linked=catalog.find(p=>p.sku===item.sku),sdk=reviewSdkProducts.find(p=>p.sku===item.sku);
@@ -73,10 +73,10 @@ test('42 tiered letters retain adviser, exact SKU, snapshot and included replies
  }
 });
 
-test('all 24 unregistered single and combined mock grants use isolated test SKUs and survive a restart',async()=>{
+test('all 20 unregistered single-system mock grants use isolated test SKUs and survive a restart',async()=>{
  const f=fixture();
  await f.login();
- assert.equal(unsoldFixtureProducts.length,24);assert.equal(new Set(unsoldFixtureProducts.map(p=>p.sku)).size,24);
+ assert.equal(unsoldFixtureProducts.length,20);assert.equal(new Set(unsoldFixtureProducts.map(p=>p.sku)).size,20);
  for(const product of unsoldFixtureProducts){
   assert.ok(!APPROVED_TOSS_PRODUCTS.some(row=>row.productId===product.id||row.sku===product.sku));
   const path='/canonical/yeongnyangi/requests',prepared=await (await f.request(path,makeBody(product.id))).json();

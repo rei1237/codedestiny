@@ -28,6 +28,9 @@ test('the Worker catalog sells Mayi and the console-registered fixed-price consu
   },{
     id:'native:heukwol:heukwol-warning-consultation',name:'흑월의 경고',
     sku:'ait.0000019957.46e8ab7c.5576ec1ead.8708989231',featureKey:'heukwol-warning-consultation',approvedPriceKRW:49995,available:true,
+  },{
+    id:'native:fusion:fusion-fortune-consultation',name:'초융합 운세',
+    sku:'ait.0000019957.f515861c.508a919903.8900641807',featureKey:'fusion-fortune-consultation',approvedPriceKRW:49995,available:true,
   }]);
 });
 test('only console-confirmed Mayi SKU at the approved Toss price qualifies',()=>{

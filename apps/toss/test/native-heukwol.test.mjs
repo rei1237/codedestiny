@@ -14,18 +14,20 @@ const bundled=await build({
   bundle:true,format:'esm',platform:'node',write:false,
   plugins:[{name:'heukwol-offline-dependencies',setup(build){
     const stubs={
-      '../lib/models.js':'export const ProfileCard={};',
-      '../lib/paid-delivery-stuck.js':'export const {retryRefundAt}=globalThis.__tossHeukwol;',
+      '../lib/models.js':'export const ProfileCard={findOne:q=>({lean:async()=>globalThis.__tossHeukwol.card?.(q)??null})};',
+      '../lib/paid-delivery-stuck.js':'export const {retryRefundAt}=globalThis.__tossHeukwol;export const RECOVERY_WINDOW_MS=7*86400000;',
+      '../lib/db.js':'export const withMongoRetry=(env,fn)=>fn();',
       '../lib/heukwol-analysis.js':'export const buildHeukwolAnalysis=()=>{},heukwolProfileBirth=()=>{};',
-      '../lib/heukwol-report.js':`export const HEUKWOL_CHAPTERS=[{key:"a"},{key:"b"}],HEUKWOL_FEATURE_KEY="heukwol-warning-consultation",HEUKWOL_DELIVERY_PLAN_VERSION=2,HEUKWOL_MIN_CHARS=40000,HEUKWOL_TRANSIENT_ATTEMPTS=4,isHeukwolTransientError=e=>e?.heukwolTransient===true,heukwolDeliveryV2Enabled=()=>true,generateHeukwolChapter=(...args)=>globalThis.__tossHeukwol.generate(...args);`,
-      './models.js':'export const TossNativeConsultation=globalThis.__tossHeukwol;',
-      './native-tea.js':`export const prepareNativeConsultation=(...args)=>args[4],nativeOwnerFilter=(auth,nativeService)=>({ownerId:auth.ownerId,nativeService}),verifiedIntent=async(env,auth,row)=>{if(!row||row.ownerId!==auth.ownerId||!globalThis.__tossHeukwol.active)throw Error("NO_ACCESS");return row;};`,
+      '../lib/heukwol-report.js':`export const HEUKWOL_CHAPTERS=[{key:"a"},{key:"b"}],HEUKWOL_FEATURE_KEY="heukwol-warning-consultation",HEUKWOL_DELIVERY_PLAN_VERSION=2,HEUKWOL_MIN_CHARS=40000,HEUKWOL_TRANSIENT_ATTEMPTS=4,isHeukwolTransientError=e=>e?.heukwolTransient===true,heukwolDeliveryV2Enabled=()=>true,generateHeukwolChapter=(...args)=>globalThis.__tossHeukwol.generate(...args),HEUKWOL_V3_CHAPTERS=[{key:"v3"}],HEUKWOL_DELIVERY_PLAN_VERSION_V3=3,HEUKWOL_V4_CHAPTERS=[{key:"x"},{key:"y"}],HEUKWOL_DELIVERY_PLAN_VERSION_V4=4,HEUKWOL_NEW_SESSION_PLAN_VERSION=4,heukwolReportV3Enabled=()=>globalThis.__tossHeukwol.v3===true,classifyHeukwolQuestionDomain=()=>"money",generateHeukwolChapterV3=(...args)=>globalThis.__tossHeukwol.generateV3(...args);`,
+      '../lib/heukwol-v3-analysis.js':'export const buildHeukwolV3Analysis=(b,y,n,o)=>({version:"heukwol-v3",temperament:o.temperament});',
+      './models.js':'export const TossNativeConsultation=globalThis.__tossHeukwol;export const TossIdentity={findOne:q=>({lean:async()=>globalThis.__tossHeukwol.identity?.(q)||null})};',
+      './native-tea.js':`export const prepareNativeConsultation=(...args)=>{globalThis.__tossHeukwol.prepared=args;return args[4];},nativeOwnerFilter=(auth,nativeService)=>({ownerId:auth.ownerId,nativeService}),verifiedIntent=async(env,auth,row)=>{if(!row||row.ownerId!==auth.ownerId||!globalThis.__tossHeukwol.active)throw Error("NO_ACCESS");return row;};`,
     };
     build.onResolve({filter:/.*/},args=>args.importer.endsWith('native-heukwol.js')&&Object.hasOwn(stubs,args.path)?{path:args.path,namespace:'offline'}:null);
     build.onLoad({filter:/.*/,namespace:'offline'},args=>({contents:stubs[args.path]}));
   }}],
 });
-const {prepareHeukwol,heukwolWave,heukwolLibraryItem,retryHeukwolGeneration}=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
+const {prepareHeukwol,heukwolWave,heukwolLibraryItem,retryHeukwolGeneration,advanceNativeHeukwolOrders,nativeHeukwolRecoveryFilter}=await import('data:text/javascript;base64,'+Buffer.from(bundled.outputFiles[0].contents).toString('base64'));
 
 test('a Toss heukwol order is priced at the console listing, not the web price',async()=>{
   mocks.findOne=()=>({lean:async()=>({requestId:'heukwol-request-1'})});
@@ -125,4 +127,66 @@ test('transient provider failures use their own bounded counter and keep the JSO
   mocks.generate=async(env,basis,chapter)=>({...chapter,...voices,content:'모의 저장본',totalChars:8});
   assert.equal((await heukwolWave({},auth,row._id,true)).status,'completed');
   assert.equal(row.savedResult.attempts,0);assert.equal(row.savedResult.transient,0);
+});
+
+// 2027-01-02: 결제 뒤 앱을 닫아도 복구 크론이 서버에서 장을 이어 쓴다.
+test('the recovery cron continues a paid Toss heukwol order without the app and skips inactive identities',async()=>{
+  const {seal}=await import('../../../worker/toss/crypto.js');
+  const env={TOSS_RELEASE_READY:'true',TOSS_DATA_KEY:Buffer.alloc(32,7).toString('base64')};
+  const now=Date.now();
+  const filter=nativeHeukwolRecoveryFilter(now);
+  assert.equal(filter.nativeService,'heukwol');assert.equal(filter.status,'paid');assert.equal(filter['savedResult.completedAt'],null);
+  assert.ok(filter.createdAt.$lt<=new Date(now-120000));
+  const auth={_id:'identity-r',ownerId:'test-r'},row={_id:'test-intent-r',orderId:'test-order-r',identityId:auth._id,nativeService:'heukwol',ownerId:auth.ownerId,status:'paid',
+    generationStartedAt:null,savedResult:null,createdAt:new Date(now-600000),input:{planVersion:2,year:2027,question:'모의 질문',analysis:{}}};
+  const query=read=>({lean:async()=>structuredClone(read())});
+  const matches=f=>Object.entries(f).every(([k,v])=>k==='$or'?!row.generationStartedAt||row.generationStartedAt<v[1].generationStartedAt.$lt:isDeepStrictEqual(row[k],v));
+  let found=0;const deferred=[];
+  mocks.find=()=>({sort:()=>({limit:()=>({lean:async()=>{found++;return row.savedResult?.completedAt?[]:[structuredClone(row)];}})})});
+  mocks.updateOne=async(f,u)=>{deferred.push(u.$set.recoveryNextAt);Object.assign(row,u.$set);return {matchedCount:1};};
+  mocks.findOne=f=>query(()=>matches(f)?row:null);
+  mocks.findOneAndUpdate=(f,u)=>query(()=>matches(f)?Object.assign(row,u.$set):null);
+  mocks.active=true;
+  let calls=0;mocks.generate=async(e,basis,chapter)=>{calls++;return {...chapter,...voices,content:'모의 '+chapter.key,totalChars:8};};
+  assert.deepEqual(await advanceNativeHeukwolOrders({...env,TOSS_RELEASE_READY:'false'},{now}),[]);
+  assert.equal(found,0);
+  mocks.identity=()=>null;
+  assert.deepEqual(await advanceNativeHeukwolOrders(env,{now}),[{service:'toss-heukwol',code:'TOSS_IDENTITY_INACTIVE'}]);
+  assert.equal(calls,0);assert.equal(deferred.length,1);assert.ok(deferred[0]>new Date(now));
+  const encryptedKey=await seal(env,'user-key-r',auth._id);
+  mocks.identity=q=>q._id===auth._id&&q.ownerId===auth.ownerId&&q.active===true?{...auth,active:true,encryptedKey}:null;
+  const [outcome]=await advanceNativeHeukwolOrders(env,{now});
+  assert.deepEqual(outcome,{service:'toss-heukwol',status:'completed',completedChapters:2});
+  assert.equal(calls,2);assert.ok(row.savedResult.completedAt);
+  assert.deepEqual(await advanceNativeHeukwolOrders(env,{now}),[]);
+  assert.deepEqual(await advanceNativeHeukwolOrders(env,{now,deadline:now+1000}),[]);
+});
+
+// 2027-01-02: 새 토스 주문은 웹 새 세션과 같은 4판으로 쓰고, 생성 중에도 저장된 장을 돌려준다.
+test('new Toss heukwol orders pin the web plan 4 and require scene and strategy before a chapter counts',async()=>{
+  mocks.v3=true;
+  mocks.findOne=()=>({lean:async()=>null});mocks.card=q=>q.userId==='test-v4'&&q.profileId==='p4'?{profileId:'p4'}:null;
+  await prepareHeukwol({},{ownerId:'test-v4'},{requestId:'heukwol-request-v4',profileId:'p4',year:2027,question:'올해 돈 문제로 조심할 달은 언제인가요?'});
+  const pinned=mocks.prepared[2];
+  assert.equal(pinned.planVersion,4);assert.equal(pinned.questionDomain,'money');assert.deepEqual(pinned.analysis,{version:'heukwol-v3',temperament:true});
+  const auth={ownerId:'test-v4'},row={_id:'test-intent-v4',orderId:'test-order-v4',nativeService:'heukwol',...auth,status:'paid',
+    generationStartedAt:null,savedResult:null,input:{planVersion:4,year:2027,question:'모의 질문',questionDomain:'money',analysis:{version:'heukwol-v3'}}};
+  const query=read=>({lean:async()=>structuredClone(read())});
+  const matches=f=>Object.entries(f).every(([k,v])=>k==='$or'?!row.generationStartedAt:isDeepStrictEqual(row[k],v));
+  mocks.findOne=f=>query(()=>matches(f)?row:null);
+  mocks.findOneAndUpdate=(f,u)=>query(()=>matches(f)?Object.assign(row,u.$set):null);
+  mocks.active=true;
+  const seen=[];let legacy=0;
+  mocks.generate=async()=>{legacy++;throw Error('legacy generator must not run');};
+  mocks.generateV3=async(env,basis,chapter,question,previous,u,options)=>{seen.push([chapter.key,options.deliveryPlanVersion,options.questionDomain]);
+    return chapter.key==='x'&&seen.length===1?{key:'x',...voices,totalChars:8}:{key:chapter.key,...voices,scene:'장면',strategyPlan:{steps:[]},totalChars:8};};
+  let view=await heukwolWave({},auth,row._id,true);
+  assert.equal(view.totalChapters,2);assert.equal(view.completedChapters,0);assert.deepEqual(view.partialChapters,[]);
+  view=await heukwolWave({},auth,row._id,true);
+  assert.equal(view.completedChapters,1);assert.deepEqual(view.partialChapters.map(c=>c.key),['x']);
+  view=await heukwolWave({},auth,row._id,true);
+  assert.equal(view.status,'completed');assert.equal(view.report.deliveryPlanVersion,4);assert.equal(view.report.questionDomain,'money');
+  assert.equal(view.partialChapters,undefined);
+  assert.deepEqual(seen,[['x',4,'money'],['x',4,'money'],['y',4,'money']]);assert.equal(legacy,0);
+  mocks.v3=false;
 });
