@@ -75,12 +75,43 @@ export const PLAY_COPY_KO = Object.freeze({
   "error.profile": "선택한 프로필을 찾지 못했어요. 프로필을 다시 골라 주세요.",
   "error.notFound": "이어 읽을 이야기를 찾지 못했어요. 새 이야기를 시작할 수 있어요.",
   "error.packChanged": "이야기 구성이 새로워져서 이 이야기는 여기까지만 읽을 수 있어요. 새 이야기를 시작해 주세요.",
+  "error.partner": "함께할 사람을 먼저 골라 주세요.",
   "error.load": "지금은 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
 });
 
 // 서버 계약(worker/destiny-story/play.js clipUserMessage)과 같은 직접 입력 상한.
 export const PLAY_TEXT_MAX = 300;
 export const PLAY_PACK_KEY = "moonlit-guardian";
+// 지금 읽을 수 있는 작품(플레이 스위치가 켜진 환경에서만). 주소는 /destiny-story/play/?pack=<key> 이고, 없으면 PLAY_PACK_KEY 다.
+export const PLAY_PACK_KEYS = Object.freeze(["moonlit-guardian", "flower-love-class"]);
+// 상대 인물을 골라야 시작하는 작품. 팩 본문(작가 지시)은 화면 묶음에 싣지 않으려고 키만 적는다.
+export const PLAY_CAST_PACK_KEYS = Object.freeze(["flower-love-class"]);
+
+// 상대 고르기(PartnerPick.tsx)와 상태창의 "타고난 합". 합은 기존 궁합 계산값이라 좋고 나쁨이 아니라 두 사람이 만나는 결로 읽는다.
+export const PARTNER_COPY_KO = Object.freeze({
+  kicker: "함께할 사람",
+  title: "누구와 축제를 걸을까요",
+  lead: "당신의 명식과 타고난 합이 높은 세 사람이에요. 마음이 가는 한 사람을 골라 주세요.",
+  genderLabel: "보고 싶은 상대",
+  "gender.all": "모두",
+  "gender.F": "여성",
+  "gender.M": "남성",
+  loading: "당신의 명식과 합을 맞춰 보고 있어요.",
+  error: "지금은 상대를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
+  total: "타고난 합 {n}",
+  note: "합은 점수가 높을수록 좋은 것이 아니라 두 사람이 어떤 결로 만나는지를 보여 줘요. 이야기에서 고른 태도는 이 값이 아니라 내 능력치를 키워요.",
+  "bond.attraction": "끌림",
+  "bond.stability": "안정",
+  "bond.communication": "소통",
+  "bond.endurance": "지속",
+  bondsAria: "{name}와의 타고난 합",
+  bondAria: "{label} {value}점, 100점 만점",
+  begin: "이 사람과 이야기 시작",
+  beginNote: "이야기를 시작하면 첫 장면을 쓰는 데 잠깐 걸려요.",
+  back: "앞으로 돌아가기",
+  panelLabel: "함께하는 사람",
+  panelHint: "타고난 합은 두 사람의 명식으로 계산한 값이라 이야기 내내 그대로예요.",
+});
 
 // 이야기 시작 전 "능력치 상담"(StatConsult.tsx). 재료는 lib/destiny-story/reading/stat-consult.mjs 가 준다.
 // 영냥이가 상담하듯 읽어 준다: 무엇을 보고 읽었는지 → 어떤 힘인지 → 이야기에서 어떻게 쓰이는지.

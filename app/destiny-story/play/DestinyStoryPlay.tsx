@@ -9,7 +9,8 @@ import { authFetch } from "@/app/_lib/auth-client";
 import { DESTINY_STORY_WORKS } from "@/lib/destiny-story/catalog.mjs";
 import { READING_COPY_KO } from "../reading-copy.mjs";
 import { fillCopy } from "../shelf-copy";
-import { CONSULT_COPY_KO, PLAY_COPY_KO, PLAY_PACK_KEY, PLAY_TEXT_MAX } from "./play-copy.mjs";
+import { CONSULT_COPY_KO, PARTNER_COPY_KO, PLAY_CAST_PACK_KEYS, PLAY_COPY_KO, PLAY_PACK_KEY, PLAY_PACK_KEYS, PLAY_TEXT_MAX } from "./play-copy.mjs";
+import PartnerPick, { BondList, type Partner } from "./PartnerPick";
 import StatConsult, { isConsult, type Consult } from "./StatConsult";
 import styles from "./play.module.css";
 
@@ -30,6 +31,7 @@ type Session = {
   sessionId: string;
   title: string;
   goal: string;
+  partner?: Partner | null;
   revision: number;
   status: "active" | "ended";
   position: { actIndex: number; actTitle: string; scene: string; turn: number; totalTurns: number; turnsLeft: number };
@@ -43,7 +45,7 @@ type Session = {
 };
 // 한 번의 전송 의도. 실패 뒤 다시 보낼 때 requestId 를 그대로 써야 서버가 같은 턴으로 알아본다.
 type Intent = { requestId: string; revision: number; label: string; choiceIndex?: number; text?: string };
-type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load" | "packChanged";
+type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load" | "packChanged" | "partner";
 
 // 이어 보기 목록의 한 줄(서버 storySessionSummary).
 type Summary = { sessionId: string; title: string; status: "active" | "ended"; actIndex: number; actTitle: string; turn: number; totalTurns: number; updatedAt: string | null; ending: { title: string; total: number } | null };
@@ -64,7 +66,7 @@ const readLines = (narration: string): Line[] => narration.split(/\n+/).map((lin
 });
 const PATH = "/destiny-story/play/";
 const API = "/api/destiny-story/sessions";
-const work = DESTINY_STORY_WORKS.find((item) => item.key === PLAY_PACK_KEY);
+const partnerCopy: Record<string, string> = PARTNER_COPY_KO;
 const statName = (key: string) => readingCopy[`stat.${key}`] || key;
 const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
 const isSession = (value: unknown): value is Session => {
@@ -145,6 +147,15 @@ export default function DestinyStoryPlay() {
   // 이야기 시작 전 능력치 상담. 프로필을 바꾸면 닫는다.
   const [consult, setConsult] = useState<Consult | null>(null);
   const [consulting, setConsulting] = useState(false);
+  // 읽을 작품은 주소의 ?pack= 으로 정한다(없거나 모르는 값이면 기본 작품). 상대 인물이 있는 작품은 시작 전에 상대를 고른다.
+  const [packKey, setPackKey] = useState<string>(PLAY_PACK_KEY);
+  const [picking, setPicking] = useState(false);
+  const work = DESTINY_STORY_WORKS.find((item) => item.key === packKey);
+  const needsPartner = PLAY_CAST_PACK_KEYS.includes(packKey);
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("pack") || "";
+    if (PLAY_PACK_KEYS.includes(asked)) setPackKey(asked);
+  }, []);
   const [pending, setPending] = useState<Intent | null>(null);
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<NoticeKey | null>(null);
@@ -203,7 +214,7 @@ export default function DestinyStoryPlay() {
     if (code === "STORY_NOT_FOUND") { show(null); setUrlSession(""); setNotice("notFound"); return "failed"; }
     const known: Record<string, NoticeKey> = {
       TURN_IN_PROGRESS: "busy", STORY_GENERATION_FAILED: "retry", STORY_GENERATION_EMPTY: "retry", EMPTY_INPUT: "empty",
-      STORY_SESSION_LIMIT: "limit", BIRTH_INFO_INCOMPLETE: "birth", PROFILE_NOT_FOUND: "profile", STORY_PACK_CHANGED: "packChanged",
+      STORY_SESSION_LIMIT: "limit", BIRTH_INFO_INCOMPLETE: "birth", PROFILE_NOT_FOUND: "profile", STORY_PACK_CHANGED: "packChanged", STORY_PARTNER_REQUIRED: "partner",
     };
     setNotice(known[code] || fallback);
     // 생성 실패(503)·앞선 요청 처리 중(409)·서버 오류는 같은 requestId 로 다시 보낸다. 그 밖의 4xx 는 다시 보내도 같다.
@@ -306,7 +317,7 @@ export default function DestinyStoryPlay() {
     input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
   }, [draft]);
 
-  useEffect(() => { setConsult(null); }, [profileId]);
+  useEffect(() => { setConsult(null); setPicking(false); }, [profileId]);
 
   const openConsult = async () => {
     if (busy.current || !profileId) return;
@@ -327,8 +338,9 @@ export default function DestinyStoryPlay() {
     } catch { setNotice("load"); } finally { busy.current = false; setConsulting(false); }
   };
 
-  const start = async () => {
+  const start = async (partnerId = "") => {
     if (busy.current || !profileId) return;
+    if (needsPartner && !partnerId) { setNotice(null); setPicking(true); window.scrollTo({ top: 0, behavior: "auto" }); return; }
     busy.current = true;
     setStarting(true);
     setNotice(null);
@@ -338,7 +350,7 @@ export default function DestinyStoryPlay() {
     try {
       const response = await authFetch(API, {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ profileId, packKey: PLAY_PACK_KEY }),
+        body: JSON.stringify({ profileId, packKey, ...(partnerId ? { partnerId } : {}) }),
       });
       if ((await settle(response, "start")) === "updated") {
         setUrlSession(sessionRef.current?.sessionId || "");
@@ -474,6 +486,11 @@ export default function DestinyStoryPlay() {
         <p className={styles.note} data-play="unavailable">{copy.unavailable}</p>
       ) : available === null && !session ? (
         <p className={styles.note} role="status">{copy.checking}</p>
+      ) : !session && picking && !guest && profileId ? (
+        <div className={styles.column}>
+          {notice ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+          <PartnerPick profileId={profileId} packKey={packKey} starting={starting} onStart={(partnerId) => void start(partnerId)} onBack={() => setPicking(false)} />
+        </div>
       ) : !session && consult && !guest ? (
         <div className={styles.column}>
           {notice ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
@@ -484,9 +501,9 @@ export default function DestinyStoryPlay() {
           {work?.cover ? (
             <div className={styles.cover} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element -- 책장 표지와 같은 기존 원본 그림을 그대로 쓴다(변형 금지). */}
-              <img className={styles.coverBack} src={work.cover.backdrop} alt="" style={{ objectPosition: work.cover.backdropPosition }} decoding="async" />
+              <img className={styles.coverBack} src={work.cover.backdrop || work.cover.src} alt="" style={{ objectPosition: work.cover.backdrop ? work.cover.backdropPosition : work.cover.position }} decoding="async" />
               {/* eslint-disable-next-line @next/next/no-img-element -- 위와 같다. */}
-              <img className={styles.coverHero} src={work.cover.src} alt="" decoding="async" />
+              {work.cover.backdrop ? <img className={styles.coverHero} src={work.cover.src} alt="" decoding="async" /> : null}
             </div>
           ) : null}
           <header className={styles.head}>
@@ -559,6 +576,18 @@ export default function DestinyStoryPlay() {
               ) : null}
               <div className={styles.statsPanel} id="destiny-play-stats" hidden={!statsOpen} data-play="stats">
                 <p className={styles.goal} data-play="goal"><span className={styles.goalLabel}>{copy.goalLabel}</span>{session.goal}</p>
+                {session.partner ? (
+                  <div className={styles.partnerPanel} data-play="partner">
+                    <p className={styles.goalLabel}>{partnerCopy.panelLabel}</p>
+                    <p className={styles.partnerHead}>
+                      <span className={styles.partnerName}>{session.partner.name}</span>
+                      <span className={styles.partnerType}>{session.partner.type}</span>
+                      <span className={styles.bondTotal}>{fillCopy(partnerCopy.total, { n: String(clamp(session.partner.total)) })}</span>
+                    </p>
+                    <BondList bonds={session.partner.bonds} name={session.partner.name} />
+                    <p className={styles.sub}>{partnerCopy.panelHint}</p>
+                  </div>
+                ) : null}
                 <p className={styles.sub}>{copy.statsHint}</p>
                 <ul className={styles.stats}>
                   {session.stats.map((stat) => {

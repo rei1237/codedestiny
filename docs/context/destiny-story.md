@@ -446,3 +446,43 @@
 ### 16.4 확인하지 못한 것
 
 - `canAccessPaidFeaturesBatch` 본문, 이용권의 love-code 포함 여부, Capacitor 앱에서 302 를 타는지, 턴당 원가(문서 추정값).
+
+## 17. Phase 4 구현 — 「가상 연애」 (2027-01-03)
+
+네오 확정(2027-01-03, "추천안대로 계속 진행해줘") 10건: 상대 후보에서 네오·연이 제외(14명) · 관계 수치는 새로 만들지 않고 궁합 4축을 "타고난 합"으로 고정 표시 · 기존 영구 해금은 입장 인정, LLM 이용량은 Phase 5 상한 · Phase 5 까지 `love-code` 회당 5,000원 유지 · 무료 행사 종료일 정본은 코드 2027-01-01 · `/saju/love-simulation` 302 유지, 통합 작품은 `/destiny-story` 안에서만 · 합 상위 3명을 보여 주고 독자가 선택 · 성인 확인 없이 수위를 전 연령으로 고정(공개 장소, 스킨십 없음) · 토스·앱 노출 제외 · 캐릭터 그림 그대로, 장면 그림은 기존 자산.
+
+### 17.1 4A — 팩과 상대 14명
+
+- `lib/destiny-story/packs/flower-love-class.mjs`(4막 24턴), `flower-love-class-cast.mjs`(14명: 이름·성별·일간·유형·한 줄 소개·시트 그림·얼굴 상자).
+- 테스트 `__tests__/ui/destiny-story-love-cast.test.mjs`.
+
+### 17.2 4B·4C — 타고난 합과 턴 루프 연결
+
+- `compileDestinyBonds(birthInfo, partner, {asOf})`(`lib/destiny-story/profile/compile.mjs`)가 끌림·안정·소통·지속 4축을 낸다. 기존 궁합 계산의 조합이며 새 규칙은 없다.
+- `lib/destiny-story/engine/partner.mjs`: 후보 카드(`storyPartnerCard`)와 세션에 고정하는 합(`storyPartnerBond`). 세션에는 `brief.partner = { id, name, bonds, total }`만 남는다.
+- `GET /api/destiny-story/sessions/partners?profileId=&packKey=&gender=` → 합 상위 3명. `POST /sessions` 는 상대가 필요한 팩에서 `partnerId` 가 없으면 400 `STORY_PARTNER_REQUIRED`. 서버는 14명 중 누구든 받는다(상위 3명 강제 안 함).
+- 프롬프트 v9: `[상대]` 칸과 수위 규칙. 합 수치는 이야기 도중 바뀌지 않는다.
+- 능력치 상담과 막 끝 해설의 해설자는 연애 작품에서도 영냥이다.
+
+### 17.3 4D — 상대 고르기 화면
+
+- 동선: 프로필 → (능력치 상담 또는 건너뛰기) → 상대 고르기 → 시작. 작품 선택은 `/destiny-story/play/?pack=<key>`.
+- `app/destiny-story/play/PartnerPick.tsx`: 후보 3명 라디오, 성별 필터, 타고난 합과 4축 막대. 썸네일은 캐릭터 시트에서 얼굴 컷만 보이는 정사각 창이다(`face {x,y,w,h}` 는 그림 폭·높이에 대한 비율, 14장 실측).
+- 상태창에 상대 이름·합·4축을 보여 준다.
+- 표지: 배경 그림이 따로 없는 작품은 표지 그림을 띠 전체에 쓴다. 가운데 인물 정렬은 `margin-inline:auto` 로 한다(등장 애니메이션의 `transform` 이 `translateX` 를 덮던 결함).
+- 검증(로컬 mock, 390·1280): 화면 12항목 통과, `destiny-story-*` 테스트 43 pass, typecheck 통과.
+
+### 17.4 4E — 입장 권한(미구현, Phase 5 로 제안)
+
+소스 판독 결과, 판정만 먼저 붙일 수 없다.
+
+- `canAccessPaidFeature('love-code')` 는 회당 상품의 영구 해금을 인정하지 않고 이용권·구독을 차감 없이 통과시킨다. 차감 없는 호출처는 `verify-paid-access-integrity` 가 막는다.
+- 기존 해금 확인의 정본은 `hasUserScopedPermanentUnlock(env, { userId, featureKey })`(`worker/lib/paid-content-read-access.js`).
+- `love-code` 는 서버 라우트가 없고 회당 증빙은 `verifyPerUsePayment`(requestId 필수, 이용권 실차감)뿐이다. 판정만 붙이면 해금이 없는 사람은 전부 402 에서 끝난다.
+- 삽입 위치는 `worker/routes/destiny-story.js` 의 세션 생성 분기.
+- 현재 플레이 API 는 스테이징 전용 플래그(`DESTINY_STORY_PLAY_V1`) 뒤에 있고 결제가 붙지 않았다.
+
+### 17.5 남은 것
+
+- 선택한 카드의 체크 표시, 후보 불러오기 실패 때 다시 시도 버튼, 상대 축 막대와 능력치 막대의 모양 통일.
+- 카탈로그의 연애 작품 표지(`/images/master-webtoon/yeoni/key-cut.webp`)는 인간형 그림이다. 이전에 확정한 표지라 그대로 두었다.

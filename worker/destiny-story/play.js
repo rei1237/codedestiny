@@ -6,6 +6,7 @@ import { normalizeTurnOutput, clipUserMessage } from "../../lib/destiny-story/en
 import { buildStoryTurnPrompt } from "../../lib/destiny-story/engine/turn-prompt.mjs";
 import { DESTINY_STORY_WORKS } from "../../lib/destiny-story/catalog.mjs";
 import { getStoryPack } from "../../lib/destiny-story/packs/index.mjs";
+import { storyCast, storyPartnerCard } from "../../lib/destiny-story/engine/partner.mjs";
 
 export const STORY_PLAY_LIMITS = Object.freeze({ leaseMs: 90_000, generateAttempts: 2, sessionsPerUser: 20 });
 
@@ -55,6 +56,9 @@ export function storySessionView(session) {
     sessionId: session.sessionId,
     packKey: session.packKey,
     title: work.title,
+    guide: work.guide.name,
+    // 상대 인물이 있는 작품만: 고른 상대와 타고난 합(계산값, 이야기 내내 바뀌지 않는다).
+    partner: storyPartnerCard(pack, brief.partner),
     goal: pack.goal,
     revision: session.revision,
     status: session.status,
@@ -113,12 +117,14 @@ async function generateScene({ generate, prompt, state, pickedChoice, lastTurn }
   throw new StoryPlayError(503, failure, { retryable: true });
 }
 
-export async function startStory({ userId, profileId, packKey, profile, reading, statNames, store, generate, newId }) {
+export async function startStory({ userId, profileId, packKey, profile, reading, partner = null, statNames, store, generate, newId }) {
   const pack = getStoryPack(packKey);
   if (!pack) throw new StoryPlayError(404, "STORY_PACK_NOT_FOUND");
   if ((await store.countByUser(userId)) >= STORY_PLAY_LIMITS.sessionsPerUser) throw new StoryPlayError(429, "STORY_SESSION_LIMIT");
+  // 상대 인물이 있는 작품은 상대를 고른 뒤에만 시작한다. partner 는 storyPartnerBond 의 결과({ id, name, bonds, total })다.
+  if (storyCast(pack) && !storyPartnerCard(pack, partner)) throw new StoryPlayError(400, "STORY_PARTNER_REQUIRED");
   const state = createStoryState(profile, pack);
-  const brief = briefFromReading(reading);
+  const brief = { ...briefFromReading(reading), ...(storyCast(pack) ? { partner: { id: partner.id, name: partner.name, bonds: partner.bonds, total: partner.total } } : {}) };
   const prompt = buildStoryTurnPrompt({ pack, work: workOf(packKey), state, brief, statNames, scenes: [] });
   const output = await generateScene({ generate, prompt, state, pickedChoice: null, lastTurn: false });
   const session = await store.create({
@@ -166,10 +172,14 @@ export async function playStoryTurn({ session, input, statNames, store, generate
   }
 }
 
-/** 스테이징 mock 응답용 장면. 실제 생성기와 같은 계약을 지킨다. */
+/** 스테이징 mock 응답용 장면. 실제 생성기와 같은 계약을 지킨다. 상대 인물이 있는 작품은 그 이름으로 쓴다. */
+const mockLine = (prompt) => {
+  if (prompt.partnerName) return prompt.opening ? `멈춘 축제의 입구에서 ${prompt.guideName}의 목소리가 들리고, 저만치 ${prompt.partnerName}의 모습이 보인다.` : `당신이 보낸 말에 ${prompt.partnerName}의 눈길이 이쪽으로 향한다.`;
+  return prompt.opening ? "문이 열리고 영냥이가 고개를 든다." : "당신이 보낸 말에 수호령이 귀를 세운다.";
+};
 export const mockTurnRaw = (prompt) => ({
   judgment: { stat: "insight", stance: "practice", intensity: 2 },
-  narration: `[mock] ${prompt.opening ? "문이 열리고 영냥이가 고개를 든다." : "당신이 보낸 말에 수호령이 귀를 세운다."} 다음 결정을 기다린다.`,
+  narration: `[mock] ${mockLine(prompt)} 다음 결정을 기다린다.`,
   // 그림 키는 두 턴마다 다음 것으로 넘겨, mock 에서도 장면 삽화가 바뀌는 화면을 볼 수 있게 한다.
   ...(prompt.sceneTags?.length ? { scene: prompt.sceneTags[Math.floor((prompt.turn || 0) / 2) % prompt.sceneTags.length] } : {}),
   choices: prompt.last ? [] : [

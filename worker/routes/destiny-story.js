@@ -12,6 +12,8 @@ import { DestinyProfileInputError, compileDestinyProfile } from '../../lib/desti
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
 import { buildStatConsult } from '../../lib/destiny-story/reading/stat-consult.mjs';
 import { STORY_TURN_GENERATION } from '../../lib/destiny-story/engine/turn-prompt.mjs';
+import { findStoryPartner, rankStoryPartners, storyCast, storyPartnerBond } from '../../lib/destiny-story/engine/partner.mjs';
+import { getStoryPack } from '../../lib/destiny-story/packs/index.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import { callGeminiText } from '../lib/gemini.js';
 import { createDestinyStoryStore } from '../lib/destiny-story-store.js';
@@ -44,7 +46,8 @@ export async function handleDestinyStoryPreview(request, env) {
 }
 
 // ── 턴 루프(docs/context/destiny-story.md 13장) ─────────────────────────────────────────
-// POST /api/destiny-story/sessions            { profileId, packKey }                 → 이야기 시작(첫 장면 생성)
+// POST /api/destiny-story/sessions            { profileId, packKey, partnerId? }     → 이야기 시작(첫 장면 생성). 상대 인물이 있는 작품은 partnerId 필수
+// GET  /api/destiny-story/sessions/partners?profileId=&packKey=&gender=             → 타고난 합이 높은 상대 3명(읽기 전용)
 // GET  /api/destiny-story/sessions/:id                                               → 이어 읽기
 // GET  /api/destiny-story/sessions/consult?profileId=                               → 시작 전 능력치 상담(읽기 전용)
 // POST /api/destiny-story/sessions/:id/turns  { requestId, revision, choiceIndex | text } → 한 턴
@@ -74,8 +77,9 @@ async function loadDestinyProfile(env, userId, rawProfileId) {
   const card = await withMongoRetry(env, () => ProfileCard.findOne({ userId, profileId }).lean());
   const natalInput = card ? natalInputFromProfile(card) : null;
   if (!natalInput) throw createHttpError(404, 'profile not found', { code: 'PROFILE_NOT_FOUND' });
+  const birthInfo = { ...natalInput, gender: ['M', 'F'].includes(card.gender) ? card.gender : null };
   try {
-    return { profileId, profile: compileDestinyProfile({ ...natalInput, gender: ['M', 'F'].includes(card.gender) ? card.gender : null }, { asOf: todayKstYmd() }) };
+    return { profileId, birthInfo, profile: compileDestinyProfile(birthInfo, { asOf: todayKstYmd() }) };
   } catch (error) {
     if (!(error instanceof DestinyProfileInputError)) throw error;
     throw createHttpError(422, 'birth info is incomplete', { code: 'BIRTH_INFO_INCOMPLETE' });
@@ -99,15 +103,27 @@ export async function handleDestinyStoryPlay(request, env) {
     } else if (parts.length === 0) {
       if (request.method !== 'POST') return methodNotAllowed();
       const body = await readJson(request);
-      const { profileId, profile } = await loadDestinyProfile(env, userId, body?.profileId);
+      const { profileId, profile, birthInfo } = await loadDestinyProfile(env, userId, body?.profileId);
       const packKey = String(body?.packKey || '').trim();
-      const view = await startStory({ userId, profileId, packKey, profile, reading: buildDestinyReading(profile, { workKey: packKey }), statNames: STAT_NAMES, store, generate, newId: () => crypto.randomUUID() });
+      // 상대 인물이 있는 작품: 고른 상대와의 타고난 합을 서버가 다시 계산해 저장한다(화면이 보낸 값을 믿지 않는다).
+      const member = findStoryPartner(getStoryPack(packKey), String(body?.partnerId || '').trim());
+      const partner = member ? storyPartnerBond(birthInfo, member, { asOf: todayKstYmd() }) : null;
+      const view = await startStory({ userId, profileId, packKey, profile, partner, reading: buildDestinyReading(profile, { workKey: packKey }), statNames: STAT_NAMES, store, generate, newId: () => crypto.randomUUID() });
       response = json({ ok: true, session: view }, { status: 201 });
     } else if (parts.length === 1 && parts[0] === 'consult') {
       // 이야기 시작 전 능력치 상담(읽기 전용: LLM·DB 쓰기 없음). 이야기 ID 는 UUID 라 이 이름과 겹치지 않는다.
       if (request.method !== 'GET') return methodNotAllowed();
       const { profile } = await loadDestinyProfile(env, userId, new URL(request.url).searchParams.get('profileId'));
       response = json({ ok: true, consult: buildStatConsult(profile) });
+    } else if (parts.length === 1 && parts[0] === 'partners') {
+      // 상대 고르기(읽기 전용: LLM·DB 쓰기 없음). 타고난 합이 높은 순서로 세 명만 내보낸다.
+      if (request.method !== 'GET') return methodNotAllowed();
+      const query = new URL(request.url).searchParams;
+      const pack = getStoryPack(String(query.get('packKey') || '').trim());
+      if (!storyCast(pack)) throw createHttpError(404, 'story has no cast', { code: 'STORY_CAST_NOT_FOUND' });
+      const { birthInfo } = await loadDestinyProfile(env, userId, query.get('profileId'));
+      const gender = ['M', 'F'].includes(query.get('gender')) ? query.get('gender') : null;
+      response = json({ ok: true, partners: rankStoryPartners(birthInfo, pack, { asOf: todayKstYmd(), gender }) });
     } else {
       const session = await store.findOwned(String(parts[0] || '').slice(0, 80), userId);
       if (!session) throw createHttpError(404, 'story not found', { code: 'STORY_NOT_FOUND' });

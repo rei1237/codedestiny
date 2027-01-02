@@ -7,7 +7,7 @@ import { lockBodyScroll } from "@/app/components/ds/Sheet/sheet-lock.mjs";
 import { listDestinyStoryShelf } from "@/lib/destiny-story/catalog.mjs";
 import { SHELF_COPY_KO as copy, fillCopy } from "./shelf-copy";
 import DestinyReadingPreview from "./DestinyReadingPreview";
-import { PLAY_PACK_KEY } from "./play/play-copy.mjs";
+import { PLAY_PACK_KEY, PLAY_PACK_KEYS } from "./play/play-copy.mjs";
 import styles from "./destiny-story.module.css";
 
 type Work = ReturnType<typeof listDestinyStoryShelf>[number];
@@ -63,7 +63,7 @@ export default function DestinyStoryShelf() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
-  const canRead = (work: Work) => playable && work.key === PLAY_PACK_KEY;
+  const canRead = (work: Work) => playable && PLAY_PACK_KEYS.includes(work.key);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const skipRef = useRef<HTMLButtonElement | null>(null);
@@ -162,7 +162,7 @@ export default function DestinyStoryShelf() {
                 <h3 className={styles.leafLabel}>{copy.fortune}</h3>
                 <p className={styles.leafBody}>{active.fortuneLink}</p>
               </div>
-              {canRead(active) ? <Button tier="primary" size="lg" block href="/destiny-story/play/" data-story-open>{copy.openCta}</Button> : null}
+              {canRead(active) ? <Button tier="primary" size="lg" block href={active.key === PLAY_PACK_KEY ? "/destiny-story/play/" : `/destiny-story/play/?pack=${active.key}`} data-story-open>{copy.openCta}</Button> : null}
               <Button tier="secondary" block onClick={requestClose}>{copy.close}</Button>
             </div>
             {phase === "opening" ? (
