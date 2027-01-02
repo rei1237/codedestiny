@@ -113,12 +113,13 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   assert.equal(released, 2);
 
   const sent = [];
-  let worker, rejectInit = false, retired = 0;
+  const replies = [];
+  let rejectInit = false, retired = 0;
   class PortraitWorker {
-    constructor() { worker = this; }
     postMessage(message) {
       sent.push(message);
       if (message.surface) this.onmessage({ data: rejectInit ? 'lost' : 'ready' });
+      if (message.action) replies.push(() => this.onmessage({ data: message.serial }));
     }
     terminate() { retired++; }
   }
@@ -135,12 +136,11 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   const player = await prepareHumanAct('/', assert.fail);
   assert.equal(sent[0].images.length, 2);
   player.play('welcome', assert.fail);
-  const old = sent.at(-1).serial;
   player.stop();
   player.play('listen', () => finished++);
-  worker.onmessage({ data: old });
+  replies[0]();
   assert.equal(finished, 0);
-  worker.onmessage({ data: sent.at(-1).serial });
+  replies[1]();
   assert.equal(finished, 1);
   player.destroy();
   assert.equal(retired, 1);
