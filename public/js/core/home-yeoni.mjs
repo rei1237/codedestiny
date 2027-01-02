@@ -1,4 +1,4 @@
-import { setHomeLabel } from './home-label.mjs';
+import { setHomeLabel } from './home-label.mjs?v=build-43ee631bfd5f';
 const art = document.querySelector('[data-home-yeoni]');
 const toggle = document.querySelector('[data-yeoni-motion]');
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -75,13 +75,13 @@ if (art) {
   }
   function getHumanAct() {
     if (!performanceReady) {
-      const request = import('./home-yeoni-motion.mjs?v=2').then(({ prepareHumanAct }) =>
+      const request = import('./home-yeoni-motion.mjs?v=build-d4d0888f7386').then(({ prepareHumanAct }) =>
         prepareHumanAct(base, () => {
           if (performanceReady !== request) return;
           useWorker = false;
           releaseHumanAct();
           refresh();
-        }, useWorker)
+        }, useWorker ? new URL('./home-yeoni-worker.mjs?v=build-447381133809', import.meta.url) : null)
       );
       performanceReady = request;
     }

@@ -331,7 +331,7 @@ function portraitCanvas() {
   return canvas;
 }
 
-async function offscreenPlayer(photo, face, onLost) {
+async function offscreenPlayer(photo, face, onLost, workerUrl) {
   const canvas = portraitCanvas();
   const surface = canvas.transferControlToOffscreen();
   let worker, timeout, serial = 0, complete;
@@ -341,7 +341,7 @@ async function offscreenPlayer(photo, face, onLost) {
     for (const image of [photo, face]) {
       textures.push(await createImageBitmap(image, { premultiplyAlpha: 'premultiply' }));
     }
-    worker = new Worker(new URL('./home-yeoni-worker.mjs', import.meta.url), {
+    worker = new Worker(workerUrl, {
       type: 'module', name: 'yeoni-portrait'
     });
     await new Promise((resolve, reject) => {
@@ -377,15 +377,15 @@ async function offscreenPlayer(photo, face, onLost) {
   };
 }
 
-export async function prepareHumanAct(base, onLost, useWorker = true) {
+export async function prepareHumanAct(base, onLost, workerUrl) {
   const photo = new Image();
   const face = new Image();
   photo.src = base + 'human-portrait-600.webp';
   face.src = base + 'human.webp';
   await Promise.all([photo.decode(), face.decode()]);
-  if (useWorker && typeof Worker === 'function' && typeof createImageBitmap === 'function' &&
+  if (workerUrl && typeof Worker === 'function' && typeof createImageBitmap === 'function' &&
       typeof HTMLCanvasElement !== 'undefined' && HTMLCanvasElement.prototype.transferControlToOffscreen) {
-    try { return await offscreenPlayer(photo, face, onLost); }
+    try { return await offscreenPlayer(photo, face, onLost, workerUrl); }
     catch { /* A transferred canvas cannot be reused for the main-thread fallback. */ }
   }
   const canvas = portraitCanvas();
