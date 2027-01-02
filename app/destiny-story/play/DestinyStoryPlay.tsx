@@ -421,6 +421,8 @@ export default function DestinyStoryPlay() {
     const index = acts.findIndex((item) => item.key === key);
     const note = notes.find((item) => item.act === key);
     if (index < 0 || !note || !copy[`note.${note.how}`]) return null;
+    // 팔자 해설 전문은 첫 해설 카드에서 한 번만 읽힌다. 그 뒤 카드는 이번 막의 기록과 도움 행동만 남겨 같은 글이 막마다 되풀이되지 않게 한다.
+    const full = notes[0]?.act === key;
     return (
       <li className={styles.actNote} data-play="act-note">
         <div className={styles.consultHead}>
@@ -437,14 +439,14 @@ export default function DestinyStoryPlay() {
             <p className={styles.sheetLabel}>
               {reading.growStat ? fillCopy(copy.noteGrowLabel, { label: readingCopy.growLabel, stat: statName(reading.growStat) }) : readingCopy.growLabel}
             </p>
-            <p>{reading.grow}</p>
+            {full ? <p>{reading.grow}</p> : null}
             <p className={styles.noteCount}>{note.grew > 0 ? fillCopy(copy.noteGrew, { n: String(note.grew) }) : copy.noteGrewNone}</p>
           </div>
         ) : null}
         {reading?.mend && reading.help ? (
           <div className={styles.sheetBlock}>
-            <p className={styles.sheetLabel}>{readingCopy.mendLabel}</p>
-            <p>{reading.mend}</p>
+            {full ? <p className={styles.sheetLabel}>{readingCopy.mendLabel}</p> : null}
+            {full ? <p>{reading.mend}</p> : null}
             <p className={styles.sheetLabel}>{readingCopy.helpLabel}</p>
             <p>{reading.help}</p>
             {growthKey && note.filled ? (
