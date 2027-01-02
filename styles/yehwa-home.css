@@ -768,8 +768,9 @@ html:not([lang="ko"]) #homeExplore .yh-service-search { display: none; }
 }
 
 /* 좁은 폰에서 상담 버튼이 한 줄에 들어가도록 칸을 글자 길이에 맞춘다. */
-@media(min-width:340px) and (max-width:374px) {
-  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] { grid-template-columns:minmax(0,1fr) fit-content(54%); }
+@media(min-width:340px) and (max-width:389px) {
+  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] { grid-template-columns:minmax(0,1fr) fit-content(56%); }
+  html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] .yh-space-swap { padding-inline:10px; }
 }
 @media(min-width:340px) and (max-width:350px) {
   html[lang="ko"] #cdHomeFunnel .yh-home .yh-entry-scene[data-home-hero] .yh-space-swap { font-size:12px; }
