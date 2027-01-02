@@ -55,7 +55,9 @@ const PAID_SERVICE_ADMIN_AUTH_PATHS = Object.freeze([
   "/api/karma-destiny-ai",
   "/api/soul-origin",
   "/api/sibyl",
-  "/api/heukwol",
+  // "/api/heukwol" 은 넣지 않는다(2027-01-02 운영 장애). 흑월 라우트에는 관리자 처리 경로가 없어,
+  // 관리자 쿠키가 남은 브라우저의 요청이 관리자 신원("flower-admin:<jti>")으로 ObjectId 조회에 들어가 500 이었다.
+  // 목록에 없으면 같은 브라우저도 회원 로그인으로 인증된다. 다시 넣으려면 라우트에 관리자 분기부터 만든다.
   "/api/fpti",
   "/api/celestial-harmony",
   "/api/tarot",
