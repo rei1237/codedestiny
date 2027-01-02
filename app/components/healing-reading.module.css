@@ -25,8 +25,15 @@
   color: var(--moon-text);
   line-height: 1.8;
 }
-:global(html:lang(ko)) .reading > section > p:first-child,
-:global(html:lang(ko)) .reading > p {
+:global(html:lang(ko)) .reading > section > p:first-child {
   font-size: .9rem;
   color: var(--moon-muted);
+}
+/* The guided reader removes the outer padding but retains the inset rule. */
+:global(html:lang(ko)) .reading > p {
+  padding-inline: 16px;
+  font-size: var(--moon-read-size);
+  line-height: 1.8;
+  color: var(--moon-text);
+  word-break: keep-all;
 }
