@@ -15,11 +15,15 @@ import styles from "./play.module.css";
 
 // 응답 모양의 정본은 worker/destiny-story/play.js 의 storySessionView 다.
 type Stat = { key: string; base: number; now: number; growth: boolean };
-type Scene = { turn: number; act?: string | null; userText: string | null; narration: string; read?: { stat: string; how: string } | null };
+type Scene = { turn: number; act?: string | null; userText: string | null; narration: string; art?: string | null; read?: { stat: string; how: string } | null };
+// 끝난 막마다의 집계(막 끝 해설 카드). grew 는 장점을, filled 는 채울 힘을 직접 써 본 횟수다.
+type Note = { act: string; stat: string; how: string; grew: number; filled: number | null };
+type Reading = { grow: string | null; growStat: string | null; mend: string | null; help: string | null };
 type Act = { key: string; title: string; scene: string };
 type Part = "strength" | "balance" | "steadiness";
 type Ending = {
   ending: { key: string; title: string };
+  art?: string | null;
   score: { total: number; parts: Record<Part, number>; max: Record<Part, number>; grade: string };
 };
 type Session = {
@@ -32,6 +36,8 @@ type Session = {
   stats: Stat[];
   acts?: Act[];
   scenes: Scene[];
+  notes?: Note[];
+  reading?: Reading;
   choices: { label: string }[];
   ending: Ending | null;
 };
@@ -407,6 +413,52 @@ export default function DestinyStoryPlay() {
       </li>
     );
   };
+  // 막이 끝난 자리에 영냥이의 해설 카드를 세운다: 그 막의 태도 → 키우면 좋은 장점 → 살펴볼 점과 도움 행동 → 맺음말.
+  const notes = session?.notes || [];
+  const reading = session?.reading;
+  const growthKey = session?.stats.find((stat) => stat.growth)?.key;
+  const noteCard = (key: string | null | undefined) => {
+    const index = acts.findIndex((item) => item.key === key);
+    const note = notes.find((item) => item.act === key);
+    if (index < 0 || !note || !copy[`note.${note.how}`]) return null;
+    return (
+      <li className={styles.actNote} data-play="act-note">
+        <div className={styles.consultHead}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 기존 표정 배지 원본을 그대로 쓴다(영냥이 원본 변형 금지). */}
+          <img className={styles.consultPortrait} src="/assets/yeongnyangi/expressions/calm.webp" width={128} height={128} alt="" decoding="async" loading="lazy" />
+          <div>
+            <p className={styles.noteBy}>{copy.noteGuide}</p>
+            <h3 className={styles.noteTitle}>{fillCopy(copy.noteTitle, { n: String(index + 1) })}</h3>
+          </div>
+        </div>
+        <p className={styles.noteLead}>{fillCopy(copy[`note.${note.how}`], { stat: statName(note.stat) })}</p>
+        {reading?.grow ? (
+          <div className={styles.sheetBlock}>
+            <p className={styles.sheetLabel}>
+              {reading.growStat ? fillCopy(copy.noteGrowLabel, { label: readingCopy.growLabel, stat: statName(reading.growStat) }) : readingCopy.growLabel}
+            </p>
+            <p>{reading.grow}</p>
+            <p className={styles.noteCount}>{note.grew > 0 ? fillCopy(copy.noteGrew, { n: String(note.grew) }) : copy.noteGrewNone}</p>
+          </div>
+        ) : null}
+        {reading?.mend && reading.help ? (
+          <div className={styles.sheetBlock}>
+            <p className={styles.sheetLabel}>{readingCopy.mendLabel}</p>
+            <p>{reading.mend}</p>
+            <p className={styles.sheetLabel}>{readingCopy.helpLabel}</p>
+            <p>{reading.help}</p>
+            {growthKey && note.filled ? (
+              <p className={styles.noteCount}>{fillCopy(copy.noteFilled, { stat: statName(growthKey), n: String(note.filled) })}</p>
+            ) : null}
+          </div>
+        ) : null}
+        <p className={styles.motto}>{readingCopy["attitude.motto"]}</p>
+      </li>
+    );
+  };
+  const lastSceneAct = session?.scenes.length ? session.scenes[session.scenes.length - 1].act : null;
+  // 마지막 장면의 막이 이미 끝났으면(다음 막 카드나 엔딩 앞) 그 막의 해설 카드를 장면 목록 끝에 세운다.
+  const closingNote = noteCard(lastSceneAct);
   // 마지막 장면이 앞 막의 끝이고 다음 턴부터 새 막이면, 선택지 앞에 새 막 카드를 먼저 세운다.
   const currentAct = position ? acts[position.actIndex] : undefined;
   const nextAct = session?.status === "active" && currentAct && session.scenes.length && currentAct.key !== session.scenes[session.scenes.length - 1].act
@@ -547,9 +599,11 @@ export default function DestinyStoryPlay() {
                 const latest = index === session.scenes.length - 1;
                 const fresh = scene.turn === freshTurn;
                 // 막이 바뀌는 첫 장면 앞에 막 카드(번호·제목·삽화)를 세운다.
-                const opened = index === 0 || scene.act !== session.scenes[index - 1].act ? actCard(scene.act) : null;
+                const actChanged = index > 0 && scene.act !== session.scenes[index - 1].act;
+                const opened = index === 0 || actChanged ? actCard(scene.act) : null;
                 return (
                   <Fragment key={scene.turn}>
+                  {actChanged ? noteCard(session.scenes[index - 1].act) : null}
                   {opened}
                   <li
                     ref={latest ? latestRef : undefined} className={styles.scene}
@@ -558,6 +612,10 @@ export default function DestinyStoryPlay() {
                   >
                     {scene.userText ? (
                       <p className={styles.bubble}><span className={styles.srOnly}>{copy.youSaid}: </span>{scene.userText}</p>
+                    ) : null}
+                    {scene.art ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- 서버가 고른 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다.
+                      <img className={`${styles.sceneArt} ${styles.sceneCut}`} src={scene.art} width={960} height={640} alt="" decoding="async" loading="lazy" data-play="scene-art" />
                     ) : null}
                     {readLines(scene.narration).map((line, lineIndex) => (
                       <p
@@ -581,6 +639,7 @@ export default function DestinyStoryPlay() {
                   </Fragment>
                 );
               })}
+              {closingNote}
               {nextAct}
               {pending ? (
                 <li className={styles.scene} data-latest data-play="pending">
@@ -616,6 +675,10 @@ export default function DestinyStoryPlay() {
               <section className={styles.ending} aria-labelledby="destiny-play-ending" data-play="ending">
                 <p className={styles.kicker}>{copy.endingLabel}</p>
                 <h2 className={styles.endingTitle} id="destiny-play-ending">{ending.ending.title}</h2>
+                {ending.art ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- 엔딩마다 정해 둔 기존 그림 원본을 그대로 쓴다.
+                  <img className={styles.sceneArt} src={ending.art} width={960} height={640} alt="" decoding="async" loading="lazy" data-play="ending-art" />
+                ) : null}
                 <EndingScore ending={ending} />
                 <Button tier="primary" size="lg" block loading={starting} onClick={restart} data-play="restart">{copy.restart}</Button>
               </section>

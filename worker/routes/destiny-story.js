@@ -10,7 +10,6 @@ import { todayKstYmd } from '../lib/love-secret-ai-calendar.js';
 import { buildDestinyStoryPreview } from '../../lib/destiny-story/preview.mjs';
 import { DestinyProfileInputError, compileDestinyProfile } from '../../lib/destiny-story/profile/compile.mjs';
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
-import { STORY_TURN_RESPONSE_SCHEMA } from '../../lib/destiny-story/engine/turn-output.mjs';
 import { buildStatConsult } from '../../lib/destiny-story/reading/stat-consult.mjs';
 import { STORY_TURN_GENERATION } from '../../lib/destiny-story/engine/turn-prompt.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
@@ -59,7 +58,7 @@ const storyGenerator = (env) => async (prompt) => {
     systemPrompt: prompt.system,
     locale: 'ko',
     responseMimeType: 'application/json',
-    responseSchema: STORY_TURN_RESPONSE_SCHEMA,
+    responseSchema: prompt.schema,
     ...STORY_TURN_GENERATION,
     logContext: { feature: 'destiny-story-turn', promptVersion: prompt.version },
   });

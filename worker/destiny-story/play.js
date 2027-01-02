@@ -1,7 +1,7 @@
 // 운명 서사 — 턴 루프(시작·한 턴 진행·화면용 보기). 설계: docs/context/destiny-story.md 13장.
 // 저장(store)과 서사 생성(generate)은 인자로 받는다. 라우트가 실제 구현을 넣고, 테스트는 가짜를 넣는다.
 // 순서: 입력 확인 → 턴 예약(revision 조건 + 임대) → 생성(최대 2회) → 규칙 엔진 적용 → 조건부 저장. 실패하면 예약을 풀어 다시 보낼 수 있다.
-import { createStoryState, applyStoryTurn, storyPosition, totalTurns, resolveStoryEnding } from "../../lib/destiny-story/engine/play.mjs";
+import { createStoryState, applyStoryTurn, storyPosition, totalTurns, resolveStoryEnding, storyActNotes } from "../../lib/destiny-story/engine/play.mjs";
 import { normalizeTurnOutput, clipUserMessage } from "../../lib/destiny-story/engine/turn-output.mjs";
 import { buildStoryTurnPrompt } from "../../lib/destiny-story/engine/turn-prompt.mjs";
 import { DESTINY_STORY_WORKS } from "../../lib/destiny-story/catalog.mjs";
@@ -37,6 +37,20 @@ export function storySessionView(session) {
   const position = storyPosition(session.state, pack);
   const act = position.act || pack.acts.at(-1);
   const lastScene = session.scenes.at(-1);
+  const brief = session.brief || {};
+  const art = pack.art || {};
+  // 장면 삽화는 직전에 보인 그림과 다를 때만 싣는다. 막의 첫 장면은 막 카드 그림이 대신한다.
+  let shown = null;
+  const artOf = (scene, index) => {
+    if (index === 0 || scene.act !== session.scenes[index - 1].act) {
+      shown = pack.acts.find((item) => item.key === scene.act)?.scene || null;
+      return null;
+    }
+    const src = art[scene.tag]?.src || null;
+    if (!src || src === shown) return null;
+    shown = src;
+    return src;
+  };
   return {
     sessionId: session.sessionId,
     packKey: session.packKey,
@@ -49,13 +63,20 @@ export function storySessionView(session) {
     // 막 목록은 화면이 로그 안에 막 전환 카드(제목·삽화)를 세우는 데 쓴다.
     acts: pack.acts.map((item) => ({ key: item.key, title: item.title, scene: item.scene })),
     // read 는 이미 지나간 턴을 어떤 힘·어떤 태도로 읽었는지다(근거 보기). 아직 고르지 않은 선택지의 판정은 내보내지 않는다.
-    scenes: session.scenes.map((scene) => ({
-      turn: scene.turn, act: scene.act || null, userText: scene.userText || null, narration: scene.narration,
+    scenes: session.scenes.map((scene, index) => ({
+      turn: scene.turn, act: scene.act || null, userText: scene.userText || null, narration: scene.narration, art: artOf(scene, index),
       read: scene.judgment ? { stat: scene.judgment.stat, how: scene.judgment.stance } : null,
     })),
     choices: session.status === "active" && lastScene ? lastScene.choices.map((choice) => ({ label: choice.label })) : [],
-    // 엔딩의 brief 는 작가 지시라 내보내지 않는다(제목·점수·갈래만).
-    ending: session.ending ? { ending: { key: session.ending.ending.key, title: session.ending.ending.title }, score: session.ending.score, routes: session.ending.routes } : null,
+    // 막 끝 해설 카드의 재료: 끝난 막마다의 집계와, 이야기를 시작할 때 저장한 결정론 해설 문장(영냥이가 읽어 주는 장점·살펴볼 점·도움 행동).
+    notes: storyActNotes(session.state, pack),
+    reading: { grow: brief.grow || null, growStat: brief.growStat || null, mend: brief.mend || null, help: brief.help || null },
+    // 엔딩의 작가 지시는 내보내지 않는다(제목·그림·점수·갈래만).
+    ending: session.ending ? {
+      ending: { key: session.ending.ending.key, title: session.ending.ending.title },
+      art: pack.endings.find((item) => item.key === session.ending.ending.key)?.art || null,
+      score: session.ending.score, routes: session.ending.routes,
+    } : null,
   };
 }
 
@@ -85,7 +106,7 @@ async function generateScene({ generate, prompt, state, pickedChoice, lastTurn }
   for (let attempt = 1; attempt <= STORY_PLAY_LIMITS.generateAttempts; attempt += 1) {
     const result = await generate(prompt, { attempt });
     if (!result?.ok) { failure = "STORY_GENERATION_FAILED"; continue; }
-    const output = normalizeTurnOutput(result.raw, state, { pickedChoice, lastTurn });
+    const output = normalizeTurnOutput(result.raw, state, { pickedChoice, lastTurn, sceneTags: prompt.sceneTags });
     if (output.ok) return output;
     failure = "STORY_GENERATION_EMPTY";
   }
@@ -102,7 +123,7 @@ export async function startStory({ userId, profileId, packKey, profile, reading,
   const output = await generateScene({ generate, prompt, state, pickedChoice: null, lastTurn: false });
   const session = await store.create({
     sessionId: newId(), userId, profileId, packKey, packVersion: pack.version, status: "active", revision: 0, state, brief,
-    scenes: [{ turn: 0, act: pack.acts[0].key, userText: null, picked: false, judgment: null, narration: output.narration, choices: output.choices }],
+    scenes: [{ turn: 0, act: pack.acts[0].key, userText: null, picked: false, judgment: null, narration: output.narration, tag: output.scene, choices: output.choices }],
     ending: null,
   });
   return storySessionView(session);
@@ -135,7 +156,7 @@ export async function playStoryTurn({ session, input, statNames, store, generate
     const output = await generateScene({ generate, prompt, state, pickedChoice, lastTurn });
     const nextState = applyStoryTurn(state, pack, output.judgment);
     const ending = nextState.ended ? resolveStoryEnding(nextState, pack) : null;
-    const scene = { turn: nextState.turn, act: position.act.key, userText: pickedChoice ? pickedChoice.label : userMessage, picked: Boolean(pickedChoice), judgment: output.judgment, narration: output.narration, choices: output.choices };
+    const scene = { turn: nextState.turn, act: position.act.key, userText: pickedChoice ? pickedChoice.label : userMessage, picked: Boolean(pickedChoice), judgment: output.judgment, narration: output.narration, tag: output.scene, choices: output.choices };
     const saved = await store.finish({ sessionId: session.sessionId, userId: session.userId, revision: session.revision, requestId, state: nextState, scene, status: nextState.ended ? "ended" : "active", ending });
     if (!saved) throw new StoryPlayError(409, "TURN_IN_PROGRESS", { retryable: true });
     return storySessionView(saved);
@@ -149,6 +170,8 @@ export async function playStoryTurn({ session, input, statNames, store, generate
 export const mockTurnRaw = (prompt) => ({
   judgment: { stat: "insight", stance: "practice", intensity: 2 },
   narration: `[mock] ${prompt.opening ? "문이 열리고 영냥이가 고개를 든다." : "당신이 보낸 말에 수호령이 귀를 세운다."} 다음 결정을 기다린다.`,
+  // 그림 키는 두 턴마다 다음 것으로 넘겨, mock 에서도 장면 삽화가 바뀌는 화면을 볼 수 있게 한다.
+  ...(prompt.sceneTags?.length ? { scene: prompt.sceneTags[Math.floor((prompt.turn || 0) / 2) % prompt.sceneTags.length] } : {}),
   choices: prompt.last ? [] : [
     { label: "먼저 말을 건다", stat: "expression", stance: "practice", intensity: 2 },
     { label: "조용히 지켜본다", stat: "insight", stance: "lean", intensity: 1 },

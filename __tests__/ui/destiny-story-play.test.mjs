@@ -140,6 +140,25 @@ test('끝까지 가면 점수와 등급이 붙은 엔딩이 저장되고, 더 �
   assert.equal(last.scenes.length, totalTurns(pack) + 1);
   assert.ok(seen.at(-1).last && seen.filter((prompt) => prompt.user.includes('새 막이 열린다')).length === pack.acts.length - 1);
   await rejects(turn(store, await load(), { requestId: 'req-after-end', revision: last.revision, choiceIndex: 0 }), 'STORY_ENDED');
+  // 엔딩 그림과 막 끝 해설 재료: 끝난 막마다 집계 하나, 해설 문장은 시작할 때 묶어 둔 팔자 해설 그대로.
+  assert.equal(last.ending.art, pack.endings.find((ending) => ending.key === last.ending.ending.key).art);
+  assert.deepEqual(last.notes.map((note) => note.act), pack.acts.map((act) => act.key));
+  assert.deepEqual(Object.keys(last.notes[0]).sort(), ['act', 'filled', 'grew', 'how', 'stat']);
+  const saved = await load();
+  assert.deepEqual(last.reading, { grow: saved.brief.grow, growStat: saved.brief.growStat, mend: saved.brief.mend || null, help: saved.brief.help || null });
+  // 장면 그림: 저장에는 태그만, 화면에는 경로만. 막 첫 장면은 막 그림이 대신하고, 같은 그림은 잇달아 다시 보이지 않는다.
+  assert.ok(saved.scenes.every((scene) => scene.tag in pack.art));
+  assert.ok(last.scenes.every((scene) => scene.tag === undefined));
+  const arts = new Set(Object.values(pack.art).map((art) => art.src));
+  let shown = null;
+  last.scenes.forEach((scene, index) => {
+    const opens = index === 0 || scene.act !== last.scenes[index - 1].act;
+    const src = pack.art[saved.scenes[index].tag].src;
+    if (opens) { assert.equal(scene.art, null); shown = pack.acts.find((act) => act.key === scene.act).scene; return; }
+    assert.equal(scene.art, src === shown ? null : src);
+    if (scene.art) { assert.ok(arts.has(scene.art)); shown = scene.art; }
+  });
+  assert.ok(last.scenes.filter((scene) => scene.art).length >= pack.acts.length);
 });
 
 test('이어 보기 목록은 본문과 판정 없이 어디까지 읽었는지만 내보낸다', async () => {

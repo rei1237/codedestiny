@@ -677,6 +677,68 @@
   color: var(--cd-text);
 }
 
+/* 장면 삽화: 본문 사이에 끼므로 아래 본문과 간격을 둔다. */
+.sceneCut {
+  margin-block: var(--cd-space-2) var(--cd-space-3);
+}
+
+/* 막 끝 해설 카드: 이야기 본문과 구분되는 쉼표. 옅은 면 하나로만 구분한다(테두리 띠·겹친 카드 없음). */
+.actNote {
+  display: grid;
+  gap: var(--cd-space-4);
+  margin-block: var(--cd-space-2);
+  padding: var(--cd-space-5) var(--cd-space-4);
+  border: 1px solid var(--cd-line);
+  border-radius: var(--cd-r-md, 16px);
+  background: var(--cd-surface);
+  animation: dsp-rise 520ms var(--dsp-ease) both;
+  scroll-margin-top: calc(var(--dsp-top, 0px) + 76px);
+}
+
+.actNote > *,
+.actNote .sheetBlock > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.actNote p {
+  max-width: 68ch;
+  line-height: var(--cd-lh-body);
+  text-wrap: pretty;
+}
+
+.actNote + .actCard,
+.actNote + .scene {
+  border-top: 0;
+}
+
+/* 한 블록 안의 둘째 라벨(도움 행동)은 앞 문단과 한 단 더 띄운다. */
+.actNote .sheetBlock > .sheetLabel:not(:first-child) {
+  margin-top: var(--cd-space-2);
+}
+
+.noteBy {
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.noteTitle {
+  margin: 0;
+  font-family: var(--dsp-serif);
+  font-size: 1.25rem;
+  line-height: var(--cd-lh-ui);
+}
+
+.noteLead {
+  color: var(--cd-text);
+}
+
+.noteCount {
+  font-size: var(--cd-fs-sm);
+  color: var(--cd-text-muted);
+}
+
 .read {
   font-size: var(--cd-fs-sm);
   line-height: var(--cd-lh-body);
