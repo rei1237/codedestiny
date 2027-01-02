@@ -45,10 +45,11 @@ function setup(markup) {
 }
 
 test('all paid home signature cards open detail before navigating or paying; CTA launches once', () => {
-  // 2026-12-28: 홈에 남은 유료 진입은 대표 상담 카드 3장(흑월은 자체 상세로 간다)과 상담 편지 7장이다.
+  // 2026-12-28: 홈에 남은 유료 진입은 대표 상담 카드 3장(흑월은 자체 상세로 간다)과 자미두수를 포함한 상담 편지 8장이다.
   const paid = [...html.matchAll(/<a\b[^>]*>/g)].map(match => match[0]).filter(tag => /\bdata-pvw-paid=/.test(tag) && /\bhref=/.test(tag));
   assert.equal(paid.filter(tag => tag.includes('data-cd-service-id=')).length, 3, 'the real home signature cards must be covered');
-  assert.equal(paid.length, 10, 'every signature letter must be covered');
+  assert.equal(paid.length, 11, 'every paid signature letter must be covered');
+  assert.equal(paid.filter(tag => tag.includes('href="/ziwei-ai/"')).length, 1);
   const cards = paid;
   for (const markup of cards) {
     const env = setup(markup + '<span>서비스</span></a>');

@@ -132,7 +132,7 @@ test("범위 가격 항목은 걸치는 가격대에 모두 나온다", async ()
 
 test("방식은 이름 정규식이 아니라 선언된 값으로 판정한다", async () => {
   const { names, registry } = await boot();
-  assert.deepEqual(names({ purposes: ["money"], methods: ["ziwei"] }), ["흑월의 경고", "팩폭 전략소", "자미두수", "네오에게 물어봐"]);
+  assert.deepEqual(names({ purposes: ["money"], methods: ["ziwei"] }), ["흑월의 경고", "팩폭 전략소", "자미두수 상담", "자미두수", "네오에게 물어봐"]);
   assert.deepEqual(
     names({ methods: ["tarot"] }).sort(),
     registry.filter((item) => item.methods.includes("tarot")).map((item) => item.name).sort(),
