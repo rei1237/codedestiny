@@ -9,9 +9,9 @@ function fixture(id,domains,fishId){
  const sku=id.endsWith('_mackerel')?domains[0]:id.replaceAll('_','-');
  return {id,sku:'mock-unregistered-'+sku,name:'테스트 '+domains.map(d=>systems[d]).join(' + ')+' · '+fishNames[fishId],featureKey:'yeongnyangi-'+id.replaceAll('_','-'),approvedPriceKRW:1,available:true,chapters:1};
 }
+// Fusion packages are registered console products (2027-01-02) and live in reviewCatalog.
 export const unsoldFixtureProducts=[
  ...Object.keys(systems).filter(d=>d!=='saju').flatMap(d=>tiers.map(f=>fixture(d+'_'+f,[d],f))),
- ...Object.entries(fusions).map(([id,domains])=>fixture(id,domains,domains.length===2?'assorted':'omakase')),
 ];
 export function productView(p){
  const parts=p.id.split('_'),domains=fusions[p.id]||[parts[0]];

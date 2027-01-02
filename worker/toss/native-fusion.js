@@ -10,6 +10,7 @@ import {validateFusionFortuneInput,FUSION_GENERATION_DEADLINE_MS,FUSION_FORTUNE_
 import {getFusionFortuneConsultationByRequestId} from '../lib/fusion-fortune-consultation.js';
 import {getBillingFeaturePricing} from '../lib/billing-feature-registry.js';
 import {handleFusionFortuneRoutes} from '../routes/fusion-fortune.js';
+import {FUSION_SALE} from '../../lib/toss-fixed-native-sales.mjs';
 
 const stored=(env,userId,requestId)=>withMongoRetry(env,()=>getFusionFortuneConsultationByRequestId({userId,requestId}));
 const ownerFilter=auth=>nativeOwnerFilter(auth,'fusion');
@@ -18,7 +19,7 @@ export async function nativeFusionContract(input){
   if(!requestId||requestId.length>120||requestId!==requestId.trim())throw new TossError('REQUEST_ID_REQUIRED');
   const normalized=validateFusionFortuneInput(input);
   return {requestId,resultId:requestId,featureKey:FUSION_FORTUNE_PAID_FEATURE_KEY,
-    inputHash:await hash(JSON.stringify(normalized)),pricing:getBillingFeaturePricing({featureKey:FUSION_FORTUNE_PAID_FEATURE_KEY}).pricing};
+    inputHash:await hash(JSON.stringify(normalized)),pricing:{...getBillingFeaturePricing({featureKey:FUSION_FORTUNE_PAID_FEATURE_KEY}).pricing,amountKRW:FUSION_SALE?.approvedPriceKRW}};
 }
 export const prepareNativeFusion=async(env,auth,input,orderId)=>prepareNativeConsultation(env,auth,input,orderId,await nativeFusionContract(input),'fusion');
 

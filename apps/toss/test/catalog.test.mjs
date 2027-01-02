@@ -15,8 +15,8 @@ test('approved sale SKUs are valid and unique across consultation, tarot and nat
  assert.doesNotThrow(()=>assertUniqueApprovedSaleSkus([[row('same')],[{sku:'same',approved:false}],[]]));
 });
 test('console product records use unique generated IDs and exact VAT totals',()=>{
- assert.equal(APPROVED_TOSS_PRODUCTS.length,5);
- assert.equal(new Set(APPROVED_TOSS_PRODUCTS.map(row=>row.sku)).size,5);
+ assert.equal(APPROVED_TOSS_PRODUCTS.length,9);
+ assert.equal(new Set(APPROVED_TOSS_PRODUCTS.map(row=>row.sku)).size,9);
  for(const row of APPROVED_TOSS_PRODUCTS){
   assert.match(row.sku,/^ait\./);assert.equal(row.supplyPriceKRW%10,0);assert.equal(row.approvedPriceKRW,row.supplyPriceKRW*11/10);assert.equal(approvedProduct(row.sku),row);
   const saved=evidence.products.find(product=>product.sku===row.sku);

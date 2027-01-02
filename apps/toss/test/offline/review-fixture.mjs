@@ -17,10 +17,10 @@ import {consultationInputCode,consultationSafetyMessages} from '../../../../lib/
 
 export const reviewCatalog=reviewProductIds.map(id=>{
   const letter=id==='chat_saju';
-  const featureKey=letter?'fortune-chat-consultation':'yeongnyangi-'+id.replace('_','-');
+  const featureKey=letter?'fortune-chat-consultation':'yeongnyangi-'+id.replaceAll('_','-');
   const approvedPriceKRW=APPROVED_TOSS_PRODUCTS.find(p=>p.productId===id)?.approvedPriceKRW;
   if(!Number.isSafeInteger(approvedPriceKRW)||approvedPriceKRW<=0)throw Error('Missing fixture price: '+id);
-  return {id:letter?'yeoni:'+id:id,sku:letter?'mock-yeoni':'mock-'+id,name:letter?'테스트 연이 상담':'테스트 사주 · '+fishNames[id.slice(5)],featureKey,approvedPriceKRW,available:true,chapters:1};
+  return {id:letter?'yeoni:'+id:id,sku:letter?'mock-yeoni':'mock-'+id,name:letter?'테스트 연이 상담':(id.startsWith('fusion_')?'테스트 초융합 · '+id.slice(7):'테스트 사주 · '+fishNames[id.slice(5)]),featureKey,approvedPriceKRW,available:true,chapters:1};
 });
 const sdkProduct=p=>({sku:p.sku,type:'CONSUMABLE',displayName:p.name,displayAmount:p.approvedPriceKRW.toLocaleString('ko-KR')+'원',iconUrl:'',description:'오프라인 테스트 전용 가상 결제'});
 // Test-only identifiers never correspond to a console SKU or an advertised price.
