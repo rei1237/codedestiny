@@ -89,6 +89,47 @@ function QuotedSummaryPrice({ featureKey, label }: { featureKey: string; label: 
 }
 
 /**
+ * 요약 카드 머리 그림(2027-01-02). 새 그림을 만들지 않고 서비스마다 이미 있는 표지를 쓴다.
+ * 앞에서부터 처음 맞는 접두사를 고른다. 모르는 키는 그림 없이 카드만 보인다(장식이라 막지 않는다).
+ */
+const SUMMARY_ART: ReadonlyArray<readonly [string, string]> = [
+  ["love-secret-ai", "love-secret-ai"],
+  ["new-year-ai", "new-year-ai"],
+  ["life-fortune-ai", "life-fortune-ai"],
+  ["life-book-ai", "life-book-ai"],
+  ["astrology-ai", "astrology-ai"],
+  ["vedic-ai", "vedic-ai"],
+  ["ziwei-ai", "ziwei-ai"],
+  ["sukuyo-compatibility-ai", "sukuyo-compatibility-ai"],
+  ["karma-destiny-ai", "karma-destiny-ai"],
+  ["fusion-fortune", "fusion-fortune-masters-v3"],
+  ["premium-naming-prompt", "naming-ai"],
+  ["fortune-tea-house-saju-compatibility", "tea-saju-compat"],
+  ["fortune-tea-house-saju-joint", "tea-saju-joint"],
+  ["fortune-tea-house-saju", "tea-saju"],
+  ["fortune-tea-house-sukuyo", "tea-sukuyo"],
+  ["fortune-tea-house-tarot", "tea-tarot"],
+  ["fortune-tea-house-one-card", "tea-tarot"],
+  ["fortune-tea-house", "fortune-tea-house"],
+  ["master-love-codex", "master-love-codex"],
+  ["neo-operation-room", "neo-operation-room"],
+];
+
+function summaryArt(featureKey: string) {
+  // 흑월은 소개 화면 표지(붉은 일식)와 겹치지 않게, 밝은 종이에 맞는 상담서 표지를 쓴다.
+  if (featureKey.startsWith("heukwol-warning")) {
+    return { src: "/images/consultation-webtoons/heukwol/report/cover.jpg", srcSet: undefined, width: 1040, height: 540, position: "50% 50%" };
+  }
+  const hit = SUMMARY_ART.find(([prefix]) => featureKey.startsWith(prefix));
+  if (!hit) return null;
+  // 인물 표지는 얼굴이 위쪽에 있어, 가로로 자를 때 위쪽을 남긴다.
+  // 붉은 실 원화는 파일명이 같은 채 교체됐다(popular-services.mjs versionedArtwork 와 같은 캐시 키).
+  const v = hit[1] === "karma-destiny-ai" ? "?v=collar-2" : "";
+  const at = (w: number) => `/images/service-introductions/${hit[1]}-${w}.webp${v}`;
+  return { src: at(640), srcSet: `${at(640)} 640w, ${at(960)} 960w`, width: 960, height: 640, position: "50% 20%" };
+}
+
+/**
  * 카피 덱 #20: 결제 방법을 고르기 전 마지막 확인. 상담·읽어 주는 사람·받는 것·가격·결과 보관.
  * 이용권을 실제로 쓸 수 있는지는 다음 화면(결제 방법 고르기)과 서버가 판정한다.
  */
@@ -120,8 +161,13 @@ export function PurchaseSummary({ featureKey, service, readers, receives, before
       </>,
     },
   ];
+  const art = summaryArt(featureKey);
   return (
     <section className={`${styles.summary} ${className || ""}`} data-purchase-summary="" aria-labelledby={`purchase-summary-${featureKey}`}>
+      {art && <div className={styles.summaryArt} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 서비스 표지에 있는 해상도별 그림을 그대로 쓴다. */}
+        <img src={art.src} srcSet={art.srcSet} sizes="(max-width: 720px) 92vw, 640px" alt="" width={art.width} height={art.height} loading="lazy" decoding="async" style={{ objectPosition: art.position }} />
+      </div>}
       <h3 id={`purchase-summary-${featureKey}`}>이렇게 준비할게요</h3>
       <dl>
         {rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
