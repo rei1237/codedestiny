@@ -15,11 +15,15 @@ import styles from "./play.module.css";
 
 // 응답 모양의 정본은 worker/destiny-story/play.js 의 storySessionView 다.
 type Stat = { key: string; base: number; now: number; growth: boolean };
-type Scene = { turn: number; act?: string | null; userText: string | null; narration: string; read?: { stat: string; how: string } | null };
+type Scene = { turn: number; act?: string | null; userText: string | null; narration: string; art?: string | null; read?: { stat: string; how: string } | null };
+// 끝난 막마다의 집계(막 끝 해설 카드). grew 는 장점을, filled 는 채울 힘을 직접 써 본 횟수다.
+type Note = { act: string; stat: string; how: string; grew: number; filled: number | null };
+type Reading = { grow: string | null; growStat: string | null; mend: string | null; help: string | null };
 type Act = { key: string; title: string; scene: string };
 type Part = "strength" | "balance" | "steadiness";
 type Ending = {
   ending: { key: string; title: string };
+  art?: string | null;
   score: { total: number; parts: Record<Part, number>; max: Record<Part, number>; grade: string };
 };
 type Session = {
@@ -32,12 +36,18 @@ type Session = {
   stats: Stat[];
   acts?: Act[];
   scenes: Scene[];
+  notes?: Note[];
+  reading?: Reading;
   choices: { label: string }[];
   ending: Ending | null;
 };
 // 한 번의 전송 의도. 실패 뒤 다시 보낼 때 requestId 를 그대로 써야 서버가 같은 턴으로 알아본다.
 type Intent = { requestId: string; revision: number; label: string; choiceIndex?: number; text?: string };
 type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load" | "packChanged";
+
+// 이어 보기 목록의 한 줄(서버 storySessionSummary).
+type Summary = { sessionId: string; title: string; status: "active" | "ended"; actIndex: number; actTitle: string; turn: number; totalTurns: number; updatedAt: string | null; ending: { title: string; total: number } | null };
+const RESUME_SHOWN = 3;
 
 const copy: Record<string, string> = PLAY_COPY_KO;
 const consultCopy: Record<string, string> = CONSULT_COPY_KO;
@@ -60,6 +70,14 @@ const clamp = (value: number) => Math.max(0, Math.min(100, Math.round(Number(val
 const isSession = (value: unknown): value is Session => {
   const session = value as Session | null;
   return Boolean(session && typeof session.sessionId === "string" && session.position && Array.isArray(session.scenes) && Array.isArray(session.stats) && Array.isArray(session.choices));
+};
+const isSummary = (value: unknown): value is Summary => {
+  const row = value as Summary | null;
+  return Boolean(row && typeof row.sessionId === "string" && typeof row.title === "string" && typeof row.actTitle === "string");
+};
+const dayLabel = (iso: string | null) => {
+  const date = iso ? new Date(iso) : null;
+  return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }).format(date) : "";
 };
 const prefersReducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const loginHref = () => {
@@ -143,6 +161,8 @@ export default function DestinyStoryPlay() {
   const [toasts, setToasts] = useState<string[]>([]);
   const [statsOpen, setStatsOpen] = useState(false);
   const [siteTop, setSiteTop] = useState(0);
+  const [resume, setResume] = useState<Summary[]>([]);
+  const [opening, setOpening] = useState("");
 
   // 사이트 머리글이 화면 위에 붙어 있으면 그 높이만큼 내려서 붙는다.
   useEffect(() => {
@@ -212,6 +232,45 @@ export default function DestinyStoryPlay() {
       .catch(() => { if (!cancelled) { setAvailable(true); if (sessionId) setNotice("load"); } });
     return () => { cancelled = true; };
   }, [state.loading, state.guest, show]);
+
+  // 이어 읽을 이야기 목록. 시작 화면에서만 묻는다(목록을 못 받아도 새 이야기는 시작할 수 있다).
+  useEffect(() => {
+    if (available !== true || guest || state.loading || session) return undefined;
+    let cancelled = false;
+    void authFetch(API, { cache: "no-store" }, { retryOn401: false })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => { if (!cancelled && Array.isArray(data?.sessions)) setResume(data.sessions.filter(isSummary)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [available, guest, state.loading, session]);
+
+  const openSession = async (sessionId: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    setOpening(sessionId);
+    setNotice(null);
+    setLive(copy.resumeOpening);
+    try {
+      const response = await authFetch(API + "/" + encodeURIComponent(sessionId), { cache: "no-store" });
+      if ((await settle(response, "load")) === "updated") {
+        setUrlSession(sessionId);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    } catch { setNotice("load"); } finally { busy.current = false; setOpening(""); }
+  };
+  const resumeRow = (row: Summary) => (
+    <li key={row.sessionId}>
+      <button type="button" className={styles.resumeRow} disabled={Boolean(opening) || starting || consulting} aria-busy={opening === row.sessionId} onClick={() => void openSession(row.sessionId)} data-play="resume-row">
+        <span className={styles.resumeName}>{row.title}</span>
+        <span className={styles.resumeWhere}>
+          {row.status === "ended" && row.ending
+            ? fillCopy(copy.resumeEnded, { ending: row.ending.title, score: String(clamp(row.ending.total)) })
+            : fillCopy(copy.resumeActive, { n: String(row.actIndex + 1), title: row.actTitle })}
+        </span>
+        <span className={styles.resumeMeta}>{fillCopy(copy.resumeMeta, { turn: String(row.turn), total: String(row.totalTurns), date: dayLabel(row.updatedAt) })}</span>
+      </button>
+    </li>
+  );
 
   // 새 장면이 오면 그 장면 머리로 옮긴다. 이어 읽기로 처음 그릴 때는 움직임 없이 옮긴다.
   useEffect(() => {
@@ -354,6 +413,52 @@ export default function DestinyStoryPlay() {
       </li>
     );
   };
+  // 막이 끝난 자리에 영냥이의 해설 카드를 세운다: 그 막의 태도 → 키우면 좋은 장점 → 살펴볼 점과 도움 행동 → 맺음말.
+  const notes = session?.notes || [];
+  const reading = session?.reading;
+  const growthKey = session?.stats.find((stat) => stat.growth)?.key;
+  const noteCard = (key: string | null | undefined) => {
+    const index = acts.findIndex((item) => item.key === key);
+    const note = notes.find((item) => item.act === key);
+    if (index < 0 || !note || !copy[`note.${note.how}`]) return null;
+    return (
+      <li className={styles.actNote} data-play="act-note">
+        <div className={styles.consultHead}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- 기존 표정 배지 원본을 그대로 쓴다(영냥이 원본 변형 금지). */}
+          <img className={styles.consultPortrait} src="/assets/yeongnyangi/expressions/calm.webp" width={128} height={128} alt="" decoding="async" loading="lazy" />
+          <div>
+            <p className={styles.noteBy}>{copy.noteGuide}</p>
+            <h3 className={styles.noteTitle}>{fillCopy(copy.noteTitle, { n: String(index + 1) })}</h3>
+          </div>
+        </div>
+        <p className={styles.noteLead}>{fillCopy(copy[`note.${note.how}`], { stat: statName(note.stat) })}</p>
+        {reading?.grow ? (
+          <div className={styles.sheetBlock}>
+            <p className={styles.sheetLabel}>
+              {reading.growStat ? fillCopy(copy.noteGrowLabel, { label: readingCopy.growLabel, stat: statName(reading.growStat) }) : readingCopy.growLabel}
+            </p>
+            <p>{reading.grow}</p>
+            <p className={styles.noteCount}>{note.grew > 0 ? fillCopy(copy.noteGrew, { n: String(note.grew) }) : copy.noteGrewNone}</p>
+          </div>
+        ) : null}
+        {reading?.mend && reading.help ? (
+          <div className={styles.sheetBlock}>
+            <p className={styles.sheetLabel}>{readingCopy.mendLabel}</p>
+            <p>{reading.mend}</p>
+            <p className={styles.sheetLabel}>{readingCopy.helpLabel}</p>
+            <p>{reading.help}</p>
+            {growthKey && note.filled ? (
+              <p className={styles.noteCount}>{fillCopy(copy.noteFilled, { stat: statName(growthKey), n: String(note.filled) })}</p>
+            ) : null}
+          </div>
+        ) : null}
+        <p className={styles.motto}>{readingCopy["attitude.motto"]}</p>
+      </li>
+    );
+  };
+  const lastSceneAct = session?.scenes.length ? session.scenes[session.scenes.length - 1].act : null;
+  // 마지막 장면의 막이 이미 끝났으면(다음 막 카드나 엔딩 앞) 그 막의 해설 카드를 장면 목록 끝에 세운다.
+  const closingNote = noteCard(lastSceneAct);
   // 마지막 장면이 앞 막의 끝이고 다음 턴부터 새 막이면, 선택지 앞에 새 막 카드를 먼저 세운다.
   const currentAct = position ? acts[position.actIndex] : undefined;
   const nextAct = session?.status === "active" && currentAct && session.scenes.length && currentAct.key !== session.scenes[session.scenes.length - 1].act
@@ -389,6 +494,18 @@ export default function DestinyStoryPlay() {
             <p className={styles.sub}>{copy.intro}</p>
           </header>
           {notice && guest ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+          {!guest && resume.length ? (
+            <section className={styles.resume} aria-labelledby="destiny-play-resume" data-play="resume">
+              <h2 className={styles.resumeTitle} id="destiny-play-resume">{copy.resumeTitle}</h2>
+              <ul className={styles.resumeList}>{resume.slice(0, RESUME_SHOWN).map(resumeRow)}</ul>
+              {resume.length > RESUME_SHOWN ? (
+                <details className={styles.resumeMore}>
+                  <summary>{fillCopy(copy.resumeMore, { n: String(resume.length - RESUME_SHOWN) })}</summary>
+                  <ul className={styles.resumeList}>{resume.slice(RESUME_SHOWN).map(resumeRow)}</ul>
+                </details>
+              ) : null}
+            </section>
+          ) : null}
           {guest ? (
             <div className={styles.startBox}>
               <p className={styles.sub}>{copy.loginNote}</p>
@@ -482,9 +599,11 @@ export default function DestinyStoryPlay() {
                 const latest = index === session.scenes.length - 1;
                 const fresh = scene.turn === freshTurn;
                 // 막이 바뀌는 첫 장면 앞에 막 카드(번호·제목·삽화)를 세운다.
-                const opened = index === 0 || scene.act !== session.scenes[index - 1].act ? actCard(scene.act) : null;
+                const actChanged = index > 0 && scene.act !== session.scenes[index - 1].act;
+                const opened = index === 0 || actChanged ? actCard(scene.act) : null;
                 return (
                   <Fragment key={scene.turn}>
+                  {actChanged ? noteCard(session.scenes[index - 1].act) : null}
                   {opened}
                   <li
                     ref={latest ? latestRef : undefined} className={styles.scene}
@@ -493,6 +612,10 @@ export default function DestinyStoryPlay() {
                   >
                     {scene.userText ? (
                       <p className={styles.bubble}><span className={styles.srOnly}>{copy.youSaid}: </span>{scene.userText}</p>
+                    ) : null}
+                    {scene.art ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- 서버가 고른 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다.
+                      <img className={`${styles.sceneArt} ${styles.sceneCut}`} src={scene.art} width={960} height={640} alt="" decoding="async" loading="lazy" data-play="scene-art" />
                     ) : null}
                     {readLines(scene.narration).map((line, lineIndex) => (
                       <p
@@ -516,6 +639,7 @@ export default function DestinyStoryPlay() {
                   </Fragment>
                 );
               })}
+              {closingNote}
               {nextAct}
               {pending ? (
                 <li className={styles.scene} data-latest data-play="pending">
@@ -551,6 +675,10 @@ export default function DestinyStoryPlay() {
               <section className={styles.ending} aria-labelledby="destiny-play-ending" data-play="ending">
                 <p className={styles.kicker}>{copy.endingLabel}</p>
                 <h2 className={styles.endingTitle} id="destiny-play-ending">{ending.ending.title}</h2>
+                {ending.art ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- 엔딩마다 정해 둔 기존 그림 원본을 그대로 쓴다.
+                  <img className={styles.sceneArt} src={ending.art} width={960} height={640} alt="" decoding="async" loading="lazy" data-play="ending-art" />
+                ) : null}
                 <EndingScore ending={ending} />
                 <Button tier="primary" size="lg" block loading={starting} onClick={restart} data-play="restart">{copy.restart}</Button>
               </section>

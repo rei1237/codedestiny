@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { compileDestinyProfile } from '../../lib/destiny-story/profile/compile.mjs';
 import {
   validateStoryPack, createStoryState, storyPosition, applyStoryTurn, normalizeJudgment, scoreStory, resolveStoryEnding, totalTurns,
-  StoryEngineError, STORY_GRADES,
+  StoryEngineError, STORY_GRADES, storyActNotes,
 } from '../../lib/destiny-story/engine/play.mjs';
 import { MOONLIT_GUARDIAN_PACK as pack } from '../../lib/destiny-story/packs/moonlit-guardian.mjs';
 import { DESTINY_STORY_WORKS } from '../../lib/destiny-story/catalog.mjs';
@@ -24,6 +24,9 @@ test('팩 초안은 형식을 지키고, 카탈로그 작품·실제 그림 파�
   assert.equal(validateStoryPack(pack), pack);
   assert.ok(DESTINY_STORY_WORKS.some((work) => work.key === pack.key));
   for (const act of pack.acts) assert.ok(fs.existsSync(`public${act.scene}`), act.scene);
+  // 장면 그림과 엔딩 그림도 실제 파일이고, 그림마다 모델이 고를 때 읽을 설명이 있다.
+  for (const [tag, art] of Object.entries(pack.art)) assert.ok(fs.existsSync(`public${art.src}`) && art.hint, tag);
+  for (const ending of pack.endings) assert.ok(fs.existsSync(`public${ending.art}`), ending.key);
   assert.throws(() => validateStoryPack({ ...pack, endings: pack.endings.filter((e) => e.minScore > 0) }), StoryEngineError);
   assert.throws(() => validateStoryPack({ ...pack, acts: [{ ...pack.acts[0], turns: 0 }] }), StoryEngineError);
 });
@@ -108,6 +111,44 @@ test('서사 생성기 출력은 고쳐 쓰고, 본문이 비었을 때만 다�
   assert.equal(clipUserMessage('  '), null);
   assert.equal(clipUserMessage('a'.repeat(999)).length, STORY_TURN_LIMITS.userMessage);
   assert.deepEqual(STORY_TURN_RESPONSE_SCHEMA.required, ['judgment', 'narration', 'choices']);
+});
+
+test('장면 그림은 팩의 목록에서만 고르게 하고, 목록 밖의 값은 거절하지 않고 비운다', async () => {
+  const { normalizeTurnOutput, storyTurnResponseSchema, STORY_TURN_RESPONSE_SCHEMA } = await import('../../lib/destiny-story/engine/turn-output.mjs');
+  const work = DESTINY_STORY_WORKS.find((item) => item.key === pack.key);
+  const state = createStoryState(profile, pack);
+  const tags = Object.keys(pack.art);
+  const prompt = buildStoryTurnPrompt({ pack, work, state, brief: { nature: '결', growStat: 'will', grow: '장점', mend: '', help: '' }, statNames: {}, scenes: [{ narration: '앞 장면', tag: 'tea' }] });
+  assert.deepEqual(prompt.sceneTags, tags);
+  assert.deepEqual(prompt.schema.properties.scene.enum, tags);
+  assert.ok(prompt.schema.required.includes('scene'));
+  for (const tag of tags) assert.ok(prompt.user.includes(`${tag}: ${pack.art[tag].hint}`), tag);
+  assert.match(prompt.user, /직전 장면의 그림: tea/);
+  assert.equal(storyTurnResponseSchema([]), STORY_TURN_RESPONSE_SCHEMA);
+  const raw = { judgment: { stat: 'will', stance: 'practice', intensity: 2 }, narration: '본문이에요.', choices: [] };
+  assert.equal(normalizeTurnOutput({ ...raw, scene: 'tea' }, state, { sceneTags: tags }).scene, 'tea');
+  for (const bad of ['attic', '', null, 3, undefined]) {
+    const out = normalizeTurnOutput({ ...raw, scene: bad }, state, { sceneTags: tags });
+    assert.equal(out.ok, true);
+    assert.equal(out.scene, null);
+  }
+  assert.equal(normalizeTurnOutput({ ...raw, scene: 'tea' }, state).scene, null);
+});
+
+test('막 끝 집계는 그 막에서 가장 자주 고른 태도와, 장점·채울 힘을 직접 쓴 횟수를 센다', () => {
+  const lead = createStoryState(profile, pack).leadStat;
+  const growth = createStoryState(profile, pack).growthStat;
+  let state = createStoryState(profile, pack);
+  assert.deepEqual(storyActNotes(state, pack), []);
+  const first = pack.acts[0];
+  for (let index = 0; index < first.turns; index += 1) {
+    state = applyStoryTurn(state, pack, index < 2 ? { stat: 'insight', stance: 'avoid', intensity: 1 } : { stat: lead, stance: 'practice', intensity: 2 });
+  }
+  assert.deepEqual(storyActNotes(state, pack), [{ act: first.key, stat: lead, how: 'practice', grew: first.turns - 2, filled: growth ? (growth === lead ? first.turns - 2 : 0) : null }]);
+  const done = play(() => ({ stat: 'insight', stance: 'lean', intensity: 1 }));
+  const notes = storyActNotes(done, pack);
+  assert.deepEqual(notes.map((note) => note.act), pack.acts.map((act) => act.key));
+  assert.ok(notes.every((note) => note.how === 'lean' && note.stat === 'insight' && note.grew === 0));
 });
 
 test('턴 프롬프트는 뒤 막의 사건을 따로 알려 이 막에서 앞당겨 쓰지 않게 한다', () => {

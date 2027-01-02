@@ -7,6 +7,8 @@ export function createDestinyStoryStore(env) {
   const run = (operation) => withMongoRetry(env, operation);
   return {
     countByUser: (userId) => run(() => DestinyStorySession.countDocuments({ userId })),
+    // 이어 보기 목록: userId + updatedAt 인덱스(destiny_story_user_updated)를 타고, 본문(scenes)·팔자 요약(brief)은 읽지 않는다.
+    listByUser: (userId, limit) => run(() => DestinyStorySession.find({ userId }).sort({ updatedAt: -1 }).limit(limit).select("-scenes -brief").lean()),
     findOwned: (sessionId, userId) => run(() => DestinyStorySession.findOne({ sessionId, userId }).lean()),
     create: async (doc) => (await run(() => DestinyStorySession.create(doc))).toObject(),
     reserve: ({ sessionId, userId, revision, requestId, now, leaseUntil }) => run(() => DestinyStorySession.findOneAndUpdate(

@@ -6,7 +6,7 @@ import { compileDestinyProfile } from '../../lib/destiny-story/profile/compile.m
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
 import { totalTurns } from '../../lib/destiny-story/engine/play.mjs';
 import { MOONLIT_GUARDIAN_PACK as pack } from '../../lib/destiny-story/packs/moonlit-guardian.mjs';
-import { startStory, playStoryTurn, mockTurnRaw, StoryPlayError, STORY_PLAY_LIMITS } from '../../worker/destiny-story/play.js';
+import { startStory, playStoryTurn, storySessionSummary, mockTurnRaw, StoryPlayError, STORY_PLAY_LIMITS } from '../../worker/destiny-story/play.js';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
 const profile = compileDestinyProfile({ calendarType: 'solar', birthPlace: place, birthDate: '1992-08-15', birthTime: '14:30', gender: 'F' }, { asOf: '2027-01-02' });
@@ -20,6 +20,7 @@ function memoryStore() {
   return {
     rows,
     countByUser: async (userId) => [...rows.values()].filter((row) => row.userId === userId).length,
+    listByUser: async (userId, limit) => [...rows.values()].filter((row) => row.userId === userId).slice(0, limit).map(({ scenes, brief, ...rest }) => structuredClone(rest)),
     findOwned: async (sessionId, userId) => copy([...rows.values()].find((row) => row.sessionId === sessionId && row.userId === userId)),
     create: async (doc) => { rows.set(doc.sessionId, { pendingRequestId: '', pendingLeaseUntil: null, lastRequestId: '', ...structuredClone(doc) }); return copy(rows.get(doc.sessionId)); },
     reserve: async ({ sessionId, userId, revision, requestId, now, leaseUntil }) => {
@@ -139,6 +140,43 @@ test('끝까지 가면 점수와 등급이 붙은 엔딩이 저장되고, 더 �
   assert.equal(last.scenes.length, totalTurns(pack) + 1);
   assert.ok(seen.at(-1).last && seen.filter((prompt) => prompt.user.includes('새 막이 열린다')).length === pack.acts.length - 1);
   await rejects(turn(store, await load(), { requestId: 'req-after-end', revision: last.revision, choiceIndex: 0 }), 'STORY_ENDED');
+  // 엔딩 그림과 막 끝 해설 재료: 끝난 막마다 집계 하나, 해설 문장은 시작할 때 묶어 둔 팔자 해설 그대로.
+  assert.equal(last.ending.art, pack.endings.find((ending) => ending.key === last.ending.ending.key).art);
+  assert.deepEqual(last.notes.map((note) => note.act), pack.acts.map((act) => act.key));
+  assert.deepEqual(Object.keys(last.notes[0]).sort(), ['act', 'filled', 'grew', 'how', 'stat']);
+  const saved = await load();
+  assert.deepEqual(last.reading, { grow: saved.brief.grow, growStat: saved.brief.growStat, mend: saved.brief.mend || null, help: saved.brief.help || null });
+  // 장면 그림: 저장에는 태그만, 화면에는 경로만. 막 첫 장면은 막 그림이 대신하고, 같은 그림은 잇달아 다시 보이지 않는다.
+  assert.ok(saved.scenes.every((scene) => scene.tag in pack.art));
+  assert.ok(last.scenes.every((scene) => scene.tag === undefined));
+  const arts = new Set(Object.values(pack.art).map((art) => art.src));
+  let shown = null;
+  last.scenes.forEach((scene, index) => {
+    const opens = index === 0 || scene.act !== last.scenes[index - 1].act;
+    const src = pack.art[saved.scenes[index].tag].src;
+    if (opens) { assert.equal(scene.art, null); shown = pack.acts.find((act) => act.key === scene.act).scene; return; }
+    assert.equal(scene.art, src === shown ? null : src);
+    if (scene.art) { assert.ok(arts.has(scene.art)); shown = scene.art; }
+  });
+  assert.ok(last.scenes.filter((scene) => scene.art).length >= pack.acts.length);
+});
+
+test('이어 보기 목록은 본문과 판정 없이 어디까지 읽었는지만 내보낸다', async () => {
+  const store = memoryStore();
+  const { view } = await begin(store);
+  await turn(store, await store.findOwned(view.sessionId, 'u1'), { requestId: 'req-list-1', revision: 0, choiceIndex: 0 });
+  const rows = (await store.listByUser('u1', STORY_PLAY_LIMITS.sessionsPerUser)).map(storySessionSummary);
+  assert.equal(rows.length, 1);
+  assert.deepEqual(Object.keys(rows[0]).sort(), ['actIndex', 'actTitle', 'ending', 'packKey', 'sessionId', 'status', 'title', 'totalTurns', 'turn', 'updatedAt']);
+  assert.equal(rows[0].sessionId, view.sessionId);
+  assert.equal(rows[0].turn, 1);
+  assert.equal(rows[0].actTitle, pack.acts[0].title);
+  assert.equal(rows[0].totalTurns, totalTurns(pack));
+  assert.equal(rows[0].ending, null);
+  assert.doesNotMatch(JSON.stringify(rows), /"narration"|"stance"|"judgment"|"brief"/);
+  assert.equal(storySessionSummary({ ...(await store.findOwned(view.sessionId, 'u1')), packKey: 'gone' }), null);
+  assert.deepEqual(await store.listByUser('u2', 20), []);
+  assert.match(fs.readFileSync('worker/lib/destiny-story-store.js', 'utf8'), /find\(\{ userId \}\)\.sort\(\{ updatedAt: -1 \}\)\.limit\(limit\)\.select\("-scenes -brief"\)/);
 });
 
 test('저장 모델은 삭제 기한 없이 소유자·순번 조건으로만 쓰고, 플래그는 기본 꺼짐이다', async () => {
