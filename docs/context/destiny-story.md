@@ -486,3 +486,29 @@
 
 - 선택한 카드의 체크 표시, 후보 불러오기 실패 때 다시 시도 버튼, 상대 축 막대와 능력치 막대의 모양 통일.
 - 카탈로그의 연애 작품 표지(`/images/master-webtoon/yeoni/key-cut.webp`)는 인간형 그림이다. 이전에 확정한 표지라 그대로 두었다.
+
+## 18. Phase 5 진단 — 결제·안전 (2027-01-03, 읽기 전용, 구현 미승인)
+
+정적 조사만 했다. 테스트·verify·LLM 은 돌리지 않았다.
+
+### 18.1 결제
+
+- 고가 단건 본보기는 `master-love-codex`(30,000원)와 `-compat`(50,000원)이다. 가격 등록(`worker/lib/paid-feature-registry.js`), 앱 티어(`worker/lib/app-store-pricing.js`: 300코인과 500코인은 티어가 있고 350은 없다), 큐 배달(`worker/payments/consultation-products.js`), 전달 분류(`scripts/lib/paid-delivery-inventory.mjs`), 전달·환불 계약(`worker/lib/consultation-recovery-registry.js`), 보관함(`worker/lib/record-library.js`) 순으로 손댄다.
+- 주문을 이야기 1편에 고정하고 최종 실패 때 전액 환불하는 본보기는 연이 한 질문이다(`worker/yeongnyangi/per-use-access.js`, `terminal-refund.js`).
+- `direct_only` 는 이용권·월정석·Family 를 모두 막고 단건만 받는다는 뜻이다. 붙이지 않으면 Family 와 월정석으로 열린다. 예외 목록이라 `docs/payment-policy-flow.md` 개정이 함께 필요하다.
+- 결제창은 `useCoinGate().ensurePaidAccess` 를 단건 전용 옵션으로 호출한다(선례 `app/fortune-chat/question/QuestionConsultClient.tsx`). 동결 파일을 고치지 않는다.
+- 없는 것: 앞부분만 무료로 여는 서버 장치, 독자가 완결 전에 그만둘 때의 환불 규칙, 주문·턴별 원가 원장, 월 예산 차단(경보만 있다).
+- 앱은 `worker/routes/app-store.js` 의 거부 목록에 키를 넣어 막는다. 토스는 허용 목록 방식이라 등록하지 않으면 팔리지 않는다.
+- 서사 파일은 유료 흐름 CI 트리거에 없다. 결제를 붙이는 변경에서 함께 올린다.
+
+### 18.2 안전·고지
+
+- 있는 것: 프롬프트 규칙, 입력 300자 자르기, 형식 검증, 계정당 20편, noindex.
+- 없는 것: 위기·유해 입력 검사, 출력 내용 검사, `safetySettings` 지정, 속도 제한, 장면 신고, 결제 전 고지, 이야기 삭제.
+- 회원 탈퇴 처리(`worker/routes/auth.js`)가 이야기 세션을 지우지 않는다. 보관 기한도 삭제 함수도 없다.
+- 모델의 안전 차단(`LLM_CONTENT_BLOCKED`)이 일반 재시도 오류로 뭉개진다(`worker/destiny-story/play.js`).
+- 수호령 작품 팩에는 수위 규칙이 없다(연애 팩에만 있다).
+- 저장된 프로필이면 본인 것인지 묻지 않는다. 가족이나 14세 미만 자녀 카드로도 시작된다.
+- 재사용할 것: `worker/lib/concept-consult/question-safety.js`, `lib/fortune/toss-consultation-safety.mjs`, `worker/lib/rate-limit.js`, `components/fortune/AiResultReportLink.tsx`, 환불 동의 서버 강제(`worker/neo-education/billing.js`).
+- 자살예방 상담 번호는 코드에 없다(112, 1366 만 있다).
+- 약관 12조에는 턴제 이야기를 일부만 진행했을 때의 환불 기준이 없다. 처리방침에는 이야기 대화 기록의 수집·반복 전송·삭제 방법이 없다.
