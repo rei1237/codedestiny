@@ -460,7 +460,10 @@ function PreparedCheckoutClient() {
 
               <p className={styles.security}>{copy.methodNote}</p>
               <div aria-live="polite" className={styles.feedback}>
-                {gate.phase === "cancelled" ? <p style={{ whiteSpace: "pre-line" }}>{copy.cancelled}</p> : null}
+                {gate.phase === "cancelled" ? <div style={{ textAlign: "center" }}>
+                  <img src="/assets/yeongnyangi/consult-motion-v1/comfort.webp" alt="" width={72} height={72} style={{ margin: "0 auto", objectFit: "contain" }} />
+                  <p style={{ whiteSpace: "pre-line", wordBreak: "keep-all" }}>{copy.cancelled}</p>
+                </div> : null}
                 {gate.phase === "error" ? <p role="alert" style={{ whiteSpace: "pre-line" }}>{gate.message}</p> : null}
                 {gate.phase === "confirming" ? <p role="status" style={{ whiteSpace: "pre-line" }}>{gate.message}</p> : null}
               </div>

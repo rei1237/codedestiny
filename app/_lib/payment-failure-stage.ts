@@ -86,7 +86,7 @@ const EN: Record<PaymentFailureStage, StageCopy> = {
 const STAGE_COPY: Record<StageLocale, Record<PaymentFailureStage, StageCopy>> = {
   ko: {
     passCheck: { label: "결제 전", title: "아직 결제되지 않았어요", message: "이용권 상태를 잠시 확인하지 못했어요. 돈은 빠져나가지 않았어요.\n잠시 후 다시 눌러 주세요.", action: "다시 시도하기" },
-    cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요.", action: "다시 결제하기" },
+    cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "천천히 골라도 괜찮아요.\n따뜻한 차 한 잔 준비해 둘게요.", action: "돌아가기" },
     declined: { label: "결제 안 됨", title: "결제가 승인되지 않았어요", message: "돈은 빠져나가지 않았어요.\n다른 결제 수단으로 다시 시도해 주세요.", action: "다시 결제하기" },
     paidPending: { label: "결제 완료", title: "결제는 완료됐어요", message: "이용 권한 반영이 늦어지고 있어요. 다시 결제하지 마세요.\n잠시 뒤 보관함에서 확인할 수 있어요.", action: "보관함에서 확인하기" },
     unknown: { label: "확인 필요", title: "결제 결과를 아직 몰라요", message: "결제 결과를 확인하지 못했어요.\n다시 결제하기 전에 보관함을 먼저 확인해 주세요.", action: "보관함에서 확인하기" },

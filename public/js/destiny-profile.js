@@ -109,7 +109,8 @@
       directStatusRefundedDesc: '같은 주문의 처리 내역은 보관함에서 확인할 수 있어요.',
       directStatusRefundingDesc: '상담을 완성하지 못해 환불을 진행하고 있어요. 처리 상태는 보관함에서 확인할 수 있어요.',
       directStatusCancelledTitle: '결제를 취소했어요',
-      directStatusCancelledDesc: '결제되지 않았어요. 필요할 때 다시 진행해 주세요.',
+      directStatusCancelledDesc: '천천히 골라도 괜찮아요. 따뜻한 차 한 잔 준비해 둘게요.',
+      directStatusCancelledYeongnyangiDesc: '영냥이는 여기서 기다릴게요. 편할 때 다시 와요.',
       directStatusPaymentFailedTitle: '결제가 완료되지 않았어요',
       directStatusSupportCode: '문의 코드: {code}',
       // 프로필 선택 지급(출생 기반 전환 전 주문의 지급 보류 해소). {name} 은 프로필 이름.
@@ -4745,6 +4746,12 @@
       '  gap: 8px;',
       '  margin-top: 13px;',
       '}',
+      '#cdDirectResumeCard.cd-direct-cancelled { box-sizing: border-box; text-align: center; }',
+      '#cdDirectResumeCard.cd-direct-cancelled img { display: block; width: 104px; height: 104px; margin: 0 auto 10px; object-fit: contain; }',
+      '#cdDirectResumeCard.cd-direct-cancelled .cd-direct-resume-desc {',
+      '  font-size: 15px; line-height: 1.6; color: #eadac1; word-break: keep-all; text-wrap: balance;',
+      '}',
+      '#cdDirectResumeCard.cd-direct-cancelled .cd-direct-resume-dismiss { width: 100%; min-height: 46px; background:#f7dda7; color:#382332; }',
       '#cdDirectResumeCard button, #cdDirectResumeCard .cd-direct-status-library {',
       '  font: inherit;',
       '  border-radius: 12px;',
@@ -4791,7 +4798,7 @@
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
   }
 
-  function _dpShowDirectStatusCard(titleText, descText, supportCode) {
+  function _dpShowDirectStatusCard(titleText, descText, supportCode, userCancelled) {
     if (typeof document === 'undefined' || !document.body) return;
     _dpDismissDirectResumeCard();
     _dpEnsureDirectResumeCardStyle();
@@ -4799,6 +4806,16 @@
     card.id = 'cdDirectResumeCard';
     card.setAttribute('role', 'status');
     card.setAttribute('aria-live', 'polite');
+    var isYeongnyangi = window.location.pathname.indexOf('/yeongnyangi/') === 0, mascot, library;
+    if (userCancelled) {
+      card.className = 'cd-direct-cancelled';
+      mascot = document.createElement('img');
+      mascot.src = isYeongnyangi ? '/assets/yeongnyangi/consult-motion-v1/comfort.webp' : '/assets/yeongnyangi/companion/yeoni.webp';
+      mascot.alt = '';
+      mascot.width = mascot.height = 72;
+      card.appendChild(mascot);
+      if (isYeongnyangi && _dpTextLang() === 'ko') descText = _dpText('directStatusCancelledYeongnyangiDesc');
+    }
     var title = document.createElement('p');
     title.className = 'cd-direct-resume-title';
     title.textContent = titleText;
@@ -4815,20 +4832,22 @@
     }
     var actions = document.createElement('div');
     actions.className = 'cd-direct-resume-actions';
-    var library = document.createElement('a');
-    library.className = 'cd-direct-status-library';
-    library.href = window.location.pathname.indexOf('/yeongnyangi/') === 0 ? '/yeongnyangi/library/' : '/records/';
-    library.textContent = _dpText('directStatusLibrary');
+    if (!userCancelled) {
+      library = document.createElement('a');
+      library.className = 'cd-direct-status-library';
+      library.href = isYeongnyangi ? '/yeongnyangi/library/' : '/records/';
+      library.textContent = _dpText('directStatusLibrary');
+      actions.appendChild(library);
+    }
     var dismiss = document.createElement('button');
     dismiss.type = 'button';
     dismiss.className = 'cd-direct-resume-dismiss';
     dismiss.textContent = _dpText('directResumeCardDismiss');
     dismiss.addEventListener('click', _dpDismissDirectResumeCard);
-    actions.appendChild(library);
     actions.appendChild(dismiss);
     card.appendChild(actions);
     document.body.appendChild(card);
-    try { library.focus({ preventScroll: true }); } catch (_focusError) {}
+    try { (library || dismiss).focus({ preventScroll: true }); } catch (_focusError) {}
   }
 
   // 카드가 살아 있는 동안만 같은 구매 요청의 후속 상태를 받는다. 닫기/교체는 구독도 끝낸다.
@@ -5169,6 +5188,7 @@
         _dpText(userCancelled ? 'directStatusCancelledTitle' : 'directStatusPaymentFailedTitle'),
         userCancelled ? _dpText('directStatusCancelledDesc') : _dpDirectResumeText('directResumeFailed', resumeMethod),
         userCancelled ? '' : failCode,
+        userCancelled,
       );
       return;
     }

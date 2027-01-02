@@ -78,7 +78,7 @@ const FUSION_AREAS = ['타고난 성향', '인생의 시기', '연애', '결혼'
 // Preserve old fragment targets without a second visible standalone entry.
 vars.fusionSignature = '<span id="cdhFusionSignature" aria-hidden="true"></span>';
 // 덱 순서가 곧 강약이다. 대표 상담 3종(연애 비책·신년운세·인생의 책)을 Ⅰ–Ⅲ 첫 줄에 두고, 네오·연이·마스터 상담이 뒤를 잇는다.
-const storySlugByProduct = {'love-secret-ai':'love-secret','new-year-ai':'new-year','life-book-ai':'life-book','neo-operation-room':'neo','fortune-tea-house':'tea','master-love-codex':'codex'};
+const storySlugByProduct = {'love-secret-ai':'love-secret','new-year-ai':'new-year','life-book-ai':'life-book','neo-operation-room':'neo','fortune-tea-house':'tea','master-love-codex':'codex','ziwei-ai':'ziwei'};
 const signatureProducts = [
   {
     id: 'heukwol', href: '/heukwol/', title: '흑월의 경고',
@@ -174,6 +174,11 @@ const signatureProducts = [
     popupCopy: '운세마다 풀이가 다를 때, 다섯 마스터가 여섯 가지 풀이에서 같은 답이 나온 부분과 서로 다른 이유를 짚어 드려요.',
     featureKey: 'fusion-fortune-consultation', cta: '상담 살펴보기',
     resultFormat: '여섯 체계의 개별 해석 · 겹치는 흐름과 다른 관점 · 생활 영역별 실천 방향'
+  },
+  {
+    id: 'ziwei-ai', href: '/ziwei-ai/', title: '무성의 자미두수 상담',
+    popupCopy: '무성이 태어난 날과 시각으로 열두 칸의 별 지도를 펼쳐요. 일과 돈, 관계에서 내 강점이 언제 빛나는지 살펴봐요.',
+    featureKey: 'ziwei-ai-consultation', cta: '자미두수 상담 살펴보기',
   },
 ];
 for (const product of signatureProducts) {

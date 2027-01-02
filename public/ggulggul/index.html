@@ -1040,7 +1040,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta property="og:description" content="꿀꿀 운세에서 사주·자미두수·숙요점·베다점·타로·점성술을 만나보세요. 꽃돼지 연이, 네오, 영냥이와 고민에 맞는 운세와 상담을 골라보세요.">
 <meta property="og:url" content="https://code-destiny.com/ggulggul/">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-f72891a632cf">
+<meta property="og:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3a70f0e3141f">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
@@ -1049,7 +1049,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="꽃돼지 연이 운세 | 사주·타로 시작하기 – 꿀꿀 운세">
 <meta name="twitter:description" content="꿀꿀 운세에서 사주·자미두수·숙요점·베다점·타로·점성술을 만나보세요. 꽃돼지 연이, 네오, 영냥이와 고민에 맞는 운세와 상담을 골라보세요.">
-<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-f72891a632cf">
+<meta name="twitter:image" content="https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3a70f0e3141f">
 <meta name="twitter:image:alt" content="꿀꿀운세 HONEY FORTUNE — 꽃돼지 연이 카메오와 서비스 소개가 담긴 CODE DESTINY 명함 카드">
 <script type="application/ld+json">
 {
@@ -1214,7 +1214,7 @@ html:not(.cd-mobile-runtime) .cd-home-guide { content-visibility: auto; contain-
     {
       "@type": "ImageObject",
       "@id": "https://code-destiny.com/#primaryimage",
-      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-f72891a632cf",
+      "url": "https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3a70f0e3141f",
       "width": 1200,
       "height": 630
     },
@@ -6825,12 +6825,21 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode):has(#cdHomeFu
   @keyframes moon-art { from {opacity:.28;transform:scale(1.045) translateX(1%)} }
   @keyframes moon-arrive { from {opacity:.18;transform:translateY(7px)} }
 }
-#cdHomeFunnel .moon-showcase__shortcuts { gap:24px;min-height:58px; font-size:16px;font-weight:700 }
-#cdHomeFunnel .moon-showcase__shortcuts button { position:relative }
-#cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true] { color:var(--moon-gold) }
-#cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true]::after { content:''; position:absolute; left:0;right:0;bottom:1px;height:2px;background:currentColor }
-#cdHomeFunnel .moon-showcase__shortcuts label { position:relative;margin-left:auto;gap:4px }
-#cdHomeFunnel .moon-showcase__shortcuts select { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color:#29162b;background:white;font-size:16px }
+#cdHomeFunnel .moon-showcase__picker { position:relative;gap:2px }
+#cdHomeFunnel .moon-showcase__picker select { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;color:#29162b;background:white;font-size:16px }
+#cdHomeFunnel .moon-showcase__shortcuts {
+  display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;
+  margin:8px 0 2px;color:var(--moon-ink);font-size:clamp(14px,1.5vw,16px);font-weight:700;
+}
+#cdHomeFunnel .moon-showcase__shortcuts button { border-radius:8px;word-break:keep-all;line-height:1.35 }
+#cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true] {
+  color:var(--moon-gold);background:rgba(255,218,149,.12);box-shadow:inset 0 0 0 1px #f8d99b99;
+}
+@media(max-width:920px) {
+  #cdHomeFunnel .moon-showcase__shortcuts { grid-template-columns:repeat(3,minmax(0,1fr));font-size:clamp(13px,3.7vw,15px);row-gap:2px }
+  #cdHomeFunnel .moon-showcase__shortcuts button { background:rgba(18,10,32,.28) }
+  #cdHomeFunnel .moon-showcase__shortcuts [aria-pressed=true] { background:#533748 }
+}
 #cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head .gk-section-head__text { position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px }
 #cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head { display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;margin:6px 0;gap:6px }
 #cdHomeFunnel [data-moon-contents], #cdHomeFunnel .moon-compare > summary { background:transparent;border:0;padding:0;line-height:1.5;color:inherit;font:inherit;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px }
@@ -6855,12 +6864,15 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode):has(#cdHomeFu
   #cdHomeFunnel .moon-showcase .cd-consult-letter__action { padding-top:4px;gap:10px;justify-content:space-evenly }
   #cdHomeFunnel .moon-showcase .cd-consult-letter__action > a { padding:0 13px;font-size:14px;min-height:45px;gap:5px }
   #cdHomeFunnel .moon-showcase .cd-consult-letter__price { font-size:14px }
-  #cdHomeFunnel .moon-showcase__shortcuts { gap:5px;justify-content:space-between;font-size:clamp(13px,3.5vw,15px);min-height:51px;padding:0 3px }
-  #cdHomeFunnel .moon-showcase__shortcuts label { margin-left:0 }
   #cdHomeFunnel [data-moon-contents] { font-size:14px }
 }
 @media(max-width:360px) {
+  #cdHomeFunnel .moon-showcase__title { white-space:nowrap;font-size:17px }
   #cdHomeFunnel .moon-showcase__title svg { display:none }
+  #cdHomeFunnel .moon-showcase__head { padding-left:0 }
+  #cdHomeFunnel .moon-showcase [data-moon-count] { min-width:3em }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__copy h3 { font-size:21px;line-height:1.4 }
+  #cdHomeFunnel .moon-showcase .cd-consult-letter__action { flex-wrap:wrap;gap:6px }
   #cdHomeFunnel .moon-showcase:not([hidden]) + .gk-section-head :is(button,[data-moon-contents]) {font-size:12px;gap:3px}
   #cdHomeFunnel .moon-showcase .cd-consult-letter__copy { padding-inline:1px }
   #cdHomeFunnel .moon-showcase .cd-consult-letter__description { font-size:13px;letter-spacing:-.02em }
@@ -6903,7 +6915,8 @@ html:not(.neo-mode):not([data-cd-theme="neo"]) body:not(.neo-mode):has(#cdHomeFu
 <script defer src="/js/core/astro/section-client.js"></script>
 <script defer src="/js/core/astro/transits.js?v=build-196d96085efb"></script>
 <script defer src="/js/core/astro/transit-reading.js?v=build-60879c33988d"></script>
-<link rel="stylesheet" href="/styles/payment-moonlight.css?v=build-6b077ba86611">
+<link rel="stylesheet" href="/styles/payment-host.css?v=build-9d853c68f4d1">
+<link rel="stylesheet" href="/styles/payment-moonlight.css?v=build-330ff4a3d24c">
 <style id="cd-home-font-faces">@font-face{font-family:CodeDestinyRounded;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/home/ggulggul-rounded-ff57a8ab1b0b.woff2) format('woff2');unicode-range:U+20-5F,U+61-7E,U+AC00,U+AC74,U+ACB0,U+ACBD,U+ACE0,U+ACE8,U+AD81,U+AD8C,U+AE08,U+AE30,U+AE4C,U+AFC0,U+B0B4,U+B0E5,U+B124,U+B144,U+B294,U+B298,U+B2E4,U+B2E8,U+B2EC,U+B2F4,U+B300,U+B3C4,U+B458,U+B4DC,U+B5A4,U+B77C,U+B7EC,U+B7FC,U+B85C,U+B97C,U+B9CE,U+B9DE,U+BA85,U+BAA8,U+BB34,U+BB38,U+BB50,U+BBFC,U+BCF4,U+BCFC,U+BE44,U+BE5B,U+C0C1,U+C0DD,U+C11C,U+C138,U+C2E0,U+C544,U+C548,U+C54A,U+C558,U+C560,U+C57C,U+C5B4,U+C5D0,U+C5EC,U+C5F0,U+C5F4,U+C601,U+C608,U+C624,U+C640,U+C694,U+C6A9,U+C6B4,U+C6D4,U+C6F9,U+C735,U+C73C,U+C740,U+C744,U+C758,U+C774,U+C778,U+C791,U+C7A5,U+C7AC,U+C804,U+C815,U+C870,U+C9C0,U+C9C8,U+C9D1,U+CC3B,U+CC3E,U+CC45,U+CC98,U+CD08-CD09,U+CE20,U+CF58,U+CFE0,U+D0A4,U+D150,U+D230,U+D2B8,U+D45C,U+D558,U+D55C,U+D569,U+D589,U+D654,U+D751}
 @font-face{font-family:CodeDestinyBody;font-style:normal;font-weight:45 920;font-display:swap;src:url(/assets/fonts/home/ggulggul-body-1e8d80104cc3.woff2) format('woff2');unicode-range:U+20-7E,U+A9,U+B7,U+C0,U+D7,U+2014,U+2018-2019,U+203A,U+2190,U+2192,U+2197,U+2665,U+AC00-AC01,U+AC04,U+AC08,U+AC10,U+AC15,U+AC19,U+AC1C-AC1D,U+AC31,U+AC70,U+AC74,U+AC78,U+AC80,U+AC83,U+AC8C,U+ACA0,U+ACA8-ACA9,U+ACAC,U+ACB0,U+ACB9,U+ACBC-ACBD,U+ACC4,U+ACE0,U+ACE8,U+ACF5,U+ACFC,U+AD00,U+AD11,U+AD50,U+AD6C-AD6D,U+AD73,U+AD81,U+AD8C,U+ADC0,U+ADDC,U+ADE0,U+ADF8-ADF9,U+ADFC,U+AE00,U+AE08-AE09,U+AE30,U+AE34,U+AE38,U+AE4A,U+AE4C,U+AE50,U+AEBC,U+AED8,U+AF43,U+AFB8,U+AFC0,U+AFC8,U+B00C,U+B04C,U+B05D,U+B098,U+B09C,U+B0A0,U+B0A8-B0A9,U+B0AE,U+B0B4,U+B0B8,U+B0E5,U+B108,U+B113,U+B118,U+B123-B124,U+B144,U+B178,U+B193,U+B1CC,U+B204,U+B208,U+B20C,U+B220,U+B274,U+B290,U+B294,U+B298,U+B2A5,U+B2C8,U+B2D8,U+B2E4-B2E5,U+B2E8,U+B2EB-B2EC,U+B2EE,U+B2F4-B2F5,U+B2F9,U+B2FF-B300,U+B354,U+B358,U+B36E,U+B370,U+B3C4-B3C5,U+B3C8,U+B3CC,U+B3D5,U+B3D9,U+B3FC,U+B418,U+B41C,U+B420,U+B429,U+B450,U+B458,U+B46C,U+B4A4,U+B4DC,U+B4E0,U+B4E3-B4E4,U+B4EC-B4ED,U+B4F1,U+B514,U+B529-B52A,U+B530,U+B54C,U+B5A4,U+B5A8,U+B5BB-B5BC,U+B610-B611,U+B6F0,U+B73B,U+B760,U+B77C-B77D,U+B780,U+B78C-B78D,U+B791,U+B798,U+B79C,U+B7B5,U+B7EC-B7ED,U+B7F0,U+B7FC-B7FD,U+B808-B809,U+B824-B825,U+B828,U+B85C-B85D,U+B860,U+B86C,U+B8B0,U+B8CC,U+B8E8,U+B8EC,U+B958,U+B960,U+B974,U+B978,U+B97C,U+B984-B985,U+B987,U+B9AC-B9AD,U+B9B0,U+B9B4,U+B9BC-B9BD,U+B9C1,U+B9C8-B9C9,U+B9CC,U+B9CE,U+B9D0,U+B9DD-B9DE,U+B9E4,U+B9E8,U+BA38,U+BA3C,U+BA40,U+BA48,U+BA54,U+BA70,U+BA74,U+BA85,U+BAA8-BAA9,U+BAB0,U+BAB8,U+BABB,U+BABD,U+BB34,U+BB38,U+BB3B-BB3C,U+BB50,U+BB58,U+BBAC,U+BBC0,U+BBF8-BBF9,U+BBFC,U+BC00,U+BC0C-BC0D,U+BC0F,U+BC14-BC16,U+BC18,U+BC1B-BC1C,U+BC24,U+BC29,U+BC30-BC31,U+BC84,U+BC88,U+BC8C,U+BC94-BC95,U+BCA0,U+BCA4,U+BCA8,U+BCC0,U+BCC4,U+BCD1,U+BCF4-BCF5,U+BCF8,U+BCFC,U+BD09,U+BD10,U+BD80-BD81,U+BD84,U+BD88-BD89,U+BD95,U+BD99,U+BDF0,U+BE0C,U+BE14,U+BE44,U+BE4C,U+BE5B,U+BE60,U+BFCC,U+C0AC-C0AD,U+C0B0,U+C0B4,U+C0B6,U+C0C1,U+C0C8-C0C9,U+C0DD,U+C0E4,U+C11C-C11D,U+C120,U+C124,U+C12F,U+C131,U+C138,U+C13C,U+C158,U+C15C,U+C18C-C18D,U+C190,U+C1A1,U+C1E0,U+C1FC,U+C218-C219,U+C21C,U+C220,U+C228,U+C22B,U+C26C,U+C274,U+C288,U+C2A4,U+C2B5,U+C2B9,U+C2DC-C2DD,U+C2E0,U+C2E4,U+C2EC-C2ED,U+C2F6,U+C313,U+C368,U+C378,U+C37C,U+C4F0,U+C4F8,U+C528-C529,U+C544-C545,U+C548,U+C54A,U+C54C,U+C557-C558,U+C55E,U+C560,U+C57C-C57D,U+C591,U+C5B4,U+C5B8,U+C5BC,U+C5C4-C5C8,U+C5D0,U+C5D4,U+C5EC-C5ED,U+C5F0,U+C5F4,U+C601,U+C608,U+C624,U+C628,U+C62C,U+C62E,U+C634,U+C640,U+C644,U+C65C,U+C678,U+C694,U+C6A9,U+C6B0,U+C6B4,U+C6B8,U+C6C0,U+C6C3,U+C6CC,U+C6D0,U+C6D4,U+C6F9,U+C704,U+C720,U+C724,U+C735,U+C73C,U+C740,U+C744,U+C74C,U+C751,U+C758,U+C774,U+C778,U+C77C-C77D,U+C783-C785,U+C788,U+C78E,U+C790-C791,U+C794,U+C798,U+C7A0-C7A1,U+C7A5,U+C7AC,U+C800-C801,U+C804,U+C808,U+C810-C811,U+C815,U+C81C,U+C838,U+C870-C871,U+C874,U+C885,U+C88B,U+C8FC,U+C900,U+C904,U+C911,U+C988-C989,U+C98C,U+C99D,U+C9C0-C9C1,U+C9C4,U+C9C8,U+C9D1,U+C9D3,U+C9D5,U+C9DA,U+C9DC,U+CBE4,U+CC28-CC29,U+CC38,U+CC3B,U+CC3D-CC3E,U+CC44-CC45,U+CC55,U+CC98,U+CC9C,U+CCAB,U+CCAD,U+CCB4,U+CCD0,U+CD08,U+CD1D,U+CD5C,U+CD94,U+CD98,U+CD9C,U+CDA4,U+CDA9,U+CDE8,U+CE20,U+CE35,U+CE58-CE59,U+CE5C,U+CE60,U+CE68,U+CE6D,U+CE74,U+CEE4,U+CF00,U+CF54,U+CF58,U+CFE0,U+D06C,U+D070,U+D074,U+D0A4,U+D0AC,U+D0C0-D0C1,U+D0C8,U+D0D0,U+D0D5,U+D0DC-D0DD,U+D130,U+D140,U+D14C-D14D,U+D150,U+D1A0,U+D1A4,U+D1B5,U+D22C,U+D230,U+D295,U+D2B8,U+D2C0,U+D2F0,U+D305,U+D30C,U+D310,U+D328-D329,U+D37C,U+D398-D399,U+D3B4,U+D3B8,U+D3BC,U+D3C9,U+D3EC-D3ED,U+D3F0,U+D45C,U+D480,U+D488,U+D504,U+D50C,U+D53C,U+D540,U+D544,U+D551,U+D558-D559,U+D55C,U+D560,U+D568-D569,U+D56D,U+D574-D575,U+D588-D589,U+D5A5,U+D5C8,U+D5D8,U+D5E8,U+D5EC,U+D604,U+D615,U+D638,U+D63C,U+D640,U+D648,U+D64D,U+D654-D655,U+D658,U+D65C,U+D669,U+D68C,U+D69F,U+D6A8,U+D6C4,U+D734,U+D750-D751,U+D769,U+D76C,U+D770,U+D788,U+D78C,U+D798}
 </style></head>
@@ -10735,7 +10748,7 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
       </div>
     </div>
   </dialog>
-  <script type="application/json" id="cdHomeCategoryMap">{"categories":[{"id":"today","label":"오늘의 운세","legacyPurposes":["today"]},{"id":"love","label":"연애·궁합","legacyPurposes":["love","compatibility"]},{"id":"work","label":"재물·일","legacyPurposes":["money","career"]},{"id":"flow","label":"인생 흐름","legacyPurposes":["life"]},{"id":"self","label":"나·마음","legacyPurposes":["self"]},{"id":"ask","label":"질문·타로·신탁","legacyPurposes":["etc"]},{"id":"family","label":"가족·생활","legacyPurposes":["family"]}],"byService":{"daily-fortune":"today","today-hub":"today","omikuji":"today","royal-tea-oracle":"today","action:openHwatuModal":"today","stonehenge-runes":"today","href:/oracle/sikojen-povailu":"today","nakshatra-muhurta":"today","tarot-crystal-soul":"today","tarot-numerology":"today","href:/fortune-teller-fish.html":"today","action:openOlympusOracleModal":"today","love-secret-ai":"love","master-love-codex":"love","fortune-tea-house":"love","tarot-love-relationship":"love","tarot-mindscan":"love","tarot-reunion":"love","nakshatra-compat":"love","mbti-animal-compat":"love","feature:sukuyo-compatibility-ai":"love","saju-compatibility":"love","href:/saju/destiny-meeting-place":"love","action:openDestinyBias":"love","neo-operation-room":"work","tarot-ijik":"work","career-style":"work","saju":"flow","new-year-ai":"flow","life-book-ai":"flow","fusion-fortune":"flow","feature:life-fortune-ai-consultation":"flow","heukwol":"flow","karma-destiny-ai":"flow","ziwei":"flow","action:navigateToZiweiChart":"flow","action:gotoZiweiPremium":"flow","astrology":"flow","action:gotoAstrologyPremium":"flow","vedic":"flow","feature:vedic-ai-consultation":"flow","href:/vedic":"flow","sukuyo":"flow","nakshatra-ai":"flow","nakshatra":"flow","manse":"flow","destiny-compass":"flow","href:/destiny-island.html":"flow","saju-sibyl":"flow","nakshatra-vvip-codex":"flow","human-design":"self","saju-fpti":"self","psychotest":"self","physiognomy":"self","animal-destiny":"self","action:openPastLifeFaceApp":"self","palm-reading":"self","animal-totem":"self","saju-guardian":"self","action:openYeonStarHug":"self","famous-saju":"self","neville-meditation":"self","yoga-guru":"self","action:openCosmicSoulMeditation":"self","action:openTarotHealingModal":"self","action:openTarotSelfEsteemModal":"self","dream":"self","dream-psycho-analysis":"self","action:openDestinyFlowerStudio":"self","href:/blood-type-app.html":"self","tarot":"ask","fortune-chat":"ask","neo-consultation":"ask","tarot-year-fortune":"ask","tarot-celestial-harmony":"ask","href:/tarot/prompt-maker":"ask","href:/fortune/prompt-hub":"ask","juyuk-turtle":"ask","kemet-oracle":"ask","ifa-oracle":"ask","maya":"ask","geomancy-oracle":"ask","feng-shui":"family","naming-ai":"family","href:/pet-saju.html":"family"}}</script>
+  <script type="application/json" id="cdHomeCategoryMap">{"categories":[{"id":"today","label":"오늘의 운세","legacyPurposes":["today"]},{"id":"love","label":"연애·궁합","legacyPurposes":["love","compatibility"]},{"id":"work","label":"재물·일","legacyPurposes":["money","career"]},{"id":"flow","label":"인생 흐름","legacyPurposes":["life"]},{"id":"self","label":"나·마음","legacyPurposes":["self"]},{"id":"ask","label":"질문·타로·신탁","legacyPurposes":["etc"]},{"id":"family","label":"가족·생활","legacyPurposes":["family"]}],"byService":{"daily-fortune":"today","today-hub":"today","omikuji":"today","royal-tea-oracle":"today","action:openHwatuModal":"today","stonehenge-runes":"today","href:/oracle/sikojen-povailu":"today","nakshatra-muhurta":"today","tarot-crystal-soul":"today","tarot-numerology":"today","href:/fortune-teller-fish.html":"today","action:openOlympusOracleModal":"today","love-secret-ai":"love","master-love-codex":"love","fortune-tea-house":"love","tarot-love-relationship":"love","tarot-mindscan":"love","tarot-reunion":"love","nakshatra-compat":"love","mbti-animal-compat":"love","feature:sukuyo-compatibility-ai":"love","saju-compatibility":"love","href:/saju/destiny-meeting-place":"love","action:openDestinyBias":"love","neo-operation-room":"work","tarot-ijik":"work","career-style":"work","saju":"flow","new-year-ai":"flow","life-book-ai":"flow","fusion-fortune":"flow","feature:life-fortune-ai-consultation":"flow","heukwol":"flow","karma-destiny-ai":"flow","ziwei":"flow","ziwei-ai":"flow","action:navigateToZiweiChart":"flow","action:gotoZiweiPremium":"flow","astrology":"flow","action:gotoAstrologyPremium":"flow","vedic":"flow","feature:vedic-ai-consultation":"flow","href:/vedic":"flow","sukuyo":"flow","nakshatra-ai":"flow","nakshatra":"flow","manse":"flow","destiny-compass":"flow","href:/destiny-island.html":"flow","saju-sibyl":"flow","nakshatra-vvip-codex":"flow","human-design":"self","saju-fpti":"self","psychotest":"self","physiognomy":"self","animal-destiny":"self","action:openPastLifeFaceApp":"self","palm-reading":"self","animal-totem":"self","saju-guardian":"self","action:openYeonStarHug":"self","famous-saju":"self","neville-meditation":"self","yoga-guru":"self","action:openCosmicSoulMeditation":"self","action:openTarotHealingModal":"self","action:openTarotSelfEsteemModal":"self","dream":"self","dream-psycho-analysis":"self","action:openDestinyFlowerStudio":"self","href:/blood-type-app.html":"self","tarot":"ask","fortune-chat":"ask","neo-consultation":"ask","tarot-year-fortune":"ask","tarot-celestial-harmony":"ask","href:/tarot/prompt-maker":"ask","href:/fortune/prompt-hub":"ask","juyuk-turtle":"ask","kemet-oracle":"ask","ifa-oracle":"ask","maya":"ask","geomancy-oracle":"ask","feng-shui":"family","naming-ai":"family","href:/pet-saju.html":"family"}}</script>
 
   <section class="yh-home" data-yh-home aria-labelledby="cdhTitle">
     <div class="yh-hero yh-entry-scene" data-home-hero>
@@ -10761,14 +10774,14 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
       <div class="moon-showcase__title"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2a10 10 0 1 0 8 14A10 10 0 0 1 14 2Z M19 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>대표 상담</div>
       <div class="moon-showcase__controls">
         <button type="button" data-moon-step="-1" aria-label="이전 상담" data-cd-trans-attr="aria-label:home.guideCopy.signaturePrevious"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-        <span data-moon-count></span>
+        <label class="moon-showcase__picker"><span data-moon-count></span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select aria-label="대표 상담 바로 선택"><option value="0" data-cd-trans="home.webtoonCopy.fusionName" data-cd-copy="garden.home.webtoonCopy.fusionName">초융합 운세</option><option value="1" data-cd-trans="home.guideCopy.yearTitle" data-cd-copy="garden.home.guideCopy.yearTitle">신년운세</option><option value="2" data-cd-trans="featureMarketing.heukwol.fallbackTitle" data-cd-copy="garden.featureMarketing.heukwol.fallbackTitle">흑월의 경고</option><option value="3">무성의 자미두수 상담</option><option value="4" data-cd-trans="home.guideCopy.neoRoomTitle" data-cd-copy="garden.home.guideCopy.neoRoomTitle">네오의 팩폭 전략실</option><option value="5" data-cd-trans="home.webtoonCopy.yeoniTea" data-cd-copy="garden.home.webtoonCopy.yeoniTea">연이의 운명 찻집</option><option value="6" data-cd-trans="home.guideCopy.loveTitle" data-cd-copy="garden.home.guideCopy.loveTitle">연애 비책</option><option value="7" data-cd-trans="home.guideCopy.lifeTitle" data-cd-copy="garden.home.guideCopy.lifeTitle">인생의 책</option><option value="8" data-cd-trans="home.guideCopy.codexTitle" data-cd-copy="garden.home.guideCopy.codexTitle">마스터 인연의 서</option></select></label>
         <button type="button" data-moon-step="1" aria-label="다음 상담" data-cd-trans-attr="aria-label:home.guideCopy.signatureNext"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
     </div>
     <div data-moon-slot></div>
     <div class="moon-showcase__shortcuts">
-      <button type="button" data-moon-index="0">초융합</button><button type="button" data-moon-index="1" data-cd-trans="home.guideCopy.yearTitle" data-cd-copy="garden.home.guideCopy.yearTitle">신년운세</button><button type="button" data-moon-index="2" data-cd-trans="featureMarketing.heukwol.fallbackTitle" data-cd-copy="garden.featureMarketing.heukwol.fallbackTitle">흑월의 경고</button>
-      <label>전체 <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg><select aria-label="대표 상담 바로 선택"><option value="0" data-cd-trans="home.webtoonCopy.fusionName" data-cd-copy="garden.home.webtoonCopy.fusionName">초융합 운세</option><option value="1" data-cd-trans="home.guideCopy.yearTitle" data-cd-copy="garden.home.guideCopy.yearTitle">신년운세</option><option value="2" data-cd-trans="featureMarketing.heukwol.fallbackTitle" data-cd-copy="garden.featureMarketing.heukwol.fallbackTitle">흑월의 경고</option><option value="3" data-cd-trans="home.guideCopy.loveTitle" data-cd-copy="garden.home.guideCopy.loveTitle">연애 비책</option><option value="4" data-cd-trans="home.guideCopy.lifeTitle" data-cd-copy="garden.home.guideCopy.lifeTitle">인생의 책</option><option value="5" data-cd-trans="home.guideCopy.neoRoomTitle" data-cd-copy="garden.home.guideCopy.neoRoomTitle">네오의 팩폭 전략실</option><option value="6" data-cd-trans="home.webtoonCopy.yeoniTea" data-cd-copy="garden.home.webtoonCopy.yeoniTea">연이의 운명 찻집</option><option value="7" data-cd-trans="home.guideCopy.codexTitle" data-cd-copy="garden.home.guideCopy.codexTitle">마스터 인연의 서</option></select></label>
+      <button type="button" data-moon-index="0" aria-label="초융합 운세" data-cd-trans-attr="aria-label:home.webtoonCopy.fusionName">초융합</button><button type="button" data-moon-index="1" aria-label="신년운세" data-cd-trans="home.guideCopy.yearTitle" data-cd-trans-attr="aria-label:home.guideCopy.yearTitle" data-cd-copy="garden.home.guideCopy.yearTitle">신년운세</button><button type="button" data-moon-index="2" aria-label="흑월의 경고" data-cd-trans="featureMarketing.heukwol.fallbackTitle" data-cd-trans-attr="aria-label:featureMarketing.heukwol.fallbackTitle" data-cd-copy="garden.featureMarketing.heukwol.fallbackTitle">흑월의 경고</button><button type="button" data-moon-index="3" aria-label="무성의 자미두수 상담">자미두수</button><button type="button" data-moon-index="4" aria-label="네오의 팩폭 전략실" data-cd-trans-attr="aria-label:home.guideCopy.neoRoomTitle">팩폭 전략실</button><button type="button" data-moon-index="5" aria-label="연이의 운명 찻집" data-cd-trans-attr="aria-label:home.webtoonCopy.yeoniTea">운명 찻집</button><button type="button" data-moon-index="6" aria-label="연애 비책" data-cd-trans="home.guideCopy.loveTitle" data-cd-trans-attr="aria-label:home.guideCopy.loveTitle" data-cd-copy="garden.home.guideCopy.loveTitle">연애 비책</button><button type="button" data-moon-index="7" aria-label="인생의 책" data-cd-trans="home.guideCopy.lifeTitle" data-cd-trans-attr="aria-label:home.guideCopy.lifeTitle" data-cd-copy="garden.home.guideCopy.lifeTitle">인생의 책</button><button type="button" data-moon-index="8" aria-label="마스터 인연의 서" data-cd-trans="home.guideCopy.codexShort" data-cd-trans-attr="aria-label:home.guideCopy.codexTitle" data-cd-copy="garden.home.guideCopy.codexShort">인연의 서</button>
+
     </div>
   </div>
     <header class="gk-section-head"><div class="gk-section-head__text"><h2 class="gk-section-head__title" id="cdSignatureTitle" data-cd-trans="home.guideCopy.signatureFeatured" data-cd-copy="garden.home.guideCopy.signatureFeatured">대표 상담</h2><p class="gk-section-head__desc" data-cd-trans="home.gk.featuredDesc" data-cd-copy="garden.home.gk.featuredDesc">연이와 마스터들이 한 권의 책처럼 꼼꼼히 풀어줘요</p></div><button type="button" data-moon-contents aria-controls="moonContents" aria-expanded="true" data-cd-no-trans data-cd-korean-only hidden>웹툰·목차와 다른 상담</button><button type="button" class="gk-section-head__link gk-home-featured__letter" data-signature-open data-cd-no-trans data-cd-korean-only aria-haspopup="dialog" aria-controls="cdSignatureConsultPopup"><span>상담 편지 보기</span></button></header>
@@ -10797,19 +10810,12 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
           <p class="cd-consult-letter__result"><span>받는 결과</span>사주 × 자미두수 · 월별 흐름과 대응 조언</p>
           <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="heukwol-warning-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;50,000&quot;}">50,000원</span><a href="/heukwol/" data-feature-key="heukwol-warning-consultation" data-cd-price-key="heukwol-warning-consultation"  aria-label="흑월의 경고 — 내가 주의할 시기 보기">내가 주의할 시기 보기<span aria-hidden="true">→</span></a></div>
         </div>
-      </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="love-secret-ai" hidden>
-        <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/love-secret-ai-640.webp" srcset="/images/service-introductions/love-secret-ai-320.webp 320w, /images/service-introductions/love-secret-ai-640.webp 640w, /images/service-introductions/love-secret-ai.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="연이 · 서한비의 연애 비책 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.loveNames&quot;,&quot;title&quot;:&quot;@home.guideCopy.loveTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.love-secret-ai.image"></div><span>당신을 위한 달빛 상담</span></div>
-        <div class="cd-consult-letter__copy"><h3 data-cd-trans="home.guideCopy.loveTitle" data-cd-copy="garden.home.guideCopy.loveTitle">연애 비책</h3><p class="cd-consult-letter__description" data-cd-copy="garden.letter.love-secret-ai.description">내가 사랑을 표현하는 방식을 사주로 읽어요. 상대의 생년월일을 더하면 두 사람의 궁합도 함께 살펴봐요.</p>
-          <dl><dt>이런 마음에 잘 맞아요</dt><dd data-cd-trans="home.webtoonCopy.love-secret.lead" data-cd-copy="garden.home.webtoonCopy.love-secret.lead">나의 타고난 연애 성향부터 두 사람의 궁합까지.</dd></dl>
-          <p class="cd-consult-letter__result"><span>받는 결과</span>사랑을 표현하는 습관 · 서운함이 쌓이는 이유 · 다가갈 때와 지킬 거리</p>
-          <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="love-secret-ai-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><a href="/love-secret-ai/" data-feature-key="love-secret-ai-consultation" data-cd-price-key="love-secret-ai-consultation" data-pvw-paid="true" aria-label="연애 비책 — 연애 비책 시작하기" data-cd-trans-attr="aria-label:home.guideCopy.cardLabel" data-cd-vars="{&quot;title&quot;:&quot;@home.guideCopy.loveTitle&quot;,&quot;action&quot;:&quot;@home.guideCopy.loveStart&quot;}">연애 비책 시작하기<span aria-hidden="true">→</span></a></div>
-        </div>
-      </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="life-book-ai" hidden>
-        <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/life-book-ai-640.webp" srcset="/images/service-introductions/life-book-ai-320.webp 320w, /images/service-introductions/life-book-ai-640.webp 640w, /images/service-introductions/life-book-ai.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="윤달의 인생의 책 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.yunName&quot;,&quot;title&quot;:&quot;@home.guideCopy.lifeTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.life-book-ai.image"></div><span>당신을 위한 달빛 상담</span></div>
-        <div class="cd-consult-letter__copy"><h3 data-cd-trans="home.guideCopy.lifeTitle" data-cd-copy="garden.home.guideCopy.lifeTitle">인생의 책</h3><p class="cd-consult-letter__description" data-cd-copy="garden.letter.life-book-ai.description">타고난 기질과 인생의 큰 흐름을 한 권의 이야기처럼 읽어 드려요.</p>
-          <dl><dt>이런 마음에 잘 맞아요</dt><dd data-cd-trans="home.webtoonCopy.life-book.lead" data-cd-copy="garden.home.webtoonCopy.life-book.lead">지나온 장면에, 아직 읽지 못한 이유가 있다면.</dd></dl>
-          <p class="cd-consult-letter__result"><span>받는 결과</span>반복되는 선택의 이유 · 오래 써 온 재능과 강점 · 대운으로 읽는 삶의 큰 흐름</p>
-          <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="life-book-ai-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><a href="/life-book-ai/" data-feature-key="life-book-ai-consultation" data-cd-price-key="life-book-ai-consultation" data-pvw-paid="true" aria-label="인생의 책 — 인생의 책 펼치기" data-cd-trans-attr="aria-label:home.guideCopy.cardLabel" data-cd-vars="{&quot;title&quot;:&quot;@home.guideCopy.lifeTitle&quot;,&quot;action&quot;:&quot;@home.guideCopy.lifeStart&quot;}">인생의 책 펼치기<span aria-hidden="true">→</span></a></div>
+      </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="ziwei-ai" hidden>
+        <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/ziwei-ai-640.webp" srcset="/images/service-introductions/ziwei-ai-320.webp 320w, /images/service-introductions/ziwei-ai-640.webp 640w, /images/service-introductions/ziwei-ai.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="무성의 자미두수 상담 장면" loading="lazy" decoding="async"></div><span>당신을 위한 달빛 상담</span></div>
+        <div class="cd-consult-letter__copy"><h3>무성의 자미두수 상담</h3><p class="cd-consult-letter__description">무성이 태어난 날과 시각으로 열두 칸의 별 지도를 펼쳐요. 일과 돈, 관계에서 내 강점이 언제 빛나는지 살펴봐요.</p>
+          <dl><dt>이런 마음에 잘 맞아요</dt><dd data-cd-trans="home.webtoonCopy.ziwei.lead">힘을 쏟는데, 같은 자리에서 막힌다면.</dd></dl>
+          <p class="cd-consult-letter__result"><span>받는 결과</span>타고난 성향과 강점 · 일·돈·관계에서 잘 풀리는 자리 · 막힐 때 다시 살펴볼 선택</p>
+          <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="ziwei-ai-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><a href="/ziwei-ai/" data-feature-key="ziwei-ai-consultation" data-cd-price-key="ziwei-ai-consultation" data-pvw-paid="true" aria-label="무성의 자미두수 상담 — 자미두수 상담 살펴보기">자미두수 상담 살펴보기<span aria-hidden="true">→</span></a></div>
         </div>
       </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="neo-operation-room" hidden>
         <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/neo-operation-room-640.webp" srcset="/images/service-introductions/neo-operation-room-320.webp 320w, /images/service-introductions/neo-operation-room-640.webp 640w, /images/service-introductions/neo-operation-room.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="네오의 네오의 팩폭 전략실 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.neoName&quot;,&quot;title&quot;:&quot;@home.guideCopy.neoRoomTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.neo-operation-room.image"></div><span>당신을 위한 달빛 상담</span></div>
@@ -10825,6 +10831,20 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
           <p class="cd-consult-letter__result"><span>받는 결과</span>마음에 걸린 고민 정리 · 고민에 맞는 상담 선택 · 내가 바꿀 수 있는 행동</p>
           <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="fortune-tea-house-tarot-consultation" data-cd-trans="home.simple.priceFrom" data-cd-vars="{&quot;amount&quot;:&quot;5,000&quot;}">5,000원부터</span><a href="/fortune-tea-house/" data-feature-key="fortune-tea-house-tarot-consultation" data-cd-price-key="fortune-tea-house-tarot-consultation" data-pvw-paid="true" aria-label="연이의 운명 찻집 — 운명 찻집 들어가기" data-cd-trans-attr="aria-label:home.guideCopy.cardLabel" data-cd-vars="{&quot;title&quot;:&quot;@home.webtoonCopy.yeoniTea&quot;,&quot;action&quot;:&quot;@home.guideCopy.teaStart&quot;}">운명 찻집 들어가기<span aria-hidden="true">→</span></a></div>
         </div>
+      </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="love-secret-ai" hidden>
+        <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/love-secret-ai-640.webp" srcset="/images/service-introductions/love-secret-ai-320.webp 320w, /images/service-introductions/love-secret-ai-640.webp 640w, /images/service-introductions/love-secret-ai.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="연이 · 서한비의 연애 비책 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.loveNames&quot;,&quot;title&quot;:&quot;@home.guideCopy.loveTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.love-secret-ai.image"></div><span>당신을 위한 달빛 상담</span></div>
+        <div class="cd-consult-letter__copy"><h3 data-cd-trans="home.guideCopy.loveTitle" data-cd-copy="garden.home.guideCopy.loveTitle">연애 비책</h3><p class="cd-consult-letter__description" data-cd-copy="garden.letter.love-secret-ai.description">내가 사랑을 표현하는 방식을 사주로 읽어요. 상대의 생년월일을 더하면 두 사람의 궁합도 함께 살펴봐요.</p>
+          <dl><dt>이런 마음에 잘 맞아요</dt><dd data-cd-trans="home.webtoonCopy.love-secret.lead" data-cd-copy="garden.home.webtoonCopy.love-secret.lead">나의 타고난 연애 성향부터 두 사람의 궁합까지.</dd></dl>
+          <p class="cd-consult-letter__result"><span>받는 결과</span>사랑을 표현하는 습관 · 서운함이 쌓이는 이유 · 다가갈 때와 지킬 거리</p>
+          <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="love-secret-ai-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><a href="/love-secret-ai/" data-feature-key="love-secret-ai-consultation" data-cd-price-key="love-secret-ai-consultation" data-pvw-paid="true" aria-label="연애 비책 — 연애 비책 시작하기" data-cd-trans-attr="aria-label:home.guideCopy.cardLabel" data-cd-vars="{&quot;title&quot;:&quot;@home.guideCopy.loveTitle&quot;,&quot;action&quot;:&quot;@home.guideCopy.loveStart&quot;}">연애 비책 시작하기<span aria-hidden="true">→</span></a></div>
+        </div>
+      </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="life-book-ai" hidden>
+        <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/life-book-ai-640.webp" srcset="/images/service-introductions/life-book-ai-320.webp 320w, /images/service-introductions/life-book-ai-640.webp 640w, /images/service-introductions/life-book-ai.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="윤달의 인생의 책 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.yunName&quot;,&quot;title&quot;:&quot;@home.guideCopy.lifeTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.life-book-ai.image"></div><span>당신을 위한 달빛 상담</span></div>
+        <div class="cd-consult-letter__copy"><h3 data-cd-trans="home.guideCopy.lifeTitle" data-cd-copy="garden.home.guideCopy.lifeTitle">인생의 책</h3><p class="cd-consult-letter__description" data-cd-copy="garden.letter.life-book-ai.description">타고난 기질과 인생의 큰 흐름을 한 권의 이야기처럼 읽어 드려요.</p>
+          <dl><dt>이런 마음에 잘 맞아요</dt><dd data-cd-trans="home.webtoonCopy.life-book.lead" data-cd-copy="garden.home.webtoonCopy.life-book.lead">지나온 장면에, 아직 읽지 못한 이유가 있다면.</dd></dl>
+          <p class="cd-consult-letter__result"><span>받는 결과</span>반복되는 선택의 이유 · 오래 써 온 재능과 강점 · 대운으로 읽는 삶의 큰 흐름</p>
+          <div class="cd-consult-letter__action"><span class="cd-consult-letter__price" data-cd-play-price data-cd-play-feature="life-book-ai-consultation" data-cd-trans="home.overseasCopy.krwAmount" data-cd-vars="{&quot;amount&quot;:&quot;30,000&quot;}">30,000원</span><a href="/life-book-ai/" data-feature-key="life-book-ai-consultation" data-cd-price-key="life-book-ai-consultation" data-pvw-paid="true" aria-label="인생의 책 — 인생의 책 펼치기" data-cd-trans-attr="aria-label:home.guideCopy.cardLabel" data-cd-vars="{&quot;title&quot;:&quot;@home.guideCopy.lifeTitle&quot;,&quot;action&quot;:&quot;@home.guideCopy.lifeStart&quot;}">인생의 책 펼치기<span aria-hidden="true">→</span></a></div>
+        </div>
       </article><article class="cd-consult-letter__slide" data-signature-letter-slide data-cd-service="master-love-codex" hidden>
         <div class="cd-consult-letter__visual"><div class="cd-consult-letter__portrait"><img src="/images/service-introductions/master-love-codex-640.webp" srcset="/images/service-introductions/master-love-codex-320.webp 320w, /images/service-introductions/master-love-codex-640.webp 640w, /images/service-introductions/master-love-codex.webp 1536w" sizes="(max-width: 699px) 220px, 300px" width="640" height="427" alt="마스터의 마스터 인연의 서 상담 장면" data-cd-trans-attr="alt:home.guideCopy.sceneAlt" data-cd-vars="{&quot;name&quot;:&quot;@home.guideCopy.masterName&quot;,&quot;title&quot;:&quot;@home.guideCopy.codexTitle&quot;}" loading="lazy" decoding="async" data-cd-image="garden.letter.master-love-codex.image"></div><span>당신을 위한 달빛 상담</span></div>
         <div class="cd-consult-letter__copy"><h3 data-cd-trans="home.guideCopy.codexTitle" data-cd-copy="garden.home.guideCopy.codexTitle">마스터 인연의 서</h3><p class="cd-consult-letter__description" data-cd-copy="garden.letter.master-love-codex.description">비슷한 연애 고민이 반복되는 이유를 나의 인연 패턴부터 읽어보세요.</p>
@@ -10836,7 +10856,7 @@ html:not(.neo-mode) .moon-story-entry__pig--yeon {
     </div>
     <footer class="cd-consult-letter__footer"><nav class="cd-consult-letter__controls" aria-label="대표 상담 이동" data-cd-trans-attr="aria-label:home.guideCopy.signatureNavigation">
       <button type="button" data-signature-letter-prev aria-label="이전 상담" data-cd-trans-attr="aria-label:home.guideCopy.signaturePrevious"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span data-cd-trans="home.guideCopy.signaturePrevious" data-cd-copy="garden.home.guideCopy.signaturePrevious">이전 상담</span></button>
-      <div class="cd-consult-letter__position"><span class="cd-consult-letter__dots"><button type="button" data-signature-letter-dot="0" aria-label="초융합 운세 보기" aria-pressed="true"></button><button type="button" data-signature-letter-dot="1" aria-label="신년운세 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="2" aria-label="흑월의 경고 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="3" aria-label="연애 비책 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="4" aria-label="인생의 책 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="5" aria-label="네오의 팩폭 전략실 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="6" aria-label="연이의 운명 찻집 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="7" aria-label="마스터 인연의 서 보기" aria-pressed="false"></button></span><span data-signature-letter-position>1 / 8</span></div>
+      <div class="cd-consult-letter__position"><span class="cd-consult-letter__dots"><button type="button" data-signature-letter-dot="0" aria-label="초융합 운세 보기" aria-pressed="true"></button><button type="button" data-signature-letter-dot="1" aria-label="신년운세 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="2" aria-label="흑월의 경고 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="3" aria-label="무성의 자미두수 상담 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="4" aria-label="네오의 팩폭 전략실 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="5" aria-label="연이의 운명 찻집 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="6" aria-label="연애 비책 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="7" aria-label="인생의 책 보기" aria-pressed="false"></button><button type="button" data-signature-letter-dot="8" aria-label="마스터 인연의 서 보기" aria-pressed="false"></button></span><span data-signature-letter-position>1 / 9</span></div>
       <button type="button" data-signature-letter-next aria-label="다음 상담" data-cd-trans-attr="aria-label:home.guideCopy.signatureNext"><span data-cd-trans="home.guideCopy.signatureNext" data-cd-copy="garden.home.guideCopy.signatureNext">다음 상담</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     </nav><button type="button" class="cd-consult-letter__today" data-signature-letter-today>오늘은 그만 보기<span>한국 시간 자정까지</span></button></footer>
     </div>
@@ -20275,7 +20295,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
      DCL 이고, 하는 일은 첫 페인트가 아니라 프로필 카드 강화다. high 로 두면 그 다운로드가 LCP
      히어로 이미지 preload 와 같은 우선순위 슬롯을 놓고 경쟁해 LCP 를 늦춘다. low 도 쓰지 않는다 —
      DCL 이 defer 실행을 기다리므로 지나치게 내리면 DCL 자체가 밀린다. 기본값이 맞다. -->
-<script defer src="/js/destiny-profile.js?v=build-1bdef03af360" data-marker="profile-card-date-input-v20260624"></script>
+<script defer src="/js/destiny-profile.js?v=build-6e23d939a24c" data-marker="profile-card-date-input-v20260624"></script>
 <!-- 오늘의 운세 허브 계산 코어. 히어로 직후 첫 화면이라 지연 로더(data-cd-noncritical-src)에 태우지 않는다.
      defer 라 DOMContentLoaded 전에 실행이 끝나고, destiny-profile.js 뒤에 두어 dpGetDataForVedic() 이 먼저 준비된다. -->
 <script defer src="/js/fortune-gateway.js?v=build-4bc5b80fb7f9" data-marker="fortune-gateway-v1"></script>
@@ -20283,7 +20303,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
      운명의 문 디스커버와 전체 서비스 인덱스가 이 한 벌을 함께 쓴다. 인라인으로 되돌리지 말 것 —
      8KB 를 넘으면 외부 청크로 빠지며 data-marker 가 사라진다.
      🔴 레지스트리가 엔진보다 먼저 실행돼야 한다(defer 는 문서 순서를 지킨다). -->
-<script defer src="/js/core/service-registry.js?v=build-d8a83b034535" data-marker="cd-home-service-registry-v20260819"></script>
+<script defer src="/js/core/service-registry.js?v=build-76d9d3651399" data-marker="cd-home-service-registry-v20260819"></script>
 <script defer src="/js/core/home-service-finder.js?v=build-22c70cf54cba" data-marker="cd-home-service-finder-v20260819"></script>
 <script defer src="/js/core/shell-sheet.js?v=build-da33f4e5c013"></script>
 <script defer src="/js/core/saju/reading-navigation.js"></script>
@@ -20302,7 +20322,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
 <script data-cd-lazy-src="/js/core/saju/basicFortunePresentation.js?v=build-da28b8fe8b5d" data-cd-mobile-delay="1"></script>
 <script data-cd-lazy-src="/js/core/saju/modalProfileState.js" data-cd-mobile-delay="1"></script>
 <script data-cd-noncritical-src="/js/core/premium-chapter-orchestrator.js?v=build-ba2380db1771" data-cd-mobile-delay="1" data-cd-lowend-skip="1"></script>
-<script defer src="/js/core/index-inline-runtime.js?v=build-b86fba4b284e" data-cd-saju-prompt-marker="saju-ai-consultation-flow-v20260706 saju-ai-calibration-v20260706 saju-ai-llm-result-v20260625 sukuyo-guardian-drawing-v20260625 sukuyo-pastlife-v2-20260621" data-cd-kemet-ai-prompt-marker="kemet-ai-prompt-generator-v20260619"></script>
+<script defer src="/js/core/index-inline-runtime.js?v=build-eca8b6f90189" data-cd-saju-prompt-marker="saju-ai-consultation-flow-v20260706 saju-ai-calibration-v20260706 saju-ai-llm-result-v20260625 sukuyo-guardian-drawing-v20260625 sukuyo-pastlife-v2-20260621" data-cd-kemet-ai-prompt-marker="kemet-ai-prompt-generator-v20260619"></script>
 <script defer src="/js/pwa-install-prompt.js?v=build-1c2525b7d8f2"></script>
 <script data-cd-lazy-src="/js/admin-flower.js" data-cd-mobile-delay="2"></script>
 <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
@@ -20422,7 +20442,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     if (!shareUrl) return Promise.reject(new Error('share_url_missing'));
     // 지금 보고 있는 언어의 셸·미리보기 카드로 공유한다(js/share.js). 아직 안 실렸으면 서버 URL 그대로.
     if (typeof window.cdLocalizeShareUrl === 'function') shareUrl = window.cdLocalizeShareUrl(shareUrl);
-    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-f72891a632cf';
+    var shareImageUrl = 'https://code-destiny.com/og/code-destiny-og-vvip.png?v=build-3a70f0e3141f';
     if (typeof window.cdLocalizeShareImage === 'function') shareImageUrl = window.cdLocalizeShareImage(shareImageUrl);
     renderShareUrl(shareUrl, tr('kakaoReferral.rewardReady', '초대 링크가 준비됐어요. 친구 가입 완료 시 추천 보상이 지급됩니다.'));
     return loadKakaoSdk(payload.kakaoJavascriptKey).then(function(ok){
@@ -23890,7 +23910,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
   // 모르는 업무 거절(로그인·프로필 등 서버 문구)은 null 로 두어 기존 문구를 유지한다.
   var CD_PAYMENT_STAGE_FALLBACK = {
     passCheck: { title: '아직 결제되지 않았어요', message: '이용권 상태를 잠시 확인하지 못했어요. 돈은 빠져나가지 않았어요.\n잠시 후 다시 눌러 주세요.', action: '다시 시도하기' },
-    cancelled: { title: '결제를 취소했어요', message: '돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요.', action: '다시 결제하기' },
+    cancelled: { title: '결제를 취소했어요', message: '천천히 골라도 괜찮아요.\n따뜻한 차 한 잔 준비해 둘게요.', action: '돌아가기' },
     declined: { title: '결제가 승인되지 않았어요', message: '돈은 빠져나가지 않았어요.\n다른 결제 수단으로 다시 시도해 주세요.', action: '다시 결제하기' },
     paidPending: { title: '결제는 완료됐어요', message: '이용 권한 반영이 늦어지고 있어요. 다시 결제하지 마세요.\n잠시 뒤 보관함에서 확인할 수 있어요.', action: '보관함에서 확인하기' },
     unknown: { title: '결제 결과를 아직 몰라요', message: '결제 결과를 확인하지 못했어요.\n다시 결제하기 전에 보관함을 먼저 확인해 주세요.', action: '보관함에서 확인하기' }
@@ -26055,7 +26075,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     // 2026-12-19: 결제가 끝나지 않은 단계가 실려 오면 그 단계 제목을 쓴다("결제 확인 실패" 대신).
     if (detail && detail.paymentStage && /^(error|paymentFailed|noEntitlement)$/.test(String(status || ''))) {
       var stageCopy = _cdPaymentStageCopy(String(detail.paymentStage));
-      return { title: stageCopy.title, message: text || stageCopy.message, mode: 'payment-stage' };
+      return { title: stageCopy.title, message: detail.paymentStage === 'cancelled' ? stageCopy.message : text || stageCopy.message, mode: 'payment-stage' };
     }
     var kind = _cdResolvePaymentWaitKind(Object.assign({ status: status, message: text }, detail || {}));
     var paymentType;
@@ -26173,6 +26193,11 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
       '.cd-paid-gate__skeleton span:nth-child(2){width:82%}.cd-paid-gate__skeleton span:nth-child(3){width:64%}',
       '.cd-paid-gate__pay{display:none;margin-top:18px;width:100%;min-height:48px;border:0;border-radius:8px;background:#fef3c7;color:#0f172a;font-size:14px;font-weight:900;cursor:pointer}',
       '#cdPaidFeatureGate[data-ready-pay="1"] .cd-paid-gate__pay{display:block}',
+      '#cdPaidFeatureGate[data-cancelled="1"] :is(.cd-paid-gate__eyebrow,.cd-paid-gate__cost){display:none!important}',
+      '#cdPaidFeatureGate[data-cancelled="1"] .cd-paid-gate__sprite{display:none}',
+      '#cdPaidFeatureGate:not([data-cancelled="1"]) .cd-pay-host{display:none}',
+      '#cdPaidFeatureGate[data-cancelled="1"] .cd-pay-host{margin:0 0 20px}',
+      '#cdPaidFeatureGate[data-cancelled="1"] .cd-paid-gate__message{font-size:16px;line-height:1.7;color:#fff4da}',
       '#cdPaidFeatureGate[data-skeleton="0"] .cd-paid-gate__skeleton{display:none}',
       '@keyframes cdPaidGatePulse{from{opacity:.42}to{opacity:1}}',
       '@media(max-width:767px){#cdPaidFeatureGate{align-items:flex-end;padding:0 0 env(safe-area-inset-bottom,0px)}.cd-paid-gate__panel{width:100%;max-height:min(76dvh,calc(100dvh - 24px - env(safe-area-inset-top,0px)));overflow:auto;border-radius:8px 8px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px))}.cd-paid-gate__handle{display:block}}'
@@ -26186,6 +26211,7 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     gate.innerHTML =
       '<div class="cd-paid-gate__panel">' +
         '<div class="cd-paid-gate__handle"></div>' +
+        '<div class="cd-pay-host" data-host="yeoni" data-step="cancelled"><div class="cd-pay-art" aria-hidden="true"><span></span></div></div>' +
         '<div class="cd-paid-gate__sprite" aria-hidden="true"><div class="cd-paid-gate__sprite-frame" id="cdPaidGateSpriteFrame"></div></div>' +
         '<div class="cd-paid-gate__top">' +
           '<div><p class="cd-paid-gate__eyebrow" id="cdPaidGateEyebrow">' + escapeHtml(_cdPaymentI18n('payment.loader.eyebrow', '달빛 결제 확인')) + '</p><h2 class="cd-paid-gate__title" id="cdPaidGateTitle">' + escapeHtml(_cdPaymentI18n('payment.gate.skeleton.title', '이용권 확인 중')) + '</h2></div>' +
@@ -26399,6 +26425,11 @@ html:not(.neo-mode) #resultPage .pf-showcase__yeoni{display:block;width:96px;hei
     // 반영 지연·결과 모름은 다시 결제하지 않게 보관함으로 보낸다(클릭 처리는 _cdEnsurePaidFeatureGateShell).
     var gateStage = (/^(error|paymentFailed|noEntitlement)$/.test(status) && opts.paymentStage) ? String(opts.paymentStage) : '';
     _cdPaidFeatureGateState.paymentStage = gateStage;
+    gate.dataset.cancelled = gateStage === 'cancelled' ? '1' : '0';
+    if (gateStage === 'cancelled') {
+      var guide = gate.querySelector('.cd-pay-host');
+      if (guide) guide.dataset.host = /^\/(yeongnyangi|checkout)(\/|$)/.test(location.pathname) ? 'yeongnyangi' : 'yeoni';
+    }
     var gatePayEl = document.getElementById('cdPaidGatePay');
     if (gateStage) {
       gate.dataset.readyPay = '1';
@@ -34164,7 +34195,7 @@ function updateBadge() {
 <!-- jsPDF removed from initial bundle; load on demand only if a feature requires it -->
 <script data-cd-noncritical-src="/js/sibyl-system.js?v=build-b753941981e2" data-cd-mobile-delay="2" data-cd-lowend-skip="1"></script>
 <script src="/js/cd-lazy-feature-loader.js?v=build-aad4f0ed0aa8" defer></script>
-<script type="module" src="/js/app.js?v=build-6580ff32517a"></script>
+<script type="module" src="/js/app.js?v=build-eab0271d76d2"></script>
 <!-- Feature Preview Panel v2 -->
 <template id="tilePvwOverlayTemplate" data-component="MobileFeatureBottomSheetTemplate">
 <div id="tilePvwOverlay" class="tile-pvw-overlay cd-detail-overlay MobileFeatureBottomSheet" data-cd-detail-overlay="" data-component="MobileFeatureBottomSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tilePvwTitle" data-marker="main-overlay-dedupe-v20260625 mobile-feature-bottom-sheet-v20260701 feature-marketing-detail-v20260702">
@@ -34588,7 +34619,7 @@ function updateBadge() {
 (function(){
   'use strict';
   var D={
-    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-f72891a632cf',fallbackCta:'운명 카드 만들기'},
+    '#destinyCardForm':{cat:'사주 · 무료 운명 카드',fallbackTitle:'🌙 나의 달빛 운명 카드',tagline:'생년월일과 출생시간을 바탕으로 사주, 오늘의 흐름, 궁합, 별자리 서비스로 이어지는 기본 프로필을 만듭니다.',feats:['이름·생년월일·출생시간 기반 기본 운명 카드 생성','출생 시간을 모르면 사주는 시주를 제외하고 해석','사주 결과와 주요 운세 서비스 바로가기 자동 연결','저장한 프로필로 무료·프리미엄 리딩을 더 빠르게 시작'],cost:'✨ 무료',ct:'free',img:'/fuctionassets/%EC%82%AC%EC%A3%BC%EB%B3%B4%EB%8A%94%20%EC%97%B0%EC%9D%B4.webp?v=build-3a70f0e3141f',fallbackCta:'운명 카드 만들기'},
     gotoZiweiPremium:{cat:'프리미엄 · 자미두수 상담',fallbackTitle:'자미두수 상담',tagline:'명궁·신궁·12궁·사화·대운·세운 흐름을 바탕으로 지금의 질문에 답합니다.',feats:['입력은 무료 — 상담 생성 버튼을 누를 때 30,000원 단건 결제 또는 이용권·월정석 확인','결제 확인이 끝나면 상담문이 바로 생성','명궁·재백·관록·부부·질액궁을 질문에 맞춰 연결 해석','상담 결과를 화면에서 바로 확인하고 PDF로 저장'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/ziwei-ai.webp",fallbackCta:'자미두수 상담 받기'},
     '/neo-operation-room':{cat:'프리미엄 · 팩폭 전략실',fallbackTitle:'네오의 팩폭 전략실',tagline:'사주·자미두수·베다점·점성술의 지도를 한 장의 전략처럼 펼쳐, 지금 밀리는 전선과 다시 잡아야 할 기준을 또렷하게 짚습니다.',feats:['30,000원 상담 이용권 확인','결제 완료 후 네오의 작전실로 바로 이동','사주·자미두수·베다·점성술 중 고른 점술 하나로 짚는 상담','현재 고민에 맞춘 선택 기준과 다음 행동 정리'],cost:'30,000원 · 심층 상담',ct:'paid',img:"/images/service-introductions/neo-operation-room.webp",fallbackCta:'작전실 열기'},
     openNamingPromptModal:{cat:'작명 · 심층 상담',fallbackTitle:'훈민정음 작명소',tagline:'생년월일시와 원하는 이름 조건을 바탕으로 용신·소리오행·한자 의미·수리 풀이를 종합해 사주에 맞춰 이름 후보를 짓고, 그 결과를 만든 프롬프트 원문까지 함께 드립니다.',feats:['입력과 무료 초안 추천은 무료로 열립니다','프리미엄 작명 시작 시 30,000원 단건 결제 또는 이용권·월정석 확인이 진행됩니다','사주 보완, 인명용 한자, 소리오행, 자원오행, 원형이정 수리를 종합한 완성형 결과 제공','결제 검증 후 전문가 작명 결과와 PDF 저장, 생성에 사용된 프롬프트 원문까지 다시 확인할 수 있습니다'],cost:'30,000원 · 이용권/월정석 가능',ct:'paid',img:"/images/service-introductions/naming-ai.webp",fallbackCta:'작명 시작하기'},

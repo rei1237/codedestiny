@@ -23,12 +23,11 @@ import {ONE_QUESTION_PLANS} from '@/worker/yeongnyangi/fortune/ask/one-question'
 import styles from './yeongnyangi-checkout.module.css';
 import {FLOW_V2} from '@/lib/flow-v2/flags.mjs';
 import PaymentSheet,{type PaymentSheetGateArgs,type PaymentSheetPacks} from '@/app/consultations/[slug]/_flow-v2/PaymentSheet';
-import {paymentFailureStageCopy,type PaymentFailureStage} from '@/app/_lib/payment-failure-stage';
+import type {PaymentFailureStage} from '@/app/_lib/payment-failure-stage';
 
-const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요. 상담 내용은 그대로 남아 있어요.';
-// 2026-12-19: 결제가 끝나지 않은 단계별 안내. 취소는 상담 내용이 남는다는 말을, 5·6단계는 영냥이 보관함을 가리킨다.
+const CHECKOUT_CANCELLED_MESSAGE='결제를 취소했어요.\n영냥이는 여기서 기다릴게요. 편할 때 다시 와요.';
 function checkoutStageMessage(stage:PaymentFailureStage,reason=''):string{
- return stage==='cancelled'?`${CHECKOUT_CANCELLED_MESSAGE}\n${paymentFailureStageCopy('cancelled','ko').message}`:checkoutPaymentStageText(stage,'ko',reason);
+ return stage==='cancelled'?CHECKOUT_CANCELLED_MESSAGE:checkoutPaymentStageText(stage,'ko',reason);
 }
 
 export type ConsultationCheckoutDraft={product:Product;question:string;chapters:number;children:ReactNode;ready:boolean;hint?:string;onLogin?:()=>void;onPrepare:()=>Promise<FortuneRecord|undefined>};
@@ -215,10 +214,12 @@ export default function YeongnyangiCheckout({draft}:{draft:ConsultationCheckoutD
     </>}
     <p className={styles.legal}>결제 전 필요한 정보를 모두 확인해요.</p>
     <p className={styles.legal}><a href={policyHrefs.terms}>이용약관</a> · <a href={policyHrefs.refund}>환불 안내</a> · <a href={policyHrefs.support}>문의하기</a></p>
-    <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">{message}</p>
-    {/* 취소한 상담도 영냥이 보관함에 결제 대기로 남는다 — 다시 볼 곳을 한 줄로 둔다. 게이트 호출은 그대로. */}
-    {message===CHECKOUT_CANCELLED_MESSAGE&&<a className={styles.libraryLink} href="/records/?source=yeongnyangi">영냥이 보관함에서 다시 보기</a>}
-    {message&&!busy&&signedIn&&<button type="button" onClick={()=>setRevision(value=>value+1)}>보유 혜택 다시 확인하기</button>}
+    <p ref={feedback} tabIndex={-1} className={styles.feedback} role="status">
+     {message===CHECKOUT_CANCELLED_MESSAGE
+      ? <span className={styles.cancelled}><Image src="/assets/yeongnyangi/consult-motion-v1/comfort.webp" width={72} height={72} alt=""/>{message}</span>
+      : message}
+    </p>
+    {message&&message!==CHECKOUT_CANCELLED_MESSAGE&&!busy&&signedIn&&<button type="button" onClick={()=>setRevision(value=>value+1)}>보유 혜택 다시 확인하기</button>}
    </aside>
   </div>
  </section>;

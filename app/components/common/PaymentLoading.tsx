@@ -14,7 +14,7 @@ import {
   type PaymentType,
 } from "@/constants/loadingMessages";
 import { PaymentWelcome } from "./PaymentWelcome";
-import { MeditatingYeongnyangi, MEDITATING_YEONGNYANGI } from "./MeditatingYeongnyangi";
+import { PaymentHost } from "./PaymentCancelledNotice";
 import styles from "./payment-loading.module.css";
 
 export type PaymentLoadingProps = {
@@ -233,13 +233,6 @@ export default function PaymentLoading({
   const [loadingPhase, setLoadingPhase] = useState<LoadingMotionPhase>("fresh");
   const [locale, setLocale] = useState<LoadingLocale>("ko");
 
-  useEffect(() => {
-    if (!open) return;
-    if (typeof window === "undefined") return;
-    const img = new window.Image();
-    img.decoding = "async";
-    img.src = MEDITATING_YEONGNYANGI;
-  }, [open]);
 
   // 🔴 참조 카운트 공용 락만 쓴다. 직접 스냅샷·복원하면 다른 화면의 락과 해제 순서가 엇갈릴 때
   //    "hidden" 을 되살려 다음 화면의 스크롤이 막힌다.
@@ -333,13 +326,14 @@ export default function PaymentLoading({
 
   if ((variant === "pass-applied" || variant === "payment-complete") && typeof window !== "undefined") {
     return <PaymentWelcome title={locale === "ko" ? (isPassAppliedVariant ? "이용권이 적용됐어요." : statusMessage === "월정석이 적용됐어요." ? "월정석이 적용됐어요." : "결제가 확인됐어요.") : resolvedTitle}
-      description={locale === "ko" ? (window.location.pathname.startsWith("/fusion-fortune") ? "질문에 맞춰 상담을 준비할게요." : "이용하실 콘텐츠를 준비할게요.") : resolvedDescription} />;
+      description={locale === "ko" ? (/^\/(yeongnyangi|checkout)(\/|$)/.test(window.location.pathname) ? "이제 네 이야기를 펼쳐 볼게." : window.location.pathname.startsWith("/fusion-fortune") ? "질문에 맞춰 상담을 준비할게요." : "이제 손님의 이야기에 귀 기울일게요.") : resolvedDescription} />;
   }
   const night = typeof window !== 'undefined' && /^\/(yeongnyangi|checkout)(\/|$)/.test(window.location.pathname);
   return <div className={styles.backdrop} data-yn-night={night ? '' : undefined} role="status" aria-live="polite" aria-busy="true"
     data-payment-loading-variant={variant} data-loading-phase={loadingPhase} data-payment-loading-marker={UNIFIED_PAYMENT_MARKER}>
     <div className={styles.card}>
-      <MeditatingYeongnyangi />
+      <PaymentHost locale={locale} yeongnyangi={night}
+        step={resolvedStage === "result_loading" ? "saving" : resolvedStage === "pg_processing" ? (variant === "checkout" ? "preparing" : "checking") : "opening"} />
       <h2>{resolvedTitle}</h2>
       {shouldShowDescription && <p className={styles.description}>{resolvedDescription}</p>}
       {!isPaymentComplete && <LoadingProgressMotion phase={loadingPhase} step={progressStep} tone="moonlight"

@@ -111,7 +111,7 @@ const CHECKOUT_COPY: Partial<Record<LoadingLocale, CheckoutCopy>> = {
     payReturning: "영냥이 방으로 돌아가는 중",
     payAction: () => "결제 방식 선택하기",
     methodNote: "결제수단은 다음 화면에서 선택해 주세요.",
-    cancelled: "결제를 취소했어요. 돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요.",
+    cancelled: "결제를 취소했어요.\n영냥이는 여기서 기다릴게요. 편할 때 다시 와요.",
     reselect: "생선 다시 고르기",
     legalTerms: "이용약관",
     legalRefund: "환불 정책",

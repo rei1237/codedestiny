@@ -58,7 +58,8 @@
 .checkout button.pay:not([aria-pressed]):hover:not(:disabled) {background:var(--yn-gold-hover);transform:translateY(-1px)}
 .feedback {line-height:1.7;font-size:.95rem;scroll-margin-bottom:160px;white-space:pre-line}
 .feedback:empty {margin:0}
-.libraryLink {display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+.cancelled {display:block;text-align:center;word-break:keep-all;text-wrap:balance}
+.cancelled img {display:block;margin:0 auto 8px}
 .legal {font-size:.8rem;margin:14px 0 0;color:var(--yn-muted);line-height:1.7}
 .checkout button:focus-visible,.checkout input:focus-visible,.checkout summary:focus-visible,.checkout a:focus-visible,.feedback:focus-visible {outline:2px solid var(--yn-gold);outline-offset:4px}
 .checkout a {text-underline-offset:4px}

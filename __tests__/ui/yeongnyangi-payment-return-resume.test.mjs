@@ -30,3 +30,13 @@ test('every yeongnyangi page registers the resume handler on PG return documents
  const checkout=readFileSync('app/checkout/YeongnyangiCheckout.tsx','utf8');
  assert.match(checkout,/usePaidResume\(YEONGNYANGI_RESULT_RESUME_KIND,args=>openYeongnyangiResultFromResume\(args\)\)/);
 });
+
+test('영냥이 결제 취소는 인사와 정적 원화만 표시하고 결제 전 보관 안내는 유지한다',()=>{
+ const checkout=readFileSync('app/checkout/YeongnyangiCheckout.tsx','utf8');
+ assert.match(checkout,/stage==='cancelled'\?CHECKOUT_CANCELLED_MESSAGE:checkoutPaymentStageText\(stage,'ko',reason\)/);
+ assert.match(checkout,/결제를 취소했어요\.\\n영냥이는 여기서 기다릴게요\. 편할 때 다시 와요\./);
+ const feedback=checkout.slice(checkout.indexOf('<p ref={feedback}'));
+ assert.match(feedback,/message===CHECKOUT_CANCELLED_MESSAGE\s*\?\s*<span[^>]*><Image src="\/assets\/yeongnyangi\/consult-motion-v1\/comfort\.webp"/);
+ assert.doesNotMatch(feedback,/href="\/records/);
+ assert.match(checkout,/<a href="\/records\/\?source=yeongnyangi">보관함 보기<\/a>/);
+});

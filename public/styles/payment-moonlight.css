@@ -12,6 +12,7 @@
 #sajuLoaderOverlay[data-marker] .saju-loader-visual{position:relative;flex:none;width:150px;height:150px;margin:0 auto}
 #sajuLoaderOverlay[data-marker] .saju-loader-yeon-sprite{display:block;position:absolute;inset:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #sajuLoaderOverlay[aria-hidden="false"][data-marker] .saju-loader-yeon-sprite::before{content:"";position:absolute;inset:0;width:100%;height:100%;background:url('/images/brand/yeongnyangi-meditating-v2.webp') center/contain no-repeat;animation:cdCatMeditation 4.8s ease-in-out infinite!important}
+body:has(#cdHomeFunnel) #sajuLoaderOverlay[aria-hidden="false"][data-marker] .saju-loader-yeon-sprite::before{background-image:url('/images/yeoni/welcome/yeoni-welcome-v1-320.webp')}
 #sajuLoaderOverlay[data-marker] :is(.saju-loader-eyebrow,.saju-loader-payment-core,.saju-loader-pass-moon,.saju-loader-progress){display:none}
 #sajuLoaderOverlay[data-marker] .saju-loader-title{font-family:var(--font-display);font-size:22px;line-height:1.45;color:var(--cd-welcome-ink);text-shadow:none;margin:0}
 #sajuLoaderOverlay[data-marker] :is(.saju-loader-text,.saju-loader-meta){font-size:15px;line-height:1.7;color:var(--cd-welcome-muted);text-shadow:none;margin:0}

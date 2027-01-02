@@ -18,7 +18,7 @@ import LoadingProgressMotion, {
   type LoadingMotionPhase,
   type LoadingMotionTone,
 } from "./common/LoadingProgressMotion";
-import { PaymentPigVisual } from "./common/PaymentPigVisual";
+import { PaymentCancelledNotice, PaymentHost, paymentHostStep } from "./common/PaymentCancelledNotice";
 import { isPaymentReturnDocument } from "../_lib/payment-return-document";
 import {
   paymentFailureStageCopy,
@@ -217,11 +217,11 @@ const PAID_GATE_COPY: Record<PaidFeatureGateStatus, PaidGateCopy> = {
   //    특정하면 카드로 결제를 끝낸 사용자에게 "이용권 확인 실패"가 뜬다(운명 찻집 실사고). 수단을
   //    특정하지 않는다 — en 카피("Please check your network and try again.")와 같은 태도다.
   error: { label: "오류", title: "확인 실패", message: "확인에 실패했습니다. 잠시 후 다시 시도해 주세요." },
-  paymentPreparing: { label: "결제 준비", title: "단건 결제 준비 중", message: "주문 정보와 인증 흐름이 조용히 맞춰지고 있어요\n창을 닫지 말아 주세요" },
-  paymentWindowOpen: { label: "결제 진행", title: "단건 결제 준비 중", message: "주문 정보와 인증 흐름이 조용히 맞춰지고 있어요\n창을 닫지 말아 주세요" },
+  paymentPreparing: { label: "결제 준비", title: "단건 결제 준비 중", message: "결제창으로 연결하고 있어요\n창을 닫지 말아 주세요" },
+  paymentWindowOpen: { label: "결제 진행", title: "단건 결제 준비 중", message: "결제창으로 연결하고 있어요\n창을 닫지 말아 주세요" },
   savingUnlock: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
   unlockSaving: { label: "저장 중", title: "이용 권한 저장 중", message: "결과 화면으로 이어지도록 이용 권한을 저장하고 있습니다." },
-  cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "돈은 빠져나가지 않았어요.\n필요할 때 다시 결제할 수 있어요." },
+  cancelled: { label: "취소됨", title: "결제를 취소했어요", message: "천천히 골라도 괜찮아요.\n따뜻한 차 한 잔 준비해 둘게요." },
 };
 
 const PAID_GATE_LOCALIZED_COPY: Record<Exclude<LoadingLocale, "ko">, Partial<Record<PaidFeatureGateStatus, PaidGateCopy>>> = {
@@ -1085,7 +1085,8 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
   }, [close, holdOpen, open, preload, release, update]);
 
   const contextValue = useMemo(() => ({ state, open, update, close, preload }), [close, open, preload, state, update]);
-  const isYeongnyangi = state.featureId.startsWith("yeongnyangi-");
+  const isYeongnyangi = state.featureId.startsWith("yeongnyangi-") ||
+    (typeof window !== "undefined" && /^\/(yeongnyangi|checkout)(\/|$)/.test(window.location.pathname));
   const copy = resolvePaidGateCopy(state, locale);
   const gateUiCopy = PAID_GATE_UI_COPY[locale] || PAID_GATE_UI_COPY.ko;
   const gateMotionTone: LoadingMotionTone =
@@ -1094,11 +1095,13 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
       : state.status === "hasEntitlement" || state.status === "paymentSuccess" || state.status === "savingUnlock" || state.status === "unlockSaving"
         ? "result"
         : "pass";
-  // 🔴 단계가 있는 실패(취소·거절·결제 전 확인 실패)는 이 자리에서 다시 결제하게 한다 — 오버레이를 닫으면
+  // 취소는 원래 화면으로 돌아간다. 거절·결제 전 확인 실패는 이 자리에서 다시 결제하게 한다 — 오버레이를 닫으면
   //    원래 결제 버튼으로 돌아간다(/points 로 보내지 않는다). 결제됐거나 결과를 모르는 단계(5·6)는
   //    결제 버튼을 내지 않고 보관함만 보여 준다(이중결제 방지).
   const showPayAction = (state.status === "readyToPay" || state.status === "noEntitlement" || state.status === "paymentFailed") && !state.paymentStage;
-  const showStageRetry = state.status === "cancelled" || ((state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement") && !!state.paymentStage && !paymentStageForbidsRepay(state.paymentStage));
+  const showCancellation = state.status === "cancelled" || (state.paymentStage === "cancelled" &&
+    (state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement"));
+  const showStageRetry = !showCancellation && ((state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement") && !!state.paymentStage && !paymentStageForbidsRepay(state.paymentStage));
   const showStageLibrary = state.status !== "cancelled" && !!state.paymentStage && paymentStageForbidsRepay(state.paymentStage) && (state.status === "paymentFailed" || state.status === "error" || state.status === "noEntitlement");
   const stageActionLabel = paymentFailureStageCopy(state.status === "cancelled" ? "cancelled" : state.paymentStage || "declined", locale).action;
   const libraryLabel: Record<LoadingLocale, string> = { ko: "보관함에서 확인하기", en: "Check your library", ja: "ライブラリで確認する", "zh-CN": "在记录库中查看", "zh-TW": "在紀錄庫中查看", vi: "Kiểm tra thư viện", hi: "अपनी लाइब्रेरी देखें", es: "Ver tu biblioteca", fr: "Consulter la bibliothèque", de: "Bibliothek öffnen", nl: "Bekijk je bibliotheek", ms: "Semak pustaka anda" };
@@ -1111,19 +1114,22 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
           role="dialog"
           aria-modal="true"
           aria-live="polite"
+          aria-label={copy.title}
           data-paid-feature-gate-status={state.status}
           data-loading-phase={loadingPhase}
           className="fixed inset-0 z-[2147483002] flex items-end justify-center bg-[linear-gradient(180deg,rgba(3,6,18,.50),rgba(2,6,23,.72))] px-0 backdrop-blur-[14px] sm:items-center sm:px-4"
         >
           <div
-            className="w-full overflow-y-auto rounded-t-[8px] border border-white/20 bg-[radial-gradient(circle_at_82%_10%,rgba(254,240,138,.16),transparent_32%),linear-gradient(145deg,rgba(15,23,42,.82),rgba(30,41,59,.68))] p-5 text-white shadow-[0_26px_90px_rgba(2,6,23,.58),inset_0_1px_0_rgba(255,255,255,.18)] backdrop-blur-[22px] sm:max-w-[440px] sm:rounded-[8px] sm:p-6"
-            style={{ maxHeight: "min(88svh, 88dvh)", paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))", ...(isYeongnyangi ? { background: "linear-gradient(145deg, #302344, #1c152d)", borderColor: "#b99c6a", borderRadius: "28px 28px 0 0" } : {}) }}
+            className={showCancellation ? "w-full max-w-[440px] p-3 sm:p-0" : "w-full overflow-y-auto rounded-t-[8px] border border-white/20 bg-[radial-gradient(circle_at_82%_10%,rgba(254,240,138,.16),transparent_32%),linear-gradient(145deg,rgba(15,23,42,.82),rgba(30,41,59,.68))] p-5 text-white shadow-[0_26px_90px_rgba(2,6,23,.58),inset_0_1px_0_rgba(255,255,255,.18)] backdrop-blur-[22px] sm:max-w-[440px] sm:rounded-[8px] sm:p-6"}
+            style={showCancellation ? undefined : { maxHeight: "min(88svh, 88dvh)", paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom, 0px))", ...(isYeongnyangi ? { background: "linear-gradient(145deg, #302344, #1c152d)", borderColor: "#b99c6a", borderRadius: "28px 28px 0 0" } : {}) }}
           >
+            {showCancellation ? (
+              <PaymentCancelledNotice locale={locale} yeongnyangi={isYeongnyangi}
+                onClose={() => close(state.requestId)} closeLabel={gateUiCopy.closeLabel} />
+            ) : <>
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-white/20 sm:hidden" />
-            {state.status === "cancelled" ? null : isYeongnyangi ? <div className="mb-4 flex flex-col items-center text-center" data-yeongnyangi-payment-host>
-              <img src="/assets/yeongnyangi/hero.webp" width={128} height={128} alt="" className="h-32 w-32 object-contain" />
-              <p className="mt-1 text-sm font-bold text-amber-100">영냥이가 네 상담을 챙기고 있어.</p>
-            </div> : <PaymentPigVisual tone={gateMotionTone} />}
+            <PaymentHost yeongnyangi={isYeongnyangi} locale={locale}
+              step={paymentHostStep(state.status, state.paymentStage)} compact />
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <p className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-cyan-200/80">{copy.label}</p>
@@ -1153,13 +1159,6 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 {gateUiCopy.costPrefix} {formatPaidGateCost(state.cost, locale)}
               </p>
             ) : null}
-            {showSkeleton ? (
-              <div className="mt-5 grid gap-[9px]">
-                <span className="h-3 w-full animate-pulse rounded-full bg-white/10" />
-                <span className="h-3 w-[82%] animate-pulse rounded-full bg-white/10" />
-                <span className="h-3 w-[64%] animate-pulse rounded-full bg-white/10" />
-              </div>
-            ) : null}
             {showStageRetry ? (
               <button
                 type="button"
@@ -1169,11 +1168,6 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
               >
                 {stageActionLabel}
               </button>
-            ) : null}
-            {state.status === "cancelled" ? (
-              <a href={isYeongnyangi ? "/records/?source=yeongnyangi" : "/records/"} className="mt-2 flex min-h-11 w-full items-center justify-center rounded-[8px] border border-white/20 px-4 text-sm font-bold text-white/85">
-                {libraryLabel[locale]}
-              </a>
             ) : null}
             {showStageLibrary ? (
               <a href={isYeongnyangi ? "/records/?source=yeongnyangi" : "/records/"} data-paid-gate-stage-library className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[8px] bg-amber-100 px-4 text-sm font-black text-slate-950">
@@ -1191,6 +1185,7 @@ function PaidFeatureGateProvider({ children }: PaymentProcessingProviderProps) {
                 {gateUiCopy.payAction}
               </button>
             ) : null}
+            </>}
           </div>
         </div>
       ) : null}

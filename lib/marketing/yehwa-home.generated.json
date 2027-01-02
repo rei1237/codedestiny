@@ -448,6 +448,34 @@
     "badge": "최종 판정"
   },
   {
+    "id": "ziwei-ai",
+    "name": "자미두수 상담",
+    "href": "/ziwei-ai/",
+    "aliases": [
+      "gotoZiweiPremium"
+    ],
+    "featureKey": "ziwei-ai-consultation",
+    "price": "30,000원",
+    "image": "/images/service-introductions/ziwei-ai-320.webp",
+    "imageAlt": "무성의 자미두수 상담 장면",
+    "question": "일과 관계에서 왜 비슷한 고민이 반복될까?",
+    "desc": "무성이 별이 놓인 열두 자리를 살펴 일과 돈, 관계에서 드러나는 강점을 짚어 드려요.",
+    "purposes": [
+      "life",
+      "self",
+      "career",
+      "money"
+    ],
+    "methods": [
+      "ziwei",
+      "ai"
+    ],
+    "keys": "무성 자미두수 명반 12궁 열두 궁 성향 강점 일 재물 관계",
+    "roles": [
+      "recommended"
+    ]
+  },
+  {
     "image": "/images/service-introductions/tarot-year-fortune-320.webp",
     "imageAlt": "십이지신 천운 타로의 핵심 도구와 이용 장면을 담은 일러스트",
     "id": "tarot-year-fortune",

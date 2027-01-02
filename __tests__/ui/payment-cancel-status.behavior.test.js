@@ -37,9 +37,26 @@ test('취소 안내는 12개 언어에서 이전 제목·PG 메시지·실패 �
   }
 });
 
-test('취소 시트는 결제상품 CTA와 가격 대신 서비스별 보관함을 제공한다', () => {
+test('취소 시트는 캐릭터와 돌아가기만 보여 주고 결과 미확정일 때만 보관함을 제공한다', () => {
   const showPayAction = extract('showPayAction');
   assert.equal(vm.runInNewContext(showPayAction + '\nshowPayAction', { state: { status: 'cancelled' } }), false);
-  assert.match(source, /state\.status === "cancelled" \? \(\s*<a href=\{isYeongnyangi \? "\/records\/\?source=yeongnyangi" : "\/records\/"\}/);
+  const notice = fs.readFileSync('app/components/common/PaymentCancelledNotice.tsx', 'utf8');
+  const css = fs.readFileSync('styles/payment-host.css', 'utf8');
+  assert.match(notice, /step="cancelled"/);
+  assert.match(css, /companion\/yeoni\.webp/);
+  assert.match(css, /consult-motion-v1\/comfort\.webp/);
+  assert.equal((notice.match(/<button\b/g) || []).length, 1);
+  assert.match(notice, /onClick=\{onClose\}/);
+  assert.doesNotMatch(notice, /href=|보관함|checkout|points/);
+  assert.equal((source.match(/href=\{isYeongnyangi/g) || []).length, 1);
+  assert.match(source, /showStageLibrary \? \(\s*<a href=/);
+  for (const [state, expected] of [
+    [{status: 'cancelled'}, true],
+    [{status: 'noEntitlement', paymentStage: 'cancelled'}, true],
+    [{status: 'paymentFailed', paymentStage: 'cancelled'}, true],
+    [{status: 'error', paymentStage: 'paidPending'}, false],
+    [{status: 'paymentFailed', paymentStage: 'unknown'}, false],
+    [{status: 'paymentFailed', paymentStage: 'declined'}, false],
+  ]) assert.equal(vm.runInNewContext(extract('showCancellation') + '\nshowCancellation', {state}), expected);
   assert.match(source, /state\.cost !== null && state\.status !== "cancelled"/);
 });

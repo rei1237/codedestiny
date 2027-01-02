@@ -552,9 +552,12 @@ test("PG 거절 복귀(code 있음): confirm 0회, 수단 이름+문의 코드 �
   }
 });
 
-test("PG 취소 복귀는 코드와 PG 원문 없이 취소 카드와 해당 서비스 보관함을 제공한다", async () => {
+for (const [path, image, greeting] of [
+  ['/ggulggul/', '/assets/yeongnyangi/companion/yeoni.webp', '천천히 골라도 괜찮아요. 따뜻한 차 한 잔 준비해 둘게요.'],
+  ['/yeongnyangi/fortune/', '/assets/yeongnyangi/consult-motion-v1/comfort.webp', '영냥이는 여기서 기다릴게요. 편할 때 다시 와요.'],
+]) test(`PG 취소 복귀는 캐릭터 안내와 닫기만 제공한다 (${path})`, async () => {
   const { window, calls } = boot({
-    url: "https://code-destiny.com/yeongnyangi/fortune/?portone_redirect=1&paymentId=ord_1&code=PAYMENT_CANCELLED&message=PG_RAW_MESSAGE",
+    url: `https://code-destiny.com${path}?portone_redirect=1&paymentId=ord_1&code=PAYMENT_CANCELLED&message=PG_RAW_MESSAGE`,
   });
   try {
     await waitFor(() => resumeCard(window), "취소 카드");
@@ -562,15 +565,18 @@ test("PG 취소 복귀는 코드와 PG 원문 없이 취소 카드와 해당 서
     assert.equal(calls.alert.length, 0);
     assert.equal(calls.confirm.length, 0);
     assert.match(card.textContent, /결제를 취소했어요/);
-    assert.match(card.textContent, /결제되지 않았어요/);
-    assert.doesNotMatch(card.textContent, /PAYMENT_CANCELLED|PG_RAW_MESSAGE|문의 코드/);
-    assert.equal(card.querySelectorAll('a').length, 1);
-    assert.equal(card.querySelector('a').getAttribute('href'), '/yeongnyangi/library/');
+    assert.equal(card.querySelector('.cd-direct-resume-desc').textContent, greeting);
+    assert.equal(card.querySelector('img').getAttribute('src'), image);
+    assert.doesNotMatch(card.textContent, /PAYMENT_CANCELLED|PG_RAW_MESSAGE|문의 코드|보관함/);
+    assert.equal(card.querySelectorAll('a,button').length, 1);
+    const dismiss = card.querySelector('.cd-direct-resume-dismiss');
+    assert.equal(dismiss.textContent, '닫기');
+    assert.equal(window.document.activeElement, dismiss);
     assert.equal(window.localStorage.getItem(RESUME_KEY), null);
     assert.doesNotMatch(window.location.search, /portone_redirect|code=/);
     await waitFor(() => calls.report.length === 1, "취소 보고 보존");
     assert.equal(calls.report[0].code, 'PAYMENT_CANCELLED');
-    card.querySelector('.cd-direct-resume-dismiss').click();
+    dismiss.click();
     assert.equal(resumeCard(window), null);
   } finally { window.close(); }
 });
@@ -777,6 +783,19 @@ test("영어 복귀: 문구를 만들 때 사전이 있으면 영어 수단 이�
     await waitFor(() => calls.events.length === 1 && resumeCard(window), "복귀 카드");
     assert.match(resumeCard(window).textContent, /Credit card · Easy pay/);
     assert.doesNotMatch(resumeCard(window).textContent, HANGUL);
+  } finally { window.close(); }
+});
+
+test("영어 영냥이 PG 취소 복귀에도 보관함과 한글을 표시하지 않는다", async () => {
+  const { window } = boot(Object.assign(englishReturn(), {
+    url: "https://code-destiny.com/yeongnyangi/fortune/?portone_redirect=1&paymentId=ord_1&code=PAYMENT_CANCELLED",
+  }));
+  try {
+    await waitFor(() => resumeCard(window), "취소 카드");
+    const card = resumeCard(window);
+    assert.match(card.textContent, /Payment cancelled/);
+    assert.doesNotMatch(card.textContent, HANGUL);
+    assert.equal(card.querySelector('a'), null);
   } finally { window.close(); }
 });
 

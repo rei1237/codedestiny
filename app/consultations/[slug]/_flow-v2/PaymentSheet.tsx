@@ -18,6 +18,7 @@ import {
   isIosAppRuntime, isMobileAppRuntime, rememberedPaymentStage, resolveSnapshotPassVerdict, runPaidAccessGate, type BillingCoinGateInput, type PaymentEligibility,
 } from '@/app/_lib/billing-client';
 import { isPortOneUserCancel, paymentFailureStageCopy, paymentStageForbidsRepay, readPaymentFailureStage, type PaymentFailureStage } from '@/app/_lib/payment-failure-stage';
+import { PaymentCancelledNotice, PaymentHost, paymentHostStep } from '@/app/components/common/PaymentCancelledNotice';
 import koCatalog from '@/public/i18n/ko/catalog.json';
 import { useLocale, useT } from '@/lib/i18n/useT';
 import { interpolate } from '@/lib/i18n/dictionary';
@@ -240,6 +241,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   const finalText = quote.finalKRW === null ? (quote.selection === 'monthly' ? t('finalByServerMonthly') : t('finalByServer'))
     : native && quote.finalKRW > 0 ? t('playPrice') : sheetWon(t, quote.finalKRW);
   const currentOption = optionForSelection(quote.selection);
+  const isCat = props.libraryHref === '/records/?source=yeongnyangi';
   const optionLabel = (id: SheetOptionId) => id.startsWith(SHEET_PACK_PREFIX)
     ? model.packs.find(pack => `${SHEET_PACK_PREFIX}${pack.id}` === id)?.label || ''
     : t(OPTION_LABEL_KEY[id as keyof typeof OPTION_LABEL_KEY]);
@@ -262,11 +264,17 @@ export default function PaymentSheet(props: PaymentSheetProps) {
   return <div className={styles.backdrop} onClick={event => { if (event.target === event.currentTarget) close(); }}>
     <div className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="fv-sheet-title" data-flow-v2-sheet=""
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } }}>
+      {stage === 'cancelled' ? (
+        <PaymentCancelledNotice locale={locale} titleId="fv-sheet-title" onClose={close}
+          closeLabel={t('close')} yeongnyangi={isCat} />
+      ) : <>
       <div className={styles.head}>
         <h2 id="fv-sheet-title" ref={title} tabIndex={-1}>{t('title')}</h2>
         <button type="button" className={styles.close} onClick={close} disabled={busy} aria-label={t('close')}>×</button>
       </div>
       <div className={styles.body}>
+        <PaymentHost locale={locale} yeongnyangi={isCat} compact
+          step={paymentHostStep(busy ? "paymentPreparing" : "readyToPay", stage)} />
         <p className={styles.order} data-flow-v2-order="">{props.productName}{props.tierName ? ` · ${props.tierName}` : ''}</p>
         <dl className={styles.lines}>
           <div><dt>{t('listPrice')}</dt><dd>{priceText}</dd></div>
@@ -313,6 +321,7 @@ export default function PaymentSheet(props: PaymentSheetProps) {
           {busy ? t('paying') : quote.button ? sheetText(t, quote.button) : ''}
         </button>
       </div>}
+      </>}
     </div>
   </div>;
 }

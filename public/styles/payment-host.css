@@ -1,0 +1,58 @@
+/* The payment host uses the same stage art in the static home and the React sheet. */
+.cd-pay-host, .cd-pay-farewell {
+  --paper:#fff8ea; --ink:#442335; --caption:#734050; --accent:#934056; --line:#d9ac87;
+  --scenery:url('/images/payment/garden.svg'); --figure:url('/images/yeoni/welcome/yeoni-welcome-v1-320.webp');
+  box-sizing:border-box; background:var(--paper); color:var(--ink); text-align:center;
+  font-family:var(--font-body, "Pretendard"),system-ui,sans-serif; word-break:keep-all;
+}
+:is(.cd-pay-host,.cd-pay-farewell)[data-host="yeongnyangi"] {
+  --paper:#211e38; --ink:#fff3d9; --caption:#f0dbba; --accent:#f5d697; --line:#a58059;
+  --scenery:url('/images/payment/stars.svg'); --figure:url('/assets/yeongnyangi/hero.webp');
+}
+.cd-pay-host[data-step="cancelled"], .cd-pay-host[data-step="declined"], .cd-pay-host[data-step="attention"] {
+  --figure:url('/assets/yeongnyangi/companion/yeoni.webp');
+}
+.cd-pay-host[data-step="complete"], .cd-pay-host[data-step="saving"] { --figure:url('/assets/service-intro/yeoni-gift-352.webp') }
+.cd-pay-host[data-host="yeongnyangi"]:is([data-step="cancelled"],[data-step="declined"]) {
+  --figure:url('/assets/yeongnyangi/consult-motion-v1/comfort.webp');
+}
+.cd-pay-host[data-host="yeongnyangi"]:is([data-step="opening"],[data-step="checking"],[data-step="preparing"]) {
+  --figure:url('/assets/yeongnyangi/consult-motion-v1/read.webp');
+}
+.cd-pay-host[data-host="yeongnyangi"]:is([data-step="complete"],[data-step="saving"]) {
+  --figure:url('/assets/yeongnyangi/consult-motion-v1/greet.webp');
+}
+.cd-pay-host { border-radius:18px;overflow:hidden;position:relative }
+.cd-pay-art {
+  position:relative;display:grid;place-items:end center;isolation:isolate;
+  height:clamp(106px,20svh,158px);background:var(--scenery) center bottom / cover no-repeat;
+}
+.cd-pay-art::before { content:"";position:absolute;bottom:3%;width:38%;height:13%;background:radial-gradient(ellipse,#4a243a3d,transparent 69%);z-index:-1 }
+.cd-pay-art > span { display:block;width:100%;height:94%;background:var(--figure) center bottom / contain no-repeat }
+.cd-pay-host .cd-pay-name {
+  display:flex;align-items:center;justify-content:center;gap:10px;color:var(--accent);
+  font-weight:700;line-height:1.55;font-size:14px;letter-spacing:.045em;padding:8px 0 4px;
+}
+.cd-pay-name::before,.cd-pay-name::after { content:"";width:32px;height:1px;background:var(--line) }
+.cd-pay-host .cd-pay-voice p { margin:0 auto;padding:0 16px 16px;max-width:30ch;text-wrap:balance;color:var(--ink);font-size:15px;line-height:1.6 }
+.cd-pay-host[data-compact] { display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 auto 14px;text-align:left;border:1px solid var(--line);border-radius:15px }
+.cd-pay-host[data-compact] .cd-pay-art { width:76px;height:80px;flex:none;border-radius:50%;background-size:auto 100% }
+.cd-pay-host[data-compact] .cd-pay-voice p { margin:0;padding:0;font-weight:500;font-size:15px;line-height:1.52 }
+.cd-pay-host[data-compact] .cd-pay-name { padding:0 0 2px;justify-content:start }
+.cd-pay-host[data-compact] .cd-pay-name::before { display:none }
+.cd-pay-host[data-compact]:not(:has(.cd-pay-voice)) { justify-content:center }
+.cd-pay-farewell { overflow:hidden;border:1px solid var(--line);border-radius:22px;isolation:isolate;width:100%;max-height:88dvh;overflow-y:auto }
+.cd-pay-farewell .cd-pay-host { border-radius:0 }
+.cd-pay-farewell h2 { margin:4px 12px 10px;font-family:var(--cdh-title-font,"Batang",serif);font-size:clamp(21px,5.8vw,25px);line-height:1.38;letter-spacing:-.02em;color:var(--ink);font-weight:700 }
+.cd-pay-farewell p { margin:0 14px;white-space:pre-line;color:var(--caption);font-size:16px;font-weight:500;line-height:1.7 }
+.cd-pay-farewell button {
+  display:block;width:calc(100% - 44px);min-height:48px;margin:22px auto max(22px,env(safe-area-inset-bottom));
+  border-radius:12px;padding:10px 14px;border:1px solid var(--line);background:var(--accent);color:var(--paper);
+  font:700 16px/1.45 var(--font-body, "Pretendard"),system-ui,sans-serif;cursor:pointer;
+}
+.cd-pay-farewell button:focus-visible { outline:2px solid var(--accent);outline-offset:3px }
+.cd-pay-farewell button:active { transform:translateY(1px) }
+@media (max-height:500px) {
+  .cd-pay-farewell .cd-pay-art { height:82px }
+  .cd-pay-farewell button { margin-block:10px }
+}
