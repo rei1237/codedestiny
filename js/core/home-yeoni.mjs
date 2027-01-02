@@ -92,7 +92,6 @@ if (art) {
     if (player.canvas.parentNode !== art) art.appendChild(player.canvas);
   }
   function warmHumanAct(current) {
-    if (performanceReady) return;
     async function prepare() {
       cancelWarmup = undefined;
       if (current !== turn || document.hidden || preference.matches || constrained()) return;
@@ -104,6 +103,8 @@ if (art) {
         if (performanceReady === request) releaseHumanAct();
       }
     }
+    // A pageshow during preparation invalidates the old turn, not the shared player.
+    if (performanceReady) { void prepare(); return; }
     if (window.requestIdleCallback) {
       const id = window.requestIdleCallback(prepare, { timeout: 900 });
       cancelWarmup = () => window.cancelIdleCallback(id);
@@ -254,7 +255,13 @@ if (art) {
   });
   window.addEventListener('pageshow', refresh);
   preference.addEventListener('change', refresh);
-  connection?.addEventListener('change', () => refresh());
+  let limited = constrained();
+  connection?.addEventListener('change', () => {
+    const next = constrained();
+    if (next === limited) return;
+    limited = next;
+    refresh();
+  });
   refresh();
 }
 

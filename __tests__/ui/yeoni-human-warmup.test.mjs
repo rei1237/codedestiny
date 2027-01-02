@@ -10,7 +10,10 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
     <button data-yeoni-greet><span data-yeoni-speech>연이에게 인사하기</span></button></section>`,
     { pretendToBeVisual: true, url: 'https://example.test/ggulggul/' });
   const { document } = window;
-  t.after(() => window.close());
+  t.after(() => {
+    window.dispatchEvent(new window.Event('pagehide'));
+    window.close();
+  });
   const media = Object.assign(new window.EventTarget(), { matches: false });
   const connection = Object.assign(new window.EventTarget(), { saveData: true });
   const idle = new Map();
@@ -73,9 +76,13 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   assert.equal(idle.size, 0);
   media.matches = false;
   media.dispatchEvent(new window.Event('change'));
-  await runIdle();
+  const preparing = runIdle();
+  window.dispatchEvent(new window.Event('pageshow'));
+  await preparing;
+  await flush();
   assert.equal(draws, 1);
   const canvas = art.querySelector('canvas');
+  assert.ok(canvas, 'a refresh during preparation still mounts the canvas before greeting');
   assert.equal(canvas.getAttribute('aria-hidden'), 'true');
   assert.equal(art.hasAttribute('data-yeoni-playing'), false);
   art.click();
@@ -86,6 +93,10 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   assert.equal(art.hasAttribute('data-yeoni-playing'), true);
   assert.equal(document.querySelector('[data-yeoni-speech]').firstChild, label);
   assert.match(label.data, /먼 길/);
+  connection.effectiveType = '4g';
+  connection.dispatchEvent(new window.Event('change'));
+  assert.equal(art.hasAttribute('data-yeoni-playing'), true);
+  assert.equal(art.querySelector('canvas'), canvas);
   visible(false);
   assert.equal(art.hasAttribute('data-yeoni-playing'), false);
   visible(true);
@@ -108,6 +119,13 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   assert.equal(contexts, 2);
   assert.equal(draws, 5);
   assert.equal(art.querySelectorAll('canvas').length, 1);
+  connection.effectiveType = '2g';
+  connection.dispatchEvent(new window.Event('change'));
+  await flush();
+  assert.equal(art.hasAttribute('data-yeoni-playing'), false);
+  assert.equal(art.querySelector('canvas'), null);
+  connection.effectiveType = '4g';
+  connection.dispatchEvent(new window.Event('change'));
   pagehide();
   await flush();
   assert.equal(released, 2);

@@ -163,6 +163,8 @@
       : ['pointerdown', 'keydown', 'click'];
 
     function onIntent(event) {
+      // Leave unrelated styles and scripts idle while the portrait is greeting.
+      if (event.target instanceof Element && event.target.closest('[data-home-yeoni], [data-yeoni-greet]')) return;
       if (mobile && !isFeatureIntentEvent(event)) return;
       start(1);
     }

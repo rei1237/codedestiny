@@ -121,6 +121,8 @@
   }
 
   function onFirstInteraction(event) {
+    // A portrait gesture needs no reading modules, even on desktop.
+    if (event.target instanceof Element && event.target.closest('[data-home-yeoni], [data-yeoni-greet]')) return;
     if (isMobile() && !isFeatureIntentEvent(event)) return;
     interactionCount = Math.max(interactionCount + 1, 1);
     loadDeferredFeatureScripts();
