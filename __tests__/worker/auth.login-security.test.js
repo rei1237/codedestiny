@@ -126,6 +126,34 @@ describe("auth production secret guard", () => {
     expect(auth).toBeNull();
   });
 
+  // 2027-01-02 운영 장애: 관리자 화면에 로그인했던 브라우저는 flower_admin_token 쿠키를 모든 /api 요청에 싣는다.
+  // 흑월 라우트에는 관리자 처리 경로가 없어, 관리자 신원("flower-admin:<jti>")이 ObjectId 조회에서 CastError → 500 이었다.
+  test("흑월 결제 경로는 관리자 쿠키가 있어도 회원 신원으로 인증한다", async () => {
+    const { signJwt } = await import("../../worker/lib/jwt.js");
+    const env = {
+      NODE_ENV: "test",
+      FLOWER_ADMIN_SECRET: "test-flower-admin-secret-0123456789",
+      JWT_ACCESS_SECRET: "test-access-secret-0123456789",
+      JWT_REFRESH_SECRET: "test-refresh-secret-0123456789",
+    };
+    const userId = "507f1f77bcf86cd799439011";
+    const memberToken = await signJwt(
+      { userId, sub: userId, role: "user" },
+      authLib.getAccessTokenSecret(env),
+      { expiresIn: "10m", issuer: authLib.JWT_ISSUER, audience: authLib.getJwtAudience(env) },
+    );
+    const headers = { authorization: `Bearer ${memberToken}`, cookie: `flower_admin_token=${signFlowerAdminToken(env.FLOWER_ADMIN_SECRET)}` };
+    const missingMongo = () => new Error("Mongo URI is required (MONGO_URI, MONGODB_URI, MONGO_URL, or DATABASE_URL)");
+
+    mockFindOne.mockRejectedValueOnce(missingMongo());
+    const heukwol = await authLib.getOptionalUserFromRequest(new Request("https://example.com/api/heukwol/prepare", { method: "POST", headers }), env);
+    expect(heukwol?.userId).toBe(userId);
+
+    // 관리자 처리 경로가 있는 상품은 그대로 관리자 신원을 받는다.
+    const lifeBook = await authLib.getOptionalUserFromRequest(new Request("https://example.com/api/life-book-ai", { headers }), env);
+    expect(lifeBook?.role).toBe("admin");
+  });
+
   describe("Mongo URI 누락 시 JWT claim-only 인증", () => {
     async function authenticateWithMissingMongoUri(nodeEnv) {
       const { signJwt } = await import("../../worker/lib/jwt.js");
