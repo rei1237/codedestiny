@@ -6,6 +6,8 @@ import { buildDestinyReading, DestinyReadingInputError, DESTINY_ATTITUDE_KEYS } 
 import { DESTINY_STORY_WORKS } from '../../lib/destiny-story/catalog.mjs';
 import { buildDestinyStoryPreview } from '../../lib/destiny-story/preview.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
+import { buildStatConsult, DESTINY_STAT_TIERS } from '../../lib/destiny-story/reading/stat-consult.mjs';
+import { CONSULT_COPY_KO } from '../../app/destiny-story/play/play-copy.mjs';
 
 const place = { name: '서울', longitude: 126.978, latitude: 37.5665, timezone: 'Asia/Seoul' };
 const profileOf = (extra) => compileDestinyProfile({ calendarType: 'solar', birthPlace: place, ...extra }, { asOf: '2027-01-01' });
@@ -70,4 +72,33 @@ test('미리보기는 해설·능력치·작품별 초점만 내보내고 명식
   // 장소·성별이 없는 프로필 카드도 읽힌다(대운만 빠진다)
   const bare = buildDestinyStoryPreview({ calendarType: 'solar', birthDate: '1990-03-02', birthTime: null, birthTimeUnknown: true, gender: null }, { asOf: '2027-01-02' });
   assert.ok(bare.reading.grow && bare.reading.dataGaps.length > 0);
+});
+
+test('능력치 상담은 프로필의 값·근거와 해설을 그대로 옮기고, 같은 값은 같은 등급이며, 문구가 모두 채워져 있다', () => {
+  for (const profile of [known, unknownTime]) {
+    const consult = buildStatConsult(profile);
+    const reading = buildDestinyReading(profile);
+    assert.deepEqual(consult, buildStatConsult(profile));
+    assert.deepEqual(consult.stats.map(({ key, base, growth }) => ({ key, base, growth })), profile.stats.map(({ key, base, growth }) => ({ key, base, growth })));
+    assert.equal(consult.leadKey, reading.grow.stat.key);
+    assert.equal(consult.fillKey, reading.mend?.stat?.key || null);
+    assert.equal(consult.grow, reading.grow.text);
+    assert.equal(consult.timeUnknown, profile.dataGaps.includes('birth-time-unknown'));
+    const bases = consult.stats.map((stat) => stat.base);
+    for (const stat of consult.stats) {
+      assert.ok(DESTINY_STAT_TIERS.includes(stat.tier));
+      assert.equal(stat.tier === 'strong', stat.base === Math.max(...bases));
+      assert.ok(CONSULT_COPY_KO[`what.${stat.key}`] && CONSULT_COPY_KO[`tier.${stat.tier}`], stat.key);
+      for (const tier of DESTINY_STAT_TIERS) assert.ok(CONSULT_COPY_KO[`${stat.key}.${tier}`], `${stat.key}.${tier}`);
+      const source = profile.stats.find((item) => item.key === stat.key).evidence;
+      if (stat.evidence.kind === 'group') {
+        assert.ok(CONSULT_COPY_KO[`group.${stat.evidence.group}`], stat.evidence.group);
+        assert.deepEqual([stat.evidence.count, stat.evidence.total], [source.value, source.total]);
+      } else assert.equal(stat.evidence.strong, source.isStrong);
+    }
+    // 명식 글자·근거 원자료는 내보내지 않는다
+    assert.doesNotMatch(JSON.stringify(consult), /pillars|[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]/);
+  }
+  assert.equal(buildStatConsult(unknownTime).timeUnknown, true);
+  assert.doesNotMatch(Object.values(CONSULT_COPY_KO).join(' '), /반드시|무조건|큰일|망|불행|재앙|흉|청토끼|공망|흑월|깃털/);
 });

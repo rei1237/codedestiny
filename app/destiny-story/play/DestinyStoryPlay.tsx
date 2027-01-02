@@ -9,7 +9,8 @@ import { authFetch } from "@/app/_lib/auth-client";
 import { DESTINY_STORY_WORKS } from "@/lib/destiny-story/catalog.mjs";
 import { READING_COPY_KO } from "../reading-copy.mjs";
 import { fillCopy } from "../shelf-copy";
-import { PLAY_COPY_KO, PLAY_PACK_KEY, PLAY_TEXT_MAX } from "./play-copy.mjs";
+import { CONSULT_COPY_KO, PLAY_COPY_KO, PLAY_PACK_KEY, PLAY_TEXT_MAX } from "./play-copy.mjs";
+import StatConsult, { isConsult, type Consult } from "./StatConsult";
 import styles from "./play.module.css";
 
 // 응답 모양의 정본은 worker/destiny-story/play.js 의 storySessionView 다.
@@ -37,6 +38,7 @@ type Intent = { requestId: string; revision: number; label: string; choiceIndex?
 type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load";
 
 const copy: Record<string, string> = PLAY_COPY_KO;
+const consultCopy: Record<string, string> = CONSULT_COPY_KO;
 const readingCopy: Record<string, string> = READING_COPY_KO;
 const PARTS: Part[] = ["strength", "balance", "steadiness"];
 const FRESH_LINES = 8;
@@ -120,6 +122,9 @@ export default function DestinyStoryPlay() {
   const [needLogin, setNeedLogin] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [starting, setStarting] = useState(false);
+  // 이야기 시작 전 능력치 상담. 프로필을 바꾸면 닫는다.
+  const [consult, setConsult] = useState<Consult | null>(null);
+  const [consulting, setConsulting] = useState(false);
   const [pending, setPending] = useState<Intent | null>(null);
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState<NoticeKey | null>(null);
@@ -240,6 +245,27 @@ export default function DestinyStoryPlay() {
     input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
   }, [draft]);
 
+  useEffect(() => { setConsult(null); }, [profileId]);
+
+  const openConsult = async () => {
+    if (busy.current || !profileId) return;
+    busy.current = true;
+    setConsulting(true);
+    setNotice(null);
+    setLive(consultCopy.loading);
+    try {
+      const response = await authFetch(`${API}/consult?profileId=${encodeURIComponent(profileId)}`, { cache: "no-store" });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.ok && isConsult(data.consult)) {
+        setConsult(data.consult);
+        setLive(consultCopy.title);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else if (response.status === 401) { setNeedLogin(true); setNotice("load"); }
+      else if (response.status === 404 && !data?.code) setAvailable(false);
+      else setNotice(data?.code === "BIRTH_INFO_INCOMPLETE" ? "birth" : data?.code === "PROFILE_NOT_FOUND" ? "profile" : "load");
+    } catch { setNotice("load"); } finally { busy.current = false; setConsulting(false); }
+  };
+
   const start = async () => {
     if (busy.current || !profileId) return;
     busy.current = true;
@@ -321,6 +347,11 @@ export default function DestinyStoryPlay() {
         <p className={styles.note} data-play="unavailable">{copy.unavailable}</p>
       ) : available === null && !session ? (
         <p className={styles.note} role="status">{copy.checking}</p>
+      ) : !session && consult && !guest ? (
+        <div className={styles.column}>
+          {notice ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+          <StatConsult consult={consult} starting={starting} onStart={() => void start()} onBack={() => setConsult(null)} />
+        </div>
       ) : !session ? (
         <section className={styles.column} aria-labelledby="destiny-play-title">
           {work?.cover ? (
@@ -337,7 +368,7 @@ export default function DestinyStoryPlay() {
             <p className={styles.lead}>{work?.synopsis}</p>
             <p className={styles.sub}>{copy.intro}</p>
           </header>
-          {notice ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+          {notice && guest ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
           {guest ? (
             <div className={styles.startBox}>
               <p className={styles.sub}>{copy.loginNote}</p>
@@ -347,8 +378,12 @@ export default function DestinyStoryPlay() {
             <div className={styles.startBox}>
               <ProfilePicker state={state} locale="ko" onLogin={login} />
               {!ready && !state.loading ? <p className={styles.sub}>{copy.pickProfile}</p> : null}
-              <Button tier="primary" size="lg" block loading={starting} disabled={!ready} onClick={() => void start()} data-play="start">{copy.start}</Button>
-              {starting ? <p className={styles.sub} aria-hidden="true">{copy.starting}</p> : null}
+              <p className={styles.sub}>{consultCopy.ctaNote}</p>
+              {notice ? <p className={styles.alert} role="alert">{copy[`error.${notice}`]}</p> : null}
+              <Button tier="primary" size="lg" block loading={consulting} disabled={!ready || starting} onClick={() => void openConsult()} data-play="consult">{consultCopy.cta}</Button>
+              {starting ? <p className={styles.sub} role="status">{copy.starting}</p> : (
+                <button type="button" className={styles.textButton} disabled={!ready || consulting} onClick={() => void start()} data-play="start">{consultCopy.skip}</button>
+              )}
             </div>
           )}
         </section>

@@ -11,6 +11,7 @@ import { buildDestinyStoryPreview } from '../../lib/destiny-story/preview.mjs';
 import { DestinyProfileInputError, compileDestinyProfile } from '../../lib/destiny-story/profile/compile.mjs';
 import { buildDestinyReading } from '../../lib/destiny-story/reading/healing.mjs';
 import { STORY_TURN_RESPONSE_SCHEMA } from '../../lib/destiny-story/engine/turn-output.mjs';
+import { buildStatConsult } from '../../lib/destiny-story/reading/stat-consult.mjs';
 import { STORY_TURN_GENERATION } from '../../lib/destiny-story/engine/turn-prompt.mjs';
 import { READING_COPY_KO } from '../../app/destiny-story/reading-copy.mjs';
 import { callGeminiText } from '../lib/gemini.js';
@@ -46,6 +47,7 @@ export async function handleDestinyStoryPreview(request, env) {
 // ── 턴 루프(docs/context/destiny-story.md 13장) ─────────────────────────────────────────
 // POST /api/destiny-story/sessions            { profileId, packKey }                 → 이야기 시작(첫 장면 생성)
 // GET  /api/destiny-story/sessions/:id                                               → 이어 읽기
+// GET  /api/destiny-story/sessions/consult?profileId=                               → 시작 전 능력치 상담(읽기 전용)
 // POST /api/destiny-story/sessions/:id/turns  { requestId, revision, choiceIndex | text } → 한 턴
 // 스위치는 DESTINY_STORY_PLAY_V1('true' 일 때만). 🔴 결제가 붙기 전이라 운영에서 켜지 않는다(켜면 로그인 이용자가 LLM 을 무료로 쓴다).
 export const destinyStoryPlayOn = (env) => String(env?.DESTINY_STORY_PLAY_V1 ?? '').trim() === 'true';
@@ -66,6 +68,21 @@ const storyGenerator = (env) => async (prompt) => {
   try { return { ok: true, raw: JSON.parse(result.text) }; } catch { return { ok: true, raw: null }; }
 };
 
+// 프로필 카드 → 운명 프로필. 이야기 시작과 능력치 상담이 같은 길로 읽는다.
+async function loadDestinyProfile(env, userId, rawProfileId) {
+  const profileId = String(rawProfileId || '').trim();
+  if (!profileId) throw createHttpError(400, 'profileId is required', { code: 'PROFILE_REQUIRED' });
+  const card = await withMongoRetry(env, () => ProfileCard.findOne({ userId, profileId }).lean());
+  const natalInput = card ? natalInputFromProfile(card) : null;
+  if (!natalInput) throw createHttpError(404, 'profile not found', { code: 'PROFILE_NOT_FOUND' });
+  try {
+    return { profileId, profile: compileDestinyProfile({ ...natalInput, gender: ['M', 'F'].includes(card.gender) ? card.gender : null }, { asOf: todayKstYmd() }) };
+  } catch (error) {
+    if (!(error instanceof DestinyProfileInputError)) throw error;
+    throw createHttpError(422, 'birth info is incomplete', { code: 'BIRTH_INFO_INCOMPLETE' });
+  }
+}
+
 export async function handleDestinyStoryPlay(request, env) {
   let response;
   try {
@@ -79,21 +96,15 @@ export async function handleDestinyStoryPlay(request, env) {
     if (parts.length === 0) {
       if (request.method !== 'POST') return methodNotAllowed();
       const body = await readJson(request);
-      const profileId = String(body?.profileId || '').trim();
-      if (!profileId) throw createHttpError(400, 'profileId is required', { code: 'PROFILE_REQUIRED' });
-      const card = await withMongoRetry(env, () => ProfileCard.findOne({ userId, profileId }).lean());
-      const natalInput = card ? natalInputFromProfile(card) : null;
-      if (!natalInput) throw createHttpError(404, 'profile not found', { code: 'PROFILE_NOT_FOUND' });
-      let profile;
-      try {
-        profile = compileDestinyProfile({ ...natalInput, gender: ['M', 'F'].includes(card.gender) ? card.gender : null }, { asOf: todayKstYmd() });
-      } catch (error) {
-        if (!(error instanceof DestinyProfileInputError)) throw error;
-        throw createHttpError(422, 'birth info is incomplete', { code: 'BIRTH_INFO_INCOMPLETE' });
-      }
+      const { profileId, profile } = await loadDestinyProfile(env, userId, body?.profileId);
       const packKey = String(body?.packKey || '').trim();
       const view = await startStory({ userId, profileId, packKey, profile, reading: buildDestinyReading(profile, { workKey: packKey }), statNames: STAT_NAMES, store, generate, newId: () => crypto.randomUUID() });
       response = json({ ok: true, session: view }, { status: 201 });
+    } else if (parts.length === 1 && parts[0] === 'consult') {
+      // 이야기 시작 전 능력치 상담(읽기 전용: LLM·DB 쓰기 없음). 이야기 ID 는 UUID 라 이 이름과 겹치지 않는다.
+      if (request.method !== 'GET') return methodNotAllowed();
+      const { profile } = await loadDestinyProfile(env, userId, new URL(request.url).searchParams.get('profileId'));
+      response = json({ ok: true, consult: buildStatConsult(profile) });
     } else {
       const session = await store.findOwned(String(parts[0] || '').slice(0, 80), userId);
       if (!session) throw createHttpError(404, 'story not found', { code: 'STORY_NOT_FOUND' });
