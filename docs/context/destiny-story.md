@@ -402,7 +402,7 @@
 ### 15.3 3C — 막 끝 영냥이 해설·엔딩 삽화 (2027-01-02)
 
 - LLM 을 쓰지 않는다. 응답에 `notes[{act, stat, how, grew, filled}]`(끝난 막마다: 가장 자주 고른 태도와 그때 쓴 힘, 장점을 직접 쓴 횟수, 채울 힘을 직접 쓴 횟수)와 `reading{grow, growStat, mend, help}`(이야기를 시작할 때 묶어 둔 팔자 해설 문장)을 더했다. 집계는 `storyActNotes`(engine/play.mjs).
-- 화면: 막이 끝난 자리(다음 막 카드 앞, 마지막 막은 엔딩 앞)에 영냥이 해설 카드가 선다. 순서는 이번 막의 태도 → 키우면 좋은 장점(+이번 막에서 꺼내 쓴 횟수) → 살펴볼 점과 도움 행동(+채운 횟수) → "태도가 운명을 만들어요." 살펴볼 점이 없는 명식은 그 블록이 통째로 빠진다. 문구는 `play-copy.mjs`의 `note*`, 라벨과 맺음말은 `reading-copy.mjs` 것을 쓴다.
+- 화면: 막이 끝난 자리(다음 막 카드 앞, 마지막 막은 엔딩 앞)에 영냥이 해설 카드가 선다. 순서는 이번 막의 태도 → 키우면 좋은 장점(+이번 막에서 꺼내 쓴 횟수) → 살펴볼 점과 도움 행동(+채운 횟수) → "태도가 운명을 만들어요." 살펴볼 점이 없는 명식은 그 블록이 통째로 빠진다. 팔자 해설 전문(장점 문단, 살펴볼 점 문단)은 첫 해설 카드에서 한 번만 나오고, 둘째 카드부터는 이번 막의 횟수와 도움 행동만 남긴다(같은 글이 막마다 되풀이되지 않게, 390px 에서 카드가 한 화면을 넘지 않게). 문구는 `play-copy.mjs`의 `note*`, 라벨과 맺음말은 `reading-copy.mjs` 것을 쓴다.
 - 엔딩: 엔딩마다 정해 둔 기존 그림 한 장(`ending.art`)이 제목 아래에 나온다.
 
 ### 15.4 3D — 장면 그림 (2027-01-02)
@@ -414,3 +414,35 @@
 ### 15.5 남은 것
 
 관계 항목은 이 작품에 없어 상태 줄에서 뺀다. 그림 열 장으로 38턴을 돌리므로 장소가 자주 바뀌는 이야기에서는 같은 그림이 다시 나온다 — 작품 전용 삽화는 에셋 제작 결정(§3) 뒤에 늘린다.
+
+## 16. Phase 4 진단 — Love Code → 「가상 연애」 (2027-01-02, 읽기 전용, 구현 미승인)
+
+기준 `ad78404a84`. 정적 조사와 인라인 node 4회(읽기 전용)만 했다. 테스트·verify·LLM 호출은 하지 않았다.
+
+### 16.1 현재 상태 (실측)
+
+- Love Code 는 LLM 없는 클라이언트 전용 정적 시뮬레이션이다(`app/saju/love-simulation/`, 장면·선택지는 `_data/loveCodeMvp.ts` 고정). 관계 수치 5개는 로컬 state 뿐이고 궁합은 진입 때 1회 계산해 고정한다("선택은 결과를 바꾸지 않아요").
+- 웹은 엣지에서 `/ggulggul/` 로 302 된다(`public/_worker.js:834-847`). 같은 정규식에 mini-games·destiny-poker·secret-house_real 이 함께 있다. 고정 테스트는 `__tests__/ui/fortune-only-exposure.test.mjs` 외 index-policy·sitemap-canonical·adsense verify 2종이다.
+- 권한: feature key `love-code`(별칭 `loveSimulation`·`openLoveSimulation`), 회당 5,000원, `per_use`. 과거 영구 해금은 `User.unlockedFeatures`/`paidFeatures` 에 남아 있고 서버 판정은 `hasUserScopedPermanentUnlock`·`canAccessPaidFeature` 다. 운명 서사 라우트에는 권한 검사가 없다(플래그 + 로그인만).
+- 결제 동결 대상은 `app/_lib/billing-client.ts`·`app/hooks/useCoinGate.ts`·`lib/payment/portone.ts` 와 `index.html`·`js/destiny-profile.js` 일부 구간이다. 서버 판정 함수만 호출하면 동결 파일을 고치지 않는다.
+- 궁합: §6.4 정본(JS `buildSajuLoveCompatibility`, 4축)은 이미 `compileDestinyProfile` 에 배선돼 있고 `partner` birthInfo 만 넘기면 `relationship.bonds` 가 나온다. 현재 라우트는 partner 를 넘기지 않는다(`worker/routes/destiny-story.js:78`). 16명 전원에 고정 생년월일시가 있다(`_data/characterCharts.ts`). 표본 명식 1개 × 16명에서 bonds 산출·2회 동일을 확인했다(다른 명식·시간 미상은 미검증).
+- TS 코어(`computeCompatibilityProfile`, 5차원)는 축이 달라 섞지 않는다.
+- 캐릭터: 16명(남 8·여 8), 그림 1장씩(가로형 1448x1086, 1명만 1254x1254), 표정 세트 없음. 말투·갈등 패턴·호감 요인 데이터가 있다. 생년 1990~2000 으로 전원 성인이다.
+- 팩 형식 격차: 시작 body 가 `{profileId, packKey}` 뿐, 상태에 관계 수치 없음, 프롬프트에 상대·말투 칸 없음, mock 문구가 영냥이·수호령 고정. 팩 검증기는 미지 필드를 허용한다.
+
+### 16.2 충돌
+
+- 16명에 네오(인간형 그림)와 연이가 들어 있다. §10.1 은 네오 인간형·본명을 쓰지 않기로 했고 연이는 이 작품의 안내자다.
+- 성인 확인 장치가 없고 가입 하한은 만 14세다. 서사 쪽에 안전 설정·위기 대응 코드가 없다.
+- 기존 영구 해금은 비-LLM 상품 기준이었다. LLM 작품에 무제한 인정하면 비용 상한이 없다.
+- 무료 행사 종료일: 코드·테스트 `2027-01-01`, `docs/PAYMENT_AND_ACCESS.md:5` 는 `2027-02-13`.
+
+### 16.3 제안 (승인 전)
+
+- 관계 수치는 새로 만들지 않는다(안 A): 팩에 선택 필드 `cast`, 세션에 `partnerId`, 시작 때 bonds 4축을 얻어 프롬프트 `[상대]` 칸에 넣고 화면에는 "타고난 합"으로 고정 표시한다. 점수·엔딩·판정 규칙은 그대로다. 호감도를 진행 수치로 더하는 안 B 는 증감 규칙을 새로 지어야 해 기각 후보다.
+- 단계: 4A 팩·캐스트 데이터 → 4B 상대 입력·bonds 배선 → 4C 프롬프트(v9)·mock → 4D 화면 → 4E 권한 연결.
+- 네오가 정할 것: 네오·연이 제외 여부, 상대 고르는 방식(순위 규칙은 새 표시 규칙), 기존 해금 인정 범위, 가격, 무료 행사 종료일 정본, 기존 라우트 302 유지 여부, 미성년 이용자 수위, 토스·앱 노출, 캐릭터 그림 사용 방식.
+
+### 16.4 확인하지 못한 것
+
+- `canAccessPaidFeaturesBatch` 본문, 이용권의 love-code 포함 여부, Capacitor 앱에서 302 를 타는지, 턴당 원가(문서 추정값).

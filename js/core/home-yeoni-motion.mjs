@@ -276,27 +276,118 @@ function makeArtist(canvas, photo, atlas) {
   };
 }
 
-export async function prepareHumanAct(base, onLost) {
-  const photo = new Image();
-  const face = new Image();
-  photo.src = base + 'human-portrait-600.webp';
-  face.src = base + 'human.webp';
-  await Promise.all([photo.decode(), face.decode()]);
+// Spread a missed frame over the following frames instead of skipping a visible pose.
+// Keep the clock close to real time even on displays running below 30 Hz.
+export function motionTime(previous, target) {
+  const step = Math.max(0, target - previous.target);
+  const lag = Math.min(65, Math.max(0, previous.lag - step * .1) + Math.max(0, step - 33));
+  return { target, lag };
+}
+
+// The same three-second motion runs on the worker and on browsers that need the DOM renderer.
+export function createHumanTimeline(canvas, photo, face, onLost) {
+  const artist = makeArtist(canvas, photo, face);
+  artist.draw('welcome', 0);
+  let frame;
+  function stop() {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+  }
+  canvas.addEventListener('webglcontextlost', onLost, { once: true });
+  return {
+    stop,
+    play(action, done) {
+      stop();
+      const start = performance.now();
+      let clock = { target: 0, lag: 0 };
+      function render(now) {
+        const target = Math.max(clock.target, now - start);
+        if (target >= 3000) {
+          frame = undefined;
+          done();
+          return;
+        }
+        clock = motionTime(clock, target);
+        try { artist.draw(action, (clock.target - clock.lag) / 1000); }
+        catch { onLost(); return; }
+        frame = requestAnimationFrame(render);
+      }
+      render(start);
+    },
+    destroy() {
+      stop();
+      canvas.removeEventListener('webglcontextlost', onLost);
+      artist.destroy();
+    }
+  };
+}
+
+function portraitCanvas() {
   const canvas = document.createElement('canvas');
   canvas.className = 'yh-human-performance';
   canvas.width = 600;
   canvas.height = 720;
   canvas.setAttribute('aria-hidden', 'true');
-  const player = makeArtist(canvas, photo, face);
-  canvas.addEventListener('webglcontextlost', onLost, {
-    once: true
-  });
+  return canvas;
+}
+
+async function offscreenPlayer(photo, face, onLost, workerUrl) {
+  const canvas = portraitCanvas();
+  const surface = canvas.transferControlToOffscreen();
+  let worker, timeout, serial = 0, complete;
+  const textures = [];
+  try {
+    // ImageBitmap ignores WebGL's UNPACK_PREMULTIPLY_ALPHA_WEBGL flag.
+    for (const image of [photo, face]) {
+      textures.push(await createImageBitmap(image, { premultiplyAlpha: 'premultiply' }));
+    }
+    worker = new Worker(workerUrl, {
+      type: 'module', name: 'yeoni-portrait'
+    });
+    await new Promise((resolve, reject) => {
+      timeout = setTimeout(() => reject(Error('Portrait worker timeout')), 1600);
+      worker.onerror = reject;
+      worker.onmessage = ({ data }) => data === 'ready' ? resolve() : reject(Error('Portrait unavailable'));
+      worker.postMessage({ surface, images: textures }, [surface, ...textures]);
+    });
+  } catch (error) {
+    worker?.terminate();
+    textures.forEach(texture => texture.close());
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+  worker.onerror = onLost;
+  worker.onmessage = ({ data }) => {
+    if (data === 'lost') return onLost();
+    if (data === serial) complete?.();
+  };
   return {
     canvas,
-    draw: player.draw,
-    destroy() {
-      canvas.removeEventListener('webglcontextlost', onLost);
-      player.destroy();
-    }
+    play(action, done) {
+      complete = done;
+      worker.postMessage({ action, serial: ++serial });
+    },
+    stop() {
+      serial++;
+      complete = undefined;
+      worker.postMessage({ stop: true });
+    },
+    destroy() { worker.terminate(); }
   };
+}
+
+export async function prepareHumanAct(base, onLost, workerUrl) {
+  const photo = new Image();
+  const face = new Image();
+  photo.src = base + 'human-portrait-600.webp';
+  face.src = base + 'human.webp';
+  await Promise.all([photo.decode(), face.decode()]);
+  if (workerUrl && typeof Worker === 'function' && typeof createImageBitmap === 'function' &&
+      typeof HTMLCanvasElement !== 'undefined' && HTMLCanvasElement.prototype.transferControlToOffscreen) {
+    try { return await offscreenPlayer(photo, face, onLost, workerUrl); }
+    catch { /* A transferred canvas cannot be reused for the main-thread fallback. */ }
+  }
+  const canvas = portraitCanvas();
+  return { canvas, ...createHumanTimeline(canvas, photo, face, onLost) };
 }

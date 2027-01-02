@@ -1,7 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mesh, pose, project } from '../../js/core/home-yeoni-motion.mjs';
+import { mesh, motionTime, pose, project } from '../../js/core/home-yeoni-motion.mjs';
+
+test('normal frames keep their timing and one stall recovers without a sudden jump', () => {
+  let clock = { target: 0, lag: 0 };
+  for (const time of [11, 22, 44, 61]) {
+    clock = motionTime(clock, time);
+    assert.equal(clock.lag, 0);
+  }
+  clock = motionTime(clock, 151);
+  assert.equal(clock.target - clock.lag, 61 + 33);
+  for (let t = 162; t < 850; t += 11) {
+    const next = motionTime(clock, t);
+    const advance = (next.target - next.lag) - (clock.target - clock.lag);
+    assert.ok(advance >= 11 - 1e-6 && advance <= 12.1 + 1e-6);
+    clock = next;
+  }
+  assert.equal(clock.lag, 0);
+  for (let t = 900; t < 3000; t += 50) {
+    clock = motionTime(clock, t);
+    assert.ok(clock.lag <= 65);
+  }
+});
 
 const atlas = JSON.parse(readFileSync(new URL('../../public/images/home/yeoni-expressions/human.json', import.meta.url)));
 test('the greeting fits the portrait and expression atlas', () => {
