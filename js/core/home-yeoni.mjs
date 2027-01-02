@@ -59,6 +59,7 @@ if (art) {
   }
   let performanceReady;
   let actingFrame;
+  let cancelWarmup;
   function clearHumanAct() {
     if (actingFrame !== undefined) cancelAnimationFrame(actingFrame);
     actingFrame = undefined;
@@ -70,8 +71,7 @@ if (art) {
     performanceReady = undefined;
     pending?.then(player => player.destroy(), () => {});
   }
-  async function perform(action, current) {
-    // Only download the larger existing portrait when a greeting requests it.
+  function getHumanAct() {
     if (!performanceReady) {
       const request = import('./home-yeoni-motion.mjs').then(({ prepareHumanAct }) =>
         prepareHumanAct(base, () => {
@@ -82,8 +82,33 @@ if (art) {
       );
       performanceReady = request;
     }
+    return performanceReady;
+  }
+  // Prepare one frame off the page. A tap during loading shares the same player.
+  function warmHumanAct(current) {
+    if (performanceReady) return;
+    async function prepare() {
+      cancelWarmup = undefined;
+      if (current !== turn || document.hidden || preference.matches || constrained()) return;
+      const request = getHumanAct();
+      try {
+        const player = await request;
+        if (current === turn) player.draw('welcome', 0);
+      } catch {
+        if (performanceReady === request) releaseHumanAct();
+      }
+    }
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(prepare, { timeout: 900 });
+      cancelWarmup = () => window.cancelIdleCallback(id);
+    } else {
+      const id = setTimeout(prepare, 250);
+      cancelWarmup = () => clearTimeout(id);
+    }
+  }
+  async function perform(action, current) {
     let player;
-    try { player = await performanceReady; }
+    try { player = await getHumanAct(); }
     catch {
       // Retain the expression response on devices without a working WebGL context.
       if (current === turn) { releaseHumanAct(); refresh({ face: 'smile', name: 'petals' }); }
@@ -109,6 +134,8 @@ if (art) {
   }
   function refresh(reaction) {
     const current = ++turn;
+    cancelWarmup?.();
+    cancelWarmup = undefined;
     clearTimeout(timer);
     clearHumanAct();
     patch.hidden = true;
@@ -123,7 +150,10 @@ if (art) {
       if (reaction?.face) portrait.stroke();
       return;
     }
-    if (!moving) return;
+    if (!moving) {
+      if (!enabled || preference.matches || constrained()) releaseHumanAct();
+      return;
+    }
     if (ggulggul && form === 'pig' && !stageUnavailable) {
       import('./yeoni-stage.mjs').then(({mountYeoni}) => {
         if (current !== turn) return;
@@ -137,6 +167,7 @@ if (art) {
       return;
     }
     if (reaction?.action && form === 'human') { void perform(reaction.action, current); return; }
+    if (ggulggul && form === 'human' && !reaction?.face) warmHumanAct(current);
     // Human and pig share the expression atlas timing when the full stage is not mounted.
     frames(form).then(info => {
       if (current !== turn) return;
@@ -208,6 +239,8 @@ if (art) {
   document.addEventListener('visibilitychange', refresh);
   window.addEventListener('pagehide', () => {
     ++turn;
+    cancelWarmup?.();
+    cancelWarmup = undefined;
     clearTimeout(timer);
     clearHumanAct();
     releaseHumanAct();
