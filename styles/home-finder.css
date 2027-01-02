@@ -155,5 +155,6 @@
 .yh-drifting-petals i:nth-child(3) { left:67%; animation-delay:-2s; }
 .yh-drifting-petals i:nth-child(4) { left:83%; animation-delay:-7s; }
 @keyframes yhPetalFall { 0% {transform:translate(0,0) rotate(0deg);opacity:0} 12% {opacity:.72} 85% {opacity:.5} 100% {transform:translate(45px,260px) rotate(185deg);opacity:0} }
-.yh-character-art:has(.yh-human-performance) > img { visibility:hidden; }
+.yh-character-art[data-yeoni-playing] > img { visibility:hidden; }
+.yh-character-art:not([data-yeoni-playing]) > canvas.yh-human-performance { opacity:0; }
 cd-saju-reading-film video { display:block; width:min(100%, 240px); aspect-ratio:1; object-fit:contain; margin:0 auto 12px; border-radius:16px; }

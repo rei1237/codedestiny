@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate as flush } from 'node:timers/promises';
 import { JSDOM } from 'jsdom';
-import '../../js/core/home-yeoni-motion.mjs';
+import { prepareHumanAct } from '../../js/core/home-yeoni-motion.mjs';
 
 test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자원을 해제한다', async t => {
   const { window } = new JSDOM(`<section data-home-hero>
     <button data-home-yeoni data-form="human"><img><span data-face></span><span class="yh-reaction-art"></span></button>
-    <button data-yeoni-greet><span data-yeoni-speech></span></button></section>`,
+    <button data-yeoni-greet><span data-yeoni-speech>연이에게 인사하기</span></button></section>`,
     { pretendToBeVisual: true, url: 'https://example.test/ggulggul/' });
   const { document } = window;
   t.after(() => window.close());
@@ -45,6 +45,20 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   }
   await import('../../js/core/home-yeoni.mjs');
   const art = document.querySelector('[data-home-yeoni]');
+  const greet = document.querySelector('[data-yeoni-greet]');
+  const label = document.querySelector('[data-yeoni-speech]').firstChild;
+  function mouseDown(target, touch) {
+    const down = new window.MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    Object.defineProperty(down, 'sourceCapabilities', { value: { firesTouchEvents: touch } });
+    target.dispatchEvent(down);
+    return down.defaultPrevented;
+  }
+  assert.equal(mouseDown(art, false), false);
+  assert.equal(mouseDown(art, true), true);
+  assert.equal(mouseDown(greet, true), true);
+  greet.focus();
+  assert.equal(document.activeElement, greet);
+  assert.equal(mouseDown(art, true), false);
   const visible = isIntersecting => observe([{ isIntersecting }]);
   const pagehide = () => window.dispatchEvent(new window.Event('pagehide'));
   visible(true);
@@ -61,12 +75,26 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   media.dispatchEvent(new window.Event('change'));
   await runIdle();
   assert.equal(draws, 1);
-  assert.equal(art.querySelector('canvas'), null);
+  const canvas = art.querySelector('canvas');
+  assert.equal(canvas.getAttribute('aria-hidden'), 'true');
+  assert.equal(art.hasAttribute('data-yeoni-playing'), false);
   art.click();
   await flush();
   assert.equal(contexts, 1);
   assert.equal(draws, 2);
-  assert.equal(art.querySelectorAll('canvas').length, 1);
+  assert.equal(art.querySelector('canvas'), canvas);
+  assert.equal(art.hasAttribute('data-yeoni-playing'), true);
+  assert.equal(document.querySelector('[data-yeoni-speech]').firstChild, label);
+  assert.match(label.data, /먼 길/);
+  visible(false);
+  assert.equal(art.hasAttribute('data-yeoni-playing'), false);
+  visible(true);
+  greet.click();
+  await flush();
+  assert.equal(art.querySelector('canvas'), canvas);
+  assert.equal(contexts, 1);
+  assert.equal(draws, 3);
+  assert.match(label.data, /천천히/);
   pagehide();
   await flush();
   assert.equal(released, 1);
@@ -78,9 +106,48 @@ test('연이가 보일 때만 첫 동작을 준비하고 화면을 떠나면 자
   await starting;
   await flush();
   assert.equal(contexts, 2);
-  assert.equal(draws, 3);
+  assert.equal(draws, 5);
   assert.equal(art.querySelectorAll('canvas').length, 1);
   pagehide();
   await flush();
   assert.equal(released, 2);
+
+  const sent = [];
+  let worker, rejectInit = false, retired = 0;
+  class PortraitWorker {
+    constructor() { worker = this; }
+    postMessage(message) {
+      sent.push(message);
+      if (message.surface) this.onmessage({ data: rejectInit ? 'lost' : 'ready' });
+    }
+    terminate() { retired++; }
+  }
+  const canvasType = window.HTMLCanvasElement;
+  canvasType.prototype.transferControlToOffscreen = () => ({});
+  for (const [key, value] of Object.entries({
+    Worker: PortraitWorker, HTMLCanvasElement: canvasType, createImageBitmap: async () => ({ close() {} })
+  })) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => before ? Object.defineProperty(globalThis, key, before) : delete globalThis[key]);
+  }
+  let finished = 0;
+  const player = await prepareHumanAct('/', assert.fail);
+  assert.equal(sent[0].images.length, 2);
+  player.play('welcome', assert.fail);
+  const old = sent.at(-1).serial;
+  player.stop();
+  player.play('listen', () => finished++);
+  worker.onmessage({ data: old });
+  assert.equal(finished, 0);
+  worker.onmessage({ data: sent.at(-1).serial });
+  assert.equal(finished, 1);
+  player.destroy();
+  assert.equal(retired, 1);
+  rejectInit = true;
+  const fallback = await prepareHumanAct('/', assert.fail);
+  assert.equal(retired, 2);
+  assert.equal(contexts, 3);
+  fallback.destroy();
+  assert.equal(released, 3);
 });

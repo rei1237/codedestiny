@@ -46,7 +46,6 @@ if (art) {
     ['speak','오늘은 그 이야기부터 함께 읽어 볼까요?']
   ];
   let nextAct = 0;
-  let activeAct;
   let portrait;
   let stageUnavailable = false;
   const hero = art.closest('[data-home-hero]');
@@ -58,33 +57,40 @@ if (art) {
     hero.appendChild(petals);
   }
   let performanceReady;
-  let actingFrame;
+  let actingPlayer;
+  let useWorker = true;
   let cancelWarmup;
   function clearHumanAct() {
-    if (actingFrame !== undefined) cancelAnimationFrame(actingFrame);
-    actingFrame = undefined;
-    activeAct?.remove();
-    activeAct = undefined;
+    actingPlayer?.stop();
+    actingPlayer = undefined;
+    art.removeAttribute('data-yeoni-playing');
   }
   function releaseHumanAct() {
     const pending = performanceReady;
     performanceReady = undefined;
-    pending?.then(player => player.destroy(), () => {});
+    pending?.then(player => {
+      player.canvas.remove();
+      player.destroy();
+    }, () => {});
   }
   function getHumanAct() {
     if (!performanceReady) {
-      const request = import('./home-yeoni-motion.mjs').then(({ prepareHumanAct }) =>
+      const request = import('./home-yeoni-motion.mjs?v=2').then(({ prepareHumanAct }) =>
         prepareHumanAct(base, () => {
           if (performanceReady !== request) return;
+          useWorker = false;
           releaseHumanAct();
           refresh();
-        })
+        }, useWorker)
       );
       performanceReady = request;
     }
     return performanceReady;
   }
-  // Prepare one frame off the page. A tap during loading shares the same player.
+  // Keep the WebGL surface mounted between gestures. The resting portrait still blinks.
+  function mountHumanAct(player) {
+    if (player.canvas.parentNode !== art) art.appendChild(player.canvas);
+  }
   function warmHumanAct(current) {
     if (performanceReady) return;
     async function prepare() {
@@ -93,7 +99,7 @@ if (art) {
       const request = getHumanAct();
       try {
         const player = await request;
-        if (current === turn) player.draw('welcome', 0);
+        if (current === turn) mountHumanAct(player);
       } catch {
         if (performanceReady === request) releaseHumanAct();
       }
@@ -115,22 +121,12 @@ if (art) {
       return;
     }
     if (current !== turn) return;
-    const start = performance.now();
-    function render(now) {
-      if (turn !== current) return;
-      const elapsed = Math.max(0, now - start) / 1000;
-      if (elapsed >= 3 || document.hidden || preference.matches || !enabled || !visible || constrained()) {
-        refresh();
-        return;
-      }
-      try { player.draw(action, elapsed); }
-      catch { releaseHumanAct(); refresh({ face: 'smile', name: 'petals' }); return; }
-      actingFrame = requestAnimationFrame(render);
-    }
-    render(start);
-    if (current !== turn) return;
-    activeAct = player.canvas;
-    art.appendChild(activeAct);
+    mountHumanAct(player);
+    actingPlayer = player;
+    player.play(action, () => {
+      if (turn === current) refresh();
+    });
+    if (turn === current) art.setAttribute('data-yeoni-playing', '');
   }
   function refresh(reaction) {
     const current = ++turn;
@@ -224,8 +220,17 @@ if (art) {
     setHomeLabel(speech, 'home.shelf.' + reaction.name, reaction.text);
     refresh(reaction);
   }
-  art.addEventListener("click", greet);
-  document.querySelector("[data-yeoni-greet]")?.addEventListener("click", greet);
+  function keepTouchFocus(event) {
+    // A tap from the resting page needs no mouse focus change. Keep keyboard,
+    // assistive and mouse activation, as well as normal blur from an input.
+    if (event.sourceCapabilities?.firesTouchEvents && document.activeElement === document.body) {
+      event.preventDefault();
+    }
+  }
+  for (const target of [art, document.querySelector('[data-yeoni-greet]')]) {
+    target?.addEventListener('click', greet);
+    if (ggulggul && form === 'human') target?.addEventListener('mousedown', keepTouchFocus);
+  }
   toggle?.addEventListener('change', () => {
     enabled = toggle.checked;
     try { localStorage.setItem('cd:yeoni:motion', enabled ? 'on' : 'off'); } catch {}
