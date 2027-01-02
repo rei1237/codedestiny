@@ -18,7 +18,15 @@ export const PLAY_COPY_KO = Object.freeze({
   turnsLeft: "남은 {n}턴",
   lastTurn: "마지막 턴",
   actOpen: "{n}막 · {title}",
+  actNo: "{n}막",
   gain: "{stat} +{n}",
+  readLabel: "이 선택을 이렇게 읽었어요",
+  read: "{stat}의 힘을 {how} 태도로 읽었어요.",
+  "read.practice": "직접 해 보는",
+  "read.lean": "곁에 기대는",
+  "read.avoid": "한발 물러서는",
+  readGrow: "직접 해 본 만큼 이 힘이 자라요.",
+  readKeep: "직접 해 보는 쪽을 고르면 이 힘이 자라요.",
   progressAria: "전체 {total}턴 가운데 {turn}턴 진행",
   scenesLabel: "이야기 본문",
   youSaid: "내가 한 말",
@@ -50,6 +58,7 @@ export const PLAY_COPY_KO = Object.freeze({
   "error.birth": "출생 정보가 조금 더 필요해요. 프로필을 채운 뒤 다시 시작해 주세요.",
   "error.profile": "선택한 프로필을 찾지 못했어요. 프로필을 다시 골라 주세요.",
   "error.notFound": "이어 읽을 이야기를 찾지 못했어요. 새 이야기를 시작할 수 있어요.",
+  "error.packChanged": "이야기 구성이 새로워져서 이 이야기는 여기까지만 읽을 수 있어요. 새 이야기를 시작해 주세요.",
   "error.load": "지금은 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.",
 });
 

@@ -67,6 +67,12 @@ test('선택지를 고르면 그 선택지의 판정으로, 직접 쓴 말은 �
   const { load } = await begin(store);
   const picked = await turn(store, await load(), { requestId: 'req-00000001', revision: 0, choiceIndex: 0 });
   assert.equal(picked.revision, 1);
+  // 지난 턴은 어떤 힘을 어떤 태도로 읽었는지만 보이고, 다음 선택지의 판정은 여전히 숨는다.
+  assert.equal(picked.scenes[0].read, null);
+  assert.deepEqual(picked.scenes[1].read, { stat: 'expression', how: 'practice' });
+  assert.equal(picked.scenes[1].act, pack.acts[0].key);
+  assert.deepEqual(picked.acts, pack.acts.map(({ key, title, scene }) => ({ key, title, scene })));
+  assert.doesNotMatch(JSON.stringify(picked), /"stance"|"judgment"|"intensity"/);
   const row = await load();
   assert.deepEqual(row.scenes[1].judgment, { stat: 'expression', stance: 'practice', intensity: 2 });
   assert.equal(row.scenes[1].userText, '먼저 말을 건다');

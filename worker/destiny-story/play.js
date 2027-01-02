@@ -46,7 +46,13 @@ export function storySessionView(session) {
     status: session.status,
     position: { actIndex: Math.min(position.actIndex, pack.acts.length - 1), actTitle: act.title, scene: act.scene, turn: session.state.turn, totalTurns: totalTurns(pack), turnsLeft: position.turnsLeft },
     stats: Object.keys(session.state.base).map((key) => ({ key, base: session.state.base[key], now: session.state.stats[key], growth: key === session.state.growthStat })),
-    scenes: session.scenes.map((scene) => ({ turn: scene.turn, userText: scene.userText || null, narration: scene.narration })),
+    // 막 목록은 화면이 로그 안에 막 전환 카드(제목·삽화)를 세우는 데 쓴다.
+    acts: pack.acts.map((item) => ({ key: item.key, title: item.title, scene: item.scene })),
+    // read 는 이미 지나간 턴을 어떤 힘·어떤 태도로 읽었는지다(근거 보기). 아직 고르지 않은 선택지의 판정은 내보내지 않는다.
+    scenes: session.scenes.map((scene) => ({
+      turn: scene.turn, act: scene.act || null, userText: scene.userText || null, narration: scene.narration,
+      read: scene.judgment ? { stat: scene.judgment.stat, how: scene.judgment.stance } : null,
+    })),
     choices: session.status === "active" && lastScene ? lastScene.choices.map((choice) => ({ label: choice.label })) : [],
     // 엔딩의 brief 는 작가 지시라 내보내지 않는다(제목·점수·갈래만).
     ending: session.ending ? { ending: { key: session.ending.ending.key, title: session.ending.ending.title }, score: session.ending.score, routes: session.ending.routes } : null,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent, KeyboardEvent } from "react";
 import Button from "@/app/components/ds/Button/Button";
 import ProfilePicker from "@/app/yeongnyangi/_components/ProfilePicker";
@@ -15,7 +15,8 @@ import styles from "./play.module.css";
 
 // 응답 모양의 정본은 worker/destiny-story/play.js 의 storySessionView 다.
 type Stat = { key: string; base: number; now: number; growth: boolean };
-type Scene = { turn: number; userText: string | null; narration: string };
+type Scene = { turn: number; act?: string | null; userText: string | null; narration: string; read?: { stat: string; how: string } | null };
+type Act = { key: string; title: string; scene: string };
 type Part = "strength" | "balance" | "steadiness";
 type Ending = {
   ending: { key: string; title: string };
@@ -29,13 +30,14 @@ type Session = {
   status: "active" | "ended";
   position: { actIndex: number; actTitle: string; scene: string; turn: number; totalTurns: number; turnsLeft: number };
   stats: Stat[];
+  acts?: Act[];
   scenes: Scene[];
   choices: { label: string }[];
   ending: Ending | null;
 };
 // 한 번의 전송 의도. 실패 뒤 다시 보낼 때 requestId 를 그대로 써야 서버가 같은 턴으로 알아본다.
 type Intent = { requestId: string; revision: number; label: string; choiceIndex?: number; text?: string };
-type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load";
+type NoticeKey = "start" | "retry" | "busy" | "stale" | "empty" | "limit" | "birth" | "profile" | "notFound" | "load" | "packChanged";
 
 const copy: Record<string, string> = PLAY_COPY_KO;
 const consultCopy: Record<string, string> = CONSULT_COPY_KO;
@@ -181,7 +183,7 @@ export default function DestinyStoryPlay() {
     if (code === "STORY_NOT_FOUND") { show(null); setUrlSession(""); setNotice("notFound"); return "failed"; }
     const known: Record<string, NoticeKey> = {
       TURN_IN_PROGRESS: "busy", STORY_GENERATION_FAILED: "retry", STORY_GENERATION_EMPTY: "retry", EMPTY_INPUT: "empty",
-      STORY_SESSION_LIMIT: "limit", BIRTH_INFO_INCOMPLETE: "birth", PROFILE_NOT_FOUND: "profile",
+      STORY_SESSION_LIMIT: "limit", BIRTH_INFO_INCOMPLETE: "birth", PROFILE_NOT_FOUND: "profile", STORY_PACK_CHANGED: "packChanged",
     };
     setNotice(known[code] || fallback);
     // 생성 실패(503)·앞선 요청 처리 중(409)·서버 오류는 같은 requestId 로 다시 보낸다. 그 밖의 4xx 는 다시 보내도 같다.
@@ -338,6 +340,24 @@ export default function DestinyStoryPlay() {
   const locked = sending || Boolean(pending);
   const ending = session?.ending || null;
   const position = session?.position;
+  const acts = session?.acts || [];
+  const actCard = (key: string | null | undefined) => {
+    const index = acts.findIndex((item) => item.key === key);
+    if (index < 0) return null;
+    const item = acts[index];
+    return (
+      <li className={styles.actCard} data-play="act-card">
+        {/* eslint-disable-next-line @next/next/no-img-element -- 서버가 준 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다. */}
+        <img className={styles.sceneArt} src={item.scene} width={960} height={640} alt="" decoding="async" loading={index ? "lazy" : undefined} />
+        <p className={styles.actNo}>{fillCopy(copy.actNo, { n: String(index + 1) })}</p>
+        <h2 className={styles.actTitle}>{item.title}</h2>
+      </li>
+    );
+  };
+  // 마지막 장면이 앞 막의 끝이고 다음 턴부터 새 막이면, 선택지 앞에 새 막 카드를 먼저 세운다.
+  const currentAct = position ? acts[position.actIndex] : undefined;
+  const nextAct = session?.status === "active" && currentAct && session.scenes.length && currentAct.key !== session.scenes[session.scenes.length - 1].act
+    ? actCard(currentAct.key) : null;
 
   return (
     <main className={styles.page} lang="ko" data-cd-no-trans data-cd-theme="night" data-destiny-story="play" data-status={session?.status || "idle"}>
@@ -419,6 +439,7 @@ export default function DestinyStoryPlay() {
                 </span>
               ) : null}
               <div className={styles.statsPanel} id="destiny-play-stats" hidden={!statsOpen} data-play="stats">
+                <p className={styles.goal} data-play="goal"><span className={styles.goalLabel}>{copy.goalLabel}</span>{session.goal}</p>
                 <p className={styles.sub}>{copy.statsHint}</p>
                 <ul className={styles.stats}>
                   {session.stats.map((stat) => {
@@ -456,18 +477,17 @@ export default function DestinyStoryPlay() {
           ) : null}
 
           <div className={styles.log}>
-            {position ? (
-              // eslint-disable-next-line @next/next/no-img-element -- 서버가 준 장면 그림 경로를 그대로 쓴다(기존 webp 원본, 변형 금지). 비율을 CSS 로 고정해 밀림이 없다.
-              <img key={position.scene} className={styles.sceneArt} src={position.scene} width={960} height={640} alt={position.actTitle} decoding="async" />
-            ) : null}
-
             <ol className={styles.scenes} aria-label={copy.scenesLabel}>
               {session.scenes.map((scene, index) => {
                 const latest = index === session.scenes.length - 1;
                 const fresh = scene.turn === freshTurn;
+                // 막이 바뀌는 첫 장면 앞에 막 카드(번호·제목·삽화)를 세운다.
+                const opened = index === 0 || scene.act !== session.scenes[index - 1].act ? actCard(scene.act) : null;
                 return (
+                  <Fragment key={scene.turn}>
+                  {opened}
                   <li
-                    key={scene.turn} ref={latest ? latestRef : undefined} className={styles.scene}
+                    ref={latest ? latestRef : undefined} className={styles.scene}
                     data-latest={latest || undefined} data-fresh={fresh || undefined} data-play="scene"
                     onClick={fresh ? () => setFreshTurn(null) : undefined}
                   >
@@ -483,9 +503,20 @@ export default function DestinyStoryPlay() {
                         {line.text}
                       </p>
                     ))}
+                    {scene.read && copy[`read.${scene.read.how}`] ? (
+                      <details className={styles.read} data-play="read" onClick={(event) => event.stopPropagation()}>
+                        <summary>{copy.readLabel}</summary>
+                        <p>
+                          {fillCopy(copy.read, { stat: statName(scene.read.stat), how: copy[`read.${scene.read.how}`] })}{" "}
+                          {scene.read.how === "practice" ? copy.readGrow : copy.readKeep}
+                        </p>
+                      </details>
+                    ) : null}
                   </li>
+                  </Fragment>
                 );
               })}
+              {nextAct}
               {pending ? (
                 <li className={styles.scene} data-latest data-play="pending">
                   <p className={`${styles.bubble} ${styles.sent}`}><span className={styles.srOnly}>{copy.youSaid}: </span>{pending.label}</p>
@@ -500,7 +531,9 @@ export default function DestinyStoryPlay() {
             </ol>
 
             {notice ? <p className={styles.alert} role="alert" data-play="notice">{copy[`error.${notice}`]}</p> : null}
-            {pending && !sending ? (
+            {notice === "packChanged" ? (
+              <Button tier="primary" size="lg" block loading={starting} onClick={restart} data-play="restart">{copy.restart}</Button>
+            ) : pending && !sending ? (
               <Button tier="primary" size="lg" block onClick={() => void send(pending)} data-play="retry">{copy.retry}</Button>
             ) : null}
 

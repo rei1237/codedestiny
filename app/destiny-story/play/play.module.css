@@ -564,6 +564,67 @@
   animation: dsp-fade 600ms ease-out both;
 }
 
+.actCard {
+  display: grid;
+  gap: var(--cd-space-2);
+  scroll-margin-top: calc(var(--dsp-top, 0px) + 76px);
+}
+
+.actCard + .scene,
+.scene + .actCard {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.actNo {
+  margin: var(--cd-space-3) 0 0;
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-accent);
+}
+
+.actTitle {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  text-wrap: balance;
+  color: var(--cd-text);
+}
+
+.read {
+  font-size: var(--cd-fs-sm);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text-muted);
+}
+
+.read > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.read > p {
+  margin: 0 0 var(--cd-space-2);
+  max-width: 68ch;
+}
+
+.goal {
+  margin: 0 0 var(--cd-space-4);
+  font-size: var(--cd-fs-body);
+  line-height: var(--cd-lh-body);
+  color: var(--cd-text);
+}
+
+.goalLabel {
+  display: block;
+  font-size: var(--cd-fs-sm);
+  font-weight: var(--cd-fw-bold);
+  color: var(--cd-text-muted);
+}
+
 .scenes {
   display: grid;
   gap: var(--cd-space-6);
